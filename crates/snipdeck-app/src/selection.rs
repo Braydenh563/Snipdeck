@@ -13,7 +13,7 @@ use std::time::Duration;
 use snipdeck_platform::{
     keys::copy_sequence,
     payload::{Data, Payload},
-    pipeline::{Clipboard, Env, Keyboard, Timing},
+    pipeline::{Clipboard, Env, Keyboard, Timing, held_after_release},
     route::Route,
 };
 
@@ -72,7 +72,7 @@ where
         env.timing.sleep(POLL);
     }
     let mut answer = None;
-    let held = env.keyboard.held_modifiers();
+    let held = held_after_release(env.keyboard, env.timing);
     if ready && env.keyboard.send(&copy_sequence(held)).is_ok() {
         for _ in 0..POLLS {
             match env.clipboard.read_text() {
