@@ -220,6 +220,7 @@ fn settings() -> (SettingsPage, Log) {
     hook!(on_no_history_app_removed, |i| format!("hist-:{i}"));
     ui.on_support_requested(log_hook(&log, "support"));
     hook!(on_backup_restore_requested, |i| format!("restore:{i}"));
+    hook!(on_backup_delete_requested, |i| format!("delete-backup:{i}"));
     hook!(on_erase_confirmed, |t, forget| format!(
         "erase:{t}:{forget}"
     ));
@@ -1827,6 +1828,20 @@ ui_tests! {
         ui.set_no_history_error("putty.exe is already in the list.".into());
         settle();
         let _ = find(&ui, "putty.exe is already in the list.", AccessibleRole::Text);
+    }
+
+    fn a_backup_row_deletes_on_the_second_press_and_the_first_only_asks() {
+        let (ui, log) = settings();
+        take(&log);
+        find(&ui, "Delete the backup of 2026-10-17", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), Vec::<String>::new(), "one press only asks");
+        // The same button now says what the next press does.
+        find(&ui, "Press again to delete the backup of 2026-10-17 for good", AccessibleRole::Button)
+            .invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["delete-backup:1"]);
+        assert!(!missing(&ui, "Delete the backup of 2026-10-17", AccessibleRole::Button), "asking again from the start");
     }
 
     fn the_support_backup_and_data_sections_report_their_gestures() {

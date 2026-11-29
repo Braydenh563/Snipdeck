@@ -505,6 +505,9 @@ export component SettingsPage inherits Window {
     callback support-requested();
     callback backup-now-requested();
     callback backup-restore-requested(index: int);
+    // The row's Delete, pressed twice (the first press only asks); the host removes the file and lists again.
+    callback backup-delete-requested(index: int);
+    property <int> backup-delete-pending: -1;
     callback open-data-folder-requested();
     callback open-backups-folder-requested();
     callback export-requested();
@@ -1799,6 +1802,25 @@ export component SettingsPage inherits Window {
                                     clicked => { root.backup-restore-requested(i); }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                    }
+                                }
+                                Button {
+                                    icon: Icons.trash;
+                                    text: root.backup-delete-pending == i ? @tr("Delete for good") : @tr("Delete");
+                                    variant: root.backup-delete-pending == i ? ButtonVariant.danger : ButtonVariant.ghost;
+                                    enabled: !root.backup-busy;
+                                    a11y-label: root.backup-delete-pending == i ? @tr("Press again to delete the backup of {} for good", backup.date) : @tr("Delete the backup of {}", backup.date);
+                                    clicked => {
+                                        if (root.backup-delete-pending == i) {
+                                            root.backup-delete-pending = -1;
+                                            root.backup-delete-requested(i);
+                                        } else {
+                                            root.backup-delete-pending = i;
+                                        }
+                                    }
+                                    changed has-focus => {
+                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                        else if (root.backup-delete-pending == i) { root.backup-delete-pending = -1; }
                                     }
                                 }
                             }
