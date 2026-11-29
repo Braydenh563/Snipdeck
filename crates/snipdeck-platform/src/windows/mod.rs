@@ -42,6 +42,7 @@ pub mod dll_search;
 pub mod dpapi;
 pub mod dpi;
 pub mod dwm;
+pub mod edge_reset;
 pub mod erase;
 pub mod exception;
 pub mod eyedrop;

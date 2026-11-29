@@ -2780,3 +2780,54 @@ fn the_window_menu_has_move_and_size_rows_that_start_the_mode() {
     w.ctl.choose_app_menu(at(AppMenuEntry::SizeFrame));
     assert_eq!(w.ctl.frame_mode(), Some(FrameMode::Size));
 }
+
+#[test]
+fn a_double_press_on_a_side_grip_resets_the_floating_width() {
+    use crate::frame::Edge;
+    let mut w = floating(DockTrigger::Off);
+    // The Panel was dragged wider than its default (320).
+    let wide = Rect { w: 440, ..FLOATING };
+    w.ctl.frame_changed(&display(), wide);
+    assert_eq!(
+        w.ctl.resize(Edge::Right),
+        vec![Effect::ResizeWindow(Edge::Right)]
+    );
+    advance(&w, 200);
+    assert_eq!(
+        w.ctl.resize(Edge::Right),
+        vec![Effect::PlaceWindow(Rect { w: 320, ..FLOATING })]
+    );
+    // Left keeps the right edge where it is.
+    w.ctl.frame_changed(&display(), wide);
+    advance(&w, 2000);
+    w.ctl.resize(Edge::Left);
+    advance(&w, 2100);
+    assert_eq!(
+        w.ctl.resize(Edge::Left),
+        vec![Effect::PlaceWindow(Rect {
+            x: FLOATING.x + 120,
+            w: 320,
+            ..FLOATING
+        })]
+    );
+}
+
+#[test]
+fn two_slow_or_different_presses_are_not_a_double() {
+    use crate::frame::Edge;
+    let mut w = floating(DockTrigger::Off);
+    w.ctl.frame_changed(&display(), Rect { w: 440, ..FLOATING });
+    w.ctl.resize(Edge::Right);
+    advance(&w, 900);
+    assert_eq!(
+        w.ctl.resize(Edge::Right),
+        vec![Effect::ResizeWindow(Edge::Right)],
+        "too slow"
+    );
+    advance(&w, 1000);
+    assert_eq!(
+        w.ctl.resize(Edge::Left),
+        vec![Effect::ResizeWindow(Edge::Left)],
+        "another edge"
+    );
+}
