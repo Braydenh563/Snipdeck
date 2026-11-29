@@ -1161,6 +1161,35 @@ fn days_in_the_trash_is_held_between_one_and_365_and_shown() {
     });
 }
 
+/// Perf regression: opening the page used to decode the newest backup at every bind, open and
+/// redraw (two full reads per open). Each backup file is opened once; a new file is opened once more.
+#[test]
+fn the_page_opens_each_backup_file_once() {
+    on_ui_thread(|| {
+        let r = rig();
+        assert!(r.ctl.borrow_mut().backup_now(r.dir.path()));
+        let before = snipdeck_app::settings_binding::archive_checks();
+        for _ in 0..5 {
+            r.binding.opened();
+        }
+        assert_eq!(
+            snipdeck_app::settings_binding::archive_checks() - before,
+            1,
+            "five opens read the one new backup once"
+        );
+        r.advance(120_000);
+        assert!(r.ctl.borrow_mut().backup_now(r.dir.path()));
+        let before = snipdeck_app::settings_binding::archive_checks();
+        r.binding.opened();
+        r.binding.opened();
+        assert_eq!(
+            snipdeck_app::settings_binding::archive_checks() - before,
+            1,
+            "a second backup file is read once; the first is not read again"
+        );
+    });
+}
+
 #[test]
 fn backups_to_keep_is_what_the_prune_keeps() {
     on_ui_thread(|| {

@@ -937,6 +937,22 @@ struct PageView {
     toast: Option<ToastView>,
 }
 
+thread_local! {
+    /// How many backup files the page has opened to count their items (a test reads it).
+    static ARCHIVE_CHECKS: Cell<usize> = const { Cell::new(0) };
+}
+
+/// How many backup files this thread's Settings page has opened so far (for the regression test
+/// that a page opens each backup once).
+#[must_use]
+pub fn archive_checks() -> usize {
+    ARCHIVE_CHECKS.with(Cell::get)
+}
+
+fn note_archive_check() {
+    ARCHIVE_CHECKS.with(|c| c.set(c.get() + 1));
+}
+
 /// What the page remembers between redraws: the reasons things were refused, and the backups on disk.
 #[derive(Default)]
 struct PageState {
@@ -949,6 +965,10 @@ struct PageState {
     /// The newest readable backup and its item count (read from its manifest), when there is one:
     /// the "last backup" line's date, size and count all come from this one file.
     last_backup: Option<(BackupFile, usize)>,
+    /// Backups already opened to count their items, with the count (`None`: unreadable). A file is
+    /// the same file while its name and size agree, so the page opens each one once, not at every
+    /// bind, open and redraw.
+    checked: Vec<(BackupFile, Option<usize>)>,
     /// How many older backups the last change of "keep" deleted.
     backups_removed: usize,
     import: Option<PendingImport>,
@@ -1410,11 +1430,29 @@ where
             Vec::new()
         };
         // The newest file that opens: its size and item count are the "last backup" line's, and
-        // a cut-off newest file never stands for a good one.
-        let last = (!found.is_empty())
-            .then(|| backup::newest_readable(&folder).ok().flatten())
-            .flatten()
-            .map(|(file, summary)| (file, summary.items));
+        // a cut-off newest file never stands for a good one. Each file is opened once.
+        let mut checked = std::mem::take(&mut self.state.borrow_mut().checked);
+        let mut last = None;
+        for file in &found {
+            let items = if let Some((_, items)) = checked.iter().find(|(f, _)| f == file) {
+                *items
+            } else {
+                note_archive_check();
+                let items = snipdeck_portable::check_archive_path(
+                    &file.path,
+                    snipdeck_portable::Depth::Counts,
+                )
+                .ok()
+                .map(|s| s.items);
+                checked.push((file.clone(), items));
+                items
+            };
+            if let Some(items) = items {
+                last = Some((file.clone(), items));
+                break;
+            }
+        }
+        checked.retain(|(f, _)| found.contains(f));
         let (keep, today) = {
             let ctl = self.controller.borrow();
             (
@@ -1426,6 +1464,7 @@ where
         state.backup_kinds = backup::kinds(&found, keep, today);
         state.backups = found;
         state.last_backup = last;
+        state.checked = checked;
     }
 
     /// A toast tick: draws only if the toast differs from the one the window shows.
