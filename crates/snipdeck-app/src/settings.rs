@@ -455,6 +455,55 @@ pub enum PanelOpenAt {
     Caret,
 }
 
+/// What a click on a Panel item does (Settings > Panel > Clicking an item).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PanelClick {
+    /// A single click uses the item: pastes into the Target, copies when there is none (the
+    /// default).
+    #[default]
+    Single,
+    /// A single click only selects; a double click uses it.
+    Double,
+    /// A single click pastes into the last app; with no Target it only selects.
+    Paste,
+}
+
+/// What a middle click on a Panel item does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PanelMiddleClick {
+    /// Pins or unpins the item (the default).
+    #[default]
+    Pin,
+    /// Opens the item's editor.
+    Open,
+    /// Nothing.
+    Nothing,
+}
+
+/// What Enter does on the selected Panel item.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PanelEnter {
+    /// Uses it as a click does: pastes into the Target, copies when there is none (the default).
+    #[default]
+    Paste,
+    /// Copies it to the clipboard only.
+    Copy,
+}
+
+/// What a click on an item in the Main window does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum MainClick {
+    /// A single click selects; a double click uses it (the default).
+    #[default]
+    Double,
+    /// A single click uses it.
+    Single,
+}
+
 /// The text size Snipdeck uses (Settings > Appearance), WCAG 1.4.4.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum TextSize {
@@ -914,6 +963,14 @@ pub struct Settings {
     pub tray_double_click_opens: bool,
     /// Where a floating Panel opens (ignored while it is docked).
     pub panel_open_at: PanelOpenAt,
+    /// What a click on a Panel item does.
+    pub panel_click: PanelClick,
+    /// What a middle click on a Panel item does.
+    pub panel_middle_click: PanelMiddleClick,
+    /// What Enter on the selected Panel item does.
+    pub panel_enter: PanelEnter,
+    /// What a click on an item in the Main window does.
+    pub main_click: MainClick,
     /// A floating Panel that is not pinned hides after a paste or copy. On for a new install
     /// ([`Settings::new_install`]); off in [`Settings::default`] and for any file that does not
     /// say true.
@@ -1012,6 +1069,10 @@ impl Default for Settings {
             tray_click: TrayClick::Panel,
             tray_double_click_opens: true,
             panel_open_at: PanelOpenAt::Last,
+            panel_click: PanelClick::Single,
+            panel_middle_click: PanelMiddleClick::Pin,
+            panel_enter: PanelEnter::Paste,
+            main_click: MainClick::Double,
             panel_hide_after_use: false,
             panel_start_visible: false,
             symbols_recent: Vec::new(),
@@ -1212,6 +1273,10 @@ impl Settings {
         field!(tray_click);
         field!(tray_double_click_opens);
         field!(panel_open_at);
+        field!(panel_click);
+        field!(panel_middle_click);
+        field!(panel_enter);
+        field!(main_click);
         field!(symbols_recent);
         field!(symbol_tone);
         field!(symbol_icon_px);
@@ -2673,6 +2738,62 @@ mod tests {
             let text = format!(r#"{{"panel_open_at":"{word}"}}"#);
             assert_eq!(Settings::from_json(&text).panel_open_at, at, "{word}");
         }
+    }
+
+    #[test]
+    fn the_click_settings_default_to_todays_behaviour_and_round_trip() {
+        for d in [
+            Settings::default(),
+            Settings::new_install(),
+            Settings::from_json("{}"),
+        ] {
+            assert_eq!(
+                (
+                    d.panel_click,
+                    d.panel_middle_click,
+                    d.panel_enter,
+                    d.main_click
+                ),
+                (
+                    PanelClick::Single,
+                    PanelMiddleClick::Pin,
+                    PanelEnter::Paste,
+                    MainClick::Double
+                )
+            );
+        }
+        let set = Settings {
+            panel_click: PanelClick::Paste,
+            panel_middle_click: PanelMiddleClick::Nothing,
+            panel_enter: PanelEnter::Copy,
+            main_click: MainClick::Single,
+            ..Settings::default()
+        };
+        let json = set.to_json();
+        for word in [
+            r#""panel_click": "paste""#,
+            r#""panel_middle_click": "nothing""#,
+            r#""panel_enter": "copy""#,
+            r#""main_click": "single""#,
+        ] {
+            assert!(json.contains(word), "{word} in {json}");
+        }
+        assert_eq!(Settings::from_json(&json), set);
+        for (word, mode) in [
+            ("single", PanelClick::Single),
+            ("double", PanelClick::Double),
+            ("paste", PanelClick::Paste),
+        ] {
+            let text = format!(r#"{{"panel_click":"{word}"}}"#);
+            assert_eq!(Settings::from_json(&text).panel_click, mode, "{word}");
+        }
+        // A word nobody wrote keeps the default and spoils nothing else.
+        let bad = Settings::from_json(r#"{"panel_click":"triple","panel_enter":5,"theme":"dark"}"#);
+        assert_eq!(
+            (bad.panel_click, bad.panel_enter),
+            (PanelClick::Single, PanelEnter::Paste)
+        );
+        assert_eq!(bad.theme, Settings::from_json(r#"{"theme":"dark"}"#).theme);
     }
 
     #[test]

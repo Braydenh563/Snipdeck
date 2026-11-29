@@ -11,7 +11,8 @@ use super::{
 use crate::{
     host::ClipboardText,
     main_window::{reorder, reorder_many},
-    settings::{Settings, Theme},
+    panel::UseLabel,
+    settings::{PanelClick, PanelEnter, PanelMiddleClick, Settings, Theme},
     settings_store::{Poll, SettingsSaver},
     toast::{Toast, ToastKind, ToastMessage},
 };
@@ -409,6 +410,27 @@ where
         self.use_item(id, mode)
     }
 
+    /// A pointer gesture or Enter on row `index`, as the click settings read it. The view has
+    /// already selected the row; a gesture the settings do not act on returns no effects.
+    pub fn click_row(&mut self, index: usize, kind: ClickKind) -> Vec<Effect> {
+        match click_action(
+            &self.settings,
+            kind,
+            self.model.use_label() == UseLabel::Paste,
+        ) {
+            ClickAction::Nothing => Vec::new(),
+            ClickAction::Use(mode) => {
+                let used = self.activate_row(index, mode);
+                self.after_use(&used)
+            }
+            ClickAction::Pin => {
+                self.pin_row(index);
+                Vec::new()
+            }
+            ClickAction::Edit => self.edit_row(index),
+        }
+    }
+
     /// A digit 1 to 9 on an empty search.
     pub fn quick_use(&mut self, n: u8) -> UseResult {
         match self.model.quick_use(n) {
@@ -549,5 +571,51 @@ where
             self.show_toast(failed());
         }
         self.guard_modes();
+    }
+}
+
+/// The gesture on a Panel row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClickKind {
+    /// A left click.
+    Click,
+    /// The second press of a double click (the first was a [`ClickKind::Click`]).
+    DoubleClick,
+    /// A middle click.
+    Middle,
+    /// Enter on the selected row.
+    Enter,
+}
+
+/// What a gesture does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClickAction {
+    /// Nothing beyond the selection the view already made.
+    Nothing,
+    /// Uses the item.
+    Use(UseMode),
+    /// Pins or unpins it.
+    Pin,
+    /// Opens its editor.
+    Edit,
+}
+
+/// What `kind` does under `settings`; `can_paste` is whether a click would paste (a Target is known).
+#[must_use]
+pub fn click_action(settings: &Settings, kind: ClickKind, can_paste: bool) -> ClickAction {
+    match (
+        kind,
+        settings.panel_click,
+        settings.panel_middle_click,
+        settings.panel_enter,
+    ) {
+        (ClickKind::Click, PanelClick::Single, ..)
+        | (ClickKind::DoubleClick, PanelClick::Double, ..)
+        | (ClickKind::Enter, _, _, PanelEnter::Paste) => ClickAction::Use(UseMode::Paste),
+        (ClickKind::Click, PanelClick::Paste, ..) if can_paste => ClickAction::Use(UseMode::Paste),
+        (ClickKind::Middle, _, PanelMiddleClick::Pin, _) => ClickAction::Pin,
+        (ClickKind::Middle, _, PanelMiddleClick::Open, _) => ClickAction::Edit,
+        (ClickKind::Enter, _, _, PanelEnter::Copy) => ClickAction::Use(UseMode::Copy),
+        _ => ClickAction::Nothing,
     }
 }

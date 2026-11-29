@@ -37,6 +37,7 @@ use use_paste::make_sensitive;
 mod access;
 mod archive_busy;
 mod capture_stack;
+mod click_modes;
 mod colour_main;
 mod colours;
 mod dock;
