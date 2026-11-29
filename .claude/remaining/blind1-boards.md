@@ -8,8 +8,9 @@ Branch claude/blind1-boards (base claude/compassionate-pascal-pod8ux).
 - H4: import/restore is one undo step. Duplicate board not reproduced (name match works, test with Back up now).
 
 - H9: system views scoped to the open board; All boards view (covers boards-manage 1b).
+- H14: Panel item menu "Tags…" (shared row, toggles, New tag… opens the editor). Main's bulk popup already had New tag (4b95c9c). Tags on the Panel card itself: not built.
 
 ## Next
-H14, M17, M18, L4, L17 rest (Help wording, palette commands), Tags "+", Lists gear / Manage lists.
+M17, M18, L4, L17 rest (Help wording, palette commands), Tags "+", Lists gear / Manage lists.
 
 ## Blocked

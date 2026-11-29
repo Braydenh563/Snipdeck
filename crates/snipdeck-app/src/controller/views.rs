@@ -392,6 +392,10 @@ pub enum ChooseLabel {
     /// A "Paste as..." choice of a colour item: the format and the colour written in it (the
     /// window words the format; `Name` is translated there).
     ColourFormat(snipdeck_colour::Format, String),
+    /// A tag, by its path (`work/invoices`).
+    Tag(String),
+    /// The Tags choice's last row: "New tag…".
+    NewTag,
 }
 
 /// One row of the Move or Colour choice.

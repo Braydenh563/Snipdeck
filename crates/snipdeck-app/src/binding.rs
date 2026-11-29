@@ -2004,7 +2004,13 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                     crate::controller::ChooseLabel::Colour(Some(label)) => {
                         wording::item_label_name(window, *label).into()
                     }
-                    crate::controller::ChooseLabel::Colour(None) => "No label".into(),
+                    crate::controller::ChooseLabel::Colour(None) => {
+                        window.global::<ui::MenuTexts<'_>>().invoke_item_no_label()
+                    }
+                    crate::controller::ChooseLabel::Tag(path) => path.as_str().into(),
+                    crate::controller::ChooseLabel::NewTag => {
+                        window.global::<ui::MenuTexts<'_>>().invoke_item_new_tag()
+                    }
                     crate::controller::ChooseLabel::ColourFormat(f, value) => {
                         let name: SharedString = if *f == snipdeck_colour::Format::Name {
                             window.global::<ui::ColourTexts<'_>>().invoke_format_name()

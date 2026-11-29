@@ -194,7 +194,7 @@ msgstr ""
 msgid "About"
 msgstr ""
 
-#: ui/command_texts.slint:33 ui/main_window.slint:3535 ui/menu_texts.slint:136
+#: ui/command_texts.slint:33 ui/main_window.slint:3535 ui/menu_texts.slint:145
 msgid "About Snipdeck"
 msgstr ""
 
@@ -254,15 +254,15 @@ msgstr ""
 msgid "Add tag"
 msgstr ""
 
-#: ui/menu_texts.slint:160
+#: ui/menu_texts.slint:169
 msgid "Add to list"
 msgstr ""
 
-#: ui/menu_texts.slint:208
+#: ui/menu_texts.slint:217
 msgid "Add to paste stack"
 msgstr ""
 
-#: ui/menu_texts.slint:157
+#: ui/menu_texts.slint:166
 msgid "Add to “{}”"
 msgstr ""
 
@@ -306,7 +306,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: ui/menu_texts.slint:262
+#: ui/menu_texts.slint:271
 msgid "All boards"
 msgstr ""
 
@@ -1024,15 +1024,15 @@ msgstr ""
 msgid "Copies older than this are deleted, even when Recent is off or paused."
 msgstr ""
 
-#: ui/colours.slint:653 ui/colours.slint:1811 ui/components/item-card.slint:959 ui/components/text_field.slint:290 ui/main_window.slint:3453 ui/main_window.slint:3457 ui/menu_texts.slint:190 ui/panel.slint:625 ui/panel.slint:3286 ui/panel.slint:3291 ui/panel.slint:3297 ui/panel.slint:3301 ui/picker.slint:223 ui/picker.slint:790 ui/template_fill.slint:78
+#: ui/colours.slint:653 ui/colours.slint:1811 ui/components/item-card.slint:959 ui/components/text_field.slint:290 ui/main_window.slint:3453 ui/main_window.slint:3457 ui/menu_texts.slint:199 ui/panel.slint:625 ui/panel.slint:3286 ui/panel.slint:3291 ui/panel.slint:3297 ui/panel.slint:3301 ui/picker.slint:223 ui/picker.slint:790 ui/template_fill.slint:78
 msgid "Copy"
 msgstr ""
 
-#: ui/menu_texts.slint:166
+#: ui/menu_texts.slint:175
 msgid "Copy PNG"
 msgstr ""
 
-#: ui/menu_texts.slint:163
+#: ui/menu_texts.slint:172
 msgid "Copy SVG"
 msgstr ""
 
@@ -1464,7 +1464,7 @@ msgstr ""
 msgid "Delete forever"
 msgstr ""
 
-#: ui/command_texts.slint:60 ui/menu_texts.slint:247
+#: ui/command_texts.slint:60 ui/menu_texts.slint:256
 msgid "Delete group"
 msgstr ""
 
@@ -1624,7 +1624,7 @@ msgstr ""
 msgid "Drop to add to {}"
 msgstr ""
 
-#: ui/menu_texts.slint:199
+#: ui/menu_texts.slint:208
 msgid "Duplicate"
 msgstr ""
 
@@ -1684,7 +1684,7 @@ msgstr ""
 msgid "Editors"
 msgstr ""
 
-#: ui/menu_texts.slint:196
+#: ui/menu_texts.slint:205
 msgid "Edit…"
 msgstr ""
 
@@ -1916,7 +1916,7 @@ msgstr ""
 msgid "Floating"
 msgstr ""
 
-#: ui/menu_texts.slint:223
+#: ui/menu_texts.slint:232
 msgid "Fold group"
 msgstr ""
 
@@ -2048,7 +2048,7 @@ msgstr ""
 msgid "Group colour"
 msgstr ""
 
-#: ui/menu_texts.slint:220
+#: ui/menu_texts.slint:229
 msgid "Group colour…"
 msgstr ""
 
@@ -2064,7 +2064,7 @@ msgstr ""
 msgid "Groups nest three levels deep at most"
 msgstr ""
 
-#: ui/menu_texts.slint:214
+#: ui/menu_texts.slint:223
 msgid "Group…"
 msgstr ""
 
@@ -2108,7 +2108,7 @@ msgstr ""
 msgid "Heart"
 msgstr ""
 
-#: ui/help.slint:41 ui/main_window.slint:1920 ui/main_window.slint:1941 ui/main_window.slint:1966 ui/main_window.slint:3540 ui/menu_texts.slint:142 ui/settings.slint:2190
+#: ui/help.slint:41 ui/main_window.slint:1920 ui/main_window.slint:1941 ui/main_window.slint:1966 ui/main_window.slint:3540 ui/menu_texts.slint:151 ui/settings.slint:2190
 msgid "Help"
 msgstr ""
 
@@ -2474,7 +2474,7 @@ msgstr ""
 msgid "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
 msgstr ""
 
-#: ui/command_texts.slint:31 ui/main_window.slint:3533 ui/menu_texts.slint:133 ui/shortcut_texts.slint:34 ui/shortcut_texts.slint:92
+#: ui/command_texts.slint:31 ui/main_window.slint:3533 ui/menu_texts.slint:142 ui/shortcut_texts.slint:34 ui/shortcut_texts.slint:92
 msgid "Keyboard shortcuts"
 msgstr ""
 
@@ -2680,7 +2680,7 @@ msgstr ""
 msgid "Manage boards"
 msgstr ""
 
-#: ui/menu_texts.slint:258
+#: ui/menu_texts.slint:267
 msgid "Manage boards…"
 msgstr ""
 
@@ -2832,7 +2832,7 @@ msgstr ""
 msgid "Move down"
 msgstr ""
 
-#: ui/menu_texts.slint:238
+#: ui/menu_texts.slint:247
 msgid "Move group to list…"
 msgstr ""
 
@@ -2852,11 +2852,11 @@ msgstr ""
 msgid "Move selected item to Trash"
 msgstr ""
 
-#: ui/command_texts.slint:62 ui/menu_texts.slint:232 ui/shortcut_texts.slint:61
+#: ui/command_texts.slint:62 ui/menu_texts.slint:241 ui/shortcut_texts.slint:61
 msgid "Move the group down"
 msgstr ""
 
-#: ui/command_texts.slint:61 ui/menu_texts.slint:229 ui/shortcut_texts.slint:60
+#: ui/command_texts.slint:61 ui/menu_texts.slint:238 ui/shortcut_texts.slint:60
 msgid "Move the group up"
 msgstr ""
 
@@ -2880,7 +2880,7 @@ msgstr ""
 msgid "Move through the results"
 msgstr ""
 
-#: ui/editors.slint:1964 ui/main_window.slint:3239 ui/menu_texts.slint:250 ui/panel.slint:1949 ui/panel.slint:1950 ui/panel.slint:2835
+#: ui/editors.slint:1964 ui/main_window.slint:3239 ui/menu_texts.slint:259 ui/panel.slint:1949 ui/panel.slint:1950 ui/panel.slint:2835
 msgid "Move to Trash"
 msgstr ""
 
@@ -2952,7 +2952,7 @@ msgstr ""
 msgid "Nest tag {} under another"
 msgstr ""
 
-#: ui/menu_texts.slint:241
+#: ui/menu_texts.slint:250
 msgid "Nest under…"
 msgstr ""
 
@@ -2976,7 +2976,7 @@ msgstr ""
 msgid "New board"
 msgstr ""
 
-#: ui/menu_texts.slint:255
+#: ui/menu_texts.slint:264
 msgid "New board…"
 msgstr ""
 
@@ -3016,7 +3016,7 @@ msgstr ""
 msgid "New tag, then Enter"
 msgstr ""
 
-#: ui/main_window.slint:3698
+#: ui/main_window.slint:3698 ui/menu_texts.slint:127
 msgid "New tag…"
 msgstr ""
 
@@ -3108,7 +3108,7 @@ msgstr ""
 msgid "No items yet"
 msgstr ""
 
-#: ui/editors.slint:1743
+#: ui/editors.slint:1743 ui/menu_texts.slint:130
 msgid "No label"
 msgstr ""
 
@@ -3412,7 +3412,7 @@ msgstr ""
 msgid "Open in Colours"
 msgstr ""
 
-#: ui/menu_texts.slint:193
+#: ui/menu_texts.slint:202
 msgid "Open in browser"
 msgstr ""
 
@@ -3544,15 +3544,15 @@ msgstr ""
 msgid "Outside that folder Snipdeck writes only the Windows start-up entry (if you turn it on) and the clipboard when you use an item."
 msgstr ""
 
-#: ui/menu_texts.slint:178
+#: ui/menu_texts.slint:187
 msgid "PNG ink: dark (click for theme colour)"
 msgstr ""
 
-#: ui/menu_texts.slint:178
+#: ui/menu_texts.slint:187
 msgid "PNG ink: theme colour (click for dark)"
 msgstr ""
 
-#: ui/menu_texts.slint:175
+#: ui/menu_texts.slint:184
 msgid "PNG size: {} px (click for the next)"
 msgstr ""
 
@@ -3620,7 +3620,7 @@ msgstr ""
 msgid "Part {} of {}"
 msgstr ""
 
-#: ui/components/text_field.slint:295 ui/gallery/i18n_probe.slint:9 ui/menu_texts.slint:154 ui/panel.slint:625 ui/picker.slint:223 ui/settings.slint:1080 ui/template_fill.slint:78
+#: ui/components/text_field.slint:295 ui/gallery/i18n_probe.slint:9 ui/menu_texts.slint:163 ui/panel.slint:625 ui/picker.slint:223 ui/settings.slint:1080 ui/template_fill.slint:78
 msgid "Paste"
 msgstr ""
 
@@ -3708,27 +3708,27 @@ msgstr ""
 msgid "Paste the result"
 msgstr ""
 
-#: ui/menu_texts.slint:187
+#: ui/menu_texts.slint:196
 msgid "Paste, dark skin tone"
 msgstr ""
 
-#: ui/menu_texts.slint:182
+#: ui/menu_texts.slint:191
 msgid "Paste, default tone"
 msgstr ""
 
-#: ui/menu_texts.slint:183
+#: ui/menu_texts.slint:192
 msgid "Paste, light skin tone"
 msgstr ""
 
-#: ui/menu_texts.slint:185
+#: ui/menu_texts.slint:194
 msgid "Paste, medium skin tone"
 msgstr ""
 
-#: ui/menu_texts.slint:186
+#: ui/menu_texts.slint:195
 msgid "Paste, medium-dark skin tone"
 msgstr ""
 
-#: ui/menu_texts.slint:184
+#: ui/menu_texts.slint:193
 msgid "Paste, medium-light skin tone"
 msgstr ""
 
@@ -3872,7 +3872,7 @@ msgstr ""
 msgid "Picture file"
 msgstr ""
 
-#: ui/menu_texts.slint:202
+#: ui/menu_texts.slint:211
 msgid "Pin"
 msgstr ""
 
@@ -4028,7 +4028,7 @@ msgstr ""
 msgid "Quick-use numbers"
 msgstr ""
 
-#: ui/menu_texts.slint:145 ui/tray_texts.slint:14
+#: ui/menu_texts.slint:154 ui/tray_texts.slint:14
 msgid "Quit"
 msgstr ""
 
@@ -4152,7 +4152,7 @@ msgstr ""
 msgid "Remove from Recent"
 msgstr ""
 
-#: ui/menu_texts.slint:211
+#: ui/menu_texts.slint:220
 msgid "Remove from paste stack"
 msgstr ""
 
@@ -4196,7 +4196,7 @@ msgstr ""
 msgid "Rename a group"
 msgstr ""
 
-#: ui/command_texts.slint:58 ui/menu_texts.slint:217
+#: ui/command_texts.slint:58 ui/menu_texts.slint:226
 msgid "Rename group"
 msgstr ""
 
@@ -4336,11 +4336,11 @@ msgstr ""
 msgid "Save anyway"
 msgstr ""
 
-#: ui/menu_texts.slint:172
+#: ui/menu_texts.slint:181
 msgid "Save as PNG…"
 msgstr ""
 
-#: ui/menu_texts.slint:169
+#: ui/menu_texts.slint:178
 msgid "Save as SVG…"
 msgstr ""
 
@@ -4578,7 +4578,7 @@ msgstr ""
 msgid "Selected symbol"
 msgstr ""
 
-#: ui/components/item-card.slint:370 ui/components/quick-add.slint:169 ui/main_window.slint:1435 ui/main_window.slint:3656 ui/menu_texts.slint:124
+#: ui/components/item-card.slint:370 ui/components/quick-add.slint:169 ui/main_window.slint:1435 ui/main_window.slint:3656 ui/menu_texts.slint:133
 msgid "Sensitive"
 msgstr ""
 
@@ -5102,7 +5102,7 @@ msgstr ""
 msgid "Tags"
 msgstr ""
 
-#: ui/main_window.slint:1246 ui/main_window.slint:3658
+#: ui/main_window.slint:3658 ui/menu_texts.slint:124
 msgid "Tags…"
 msgstr ""
 
@@ -5608,7 +5608,7 @@ msgstr ""
 msgid "Top edge"
 msgstr ""
 
-#: ui/menu_texts.slint:244
+#: ui/menu_texts.slint:253
 msgid "Top level"
 msgstr ""
 
@@ -5660,7 +5660,7 @@ msgstr ""
 msgid "Troubleshoot"
 msgstr ""
 
-#: ui/command_texts.slint:32 ui/main_window.slint:3534 ui/menu_texts.slint:127 ui/tray_texts.slint:10
+#: ui/command_texts.slint:32 ui/main_window.slint:3534 ui/menu_texts.slint:136 ui/tray_texts.slint:10
 msgid "Troubleshoot…"
 msgstr ""
 
@@ -5780,11 +5780,11 @@ msgstr ""
 msgid "Undock the Panel"
 msgstr ""
 
-#: ui/menu_texts.slint:226
+#: ui/menu_texts.slint:235
 msgid "Unfold group"
 msgstr ""
 
-#: ui/command_texts.slint:59 ui/menu_texts.slint:235
+#: ui/command_texts.slint:59 ui/menu_texts.slint:244
 msgid "Ungroup"
 msgstr ""
 
@@ -5840,7 +5840,7 @@ msgstr ""
 msgid "Unlock…"
 msgstr ""
 
-#: ui/menu_texts.slint:205
+#: ui/menu_texts.slint:214
 msgid "Unpin"
 msgstr ""
 
@@ -5864,7 +5864,7 @@ msgstr ""
 msgid "Up or Down"
 msgstr ""
 
-#: ui/components/item-card.slint:971 ui/main_window.slint:370 ui/menu_texts.slint:150
+#: ui/components/item-card.slint:971 ui/main_window.slint:370 ui/menu_texts.slint:159
 msgid "Use"
 msgstr ""
 
@@ -5924,7 +5924,7 @@ msgstr ""
 msgid "Used"
 msgstr ""
 
-#: ui/command_texts.slint:29 ui/help.slint:470 ui/main_window.slint:3532 ui/menu_texts.slint:130 ui/shortcut_texts.slint:35 ui/shortcut_texts.slint:93
+#: ui/command_texts.slint:29 ui/help.slint:470 ui/main_window.slint:3532 ui/menu_texts.slint:139 ui/shortcut_texts.slint:35 ui/shortcut_texts.slint:93
 msgid "User guide"
 msgstr ""
 
@@ -6056,7 +6056,7 @@ msgstr ""
 msgid "Will not be imported"
 msgstr ""
 
-#: ui/menu_texts.slint:139
+#: ui/menu_texts.slint:148
 msgid "Window"
 msgstr ""
 

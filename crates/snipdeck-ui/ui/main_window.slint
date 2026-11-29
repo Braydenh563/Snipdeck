@@ -1243,7 +1243,7 @@ export component MainWindow inherits Window {
         { text: (root.multi ? root.selection-all-pinned : root.rows[root.item-menu-index].pinned) ? MenuTexts.item-unpin() : MenuTexts.item-pin(), icon: Icons.push-pin, shortcut: "Ctrl+P" },
         { text: @tr("Move up"), icon: Icons.caret-up, shortcut: "Alt+Up", disabled: root.multi || !root.rows-reorderable || root.item-menu-index <= 0 },
         { text: @tr("Move down"), icon: Icons.caret-down, shortcut: "Alt+Down", disabled: root.multi || !root.rows-reorderable || root.item-menu-index >= root.rows.length - 1 },
-        { text: @tr("Tags…"), icon: Icons.tag },
+        { text: MenuTexts.item-tags(), icon: Icons.tag },
         { text: MenuTexts.item-group(), icon: Icons.rows, disabled: !root.rows-reorderable || root.label-filter >= 0 },
         { separator: true },
         { text: MenuTexts.item-trash(), icon: Icons.trash, destructive: true, shortcut: "Del" },
