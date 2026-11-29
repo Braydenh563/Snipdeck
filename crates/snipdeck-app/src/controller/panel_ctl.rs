@@ -437,7 +437,7 @@ where
         }
     }
 
-    /// The board menu's rows: the boards, a divider, then New, Rename and Delete (off for the last board).
+    /// The board menu's rows: the boards, a divider, then New and Manage boards.
     pub(super) fn panel_board_menu_entries(&self) -> Vec<BoardMenuEntry> {
         let current = self.model.board();
         let boards = self.model.boards();
@@ -446,14 +446,13 @@ where
             .map(|b| BoardMenuEntry::Board {
                 name: b.name.as_str().to_owned(),
                 current: Some(b.id) == current,
+                accent: b.accent,
+                icon: b.icon,
             })
             .collect();
         entries.push(BoardMenuEntry::Separator);
         entries.push(BoardMenuEntry::New);
-        entries.push(BoardMenuEntry::Rename);
-        entries.push(BoardMenuEntry::Delete {
-            enabled: boards.len() > 1,
-        });
+        entries.push(BoardMenuEntry::Manage);
         entries
     }
 
@@ -476,32 +475,11 @@ where
                 self.panel_new_board();
                 vec![Effect::OpenListEditor]
             }
-            BoardMenuEntry::Rename => {
-                if let Some(id) = self.model.board() {
-                    self.panel_edit_board(id);
-                    vec![Effect::OpenListEditor]
-                } else {
-                    Vec::new()
-                }
-            }
-            BoardMenuEntry::Delete { enabled: true } => {
-                if let Some(id) = self.model.board() {
-                    self.panel_delete_board(id);
-                }
-                Vec::new()
+            BoardMenuEntry::Manage => {
+                self.main_manage_boards_open();
+                vec![Effect::OpenListEditor]
             }
             _ => Vec::new(),
-        }
-    }
-
-    /// The board, its lists and their items move to the Trash, with an Undo toast.
-    fn panel_delete_board(&mut self, id: BoardId) {
-        match self.store.board(id) {
-            Ok(board) if self.model.boards().len() > 1 => {
-                self.trash_board(id, board.name.as_str().to_owned());
-            }
-            Ok(_) => {}
-            Err(_) => self.show_toast(failed()),
         }
     }
 

@@ -805,10 +805,7 @@ where
         BoardMenuEntry::Board { name, .. } => return name.clone(),
         BoardMenuEntry::Separator => return String::new(),
         BoardMenuEntry::New => t.invoke_board_new(),
-        BoardMenuEntry::Rename => t.invoke_board_rename(),
-        BoardMenuEntry::MoveUp { .. } => t.invoke_board_move_up(),
-        BoardMenuEntry::MoveDown { .. } => t.invoke_board_move_down(),
-        BoardMenuEntry::Delete { .. } => t.invoke_board_delete(),
+        BoardMenuEntry::Manage => t.invoke_board_manage(),
     }
     .into()
 }

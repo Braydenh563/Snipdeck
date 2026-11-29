@@ -405,6 +405,8 @@ pub struct EditorView {
 pub struct MainModel {
     stale: bool,
     board_menu: bool,
+    /// The board to open first (set by the controller from the settings).
+    start_board: Option<BoardId>,
     boards: Vec<Board>,
     board: Option<BoardId>,
     lists: Vec<List>,
@@ -583,6 +585,7 @@ impl MainModel {
             cache,
             stale: true,
             board_menu: false,
+            start_board: None,
             boards: Vec::new(),
             board: None,
             lists: Vec::new(),
@@ -658,6 +661,7 @@ impl MainModel {
         let boards: Vec<Board> = snapshot.boards.iter().map(|(b, _)| b.clone()).collect();
         let board = self
             .board
+            .or(self.start_board)
             .filter(|id| boards.iter().any(|b| b.id == *id))
             .or_else(|| boards.first().map(|b| b.id));
         let lists = board
@@ -747,6 +751,11 @@ impl MainModel {
     }
 
     // ---- What is shown -------------------------------------------------------------------------
+
+    /// Sets the board the model opens on when none is open yet.
+    pub fn set_start_board(&mut self, id: Option<BoardId>) {
+        self.start_board = id;
+    }
 
     /// The boards, in order.
     #[must_use]

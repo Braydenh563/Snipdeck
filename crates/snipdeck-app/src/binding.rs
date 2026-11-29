@@ -1953,13 +1953,11 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
         window.set_target_title(title.into());
     }
     if differs(&|p| p.board_menu == view.board_menu) {
-        let entries = view.board_menu.iter().flatten().map(|entry| ui::MenuEntry {
-            text: wording::board_menu_text(window, entry).into(),
-            separator: matches!(entry, BoardMenuEntry::Separator),
-            destructive: matches!(entry, BoardMenuEntry::Delete { .. }),
-            disabled: matches!(entry, BoardMenuEntry::Delete { enabled: false }),
-            ..Default::default()
-        });
+        let entries = view
+            .board_menu
+            .iter()
+            .flatten()
+            .map(|entry| board_menu_entry(window, entry, view.dark));
         window.set_board_menu_entries(model(entries));
         window.set_board_menu_open(view.board_menu.is_some());
     }
@@ -2208,6 +2206,26 @@ fn tab_item(tab: &Tab, dark: bool, icons: &ModelRc<slint::Image>) -> ui::TabItem
 
 /// The image of a list's icon from the UI's `ListIcons.all` (in the order of [`ListIcon::ALL`]);
 /// an empty image when the list has none.
+/// A board menu row: a board shows its own icon (or a dot) in its own colour, and a tick when open.
+pub(crate) fn board_menu_entry<C>(window: &C, entry: &BoardMenuEntry, dark: bool) -> ui::MenuEntry
+where
+    for<'a> ui::MenuTexts<'a>: slint::Global<'a, C>,
+    for<'a> ui::ListIcons<'a>: slint::Global<'a, C>,
+{
+    let mut row = ui::MenuEntry {
+        text: wording::board_menu_text(window, entry).into(),
+        separator: matches!(entry, BoardMenuEntry::Separator),
+        ..Default::default()
+    };
+    if let BoardMenuEntry::Board { accent, icon, .. } = entry {
+        let icons = ui::ListIcons::get(window).get_all();
+        row.icon = list_icon_image(&icons, icon.or(Some(ListIcon::Folder)));
+        row.tint = crate::palette::list_icon_tint(*accent, dark);
+        row.tinted = accent.is_some();
+    }
+    row
+}
+
 pub(crate) fn list_icon_image(
     icons: &ModelRc<slint::Image>,
     icon: Option<ListIcon>,

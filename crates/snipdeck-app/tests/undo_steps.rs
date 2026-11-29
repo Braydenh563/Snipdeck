@@ -11,7 +11,7 @@
 )]
 
 use snipdeck_app::{
-    controller::{BoardMenuEntry, Controller, MainAction, MainScreen, Services},
+    controller::{Controller, MainAction, MainScreen, Services},
     demo,
     history::Action,
     host::{FakeTargets, FixedClock},
@@ -355,14 +355,8 @@ fn moving_a_list_round_trips() {
 }
 
 fn rename_board(ctl: &mut Ctl, name: &str) {
-    ctl.main_board_menu_open();
-    let menu = ctl.main_screen().board_menu.expect("the menu");
-    ctl.main_board_menu_close();
-    let at = menu
-        .iter()
-        .position(|e| *e == BoardMenuEntry::Rename)
-        .expect("Rename");
-    ctl.main_board_menu_activate(at);
+    let id = ctl.store().boards().unwrap()[0].id;
+    ctl.main_edit_board_by_id(id);
     ctl.main_editor_save(name, None, None, Sort::MANUAL);
 }
 
