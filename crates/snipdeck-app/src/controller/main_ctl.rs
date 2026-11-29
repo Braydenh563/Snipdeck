@@ -292,22 +292,24 @@ where
 {
     // ---- Reading -------------------------------------------------------------------------------
 
+    /// Shows the text of the sensitive row the user revealed, if it is listed.
+    fn reveal_sensitive(&self, rows: &mut [Row]) -> Option<usize> {
+        let id = self.revealed?;
+        let at = rows
+            .iter()
+            .position(|r| r.key == Key::Item(id) && r.sensitive)?;
+        if let Ok(Some(text)) = usecase::item_text(&self.store, id) {
+            rows[at].preview = text.chars().take(Item::PREVIEW_CHARS).collect();
+        }
+        Some(at)
+    }
+
     /// Everything the Main window shows now. Reads the library again first if it changed.
     pub fn main_screen(&mut self) -> MainScreen {
         self.main_fresh();
         let look = self.look();
         let mut rows = self.main.rows();
-        let mut revealed = None;
-        if let Some(id) = self.revealed
-            && let Some(at) = rows
-                .iter()
-                .position(|r| r.key == Key::Item(id) && r.sensitive)
-        {
-            revealed = Some(at);
-            if let Ok(Some(text)) = usecase::item_text(&self.store, id) {
-                rows[at].preview = text.chars().take(Item::PREVIEW_CHARS).collect();
-            }
-        }
+        let revealed = self.reveal_sensitive(&mut rows);
         let in_recent = self.main.section() == Section::Recent;
         let rename_row = self.rename_main.group.and_then(|g| {
             rows.iter()
