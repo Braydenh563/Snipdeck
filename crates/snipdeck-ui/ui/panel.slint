@@ -157,6 +157,10 @@ component ResizeGrip inherits TouchArea {
 // The pill is quiet until hovered and accent while the Panel is dragged.
 component GrabStrip inherits Rectangle {
     in property <bool> active: false;
+    // The open list's colour for the line, already checked to read against the Panel (3:1); transparent
+    // means the theme accent. Hover and drag show it; at rest the line stays quiet.
+    in property <color> tint: transparent;
+    property <color> lit: root.tint.alpha == 0 ? Theme.accent : root.tint;
     // The pointer in window coordinates.
     callback began(length, length);
     callback moved(length, length);
@@ -171,7 +175,7 @@ component GrabStrip inherits Rectangle {
         width: root.active || touch.has-hover ? 48px : 36px;
         height: 4px;
         border-radius: 2px;
-        background: root.active || touch.pressed ? Theme.accent : touch.has-hover ? Theme.text-primary : Theme.text-tertiary;
+        background: root.active || touch.pressed || touch.has-hover ? root.lit : Theme.text-tertiary;
         animate width { duration: Motion.quick; }
     }
     touch := TouchArea {
@@ -353,6 +357,10 @@ export component PanelWindow inherits Window {
     in property <bool> dock-collapsed: false;
     in property <bool> dock-vertical: true;
     in property <bool> dock-has-list-color: false;
+    // The grab line's colour on hover and drag: the open list's, when it passes 3:1 on the Panel; else transparent (the accent).
+    in property <color> grip-list-color: transparent;
+    // The selected or cursor row's bar: the open list's colour where it reads on every row state, else transparent (the accent).
+    in property <color> bar-list-color: transparent;
     in property <color> dock-list-color: transparent;
     // The edge the drag under way has the Panel on, shown docked there: released now, it docks. In Settings'
     // "Dock to" order: 0 none, 1 left, 2 right, 3 top, 4 bottom. Drawn as an accent frame and "Release to dock".
@@ -1723,6 +1731,7 @@ export component PanelWindow inherits Window {
                 grab := GrabStrip {
                     height: root.grab-h;
                     active: root.dragging;
+                    tint: SystemLook.high-contrast ? transparent : root.grip-list-color;
                     began(x, y) => { root.drag-began(x, y); }
                     moved(x, y) => { root.drag-moved(x, y); }
                     ended => { root.drag-ended(); }
@@ -2337,6 +2346,7 @@ export component PanelWindow inherits Window {
                                             }
 
                                             card := ItemCard {
+                                                bar-tint: root.bar-list-color;
                                                 x: item.depth * Space.s3;
                                                 y: 0px;
                                                 width: parent.width - self.x;
@@ -2607,6 +2617,7 @@ export component PanelWindow inherits Window {
                                 height: rcard.preferred-height + root.row-gap + (i == root.recent-rows.length - 1 ? 2 * Space.s1 : 0px);
 
                                 rcard := ItemCard {
+                                    bar-tint: root.bar-list-color;
                                     x: Space.s1;
                                     y: Space.s1;
                                     width: parent.width - 2 * Space.s1;

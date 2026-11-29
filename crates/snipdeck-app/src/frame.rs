@@ -349,6 +349,18 @@ pub fn dock_resize_allowed(edge: Edge, dock: DockEdge, full_edge: bool) -> bool 
     !(full_edge && dock.vertical() && edge != inner)
 }
 
+/// The sides a press on `edge` touches, for [`snipdeck_platform::edge_reset`].
+#[must_use]
+pub const fn sides_of(edge: Edge) -> snipdeck_platform::edge_reset::Sides {
+    use snipdeck_platform::edge_reset::Sides;
+    Sides {
+        left: matches!(edge, Edge::Left | Edge::TopLeft | Edge::BottomLeft),
+        right: matches!(edge, Edge::Right | Edge::TopRight | Edge::BottomRight),
+        top: matches!(edge, Edge::Top | Edge::TopLeft | Edge::TopRight),
+        bottom: matches!(edge, Edge::Bottom | Edge::BottomLeft | Edge::BottomRight),
+    }
+}
+
 /// The size (width, height) a Panel docks at on `edge`: the `stored` size it was given on that
 /// kind of edge, else its `floating` size, with a full-height size cut where it is not one the
 /// user chose. `default_height` is in logical pixels.

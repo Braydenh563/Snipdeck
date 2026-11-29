@@ -249,6 +249,9 @@ pub const APP_MENU: [AppMenuEntry; 26] = [
     AppMenuEntry::Quit,
 ];
 
+/// Two presses on the same grip within this many milliseconds are a double-click.
+const GRIP_DOUBLE_PRESS_MS: i64 = 500;
+
 impl AppMenuEntry {
     /// The group this row sits in: it shows only while the group is open.
     #[must_use]
@@ -796,11 +799,49 @@ where
         {
             return Vec::new();
         }
+        let now = self.clock.now();
+        let double = self.last_grip.take().is_some_and(|(last, at)| {
+            last == edge && now.as_millisecond() - at.as_millisecond() <= GRIP_DOUBLE_PRESS_MS
+        });
+        if double {
+            // The second press of a double-click: reset that size instead of starting a resize.
+            // (The first press started the OS resize, which ended with its button release.)
+            return self.reset_edge(edge);
+        }
+        self.last_grip = Some((edge, now));
         self.resizing = true;
         self.resize_button_seen = false;
         self.resize_loop_seen = false;
         self.resize_at = self.clock.now();
         vec![Effect::ResizeWindow(edge)]
+    }
+
+    /// A double-click on a resize grip: the Panel's width goes back to the default width (Settings,
+    /// Panel), the height to the default height when the top or bottom was hit. A docked Panel
+    /// keeps to its edge, so only what the dock allows changes (its place is refitted).
+    fn reset_edge(&mut self, edge: Edge) -> Vec<Effect> {
+        use snipdeck_platform::edge_reset::reset_frame;
+        let Some(monitor) = self.monitor.clone() else {
+            return Vec::new();
+        };
+        let Some(current) = self.placement(&monitor) else {
+            return Vec::new();
+        };
+        let default_w = frame::scaled(self.settings.panel_width, monitor.scale);
+        let default_h = frame::scaled(super::dock_ctl::DEFAULT_HEIGHT, monitor.scale);
+        let Some((x, y, w, h)) = reset_frame(
+            (current.x, current.y, current.w, current.h),
+            frame::sides_of(edge),
+            default_w,
+            Some(default_h),
+        ) else {
+            return Vec::new();
+        };
+        let _ = self.remember_frame(&monitor, Rect { x, y, w, h }, true);
+        match self.placement(&monitor) {
+            Some(place) if place != current => vec![Effect::PlaceWindow(place)],
+            _ => Vec::new(),
+        }
     }
 
     /// The Window menu's Move or Size: the arrow keys now move or resize a floating Panel
