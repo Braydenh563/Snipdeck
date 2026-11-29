@@ -299,6 +299,9 @@ CHAR_RANGES = [
 ]
 CHAR_CATEGORIES = {"Sm", "Sc", "Sk", "So", "Po", "Pd", "Ps", "Pe", "Pi", "Pf", "Pc", "No", "Nl", "Zs", "Lm", "Lu", "Ll"}
 CHAR_LETTER_GROUPS = {4}  # Lu and Ll only where the group is about letters (Greek, letterlike, enclosed)
+# Unicode 17 (2025) additions that no font of the bundled symbols font (scripts/symbols_font.py) nor
+# of a stock Windows 11 draws yet: a cell would be a blank. Re-admit one when a Noto source has it.
+CHAR_NO_FONT = {0x208F, 0x209D, 0x209E, 0x209F, 0x20C1, 0x20C2, 0x20C3, 0x20C4, 0x2B96}
 CHAR_SPACES = {0xA0, 0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006, 0x2007, 0x2008, 0x2009, 0x200A, 0x202F, 0x205F, 0x3000}
 
 
@@ -344,6 +347,8 @@ def select_characters(ud: dict, curated: list) -> list[dict]:
         if gc not in CHAR_CATEGORIES or (gc in ("Lu", "Ll") and group_of[cp] not in CHAR_LETTER_GROUPS):
             continue
         if gc == "Zs" and cp not in CHAR_SPACES:
+            continue
+        if cp in CHAR_NO_FONT:
             continue
         chosen[cp] = {"cp": cp, "group": group_of[cp], "uname": name.lower(), "aliases": []}
     first = []
