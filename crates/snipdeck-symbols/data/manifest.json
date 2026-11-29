@@ -449,6 +449,14 @@
   }
  ],
  "emoji_seqs_sha256": "7cbe7874b2dbe351b505825854ecb15d5fe12a450589bf9b6c6ee317f505d3ec",
+ "art": {
+  "px": 72,
+  "count": 1923,
+  "present": 1853,
+  "bytes": 2153822,
+  "colours": 128,
+  "style": "Fluent Emoji Flat"
+ },
  "files": {
   "characters.tsv.z": {
    "bytes": 28734,
@@ -457,6 +465,10 @@
   "emoji.tsv.z": {
    "bytes": 39462,
    "sha256": "c31cebdebfac055dfa59197bbf6245365db3140c672e2335b836425e3db4ae9c"
+  },
+  "emoji72.bin": {
+   "bytes": 2153822,
+   "sha256": "6bd0e6062025b30d9d140db13d92d012274eb154b51b58baa8a2af2e4e5071e2"
   },
   "icons.bin.z": {
    "bytes": 213342,
