@@ -86,7 +86,9 @@ component ListLabel inherits Rectangle {
         y: (parent.height - self.height) / 2;
         width: root.mark-size;
         height: root.mark-size;
-        background: root.mark;
+        // High contrast draws only system colours (blind test 1, M20): the mark is text colour, on a selected row
+        // highlight text.
+        background: SystemLook.high-contrast ? (root.selected ? Theme.text-secondary-on-selected : Theme.text-secondary) : root.mark;
     }
     Text {
         x: root.mark-size + Space.s1;

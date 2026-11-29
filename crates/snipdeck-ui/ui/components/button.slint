@@ -56,17 +56,21 @@ export component Button inherits Rectangle {
         : root.variant == ButtonVariant.secondary
         ? (root.pressed ? StateColor.pressed() : root.hovered ? Theme.bg-hover : root.checked ? Theme.bg-selected : Theme.bg-surface)
         : (root.pressed ? StateColor.pressed() : root.hovered ? Theme.bg-hover : root.checked ? Theme.bg-selected : transparent);
-    property <color> fg: root.variant == ButtonVariant.primary ? Theme.text-on-ink
+    // High contrast shows a disabled button in the system's disabled colour (GrayText), not dimmed: one disabled colour
+    // everywhere, as menus use (blind test 1, M20).
+    property <bool> hc-off: SystemLook.high-contrast && !root.enabled;
+    property <color> fg: root.hc-off ? Theme.text-tertiary
+        : root.variant == ButtonVariant.primary ? Theme.text-on-ink
         : root.variant == ButtonVariant.danger ? Theme.text-on-accent
         : root.checked && root.variant != ButtonVariant.primary ? Theme.text-on-selected : Theme.text-primary;
 
     min-width: 28px;
     height: root.height-px;
-    background: root.fill;
+    background: root.hc-off ? Theme.bg-surface : root.fill;
     border-radius: Radius.md;
     border-width: root.variant == ButtonVariant.secondary || Theme.hc-border != transparent ? 1px : 0px;
-    border-color: root.variant == ButtonVariant.secondary ? Theme.border-strong : Theme.hc-border;
-    opacity: root.enabled ? 1.0 : 0.45;
+    border-color: root.hc-off ? Theme.text-tertiary : root.variant == ButtonVariant.secondary ? Theme.border-strong : Theme.hc-border;
+    opacity: root.enabled || SystemLook.high-contrast ? 1.0 : 0.45;
     forward-focus: scope;
 
     // Puts keyboard focus on the button.

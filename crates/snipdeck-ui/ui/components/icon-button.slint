@@ -69,8 +69,10 @@ export component IconButton inherits Rectangle {
     border-radius: Radius.md;
     // A toggled-on button is outlined in the accent (>= 3:1 against the header; its fill alone is 1.02:1).
     border-width: Theme.hc-border != transparent || root.active ? 1px : 0px;
-    border-color: Theme.hc-border != transparent ? Theme.hc-border : Theme.accent;
-    opacity: root.enabled ? 1.0 : 0.45;
+    // High contrast: a disabled button is the system's disabled colour (GrayText), not dimmed white (blind test 1, M20).
+    property <bool> hc-off: SystemLook.high-contrast && !root.enabled;
+    border-color: root.hc-off ? Theme.text-tertiary : Theme.hc-border != transparent ? Theme.hc-border : Theme.accent;
+    opacity: root.enabled || SystemLook.high-contrast ? 1.0 : 0.45;
     forward-focus: scope;
     accessible-role: button;
     accessible-label: root.a11y-name != "" ? root.a11y-name : root.tooltip;
@@ -87,7 +89,7 @@ export component IconButton inherits Rectangle {
     Icon {
         source: root.icon;
         size: (root.size == IconButtonSize.sm ? 16px : 20px) * root.k * root.glyph-scale;
-        tint: root.active ? Theme.accent-on-selected : root.hovered || root.pressed ? Theme.text-primary : Theme.text-secondary;
+        tint: root.hc-off ? Theme.text-tertiary : root.active ? Theme.accent-on-selected : root.hovered || root.pressed ? Theme.text-primary : Theme.text-secondary;
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
     }

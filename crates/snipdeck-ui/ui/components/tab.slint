@@ -21,6 +21,8 @@ export struct TabItem {
 export component Tab inherits Rectangle {
     in property <string> text;
     in property <color> accent;
+    // What is drawn for `accent`: high contrast draws only system colours (blind test 1, M20), the highlight.
+    property <color> shown-accent: SystemLook.high-contrast ? Theme.accent : root.accent;
     in property <image> icon;
     in property <bool> selected: false;
     in property <bool> enabled: true;
@@ -95,7 +97,7 @@ export component Tab inherits Rectangle {
     // Drag-over also draws an outline, so the state is not carried by colour alone.
     Rectangle {
         border-width: root.over ? 1px : 0px;
-        border-color: root.accent;
+        border-color: root.shown-accent;
         border-top-left-radius: Radius.sm;
         border-top-right-radius: Radius.sm;
         background: transparent;

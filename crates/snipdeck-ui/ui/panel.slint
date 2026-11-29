@@ -175,7 +175,8 @@ component GrabStrip inherits Rectangle {
         width: root.active || touch.has-hover ? 48px : 36px;
         height: 4px;
         border-radius: 2px;
-        background: root.active || touch.pressed || touch.has-hover ? root.lit : Theme.text-tertiary;
+        // High contrast: window text at rest; GrayText is the disabled colour (blind test 1, M20).
+        background: root.active || touch.pressed || touch.has-hover ? root.lit : SystemLook.high-contrast ? Theme.text-secondary : Theme.text-tertiary;
         animate width { duration: Motion.quick; }
     }
     touch := TouchArea {
