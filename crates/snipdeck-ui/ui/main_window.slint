@@ -1323,7 +1323,10 @@ export component MainWindow inherits Window {
     // The quiet rows sit 8px in from the item area's edge (the tiles, until they follow, keep `pad`).
     property <length> list-pad: Space.s2;
     property <length> avg-row-h: root.rows.length == 0 ? Space.hit : max(Space.hit, list.content-height / root.rows.length);
-    property <int> page-rows: max(1, floor(list.height / root.avg-row-h) - 1);
+    // A grid row's height (a tile is at least 96 px): the page step and the jump estimate in Tile view need it, since
+    // the list model is empty there (audit 3 main 3).
+    property <length> avg-grid-row-h: root.grid-row-count == 0 ? 96px : max(96px, grid.content-height / root.grid-row-count);
+    property <int> page-rows: root.tile ? max(1, floor(grid.height / root.avg-grid-row-h) - 1) : max(1, floor(list.height / root.avg-row-h) - 1);
     property <int> last-cur: 0;
     // Whether the lists keep the cursor row in view. A cursor move sets it; the wheel or the scrollbar clears it, so
     // that scrolling away from the cursor and back never makes the cursor row snap itself into view (a row the
@@ -1364,8 +1367,15 @@ export component MainWindow inherits Window {
     // from the average row height; once the row exists, `reveal-*` places it exactly.
     changed cur => {
         root.follow-cursor = true;
-        let jump = abs(root.cur - root.last-cur) > root.page-rows;
+        let jump = abs(root.cur - root.last-cur) > root.page-rows * (root.tile ? root.cols : 1);
         root.last-cur = root.cur;
+        if (root.tile && root.cur >= 0 && root.cur < root.cols) {
+            grid.content-y = 0px;
+        } else if (root.tile && root.cur >= 0 && jump) {
+            // The target's grid row may not be built yet: estimate it, and `reveal-grid` places it exactly once it is.
+            let centred = floor(root.cur / root.cols) * root.avg-grid-row-h - (grid.height - root.avg-grid-row-h) / 2;
+            grid.content-y = min(0px, max(grid.height - grid.content-height, -centred));
+        }
         if (!root.tile && root.cur == 0) {
             list.content-y = 0px;
         } else if (!root.tile && root.cur > 0 && jump) {
