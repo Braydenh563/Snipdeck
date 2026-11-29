@@ -192,7 +192,8 @@ fn a_board_always_keeps_one_list() {
     // Delete every list but keep the items: they gather in the one list that is left behind.
     for _ in 0..8 {
         let lists = ctl.store().lists(board).unwrap();
-        let first_is_fresh = lists.len() == 1 && ctl.store().items(lists[0].id).unwrap().len() > 0;
+        let first_is_fresh =
+            lists.len() == 1 && !ctl.store().items(lists[0].id).unwrap().is_empty();
         if first_is_fresh && lists.len() == 1 {
             break;
         }
