@@ -1855,8 +1855,9 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
         ));
         // The dock's handle wears the colour of the list on show.
         let accent = view.tabs.iter().find(|t| t.active).and_then(|t| t.accent);
-        window.set_dock_has_list_color(accent.is_some());
-        window.set_dock_list_color(list_color(accent, view.dark));
+        let strip = crate::palette::dock_tint(accent, view.dark);
+        window.set_dock_has_list_color(strip.alpha() != 0);
+        window.set_dock_list_color(strip);
         window.set_grip_list_color(crate::palette::grip_tint(accent, view.dark));
         window.set_bar_list_color(crate::palette::row_bar_tint(accent, view.dark));
     }
