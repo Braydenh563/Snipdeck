@@ -70,6 +70,12 @@ msgstr "链接不能包含空格或换行。"
 msgid "A link needs a scheme such as https://"
 msgstr "链接需要包含协议，例如 https://"
 
+msgid "A literal bar or brace inside a placeholder."
+msgstr "在占位符内写出原样的竖线或花括号。"
+
+msgid "A literal brace in the text."
+msgstr "在文本中写出原样的花括号。"
+
 msgid "A master password is on and your sensitive items are locked."
 msgstr "已开启主密码，敏感片段已锁定。"
 
@@ -108,9 +114,6 @@ msgstr "数字和数字名称的总和，保留 2 位小数"
 
 msgid "A tag with that name already exists."
 msgstr "已存在同名标签。"
-
-msgid "A template can ask for up to {} different answers (fields, choices, numbers, dates and sections), a date can have up to {} offsets, and snippets can be nested {} deep."
-msgstr "一个模板最多可以询问 {} 个不同的答案（字段、选项、数字、日期和区段），一个日期最多有 {} 个偏移，片段最多可嵌套 {} 层。"
 
 msgid "A tick box; the text inside is pasted only when ticked"
 msgstr "一个复选框；仅在勾选时才粘贴其中的文本"
@@ -216,9 +219,6 @@ msgstr "在 Windows 自带保护之外，为你的敏感片段再加一道密码
 
 msgid "Adds a text item to {}"
 msgstr "向 {} 添加文本片段"
-
-msgid "After a bar a placeholder can change its text: {}, for example {}."
-msgstr "在竖线后，占位符可以改变其文本：{}，例如 {}。"
 
 msgid "After a paste or copy"
 msgstr "粘贴或复制后"
@@ -358,6 +358,9 @@ msgstr "让你从选项中选择一项"
 msgid "At least {} characters. A few unrelated words make a good password."
 msgstr "至少 {} 个字符。几个无关的单词组合起来是个不错的密码。"
 
+msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
+msgstr "最多 {} 个不同的答案、{} 个日期偏移和 {} 层嵌套片段。"
+
 msgid "At the mouse"
 msgstr "鼠标位置"
 
@@ -403,6 +406,9 @@ msgstr "备份与你的数据"
 
 msgid "Beeftext export"
 msgstr "Beeftext 导出文件"
+
+msgid "Before a choice option, it is the one to start on. An empty option is the \"none\" choice."
+msgstr "放在选项前，表示默认选中它。空选项即“无”。"
 
 msgid "Below"
 msgstr "下方"
@@ -1343,6 +1349,9 @@ msgstr "库中的所有内容都会被删除：看板、列表、片段、图片
 msgid "Everything lives in your library. You can add a first snippet in a minute:"
 msgstr "一切都保存在你的资料库中。一分钟就能添加第一个片段："
 
+msgid "Examples"
+msgstr "示例"
+
 msgid "Expand abbreviations as I type"
 msgstr "输入时展开缩写"
 
@@ -1598,6 +1607,9 @@ msgstr "隐藏面板"
 msgid "Hide the Panel when it loses focus"
 msgstr "失去焦点时隐藏面板"
 
+msgid "Hide the text changes"
+msgstr "隐藏文本变换"
+
 msgid "Hide the text tools"
 msgstr "隐藏文本工具"
 
@@ -1700,12 +1712,6 @@ msgstr[0] "已导入 {} 个片段"
 
 msgid "Import…"
 msgstr "导入…"
-
-msgid "In a choice, put {} before the option to start on; an empty option is the \"none\" choice."
-msgstr "在选项中，把 {} 放在默认选项之前；空选项表示“无”。"
-
-msgid "In the text, write {} for a literal brace. Inside a placeholder, write {} for a literal bar or brace."
-msgstr "在正文中，用 {} 表示字面大括号。在占位符内，用 {} 表示字面竖线或大括号。"
 
 msgid "Include"
 msgstr "包含"
@@ -3199,6 +3205,9 @@ msgstr "火箭"
 msgid "Rose"
 msgstr "玫瑰色"
 
+msgid "Rules"
+msgstr "规则"
+
 msgid "Saturation and brightness"
 msgstr "饱和度和亮度"
 
@@ -3512,6 +3521,9 @@ msgstr "显示面板"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "在任务栏和 Alt+Tab 中显示面板"
 
+msgid "Show the text changes"
+msgstr "显示文本变换"
+
 msgid "Show the text tools"
 msgstr "显示文本工具"
 
@@ -3743,6 +3755,9 @@ msgstr "符号数据"
 msgid "Tab"
 msgstr "Tab"
 
+msgid "Tab indents. Press Esc, then Tab, to leave the field."
+msgstr "Tab 键缩进。先按 Esc，再按 Tab，即可离开此字段。"
+
 msgid "Tab or Shift+Tab"
 msgstr "Tab 或 Shift+Tab"
 
@@ -3816,6 +3831,9 @@ msgstr "四角配色"
 
 msgid "Text"
 msgstr "文本"
+
+msgid "Text changes"
+msgstr "文本变换"
 
 msgid "Text size"
 msgstr "文字大小"
