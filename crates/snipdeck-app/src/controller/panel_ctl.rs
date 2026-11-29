@@ -630,12 +630,12 @@ pub fn click_action(settings: &Settings, kind: ClickKind, can_paste: bool) -> Cl
         settings.panel_middle_click,
         settings.panel_enter,
     ) {
-        (ClickKind::Click, PanelClick::Single, ..) => ClickAction::Use(UseMode::Paste),
+        (ClickKind::Click, PanelClick::Single, ..)
+        | (ClickKind::DoubleClick, PanelClick::Double, ..)
+        | (ClickKind::Enter, _, _, PanelEnter::Paste) => ClickAction::Use(UseMode::Paste),
         (ClickKind::Click, PanelClick::Paste, ..) if can_paste => ClickAction::Use(UseMode::Paste),
-        (ClickKind::DoubleClick, PanelClick::Double, ..) => ClickAction::Use(UseMode::Paste),
         (ClickKind::Middle, _, PanelMiddleClick::Pin, _) => ClickAction::Pin,
         (ClickKind::Middle, _, PanelMiddleClick::Open, _) => ClickAction::Edit,
-        (ClickKind::Enter, _, _, PanelEnter::Paste) => ClickAction::Use(UseMode::Paste),
         (ClickKind::Enter, _, _, PanelEnter::Copy) => ClickAction::Use(UseMode::Copy),
         _ => ClickAction::Nothing,
     }
