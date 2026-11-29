@@ -20,8 +20,8 @@
 use i_slint_backend_testing::{AccessibleRole, ElementQuery};
 use slint::{ComponentHandle, LogicalSize, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, HelpWindow, ItemEditor, ListEditor, MainWindow, OnboardingWindow, PanelWindow,
-    PickerWindow, SettingsPage, SystemLook, TagManager, BoardManager, ToastKind, UnlockWindow,
+    BoardEditor, BoardManager, HelpWindow, ItemEditor, ListEditor, MainWindow, OnboardingWindow,
+    PanelWindow, PickerWindow, SettingsPage, SystemLook, TagManager, ToastKind, UnlockWindow,
     testing::{Frame, Harness},
 };
 

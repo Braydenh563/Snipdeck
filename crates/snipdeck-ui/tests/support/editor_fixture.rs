@@ -6,9 +6,9 @@ use slint::{
     Color, Global, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel,
 };
 use snipdeck_ui::{
-    BackupRow, BoardEntry, BoardManager, ChoiceEntry, HelpCheck, HelpWindow, HotkeySetting, ItemEditor, ListEditor,
-    OnboardingWindow, PasteRuleRow, SettingsPage, ShortcutGroup, ShortcutLineData, TagManager,
-    TipCard, TipTexts,
+    BackupRow, BoardEntry, BoardManager, ChoiceEntry, HelpCheck, HelpWindow, HotkeySetting,
+    ItemEditor, ListEditor, OnboardingWindow, PasteRuleRow, SettingsPage, ShortcutGroup,
+    ShortcutLineData, TagManager, TipCard, TipTexts,
 };
 
 pub fn strings(items: &[&str]) -> ModelRc<SharedString> {

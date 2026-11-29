@@ -899,7 +899,7 @@ fn deleting_a_list_trashes_it_at_once_and_offers_undo() {
     on_ui_thread(|| {
         let r = rig();
         assert_eq!(r.ui.get_lists().row_data(0).unwrap().count, 6);
-        r.ui.invoke_list_delete_confirmed(0);
+        r.ui.invoke_list_delete_confirmed(0, true);
         assert_eq!(r.list_names(), ["Addresses", "Code"]);
         assert_eq!(r.ui.get_count_all(), 5);
         assert_eq!(

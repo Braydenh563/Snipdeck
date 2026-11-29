@@ -6,8 +6,8 @@
 
 use slint::{ComponentHandle, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, HelpWindow, ItemEditor, ListEditor, MainView, OnboardingWindow, PanelLayout,
-    SettingsPage, SystemLook, TagManager, BoardManager,
+    BoardEditor, BoardManager, HelpWindow, ItemEditor, ListEditor, MainView, OnboardingWindow,
+    PanelLayout, SettingsPage, SystemLook, TagManager,
     testing::{Frame, Harness, assert_golden},
 };
 
