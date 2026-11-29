@@ -499,9 +499,10 @@ const FUNCS: [&str; 15] = [
 /// Finds the first colour literal in pasted text (`background: #ff0000;`, `"rgb(1, 2, 3)"`) and
 /// returns it with the byte range of `text` that was used. A text that is a colour as a whole is
 /// returned whole (so keywords and bare hex still work); otherwise `#` hex, `0x` hex and functions
-/// are scanned left to right.
+/// are scanned left to right. The whole-text case follows [`parse_live`]: a bare number or short
+/// word (`2024`, `bad`) is not a colour.
 pub fn extract(text: &str) -> Option<(Rgba8, std::ops::Range<usize>)> {
-    if let Ok(c) = parse(text) {
+    if let Ok(c) = parse_live(text) {
         let start = text.len() - text.trim_start().len();
         return Some((c, start..text.trim_end().len()));
     }

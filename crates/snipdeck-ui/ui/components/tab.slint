@@ -106,7 +106,8 @@ export component Tab inherits Rectangle {
         y: parent.height - Space.s0-5;
         width: parent.width;
         height: Space.s0-5;
-        background: root.selected ? root.accent : transparent;
+        // High contrast: the system text colour, never a list hue that follows the app theme (audit 3 ux 3).
+        background: root.selected ? (Theme.hc-border != transparent ? Theme.text-primary : root.accent) : transparent;
         animate background { duration: Motion.quick; easing: Motion.out; }
     }
 
