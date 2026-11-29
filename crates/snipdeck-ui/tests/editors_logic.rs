@@ -1742,6 +1742,26 @@ ui_tests! {
         assert_eq!(take(&log), ["help"]);
     }
 
+    fn a_setting_keeps_its_help_behind_a_question_mark_button_that_opens_a_popup() {
+        let (ui, log) = settings();
+        take(&log);
+        let help = find(&ui, "Help: Start with Windows", AccessibleRole::Button);
+        assert_eq!(tips(&ui), 0, "nothing on screen until asked");
+        help.invoke_accessible_default_action();
+        settle();
+        assert_eq!(tips(&ui), 1, "a click opens the popup at once");
+        press_key(&ui, Key::Escape);
+        assert_eq!(tips(&ui), 0, "Esc closes the popup first");
+        assert_eq!(take(&log), Vec::<String>::new(), "and does nothing else on that press");
+        // The long text is no longer a visible line of the row, but it is still the row's accessible description.
+        assert!(
+            !ElementQuery::from_root(&ui).match_accessible_role(AccessibleRole::Text).find_all().iter().any(|e| {
+                e.accessible_label().is_some_and(|l| l.contains("waits in the tray"))
+            }),
+            "the explanation is behind the button"
+        );
+    }
+
     fn escape_in_settings_closes_a_tooltip_first_and_an_open_list_holds_tooltips_off() {
         let (ui, log) = settings();
         ui.set_no_history_apps(slint::ModelRc::new(slint::VecModel::from(vec![slint::SharedString::from("keepass.exe")])));

@@ -1211,6 +1211,7 @@ export component SettingsPage inherits Window {
                     }
                     SettingRow {
                         title: @tr("Start with Windows");
+                        keep-visible: root.autostart-off-in-windows;
                         description: root.autostart-off-in-windows
                             ? @tr("Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there.")
                             : @tr("Snipdeck waits in the tray so the shortcuts work after you sign in.");
@@ -1480,6 +1481,7 @@ export component SettingsPage inherits Window {
                     SettingRow {
                         title: @tr("Master password");
                         search-also: @tr("Unlock with Windows Hello");
+                        keep-visible: true;
                         description: root.master-state == 0
                             ? @tr("Snipdeck can’t protect a key on this PC, so a master password is not available.")
                             : root.master-state == 3
@@ -1606,6 +1608,7 @@ export component SettingsPage inherits Window {
                     }
                     SettingRow {
                         title: @tr("Expand abbreviations as I type");
+                        keep-visible: true;
                         description: @tr("When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items.") + "\n" + @tr("Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text.");
                         Toggle {
                             a11y-label: @tr("Expand abbreviations as I type");

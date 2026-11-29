@@ -6,6 +6,7 @@ import { FieldError } from "text_field.slint";
 import { OverlayScrollbar } from "scrollbar.slint";
 import { MenuItem } from "menu.slint";
 import { TipHost } from "tip-host.slint";
+import { IconButton, IconButtonSize } from "icon-button.slint";
 
 // Form building blocks for the editors and the settings page (DESIGN.md §4). Every control here is one tab stop
 // with arrow keys inside it, has a hover, pressed, disabled and keyboard-focus state, an accessible role and label,
@@ -177,6 +178,9 @@ export component FormSection inherits VerticalLayout {
 export component SettingRow inherits Rectangle {
     in property <string> title;
     in property <string> description;
+    // The explanation is a line under the title when it states something the person must see (a warning, the state
+    // of a password); otherwise it sits behind a "?" button that opens it as a popup.
+    in property <bool> keep-visible: false;
 
     // Other words the Settings search also finds this row by (for a related row that is not always shown).
     in property <string> search-also;
@@ -190,6 +194,17 @@ export component SettingRow inherits Rectangle {
     accessible-role: groupbox;
     accessible-label: root.title;
     accessible-description: root.description;
+
+    // A click on "?" shows the popup at once (hover and focus show it after the usual rest); it stays until Esc, another
+    // tooltip, or the pointer and the focus both leave the button.
+    property <int> help-id: -1;
+    function open-help(x: length, y: length, w: length, h: length) {
+        root.help-id = TipHost.show(root.description, x, y, w, h);
+        TipHost.open = true;
+    }
+    function help-left(hot: bool) {
+        if (!hot) { TipHost.hide(root.help-id); }
+    }
 
     row := HorizontalLayout {
         padding-top: Space.s2;
@@ -212,8 +227,18 @@ export component SettingRow inherits Rectangle {
                     vertical-alignment: center;
                     accessible-role: none;
                 }
+                if root.description != "" && !root.keep-visible: IconButton {
+                    icon: Icons.question;
+                    size: IconButtonSize.sm;
+                    tooltip: root.description;
+                    a11y-name: @tr("Help: {}", root.title);
+                    own-tooltip: true;
+                    changed has-hover => { root.help-left(self.has-hover || self.has-focus); }
+                    changed has-focus => { root.help-left(self.has-hover || self.has-focus); }
+                    clicked => { root.open-help(self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
+                }
             }
-            if root.description != "": Text {
+            if root.description != "" && root.keep-visible: Text {
                 text: root.description;
                 color: Theme.text-secondary;
                 font-family: Fonts.sans;
