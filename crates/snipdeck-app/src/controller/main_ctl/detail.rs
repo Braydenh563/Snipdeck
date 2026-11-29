@@ -18,6 +18,30 @@ use crate::{
 /// The most characters of an item's text the pane shows.
 pub(crate) const DETAIL_TEXT_CHARS: usize = 4000;
 
+/// The most characters of an item's text the viewer reads (a larger text is cut with a note).
+pub(crate) const VIEWER_TEXT_CHARS: usize = 200_000;
+/// The longest side of the viewer's picture, in pixels.
+pub(crate) const VIEWER_SIDE: u32 = 2048;
+
+/// What the large read-only viewer shows (Space on a row, "Open in viewer" in the Detail pane).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ViewerView {
+    /// The item.
+    pub item: ItemId,
+    /// The title, or the first line of the text when there is none.
+    pub title: String,
+    /// The whole text (the mask for a hidden secret, the file names for a file item).
+    pub text: String,
+    /// The text was cut at the viewer's limit.
+    pub text_cut: bool,
+    /// Shown in a monospace face.
+    pub code: bool,
+    /// A secret that is not held revealed: `text` is the mask.
+    pub masked: bool,
+    /// A picture item's picture, at most `VIEWER_SIDE` pixels on a side.
+    pub image: Option<Thumb>,
+}
+
 /// The slow part of a [`DetailView`] (the store reads and the picture decode), kept for the
 /// item the pane last showed.
 #[derive(Debug)]
@@ -190,5 +214,74 @@ where
             thumb,
             formats: kinds,
         }
+    }
+
+    /// Opens the viewer on the item at row `index`; a header row opens nothing.
+    pub fn main_open_viewer(&mut self, index: usize) {
+        self.main_fresh();
+        self.viewer = self.main.keys().get(index).and_then(|k| match k {
+            Key::Item(id) => Some(*id),
+            _ => None,
+        });
+    }
+
+    /// Closes the viewer.
+    pub fn main_close_viewer(&mut self) {
+        self.viewer = None;
+    }
+
+    /// The viewer's content for the Main window, `None` while it is closed or its item is gone.
+    pub(super) fn viewer_view(&self) -> Option<ViewerView> {
+        let id = self.viewer?;
+        let item = self.main.item(id)?;
+        Some(self.viewer_content(item, self.revealed == Some(id)))
+    }
+
+    /// What the viewer shows for `item`: the whole text (the mask for a secret that is not
+    /// `revealed`), the picture, or the file names.
+    pub(crate) fn viewer_content(&self, item: &snipdeck_core::Item, revealed: bool) -> ViewerView {
+        let id = item.id;
+        let masked = item.sensitive && !revealed;
+        let title = if item.title.trim().is_empty() {
+            if masked {
+                String::new()
+            } else {
+                item.preview.lines().next().unwrap_or_default().to_owned()
+            }
+        } else {
+            item.title.clone()
+        };
+        let mut view = ViewerView {
+            item: id,
+            title,
+            text: String::new(),
+            text_cut: false,
+            code: item.kind == ItemKind::Code,
+            masked,
+            image: None,
+        };
+        if masked {
+            MASKED_PREVIEW.clone_into(&mut view.text);
+        } else if item.kind == ItemKind::Image {
+            view.image = usecase::item_png(&self.store, id)
+                .ok()
+                .flatten()
+                .and_then(|png| crate::item_editor::decode_preview(&png))
+                .and_then(|p| thumbnail_within(p.width, p.height, &p.rgba, VIEWER_SIDE))
+                .map(Thumb::new);
+        } else if let Ok(formats) = self.store.formats(id)
+            && let Some(Format::Files(files)) = formats.get(FormatKind::Files)
+        {
+            view.text = files
+                .iter()
+                .map(snipdeck_core::FileEntry::name)
+                .collect::<Vec<_>>()
+                .join("\n");
+        } else if let Ok(Some(full)) = usecase::item_text(&self.store, id) {
+            let mut chars = full.chars();
+            view.text = chars.by_ref().take(VIEWER_TEXT_CHARS).collect();
+            view.text_cut = chars.next().is_some();
+        }
+        view
     }
 }

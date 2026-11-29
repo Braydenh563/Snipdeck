@@ -53,6 +53,7 @@ pub use create_ctl::DropRun;
 pub use history_ctl::HistoryView;
 pub use library::Library;
 pub use lock_ctl::{MasterProblem, MasterState};
+pub use main_ctl::detail::ViewerView;
 pub use main_ctl::{BoardMenuEntry, FilterChip, MainAction, MainScreen, TagChoice, TagRenameError};
 pub use panel::{
     APP_MENU, AppGroup, AppMenuEntry, FrameMode, HelpTopic, ItemMenuEntry, LIST_MENU, ListMenuEntry,
@@ -337,6 +338,10 @@ pub struct Controller<S, C: Clipboard, K, T> {
     thumbs: crate::thumb_cache::ThumbCache,
     /// What the Detail pane read for the item it shows last.
     detail_body: Option<main_ctl::detail::DetailBody>,
+    /// The item the Main window's large viewer shows, while it is open.
+    viewer: Option<ItemId>,
+    /// The item the Panel's preview shows, while it is open.
+    panel_viewer: Option<ItemId>,
     /// The item editor, while one is open.
     item_editor: Option<editor_ctl::ItemEditorSlot>,
     /// A sensitive editor the lock took off the screen, sealed, until the unlock.
@@ -632,6 +637,8 @@ where
             parked_editors: Vec::new(),
             thumbs: crate::thumb_cache::ThumbCache::new(crate::thumb_cache::ROW_CAPACITY),
             detail_body: None,
+            viewer: None,
+            panel_viewer: None,
             item_editor: None,
             parked_editor: None,
             item_editor_seq: 0,
@@ -785,6 +792,7 @@ where
                 .position(|r| r.header.as_ref().is_some_and(|h| h.group == g))
         });
         View {
+            viewer: self.panel_viewer_view(),
             board_name,
             current_tab: tabs.iter().position(|t| t.active).unwrap_or(0),
             tabs,
@@ -1164,6 +1172,7 @@ where
             self.visible = false;
             self.blur_hide = false;
             self.panel_revealed = None;
+            self.panel_viewer = None;
             self.menu = PanelMenu::None;
         }
     }
@@ -1187,6 +1196,7 @@ where
         self.panel_end_modes();
         self.blur_hide = false;
         self.panel_revealed = None;
+        self.panel_viewer = None;
         self.menu = PanelMenu::None;
         vec![Effect::HidePanel]
     }
@@ -1315,6 +1325,7 @@ where
         // A held reveal ends with the focus: the key release goes to the window that has the
         // focus now (Alt+Tab away from the Panel), so it never arrives here.
         self.panel_revealed = None;
+        self.panel_viewer = None;
         // The user went to another app while the Picker or the fill form was open: they are
         // dismissed like any popup, without taking the focus back from where the user went (U6).
         // One probe for the whole event: the three decisions below all read it.

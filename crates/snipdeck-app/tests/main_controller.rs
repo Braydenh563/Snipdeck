@@ -2739,6 +2739,85 @@ fn the_detail_pane_masks_a_secret_until_it_is_held_revealed_and_follows_a_pictur
     assert_eq!(detail.formats, [snipdeck_core::FormatKind::Png]);
 }
 
+fn store_with_long_text(chars: usize) -> Store {
+    let mut store = demo::store(now()).expect("demo store");
+    let board = store.boards().expect("boards")[0].id;
+    let list = store.lists(board).expect("lists")[0].clone();
+    let to = snipdeck_app::capture::Destination {
+        id: list.id,
+        name: list.name.as_str().to_owned(),
+    };
+    let text: String = (0..chars)
+        .map(|n| if n % 80 == 79 { '\n' } else { 'x' })
+        .collect();
+    snipdeck_app::capture::capture_text(&mut store, &to, Some(&text), now()).expect("captured");
+    store
+}
+
+#[test]
+fn the_viewer_reads_the_whole_text_the_detail_pane_cuts() {
+    let chars = 9_000;
+    let (mut ctl, _) = rig_on(store_with_long_text(chars));
+    let screen = ctl.main_screen();
+    assert!(screen.viewer.is_none(), "closed until asked");
+    let row = screen
+        .rows
+        .iter()
+        .position(|r| r.preview.starts_with("xxxx"))
+        .expect("the long item");
+    ctl.main_select(row, SelectMode::Replace);
+    let detail = ctl.main_screen().detail.expect("detail");
+    assert!(detail.text_cut, "the pane keeps only the start");
+    ctl.main_open_viewer(row);
+    let viewer = ctl.main_screen().viewer.expect("viewer");
+    assert_eq!(
+        viewer.text.chars().count(),
+        chars,
+        "the viewer holds it all"
+    );
+    assert!(!viewer.text_cut && !viewer.masked);
+    ctl.main_close_viewer();
+    assert!(ctl.main_screen().viewer.is_none());
+}
+
+#[test]
+fn the_viewer_keeps_a_secret_masked_until_it_is_held_revealed() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let secret = screen
+        .rows
+        .iter()
+        .position(|r| r.sensitive)
+        .expect("secret");
+    ctl.main_open_viewer(secret);
+    let viewer = ctl.main_screen().viewer.expect("viewer");
+    assert!(viewer.masked);
+    assert_eq!(viewer.text, "••••••••••••");
+    ctl.main_reveal(secret, true);
+    let viewer = ctl.main_screen().viewer.expect("viewer");
+    assert!(!viewer.masked);
+    assert_ne!(viewer.text, "••••••••••••");
+    ctl.main_reveal(secret, false);
+    assert!(ctl.main_screen().viewer.expect("viewer").masked);
+}
+
+#[test]
+fn the_viewer_shows_a_picture_whole_and_a_header_row_opens_nothing() {
+    let (mut ctl, _) = rig_on(store_with_pictures(1));
+    let screen = ctl.main_screen();
+    let shot = row_of(&screen, "Shot 0");
+    ctl.main_open_viewer(shot);
+    let viewer = ctl.main_screen().viewer.expect("viewer");
+    let image = viewer.image.expect("picture");
+    assert_eq!((image.pixels().width, image.pixels().height), (4, 2));
+    ctl.main_close_viewer();
+    let header = screen.rows.iter().position(|r| r.header.is_some());
+    if let Some(header) = header {
+        ctl.main_open_viewer(header);
+        assert!(ctl.main_screen().viewer.is_none());
+    }
+}
+
 #[test]
 fn the_detail_pane_reads_nothing_while_it_is_switched_off() {
     let mut ctl = seeded();

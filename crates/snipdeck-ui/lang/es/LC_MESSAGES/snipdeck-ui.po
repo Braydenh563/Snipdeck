@@ -154,6 +154,9 @@ msgstr "Acciones"
 msgid "Activities"
 msgstr "Actividades"
 
+msgid "Actual size"
+msgstr "Tamaño real"
+
 msgid "Add"
 msgstr "Añadir"
 
@@ -1368,6 +1371,9 @@ msgstr "Primera palabra"
 msgid "First {} matches in {}"
 msgstr "Primeras {} coincidencias en {}"
 
+msgid "Fit"
+msgstr "Ajustar"
+
 msgid "Flag"
 msgstr "Bandera"
 
@@ -2466,6 +2472,12 @@ msgstr "Abrir en Colores"
 msgid "Open in browser"
 msgstr "Abrir en el navegador"
 
+msgid "Open in viewer"
+msgstr "Abrir en el visor"
+
+msgid "Open in viewer (Space)"
+msgstr "Abrir en el visor (Espacio)"
+
 msgid "Open it"
 msgstr "Abrirlo"
 
@@ -3417,6 +3429,9 @@ msgstr "Mostrar la pestaña Símbolos"
 msgid "Show all"
 msgstr "Mostrar todo"
 
+msgid "Show less"
+msgstr "Mostrar menos"
+
 msgid "Show or hide sidebar"
 msgstr "Mostrar u ocultar la barra lateral"
 
@@ -4327,6 +4342,9 @@ msgstr "Vista"
 msgid "View list"
 msgstr "Ver lista"
 
+msgid "Viewer: {}"
+msgstr "Visor: {}"
+
 msgid "Violet"
 msgstr "Violeta"
 
@@ -4470,6 +4488,9 @@ msgstr "Con Recientes activado, guarda lo que copias en otros programas."
 
 msgid "Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
 msgstr "Las palabras coinciden en cualquier parte del título o del cuerpo. Las \"comillas\" buscan una frase, -palabra excluye, y tag:, list:, kind: o is:pinned (fijado) filtran."
+
+msgid "Wrap"
+msgstr "Ajustar línea"
 
 msgid "Wrench"
 msgstr "Llave inglesa"
