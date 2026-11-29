@@ -238,6 +238,7 @@ impl Glue {
         w.set_symbol_selected_cell(cell.unwrap_or(ui::SymbolCell {
             art: -1,
             text: SharedString::new(),
+            stand_in: SharedString::new(),
             label: SharedString::new(),
             kind: 0,
             wide: false,
@@ -308,6 +309,13 @@ fn cell_of(
             i32::try_from(index).unwrap_or(-1)
         },
         text: sym.text.clone().unwrap_or_default().into(),
+        // A space and the like draw nothing: the cell shows its short name instead.
+        stand_in: sym
+            .text
+            .as_deref()
+            .and_then(snipdeck_symbols::blank_label)
+            .unwrap_or_default()
+            .into(),
         label: if kind == Kind::Kaomoji {
             let (place, of) = kaomoji_place(index);
             t.invoke_kaomoji_label(label_of(index, lang).into(), place, of)
