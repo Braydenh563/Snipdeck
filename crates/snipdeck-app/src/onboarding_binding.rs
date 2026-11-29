@@ -441,10 +441,15 @@ impl OnboardingUi {
                 let mut slot = slot.borrow_mut();
                 if slot.is_none() {
                     let window = create_window(ui::OnboardingWindow::new)?;
-                    crate::native_window::size_before_show(
-                        window.window(),
-                        (window.get_wanted_width(), window.get_wanted_height()),
-                    );
+                    // The wanted height is the content's at the window's current width: size it once for
+                    // the width, then again for the height at that width (blind test 1, M21: read at the
+                    // first width, the text wrapped more and the window opened half blank at 225 %).
+                    for _ in 0..2 {
+                        crate::native_window::size_before_show(
+                            window.window(),
+                            (window.get_wanted_width(), window.get_wanted_height()),
+                        );
+                    }
                     let binding =
                         Controller::bind_onboarding(&controller, &window, Rc::clone(&host));
                     *slot = Some((window, binding));
