@@ -3031,9 +3031,12 @@ export component MainWindow inherits Window {
                         }
                         Rectangle {
                             vertical-stretch: 1;
+                            // The overlay bar below sits on the right edge; the rows stop a list-pad short of it, as the item list does.
                             rlist := ListView {
-                                width: parent.width;
+                                width: parent.width - root.list-pad - 2 * root.ring;
                                 height: parent.height;
+                                vertical-scrollbar-policy: ScrollBarPolicy.always-off;
+                                horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
                                 accessible-label: @tr("Recent");
                                 scrolled => { root.rfollow-cursor = false; }
                                 for entry[i] in root.recent-rows: Rectangle {
