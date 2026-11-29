@@ -315,11 +315,40 @@ fn the_saved_toast_edit_opens_the_new_item_in_the_editor() {
 fn ctrl_shift_n_opens_the_full_editor_prefilled_with_what_was_typed() {
     let mut w = world();
     w.ctl
-        .open_new_item_with(Origin::Panel, "https://example.org\n");
+        .open_new_item_with(Origin::Panel, "https://example.org\n", None, false);
     let view = w.ctl.item_editor_view().expect("editor");
     assert!(view.is_new);
     assert_eq!(view.fields.content, "https://example.org");
     assert_eq!(view.fields.kind, ItemKind::Link);
+}
+
+#[test]
+fn more_options_keeps_the_kind_and_sensitive_the_box_had() {
+    let mut w = world();
+    w.ctl
+        .open_new_item_with(Origin::Panel, "plain words", Some(ItemKind::Template), true);
+    let view = w.ctl.item_editor_view().expect("editor");
+    assert_eq!(view.fields.kind, ItemKind::Template);
+    assert!(view.fields.sensitive);
+    assert_eq!(view.fields.content, "plain words");
+}
+
+#[test]
+fn a_template_the_box_cannot_read_opens_the_editor_with_the_reason_and_saves_nothing() {
+    let mut w = world();
+    let before = w.ctl.view().rows.len();
+    let saved = w
+        .ctl
+        .quick_add("Hi {name}", Some(ItemKind::Template), false, Origin::Panel);
+    assert!(!saved);
+    assert_eq!(w.ctl.view().rows.len(), before, "nothing was stored");
+    let view = w
+        .ctl
+        .item_editor_view()
+        .expect("the editor opens on the draft");
+    assert_eq!(view.fields.kind, ItemKind::Template);
+    assert_eq!(view.fields.content, "Hi {name}");
+    assert!(view.content_problem.is_some(), "the reason is shown");
 }
 
 #[test]

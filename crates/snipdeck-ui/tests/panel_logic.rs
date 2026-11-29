@@ -112,7 +112,9 @@ fn start() -> (PanelWindow, Log) {
     hook!(on_quick_add_requested, |t, k, s| format!(
         "quick-add:{t}:{k}:{s}"
     ));
-    hook!(on_quick_add_full, |t| format!("quick-add-full:{t}"));
+    hook!(on_quick_add_full, |t, k, s| format!(
+        "quick-add-full:{t}:{k}:{s}"
+    ));
     ui.on_detect_kind(|t| i32::from(t.starts_with("http")));
     hook!(on_settings_requested, || "settings".to_string());
     hook!(on_toast_hover_changed, |h| format!("hover:{h}"));
@@ -1018,6 +1020,19 @@ ui_tests! {
         assert_eq!(take(&log), ["tab:2"]);
         chord(ui.window(), &[Key::Control, Key::Shift], &key(Key::Tab));
         assert_eq!(ui.get_current_tab(), 1);
+    }
+
+    fn a_half_typed_quick_add_box_survives_a_click_on_another_list_tab() {
+        let (ui, _log) = start();
+        ui.set_add_list_name("Work".into());
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        type_text(ui.window(), "keep me");
+        find(&ui, "Code", AccessibleRole::Tab).invoke_accessible_default_action();
+        ui.set_add_list_name("Snippets".into());
+        settle();
+        let field = find(&ui, "New item", AccessibleRole::TextInput);
+        assert_eq!(field.accessible_value().as_deref().unwrap_or(""), "keep me", "the draft is still there");
     }
 
     fn clicking_a_tab_selects_it() {

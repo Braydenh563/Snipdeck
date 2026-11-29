@@ -179,7 +179,9 @@ fn start() -> (MainWindow, Log) {
     hook!(on_quick_add_requested, |t, k, s| format!(
         "quick-add:{t}:{k}:{s}"
     ));
-    hook!(on_quick_add_full, |t| format!("quick-add-full:{t}"));
+    hook!(on_quick_add_full, |t, k, s| format!(
+        "quick-add-full:{t}:{k}:{s}"
+    ));
     hook!(on_add_from_clipboard, || "add-from-clipboard".to_string());
     hook!(on_import_requested, || "import".to_string());
     hook!(on_add_from_clipboard, || "add-from-clipboard".to_string());
@@ -2228,11 +2230,20 @@ ui_tests! {
         chord(ui.window(), &[Key::Control], "n");
         settle();
         find(&ui, "More options: open the full editor", AccessibleRole::Button).invoke_accessible_default_action();
-        assert_eq!(take(&log), ["quick-add-full:"]);
-        press(ui.window(), &key(Key::Escape));
+        assert_eq!(take(&log), ["quick-add-full::0:false"]);
         settle();
-        assert!(!missing(&ui, "New item in Email replies", AccessibleRole::Button), "Esc folds the box back");
-        assert!(ui.get_items_focused(), "and the focus goes back to the items");
+        assert!(!missing(&ui, "New item in Email replies", AccessibleRole::Button), "the editor has the draft: the box folds back");
+        // The kind and Sensitive the box had go along (H12).
+        find(&ui, "New item in Email replies", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        type_text(ui.window(), "plain words");
+        find(&ui, "Template", AccessibleRole::RadioButton).invoke_accessible_default_action();
+        find(&ui, "Sensitive", AccessibleRole::Switch).invoke_accessible_default_action();
+        take(&log);
+        find(&ui, "More options: open the full editor", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["quick-add-full:plain words:2:true"]);
+        settle();
+        assert!(!missing(&ui, "New item in Email replies", AccessibleRole::Button), "folded after More options");
         ui.set_section(MainSection::Pinned);
         settle();
         chord(ui.window(), &[Key::Control], "n");

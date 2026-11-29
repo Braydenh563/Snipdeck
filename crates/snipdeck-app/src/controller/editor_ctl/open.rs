@@ -77,7 +77,14 @@ where
 
     /// Ctrl+Shift+Enter or More options in the quick-add field: the full editor on a new item whose content is `text`
     /// (a lone web address makes it a Link). The title stays empty: it comes from the first line.
-    pub fn open_new_item_with(&mut self, origin: Origin, text: &str) {
+    /// `kind` and `sensitive` are what the quick box had chosen; with no kind, the text decides.
+    pub fn open_new_item_with(
+        &mut self,
+        origin: Origin,
+        text: &str,
+        kind: Option<ItemKind>,
+        sensitive: bool,
+    ) {
         if self.raise_item_editor() {
             return;
         }
@@ -93,8 +100,18 @@ where
             Ok(mut slot) => {
                 slot.insert_after = self.cursor_anchor(origin);
                 if !text.trim().is_empty() {
-                    slot.fields.kind = crate::paste_create::kind_of_text(text);
+                    slot.fields.kind =
+                        kind.unwrap_or_else(|| crate::paste_create::kind_of_text(text));
                     text.trim_end().clone_into(&mut slot.fields.content);
+                }
+                slot.fields.sensitive = sensitive;
+                if slot.fields.kind == ItemKind::Template {
+                    if let Err(p) = item_editor::check_template(
+                        &slot.fields.content,
+                        &usecase::StoreSnippets::new(&self.store),
+                    ) {
+                        slot.problems.content = Some(p);
+                    }
                 }
                 self.install_item_editor(slot);
             }

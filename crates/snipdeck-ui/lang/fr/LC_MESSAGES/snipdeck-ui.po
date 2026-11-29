@@ -169,6 +169,9 @@ msgstr "Taille réelle"
 msgid "Add"
 msgstr "Ajouter"
 
+msgid "Add (Enter)"
+msgstr "Ajouter (Enter)"
+
 msgid "Add Ctrl, Alt or Win to this key."
 msgstr "Ajoutez Ctrl, Alt ou Win à cette touche."
 
@@ -1010,9 +1013,6 @@ msgstr "Impossible d'écrire dans votre bibliothèque. Vérifiez que le disque a
 
 msgid "Crash reports"
 msgstr "Rapports de plantage"
-
-msgid "Create (Enter)"
-msgstr "Créer (Enter)"
 
 msgid "Create “{}”"
 msgstr "Créer « {} »"
