@@ -414,3 +414,32 @@ fn the_trash_is_searched_by_title_and_preview() {
     assert_eq!(ctl.main_screen().rows.len(), 0);
     assert_eq!(ctl.store().trashed().unwrap().len(), 2);
 }
+
+#[test]
+fn a_merge_matches_the_target_name_the_way_the_store_folds_it() {
+    let mut ctl = tagged();
+    ctl.main_rename_tag(1, "straße").expect("renamed");
+    assert_eq!(
+        ctl.main_rename_tag(0, "STRASSE"),
+        Err(TagRenameError::Exists)
+    );
+    ctl.main_merge_tag(0, "STRASSE")
+        .expect("merged into the folded match");
+    assert_eq!(ctl.main_screen().tags.len(), 1);
+}
+
+#[test]
+fn a_new_tag_is_one_undo_step() {
+    let mut ctl = tagged();
+    let before = ctl.main_screen().tags.len();
+    ctl.main_new_tag("fresh").expect("made");
+    assert_eq!(ctl.main_screen().tags.len(), before + 1);
+    ctl.undo();
+    assert_eq!(ctl.main_screen().tags.len(), before, "undo removes it");
+    ctl.redo();
+    assert_eq!(
+        ctl.main_screen().tags.len(),
+        before + 1,
+        "redo brings it back"
+    );
+}

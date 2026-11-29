@@ -2851,3 +2851,41 @@ fn the_palettes_empty_trash_opens_the_trash_section() {
     ctl.run_command(snipdeck_app::commands::Command::EmptyTrash, 0);
     assert_eq!(ctl.main_screen().section, Section::Trash);
 }
+
+#[test]
+fn a_list_save_whose_move_fails_keeps_the_rename_undoable() {
+    use snipdeck_core::{Board, List, Placement};
+    let dir = tempfile::tempdir().expect("dir");
+    let mut store = Store::open(dir.path()).expect("store");
+    let a = Board::new(Name::new("A").expect("name"), now());
+    let b = Board::new(Name::new("B").expect("name"), now());
+    store.insert_board(&a, Placement::Last).expect("a");
+    store.insert_board(&b, Placement::Last).expect("b");
+    let list = List::new(a.id, Name::new("Old").expect("name"), now());
+    store.insert_list(&list, Placement::Last).expect("list");
+    let (mut ctl, _) = rig_on(store);
+    ctl.main_edit_list(0);
+    let editor = ctl.main_screen().editor.expect("editor");
+    let other = editor
+        .boards
+        .iter()
+        .position(|(_, name)| name == "B")
+        .expect("board B");
+    ctl.main_editor_set_board(other);
+    // Board B vanishes (another surface) between picking it and saving.
+    let raw = rusqlite::Connection::open(dir.path().join("snipdeck.db")).expect("raw");
+    raw.pragma_update(None, "foreign_keys", false).expect("fk");
+    raw.execute("DELETE FROM boards WHERE name = 'B'", [])
+        .expect("delete");
+    drop(raw);
+    ctl.main_editor_save("New", None, None, Sort::MANUAL);
+    assert_eq!(
+        ctl.store().list(list.id).expect("list").name.as_str(),
+        "New"
+    );
+    ctl.undo();
+    assert_eq!(
+        ctl.store().list(list.id).expect("list").name.as_str(),
+        "Old"
+    );
+}

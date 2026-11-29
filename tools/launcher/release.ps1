@@ -364,6 +364,20 @@ function Install-PortableApp {
             Write-FailureReport 'put the app in place' ('the app folder could not be replaced: ' + $_.Exception.Message) @() @('If Snipdeck is running, quit it from its tray icon.', 'If an antivirus is scanning the folder, wait a minute.', 'Then run Snipdeck.bat update again. Your library and settings were not touched.') @()
             return 1
         }
+        # A portable app keeps its library in app\data beside the "portable" marker: carry both over to the
+        # new folder before the old one is deleted, and keep the old one if they cannot be moved.
+        if ($hadOld) {
+            foreach ($keep in @('portable', 'data')) {
+                $from = [System.IO.Path]::Combine($old, $keep)
+                if (Test-Path -LiteralPath $from) {
+                    try { Move-Item -LiteralPath $from -Destination ([System.IO.Path]::Combine($app, $keep)) -ErrorAction Stop } catch {
+                        Remove-OwnedFolder $stage
+                        Write-FailureReport 'keep your library' ("your portable library could not be moved into the new app folder: " + $_.Exception.Message) @() @(('Your library is still in ' + $old + '.'), 'Quit Snipdeck, move the "data" and "portable" items from there into the app folder by hand, then run Snipdeck.bat update again.') @()
+                        return 1
+                    }
+                }
+            }
+        }
         Remove-OwnedFolder $stage
         Remove-OwnedFolder $old
         Say ('  Installed Snipdeck {0} in {1}' -f $asset.Tag, $app) 'Green'

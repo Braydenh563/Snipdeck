@@ -249,13 +249,12 @@ where
             Ok(())
         });
         if done.is_ok() {
+            let count = entries.len();
             let step = self.record_step(Action::Restore, vec![Change::Restore(entries)]);
             self.show_undo_toast(
                 Toast {
                     kind: ToastKind::Success,
-                    message: ToastMessage::Restored {
-                        count: targets.len(),
-                    },
+                    message: ToastMessage::Restored { count },
                 },
                 step,
             );
@@ -541,8 +540,16 @@ where
         let name = Name::new(name).map_err(|error| {
             NameError::of(&error).map_or(TagRenameError::Failed, TagRenameError::Name)
         })?;
-        match self.store.insert_tag(&Tag::new(name)) {
+        let tag = Tag::new(name);
+        match self.store.insert_tag(&tag) {
             Ok(()) => {
+                self.record_step(
+                    Action::Tag,
+                    vec![Change::MakeTag {
+                        tag,
+                        items: Vec::new(),
+                    }],
+                );
                 self.library_changed();
                 Ok(())
             }
@@ -661,7 +668,7 @@ where
     /// written.
     pub fn main_merge_tag(&mut self, index: usize, into: &str) -> Result<(), TagRenameError> {
         self.main_fresh();
-        let key = into.trim().to_lowercase();
+        let key = snipdeck_store::name_key(into.trim());
         let Some(source) = self.main.tags().get(index).map(|t| t.id) else {
             return Ok(());
         };
@@ -669,7 +676,7 @@ where
             .main
             .tags()
             .iter()
-            .find(|t| t.id != source && t.name.as_str().to_lowercase() == key)
+            .find(|t| t.id != source && snipdeck_store::name_key(t.name.as_str()) == key)
             .map(|t| (t.id, t.name.as_str().to_owned()))
         else {
             return Err(TagRenameError::Failed);

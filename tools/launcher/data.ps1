@@ -506,6 +506,8 @@ function Invoke-Uninstall {
 
     Say ''
     $failed = $false
+    # With the portable marker the library is inside app\: it stays unless the person chose to delete it.
+    $script:AppDataMayGo = $removeData
     foreach ($x in $appTargets) {
         Register-OwnedTemp $x.Path
         $res = Remove-KnownPath $x.Path
