@@ -364,8 +364,8 @@ fn kaomoji_320_light() {
             &mut y,
             &mut flat,
             "FACES",
-            // Only kaomoji drawn wholly from the bundled IBM Plex glyphs: the others fall back to
-            // system fonts, which differ between this machine and CI.
+            // ASCII-only kaomoji, drawn from the bundled Snipdeck Symbols font like every kaomoji
+            // (`characters_and_kaomoji_beyond_plex_320_light` shows the others).
             [0, 10, 22, 63, 64, 65].map(|i| k.start + i),
             2,
             3,
