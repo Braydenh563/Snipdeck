@@ -868,6 +868,8 @@ export component ItemEditor inherits Window {
     property <[int]> ac-rows: [];
     property <int> ac-current: 0;
     property <bool> tab-leaves: false;
+    // The Tab hint shows once Tab has indented, so the default window does not grow.
+    property <bool> tab-hinted: false;
     property <bool> ac-open: root.ac-rows.length > 0 && content-field.has-focus;
     function ac-refresh() {
         if (root.kind-index != 3) {
@@ -1256,6 +1258,7 @@ export component ItemEditor inherits Window {
                                             root.tab-leaves = false;
                                             return false;
                                         }
+                                        root.tab-hinted = true;
                                         root.indent-requested(root.content, content-field.anchor, content-field.caret, event.modifiers.shift || event.text == Key.Backtab);
                                         root.content-changed = true;
                                         root.has-backup = false;
@@ -1274,7 +1277,7 @@ export component ItemEditor inherits Window {
                                     if (!self.has-focus) { root.ac-rows = []; root.tab-leaves = false; }
                                 }
                             }
-                            if content-field.has-focus && (root.kind-index == 1 || root.kind-index == 3): Text {
+                            if root.tab-hinted && content-field.has-focus && (root.kind-index == 1 || root.kind-index == 3): Text {
                                 text: @tr("Tab indents. Press Esc, then Tab, to leave the field.");
                                 color: Theme.text-secondary;
                                 font-family: Fonts.sans;
