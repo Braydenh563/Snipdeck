@@ -1774,8 +1774,10 @@ ui_tests! {
             assert!(p.y + s.height <= h + 0.5, "inside at the bottom: {p:?} {s:?} at {w}x{h}@{scale}");
             if scale < 1.5 {
                 assert!((p.x - bp.x).abs() <= 1.0, "left edge on the button: {p:?} vs {bp:?}");
-                // Below the button, or pushed up by its real height (300px) when the bar is at the bottom.
-                let want = (bp.y + bs.height).min(h - 300.0);
+                // 4px below the button, or 4px above it when the list does not fit below (the bar is at the
+                // bottom): `Dropdown` flips it instead of pushing it up by a fixed 300px.
+                let below = bp.y + bs.height + 4.0;
+                let want = if below + s.height <= h - 8.0 { below } else { bp.y - 4.0 - s.height };
                 assert!((p.y - want).abs() <= 1.0, "at the button, clamped: {p:?} vs {bp:?} {bs:?}");
             }
         }
