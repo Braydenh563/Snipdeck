@@ -1026,14 +1026,31 @@ export component ItemEditor inherits Window {
             root.back-to-form();
         }
     }
-    changed content-error => { if (root.content-error != "") { root.leave-preview(); } }
-    changed title-error => { if (root.title-error != "") { root.leave-preview(); } }
+    // The message may sit out of view (the form scrolls): bring the field it belongs to into view and put the cursor
+    // in it, so a refused Save is never silent.
+    function show-content-error() {
+        root.leave-preview();
+        content-field.focus();
+        root.reveal-field(content-form.absolute-position.y, content-form.height);
+    }
+    function show-title-error() {
+        root.leave-preview();
+        title-field.focus();
+        root.reveal-field(title-field.absolute-position.y, title-field.height);
+    }
+    changed content-error => { if (root.content-error != "") { root.show-content-error(); } }
+    changed title-error => { if (root.title-error != "") { root.show-title-error(); } }
     changed privacy-error => { if (root.privacy-error != "") { root.leave-preview(); } }
     changed source-error => { if (root.source-error != "") { root.leave-preview(); } }
     function try-save() {
         root.show-errors = true;
         if (root.content-missing || root.source-missing || root.content-error != "" || root.title-error != "" || root.source-error != "") {
             root.leave-preview();
+            if (root.title-error != "") {
+                root.show-title-error();
+            } else if (root.content-missing || root.content-error != "") {
+                root.show-content-error();
+            }
             return;
         }
         root.save-requested();
