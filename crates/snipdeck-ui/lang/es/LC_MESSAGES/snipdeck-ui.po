@@ -1419,8 +1419,8 @@ msgstr "Encuentra cualquier cosa escribiendo"
 msgid "First word"
 msgstr "Primera palabra"
 
-msgid "First {} matches in {}"
-msgstr "Primeras {} coincidencias en {}"
+msgid "First {} matches in all boards"
+msgstr "Primeras {} coincidencias en todos los tableros"
 
 msgid "Fit"
 msgstr "Ajustar"
@@ -1592,6 +1592,9 @@ msgstr "Ayuda: {}"
 
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "Oculto en las listas hasta que mantengas pulsado Espacio, fuera de Recientes, y se borra del portapapeles poco después de copiarlo (el tiempo está en Configuración)."
+
+msgid "Hidden. Clear the search, then hold Space to reveal."
+msgstr "Oculto. Borra la búsqueda y mantén pulsada la barra espaciadora para mostrarlo."
 
 msgid "Hidden. Hold Space to reveal."
 msgstr "Oculto. Mantén pulsada la barra espaciadora para mostrarlo."
@@ -2319,6 +2322,9 @@ msgstr "No hay icono en el área de notificación; al cerrar el panel se cierra 
 msgid "No item in this view carries the chosen colour label."
 msgstr "Ningún fragmento de esta vista tiene la etiqueta de color elegida."
 
+msgid "No item in this view matches what the Filter menu asks for."
+msgstr "Ningún fragmento de esta vista cumple lo que pide el menú Filtrar."
+
 msgid "No item is marked sensitive."
 msgstr "Ningún fragmento está marcado como sensible."
 
@@ -2342,9 +2348,6 @@ msgstr "Sin coincidencias"
 
 msgid "No matches in all boards"
 msgstr "Sin coincidencias en todos los tableros"
-
-msgid "No matches in {}"
-msgstr "Sin coincidencias en {}"
 
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
@@ -2420,6 +2423,9 @@ msgstr "Nada tiene esta etiqueta"
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
 msgstr "No se guarda nada si no dices que Sí, y puedes cambiarlo cuando quieras en Configuración. Reciente guarda el texto que copias, solo en este equipo, de las últimas {} copias o {} días, lo que ocurra primero. Las contraseñas de los gestores de contraseñas y los fragmentos Sensibles nunca se guardan."
+
+msgid "Nothing matches the filter"
+msgstr "Nada coincide con el filtro"
 
 msgid "Nothing matches “{}”."
 msgstr "Nada coincide con “{}”."
@@ -2531,9 +2537,6 @@ msgstr "Abrir el selector"
 
 msgid "Open Settings"
 msgstr "Abrir configuración"
-
-msgid "Open Snipdeck"
-msgstr "Abrir Snipdeck"
 
 msgid "Open Snipdeck Panel"
 msgstr "Abrir el panel de Snipdeck"
@@ -5145,11 +5148,6 @@ msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} coincidencia"
 msgstr[1] "{n} coincidencias"
-
-msgid "{n} match in {}"
-msgid_plural "{n} matches in {}"
-msgstr[0] "{n} coincidencia en {}"
-msgstr[1] "{n} coincidencias en {}"
 
 msgid "{n} time"
 msgid_plural "{n} times"

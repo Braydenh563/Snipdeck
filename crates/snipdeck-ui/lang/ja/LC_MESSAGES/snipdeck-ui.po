@@ -1418,8 +1418,8 @@ msgstr "入力するだけで何でも見つかる"
 msgid "First word"
 msgstr "最初の単語"
 
-msgid "First {} matches in {}"
-msgstr "最初の{}件の一致（{}）"
+msgid "First {} matches in all boards"
+msgstr "すべてのボードで最初の {} 件の一致"
 
 msgid "Fit"
 msgstr "全体表示"
@@ -1591,6 +1591,9 @@ msgstr "ヘルプ：{}"
 
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "スペースキーを押し続けるまでリストで非表示になり、「最近」には残りません。コピーしてから少し後にクリップボードから消去されます（時間は設定で変更できます）。"
+
+msgid "Hidden. Clear the search, then hold Space to reveal."
+msgstr "非表示。検索をクリアしてから、スペースキーを押し続けると表示されます。"
 
 msgid "Hidden. Hold Space to reveal."
 msgstr "非表示。スペースキーを押し続けると表示されます。"
@@ -2312,6 +2315,9 @@ msgstr "通知領域にアイコンがありません。パネルを閉じると
 msgid "No item in this view carries the chosen colour label."
 msgstr "このビューに、選択した色ラベルのスニペットはありません。"
 
+msgid "No item in this view matches what the Filter menu asks for."
+msgstr "このビューには「絞り込み」メニューの条件に合うスニペットがありません。"
+
 msgid "No item is marked sensitive."
 msgstr "機密に設定されたスニペットはありません。"
 
@@ -2335,9 +2341,6 @@ msgstr "一致する項目がありません"
 
 msgid "No matches in all boards"
 msgstr "すべてのボードに一致する項目はありません"
-
-msgid "No matches in {}"
-msgstr "{} に一致するものはありません"
 
 msgid "No messages yet."
 msgstr "メッセージはまだありません。"
@@ -2413,6 +2416,9 @@ msgstr "このラベルのものはありません"
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
 msgstr "「はい」を選ぶまで何も保存されず、設定でいつでも変更できます。「最近」は、コピーしたテキストを、直近 {} 件または {} 日間のどちらか先に達した分だけ、このコンピューターにのみ保存します。パスワード管理ツールからのパスワードや機密スニペットは保存されません。"
+
+msgid "Nothing matches the filter"
+msgstr "絞り込みに一致するものはありません"
 
 msgid "Nothing matches “{}”."
 msgstr "「{}」に一致するものはありません。"
@@ -2524,9 +2530,6 @@ msgstr "ピッカーを開く"
 
 msgid "Open Settings"
 msgstr "設定を開く"
-
-msgid "Open Snipdeck"
-msgstr "Snipdeck を開く"
 
 msgid "Open Snipdeck Panel"
 msgstr "Snipdeck パネルを開く"
@@ -5121,10 +5124,6 @@ msgstr[0] "{n}個のリスト"
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} 件一致"
-
-msgid "{n} match in {}"
-msgid_plural "{n} matches in {}"
-msgstr[0] "{} で {n} 件一致"
 
 msgid "{n} time"
 msgid_plural "{n} times"

@@ -1419,8 +1419,8 @@ msgstr "Tout trouver en tapant"
 msgid "First word"
 msgstr "Premier mot"
 
-msgid "First {} matches in {}"
-msgstr "{} premières correspondances dans {}"
+msgid "First {} matches in all boards"
+msgstr "{} premiers résultats dans tous les tableaux"
 
 msgid "Fit"
 msgstr "Ajuster"
@@ -1592,6 +1592,9 @@ msgstr "Aide : {}"
 
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "Masqué dans les listes tant que vous ne maintenez pas Espace, exclu de Récents, et vidé du presse-papiers peu après la copie (la durée se règle dans les paramètres)."
+
+msgid "Hidden. Clear the search, then hold Space to reveal."
+msgstr "Masqué. Effacez la recherche, puis maintenez la touche Espace pour afficher."
 
 msgid "Hidden. Hold Space to reveal."
 msgstr "Masqué. Maintenez la touche Espace pour afficher."
@@ -2319,6 +2322,9 @@ msgstr "Pas d’icône dans la zone de notification ; fermer le panneau quitte S
 msgid "No item in this view carries the chosen colour label."
 msgstr "Aucun extrait de cette vue n’a l’étiquette de couleur choisie."
 
+msgid "No item in this view matches what the Filter menu asks for."
+msgstr "Aucun extrait de cette vue ne correspond aux critères du menu Filtrer."
+
 msgid "No item is marked sensitive."
 msgstr "Aucun extrait n’est marqué comme sensible."
 
@@ -2342,9 +2348,6 @@ msgstr "Aucun résultat"
 
 msgid "No matches in all boards"
 msgstr "Aucun résultat dans tous les tableaux"
-
-msgid "No matches in {}"
-msgstr "Aucun résultat dans {}"
 
 msgid "No messages yet."
 msgstr "Aucun message pour le moment."
@@ -2420,6 +2423,9 @@ msgstr "Rien n’a cette étiquette"
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
 msgstr "Rien n’est conservé tant que vous ne répondez pas Oui, et vous pouvez le modifier à tout moment dans les Paramètres. Récent conserve le texte que vous copiez, uniquement sur cet ordinateur, pour les {} dernières copies ou les {} derniers jours, selon la première limite atteinte. Les mots de passe des gestionnaires de mots de passe et les extraits Sensibles ne sont jamais conservés."
+
+msgid "Nothing matches the filter"
+msgstr "Rien ne correspond au filtre"
 
 msgid "Nothing matches “{}”."
 msgstr "Aucun résultat pour « {} »."
@@ -2531,9 +2537,6 @@ msgstr "Ouvrir le sélecteur"
 
 msgid "Open Settings"
 msgstr "Ouvrir les paramètres"
-
-msgid "Open Snipdeck"
-msgstr "Ouvrir Snipdeck"
 
 msgid "Open Snipdeck Panel"
 msgstr "Ouvrir le panneau Snipdeck"
@@ -5145,11 +5148,6 @@ msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} résultat"
 msgstr[1] "{n} résultats"
-
-msgid "{n} match in {}"
-msgid_plural "{n} matches in {}"
-msgstr[0] "{n} résultat dans {}"
-msgstr[1] "{n} résultats dans {}"
 
 msgid "{n} time"
 msgid_plural "{n} times"

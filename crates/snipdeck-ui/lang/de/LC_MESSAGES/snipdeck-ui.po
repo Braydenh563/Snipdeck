@@ -1419,8 +1419,8 @@ msgstr "Alles durch Tippen finden"
 msgid "First word"
 msgstr "Erstes Wort"
 
-msgid "First {} matches in {}"
-msgstr "Erste {} Treffer in {}"
+msgid "First {} matches in all boards"
+msgstr "Erste {} Treffer in allen Boards"
 
 msgid "Fit"
 msgstr "Einpassen"
@@ -1592,6 +1592,9 @@ msgstr "Hilfe: {}"
 
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "In Listen verborgen, bis du die Leertaste gedrückt hältst, nicht in „Zuletzt verwendet“ aufbewahrt und kurz nach dem Kopieren aus der Zwischenablage gelöscht (die Zeit steht in den Einstellungen)."
+
+msgid "Hidden. Clear the search, then hold Space to reveal."
+msgstr "Verborgen. Leere die Suche und halte dann die Leertaste gedrückt, um es anzuzeigen."
 
 msgid "Hidden. Hold Space to reveal."
 msgstr "Verborgen. Halte die Leertaste gedrückt, um es anzuzeigen."
@@ -2319,6 +2322,9 @@ msgstr "Kein Symbol im Infobereich; beim Schließen des Panels wird Snipdeck bee
 msgid "No item in this view carries the chosen colour label."
 msgstr "Kein Textbaustein in dieser Ansicht trägt die gewählte Farbmarkierung."
 
+msgid "No item in this view matches what the Filter menu asks for."
+msgstr "Kein Textbaustein in dieser Ansicht passt zu den Vorgaben im Menü „Filtern“."
+
 msgid "No item is marked sensitive."
 msgstr "Kein Textbaustein ist als vertraulich markiert."
 
@@ -2342,9 +2348,6 @@ msgstr "Keine Treffer"
 
 msgid "No matches in all boards"
 msgstr "Keine Treffer in allen Boards"
-
-msgid "No matches in {}"
-msgstr "Keine Treffer in {}"
 
 msgid "No messages yet."
 msgstr "Noch keine Meldungen."
@@ -2420,6 +2423,9 @@ msgstr "Nichts hat dieses Label"
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
 msgstr "Ohne dein Ja wird nichts gespeichert, und du kannst das jederzeit in den Einstellungen ändern. „Zuletzt verwendet“ speichert den Text, den du kopierst, nur auf diesem Computer, für die letzten {} Kopien oder {} Tage, je nachdem, was zuerst eintritt. Passwörter aus Passwortmanagern und vertrauliche Textbausteine werden nie gespeichert."
+
+msgid "Nothing matches the filter"
+msgstr "Nichts passt zum Filter"
 
 msgid "Nothing matches “{}”."
 msgstr "Nichts passt zu „{}“."
@@ -2531,9 +2537,6 @@ msgstr "Auswahl öffnen"
 
 msgid "Open Settings"
 msgstr "Einstellungen öffnen"
-
-msgid "Open Snipdeck"
-msgstr "Snipdeck öffnen"
 
 msgid "Open Snipdeck Panel"
 msgstr "Snipdeck-Panel öffnen"
@@ -5145,11 +5148,6 @@ msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} Treffer"
 msgstr[1] "{n} Treffer"
-
-msgid "{n} match in {}"
-msgid_plural "{n} matches in {}"
-msgstr[0] "{n} Treffer in {}"
-msgstr[1] "{n} Treffer in {}"
 
 msgid "{n} time"
 msgid_plural "{n} times"

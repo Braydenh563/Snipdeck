@@ -1418,8 +1418,8 @@ msgstr "输入即可找到任何内容"
 msgid "First word"
 msgstr "第一个词"
 
-msgid "First {} matches in {}"
-msgstr "前 {} 个匹配项（{}）"
+msgid "First {} matches in all boards"
+msgstr "所有看板中的前 {} 个匹配项"
 
 msgid "Fit"
 msgstr "适应窗口"
@@ -1591,6 +1591,9 @@ msgstr "帮助：{}"
 
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "在列表中隐藏，直到按住空格键才显示；不保留在“最近”中；复制后会在一段时间后从剪贴板清除（时间在设置中设定）。"
+
+msgid "Hidden. Clear the search, then hold Space to reveal."
+msgstr "已隐藏。请先清除搜索，再按住空格键即可显示。"
 
 msgid "Hidden. Hold Space to reveal."
 msgstr "已隐藏。按住空格键即可显示。"
@@ -2312,6 +2315,9 @@ msgstr "通知区域中没有图标；关闭面板会退出 Snipdeck。"
 msgid "No item in this view carries the chosen colour label."
 msgstr "此视图中没有片段带有所选的颜色标签。"
 
+msgid "No item in this view matches what the Filter menu asks for."
+msgstr "此视图中没有片段符合“筛选”菜单的条件。"
+
 msgid "No item is marked sensitive."
 msgstr "没有标记为敏感的片段。"
 
@@ -2335,9 +2341,6 @@ msgstr "没有匹配项"
 
 msgid "No matches in all boards"
 msgstr "所有看板中均无匹配项"
-
-msgid "No matches in {}"
-msgstr "在 {} 中没有匹配项"
 
 msgid "No messages yet."
 msgstr "还没有消息。"
@@ -2413,6 +2416,9 @@ msgstr "没有项目带此标签"
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
 msgstr "除非你选择“是”，否则不会保存任何内容，你也可以随时在设置中更改。“最近”只在此电脑上保存你复制的文本，保留最近 {} 次复制或 {} 天，以先到者为准。密码管理器中的密码和敏感片段绝不会保存。"
+
+msgid "Nothing matches the filter"
+msgstr "没有与筛选条件匹配的内容"
 
 msgid "Nothing matches “{}”."
 msgstr "没有与“{}”匹配的内容。"
@@ -2524,9 +2530,6 @@ msgstr "打开选择器"
 
 msgid "Open Settings"
 msgstr "打开设置"
-
-msgid "Open Snipdeck"
-msgstr "打开 Snipdeck"
 
 msgid "Open Snipdeck Panel"
 msgstr "打开 Snipdeck 面板"
@@ -5121,10 +5124,6 @@ msgstr[0] "{n} 个列表"
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} 处匹配"
-
-msgid "{n} match in {}"
-msgid_plural "{n} matches in {}"
-msgstr[0] "在 {} 中有 {n} 个匹配项"
 
 msgid "{n} time"
 msgid_plural "{n} times"

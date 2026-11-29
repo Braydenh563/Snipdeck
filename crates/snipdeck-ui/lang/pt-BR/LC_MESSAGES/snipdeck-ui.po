@@ -1419,8 +1419,8 @@ msgstr "Encontre qualquer coisa digitando"
 msgid "First word"
 msgstr "Primeira palavra"
 
-msgid "First {} matches in {}"
-msgstr "Primeiras {} correspondências em {}"
+msgid "First {} matches in all boards"
+msgstr "Primeiras {} correspondências em todos os quadros"
 
 msgid "Fit"
 msgstr "Ajustar"
@@ -1592,6 +1592,9 @@ msgstr "Ajuda: {}"
 
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "Oculto nas listas até você manter Espaço pressionado, fora de Recentes, e limpo da área de transferência um pouco depois de copiar (o tempo fica em Configurações)."
+
+msgid "Hidden. Clear the search, then hold Space to reveal."
+msgstr "Oculto. Limpe a pesquisa e segure a barra de espaço para revelar."
 
 msgid "Hidden. Hold Space to reveal."
 msgstr "Oculto. Segure a barra de espaço para revelar."
@@ -2319,6 +2322,9 @@ msgstr "Sem ícone na área de notificação; fechar o painel encerra o Snipdeck
 msgid "No item in this view carries the chosen colour label."
 msgstr "Nenhum trecho nesta visão tem a cor escolhida."
 
+msgid "No item in this view matches what the Filter menu asks for."
+msgstr "Nenhum trecho desta visualização atende ao que o menu Filtrar pede."
+
 msgid "No item is marked sensitive."
 msgstr "Nenhum trecho está marcado como sensível."
 
@@ -2342,9 +2348,6 @@ msgstr "Nenhum resultado"
 
 msgid "No matches in all boards"
 msgstr "Nenhuma correspondência em todos os quadros"
-
-msgid "No matches in {}"
-msgstr "Nenhuma correspondência em {}"
 
 msgid "No messages yet."
 msgstr "Ainda não há mensagens."
@@ -2420,6 +2423,9 @@ msgstr "Nada tem este rótulo"
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
 msgstr "Nada é guardado se você não disser Sim, e você pode mudar isso quando quiser em Configurações. Recente guarda o texto que você copia, somente neste computador, pelas últimas {} cópias ou {} dias, o que vier primeiro. Senhas de gerenciadores de senhas e trechos Sensíveis nunca são guardados."
+
+msgid "Nothing matches the filter"
+msgstr "Nada corresponde ao filtro"
 
 msgid "Nothing matches “{}”."
 msgstr "Nada corresponde a “{}”."
@@ -2531,9 +2537,6 @@ msgstr "Abrir o seletor"
 
 msgid "Open Settings"
 msgstr "Abrir configurações"
-
-msgid "Open Snipdeck"
-msgstr "Abrir o Snipdeck"
 
 msgid "Open Snipdeck Panel"
 msgstr "Abrir o painel do Snipdeck"
@@ -5145,11 +5148,6 @@ msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} correspondência"
 msgstr[1] "{n} correspondências"
-
-msgid "{n} match in {}"
-msgid_plural "{n} matches in {}"
-msgstr[0] "{n} correspondência em {}"
-msgstr[1] "{n} correspondências em {}"
 
 msgid "{n} time"
 msgid_plural "{n} times"
