@@ -1460,14 +1460,15 @@ export component PanelWindow inherits Window {
                     root.item-reorder-requested(event.text == Key.UpArrow ? -1 : 1);
                     return accept;
                 }
-                // Alt+1-9 on Recent uses the Nth clipboard entry.
-                if (event.modifiers.alt && !event.modifiers.control && !event.modifiers.shift && !event.modifiers.meta && root.recent-open
+                // Alt+1-9 on Recent uses the Nth clipboard entry. Shift is allowed: on AZERTY the digit row types digits only with
+                // Shift, and the text is then the digit (audit 3 panel 2).
+                if (event.modifiers.alt && !event.modifiers.control && !event.modifiers.meta && root.recent-open
                     && root.digit(event.text) > 0 && root.digit(event.text) <= root.recent-rows.length) {
                     root.recent-used(root.recent-rows[root.digit(event.text) - 1].id);
                     return accept;
                 }
                 // Alt+1-9 uses the Nth row whatever the query holds; a bare digit is always search text.
-                if (event.modifiers.alt && !event.modifiers.control && !event.modifiers.shift && !event.modifiers.meta && !root.list-hidden && root.digit(event.text) > 0) {
+                if (event.modifiers.alt && !event.modifiers.control && !event.modifiers.meta && !root.list-hidden && root.digit(event.text) > 0) {
                     root.quick(root.digit(event.text));
                     return accept;
                 }

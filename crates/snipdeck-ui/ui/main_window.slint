@@ -2400,6 +2400,8 @@ export component MainWindow inherits Window {
                     items-scope := FocusScope {
                         width: parent.width;
                         height: parent.height;
+                        // The row whose secret Space is holding revealed, or -1 (MAIN-1, audit 3 #8).
+                        property <int> held-reveal: -1;
                         // The scope that holds the keyboard focus is what a screen reader meets first, so it is the
                         // list: named, with the row the cursor is on as its value (MAIN-57). The rows are exposed
                         // by the list views beside it.
@@ -2408,6 +2410,10 @@ export component MainWindow inherits Window {
                         accessible-value: root.cur >= 0 && root.cur < root.rows.length ? root.rows[root.cur].title : "";
 
                         changed has-focus => {
+                            if (!self.has-focus && self.held-reveal >= 0) {
+                                root.reveal-requested(self.held-reveal, false);
+                                self.held-reveal = -1;
+                            }
                             if (self.has-focus) {
                                 if (root.mouse-focus) {
                                     root.mouse-focus = false;
@@ -2597,7 +2603,11 @@ export component MainWindow inherits Window {
                                 return accept;
                             }
                             // Space: hold to reveal a sensitive item; on any other item it opens the viewer.
+                            if (event.text == " " && self.held-reveal >= 0) {
+                                return accept;
+                            }
                             if (event.text == " " && root.cur >= 0 && root.rows[root.cur].kind == ItemKind.sensitive) {
+                                self.held-reveal = root.cur;
                                 root.reveal-requested(root.cur, true);
                                 return accept;
                             }
@@ -2608,8 +2618,9 @@ export component MainWindow inherits Window {
                             return reject;
                         }
                         key-released(event) => {
-                            if (event.text == " " && root.cur >= 0 && root.rows[root.cur].kind == ItemKind.sensitive) {
-                                root.reveal-requested(root.cur, false);
+                            if (event.text == " " && self.held-reveal >= 0) {
+                                root.reveal-requested(self.held-reveal, false);
+                                self.held-reveal = -1;
                                 return accept;
                             }
                             return reject;
