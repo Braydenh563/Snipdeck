@@ -17,7 +17,13 @@ function Get-HomeDir {
     return [System.IO.Path]::GetTempPath()
 }
 
+function Test-PortableApp {
+    # The app's "portable" marker (an empty file beside snipdeck.exe) puts the library in app\data.
+    return (Test-Path -LiteralPath ([System.IO.Path]::Combine((Get-AppDir), 'portable')) -PathType Leaf)
+}
+
 function Get-DataDir {
+    if (Test-PortableApp) { return [System.IO.Path]::Combine((Get-AppDir), 'data') }
     if ($script:OnWindows) {
         $base = $env:LOCALAPPDATA
         if ([string]::IsNullOrEmpty($base)) { $base = [System.IO.Path]::Combine((Get-HomeDir), 'AppData', 'Local') }
@@ -221,6 +227,11 @@ function Remove-KnownPath([string]$Path) {
     }
     if (Test-PathEquals $full (Get-AppDir)) {
         if ($leaf.ToLowerInvariant() -ne 'app') { throw "Refusing to delete '$full': unexpected folder name." }
+    }
+    # A portable library lives in app\data: the app folder goes only when the data is meant to go too.
+    if ((Test-PathEquals $full (Get-AppDir)) -and -not $script:AppDataMayGo -and (Test-Path -LiteralPath ([System.IO.Path]::Combine($full, 'data')))) {
+        Write-Log 'WARN' "kept $full: it holds a data folder"
+        return 'kept'
     }
     if ($script:Opt.WhatIf) {
         Say "  [whatif] would remove $full" 'Yellow'
