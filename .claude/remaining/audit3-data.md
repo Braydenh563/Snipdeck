@@ -15,5 +15,6 @@
 - done: data 10 (draft cap), library 3 (tag merge uses name_key)
 - done: M6 (Help check warns for network/synced data folder, English only)
 - done: data 9 (missing db beside attachments or WAL is refused; chosen backup folder not passed in)
+- done: library 5 (failed list move keeps rename undoable)
 - next: data 7/8/9/11, library 4/5, extras 5-13, platform 2-5, bindings 3-10, final2 #2-#9
 - blocked: M4 (design, asked hub); data 5/6 wording (translation round); data 11 (Windows file lock)
