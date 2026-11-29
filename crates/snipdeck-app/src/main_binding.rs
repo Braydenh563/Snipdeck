@@ -95,6 +95,9 @@ pub fn regular_window_being_shown() -> bool {
 }
 
 /// The width an editor window opens at (logical pixels).
+/// The Main window's default width in logical pixels (`wanted-width` in `main_window.slint`): what a
+/// double-click on its side border resets to.
+const MAIN_DEFAULT_WIDTH: u32 = 1100;
 const EDITOR_WIDTH: f32 = 460.0;
 
 /// Sizes an editor window to its content: the height `wanted` reports once the window has its
@@ -1313,6 +1316,13 @@ fn watch_place<S, C, K, T>(
         .window()
         .on_winit_window_event(move |slint_window, event| {
             crate::native_window::note_window_event("MainWindow", slint_window, event);
+            // The native window exists by its first size; installing again only refreshes it.
+            if matches!(event, winit::event::WindowEvent::Resized(_)) {
+                crate::native_window::reset_width_on_border_double_click(
+                    slint_window,
+                    MAIN_DEFAULT_WIDTH,
+                );
+            }
             // Files dragged in from Explorer (text and pictures need an OLE drop target: later).
             match event {
                 WindowEvent::HoveredFile(_) | WindowEvent::HoveredFileCancelled => {
