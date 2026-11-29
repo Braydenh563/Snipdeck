@@ -548,7 +548,11 @@ ui_tests! {
         press_key(&ui, Key::UpArrow);
         take(&log);
         press(ui.window(), " ");
-        assert!(take(&log).is_empty(), "Space on an ordinary item does nothing");
+        assert_eq!(
+            take(&log),
+            ["viewer:5"],
+            "Space on an ordinary item opens the viewer, never a reveal"
+        );
     }
 
     fn the_trash_restores_with_enter_and_deletes_for_good_only_after_asking() {

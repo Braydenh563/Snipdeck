@@ -985,7 +985,10 @@ fn long_detail() -> snipdeck_ui::DetailData {
     d
 }
 
-fn buttons_named(h: &Harness<MainWindow>, label: &str) -> Vec<i_slint_backend_testing::ElementHandle> {
+fn buttons_named(
+    h: &Harness<MainWindow>,
+    label: &str,
+) -> Vec<i_slint_backend_testing::ElementHandle> {
     i_slint_backend_testing::ElementHandle::find_by_accessible_label(&h.component, label)
         .filter(|e| e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Button))
         .collect()
@@ -997,7 +1000,10 @@ fn a_clipped_preview_offers_show_all_and_show_less_and_a_short_one_does_not() {
     let h = window((1280, 2400), false);
     h.component.set_detail(detail_sample());
     let _ = render(&h);
-    assert!(buttons_named(&h, "Show all").is_empty(), "a short text fits");
+    assert!(
+        buttons_named(&h, "Show all").is_empty(),
+        "a short text fits"
+    );
     assert_eq!(buttons_named(&h, "Open in viewer").len(), 1);
     h.component.set_detail(long_detail());
     let _ = render(&h);
@@ -1028,7 +1034,11 @@ fn show_all_again(h: &Harness<MainWindow>) {
     other.created = "2026-09-02 08:00".into();
     h.component.set_detail(other);
     let _ = render(h);
-    assert_eq!(buttons_named(h, "Show all").len(), 1, "collapsed for the new item");
+    assert_eq!(
+        buttons_named(h, "Show all").len(),
+        1,
+        "collapsed for the new item"
+    );
 }
 
 #[test]

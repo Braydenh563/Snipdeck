@@ -2770,7 +2770,11 @@ fn the_viewer_reads_the_whole_text_the_detail_pane_cuts() {
     assert!(detail.text_cut, "the pane keeps only the start");
     ctl.main_open_viewer(row);
     let viewer = ctl.main_screen().viewer.expect("viewer");
-    assert_eq!(viewer.text.chars().count(), chars, "the viewer holds it all");
+    assert_eq!(
+        viewer.text.chars().count(),
+        chars,
+        "the viewer holds it all"
+    );
     assert!(!viewer.text_cut && !viewer.masked);
     ctl.main_close_viewer();
     assert!(ctl.main_screen().viewer.is_none());
@@ -2780,7 +2784,11 @@ fn the_viewer_reads_the_whole_text_the_detail_pane_cuts() {
 fn the_viewer_keeps_a_secret_masked_until_it_is_held_revealed() {
     let mut ctl = seeded();
     let screen = ctl.main_screen();
-    let secret = screen.rows.iter().position(|r| r.sensitive).expect("secret");
+    let secret = screen
+        .rows
+        .iter()
+        .position(|r| r.sensitive)
+        .expect("secret");
     ctl.main_open_viewer(secret);
     let viewer = ctl.main_screen().viewer.expect("viewer");
     assert!(viewer.masked);

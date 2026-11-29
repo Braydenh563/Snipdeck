@@ -1090,7 +1090,8 @@ where
         wire_effects!(on_list_edit_requested, |ctl, i| ctl.edit_list_tab(index(i)));
         wire!(on_reveal_requested, |ctl, i, on| ctl
             .reveal_row(index(i), on));
-        wire!(on_viewer_requested, |ctl, i| ctl.open_panel_viewer(index(i)));
+        wire!(on_viewer_requested, |ctl, i| ctl
+            .open_panel_viewer(index(i)));
         wire!(on_viewer_closed, |ctl| ctl.close_panel_viewer());
         wire!(on_selection_moved, |ctl, delta| ctl
             .move_selection(isize::try_from(delta).unwrap_or(0)));
