@@ -22,7 +22,7 @@ import { Dialog } from "components/dialog.slint";
 import { ImportTexts } from "import_texts.slint";
 import { MasterPasswordForm, MasterMode, MasterProblem } from "master_password.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
-import { FormField, FormScroll, FormSection, SettingRow, SettingsFilter, Segmented, SelectField, NumberStepper } from "components/form.slint";
+import { FormField, FormScroll, FormSection, SettingRow, SettingsFilter, HelpReveal, Segmented, SelectField, NumberStepper } from "components/form.slint";
 
 // One global shortcut as the page shows it. The order of `SettingsPage.hotkeys` is fixed: show or hide the panel,
 // open the picker, capture, paste next.
@@ -559,6 +559,8 @@ export component SettingsPage inherits Window {
     function reveal-field(y: length, h: length) {
         page.reveal(y - page.absolute-position.y, h);
     }
+    property <int> help-tick: HelpReveal.tick;
+    changed help-tick => { root.reveal-field(HelpReveal.y, HelpReveal.h); }
 
     // The first entry of the language list, which the host cannot translate itself.
     public pure function follow-windows-text() -> string {

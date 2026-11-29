@@ -174,6 +174,18 @@ export component FormSection inherits VerticalLayout {
     }
 }
 
+// A "?" button that takes keyboard focus says where it is and bumps `tick`; the page that scrolls watches `tick`.
+export global HelpReveal {
+    in-out property <length> y;
+    in-out property <length> h;
+    in-out property <int> tick;
+    public function reveal(y: length, h: length) {
+        self.y = y;
+        self.h = h;
+        self.tick += 1;
+    }
+}
+
 // A setting: title and explanation on the left, the control (the children) on the right, a hairline below.
 export component SettingRow inherits Rectangle {
     in property <string> title;
@@ -227,15 +239,25 @@ export component SettingRow inherits Rectangle {
                     vertical-alignment: center;
                     accessible-role: none;
                 }
-                if root.description != "" && !root.keep-visible: IconButton {
-                    icon: Icons.question;
-                    size: IconButtonSize.sm;
-                    tooltip: root.description;
-                    a11y-name: @tr("Help: {}", root.title);
-                    own-tooltip: true;
-                    changed has-hover => { root.help-left(self.has-hover || self.has-focus); }
-                    changed has-focus => { root.help-left(self.has-hover || self.has-focus); }
-                    clicked => { root.open-help(self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
+                // Centred on the title line, and as tall as the Windows text size makes a control.
+                if root.description != "" && !root.keep-visible: Rectangle {
+                    width: Space.hit-min * SystemLook.text-scale;
+                    IconButton {
+                        y: (parent.height - self.height) / 2;
+                        icon: Icons.question;
+                        size: IconButtonSize.sm;
+                        scaled: true;
+                        tooltip: root.description;
+                        a11y-name: @tr("Help: {}", root.title);
+                        own-tooltip: true;
+                        changed has-hover => { root.help-left(self.has-hover || self.has-focus); }
+                        changed has-focus => {
+                            root.help-left(self.has-hover || self.has-focus);
+                            // Keyboard focus scrolls the page so the ring is not clipped.
+                            if (self.has-focus) { HelpReveal.reveal(self.absolute-position.y, self.height); }
+                        }
+                        clicked => { root.open-help(self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
+                    }
                 }
             }
             if root.description != "" && root.keep-visible: Text {
