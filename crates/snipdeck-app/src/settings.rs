@@ -2738,10 +2738,24 @@ mod tests {
 
     #[test]
     fn the_click_settings_default_to_todays_behaviour_and_round_trip() {
-        for d in [Settings::default(), Settings::new_install(), Settings::from_json("{}")] {
+        for d in [
+            Settings::default(),
+            Settings::new_install(),
+            Settings::from_json("{}"),
+        ] {
             assert_eq!(
-                (d.panel_click, d.panel_middle_click, d.panel_enter, d.main_click),
-                (PanelClick::Single, PanelMiddleClick::Pin, PanelEnter::Paste, MainClick::Double)
+                (
+                    d.panel_click,
+                    d.panel_middle_click,
+                    d.panel_enter,
+                    d.main_click
+                ),
+                (
+                    PanelClick::Single,
+                    PanelMiddleClick::Pin,
+                    PanelEnter::Paste,
+                    MainClick::Double
+                )
             );
         }
         let set = Settings {
@@ -2771,7 +2785,10 @@ mod tests {
         }
         // A word nobody wrote keeps the default and spoils nothing else.
         let bad = Settings::from_json(r#"{"panel_click":"triple","panel_enter":5,"theme":"dark"}"#);
-        assert_eq!((bad.panel_click, bad.panel_enter), (PanelClick::Single, PanelEnter::Paste));
+        assert_eq!(
+            (bad.panel_click, bad.panel_enter),
+            (PanelClick::Single, PanelEnter::Paste)
+        );
         assert_eq!(bad.theme, Settings::from_json(r#"{"theme":"dark"}"#).theme);
     }
 

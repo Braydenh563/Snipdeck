@@ -42,10 +42,9 @@ use crate::{
     main_binding::{create_window, set_look},
     native_window::fit_when_settled,
     settings::{
-        DockEdge, DockTrigger, HotkeyAction, Hotkeys, MainClick, PanelClick, PanelEnter, PanelLayout,
-        PanelMiddleClick, PanelOpenAt, PanelSearch,
-        PanelSwitcher, PickerSide, ProgramPaste, ProgramRule, RowDensity, Settings, TextSize,
-        Theme, TrayClick,
+        DockEdge, DockTrigger, HotkeyAction, Hotkeys, MainClick, PanelClick, PanelEnter,
+        PanelLayout, PanelMiddleClick, PanelOpenAt, PanelSearch, PanelSwitcher, PickerSide,
+        ProgramPaste, ProgramRule, RowDensity, Settings, TextSize, Theme, TrayClick,
     },
     toast::{Toast, ToastKind, ToastMessage},
     wording::{self, LANGUAGE_NAMES, LANGUAGE_TAGS},

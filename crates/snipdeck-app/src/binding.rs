@@ -23,8 +23,8 @@ use snipdeck_ui as ui;
 
 use crate::{
     controller::{
-        AppMenuEntry, BoardMenuEntry, ClickKind, Controller, Effect, HelpTopic, ItemMenuEntry, Library,
-        ToastPhase, View,
+        AppMenuEntry, BoardMenuEntry, ClickKind, Controller, Effect, HelpTopic, ItemMenuEntry,
+        Library, ToastPhase, View,
     },
     dock::DockEvent,
     frame::{Edge, Monitor, Rect},
@@ -1051,12 +1051,14 @@ where
             let used = ctl.activate_row(index(i), UseMode::Paste);
             ctl.after_use(&used)
         });
-        wire_effects!(on_row_clicked, |ctl, i| ctl.click_row(index(i), ClickKind::Click));
+        wire_effects!(on_row_clicked, |ctl, i| ctl
+            .click_row(index(i), ClickKind::Click));
         wire_effects!(on_row_double_clicked, |ctl, i| ctl
             .click_row(index(i), ClickKind::DoubleClick));
         wire_effects!(on_row_middle_clicked, |ctl, i| ctl
             .click_row(index(i), ClickKind::Middle));
-        wire_effects!(on_row_entered, |ctl, i| ctl.click_row(index(i), ClickKind::Enter));
+        wire_effects!(on_row_entered, |ctl, i| ctl
+            .click_row(index(i), ClickKind::Enter));
         wire_effects!(on_row_copied, |ctl, i| {
             let used = ctl.activate_row(index(i), UseMode::Copy);
             ctl.after_use(&used)

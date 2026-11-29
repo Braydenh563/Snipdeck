@@ -25,7 +25,11 @@ fn single_click_mode_uses_on_the_click_and_ignores_the_double_click() {
     w.ctl.click_row(1, ClickKind::Click);
     assert_eq!((used(&w), pasted(&w)), (1, 1), "pasted into Outlook");
     w.ctl.click_row(1, ClickKind::DoubleClick);
-    assert_eq!((used(&w), pasted(&w)), (1, 1), "the second click is not a second use");
+    assert_eq!(
+        (used(&w), pasted(&w)),
+        (1, 1),
+        "the second click is not a second use"
+    );
 }
 
 #[test]
@@ -58,7 +62,11 @@ fn paste_mode_pastes_on_one_click_and_only_selects_with_no_target() {
     w.targets.set(None);
     w.ctl.on_target_changed();
     w.ctl.click_row(2, ClickKind::Click);
-    assert_eq!((used(&w), pasted(&w)), (1, 1), "no app to paste into: selects only");
+    assert_eq!(
+        (used(&w), pasted(&w)),
+        (1, 1),
+        "no app to paste into: selects only"
+    );
 }
 
 #[test]
@@ -67,13 +75,21 @@ fn middle_click_pins_opens_or_does_nothing() {
     let id = w.ctl.model().rows()[1].id;
     assert!(!w.ctl.store().item(id).expect("item").pinned);
     w.ctl.click_row(1, ClickKind::Middle);
-    assert!(w.ctl.store().item(id).expect("item").pinned, "pin is the default");
+    assert!(
+        w.ctl.store().item(id).expect("item").pinned,
+        "pin is the default"
+    );
     w.ctl.click_row(1, ClickKind::Middle);
     assert!(!w.ctl.store().item(id).expect("item").pinned, "and unpins");
-    w.ctl.update_settings(|s| s.panel_middle_click = PanelMiddleClick::Open);
-    assert_eq!(w.ctl.click_row(1, ClickKind::Middle), [Effect::EditItem(id)]);
+    w.ctl
+        .update_settings(|s| s.panel_middle_click = PanelMiddleClick::Open);
+    assert_eq!(
+        w.ctl.click_row(1, ClickKind::Middle),
+        [Effect::EditItem(id)]
+    );
     assert!(!w.ctl.store().item(id).expect("item").pinned);
-    w.ctl.update_settings(|s| s.panel_middle_click = PanelMiddleClick::Nothing);
+    w.ctl
+        .update_settings(|s| s.panel_middle_click = PanelMiddleClick::Nothing);
     assert!(w.ctl.click_row(1, ClickKind::Middle).is_empty());
     assert!(!w.ctl.store().item(id).expect("item").pinned);
     assert_eq!(used(&w), 0, "a middle click never uses the item");
@@ -90,7 +106,11 @@ fn enter_pastes_or_copies_whatever_the_click_mode_is() {
         set(&mut w, click);
         w.ctl.update_settings(|s| s.panel_enter = PanelEnter::Copy);
         w.ctl.click_row(1, ClickKind::Enter);
-        assert_eq!((used(&w), pasted(&w)), (1, 0), "{click:?}: Enter copies only");
+        assert_eq!(
+            (used(&w), pasted(&w)),
+            (1, 0),
+            "{click:?}: Enter copies only"
+        );
     }
 }
 

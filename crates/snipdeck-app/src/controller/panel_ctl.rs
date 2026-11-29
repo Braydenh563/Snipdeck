@@ -412,7 +412,11 @@ where
     /// A pointer gesture or Enter on row `index`, as the click settings read it. The view has
     /// already selected the row; a gesture the settings do not act on returns no effects.
     pub fn click_row(&mut self, index: usize, kind: ClickKind) -> Vec<Effect> {
-        match click_action(&self.settings, kind, self.model.use_label() == UseLabel::Paste) {
+        match click_action(
+            &self.settings,
+            kind,
+            self.model.use_label() == UseLabel::Paste,
+        ) {
             ClickAction::Nothing => Vec::new(),
             ClickAction::Use(mode) => {
                 let used = self.activate_row(index, mode);
@@ -620,7 +624,12 @@ pub enum ClickAction {
 /// What `kind` does under `settings`; `can_paste` is whether a click would paste (a Target is known).
 #[must_use]
 pub fn click_action(settings: &Settings, kind: ClickKind, can_paste: bool) -> ClickAction {
-    match (kind, settings.panel_click, settings.panel_middle_click, settings.panel_enter) {
+    match (
+        kind,
+        settings.panel_click,
+        settings.panel_middle_click,
+        settings.panel_enter,
+    ) {
         (ClickKind::Click, PanelClick::Single, ..) => ClickAction::Use(UseMode::Paste),
         (ClickKind::Click, PanelClick::Paste, ..) if can_paste => ClickAction::Use(UseMode::Paste),
         (ClickKind::DoubleClick, PanelClick::Double, ..) => ClickAction::Use(UseMode::Paste),
