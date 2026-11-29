@@ -664,6 +664,19 @@ ui_tests! {
         assert_eq!(take(&log), ["clear-selection"]);
     }
 
+    fn delete_with_the_focus_on_a_header_or_tab_control_trashes_nothing() {
+        let (ui, log) = start();
+        press(ui.window(), &key(Key::Tab));
+        settle();
+        assert!(!ui.get_search_focused(), "Tab left the list");
+        take(&log);
+        press(ui.window(), &key(Key::Delete));
+        assert!(
+            take(&log).iter().all(|l| !l.contains("delete")),
+            "the cursor item stays: the focused control is not the list"
+        );
+    }
+
     fn the_bulk_bar_names_the_count_and_each_button_reports_its_action() {
         let (ui, log) = start();
         assert!(missing(&ui, "2 selected", AccessibleRole::Groupbox), "no bar without a selection");
