@@ -418,6 +418,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// The system's size loop was seen running in this resize: its end is then the resize's.
     resize_loop_seen: bool,
     /// When this resize began, or the window last reported a new size in it.
+    /// The last press on a resize grip, to tell a double-press (reset that size) from two resizes.
+    last_grip: Option<(crate::frame::Edge, Timestamp)>,
     resize_at: Timestamp,
     /// The Panel was just docked from a menu or from Settings and the pointer has not been on
     /// it since: it stays out until it has, so that it does not tuck away under the hand that
@@ -676,6 +678,7 @@ where
             unplaced: true,
             resize_button_seen: false,
             resize_loop_seen: false,
+            last_grip: None,
             resize_at: shown_at,
             dock_fresh: false,
             dock_near: false,
