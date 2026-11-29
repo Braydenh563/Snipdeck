@@ -803,6 +803,17 @@ pub fn apply_title_theme(window: &slint::Window) {
     let _ = window;
 }
 
+/// A double-click on the sizing border of `window` resets its width to `default_width` logical
+/// pixels (Windows only, unverified until the owner runs it; none elsewhere).
+pub fn reset_width_on_border_double_click(window: &slint::Window, default_width: u32) {
+    #[cfg(windows)]
+    if let Some(hwnd) = handle_of(window) {
+        snipdeck_platform::windows::edge_reset::install_edge_reset(hwnd, default_width);
+    }
+    #[cfg(not(windows))]
+    let _ = (window, default_width);
+}
+
 /// The colour [`set_erase_colour`] keeps, if any.
 #[must_use]
 pub fn erase_colour() -> Option<(u8, u8, u8)> {
