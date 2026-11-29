@@ -437,7 +437,11 @@ export component ItemCard inherits Rectangle {
         && root.row-w - root.qr-preview-reserve - min(root.wi-natural, root.wi-max) - root.label-gap >= root.min-title-w
         ? min(root.wi-natural, root.wi-max) : 0px;
     property <length> wi-reserve: root.wi-w > 0px ? root.wi-w + root.label-gap : 0px;
-    property <length> qr-h: max(56px, root.qr-band-y + root.qr-band-h) + (root.qr-where ? Space.s3 : 0px);
+    // The where line sits under the preview's text (`where-label`); the row ends 2px under it at any text size (blind test 1,
+    // M10: the 12px kept for it at 100 % let the line run 45px into the next row at 225 %).
+    property <length> qr-where-y: root.qr-band-y + (root.qr-band-h + Type.line-sm) / 2;
+    property <length> qr-h: max(max(56px, root.qr-band-y + root.qr-band-h) + (root.qr-where ? Space.s3 : 0px),
+        root.qr-where ? root.qr-where-y + Type.line-xs + Space.s0-5 : 0px);
     property <length> qc-h: root.qr-where ? max(52px, 2 * Space.s2 + root.title-h + Type.line-xs) : max(Space.s8 + Space.s1, root.title-h + 2 * Space.s2);
     property <length> qc-title-y: root.qr-where ? Space.s2 : (root.qc-h - root.title-h) / 2;
     property <length> qt-title-y: Space.s2 + Space.s6;
