@@ -540,6 +540,14 @@ ui_tests! {
         assert_eq!(take(&log), ["viewer-closed"]);
     }
 
+    fn a_set_filter_does_not_make_the_filter_button_read_as_expanded() {
+        let (ui, _log) = start();
+        ui.set_label_filter(2);
+        settle();
+        let b = find(&ui, "Filter the items", AccessibleRole::Button);
+        assert_eq!(b.accessible_expanded(), Some(false), "the menu is closed");
+    }
+
     fn the_viewer_text_is_read_as_the_text_not_as_a_label() {
         let (ui, _log) = start();
         let open = snipdeck_ui::ViewerData {

@@ -1434,10 +1434,10 @@ bulk_copy | crates/snipdeck-app/src/controller/panel_select.rs:260
 panel_copy_selection | crates/snipdeck-app/src/controller/panel_select.rs:267
 copy_items | crates/snipdeck-app/src/controller/panel_select.rs:278
 move_to_list | crates/snipdeck-app/src/controller/panel_select.rs:327
-label_items | crates/snipdeck-app/src/controller/panel_select.rs:355
-choose_menu_view | crates/snipdeck-app/src/controller/panel_select.rs:381
-choose_second_level | crates/snipdeck-app/src/controller/panel_select.rs:436
-trash_with_undo | crates/snipdeck-app/src/controller/panel_select.rs:462
+label_items | crates/snipdeck-app/src/controller/panel_select.rs:358
+choose_menu_view | crates/snipdeck-app/src/controller/panel_select.rs:384
+choose_second_level | crates/snipdeck-app/src/controller/panel_select.rs:439
+trash_with_undo | crates/snipdeck-app/src/controller/panel_select.rs:465
 
 ### crates/snipdeck-app/src/controller/recent_ctl.rs
 
@@ -11110,7 +11110,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/main_groups.rs` | 28 |
 | `crates/snipdeck-app/src/controller/tests/menus_frame.rs` | 23 |
 | `crates/snipdeck-app/src/controller/tests/onboarding.rs` | 7 |
-| `crates/snipdeck-app/src/controller/tests/panel_select.rs` | 98 |
+| `crates/snipdeck-app/src/controller/tests/panel_select.rs` | 99 |
 | `crates/snipdeck-app/src/controller/tests/perf.rs` | 4 |
 | `crates/snipdeck-app/src/controller/tests/picker.rs` | 24 |
 | `crates/snipdeck-app/src/controller/tests/predictable.rs` | 8 |

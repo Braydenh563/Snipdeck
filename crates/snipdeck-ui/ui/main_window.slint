@@ -132,6 +132,8 @@ component ToolbarButton inherits Rectangle {
     in property <[string]> keys;
     in property <bool> compact: false;
     in property <bool> active: false;
+    // The menu it opens is open; defaults to `active`. A filter that is merely set must not read as "expanded".
+    in property <bool> expanded: root.active;
     in property <length> h: 32px;
     out property <bool> has-hover: touch.has-hover;
     out property <bool> has-focus: scope.has-focus;
@@ -151,7 +153,7 @@ component ToolbarButton inherits Rectangle {
     accessible-label: root.tooltip;
     // A button with a caret opens a menu, and `active` is then "the menu is open".
     accessible-expandable: root.caret;
-    accessible-expanded: root.caret && root.active;
+    accessible-expanded: root.caret && root.expanded;
     accessible-action-default => { root.clicked(); }
     animate background { duration: Motion.instant; easing: Motion.out; }
 
@@ -2282,6 +2284,7 @@ export component MainWindow inherits Window {
                             tooltip: @tr("Filter the items");
                             caret: true;
                             active: root.filter-menu-open || root.filter-count() > 0;
+                            expanded: root.filter-menu-open;
                             y: (parent.height - self.height) / 2;
                             clicked => { root.open-filter-menu(self.absolute-position.x, self.absolute-position.y, self.height); }
                         }
