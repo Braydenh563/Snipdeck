@@ -13,21 +13,13 @@ How to work with the owner and this repo, learned over the 1.0 sessions:
 - **"Fable deep audit"** = the full-app audit run before (reports in `.claude/audit/`: one file per area, `final.md` and `final2.md` the last two). Rerun it the same way: one auditor per area (bindings, data, extras, library, main, panel, perf, platform, plus the recent changes), each told to read the earlier report and check its findings are fixed, findings verified, merged into `.claude/audit/final3.md` ranked by severity. Model Fable only because the owner names it for that task.
 - **Commits** end with the session's Co-Authored-By and Claude-Session lines; GitHub comments end with the Claude Code footer; never a model name in commits or code.
 
-## Hub state (2026-11-29 09:25 UTC, hub session_01NKjURsNvjGZ5K9vunoYxkz, works ON claude/compassionate-pascal-pod8ux)
-
-- Owner rules: all work lands in the PR #5 branch (claude/compassionate-pascal-pod8ux); hub merges green, conflict-free
-  worker PRs into it; never merge PR #5 into main unless the owner says. ecstatic-clarke is retired.
-- Merged into PR #5 branch: #30 backup labels, #32 hub fixes + symbols font (fast-forward), #33 item preview.
-- PR #31 click modes: base merged, head 6cedc5e, CI running; merge when green.
-- Dropdowns: branch claude/dropdowns, worktree /home/user/dd-wt (target /tmp/target-dd), head eb58ced (base merged,
-  6 goldens re-blessed after viewing, owner approved). Gate running (task bzi1q0ecb); on `failed: none` push, open PR
-  into the PR #5 branch, merge when CI green. Unverified: click on an open field reopening the list; Windows.
-- Cloud workers (report to hub, PR into PR #5 branch): session_01NKjURrxNc8zL3tDX9iwfjS boards/list management
-  (claude/boards-manage); session_01NKjURtaJN5zkQrRsMEdSmB template autocomplete + examples (claude/template-help);
-  session_01NKjURt6p8qPsAjziaTTRgz edge double-click reset + list-colour drag line (claude/edge-reset);
-  session_01NKjURuYtp6QSYXtGsEMk7G click modes. Nudge any idle worker with work left.
-- Next: empty-state redesign (after dropdowns merge; docs/design/empty-state-redesign.html), then release prep.
-- Build env: CARGO_BUILD_JOBS=1 always (OOM otherwise); one cargo at a time.
+## Hub state (2026-11-29 14:46 UTC, hub session_01NKjURsNvjGZ5K9vunoYxkz; base claude/compassionate-pascal-pod8ux; never merge PR #5 into main)
+- Owner rules: merge green worker PRs into the base; gates only when needed (no cargo for docs/yaml diffs; `gate.sh --changed` once per push for Rust/Slint; no full local suite). Goldens: owner sees before/after before blessing.
+- PR #38 claude/ci-split (Linux test job split, 75-min limits): merge when green, then update-branch #34, #36, #37 (all cancelled at 45 min) and merge each when green.
+- #36 merged -> open PR claude/boards-drag (boards worker's GitHub tools are down) and tell session_01NKjURrxNc8zL3tDX9iwfjS.
+- Workers: template-help session_01NKjURtaJN5zkQrRsMEdSmB (next batch, branch off #34); boards session_01NKjURrxNc8zL3tDX9iwfjS (All boards start, Lists +/Tags gear, edit preview, Filter labels); edge session_01NKjURt6p8qPsAjziaTTRgz (claude/edge-polish batch); perf-lag session_01NKjURsMRSJHnqLs6q8zEQL; symbols math+runes session_01NKjURuAZPpsrd8ztFzPPwA; Fable audit 3 session_01NKjURsKkyird23BX3SFPGd (-> .claude/audit/final3.md, PR claude/audit-3; then assign fixes).
+- Empty-state redesign: local worktree /home/user/es-wt branch claude/empty-state (not pushed); refresh crops (scratchpad/es/mk.py), send owner before/after, bless on OK, gate, PR.
+- Later: release prep (screenshots, README, guide, changelog via scripts/readme_shots.py) then promo video; Store submission needs the owner.
 
 ## Morning summary
 

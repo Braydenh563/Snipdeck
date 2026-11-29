@@ -1610,3 +1610,23 @@ fn the_title_mark_fits_and_reads_at_every_text_scale_and_theme() {
         }
     }
 }
+
+/// Whether any pixel of the grab strip (the top 24px, where only the line is coloured) is `rgb`.
+fn grab_line_has(f: &Frame, rgb: [u8; 3]) -> bool {
+    (0..24).any(|y| (0..SIZE.0).any(|x| f.pixel(x, y) == rgb))
+}
+
+#[test]
+fn the_grab_line_follows_the_list_colour_while_dragged_and_falls_back_to_the_accent() {
+    let teal = slint::Color::from_rgb_u8(0x04, 0x84, 0x84);
+    let h = list_panel(SIZE, false);
+    h.component.set_dragging(true);
+    assert!(
+        grab_line_has(&render(&h), ACCENT),
+        "no list colour: the accent"
+    );
+    h.component.set_grip_list_color(teal);
+    let f = render(&h);
+    assert!(grab_line_has(&f, [0x04, 0x84, 0x84]), "the list's colour");
+    assert!(!grab_line_has(&f, ACCENT));
+}
