@@ -335,6 +335,27 @@ fn panel_escape_takes_one_step_per_press() {
     assert_eq!(closed.get(), 1, "the third closes the Panel");
 }
 
+// M1: Enter presses the quick box's More options and Cancel buttons; it does not save from them.
+#[test]
+fn panel_quick_box_buttons_take_enter() {
+    for (label, want_full) in [("More options: open the full editor", true), ("Cancel", false)] {
+        let h = panel();
+        let w = h.component.window();
+        let (saved, s) = counter();
+        h.component.on_quick_add_requested(move |_, _, _| s());
+        let (full, f) = counter();
+        h.component.on_quick_add_full(move |_| f());
+        h.component.set_quick_add_request(h.component.get_quick_add_request() + 1);
+        h.settle();
+        support::type_text(w, "hello");
+        tab_to(w, 12, |n| n.label == label).unwrap_or_else(|| panic!("{label} is a Tab stop"));
+        press(w, &key(Key::Return));
+        h.settle();
+        assert_eq!(saved.get(), 0, "{label}: Enter did not save");
+        assert_eq!(full.get(), u32::from(want_full), "{label}: Enter pressed the button");
+    }
+}
+
 // L10: the shortcut hints reach a screen reader: Save says Ctrl+Enter, the list tabs say Ctrl+Tab.
 #[test]
 fn shortcut_hints_are_spoken() {
