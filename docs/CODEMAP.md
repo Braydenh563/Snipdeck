@@ -1147,29 +1147,30 @@ EditorTarget | crates/snipdeck-app/src/controller/main_ctl.rs:264
 Opened | crates/snipdeck-app/src/controller/main_ctl.rs:272
 EditorSlot | crates/snipdeck-app/src/controller/main_ctl.rs:281
 impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/main_ctl.rs:286
-main_screen | crates/snipdeck-app/src/controller/main_ctl.rs:296
-main_fresh | crates/snipdeck-app/src/controller/main_ctl.rs:400
-filter_chips | crates/snipdeck-app/src/controller/main_ctl.rs:407
-filter_tag_choices | crates/snipdeck-app/src/controller/main_ctl.rs:428
-tag_choices | crates/snipdeck-app/src/controller/main_ctl.rs:441
-library_changed | crates/snipdeck-app/src/controller/main_ctl.rs:471
-main_open | crates/snipdeck-app/src/controller/main_ctl.rs:478
-main_suggestions | crates/snipdeck-app/src/controller/main_ctl.rs:486
-main_set_query | crates/snipdeck-app/src/controller/main_ctl.rs:495
-main_set_label_filter | crates/snipdeck-app/src/controller/main_ctl.rs:505
-main_toggle_filter | crates/snipdeck-app/src/controller/main_ctl.rs:512
-main_toggle_filter_tag | crates/snipdeck-app/src/controller/main_ctl.rs:519
-main_set_filter_match_all | crates/snipdeck-app/src/controller/main_ctl.rs:527
-main_clear_filter | crates/snipdeck-app/src/controller/main_ctl.rs:539
-main_set_view | crates/snipdeck-app/src/controller/main_ctl.rs:548
-set_row_density | crates/snipdeck-app/src/controller/main_ctl.rs:557
-main_select | crates/snipdeck-app/src/controller/main_ctl.rs:563
-main_select_all | crates/snipdeck-app/src/controller/main_ctl.rs:569
-main_clear_selection | crates/snipdeck-app/src/controller/main_ctl.rs:575
-main_reveal | crates/snipdeck-app/src/controller/main_ctl.rs:581
-neutral_toast | crates/snipdeck-app/src/controller/main_ctl.rs:599
-impl Controller<snipdeck_store::Store, C, K, T> | crates/snipdeck-app/src/controller/main_ctl.rs:606
-sweep_blobs | crates/snipdeck-app/src/controller/main_ctl.rs:618
+reveal_sensitive | crates/snipdeck-app/src/controller/main_ctl.rs:296
+main_screen | crates/snipdeck-app/src/controller/main_ctl.rs:308
+main_fresh | crates/snipdeck-app/src/controller/main_ctl.rs:402
+filter_chips | crates/snipdeck-app/src/controller/main_ctl.rs:409
+filter_tag_choices | crates/snipdeck-app/src/controller/main_ctl.rs:430
+tag_choices | crates/snipdeck-app/src/controller/main_ctl.rs:443
+library_changed | crates/snipdeck-app/src/controller/main_ctl.rs:473
+main_open | crates/snipdeck-app/src/controller/main_ctl.rs:480
+main_suggestions | crates/snipdeck-app/src/controller/main_ctl.rs:488
+main_set_query | crates/snipdeck-app/src/controller/main_ctl.rs:497
+main_set_label_filter | crates/snipdeck-app/src/controller/main_ctl.rs:507
+main_toggle_filter | crates/snipdeck-app/src/controller/main_ctl.rs:514
+main_toggle_filter_tag | crates/snipdeck-app/src/controller/main_ctl.rs:521
+main_set_filter_match_all | crates/snipdeck-app/src/controller/main_ctl.rs:529
+main_clear_filter | crates/snipdeck-app/src/controller/main_ctl.rs:541
+main_set_view | crates/snipdeck-app/src/controller/main_ctl.rs:550
+set_row_density | crates/snipdeck-app/src/controller/main_ctl.rs:559
+main_select | crates/snipdeck-app/src/controller/main_ctl.rs:565
+main_select_all | crates/snipdeck-app/src/controller/main_ctl.rs:571
+main_clear_selection | crates/snipdeck-app/src/controller/main_ctl.rs:577
+main_reveal | crates/snipdeck-app/src/controller/main_ctl.rs:583
+neutral_toast | crates/snipdeck-app/src/controller/main_ctl.rs:601
+impl Controller<snipdeck_store::Store, C, K, T> | crates/snipdeck-app/src/controller/main_ctl.rs:608
+sweep_blobs | crates/snipdeck-app/src/controller/main_ctl.rs:620
 
 ### crates/snipdeck-app/src/controller/main_ctl/detail.rs
 
