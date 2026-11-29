@@ -767,11 +767,17 @@ export component PanelWindow inherits Window {
     // the pointer moves from one control to another.
     property <string> tip;
     property <int> tip-id: -1;
+    property <length> tip-left;
+    property <length> tip-top;
+    // A control gives its tip back by its text or by its box: a toggle's text changes on its click ("Keep Panel open"
+    // -> ": on"), and a text match alone would leave the old tip up for good (blind test 1, H1).
     function tip-set(text: string, left: length, top: length, box-width: length, box-height: length, on: bool) {
         if (on) {
             root.tip = text;
+            root.tip-left = left;
+            root.tip-top = top;
             root.tip-id = TipHost.show(text, left, top, box-width, box-height);
-        } else if (text == root.tip) {
+        } else if (text == root.tip || (left == root.tip-left && top == root.tip-top && box-width > 0px)) {
             TipHost.hide(root.tip-id);
         }
     }

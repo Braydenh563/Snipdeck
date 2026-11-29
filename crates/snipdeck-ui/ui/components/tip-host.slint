@@ -59,7 +59,8 @@ export global TipHost {
 }
 
 // A control's side of `TipHost`: while `wanted` (hovered or focused), it asks for `text` under its box, and asks
-// again when the text changes. `close` gives it back at once (the control was used, so its name is not needed).
+// again when the text changes. `close` takes down whatever tooltip is up (the control was used: its name is not needed,
+// and a tip left over from a neighbour must not cover what the click opened).
 export component TipSource {
     in property <string> text;
     in property <bool> wanted;
@@ -94,6 +95,7 @@ export component TipSource {
     }
     public function close() {
         TipHost.hide(root.id);
+        TipHost.dismiss();
     }
 }
 
@@ -267,9 +269,17 @@ export component TipLayer inherits Rectangle {
             width: parent.width;
             height: parent.height;
         }
-        // The pointer can rest on the tooltip (WCAG 1.4.13) without it going away.
+        // The pointer can rest on the tooltip (WCAG 1.4.13) without it going away; a press on it closes it at once,
+        // so a tip over a neighbour never holds that neighbour's clicks for more than one press.
         TouchArea {
             changed has-hover => { root.over-tip = self.has-hover; }
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) {
+                    root.over-tip = false;
+                    TipHost.dismiss();
+                    root.close-now();
+                }
+            }
         }
     }
 }

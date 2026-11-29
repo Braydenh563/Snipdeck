@@ -2,6 +2,7 @@ import { Theme, Type, Radius, Space, Motion, Fonts, SystemLook } from "../theme.
 import { Icons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { IconButton, IconButtonSize } from "icon-button.slint";
+import { TipHost } from "tip-host.slint";
 
 // One list in the panel tab bar. `accent` is the list's colour, resolved by the caller from the nine list hues
 // (step 600 in light, 400 in dark; DESIGN.md §2).
@@ -134,7 +135,11 @@ export component Tab inherits Rectangle {
 
         touch := TouchArea {
             enabled: root.enabled;
-            clicked => { root.clicked(); }
+            clicked => {
+                // A click closes any tooltip up (one left over from a neighbour must not cover the tab).
+                TipHost.dismiss();
+                root.clicked();
+            }
             double-clicked => { root.double-clicked(); }
             pointer-event(event) => {
                 if (event.button == PointerEventButton.right && event.kind == PointerEventKind.up) {
