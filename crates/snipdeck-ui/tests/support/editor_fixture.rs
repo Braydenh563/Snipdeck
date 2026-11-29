@@ -32,6 +32,7 @@ pub fn tag_entries() -> Vec<ChoiceEntry> {
         ("sql", 3, false),
     ]
     .map(|(label, count, checked)| ChoiceEntry {
+        mixed: false,
         label: label.into(),
         count,
         color: Color::default(),
@@ -250,6 +251,7 @@ pub fn tag_manager(ui: &TagManager) {
             ("unused", 0),
         ]
         .map(|(label, count)| ChoiceEntry {
+            mixed: false,
             label: label.into(),
             count,
             color: Color::default(),

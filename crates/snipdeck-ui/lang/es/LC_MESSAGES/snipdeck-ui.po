@@ -2148,6 +2148,9 @@ msgstr "Mis fragmentos"
 msgid "Name"
 msgstr "Nombre"
 
+msgid "Name for the new tag"
+msgstr "Nombre de la nueva etiqueta"
+
 msgid "Names can have at most {} characters."
 msgstr "Los nombres pueden tener como máximo {} caracteres."
 
@@ -2210,6 +2213,9 @@ msgstr "Nueva etiqueta"
 
 msgid "New tag, then Enter"
 msgstr "Nueva etiqueta y luego Enter"
+
+msgid "New tag…"
+msgstr "Nueva etiqueta…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "Última copia de seguridad: {}, {} guardadas."
@@ -2441,6 +2447,9 @@ msgstr "Las copias más antiguas se eliminan cuando hay más que este número."
 
 msgid "On black"
 msgstr "Sobre negro"
+
+msgid "On some of the selected items"
+msgstr "En algunos de los fragmentos seleccionados"
 
 msgid "On this colour"
 msgstr "Sobre este color"

@@ -840,6 +840,7 @@ fn set_preview(w: &ui::ItemEditor, card: Option<&crate::item_preview::CardPrevie
 /// Shows the tag chips and how many are ticked.
 fn set_tags(w: &ui::ItemEditor, tags: &[(String, bool)]) {
     let entries = tags.iter().map(|(label, checked)| ui::ChoiceEntry {
+        mixed: false,
         label: label.as_str().into(),
         count: 0,
         color: slint::Color::default(),

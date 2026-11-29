@@ -2148,6 +2148,9 @@ msgstr "Mes extraits"
 msgid "Name"
 msgstr "Nom"
 
+msgid "Name for the new tag"
+msgstr "Nom de la nouvelle étiquette"
+
 msgid "Names can have at most {} characters."
 msgstr "Les noms peuvent comporter au maximum {} caractères."
 
@@ -2210,6 +2213,9 @@ msgstr "Nouvelle étiquette"
 
 msgid "New tag, then Enter"
 msgstr "Nouvelle étiquette, puis Enter"
+
+msgid "New tag…"
+msgstr "Nouvelle étiquette…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "Dernière sauvegarde {}, {} conservées."
@@ -2441,6 +2447,9 @@ msgstr "Les copies plus anciennes sont supprimées au-delà de ce nombre."
 
 msgid "On black"
 msgstr "Sur noir"
+
+msgid "On some of the selected items"
+msgstr "Sur certains des extraits sélectionnés"
 
 msgid "On this colour"
 msgstr "Sur cette couleur"

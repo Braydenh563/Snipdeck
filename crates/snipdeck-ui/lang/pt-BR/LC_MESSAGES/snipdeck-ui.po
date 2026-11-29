@@ -2148,6 +2148,9 @@ msgstr "Meus trechos"
 msgid "Name"
 msgstr "Nome"
 
+msgid "Name for the new tag"
+msgstr "Nome da nova etiqueta"
+
 msgid "Names can have at most {} characters."
 msgstr "Nomes podem ter no máximo {} caracteres."
 
@@ -2210,6 +2213,9 @@ msgstr "Nova etiqueta"
 
 msgid "New tag, then Enter"
 msgstr "Nova etiqueta e depois Enter"
+
+msgid "New tag…"
+msgstr "Nova etiqueta…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "Backup mais recente {}, {} guardados."
@@ -2441,6 +2447,9 @@ msgstr "Cópias mais antigas são apagadas quando passam deste número."
 
 msgid "On black"
 msgstr "Sobre preto"
+
+msgid "On some of the selected items"
+msgstr "Em alguns dos trechos selecionados"
 
 msgid "On this colour"
 msgstr "Sobre esta cor"

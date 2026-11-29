@@ -2141,6 +2141,9 @@ msgstr "マイスニペット"
 msgid "Name"
 msgstr "名前"
 
+msgid "Name for the new tag"
+msgstr "新しいタグの名前"
+
 msgid "Names can have at most {} characters."
 msgstr "名前は最大 {} 文字までです。"
 
@@ -2203,6 +2206,9 @@ msgstr "新しいタグ"
 
 msgid "New tag, then Enter"
 msgstr "新しいタグ、次に Enter"
+
+msgid "New tag…"
+msgstr "新しいタグ…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "最新のバックアップ {}、{} 件を保管。"
@@ -2434,6 +2440,9 @@ msgstr "この数を超えると古いコピーから削除されます。"
 
 msgid "On black"
 msgstr "黒の上"
+
+msgid "On some of the selected items"
+msgstr "選択したスニペットの一部にあります"
 
 msgid "On this colour"
 msgstr "この色の上"

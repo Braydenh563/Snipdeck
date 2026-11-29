@@ -121,7 +121,7 @@ ui_tests! {
     fn type_ahead_reaches_a_row_however_far_down_the_chooser_it_is() {
         let ui = LongChooserGallery::new().expect("gallery");
         let rows: Vec<ChoiceEntry> = (0..3000)
-            .map(|i| ChoiceEntry { label: format!("r{i:04}").into(), ..Default::default() })
+            .map(|i| ChoiceEntry { mixed: false, label: format!("r{i:04}").into(), ..Default::default() })
             .collect();
         ui.set_entries(ModelRc::new(VecModel::from(rows)));
         ui.show().expect("show");

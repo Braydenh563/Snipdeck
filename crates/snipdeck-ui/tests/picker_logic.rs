@@ -449,7 +449,7 @@ ui_tests! {
             let weak = ui.as_weak();
             ui.on_colour_choices_requested(move |row| {
                 log.borrow_mut().push(format!("choices:{row}"));
-                let entry = |label: &str| snipdeck_ui::ChoiceEntry {
+                let entry = |label: &str| snipdeck_ui::ChoiceEntry { mixed: false,
                     label: label.into(),
                     count: -1,
                     ..Default::default()

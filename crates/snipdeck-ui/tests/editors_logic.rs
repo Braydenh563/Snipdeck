@@ -14,8 +14,8 @@ use std::{cell::RefCell, rc::Rc};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
 use slint::{ComponentHandle, Global, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, FormControlsGallery, HelpRow, HelpWindow, ItemEditor, ListEditor, OnboardingWindow,
-    SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
+    BoardEditor, FormControlsGallery, HelpRow, HelpWindow, ItemEditor, ListEditor,
+    OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
 };
 
 #[path = "support/mod.rs"]

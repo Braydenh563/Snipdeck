@@ -1755,6 +1755,7 @@ fn render_recent(window: &ui::PanelWindow, previous: Option<&View>, view: &View)
             image: crate::binding::recent_thumb(r.id, r.thumb.as_ref()),
         })));
         window.set_recent_targets(model(targets.iter().map(|t| ui::ChoiceEntry {
+            mixed: false,
             label: t.label.as_str().into(),
             count: 0,
             color: list_color(t.accent, view.dark),

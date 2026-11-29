@@ -2141,6 +2141,9 @@ msgstr "我的片段"
 msgid "Name"
 msgstr "名称"
 
+msgid "Name for the new tag"
+msgstr "新标签的名称"
+
 msgid "Names can have at most {} characters."
 msgstr "名称最多 {} 个字符。"
 
@@ -2203,6 +2206,9 @@ msgstr "新建标签"
 
 msgid "New tag, then Enter"
 msgstr "新建标签，然后按 Enter"
+
+msgid "New tag…"
+msgstr "新建标签…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "最新备份 {}，保留 {} 份。"
@@ -2434,6 +2440,9 @@ msgstr "超过此数量时，较旧的副本会被删除。"
 
 msgid "On black"
 msgstr "在黑色上"
+
+msgid "On some of the selected items"
+msgstr "部分所选片段带有此标签"
 
 msgid "On this colour"
 msgstr "在此颜色上"

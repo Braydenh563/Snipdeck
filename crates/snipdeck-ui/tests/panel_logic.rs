@@ -3617,7 +3617,7 @@ ui_tests! {
     fn the_empty_recent_list_says_why_and_the_menu_offers_save_to() {
         let (ui, _log) = start();
         ui.set_recent_available(true);
-        ui.set_recent_targets(ModelRc::new(VecModel::from(vec![ChoiceEntry {
+        ui.set_recent_targets(ModelRc::new(VecModel::from(vec![ChoiceEntry { mixed: false,
             label: "Replies".into(),
             count: 0,
             color: slint::Color::default(),
