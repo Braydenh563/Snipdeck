@@ -393,9 +393,6 @@ msgstr "Sicherungen"
 msgid "Backups and your data"
 msgstr "Sicherungen und deine Daten"
 
-msgid "Backups to keep"
-msgstr "Zu behaltende Sicherungen"
-
 msgid "Beeftext export"
 msgstr "Beeftext-Export"
 
@@ -1032,8 +1029,11 @@ msgstr "Aktuelles Passwort"
 msgid "Cut"
 msgstr "Ausschneiden"
 
-msgid "Daily copies kept; older ones are deleted when you lower this."
-msgstr "Aufbewahrte tägliche Kopien; ältere werden gelöscht, wenn du diesen Wert senkst."
+msgid "Daily"
+msgstr "Täglich"
+
+msgid "Daily backups to keep"
+msgstr "Tägliche Backups, die behalten werden"
 
 msgid "Dark"
 msgstr "Dunkel"
@@ -2020,6 +2020,9 @@ msgstr "Geändert"
 
 msgid "Monospace font"
 msgstr "Festbreitenschrift"
+
+msgid "Monthly"
+msgstr "Monatlich"
 
 msgid "More"
 msgstr "Mehr"
@@ -4366,6 +4369,12 @@ msgstr "Die Grundlagen noch einmal durchgehen."
 msgid "Warning"
 msgstr "Warnung"
 
+msgid "Weekly"
+msgstr "Wöchentlich"
+
+msgid "Weekly and monthly copies are kept as well."
+msgstr "Wöchentliche und monatliche Kopien werden zusätzlich behalten."
+
 msgid "Welcome to Snipdeck"
 msgstr "Willkommen bei Snipdeck"
 
@@ -5056,6 +5065,9 @@ msgstr[1] "{} sind bereits in deiner Bibliothek, übersprungen"
 
 msgid "{} and {} more"
 msgstr "{} und {} weitere"
+
+msgid "{} backup of {}, {}"
+msgstr "{} Backup vom {}, {}"
 
 msgid "{} byte"
 msgid_plural "{} bytes"

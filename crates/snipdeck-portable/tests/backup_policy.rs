@@ -17,7 +17,7 @@ use jiff::Zoned;
 use jiff::civil::date;
 use jiff::tz::{Offset, TimeZone};
 use snipdeck_portable::backup::{
-    BackupOutcome, apply_retention, list_backups, run_if_due, run_manual,
+    BackupOutcome, Kind, apply_retention, kinds, list_backups, run_if_due, run_manual,
 };
 use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, TrashRepo, Trashable};
 
@@ -242,4 +242,39 @@ fn a_backup_that_lost_most_of_the_library_does_not_push_a_good_one_out() {
     assert_eq!(shrunk.was, report.items);
     assert_eq!(pruned, Vec::<PathBuf>::new());
     assert!(good.exists(), "the good copy stays");
+}
+
+#[test]
+fn the_tags_shown_match_what_the_retention_policy_keeps() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut day = date(2026, 1, 1);
+    while day <= date(2026, 11, 16) {
+        let name = snipdeck_portable::backup::file_name(day);
+        fs::write(dir.path().join(name), b"x").unwrap();
+        day = day.tomorrow().unwrap();
+    }
+    let today = date(2026, 11, 16);
+    let before = list_backups(dir.path()).unwrap();
+    let tagged = kinds(&before, 7, today);
+
+    apply_retention(dir.path(), 7, today);
+    let after = list_backups(dir.path()).unwrap();
+
+    // The files the page would tag are exactly the files the policy leaves on disk.
+    let tagged_paths: Vec<&PathBuf> = before
+        .iter()
+        .zip(&tagged)
+        .filter(|(_, k)| k.is_some())
+        .map(|(f, _)| &f.path)
+        .collect();
+    let kept_paths: Vec<&PathBuf> = after.iter().map(|f| &f.path).collect();
+    assert_eq!(tagged_paths, kept_paths);
+
+    let count = |k: Kind| tagged.iter().filter(|t| **t == Some(k)).count();
+    assert_eq!(count(Kind::Daily), 7);
+    // Weeks 45, 44 and 43 (week 46's newest is already a daily); six month ends.
+    assert_eq!(count(Kind::Weekly), 3);
+    assert_eq!(count(Kind::Monthly), 6);
+    assert_eq!(count(Kind::Manual), 0);
+    assert_eq!(tagged[0], Some(Kind::Daily));
 }

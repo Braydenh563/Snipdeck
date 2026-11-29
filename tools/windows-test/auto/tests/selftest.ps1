@@ -339,6 +339,13 @@ function Invoke-FlowSelfTest($Spikes) {
     Expect ((Get-PlainVerdict 'GATE PASSED') -like 'All key*' -and (Get-PlainVerdict 'GATE FAILED') -like 'A key step did not*' -and (Get-PlainVerdict 'INCOMPLETE') -like '*not finished') 'plain verdict wording'
     Expect ((Get-FriendlyName ([pscustomobject]@{ friendly = $null; title = 'Technical title' })) -eq 'Technical title') 'friendly name falls back to the title'
 
+    # ---- which program a set starts (wizard wording)
+    $m2 = [pscustomobject]@{ exe = 'm2-harness' }; $app = [pscustomobject]@{ exe = 'snipdeck-app' }
+    Expect ((Test-OpensRealApp $app) -and -not (Test-OpensRealApp $m2)) 'only snipdeck-app is the real app'
+    Expect ((Get-OpensNote $app) -like '*real Snipdeck*' -and (Get-OpensNote $m2) -like '*m2-harness.exe*not Snipdeck*') 'menu says which sets open the real app'
+    Expect ((Get-RunningAppLine 'm2-harness' 'x' 77) -like 'The M2 test helper is running in the background (no window; PID 77)*m2-harness.exe*') 'helper wording names the exe and the PID'
+    Expect ((Get-RunningAppLine 'snipdeck-app' 'x' 5) -like 'The test app is open.*PID 5*') 'real app wording unchanged'
+
     # ---- results file name
     $day = [datetime]::new(2026, 10, 20, 15, 30, 0)
     Expect ((Get-ResultsZipName $day @()) -eq 'Snipdeck-test-results-2026-10-20.zip') 'zip name'

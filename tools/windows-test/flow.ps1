@@ -45,6 +45,24 @@ function Get-FriendlyName($SpikeDef) {
     return [string]$SpikeDef.title
 }
 
+# Whether a set runs the real Snipdeck (tray icon, windows, Task Manager entry 'snipdeck-app') or only a test helper
+# that has no window (m2-harness and the other prototypes).
+function Test-OpensRealApp($SpikeDef) {
+    return ([string]$SpikeDef.exe -eq 'snipdeck-app')
+}
+
+# What a menu line says about a set: which program it starts.
+function Get-OpensNote($SpikeDef) {
+    if (Test-OpensRealApp $SpikeDef) { return 'opens the real Snipdeck' }
+    return "runs a small test helper ($($SpikeDef.exe).exe), not Snipdeck"
+}
+
+# The step screen's line about the program that is running now.
+function Get-RunningAppLine([string]$Exe, [string]$Label, $ProcId) {
+    if ($Exe -eq 'snipdeck-app') { return "The test app is open. ($Label, PID $ProcId)" }
+    return "The M2 test helper is running in the background (no window; PID $ProcId). Program: $Exe.exe. Snipdeck itself is not open in this part. ($Label)"
+}
+
 # ---------------------------------------------------------------- Quick check helpers (pure)
 
 # The chord that shows the Panel, from the text of a settings.json (Exists = the file is there). No file = a new
