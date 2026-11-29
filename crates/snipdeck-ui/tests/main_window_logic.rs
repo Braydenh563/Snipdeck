@@ -213,7 +213,9 @@ fn start() -> (MainWindow, Log) {
     hook!(on_help_requested, |page| format!("help:{page:?}"));
     hook!(on_panel_requested, || "panel".to_string());
     hook!(on_list_edit_requested, |i| format!("list-edit:{i}"));
-    hook!(on_list_delete_confirmed, |i| format!("list-delete:{i}"));
+    hook!(on_list_delete_confirmed, |i, items| format!(
+        "list-delete:{i}:{items}"
+    ));
     hook!(on_tag_delete_confirmed, |i| format!("tag-delete:{i}"));
     hook!(on_empty_trash_confirmed, || "empty-trash".to_string());
     hook!(on_manage_tags_requested, || "manage-tags".to_string());
@@ -554,6 +556,27 @@ ui_tests! {
             take(&log),
             ["viewer:5"],
             "Space on an ordinary item opens the viewer, never a reveal"
+        );
+    }
+
+    fn a_secret_held_revealed_is_hidden_on_release_even_after_the_cursor_moved() {
+        use slint::platform::WindowEvent;
+        let (ui, log) = start();
+        for _ in 0..6 {
+            press_key(&ui, Key::DownArrow);
+        }
+        take(&log);
+        let w = ui.window();
+        w.dispatch_event(WindowEvent::KeyPressed { text: " ".into() });
+        // Key repeat while held must not reveal again.
+        w.dispatch_event(WindowEvent::KeyPressRepeated { text: " ".into() });
+        press_key(&ui, Key::UpArrow);
+        w.dispatch_event(WindowEvent::KeyReleased { text: " ".into() });
+        settle();
+        assert_eq!(
+            take(&log),
+            ["reveal:6:true", "select:5:Replace", "reveal:6:false"],
+            "the row that was revealed is the row that is hidden"
         );
     }
 
@@ -1926,12 +1949,12 @@ ui_tests! {
         assert_eq!(take(&log), ["list-edit:0"]);
         assert!(ui.get_sidebar_focused(), "the keys return to the sidebar");
 
-        // UX-20: a list goes to the Trash, so Delete acts at once and asks nothing.
+        // A list with items asks what becomes of them (keep or delete); Undo covers either.
         press_key(&ui, Key::Menu);
         find(&ui, "Delete list", AccessibleRole::ListItem).invoke_accessible_default_action();
         settle();
-        assert!(!ui.get_confirm_open(), "no confirmation dialog");
-        assert_eq!(take(&log), ["list-delete:0"]);
+        assert!(ui.get_confirm_open(), "the keep/delete dialog");
+        assert!(take(&log).is_empty(), "nothing is deleted before the answer");
     }
 
     fn a_context_menu_is_as_wide_as_its_rows_not_the_window() {
@@ -2632,6 +2655,20 @@ ui_tests! {
         settle();
         assert!(ui.get_rail());
         let _ = find(&ui, "Settings", AccessibleRole::Button);
+    }
+
+    fn tab_stays_inside_the_command_palette_so_esc_still_closes_it() {
+        let (ui, _log) = start();
+        chord(ui.window(), &[Key::Control], "k");
+        settle();
+        assert!(ui.get_palette_open());
+        press_key(&ui, Key::Tab);
+        press_key(&ui, Key::Tab);
+        chord(ui.window(), &[Key::Shift], &key(Key::Tab));
+        settle();
+        assert!(ui.get_palette_open());
+        press_key(&ui, Key::Escape);
+        assert!(!ui.get_palette_open(), "Esc closes it after Tab, focus never left");
     }
 
     fn a_toolbar_tooltip_goes_when_the_palette_opens_and_esc_closes_one_first() {

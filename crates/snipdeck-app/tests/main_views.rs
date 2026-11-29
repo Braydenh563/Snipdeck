@@ -375,15 +375,16 @@ fn a_board_keeps_the_colour_and_icon_its_editor_gave_it() {
         (id.accent, id.icon),
         (Some(ListAccent::Teal), Some(ListIcon::Star))
     );
-    ctl.main_board_menu_open();
-    let edit = ctl
-        .main_screen()
-        .board_menu
+    let open = ctl.main_screen().board_name;
+    let id = ctl
+        .store()
+        .boards()
         .unwrap()
         .iter()
-        .position(|e| matches!(e, BoardMenuEntry::Rename))
-        .unwrap();
-    ctl.main_board_menu_activate(edit);
+        .find(|b| b.name.as_str() == open)
+        .unwrap()
+        .id;
+    ctl.main_edit_board_by_id(id);
     let editor = ctl.main_screen().editor.expect("editor");
     assert_eq!(
         (editor.accent, editor.icon),

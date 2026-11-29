@@ -169,30 +169,6 @@ where
         );
     }
 
-    /// The board editor for the open board.
-    pub(super) fn edit_board(&mut self) {
-        let Some(board) = self.main.board() else {
-            return;
-        };
-        let can_delete = self.main.boards().len() > 1;
-        let view = EditorView {
-            seq: 0,
-            kind: EditorKind::Board,
-            is_new: false,
-            name: self.main.board_name().to_owned(),
-            accent: self.store.board(board).ok().and_then(|b| b.accent),
-            icon: self.store.board(board).ok().and_then(|b| b.icon),
-            sort: Sort::MANUAL,
-            boards: Vec::new(),
-            board_index: 0,
-            can_delete,
-            delete_hint: (!can_delete).then_some(DeleteHint::LastBoard),
-            name_error: None,
-            restored: false,
-        };
-        self.open_editor(EditorTarget::Board(board), view);
-    }
-
     pub(super) fn open_editor(&mut self, target: EditorTarget, mut view: EditorView) {
         self.editor_seq += 1;
         view.seq = self.editor_seq;
@@ -374,7 +350,9 @@ where
             return;
         };
         match slot.target {
-            EditorTarget::List(id) => self.trash_list(id, slot.view.name),
+            EditorTarget::List(id) => {
+                self.main_delete_list(id, super::boards::ListContents::Delete);
+            }
             EditorTarget::Board(id) if self.main.boards().len() > 1 => {
                 self.trash_board(id, slot.view.name);
             }

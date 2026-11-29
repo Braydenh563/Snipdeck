@@ -480,7 +480,8 @@ export component PickerWindow inherits Window {
                     root.use-selected-plain();
                     return accept;
                 }
-                if (!event.modifiers.shift && root.digit(event.text) > 0) {
+                // Shift is allowed: on AZERTY the digits need it and the text is then the digit.
+                if (root.digit(event.text) > 0) {
                     root.quick(root.digit(event.text));
                     return accept;
                 }
