@@ -4246,9 +4246,6 @@ msgstr "「{}」の削除を元に戻す"
 msgid "Undo last change"
 msgstr "直前の変更を元に戻す"
 
-msgid "Undo the change"
-msgstr "変更を元に戻す"
-
 msgid "Undo {} (Ctrl+Z)"
 msgstr "{} を元に戻す (Ctrl+Z)"
 

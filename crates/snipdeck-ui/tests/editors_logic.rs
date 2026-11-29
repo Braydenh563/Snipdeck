@@ -450,12 +450,16 @@ ui_tests! {
         assert!(!missing(&ui, "1 match", AccessibleRole::Text), "case now counts: one");
         ui.set_match_case(false);
         take(&log);
+        let undo = find(&ui, "Undo last change", AccessibleRole::Button);
+        assert_eq!(undo.accessible_enabled(), Some(false), "nothing to undo yet");
         click(&find(&ui, "Replace all", AccessibleRole::Button));
         assert_eq!(take(&log), ["replace:cat>fox:false", "edited"]);
+        assert_eq!(undo.accessible_enabled(), Some(true), "one change to undo");
         assert_eq!(ui.get_content(), "fox fox\ndog fox");
         assert!(ui.get_has_backup());
         assert!(!missing(&ui, "No matches", AccessibleRole::Text), "the text holds no cat now");
-        click(&find(&ui, "Undo the change", AccessibleRole::Button));
+        click(&find(&ui, "Undo last change", AccessibleRole::Button));
+        assert_eq!(find(&ui, "Undo last change", AccessibleRole::Button).accessible_enabled(), Some(false), "undone: nothing left");
         assert_eq!(ui.get_content(), "Cat cat\ndog CAT", "the text as it was");
         assert!(!ui.get_has_backup());
         assert_eq!(take(&log), ["edited"]);

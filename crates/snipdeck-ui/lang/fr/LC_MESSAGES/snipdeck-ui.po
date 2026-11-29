@@ -4261,9 +4261,6 @@ msgstr "Annuler la suppression de « {} »"
 msgid "Undo last change"
 msgstr "Annuler la dernière modification"
 
-msgid "Undo the change"
-msgstr "Annuler la modification"
-
 msgid "Undo {} (Ctrl+Z)"
 msgstr "Annuler {} (Ctrl+Z)"
 

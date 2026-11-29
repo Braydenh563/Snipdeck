@@ -1412,8 +1412,9 @@ export component ItemEditor inherits Window {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                             }
                                         }
-                                        if root.has-backup: Button {
-                                            text: @tr("Undo the change");
+                                        Button {
+                                            text: @tr("Undo last change");
+                                            enabled: root.has-backup;
                                             clicked => {
                                                 root.content = root.tool-backup;
                                                 root.has-backup = false;

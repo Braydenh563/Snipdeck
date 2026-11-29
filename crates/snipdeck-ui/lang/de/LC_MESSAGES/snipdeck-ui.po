@@ -4259,10 +4259,7 @@ msgid "Undo delete of “{}”"
 msgstr "Löschen von „{}“ rückgängig machen"
 
 msgid "Undo last change"
-msgstr "Letzte Änderung rückgängig machen"
-
-msgid "Undo the change"
-msgstr "Änderung rückgängig machen"
+msgstr "Letzte Änderung rückgängig"
 
 msgid "Undo {} (Ctrl+Z)"
 msgstr "{} rückgängig machen (Ctrl+Z)"

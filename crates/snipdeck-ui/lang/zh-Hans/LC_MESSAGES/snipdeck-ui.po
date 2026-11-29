@@ -4244,10 +4244,7 @@ msgid "Undo delete of “{}”"
 msgstr "撤销删除“{}”"
 
 msgid "Undo last change"
-msgstr "撤销上一次更改"
-
-msgid "Undo the change"
-msgstr "撤销更改"
+msgstr "撤销上次更改"
 
 msgid "Undo {} (Ctrl+Z)"
 msgstr "撤销 {} (Ctrl+Z)"

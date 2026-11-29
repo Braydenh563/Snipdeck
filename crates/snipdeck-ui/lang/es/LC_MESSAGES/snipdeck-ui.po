@@ -4261,9 +4261,6 @@ msgstr "Deshacer la eliminación de «{}»"
 msgid "Undo last change"
 msgstr "Deshacer el último cambio"
 
-msgid "Undo the change"
-msgstr "Deshacer el cambio"
-
 msgid "Undo {} (Ctrl+Z)"
 msgstr "Deshacer {} (Ctrl+Z)"
 
