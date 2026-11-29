@@ -115,6 +115,12 @@ pub trait SettingsHost {
         let _ = on;
     }
 
+    /// Gives the tray menu its words again after a live language change. Where there is no tray
+    /// this does nothing.
+    fn relabel_tray(&self, labels: snipdeck_platform::tray::TrayLabels) {
+        let _ = labels;
+    }
+
     /// Whether this is the Store (MSIX) build, whose library is deleted with the package
     /// ([`crate::store_data`]). The default is no.
     fn packaged(&self) -> bool {
@@ -338,6 +344,18 @@ impl SettingsHost for SystemHost {
             && let Err(e) = tray.set_double_click_opens(on)
         {
             crate::trace!("tray double click: {e}");
+        }
+    }
+
+    fn relabel_tray(&self, labels: snipdeck_platform::tray::TrayLabels) {
+        let Some(tray) = &self.tray else {
+            return;
+        };
+        if let Ok(mut guard) = tray.try_borrow_mut()
+            && let Some(tray) = guard.as_mut()
+            && let Err(e) = tray.set_labels(labels)
+        {
+            crate::warn!("cannot relabel the tray menu: {e}");
         }
     }
 
@@ -2379,6 +2397,10 @@ where
             // A named language applies at once; "Follow Windows" waits for the next start.
             if let Err(e) = crate::language::apply(&tag) {
                 crate::warn!("{e}");
+            }
+            // The tray menu is not a window: it is told its new words here.
+            if let Some(w) = core.window.upgrade() {
+                core.host.relabel_tray(crate::wording::tray_labels(&w));
             }
             core.act(|ctl| ctl.update_settings(|s| s.language = tag));
         });
