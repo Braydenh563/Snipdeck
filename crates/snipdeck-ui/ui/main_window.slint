@@ -163,12 +163,12 @@ component ToolbarButton inherits Rectangle {
         if root.compact: Icon {
             source: root.icon;
             size: Space.s5 * SystemLook.text-scale;
-            tint: root.active ? Theme.accent-text : Theme.text-secondary;
+            tint: root.active ? Theme.accent-on-selected : Theme.text-secondary;
             y: (parent.height - self.height) / 2;
         }
         if !root.compact: label-text := Text {
             text: root.label;
-            color: Theme.text-primary;
+            color: root.active ? Theme.text-on-selected : Theme.text-primary;
             font-family: Fonts.sans;
             font-size: Type.base;
             font-weight: Type.medium;
