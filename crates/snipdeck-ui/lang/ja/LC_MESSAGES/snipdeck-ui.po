@@ -1103,6 +1103,9 @@ msgstr "タグ「{}」を削除しますか？"
 msgid "Delete tag…"
 msgstr "タグを削除…"
 
+msgid "Delete the backup of {}"
+msgstr "{}のバックアップを削除"
+
 msgid "Delete what Recent has kept?"
 msgstr "「最近」に残っているものを削除しますか？"
 
@@ -2893,6 +2896,9 @@ msgstr "メインウィンドウで Ctrl+K を押すと、名前で操作を探�
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "メインウィンドウで Ctrl+N を押すか、パネルのメニューで「新しいスニペット」を選び、テキストを入力または貼り付けます。"
+
+msgid "Press again to delete the backup of {} for good"
+msgstr "もう一度押すと{}のバックアップを完全に削除します"
 
 msgid "Press the new shortcut"
 msgstr "新しいショートカットを押してください"

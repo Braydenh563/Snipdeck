@@ -1104,6 +1104,9 @@ msgstr "Supprimer l'étiquette « {} » ?"
 msgid "Delete tag…"
 msgstr "Supprimer l'étiquette…"
 
+msgid "Delete the backup of {}"
+msgstr "Supprimer la sauvegarde du {}"
+
 msgid "Delete what Recent has kept?"
 msgstr "Supprimer ce que Récent a conservé ?"
 
@@ -2900,6 +2903,9 @@ msgstr "Appuyez sur Ctrl+K dans la fenêtre principale pour trouver une action p
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Appuyez sur Ctrl+N dans la fenêtre principale, ou choisissez Nouvel extrait dans le menu du panneau, puis tapez ou collez votre texte."
+
+msgid "Press again to delete the backup of {} for good"
+msgstr "Appuyez de nouveau pour supprimer définitivement la sauvegarde du {}"
 
 msgid "Press the new shortcut"
 msgstr "Appuyez sur le nouveau raccourci"

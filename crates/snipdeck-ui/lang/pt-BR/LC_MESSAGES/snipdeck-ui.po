@@ -1104,6 +1104,9 @@ msgstr "Excluir a etiqueta “{}”?"
 msgid "Delete tag…"
 msgstr "Excluir etiqueta…"
 
+msgid "Delete the backup of {}"
+msgstr "Excluir o backup de {}"
+
 msgid "Delete what Recent has kept?"
 msgstr "Apagar o que Recentes guardou?"
 
@@ -2900,6 +2903,9 @@ msgstr "Pressione Ctrl+K na janela principal para achar qualquer ação pelo nom
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Pressione Ctrl+N na janela principal, ou escolha Novo trecho no menu do painel, e digite ou cole seu texto."
+
+msgid "Press again to delete the backup of {} for good"
+msgstr "Pressione novamente para excluir o backup de {} para sempre"
 
 msgid "Press the new shortcut"
 msgstr "Pressione o novo atalho"

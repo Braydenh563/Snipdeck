@@ -1103,6 +1103,9 @@ msgstr "要删除标签“{}”吗？"
 msgid "Delete tag…"
 msgstr "删除标签…"
 
+msgid "Delete the backup of {}"
+msgstr "删除{}的备份"
+
 msgid "Delete what Recent has kept?"
 msgstr "要删除“最近”保留的内容吗？"
 
@@ -2893,6 +2896,9 @@ msgstr "在主窗口按 Ctrl+K，可按名称查找任何操作。"
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "在主窗口中按 Ctrl+N，或在面板菜单中选择“新建片段”，然后输入或粘贴文本。"
+
+msgid "Press again to delete the backup of {} for good"
+msgstr "再按一次，永久删除{}的备份"
 
 msgid "Press the new shortcut"
 msgstr "按下新的快捷键"

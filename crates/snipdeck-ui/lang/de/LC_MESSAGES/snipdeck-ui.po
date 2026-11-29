@@ -1104,6 +1104,9 @@ msgstr "Schlagwort „{}“ löschen?"
 msgid "Delete tag…"
 msgstr "Schlagwort löschen…"
 
+msgid "Delete the backup of {}"
+msgstr "Sicherung vom {} löschen"
+
 msgid "Delete what Recent has kept?"
 msgstr "Das von Zuletzt verwendet Gespeicherte löschen?"
 
@@ -2900,6 +2903,9 @@ msgstr "Drücke im Hauptfenster Ctrl+K, um jede Aktion nach Namen zu finden."
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Drücke Ctrl+N im Hauptfenster oder wähle im Panel-Menü „Neuer Textbaustein“, und tippe oder füge deinen Text ein."
+
+msgid "Press again to delete the backup of {} for good"
+msgstr "Erneut drücken, um die Sicherung vom {} endgültig zu löschen"
 
 msgid "Press the new shortcut"
 msgstr "Neues Tastenkürzel drücken"
