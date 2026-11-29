@@ -1365,15 +1365,11 @@ impl MainModel {
             .into_iter()
             .map(|entry| match entry {
                 Entry::Item(item, depth) => {
-                    let title = if item.title.trim().is_empty() {
-                        item.preview.lines().next().unwrap_or_default().to_owned()
-                    } else {
-                        item.title.clone()
-                    };
+                    let (title, preview) = crate::panel::card_texts(&item);
                     let marks = if self.searching() {
                         search_mark::marks(
                             &title,
-                            &item.preview,
+                            &preview,
                             item.sensitive,
                             hit_tags.get(&item.id).copied(),
                             &self.query,
@@ -1387,7 +1383,7 @@ impl MainModel {
                         sensitive: item.sensitive,
                         title,
                         marks,
-                        preview: item.preview.clone(),
+                        preview,
                         list: mixed
                             .then(|| self.list_labels.get(&item.list_id).cloned())
                             .flatten(),
