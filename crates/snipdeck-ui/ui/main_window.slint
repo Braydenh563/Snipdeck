@@ -971,6 +971,9 @@ export component MainWindow inherits Window {
                 root.list-edit-requested(index);
             } else if (i == 1) {
                 root.list-export-requested(index);
+            } else if (root.lists[index].count == 0) {
+                // An empty list has nothing to keep or delete: it goes at once, with Undo.
+                root.list-delete-confirmed(index, false);
             } else {
                 root.ask(1, index);
             }

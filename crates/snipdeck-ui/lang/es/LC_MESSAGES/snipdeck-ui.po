@@ -241,6 +241,12 @@ msgstr "Ya guardado"
 msgid "Already saved in {}"
 msgstr "Ya guardado en {}"
 
+msgid "Also delete its items"
+msgstr "También eliminar sus fragmentos"
+
+msgid "Also delete its lists and items"
+msgstr "También eliminar sus listas y fragmentos"
+
 msgid "Also forget the encryption key"
 msgstr "Olvidar también la clave de cifrado"
 
@@ -1053,6 +1059,12 @@ msgstr "Eliminar un grupo y sus fragmentos"
 msgid "Delete board"
 msgstr "Eliminar tablero"
 
+msgid "Delete board {}"
+msgstr "Eliminar el tablero {}"
+
+msgid "Delete board {}?"
+msgstr "¿Eliminar el tablero {}?"
+
 msgid "Delete for good"
 msgstr "Eliminar definitivamente"
 
@@ -1070,6 +1082,9 @@ msgstr "Eliminar grupo"
 
 msgid "Delete list"
 msgstr "Eliminar lista"
+
+msgid "Delete list {}?"
+msgstr "¿Eliminar la lista {}?"
 
 msgid "Delete selected item for good"
 msgstr "Eliminar el fragmento seleccionado definitivamente"
@@ -1191,6 +1206,9 @@ msgstr "Editar"
 msgid "Edit board"
 msgstr "Editar tablero"
 
+msgid "Edit board {}"
+msgstr "Editar el tablero {}"
+
 msgid "Edit item"
 msgstr "Editar fragmento"
 
@@ -1283,6 +1301,9 @@ msgstr "Espanso (carpeta)"
 
 msgid "Espanso (single .yml file)"
 msgstr "Espanso (un solo archivo .yml)"
+
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
+msgstr "Todos los tableros con sus listas y fragmentos. Editar cambia el nombre, el color o el icono. Al eliminar un tablero se pregunta qué pasa con sus listas; puedes deshacerlo."
 
 msgid "Every command, one search away"
 msgstr "Cada comando, a una búsqueda de distancia"
@@ -1713,6 +1734,18 @@ msgstr "Los fragmentos necesitan todas las etiquetas elegidas"
 msgid "Items you paste show up here."
 msgstr "Los fragmentos que pegues aparecerán aquí."
 
+msgid "Its items go to the Trash with it. You can undo it."
+msgstr "Sus fragmentos van a la Papelera con ella. Puedes deshacerlo."
+
+msgid "Its items move to another list on this board. You can undo it."
+msgstr "Sus fragmentos pasan a otra lista de este tablero. Puedes deshacerlo."
+
+msgid "Its lists and items move to the board below. You can undo it."
+msgstr "Sus listas y fragmentos pasan al tablero indicado. Puedes deshacerlo."
+
+msgid "Its lists and their items go to the Trash with it. You can undo it."
+msgstr "Sus listas y sus fragmentos van a la Papelera con él. Puedes deshacerlo."
+
 msgid "JSON string"
 msgstr "Cadena JSON"
 
@@ -1940,6 +1973,12 @@ msgstr "Hacer el panel más estrecho"
 msgid "Make the Panel wider"
 msgstr "Hacer el panel más ancho"
 
+msgid "Manage boards"
+msgstr "Gestionar tableros"
+
+msgid "Manage boards…"
+msgstr "Gestionar tableros…"
+
 msgid "Manage tags"
 msgstr "Administrar etiquetas"
 
@@ -2039,17 +2078,20 @@ msgstr "Más usados"
 msgid "Move a page at a time"
 msgstr "Mover una página a la vez"
 
-msgid "Move board down"
-msgstr "Bajar tablero"
+msgid "Move board {} down"
+msgstr "Bajar el tablero {}"
 
-msgid "Move board up"
-msgstr "Subir tablero"
+msgid "Move board {} up"
+msgstr "Subir el tablero {}"
 
 msgid "Move down"
 msgstr "Bajar"
 
 msgid "Move group to list…"
 msgstr "Mover el grupo a otra lista…"
+
+msgid "Move its lists to"
+msgstr "Mover sus listas a"
 
 msgid "Move panel"
 msgstr "Mover el panel"
@@ -2429,6 +2471,9 @@ msgstr "Solo se muestra el principio."
 
 msgid "Only with Start with Windows: wait in the tray, or open the Panel as well."
 msgstr "Solo con Iniciar con Windows: esperar en la bandeja o abrir también el panel."
+
+msgid "Open"
+msgstr "Abrir"
 
 msgid "Open Main window"
 msgstr "Abrir la ventana principal"
@@ -3048,9 +3093,6 @@ msgstr "Quitar…"
 msgid "Rename a group"
 msgstr "Cambiar el nombre de un grupo"
 
-msgid "Rename board…"
-msgstr "Renombrar tablero…"
-
 msgid "Rename group"
 msgstr "Renombrar grupo"
 
@@ -3612,6 +3654,12 @@ msgstr "Cuadrado"
 msgid "Star"
 msgstr "Estrella"
 
+msgid "Start board"
+msgstr "Tablero de inicio"
+
+msgid "Start on {}"
+msgstr "Iniciar en {}"
+
 msgid "Start stack"
 msgstr "Iniciar pila"
 
@@ -3876,6 +3924,9 @@ msgstr "No se puede comprobar la clave: {}"
 
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "La clave abre los fragmentos cifrados de las exportaciones que guardaste antes. Si la olvidas, esos fragmentos no se podrán abrir nunca más."
+
+msgid "The last board cannot be deleted"
+msgstr "No se puede eliminar el último tablero"
 
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "No se pudo desbloquear ni cambiar la biblioteca. No se cambió nada."
@@ -5010,6 +5061,11 @@ msgid_plural "{n} items will be added"
 msgstr[0] "Se añadirá {n} fragmento"
 msgstr[1] "Se añadirán {n} fragmentos"
 
+msgid "{n} list"
+msgid_plural "{n} lists"
+msgstr[0] "{n} lista"
+msgstr[1] "{n} listas"
+
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} coincidencia"
@@ -5136,6 +5192,9 @@ msgstr "{} nunca se cierra; escribe {} para un {} literal"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} no es UTF-8 válido, así que los caracteres que no se pudieron leer se sustituyeron."
+
+msgid "{} is the start board"
+msgstr "{} es el tablero de inicio"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} está desactivado en Espanso (su nombre empieza por un guion bajo) y se omitió."

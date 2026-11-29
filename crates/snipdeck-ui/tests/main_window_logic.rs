@@ -213,7 +213,9 @@ fn start() -> (MainWindow, Log) {
     hook!(on_help_requested, |page| format!("help:{page:?}"));
     hook!(on_panel_requested, || "panel".to_string());
     hook!(on_list_edit_requested, |i| format!("list-edit:{i}"));
-    hook!(on_list_delete_confirmed, |i| format!("list-delete:{i}"));
+    hook!(on_list_delete_confirmed, |i, items| format!(
+        "list-delete:{i}:{items}"
+    ));
     hook!(on_tag_delete_confirmed, |i| format!("tag-delete:{i}"));
     hook!(on_empty_trash_confirmed, || "empty-trash".to_string());
     hook!(on_manage_tags_requested, || "manage-tags".to_string());
@@ -1924,12 +1926,12 @@ ui_tests! {
         assert_eq!(take(&log), ["list-edit:0"]);
         assert!(ui.get_sidebar_focused(), "the keys return to the sidebar");
 
-        // UX-20: a list goes to the Trash, so Delete acts at once and asks nothing.
+        // A list with items asks what becomes of them (keep or delete); Undo covers either.
         press_key(&ui, Key::Menu);
         find(&ui, "Delete list", AccessibleRole::ListItem).invoke_accessible_default_action();
         settle();
-        assert!(!ui.get_confirm_open(), "no confirmation dialog");
-        assert_eq!(take(&log), ["list-delete:0"]);
+        assert!(ui.get_confirm_open(), "the keep/delete dialog");
+        assert!(take(&log).is_empty(), "nothing is deleted before the answer");
     }
 
     fn a_context_menu_is_as_wide_as_its_rows_not_the_window() {

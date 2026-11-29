@@ -7,7 +7,7 @@
 use slint::{ComponentHandle, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
     BoardEditor, HelpWindow, ItemEditor, ListEditor, MainView, OnboardingWindow, PanelLayout,
-    SettingsPage, SystemLook, TagManager,
+    SettingsPage, SystemLook, TagManager, BoardManager,
     testing::{Frame, Harness, assert_golden},
 };
 
@@ -503,6 +503,27 @@ fn tag_manager_rows_renaming_and_deleting() {
     h.component.set_dark(true);
     h.component.set_tags(ModelRc::new(VecModel::default()));
     assert_golden("tag-manager-empty-dark", &render(&h));
+}
+
+#[test]
+fn board_manager_rows_and_delete_dialog() {
+    let h = Harness::new(BoardManager::new, 560, 420);
+    fixture::board_manager(&h.component);
+    assert_golden("board-manager-light", &render(&h));
+    h.component.set_delete_index(0);
+    h.component.set_choices(ModelRc::new(VecModel::from(vec![
+        "Personal".into(),
+        "Archive".into(),
+    ])));
+    h.component
+        .set_choice_boards(ModelRc::new(VecModel::from(vec![1, 2])));
+    assert_golden("board-manager-delete-light", &render(&h));
+    drop(h);
+
+    let h = Harness::new(BoardManager::new, 560, 420);
+    h.component.set_dark(true);
+    fixture::board_manager(&h.component);
+    assert_golden("board-manager-dark", &render(&h));
 }
 
 #[test]
