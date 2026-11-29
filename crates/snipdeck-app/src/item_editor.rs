@@ -852,12 +852,12 @@ mod tests {
         let names = |v: Vec<usize>| v.into_iter().map(|i| T[i]).collect::<Vec<_>>();
         assert_eq!(names(m("{clip", 5)), ["{clipboard}", "{clipboard:2}"]);
         assert_eq!(names(m("{CLIP", 5)), ["{clipboard}", "{clipboard:2}"]);
-        assert!(m("{zzz", 4).is_empty());
+        assert_eq!(m("{zzz", 4), Vec::<usize>::new());
         // Outside a placeholder, after an escape, past an argument or a closed one: nothing.
-        assert!(m("plain", 5).is_empty());
-        assert!(m("{{cl", 4).is_empty());
-        assert!(m("{field:Na", 9).is_empty());
-        assert!(m("{date} x", 8).is_empty());
+        assert_eq!(m("plain", 5), Vec::<usize>::new());
+        assert_eq!(m("{{cl", 4), Vec::<usize>::new());
+        assert_eq!(m("{field:Na", 9), Vec::<usize>::new());
+        assert_eq!(m("{date} x", 8), Vec::<usize>::new());
         // Inside an open one, the text after the caret is not part of the filter.
         assert_eq!(names(m("{clipboard}", 5)), ["{clipboard}", "{clipboard:2}"]);
     }
