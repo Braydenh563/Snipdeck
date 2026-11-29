@@ -132,10 +132,12 @@ pub fn settings(ui: &SettingsPage) {
         BackupRow {
             date: "2026-10-18".into(),
             size: "34 KB".into(),
+            kind: 1,
         },
         BackupRow {
             date: "2026-10-17".into(),
             size: "33 KB".into(),
+            kind: 1,
         },
     ])));
 }

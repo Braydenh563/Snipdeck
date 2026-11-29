@@ -410,7 +410,7 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   paste there: **Ctrl+V**, **Ctrl+Shift+V**, **Shift+Insert**, or **Never paste** (Snipdeck copies instead).
   Programs not listed get Ctrl+V. The list starts with the terminals known to need another key (PuTTY, mintty,
   KiTTY, Alacritty, WezTerm); type a file name and press **Add** to add a program, and the cross removes it.
-- **Backups and your data.** Snipdeck backs up once a day and keeps the newest ones: set **Backups to keep** from
+- **Backups and your data.** Snipdeck backs up once a day and keeps the newest ones: set **Daily backups to keep** from
   1 to 60 (default 7). The line above the list says when the last backup was made. **Restore** adds back what is
   missing and never removes anything. **Back up now** makes one on demand. **Open data folder** and **Open backups
   folder** open them. **Export library** asks for a folder and saves one `.snipdeck` file there, named like
