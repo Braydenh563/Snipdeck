@@ -249,13 +249,12 @@ where
             Ok(())
         });
         if done.is_ok() {
+            let count = entries.len();
             let step = self.record_step(Action::Restore, vec![Change::Restore(entries)]);
             self.show_undo_toast(
                 Toast {
                     kind: ToastKind::Success,
-                    message: ToastMessage::Restored {
-                        count: targets.len(),
-                    },
+                    message: ToastMessage::Restored { count },
                 },
                 step,
             );
@@ -541,8 +540,16 @@ where
         let name = Name::new(name).map_err(|error| {
             NameError::of(&error).map_or(TagRenameError::Failed, TagRenameError::Name)
         })?;
-        match self.store.insert_tag(&Tag::new(name)) {
+        let tag = Tag::new(name);
+        match self.store.insert_tag(&tag) {
             Ok(()) => {
+                self.record_step(
+                    Action::Tag,
+                    vec![Change::MakeTag {
+                        tag,
+                        items: Vec::new(),
+                    }],
+                );
                 self.library_changed();
                 Ok(())
             }
