@@ -416,7 +416,7 @@ fn apply_retention_except(
     let daily_slots = keep.saturating_sub(usize::from(current_is_daily));
     let mut doomed: Vec<PathBuf> = Vec::new();
     for (index, file) in daily.iter().enumerate() {
-        if index < daily_slots || is_tier_pick(&daily, file, today, current) {
+        if index < daily_slots || tier_pick(&daily, file, today, current).is_some() {
             continue;
         }
         doomed.push(file.path.clone());
@@ -436,14 +436,50 @@ fn apply_retention_except(
     out
 }
 
+/// Why a backup is kept: the row tag in Settings.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    /// One of the newest "Backups to keep" daily copies.
+    Daily,
+    /// The newest copy of one of the last [`WEEKS_KEPT`] full weeks.
+    Weekly,
+    /// The newest copy of one of the last [`MONTHS_KEPT`] full months.
+    Monthly,
+    /// Made by "Back up now".
+    Manual,
+}
+
+/// Why each of `files` (as [`list_backups`] returns them, newest first) is kept under the rules
+/// of [`apply_retention`] with `keep` and `today`; `None` for a file the rules would delete.
+#[must_use]
+pub fn kinds(files: &[BackupFile], keep: usize, today: Date) -> Vec<Option<Kind>> {
+    let daily: Vec<BackupFile> = files
+        .iter()
+        .filter(|f| !f.manual && f.date <= today)
+        .cloned()
+        .collect();
+    files
+        .iter()
+        .map(|file| {
+            if file.manual {
+                return Some(Kind::Manual);
+            }
+            if daily.iter().take(keep).any(|d| d.path == file.path) {
+                return Some(Kind::Daily);
+            }
+            tier_pick(&daily, file, today, None)
+        })
+        .collect()
+}
+
 /// Whether `file` is the newest daily backup of one of the last [`WEEKS_KEPT`] full weeks or
 /// [`MONTHS_KEPT`] full months before `today` (counting the file just written as present).
-fn is_tier_pick(
+fn tier_pick(
     daily: &[BackupFile],
     file: &BackupFile,
     today: Date,
     current: Option<&str>,
-) -> bool {
+) -> Option<Kind> {
     let current_date = current.and_then(parse_file_name);
     let newest_in = |same: &dyn Fn(Date) -> bool| {
         daily
@@ -473,7 +509,7 @@ fn is_tier_pick(
         };
         let target = week_of(monday);
         if newest_in(&|d| week_of(d) == target) == Some(file.date) {
-            return true;
+            return Some(Kind::Weekly);
         }
     }
     for back in 1..=MONTHS_KEPT {
@@ -486,8 +522,8 @@ fn is_tier_pick(
         };
         let target = (first.year(), first.month());
         if newest_in(&|d| (d.year(), d.month()) == target) == Some(file.date) {
-            return true;
+            return Some(Kind::Monthly);
         }
     }
-    false
+    None
 }

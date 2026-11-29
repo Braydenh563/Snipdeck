@@ -392,7 +392,7 @@ function Start-App($SpikeDef, $Norm) {
         $fake = [pscustomobject]@{ HasExited = $false; Id = 4242; ExitCode = 0 }
         Add-Member -InputObject $fake -MemberType ScriptMethod -Name Kill -Value { $this.HasExited = $true }
         $script:LaunchN++
-        $script:App = @{ proc = $fake; sig = (Get-Sig $Norm); norm = $Norm; spike = $SpikeDef.id; logOut = ''; logErr = ''; label = (Describe-Launch $Norm) }
+        $script:App = @{ proc = $fake; sig = (Get-Sig $Norm); norm = $Norm; spike = $SpikeDef.id; exe = [string]$SpikeDef.exe; logOut = ''; logErr = ''; label = (Describe-Launch $Norm) }
         if ($SpikeDef.captureLines) { $script:State.diag["$($SpikeDef.id) launch $($script:LaunchN) ($(Describe-Launch $Norm))"] = @($SpikeDef.captureLines[0] + ' (dry-run sample)') }
         return
     }
@@ -423,7 +423,7 @@ function Start-App($SpikeDef, $Norm) {
         }
         $proc = Start-Process @splat
         $null = $proc.Handle   # keeps the exit code readable after the process ends
-        $script:App = @{ proc = $proc; sig = (Get-Sig $Norm); norm = $Norm; spike = $SpikeDef.id; logOut = $logOut; logErr = $logErr; label = (Describe-Launch $Norm) }
+        $script:App = @{ proc = $proc; sig = (Get-Sig $Norm); norm = $Norm; spike = $SpikeDef.id; exe = [string]$SpikeDef.exe; logOut = $logOut; logErr = $logErr; label = (Describe-Launch $Norm) }
     } catch {
         Say "  Could not start the app: $($_.Exception.Message)" Red
     } finally {
@@ -877,7 +877,7 @@ function Show-Test([int]$QIndex, $Existing, $AutoInfo = $null, [bool]$More = $fa
     Say-Wrapped (Expand-StepText $T.expect $vars) 4 Gray
     Say ''
     if ($T.clipboard) { Say "  Your clipboard already holds the word '$($T.clipboard)' for this step." Green }
-    if (Test-AppRunning) { Say "  The test app is open. ($($script:App.label), PID $($script:App.proc.Id))" DarkGray }
+    if (Test-AppRunning) { Say-Wrapped (Get-RunningAppLine $script:App.exe $script:App.label $script:App.proc.Id) 2 DarkGray }
     else { Say '  The test app is not open. Press ? and then r to start it.' Yellow }
     if ($Existing) { Say "  Your earlier answer: $($Existing.status)  $($Existing.note)" Yellow }
     if ($AutoInfo) {
@@ -1201,7 +1201,7 @@ function Read-AdvancedPlan($Spikes, $Plan) {
         Say ''
         Say '  Which parts do you want to check?' White
         $ids = @()
-        foreach ($s in $Spikes) { if (Ask-YesNo (Get-FriendlyName $s) $true) { $ids += $s.id } }
+        foreach ($s in $Spikes) { if (Ask-YesNo ((Get-FriendlyName $s) + ' - ' + (Get-OpensNote $s)) $true) { $ids += $s.id } }
         $Plan.spikeIds = $ids
     }
     if (-not $NoAuto) { $Plan.auto = Ask-AutoOptIn } else { $Plan.auto = $false }

@@ -389,9 +389,6 @@ msgstr "备份"
 msgid "Backups and your data"
 msgstr "备份与你的数据"
 
-msgid "Backups to keep"
-msgstr "保留的备份数"
-
 msgid "Beeftext export"
 msgstr "Beeftext 导出文件"
 
@@ -1022,8 +1019,11 @@ msgstr "当前密码"
 msgid "Cut"
 msgstr "剪切"
 
-msgid "Daily copies kept; older ones are deleted when you lower this."
-msgstr "保留的每日副本数；调低后，更早的副本会被删除。"
+msgid "Daily"
+msgstr "每日"
+
+msgid "Daily backups to keep"
+msgstr "要保留的每日备份数"
 
 msgid "Dark"
 msgstr "深色"
@@ -2000,6 +2000,9 @@ msgstr "修改时间"
 
 msgid "Monospace font"
 msgstr "等宽字体"
+
+msgid "Monthly"
+msgstr "每月"
 
 msgid "More"
 msgstr "更多"
@@ -4336,6 +4339,12 @@ msgstr "重新了解基本用法。"
 msgid "Warning"
 msgstr "警告"
 
+msgid "Weekly"
+msgstr "每周"
+
+msgid "Weekly and monthly copies are kept as well."
+msgstr "每周和每月的副本也会保留。"
+
 msgid "Welcome to Snipdeck"
 msgstr "欢迎使用 Snipdeck"
 
@@ -5012,6 +5021,9 @@ msgstr[0] "{} 个已在你的资料库中，已跳过"
 
 msgid "{} and {} more"
 msgstr "{} 等另外 {} 项"
+
+msgid "{} backup of {}, {}"
+msgstr "{}备份：{}，{}"
 
 msgid "{} byte"
 msgid_plural "{} bytes"

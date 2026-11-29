@@ -44,6 +44,8 @@ export struct HotkeySetting {
 export struct BackupRow {
     date: string,
     size: string,
+    // Why it is kept: 0 none, 1 Daily, 2 Weekly, 3 Monthly, 4 Manual.
+    kind: int,
 }
 
 // One program's paste rule: its file name and what Snipdeck presses there. `choice` is 0 Ctrl+V, 1 Ctrl+Shift+V,
@@ -336,6 +338,9 @@ export component SettingsPage inherits Window {
     in property <int> last-backup-items: -1;
     // How many older backups the last change of "Backups to keep" deleted (0: none, nothing shown).
     in property <int> backups-removed: 0;
+    pure function kind-name(kind: int) -> string {
+        return kind == 1 ? @tr("Daily") : kind == 2 ? @tr("Weekly") : kind == 3 ? @tr("Monthly") : kind == 4 ? @tr("Manual") : "";
+    }
     callback backup-folder-choose-requested();
     callback backup-folder-reset-requested();
     in property <int> trash-days: 30;
@@ -533,7 +538,7 @@ export component SettingsPage inherits Window {
     // Titles of section 6 (Typing), for the search. A test checks that every row title is in here.
     property <string> keys-6: @tr("Typing") + " " + @tr("Expand abbreviations as I type") + " " + @tr("Suggest items as I type") + " " + @tr("trigger triggers text expansion autocomplete shortcode");
     // Titles of section 7 (Backups and your data), for the search. A test checks that every row title is in here.
-    property <string> keys-7: @tr("Backups and your data") + " " + @tr("Backups to keep") + " " + @tr("Days in the Trash") + " " + @tr("Backup folder") + " " + @tr("Export library") + " " + @tr("Import") + " " + @tr("Erase library") + " " + @tr("Also forget the encryption key");
+    property <string> keys-7: @tr("Backups and your data") + " " + @tr("Daily backups to keep") + " " + @tr("Days in the Trash") + " " + @tr("Backup folder") + " " + @tr("Export library") + " " + @tr("Import") + " " + @tr("Erase library") + " " + @tr("Also forget the encryption key");
     // Titles of section 8 (Support), for the search. A test checks that every row title is in here.
     property <string> keys-8: @tr("Support") + " " + @tr("Support Snipdeck") + " " + @tr("donate donation coffee tip");
     property <string> keys-all: root.keys-0 + " " + root.keys-1 + " " + root.keys-2 + " " + root.keys-3 + " " + root.keys-4 + " " + root.keys-5 + " " + root.keys-6 + " " + root.keys-7 + " " + root.keys-8;
@@ -1583,10 +1588,10 @@ export component SettingsPage inherits Window {
                         accessible-role: AccessibleRole.text;
                     }
                     SettingRow {
-                        title: @tr("Backups to keep");
-                        description: @tr("Daily copies kept; older ones are deleted when you lower this.");
+                        title: @tr("Daily backups to keep");
+                        description: @tr("Weekly and monthly copies are kept as well.");
                         NumberStepper {
-                            label: @tr("Backups to keep");
+                            label: @tr("Daily backups to keep");
                             decrease-label: @tr("Keep fewer backups");
                             increase-label: @tr("Keep more backups");
                             min: root.backups-keep-min;
@@ -1681,7 +1686,8 @@ export component SettingsPage inherits Window {
                     for backup[i] in root.backups: Rectangle {
                         height: max(Space.hit + Space.s2, Type.line-base + Space.s3);
                         accessible-role: list-item;
-                        accessible-label: @tr("Backup of {}, {}", backup.date, backup.size);
+                        accessible-label: backup.kind == 0 ? @tr("Backup of {}, {}", backup.date, backup.size)
+                            : @tr("{} backup of {}, {}", root.kind-name(backup.kind), backup.date, backup.size);
                         Rectangle {
                             y: parent.height - 1px;
                             height: 1px;
@@ -1698,6 +1704,14 @@ export component SettingsPage inherits Window {
                                 font-size: Type.base;
                                 vertical-alignment: center;
                                 overflow: elide;
+                                accessible-role: none;
+                            }
+                            if backup.kind != 0: Text {
+                                text: root.kind-name(backup.kind);
+                                color: Theme.text-secondary;
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                vertical-alignment: center;
                                 accessible-role: none;
                             }
                             Text {
@@ -1727,6 +1741,7 @@ export component SettingsPage inherits Window {
                     HorizontalLayout {
                         spacing: Space.s2;
                         alignment: start;
+                        padding-top: Space.s3;
                         Button {
                             text: @tr("Back up now");
                             enabled: root.has-data-folder && (!root.backup-busy || root.backup-busy-op == 1);
