@@ -79,6 +79,7 @@ pub mod store_data;
 pub mod suggest_hint;
 pub mod symbols_binding;
 pub mod symbols_panel;
+pub mod template_help;
 pub mod text_scale;
 pub mod thumb_cache;
 pub mod tips;

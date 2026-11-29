@@ -46,11 +46,12 @@ fn the_board_menu_lists_boards_and_choosing_one_closes_it() {
             BoardMenuEntry::Board {
                 name: "Work".to_owned(),
                 current: true,
+                accent: None,
+                icon: None,
             },
             BoardMenuEntry::Separator,
             BoardMenuEntry::New,
-            BoardMenuEntry::Rename,
-            BoardMenuEntry::Delete { enabled: false },
+            BoardMenuEntry::Manage,
         ])
     );
     w.ctl.choose_board(0);

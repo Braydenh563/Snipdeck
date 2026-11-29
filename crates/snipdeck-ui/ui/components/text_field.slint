@@ -86,6 +86,13 @@ export component TextField inherits VerticalLayout {
     out property <bool> has-focus: input.has-focus;
     // The caret as a UTF-8 byte offset (it stays put while the field is not focused).
     out property <int> caret: input.cursor-position-byte-offset;
+    // The other end of the selection (equal to `caret` when nothing is selected).
+    out property <int> anchor: input.anchor-position-byte-offset;
+    // Where the caret's line ends, relative to this field: a popup opens just under it.
+    out property <length> caret-x: flick.absolute-position.x - root.absolute-position.x + root.cursor-x + flick.content-x;
+    // Where the caret's line starts, relative to this field.
+    out property <length> caret-top: root.caret-bottom - root.line-h;
+    out property <length> caret-bottom: flick.absolute-position.y - root.absolute-position.y + root.cursor-y + flick.content-y + root.line-h;
     out property <bool> composing: input.preedit-text != "" || root.show-composing;
     out property <bool> clear-visible: root.clearable && root.enabled && !root.read-only && input.text != "";
     // Horizontal scroll offset of the text (<= 0) and the visible width: what the IME-scroll tests measure.
@@ -105,6 +112,8 @@ export component TextField inherits VerticalLayout {
     callback accepted(text: string);
     // The clear button or Esc emptied the field.
     callback cleared();
+    // A key press, before the field handles it: return true to take it (the field then ignores it).
+    callback key-intercept(event: KeyEvent) -> bool;
 
     // `focus()` comes from `forward-focus`.
     public function select-all() { input.select-all(); }
@@ -130,6 +139,8 @@ export component TextField inherits VerticalLayout {
     }
     // Puts the caret at a UTF-8 byte offset (also scrolls it into view).
     public function set-cursor(offset: int) { input.set-selection-offsets(offset, offset); }
+    // Selects the bytes `from` to `to` (the caret ends at `to`).
+    public function set-selection(from: int, to: int) { input.set-selection-offsets(from, to); }
 
     changed has-focus => {
         if (root.release-on-blur && !input.has-focus) {
@@ -339,6 +350,9 @@ export component TextField inherits VerticalLayout {
                                 edited => { root.edited(self.text); }
                                 accepted => { root.accepted(self.text); }
                                 key-pressed(event) => {
+                                    if (root.key-intercept(event)) {
+                                        return accept;
+                                    }
                                     // Copy and cut are swallowed in a password field, whichever way they are typed
                                     // (Ctrl+C, Ctrl+X, Ctrl+Insert, Shift+Delete; Cmd on a Mac). The control characters
                                     // are what some platforms report for Ctrl+C and Ctrl+X.

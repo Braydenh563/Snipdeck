@@ -14,8 +14,8 @@ use std::{cell::RefCell, rc::Rc};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
 use slint::{ComponentHandle, Global, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, FormControlsGallery, HelpWindow, ItemEditor, ListEditor, OnboardingWindow,
-    SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
+    BoardEditor, Dropdown, FormControlsGallery, HelpWindow, ItemEditor, ListEditor,
+    OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
 };
 
 #[path = "support/mod.rs"]
@@ -1771,6 +1771,13 @@ ui_tests! {
             i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(100));
             settle();
         }
+        // An open popup takes the pointer, so the page under it hears no movement until the list is gone: the
+        // first nudge afterwards puts the pointer back on the button and the tip waits its rest again.
+        ui.window().dispatch_event(slint::platform::WindowEvent::PointerMoved { position: slint::LogicalPosition::new(remove.absolute_position().x + 2.0, remove.absolute_position().y + 2.0) });
+        for _ in 0..16 {
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(100));
+            settle();
+        }
         assert_eq!(tips(&ui), 1, "the resting pointer's tip shows once the hold lapses");
     }
 
@@ -1960,6 +1967,49 @@ ui_tests! {
         press_key(&ui, Key::DownArrow);
         find(&ui, "Addresses", AccessibleRole::ListItem).invoke_accessible_default_action();
         assert_eq!(ui.get_sel(), 1);
+    }
+
+    fn a_dropdown_goes_four_pixels_below_its_trigger_and_flips_up_when_there_is_no_room() {
+        let ui = gallery();
+        let d = Dropdown::get(&ui);
+        // A 32px trigger at y=100 in a 600px window; a 120px list fits below with a 4px gap.
+        assert!(!d.invoke_opens_up(100.0, 32.0, 120.0, 600.0));
+        assert!((d.invoke_y(100.0, 32.0, 120.0, 600.0) - 136.0).abs() < 0.5);
+        // Near the bottom it goes above, 4px over the trigger.
+        assert!(d.invoke_opens_up(540.0, 32.0, 120.0, 600.0));
+        assert!((d.invoke_y(540.0, 32.0, 120.0, 600.0) - 416.0).abs() < 0.5);
+        // Room on neither side: the side with more room wins, and the list is kept 8px inside the window.
+        assert!(!d.invoke_opens_up(100.0, 32.0, 900.0, 300.0));
+        assert!((d.invoke_y(100.0, 32.0, 900.0, 300.0) - 8.0).abs() < 0.5);
+        // A list taller than the room above is pinned to the top margin and may use what is free there.
+        assert!(d.invoke_opens_up(100.0, 32.0, 300.0, 200.0));
+        assert!((d.invoke_y(100.0, 32.0, 300.0, 200.0) - 8.0).abs() < 0.5);
+        assert!((d.invoke_max_h(100.0, 32.0, 300.0, 200.0) - 88.0).abs() < 0.5);
+        // An unknown window (0) never flips and never shifts.
+        assert!(!d.invoke_opens_up(540.0, 32.0, 120.0, 0.0));
+        assert!((d.invoke_y(540.0, 32.0, 120.0, 0.0) - 576.0).abs() < 0.5);
+        // Horizontally: the trigger's left edge, shifted left to stay 8px inside.
+        assert!((d.invoke_x(20.0, 200.0, 600.0) - 20.0).abs() < 0.5);
+        assert!((d.invoke_x(500.0, 200.0, 600.0) - 392.0).abs() < 0.5);
+        assert!((d.invoke_x(500.0, 200.0, 0.0) - 500.0).abs() < 0.5);
+        assert!((d.get_gap() - 4.0).abs() < 0.5);
+    }
+
+    fn an_open_select_list_floats_over_the_form_and_takes_no_layout_space() {
+        let ui = gallery();
+        let combo = find(&ui, "List", AccessibleRole::Combobox);
+        let below_y = find(&ui, "Locked width", AccessibleRole::Spinbox).absolute_position().y;
+        let size = combo.size();
+        ui.set_sel_open(true);
+        settle();
+        // What sits below the field has not moved, and the field itself has not grown.
+        let moved = find(&ui, "Locked width", AccessibleRole::Spinbox).absolute_position().y;
+        assert!((moved - below_y).abs() < 0.5, "the list pushed the form down");
+        assert_eq!(combo.size(), size);
+        // The list is its own layer: its rows are measured from the popup's corner, so the first row is the list's
+        // 4px padding in. Where the layer sits against the field (4px under it, or over it) is `Dropdown`'s, tested above.
+        let first = find(&ui, "Email replies", AccessibleRole::ListItem);
+        assert!((first.absolute_position().y - 4.0).abs() < 0.5, "the list padding");
     }
 
     fn the_number_stepper_takes_arrows_pages_and_the_ends() {

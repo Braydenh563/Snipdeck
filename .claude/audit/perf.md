@@ -1,127 +1,173 @@
-# Deep audit: perf
+# Perf audit 3 (snapshot 9168f077)
 
-Head: tip of origin/claude/compassionate-pascal-pod8ux. Agent `perf`, read-only, no commits.
+## Scope and method
 
-**Status of the numbers.** All timings are from a DEBUG build (opt-level 0, software renderer, Linux
-container, about 2 GB RAM free): they are upper bounds, not release numbers. A release build (fat LTO)
-did not fit the memory and the shared cargo lock (waits of 20 to 45 min) inside the 2-hour box. An
-"OVER" below means "over budget in debug"; it is a release problem only where the code evidence shows
-work that grows with the library (those are the findings). The probe ran ONCE and stopped at Main open
-(my probe's fault: `Harness::new` resets the frozen clock, so creating the Main harness after a 600 s
-advance tripped Slint's monotonic-clock assert). The fixed probe was queued but did not get the lock in
-time. Everything after Main open is therefore NOT MEASURED and is marked so.
+Read-only audit of the snapshot of `origin/claude/compassionate-pascal-pod8ux` @ 9168f077. Nothing was run: no cargo, no benchmark, no running UI. Every cost below is derived from reading the code, or extrapolated from the optimised-Linux figures already written in `docs/PERF.md`; none is a new measurement. Windows behaviour and anything about how the running UI feels (scroll smoothness, repaint size) is unverified.
 
-Seed: 10,000 items, 50 lists, 5 boards, 200 tags, 20 x 1 MB image blobs, 200 Recent entries, on-disk
-store (21.2 MB data folder, seeding 8.45 s debug), fixed clock, list 0 holds 3,000 items.
+Files read (snapshot paths): `crates/snipdeck-app/src/` `index_cache.rs`, `search.rs`, `panel.rs`, `picker.rs`, `main_window.rs`, `recent.rs`, `thumb_cache.rs`, `history.rs`, `dock.rs`, `typing_worker.rs`, `main.rs` (start-up, renderer, timers), `binding.rs`, `binding/lazy_rows.rs`, `binding/colours.rs`, `main_binding.rs`, `picker_binding.rs`, `fill_binding.rs`, `toast_binding.rs`, parts of `settings_binding.rs`, `help_binding.rs`; `controller.rs`, `controller/panel.rs`, `panel_select.rs`, `main_ctl.rs`, `main_ctl/{items,lists,detail}.rs`, `recent_ctl.rs`, `use_ctl.rs`, `colour_ctl.rs`, `colour_main.rs`, `trigger_ctl.rs`, `dock_ctl.rs`, `editor_ctl/save.rs`; `crates/snipdeck-store/src/fts.rs`; `crates/snipdeck-ui/ui/` `panel.slint`, `main_window.slint`, `settings.slint`, `picker.slint`, `components/{form,feedback,tip-host}.slint` (timers, ListView/Flickable use); `tests/budget.rs`; `docs/PERF.md`, `docs/SPEC.md` budgets, `.claude/now.md`, `docs/HANDOVER.md`.
 
-## 1. Measured table (debug upper bounds)
+Not read in depth: `symbols_panel.rs` / `symbols_binding.rs`, the command palette, `colours.slint`, most of `settings_binding.rs` (bindings auditor), maintenance and backup (data auditor), Windows platform code.
 
-| Act | ms | Budget | Verdict (debug) | Detail |
-|---|---|---|---|---|
-| Store::open (10k items, on disk) | 0.84 | 500 | ok | |
-| ensure_first_run | 0.16 | 500 | ok | |
-| Controller::new | 310.0 | 500 | ok | 59% of start-up |
-| prune_recent | 0.49 | 500 | ok | |
-| PanelWindow::new + show | 47.5 | 500 | ok | |
-| Controller::bind (first sync) | 74.2 | 500 | ok | 3,000 rows built |
-| first Panel frame | 91.8 | 500 | ok | |
-| START-UP TOTAL (controller + panel + first frame) | 524.4 | 500 (SPEC 400) | OVER | |
-| Panel search key "d" | 109.6 | 16 | OVER | logic 42.5, 1 frame, 179,200 px (whole window) |
-| Panel search key "de" | 155.1 | 16 | OVER | logic 102.8, 136,192 px |
-| Panel search key "dear" | 138.4 | 16 | OVER | logic 90.4 |
-| Panel search key "dear customer" | 194.5 | 16 | OVER | logic 145.9 |
-| Panel search key "snippet 9999" | 209.8 | 16 | OVER | logic 148.9 |
-| Panel search key "zzzz" (no hit) | 46.1 | 16 | OVER | logic 19.1 |
-| Panel search cleared | 148.8 | 16 | OVER | logic 64.3 |
-| Panel tab switch to a small list | 105.7 | 50 | OVER | logic 32.2 |
-| Panel tab switch to the 3,000-row list | 148.0 | 50 | OVER | logic 84.4 |
-| Panel selection +1 (3,000 rows) | 31.0 | 16 | OVER | logic 9.2; repaints 109,440 px of 179,200 |
-| Panel row activated (paste, fake keyboard) | 65.4 | 50 | OVER | logic 54.1; 11,840 px |
-| Panel pin an item | 283.1 | 50 | OVER | logic 202.9 |
-| Panel unpin it | 263.9 | 50 | OVER | logic 217.4 |
-| Panel `redraw()` with nothing changed | 7.45 per call | 16 | ok | but not zero |
-| `PanelModel::rows()` alone, 3,000 rows | 2.13 per call | 16 | ok | called several times per act |
-| MainWindow::new + show | 18.5 | 50 | ok | |
-| Main bind_main (first sync) | 285.6 | 50 | OVER | second read of the whole library |
-| Main first frame | 349.6 | 50 | OVER | |
-| MAIN OPEN TOTAL | 653.7 | 50 (SPEC 100 show) | OVER | |
-| Idle, Panel visible, 600 s stepped | 2 timer wakes, 15 animation steps, 17 frames, 201,280 px | 0 after settle | ok | wakes at +120 ms and +2,356 ms, then silent for 597 s |
-| RSS after start-up | 92.7 MB | SPEC 40 MB idle | OVER (debug, test harness, software frame buffer) | not comparable to Windows |
+Open branches checked with `git diff --stat 9168f077 origin/claude/<branch>` over the files flagged here: dropdowns (#37), template-help (#34), boards-manage (#36), boards-drag, ci-split (#38), edge-polish. None fixes a finding below. `claude/perf-lag` and `claude/symbols-math-runes` are not on the remote and could not be checked.
 
-Not measured (probe stopped): Main search, palette, picker, symbols, list switch in Main, select-all
-and bulk acts, editor open/save, undo/redo, drag reorder, Recent with 200 entries, 1,000 repeated acts
-(memory growth), hidden-window idle, idle after use, maintenance, export, import, backup. Allocation
-counts were not possible (the workspace forbids `unsafe`, so no counting allocator).
+Already recorded by other auditors and not repeated: recent3 #2 (viewer picture re-decoded on every sync), recent3 #15 / final2 #5 (Recent list model replaced on every change), panel #5 (2 s UI block), bindings #6 (backup listing on the UI thread).
 
-## 2. Coverage
+## Earlier findings: status
 
-| Row | State | How |
+| id / title | status | evidence |
 |---|---|---|
-| Start-up to first frame | driven | run |
-| Panel open, first sync, first frame | driven | run |
-| Main open | driven (3 numbers) | run |
-| Panel search per keystroke | driven | run |
-| Main search, palette, picker, symbols search | not reached | code only |
-| List/tab switch (Panel) | driven | run |
-| List switch (Main), view switches | not reached | code |
-| Select-all, bulk acts | not reached | code |
-| Single acts: paste, pin | driven | run |
-| Editor open/save, undo/redo, drag reorder | not reached | code |
-| Recent with 200 entries | seeded, not reached | code |
-| Import/export/backup | not reached | code (DATA-11 has numbers) |
-| Memory over 1,000 acts | not reached | RSS after start only |
-| Timers/wake-ups idle, Panel visible | driven, 600 s stepped | run |
-| Timers hidden / after use | not reached | code: the timers read are single-shot and guarded |
-| Redraw when nothing changed | driven (Panel) | run |
-| Whole-model rebuilds, O(n^2) | checked | code |
-| binding.rs, panel.rs, index_cache.rs, main_window.rs, main_binding.rs, controller/{main_ctl,panel_ctl,panel_select,recent_ctl,use_ctl}.rs, repaint.rs, ui damage.rs, tip-host.slint, feedback.slint, docs/PERF.md, tests/budget.rs | checked | code |
+| PERF-1 every unhinted write rebuilds the search index | mostly fixed; remainder is finding 8 | Pin uses `edit_item_meta` (`controller/panel.rs:688`), editor save `edit_item` (`editor_ctl/save.rs:284`), use `note_use` (`use_ctl.rs:791`, `colour_ctl.rs:655`); index is lazy (`index_cache.rs:131-150`). Delete, create, reorder, move to another list, bulk and undo still re-read the whole library. |
+| PERF-2 deep clone of every item per snapshot | fixed | `Vec<Rc<Item>>`, `Arc<Entry>` (`search.rs:169`); the patch path copies pointers only. |
+| PERF-3 Main keeps its own copy of the library | fixed | `MainModel::reload` reads `self.cache.snapshot(store)` (`main_window.rs:651-657`). |
+| PERF-4 hidden windows do sync work | fixed for Main, Settings, Help, Onboarding; small remainder for Panel (finding 5) | `main_binding.rs:326-333` returns before `main_screen()`; `settings_binding.rs:1450`, `help_binding.rs:518`. Panel builds `view()` before the visibility check (`binding.rs:725-731`). |
+| PERF-5 Panel rows rebuilt per call, linear item lookup | fixed | Rows cached as `Rc<Vec<Row>>` (`panel.rs:473-481`); `Snapshot::item` is a hash lookup. |
+| PERF-6 per-row extras quadratic | fixed | One pass with a `HashMap` (`binding/lazy_rows.rs:30-65`). |
+| PERF-7 full model replacement on every sync | fixed for Panel and Main | Panel uses `LazyRows`; Main uses `refreshed_model` with compare-before-set and `BULK_ROWS = 16` (`binding.rs:2154-2204`). Main still builds every row (finding 1). |
+| PERF-8 every ui row built eagerly | fixed for Panel; still open for Main (finding 1) and Recent (recent3 #15) | `LazyRows` (`binding.rs:1935-1950`); Main and Recent use a full `VecModel`. |
+| PERF-9 selection change repaints the list | not verifiable by reading | Selection is one window property (`binding.rs:1968`); repaint area needs the running app. |
+| PERF-10 index built at start-up | fixed | Lazy index plus one 60 ms single-shot warm (`binding.rs:770-789`). `Controller::new` still reads all items (finding 8). |
+| PERF-11 whole-View compare per sync | fixed | Single compare, rows by `Rc::ptr_eq` (`binding.rs:729`, `1928`). |
+| PERF-12 Recent thumbnails rebuilt per sync | fixed at the Slint image level; copies remain (finding 4) | `recent_thumb` cache by id, 512 kept (`binding.rs:2370-2410`). |
+| PERF-13 Recent entries cloned for a count | fixed in `main_ctl.rs:345`; remainder in finding 10 | `settings_binding.rs:1216`, `recent_ctl.rs:264,306,407` still clone all entries. |
+| PERF-14 copy of a selection queries per item | mostly fixed | One `store.items(list)` for flags (`panel_select.rs:285-290`); still one `item_text` per id. |
+| PERF-15 `clear_list_view` cost | fixed (code removed) | No match in `panel_select.rs`. |
+| PERF-16 pinned rows scanned per sync | fixed | `Snapshot.pinned` (`panel.rs:460-468`). |
+| PERF-17 tooltip liveness timer 10 wake-ups a second | fixed in code, docs stale (finding 9) | `components/tip-host.slint:227-229`: 500 ms, running only while a tooltip is wanted or held. |
+| PERF-18 Skeleton never shown | closed as info | Component still defined (`components/feedback.slint:240-246`), no use found outside its definition; `loading` buttons are used in Settings and Help. |
+| PERF-19 toast tick redraws everything | fixed | `redraw_toast` / `toast_changed` (`binding.rs:702-712`). `refresh_words` per Panel sync remains (finding 10). |
+| PERF-20 budget tests ignored, wall clock in tests | partly open | Budget tests still `#[ignore]` (`tests/budget.rs:177,254,355`); rebuild-count tests run in the normal suite; Windows figures in `docs/PERF.md` still UNVERIFIED. |
+| PERF-21 idle memory | not re-measured | Main no longer holds a second copy of the library; nothing was run. |
 
-## 3. Findings
+## New and still-open findings, most severe first
 
-| Id | Sev | Lens | Evidence | Verified | Fix (class) | Effort |
-|---|---|---|---|---|---|---|
-| PERF-1 | high | Performance | A write without a patch hint (pin measured; by reading, the same path serves other single-item writes) invalidates the whole `IndexCache`: `index_cache.rs` `snapshot()` re-reads `all_items` and rebuilds the search index and the suggest index for all 10,000 items. Pin = 283 ms, unpin = 264 ms (logic 203/217 ms) against 50 ms; a tab switch that needs no rebuild is 32 ms logic, so roughly 170 to 185 ms is the rebuild (an inference from the two numbers, not a separate timing). | run + code | Every write names the item ids it touched; the cache patches those ids and never rebuilds for a single-item write. One rule for all writers, checked by `cache.rebuilds()` in a test per act. | M |
-| PERF-2 | high | Performance | `IndexCache::patched` (`index_cache.rs:220-265`) is the cheap path and still copies the library: `old.all.clone()` (10,000 `Item`s, line 246) and `Rc::make_mut(&mut index)` (256, 263), which deep-clones the `SearchIndex` because the old snapshot still holds the other `Rc`; an edit also rebuilds the suggest index. Runs on every paste (use count) and every edit. Paste = 65 ms (logic 54 ms) against 50 ms. | run + code | Keep items in a shared structure patched in place (`Rc<Item>` per item or an id-keyed map); take the old snapshot out of the cache before mutating so `make_mut` does not clone; test: a counted use clones O(1) items. | M |
-| PERF-3 | high | Performance | `MainModel::reload` (`main_window.rs:392-478`) does not use `IndexCache`: its own `store.all_items()` (405), `store.lists` per board twice, and its own `search_suggest::Index::build` (449). Main first sync = 286 ms, first frame 350 ms, Main open total 654 ms against 50 ms (SPEC: 100 ms). It also keeps a second full copy of the library in RAM. | run + code | One library snapshot for all windows: Main, Panel, Picker and palette read the same `Rc<Snapshot>`; remove Main's private read. | M |
-| PERF-4 | high | Performance | Main is reloaded while hidden. Every `refresh_panel` (`controller/panel_ctl.rs:540`) marks Main stale, including after a paste (`use_ctl.rs:575`), and `redraw_all` (`binding.rs:63`) syncs every bound window; `main_binding.rs:250 sync -> main_screen()` has no visibility check. So once Main has been opened, every Panel paste or write pays the PERF-3 reload for a window nobody sees. NOT timed after Main open (probe stopped); the expected cost is the measured bind_main number (286 ms debug). | code | A hidden window is not synced: `redraw_all` skips windows that are not visible and marks them dirty; they sync once on show. Applies to Panel, Main, Picker, Settings alike. | S |
-| PERF-5 | medium | Performance | Panel search does work per keystroke that grows with the library: `PanelModel::rows()` (`panel.rs:422`) is not cached; in search it reruns `index.query` and finds each hit with a linear scan `self.all.all.iter().find(id)` (up to 50 hits x 10,000 items), and `rows()` is called again by `selected`, `selected_position`, `marked_count`, `marked_ids`, `move_selection`, `targets` and others in the same act. Keystroke logic 19 to 149 ms, with frame 46 to 210 ms, against 16 ms. `rows()` alone = 2.1 ms per call on 3,000 rows. Adds whole-keystroke numbers to LIBRARY-50. | run + code | Compute rows once per state change and cache them (invalidate on query, list, marks, data counter); look items up by an id map held in the snapshot. | M |
-| PERF-6 | medium | Performance | Panel row build is O(n^2) in rows: `binding.rs:1696` `ghosts_before` counts `view.rows[..i]` for every row; the grouped position back-scans per row; `binding.rs:1715` `stack_position` does `marked.iter().position` per row (select-all on 3,000 rows = up to 9 million compares). `panel.rs:563 place_ghosts` is O(ghosts x rows) with `rows.insert`. Select-all not timed. | code | Running counters in one pass; a `HashMap<ItemId, usize>` for marked positions; build ghosts by merge. | S |
-| PERF-7 | medium | Performance | `refreshed_model` (`binding.rs:1977-2013`) sets every middle row unconditionally (each `set_row_data` notifies the view) and removes surplus rows one at a time from the model (O(n^2) when a 3,000-row list is replaced by a short one, as on the first search keystroke: 179,200 px, the whole window, repainted). | code + run (px) | Compare before set; drop the tail in one call; or build a new model when more than half the rows change. | S |
-| PERF-8 | medium | Performance | The Panel model holds every row of the list (3,000 built at bind: 74 ms; tab switch 148 ms) though about a dozen are on screen; `load_cached` (`panel.rs:198`) reads `store.items(list)` and groups on each reload. | run + code | A lazy `Model` that maps row index to item on demand (the ListView asks only for visible rows). Same for the Main list and Recent. | L |
-| PERF-9 | medium | Performance | Moving the selection by one row costs 31 ms (logic 9.2 ms) against 16 ms and repaints 109,440 of 179,200 px (61% of the window) for a change of two rows. Cause NOT confirmed; PERF-7 (all rows re-set) is the likely one. Key repeat on the arrow key repeats this. | run | Selection is one window property (`selected-index`), not a field written into every row; test: a selection move damages at most two rows. | M |
-| PERF-10 | medium | Performance | Start-up: `Controller::new` = 310 ms of the 524 ms total (budget 500, SPEC 400). What inside it costs the time was not split by the probe; the index build for all items is the candidate by reading. | run | Show the first frame from the list query alone; build the index after the first frame or on the first search keystroke, off the UI thread. | M |
-| PERF-11 | medium | Performance | `redraw()` with nothing changed is not free: 7.45 ms per call (full `view()` with `rows()`, then a compare of the 3,000-row model). Every toast tick, timer and act calls `redraw_all`, which does this for every bound window. | run + code | A dirty counter per window: `sync` returns at once when neither the controller's change counter nor the window's inputs moved. | S |
-| PERF-12 | low | Performance | `render_recent` (`binding.rs:1522`) rebuilds the whole Recent model and re-creates every thumbnail through `recent_thumb` (2164) on any Recent change; with 200 entries that is 200 image builds per copy. Not timed. | code | Diff by entry id; cache the `slint::Image` per thumb. | S |
-| PERF-13 | low | Performance | `main_ctl.rs:284` `recent: self.recent_entries().len()` clones all Recent entries to get a count on every Main sync; `recent_ctl.rs:218 main_recent_entries` clones and filters all entries each screen. | code | A `recent_len()` accessor; borrow, do not clone. | S |
-| PERF-14 | low | Performance | `panel_select.rs:304 copy_items` is N+1: one `store.item` and one `item_text` per id; select-all + copy on 3,000 rows = 6,000 queries on the UI thread. Not timed. | code | One by-ids query in one transaction. | S |
-| PERF-15 | low | Performance | `panel_select.rs:221 clear_list_view` reads `store.items(id)` in every `view()` while the confirm is open (every redraw). | code | Count once when the confirm opens; keep it in the confirm state. | S |
-| PERF-16 | low | Performance | `panel.rs:410 pinned()` scans all 10,000 items with `in_board.contains` on each rows build. | code | Keep pinned ids per board in the snapshot. | S |
-| PERF-17 | low | Performance | `tip-host.slint:172`: the `alive` timer fires every 100 ms for as long as a tooltip is wanted or watched (10 wake-ups a second while the pointer rests on a control). Not counted in the run (no pointer in the idle section). | code | Single-shot delay timer, then event driven (pointer move/exit) only. | S |
-| PERF-18 | low | UX states | No loading state exists for the slow acts above: `Skeleton` is placed in `panel.slint:2578` and `main_window.slint:2354`, but no Rust code sets `loading`; the UI thread just blocks. `feedback.slint:238` Skeleton would animate with `animation-tick()` (a frame per tick) if it were ever shown. | code | Wire `loading` for work over 100 ms (after moving it off the UI thread) or delete the dead Skeleton. | S |
-| PERF-19 | low | Performance | A toast runs a timer chain whose every tick calls `redraw_all` (all windows, PERF-11 cost each). `refresh_words` does 4 `@tr` lookups and allocations on every sync. | code | The toast tick touches the toast property only; words refresh on language change only. | S |
-| PERF-20 | low | Docs, tests | `docs/PERF.md` says a counted use is a cache miss; `index_cache.rs` says it is patched (PERF-2). Windows RAM and size are "UNVERIFIED" there. `index_cache.rs:401` and `:426` tests read `std::time::Instant` (project rule: fixed clock in tests). Adds to PANEL-45: the only budget test is `#[ignore]`d and covers none of the acts in the table above. | code | Keep a probe like this one as an `#[ignore]`d test with the audit seed that prints the table; assert counters (`rebuilds()`, clones, rows built) in normal tests instead of wall time. | M |
-| PERF-21 | low | Performance | RSS after start-up with the audit library is 92.7 MB (debug, test harness, software frame buffer) against SPEC 40 MB idle. The library is held whole in RAM (snapshot items, index, suggest), a second time once Main has opened (PERF-3), and a third time transiently on each patch (PERF-2). Growth over 1,000 acts not measured. | run + code | Fix PERF-2/3; then measure on Windows. | - |
+### 1. medium: the Main window does whole-library work several times per sync, and selected-count times library-size work with a large selection
 
-Numbers added to known findings: LIBRARY-50 (whole Panel keystroke 46 to 210 ms debug); MAIN-29 (Main
-first sync 286 ms debug at 10,000 items). No new numbers for DATA-11/24, PANEL-13/14/20/24/43,
-LIBRARY-53/54, MAIN-14, TOOLS-38/61: those rows were not reached.
+`crates/snipdeck-app/src/controller/main_ctl.rs:308-405`, `crates/snipdeck-app/src/main_window.rs:946-976`, `1131-1183`, `1335-1445`, `crates/snipdeck-app/src/main_binding.rs:1637-1658`
 
-Measured good: with the Panel visible and nothing happening, 600 s of stepped time gave 2 timer
-wake-ups and 17 frames, all in the first 2.5 s, then silence. `Store::open` on the 10,000-item library
-is under 1 ms.
+- **Scenario:** A library of 10,000 or more items with Main open on "All items". Each arrow key, click or toast-free sync rebuilds every row several times. Ctrl+A followed by any key or a pin makes each sync do about 50 million id comparisons at 10,000 items; at 100,000 the count is about 5 billion and the window stops responding.
+- **Evidence:** `main_screen()` runs on every Main sync. `MainModel::rows()` returns a fresh `Vec<Row>` each call, cloning title, preview and list label for every entry. `keys()` rebuilds the entry list and is called separately by `selected_count`, `selected_pins`, `detail_view` (`main_ctl/detail.rs:118`) and `main_colour_block` (`colour_main.rs:60`). `label_chips()` calls the uncached `unfiltered_items()`, which in "All items" collects and sorts the library (Name sort folds every title). `counts()` scans everything. `MainModel::item` is a linear `self.items.iter().find(|i| i.id == id)` (`main_window.rs:1443-1445`) and is called once per selected key in `selected_pins` (`956-976`), `tag_choices` (`main_ctl.rs:443-466`), `pin` (`main_ctl/items.rs:133-137`) and the drag filter (`main_ctl/lists.rs:337`). The binding then compares all rows, clones every ui row when they differ, and runs `any()` and `list_total()` over them each sync. `MainModel::reload` (`main_window.rs:651-750`) is also linear per write or paste while Main is visible. `Snapshot::item` already offers a constant-time lookup and is not used here.
+- **Why tests miss it:** The rebuild counters and the ignored budget probes cover the Panel, Picker and palette only. Main tests use a handful of items.
+- **Fix direction:** Cache Main rows per snapshot generation as an `Rc`, as `PanelModel` does; look items up through `Snapshot::item` or an id-to-index map; compute counts and label chips in `reload`; serve the list through a lazy model like `LazyRows`.
+- **Open branches:** boards-manage and boards-drag touch `main_window.rs` / `main_ctl.rs` only for board start and Manage boards; no fix. Others: no change. `claude/perf-lag` is not on the remote and could not be checked; this may be in its scope.
+- **Verified by:** Second read of `main_screen`, `rows`, `keys`, `item`, `selected_pins` and the Main sync path. Not measured.
 
-Total: 21 findings (4 high, 7 medium, 10 low).
+### 2. medium: Settings and other long form pages scroll as one unvirtualised page under the software renderer (owner-reported lag)
 
-## 4. Not verified; what a Windows run must check
+`crates/snipdeck-app/src/main.rs:1320-1323`, `crates/snipdeck-ui/ui/settings.slint:664-666`, `crates/snipdeck-ui/ui/components/form.slint:72-104`
 
-- Every timing in an optimised build on Windows with the audit seed: the table above plus the rows
-  listed as not measured. No release number exists for anything in this file.
-- Whether PERF-1/2/3/5 stay over budget in release. The work is O(library) in each, so it grows with
-  the library, but the absolute release numbers are unknown.
-- PERF-4 by measurement: a Panel paste timed with Main opened once and then hidden.
-- Hidden and after-use idle: timer wake-ups and CPU over 10 minutes with the Panel hidden, docked
-  (PANEL-43), the typing worker on (PANEL-20), and a tooltip resting (PERF-17).
-- Idle RAM and RAM after 1,000 acts with the 10,000-item library (SPEC 40 MB), private working set.
-- Cold start to first frame from a cold disk (SPEC 400 ms), with the real renderer.
-- Partial repaint size on the real renderer for a selection move (PERF-9).
-- Import, export and backup of the 21 MB library (time and peak RAM).
+- **Scenario:** The owner scrolls Settings on a Windows laptop at 2.25x scale and it stutters. Recorded word for word in `.claude/now.md:252` ("scrolling various pages such as settings is still laggy") and queued in `docs/HANDOVER.md:6` as "scroll lag (measure first)".
+- **Evidence:** The app forces `.renderer_name("software")`. The Settings page is one `FormScroll` whose `content-height` is the whole body's preferred height; `FormScroll` is a plain `Flickable`, so every section is instantiated and each scroll step repaints the visible area on the CPU, at about five times the pixel count at 2.25x. Lists elsewhere use `ListView`; the form pages do not.
+- **Why tests miss it:** No test measures frame time; the cause shows only on a real display at high scale.
+- **Fix direction:** Profile on Windows first, as the plan says. Then either render sections lazily (collapsed sections not instantiated, or a `ListView` of sections) or reduce per-frame paint cost (fewer shadows, clips and opacity layers in form rows).
+- **Open branches:** dropdowns (#37) changes `form.slint` for dropdowns, not scrolling. Others: no change. Most likely the scope of `claude/perf-lag`, which is not on the remote and could not be checked.
+- **Verified by:** Second read of the renderer choice and the page structure. The lag itself is the owner's report; cause is unverified (running UI, Windows only).
+
+### 3. medium: one- and two-character searches scan every item's title and body with LIKE on the UI thread, on each keystroke
+
+`crates/snipdeck-store/src/fts.rs:59-72`, `crates/snipdeck-app/src/panel.rs:441-450`
+
+- **Scenario:** A library with long bodies (10,000 templates of a few kilobytes each, tens of megabytes of text). The user types the first letter in the Panel search box; the UI waits while SQLite scans all title and body text, then again for the second letter. From the third letter the trigram index is used.
+- **Evidence:** `fts.rs` uses `MATCH` only when `term.text.chars().count() >= 3`; shorter terms run `f.title LIKE ?1 ... OR f.body LIKE ?1`, which a trigram FTS5 table cannot index. `PanelModel::set_query` calls `store.search(...)` synchronously; the Picker (`picker.rs:284`) and Main (`main_window.rs:1502`, and `reload` at `683`) do the same. There is no debounce timer on any search field. Cost follows total text bytes, and a common letter returns nearly every id into a set.
+- **Why tests miss it:** `tests/budget.rs:128` seeds every body with one 55-byte sentence, so the "p" and "pa" probes (`:306`) scan about half a megabyte. `docs/PERF.md` "Search (index only)" excludes `store.search`.
+- **Fix direction:** Below three characters skip the body scan (the in-memory index already covers title, tags and the first 64 characters), or run the store query off the UI thread with a short debounce.
+- **Open branches:** `fts.rs` differs on edge-polish only because that branch is older; no fix. Others: no change. `claude/perf-lag` not on the remote, could not check.
+- **Verified by:** Second read of `fts.rs` and the three call sites. Not measured.
+
+### 4. low: with Recent showing, every sync copies every thumbnail and lowercases every entry's text
+
+`crates/snipdeck-app/src/controller/recent_ctl.rs:189-196`, `487-492`, `crates/snipdeck-app/src/recent.rs:526-551`
+
+- **Scenario:** The Panel's Recent tab holds 200 copied pictures. Each sync allocates and copies about 7 MB of thumbnail pixels, and finding 5 makes that happen four times per redraw. With the limit raised to 1,000 entries the figure is five times larger.
+- **Evidence:** `matches_query` lowercases the whole entry text before looking at the query, even when the query is empty. The row builder does `thumb: entry.thumb.clone()` into `RecentRowView.thumb: Option<RecentThumb>`, an owned RGBA buffer of up to 36,864 bytes. `main_recent_rows` (`recent_ctl.rs:236-246`) does the same for Main. The Slint-side image cache (`binding.rs:2370-2410`) avoids re-creating images but not these copies, and it is cleared wholesale at 512 entries.
+- **Why tests miss it:** Tests assert row content, not allocations; fixtures hold a few entries.
+- **Fix direction:** Hold thumbnails behind `Rc` as `thumb_cache::Thumb` does; return early on an empty query; cache the rows by Recent revision, query and minute.
+- **Open branches:** No change on any checked branch. `claude/perf-lag` not on the remote, could not check.
+- **Verified by:** Second read of the row builder and `matches_query`. Not measured.
+
+### 5. low: every `redraw_all` builds the Panel's whole View up to four times
+
+`crates/snipdeck-app/src/binding.rs:725`, `crates/snipdeck-app/src/picker_binding.rs:80`, `crates/snipdeck-app/src/fill_binding.rs:80`, `crates/snipdeck-app/src/toast_binding.rs:75`, `crates/snipdeck-app/src/controller.rs:773-865`
+
+- **Scenario:** Any action that redraws all windows. The Picker, Fill and Toast bindings each build the full Panel view to read one field. With a revealed sensitive row, each build clones all rows and decrypts again; with a picture in the viewer, the decode recorded in recent3 #2 runs four times.
+- **Evidence:** Each of the four bindings calls `ctl.view()`. `view()` builds tabs, pinned rows, `panel_viewer_view()`, `recent_view()`, the picker view with its detail store reads (`use_ctl.rs:274-290`) and the menus. `controller.rs:783-792` does `Rc::make_mut(&mut rows)` and a decrypt when a sensitive row is revealed. The Panel binding builds the view before it checks whether the Panel is visible (`binding.rs:725-731`).
+- **Why tests miss it:** Tests call `view()` once and check its content; nothing counts builds per redraw.
+- **Fix direction:** Narrow accessors (`picker_view()`, `fill_view()`, and the existing toast accessor) for the three small bindings; check visibility before building in the Panel binding.
+- **Open branches:** No change on any checked branch. `claude/perf-lag` not on the remote, could not check.
+- **Verified by:** Second read of the four sync functions and `view()`. Not measured.
+
+### 6. low: Main list thumbnails and Detail pictures are decoded from the full PNG on the UI thread
+
+`crates/snipdeck-app/src/controller/main_ctl/detail.rs:73-98`, `117-126`, `176-197`, `crates/snipdeck-app/src/main_binding.rs:2172-2195`, `crates/snipdeck-app/src/thumb_cache.rs:17`
+
+- **Scenario:** A list of a few hundred screenshots in Main. Scrolling or holding an arrow key decodes up to eight full PNGs per pass on the UI thread, and input waits behind each pass. Scrolling back past 96 pictures decodes them again.
+- **Evidence:** `main_thumbnail` runs `item_png`, `decode_preview` and `thumbnail`, plus a `keys()` rebuild and a linear `item()` per call. `decode_thumbs_later` is a zero-delay timer doing `DECODES_PER_PASS = 8` through `core.act`. `read_detail_body` decodes on each cursor move to a picture row with a cache of one. `ROW_CAPACITY` is 96. Recent stores a thumbnail at capture; library items do not.
+- **Why tests miss it:** Tests use tiny pictures and check the result, not where or how long it ran.
+- **Fix direction:** Decode on a worker thread and post the result, or store a thumbnail with the item when it is saved.
+- **Open branches:** No change on any checked branch. `claude/perf-lag` not on the remote, could not check.
+- **Verified by:** Second read of the decode path and the timer. Not measured.
+
+### 7. low: a copied picture is decoded, hashed and thumbnailed on the UI thread at each clipboard change
+
+`crates/snipdeck-app/src/recent.rs:269-293`, `crates/snipdeck-app/src/controller/recent_ctl.rs:116-134`
+
+- **Scenario:** The user takes a full-screen screenshot on a 4K display while Snipdeck runs. The clipboard handler decodes up to 16 megapixels, hashes the RGBA buffer and makes the thumbnail before the UI thread handles anything else.
+- **Evidence:** `on_clipboard_change` runs on the UI thread and calls the capture path: `decode_preview(png)`, `blake3::hash(&preview.rgba)`, `thumbnail`, `add_recent`, bounded by `MAX_IMAGE_BYTES` 8 MiB and `MAX_IMAGE_PIXELS` 16 MP.
+- **Why tests miss it:** Unit tests use small pictures; the clipboard listener is Windows-only.
+- **Fix direction:** Do the decode, hash and thumbnail on a worker and hand the finished entry to the UI thread.
+- **Open branches:** No change on any checked branch. `claude/perf-lag` not on the remote, could not check.
+- **Verified by:** Second read of the capture path. Not measured; Windows behaviour unverified.
+
+### 8. low: at 100,000 items each write without a hint re-reads the whole library, then rebuilds the search index 60 ms later, both on the UI thread
+
+`crates/snipdeck-app/src/index_cache.rs:131-150`, `262`, `411-423`, `crates/snipdeck-app/src/binding.rs:770-789`
+
+- **Scenario:** A 100,000-item library. Deleting, creating, reordering, moving an item to another list, a bulk action or an undo freezes the UI for roughly a third of a second, then again shortly after for the index. Start-up pays the same read.
+- **Evidence:** Writes without a hint call `store.all_items()`. `patched()` returns `None` when the list changes, falling back to the full read. `arm_warm` then runs `warm_search` on the UI thread. `docs/PERF.md` gives 25 to 34 ms load, 25 ms suggest and 9 ms index at 10,000 items on optimised Linux; scaled linearly that is about 0.3 s plus 0.35 s at 100,000. An edit also reads tags twice and rebuilds the suggest table on a title or tag change. At 10,000 items, where the SPEC budget is defined, this is within budget.
+- **Why tests miss it:** Budgets and probes stop at 10,000 items and are `#[ignore]`.
+- **Fix direction:** Add hints for create, delete, reorder and move so they patch the snapshot; build the index on a worker.
+- **Open branches:** No change on any checked branch. `claude/perf-lag` not on the remote, could not check.
+- **Verified by:** Second read of the hint and fallback paths. Figures are extrapolated, not measured.
+
+### 9. low: perf documents describe a tooltip timer the code no longer has
+
+`docs/SPEC.md:211`, `docs/PERF.md` (PERF-17 section), `crates/snipdeck-ui/ui/components/tip-host.slint:227-229`
+
+- **Scenario:** A maintainer reads the budget table and takes "10 wake-ups a second while a tooltip rests" as current behaviour, or repeats the 0.0025 ms figure for a timer that has changed.
+- **Evidence:** The timer interval is 500 ms; both documents say 100 ms. `docs/PERF.md` Windows RAM and size rows are still marked UNVERIFIED.
+- **Why tests miss it:** Documents are not checked against code.
+- **Fix direction:** Update both notes to 500 ms; leave the Windows rows marked until the owner measures.
+- **Open branches:** Not changed on any checked branch.
+- **Verified by:** Read of the timer and both documents.
+
+### 10. info: small leftovers
+
+`crates/snipdeck-app/src/settings_binding.rs:1216`, `crates/snipdeck-app/src/controller/recent_ctl.rs:264`, `306`, `407`, `crates/snipdeck-app/src/binding/colours.rs:525-538`, `crates/snipdeck-app/src/main.rs:507-512`
+
+- **Scenario:** None a user would notice alone; each adds to findings 4 and 5.
+- **Evidence:** Settings clones every Recent entry, thumbnails included, to read a count. Three Recent actions clone all entries to find one. `refresh_words` sets about eight Slint callbacks and the starter words on each Panel sync (`binding.rs:740`); Main does the same per action (`main_binding.rs:199-206`). The hotkey retry timer fires every 15 s for the life of the process. The `Skeleton` component is defined and unused.
+- **Why tests miss it:** Behaviour is correct; only cost differs.
+- **Fix direction:** Use `recent_shared().len()` and a find on the shared slice; set words once and on language change; stop the retry timer once the hotkey registers.
+- **Open branches:** No change on any checked branch.
+- **Verified by:** Read of each site.
+
+## Dropped after second look
+
+- Scoped thread spawn per keystroke in `score_parallel`: starts only from 2,000 items, cheap and intended.
+- `old.all.clone()` in `patched`: copies pointers only.
+- Hidden Panel building `view()`: rows are a shared `Rc`; folded into finding 5.
+- Dock 250 ms idle tick: runs only while docked and visible; accepted fix for PANEL-43.
+- `sync_typing` per refresh: one small query, compared before sending.
+- `store.items(list)` per Panel reload: one list, within budget.
+- Tooltip timer: 500 ms and only while a tooltip is wanted.
+- Per-row timers in the item card: run only while pulled or armed.
+- Settings search `matches` callback per row: runs only when the query changes.
+
+## Clean areas (checked, nothing found)
+
+- Panel rows, `LazyRows`, per-row extras and the `IndexCache` patch path.
+- Search scoring (`search.rs:302-383`): parallel from 2,000 items, top-N by selection.
+- Timers: dock, drag (16 ms only while dragging), screen clip (250 ms only while waiting), typing worker (blocks on `recv()` when idle, `typing_worker.rs:360-365`), maintenance (6 h), toast chain (single-shot). Slint timers are all conditional.
+- Virtualisation: `ListView` for Panel, Main, Picker, the Symbols grid and editor tag lists. Picker capped at 50 rows.
+- Bounded growth: history limit 100 (`history.rs:28`), Main thumbnail cache 96, Recent entries 10 to 1,000.
+- Hidden Settings, Help, Onboarding and Main skip their sync.
+- Start-up order (`main.rs:277-470`): no extra blocking work beyond the library read in finding 8.

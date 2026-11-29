@@ -845,6 +845,8 @@ pub struct Settings {
     pub panel_hide_on_blur: bool,
     /// The Panel's pin is on (always on top): remembered between runs.
     pub panel_pinned: bool,
+    /// The board Snipdeck opens on, as its id text; empty (or a board that is gone) is the first.
+    pub start_board: String,
     /// "Take screenshot" leaves the Panel on screen while the snipping overlay is up. Off
     /// (the default): the Panel hides until the picture is taken, so it is not in front of
     /// the overlay.
@@ -1025,6 +1027,7 @@ impl Default for Settings {
             panel_in_taskbar: false,
             panel_hide_on_blur: true,
             panel_pinned: true,
+            start_board: String::new(),
             screenshot_keep_panel: false,
             hide_hint_shown: false,
             store_data_reminded: false,
@@ -1215,6 +1218,7 @@ impl Settings {
         field!(panel_in_taskbar);
         field!(panel_hide_on_blur);
         field!(panel_pinned);
+        field!(start_board);
         field!(screenshot_keep_panel);
         field!(hide_hint_shown);
         field!(store_data_reminded);

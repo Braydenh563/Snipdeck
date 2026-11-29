@@ -70,6 +70,12 @@ msgstr "Un lien ne peut pas contenir d’espaces ni de sauts de ligne."
 msgid "A link needs a scheme such as https://"
 msgstr "Un lien doit commencer par un protocole, comme https://"
 
+msgid "A literal bar or brace inside a placeholder."
+msgstr "Une barre verticale ou une accolade littérale dans un espace réservé."
+
+msgid "A literal brace in the text."
+msgstr "Une accolade littérale dans le texte."
+
 msgid "A master password is on and your sensitive items are locked."
 msgstr "Un mot de passe principal est activé et vos extraits sensibles sont verrouillés."
 
@@ -108,9 +114,6 @@ msgstr "Une somme de nombres et de noms de nombres, avec 2 décimales"
 
 msgid "A tag with that name already exists."
 msgstr "Une étiquette portant ce nom existe déjà."
-
-msgid "A template can ask for up to {} different answers (fields, choices, numbers, dates and sections), a date can have up to {} offsets, and snippets can be nested {} deep."
-msgstr "Un modèle peut demander jusqu'à {} réponses différentes (champs, choix, nombres, dates et sections), une date peut avoir jusqu'à {} décalages, et les extraits peuvent être imbriqués sur {} niveaux."
 
 msgid "A tick box; the text inside is pasted only when ticked"
 msgstr "Une case à cocher ; le texte à l’intérieur n’est collé que si elle est cochée"
@@ -217,9 +220,6 @@ msgstr "Ajoute un mot de passe en plus de la protection propre à Windows pour v
 msgid "Adds a text item to {}"
 msgstr "Ajoute un extrait de texte à {}"
 
-msgid "After a bar a placeholder can change its text: {}, for example {}."
-msgstr "Après une barre verticale, un espace réservé peut modifier son texte : {}, par exemple {}."
-
 msgid "After a paste or copy"
 msgstr "Après un collage ou une copie"
 
@@ -246,6 +246,12 @@ msgstr "Déjà enregistré"
 
 msgid "Already saved in {}"
 msgstr "Déjà enregistré dans {}"
+
+msgid "Also delete its items"
+msgstr "Supprimer aussi ses extraits"
+
+msgid "Also delete its lists and items"
+msgstr "Supprimer aussi ses listes et extraits"
 
 msgid "Also forget the encryption key"
 msgstr "Oublier aussi la clé de chiffrement"
@@ -352,6 +358,9 @@ msgstr "Vous demande de choisir une option"
 msgid "At least {} characters. A few unrelated words make a good password."
 msgstr "Au moins {} caractères. Quelques mots sans rapport font un bon mot de passe."
 
+msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
+msgstr "Au plus {} réponses différentes, {} décalages de date et {} niveaux d’extraits imbriqués."
+
 msgid "At the mouse"
 msgstr "À la souris"
 
@@ -398,6 +407,9 @@ msgstr "Sauvegardes et vos données"
 
 msgid "Beeftext export"
 msgstr "Export Beeftext"
+
+msgid "Before a choice option, it is the one to start on. An empty option is the \"none\" choice."
+msgstr "Devant une option, il marque celle qui est choisie au départ. Une option vide est le choix « aucun »."
 
 msgid "Below"
 msgstr "En dessous"
@@ -1065,6 +1077,12 @@ msgstr "Supprimer un groupe et ses extraits"
 msgid "Delete board"
 msgstr "Supprimer le tableau"
 
+msgid "Delete board {}"
+msgstr "Supprimer le tableau {}"
+
+msgid "Delete board {}?"
+msgstr "Supprimer le tableau {} ?"
+
 msgid "Delete for good"
 msgstr "Supprimer définitivement"
 
@@ -1082,6 +1100,9 @@ msgstr "Supprimer le groupe"
 
 msgid "Delete list"
 msgstr "Supprimer la liste"
+
+msgid "Delete list {}?"
+msgstr "Supprimer la liste {} ?"
 
 msgid "Delete selected item for good"
 msgstr "Supprimer définitivement l’extrait sélectionné"
@@ -1209,6 +1230,9 @@ msgstr "Modifier"
 msgid "Edit board"
 msgstr "Modifier le tableau"
 
+msgid "Edit board {}"
+msgstr "Modifier le tableau {}"
+
 msgid "Edit item"
 msgstr "Modifier l’extrait"
 
@@ -1302,6 +1326,9 @@ msgstr "Espanso (dossier)"
 msgid "Espanso (single .yml file)"
 msgstr "Espanso (un seul fichier .yml)"
 
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
+msgstr "Tous les tableaux avec leurs listes et extraits. Modifier change le nom, la couleur et l'icône. La suppression d'un tableau demande ce que deviennent ses listes ; vous pouvez l'annuler."
+
 msgid "Every command, one search away"
 msgstr "Chaque commande, à une recherche près"
 
@@ -1319,6 +1346,9 @@ msgstr "Tout votre contenu disparaît : tableaux, listes, extraits, images, brou
 
 msgid "Everything lives in your library. You can add a first snippet in a minute:"
 msgstr "Tout vit dans votre bibliothèque. Vous pouvez ajouter un premier extrait en une minute :"
+
+msgid "Examples"
+msgstr "Exemples"
 
 msgid "Expand abbreviations as I type"
 msgstr "Développer les abréviations à la frappe"
@@ -1575,6 +1605,9 @@ msgstr "Masquer le panneau"
 msgid "Hide the Panel when it loses focus"
 msgstr "Masquer le panneau quand il perd le focus"
 
+msgid "Hide the text changes"
+msgstr "Masquer les changements de texte"
+
 msgid "Hide the text tools"
 msgstr "Masquer les outils de texte"
 
@@ -1679,12 +1712,6 @@ msgstr[1] "{} extraits importés"
 msgid "Import…"
 msgstr "Importer…"
 
-msgid "In a choice, put {} before the option to start on; an empty option is the \"none\" choice."
-msgstr "Dans un choix, placez {} devant l'option de départ ; une option vide est le choix « aucun »."
-
-msgid "In the text, write {} for a literal brace. Inside a placeholder, write {} for a literal bar or brace."
-msgstr "Dans le texte, écrivez {} pour une accolade littérale. Dans un espace réservé, écrivez {} pour une barre ou une accolade littérale."
-
 msgid "Include"
 msgstr "Inclure"
 
@@ -1730,6 +1757,18 @@ msgstr "Les extraits doivent avoir toutes les étiquettes choisies"
 
 msgid "Items you paste show up here."
 msgstr "Les extraits que vous collez apparaîtront ici."
+
+msgid "Its items go to the Trash with it. You can undo it."
+msgstr "Ses extraits vont à la corbeille avec elle. Vous pouvez l'annuler."
+
+msgid "Its items move to another list on this board. You can undo it."
+msgstr "Ses extraits passent dans une autre liste de ce tableau. Vous pouvez l'annuler."
+
+msgid "Its lists and items move to the board below. You can undo it."
+msgstr "Ses listes et extraits passent dans le tableau choisi ci-dessous. Vous pouvez l'annuler."
+
+msgid "Its lists and their items go to the Trash with it. You can undo it."
+msgstr "Ses listes et leurs extraits vont à la corbeille avec lui. Vous pouvez l'annuler."
 
 msgid "JSON string"
 msgstr "Chaîne JSON"
@@ -1958,6 +1997,12 @@ msgstr "Rendre le panneau plus étroit"
 msgid "Make the Panel wider"
 msgstr "Élargir le panneau"
 
+msgid "Manage boards"
+msgstr "Gérer les tableaux"
+
+msgid "Manage boards…"
+msgstr "Gérer les tableaux…"
+
 msgid "Manage tags"
 msgstr "Gérer les étiquettes"
 
@@ -2060,17 +2105,20 @@ msgstr "Les plus utilisés"
 msgid "Move a page at a time"
 msgstr "Se déplacer d’une page à la fois"
 
-msgid "Move board down"
-msgstr "Descendre le tableau"
+msgid "Move board {} down"
+msgstr "Descendre le tableau {}"
 
-msgid "Move board up"
-msgstr "Monter le tableau"
+msgid "Move board {} up"
+msgstr "Monter le tableau {}"
 
 msgid "Move down"
 msgstr "Descendre"
 
 msgid "Move group to list…"
 msgstr "Déplacer le groupe vers la liste…"
+
+msgid "Move its lists to"
+msgstr "Déplacer ses listes vers"
 
 msgid "Move panel"
 msgstr "Déplacer le panneau"
@@ -2450,6 +2498,9 @@ msgstr "Seul le début est affiché."
 
 msgid "Only with Start with Windows: wait in the tray, or open the Panel as well."
 msgstr "Uniquement avec Démarrer avec Windows : attendre dans la zone de notification, ou ouvrir aussi le Panneau."
+
+msgid "Open"
+msgstr "Ouvrir"
 
 msgid "Open Main window"
 msgstr "Ouvrir la fenêtre principale"
@@ -3075,9 +3126,6 @@ msgstr "Supprimer…"
 msgid "Rename a group"
 msgstr "Renommer un groupe"
 
-msgid "Rename board…"
-msgstr "Renommer le tableau…"
-
 msgid "Rename group"
 msgstr "Renommer le groupe"
 
@@ -3165,6 +3213,9 @@ msgstr "Fusée"
 
 msgid "Rose"
 msgstr "Rose"
+
+msgid "Rules"
+msgstr "Règles"
 
 msgid "Saturation and brightness"
 msgstr "Saturation et luminosité"
@@ -3480,6 +3531,9 @@ msgstr "Afficher le Panneau"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "Afficher le Panneau dans la barre des tâches et dans Alt+Tab"
 
+msgid "Show the text changes"
+msgstr "Afficher les changements de texte"
+
 msgid "Show the text tools"
 msgstr "Afficher les outils de texte"
 
@@ -3645,6 +3699,12 @@ msgstr "Carré"
 msgid "Star"
 msgstr "Étoile"
 
+msgid "Start board"
+msgstr "Tableau de démarrage"
+
+msgid "Start on {}"
+msgstr "Démarrer sur {}"
+
 msgid "Start stack"
 msgstr "Démarrer la pile"
 
@@ -3704,6 +3764,9 @@ msgstr "Données des symboles"
 
 msgid "Tab"
 msgstr "Tab"
+
+msgid "Tab indents. Press Esc, then Tab, to leave the field."
+msgstr "Tab indente. Appuyez sur Esc puis sur Tab pour quitter le champ."
 
 msgid "Tab or Shift+Tab"
 msgstr "Tab ou Shift+Tab"
@@ -3780,6 +3843,9 @@ msgstr "Tétradique"
 
 msgid "Text"
 msgstr "Texte"
+
+msgid "Text changes"
+msgstr "Changements de texte"
 
 msgid "Text size"
 msgstr "Taille du texte"
@@ -3909,6 +3975,9 @@ msgstr "La clé ne peut pas être vérifiée : {}"
 
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "La clé ouvre les extraits chiffrés des exports enregistrés plus tôt. Si vous l’oubliez, ces extraits ne pourront plus jamais être ouverts."
+
+msgid "The last board cannot be deleted"
+msgstr "Le dernier tableau ne peut pas être supprimé"
 
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "La bibliothèque n’a pas pu être déverrouillée ni modifiée. Rien n’a été modifié."
@@ -5049,6 +5118,11 @@ msgid_plural "{n} items will be added"
 msgstr[0] "{n} extrait sera ajouté"
 msgstr[1] "{n} extraits seront ajoutés"
 
+msgid "{n} list"
+msgid_plural "{n} lists"
+msgstr[0] "{n} liste"
+msgstr[1] "{n} listes"
+
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} résultat"
@@ -5175,6 +5249,9 @@ msgstr "{} n’est jamais fermé ; écrivez {} pour un {} littéral"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} n’est pas en UTF-8 valide : les caractères illisibles ont été remplacés."
+
+msgid "{} is the start board"
+msgstr "{} est le tableau de démarrage"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} est désactivé dans Espanso (son nom commence par un tiret bas) et a été ignoré."

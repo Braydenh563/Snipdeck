@@ -291,13 +291,8 @@ fn a_first_run_on_an_empty_library_has_a_board_and_working_controls() {
         click(r.window(), &r.button(&switcher));
         assert_eq!(
             r.ui.get_board_menu_entries().row_count(),
-            1 + 1 + 3,
-            "the board menu lists the starter board, a divider and three actions"
-        );
-        let delete = r.ui.get_board_menu_entries().row_data(4).unwrap();
-        assert!(
-            delete.destructive && delete.disabled,
-            "the last board stays"
+            1 + 1 + 2,
+            "the board menu lists the starter board, a divider, New and Manage"
         );
         click(
             r.window(),
@@ -917,13 +912,12 @@ fn the_board_menu_lists_boards_and_switches() {
         let entries = r.ui.get_board_menu_entries();
         assert_eq!(
             entries.row_count(),
-            2 + 1 + 3,
-            "boards, a divider, 3 actions"
+            2 + 1 + 2,
+            "boards, a divider, New and Manage"
         );
         assert!(entries.row_data(2).unwrap().separator);
         assert!(!entries.row_data(3).unwrap().separator);
-        let delete = entries.row_data(5).unwrap();
-        assert!(delete.destructive && !delete.disabled);
+        assert_eq!(entries.row_data(4).unwrap().text, "Manage boards\u{2026}");
         r.ui.invoke_focus_search();
         r.ui.invoke_board_menu_activated(1);
         slint::platform::update_timers_and_animations();

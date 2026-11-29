@@ -21,6 +21,7 @@ import { Icon } from "components/icon.slint";
 import { ItemCard, ItemKind, ItemCardVariant } from "components/item-card.slint";
 import { PanelLayout } from "panel.slint";
 import { MainView } from "main_window.slint";
+import { MenuItem as MenuRow } from "components/menu.slint";
 import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton, IconButtonSize } from "components/icon-button.slint";
 import { TextField, FieldError } from "components/text_field.slint";
@@ -30,6 +31,7 @@ import { Swatch } from "components/swatch.slint";
 import { Dialog, DialogVariant } from "components/dialog.slint";
 import { DialogTexts } from "dialog_texts.slint";
 import { Chooser, ChoiceEntry } from "components/chooser.slint";
+import { Dropdown } from "components/dropdown.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 import { StateColor } from "components/state-color.slint";
 import { FormField, FormScroll, SelectField } from "components/form.slint";
@@ -124,6 +126,53 @@ component EditorFooter inherits Rectangle {
 }
 
 // ---- Item editor ---------------------------------------------------------------------------------
+
+// One row of the template help: a code chip (empty: none) and the words beside it.
+export struct HelpRow {
+    code: string,
+    text: string,
+}
+
+// A code chip then words, e.g. `{clipboard|upper}` and what it produces. The words wrap beside the chip.
+component HelpLine inherits HorizontalLayout {
+    in property <string> code;
+    in property <string> text;
+    spacing: Space.s2;
+    alignment: start;
+    if root.code != "": Rectangle {
+        min-width: chip-text.preferred-width + 2 * Space.s1 + 2px;
+        max-width: max(80px, root.width * 0.6);
+        height: max(20px, Type.line-sm + Space.s1);
+        background: Theme.bg-sunken;
+        border-radius: Radius.sm;
+        border-width: 1px;
+        border-color: Theme.border-subtle;
+        y: 0px;
+        chip-text := Text {
+            x: Space.s1;
+            width: parent.width - 2 * Space.s1;
+            height: parent.height;
+            text: root.code;
+            color: Theme.text-primary;
+            font-family: Fonts.mono;
+            font-size: Type.sm;
+            vertical-alignment: center;
+            overflow: elide;
+            accessible-role: none;
+        }
+    }
+    Text {
+        horizontal-stretch: 1;
+        min-width: 0px;
+        text: root.text;
+        color: Theme.text-secondary;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        vertical-alignment: top;
+        wrap: word-wrap;
+        accessible-label: root.code != "" ? root.code + ": " + root.text : root.text;
+    }
+}
 
 // One line of the template placeholder help.
 struct PlaceholderHelp {
@@ -728,6 +777,14 @@ export component ItemEditor inherits Window {
     out property <bool> dirty: false;
     in-out property <bool> discard-open: false;
     in-out property <bool> tags-open: false;
+    // The tag list is a popup (`tags-popup`): shown and closed with this flag.
+    changed tags-open => {
+        if (root.tags-open) {
+            tags-popup.show();
+        } else {
+            tags-popup.close();
+        }
+    }
 
     // Preview: the item as its cards will look, from the fields as they are now. Turning it on asks the host
     // (`preview-requested`) to fill the `preview-*` values; turning it off returns to the form with every field as it was.
@@ -767,6 +824,15 @@ export component ItemEditor inherits Window {
     // A placeholder chip was chosen: the host inserts `token` into `content` at the caret (a UTF-8 byte
     // offset) and calls `place-caret` with the offset after it.
     callback placeholder-chosen(token: string, caret: int);
+    // Autocomplete for a template: the placeholders (indexes into `placeholders`) that fit the `{word` before the
+    // caret, none outside a `{...`; and the text and caret after choosing one (the host calls `place-caret`).
+    callback autocomplete-query(text: string, caret: int) -> [int];
+    // Whether a popup `height` tall opens above the caret: true when it does not fit in `below` and there is more room in `above`.
+    pure callback popup-flips(below: length, above: length, height: length) -> bool;
+    callback autocomplete-chosen(text: string, caret: int, index: int);
+    // Tab or Shift+Tab in the Code and Template editors, over the selection `anchor` to `caret`: the host changes
+    // `content` and calls `place-selection`.
+    callback indent-requested(text: string, anchor: int, caret: int, outdent: bool);
 
     // Text tools (the Content field's disclosure): they change `content` as a whole, by what the host answers.
     in-out property <bool> tools-open: false;
@@ -806,6 +872,34 @@ export component ItemEditor inherits Window {
     }
     property <int> found: root.find-text == "" ? 0 : root.match-count(root.content, root.find-text, root.match-case);
     property <[string]> transform-options: [@tr("UPPER CASE"), @tr("lower case"), @tr("Title Case"), @tr("Trim spaces and blank lines"), @tr("Remove repeated lines"), @tr("Sort lines A to Z")];
+    // The suggestions of the open `{word` (indexes into `placeholders`), the highlighted one, and whether the next Tab
+    // leaves the field (after Esc, so the keyboard is never trapped).
+    property <[int]> ac-rows: [];
+    property <int> ac-current: 0;
+    property <bool> tab-leaves: false;
+    // The Tab hint shows once Tab has indented, so the default window does not grow.
+    property <bool> tab-hinted: false;
+    property <bool> ac-open: root.ac-rows.length > 0 && content-field.has-focus;
+    function ac-refresh() {
+        if (root.kind-index != 3) {
+            root.ac-rows = [];
+            return;
+        }
+        root.ac-rows = root.autocomplete-query(root.content, content-field.caret);
+        root.ac-current = 0;
+    }
+    function ac-accept(i: int) {
+        root.autocomplete-chosen(root.content, content-field.caret, root.ac-rows[i]);
+        root.ac-rows = [];
+        root.content-changed = true;
+        root.has-backup = false;
+        root.touch();
+        root.content-edited();
+    }
+    public function place-selection(anchor: int, caret: int) {
+        content-field.focus();
+        content-field.set-selection(anchor, caret);
+    }
     public function place-caret(offset: int) {
         content-field.focus();
         content-field.set-cursor(offset);
@@ -910,10 +1004,11 @@ export component ItemEditor inherits Window {
     ];
 
     // The limits, the escapes, the choice default and the transform list, in words (from the engine's own constants).
-    in property <string> limits-help;
-    in property <string> escapes-help;
-    in property <string> transforms-help;
-    in property <string> choice-help;
+    in property <[HelpRow]> rules;
+    // Template text and what it produces (rendered by the engine with sample inputs), and the same for each text change.
+    in property <[HelpRow]> examples;
+    in property <[HelpRow]> transform-examples;
+    in-out property <bool> changes-open: false;
 
     // The longest token (by text), whose chip sets the width of the placeholder chip column.
     property <string> widest-token: "{optional:Name}...{/optional}";
@@ -959,26 +1054,35 @@ export component ItemEditor inherits Window {
         Palette.dark = root.dark;
     }
 
+    // The window's chords (Ctrl+S, Alt+P, Ctrl+W, Ctrl+V, Esc on a tooltip): from the form and from the tag popup,
+    // whose focus is outside `scope`.
+    function window-chord(event: KeyEvent) -> bool {
+        // Esc first closes a tooltip on screen, and does nothing else on that press.
+        if (event.text == Key.Escape && TipHost.dismiss()) {
+            return true;
+        }
+        if ((event.text == "\n" || event.text == "s" || event.text == "S" || event.text == "\u{13}") && event.modifiers.control && !event.modifiers.alt && !root.discard-open) {
+            root.try-save();
+            return true;
+        }
+        // Preview is Alt+P: Ctrl+P pins an item in the Main window and the Panel (one chord, one meaning).
+        if ((event.text == "p" || event.text == "P") && event.modifiers.alt && !event.modifiers.control && !event.modifiers.shift && !root.discard-open) {
+            root.toggle-preview();
+            return true;
+        }
+        if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && !root.discard-open) {
+            root.request-cancel();
+            return true;
+        }
+        if ((event.text == "v" || event.text == "V" || event.text == "\u{16}") && event.modifiers.control && !event.modifiers.alt && root.paste-requested()) {
+            return true;
+        }
+        return false;
+    }
+
     scope := FocusScope {
         capture-key-pressed(event) => {
-            // Esc first closes a tooltip on screen, and does nothing else on that press.
-            if (event.text == Key.Escape && TipHost.dismiss()) {
-                return accept;
-            }
-            if ((event.text == "\n" || event.text == "s" || event.text == "S" || event.text == "\u{13}") && event.modifiers.control && !event.modifiers.alt && !root.discard-open) {
-                root.try-save();
-                return accept;
-            }
-            // Preview is Alt+P: Ctrl+P pins an item in the Main window and the Panel (one chord, one meaning).
-            if ((event.text == "p" || event.text == "P") && event.modifiers.alt && !event.modifiers.control && !event.modifiers.shift && !root.discard-open) {
-                root.toggle-preview();
-                return accept;
-            }
-            if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && !root.discard-open) {
-                root.request-cancel();
-                return accept;
-            }
-            if ((event.text == "v" || event.text == "V" || event.text == "\u{16}") && event.modifiers.control && !event.modifiers.alt && root.paste-requested()) {
+            if (root.window-chord(event)) {
                 return accept;
             }
             return reject;
@@ -1096,7 +1200,7 @@ export component ItemEditor inherits Window {
 
                     // The content: text for kinds 0 to 3, what the item holds for image and file. One slot, so the
                     // text field exists whatever the kind (a field inside an `if` cannot be focused from here).
-                    Rectangle {
+                    content-slot := Rectangle {
                         height: root.text-kind ? content-form.preferred-height : attachment.preferred-height;
                         // No `clip` here: a clipping Rectangle between the field and the scroll view makes Slint skip the
                         // field when Tab-ing while it is scrolled out of view (see focus_traversal_repro.rs).
@@ -1123,12 +1227,81 @@ export component ItemEditor inherits Window {
                                 edited(t) => {
                                     root.content-changed = true;
                                     root.has-backup = false;
+                                    root.tab-leaves = false;
                                     root.touch();
                                     root.content-edited();
+                                    root.ac-refresh();
+                                }
+                                changed caret => {
+                                    if (root.ac-rows.length > 0) { root.ac-refresh(); }
+                                }
+                                key-intercept(event) => {
+                                    if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta) {
+                                        return false;
+                                    }
+                                    if (root.ac-open) {
+                                        let n = root.ac-rows.length;
+                                        if (event.text == Key.Escape) {
+                                            root.ac-rows = [];
+                                            return true;
+                                        }
+                                        if (event.text == Key.DownArrow || (event.text == Key.Tab && !event.modifiers.shift)) {
+                                            root.ac-current = mod(root.ac-current + 1, n);
+                                            return true;
+                                        }
+                                        if (event.text == Key.UpArrow || event.text == Key.Backtab || (event.text == Key.Tab && event.modifiers.shift)) {
+                                            root.ac-current = mod(root.ac-current + n - 1, n);
+                                            return true;
+                                        }
+                                        if (event.text == Key.Return) {
+                                            root.ac-accept(root.ac-current);
+                                            return true;
+                                        }
+                                        return false;
+                                    }
+                                    if (root.kind-index != 1 && root.kind-index != 3) {
+                                        return false;
+                                    }
+                                    if (event.text == Key.Escape) {
+                                        // The first Esc only arms the exit (the next Tab moves on instead of indenting)
+                                        // and keeps the editor open; a second Esc reaches the window and cancels.
+                                        if (!root.tab-leaves) {
+                                            root.tab-leaves = true;
+                                            return true;
+                                        }
+                                        return false;
+                                    }
+                                    if (event.text == Key.Tab || event.text == Key.Backtab) {
+                                        if (root.tab-leaves) {
+                                            root.tab-leaves = false;
+                                            return false;
+                                        }
+                                        root.tab-hinted = true;
+                                        root.indent-requested(root.content, content-field.anchor, content-field.caret, event.modifiers.shift || event.text == Key.Backtab);
+                                        root.content-changed = true;
+                                        root.has-backup = false;
+                                        root.touch();
+                                        root.content-edited();
+                                        return true;
+                                    }
+                                    // A modifier on its own (the Shift of Shift+Tab) is not typing.
+                                    if (event.text != Key.Shift && event.text != Key.Control && event.text != Key.Alt && event.text != Key.Meta) {
+                                        root.tab-leaves = false;
+                                    }
+                                    return false;
                                 }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                    if (!self.has-focus) { root.ac-rows = []; root.tab-leaves = false; }
                                 }
+                            }
+                            if root.tab-hinted && content-field.has-focus && (root.kind-index == 1 || root.kind-index == 3): Text {
+                                text: @tr("Tab indents. Press Esc, then Tab, to leave the field.");
+                                color: Theme.text-secondary;
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                wrap: word-wrap;
+                                accessible-role: none;
                             }
                             if root.formatted && (root.content-large ? root.content-changed : root.content != root.saved-content): Notice {
                                 text: @tr("Saving changed text removes the formatting.");
@@ -1350,6 +1523,48 @@ export component ItemEditor inherits Window {
                                 wrap: word-wrap;
                             }
                         }
+
+                        // Placeholder autocomplete: under the caret, over what follows. Own rows, so it needs no
+                        // window of its own.
+                        if root.ac-open: Rectangle {
+                            width: min(320px, content-slot.width);
+                            height: root.ac-rows.length * Space.s8 + 2 * Space.s1 + 2px;
+                            x: max(0px, min(content-field.absolute-position.x - content-slot.absolute-position.x + content-field.caret-x, content-slot.width - self.width));
+                            // Under the caret line, or over it when the scroll area has no room below.
+                            property <length> below: flick.absolute-position.y + flick.height - (content-field.absolute-position.y + content-field.caret-bottom);
+                            property <length> above: content-field.absolute-position.y + content-field.caret-top - flick.absolute-position.y;
+                            property <bool> flip: root.popup-flips(self.below, self.above, self.height + Space.s0-5);
+                            y: content-field.absolute-position.y - content-slot.absolute-position.y + (self.flip ? content-field.caret-top - self.height - Space.s0-5 : content-field.caret-bottom + Space.s0-5);
+                            background: Theme.bg-overlay;
+                            border-radius: Radius.lg;
+                            border-width: 1px;
+                            border-color: Theme.border-subtle;
+                            accessible-role: list;
+                            accessible-label: @tr("Placeholders");
+                            Text {
+                                width: 0px;
+                                height: 0px;
+                                text: root.placeholders[root.ac-rows[root.ac-current]].token + ", " + root.placeholders[root.ac-rows[root.ac-current]].help;
+                                accessible-role: text;
+                                accessible-label: self.text;
+                                accessible-live-region: polite;
+                            }
+                            VerticalLayout {
+                                padding: Space.s1;
+                                alignment: start;
+                                for r[i] in root.ac-rows: MenuRow {
+                                    text: root.placeholders[r].token;
+                                    shortcut: "";
+                                    icon: Icons.brackets-curly;
+                                    current: root.ac-current == i;
+                                    ring: true;
+                                    index: i;
+                                    count: root.ac-rows.length;
+                                    pointer-entered => { root.ac-current = i; }
+                                    activated => { root.ac-accept(i); }
+                                }
+                            }
+                        }
                     }
 
                     // Placeholder help for templates.
@@ -1396,13 +1611,49 @@ export component ItemEditor inherits Window {
                             }
                             chip-focused(y, h) => { root.reveal-field(y, h); }
                         }
-                        for line in [root.choice-help, root.limits-help, root.escapes-help, root.transforms-help]: Text {
-                            text: line;
-                            color: Theme.text-secondary;
+                        // A gap, then small headings: the notes below are not part of the placeholder list.
+                        Rectangle { height: Space.s4 - Space.s1; }
+                        Text {
+                            text: @tr("Examples");
+                            color: Theme.text-primary;
                             font-family: Fonts.sans;
                             font-size: Type.sm;
-                            wrap: word-wrap;
+                            font-weight: Type.medium;
                             accessible-role: none;
+                        }
+                        for ex in root.examples: HelpLine {
+                            code: ex.code;
+                            text: "→ " + ex.text;
+                        }
+                        changes-row := DisclosureRow {
+                            text: @tr("Text changes");
+                            summary: "";
+                            open: root.changes-open;
+                            a11y-label: root.changes-open ? @tr("Hide the text changes") : @tr("Show the text changes");
+                            clicked => { root.changes-open = !root.changes-open; }
+                            changed has-focus => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
+                        if root.changes-open: VerticalLayout {
+                            spacing: Space.s1;
+                            for ex in root.transform-examples: HelpLine {
+                                code: ex.code;
+                                text: "→ " + ex.text;
+                            }
+                        }
+                        Rectangle { height: Space.s3 - Space.s1; }
+                        Text {
+                            text: @tr("Rules");
+                            color: Theme.text-primary;
+                            font-family: Fonts.sans;
+                            font-size: Type.sm;
+                            font-weight: Type.medium;
+                            accessible-role: none;
+                        }
+                        for rule in root.rules: HelpLine {
+                            code: rule.code;
+                            text: rule.text;
                         }
                     }
 
@@ -1485,63 +1736,85 @@ export component ItemEditor inherits Window {
 
                     FormField {
                         label: @tr("Tags");
-                        HorizontalLayout {
-                            spacing: Space.s2;
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                min-width: 0px;
-                                clip: true;
-                                HorizontalLayout {
-                                    spacing: Space.s1;
-                                    alignment: start;
-                                    for tag[i] in root.tags: Rectangle {
-                                        // Only the ticked ones take room.
-                                        width: tag.checked ? chip.preferred-width : 0px;
-                                        visible: tag.checked;
-                                        chip := Tag {
-                                            text: tag.label;
-                                            removable: true;
-                                            remove-label: @tr("Remove tag {}", tag.label);
-                                            enabled: tag.checked;
-                                            removed => {
-                                                root.tag-toggled(i);
-                                                root.touch();
+                        // The tag list is a popup over the form (it takes no layout space), 4px under this row or above it.
+                        tags-row := Rectangle {
+                            height: tags-line.preferred-height;
+                            tags-line := HorizontalLayout {
+                                spacing: Space.s2;
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    min-width: 0px;
+                                    clip: true;
+                                    HorizontalLayout {
+                                        spacing: Space.s1;
+                                        alignment: start;
+                                        for tag[i] in root.tags: Rectangle {
+                                            // Only the ticked ones take room.
+                                            width: tag.checked ? chip.preferred-width : 0px;
+                                            visible: tag.checked;
+                                            chip := Tag {
+                                                text: tag.label;
+                                                removable: true;
+                                                remove-label: @tr("Remove tag {}", tag.label);
+                                                enabled: tag.checked;
+                                                removed => {
+                                                    root.tag-toggled(i);
+                                                    root.touch();
+                                                }
                                             }
                                         }
                                     }
+                                    Text {
+                                        visible: root.tags-on == 0;
+                                        x: 0;
+                                        width: parent.width;
+                                        text: @tr("No tags");
+                                        horizontal-alignment: left;
+                                        color: Theme.text-secondary;
+                                        font-family: Fonts.sans;
+                                        font-size: Type.base;
+                                        vertical-alignment: center;
+                                    }
                                 }
-                                Text {
-                                    visible: root.tags-on == 0;
-                                    x: 0;
+                                Button {
+                                    text: root.tags-open ? @tr("Done") : @tr("Choose tags");
+                                    a11y-label: root.tags-open ? @tr("Close the tag list") : @tr("Choose tags");
+                                    clicked => { root.tags-open = !root.tags-open; }
+                                    changed has-focus => {
+                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                    }
+                                }
+                            }
+                            tags-popup := PopupWindow {
+                                x: Dropdown.x(tags-row.absolute-position.x, self.width, root.width) - tags-row.absolute-position.x;
+                                y: Dropdown.y(tags-row.absolute-position.y, tags-row.height, self.height, root.height) - tags-row.absolute-position.y;
+                                width: min(tags-row.width, 320px);
+                                height: 2 * Space.s1 + max(1, min(root.tags.length, 8)) * max(Space.hit, Type.line-base + Space.s2);
+                                close-policy: no-auto-close;
+                                FocusScope {
                                     width: parent.width;
-                                    text: @tr("No tags");
-                                    horizontal-alignment: left;
-                                    color: Theme.text-secondary;
-                                    font-family: Fonts.sans;
-                                    font-size: Type.base;
-                                    vertical-alignment: center;
+                                    height: parent.height;
+                                    capture-key-pressed(event) => {
+                                        if (root.window-chord(event)) {
+                                            return accept;
+                                        }
+                                        return reject;
+                                    }
+                                    Chooser {
+                                        width: parent.width;
+                                        entries: root.tags;
+                                        label: @tr("Tags");
+                                        empty-text: @tr("No tags yet. Add one below.");
+                                        multi: true;
+                                        chosen(i) => {
+                                            root.tag-toggled(i);
+                                            root.touch();
+                                        }
+                                        dismissed => { root.tags-open = false; }
+                                        init => { self.focus-chooser(); }
+                                    }
                                 }
                             }
-                            Button {
-                                text: root.tags-open ? @tr("Done") : @tr("Choose tags");
-                                a11y-label: root.tags-open ? @tr("Close the tag list") : @tr("Choose tags");
-                                clicked => { root.tags-open = !root.tags-open; }
-                                changed has-focus => {
-                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                }
-                            }
-                        }
-                        if root.tags-open: Chooser {
-                            entries: root.tags;
-                            label: @tr("Tags");
-                            empty-text: @tr("No tags yet. Add one below.");
-                            multi: true;
-                            chosen(i) => {
-                                root.tag-toggled(i);
-                                root.touch();
-                            }
-                            dismissed => { root.tags-open = false; }
-                            init => { self.focus-chooser(); }
                         }
                         new-tag := TextField {
                             label: @tr("New tag");
