@@ -66,10 +66,12 @@ pub fn prefer_round_corners(hwnd: isize) -> bool {
 /// ([`dwm_look::strip_look`]). False when nothing applies or Windows refused any of it.
 pub fn set_strip_look(hwnd: isize, collapsed: bool) -> bool {
     let settings = dwm_look::strip_look(os_build(), collapsed);
-    !settings.is_empty()
-        && settings
-            .into_iter()
-            .fold(true, |ok, s| apply(hwnd, s) && ok)
+    // Every setting is tried, even after one is refused.
+    let mut all = !settings.is_empty();
+    for setting in settings {
+        all &= apply(hwnd, setting);
+    }
+    all
 }
 
 #[cfg(test)]
