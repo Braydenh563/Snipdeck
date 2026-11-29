@@ -1,6 +1,13 @@
 //! Manage boards: counts, reorder, start board, and deleting a board or list (not necessarily the
 //! open one) with its contents kept, moved or deleted, each one Undo step.
 
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    clippy::panic,
+    reason = "test code: a failure is a failed test"
+)]
+
 use snipdeck_app::{
     controller::{BoardContents, Controller, ListContents, MainScreen, Services},
     demo,
