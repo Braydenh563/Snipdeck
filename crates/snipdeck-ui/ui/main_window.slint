@@ -3648,6 +3648,7 @@ export component MainWindow inherits Window {
         x: Dropdown.x(root.filter-menu-x, self.width, root.width);
         y: Dropdown.y(root.filter-menu-y, root.trigger-h, self.height, root.height);
         entries: [
+            { text: @tr("Kind"), icon: root.no-icon, disabled: true },
             { text: @tr("Text"), icon: root.no-icon, checked: root.filter-checked[0] },
             { text: @tr("Template"), icon: root.no-icon, checked: root.filter-checked[1] },
             { text: @tr("Code"), icon: root.no-icon, checked: root.filter-checked[2] },
@@ -3655,9 +3656,12 @@ export component MainWindow inherits Window {
             { text: @tr("Image"), icon: root.no-icon, checked: root.filter-checked[4] },
             { text: @tr("File"), icon: root.no-icon, checked: root.filter-checked[5] },
             { separator: true },
+            { text: @tr("Show"), icon: root.no-icon, disabled: true },
             { text: @tr("Has a trigger"), icon: root.no-icon, checked: root.filter-checked[6] },
             { text: @tr("Sensitive"), icon: root.no-icon, checked: root.filter-checked[7] },
             { text: @tr("Untagged"), icon: root.no-icon, checked: root.filter-checked[8] },
+            { separator: true },
+            { text: @tr("Tags"), icon: root.no-icon, disabled: true },
             { text: @tr("Tags…"), icon: Icons.tag },
             { text: @tr("Items need every chosen tag"), icon: root.no-icon, checked: root.filter-match-all },
             { separator: true },
@@ -3665,11 +3669,11 @@ export component MainWindow inherits Window {
         ];
         label: @tr("Filter");
         init => {
-            self.current = 0;
+            self.current = 1;
             self.focus-menu();
         }
         activated(i) => {
-            if (i == 10) {
+            if (i == 14) {
                 // The tags open in the chooser, where several can be ticked in a row.
                 root.filter-menu-open = false;
                 root.chooser-tags = true;
@@ -3680,13 +3684,14 @@ export component MainWindow inherits Window {
                 root.chooser-y = root.filter-menu-y;
                 root.chooser-h = root.trigger-h;
                 root.chooser-open = true;
-            } else if (i == 11) {
+            } else if (i == 15) {
                 root.filter-match-all-changed(!root.filter-match-all);
-            } else if (i == 13) {
+            } else if (i == 17) {
                 root.close-menus();
                 root.filter-cleared();
             } else {
-                root.filter-toggled(i < 6 ? i : i - 1);
+                // Kinds sit at rows 1 to 6 (codes 0 to 5); the three toggles at rows 9 to 11 (codes 6 to 8).
+                root.filter-toggled(i < 7 ? i - 1 : i - 3);
             }
         }
         dismissed => { root.close-menus(); }

@@ -14,8 +14,8 @@ use std::{cell::RefCell, rc::Rc};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
 use slint::{ComponentHandle, Global, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, Dropdown, FormControlsGallery, HelpRow, HelpWindow, ItemEditor, ListEditor,
-    OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
+    BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow, ItemEditor,
+    ListEditor, OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
 };
 
 #[path = "support/mod.rs"]
@@ -1324,6 +1324,58 @@ ui_tests! {
         ui.set_delete_hint("The last board can't be deleted.".into());
         snipdeck_ui::layout::force_layout(ui.window());
         assert!(ui.get_wanted_height() > plain, "{plain} -> {}", ui.get_wanted_height());
+    }
+
+    fn the_list_editor_preview_follows_the_name_and_falls_back_to_the_placeholder() {
+        let ui = ListEditor::new().expect("list editor");
+        ui.show().expect("show");
+        settle();
+        let label = |text: &str| ElementHandle::find_by_accessible_label(&ui, text).count();
+        assert_eq!(label("For example, Email replies"), 2, "field and preview");
+        ui.set_name("Errands".into());
+        settle();
+        assert_eq!(label("Errands"), 2, "field and preview follow the name");
+    }
+
+    // ---- Board management --------------------------------------------------------------------
+
+    fn dragging_a_board_row_moves_it_by_the_rows_it_passed() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_move_requested(move |i, d| log.borrow_mut().push(format!("move:{i}:{d}")));
+        }
+        let rows = all(&ui, "Work", AccessibleRole::ListItem);
+        let row = rows.first().expect("the Work row");
+        let at = row.absolute_position();
+        let size = row.size();
+        let (x, y) = (at.x + 40.0, at.y + size.height / 2.0);
+        let w = ui.window();
+        let button = slint::platform::PointerEventButton::Left;
+        let pos = |dy: f32| slint::LogicalPosition::new(x, y + dy);
+        w.dispatch_event(slint::platform::WindowEvent::PointerPressed { position: pos(0.0), button });
+        w.dispatch_event(slint::platform::WindowEvent::PointerMoved { position: pos(size.height * 0.8) });
+        w.dispatch_event(slint::platform::WindowEvent::PointerMoved { position: pos(size.height * 2.1) });
+        w.dispatch_event(slint::platform::WindowEvent::PointerReleased { position: pos(size.height * 2.1), button });
+        settle();
+        assert_eq!(take(&log), ["move:0:2"], "two rows down, one request");
+
+        // A click without a drag moves nothing.
+        w.dispatch_event(slint::platform::WindowEvent::PointerPressed { position: pos(0.0), button });
+        w.dispatch_event(slint::platform::WindowEvent::PointerReleased { position: pos(0.0), button });
+        settle();
+        assert_eq!(take(&log), Vec::<String>::new());
+
+        // A drag past the end stops at the last row.
+        w.dispatch_event(slint::platform::WindowEvent::PointerPressed { position: pos(0.0), button });
+        w.dispatch_event(slint::platform::WindowEvent::PointerMoved { position: pos(size.height * 9.0) });
+        w.dispatch_event(slint::platform::WindowEvent::PointerReleased { position: pos(size.height * 9.0), button });
+        settle();
+        assert_eq!(take(&log), ["move:0:2"]);
     }
 
     // ---- Tag management ----------------------------------------------------------------------

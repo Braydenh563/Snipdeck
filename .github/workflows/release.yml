@@ -216,6 +216,8 @@ jobs:
       - name: Build (release profile)
         shell: pwsh
         run: |
+          # The newest stable is on purpose (CLAUDE.md); the version used is recorded with the run.
+          "Built with $(rustc --version)" >> $env:GITHUB_STEP_SUMMARY
           cargo build --release -p snipdeck-app --locked
           if ($LASTEXITCODE -ne 0) { throw "cargo build exited $LASTEXITCODE" }
       # Nothing ships that was never started: the built exe runs its headless library
