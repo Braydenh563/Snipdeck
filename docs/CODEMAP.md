@@ -1353,17 +1353,17 @@ panel_viewer_view | crates/snipdeck-app/src/controller/panel.rs:784
 resize | crates/snipdeck-app/src/controller/panel.rs:795
 reset_edge | crates/snipdeck-app/src/controller/panel.rs:822
 apply_panel_width | crates/snipdeck-app/src/controller/panel.rs:849
-begin_frame_mode | crates/snipdeck-app/src/controller/panel.rs:870
-frame_mode | crates/snipdeck-app/src/controller/panel.rs:889
-frame_key | crates/snipdeck-app/src/controller/panel.rs:895
-end_frame_mode | crates/snipdeck-app/src/controller/panel.rs:921
-frame_changed | crates/snipdeck-app/src/controller/panel.rs:937
-frame_moved | crates/snipdeck-app/src/controller/panel.rs:945
-remember_frame | crates/snipdeck-app/src/controller/panel.rs:949
-placement | crates/snipdeck-app/src/controller/panel.rs:1038
-restore_anchor | crates/snipdeck-app/src/controller/panel.rs:1056
-restore_frame | crates/snipdeck-app/src/controller/panel.rs:1095
-restore_on | crates/snipdeck-app/src/controller/panel.rs:1103
+begin_frame_mode | crates/snipdeck-app/src/controller/panel.rs:877
+frame_mode | crates/snipdeck-app/src/controller/panel.rs:896
+frame_key | crates/snipdeck-app/src/controller/panel.rs:902
+end_frame_mode | crates/snipdeck-app/src/controller/panel.rs:928
+frame_changed | crates/snipdeck-app/src/controller/panel.rs:944
+frame_moved | crates/snipdeck-app/src/controller/panel.rs:952
+remember_frame | crates/snipdeck-app/src/controller/panel.rs:956
+placement | crates/snipdeck-app/src/controller/panel.rs:1045
+restore_anchor | crates/snipdeck-app/src/controller/panel.rs:1063
+restore_frame | crates/snipdeck-app/src/controller/panel.rs:1102
+restore_on | crates/snipdeck-app/src/controller/panel.rs:1110
 
 ### crates/snipdeck-app/src/controller/panel_ctl.rs
 

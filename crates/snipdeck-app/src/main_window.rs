@@ -1365,7 +1365,7 @@ impl MainModel {
             .into_iter()
             .map(|entry| match entry {
                 Entry::Item(item, depth) => {
-                    let (title, preview) = crate::panel::card_texts(&item);
+                    let (title, preview) = crate::panel::card_texts(item);
                     let marks = if self.searching() {
                         search_mark::marks(
                             &title,
