@@ -1263,9 +1263,12 @@ where
                 kind: kind_code(state.backup_kinds.get(i).copied().flatten()),
             })
             .collect(),
+        // Date, size and count all come from the newest file that opens (recent 8).
         last_backup: state
-            .backups
-            .first()
+            .last_backup
+            .as_ref()
+            .map(|(b, _)| b)
+            .or_else(|| state.backups.first())
             .map(|b| b.date.to_string())
             .unwrap_or_default(),
         last_backup_size: state

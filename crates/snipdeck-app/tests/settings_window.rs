@@ -2867,6 +2867,27 @@ fn export_saves_in_the_folder_the_dialog_returns_and_a_cancel_exports_nothing() 
 
 // ---- The last backup -----------------------------------------------------------------------
 
+// recent 8: a cut-off newest file never lends its date to the good file's size and count.
+#[test]
+fn the_last_backup_line_takes_date_size_and_count_from_one_readable_file() {
+    on_ui_thread(|| {
+        let r = rig();
+        for day in [17, 18] {
+            r.clock.set(at(&format!("2026-10-{day:02}T10:30:00Z")));
+            assert!(r.ctl.borrow_mut().backup_now(r.dir.path()));
+        }
+        let files = snipdeck_portable::backup::list_backups(
+            &snipdeck_portable::backup::backups_dir(r.dir.path()),
+        )
+        .unwrap();
+        assert_eq!(files.len(), 2);
+        std::fs::write(&files[0].path, b"cut off").unwrap();
+        r.binding.redraw();
+        assert_eq!(r.ui.get_last_backup(), files[1].date.to_string().as_str(), "the older, readable one");
+        assert!(r.ui.get_last_backup_items() >= 0, "its count is known");
+    });
+}
+
 #[test]
 fn the_backups_section_names_the_newest_backup_or_says_there_is_none() {
     on_ui_thread(|| {
