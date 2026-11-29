@@ -803,6 +803,19 @@ export component MainWindow inherits Window {
     init => {
         Palette.dark = root.dark;
         root.update-narrow();
+        // A fresh window takes its shortcuts at once (Ctrl+, Ctrl+F…): the keys start in the item list.
+        items-scope.focus();
+    }
+    // The host closes the board menu; the focus goes back to the switcher that opened it, so Ctrl+Z and the
+    // other window shortcuts keep working (blind test 1, H3).
+    changed board-menu-open => {
+        if (!root.board-menu-open) {
+            if (root.compact) {
+                items-scope.focus();
+            } else {
+                root.switcher-focus += 1;
+            }
+        }
     }
     changed dark => {
         Palette.dark = root.dark;

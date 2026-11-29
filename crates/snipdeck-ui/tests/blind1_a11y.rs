@@ -271,6 +271,46 @@ fn hotkey_recorders_say_their_chord_and_clear_with_backspace() {
     assert_eq!(n.description, "Not set", "{n:?}");
 }
 
+#[path = "support/main_fixture.rs"]
+mod main_fx;
+
+fn counter() -> (std::rc::Rc<std::cell::Cell<u32>>, impl Fn() + 'static) {
+    let n = std::rc::Rc::new(std::cell::Cell::new(0));
+    let m = n.clone();
+    (n, move || m.set(m.get() + 1))
+}
+
+// H3: a fresh Main window takes the keys at once, and a closed board menu leaves the focus somewhere the
+// window's shortcuts still reach.
+#[test]
+fn main_window_shortcuts_work_when_fresh_and_after_the_board_menu() {
+    let h = Harness::new(snipdeck_ui::MainWindow::new, 1100, 700);
+    main_fx::set_rows(&h.component, main_fx::sample_rows());
+    h.settle();
+    let w = h.component.window();
+    let (settings, s) = counter();
+    h.component.on_settings_requested(s);
+    let (undo, u) = counter();
+    h.component.on_undo_requested(u);
+    chord(w, &[Key::Control], ",");
+    assert_eq!(settings.get(), 1, "Ctrl+, in a fresh window");
+    let (help, hp) = counter();
+    h.component.on_help_requested(move |_| hp());
+    press(w, &key(Key::F1));
+    assert_eq!(help.get(), 1, "F1 in a fresh window (L10)");
+
+    let weak = h.component.as_weak();
+    h.component.on_board_menu_dismissed(move || weak.unwrap().set_board_menu_open(false));
+    h.component.set_board_menu_entries(slint::ModelRc::new(slint::VecModel::from(main_fx::board_menu())));
+    h.component.set_board_menu_open(true);
+    h.settle();
+    press(w, &key(Key::Escape));
+    h.settle();
+    assert!(focused(w).is_some(), "Escape from the board menu leaves a focus");
+    chord(w, &[Key::Control], "z");
+    assert_eq!(undo.get(), 1, "Ctrl+Z after Escape from the board menu");
+}
+
 // L10: the shortcut hints reach a screen reader: Save says Ctrl+Enter, the list tabs say Ctrl+Tab.
 #[test]
 fn shortcut_hints_are_spoken() {
