@@ -18,8 +18,8 @@ use crate::route::{CopyReason, Route};
 pub const RENDER_WAIT_CAP: Duration = Duration::from_secs(2);
 /// How long a paste waits for the user to let go of `Alt` and `Win` (still held from a global
 /// shortcut or an `Alt+click`) before it releases them itself. An injected `Alt` release puts
-/// Windows 11 Notepad and other WinUI apps into access-key mode, where the `V` of `Ctrl+V` is
-/// taken as a KeyTip and nothing is pasted; the user's own release, after the shortcut's other
+/// Windows 11 Notepad and other `WinUI` apps into access-key mode, where the `V` of `Ctrl+V` is
+/// taken as a `KeyTip` and nothing is pasted; the user's own release, after the shortcut's other
 /// key, opens nothing.
 pub const RELEASE_WAIT_CAP: Duration = Duration::from_secs(1);
 /// How often to check whether the Target has asked (and whether `Alt` is still held).
