@@ -2587,12 +2587,14 @@ export component PanelWindow inherits Window {
                     // More cards below (or above) the fold: two card edges, never a fade.
                     if root.rows.length > 0 && !root.list-hidden && list.content-y < -1px: DeckEdge {
                         position: DeckEdgePosition.top;
+                        backdrop: Theme.bg-app;
                         x: Space.s2;
                         y: Space.s1;
                         width: parent.width - 2 * Space.s2;
                     }
                     if root.rows.length > 0 && !root.list-hidden && list.content-height + list.content-y > list.height + 1px: DeckEdge {
                         position: DeckEdgePosition.bottom;
+                        backdrop: Theme.bg-app;
                         x: Space.s2;
                         y: list.height - self.height;
                         width: parent.width - 2 * Space.s2;
