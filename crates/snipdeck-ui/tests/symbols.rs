@@ -52,6 +52,12 @@ fn cell_of(index: usize, flat: usize) -> SymbolCell {
             index as i32
         },
         text: sym.text.clone().unwrap_or_default().into(),
+        stand_in: sym
+            .text
+            .as_deref()
+            .and_then(snipdeck_symbols::blank_label)
+            .unwrap_or_default()
+            .into(),
         label: match kind {
             Kind::Emoji | Kind::Character => sym.name.clone(),
             Kind::Kaomoji => sym.keywords.first().cloned().unwrap_or_default(),
@@ -358,8 +364,8 @@ fn kaomoji_320_light() {
             &mut y,
             &mut flat,
             "FACES",
-            // Only kaomoji drawn wholly from the bundled IBM Plex glyphs: the others fall back to
-            // system fonts, which differ between this machine and CI.
+            // ASCII-only kaomoji, drawn from the bundled Snipdeck Symbols font like every kaomoji
+            // (`characters_and_kaomoji_beyond_plex_320_light` shows the others).
             [0, 10, 22, 63, 64, 65].map(|i| k.start + i),
             2,
             3,
@@ -399,6 +405,51 @@ fn nothing_found_320_light() {
     s.h.component
         .set_symbol_empty_body("Try another word, or a different kind.".into());
     assert_golden("symbols-empty-320-light", &render(&s));
+}
+
+/// Characters and kaomoji that IBM Plex Sans, Arial and Segoe UI lack, and two spaces: every cell
+/// draws from the bundled Snipdeck Symbols font (or a stand-in box), so nothing here is machine
+/// dependent and no cell is blank.
+#[test]
+fn characters_and_kaomoji_beyond_plex_320_light() {
+    let s = open(320, false, 4, |cols| {
+        let c = Catalog::get();
+        let chars = [
+            "2003", "00a0", "21c4", "222e", "2295", "20bf", "2318", "23ce", "250f", "256c", "2592",
+            "25c9", "2b22", "2602", "2705", "2042", "2103", "215e", "2093", "27bf",
+        ];
+        let kaomoji = [
+            "angry-rage",
+            "shrug-classic",
+            "animals-cat-paw",
+            "love-hug",
+            "actions-table-flip",
+            "sad-waterfall",
+        ];
+        let (mut rows, mut y, mut flat) = (Vec::new(), 0.0, 0);
+        section(
+            &mut rows,
+            &mut y,
+            &mut flat,
+            "CHARACTERS",
+            chars.map(|h| c.index_of(&SymbolId::Char(h.into())).expect(h)),
+            cols,
+            4,
+            false,
+        );
+        section(
+            &mut rows,
+            &mut y,
+            &mut flat,
+            "KAOMOJI",
+            kaomoji.map(|k| c.index_of(&SymbolId::Kaomoji(k.into())).expect(k)),
+            2,
+            3,
+            true,
+        );
+        rows
+    });
+    assert_golden("symbols-characters-320-light", &render(&s));
 }
 
 #[test]

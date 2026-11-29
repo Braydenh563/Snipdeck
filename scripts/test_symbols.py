@@ -353,6 +353,12 @@ class Art(unittest.TestCase):
         self.assertIn('width="48"', symbols.art_svg(icons, "a", False, 48).decode())
 
 
+class Characters(unittest.TestCase):
+    def test_a_character_no_font_draws_is_left_out(self):
+        ud = {0x2190: ("LEFTWARDS ARROW", "Sm"), 0x20C1: ("SAUDI RIYAL SIGN", "Sc")}
+        self.assertEqual([c["cp"] for c in symbols.select_characters(ud, [])], [0x2190])
+
+
 class Notices(unittest.TestCase):
     def test_every_section_carries_its_licence(self):
         text = symbols.build_notices({k: f"LICENCE of {k}" for _t, k, _w in symbols.NOTICE_SECTIONS})

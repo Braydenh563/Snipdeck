@@ -16,7 +16,13 @@ use crate::route::{CopyReason, Route};
 
 /// How long to wait for the Target to ask for the clipboard data.
 pub const RENDER_WAIT_CAP: Duration = Duration::from_secs(2);
-/// How often to check whether the Target has asked.
+/// How long a paste waits for the user to let go of `Alt` and `Win` (still held from a global
+/// shortcut or an `Alt+click`) before it releases them itself. An injected `Alt` release puts
+/// Windows 11 Notepad and other `WinUI` apps into access-key mode, where the `V` of `Ctrl+V` is
+/// taken as a `KeyTip` and nothing is pasted; the user's own release, after the shortcut's other
+/// key, opens nothing.
+pub const RELEASE_WAIT_CAP: Duration = Duration::from_secs(1);
+/// How often to check whether the Target has asked (and whether `Alt` is still held).
 pub const POLL_INTERVAL: Duration = Duration::from_millis(10);
 /// After the first request, time for the Target to read its remaining formats before restore.
 pub const SETTLE: Duration = Duration::from_millis(50);
@@ -353,7 +359,8 @@ fn paste_begin<C: Clipboard, K: Keyboard, T: Timing>(
         });
     }
     let mut events = crate::keys::backspaces(erase);
-    events.extend(paste_sequence(env.keyboard.held_modifiers(), key));
+    let held = held_after_release(env.keyboard, env.timing);
+    events.extend(paste_sequence(held, key));
     if let Err(error) = env.keyboard.send(&events) {
         // The item is still on the clipboard from the transient write. Writing it again would
         // overwrite anything the user copied meanwhile and drop the privacy markers.
@@ -370,6 +377,22 @@ fn paste_begin<C: Clipboard, K: Keyboard, T: Timing>(
         started: env.timing.now(),
         requested: None,
     }))
+}
+
+/// The modifiers held once the user has let go of `Alt` and `Win`, or after
+/// [`RELEASE_WAIT_CAP`] if they still hold one (the paste sequence then masks and releases it).
+pub fn held_after_release<K: Keyboard + ?Sized, T: Timing + ?Sized>(
+    keyboard: &mut K,
+    timing: &mut T,
+) -> Modifiers {
+    let start = timing.now();
+    loop {
+        let held = keyboard.held_modifiers();
+        if !(held.alt || held.win) || timing.now().saturating_sub(start) >= RELEASE_WAIT_CAP {
+            return held;
+        }
+        timing.sleep(POLL_INTERVAL);
+    }
 }
 
 #[cfg(test)]
@@ -799,6 +822,65 @@ mod tests {
             key: Key::Modifier(Modifier::Alt),
             down: false
         }));
+    }
+
+    #[test]
+    fn a_held_alt_let_go_of_soon_is_waited_for_and_never_released_by_us() {
+        // Windows 11 Notepad takes an injected Alt-up as its access-key mode, then V as a KeyTip.
+        let mut w = World::new();
+        let alt = Modifiers {
+            alt: true,
+            ctrl: true,
+            ..Modifiers::default()
+        };
+        w.keyboard.held_script = vec![alt, alt, alt];
+        let before = w.timing.now;
+        w.run(UseMode::Paste, &PASTE).unwrap();
+        let events = &w.keyboard.sent[0];
+        assert!(events.iter().all(|e| e.key != Key::Mask));
+        assert!(events.iter().all(|e| e.key != Key::Modifier(Modifier::Alt)));
+        assert!(w.timing.now.saturating_sub(before) >= POLL_INTERVAL * 3);
+    }
+
+    #[test]
+    fn a_held_win_is_waited_for_too() {
+        let mut w = World::new();
+        let win = Modifiers {
+            win: true,
+            ..Modifiers::default()
+        };
+        w.keyboard.held_script = vec![win];
+        w.run(UseMode::Paste, &PASTE).unwrap();
+        assert!(w.keyboard.sent[0].iter().all(|e| e.key != Key::Mask));
+    }
+
+    #[test]
+    fn an_alt_held_past_the_cap_is_masked_after_waiting_the_cap() {
+        let mut w = World::new();
+        w.keyboard.held = Modifiers {
+            alt: true,
+            ..Modifiers::default()
+        };
+        let before = w.timing.now;
+        w.run(UseMode::Paste, &PASTE).unwrap();
+        let waited = w.timing.now.saturating_sub(before);
+        assert!(waited >= RELEASE_WAIT_CAP, "{waited:?}");
+        assert!(w.keyboard.sent[0].contains(&KeyEvent {
+            key: Key::Mask,
+            down: true
+        }));
+    }
+
+    #[test]
+    fn a_held_ctrl_or_shift_alone_is_not_waited_for() {
+        let mut w = World::new();
+        w.keyboard.held = Modifiers {
+            ctrl: true,
+            shift: true,
+            ..Modifiers::default()
+        };
+        let _ = waiting(&mut w);
+        assert!(w.timing.slept.is_empty(), "{:?}", w.timing.slept);
     }
 
     #[test]

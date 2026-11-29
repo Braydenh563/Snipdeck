@@ -13,6 +13,24 @@ How to work with the owner and this repo, learned over the 1.0 sessions:
 - **"Fable deep audit"** = the full-app audit run before (reports in `.claude/audit/`: one file per area, `final.md` and `final2.md` the last two). Rerun it the same way: one auditor per area (bindings, data, extras, library, main, panel, perf, platform, plus the recent changes), each told to read the earlier report and check its findings are fixed, findings verified, merged into `.claude/audit/final3.md` ranked by severity. Model Fable only because the owner names it for that task.
 - **Commits** end with the session's Co-Authored-By and Claude-Session lines; GitHub comments end with the Claude Code footer; never a model name in commits or code.
 
+## Hub state (2026-11-29, session_01NKjURsNvjGZ5K9vunoYxkz, branch claude/ecstatic-clarke-bvn5hs, based on PR #5 head)
+
+- Committed: d285f5d paste waits up to 1 s for Alt/Win release before Ctrl+V (Notepad KeyTips). Not pushed yet.
+- Uncommitted, tests written, need a test run then one commit each: (a) start-up "Panel floats again" toast:
+  drag_begin treats a Panel not at its stored edge as floating (dock.rs `started_docked`, dock_ctl.rs `at_edge`),
+  tests in controller/tests/dock.rs; (b) Recent row title = first visible line (recent.rs `title_line`);
+  (c) tab-strip caret patches full height + hairline (components/tab.slint); (d) bulk Pin/Unpin label
+  (main_window.rs `PinMix`/`selected_pins`, main_ctl.rs, main_binding.rs, main_window.slint).
+  Run: `cargo test -p snipdeck-app --lib -- dock recent selected_pins`, then the UI goldens, then gate, push, PR
+  into claude/compassionate-pascal-pod8ux.
+- Local agents (worktrees): dropdowns on a shared popup layer (target /tmp/target-dropdown); blank symbol cells
+  diagnosis + font fallback (target /tmp/target-symbols). Merge their branches when they report.
+- Cloud worker sessions (each opens its own PR into the PR #5 branch, reports to this hub):
+  session_01NKjURuYtp6QSYXtGsEMk7G click modes (claude/click-modes); session_01NKjURtftTcbqAqLsXdXSBg backup labels +
+  wizard wording (claude/backup-labels); session_01NKjURsRhQVFnTqXcz1qGF6 expand/preview (claude/item-preview).
+- Next after these: empty-state redesign (after dropdown merge, golden overlap), board/list management, editor Tab
+  and autocomplete, template examples, double-click edge reset, list-colour drag line, release prep.
+
 ## Morning summary
 
 2026-11-23 (third update). Fixed and pushed (gate green): Main header row room for the focus ring (9a18360a), one
