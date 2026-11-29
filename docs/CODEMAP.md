@@ -1477,7 +1477,7 @@ recent_promote_sensitive_to | crates/snipdeck-app/src/controller/recent_ctl.rs:4
 promote_entry | crates/snipdeck-app/src/controller/recent_ctl.rs:406
 files_note | crates/snipdeck-app/src/controller/recent_ctl.rs:471
 matches_query | crates/snipdeck-app/src/controller/recent_ctl.rs:487
-failed | crates/snipdeck-app/src/controller/recent_ctl.rs:494
+failed | crates/snipdeck-app/src/controller/recent_ctl.rs:497
 
 ### crates/snipdeck-app/src/controller/screen_clip_ctl.rs
 
@@ -4951,22 +4951,23 @@ group_count | crates/snipdeck-app/src/symbols_panel.rs:218
 kinds_by_use | crates/snipdeck-app/src/symbols_panel.rs:229
 build | crates/snipdeck-app/src/symbols_panel.rs:242
 browse | crates/snipdeck-app/src/symbols_panel.rs:282
-tests | crates/snipdeck-app/src/symbols_panel.rs:347
-grid | crates/snipdeck-app/src/symbols_panel.rs:353
-cell_rows | crates/snipdeck-app/src/symbols_panel.rs:357
-the_emoji_kind_is_one_section_per_group_with_a_row_of_the_column_count | crates/snipdeck-app/src/symbols_panel.rs:366
-rows_are_stacked_with_their_heights | crates/snipdeck-app/src/symbols_panel.rs:380
-recents_open_the_grid_and_only_the_kinds_own | crates/snipdeck-app/src/symbols_panel.rs:392
-all_shows_two_rows_of_each_kind_and_a_show_all_link | crates/snipdeck-app/src/symbols_panel.rs:411
-kaomoji_are_two_chips_a_row_and_a_wide_one_is_alone | crates/snipdeck-app/src/symbols_panel.rs:433
-a_query_is_a_ranked_flat_grid_and_all_names_the_kinds | crates/snipdeck-app/src/symbols_panel.rs:446
-a_query_with_no_match_is_an_empty_grid | crates/snipdeck-app/src/symbols_panel.rs:457
-the_keyboard_table_follows_the_rows | crates/snipdeck-app/src/symbols_panel.rs:463
-icons_are_grouped_by_category | crates/snipdeck-app/src/symbols_panel.rs:471
-characters_are_the_fifth_tab_with_group_sections_and_jump_points | crates/snipdeck-app/src/symbols_panel.rs:478
-every_kind_has_group_jump_points | crates/snipdeck-app/src/symbols_panel.rs:492
-all_lists_the_most_used_kind_first | crates/snipdeck-app/src/symbols_panel.rs:502
-a_lone_kind_search_shows_every_row_without_a_limit | crates/snipdeck-app/src/symbols_panel.rs:519
+tests | crates/snipdeck-app/src/symbols_panel.rs:339
+grid | crates/snipdeck-app/src/symbols_panel.rs:345
+cell_rows | crates/snipdeck-app/src/symbols_panel.rs:349
+the_emoji_kind_is_one_section_per_group_with_a_row_of_the_column_count | crates/snipdeck-app/src/symbols_panel.rs:358
+rows_are_stacked_with_their_heights | crates/snipdeck-app/src/symbols_panel.rs:372
+recents_open_the_grid_and_only_the_kinds_own | crates/snipdeck-app/src/symbols_panel.rs:384
+all_shows_two_rows_of_each_kind_and_a_show_all_link | crates/snipdeck-app/src/symbols_panel.rs:403
+kaomoji_are_two_chips_a_row_and_a_wide_one_is_alone | crates/snipdeck-app/src/symbols_panel.rs:425
+a_query_is_a_ranked_flat_grid_and_all_names_the_kinds | crates/snipdeck-app/src/symbols_panel.rs:438
+a_query_with_no_match_is_an_empty_grid | crates/snipdeck-app/src/symbols_panel.rs:449
+the_keyboard_table_follows_the_rows | crates/snipdeck-app/src/symbols_panel.rs:455
+icons_are_grouped_by_category | crates/snipdeck-app/src/symbols_panel.rs:463
+characters_are_the_fifth_tab_with_group_sections_and_jump_points | crates/snipdeck-app/src/symbols_panel.rs:470
+each_group_is_one_section_even_when_the_data_is_not_sorted_by_group | crates/snipdeck-app/src/symbols_panel.rs:484
+every_kind_has_group_jump_points | crates/snipdeck-app/src/symbols_panel.rs:506
+all_lists_the_most_used_kind_first | crates/snipdeck-app/src/symbols_panel.rs:516
+a_lone_kind_search_shows_every_row_without_a_limit | crates/snipdeck-app/src/symbols_panel.rs:533
 
 ### crates/snipdeck-app/src/template_help.rs
 
@@ -5477,8 +5478,8 @@ fold | crates/snipdeck-colour/src/parse.rs:463
 decimal | crates/snipdeck-colour/src/parse.rs:468
 parse_live | crates/snipdeck-colour/src/parse.rs:485
 FUNCS | crates/snipdeck-colour/src/parse.rs:494
-extract | crates/snipdeck-colour/src/parse.rs:503
-literal | crates/snipdeck-colour/src/parse.rs:550
+extract | crates/snipdeck-colour/src/parse.rs:504
+literal | crates/snipdeck-colour/src/parse.rs:551
 
 ### crates/snipdeck-colour/src/picker.rs
 
@@ -8428,18 +8429,17 @@ is_packaged | crates/snipdeck-platform/src/windows/package.rs:45
 launched_by_startup_task | crates/snipdeck-platform/src/windows/package.rs:65
 from_win | crates/snipdeck-platform/src/windows/package.rs:79
 ACTIVATION_WAIT | crates/snipdeck-platform/src/windows/package.rs:85
-on_worker_for | crates/snipdeck-platform/src/windows/package.rs:88
-on_worker | crates/snipdeck-platform/src/windows/package.rs:101
-spawn_worker | crates/snipdeck-platform/src/windows/package.rs:120
-state_of | crates/snipdeck-platform/src/windows/package.rs:133
-task | crates/snipdeck-platform/src/windows/package.rs:145
-request_startup_task | crates/snipdeck-platform/src/windows/package.rs:157
-CACHE | crates/snipdeck-platform/src/windows/package.rs:179
-encode | crates/snipdeck-platform/src/windows/package.rs:181
-LAST_READ | crates/snipdeck-platform/src/windows/package.rs:193
-REFRESH_EVERY | crates/snipdeck-platform/src/windows/package.rs:194
-refresh_startup_task | crates/snipdeck-platform/src/windows/package.rs:198
-startup_task_status | crates/snipdeck-platform/src/windows/package.rs:218
+on_worker_for | crates/snipdeck-platform/src/windows/package.rs:89
+spawn_worker | crates/snipdeck-platform/src/windows/package.rs:102
+state_of | crates/snipdeck-platform/src/windows/package.rs:115
+task | crates/snipdeck-platform/src/windows/package.rs:127
+request_startup_task | crates/snipdeck-platform/src/windows/package.rs:139
+CACHE | crates/snipdeck-platform/src/windows/package.rs:161
+encode | crates/snipdeck-platform/src/windows/package.rs:163
+LAST_READ | crates/snipdeck-platform/src/windows/package.rs:175
+REFRESH_EVERY | crates/snipdeck-platform/src/windows/package.rs:176
+refresh_startup_task | crates/snipdeck-platform/src/windows/package.rs:180
+startup_task_status | crates/snipdeck-platform/src/windows/package.rs:200
 
 ### crates/snipdeck-platform/src/windows/paint_diag.rs
 
@@ -11191,7 +11191,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/shortcuts.rs` (inline) | 16 |
 | `crates/snipdeck-app/src/starter.rs` (inline) | 12 |
 | `crates/snipdeck-app/src/store_data.rs` (inline) | 10 |
-| `crates/snipdeck-app/src/symbols_panel.rs` (inline) | 13 |
+| `crates/snipdeck-app/src/symbols_panel.rs` (inline) | 14 |
 | `crates/snipdeck-app/src/template_help.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/text_scale.rs` (inline) | 1 |
 | `crates/snipdeck-app/src/thumb_cache.rs` (inline) | 5 |
@@ -11243,7 +11243,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/undo_steps.rs` | 19 |
 | `crates/snipdeck-app/tests/unlock_window.rs` | 24 |
 | `crates/snipdeck-app/tests/version_resource.rs` | 1 |
-| `crates/snipdeck-colour/tests/audit_tools.rs` | 15 |
+| `crates/snipdeck-colour/tests/audit_tools.rs` | 16 |
 | `crates/snipdeck-colour/tests/parsing.rs` | 10 |
 | `crates/snipdeck-colour/tests/properties.rs` | 12 |
 | `crates/snipdeck-colour/tests/saved_recents_picker.rs` | 11 |
