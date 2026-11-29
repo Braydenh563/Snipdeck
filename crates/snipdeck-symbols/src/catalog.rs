@@ -29,7 +29,7 @@ pub const KAOMOJI_GROUPS: [&str; 10] = [
 
 /// English names of the character groups (`Symbol::group` for characters); the same list the data
 /// generator writes to the manifest.
-pub const CHARACTER_GROUPS: [&str; 10] = [
+pub const CHARACTER_GROUPS: [&str; 11] = [
     "Punctuation",
     "Arrows",
     "Maths",
@@ -40,6 +40,7 @@ pub const CHARACTER_GROUPS: [&str; 10] = [
     "Box drawing",
     "Shapes",
     "Symbols",
+    "Runes",
 ];
 
 /// The four kinds of symbol. The order is the order of the catalog and of the tabs.
