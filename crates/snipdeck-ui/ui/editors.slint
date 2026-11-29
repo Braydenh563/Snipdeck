@@ -376,7 +376,7 @@ component KindChips inherits Rectangle {
                 }
                 if chip.named: Text {
                     text: n;
-                    color: Theme.text-primary;
+                    color: chip.selected ? Theme.text-on-selected : Theme.text-primary;
                     font-family: Fonts.sans;
                     font-size: Type.sm;
                     font-weight: Type.medium;
@@ -2053,7 +2053,7 @@ component IconCell inherits Rectangle {
         width: root.cell * 22 / 28;
         height: root.cell * 22 / 28;
         border-radius: Radius.sm;
-        background: touch.pressed ? Theme.bg-sunken : touch.has-hover ? Theme.bg-hover : root.selected ? Theme.bg-selected : transparent;
+        background: touch.pressed ? Theme.bg-sunken : root.selected ? Theme.bg-selected : touch.has-hover ? Theme.bg-hover : transparent;
         Icon {
             source: root.source;
             size: root.cell * 16 / 28;
