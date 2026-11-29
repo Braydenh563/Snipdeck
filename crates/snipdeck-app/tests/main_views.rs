@@ -413,3 +413,12 @@ fn the_trash_is_searched_by_title_and_preview() {
     assert_eq!(ctl.main_screen().rows.len(), 0);
     assert_eq!(ctl.store().trashed().unwrap().len(), 2);
 }
+
+#[test]
+fn a_merge_matches_the_target_name_the_way_the_store_folds_it() {
+    let mut ctl = tagged();
+    ctl.main_rename_tag(1, "straße").expect("renamed");
+    assert_eq!(ctl.main_rename_tag(0, "STRASSE"), Err(TagRenameError::Exists));
+    ctl.main_merge_tag(0, "STRASSE").expect("merged into the folded match");
+    assert_eq!(ctl.main_screen().tags.len(), 1);
+}

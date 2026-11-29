@@ -642,7 +642,7 @@ where
     /// written.
     pub fn main_merge_tag(&mut self, index: usize, into: &str) -> Result<(), TagRenameError> {
         self.main_fresh();
-        let key = into.trim().to_lowercase();
+        let key = snipdeck_store::name_key(into.trim());
         let Some(source) = self.main.tags().get(index).map(|t| t.id) else {
             return Ok(());
         };
@@ -650,7 +650,7 @@ where
             .main
             .tags()
             .iter()
-            .find(|t| t.id != source && t.name.as_str().to_lowercase() == key)
+            .find(|t| t.id != source && snipdeck_store::name_key(t.name.as_str()) == key)
             .map(|t| (t.id, t.name.as_str().to_owned()))
         else {
             return Err(TagRenameError::Failed);
