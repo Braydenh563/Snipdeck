@@ -216,6 +216,31 @@ fn use_pastes_and_counts_through_the_controller_and_copy_only_copies() {
 }
 
 #[test]
+fn enter_with_several_rows_selected_uses_the_cursor_row_not_the_first() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let id_at = |i: usize| match screen.rows[i].key {
+        snipdeck_app::main_window::Key::Item(id) => id,
+        other => panic!("{other:?}"),
+    };
+    let items: Vec<usize> = (0..screen.rows.len())
+        .filter(|&i| matches!(screen.rows[i].key, snipdeck_app::main_window::Key::Item(_)))
+        .collect();
+    let (first, cursor) = (items[0], items[2]);
+    ctl.main_select(first, SelectMode::Replace);
+    ctl.main_select(cursor, SelectMode::Toggle);
+    assert_eq!(ctl.main_screen().selected_count, 2);
+    let uses = |ctl: &Ctl, i: usize| {
+        ctl.store().item(id_at(i)).unwrap().use_count
+    };
+    let (was_first, was_cursor) = (uses(&ctl, first), uses(&ctl, cursor));
+    ctl.main_action(MainAction::Use, cursor).expect("a use");
+    ctl.drain_paste();
+    assert_eq!(uses(&ctl, cursor), was_cursor + 1, "the cursor row");
+    assert_eq!(uses(&ctl, first), was_first);
+}
+
+#[test]
 fn use_plain_pastes_without_formatting_and_counts() {
     let (mut ctl, _clock) = rig();
     let screen = ctl.main_screen();
