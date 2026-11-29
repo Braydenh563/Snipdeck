@@ -24,3 +24,5 @@
 ## audit3-data-2 (after #42 merged)
 - done (Windows unverified): platform 2 (drain updates only the ledger), platform 8 (activation wait limited to 2 s), platform 4 part (rustc version in the run summary)
 - blocked / not done: platform 4 window start+quit smoke (cannot verify the start flow off Windows); platform 5 (pin file needs a published release); platform 6 (ARM64, info: after x64 verified); platform 7 (zh-Hans installer needs a vendored .isl)
+- done (unverified in a running window): bindings 1, 2 (Help not covered), 5, 9, 4 (checks model replaced only when a row differs; live region not added)
+- not done: bindings 3 (toast wiring in Settings/Help), 6 (async backup list), 7 (language change redraw), 8 (plural forms need a translation round), 10 (stepper prune), 11

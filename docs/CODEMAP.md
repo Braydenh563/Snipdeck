@@ -2499,33 +2499,33 @@ sync_shortcuts | crates/snipdeck-app/src/help_binding.rs:475
 sync_tips | crates/snipdeck-app/src/help_binding.rs:486
 try_tip | crates/snipdeck-app/src/help_binding.rs:508
 sync | crates/snipdeck-app/src/help_binding.rs:518
-danger_toast | crates/snipdeck-app/src/help_binding.rs:594
-opened | crates/snipdeck-app/src/help_binding.rs:604
-open_folder | crates/snipdeck-app/src/help_binding.rs:611
-open_logs_folder | crates/snipdeck-app/src/help_binding.rs:615
-fix | crates/snipdeck-app/src/help_binding.rs:624
-ask_rebuild | crates/snipdeck-app/src/help_binding.rs:650
-rebuild | crates/snipdeck-app/src/help_binding.rs:683
-copy_report | crates/snipdeck-app/src/help_binding.rs:712
-open_url | crates/snipdeck-app/src/help_binding.rs:739
-HelpBinding | crates/snipdeck-app/src/help_binding.rs:748
-impl std::fmt::Debug for HelpBinding<C, K, T> | crates/snipdeck-app/src/help_binding.rs:752
-fmt | crates/snipdeck-app/src/help_binding.rs:753
-impl HelpBinding<C, K, T> | crates/snipdeck-app/src/help_binding.rs:758
-new | crates/snipdeck-app/src/help_binding.rs:766
-refresh | crates/snipdeck-app/src/help_binding.rs:865
-shortcut_groups | crates/snipdeck-app/src/help_binding.rs:875
-ui_group | crates/snipdeck-app/src/help_binding.rs:889
-tab_of | crates/snipdeck-app/src/help_binding.rs:914
-HelpUi | crates/snipdeck-app/src/help_binding.rs:927
-impl std::fmt::Debug for HelpUi | crates/snipdeck-app/src/help_binding.rs:931
-fmt | crates/snipdeck-app/src/help_binding.rs:932
-impl HelpUi | crates/snipdeck-app/src/help_binding.rs:937
-new | crates/snipdeck-app/src/help_binding.rs:940
-open | crates/snipdeck-app/src/help_binding.rs:1012
-tests | crates/snipdeck-app/src/help_binding.rs:1018
-the_links_point_at_the_repository | crates/snipdeck-app/src/help_binding.rs:1024
-the_report_flags_are_switches_and_numbers_never_typed_text | crates/snipdeck-app/src/help_binding.rs:1033
+danger_toast | crates/snipdeck-app/src/help_binding.rs:608
+opened | crates/snipdeck-app/src/help_binding.rs:618
+open_folder | crates/snipdeck-app/src/help_binding.rs:625
+open_logs_folder | crates/snipdeck-app/src/help_binding.rs:629
+fix | crates/snipdeck-app/src/help_binding.rs:638
+ask_rebuild | crates/snipdeck-app/src/help_binding.rs:664
+rebuild | crates/snipdeck-app/src/help_binding.rs:697
+copy_report | crates/snipdeck-app/src/help_binding.rs:726
+open_url | crates/snipdeck-app/src/help_binding.rs:753
+HelpBinding | crates/snipdeck-app/src/help_binding.rs:762
+impl std::fmt::Debug for HelpBinding<C, K, T> | crates/snipdeck-app/src/help_binding.rs:766
+fmt | crates/snipdeck-app/src/help_binding.rs:767
+impl HelpBinding<C, K, T> | crates/snipdeck-app/src/help_binding.rs:772
+new | crates/snipdeck-app/src/help_binding.rs:780
+refresh | crates/snipdeck-app/src/help_binding.rs:879
+shortcut_groups | crates/snipdeck-app/src/help_binding.rs:889
+ui_group | crates/snipdeck-app/src/help_binding.rs:903
+tab_of | crates/snipdeck-app/src/help_binding.rs:928
+HelpUi | crates/snipdeck-app/src/help_binding.rs:941
+impl std::fmt::Debug for HelpUi | crates/snipdeck-app/src/help_binding.rs:945
+fmt | crates/snipdeck-app/src/help_binding.rs:946
+impl HelpUi | crates/snipdeck-app/src/help_binding.rs:951
+new | crates/snipdeck-app/src/help_binding.rs:954
+open | crates/snipdeck-app/src/help_binding.rs:1026
+tests | crates/snipdeck-app/src/help_binding.rs:1032
+the_links_point_at_the_repository | crates/snipdeck-app/src/help_binding.rs:1038
+the_report_flags_are_switches_and_numbers_never_typed_text | crates/snipdeck-app/src/help_binding.rs:1047
 
 ### crates/snipdeck-app/src/history.rs
 
