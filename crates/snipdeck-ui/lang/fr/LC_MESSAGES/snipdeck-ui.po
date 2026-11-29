@@ -1694,6 +1694,9 @@ msgstr "Importer…"
 msgid "Include"
 msgstr "Inclure"
 
+msgid "Insert"
+msgstr "Insérer"
+
 msgid "Insert the suggested item (Windows only)"
 msgstr "Insérer l’extrait suggéré (Windows uniquement)"
 

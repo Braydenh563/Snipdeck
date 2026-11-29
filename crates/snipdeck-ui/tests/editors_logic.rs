@@ -14,7 +14,7 @@ use std::{cell::RefCell, rc::Rc};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
 use slint::{ComponentHandle, Global, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, FormControlsGallery, HelpWindow, ItemEditor, ListEditor, OnboardingWindow,
+    BoardEditor, FormControlsGallery, HelpRow, HelpWindow, ItemEditor, ListEditor, OnboardingWindow,
     SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
 };
 
@@ -616,6 +616,29 @@ ui_tests! {
             find(&ui, "Template text", AccessibleRole::TextInput).accessible_value().as_deref(),
             Some("Due on {date}"),
         );
+    }
+
+    fn an_example_row_has_an_insert_button_that_names_its_template_and_the_caret() {
+        let (ui, log) = item_editor();
+        ui.set_kind_index(3);
+        ui.set_content("Hi ".into());
+        let row = |code: &str, text: &str| HelpRow { code: code.into(), text: text.into() };
+        ui.set_examples(ModelRc::new(VecModel::from(vec![
+            row("{clipboard|upper}", "HELLO"),
+            row("{{", "{"),
+        ])));
+        {
+            let log = log.clone();
+            ui.on_placeholder_chosen(move |token, caret| log.borrow_mut().push(format!("ph:{token}:{caret}")));
+        }
+        settle();
+        take(&log);
+        find(&ui, "Insert {clipboard|upper}", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        let said = take(&log);
+        assert!(said.iter().any(|l| l.starts_with("ph:{clipboard|upper}:")), "{said:?}");
+        find(&ui, "Insert {{", AccessibleRole::Button);
+        assert!(ui.get_dirty());
     }
 
     fn a_formatted_item_says_changed_text_loses_its_formatting_and_offers_to_remove_it_alone() {

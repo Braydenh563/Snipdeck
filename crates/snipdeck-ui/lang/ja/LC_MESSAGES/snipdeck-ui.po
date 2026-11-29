@@ -1692,6 +1692,9 @@ msgstr "取り込む…"
 msgid "Include"
 msgstr "含める"
 
+msgid "Insert"
+msgstr "挿入"
+
 msgid "Insert the suggested item (Windows only)"
 msgstr "提案されたスニペットを挿入（Windows のみ）"
 

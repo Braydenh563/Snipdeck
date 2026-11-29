@@ -1692,6 +1692,9 @@ msgstr "导入…"
 msgid "Include"
 msgstr "包含"
 
+msgid "Insert"
+msgstr "插入"
+
 msgid "Insert the suggested item (Windows only)"
 msgstr "插入建议的片段（仅限 Windows）"
 
