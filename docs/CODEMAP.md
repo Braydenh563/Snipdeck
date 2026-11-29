@@ -1188,10 +1188,10 @@ main_set_start_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:119
 main_manage_boards_open_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:127
 main_move_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:134
 main_delete_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:162
-move_lists_to | crates/snipdeck-app/src/controller/main_ctl/boards.rs:205
-main_delete_list | crates/snipdeck-app/src/controller/main_ctl/boards.rs:227
-delete_list_steps | crates/snipdeck-app/src/controller/main_ctl/boards.rs:253
-main_edit_board_by_id | crates/snipdeck-app/src/controller/main_ctl/boards.rs:289
+move_lists_to | crates/snipdeck-app/src/controller/main_ctl/boards.rs:201
+main_delete_list | crates/snipdeck-app/src/controller/main_ctl/boards.rs:223
+delete_list_steps | crates/snipdeck-app/src/controller/main_ctl/boards.rs:249
+main_edit_board_by_id | crates/snipdeck-app/src/controller/main_ctl/boards.rs:285
 
 ### crates/snipdeck-app/src/controller/main_ctl/detail.rs
 
@@ -11127,7 +11127,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/legacy_files.rs` | 3 |
 | `crates/snipdeck-app/tests/main_controller.rs` | 124 |
 | `crates/snipdeck-app/tests/main_views.rs` | 13 |
-| `crates/snipdeck-app/tests/main_window.rs` | 53 |
+| `crates/snipdeck-app/tests/main_window.rs` | 52 |
 | `crates/snipdeck-app/tests/master_password.rs` | 92 |
 | `crates/snipdeck-app/tests/menu_form_texts.rs` | 3 |
 | `crates/snipdeck-app/tests/name_texts.rs` | 4 |
