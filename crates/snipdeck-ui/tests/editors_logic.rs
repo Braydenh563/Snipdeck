@@ -1625,7 +1625,7 @@ ui_tests! {
 
     fn backups_to_keep_steps_by_one_between_one_and_sixty() {
         let (ui, log) = settings();
-        let spin = find(&ui, "Backups to keep", AccessibleRole::Spinbox);
+        let spin = find(&ui, "Daily backups to keep", AccessibleRole::Spinbox);
         assert_eq!(spin.accessible_value().as_deref(), Some("7"));
         assert_eq!(spin.accessible_value_minimum(), Some(1.0));
         assert_eq!(spin.accessible_value_maximum(), Some(60.0));

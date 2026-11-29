@@ -1186,6 +1186,31 @@ fn backups_to_keep_is_what_the_prune_keeps() {
 }
 
 #[test]
+fn every_backup_row_says_why_it_is_kept_and_the_rows_match_the_policy() {
+    on_ui_thread(|| {
+        let r = rig();
+        let folder = r.dir.path().join("backups");
+        std::fs::create_dir_all(&folder).unwrap();
+        // A file for every day from 1 Sep to 16 Oct 2026 (the frozen "today" is the 17th).
+        let mut day = jiff::civil::date(2026, 9, 1);
+        while day <= jiff::civil::date(2026, 10, 16) {
+            std::fs::write(folder.join(snipdeck_portable::backup::file_name(day)), b"x").unwrap();
+            day = day.tomorrow().unwrap();
+        }
+        r.ui.invoke_backups_keep_chosen(3);
+        let kinds: Vec<i32> = (0..r.ui.get_backups().row_count())
+            .map(|i| r.ui.get_backups().row_data(i).unwrap().kind)
+            .collect();
+        // Nothing is shown that the policy would delete, and the newest `keep` are Daily.
+        assert!(kinds.iter().all(|k| *k != 0), "{kinds:?}");
+        assert_eq!(kinds.iter().filter(|k| **k == 1).count(), 3, "{kinds:?}");
+        assert_eq!(&kinds[..3], &[1, 1, 1]);
+        assert!(kinds.contains(&2), "a weekly copy is shown: {kinds:?}");
+        assert!(kinds.contains(&3), "a monthly copy is shown: {kinds:?}");
+    });
+}
+
+#[test]
 fn the_reduce_motion_switch_turns_animation_off_in_the_page_itself() {
     on_ui_thread(|| {
         let r = rig();

@@ -561,6 +561,17 @@ pub fn with_program(apps: &[String], typed: &str) -> Result<Vec<String>, Program
     Ok(next)
 }
 
+/// A backup row's tag as the page takes it: 0 none, 1 daily, 2 weekly, 3 monthly, 4 manual.
+fn kind_code(kind: Option<backup::Kind>) -> i32 {
+    match kind {
+        None => 0,
+        Some(backup::Kind::Daily) => 1,
+        Some(backup::Kind::Weekly) => 2,
+        Some(backup::Kind::Monthly) => 3,
+        Some(backup::Kind::Manual) => 4,
+    }
+}
+
 /// A size for a list: "812 B", "34 KB", "1.4 MB".
 #[must_use]
 pub fn human_size(bytes: u64) -> String {
@@ -767,6 +778,8 @@ enum RowNote {
 struct BackupLine {
     date: String,
     size: String,
+    /// Why it is kept: 0 none, 1 daily, 2 weekly, 3 monthly, 4 manual.
+    kind: i32,
 }
 
 /// An import waiting for the user's answer: what was chosen and what a dry run said about it.
@@ -927,8 +940,11 @@ struct PageState {
     paste_rule_error: String,
     no_history_error: String,
     backups: Vec<BackupFile>,
-    /// The newest readable backup's item count (read from its manifest), when there is one.
-    last_backup_items: Option<usize>,
+    /// Why each of `backups` is kept (same order).
+    backup_kinds: Vec<Option<backup::Kind>>,
+    /// The newest readable backup and its item count (read from its manifest), when there is one:
+    /// the "last backup" line's date, size and count all come from this one file.
+    last_backup: Option<(BackupFile, usize)>,
     /// How many older backups the last change of "keep" deleted.
     backups_removed: usize,
     import: Option<PendingImport>,
@@ -1204,9 +1220,11 @@ where
         backups: state
             .backups
             .iter()
-            .map(|b| BackupLine {
+            .enumerate()
+            .map(|(i, b)| BackupLine {
                 date: b.date.to_string(),
                 size: human_size(b.bytes),
+                kind: kind_code(state.backup_kinds.get(i).copied().flatten()),
             })
             .collect(),
         last_backup: state
@@ -1215,11 +1233,15 @@ where
             .map(|b| b.date.to_string())
             .unwrap_or_default(),
         last_backup_size: state
-            .backups
-            .first()
-            .map(|b| human_size(b.bytes))
+            .last_backup
+            .as_ref()
+            .map(|(b, _)| human_size(b.bytes))
+            .or_else(|| state.backups.first().map(|b| human_size(b.bytes)))
             .unwrap_or_default(),
-        last_backup_items: state.last_backup_items.map_or(-1, to_i32),
+        last_backup_items: state
+            .last_backup
+            .as_ref()
+            .map_or(-1, |(_, items)| to_i32(*items)),
         backup_folder: backup_folder.display().to_string(),
         backup_folder_default: controller.settings().backup_folder.is_empty(),
         backup_folder_network: risks.contains(&snipdeck_portable::FolderRisk::Network),
@@ -1371,15 +1393,23 @@ where
         } else {
             Vec::new()
         };
-        // The newest file that opens: its item count is the "last backup" line's, and a cut-off
-        // newest file never stands for a good one.
-        let items = (!found.is_empty())
+        // The newest file that opens: its size and item count are the "last backup" line's, and
+        // a cut-off newest file never stands for a good one.
+        let last = (!found.is_empty())
             .then(|| backup::newest_readable(&folder).ok().flatten())
             .flatten()
-            .map(|(_, summary)| summary.items);
+            .map(|(file, summary)| (file, summary.items));
+        let (keep, today) = {
+            let ctl = self.controller.borrow();
+            (
+                usize::try_from(ctl.settings().backups_keep).unwrap_or(backup::DEFAULT_KEEP),
+                ctl.today(),
+            )
+        };
         let mut state = self.state.borrow_mut();
+        state.backup_kinds = backup::kinds(&found, keep, today);
         state.backups = found;
-        state.last_backup_items = items;
+        state.last_backup = last;
     }
 
     /// A toast tick: draws only if the toast differs from the one the window shows.
@@ -2651,6 +2681,7 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
         window.set_backups(model(view.backups.iter().map(|b| ui::BackupRow {
             date: b.date.as_str().into(),
             size: b.size.as_str().into(),
+            kind: b.kind,
         })));
     }
     if differs(&|p| p.import == view.import) {
