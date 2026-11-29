@@ -741,6 +741,9 @@ export component MainWindow inherits Window {
     property <int> nav-cursor: 0;
     property <bool> item-menu-open: false;
     property <length> item-menu-x: 0px;
+    // The bar at the bottom opens its chooser upward: `item-menu-y` is then the chooser's bottom edge (the button's top less a gap).
+    property <bool> menu-above: false;
+    property <bool> chooser-above: false;
     property <length> item-menu-y: 0px;
     property <int> item-menu-index: 0;
     property <bool> nav-menu-open: false;
@@ -1087,6 +1090,8 @@ export component MainWindow inherits Window {
         // The chooser is `240px * text-scale` wide: clamp with its real size, so it never leaves the window (MAIN-5).
         root.chooser-x = max(0px, min(root.item-menu-x, root.width - root.chooser-w));
         root.chooser-y = max(0px, min(root.item-menu-y, root.height - 300px * root.text-scale));
+        root.chooser-above = root.menu-above;
+        root.menu-above = false;
         root.chooser-open = true;
     }
 
@@ -3159,7 +3164,8 @@ export component MainWindow inherits Window {
                             y: (parent.height - self.height) / 2;
                             clicked => {
                                 root.item-menu-x = self.absolute-position.x;
-                                root.item-menu-y = self.absolute-position.y + self.height;
+                                root.item-menu-y = self.absolute-position.y - Space.s1;
+                                root.menu-above = true;
                                 root.act(ItemAction.move, root.cur);
                             }
                         }
@@ -3170,7 +3176,8 @@ export component MainWindow inherits Window {
                             y: (parent.height - self.height) / 2;
                             clicked => {
                                 root.item-menu-x = self.absolute-position.x;
-                                root.item-menu-y = self.absolute-position.y + self.height;
+                                root.item-menu-y = self.absolute-position.y - Space.s1;
+                                root.menu-above = true;
                                 root.act(ItemAction.tag, root.cur);
                             }
                         }
@@ -3640,7 +3647,7 @@ export component MainWindow inherits Window {
         // At a large text scale the chooser is wider than the room right of its anchor: it slides left, and is never
         // wider than the window.
         x: max(0px, min(root.chooser-x, root.width - self.width));
-        y: root.chooser-y;
+        y: root.chooser-above ? max(0px, min(root.item-menu-y - self.height, root.height - self.height)) : root.chooser-y;
         width: root.chooser-w;
         multi: root.chooser-tags;
         entries: root.chooser-nest ? root.nest-choices : root.chooser-paste ? (root.chooser-colour ? root.colour-choices : root.paste-choices) : root.chooser-filter ? root.filter-tag-choices : root.chooser-tags ? root.tag-choices : root.move-choices;
