@@ -22,9 +22,7 @@ const HC_HIGHLIGHT: [u8; 3] = [0x1A, 0xEB, 0xFF];
 
 fn probe(hc: bool) -> Frame {
     let h = Harness::new(Blind1Probe::new, 360, 220);
-    h.component
-        .global::<SystemLook<'_>>()
-        .set_high_contrast(hc);
+    h.component.global::<SystemLook<'_>>().set_high_contrast(hc);
     h.advance(Duration::from_millis(300));
     h.render_settled()
 }
@@ -91,7 +89,11 @@ fn hc_the_search_match_is_highlight_text_on_the_highlight() {
 #[test]
 fn hc_a_toggled_on_buttons_glyph_is_visible_on_the_highlight() {
     let frame = probe(true);
-    assert_eq!(frame.pixel(19, 75), HC_HIGHLIGHT, "the on button is filled with the highlight");
+    assert_eq!(
+        frame.pixel(19, 75),
+        HC_HIGHLIGHT,
+        "the on button is filled with the highlight"
+    );
     assert!(
         best_contrast(&frame, (20, 40), (76, 96), HC_HIGHLIGHT) >= 4.5,
         "the glyph is highlight text on it, not highlight on highlight (1.01:1)"
@@ -120,14 +122,22 @@ fn a_squeezed_buttons_label_stays_inside_its_border() {
     let h = Harness::new(Blind1Probe::new, 360, 220);
     h.advance(Duration::from_millis(50));
     let squeezed = h.component.get_squeezed_w();
-    assert!(squeezed < 100.0, "the probe row must squeeze the button: {squeezed}px");
+    assert!(
+        squeezed < 100.0,
+        "the probe row must squeeze the button: {squeezed}px"
+    );
     let frame = h.render_settled();
     let empty = frame.pixel(300, 204);
     let past: Vec<(u32, u32)> = (squeezed.ceil() as u32 + 1..200)
         .flat_map(|x| (192..216).map(move |y| (x, y)))
         .filter(|&(x, y)| frame.pixel(x, y) != empty)
         .collect();
-    assert_eq!(past.len(), 0, "drawn past the {squeezed}px button: {:?}", past.first());
+    assert_eq!(
+        past.len(),
+        0,
+        "drawn past the {squeezed}px button: {:?}",
+        past.first()
+    );
 }
 
 /// M10: at text size 225 % a Main-window search result's "Board · List" line ran 45px past its row, under the next row.
@@ -136,9 +146,7 @@ fn a_squeezed_buttons_label_stays_inside_its_border() {
 fn a_search_results_where_line_stays_inside_its_row_at_every_text_size() {
     for scale in [1.0_f32, 1.5, 2.25] {
         let h = Harness::new(snipdeck_ui::Blind1RowProbe::new, 600, 400);
-        h.component
-            .global::<SystemLook<'_>>()
-            .set_text_scale(scale);
+        h.component.global::<SystemLook<'_>>().set_text_scale(scale);
         h.advance(Duration::from_millis(50));
         let row_h = h.component.get_row_h();
         let labels = i_slint_backend_testing::ElementQuery::from_root(&h.component)
@@ -176,4 +184,86 @@ fn the_title_match_starts_at_the_titles_first_letter() {
         mark <= glyph && glyph - mark <= 3,
         "the mark starts at {mark}, the title's first letter at {glyph}"
     );
+}
+
+/// H11: with the Settings search on "erase" and the erase confirmation open, the page's Help button was drawn over
+/// "Erase everything". Help sits below the confirmation's buttons, with or without a search, wide or narrow.
+#[test]
+fn settings_help_stays_below_the_erase_confirmation() {
+    use snipdeck_ui::{SettingsFilter, SettingsPage};
+    let find = |ui: &SettingsPage, label: &'static str| {
+        let hits = i_slint_backend_testing::ElementQuery::from_root(ui)
+            .match_descendants()
+            .match_predicate(move |e| e.accessible_label().is_some_and(|l| l == label))
+            .find_all();
+        assert_ne!(hits.len(), 0, "{label} is on the page");
+        let e = &hits[0];
+        (
+            e.absolute_position().y,
+            e.absolute_position().y + e.size().height,
+        )
+    };
+    let mut problems = Vec::new();
+    for (query, width) in [("erase", 1200), ("erase", 640), ("", 1200), ("", 640)] {
+        let h = Harness::new(SettingsPage::new, width, 6000);
+        h.component
+            .global::<SettingsFilter<'_>>()
+            .on_matches(|text, query| text.to_lowercase().contains(&query.to_lowercase()));
+        h.component
+            .global::<SettingsFilter<'_>>()
+            .set_query(query.into());
+        h.component.set_has_data_folder(true);
+        h.component.set_erase_open(true);
+        h.advance(Duration::from_millis(300));
+        let _ = h.render_settled();
+        let (_, erase_bottom) = find(&h.component, "Erase everything");
+        let (help_top, _) = find(&h.component, "Open the user guide (F1)");
+        if help_top < erase_bottom {
+            problems.push(format!(
+                "query {query:?} at {width}: Help starts at {help_top}, above the end of Erase everything at {erase_bottom}"
+            ));
+        }
+    }
+    assert_eq!(problems.len(), 0, "{}", problems.join("\n"));
+}
+
+/// L3: the Panel's board button showed "My sni…" with free room beside it. When the name is cut, the button reaches
+/// the next control; with room to spare the whole name shows.
+#[test]
+fn the_panel_board_name_is_cut_only_when_there_is_no_room() {
+    use snipdeck_ui::PanelWindow;
+    let rect = |ui: &PanelWindow, label: &'static str| {
+        let hits = i_slint_backend_testing::ElementQuery::from_root(ui)
+            .match_descendants()
+            .match_predicate(move |e| e.accessible_label().is_some_and(|l| l == label))
+            .find_all();
+        assert_ne!(hits.len(), 0, "{label} is in the Panel");
+        let (p, s) = (hits[0].absolute_position(), hits[0].size());
+        (p.x, p.x + s.width)
+    };
+    let natural = |scale: f32| {
+        let h = Harness::new(PanelWindow::new, 900, 600);
+        h.component.global::<SystemLook<'_>>().set_text_scale(scale);
+        h.component.set_board_name("My snippets".into());
+        let _ = h.render_settled();
+        let (l, r) = rect(&h.component, "Board: My snippets");
+        r - l
+    };
+    for scale in [1.0_f32, 1.5, 2.25] {
+        let full = natural(scale);
+        for width in [300, 320, 340, 360, 400] {
+            let h = Harness::new(PanelWindow::new, width, 600);
+            h.component.global::<SystemLook<'_>>().set_text_scale(scale);
+            h.component.set_board_name("My snippets".into());
+            let _ = h.render_settled();
+            let (left, right) = rect(&h.component, "Board: My snippets");
+            let (next, _) = rect(&h.component, "Search (Ctrl+F)");
+            let room = next - right;
+            assert!(
+                right - left >= full - 0.5 || room <= 4.0,
+                "at {width}px, text {scale}: the board button is {} of {full}px with {room}px free beside it",
+                right - left
+            );
+        }
+    }
 }
