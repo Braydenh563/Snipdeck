@@ -91,8 +91,8 @@ fi
 # No tracked path component may start with "-": such a name breaks rm, cat and git add without "--" (PLATFORM-38).
 no_dash_names() { local bad; bad="$(git ls-files | grep -E '(^|/)-')"; [ -z "$bad" ] || { echo "tracked names starting with '-':"; echo "$bad"; return 1; }; }
 step dash-names no_dash_names
-# The non-cargo checks live in one file that CI runs too (the "scripts" job).
-step checks bash scripts/checks.sh
+# The non-cargo checks live in one file that CI runs too (the "scripts" job); with --staged they run on the index copy.
+step checks bash "$TARGET/scripts/checks.sh"
 echo "ran: ${ran[*]:-none}"
 echo "failed: ${failed[*]:-none}"
 echo "skipped: ${skipped[*]:-none}"
