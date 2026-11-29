@@ -59,6 +59,11 @@ mod tests {
             "OFL for the IBM Plex fonts"
         );
         assert!(text.contains("IBM Corp."));
+        assert!(
+            text.contains("The Noto Project Authors")
+                && text.contains("Reserved Font Name 'Source'"),
+            "OFL notices of the Noto fonts the symbols font is built from"
+        );
         assert!(text.contains("Microsoft Fluent Emoji") && text.contains("Phosphor"));
         assert!(text.contains("Unicode License v3"));
         assert!(text.contains("## Rust crates (including Slint)"));
