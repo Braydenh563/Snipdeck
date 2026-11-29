@@ -1501,8 +1501,12 @@ ui_tests! {
         find(&ui, "No items yet", AccessibleRole::Text);
         find(&ui, "Save what you paste often.", AccessibleRole::Text);
         // One centred group: the actions share one width and one centre line, whatever shortcut caps they carry.
-        let new_item = find(&ui, "New item", AccessibleRole::Button);
         let save = find(&ui, "Save from clipboard", AccessibleRole::Button);
+        // The toolbar has a New item button too: the empty state's is the one just above "Save from clipboard".
+        let new_item = all(&ui, "New item", AccessibleRole::Button)
+            .into_iter()
+            .find(|b| b.absolute_position().y < save.absolute_position().y && (b.absolute_position().x - save.absolute_position().x).abs() < 0.5)
+            .expect("the primary New item above the text actions");
         let import = find(&ui, "Import…", AccessibleRole::Button);
         let centre = |e: &ElementHandle| e.absolute_position().x + e.size().width / 2.0;
         assert!((save.size().width - import.size().width).abs() < 0.5, "equal widths: {} vs {}", save.size().width, import.size().width);

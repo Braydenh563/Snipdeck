@@ -20,6 +20,8 @@ component EmptyAction inherits Rectangle {
     in property <length> h: max(28px, Type.line-base + Space.s2);
     callback clicked();
     height: root.h;
+    // Never narrower than its label (a large text size or a long translation), so the column grows rather than clip it.
+    min-width: btn.preferred-width;
     btn := Button {
         x: 0px;
         width: parent.width;
@@ -57,8 +59,8 @@ export component EmptyState inherits VerticalLayout {
     out property <length> button-w: 260px;
     property <length> primary-h: max(36px, Type.line-base + Space.s4);
 
-    padding-left: Space.s6;
-    padding-right: Space.s6;
+    padding-left: Space.s4;
+    padding-right: Space.s4;
     padding-top: Space.s6;
     padding-bottom: Space.s12;
     spacing: Space.s6;
@@ -118,7 +120,6 @@ export component EmptyState inherits VerticalLayout {
         VerticalLayout {
             spacing: Space.s2;
             preferred-width: root.button-w;
-            min-width: 0px;
             if root.action-text != "": EmptyAction {
                 h: root.primary-h;
                 text: root.action-text;

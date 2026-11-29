@@ -2735,7 +2735,8 @@ export component PanelWindow inherits Window {
                             : root.searching ? @tr("Searched every board and list.")
                             : @tr("Copy something, then save it here.");
                         action-text: root.no-lists ? @tr("New list") : root.searching ? @tr("Create “{}”", root.query) : @tr("New item");
-                        action-add: true;
+                        // No "+" on "New list": it would not fit the narrow Panel at a large text size.
+                        action-add: !root.no-lists;
                         caption: root.searching && !root.no-lists ? @tr("Adds a text item to {}", root.add-list-name) : "";
                         secondary-text: root.no-lists ? "" : root.searching ? @tr("Clear search") : @tr("Save from clipboard");
                         hint-keys: !root.no-lists && !root.searching ? ["Ctrl", "N"] : [];
