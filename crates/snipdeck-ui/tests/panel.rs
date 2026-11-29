@@ -1646,7 +1646,11 @@ fn hc_the_open_tab_is_underlined_in_window_text() {
     let found = (60..120u32).any(|y| {
         let (mut best, mut run) = (0, 0);
         for x in 0..420 {
-            run = if f.pixel(x, y) == [0xFF, 0xFF, 0xFF] { run + 1 } else { 0 };
+            run = if f.pixel(x, y) == [0xFF, 0xFF, 0xFF] {
+                run + 1
+            } else {
+                0
+            };
             best = best.max(run);
         }
         (80..=100).contains(&best)

@@ -1167,12 +1167,12 @@ main_clear_filter | crates/snipdeck-app/src/controller/main_ctl.rs:535
 main_set_view | crates/snipdeck-app/src/controller/main_ctl.rs:544
 set_row_density | crates/snipdeck-app/src/controller/main_ctl.rs:553
 main_select | crates/snipdeck-app/src/controller/main_ctl.rs:559
-main_select_all | crates/snipdeck-app/src/controller/main_ctl.rs:565
-main_clear_selection | crates/snipdeck-app/src/controller/main_ctl.rs:571
-main_reveal | crates/snipdeck-app/src/controller/main_ctl.rs:577
-neutral_toast | crates/snipdeck-app/src/controller/main_ctl.rs:595
-impl Controller<snipdeck_store::Store, C, K, T> | crates/snipdeck-app/src/controller/main_ctl.rs:602
-sweep_blobs | crates/snipdeck-app/src/controller/main_ctl.rs:614
+main_select_all | crates/snipdeck-app/src/controller/main_ctl.rs:566
+main_clear_selection | crates/snipdeck-app/src/controller/main_ctl.rs:572
+main_reveal | crates/snipdeck-app/src/controller/main_ctl.rs:578
+neutral_toast | crates/snipdeck-app/src/controller/main_ctl.rs:596
+impl Controller<snipdeck_store::Store, C, K, T> | crates/snipdeck-app/src/controller/main_ctl.rs:603
+sweep_blobs | crates/snipdeck-app/src/controller/main_ctl.rs:615
 
 ### crates/snipdeck-app/src/controller/main_ctl/boards.rs
 
@@ -10610,6 +10610,19 @@ attr | scripts/msix_manifest.py:35
 fill | scripts/msix_manifest.py:40
 main | scripts/msix_manifest.py:72
 
+### scripts/promo_video.py
+
+font | scripts/promo_video.py:55
+background | scripts/promo_video.py:66
+shadowed | scripts/promo_video.py:72
+fit | scripts/promo_video.py:88
+still_frame | scripts/promo_video.py:94
+end_card | scripts/promo_video.py:110
+render_shots | scripts/promo_video.py:120
+load | scripts/promo_video.py:131
+encode | scripts/promo_video.py:140
+main | scripts/promo_video.py:153
+
 ### scripts/readme_shots.py
 
 rounded | scripts/readme_shots.py:44
@@ -11371,13 +11384,13 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/list_nav_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/locale_fit.rs` | 1 |
 | `crates/snipdeck-ui/tests/main_fit.rs` | 2 |
-| `crates/snipdeck-ui/tests/main_window.rs` | 33 |
+| `crates/snipdeck-ui/tests/main_window.rs` | 35 |
 | `crates/snipdeck-ui/tests/main_window_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/month_grid.rs` | 5 |
 | `crates/snipdeck-ui/tests/month_grid_logic.rs` | 3 |
 | `crates/snipdeck-ui/tests/no_paid_tier_strings.rs` | 2 |
 | `crates/snipdeck-ui/tests/onboarding_fit.rs` | 2 |
-| `crates/snipdeck-ui/tests/panel.rs` | 61 |
+| `crates/snipdeck-ui/tests/panel.rs` | 62 |
 | `crates/snipdeck-ui/tests/panel_logic.rs` | 3 |
 | `crates/snipdeck-ui/tests/password_copy_logic.rs` | 6 |
 | `crates/snipdeck-ui/tests/picker.rs` | 16 |

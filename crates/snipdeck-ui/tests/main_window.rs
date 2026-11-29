@@ -288,14 +288,20 @@ fn hc_the_chosen_view_button_keeps_its_glyph_on_the_highlight() {
         .expect("the Compact view button");
     let (p, s) = (e.absolute_position(), e.size());
     let (x0, y0) = (p.x.round() as u32 + 3, p.y.round() as u32 + 3);
-    let (x1, y1) = (x0 + s.width.round() as u32 - 6, y0 + s.height.round() as u32 - 6);
+    let (x1, y1) = (
+        x0 + s.width.round() as u32 - 6,
+        y0 + s.height.round() as u32 - 6,
+    );
     let drawn = (y0..y1).any(|y| {
         (x0..x1).any(|x| {
             let px = frame.pixel(x, y);
             (0..3).any(|c| px[c].abs_diff(HC_HIGHLIGHT[c]) >= 48)
         })
     });
-    assert!(drawn, "the chosen view button's glyph is invisible on the highlight");
+    assert!(
+        drawn,
+        "the chosen view button's glyph is invisible on the highlight"
+    );
 }
 
 // ---- Measurements ----------------------------------------------------------------------------
@@ -909,11 +915,18 @@ fn hc_the_palette_current_row_is_ringed() {
             .set_high_contrast(true);
         let f = render(&h);
         (0..SIZE.1)
-            .map(|y| (0..SIZE.0).filter(|&x| f.pixel(x, y) == HC_HIGHLIGHT).count())
+            .map(|y| {
+                (0..SIZE.0)
+                    .filter(|&x| f.pixel(x, y) == HC_HIGHLIGHT)
+                    .count()
+            })
             .sum::<usize>()
     };
     let (with, without) = (count(rows), count(Vec::new()));
-    assert!(with > without + 1000, "no highlight ring on the current palette row: {with} vs {without}");
+    assert!(
+        with > without + 1000,
+        "no highlight ring on the current palette row: {with} vs {without}"
+    );
 }
 
 #[test]
