@@ -2140,7 +2140,10 @@ where
             if let ArchiveEnd::Exported(Some(file)) = end
                 && let Some(parent) = file.parent()
             {
-                this.open_folder(parent);
+                // A file manager that will not open must not replace the "Saved" message: the file is there.
+                if let Err(error) = this.host.open_folder(parent) {
+                    crate::trace!("open folder after export: {error}");
+                }
             }
             redraw_all();
         });

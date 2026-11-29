@@ -120,3 +120,30 @@ fn next_and_skip_do_nothing_harmful_when_no_tour_runs() {
     assert_eq!(ctl.tour_step(), None);
     assert!(!ctl.settings().onboarded);
 }
+
+/// The tour shows the Recent choice (default No). Leaving it, by Next to the end or by Skip, is the
+/// answer, so the Panel does not ask the same question again on its first click (blind test H8).
+#[test]
+fn leaving_the_tour_answers_the_recent_question() {
+    for skip in [false, true] {
+        let mut ctl = first_run(Settings::new_install());
+        ctl.show_welcome_tour();
+        assert!(!ctl.recent_question_due(), "the tour asks it, so the Panel does not");
+        if skip {
+            ctl.tour_skip();
+        } else {
+            for _ in 0..TourStep::ALL.len() {
+                ctl.tour_next();
+            }
+        }
+        assert_eq!(ctl.tour_step(), None);
+        assert!(!ctl.recent_enabled(), "left on No, nothing is kept");
+        assert!(!ctl.recent_question_due(), "and the question is not asked again");
+    }
+    // A Yes given in the tour stays Yes.
+    let mut ctl = first_run(Settings::new_install());
+    ctl.show_welcome_tour();
+    ctl.set_recent_history(true);
+    ctl.tour_skip();
+    assert!(ctl.recent_enabled());
+}
