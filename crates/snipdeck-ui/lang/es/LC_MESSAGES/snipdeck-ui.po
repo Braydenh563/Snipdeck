@@ -52,6 +52,12 @@ msgstr "Un panel que se mostró con un atajo o desde la bandeja se oculta tras p
 msgid "A board is a set of lists, one for each part of your work. A list holds your snippets."
 msgstr "Un tablero es un conjunto de listas, una para cada parte de tu trabajo. Una lista guarda tus fragmentos."
 
+msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies."
+msgstr "Un clic en un fragmento del Panel lo pega en la aplicación donde estabas, o lo copia si no hay ninguna. Con doble clic, un clic solo selecciona y dos clics lo usan. Con «solo pegar», un clic sin aplicación donde pegar solo selecciona. Shift+clic siempre copia."
+
+msgid "A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several."
+msgstr "Un clic selecciona un fragmento y un doble clic lo usa. Elige clic simple para usarlo con un solo clic. Shift+clic y Ctrl+clic siguen seleccionando varios."
+
 msgid "A docked Panel opens at its edge. Set Dock to Floating to choose where it opens."
 msgstr "Un panel acoplado se abre en su borde. Pon Acoplar a en Flotante para elegir dónde se abre."
 
@@ -621,6 +627,12 @@ msgstr "Clic o Enter selecciona · Esc cancela · las flechas mueven"
 msgid "Click pastes into {} · Shift+click copies"
 msgstr "Clic pega en {} · Shift+clic copia"
 
+msgid "Clicking an item"
+msgstr "Clic en un fragmento"
+
+msgid "Clicking an item in the Main window"
+msgstr "Clic en un fragmento de la ventana principal"
+
 msgid "Clip {}"
 msgstr "Clip {}"
 
@@ -1140,6 +1152,9 @@ msgstr "Descartar"
 msgid "Ditto"
 msgstr "Ditto"
 
+msgid "Do nothing"
+msgstr "No hacer nada"
+
 msgid "Dock to"
 msgstr "Acoplar a"
 
@@ -1166,6 +1181,9 @@ msgstr "Acoplado a la derecha"
 
 msgid "Done"
 msgstr "Listo"
+
+msgid "Double click uses it"
+msgstr "El doble clic lo usa"
 
 msgid "Double-click opens the Main window"
 msgstr "El doble clic abre la ventana principal"
@@ -2000,6 +2018,9 @@ msgstr "¿Combinar con «{}»?"
 msgid "Merged the tag “{}” into “{}”"
 msgstr "Etiqueta «{}» combinada con «{}»"
 
+msgid "Middle-click"
+msgstr "Clic central"
+
 msgid "Minutes before the library locks"
 msgstr "Minutos antes de que se bloquee la biblioteca"
 
@@ -2487,6 +2508,9 @@ msgstr "Abrir en el visor (Espacio)"
 msgid "Open it"
 msgstr "Abrirlo"
 
+msgid "Open it to edit"
+msgstr "Abrir para editar"
+
 msgid "Open log"
 msgstr "Abrir registro"
 
@@ -2822,6 +2846,9 @@ msgstr "Fijar"
 
 msgid "Pin an item from the Panel to find it here."
 msgstr "Fija un fragmento desde el panel para encontrarlo aquí."
+
+msgid "Pin or unpin it"
+msgstr "Fijar o desfijar"
 
 msgid "Pin or unpin the item"
 msgstr "Fija o desfija el fragmento"
@@ -3479,6 +3506,12 @@ msgstr "Se muestran los primeros {}"
 
 msgid "Sidebar width"
 msgstr "Ancho de la barra lateral"
+
+msgid "Single click pastes only"
+msgstr "El clic simple solo pega"
+
+msgid "Single click uses it"
+msgstr "El clic simple lo usa"
 
 msgid "Skip"
 msgstr "Omitir"
@@ -4384,11 +4417,17 @@ msgstr "Te damos la bienvenida a Snipdeck"
 msgid "Welcome tour"
 msgstr "Recorrido de bienvenida"
 
+msgid "What Enter does on the selected Panel item. Shift+Enter always copies."
+msgstr "Lo que hace Enter en el fragmento seleccionado del Panel. Shift+Enter siempre copia."
+
 msgid "What Snipdeck can do, with a picture and a button to try each one. You can open them again from Help."
 msgstr "Lo que puede hacer Snipdeck, con una imagen y un botón para probar cada cosa. Puedes volver a abrirlos desde Ayuda."
 
 msgid "What a click on the Snipdeck icon in the tray opens. The tray menu still has both."
 msgstr "Qué se abre al hacer clic en el icono de Snipdeck de la bandeja. El menú de la bandeja sigue ofreciendo ambos."
+
+msgid "What a middle click on a Panel item does."
+msgstr "Lo que hace un clic central en un fragmento del Panel."
 
 msgid "What a translucent colour is judged over"
 msgstr "Sobre qué se juzga un color translúcido"

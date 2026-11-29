@@ -259,6 +259,15 @@ export component ItemCard inherits Rectangle {
     in property <string> row-tip;
 
     callback use();
+    // `route-clicks` (the Panel): a plain left click, a middle click and a double click leave as these instead of `use`,
+    // so the host's click settings decide what they do. Enter, the screen reader's default action and Shift or Alt
+    // click keep `use`, `copy` and `use-plain`.
+    in property <bool> route-clicks: false;
+    // With `route-clicks`: which gesture plays the pulled feedback (the one the settings act on).
+    in property <bool> pull-on-click: true;
+    in property <bool> pull-on-double: false;
+    callback clicked();
+    callback middle-clicked();
     callback copy();
     // Alt+click: paste as plain text (SPEC 5.1a). Only fires where `plain-click` is on (the Panel and the Picker).
     callback use-plain();
@@ -854,6 +863,9 @@ export component ItemCard inherits Rectangle {
                 root.pull();
                 root.use();
             } else {
+                if (root.route-clicks && root.pull-on-double) {
+                    root.pull();
+                }
                 root.double-clicked();
             }
         }
@@ -877,16 +889,24 @@ export component ItemCard inherits Rectangle {
                         if (root.pick-mode || (root.modifier-picks && (event.modifiers.control || event.modifiers.meta))) {
                             root.picked(event.modifiers.shift, event.modifiers.control || event.modifiers.meta);
                         } else {
-                            root.pull();
+                            if (!root.route-clicks || root.pull-on-click || event.modifiers.shift || (root.plain-click && event.modifiers.alt)) {
+                                root.pull();
+                            }
                             if (event.modifiers.shift) {
                                 root.copy();
                             } else if (root.plain-click && event.modifiers.alt) {
                                 root.use-plain();
+                            } else if (root.route-clicks) {
+                                root.clicked();
                             } else {
                                 root.use();
                             }
                         }
                     }
+                }
+            } else if (event.button == PointerEventButton.middle && event.kind == PointerEventKind.up && root.route-clicks) {
+                if (touch.mouse-x >= 0 && touch.mouse-x <= touch.width && touch.mouse-y >= 0 && touch.mouse-y <= touch.height) {
+                    root.middle-clicked();
                 }
             } else if (event.button == PointerEventButton.right && event.kind == PointerEventKind.up) {
                 root.context-menu-requested(touch.mouse-x, touch.mouse-y);
