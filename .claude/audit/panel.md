@@ -1,159 +1,194 @@
-# Deep audit: panel (Panel, docking, Picker, command palette, paste-into-target, typing expansion)
+# Panel audit 3 (snapshot 9168f077)
 
-Head audited: `origin/claude/compassionate-pascal-pod8ux` at `2d8ec99f` (detached, tooltip and scroll work merged).
-Agent: `panel`. Read-only: nothing committed, the probe test (`crates/snipdeck-app/tests/probe_panel.rs`) is deleted.
-`run` = measured in the Slint test harness or a Rust probe on Linux. `code` = read only. Nothing here was run on
-Windows: every Windows-only path is `code` and is listed again in section 3.
+## Scope and method (files read, what was not verified)
 
-**Nothing was driven.** A probe (`probe_panel.rs`: palette top hits for 59 queries, Ctrl+Z in the Symbols search, element boxes at three sizes and three text scales, the lists-in-menu header, 10,000-item Panel load and Picker timings, footer names) was written and queued behind the shared cargo lock. Its first build failed on two probe-side compile errors (a stray `#[test]` and a missing `slint::Global` import); by then free disk was 1.4 GB, under the 1.5 GB limit set for this audit, so cargo was stopped and the audit finished by reading. Every finding below is therefore `code`; the rows that most need a run say so, and section 3 lists them.
+- **Read in the snapshot** (line ranges, after grepping): `crates/snipdeck-ui/ui/panel.slint` (window header 196-208, properties 590-690, functions 930-1235, the whole key handler 1244-1720, frame strip 1960-1990, tab row 2120-2165, dock handle 3470-3487); `picker.slint` (150-200, 280-300, 355-560, 640-700); `components/command-palette.slint` (whole); `main_window.slint` (palette host 3676-3696, capture guard 1420-1436); `controller/panel.rs` (770-930); `controller/use_ctl.rs` (655-900); `controller/trigger_ctl.rs` (20-236, 370-457); `controller/commands_ctl.rs` (46-58); `usecase.rs` (86-100, 190-345); `snipdeck-platform/src/pipeline.rs` (poll, constants); `keys.rs` (75-100); `frame.rs` (clamp); `picker.rs` (scope, load, search); greps over `commands.rs`, `binding.rs`, `dock_ctl.rs`, `typing_worker.rs`, `windows/typing_hook.rs`, `windows/keyboard.rs`, `tip-host.slint`, `lists-menu.slint`, `pinned-strip.slint`, `quick-add.slint`, the Picker and palette tests.
+- **Run:** `python3 scripts/i18n.py check --strict` in the snapshot: exit 0. No cargo, no app.
+- **Earlier reports read:** the audit 1 panel report (45 findings, head 2d8ec99f), `final.md`, `final2.md`. The reports of `recent3`, `data` and `platform` were skimmed; nothing below repeats them.
+- **Open branches:** for every file a finding names, `git diff --stat 9168f077 origin/claude/<b>` was run for `dropdowns`, `template-help`, `boards-manage`, `boards-drag`, `ci-split`. The first four differ only by lacking the snapshot's last commits (the same 53 deleted lines in each); `ci-split` does not touch the files. `edge-polish` is an older tree (see recent3). None fixes a finding below. `claude/perf-lag` and `claude/symbols-math-runes`: not on remote, could not check.
+- **Not verified:**
+  - Nothing was run. Every finding is from reading code. No pixel, bounding box or screen reader was checked.
+  - Findings 1 and 2 depend on Slint behaviour (default Tab order; the key text for Alt+key on a non-US layout). The Slint source was not on this machine, so both are unconfirmed.
+  - Everything Windows-only: the typing hook, Backspace counts, `SendInput`, docking, minimum window sizes enforced by the OS.
+  - Not re-read: `dock.rs`, most of `dock_ctl.rs`, `panel_ctl.rs`, `panel_select.rs`, `recent_ctl.rs`, `picker_binding.rs`, `lists-menu.slint` beyond greps, the Symbols and Colours tabs, layout at 2.25x (no measurement possible).
 
-## 1. Coverage table
+## Earlier findings: status
 
-Status per file of the 74-file `panel` map (plus `components/tip-host.slint`, re-checked for the tooltip merge).
-"partial" says which part was read; the rest of that file is `not reached`.
+Audit 1 (PANEL-1 to PANEL-45):
 
-| file (under `crates/`) | status | how |
+| id / title | status | evidence |
 |---|---|---|
-| `snipdeck-app/src/commands.rs` (catalogue, `rank`, `entries`, `available`, `shortcut`) | checked | code |
-| `snipdeck-app/src/command_binding.rs` | checked | code |
-| `snipdeck-app/src/controller/commands_ctl.rs` (every `run_command` arm) | checked | code |
-| `snipdeck-ui/ui/command_texts.slint` (47 labels, synonyms) | checked | code |
-| `snipdeck-ui/ui/components/command-palette.slint` | checked | code |
-| `snipdeck-app/src/palette.rs` (list colours, not the command palette) | checked | code |
-| `snipdeck-ui/ui/panel.slint` (3,347 lines: properties, key handler, header, list rows, Recent, Symbols and Colours hosts, bulk bar, stack bar, footer, menus, dialogs, grips, dock handle, TipLayer) | checked (lines 1-31 and 100-3347; 32-99 not read) | code |
-| `snipdeck-ui/ui/picker.slint` | checked | code |
-| `snipdeck-ui/ui/components/tip-host.slint` (tooltip merge re-check) | checked | code |
-| `snipdeck-ui/ui/components/lists-menu.slint` | checked, partial (rows offered, Recent row) | code |
-| `snipdeck-ui/ui/components/board-switcher.slint` | checked, partial (labels) | code |
-| `snipdeck-ui/ui/components/tab.slint` | checked, partial (labels, roles) | code |
-| `snipdeck-ui/ui/components/pinned-strip.slint` | checked, partial (roles, keys) | code |
-| `snipdeck-ui/ui/components/quick-add.slint` | checked, partial (strings, keys) | code |
-| `snipdeck-ui/ui/components/dock-handle.slint` | checked, partial (role, label) | code |
-| `snipdeck-ui/ui/template_fill.slint` | checked, partial (strings, keys) | code |
-| `snipdeck-ui/ui/components/deck-edge.slint`, `edge-scroll.slint`, `suggest-dropdown.slint`, `ui/suggest_hint.slint`, `ui/template_texts.slint`, `ui/gallery/deck.slint` | not reached (time box; small or gallery-only files) | - |
-| `snipdeck-app/src/picker.rs` (`PickerModel`, scopes, `search`, `quick_use`) | checked | code |
-| `snipdeck-app/src/picker_binding.rs` | not reached (only the `dismissed` wiring was grepped) | - |
-| `snipdeck-app/src/panel.rs` (`PanelModel`) | partial: `footer`, `friendly_app_name`, the rest not reached | code |
-| `snipdeck-app/src/controller/panel.rs` | checked, partial (`APP_MENU`, `LIST_MENU`, item menu entries) | code |
-| `snipdeck-app/src/controller/panel_ctl.rs` | not reached (outline only) | - |
-| `snipdeck-app/src/controller/panel_select.rs` | not reached | - |
-| `snipdeck-app/src/controller/create_ctl.rs` | not reached (only the `looks_secret` call site) | - |
-| `snipdeck-app/src/binding.rs` (1,499 production lines) | not reached (call sites grepped only) | - |
-| `snipdeck-app/src/controller/use_ctl.rs` | checked, partial (first 620 lines: picker, fill, stack, paste next, erase) | code |
-| `snipdeck-app/src/controller/trigger_ctl.rs` | checked | code |
-| `snipdeck-app/src/typing_worker.rs` | checked | code |
-| `snipdeck-app/src/usecase.rs` | checked, partial (outline, errors) | code |
-| `snipdeck-app/src/paste_create.rs` | checked, partial (`kind_of_text`, `looks_secret`) | code |
-| `snipdeck-app/src/paste_next.rs`, `drop_read.rs`, `drop_batch.rs`, `suggest_hint.rs` | not reached (constants grepped) | - |
-| `snipdeck-app/src/dock.rs` | checked, partial (state machine, constants, `Drag::begin`: 330 of 534 lines) | code |
-| `snipdeck-app/src/controller/dock_ctl.rs` | checked, partial (`dock_event`, `dock_held`, `resize_goes_on`, `dock_tick`, `dock_tuck`, `after_use`); `drag_*`, `dock_to` not reached | code |
-| `snipdeck-app/src/frame.rs`, `placement.rs` | not reached (constants only: `MIN_HEIGHT` 240, `HANDLE_THICKNESS` 6) | - |
-| `snipdeck-platform/src/pipeline.rs`, `route.rs`, `typing.rs` | checked | code |
-| `snipdeck-platform/src/windows/keyboard.rs`, `typing_hook.rs`, `target.rs` | checked (Windows-only) | code |
-| `snipdeck-ui/src/layout.rs`, `selection.rs` | not reached | - |
-| `controller.rs` 1105-1200 (`on_target_changed`, `on_foreground_changed`, `hides_on_blur`) | checked | code |
-| Test files (`controller/tests/*.rs`, `dock_drag_tests.rs`, `tests/panel_window.rs`, `tests/picker_window.rs`, `tests/suggest_hint.rs`, `snipdeck-ui/tests/*`, fixtures: 22 files) | not reached as audit subjects (the rig of `panel_window.rs` was read and reused; the rest only for test boundaries) | - |
+| PANEL-1 palette: "trash" + Enter trashes the item | fixed | `commands.rs:267-295` (`destructive()` never wins a tie); test `:1008-1012`. |
+| PANEL-2 palette lacks commands | mostly fixed | Undo, Redo, NewBoard, Lock, Quit, UsePlain, Restore, DeleteForever, Import, Export, BackUpNow, EmptyTrash added (`commands.rs:116-138, 200-211`). Still none for dock or float, layout, typing expansion, pause Recent, sort, go to a board or list by name, move to list, paste stack. Info. |
+| PANEL-3 palette only in Main, wrong context | fixed (by passing the context) | `commands_ctl.rs:50-56` `ask_commands` arms `palette_armed` with the Panel's row. The palette still opens in Main. |
+| PANEL-4 toggle names, hidden unavailable commands | fixed | "Hide Panel" / "Show Panel", "Let Panel close" (`commands.rs:111, 468-470, 849`); unavailable rows stay, dimmed, with a reason (test `:1273`). |
+| PANEL-5 no fuzzy match, no Page/Home/End | fixed | `commands.rs:570-603` (`fuzzy`, folded); `command-palette.slint:197-218`. |
+| PANEL-6 palette JSON parsed per call | fixed | `palette.rs:14-15` `LazyLock`. |
+| PANEL-7 Ctrl+Z in Symbols search | fixed | `panel.slint:820, 1426-1430` `field-owns-edit-keys`. |
+| PANEL-8 Ctrl+F and Ctrl+N on Symbols and Colours | fixed | `panel.slint:1171-1184` (`search-ticks`), `:1411-1414`. |
+| PANEL-9 lists-in-menu: Symbols and Colours unreachable | fixed | `lists-menu.slint:20-26, 40`; `panel.slint:682`. |
+| PANEL-10 no Home/End, no Alt+1-9 or F2 on Recent | fixed | `panel.slint:1334-1341, 1466-1470, 1596`; `picker.slint:442-445`. |
+| PANEL-11 stale query after Symbols | fixed | `panel.slint:1007-1013` `leave-list-view`, called by both. |
+| PANEL-12 min and max width do not follow the text scale | partly open | Slint `min-width` now grows with the header (`panel.slint:204`). The Rust limits do not: finding 8. |
+| PANEL-13 paste sleeps on the UI thread | mostly fixed | Polled tail (`controller.rs:238-241`, `use_ctl.rs:740-760`, `pipeline.rs:242-278`). Residual: finding 5. |
+| PANEL-14 three target probes per foreground change | fixed | `controller.rs:1340-1341` "One probe for the whole event". |
+| PANEL-15 app names from file stems | fixed | `panel.rs:1611`, `snipdeck-platform/src/app_names.rs`. |
+| PANEL-16 no undo of an expansion | fixed, with two new defects | `trigger_ctl.rs:27-34, 406-457`. Findings 3 and 4. |
+| PANEL-17 silent skipped trigger | fixed | `trigger_ctl.rs:52-110` `SkipReason`, shown in Troubleshoot. |
+| PANEL-18 hook drops all injected keys | fixed | `typing_hook.rs:335` skips only `OWN_INPUT_TAG`; `keyboard.rs:131`. |
+| PANEL-19 dead keys and IME | partly fixed | Dead keys are composed (`typing.rs:172-186`, `ToUnicodeEx` flag 0x4). IME composition still resets the buffer (`typing.rs:156`), so no trigger fires while composing in ja or zh-Hans. By design in the comment; info. |
+| PANEL-20 worker wakes every 100 ms, N+1 reads | fixed | `typing_worker.rs:362-366` blocks unless a hint shows; `trigger_ctl.rs:126-144` one pass over the cached library. |
+| PANEL-21 erase checks only the exe name | fixed | final.md ("`fill_erase` now keeps the window"); `trigger_ctl.rs:427-441` compares app and window. |
+| PANEL-22 silent drops | fixed | `use_ctl.rs:82` `FormClosed`, `:639` `StackRunning`. |
+| PANEL-23 Picker scopes, no "more" line | fixed | `picker.rs:23-37` (List, Recent, Tag); `picker.slint:617` "Showing the first {}". |
+| PANEL-24 Picker open clones every item | not re-measured | `picker.rs:119-135` uses the cached snapshot, `positions` is a field (`:78`). `tests/budget.rs:254-255` now measures it (ignored test). Places are still built per open. |
+| PANEL-25 Picker dismisses on any focus loss | fixed for chips and rows | Tests `picker_logic.rs:606-660`; rows are `keyboard-focusable: false`. Row action buttons and the scrollbar have no click test. |
+| PANEL-26 Picker item shortcuts | fixed | `picker.slint:454-469, 493` (Ctrl+P, Ctrl+D, Delete, Alt+Enter, Space). |
+| PANEL-27 partial send | fixed | `pipeline.rs:369` `PartlySent`. |
+| PANEL-28 `wScan: 0` | fixed | `keyboard.rs:127` `MapVirtualKeyW`. |
+| PANEL-29 no keyboard move or size | fixed, one defect | `panel.rs:848-910`. Finding 6. |
+| PANEL-30 6 px collapsed tab | name fixed, size open | `panel.slint:3480` "Open Snipdeck Panel"; `frame.rs:16` `HANDLE_THICKNESS = 6` (WCAG 2.5.8). The pointer reveal zone is 12 px (`dock.rs:213`). Low, unchanged. |
+| PANEL-31 flat More menu | fixed | `controller/panel.rs:43, 223` grouped `APP_MENU` with folding. |
+| PANEL-32 per-row tooltip | fixed | `panel.slint:2359-2360, 2631-2632` `row-tip: ""`. |
+| PANEL-33 tooltip not hoverable | fixed | `tip-host.slint:150, 263`. |
+| PANEL-34 tooltip over its control | fixed | `tip-host.slint:116-124` (beside when neither side fits). |
+| PANEL-35 100 ms ping | fixed | `tip-host.slint:22` (twice a second). |
+| PANEL-36 verb and noun drift | fixed | `template_fill.slint:78` "Paste"; `quick-add.slint:112-194` "New item" / "Add". |
+| PANEL-37 pin name, Esc in the name | fixed | `panel.slint:1882-1883, 1912-1913`. |
+| PANEL-38 Target missing during a stack | fixed | `panel.slint:2855-2866`. |
+| PANEL-39 bulk bar icon, stack bar role | not re-checked | No `flag` or `accessible-role: text` hit in a `bulk-bar`/`stack-bar` component; the bars are inline in `panel.slint` and were not re-read. |
+| PANEL-40 missing paste features | partly fixed, rest deferred | F3 preview and "Paste as" built (`docs/SPEC.md:91`); paste-then-Enter and per-position chords deferred by decision (`docs/V1-PLAN.md:66`). |
+| PANEL-41 empty states without an action | fixed | `picker.slint:728, 734`. |
+| PANEL-42 Picker window title | fixed | `picker.slint:87`. |
+| PANEL-43 dock tick every 50 ms | fixed | `dock_ctl.rs:171-180`, `dock.rs:28` `IDLE_TICK` 250 ms. |
+| PANEL-44 pinned chip name | fixed | `pinned-strip.slint:45-47`. |
+| PANEL-45 budget test coverage | fixed | `tests/budget.rs:254-255, 355-356` (still ignored, run by hand). |
 
-Interaction walk (checklist step 2):
+final.md and final2.md, panel side:
 
-| surface or act | status | how |
+| id / title | status | evidence |
 |---|---|---|
-| Palette: top hit per query, catalogue gaps | checked | code |
-| Panel keyboard map (whole `capture-key-pressed` handler) | checked | code |
-| Ctrl+Z / Ctrl+Y in the Symbols search | checked | code |
-| Panel at 320x480, 260x300, 200x200; text scale 1.0, 1.5, 2.25 | not reached (probe written, cargo stopped at 1.4 GB free disk) | - |
-| Lists-in-menu switcher with Symbols open | checked | code |
-| Footer "Pastes into" names | checked | code |
-| 10,000-item Panel load, Picker open and per-key search | not reached (probe written, cargo stopped at 1.4 GB free disk) | - |
-| Picker scope chip click against `dismissed` | not reached (needs the Picker rig; time box) | - |
-| Light, dark, high contrast pixel contrast | not reached (time box; no pixel read done) | - |
-| Touch | not reached | - |
-| Docking at screen edges, tab strip, reveal and hide, full-screen, multi-monitor, DPI | checked, Windows-only | code |
-| Paste into target, focus return, elevated targets | checked, Windows-only | code |
-| Typed-trigger expansion hook | checked, Windows-only | code |
-| Tooltip merge on Panel and Picker | checked | code |
-| Scroll merge on Panel list and Recent list | checked (list and overlay scrollbar wiring) | code |
+| final 1: Picker reveal blank | fixed | final2; `use_ctl.rs:244-270`. |
+| final 4: test-only commands | fixed | final2. |
+| final2 3: HC and Cards cursor row is a 2 px bar | still open | recent3 finding 4. |
+| final2 4: Recent and Picker cursor use the selection fill | still open | `panel.slint:2629`, `picker.slint:668`; recent3 finding 14. |
+| final2 5: Recent cursor moves when a copy arrives | still open | recent3 finding 15. |
+| final2 6: revealed secret cut differently | still open | recent3 finding 16. |
+| final2 7: `paste_create`, `submit_fill` test-only | still open | recent3 finding 17. |
+| final2 9: test names, `first_row_of` underflow | still open | recent3 finding 19. |
 
-## 2. Findings
+## New and still-open findings, most severe first
 
-Severity: critical, high, medium, low. Effort: S (under half a day), M (a day or two), L (more).
+### 1. medium: the command palette does not keep Tab inside it
+`crates/snipdeck-ui/ui/components/command-palette.slint:183-225`; `crates/snipdeck-ui/ui/main_window.slint:1428-1430, 3680-3696`
+- **Scenario:** the user presses Ctrl+K, then Tab (to reach the Clear button, or by habit). The focus leaves the palette for a control of the Main window behind the scrim. The palette stays open. Esc no longer closes it, arrows no longer move it, and Enter or Space presses the hidden control.
+- **Evidence:** the palette's `capture-key-pressed` handles Esc, arrows, Page, Home, End and Return and ends with `return reject`; Tab and Backtab are not named. `PaletteItem` has no focus scope (a `TouchArea` only, `:105`), `text_field.slint` has no Tab handling, so the default focus walk runs. The Main window's handler steps aside: `if (root.overlay-open) { return reject; }` (`overlay-open` includes `palette-open`, `:794`). Compare `dialog.slint:88-92`, which stops Shift+Tab at its first stop, and `picker.slint:509-516`, which takes Tab for itself.
+- **Why tests miss it:** `the_palette_swallows_the_windows_other_shortcuts_while_it_is_open` (`tests/main_window_logic.rs:3160`) sends Ctrl+N only. No palette test sends Tab.
+- **Fix direction:** accept Tab and Backtab in the palette's capture handler (keep the focus in the field, or cycle field and Clear). Add a test: Tab, then Esc still closes.
+- **Open branches:** none touch `command-palette.slint` or these lines.
+- **Verified by:** second read of both handlers and the three components under the palette. Not run; rests on Slint's default Tab order.
 
-| id | sev | lens | evidence | verified | fix for the class | effort |
-|---|---|---|---|---|---|---|
-| PANEL-1 | medium | Broken, UX | Palette ranking: `commands.rs` `rank()` scores label start 0, word start 1, inside 2, synonym 3, and `entries()` breaks ties by catalogue index. "Move selected item to Trash" (index 31) sits before "Go to Trash" (index 36); both score 1 for "trash". With a row under the cursor (`has_item`), typing "trash" and pressing Enter therefore moves the selected item to the Trash instead of opening the Trash. "Delete group" (label start, score 0) wins "delete" the same way when the cursor is on a group header. | code (a probe for this was written but could not run: free disk fell to 1.4 GB, under the 1.5 GB cargo limit) | Destructive commands never win a tie: sort key (score, destructive, index), or put navigation before item actions in `Command::ALL`. Add a table test: for every single word a user would type, the top hit is pinned in the test. | S |
-| PANEL-2 | medium | Missing | The palette has 47 commands and no: Undo, Redo, New board, Go to board / list / tag by name, Lock, Import, Export, Back up, Empty Trash, Restore, Delete forever (in the Trash the item commands disappear and nothing replaces them), Paste as plain text, Move to list, Start or end paste stack, Dock to edge / Float, Panel layout (List, Cards, Compact), Typing expansion on or off, Pause Recent, Quit, Sort list, a "List view" partner for "Tile view".  Raycast and PowerToys Command Palette list every app action and every navigable object. | code | Generate the catalogue from one action registry shared with the menus (`APP_MENU`, `LIST_MENU`, item menu, tray), so a menu entry cannot exist without a palette command. Add dynamic rows for boards, lists and tags. | M |
-| PANEL-3 | low | UX | The palette exists only in the Main window. Ctrl+K / Ctrl+Shift+P in the Panel and the Panel menu's "Commands" open Main and its palette; the context (`has_item`, `item_pinned`, cursor row) is Main's cursor, not the Panel row the user had selected (`commands_ctl.rs`, `command_binding.rs`). | code | Either host the palette in the window that asked, or pass the asking window's selection as the context. | M |
-| PANEL-4 | low | Copy, UX | "Show Panel" calls `main_toggle_panel` and hides a shown Panel; "Toggle keep Panel open" does not show the current state; "Symbols" and "Colours" commands vanish with no hint when their tab setting is off (`available()`), so a search for them finds nothing. | code | Name a toggle by what it will do now ("Hide Panel" / "Show Panel", "Keep Panel open: on"). Keep unavailable commands in the list, disabled, with the reason ("Turn on the Symbols tab in Settings"). | S |
-| PANEL-5 | low | UX | Palette matching is plain substring per word: no fuzzy match, no initials, no diacritic folding. "stg" for Settings finds nothing; "é" does not match "e". PageUp, PageDown, Home, End are not handled in `command-palette.slint`; Up and Down wrap in the palette but stop at the ends in the Picker and the Panel. | code | One matcher for palette, Picker and Panel search (subsequence with word-start bonus, folded accents); one list-navigation helper (Up, Down, Page, Home, End, same wrap rule) used by all three. | M |
-| PANEL-6 | low | Performance | `commands::entries` builds `mark` and `command_binding::rows` computes it again per row per keystroke; `palette::theme_token` re-parses `PALETTE_JSON` on every call (three parses per `list_icon_tint`, once per list row per redraw). | code | Parse the palette once (`OnceLock`); carry the mark from `entries`. | S |
-| PANEL-7 | medium | Broken | Panel key handler, `panel.slint` 1366-1373: Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z run the app-wide Undo or Redo when `root.query == ""`, with an exemption only for the Colours text fields (`ColourState.text-focused`). `root.query` is the list search; the Symbols search has its own `symbol-query`, so Ctrl+Z while typing there undoes the last library change instead of the typing.  The same guard misses the group-header rename field and the quick-add field path is only saved by the earlier `quick.expanded` reject. | code (a probe for this was written but could not run: free disk fell to 1.4 GB, under the 1.5 GB cargo limit) | One predicate "a text field owns the editing keys" (any focused text input in the window) checked before every window-level Ctrl+Z, Ctrl+Y, Ctrl+A, Delete binding, instead of per-field exemptions. | S |
-| PANEL-8 | low | UX | Ctrl+F on the Symbols or Colours tab is accepted and does nothing (`open-search` returns early), where the user expects the tab's own search field to take focus. Ctrl+N on those tabs still bumps `quick-add-request` although quick add is not shown there. | code | Ctrl+F focuses the search of whatever view is open. | S |
-| PANEL-9 | medium | Broken, UX | With "Lists: in a menu" (`panel_switcher = Menu`) the tab row is not drawn and `lists-menu.slint` offers Recent, boards, lists and "New list" only: Symbols and Colours have no row, so the two tabs are reachable only by Ctrl+Tab or a hotkey. While either is open, `switcher-list` (`panel.slint:652`) still shows the list's name and the accessible name still says "Board: X, list: Y".  | code (a probe for this was written but could not run: free disk fell to 1.4 GB, under the 1.5 GB cargo limit) | The switcher menu is built from the same tab model as the tab row (every tab kind, one source). The header label names the open view. | S |
-| PANEL-10 | low | Accessibility, keyboard | No Home / End (or Ctrl+Home / Ctrl+End) to the first or last row in the Panel list, the Recent list or the Picker; Alt+1-9 does nothing on Recent rows (the badges are not shown there either); F2 does nothing on Recent. | code | Shared list-navigation helper (see PANEL-5). | S |
-| PANEL-11 | low | UX | `open-colours` clears the hidden list query; `open-symbols` does not, so a search typed before opening Symbols comes back when the tab closes (stale filter with the field showing it only then). | code | One "leave list view" function that both tabs call. | S |
-| PANEL-12 | low | UI, Accessibility | `panel.slint` fixes `min-width: 260px` and `max-width: 480px` in logical pixels; neither scales with the text scale, while row heights, hit sizes and fonts do. At text scale 2.25 the header controls are 2.25 times larger inside the same 260 px minimum; `MIN_HEIGHT` 240 (`frame.rs:14`) scales with the monitor only, not with the text scale. Clipping at 260 px and scale 2.25 was not measured. | code (a probe for this was written but could not run: free disk fell to 1.4 GB, under the 1.5 GB cargo limit) | Derive window minimums from the content's own `min-width` at the current text scale (as `template_fill.slint` does with `min-window-width`), and scale the 480 px cap. | S |
-| PANEL-13 | high | Performance | Every paste runs on the UI thread with sleeps: `REFOCUS_WAIT` 50 ms (`controller.rs:83`, used in `use_ctl.rs`), then clipboard confirm polls (up to 10 x 10 ms), a wait for the target to ask for the data up to `RENDER_WAIT_CAP` 2 s, then `SETTLE` 50 ms (`pipeline.rs`). Best case the Panel is frozen about 100 ms per paste (over the 50 ms budget of the checklist); a Target whose focused control ignores Ctrl+V (an Explorer file list: `Focus::Control` counts as pasteable in `route.rs`) freezes it about 2.1 s, then reports "copied instead", and the user's previous clipboard is not put back. | code | Run the use on a worker thread and post the result back; the UI thread only shows "pasting" state. Bound the render wait by a real signal (delayed-render callback) and restore the clipboard on the give-up path. | L |
-| PANEL-14 | medium | Performance | `on_foreground_changed` (`controller.rs` 1105-1200) calls `self.target.current()` up to three times per foreground change (dismiss check, `on_target_changed`, `hides_on_blur`). Each is a full probe in `windows/target.rs`: `OpenProcess`, a 64 KB name buffer, the integrity level, and for apps with no GUI-thread focus a UI Automation call bounded at 250 ms connect + 500 ms transaction, all on the UI thread. | code | Probe once per event and pass the result down; debounce foreground bursts (Alt+Tab); move the UI Automation fallback off the UI thread. | M |
-| PANEL-15 | medium | UX, Copy | The footer and the row tooltips name the Target with `friendly_app_name(exe)` (`panel.rs:920`): the file stem with the first letter upper-cased and the rest lower-cased. Worked out from the function: `WINWORD.EXE` gives "Winword", `msedge.exe` "Msedge", `WindowsTerminal.exe` "Windowsterminal", `POWERPNT.EXE` "Powerpnt", `ApplicationFrameHost.exe` "Applicationframehost", `ms-teams.exe` "Ms-teams", `idea64.exe` "Idea64", and `explorer.Exe` keeps its suffix ("Explorer.exe") because only `.exe` and `.EXE` are trimmed. Every UWP app is the frame host, and Office and Edge get their binary names. The SPEC example "Pastes into Outlook" works only because the exe happens to be `OUTLOOK.EXE`. | code (pure function, outputs derived by hand from `panel.rs` 920-934) | Read the name people know: the version resource's FileDescription (or the Start-menu AppUserModel name), and the hosted app for `ApplicationFrameHost.exe`. One function for the footer, tooltips, toasts and the exclusion lists in Settings. | M |
-| PANEL-16 | medium | Missing | No undo of an expansion: Backspace right after a typed trigger expands does not bring the typed code back (Espanso, TextExpander and Beeftext all do), and the expansion leaves no toast or trace in the Panel. `typing_worker.rs` clears the buffer after a fire. | code | Keep the last expansion (code, length sent) for a few seconds; a Backspace as the very next key erases the expansion and retypes the code. | M |
-| PANEL-17 | medium | UX | A typed trigger that does not fire says nothing. Silent cases read in `trigger_ctl.rs`, `typing_worker.rs`, `typing.rs`: password field, UI Automation answer missing or timed out (fail-safe "treat as password"), excluded app, elevated Target, no focused control, a Snipdeck window active, Picker or fill form open, another key typed during the wait. The user sees a trigger that "sometimes does not work" and Troubleshoot has no row for it. | code | Record the last skipped trigger and its reason; show it in Troubleshoot ("Last trigger not expanded: the field is a password box") and optionally a quiet toast the first time per reason. | M |
-| PANEL-18 | medium | Accessibility, Broken | `typing_hook.rs` `handle` drops every key with `LLKHF_INJECTED`. That is how it ignores Snipdeck's own Backspaces, but it also ignores the Windows on-screen keyboard, voice typing, AutoHotkey, switch-access software and remote-control tools: users of assistive input can never fire a typed trigger. `keyboard.rs` sends with `dwExtraInfo: 0`, so own events cannot be told apart. | code | Tag Snipdeck's own `SendInput` events with a private `dwExtraInfo` value and skip only those. | S |
-| PANEL-19 | low | Broken, i18n | In `typing_hook.rs` a dead key resets the buffer and the next character is swallowed, and `VK_PROCESSKEY` resets it: a trigger containing an accented letter typed with a dead key (fr, es, de layouts) never fires, and nothing fires during IME composition (ja and zh-Hans are shipped locales). Caps Lock is read with `GetKeyState` on the hook thread, which has no message queue of its own state and can be stale. | code | Translate keys with `ToUnicodeEx` on a copy of the key state with the no-side-effect flag (bit 2), keep dead-key state, and take committed IME text from the worker side; say in Settings that triggers need committed text. | M |
-| PANEL-20 | low | Performance | The typing worker wakes every 100 ms (`POLL`, `recv_timeout`) for as long as expansion is on, even with no key pressed; `sync_typing` reads all triggers from the store on every refresh, and `trigger_matcher` / `suggest_candidates` do one `store.item()` per trigger (N+1). | code | Block on the channel with a deadline only while a decision is pending; load trigger items in one query and rebuild only when a trigger changed. | S |
-| PANEL-21 | low | Broken | After a typed trigger opens a fill form, the erase of the typed code checks only that the foreground exe name equals the one remembered (`use_ctl.rs`, `target.current().map(|t| t.app) == e.app`) with `fresh: None`: another document or field of the same app gets the Backspaces. | code | Remember the window handle and focused control (or caret thread) at trigger time and require the same one before erasing. | S |
-| PANEL-22 | low | UX | Three silent drops in `use_ctl.rs`: `open_picker` closes an open fill form and forgets its pending erase; `toggle_stack_mark` is ignored while a stack runs; "Paste next" with no stack walks the pinned items before the shown list. None gives feedback. | code | Every ignored act returns a reason that becomes a toast or a disabled state with a tooltip. | S |
-| PANEL-23 | medium | Missing | Picker scopes are All, This board, Pinned (`picker.rs` `Scope`). SPEC 5.2 says Tab scopes to board or list; there is no list scope, no tag scope and no Recent (clipboard history) scope, which is the core of Ditto and of the PowerToys and Raycast clipboard pickers. Scope and last query are not remembered between opens. `RESULT_LIMIT` 50 cuts the list with no "more results" line (no such string in `picker.slint`). | code | Scopes come from data (board, each list of the current board, tags, Recent); remember the last scope; say "Showing the first 50" when cut. | M |
-| PANEL-24 | low | Performance | `PickerModel::load_cached` clones every `Item` into `places` on each open; `search()` rebuilds a `HashMap<ItemId, usize>` over all places on every keystroke and sorts all in-scope items for an empty query. Not measured at 10,000 items (the probe could not run). SPEC budgets are Picker open under 80 ms and search under 16 ms. | code (a probe for this was written but could not run: free disk fell to 1.4 GB, under the 1.5 GB cargo limit) | Keep `places` and the id map in the `IndexCache` snapshot (built once per library change); for the empty query keep a pre-sorted order. | M |
-| PANEL-25 | low | Broken (not confirmed), tests | `picker.slint:162`: the Picker calls `dismissed()` whenever the search field loses focus after having had it (except while the colour menu is open), not when the window is deactivated. The scope chips are safe (`tag.slint:113` `focus-on-click: false`, checked), but any control that takes focus on a click (a row button, a scrollbar, a later text field) closes the Picker before acting. `picker_window.rs` has no pointer-click test for chips or row buttons (only Tab and keys). | code | Dismiss on window deactivation, not on one field's focus; add click tests for each chip and row button. | S |
-| PANEL-26 | low | UX, consistency | The Picker's only item shortcut is Ctrl+E (and Ctrl+O on colours). Ctrl+P (pin), Ctrl+D (duplicate), Delete, Alt+Enter (plain text) and Space-to-reveal work in the Panel and Main but not here; a masked row says "Hidden. Open it in the Panel to reveal." | code | The same item key map in all three surfaces, from one table. | M |
-| PANEL-27 | low | Broken | `WinKeyboard::send` (`keyboard.rs`): when Windows accepts only part of the sequence the result is an error and the outcome is "copied instead", but some Backspaces of a trigger erase may already have reached the Target (part of the code deleted, nothing pasted). On a paste the Target never asked for, the user's previous clipboard is not restored (the item stays on it). | code | Report "partly sent" as its own outcome with a toast that says what happened; restore the clipboard on every non-paste exit unless the user asked for a copy. | S |
-| PANEL-28 | low | Broken (Windows) | `key_input` sends `wScan: 0`. Remote-desktop clients (RDP, Citrix, VMware), some terminals and games read scan codes and ignore or mis-map virtual-key-only input, so Ctrl+V and the trigger Backspaces may do nothing there while Snipdeck reports "Pasted". | code | Fill `wScan` with `MapVirtualKeyW(vk, MAPVK_VK_TO_VSC)`; list such apps under "copy only" paste rules by default. | S |
-| PANEL-29 | low | Accessibility (2.5.7, 2.1.1) | The Panel is frameless: it moves by dragging `GrabStrip` (no accessible role, by design) and resizes by eight pointer-only `ResizeGrip` areas. The More menu docks, floats and resets it, but there is no keyboard way to resize the Panel or to move a floating one. | code | Add "Move" and "Size" to the Panel menu (arrow keys, Enter to finish, as the Windows system menu does), or Ctrl+Alt+arrows. | M |
-| PANEL-30 | low | Accessibility (2.5.8) | The collapsed dock tab is `HANDLE_THICKNESS` 6 px thick (`frame.rs:16`); the pointer reveal zone adds 12 px, but a touch or click target of 6 px is under the 24 px minimum. Its accessible name is "Snipdeck handle, press the Panel hotkey to open" on a button whose default action also opens it: the name gives an instruction instead of saying what the button does. | code | Name it "Open Snipdeck Panel"; make the clickable strip at least 24 px in the cross direction on touch devices (invisible padding window). | S |
-| PANEL-31 | low | UX | The Panel's More menu is one flat list of 21 rows (17 commands, 4 separators, `APP_MENU`), taller than the Panel at its minimum height of 240 px, so it scrolls. It mixes history (Undo, Redo), window (Dock, Keep on top, Reset size), app (Settings, Quit) and help. It has no Lock, no layout choice (layout is only in Settings), no Pause Recent, no typing-expansion switch. | code | Group into submenus (View, Window, Help) and build it from the shared action registry of PANEL-2. | M |
-| PANEL-32 | low | UX | Every list row and Recent row shows the same tooltip after 500 ms: "Click to paste into {app}. Shift+click copies." It is drawn centred under the row, on top of the next row the user is about to read, and it does not mention Alt+click (plain text). The footer already says "Pastes into {app}". | code | Drop the per-row tooltip (or show it only for the first uses, as a tip); keep the instruction in the footer where it does not cover content. | S |
-| PANEL-33 | low | Accessibility (1.4.13) | `tip-host.slint`: the `TipLayer` takes no input and the tooltip is given back as soon as the pointer leaves the control, so the pointer cannot be moved onto the tooltip to read or magnify it ("hoverable" in WCAG 1.4.13). Esc dismissal and persistence are handled. | code | Keep the tooltip open while the pointer is over the tooltip box (a hover area on the tooltip that counts as the owner still wanting it). | S |
-| PANEL-34 | low | UI | Tooltip placement (`tip-host.slint`, the `y:` expression): when the tooltip fits neither below nor above its control (a tall card row in a 240 px Panel, or a wrapped tooltip at text scale 2.25), `max(Space.s2, top - height)` places it over the control itself. | code | Pick the side with more room, then clamp the tooltip's height and place it beside the control when neither side fits. | S |
-| PANEL-35 | low | Performance | While a watched tooltip is wanted the `alive` timer fires every 100 ms and bumps `TipHost.ping`, which every `TipSource` in the window listens to (one `changed ping` per source, ten times a second). Small, but it is a whole-window fan-out to work around a missing destroy hook. | code | Ping only the owner (store the owner's answer through a callback), or drop to 2 Hz. | S |
-| PANEL-36 | low | Copy | The same act has three verbs: the Panel footer says "Pastes into", the Picker hint says "Paste", the fill form's button says "Insert". Quick add mixes nouns: placeholder "Add a snippet… (Enter to save)", field name "New item", button "Create", accessible name "Create item". (Term drift in general is EXTRAS-5; these are the Panel-side cases.) | code | One verb (Paste) and one noun per the glossary, enforced by the existing term script. | S |
-| PANEL-37 | low | Accessibility, Copy | Header buttons: the pin's name and tooltip are the fixed text "Keep panel on top" whether on or off; "Close panel (Esc)" carries the shortcut inside the accessible name, so a screen reader reads "Esc" as part of the name. | code | State in `accessible-checked` plus a name that does not change; shortcuts go in the tooltip and `accessible-description`, not the label. | S |
-| PANEL-38 | low | UX | The footer ("Pastes into {app}") is replaced by the bulk bar or the stack bar, so during a paste stack, exactly when the Target matters most, the Panel no longer says where the next paste goes. | code | Keep a one-line Target indicator in the stack bar. | S |
-| PANEL-39 | low | UI, Accessibility | Bulk bar: the "Colour" action uses a flag icon (colour elsewhere is a swatch or palette). The stack bar container has `accessible-role: text` with buttons inside it, so a screen reader may read it as one text and skip the buttons. | code | Icon by meaning from one icon map; containers of controls are `groupbox` with a label. | S |
-| PANEL-40 | medium | Missing | Against Ditto, PowerToys Advanced Paste and Raycast, the paste surfaces lack: a preview of the whole item before pasting (Ditto F3, Raycast detail pane) in the Picker; paste transformations beyond plain text (Advanced Paste: as Markdown, as JSON, trimmed, upper or lower case); a hotkey per item or per list position (Ditto "paste position 1-10" global keys; here Alt+1-9 works only inside an open Picker or Panel); editing the text just before it is pasted; "paste and press Enter / Tab"; and clipboard history inside the Picker (PANEL-23). | code | A "Paste as…" submenu fed by a transform table (plain, trimmed, case, Markdown), a Picker preview pane, and optional global hotkeys for the first pinned items. | L |
-| PANEL-41 | low | UX | Picker empty states have no next step: "Nothing on this board matches “x”." does not offer "Search all boards", and "No snippets yet" tells the user to go to the Panel but has no button to open it or to create an item. | code | Every empty state carries the one action that fixes it (the Panel's Recent empty state already has "Unlock"). | S |
-| PANEL-42 | low | Accessibility | The Picker window's title is "Snipdeck" (`picker.slint:87`), the same as the app; a screen reader or Alt+Tab list cannot tell the Picker from Main. | code | Title every window by its job ("Snipdeck: search snippets"). | S |
-| PANEL-43 | medium | Performance | A docked Panel that is on screen (also when collapsed to its tab) runs `dock_tick` every 50 ms for ever (`dock_live()` = visible and docked; `binding.rs:630`). Each tick refreshes the dock area, asks the system whether a full-screen app covers the monitor, and reads the cursor: 20 UI-thread wake-ups a second while the user is doing nothing with Snipdeck. | code | Tick only while a reveal or leave delay runs (`needs_tick`) or the pointer is near; otherwise use the existing low-level mouse hook or a thin edge window to wake up, and a shell full-screen notification (`ABN_FULLSCREENAPP`) instead of polling. | M |
-| PANEL-44 | low | Accessibility | A pinned chip's accessible name is the item's title alone (`pinned-strip.slint:45`): nothing says it is pinned or that activating it pastes; a sensitive item's chip name was not checked. | code | Name pattern "{title}, pinned, paste" from one function used by rows and chips. | S |
-| PANEL-45 | low | Performance, tests | The only timing test, `tests/budget.rs`, is `#[ignore]`d, needs a release build, and measures the search index and the Panel load only. Nothing measures the Picker open (SPEC: under 80 ms), per-key Picker search with its per-keystroke `HashMap` rebuild (PANEL-24), palette filtering, or paste latency (PANEL-13), and its library has 1 board and 10 lists, not the 5 boards, 50 lists and 200 tags of the audit seed. | code | Extend the budget test to every hot path named in SPEC 9 with the audit-size seed, and run it in CI in release mode with generous limits so a regression is caught. | S |
+### 2. medium (unverified on Windows): Alt+1 to Alt+9 cannot be pressed on keyboards whose digits need Shift
+`crates/snipdeck-ui/ui/panel.slint:932-935, 1466-1476`; `crates/snipdeck-ui/ui/picker.slint:284-287, 472-481`
+- **Scenario:** a French user (fr is a shipped locale) on AZERTY sees the 1 to 9 badges on rows. Alt+1 does nothing: the key without Shift is `&`. Alt+Shift+1 does nothing either. The same holds for Czech and other layouts with shifted digits.
+- **Evidence:** `digit(text)` matches only the strings "1" to "9". The Panel branch requires `!event.modifiers.shift`; the Picker branch `if (!event.modifiers.shift && root.digit(event.text) > 0)`. On AZERTY the unshifted key gives "&", "é", "\"" and so on, so `digit` is 0; with Shift the text is the digit but the branch is excluded. Related: Ctrl+/ for the shortcuts sheet (`panel.slint:1433`) needs Shift on de, fr and es layouts.
+- **Why tests miss it:** the harness sends the text "1" with Alt; no test sends a layout's real key text.
+- **Fix direction:** accept Alt+Shift+digit as well, or match the physical digit row (the host can map the key code), and show the badge only for keys that work.
+- **Open branches:** none.
+- **Verified by:** second read of both handlers and both `digit` functions; no other digit path exists. What text Slint reports for Alt+`&` on Windows was not checked.
 
-## 3. Not verified, and what a Windows run must check
+### 3. low: taking back an expansion longer than 512 characters leaves the rest of it and pastes the code in the middle
+`crates/snipdeck-app/src/controller/trigger_ctl.rs:384-394, 448-455`; `crates/snipdeck-platform/src/keys.rs:88-93`
+- **Scenario:** a trigger expands to a 600-character signature. The user presses Backspace to take it back. One character goes with their key, 512 more are erased, about 87 characters of the expansion stay, and the typed code is pasted after them.
+- **Evidence:** `last_expansion` is stored for any `chars > 0` (`.filter(|n| *n > 0)`). The undo asks for `last.chars.saturating_sub(1)` Backspaces, and `backspaces(count)` sends `count.min(MAX_BACKSPACES)` without telling the caller. The comment at `keys.rs:86` says 512 is "as long as the longest expansion the undo ... takes back", but nothing enforces that.
+- **Why tests miss it:** `keys.rs:244` checks only that the vector is capped. The undo tests use short text.
+- **Fix direction:** do not record an expansion over `MAX_BACKSPACES + 1` characters (no undo offered), or make the cap an error the undo refuses on.
+- **Open branches:** none touch these files.
+- **Verified by:** second read from `run_use_erasing` to `pipeline.rs:361`. Logic only; not run.
 
-Nothing in this audit ran on Windows. A Windows run must confirm:
+### 4. low (unverified on Windows): the undo counts code points, so an expansion with emoji or combined characters can erase the user's own text
+`crates/snipdeck-app/src/usecase.rs:304-317`
+- **Scenario:** a snippet ends in a flag, a skin-tone emoji or a family emoji. Many editors (Chromium, Edge, VS Code, new Notepad) remove such a cluster with one Backspace. The undo sends one Backspace per code point, so it erases up to four characters too many, taken from the text the user typed before the trigger.
+- **Evidence:** `text.map(|t| t.replace("\r\n", "\n").chars().count())`. A family emoji is 5 code points and one cluster. The function's own doc at `trigger_ctl.rs:404` says the key counts are unverified.
+- **Why tests miss it:** ASCII fixtures.
+- **Fix direction:** offer the undo only when the text has no multi-code-point cluster (compare `chars().count()` with the grapheme count), until measured on Windows per app.
+- **Open branches:** none.
+- **Verified by:** second read; the count is used only by the undo. What each Target removes per Backspace is not measured.
 
-1. Paste timing on the UI thread (PANEL-13): time from click to the Panel being responsive again for Notepad, Word,
-   a browser field, Windows Terminal and an Explorer file list (expected worst case about 2.1 s frozen, then
-   "copied instead").
-2. `on_foreground_changed` cost (PANEL-14): Alt+Tab quickly between a UWP app, a Chromium app and Explorer with the
-   Panel open; watch for UI Automation waits (250 ms + 500 ms bounds) on the UI thread.
-3. Footer names (PANEL-15) for Word, Edge, Windows Terminal, Calculator or Settings (UWP, `ApplicationFrameHost.exe`),
-   new Outlook, Teams.
-4. Typed triggers: on-screen keyboard, voice typing (Win+H), AutoHotkey or a remote-desktop session typing the code
-   (PANEL-18); a trigger with an accented letter on a dead-key layout, and a Japanese or Chinese IME session
-   (PANEL-19); Caps Lock state read on the hook thread; Backspace right after an expansion (PANEL-16).
-5. Trigger erase when the fill form was confirmed after switching to another document of the same app (PANEL-21).
-6. `SendInput` with scan code 0 (PANEL-28) into an RDP, Citrix or VMware client window and into a game or
-   scan-code-reading app.
-7. Start menu, Search and the taskbar as Target (are they offered as "Pastes into"?); a minimised or hidden
-   window as Target; an elevated Target (footer must say copy, not paste).
-8. Docking: every edge on a 100 %, 150 % and 225 % monitor, mixed-DPI two-monitor setups, a taskbar on the same
-   edge, auto-hide taskbar, a full-screen video and a full-screen game, the 6 px tab under touch, a resize grip held
-   under an elevated window (`resize_goes_on` comment says Windows then reports every button as up).
-9. Picker: clicking a row's Copy or Edit button and the scrollbar must not dismiss the Picker
-   (PANEL-25); open time under 80 ms with 10,000 items in a release build.
-10. Tooltips on the Panel: pointer moved from a control onto its tooltip (PANEL-33), tooltip on a docked Panel as it
-    collapses, tooltip at 260 px width and text scale 2.25.
+### 5. low: a second use while a paste still waits blocks the window for up to 2 seconds
+`crates/snipdeck-app/src/controller/use_ctl.rs:764-773, 859`
+- **Scenario:** the Target's focused control ignores Ctrl+V (an Explorer file list). The user clicks a row, nothing appears, and they click again or press the paste-next hotkey. The Panel freezes until the first paste gives up (`RENDER_WAIT_CAP` = 2 s).
+- **Evidence:** `run_use_erasing` begins with `self.drain_paste()`, which loops `paste_tick()` and `self.services.timing.sleep(PASTE_TICK)` on the UI thread until the paste ends. `lock_now` does the same (`lock_ctl.rs:681`). This is the remainder of PANEL-13.
+- **Why tests miss it:** the fake clock's sleep advances time at once.
+- **Fix direction:** refuse or queue the second use while one waits (a toast, or run it from `paste_tick` when the first ends) instead of sleeping.
+- **Open branches:** none.
+- **Verified by:** second read of `paste_tick`, `drain_paste` and `Waiting::poll`. Not run.
 
-Not verified on any platform in this audit (a Linux harness run is enough for these): the palette top hit for "trash" and "delete" (PANEL-1); Ctrl+Z in the Symbols search (PANEL-7); the lists-in-menu header with Symbols open (PANEL-9); element boxes, clipping and 24 px targets at 260x240, 320x480 and a large size at text scale 1.0, 1.5 and 2.25 (PANEL-12); Panel load, Picker open and per-key search at 10,000 items, 50 lists, 5 boards, 200 tags (PANEL-24, PANEL-45). Also not verified: pixel contrast in light, dark and high contrast; reduced motion;
-touch; `binding.rs`, `panel_ctl.rs`, `panel_select.rs`, `create_ctl.rs`, `frame.rs`, `placement.rs`, the drop and
-paste-create paths, the suggest dropdown and the fill form beyond its strings; screen-reader announcements
-(only names and roles were read from the Slint source).
+### 6. low: keyboard Move or Size does not notice a pointer drag or resize
+`crates/snipdeck-app/src/controller/panel.rs:795-816, 875-896, 901-910`; `crates/snipdeck-app/src/controller/dock_ctl.rs:769`
+- **Scenario:** the user starts Window > Size, then drags the Panel or an edge with the mouse (the strip stays, the grips still work). The next arrow key jumps the Panel back to the frame the mode remembered plus one step. Esc puts it back where the mode began, undoing the drag.
+- **Evidence:** `frame_keys` holds `start` and `now`. Only `hide`, `dock_to`, `reset_panel_geometry` and `begin_frame_mode` clear it (four sites). `resize`, `drag_begin`, `frame_changed` and `frame_moved` do not. `frame_key` computes from `keys.now`, not from the window's real frame.
+- **Why tests miss it:** `tests/dock.rs:2662-2785` drive the mode with keys only.
+- **Fix direction:** end the mode (keep) in `resize` and `drag_begin`, or refresh `keys.now` from `frame_changed` and `frame_moved`.
+- **Open branches:** none.
+- **Verified by:** grep of every `frame_keys` site, second read. Not run.
+
+### 7. low: Delete trashes the cursor item while the focus is on a list tab or a header button
+`crates/snipdeck-ui/ui/panel.slint:1608-1618`
+- **Scenario:** a keyboard user Tabs to the list tabs, lands on a list and presses Delete, expecting the list to be deleted or nothing. The highlighted item in the list goes to the Trash (with Undo).
+- **Evidence:** the window-level capture handler runs before the focused control. The Delete branch checks `root.sel >= 0 && !root.searching && !root.list-hidden` only. F2, one branch above, has `!root.tabs-focused`; Enter and Space have `root.search-focused`. In delete mode the same key calls `row-delete-requested`.
+- **Why tests miss it:** the Delete tests keep the focus in the list.
+- **Fix direction:** add `root.search-focused` (as for Enter), or `!root.tabs-focused && !kebab.has-focus`.
+- **Open branches:** none change these lines.
+- **Verified by:** second read of the handler and `tab.slint` (it handles Menu and F2 only). May be intended; no decision is recorded.
+
+### 8. low (PANEL-12, partly open): the Rust frame limits do not know the larger minimum width at a large text size
+`crates/snipdeck-app/src/frame.rs:189-195`; `crates/snipdeck-ui/ui/panel.slint:204, 672, 679-680`
+- **Scenario:** text scale 150 %: the Slint window's minimum width is about 334 px (260 + header growth; about 346 px at 225 %). A stored width of 300 or 320 is still placed as such. If the OS enforces the window minimum, a Panel docked right is wider than the frame the controller placed and its right edge leaves the screen until the next frame report corrects it. Keyboard Size can also step to widths the window cannot take.
+- **Evidence:** `clamp` uses `PANEL_WIDTH.start()` (260) times the monitor scale. `floor-width` is read only by tests. The text scale is applied to Slint only (`binding.rs:1815`).
+- **Why tests miss it:** `frame.rs` tests use the monitor scale only; the Slint test reads `floor-width` but nothing feeds it back.
+- **Fix direction:** pass the window's `floor-width` (or the text scale) into `frame::clamp` and `docked_rect`.
+- **Open branches:** none.
+- **Verified by:** second read; arithmetic from `header-need`. Whether Windows enforces the minimum on a programmatic resize of this frameless window is not known.
+
+### 9. low: the masked row says "Hold Space to reveal", which is false once a search is typed
+`crates/snipdeck-ui/ui/picker.slint:434-440, 669`; `crates/snipdeck-ui/ui/panel.slint:1685-1691`
+- **Scenario:** in the Picker the user types "bank", the sensitive row shows "Hidden. Hold Space to reveal.", and Space adds a space to the search. Nothing is revealed. The Picker is a search-first surface, so this is the usual case there.
+- **Evidence:** the reveal needs `root.query == ""` (Picker) or `!root.searching` (Panel); the hint is unconditional.
+- **Why tests miss it:** the reveal tests run with an empty query.
+- **Fix direction:** a second gesture that works with a query (Ctrl+Space), or a hint that names press-and-hold with the pointer while a query is typed.
+- **Open branches:** none.
+- **Verified by:** second read of both handlers.
+
+### 10. low (PANEL-30, still open): the collapsed dock tab is 6 px thick
+`crates/snipdeck-app/src/frame.rs:16`
+- Unchanged: a 6 px click or touch target (WCAG 2.5.8 asks for 24 px). The hover reveal zone is 12 px. The accessible name is fixed.
+
+### 11. info: smaller leftovers
+- Palette status line joins label and hint with `": "` in code (`command-palette.slint:141`); French spacing before a colon cannot be translated.
+- PANEL-2 remainder: no palette commands for dock or float, layout, typing expansion, pause Recent, sort, or go to a named board or list.
+- PANEL-19 remainder: no trigger fires during IME composition (ja, zh-Hans).
+- PANEL-40 remainder is deferred by decision (`docs/V1-PLAN.md:66`).
+
+## Dropped after second look
+
+- `held-reveal` stuck after Alt+Tab with Space held: reset by `changed revealed-index` (`panel.slint:660-664`, `picker.slint:112-116`).
+- Frame mode surviving a hide: `hide` clears `frame_keys` (`controller.rs:1203`).
+- `close-recent` firing `recent-toggled(false)` when only Symbols was open: `set_recent_open(false)` is idempotent.
+- `changed recent-available` not telling the controller: `set_recent_open` already ands with the setting.
+- AltGr characters taken as Ctrl shortcuts: every Ctrl branch requires `!event.modifiers.alt`.
+- Ctrl+Tab stops when only one of Symbols and Colours is on: the index arithmetic holds.
+- PANEL-25 (Picker closes on a click inside): chip and row click tests exist; rows are not focusable.
+- Picker Space on an out-of-range row: `sel` is clamped by the property.
+- A paste left unrestored at lock: `lock_now` drains it.
+
+## Clean areas (checked, nothing found)
+
+- Panel key handler order: frame mode, group rename, Colours popups, menus, suggestions, quick add, Ctrl block, Alt block, IME guard, Esc ladder.
+- `field-owns-edit-keys` for Ctrl+Z and Ctrl+Y; `leave-list-view`; `open-search` per tab.
+- Picker key handler: scope cycling, Ctrl+Home and End, tag stepping, Delete only with an empty query, IME guards.
+- Palette: destructive commands never win a tie, fuzzy and folded match, Page, Home and End, disabled rows do not run.
+- Paste tail: polled, restores only a complete snapshot, leaves the item when the Target never asks.
+- Typing: own input tagged and skipped, the worker blocks when idle, sensitive items never expand, the undo checks app and window before sending.
+- Dock tick interval; hide clears drag, frame mode and Panel modes.
+- i18n: `scripts/i18n.py check --strict` passes; no `@tr` concatenation in `panel.slint`, `picker.slint`, `lists-menu.slint`, `pinned-strip.slint`.

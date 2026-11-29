@@ -26,6 +26,7 @@ use crate::{
     usecase,
 };
 
+pub(crate) mod boards;
 pub(crate) mod detail;
 mod editors;
 mod items;
@@ -83,29 +84,17 @@ pub enum BoardMenuEntry {
         name: String,
         /// It is the open one.
         current: bool,
+        /// Its colour, if it has one.
+        accent: Option<snipdeck_core::ListAccent>,
+        /// Its icon, if it has one.
+        icon: Option<snipdeck_core::ListIcon>,
     },
     /// A divider.
     Separator,
     /// "New board…".
     New,
-    /// "Rename board…" (the board editor for the open board).
-    Rename,
-    /// "Move board up".
-    MoveUp {
-        /// There is a board above.
-        enabled: bool,
-    },
-    /// "Move board down".
-    MoveDown {
-        /// There is a board below.
-        enabled: bool,
-    },
-    /// "Delete board": moves the board to the Trash at once, with an Undo toast. Off for the last
-    /// board, which cannot be deleted.
-    Delete {
-        /// More than one board exists.
-        enabled: bool,
-    },
+    /// "Manage boards…": the window that renames, recolours, reorders and deletes boards.
+    Manage,
 }
 
 /// One criterion of the view filter, as a chip: the tag's name for a tag, else empty.
@@ -162,6 +151,8 @@ pub struct MainScreen {
     pub board_name: String,
     /// The board menu while it is open.
     pub board_menu: Option<Vec<BoardMenuEntry>>,
+    /// The Manage boards window's rows while it is wanted.
+    pub board_rows: Option<Vec<boards::BoardRow>>,
     /// The open board's lists.
     pub lists: Vec<SideList>,
     /// The Detail pane's item (the one under the cursor), when there is one.
@@ -336,6 +327,7 @@ where
                 .main
                 .board_menu_open()
                 .then(|| self.board_menu_entries()),
+            board_rows: self.board_rows(),
             lists: self.main.side_lists(),
             move_targets: self.main.move_targets(),
             tags: self.main.side_tags(),
@@ -400,6 +392,8 @@ where
     }
 
     pub(super) fn main_fresh(&mut self) {
+        self.main
+            .set_start_board(self.settings.start_board.parse().ok());
         if self.main.is_stale() && self.main.reload(&self.store).is_err() {
             self.main.mark_fresh();
             self.show_toast(failed());
@@ -564,6 +558,7 @@ where
     /// A click or key on row `index`.
     pub fn main_select(&mut self, index: usize, mode: SelectMode) {
         self.main_fresh();
+        self.revealed = None;
         self.main.select(index, mode);
     }
 

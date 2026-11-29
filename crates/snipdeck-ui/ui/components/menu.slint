@@ -18,6 +18,9 @@ export struct MenuEntry {
     checked: bool,
     // Not drawn, not selectable, not counted (the host keeps the row's index stable and decides per open).
     hidden: bool,
+    // The icon's own colour (a board's or list's accent) when `tinted`; otherwise it takes the row's text colour.
+    tint: color,
+    tinted: bool,
     // The head of a group that opens in place (a caret at the right; `expanded` says it is open).
     expandable: bool,
     expanded: bool,
@@ -29,6 +32,8 @@ export struct MenuEntry {
 export component MenuItem inherits Rectangle {
     in property <string> text;
     in property <image> icon;
+    in property <color> icon-tint;
+    in property <bool> icon-tinted: false;
     in property <string> shortcut;
     in property <bool> destructive: false;
     in property <bool> disabled: false;
@@ -88,7 +93,7 @@ export component MenuItem inherits Rectangle {
             }
             if !root.checked && root.icon.width > 0: Icon {
                 source: root.icon;
-                tint: root.fg;
+                tint: root.icon-tinted && !root.disabled ? root.icon-tint : root.fg;
                 y: (parent.height - self.height) / 2;
             }
         }
@@ -351,7 +356,7 @@ export component Menu inherits Rectangle {
     // Sized to its rows (label, shortcut and the fixed gaps), never to the window: at least 180px, at most 320px.
     // A host that sets `width` itself overrides this.
     // 32px rows; the old 28px when the 32px menu would be taller than `dense-above` (before it falls back to scrolling).
-    property <length> full-h: 2 * Space.s1 + root.action-count() * Space.s8 + (root.entries.length - root.action-count()) * (Space.s2 + 1px);
+    out property <length> full-h: 2 * Space.s1 + root.action-count() * Space.s8 + (root.entries.length - root.action-count()) * (Space.s2 + 1px);
     property <length> row-h: root.full-h > root.dense-above ? Space.hit : Space.s8;
     // More rows lie below the visible part: the cue shows (a hairline and a caret at the bottom edge).
     property <bool> more-below: flick.content-height + flick.content-y > flick.height + Space.s1 + 1px;
@@ -464,6 +469,8 @@ export component Menu inherits Rectangle {
             if !entry.separator && !entry.hidden: MenuItem {
                 text: entry.text;
                 icon: entry.icon;
+                icon-tint: entry.tint;
+                icon-tinted: entry.tinted;
                 shortcut: entry.shortcut;
                 destructive: entry.destructive;
                 disabled: entry.disabled;
