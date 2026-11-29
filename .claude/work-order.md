@@ -1,5 +1,5 @@
 mode: continue
-status: stopped (owner interrupted at wake-up; resume on "continue")
+status: active
 max-continues: 80
 max-idle-minutes: 60
 finish-up-line: 85%
