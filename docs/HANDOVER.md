@@ -19,6 +19,7 @@ How to work with the owner and this repo, learned over the 1.0 sessions:
 - #36 merged -> open PR claude/boards-drag (boards worker's GitHub tools are down) and tell session_01NKjURrxNc8zL3tDX9iwfjS.
 - Workers: template-help session_01NKjURtaJN5zkQrRsMEdSmB (next batch, branch off #34); boards session_01NKjURrxNc8zL3tDX9iwfjS (All boards start, Lists +/Tags gear, edit preview, Filter labels); edge session_01NKjURt6p8qPsAjziaTTRgz (claude/edge-polish batch); perf-lag session_01NKjURsMRSJHnqLs6q8zEQL; symbols math+runes session_01NKjURuAZPpsrd8ztFzPPwA; Fable audit 3 session_01NKjURsKkyird23BX3SFPGd (-> .claude/audit/final3.md, PR claude/audit-3; then assign fixes).
 - Empty-state redesign: local worktree /home/user/es-wt branch claude/empty-state (not pushed); refresh crops (scratchpad/es/mk.py), send owner before/after, bless on OK, gate, PR.
+- Owner 2026-11-29 15:16: after Fable deep audit 3, run a Fable blind user test (usability, learnability, accessibility, UX/UI; testers get only the running app) -> .claude/audit/blind1.md. Then work through EVERY finding from both (assign to workers by area, merge green PRs into the base).
 - Later: release prep (screenshots, README, guide, changelog via scripts/readme_shots.py) then promo video; Store submission needs the owner.
 
 ## Morning summary
