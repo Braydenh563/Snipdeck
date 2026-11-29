@@ -1,10 +1,10 @@
 # empty-state
 
 ## Done
-- shared EmptyState rewritten, call sites moved, i18n Press/anytime, gallery + tests edited
+- shared EmptyState rewritten (tile, 6px group, 24px gap, solid 260px primary, ghost text actions, Press [Ctrl] [N] anytime), all call sites, i18n, gallery, tests
 
 ## Next
-- build/test, goldens crops, clippy
+- hub: after gate, rerun goldens (target/screenshot-diff is from before the last padding tweak), view crops, bless; full clippy + doc not yet run
 
 ## Blocked
-- none
+- cargo paused for hub gate (OOM)
