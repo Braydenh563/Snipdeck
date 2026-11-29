@@ -160,6 +160,9 @@ msgstr "操作"
 msgid "Activities"
 msgstr "活动"
 
+msgid "Actual size"
+msgstr "实际大小"
+
 msgid "Add"
 msgstr "添加"
 
@@ -1385,6 +1388,9 @@ msgstr "第一个词"
 msgid "First {} matches in {}"
 msgstr "前 {} 个匹配项（{}）"
 
+msgid "Fit"
+msgstr "适应窗口"
+
 msgid "Flag"
 msgstr "旗帜"
 
@@ -2480,6 +2486,12 @@ msgstr "在“颜色”中打开"
 msgid "Open in browser"
 msgstr "在浏览器中打开"
 
+msgid "Open in viewer"
+msgstr "在查看器中打开"
+
+msgid "Open in viewer (Space)"
+msgstr "在查看器中打开（空格）"
+
 msgid "Open it"
 msgstr "打开"
 
@@ -3434,6 +3446,9 @@ msgstr "显示“符号”标签页"
 msgid "Show all"
 msgstr "显示全部"
 
+msgid "Show less"
+msgstr "收起"
+
 msgid "Show or hide sidebar"
 msgstr "显示或隐藏侧边栏"
 
@@ -4345,6 +4360,9 @@ msgstr "视图"
 msgid "View list"
 msgstr "查看列表"
 
+msgid "Viewer: {}"
+msgstr "查看器：{}"
+
 msgid "Violet"
 msgstr "紫罗兰色"
 
@@ -4494,6 +4512,9 @@ msgstr "开启“最近”后，它会保存你在其他程序中复制的内容
 
 msgid "Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
 msgstr "词语可匹配标题或正文中的任意位置。\"引号\" 匹配短语，-词 排除，tag:、list:、kind: 或 is:pinned（置顶） 用于筛选。"
+
+msgid "Wrap"
+msgstr "自动换行"
 
 msgid "Wrench"
 msgstr "扳手"

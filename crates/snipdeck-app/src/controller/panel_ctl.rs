@@ -165,6 +165,7 @@ where
         if active {
             // The Panel lost the focus to a Snipdeck window: no key release will reach it.
             self.panel_revealed = None;
+            self.panel_viewer = None;
         }
     }
 

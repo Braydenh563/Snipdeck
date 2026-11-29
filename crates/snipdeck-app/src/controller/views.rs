@@ -1,5 +1,6 @@
 //! What the controller hands the window (`View` and its parts) and the effects it asks the host for.
 
+use super::main_ctl::detail::ViewerView;
 use std::collections::BTreeMap;
 
 use snipdeck_core::{ItemId, UseMode, UseOutcome};
@@ -251,6 +252,8 @@ pub enum UseResult {
     reason = "one field per thing the window shows; they are independent flags, not a state"
 )]
 pub struct View {
+    /// The preview over the Panel (Space on a row), while it is open.
+    pub viewer: Option<ViewerView>,
     /// The board's name.
     pub board_name: String,
     /// The list tabs.

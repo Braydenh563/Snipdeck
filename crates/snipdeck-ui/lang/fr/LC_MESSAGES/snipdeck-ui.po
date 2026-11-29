@@ -160,6 +160,9 @@ msgstr "Actions"
 msgid "Activities"
 msgstr "Activités"
 
+msgid "Actual size"
+msgstr "Taille réelle"
+
 msgid "Add"
 msgstr "Ajouter"
 
@@ -1386,6 +1389,9 @@ msgstr "Premier mot"
 msgid "First {} matches in {}"
 msgstr "{} premières correspondances dans {}"
 
+msgid "Fit"
+msgstr "Ajuster"
+
 msgid "Flag"
 msgstr "Drapeau"
 
@@ -2487,6 +2493,12 @@ msgstr "Ouvrir dans Couleurs"
 msgid "Open in browser"
 msgstr "Ouvrir dans le navigateur"
 
+msgid "Open in viewer"
+msgstr "Ouvrir dans la visionneuse"
+
+msgid "Open in viewer (Space)"
+msgstr "Ouvrir dans la visionneuse (Espace)"
+
 msgid "Open it"
 msgstr "L'ouvrir"
 
@@ -3444,6 +3456,9 @@ msgstr "Afficher l’onglet Symboles"
 msgid "Show all"
 msgstr "Tout afficher"
 
+msgid "Show less"
+msgstr "Afficher moins"
+
 msgid "Show or hide sidebar"
 msgstr "Afficher ou masquer la barre latérale"
 
@@ -4360,6 +4375,9 @@ msgstr "Affichage"
 msgid "View list"
 msgstr "Voir la liste"
 
+msgid "Viewer: {}"
+msgstr "Visionneuse : {}"
+
 msgid "Violet"
 msgstr "Violet"
 
@@ -4509,6 +4527,9 @@ msgstr "Quand Récents est activé, il garde ce que vous copiez dans d’autres 
 
 msgid "Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
 msgstr "Les mots correspondent n’importe où dans le titre ou le corps. Les \"guillemets\" cherchent une expression, -mot exclut, et tag:, list:, kind: ou is:pinned (épinglé) filtrent."
+
+msgid "Wrap"
+msgstr "Retour à la ligne"
 
 msgid "Wrench"
 msgstr "Clé à molette"

@@ -908,6 +908,8 @@ where
             .main_toggle_tag(index(i), on));
         wire!(on_reveal_requested, |ctl, i, on| ctl
             .main_reveal(index(i), on));
+        wire!(on_viewer_requested, |ctl, i| ctl.main_open_viewer(index(i)));
+        wire!(on_viewer_closed, |ctl| ctl.main_close_viewer());
         wire!(on_add_list_requested, |ctl| ctl.main_new_list());
         wire!(on_list_edit_requested, |ctl, i| ctl
             .main_edit_list(index(i)));
@@ -1704,6 +1706,9 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if window.get_detail_open() != screen.detail_open {
         window.set_detail_open(screen.detail_open);
     }
+    if differs(&|p| p.viewer == screen.viewer && p.dark == screen.dark) {
+        window.set_viewer(viewer_data(screen.viewer.as_ref()));
+    }
     if differs(&|p| p.detail == screen.detail && p.dark == screen.dark) {
         window.set_detail(detail_data(screen.detail.as_ref()));
     }
@@ -2135,6 +2140,22 @@ fn detail_data(view: Option<&crate::main_window::DetailView>) -> ui::DetailData 
         source_app: v.source_app.as_str().into(),
         list_name: v.list_name.as_str().into(),
         tags: v.tags.as_str().into(),
+    }
+}
+
+/// The viewer's data for `view` (closed when there is none).
+pub(crate) fn viewer_data(view: Option<&crate::controller::ViewerView>) -> ui::ViewerData {
+    let Some(v) = view else {
+        return ui::ViewerData::default();
+    };
+    ui::ViewerData {
+        open: true,
+        title: v.title.as_str().into(),
+        text: v.text.as_str().into(),
+        text_cut: v.text_cut,
+        code: v.code,
+        masked: v.masked,
+        image: crate::binding::thumb_image(v.image.as_ref().map(crate::thumb_cache::Thumb::pixels)),
     }
 }
 

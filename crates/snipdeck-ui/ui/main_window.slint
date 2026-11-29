@@ -49,8 +49,9 @@ import { CommandPalette, PaletteRow } from "components/command-palette.slint";
 import { CommandTexts } from "command_texts.slint";
 import { RecentRow, RecentText } from "panel.slint";
 import { DetailPane, DetailData } from "components/detail-pane.slint";
+import { ItemViewer, ViewerData } from "components/item-viewer.slint";
 
-export { ChoiceEntry, PaletteRow, DetailData }
+export { ChoiceEntry, PaletteRow, DetailData, ViewerData }
 
 // One item of the item area. `selected` is written by the host (see the file header).
 export struct MainRow {
@@ -514,6 +515,10 @@ export component MainWindow inherits Window {
     // (`detail-open` is the user's choice in the View menu, remembered by the host).
     in property <DetailData> detail;
     in-out property <bool> detail-open: true;
+    // The large read-only viewer (Space on a row, "Open in viewer" in the pane); `open` false hides it.
+    in property <ViewerData> viewer;
+    callback viewer-requested(int);
+    callback viewer-closed();
     callback detail-open-changed(bool);
     // An image row on screen has no thumbnail yet: the host decodes it and draws again.
     callback thumb-wanted(int);
@@ -786,7 +791,7 @@ export component MainWindow inherits Window {
     property <int> confirm-kind: 0;
     property <int> confirm-target: 0;
     property <bool> confirm-shown: false;
-    property <bool> overlay-open: root.recent-menu-open || root.recent-save-open || root.item-menu-open || root.nav-menu-open || root.help-menu-open || root.view-menu-open || root.sort-menu-open || root.filter-menu-open || root.chooser-open || root.board-menu-open || root.confirm-shown || root.group-colour-row >= 0 || root.palette-open || root.recent-messages-open;
+    property <bool> overlay-open: root.recent-menu-open || root.recent-save-open || root.item-menu-open || root.nav-menu-open || root.help-menu-open || root.view-menu-open || root.sort-menu-open || root.filter-menu-open || root.chooser-open || root.board-menu-open || root.confirm-shown || root.viewer.open || root.group-colour-row >= 0 || root.palette-open || root.recent-messages-open;
 
     init => {
         Palette.dark = root.dark;
@@ -2566,9 +2571,13 @@ export component MainWindow inherits Window {
                                 root.open-item-menu(root.cur, root.cursor-menu-x(), root.cursor-menu-y());
                                 return accept;
                             }
-                            // Keyboard reveal: hold Space (a sensitive item only).
+                            // Space: hold to reveal a sensitive item; on any other item it opens the viewer.
                             if (event.text == " " && root.cur >= 0 && root.rows[root.cur].kind == ItemKind.sensitive) {
                                 root.reveal-requested(root.cur, true);
+                                return accept;
+                            }
+                            if (event.text == " " && root.cur >= 0 && !root.rows[root.cur].is-header && !root.in-trash) {
+                                root.viewer-requested(root.cur);
                                 return accept;
                             }
                             return reject;
@@ -3251,6 +3260,7 @@ export component MainWindow inherits Window {
                 horizontal-stretch: 0;
                 width: 360px * root.text-scale;
                 data: root.detail;
+                viewer-requested => { root.viewer-requested(root.cur); }
             }
         }
 
@@ -3745,6 +3755,14 @@ export component MainWindow inherits Window {
             text: root.confirm-ok;
             clicked => { root.confirmed(); }
         }
+    }
+
+    // The large viewer: above the dialogs' siblings, below only the tooltips.
+    ItemViewer {
+        data: root.viewer;
+        dismissed => { root.viewer-closed(); }
+        closed => { root.restore-focus(); }
+        reveal(on) => { root.reveal-requested(root.cur, on); }
     }
 
     // The window's tooltip layer: last, so no sibling paints over a tooltip and no container clips it.

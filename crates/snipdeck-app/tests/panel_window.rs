@@ -456,6 +456,27 @@ fn holding_a_sensitive_row_reveals_its_text_and_releasing_hides_it() {
 }
 
 #[test]
+fn space_on_a_row_opens_the_preview_over_the_panel_and_keeps_a_secret_masked() {
+    on_ui_thread(|| {
+        let r = rig();
+        assert!(!r.ui.get_viewer().open, "closed until asked");
+        r.ui.invoke_viewer_requested(0);
+        let open = r.ui.get_viewer();
+        assert!(open.open && !open.masked && !open.text.is_empty());
+        r.ui.invoke_viewer_closed();
+        assert!(!r.ui.get_viewer().open);
+        r.ui.invoke_viewer_requested(5);
+        let secret = r.ui.get_viewer();
+        assert!(secret.masked, "a secret stays masked");
+        assert_ne!(secret.text, "hunter2-correct-horse");
+        r.ui.invoke_reveal_requested(5, true);
+        assert_eq!(r.ui.get_viewer().text, "hunter2-correct-horse");
+        r.ui.invoke_reveal_requested(5, false);
+        assert!(r.ui.get_viewer().masked);
+    });
+}
+
+#[test]
 fn the_stack_strip_shows_the_marks_and_its_buttons_start_and_end_the_stack() {
     on_ui_thread(|| {
         let r = rig();

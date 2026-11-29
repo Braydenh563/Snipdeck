@@ -1098,6 +1098,9 @@ where
         wire_effects!(on_list_edit_requested, |ctl, i| ctl.edit_list_tab(index(i)));
         wire!(on_reveal_requested, |ctl, i, on| ctl
             .reveal_row(index(i), on));
+        wire!(on_viewer_requested, |ctl, i| ctl
+            .open_panel_viewer(index(i)));
+        wire!(on_viewer_closed, |ctl| ctl.close_panel_viewer());
         wire!(on_selection_moved, |ctl, delta| ctl
             .move_selection(isize::try_from(delta).unwrap_or(0)));
         wire!(on_tab_selected, |ctl, i| ctl.select_tab(index(i)));
@@ -1735,6 +1738,9 @@ fn render_recent(window: &ui::PanelWindow, previous: Option<&View>, view: &View)
     let paused = view.recent.as_ref().is_some_and(|r| r.paused);
     if window.get_recent_paused() != paused {
         window.set_recent_paused(paused);
+    }
+    if differs(&|p| p.viewer == view.viewer && p.dark == view.dark) {
+        window.set_viewer(crate::main_binding::viewer_data(view.viewer.as_ref()));
     }
     if differs(&|p| p.recent == view.recent && p.dark == view.dark) {
         let (rows, targets) = view.recent.as_ref().map_or((&[][..], &[][..]), |r| {

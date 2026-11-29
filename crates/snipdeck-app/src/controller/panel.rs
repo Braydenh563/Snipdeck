@@ -766,6 +766,24 @@ where
         self.panel_revealed = id.filter(|_| self.reveal_allowed());
     }
 
+    /// Space on row `index` opens the preview of its item over the Panel; a header row opens
+    /// nothing.
+    pub fn open_panel_viewer(&mut self, index: usize) {
+        self.panel_viewer = self.row_id(index);
+    }
+
+    /// Closes the Panel's preview.
+    pub fn close_panel_viewer(&mut self) {
+        self.panel_viewer = None;
+    }
+
+    /// The Panel's preview, `None` while it is closed or its item is gone.
+    pub(super) fn panel_viewer_view(&self) -> Option<crate::controller::ViewerView> {
+        let id = self.panel_viewer?;
+        let item = self.store.item(id).ok()?;
+        Some(self.viewer_content(&item, self.panel_revealed == Some(id)))
+    }
+
     // ---- The window frame ----------------------------------------------------------------------
 
     /// Pointer down on a resize grip: the host starts the OS resize from `edge`. A docked Panel
