@@ -422,14 +422,20 @@ export component SymbolsView inherits Rectangle {
                             font-weight: Type.medium;
                             color: link-touch.has-hover ? Theme.accent-text : Theme.text-secondary;
                             vertical-alignment: center;
-                            accessible-role: AccessibleRole.button;
-                            accessible-label: row.link;
-                            accessible-action-default => { root.kind-picked(row.link-kind); }
+                            // The button is the conditional box below, so a header with no link has none.
+                            accessible-role: AccessibleRole.none;
                             link-touch := TouchArea {
                                 enabled: row.link != "";
                                 mouse-cursor: pointer;
                                 clicked => { root.kind-picked(row.link-kind); }
                             }
+                        }
+                        if row.link != "": Rectangle {
+                            x: link.x;
+                            width: link.width;
+                            accessible-role: AccessibleRole.button;
+                            accessible-label: row.link;
+                            accessible-action-default => { root.kind-picked(row.link-kind); }
                         }
                     }
                     if row.header == "": HorizontalLayout {
@@ -567,6 +573,9 @@ export component SymbolsView inherits Rectangle {
             pbox := Rectangle {
                 property <SymbolCell> pcell: root.selected-cell;
                 visible: self.pcell.flat >= 0;
+                accessible-role: AccessibleRole.text;
+                accessible-label: SymbolTexts.sample-label();
+                accessible-description: self.pcell.label;
                 property <image> big: self.pcell.art >= 0 ? root.art(self.pcell.art) : @image-url("../icons/x.svg");
                 if self.pcell.kind != 1 && self.pcell.art >= 0 && pbox.big.width > 0: Image {
                     source: pbox.big;
