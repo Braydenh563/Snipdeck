@@ -1,0 +1,13 @@
+# blind1-boards worker: remaining
+
+Branch claude/blind1-boards (base claude/compassionate-pascal-pod8ux).
+
+## Done
+- M6, M4 checked row, L17 part 1 (previous worker).
+- Merged base (pot: took base side, re-extracted).
+- H4: import/restore is one undo step. Duplicate board not reproduced (name match works, test with Back up now).
+
+## Next
+H9 (+ All boards view), H14, M17, M18, L4, L17 rest (Help wording, palette commands), Tags "+", Lists gear / Manage lists.
+
+## Blocked
