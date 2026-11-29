@@ -56,8 +56,8 @@ export component Button inherits Rectangle {
         : root.variant == ButtonVariant.secondary
         ? (root.pressed ? StateColor.pressed() : root.hovered ? Theme.bg-hover : root.checked ? Theme.bg-selected : Theme.bg-surface)
         : (root.pressed ? StateColor.pressed() : root.hovered ? Theme.bg-hover : root.checked ? Theme.bg-selected : transparent);
-    property <color> fg: root.variant == ButtonVariant.primary ? Theme.text-on-ink
-        : root.variant == ButtonVariant.danger ? Theme.text-on-accent
+    property <color> fg: root.variant == ButtonVariant.primary ? (root.pressed || root.hovered ? Theme.text-on-ink-hover : Theme.text-on-ink)
+        : root.variant == ButtonVariant.danger ? Theme.text-on-danger
         : root.checked && root.variant != ButtonVariant.primary ? Theme.text-on-selected : Theme.text-primary;
 
     min-width: 28px;
