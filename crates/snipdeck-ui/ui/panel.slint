@@ -1556,7 +1556,14 @@ export component PanelWindow inherits Window {
                     return accept;
                 }
                 if (event.text == Key.Escape) {
-                    if (root.searching || root.search-user) {
+                    // One step per press (blind test 1, M9): the text, then the open search, then the Panel.
+                    if (root.searching && root.search-block) {
+                        root.search-user = true;
+                        root.query = "";
+                        root.selected-index = 0;
+                        list.content-y = 0px;
+                        root.query-changed("");
+                    } else if (root.searching || root.search-user) {
                         root.clear-query();
                     } else if (root.stack-visible) {
                         root.stack-ended();

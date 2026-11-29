@@ -311,6 +311,30 @@ fn main_window_shortcuts_work_when_fresh_and_after_the_board_menu() {
     assert_eq!(undo.get(), 1, "Ctrl+Z after Escape from the board menu");
 }
 
+// M9: Escape takes one step per press: the text, then the search, then the Panel.
+#[test]
+fn panel_escape_takes_one_step_per_press() {
+    let h = panel();
+    let w = h.component.window();
+    let (closed, c) = counter();
+    h.component.on_close_requested(c);
+    support::type_text(w, "inv");
+    h.settle();
+    assert_eq!(h.component.get_query(), "inv");
+    let field = focused(w).expect("the search field");
+    press(w, &key(Key::Escape));
+    h.settle();
+    assert_eq!(h.component.get_query(), "", "the first Escape clears the text");
+    let now = focused(w).expect("a focus");
+    assert_eq!((now.role, now.label), (field.role, field.label), "and the search stays open");
+    press(w, &key(Key::Escape));
+    h.settle();
+    assert_eq!(focused(w).map(|n| n.role), Some("List".into()), "the second closes the search");
+    assert_eq!(closed.get(), 0, "the Panel is still open");
+    press(w, &key(Key::Escape));
+    assert_eq!(closed.get(), 1, "the third closes the Panel");
+}
+
 // L10: the shortcut hints reach a screen reader: Save says Ctrl+Enter, the list tabs say Ctrl+Tab.
 #[test]
 fn shortcut_hints_are_spoken() {
