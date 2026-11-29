@@ -3360,11 +3360,11 @@ export component MainWindow inherits Window {
     // The items the list holds: a group header is no item, and its folded members still are (the host sets `list-total`).
     property <int> item-total: root.list-total >= 0 ? root.list-total : root.rows.length;
     // The bulk bar already says how many are selected; the line shows the count of items and announces the selection.
-    // While searching it counts the matches and names the board they were found in.
+    // While searching it counts the matches; a search covers every board, as the Panel says (MAIN-1).
     property <string> status-text: root.searching
-        ? (root.rows.length == 0 ? @tr("No matches in {}", root.board-name)
-            : root.search-capped ? @tr("First {} matches in {}", root.rows.length, root.board-name)
-            : @tr("{n} match in {}" | "{n} matches in {}" % root.rows.length, root.board-name))
+        ? (root.rows.length == 0 ? @tr("No matches in all boards")
+            : root.search-capped ? @tr("First {} matches in all boards", root.rows.length)
+            : @tr("{} match in all boards" | "{} matches in all boards" % root.rows.length, root.rows.length))
         : @tr("{n} item" | "{n} items" % root.item-total);
 
     // Keeps the sidebar's cursor row in view. The row's place follows from the row heights, not from measuring

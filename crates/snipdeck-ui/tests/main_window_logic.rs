@@ -1534,13 +1534,13 @@ ui_tests! {
         fixture::set_rows(&ui, fixture::search_rows());
         ui.set_query("re".into());
         settle();
-        assert!(status(&ui).contains(&"4 matches in Work".to_string()), "{:?}", status(&ui));
+        assert!(status(&ui).contains(&"4 matches in all boards".to_string()), "{:?}", status(&ui));
         fixture::set_rows(&ui, fixture::search_rows().into_iter().take(1).collect());
         settle();
-        assert!(status(&ui).contains(&"1 match in Work".to_string()), "{:?}", status(&ui));
+        assert!(status(&ui).contains(&"1 match in all boards".to_string()), "{:?}", status(&ui));
         fixture::set_rows(&ui, Vec::new());
         settle();
-        assert!(status(&ui).contains(&"No matches in Work".to_string()), "{:?}", status(&ui));
+        assert!(status(&ui).contains(&"No matches in all boards".to_string()), "{:?}", status(&ui));
         ui.set_query("".into());
         fixture::set_rows(&ui, fixture::sample_rows());
         settle();
