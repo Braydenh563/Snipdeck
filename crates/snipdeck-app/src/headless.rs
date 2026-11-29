@@ -124,6 +124,10 @@ impl DoctorHost for FolderDoctor<'_> {
         None
     }
 
+    fn data_folder_risks(&self) -> Vec<snipdeck_portable::FolderRisk> {
+        snipdeck_portable::folder_risks(&self.folder)
+    }
+
     fn integrity(&self) -> Result<Vec<String>, String> {
         self.store.check_integrity().map_err(|e| e.to_string())
     }

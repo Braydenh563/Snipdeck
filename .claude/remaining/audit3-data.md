@@ -13,5 +13,6 @@
 
 ## Update
 - done: data 10 (draft cap), library 3 (tag merge uses name_key)
-- next: M6, data 7/8/9/11, library 4/5, extras 5-13, platform 2-5, bindings 3-10, final2 #2-#9
+- done: M6 (Help check warns for network/synced data folder, English only)
+- next: data 7/8/9/11, library 4/5, extras 5-13, platform 2-5, bindings 3-10, final2 #2-#9
 - blocked: M4 (design, asked hub); data 5/6 wording (translation round); data 11 (Windows file lock)

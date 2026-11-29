@@ -1950,50 +1950,53 @@ DoctorHost | crates/snipdeck-app/src/doctor.rs:117
 today | crates/snipdeck-app/src/doctor.rs:119
 data_dir_writable | crates/snipdeck-app/src/doctor.rs:125
 free_bytes | crates/snipdeck-app/src/doctor.rs:127
-integrity | crates/snipdeck-app/src/doctor.rs:133
-backup_dates | crates/snipdeck-app/src/doctor.rs:139
-sensitive_items | crates/snipdeck-app/src/doctor.rs:145
-key_ring_exists | crates/snipdeck-app/src/doctor.rs:151
-shortcuts_unset | crates/snipdeck-app/src/doctor.rs:153
-shortcuts_total | crates/snipdeck-app/src/doctor.rs:155
-tray_present | crates/snipdeck-app/src/doctor.rs:157
-newest_crash | crates/snipdeck-app/src/doctor.rs:159
-last_skipped_trigger | crates/snipdeck-app/src/doctor.rs:161
-check | crates/snipdeck-app/src/doctor.rs:164
-Detail | crates/snipdeck-app/src/doctor.rs:176
-impl Detail | crates/snipdeck-app/src/doctor.rs:229
-code | crates/snipdeck-app/src/doctor.rs:232
-args | crates/snipdeck-app/src/doctor.rs:265
-impl std::fmt::Display for Detail | crates/snipdeck-app/src/doctor.rs:294
-fmt | crates/snipdeck-app/src/doctor.rs:296
-run | crates/snipdeck-app/src/doctor.rs:351
-worst | crates/snipdeck-app/src/doctor.rs:366
-data_folder | crates/snipdeck-app/src/doctor.rs:376
-library | crates/snipdeck-app/src/doctor.rs:397
-backups | crates/snipdeck-app/src/doctor.rs:417
-encryption | crates/snipdeck-app/src/doctor.rs:454
-shortcuts | crates/snipdeck-app/src/doctor.rs:470
-tray | crates/snipdeck-app/src/doctor.rs:492
-crashes | crates/snipdeck-app/src/doctor.rs:500
-typed_triggers | crates/snipdeck-app/src/doctor.rs:512
-ReportInfo | crates/snipdeck-app/src/doctor.rs:526
-report | crates/snipdeck-app/src/doctor.rs:543
-tests | crates/snipdeck-app/src/doctor.rs:573
-only | crates/snipdeck-app/src/doctor.rs:649
-a_healthy_machine_passes_every_check_in_order | crates/snipdeck-app/src/doctor.rs:654
-the_data_folder_fails_when_unwritable_and_warns_when_nearly_full | crates/snipdeck-app/src/doctor.rs:668
-the_library_fails_on_a_finding_or_when_the_check_cannot_run | crates/snipdeck-app/src/doctor.rs:698
-a_damaged_library_offers_a_rebuild_with_a_backup_and_the_folder_without | crates/snipdeck-app/src/doctor.rs:722
-data_folder_problems_offer_the_folder | crates/snipdeck-app/src/doctor.rs:743
-backups_warn_when_missing_or_stale_and_offer_a_backup | crates/snipdeck-app/src/doctor.rs:763
-the_key_matters_only_when_sensitive_items_exist | crates/snipdeck-app/src/doctor.rs:807
-unset_shortcuts_warn_and_open_settings | crates/snipdeck-app/src/doctor.rs:841
-a_missing_tray_icon_warns | crates/snipdeck-app/src/doctor.rs:865
-the_typed_trigger_row_says_what_was_skipped_or_that_nothing_was | crates/snipdeck-app/src/doctor.rs:880
-a_crash_report_warns_and_offers_the_logs_folder | crates/snipdeck-app/src/doctor.rs:899
-the_worst_status_wins | crates/snipdeck-app/src/doctor.rs:912
-fix_codes_round_trip | crates/snipdeck-app/src/doctor.rs:929
-the_report_lists_versions_flags_and_checks_and_hides_the_data_folder_path | crates/snipdeck-app/src/doctor.rs:943
+data_folder_risks | crates/snipdeck-app/src/doctor.rs:129
+integrity | crates/snipdeck-app/src/doctor.rs:135
+backup_dates | crates/snipdeck-app/src/doctor.rs:141
+sensitive_items | crates/snipdeck-app/src/doctor.rs:147
+key_ring_exists | crates/snipdeck-app/src/doctor.rs:153
+shortcuts_unset | crates/snipdeck-app/src/doctor.rs:155
+shortcuts_total | crates/snipdeck-app/src/doctor.rs:157
+tray_present | crates/snipdeck-app/src/doctor.rs:159
+newest_crash | crates/snipdeck-app/src/doctor.rs:161
+last_skipped_trigger | crates/snipdeck-app/src/doctor.rs:163
+check | crates/snipdeck-app/src/doctor.rs:166
+Detail | crates/snipdeck-app/src/doctor.rs:178
+impl Detail | crates/snipdeck-app/src/doctor.rs:234
+code | crates/snipdeck-app/src/doctor.rs:237
+args | crates/snipdeck-app/src/doctor.rs:271
+impl std::fmt::Display for Detail | crates/snipdeck-app/src/doctor.rs:301
+fmt | crates/snipdeck-app/src/doctor.rs:303
+run | crates/snipdeck-app/src/doctor.rs:359
+worst | crates/snipdeck-app/src/doctor.rs:374
+data_folder_risk_sentence | crates/snipdeck-app/src/doctor.rs:387
+data_folder | crates/snipdeck-app/src/doctor.rs:400
+library | crates/snipdeck-app/src/doctor.rs:429
+backups | crates/snipdeck-app/src/doctor.rs:449
+encryption | crates/snipdeck-app/src/doctor.rs:486
+shortcuts | crates/snipdeck-app/src/doctor.rs:502
+tray | crates/snipdeck-app/src/doctor.rs:524
+crashes | crates/snipdeck-app/src/doctor.rs:532
+typed_triggers | crates/snipdeck-app/src/doctor.rs:544
+ReportInfo | crates/snipdeck-app/src/doctor.rs:558
+report | crates/snipdeck-app/src/doctor.rs:575
+tests | crates/snipdeck-app/src/doctor.rs:605
+only | crates/snipdeck-app/src/doctor.rs:686
+a_healthy_machine_passes_every_check_in_order | crates/snipdeck-app/src/doctor.rs:691
+the_data_folder_fails_when_unwritable_and_warns_when_nearly_full | crates/snipdeck-app/src/doctor.rs:705
+the_library_fails_on_a_finding_or_when_the_check_cannot_run | crates/snipdeck-app/src/doctor.rs:735
+a_data_folder_on_a_share_or_in_a_synced_folder_is_a_warning | crates/snipdeck-app/src/doctor.rs:759
+a_damaged_library_offers_a_rebuild_with_a_backup_and_the_folder_without | crates/snipdeck-app/src/doctor.rs:782
+data_folder_problems_offer_the_folder | crates/snipdeck-app/src/doctor.rs:803
+backups_warn_when_missing_or_stale_and_offer_a_backup | crates/snipdeck-app/src/doctor.rs:823
+the_key_matters_only_when_sensitive_items_exist | crates/snipdeck-app/src/doctor.rs:867
+unset_shortcuts_warn_and_open_settings | crates/snipdeck-app/src/doctor.rs:901
+a_missing_tray_icon_warns | crates/snipdeck-app/src/doctor.rs:925
+the_typed_trigger_row_says_what_was_skipped_or_that_nothing_was | crates/snipdeck-app/src/doctor.rs:940
+a_crash_report_warns_and_offers_the_logs_folder | crates/snipdeck-app/src/doctor.rs:959
+the_worst_status_wins | crates/snipdeck-app/src/doctor.rs:972
+fix_codes_round_trip | crates/snipdeck-app/src/doctor.rs:989
+the_report_lists_versions_flags_and_checks_and_hides_the_data_folder_path | crates/snipdeck-app/src/doctor.rs:1003
 
 ### crates/snipdeck-app/src/drafts.rs
 
@@ -2360,27 +2363,28 @@ impl DoctorHost for FolderDoctor<'_> | crates/snipdeck-app/src/headless.rs:112
 today | crates/snipdeck-app/src/headless.rs:113
 data_dir_writable | crates/snipdeck-app/src/headless.rs:117
 free_bytes | crates/snipdeck-app/src/headless.rs:123
-integrity | crates/snipdeck-app/src/headless.rs:127
-backup_dates | crates/snipdeck-app/src/headless.rs:131
-sensitive_items | crates/snipdeck-app/src/headless.rs:137
-key_ring_exists | crates/snipdeck-app/src/headless.rs:144
-shortcuts_unset | crates/snipdeck-app/src/headless.rs:148
-shortcuts_total | crates/snipdeck-app/src/headless.rs:164
-tray_present | crates/snipdeck-app/src/headless.rs:168
-newest_crash | crates/snipdeck-app/src/headless.rs:172
-last_skipped_trigger | crates/snipdeck-app/src/headless.rs:177
-troubleshoot | crates/snipdeck-app/src/headless.rs:185
-folder_or_default | crates/snipdeck-app/src/headless.rs:222
-tests | crates/snipdeck-app/src/headless.rs:230
-library | crates/snipdeck-app/src/headless.rs:235
-a_healthy_library_passes_check_db | crates/snipdeck-app/src/headless.rs:242
-a_folder_with_no_library_is_not_a_healthy_library_and_is_not_created | crates/snipdeck-app/src/headless.rs:250
-a_running_app_does_not_stop_the_check | crates/snipdeck-app/src/headless.rs:263
-a_damaged_settings_file_is_read_but_never_set_aside | crates/snipdeck-app/src/headless.rs:271
-a_backup_is_written_from_a_library_and_never_from_a_typo | crates/snipdeck-app/src/headless.rs:281
-a_backup_says_how_many_sensitive_items_it_left_out | crates/snipdeck-app/src/headless.rs:297
-the_report_carries_the_last_warnings | crates/snipdeck-app/src/headless.rs:343
-troubleshoot_prints_the_report_with_the_folder_hidden | crates/snipdeck-app/src/headless.rs:353
+data_folder_risks | crates/snipdeck-app/src/headless.rs:127
+integrity | crates/snipdeck-app/src/headless.rs:131
+backup_dates | crates/snipdeck-app/src/headless.rs:135
+sensitive_items | crates/snipdeck-app/src/headless.rs:141
+key_ring_exists | crates/snipdeck-app/src/headless.rs:148
+shortcuts_unset | crates/snipdeck-app/src/headless.rs:152
+shortcuts_total | crates/snipdeck-app/src/headless.rs:168
+tray_present | crates/snipdeck-app/src/headless.rs:172
+newest_crash | crates/snipdeck-app/src/headless.rs:176
+last_skipped_trigger | crates/snipdeck-app/src/headless.rs:181
+troubleshoot | crates/snipdeck-app/src/headless.rs:189
+folder_or_default | crates/snipdeck-app/src/headless.rs:226
+tests | crates/snipdeck-app/src/headless.rs:234
+library | crates/snipdeck-app/src/headless.rs:239
+a_healthy_library_passes_check_db | crates/snipdeck-app/src/headless.rs:246
+a_folder_with_no_library_is_not_a_healthy_library_and_is_not_created | crates/snipdeck-app/src/headless.rs:254
+a_running_app_does_not_stop_the_check | crates/snipdeck-app/src/headless.rs:267
+a_damaged_settings_file_is_read_but_never_set_aside | crates/snipdeck-app/src/headless.rs:275
+a_backup_is_written_from_a_library_and_never_from_a_typo | crates/snipdeck-app/src/headless.rs:285
+a_backup_says_how_many_sensitive_items_it_left_out | crates/snipdeck-app/src/headless.rs:301
+the_report_carries_the_last_warnings | crates/snipdeck-app/src/headless.rs:347
+troubleshoot_prints_the_report_with_the_folder_hidden | crates/snipdeck-app/src/headless.rs:357
 
 ### crates/snipdeck-app/src/hello_job.rs
 
@@ -2442,65 +2446,66 @@ impl DoctorHost for WorkerDoctor | crates/snipdeck-app/src/help_binding.rs:213
 today | crates/snipdeck-app/src/help_binding.rs:214
 data_dir_writable | crates/snipdeck-app/src/help_binding.rs:218
 free_bytes | crates/snipdeck-app/src/help_binding.rs:225
-integrity | crates/snipdeck-app/src/help_binding.rs:229
-backup_dates | crates/snipdeck-app/src/help_binding.rs:233
-sensitive_items | crates/snipdeck-app/src/help_binding.rs:239
-key_ring_exists | crates/snipdeck-app/src/help_binding.rs:243
-shortcuts_unset | crates/snipdeck-app/src/help_binding.rs:249
-shortcuts_total | crates/snipdeck-app/src/help_binding.rs:253
-tray_present | crates/snipdeck-app/src/help_binding.rs:257
-newest_crash | crates/snipdeck-app/src/help_binding.rs:261
-last_skipped_trigger | crates/snipdeck-app/src/help_binding.rs:265
-CheckWork | crates/snipdeck-app/src/help_binding.rs:273
-CheckFinish | crates/snipdeck-app/src/help_binding.rs:275
-CheckOffload | crates/snipdeck-app/src/help_binding.rs:278
-run | crates/snipdeck-app/src/help_binding.rs:280
-set_check_offload | crates/snipdeck-app/src/help_binding.rs:292
-CheckInline | crates/snipdeck-app/src/help_binding.rs:298
-impl CheckOffload for CheckInline | crates/snipdeck-app/src/help_binding.rs:300
-run | crates/snipdeck-app/src/help_binding.rs:301
-CheckThreads | crates/snipdeck-app/src/help_binding.rs:309
-impl CheckOffload for CheckThreads | crates/snipdeck-app/src/help_binding.rs:311
-run | crates/snipdeck-app/src/help_binding.rs:312
-deliver_checks | crates/snipdeck-app/src/help_binding.rs:333
-check_label | crates/snipdeck-app/src/help_binding.rs:342
-check_detail | crates/snipdeck-app/src/help_binding.rs:353
-report_flags | crates/snipdeck-app/src/help_binding.rs:363
-build_date | crates/snipdeck-app/src/help_binding.rs:387
-HelpCore | crates/snipdeck-app/src/help_binding.rs:393
-impl HelpCore<C, K, T> | crates/snipdeck-app/src/help_binding.rs:419
-run_checks | crates/snipdeck-app/src/help_binding.rs:427
-sync_shortcuts | crates/snipdeck-app/src/help_binding.rs:471
-sync_tips | crates/snipdeck-app/src/help_binding.rs:482
-try_tip | crates/snipdeck-app/src/help_binding.rs:504
-sync | crates/snipdeck-app/src/help_binding.rs:514
-danger_toast | crates/snipdeck-app/src/help_binding.rs:590
-opened | crates/snipdeck-app/src/help_binding.rs:600
-open_folder | crates/snipdeck-app/src/help_binding.rs:607
-open_logs_folder | crates/snipdeck-app/src/help_binding.rs:611
-fix | crates/snipdeck-app/src/help_binding.rs:620
-ask_rebuild | crates/snipdeck-app/src/help_binding.rs:646
-rebuild | crates/snipdeck-app/src/help_binding.rs:679
-copy_report | crates/snipdeck-app/src/help_binding.rs:708
-open_url | crates/snipdeck-app/src/help_binding.rs:735
-HelpBinding | crates/snipdeck-app/src/help_binding.rs:744
-impl std::fmt::Debug for HelpBinding<C, K, T> | crates/snipdeck-app/src/help_binding.rs:748
-fmt | crates/snipdeck-app/src/help_binding.rs:749
-impl HelpBinding<C, K, T> | crates/snipdeck-app/src/help_binding.rs:754
-new | crates/snipdeck-app/src/help_binding.rs:762
-refresh | crates/snipdeck-app/src/help_binding.rs:861
-shortcut_groups | crates/snipdeck-app/src/help_binding.rs:871
-ui_group | crates/snipdeck-app/src/help_binding.rs:885
-tab_of | crates/snipdeck-app/src/help_binding.rs:910
-HelpUi | crates/snipdeck-app/src/help_binding.rs:923
-impl std::fmt::Debug for HelpUi | crates/snipdeck-app/src/help_binding.rs:927
-fmt | crates/snipdeck-app/src/help_binding.rs:928
-impl HelpUi | crates/snipdeck-app/src/help_binding.rs:933
-new | crates/snipdeck-app/src/help_binding.rs:936
-open | crates/snipdeck-app/src/help_binding.rs:1008
-tests | crates/snipdeck-app/src/help_binding.rs:1014
-the_links_point_at_the_repository | crates/snipdeck-app/src/help_binding.rs:1020
-the_report_flags_are_switches_and_numbers_never_typed_text | crates/snipdeck-app/src/help_binding.rs:1029
+data_folder_risks | crates/snipdeck-app/src/help_binding.rs:229
+integrity | crates/snipdeck-app/src/help_binding.rs:233
+backup_dates | crates/snipdeck-app/src/help_binding.rs:237
+sensitive_items | crates/snipdeck-app/src/help_binding.rs:243
+key_ring_exists | crates/snipdeck-app/src/help_binding.rs:247
+shortcuts_unset | crates/snipdeck-app/src/help_binding.rs:253
+shortcuts_total | crates/snipdeck-app/src/help_binding.rs:257
+tray_present | crates/snipdeck-app/src/help_binding.rs:261
+newest_crash | crates/snipdeck-app/src/help_binding.rs:265
+last_skipped_trigger | crates/snipdeck-app/src/help_binding.rs:269
+CheckWork | crates/snipdeck-app/src/help_binding.rs:277
+CheckFinish | crates/snipdeck-app/src/help_binding.rs:279
+CheckOffload | crates/snipdeck-app/src/help_binding.rs:282
+run | crates/snipdeck-app/src/help_binding.rs:284
+set_check_offload | crates/snipdeck-app/src/help_binding.rs:296
+CheckInline | crates/snipdeck-app/src/help_binding.rs:302
+impl CheckOffload for CheckInline | crates/snipdeck-app/src/help_binding.rs:304
+run | crates/snipdeck-app/src/help_binding.rs:305
+CheckThreads | crates/snipdeck-app/src/help_binding.rs:313
+impl CheckOffload for CheckThreads | crates/snipdeck-app/src/help_binding.rs:315
+run | crates/snipdeck-app/src/help_binding.rs:316
+deliver_checks | crates/snipdeck-app/src/help_binding.rs:337
+check_label | crates/snipdeck-app/src/help_binding.rs:346
+check_detail | crates/snipdeck-app/src/help_binding.rs:357
+report_flags | crates/snipdeck-app/src/help_binding.rs:367
+build_date | crates/snipdeck-app/src/help_binding.rs:391
+HelpCore | crates/snipdeck-app/src/help_binding.rs:397
+impl HelpCore<C, K, T> | crates/snipdeck-app/src/help_binding.rs:423
+run_checks | crates/snipdeck-app/src/help_binding.rs:431
+sync_shortcuts | crates/snipdeck-app/src/help_binding.rs:475
+sync_tips | crates/snipdeck-app/src/help_binding.rs:486
+try_tip | crates/snipdeck-app/src/help_binding.rs:508
+sync | crates/snipdeck-app/src/help_binding.rs:518
+danger_toast | crates/snipdeck-app/src/help_binding.rs:594
+opened | crates/snipdeck-app/src/help_binding.rs:604
+open_folder | crates/snipdeck-app/src/help_binding.rs:611
+open_logs_folder | crates/snipdeck-app/src/help_binding.rs:615
+fix | crates/snipdeck-app/src/help_binding.rs:624
+ask_rebuild | crates/snipdeck-app/src/help_binding.rs:650
+rebuild | crates/snipdeck-app/src/help_binding.rs:683
+copy_report | crates/snipdeck-app/src/help_binding.rs:712
+open_url | crates/snipdeck-app/src/help_binding.rs:739
+HelpBinding | crates/snipdeck-app/src/help_binding.rs:748
+impl std::fmt::Debug for HelpBinding<C, K, T> | crates/snipdeck-app/src/help_binding.rs:752
+fmt | crates/snipdeck-app/src/help_binding.rs:753
+impl HelpBinding<C, K, T> | crates/snipdeck-app/src/help_binding.rs:758
+new | crates/snipdeck-app/src/help_binding.rs:766
+refresh | crates/snipdeck-app/src/help_binding.rs:865
+shortcut_groups | crates/snipdeck-app/src/help_binding.rs:875
+ui_group | crates/snipdeck-app/src/help_binding.rs:889
+tab_of | crates/snipdeck-app/src/help_binding.rs:914
+HelpUi | crates/snipdeck-app/src/help_binding.rs:927
+impl std::fmt::Debug for HelpUi | crates/snipdeck-app/src/help_binding.rs:931
+fmt | crates/snipdeck-app/src/help_binding.rs:932
+impl HelpUi | crates/snipdeck-app/src/help_binding.rs:937
+new | crates/snipdeck-app/src/help_binding.rs:940
+open | crates/snipdeck-app/src/help_binding.rs:1012
+tests | crates/snipdeck-app/src/help_binding.rs:1018
+the_links_point_at_the_repository | crates/snipdeck-app/src/help_binding.rs:1024
+the_report_flags_are_switches_and_numbers_never_typed_text | crates/snipdeck-app/src/help_binding.rs:1033
 
 ### crates/snipdeck-app/src/history.rs
 
@@ -11067,7 +11072,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/diag.rs` (inline) | 3 |
 | `crates/snipdeck-app/src/dock.rs` (inline) | 27 |
 | `crates/snipdeck-app/src/dock_drag_tests.rs` (inline) | 21 |
-| `crates/snipdeck-app/src/doctor.rs` (inline) | 14 |
+| `crates/snipdeck-app/src/doctor.rs` (inline) | 15 |
 | `crates/snipdeck-app/src/drafts.rs` (inline) | 8 |
 | `crates/snipdeck-app/src/drop_batch.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/drop_read.rs` (inline) | 4 |
