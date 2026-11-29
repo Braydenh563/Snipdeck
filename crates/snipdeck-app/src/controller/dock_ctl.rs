@@ -396,6 +396,7 @@ where
         self.dock = DockState::Parked;
         self.panel_end_modes();
         self.panel_revealed = None;
+        self.panel_viewer = None;
         if std::mem::take(&mut self.panel_focused) {
             self.target.refocus();
         }

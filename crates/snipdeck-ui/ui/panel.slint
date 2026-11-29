@@ -47,6 +47,7 @@ import { Toast, ToastKind, ToastPhase, Skeleton, SkeletonKind } from "components
 import { Menu, MenuEntry } from "components/menu.slint";
 import { SuggestDropdown, SuggestRow } from "components/suggest-dropdown.slint";
 import { Dialog, DialogVariant } from "components/dialog.slint";
+import { ItemViewer, ViewerData } from "components/item-viewer.slint";
 import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton, IconButtonSize } from "components/icon-button.slint";
 import { Keycap } from "components/keycap.slint";
@@ -420,6 +421,10 @@ export component PanelWindow inherits Window {
     callback selection-moved(int);
     callback context-menu-requested(int, length, length);
     callback reveal-requested(int, bool);
+    // Space on a row opens its preview over the Panel (the same viewer as the Main window's).
+    in property <ViewerData> viewer;
+    callback viewer-requested(int);
+    callback viewer-closed();
     callback tab-selected(int);
     // The clock tab was chosen (true) or left for a list tab or by closing it (false).
     callback recent-toggled(bool);
@@ -1666,6 +1671,10 @@ export component PanelWindow inherits Window {
                         root.held-reveal = true;
                         root.reveal-requested(root.sel, true);
                     }
+                    return accept;
+                }
+                if (root.search-focused && event.text == " " && !root.searching && root.sel >= 0 && root.sel < root.rows.length && root.rows[root.sel].kind != ItemKind.sensitive && !root.rows[root.sel].is-header && !root.list-hidden) {
+                    root.viewer-requested(root.sel);
                     return accept;
                 }
                 if (root.symbols-open && !root.symbol-search-focused && !switcher.has-focus && !kebab.has-focus && event.text != " " && root.printable(event.text)) {
@@ -3309,6 +3318,13 @@ export component PanelWindow inherits Window {
             }
         }
 
+        // The preview of the selected item (Space): above the dialogs, below only the resize grips.
+        ItemViewer {
+            data: root.viewer;
+            dismissed => { root.viewer-closed(); }
+            closed => { root.focus-search(); }
+            reveal(on) => { root.reveal-requested(root.sel, on); }
+        }
 
         // ---- Resize grips: invisible, last so they sit above the header's drag area and the menus' scrims.
         // Rows start 8px in and the header buttons 8px in from the right, so none of this overlaps a control.

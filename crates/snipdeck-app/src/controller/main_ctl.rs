@@ -168,6 +168,8 @@ pub struct MainScreen {
     pub detail: Option<crate::main_window::DetailView>,
     /// The Detail pane is switched on in the View menu.
     pub detail_open: bool,
+    /// The large read-only viewer, while it is open.
+    pub viewer: Option<detail::ViewerView>,
     /// What the *Move to list* chooser offers: the open board's lists, then the other boards'.
     pub move_targets: Vec<crate::main_window::MoveTarget>,
     /// The tags.
@@ -316,6 +318,7 @@ where
         MainScreen {
             detail,
             detail_open: self.settings.main_detail_open,
+            viewer: self.viewer_view(),
             dark: look.dark,
             high_contrast: look.high_contrast,
             accent: self.accent(),

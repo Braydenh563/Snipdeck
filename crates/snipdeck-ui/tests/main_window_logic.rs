@@ -199,6 +199,8 @@ fn start() -> (MainWindow, Log) {
     hook!(on_paste_as_chosen, |i| format!("paste-as:{i}"));
     hook!(on_tag_toggled, |i, on| format!("tag:{i}:{on}"));
     hook!(on_reveal_requested, |i, on| format!("reveal:{i}:{on}"));
+    hook!(on_viewer_requested, |i| format!("viewer:{i}"));
+    hook!(on_viewer_closed, || "viewer-closed".to_string());
     hook!(on_settings_requested, || "settings".to_string());
     hook!(on_add_list_requested, || "add-list".to_string());
     hook!(on_close_requested, || "close".to_string());
@@ -517,6 +519,21 @@ ui_tests! {
         settle();
         press_key(&ui, Key::Escape);
         assert_eq!(take(&log), ["clear"]);
+    }
+
+    fn space_on_a_plain_item_opens_the_viewer_and_escape_closes_it() {
+        let (ui, log) = start();
+        take(&log);
+        press(ui.window(), " ");
+        assert_eq!(take(&log), ["viewer:0"], "Space opens it, not a reveal");
+        let mut open = snipdeck_ui::ViewerData::default();
+        open.open = true;
+        open.title = "Out of office".into();
+        open.text = "Hello".into();
+        ui.set_viewer(open);
+        settle();
+        press_key(&ui, Key::Escape);
+        assert_eq!(take(&log), ["viewer-closed"]);
     }
 
     fn holding_space_on_a_sensitive_item_reveals_it_until_release() {

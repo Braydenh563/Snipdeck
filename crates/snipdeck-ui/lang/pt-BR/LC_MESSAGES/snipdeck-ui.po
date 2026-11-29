@@ -154,6 +154,9 @@ msgstr "Ações"
 msgid "Activities"
 msgstr "Atividades"
 
+msgid "Actual size"
+msgstr "Tamanho real"
+
 msgid "Add"
 msgstr "Adicionar"
 
@@ -1368,6 +1371,9 @@ msgstr "Primeira palavra"
 msgid "First {} matches in {}"
 msgstr "Primeiras {} correspondências em {}"
 
+msgid "Fit"
+msgstr "Ajustar"
+
 msgid "Flag"
 msgstr "Bandeira"
 
@@ -2463,6 +2469,12 @@ msgstr "Abrir em Cores"
 msgid "Open in browser"
 msgstr "Abrir no navegador"
 
+msgid "Open in viewer"
+msgstr "Abrir no visualizador"
+
+msgid "Open in viewer (Space)"
+msgstr "Abrir no visualizador (Espaço)"
+
 msgid "Open it"
 msgstr "Abri-lo"
 
@@ -3414,6 +3426,9 @@ msgstr "Mostrar a aba Símbolos"
 msgid "Show all"
 msgstr "Mostrar tudo"
 
+msgid "Show less"
+msgstr "Mostrar menos"
+
 msgid "Show or hide sidebar"
 msgstr "Mostrar ou ocultar a barra lateral"
 
@@ -4324,6 +4339,9 @@ msgstr "Exibir"
 msgid "View list"
 msgstr "Ver lista"
 
+msgid "Viewer: {}"
+msgstr "Visualizador: {}"
+
 msgid "Violet"
 msgstr "Violeta"
 
@@ -4461,6 +4479,9 @@ msgstr "Com Recentes ativado, ele guarda o que você copia em outros programas."
 
 msgid "Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
 msgstr "As palavras correspondem em qualquer parte do título ou do corpo. \"Aspas\" buscam uma frase, -palavra exclui, e tag:, list:, kind: ou is:pinned (fixado) filtram."
+
+msgid "Wrap"
+msgstr "Quebra de linha"
 
 msgid "Wrench"
 msgstr "Chave inglesa"

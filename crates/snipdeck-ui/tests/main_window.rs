@@ -975,6 +975,62 @@ fn the_detail_pane_keeps_the_list_at_480px_or_more() {
     assert!((pane.absolute_position().x + 360.0 - 1072.0).abs() < 0.5);
 }
 
+fn long_detail() -> snipdeck_ui::DetailData {
+    let mut d = detail_sample();
+    d.text = (1..=60)
+        .map(|n| format!("Line {n}"))
+        .collect::<Vec<_>>()
+        .join("\n")
+        .into();
+    d
+}
+
+fn buttons_named(h: &Harness<MainWindow>, label: &str) -> Vec<i_slint_backend_testing::ElementHandle> {
+    i_slint_backend_testing::ElementHandle::find_by_accessible_label(&h.component, label)
+        .filter(|e| e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Button))
+        .collect()
+}
+
+#[test]
+fn a_clipped_preview_offers_show_all_and_show_less_and_a_short_one_does_not() {
+    // Tall enough that the expanded text and the toggle stay inside the window.
+    let h = window((1280, 2400), false);
+    h.component.set_detail(detail_sample());
+    let _ = render(&h);
+    assert!(buttons_named(&h, "Show all").is_empty(), "a short text fits");
+    assert_eq!(buttons_named(&h, "Open in viewer").len(), 1);
+    h.component.set_detail(long_detail());
+    let _ = render(&h);
+    let show_all = buttons_named(&h, "Show all");
+    assert_eq!(show_all.len(), 1, "a long text is clipped");
+    let clipped_h = show_all[0].absolute_position().y;
+    show_all[0].invoke_accessible_default_action();
+    let _ = render(&h);
+    assert!(buttons_named(&h, "Show all").is_empty());
+    let less = buttons_named(&h, "Show less");
+    assert_eq!(less.len(), 1, "the toggle now collapses it");
+    assert!(
+        less[0].absolute_position().y > clipped_h + 100.0,
+        "the whole text is taller than the clip"
+    );
+    less[0].invoke_accessible_default_action();
+    let _ = render(&h);
+    assert_eq!(buttons_named(&h, "Show all").len(), 1);
+    // A different item starts clipped again.
+    show_all_again(&h);
+}
+
+fn show_all_again(h: &Harness<MainWindow>) {
+    buttons_named(h, "Show all")[0].invoke_accessible_default_action();
+    let _ = render(h);
+    let mut other = long_detail();
+    other.title = "Another item".into();
+    other.created = "2026-09-02 08:00".into();
+    h.component.set_detail(other);
+    let _ = render(h);
+    assert_eq!(buttons_named(h, "Show all").len(), 1, "collapsed for the new item");
+}
+
 #[test]
 fn main_window_with_the_detail_pane() {
     let h = window((1280, 720), false);

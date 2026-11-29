@@ -154,6 +154,9 @@ msgstr "操作"
 msgid "Activities"
 msgstr "アクティビティ"
 
+msgid "Actual size"
+msgstr "実寸"
+
 msgid "Add"
 msgstr "追加"
 
@@ -1367,6 +1370,9 @@ msgstr "最初の単語"
 msgid "First {} matches in {}"
 msgstr "最初の{}件の一致（{}）"
 
+msgid "Fit"
+msgstr "全体表示"
+
 msgid "Flag"
 msgstr "旗"
 
@@ -2456,6 +2462,12 @@ msgstr "カラーで開く"
 msgid "Open in browser"
 msgstr "ブラウザーで開く"
 
+msgid "Open in viewer"
+msgstr "ビューアーで開く"
+
+msgid "Open in viewer (Space)"
+msgstr "ビューアーで開く（スペース）"
+
 msgid "Open it"
 msgstr "開く"
 
@@ -3404,6 +3416,9 @@ msgstr "「記号」タブを表示"
 msgid "Show all"
 msgstr "すべて表示"
 
+msgid "Show less"
+msgstr "表示を減らす"
+
 msgid "Show or hide sidebar"
 msgstr "サイドバーの表示/非表示"
 
@@ -4309,6 +4324,9 @@ msgstr "表示"
 msgid "View list"
 msgstr "リストを表示"
 
+msgid "Viewer: {}"
+msgstr "ビューアー：{}"
+
 msgid "Violet"
 msgstr "バイオレット"
 
@@ -4446,6 +4464,9 @@ msgstr "「最近」をオンにすると、他のプログラムでコピーし
 
 msgid "Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
 msgstr "語はタイトルや本文のどこにでも一致します。\"引用符\" で語句を、-語 で除外を、tag:、list:、kind:、is:pinned（ピン留め） で絞り込みを指定します。"
+
+msgid "Wrap"
+msgstr "折り返し"
 
 msgid "Wrench"
 msgstr "レンチ"

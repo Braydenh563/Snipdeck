@@ -154,6 +154,9 @@ msgstr "Aktionen"
 msgid "Activities"
 msgstr "Aktivitäten"
 
+msgid "Actual size"
+msgstr "Originalgröße"
+
 msgid "Add"
 msgstr "Hinzufügen"
 
@@ -1368,6 +1371,9 @@ msgstr "Erstes Wort"
 msgid "First {} matches in {}"
 msgstr "Erste {} Treffer in {}"
 
+msgid "Fit"
+msgstr "Einpassen"
+
 msgid "Flag"
 msgstr "Flagge"
 
@@ -2463,6 +2469,12 @@ msgstr "In Farben öffnen"
 msgid "Open in browser"
 msgstr "Im Browser öffnen"
 
+msgid "Open in viewer"
+msgstr "Im Betrachter öffnen"
+
+msgid "Open in viewer (Space)"
+msgstr "Im Betrachter öffnen (Leertaste)"
+
 msgid "Open it"
 msgstr "Öffnen"
 
@@ -3414,6 +3426,9 @@ msgstr "Tab „Symbole“ anzeigen"
 msgid "Show all"
 msgstr "Alle anzeigen"
 
+msgid "Show less"
+msgstr "Weniger anzeigen"
+
 msgid "Show or hide sidebar"
 msgstr "Seitenleiste ein- oder ausblenden"
 
@@ -4324,6 +4339,9 @@ msgstr "Ansicht"
 msgid "View list"
 msgstr "Liste anzeigen"
 
+msgid "Viewer: {}"
+msgstr "Betrachter: {}"
+
 msgid "Violet"
 msgstr "Violett"
 
@@ -4461,6 +4479,9 @@ msgstr "Ist „Zuletzt verwendet“ eingeschaltet, behält es alles, was du in a
 
 msgid "Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
 msgstr "Wörter passen überall in Titel oder Text. \"Anführungszeichen\" suchen eine Wortfolge, -Wort schließt aus, und tag:, list:, kind: oder is:pinned (angeheftet) filtern."
+
+msgid "Wrap"
+msgstr "Umbruch"
 
 msgid "Wrench"
 msgstr "Schraubenschlüssel"
