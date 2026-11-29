@@ -2507,6 +2507,19 @@ ui_tests! {
     }
 
     // MAIN-15: Home and End jump to the narrowest and the widest, a double click resets the default.
+    // recent 6: with "Single click uses it", a double-click is two clicks, not two uses and a third.
+    fn a_double_click_in_single_click_mode_does_not_add_a_third_use() {
+        let (ui, log) = start();
+        ui.set_click_uses(true);
+        settle();
+        let at = centre_of(&row_titled(&ui, "Out of office"));
+        take(&log);
+        press_at_centre(&ui, at);
+        press_at_centre(&ui, at);
+        let uses = take(&log).iter().filter(|l| l.starts_with("action:Use:")).count();
+        assert!(uses <= 2, "one use per click at most, found {uses}");
+    }
+
     fn splitter_home_end_and_double_click() {
         let (ui, _log) = start();
         let splitter = find(&ui, "Sidebar width", AccessibleRole::Slider);

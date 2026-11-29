@@ -2723,6 +2723,8 @@ export component MainWindow inherits Window {
                                         }
 
                                         card := MainCard {
+                                            // Each single click already uses the item in "Single click uses it" (recent 6).
+                                            double-click-uses: !root.click-uses || root.in-trash;
                                             visible: !row.is-header;
                                             x: root.ring + row.depth * Space.s3;
                                             y: root.ring;
@@ -2896,6 +2898,8 @@ export component MainWindow inherits Window {
                                         allow-move: !root.in-trash;
                                         data: root.row-payload(root.tile-index(r, c));
                                     tile-card := MainCard {
+                                        // Each single click already uses the item in "Single click uses it" (recent 6).
+                                        double-click-uses: !root.click-uses || root.in-trash;
                                         width: parent.width;
                                         height: parent.height;
                                         variant: ItemCardVariant.tile;
