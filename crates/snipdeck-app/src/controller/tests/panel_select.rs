@@ -116,6 +116,25 @@ fn the_bulk_bar_moves_the_marked_rows_to_a_chosen_list() {
 }
 
 #[test]
+fn moving_the_marked_rows_to_a_list_is_one_undo_step() {
+    let mut w = world();
+    w.ctl.panel_mark(0, SelectMode::Toggle);
+    w.ctl.panel_mark(1, SelectMode::Toggle);
+    w.ctl.bulk_open_move();
+    w.ctl.choose_item_menu(1);
+    w.ctl.select_tab(1);
+    assert_eq!(w.ctl.view().rows.len(), 3);
+    w.ctl.undo();
+    assert_eq!(
+        w.ctl.view().rows.len(),
+        1,
+        "Undo takes both back out of Links"
+    );
+    w.ctl.select_tab(0);
+    assert_eq!(w.ctl.view().rows.len(), 4, "and they are in Replies again");
+}
+
+#[test]
 fn the_bulk_bar_colours_the_marked_rows_and_no_label_clears_it() {
     let mut w = world();
     w.ctl.panel_mark(0, SelectMode::Toggle);

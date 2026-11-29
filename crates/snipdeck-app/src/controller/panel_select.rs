@@ -333,14 +333,17 @@ where
         if movable.is_empty() {
             return;
         }
+        let mut changes = Vec::new();
         let done = self.store.atomically(|b| {
+            changes.clear();
             for id in &movable {
-                b.move_item(*id, list, Placement::Last)?;
+                super::history_ctl::move_recorded(b, *id, list, Placement::Last, &mut changes)?;
             }
             Ok(())
         });
         match done {
             Ok(()) => {
+                self.record_step(crate::history::Action::Move, changes);
                 self.show_toast(neutral(ToastMessage::ItemsMoved {
                     count: movable.len(),
                     list: name,
