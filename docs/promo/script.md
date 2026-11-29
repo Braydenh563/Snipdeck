@@ -9,12 +9,12 @@ name, logo or UI appears; all pictures are Snipdeck's own renders.
 | # | Beat | Time | Renders | Caption |
 |---|------|------|---------|---------|
 | 0 | Hook | 0-5 s | `main-empty-all`, `main` | Everything you retype, one click away. |
-| 1 | Save from clipboard | 5-14 s | `main-toast`, `main` | Copy it once. Snipdeck keeps it. |
-| 2 | Panel paste | 14-23 s | `panel`, `panel-search` | Open the Panel anywhere, pick, and it pastes. |
+| 1 | Save from clipboard | 5-14 s | `main-toast` (dark), `main` | Copy it once. Snipdeck keeps it. |
+| 2 | Panel paste | 14-23 s | `panel`, `panel-suggest` | Open the Panel anywhere, pick, and it pastes. |
 | 3 | Templates | 23-31 s | `item-editor-template`, `fill` | Templates ask for the blanks, then fill them in. |
-| 4 | Symbols | 31-37 s | `picker`, `picker-search` | Symbols, kaomoji and characters, searchable. |
+| 4 | Symbols | 31-37 s | `picker`, `picker-scrolled` | Symbols, kaomoji and characters, searchable. |
 | 5 | Boards and lists | 37-44 s | `main-group`, `main-nested-groups` | Boards and lists keep it all in order. |
-| 6 | Keyboard first | 44-49 s | `palette`, `panel-focus-tab` | Every action has a key. Mouse optional. |
+| 6 | Keyboard first | 44-49 s | `palette`, `panel-cards` | Every action has a key. Mouse optional. |
 | 7 | Themes and high contrast | 49-54 s | `main-dark`, `main-nested-groups-high-contrast` | Light, dark and high contrast. |
 | 8 | End card | 54-58 s | none | Snipdeck. Your snippets, on a sticky note. |
 
