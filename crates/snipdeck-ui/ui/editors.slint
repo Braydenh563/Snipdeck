@@ -968,26 +968,35 @@ export component ItemEditor inherits Window {
         Palette.dark = root.dark;
     }
 
+    // The window's chords (Ctrl+S, Alt+P, Ctrl+W, Ctrl+V, Esc on a tooltip): from the form and from the tag popup,
+    // whose focus is outside `scope`.
+    function window-chord(event: KeyEvent) -> bool {
+        // Esc first closes a tooltip on screen, and does nothing else on that press.
+        if (event.text == Key.Escape && TipHost.dismiss()) {
+            return true;
+        }
+        if ((event.text == "\n" || event.text == "s" || event.text == "S" || event.text == "\u{13}") && event.modifiers.control && !event.modifiers.alt && !root.discard-open) {
+            root.try-save();
+            return true;
+        }
+        // Preview is Alt+P: Ctrl+P pins an item in the Main window and the Panel (one chord, one meaning).
+        if ((event.text == "p" || event.text == "P") && event.modifiers.alt && !event.modifiers.control && !event.modifiers.shift && !root.discard-open) {
+            root.toggle-preview();
+            return true;
+        }
+        if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && !root.discard-open) {
+            root.request-cancel();
+            return true;
+        }
+        if ((event.text == "v" || event.text == "V" || event.text == "\u{16}") && event.modifiers.control && !event.modifiers.alt && root.paste-requested()) {
+            return true;
+        }
+        return false;
+    }
+
     scope := FocusScope {
         capture-key-pressed(event) => {
-            // Esc first closes a tooltip on screen, and does nothing else on that press.
-            if (event.text == Key.Escape && TipHost.dismiss()) {
-                return accept;
-            }
-            if ((event.text == "\n" || event.text == "s" || event.text == "S" || event.text == "\u{13}") && event.modifiers.control && !event.modifiers.alt && !root.discard-open) {
-                root.try-save();
-                return accept;
-            }
-            // Preview is Alt+P: Ctrl+P pins an item in the Main window and the Panel (one chord, one meaning).
-            if ((event.text == "p" || event.text == "P") && event.modifiers.alt && !event.modifiers.control && !event.modifiers.shift && !root.discard-open) {
-                root.toggle-preview();
-                return accept;
-            }
-            if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && !root.discard-open) {
-                root.request-cancel();
-                return accept;
-            }
-            if ((event.text == "v" || event.text == "V" || event.text == "\u{16}") && event.modifiers.control && !event.modifiers.alt && root.paste-requested()) {
+            if (root.window-chord(event)) {
                 return accept;
             }
             return reject;
@@ -1549,18 +1558,28 @@ export component ItemEditor inherits Window {
                                 width: min(tags-row.width, 320px);
                                 height: 2 * Space.s1 + max(1, min(root.tags.length, 8)) * max(Space.hit, Type.line-base + Space.s2);
                                 close-policy: no-auto-close;
-                                Chooser {
+                                FocusScope {
                                     width: parent.width;
-                                    entries: root.tags;
-                                    label: @tr("Tags");
-                                    empty-text: @tr("No tags yet. Add one below.");
-                                    multi: true;
-                                    chosen(i) => {
-                                        root.tag-toggled(i);
-                                        root.touch();
+                                    height: parent.height;
+                                    capture-key-pressed(event) => {
+                                        if (root.window-chord(event)) {
+                                            return accept;
+                                        }
+                                        return reject;
                                     }
-                                    dismissed => { root.tags-open = false; }
-                                    init => { self.focus-chooser(); }
+                                    Chooser {
+                                        width: parent.width;
+                                        entries: root.tags;
+                                        label: @tr("Tags");
+                                        empty-text: @tr("No tags yet. Add one below.");
+                                        multi: true;
+                                        chosen(i) => {
+                                            root.tag-toggled(i);
+                                            root.touch();
+                                        }
+                                        dismissed => { root.tags-open = false; }
+                                        init => { self.focus-chooser(); }
+                                    }
                                 }
                             }
                         }
