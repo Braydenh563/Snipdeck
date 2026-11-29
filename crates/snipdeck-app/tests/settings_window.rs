@@ -1168,9 +1168,8 @@ fn days_in_the_trash_is_held_between_one_and_365_and_shown() {
 #[test]
 fn the_page_builds_its_sections_a_step_at_a_time() {
     on_ui_thread(|| {
-        let count = |ui: &SettingsPage| {
-            ElementHandle::find_by_element_type_name(ui, "Button").count()
-        };
+        let count =
+            |ui: &SettingsPage| ElementHandle::find_by_element_type_name(ui, "Button").count();
         let erase = |ui: &SettingsPage| {
             ElementHandle::find_by_accessible_label(ui, "Erase library\u{2026}")
                 .filter(|e| e.accessible_role() == Some(AccessibleRole::Button))
@@ -1184,7 +1183,10 @@ fn the_page_builds_its_sections_a_step_at_a_time() {
         let filter = lazy.ui.global::<SettingsFilter<'_>>();
         filter.set_built_sections(settings_binding::FIRST_SECTIONS);
         slint::platform::update_timers_and_animations();
-        assert!(count(&lazy.ui) < all, "the first frame holds fewer controls");
+        assert!(
+            count(&lazy.ui) < all,
+            "the first frame holds fewer controls"
+        );
         assert_eq!(erase(&lazy.ui), 0, "the Backups section waits");
         let mut steps = 0;
         while settings_binding::build_next_section(&lazy.ui) {

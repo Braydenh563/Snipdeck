@@ -954,7 +954,8 @@ pub fn build_next_section(page: &ui::SettingsPage) -> bool {
 /// Starts the page with [`FIRST_SECTIONS`] sections and builds the rest a step at a time, so the window
 /// shows after two sections' work, not nine.
 fn build_sections_over_time(page: &ui::SettingsPage) {
-    page.global::<ui::SettingsFilter<'_>>().set_built_sections(FIRST_SECTIONS);
+    page.global::<ui::SettingsFilter<'_>>()
+        .set_built_sections(FIRST_SECTIONS);
     step_sections(page.as_weak());
 }
 
