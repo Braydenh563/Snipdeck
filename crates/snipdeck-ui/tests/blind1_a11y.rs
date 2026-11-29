@@ -28,10 +28,10 @@ use snipdeck_ui::{
 mod support;
 use support::{chord, key, press};
 
-#[path = "support/panel_fixture.rs"]
-mod panel_fx;
 #[path = "support/editor_fixture.rs"]
 mod editor;
+#[path = "support/panel_fixture.rs"]
+mod panel_fx;
 
 const RING_LIGHT: [u8; 3] = [0x28, 0x70, 0xD4];
 
@@ -123,7 +123,10 @@ fn panel_list_holds_the_focus_with_the_current_row_as_value() {
     press(w, &key(Key::DownArrow));
     h.settle();
     let n = focused(w).expect("still focused");
-    assert_eq!(n.value, "Invoice reminder", "Down moves the value with the cursor: {n:?}");
+    assert_eq!(
+        n.value, "Invoice reminder",
+        "Down moves the value with the cursor: {n:?}"
+    );
 }
 
 // H2: a keyboard move draws the focus ring on the current row.
@@ -170,12 +173,24 @@ fn radio_groups_delegate(w: &slint::Window, scene: &str, limit: usize) -> usize 
         }
         met += 1;
         let r = reader_focus(w).expect("a reader focus");
-        assert_eq!(r.role, "RadioButton", "{scene}: group {:?} hands the focus to an option: {r:?}", g.label);
-        assert_eq!(r.checked, "true", "{scene}: group {:?} hands it to the checked option: {r:?}", g.label);
+        assert_eq!(
+            r.role, "RadioButton",
+            "{scene}: group {:?} hands the focus to an option: {r:?}",
+            g.label
+        );
+        assert_eq!(
+            r.checked, "true",
+            "{scene}: group {:?} hands it to the checked option: {r:?}",
+            g.label
+        );
         // An arrow moves the check, and the reader's focus with it (unless the host keeps the choice).
         press(w, &key(Key::RightArrow));
         let r2 = reader_focus(w).expect("a reader focus");
-        assert_eq!(r2.role, "RadioButton", "{scene}: {:?} after Right: {r2:?}", g.label);
+        assert_eq!(
+            r2.role, "RadioButton",
+            "{scene}: {:?} after Right: {r2:?}",
+            g.label
+        );
     }
     met
 }
@@ -186,19 +201,31 @@ fn radio_groups_hand_the_focus_to_the_checked_option() {
     let h = Harness::new(SettingsPage::new, 640, 700);
     editor::settings(&h.component);
     // The host owns `current`: the page asks, the test answers, as the app does.
-    assert!(radio_groups_delegate(h.component.window(), "settings", 120) >= 2, "settings has radio groups");
+    assert!(
+        radio_groups_delegate(h.component.window(), "settings", 120) >= 2,
+        "settings has radio groups"
+    );
 
     let h = Harness::new(ItemEditor::new, 560, 900);
     editor::text_item(&h.component);
-    assert!(radio_groups_delegate(h.component.window(), "editor", 60) >= 1, "editor has radio groups");
+    assert!(
+        radio_groups_delegate(h.component.window(), "editor", 60) >= 1,
+        "editor has radio groups"
+    );
 
     let h = Harness::new(ListEditor::new, 440, 700);
     editor::list_editor_existing(&h.component);
-    assert!(radio_groups_delegate(h.component.window(), "list editor", 30) >= 2, "colour and icon");
+    assert!(
+        radio_groups_delegate(h.component.window(), "list editor", 30) >= 2,
+        "colour and icon"
+    );
 
     let h = Harness::new(OnboardingWindow::new, 560, 760);
     editor::onboarding(&h.component, 0);
-    assert!(radio_groups_delegate(h.component.window(), "welcome", 10) >= 1, "welcome step 1");
+    assert!(
+        radio_groups_delegate(h.component.window(), "welcome", 10) >= 1,
+        "welcome step 1"
+    );
 }
 
 // H10: a menu hands the reader's focus to the highlighted row.
@@ -263,11 +290,18 @@ fn hotkey_recorders_say_their_chord_and_clear_with_backspace() {
     let w = h.component.window();
     let n = tab_to(w, 120, |n| n.value == "Ctrl+Alt+V").expect("the first recorder");
     assert_eq!(n.role, "Button", "{n:?}");
-    assert!(n.description.contains("Ctrl+Alt+V"), "the chord is spoken: {n:?}");
-    assert!(n.description.contains("Delete"), "the way to clear it is spoken: {n:?}");
+    assert!(
+        n.description.contains("Ctrl+Alt+V"),
+        "the chord is spoken: {n:?}"
+    );
+    assert!(
+        n.description.contains("Delete"),
+        "the way to clear it is spoken: {n:?}"
+    );
     press(w, &key(Key::Backspace));
     assert_eq!(cleared.get(), 0, "Backspace clears the shortcut");
-    let n = tab_to(w, 20, |n| n.role == "Button" && n.value == "Not set").expect("the unset recorder");
+    let n =
+        tab_to(w, 20, |n| n.role == "Button" && n.value == "Not set").expect("the unset recorder");
     assert_eq!(n.description, "Not set", "{n:?}");
 }
 
@@ -300,13 +334,20 @@ fn main_window_shortcuts_work_when_fresh_and_after_the_board_menu() {
     assert_eq!(help.get(), 1, "F1 in a fresh window (L10)");
 
     let weak = h.component.as_weak();
-    h.component.on_board_menu_dismissed(move || weak.unwrap().set_board_menu_open(false));
-    h.component.set_board_menu_entries(slint::ModelRc::new(slint::VecModel::from(main_fx::board_menu())));
+    h.component
+        .on_board_menu_dismissed(move || weak.unwrap().set_board_menu_open(false));
+    h.component
+        .set_board_menu_entries(slint::ModelRc::new(slint::VecModel::from(
+            main_fx::board_menu(),
+        )));
     h.component.set_board_menu_open(true);
     h.settle();
     press(w, &key(Key::Escape));
     h.settle();
-    assert!(focused(w).is_some(), "Escape from the board menu leaves a focus");
+    assert!(
+        focused(w).is_some(),
+        "Escape from the board menu leaves a focus"
+    );
     chord(w, &[Key::Control], "z");
     assert_eq!(undo.get(), 1, "Ctrl+Z after Escape from the board menu");
 }
@@ -324,12 +365,24 @@ fn panel_escape_takes_one_step_per_press() {
     let field = focused(w).expect("the search field");
     press(w, &key(Key::Escape));
     h.settle();
-    assert_eq!(h.component.get_query(), "", "the first Escape clears the text");
+    assert_eq!(
+        h.component.get_query(),
+        "",
+        "the first Escape clears the text"
+    );
     let now = focused(w).expect("a focus");
-    assert_eq!((now.role, now.label), (field.role, field.label), "and the search stays open");
+    assert_eq!(
+        (now.role, now.label),
+        (field.role, field.label),
+        "and the search stays open"
+    );
     press(w, &key(Key::Escape));
     h.settle();
-    assert_eq!(focused(w).map(|n| n.role), Some("List".into()), "the second closes the search");
+    assert_eq!(
+        focused(w).map(|n| n.role),
+        Some("List".into()),
+        "the second closes the search"
+    );
     assert_eq!(closed.get(), 0, "the Panel is still open");
     press(w, &key(Key::Escape));
     assert_eq!(closed.get(), 1, "the third closes the Panel");
@@ -338,21 +391,29 @@ fn panel_escape_takes_one_step_per_press() {
 // M1: Enter presses the quick box's More options and Cancel buttons; it does not save from them.
 #[test]
 fn panel_quick_box_buttons_take_enter() {
-    for (label, want_full) in [("More options: open the full editor", true), ("Cancel", false)] {
+    for (label, want_full) in [
+        ("More options: open the full editor", true),
+        ("Cancel", false),
+    ] {
         let h = panel();
         let w = h.component.window();
         let (saved, s) = counter();
         h.component.on_quick_add_requested(move |_, _, _| s());
         let (full, f) = counter();
         h.component.on_quick_add_full(move |_| f());
-        h.component.set_quick_add_request(h.component.get_quick_add_request() + 1);
+        h.component
+            .set_quick_add_request(h.component.get_quick_add_request() + 1);
         h.settle();
         support::type_text(w, "hello");
         tab_to(w, 12, |n| n.label == label).unwrap_or_else(|| panic!("{label} is a Tab stop"));
         press(w, &key(Key::Return));
         h.settle();
         assert_eq!(saved.get(), 0, "{label}: Enter did not save");
-        assert_eq!(full.get(), u32::from(want_full), "{label}: Enter pressed the button");
+        assert_eq!(
+            full.get(),
+            u32::from(want_full),
+            "{label}: Enter pressed the button"
+        );
     }
 }
 
@@ -366,16 +427,36 @@ fn panel_tab_reaches_the_list_before_the_footer() {
         press(w, &key(Key::Tab));
         seen.push(focused(w).map(|n| n.label).unwrap_or_default());
     }
-    let open = seen.iter().position(|l| l == "Open Main window").expect("the footer is a stop");
-    let open2 = open + 1 + seen[open + 1..].iter().position(|l| l == "Open Main window").expect("a second round");
-    assert_eq!(seen[open2 - 1], "Item list", "Tab: the list comes right before the footer: {seen:?}");
-    assert_ne!(seen[open + 1], "Item list", "and not right after it: {seen:?}");
+    let open = seen
+        .iter()
+        .position(|l| l == "Open Main window")
+        .expect("the footer is a stop");
+    let open2 = open
+        + 1
+        + seen[open + 1..]
+            .iter()
+            .position(|l| l == "Open Main window")
+            .expect("a second round");
+    assert_eq!(
+        seen[open2 - 1],
+        "Item list",
+        "Tab: the list comes right before the footer: {seen:?}"
+    );
+    assert_ne!(
+        seen[open + 1],
+        "Item list",
+        "and not right after it: {seen:?}"
+    );
     // `seen` ends somewhere in the cycle; walk to the footer, then step back once.
     while focused(w).map(|n| n.label).as_deref() != Some("Open Main window") {
         press(w, &key(Key::Tab));
     }
     press(w, &key(Key::Backtab));
-    assert_eq!(focused(w).map(|n| n.label).as_deref(), Some("Item list"), "Shift+Tab from the footer");
+    assert_eq!(
+        focused(w).map(|n| n.label).as_deref(),
+        Some("Item list"),
+        "Shift+Tab from the footer"
+    );
 }
 
 // M2: the arrows of the list tabs reach the Symbols and Colours tabs: Right past the last list opens
@@ -391,15 +472,29 @@ fn panel_tab_row_arrows_reach_symbols_and_colours() {
     press(w, &key(Key::Home));
     press(w, &key(Key::LeftArrow));
     h.settle();
-    assert!(h.component.get_colours_open(), "Left from the first list: Colours");
-    assert_eq!(focused(w).map(|n| n.label).as_deref(), Some("Lists"), "the tab row keeps the focus");
+    assert!(
+        h.component.get_colours_open(),
+        "Left from the first list: Colours"
+    );
+    assert_eq!(
+        focused(w).map(|n| n.label).as_deref(),
+        Some("Lists"),
+        "the tab row keeps the focus"
+    );
     press(w, &key(Key::LeftArrow));
     h.settle();
     assert!(h.component.get_symbols_open(), "Left from Colours: Symbols");
-    assert_eq!(focused(w).map(|n| n.label).as_deref(), Some("Lists"), "the tab row keeps the focus");
+    assert_eq!(
+        focused(w).map(|n| n.label).as_deref(),
+        Some("Lists"),
+        "the tab row keeps the focus"
+    );
     press(w, &key(Key::RightArrow));
     h.settle();
-    assert!(h.component.get_colours_open(), "Right from Symbols: Colours");
+    assert!(
+        h.component.get_colours_open(),
+        "Right from Symbols: Colours"
+    );
 }
 
 // L9: Undo and Redo keep their names; "Nothing to redo" is the description, not the name.
@@ -412,9 +507,18 @@ fn main_undo_and_redo_keep_their_names() {
     h.settle();
     let redo: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Redo").collect();
     assert_eq!(redo.len(), 1, "one Redo button");
-    assert_eq!(redo[0].accessible_description().as_deref(), Some("Nothing to redo"));
-    assert_eq!(ElementHandle::find_by_accessible_label(&h.component, "Nothing to redo").count(), 0);
-    assert_eq!(ElementHandle::find_by_accessible_label(&h.component, "Undo").count(), 1);
+    assert_eq!(
+        redo[0].accessible_description().as_deref(),
+        Some("Nothing to redo")
+    );
+    assert_eq!(
+        ElementHandle::find_by_accessible_label(&h.component, "Nothing to redo").count(),
+        0
+    );
+    assert_eq!(
+        ElementHandle::find_by_accessible_label(&h.component, "Undo").count(),
+        1
+    );
 }
 
 // L10: the shortcut hints reach a screen reader: Save says Ctrl+Enter, the list tabs say Ctrl+Tab.
@@ -426,13 +530,16 @@ fn shortcut_hints_are_spoken() {
     h.settle();
     let save: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Save").collect();
     assert!(
-        save.iter().any(|b| b.accessible_description().as_deref() == Some("Save (Ctrl+Enter)")),
+        save.iter()
+            .any(|b| b.accessible_description().as_deref() == Some("Save (Ctrl+Enter)")),
         "Save carries its shortcut"
     );
     let h = panel();
     let tabs: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Lists").collect();
     assert!(
-        tabs.iter().any(|t| t.accessible_description().is_some_and(|d| d.contains("Ctrl+Tab"))),
+        tabs.iter().any(|t| t
+            .accessible_description()
+            .is_some_and(|d| d.contains("Ctrl+Tab"))),
         "the list tabs say how to switch"
     );
 }

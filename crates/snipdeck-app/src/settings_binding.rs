@@ -2533,22 +2533,20 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
         window.set_accent_index(view.accent_index);
     }
     if differs(&|p| p.hotkeys == view.hotkeys) {
-        let rows = view.hotkeys.iter().map(|h| {
-            ui::HotkeySetting {
-                keys: model(h.keys.iter().map(|k| SharedString::from(k.as_str()))),
-                value: h.value.as_str().into(),
-                conflict: if h.conflict.is_empty() {
-                    note_text(window, h.note, &h.value).into()
-                } else {
-                    h.conflict.as_str().into()
-                },
-                state: h.state,
-                alternatives: model(
-                    h.alternatives
-                        .iter()
-                        .map(|c| SharedString::from(c.as_str())),
-                ),
-            }
+        let rows = view.hotkeys.iter().map(|h| ui::HotkeySetting {
+            keys: model(h.keys.iter().map(|k| SharedString::from(k.as_str()))),
+            value: h.value.as_str().into(),
+            conflict: if h.conflict.is_empty() {
+                note_text(window, h.note, &h.value).into()
+            } else {
+                h.conflict.as_str().into()
+            },
+            state: h.state,
+            alternatives: model(
+                h.alternatives
+                    .iter()
+                    .map(|c| SharedString::from(c.as_str())),
+            ),
         });
         show_hotkeys(window, rows.collect());
     }
@@ -2990,7 +2988,10 @@ mod tests {
         show_hotkeys(&page, vec![row("Ctrl+Alt+V"), row("")]);
         let before = page.get_hotkeys();
         show_hotkeys(&page, vec![row("Ctrl+Alt+V"), row("Ctrl+Alt+C")]);
-        assert!(page.get_hotkeys() == before, "the same model, so the recorders stay");
+        assert!(
+            page.get_hotkeys() == before,
+            "the same model, so the recorders stay"
+        );
         assert_eq!(
             slint::Model::row_data(&before, 1).unwrap().value,
             "Ctrl+Alt+C"

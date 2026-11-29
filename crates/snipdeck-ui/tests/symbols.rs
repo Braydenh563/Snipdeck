@@ -794,10 +794,15 @@ fn a_header_without_a_link_has_no_button_and_the_preview_is_named() {
         .into_iter()
         .filter(|b| b.accessible_label().unwrap_or_default().is_empty())
         .count();
-    assert_eq!(empty_buttons, 0, "a header with no link offers no unnamed button");
-    let preview: Vec<_> =
-        i_slint_backend_testing::ElementHandle::find_by_accessible_label(&s.h.component, "Selected symbol")
-            .collect();
+    assert_eq!(
+        empty_buttons, 0,
+        "a header with no link offers no unnamed button"
+    );
+    let preview: Vec<_> = i_slint_backend_testing::ElementHandle::find_by_accessible_label(
+        &s.h.component,
+        "Selected symbol",
+    )
+    .collect();
     assert_eq!(preview.len(), 1, "the preview strip is named");
     let first = s.h.component.get_symbol_selected_cell();
     assert_eq!(
