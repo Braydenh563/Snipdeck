@@ -148,12 +148,11 @@ export component DetailPane inherits Rectangle {
                 accessible-role: text;
                 accessible-label: @tr("Preview");
                 accessible-description: root.data.image.width > 0 ? @tr("Picture") : root.data.text;
-                height: pv.preferred-height + 2 * Space.s3;
 
+                // The card takes its height from this layout (padding included), so the buttons stay inside it (blind
+                // test 1, L6: a height worked out by hand left "Show all" / "Open in viewer" under the card).
                 pv := VerticalLayout {
-                    x: Space.s3;
-                    y: Space.s3;
-                    width: parent.width - 2 * Space.s3;
+                    padding: Space.s3;
                     spacing: Space.s2;
                     if root.data.image.width > 0: Image {
                         source: root.data.image;
