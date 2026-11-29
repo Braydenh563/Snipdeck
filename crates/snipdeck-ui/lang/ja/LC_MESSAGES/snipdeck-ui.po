@@ -70,6 +70,12 @@ msgstr "リンクに空白や改行を含めることはできません。"
 msgid "A link needs a scheme such as https://"
 msgstr "リンクには https:// のようなスキームが必要です"
 
+msgid "A literal bar or brace inside a placeholder."
+msgstr "プレースホルダー内で、縦線または波かっこをそのまま書きます。"
+
+msgid "A literal brace in the text."
+msgstr "本文中で波かっこをそのまま書きます。"
+
 msgid "A master password is on and your sensitive items are locked."
 msgstr "マスターパスワードが有効で、機密スニペットはロックされています。"
 
@@ -108,9 +114,6 @@ msgstr "数値と数値の名前の合計（小数点以下2桁）"
 
 msgid "A tag with that name already exists."
 msgstr "その名前のタグは既に存在します。"
-
-msgid "A template can ask for up to {} different answers (fields, choices, numbers, dates and sections), a date can have up to {} offsets, and snippets can be nested {} deep."
-msgstr "テンプレートでは最大 {} 種類の入力（フィールド、選択肢、数値、日付、セクション）を求められます。日付のオフセットは最大 {} 個、スニペットの入れ子は {} 階層までです。"
 
 msgid "A tick box; the text inside is pasted only when ticked"
 msgstr "チェックボックス。オンのときだけ中のテキストを貼り付けます"
@@ -217,9 +220,6 @@ msgstr "機密スニペットを、Windows 標準の保護に加えてパスワ�
 msgid "Adds a text item to {}"
 msgstr "{} にテキストのスニペットを追加します"
 
-msgid "After a bar a placeholder can change its text: {}, for example {}."
-msgstr "縦線の後ろに書くと、プレースホルダーのテキストを変換できます：{}（例：{}）。"
-
 msgid "After a paste or copy"
 msgstr "貼り付けやコピーの後"
 
@@ -246,6 +246,12 @@ msgstr "保存済み"
 
 msgid "Already saved in {}"
 msgstr "{} に保存済みです"
+
+msgid "Also delete its items"
+msgstr "スニペットも削除"
+
+msgid "Also delete its lists and items"
+msgstr "リストとスニペットも削除"
 
 msgid "Also forget the encryption key"
 msgstr "暗号化キーも削除する"
@@ -352,6 +358,9 @@ msgstr "オプションから1つ選択を求めます"
 msgid "At least {} characters. A few unrelated words make a good password."
 msgstr "{}文字以上。関係のない単語をいくつか組み合わせると、良いパスワードになります。"
 
+msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
+msgstr "回答は最大{}種類、日付のずらしは最大{}個、スニペットの入れ子は最大{}階層までです。"
+
 msgid "At the mouse"
 msgstr "マウスの位置"
 
@@ -397,6 +406,9 @@ msgstr "バックアップとデータ"
 
 msgid "Beeftext export"
 msgstr "Beeftext のエクスポート"
+
+msgid "Before a choice option, it is the one to start on. An empty option is the \"none\" choice."
+msgstr "選択肢の前に付けると、最初に選ばれる選択肢になります。空の選択肢は「なし」の選択です。"
 
 msgid "Below"
 msgstr "下"
@@ -1064,6 +1076,12 @@ msgstr "グループとそのスニペットを削除"
 msgid "Delete board"
 msgstr "ボードを削除"
 
+msgid "Delete board {}"
+msgstr "ボード「{}」を削除"
+
+msgid "Delete board {}?"
+msgstr "ボード「{}」を削除しますか？"
+
 msgid "Delete for good"
 msgstr "完全に削除"
 
@@ -1082,6 +1100,9 @@ msgstr "グループを削除"
 msgid "Delete list"
 msgstr "リストを削除"
 
+msgid "Delete list {}?"
+msgstr "リスト「{}」を削除しますか？"
+
 msgid "Delete selected item for good"
 msgstr "選択したスニペットを完全に削除"
 
@@ -1096,6 +1117,9 @@ msgstr "タグ「{}」を削除しますか？"
 
 msgid "Delete tag…"
 msgstr "タグを削除…"
+
+msgid "Delete the backup of {}"
+msgstr "{}のバックアップを削除"
 
 msgid "Delete what Recent has kept?"
 msgstr "「最近」に残っているものを削除しますか？"
@@ -1208,6 +1232,9 @@ msgstr "編集"
 msgid "Edit board"
 msgstr "ボードを編集"
 
+msgid "Edit board {}"
+msgstr "ボード「{}」を編集"
+
 msgid "Edit item"
 msgstr "スニペットを編集"
 
@@ -1301,6 +1328,9 @@ msgstr "Espanso（フォルダー）"
 msgid "Espanso (single .yml file)"
 msgstr "Espanso（.yml ファイル1つ）"
 
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
+msgstr "すべてのボードとそのリスト、スニペット。「編集」で名前・色・アイコンを変更できます。ボードを削除すると、そのリストをどうするか尋ねます。元に戻せます。"
+
 msgid "Every command, one search away"
 msgstr "すべてのコマンドが検索ひとつで見つかる"
 
@@ -1318,6 +1348,9 @@ msgstr "ライブラリのすべて（ボード、リスト、スニペット、
 
 msgid "Everything lives in your library. You can add a first snippet in a minute:"
 msgstr "すべてはライブラリに保存されます。最初のスニペットは1分で追加できます："
+
+msgid "Examples"
+msgstr "例"
 
 msgid "Expand abbreviations as I type"
 msgstr "入力中に略語を展開する"
@@ -1553,6 +1586,9 @@ msgstr "ヘルプ > ヒントには、画像と「試してみる」ボタン付
 msgid "Help sections"
 msgstr "ヘルプのセクション"
 
+msgid "Help: {}"
+msgstr "ヘルプ：{}"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "スペースキーを押し続けるまでリストで非表示になり、「最近」には残りません。コピーしてから少し後にクリップボードから消去されます（時間は設定で変更できます）。"
 
@@ -1573,6 +1609,9 @@ msgstr "パネルを隠す"
 
 msgid "Hide the Panel when it loses focus"
 msgstr "フォーカスを失ったらパネルを隠す"
+
+msgid "Hide the text changes"
+msgstr "文字の変換を隠す"
 
 msgid "Hide the text tools"
 msgstr "テキストツールを隠す"
@@ -1677,14 +1716,11 @@ msgstr[0] "{} 件のスニペットを取り込みました"
 msgid "Import…"
 msgstr "取り込む…"
 
-msgid "In a choice, put {} before the option to start on; an empty option is the \"none\" choice."
-msgstr "選択肢では、最初に選ぶスニペットの前に {} を付けます。空のスニペットは「なし」の選択になります。"
-
-msgid "In the text, write {} for a literal brace. Inside a placeholder, write {} for a literal bar or brace."
-msgstr "本文中の波括弧そのものは {} と書きます。プレースホルダー内の縦線や波括弧そのものは {} と書きます。"
-
 msgid "Include"
 msgstr "含める"
+
+msgid "Insert"
+msgstr "挿入"
 
 msgid "Insert the suggested item (Windows only)"
 msgstr "提案されたスニペットを挿入（Windows のみ）"
@@ -1726,6 +1762,18 @@ msgstr "選んだタグをすべて持つスニペットだけ"
 
 msgid "Items you paste show up here."
 msgstr "貼り付けたスニペットがここに表示されます。"
+
+msgid "Its items go to the Trash with it. You can undo it."
+msgstr "スニペットもリストと一緒にごみ箱へ移動します。元に戻せます。"
+
+msgid "Its items move to another list on this board. You can undo it."
+msgstr "スニペットはこのボードの別のリストに移動します。元に戻せます。"
+
+msgid "Its lists and items move to the board below. You can undo it."
+msgstr "リストとスニペットは下のボードに移動します。元に戻せます。"
+
+msgid "Its lists and their items go to the Trash with it. You can undo it."
+msgstr "リストとそのスニペットもボードと一緒にごみ箱へ移動します。元に戻せます。"
 
 msgid "JSON string"
 msgstr "JSON 文字列"
@@ -1953,6 +2001,12 @@ msgstr "パネルを狭くする"
 msgid "Make the Panel wider"
 msgstr "パネルを広くする"
 
+msgid "Manage boards"
+msgstr "ボードを管理"
+
+msgid "Manage boards…"
+msgstr "ボードを管理…"
+
 msgid "Manage tags"
 msgstr "タグを管理"
 
@@ -2055,17 +2109,20 @@ msgstr "よく使う順"
 msgid "Move a page at a time"
 msgstr "1ページずつ移動"
 
-msgid "Move board down"
-msgstr "ボードを下へ移動"
+msgid "Move board {} down"
+msgstr "ボード「{}」を下へ"
 
-msgid "Move board up"
-msgstr "ボードを上へ移動"
+msgid "Move board {} up"
+msgstr "ボード「{}」を上へ"
 
 msgid "Move down"
 msgstr "下へ移動"
 
 msgid "Move group to list…"
 msgstr "グループをリストに移動…"
+
+msgid "Move its lists to"
+msgstr "リストの移動先"
 
 msgid "Move panel"
 msgstr "パネルを移動"
@@ -2132,6 +2189,9 @@ msgstr "マイスニペット"
 msgid "Name"
 msgstr "名前"
 
+msgid "Name for the new tag"
+msgstr "新しいタグの名前"
+
 msgid "Names can have at most {} characters."
 msgstr "名前は最大 {} 文字までです。"
 
@@ -2194,6 +2254,9 @@ msgstr "新しいタグ"
 
 msgid "New tag, then Enter"
 msgstr "新しいタグ、次に Enter"
+
+msgid "New tag…"
+msgstr "新しいタグ…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "最新のバックアップ {}、{} 件を保管。"
@@ -2426,6 +2489,9 @@ msgstr "この数を超えると古いコピーから削除されます。"
 msgid "On black"
 msgstr "黒の上"
 
+msgid "On some of the selected items"
+msgstr "選択したスニペットの一部にあります"
+
 msgid "On this colour"
 msgstr "この色の上"
 
@@ -2443,6 +2509,9 @@ msgstr "先頭部分のみ表示しています。"
 
 msgid "Only with Start with Windows: wait in the tray, or open the Panel as well."
 msgstr "「Windows の起動時に開始」の場合のみ：トレイで待機するか、パネルも開きます。"
+
+msgid "Open"
+msgstr "開く"
 
 msgid "Open Main window"
 msgstr "メインウィンドウを開く"
@@ -2879,6 +2948,9 @@ msgstr "メインウィンドウで Ctrl+K を押すと、名前で操作を探�
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "メインウィンドウで Ctrl+N を押すか、パネルのメニューで「新しいスニペット」を選び、テキストを入力または貼り付けます。"
 
+msgid "Press again to delete the backup of {} for good"
+msgstr "もう一度押すと{}のバックアップを完全に削除します"
+
 msgid "Press the new shortcut"
 msgstr "新しいショートカットを押してください"
 
@@ -3071,9 +3143,6 @@ msgstr "削除…"
 msgid "Rename a group"
 msgstr "グループの名前を変更"
 
-msgid "Rename board…"
-msgstr "ボード名を変更…"
-
 msgid "Rename group"
 msgstr "グループ名を変更"
 
@@ -3159,6 +3228,9 @@ msgstr "ロケット"
 
 msgid "Rose"
 msgstr "ローズ"
+
+msgid "Rules"
+msgstr "ルール"
 
 msgid "Saturation and brightness"
 msgstr "彩度と明度"
@@ -3473,6 +3545,9 @@ msgstr "パネルを表示"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "パネルをタスクバーと Alt+Tab に表示"
 
+msgid "Show the text changes"
+msgstr "文字の変換を表示"
+
 msgid "Show the text tools"
 msgstr "テキストツールを表示"
 
@@ -3638,6 +3713,12 @@ msgstr "四角"
 msgid "Star"
 msgstr "星"
 
+msgid "Start board"
+msgstr "開始ボード"
+
+msgid "Start on {}"
+msgstr "{}で開始"
+
 msgid "Start stack"
 msgstr "スタックを開始"
 
@@ -3697,6 +3778,9 @@ msgstr "記号のデータ"
 
 msgid "Tab"
 msgstr "Tab"
+
+msgid "Tab indents. Press Esc, then Tab, to leave the field."
+msgstr "Tabでインデントします。Escを押してからTabを押すと、この欄から出られます。"
 
 msgid "Tab or Shift+Tab"
 msgstr "TabまたはShift+Tab"
@@ -3771,6 +3855,9 @@ msgstr "テトラド"
 
 msgid "Text"
 msgstr "テキスト"
+
+msgid "Text changes"
+msgstr "文字の変換"
 
 msgid "Text size"
 msgstr "文字サイズ"
@@ -3900,6 +3987,9 @@ msgstr "キーを確認できません：{}"
 
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "このキーは、以前に保存したエクスポート内の暗号化されたスニペットを開くためのものです。削除すると、それらのスニペットは二度と開けません。"
+
+msgid "The last board cannot be deleted"
+msgstr "最後のボードは削除できません"
 
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "ライブラリのロックを解除または変更できませんでした。何も変更されていません。"
@@ -4230,9 +4320,6 @@ msgstr "「{}」の削除を元に戻す"
 
 msgid "Undo last change"
 msgstr "直前の変更を元に戻す"
-
-msgid "Undo the change"
-msgstr "変更を元に戻す"
 
 msgid "Undo {} (Ctrl+Z)"
 msgstr "{} を元に戻す (Ctrl+Z)"
@@ -5033,6 +5120,10 @@ msgid "{n} item will be added"
 msgid_plural "{n} items will be added"
 msgstr[0] "{n} 件のスニペットが追加されます"
 
+msgid "{n} list"
+msgid_plural "{n} lists"
+msgstr[0] "{n}個のリスト"
+
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} 件一致"
@@ -5151,6 +5242,9 @@ msgstr "{} が閉じられていません。{} と書くと文字としての {}
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} は有効な UTF-8 ではないため、読めない文字は置き換えられました。"
+
+msgid "{} is the start board"
+msgstr "{}は開始ボードです"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} は Espanso で無効になっている（名前がアンダースコアで始まる）ため、スキップしました。"

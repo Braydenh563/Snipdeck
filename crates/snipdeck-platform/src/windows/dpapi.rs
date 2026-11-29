@@ -78,7 +78,7 @@ fn take_output(out: CRYPT_INTEGER_BLOB, wipe: bool) -> Result<Zeroizing<Vec<u8>>
 /// [`Error::Os`] if `CryptProtectData` fails; [`Error::Unavailable`] if `data` or `entropy` is
 /// larger than 4 GiB.
 pub fn protect(data: &[u8], entropy: &[u8]) -> Result<Vec<u8>, Error> {
-    // Empty input still needs a valid (empty) blob: DPAPI accepts `cbData == 0`.
+    // Empty input is refused by DPAPI (`ERROR_INVALID_PARAMETER`); the error is returned.
     let input = blob_of(data)?.unwrap_or(CRYPT_INTEGER_BLOB {
         cbData: 0,
         pbData: ptr::null_mut(),
@@ -161,14 +161,11 @@ mod tests {
     }
 
     #[test]
-    fn round_trip_without_entropy_and_with_empty_data() {
+    fn round_trip_without_entropy_and_empty_data_is_refused() {
         let blob = protect(b"x", b"").unwrap();
         assert_eq!(unprotect(&blob, b"").unwrap().as_slice(), b"x");
-        let blob = protect(b"", &entropy()).unwrap();
-        assert_eq!(
-            unprotect(&blob, &entropy()).unwrap().as_slice(),
-            b"".as_slice()
-        );
+        // Windows refuses empty input (`ERROR_INVALID_PARAMETER`): an error, not a panic.
+        assert!(protect(b"", &entropy()).is_err());
     }
 
     #[test]

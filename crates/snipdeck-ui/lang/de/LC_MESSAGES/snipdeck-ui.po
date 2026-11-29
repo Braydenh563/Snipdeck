@@ -70,6 +70,12 @@ msgstr "Ein Link darf keine Leerzeichen oder Zeilenumbrüche enthalten."
 msgid "A link needs a scheme such as https://"
 msgstr "Ein Link braucht ein Schema wie https://"
 
+msgid "A literal bar or brace inside a placeholder."
+msgstr "Ein wörtlicher senkrechter Strich oder eine wörtliche Klammer in einem Platzhalter."
+
+msgid "A literal brace in the text."
+msgstr "Eine wörtliche geschweifte Klammer im Text."
+
 msgid "A master password is on and your sensitive items are locked."
 msgstr "Ein Hauptpasswort ist aktiv und deine vertraulichen Textbausteine sind gesperrt."
 
@@ -108,9 +114,6 @@ msgstr "Eine Summe aus Zahlen und Zahlennamen, mit 2 Dezimalstellen"
 
 msgid "A tag with that name already exists."
 msgstr "Ein Schlagwort mit diesem Namen gibt es bereits."
-
-msgid "A template can ask for up to {} different answers (fields, choices, numbers, dates and sections), a date can have up to {} offsets, and snippets can be nested {} deep."
-msgstr "Eine Vorlage kann bis zu {} verschiedene Antworten abfragen (Felder, Auswahlen, Zahlen, Daten und Abschnitte), ein Datum kann bis zu {} Verschiebungen haben, und Textbausteine lassen sich bis zu {} Ebenen tief verschachteln."
 
 msgid "A tick box; the text inside is pasted only when ticked"
 msgstr "Ein Kontrollkästchen; der Text darin wird nur eingefügt, wenn es angehakt ist"
@@ -217,9 +220,6 @@ msgstr "Fügt zusätzlich zum Schutz durch Windows ein Passwort für Ihre vertra
 msgid "Adds a text item to {}"
 msgstr "Fügt {} einen Textbaustein hinzu"
 
-msgid "After a bar a placeholder can change its text: {}, for example {}."
-msgstr "Nach einem senkrechten Strich kann ein Platzhalter seinen Text ändern: {}, zum Beispiel {}."
-
 msgid "After a paste or copy"
 msgstr "Nach dem Einfügen oder Kopieren"
 
@@ -246,6 +246,12 @@ msgstr "Bereits gespeichert"
 
 msgid "Already saved in {}"
 msgstr "Bereits in {} gespeichert"
+
+msgid "Also delete its items"
+msgstr "Auch die Textbausteine löschen"
+
+msgid "Also delete its lists and items"
+msgstr "Auch die Listen und Textbausteine löschen"
 
 msgid "Also forget the encryption key"
 msgstr "Auch den Verschlüsselungsschlüssel vergessen"
@@ -352,6 +358,9 @@ msgstr "Lässt dich eine der Optionen auswählen"
 msgid "At least {} characters. A few unrelated words make a good password."
 msgstr "Mindestens {} Zeichen. Ein paar unzusammenhängende Wörter ergeben ein gutes Passwort."
 
+msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
+msgstr "Höchstens {} verschiedene Antworten, {} Datumsverschiebungen und {} Ebenen verschachtelter Textbausteine."
+
 msgid "At the mouse"
 msgstr "An der Maus"
 
@@ -398,6 +407,9 @@ msgstr "Sicherungen und deine Daten"
 
 msgid "Beeftext export"
 msgstr "Beeftext-Export"
+
+msgid "Before a choice option, it is the one to start on. An empty option is the \"none\" choice."
+msgstr "Vor einer Auswahloption steht es für die Option, mit der es beginnt. Eine leere Option ist die Wahl „keine“."
 
 msgid "Below"
 msgstr "Unten"
@@ -1065,6 +1077,12 @@ msgstr "Gruppe mit ihren Textbausteinen löschen"
 msgid "Delete board"
 msgstr "Board löschen"
 
+msgid "Delete board {}"
+msgstr "Board {} löschen"
+
+msgid "Delete board {}?"
+msgstr "Board {} löschen?"
+
 msgid "Delete for good"
 msgstr "Endgültig löschen"
 
@@ -1083,6 +1101,9 @@ msgstr "Gruppe löschen"
 msgid "Delete list"
 msgstr "Liste löschen"
 
+msgid "Delete list {}?"
+msgstr "Liste {} löschen?"
+
 msgid "Delete selected item for good"
 msgstr "Ausgewählten Textbaustein endgültig löschen"
 
@@ -1097,6 +1118,9 @@ msgstr "Schlagwort „{}“ löschen?"
 
 msgid "Delete tag…"
 msgstr "Schlagwort löschen…"
+
+msgid "Delete the backup of {}"
+msgstr "Sicherung vom {} löschen"
 
 msgid "Delete what Recent has kept?"
 msgstr "Das von Zuletzt verwendet Gespeicherte löschen?"
@@ -1209,6 +1233,9 @@ msgstr "Bearbeiten"
 msgid "Edit board"
 msgstr "Board bearbeiten"
 
+msgid "Edit board {}"
+msgstr "Board {} bearbeiten"
+
 msgid "Edit item"
 msgstr "Textbaustein bearbeiten"
 
@@ -1302,6 +1329,9 @@ msgstr "Espanso (Ordner)"
 msgid "Espanso (single .yml file)"
 msgstr "Espanso (einzelne .yml-Datei)"
 
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
+msgstr "Alle Boards mit ihren Listen und Textbausteinen. Bearbeiten ändert Name, Farbe und Symbol. Beim Löschen eines Boards wird gefragt, was mit seinen Listen geschieht; du kannst es rückgängig machen."
+
 msgid "Every command, one search away"
 msgstr "Jeder Befehl nur eine Suche entfernt"
 
@@ -1319,6 +1349,9 @@ msgstr "Alles in deiner Bibliothek wird gelöscht: Boards, Listen, Textbausteine
 
 msgid "Everything lives in your library. You can add a first snippet in a minute:"
 msgstr "Alles liegt in deiner Bibliothek. Einen ersten Textbaustein legst du in einer Minute an:"
+
+msgid "Examples"
+msgstr "Beispiele"
 
 msgid "Expand abbreviations as I type"
 msgstr "Kürzel beim Tippen erweitern"
@@ -1554,6 +1587,9 @@ msgstr "Hilfe > Tipps hat kurze Karten mit je einem Bild und einer Schaltfläche
 msgid "Help sections"
 msgstr "Hilfebereiche"
 
+msgid "Help: {}"
+msgstr "Hilfe: {}"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "In Listen verborgen, bis du die Leertaste gedrückt hältst, nicht in „Zuletzt verwendet“ aufbewahrt und kurz nach dem Kopieren aus der Zwischenablage gelöscht (die Zeit steht in den Einstellungen)."
 
@@ -1574,6 +1610,9 @@ msgstr "Panel ausblenden"
 
 msgid "Hide the Panel when it loses focus"
 msgstr "Panel ausblenden, wenn es den Fokus verliert"
+
+msgid "Hide the text changes"
+msgstr "Textänderungen ausblenden"
 
 msgid "Hide the text tools"
 msgstr "Textwerkzeuge ausblenden"
@@ -1679,14 +1718,11 @@ msgstr[1] "{} Textbausteine importiert"
 msgid "Import…"
 msgstr "Importieren…"
 
-msgid "In a choice, put {} before the option to start on; an empty option is the \"none\" choice."
-msgstr "Setze in einer Auswahl {} vor die Option, die zuerst gewählt sein soll; eine leere Option ist die Wahl „keine“."
-
-msgid "In the text, write {} for a literal brace. Inside a placeholder, write {} for a literal bar or brace."
-msgstr "Schreibe im Text {} für eine geschweifte Klammer. In einem Platzhalter schreibe {} für einen senkrechten Strich oder eine geschweifte Klammer."
-
 msgid "Include"
 msgstr "Einschließen"
+
+msgid "Insert"
+msgstr "Einfügen"
 
 msgid "Insert the suggested item (Windows only)"
 msgstr "Vorgeschlagenen Textbaustein einfügen (nur Windows)"
@@ -1730,6 +1766,18 @@ msgstr "Textbausteine brauchen alle gewählten Markierungen"
 
 msgid "Items you paste show up here."
 msgstr "Textbausteine, die du einfügst, erscheinen hier."
+
+msgid "Its items go to the Trash with it. You can undo it."
+msgstr "Ihre Textbausteine wandern mit ihr in den Papierkorb. Du kannst es rückgängig machen."
+
+msgid "Its items move to another list on this board. You can undo it."
+msgstr "Ihre Textbausteine wandern in eine andere Liste dieses Boards. Du kannst es rückgängig machen."
+
+msgid "Its lists and items move to the board below. You can undo it."
+msgstr "Seine Listen und Textbausteine wandern in das unten gewählte Board. Du kannst es rückgängig machen."
+
+msgid "Its lists and their items go to the Trash with it. You can undo it."
+msgstr "Seine Listen und deren Textbausteine wandern mit ihm in den Papierkorb. Du kannst es rückgängig machen."
 
 msgid "JSON string"
 msgstr "JSON-Zeichenfolge"
@@ -1958,6 +2006,12 @@ msgstr "Panel schmaler machen"
 msgid "Make the Panel wider"
 msgstr "Panel breiter machen"
 
+msgid "Manage boards"
+msgstr "Boards verwalten"
+
+msgid "Manage boards…"
+msgstr "Boards verwalten…"
+
 msgid "Manage tags"
 msgstr "Schlagwörter verwalten"
 
@@ -2060,17 +2114,20 @@ msgstr "Am häufigsten verwendet"
 msgid "Move a page at a time"
 msgstr "Seitenweise bewegen"
 
-msgid "Move board down"
-msgstr "Board nach unten verschieben"
+msgid "Move board {} down"
+msgstr "Board {} nach unten"
 
-msgid "Move board up"
-msgstr "Board nach oben verschieben"
+msgid "Move board {} up"
+msgstr "Board {} nach oben"
 
 msgid "Move down"
 msgstr "Nach unten"
 
 msgid "Move group to list…"
 msgstr "Gruppe in Liste verschieben…"
+
+msgid "Move its lists to"
+msgstr "Listen verschieben nach"
 
 msgid "Move panel"
 msgstr "Fenster verschieben"
@@ -2139,6 +2196,9 @@ msgstr "Meine Textbausteine"
 msgid "Name"
 msgstr "Name"
 
+msgid "Name for the new tag"
+msgstr "Name des neuen Schlagworts"
+
 msgid "Names can have at most {} characters."
 msgstr "Namen dürfen höchstens {} Zeichen haben."
 
@@ -2201,6 +2261,9 @@ msgstr "Neues Schlagwort"
 
 msgid "New tag, then Enter"
 msgstr "Neues Schlagwort, dann Enter"
+
+msgid "New tag…"
+msgstr "Neues Schlagwort…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "Neueste Sicherung {}, {} aufbewahrt."
@@ -2433,6 +2496,9 @@ msgstr "Ältere Kopien werden gelöscht, wenn es mehr als diese Anzahl gibt."
 msgid "On black"
 msgstr "Auf Schwarz"
 
+msgid "On some of the selected items"
+msgstr "Auf einigen der ausgewählten Textbausteine"
+
 msgid "On this colour"
 msgstr "Auf dieser Farbe"
 
@@ -2450,6 +2516,9 @@ msgstr "Nur der Anfang wird angezeigt."
 
 msgid "Only with Start with Windows: wait in the tray, or open the Panel as well."
 msgstr "Nur mit „Mit Windows starten“: im Tray warten oder zusätzlich das Panel öffnen."
+
+msgid "Open"
+msgstr "Öffnen"
 
 msgid "Open Main window"
 msgstr "Hauptfenster öffnen"
@@ -2886,6 +2955,9 @@ msgstr "Drücke im Hauptfenster Ctrl+K, um jede Aktion nach Namen zu finden."
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Drücke Ctrl+N im Hauptfenster oder wähle im Panel-Menü „Neuer Textbaustein“, und tippe oder füge deinen Text ein."
 
+msgid "Press again to delete the backup of {} for good"
+msgstr "Erneut drücken, um die Sicherung vom {} endgültig zu löschen"
+
 msgid "Press the new shortcut"
 msgstr "Neues Tastenkürzel drücken"
 
@@ -3078,9 +3150,6 @@ msgstr "Entfernen…"
 msgid "Rename a group"
 msgstr "Gruppe umbenennen"
 
-msgid "Rename board…"
-msgstr "Board umbenennen…"
-
 msgid "Rename group"
 msgstr "Gruppe umbenennen"
 
@@ -3168,6 +3237,9 @@ msgstr "Rakete"
 
 msgid "Rose"
 msgstr "Rosé"
+
+msgid "Rules"
+msgstr "Regeln"
 
 msgid "Saturation and brightness"
 msgstr "Sättigung und Helligkeit"
@@ -3483,6 +3555,9 @@ msgstr "Das Panel anzeigen"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "Panel in der Taskleiste und bei Alt+Tab anzeigen"
 
+msgid "Show the text changes"
+msgstr "Textänderungen anzeigen"
+
 msgid "Show the text tools"
 msgstr "Textwerkzeuge anzeigen"
 
@@ -3648,6 +3723,12 @@ msgstr "Quadrat"
 msgid "Star"
 msgstr "Stern"
 
+msgid "Start board"
+msgstr "Startboard"
+
+msgid "Start on {}"
+msgstr "Mit {} starten"
+
 msgid "Start stack"
 msgstr "Stapel starten"
 
@@ -3707,6 +3788,9 @@ msgstr "Symboldaten"
 
 msgid "Tab"
 msgstr "Tab"
+
+msgid "Tab indents. Press Esc, then Tab, to leave the field."
+msgstr "Tab rückt ein. Esc und dann Tab verlassen das Feld."
 
 msgid "Tab or Shift+Tab"
 msgstr "Tab oder Shift+Tab"
@@ -3783,6 +3867,9 @@ msgstr "Tetradisch"
 
 msgid "Text"
 msgstr "Text"
+
+msgid "Text changes"
+msgstr "Textänderungen"
 
 msgid "Text size"
 msgstr "Textgröße"
@@ -3912,6 +3999,9 @@ msgstr "Der Schlüssel kann nicht geprüft werden: {}"
 
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "Der Schlüssel öffnet die verschlüsselten Textbausteine in früher gespeicherten Exporten. Wenn du ihn vergisst, lassen sich diese Textbausteine nie wieder öffnen."
+
+msgid "The last board cannot be deleted"
+msgstr "Das letzte Board kann nicht gelöscht werden"
 
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "Die Bibliothek konnte nicht entsperrt oder geändert werden. Nichts wurde geändert."
@@ -4244,10 +4334,7 @@ msgid "Undo delete of “{}”"
 msgstr "Löschen von „{}“ rückgängig machen"
 
 msgid "Undo last change"
-msgstr "Letzte Änderung rückgängig machen"
-
-msgid "Undo the change"
-msgstr "Änderung rückgängig machen"
+msgstr "Letzte Änderung rückgängig"
 
 msgid "Undo {} (Ctrl+Z)"
 msgstr "{} rückgängig machen (Ctrl+Z)"
@@ -5055,6 +5142,11 @@ msgid_plural "{n} items will be added"
 msgstr[0] "{n} Textbaustein wird hinzugefügt"
 msgstr[1] "{n} Textbausteine werden hinzugefügt"
 
+msgid "{n} list"
+msgid_plural "{n} lists"
+msgstr[0] "{n} Liste"
+msgstr[1] "{n} Listen"
+
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} Treffer"
@@ -5181,6 +5273,9 @@ msgstr "{} wird nie geschlossen; schreibe {} für ein wörtliches {}"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} ist kein gültiges UTF-8, daher wurden nicht lesbare Zeichen ersetzt."
+
+msgid "{} is the start board"
+msgstr "{} ist das Startboard"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} ist in Espanso deaktiviert (der Name beginnt mit einem Unterstrich) und wurde übersprungen."

@@ -377,6 +377,14 @@ ui_tests! {
         assert!(take(&log).is_empty(), "no callbacks fired");
     }
 
+    fn alt_digits_work_with_shift_for_layouts_whose_digit_row_needs_it() {
+        let (ui, log) = start();
+        // AZERTY: Alt+Shift+& types the digit "1" with Shift held.
+        chord(ui.window(), &[Key::Alt, Key::Shift], "2");
+        assert_eq!(take(&log), ["quick:2"]);
+        assert_eq!(ui.get_query(), "");
+    }
+
     fn alt_digits_use_the_nth_row_and_bare_digits_are_always_search_text() {
         let (ui, log) = start();
         chord(ui.window(), &[Key::Alt], "3");
@@ -449,7 +457,7 @@ ui_tests! {
             let weak = ui.as_weak();
             ui.on_colour_choices_requested(move |row| {
                 log.borrow_mut().push(format!("choices:{row}"));
-                let entry = |label: &str| snipdeck_ui::ChoiceEntry {
+                let entry = |label: &str| snipdeck_ui::ChoiceEntry { mixed: false,
                     label: label.into(),
                     count: -1,
                     ..Default::default()

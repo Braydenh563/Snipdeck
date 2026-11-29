@@ -31,9 +31,7 @@ use crate::{
         Loggable, Payload, Shown, arm_toast, index, item_kind_of, model, redraw_all,
         register_redraw, to_i32,
     },
-    controller::{
-        BoardMenuEntry, Controller, Effect, HelpTopic, Library, MainAction, MainScreen, ToastPhase,
-    },
+    controller::{Controller, Effect, HelpTopic, Library, MainAction, MainScreen, ToastPhase},
     host::ClipboardText,
     item_editor::Origin,
     main_window::{EditorKind, EditorView, FilterTerm, Key, Section, SelectMode, ViewMode},
@@ -97,6 +95,9 @@ pub fn regular_window_being_shown() -> bool {
 }
 
 /// The width an editor window opens at (logical pixels).
+/// The Main window's default width in logical pixels (`wanted-width` in `main_window.slint`): what a
+/// double-click on its side border resets to.
+const MAIN_DEFAULT_WIDTH: u32 = 1100;
 const EDITOR_WIDTH: f32 = 460.0;
 
 /// Sizes an editor window to its content: the height `wanted` reports once the window has its
@@ -129,6 +130,8 @@ struct MainCore<S, C: Clipboard, K, T> {
     editors: RefCell<Editors>,
     /// The Tag manager window, made the first time it is asked for.
     tag_manager: RefCell<Option<ui::TagManager>>,
+    /// The Manage boards window, made the first time it is wanted.
+    board_manager: RefCell<Option<ui::BoardManager>>,
     /// Set once the window has been on screen: from then on a hidden Main is not drawn.
     been_shown: std::cell::Cell<bool>,
     /// Redraws this window (registered with `binding::register_redraw`).
@@ -347,6 +350,7 @@ where
         }
         self.sync_editors(&screen);
         self.sync_tag_manager(&screen, false);
+        self.sync_board_manager(&screen);
         crate::binding::arm_paste(&self.controller);
         *self.shown.borrow_mut() = Some(screen);
     }
@@ -361,6 +365,11 @@ where
         !self.been_shown.get()
             || self
                 .tag_manager
+                .borrow()
+                .as_ref()
+                .is_some_and(|w| w.window().is_visible())
+            || self
+                .board_manager
                 .borrow()
                 .as_ref()
                 .is_some_and(|w| w.window().is_visible())
@@ -391,6 +400,7 @@ where
             return;
         }
         window.set_tags(model(screen.tags.iter().map(|t| ui::ChoiceEntry {
+            mixed: false,
             label: t.name.as_str().into(),
             count: to_i32(t.count),
             color: slint::Color::default(),
@@ -539,6 +549,149 @@ where
         crate::ownership::opened(crate::ownership::Win::TagManager);
         fit_when_settled(&window);
         crate::native_window::activate_regular(&window);
+    }
+
+    /// Shows, updates or hides the Manage boards window to match `screen.board_rows`.
+    fn sync_board_manager(self: &Rc<Self>, screen: &MainScreen) {
+        let Some(rows) = &screen.board_rows else {
+            if let Some(w) = self.board_manager.borrow().as_ref() {
+                let _ = w.hide();
+            }
+            return;
+        };
+        let Some(window) = self.board_manager_window() else {
+            return;
+        };
+        let opening = !window.window().is_visible();
+        let changed = opening
+            || self
+                .shown
+                .borrow()
+                .as_ref()
+                .is_none_or(|p| p.board_rows != screen.board_rows || p.dark != screen.dark);
+        if !changed {
+            return;
+        }
+        let icons = ui::ListIcons::get(&window).get_all();
+        let entries = rows.iter().map(|r| ui::BoardEntry {
+            name: r.name.as_str().into(),
+            lists: to_i32(r.lists),
+            items: to_i32(r.items),
+            icon: crate::binding::list_icon_image(
+                &icons,
+                r.icon.or(Some(snipdeck_core::ListIcon::Folder)),
+            ),
+            color: crate::palette::list_icon_tint(r.accent, screen.dark),
+            tinted: r.accent.is_some(),
+            start: r.start,
+            open: r.open,
+        });
+        window.set_boards(model(entries));
+        window.set_dark(screen.dark);
+        apply_look(&window, screen);
+        if opening {
+            window.set_delete_index(-1);
+            window.set_cursor(0);
+            place_over_owner(window.window());
+            let _ = window.show();
+            crate::ownership::opened(crate::ownership::Win::BoardManager);
+            fit_when_settled(&window);
+            crate::native_window::activate_regular(&window);
+        }
+    }
+
+    /// The Manage boards window, made on first use (`None` if the windowing system cannot).
+    fn board_manager_window(self: &Rc<Self>) -> Option<ui::BoardManager> {
+        if let Some(w) = self.board_manager.borrow().as_ref() {
+            return Some(w.clone_strong());
+        }
+        let w = create_window(ui::BoardManager::new).ok()?;
+        // Rows are read from the screen the window was last given, so a callback names a board
+        // by its row and the controller's current list says which one that is.
+        let id_of = |core: &Rc<Self>, i: i32| -> Option<snipdeck_core::BoardId> {
+            core.shown
+                .borrow()
+                .as_ref()
+                .and_then(|s| s.board_rows.as_ref())
+                .and_then(|rows| rows.get(index(i)).map(|r| r.id))
+        };
+        let core = Rc::clone(self);
+        w.on_open_requested(move |i| {
+            if let Some(id) = id_of(&core, i) {
+                core.act(|ctl| ctl.main_manage_boards_open_board(id));
+            }
+        });
+        let core = Rc::clone(self);
+        w.on_edit_requested(move |i| {
+            if let Some(id) = id_of(&core, i) {
+                core.act(|ctl| ctl.main_edit_board_by_id(id));
+            }
+        });
+        let core = Rc::clone(self);
+        w.on_move_requested(move |i, d| {
+            if let Some(id) = id_of(&core, i) {
+                core.act(|ctl| ctl.main_move_board(id, d as isize));
+            }
+        });
+        let core = Rc::clone(self);
+        w.on_start_requested(move |i| {
+            if let Some(id) = id_of(&core, i) {
+                core.act(|ctl| ctl.main_set_start_board(id));
+            }
+        });
+        let (core, weak) = (Rc::clone(self), w.as_weak());
+        w.on_choices_requested(move |i| {
+            let rows = core
+                .shown
+                .borrow()
+                .as_ref()
+                .and_then(|s| s.board_rows.clone())
+                .unwrap_or_default();
+            let others: Vec<(i32, String)> = rows
+                .iter()
+                .enumerate()
+                .filter(|(n, _)| *n != index(i))
+                .map(|(n, r)| (to_i32(n), r.name.clone()))
+                .collect();
+            if let Some(w) = weak.upgrade() {
+                w.set_choices(model(others.iter().map(|o| o.1.as_str().into())));
+                w.set_choice_boards(model(others.iter().map(|o| o.0)));
+            }
+        });
+        let core = Rc::clone(self);
+        w.on_delete_requested(move |i, target| {
+            use crate::controller::BoardContents;
+            let Some(id) = id_of(&core, i) else {
+                return;
+            };
+            let contents = if target >= 0 {
+                match id_of(&core, target) {
+                    Some(to) => BoardContents::MoveTo(to),
+                    None => return,
+                }
+            } else {
+                BoardContents::Delete
+            };
+            core.act(|ctl| ctl.main_delete_board(id, contents));
+        });
+        let help = Rc::clone(self);
+        w.on_help_requested(move || help.act(|ctl| ctl.main_open_help(HelpTopic::Guide)));
+        let core = Rc::clone(self);
+        w.on_close_requested(move || core.act(Controller::main_manage_boards_close));
+        let core = Rc::clone(self);
+        w.window().on_close_requested(move || {
+            core.act(Controller::main_manage_boards_close);
+            CloseRequestResponse::HideWindow
+        });
+        let (core, weak) = (Rc::clone(self), w.as_weak());
+        crate::ownership::register_closer(crate::ownership::Win::BoardManager, move || {
+            core.controller.borrow_mut().main_manage_boards_close();
+            if let Some(w) = weak.upgrade() {
+                let _ = w.hide();
+            }
+        });
+        *self.board_manager.borrow_mut() = Some(w.clone_strong());
+        Some(w)
     }
 
     /// Shows, updates or hides the list or board editor to match `screen.editor`.
@@ -754,6 +907,7 @@ where
                 shown: RefCell::new(None),
                 editors: RefCell::new(Editors::default()),
                 tag_manager: RefCell::new(None),
+                board_manager: RefCell::new(None),
                 been_shown: std::cell::Cell::new(false),
                 toast_redraw: Rc::new(move || {
                     if let Some(core) = toast_weak.upgrade() {
@@ -871,6 +1025,7 @@ where
                 let name = window.global::<ui::ColourTexts<'_>>().invoke_format_name();
                 window.set_colour_choices(model(choices.iter().map(|(f, value)| {
                     ui::ChoiceEntry {
+                        mixed: false,
                         label: crate::colour_words::choice_text(*f, &name, value).into(),
                         count: -1,
                         ..Default::default()
@@ -906,6 +1061,22 @@ where
         wire!(on_filter_cleared, |ctl| ctl.main_clear_filter());
         wire!(on_tag_toggled, |ctl, i, on| ctl
             .main_toggle_tag(index(i), on));
+        {
+            // The tag chooser's New tag row: the tag is made and put on the chooser's items; a refused name says why.
+            let core = Rc::clone(&core);
+            let weak = window.as_weak();
+            window.on_tag_new_requested(move |name| {
+                crate::trace!("callback main tag_new_requested");
+                let result = core.act(|ctl| ctl.main_new_tag_for_chooser(name.as_str()));
+                if let Some(window) = weak.upgrade() {
+                    let text = match &result {
+                        Ok(()) => String::new(),
+                        Err(error) => wording::tag_rename_error_text(&window, error),
+                    };
+                    window.set_tag_new_error(text.into());
+                }
+            });
+        }
         wire!(on_reveal_requested, |ctl, i, on| ctl
             .main_reveal(index(i), on));
         wire!(on_viewer_requested, |ctl, i| ctl.main_open_viewer(index(i)));
@@ -917,8 +1088,8 @@ where
             index(i),
             &crate::paths::documents_folder().unwrap_or_else(std::env::temp_dir)
         ));
-        wire!(on_list_delete_confirmed, |ctl, i| ctl
-            .main_delete_list(index(i)));
+        wire!(on_list_delete_confirmed, |ctl, i, items| ctl
+            .main_delete_list_at(index(i), items));
         wire!(on_tag_delete_confirmed, |ctl, i| ctl
             .main_delete_tag(index(i)));
         wire!(on_empty_trash_confirmed, |ctl| ctl.main_empty_trash());
@@ -1163,6 +1334,13 @@ fn watch_place<S, C, K, T>(
         .window()
         .on_winit_window_event(move |slint_window, event| {
             crate::native_window::note_window_event("MainWindow", slint_window, event);
+            // The native window exists by its first size; installing again only refreshes it.
+            if matches!(event, winit::event::WindowEvent::Resized(_)) {
+                crate::native_window::reset_width_on_border_double_click(
+                    slint_window,
+                    MAIN_DEFAULT_WIDTH,
+                );
+            }
             // Files dragged in from Explorer (text and pictures need an OLE drop target: later).
             match event {
                 WindowEvent::HoveredFile(_) | WindowEvent::HoveredFileCancelled => {
@@ -1455,6 +1633,7 @@ fn set_filter(window: &ui::MainWindow, screen: &MainScreen) {
     window.set_filter_match_all(screen.filter_match_all);
     window.set_filter_tag_choices(model(screen.filter_tag_choices.iter().map(|t| {
         ui::ChoiceEntry {
+            mixed: false,
             label: t.name.as_str().into(),
             count: to_i32(t.count),
             color: slint::Color::default(),
@@ -1486,6 +1665,7 @@ fn set_colour_block(window: &ui::MainWindow, block: Option<&crate::controller::C
 fn set_side_lists(window: &ui::MainWindow, screen: &MainScreen) {
     let icons = ui::ListIcons::get(window).get_all();
     window.set_lists(model(screen.lists.iter().map(|l| ui::ChoiceEntry {
+        mixed: false,
         label: l.name.as_str().into(),
         count: to_i32(l.count),
         color: list_icon_tint(l.accent, screen.dark),
@@ -1524,7 +1704,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
             .board_menu
             .iter()
             .flatten()
-            .map(|entry| menu_entry(window, entry));
+            .map(|entry| crate::binding::board_menu_entry(window, entry, screen.dark));
         window.set_board_menu_entries(model(entries));
         window.set_board_menu_open(screen.board_menu.is_some());
     }
@@ -1534,6 +1714,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if differs(&|p| p.move_targets == screen.move_targets && p.dark == screen.dark) {
         let icons = ui::ListIcons::get(window).get_all();
         window.set_move_choices(model(screen.move_targets.iter().map(|l| ui::ChoiceEntry {
+            mixed: false,
             label: l.label.as_str().into(),
             count: to_i32(l.count),
             color: list_icon_tint(l.accent, screen.dark),
@@ -1553,6 +1734,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     }
     if differs(&|p| p.tags == screen.tags && p.dark == screen.dark) {
         window.set_tags(model(screen.tags.iter().map(|t| ui::ChoiceEntry {
+            mixed: false,
             label: t.name.as_str().into(),
             count: to_i32(t.count),
             color: crate::palette::tag_icon_tint(t.colour, screen.dark),
@@ -1564,6 +1746,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if differs(&|p| p.nest_choices == screen.nest_choices) {
         let top = ui::MenuTexts::get(window).invoke_group_nest_top();
         window.set_nest_choices(model(screen.nest_choices.iter().map(|c| ui::ChoiceEntry {
+            mixed: false,
             label: match &c.name {
                 // A nested group's name is set in by a step per level.
                 Some(name) => format!("{}{name}", "\u{2003}".repeat(c.depth)).into(),
@@ -1581,6 +1764,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     }
     if differs(&|p| p.tag_choices == screen.tag_choices) {
         window.set_tag_choices(model(screen.tag_choices.iter().map(|t| ui::ChoiceEntry {
+            mixed: t.mixed,
             label: t.name.as_str().into(),
             count: to_i32(t.count),
             color: slint::Color::default(),
@@ -1611,6 +1795,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if differs(&|p| p.recent_targets == screen.recent_targets && p.dark == screen.dark) {
         window.set_recent_targets(model(screen.recent_targets.iter().map(|t| {
             ui::ChoiceEntry {
+                mixed: false,
                 label: t.label.as_str().into(),
                 count: 0,
                 color: list_color(t.accent, screen.dark),
@@ -1916,22 +2101,6 @@ fn main_row(
             .map_or(row.depth, |h| h.depth)
             .try_into()
             .unwrap_or(i32::MAX),
-    }
-}
-
-fn menu_entry(window: &ui::MainWindow, entry: &BoardMenuEntry) -> ui::MenuEntry {
-    let disabled = matches!(
-        entry,
-        BoardMenuEntry::MoveUp { enabled: false }
-            | BoardMenuEntry::MoveDown { enabled: false }
-            | BoardMenuEntry::Delete { enabled: false }
-    );
-    ui::MenuEntry {
-        text: wording::board_menu_text(window, entry).into(),
-        separator: matches!(entry, BoardMenuEntry::Separator),
-        destructive: matches!(entry, BoardMenuEntry::Delete { .. }),
-        disabled,
-        ..Default::default()
     }
 }
 

@@ -198,6 +198,7 @@ fn start() -> (MainWindow, Log) {
     hook!(on_move_chosen, |i| format!("move:{i}"));
     hook!(on_paste_as_chosen, |i| format!("paste-as:{i}"));
     hook!(on_tag_toggled, |i, on| format!("tag:{i}:{on}"));
+    hook!(on_tag_new_requested, |name| format!("tag-new:{name}"));
     hook!(on_reveal_requested, |i, on| format!("reveal:{i}:{on}"));
     hook!(on_viewer_requested, |i| format!("viewer:{i}"));
     hook!(on_viewer_closed, || "viewer-closed".to_string());
@@ -213,7 +214,9 @@ fn start() -> (MainWindow, Log) {
     hook!(on_help_requested, |page| format!("help:{page:?}"));
     hook!(on_panel_requested, || "panel".to_string());
     hook!(on_list_edit_requested, |i| format!("list-edit:{i}"));
-    hook!(on_list_delete_confirmed, |i| format!("list-delete:{i}"));
+    hook!(on_list_delete_confirmed, |i, items| format!(
+        "list-delete:{i}:{items}"
+    ));
     hook!(on_tag_delete_confirmed, |i| format!("tag-delete:{i}"));
     hook!(on_empty_trash_confirmed, || "empty-trash".to_string());
     hook!(on_manage_tags_requested, || "manage-tags".to_string());
@@ -538,6 +541,20 @@ ui_tests! {
         assert_eq!(take(&log), ["viewer-closed"]);
     }
 
+    fn the_viewer_text_is_read_as_the_text_not_as_a_label() {
+        let (ui, _log) = start();
+        let open = snipdeck_ui::ViewerData {
+            open: true,
+            title: "Out of office".into(),
+            text: "Hello there".into(),
+            ..snipdeck_ui::ViewerData::default()
+        };
+        ui.set_viewer(open);
+        settle();
+        let t = find(&ui, "Hello there", AccessibleRole::Text);
+        assert_eq!(t.accessible_label().as_deref(), Some("Hello there"));
+    }
+
     fn holding_space_on_a_sensitive_item_reveals_it_until_release() {
         let (ui, log) = start();
         for _ in 0..6 {
@@ -554,6 +571,27 @@ ui_tests! {
             take(&log),
             ["viewer:5"],
             "Space on an ordinary item opens the viewer, never a reveal"
+        );
+    }
+
+    fn a_secret_held_revealed_is_hidden_on_release_even_after_the_cursor_moved() {
+        use slint::platform::WindowEvent;
+        let (ui, log) = start();
+        for _ in 0..6 {
+            press_key(&ui, Key::DownArrow);
+        }
+        take(&log);
+        let w = ui.window();
+        w.dispatch_event(WindowEvent::KeyPressed { text: " ".into() });
+        // Key repeat while held must not reveal again.
+        w.dispatch_event(WindowEvent::KeyPressRepeated { text: " ".into() });
+        press_key(&ui, Key::UpArrow);
+        w.dispatch_event(WindowEvent::KeyReleased { text: " ".into() });
+        settle();
+        assert_eq!(
+            take(&log),
+            ["reveal:6:true", "select:5:Replace", "reveal:6:false"],
+            "the row that was revealed is the row that is hidden"
         );
     }
 
@@ -749,6 +787,58 @@ ui_tests! {
         assert!(ui.get_menu_open(), "multi-select stays open");
         press_key(&ui, Key::Escape);
         assert!(!ui.get_menu_open());
+    }
+
+    fn the_tag_chooser_ends_in_a_new_tag_row_that_asks_for_a_name() {
+        let (ui, log) = start();
+        ui.set_tag_choices(slint::ModelRc::new(VecModel::from(fixture::tags())));
+        press_key(&ui, Key::Menu);
+        find(&ui, "Tags…", AccessibleRole::ListItem).invoke_accessible_default_action();
+        settle();
+        assert!(missing(&ui, "Name for the new tag", AccessibleRole::TextInput), "no field until asked");
+        take(&log);
+        find(&ui, "New tag…", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        let field = find(&ui, "Name for the new tag", AccessibleRole::TextInput);
+        assert!(ui.get_menu_open(), "the chooser stays open");
+        type_text(ui.window(), "urgent");
+        press_key(&ui, Key::Return);
+        settle();
+        assert_eq!(take(&log), ["tag-new:urgent"]);
+        // The host answers an error; the field stays with the message.
+        ui.set_tag_new_error("That tag already exists.".into());
+        settle();
+        assert!(!missing(&ui, "That tag already exists.", AccessibleRole::Text));
+        drop(field);
+        // More tags (the new one) close the field.
+        let mut tags = fixture::tags();
+        tags.push(tags[0].clone());
+        ui.set_tag_choices(slint::ModelRc::new(VecModel::from(tags)));
+        settle();
+        assert!(missing(&ui, "Name for the new tag", AccessibleRole::TextInput));
+    }
+
+    fn a_mixed_tag_is_not_ticked_and_says_it_is_on_some_of_the_selected_items() {
+        let (ui, _log) = start();
+        let mut tags = fixture::tags();
+        tags[1].mixed = true;
+        ui.set_tag_choices(slint::ModelRc::new(VecModel::from(tags)));
+        press_key(&ui, Key::Menu);
+        find(&ui, "Tags…", AccessibleRole::ListItem).invoke_accessible_default_action();
+        settle();
+        let entry = |label: &str| {
+            all(&ui, label, AccessibleRole::ListItem)
+                .into_iter()
+                .find(|e| e.accessible_checkable() == Some(true))
+                .unwrap_or_else(|| panic!("{label} is checkable"))
+        };
+        let meeting = entry("meeting");
+        assert_eq!(meeting.accessible_checked(), Some(false), "mixed is not a tick");
+        assert_eq!(
+            meeting.accessible_description().as_deref(),
+            Some("On some of the selected items")
+        );
+        assert_eq!(entry("billing").accessible_description().as_deref(), Some(""));
     }
 
     fn dragging_a_row_up_to_the_top_slot_and_swapping_the_first_two_rows_works_in_the_list() {
@@ -1071,6 +1161,30 @@ ui_tests! {
             lines[0].ends_with(":59") || lines[0].ends_with(":58"),
             "on one of the last rows: {lines:?}"
         );
+    }
+
+    fn in_tile_view_end_and_page_down_bring_the_cursor_tile_into_view() {
+        let (ui, _log) = start();
+        ui.set_view(MainView::Tile);
+        fixture::set_rows(&ui, fixture::numbered_rows(60));
+        settle();
+        let visible_titles = |ui: &MainWindow| -> Vec<String> {
+            by_role(ui, AccessibleRole::ListItem)
+                .into_iter()
+                .filter(|e| e.size().width > 100.0 && e.absolute_position().x > 200.0)
+                .filter_map(|e| e.accessible_label().map(|l| l.to_string()))
+                .collect()
+        };
+        press_key(&ui, Key::End);
+        settle();
+        assert!(
+            visible_titles(&ui).iter().any(|t| t.starts_with("Snippet 60")),
+            "End shows the last tile: {:?}",
+            visible_titles(&ui)
+        );
+        press_key(&ui, Key::Home);
+        settle();
+        assert!(visible_titles(&ui).iter().any(|t| t.starts_with("Snippet 01")), "Home shows the first");
     }
 
     fn dragging_a_tile_held_at_the_top_edge_of_the_grid_scrolls_it_up_and_a_drop_lands_on_the_first_tile() {
@@ -1935,12 +2049,12 @@ ui_tests! {
         assert_eq!(take(&log), ["list-edit:0"]);
         assert!(ui.get_sidebar_focused(), "the keys return to the sidebar");
 
-        // UX-20: a list goes to the Trash, so Delete acts at once and asks nothing.
+        // A list with items asks what becomes of them (keep or delete); Undo covers either.
         press_key(&ui, Key::Menu);
         find(&ui, "Delete list", AccessibleRole::ListItem).invoke_accessible_default_action();
         settle();
-        assert!(!ui.get_confirm_open(), "no confirmation dialog");
-        assert_eq!(take(&log), ["list-delete:0"]);
+        assert!(ui.get_confirm_open(), "the keep/delete dialog");
+        assert!(take(&log).is_empty(), "nothing is deleted before the answer");
     }
 
     fn a_context_menu_is_as_wide_as_its_rows_not_the_window() {
@@ -2641,6 +2755,20 @@ ui_tests! {
         settle();
         assert!(ui.get_rail());
         let _ = find(&ui, "Settings", AccessibleRole::Button);
+    }
+
+    fn tab_stays_inside_the_command_palette_so_esc_still_closes_it() {
+        let (ui, _log) = start();
+        chord(ui.window(), &[Key::Control], "k");
+        settle();
+        assert!(ui.get_palette_open());
+        press_key(&ui, Key::Tab);
+        press_key(&ui, Key::Tab);
+        chord(ui.window(), &[Key::Shift], &key(Key::Tab));
+        settle();
+        assert!(ui.get_palette_open());
+        press_key(&ui, Key::Escape);
+        assert!(!ui.get_palette_open(), "Esc closes it after Tab, focus never left");
     }
 
     fn a_toolbar_tooltip_goes_when_the_palette_opens_and_esc_closes_one_first() {

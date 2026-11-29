@@ -25,6 +25,7 @@ pub mod clipboard_watch;
 pub mod command_line;
 pub mod data_record;
 pub mod dwm_look;
+pub mod edge_reset;
 pub mod error;
 pub mod eyedrop;
 pub mod file_dialog;

@@ -70,6 +70,12 @@ msgstr "Um link não pode conter espaços nem quebras de linha."
 msgid "A link needs a scheme such as https://"
 msgstr "Um link precisa de um esquema, como https://"
 
+msgid "A literal bar or brace inside a placeholder."
+msgstr "Uma barra vertical ou uma chave literal dentro de um espaço reservado."
+
+msgid "A literal brace in the text."
+msgstr "Uma chave literal no texto."
+
 msgid "A master password is on and your sensitive items are locked."
 msgstr "Uma senha mestra está ativada e seus trechos sensíveis estão bloqueados."
 
@@ -108,9 +114,6 @@ msgstr "Uma soma de números e nomes de números, com 2 casas decimais"
 
 msgid "A tag with that name already exists."
 msgstr "Já existe uma etiqueta com esse nome."
-
-msgid "A template can ask for up to {} different answers (fields, choices, numbers, dates and sections), a date can have up to {} offsets, and snippets can be nested {} deep."
-msgstr "Um modelo pode pedir até {} respostas diferentes (campos, opções, números, datas e seções), uma data pode ter até {} deslocamentos e os trechos podem ser aninhados em até {} níveis."
 
 msgid "A tick box; the text inside is pasted only when ticked"
 msgstr "Uma caixa de seleção; o texto dentro só é colado quando ela está marcada"
@@ -217,9 +220,6 @@ msgstr "Adiciona uma senha além da proteção do próprio Windows para seus tre
 msgid "Adds a text item to {}"
 msgstr "Adiciona um trecho de texto a {}"
 
-msgid "After a bar a placeholder can change its text: {}, for example {}."
-msgstr "Depois de uma barra, um marcador pode alterar seu texto: {}, por exemplo {}."
-
 msgid "After a paste or copy"
 msgstr "Depois de colar ou copiar"
 
@@ -246,6 +246,12 @@ msgstr "Já salvo"
 
 msgid "Already saved in {}"
 msgstr "Já salvo em {}"
+
+msgid "Also delete its items"
+msgstr "Excluir também os trechos"
+
+msgid "Also delete its lists and items"
+msgstr "Excluir também as listas e os trechos"
 
 msgid "Also forget the encryption key"
 msgstr "Esquecer também a chave de criptografia"
@@ -352,6 +358,9 @@ msgstr "Pede que você escolha uma das opções"
 msgid "At least {} characters. A few unrelated words make a good password."
 msgstr "Pelo menos {} caracteres. Algumas palavras sem relação entre si formam uma boa senha."
 
+msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
+msgstr "No máximo {} respostas diferentes, {} deslocamentos de data e {} níveis de trechos aninhados."
+
 msgid "At the mouse"
 msgstr "No mouse"
 
@@ -398,6 +407,9 @@ msgstr "Backups e seus dados"
 
 msgid "Beeftext export"
 msgstr "Exportação do Beeftext"
+
+msgid "Before a choice option, it is the one to start on. An empty option is the \"none\" choice."
+msgstr "Antes de uma opção, marca a que começa selecionada. Uma opção vazia é a escolha “nenhuma”."
 
 msgid "Below"
 msgstr "Abaixo"
@@ -1065,6 +1077,12 @@ msgstr "Excluir um grupo e seus trechos"
 msgid "Delete board"
 msgstr "Excluir quadro"
 
+msgid "Delete board {}"
+msgstr "Excluir o quadro {}"
+
+msgid "Delete board {}?"
+msgstr "Excluir o quadro {}?"
+
 msgid "Delete for good"
 msgstr "Excluir definitivamente"
 
@@ -1083,6 +1101,9 @@ msgstr "Excluir grupo"
 msgid "Delete list"
 msgstr "Excluir lista"
 
+msgid "Delete list {}?"
+msgstr "Excluir a lista {}?"
+
 msgid "Delete selected item for good"
 msgstr "Excluir definitivamente o trecho selecionado"
 
@@ -1097,6 +1118,9 @@ msgstr "Excluir a etiqueta “{}”?"
 
 msgid "Delete tag…"
 msgstr "Excluir etiqueta…"
+
+msgid "Delete the backup of {}"
+msgstr "Excluir o backup de {}"
 
 msgid "Delete what Recent has kept?"
 msgstr "Apagar o que Recentes guardou?"
@@ -1209,6 +1233,9 @@ msgstr "Editar"
 msgid "Edit board"
 msgstr "Editar quadro"
 
+msgid "Edit board {}"
+msgstr "Editar o quadro {}"
+
 msgid "Edit item"
 msgstr "Editar trecho"
 
@@ -1302,6 +1329,9 @@ msgstr "Espanso (pasta)"
 msgid "Espanso (single .yml file)"
 msgstr "Espanso (um único arquivo .yml)"
 
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
+msgstr "Todos os quadros com suas listas e trechos. Editar muda o nome, a cor e o ícone. Excluir um quadro pergunta o que acontece com suas listas; você pode desfazer."
+
 msgid "Every command, one search away"
 msgstr "Todos os comandos a uma pesquisa de distância"
 
@@ -1319,6 +1349,9 @@ msgstr "Tudo na sua biblioteca será apagado: quadros, listas, trechos, imagens,
 
 msgid "Everything lives in your library. You can add a first snippet in a minute:"
 msgstr "Tudo fica na sua biblioteca. Você pode adicionar o primeiro trecho em um minuto:"
+
+msgid "Examples"
+msgstr "Exemplos"
 
 msgid "Expand abbreviations as I type"
 msgstr "Expandir abreviações ao digitar"
@@ -1554,6 +1587,9 @@ msgstr "Ajuda > Dicas tem cartões curtos, cada um com uma imagem e um botão Ex
 msgid "Help sections"
 msgstr "Seções da ajuda"
 
+msgid "Help: {}"
+msgstr "Ajuda: {}"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "Oculto nas listas até você manter Espaço pressionado, fora de Recentes, e limpo da área de transferência um pouco depois de copiar (o tempo fica em Configurações)."
 
@@ -1574,6 +1610,9 @@ msgstr "Ocultar o painel"
 
 msgid "Hide the Panel when it loses focus"
 msgstr "Ocultar o painel ao perder o foco"
+
+msgid "Hide the text changes"
+msgstr "Ocultar as alterações de texto"
 
 msgid "Hide the text tools"
 msgstr "Ocultar as ferramentas de texto"
@@ -1679,14 +1718,11 @@ msgstr[1] "{} trechos importados"
 msgid "Import…"
 msgstr "Importar…"
 
-msgid "In a choice, put {} before the option to start on; an empty option is the \"none\" choice."
-msgstr "Em uma escolha, coloque {} antes da opção inicial; uma opção vazia é a escolha \"nenhum\"."
-
-msgid "In the text, write {} for a literal brace. Inside a placeholder, write {} for a literal bar or brace."
-msgstr "No texto, escreva {} para uma chave literal. Dentro de um marcador, escreva {} para uma barra ou chave literal."
-
 msgid "Include"
 msgstr "Incluir"
+
+msgid "Insert"
+msgstr "Inserir"
 
 msgid "Insert the suggested item (Windows only)"
 msgstr "Inserir o trecho sugerido (somente Windows)"
@@ -1730,6 +1766,18 @@ msgstr "Os trechos precisam de todas as etiquetas escolhidas"
 
 msgid "Items you paste show up here."
 msgstr "Os trechos que você colar aparecerão aqui."
+
+msgid "Its items go to the Trash with it. You can undo it."
+msgstr "Os trechos vão para a Lixeira com ela. Você pode desfazer."
+
+msgid "Its items move to another list on this board. You can undo it."
+msgstr "Os trechos passam para outra lista deste quadro. Você pode desfazer."
+
+msgid "Its lists and items move to the board below. You can undo it."
+msgstr "Suas listas e trechos passam para o quadro abaixo. Você pode desfazer."
+
+msgid "Its lists and their items go to the Trash with it. You can undo it."
+msgstr "Suas listas e trechos vão para a Lixeira com ele. Você pode desfazer."
 
 msgid "JSON string"
 msgstr "String JSON"
@@ -1958,6 +2006,12 @@ msgstr "Deixar o painel mais estreito"
 msgid "Make the Panel wider"
 msgstr "Deixar o painel mais largo"
 
+msgid "Manage boards"
+msgstr "Gerenciar quadros"
+
+msgid "Manage boards…"
+msgstr "Gerenciar quadros…"
+
 msgid "Manage tags"
 msgstr "Gerenciar etiquetas"
 
@@ -2060,17 +2114,20 @@ msgstr "Mais usados"
 msgid "Move a page at a time"
 msgstr "Mover uma página por vez"
 
-msgid "Move board down"
-msgstr "Mover quadro para baixo"
+msgid "Move board {} down"
+msgstr "Mover o quadro {} para baixo"
 
-msgid "Move board up"
-msgstr "Mover quadro para cima"
+msgid "Move board {} up"
+msgstr "Mover o quadro {} para cima"
 
 msgid "Move down"
 msgstr "Mover para baixo"
 
 msgid "Move group to list…"
 msgstr "Mover o grupo para a lista…"
+
+msgid "Move its lists to"
+msgstr "Mover suas listas para"
 
 msgid "Move panel"
 msgstr "Mover painel"
@@ -2139,6 +2196,9 @@ msgstr "Meus trechos"
 msgid "Name"
 msgstr "Nome"
 
+msgid "Name for the new tag"
+msgstr "Nome da nova etiqueta"
+
 msgid "Names can have at most {} characters."
 msgstr "Nomes podem ter no máximo {} caracteres."
 
@@ -2201,6 +2261,9 @@ msgstr "Nova etiqueta"
 
 msgid "New tag, then Enter"
 msgstr "Nova etiqueta e depois Enter"
+
+msgid "New tag…"
+msgstr "Nova etiqueta…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "Backup mais recente {}, {} guardados."
@@ -2433,6 +2496,9 @@ msgstr "Cópias mais antigas são apagadas quando passam deste número."
 msgid "On black"
 msgstr "Sobre preto"
 
+msgid "On some of the selected items"
+msgstr "Em alguns dos trechos selecionados"
+
 msgid "On this colour"
 msgstr "Sobre esta cor"
 
@@ -2450,6 +2516,9 @@ msgstr "Apenas o início é mostrado."
 
 msgid "Only with Start with Windows: wait in the tray, or open the Panel as well."
 msgstr "Somente com Iniciar com o Windows: aguardar na bandeja ou abrir também o Painel."
+
+msgid "Open"
+msgstr "Abrir"
 
 msgid "Open Main window"
 msgstr "Abrir a janela principal"
@@ -2886,6 +2955,9 @@ msgstr "Pressione Ctrl+K na janela principal para achar qualquer ação pelo nom
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Pressione Ctrl+N na janela principal, ou escolha Novo trecho no menu do painel, e digite ou cole seu texto."
 
+msgid "Press again to delete the backup of {} for good"
+msgstr "Pressione novamente para excluir o backup de {} para sempre"
+
 msgid "Press the new shortcut"
 msgstr "Pressione o novo atalho"
 
@@ -3078,9 +3150,6 @@ msgstr "Remover…"
 msgid "Rename a group"
 msgstr "Renomear um grupo"
 
-msgid "Rename board…"
-msgstr "Renomear quadro…"
-
 msgid "Rename group"
 msgstr "Renomear grupo"
 
@@ -3168,6 +3237,9 @@ msgstr "Foguete"
 
 msgid "Rose"
 msgstr "Rosa"
+
+msgid "Rules"
+msgstr "Regras"
 
 msgid "Saturation and brightness"
 msgstr "Saturação e brilho"
@@ -3483,6 +3555,9 @@ msgstr "Mostrar o Painel"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "Mostrar o Painel na barra de tarefas e no Alt+Tab"
 
+msgid "Show the text changes"
+msgstr "Mostrar as alterações de texto"
+
 msgid "Show the text tools"
 msgstr "Mostrar as ferramentas de texto"
 
@@ -3648,6 +3723,12 @@ msgstr "Quadrado"
 msgid "Star"
 msgstr "Estrela"
 
+msgid "Start board"
+msgstr "Quadro inicial"
+
+msgid "Start on {}"
+msgstr "Iniciar em {}"
+
 msgid "Start stack"
 msgstr "Iniciar pilha"
 
@@ -3707,6 +3788,9 @@ msgstr "Dados dos símbolos"
 
 msgid "Tab"
 msgstr "Tab"
+
+msgid "Tab indents. Press Esc, then Tab, to leave the field."
+msgstr "Tab recua o texto. Pressione Esc e depois Tab para sair do campo."
 
 msgid "Tab or Shift+Tab"
 msgstr "Tab ou Shift+Tab"
@@ -3783,6 +3867,9 @@ msgstr "Tétrade"
 
 msgid "Text"
 msgstr "Texto"
+
+msgid "Text changes"
+msgstr "Alterações de texto"
 
 msgid "Text size"
 msgstr "Tamanho do texto"
@@ -3912,6 +3999,9 @@ msgstr "Não foi possível verificar a chave: {}"
 
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "A chave abre os trechos criptografados em exportações que você salvou antes. Se você a esquecer, esses trechos nunca mais poderão ser abertos."
+
+msgid "The last board cannot be deleted"
+msgstr "O último quadro não pode ser excluído"
 
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "A biblioteca não pôde ser desbloqueada nem alterada. Nada foi alterado."
@@ -4245,9 +4335,6 @@ msgstr "Desfazer a exclusão de “{}”"
 
 msgid "Undo last change"
 msgstr "Desfazer a última alteração"
-
-msgid "Undo the change"
-msgstr "Desfazer a alteração"
 
 msgid "Undo {} (Ctrl+Z)"
 msgstr "Desfazer {} (Ctrl+Z)"
@@ -5055,6 +5142,11 @@ msgid_plural "{n} items will be added"
 msgstr[0] "{n} trecho será adicionado"
 msgstr[1] "{n} trechos serão adicionados"
 
+msgid "{n} list"
+msgid_plural "{n} lists"
+msgstr[0] "{n} lista"
+msgstr[1] "{n} listas"
+
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} correspondência"
@@ -5181,6 +5273,9 @@ msgstr "{} nunca é fechado; escreva {} para um {} literal"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} não é UTF-8 válido, então os caracteres que não puderam ser lidos foram substituídos."
+
+msgid "{} is the start board"
+msgstr "{} é o quadro inicial"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} está desativado no Espanso (o nome começa com um sublinhado) e foi ignorado."

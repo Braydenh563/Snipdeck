@@ -22,7 +22,7 @@ use snipdeck_app::{
 use snipdeck_core::{Board, List, Name, Placement, Timestamp};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
 use snipdeck_portable::{ExportOptions, HistoryEntry, export_to_path};
-use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store};
+use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TagRepo};
 
 #[path = "support/mod.rs"]
 mod support;
@@ -360,4 +360,51 @@ fn a_history_of_only_blank_entries_previews_as_nothing_to_import() {
     let preview = ctl.preview_import(&history_of(&["  ", "\n"])).unwrap();
     assert!(preview.is_empty());
     assert_eq!(preview.warnings.len(), 2);
+}
+
+/// AUDIT3 H1: a restore keeps what a backup holds: two items with the same text, their use
+/// counts, an unused tag and an empty list.
+#[test]
+fn a_restore_brings_back_same_text_items_use_counts_unused_tags_and_empty_lists() {
+    use snipdeck_core::{Content, Format, Formats, Inline, Item, ItemKind, Tag};
+    let name = |s: &str| Name::new(s).unwrap();
+    let mut src = Store::open_in_memory().unwrap();
+    let board = Board::new(name("Work"), now());
+    src.insert_board(&board, Placement::Last).unwrap();
+    let mut lists = Vec::new();
+    for label in ["A", "C", "Nothing yet"] {
+        let l = List::new(board.id, name(label), now());
+        src.insert_list(&l, Placement::Last).unwrap();
+        lists.push(l);
+    }
+    for (l, title) in lists.iter().zip(["Signature", "Sign-off"]) {
+        let mut item = Item::new(l.id, title.to_owned(), ItemKind::Text, now());
+        item.use_count = 7;
+        let body = Content::Inline(Inline::new(b"Best regards".to_vec()).unwrap());
+        let formats = Formats::new(vec![Format::Text(body)]).unwrap();
+        src.insert_item(&item, &formats, Placement::Last).unwrap();
+    }
+    src.insert_tag(&Tag::new(name("unused"))).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("b.snipdeck");
+    let options = ExportOptions {
+        every_tag: true,
+        ..ExportOptions::default()
+    };
+    export_to_path(&src, now(), &options, &path).unwrap();
+
+    let mut ctl = rig_on(Store::open_in_memory().unwrap());
+    assert!(ctl.restore_backup(&path));
+    let items = ctl.store().all_items().unwrap();
+    assert_eq!(items.len(), 2, "both same-text items come back");
+    assert!(items.iter().all(|i| i.use_count == 7), "use counts kept");
+    assert_eq!(ctl.store().tags().unwrap().len(), 1, "the unused tag");
+    let lists: usize = ctl
+        .store()
+        .boards()
+        .unwrap()
+        .iter()
+        .map(|b| ctl.store().lists(b.id).unwrap().len())
+        .sum();
+    assert_eq!(lists, 3, "the empty list");
 }

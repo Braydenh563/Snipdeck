@@ -47,6 +47,12 @@ export component ItemViewer inherits Rectangle {
     }
 
     scope := FocusScope {
+        changed has-focus => {
+            if (!self.has-focus && root.held) {
+                root.held = false;
+                root.reveal(false);
+            }
+        }
         accessible-role: groupbox;
         accessible-label: @tr("Viewer: {}", root.data.title);
         key-pressed(event) => {
@@ -168,8 +174,8 @@ export component ItemViewer inherits Rectangle {
                                 font-size: Type.base;
                                 color: Theme.text-primary;
                                 wrap: root.wrap ? TextWrap.word-wrap : TextWrap.no-wrap;
+                                // No label of its own: a Text's label is its text, which is what a screen reader must read.
                                 accessible-role: text;
-                                accessible-label: @tr("Content");
                             }
                             im := Image {
                                 visible: root.is-image;

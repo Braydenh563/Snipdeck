@@ -33,6 +33,9 @@ component PaletteItem inherits Rectangle {
 
     height: max(Space.s8, Type.line-base + Space.s2);
     background: root.current ? Theme.bg-overlay-hover : transparent;
+    // In high contrast both fills are the window colour, so the row the keyboard is on gets the 2 px ring the menus draw.
+    border-width: root.current && Theme.hc-border != transparent ? 2px : 0px;
+    border-color: Theme.focus-ring;
     border-radius: Radius.md;
     accessible-role: list-item;
     accessible-label: root.data.label;
@@ -184,6 +187,11 @@ export component CommandPalette inherits Rectangle {
             capture-key-pressed(event) => {
                 if (event.text == Key.Escape) {
                     root.dismissed();
+                    return accept;
+                }
+                // Tab and Shift+Tab stay in the palette: the field is its only stop, so focus never goes
+                // behind the scrim (audit 3 panel 1).
+                if (event.text == Key.Tab || event.text == Key.Backtab) {
                     return accept;
                 }
                 if (event.text == Key.DownArrow) {

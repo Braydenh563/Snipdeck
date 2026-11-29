@@ -271,6 +271,39 @@ fn hc_the_selected_rows_action_icons_are_visible_on_the_highlight() {
     }
 }
 
+/// Audit 3 ux 1: in high contrast a toggled-on icon button (the chosen view) keeps its glyph, drawn in the
+/// text colour for the highlight; before, it was highlight on highlight.
+#[test]
+fn hc_the_chosen_view_button_keeps_its_glyph_on_the_highlight() {
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+    const HC_HIGHLIGHT: [u8; 3] = [0x1A, 0xEB, 0xFF];
+    let h = window(SIZE, true);
+    h.component
+        .global::<SystemLook<'_>>()
+        .set_high_contrast(true);
+    h.component.set_view(snipdeck_ui::MainView::Compact);
+    let frame = render(&h);
+    let e = ElementHandle::find_by_accessible_label(&h.component, "Compact view")
+        .find(|e| e.accessible_role() == Some(AccessibleRole::Button))
+        .expect("the Compact view button");
+    let (p, s) = (e.absolute_position(), e.size());
+    let (x0, y0) = (p.x.round() as u32 + 3, p.y.round() as u32 + 3);
+    let (x1, y1) = (
+        x0 + s.width.round() as u32 - 6,
+        y0 + s.height.round() as u32 - 6,
+    );
+    let drawn = (y0..y1).any(|y| {
+        (x0..x1).any(|x| {
+            let px = frame.pixel(x, y);
+            (0..3).any(|c| px[c].abs_diff(HC_HIGHLIGHT[c]) >= 48)
+        })
+    });
+    assert!(
+        drawn,
+        "the chosen view button's glyph is invisible on the highlight"
+    );
+}
+
 // ---- Measurements ----------------------------------------------------------------------------
 
 #[test]
@@ -864,6 +897,36 @@ fn palette_marks_match() {
             marked.len()
         );
     }
+}
+
+/// Audit 3 ux 2: in high contrast the palette's current row has no fill to tell it from the others, so it
+/// is ringed in the highlight.
+#[test]
+fn hc_the_palette_current_row_is_ringed() {
+    const HC_HIGHLIGHT: [u8; 3] = [0x1A, 0xEB, 0xFF];
+    let rows = vec![
+        palette_row(9, "Keyboard shortcuts", "", "", &["Ctrl", "/"]),
+        palette_row(1, "Open Settings", "", "", &["Ctrl", ","]),
+    ];
+    let count = |rows: Vec<PaletteRow>| {
+        let h = open_palette(true, "", rows);
+        h.component
+            .global::<SystemLook<'_>>()
+            .set_high_contrast(true);
+        let f = render(&h);
+        (0..SIZE.1)
+            .map(|y| {
+                (0..SIZE.0)
+                    .filter(|&x| f.pixel(x, y) == HC_HIGHLIGHT)
+                    .count()
+            })
+            .sum::<usize>()
+    };
+    let (with, without) = (count(rows), count(Vec::new()));
+    assert!(
+        with > without + 1000,
+        "no highlight ring on the current palette row: {with} vs {without}"
+    );
 }
 
 #[test]

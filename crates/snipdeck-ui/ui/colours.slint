@@ -1809,7 +1809,7 @@ export component ColoursView inherits Rectangle {
         icons: false;
         entries: [
             { text: ColourState.target != "" ? @tr("Paste into {}", ColourState.target) : @tr("Copy") },
-            { text: @tr("Copy only") },
+            { text: @tr("Copy only"), hidden: ColourState.target == "" },
             { text: @tr("Make default format"), hidden: !ColourState.formats[root.popup-index].can-be-default || ColourState.formats[root.popup-index].is-default },
             { text: @tr("Save to Colours") },
             { text: @tr("Save to…") },

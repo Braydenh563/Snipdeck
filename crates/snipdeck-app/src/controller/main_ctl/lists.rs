@@ -30,12 +30,17 @@ where
 
     /// Deletes list `index` of the sidebar after the window's confirmation: it and its items
     /// move to the Trash, with an Undo toast.
-    pub fn main_delete_list(&mut self, index: usize) {
+    pub fn main_delete_list_at(&mut self, index: usize, delete_items: bool) {
         self.main_fresh();
-        let Some(list) = self.main.lists().get(index) else {
+        let Some(id) = self.main.lists().get(index).map(|l| l.id) else {
             return;
         };
-        self.trash_list(list.id, list.name.as_str().to_owned());
+        let contents = if delete_items {
+            super::boards::ListContents::Delete
+        } else {
+            super::boards::ListContents::Keep
+        };
+        self.main_delete_list(id, contents);
     }
 
     /// "Export as text…" on list `index` of the sidebar: its text items go to a new file in
@@ -396,28 +401,21 @@ where
     }
 
     pub(super) fn board_menu_entries(&self) -> Vec<BoardMenuEntry> {
-        let current = self.main.board_position();
-        let count = self.main.boards().len();
+        let current = self.main.board();
         let mut entries: Vec<BoardMenuEntry> = self
             .main
             .boards()
             .iter()
-            .enumerate()
-            .map(|(i, b)| BoardMenuEntry::Board {
+            .map(|b| BoardMenuEntry::Board {
                 name: b.name.as_str().to_owned(),
-                current: Some(i) == current,
+                current: Some(b.id) == current,
+                accent: b.accent,
+                icon: b.icon,
             })
             .collect();
         entries.push(BoardMenuEntry::Separator);
         entries.push(BoardMenuEntry::New);
-        entries.push(BoardMenuEntry::Rename);
-        entries.push(BoardMenuEntry::MoveUp {
-            enabled: current.is_some_and(|i| i > 0),
-        });
-        entries.push(BoardMenuEntry::MoveDown {
-            enabled: current.is_some_and(|i| i + 1 < count),
-        });
-        entries.push(BoardMenuEntry::Delete { enabled: count > 1 });
+        entries.push(BoardMenuEntry::Manage);
         entries
     }
 
@@ -437,36 +435,7 @@ where
             }
             BoardMenuEntry::Separator => {}
             BoardMenuEntry::New => self.new_board(),
-            BoardMenuEntry::Rename => self.edit_board(),
-            // The menu stays open after a move, so a board goes three places in three activations (MAIN-12).
-            BoardMenuEntry::MoveUp { enabled } => {
-                if enabled {
-                    self.main_reorder_board(-1);
-                    self.main.set_board_menu(true);
-                }
-            }
-            BoardMenuEntry::MoveDown { enabled } => {
-                if enabled {
-                    self.main_reorder_board(1);
-                    self.main.set_board_menu(true);
-                }
-            }
-            BoardMenuEntry::Delete { enabled } => {
-                if enabled {
-                    self.main_board_delete();
-                }
-            }
-        }
-    }
-
-    /// "Delete board…": the open board, its lists and their items move to the Trash at once, with
-    /// an Undo toast (the last board cannot go).
-    fn main_board_delete(&mut self) {
-        if let Some(id) = self.main.board()
-            && self.main.boards().len() > 1
-        {
-            let name = self.main.board_name().to_owned();
-            self.trash_board(id, name);
+            BoardMenuEntry::Manage => self.main_manage_boards_open(),
         }
     }
 
@@ -474,33 +443,6 @@ where
     pub(in crate::controller) fn open_board(&mut self, id: BoardId) {
         if self.main.open_board(&self.store, id).is_err() {
             self.show_toast(failed());
-        }
-    }
-
-    /// Moves the open board up (-1) or down (+1) among the boards.
-    pub fn main_reorder_board(&mut self, delta: isize) {
-        self.main_fresh();
-        let Some(from) = self.main.board_position() else {
-            return;
-        };
-        let order: Vec<BoardId> = self.main.boards().iter().map(|b| b.id).collect();
-        let Some((to, placement)) = reorder(&order, from, delta) else {
-            return;
-        };
-        let done = self.store.move_board(order[from], placement);
-        if done.is_ok() {
-            self.record_step(
-                Action::Reorder,
-                vec![Change::MoveBoard {
-                    id: order[from],
-                    from: place_of(&order, from),
-                    to: placement,
-                }],
-            );
-        }
-        self.finish(&done, None);
-        if done.is_ok() {
-            self.announce_placed(to + 1, order.len());
         }
     }
 }
