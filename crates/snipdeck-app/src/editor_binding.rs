@@ -199,11 +199,7 @@ where
             view.reduced_motion,
         );
         window.set_dark(view.dark);
-        let [choice, limits, escapes, transforms] = wording::template_help_texts(&window);
-        window.set_choice_help(choice.into());
-        window.set_limits_help(limits.into());
-        window.set_escapes_help(escapes.into());
-        window.set_transforms_help(transforms.into());
+        set_template_help(&window);
         let fresh = view.seq != self.seq.get();
         {
             let mut shown = self.tags_shown.borrow_mut();
@@ -289,6 +285,7 @@ where
         crate::native_window::size_before_show(w.window(), (EDITOR_WIDTH, 700.0));
         self.wire(&w);
         wire_placeholder_chips(&w);
+        bind_typing(&w);
         // Closes with the window it was opened from, keeping what was typed as its draft.
         let (core, weak) = (Rc::downgrade(self), w.as_weak());
         crate::ownership::register_closer(crate::ownership::Win::ItemEditor, move || {
@@ -656,6 +653,68 @@ fn wire_placeholder_chips(w: &ui::ItemEditor) {
         );
         w.set_content(text.into());
         w.invoke_place_caret(i32::try_from(after).unwrap_or(i32::MAX));
+    });
+}
+
+/// The template help under the placeholder list: the examples (rendered by the engine) and the rules.
+fn set_template_help(window: &ui::ItemEditor) {
+    let row = |code: String, text: String| ui::HelpRow {
+        code: code.into(),
+        text: text.into(),
+    };
+    let model = |rows: Vec<ui::HelpRow>| slint::ModelRc::new(slint::VecModel::from(rows));
+    let examples = |list: Vec<crate::template_help::HelpExample>| {
+        model(list.into_iter().map(|e| row(e.code, e.result)).collect())
+    };
+    window.set_examples(examples(crate::template_help::examples()));
+    window.set_transform_examples(examples(crate::template_help::transform_examples()));
+    window.set_rules(model(
+        wording::template_help_rules(window)
+            .into_iter()
+            .map(|(code, text)| row(code, text))
+            .collect(),
+    ));
+}
+
+/// Autocomplete and Tab: the placeholder popup's suggestions and choice, and indenting.
+fn bind_typing(w: &ui::ItemEditor) {
+    w.on_autocomplete_query(|text, caret| {
+        let found = crate::item_editor::placeholder_matches(
+            text.as_str(),
+            usize::try_from(caret).unwrap_or(0),
+        );
+        slint::ModelRc::new(slint::VecModel::from(
+            found
+                .into_iter()
+                .map(|i| i32::try_from(i).unwrap_or(0))
+                .collect::<Vec<_>>(),
+        ))
+    });
+    let weak = w.as_weak();
+    w.on_autocomplete_chosen(move |text, caret, index| {
+        let Some(w) = weak.upgrade() else {
+            return;
+        };
+        if let Some((text, after)) = crate::item_editor::complete_placeholder(
+            text.as_str(),
+            usize::try_from(caret).unwrap_or(0),
+            usize::try_from(index).unwrap_or(usize::MAX),
+        ) {
+            w.set_content(text.into());
+            w.invoke_place_caret(i32::try_from(after).unwrap_or(i32::MAX));
+        }
+    });
+    let weak = w.as_weak();
+    w.on_indent_requested(move |text, anchor, caret, outdent| {
+        let Some(w) = weak.upgrade() else {
+            return;
+        };
+        let at = |n: i32| usize::try_from(n).unwrap_or(0);
+        let (text, anchor, caret) =
+            crate::item_editor::indent_selection(text.as_str(), at(anchor), at(caret), outdent);
+        w.set_content(text.into());
+        let back = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
+        w.invoke_place_selection(back(anchor), back(caret));
     });
 }
 

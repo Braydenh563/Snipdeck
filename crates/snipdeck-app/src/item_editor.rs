@@ -371,7 +371,13 @@ fn open_placeholder(content: &str, caret: usize) -> Option<(usize, &str, usize)>
     let brace = before.rfind('{')?;
     let word = &before[brace + 1..];
     // `{{` is a literal brace, not a placeholder.
-    let literal = before[..brace].chars().rev().take_while(|&c| c == '{').count() % 2 == 1;
+    let literal = before[..brace]
+        .chars()
+        .rev()
+        .take_while(|&c| c == '{')
+        .count()
+        % 2
+        == 1;
     if literal || !word.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
         return None;
     }
@@ -448,7 +454,11 @@ pub fn indent_selection(
     // The lines from the one holding `lo` to the one holding `hi` (a `hi` at a line start does not
     // touch that line unless the selection is empty).
     let first = content[..lo].rfind('\n').map_or(0, |i| i + 1);
-    let last_edge = if hi > lo && content[..hi].ends_with('\n') { hi - 1 } else { hi };
+    let last_edge = if hi > lo && content[..hi].ends_with('\n') {
+        hi - 1
+    } else {
+        hi
+    };
     let region_end = content[last_edge..]
         .find('\n')
         .map_or(content.len(), |i| last_edge + i);
@@ -830,7 +840,7 @@ mod tests {
 
     #[test]
     fn a_brace_lists_the_placeholders_and_typing_filters_them() {
-        use super::{placeholder_matches as m, PLACEHOLDER_TOKENS as T};
+        use super::{PLACEHOLDER_TOKENS as T, placeholder_matches as m};
         assert_eq!(m("Hi {", 4).len(), 6, "capped");
         let names = |v: Vec<usize>| v.into_iter().map(|i| T[i]).collect::<Vec<_>>();
         assert_eq!(names(m("{clip", 5)), ["{clipboard}", "{clipboard:2}"]);
@@ -866,7 +876,10 @@ mod tests {
         // A selection on one line is replaced by the indent.
         assert_eq!(i("abc", 0, 2, false), ("    c".into(), 4, 4));
         // A selection over lines indents each, keeping the selection.
-        assert_eq!(i("a\nb\nc", 0, 3, false), ("    a\n    b\nc".into(), 0, 7 + 4));
+        assert_eq!(
+            i("a\nb\nc", 0, 3, false),
+            ("    a\n    b\nc".into(), 0, 7 + 4)
+        );
         // Outdent removes up to four spaces or a tab from the touched lines.
         assert_eq!(
             i("      a\n\tb\n c\nd", 0, 11, true),
