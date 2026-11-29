@@ -141,3 +141,86 @@ fn panel_keyboard_move_draws_the_ring_on_the_current_row() {
         "a ring is drawn round the current row: {before} ring pixels before, {after} after"
     );
 }
+
+/// Tabs through up to `limit` stops; at every radio group the reader's focus must be the checked
+/// option. Returns the groups met.
+fn radio_groups_delegate(w: &slint::Window, scene: &str, limit: usize) -> usize {
+    let mut met = 0;
+    for _ in 0..limit {
+        press(w, &key(Key::Tab));
+        let Some(g) = focused(w) else { continue };
+        if g.role != "RadioGroup" {
+            continue;
+        }
+        met += 1;
+        let r = reader_focus(w).expect("a reader focus");
+        assert_eq!(r.role, "RadioButton", "{scene}: group {:?} hands the focus to an option: {r:?}", g.label);
+        assert_eq!(r.checked, "true", "{scene}: group {:?} hands it to the checked option: {r:?}", g.label);
+        // An arrow moves the check, and the reader's focus with it (unless the host keeps the choice).
+        press(w, &key(Key::RightArrow));
+        let r2 = reader_focus(w).expect("a reader focus");
+        assert_eq!(r2.role, "RadioButton", "{scene}: {:?} after Right: {r2:?}", g.label);
+    }
+    met
+}
+
+// H10: segmented choices, colour and icon grids hand the reader's focus to the checked option.
+#[test]
+fn radio_groups_hand_the_focus_to_the_checked_option() {
+    let h = Harness::new(SettingsPage::new, 640, 700);
+    editor::settings(&h.component);
+    // The host owns `current`: the page asks, the test answers, as the app does.
+    assert!(radio_groups_delegate(h.component.window(), "settings", 120) >= 2, "settings has radio groups");
+
+    let h = Harness::new(ItemEditor::new, 560, 900);
+    editor::text_item(&h.component);
+    assert!(radio_groups_delegate(h.component.window(), "editor", 60) >= 1, "editor has radio groups");
+
+    let h = Harness::new(ListEditor::new, 440, 700);
+    editor::list_editor_existing(&h.component);
+    assert!(radio_groups_delegate(h.component.window(), "list editor", 30) >= 2, "colour and icon");
+
+    let h = Harness::new(OnboardingWindow::new, 560, 760);
+    editor::onboarding(&h.component, 0);
+    assert!(radio_groups_delegate(h.component.window(), "welcome", 10) >= 1, "welcome step 1");
+}
+
+// H10: a menu hands the reader's focus to the highlighted row.
+#[test]
+fn panel_menu_hands_the_focus_to_the_highlighted_row() {
+    let h = panel();
+    let w = h.component.window();
+    h.component.set_app_menu_open(true);
+    h.settle();
+    let m = focused(w).expect("the menu holds the focus");
+    assert_eq!(m.role, "List", "{m:?}");
+    assert_eq!(m.label, "Panel menu", "{m:?}");
+    press(w, &key(Key::DownArrow));
+    h.settle();
+    let r = reader_focus(w).expect("a reader focus");
+    assert_eq!(r.role, "ListItem", "Down: the reader is on the row: {r:?}");
+    let first = panel_fx::app_menu()
+        .into_iter()
+        .find(|e| !e.separator && !e.hidden && !e.disabled)
+        .unwrap();
+    assert_eq!(r.label, first.text.as_str(), "{r:?}");
+    press(w, &key(Key::DownArrow));
+    h.settle();
+    let r2 = reader_focus(w).expect("a reader focus");
+    assert_ne!(r2.label, r.label, "the next Down moves the reader too");
+}
+
+// H10: a second-level item menu is named after the row that opened it, not "Item actions" again.
+#[test]
+fn panel_item_submenu_takes_the_name_it_is_given() {
+    let h = panel();
+    let w = h.component.window();
+    h.component.set_item_menu_label("Move to list".into());
+    h.component.set_item_menu_open(true);
+    h.settle();
+    let m = focused(w).expect("the menu holds the focus");
+    assert_eq!(m.label, "Move to list", "{m:?}");
+    h.component.set_item_menu_label("".into());
+    h.settle();
+    assert_eq!(focused(w).unwrap().label, "Item actions");
+}

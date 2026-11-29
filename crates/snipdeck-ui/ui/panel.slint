@@ -315,6 +315,8 @@ export component PanelWindow inherits Window {
     // The context menu of a card or pinned chip: the host fills it on `context-menu-requested` /
     // `pinned-context-menu-requested`; the Panel places it at the pointer (`item-menu-x`, `item-menu-y`).
     in property <bool> item-menu-open: false;
+    // The spoken name of the item menu while it shows a second level ("Move to list"); empty: "Item actions".
+    in property <string> item-menu-label: "";
     in property <[MenuEntry]> item-menu-entries;
     // The context menu of a list tab (right-click, Menu, Shift+F10, F2 or a double-click edits): the host sets
     // `list-menu-open` on `list-menu-requested`; its rows are fixed here ("Edit list…", "Delete list", then the three "Sort by" rows).
@@ -3264,7 +3266,7 @@ export component PanelWindow inherits Window {
             // Inside the window at any height (and top-docked, where the top is the screen's top): a taller menu scrolls.
             menu-max-h: root.height - 2 * Space.s2 - Space.menu-clear;
             entries: root.item-menu-entries;
-            label: @tr("Item actions");
+            label: root.item-menu-label != "" ? root.item-menu-label : @tr("Item actions");
             icons: false;
             init => { self.focus-menu(); }
             activated(i) => {

@@ -264,6 +264,8 @@ export component Segmented inherits Rectangle {
     accessible-role: radio-group;
     accessible-label: root.label;
     accessible-enabled: root.enabled;
+    // The screen reader's focus is the checked option, not the group, so the arrows' change is spoken (blind test 1 H10).
+    accessible-delegate-focus: root.current;
 
     HorizontalLayout {
         padding: Space.s0-5;

@@ -309,6 +309,8 @@ component KindChips inherits Rectangle {
     forward-focus: scope;
     accessible-role: radio-group;
     accessible-label: root.label;
+    // The reader's focus is the checked kind, so the arrows' change is spoken (blind test 1 H10).
+    accessible-delegate-focus: root.current;
 
     // Only to measure the names (an invisible element still takes its place in a layout).
     measure := HorizontalLayout {
@@ -2083,6 +2085,8 @@ component IconPicker inherits Rectangle {
     forward-focus: scope;
     accessible-role: radio-group;
     accessible-label: root.label;
+    // The reader's focus is the checked icon ("no icon" is the first cell).
+    accessible-delegate-focus: root.icon + 1;
 
     NoColour {
         x: 0px;
