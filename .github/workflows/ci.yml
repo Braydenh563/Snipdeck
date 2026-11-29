@@ -42,6 +42,18 @@ jobs:
         with:
           command: check
 
+  # Everything that needs no Rust build: i18n, generated files (codemap, notices, symbols), packaging
+  # scripts and their tests. The same file the local gate runs, so a check cannot be in one only.
+  scripts:
+    name: Scripts (translations, generated files, packaging)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/checks.sh
+
   windows-check:
     name: Windows (check)
     runs-on: windows-latest
@@ -55,6 +67,7 @@ jobs:
       # Clippy rather than a plain check: the cfg(windows) code (Win32 clipboard, keyboard,
       # hotkeys, DPAPI, window placement) is never linted by the Linux job.
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      # Windows-specific logic that needs no window: paths, DPAPI, file permissions, the store
-      # and the portable format. The UI and app crates are exercised by the Linux job.
-      - run: cargo test -p snipdeck-core -p snipdeck-store -p snipdeck-portable --locked
+      # Windows-specific logic that needs no window: paths, DPAPI, file permissions, the store,
+      # the portable format and the platform crate's own tests (clipboard, keys, window code).
+      # The UI and app crates are exercised by the Linux job.
+      - run: cargo test -p snipdeck-core -p snipdeck-store -p snipdeck-portable -p snipdeck-platform --locked
