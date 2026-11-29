@@ -139,6 +139,21 @@ export component SymbolsView inherits Rectangle {
         search.select-all();
     }
     // Scrolls so that the row [y, y + h) is fully visible.
+    // The chosen kind tab's place in the kind row (`kinds`), kept by the tab itself.
+    property <length> kind-x;
+    property <length> kind-w;
+    function track-kind(selected: bool, x: length, w: length) {
+        if (selected) {
+            root.kind-x = x;
+            root.kind-w = w;
+            root.reveal-kind();
+        }
+    }
+    // Scrolls the kind row no further than needed: the chosen tab's right edge in view, then its left edge.
+    function reveal-kind() {
+        kinds-flick.content-x = max(kinds-flick.width - kinds-flick.content-width, min(0px,
+            max(Space.s2 - root.kind-x, min(kinds-flick.content-x, kinds-flick.width - root.kind-x - root.kind-w - Space.s2))));
+    }
     function reveal(y: length, h: length) {
         if (y == 0px) {
             grid.content-y = 0px;
@@ -210,18 +225,33 @@ export component SymbolsView inherits Rectangle {
                 height: 1px;
                 background: Theme.border-subtle;
             }
-            HorizontalLayout {
-                padding-left: Space.s2;
-                padding-right: Space.s2;
-                spacing: Space.s0-5;
-                alignment: start;
-                for name[i] in [@tr("All"), @tr("Emoji"), @tr("Kaomoji"), @tr("Icons"), @tr("Characters")]: Tab {
-                    text: name;
-                    accent: Theme.accent;
-                    selected: root.kind == i;
-                    index: i;
-                    count: 5;
-                    clicked => { root.kind-picked(i); }
+            // The tabs keep their whole names; when they do not fit (a narrow Panel at a large text size) the row scrolls
+            // and keeps the chosen tab in view (blind test 1, M11: squeezed, they read "E…", "Kao…", "Ic…").
+            kinds-flick := Flickable {
+                content-width: max(kinds.preferred-width, self.width);
+                content-height: self.height;
+                changed width => { root.reveal-kind(); }
+                changed content-width => { root.reveal-kind(); }
+                kinds := HorizontalLayout {
+                    x: 0px;
+                    height: parent.height;
+                    padding-left: Space.s2;
+                    padding-right: Space.s2;
+                    spacing: Space.s0-5;
+                    alignment: start;
+                    for name[i] in [@tr("All"), @tr("Emoji"), @tr("Kaomoji"), @tr("Icons"), @tr("Characters")]: Tab {
+                        text: name;
+                        accent: Theme.accent;
+                        selected: root.kind == i;
+                        index: i;
+                        count: 5;
+                        clicked => { root.kind-picked(i); }
+                        // The chosen tab is kept in view when it is chosen, laid out again (text size) or shown at start.
+                        init => { root.track-kind(self.selected, self.x, self.width); }
+                        changed selected => { root.track-kind(self.selected, self.x, self.width); }
+                        changed x => { root.track-kind(self.selected, self.x, self.width); }
+                        changed width => { root.track-kind(self.selected, self.x, self.width); }
+                    }
                 }
             }
         }
