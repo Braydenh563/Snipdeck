@@ -3092,6 +3092,7 @@ export component MainWindow inherits Window {
                             : root.section == MainSection.recent || root.in-trash || root.section == MainSection.tag ? EmptyStateKind.inbox
                             : EmptyStateKind.list;
                         heading: root.searching ? @tr("No matches")
+                            : root.filter-chips.length > 0 ? @tr("Nothing matches the filter")
                             : root.label-filter >= 0 ? @tr("Nothing has this label")
                             : root.section == MainSection.all ? @tr("No items yet")
                             : root.section == MainSection.pinned ? @tr("Nothing pinned")
@@ -3100,6 +3101,7 @@ export component MainWindow inherits Window {
                             : root.section == MainSection.list ? @tr("This list is empty")
                             : @tr("No items with this tag");
                         body: root.searching ? @tr("Nothing matches “{}”.", root.query)
+                            : root.filter-chips.length > 0 ? @tr("No item in this view matches what the Filter menu asks for.")
                             : root.label-filter >= 0 ? @tr("No item in this view carries the chosen colour label.")
                             : root.section == MainSection.all ? @tr("Save what you paste often.")
                             : root.section == MainSection.pinned ? @tr("Pin the snippets you use most to keep them one click away.")
@@ -3107,18 +3109,18 @@ export component MainWindow inherits Window {
                             : root.in-trash ? @tr("Deleted items stay here for {} days before they are removed.", root.trash-days)
                             : root.section == MainSection.list ? @tr("Add an item, or move items here from another list.")
                             : @tr("Tag an item to see it here.");
-                        action-keys: !root.searching && root.label-filter < 0 && root.section == MainSection.list ? ["Ctrl", "N"] : [];
+                        action-keys: !root.searching && root.filter-count() == 0 && root.section == MainSection.list ? ["Ctrl", "N"] : [];
                         action-keys-label: @tr("Control N");
-                        secondary-keys: !root.searching && root.label-filter < 0 && root.section == MainSection.all ? ["Ctrl", "N"] : [];
+                        secondary-keys: !root.searching && root.filter-count() == 0 && root.section == MainSection.all ? ["Ctrl", "N"] : [];
                         secondary-keys-label: @tr("Control N");
                         action-text: root.searching ? @tr("Clear search")
-                            : root.label-filter >= 0 ? @tr("Clear filter")
+                            : root.filter-count() > 0 ? @tr("Clear filter")
                             : root.section == MainSection.all ? @tr("Save from clipboard")
                             : root.section == MainSection.list ? @tr("New item")
                             : root.section == MainSection.recent && root.recent-locked ? @tr("Unlock")
                             : root.section == MainSection.recent && !root.recent-on ? @tr("Open Settings") : "";
-                        secondary-text: !root.searching && root.label-filter < 0 && root.section == MainSection.all ? @tr("New item") : "";
-                        tertiary-text: !root.searching && root.label-filter < 0 && root.section == MainSection.all ? @tr("Import…") : "";
+                        secondary-text: !root.searching && root.filter-count() == 0 && root.section == MainSection.all ? @tr("New item") : "";
+                        tertiary-text: !root.searching && root.filter-count() == 0 && root.section == MainSection.all ? @tr("Import…") : "";
                         secondary => { root.new-item-requested(); }
                         tertiary => { root.import-requested(); }
                         action => {
@@ -3127,8 +3129,13 @@ export component MainWindow inherits Window {
                                 root.query = "";
                                 root.query-changed("");
                                 root.focus-search();
-                            } else if (root.label-filter >= 0) {
-                                root.label-filter-requested(-1);
+                            } else if (root.filter-count() > 0) {
+                                if (root.filter-chips.length > 0) {
+                                    root.filter-cleared();
+                                }
+                                if (root.label-filter >= 0) {
+                                    root.label-filter-requested(-1);
+                                }
                             } else if (root.section == MainSection.all) {
                                 root.add-from-clipboard();
                             } else if (root.section == MainSection.recent && root.recent-locked) {

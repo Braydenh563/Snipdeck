@@ -18,7 +18,7 @@ use slint::{
     ComponentHandle, LogicalPosition, Model, ModelRc, SharedString, VecModel,
     platform::{Key, WindowEvent},
 };
-use snipdeck_ui::{Fonts, MainSection, MainView, MainWindow, PaletteRow, SystemLook, selection};
+use snipdeck_ui::{FilterChipEntry, Fonts, MainSection, MainView, MainWindow, PaletteRow, SystemLook, selection};
 
 #[path = "support/mod.rs"]
 mod support;
@@ -3754,5 +3754,24 @@ ui_tests! {
         ui.on_label_filter_requested(move |i| sink.borrow_mut().push(i));
         find_top(&ui, "Clear filter", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(*cleared.borrow(), [-1], "Clear filter drops the label filter");
+    }
+
+    fn an_empty_list_hidden_by_the_filter_menu_says_so_and_clears_it() {
+        let (ui, log) = start();
+        fixture::set_rows(&ui, Vec::new());
+        ui.set_filter_chips(Rc::new(slint::VecModel::from(vec![FilterChipEntry {
+            kind: 0,
+            name: "Pictures".into(),
+        }]))
+        .into());
+        settle();
+        assert!(missing(&ui, "This list is empty", AccessibleRole::Text));
+        assert!(!all(&ui, "Nothing matches the filter", AccessibleRole::Text).is_empty());
+        take(&log);
+        let cleared = Rc::new(RefCell::new(0));
+        let sink = cleared.clone();
+        ui.on_filter_cleared(move || *sink.borrow_mut() += 1);
+        find_top(&ui, "Clear filter", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(*cleared.borrow(), 1, "the empty state's Clear filter clears the Filter menu");
     }
 }
