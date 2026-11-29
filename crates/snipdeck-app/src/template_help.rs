@@ -23,7 +23,8 @@ pub struct HelpExample {
 
 /// The fixed moment of the examples: Saturday 17 October 2026, 14:05 UTC.
 fn sample_now() -> Timestamp {
-    "2026-10-17T14:05:09Z".parse().expect("a fixed moment")
+    // 2026-10-17T14:05:09Z; the epoch only if the constant were ever out of range.
+    Timestamp::from_second(1_792_245_909).unwrap_or(Timestamp::UNIX_EPOCH)
 }
 
 fn render(src: &str, answers: &[(&str, &str)]) -> String {
