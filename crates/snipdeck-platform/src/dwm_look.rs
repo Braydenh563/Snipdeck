@@ -142,8 +142,8 @@ mod tests {
 
     #[test]
     fn windows_10_is_left_alone() {
-        assert!(strip_look(19045, true).is_empty());
-        assert!(strip_look(21999, false).is_empty());
+        assert_eq!(strip_look(19045, true).len(), 0);
+        assert_eq!(strip_look(21999, false).len(), 0);
     }
 
     #[test]
