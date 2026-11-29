@@ -42,7 +42,8 @@ use crate::{
     main_binding::{create_window, set_look},
     native_window::fit_when_settled,
     settings::{
-        DockEdge, DockTrigger, HotkeyAction, Hotkeys, PanelLayout, PanelOpenAt, PanelSearch,
+        DockEdge, DockTrigger, HotkeyAction, Hotkeys, MainClick, PanelClick, PanelEnter, PanelLayout,
+        PanelMiddleClick, PanelOpenAt, PanelSearch,
         PanelSwitcher, PickerSide, ProgramPaste, ProgramRule, RowDensity, Settings, TextSize,
         Theme, TrayClick,
     },
@@ -869,6 +870,10 @@ struct PageView {
     panel_open_at_index: i32,
     panel_open_at_enabled: bool,
     panel_hide_after_use_index: i32,
+    panel_click_index: i32,
+    panel_middle_click_index: i32,
+    panel_enter_index: i32,
+    main_click_index: i32,
     panel_start_visible_index: i32,
     language_index: i32,
     autostart: bool,
@@ -1157,6 +1162,18 @@ where
         // A docked Panel opens at its edge: the choice has nothing to say there.
         panel_open_at_enabled: controller.dock_edge().is_none(),
         panel_hide_after_use_index: i32::from(!settings.panel_hide_after_use),
+        panel_click_index: match settings.panel_click {
+            PanelClick::Single => 0,
+            PanelClick::Double => 1,
+            PanelClick::Paste => 2,
+        },
+        panel_middle_click_index: match settings.panel_middle_click {
+            PanelMiddleClick::Pin => 0,
+            PanelMiddleClick::Open => 1,
+            PanelMiddleClick::Nothing => 2,
+        },
+        panel_enter_index: i32::from(settings.panel_enter == PanelEnter::Copy),
+        main_click_index: i32::from(settings.main_click == MainClick::Single),
         panel_start_visible_index: i32::from(settings.panel_start_visible),
         language_index: language_index(&settings.language),
         autostart: settings.autostart,
@@ -2212,6 +2229,42 @@ where
                     _ => PanelOpenAt::Last,
                 };
             })));
+        wire!(on_panel_click_chosen, |core, i| core.act(|ctl| {
+            ctl.update_settings(|s| {
+                s.panel_click = match i {
+                    1 => PanelClick::Double,
+                    2 => PanelClick::Paste,
+                    _ => PanelClick::Single,
+                };
+            });
+        }));
+        wire!(on_panel_middle_click_chosen, |core, i| core.act(|ctl| {
+            ctl.update_settings(|s| {
+                s.panel_middle_click = match i {
+                    1 => PanelMiddleClick::Open,
+                    2 => PanelMiddleClick::Nothing,
+                    _ => PanelMiddleClick::Pin,
+                };
+            });
+        }));
+        wire!(on_panel_enter_chosen, |core, i| core.act(|ctl| {
+            ctl.update_settings(|s| {
+                s.panel_enter = if i == 1 {
+                    PanelEnter::Copy
+                } else {
+                    PanelEnter::Paste
+                };
+            });
+        }));
+        wire!(on_main_click_chosen, |core, i| core.act(|ctl| {
+            ctl.update_settings(|s| {
+                s.main_click = if i == 1 {
+                    MainClick::Single
+                } else {
+                    MainClick::Double
+                };
+            });
+        }));
         wire!(on_panel_hide_after_use_chosen, |core, i| core.act(|ctl| {
             ctl.update_settings(|s| s.panel_hide_after_use = i != 1);
         }));
@@ -2499,6 +2552,18 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
     }
     if differs(&|p| p.panel_open_at_enabled == view.panel_open_at_enabled) {
         window.set_panel_open_at_enabled(view.panel_open_at_enabled);
+    }
+    if differs(&|p| p.panel_click_index == view.panel_click_index) {
+        window.set_panel_click_index(view.panel_click_index);
+    }
+    if differs(&|p| p.panel_middle_click_index == view.panel_middle_click_index) {
+        window.set_panel_middle_click_index(view.panel_middle_click_index);
+    }
+    if differs(&|p| p.panel_enter_index == view.panel_enter_index) {
+        window.set_panel_enter_index(view.panel_enter_index);
+    }
+    if differs(&|p| p.main_click_index == view.main_click_index) {
+        window.set_main_click_index(view.main_click_index);
     }
     if differs(&|p| p.panel_hide_after_use_index == view.panel_hide_after_use_index) {
         window.set_panel_hide_after_use_index(view.panel_hide_after_use_index);

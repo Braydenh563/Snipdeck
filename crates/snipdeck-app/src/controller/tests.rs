@@ -38,6 +38,7 @@ mod access;
 mod archive_busy;
 mod capture_stack;
 mod colour_main;
+mod click_modes;
 mod colours;
 mod dock;
 mod group_nesting;

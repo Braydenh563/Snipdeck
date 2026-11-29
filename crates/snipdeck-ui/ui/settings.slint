@@ -286,6 +286,12 @@ export component SettingsPage inherits Window {
     in property <int> panel-open-at-index: 0;
     in property <bool> panel-open-at-enabled: true;
     in property <int> panel-hide-after-use-index: 0;
+    // Clicking an item: 0 single click, 1 double click, 2 single click pastes only. Middle-click: 0 pin, 1 open, 2 nothing.
+    // Enter: 0 paste, 1 copy only. Main window click: 0 double click uses, 1 single click uses.
+    in property <int> panel-click-index: 0;
+    in property <int> panel-middle-click-index: 0;
+    in property <int> panel-enter-index: 0;
+    in property <int> main-click-index: 0;
     in property <int> panel-start-visible-index: 0;
     in property <bool> panel-start-visible-enabled: false;
     // 0 follow Windows, then 100, 125, 150 and 175 %.
@@ -444,6 +450,10 @@ export component SettingsPage inherits Window {
     callback tray-double-click-opens-toggled(on: bool);
     callback panel-open-at-chosen(index: int);
     callback panel-hide-after-use-chosen(index: int);
+    callback panel-click-chosen(index: int);
+    callback panel-middle-click-chosen(index: int);
+    callback panel-enter-chosen(index: int);
+    callback main-click-chosen(index: int);
     callback panel-start-visible-chosen(index: int);
     callback autostart-toggled(on: bool);
     callback close-to-tray-toggled(on: bool);
@@ -521,11 +531,11 @@ export component SettingsPage inherits Window {
     // Titles of section 0 (Shortcuts), for the search. A test checks that every row title is in here.
     property <string> keys-0: @tr("Shortcuts") + " " + root.hotkey-names-text;
     // Titles of section 1 (Appearance), for the search. A test checks that every row title is in here.
-    property <string> keys-1: @tr("Appearance") + " " + @tr("Theme") + " " + @tr("Main list density") + " " + @tr("Accent colour") + " " + @tr("Text size") + " " + @tr("Language") + " " + @tr("Reduce motion");
+    property <string> keys-1: @tr("Appearance") + " " + @tr("Theme") + " " + @tr("Main list density") + " " + @tr("Clicking an item in the Main window") + " " + @tr("Accent colour") + " " + @tr("Text size") + " " + @tr("Language") + " " + @tr("Reduce motion");
     // Titles of section 2 (Panel layout), for the search. A test checks that every row title is in here.
     property <string> keys-2: @tr("Panel layout") + " " + @tr("Panel width") + " " + @tr("Layout") + " " + @tr("Search field") + " " + @tr("Lists") + " " + @tr("Quick-use numbers") + " " + @tr("Show Symbols tab") + " " + @tr("Show Colours tab") + " " + @tr("Copy a colour picked from the screen");
     // Titles of section 3 (Opening the Panel), for the search. A test checks that every row title is in here.
-    property <string> keys-3: @tr("Opening the Panel") + " " + @tr("Tray icon click opens") + " " + @tr("Double-click opens the Main window") + " " + @tr("Panel opens") + " " + @tr("After a paste or copy") + " " + @tr("Hide the Panel when it loses focus") + " " + @tr("Show the Panel in the taskbar and Alt+Tab") + " " + @tr("Keep Panel visible during screenshots") + " " + @tr("Dock to") + " " + @tr("Docked Panel uses the full edge") + " " + @tr("Open a docked Panel by") + " " + @tr("Hover delay") + " " + @tr("Leave delay") + " " + @tr("Picker position") + " " + @tr("Start with Windows") + " " + @tr("When Windows starts") + " " + @tr("Keep running in the tray when the window closes");
+    property <string> keys-3: @tr("Opening the Panel") + " " + @tr("Tray icon click opens") + " " + @tr("Double-click opens the Main window") + " " + @tr("Panel opens") + " " + @tr("After a paste or copy") + " " + @tr("Clicking an item") + " " + @tr("Middle-click") + " " + @tr("Enter") + " " + @tr("Hide the Panel when it loses focus") + " " + @tr("Show the Panel in the taskbar and Alt+Tab") + " " + @tr("Keep Panel visible during screenshots") + " " + @tr("Dock to") + " " + @tr("Docked Panel uses the full edge") + " " + @tr("Open a docked Panel by") + " " + @tr("Hover delay") + " " + @tr("Leave delay") + " " + @tr("Picker position") + " " + @tr("Start with Windows") + " " + @tr("When Windows starts") + " " + @tr("Keep running in the tray when the window closes");
     // Titles of section 4 (Privacy), for the search. A test checks that every row title is in here.
     property <string> keys-4: @tr("Privacy") + " " + @tr("fingerprint face PIN biometric lock") + " " + @tr("Keep what you copy in Recent") + " " + @tr("Clear Recent") + " " + @tr("Clear recent emoji and colours") + " " + @tr("Clear the clipboard after copying a sensitive item") + " " + @tr("Master password") + " " + @tr("Unlock with Windows Hello") + " " + @tr("Recent: most copies kept") + " " + @tr("Recent: days kept") + " " + @tr("Keep copies from unknown sources") + " " + @tr("Lock after");
     // Titles of section 5 (Programs), for the search. A test checks that every row title is in here.
@@ -775,6 +785,20 @@ export component SettingsPage inherits Window {
                         }
                     }
                     SettingRow {
+                        title: @tr("Clicking an item in the Main window");
+                        description: @tr("A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several.");
+                        SelectField {
+                            width: 280px * SystemLook.text-scale;
+                            label: @tr("Clicking an item in the Main window");
+                            options: [@tr("Double click uses it"), @tr("Single click uses it")];
+                            current: root.main-click-index;
+                            chosen(i) => { root.main-click-chosen(i); }
+                            changed has-focus => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
+                    }
+                    SettingRow {
                         title: @tr("Accent colour");
                         description: @tr("Windows accent follows your Windows personalisation.");
                         SelectField {
@@ -1004,6 +1028,48 @@ export component SettingsPage inherits Window {
                             options: [@tr("Hide the Panel"), @tr("Keep the Panel open")];
                             current: root.panel-hide-after-use-index;
                             chosen(i) => { root.panel-hide-after-use-chosen(i); }
+                            changed has-focus => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
+                    }
+                    SettingRow {
+                        title: @tr("Clicking an item");
+                        description: @tr("A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies.");
+                        SelectField {
+                            width: 320px * SystemLook.text-scale;
+                            label: @tr("Clicking an item");
+                            options: [@tr("Single click uses it"), @tr("Double click uses it"), @tr("Single click pastes only")];
+                            current: root.panel-click-index;
+                            chosen(i) => { root.panel-click-chosen(i); }
+                            changed has-focus => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
+                    }
+                    SettingRow {
+                        title: @tr("Middle-click");
+                        description: @tr("What a middle click on a Panel item does.");
+                        SelectField {
+                            width: 240px * SystemLook.text-scale;
+                            label: @tr("Middle-click");
+                            options: [@tr("Pin or unpin it"), @tr("Open it to edit"), @tr("Do nothing")];
+                            current: root.panel-middle-click-index;
+                            chosen(i) => { root.panel-middle-click-chosen(i); }
+                            changed has-focus => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
+                    }
+                    SettingRow {
+                        title: @tr("Enter");
+                        description: @tr("What Enter does on the selected Panel item. Shift+Enter always copies.");
+                        Segmented {
+                            width: 280px * SystemLook.text-scale;
+                            label: @tr("Enter");
+                            options: [@tr("Paste"), @tr("Copy only")];
+                            current: root.panel-enter-index;
+                            chosen(i) => { root.panel-enter-chosen(i); }
                             changed has-focus => {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                             }

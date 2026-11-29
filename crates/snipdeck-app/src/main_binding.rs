@@ -1652,6 +1652,9 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
         window.set_use_label(wording::use_label_text(window, screen.use_label).into());
         window.set_use_copies(screen.use_label == crate::panel::UseLabel::Copy);
     }
+    if differs(&|p| p.click_uses == screen.click_uses) {
+        window.set_click_uses(screen.click_uses);
+    }
     let revealed = screen.revealed.map_or(-1, to_i32);
     if window.get_revealed_index() != revealed {
         window.set_revealed_index(revealed);
