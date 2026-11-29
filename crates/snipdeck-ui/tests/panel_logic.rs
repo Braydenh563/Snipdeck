@@ -64,7 +64,6 @@ fn start() -> (PanelWindow, Log) {
     // The click settings' gestures: the host decides, and the default mode uses on a click and on Enter.
     hook!(on_row_clicked, |i| format!("use:{i}"));
     hook!(on_row_entered, |i| format!("use:{i}"));
-    hook!(on_row_double_clicked, |i| format!("double:{i}"));
     hook!(on_row_middle_clicked, |i| format!("middle:{i}"));
     hook!(on_row_copied, |i| format!("copy:{i}"));
     hook!(on_quick_use, |n| format!("quick:{n}"));
