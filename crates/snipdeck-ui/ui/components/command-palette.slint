@@ -186,6 +186,11 @@ export component CommandPalette inherits Rectangle {
                     root.dismissed();
                     return accept;
                 }
+                // Tab and Shift+Tab stay in the palette: the field is its only stop, so focus never goes
+                // behind the scrim (audit 3 panel 1).
+                if (event.text == Key.Tab || event.text == Key.Backtab) {
+                    return accept;
+                }
                 if (event.text == Key.DownArrow) {
                     root.move(1);
                     return accept;
