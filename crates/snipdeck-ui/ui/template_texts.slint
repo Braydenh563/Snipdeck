@@ -155,15 +155,15 @@ export global TemplateTexts {
     // The help under the placeholder chips of the item editor; Rust passes the limits and the lists, so the text
     // always says what the engine does.
     pure public function limits-help(prompts: int, offsets: int, depth: int) -> string {
-        return @tr("A template can ask for up to {} different answers (fields, choices, numbers, dates and sections), a date can have up to {} offsets, and snippets can be nested {} deep.", prompts, offsets, depth);
+        return @tr("At most {} different answers, {} date offsets and {} levels of nested snippets.", prompts, offsets, depth);
     }
-    pure public function escapes-help(text: string, inside: string) -> string {
-        return @tr("In the text, write {} for a literal brace. Inside a placeholder, write {} for a literal bar or brace.", text, inside);
+    pure public function escapes-text-help() -> string {
+        return @tr("A literal brace in the text.");
     }
-    pure public function transforms-help(list: string, example: string) -> string {
-        return @tr("After a bar a placeholder can change its text: {}, for example {}.", list, example);
+    pure public function escapes-inside-help() -> string {
+        return @tr("A literal bar or brace inside a placeholder.");
     }
-    pure public function choice-help(star: string) -> string {
-        return @tr("In a choice, put {} before the option to start on; an empty option is the \"none\" choice.", star);
+    pure public function choice-help() -> string {
+        return @tr("Before a choice option, it is the one to start on. An empty option is the \"none\" choice.");
     }
 }
