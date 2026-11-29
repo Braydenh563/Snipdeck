@@ -102,6 +102,9 @@ export component Button inherits Rectangle {
             font-size: root.size == ButtonSize.sm ? Type.sm : Type.base;
             font-weight: Type.medium;
             vertical-alignment: center;
+            // Squeezed by a row short of room, the label ends in "…" inside the border, never past it (blind test 1,
+            // L5: bulk-bar labels ran 3px past their buttons).
+            overflow: elide;
         }
     }
 

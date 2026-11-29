@@ -3190,8 +3190,11 @@ export component MainWindow inherits Window {
                         padding-left: root.pad;
                         padding-right: root.pad;
                         spacing: Space.s2;
+                        // The count gives way first (elides) when the bar is short of room; the buttons keep their labels.
                         Text {
                             horizontal-stretch: 0;
+                            min-width: 0px;
+                            overflow: elide;
                             text: @tr("{} selected", root.selected-count);
                             font-family: Fonts.sans;
                             font-size: Type.base;
