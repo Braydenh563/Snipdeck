@@ -238,7 +238,9 @@ fn audit<C: ComponentHandle>(
     }
     // Visual order: the cycle may break once (where it wraps); a second break means focus jumps around. Pages
     // that scroll (Tips, Settings) move their stops between presses, so window y cannot be compared there.
+    // The Help tab 1 rows have "?" buttons that scroll the page to show their ring, so at 2.25x it moves too.
     let scrolls = scene.contains("tab 3")
+        || (scene.starts_with("help tab 1") && scene.contains("2.25x"))
         || scene.starts_with("settings")
         || (scene.starts_with("item") && scene.contains("2.25x"));
     if !scrolls && stops.len() > 2 {
@@ -414,7 +416,7 @@ fn settings_keyboard_walk() {
         h.component.on_close_requested(move || f.set(true));
         let win = h.component.window();
         let esc = || esc_fires(win, &fired);
-        all.extend(audit(&h, &format!("settings at {s}x"), false, 120, &esc));
+        all.extend(audit(&h, &format!("settings at {s}x"), false, 240, &esc));
     }
     expect_clean(&all);
 }

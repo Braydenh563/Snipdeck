@@ -14,7 +14,7 @@ mod common;
 
 use common::*;
 use rusqlite::Connection;
-use snipdeck_store::{Error, Store};
+use snipdeck_store::{BlobStore, Error, Store};
 
 #[test]
 fn opening_a_new_folder_creates_the_database_and_lock() {
@@ -327,4 +327,24 @@ fn a_read_only_store_checks_a_library_beside_a_running_app() {
     let _running = Store::open(dir.path()).unwrap();
     let ro = Store::open_read_only(dir.path()).expect("no folder lock is needed");
     assert!(ro.check_integrity().unwrap().is_empty());
+}
+
+#[test]
+fn a_missing_database_beside_attachments_is_refused_not_replaced() {
+    let dir = tempfile::tempdir().unwrap();
+    {
+        let mut store = Store::open(dir.path()).unwrap();
+        store.put(vec![7; snipdeck_core::INLINE_LIMIT + 1]).unwrap();
+        drop(store.close());
+    }
+    // A cleaner or a sync client removed the file itself, not just its content.
+    for gone in ["snipdeck.db", "snipdeck.db-wal", "snipdeck.db-shm"] {
+        let _ = std::fs::remove_file(dir.path().join(gone));
+    }
+    let err = Store::open(dir.path()).err().unwrap();
+    assert!(matches!(err, Error::EmptyDatabase { .. }), "{err:?}");
+    assert!(
+        !dir.path().join("snipdeck.db").exists(),
+        "no new library was made"
+    );
 }

@@ -22,7 +22,7 @@ import { Dialog } from "components/dialog.slint";
 import { ImportTexts } from "import_texts.slint";
 import { MasterPasswordForm, MasterMode, MasterProblem } from "master_password.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
-import { FormField, FormScroll, FormSection, SettingRow, SettingsFilter, Segmented, SelectField, NumberStepper } from "components/form.slint";
+import { FormField, FormScroll, FormSection, SettingRow, SettingsFilter, HelpReveal, Segmented, SelectField, NumberStepper } from "components/form.slint";
 
 // One global shortcut as the page shows it. The order of `SettingsPage.hotkeys` is fixed: show or hide the panel,
 // open the picker, capture, paste next.
@@ -505,6 +505,9 @@ export component SettingsPage inherits Window {
     callback support-requested();
     callback backup-now-requested();
     callback backup-restore-requested(index: int);
+    // The row's Delete, pressed twice (the first press only asks); the host removes the file and lists again.
+    callback backup-delete-requested(index: int);
+    property <int> backup-delete-pending: -1;
     callback open-data-folder-requested();
     callback open-backups-folder-requested();
     callback export-requested();
@@ -556,6 +559,8 @@ export component SettingsPage inherits Window {
     function reveal-field(y: length, h: length) {
         page.reveal(y - page.absolute-position.y, h);
     }
+    property <int> help-tick: HelpReveal.tick;
+    changed help-tick => { root.reveal-field(HelpReveal.y, HelpReveal.h); }
 
     // The first entry of the language list, which the host cannot translate itself.
     public pure function follow-windows-text() -> string {
@@ -1208,6 +1213,7 @@ export component SettingsPage inherits Window {
                     }
                     SettingRow {
                         title: @tr("Start with Windows");
+                        keep-visible: root.autostart-off-in-windows;
                         description: root.autostart-off-in-windows
                             ? @tr("Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there.")
                             : @tr("Snipdeck waits in the tray so the shortcuts work after you sign in.");
@@ -1477,6 +1483,7 @@ export component SettingsPage inherits Window {
                     SettingRow {
                         title: @tr("Master password");
                         search-also: @tr("Unlock with Windows Hello");
+                        keep-visible: true;
                         description: root.master-state == 0
                             ? @tr("Snipdeck can’t protect a key on this PC, so a master password is not available.")
                             : root.master-state == 3
@@ -1603,6 +1610,7 @@ export component SettingsPage inherits Window {
                     }
                     SettingRow {
                         title: @tr("Expand abbreviations as I type");
+                        keep-visible: true;
                         description: @tr("When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items.") + "\n" + @tr("Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text.");
                         Toggle {
                             a11y-label: @tr("Expand abbreviations as I type");
@@ -1799,6 +1807,25 @@ export component SettingsPage inherits Window {
                                     clicked => { root.backup-restore-requested(i); }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                    }
+                                }
+                                Button {
+                                    icon: Icons.trash;
+                                    text: root.backup-delete-pending == i ? @tr("Delete for good") : @tr("Delete");
+                                    variant: root.backup-delete-pending == i ? ButtonVariant.danger : ButtonVariant.ghost;
+                                    enabled: !root.backup-busy;
+                                    a11y-label: root.backup-delete-pending == i ? @tr("Press again to delete the backup of {} for good", backup.date) : @tr("Delete the backup of {}", backup.date);
+                                    clicked => {
+                                        if (root.backup-delete-pending == i) {
+                                            root.backup-delete-pending = -1;
+                                            root.backup-delete-requested(i);
+                                        } else {
+                                            root.backup-delete-pending = i;
+                                        }
+                                    }
+                                    changed has-focus => {
+                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                        else if (root.backup-delete-pending == i) { root.backup-delete-pending = -1; }
                                     }
                                 }
                             }

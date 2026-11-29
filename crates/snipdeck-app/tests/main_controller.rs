@@ -430,6 +430,54 @@ fn tags_are_ticked_on_the_chosen_rows_and_unticked_again() {
     assert_eq!(ctl.main_screen().rows.len(), 0);
 }
 
+#[test]
+fn a_tag_on_some_of_the_selected_rows_is_mixed_and_choosing_it_tags_them_all() {
+    let tag = Tag::new(Name::new("invoices").unwrap());
+    let mut store = demo::store(now()).unwrap();
+    store.insert_tag(&tag).unwrap();
+    let (mut ctl, _) = rig_on(store);
+    let screen = ctl.main_screen();
+    let a = row_of(&screen, "Out of office");
+    let b = row_of(&screen, "Meeting follow-up");
+    ctl.main_action(MainAction::Tag, a);
+    ctl.main_toggle_tag(0, true);
+    // Two rows selected, one tagged: neither ticked nor clear, but mixed.
+    ctl.main_select(a.min(b), SelectMode::Replace);
+    ctl.main_select(a.max(b), SelectMode::Extend);
+    ctl.main_action(MainAction::Tag, a);
+    let choice = ctl.main_screen().tag_choices[0].clone();
+    assert!(!choice.checked && choice.mixed, "{choice:?}");
+    // Choosing a mixed tag tags every selected row; then it is ticked, not mixed.
+    ctl.main_toggle_tag(0, true);
+    let choice = ctl.main_screen().tag_choices[0].clone();
+    assert!(choice.checked && !choice.mixed, "{choice:?}");
+    assert_eq!(ctl.main_screen().tags[0].count, 2);
+}
+
+#[test]
+fn a_new_tag_from_the_chooser_is_made_and_put_on_every_chosen_row() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let a = row_of(&screen, "Out of office");
+    let b = row_of(&screen, "Meeting follow-up");
+    ctl.main_select(a.min(b), SelectMode::Replace);
+    ctl.main_select(a.max(b), SelectMode::Extend);
+    ctl.main_action(MainAction::Tag, a);
+    assert!(ctl.main_new_tag_for_chooser("urgent").is_ok());
+    let screen = ctl.main_screen();
+    let at = screen
+        .tag_choices
+        .iter()
+        .position(|t| t.name == "urgent")
+        .expect("the new tag is listed");
+    assert!(screen.tag_choices[at].checked, "on both rows");
+    assert_eq!(screen.tags[at].count, 2);
+    // A name that is taken or empty is refused and changes nothing.
+    assert!(ctl.main_new_tag_for_chooser("urgent").is_err());
+    assert!(ctl.main_new_tag_for_chooser("  ").is_err());
+    assert_eq!(ctl.main_screen().tags.len(), screen.tags.len());
+}
+
 /// A demo library with the tags `invoices` and `billing`.
 fn rig_with_tags() -> Ctl {
     let mut store = demo::store(now()).unwrap();
@@ -2802,4 +2850,42 @@ fn the_palettes_empty_trash_opens_the_trash_section() {
     let mut ctl = seeded();
     ctl.run_command(snipdeck_app::commands::Command::EmptyTrash, 0);
     assert_eq!(ctl.main_screen().section, Section::Trash);
+}
+
+#[test]
+fn a_list_save_whose_move_fails_keeps_the_rename_undoable() {
+    use snipdeck_core::{Board, List, Placement};
+    let dir = tempfile::tempdir().expect("dir");
+    let mut store = Store::open(dir.path()).expect("store");
+    let a = Board::new(Name::new("A").expect("name"), now());
+    let b = Board::new(Name::new("B").expect("name"), now());
+    store.insert_board(&a, Placement::Last).expect("a");
+    store.insert_board(&b, Placement::Last).expect("b");
+    let list = List::new(a.id, Name::new("Old").expect("name"), now());
+    store.insert_list(&list, Placement::Last).expect("list");
+    let (mut ctl, _) = rig_on(store);
+    ctl.main_edit_list(0);
+    let editor = ctl.main_screen().editor.expect("editor");
+    let other = editor
+        .boards
+        .iter()
+        .position(|(_, name)| name == "B")
+        .expect("board B");
+    ctl.main_editor_set_board(other);
+    // Board B vanishes (another surface) between picking it and saving.
+    let raw = rusqlite::Connection::open(dir.path().join("snipdeck.db")).expect("raw");
+    raw.pragma_update(None, "foreign_keys", false).expect("fk");
+    raw.execute("DELETE FROM boards WHERE name = 'B'", [])
+        .expect("delete");
+    drop(raw);
+    ctl.main_editor_save("New", None, None, Sort::MANUAL);
+    assert_eq!(
+        ctl.store().list(list.id).expect("list").name.as_str(),
+        "New"
+    );
+    ctl.undo();
+    assert_eq!(
+        ctl.store().list(list.id).expect("list").name.as_str(),
+        "Old"
+    );
 }
