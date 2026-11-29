@@ -106,7 +106,8 @@ export component SidebarItem inherits Rectangle {
     // covered it.
     Rectangle {
         border-width: root.focused ? 2px : 0px;
-        border-color: Theme.focus-ring;
+        // High contrast: the selected row is filled with the highlight, so the ring is the highlight text colour there.
+        border-color: root.selected && Theme.hc-border != transparent ? Theme.text-on-selected : Theme.focus-ring;
         border-radius: Radius.md;
         background: transparent;
     }
