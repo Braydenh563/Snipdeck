@@ -45,7 +45,7 @@ fn single_click_mode_copies_when_there_is_no_target() {
 fn double_click_mode_selects_on_one_click_and_uses_on_two() {
     let mut w = world();
     set(&mut w, PanelClick::Double);
-    assert!(w.ctl.click_row(1, ClickKind::Click).is_empty());
+    assert_eq!(w.ctl.click_row(1, ClickKind::Click), Vec::new());
     assert_eq!((used(&w), pasted(&w)), (0, 0));
     w.ctl.click_row(1, ClickKind::DoubleClick);
     assert_eq!((used(&w), pasted(&w)), (1, 1));
@@ -90,7 +90,7 @@ fn middle_click_pins_opens_or_does_nothing() {
     assert!(!w.ctl.store().item(id).expect("item").pinned);
     w.ctl
         .update_settings(|s| s.panel_middle_click = PanelMiddleClick::Nothing);
-    assert!(w.ctl.click_row(1, ClickKind::Middle).is_empty());
+    assert_eq!(w.ctl.click_row(1, ClickKind::Middle), Vec::new());
     assert!(!w.ctl.store().item(id).expect("item").pinned);
     assert_eq!(used(&w), 0, "a middle click never uses the item");
 }
