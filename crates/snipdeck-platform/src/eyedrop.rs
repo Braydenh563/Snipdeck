@@ -2144,6 +2144,8 @@ mod tests {
             ("eyedrop.rs", include_str!("eyedrop.rs")),
             ("windows/eyedrop.rs", include_str!("windows/eyedrop.rs")),
         ] {
+            // A Windows checkout has CRLF line ends: the marker must be found there too.
+            let source = source.replace("\r\n", "\n");
             let code = source
                 .split("\n#[cfg(test)]\nmod tests")
                 .next()

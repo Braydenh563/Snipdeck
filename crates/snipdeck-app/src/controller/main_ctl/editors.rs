@@ -287,7 +287,13 @@ where
                 }
                 // Another board chosen: the list goes to the end of that board and is shown there.
                 if let (Some(to), Some(from)) = (moved_to, from) {
-                    self.store.move_list(id, to, Placement::Last)?;
+                    if let Err(e) = self.store.move_list(id, to, Placement::Last) {
+                        // The rename is saved already: it keeps its undo step.
+                        if !steps.is_empty() {
+                            self.record_step(Action::List, steps);
+                        }
+                        return Err(e);
+                    }
                     let at = order_before.iter().position(|l| *l == id).unwrap_or(0);
                     steps.push(Change::MoveList {
                         id,

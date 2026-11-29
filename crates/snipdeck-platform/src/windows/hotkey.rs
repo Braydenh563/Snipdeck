@@ -374,8 +374,15 @@ mod tests {
         );
         // A failed rebind leaves the working hotkey registered.
         assert_eq!(a.register(2, chord("Ctrl+Alt+Shift+F20")), Ok(()));
+        // The chord of another action of the same service is refused before Windows is asked.
         assert_eq!(
             a.register(1, chord("Ctrl+Alt+Shift+F20")),
+            Err(HotkeyError::OwnAction(2))
+        );
+        // A chord another service holds is the OS's refusal.
+        assert_eq!(b.register(5, chord("Ctrl+Alt+Shift+F19")), Ok(()));
+        assert_eq!(
+            a.register(1, chord("Ctrl+Alt+Shift+F19")),
             Err(HotkeyError::InUse)
         );
         assert_eq!(

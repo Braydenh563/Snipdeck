@@ -115,6 +115,8 @@ pub struct TagChoice {
     pub count: usize,
     /// Every item the chooser acts on carries it.
     pub checked: bool,
+    /// Some of the items carry it, not all (a tick would be wrong, and so would a clear box).
+    pub mixed: bool,
 }
 
 /// One entry of the *Nest under…* chooser.
@@ -430,6 +432,7 @@ where
                 name: side.name,
                 count: side.count,
                 checked: self.main.filter().tags.contains(&tag.id),
+                mixed: false,
             })
             .collect()
     }
@@ -448,15 +451,21 @@ where
             .tags()
             .iter()
             .zip(self.main.side_tags())
-            .map(|(tag, side)| TagChoice {
-                name: side.name,
-                count: side.count,
-                checked: !targets.is_empty()
-                    && targets.iter().all(|id| {
+            .map(|(tag, side)| {
+                let carrying = targets
+                    .iter()
+                    .filter(|id| {
                         self.main
-                            .item(*id)
+                            .item(**id)
                             .is_some_and(|item| item.tags.contains(&tag.id))
-                    }),
+                    })
+                    .count();
+                TagChoice {
+                    name: side.name,
+                    count: side.count,
+                    checked: !targets.is_empty() && carrying == targets.len(),
+                    mixed: carrying > 0 && carrying < targets.len(),
+                }
             })
             .collect()
     }
@@ -558,6 +567,7 @@ where
     /// A click or key on row `index`.
     pub fn main_select(&mut self, index: usize, mode: SelectMode) {
         self.main_fresh();
+        self.revealed = None;
         self.main.select(index, mode);
     }
 

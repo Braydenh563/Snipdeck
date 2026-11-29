@@ -137,6 +137,9 @@ export struct HelpRow {
 component HelpLine inherits HorizontalLayout {
     in property <string> code;
     in property <string> text;
+    // An insertable row ends in a small button that adds its code at the caret.
+    in property <bool> insertable: false;
+    callback insert();
     spacing: Space.s2;
     alignment: start;
     if root.code != "": Rectangle {
@@ -171,6 +174,12 @@ component HelpLine inherits HorizontalLayout {
         vertical-alignment: top;
         wrap: word-wrap;
         accessible-label: root.code != "" ? root.code + ": " + root.text : root.text;
+    }
+    if root.insertable: Button {
+        size: ButtonSize.sm;
+        text: @tr("Insert");
+        a11y-label: @tr("Insert {}", root.code);
+        clicked => { root.insert(); }
     }
 }
 
@@ -367,7 +376,7 @@ component KindChips inherits Rectangle {
                 }
                 if chip.named: Text {
                     text: n;
-                    color: Theme.text-primary;
+                    color: chip.selected ? Theme.text-on-selected : Theme.text-primary;
                     font-family: Fonts.sans;
                     font-size: Type.sm;
                     font-weight: Type.medium;
@@ -824,6 +833,11 @@ export component ItemEditor inherits Window {
     // A placeholder chip was chosen: the host inserts `token` into `content` at the caret (a UTF-8 byte
     // offset) and calls `place-caret` with the offset after it.
     callback placeholder-chosen(token: string, caret: int);
+    // An example's Insert button adds its template at the caret, as a placeholder chip does.
+    function help-insert(token: string) {
+        root.placeholder-chosen(token, content-field.caret);
+        root.touch();
+    }
     // Autocomplete for a template: the placeholders (indexes into `placeholders`) that fit the `{word` before the
     // caret, none outside a `{...`; and the text and caret after choosing one (the host calls `place-caret`).
     callback autocomplete-query(text: string, caret: int) -> [int];
@@ -1430,8 +1444,9 @@ export component ItemEditor inherits Window {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                             }
                                         }
-                                        if root.has-backup: Button {
-                                            text: @tr("Undo the change");
+                                        Button {
+                                            text: @tr("Undo last change");
+                                            enabled: root.has-backup;
                                             clicked => {
                                                 root.content = root.tool-backup;
                                                 root.has-backup = false;
@@ -1624,6 +1639,8 @@ export component ItemEditor inherits Window {
                         for ex in root.examples: HelpLine {
                             code: ex.code;
                             text: "→ " + ex.text;
+                            insertable: true;
+                            insert => { root.help-insert(ex.code); }
                         }
                         changes-row := DisclosureRow {
                             text: @tr("Text changes");
@@ -1640,6 +1657,8 @@ export component ItemEditor inherits Window {
                             for ex in root.transform-examples: HelpLine {
                                 code: ex.code;
                                 text: "→ " + ex.text;
+                                insertable: true;
+                                insert => { root.help-insert(ex.code); }
                             }
                         }
                         Rectangle { height: Space.s3 - Space.s1; }
@@ -2034,7 +2053,7 @@ component IconCell inherits Rectangle {
         width: root.cell * 22 / 28;
         height: root.cell * 22 / 28;
         border-radius: Radius.sm;
-        background: touch.pressed ? Theme.bg-sunken : touch.has-hover ? Theme.bg-hover : root.selected ? Theme.bg-selected : transparent;
+        background: touch.pressed ? Theme.bg-sunken : root.selected ? Theme.bg-selected : touch.has-hover ? Theme.bg-hover : transparent;
         Icon {
             source: root.source;
             size: root.cell * 16 / 28;

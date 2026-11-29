@@ -5,8 +5,10 @@
 #   1. sets that version in Cargo.toml and Cargo.lock and renames CHANGELOG.md's "## [Unreleased]" section
 #      to "## [1.1.0] - <today>" (scripts/bump_version.py), commits "Release v1.1.0" to main and pushes it
 #      (skipped when there is nothing to change);
-#   2. creates the tag and the GitHub Release on that commit, with the changelog section as the notes;
-#   3. builds, smoke-tests and attaches the Setup .exe and the portable zip (+ SHA-256 and attestation).
+#   2. creates a DRAFT GitHub Release on that commit, with the changelog section as the notes (a draft has
+#      no public tag and is not "latest", so a failed build leaves nothing public);
+#   3. builds that commit, smoke-tests it, attaches the Setup .exe and the portable zip (+ SHA-256 and
+#      attestation) and only then publishes the release, which creates the tag.
 # A version lower than the one in Cargo.toml is refused. If main is protected against direct pushes, allow
 # github-actions to push or bump the version in a PR first (then step 1 has nothing to change).
 #
@@ -158,6 +160,8 @@ jobs:
           target_commitish: ${{ needs.bump.outputs.sha }}
           body: ${{ steps.changelog.outputs.notes }}
           generate_release_notes: ${{ steps.changelog.outputs.notes == '' }}
+          # Published by windows-publish after the build and its smoke tests passed.
+          draft: true
 
   # The MSIX logo PNGs need cairosvg + the native cairo library, which is easy on Linux and a pain on the
   # Windows runner, so they are rendered here and handed to windows-build. Skipped steps (variables unset)
@@ -165,7 +169,7 @@ jobs:
   msix-assets:
     name: MSIX logos
     # After the release job: on the manual route the tag it checks out is created there.
-    needs: [resolve-version, github-release]
+    needs: [resolve-version, bump]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -177,7 +181,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ needs.resolve-version.outputs.tag }}
+          # The release commit: a draft release has no tag yet.
+          ref: ${{ needs.bump.outputs.sha }}
           persist-credentials: false
       - name: Render the logos
         if: ${{ env.MSIX_IDENTITY_NAME != '' && env.MSIX_PUBLISHER != '' && env.MSIX_PUBLISHER_DISPLAY_NAME != '' }}
@@ -196,7 +201,7 @@ jobs:
   # holds the write and attestation permissions and runs no repository code.
   windows-build:
     name: Windows zip, installer and MSIX (build)
-    needs: [resolve-version, github-release, msix-assets]
+    needs: [resolve-version, bump, msix-assets]
     runs-on: windows-latest
     timeout-minutes: 60
     permissions:
@@ -204,7 +209,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ needs.resolve-version.outputs.tag }}
+          # The release commit: a draft release has no tag yet.
+          ref: ${{ needs.bump.outputs.sha }}
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
       - name: Build (release profile)
@@ -219,8 +225,13 @@ jobs:
         run: |
           $data = Join-Path $env:RUNNER_TEMP "snipdeck-smoke"
           New-Item -ItemType Directory -Force $data | Out-Null
-          $p = Start-Process target\release\snipdeck-app.exe -ArgumentList "--check-db","--data-dir",$data -Wait -PassThru -NoNewWindow
-          if ($p.ExitCode -ne 0) { throw "snipdeck --check-db on a fresh folder exited $($p.ExitCode)" }
+          $exe = (Resolve-Path target\release\snipdeck-app.exe).Path
+          $p = Start-Process $exe -ArgumentList "--version" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "snipdeck --version exited $($p.ExitCode)" }
+          # --check-db opens read-only and a folder with no library is "could not run" (exit 2, see
+          # headless.rs): that code, and not a crash or a hang, is what a started exe gives here.
+          $p = Start-Process $exe -ArgumentList "--check-db","--data-dir",$data -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 2) { throw "snipdeck --check-db on a fresh folder exited $($p.ExitCode), expected 2 (no library)" }
       - name: Build the Setup installer (Inno Setup 6)
         shell: pwsh
         env:
@@ -258,7 +269,7 @@ jobs:
           $exe = Join-Path $dir "snipdeck.exe"
           if (-not (Test-Path $exe)) { throw "Setup did not install $exe" }
           $c = Start-Process $exe -ArgumentList "--check-db","--data-dir",$data -Wait -PassThru -NoNewWindow
-          if ($c.ExitCode -ne 0) { throw "installed snipdeck --check-db exited $($c.ExitCode)" }
+          if ($c.ExitCode -ne 2) { throw "installed snipdeck --check-db on a fresh folder exited $($c.ExitCode), expected 2 (no library)" }
           $u = Start-Process (Join-Path $dir "unins000.exe") -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait -PassThru
           if ($u.ExitCode -ne 0) { throw "the uninstaller exited $($u.ExitCode)" }
           # The uninstaller finishes in a copy of itself: give it a moment.
@@ -347,7 +358,7 @@ jobs:
 
   windows-publish:
     name: Windows zip and installer (attest and upload)
-    needs: [resolve-version, windows-build]
+    needs: [resolve-version, bump, github-release, windows-build]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -369,6 +380,10 @@ jobs:
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ needs.resolve-version.outputs.tag }}
+          target_commitish: ${{ needs.bump.outputs.sha }}
+          # The build and both smoke tests passed: the draft becomes the public release (and
+          # its tag) with its assets already attached.
+          draft: false
           files: |
             dist/*.zip
             dist/*.exe

@@ -143,15 +143,25 @@ pub struct GcReport {
     pub failed: usize,
 }
 
-/// A zero-length database next to backups, attachments or a log is damage, not a new library.
+/// A zero-length or missing database next to backups, attachments or a log is damage, not a new
+/// library: a cleaner or a sync client can remove the file as well as empty it.
 fn refuse_empty_database(folder: &Path, db_path: &Path) -> Result<()> {
-    let empty = fs::metadata(db_path).is_ok_and(|m| m.is_file() && m.len() == 0);
+    let (empty, missing) = match fs::metadata(db_path) {
+        Ok(m) => (m.is_file() && m.len() == 0, false),
+        Err(e) => {
+            let missing = e.kind() == std::io::ErrorKind::NotFound;
+            (missing, missing)
+        }
+    };
     if !empty {
         return Ok(());
     }
     let has_files = |dir: &Path| fs::read_dir(dir).is_ok_and(|mut d| d.next().is_some());
     let log = fs::metadata(folder.join("snipdeck.db-wal")).is_ok_and(|m| m.len() > 0);
-    if log || has_files(&folder.join(BLOB_DIR)) || has_files(&folder.join("backups")) {
+    // A missing file with only backups beside it is what a set-aside leaves (the backups stay for
+    // Rebuild), so the backups alone prove nothing there; attachments or a log do.
+    let backups = !missing && has_files(&folder.join("backups"));
+    if log || has_files(&folder.join(BLOB_DIR)) || backups {
         return Err(Error::EmptyDatabase {
             folder: folder.to_path_buf(),
         });

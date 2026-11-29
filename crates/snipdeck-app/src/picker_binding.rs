@@ -262,6 +262,7 @@ where
                 let name = window.global::<ui::ColourTexts<'_>>().invoke_format_name();
                 window.set_colour_choices(model(choices.iter().map(|(f, value)| {
                     ui::ChoiceEntry {
+                        mixed: false,
                         label: crate::colour_words::choice_text(*f, &name, value).into(),
                         count: -1,
                         ..Default::default()

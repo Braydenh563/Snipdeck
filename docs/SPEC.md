@@ -105,7 +105,7 @@ that lives at the edge of the screen like a sticky note: one click and it's past
   edited as text (rich-text editing is v1.x).
 - **Editor footer:** Trash, Cancel and Save share one row; when the row does not fit, Trash moves above Cancel/Save instead of clipping. The template placeholder help lists its rows with one shared chip column so descriptions line up.
 - **Image**: crop, rotate/flip, resize/scale, **redact** (blur / solid box). Non-destructive until save. **Not built yet:** the whole image editor, decoding JPEG, WebP, GIF and BMP to the stored PNG (an Image item takes a PNG only; the `image` crate is only a transitive dependency with PNG and JPEG, so the other formats need new crates and a `deny.toml` check), and Replace on an existing Image or File item (delete it and add a new one). A File item takes one file.
-- **Text tools (built):** the editor's *Text tools* row opens find and replace (match count, *Match case*, *Replace all*), the whole-text changes UPPER CASE, lower case, Title Case, trim (spaces at line ends and blank lines at both ends), remove repeated lines (blank lines stay) and sort lines A to Z, a *Monospace font* switch (Code items start on) and *Line numbers* (lines stop wrapping and a long line scrolls sideways with the caret). A change is one step: *Undo the change* brings the text back until the next keystroke. The font and line-number choices last for the open editor only. They apply to text of 16 KB or less; a larger text is read-only, as above. **Not built yet:** these tools inside the read-only viewer for large text (the rope viewer is not built), and a replace that picks matches one by one.
+- **Text tools (built):** the editor's *Text tools* row opens find and replace (match count, *Match case*, *Replace all*), the whole-text changes UPPER CASE, lower case, Title Case, trim (spaces at line ends and blank lines at both ends), remove repeated lines (blank lines stay) and sort lines A to Z, a *Monospace font* switch (Code items start on) and *Line numbers* (lines stop wrapping and a long line scrolls sideways with the caret). A change is one step: *Undo last change* (disabled until a change is made) brings the text back until the next keystroke. The font and line-number choices last for the open editor only. They apply to text of 16 KB or less; a larger text is read-only, as above. **Not built yet:** these tools inside the read-only viewer for large text (the rope viewer is not built), and a replace that picks matches one by one.
 
 ### 5.4a Templates
 A template is an Item whose text has placeholders, resolved at use time by the pure engine in `snipdeck-core` (`template.rs`). It reads no clock, clipboard, selection, locale or library itself: the caller passes them in.
@@ -208,7 +208,7 @@ licence key still load: unknown fields are ignored and a stale `licence.key` fil
 | Search over 10k items (title + 64 chars, 4 threads) | < 16 ms (measured 4–8 ms on a Linux VM) |
 | Installer (excl. OCR pack) | < 15 MB |
 
-Note (PERF-17): the tooltip liveness timer (10 wake-ups a second while a tooltip rests) stays: Slint has no destruction hook, and it measures 0.0025 ms per wake-up (docs/PERF.md).
+Note (PERF-17): the tooltip liveness timer (2 wake-ups a second, a 500 ms timer, while a tooltip rests) stays: Slint has no destruction hook, and it measures 0.0025 ms per wake-up (docs/PERF.md).
 
 ## 10. Architecture (summary — see ADRs)
 

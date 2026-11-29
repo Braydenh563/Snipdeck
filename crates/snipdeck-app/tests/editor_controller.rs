@@ -817,6 +817,14 @@ fn a_sensitive_text_edit_is_a_step_that_undo_explains_instead_of_undoing_somethi
         ctl.store().item(id).is_ok(),
         "and nothing older was undone: the item is still there"
     );
+    // AUDIT3 H2: a second Undo must not take back an older snapshot of the same item.
+    ctl.undo();
+    assert_eq!(
+        text_of(&ctl, id),
+        "another-secret-99",
+        "a second Undo leaves the secret alone"
+    );
+    assert!(ctl.store().item(id).is_ok());
     assert_no_plaintext(data.path(), &[b"another-secret-99"]);
 }
 
@@ -1291,10 +1299,10 @@ fn a_text_too_big_for_a_draft_gets_no_draft() {
 }
 
 #[test]
-fn a_text_that_escapes_past_the_draft_file_cap_gets_no_draft_and_no_warning() {
-    // Control characters are written as `\u0001` (six bytes each) in the draft file, so a text
-    // under DRAFT_TEXT_MAX_BYTES can still encode past the file cap: it is treated like a text too
-    // big for a draft, not as a failed write.
+fn a_control_heavy_text_under_the_draft_limit_still_gets_its_draft() {
+    // Control characters are written as `\u0001` (six bytes each) in the draft file. The file cap
+    // follows the editor's text limit, so even a worst-case text under DRAFT_TEXT_MAX_BYTES fits:
+    // it is saved and read back, with no banner.
     let mut store = Store::open_in_memory().expect("store");
     let board = snipdeck_core::Board::new(snipdeck_core::Name::new("B").expect("name"), now());
     snipdeck_store::BoardRepo::insert_board(&mut store, &board, Placement::Last).expect("board");
@@ -1324,7 +1332,7 @@ fn a_text_that_escapes_past_the_draft_file_cap_gets_no_draft_and_no_warning() {
         ..v.fields
     }));
     assert!(view(&ctl).banner.is_none(), "no draft-not-saved banner");
-    assert!(!dir.path().join("drafts").exists());
+    assert!(dir.path().join("drafts").exists());
 }
 
 // ---- Drafts ------------------------------------------------------------------------------------
