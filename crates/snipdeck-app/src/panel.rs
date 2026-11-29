@@ -222,8 +222,15 @@ struct Ghost {
 /// card does not say the same line twice.
 #[must_use]
 pub(crate) fn card_texts(item: &Item) -> (String, String) {
-    if !item.title.trim().is_empty() {
-        return (item.title.clone(), item.preview.clone());
+    // A colour card paints its swatch from the preview, so that stays whole.
+    let is_colour = crate::colour_words::swatch_of_kind(item.kind, &item.preview, item.sensitive).1;
+    if !item.title.trim().is_empty() || is_colour {
+        let title = if item.title.trim().is_empty() {
+            item.preview.lines().next().unwrap_or_default().to_owned()
+        } else {
+            item.title.clone()
+        };
+        return (title, item.preview.clone());
     }
     let mut lines = item.preview.lines();
     let title = lines.next().unwrap_or_default().to_owned();
