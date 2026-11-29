@@ -124,6 +124,21 @@ pub fn grip_tint(accent: Option<ListAccent>, dark: bool) -> slint::Color {
     tint_over(list_color(Some(accent), dark), &bgs)
 }
 
+/// The colour of the collapsed dock strip's grip: the open list's colour when it keeps
+/// [`ICON_MIN_CONTRAST`] against the strip's fill at rest and hovered, otherwise transparent (the
+/// strip then wears the theme accent). A list without an accent is the accent too.
+#[must_use]
+pub fn dock_tint(accent: Option<ListAccent>, dark: bool) -> slint::Color {
+    let Some(accent) = accent else {
+        return slint::Color::from_argb_u8(0, 0, 0, 0);
+    };
+    let bgs: Vec<[u8; 3]> = ["bg.overlay", "bg.overlay-hover"]
+        .iter()
+        .filter_map(|name| theme_token(dark, name))
+        .collect();
+    tint_over(list_color(Some(accent), dark), &bgs)
+}
+
 /// The colour of the Panel's selected or cursor row bar: the open list's colour when it keeps
 /// [`ICON_MIN_CONTRAST`] against the row at rest, hovered and selected (the same rule as a sidebar
 /// icon, [`list_icon_tint`]); otherwise transparent, which the row reads as "use the accent".
@@ -442,5 +457,29 @@ mod tests {
             }
         }
         assert_eq!(row_bar_tint(None, false).alpha(), 0);
+    }
+
+    #[test]
+    fn the_dock_strip_takes_a_list_colour_only_where_it_reads_on_its_fill() {
+        for dark in [false, true] {
+            let bgs: Vec<[u8; 3]> = ["bg.overlay", "bg.overlay-hover"]
+                .iter()
+                .filter_map(|n| theme_token(dark, n))
+                .collect();
+            assert_eq!(bgs.len(), 2);
+            let mut tinted = 0;
+            for accent in ListAccent::ALL.iter().copied() {
+                let c = dock_tint(Some(accent), dark);
+                let own = list_color(Some(accent), dark);
+                let reads = bgs.iter().all(|bg| {
+                    crate::accent::contrast([own.red(), own.green(), own.blue()], *bg)
+                        >= ICON_MIN_CONTRAST
+                });
+                assert_eq!(c.alpha() != 0, reads, "{accent:?} dark={dark}");
+                tinted += usize::from(reads);
+            }
+            assert!(tinted >= 5, "dark={dark}: {tinted}");
+        }
+        assert_eq!(dock_tint(None, true).alpha(), 0);
     }
 }
