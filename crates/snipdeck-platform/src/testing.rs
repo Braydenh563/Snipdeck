@@ -152,6 +152,8 @@ impl Clipboard for FakeClipboard {
 pub struct FakeKeyboard {
     /// The modifiers reported as held.
     pub held: Modifiers,
+    /// Readings given out before `held`, first one first (a user letting go of keys).
+    pub held_script: Vec<Modifiers>,
     /// Each injected batch.
     pub sent: Vec<Vec<KeyEvent>>,
     /// Make `send` fail.
@@ -162,7 +164,11 @@ pub struct FakeKeyboard {
 
 impl Keyboard for FakeKeyboard {
     fn held_modifiers(&mut self) -> Modifiers {
-        self.held
+        if self.held_script.is_empty() {
+            self.held
+        } else {
+            self.held_script.remove(0)
+        }
     }
     fn send(&mut self, events: &[KeyEvent]) -> Result<(), Error> {
         if self.fail {

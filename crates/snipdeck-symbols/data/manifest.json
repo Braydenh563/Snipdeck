@@ -30,7 +30,7 @@
   "emoji": 1923,
   "kaomoji": 341,
   "icons": 1512,
-  "characters": 2714,
+  "characters": 2705,
   "tone_bases": 332,
   "i18n_terms": 64,
   "emoji_groups": {
@@ -458,8 +458,8 @@
  },
  "files": {
   "characters.tsv.z": {
-   "bytes": 28074,
-   "sha256": "f98b7b1ce64ce7eb4880e1f818fe2f29bcf3ae5f9b1a303431cee32c53cc00a3"
+   "bytes": 27987,
+   "sha256": "f8eb45d1ad62e77496e3c296ab09b80b0b9ec42efc2a38a2e00d5bd48f1cb584"
   },
   "emoji.tsv.z": {
    "bytes": 39462,

@@ -236,6 +236,8 @@ pub struct MainScreen {
     pub rename_seq: u64,
     /// How many rows are selected.
     pub selected_count: usize,
+    /// Whether none, some or all of the selected items are pinned.
+    pub selected_pins: crate::main_window::PinMix,
     /// "Use" or "Copy", by what a click can do now.
     pub use_label: UseLabel,
     /// A single click uses the item (Settings > Main window > Clicking an item); off, a click selects.
@@ -371,6 +373,7 @@ where
             filter_match_all: self.main.filter().tag_match == snipdeck_core::TagMatch::All,
             filter_tag_choices: self.filter_tag_choices(),
             selected_count: self.main.selected_count(),
+            selected_pins: self.main.selected_pins(),
             rows,
             rename_row,
             cursor_group: self.main_cursor_group(),

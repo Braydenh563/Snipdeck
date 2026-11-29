@@ -447,7 +447,7 @@ pub(crate) fn thumbnail_within(
 pub struct RecentRowView {
     /// The entry.
     pub id: i64,
-    /// The start of the text, as the card shows it.
+    /// The card's one line: the text's first visible line, a picture's size or the file names.
     pub preview: String,
     /// A readable name of the app it was copied from; empty when unknown.
     pub app: String,
@@ -485,12 +485,48 @@ pub struct RecentView {
     pub targets: Vec<SaveTarget>,
 }
 
+/// The row title of a copied text: its first line with something visible on it (not only
+/// spaces, control characters such as a terminal's colour codes, or zero-width marks), trimmed
+/// and cut like a stored preview. A row shows one line: a second one would draw past its edge.
+fn title_line(text: &str) -> String {
+    let invisible = |c: char| {
+        c.is_whitespace()
+            || c.is_control()
+            || matches!(c, '\u{200b}'..='\u{200f}' | '\u{2060}' | '\u{feff}')
+    };
+    let line = text
+        .lines()
+        .map(|line| {
+            // A terminal colour code (ESC [ ... letter) is not text.
+            let mut out = String::new();
+            let mut chars = line.chars().peekable();
+            while let Some(c) = chars.next() {
+                if c == '\u{1b}' && chars.peek() == Some(&'[') {
+                    chars.next();
+                    for d in chars.by_ref() {
+                        if d.is_ascii_alphabetic() {
+                            break;
+                        }
+                    }
+                } else if c == '\t' {
+                    out.push(' ');
+                } else if !invisible(c) || c == ' ' {
+                    out.push(c);
+                }
+            }
+            out
+        })
+        .find(|line| line.chars().any(|c| !invisible(c)))
+        .unwrap_or_default();
+    snipdeck_core::Item::preview_of(line.trim(), false)
+}
+
 /// The row for `entry` as of `now`.
 #[must_use]
 pub fn row_view(entry: &RecentEntry, now: Timestamp) -> RecentRowView {
     let seconds = now.as_second().saturating_sub(entry.copied_at.as_second());
     let preview = match entry.kind {
-        RecentKind::Text => snipdeck_core::Item::preview_of(&entry.text, false),
+        RecentKind::Text => title_line(&entry.text),
         RecentKind::Image => entry
             .image_size
             .map_or_else(String::new, |(w, h)| format!("{w} \u{d7} {h}")),
@@ -734,6 +770,27 @@ mod tests {
     }
 
     #[test]
+    fn a_row_title_is_the_first_visible_line_only() {
+        // Owner, 2026-11-25: a later "=====" line drew below the row; a Windows Terminal copy
+        // that starts with blank lines showed no title at all.
+        assert_eq!(
+            title_line("title\n=================================="),
+            "title"
+        );
+        assert_eq!(
+            title_line("\r\n   \r\n\u{200b}\u{feff}\r\n  $ cargo build\r\n"),
+            "$ cargo build"
+        );
+        assert_eq!(title_line("\u{1b}[0m\n\tvalue"), "value");
+        assert_eq!(title_line(" \n \n"), "");
+        let long = "y".repeat(snipdeck_core::Item::PREVIEW_CHARS + 10);
+        assert_eq!(
+            title_line(&long).chars().count(),
+            snipdeck_core::Item::PREVIEW_CHARS
+        );
+    }
+
+    #[test]
     fn a_row_shows_the_start_of_the_text_the_app_and_whole_minutes() {
         let mut store = Store::open_in_memory().expect("store");
         let mut copy = obs("   padded start\nsecond line");
@@ -742,7 +799,7 @@ mod tests {
         let entry = store.recent().expect("recent").remove(0);
         let later = now() + Duration::from_secs(5 * 60 + 59);
         let row = row_view(&entry, later);
-        assert_eq!(row.preview, "padded start\nsecond line");
+        assert_eq!(row.preview, "padded start");
         assert_eq!(row.app, "Notepad");
         assert_eq!(row.age_minutes, 5);
         // A clock that went backwards never shows a negative age.

@@ -144,6 +144,9 @@ count; single select; choosing it again or "Clear filter" clears it).
 **Families (bundled, SIL OFL):**
 - **IBM Plex Sans** (400/500/600): all UI text. Chosen for its distinctive but neutral letterforms, tabular figures, and wide Latin coverage. It also avoids the generic-AI look of Inter and Geist.
 - **IBM Plex Mono** (400/500): code-like snippet previews, keycaps, hotkeys, template placeholders.
+- **Snipdeck Symbols** (400): the kaomoji and character cells of the Symbols grid, nothing else. A Noto subset
+  (`scripts/symbols_font.py`) holding every glyph of those catalogues, because the renderer falls back per script,
+  not per character, and would leave lone symbols blank. A space in that grid shows its short name in a box.
 - **CJK fallback (system):** `Yu Gothic UI` (ja), `Microsoft YaHei UI` (zh-Hans). On macOS v1.1: Hiragino Sans, PingFang SC.
 
 **Scale:** ~1.125 ratio, base 13px (dense desktop UI). Sizes are scaled by the Windows text-scale and DPI factors, never hard-locked.
@@ -446,7 +449,7 @@ Layering: window → cards → lifted (drag) → popovers/menus → toasts → c
 
 1. **Tokens only.** Every colour, size, radius, spacing value and duration comes from the `Tokens` Slint global (generated). A literal hex or px value in a `.slint` component is a bug.
 2. **Never steal focus.** Panel and picker interactions must preserve the user's target window (ADR-0003). No component may call activate/focus on the panel except text-entry components, and those must restore the target afterwards.
-3. **4px grid, 4/6/8 radii, 7 type sizes, IBM Plex only, Phosphor only.** No exceptions without updating this file.
+3. **4px grid, 4/6/8 radii, 7 type sizes, IBM Plex only (Snipdeck Symbols in the symbol cells), Phosphor only.** No exceptions without updating this file.
 4. **Every interactive element:** 24px or larger hit target, visible focus ring, accessible name (AccessKit), keyboard path, and all five states.
 5. **One accent per surface.** List colours only as tab underlines, sidebar marks and mixed-view labels, plus the user-set 4px item label bar. Semantic colour always paired with an icon or text.
 6. **Ink commits, blue selects.** Primary buttons use `ink.*`. `accent.*` is never a button fill.

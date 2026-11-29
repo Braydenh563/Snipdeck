@@ -409,10 +409,16 @@ export component ListTabBar inherits Rectangle {
     if root.can-left: Rectangle {
         x: 0px;
         width: root.patch-w;
-        height: root.height - 2px;
+        // The full bar height, so no tab underline shows under the caret; the bar's hairline continues across it.
+        height: root.height;
         background: Theme.bg-app;
         // Blocks the tab under the patch from taking the pointer.
         TouchArea {}
+        Rectangle {
+            y: parent.height - 1px;
+            height: 1px;
+            background: Theme.border-subtle;
+        }
     }
     if root.can-left: IconButton {
         icon: Icons.caret-left;
@@ -426,10 +432,16 @@ export component ListTabBar inherits Rectangle {
     if root.can-right: Rectangle {
         x: flick.width - self.width;
         width: root.patch-w;
-        height: root.height - 2px;
+        // The full bar height, so no tab underline shows under the caret; the bar's hairline continues across it.
+        height: root.height;
         background: Theme.bg-app;
         // Blocks the tab under the patch from taking the pointer.
         TouchArea {}
+        Rectangle {
+            y: parent.height - 1px;
+            height: 1px;
+            background: Theme.border-subtle;
+        }
     }
     if root.can-right: IconButton {
         icon: Icons.caret-right;

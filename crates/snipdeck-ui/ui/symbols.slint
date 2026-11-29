@@ -11,10 +11,12 @@ import { EmptyState, EmptyStateKind } from "components/empty_state.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 
 // One symbol. `art` is its catalog number for `SymbolsView.art` (-1: no picture, draw `text`). `kind` is 0 emoji,
-// 1 kaomoji, 2 icon, 3 character. `flat` numbers the cells in reading order: it is the selection index.
+// 1 kaomoji, 2 icon, 3 character. `flat` numbers the cells in reading order: it is the selection index. `stand-in` is
+// set for a character that is blank by nature (a space): the cell draws that short name in a box instead of `text`.
 export struct SymbolCell {
     art: int,
     text: string,
+    stand-in: string,
     label: string,
     kind: int,
     wide: bool,
@@ -81,7 +83,7 @@ export component SymbolsView inherits Rectangle {
     in property <int> selected-row: -1;
     // The selected cell itself, for the preview: the host sets it with the selection and a click sets it here, so the
     // preview never walks (and loads the art of) every cell of the grid.
-    in-out property <SymbolCell> selected-cell: { art: -1, text: "", label: "", kind: 0, wide: false, flat: -1 };
+    in-out property <SymbolCell> selected-cell: { art: -1, text: "", stand-in: "", label: "", kind: 0, wide: false, flat: -1 };
     // A group button or "Show all" asked for this row to be put at the top of the grid.
     in property <int> top-row: -1;
     in property <int> top-row-ticks: 0;
@@ -463,17 +465,37 @@ export component SymbolsView inherits Rectangle {
                                 image-fit: contain;
                             }
                             // Kaomoji, and an emoji whose art is missing: the characters themselves.
-                            if cell.kind == 1 || cell.kind == 3 || (cell.kind == 0 && !(cell.art >= 0 && cbox.picture.width > 0)): Text {
+                            if cell.stand-in == "" && (cell.kind == 1 || cell.kind == 3 || (cell.kind == 0 && !(cell.art >= 0 && cbox.picture.width > 0))): Text {
                                 width: parent.width;
                                 height: parent.height;
                                 text: cell.text;
-                                font-family: Fonts.sans;
+                                font-family: cell.kind == 0 ? Fonts.sans : Fonts.symbols;
                                 font-size: cell.kind == 1 ? Type.base : Type.xl;
                                 color: Theme.text-primary;
                                 horizontal-alignment: center;
                                 vertical-alignment: center;
                                 overflow: elide;
                                 accessible-role: AccessibleRole.none;
+                            }
+                            // A space and the like: its short name in a box, so the cell is not empty.
+                            if cell.stand-in != "": Rectangle {
+                                width: min(parent.width - 2 * Space.s1, cstand.preferred-width + 2 * Space.s1);
+                                height: cstand.preferred-height + Space.s1;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                border-width: 1px;
+                                border-color: Theme.border-strong;
+                                border-radius: Radius.sm;
+                                cstand := Text {
+                                    text: cell.stand-in;
+                                    font-family: Fonts.symbols;
+                                    font-size: Type.xs;
+                                    color: Theme.text-secondary;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    accessible-role: AccessibleRole.none;
+                                }
                             }
                             // The focus ring of the selected cell (keyboard focus is in the search field).
                             Rectangle {
@@ -555,9 +577,9 @@ export component SymbolsView inherits Rectangle {
                     x: Space.s2;
                     width: parent.width - 2 * Space.s2;
                     height: parent.height;
-                    text: pbox.pcell.text;
-                    font-family: Fonts.sans;
-                    font-size: pbox.pcell.kind == 1 ? Type.lg : Type.xl * 1.5;
+                    text: pbox.pcell.stand-in != "" ? pbox.pcell.stand-in : pbox.pcell.text;
+                    font-family: pbox.pcell.kind == 0 ? Fonts.sans : Fonts.symbols;
+                    font-size: pbox.pcell.kind == 1 || pbox.pcell.stand-in != "" ? Type.lg : Type.xl * 1.5;
                     color: Theme.text-primary;
                     vertical-alignment: center;
                     overflow: elide;

@@ -308,6 +308,8 @@ pub struct Drag {
     candidate: Option<(DockEdge, Timestamp)>,
     /// The frame last asked for.
     frame: Rect,
+    /// The edge the Panel was docked to when the drag began.
+    started_docked: Option<DockEdge>,
 }
 
 fn px(logical: u32, scale: f32) -> i64 {
@@ -338,7 +340,14 @@ impl Drag {
             cursor,
             candidate: None,
             frame: window,
+            started_docked: docked,
         }
+    }
+
+    /// The edge the Panel was docked to when the drag began: a drop elsewhere leaves it.
+    #[must_use]
+    pub const fn started_docked(&self) -> Option<DockEdge> {
+        self.started_docked
     }
 
     /// Where the drag is.

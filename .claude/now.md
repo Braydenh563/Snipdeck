@@ -2,6 +2,8 @@
 Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
+- 2026-11-29: Owner: "work from the compassionate pascal branch and merge everything into pr5. I just dont want you to merge pr5 into main unless I say". Hub merges finished PRs into claude/compassionate-pascal-pod8ux (gate green first) and works on that branch; PR #5 into main only on the owner's word.
+- 2026-11-29: Owner: "stop working in ecstatic clarke and instead work with compassionate pascal as the main branch where everything goes". Hub works on claude/compassionate-pascal-pod8ux directly; ecstatic-clarke retired (fast-forwarded in at 798643f).
 - 2026-11-23: The stored thing stays "item" app-wide, not "snippet". Reason: owner left it to Claude; glossary, 7 locales and docs already say "item"; a rename is churn with no user gain.
 - 2026-11-22: PANEL-40's two optional extras (paste-then-Enter/Tab; per-position global chords) are not in 1.0. Reason: (a) a timing slip sends Enter into the wrong window, and (b) needs a new HotkeyAction across about 12 matches plus 84 catalogue entries in 6 locales; both are Windows-only and untestable here. Flagged to the owner, who can reverse it.
 - 2026-11-22 owner (verbatim): "please pause at 80% weekly usage, Im going to work". [D] Stop line 80% weekly for this run (was 85%): at 80% finish the current step, commit, gate, push only on pass, stop agents and cloud sessions, write the morning summary. Reason: owner instruction.

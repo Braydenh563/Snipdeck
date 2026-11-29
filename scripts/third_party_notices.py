@@ -102,10 +102,10 @@ def bundled_problems(text):
     problems = []
     if not (ROOT / "LICENSE").is_file():
         problems.append("LICENSE is missing")
-    for licence in sorted(ROOT.glob("crates/*/fonts/OFL.txt")):
+    for licence in sorted(ROOT.glob("crates/*/fonts/**/OFL.txt")):
         if licence.read_text(encoding="utf-8").strip() not in text:
             problems.append(f"{licence.relative_to(ROOT)} is not in THIRD_PARTY_NOTICES.md")
-    for font in sorted(ROOT.glob("crates/*/fonts/*.ttf")):
+    for font in sorted(ROOT.glob("crates/*/fonts/**/*.ttf")):
         if not (font.parent / "OFL.txt").is_file():
             problems.append(f"{font.relative_to(ROOT)} has no OFL.txt beside it")
     return problems
