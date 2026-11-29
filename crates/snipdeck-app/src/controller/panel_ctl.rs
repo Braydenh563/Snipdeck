@@ -42,6 +42,7 @@ where
         if next == self.settings {
             return;
         }
+        let width_changed = next.panel_width != self.settings.panel_width;
         self.settings = next;
         self.model.set_policy(policy_of(&self.settings));
         self.model.set_paste_rules(self.settings.paste_rules());
@@ -50,6 +51,10 @@ where
             saver.changed(&self.settings, now);
         }
         self.dock_resync();
+        if width_changed {
+            let resized = self.apply_panel_width();
+            self.pending.extend(resized);
+        }
         self.sync_recent_gate();
         self.sync_typing(true);
     }
