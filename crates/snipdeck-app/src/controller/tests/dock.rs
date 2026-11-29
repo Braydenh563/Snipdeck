@@ -1777,7 +1777,11 @@ fn a_panel_shown_floating_while_its_monitor_says_docked_is_not_said_to_float_aga
     pull(&mut w, (800, 300));
     w.ctl.drag_end();
     assert_eq!(w.ctl.dock_edge(), None);
-    assert_eq!(w.ctl.view().toast, None);
+    // The setup's own "docked" toast may still show; the float-again one must not.
+    assert_ne!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::DockSet(None))
+    );
 }
 
 #[test]
