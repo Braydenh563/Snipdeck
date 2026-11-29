@@ -87,7 +87,7 @@ export component IconButton inherits Rectangle {
     Icon {
         source: root.icon;
         size: (root.size == IconButtonSize.sm ? 16px : 20px) * root.k * root.glyph-scale;
-        tint: root.active ? Theme.accent-text : root.hovered || root.pressed ? Theme.text-primary : Theme.text-secondary;
+        tint: root.active ? Theme.accent-on-selected : root.hovered || root.pressed ? Theme.text-primary : Theme.text-secondary;
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
     }

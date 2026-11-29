@@ -576,3 +576,34 @@ fn listing_backups_is_newest_first_and_empty_without_a_folder() {
     assert_eq!(days, [3, 2, 1]);
     assert!(listed.iter().all(|b| b.bytes > 0));
 }
+
+#[test]
+fn deleting_a_backup_removes_that_file_only_and_refuses_anything_that_is_not_one() {
+    use snipdeck_portable::backup::delete_backup;
+    let dir = tempfile::tempdir().unwrap();
+    let backups = dir.path().join("backups");
+    fs::create_dir_all(&backups).unwrap();
+    for name in [
+        "snipdeck-backup-20260101.snipdeck",
+        "snipdeck-backup-20260102.snipdeck",
+    ] {
+        fs::write(backups.join(name), b"x").unwrap();
+    }
+    fs::write(dir.path().join("precious.txt"), b"keep").unwrap();
+    let found = list_backups(&backups).unwrap();
+    assert_eq!(found.len(), 2);
+    delete_backup(&backups, &found[0]).unwrap();
+    let left: Vec<_> = list_backups(&backups)
+        .unwrap()
+        .iter()
+        .map(|b| b.date)
+        .collect();
+    assert_eq!(left, [date(2026, 1, 1)], "the newest went, the other stays");
+    // A path outside the folder, or not a backup name, is refused and nothing is touched.
+    let mut outside = found[1].clone();
+    outside.path = dir.path().join("precious.txt");
+    assert!(delete_backup(&backups, &outside).is_err());
+    assert!(dir.path().join("precious.txt").exists());
+    // Already gone is not an error the user needs to see twice.
+    assert!(delete_backup(&backups, &found[0]).is_ok());
+}

@@ -14,7 +14,7 @@ msgstr ""
 msgid "#ffffff"
 msgstr ""
 
-#: ui/editors.slint:804 ui/form_texts.slint:46
+#: ui/editors.slint:813 ui/form_texts.slint:46
 msgid "(new ID)"
 msgstr ""
 
@@ -26,39 +26,39 @@ msgstr ""
 msgid "+{} more"
 msgstr ""
 
-#: ui/settings.slint:1871
+#: ui/settings.slint:1898
 msgid ".snipdeck file"
 msgstr ""
 
-#: ui/settings.slint:826
+#: ui/settings.slint:831
 msgid "100 %"
 msgstr ""
 
-#: ui/settings.slint:826
+#: ui/settings.slint:831
 msgid "125 %"
 msgstr ""
 
-#: ui/settings.slint:826
+#: ui/settings.slint:831
 msgid "150 %"
 msgstr ""
 
-#: ui/settings.slint:826
+#: ui/settings.slint:831
 msgid "175 %"
 msgstr ""
 
-#: ui/settings.slint:826
+#: ui/settings.slint:831
 msgid "200 %"
 msgstr ""
 
-#: ui/settings.slint:826
+#: ui/settings.slint:831
 msgid "225 %"
 msgstr ""
 
-#: ui/editors.slint:1480
+#: ui/editors.slint:1495
 msgid "A PNG picture. Snipdeck keeps its own copy."
 msgstr ""
 
-#: ui/settings.slint:1029
+#: ui/settings.slint:1034
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A pinned Panel stays, and a docked one tucks back into its tab after a paste."
 msgstr ""
 
@@ -66,19 +66,19 @@ msgstr ""
 msgid "A board is a set of lists, one for each part of your work. A list holds your snippets."
 msgstr ""
 
-#: ui/settings.slint:1043
+#: ui/settings.slint:1048
 msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies."
 msgstr ""
 
-#: ui/settings.slint:794
+#: ui/settings.slint:799
 msgid "A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several."
 msgstr ""
 
-#: ui/settings.slint:1014
+#: ui/settings.slint:1019
 msgid "A docked Panel opens at its edge. Set Dock to Floating to choose where it opens."
 msgstr ""
 
-#: ui/settings.slint:1000
+#: ui/settings.slint:1005
 msgid "A double click on the tray icon opens the Main window. Turn this off and a single click acts at once, with no wait for a second click."
 msgstr ""
 
@@ -98,11 +98,11 @@ msgstr ""
 msgid "A literal brace in the text."
 msgstr ""
 
-#: ui/settings.slint:1486
+#: ui/settings.slint:1493
 msgid "A master password is on and your sensitive items are locked."
 msgstr ""
 
-#: ui/settings.slint:1487
+#: ui/settings.slint:1494
 msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
 msgstr ""
 
@@ -110,7 +110,7 @@ msgstr ""
 msgid "A master password locks your sensitive items."
 msgstr ""
 
-#: ui/editors.slint:995
+#: ui/editors.slint:1009
 msgid "A new random ID each time"
 msgstr ""
 
@@ -118,11 +118,11 @@ msgstr ""
 msgid "A one-character trigger fires every time you type it, even inside words. Two or more characters are safer."
 msgstr ""
 
-#: ui/settings.slint:954
+#: ui/settings.slint:959
 msgid "A palette tab with a colour picker, every colour format, contrast checks and saved colours. Turn it off to hide the tab and its Ctrl+K commands."
 msgstr ""
 
-#: ui/editors.slint:1870 ui/editors.slint:1872
+#: ui/editors.slint:1889 ui/editors.slint:1891
 msgid "A paste leaves out the formatting and sends only the text. Alt+Enter or Alt+click does this for one paste."
 msgstr ""
 
@@ -130,7 +130,7 @@ msgstr ""
 msgid "A small window you can drag anywhere."
 msgstr ""
 
-#: ui/settings.slint:942
+#: ui/settings.slint:947
 msgid "A smiley tab next to Recent with emoji, kaomoji and icons to paste. Turn it off to hide the tab and its Ctrl+K command."
 msgstr ""
 
@@ -142,7 +142,7 @@ msgstr ""
 msgid "A strip of your snippets beside the app you are working in. Click one to paste it there."
 msgstr ""
 
-#: ui/editors.slint:1002
+#: ui/editors.slint:1016
 msgid "A sum of numbers and number names, with 2 decimals"
 msgstr ""
 
@@ -150,7 +150,7 @@ msgstr ""
 msgid "A tag with that name already exists."
 msgstr ""
 
-#: ui/editors.slint:990
+#: ui/editors.slint:1004
 msgid "A tick box; the text inside is pasted only when ticked"
 msgstr ""
 
@@ -194,19 +194,19 @@ msgstr ""
 msgid "About"
 msgstr ""
 
-#: ui/command_texts.slint:33 ui/main_window.slint:3522 ui/menu_texts.slint:136
+#: ui/command_texts.slint:33 ui/main_window.slint:3538 ui/menu_texts.slint:136
 msgid "About Snipdeck"
 msgstr ""
 
-#: ui/settings.slint:1201
+#: ui/settings.slint:1206
 msgid "Above"
 msgstr ""
 
-#: ui/settings.slint:539 ui/settings.slint:807 ui/settings.slint:811
+#: ui/settings.slint:542 ui/settings.slint:812 ui/settings.slint:816
 msgid "Accent colour"
 msgstr ""
 
-#: ui/main_window.slint:3506
+#: ui/main_window.slint:3522
 msgid "Actions"
 msgstr ""
 
@@ -234,7 +234,7 @@ msgstr ""
 msgid "Add a tag to an item to find it here."
 msgstr ""
 
-#: ui/main_window.slint:3095
+#: ui/main_window.slint:3111
 msgid "Add an item, or move items here from another list."
 msgstr ""
 
@@ -246,15 +246,15 @@ msgstr ""
 msgid "Add item"
 msgstr ""
 
-#: ui/main_window.slint:1763 ui/main_window.slint:1775 ui/panel.slint:2166
+#: ui/main_window.slint:1776 ui/main_window.slint:1788 ui/panel.slint:2166
 msgid "Add list"
 msgstr ""
 
-#: ui/editors.slint:981 ui/form_texts.slint:109
+#: ui/editors.slint:995 ui/form_texts.slint:109
 msgid "Add some text, or cancel."
 msgstr ""
 
-#: ui/editors.slint:2705
+#: ui/editors.slint:2724
 msgid "Add tag"
 msgstr ""
 
@@ -274,7 +274,7 @@ msgstr ""
 msgid "Add {} or {} to a snippet."
 msgstr ""
 
-#: ui/editors.slint:2684
+#: ui/editors.slint:2703
 msgid "Add, rename, nest, merge or delete tags. Renaming to a name another tag has offers to merge the two. Deleting a tag removes it from its items; the items stay, and the tags nested under it move up a level."
 msgstr ""
 
@@ -286,7 +286,7 @@ msgstr ""
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr ""
 
-#: ui/settings.slint:1488
+#: ui/settings.slint:1495
 msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
 msgstr ""
 
@@ -294,15 +294,15 @@ msgstr ""
 msgid "Adds a text item to {}"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1028 ui/settings.slint:1032
+#: ui/settings.slint:546 ui/settings.slint:1033 ui/settings.slint:1037
 msgid "After a paste or copy"
 msgstr ""
 
-#: ui/settings.slint:966
+#: ui/settings.slint:971
 msgid "After you pick a colour with the eyedropper it is copied in your default format. Windows only."
 msgstr ""
 
-#: ui/settings.slint:1620
+#: ui/settings.slint:1628
 msgid "After you type the first two characters of a trigger, a small hint at the text cursor offers the item. Press Tab to insert it; any other key carries on as usual. Tab is taken only while the hint shows."
 msgstr ""
 
@@ -314,7 +314,7 @@ msgstr ""
 msgid "All global shortcuts are set."
 msgstr ""
 
-#: ui/main_window.slint:1396 ui/main_window.slint:1703
+#: ui/main_window.slint:1409 ui/main_window.slint:1716
 msgid "All items"
 msgstr ""
 
@@ -322,7 +322,7 @@ msgstr ""
 msgid "Alpha"
 msgstr ""
 
-#: ui/editors.slint:1997 ui/form_texts.slint:103
+#: ui/editors.slint:2016 ui/form_texts.slint:103
 msgid "Already saved"
 msgstr ""
 
@@ -330,7 +330,7 @@ msgstr ""
 msgid "Already saved in {}"
 msgstr ""
 
-#: ui/main_window.slint:3790
+#: ui/main_window.slint:3810
 msgid "Also delete its items"
 msgstr ""
 
@@ -338,7 +338,7 @@ msgstr ""
 msgid "Also delete its lists and items"
 msgstr ""
 
-#: ui/settings.slint:551 ui/settings.slint:2088 ui/settings.slint:2092
+#: ui/settings.slint:554 ui/settings.slint:2115 ui/settings.slint:2119
 msgid "Also forget the encryption key"
 msgstr ""
 
@@ -366,15 +366,15 @@ msgstr ""
 msgid "Alt+{}"
 msgstr ""
 
-#: ui/editors.slint:1873
+#: ui/editors.slint:1892
 msgid "Always paste as plain text"
 msgstr ""
 
-#: ui/settings.slint:906
+#: ui/settings.slint:911
 msgid "Always shown"
 msgstr ""
 
-#: ui/editors.slint:2587 ui/main_window.slint:566 ui/name_texts.slint:9 ui/panel.slint:237 ui/theme.slint:209
+#: ui/editors.slint:2606 ui/main_window.slint:569 ui/name_texts.slint:9 ui/panel.slint:237 ui/theme.slint:209
 msgid "Amber"
 msgstr ""
 
@@ -382,7 +382,7 @@ msgstr ""
 msgid "An Image item holds a PNG picture. Choose a PNG file, or add this one as a File."
 msgstr ""
 
-#: ui/editors.slint:991
+#: ui/editors.slint:1005
 msgid "An answer again, with a transform"
 msgstr ""
 
@@ -422,19 +422,19 @@ msgstr ""
 msgid "Anywhere in Windows"
 msgstr ""
 
-#: ui/settings.slint:539 ui/settings.slint:704 ui/settings.slint:759
+#: ui/settings.slint:542 ui/settings.slint:709 ui/settings.slint:764
 msgid "Appearance"
 msgstr ""
 
-#: ui/settings.slint:906
+#: ui/settings.slint:911
 msgid "Appears when you type"
 msgstr ""
 
-#: ui/settings.slint:836
+#: ui/settings.slint:841
 msgid "Applies at once. Follow Windows takes effect the next time Snipdeck starts."
 msgstr ""
 
-#: ui/editors.slint:2798
+#: ui/editors.slint:2817
 msgid "Apply the new name"
 msgstr ""
 
@@ -450,27 +450,27 @@ msgstr ""
 msgid "Arrow keys resize the panel"
 msgstr ""
 
-#: ui/editors.slint:1916
+#: ui/editors.slint:1935
 msgid "As soon as it is typed"
 msgstr ""
 
-#: ui/editors.slint:989
+#: ui/editors.slint:1003
 msgid "Asks for a date, today if left empty"
 msgstr ""
 
-#: ui/editors.slint:988
+#: ui/editors.slint:1002
 msgid "Asks for a number"
 msgstr ""
 
-#: ui/editors.slint:985
+#: ui/editors.slint:999
 msgid "Asks for a value each time"
 msgstr ""
 
-#: ui/editors.slint:987
+#: ui/editors.slint:1001
 msgid "Asks for text over several lines"
 msgstr ""
 
-#: ui/editors.slint:986
+#: ui/editors.slint:1000
 msgid "Asks you to pick one of the options"
 msgstr ""
 
@@ -482,7 +482,7 @@ msgstr ""
 msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
 msgstr ""
 
-#: ui/settings.slint:1018
+#: ui/settings.slint:1023
 msgid "At the mouse"
 msgstr ""
 
@@ -490,7 +490,7 @@ msgstr ""
 msgid "At the right edge of the screen. It tucks into a thin tab and slides out when the pointer comes to it."
 msgstr ""
 
-#: ui/settings.slint:1018
+#: ui/settings.slint:1023
 msgid "At the text cursor"
 msgstr ""
 
@@ -498,11 +498,11 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: ui/editors.slint:1139
+#: ui/editors.slint:1153
 msgid "Back to editing (Alt+P)"
 msgstr ""
 
-#: ui/command_texts.slint:77 ui/help.slint:125 ui/settings.slint:1812
+#: ui/command_texts.slint:77 ui/help.slint:125 ui/settings.slint:1839
 msgid "Back up now"
 msgstr ""
 
@@ -524,11 +524,11 @@ msgid_plural "Backed up, but {} items could not be included, such as \"{}\". The
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/settings.slint:551 ui/settings.slint:1699
+#: ui/settings.slint:554 ui/settings.slint:1707
 msgid "Backup folder"
 msgstr ""
 
-#: ui/settings.slint:1755
+#: ui/settings.slint:1763
 msgid "Backup of {}, {}"
 msgstr ""
 
@@ -536,11 +536,11 @@ msgstr ""
 msgid "Backups"
 msgstr ""
 
-#: ui/settings.slint:551 ui/settings.slint:704 ui/settings.slint:1635
+#: ui/settings.slint:554 ui/settings.slint:709 ui/settings.slint:1643
 msgid "Backups and your data"
 msgstr ""
 
-#: ui/settings.slint:1877
+#: ui/settings.slint:1904
 msgid "Beeftext export"
 msgstr ""
 
@@ -548,19 +548,19 @@ msgstr ""
 msgid "Before a choice option, it is the one to start on. An empty option is the \"none\" choice."
 msgstr ""
 
-#: ui/settings.slint:1201
+#: ui/settings.slint:1206
 msgid "Below"
 msgstr ""
 
-#: ui/editors.slint:2587 ui/main_window.slint:566 ui/name_texts.slint:6 ui/panel.slint:237 ui/theme.slint:206
+#: ui/editors.slint:2606 ui/main_window.slint:569 ui/name_texts.slint:6 ui/panel.slint:237 ui/theme.slint:206
 msgid "Blue"
 msgstr ""
 
-#: ui/editors.slint:2322 ui/editors.slint:2324
+#: ui/editors.slint:2341 ui/editors.slint:2343
 msgid "Board"
 msgstr ""
 
-#: ui/editors.slint:2535
+#: ui/editors.slint:2554
 msgid "Board name"
 msgstr ""
 
@@ -568,7 +568,7 @@ msgstr ""
 msgid "Board saved"
 msgstr ""
 
-#: ui/main_window.slint:1593 ui/main_window.slint:1618 ui/panel.slint:1783
+#: ui/main_window.slint:1606 ui/main_window.slint:1631 ui/panel.slint:1783
 msgid "Board: {}"
 msgstr ""
 
@@ -576,7 +576,7 @@ msgstr ""
 msgid "Board: {}, list: {}"
 msgstr ""
 
-#: ui/board_manager.slint:167 ui/main_window.slint:3419 ui/panel.slint:3109 ui/panel.slint:3134
+#: ui/board_manager.slint:167 ui/main_window.slint:3435 ui/panel.slint:3109 ui/panel.slint:3134
 msgid "Boards"
 msgstr ""
 
@@ -592,7 +592,7 @@ msgstr ""
 msgid "Bookmark"
 msgstr ""
 
-#: ui/settings.slint:1125
+#: ui/settings.slint:1130
 msgid "Bottom edge"
 msgstr ""
 
@@ -604,7 +604,7 @@ msgstr ""
 msgid "Brightness"
 msgstr ""
 
-#: ui/settings.slint:1854
+#: ui/settings.slint:1881
 msgid "Bring in items from a Snipdeck file or another clipboard manager. You see what will be added before anything is written."
 msgstr ""
 
@@ -616,15 +616,15 @@ msgstr ""
 msgid "Bring your snippets"
 msgstr ""
 
-#: ui/settings.slint:529
+#: ui/settings.slint:532
 msgid "Brings the Panel up beside the app you are working in."
 msgstr ""
 
-#: ui/editors.slint:1500
+#: ui/editors.slint:1515
 msgid "Browse for a file"
 msgstr ""
 
-#: ui/editors.slint:1499
+#: ui/editors.slint:1514
 msgid "Browse…"
 msgstr ""
 
@@ -644,7 +644,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:315 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:190 ui/editors.slint:1963 ui/editors.slint:2393 ui/editors.slint:2919 ui/editors.slint:2938 ui/help.slint:547 ui/main_window.slint:3795 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1369 ui/settings.slint:1403 ui/settings.slint:2043 ui/settings.slint:2117 ui/template_fill.slint:363
+#: ui/board_manager.slint:315 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:190 ui/editors.slint:1982 ui/editors.slint:2412 ui/editors.slint:2938 ui/editors.slint:2957 ui/help.slint:547 ui/main_window.slint:3815 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1375 ui/settings.slint:1409 ui/settings.slint:2070 ui/settings.slint:2144 ui/template_fill.slint:363
 msgid "Cancel"
 msgstr ""
 
@@ -656,11 +656,11 @@ msgstr ""
 msgid "Caps Lock is on."
 msgstr ""
 
-#: ui/editors.slint:1214
+#: ui/editors.slint:1228
 msgid "Captured items keep their kind."
 msgstr ""
 
-#: ui/settings.slint:892
+#: ui/settings.slint:897
 msgid "Cards"
 msgstr ""
 
@@ -672,7 +672,7 @@ msgstr ""
 msgid "Change password"
 msgstr ""
 
-#: ui/editors.slint:1392 ui/editors.slint:1394
+#: ui/editors.slint:1406 ui/editors.slint:1408
 msgid "Change the text"
 msgstr ""
 
@@ -684,11 +684,11 @@ msgstr ""
 msgid "Changed"
 msgstr ""
 
-#: ui/settings.slint:687
+#: ui/settings.slint:692
 msgid "Changes apply at once."
 msgstr ""
 
-#: ui/settings.slint:1508
+#: ui/settings.slint:1515
 msgid "Change…"
 msgstr ""
 
@@ -720,11 +720,11 @@ msgstr ""
 msgid "Checks"
 msgstr ""
 
-#: ui/editors.slint:1395
+#: ui/editors.slint:1409
 msgid "Choose a change"
 msgstr ""
 
-#: ui/editors.slint:983 ui/form_texts.slint:124
+#: ui/editors.slint:997 ui/form_texts.slint:124
 msgid "Choose a file, or cancel."
 msgstr ""
 
@@ -732,19 +732,19 @@ msgstr ""
 msgid "Choose comfortable rows, compact rows or tiles."
 msgstr ""
 
-#: ui/settings.slint:1702
+#: ui/settings.slint:1710
 msgid "Choose folder…"
 msgstr ""
 
-#: ui/editors.slint:1599
+#: ui/editors.slint:1614
 msgid "Choose one to add it where the cursor is. It is filled in when you use the item."
 msgstr ""
 
-#: ui/editors.slint:1797 ui/editors.slint:1798
+#: ui/editors.slint:1816 ui/editors.slint:1817
 msgid "Choose tags"
 msgstr ""
 
-#: ui/settings.slint:1869
+#: ui/settings.slint:1896
 msgid "Choose what to import"
 msgstr ""
 
@@ -752,11 +752,11 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: ui/main_window.slint:1020 ui/main_window.slint:2996 ui/settings.slint:545 ui/settings.slint:1356 ui/settings.slint:1359 ui/settings.slint:1376
+#: ui/main_window.slint:1023 ui/main_window.slint:3009 ui/settings.slint:548 ui/settings.slint:1362 ui/settings.slint:1365 ui/settings.slint:1382
 msgid "Clear Recent"
 msgstr ""
 
-#: ui/main_window.slint:1010
+#: ui/main_window.slint:1013
 msgid "Clear Recent?"
 msgstr ""
 
@@ -764,11 +764,11 @@ msgstr ""
 msgid "Clear a recorded hotkey"
 msgstr ""
 
-#: ui/settings.slint:1407
+#: ui/settings.slint:1413
 msgid "Clear emoji and colours"
 msgstr ""
 
-#: ui/main_window.slint:2363 ui/main_window.slint:3102 ui/main_window.slint:3648
+#: ui/main_window.slint:2376 ui/main_window.slint:3118 ui/main_window.slint:3664
 msgid "Clear filter"
 msgstr ""
 
@@ -776,27 +776,27 @@ msgstr ""
 msgid "Clear list"
 msgstr ""
 
-#: ui/settings.slint:545 ui/settings.slint:1389 ui/settings.slint:1395
+#: ui/settings.slint:548 ui/settings.slint:1395 ui/settings.slint:1401
 msgid "Clear recent emoji and colours"
 msgstr ""
 
-#: ui/components/command-palette.slint:240 ui/help.slint:303 ui/main_window.slint:2056 ui/main_window.slint:3101 ui/panel.slint:2022 ui/panel.slint:2752 ui/picker.slint:555 ui/symbols.slint:196
+#: ui/components/command-palette.slint:243 ui/help.slint:303 ui/main_window.slint:2069 ui/main_window.slint:3117 ui/panel.slint:2022 ui/panel.slint:2752 ui/picker.slint:555 ui/symbols.slint:196
 msgid "Clear search"
 msgstr ""
 
-#: ui/main_window.slint:3249 ui/panel.slint:2842
+#: ui/main_window.slint:3265 ui/panel.slint:2842
 msgid "Clear selection"
 msgstr ""
 
-#: ui/settings.slint:545 ui/settings.slint:1442
+#: ui/settings.slint:548 ui/settings.slint:1448
 msgid "Clear the clipboard after copying a sensitive item"
 msgstr ""
 
-#: ui/settings.slint:1447
+#: ui/settings.slint:1453
 msgid "Clear the clipboard later"
 msgstr ""
 
-#: ui/settings.slint:1446
+#: ui/settings.slint:1452
 msgid "Clear the clipboard sooner"
 msgstr ""
 
@@ -804,7 +804,7 @@ msgstr ""
 msgid "Clear the colour filter to group items"
 msgstr ""
 
-#: ui/settings.slint:697
+#: ui/settings.slint:702
 msgid "Clear the search"
 msgstr ""
 
@@ -812,11 +812,11 @@ msgstr ""
 msgid "Clear the search, then close"
 msgstr ""
 
-#: ui/onboarding.slint:375 ui/settings.slint:739
+#: ui/onboarding.slint:375 ui/settings.slint:744
 msgid "Clear the shortcut for {}"
 msgstr ""
 
-#: ui/settings.slint:1151
+#: ui/settings.slint:1156
 msgid "Click"
 msgstr ""
 
@@ -844,11 +844,11 @@ msgstr ""
 msgid "Click pastes into {} · Shift+click copies"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1042 ui/settings.slint:1046
+#: ui/settings.slint:546 ui/settings.slint:1047 ui/settings.slint:1051
 msgid "Clicking an item"
 msgstr ""
 
-#: ui/settings.slint:539 ui/settings.slint:793 ui/settings.slint:797
+#: ui/settings.slint:542 ui/settings.slint:798 ui/settings.slint:802
 msgid "Clicking an item in the Main window"
 msgstr ""
 
@@ -856,11 +856,11 @@ msgstr ""
 msgid "Clip {}"
 msgstr ""
 
-#: ui/settings.slint:1445
+#: ui/settings.slint:1451
 msgid "Clipboard clear time"
 msgstr ""
 
-#: ui/board_manager.slint:281 ui/components/item-viewer.slint:140 ui/editors.slint:2852 ui/main_window.slint:3748 ui/panel.slint:2060 ui/picker.slint:821 ui/settings.slint:2043 ui/shortcut_texts.slint:119 ui/shortcut_texts.slint:123 ui/template_fill.slint:218
+#: ui/board_manager.slint:281 ui/components/item-viewer.slint:140 ui/editors.slint:2871 ui/main_window.slint:3768 ui/panel.slint:2060 ui/picker.slint:821 ui/settings.slint:2070 ui/shortcut_texts.slint:119 ui/shortcut_texts.slint:123 ui/template_fill.slint:218
 msgid "Close"
 msgstr ""
 
@@ -880,11 +880,11 @@ msgstr ""
 msgid "Close search"
 msgstr ""
 
-#: ui/main_window.slint:1605
+#: ui/main_window.slint:1618
 msgid "Close sidebar (Ctrl+B)"
 msgstr ""
 
-#: ui/editors.slint:1798
+#: ui/editors.slint:1817
 msgid "Close the tag list"
 msgstr ""
 
@@ -892,27 +892,27 @@ msgstr ""
 msgid "Close the window"
 msgstr ""
 
-#: ui/components/item-card.slint:368 ui/editors.slint:928 ui/editors.slint:1194 ui/main_window.slint:1417 ui/main_window.slint:3637 ui/name_texts.slint:30
+#: ui/components/item-card.slint:368 ui/editors.slint:942 ui/editors.slint:1208 ui/main_window.slint:1430 ui/main_window.slint:3653 ui/name_texts.slint:30
 msgid "Code"
 msgstr ""
 
-#: ui/main_window.slint:1605
+#: ui/main_window.slint:1618
 msgid "Collapse sidebar (Ctrl+B)"
 msgstr ""
 
-#: ui/colours.slint:1247 ui/colours.slint:1763 ui/editors.slint:2337 ui/editors.slint:2340 ui/main_window.slint:3156 ui/menu_texts.slint:121 ui/panel.slint:2821
+#: ui/colours.slint:1247 ui/colours.slint:1763 ui/editors.slint:2356 ui/editors.slint:2359 ui/main_window.slint:3172 ui/menu_texts.slint:121 ui/panel.slint:2821
 msgid "Colour"
 msgstr ""
 
-#: ui/editors.slint:1737 ui/editors.slint:1740
+#: ui/editors.slint:1756 ui/editors.slint:1759
 msgid "Colour label"
 msgstr ""
 
-#: ui/main_window.slint:3756
+#: ui/main_window.slint:3776
 msgid "Colour of group “{}”"
 msgstr ""
 
-#: ui/editors.slint:2822 ui/editors.slint:2863
+#: ui/editors.slint:2841 ui/editors.slint:2882
 msgid "Colour of tag {}"
 msgstr ""
 
@@ -920,11 +920,11 @@ msgstr ""
 msgid "Colours"
 msgstr ""
 
-#: ui/settings.slint:784
+#: ui/settings.slint:789
 msgid "Comfortable"
 msgstr ""
 
-#: ui/main_window.slint:2184
+#: ui/main_window.slint:2197
 msgid "Comfortable view"
 msgstr ""
 
@@ -932,11 +932,11 @@ msgstr ""
 msgid "Comma"
 msgstr ""
 
-#: ui/command_texts.slint:94 ui/main_window.slint:2130
+#: ui/command_texts.slint:94 ui/main_window.slint:2143
 msgid "Commands"
 msgstr ""
 
-#: ui/main_window.slint:2132
+#: ui/main_window.slint:2145
 msgid "Commands (Ctrl+K)"
 msgstr ""
 
@@ -952,11 +952,11 @@ msgstr ""
 msgid "Commands…"
 msgstr ""
 
-#: ui/settings.slint:784 ui/settings.slint:892
+#: ui/settings.slint:789 ui/settings.slint:897
 msgid "Compact"
 msgstr ""
 
-#: ui/main_window.slint:2198
+#: ui/main_window.slint:2211
 msgid "Compact view"
 msgstr ""
 
@@ -964,7 +964,7 @@ msgstr ""
 msgid "Complementary"
 msgstr ""
 
-#: ui/components/item-viewer.slint:178 ui/editors.slint:1227 ui/editors.slint:1230
+#: ui/editors.slint:1241 ui/editors.slint:1244
 msgid "Content"
 msgstr ""
 
@@ -980,7 +980,7 @@ msgstr ""
 msgid "Control Enter"
 msgstr ""
 
-#: ui/main_window.slint:3098 ui/main_window.slint:3100
+#: ui/main_window.slint:3114 ui/main_window.slint:3116
 msgid "Control N"
 msgstr ""
 
@@ -1016,11 +1016,11 @@ msgstr ""
 msgid "Copied. {} runs as administrator, so Snipdeck can’t paste into it."
 msgstr ""
 
-#: ui/settings.slint:1327
+#: ui/settings.slint:1333
 msgid "Copies older than this are deleted, even when Recent is off or paused."
 msgstr ""
 
-#: ui/colours.slint:653 ui/colours.slint:1811 ui/components/item-card.slint:958 ui/components/text_field.slint:290 ui/main_window.slint:3440 ui/main_window.slint:3444 ui/menu_texts.slint:190 ui/panel.slint:625 ui/panel.slint:3286 ui/panel.slint:3291 ui/panel.slint:3297 ui/panel.slint:3301 ui/picker.slint:223 ui/picker.slint:790 ui/template_fill.slint:78
+#: ui/colours.slint:653 ui/colours.slint:1811 ui/components/item-card.slint:959 ui/components/text_field.slint:290 ui/main_window.slint:3456 ui/main_window.slint:3460 ui/menu_texts.slint:190 ui/panel.slint:625 ui/panel.slint:3286 ui/panel.slint:3291 ui/panel.slint:3297 ui/panel.slint:3301 ui/picker.slint:223 ui/picker.slint:790 ui/template_fill.slint:78
 msgid "Copy"
 msgstr ""
 
@@ -1032,7 +1032,7 @@ msgstr ""
 msgid "Copy SVG"
 msgstr ""
 
-#: ui/settings.slint:541 ui/settings.slint:965 ui/settings.slint:968
+#: ui/settings.slint:544 ui/settings.slint:970 ui/settings.slint:973
 msgid "Copy a colour picked from the screen"
 msgstr ""
 
@@ -1056,7 +1056,7 @@ msgstr ""
 msgid "Copy diagnostic report"
 msgstr ""
 
-#: ui/colours.slint:1812 ui/settings.slint:1075
+#: ui/colours.slint:1812 ui/settings.slint:1080
 msgid "Copy only"
 msgstr ""
 
@@ -1088,7 +1088,7 @@ msgstr ""
 msgid "Copy {} {}"
 msgstr ""
 
-#: ui/settings.slint:1873
+#: ui/settings.slint:1900
 msgid "CopyQ export"
 msgstr ""
 
@@ -1352,7 +1352,7 @@ msgstr ""
 msgid "Create “{}”"
 msgstr ""
 
-#: ui/components/detail-pane.slint:233 ui/editors.slint:2373 ui/main_window.slint:1406 ui/main_window.slint:3608
+#: ui/components/detail-pane.slint:233 ui/editors.slint:2392 ui/main_window.slint:1419 ui/main_window.slint:3624
 msgid "Created"
 msgstr ""
 
@@ -1392,11 +1392,11 @@ msgstr ""
 msgid "Daily"
 msgstr ""
 
-#: ui/settings.slint:551 ui/settings.slint:1657 ui/settings.slint:1660
+#: ui/settings.slint:554 ui/settings.slint:1665 ui/settings.slint:1668
 msgid "Daily backups to keep"
 msgstr ""
 
-#: ui/settings.slint:770
+#: ui/settings.slint:775
 msgid "Dark"
 msgstr ""
 
@@ -1404,23 +1404,23 @@ msgstr ""
 msgid "Data folder"
 msgstr ""
 
-#: ui/editors.slint:994
+#: ui/editors.slint:1008
 msgid "Date and time in a format you choose"
 msgstr ""
 
-#: ui/editors.slint:644
+#: ui/editors.slint:653
 msgid "Dates are today’s; a field you fill in when you use the item shows its name or default."
 msgstr ""
 
-#: ui/settings.slint:1329
+#: ui/settings.slint:1335
 msgid "Days a copy stays in Recent"
 msgstr ""
 
-#: ui/settings.slint:551 ui/settings.slint:1674 ui/settings.slint:1677
+#: ui/settings.slint:554 ui/settings.slint:1682 ui/settings.slint:1685
 msgid "Days in the Trash"
 msgstr ""
 
-#: ui/colours.slint:1772 ui/name_texts.slint:50
+#: ui/colours.slint:1772 ui/name_texts.slint:50 ui/settings.slint:1814
 msgid "Delete"
 msgstr ""
 
@@ -1428,7 +1428,7 @@ msgstr ""
 msgid "Delete a group and its items"
 msgstr ""
 
-#: ui/board_manager.slint:319 ui/editors.slint:2538
+#: ui/board_manager.slint:319 ui/editors.slint:2557
 msgid "Delete board"
 msgstr ""
 
@@ -1440,15 +1440,15 @@ msgstr ""
 msgid "Delete board {}?"
 msgstr ""
 
-#: ui/main_window.slint:1020
+#: ui/main_window.slint:1023 ui/settings.slint:1814
 msgid "Delete for good"
 msgstr ""
 
-#: ui/main_window.slint:1011
+#: ui/main_window.slint:1014
 msgid "Delete for good?"
 msgstr ""
 
-#: ui/main_window.slint:1229 ui/main_window.slint:3241
+#: ui/main_window.slint:1232 ui/main_window.slint:3257
 msgid "Delete for good…"
 msgstr ""
 
@@ -1460,11 +1460,11 @@ msgstr ""
 msgid "Delete group"
 msgstr ""
 
-#: ui/editors.slint:2477 ui/main_window.slint:963 ui/main_window.slint:1017 ui/panel.slint:331
+#: ui/editors.slint:2496 ui/main_window.slint:966 ui/main_window.slint:1020 ui/panel.slint:331
 msgid "Delete list"
 msgstr ""
 
-#: ui/main_window.slint:1007
+#: ui/main_window.slint:1010
 msgid "Delete list {}?"
 msgstr ""
 
@@ -1476,7 +1476,7 @@ msgstr ""
 msgid "Delete tag"
 msgstr ""
 
-#: ui/editors.slint:2831
+#: ui/editors.slint:2850
 msgid "Delete tag {}"
 msgstr ""
 
@@ -1484,11 +1484,15 @@ msgstr ""
 msgid "Delete tag “{}”?"
 msgstr ""
 
-#: ui/main_window.slint:966
+#: ui/main_window.slint:969
 msgid "Delete tag…"
 msgstr ""
 
-#: ui/settings.slint:1280
+#: ui/settings.slint:1817
+msgid "Delete the backup of {}"
+msgstr ""
+
+#: ui/settings.slint:1286
 msgid "Delete what Recent has kept?"
 msgstr ""
 
@@ -1504,11 +1508,11 @@ msgstr ""
 msgid "Deleted for good"
 msgstr ""
 
-#: ui/settings.slint:1675
+#: ui/settings.slint:1683
 msgid "Deleted items can be restored until then, and are removed after."
 msgstr ""
 
-#: ui/main_window.slint:3094
+#: ui/main_window.slint:3110
 msgid "Deleted items stay here for {} days before they are removed."
 msgstr ""
 
@@ -1520,15 +1524,15 @@ msgstr ""
 msgid "Deleted the tag “{}”"
 msgstr ""
 
-#: ui/settings.slint:2062
+#: ui/settings.slint:2089
 msgid "Deletes every board, list, item and backup on this PC. This cannot be undone."
 msgstr ""
 
-#: ui/settings.slint:1357
+#: ui/settings.slint:1363
 msgid "Deletes everything in Recent now."
 msgstr ""
 
-#: ui/main_window.slint:3572
+#: ui/main_window.slint:3588
 msgid "Detail pane"
 msgstr ""
 
@@ -1536,11 +1540,11 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-#: ui/editors.slint:1986 ui/editors.slint:2415
+#: ui/editors.slint:2005 ui/editors.slint:2434
 msgid "Discard"
 msgstr ""
 
-#: ui/editors.slint:1976 ui/editors.slint:2405
+#: ui/editors.slint:1995 ui/editors.slint:2424
 msgid "Discard your changes?"
 msgstr ""
 
@@ -1548,15 +1552,15 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: ui/settings.slint:1872
+#: ui/settings.slint:1899
 msgid "Ditto"
 msgstr ""
 
-#: ui/settings.slint:1061
+#: ui/settings.slint:1066
 msgid "Do nothing"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1120 ui/settings.slint:1124
+#: ui/settings.slint:546 ui/settings.slint:1125 ui/settings.slint:1129
 msgid "Dock to"
 msgstr ""
 
@@ -1580,7 +1584,7 @@ msgstr ""
 msgid "Dock to the top edge"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1134 ui/settings.slint:1137
+#: ui/settings.slint:546 ui/settings.slint:1139 ui/settings.slint:1142
 msgid "Docked Panel uses the full edge"
 msgstr ""
 
@@ -1588,15 +1592,15 @@ msgstr ""
 msgid "Docked to the right"
 msgstr ""
 
-#: ui/components/feedback.slint:147 ui/editors.slint:1797 ui/panel.slint:1962 ui/panel.slint:1992
+#: ui/components/feedback.slint:147 ui/editors.slint:1816 ui/panel.slint:1962 ui/panel.slint:1992
 msgid "Done"
 msgstr ""
 
-#: ui/settings.slint:798 ui/settings.slint:1047
+#: ui/settings.slint:803 ui/settings.slint:1052
 msgid "Double click uses it"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:999 ui/settings.slint:1002
+#: ui/settings.slint:546 ui/settings.slint:1004 ui/settings.slint:1007
 msgid "Double-click opens the Main window"
 msgstr ""
 
@@ -1628,11 +1632,11 @@ msgstr ""
 msgid "Duplicated"
 msgstr ""
 
-#: ui/components/item-card.slint:947 ui/toast_texts.slint:135
+#: ui/components/item-card.slint:948 ui/toast_texts.slint:135
 msgid "Edit"
 msgstr ""
 
-#: ui/editors.slint:2492
+#: ui/editors.slint:2511
 msgid "Edit board"
 msgstr ""
 
@@ -1640,15 +1644,15 @@ msgstr ""
 msgid "Edit board {}"
 msgstr ""
 
-#: ui/editors.slint:680
+#: ui/editors.slint:689
 msgid "Edit item"
 msgstr ""
 
-#: ui/editors.slint:2426
+#: ui/editors.slint:2445
 msgid "Edit list"
 msgstr ""
 
-#: ui/main_window.slint:961 ui/panel.slint:330
+#: ui/main_window.slint:964 ui/panel.slint:330
 msgid "Edit list…"
 msgstr ""
 
@@ -1688,15 +1692,15 @@ msgstr ""
 msgid "Emoji, kaomoji and icons live in the Panel’s Symbols tab."
 msgstr ""
 
-#: ui/command_texts.slint:78 ui/main_window.slint:1019
+#: ui/command_texts.slint:78 ui/main_window.slint:1022
 msgid "Empty Trash"
 msgstr ""
 
-#: ui/main_window.slint:968 ui/main_window.slint:2295
+#: ui/main_window.slint:971 ui/main_window.slint:2308
 msgid "Empty Trash…"
 msgstr ""
 
-#: ui/main_window.slint:1009
+#: ui/main_window.slint:1012
 msgid "Empty the Trash?"
 msgstr ""
 
@@ -1708,7 +1712,7 @@ msgstr ""
 msgid "End stack"
 msgstr ""
 
-#: ui/name_texts.slint:49 ui/picker.slint:784 ui/settings.slint:543 ui/settings.slint:1070 ui/settings.slint:1074
+#: ui/name_texts.slint:49 ui/picker.slint:784 ui/settings.slint:546 ui/settings.slint:1075 ui/settings.slint:1079
 msgid "Enter"
 msgstr ""
 
@@ -1736,15 +1740,15 @@ msgstr ""
 msgid "Envelope"
 msgstr ""
 
-#: ui/settings.slint:2124
+#: ui/settings.slint:2151
 msgid "Erase everything"
 msgstr ""
 
-#: ui/settings.slint:551 ui/settings.slint:2061 ui/settings.slint:2078
+#: ui/settings.slint:554 ui/settings.slint:2088 ui/settings.slint:2105
 msgid "Erase library"
 msgstr ""
 
-#: ui/settings.slint:2064
+#: ui/settings.slint:2091
 msgid "Erase library…"
 msgstr ""
 
@@ -1756,11 +1760,11 @@ msgstr ""
 msgid "Escape"
 msgstr ""
 
-#: ui/settings.slint:1875
+#: ui/settings.slint:1902
 msgid "Espanso (folder)"
 msgstr ""
 
-#: ui/settings.slint:1876
+#: ui/settings.slint:1903
 msgid "Espanso (single .yml file)"
 msgstr ""
 
@@ -1772,7 +1776,7 @@ msgstr ""
 msgid "Every command, one search away"
 msgstr ""
 
-#: ui/editors.slint:2915
+#: ui/editors.slint:2934
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr ""
 
@@ -1780,11 +1784,11 @@ msgstr ""
 msgid "Everything checks out."
 msgstr ""
 
-#: ui/main_window.slint:1014
+#: ui/main_window.slint:1017
 msgid "Everything in the Trash is deleted for good. This can't be undone."
 msgstr ""
 
-#: ui/settings.slint:2080
+#: ui/settings.slint:2107
 msgid "Everything in your library goes: boards, lists, items, images, drafts and backups. Export first if you want a copy. Your settings stay. Deleted files may still be recoverable with disk tools unless your disk is encrypted."
 msgstr ""
 
@@ -1792,23 +1796,23 @@ msgstr ""
 msgid "Everything lives in your library. You can add a first snippet in a minute:"
 msgstr ""
 
-#: ui/editors.slint:1634
+#: ui/editors.slint:1649
 msgid "Examples"
 msgstr ""
 
-#: ui/settings.slint:549 ui/settings.slint:1605 ui/settings.slint:1608
+#: ui/settings.slint:552 ui/settings.slint:1612 ui/settings.slint:1616
 msgid "Expand abbreviations as I type"
 msgstr ""
 
-#: ui/main_window.slint:1605
+#: ui/main_window.slint:1618
 msgid "Expand sidebar (Ctrl+B)"
 msgstr ""
 
-#: ui/main_window.slint:962
+#: ui/main_window.slint:965
 msgid "Export as text"
 msgstr ""
 
-#: ui/command_texts.slint:76 ui/settings.slint:551 ui/settings.slint:1840 ui/settings.slint:1843
+#: ui/command_texts.slint:76 ui/settings.slint:554 ui/settings.slint:1867 ui/settings.slint:1870
 msgid "Export library"
 msgstr ""
 
@@ -1824,7 +1828,7 @@ msgstr ""
 msgid "Fields"
 msgstr ""
 
-#: ui/components/item-card.slint:372 ui/editors.slint:928 ui/editors.slint:1194 ui/editors.slint:1212 ui/editors.slint:1478 ui/editors.slint:1486 ui/main_window.slint:1420 ui/main_window.slint:3640
+#: ui/components/item-card.slint:372 ui/editors.slint:942 ui/editors.slint:1208 ui/editors.slint:1226 ui/editors.slint:1493 ui/editors.slint:1501 ui/main_window.slint:1433 ui/main_window.slint:3656
 msgid "File"
 msgstr ""
 
@@ -1844,11 +1848,11 @@ msgstr ""
 msgid "Fill in the blanks"
 msgstr ""
 
-#: ui/main_window.slint:2271 ui/main_window.slint:3650
+#: ui/main_window.slint:2284 ui/main_window.slint:3666
 msgid "Filter"
 msgstr ""
 
-#: ui/main_window.slint:2271
+#: ui/main_window.slint:2284
 msgid "Filter ({})"
 msgstr ""
 
@@ -1856,23 +1860,23 @@ msgstr ""
 msgid "Filter as you type"
 msgstr ""
 
-#: ui/main_window.slint:2307
+#: ui/main_window.slint:2320
 msgid "Filter by colour label"
 msgstr ""
 
-#: ui/main_window.slint:3686
+#: ui/main_window.slint:3706
 msgid "Filter by tags"
 msgstr ""
 
-#: ui/main_window.slint:2272
+#: ui/main_window.slint:2285
 msgid "Filter the items"
 msgstr ""
 
-#: ui/editors.slint:1409 ui/editors.slint:1411
+#: ui/editors.slint:1423 ui/editors.slint:1425
 msgid "Find"
 msgstr ""
 
-#: ui/editors.slint:1364
+#: ui/editors.slint:1378
 msgid "Find and replace, change the text, font, line numbers"
 msgstr ""
 
@@ -1884,7 +1888,7 @@ msgstr ""
 msgid "First word"
 msgstr ""
 
-#: ui/main_window.slint:3353
+#: ui/main_window.slint:3369
 msgid "First {} matches in {}"
 msgstr ""
 
@@ -1900,7 +1904,7 @@ msgstr ""
 msgid "Flags"
 msgstr ""
 
-#: ui/onboarding.slint:404 ui/settings.slint:1125
+#: ui/onboarding.slint:404 ui/settings.slint:1130
 msgid "Floating"
 msgstr ""
 
@@ -1916,11 +1920,11 @@ msgstr ""
 msgid "Folder"
 msgstr ""
 
-#: ui/settings.slint:1874
+#: ui/settings.slint:1901
 msgid "Folder of .txt and .md files"
 msgstr ""
 
-#: ui/settings.slint:562
+#: ui/settings.slint:567
 msgid "Follow Windows"
 msgstr ""
 
@@ -1928,19 +1932,19 @@ msgstr ""
 msgid "Food & Drink"
 msgstr ""
 
-#: ui/editors.slint:1903
+#: ui/editors.slint:1922
 msgid "For example ;sig"
 msgstr ""
 
-#: ui/editors.slint:2475
+#: ui/editors.slint:2494
 msgid "For example, Email replies"
 msgstr ""
 
-#: ui/editors.slint:2536
+#: ui/editors.slint:2555
 msgid "For example, Work"
 msgstr ""
 
-#: ui/settings.slint:1390
+#: ui/settings.slint:1396
 msgid "Forgets the emoji, symbols and colours you used lately. Searches are never kept, so there is nothing else to clear."
 msgstr ""
 
@@ -1952,7 +1956,7 @@ msgstr ""
 msgid "Formats"
 msgstr ""
 
-#: ui/components/item-card.slint:501 ui/components/item-card.slint:553 ui/components/item-card.slint:1035
+#: ui/components/item-card.slint:501 ui/components/item-card.slint:553 ui/components/item-card.slint:1036
 msgid "Formatted"
 msgstr ""
 
@@ -1976,15 +1980,15 @@ msgstr ""
 msgid "Give it a name."
 msgstr ""
 
-#: ui/editors.slint:2537
+#: ui/editors.slint:2556
 msgid "Give the board a name."
 msgstr ""
 
-#: ui/editors.slint:2476
+#: ui/editors.slint:2495
 msgid "Give the list a name."
 msgstr ""
 
-#: ui/settings.slint:1097
+#: ui/settings.slint:1102
 msgid "Gives the Panel a taskbar button and an Alt+Tab entry while it is on screen. Pasting still goes to the app you were in before. Off keeps it out of both; the tray icon and the Panel shortcut still bring it back."
 msgstr ""
 
@@ -2024,7 +2028,7 @@ msgstr ""
 msgid "Grab text as you go"
 msgstr ""
 
-#: ui/editors.slint:2587 ui/main_window.slint:566 ui/name_texts.slint:8 ui/panel.slint:237 ui/theme.slint:208
+#: ui/editors.slint:2606 ui/main_window.slint:569 ui/name_texts.slint:8 ui/panel.slint:237 ui/theme.slint:208
 msgid "Green"
 msgstr ""
 
@@ -2032,7 +2036,7 @@ msgstr ""
 msgid "Group"
 msgstr ""
 
-#: ui/main_window.slint:3764
+#: ui/main_window.slint:3784
 msgid "Group colour"
 msgstr ""
 
@@ -2040,7 +2044,7 @@ msgstr ""
 msgid "Group colour…"
 msgstr ""
 
-#: ui/main_window.slint:2699 ui/panel.slint:2325
+#: ui/main_window.slint:2712 ui/panel.slint:2325
 msgid "Group name"
 msgstr ""
 
@@ -2084,7 +2088,7 @@ msgstr ""
 msgid "Handy for forms you fill field by field."
 msgstr ""
 
-#: ui/main_window.slint:1421 ui/main_window.slint:3642
+#: ui/main_window.slint:1434 ui/main_window.slint:3658
 msgid "Has a trigger"
 msgstr ""
 
@@ -2096,7 +2100,7 @@ msgstr ""
 msgid "Heart"
 msgstr ""
 
-#: ui/help.slint:41 ui/main_window.slint:1907 ui/main_window.slint:1928 ui/main_window.slint:1953 ui/main_window.slint:3527 ui/menu_texts.slint:142 ui/settings.slint:2163
+#: ui/help.slint:41 ui/main_window.slint:1920 ui/main_window.slint:1941 ui/main_window.slint:1966 ui/main_window.slint:3543 ui/menu_texts.slint:142 ui/settings.slint:2190
 msgid "Help"
 msgstr ""
 
@@ -2108,19 +2112,23 @@ msgstr ""
 msgid "Help sections"
 msgstr ""
 
-#: ui/editors.slint:973
+#: ui/components/form.slint:252
+msgid "Help: {}"
+msgstr ""
+
+#: ui/editors.slint:987
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr ""
 
-#: ui/components/item-viewer.slint:145 ui/editors.slint:592 ui/editors.slint:618 ui/main_window.slint:249 ui/panel.slint:2394 ui/picker.slint:670
+#: ui/components/item-viewer.slint:145 ui/editors.slint:601 ui/editors.slint:627 ui/main_window.slint:249 ui/panel.slint:2394 ui/picker.slint:670
 msgid "Hidden. Hold Space to reveal."
 msgstr ""
 
-#: ui/command_texts.slint:65 ui/main_window.slint:2077 ui/main_window.slint:3525
+#: ui/command_texts.slint:65 ui/main_window.slint:2090 ui/main_window.slint:3541
 msgid "Hide Panel"
 msgstr ""
 
-#: ui/main_window.slint:2077
+#: ui/main_window.slint:2090
 msgid "Hide Panel ({})"
 msgstr ""
 
@@ -2128,23 +2136,23 @@ msgstr ""
 msgid "Hide password"
 msgstr ""
 
-#: ui/settings.slint:1033 ui/shortcut_texts.slint:91
+#: ui/settings.slint:1038 ui/shortcut_texts.slint:91
 msgid "Hide the Panel"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1084 ui/settings.slint:1087
+#: ui/settings.slint:546 ui/settings.slint:1089 ui/settings.slint:1092
 msgid "Hide the Panel when it loses focus"
 msgstr ""
 
-#: ui/editors.slint:1649
+#: ui/editors.slint:1666
 msgid "Hide the text changes"
 msgstr ""
 
-#: ui/editors.slint:1366
+#: ui/editors.slint:1380
 msgid "Hide the text tools"
 msgstr ""
 
-#: ui/editors.slint:1701
+#: ui/editors.slint:1720
 msgid "Hide title, colour, tags, trigger and privacy"
 msgstr ""
 
@@ -2156,7 +2164,7 @@ msgstr ""
 msgid "Hold Space"
 msgstr ""
 
-#: ui/components/item-card.slint:986
+#: ui/components/item-card.slint:987
 msgid "Hold to reveal"
 msgstr ""
 
@@ -2168,35 +2176,35 @@ msgstr ""
 msgid "House"
 msgstr ""
 
-#: ui/settings.slint:1151
+#: ui/settings.slint:1156
 msgid "Hover"
 msgstr ""
 
-#: ui/settings.slint:1151
+#: ui/settings.slint:1156
 msgid "Hover and click"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1160 ui/settings.slint:1163
+#: ui/settings.slint:546 ui/settings.slint:1165 ui/settings.slint:1168
 msgid "Hover delay"
 msgstr ""
 
-#: ui/settings.slint:1161
+#: ui/settings.slint:1166
 msgid "How long the pointer rests on the tab before the Panel opens, from 0 to {} milliseconds."
 msgstr ""
 
-#: ui/settings.slint:1179
+#: ui/settings.slint:1184
 msgid "How long the pointer stays off the open Panel before it tucks away, from 0 to {} milliseconds."
 msgstr ""
 
-#: ui/settings.slint:780
+#: ui/settings.slint:785
 msgid "How tall the item rows are in the Main window lists. Compact shows one line per item."
 msgstr ""
 
-#: ui/settings.slint:888
+#: ui/settings.slint:893
 msgid "How the Panel lists your items: one per row, two per row as cards, or tight rows. A search shows rows in every layout."
 msgstr ""
 
-#: ui/settings.slint:870
+#: ui/settings.slint:875
 msgid "How wide the Panel opens, from {} to {} pixels."
 msgstr ""
 
@@ -2212,7 +2220,7 @@ msgstr ""
 msgid "Hue {} degrees, saturation {} percent, brightness {} percent"
 msgstr ""
 
-#: ui/editors.slint:2354 ui/editors.slint:2356 ui/symbols.slint:444
+#: ui/editors.slint:2373 ui/editors.slint:2375 ui/symbols.slint:444
 msgid "Icon"
 msgstr ""
 
@@ -2228,15 +2236,15 @@ msgstr ""
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
 msgstr ""
 
-#: ui/editors.slint:1931
+#: ui/editors.slint:1950
 msgid "Ignore case"
 msgstr ""
 
-#: ui/editors.slint:1931
+#: ui/editors.slint:1950
 msgid "Ignore case and follow what I typed"
 msgstr ""
 
-#: ui/components/detail-pane.slint:97 ui/components/item-card.slint:371 ui/editors.slint:928 ui/editors.slint:1194 ui/editors.slint:1212 ui/main_window.slint:1419 ui/main_window.slint:3639
+#: ui/components/detail-pane.slint:97 ui/components/item-card.slint:371 ui/editors.slint:942 ui/editors.slint:1208 ui/editors.slint:1226 ui/main_window.slint:1432 ui/main_window.slint:3655
 msgid "Image"
 msgstr ""
 
@@ -2244,7 +2252,7 @@ msgstr ""
 msgid "Images can’t be pasted here. Save the picture as a PNG and add it as an Image item."
 msgstr ""
 
-#: ui/settings.slint:385 ui/settings.slint:551 ui/settings.slint:1853
+#: ui/settings.slint:385 ui/settings.slint:554 ui/settings.slint:1880
 msgid "Import"
 msgstr ""
 
@@ -2256,11 +2264,11 @@ msgstr ""
 msgid "Import from {}"
 msgstr ""
 
-#: ui/settings.slint:1884 ui/settings.slint:1900
+#: ui/settings.slint:1911 ui/settings.slint:1927
 msgid "Import from: {}"
 msgstr ""
 
-#: ui/settings.slint:1859
+#: ui/settings.slint:1886
 msgid "Import into your library, see a preview first"
 msgstr ""
 
@@ -2274,7 +2282,7 @@ msgid_plural "Imported {} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/main_window.slint:3108 ui/settings.slint:1856
+#: ui/main_window.slint:3124 ui/settings.slint:1883
 msgid "Import…"
 msgstr ""
 
@@ -2282,15 +2290,19 @@ msgstr ""
 msgid "Include"
 msgstr ""
 
+#: ui/editors.slint:180
+msgid "Insert"
+msgstr ""
+
 #: ui/shortcut_texts.slint:26
 msgid "Insert the suggested item (Windows only)"
 msgstr ""
 
-#: ui/editors.slint:200
+#: ui/editors.slint:181 ui/editors.slint:209
 msgid "Insert {}"
 msgstr ""
 
-#: ui/settings.slint:1987 ui/settings.slint:1994
+#: ui/settings.slint:2014 ui/settings.slint:2021
 msgid "Install these triggers"
 msgstr ""
 
@@ -2306,11 +2318,11 @@ msgid_plural "It is removed from {n} items. The items stay."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/main_window.slint:3493 ui/panel.slint:3246
+#: ui/main_window.slint:3509 ui/panel.slint:3246
 msgid "Item actions"
 msgstr ""
 
-#: ui/main_window.slint:2409
+#: ui/main_window.slint:2422
 msgid "Item list"
 msgstr ""
 
@@ -2322,15 +2334,15 @@ msgstr ""
 msgid "Item unpinned"
 msgstr ""
 
-#: ui/main_window.slint:2645 ui/main_window.slint:2822 ui/panel.slint:2220
+#: ui/main_window.slint:2658 ui/main_window.slint:2835 ui/panel.slint:2220
 msgid "Items"
 msgstr ""
 
-#: ui/main_window.slint:3285
+#: ui/main_window.slint:3301
 msgid "Items are removed after {} days."
 msgstr ""
 
-#: ui/main_window.slint:3646
+#: ui/main_window.slint:3662
 msgid "Items need every chosen tag"
 msgstr ""
 
@@ -2338,11 +2350,11 @@ msgstr ""
 msgid "Items you paste show up here."
 msgstr ""
 
-#: ui/main_window.slint:1012
+#: ui/main_window.slint:1015
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr ""
 
-#: ui/main_window.slint:1012
+#: ui/main_window.slint:1015
 msgid "Its items move to another list on this board. You can undo it."
 msgstr ""
 
@@ -2358,7 +2370,7 @@ msgstr ""
 msgid "JSON string"
 msgstr ""
 
-#: ui/settings.slint:702 ui/settings.slint:703
+#: ui/settings.slint:707 ui/settings.slint:708
 msgid "Jump to a section"
 msgstr ""
 
@@ -2378,35 +2390,35 @@ msgstr ""
 msgid "Keep Panel open: on"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1108 ui/settings.slint:1111
+#: ui/settings.slint:546 ui/settings.slint:1113 ui/settings.slint:1116
 msgid "Keep Panel visible during screenshots"
 msgstr ""
 
-#: ui/settings.slint:1303
+#: ui/settings.slint:1309
 msgid "Keep Recent on"
 msgstr ""
 
-#: ui/settings.slint:1330
+#: ui/settings.slint:1336
 msgid "Keep copies for fewer days"
 msgstr ""
 
-#: ui/settings.slint:1331
+#: ui/settings.slint:1337
 msgid "Keep copies for more days"
 msgstr ""
 
-#: ui/settings.slint:545 ui/settings.slint:1344 ui/settings.slint:1347
+#: ui/settings.slint:548 ui/settings.slint:1350 ui/settings.slint:1353
 msgid "Keep copies from unknown sources"
 msgstr ""
 
-#: ui/settings.slint:1678
+#: ui/settings.slint:1686
 msgid "Keep deleted items for fewer days"
 msgstr ""
 
-#: ui/settings.slint:1679
+#: ui/settings.slint:1687
 msgid "Keep deleted items for more days"
 msgstr ""
 
-#: ui/editors.slint:1982 ui/editors.slint:2002 ui/editors.slint:2411
+#: ui/editors.slint:2001 ui/editors.slint:2021 ui/editors.slint:2430
 msgid "Keep editing"
 msgstr ""
 
@@ -2414,23 +2426,23 @@ msgstr ""
 msgid "Keep favourites in reach"
 msgstr ""
 
-#: ui/settings.slint:1661
+#: ui/settings.slint:1669
 msgid "Keep fewer backups"
 msgstr ""
 
-#: ui/settings.slint:1313
+#: ui/settings.slint:1319
 msgid "Keep fewer copies"
 msgstr ""
 
-#: ui/settings.slint:1662
+#: ui/settings.slint:1670
 msgid "Keep more backups"
 msgstr ""
 
-#: ui/settings.slint:1314
+#: ui/settings.slint:1320
 msgid "Keep more copies"
 msgstr ""
 
-#: ui/onboarding.slint:432 ui/onboarding.slint:435 ui/settings.slint:543 ui/settings.slint:1239 ui/settings.slint:1242
+#: ui/onboarding.slint:432 ui/onboarding.slint:435 ui/settings.slint:546 ui/settings.slint:1245 ui/settings.slint:1248
 msgid "Keep running in the tray when the window closes"
 msgstr ""
 
@@ -2438,11 +2450,11 @@ msgstr ""
 msgid "Keep secrets secret"
 msgstr ""
 
-#: ui/settings.slint:1033
+#: ui/settings.slint:1038
 msgid "Keep the Panel open"
 msgstr ""
 
-#: ui/settings.slint:545 ui/settings.slint:1259 ui/settings.slint:1262
+#: ui/settings.slint:548 ui/settings.slint:1265 ui/settings.slint:1268
 msgid "Keep what you copy in Recent"
 msgstr ""
 
@@ -2450,15 +2462,15 @@ msgstr ""
 msgid "Keep what you copy in Recent?"
 msgstr ""
 
-#: ui/settings.slint:1260
+#: ui/settings.slint:1266
 msgid "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
 msgstr ""
 
-#: ui/command_texts.slint:31 ui/main_window.slint:3520 ui/menu_texts.slint:133 ui/shortcut_texts.slint:34 ui/shortcut_texts.slint:92
+#: ui/command_texts.slint:31 ui/main_window.slint:3536 ui/menu_texts.slint:133 ui/shortcut_texts.slint:34 ui/shortcut_texts.slint:92
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/components/quick-add.slint:169 ui/editors.slint:1191 ui/editors.slint:1193
+#: ui/components/quick-add.slint:169 ui/editors.slint:1205 ui/editors.slint:1207
 msgid "Kind"
 msgstr ""
 
@@ -2466,15 +2478,15 @@ msgstr ""
 msgid "Kinds of symbols"
 msgstr ""
 
-#: ui/settings.slint:539 ui/settings.slint:835 ui/settings.slint:839
+#: ui/settings.slint:542 ui/settings.slint:840 ui/settings.slint:844
 msgid "Language"
 msgstr ""
 
-#: ui/settings.slint:1745
+#: ui/settings.slint:1753
 msgid "Last backup: {}"
 msgstr ""
 
-#: ui/settings.slint:1746
+#: ui/settings.slint:1754
 msgid "Last backup: {}, {}, {} item"
 msgid_plural "Last backup: {}, {}, {} items"
 msgstr[0] ""
@@ -2488,19 +2500,19 @@ msgstr ""
 msgid "Last word"
 msgstr ""
 
-#: ui/settings.slint:541 ui/settings.slint:887 ui/settings.slint:891
+#: ui/settings.slint:544 ui/settings.slint:892 ui/settings.slint:896
 msgid "Layout"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1178 ui/settings.slint:1181
+#: ui/settings.slint:546 ui/settings.slint:1183 ui/settings.slint:1186
 msgid "Leave delay"
 msgstr ""
 
-#: ui/settings.slint:1201
+#: ui/settings.slint:1206
 msgid "Left"
 msgstr ""
 
-#: ui/settings.slint:1125
+#: ui/settings.slint:1130
 msgid "Left edge"
 msgstr ""
 
@@ -2512,11 +2524,11 @@ msgstr ""
 msgid "Left, Right, Enter or Space on a group header"
 msgstr ""
 
-#: ui/settings.slint:1165
+#: ui/settings.slint:1170
 msgid "Lengthen the hover delay"
 msgstr ""
 
-#: ui/settings.slint:1183
+#: ui/settings.slint:1188
 msgid "Lengthen the leave delay"
 msgstr ""
 
@@ -2536,7 +2548,7 @@ msgstr ""
 msgid "Library unlocked"
 msgstr ""
 
-#: ui/settings.slint:770
+#: ui/settings.slint:775
 msgid "Light"
 msgstr ""
 
@@ -2548,15 +2560,15 @@ msgstr ""
 msgid "Light, dark or follow Windows."
 msgstr ""
 
-#: ui/editors.slint:1384
+#: ui/editors.slint:1398
 msgid "Line numbers"
 msgstr ""
 
-#: ui/editors.slint:1385
+#: ui/editors.slint:1399
 msgid "Lines stop wrapping, so a number is one line."
 msgstr ""
 
-#: ui/components/item-card.slint:369 ui/components/quick-add.slint:167 ui/editors.slint:928 ui/editors.slint:1194 ui/editors.slint:1227 ui/editors.slint:1230 ui/main_window.slint:1418 ui/main_window.slint:3638
+#: ui/components/item-card.slint:369 ui/components/quick-add.slint:167 ui/editors.slint:942 ui/editors.slint:1208 ui/editors.slint:1241 ui/editors.slint:1244 ui/main_window.slint:1431 ui/main_window.slint:3654
 msgid "Link"
 msgstr ""
 
@@ -2564,7 +2576,7 @@ msgstr ""
 msgid "Links"
 msgstr ""
 
-#: ui/components/detail-pane.slint:217 ui/editors.slint:1678 ui/editors.slint:1680 ui/settings.slint:892
+#: ui/components/detail-pane.slint:217 ui/editors.slint:1697 ui/editors.slint:1699 ui/settings.slint:897
 msgid "List"
 msgstr ""
 
@@ -2576,7 +2588,7 @@ msgstr ""
 msgid "List added"
 msgstr ""
 
-#: ui/editors.slint:2474
+#: ui/editors.slint:2493
 msgid "List name"
 msgstr ""
 
@@ -2584,7 +2596,7 @@ msgstr ""
 msgid "List saved"
 msgstr ""
 
-#: ui/main_window.slint:1761 ui/panel.slint:2165 ui/panel.slint:3135 ui/settings.slint:541 ui/settings.slint:915 ui/settings.slint:919
+#: ui/main_window.slint:1774 ui/panel.slint:2165 ui/panel.slint:3135 ui/settings.slint:544 ui/settings.slint:920 ui/settings.slint:924
 msgid "Lists"
 msgstr ""
 
@@ -2600,39 +2612,39 @@ msgstr ""
 msgid "Lock Snipdeck"
 msgstr ""
 
-#: ui/settings.slint:545 ui/settings.slint:1460
+#: ui/settings.slint:548 ui/settings.slint:1466
 msgid "Lock after"
 msgstr ""
 
-#: ui/settings.slint:1465
+#: ui/settings.slint:1471
 msgid "Lock later"
 msgstr ""
 
-#: ui/settings.slint:1464
+#: ui/settings.slint:1470
 msgid "Lock sooner"
 msgstr ""
 
-#: ui/settings.slint:1552
+#: ui/settings.slint:1559
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
 msgstr ""
 
-#: ui/editors.slint:608
+#: ui/editors.slint:617
 msgid "Main list"
 msgstr ""
 
-#: ui/settings.slint:539 ui/settings.slint:779 ui/settings.slint:783
+#: ui/settings.slint:542 ui/settings.slint:784 ui/settings.slint:788
 msgid "Main list density"
 msgstr ""
 
-#: ui/command_texts.slint:35 ui/main_window.slint:3566
+#: ui/command_texts.slint:35 ui/main_window.slint:3582
 msgid "Main list density: Comfortable"
 msgstr ""
 
-#: ui/command_texts.slint:36 ui/main_window.slint:3567
+#: ui/command_texts.slint:36 ui/main_window.slint:3583
 msgid "Main list density: Compact"
 msgstr ""
 
-#: ui/settings.slint:990 ui/shortcut_texts.slint:9
+#: ui/settings.slint:995 ui/shortcut_texts.slint:9
 msgid "Main window"
 msgstr ""
 
@@ -2648,11 +2660,11 @@ msgstr ""
 msgid "Make it fit your screen"
 msgstr ""
 
-#: ui/settings.slint:873
+#: ui/settings.slint:878
 msgid "Make the Panel narrower"
 msgstr ""
 
-#: ui/settings.slint:874
+#: ui/settings.slint:879
 msgid "Make the Panel wider"
 msgstr ""
 
@@ -2664,15 +2676,15 @@ msgstr ""
 msgid "Manage boards…"
 msgstr ""
 
-#: ui/main_window.slint:1832 ui/main_window.slint:1843
+#: ui/main_window.slint:1845 ui/main_window.slint:1856
 msgid "Manage tags"
 msgstr ""
 
-#: ui/main_window.slint:965
+#: ui/main_window.slint:968
 msgid "Manage tags…"
 msgstr ""
 
-#: ui/editors.slint:2373 ui/main_window.slint:1410 ui/main_window.slint:3606 ui/settings.slint:348
+#: ui/editors.slint:2392 ui/main_window.slint:1423 ui/main_window.slint:3622 ui/settings.slint:348
 msgid "Manual"
 msgstr ""
 
@@ -2688,7 +2700,7 @@ msgstr ""
 msgid "Markdown quote"
 msgstr ""
 
-#: ui/master_password.slint:459 ui/master_password.slint:460 ui/settings.slint:545 ui/settings.slint:1478
+#: ui/master_password.slint:459 ui/master_password.slint:460 ui/settings.slint:548 ui/settings.slint:1484
 msgid "Master password"
 msgstr ""
 
@@ -2712,23 +2724,23 @@ msgstr ""
 msgid "Master password set"
 msgstr ""
 
-#: ui/editors.slint:1429
+#: ui/editors.slint:1443
 msgid "Match case"
 msgstr ""
 
-#: ui/editors.slint:1931
+#: ui/editors.slint:1950
 msgid "Match case exactly"
 msgstr ""
 
-#: ui/settings.slint:920
+#: ui/settings.slint:925
 msgid "Menu"
 msgstr ""
 
-#: ui/editors.slint:2923
+#: ui/editors.slint:2942
 msgid "Merge"
 msgstr ""
 
-#: ui/editors.slint:2914
+#: ui/editors.slint:2933
 msgid "Merge into “{}”?"
 msgstr ""
 
@@ -2736,23 +2748,23 @@ msgstr ""
 msgid "Merged the tag “{}” into “{}”"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1056 ui/settings.slint:1060
+#: ui/settings.slint:546 ui/settings.slint:1061 ui/settings.slint:1065
 msgid "Middle-click"
 msgstr ""
 
-#: ui/settings.slint:1463
+#: ui/settings.slint:1469
 msgid "Minutes before the library locks"
 msgstr ""
 
-#: ui/settings.slint:1461
+#: ui/settings.slint:1467
 msgid "Minutes without use before a master password locks your sensitive items again."
 msgstr ""
 
-#: ui/editors.slint:2373 ui/main_window.slint:1407 ui/main_window.slint:3609
+#: ui/editors.slint:2392 ui/main_window.slint:1420 ui/main_window.slint:3625
 msgid "Modified"
 msgstr ""
 
-#: ui/editors.slint:1376
+#: ui/editors.slint:1390
 msgid "Monospace font"
 msgstr ""
 
@@ -2760,7 +2772,7 @@ msgstr ""
 msgid "Monthly"
 msgstr ""
 
-#: ui/components/item-card.slint:936 ui/panel.slint:1901
+#: ui/components/item-card.slint:937 ui/panel.slint:1901
 msgid "More"
 msgstr ""
 
@@ -2772,7 +2784,7 @@ msgstr ""
 msgid "More formats…"
 msgstr ""
 
-#: ui/components/quick-add.slint:184 ui/editors.slint:1698
+#: ui/components/quick-add.slint:184 ui/editors.slint:1717
 msgid "More options"
 msgstr ""
 
@@ -2788,11 +2800,11 @@ msgstr ""
 msgid "More tips"
 msgstr ""
 
-#: ui/settings.slint:1312
+#: ui/settings.slint:1318
 msgid "Most copies kept in Recent"
 msgstr ""
 
-#: ui/editors.slint:2373 ui/main_window.slint:1408 ui/main_window.slint:3610
+#: ui/editors.slint:2392 ui/main_window.slint:1421 ui/main_window.slint:3626
 msgid "Most used"
 msgstr ""
 
@@ -2808,7 +2820,7 @@ msgstr ""
 msgid "Move board {} up"
 msgstr ""
 
-#: ui/main_window.slint:1242 ui/toast_texts.slint:308
+#: ui/main_window.slint:1245 ui/toast_texts.slint:308
 msgid "Move down"
 msgstr ""
 
@@ -2860,19 +2872,19 @@ msgstr ""
 msgid "Move through the results"
 msgstr ""
 
-#: ui/editors.slint:1962 ui/main_window.slint:3226 ui/menu_texts.slint:250 ui/panel.slint:1949 ui/panel.slint:1950 ui/panel.slint:2835
+#: ui/editors.slint:1981 ui/main_window.slint:3242 ui/menu_texts.slint:250 ui/panel.slint:1949 ui/panel.slint:1950 ui/panel.slint:2835
 msgid "Move to Trash"
 msgstr ""
 
-#: ui/main_window.slint:3686
+#: ui/main_window.slint:3706
 msgid "Move to list"
 msgstr ""
 
-#: ui/main_window.slint:3194 ui/menu_texts.slint:118 ui/panel.slint:2814
+#: ui/main_window.slint:3210 ui/menu_texts.slint:118 ui/panel.slint:2814
 msgid "Move to list…"
 msgstr ""
 
-#: ui/main_window.slint:1241 ui/toast_texts.slint:305
+#: ui/main_window.slint:1244 ui/toast_texts.slint:305
 msgid "Move up"
 msgstr ""
 
@@ -2904,8 +2916,12 @@ msgstr ""
 msgid "My snippets"
 msgstr ""
 
-#: ui/colours.slint:57 ui/editors.slint:2373 ui/main_window.slint:1405 ui/main_window.slint:3607
+#: ui/colours.slint:57 ui/editors.slint:2392 ui/main_window.slint:1418 ui/main_window.slint:3623
 msgid "Name"
+msgstr ""
+
+#: ui/main_window.slint:3702
+msgid "Name for the new tag"
 msgstr ""
 
 #: ui/form_texts.slint:11
@@ -2916,15 +2932,15 @@ msgstr ""
 msgid "Names can’t contain line breaks or control characters."
 msgstr ""
 
-#: ui/main_window.slint:1577
+#: ui/main_window.slint:1590
 msgid "Navigation"
 msgstr ""
 
-#: ui/editors.slint:2886
+#: ui/editors.slint:2905
 msgid "Nest tag {} under"
 msgstr ""
 
-#: ui/editors.slint:2813
+#: ui/editors.slint:2832
 msgid "Nest tag {} under another"
 msgstr ""
 
@@ -2936,7 +2952,7 @@ msgstr ""
 msgid "Never"
 msgstr ""
 
-#: ui/settings.slint:1417
+#: ui/settings.slint:1423
 msgid "Never keep copies from these programs"
 msgstr ""
 
@@ -2948,7 +2964,7 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: ui/command_texts.slint:69 ui/editors.slint:2492 ui/starter_texts.slint:9
+#: ui/command_texts.slint:69 ui/editors.slint:2511 ui/starter_texts.slint:9
 msgid "New board"
 msgstr ""
 
@@ -2956,7 +2972,7 @@ msgstr ""
 msgid "New board…"
 msgstr ""
 
-#: ui/command_texts.slint:16 ui/components/quick-add.slint:119 ui/components/quick-add.slint:159 ui/editors.slint:680 ui/main_window.slint:2235 ui/main_window.slint:2236 ui/main_window.slint:2237 ui/main_window.slint:3104 ui/main_window.slint:3107 ui/menu_texts.slint:14 ui/panel.slint:654 ui/panel.slint:2752 ui/shortcut_texts.slint:86
+#: ui/command_texts.slint:16 ui/components/quick-add.slint:119 ui/components/quick-add.slint:159 ui/editors.slint:689 ui/main_window.slint:2248 ui/main_window.slint:2249 ui/main_window.slint:2250 ui/main_window.slint:3120 ui/main_window.slint:3123 ui/menu_texts.slint:14 ui/panel.slint:654 ui/panel.slint:2752 ui/shortcut_texts.slint:86
 msgid "New item"
 msgstr ""
 
@@ -2968,7 +2984,7 @@ msgstr ""
 msgid "New item in {}"
 msgstr ""
 
-#: ui/command_texts.slint:17 ui/editors.slint:2426 ui/panel.slint:655 ui/panel.slint:2750 ui/panel.slint:3133 ui/shortcut_texts.slint:31 ui/shortcut_texts.slint:87 ui/starter_texts.slint:8
+#: ui/command_texts.slint:17 ui/editors.slint:2445 ui/panel.slint:655 ui/panel.slint:2750 ui/panel.slint:3133 ui/shortcut_texts.slint:31 ui/shortcut_texts.slint:87 ui/starter_texts.slint:8
 msgid "New list"
 msgstr ""
 
@@ -2976,7 +2992,7 @@ msgstr ""
 msgid "New list…"
 msgstr ""
 
-#: ui/editors.slint:2786
+#: ui/editors.slint:2805
 msgid "New name for {}"
 msgstr ""
 
@@ -2984,12 +3000,16 @@ msgstr ""
 msgid "New password"
 msgstr ""
 
-#: ui/editors.slint:1837 ui/editors.slint:2696 ui/editors.slint:2697
+#: ui/editors.slint:1856 ui/editors.slint:2715 ui/editors.slint:2716
 msgid "New tag"
 msgstr ""
 
-#: ui/editors.slint:1838
+#: ui/editors.slint:1857
 msgid "New tag, then Enter"
+msgstr ""
+
+#: ui/main_window.slint:3701
+msgid "New tag…"
 msgstr ""
 
 #: ui/doctor_texts.slint:28
@@ -3008,7 +3028,7 @@ msgstr ""
 msgid "Next month"
 msgstr ""
 
-#: ui/editors.slint:1355
+#: ui/editors.slint:1369
 msgid "Next part"
 msgstr ""
 
@@ -3024,11 +3044,11 @@ msgstr ""
 msgid "No backup has been made yet."
 msgstr ""
 
-#: ui/settings.slint:1744
+#: ui/settings.slint:1752
 msgid "No backup yet"
 msgstr ""
 
-#: ui/editors.slint:2341 ui/editors.slint:2872 ui/main_window.slint:3765
+#: ui/editors.slint:2360 ui/editors.slint:2891 ui/main_window.slint:3785
 msgid "No colour"
 msgstr ""
 
@@ -3036,7 +3056,7 @@ msgstr ""
 msgid "No colour in the clipboard"
 msgstr ""
 
-#: ui/components/command-palette.slint:314
+#: ui/components/command-palette.slint:317
 msgid "No commands match “{}”"
 msgstr ""
 
@@ -3052,7 +3072,7 @@ msgstr ""
 msgid "No hue to rotate. Greys, white and black have none."
 msgstr ""
 
-#: ui/editors.slint:2357
+#: ui/editors.slint:2376
 msgid "No icon"
 msgstr ""
 
@@ -3060,7 +3080,7 @@ msgstr ""
 msgid "No icon in the notification area; closing the panel quits Snipdeck."
 msgstr ""
 
-#: ui/main_window.slint:3090
+#: ui/main_window.slint:3106
 msgid "No item in this view carries the chosen colour label."
 msgstr ""
 
@@ -3072,23 +3092,23 @@ msgstr ""
 msgid "No item uses this tag."
 msgstr ""
 
-#: ui/main_window.slint:3088
+#: ui/main_window.slint:3104
 msgid "No items with this tag"
 msgstr ""
 
-#: ui/main_window.slint:3083 ui/picker.slint:715
+#: ui/main_window.slint:3099 ui/picker.slint:715
 msgid "No items yet"
 msgstr ""
 
-#: ui/editors.slint:1741
+#: ui/editors.slint:1760
 msgid "No label"
 msgstr ""
 
-#: ui/main_window.slint:3472 ui/main_window.slint:3687 ui/panel.slint:2745 ui/panel.slint:3330
+#: ui/main_window.slint:3488 ui/main_window.slint:3707 ui/panel.slint:2745 ui/panel.slint:3330
 msgid "No lists yet"
 msgstr ""
 
-#: ui/editors.slint:1462 ui/main_window.slint:3081 ui/picker.slint:712
+#: ui/editors.slint:1477 ui/main_window.slint:3097 ui/picker.slint:712
 msgid "No matches"
 msgstr ""
 
@@ -3096,19 +3116,19 @@ msgstr ""
 msgid "No matches in all boards"
 msgstr ""
 
-#: ui/main_window.slint:3352
+#: ui/main_window.slint:3368
 msgid "No matches in {}"
 msgstr ""
 
-#: ui/main_window.slint:3741
+#: ui/main_window.slint:3761
 msgid "No messages yet."
 msgstr ""
 
-#: ui/main_window.slint:3687
+#: ui/main_window.slint:3707
 msgid "No other group to nest under"
 msgstr ""
 
-#: ui/settings.slint:1435
+#: ui/settings.slint:1441
 msgid "No programs yet."
 msgstr ""
 
@@ -3116,11 +3136,11 @@ msgstr ""
 msgid "No programs yet. Every program gets Ctrl+V."
 msgstr ""
 
-#: ui/main_window.slint:3085
+#: ui/main_window.slint:3101
 msgid "No recent items"
 msgstr ""
 
-#: ui/settings.slint:712
+#: ui/settings.slint:717
 msgid "No settings match"
 msgstr ""
 
@@ -3136,19 +3156,19 @@ msgstr ""
 msgid "No tagged items"
 msgstr ""
 
-#: ui/editors.slint:1788
+#: ui/editors.slint:1807
 msgid "No tags"
 msgstr ""
 
-#: ui/main_window.slint:3687
+#: ui/main_window.slint:3707
 msgid "No tags yet"
 msgstr ""
 
-#: ui/editors.slint:1824
+#: ui/editors.slint:1843
 msgid "No tags yet. Add one below."
 msgstr ""
 
-#: ui/editors.slint:2725
+#: ui/editors.slint:2744
 msgid "No tags yet. Add tags to an item and they appear here."
 msgstr ""
 
@@ -3176,7 +3196,7 @@ msgstr ""
 msgid "Not checked from the command line."
 msgstr ""
 
-#: ui/onboarding.slint:373 ui/settings.slint:737
+#: ui/onboarding.slint:373 ui/settings.slint:742
 msgid "Not set"
 msgstr ""
 
@@ -3188,11 +3208,11 @@ msgstr ""
 msgid "Not working"
 msgstr ""
 
-#: ui/main_window.slint:3085 ui/panel.slint:2672
+#: ui/main_window.slint:3101 ui/panel.slint:2672
 msgid "Nothing copied yet"
 msgstr ""
 
-#: ui/main_window.slint:3082
+#: ui/main_window.slint:3098
 msgid "Nothing has this label"
 msgstr ""
 
@@ -3200,11 +3220,11 @@ msgstr ""
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
 msgstr ""
 
-#: ui/main_window.slint:3089 ui/panel.slint:2746 ui/picker.slint:717
+#: ui/main_window.slint:3105 ui/panel.slint:2746 ui/picker.slint:717
 msgid "Nothing matches “{}”."
 msgstr ""
 
-#: ui/settings.slint:2003 ui/toast_texts.slint:416
+#: ui/settings.slint:2030 ui/toast_texts.slint:416
 msgid "Nothing new to import"
 msgstr ""
 
@@ -3212,7 +3232,7 @@ msgstr ""
 msgid "Nothing on this board matches “{}”."
 msgstr ""
 
-#: ui/main_window.slint:3084
+#: ui/main_window.slint:3100
 msgid "Nothing pinned"
 msgstr ""
 
@@ -3264,11 +3284,11 @@ msgstr ""
 msgid "Nothing with this tag matches “{}”."
 msgstr ""
 
-#: ui/settings.slint:1425
+#: ui/settings.slint:1431
 msgid "Nothing you copy in these programs is kept in Recent. Use the program's file name, for example keepass.exe."
 msgstr ""
 
-#: ui/settings.slint:930
+#: ui/settings.slint:935
 msgid "Numbers the first nine rows so pressing Alt+1 to 9 uses that item."
 msgstr ""
 
@@ -3280,24 +3300,28 @@ msgstr ""
 msgid "Objects"
 msgstr ""
 
-#: ui/components/shortcuts-sheet.slint:17 ui/components/shortcuts-sheet.slint:49 ui/settings.slint:1151
+#: ui/components/shortcuts-sheet.slint:17 ui/components/shortcuts-sheet.slint:49 ui/settings.slint:1156
 msgid "Off"
 msgstr ""
 
-#: ui/settings.slint:1135
+#: ui/settings.slint:1140
 msgid "Off keeps a Panel docked to the left or right at the height you dropped it. On stretches it over the whole edge."
 msgstr ""
 
-#: ui/settings.slint:1147
+#: ui/settings.slint:1152
 msgid "Off: a docked Panel does not tuck and hides like a floating one. Otherwise it tucks into a thin tab at its edge, and the Panel shortcut opens it too."
 msgstr ""
 
-#: ui/settings.slint:1310
+#: ui/settings.slint:1316
 msgid "Older copies are deleted when there are more than this many."
 msgstr ""
 
 #: ui/colours.slint:67
 msgid "On black"
+msgstr ""
+
+#: ui/components/chooser.slint:295
+msgid "On some of the selected items"
 msgstr ""
 
 #: ui/colours.slint:68
@@ -3308,11 +3332,11 @@ msgstr ""
 msgid "On white"
 msgstr ""
 
-#: ui/settings.slint:1606
+#: ui/settings.slint:1614
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr ""
 
-#: ui/editors.slint:976
+#: ui/editors.slint:990
 msgid "Only text, code, link and template items can be sensitive."
 msgstr ""
 
@@ -3320,7 +3344,7 @@ msgstr ""
 msgid "Only the start is shown."
 msgstr ""
 
-#: ui/settings.slint:1225
+#: ui/settings.slint:1231
 msgid "Only with Start with Windows: wait in the tray, or open the Panel as well."
 msgstr ""
 
@@ -3340,7 +3364,7 @@ msgstr ""
 msgid "Open Picker"
 msgstr ""
 
-#: ui/help.slint:125 ui/main_window.slint:3106
+#: ui/help.slint:125 ui/main_window.slint:3122
 msgid "Open Settings"
 msgstr ""
 
@@ -3352,7 +3376,7 @@ msgstr ""
 msgid "Open Snipdeck Panel"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1146 ui/settings.slint:1150
+#: ui/settings.slint:546 ui/settings.slint:1151 ui/settings.slint:1155
 msgid "Open a docked Panel by"
 msgstr ""
 
@@ -3360,15 +3384,15 @@ msgstr ""
 msgid "Open a list to group its items"
 msgstr ""
 
-#: ui/settings.slint:1830
+#: ui/settings.slint:1857
 msgid "Open backups folder"
 msgstr ""
 
-#: ui/help.slint:126 ui/help.slint:273 ui/settings.slint:1821
+#: ui/help.slint:126 ui/help.slint:273 ui/settings.slint:1848
 msgid "Open data folder"
 msgstr ""
 
-#: ui/help.slint:514 ui/settings.slint:2151
+#: ui/help.slint:514 ui/settings.slint:2178
 msgid "Open donation page"
 msgstr ""
 
@@ -3392,11 +3416,11 @@ msgstr ""
 msgid "Open in viewer (Space)"
 msgstr ""
 
-#: ui/editors.slint:2006
+#: ui/editors.slint:2025
 msgid "Open it"
 msgstr ""
 
-#: ui/settings.slint:1061
+#: ui/settings.slint:1066
 msgid "Open it to edit"
 msgstr ""
 
@@ -3436,7 +3460,7 @@ msgstr ""
 msgid "Open the Picker at your cursor"
 msgstr ""
 
-#: ui/help.slint:515 ui/settings.slint:2152
+#: ui/help.slint:515 ui/settings.slint:2179
 msgid "Open the Support Snipdeck page in your browser"
 msgstr ""
 
@@ -3456,7 +3480,7 @@ msgstr ""
 msgid "Open the item’s menu"
 msgstr ""
 
-#: ui/onboarding.slint:243 ui/settings.slint:524
+#: ui/onboarding.slint:243 ui/settings.slint:527
 msgid "Open the picker"
 msgstr ""
 
@@ -3476,15 +3500,15 @@ msgstr ""
 msgid "Open the user guide"
 msgstr ""
 
-#: ui/settings.slint:2165
+#: ui/settings.slint:2192
 msgid "Open the user guide (F1)"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:704 ui/settings.slint:979
+#: ui/settings.slint:546 ui/settings.slint:709 ui/settings.slint:984
 msgid "Opening the Panel"
 msgstr ""
 
-#: ui/editors.slint:664
+#: ui/editors.slint:673
 msgid "Opens"
 msgstr ""
 
@@ -3492,15 +3516,15 @@ msgstr ""
 msgid "Opens in your browser."
 msgstr ""
 
-#: ui/help.slint:511 ui/settings.slint:2149
+#: ui/help.slint:511 ui/settings.slint:2176
 msgid "Optional. Snipdeck is free and stays free. This opens a donation page in your browser and unlocks nothing."
 msgstr ""
 
-#: ui/editors.slint:1725
+#: ui/editors.slint:1744
 msgid "Optional: the first line of the text is used"
 msgstr ""
 
-#: ui/editors.slint:2587 ui/main_window.slint:566 ui/name_texts.slint:10 ui/panel.slint:237 ui/theme.slint:210
+#: ui/editors.slint:2606 ui/main_window.slint:569 ui/name_texts.slint:10 ui/panel.slint:237 ui/theme.slint:210
 msgid "Orange"
 msgstr ""
 
@@ -3508,7 +3532,7 @@ msgstr ""
 msgid "Other colour"
 msgstr ""
 
-#: ui/settings.slint:1554
+#: ui/settings.slint:1561
 msgid "Outside that folder Snipdeck writes only the Windows start-up entry (if you turn it on) and the clipboard when you use an item."
 msgstr ""
 
@@ -3536,7 +3560,7 @@ msgstr ""
 msgid "PageUp or PageDown"
 msgstr ""
 
-#: ui/settings.slint:990 ui/shortcut_texts.slint:10
+#: ui/settings.slint:995 ui/shortcut_texts.slint:10
 msgid "Panel"
 msgstr ""
 
@@ -3564,7 +3588,7 @@ msgstr ""
 msgid "Panel floats again"
 msgstr ""
 
-#: ui/settings.slint:541 ui/settings.slint:704 ui/settings.slint:863
+#: ui/settings.slint:544 ui/settings.slint:709 ui/settings.slint:868
 msgid "Panel layout"
 msgstr ""
 
@@ -3572,7 +3596,7 @@ msgstr ""
 msgid "Panel menu"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1011 ui/settings.slint:1017
+#: ui/settings.slint:546 ui/settings.slint:1016 ui/settings.slint:1022
 msgid "Panel opens"
 msgstr ""
 
@@ -3580,15 +3604,15 @@ msgstr ""
 msgid "Panel stays open"
 msgstr ""
 
-#: ui/settings.slint:541 ui/settings.slint:869 ui/settings.slint:872
+#: ui/settings.slint:544 ui/settings.slint:874 ui/settings.slint:877
 msgid "Panel width"
 msgstr ""
 
-#: ui/editors.slint:1346
+#: ui/editors.slint:1360
 msgid "Part {} of {}"
 msgstr ""
 
-#: ui/components/text_field.slint:295 ui/gallery/i18n_probe.slint:9 ui/menu_texts.slint:154 ui/panel.slint:625 ui/picker.slint:223 ui/settings.slint:1075 ui/template_fill.slint:78
+#: ui/components/text_field.slint:295 ui/gallery/i18n_probe.slint:9 ui/menu_texts.slint:154 ui/panel.slint:625 ui/picker.slint:223 ui/settings.slint:1080 ui/template_fill.slint:78
 msgid "Paste"
 msgstr ""
 
@@ -3608,7 +3632,7 @@ msgstr ""
 msgid "Paste key for {}"
 msgstr ""
 
-#: ui/form_texts.slint:183 ui/onboarding.slint:245 ui/settings.slint:526 ui/shortcut_texts.slint:24
+#: ui/form_texts.slint:183 ui/onboarding.slint:245 ui/settings.slint:529 ui/shortcut_texts.slint:24
 msgid "Paste next"
 msgstr ""
 
@@ -3732,15 +3756,15 @@ msgstr ""
 msgid "Pastes into {} · {}"
 msgstr ""
 
-#: ui/settings.slint:532
+#: ui/settings.slint:535
 msgid "Pastes the next item of the list in order."
 msgstr ""
 
-#: ui/editors.slint:1869
+#: ui/editors.slint:1888
 msgid "Pasting"
 msgstr ""
 
-#: ui/editors.slint:1487
+#: ui/editors.slint:1502
 msgid "Path to the file"
 msgstr ""
 
@@ -3772,7 +3796,7 @@ msgstr ""
 msgid "Phone"
 msgstr ""
 
-#: ui/settings.slint:1879
+#: ui/settings.slint:1906
 msgid "PhraseExpress export (CSV)"
 msgstr ""
 
@@ -3792,11 +3816,11 @@ msgstr ""
 msgid "Pick a colour from the screen (Ctrl+I)"
 msgstr ""
 
-#: ui/main_window.slint:3757
+#: ui/main_window.slint:3777
 msgid "Pick a colour: it shows as a dot beside the group name. Esc closes."
 msgstr ""
 
-#: ui/editors.slint:2864
+#: ui/editors.slint:2883
 msgid "Pick a colour: it shows as a dot beside the tag. Esc closes."
 msgstr ""
 
@@ -3816,7 +3840,7 @@ msgstr ""
 msgid "Pick the other colour from the screen"
 msgstr ""
 
-#: ui/editors.slint:2887
+#: ui/editors.slint:2906
 msgid "Pick the tag it goes under. Its own nested tags go with it. Esc closes."
 msgstr ""
 
@@ -3824,7 +3848,7 @@ msgstr ""
 msgid "Picker"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1196 ui/settings.slint:1200
+#: ui/settings.slint:546 ui/settings.slint:1201 ui/settings.slint:1205
 msgid "Picker position"
 msgstr ""
 
@@ -3836,7 +3860,7 @@ msgstr ""
 msgid "Picture"
 msgstr ""
 
-#: ui/editors.slint:1478 ui/editors.slint:1486
+#: ui/editors.slint:1493 ui/editors.slint:1501
 msgid "Picture file"
 msgstr ""
 
@@ -3848,7 +3872,7 @@ msgstr ""
 msgid "Pin an item from the Panel to find it here."
 msgstr ""
 
-#: ui/settings.slint:1061
+#: ui/settings.slint:1066
 msgid "Pin or unpin it"
 msgstr ""
 
@@ -3864,11 +3888,11 @@ msgstr ""
 msgid "Pin the items you use most; they stay at the top of the Panel."
 msgstr ""
 
-#: ui/main_window.slint:3092
+#: ui/main_window.slint:3108
 msgid "Pin the snippets you use most to keep them one click away."
 msgstr ""
 
-#: ui/main_window.slint:1397 ui/main_window.slint:1714 ui/picker.slint:592
+#: ui/main_window.slint:1410 ui/main_window.slint:1727 ui/picker.slint:592
 msgid "Pinned"
 msgstr ""
 
@@ -3880,7 +3904,7 @@ msgstr ""
 msgid "Pinned snippet. Press to paste."
 msgstr ""
 
-#: ui/editors.slint:1560 ui/editors.slint:1591
+#: ui/editors.slint:1575 ui/editors.slint:1606
 msgid "Placeholders"
 msgstr ""
 
@@ -3904,7 +3928,11 @@ msgstr ""
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr ""
 
-#: ui/onboarding.slint:374 ui/settings.slint:738
+#: ui/settings.slint:1817
+msgid "Press again to delete the backup of {} for good"
+msgstr ""
+
+#: ui/onboarding.slint:374 ui/settings.slint:743
 msgid "Press the new shortcut"
 msgstr ""
 
@@ -3916,19 +3944,19 @@ msgstr ""
 msgid "Press your Panel shortcut in any app to bring up your items."
 msgstr ""
 
-#: ui/editors.slint:1001
+#: ui/editors.slint:1015
 msgid "Presses Enter here"
 msgstr ""
 
-#: ui/editors.slint:1000
+#: ui/editors.slint:1014
 msgid "Presses Tab here, to move between the fields of a form"
 msgstr ""
 
-#: ui/components/detail-pane.slint:149 ui/editors.slint:562 ui/editors.slint:1133 ui/editors.slint:1140 ui/picker.slint:764 ui/picker.slint:811 ui/shortcut_texts.slint:122 ui/template_fill.slint:300 ui/template_fill.slint:315
+#: ui/components/detail-pane.slint:149 ui/editors.slint:571 ui/editors.slint:1147 ui/editors.slint:1154 ui/picker.slint:764 ui/picker.slint:811 ui/shortcut_texts.slint:122 ui/template_fill.slint:300 ui/template_fill.slint:315
 msgid "Preview"
 msgstr ""
 
-#: ui/editors.slint:1139
+#: ui/editors.slint:1153
 msgid "Preview how this item will look (Alt+P)"
 msgstr ""
 
@@ -3944,11 +3972,11 @@ msgstr ""
 msgid "Previous month"
 msgstr ""
 
-#: ui/editors.slint:1340
+#: ui/editors.slint:1354
 msgid "Previous part"
 msgstr ""
 
-#: ui/editors.slint:1853 ui/settings.slint:545 ui/settings.slint:704 ui/settings.slint:1253
+#: ui/editors.slint:1872 ui/settings.slint:548 ui/settings.slint:709 ui/settings.slint:1259
 msgid "Privacy"
 msgstr ""
 
@@ -3964,11 +3992,11 @@ msgstr ""
 msgid "Program to add"
 msgstr ""
 
-#: ui/settings.slint:1436
+#: ui/settings.slint:1442
 msgid "Program to leave out of Recent"
 msgstr ""
 
-#: ui/settings.slint:547 ui/settings.slint:704 ui/settings.slint:1567
+#: ui/settings.slint:550 ui/settings.slint:709 ui/settings.slint:1574
 msgid "Programs"
 msgstr ""
 
@@ -3976,11 +4004,11 @@ msgstr ""
 msgid "Pull away from the edge to float."
 msgstr ""
 
-#: ui/settings.slint:1121
+#: ui/settings.slint:1126
 msgid "Puts the Panel at one edge of the screen, on the monitor it is on. Dragging it to an edge and holding it there does the same. Floating lets it sit anywhere."
 msgstr ""
 
-#: ui/command_texts.slint:25 ui/form_texts.slint:180 ui/onboarding.slint:244 ui/settings.slint:525 ui/shortcut_texts.slint:23
+#: ui/command_texts.slint:25 ui/form_texts.slint:180 ui/onboarding.slint:244 ui/settings.slint:528 ui/shortcut_texts.slint:23
 msgid "Quick capture"
 msgstr ""
 
@@ -3988,7 +4016,7 @@ msgstr ""
 msgid "Quick capture saves what you copied as a new item."
 msgstr ""
 
-#: ui/settings.slint:541 ui/settings.slint:929 ui/settings.slint:932
+#: ui/settings.slint:544 ui/settings.slint:934 ui/settings.slint:937
 msgid "Quick-use numbers"
 msgstr ""
 
@@ -4028,7 +4056,7 @@ msgstr ""
 msgid "Rebuild from the newest backup?"
 msgstr ""
 
-#: ui/main_window.slint:1398 ui/main_window.slint:1725 ui/main_window.slint:3005 ui/panel.slint:683 ui/panel.slint:2126 ui/panel.slint:2614 ui/panel.slint:3126 ui/picker.slint:597
+#: ui/main_window.slint:1411 ui/main_window.slint:1738 ui/main_window.slint:3021 ui/panel.slint:683 ui/panel.slint:2126 ui/panel.slint:2614 ui/panel.slint:3126 ui/picker.slint:597
 msgid "Recent"
 msgstr ""
 
@@ -4036,15 +4064,15 @@ msgstr ""
 msgid "Recent cleared"
 msgstr ""
 
-#: ui/main_window.slint:3447 ui/panel.slint:3304
+#: ui/main_window.slint:3463 ui/panel.slint:3304
 msgid "Recent entry actions"
 msgstr ""
 
-#: ui/settings.slint:1281
+#: ui/settings.slint:1287
 msgid "Recent holds {} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
 msgstr ""
 
-#: ui/main_window.slint:3085 ui/panel.slint:2671
+#: ui/main_window.slint:3101 ui/panel.slint:2671
 msgid "Recent is locked"
 msgstr ""
 
@@ -4052,23 +4080,23 @@ msgstr ""
 msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
 msgstr ""
 
-#: ui/main_window.slint:3523 ui/main_window.slint:3740
+#: ui/main_window.slint:3539 ui/main_window.slint:3760
 msgid "Recent messages"
 msgstr ""
 
-#: ui/settings.slint:1345
+#: ui/settings.slint:1351
 msgid "Recent skips a copy when Snipdeck cannot tell which program it came from, because it could be a password manager. Turn this on to keep those copies too."
 msgstr ""
 
-#: ui/settings.slint:545 ui/settings.slint:1326
+#: ui/settings.slint:548 ui/settings.slint:1332
 msgid "Recent: days kept"
 msgstr ""
 
-#: ui/settings.slint:545 ui/settings.slint:1309
+#: ui/settings.slint:548 ui/settings.slint:1315
 msgid "Recent: most copies kept"
 msgstr ""
 
-#: ui/colours.slint:1492 ui/colours.slint:1495 ui/editors.slint:2373 ui/main_window.slint:1409 ui/main_window.slint:3611 ui/symbols.slint:49
+#: ui/colours.slint:1492 ui/colours.slint:1495 ui/editors.slint:2392 ui/main_window.slint:1422 ui/main_window.slint:3627 ui/symbols.slint:49
 msgid "Recently used"
 msgstr ""
 
@@ -4076,7 +4104,7 @@ msgstr ""
 msgid "Recently used emoji and colours cleared"
 msgstr ""
 
-#: ui/editors.slint:2587 ui/main_window.slint:567 ui/name_texts.slint:11 ui/panel.slint:238 ui/theme.slint:211
+#: ui/editors.slint:2606 ui/main_window.slint:570 ui/name_texts.slint:11 ui/panel.slint:238 ui/theme.slint:211
 msgid "Red"
 msgstr ""
 
@@ -4088,7 +4116,7 @@ msgstr ""
 msgid "Redo"
 msgstr ""
 
-#: ui/main_window.slint:585
+#: ui/main_window.slint:588
 msgid "Redo last change"
 msgstr ""
 
@@ -4096,7 +4124,7 @@ msgstr ""
 msgid "Redo {} (Ctrl+Y)"
 msgstr ""
 
-#: ui/settings.slint:539 ui/settings.slint:849 ui/settings.slint:852
+#: ui/settings.slint:542 ui/settings.slint:854 ui/settings.slint:857
 msgid "Reduce motion"
 msgstr ""
 
@@ -4104,15 +4132,15 @@ msgstr ""
 msgid "Release to dock"
 msgstr ""
 
-#: ui/editors.slint:1327
+#: ui/editors.slint:1341
 msgid "Remove formatting"
 msgstr ""
 
-#: ui/editors.slint:1328
+#: ui/editors.slint:1342
 msgid "Remove formatting, keep the text"
 msgstr ""
 
-#: ui/main_window.slint:3441 ui/main_window.slint:3445 ui/panel.slint:3288 ui/panel.slint:3293 ui/panel.slint:3298 ui/panel.slint:3302
+#: ui/main_window.slint:3457 ui/main_window.slint:3461 ui/panel.slint:3288 ui/panel.slint:3293 ui/panel.slint:3298 ui/panel.slint:3302
 msgid "Remove from Recent"
 msgstr ""
 
@@ -4132,15 +4160,15 @@ msgstr ""
 msgid "Remove password"
 msgstr ""
 
-#: ui/editors.slint:874
+#: ui/editors.slint:888
 msgid "Remove repeated lines"
 msgstr ""
 
-#: ui/editors.slint:1775
+#: ui/editors.slint:1794
 msgid "Remove tag {}"
 msgstr ""
 
-#: ui/main_window.slint:2352
+#: ui/main_window.slint:2365
 msgid "Remove this filter"
 msgstr ""
 
@@ -4152,7 +4180,7 @@ msgstr ""
 msgid "Removed from Recent"
 msgstr ""
 
-#: ui/settings.slint:1517
+#: ui/settings.slint:1524
 msgid "Remove…"
 msgstr ""
 
@@ -4164,7 +4192,7 @@ msgstr ""
 msgid "Rename group"
 msgstr ""
 
-#: ui/editors.slint:2798
+#: ui/editors.slint:2817
 msgid "Rename tag {}"
 msgstr ""
 
@@ -4176,11 +4204,11 @@ msgstr ""
 msgid "Replace a typed trigger with its item (Windows only)"
 msgstr ""
 
-#: ui/editors.slint:1439
+#: ui/editors.slint:1453
 msgid "Replace all"
 msgstr ""
 
-#: ui/editors.slint:1419 ui/editors.slint:1421
+#: ui/editors.slint:1433 ui/editors.slint:1435
 msgid "Replace with"
 msgstr ""
 
@@ -4204,7 +4232,7 @@ msgstr ""
 msgid "Resize panel (arrow keys)"
 msgstr ""
 
-#: ui/main_window.slint:1227 ui/main_window.slint:2723 ui/main_window.slint:2896 ui/main_window.slint:3233 ui/settings.slint:385 ui/settings.slint:1794
+#: ui/main_window.slint:1230 ui/main_window.slint:2736 ui/main_window.slint:2909 ui/main_window.slint:3249 ui/settings.slint:385 ui/settings.slint:1802
 msgid "Restore"
 msgstr ""
 
@@ -4212,11 +4240,11 @@ msgstr ""
 msgid "Restore selected item"
 msgstr ""
 
-#: ui/settings.slint:384 ui/settings.slint:1798
+#: ui/settings.slint:384 ui/settings.slint:1806
 msgid "Restore the backup of {}"
 msgstr ""
 
-#: ui/editors.slint:1185 ui/editors.slint:2304
+#: ui/editors.slint:1199 ui/editors.slint:2323
 msgid "Restored the changes you had not saved."
 msgstr ""
 
@@ -4232,7 +4260,7 @@ msgid_plural "Restored {} items from the backup"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/editors.slint:643
+#: ui/editors.slint:652
 msgid "Result with sample values"
 msgstr ""
 
@@ -4244,15 +4272,15 @@ msgstr ""
 msgid "Resume it from the tray icon, then copy some text."
 msgstr ""
 
-#: ui/main_window.slint:3613
+#: ui/main_window.slint:3629
 msgid "Reverse order"
 msgstr ""
 
-#: ui/settings.slint:1201
+#: ui/settings.slint:1206
 msgid "Right"
 msgstr ""
 
-#: ui/settings.slint:1125
+#: ui/settings.slint:1130
 msgid "Right edge"
 msgstr ""
 
@@ -4272,11 +4300,11 @@ msgstr ""
 msgid "Rocket"
 msgstr ""
 
-#: ui/main_window.slint:567 ui/panel.slint:238 ui/theme.slint:212
+#: ui/main_window.slint:570 ui/panel.slint:238 ui/theme.slint:212
 msgid "Rose"
 msgstr ""
 
-#: ui/editors.slint:1664
+#: ui/editors.slint:1683
 msgid "Rules"
 msgstr ""
 
@@ -4288,15 +4316,15 @@ msgstr ""
 msgid "Saturation {} percent, brightness {} percent"
 msgstr ""
 
-#: ui/colours.slint:1529 ui/editors.slint:1964 ui/editors.slint:2394 ui/shortcut_texts.slint:121
+#: ui/colours.slint:1529 ui/editors.slint:1983 ui/editors.slint:2413 ui/shortcut_texts.slint:121
 msgid "Save"
 msgstr ""
 
-#: ui/editors.slint:1965
+#: ui/editors.slint:1984
 msgid "Save (Ctrl+Enter)"
 msgstr ""
 
-#: ui/editors.slint:2010
+#: ui/editors.slint:2029
 msgid "Save anyway"
 msgstr ""
 
@@ -4308,15 +4336,15 @@ msgstr ""
 msgid "Save as SVG…"
 msgstr ""
 
-#: ui/main_window.slint:3471 ui/panel.slint:3329
+#: ui/main_window.slint:3487 ui/panel.slint:3329
 msgid "Save as Sensitive to…"
 msgstr ""
 
-#: ui/main_window.slint:3439 ui/panel.slint:3285 ui/panel.slint:3296
+#: ui/main_window.slint:3455 ui/panel.slint:3285 ui/panel.slint:3296
 msgid "Save as Sensitive…"
 msgstr ""
 
-#: ui/main_window.slint:3103 ui/panel.slint:653 ui/panel.slint:2750
+#: ui/main_window.slint:3119 ui/panel.slint:653 ui/panel.slint:2750
 msgid "Save from clipboard"
 msgstr ""
 
@@ -4344,11 +4372,11 @@ msgstr ""
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr ""
 
-#: ui/colours.slint:1535 ui/colours.slint:1769 ui/colours.slint:1815 ui/main_window.slint:3438 ui/main_window.slint:3443 ui/main_window.slint:3471 ui/panel.slint:3284 ui/panel.slint:3290 ui/panel.slint:3295 ui/panel.slint:3300 ui/panel.slint:3329
+#: ui/colours.slint:1535 ui/colours.slint:1769 ui/colours.slint:1815 ui/main_window.slint:3454 ui/main_window.slint:3459 ui/main_window.slint:3487 ui/panel.slint:3284 ui/panel.slint:3290 ui/panel.slint:3295 ui/panel.slint:3300 ui/panel.slint:3329
 msgid "Save to…"
 msgstr ""
 
-#: ui/main_window.slint:3091
+#: ui/main_window.slint:3107
 msgid "Save what you paste often."
 msgstr ""
 
@@ -4390,15 +4418,15 @@ msgstr ""
 msgid "Saved. This trigger overlaps the trigger of “{}”, so one of them may never fire."
 msgstr ""
 
-#: ui/settings.slint:1841
+#: ui/settings.slint:1868
 msgid "Saves every board, list and item as one .snipdeck file in a folder you choose."
 msgstr ""
 
-#: ui/settings.slint:531
+#: ui/settings.slint:534
 msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
 msgstr ""
 
-#: ui/editors.slint:1324
+#: ui/editors.slint:1338
 msgid "Saving changed text removes the formatting."
 msgstr ""
 
@@ -4446,11 +4474,11 @@ msgstr ""
 msgid "Search emoji, kaomoji, icons, characters"
 msgstr ""
 
-#: ui/onboarding.slint:336 ui/settings.slint:530
+#: ui/onboarding.slint:336 ui/settings.slint:533
 msgid "Search every board and paste without opening the window."
 msgstr ""
 
-#: ui/settings.slint:541 ui/settings.slint:901 ui/settings.slint:905
+#: ui/settings.slint:544 ui/settings.slint:906 ui/settings.slint:910
 msgid "Search field"
 msgstr ""
 
@@ -4458,15 +4486,15 @@ msgstr ""
 msgid "Search in"
 msgstr ""
 
-#: ui/main_window.slint:2053 ui/main_window.slint:2054 ui/panel.slint:2019 ui/panel.slint:2020
+#: ui/main_window.slint:2066 ui/main_window.slint:2067 ui/panel.slint:2019 ui/panel.slint:2020
 msgid "Search items"
 msgstr ""
 
-#: ui/main_window.slint:1395
+#: ui/main_window.slint:1408
 msgid "Search results"
 msgstr ""
 
-#: ui/settings.slint:695 ui/settings.slint:696
+#: ui/settings.slint:700 ui/settings.slint:701
 msgid "Search settings"
 msgstr ""
 
@@ -4474,7 +4502,7 @@ msgstr ""
 msgid "Search shortcuts"
 msgstr ""
 
-#: ui/main_window.slint:3407 ui/panel.slint:3093 ui/picker.slint:832
+#: ui/main_window.slint:3423 ui/panel.slint:3093 ui/picker.slint:832
 msgid "Search suggestions"
 msgstr ""
 
@@ -4494,7 +4522,7 @@ msgstr ""
 msgid "Searched every board and list."
 msgstr ""
 
-#: ui/settings.slint:1443
+#: ui/settings.slint:1449
 msgid "Seconds before a sensitive item you copied is cleared from the clipboard, if nothing else has been copied since. Pasting restores your own clipboard instead."
 msgstr ""
 
@@ -4542,19 +4570,19 @@ msgstr ""
 msgid "Selected symbol"
 msgstr ""
 
-#: ui/components/item-card.slint:370 ui/components/quick-add.slint:176 ui/main_window.slint:1422 ui/main_window.slint:3643 ui/menu_texts.slint:124
+#: ui/components/item-card.slint:370 ui/components/quick-add.slint:176 ui/main_window.slint:1435 ui/main_window.slint:3659 ui/menu_texts.slint:124
 msgid "Sensitive"
 msgstr ""
 
-#: ui/components/item-card.slint:172 ui/editors.slint:1858
+#: ui/components/item-card.slint:172 ui/editors.slint:1877
 msgid "Sensitive item"
 msgstr ""
 
-#: ui/editors.slint:1886
+#: ui/editors.slint:1905
 msgid "Sensitive items can’t be typed in, so they have no trigger."
 msgstr ""
 
-#: ui/settings.slint:1649
+#: ui/settings.slint:1657
 msgid "Sensitive items in a backup or export can only be restored by this Windows account on this PC. On another PC, or after Windows is reinstalled, they are skipped. Keep your own copy of anything sensitive you cannot lose."
 msgstr ""
 
@@ -4574,11 +4602,11 @@ msgstr ""
 msgid "Set password"
 msgstr ""
 
-#: ui/settings.slint:1492
+#: ui/settings.slint:1499
 msgid "Set password…"
 msgstr ""
 
-#: ui/command_texts.slint:28 ui/main_window.slint:1898 ui/main_window.slint:1920 ui/main_window.slint:1942 ui/settings.slint:251 ui/shortcut_texts.slint:33 ui/shortcut_texts.slint:88
+#: ui/command_texts.slint:28 ui/main_window.slint:1911 ui/main_window.slint:1933 ui/main_window.slint:1955 ui/settings.slint:251 ui/shortcut_texts.slint:33 ui/shortcut_texts.slint:88
 msgid "Settings"
 msgstr ""
 
@@ -4622,7 +4650,7 @@ msgstr ""
 msgid "Short tips"
 msgstr ""
 
-#: ui/doctor_texts.slint:11 ui/help.slint:156 ui/onboarding.slint:340 ui/onboarding.slint:362 ui/settings.slint:537 ui/settings.slint:704 ui/settings.slint:721
+#: ui/doctor_texts.slint:11 ui/help.slint:156 ui/onboarding.slint:340 ui/onboarding.slint:362 ui/settings.slint:540 ui/settings.slint:709 ui/settings.slint:726
 msgid "Shortcuts"
 msgstr ""
 
@@ -4634,11 +4662,11 @@ msgstr ""
 msgid "Shortcuts are unavailable, so {} is not active. Restart Snipdeck to try again."
 msgstr ""
 
-#: ui/settings.slint:1164
+#: ui/settings.slint:1169
 msgid "Shorten the hover delay"
 msgstr ""
 
-#: ui/settings.slint:1182
+#: ui/settings.slint:1187
 msgid "Shorten the leave delay"
 msgstr ""
 
@@ -4646,19 +4674,19 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: ui/settings.slint:541 ui/settings.slint:953 ui/settings.slint:956
+#: ui/settings.slint:544 ui/settings.slint:958 ui/settings.slint:961
 msgid "Show Colours tab"
 msgstr ""
 
-#: ui/command_texts.slint:19 ui/main_window.slint:2078 ui/main_window.slint:3525
+#: ui/command_texts.slint:19 ui/main_window.slint:2091 ui/main_window.slint:3541
 msgid "Show Panel"
 msgstr ""
 
-#: ui/main_window.slint:2078
+#: ui/main_window.slint:2091
 msgid "Show Panel ({})"
 msgstr ""
 
-#: ui/settings.slint:541 ui/settings.slint:941 ui/settings.slint:944
+#: ui/settings.slint:544 ui/settings.slint:946 ui/settings.slint:949
 msgid "Show Symbols tab"
 msgstr ""
 
@@ -4678,7 +4706,7 @@ msgstr ""
 msgid "Show or hide the Panel"
 msgstr ""
 
-#: ui/onboarding.slint:242 ui/settings.slint:523
+#: ui/onboarding.slint:242 ui/settings.slint:526
 msgid "Show or hide the panel"
 msgstr ""
 
@@ -4690,19 +4718,19 @@ msgstr ""
 msgid "Show password"
 msgstr ""
 
-#: ui/settings.slint:1229
+#: ui/settings.slint:1235
 msgid "Show the Panel"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1096 ui/settings.slint:1099
+#: ui/settings.slint:546 ui/settings.slint:1101 ui/settings.slint:1104
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr ""
 
-#: ui/editors.slint:1649
+#: ui/editors.slint:1666
 msgid "Show the text changes"
 msgstr ""
 
-#: ui/editors.slint:1366
+#: ui/editors.slint:1380
 msgid "Show the text tools"
 msgstr ""
 
@@ -4710,7 +4738,7 @@ msgstr ""
 msgid "Show the welcome tour again"
 msgstr ""
 
-#: ui/editors.slint:1701
+#: ui/editors.slint:1720
 msgid "Show title, colour, tags, trigger and privacy"
 msgstr ""
 
@@ -4718,15 +4746,15 @@ msgstr ""
 msgid "Showing the first {}"
 msgstr ""
 
-#: ui/main_window.slint:1984
+#: ui/main_window.slint:1997
 msgid "Sidebar width"
 msgstr ""
 
-#: ui/settings.slint:1047
+#: ui/settings.slint:1052
 msgid "Single click pastes only"
 msgstr ""
 
-#: ui/settings.slint:798 ui/settings.slint:1047
+#: ui/settings.slint:803 ui/settings.slint:1052
 msgid "Single click uses it"
 msgstr ""
 
@@ -4738,11 +4766,11 @@ msgstr ""
 msgid "Slash"
 msgstr ""
 
-#: ui/editors.slint:2587 ui/main_window.slint:567 ui/name_texts.slint:13 ui/panel.slint:238 ui/theme.slint:214
+#: ui/editors.slint:2606 ui/main_window.slint:570 ui/name_texts.slint:13 ui/panel.slint:238 ui/theme.slint:214
 msgid "Slate"
 msgstr ""
 
-#: ui/editors.slint:582
+#: ui/editors.slint:591
 msgid "Small Panel"
 msgstr ""
 
@@ -4766,7 +4794,7 @@ msgstr ""
 msgid "Snipdeck can’t keep a file with that name. Rename the file and try again."
 msgstr ""
 
-#: ui/master_password.slint:112 ui/settings.slint:1481
+#: ui/master_password.slint:112 ui/settings.slint:1488
 msgid "Snipdeck can’t protect a key on this PC, so a master password is not available."
 msgstr ""
 
@@ -4790,7 +4818,7 @@ msgstr ""
 msgid "Snipdeck couldn’t read that folder."
 msgstr ""
 
-#: ui/settings.slint:1483
+#: ui/settings.slint:1490
 msgid "Snipdeck couldn’t read your encryption key, so the master password can’t be set or changed right now. Restart Snipdeck to try again."
 msgstr ""
 
@@ -4814,7 +4842,7 @@ msgstr ""
 msgid "Snipdeck found a problem in your library. Export a copy to be safe."
 msgstr ""
 
-#: ui/settings.slint:1550
+#: ui/settings.slint:1557
 msgid "Snipdeck has no account, no server and no telemetry, and it opens no network port. Nothing you save leaves this PC."
 msgstr ""
 
@@ -4830,7 +4858,7 @@ msgstr ""
 msgid "Snipdeck is still running. Press {} or click the tray icon to bring the Panel back."
 msgstr ""
 
-#: ui/editors.slint:1481
+#: ui/editors.slint:1496
 msgid "Snipdeck keeps its own copy of the file."
 msgstr ""
 
@@ -4842,7 +4870,7 @@ msgstr ""
 msgid "Snipdeck never checks by itself. This opens the releases page in your browser."
 msgstr ""
 
-#: ui/settings.slint:1553
+#: ui/settings.slint:1560
 msgid "Snipdeck never connects to the internet: every icon and font it shows is packaged with it."
 msgstr ""
 
@@ -4850,11 +4878,11 @@ msgstr ""
 msgid "Snipdeck ran into a problem. Open the log?"
 msgstr ""
 
-#: ui/settings.slint:1641
+#: ui/settings.slint:1649
 msgid "Snipdeck saves a copy of your library once a day and keeps the newest {}, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything."
 msgstr ""
 
-#: ui/onboarding.slint:424 ui/settings.slint:1213
+#: ui/onboarding.slint:424 ui/settings.slint:1219
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr ""
 
@@ -4870,7 +4898,7 @@ msgstr ""
 msgid "Some files were left out: together they are over 64 MB"
 msgstr ""
 
-#: ui/main_window.slint:3615
+#: ui/main_window.slint:3631
 msgid "Sort by"
 msgstr ""
 
@@ -4886,15 +4914,15 @@ msgstr ""
 msgid "Sort by: Recently used"
 msgstr ""
 
-#: ui/main_window.slint:2283 ui/main_window.slint:2284
+#: ui/main_window.slint:2296 ui/main_window.slint:2297
 msgid "Sort by: {}"
 msgstr ""
 
-#: ui/editors.slint:2370 ui/editors.slint:2372
+#: ui/editors.slint:2389 ui/editors.slint:2391
 msgid "Sort items by"
 msgstr ""
 
-#: ui/editors.slint:874
+#: ui/editors.slint:888
 msgid "Sort lines A to Z"
 msgstr ""
 
@@ -4938,7 +4966,7 @@ msgstr ""
 msgid "Start typing in the Panel or Main to filter every list at once."
 msgstr ""
 
-#: ui/onboarding.slint:423 ui/onboarding.slint:426 ui/settings.slint:543 ui/settings.slint:1210 ui/settings.slint:1215
+#: ui/onboarding.slint:423 ui/onboarding.slint:426 ui/settings.slint:546 ui/settings.slint:1215 ui/settings.slint:1221
 msgid "Start with Windows"
 msgstr ""
 
@@ -4946,7 +4974,7 @@ msgstr ""
 msgid "Start-up"
 msgstr ""
 
-#: ui/settings.slint:1229
+#: ui/settings.slint:1235
 msgid "Stay in the tray"
 msgstr ""
 
@@ -4970,15 +4998,15 @@ msgstr ""
 msgid "Strength: weak"
 msgstr ""
 
-#: ui/settings.slint:549 ui/settings.slint:1619 ui/settings.slint:1622
+#: ui/settings.slint:552 ui/settings.slint:1627 ui/settings.slint:1630
 msgid "Suggest items as I type"
 msgstr ""
 
-#: ui/settings.slint:553 ui/settings.slint:704 ui/settings.slint:2141
+#: ui/settings.slint:556 ui/settings.slint:709 ui/settings.slint:2168
 msgid "Support"
 msgstr ""
 
-#: ui/command_texts.slint:34 ui/help.slint:510 ui/settings.slint:553 ui/settings.slint:2147
+#: ui/command_texts.slint:34 ui/help.slint:510 ui/settings.slint:556 ui/settings.slint:2174
 msgid "Support Snipdeck"
 msgstr ""
 
@@ -5010,7 +5038,7 @@ msgstr ""
 msgid "Tab"
 msgstr ""
 
-#: ui/editors.slint:1316
+#: ui/editors.slint:1330
 msgid "Tab indents. Press Esc, then Tab, to leave the field."
 msgstr ""
 
@@ -5022,15 +5050,15 @@ msgstr ""
 msgid "Tab while the suggestion hint shows"
 msgstr ""
 
-#: ui/settings.slint:920
+#: ui/settings.slint:925
 msgid "Tabs"
 msgstr ""
 
-#: ui/settings.slint:916
+#: ui/settings.slint:921
 msgid "Tabs put each list of the board in a row under the header. Menu moves them into the board picker and gives the space back to your items."
 msgstr ""
 
-#: ui/main_window.slint:3206 ui/picker.slint:602
+#: ui/main_window.slint:3222 ui/picker.slint:602
 msgid "Tag"
 msgstr ""
 
@@ -5044,11 +5072,11 @@ msgid_plural "Tag added to {} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/main_window.slint:3096
+#: ui/main_window.slint:3112
 msgid "Tag an item to see it here."
 msgstr ""
 
-#: ui/editors.slint:2871
+#: ui/editors.slint:2890
 msgid "Tag colour"
 msgstr ""
 
@@ -5058,15 +5086,15 @@ msgid_plural "Tag removed from {} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/main_window.slint:1424
+#: ui/main_window.slint:1437
 msgid "Tag: {}"
 msgstr ""
 
-#: ui/components/detail-pane.slint:221 ui/editors.slint:1755 ui/editors.slint:1823 ui/editors.slint:2556 ui/editors.slint:2738 ui/editors.slint:2895 ui/main_window.slint:1830 ui/main_window.slint:3686 ui/onboarding.slint:462
+#: ui/components/detail-pane.slint:221 ui/editors.slint:1774 ui/editors.slint:1842 ui/editors.slint:2575 ui/editors.slint:2757 ui/editors.slint:2914 ui/main_window.slint:1843 ui/main_window.slint:3706 ui/onboarding.slint:462
 msgid "Tags"
 msgstr ""
 
-#: ui/main_window.slint:1243 ui/main_window.slint:3645
+#: ui/main_window.slint:1246 ui/main_window.slint:3661
 msgid "Tags…"
 msgstr ""
 
@@ -5074,19 +5102,19 @@ msgstr ""
 msgid "Take screenshot"
 msgstr ""
 
-#: ui/settings.slint:1109
+#: ui/settings.slint:1114
 msgid "Take screenshot hides the Panel until the picture is taken. Turn this on to leave it on screen."
 msgstr ""
 
-#: ui/editors.slint:2587 ui/main_window.slint:566 ui/name_texts.slint:7 ui/panel.slint:237 ui/theme.slint:207
+#: ui/editors.slint:2606 ui/main_window.slint:569 ui/name_texts.slint:7 ui/panel.slint:237 ui/theme.slint:207
 msgid "Teal"
 msgstr ""
 
-#: ui/components/item-card.slint:367 ui/components/quick-add.slint:167 ui/editors.slint:928 ui/editors.slint:1194 ui/main_window.slint:1416 ui/main_window.slint:3636
+#: ui/components/item-card.slint:367 ui/components/quick-add.slint:167 ui/editors.slint:942 ui/editors.slint:1208 ui/main_window.slint:1429 ui/main_window.slint:3652
 msgid "Template"
 msgstr ""
 
-#: ui/editors.slint:1227 ui/editors.slint:1230
+#: ui/editors.slint:1241 ui/editors.slint:1244
 msgid "Template text"
 msgstr ""
 
@@ -5110,23 +5138,23 @@ msgstr ""
 msgid "Tetradic"
 msgstr ""
 
-#: ui/components/detail-pane.slint:97 ui/components/item-card.slint:366 ui/components/quick-add.slint:167 ui/editors.slint:928 ui/editors.slint:1194 ui/main_window.slint:1415 ui/main_window.slint:3635
+#: ui/components/detail-pane.slint:97 ui/components/item-card.slint:366 ui/components/quick-add.slint:167 ui/editors.slint:942 ui/editors.slint:1208 ui/main_window.slint:1428 ui/main_window.slint:3651
 msgid "Text"
 msgstr ""
 
-#: ui/editors.slint:1646
+#: ui/editors.slint:1663
 msgid "Text changes"
 msgstr ""
 
-#: ui/settings.slint:539 ui/settings.slint:821 ui/settings.slint:825
+#: ui/settings.slint:542 ui/settings.slint:826 ui/settings.slint:830
 msgid "Text size"
 msgstr ""
 
-#: ui/editors.slint:1363
+#: ui/editors.slint:1377
 msgid "Text tools"
 msgstr ""
 
-#: ui/main_window.slint:3093
+#: ui/main_window.slint:3109
 msgid "Text you copy appears here, newest first, until you clear it or it is older than {} days."
 msgstr ""
 
@@ -5134,7 +5162,7 @@ msgstr ""
 msgid "Text you copy shows up here for {} days. Save the useful ones to a list."
 msgstr ""
 
-#: ui/settings.slint:1878
+#: ui/settings.slint:1905
 msgid "TextExpander export (CSV)"
 msgstr ""
 
@@ -5222,7 +5250,7 @@ msgstr ""
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr ""
 
-#: ui/main_window.slint:3086 ui/toast_texts.slint:317
+#: ui/main_window.slint:3102 ui/toast_texts.slint:317
 msgid "The Trash is empty"
 msgstr ""
 
@@ -5234,7 +5262,7 @@ msgstr ""
 msgid "The backups cannot be read: {}"
 msgstr ""
 
-#: ui/editors.slint:997
+#: ui/editors.slint:1011
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr ""
 
@@ -5278,7 +5306,7 @@ msgstr ""
 msgid "The item’s trigger"
 msgstr ""
 
-#: ui/settings.slint:1573
+#: ui/settings.slint:1580
 msgid "The key Snipdeck presses to paste into each program. Most programs use Ctrl+V; some terminals need another key. Choose Never paste to copy instead. Use the program’s file name, for example notepad.exe."
 msgstr ""
 
@@ -5286,7 +5314,7 @@ msgstr ""
 msgid "The key cannot be checked: {}"
 msgstr ""
 
-#: ui/settings.slint:2089
+#: ui/settings.slint:2116
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr ""
 
@@ -5334,7 +5362,7 @@ msgstr ""
 msgid "The screen changed, so the colour pick ended"
 msgstr ""
 
-#: ui/main_window.slint:1016
+#: ui/main_window.slint:1019
 msgid "The selected item is deleted for good. This can't be undone."
 msgid_plural "The selected items are deleted for good. This can't be undone."
 msgstr[0] ""
@@ -5352,15 +5380,15 @@ msgstr ""
 msgid "The taskbar is on that edge. Pick another edge, or move the taskbar."
 msgstr ""
 
-#: ui/editors.slint:1003
+#: ui/editors.slint:1017
 msgid "The text of another snippet"
 msgstr ""
 
-#: ui/editors.slint:998
+#: ui/editors.slint:1012
 msgid "The text selected in the app you paste into"
 msgstr ""
 
-#: ui/editors.slint:993
+#: ui/editors.slint:1007
 msgid "The time now"
 msgstr ""
 
@@ -5372,25 +5400,25 @@ msgstr ""
 msgid "The two passwords are not the same."
 msgstr ""
 
-#: ui/main_window.slint:1015
+#: ui/main_window.slint:1018
 msgid "The {n} entry in Recent is removed. This can't be undone."
 msgid_plural "All {n} entries in Recent are removed. This can't be undone."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/settings.slint:539 ui/settings.slint:765 ui/settings.slint:769
+#: ui/settings.slint:542 ui/settings.slint:770 ui/settings.slint:774
 msgid "Theme"
 msgstr ""
 
-#: ui/command_texts.slint:40 ui/main_window.slint:3564 ui/toast_texts.slint:554
+#: ui/command_texts.slint:40 ui/main_window.slint:3580 ui/toast_texts.slint:554
 msgid "Theme: Dark"
 msgstr ""
 
-#: ui/command_texts.slint:39 ui/main_window.slint:3563 ui/toast_texts.slint:554
+#: ui/command_texts.slint:39 ui/main_window.slint:3579 ui/toast_texts.slint:554
 msgid "Theme: Light"
 msgstr ""
 
-#: ui/command_texts.slint:38 ui/main_window.slint:3562 ui/toast_texts.slint:554
+#: ui/command_texts.slint:38 ui/main_window.slint:3578 ui/toast_texts.slint:554
 msgid "Theme: System"
 msgstr ""
 
@@ -5426,7 +5454,7 @@ msgstr ""
 msgid "This copy"
 msgstr ""
 
-#: ui/settings.slint:1691
+#: ui/settings.slint:1699
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr ""
 
@@ -5434,7 +5462,7 @@ msgstr ""
 msgid "This field is required"
 msgstr ""
 
-#: ui/settings.slint:1976
+#: ui/settings.slint:2003
 msgid "This file has {} trigger, which types text into other programs: {}"
 msgid_plural "This file has {} triggers, which type text into other programs: {}"
 msgstr[0] ""
@@ -5444,11 +5472,11 @@ msgstr[1] ""
 msgid "This file was made by a newer Snipdeck (format {}), so anything this version does not know was left out."
 msgstr ""
 
-#: ui/settings.slint:1720
+#: ui/settings.slint:1728
 msgid "This folder is on a network share. A backup can fail while the share is offline, and a half-written copy there is hard to spot. Keep a second copy somewhere local."
 msgstr ""
 
-#: ui/settings.slint:1728
+#: ui/settings.slint:1736
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr ""
 
@@ -5472,7 +5500,7 @@ msgstr ""
 msgid "This list"
 msgstr ""
 
-#: ui/main_window.slint:3087 ui/panel.slint:2746
+#: ui/main_window.slint:3103 ui/panel.slint:2746
 msgid "This list is empty"
 msgstr ""
 
@@ -5500,7 +5528,7 @@ msgstr ""
 msgid "This text is over {} KB, the most that can be edited here. Shorten it, or keep it in a file."
 msgstr ""
 
-#: ui/editors.slint:1335
+#: ui/editors.slint:1349
 msgid "This text is {}. It opens a part at a time, so typing stays fast; all the parts are saved together."
 msgstr ""
 
@@ -5512,11 +5540,11 @@ msgstr ""
 msgid "This trigger starts the trigger of {}, which would then never fire."
 msgstr ""
 
-#: ui/command_texts.slint:37 ui/main_window.slint:2212 ui/main_window.slint:3569
+#: ui/command_texts.slint:37 ui/main_window.slint:2225 ui/main_window.slint:3585
 msgid "Tile view"
 msgstr ""
 
-#: ui/main_window.slint:2212
+#: ui/main_window.slint:2225
 msgid "Tile view is not available while the list has groups"
 msgstr ""
 
@@ -5528,15 +5556,15 @@ msgstr ""
 msgid "Tips"
 msgstr ""
 
-#: ui/editors.slint:1721 ui/editors.slint:1724
+#: ui/editors.slint:1740 ui/editors.slint:1743
 msgid "Title"
 msgstr ""
 
-#: ui/editors.slint:874 ui/menu_texts.slint:82
+#: ui/editors.slint:888 ui/menu_texts.slint:82
 msgid "Title Case"
 msgstr ""
 
-#: ui/editors.slint:1699
+#: ui/editors.slint:1718
 msgid "Title, colour, tags, trigger, privacy"
 msgstr ""
 
@@ -5548,7 +5576,7 @@ msgstr ""
 msgid "Titles, text and labels all count."
 msgstr ""
 
-#: ui/settings.slint:1555
+#: ui/settings.slint:1562
 msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
 msgstr ""
 
@@ -5556,7 +5584,7 @@ msgstr ""
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr ""
 
-#: ui/editors.slint:992
+#: ui/editors.slint:1006
 msgid "Today’s date, in your regional format"
 msgstr ""
 
@@ -5568,7 +5596,7 @@ msgstr ""
 msgid "Tools"
 msgstr ""
 
-#: ui/settings.slint:1125
+#: ui/settings.slint:1130
 msgid "Top edge"
 msgstr ""
 
@@ -5576,11 +5604,11 @@ msgstr ""
 msgid "Top level"
 msgstr ""
 
-#: ui/editors.slint:2900
+#: ui/editors.slint:2919
 msgid "Top level (not nested)"
 msgstr ""
 
-#: ui/main_window.slint:1399 ui/main_window.slint:1747
+#: ui/main_window.slint:1412 ui/main_window.slint:1760
 msgid "Trash"
 msgstr ""
 
@@ -5592,7 +5620,7 @@ msgstr ""
 msgid "Tray icon"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:985 ui/settings.slint:989
+#: ui/settings.slint:546 ui/settings.slint:990 ui/settings.slint:994
 msgid "Tray icon click opens"
 msgstr ""
 
@@ -5600,19 +5628,19 @@ msgstr ""
 msgid "Triadic"
 msgstr ""
 
-#: ui/editors.slint:1884 ui/editors.slint:1895 ui/editors.slint:1900
+#: ui/editors.slint:1903 ui/editors.slint:1914 ui/editors.slint:1919
 msgid "Trigger"
 msgstr ""
 
-#: ui/editors.slint:1928 ui/editors.slint:1930
+#: ui/editors.slint:1947 ui/editors.slint:1949
 msgid "Trigger and letter case"
 msgstr ""
 
-#: ui/editors.slint:1913 ui/editors.slint:1915
+#: ui/editors.slint:1932 ui/editors.slint:1934
 msgid "Trigger fires"
 msgstr ""
 
-#: ui/editors.slint:874
+#: ui/editors.slint:888
 msgid "Trim spaces and blank lines"
 msgstr ""
 
@@ -5624,7 +5652,7 @@ msgstr ""
 msgid "Troubleshoot"
 msgstr ""
 
-#: ui/command_texts.slint:32 ui/main_window.slint:3521 ui/menu_texts.slint:127 ui/tray_texts.slint:10
+#: ui/command_texts.slint:32 ui/main_window.slint:3537 ui/menu_texts.slint:127 ui/tray_texts.slint:10
 msgid "Troubleshoot…"
 msgstr ""
 
@@ -5640,11 +5668,11 @@ msgstr ""
 msgid "Try it"
 msgstr ""
 
-#: ui/settings.slint:1286
+#: ui/settings.slint:1292
 msgid "Turn off and delete"
 msgstr ""
 
-#: ui/settings.slint:1295
+#: ui/settings.slint:1301
 msgid "Turn off, keep them"
 msgstr ""
 
@@ -5656,19 +5684,19 @@ msgstr ""
 msgid "Turn on the Symbols tab in Settings"
 msgstr ""
 
-#: ui/main_window.slint:3093
+#: ui/main_window.slint:3109
 msgid "Turn on “Keep what you copy in Recent” in Settings."
 msgstr ""
 
-#: ui/onboarding.slint:433 ui/settings.slint:1240
+#: ui/onboarding.slint:433 ui/settings.slint:1246
 msgid "Turn this off and closing the Panel or the Main window quits Snipdeck."
 msgstr ""
 
-#: ui/settings.slint:850
+#: ui/settings.slint:855
 msgid "Turns off sliding and fading in Snipdeck. It is also off when Windows has Animation effects off."
 msgstr ""
 
-#: ui/editors.slint:634
+#: ui/editors.slint:643
 msgid "Type"
 msgstr ""
 
@@ -5680,11 +5708,11 @@ msgstr ""
 msgid "Type a short code, get an item"
 msgstr ""
 
-#: ui/editors.slint:759
+#: ui/editors.slint:768
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr ""
 
-#: ui/settings.slint:2101
+#: ui/settings.slint:2128
 msgid "Type {} to confirm"
 msgstr ""
 
@@ -5692,11 +5720,11 @@ msgstr ""
 msgid "Typed triggers"
 msgstr ""
 
-#: ui/settings.slint:549 ui/settings.slint:704 ui/settings.slint:1591
+#: ui/settings.slint:552 ui/settings.slint:709 ui/settings.slint:1598
 msgid "Typing"
 msgstr ""
 
-#: ui/settings.slint:1597 ui/settings.slint:1609 ui/settings.slint:1623
+#: ui/settings.slint:1604 ui/settings.slint:1617 ui/settings.slint:1631
 msgid "Typing triggers work on Windows only."
 msgstr ""
 
@@ -5704,7 +5732,7 @@ msgstr ""
 msgid "UI 3"
 msgstr ""
 
-#: ui/editors.slint:874
+#: ui/editors.slint:888
 msgid "UPPER CASE"
 msgstr ""
 
@@ -5732,12 +5760,8 @@ msgstr ""
 msgid "Undo delete of “{}”"
 msgstr ""
 
-#: ui/main_window.slint:584
+#: ui/editors.slint:1465 ui/main_window.slint:587
 msgid "Undo last change"
-msgstr ""
-
-#: ui/editors.slint:1451
-msgid "Undo the change"
 msgstr ""
 
 #: ui/toast_texts.slint:295
@@ -5760,7 +5784,7 @@ msgstr ""
 msgid "Ungroup (the group’s menu)"
 msgstr ""
 
-#: ui/main_window.slint:3105 ui/master_password.slint:495 ui/panel.slint:2676
+#: ui/main_window.slint:3121 ui/master_password.slint:495 ui/panel.slint:2676
 msgid "Unlock"
 msgstr ""
 
@@ -5772,7 +5796,7 @@ msgstr ""
 msgid "Unlock window"
 msgstr ""
 
-#: ui/master_password.slint:472 ui/name_texts.slint:76 ui/settings.slint:545 ui/settings.slint:1479 ui/settings.slint:1527 ui/settings.slint:1530
+#: ui/master_password.slint:472 ui/name_texts.slint:76 ui/settings.slint:548 ui/settings.slint:1485 ui/settings.slint:1534 ui/settings.slint:1537
 msgid "Unlock with Windows Hello"
 msgstr ""
 
@@ -5788,7 +5812,7 @@ msgstr ""
 msgid "Unlock your library to save this item."
 msgstr ""
 
-#: ui/main_window.slint:3093 ui/panel.slint:2673
+#: ui/main_window.slint:3109 ui/panel.slint:2673
 msgid "Unlock your library to see Recent. Nothing is collected while it is locked."
 msgstr ""
 
@@ -5804,7 +5828,7 @@ msgstr ""
 msgid "Unlocking…"
 msgstr ""
 
-#: ui/settings.slint:1501
+#: ui/settings.slint:1508
 msgid "Unlock…"
 msgstr ""
 
@@ -5820,11 +5844,11 @@ msgstr ""
 msgid "Unpin them the same way."
 msgstr ""
 
-#: ui/editors.slint:575
+#: ui/editors.slint:584
 msgid "Unsaved: this is how the item will look once you save it."
 msgstr ""
 
-#: ui/main_window.slint:1423 ui/main_window.slint:3644
+#: ui/main_window.slint:1436 ui/main_window.slint:3660
 msgid "Untagged"
 msgstr ""
 
@@ -5832,7 +5856,7 @@ msgstr ""
 msgid "Up or Down"
 msgstr ""
 
-#: ui/components/item-card.slint:970 ui/main_window.slint:370 ui/menu_texts.slint:150
+#: ui/components/item-card.slint:971 ui/main_window.slint:370 ui/menu_texts.slint:150
 msgid "Use"
 msgstr ""
 
@@ -5860,7 +5884,7 @@ msgstr ""
 msgid "Use the Nth item"
 msgstr ""
 
-#: ui/settings.slint:1711
+#: ui/settings.slint:1719
 msgid "Use the default"
 msgstr ""
 
@@ -5868,7 +5892,7 @@ msgstr ""
 msgid "Use the item"
 msgstr ""
 
-#: ui/settings.slint:1528
+#: ui/settings.slint:1535
 msgid "Use your face, fingerprint or PIN instead of typing the master password. Windows asks for Hello twice when you turn this on. The password is still asked after a restart and every 7 days, and it always works."
 msgstr ""
 
@@ -5892,7 +5916,7 @@ msgstr ""
 msgid "Used"
 msgstr ""
 
-#: ui/command_texts.slint:29 ui/help.slint:470 ui/main_window.slint:3519 ui/menu_texts.slint:130 ui/shortcut_texts.slint:35 ui/shortcut_texts.slint:93
+#: ui/command_texts.slint:29 ui/help.slint:470 ui/main_window.slint:3535 ui/menu_texts.slint:130 ui/shortcut_texts.slint:35 ui/shortcut_texts.slint:93
 msgid "User guide"
 msgstr ""
 
@@ -5904,7 +5928,7 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: ui/main_window.slint:2150 ui/main_window.slint:2152 ui/main_window.slint:3574
+#: ui/main_window.slint:2163 ui/main_window.slint:2165 ui/main_window.slint:3590
 msgid "View"
 msgstr ""
 
@@ -5916,7 +5940,7 @@ msgstr ""
 msgid "Viewer: {}"
 msgstr ""
 
-#: ui/editors.slint:2587 ui/main_window.slint:567 ui/name_texts.slint:12 ui/panel.slint:238 ui/theme.slint:213
+#: ui/editors.slint:2606 ui/main_window.slint:570 ui/name_texts.slint:12 ui/panel.slint:238 ui/theme.slint:213
 msgid "Violet"
 msgstr ""
 
@@ -5932,7 +5956,7 @@ msgstr ""
 msgid "Weekly"
 msgstr ""
 
-#: ui/settings.slint:1658
+#: ui/settings.slint:1666
 msgid "Weekly and monthly copies are kept as well."
 msgstr ""
 
@@ -5944,7 +5968,7 @@ msgstr ""
 msgid "Welcome tour"
 msgstr ""
 
-#: ui/settings.slint:1071
+#: ui/settings.slint:1076
 msgid "What Enter does on the selected Panel item. Shift+Enter always copies."
 msgstr ""
 
@@ -5952,11 +5976,11 @@ msgstr ""
 msgid "What Snipdeck can do, with a picture and a button to try each one. You can open them again from Help."
 msgstr ""
 
-#: ui/settings.slint:986
+#: ui/settings.slint:991
 msgid "What a click on the Snipdeck icon in the tray opens. The tray menu still has both."
 msgstr ""
 
-#: ui/settings.slint:1057
+#: ui/settings.slint:1062
 msgid "What a middle click on a Panel item does."
 msgstr ""
 
@@ -5964,15 +5988,15 @@ msgstr ""
 msgid "What a translucent colour is judged over"
 msgstr ""
 
-#: ui/editors.slint:996
+#: ui/editors.slint:1010
 msgid "What is on the clipboard"
 msgstr ""
 
-#: ui/editors.slint:2406
+#: ui/editors.slint:2425
 msgid "What you changed has not been saved."
 msgstr ""
 
-#: ui/editors.slint:1977
+#: ui/editors.slint:1996
 msgid "What you changed in this item has not been saved."
 msgstr ""
 
@@ -5980,23 +6004,23 @@ msgstr ""
 msgid "Wheel"
 msgstr ""
 
-#: ui/settings.slint:543 ui/settings.slint:1224 ui/settings.slint:1228
+#: ui/settings.slint:546 ui/settings.slint:1230 ui/settings.slint:1234
 msgid "When Windows starts"
 msgstr ""
 
-#: ui/editors.slint:1916
+#: ui/editors.slint:1935
 msgid "When a space or punctuation follows"
 msgstr ""
 
-#: ui/settings.slint:1085
+#: ui/settings.slint:1090
 msgid "When the pin is off, the Panel hides as soon as you switch to another app. A pinned Panel stays, and a docked Panel that tucks goes to its tab instead."
 msgstr ""
 
-#: ui/settings.slint:1606
+#: ui/settings.slint:1614
 msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items."
 msgstr ""
 
-#: ui/settings.slint:1013
+#: ui/settings.slint:1018
 msgid "Where the Panel appears when a shortcut or the tray shows it. At the text cursor falls back to the mouse when the app has none."
 msgstr ""
 
@@ -6004,23 +6028,23 @@ msgstr ""
 msgid "Where the panel sits"
 msgstr ""
 
-#: ui/editors.slint:999
+#: ui/editors.slint:1013
 msgid "Where the text cursor lands after pasting"
 msgstr ""
 
-#: ui/settings.slint:1018
+#: ui/settings.slint:1023
 msgid "Where you left it"
 msgstr ""
 
-#: ui/settings.slint:902
+#: ui/settings.slint:907
 msgid "Whether the search field takes a row at the top all the time, or appears when you start typing."
 msgstr ""
 
-#: ui/settings.slint:1197
+#: ui/settings.slint:1202
 msgid "Which side of your text cursor the Picker opens on. It moves to the opposite side when there is no room, and opens below the mouse when the app has no text cursor Snipdeck can see."
 msgstr ""
 
-#: ui/settings.slint:2013 ui/settings.slint:2015
+#: ui/settings.slint:2040 ui/settings.slint:2042
 msgid "Will not be imported"
 msgstr ""
 
@@ -6032,7 +6056,7 @@ msgstr ""
 msgid "Window behaviour"
 msgstr ""
 
-#: ui/settings.slint:770 ui/settings.slint:826
+#: ui/settings.slint:775 ui/settings.slint:831
 msgid "Windows"
 msgstr ""
 
@@ -6056,11 +6080,11 @@ msgstr ""
 msgid "Windows Hello was not turned on"
 msgstr ""
 
-#: ui/settings.slint:812
+#: ui/settings.slint:817
 msgid "Windows accent"
 msgstr ""
 
-#: ui/settings.slint:808
+#: ui/settings.slint:813
 msgid "Windows accent follows your Windows personalisation."
 msgstr ""
 
@@ -6080,15 +6104,15 @@ msgstr ""
 msgid "Windows doesn’t allow {} as a shortcut."
 msgstr ""
 
-#: ui/settings.slint:766
+#: ui/settings.slint:771
 msgid "Windows follows your Windows light or dark setting."
 msgstr ""
 
-#: ui/settings.slint:822
+#: ui/settings.slint:827
 msgid "Windows follows your Windows text size (Settings > Accessibility > Text size). Pick a size to use that one instead."
 msgstr ""
 
-#: ui/settings.slint:1212 ui/toast_texts.slint:492
+#: ui/settings.slint:1218 ui/toast_texts.slint:492
 msgid "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
 msgstr ""
 
@@ -6112,7 +6136,7 @@ msgstr ""
 msgid "With Recent turned on, it keeps what you copy in other programs."
 msgstr ""
 
-#: ui/main_window.slint:2055 ui/panel.slint:2021 ui/picker.slint:554
+#: ui/main_window.slint:2068 ui/panel.slint:2021 ui/picker.slint:554
 msgid "Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
 msgstr ""
 
@@ -6156,7 +6180,7 @@ msgstr ""
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr ""
 
-#: ui/settings.slint:1551
+#: ui/settings.slint:1558
 msgid "Your library lives in one folder, %LOCALAPPDATA%\\Snipdeck: snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
 msgstr ""
 
@@ -6260,7 +6284,7 @@ msgstr ""
 msgid "an offset is a sign, a number and a unit, like {} or {}"
 msgstr ""
 
-#: ui/settings.slint:2032
+#: ui/settings.slint:2059
 msgid "and {} more"
 msgid_plural "and {} more"
 msgstr[0] ""
@@ -6350,7 +6374,7 @@ msgstr ""
 msgid "creates “{}” in {}"
 msgstr ""
 
-#: ui/settings.slint:1332
+#: ui/settings.slint:1338
 msgid "days"
 msgstr ""
 
@@ -6386,7 +6410,7 @@ msgstr ""
 msgid "ditto copyq espanso restore bring in file"
 msgstr ""
 
-#: ui/command_texts.slint:34 ui/settings.slint:553 ui/settings.slint:2148
+#: ui/command_texts.slint:34 ui/settings.slint:556 ui/settings.slint:2175
 msgid "donate donation coffee tip"
 msgstr ""
 
@@ -6446,7 +6470,7 @@ msgstr ""
 msgid "find filter look"
 msgstr ""
 
-#: ui/settings.slint:545
+#: ui/settings.slint:548
 msgid "fingerprint face PIN biometric lock"
 msgstr ""
 
@@ -6454,13 +6478,13 @@ msgstr ""
 msgid "group change"
 msgstr ""
 
-#: ui/main_window.slint:615 ui/panel.slint:246
+#: ui/main_window.slint:618 ui/panel.slint:246
 msgid "group {}, {} item"
 msgid_plural "group {}, {} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/main_window.slint:613 ui/panel.slint:244
+#: ui/main_window.slint:616 ui/panel.slint:244
 msgid "group {}, {}, {} item"
 msgid_plural "group {}, {}, {} items"
 msgstr[0] ""
@@ -6478,7 +6502,7 @@ msgstr ""
 msgid "hotkeys keys cheat sheet bindings chords"
 msgstr ""
 
-#: ui/editors.slint:1232
+#: ui/editors.slint:1246
 msgid "https://example.com"
 msgstr ""
 
@@ -6486,7 +6510,7 @@ msgstr ""
 msgid "in the snippet {}: {}"
 msgstr ""
 
-#: ui/settings.slint:1947
+#: ui/settings.slint:1974
 msgid "in {n} list"
 msgid_plural "in {n} lists"
 msgstr[0] ""
@@ -6504,7 +6528,7 @@ msgstr ""
 msgid "list change"
 msgstr ""
 
-#: ui/editors.slint:874
+#: ui/editors.slint:888
 msgid "lower case"
 msgstr ""
 
@@ -6516,7 +6540,7 @@ msgstr ""
 msgid "make new folder together section collect"
 msgstr ""
 
-#: ui/settings.slint:1466
+#: ui/settings.slint:1472
 msgid "min"
 msgstr ""
 
@@ -6528,7 +6552,7 @@ msgstr ""
 msgid "move"
 msgstr ""
 
-#: ui/settings.slint:1166 ui/settings.slint:1184
+#: ui/settings.slint:1171 ui/settings.slint:1189
 msgid "ms"
 msgstr ""
 
@@ -6548,7 +6572,7 @@ msgstr ""
 msgid "nest under inside child sub subgroup indent parent move out top level section"
 msgstr ""
 
-#: ui/settings.slint:547
+#: ui/settings.slint:550
 msgid "never paste excluded apps"
 msgstr ""
 
@@ -6630,7 +6654,7 @@ msgstr ""
 msgid "preferences options configure hotkeys theme backup"
 msgstr ""
 
-#: ui/settings.slint:875
+#: ui/settings.slint:880
 msgid "px"
 msgstr ""
 
@@ -6662,7 +6686,7 @@ msgstr ""
 msgid "restore"
 msgstr ""
 
-#: ui/settings.slint:1448
+#: ui/settings.slint:1454
 msgid "s"
 msgstr ""
 
@@ -6710,7 +6734,7 @@ msgstr ""
 msgid "to insert"
 msgstr ""
 
-#: ui/settings.slint:549
+#: ui/settings.slint:552
 msgid "trigger triggers text expansion autocomplete shortcode"
 msgstr ""
 
@@ -6766,13 +6790,13 @@ msgstr ""
 msgid "window geometry default restore move resize cut off"
 msgstr ""
 
-#: ui/board_manager.slint:173 ui/board_manager.slint:208 ui/editors.slint:2744 ui/editors.slint:2775 ui/main_window.slint:2368 ui/main_window.slint:3355
+#: ui/board_manager.slint:173 ui/board_manager.slint:208 ui/editors.slint:2763 ui/editors.slint:2794 ui/main_window.slint:2381 ui/main_window.slint:3371
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/settings.slint:1947
+#: ui/settings.slint:1974
 msgid "{n} item will be added"
 msgid_plural "{n} items will be added"
 msgstr[0] ""
@@ -6784,13 +6808,13 @@ msgid_plural "{n} lists"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/editors.slint:1462
+#: ui/editors.slint:1477
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/main_window.slint:3354
+#: ui/main_window.slint:3370
 msgid "{n} match in {}"
 msgid_plural "{n} matches in {}"
 msgstr[0] ""
@@ -6806,7 +6830,7 @@ msgstr[1] ""
 msgid "{}"
 msgstr ""
 
-#: ui/main_window.slint:2723 ui/main_window.slint:2896
+#: ui/main_window.slint:2736 ui/main_window.slint:2909
 msgid "{} (Enter)"
 msgstr ""
 
@@ -6822,7 +6846,7 @@ msgstr ""
 msgid "{} KB"
 msgstr ""
 
-#: ui/settings.slint:1965
+#: ui/settings.slint:1992
 msgid "{} already in your library, skipped"
 msgid_plural "{} already in your library, skipped"
 msgstr[0] ""
@@ -6832,7 +6856,7 @@ msgstr[1] ""
 msgid "{} and {} more"
 msgstr ""
 
-#: ui/settings.slint:1756
+#: ui/settings.slint:1764
 msgid "{} backup of {}, {}"
 msgstr ""
 
@@ -6896,7 +6920,7 @@ msgid_plural "{} folders inside subfolders were not read; Snipdeck reads one lev
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/components/command-palette.slint:140
+#: ui/components/command-palette.slint:143
 msgid "{} found"
 msgstr ""
 
@@ -6968,7 +6992,7 @@ msgstr ""
 msgid "{} is {}, over the 5 MB limit for text, and was skipped."
 msgstr ""
 
-#: ui/main_window.slint:2695 ui/panel.slint:2321
+#: ui/main_window.slint:2708 ui/panel.slint:2321
 msgid "{} item"
 msgid_plural "{} items"
 msgstr[0] ""
@@ -7014,7 +7038,7 @@ msgstr ""
 msgid "{} needs an argument: {}"
 msgstr ""
 
-#: ui/settings.slint:1956
+#: ui/settings.slint:1983
 msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] ""
@@ -7024,7 +7048,7 @@ msgstr[1] ""
 msgid "{} of the checks need a look."
 msgstr ""
 
-#: ui/editors.slint:725
+#: ui/editors.slint:734
 msgid "{} of {} characters"
 msgstr ""
 
@@ -7036,7 +7060,7 @@ msgstr ""
 msgid "{} of {} · next: {} · into {}"
 msgstr ""
 
-#: ui/settings.slint:1736
+#: ui/settings.slint:1744
 msgid "{} older backup was deleted."
 msgid_plural "{} older backups were deleted."
 msgstr[0] ""
@@ -7064,7 +7088,7 @@ msgstr[1] ""
 msgid "{} repeats an answer, but nothing asks for {}"
 msgstr ""
 
-#: ui/main_window.slint:3169 ui/main_window.slint:3182 ui/main_window.slint:3261 ui/panel.slint:2796 ui/panel.slint:2803
+#: ui/main_window.slint:3185 ui/main_window.slint:3198 ui/main_window.slint:3277 ui/panel.slint:2796 ui/panel.slint:2803
 msgid "{} selected"
 msgstr ""
 
@@ -7102,7 +7126,7 @@ msgstr ""
 msgid "{} takes no argument"
 msgstr ""
 
-#: ui/settings.slint:1975
+#: ui/settings.slint:2002
 msgid "{} trigger will be restored: {}"
 msgid_plural "{} triggers will be restored: {}"
 msgstr[0] ""
@@ -7128,7 +7152,7 @@ msgstr ""
 msgid "{}, {}"
 msgstr ""
 
-#: ui/components/command-palette.slint:140 ui/symbols.slint:67
+#: ui/components/command-palette.slint:143 ui/symbols.slint:67
 msgid "{}, {} of {}"
 msgstr ""
 

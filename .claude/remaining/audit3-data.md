@@ -1,0 +1,22 @@
+# audit3-data remaining
+
+## Done
+- H1 restore/rebuild strategy; H2 barrier forgets older steps; H3+M2 release smoke test + draft release (Windows/CI unverified)
+- M3 CI scripts job + platform tests on Windows; M1 launcher portable data (PowerShell, unverified on Windows)
+
+## Next
+- M7 Panel Move-to undo; M5 locked backup retry; M4 shared backup folder; M6 sync-folder warning
+- lows: data 5-11, library 3-5, extras 5-13, platform 2-5, bindings 3-10, final2 #2-#9 in scope
+
+## Blocked
+- none
+
+## Update
+- done: data 10 (draft cap), library 3 (tag merge uses name_key)
+- done: M6 (Help check warns for network/synced data folder, English only)
+- done: data 9 (missing db beside attachments or WAL is refused; chosen backup folder not passed in)
+- done: library 5 (failed list move keeps rename undoable)
+- done: library 7 (new tag undo), library 8 (restored count; no reachable test)
+- next: data 7/8/9/11, library 4/5, extras 5-13, platform 2-5, bindings 3-10, final2 #2-#9
+- blocked: M4 (design, asked hub); data 5/6 wording (translation round); data 11 (Windows file lock)
+- done (unverified on Windows): platform 3 (erase.rs read-back), platform 1 (Recent gate closed around selection capture; a late listener event after reopen is not covered)

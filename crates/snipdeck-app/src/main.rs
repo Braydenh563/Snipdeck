@@ -821,7 +821,7 @@ type SharedTray = Rc<RefCell<Option<Box<dyn snipdeck_platform::tray::Tray>>>>;
 fn start_maintenance<C, K, T>(
     maintenance: Maintenance,
     controller: &Rc<RefCell<Controller<Store, C, K, T>>>,
-) -> (slint::Timer, slint::Timer)
+) -> (slint::Timer, slint::Timer, slint::Timer)
 where
     C: snipdeck_platform::pipeline::Clipboard + host::ClipboardText + 'static,
     K: snipdeck_platform::pipeline::Keyboard + 'static,
@@ -829,6 +829,7 @@ where
 {
     let maintenance = Rc::new(RefCell::new(maintenance));
     let controller = Rc::downgrade(controller);
+    let poll_controller = controller.clone();
     let run: Rc<dyn Fn()> = Rc::new(move || {
         let Some(controller) = controller.upgrade() else {
             return;
@@ -850,12 +851,26 @@ where
         let run = Rc::clone(&run);
         move || run()
     });
-    every.start(
+    every.start(slint::TimerMode::Repeated, maintenance::INTERVAL, {
+        let run = Rc::clone(&run);
+        move || run()
+    });
+    // A daily backup that waited for the unlock runs when the library is unlocked, not up to
+    // INTERVAL later (the idle lock may have closed it again by then).
+    let unlocked = slint::Timer::default();
+    unlocked.start(
         slint::TimerMode::Repeated,
-        maintenance::INTERVAL,
-        move || run(),
+        std::time::Duration::from_secs(5),
+        move || {
+            let due = poll_controller
+                .upgrade()
+                .is_some_and(|c| c.borrow_mut().take_backup_retry());
+            if due {
+                run();
+            }
+        },
     );
-    (first, every)
+    (first, every, unlocked)
 }
 
 /// Gives the tray its menu words (the language the UI is in) and puts the icon in the

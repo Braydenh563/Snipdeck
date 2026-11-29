@@ -1067,6 +1067,7 @@ fn the_nest_chooser_lists_the_places_inside_the_window_and_reports_the_pick() {
     for (width, scale) in [(480_u32, 1.0_f32), (1040, 1.0), (480, 2.25), (1040, 2.25)] {
         let h = main_with_nested_groups(width, scale, false, false);
         let entry = |label: &str, count: i32| snipdeck_ui::ChoiceEntry {
+            mixed: false,
             label: label.into(),
             count,
             color: slint::Color::default(),

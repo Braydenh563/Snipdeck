@@ -195,6 +195,37 @@ fn the_item_menu_offers_move_to_colour_and_sensitive() {
     assert!(w.ctl.view().choose_menu.is_none());
 }
 
+/// AUDIT3 M7: the Panel's "Move to..." is one undo step.
+#[test]
+fn moving_to_another_list_from_the_item_menu_can_be_undone() {
+    let mut w = world();
+    let id = w.ctl.store().all_items().expect("items")[0].id;
+    let from = w.ctl.store().item(id).expect("item").list_id;
+    w.ctl.open_item_menu(0, false);
+    let at = w
+        .ctl
+        .view()
+        .item_menu
+        .expect("menu")
+        .iter()
+        .position(|e| *e == ItemMenuEntry::MoveTo)
+        .expect("row");
+    w.ctl.choose_item_menu(at);
+    let other = w
+        .ctl
+        .view()
+        .choose_menu
+        .expect("lists")
+        .entries
+        .iter()
+        .position(|e| !e.checked)
+        .expect("another list");
+    w.ctl.choose_item_menu(other);
+    assert_ne!(w.ctl.store().item(id).expect("item").list_id, from, "moved");
+    w.ctl.undo();
+    assert_eq!(w.ctl.store().item(id).expect("item").list_id, from);
+}
+
 #[test]
 fn keep_on_top_is_a_menu_row_that_flips_the_pin() {
     let mut w = world();

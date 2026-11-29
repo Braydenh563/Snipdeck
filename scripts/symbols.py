@@ -287,18 +287,20 @@ def add_name_matches(art_map: dict, entries: list[dict], icons: dict) -> int:
 
 CHAR_GROUPS = [
     "Punctuation", "Arrows", "Maths", "Currency", "Letters and numbers",
-    "Super and subscripts", "Technical", "Box drawing", "Shapes", "Symbols",
+    "Super and subscripts", "Technical", "Box drawing", "Shapes", "Symbols", "Runes",
 ]
 # (first, last, group index). Only symbols, punctuation, number forms and a few letters are taken.
 CHAR_RANGES = [
     (0x0024, 0x0024, 3), (0x00A0, 0x00BF, 0), (0x00D7, 0x00D7, 2), (0x00F7, 0x00F7, 2), (0x0391, 0x03A9, 4), (0x03B1, 0x03C9, 4),
-    (0x2000, 0x206F, 0), (0x2070, 0x209F, 5), (0x20A0, 0x20CF, 3), (0x2100, 0x214F, 4), (0x2150, 0x218F, 4),
+    (0x2000, 0x206F, 0), (0x2070, 0x209F, 5), (0x20A0, 0x20CF, 3), (0x2100, 0x214F, 4), (0x2150, 0x215F, 2), (0x2160, 0x218F, 4),
     (0x2190, 0x21FF, 1), (0x2200, 0x22FF, 2), (0x2300, 0x23FF, 6), (0x2460, 0x24FF, 4), (0x2500, 0x259F, 7),
     (0x25A0, 0x25FF, 8), (0x2600, 0x27BF, 9), (0x27C0, 0x27EF, 2), (0x27F0, 0x27FF, 1), (0x2900, 0x297F, 1),
     (0x2980, 0x2AFF, 2), (0x2B00, 0x2BFF, 9), (0x3001, 0x3003, 0), (0x3008, 0x3011, 0),
+    (0x16A0, 0x16F8, 10),
 ]
-CHAR_CATEGORIES = {"Sm", "Sc", "Sk", "So", "Po", "Pd", "Ps", "Pe", "Pi", "Pf", "Pc", "No", "Nl", "Zs", "Lm", "Lu", "Ll"}
+CHAR_CATEGORIES = {"Lo", "Sm", "Sc", "Sk", "So", "Po", "Pd", "Ps", "Pe", "Pi", "Pf", "Pc", "No", "Nl", "Zs", "Lm", "Lu", "Ll"}
 CHAR_LETTER_GROUPS = {4}  # Lu and Ll only where the group is about letters (Greek, letterlike, enclosed)
+CHAR_LO_GROUPS = {10}  # Lo only for the runes (Elder Futhark and the rest of the Runic block)
 # Unicode 17 (2025) additions that no font of the bundled symbols font (scripts/symbols_font.py) nor
 # of a stock Windows 11 draws yet: a cell would be a blank. Re-admit one when a Noto source has it.
 CHAR_NO_FONT = {0x208F, 0x209D, 0x209E, 0x209F, 0x20C1, 0x20C2, 0x20C3, 0x20C4, 0x2B96}
@@ -344,7 +346,7 @@ def select_characters(ud: dict, curated: list) -> list[dict]:
         if not info:
             continue
         name, gc = info
-        if gc not in CHAR_CATEGORIES or (gc in ("Lu", "Ll") and group_of[cp] not in CHAR_LETTER_GROUPS):
+        if gc not in CHAR_CATEGORIES or (gc in ("Lu", "Ll") and group_of[cp] not in CHAR_LETTER_GROUPS) or (gc == "Lo" and group_of[cp] not in CHAR_LO_GROUPS):
             continue
         if gc == "Zs" and cp not in CHAR_SPACES:
             continue

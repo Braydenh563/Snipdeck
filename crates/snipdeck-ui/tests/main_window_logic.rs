@@ -200,6 +200,7 @@ fn start() -> (MainWindow, Log) {
     hook!(on_move_chosen, |i| format!("move:{i}"));
     hook!(on_paste_as_chosen, |i| format!("paste-as:{i}"));
     hook!(on_tag_toggled, |i, on| format!("tag:{i}:{on}"));
+    hook!(on_tag_new_requested, |name| format!("tag-new:{name}"));
     hook!(on_reveal_requested, |i, on| format!("reveal:{i}:{on}"));
     hook!(on_viewer_requested, |i| format!("viewer:{i}"));
     hook!(on_viewer_closed, || "viewer-closed".to_string());
@@ -542,6 +543,20 @@ ui_tests! {
         assert_eq!(take(&log), ["viewer-closed"]);
     }
 
+    fn the_viewer_text_is_read_as_the_text_not_as_a_label() {
+        let (ui, _log) = start();
+        let open = snipdeck_ui::ViewerData {
+            open: true,
+            title: "Out of office".into(),
+            text: "Hello there".into(),
+            ..snipdeck_ui::ViewerData::default()
+        };
+        ui.set_viewer(open);
+        settle();
+        let t = find(&ui, "Hello there", AccessibleRole::Text);
+        assert_eq!(t.accessible_label().as_deref(), Some("Hello there"));
+    }
+
     fn holding_space_on_a_sensitive_item_reveals_it_until_release() {
         let (ui, log) = start();
         for _ in 0..6 {
@@ -774,6 +789,58 @@ ui_tests! {
         assert!(ui.get_menu_open(), "multi-select stays open");
         press_key(&ui, Key::Escape);
         assert!(!ui.get_menu_open());
+    }
+
+    fn the_tag_chooser_ends_in_a_new_tag_row_that_asks_for_a_name() {
+        let (ui, log) = start();
+        ui.set_tag_choices(slint::ModelRc::new(VecModel::from(fixture::tags())));
+        press_key(&ui, Key::Menu);
+        find(&ui, "Tags…", AccessibleRole::ListItem).invoke_accessible_default_action();
+        settle();
+        assert!(missing(&ui, "Name for the new tag", AccessibleRole::TextInput), "no field until asked");
+        take(&log);
+        find(&ui, "New tag…", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        let field = find(&ui, "Name for the new tag", AccessibleRole::TextInput);
+        assert!(ui.get_menu_open(), "the chooser stays open");
+        type_text(ui.window(), "urgent");
+        press_key(&ui, Key::Return);
+        settle();
+        assert_eq!(take(&log), ["tag-new:urgent"]);
+        // The host answers an error; the field stays with the message.
+        ui.set_tag_new_error("That tag already exists.".into());
+        settle();
+        assert!(!missing(&ui, "That tag already exists.", AccessibleRole::Text));
+        drop(field);
+        // More tags (the new one) close the field.
+        let mut tags = fixture::tags();
+        tags.push(tags[0].clone());
+        ui.set_tag_choices(slint::ModelRc::new(VecModel::from(tags)));
+        settle();
+        assert!(missing(&ui, "Name for the new tag", AccessibleRole::TextInput));
+    }
+
+    fn a_mixed_tag_is_not_ticked_and_says_it_is_on_some_of_the_selected_items() {
+        let (ui, _log) = start();
+        let mut tags = fixture::tags();
+        tags[1].mixed = true;
+        ui.set_tag_choices(slint::ModelRc::new(VecModel::from(tags)));
+        press_key(&ui, Key::Menu);
+        find(&ui, "Tags…", AccessibleRole::ListItem).invoke_accessible_default_action();
+        settle();
+        let entry = |label: &str| {
+            all(&ui, label, AccessibleRole::ListItem)
+                .into_iter()
+                .find(|e| e.accessible_checkable() == Some(true))
+                .unwrap_or_else(|| panic!("{label} is checkable"))
+        };
+        let meeting = entry("meeting");
+        assert_eq!(meeting.accessible_checked(), Some(false), "mixed is not a tick");
+        assert_eq!(
+            meeting.accessible_description().as_deref(),
+            Some("On some of the selected items")
+        );
+        assert_eq!(entry("billing").accessible_description().as_deref(), Some(""));
     }
 
     fn dragging_a_row_up_to_the_top_slot_and_swapping_the_first_two_rows_works_in_the_list() {
@@ -1096,6 +1163,30 @@ ui_tests! {
             lines[0].ends_with(":59") || lines[0].ends_with(":58"),
             "on one of the last rows: {lines:?}"
         );
+    }
+
+    fn in_tile_view_end_and_page_down_bring_the_cursor_tile_into_view() {
+        let (ui, _log) = start();
+        ui.set_view(MainView::Tile);
+        fixture::set_rows(&ui, fixture::numbered_rows(60));
+        settle();
+        let visible_titles = |ui: &MainWindow| -> Vec<String> {
+            by_role(ui, AccessibleRole::ListItem)
+                .into_iter()
+                .filter(|e| e.size().width > 100.0 && e.absolute_position().x > 200.0)
+                .filter_map(|e| e.accessible_label().map(|l| l.to_string()))
+                .collect()
+        };
+        press_key(&ui, Key::End);
+        settle();
+        assert!(
+            visible_titles(&ui).iter().any(|t| t.starts_with("Snippet 60")),
+            "End shows the last tile: {:?}",
+            visible_titles(&ui)
+        );
+        press_key(&ui, Key::Home);
+        settle();
+        assert!(visible_titles(&ui).iter().any(|t| t.starts_with("Snippet 01")), "Home shows the first");
     }
 
     fn dragging_a_tile_held_at_the_top_edge_of_the_grid_scrolls_it_up_and_a_drop_lands_on_the_first_tile() {
@@ -3281,6 +3372,24 @@ ui_tests! {
         assert_eq!(take(&log), ["copy:10", "copy:30", "delete:30"]);
         let chooser = ElementHandle::find_by_accessible_label(&ui, "Save to…").count();
         assert!(chooser > 0, "Right arrow opens the Save to… chooser");
+    }
+
+    fn the_recent_rows_stop_short_of_the_scrollbar() {
+        let (ui, _log) = start();
+        let entry = |id: i32| snipdeck_ui::RecentRow { id, preview: format!("row {id}").into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() };
+        ui.set_recent_on(true);
+        ui.set_recent_rows(ModelRc::new(VecModel::from((1..=40).map(entry).collect::<Vec<_>>())));
+        ui.set_section(MainSection::Recent);
+        settle();
+        // The heading row spans the pane the scrollbar rides on; the list must end a list-pad inside it.
+        let pane = ElementHandle::find_by_accessible_label(&ui, "Recent")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::Text) && e.size().width > 500.0)
+            .expect("the Recent heading");
+        let list = ElementHandle::find_by_accessible_label(&ui, "Recent")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::List))
+            .expect("the Recent list");
+        let gap = (pane.absolute_position().x + pane.size().width) - (list.absolute_position().x + list.size().width);
+        assert!(gap >= 8.0, "the list ends {gap} px short of the scrollbar edge, the rows need a gutter");
     }
 
     fn clearing_the_recent_history_asks_first_and_the_locked_list_offers_the_unlock() {

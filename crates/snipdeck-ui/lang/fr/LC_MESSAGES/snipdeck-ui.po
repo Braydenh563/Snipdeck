@@ -1119,6 +1119,9 @@ msgstr "Supprimer l'étiquette « {} » ?"
 msgid "Delete tag…"
 msgstr "Supprimer l'étiquette…"
 
+msgid "Delete the backup of {}"
+msgstr "Supprimer la sauvegarde du {}"
+
 msgid "Delete what Recent has kept?"
 msgstr "Supprimer ce que Récent a conservé ?"
 
@@ -1584,6 +1587,9 @@ msgstr "Aide > Astuces propose des cartes courtes, chacune avec une image et un 
 msgid "Help sections"
 msgstr "Sections de l’aide"
 
+msgid "Help: {}"
+msgstr "Aide : {}"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "Masqué dans les listes tant que vous ne maintenez pas Espace, exclu de Récents, et vidé du presse-papiers peu après la copie (la durée se règle dans les paramètres)."
 
@@ -1714,6 +1720,9 @@ msgstr "Importer…"
 
 msgid "Include"
 msgstr "Inclure"
+
+msgid "Insert"
+msgstr "Insérer"
 
 msgid "Insert the suggested item (Windows only)"
 msgstr "Insérer l’extrait suggéré (Windows uniquement)"
@@ -2187,6 +2196,9 @@ msgstr "Mes extraits"
 msgid "Name"
 msgstr "Nom"
 
+msgid "Name for the new tag"
+msgstr "Nom de la nouvelle étiquette"
+
 msgid "Names can have at most {} characters."
 msgstr "Les noms peuvent comporter au maximum {} caractères."
 
@@ -2249,6 +2261,9 @@ msgstr "Nouvelle étiquette"
 
 msgid "New tag, then Enter"
 msgstr "Nouvelle étiquette, puis Enter"
+
+msgid "New tag…"
+msgstr "Nouvelle étiquette…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "Dernière sauvegarde {}, {} conservées."
@@ -2480,6 +2495,9 @@ msgstr "Les copies plus anciennes sont supprimées au-delà de ce nombre."
 
 msgid "On black"
 msgstr "Sur noir"
+
+msgid "On some of the selected items"
+msgstr "Sur certains des extraits sélectionnés"
 
 msgid "On this colour"
 msgstr "Sur cette couleur"
@@ -2933,6 +2951,9 @@ msgstr "Appuyez sur Ctrl+K dans la fenêtre principale pour trouver une action p
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Appuyez sur Ctrl+N dans la fenêtre principale, ou choisissez Nouvel extrait dans le menu du panneau, puis tapez ou collez votre texte."
+
+msgid "Press again to delete the backup of {} for good"
+msgstr "Appuyez de nouveau pour supprimer définitivement la sauvegarde du {}"
 
 msgid "Press the new shortcut"
 msgstr "Appuyez sur le nouveau raccourci"
@@ -4311,9 +4332,6 @@ msgstr "Annuler la suppression de « {} »"
 
 msgid "Undo last change"
 msgstr "Annuler la dernière modification"
-
-msgid "Undo the change"
-msgstr "Annuler la modification"
 
 msgid "Undo {} (Ctrl+Z)"
 msgstr "Annuler {} (Ctrl+Z)"

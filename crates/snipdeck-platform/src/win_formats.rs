@@ -1077,7 +1077,18 @@ mod tests {
         std::fs::create_dir(&other).unwrap();
         let t = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000);
         let set = |dir: &std::path::Path, secs: u64| {
-            std::fs::File::open(dir)
+            // Windows opens a directory for writing only with backup semantics; Unix opens it
+            // read-only.
+            let mut options = std::fs::OpenOptions::new();
+            #[cfg(windows)]
+            {
+                use std::os::windows::fs::OpenOptionsExt;
+                options.write(true).custom_flags(0x0200_0000); // FILE_FLAG_BACKUP_SEMANTICS
+            }
+            #[cfg(not(windows))]
+            options.read(true);
+            options
+                .open(dir)
                 .unwrap()
                 .set_modified(t + std::time::Duration::from_secs(secs))
                 .unwrap();

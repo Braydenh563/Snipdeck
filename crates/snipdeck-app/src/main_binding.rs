@@ -400,6 +400,7 @@ where
             return;
         }
         window.set_tags(model(screen.tags.iter().map(|t| ui::ChoiceEntry {
+            mixed: false,
             label: t.name.as_str().into(),
             count: to_i32(t.count),
             color: slint::Color::default(),
@@ -1024,6 +1025,7 @@ where
                 let name = window.global::<ui::ColourTexts<'_>>().invoke_format_name();
                 window.set_colour_choices(model(choices.iter().map(|(f, value)| {
                     ui::ChoiceEntry {
+                        mixed: false,
                         label: crate::colour_words::choice_text(*f, &name, value).into(),
                         count: -1,
                         ..Default::default()
@@ -1059,6 +1061,22 @@ where
         wire!(on_filter_cleared, |ctl| ctl.main_clear_filter());
         wire!(on_tag_toggled, |ctl, i, on| ctl
             .main_toggle_tag(index(i), on));
+        {
+            // The tag chooser's New tag row: the tag is made and put on the chooser's items; a refused name says why.
+            let core = Rc::clone(&core);
+            let weak = window.as_weak();
+            window.on_tag_new_requested(move |name| {
+                crate::trace!("callback main tag_new_requested");
+                let result = core.act(|ctl| ctl.main_new_tag_for_chooser(name.as_str()));
+                if let Some(window) = weak.upgrade() {
+                    let text = match &result {
+                        Ok(()) => String::new(),
+                        Err(error) => wording::tag_rename_error_text(&window, error),
+                    };
+                    window.set_tag_new_error(text.into());
+                }
+            });
+        }
         wire!(on_reveal_requested, |ctl, i, on| ctl
             .main_reveal(index(i), on));
         wire!(on_viewer_requested, |ctl, i| ctl.main_open_viewer(index(i)));
@@ -1620,6 +1638,7 @@ fn set_filter(window: &ui::MainWindow, screen: &MainScreen) {
     window.set_filter_match_all(screen.filter_match_all);
     window.set_filter_tag_choices(model(screen.filter_tag_choices.iter().map(|t| {
         ui::ChoiceEntry {
+            mixed: false,
             label: t.name.as_str().into(),
             count: to_i32(t.count),
             color: slint::Color::default(),
@@ -1651,6 +1670,7 @@ fn set_colour_block(window: &ui::MainWindow, block: Option<&crate::controller::C
 fn set_side_lists(window: &ui::MainWindow, screen: &MainScreen) {
     let icons = ui::ListIcons::get(window).get_all();
     window.set_lists(model(screen.lists.iter().map(|l| ui::ChoiceEntry {
+        mixed: false,
         label: l.name.as_str().into(),
         count: to_i32(l.count),
         color: list_icon_tint(l.accent, screen.dark),
@@ -1699,6 +1719,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if differs(&|p| p.move_targets == screen.move_targets && p.dark == screen.dark) {
         let icons = ui::ListIcons::get(window).get_all();
         window.set_move_choices(model(screen.move_targets.iter().map(|l| ui::ChoiceEntry {
+            mixed: false,
             label: l.label.as_str().into(),
             count: to_i32(l.count),
             color: list_icon_tint(l.accent, screen.dark),
@@ -1718,6 +1739,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     }
     if differs(&|p| p.tags == screen.tags && p.dark == screen.dark) {
         window.set_tags(model(screen.tags.iter().map(|t| ui::ChoiceEntry {
+            mixed: false,
             label: t.name.as_str().into(),
             count: to_i32(t.count),
             color: crate::palette::tag_icon_tint(t.colour, screen.dark),
@@ -1729,6 +1751,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if differs(&|p| p.nest_choices == screen.nest_choices) {
         let top = ui::MenuTexts::get(window).invoke_group_nest_top();
         window.set_nest_choices(model(screen.nest_choices.iter().map(|c| ui::ChoiceEntry {
+            mixed: false,
             label: match &c.name {
                 // A nested group's name is set in by a step per level.
                 Some(name) => format!("{}{name}", "\u{2003}".repeat(c.depth)).into(),
@@ -1746,6 +1769,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     }
     if differs(&|p| p.tag_choices == screen.tag_choices) {
         window.set_tag_choices(model(screen.tag_choices.iter().map(|t| ui::ChoiceEntry {
+            mixed: t.mixed,
             label: t.name.as_str().into(),
             count: to_i32(t.count),
             color: slint::Color::default(),
@@ -1776,6 +1800,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if differs(&|p| p.recent_targets == screen.recent_targets && p.dark == screen.dark) {
         window.set_recent_targets(model(screen.recent_targets.iter().map(|t| {
             ui::ChoiceEntry {
+                mixed: false,
                 label: t.label.as_str().into(),
                 count: 0,
                 color: list_color(t.accent, screen.dark),

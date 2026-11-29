@@ -197,6 +197,17 @@ fn extract_finds_the_colour_in_code() {
 }
 
 #[test]
+fn extract_does_not_read_a_plain_number_or_word_as_a_colour() {
+    for t in ["2024", "255", "123456", "12345678", "bad", "face", "1234"] {
+        assert!(extract(t).is_none(), "{t:?} is not a colour");
+    }
+    // Six or eight hex digits with a letter, `#` forms and keywords still paste.
+    for t in ["ff0000", " ff0000\n", "#fff", "red"] {
+        assert!(extract(t).is_some(), "{t:?}");
+    }
+}
+
+#[test]
 fn contrast_uses_the_backdrop() {
     let white = hex("#ffffff");
     let clear_black = hex("#00000000");

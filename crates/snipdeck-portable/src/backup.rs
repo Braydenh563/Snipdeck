@@ -306,20 +306,6 @@ fn newest_summary(folder: &Path, except: Option<&str>) -> Option<usize> {
         .map(|s| s.items)
 }
 
-/// The newest readable backup, for a "last backup" line: the file and what it holds.
-///
-/// # Errors
-///
-/// [`Error::File`] if the folder cannot be read.
-pub fn newest_readable(folder: &Path) -> Result<Option<(BackupFile, ArchiveSummary)>> {
-    for file in list_backups(folder)? {
-        if let Ok(summary) = check_archive_path(&file.path, Depth::Counts) {
-            return Ok(Some((file, summary)));
-        }
-    }
-    Ok(None)
-}
-
 /// The backups in `folder`, newest first. A missing folder is an empty list.
 ///
 /// # Errors
@@ -344,6 +330,56 @@ pub fn list_backups(folder: &Path) -> Result<Vec<BackupFile>> {
     }
     found.sort_by_key(|f| std::cmp::Reverse((f.date, f.time)));
     Ok(found)
+}
+
+/// Deletes the backup `file`. Only a regular file with an exact backup name, directly in `folder`, goes: anything else is
+/// refused and left alone. A file already gone is fine.
+///
+/// # Errors
+///
+/// [`Error::File`] if `file` is not a backup in `folder` or the delete fails.
+pub fn delete_backup(folder: &Path, file: &BackupFile) -> Result<()> {
+    let refuse = |kind: std::io::ErrorKind, why: &str| Error::File {
+        path: file.path.clone(),
+        source: std::io::Error::new(kind, why.to_owned()),
+    };
+    if file.path.parent() != Some(folder) {
+        return Err(refuse(
+            std::io::ErrorKind::InvalidInput,
+            "not in the backups folder",
+        ));
+    }
+    let name_ok = file
+        .path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|n| parse_any(n).is_some());
+    if !name_ok {
+        return Err(refuse(
+            std::io::ErrorKind::InvalidInput,
+            "not a backup name",
+        ));
+    }
+    match fs::symlink_metadata(&file.path) {
+        Ok(meta) if meta.is_file() => {}
+        Ok(_) => {
+            return Err(refuse(
+                std::io::ErrorKind::InvalidInput,
+                "not a regular file",
+            ));
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(source) => {
+            return Err(Error::File {
+                path: file.path.clone(),
+                source,
+            });
+        }
+    }
+    fs::remove_file(&file.path).map_err(|source| Error::File {
+        path: file.path.clone(),
+        source,
+    })
 }
 
 /// A directory entry as a backup file, if (and only if) it is a regular file with an exact
