@@ -3,7 +3,7 @@
 //! A cell for one of them would be empty however good the fonts are, so the grid draws a stand-in
 //! instead (a short label in a box). The text that is copied or typed is still the character.
 
-/// Unicode's own short names (NamesList abbreviations where there is one) for the spaces in the
+/// Unicode's own short names (the Names List abbreviations where there is one) for the spaces in the
 /// Characters catalogue. Typographic shorthand like these is not translated.
 const SPACES: [(char, &str); 15] = [
     ('\u{00A0}', "NBSP"),
