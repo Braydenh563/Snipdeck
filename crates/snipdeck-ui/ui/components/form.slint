@@ -115,6 +115,13 @@ export global SettingsFilter {
     in-out property <string> query;
     in-out property <int> jump-target;
     in-out property <int> jump-seq;
+    // How many of the page's sections (by `index`) hold their rows. The host starts the real window low and raises it
+    // a step at a time, so the first frame is not the whole page; the default builds all. A search or a section link
+    // builds every section at once, so what they look for is there.
+    in-out property <int> built-sections: 100;
+    pure public function built(index: int) -> bool {
+        return index < root.built-sections || root.query != "" || root.jump-seq > 0;
+    }
     pure callback matches(text: string, query: string) -> bool;
     pure public function shows(text: string) -> bool {
         return root.query == "" || root.matches(text, root.query);

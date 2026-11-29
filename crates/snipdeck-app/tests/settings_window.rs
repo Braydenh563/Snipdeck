@@ -1163,6 +1163,52 @@ fn days_in_the_trash_is_held_between_one_and_365_and_shown() {
 
 /// Perf regression: opening the page used to decode the newest backup at every bind, open and
 /// redraw (two full reads per open). Each backup file is opened once; a new file is opened once more.
+/// Perf regression: the window opens with the first sections built and adds one per step; a search or a
+/// section link builds them all. Counts elements (never the clock): the first frame holds fewer than the page.
+#[test]
+fn the_page_builds_its_sections_a_step_at_a_time() {
+    on_ui_thread(|| {
+        let count = |ui: &SettingsPage| {
+            ElementHandle::find_by_element_type_name(ui, "Button").count()
+        };
+        let erase = |ui: &SettingsPage| {
+            ElementHandle::find_by_accessible_label(ui, "Erase library\u{2026}")
+                .filter(|e| e.accessible_role() == Some(AccessibleRole::Button))
+                .count()
+        };
+        let r = rig();
+        let all = count(&r.ui);
+        assert_eq!(erase(&r.ui), 1, "a page that is not lazy has every section");
+
+        let lazy = rig();
+        let filter = lazy.ui.global::<SettingsFilter<'_>>();
+        filter.set_built_sections(settings_binding::FIRST_SECTIONS);
+        slint::platform::update_timers_and_animations();
+        assert!(count(&lazy.ui) < all, "the first frame holds fewer controls");
+        assert_eq!(erase(&lazy.ui), 0, "the Backups section waits");
+        let mut steps = 0;
+        while settings_binding::build_next_section(&lazy.ui) {
+            steps += 1;
+        }
+        slint::platform::update_timers_and_animations();
+        assert_eq!(
+            steps,
+            settings_binding::SECTIONS - settings_binding::FIRST_SECTIONS - 1
+        );
+        assert_eq!(erase(&lazy.ui), 1, "the last step builds it");
+        assert_eq!(count(&lazy.ui), all, "and the page is whole again");
+
+        // A section link builds everything at once.
+        let linked = rig();
+        let filter = linked.ui.global::<SettingsFilter<'_>>();
+        filter.set_built_sections(settings_binding::FIRST_SECTIONS);
+        filter.set_jump_target(7);
+        filter.set_jump_seq(filter.get_jump_seq() + 1);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(erase(&linked.ui), 1, "a link into Backups builds it");
+    });
+}
+
 #[test]
 fn the_page_opens_each_backup_file_once() {
     on_ui_thread(|| {

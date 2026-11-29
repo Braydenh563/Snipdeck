@@ -937,6 +937,37 @@ struct PageView {
     toast: Option<ToastView>,
 }
 
+/// The sections the Settings window builds before its first frame; [`build_next_section`] adds the rest.
+pub const FIRST_SECTIONS: i32 = 2;
+/// The sections on the page (the `index` of the last `FormSection` plus one).
+pub const SECTIONS: i32 = 9;
+
+/// Builds one more section of the page (a search or a section link builds all at once). Returns whether
+/// more are left.
+pub fn build_next_section(page: &ui::SettingsPage) -> bool {
+    let filter = page.global::<ui::SettingsFilter<'_>>();
+    let built = (filter.get_built_sections() + 1).min(SECTIONS);
+    filter.set_built_sections(built);
+    built < SECTIONS
+}
+
+/// Starts the page with [`FIRST_SECTIONS`] sections and builds the rest a step at a time, so the window
+/// shows after two sections' work, not nine.
+fn build_sections_over_time(page: &ui::SettingsPage) {
+    page.global::<ui::SettingsFilter<'_>>().set_built_sections(FIRST_SECTIONS);
+    step_sections(page.as_weak());
+}
+
+fn step_sections(weak: slint::Weak<ui::SettingsPage>) {
+    slint::Timer::single_shot(std::time::Duration::from_millis(16), move || {
+        if let Some(page) = weak.upgrade()
+            && build_next_section(&page)
+        {
+            step_sections(page.as_weak());
+        }
+    });
+}
+
 thread_local! {
     /// How many backup files the page has opened to count their items (a test reads it).
     static ARCHIVE_CHECKS: Cell<usize> = const { Cell::new(0) };
@@ -2907,6 +2938,7 @@ impl SettingsUi {
                 let mut slot = slot.borrow_mut();
                 if slot.is_none() {
                     let window = create_window(ui::SettingsPage::new)?;
+                    build_sections_over_time(&window);
                     crate::native_window::size_before_show(
                         window.window(),
                         (window.get_wanted_width(), window.get_wanted_height()),
