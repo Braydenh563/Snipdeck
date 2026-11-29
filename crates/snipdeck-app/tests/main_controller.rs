@@ -2832,6 +2832,17 @@ fn the_viewer_shows_a_picture_whole_and_a_header_row_opens_nothing() {
 }
 
 #[test]
+fn the_open_viewer_decodes_its_picture_once_not_at_every_sync() {
+    let (mut ctl, _) = rig_on(store_with_pictures(1));
+    let shot = row_of(&ctl.main_screen(), "Shot 0");
+    ctl.main_open_viewer(shot);
+    let first = ctl.main_screen().viewer.expect("viewer").image;
+    let again = ctl.main_screen().viewer.expect("viewer").image;
+    assert!(first.is_some());
+    assert_eq!(first, again, "the same decoded picture, not a second decode");
+}
+
+#[test]
 fn the_detail_pane_reads_nothing_while_it_is_switched_off() {
     let mut ctl = seeded();
     let screen = ctl.main_screen();

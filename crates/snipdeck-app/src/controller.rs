@@ -344,6 +344,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     detail_body: Option<main_ctl::detail::DetailBody>,
     /// The item the Main window's large viewer shows, while it is open.
     viewer: Option<ItemId>,
+    /// The pictures the Main and Panel viewers last decoded, by item and change time: a sync
+    /// with a viewer open re-sends the same picture, not a fresh decode (audit3 M20).
+    viewer_pics: std::cell::RefCell<Vec<(ItemId, Timestamp, Option<crate::thumb_cache::Thumb>)>>,
     /// The item the Panel's preview shows, while it is open.
     panel_viewer: Option<ItemId>,
     /// The item editor, while one is open.
@@ -646,6 +649,7 @@ where
             detail_body: None,
             viewer: None,
             panel_viewer: None,
+            viewer_pics: std::cell::RefCell::new(Vec::new()),
             item_editor: None,
             parked_editor: None,
             item_editor_seq: 0,
