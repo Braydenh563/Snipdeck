@@ -893,6 +893,29 @@ fn palette_marks_match() {
     }
 }
 
+/// Audit 3 ux 2: in high contrast the palette's current row has no fill to tell it from the others, so it
+/// is ringed in the highlight.
+#[test]
+fn hc_the_palette_current_row_is_ringed() {
+    const HC_HIGHLIGHT: [u8; 3] = [0x1A, 0xEB, 0xFF];
+    let rows = vec![
+        palette_row(9, "Keyboard shortcuts", "", "", &["Ctrl", "/"]),
+        palette_row(1, "Open Settings", "", "", &["Ctrl", ","]),
+    ];
+    let count = |rows: Vec<PaletteRow>| {
+        let h = open_palette(true, "", rows);
+        h.component
+            .global::<SystemLook<'_>>()
+            .set_high_contrast(true);
+        let f = render(&h);
+        (0..SIZE.1)
+            .map(|y| (0..SIZE.0).filter(|&x| f.pixel(x, y) == HC_HIGHLIGHT).count())
+            .sum::<usize>()
+    };
+    let (with, without) = (count(rows), count(Vec::new()));
+    assert!(with > without + 1000, "no highlight ring on the current palette row: {with} vs {without}");
+}
+
 #[test]
 fn main_window_command_palette() {
     let h = open_palette(false, "key", palette_rows_for_key());
