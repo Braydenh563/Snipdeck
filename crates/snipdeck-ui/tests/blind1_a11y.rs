@@ -142,6 +142,22 @@ fn panel_keyboard_move_draws_the_ring_on_the_current_row() {
     );
 }
 
+// L10: Home and End move to the first and last row while the list holds the focus.
+#[test]
+fn panel_home_and_end_move_in_the_list() {
+    let h = panel();
+    let w = h.component.window();
+    press(w, &key(Key::End));
+    h.settle();
+    assert_eq!(h.component.get_selected_index(), 5, "End: the last row");
+    press(w, &key(Key::Home));
+    h.settle();
+    assert_eq!(h.component.get_selected_index(), 0, "Home: the first row");
+    chord(w, &[Key::Control], &key(Key::End));
+    h.settle();
+    assert_eq!(h.component.get_selected_index(), 5, "Ctrl+End still works");
+}
+
 /// Tabs through up to `limit` stops; at every radio group the reader's focus must be the checked
 /// option. Returns the groups met.
 fn radio_groups_delegate(w: &slint::Window, scene: &str, limit: usize) -> usize {
@@ -253,4 +269,24 @@ fn hotkey_recorders_say_their_chord_and_clear_with_backspace() {
     assert_eq!(cleared.get(), 0, "Backspace clears the shortcut");
     let n = tab_to(w, 20, |n| n.role == "Button" && n.value == "Not set").expect("the unset recorder");
     assert_eq!(n.description, "Not set", "{n:?}");
+}
+
+// L10: the shortcut hints reach a screen reader: Save says Ctrl+Enter, the list tabs say Ctrl+Tab.
+#[test]
+fn shortcut_hints_are_spoken() {
+    use i_slint_backend_testing::ElementHandle;
+    let h = Harness::new(ItemEditor::new, 560, 900);
+    editor::text_item(&h.component);
+    h.settle();
+    let save: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Save").collect();
+    assert!(
+        save.iter().any(|b| b.accessible_description().as_deref() == Some("Save (Ctrl+Enter)")),
+        "Save carries its shortcut"
+    );
+    let h = panel();
+    let tabs: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Lists").collect();
+    assert!(
+        tabs.iter().any(|t| t.accessible_description().is_some_and(|d| d.contains("Ctrl+Tab"))),
+        "the list tabs say how to switch"
+    );
 }

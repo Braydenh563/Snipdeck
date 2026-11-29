@@ -650,6 +650,7 @@ pub fn app_menu_text(
 pub const fn app_menu_shortcut(entry: crate::controller::AppMenuEntry) -> &'static str {
     use crate::controller::AppMenuEntry;
     match entry {
+        AppMenuEntry::Settings => "Ctrl+,",
         AppMenuEntry::Commands => "Ctrl+K",
         AppMenuEntry::UserGuide => "F1",
         AppMenuEntry::Shortcuts => "Ctrl+/",

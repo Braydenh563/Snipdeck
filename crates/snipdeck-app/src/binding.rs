@@ -2491,6 +2491,15 @@ impl Payload {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn the_panel_menu_shows_the_settings_shortcut() {
+        // Blind test 1, L10: Ctrl+, works in the Panel; its menu row now says so.
+        assert_eq!(
+            wording::app_menu_shortcut(crate::controller::AppMenuEntry::Settings),
+            "Ctrl+,"
+        );
+    }
+
+    #[test]
     fn a_second_level_item_menu_is_named_after_the_row_that_opened_it() {
         use crate::controller::{ChooseEntry, ChooseLabel, ChooseMenu, ItemMenuEntry};
         let menu = |label| ChooseMenu {
@@ -2512,6 +2521,7 @@ mod tests {
             None
         );
     }
+
     #[test]
     fn a_toast_tick_runs_the_toast_redraw_or_else_the_full_one() {
         use std::{cell::Cell, rc::Rc};

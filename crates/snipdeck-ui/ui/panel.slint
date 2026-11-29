@@ -1668,6 +1668,13 @@ export component PanelWindow inherits Window {
                         root.move-selection(root.page-rows);
                         return accept;
                     }
+                    // Home and End alone while the list holds the focus (in the search field they move the caret).
+                    if (rest.has-focus && !root.recent-open && !root.symbols-open && !root.colours-open
+                        && !event.modifiers.shift && !event.modifiers.alt && (event.text == Key.Home || event.text == Key.End)) {
+                        root.list-kbd = true;
+                        root.move-selection(event.text == Key.Home ? -root.rows.length : root.rows.length);
+                        return accept;
+                    }
                     if (event.text == Key.PageUp) {
                         root.move-selection(-root.page-rows);
                         return accept;
@@ -2165,6 +2172,7 @@ export component PanelWindow inherits Window {
                         tabs: root.tabs;
                         current <=> root.current-tab;
                         label: @tr("Lists");
+                        a11y-description: @tr("Left and Right or Ctrl+Tab switch the tab");
                         add-label: @tr("Add list");
                         scroll-left-label: @tr("Scroll left");
                         scroll-right-label: @tr("Scroll right");

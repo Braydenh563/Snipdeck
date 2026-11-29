@@ -210,6 +210,8 @@ export component ListTabBar inherits Rectangle {
     // Accessible names for the bar and the add button (the app translates them).
     in property <string> label;
     in property <string> add-label;
+    // How to move between the tabs, for screen readers (the bar shows no hint).
+    in property <string> a11y-description;
     // Names of the two caret buttons that scroll tabs lying out of view (the app translates them).
     in property <string> scroll-left-label;
     in property <string> scroll-right-label;
@@ -244,6 +246,7 @@ export component ListTabBar inherits Rectangle {
     forward-focus: scope;
     accessible-role: tab-list;
     accessible-label: root.label;
+    accessible-description: root.a11y-description;
     accessible-item-count: root.tabs.length;
     accessible-orientation: Orientation.horizontal;
     accessible-delegate-focus: root.current;
