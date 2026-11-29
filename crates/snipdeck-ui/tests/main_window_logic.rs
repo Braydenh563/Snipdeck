@@ -2740,6 +2740,41 @@ ui_tests! {
         assert_eq!(take(&log), ["sort:1:false"]);
     }
 
+    // main 7: in the rail, the cursor row stays on screen after End on a short window with many lists.
+    fn the_rail_keeps_the_keyboard_cursor_row_in_view() {
+        let (ui, _log) = start();
+        let mut lists = fixture::lists();
+        for i in 0..16 {
+            let mut more = lists[0].clone();
+            more.label = format!("More {i}").into();
+            lists.push(more);
+        }
+        ui.set_lists(Rc::new(slint::VecModel::from(lists)).into());
+        ui.set_sidebar_collapsed(true);
+        ui.window().set_size(slint::LogicalSize::new(1040.0, 420.0));
+        settle();
+        for _ in 0..16 {
+            if ui.get_sidebar_focused() {
+                break;
+            }
+            press_key(&ui, Key::Backtab);
+        }
+        assert!(ui.get_sidebar_focused(), "Shift+Tab reaches the rail");
+        press_key(&ui, Key::End);
+        settle();
+        // End puts the cursor on the last tag; the rail's two heading rows are a control high each.
+        let last = ElementHandle::find_by_accessible_label(&ui, "sql")
+            .find(|e| e.absolute_position().x < 120.0)
+            .expect("the last tag row in the rail");
+        let settings = ElementHandle::find_by_accessible_label(&ui, "Settings")
+            .find(|e| e.absolute_position().x < 120.0)
+            .expect("the rail's Settings button");
+        let bottom = last.absolute_position().y + last.size().height;
+        let floor = settings.absolute_position().y;
+        assert!(bottom <= floor + 0.5, "the cursor row ends at {bottom}, under the rail's foot at {floor}");
+        assert!(last.absolute_position().y >= 0.0);
+    }
+
     fn the_sidebar_rail_has_a_settings_button_when_collapsed() {
         let (ui, _log) = start();
         ui.set_sidebar_collapsed(true);

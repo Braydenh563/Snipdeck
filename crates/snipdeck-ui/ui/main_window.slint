@@ -3377,7 +3377,8 @@ export component MainWindow inherits Window {
     // Keeps the sidebar's cursor row in view. The row's place follows from the row heights, not from measuring
     // the element (a measurement taken before the first layout would scroll the sidebar away).
     property <length> nav-row-h: max(Space.hit, Type.line-base + Space.s2) + Space.s0-5;
-    property <length> nav-head-h: (root.compact ? Space.s2 : max(Space.hit, Type.line-xs + Space.s2)) + Space.s0-5;
+    // A heading row: the rail's icon-button row, or the SidebarHeading (main 7: the rail's row is a control high).
+    property <length> nav-head-h: (root.compact ? root.ctl-h + Space.s1 : max(Space.hit, Type.line-xs + Space.s2)) + Space.s0-5;
     changed nav-cursor => {
         let y = Space.s1 + root.nav-cursor * root.nav-row-h + (root.nav-cursor >= 4 ? root.nav-head-h : 0px)
             + (root.nav-cursor >= 4 + root.n-lists ? root.nav-head-h : 0px);
