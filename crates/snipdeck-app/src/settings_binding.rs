@@ -1438,9 +1438,12 @@ where
                 *items
             } else {
                 note_archive_check();
-                let items = snipdeck_portable::check_archive_path(&file.path, snipdeck_portable::Depth::Counts)
-                    .ok()
-                    .map(|s| s.items);
+                let items = snipdeck_portable::check_archive_path(
+                    &file.path,
+                    snipdeck_portable::Depth::Counts,
+                )
+                .ok()
+                .map(|s| s.items);
                 checked.push((file.clone(), items));
                 items
             };

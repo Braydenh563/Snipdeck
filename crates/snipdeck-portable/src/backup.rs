@@ -306,20 +306,6 @@ fn newest_summary(folder: &Path, except: Option<&str>) -> Option<usize> {
         .map(|s| s.items)
 }
 
-/// The newest readable backup, for a "last backup" line: the file and what it holds.
-///
-/// # Errors
-///
-/// [`Error::File`] if the folder cannot be read.
-pub fn newest_readable(folder: &Path) -> Result<Option<(BackupFile, ArchiveSummary)>> {
-    for file in list_backups(folder)? {
-        if let Ok(summary) = check_archive_path(&file.path, Depth::Counts) {
-            return Ok(Some((file, summary)));
-        }
-    }
-    Ok(None)
-}
-
 /// The backups in `folder`, newest first. A missing folder is an empty list.
 ///
 /// # Errors
