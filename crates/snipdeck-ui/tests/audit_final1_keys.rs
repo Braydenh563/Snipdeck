@@ -121,6 +121,10 @@ fn ring_pixels(f: &Frame, s: &Stop, ring: [u8; 3]) -> usize {
 }
 
 fn tab(window: &slint::Window, back: bool) {
+    // The Code and Template editors take Tab to indent; Esc, then Tab, is the documented way out.
+    if focused(window).is_some_and(|s| s.name == "Template text") {
+        support::press(window, &support::key(Key::Escape));
+    }
     if back {
         support::chord(window, &[Key::Shift], &support::key(Key::Tab));
     } else {
@@ -152,7 +156,15 @@ fn audit<C: ComponentHandle>(
         stops.push((s, first));
     }
     tab(w, false);
+    let mut presses = 0usize;
     loop {
+        presses += 1;
+        if presses > limit * 3 {
+            out.push(format!(
+                "{scene}: the walk did not finish after {presses} loops"
+            ));
+            break;
+        }
         let mut cur = focused(w);
         if cur.is_none() {
             // Tab from the last stop leaves the window (to the OS); one more Tab comes back to the first.

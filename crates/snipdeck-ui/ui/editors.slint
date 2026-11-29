@@ -1243,8 +1243,12 @@ export component ItemEditor inherits Window {
                                         return false;
                                     }
                                     if (event.text == Key.Escape) {
-                                        // Esc is left to the window; the next Tab moves on instead of indenting.
-                                        root.tab-leaves = true;
+                                        // The first Esc only arms the exit (the next Tab moves on instead of indenting)
+                                        // and keeps the editor open; a second Esc reaches the window and cancels.
+                                        if (!root.tab-leaves) {
+                                            root.tab-leaves = true;
+                                            return true;
+                                        }
                                         return false;
                                     }
                                     if (event.text == Key.Tab || event.text == Key.Backtab) {
