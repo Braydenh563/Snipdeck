@@ -10112,50 +10112,50 @@ Quiet | crates/snipdeck-store/src/store.rs:114
 impl core::fmt::Debug for Store | crates/snipdeck-store/src/store.rs:121
 fmt | crates/snipdeck-store/src/store.rs:123
 GcReport | crates/snipdeck-store/src/store.rs:134
-refuse_empty_database | crates/snipdeck-store/src/store.rs:147
-is_damaged | crates/snipdeck-store/src/store.rs:169
-impl Store | crates/snipdeck-store/src/store.rs:181
-open | crates/snipdeck-store/src/store.rs:187
-open_or_set_aside | crates/snipdeck-store/src/store.rs:208
-open_or_set_aside_with | crates/snipdeck-store/src/store.rs:215
-open_read_only | crates/snipdeck-store/src/store.rs:266
-open_locked | crates/snipdeck-store/src/store.rs:311
-open_unlocked | crates/snipdeck-store/src/store.rs:332
-open_reader | crates/snipdeck-store/src/store.rs:370
-count_sensitive | crates/snipdeck-store/src/store.rs:391
-begin_snapshot | crates/snipdeck-store/src/store.rs:398
-close | crates/snipdeck-store/src/store.rs:407
-folder_lock | crates/snipdeck-store/src/store.rs:428
-open_in_memory | crates/snipdeck-store/src/store.rs:433
-schema_version | crates/snipdeck-store/src/store.rs:449
-gc_blobs | crates/snipdeck-store/src/store.rs:462
-hold_blob_release | crates/snipdeck-store/src/store.rs:521
-release_blobs | crates/snipdeck-store/src/store.rs:539
-check_integrity | crates/snipdeck-store/src/store.rs:580
-security_problems | crates/snipdeck-store/src/store.rs:693
-pragma_text | crates/snipdeck-store/src/store.rs:778
-name_problems | crates/snipdeck-store/src/store.rs:795
-begin | crates/snipdeck-store/src/store.rs:814
-secure_delete | crates/snipdeck-store/src/store.rs:823
-checkpoint | crates/snipdeck-store/src/store.rs:836
-configure | crates/snipdeck-store/src/store.rs:841
-acquire_lock | crates/snipdeck-store/src/store.rs:855
-tests | crates/snipdeck-store/src/store.rs:876
-temp_store_is_memory_on_every_open_path | crates/snipdeck-store/src/store.rs:887
-the_sweep_keeps_a_pending_blob_however_old | crates/snipdeck-store/src/store.rs:899
-a_reader_sees_the_open_database_beside_its_writer_and_cannot_write | crates/snipdeck-store/src/store.rs:919
-the_integrity_check_reports_secure_delete_being_off | crates/snipdeck-store/src/store.rs:946
-gc_counts_failed_deletes_and_carries_on | crates/snipdeck-store/src/store.rs:959
-released_blobs_that_cannot_be_deleted_are_left_for_gc | crates/snipdeck-store/src/store.rs:983
-a_hold_keeps_orphaned_blobs_until_it_ends | crates/snipdeck-store/src/store.rs:998
-debug_output_names_no_key_or_content | crates/snipdeck-store/src/store.rs:1014
-sqlite | crates/snipdeck-store/src/store.rs:1022
-only_a_file_that_is_not_a_library_counts_as_damaged | crates/snipdeck-store/src/store.rs:1030
-a_failed_migration_of_an_intact_database_is_not_set_aside | crates/snipdeck-store/src/store.rs:1069
-damaged_folder | crates/snipdeck-store/src/store.rs:1090
-a_failed_fresh_open_puts_the_damaged_library_back | crates/snipdeck-store/src/store.rs:1097
-a_marker_that_cannot_be_removed_or_sealed_refuses_the_start_instead_of_looping | crates/snipdeck-store/src/store.rs:1117
-a_marker_is_settled_when_gone_or_sealed_and_not_when_it_would_undo_the_move | crates/snipdeck-store/src/store.rs:1133
+refuse_empty_database | crates/snipdeck-store/src/store.rs:148
+is_damaged | crates/snipdeck-store/src/store.rs:179
+impl Store | crates/snipdeck-store/src/store.rs:191
+open | crates/snipdeck-store/src/store.rs:197
+open_or_set_aside | crates/snipdeck-store/src/store.rs:218
+open_or_set_aside_with | crates/snipdeck-store/src/store.rs:225
+open_read_only | crates/snipdeck-store/src/store.rs:276
+open_locked | crates/snipdeck-store/src/store.rs:321
+open_unlocked | crates/snipdeck-store/src/store.rs:342
+open_reader | crates/snipdeck-store/src/store.rs:380
+count_sensitive | crates/snipdeck-store/src/store.rs:401
+begin_snapshot | crates/snipdeck-store/src/store.rs:408
+close | crates/snipdeck-store/src/store.rs:417
+folder_lock | crates/snipdeck-store/src/store.rs:438
+open_in_memory | crates/snipdeck-store/src/store.rs:443
+schema_version | crates/snipdeck-store/src/store.rs:459
+gc_blobs | crates/snipdeck-store/src/store.rs:472
+hold_blob_release | crates/snipdeck-store/src/store.rs:531
+release_blobs | crates/snipdeck-store/src/store.rs:549
+check_integrity | crates/snipdeck-store/src/store.rs:590
+security_problems | crates/snipdeck-store/src/store.rs:703
+pragma_text | crates/snipdeck-store/src/store.rs:788
+name_problems | crates/snipdeck-store/src/store.rs:805
+begin | crates/snipdeck-store/src/store.rs:824
+secure_delete | crates/snipdeck-store/src/store.rs:833
+checkpoint | crates/snipdeck-store/src/store.rs:846
+configure | crates/snipdeck-store/src/store.rs:851
+acquire_lock | crates/snipdeck-store/src/store.rs:865
+tests | crates/snipdeck-store/src/store.rs:886
+temp_store_is_memory_on_every_open_path | crates/snipdeck-store/src/store.rs:897
+the_sweep_keeps_a_pending_blob_however_old | crates/snipdeck-store/src/store.rs:909
+a_reader_sees_the_open_database_beside_its_writer_and_cannot_write | crates/snipdeck-store/src/store.rs:929
+the_integrity_check_reports_secure_delete_being_off | crates/snipdeck-store/src/store.rs:956
+gc_counts_failed_deletes_and_carries_on | crates/snipdeck-store/src/store.rs:969
+released_blobs_that_cannot_be_deleted_are_left_for_gc | crates/snipdeck-store/src/store.rs:993
+a_hold_keeps_orphaned_blobs_until_it_ends | crates/snipdeck-store/src/store.rs:1008
+debug_output_names_no_key_or_content | crates/snipdeck-store/src/store.rs:1024
+sqlite | crates/snipdeck-store/src/store.rs:1032
+only_a_file_that_is_not_a_library_counts_as_damaged | crates/snipdeck-store/src/store.rs:1040
+a_failed_migration_of_an_intact_database_is_not_set_aside | crates/snipdeck-store/src/store.rs:1079
+damaged_folder | crates/snipdeck-store/src/store.rs:1100
+a_failed_fresh_open_puts_the_damaged_library_back | crates/snipdeck-store/src/store.rs:1107
+a_marker_that_cannot_be_removed_or_sealed_refuses_the_start_instead_of_looping | crates/snipdeck-store/src/store.rs:1127
+a_marker_is_settled_when_gone_or_sealed_and_not_when_it_would_undo_the_move | crates/snipdeck-store/src/store.rs:1143
 
 ### crates/snipdeck-store/src/tags.rs
 
@@ -11285,7 +11285,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/tests/group_nesting.rs` | 15 |
 | `crates/snipdeck-store/tests/groups.rs` | 15 |
 | `crates/snipdeck-store/tests/items.rs` | 28 |
-| `crates/snipdeck-store/tests/open.rs` | 20 |
+| `crates/snipdeck-store/tests/open.rs` | 21 |
 | `crates/snipdeck-store/tests/ordering.rs` | 19 |
 | `crates/snipdeck-store/tests/properties.rs` | 2 |
 | `crates/snipdeck-store/tests/recent.rs` | 28 |
