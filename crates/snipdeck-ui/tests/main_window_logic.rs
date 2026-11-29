@@ -2653,6 +2653,20 @@ ui_tests! {
         let _ = find(&ui, "Settings", AccessibleRole::Button);
     }
 
+    fn tab_stays_inside_the_command_palette_so_esc_still_closes_it() {
+        let (ui, _log) = start();
+        chord(ui.window(), &[Key::Control], "k");
+        settle();
+        assert!(ui.get_palette_open());
+        press_key(&ui, Key::Tab);
+        press_key(&ui, Key::Tab);
+        chord(ui.window(), &[Key::Shift], &key(Key::Tab));
+        settle();
+        assert!(ui.get_palette_open());
+        press_key(&ui, Key::Escape);
+        assert!(!ui.get_palette_open(), "Esc closes it after Tab, focus never left");
+    }
+
     fn a_toolbar_tooltip_goes_when_the_palette_opens_and_esc_closes_one_first() {
         let (ui, log) = start();
         let tips = |ui: &MainWindow| ElementQuery::from_root(ui).match_inherits("Tooltip").find_all().len();
