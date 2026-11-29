@@ -817,6 +817,14 @@ fn a_sensitive_text_edit_is_a_step_that_undo_explains_instead_of_undoing_somethi
         ctl.store().item(id).is_ok(),
         "and nothing older was undone: the item is still there"
     );
+    // AUDIT3 H2: a second Undo must not take back an older snapshot of the same item.
+    ctl.undo();
+    assert_eq!(
+        text_of(&ctl, id),
+        "another-secret-99",
+        "a second Undo leaves the secret alone"
+    );
+    assert!(ctl.store().item(id).is_ok());
     assert_no_plaintext(data.path(), &[b"another-secret-99"]);
 }
 

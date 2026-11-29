@@ -698,6 +698,26 @@ impl History {
         self.undo.retain(|s| s.id != id);
     }
 
+    /// Undo reached the barrier step `id` (an edit of a sensitive item whose text is not kept):
+    /// it is forgotten, and so is every older step that names the same item, in both stacks.
+    /// Such a step holds the item as it was before the edit (maybe not sensitive, maybe the old
+    /// secret), and taking it back would overwrite or expose what the edit protected.
+    pub fn forget_barrier(&mut self, id: u64) {
+        let Some(at) = self.undo.iter().position(|s| s.id == id) else {
+            return;
+        };
+        let Some(barrier) = self.undo.remove(at) else {
+            return;
+        };
+        let mut index = 0;
+        self.undo.retain(|s| {
+            let older = index < at;
+            index += 1;
+            !(older && s.overlaps(&barrier))
+        });
+        self.redo.retain(|s| !s.overlaps(&barrier));
+    }
+
     /// The step on top of the redo stack was redone: Undo can take it back again.
     pub fn redone(&mut self) {
         if let Some(step) = self.redo.pop() {
@@ -855,6 +875,22 @@ mod tests {
         h.undone(barrier);
         assert_eq!(h.next_redo(), None, "it cannot be redone");
         assert_eq!(h.next_undo(), Some(Action::Pin), "the older step is next");
+    }
+
+    #[test]
+    fn forgetting_a_barrier_also_forgets_older_steps_of_the_same_item() {
+        let mut h = History::new();
+        let secret = ItemId::generate();
+        let other = ItemId::generate();
+        let step = |id| vec![Change::Trash(vec![Trashable::Item(id)])];
+        h.record(Action::Delete, step(secret));
+        h.record(Action::Pin, step(other));
+        let barrier = h
+            .record(Action::Edit, vec![Change::Barrier(secret)])
+            .unwrap();
+        h.forget_barrier(barrier);
+        assert_eq!(h.undo_len(), 1, "the older step of the secret is gone");
+        assert_eq!(h.next_undo(), Some(Action::Pin), "another item's step stays");
     }
 
     #[test]

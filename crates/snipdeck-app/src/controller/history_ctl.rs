@@ -376,9 +376,10 @@ where
             return;
         };
         if step.is_barrier() {
-            // The text of a sensitive item is not kept: the edit stays, and so does what is
-            // before it (Undo says why it stopped).
-            self.history.drop_undo(step.id);
+            // The text of a sensitive item is not kept: the edit stays, and Undo says why it
+            // stopped. Older steps of the same item go with the marker: they hold the item as
+            // it was before the edit, and taking one back would overwrite or expose the secret.
+            self.history.forget_barrier(step.id);
             self.show_toast(Toast {
                 kind: ToastKind::Neutral,
                 message: ToastMessage::UndoStopped,
