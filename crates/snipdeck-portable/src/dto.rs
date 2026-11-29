@@ -36,6 +36,10 @@ pub(crate) struct Manifest {
     /// Items the exporter left out because an attachment could not be read; absent when none.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub skipped_unreadable: u64,
+    /// The id of the library the archive was made from (backups only); absent in older archives
+    /// and in exports that are not backups.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub library_id: Option<String>,
 }
 
 #[expect(
