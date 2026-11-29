@@ -35,7 +35,7 @@ pub fn install_edge_reset(hwnd: isize, default_width: u32) -> bool {
             HWND(hwnd as *mut c_void),
             Some(subclass_proc),
             SUBCLASS_ID,
-            default_width as usize,
+            usize::try_from(default_width).unwrap_or(0),
         )
         .as_bool()
     }
@@ -94,7 +94,11 @@ unsafe extern "system" fn subclass_proc(
 ) -> LRESULT {
     match msg {
         WM_NCLBUTTONDBLCLK => {
-            if reset(hwnd, wparam.0 as u32, u32::try_from(data).unwrap_or(0)) {
+            if reset(
+                hwnd,
+                u32::try_from(wparam.0).unwrap_or(0),
+                u32::try_from(data).unwrap_or(0),
+            ) {
                 return LRESULT(0);
             }
         }

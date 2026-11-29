@@ -1850,6 +1850,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
         window.set_dock_has_list_color(accent.is_some());
         window.set_dock_list_color(list_color(accent, view.dark));
         window.set_grip_list_color(crate::palette::grip_tint(accent, view.dark));
+        window.set_bar_list_color(crate::palette::row_bar_tint(accent, view.dark));
     }
     if differs(&|p| p.dock_collapsed == view.dock_collapsed) {
         window.set_dock_collapsed(view.dock_collapsed);

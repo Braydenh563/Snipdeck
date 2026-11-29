@@ -196,6 +196,8 @@ export component ItemCard inherits Rectangle {
     // Mixed views: the list the item belongs to (6px mark + name at the right).
     in property <string> list-name;
     in property <color> list-color;
+    // The open list's colour for the selected or cursor bar, already checked to read on the row (3:1); transparent: the accent.
+    in property <color> bar-tint: transparent;
     // The colour label the user gave the item: -1 none, else 0 to 7 in the order blue, teal, green, amber, orange,
     // red, violet, slate. The bar is drawn only when `label-name` is also set: colour is never the only cue, and
     // the name is spoken as part of the description.
@@ -614,7 +616,7 @@ export component ItemCard inherits Rectangle {
             width: 2px;
             height: parent.height - 2 * Space.s1;
             border-radius: 1px;
-            background: Theme.accent;
+            background: root.bar-tint.alpha == 0 || Theme.hc-border != transparent ? Theme.accent : root.bar-tint;
         }
 
         // The number cell (compact and comfortable; tiles number inline).
