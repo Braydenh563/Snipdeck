@@ -21,6 +21,7 @@ import { TipHost, TipLayer, TipSource } from "components/tip-host.slint";
 import { ListView } from "std-widgets.slint";
 import { Theme, Type, Space, Radius, Motion, Fonts, SystemLook, Palette, ListHue, ListAccent } from "theme.slint";
 import { Icons } from "icons.slint";
+import { Toggle } from "components/choice.slint";
 import { Icon } from "components/icon.slint";
 import { KeyCombo } from "components/keycap.slint";
 import { ItemCard, ItemKind, ItemCardVariant } from "components/item-card.slint";
@@ -542,7 +543,8 @@ export component MainWindow inherits Window {
     callback add-list-requested();
     callback list-edit-requested(int);
     callback list-export-requested(int);
-    callback list-delete-confirmed(int);
+    // Delete list `index`; the flag also deletes its items (else they move to another list of the board).
+    callback list-delete-confirmed(int, bool);
     callback manage-tags-requested();
     callback tag-delete-confirmed(int);
     callback empty-trash-confirmed();
@@ -976,8 +978,11 @@ export component MainWindow inherits Window {
                 root.list-edit-requested(index);
             } else if (i == 1) {
                 root.list-export-requested(index);
+            } else if (root.lists[index].count == 0) {
+                // An empty list has nothing to keep or delete: it goes at once, with Undo.
+                root.list-delete-confirmed(index, false);
             } else {
-                root.list-delete-confirmed(index);
+                root.ask(1, index);
             }
         } else if (s == MainSection.tag) {
             if (i == 0) {
@@ -994,24 +999,32 @@ export component MainWindow inherits Window {
     function ask(kind: int, target: int) {
         root.confirm-kind = kind;
         root.confirm-target = target;
+        root.list-delete-items = false;
         root.confirm-shown = true;
     }
-    property <string> confirm-title: root.confirm-kind == 2 ? DialogTexts.tag-delete-title(root.tags[root.confirm-target].label)
+    // The list delete dialog's toggle: also delete the list's items (off: they move to another list).
+    property <bool> list-delete-items: false;
+    property <string> confirm-title: root.confirm-kind == 1 ? @tr("Delete list {}?", root.lists[root.confirm-target].label)
+        : root.confirm-kind == 2 ? DialogTexts.tag-delete-title(root.tags[root.confirm-target].label)
         : root.confirm-kind == 3 ? @tr("Empty the Trash?")
         : root.confirm-kind == 5 ? @tr("Clear Recent?")
         : @tr("Delete for good?");
-    property <string> confirm-body: root.confirm-kind == 2 ? DialogTexts.tag-delete-body(root.tags[root.confirm-target].count)
+    property <string> confirm-body: root.confirm-kind == 1 ? (root.list-delete-items ? @tr("Its items go to the Trash with it. You can undo it.") : @tr("Its items move to another list on this board. You can undo it."))
+        : root.confirm-kind == 2 ? DialogTexts.tag-delete-body(root.tags[root.confirm-target].count)
         : root.confirm-kind == 3 ? @tr("Everything in the Trash is deleted for good. This can't be undone.")
         : root.confirm-kind == 5 ? @tr("The {n} entry in Recent is removed. This can't be undone." | "All {n} entries in Recent are removed. This can't be undone." % root.count-recent)
         : @tr("The selected item is deleted for good. This can't be undone." | "The selected items are deleted for good. This can't be undone." % (root.multi ? root.selected-count : 1));
-    property <string> confirm-ok: root.confirm-kind == 2 ? DialogTexts.tag-delete-ok()
+    property <string> confirm-ok: root.confirm-kind == 1 ? @tr("Delete list")
+        : root.confirm-kind == 2 ? DialogTexts.tag-delete-ok()
         : root.confirm-kind == 3 ? @tr("Empty Trash")
         : root.confirm-kind == 5 ? @tr("Clear Recent") : @tr("Delete for good");
     function confirmed() {
         let kind = root.confirm-kind;
         let target = root.confirm-target;
         root.confirm-shown = false;
-        if (kind == 2) {
+        if (kind == 1) {
+            root.list-delete-confirmed(target, root.list-delete-items);
+        } else if (kind == 2) {
             root.tag-delete-confirmed(target);
         } else if (kind == 3) {
             root.empty-trash-confirmed();
@@ -3755,10 +3768,16 @@ export component MainWindow inherits Window {
         body: root.confirm-body;
         variant: DialogVariant.destructive;
         open: root.confirm-shown;
+        fill: root.confirm-kind == 1;
         dismissed => { root.confirm-shown = false; }
         closed => {
             root.confirm-kind = 0;
             root.restore-focus();
+        }
+        if root.confirm-kind == 1: Toggle {
+            horizontal-stretch: 1;
+            text: @tr("Also delete its items");
+            checked <=> root.list-delete-items;
         }
         Button {
             focus-request: confirm.cancel-focus;

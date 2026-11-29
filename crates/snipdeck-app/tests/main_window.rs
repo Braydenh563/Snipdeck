@@ -899,7 +899,7 @@ fn deleting_a_list_trashes_it_at_once_and_offers_undo() {
     on_ui_thread(|| {
         let r = rig();
         assert_eq!(r.ui.get_lists().row_data(0).unwrap().count, 6);
-        r.ui.invoke_list_delete_confirmed(0);
+        r.ui.invoke_list_delete_confirmed(0, true);
         assert_eq!(r.list_names(), ["Addresses", "Code"]);
         assert_eq!(r.ui.get_count_all(), 5);
         assert_eq!(
@@ -948,23 +948,10 @@ fn the_board_menu_lists_boards_and_actions_and_switches_boards() {
                 "Personal",
                 "",
                 "New board\u{2026}",
-                "Rename board\u{2026}",
-                "Move board up",
-                "Move board down",
-                "Delete board"
+                "Manage boards\u{2026}"
             ]
         );
         assert!(r.ui.get_board_menu_entries().row_data(2).unwrap().separator);
-        assert!(
-            r.ui.get_board_menu_entries().row_data(5).unwrap().disabled,
-            "first board"
-        );
-        assert!(
-            r.ui.get_board_menu_entries()
-                .row_data(7)
-                .unwrap()
-                .destructive
-        );
         r.ui.invoke_board_menu_activated(1);
         assert!(!r.ui.get_board_menu_open());
         assert_eq!(r.ui.get_board_name(), "Personal");
@@ -976,10 +963,9 @@ fn the_board_menu_lists_boards_and_actions_and_switches_boards() {
 }
 
 #[test]
-fn new_board_rename_and_delete_use_the_board_editor() {
+fn new_board_and_manage_boards_open_their_windows_and_delete_is_in_the_manager() {
     on_ui_thread(|| {
         let r = rig();
-        // New board.
         r.ui.invoke_board_menu_requested();
         r.ui.invoke_board_menu_activated(3);
         let editor = r.binding.board_editor().expect("board editor");
@@ -991,48 +977,18 @@ fn new_board_rename_and_delete_use_the_board_editor() {
         assert_eq!(r.ui.get_board_name(), "Side projects");
         assert_eq!(r.ctl.borrow().store().boards().unwrap().len(), 3);
 
-        // Rename it.
         r.ui.invoke_board_menu_requested();
-        r.ui.invoke_board_menu_activated(4 + 1);
-        assert!(editor.window().is_visible());
-        assert_eq!(editor.get_name(), "Side projects");
-        editor.set_name("Projects".into());
-        editor.invoke_save_requested();
-        assert_eq!(r.ui.get_board_name(), "Projects");
+        r.ui.invoke_board_menu_activated(5);
+        assert!(r.ctl.borrow_mut().main_screen().board_rows.is_some());
 
-        // Delete it: it goes to the Trash at once (UX-20, no dialog) and the editor stays shut
-        // (O52).
-        r.ui.invoke_board_menu_requested();
-        r.ui.invoke_board_menu_activated(4 + 4);
-        assert!(!editor.window().is_visible());
+        // Delete from the manager: no longer needs to be open; Undo brings it back.
+        let id = r.ctl.borrow_mut().main_screen().board_rows.unwrap()[2].id;
+        r.ctl
+            .borrow_mut()
+            .main_delete_board(id, snipdeck_app::controller::BoardContents::Delete);
         assert_eq!(r.ctl.borrow().store().boards().unwrap().len(), 2);
-        assert_eq!(
-            r.ui.get_toast_text(),
-            "Deleted board \u{201c}Projects\u{201d}"
-        );
         r.ui.invoke_toast_undo();
         assert_eq!(r.ctl.borrow().store().boards().unwrap().len(), 3);
-    });
-}
-
-#[test]
-fn the_last_board_cannot_be_deleted_and_its_menu_entry_is_off() {
-    on_ui_thread(|| {
-        let r = rig();
-        // Leave one board.
-        r.ui.invoke_board_menu_requested();
-        r.ui.invoke_board_menu_activated(3 + 4);
-        assert_eq!(r.ctl.borrow().store().boards().unwrap().len(), 1);
-        r.ui.invoke_board_menu_requested();
-        let delete = r.ui.get_board_menu_entries().row_data(1 + 1 + 4).unwrap();
-        assert!(delete.destructive && delete.disabled);
-        r.ui.invoke_board_menu_activated(1 + 1 + 4);
-        assert!(
-            r.binding
-                .board_editor()
-                .is_none_or(|e| !e.window().is_visible())
-        );
-        assert_eq!(r.ctl.borrow().store().boards().unwrap().len(), 1);
     });
 }
 
@@ -1086,33 +1042,6 @@ fn alt_arrows_on_a_sidebar_list_reorder_the_lists() {
         chord(r.window(), &[Key::Alt], &key(Key::UpArrow));
         assert_eq!(r.list_names(), ["Email replies", "Addresses", "Code"]);
         assert_eq!(r.ui.get_section_index(), 1, "the open list moved with it");
-    });
-}
-
-#[test]
-fn the_board_menu_moves_the_open_board_down_and_up() {
-    on_ui_thread(|| {
-        let r = rig();
-        r.ui.invoke_board_menu_requested();
-        r.ui.invoke_board_menu_activated(3 + 3);
-        let order = |r: &Rig| -> Vec<String> {
-            r.ctl
-                .borrow()
-                .store()
-                .boards()
-                .unwrap()
-                .iter()
-                .map(|b| b.name.as_str().to_owned())
-                .collect()
-        };
-        assert_eq!(order(&r), ["Personal", "Work"]);
-        r.ui.invoke_board_menu_requested();
-        assert!(
-            r.ui.get_board_menu_entries().row_data(6).unwrap().disabled,
-            "now last"
-        );
-        r.ui.invoke_board_menu_activated(3 + 2);
-        assert_eq!(order(&r), ["Work", "Personal"]);
     });
 }
 

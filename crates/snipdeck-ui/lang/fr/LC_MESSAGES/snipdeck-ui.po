@@ -247,6 +247,12 @@ msgstr "Déjà enregistré"
 msgid "Already saved in {}"
 msgstr "Déjà enregistré dans {}"
 
+msgid "Also delete its items"
+msgstr "Supprimer aussi ses extraits"
+
+msgid "Also delete its lists and items"
+msgstr "Supprimer aussi ses listes et extraits"
+
 msgid "Also forget the encryption key"
 msgstr "Oublier aussi la clé de chiffrement"
 
@@ -1071,6 +1077,12 @@ msgstr "Supprimer un groupe et ses extraits"
 msgid "Delete board"
 msgstr "Supprimer le tableau"
 
+msgid "Delete board {}"
+msgstr "Supprimer le tableau {}"
+
+msgid "Delete board {}?"
+msgstr "Supprimer le tableau {} ?"
+
 msgid "Delete for good"
 msgstr "Supprimer définitivement"
 
@@ -1088,6 +1100,9 @@ msgstr "Supprimer le groupe"
 
 msgid "Delete list"
 msgstr "Supprimer la liste"
+
+msgid "Delete list {}?"
+msgstr "Supprimer la liste {} ?"
 
 msgid "Delete selected item for good"
 msgstr "Supprimer définitivement l’extrait sélectionné"
@@ -1215,6 +1230,9 @@ msgstr "Modifier"
 msgid "Edit board"
 msgstr "Modifier le tableau"
 
+msgid "Edit board {}"
+msgstr "Modifier le tableau {}"
+
 msgid "Edit item"
 msgstr "Modifier l’extrait"
 
@@ -1307,6 +1325,9 @@ msgstr "Espanso (dossier)"
 
 msgid "Espanso (single .yml file)"
 msgstr "Espanso (un seul fichier .yml)"
+
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
+msgstr "Tous les tableaux avec leurs listes et extraits. Modifier change le nom, la couleur et l'icône. La suppression d'un tableau demande ce que deviennent ses listes ; vous pouvez l'annuler."
 
 msgid "Every command, one search away"
 msgstr "Chaque commande, à une recherche près"
@@ -1737,6 +1758,18 @@ msgstr "Les extraits doivent avoir toutes les étiquettes choisies"
 msgid "Items you paste show up here."
 msgstr "Les extraits que vous collez apparaîtront ici."
 
+msgid "Its items go to the Trash with it. You can undo it."
+msgstr "Ses extraits vont à la corbeille avec elle. Vous pouvez l'annuler."
+
+msgid "Its items move to another list on this board. You can undo it."
+msgstr "Ses extraits passent dans une autre liste de ce tableau. Vous pouvez l'annuler."
+
+msgid "Its lists and items move to the board below. You can undo it."
+msgstr "Ses listes et extraits passent dans le tableau choisi ci-dessous. Vous pouvez l'annuler."
+
+msgid "Its lists and their items go to the Trash with it. You can undo it."
+msgstr "Ses listes et leurs extraits vont à la corbeille avec lui. Vous pouvez l'annuler."
+
 msgid "JSON string"
 msgstr "Chaîne JSON"
 
@@ -1964,6 +1997,12 @@ msgstr "Rendre le panneau plus étroit"
 msgid "Make the Panel wider"
 msgstr "Élargir le panneau"
 
+msgid "Manage boards"
+msgstr "Gérer les tableaux"
+
+msgid "Manage boards…"
+msgstr "Gérer les tableaux…"
+
 msgid "Manage tags"
 msgstr "Gérer les étiquettes"
 
@@ -2066,17 +2105,20 @@ msgstr "Les plus utilisés"
 msgid "Move a page at a time"
 msgstr "Se déplacer d’une page à la fois"
 
-msgid "Move board down"
-msgstr "Descendre le tableau"
+msgid "Move board {} down"
+msgstr "Descendre le tableau {}"
 
-msgid "Move board up"
-msgstr "Monter le tableau"
+msgid "Move board {} up"
+msgstr "Monter le tableau {}"
 
 msgid "Move down"
 msgstr "Descendre"
 
 msgid "Move group to list…"
 msgstr "Déplacer le groupe vers la liste…"
+
+msgid "Move its lists to"
+msgstr "Déplacer ses listes vers"
 
 msgid "Move panel"
 msgstr "Déplacer le panneau"
@@ -2456,6 +2498,9 @@ msgstr "Seul le début est affiché."
 
 msgid "Only with Start with Windows: wait in the tray, or open the Panel as well."
 msgstr "Uniquement avec Démarrer avec Windows : attendre dans la zone de notification, ou ouvrir aussi le Panneau."
+
+msgid "Open"
+msgstr "Ouvrir"
 
 msgid "Open Main window"
 msgstr "Ouvrir la fenêtre principale"
@@ -3081,9 +3126,6 @@ msgstr "Supprimer…"
 msgid "Rename a group"
 msgstr "Renommer un groupe"
 
-msgid "Rename board…"
-msgstr "Renommer le tableau…"
-
 msgid "Rename group"
 msgstr "Renommer le groupe"
 
@@ -3657,6 +3699,12 @@ msgstr "Carré"
 msgid "Star"
 msgstr "Étoile"
 
+msgid "Start board"
+msgstr "Tableau de démarrage"
+
+msgid "Start on {}"
+msgstr "Démarrer sur {}"
+
 msgid "Start stack"
 msgstr "Démarrer la pile"
 
@@ -3927,6 +3975,9 @@ msgstr "La clé ne peut pas être vérifiée : {}"
 
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "La clé ouvre les extraits chiffrés des exports enregistrés plus tôt. Si vous l’oubliez, ces extraits ne pourront plus jamais être ouverts."
+
+msgid "The last board cannot be deleted"
+msgstr "Le dernier tableau ne peut pas être supprimé"
 
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "La bibliothèque n’a pas pu être déverrouillée ni modifiée. Rien n’a été modifié."
@@ -5067,6 +5118,11 @@ msgid_plural "{n} items will be added"
 msgstr[0] "{n} extrait sera ajouté"
 msgstr[1] "{n} extraits seront ajoutés"
 
+msgid "{n} list"
+msgid_plural "{n} lists"
+msgstr[0] "{n} liste"
+msgstr[1] "{n} listes"
+
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} résultat"
@@ -5193,6 +5249,9 @@ msgstr "{} n’est jamais fermé ; écrivez {} pour un {} littéral"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} n’est pas en UTF-8 valide : les caractères illisibles ont été remplacés."
+
+msgid "{} is the start board"
+msgstr "{} est le tableau de démarrage"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} est désactivé dans Espanso (son nom commence par un tiret bas) et a été ignoré."

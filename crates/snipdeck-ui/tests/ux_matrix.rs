@@ -20,8 +20,8 @@
 use i_slint_backend_testing::{AccessibleRole, ElementQuery};
 use slint::{ComponentHandle, LogicalSize, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, HelpWindow, ItemEditor, ListEditor, MainWindow, OnboardingWindow, PanelWindow,
-    PickerWindow, SettingsPage, SystemLook, TagManager, ToastKind, UnlockWindow,
+    BoardEditor, BoardManager, HelpWindow, ItemEditor, ListEditor, MainWindow, OnboardingWindow,
+    PanelWindow, PickerWindow, SettingsPage, SystemLook, TagManager, ToastKind, UnlockWindow,
     testing::{Frame, Harness},
 };
 
@@ -198,6 +198,17 @@ fn every_window_is_named_sized_and_keyboard_visible_in_every_look() {
         TagManager::new,
         |c, d| {
             editor::tag_manager(c);
+            c.set_dark(d);
+        },
+        |c| (c.get_min_window_width(), c.get_min_window_height()),
+        &mut all,
+        &mut checked,
+    );
+    run(
+        "board manager",
+        BoardManager::new,
+        |c, d| {
+            editor::board_manager(c);
             c.set_dark(d);
         },
         |c| (c.get_min_window_width(), c.get_min_window_height()),
