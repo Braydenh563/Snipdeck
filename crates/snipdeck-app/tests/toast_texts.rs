@@ -660,7 +660,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(said(ToastMessage::FileMoved), "File moved or deleted");
         assert_eq!(
             said(ToastMessage::NameTooLong { max: 100 }),
-            "Names can have at most 100 characters."
+            "Names can have at most 100 characters"
         );
         assert_eq!(
             said(ToastMessage::FilesTooLarge),
