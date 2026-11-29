@@ -47,6 +47,21 @@ fn tools_44_character_names_in_english_and_translations() {
 }
 
 #[test]
+fn runes_are_found_by_name_and_grouped_in_every_language() {
+    top("fehu", Lang::En, Some(Kind::Character), "\u{16A0}", 3);
+    top("othalan", Lang::En, Some(Kind::Character), "\u{16DF}", 3);
+    let c = Catalog::get();
+    let rune = c
+        .range(Kind::Character)
+        .find(|&i| c.symbol(i).unwrap().text.as_deref() == Some("\u{16A0}"))
+        .unwrap();
+    assert_eq!(
+        c.group_name(Kind::Character, c.symbol(rune).unwrap().group, Lang::De),
+        "Runen"
+    );
+}
+
+#[test]
 fn tools_45_every_emoji_is_in_the_catalogue_once() {
     let c = Catalog::get();
     let emoji = c.range(Kind::Emoji);
