@@ -1278,6 +1278,17 @@ ui_tests! {
         assert!(ui.get_wanted_height() > plain, "{plain} -> {}", ui.get_wanted_height());
     }
 
+    fn the_list_editor_preview_follows_the_name_and_falls_back_to_the_placeholder() {
+        let ui = ListEditor::new().expect("list editor");
+        ui.show().expect("show");
+        settle();
+        let label = |text: &str| ElementHandle::find_by_accessible_label(&ui, text).count();
+        assert_eq!(label("For example, Email replies"), 2, "field and preview");
+        ui.set_name("Errands".into());
+        settle();
+        assert_eq!(label("Errands"), 2, "field and preview follow the name");
+    }
+
     // ---- Board management --------------------------------------------------------------------
 
     fn dragging_a_board_row_moves_it_by_the_rows_it_passed() {
