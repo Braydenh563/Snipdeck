@@ -4645,27 +4645,6 @@ msgstr "設定ファイルが壊れていました。Snipdeck は読み取れた
 msgid "Your shortcuts"
 msgstr "ショートカット設定"
 
-msgid "`d` for days"
-msgstr "`d` は日"
-
-msgid "`h` for hours"
-msgstr "`h` は時間"
-
-msgid "`min` for minutes"
-msgstr "`min` は分"
-
-msgid "`mo` for months"
-msgstr "`mo` は月"
-
-msgid "`mo` for months or `min` for minutes"
-msgstr "`mo` は月、`min` は分"
-
-msgid "`w` for weeks"
-msgstr "`w` は週"
-
-msgid "`y` for years"
-msgstr "`y` は年"
-
 msgid "a calculation uses {}, which is not a {} of this template"
 msgstr "計算式で使われている {} は、このテンプレートの {} ではありません"
 
@@ -5413,6 +5392,27 @@ msgstr "{}：{} は、1 つのスニペットにトリガーは 1 つだけな�
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}：{} は区切り文字の後で動作するもので、Snipdeck のトリガーは区切りを待たないため、トリガーとして残しませんでした。"
+
+msgid "“d” for days"
+msgstr "“d” は日"
+
+msgid "“h” for hours"
+msgstr "“h” は時間"
+
+msgid "“min” for minutes"
+msgstr "“min” は分"
+
+msgid "“mo” for months"
+msgstr "“mo” は月"
+
+msgid "“mo” for months or “min” for minutes"
+msgstr "“mo” は月、“min” は分"
+
+msgid "“w” for weeks"
+msgstr "“w” は週"
+
+msgid "“y” for years"
+msgstr "“y” は年"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}、正確な色名ではありません。何もコピーしませんでした。「名前」行をクリックすると {} に切り替わります。"

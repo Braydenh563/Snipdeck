@@ -4660,27 +4660,6 @@ msgstr "Seu arquivo de configurações estava danificado. O Snipdeck manteve o q
 msgid "Your shortcuts"
 msgstr "Seus atalhos"
 
-msgid "`d` for days"
-msgstr "`d` para dias"
-
-msgid "`h` for hours"
-msgstr "`h` para horas"
-
-msgid "`min` for minutes"
-msgstr "`min` para minutos"
-
-msgid "`mo` for months"
-msgstr "`mo` para meses"
-
-msgid "`mo` for months or `min` for minutes"
-msgstr "`mo` para meses ou `min` para minutos"
-
-msgid "`w` for weeks"
-msgstr "`w` para semanas"
-
-msgid "`y` for years"
-msgstr "`y` para anos"
-
 msgid "a calculation uses {}, which is not a {} of this template"
 msgstr "um cálculo usa {}, que não é um {} deste modelo"
 
@@ -5456,6 +5435,27 @@ msgstr "{}: {} não foi mantido como gatilho, porque um trecho tem só um gatilh
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}: {} não foi mantido como gatilho, porque dispara depois de um separador e um gatilho do Snipdeck não espera por um."
+
+msgid "“d” for days"
+msgstr "“d” para dias"
+
+msgid "“h” for hours"
+msgstr "“h” para horas"
+
+msgid "“min” for minutes"
+msgstr "“min” para minutos"
+
+msgid "“mo” for months"
+msgstr "“mo” para meses"
+
+msgid "“mo” for months or “min” for minutes"
+msgstr "“mo” para meses ou “min” para minutos"
+
+msgid "“w” for weeks"
+msgstr "“w” para semanas"
+
+msgid "“y” for years"
+msgstr "“y” para anos"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, não é um nome de cor exato. Nada foi copiado. Clique na linha Nome para mudar para {}."

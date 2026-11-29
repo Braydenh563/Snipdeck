@@ -76,25 +76,25 @@ export global TemplateTexts {
     }
     pure function unit-hint(hint: int) -> string {
         if (hint == 0) {
-            return @tr("`mo` for months or `min` for minutes");
+            return @tr("“mo” for months or “min” for minutes");
         }
         if (hint == 1) {
-            return @tr("`d` for days");
+            return @tr("“d” for days");
         }
         if (hint == 2) {
-            return @tr("`w` for weeks");
+            return @tr("“w” for weeks");
         }
         if (hint == 3) {
-            return @tr("`mo` for months");
+            return @tr("“mo” for months");
         }
         if (hint == 4) {
-            return @tr("`y` for years");
+            return @tr("“y” for years");
         }
         if (hint == 5) {
-            return @tr("`h` for hours");
+            return @tr("“h” for hours");
         }
         if (hint == 6) {
-            return @tr("`min` for minutes");
+            return @tr("“min” for minutes");
         }
         return @tr("one of d, w, mo, y, h, min");
     }

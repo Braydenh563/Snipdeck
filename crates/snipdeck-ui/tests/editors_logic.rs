@@ -335,7 +335,7 @@ ui_tests! {
         ui.set_kind_index(3);
         ui.set_content("Dear {name}, thanks.".into());
         settle();
-        ui.set_content_error("This template can’t be read: unknown placeholder `{name}`.".into());
+        ui.set_content_error("This template can’t be read: unknown placeholder “{name}”.".into());
         settle();
         let content = find(&ui, "Template text", AccessibleRole::TextInput);
         let (p, s) = (content.absolute_position(), content.size());
