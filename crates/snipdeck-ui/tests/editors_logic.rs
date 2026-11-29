@@ -1673,6 +1673,29 @@ ui_tests! {
         );
     }
 
+    fn a_number_setting_takes_typed_digits_and_arrow_keys_once_it_has_focus() {
+        let (ui, log) = settings();
+        let typed = |text: &str| {
+            press(ui.window(), text);
+            settle();
+        };
+        // Clicking a step button leaves the number focused.
+        find(&ui, "Make the Panel wider", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["width:330"]);
+        // 3, 5 are under the 260 minimum and wait; the third digit makes 350.
+        typed("3");
+        typed("5");
+        assert!(take(&log).is_empty(), "a number below the minimum is not applied yet");
+        typed("0");
+        assert_eq!(take(&log), ["width:350"]);
+        // Past the maximum starts over with the new digit; Enter keeps what is typed.
+        typed("9");
+        typed("\n");
+        assert_eq!(take(&log), ["width:260"], "Enter clamps what was typed to the minimum");
+        press_key(&ui, Key::UpArrow);
+        assert_eq!(take(&log), ["width:330"], "Up steps by ten");
+    }
+
     fn each_program_has_a_paste_key_that_can_be_changed_added_and_removed() {
         let (ui, log) = settings();
         let _ = find(&ui, "keepass.exe: Never paste", AccessibleRole::ListItem);
