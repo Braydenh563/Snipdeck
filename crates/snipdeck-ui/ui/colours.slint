@@ -1445,6 +1445,7 @@ export component ColoursView inherits Rectangle {
                         height: Space.s8 + Space.s1;
                         SelectField {
                             x: 0px;
+                            y: 0px;
                             width: min(120px * SystemLook.text-scale, parent.width);
                             options: [ColourTexts.model-name(0), ColourTexts.model-name(1), ColourTexts.model-name(2), ColourTexts.model-name(3), ColourTexts.model-name(4)];
                             current: ColourState.input-model;
@@ -1680,6 +1681,7 @@ export component ColoursView inherits Rectangle {
                     height: Space.s8 + Space.s1;
                     SelectField {
                         x: Space.s2;
+                        y: 0px;
                         width: parent.width - 2 * Space.s2;
                         options: [ColourTexts.scheme-name(0), ColourTexts.scheme-name(1), ColourTexts.scheme-name(2), ColourTexts.scheme-name(3), ColourTexts.scheme-name(4), ColourTexts.scheme-name(5)];
                         current: ColourState.scheme-index;

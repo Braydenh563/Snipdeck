@@ -247,6 +247,12 @@ msgstr "已保存"
 msgid "Already saved in {}"
 msgstr "已保存在 {} 中"
 
+msgid "Also delete its items"
+msgstr "同时删除其片段"
+
+msgid "Also delete its lists and items"
+msgstr "同时删除其列表和片段"
+
 msgid "Also forget the encryption key"
 msgstr "同时忘记加密密钥"
 
@@ -1070,6 +1076,12 @@ msgstr "删除分组及其中的片段"
 msgid "Delete board"
 msgstr "删除看板"
 
+msgid "Delete board {}"
+msgstr "删除看板 {}"
+
+msgid "Delete board {}?"
+msgstr "删除看板 {}？"
+
 msgid "Delete for good"
 msgstr "永久删除"
 
@@ -1087,6 +1099,9 @@ msgstr "删除分组"
 
 msgid "Delete list"
 msgstr "删除列表"
+
+msgid "Delete list {}?"
+msgstr "删除列表 {}？"
 
 msgid "Delete selected item for good"
 msgstr "永久删除所选片段"
@@ -1217,6 +1232,9 @@ msgstr "编辑"
 msgid "Edit board"
 msgstr "编辑看板"
 
+msgid "Edit board {}"
+msgstr "编辑看板 {}"
+
 msgid "Edit item"
 msgstr "编辑片段"
 
@@ -1309,6 +1327,9 @@ msgstr "Espanso（文件夹）"
 
 msgid "Espanso (single .yml file)"
 msgstr "Espanso（单个 .yml 文件）"
+
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
+msgstr "所有看板及其列表和片段。“编辑”可修改名称、颜色和图标。删除看板时会询问其列表如何处理；可以撤销。"
 
 msgid "Every command, one search away"
 msgstr "每个命令，一搜即得"
@@ -1565,6 +1586,9 @@ msgstr "帮助 > 提示 有简短的卡片，每张都带有图片和“试一�
 msgid "Help sections"
 msgstr "帮助分区"
 
+msgid "Help: {}"
+msgstr "帮助：{}"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "在列表中隐藏，直到按住空格键才显示；不保留在“最近”中；复制后会在一段时间后从剪贴板清除（时间在设置中设定）。"
 
@@ -1738,6 +1762,18 @@ msgstr "片段须带有所选的全部标签"
 
 msgid "Items you paste show up here."
 msgstr "你粘贴过的片段会显示在这里。"
+
+msgid "Its items go to the Trash with it. You can undo it."
+msgstr "其片段将随列表一起移入回收站。可以撤销。"
+
+msgid "Its items move to another list on this board. You can undo it."
+msgstr "其片段将移到此看板的另一个列表。可以撤销。"
+
+msgid "Its lists and items move to the board below. You can undo it."
+msgstr "其列表和片段将移到下方的看板。可以撤销。"
+
+msgid "Its lists and their items go to the Trash with it. You can undo it."
+msgstr "其列表及片段将随看板一起移入回收站。可以撤销。"
 
 msgid "JSON string"
 msgstr "JSON 字符串"
@@ -1965,6 +2001,12 @@ msgstr "缩窄面板"
 msgid "Make the Panel wider"
 msgstr "加宽面板"
 
+msgid "Manage boards"
+msgstr "管理看板"
+
+msgid "Manage boards…"
+msgstr "管理看板…"
+
 msgid "Manage tags"
 msgstr "管理标签"
 
@@ -2067,17 +2109,20 @@ msgstr "最常用"
 msgid "Move a page at a time"
 msgstr "按页移动"
 
-msgid "Move board down"
-msgstr "将看板下移"
+msgid "Move board {} down"
+msgstr "将看板 {} 下移"
 
-msgid "Move board up"
-msgstr "将看板上移"
+msgid "Move board {} up"
+msgstr "将看板 {} 上移"
 
 msgid "Move down"
 msgstr "下移"
 
 msgid "Move group to list…"
 msgstr "将分组移到列表…"
+
+msgid "Move its lists to"
+msgstr "将其列表移到"
 
 msgid "Move panel"
 msgstr "移动面板"
@@ -2464,6 +2509,9 @@ msgstr "仅显示开头部分。"
 
 msgid "Only with Start with Windows: wait in the tray, or open the Panel as well."
 msgstr "仅在“随 Windows 启动”时：在托盘中等待，或同时打开面板。"
+
+msgid "Open"
+msgstr "打开"
 
 msgid "Open Main window"
 msgstr "打开主窗口"
@@ -3092,9 +3140,6 @@ msgstr "移除…"
 msgid "Rename a group"
 msgstr "重命名分组"
 
-msgid "Rename board…"
-msgstr "重命名看板…"
-
 msgid "Rename group"
 msgstr "重命名分组"
 
@@ -3665,6 +3710,12 @@ msgstr "方形"
 msgid "Star"
 msgstr "星形"
 
+msgid "Start board"
+msgstr "起始看板"
+
+msgid "Start on {}"
+msgstr "从 {} 开始"
+
 msgid "Start stack"
 msgstr "开始堆栈"
 
@@ -3933,6 +3984,9 @@ msgstr "无法检查密钥：{}"
 
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "该密钥用于打开你之前保存的导出文件中的加密片段。如果忘记它，这些片段将永远无法再打开。"
+
+msgid "The last board cannot be deleted"
+msgstr "最后一个看板无法删除"
 
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "无法解锁或更改资料库。未做任何更改。"
@@ -5060,6 +5114,10 @@ msgid "{n} item will be added"
 msgid_plural "{n} items will be added"
 msgstr[0] "将添加 {n} 个片段"
 
+msgid "{n} list"
+msgid_plural "{n} lists"
+msgstr[0] "{n} 个列表"
+
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} 处匹配"
@@ -5178,6 +5236,9 @@ msgstr "{} 从未关闭;请写 {} 表示字面的 {}"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} 不是有效的 UTF-8 编码，无法读取的字符已被替换。"
+
+msgid "{} is the start board"
+msgstr "{} 是起始看板"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} 在 Espanso 中已停用（名称以下划线开头），已跳过。"

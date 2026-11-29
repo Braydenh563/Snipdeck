@@ -6,9 +6,9 @@ use slint::{
     Color, Global, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel,
 };
 use snipdeck_ui::{
-    BackupRow, ChoiceEntry, HelpCheck, HelpWindow, HotkeySetting, ItemEditor, ListEditor,
-    OnboardingWindow, PasteRuleRow, SettingsPage, ShortcutGroup, ShortcutLineData, TagManager,
-    TipCard, TipTexts,
+    BackupRow, BoardEntry, BoardManager, ChoiceEntry, HelpCheck, HelpWindow, HotkeySetting,
+    ItemEditor, ListEditor, OnboardingWindow, PasteRuleRow, SettingsPage, ShortcutGroup,
+    ShortcutLineData, TagManager, TipCard, TipTexts,
 };
 
 pub fn strings(items: &[&str]) -> ModelRc<SharedString> {
@@ -268,4 +268,29 @@ pub fn list_editor_existing(ui: &ListEditor) {
     ui.set_accent(1);
     ui.set_sort_index(0);
     ui.invoke_mark_clean();
+}
+
+pub fn board_manager(ui: &BoardManager) {
+    let row = |name: &str, lists, items, tinted, start, open| BoardEntry {
+        name: name.into(),
+        lists,
+        items,
+        icon: slint::Image::default(),
+        color: Color::from_rgb_u8(0x3b, 0x82, 0xf6),
+        tinted,
+        start,
+        open,
+    };
+    ui.set_boards(ModelRc::new(VecModel::from(vec![
+        row("Work", 4, 38, true, true, true),
+        row("Personal", 2, 7, false, false, false),
+        row(
+            "A rather long board name that has to be elided somewhere",
+            1,
+            0,
+            true,
+            false,
+            false,
+        ),
+    ])));
 }

@@ -21,6 +21,7 @@ import { TipHost, TipLayer, TipSource } from "components/tip-host.slint";
 import { ListView } from "std-widgets.slint";
 import { Theme, Type, Space, Radius, Motion, Fonts, SystemLook, Palette, ListHue, ListAccent } from "theme.slint";
 import { Icons } from "icons.slint";
+import { Toggle } from "components/choice.slint";
 import { Icon } from "components/icon.slint";
 import { KeyCombo } from "components/keycap.slint";
 import { ItemCard, ItemKind, ItemCardVariant } from "components/item-card.slint";
@@ -34,6 +35,7 @@ import { IconButton, IconButtonSize } from "components/icon-button.slint";
 import { EmptyState, EmptyStateKind } from "components/empty_state.slint";
 import { Toast, ToastKind, ToastPhase, Skeleton, SkeletonKind } from "components/feedback.slint";
 import { Menu, MenuEntry } from "components/menu.slint";
+import { Dropdown } from "components/dropdown.slint";
 import { SuggestDropdown, SuggestRow } from "components/suggest-dropdown.slint";
 import { Dialog, DialogVariant } from "components/dialog.slint";
 import { ColourPicker } from "components/colour-picker.slint";
@@ -544,7 +546,8 @@ export component MainWindow inherits Window {
     callback add-list-requested();
     callback list-edit-requested(int);
     callback list-export-requested(int);
-    callback list-delete-confirmed(int);
+    // Delete list `index`; the flag also deletes its items (else they move to another list of the board).
+    callback list-delete-confirmed(int, bool);
     callback manage-tags-requested();
     callback tag-delete-confirmed(int);
     callback empty-trash-confirmed();
@@ -744,10 +747,8 @@ export component MainWindow inherits Window {
     property <int> nav-cursor: 0;
     property <bool> item-menu-open: false;
     property <length> item-menu-x: 0px;
-    // The bar at the bottom opens its chooser upward: `item-menu-y` is then the chooser's bottom edge (the button's top less a gap).
-    property <bool> menu-above: false;
-    property <bool> chooser-above: false;
     property <length> item-menu-y: 0px;
+    property <length> item-menu-h: 0px;
     property <int> item-menu-index: 0;
     property <bool> nav-menu-open: false;
     property <bool> help-menu-open: false;
@@ -791,7 +792,10 @@ export component MainWindow inherits Window {
     // 240px at text size, never wider than the window (MAIN-5).
     property <length> chooser-w: min(240px * root.text-scale, root.width);
     property <length> chooser-x: 0px;
+    // The chooser's anchor: the top of what opened it and that trigger's height (0 for a point), so `Dropdown` can put
+    // the list under it with a gap, or over it when there is no room below.
     property <length> chooser-y: 0px;
+    property <length> chooser-h: 0px;
     // What the confirmation dialog is asking: 0 none, 1 delete a list, 2 delete a tag, 3 empty the Trash,
     // 4 delete the selected items for good.
     property <int> confirm-kind: 0;
@@ -977,8 +981,11 @@ export component MainWindow inherits Window {
                 root.list-edit-requested(index);
             } else if (i == 1) {
                 root.list-export-requested(index);
+            } else if (root.lists[index].count == 0) {
+                // An empty list has nothing to keep or delete: it goes at once, with Undo.
+                root.list-delete-confirmed(index, false);
             } else {
-                root.list-delete-confirmed(index);
+                root.ask(1, index);
             }
         } else if (s == MainSection.tag) {
             if (i == 0) {
@@ -995,24 +1002,32 @@ export component MainWindow inherits Window {
     function ask(kind: int, target: int) {
         root.confirm-kind = kind;
         root.confirm-target = target;
+        root.list-delete-items = false;
         root.confirm-shown = true;
     }
-    property <string> confirm-title: root.confirm-kind == 2 ? DialogTexts.tag-delete-title(root.tags[root.confirm-target].label)
+    // The list delete dialog's toggle: also delete the list's items (off: they move to another list).
+    property <bool> list-delete-items: false;
+    property <string> confirm-title: root.confirm-kind == 1 ? @tr("Delete list {}?", root.lists[root.confirm-target].label)
+        : root.confirm-kind == 2 ? DialogTexts.tag-delete-title(root.tags[root.confirm-target].label)
         : root.confirm-kind == 3 ? @tr("Empty the Trash?")
         : root.confirm-kind == 5 ? @tr("Clear Recent?")
         : @tr("Delete for good?");
-    property <string> confirm-body: root.confirm-kind == 2 ? DialogTexts.tag-delete-body(root.tags[root.confirm-target].count)
+    property <string> confirm-body: root.confirm-kind == 1 ? (root.list-delete-items ? @tr("Its items go to the Trash with it. You can undo it.") : @tr("Its items move to another list on this board. You can undo it."))
+        : root.confirm-kind == 2 ? DialogTexts.tag-delete-body(root.tags[root.confirm-target].count)
         : root.confirm-kind == 3 ? @tr("Everything in the Trash is deleted for good. This can't be undone.")
         : root.confirm-kind == 5 ? @tr("The {n} entry in Recent is removed. This can't be undone." | "All {n} entries in Recent are removed. This can't be undone." % root.count-recent)
         : @tr("The selected item is deleted for good. This can't be undone." | "The selected items are deleted for good. This can't be undone." % (root.multi ? root.selected-count : 1));
-    property <string> confirm-ok: root.confirm-kind == 2 ? DialogTexts.tag-delete-ok()
+    property <string> confirm-ok: root.confirm-kind == 1 ? @tr("Delete list")
+        : root.confirm-kind == 2 ? DialogTexts.tag-delete-ok()
         : root.confirm-kind == 3 ? @tr("Empty Trash")
         : root.confirm-kind == 5 ? @tr("Clear Recent") : @tr("Delete for good");
     function confirmed() {
         let kind = root.confirm-kind;
         let target = root.confirm-target;
         root.confirm-shown = false;
-        if (kind == 2) {
+        if (kind == 1) {
+            root.list-delete-confirmed(target, root.list-delete-items);
+        } else if (kind == 2) {
             root.tag-delete-confirmed(target);
         } else if (kind == 3) {
             root.empty-trash-confirmed();
@@ -1076,7 +1091,8 @@ export component MainWindow inherits Window {
             root.chooser-colour = false;
             root.chooser-nest = true;
             root.chooser-x = min(max(root.item-menu-x, root.sidebar-w), max(root.sidebar-w, root.width - 240px));
-            root.chooser-y = min(root.item-menu-y, max(0px, root.height - 300px));
+            root.chooser-y = root.item-menu-y;
+            root.chooser-h = root.item-menu-h;
             root.chooser-open = true;
         }
     }
@@ -1092,9 +1108,8 @@ export component MainWindow inherits Window {
         }
         // The chooser is `240px * text-scale` wide: clamp with its real size, so it never leaves the window (MAIN-5).
         root.chooser-x = max(0px, min(root.item-menu-x, root.width - root.chooser-w));
-        root.chooser-y = max(0px, min(root.item-menu-y, root.height - 300px * root.text-scale));
-        root.chooser-above = root.menu-above;
-        root.menu-above = false;
+        root.chooser-y = root.item-menu-y;
+        root.chooser-h = root.item-menu-h;
         root.chooser-open = true;
     }
 
@@ -1118,6 +1133,7 @@ export component MainWindow inherits Window {
         root.item-menu-index = index;
         root.item-menu-x = x;
         root.item-menu-y = y;
+        root.item-menu-h = 0px;
         root.item-menu-open = true;
     }
 
@@ -1136,23 +1152,27 @@ export component MainWindow inherits Window {
     }
 
     property <length> sort-menu-x: 0px;
+    // The toolbar button a Sort or Filter menu hangs from: its top (`*-menu-y`) and height.
+    property <length> trigger-h: 0px;
     property <length> sort-menu-y: 0px;
-    function open-sort-menu(x: length, y: length) {
+    function open-sort-menu(x: length, y: length, h: length) {
         root.close-menus();
         root.nav-origin = false;
         root.menu-origin = 3;
         root.sort-menu-x = x;
         root.sort-menu-y = y;
+        root.trigger-h = h;
         root.sort-menu-open = true;
     }
 
     property <length> filter-menu-x: 0px;
     property <length> filter-menu-y: 0px;
-    function open-filter-menu(x: length, y: length) {
+    function open-filter-menu(x: length, y: length, h: length) {
         root.close-menus();
         root.nav-origin = false;
         root.filter-menu-x = x;
         root.filter-menu-y = y;
+        root.trigger-h = h;
         root.filter-menu-open = true;
     }
 
@@ -2256,7 +2276,7 @@ export component MainWindow inherits Window {
                             caret: true;
                             active: root.filter-menu-open || root.filter-count() > 0;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.open-filter-menu(self.absolute-position.x, self.absolute-position.y + self.height); }
+                            clicked => { root.open-filter-menu(self.absolute-position.x, self.absolute-position.y, self.height); }
                         }
                         if root.sortable: sort-button := ToolbarButton {
                             horizontal-stretch: 0;
@@ -2269,7 +2289,7 @@ export component MainWindow inherits Window {
                             active: root.sort-menu-open;
                             focus-request: root.sort-focus;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.open-sort-menu(self.absolute-position.x, self.absolute-position.y + self.height); }
+                            clicked => { root.open-sort-menu(self.absolute-position.x, self.absolute-position.y, self.height); }
                         }
                         if root.in-trash && root.rows.length > 0: Button {
                             horizontal-stretch: 0;
@@ -2383,6 +2403,8 @@ export component MainWindow inherits Window {
                     items-scope := FocusScope {
                         width: parent.width;
                         height: parent.height;
+                        // The row whose secret Space is holding revealed, or -1 (MAIN-1, audit 3 #8).
+                        property <int> held-reveal: -1;
                         // The scope that holds the keyboard focus is what a screen reader meets first, so it is the
                         // list: named, with the row the cursor is on as its value (MAIN-57). The rows are exposed
                         // by the list views beside it.
@@ -2391,6 +2413,10 @@ export component MainWindow inherits Window {
                         accessible-value: root.cur >= 0 && root.cur < root.rows.length ? root.rows[root.cur].title : "";
 
                         changed has-focus => {
+                            if (!self.has-focus && self.held-reveal >= 0) {
+                                root.reveal-requested(self.held-reveal, false);
+                                self.held-reveal = -1;
+                            }
                             if (self.has-focus) {
                                 if (root.mouse-focus) {
                                     root.mouse-focus = false;
@@ -2580,7 +2606,11 @@ export component MainWindow inherits Window {
                                 return accept;
                             }
                             // Space: hold to reveal a sensitive item; on any other item it opens the viewer.
+                            if (event.text == " " && self.held-reveal >= 0) {
+                                return accept;
+                            }
                             if (event.text == " " && root.cur >= 0 && root.rows[root.cur].kind == ItemKind.sensitive) {
+                                self.held-reveal = root.cur;
                                 root.reveal-requested(root.cur, true);
                                 return accept;
                             }
@@ -2591,8 +2621,9 @@ export component MainWindow inherits Window {
                             return reject;
                         }
                         key-released(event) => {
-                            if (event.text == " " && root.cur >= 0 && root.rows[root.cur].kind == ItemKind.sensitive) {
-                                root.reveal-requested(root.cur, false);
+                            if (event.text == " " && self.held-reveal >= 0) {
+                                root.reveal-requested(self.held-reveal, false);
+                                self.held-reveal = -1;
                                 return accept;
                             }
                             return reject;
@@ -3167,8 +3198,8 @@ export component MainWindow inherits Window {
                             y: (parent.height - self.height) / 2;
                             clicked => {
                                 root.item-menu-x = self.absolute-position.x;
-                                root.item-menu-y = self.absolute-position.y - Space.s1;
-                                root.menu-above = true;
+                                root.item-menu-y = self.absolute-position.y;
+                                root.item-menu-h = self.height;
                                 root.act(ItemAction.move, root.cur);
                             }
                         }
@@ -3179,8 +3210,8 @@ export component MainWindow inherits Window {
                             y: (parent.height - self.height) / 2;
                             clicked => {
                                 root.item-menu-x = self.absolute-position.x;
-                                root.item-menu-y = self.absolute-position.y - Space.s1;
-                                root.menu-above = true;
+                                root.item-menu-y = self.absolute-position.y;
+                                root.item-menu-h = self.height;
                                 root.act(ItemAction.tag, root.cur);
                             }
                         }
@@ -3571,9 +3602,9 @@ export component MainWindow inherits Window {
         dismissed => { root.close-menus(); }
     }
     if root.sort-menu-open: Menu {
-        menu-max-h: root.height - root.sort-menu-y - Space.s2;
-        x: max(0px, min(root.sort-menu-x, root.width - self.width - Space.s2));
-        y: root.sort-menu-y;
+        menu-max-h: Dropdown.max-h(root.sort-menu-y, root.trigger-h, self.full-h, root.height);
+        x: Dropdown.x(root.sort-menu-x, self.width, root.width);
+        y: Dropdown.y(root.sort-menu-y, root.trigger-h, self.height, root.height);
         entries: [
             { text: @tr("Manual"), icon: root.no-icon, checked: root.list-sort == 0 },
             { text: @tr("Name"), icon: root.no-icon, checked: root.list-sort == 1 },
@@ -3600,9 +3631,9 @@ export component MainWindow inherits Window {
         dismissed => { root.close-menus(); }
     }
     if root.filter-menu-open: Menu {
-        menu-max-h: root.height - root.filter-menu-y - Space.s2;
-        x: max(0px, min(root.filter-menu-x, root.width - self.width - Space.s2));
-        y: root.filter-menu-y;
+        menu-max-h: Dropdown.max-h(root.filter-menu-y, root.trigger-h, self.full-h, root.height);
+        x: Dropdown.x(root.filter-menu-x, self.width, root.width);
+        y: Dropdown.y(root.filter-menu-y, root.trigger-h, self.height, root.height);
         entries: [
             { text: @tr("Text"), icon: root.no-icon, checked: root.filter-checked[0] },
             { text: @tr("Template"), icon: root.no-icon, checked: root.filter-checked[1] },
@@ -3633,7 +3664,8 @@ export component MainWindow inherits Window {
                 root.chooser-paste = false;
                 root.chooser-colour = false;
                 root.chooser-x = min(max(root.filter-menu-x, root.sidebar-w), max(root.sidebar-w, root.width - 240px));
-                root.chooser-y = min(root.filter-menu-y, max(0px, root.height - 300px));
+                root.chooser-y = root.filter-menu-y;
+                root.chooser-h = root.trigger-h;
                 root.chooser-open = true;
             } else if (i == 11) {
                 root.filter-match-all-changed(!root.filter-match-all);
@@ -3650,7 +3682,7 @@ export component MainWindow inherits Window {
         // At a large text scale the chooser is wider than the room right of its anchor: it slides left, and is never
         // wider than the window.
         x: max(0px, min(root.chooser-x, root.width - self.width));
-        y: root.chooser-above ? max(0px, min(root.item-menu-y - self.height, root.height - self.height)) : root.chooser-y;
+        y: Dropdown.y(root.chooser-y, root.chooser-h, self.height, root.height);
         width: root.chooser-w;
         multi: root.chooser-tags;
         new-label: root.chooser-tags && !root.chooser-filter ? @tr("New tag…") : "";
@@ -3754,10 +3786,16 @@ export component MainWindow inherits Window {
         body: root.confirm-body;
         variant: DialogVariant.destructive;
         open: root.confirm-shown;
+        fill: root.confirm-kind == 1;
         dismissed => { root.confirm-shown = false; }
         closed => {
             root.confirm-kind = 0;
             root.restore-focus();
+        }
+        if root.confirm-kind == 1: Toggle {
+            horizontal-stretch: 1;
+            text: @tr("Also delete its items");
+            checked <=> root.list-delete-items;
         }
         Button {
             focus-request: confirm.cancel-focus;

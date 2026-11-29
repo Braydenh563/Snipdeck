@@ -1,5 +1,6 @@
 import { Space } from "../theme.slint";
 import { Tooltip } from "tooltip.slint";
+import { Dropdown } from "dropdown.slint";
 
 // The window's one tooltip (DESIGN.md §4). A control asks for it with `show` while it is hovered or holds keyboard
 // focus, and gives it back with `hide`; the window's `TipLayer` keeps the timing (500ms rest, at once when moving
@@ -128,6 +129,14 @@ export component TipLayer inherits Rectangle {
             : TipHost.top - Space.s1 - h;
     }
     accessible-role: AccessibleRole.none;
+
+    // The layer covers the window, so it also tells the window's drop-downs how much room they have (`Dropdown`).
+    init => {
+        Dropdown.window-w = root.width;
+        Dropdown.window-h = root.height;
+    }
+    changed width => { Dropdown.window-w = root.width; }
+    changed height => { Dropdown.window-h = root.height; }
 
     property <bool> off: root.suppressed || TipHost.held;
     // DESIGN.md §4: a tooltip shows after a 500ms rest; for a quarter second after one closes, the next shows at once.

@@ -145,7 +145,7 @@ fn opening_a_list_a_system_view_or_a_board_changes_the_rows() {
 
     ctl.main_board_menu_open();
     let menu = ctl.main_screen().board_menu.expect("menu open");
-    assert_eq!(menu.len(), 2 + 1 + 5, "two boards, a divider, five actions");
+    assert_eq!(menu.len(), 2 + 1 + 2, "two boards, a divider, two actions");
     ctl.main_board_menu_activate(1);
     let screen = ctl.main_screen();
     assert!(screen.board_menu.is_none());
@@ -1024,7 +1024,7 @@ fn deleting_a_list_trashes_it_with_its_items_and_undo_restores_it() {
         screen.lists[index].count, 6,
         "the confirmation names this count"
     );
-    ctl.main_delete_list(index);
+    ctl.main_delete_list_at(index, true);
     let screen = ctl.main_screen();
     assert_eq!(screen.lists.len(), 2);
     assert_eq!(screen.counts.all, 5);
@@ -1156,12 +1156,21 @@ fn menu_index(ctl: &mut Ctl, entry: &snipdeck_app::controller::BoardMenuEntry) -
     menu.iter().position(|e| e == entry).expect("entry")
 }
 
+fn board_id(ctl: &Ctl, name: &str) -> snipdeck_core::BoardId {
+    ctl.store()
+        .boards()
+        .unwrap()
+        .iter()
+        .find(|b| b.name.as_str() == name)
+        .expect("board")
+        .id
+}
+
 #[test]
 fn renaming_the_open_board_uses_the_board_editor() {
-    use snipdeck_app::controller::BoardMenuEntry;
     let mut ctl = seeded();
-    let rename = menu_index(&mut ctl, &BoardMenuEntry::Rename);
-    ctl.main_board_menu_activate(rename);
+    let work = board_id(&ctl, "Work");
+    ctl.main_edit_board_by_id(work);
     let editor = ctl.main_screen().editor.unwrap();
     assert_eq!(editor.name, "Work");
     assert!(editor.can_delete);
@@ -1172,10 +1181,10 @@ fn renaming_the_open_board_uses_the_board_editor() {
 
 #[test]
 fn deleting_a_board_trashes_it_at_once_and_undo_restores_it() {
-    use snipdeck_app::controller::BoardMenuEntry;
+    use snipdeck_app::controller::BoardContents;
     let mut ctl = seeded();
-    let delete = menu_index(&mut ctl, &BoardMenuEntry::Delete { enabled: true });
-    ctl.main_board_menu_activate(delete);
+    let work = board_id(&ctl, "Work");
+    ctl.main_delete_board(work, BoardContents::Delete);
     let screen = ctl.main_screen();
     assert!(
         screen.editor.is_none(),
@@ -1200,13 +1209,13 @@ fn deleting_a_board_trashes_it_at_once_and_undo_restores_it() {
 
 #[test]
 fn the_last_board_cannot_be_deleted() {
-    use snipdeck_app::controller::BoardMenuEntry;
+    use snipdeck_app::controller::BoardContents;
     let mut ctl = seeded();
     // Delete Work, leaving Personal.
-    let delete = menu_index(&mut ctl, &BoardMenuEntry::Delete { enabled: true });
-    ctl.main_board_menu_activate(delete);
-    let delete = menu_index(&mut ctl, &BoardMenuEntry::Delete { enabled: false });
-    ctl.main_board_menu_activate(delete);
+    let work = board_id(&ctl, "Work");
+    ctl.main_delete_board(work, BoardContents::Delete);
+    let personal = board_id(&ctl, "Personal");
+    ctl.main_delete_board(personal, BoardContents::Delete);
     let screen = ctl.main_screen();
     assert!(screen.editor.is_none());
     assert_eq!(ctl.store().boards().unwrap().len(), 1);
@@ -1224,8 +1233,8 @@ fn a_deleted_board_comes_back_from_the_trash_however_many_boards_there_are() {
     let many = ctl.store().boards().unwrap().len();
     assert_eq!(many, 10);
     // Delete the open board, add another, then restore the first from the Trash.
-    let delete = menu_index(&mut ctl, &BoardMenuEntry::Delete { enabled: true });
-    ctl.main_board_menu_activate(delete);
+    let open = board_id(&ctl, "Extra 7");
+    ctl.main_delete_board(open, snipdeck_app::controller::BoardContents::Delete);
     let gone = ctl.store().trashed().unwrap()[0].target;
     let new = menu_index(&mut ctl, &BoardMenuEntry::New);
     ctl.main_board_menu_activate(new);
@@ -1858,7 +1867,6 @@ fn items_do_not_move_in_a_sorted_list_a_search_or_a_system_view() {
 
 #[test]
 fn lists_and_boards_reorder_with_the_same_steps() {
-    use snipdeck_app::controller::BoardMenuEntry;
     let mut ctl = seeded();
     ctl.main_reorder_list(2, -1);
     let names: Vec<_> = ctl
@@ -1884,8 +1892,8 @@ fn lists_and_boards_reorder_with_the_same_steps() {
         "off the top"
     );
 
-    let down = menu_index(&mut ctl, &BoardMenuEntry::MoveDown { enabled: true });
-    ctl.main_board_menu_activate(down);
+    let work = board_id(&ctl, "Work");
+    ctl.main_move_board(work, 1);
     let boards: Vec<_> = ctl
         .store()
         .boards()
@@ -1895,28 +1903,17 @@ fn lists_and_boards_reorder_with_the_same_steps() {
         .collect();
     assert_eq!(boards, ["Personal", "Work"]);
     assert_eq!(ctl.main_screen().board_name, "Work");
-    ctl.main_board_menu_open();
-    let menu = ctl.main_screen().board_menu.unwrap();
-    assert!(menu.contains(&BoardMenuEntry::MoveDown { enabled: false }));
-    assert!(menu.contains(&BoardMenuEntry::MoveUp { enabled: true }));
 }
 
 #[test]
-fn moving_a_list_or_a_board_says_where_it_went_and_the_board_menu_stays_open() {
-    // MAIN-12: the same announcement as an item move; three board moves need no three menu openings.
-    use snipdeck_app::controller::BoardMenuEntry;
+fn moving_a_list_says_where_it_went() {
+    // MAIN-12: the same announcement as an item move.
     let mut ctl = seeded();
     let total = ctl.main_screen().lists.len();
     ctl.main_reorder_list(2, -1);
     assert_eq!(
         message(&ctl.main_screen()),
         ToastMessage::ItemPlaced { position: 2, total }
-    );
-    let down = menu_index(&mut ctl, &BoardMenuEntry::MoveDown { enabled: true });
-    ctl.main_board_menu_activate(down);
-    assert!(
-        ctl.main_screen().board_menu.is_some(),
-        "the menu stays open"
     );
 }
 
@@ -2203,24 +2200,19 @@ fn duplicating_a_labelled_item_keeps_its_label() {
 // ---- The Panel's board menu --------------------------------------------------------------------
 
 #[test]
-fn the_panel_board_menu_ends_with_new_rename_and_delete() {
+fn the_panel_board_menu_ends_with_new_and_manage() {
     use snipdeck_app::controller::BoardMenuEntry;
     let mut ctl = seeded();
     ctl.open_board_menu();
     let menu = ctl.view().board_menu.expect("menu open");
     let boards = ctl.store().boards().unwrap().len();
-    assert_eq!(
-        menu.len(),
-        boards + 1 + 3,
-        "boards, a divider, three actions"
-    );
+    assert_eq!(menu.len(), boards + 1 + 2, "boards, a divider, two actions");
     assert_eq!(
         menu[boards..],
         [
             BoardMenuEntry::Separator,
             BoardMenuEntry::New,
-            BoardMenuEntry::Rename,
-            BoardMenuEntry::Delete { enabled: true },
+            BoardMenuEntry::Manage,
         ]
     );
 }
@@ -2229,8 +2221,8 @@ fn the_panel_board_menu_ends_with_new_rename_and_delete() {
 fn the_panel_new_board_entry_opens_the_board_editor() {
     let mut ctl = seeded();
     ctl.open_board_menu();
-    let new = ctl.view().board_menu.unwrap().len() - 4;
-    let effects = ctl.choose_board(new + 1);
+    let new = ctl.view().board_menu.unwrap().len() - 2;
+    let effects = ctl.choose_board(new);
     assert!(effects.contains(&Effect::OpenListEditor));
     assert!(ctl.view().board_menu.is_none(), "the menu closes");
     let editor = ctl.main_screen().editor.expect("board editor");
@@ -2239,42 +2231,15 @@ fn the_panel_new_board_entry_opens_the_board_editor() {
 }
 
 #[test]
-fn the_panel_rename_entry_opens_the_editor_for_the_shown_board() {
+fn the_panel_manage_entry_opens_the_board_manager() {
     let mut ctl = seeded();
     ctl.open_board_menu();
-    let rename = ctl.view().board_menu.unwrap().len() - 2;
-    let name = ctl.view().board_name;
-    let effects = ctl.choose_board(rename);
+    let manage = ctl.view().board_menu.unwrap().len() - 1;
+    let effects = ctl.choose_board(manage);
     assert!(effects.contains(&Effect::OpenListEditor));
-    let editor = ctl.main_screen().editor.expect("board editor");
-    assert_eq!(editor.kind, EditorKind::Board);
-    assert!(!editor.is_new);
-    assert_eq!(editor.name, name);
-}
-
-#[test]
-fn the_panel_delete_entry_trashes_at_once_and_is_off_for_the_last_board() {
-    use snipdeck_app::controller::BoardMenuEntry;
-    let mut ctl = seeded();
-    ctl.open_board_menu();
-    let delete = ctl.view().board_menu.unwrap().len() - 1;
-    ctl.choose_board(delete);
-    assert_eq!(ctl.store().boards().unwrap().len(), 1, "gone at once");
-    assert!(ctl.view().toast.expect("toast").undo);
-    ctl.main_undo();
-    assert_eq!(ctl.store().boards().unwrap().len(), 2, "Undo restores it");
-    ctl.open_board_menu();
-    ctl.choose_board(delete);
-    assert_eq!(ctl.store().boards().unwrap().len(), 1);
-
-    ctl.open_board_menu();
-    let menu = ctl.view().board_menu.unwrap();
-    assert_eq!(
-        menu.last(),
-        Some(&BoardMenuEntry::Delete { enabled: false })
-    );
-    ctl.choose_board(menu.len() - 1);
-    assert_eq!(ctl.store().boards().unwrap().len(), 1, "the entry is off");
+    assert!(ctl.view().board_menu.is_none(), "the menu closes");
+    let rows = ctl.main_screen().board_rows.expect("manager open");
+    assert_eq!(rows.len(), 2);
 }
 
 fn toast_message(ctl: &mut Ctl) -> Option<ToastMessage> {

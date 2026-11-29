@@ -247,6 +247,12 @@ msgstr "保存済み"
 msgid "Already saved in {}"
 msgstr "{} に保存済みです"
 
+msgid "Also delete its items"
+msgstr "スニペットも削除"
+
+msgid "Also delete its lists and items"
+msgstr "リストとスニペットも削除"
+
 msgid "Also forget the encryption key"
 msgstr "暗号化キーも削除する"
 
@@ -1070,6 +1076,12 @@ msgstr "グループとそのスニペットを削除"
 msgid "Delete board"
 msgstr "ボードを削除"
 
+msgid "Delete board {}"
+msgstr "ボード「{}」を削除"
+
+msgid "Delete board {}?"
+msgstr "ボード「{}」を削除しますか？"
+
 msgid "Delete for good"
 msgstr "完全に削除"
 
@@ -1087,6 +1099,9 @@ msgstr "グループを削除"
 
 msgid "Delete list"
 msgstr "リストを削除"
+
+msgid "Delete list {}?"
+msgstr "リスト「{}」を削除しますか？"
 
 msgid "Delete selected item for good"
 msgstr "選択したスニペットを完全に削除"
@@ -1217,6 +1232,9 @@ msgstr "編集"
 msgid "Edit board"
 msgstr "ボードを編集"
 
+msgid "Edit board {}"
+msgstr "ボード「{}」を編集"
+
 msgid "Edit item"
 msgstr "スニペットを編集"
 
@@ -1309,6 +1327,9 @@ msgstr "Espanso（フォルダー）"
 
 msgid "Espanso (single .yml file)"
 msgstr "Espanso（.yml ファイル1つ）"
+
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
+msgstr "すべてのボードとそのリスト、スニペット。「編集」で名前・色・アイコンを変更できます。ボードを削除すると、そのリストをどうするか尋ねます。元に戻せます。"
 
 msgid "Every command, one search away"
 msgstr "すべてのコマンドが検索ひとつで見つかる"
@@ -1565,6 +1586,9 @@ msgstr "ヘルプ > ヒントには、画像と「試してみる」ボタン付
 msgid "Help sections"
 msgstr "ヘルプのセクション"
 
+msgid "Help: {}"
+msgstr "ヘルプ：{}"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "スペースキーを押し続けるまでリストで非表示になり、「最近」には残りません。コピーしてから少し後にクリップボードから消去されます（時間は設定で変更できます）。"
 
@@ -1738,6 +1762,18 @@ msgstr "選んだタグをすべて持つスニペットだけ"
 
 msgid "Items you paste show up here."
 msgstr "貼り付けたスニペットがここに表示されます。"
+
+msgid "Its items go to the Trash with it. You can undo it."
+msgstr "スニペットもリストと一緒にごみ箱へ移動します。元に戻せます。"
+
+msgid "Its items move to another list on this board. You can undo it."
+msgstr "スニペットはこのボードの別のリストに移動します。元に戻せます。"
+
+msgid "Its lists and items move to the board below. You can undo it."
+msgstr "リストとスニペットは下のボードに移動します。元に戻せます。"
+
+msgid "Its lists and their items go to the Trash with it. You can undo it."
+msgstr "リストとそのスニペットもボードと一緒にごみ箱へ移動します。元に戻せます。"
 
 msgid "JSON string"
 msgstr "JSON 文字列"
@@ -1965,6 +2001,12 @@ msgstr "パネルを狭くする"
 msgid "Make the Panel wider"
 msgstr "パネルを広くする"
 
+msgid "Manage boards"
+msgstr "ボードを管理"
+
+msgid "Manage boards…"
+msgstr "ボードを管理…"
+
 msgid "Manage tags"
 msgstr "タグを管理"
 
@@ -2067,17 +2109,20 @@ msgstr "よく使う順"
 msgid "Move a page at a time"
 msgstr "1ページずつ移動"
 
-msgid "Move board down"
-msgstr "ボードを下へ移動"
+msgid "Move board {} down"
+msgstr "ボード「{}」を下へ"
 
-msgid "Move board up"
-msgstr "ボードを上へ移動"
+msgid "Move board {} up"
+msgstr "ボード「{}」を上へ"
 
 msgid "Move down"
 msgstr "下へ移動"
 
 msgid "Move group to list…"
 msgstr "グループをリストに移動…"
+
+msgid "Move its lists to"
+msgstr "リストの移動先"
 
 msgid "Move panel"
 msgstr "パネルを移動"
@@ -2464,6 +2509,9 @@ msgstr "先頭部分のみ表示しています。"
 
 msgid "Only with Start with Windows: wait in the tray, or open the Panel as well."
 msgstr "「Windows の起動時に開始」の場合のみ：トレイで待機するか、パネルも開きます。"
+
+msgid "Open"
+msgstr "開く"
 
 msgid "Open Main window"
 msgstr "メインウィンドウを開く"
@@ -3092,9 +3140,6 @@ msgstr "削除…"
 msgid "Rename a group"
 msgstr "グループの名前を変更"
 
-msgid "Rename board…"
-msgstr "ボード名を変更…"
-
 msgid "Rename group"
 msgstr "グループ名を変更"
 
@@ -3665,6 +3710,12 @@ msgstr "四角"
 msgid "Star"
 msgstr "星"
 
+msgid "Start board"
+msgstr "開始ボード"
+
+msgid "Start on {}"
+msgstr "{}で開始"
+
 msgid "Start stack"
 msgstr "スタックを開始"
 
@@ -3933,6 +3984,9 @@ msgstr "キーを確認できません：{}"
 
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "このキーは、以前に保存したエクスポート内の暗号化されたスニペットを開くためのものです。削除すると、それらのスニペットは二度と開けません。"
+
+msgid "The last board cannot be deleted"
+msgstr "最後のボードは削除できません"
 
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "ライブラリのロックを解除または変更できませんでした。何も変更されていません。"
@@ -5060,6 +5114,10 @@ msgid "{n} item will be added"
 msgid_plural "{n} items will be added"
 msgstr[0] "{n} 件のスニペットが追加されます"
 
+msgid "{n} list"
+msgid_plural "{n} lists"
+msgstr[0] "{n}個のリスト"
+
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} 件一致"
@@ -5178,6 +5236,9 @@ msgstr "{} が閉じられていません。{} と書くと文字としての {}
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} は有効な UTF-8 ではないため、読めない文字は置き換えられました。"
+
+msgid "{} is the start board"
+msgstr "{}は開始ボードです"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} は Espanso で無効になっている（名前がアンダースコアで始まる）ため、スキップしました。"
