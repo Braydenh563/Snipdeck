@@ -14,7 +14,8 @@ static FONT: &[u8] = include_bytes!("../../snipdeck-ui/fonts/noto/SnipdeckSymbol
 /// A character that draws nothing by itself inside a longer text: a space, a joiner or variation
 /// selector, or a combining mark (it draws on its base, which is checked).
 fn rides_along(c: char) -> bool {
-    c.is_whitespace() || blank_label(&c.to_string()).is_some_and(|l| l == "FMT" || l.starts_with('\u{25CC}'))
+    c.is_whitespace()
+        || blank_label(&c.to_string()).is_some_and(|l| l == "FMT" || l.starts_with('\u{25CC}'))
 }
 
 fn draws(face: &Face<'_>, c: char) -> bool {
@@ -67,7 +68,10 @@ fn the_characters_with_a_stand_in_are_exactly_the_ones_that_draw_nothing() {
     for (name, text) in texts(Kind::Character) {
         let c = text.chars().next().unwrap();
         if let Some(label) = blank_label(&text) {
-            assert!(!draws(&face, c), "{name:?} draws a glyph, yet gets the stand-in {label:?}");
+            assert!(
+                !draws(&face, c),
+                "{name:?} draws a glyph, yet gets the stand-in {label:?}"
+            );
             labelled.push(label);
         } else {
             assert!(!c.is_whitespace(), "{name:?} is a space without a stand-in");

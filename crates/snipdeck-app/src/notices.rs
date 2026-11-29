@@ -60,7 +60,8 @@ mod tests {
         );
         assert!(text.contains("IBM Corp."));
         assert!(
-            text.contains("The Noto Project Authors") && text.contains("Reserved Font Name 'Source'"),
+            text.contains("The Noto Project Authors")
+                && text.contains("Reserved Font Name 'Source'"),
             "OFL notices of the Noto fonts the symbols font is built from"
         );
         assert!(text.contains("Microsoft Fluent Emoji") && text.contains("Phosphor"));
