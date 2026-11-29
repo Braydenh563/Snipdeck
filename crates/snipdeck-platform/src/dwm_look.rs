@@ -28,6 +28,15 @@ pub const ATTRIBUTE_CORNER_PREFERENCE: u32 = 33;
 /// `DWMWCP_ROUND`.
 pub const CORNER_ROUND: u32 = 2;
 
+/// `DWMWA_BORDER_COLOR`.
+pub const ATTRIBUTE_BORDER_COLOR: u32 = 34;
+/// `DWMWCP_DONOTROUND`.
+pub const CORNER_SQUARE: u32 = 1;
+/// `DWMWA_COLOR_NONE`: no border is drawn.
+pub const BORDER_NONE: u32 = 0xFFFF_FFFE;
+/// `DWMWA_COLOR_DEFAULT`: Windows chooses the border colour.
+pub const BORDER_DEFAULT: u32 = 0xFFFF_FFFF;
+
 /// A DWM attribute number and the `DWORD` to set it to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DwmSetting {
@@ -64,9 +73,78 @@ pub fn round_corners(build: u32) -> Option<DwmSetting> {
     })
 }
 
+/// The settings for the Panel window while it is the collapsed dock strip (`collapsed`) and when
+/// it is open again. Windows 11 rounds the window and draws a 1px border round it; on the 6px strip
+/// that shows as an arc facing the wrong way, because the strip draws its own rounded inner corners.
+/// So the strip asks for square corners and no border, and the open Panel for the round corners
+/// and the default border again. Nothing on Windows 10 (no such attributes).
+#[must_use]
+pub fn strip_look(build: u32, collapsed: bool) -> Vec<DwmSetting> {
+    if build < FIRST_WINDOWS_11_BUILD {
+        return Vec::new();
+    }
+    let (corner, border) = if collapsed {
+        (CORNER_SQUARE, BORDER_NONE)
+    } else {
+        (CORNER_ROUND, BORDER_DEFAULT)
+    };
+    vec![
+        DwmSetting {
+            attribute: ATTRIBUTE_CORNER_PREFERENCE,
+            value: corner,
+        },
+        DwmSetting {
+            attribute: ATTRIBUTE_BORDER_COLOR,
+            value: border,
+        },
+    ]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_collapsed_strip_has_square_corners_and_no_border() {
+        let v = strip_look(22621, true);
+        assert_eq!(
+            v,
+            [
+                DwmSetting {
+                    attribute: 33,
+                    value: 1
+                },
+                DwmSetting {
+                    attribute: 34,
+                    value: 0xFFFF_FFFE
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn the_open_panel_gets_round_corners_and_the_default_border_back() {
+        let v = strip_look(22621, false);
+        assert_eq!(
+            v,
+            [
+                DwmSetting {
+                    attribute: 33,
+                    value: 2
+                },
+                DwmSetting {
+                    attribute: 34,
+                    value: 0xFFFF_FFFF
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn windows_10_is_left_alone() {
+        assert!(strip_look(19045, true).is_empty());
+        assert!(strip_look(21999, false).is_empty());
+    }
 
     #[test]
     fn dark_title_uses_attribute_20_on_current_builds() {
