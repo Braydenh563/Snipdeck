@@ -105,13 +105,13 @@ where
                     text.trim_end().clone_into(&mut slot.fields.content);
                 }
                 slot.fields.sensitive = sensitive;
-                if slot.fields.kind == ItemKind::Template {
-                    if let Err(p) = item_editor::check_template(
+                if slot.fields.kind == ItemKind::Template
+                    && let Err(p) = item_editor::check_template(
                         &slot.fields.content,
                         &usecase::StoreSnippets::new(&self.store),
-                    ) {
-                        slot.problems.content = Some(p);
-                    }
+                    )
+                {
+                    slot.problems.content = Some(p);
                 }
                 self.install_item_editor(slot);
             }
