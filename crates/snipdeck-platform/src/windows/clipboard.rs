@@ -996,6 +996,11 @@ fn render_all_formats(hwnd: HWND) {
 /// `WM_CLIPBOARDUPDATE`: lets the ledger take a requester's bump on close as ours.
 fn clipboard_updated(hwnd: HWND) {
     report_change(hwnd);
+    note_update_in_ledger(hwnd);
+}
+
+/// Tells the ledger a clipboard update happened, without opening the clipboard.
+fn note_update_in_ledger(hwnd: HWND) {
     if with_owner(|owner| owner.ledger.wants_update()) != Some(true) {
         return;
     }
@@ -1474,7 +1479,8 @@ fn clear_if_sequence_job(sequence: u32) -> bool {
     true
 }
 
-/// Dispatches the `WM_CLIPBOARDUPDATE`s already queued for our window.
+/// Takes the `WM_CLIPBOARDUPDATE`s already queued for our window out of the queue and tells the
+/// ledger of them (not the Recent listener).
 fn drain_clipboard_updates(hwnd: HWND) {
     let mut msg = MSG::default();
     // SAFETY: `msg` is a valid MSG to write into; the filter only removes WM_CLIPBOARDUPDATE
@@ -1490,8 +1496,9 @@ fn drain_clipboard_updates(hwnd: HWND) {
     }
     .as_bool()
     {
-        // SAFETY: `msg` was filled by PeekMessageW.
-        unsafe { DispatchMessageW(&raw const msg) };
+        // Only the ledger hears of it: the caller holds the clipboard open, and the listener's
+        // own open would close it under the caller (the clipboard has no open count).
+        note_update_in_ledger(hwnd);
     }
 }
 
