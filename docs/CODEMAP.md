@@ -3531,7 +3531,7 @@ write | crates/snipdeck-app/src/notices.rs:31
 default_dir | crates/snipdeck-app/src/notices.rs:45
 tests | crates/snipdeck-app/src/notices.rs:50
 the_file_carries_the_gpl_the_font_licence_and_the_symbol_data_licences | crates/snipdeck-app/src/notices.rs:54
-writing_twice_gives_one_unchanged_file | crates/snipdeck-app/src/notices.rs:68
+writing_twice_gives_one_unchanged_file | crates/snipdeck-app/src/notices.rs:73
 
 ### crates/snipdeck-app/src/onboarding_binding.rs
 
@@ -4838,14 +4838,14 @@ art | crates/snipdeck-app/src/symbols_binding.rs:154
 rebuild | crates/snipdeck-app/src/symbols_binding.rs:170
 push_selection | crates/snipdeck-app/src/symbols_binding.rs:213
 push_selection_with | crates/snipdeck-app/src/symbols_binding.rs:218
-rows_of | crates/snipdeck-app/src/symbols_binding.rs:249
-cell_of | crates/snipdeck-app/src/symbols_binding.rs:292
-Step | crates/snipdeck-app/src/symbols_binding.rs:329
-title_text | crates/snipdeck-app/src/symbols_binding.rs:331
-capitalise | crates/snipdeck-app/src/symbols_binding.rs:355
-label_of | crates/snipdeck-app/src/symbols_binding.rs:365
-kaomoji_place | crates/snipdeck-app/src/symbols_binding.rs:382
-load_art | crates/snipdeck-app/src/symbols_binding.rs:409
+rows_of | crates/snipdeck-app/src/symbols_binding.rs:250
+cell_of | crates/snipdeck-app/src/symbols_binding.rs:293
+Step | crates/snipdeck-app/src/symbols_binding.rs:337
+title_text | crates/snipdeck-app/src/symbols_binding.rs:339
+capitalise | crates/snipdeck-app/src/symbols_binding.rs:363
+label_of | crates/snipdeck-app/src/symbols_binding.rs:373
+kaomoji_place | crates/snipdeck-app/src/symbols_binding.rs:390
+load_art | crates/snipdeck-app/src/symbols_binding.rs:417
 
 ### crates/snipdeck-app/src/symbols_panel.rs
 
@@ -10158,6 +10158,17 @@ len | crates/snipdeck-symbols/src/art.rs:221
 is_empty | crates/snipdeck-symbols/src/art.rs:227
 get | crates/snipdeck-symbols/src/art.rs:232
 
+### crates/snipdeck-symbols/src/blank.rs
+
+SPACES | crates/snipdeck-symbols/src/blank.rs:8
+is_format | crates/snipdeck-symbols/src/blank.rs:27
+is_combining | crates/snipdeck-symbols/src/blank.rs:36
+blank_label | crates/snipdeck-symbols/src/blank.rs:47
+tests | crates/snipdeck-symbols/src/blank.rs:71
+a_space_gets_its_short_name | crates/snipdeck-symbols/src/blank.rs:75
+format_controls_and_lone_marks_get_a_stand_in | crates/snipdeck-symbols/src/blank.rs:82
+a_visible_character_or_a_longer_text_gets_none | crates/snipdeck-symbols/src/blank.rs:89
+
 ### crates/snipdeck-symbols/src/catalog.rs
 
 EMOJI_GROUPS | crates/snipdeck-symbols/src/catalog.rs:13
@@ -10248,13 +10259,14 @@ icon_png | crates/snipdeck-symbols/src/icon.rs:40
 
 ### crates/snipdeck-symbols/src/lib.rs
 
-art | crates/snipdeck-symbols/src/lib.rs:14
-catalog | crates/snipdeck-symbols/src/lib.rs:15
-data | crates/snipdeck-symbols/src/lib.rs:16
-fold | crates/snipdeck-symbols/src/lib.rs:17
-icon | crates/snipdeck-symbols/src/lib.rs:18
-recents | crates/snipdeck-symbols/src/lib.rs:19
-search | crates/snipdeck-symbols/src/lib.rs:20
+art | crates/snipdeck-symbols/src/lib.rs:15
+blank | crates/snipdeck-symbols/src/lib.rs:16
+catalog | crates/snipdeck-symbols/src/lib.rs:17
+data | crates/snipdeck-symbols/src/lib.rs:18
+fold | crates/snipdeck-symbols/src/lib.rs:19
+icon | crates/snipdeck-symbols/src/lib.rs:20
+recents | crates/snipdeck-symbols/src/lib.rs:21
+search | crates/snipdeck-symbols/src/lib.rs:22
 
 ### crates/snipdeck-symbols/src/recents.rs
 
@@ -10520,35 +10532,46 @@ parse_kaomoji | scripts/symbols.py:214
 fluent_art_map | scripts/symbols.py:246
 slug | scripts/symbols.py:259
 add_name_matches | scripts/symbols.py:264
-parse_unicode_data | scripts/symbols.py:305
-parse_characters_curated | scripts/symbols.py:315
-select_characters | scripts/symbols.py:329
-romaji_to_kana | scripts/symbols.py:374
-parse_unihan | scripts/symbols.py:391
-_is_han | scripts/symbols.py:402
-pinyin | scripts/symbols.py:406
-kana_reading | scripts/symbols.py:422
-readings_for | scripts/symbols.py:447
-parse_i18n | scripts/symbols.py:455
-parse_keyword_fixes | scripts/symbols.py:470
-add_flag_art | scripts/symbols.py:488
-build_text | scripts/symbols.py:510
-write_notices | scripts/symbols.py:683
-build_notices | scripts/symbols.py:691
-load_lock | scripts/symbols.py:701
-fetch | scripts/symbols.py:705
-tar_members | scripts/symbols.py:727
-unihan_readings | scripts/symbols.py:737
-gather | scripts/symbols.py:743
-generate | scripts/symbols.py:789
-report | scripts/symbols.py:810
-check | scripts/symbols.py:827
-check_art | scripts/symbols.py:897
-art_svg | scripts/symbols.py:929
-pack_art | scripts/symbols.py:945
-render_art | scripts/symbols.py:962
-pin | scripts/symbols.py:993
-main | scripts/symbols.py:1003
+parse_unicode_data | scripts/symbols.py:308
+parse_characters_curated | scripts/symbols.py:318
+select_characters | scripts/symbols.py:332
+romaji_to_kana | scripts/symbols.py:379
+parse_unihan | scripts/symbols.py:396
+_is_han | scripts/symbols.py:407
+pinyin | scripts/symbols.py:411
+kana_reading | scripts/symbols.py:427
+readings_for | scripts/symbols.py:452
+parse_i18n | scripts/symbols.py:460
+parse_keyword_fixes | scripts/symbols.py:475
+add_flag_art | scripts/symbols.py:493
+build_text | scripts/symbols.py:515
+write_notices | scripts/symbols.py:688
+build_notices | scripts/symbols.py:696
+load_lock | scripts/symbols.py:706
+fetch | scripts/symbols.py:710
+tar_members | scripts/symbols.py:732
+unihan_readings | scripts/symbols.py:742
+gather | scripts/symbols.py:748
+generate | scripts/symbols.py:794
+report | scripts/symbols.py:815
+check | scripts/symbols.py:832
+check_art | scripts/symbols.py:902
+art_svg | scripts/symbols.py:934
+pack_art | scripts/symbols.py:950
+render_art | scripts/symbols.py:967
+pin | scripts/symbols.py:998
+main | scripts/symbols.py:1008
+
+### scripts/symbols_font.py
+
+inflate | scripts/symbols_font.py:58
+needed | scripts/symbols_font.py:62
+fetch | scripts/symbols_font.py:79
+regular | scripts/symbols_font.py:92
+subset | scripts/symbols_font.py:107
+plan | scripts/symbols_font.py:125
+rename | scripts/symbols_font.py:141
+main | scripts/symbols_font.py:165
 
 ### scripts/third_party_notices.py
 
@@ -11205,9 +11228,11 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/tests/tags.rs` | 15 |
 | `crates/snipdeck-store/tests/trash.rs` | 24 |
 | `crates/snipdeck-store/tests/triggers.rs` | 11 |
+| `crates/snipdeck-symbols/src/blank.rs` (inline) | 3 |
 | `crates/snipdeck-symbols/tests/art.rs` | 5 |
 | `crates/snipdeck-symbols/tests/audit_symbols.rs` | 12 |
 | `crates/snipdeck-symbols/tests/catalog.rs` | 7 |
+| `crates/snipdeck-symbols/tests/glyphs.rs` | 2 |
 | `crates/snipdeck-symbols/tests/icon.rs` | 3 |
 | `crates/snipdeck-symbols/tests/lazy.rs` | 1 |
 | `crates/snipdeck-symbols/tests/recents.rs` | 4 |
@@ -11266,7 +11291,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/support/panel_fixture.rs` | 0 |
 | `crates/snipdeck-ui/tests/support/picker_fixture.rs` | 0 |
 | `crates/snipdeck-ui/tests/symbol_nav.rs` | 5 |
-| `crates/snipdeck-ui/tests/symbols.rs` | 22 |
+| `crates/snipdeck-ui/tests/symbols.rs` | 23 |
 | `crates/snipdeck-ui/tests/token_lint.rs` | 2 |
 | `crates/snipdeck-ui/tests/tooltips.rs` | 4 |
 | `crates/snipdeck-ui/tests/tray_texts.rs` | 1 |
@@ -11280,7 +11305,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `scripts/test_i18n.py` | 30 |
 | `scripts/test_installer_check.py` | 32 |
 | `scripts/test_msix_manifest.py` | 13 |
-| `scripts/test_symbols.py` | 29 |
+| `scripts/test_symbols.py` | 30 |
 | `scripts/test_ui_icons.py` | 2 |
 | `spikes/s3-longtext/src/viewer.rs` (inline) | 1 |
 | `spikes/s4-mica/src/appearance.rs` (inline) | 8 |
