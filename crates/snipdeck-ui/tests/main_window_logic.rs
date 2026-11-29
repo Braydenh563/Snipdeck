@@ -559,6 +559,27 @@ ui_tests! {
         );
     }
 
+    fn a_secret_held_revealed_is_hidden_on_release_even_after_the_cursor_moved() {
+        use slint::platform::WindowEvent;
+        let (ui, log) = start();
+        for _ in 0..6 {
+            press_key(&ui, Key::DownArrow);
+        }
+        take(&log);
+        let w = ui.window();
+        w.dispatch_event(WindowEvent::KeyPressed { text: " ".into() });
+        // Key repeat while held must not reveal again.
+        w.dispatch_event(WindowEvent::KeyPressRepeated { text: " ".into() });
+        press_key(&ui, Key::UpArrow);
+        w.dispatch_event(WindowEvent::KeyReleased { text: " ".into() });
+        settle();
+        assert_eq!(
+            take(&log),
+            ["reveal:6:true", "select:5:Replace", "reveal:6:false"],
+            "the row that was revealed is the row that is hidden"
+        );
+    }
+
     fn the_trash_restores_with_enter_and_deletes_for_good_only_after_asking() {
         let (ui, log) = start();
         ui.set_section(MainSection::Trash);
@@ -2634,6 +2655,20 @@ ui_tests! {
         settle();
         assert!(ui.get_rail());
         let _ = find(&ui, "Settings", AccessibleRole::Button);
+    }
+
+    fn tab_stays_inside_the_command_palette_so_esc_still_closes_it() {
+        let (ui, _log) = start();
+        chord(ui.window(), &[Key::Control], "k");
+        settle();
+        assert!(ui.get_palette_open());
+        press_key(&ui, Key::Tab);
+        press_key(&ui, Key::Tab);
+        chord(ui.window(), &[Key::Shift], &key(Key::Tab));
+        settle();
+        assert!(ui.get_palette_open());
+        press_key(&ui, Key::Escape);
+        assert!(!ui.get_palette_open(), "Esc closes it after Tab, focus never left");
     }
 
     fn a_toolbar_tooltip_goes_when_the_palette_opens_and_esc_closes_one_first() {
