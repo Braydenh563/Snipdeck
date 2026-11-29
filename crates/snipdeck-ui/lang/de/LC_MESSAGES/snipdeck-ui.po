@@ -70,6 +70,12 @@ msgstr "Ein Link darf keine Leerzeichen oder Zeilenumbrüche enthalten."
 msgid "A link needs a scheme such as https://"
 msgstr "Ein Link braucht ein Schema wie https://"
 
+msgid "A literal bar or brace inside a placeholder."
+msgstr "Ein wörtlicher senkrechter Strich oder eine wörtliche Klammer in einem Platzhalter."
+
+msgid "A literal brace in the text."
+msgstr "Eine wörtliche geschweifte Klammer im Text."
+
 msgid "A master password is on and your sensitive items are locked."
 msgstr "Ein Hauptpasswort ist aktiv und deine vertraulichen Textbausteine sind gesperrt."
 
@@ -108,9 +114,6 @@ msgstr "Eine Summe aus Zahlen und Zahlennamen, mit 2 Dezimalstellen"
 
 msgid "A tag with that name already exists."
 msgstr "Ein Schlagwort mit diesem Namen gibt es bereits."
-
-msgid "A template can ask for up to {} different answers (fields, choices, numbers, dates and sections), a date can have up to {} offsets, and snippets can be nested {} deep."
-msgstr "Eine Vorlage kann bis zu {} verschiedene Antworten abfragen (Felder, Auswahlen, Zahlen, Daten und Abschnitte), ein Datum kann bis zu {} Verschiebungen haben, und Textbausteine lassen sich bis zu {} Ebenen tief verschachteln."
 
 msgid "A tick box; the text inside is pasted only when ticked"
 msgstr "Ein Kontrollkästchen; der Text darin wird nur eingefügt, wenn es angehakt ist"
@@ -216,9 +219,6 @@ msgstr "Fügt zusätzlich zum Schutz durch Windows ein Passwort für Ihre vertra
 
 msgid "Adds a text item to {}"
 msgstr "Fügt {} einen Textbaustein hinzu"
-
-msgid "After a bar a placeholder can change its text: {}, for example {}."
-msgstr "Nach einem senkrechten Strich kann ein Platzhalter seinen Text ändern: {}, zum Beispiel {}."
 
 msgid "After a paste or copy"
 msgstr "Nach dem Einfügen oder Kopieren"
@@ -358,6 +358,9 @@ msgstr "Lässt dich eine der Optionen auswählen"
 msgid "At least {} characters. A few unrelated words make a good password."
 msgstr "Mindestens {} Zeichen. Ein paar unzusammenhängende Wörter ergeben ein gutes Passwort."
 
+msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
+msgstr "Höchstens {} verschiedene Antworten, {} Datumsverschiebungen und {} Ebenen verschachtelter Textbausteine."
+
 msgid "At the mouse"
 msgstr "An der Maus"
 
@@ -404,6 +407,9 @@ msgstr "Sicherungen und deine Daten"
 
 msgid "Beeftext export"
 msgstr "Beeftext-Export"
+
+msgid "Before a choice option, it is the one to start on. An empty option is the \"none\" choice."
+msgstr "Vor einer Auswahloption steht es für die Option, mit der es beginnt. Eine leere Option ist die Wahl „keine“."
 
 msgid "Below"
 msgstr "Unten"
@@ -1341,6 +1347,9 @@ msgstr "Alles in deiner Bibliothek wird gelöscht: Boards, Listen, Textbausteine
 msgid "Everything lives in your library. You can add a first snippet in a minute:"
 msgstr "Alles liegt in deiner Bibliothek. Einen ersten Textbaustein legst du in einer Minute an:"
 
+msgid "Examples"
+msgstr "Beispiele"
+
 msgid "Expand abbreviations as I type"
 msgstr "Kürzel beim Tippen erweitern"
 
@@ -1596,6 +1605,9 @@ msgstr "Panel ausblenden"
 msgid "Hide the Panel when it loses focus"
 msgstr "Panel ausblenden, wenn es den Fokus verliert"
 
+msgid "Hide the text changes"
+msgstr "Textänderungen ausblenden"
+
 msgid "Hide the text tools"
 msgstr "Textwerkzeuge ausblenden"
 
@@ -1699,12 +1711,6 @@ msgstr[1] "{} Textbausteine importiert"
 
 msgid "Import…"
 msgstr "Importieren…"
-
-msgid "In a choice, put {} before the option to start on; an empty option is the \"none\" choice."
-msgstr "Setze in einer Auswahl {} vor die Option, die zuerst gewählt sein soll; eine leere Option ist die Wahl „keine“."
-
-msgid "In the text, write {} for a literal brace. Inside a placeholder, write {} for a literal bar or brace."
-msgstr "Schreibe im Text {} für eine geschweifte Klammer. In einem Platzhalter schreibe {} für einen senkrechten Strich oder eine geschweifte Klammer."
 
 msgid "Include"
 msgstr "Einschließen"
@@ -3208,6 +3214,9 @@ msgstr "Rakete"
 msgid "Rose"
 msgstr "Rosé"
 
+msgid "Rules"
+msgstr "Regeln"
+
 msgid "Saturation and brightness"
 msgstr "Sättigung und Helligkeit"
 
@@ -3522,6 +3531,9 @@ msgstr "Das Panel anzeigen"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "Panel in der Taskleiste und bei Alt+Tab anzeigen"
 
+msgid "Show the text changes"
+msgstr "Textänderungen anzeigen"
+
 msgid "Show the text tools"
 msgstr "Textwerkzeuge anzeigen"
 
@@ -3753,6 +3765,9 @@ msgstr "Symboldaten"
 msgid "Tab"
 msgstr "Tab"
 
+msgid "Tab indents. Press Esc, then Tab, to leave the field."
+msgstr "Tab rückt ein. Esc und dann Tab verlassen das Feld."
+
 msgid "Tab or Shift+Tab"
 msgstr "Tab oder Shift+Tab"
 
@@ -3828,6 +3843,9 @@ msgstr "Tetradisch"
 
 msgid "Text"
 msgstr "Text"
+
+msgid "Text changes"
+msgstr "Textänderungen"
 
 msgid "Text size"
 msgstr "Textgröße"

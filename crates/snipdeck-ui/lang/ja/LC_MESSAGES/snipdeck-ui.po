@@ -70,6 +70,12 @@ msgstr "リンクに空白や改行を含めることはできません。"
 msgid "A link needs a scheme such as https://"
 msgstr "リンクには https:// のようなスキームが必要です"
 
+msgid "A literal bar or brace inside a placeholder."
+msgstr "プレースホルダー内で、縦線または波かっこをそのまま書きます。"
+
+msgid "A literal brace in the text."
+msgstr "本文中で波かっこをそのまま書きます。"
+
 msgid "A master password is on and your sensitive items are locked."
 msgstr "マスターパスワードが有効で、機密スニペットはロックされています。"
 
@@ -108,9 +114,6 @@ msgstr "数値と数値の名前の合計（小数点以下2桁）"
 
 msgid "A tag with that name already exists."
 msgstr "その名前のタグは既に存在します。"
-
-msgid "A template can ask for up to {} different answers (fields, choices, numbers, dates and sections), a date can have up to {} offsets, and snippets can be nested {} deep."
-msgstr "テンプレートでは最大 {} 種類の入力（フィールド、選択肢、数値、日付、セクション）を求められます。日付のオフセットは最大 {} 個、スニペットの入れ子は {} 階層までです。"
 
 msgid "A tick box; the text inside is pasted only when ticked"
 msgstr "チェックボックス。オンのときだけ中のテキストを貼り付けます"
@@ -216,9 +219,6 @@ msgstr "機密スニペットを、Windows 標準の保護に加えてパスワ�
 
 msgid "Adds a text item to {}"
 msgstr "{} にテキストのスニペットを追加します"
-
-msgid "After a bar a placeholder can change its text: {}, for example {}."
-msgstr "縦線の後ろに書くと、プレースホルダーのテキストを変換できます：{}（例：{}）。"
 
 msgid "After a paste or copy"
 msgstr "貼り付けやコピーの後"
@@ -358,6 +358,9 @@ msgstr "オプションから1つ選択を求めます"
 msgid "At least {} characters. A few unrelated words make a good password."
 msgstr "{}文字以上。関係のない単語をいくつか組み合わせると、良いパスワードになります。"
 
+msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
+msgstr "回答は最大{}種類、日付のずらしは最大{}個、スニペットの入れ子は最大{}階層までです。"
+
 msgid "At the mouse"
 msgstr "マウスの位置"
 
@@ -403,6 +406,9 @@ msgstr "バックアップとデータ"
 
 msgid "Beeftext export"
 msgstr "Beeftext のエクスポート"
+
+msgid "Before a choice option, it is the one to start on. An empty option is the \"none\" choice."
+msgstr "選択肢の前に付けると、最初に選ばれる選択肢になります。空の選択肢は「なし」の選択です。"
 
 msgid "Below"
 msgstr "下"
@@ -1340,6 +1346,9 @@ msgstr "ライブラリのすべて（ボード、リスト、スニペット、
 msgid "Everything lives in your library. You can add a first snippet in a minute:"
 msgstr "すべてはライブラリに保存されます。最初のスニペットは1分で追加できます："
 
+msgid "Examples"
+msgstr "例"
+
 msgid "Expand abbreviations as I type"
 msgstr "入力中に略語を展開する"
 
@@ -1595,6 +1604,9 @@ msgstr "パネルを隠す"
 msgid "Hide the Panel when it loses focus"
 msgstr "フォーカスを失ったらパネルを隠す"
 
+msgid "Hide the text changes"
+msgstr "文字の変換を隠す"
+
 msgid "Hide the text tools"
 msgstr "テキストツールを隠す"
 
@@ -1697,12 +1709,6 @@ msgstr[0] "{} 件のスニペットを取り込みました"
 
 msgid "Import…"
 msgstr "取り込む…"
-
-msgid "In a choice, put {} before the option to start on; an empty option is the \"none\" choice."
-msgstr "選択肢では、最初に選ぶスニペットの前に {} を付けます。空のスニペットは「なし」の選択になります。"
-
-msgid "In the text, write {} for a literal brace. Inside a placeholder, write {} for a literal bar or brace."
-msgstr "本文中の波括弧そのものは {} と書きます。プレースホルダー内の縦線や波括弧そのものは {} と書きます。"
 
 msgid "Include"
 msgstr "含める"
@@ -3199,6 +3205,9 @@ msgstr "ロケット"
 msgid "Rose"
 msgstr "ローズ"
 
+msgid "Rules"
+msgstr "ルール"
+
 msgid "Saturation and brightness"
 msgstr "彩度と明度"
 
@@ -3512,6 +3521,9 @@ msgstr "パネルを表示"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "パネルをタスクバーと Alt+Tab に表示"
 
+msgid "Show the text changes"
+msgstr "文字の変換を表示"
+
 msgid "Show the text tools"
 msgstr "テキストツールを表示"
 
@@ -3743,6 +3755,9 @@ msgstr "記号のデータ"
 msgid "Tab"
 msgstr "Tab"
 
+msgid "Tab indents. Press Esc, then Tab, to leave the field."
+msgstr "Tabでインデントします。Escを押してからTabを押すと、この欄から出られます。"
+
 msgid "Tab or Shift+Tab"
 msgstr "TabまたはShift+Tab"
 
@@ -3816,6 +3831,9 @@ msgstr "テトラド"
 
 msgid "Text"
 msgstr "テキスト"
+
+msgid "Text changes"
+msgstr "文字の変換"
 
 msgid "Text size"
 msgstr "文字サイズ"
