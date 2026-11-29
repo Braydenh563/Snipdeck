@@ -1701,18 +1701,18 @@ drain_paste | crates/snipdeck-app/src/controller/use_ctl.rs:766
 finish_use | crates/snipdeck-app/src/controller/use_ctl.rs:776
 run_use | crates/snipdeck-app/src/controller/use_ctl.rs:798
 read_use_inputs | crates/snipdeck-app/src/controller/use_ctl.rs:813
-run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:851
-schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:975
-arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1001
-copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1032
-cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1059
-follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1074
-clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1088
-clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1100
-clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1113
-forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1131
-clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1139
-selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1179
+run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:856
+schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:980
+arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1006
+copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1037
+cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1064
+follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1079
+clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1093
+clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1105
+clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1118
+forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1136
+clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1144
+selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1184
 
 ### crates/snipdeck-app/src/controller/views.rs
 
@@ -8113,9 +8113,9 @@ SUBCLASS_ID | crates/snipdeck-platform/src/windows/erase.rs:32
 BRUSH | crates/snipdeck-platform/src/windows/erase.rs:41
 COLOUR | crates/snipdeck-platform/src/windows/erase.rs:42
 set_class_background | crates/snipdeck-platform/src/windows/erase.rs:47
-guard_presented_frames | crates/snipdeck-platform/src/windows/erase.rs:76
-frame_presented | crates/snipdeck-platform/src/windows/erase.rs:102
-skipped_erases | crates/snipdeck-platform/src/windows/erase.rs:108
+guard_presented_frames | crates/snipdeck-platform/src/windows/erase.rs:82
+frame_presented | crates/snipdeck-platform/src/windows/erase.rs:108
+skipped_erases | crates/snipdeck-platform/src/windows/erase.rs:114
 
 ### crates/snipdeck-platform/src/windows/exception.rs
 

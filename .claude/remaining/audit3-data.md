@@ -19,3 +19,4 @@
 - done: library 7 (new tag undo), library 8 (restored count; no reachable test)
 - next: data 7/8/9/11, library 4/5, extras 5-13, platform 2-5, bindings 3-10, final2 #2-#9
 - blocked: M4 (design, asked hub); data 5/6 wording (translation round); data 11 (Windows file lock)
+- done (unverified on Windows): platform 3 (erase.rs read-back), platform 1 (Recent gate closed around selection capture; a late listener event after reopen is not covered)
