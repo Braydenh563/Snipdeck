@@ -597,8 +597,6 @@ export component PanelWindow inherits Window {
     // Scroll offset of the list (<= 0), for tests and for the app to persist.
     out property <length> scroll-y: list.content-y;
     out property <length> list-height: list.height;
-    // Counts the Shift+Tabs that wrap round to the footer's Open Snipdeck button.
-    property <int> focus-open-ticks: 0;
     out property <bool> search-focused: search.has-focus || rest.has-focus;
     // The keyboard moved through the list (Tab into it, an arrow or page key): the current row draws the focus ring
     // while the list holds the focus. A click on a row, or the focus leaving, ends it.
@@ -1249,19 +1247,8 @@ export component PanelWindow inherits Window {
 
         scope := FocusScope {
             forward-focus: rest;
-            // The window's scope sits before `rest` in the Tab order, so a Tab that reached it would be a second
-            // ring-less stop. It hands the focus on in the direction of travel: forward to `rest` (the list), back to
-            // the footer's Open Snipdeck. Programmatic `focus()` is forwarded by `forward-focus` as before.
-            property <bool> tab-back: false;
-            focus-gained(reason) => {
-                if (reason == FocusReason.tab-navigation) {
-                    if (self.tab-back) {
-                        root.focus-open-ticks += 1;
-                    } else {
-                        rest.focus();
-                    }
-                }
-            }
+            // Not a Tab stop: Tab wraps from the footer to the header, and the list has its own place (M2).
+            focus-on-tab-navigation: false;
 
             capture-key-pressed(event) => {
                 // Esc first closes a tooltip on screen, and does nothing else on that press.
@@ -1277,9 +1264,6 @@ export component PanelWindow inherits Window {
                     if (event.text == Key.Return) { root.frame-ended(true); }
                     if (event.text == Key.Escape) { root.frame-ended(false); }
                     return accept;
-                }
-                if (event.text == Key.Tab || event.text == Key.Backtab) {
-                    self.tab-back = event.text == Key.Backtab || event.modifiers.shift;
                 }
                 // A group header's name is being typed: its field takes every key (Enter keeps, Esc cancels). Once the
                 // Panel's own list or search has the focus again (the header went away mid-rename), the keys are theirs.
@@ -2187,6 +2171,11 @@ export component PanelWindow inherits Window {
                         // The "+" is the last 28px of the bar.
                         changed add-active => { root.tip-set(self.add-label, self.absolute-position.x + self.width - Space.hit, self.absolute-position.y, Space.hit, self.height, self.add-active); }
                         selected(index) => { root.pick-tab(index); }
+                        // Closing a tab sends the keys to the list; the arrows keep them in the tab row.
+                        step-past(dir) => {
+                            root.cycle-tab(dir);
+                            self.focus();
+                        }
                         drop-accepted(data) => { root.payload-row(data) >= 0 && !root.searching }
                         tab-dropped(index, data) => { root.row-dropped-on-tab(root.payload-row(data), index); }
                         add-clicked => { root.add-list-requested(); }
@@ -2726,6 +2715,7 @@ export component PanelWindow inherits Window {
 
                     // ---- The Symbols tab: emoji, kaomoji and icons; click pastes, Shift+click copies -------------------
                     if root.symbols-open: SymbolsView {
+                        focus-on-open: !root.tabs-focused;
                         search-ticks: root.search-ticks;
                         width: parent.width;
                         height: parent.height;
@@ -3055,9 +3045,6 @@ export component PanelWindow inherits Window {
                         // Right: "Open Snipdeck", icon only below 300px.
                         open-button := Rectangle {
                             property <bool> tip-on: open-touch.has-hover || open-scope.has-focus;
-                            // The window's scope sends a Shift+Tab here (see `focus-open-ticks`).
-                            property <int> focus-open-request: root.focus-open-ticks;
-                            changed focus-open-request => { open-scope.focus(); }
                             width: root.narrow ? Space.hit : open-row.preferred-width;
                             height: Space.hit;
                             y: (parent.height - self.height) / 2;

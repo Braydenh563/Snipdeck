@@ -356,6 +356,52 @@ fn panel_quick_box_buttons_take_enter() {
     }
 }
 
+// M2: the list is the Tab stop before the footer's Open Main window, both ways.
+#[test]
+fn panel_tab_reaches_the_list_before_the_footer() {
+    let h = panel();
+    let w = h.component.window();
+    let mut seen = Vec::new();
+    for _ in 0..30 {
+        press(w, &key(Key::Tab));
+        seen.push(focused(w).map(|n| n.label).unwrap_or_default());
+    }
+    let open = seen.iter().position(|l| l == "Open Main window").expect("the footer is a stop");
+    let open2 = open + 1 + seen[open + 1..].iter().position(|l| l == "Open Main window").expect("a second round");
+    assert_eq!(seen[open2 - 1], "Item list", "Tab: the list comes right before the footer: {seen:?}");
+    assert_ne!(seen[open + 1], "Item list", "and not right after it: {seen:?}");
+    // `seen` ends somewhere in the cycle; walk to the footer, then step back once.
+    while focused(w).map(|n| n.label).as_deref() != Some("Open Main window") {
+        press(w, &key(Key::Tab));
+    }
+    press(w, &key(Key::Backtab));
+    assert_eq!(focused(w).map(|n| n.label).as_deref(), Some("Item list"), "Shift+Tab from the footer");
+}
+
+// M2: the arrows of the list tabs reach the Symbols and Colours tabs: Right past the last list opens
+// Symbols, then Colours; Left from the first list wraps to Colours.
+#[test]
+fn panel_tab_row_arrows_reach_symbols_and_colours() {
+    let h = panel();
+    h.component.set_symbols_available(true);
+    h.component.set_colours_available(true);
+    h.settle();
+    let w = h.component.window();
+    tab_to(w, 20, |n| n.label == "Lists").expect("the tab row is a stop");
+    press(w, &key(Key::Home));
+    press(w, &key(Key::LeftArrow));
+    h.settle();
+    assert!(h.component.get_colours_open(), "Left from the first list: Colours");
+    assert_eq!(focused(w).map(|n| n.label).as_deref(), Some("Lists"), "the tab row keeps the focus");
+    press(w, &key(Key::LeftArrow));
+    h.settle();
+    assert!(h.component.get_symbols_open(), "Left from Colours: Symbols");
+    assert_eq!(focused(w).map(|n| n.label).as_deref(), Some("Lists"), "the tab row keeps the focus");
+    press(w, &key(Key::RightArrow));
+    h.settle();
+    assert!(h.component.get_colours_open(), "Right from Symbols: Colours");
+}
+
 // L10: the shortcut hints reach a screen reader: Save says Ctrl+Enter, the list tabs say Ctrl+Tab.
 #[test]
 fn shortcut_hints_are_spoken() {
