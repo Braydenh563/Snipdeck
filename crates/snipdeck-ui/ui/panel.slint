@@ -2391,7 +2391,7 @@ export component PanelWindow inherits Window {
                                                 selected: root.delete-mode ? false : root.marked-count > 0 || root.select-mode ? item.marked : false;
                                                 // The cursor row is only tinted: a full selection fill looked chosen, as if a click would act on it.
                                                 cursor: !root.delete-mode && root.marked-count == 0 && !root.select-mode && i == root.sel;
-                                                masked-hint: @tr("Hidden. Hold Space to reveal.");
+                                                masked-hint: root.searching ? @tr("Hidden. Clear the search, then hold Space to reveal.") : @tr("Hidden. Hold Space to reveal.");
                                                 revealed: i == root.revealed-index;
                                                 pulling: i == root.used-index;
                                                 keyboard-focusable: false;

@@ -782,6 +782,23 @@ ui_tests! {
         assert!(!label.contains("hunter2"), "masked: {label}");
     }
 
+    // panel 9: with a query typed, Space is a text key, so the hint does not offer it.
+    fn a_hidden_row_does_not_offer_space_while_a_search_is_typed() {
+        let (ui, _log) = start();
+        let hint = |ui: &PickerWindow| {
+            rows(ui)
+                .into_iter()
+                .find(|r| r.accessible_label().is_some_and(|l| l.starts_with("Server password")))
+                .expect("sensitive row")
+                .accessible_description()
+                .map(|d| d.to_string())
+        };
+        assert_eq!(hint(&ui).as_deref(), Some("Hidden. Hold Space to reveal."));
+        ui.set_query("serv".into());
+        settle();
+        assert_eq!(hint(&ui).as_deref(), Some("Hidden. Clear the search, then hold Space to reveal."));
+    }
+
     // UX-26: the Picker reveals a hidden item the way Main and the Panel do, while Space is held.
     fn holding_space_on_a_hidden_row_asks_the_host_to_reveal_it_until_released() {
         let (ui, log) = start();
