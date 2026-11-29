@@ -53,6 +53,7 @@ pub use create_ctl::DropRun;
 pub use history_ctl::HistoryView;
 pub use library::Library;
 pub use lock_ctl::{MasterProblem, MasterState};
+pub use main_ctl::boards::{BoardContents, BoardRow, ListContents};
 pub use main_ctl::detail::ViewerView;
 pub use main_ctl::{BoardMenuEntry, FilterChip, MainAction, MainScreen, TagChoice, TagRenameError};
 pub use panel::{
@@ -335,6 +336,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// List and board editors closed with the window that opened them: what was typed in each,
     /// for the next time it opens (this app session only).
     parked_editors: Vec<(main_ctl::EditorTarget, crate::main_window::EditorView)>,
+    /// The Manage boards window is wanted on screen.
+    boards_manager: bool,
     /// Decoded thumbnails of the Main window's image rows (MAIN-21).
     thumbs: crate::thumb_cache::ThumbCache,
     /// What the Detail pane read for the item it shows last.
@@ -638,6 +641,7 @@ where
             group_move: Vec::new(),
             nest: None,
             parked_editors: Vec::new(),
+            boards_manager: false,
             thumbs: crate::thumb_cache::ThumbCache::new(crate::thumb_cache::ROW_CAPACITY),
             detail_body: None,
             viewer: None,

@@ -1,0 +1,49 @@
+import { Space } from "../theme.slint";
+
+// Where a floating list goes (DESIGN.md §4 Menu / Dropdown). One rule for every drop-down, menu and chooser:
+// below its trigger with a 4px gap; above it (same gap) when the list does not fit below and there is more room
+// above; kept `margin` inside the window. The list never takes layout space and never grows a scroll area: a
+// drop-down is a `PopupWindow`, a menu or chooser a window-level overlay, and both are placed with these functions.
+// Slint 1.18.1 draws popups inside their window and only clamps them (it never flips), so the flip is done here.
+// A global is one per window; the window's `TipLayer` reports its size (`window-w` / `window-h`, 0 = unknown, in
+// which case the list opens below and is not shifted).
+export global Dropdown {
+    // The space between a trigger and its list.
+    out property <length> gap: Space.s1;
+    // The air kept between a list and the window edge.
+    out property <length> margin: Space.s2;
+    in-out property <length> window-w: 0px;
+    in-out property <length> window-h: 0px;
+
+    // True when the list of height `h` goes above a trigger at `top` (window y) that is `trigger-h` tall.
+    public pure function opens-up(top: length, trigger-h: length, h: length, win-h: length) -> bool {
+        let below = win-h - (top + trigger-h) - Dropdown.gap - Dropdown.margin;
+        let above = top - Dropdown.gap - Dropdown.margin;
+        return win-h > 0px && h > below && above > below;
+    }
+
+    // The list's top (window y). Below: just under the trigger; above: just over it. Never past the window's
+    // top or bottom margin when the window is known.
+    public pure function y(top: length, trigger-h: length, h: length, win-h: length) -> length {
+        if (Dropdown.opens-up(top, trigger-h, h, win-h)) {
+            return max(Dropdown.margin, top - Dropdown.gap - h);
+        }
+        let below = top + trigger-h + Dropdown.gap;
+        return win-h > 0px ? max(Dropdown.margin, min(below, win-h - h - Dropdown.margin)) : below;
+    }
+
+    // The list's left (window x): at the trigger's left edge, shifted left to stay `margin` inside the window.
+    public pure function x(left: length, w: length, win-w: length) -> length {
+        return win-w > 0px ? max(0px, min(left, win-w - w - Dropdown.margin)) : left;
+    }
+
+    // The height a list may take: what is free on its side of the trigger (so it can scroll instead of overflowing).
+    public pure function max-h(top: length, trigger-h: length, h: length, win-h: length) -> length {
+        if (win-h <= 0px) {
+            return h;
+        }
+        return Dropdown.opens-up(top, trigger-h, h, win-h)
+            ? top - Dropdown.gap - Dropdown.margin
+            : win-h - (top + trigger-h) - Dropdown.gap - Dropdown.margin;
+    }
+}

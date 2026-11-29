@@ -805,10 +805,7 @@ where
         BoardMenuEntry::Board { name, .. } => return name.clone(),
         BoardMenuEntry::Separator => return String::new(),
         BoardMenuEntry::New => t.invoke_board_new(),
-        BoardMenuEntry::Rename => t.invoke_board_rename(),
-        BoardMenuEntry::MoveUp { .. } => t.invoke_board_move_up(),
-        BoardMenuEntry::MoveDown { .. } => t.invoke_board_move_down(),
-        BoardMenuEntry::Delete { .. } => t.invoke_board_delete(),
+        BoardMenuEntry::Manage => t.invoke_board_manage(),
     }
     .into()
 }
@@ -1035,27 +1032,28 @@ where
         .into()
 }
 
-/// The four help lines under the editor's placeholder chips: the choice default, the limits, the
-/// escapes and the transform list. Each is built from the engine's own constants and enum, so the
-/// help cannot drift from what the parser does.
+/// The rules under the editor's placeholder list, one row each (a code chip and its words; the
+/// limits row has no chip). Built from the engine's own constants, so the help cannot drift from
+/// what the parser does.
 #[must_use]
-pub fn template_help_texts<C>(window: &C) -> [String; 4]
+pub fn template_help_rules<C>(window: &C) -> Vec<(String, String)>
 where
     for<'a> TemplateTexts<'a>: Global<'a, C>,
 {
     use snipdeck_core::template::{MAX_OFFSETS, MAX_PROMPTS, MAX_SNIPPET_DEPTH};
     let t = TemplateTexts::get(window);
-    [
-        t.invoke_choice_help("`*`".into()).into(),
-        t.invoke_limits_help(int(MAX_PROMPTS), int(MAX_OFFSETS), int(MAX_SNIPPET_DEPTH))
-            .into(),
-        t.invoke_escapes_help("`{{` `}}`".into(), "`\\|` `\\{` `\\}`".into())
-            .into(),
-        t.invoke_transforms_help(
-            Transform::keyword_list().into(),
-            "`{clipboard|upper}`".into(),
-        )
-        .into(),
+    vec![
+        ("*".into(), t.invoke_choice_help().into()),
+        ("{{  }}".into(), t.invoke_escapes_text_help().into()),
+        (
+            "\\|  \\{  \\}".into(),
+            t.invoke_escapes_inside_help().into(),
+        ),
+        (
+            String::new(),
+            t.invoke_limits_help(int(MAX_PROMPTS), int(MAX_OFFSETS), int(MAX_SNIPPET_DEPTH))
+                .into(),
+        ),
     ]
 }
 

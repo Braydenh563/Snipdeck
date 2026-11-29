@@ -79,6 +79,8 @@ pub enum Win {
     Help,
     /// The Tag manager.
     TagManager,
+    /// The Manage boards window.
+    BoardManager,
     /// The list editor.
     ListEditor,
     /// The board editor.
