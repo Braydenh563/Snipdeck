@@ -477,6 +477,9 @@ export component MainWindow inherits Window {
     // "Open in Colours" on row `index`: the Panel shows the colour on its Colours tab.
     callback colour-open-requested(int);
     callback tag-toggled(int, bool);
+    // The tag chooser's New tag row: create `name` and put it on the chooser's items. The host answers an error here.
+    callback tag-new-requested(string);
+    in property <string> tag-new-error;
     callback reveal-requested(int, bool);
     callback settings-requested();
     // The Recent empty state's "Open Settings": Settings at the Privacy section, where the Recent switch is.
@@ -3682,6 +3685,10 @@ export component MainWindow inherits Window {
         y: Dropdown.y(root.chooser-y, root.chooser-h, self.height, root.height);
         width: root.chooser-w;
         multi: root.chooser-tags;
+        new-label: root.chooser-tags && !root.chooser-filter ? @tr("New tag…") : "";
+        new-field-label: @tr("Name for the new tag");
+        new-error: root.tag-new-error;
+        new-submitted(name) => { root.tag-new-requested(name); }
         entries: root.chooser-nest ? root.nest-choices : root.chooser-paste ? (root.chooser-colour ? root.colour-choices : root.paste-choices) : root.chooser-filter ? root.filter-tag-choices : root.chooser-tags ? root.tag-choices : root.move-choices;
         label: root.chooser-nest ? MenuTexts.group-nest() : root.chooser-paste ? MenuTexts.item-paste-as() : root.chooser-filter ? @tr("Filter by tags") : root.chooser-tags ? @tr("Tags") : @tr("Move to list");
         empty-text: root.chooser-nest ? @tr("No other group to nest under") : root.chooser-tags ? @tr("No tags yet") : @tr("No lists yet");

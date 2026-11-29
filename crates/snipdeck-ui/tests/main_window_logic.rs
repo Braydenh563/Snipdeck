@@ -198,6 +198,7 @@ fn start() -> (MainWindow, Log) {
     hook!(on_move_chosen, |i| format!("move:{i}"));
     hook!(on_paste_as_chosen, |i| format!("paste-as:{i}"));
     hook!(on_tag_toggled, |i, on| format!("tag:{i}:{on}"));
+    hook!(on_tag_new_requested, |name| format!("tag-new:{name}"));
     hook!(on_reveal_requested, |i, on| format!("reveal:{i}:{on}"));
     hook!(on_viewer_requested, |i| format!("viewer:{i}"));
     hook!(on_viewer_closed, || "viewer-closed".to_string());
@@ -772,6 +773,58 @@ ui_tests! {
         assert!(ui.get_menu_open(), "multi-select stays open");
         press_key(&ui, Key::Escape);
         assert!(!ui.get_menu_open());
+    }
+
+    fn the_tag_chooser_ends_in_a_new_tag_row_that_asks_for_a_name() {
+        let (ui, log) = start();
+        ui.set_tag_choices(slint::ModelRc::new(VecModel::from(fixture::tags())));
+        press_key(&ui, Key::Menu);
+        find(&ui, "Tags…", AccessibleRole::ListItem).invoke_accessible_default_action();
+        settle();
+        assert!(missing(&ui, "Name for the new tag", AccessibleRole::TextInput), "no field until asked");
+        take(&log);
+        find(&ui, "New tag…", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        let field = find(&ui, "Name for the new tag", AccessibleRole::TextInput);
+        assert!(ui.get_menu_open(), "the chooser stays open");
+        type_text(ui.window(), "urgent");
+        press_key(&ui, Key::Return);
+        settle();
+        assert_eq!(take(&log), ["tag-new:urgent"]);
+        // The host answers an error; the field stays with the message.
+        ui.set_tag_new_error("That tag already exists.".into());
+        settle();
+        assert!(!missing(&ui, "That tag already exists.", AccessibleRole::Text));
+        drop(field);
+        // More tags (the new one) close the field.
+        let mut tags = fixture::tags();
+        tags.push(tags[0].clone());
+        ui.set_tag_choices(slint::ModelRc::new(VecModel::from(tags)));
+        settle();
+        assert!(missing(&ui, "Name for the new tag", AccessibleRole::TextInput));
+    }
+
+    fn a_mixed_tag_is_not_ticked_and_says_it_is_on_some_of_the_selected_items() {
+        let (ui, _log) = start();
+        let mut tags = fixture::tags();
+        tags[1].mixed = true;
+        ui.set_tag_choices(slint::ModelRc::new(VecModel::from(tags)));
+        press_key(&ui, Key::Menu);
+        find(&ui, "Tags…", AccessibleRole::ListItem).invoke_accessible_default_action();
+        settle();
+        let entry = |label: &str| {
+            all(&ui, label, AccessibleRole::ListItem)
+                .into_iter()
+                .find(|e| e.accessible_checkable() == Some(true))
+                .unwrap_or_else(|| panic!("{label} is checkable"))
+        };
+        let meeting = entry("meeting");
+        assert_eq!(meeting.accessible_checked(), Some(false), "mixed is not a tick");
+        assert_eq!(
+            meeting.accessible_description().as_deref(),
+            Some("On some of the selected items")
+        );
+        assert_eq!(entry("billing").accessible_description().as_deref(), Some(""));
     }
 
     fn dragging_a_row_up_to_the_top_slot_and_swapping_the_first_two_rows_works_in_the_list() {

@@ -177,6 +177,7 @@ pub fn lists() -> Vec<ChoiceEntry> {
         ("Code", 12, VIOLET_600),
     ]
     .map(|(label, count, color)| ChoiceEntry {
+        mixed: false,
         label: label.into(),
         count,
         color,
@@ -189,6 +190,7 @@ pub fn lists() -> Vec<ChoiceEntry> {
 pub fn tags() -> Vec<ChoiceEntry> {
     [("billing", 9), ("meeting", 4), ("sql", 3)]
         .map(|(label, count)| ChoiceEntry {
+            mixed: false,
             label: label.into(),
             count,
             color: Color::default(),

@@ -554,6 +554,25 @@ where
         }
     }
 
+    /// The chooser's *New tag* row: makes the tag `name` and puts it on the items the chooser acts on.
+    ///
+    /// # Errors
+    /// The name is empty, too long or already taken, or the store failed (the tag manager's errors).
+    pub fn main_new_tag_for_chooser(&mut self, name: &str) -> Result<(), TagRenameError> {
+        self.main_new_tag(name)?;
+        self.main_fresh();
+        let name = name.trim();
+        let at = self
+            .main
+            .side_tags()
+            .iter()
+            .position(|side| side.name.eq_ignore_ascii_case(name));
+        if let Some(at) = at {
+            self.main_toggle_tag(at, true);
+        }
+        Ok(())
+    }
+
     /// Colours tag `index` (`None` takes the colour off): one of the eight item colours, shown as
     /// a dot beside the tag wherever it is listed.
     pub fn main_set_tag_colour(&mut self, index: usize, colour: Option<snipdeck_core::ItemLabel>) {

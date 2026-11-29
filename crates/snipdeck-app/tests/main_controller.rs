@@ -430,6 +430,54 @@ fn tags_are_ticked_on_the_chosen_rows_and_unticked_again() {
     assert_eq!(ctl.main_screen().rows.len(), 0);
 }
 
+#[test]
+fn a_tag_on_some_of_the_selected_rows_is_mixed_and_choosing_it_tags_them_all() {
+    let tag = Tag::new(Name::new("invoices").unwrap());
+    let mut store = demo::store(now()).unwrap();
+    store.insert_tag(&tag).unwrap();
+    let (mut ctl, _) = rig_on(store);
+    let screen = ctl.main_screen();
+    let a = row_of(&screen, "Out of office");
+    let b = row_of(&screen, "Meeting follow-up");
+    ctl.main_action(MainAction::Tag, a);
+    ctl.main_toggle_tag(0, true);
+    // Two rows selected, one tagged: neither ticked nor clear, but mixed.
+    ctl.main_select(a.min(b), SelectMode::Replace);
+    ctl.main_select(a.max(b), SelectMode::Extend);
+    ctl.main_action(MainAction::Tag, a);
+    let choice = ctl.main_screen().tag_choices[0].clone();
+    assert!(!choice.checked && choice.mixed, "{choice:?}");
+    // Choosing a mixed tag tags every selected row; then it is ticked, not mixed.
+    ctl.main_toggle_tag(0, true);
+    let choice = ctl.main_screen().tag_choices[0].clone();
+    assert!(choice.checked && !choice.mixed, "{choice:?}");
+    assert_eq!(ctl.main_screen().tags[0].count, 2);
+}
+
+#[test]
+fn a_new_tag_from_the_chooser_is_made_and_put_on_every_chosen_row() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let a = row_of(&screen, "Out of office");
+    let b = row_of(&screen, "Meeting follow-up");
+    ctl.main_select(a.min(b), SelectMode::Replace);
+    ctl.main_select(a.max(b), SelectMode::Extend);
+    ctl.main_action(MainAction::Tag, a);
+    assert!(ctl.main_new_tag_for_chooser("urgent").is_ok());
+    let screen = ctl.main_screen();
+    let at = screen
+        .tag_choices
+        .iter()
+        .position(|t| t.name == "urgent")
+        .expect("the new tag is listed");
+    assert!(screen.tag_choices[at].checked, "on both rows");
+    assert_eq!(screen.tags[at].count, 2);
+    // A name that is taken or empty is refused and changes nothing.
+    assert!(ctl.main_new_tag_for_chooser("urgent").is_err());
+    assert!(ctl.main_new_tag_for_chooser("  ").is_err());
+    assert_eq!(ctl.main_screen().tags.len(), screen.tags.len());
+}
+
 /// A demo library with the tags `invoices` and `billing`.
 fn rig_with_tags() -> Ctl {
     let mut store = demo::store(now()).unwrap();

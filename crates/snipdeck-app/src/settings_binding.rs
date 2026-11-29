@@ -1852,6 +1852,17 @@ where
         }
     }
 
+    /// "Delete" (pressed twice) on a backup row: that file goes, then the list is read again. A file that cannot be
+    /// deleted stays in the list, which is the answer.
+    fn delete_backup(self: &Rc<Self>, index: usize) {
+        let backup = self.state.borrow().backups.get(index).cloned();
+        if let Some(backup) = backup {
+            let _ = backup::delete_backup(&self.backup_folder(), &backup);
+            self.refresh_backups();
+            redraw_all();
+        }
+    }
+
     /// The "Import..." choice `kind`: asks for the file, then shows the preview.
     fn import_chosen(self: &Rc<Self>, kind: i32) {
         // 9 is Espanso again, as one file instead of a folder.
@@ -2438,6 +2449,8 @@ where
         wire!(on_backup_now_requested, |core| core.backup_now());
         wire!(on_backup_restore_requested, |core, i| core
             .restore(crate::binding::index(i)));
+        wire!(on_backup_delete_requested, |core, i| core
+            .delete_backup(crate::binding::index(i)));
         wire!(on_open_data_folder_requested, |core| core
             .open_data_folder());
         wire!(on_open_backups_folder_requested, |core| core
