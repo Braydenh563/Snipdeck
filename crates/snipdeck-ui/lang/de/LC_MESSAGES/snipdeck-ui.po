@@ -1062,6 +1062,9 @@ msgstr "Tage, die eine Kopie in Zuletzt verwendet bleibt"
 msgid "Days in the Trash"
 msgstr "Tage im Papierkorb"
 
+msgid "Default"
+msgstr "Standard"
+
 msgid "Delete"
 msgstr "Löschen"
 
@@ -2174,9 +2177,6 @@ msgstr "Verschoben in den Papierkorb: „{}“"
 
 msgid "Music"
 msgstr "Musik"
-
-msgid "My snippets"
-msgstr "Meine Textbausteine"
 
 msgid "Name"
 msgstr "Name"

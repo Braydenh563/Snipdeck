@@ -1062,6 +1062,9 @@ msgstr "Días que una copia permanece en Recientes"
 msgid "Days in the Trash"
 msgstr "Días en la papelera"
 
+msgid "Default"
+msgstr "Predeterminado"
+
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -2174,9 +2177,6 @@ msgstr "«{}» movido a la papelera"
 
 msgid "Music"
 msgstr "Música"
-
-msgid "My snippets"
-msgstr "Mis fragmentos"
 
 msgid "Name"
 msgstr "Nombre"

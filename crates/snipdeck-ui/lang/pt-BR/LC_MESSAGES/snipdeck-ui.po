@@ -1062,6 +1062,9 @@ msgstr "Dias que uma cópia fica em Recentes"
 msgid "Days in the Trash"
 msgstr "Dias na lixeira"
 
+msgid "Default"
+msgstr "Padrão"
+
 msgid "Delete"
 msgstr "Excluir"
 
@@ -2174,9 +2177,6 @@ msgstr "“{}” movido para a lixeira"
 
 msgid "Music"
 msgstr "Música"
-
-msgid "My snippets"
-msgstr "Meus trechos"
 
 msgid "Name"
 msgstr "Nome"

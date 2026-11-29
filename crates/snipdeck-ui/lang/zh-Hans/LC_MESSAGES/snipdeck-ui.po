@@ -1061,6 +1061,9 @@ msgstr "副本在“最近”中保留的天数"
 msgid "Days in the Trash"
 msgstr "回收站保留天数"
 
+msgid "Default"
+msgstr "默认"
+
 msgid "Delete"
 msgstr "删除"
 
@@ -2167,9 +2170,6 @@ msgstr "已将“{}”移到回收站"
 
 msgid "Music"
 msgstr "音乐"
-
-msgid "My snippets"
-msgstr "我的片段"
 
 msgid "Name"
 msgstr "名称"
