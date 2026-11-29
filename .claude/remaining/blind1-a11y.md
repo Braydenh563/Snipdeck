@@ -18,8 +18,7 @@ Tests: `crates/snipdeck-ui/tests/blind1_a11y.rs`; app unit tests in binding.rs /
 - L13 header with no link has no button; preview named "Selected symbol"
 
 ## Next
-- run blind1_a11y + symbols + full snipdeck-ui; fix fallout
-- commit one per finding; push; PR
+- PR #53 open into claude/compassionate-pascal-pod8ux; watch CI and review
 
 ## Blocked
 - M16 hidden cached windows in AT-SPI tree: windows are hidden not dropped (~30 hide() sites); needs Narrator check on Windows
