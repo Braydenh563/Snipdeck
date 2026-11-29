@@ -90,6 +90,8 @@ export component TextField inherits VerticalLayout {
     out property <int> anchor: input.anchor-position-byte-offset;
     // Where the caret's line ends, relative to this field: a popup opens just under it.
     out property <length> caret-x: flick.absolute-position.x - root.absolute-position.x + root.cursor-x + flick.content-x;
+    // Where the caret's line starts, relative to this field.
+    out property <length> caret-top: root.caret-bottom - root.line-h;
     out property <length> caret-bottom: flick.absolute-position.y - root.absolute-position.y + root.cursor-y + flick.content-y + root.line-h;
     out property <bool> composing: input.preedit-text != "" || root.show-composing;
     out property <bool> clear-visible: root.clearable && root.enabled && !root.read-only && input.text != "";

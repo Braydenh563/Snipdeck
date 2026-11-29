@@ -419,6 +419,13 @@ pub fn complete_placeholder(content: &str, caret: usize, index: usize) -> Option
     Some((out, start + token.len()))
 }
 
+/// Whether a popup `height` tall opens above the caret: it does not fit in the room `below`
+/// and there is more room `above`. Otherwise it opens below, as usual.
+#[must_use]
+pub fn popup_flips(below: f32, above: f32, height: f32) -> bool {
+    height > below && above > below
+}
+
 /// One indent step of the Code and Template editors.
 const INDENT: &str = "    ";
 
@@ -866,6 +873,15 @@ mod tests {
         assert_eq!(c("no brace", 3, 0), None);
         // Multi-byte text before the brace keeps its characters.
         assert_eq!(c("é{d", 4, 0), Some(("é{date}".into(), 8)));
+    }
+
+    #[test]
+    fn the_popup_opens_above_only_when_it_does_not_fit_below_and_above_has_more_room() {
+        use super::popup_flips as f;
+        assert!(!f(200.0, 50.0, 100.0), "fits below");
+        assert!(f(40.0, 300.0, 100.0), "no room below, room above");
+        assert!(!f(40.0, 30.0, 100.0), "no room anywhere: stay below");
+        assert!(!f(100.0, 300.0, 100.0), "exact fit stays below");
     }
 
     #[test]

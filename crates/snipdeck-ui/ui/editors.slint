@@ -818,6 +818,8 @@ export component ItemEditor inherits Window {
     // Autocomplete for a template: the placeholders (indexes into `placeholders`) that fit the `{word` before the
     // caret, none outside a `{...`; and the text and caret after choosing one (the host calls `place-caret`).
     callback autocomplete-query(text: string, caret: int) -> [int];
+    // Whether a popup `height` tall opens above the caret: true when it does not fit in `below` and there is more room in `above`.
+    pure callback popup-flips(below: length, above: length, height: length) -> bool;
     callback autocomplete-chosen(text: string, caret: int, index: int);
     // Tab or Shift+Tab in the Code and Template editors, over the selection `anchor` to `caret`: the host changes
     // `content` and calls `place-selection`.
@@ -1500,7 +1502,11 @@ export component ItemEditor inherits Window {
                             width: min(320px, content-slot.width);
                             height: root.ac-rows.length * Space.s8 + 2 * Space.s1 + 2px;
                             x: max(0px, min(content-field.absolute-position.x - content-slot.absolute-position.x + content-field.caret-x, content-slot.width - self.width));
-                            y: content-field.absolute-position.y - content-slot.absolute-position.y + content-field.caret-bottom + Space.s0-5;
+                            // Under the caret line, or over it when the scroll area has no room below.
+                            property <length> below: flick.absolute-position.y + flick.height - (content-field.absolute-position.y + content-field.caret-bottom);
+                            property <length> above: content-field.absolute-position.y + content-field.caret-top - flick.absolute-position.y;
+                            property <bool> flip: root.popup-flips(self.below, self.above, self.height + Space.s0-5);
+                            y: content-field.absolute-position.y - content-slot.absolute-position.y + (self.flip ? content-field.caret-top - self.height - Space.s0-5 : content-field.caret-bottom + Space.s0-5);
                             background: Theme.bg-overlay;
                             border-radius: Radius.lg;
                             border-width: 1px;

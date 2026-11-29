@@ -678,6 +678,7 @@ fn set_template_help(window: &ui::ItemEditor) {
 
 /// Autocomplete and Tab: the placeholder popup's suggestions and choice, and indenting.
 fn bind_typing(w: &ui::ItemEditor) {
+    w.on_popup_flips(|below, above, height| crate::item_editor::popup_flips(below, above, height));
     w.on_autocomplete_query(|text, caret| {
         let found = crate::item_editor::placeholder_matches(
             text.as_str(),
