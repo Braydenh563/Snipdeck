@@ -224,3 +224,33 @@ fn panel_item_submenu_takes_the_name_it_is_given() {
     h.settle();
     assert_eq!(focused(w).unwrap().label, "Item actions");
 }
+
+/// Tabs until the focus holder matches `want`, at most `limit` stops.
+fn tab_to(w: &slint::Window, limit: usize, want: impl Fn(&Node) -> bool) -> Option<Node> {
+    for _ in 0..limit {
+        press(w, &key(Key::Tab));
+        if let Some(n) = focused(w).filter(|n| want(n)) {
+            return Some(n);
+        }
+    }
+    None
+}
+
+// H13: a shortcut recorder says its chord (or "Not set") and how to clear it; Backspace clears it too.
+#[test]
+fn hotkey_recorders_say_their_chord_and_clear_with_backspace() {
+    let h = Harness::new(SettingsPage::new, 640, 700);
+    editor::settings(&h.component);
+    let cleared = std::rc::Rc::new(std::cell::Cell::new(-1));
+    let c = cleared.clone();
+    h.component.on_hotkey_cleared(move |i| c.set(i));
+    let w = h.component.window();
+    let n = tab_to(w, 120, |n| n.value == "Ctrl+Alt+V").expect("the first recorder");
+    assert_eq!(n.role, "Button", "{n:?}");
+    assert!(n.description.contains("Ctrl+Alt+V"), "the chord is spoken: {n:?}");
+    assert!(n.description.contains("Delete"), "the way to clear it is spoken: {n:?}");
+    press(w, &key(Key::Backspace));
+    assert_eq!(cleared.get(), 0, "Backspace clears the shortcut");
+    let n = tab_to(w, 20, |n| n.role == "Button" && n.value == "Not set").expect("the unset recorder");
+    assert_eq!(n.description, "Not set", "{n:?}");
+}
