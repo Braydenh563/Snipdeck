@@ -52,6 +52,12 @@ msgstr "Um Painel exibido por um atalho ou pela bandeja é ocultado depois de co
 msgid "A board is a set of lists, one for each part of your work. A list holds your snippets."
 msgstr "Um quadro é um conjunto de listas, uma para cada parte do seu trabalho. Uma lista guarda seus trechos."
 
+msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies."
+msgstr "Um clique em um trecho do Painel o cola no app em que você estava ou o copia se não houver nenhum. Com clique duplo, um clique só seleciona e dois cliques o usam. Com “só colar”, um clique sem app para colar só seleciona. Shift+clique sempre copia."
+
+msgid "A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several."
+msgstr "Um clique seleciona um trecho e um clique duplo o usa. Escolha clique simples para usá-lo com um clique. Shift+clique e Ctrl+clique continuam selecionando vários."
+
 msgid "A docked Panel opens at its edge. Set Dock to Floating to choose where it opens."
 msgstr "Um Painel acoplado abre na sua borda. Defina Acoplar a como Flutuante para escolher onde ele abre."
 
@@ -615,6 +621,12 @@ msgstr "Clique ou Enter escolhe · Esc cancela · setas movem"
 msgid "Click pastes into {} · Shift+click copies"
 msgstr "Clique cola em {} · Shift+clique copia"
 
+msgid "Clicking an item"
+msgstr "Clique em um trecho"
+
+msgid "Clicking an item in the Main window"
+msgstr "Clique em um trecho na janela principal"
+
 msgid "Clip {}"
 msgstr "Item {}"
 
@@ -1131,6 +1143,9 @@ msgstr "Fechar"
 msgid "Ditto"
 msgstr "Ditto"
 
+msgid "Do nothing"
+msgstr "Não fazer nada"
+
 msgid "Dock to"
 msgstr "Acoplar a"
 
@@ -1157,6 +1172,9 @@ msgstr "Acoplado à direita"
 
 msgid "Done"
 msgstr "Concluído"
+
+msgid "Double click uses it"
+msgstr "O clique duplo o usa"
 
 msgid "Double-click opens the Main window"
 msgstr "O clique duplo abre a janela principal"
@@ -1988,6 +2006,9 @@ msgstr "Mesclar em “{}”?"
 msgid "Merged the tag “{}” into “{}”"
 msgstr "Tag “{}” mesclada em “{}”"
 
+msgid "Middle-click"
+msgstr "Clique do meio"
+
 msgid "Minutes before the library locks"
 msgstr "Minutos antes de a biblioteca bloquear"
 
@@ -2466,6 +2487,9 @@ msgstr "Abrir no navegador"
 msgid "Open it"
 msgstr "Abri-lo"
 
+msgid "Open it to edit"
+msgstr "Abrir para editar"
+
 msgid "Open log"
 msgstr "Abrir log"
 
@@ -2801,6 +2825,9 @@ msgstr "Fixar"
 
 msgid "Pin an item from the Panel to find it here."
 msgstr "Fixe um trecho pelo painel para encontrá-lo aqui."
+
+msgid "Pin or unpin it"
+msgstr "Fixar ou desafixar"
 
 msgid "Pin or unpin the item"
 msgstr "Fixar ou desafixar o trecho"
@@ -3449,6 +3476,12 @@ msgstr "Mostrando os primeiros {}"
 
 msgid "Sidebar width"
 msgstr "Largura da barra lateral"
+
+msgid "Single click pastes only"
+msgstr "O clique simples só cola"
+
+msgid "Single click uses it"
+msgstr "O clique simples o usa"
 
 msgid "Skip"
 msgstr "Pular"
@@ -4339,11 +4372,17 @@ msgstr "Boas-vindas ao Snipdeck"
 msgid "Welcome tour"
 msgstr "Tour de boas-vindas"
 
+msgid "What Enter does on the selected Panel item. Shift+Enter always copies."
+msgstr "O que Enter faz no trecho selecionado do Painel. Shift+Enter sempre copia."
+
 msgid "What Snipdeck can do, with a picture and a button to try each one. You can open them again from Help."
 msgstr "O que o Snipdeck pode fazer, com uma imagem e um botão para experimentar cada coisa. Você pode abri-las de novo pela Ajuda."
 
 msgid "What a click on the Snipdeck icon in the tray opens. The tray menu still has both."
 msgstr "O que abre ao clicar no ícone do Snipdeck na bandeja. O menu da bandeja continua tendo os dois."
+
+msgid "What a middle click on a Panel item does."
+msgstr "O que um clique do meio em um trecho do Painel faz."
 
 msgid "What a translucent colour is judged over"
 msgstr "Sobre o que uma cor translúcida é avaliada"

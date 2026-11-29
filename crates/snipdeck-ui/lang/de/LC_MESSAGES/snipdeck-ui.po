@@ -52,6 +52,12 @@ msgstr "Ein Panel, das ein Tastenkürzel oder das Tray-Symbol angezeigt hat, wir
 msgid "A board is a set of lists, one for each part of your work. A list holds your snippets."
 msgstr "Ein Board ist eine Gruppe von Listen, je eine für einen Teil deiner Arbeit. Eine Liste enthält deine Textbausteine."
 
+msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies."
+msgstr "Ein Klick auf einen Textbaustein im Panel fügt ihn in die zuvor genutzte App ein oder kopiert ihn, wenn es keine gibt. Mit Doppelklick wählt ein Klick nur aus und zwei Klicks verwenden ihn. Mit „nur einfügen“ wählt ein Klick ohne App zum Einfügen nur aus. Shift+Klick kopiert immer."
+
+msgid "A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several."
+msgstr "Ein Klick wählt einen Textbaustein aus, ein Doppelklick verwendet ihn. Mit Einzelklick verwenden Sie ihn mit einem Klick. Shift+Klick und Ctrl+Klick wählen weiterhin mehrere aus."
+
 msgid "A docked Panel opens at its edge. Set Dock to Floating to choose where it opens."
 msgstr "Ein angedocktes Panel öffnet sich an seinem Rand. Stelle „Andocken an“ auf Frei, um zu wählen, wo es sich öffnet."
 
@@ -615,6 +621,12 @@ msgstr "Klick oder Enter wählt aus · Esc bricht ab · Pfeiltasten bewegen"
 msgid "Click pastes into {} · Shift+click copies"
 msgstr "Klick fügt in {} ein · Shift+Klick kopiert"
 
+msgid "Clicking an item"
+msgstr "Klick auf einen Textbaustein"
+
+msgid "Clicking an item in the Main window"
+msgstr "Klick auf einen Textbaustein im Hauptfenster"
+
 msgid "Clip {}"
 msgstr "Clip {}"
 
@@ -1131,6 +1143,9 @@ msgstr "Schließen"
 msgid "Ditto"
 msgstr "Ditto"
 
+msgid "Do nothing"
+msgstr "Nichts tun"
+
 msgid "Dock to"
 msgstr "Andocken an"
 
@@ -1157,6 +1172,9 @@ msgstr "Rechts angedockt"
 
 msgid "Done"
 msgstr "Fertig"
+
+msgid "Double click uses it"
+msgstr "Doppelklick verwendet ihn"
 
 msgid "Double-click opens the Main window"
 msgstr "Doppelklick öffnet das Hauptfenster"
@@ -1988,6 +2006,9 @@ msgstr "In „{}“ zusammenführen?"
 msgid "Merged the tag “{}” into “{}”"
 msgstr "Tag „{}“ in „{}“ zusammengeführt"
 
+msgid "Middle-click"
+msgstr "Mittelklick"
+
 msgid "Minutes before the library locks"
 msgstr "Minuten, bis die Bibliothek gesperrt wird"
 
@@ -2466,6 +2487,9 @@ msgstr "Im Browser öffnen"
 msgid "Open it"
 msgstr "Öffnen"
 
+msgid "Open it to edit"
+msgstr "Zum Bearbeiten öffnen"
+
 msgid "Open log"
 msgstr "Protokoll öffnen"
 
@@ -2801,6 +2825,9 @@ msgstr "Anheften"
 
 msgid "Pin an item from the Panel to find it here."
 msgstr "Hefte einen Textbaustein im Panel an, um ihn hier zu finden."
+
+msgid "Pin or unpin it"
+msgstr "Anheften oder lösen"
 
 msgid "Pin or unpin the item"
 msgstr "Textbaustein anheften oder lösen"
@@ -3449,6 +3476,12 @@ msgstr "Die ersten {} werden angezeigt"
 
 msgid "Sidebar width"
 msgstr "Breite der Seitenleiste"
+
+msgid "Single click pastes only"
+msgstr "Einzelklick nur einfügen"
+
+msgid "Single click uses it"
+msgstr "Einzelklick verwendet ihn"
 
 msgid "Skip"
 msgstr "Überspringen"
@@ -4339,11 +4372,17 @@ msgstr "Willkommen bei Snipdeck"
 msgid "Welcome tour"
 msgstr "Willkommenstour"
 
+msgid "What Enter does on the selected Panel item. Shift+Enter always copies."
+msgstr "Was Enter beim gewählten Textbaustein im Panel tut. Shift+Enter kopiert immer."
+
 msgid "What Snipdeck can do, with a picture and a button to try each one. You can open them again from Help."
 msgstr "Was Snipdeck kann, mit Bild und einer Schaltfläche zum Ausprobieren. Du findest sie jederzeit wieder in der Hilfe."
 
 msgid "What a click on the Snipdeck icon in the tray opens. The tray menu still has both."
 msgstr "Was ein Klick auf das Snipdeck-Symbol im Tray öffnet. Das Tray-Menü bietet weiterhin beides."
+
+msgid "What a middle click on a Panel item does."
+msgstr "Was ein Mittelklick auf einen Textbaustein im Panel tut."
 
 msgid "What a translucent colour is judged over"
 msgstr "Worauf eine transparente Farbe geprüft wird"
