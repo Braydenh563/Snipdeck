@@ -19,9 +19,9 @@ env:
 
 jobs:
   linux:
-    name: Linux (fmt, clippy, test, doc, deny)
+    name: Linux (fmt, clippy, doc, deny)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -29,12 +29,8 @@ jobs:
       # Installs the toolchain and components named in rust-toolchain.toml.
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
-      # The UI tests render CJK rows through a real system font, as the app does on Windows
-      # (Microsoft YaHei, Meiryo); the runner image ships none.
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --locked
       - run: cargo doc --workspace --no-deps --locked
         env:
           RUSTDOCFLAGS: -D warnings
@@ -54,10 +50,25 @@ jobs:
           persist-credentials: false
       - run: bash scripts/checks.sh
 
+  linux-test:
+    name: Linux (test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      # The UI tests render CJK rows through a real system font, as the app does on Windows
+      # (Microsoft YaHei, Meiryo); the runner image ships none.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+      - run: cargo test --workspace --locked
+
   windows-check:
     name: Windows (check)
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
