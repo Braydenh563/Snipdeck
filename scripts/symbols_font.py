@@ -41,6 +41,7 @@ SOURCES = [
     ("NotoEmoji", "notoemoji/NotoEmoji%5Bwght%5D.ttf", "de6c18832938afc99caf132b39d6a30a19bac7f2e812e28db2535b4608d27551"),
     ("NotoSansJP", "notosansjp/NotoSansJP%5Bwght%5D.ttf", "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f"),
     ("NotoSansKR", "notosanskr/NotoSansKR%5Bwght%5D.ttf", "194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252"),
+    ("NotoSansRunic", "notosansrunic/NotoSansRunic-Regular.ttf", "615b6c1166a8c51816dc1536784acbf486547e3bed03dbfdd70910e10066793b"),
     ("NotoSansThai", "notosansthai/NotoSansThai%5Bwdth,wght%5D.ttf", "5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8"),
     ("NotoSansKannada", "notosanskannada/NotoSansKannada%5Bwdth,wght%5D.ttf", "cca4f3b3a8cb12fb261f1b43baf5d2f7f59d90fe123d41f0065ed3a183997ec9"),
     ("NotoSansGeorgian", "notosansgeorgian/NotoSansGeorgian%5Bwdth,wght%5D.ttf", "dc591156f36842d38996c4a7a17fee9bb58e45da3e2cac7a31b7d33de700adb9"),

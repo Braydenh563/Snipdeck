@@ -1119,6 +1119,9 @@ msgstr "Schlagwort „{}“ löschen?"
 msgid "Delete tag…"
 msgstr "Schlagwort löschen…"
 
+msgid "Delete the backup of {}"
+msgstr "Sicherung vom {} löschen"
+
 msgid "Delete what Recent has kept?"
 msgstr "Das von Zuletzt verwendet Gespeicherte löschen?"
 
@@ -1584,6 +1587,9 @@ msgstr "Hilfe > Tipps hat kurze Karten mit je einem Bild und einer Schaltfläche
 msgid "Help sections"
 msgstr "Hilfebereiche"
 
+msgid "Help: {}"
+msgstr "Hilfe: {}"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "In Listen verborgen, bis du die Leertaste gedrückt hältst, nicht in „Zuletzt verwendet“ aufbewahrt und kurz nach dem Kopieren aus der Zwischenablage gelöscht (die Zeit steht in den Einstellungen)."
 
@@ -1705,6 +1711,9 @@ msgstr "Importieren…"
 
 msgid "Include"
 msgstr "Einschließen"
+
+msgid "Insert"
+msgstr "Einfügen"
 
 msgid "Insert the suggested item (Windows only)"
 msgstr "Vorgeschlagenen Textbaustein einfügen (nur Windows)"
@@ -2181,6 +2190,9 @@ msgstr "Meine Textbausteine"
 msgid "Name"
 msgstr "Name"
 
+msgid "Name for the new tag"
+msgstr "Name des neuen Schlagworts"
+
 msgid "Names can have at most {} characters."
 msgstr "Namen dürfen höchstens {} Zeichen haben."
 
@@ -2243,6 +2255,9 @@ msgstr "Neues Schlagwort"
 
 msgid "New tag, then Enter"
 msgstr "Neues Schlagwort, dann Enter"
+
+msgid "New tag…"
+msgstr "Neues Schlagwort…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "Neueste Sicherung {}, {} aufbewahrt."
@@ -2474,6 +2489,9 @@ msgstr "Ältere Kopien werden gelöscht, wenn es mehr als diese Anzahl gibt."
 
 msgid "On black"
 msgstr "Auf Schwarz"
+
+msgid "On some of the selected items"
+msgstr "Auf einigen der ausgewählten Textbausteine"
 
 msgid "On this colour"
 msgstr "Auf dieser Farbe"
@@ -2927,6 +2945,9 @@ msgstr "Drücke im Hauptfenster Ctrl+K, um jede Aktion nach Namen zu finden."
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Drücke Ctrl+N im Hauptfenster oder wähle im Panel-Menü „Neuer Textbaustein“, und tippe oder füge deinen Text ein."
+
+msgid "Press again to delete the backup of {} for good"
+msgstr "Erneut drücken, um die Sicherung vom {} endgültig zu löschen"
 
 msgid "Press the new shortcut"
 msgstr "Neues Tastenkürzel drücken"
@@ -4295,10 +4316,7 @@ msgid "Undo delete of “{}”"
 msgstr "Löschen von „{}“ rückgängig machen"
 
 msgid "Undo last change"
-msgstr "Letzte Änderung rückgängig machen"
-
-msgid "Undo the change"
-msgstr "Änderung rückgängig machen"
+msgstr "Letzte Änderung rückgängig"
 
 msgid "Undo {} (Ctrl+Z)"
 msgstr "{} rückgängig machen (Ctrl+Z)"

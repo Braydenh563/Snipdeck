@@ -1118,6 +1118,9 @@ msgstr "タグ「{}」を削除しますか？"
 msgid "Delete tag…"
 msgstr "タグを削除…"
 
+msgid "Delete the backup of {}"
+msgstr "{}のバックアップを削除"
+
 msgid "Delete what Recent has kept?"
 msgstr "「最近」に残っているものを削除しますか？"
 
@@ -1583,6 +1586,9 @@ msgstr "ヘルプ > ヒントには、画像と「試してみる」ボタン付
 msgid "Help sections"
 msgstr "ヘルプのセクション"
 
+msgid "Help: {}"
+msgstr "ヘルプ：{}"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "スペースキーを押し続けるまでリストで非表示になり、「最近」には残りません。コピーしてから少し後にクリップボードから消去されます（時間は設定で変更できます）。"
 
@@ -1703,6 +1709,9 @@ msgstr "取り込む…"
 
 msgid "Include"
 msgstr "含める"
+
+msgid "Insert"
+msgstr "挿入"
 
 msgid "Insert the suggested item (Windows only)"
 msgstr "提案されたスニペットを挿入（Windows のみ）"
@@ -2174,6 +2183,9 @@ msgstr "マイスニペット"
 msgid "Name"
 msgstr "名前"
 
+msgid "Name for the new tag"
+msgstr "新しいタグの名前"
+
 msgid "Names can have at most {} characters."
 msgstr "名前は最大 {} 文字までです。"
 
@@ -2236,6 +2248,9 @@ msgstr "新しいタグ"
 
 msgid "New tag, then Enter"
 msgstr "新しいタグ、次に Enter"
+
+msgid "New tag…"
+msgstr "新しいタグ…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "最新のバックアップ {}、{} 件を保管。"
@@ -2467,6 +2482,9 @@ msgstr "この数を超えると古いコピーから削除されます。"
 
 msgid "On black"
 msgstr "黒の上"
+
+msgid "On some of the selected items"
+msgstr "選択したスニペットの一部にあります"
 
 msgid "On this colour"
 msgstr "この色の上"
@@ -2920,6 +2938,9 @@ msgstr "メインウィンドウで Ctrl+K を押すと、名前で操作を探�
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "メインウィンドウで Ctrl+N を押すか、パネルのメニューで「新しいスニペット」を選び、テキストを入力または貼り付けます。"
+
+msgid "Press again to delete the backup of {} for good"
+msgstr "もう一度押すと{}のバックアップを完全に削除します"
 
 msgid "Press the new shortcut"
 msgstr "新しいショートカットを押してください"
@@ -4281,9 +4302,6 @@ msgstr "「{}」の削除を元に戻す"
 
 msgid "Undo last change"
 msgstr "直前の変更を元に戻す"
-
-msgid "Undo the change"
-msgstr "変更を元に戻す"
 
 msgid "Undo {} (Ctrl+Z)"
 msgstr "{} を元に戻す (Ctrl+Z)"

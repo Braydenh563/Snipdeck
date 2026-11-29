@@ -125,6 +125,10 @@ pub(super) struct ArchiveState {
     /// Whether an import (not a restore) installs the triggers its file carries. Off unless the
     /// user turned it on in the preview: a trigger types text into other programs.
     pub(super) install_triggers: bool,
+    /// A daily backup was deferred because the library was locked.
+    pub(super) backup_deferred: bool,
+    /// The unlock that followed: the scheduler should try the daily backup now.
+    pub(super) backup_retry: bool,
 }
 
 impl ArchiveState {
@@ -247,13 +251,14 @@ where
         // sensitive items; such a backup would also count as today's and push the last complete
         // one out of the newest 7. Defer instead: the failure leaves `last_backup` alone, so the
         // next tick tries again, and the unlock makes it complete.
-        deferred_while_locked(
-            self.store.key_ring_exists().map_err(|e| JobError {
-                cause: Cause::of_store(&e),
-                detail: e.to_string(),
-            })?,
-            self.store.is_unlocked(),
-        )?;
+        let ring = self.store.key_ring_exists().map_err(|e| JobError {
+            cause: Cause::of_store(&e),
+            detail: e.to_string(),
+        })?;
+        if let Err(e) = deferred_while_locked(ring, self.store.is_unlocked()) {
+            self.archive.backup_deferred = true;
+            return Err(e);
+        }
         let job = self.archive_job(
             ArchiveOp::DailyBackup,
             Work::Backup {
@@ -265,6 +270,12 @@ where
             },
         );
         Ok(self.begin_running(job, Context::None))
+    }
+
+    /// Whether the scheduler should try the daily backup now: it was deferred while the library
+    /// was locked and the library has been unlocked since. Read once.
+    pub fn take_backup_retry(&mut self) -> bool {
+        std::mem::take(&mut self.archive.backup_retry)
     }
 
     /// Also copies every backup written into `folder` (the Store build's Documents folder),

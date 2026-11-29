@@ -536,6 +536,10 @@ where
         self.note_activity();
         // Entries that aged out while locked go now, not at the next maintenance round.
         self.prune_recent();
+        // A daily backup that waited for this unlock is asked for now, not at the next tick.
+        if std::mem::take(&mut self.archive.backup_deferred) {
+            self.archive.backup_retry = true;
+        }
         let had_parked_editor = self.parked_editor.is_some();
         let editor_back = self.restore_parked_editor();
         self.sync_recent_gate();

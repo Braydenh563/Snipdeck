@@ -1633,3 +1633,30 @@ fn the_grab_line_follows_the_list_colour_while_dragged_and_falls_back_to_the_acc
     assert!(grab_line_has(&f, [0x04, 0x84, 0x84]), "the list's colour");
     assert!(!grab_line_has(&f, ACCENT));
 }
+
+/// Audit 3 ux 3: in high contrast the open list tab's underline is the system text colour, a long run in a
+/// colour no list hue can be, not a palette hue that follows the app theme.
+#[test]
+fn hc_the_open_tab_is_underlined_in_window_text() {
+    let h = panel((420, 640), false);
+    let look = h.component.global::<SystemLook<'_>>();
+    look.set_hc_window(slint::Color::from_rgb_u8(0, 0, 0));
+    look.set_hc_window_text(slint::Color::from_rgb_u8(0xFF, 0xFF, 0xFF));
+    look.set_hc_highlight(slint::Color::from_rgb_u8(0x1A, 0xEB, 0xFF));
+    look.set_high_contrast(true);
+    let f = render(&h);
+    // The first tab is about 93 px wide: a window-text run of that length in the tab strip is its underline.
+    let found = (60..120u32).any(|y| {
+        let (mut best, mut run) = (0, 0);
+        for x in 0..420 {
+            run = if f.pixel(x, y) == [0xFF, 0xFF, 0xFF] {
+                run + 1
+            } else {
+                0
+            };
+            best = best.max(run);
+        }
+        (80..=100).contains(&best)
+    });
+    assert!(found, "no window-text underline under the open tab");
+}

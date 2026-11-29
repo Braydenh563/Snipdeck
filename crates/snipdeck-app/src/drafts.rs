@@ -32,9 +32,10 @@ pub const FOLDER: &str = "drafts";
 /// Drafts older than the format this code reads are ignored (and removed on the next save).
 const VERSION: u32 = 1;
 
-/// The most a draft file may weigh when it is read back: the editor's 16 KB of text plus the
-/// fields around it, with room to spare. A bigger file is not one of ours.
-const MAX_FILE_BYTES: u64 = 256 * 1024;
+/// The most a draft file may weigh when it is read back: the editor's longest text
+/// (`MAX_TEXT_BYTES`, doubled for JSON escaping) plus the fields around it. A bigger file is not
+/// one of ours. (A 256 KiB cap lost the unsaved edit of any longer text in a crash.)
+const MAX_FILE_BYTES: u64 = 2 * crate::item_editor::MAX_TEXT_BYTES as u64 + 256 * 1024;
 
 /// Which editor a draft belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -306,7 +307,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("dir");
         let drafts = Drafts::in_data_dir(dir.path());
         let key = DraftKey::New;
-        let big = "x".repeat(300 * 1024);
+        let big = "x".repeat(usize::try_from(MAX_FILE_BYTES).expect("fits") + 1);
         let refused = drafts.save(key, &draft(&big)).expect_err("too big");
         assert_eq!(refused.kind(), io::ErrorKind::InvalidInput);
         assert!(!drafts.path(key).exists(), "nothing was written");

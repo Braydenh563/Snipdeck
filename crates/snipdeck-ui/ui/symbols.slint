@@ -467,7 +467,7 @@ export component SymbolsView inherits Rectangle {
                             }
                             if cell.kind == 2 && cell.art >= 0: Image {
                                 source: cbox.picture;
-                                colorize: Theme.text-primary;
+                                colorize: cbox.chosen ? Theme.text-on-selected : Theme.text-primary;
                                 width: Space.s6;
                                 height: Space.s6;
                                 x: (parent.width - self.width) / 2;
@@ -481,7 +481,7 @@ export component SymbolsView inherits Rectangle {
                                 text: cell.text;
                                 font-family: cell.kind == 0 ? Fonts.sans : Fonts.symbols;
                                 font-size: cell.kind == 1 ? Type.base : Type.xl;
-                                color: Theme.text-primary;
+                                color: cbox.chosen ? Theme.text-on-selected : Theme.text-primary;
                                 horizontal-alignment: center;
                                 vertical-alignment: center;
                                 overflow: elide;

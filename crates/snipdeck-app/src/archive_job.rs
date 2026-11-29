@@ -173,10 +173,17 @@ impl ArchiveDone {
     }
 }
 
-/// How a worker reads a source: duplicates skipped, encrypted items opened with the library's key.
+/// How a worker reads a source: encrypted items open with the library's key. A source whose
+/// boards keep their own layout is a restore or a rebuild: it is matched item for item
+/// (`MergeStrategy::Restore`) so same-text items, tags, empty lists and use counts survive.
+/// Any other import skips content duplicates.
 fn read_options<L: Library>(lib: &L, layout: BoardLayout) -> ImportOptions<'_> {
     ImportOptions {
-        merge: MergeStrategy::SkipDuplicates,
+        merge: if layout == BoardLayout::KeepBoards {
+            MergeStrategy::Restore
+        } else {
+            MergeStrategy::SkipDuplicates
+        },
         layout,
         key: lib.data_key().map_or(KeySource::None, KeySource::Given),
         ..ImportOptions::default()

@@ -23,7 +23,7 @@ use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Graphics::Gdi::{CreateSolidBrush, DeleteObject, HGDIOBJ};
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GCLP_HBRBACKGROUND, SetClassLongPtrW, WM_ERASEBKGND, WM_NCDESTROY, WM_PAINT,
+    GCLP_HBRBACKGROUND, GetClassLongPtrW, SetClassLongPtrW, WM_ERASEBKGND, WM_NCDESTROY, WM_PAINT,
 };
 
 use crate::win_logic::EraseGate;
@@ -59,7 +59,13 @@ pub fn set_class_background(hwnd: isize, (r, g, b): (u8, u8, u8)) -> bool {
         if brush.is_invalid() {
             return false;
         }
-        let _ = SetClassLongPtrW(HWND(hwnd as *mut _), GCLP_HBRBACKGROUND, brush.0 as isize);
+        let class_hwnd = HWND(hwnd as *mut _);
+        let _ = SetClassLongPtrW(class_hwnd, GCLP_HBRBACKGROUND, brush.0 as isize);
+        // A refused set leaves the old brush in the class: keep it (and its colour), drop ours.
+        if GetClassLongPtrW(class_hwnd, GCLP_HBRBACKGROUND) != brush.0 as usize {
+            let _ = DeleteObject(HGDIOBJ(brush.0));
+            return false;
+        }
         let old = BRUSH.swap(brush.0 as isize, Ordering::Relaxed);
         if old != 0 {
             let _ = DeleteObject(HGDIOBJ(old as *mut _));

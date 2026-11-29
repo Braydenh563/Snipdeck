@@ -1118,6 +1118,9 @@ msgstr "要删除标签“{}”吗？"
 msgid "Delete tag…"
 msgstr "删除标签…"
 
+msgid "Delete the backup of {}"
+msgstr "删除{}的备份"
+
 msgid "Delete what Recent has kept?"
 msgstr "要删除“最近”保留的内容吗？"
 
@@ -1583,6 +1586,9 @@ msgstr "帮助 > 提示 有简短的卡片，每张都带有图片和“试一�
 msgid "Help sections"
 msgstr "帮助分区"
 
+msgid "Help: {}"
+msgstr "帮助：{}"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "在列表中隐藏，直到按住空格键才显示；不保留在“最近”中；复制后会在一段时间后从剪贴板清除（时间在设置中设定）。"
 
@@ -1703,6 +1709,9 @@ msgstr "导入…"
 
 msgid "Include"
 msgstr "包含"
+
+msgid "Insert"
+msgstr "插入"
 
 msgid "Insert the suggested item (Windows only)"
 msgstr "插入建议的片段（仅限 Windows）"
@@ -2174,6 +2183,9 @@ msgstr "我的片段"
 msgid "Name"
 msgstr "名称"
 
+msgid "Name for the new tag"
+msgstr "新标签的名称"
+
 msgid "Names can have at most {} characters."
 msgstr "名称最多 {} 个字符。"
 
@@ -2236,6 +2248,9 @@ msgstr "新建标签"
 
 msgid "New tag, then Enter"
 msgstr "新建标签，然后按 Enter"
+
+msgid "New tag…"
+msgstr "新建标签…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "最新备份 {}，保留 {} 份。"
@@ -2467,6 +2482,9 @@ msgstr "超过此数量时，较旧的副本会被删除。"
 
 msgid "On black"
 msgstr "在黑色上"
+
+msgid "On some of the selected items"
+msgstr "部分所选片段带有此标签"
 
 msgid "On this colour"
 msgstr "在此颜色上"
@@ -2920,6 +2938,9 @@ msgstr "在主窗口按 Ctrl+K，可按名称查找任何操作。"
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "在主窗口中按 Ctrl+N，或在面板菜单中选择“新建片段”，然后输入或粘贴文本。"
+
+msgid "Press again to delete the backup of {} for good"
+msgstr "再按一次，永久删除{}的备份"
 
 msgid "Press the new shortcut"
 msgstr "按下新的快捷键"
@@ -4280,10 +4301,7 @@ msgid "Undo delete of “{}”"
 msgstr "撤销删除“{}”"
 
 msgid "Undo last change"
-msgstr "撤销上一次更改"
-
-msgid "Undo the change"
-msgstr "撤销更改"
+msgstr "撤销上次更改"
 
 msgid "Undo {} (Ctrl+Z)"
 msgstr "撤销 {} (Ctrl+Z)"

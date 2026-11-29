@@ -6,6 +6,7 @@ Noto Sans Math: Copyright 2022 The Noto Project Authors (https://github.com/noto
 Noto Sans Symbols, Noto Sans Symbols 2: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)
 Noto Emoji: Copyright 2013 Google LLC
 Noto Sans JP, Noto Sans KR: Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+Noto Sans Runic: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/runic)
 Noto Sans Thai: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)
 Noto Sans Kannada: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/kannada)
 Noto Sans Georgian: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/georgian)

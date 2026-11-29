@@ -358,6 +358,12 @@ class Characters(unittest.TestCase):
         ud = {0x2190: ("LEFTWARDS ARROW", "Sm"), 0x20C1: ("SAUDI RIYAL SIGN", "Sc")}
         self.assertEqual([c["cp"] for c in symbols.select_characters(ud, [])], [0x2190])
 
+    def test_runes_and_fractions_are_grouped(self):
+        ud = {0x16A0: ("RUNIC LETTER FEHU FEOH FE F", "Lo"), 0x00BD: ("VULGAR FRACTION ONE HALF", "No"), 0x2153: ("VULGAR FRACTION ONE THIRD", "No")}
+        got = {c["cp"]: c["group"] for c in symbols.select_characters(ud, [])}
+        self.assertEqual(symbols.CHAR_GROUPS[got[0x16A0]], "Runes")
+        self.assertEqual(symbols.CHAR_GROUPS[got[0x2153]], "Maths")
+
 
 class Notices(unittest.TestCase):
     def test_every_section_carries_its_licence(self):

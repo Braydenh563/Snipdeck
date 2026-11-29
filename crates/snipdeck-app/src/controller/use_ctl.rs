@@ -830,7 +830,12 @@ where
                 keyboard: &mut self.services.keyboard,
                 timing: &mut self.services.timing,
             };
+            // The copy of the selection is the app's own: the Recent listener must not store it.
+            if let Some(gate) = &self.recent_gate {
+                gate.set(false);
+            }
             selection = crate::selection::capture(&mut env);
+            self.sync_recent_gate();
         }
         let clipboard_text = if template.is_some_and(Template::uses_clipboard) {
             self.services.clipboard.read_text()

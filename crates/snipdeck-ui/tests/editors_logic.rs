@@ -14,7 +14,7 @@ use std::{cell::RefCell, rc::Rc};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
 use slint::{ComponentHandle, Global, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, Dropdown, FormControlsGallery, HelpWindow, ItemEditor, ListEditor,
+    BoardEditor, Dropdown, FormControlsGallery, HelpRow, HelpWindow, ItemEditor, ListEditor,
     OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
 };
 
@@ -220,6 +220,7 @@ fn settings() -> (SettingsPage, Log) {
     hook!(on_no_history_app_removed, |i| format!("hist-:{i}"));
     ui.on_support_requested(log_hook(&log, "support"));
     hook!(on_backup_restore_requested, |i| format!("restore:{i}"));
+    hook!(on_backup_delete_requested, |i| format!("delete-backup:{i}"));
     hook!(on_erase_confirmed, |t, forget| format!(
         "erase:{t}:{forget}"
     ));
@@ -450,12 +451,16 @@ ui_tests! {
         assert!(!missing(&ui, "1 match", AccessibleRole::Text), "case now counts: one");
         ui.set_match_case(false);
         take(&log);
+        let undo = find(&ui, "Undo last change", AccessibleRole::Button);
+        assert_eq!(undo.accessible_enabled(), Some(false), "nothing to undo yet");
         click(&find(&ui, "Replace all", AccessibleRole::Button));
         assert_eq!(take(&log), ["replace:cat>fox:false", "edited"]);
+        assert_eq!(undo.accessible_enabled(), Some(true), "one change to undo");
         assert_eq!(ui.get_content(), "fox fox\ndog fox");
         assert!(ui.get_has_backup());
         assert!(!missing(&ui, "No matches", AccessibleRole::Text), "the text holds no cat now");
-        click(&find(&ui, "Undo the change", AccessibleRole::Button));
+        click(&find(&ui, "Undo last change", AccessibleRole::Button));
+        assert_eq!(find(&ui, "Undo last change", AccessibleRole::Button).accessible_enabled(), Some(false), "undone: nothing left");
         assert_eq!(ui.get_content(), "Cat cat\ndog CAT", "the text as it was");
         assert!(!ui.get_has_backup());
         assert_eq!(take(&log), ["edited"]);
@@ -612,6 +617,29 @@ ui_tests! {
             find(&ui, "Template text", AccessibleRole::TextInput).accessible_value().as_deref(),
             Some("Due on {date}"),
         );
+    }
+
+    fn an_example_row_has_an_insert_button_that_names_its_template_and_the_caret() {
+        let (ui, log) = item_editor();
+        ui.set_kind_index(3);
+        ui.set_content("Hi ".into());
+        let row = |code: &str, text: &str| HelpRow { code: code.into(), text: text.into() };
+        ui.set_examples(ModelRc::new(VecModel::from(vec![
+            row("{clipboard|upper}", "HELLO"),
+            row("{{", "{"),
+        ])));
+        {
+            let log = log.clone();
+            ui.on_placeholder_chosen(move |token, caret| log.borrow_mut().push(format!("ph:{token}:{caret}")));
+        }
+        settle();
+        take(&log);
+        find(&ui, "Insert {clipboard|upper}", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        let said = take(&log);
+        assert!(said.iter().any(|l| l.starts_with("ph:{clipboard|upper}:")), "{said:?}");
+        find(&ui, "Insert {{", AccessibleRole::Button);
+        assert!(ui.get_dirty());
     }
 
     fn a_formatted_item_says_changed_text_loses_its_formatting_and_offers_to_remove_it_alone() {
@@ -1716,6 +1744,26 @@ ui_tests! {
         assert_eq!(take(&log), ["help"]);
     }
 
+    fn a_setting_keeps_its_help_behind_a_question_mark_button_that_opens_a_popup() {
+        let (ui, log) = settings();
+        take(&log);
+        let help = find(&ui, "Help: Start with Windows", AccessibleRole::Button);
+        assert_eq!(tips(&ui), 0, "nothing on screen until asked");
+        help.invoke_accessible_default_action();
+        settle();
+        assert_eq!(tips(&ui), 1, "a click opens the popup at once");
+        press_key(&ui, Key::Escape);
+        assert_eq!(tips(&ui), 0, "Esc closes the popup first");
+        assert_eq!(take(&log), Vec::<String>::new(), "and does nothing else on that press");
+        // The long text is no longer a visible line of the row, but it is still the row's accessible description.
+        assert!(
+            !ElementQuery::from_root(&ui).match_accessible_role(AccessibleRole::Text).find_all().iter().any(|e| {
+                e.accessible_label().is_some_and(|l| l.contains("waits in the tray"))
+            }),
+            "the explanation is behind the button"
+        );
+    }
+
     fn escape_in_settings_closes_a_tooltip_first_and_an_open_list_holds_tooltips_off() {
         let (ui, log) = settings();
         ui.set_no_history_apps(slint::ModelRc::new(slint::VecModel::from(vec![slint::SharedString::from("keepass.exe")])));
@@ -1809,6 +1857,20 @@ ui_tests! {
         ui.set_no_history_error("putty.exe is already in the list.".into());
         settle();
         let _ = find(&ui, "putty.exe is already in the list.", AccessibleRole::Text);
+    }
+
+    fn a_backup_row_deletes_on_the_second_press_and_the_first_only_asks() {
+        let (ui, log) = settings();
+        take(&log);
+        find(&ui, "Delete the backup of 2026-10-17", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), Vec::<String>::new(), "one press only asks");
+        // The same button now says what the next press does.
+        find(&ui, "Press again to delete the backup of 2026-10-17 for good", AccessibleRole::Button)
+            .invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["delete-backup:1"]);
+        assert!(!missing(&ui, "Delete the backup of 2026-10-17", AccessibleRole::Button), "asking again from the start");
     }
 
     fn the_support_backup_and_data_sections_report_their_gestures() {
