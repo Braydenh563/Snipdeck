@@ -559,3 +559,33 @@ fn the_picker_preview_shows_the_whole_text_of_the_selected_row_and_never_a_secre
     w.ctl.picker_toggle_detail();
     assert!(w.ctl.view().picker.expect("picker").detail.is_none());
 }
+
+#[test]
+fn the_small_windows_view_equals_the_matching_fields_of_the_whole_view() {
+    let mut w = world();
+    let same = |w: &World| {
+        let (side, whole) = (w.ctl.side_view(), w.ctl.view());
+        assert_eq!(side.picker, whole.picker);
+        assert_eq!(side.fill, whole.fill);
+        assert_eq!(side.toast, whole.toast);
+        assert_eq!(side.footer, whole.footer);
+        assert_eq!(
+            (
+                side.dark,
+                side.high_contrast,
+                side.accent,
+                side.reduced_motion
+            ),
+            (
+                whole.dark,
+                whole.high_contrast,
+                whole.accent,
+                whole.reduced_motion
+            )
+        );
+        whole
+    };
+    assert!(same(&w).picker.is_none());
+    assert_eq!(w.ctl.on_hotkey(HotkeyAction::Picker), []);
+    assert!(same(&w).picker.is_some(), "an open Picker is in both");
+}

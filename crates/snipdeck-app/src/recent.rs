@@ -456,7 +456,7 @@ pub struct RecentRowView {
     /// Text, a picture or files: which card the row shows.
     pub kind: RecentKind,
     /// A picture's thumbnail.
-    pub thumb: Option<RecentThumb>,
+    pub thumb: Option<std::sync::Arc<RecentThumb>>,
 }
 
 /// A list a Recent entry can be saved to.
@@ -1021,6 +1021,10 @@ mod tests {
         assert_eq!(all[0].text, "16 \u{d7} 16", "the label is the size alone");
         let thumb = row.thumb.expect("thumbnail");
         assert_eq!((thumb.width, thumb.height), (16, 16));
+        assert!(
+            std::sync::Arc::ptr_eq(&thumb, all[0].thumb.as_ref().expect("entry thumbnail")),
+            "a row shares the entry's pixels instead of copying them"
+        );
     }
 
     #[test]
