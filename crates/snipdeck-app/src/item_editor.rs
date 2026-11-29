@@ -333,6 +333,167 @@ pub fn insert_at_caret(content: &str, caret: usize, token: &str) -> (String, usi
     (out, at + token.len())
 }
 
+/// The placeholder chips of the Template editor, in the order of `editors.slint` (a test keeps the
+/// two lists equal). The autocomplete popup lists these and returns an index into them.
+pub const PLACEHOLDER_TOKENS: [&str; 19] = [
+    "{date}",
+    "{time}",
+    "{datetime:FORMAT}",
+    "{uuid}",
+    "{clipboard}",
+    "{clipboard:2}",
+    "{selection}",
+    "{cursor}",
+    "{key:tab}",
+    "{key:enter}",
+    "{field:Name}",
+    "{choice:Name|a|b}",
+    "{multiline:Name|default}",
+    "{number:Name}",
+    "{calc:Qty*Price|2}",
+    "{pickdate:Name|FORMAT}",
+    "{optional:Name}...{/optional}",
+    "{value:Name|upper}",
+    "{snippet:Title}",
+];
+
+/// How many placeholders the popup lists at most.
+const MAX_SUGGESTIONS: usize = 6;
+
+/// The open `{word` the caret is in: the byte where the `{` is, the word typed so far and the byte
+/// where the placeholder's text ends (past a `}` that already closes it).
+fn open_placeholder(content: &str, caret: usize) -> Option<(usize, &str, usize)> {
+    let mut caret = caret.min(content.len());
+    while !content.is_char_boundary(caret) {
+        caret -= 1;
+    }
+    let before = &content[..caret];
+    let brace = before.rfind('{')?;
+    let word = &before[brace + 1..];
+    // `{{` is a literal brace, not a placeholder.
+    let literal = before[..brace].chars().rev().take_while(|&c| c == '{').count() % 2 == 1;
+    if literal || !word.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+        return None;
+    }
+    let rest = &content[caret..];
+    let tail = rest
+        .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .unwrap_or(rest.len());
+    let end = caret + tail + usize::from(rest[tail..].starts_with('}'));
+    Some((brace, word, end))
+}
+
+/// The placeholders (indexes into [`PLACEHOLDER_TOKENS`]) to suggest for the `{word` before the
+/// caret: those whose name starts with the word. Empty outside a `{...`.
+#[must_use]
+pub fn placeholder_matches(content: &str, caret: usize) -> Vec<usize> {
+    let Some((_, word, _)) = open_placeholder(content, caret) else {
+        return Vec::new();
+    };
+    let word = word.to_ascii_lowercase();
+    PLACEHOLDER_TOKENS
+        .iter()
+        .enumerate()
+        .filter(|(_, token)| token[1..].to_ascii_lowercase().starts_with(&word))
+        .map(|(i, _)| i)
+        .take(MAX_SUGGESTIONS)
+        .collect()
+}
+
+/// `content` with the `{word` before the caret replaced by placeholder `index` (closing brace
+/// included), and the caret's byte offset after it.
+#[must_use]
+pub fn complete_placeholder(content: &str, caret: usize, index: usize) -> Option<(String, usize)> {
+    let (start, _, end) = open_placeholder(content, caret)?;
+    let token = PLACEHOLDER_TOKENS.get(index)?;
+    let mut out = String::with_capacity(content.len() + token.len());
+    out.push_str(&content[..start]);
+    out.push_str(token);
+    out.push_str(&content[end..]);
+    Some((out, start + token.len()))
+}
+
+/// One indent step of the Code and Template editors.
+const INDENT: &str = "    ";
+
+/// Tab (`outdent` false) or Shift+Tab in the editor, over the selection from `anchor` to `caret`
+/// (byte offsets). With a selection across lines, every line it touches is indented or outdented;
+/// otherwise Tab replaces the selection with one step and Shift+Tab outdents the caret's line.
+/// Returns the new text and the new anchor and caret.
+#[must_use]
+pub fn indent_selection(
+    content: &str,
+    anchor: usize,
+    caret: usize,
+    outdent: bool,
+) -> (String, usize, usize) {
+    let clamp = |mut at: usize| {
+        at = at.min(content.len());
+        while !content.is_char_boundary(at) {
+            at -= 1;
+        }
+        at
+    };
+    let (anchor, caret) = (clamp(anchor), clamp(caret));
+    let (lo, hi) = (anchor.min(caret), anchor.max(caret));
+    let multi = content[lo..hi].contains('\n');
+    if !outdent && !multi {
+        let mut out = String::with_capacity(content.len() + INDENT.len());
+        out.push_str(&content[..lo]);
+        out.push_str(INDENT);
+        out.push_str(&content[hi..]);
+        let at = lo + INDENT.len();
+        return (out, at, at);
+    }
+    // The lines from the one holding `lo` to the one holding `hi` (a `hi` at a line start does not
+    // touch that line unless the selection is empty).
+    let first = content[..lo].rfind('\n').map_or(0, |i| i + 1);
+    let last_edge = if hi > lo && content[..hi].ends_with('\n') { hi - 1 } else { hi };
+    let region_end = content[last_edge..]
+        .find('\n')
+        .map_or(content.len(), |i| last_edge + i);
+    // Each touched line gets (start in the old text, bytes added, bytes removed).
+    let mut out = String::with_capacity(content.len() + 16);
+    out.push_str(&content[..first]);
+    let mut edits: Vec<(usize, usize, usize)> = Vec::new();
+    let mut line_start = first;
+    for line in content[first..region_end].split('\n') {
+        let removed = if !outdent {
+            0
+        } else if line.starts_with('\t') {
+            1
+        } else {
+            line.bytes()
+                .take(INDENT.len())
+                .take_while(|&b| b == b' ')
+                .count()
+        };
+        if outdent {
+            out.push_str(&line[removed..]);
+        } else {
+            out.push_str(INDENT);
+            out.push_str(line);
+        }
+        out.push('\n');
+        edits.push((line_start, if outdent { 0 } else { INDENT.len() }, removed));
+        line_start += line.len() + 1;
+    }
+    out.pop();
+    out.push_str(&content[region_end..]);
+    // A position moves by what was added or removed before it; one inside removed spaces lands
+    // where they started.
+    let map = |pos: usize| {
+        let mut new = pos;
+        for &(start, added, removed) in &edits {
+            if pos > start {
+                new = new + added - removed.min(pos - start);
+            }
+        }
+        new
+    };
+    (out, map(anchor), map(caret))
+}
+
 /// `title` trimmed, or why it is refused.
 ///
 /// # Errors
@@ -655,6 +816,69 @@ pub fn prefix_of(text: &str, max: usize) -> &str {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn the_autocomplete_list_is_the_editors_chip_list() {
+        let slint = include_str!("../../snipdeck-ui/ui/editors.slint");
+        let tokens: Vec<&str> = slint
+            .lines()
+            .filter_map(|l| l.trim().strip_prefix("{ token: \""))
+            .filter_map(|l| l.split('"').next())
+            .collect();
+        assert_eq!(tokens, super::PLACEHOLDER_TOKENS);
+    }
+
+    #[test]
+    fn a_brace_lists_the_placeholders_and_typing_filters_them() {
+        use super::{placeholder_matches as m, PLACEHOLDER_TOKENS as T};
+        assert_eq!(m("Hi {", 4).len(), 6, "capped");
+        let names = |v: Vec<usize>| v.into_iter().map(|i| T[i]).collect::<Vec<_>>();
+        assert_eq!(names(m("{clip", 5)), ["{clipboard}", "{clipboard:2}"]);
+        assert_eq!(names(m("{CLIP", 5)), ["{clipboard}", "{clipboard:2}"]);
+        assert!(m("{zzz", 4).is_empty());
+        // Outside a placeholder, after an escape, past an argument or a closed one: nothing.
+        assert!(m("plain", 5).is_empty());
+        assert!(m("{{cl", 4).is_empty());
+        assert!(m("{field:Na", 9).is_empty());
+        assert!(m("{date} x", 8).is_empty());
+        // Inside an open one, the text after the caret is not part of the filter.
+        assert_eq!(names(m("{clipboard}", 5)), ["{clipboard}", "{clipboard:2}"]);
+    }
+
+    #[test]
+    fn choosing_a_suggestion_writes_the_whole_placeholder() {
+        use super::complete_placeholder as c;
+        // {clipboard} is index 4.
+        assert_eq!(c("a {cl b", 5, 4), Some(("a {clipboard} b".into(), 13)));
+        // The word and a closing brace after the caret are replaced, not doubled.
+        assert_eq!(c("{cl}x", 3, 4), Some(("{clipboard}x".into(), 11)));
+        assert_eq!(c("{cl", 3, 99), None);
+        assert_eq!(c("no brace", 3, 0), None);
+        // Multi-byte text before the brace keeps its characters.
+        assert_eq!(c("é{d", 4, 0), Some(("é{date}".into(), 8)));
+    }
+
+    #[test]
+    fn tab_indents_and_shift_tab_outdents() {
+        use super::indent_selection as i;
+        // No selection: four spaces at the caret.
+        assert_eq!(i("ab", 1, 1, false), ("a    b".into(), 5, 5));
+        // A selection on one line is replaced by the indent.
+        assert_eq!(i("abc", 0, 2, false), ("    c".into(), 4, 4));
+        // A selection over lines indents each, keeping the selection.
+        assert_eq!(i("a\nb\nc", 0, 3, false), ("    a\n    b\nc".into(), 0, 7 + 4));
+        // Outdent removes up to four spaces or a tab from the touched lines.
+        assert_eq!(
+            i("      a\n\tb\n c\nd", 0, 11, true),
+            ("  a\nb\n c\nd".into(), 0, 6)
+        );
+        // Without a selection the caret's line is outdented and the caret follows.
+        assert_eq!(i("    ab", 6, 6, true), ("ab".into(), 2, 2));
+        assert_eq!(i("ab", 1, 1, true), ("ab".into(), 1, 1));
+        // A selection ending at a line start leaves that line alone.
+        assert_eq!(i("a\nb\n", 0, 4, false), ("    a\n    b\n".into(), 0, 12));
+    }
+
     /// Every chip of the editor's placeholder help inserts text that parses (with what a real
     /// template would have around it), so a chip never writes a template the editor then
     /// refuses. The chips are the `token:` lines of `editors.slint`.
