@@ -309,14 +309,16 @@ fn browse(
             }
         }
         Some(k) => {
-            // One section per group, in catalog order (the catalog is sorted by group).
-            let mut current: Option<u8> = None;
-            let mut run: Vec<usize> = Vec::new();
-            let flush = |b: &mut Builder, group: Option<u8>, run: &mut Vec<usize>| {
-                let Some(g) = group else { return };
-                if run.is_empty() {
-                    return;
+            // One section per group, in group order; inside a group the catalog order. The data is
+            // not sorted by group (curated characters first, icons by name), so bucket first.
+            let mut buckets: std::collections::BTreeMap<u8, Vec<usize>> =
+                std::collections::BTreeMap::new();
+            for i in catalog.range(k) {
+                if let Some(s) = catalog.symbol(i) {
+                    buckets.entry(s.group).or_default().push(i);
                 }
+            }
+            for (g, run) in buckets {
                 let title = match k {
                     Kind::Emoji => Title::EmojiGroup(usize::from(g)),
                     Kind::Kaomoji => Title::KaomojiGroup(usize::from(g)),
@@ -327,18 +329,8 @@ fn browse(
                 if let Some(slot) = b.grid.groups.get_mut(usize::from(g)) {
                     *slot = Some((row, b.grid.items.len()));
                 }
-                b.section(catalog, k, run, columns, usize::MAX);
-                run.clear();
-            };
-            for i in catalog.range(k) {
-                let group = catalog.symbol(i).map(|s| s.group);
-                if group != current {
-                    flush(b, current, &mut run);
-                    current = group;
-                }
-                run.push(i);
+                b.section(catalog, k, &run, columns, usize::MAX);
             }
-            flush(b, current, &mut run);
         }
     }
 }
@@ -486,6 +478,28 @@ mod tests {
             "a jump point per character group"
         );
         assert!(g.groups.iter().flatten().count() > 5);
+    }
+
+    #[test]
+    fn each_group_is_one_section_even_when_the_data_is_not_sorted_by_group() {
+        let c = Catalog::get();
+        for (tab, k) in [
+            (1, Kind::Emoji),
+            (2, Kind::Kaomoji),
+            (3, Kind::Icon),
+            (4, Kind::Character),
+        ] {
+            let g = grid(tab, "", &[], 7);
+            let headers = g.rows.iter().filter(|r| r.title.is_some()).count();
+            let groups = g.groups.iter().flatten().count();
+            assert_eq!(headers, groups, "{k:?}: one header per group on show");
+            assert!(headers <= group_count(c, k), "{k:?}");
+            assert_eq!(
+                g.items.len(),
+                c.range(k).len(),
+                "{k:?}: every symbol shows once"
+            );
+        }
     }
 
     #[test]
