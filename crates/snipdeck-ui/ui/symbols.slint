@@ -440,17 +440,28 @@ export component SymbolsView inherits Rectangle {
                             overflow: elide;
                             accessible-role: AccessibleRole.text;
                         }
-                        link := Text {
-                            x: parent.width - Space.s2 - self.preferred-width;
-                            text: row.link;
-                            font-family: Fonts.sans;
-                            font-size: Type.xs;
-                            font-weight: Type.medium;
-                            color: link-touch.has-hover ? Theme.accent-text : Theme.text-secondary;
-                            vertical-alignment: center;
+                        // The link's target is the header row's height and `s2` wider each side of its text (blind
+                        // test 1, L12: the text box alone was 43x15).
+                        link-target := Rectangle {
+                            x: parent.width - self.width;
+                            width: link.preferred-width + 2 * Space.s2;
+                            height: max(parent.height, Space.s6);
+                            y: (parent.height - self.height) / 2;
+                            visible: row.link != "";
                             accessible-role: AccessibleRole.button;
                             accessible-label: row.link;
                             accessible-action-default => { root.kind-picked(row.link-kind); }
+                            link := Text {
+                                x: Space.s2;
+                                height: parent.height;
+                                text: row.link;
+                                font-family: Fonts.sans;
+                                font-size: Type.xs;
+                                font-weight: Type.medium;
+                                color: link-touch.has-hover ? Theme.accent-text : Theme.text-secondary;
+                                vertical-alignment: center;
+                                accessible-role: none;
+                            }
                             link-touch := TouchArea {
                                 enabled: row.link != "";
                                 mouse-cursor: pointer;
