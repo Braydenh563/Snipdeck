@@ -1,0 +1,143 @@
+//! Blind user test 1, focus, keyboard and accessibility tree (`.claude/audit/blind1.md` H2, H3, H10,
+//! H13, M1, M2, M9, M16, L9, L10, L11, L13). What a screen reader meets is read from the window's
+//! focus item (`WindowInner::focus_item`): its nearest accessible ancestor, with role, label and value.
+//! Frames come from the headless renderer; the frozen clock never moves on its own.
+
+#![allow(
+    dead_code,
+    clippy::expect_used,
+    clippy::unwrap_used,
+    clippy::panic,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "test code: a failure is a failed test"
+)]
+
+use i_slint_core::{
+    accessibility::{AccessibleStringProperty, accessible_descendents},
+    item_tree::{ItemRc, ParentItemTraversalMode},
+    window::WindowInner,
+};
+use slint::{ComponentHandle, platform::Key};
+use snipdeck_ui::{
+    ItemEditor, ListEditor, OnboardingWindow, PanelWindow, SettingsPage,
+    testing::{Frame, Harness},
+};
+
+#[path = "support/mod.rs"]
+mod support;
+use support::{chord, key, press};
+
+#[path = "support/panel_fixture.rs"]
+mod panel_fx;
+#[path = "support/editor_fixture.rs"]
+mod editor;
+
+const RING_LIGHT: [u8; 3] = [0x28, 0x70, 0xD4];
+
+#[derive(Clone, Debug, PartialEq)]
+struct Node {
+    role: String,
+    label: String,
+    value: String,
+    description: String,
+    checked: String,
+}
+
+fn node(i: &ItemRc) -> Node {
+    let s = |p| {
+        i.accessible_string_property(p)
+            .unwrap_or_default()
+            .to_string()
+    };
+    Node {
+        role: format!("{:?}", i.accessible_role()),
+        label: s(AccessibleStringProperty::Label),
+        value: s(AccessibleStringProperty::Value),
+        description: s(AccessibleStringProperty::Description),
+        checked: s(AccessibleStringProperty::Checked),
+    }
+}
+
+/// The focus holder's nearest accessible ancestor.
+fn focused_item(window: &slint::Window) -> Option<ItemRc> {
+    let item = WindowInner::from_pub(window)
+        .focus_item
+        .borrow()
+        .upgrade()?;
+    let mut cur: Option<ItemRc> = Some(item);
+    while let Some(i) = cur {
+        if i.is_accessible() {
+            return Some(i);
+        }
+        cur = i.parent_item(ParentItemTraversalMode::FindAllParents);
+    }
+    None
+}
+
+/// What the platform adapter reports as focused: the focus holder, or the child it delegates the
+/// focus to (`accessible-delegate-focus`, resolved the way Slint's AccessKit adapter does).
+fn reader_focus(window: &slint::Window) -> Option<Node> {
+    let parent = focused_item(window)?;
+    let delegated = parent
+        .accessible_string_property(AccessibleStringProperty::DelegateFocus)
+        .and_then(|s| s.parse::<usize>().ok())
+        .and_then(|i| accessible_descendents(&parent).nth(i));
+    Some(node(&delegated.unwrap_or(parent)))
+}
+
+/// What has the keyboard focus: the nearest accessible ancestor of the focus holder.
+fn focused(window: &slint::Window) -> Option<Node> {
+    focused_item(window).map(|i| node(&i))
+}
+
+fn ring_pixels(f: &Frame) -> usize {
+    let mut n = 0;
+    for y in 0..f.height {
+        for x in 0..f.width {
+            if f.pixel(x, y) == RING_LIGHT {
+                n += 1;
+            }
+        }
+    }
+    n
+}
+
+fn panel() -> Harness<PanelWindow> {
+    let h = Harness::new(PanelWindow::new, 320, 560);
+    panel_fx::populate(&h.component);
+    h.component.set_selected_index(0);
+    h.settle();
+    h
+}
+
+// H2: the list the arrows move through is what holds the focus, named, with the current row as its value.
+#[test]
+fn panel_list_holds_the_focus_with_the_current_row_as_value() {
+    let h = panel();
+    let w = h.component.window();
+    let n = focused(w).expect("the Panel opens with the focus in the list");
+    assert_eq!(n.role, "List", "{n:?}");
+    assert_eq!(n.label, "Item list", "{n:?}");
+    assert_eq!(n.value, "Thanks, received", "{n:?}");
+    press(w, &key(Key::DownArrow));
+    h.settle();
+    let n = focused(w).expect("still focused");
+    assert_eq!(n.value, "Invoice reminder", "Down moves the value with the cursor: {n:?}");
+}
+
+// H2: a keyboard move draws the focus ring on the current row.
+#[test]
+fn panel_keyboard_move_draws_the_ring_on_the_current_row() {
+    let h = Harness::new(PanelWindow::new, 320, 560);
+    panel_fx::populate(&h.component);
+    h.component.set_selected_index(0);
+    let w = h.component.window();
+    let before = ring_pixels(&h.render_settled());
+    press(w, &key(Key::DownArrow));
+    let after = ring_pixels(&h.render_settled());
+    assert!(
+        after > before + 400,
+        "a ring is drawn round the current row: {before} ring pixels before, {after} after"
+    );
+}
