@@ -564,6 +564,7 @@ where
     /// A click or key on row `index`.
     pub fn main_select(&mut self, index: usize, mode: SelectMode) {
         self.main_fresh();
+        self.revealed = None;
         self.main.select(index, mode);
     }
 
