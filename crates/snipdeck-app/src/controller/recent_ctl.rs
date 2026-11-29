@@ -485,6 +485,9 @@ fn files_note(read: &recent::FilesRead) -> Option<Toast> {
 /// The Panel's search box narrows the Recent list too: every word of `query` must appear in
 /// `text`, ignoring case.
 fn matches_query(text: &str, query: &str) -> bool {
+    if query.trim().is_empty() {
+        return true; // no search: skip lowercasing every entry on each sync
+    }
     let text = text.to_lowercase();
     query
         .split_whitespace()
