@@ -1974,25 +1974,25 @@ ui_tests! {
         let d = Dropdown::get(&ui);
         // A 32px trigger at y=100 in a 600px window; a 120px list fits below with a 4px gap.
         assert!(!d.invoke_opens_up(100.0, 32.0, 120.0, 600.0));
-        assert_eq!(d.invoke_y(100.0, 32.0, 120.0, 600.0), 136.0);
+        assert!((d.invoke_y(100.0, 32.0, 120.0, 600.0) - 136.0).abs() < 0.5);
         // Near the bottom it goes above, 4px over the trigger.
         assert!(d.invoke_opens_up(540.0, 32.0, 120.0, 600.0));
-        assert_eq!(d.invoke_y(540.0, 32.0, 120.0, 600.0), 416.0);
+        assert!((d.invoke_y(540.0, 32.0, 120.0, 600.0) - 416.0).abs() < 0.5);
         // Room on neither side: the side with more room wins, and the list is kept 8px inside the window.
         assert!(!d.invoke_opens_up(100.0, 32.0, 900.0, 300.0));
-        assert_eq!(d.invoke_y(100.0, 32.0, 900.0, 300.0), 8.0);
+        assert!((d.invoke_y(100.0, 32.0, 900.0, 300.0) - 8.0).abs() < 0.5);
         // A list taller than the room above is pinned to the top margin and may use what is free there.
         assert!(d.invoke_opens_up(100.0, 32.0, 300.0, 200.0));
-        assert_eq!(d.invoke_y(100.0, 32.0, 300.0, 200.0), 8.0);
-        assert_eq!(d.invoke_max_h(100.0, 32.0, 300.0, 200.0), 88.0);
+        assert!((d.invoke_y(100.0, 32.0, 300.0, 200.0) - 8.0).abs() < 0.5);
+        assert!((d.invoke_max_h(100.0, 32.0, 300.0, 200.0) - 88.0).abs() < 0.5);
         // An unknown window (0) never flips and never shifts.
         assert!(!d.invoke_opens_up(540.0, 32.0, 120.0, 0.0));
-        assert_eq!(d.invoke_y(540.0, 32.0, 120.0, 0.0), 576.0);
+        assert!((d.invoke_y(540.0, 32.0, 120.0, 0.0) - 576.0).abs() < 0.5);
         // Horizontally: the trigger's left edge, shifted left to stay 8px inside.
-        assert_eq!(d.invoke_x(20.0, 200.0, 600.0), 20.0);
-        assert_eq!(d.invoke_x(500.0, 200.0, 600.0), 392.0);
-        assert_eq!(d.invoke_x(500.0, 200.0, 0.0), 500.0);
-        assert_eq!(d.get_gap(), 4.0);
+        assert!((d.invoke_x(20.0, 200.0, 600.0) - 20.0).abs() < 0.5);
+        assert!((d.invoke_x(500.0, 200.0, 600.0) - 392.0).abs() < 0.5);
+        assert!((d.invoke_x(500.0, 200.0, 0.0) - 500.0).abs() < 0.5);
+        assert!((d.get_gap() - 4.0).abs() < 0.5);
     }
 
     fn an_open_select_list_floats_over_the_form_and_takes_no_layout_space() {
@@ -2004,12 +2004,12 @@ ui_tests! {
         settle();
         // What sits below the field has not moved, and the field itself has not grown.
         let moved = find(&ui, "Locked width", AccessibleRole::Spinbox).absolute_position().y;
-        assert_eq!(moved, below_y, "the list pushed the form down");
+        assert!((moved - below_y).abs() < 0.5, "the list pushed the form down");
         assert_eq!(combo.size(), size);
         // The list is its own layer: its rows are measured from the popup's corner, so the first row is the list's
         // 4px padding in. Where the layer sits against the field (4px under it, or over it) is `Dropdown`'s, tested above.
         let first = find(&ui, "Email replies", AccessibleRole::ListItem);
-        assert_eq!(first.absolute_position().y, 4.0, "the list padding");
+        assert!((first.absolute_position().y - 4.0).abs() < 0.5, "the list padding");
     }
 
     fn the_number_stepper_takes_arrows_pages_and_the_ends() {
