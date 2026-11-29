@@ -72,6 +72,18 @@ pub const LIST_NOTE: &str = "List";
 /// The preview of a trashed board.
 pub const BOARD_NOTE: &str = "Board";
 
+/// How many of the selected items are pinned.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PinMix {
+    /// No selected item is pinned (or nothing is selected).
+    #[default]
+    None,
+    /// Some are.
+    Some,
+    /// Every selected item is.
+    All,
+}
+
 /// Something a row stands for: an item, a group's header, or (in the Trash view only) a trashed list or board.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Key {
@@ -936,6 +948,28 @@ impl MainModel {
             .iter()
             .filter(|k| self.selected.contains(k))
             .count()
+    }
+
+    /// Whether the selected items are pinned: none, some or all of them. What the bulk bar's
+    /// Pin button says, since it pins them all unless all are pinned already.
+    #[must_use]
+    pub fn selected_pins(&self) -> PinMix {
+        let (mut pinned, mut total) = (0_usize, 0_usize);
+        for key in self.keys() {
+            if let Key::Item(id) = key
+                && self.selected.contains(&key)
+            {
+                total += 1;
+                if self.item(id).is_some_and(|i| i.pinned) {
+                    pinned += 1;
+                }
+            }
+        }
+        match pinned {
+            0 => PinMix::None,
+            p if p == total => PinMix::All,
+            _ => PinMix::Some,
+        }
     }
 
     /// The items a drag that starts on row `row` carries: every selected item, in the order the
@@ -2123,6 +2157,41 @@ mod tests {
         let (store, mut model) = loaded();
         model.set_query(&store, "\"(*) AND NOT").expect("search");
         assert!(model.rows().len() <= 11);
+    }
+
+    #[test]
+    fn the_selection_says_whether_none_some_or_all_of_it_is_pinned() {
+        let (mut store, mut model) = loaded();
+        assert_eq!(model.selected_pins(), PinMix::None, "nothing selected");
+        let ids: Vec<ItemId> = model
+            .keys()
+            .iter()
+            .filter_map(|k| match k {
+                Key::Item(id) => Some(*id),
+                _ => None,
+            })
+            .collect();
+        for (n, id) in ids.iter().enumerate() {
+            let mut item = store.item(*id).unwrap();
+            item.pinned = n < 2;
+            store.update_item(&item, None).unwrap();
+        }
+        model.reload(&store).unwrap();
+        let row = |id: ItemId| {
+            model
+                .keys()
+                .iter()
+                .position(|k| *k == Key::Item(id))
+                .unwrap()
+        };
+        let (a, b, c) = (row(ids[0]), row(ids[1]), row(ids[2]));
+        model.select(a, SelectMode::Replace);
+        model.select(b, SelectMode::Toggle);
+        assert_eq!(model.selected_pins(), PinMix::All);
+        model.select(c, SelectMode::Toggle);
+        assert_eq!(model.selected_pins(), PinMix::Some);
+        model.select(c, SelectMode::Replace);
+        assert_eq!(model.selected_pins(), PinMix::None);
     }
 
     #[test]
