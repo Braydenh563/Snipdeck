@@ -206,6 +206,6 @@ fn a_board_always_keeps_one_list() {
     ctl.main_delete_list(lists[0].id, ListContents::Delete);
     let lists = ctl.store().lists(board).unwrap();
     assert_eq!(lists.len(), 1);
-    assert!(ctl.store().items(lists[0].id).unwrap().is_empty());
-    assert!(!ctl.store().trashed().unwrap().is_empty());
+    assert_eq!(ctl.store().items(lists[0].id).unwrap().iter().count(), 0);
+    assert_ne!(ctl.store().trashed().unwrap().iter().count(), 0);
 }
