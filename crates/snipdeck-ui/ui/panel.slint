@@ -412,6 +412,14 @@ export component PanelWindow inherits Window {
     callback text-dropped(string);
     // Enter, a click, or a quick-use key used row `index`.
     callback row-activated(int);
+    // The click settings' gestures on a row (Settings > Panel): the host decides what each does. A screen reader's
+    // default action and the quick-use keys stay `row-activated`.
+    callback row-clicked(int);
+    callback row-double-clicked(int);
+    callback row-middle-clicked(int);
+    callback row-entered(int);
+    // 0 a click uses, 1 a double click uses (a click only selects), 2 a click pastes: which gesture plays the pulled feedback.
+    in property <int> click-mode: 0;
     // Shift+Enter or Shift+click: copy only.
     callback row-copied(int);
     // Alt+Enter or Alt+click: paste as plain text.
@@ -959,7 +967,7 @@ export component PanelWindow inherits Window {
         if (copy-only) {
             root.row-copied(root.sel);
         } else {
-            root.row-activated(root.sel);
+            root.row-entered(root.sel);
         }
     }
 
@@ -2375,6 +2383,27 @@ export component PanelWindow inherits Window {
                                                 revealed: i == root.revealed-index;
                                                 pulling: i == root.used-index;
                                                 keyboard-focusable: false;
+                                                route-clicks: true;
+                                                pull-on-click: root.click-mode != 1;
+                                                pull-on-double: root.click-mode == 1;
+                                                clicked => {
+                                                    if (!root.delete-mode && !root.select-mode) {
+                                                        root.selected-index = i;
+                                                        root.row-clicked(i);
+                                                    }
+                                                }
+                                                double-clicked => {
+                                                    if (!root.delete-mode && !root.select-mode) {
+                                                        root.selected-index = i;
+                                                        root.row-double-clicked(i);
+                                                    }
+                                                }
+                                                middle-clicked => {
+                                                    if (!root.delete-mode && !root.select-mode) {
+                                                        root.selected-index = i;
+                                                        root.row-middle-clicked(i);
+                                                    }
+                                                }
                                                 picked(shift, ctrl) => {
                                                     // Delete mode: a click on the row does nothing (its own button deletes).
                                                     if (!root.delete-mode) {

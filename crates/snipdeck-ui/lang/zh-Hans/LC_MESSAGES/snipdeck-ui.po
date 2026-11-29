@@ -52,6 +52,12 @@ msgstr "通过快捷键或托盘显示的面板会在粘贴或复制后隐藏。
 msgid "A board is a set of lists, one for each part of your work. A list holds your snippets."
 msgstr "看板是一组列表，每个列表对应工作的一个部分。列表中存放你的片段。"
 
+msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies."
+msgstr "单击面板中的片段会将其粘贴到你之前所在的应用，没有应用时则复制。选择双击后，单击只选中，双击才使用。选择“仅粘贴”后，没有可粘贴的应用时单击只选中。Shift+单击始终复制。"
+
+msgid "A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several."
+msgstr "单击选中片段，双击使用。选择单击可一次单击即使用。Shift+单击和 Ctrl+单击仍可多选。"
+
 msgid "A docked Panel opens at its edge. Set Dock to Floating to choose where it opens."
 msgstr "已停靠的面板会在其边缘打开。将“停靠到”设为“浮动”，即可选择它的打开位置。"
 
@@ -614,6 +620,12 @@ msgstr "点击或按 Enter 取色 · Esc 取消 · 方向键移动"
 msgid "Click pastes into {} · Shift+click copies"
 msgstr "点击粘贴到 {} · Shift+点击为复制"
 
+msgid "Clicking an item"
+msgstr "单击片段"
+
+msgid "Clicking an item in the Main window"
+msgstr "在主窗口中单击片段"
+
 msgid "Clip {}"
 msgstr "剪贴 {}"
 
@@ -1133,6 +1145,9 @@ msgstr "关闭"
 msgid "Ditto"
 msgstr "Ditto"
 
+msgid "Do nothing"
+msgstr "不执行任何操作"
+
 msgid "Dock to"
 msgstr "停靠到"
 
@@ -1159,6 +1174,9 @@ msgstr "停靠在右侧"
 
 msgid "Done"
 msgstr "完成"
+
+msgid "Double click uses it"
+msgstr "双击使用"
 
 msgid "Double-click opens the Main window"
 msgstr "双击打开主窗口"
@@ -1989,6 +2007,9 @@ msgstr "要合并到“{}”吗？"
 msgid "Merged the tag “{}” into “{}”"
 msgstr "已将标签“{}”合并到“{}”"
 
+msgid "Middle-click"
+msgstr "中键单击"
+
 msgid "Minutes before the library locks"
 msgstr "资料库锁定前的分钟数"
 
@@ -2474,6 +2495,9 @@ msgstr "在查看器中打开（空格）"
 msgid "Open it"
 msgstr "打开"
 
+msgid "Open it to edit"
+msgstr "打开以编辑"
+
 msgid "Open log"
 msgstr "打开日志"
 
@@ -2809,6 +2833,9 @@ msgstr "置顶"
 
 msgid "Pin an item from the Panel to find it here."
 msgstr "在面板中置顶片段后，即可在这里找到。"
+
+msgid "Pin or unpin it"
+msgstr "置顶或取消置顶"
 
 msgid "Pin or unpin the item"
 msgstr "置顶或取消置顶该片段"
@@ -3457,6 +3484,12 @@ msgstr "显示前 {} 项"
 
 msgid "Sidebar width"
 msgstr "侧边栏宽度"
+
+msgid "Single click pastes only"
+msgstr "单击仅粘贴"
+
+msgid "Single click uses it"
+msgstr "单击使用"
 
 msgid "Skip"
 msgstr "跳过"
@@ -4351,11 +4384,17 @@ msgstr "欢迎使用 Snipdeck"
 msgid "Welcome tour"
 msgstr "欢迎导览"
 
+msgid "What Enter does on the selected Panel item. Shift+Enter always copies."
+msgstr "在面板中选中的片段上按 Enter 时的操作。Shift+Enter 始终复制。"
+
 msgid "What Snipdeck can do, with a picture and a button to try each one. You can open them again from Help."
 msgstr "Snipdeck 的功能介绍，每条都有图片和试用按钮。你可以随时从帮助中再次打开。"
 
 msgid "What a click on the Snipdeck icon in the tray opens. The tray menu still has both."
 msgstr "点击托盘中的 Snipdeck 图标时打开的内容。托盘菜单中仍有这两项。"
+
+msgid "What a middle click on a Panel item does."
+msgstr "中键单击面板中的片段时的操作。"
 
 msgid "What a translucent colour is judged over"
 msgstr "半透明颜色的判断底色"

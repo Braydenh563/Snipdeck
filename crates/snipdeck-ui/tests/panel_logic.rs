@@ -61,6 +61,10 @@ fn start() -> (PanelWindow, Log) {
     hook!(on_frame_key, |dx, dy, big| format!("frame:{dx},{dy},{big}"));
     hook!(on_frame_ended, |keep| format!("frame-end:{keep}"));
     hook!(on_row_activated, |i| format!("use:{i}"));
+    // The click settings' gestures: the host decides, and the default mode uses on a click and on Enter.
+    hook!(on_row_clicked, |i| format!("use:{i}"));
+    hook!(on_row_entered, |i| format!("use:{i}"));
+    hook!(on_row_middle_clicked, |i| format!("middle:{i}"));
     hook!(on_row_copied, |i| format!("copy:{i}"));
     hook!(on_quick_use, |n| format!("quick:{n}"));
     hook!(on_selection_moved, |d| format!("move:{d}"));
