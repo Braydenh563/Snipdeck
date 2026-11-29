@@ -838,16 +838,41 @@ export component ItemCard inherits Rectangle {
             overflow: elide;
         }
 
+        // The search match in the preview: a span over it with the match redrawn, like the title's.
+        if root.preview-marked && root.shown-preview != "" && (!root.compact || root.preview-w >= 48px) && (!root.tile || root.qt-prev-lines > 0): Rectangle {
+            x: root.preview-text-x + m-prev-before.preferred-width;
+            y: root.preview-text-y;
+            width: m-prev-match.preferred-width;
+            height: Type.line-sm;
+            border-radius: Radius.xs;
+            background: Theme.search-mark;
+            clip: true;
+            Text {
+                x: 0px;
+                width: m-prev-match.preferred-width;
+                height: parent.height;
+                text: root.preview-match;
+                font-family: root.mono-preview ? Fonts.mono : Fonts.sans;
+                font-size: Type.sm;
+                color: Theme.search-mark-text;
+                vertical-alignment: top;
+                wrap: no-wrap;
+                accessible-role: none;
+            }
+        }
+
         // List label (mixed views).
         where-label := ListLabel {
             selected: root.selected;
             name: root.list-name;
             mark: root.list-color;
             text-w: m-list.preferred-width;
-            max-w: root.wi ? root.wi-w : root.tile ? 0px : root.row-w;
+            // The row's buttons sit right of the preview band and reach down beside this line: it stops short of them
+            // as the preview does (blind test 1, L18).
+            max-w: root.wi ? root.wi-w : root.tile ? 0px : root.comfortable ? max(0px, root.row-w - root.qr-preview-reserve) : root.row-w;
             x: root.wi ? root.qr-right - root.qr-preview-reserve - self.width : root.content-x + root.lead-w;
             y: root.wi ? (parent.height - self.height) / 2
-                : root.comfortable ? root.qr-band-y + (root.qr-band-h + Type.line-sm) / 2
+                : root.comfortable ? root.qr-where-y
                 : root.qc-title-y + root.title-h;
         }
 
@@ -1010,7 +1035,7 @@ export component ItemCard inherits Rectangle {
             border-radius: Radius.md;
             background: eye-touch.pressed ? Theme.bg-selected : root.eye-hover ? Theme.bg-overlay-hover : transparent;
             border-width: root.eye-hover || Theme.hc-border != transparent ? 1px : 0px;
-            border-color: root.eye-hover ? Theme.border-default : Theme.hc-border;
+            border-color: root.eye-hover ? Theme.border-default : root.selected ? Theme.text-on-selected : Theme.hc-border;
             eye-glyph := Icon {
                 source: root.shown ? Icons.eye-slash : Icons.eye;
                 size: Space.s4 * min(SystemLook.text-scale, 1.75);
