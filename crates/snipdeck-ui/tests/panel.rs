@@ -904,8 +904,9 @@ fn panel_focus_ring_on_a_list_tab_from_the_keyboard() {
         .window()
         .dispatch_event(WindowEvent::WindowActiveChanged(true));
     let _ = render(&h);
-    // Header: board, search, New, keep on top, More, close; then the list tabs.
-    for _ in 0..7 {
+    // The focus starts in the list (blind test 1 M2): the footer, then the header (board, search, New, keep on top,
+    // More, close), then the list tabs.
+    for _ in 0..8 {
         tap(&h, Key::Tab);
     }
     let f = render(&h);
@@ -1368,12 +1369,14 @@ fn shift_tab_walks_the_same_stops_backwards() {
         }
         seen
     };
-    let forward = walk(Key::Tab);
+    let mut forward = walk(Key::Tab);
     let mut backward = walk(Key::Backtab);
-    // Forward starts on the board (H1), backward on the list ("-"): compare as the same cycle read in reverse.
+    // Both start from the list (blind test 1 M2): compare as the same cycle read in reverse, from the board (H1).
     backward.reverse();
-    let start = backward.iter().position(|s| s == "H1").expect("board stop");
-    backward.rotate_left(start);
+    for walk in [&mut forward, &mut backward] {
+        let start = walk.iter().position(|s| s == "H1").expect("board stop");
+        walk.rotate_left(start);
+    }
     assert_eq!(backward, forward, "forward {forward:?}");
 }
 

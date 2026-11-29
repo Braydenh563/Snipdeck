@@ -1438,8 +1438,8 @@ ui_tests! {
 
         find(&ui, "Clear the shortcut for Open the picker", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(take(&log), ["hk-clear:1"]);
-        // A shortcut that is not set says so.
-        assert_eq!(find(&ui, names[3], AccessibleRole::Button).accessible_value().as_deref(), Some(""));
+        // A shortcut that is not set says so (blind test 1 H13: the value is "Not set", not empty).
+        assert_eq!(find(&ui, names[3], AccessibleRole::Button).accessible_value().as_deref(), Some("Not set"));
     }
 
     fn each_set_shortcut_has_a_test_button_and_a_failed_one_offers_its_alternatives() {
