@@ -8426,17 +8426,19 @@ TaskError | crates/snipdeck-platform/src/windows/package.rs:34
 is_packaged | crates/snipdeck-platform/src/windows/package.rs:45
 launched_by_startup_task | crates/snipdeck-platform/src/windows/package.rs:65
 from_win | crates/snipdeck-platform/src/windows/package.rs:79
-on_worker | crates/snipdeck-platform/src/windows/package.rs:84
-spawn_worker | crates/snipdeck-platform/src/windows/package.rs:103
-state_of | crates/snipdeck-platform/src/windows/package.rs:116
-task | crates/snipdeck-platform/src/windows/package.rs:128
-request_startup_task | crates/snipdeck-platform/src/windows/package.rs:140
-CACHE | crates/snipdeck-platform/src/windows/package.rs:162
-encode | crates/snipdeck-platform/src/windows/package.rs:164
-LAST_READ | crates/snipdeck-platform/src/windows/package.rs:176
-REFRESH_EVERY | crates/snipdeck-platform/src/windows/package.rs:177
-refresh_startup_task | crates/snipdeck-platform/src/windows/package.rs:181
-startup_task_status | crates/snipdeck-platform/src/windows/package.rs:201
+ACTIVATION_WAIT | crates/snipdeck-platform/src/windows/package.rs:85
+on_worker_for | crates/snipdeck-platform/src/windows/package.rs:88
+on_worker | crates/snipdeck-platform/src/windows/package.rs:101
+spawn_worker | crates/snipdeck-platform/src/windows/package.rs:120
+state_of | crates/snipdeck-platform/src/windows/package.rs:133
+task | crates/snipdeck-platform/src/windows/package.rs:145
+request_startup_task | crates/snipdeck-platform/src/windows/package.rs:157
+CACHE | crates/snipdeck-platform/src/windows/package.rs:179
+encode | crates/snipdeck-platform/src/windows/package.rs:181
+LAST_READ | crates/snipdeck-platform/src/windows/package.rs:193
+REFRESH_EVERY | crates/snipdeck-platform/src/windows/package.rs:194
+refresh_startup_task | crates/snipdeck-platform/src/windows/package.rs:198
+startup_task_status | crates/snipdeck-platform/src/windows/package.rs:218
 
 ### crates/snipdeck-platform/src/windows/paint_diag.rs
 
