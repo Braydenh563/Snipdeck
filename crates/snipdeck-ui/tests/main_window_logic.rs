@@ -526,10 +526,12 @@ ui_tests! {
         take(&log);
         press(ui.window(), " ");
         assert_eq!(take(&log), ["viewer:0"], "Space opens it, not a reveal");
-        let mut open = snipdeck_ui::ViewerData::default();
-        open.open = true;
-        open.title = "Out of office".into();
-        open.text = "Hello".into();
+        let open = snipdeck_ui::ViewerData {
+            open: true,
+            title: "Out of office".into(),
+            text: "Hello".into(),
+            ..snipdeck_ui::ViewerData::default()
+        };
         ui.set_viewer(open);
         settle();
         press_key(&ui, Key::Escape);
