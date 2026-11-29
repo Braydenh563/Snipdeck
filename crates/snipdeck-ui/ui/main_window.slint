@@ -2111,6 +2111,9 @@ export component MainWindow inherits Window {
                                         side-override: root.ctl-h;
                                         icon: Icons.arrow-counter-clockwise;
                                         tooltip: root.undo-tip;
+                                        // The name stays "Undo"; the tip ("Nothing to undo", "Undo …") is the description (L9).
+                                        a11y-name: @tr("Undo");
+                                        a11y-description: root.undo-tip;
                                         own-tooltip: true;
                                         enabled: root.can-undo;
                                         clicked => { root.undo-requested(); }
@@ -2120,6 +2123,9 @@ export component MainWindow inherits Window {
                                         side-override: root.ctl-h;
                                         icon: Icons.arrow-clockwise;
                                         tooltip: root.redo-tip;
+                                        // The name stays "Redo"; the tip ("Nothing to redo", "Redo …") is the description (L9).
+                                        a11y-name: @tr("Redo");
+                                        a11y-description: root.redo-tip;
                                         own-tooltip: true;
                                         enabled: root.can-redo;
                                         clicked => { root.redo-requested(); }

@@ -402,6 +402,21 @@ fn panel_tab_row_arrows_reach_symbols_and_colours() {
     assert!(h.component.get_colours_open(), "Right from Symbols: Colours");
 }
 
+// L9: Undo and Redo keep their names; "Nothing to redo" is the description, not the name.
+#[test]
+fn main_undo_and_redo_keep_their_names() {
+    use i_slint_backend_testing::ElementHandle;
+    let h = Harness::new(snipdeck_ui::MainWindow::new, 1100, 700);
+    main_fx::set_rows(&h.component, main_fx::sample_rows());
+    h.component.set_redo_tip("Nothing to redo".into());
+    h.settle();
+    let redo: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Redo").collect();
+    assert_eq!(redo.len(), 1, "one Redo button");
+    assert_eq!(redo[0].accessible_description().as_deref(), Some("Nothing to redo"));
+    assert_eq!(ElementHandle::find_by_accessible_label(&h.component, "Nothing to redo").count(), 0);
+    assert_eq!(ElementHandle::find_by_accessible_label(&h.component, "Undo").count(), 1);
+}
+
 // L10: the shortcut hints reach a screen reader: Save says Ctrl+Enter, the list tabs say Ctrl+Tab.
 #[test]
 fn shortcut_hints_are_spoken() {
