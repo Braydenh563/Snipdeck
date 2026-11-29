@@ -386,9 +386,6 @@ msgstr "バックアップ"
 msgid "Backups and your data"
 msgstr "バックアップとデータ"
 
-msgid "Backups to keep"
-msgstr "保持するバックアップ数"
-
 msgid "Beeftext export"
 msgstr "Beeftext のエクスポート"
 
@@ -1019,8 +1016,11 @@ msgstr "現在のパスワード"
 msgid "Cut"
 msgstr "切り取り"
 
-msgid "Daily copies kept; older ones are deleted when you lower this."
-msgstr "保持する毎日のコピー数です。減らすと古いコピーは削除されます。"
+msgid "Daily"
+msgstr "毎日"
+
+msgid "Daily backups to keep"
+msgstr "保持する毎日のバックアップ数"
 
 msgid "Dark"
 msgstr "ダーク"
@@ -1994,6 +1994,9 @@ msgstr "更新日"
 
 msgid "Monospace font"
 msgstr "等幅フォント"
+
+msgid "Monthly"
+msgstr "毎月"
 
 msgid "More"
 msgstr "その他"
@@ -4318,6 +4321,12 @@ msgstr "基本操作をもう一度確認します。"
 msgid "Warning"
 msgstr "警告"
 
+msgid "Weekly"
+msgstr "毎週"
+
+msgid "Weekly and monthly copies are kept as well."
+msgstr "毎週と毎月のコピーも保持されます。"
+
 msgid "Welcome to Snipdeck"
 msgstr "Snipdeck へようこそ"
 
@@ -4991,6 +5000,9 @@ msgstr[0] "{} 件はライブラリに既にあるため、スキップされま
 
 msgid "{} and {} more"
 msgstr "{} ほか {} 件"
+
+msgid "{} backup of {}, {}"
+msgstr "{}のバックアップ（{}、{}）"
 
 msgid "{} byte"
 msgid_plural "{} bytes"
