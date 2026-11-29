@@ -187,19 +187,15 @@ where
             }
         }
         let step = (!changes.is_empty()).then(|| self.record_step(Action::Delete, changes));
-        match done {
-            Ok(()) => {
-                self.show_undo_toast(
-                    neutral_toast(ToastMessage::BoardTrashed { name }),
-                    step.flatten(),
-                );
-                self.library_changed();
-            }
-            Err(_) => {
-                self.show_toast(failed());
-                self.library_changed();
-            }
+        if let Ok(()) = done {
+            self.show_undo_toast(
+                neutral_toast(ToastMessage::BoardTrashed { name }),
+                step.flatten(),
+            );
+        } else {
+            self.show_toast(failed());
         }
+        self.library_changed();
     }
 
     fn move_lists_to(

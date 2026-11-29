@@ -345,7 +345,7 @@ where
         };
         match slot.target {
             EditorTarget::List(id) => {
-                self.main_delete_list(id, super::boards::ListContents::Delete)
+                self.main_delete_list(id, super::boards::ListContents::Delete);
             }
             EditorTarget::Board(id) if self.main.boards().len() > 1 => {
                 self.trash_board(id, slot.view.name);
