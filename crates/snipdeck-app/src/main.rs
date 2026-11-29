@@ -609,11 +609,11 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         let anchor = AnchorMemory::default();
         let others = {
             let (main_ui, settings_ui) = (Rc::clone(&main_ui), Rc::clone(&settings_ui));
+            // A minimised window shows no toast, though Slint still calls it visible (audit 3 bindings 2).
+            let shown = |w: &slint::Window| w.is_visible() && !w.is_minimized();
             Rc::new(move || {
-                main_ui.window().is_some_and(|w| w.window().is_visible())
-                    || settings_ui
-                        .window()
-                        .is_some_and(|w| w.window().is_visible())
+                main_ui.window().is_some_and(|w| shown(w.window()))
+                    || settings_ui.window().is_some_and(|w| shown(w.window()))
             })
         };
         (
