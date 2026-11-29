@@ -156,11 +156,6 @@ pub fn file_name(date: Date) -> String {
     )
 }
 
-/// The file name of a manual backup, `snipdeck-backup-YYYYMMDD-HHMMSS.snipdeck`.
-pub fn manual_file_name(now: &Zoned) -> String {
-    manual_name_for(now, None)
-}
-
 /// A name with the owner's id before the extension (`..._<id>.snipdeck`); `None` gives the plain
 /// name. A name that is not a valid id is left out.
 fn owned(name: String, owner: Option<&str>) -> String {
@@ -177,6 +172,7 @@ fn daily_name_for(date: Date, owner: Option<&str>) -> String {
     owned(file_name(date), owner)
 }
 
+/// The file name of a manual backup, `snipdeck-backup-YYYYMMDD-HHMMSS[_<id>].snipdeck`.
 fn manual_name_for(now: &Zoned, owner: Option<&str>) -> String {
     owned(
         format!(

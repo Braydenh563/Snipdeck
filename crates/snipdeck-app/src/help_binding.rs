@@ -562,16 +562,30 @@ where
                     .unwrap_or(i32::MAX),
             );
             window.set_checking(self.checking.get());
-            window.set_checks(model(checks.iter().map(|c| ui::HelpCheck {
-                label: check_label(&window, c).into(),
-                detail: check_detail(&window, c).into(),
-                status: match c.status {
-                    Status::Ok => 0,
-                    Status::Warn => 1,
-                    Status::Fail => 2,
-                },
-                fix: c.fix.map_or(0, Fix::code),
-            })));
+            let rows: Vec<ui::HelpCheck> = checks
+                .iter()
+                .map(|c| ui::HelpCheck {
+                    label: check_label(&window, c).into(),
+                    detail: check_detail(&window, c).into(),
+                    status: match c.status {
+                        Status::Ok => 0,
+                        Status::Warn => 1,
+                        Status::Fail => 2,
+                    },
+                    fix: c.fix.map_or(0, Fix::code),
+                })
+                .collect();
+            // A new model rebuilds the rows and drops the keyboard focus on a Fix button: it is
+            // replaced only when a row differs.
+            let shown = window.get_checks();
+            let same = shown.row_count() == rows.len()
+                && rows
+                    .iter()
+                    .enumerate()
+                    .all(|(i, row)| shown.row_data(i).as_ref() == Some(row));
+            if !same {
+                window.set_checks(model(rows.into_iter()));
+            }
         }
         if let Some(toast) = &toast {
             window.set_toast_kind(match toast.kind {
