@@ -31,6 +31,7 @@ import { Swatch } from "components/swatch.slint";
 import { Dialog, DialogVariant } from "components/dialog.slint";
 import { DialogTexts } from "dialog_texts.slint";
 import { Chooser, ChoiceEntry } from "components/chooser.slint";
+import { Dropdown } from "components/dropdown.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 import { StateColor } from "components/state-color.slint";
 import { FormField, FormScroll, SelectField } from "components/form.slint";
@@ -776,6 +777,14 @@ export component ItemEditor inherits Window {
     out property <bool> dirty: false;
     in-out property <bool> discard-open: false;
     in-out property <bool> tags-open: false;
+    // The tag list is a popup (`tags-popup`): shown and closed with this flag.
+    changed tags-open => {
+        if (root.tags-open) {
+            tags-popup.show();
+        } else {
+            tags-popup.close();
+        }
+    }
 
     // Preview: the item as its cards will look, from the fields as they are now. Turning it on asks the host
     // (`preview-requested`) to fill the `preview-*` values; turning it off returns to the form with every field as it was.
@@ -1045,26 +1054,35 @@ export component ItemEditor inherits Window {
         Palette.dark = root.dark;
     }
 
+    // The window's chords (Ctrl+S, Alt+P, Ctrl+W, Ctrl+V, Esc on a tooltip): from the form and from the tag popup,
+    // whose focus is outside `scope`.
+    function window-chord(event: KeyEvent) -> bool {
+        // Esc first closes a tooltip on screen, and does nothing else on that press.
+        if (event.text == Key.Escape && TipHost.dismiss()) {
+            return true;
+        }
+        if ((event.text == "\n" || event.text == "s" || event.text == "S" || event.text == "\u{13}") && event.modifiers.control && !event.modifiers.alt && !root.discard-open) {
+            root.try-save();
+            return true;
+        }
+        // Preview is Alt+P: Ctrl+P pins an item in the Main window and the Panel (one chord, one meaning).
+        if ((event.text == "p" || event.text == "P") && event.modifiers.alt && !event.modifiers.control && !event.modifiers.shift && !root.discard-open) {
+            root.toggle-preview();
+            return true;
+        }
+        if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && !root.discard-open) {
+            root.request-cancel();
+            return true;
+        }
+        if ((event.text == "v" || event.text == "V" || event.text == "\u{16}") && event.modifiers.control && !event.modifiers.alt && root.paste-requested()) {
+            return true;
+        }
+        return false;
+    }
+
     scope := FocusScope {
         capture-key-pressed(event) => {
-            // Esc first closes a tooltip on screen, and does nothing else on that press.
-            if (event.text == Key.Escape && TipHost.dismiss()) {
-                return accept;
-            }
-            if ((event.text == "\n" || event.text == "s" || event.text == "S" || event.text == "\u{13}") && event.modifiers.control && !event.modifiers.alt && !root.discard-open) {
-                root.try-save();
-                return accept;
-            }
-            // Preview is Alt+P: Ctrl+P pins an item in the Main window and the Panel (one chord, one meaning).
-            if ((event.text == "p" || event.text == "P") && event.modifiers.alt && !event.modifiers.control && !event.modifiers.shift && !root.discard-open) {
-                root.toggle-preview();
-                return accept;
-            }
-            if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && !root.discard-open) {
-                root.request-cancel();
-                return accept;
-            }
-            if ((event.text == "v" || event.text == "V" || event.text == "\u{16}") && event.modifiers.control && !event.modifiers.alt && root.paste-requested()) {
+            if (root.window-chord(event)) {
                 return accept;
             }
             return reject;
@@ -1718,63 +1736,85 @@ export component ItemEditor inherits Window {
 
                     FormField {
                         label: @tr("Tags");
-                        HorizontalLayout {
-                            spacing: Space.s2;
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                min-width: 0px;
-                                clip: true;
-                                HorizontalLayout {
-                                    spacing: Space.s1;
-                                    alignment: start;
-                                    for tag[i] in root.tags: Rectangle {
-                                        // Only the ticked ones take room.
-                                        width: tag.checked ? chip.preferred-width : 0px;
-                                        visible: tag.checked;
-                                        chip := Tag {
-                                            text: tag.label;
-                                            removable: true;
-                                            remove-label: @tr("Remove tag {}", tag.label);
-                                            enabled: tag.checked;
-                                            removed => {
-                                                root.tag-toggled(i);
-                                                root.touch();
+                        // The tag list is a popup over the form (it takes no layout space), 4px under this row or above it.
+                        tags-row := Rectangle {
+                            height: tags-line.preferred-height;
+                            tags-line := HorizontalLayout {
+                                spacing: Space.s2;
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    min-width: 0px;
+                                    clip: true;
+                                    HorizontalLayout {
+                                        spacing: Space.s1;
+                                        alignment: start;
+                                        for tag[i] in root.tags: Rectangle {
+                                            // Only the ticked ones take room.
+                                            width: tag.checked ? chip.preferred-width : 0px;
+                                            visible: tag.checked;
+                                            chip := Tag {
+                                                text: tag.label;
+                                                removable: true;
+                                                remove-label: @tr("Remove tag {}", tag.label);
+                                                enabled: tag.checked;
+                                                removed => {
+                                                    root.tag-toggled(i);
+                                                    root.touch();
+                                                }
                                             }
                                         }
                                     }
+                                    Text {
+                                        visible: root.tags-on == 0;
+                                        x: 0;
+                                        width: parent.width;
+                                        text: @tr("No tags");
+                                        horizontal-alignment: left;
+                                        color: Theme.text-secondary;
+                                        font-family: Fonts.sans;
+                                        font-size: Type.base;
+                                        vertical-alignment: center;
+                                    }
                                 }
-                                Text {
-                                    visible: root.tags-on == 0;
-                                    x: 0;
+                                Button {
+                                    text: root.tags-open ? @tr("Done") : @tr("Choose tags");
+                                    a11y-label: root.tags-open ? @tr("Close the tag list") : @tr("Choose tags");
+                                    clicked => { root.tags-open = !root.tags-open; }
+                                    changed has-focus => {
+                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                    }
+                                }
+                            }
+                            tags-popup := PopupWindow {
+                                x: Dropdown.x(tags-row.absolute-position.x, self.width, root.width) - tags-row.absolute-position.x;
+                                y: Dropdown.y(tags-row.absolute-position.y, tags-row.height, self.height, root.height) - tags-row.absolute-position.y;
+                                width: min(tags-row.width, 320px);
+                                height: 2 * Space.s1 + max(1, min(root.tags.length, 8)) * max(Space.hit, Type.line-base + Space.s2);
+                                close-policy: no-auto-close;
+                                FocusScope {
                                     width: parent.width;
-                                    text: @tr("No tags");
-                                    horizontal-alignment: left;
-                                    color: Theme.text-secondary;
-                                    font-family: Fonts.sans;
-                                    font-size: Type.base;
-                                    vertical-alignment: center;
+                                    height: parent.height;
+                                    capture-key-pressed(event) => {
+                                        if (root.window-chord(event)) {
+                                            return accept;
+                                        }
+                                        return reject;
+                                    }
+                                    Chooser {
+                                        width: parent.width;
+                                        entries: root.tags;
+                                        label: @tr("Tags");
+                                        empty-text: @tr("No tags yet. Add one below.");
+                                        multi: true;
+                                        chosen(i) => {
+                                            root.tag-toggled(i);
+                                            root.touch();
+                                        }
+                                        dismissed => { root.tags-open = false; }
+                                        init => { self.focus-chooser(); }
+                                    }
                                 }
                             }
-                            Button {
-                                text: root.tags-open ? @tr("Done") : @tr("Choose tags");
-                                a11y-label: root.tags-open ? @tr("Close the tag list") : @tr("Choose tags");
-                                clicked => { root.tags-open = !root.tags-open; }
-                                changed has-focus => {
-                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                }
-                            }
-                        }
-                        if root.tags-open: Chooser {
-                            entries: root.tags;
-                            label: @tr("Tags");
-                            empty-text: @tr("No tags yet. Add one below.");
-                            multi: true;
-                            chosen(i) => {
-                                root.tag-toggled(i);
-                                root.touch();
-                            }
-                            dismissed => { root.tags-open = false; }
-                            init => { self.focus-chooser(); }
                         }
                         new-tag := TextField {
                             label: @tr("New tag");

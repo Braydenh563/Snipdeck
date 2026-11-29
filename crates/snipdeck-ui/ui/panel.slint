@@ -45,6 +45,7 @@ import { SearchField } from "components/text_field.slint";
 import { EmptyState, EmptyStateKind } from "components/empty_state.slint";
 import { Toast, ToastKind, ToastPhase, Skeleton, SkeletonKind } from "components/feedback.slint";
 import { Menu, MenuEntry } from "components/menu.slint";
+import { Dropdown } from "components/dropdown.slint";
 import { SuggestDropdown, SuggestRow } from "components/suggest-dropdown.slint";
 import { Dialog, DialogVariant } from "components/dialog.slint";
 import { ItemViewer, ViewerData } from "components/item-viewer.slint";
@@ -3100,9 +3101,9 @@ export component PanelWindow inherits Window {
             clicked => { root.board-menu-dismissed(); }
         }
         if root.board-menu-open && !root.lists-in-menu: Menu {
-            x: Space.s2;
-            y: root.header-h - Space.s1;
-            menu-max-h: root.height - (root.header-h - Space.s1) - Space.s2 - Space.menu-clear;
+            x: Dropdown.x(switcher.absolute-position.x, self.width, root.width);
+            y: Dropdown.y(switcher.absolute-position.y, switcher.height, self.height, root.height - Space.menu-clear);
+            menu-max-h: Dropdown.max-h(switcher.absolute-position.y, switcher.height, self.full-h, root.height - Space.menu-clear);
             entries: root.board-menu-entries;
             label: @tr("Boards");
             icons: false;
@@ -3166,11 +3167,11 @@ export component PanelWindow inherits Window {
             clicked => { root.app-menu-dismissed(); }
         }
         if root.app-menu-open: Menu {
-            x: min(max(Space.s2, kebab.absolute-position.x + kebab.width - self.width), root.width - self.width - Space.s2);
-            // Under the header when it fits there (with the dense rows if need be); a menu too tall for that rises
+            x: Dropdown.x(kebab.absolute-position.x + kebab.width - self.width, self.width, root.width);
+            // Under the button when it fits there (with the dense rows if need be); a menu too tall for that rises
             // over the header rather than scroll, and scrolls only when the window itself is too short for it.
-            y: max(Space.s2, min(root.header-h - Space.s1, root.height - self.height - Space.s2 - Space.menu-clear));
-            dense-above: root.height - (root.header-h - Space.s1) - Space.s2 - Space.menu-clear;
+            y: Dropdown.y(kebab.absolute-position.y, kebab.height, self.height, root.height - Space.menu-clear);
+            dense-above: Dropdown.max-h(kebab.absolute-position.y, kebab.height, self.full-h, root.height - Space.menu-clear);
             menu-max-h: root.height - 2 * Space.s2 - Space.menu-clear;
             entries: root.app-menu-entries;
             label: @tr("Panel menu");
@@ -3193,9 +3194,9 @@ export component PanelWindow inherits Window {
             clicked => { root.new-menu-open = false; }
         }
         if root.new-menu-open: Menu {
-            x: max(Space.s2, min(new-button.absolute-position.x, root.width - self.width - Space.s2));
-            y: root.header-h - Space.s1;
-            menu-max-h: root.height - (root.header-h - Space.s1) - Space.s2 - Space.menu-clear;
+            x: Dropdown.x(new-button.absolute-position.x, self.width, root.width);
+            y: Dropdown.y(new-button.absolute-position.y, new-button.height, self.height, root.height - Space.menu-clear);
+            menu-max-h: Dropdown.max-h(new-button.absolute-position.y, new-button.height, self.full-h, root.height - Space.menu-clear);
             entries: root.new-menu-entries;
             label: @tr("New");
             init => { self.focus-menu(); }

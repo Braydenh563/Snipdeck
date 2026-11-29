@@ -34,6 +34,7 @@ import { IconButton, IconButtonSize } from "components/icon-button.slint";
 import { EmptyState, EmptyStateKind } from "components/empty_state.slint";
 import { Toast, ToastKind, ToastPhase, Skeleton, SkeletonKind } from "components/feedback.slint";
 import { Menu, MenuEntry } from "components/menu.slint";
+import { Dropdown } from "components/dropdown.slint";
 import { SuggestDropdown, SuggestRow } from "components/suggest-dropdown.slint";
 import { Dialog, DialogVariant } from "components/dialog.slint";
 import { ColourPicker } from "components/colour-picker.slint";
@@ -742,6 +743,7 @@ export component MainWindow inherits Window {
     property <bool> item-menu-open: false;
     property <length> item-menu-x: 0px;
     property <length> item-menu-y: 0px;
+    property <length> item-menu-h: 0px;
     property <int> item-menu-index: 0;
     property <bool> nav-menu-open: false;
     property <bool> help-menu-open: false;
@@ -785,7 +787,10 @@ export component MainWindow inherits Window {
     // 240px at text size, never wider than the window (MAIN-5).
     property <length> chooser-w: min(240px * root.text-scale, root.width);
     property <length> chooser-x: 0px;
+    // The chooser's anchor: the top of what opened it and that trigger's height (0 for a point), so `Dropdown` can put
+    // the list under it with a gap, or over it when there is no room below.
     property <length> chooser-y: 0px;
+    property <length> chooser-h: 0px;
     // What the confirmation dialog is asking: 0 none, 1 delete a list, 2 delete a tag, 3 empty the Trash,
     // 4 delete the selected items for good.
     property <int> confirm-kind: 0;
@@ -1070,7 +1075,8 @@ export component MainWindow inherits Window {
             root.chooser-colour = false;
             root.chooser-nest = true;
             root.chooser-x = min(max(root.item-menu-x, root.sidebar-w), max(root.sidebar-w, root.width - 240px));
-            root.chooser-y = min(root.item-menu-y, max(0px, root.height - 300px));
+            root.chooser-y = root.item-menu-y;
+            root.chooser-h = root.item-menu-h;
             root.chooser-open = true;
         }
     }
@@ -1086,7 +1092,8 @@ export component MainWindow inherits Window {
         }
         // The chooser is `240px * text-scale` wide: clamp with its real size, so it never leaves the window (MAIN-5).
         root.chooser-x = max(0px, min(root.item-menu-x, root.width - root.chooser-w));
-        root.chooser-y = max(0px, min(root.item-menu-y, root.height - 300px * root.text-scale));
+        root.chooser-y = root.item-menu-y;
+        root.chooser-h = root.item-menu-h;
         root.chooser-open = true;
     }
 
@@ -1110,6 +1117,7 @@ export component MainWindow inherits Window {
         root.item-menu-index = index;
         root.item-menu-x = x;
         root.item-menu-y = y;
+        root.item-menu-h = 0px;
         root.item-menu-open = true;
     }
 
@@ -1128,23 +1136,27 @@ export component MainWindow inherits Window {
     }
 
     property <length> sort-menu-x: 0px;
+    // The toolbar button a Sort or Filter menu hangs from: its top (`*-menu-y`) and height.
+    property <length> trigger-h: 0px;
     property <length> sort-menu-y: 0px;
-    function open-sort-menu(x: length, y: length) {
+    function open-sort-menu(x: length, y: length, h: length) {
         root.close-menus();
         root.nav-origin = false;
         root.menu-origin = 3;
         root.sort-menu-x = x;
         root.sort-menu-y = y;
+        root.trigger-h = h;
         root.sort-menu-open = true;
     }
 
     property <length> filter-menu-x: 0px;
     property <length> filter-menu-y: 0px;
-    function open-filter-menu(x: length, y: length) {
+    function open-filter-menu(x: length, y: length, h: length) {
         root.close-menus();
         root.nav-origin = false;
         root.filter-menu-x = x;
         root.filter-menu-y = y;
+        root.trigger-h = h;
         root.filter-menu-open = true;
     }
 
@@ -2248,7 +2260,7 @@ export component MainWindow inherits Window {
                             caret: true;
                             active: root.filter-menu-open || root.filter-count() > 0;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.open-filter-menu(self.absolute-position.x, self.absolute-position.y + self.height); }
+                            clicked => { root.open-filter-menu(self.absolute-position.x, self.absolute-position.y, self.height); }
                         }
                         if root.sortable: sort-button := ToolbarButton {
                             horizontal-stretch: 0;
@@ -2261,7 +2273,7 @@ export component MainWindow inherits Window {
                             active: root.sort-menu-open;
                             focus-request: root.sort-focus;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.open-sort-menu(self.absolute-position.x, self.absolute-position.y + self.height); }
+                            clicked => { root.open-sort-menu(self.absolute-position.x, self.absolute-position.y, self.height); }
                         }
                         if root.in-trash && root.rows.length > 0: Button {
                             horizontal-stretch: 0;
@@ -3159,7 +3171,8 @@ export component MainWindow inherits Window {
                             y: (parent.height - self.height) / 2;
                             clicked => {
                                 root.item-menu-x = self.absolute-position.x;
-                                root.item-menu-y = self.absolute-position.y + self.height;
+                                root.item-menu-y = self.absolute-position.y;
+                                root.item-menu-h = self.height;
                                 root.act(ItemAction.move, root.cur);
                             }
                         }
@@ -3170,7 +3183,8 @@ export component MainWindow inherits Window {
                             y: (parent.height - self.height) / 2;
                             clicked => {
                                 root.item-menu-x = self.absolute-position.x;
-                                root.item-menu-y = self.absolute-position.y + self.height;
+                                root.item-menu-y = self.absolute-position.y;
+                                root.item-menu-h = self.height;
                                 root.act(ItemAction.tag, root.cur);
                             }
                         }
@@ -3561,9 +3575,9 @@ export component MainWindow inherits Window {
         dismissed => { root.close-menus(); }
     }
     if root.sort-menu-open: Menu {
-        menu-max-h: root.height - root.sort-menu-y - Space.s2;
-        x: max(0px, min(root.sort-menu-x, root.width - self.width - Space.s2));
-        y: root.sort-menu-y;
+        menu-max-h: Dropdown.max-h(root.sort-menu-y, root.trigger-h, self.full-h, root.height);
+        x: Dropdown.x(root.sort-menu-x, self.width, root.width);
+        y: Dropdown.y(root.sort-menu-y, root.trigger-h, self.height, root.height);
         entries: [
             { text: @tr("Manual"), icon: root.no-icon, checked: root.list-sort == 0 },
             { text: @tr("Name"), icon: root.no-icon, checked: root.list-sort == 1 },
@@ -3590,9 +3604,9 @@ export component MainWindow inherits Window {
         dismissed => { root.close-menus(); }
     }
     if root.filter-menu-open: Menu {
-        menu-max-h: root.height - root.filter-menu-y - Space.s2;
-        x: max(0px, min(root.filter-menu-x, root.width - self.width - Space.s2));
-        y: root.filter-menu-y;
+        menu-max-h: Dropdown.max-h(root.filter-menu-y, root.trigger-h, self.full-h, root.height);
+        x: Dropdown.x(root.filter-menu-x, self.width, root.width);
+        y: Dropdown.y(root.filter-menu-y, root.trigger-h, self.height, root.height);
         entries: [
             { text: @tr("Text"), icon: root.no-icon, checked: root.filter-checked[0] },
             { text: @tr("Template"), icon: root.no-icon, checked: root.filter-checked[1] },
@@ -3623,7 +3637,8 @@ export component MainWindow inherits Window {
                 root.chooser-paste = false;
                 root.chooser-colour = false;
                 root.chooser-x = min(max(root.filter-menu-x, root.sidebar-w), max(root.sidebar-w, root.width - 240px));
-                root.chooser-y = min(root.filter-menu-y, max(0px, root.height - 300px));
+                root.chooser-y = root.filter-menu-y;
+                root.chooser-h = root.trigger-h;
                 root.chooser-open = true;
             } else if (i == 11) {
                 root.filter-match-all-changed(!root.filter-match-all);
@@ -3640,7 +3655,7 @@ export component MainWindow inherits Window {
         // At a large text scale the chooser is wider than the room right of its anchor: it slides left, and is never
         // wider than the window.
         x: max(0px, min(root.chooser-x, root.width - self.width));
-        y: root.chooser-y;
+        y: Dropdown.y(root.chooser-y, root.chooser-h, self.height, root.height);
         width: root.chooser-w;
         multi: root.chooser-tags;
         entries: root.chooser-nest ? root.nest-choices : root.chooser-paste ? (root.chooser-colour ? root.colour-choices : root.paste-choices) : root.chooser-filter ? root.filter-tag-choices : root.chooser-tags ? root.tag-choices : root.move-choices;
