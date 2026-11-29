@@ -18,7 +18,9 @@ use slint::{
     ComponentHandle, LogicalPosition, Model, ModelRc, SharedString, VecModel,
     platform::{Key, WindowEvent},
 };
-use snipdeck_ui::{FilterChipEntry, Fonts, MainSection, MainView, MainWindow, PaletteRow, SystemLook, selection};
+use snipdeck_ui::{
+    FilterChipEntry, Fonts, MainSection, MainView, MainWindow, PaletteRow, SystemLook, selection,
+};
 
 #[path = "support/mod.rs"]
 mod support;

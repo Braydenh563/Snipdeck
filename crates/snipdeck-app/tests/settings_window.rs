@@ -2883,7 +2883,11 @@ fn the_last_backup_line_takes_date_size_and_count_from_one_readable_file() {
         assert_eq!(files.len(), 2);
         std::fs::write(&files[0].path, b"cut off").unwrap();
         r.binding.redraw();
-        assert_eq!(r.ui.get_last_backup(), files[1].date.to_string().as_str(), "the older, readable one");
+        assert_eq!(
+            r.ui.get_last_backup(),
+            files[1].date.to_string().as_str(),
+            "the older, readable one"
+        );
         assert!(r.ui.get_last_backup_items() >= 0, "its count is known");
     });
 }

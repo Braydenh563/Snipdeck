@@ -64,7 +64,12 @@ const PAIRS: &[(&str, &str, &str, &str)] = &[
         "hc-highlight-text",
         "hc-highlight",
     ),
-    ("text-on-danger", "danger-solid", "hc-window", "hc-window-text"),
+    (
+        "text-on-danger",
+        "danger-solid",
+        "hc-window",
+        "hc-window-text",
+    ),
     (
         "search-mark-text",
         "search-mark",

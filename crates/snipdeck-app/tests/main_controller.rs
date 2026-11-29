@@ -230,9 +230,7 @@ fn enter_with_several_rows_selected_uses_the_cursor_row_not_the_first() {
     ctl.main_select(first, SelectMode::Replace);
     ctl.main_select(cursor, SelectMode::Toggle);
     assert_eq!(ctl.main_screen().selected_count, 2);
-    let uses = |ctl: &Ctl, i: usize| {
-        ctl.store().item(id_at(i)).unwrap().use_count
-    };
+    let uses = |ctl: &Ctl, i: usize| ctl.store().item(id_at(i)).unwrap().use_count;
     let (was_first, was_cursor) = (uses(&ctl, first), uses(&ctl, cursor));
     ctl.main_action(MainAction::Use, cursor).expect("a use");
     ctl.drain_paste();
@@ -2864,7 +2862,10 @@ fn the_open_viewer_decodes_its_picture_once_not_at_every_sync() {
     let first = ctl.main_screen().viewer.expect("viewer").image;
     let again = ctl.main_screen().viewer.expect("viewer").image;
     assert!(first.is_some());
-    assert_eq!(first, again, "the same decoded picture, not a second decode");
+    assert_eq!(
+        first, again,
+        "the same decoded picture, not a second decode"
+    );
 }
 
 #[test]
