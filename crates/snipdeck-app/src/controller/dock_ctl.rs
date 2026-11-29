@@ -770,7 +770,14 @@ where
             return;
         }
         let cursor = self.target.cursor().unwrap_or(pointer);
-        self.drag = Some(Drag::begin(cursor, window, self.dock_edge()));
+        // What is remembered can say docked while the window is not at that edge (it opened
+        // floating at start-up): then it is a floating Panel being moved, not a dock left.
+        let docked = self.dock_edge().filter(|&edge| {
+            self.monitor
+                .as_ref()
+                .is_some_and(|m| at_edge(window, edge, m.work_area))
+        });
+        self.drag = Some(Drag::begin(cursor, window, docked));
         self.drag_button_seen = false;
         self.dock_fresh = false;
     }
@@ -842,7 +849,7 @@ where
             now: self.clock.now(),
         });
         let left = self.monitor.clone().filter(|m| m.id != monitor.id);
-        let was_docked = self.dock_edge();
+        let was_docked = drag.started_docked();
         let stored = self.stored_geometry(&monitor).cloned();
         let mut geometry = if stored.is_some() {
             self.geometry_on(&monitor)
@@ -969,5 +976,29 @@ where
     /// whenever it redraws.
     pub fn take_pending(&mut self) -> Vec<Effect> {
         std::mem::take(&mut self.pending)
+    }
+}
+
+/// Whether `window` lies against `edge` of `area` (within a few pixels: a docked frame is
+/// rounded from logical sizes).
+fn at_edge(window: Rect, edge: DockEdge, area: Rect) -> bool {
+    const SLACK: i64 = 2;
+    let (wx, wy, ww, wh) = (
+        i64::from(window.x),
+        i64::from(window.y),
+        i64::from(window.w),
+        i64::from(window.h),
+    );
+    let (ax, ay, aw, ah) = (
+        i64::from(area.x),
+        i64::from(area.y),
+        i64::from(area.w),
+        i64::from(area.h),
+    );
+    match edge {
+        DockEdge::Left => wx <= ax + SLACK,
+        DockEdge::Right => wx + ww >= ax + aw - SLACK,
+        DockEdge::Top => wy <= ay + SLACK,
+        DockEdge::Bottom => wy + wh >= ay + ah - SLACK,
     }
 }

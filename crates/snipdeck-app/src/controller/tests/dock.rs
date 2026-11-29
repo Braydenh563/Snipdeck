@@ -1769,6 +1769,32 @@ fn where_the_cursor_cannot_be_read_only_the_leave_of_the_docking_itself_is_ignor
 }
 
 #[test]
+fn a_panel_shown_floating_while_its_monitor_says_docked_is_not_said_to_float_again() {
+    // At start-up the stored geometry may say docked while the window opened floating: a plain
+    // move of it is not an undock (owner, 2026-11-24).
+    let mut w = docked(DockTrigger::Off, DockEdge::Right);
+    press(&mut w, (700, 110), FLOATING);
+    pull(&mut w, (800, 300));
+    w.ctl.drag_end();
+    assert_eq!(w.ctl.dock_edge(), None);
+    assert_eq!(w.ctl.view().toast, None);
+}
+
+#[test]
+fn a_docked_panel_pulled_off_its_edge_is_said_to_float_again() {
+    let mut w = docked(DockTrigger::Off, DockEdge::Right);
+    press(&mut w, (1700, 110), open_rect(DockEdge::Right));
+    pull(&mut w, (1600, 110));
+    pull(&mut w, (800, 300));
+    w.ctl.drag_end();
+    assert_eq!(w.ctl.dock_edge(), None);
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::DockSet(None))
+    );
+}
+
+#[test]
 fn a_floating_panel_dropped_on_another_monitor_is_not_said_to_float_again() {
     let mut w = floating(DockTrigger::Both);
     w.targets.add_monitor(display());
