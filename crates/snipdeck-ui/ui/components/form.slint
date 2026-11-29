@@ -6,6 +6,7 @@ import { FieldError } from "text_field.slint";
 import { OverlayScrollbar } from "scrollbar.slint";
 import { MenuItem } from "menu.slint";
 import { TipHost } from "tip-host.slint";
+import { Dropdown } from "dropdown.slint";
 
 // Form building blocks for the editors and the settings page (DESIGN.md §4). Every control here is one tab stop
 // with arrow keys inside it, has a hover, pressed, disabled and keyboard-focus state, an accessible role and label,
@@ -352,11 +353,13 @@ export component Segmented inherits Rectangle {
     }
 }
 
-// A drop-down that opens in the flow of the form (the list pushes what is below it down) instead of in a popup, so
-// it never fights the window's z-order and works in a small window. One tab stop. Closed: Down, Up, Enter or Space
-// open it. Open: Up / Down / Home / End move the highlight, Enter or Space chooses, Esc closes (and is not passed on,
-// so it does not cancel the editor), Tab or losing the focus closes. Fits a short list; it does not scroll.
-export component SelectField inherits VerticalLayout {
+// The form's drop-down. The list is a `PopupWindow`: its own layer above the form, so it takes no layout space,
+// never grows a scroll area and is not clipped by one. It sits 4px below the field, or above it when there is no room
+// below (`Dropdown`, components/dropdown.slint), and is as wide as the field. One tab stop. Closed: Down, Up, Enter or
+// Space open it. Open: Up / Down / Home / End move the highlight, Enter or Space chooses, Esc closes (and is not
+// passed on, so it does not cancel the editor), Tab or losing the focus closes. The keyboard stays in the field, so a
+// click outside closes it through the focus. Taller than the room it has, it clips (it does not scroll).
+export component SelectField inherits Rectangle {
     in property <[string]> options;
     in property <int> current: 0;
     in property <string> label;
@@ -370,6 +373,12 @@ export component SelectField inherits VerticalLayout {
     property <int> hl: 0;
     property <string> value: (root.current >= 0 && root.current < root.options.length)
         ? root.options[root.current] : root.placeholder;
+
+    // The list's size and place: rows as in Menu (32px, 4px padding, 1px border), under the field or over it.
+    property <length> row-h: max(Space.s8, Type.line-base + Space.s2);
+    property <length> list-h: root.options.length * root.row-h + 2 * Space.s1 + 2px;
+    property <length> shown-h: min(root.list-h, Dropdown.max-h(box.absolute-position.y, box.height, root.list-h, Dropdown.window-h));
+    property <length> list-top: Dropdown.y(box.absolute-position.y, box.height, root.shown-h, Dropdown.window-h) - box.absolute-position.y;
 
     function toggle() {
         if (!root.enabled) {
@@ -393,6 +402,9 @@ export component SelectField inherits VerticalLayout {
         if (root.open) {
             TipHost.held = true;
             TipHost.held-answered = true;
+            popup.show();
+        } else {
+            popup.close();
         }
     }
     property <int> tip-ping: TipHost.ping;
@@ -402,11 +414,11 @@ export component SelectField inherits VerticalLayout {
         }
     }
 
-    spacing: Space.s1;
-    alignment: start;
+    height: box.height;
     forward-focus: scope;
 
     box := Rectangle {
+        width: parent.width;
         height: max(Space.hit, Type.line-base + Space.s2);
         background: !root.enabled ? Theme.bg-sunken
             : (touch.pressed) ? StateColor.pressed() : Theme.bg-surface;
@@ -510,32 +522,42 @@ export component SelectField inherits VerticalLayout {
             enabled: root.enabled;
             clicked => { root.toggle(); }
         }
-    }
 
-    // The open list uses the Menu's surface and rows (shared look spec 5): bg-overlay, 1px border-subtle, radius 8,
-    // padding 4; 32px rows with the check in the icon column. The keyboard is in the field, so no row ring.
-    if root.open: Rectangle {
-        height: choices.preferred-height;
-        background: Theme.bg-overlay;
-        border-radius: Radius.lg;
-        border-width: 1px;
-        border-color: Theme.border-subtle;
-        accessible-role: list;
-        accessible-label: root.label;
+        // The open list uses the Menu's surface and rows (shared look spec 5): bg-overlay, 1px border-subtle, radius 8,
+        // padding 4; 32px rows with the check in the icon column. The keyboard is in the field, so no row ring.
+        popup := PopupWindow {
+            x: 0px;
+            y: root.list-top;
+            width: box.width;
+            height: root.shown-h;
+            close-policy: no-auto-close;
 
-        choices := VerticalLayout {
-            padding: Space.s1;
-            for option[i] in root.options: MenuItem {
-                text: option;
-                checked: i == root.current;
-                current: i == root.hl;
-                index: i;
-                count: root.options.length;
-                pointer-entered => { root.hl = i; }
-                activated => { root.pick(i); }
+            Rectangle {
+                background: Theme.bg-overlay;
+                border-radius: Radius.lg;
+                border-width: 1px;
+                border-color: Theme.border-subtle;
+                accessible-role: list;
+                accessible-label: root.label;
+                clip: true;
+
+                VerticalLayout {
+                    padding: Space.s1;
+                    alignment: start;
+                    for option[i] in root.options: MenuItem {
+                        text: option;
+                        checked: i == root.current;
+                        current: i == root.hl;
+                        index: i;
+                        count: root.options.length;
+                        pointer-entered => { root.hl = i; }
+                        activated => { root.pick(i); }
+                    }
+                }
             }
         }
     }
+
 }
 
 // One minus / plus button of the stepper. Not a tab stop: the stepper itself takes Up / Down.

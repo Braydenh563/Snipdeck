@@ -14,7 +14,7 @@ use std::{cell::RefCell, rc::Rc};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
 use slint::{ComponentHandle, Global, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, FormControlsGallery, HelpWindow, ItemEditor, ListEditor, OnboardingWindow,
+    BoardEditor, Dropdown, FormControlsGallery, HelpWindow, ItemEditor, ListEditor, OnboardingWindow,
     SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
 };
 
@@ -1960,6 +1960,49 @@ ui_tests! {
         press_key(&ui, Key::DownArrow);
         find(&ui, "Addresses", AccessibleRole::ListItem).invoke_accessible_default_action();
         assert_eq!(ui.get_sel(), 1);
+    }
+
+    fn a_dropdown_goes_four_pixels_below_its_trigger_and_flips_up_when_there_is_no_room() {
+        let ui = gallery();
+        let d = Dropdown::get(&ui);
+        // A 32px trigger at y=100 in a 600px window; a 120px list fits below with a 4px gap.
+        assert!(!d.invoke_opens_up(100.0, 32.0, 120.0, 600.0));
+        assert_eq!(d.invoke_y(100.0, 32.0, 120.0, 600.0), 136.0);
+        // Near the bottom it goes above, 4px over the trigger.
+        assert!(d.invoke_opens_up(540.0, 32.0, 120.0, 600.0));
+        assert_eq!(d.invoke_y(540.0, 32.0, 120.0, 600.0), 416.0);
+        // Room on neither side: the side with more room wins, and the list is kept 8px inside the window.
+        assert!(!d.invoke_opens_up(100.0, 32.0, 900.0, 300.0));
+        assert_eq!(d.invoke_y(100.0, 32.0, 900.0, 300.0), 8.0);
+        // A list taller than the room above is pinned to the top margin and may use what is free there.
+        assert!(d.invoke_opens_up(100.0, 32.0, 300.0, 200.0));
+        assert_eq!(d.invoke_y(100.0, 32.0, 300.0, 200.0), 8.0);
+        assert_eq!(d.invoke_max_h(100.0, 32.0, 300.0, 200.0), 88.0);
+        // An unknown window (0) never flips and never shifts.
+        assert!(!d.invoke_opens_up(540.0, 32.0, 120.0, 0.0));
+        assert_eq!(d.invoke_y(540.0, 32.0, 120.0, 0.0), 576.0);
+        // Horizontally: the trigger's left edge, shifted left to stay 8px inside.
+        assert_eq!(d.invoke_x(20.0, 200.0, 600.0), 20.0);
+        assert_eq!(d.invoke_x(500.0, 200.0, 600.0), 392.0);
+        assert_eq!(d.invoke_x(500.0, 200.0, 0.0), 500.0);
+        assert_eq!(d.get_gap(), 4.0);
+    }
+
+    fn an_open_select_list_floats_over_the_form_and_takes_no_layout_space() {
+        let ui = gallery();
+        let combo = find(&ui, "List", AccessibleRole::Combobox);
+        let below_y = find(&ui, "Locked width", AccessibleRole::Spinbox).absolute_position().y;
+        let size = combo.size();
+        ui.set_sel_open(true);
+        settle();
+        // What sits below the field has not moved, and the field itself has not grown.
+        let moved = find(&ui, "Locked width", AccessibleRole::Spinbox).absolute_position().y;
+        assert_eq!(moved, below_y, "the list pushed the form down");
+        assert_eq!(combo.size(), size);
+        // The list's first row is 4px (gap) plus 4px (list padding) under the field.
+        let first = find(&ui, "Email replies", AccessibleRole::ListItem);
+        let gap = first.absolute_position().y - (combo.absolute_position().y + combo.size().height);
+        assert!((gap - 8.0).abs() < 1.5, "gap {gap}");
     }
 
     fn the_number_stepper_takes_arrows_pages_and_the_ends() {
