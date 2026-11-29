@@ -2193,7 +2193,7 @@ msgid "Name for the new tag"
 msgstr "新标签的名称"
 
 msgid "Names can have at most {} characters"
-msgstr ""
+msgstr "名称最多 {} 个字符"
 
 msgid "Names can have at most {} characters."
 msgstr "名称最多 {} 个字符。"

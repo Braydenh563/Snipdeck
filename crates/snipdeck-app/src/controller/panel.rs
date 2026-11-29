@@ -857,7 +857,14 @@ where
         if current.w == width {
             return Vec::new();
         }
-        let _ = self.remember_frame(&monitor, Rect { w: width, ..current }, true);
+        let _ = self.remember_frame(
+            &monitor,
+            Rect {
+                w: width,
+                ..current
+            },
+            true,
+        );
         match self.placement(&monitor) {
             Some(place) if place != current => vec![Effect::PlaceWindow(place)],
             _ => Vec::new(),

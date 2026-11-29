@@ -128,7 +128,10 @@ fn leaving_the_tour_answers_the_recent_question() {
     for skip in [false, true] {
         let mut ctl = first_run(Settings::new_install());
         ctl.show_welcome_tour();
-        assert!(!ctl.recent_question_due(), "the tour asks it, so the Panel does not");
+        assert!(
+            !ctl.recent_question_due(),
+            "the tour asks it, so the Panel does not"
+        );
         if skip {
             ctl.tour_skip();
         } else {
@@ -138,7 +141,10 @@ fn leaving_the_tour_answers_the_recent_question() {
         }
         assert_eq!(ctl.tour_step(), None);
         assert!(!ctl.recent_enabled(), "left on No, nothing is kept");
-        assert!(!ctl.recent_question_due(), "and the question is not asked again");
+        assert!(
+            !ctl.recent_question_due(),
+            "and the question is not asked again"
+        );
     }
     // A Yes given in the tour stays Yes.
     let mut ctl = first_run(Settings::new_install());
