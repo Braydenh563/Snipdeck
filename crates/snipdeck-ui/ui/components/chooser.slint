@@ -3,6 +3,7 @@ import { Theme, Type, Radius, Space, Motion, Fonts, SystemLook } from "../theme.
 import { Icons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { OverlayScrollbar } from "scrollbar.slint";
+import { TextField } from "text_field.slint";
 
 // One choice of a Chooser or one navigation entry of the main window's sidebar (a list or a tag): its label, an
 // optional count, the list colour (transparent = no mark) and whether it is ticked (tags on the selected items).
@@ -13,6 +14,8 @@ export struct ChoiceEntry {
     // A list's icon (an empty image is none).
     icon: image,
     checked: bool,
+    // Some of the items carry it (a bulk tag menu): a dash, not a tick.
+    mixed: bool,
 }
 
 // A floating list of choices: "Move to list" (pick one, closes) or "Tags" (`multi`: each row toggles and stays
@@ -26,6 +29,13 @@ export component Chooser inherits Rectangle {
     // Shown instead of rows when there are none ("No lists yet").
     in property <string> empty-text;
     in property <bool> multi: false;
+    // A last row that asks for a name ("New tag…"); empty = none. `new-field-label` names the field, `new-error` is the
+    // host's answer to a name it refused. The field closes when the entries change (the host added the new one).
+    in property <string> new-label;
+    in property <string> new-field-label;
+    in property <string> new-error;
+    callback new-submitted(string);
+    in-out property <bool> creating: false;
     in-out property <int> current: 0;
     callback chosen(int);
     callback dismissed();
@@ -37,6 +47,9 @@ export component Chooser inherits Rectangle {
     }
 
     property <length> row-h: max(Space.hit, Type.line-base + Space.s2);
+    property <bool> has-new: root.new-label != "";
+    property <length> foot-h: !root.has-new ? 0px : root.row-h + (root.creating && root.new-error != "" ? Type.line-sm + Space.s1 : 0px);
+    changed entries => { root.creating = false; }
     property <int> max-rows: 8;
     out property <int> count: root.entries.length;
 
@@ -49,8 +62,8 @@ export component Chooser inherits Rectangle {
         }
     }
     function move(delta: int) {
-        if (root.entries.length > 0) {
-            root.current = min(max(root.current + delta, 0), root.entries.length - 1);
+        if (root.entries.length > 0 || root.has-new) {
+            root.current = min(max(root.current + delta, 0), root.entries.length - (root.has-new ? 0 : 1));
             root.reveal(root.current);
         }
     }
@@ -188,7 +201,7 @@ export component Chooser inherits Rectangle {
     }
 
     min-width: 200px;
-    height: 2 * Space.s1 + (root.entries.length == 0 ? root.row-h : min(root.entries.length, root.max-rows) * root.row-h);
+    height: 2 * Space.s1 + (root.entries.length == 0 && !root.has-new ? root.row-h : min(root.entries.length, root.max-rows) * root.row-h) + root.foot-h;
     background: Theme.bg-overlay;
     border-radius: Radius.lg;
     border-width: 1px;
@@ -224,6 +237,10 @@ export component Chooser inherits Rectangle {
                 root.move(-ListNav.page(root.max-rows));
                 return accept;
             }
+            if ((event.text == Key.Return || event.text == " ") && root.has-new && root.current == root.entries.length) {
+                root.creating = true;
+                return accept;
+            }
             if ((event.text == Key.Return || event.text == " ") && root.current >= 0 && root.current < root.entries.length) {
                 root.shift = event.modifiers.shift;
                 root.chosen(root.current);
@@ -242,7 +259,7 @@ export component Chooser inherits Rectangle {
         }
     }
 
-    if root.entries.length == 0: Text {
+    if root.entries.length == 0 && !root.has-new: Text {
         x: Space.s3;
         width: parent.width - 2 * Space.s3;
         height: parent.height;
@@ -258,7 +275,7 @@ export component Chooser inherits Rectangle {
         x: Space.s1;
         y: Space.s1;
         width: parent.width - 2 * Space.s1;
-        height: parent.height - 2 * Space.s1;
+        height: parent.height - 2 * Space.s1 - root.foot-h;
         interactive: false;
         content-height: root.entries.length * root.row-h;
 
@@ -275,6 +292,7 @@ export component Chooser inherits Rectangle {
             accessible-label: entry.label;
             accessible-checkable: root.multi;
             accessible-checked: entry.checked;
+            accessible-description: entry.mixed ? @tr("On some of the selected items") : "";
             accessible-item-index: i;
             accessible-item-count: root.entries.length;
             accessible-item-selectable: !root.multi;
@@ -296,8 +314,8 @@ export component Chooser inherits Rectangle {
                         height: self.width;
                         background: entry.color;
                     }
-                    if root.multi && entry.checked: Icon {
-                        source: Icons.check;
+                    if root.multi && (entry.checked || entry.mixed): Icon {
+                        source: entry.mixed ? Icons.minus : Icons.check;
                         tint: Theme.accent-text;
                         size: Space.s4 * SystemLook.text-scale;
                         x: (parent.width - self.width) / 2;
@@ -332,6 +350,59 @@ export component Chooser inherits Rectangle {
                 clicked => {
                     root.chosen(i);
                 }
+            }
+        }
+    }
+
+
+    // The "New tag…" row: a button; asked, a field (Enter adds, Esc goes back to the rows).
+    if root.has-new && !root.creating: Rectangle {
+        x: Space.s1;
+        y: parent.height - Space.s1 - root.row-h;
+        width: parent.width - 2 * Space.s1;
+        height: root.row-h;
+        border-radius: Radius.sm;
+        background: root.current == root.entries.length ? Theme.bg-overlay-hover : transparent;
+        border-width: root.current == root.entries.length && scope.has-focus ? 2px : 0px;
+        border-color: Theme.focus-ring;
+        accessible-role: button;
+        accessible-label: root.new-label;
+        accessible-action-default => { root.creating = true; }
+        TouchArea {
+            clicked => { root.creating = true; }
+            changed has-hover => {
+                if (self.has-hover) { root.current = root.entries.length; }
+            }
+        }
+        Text {
+            x: Space.s2 + Space.s4 * SystemLook.text-scale + Space.s2;
+            height: parent.height;
+            text: root.new-label;
+            font-family: Fonts.sans;
+            font-size: Type.base;
+            color: Theme.accent-text;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+    if root.has-new && root.creating: VerticalLayout {
+        x: Space.s1 + Space.s1;
+        y: parent.height - Space.s1 - root.foot-h;
+        width: parent.width - 4 * Space.s1;
+        height: root.foot-h;
+        TextField {
+            label: root.new-field-label;
+            placeholder: root.new-field-label;
+            error: root.new-error;
+            focus-request: 1;
+            accepted(text) => { root.new-submitted(text); }
+            key-intercept(event) => {
+                if (event.text == Key.Escape) {
+                    root.creating = false;
+                    scope.focus();
+                    return true;
+                }
+                return false;
             }
         }
     }

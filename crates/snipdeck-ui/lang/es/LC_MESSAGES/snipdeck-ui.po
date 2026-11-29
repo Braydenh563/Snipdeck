@@ -1122,6 +1122,9 @@ msgstr "¿Eliminar la etiqueta “{}”?"
 msgid "Delete tag…"
 msgstr "Eliminar etiqueta…"
 
+msgid "Delete the backup of {}"
+msgstr "Eliminar la copia de seguridad del {}"
+
 msgid "Delete what Recent has kept?"
 msgstr "¿Eliminar lo que guardó Recientes?"
 
@@ -1587,6 +1590,9 @@ msgstr "Ayuda > Consejos tiene tarjetas breves, cada una con una imagen y un bot
 msgid "Help sections"
 msgstr "Secciones de la ayuda"
 
+msgid "Help: {}"
+msgstr "Ayuda: {}"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "Oculto en las listas hasta que mantengas pulsado Espacio, fuera de Recientes, y se borra del portapapeles poco después de copiarlo (el tiempo está en Configuración)."
 
@@ -1717,6 +1723,9 @@ msgstr "Importar…"
 
 msgid "Include"
 msgstr "Incluir"
+
+msgid "Insert"
+msgstr "Insertar"
 
 msgid "Insert the suggested item (Windows only)"
 msgstr "Insertar el fragmento sugerido (solo Windows)"
@@ -2190,6 +2199,9 @@ msgstr "Mis fragmentos"
 msgid "Name"
 msgstr "Nombre"
 
+msgid "Name for the new tag"
+msgstr "Nombre de la nueva etiqueta"
+
 msgid "Names can have at most {} characters."
 msgstr "Los nombres pueden tener como máximo {} caracteres."
 
@@ -2252,6 +2264,9 @@ msgstr "Nueva etiqueta"
 
 msgid "New tag, then Enter"
 msgstr "Nueva etiqueta y luego Enter"
+
+msgid "New tag…"
+msgstr "Nueva etiqueta…"
 
 msgid "Newest backup {}, {} kept."
 msgstr "Última copia de seguridad: {}, {} guardadas."
@@ -2483,6 +2498,9 @@ msgstr "Las copias más antiguas se eliminan cuando hay más que este número."
 
 msgid "On black"
 msgstr "Sobre negro"
+
+msgid "On some of the selected items"
+msgstr "En algunos de los fragmentos seleccionados"
 
 msgid "On this colour"
 msgstr "Sobre este color"
@@ -2936,6 +2954,9 @@ msgstr "Pulsa Ctrl+K en la ventana principal para encontrar cualquier acción po
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Pulsa Ctrl+N en la ventana principal, o elige Nuevo fragmento en el menú del panel, y escribe o pega tu texto."
+
+msgid "Press again to delete the backup of {} for good"
+msgstr "Pulsa de nuevo para eliminar definitivamente la copia de seguridad del {}"
 
 msgid "Press the new shortcut"
 msgstr "Pulsa el nuevo atajo"
@@ -4314,9 +4335,6 @@ msgstr "Deshacer la eliminación de «{}»"
 
 msgid "Undo last change"
 msgstr "Deshacer el último cambio"
-
-msgid "Undo the change"
-msgstr "Deshacer el cambio"
 
 msgid "Undo {} (Ctrl+Z)"
 msgstr "Deshacer {} (Ctrl+Z)"

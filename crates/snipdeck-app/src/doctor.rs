@@ -125,6 +125,8 @@ pub trait DoctorHost {
     fn data_dir_writable(&self) -> Result<(), String>;
     /// Free bytes on the data folder's drive, if known.
     fn free_bytes(&self) -> Option<u64>;
+    /// Where the data folder sits when that is a risk: a network drive or a synced folder.
+    fn data_folder_risks(&self) -> Vec<snipdeck_portable::FolderRisk>;
     /// The integrity check's findings, one line per problem (empty when healthy).
     ///
     /// # Errors
@@ -224,6 +226,9 @@ pub enum Detail {
     NoTriggerSkipped,
     /// Why the last typed trigger was not expanded: one English sentence, shown as it is.
     TriggerSkipped(&'static str),
+    /// The data folder is on a network drive or in a folder a sync service watches: one English
+    /// sentence naming which, shown as it is (not yet translated).
+    DataFolderAtRisk(String),
 }
 
 impl Detail {
@@ -256,6 +261,7 @@ impl Detail {
             Self::NotChecked => 22,
             Self::NoTriggerSkipped => 23,
             Self::TriggerSkipped(_) => 24,
+            Self::DataFolderAtRisk(_) => 25,
         }
     }
 
@@ -270,7 +276,8 @@ impl Detail {
             | Self::BackupsUnreadable(a)
             | Self::ItemsUnreadable(a)
             | Self::KeyUnchecked(a)
-            | Self::NewestCrash(a) => [a.clone(), none(), none()],
+            | Self::NewestCrash(a)
+            | Self::DataFolderAtRisk(a) => [a.clone(), none(), none()],
             Self::TriggerSkipped(sentence) => [(*sentence).to_owned(), none(), none()],
             Self::LowSpace(n) => [n.to_string(), none(), none()],
             Self::KeyPresent(n) | Self::PlainSensitive(n) => [n.to_string(), none(), none()],
@@ -342,6 +349,7 @@ impl std::fmt::Display for Detail {
                 f.write_str("No typed trigger was skipped since Snipdeck started.")
             }
             Self::TriggerSkipped(sentence) => f.write_str(sentence),
+            Self::DataFolderAtRisk(sentence) => f.write_str(sentence),
         }
     }
 }
@@ -373,6 +381,22 @@ pub fn worst(checks: &[Check]) -> Status {
         })
 }
 
+/// The warning for a data folder on a network drive or in a synced folder, `None` when it is on a
+/// plain local folder. The database is several files (`-wal`, `-shm`) that a sync client or a
+/// share copies one at a time, and a second computer's lock file does not stop this one.
+fn data_folder_risk_sentence(risks: &[snipdeck_portable::FolderRisk]) -> Option<String> {
+    use snipdeck_portable::FolderRisk;
+    let place = match risks.first()? {
+        FolderRisk::Network => "a network location".to_owned(),
+        FolderRisk::Synced(name) => format!("a folder {name} syncs"),
+    };
+    Some(format!(
+        "The data folder is in {place}. A sync client or a share can copy the library half-way \
+         or open it on two computers at once, which can damage it. Keep the library on a local \
+         disk and put backups in the synced folder instead."
+    ))
+}
+
 fn data_folder(host: &dyn DoctorHost) -> Check {
     let label = LABELS[0];
     if let Err(e) = host.data_dir_writable() {
@@ -380,6 +404,14 @@ fn data_folder(host: &dyn DoctorHost) -> Check {
             label,
             Status::Fail,
             Detail::DataNotWritable(e),
+            Some(Fix::OpenDataFolder),
+        );
+    }
+    if let Some(sentence) = data_folder_risk_sentence(&host.data_folder_risks()) {
+        return check(
+            label,
+            Status::Warn,
+            Detail::DataFolderAtRisk(sentence),
             Some(Fix::OpenDataFolder),
         );
     }
@@ -585,6 +617,7 @@ mod tests {
         tray: bool,
         crash: Option<String>,
         skipped: Option<&'static str>,
+        risks: Vec<snipdeck_portable::FolderRisk>,
     }
 
     impl Default for Fake {
@@ -603,6 +636,7 @@ mod tests {
                 tray: true,
                 crash: None,
                 skipped: None,
+                risks: Vec::new(),
             }
         }
     }
@@ -616,6 +650,9 @@ mod tests {
         }
         fn free_bytes(&self) -> Option<u64> {
             self.free
+        }
+        fn data_folder_risks(&self) -> Vec<snipdeck_portable::FolderRisk> {
+            self.risks.clone()
         }
         fn integrity(&self) -> Result<Vec<String>, String> {
             self.integrity.clone()
@@ -716,6 +753,29 @@ mod tests {
             "Library",
         );
         assert_eq!(broken.status, Status::Fail);
+    }
+
+    #[test]
+    fn a_data_folder_on_a_share_or_in_a_synced_folder_is_a_warning() {
+        use snipdeck_portable::FolderRisk;
+        let ok = only(&Fake::default(), "Data folder");
+        assert_eq!(ok.status, Status::Ok);
+        for (risk, word) in [
+            (FolderRisk::Network, "network"),
+            (FolderRisk::Synced("OneDrive"), "OneDrive"),
+        ] {
+            let row = only(
+                &Fake {
+                    risks: vec![risk],
+                    ..Fake::default()
+                },
+                "Data folder",
+            );
+            assert_eq!(row.status, Status::Warn);
+            assert_eq!(row.fix, Some(Fix::OpenDataFolder));
+            let said = row.detail.to_string();
+            assert!(said.contains(word) && said.contains("backups"), "{said}");
+        }
     }
 
     #[test]
