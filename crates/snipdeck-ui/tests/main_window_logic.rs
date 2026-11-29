@@ -555,6 +555,55 @@ ui_tests! {
         assert_eq!(t.accessible_label().as_deref(), Some("Hello there"));
     }
 
+    // recent 5: Tab and Shift+Tab cycle inside the open viewer; Esc still closes it after many presses.
+    fn tab_stays_inside_the_open_viewer() {
+        let (ui, log) = start();
+        let open = snipdeck_ui::ViewerData {
+            open: true,
+            title: "Out of office".into(),
+            text: "Hello".into(),
+            ..snipdeck_ui::ViewerData::default()
+        };
+        ui.set_viewer(open);
+        settle();
+        for _ in 0..12 {
+            press_key(&ui, Key::Tab);
+        }
+        take(&log);
+        press_key(&ui, Key::Escape);
+        assert_eq!(take(&log), ["viewer-closed"], "the focus never left the viewer");
+        for _ in 0..12 {
+            shift(&ui, Key::Tab);
+        }
+        take(&log);
+        press_key(&ui, Key::Escape);
+        assert_eq!(take(&log), ["viewer-closed"], "nor going back");
+    }
+
+    // recent 12: with Wrap off, Left and Right scroll a long line sideways; Home goes back to its start.
+    fn the_viewer_scrolls_sideways_from_the_keyboard() {
+        let (ui, _log) = start();
+        let long = "wide ".repeat(200);
+        let open = snipdeck_ui::ViewerData {
+            open: true,
+            title: "Out of office".into(),
+            text: long.trim_end().into(),
+            ..snipdeck_ui::ViewerData::default()
+        };
+        ui.set_viewer(open);
+        settle();
+        find(&ui, "Wrap", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        let x = |ui: &MainWindow| find(ui, long.trim_end(), AccessibleRole::Text).absolute_position().x;
+        let start_x = x(&ui);
+        press_key(&ui, Key::RightArrow);
+        assert!(x(&ui) < start_x - 1.0, "Right moves the line left: {} -> {}", start_x, x(&ui));
+        press_key(&ui, Key::LeftArrow);
+        assert!((x(&ui) - start_x).abs() < 0.5, "Left moves it back");
+        press_key(&ui, Key::LeftArrow);
+        assert!((x(&ui) - start_x).abs() < 0.5, "never past the start");
+    }
+
     fn holding_space_on_a_sensitive_item_reveals_it_until_release() {
         let (ui, log) = start();
         for _ in 0..6 {
