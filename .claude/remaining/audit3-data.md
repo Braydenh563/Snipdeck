@@ -20,3 +20,7 @@
 - next: data 7/8/9/11, library 4/5, extras 5-13, platform 2-5, bindings 3-10, final2 #2-#9
 - blocked: M4 (design, asked hub); data 5/6 wording (translation round); data 11 (Windows file lock)
 - done (unverified on Windows): platform 3 (erase.rs read-back), platform 1 (Recent gate closed around selection capture; a late listener event after reopen is not covered)
+
+## audit3-data-2 (after #42 merged)
+- done (Windows unverified): platform 2 (drain updates only the ledger), platform 8 (activation wait limited to 2 s), platform 4 part (rustc version in the run summary)
+- blocked / not done: platform 4 window start+quit smoke (cannot verify the start flow off Windows); platform 5 (pin file needs a published release); platform 6 (ARM64, info: after x64 verified); platform 7 (zh-Hans installer needs a vendored .isl)
