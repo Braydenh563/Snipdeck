@@ -5,7 +5,11 @@
 //! [`reset_frame`]; the Panel (its own grips) builds the [`Sides`] itself. The edge that was
 //! hit moves, the opposite one stays where it is.
 
-/// Which edges of the window a press touched.
+/// Which edges of the window a press touched (one flag per edge, so a corner sets two).
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "one flag per window edge; a corner sets two"
+)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Sides {
     /// The left edge.
@@ -97,13 +101,13 @@ pub fn reset_frame(
         }
         w = default_w;
     }
-    if let (true, Some(dh)) = (sides.vertical(), default_h) {
-        if h != dh {
-            if sides.top {
-                y = y.saturating_add_unsigned(h).saturating_sub_unsigned(dh);
-            }
-            h = dh;
+    if let (true, Some(dh)) = (sides.vertical(), default_h)
+        && h != dh
+    {
+        if sides.top {
+            y = y.saturating_add_unsigned(h).saturating_sub_unsigned(dh);
         }
+        h = dh;
     }
     ((x, y, w, h) != frame).then_some((x, y, w, h))
 }

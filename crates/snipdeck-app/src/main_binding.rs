@@ -97,7 +97,7 @@ pub fn regular_window_being_shown() -> bool {
 }
 
 /// The width an editor window opens at (logical pixels).
-/// The Main window's default width in logical pixels (`wanted-width` in main_window.slint): what a
+/// The Main window's default width in logical pixels (`wanted-width` in `main_window.slint`): what a
 /// double-click on its side border resets to.
 const MAIN_DEFAULT_WIDTH: u32 = 1100;
 const EDITOR_WIDTH: f32 = 460.0;
