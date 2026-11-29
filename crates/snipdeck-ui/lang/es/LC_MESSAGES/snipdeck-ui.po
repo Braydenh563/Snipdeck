@@ -232,6 +232,9 @@ msgstr "Al escribir los dos primeros caracteres de un activador, una pequeña su
 msgid "All"
 msgstr "Todos"
 
+msgid "All boards"
+msgstr "Todos los tableros"
+
 msgid "All global shortcuts are set."
 msgstr "Todos los atajos globales están definidos."
 

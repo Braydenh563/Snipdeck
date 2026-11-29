@@ -232,6 +232,9 @@ msgstr "Ao digitar os dois primeiros caracteres de um gatilho, uma pequena dica 
 msgid "All"
 msgstr "Todos"
 
+msgid "All boards"
+msgstr "Todos os quadros"
+
 msgid "All global shortcuts are set."
 msgstr "Todos os atalhos globais estão definidos."
 

@@ -232,6 +232,9 @@ msgstr "Sobald du die ersten zwei Zeichen eines Kürzels tippst, bietet ein klei
 msgid "All"
 msgstr "Alle"
 
+msgid "All boards"
+msgstr "Alle Boards"
+
 msgid "All global shortcuts are set."
 msgstr "Alle globalen Tastenkürzel sind festgelegt."
 

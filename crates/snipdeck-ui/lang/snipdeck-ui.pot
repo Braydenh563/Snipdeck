@@ -306,6 +306,10 @@ msgstr ""
 msgid "All"
 msgstr ""
 
+#: ui/menu_texts.slint:262
+msgid "All boards"
+msgstr ""
+
 #: ui/doctor_texts.slint:34
 msgid "All global shortcuts are set."
 msgstr ""

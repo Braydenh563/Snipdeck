@@ -2242,6 +2242,9 @@ where
         row.tint = crate::palette::list_icon_tint(*accent, dark);
         row.tinted = accent.is_some();
     }
+    if let BoardMenuEntry::AllBoards { current } = entry {
+        row.checked = *current;
+    }
     row
 }
 

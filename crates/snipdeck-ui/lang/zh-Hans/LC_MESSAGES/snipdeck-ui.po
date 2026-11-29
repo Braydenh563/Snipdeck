@@ -232,6 +232,9 @@ msgstr "输入触发词的前两个字符后，文本光标处会出现一个小
 msgid "All"
 msgstr "全部"
 
+msgid "All boards"
+msgstr "所有看板"
+
 msgid "All global shortcuts are set."
 msgstr "所有全局快捷键均已设置。"
 

@@ -232,6 +232,9 @@ msgstr "Quand vous tapez les deux premiers caractères d’un déclencheur, une 
 msgid "All"
 msgstr "Tous"
 
+msgid "All boards"
+msgstr "Tous les tableaux"
+
 msgid "All global shortcuts are set."
 msgstr "Tous les raccourcis globaux sont définis."
 

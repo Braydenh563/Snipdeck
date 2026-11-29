@@ -806,6 +806,7 @@ where
         BoardMenuEntry::Separator => return String::new(),
         BoardMenuEntry::New => t.invoke_board_new(),
         BoardMenuEntry::Manage => t.invoke_board_manage(),
+        BoardMenuEntry::AllBoards { .. } => t.invoke_board_all(),
     }
     .into()
 }

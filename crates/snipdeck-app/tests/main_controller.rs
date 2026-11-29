@@ -14,8 +14,8 @@ use std::time::Duration;
 
 use snipdeck_app::{
     controller::{
-        Controller, Effect, ItemMenuEntry, LIST_MENU, ListMenuEntry, MainAction, MainScreen,
-        Services, TOAST_ENTER, TOAST_EXIT, TOAST_HOLD, TOAST_UNDO_HOLD, TagRenameError,
+        BoardMenuEntry, Controller, Effect, ItemMenuEntry, LIST_MENU, ListMenuEntry, MainAction,
+        MainScreen, Services, TOAST_ENTER, TOAST_EXIT, TOAST_HOLD, TOAST_UNDO_HOLD, TagRenameError,
     },
     demo,
     host::{FakeTargets, FixedClock},
@@ -109,7 +109,7 @@ fn the_demo_library_shows_its_sections_counts_and_lists() {
             screen.counts.recent,
             screen.counts.trash
         ),
-        (11, 3, 0, 0)
+        (10, 3, 0, 0)
     );
     assert_eq!(
         screen
@@ -119,7 +119,11 @@ fn the_demo_library_shows_its_sections_counts_and_lists() {
             .collect::<Vec<_>>(),
         [("Email replies", 6), ("Addresses", 2), ("Code", 2)]
     );
-    assert_eq!(screen.rows.len(), 11, "All items spans both boards");
+    assert_eq!(
+        screen.rows.len(),
+        10,
+        "blind-1 H9: All items holds the open board's items"
+    );
     assert!(screen.rows.iter().all(|r| r.list.is_some()));
     assert!(!screen.dark);
 }
@@ -145,7 +149,12 @@ fn opening_a_list_a_system_view_or_a_board_changes_the_rows() {
 
     ctl.main_board_menu_open();
     let menu = ctl.main_screen().board_menu.expect("menu open");
-    assert_eq!(menu.len(), 2 + 1 + 2, "two boards, a divider, two actions");
+    assert_eq!(
+        menu.len(),
+        2 + 1 + 1 + 2,
+        "two boards, All boards, a divider, two actions"
+    );
+    assert_eq!(menu[2], BoardMenuEntry::AllBoards { current: false });
     ctl.main_board_menu_activate(1);
     let screen = ctl.main_screen();
     assert!(screen.board_menu.is_none());
@@ -192,7 +201,7 @@ fn selection_modes_build_and_a_hostile_query_is_only_a_search() {
     ctl.main_clear_selection();
     assert_eq!(ctl.main_screen().selected_count, 0);
     ctl.main_select_all();
-    assert_eq!(ctl.main_screen().selected_count, 11);
+    assert_eq!(ctl.main_screen().selected_count, 10);
     ctl.main_set_query("\"(*) AND NOT");
     assert!(ctl.main_screen().toast.is_none(), "no error toast");
 }
@@ -643,7 +652,7 @@ fn delete_trashes_at_once_and_the_undo_toast_brings_it_back() {
     ctl.main_action(MainAction::Delete, at);
     let screen = ctl.main_screen();
     assert!(!titles(&screen).contains(&"Out of office".to_owned()));
-    assert_eq!((screen.counts.all, screen.counts.trash), (10, 1));
+    assert_eq!((screen.counts.all, screen.counts.trash), (9, 1));
     assert_eq!(message(&screen), ToastMessage::ItemsTrashed { count: 1 });
     assert!(screen.toast.as_ref().unwrap().undo);
     assert_eq!(ctl.view().rows.len(), 5, "the Panel list follows");
@@ -651,7 +660,7 @@ fn delete_trashes_at_once_and_the_undo_toast_brings_it_back() {
     ctl.main_undo();
     let screen = ctl.main_screen();
     assert!(titles(&screen).contains(&"Out of office".to_owned()));
-    assert_eq!((screen.counts.all, screen.counts.trash), (11, 0));
+    assert_eq!((screen.counts.all, screen.counts.trash), (10, 0));
     assert_eq!(message(&screen), ToastMessage::Restored { count: 1 });
     assert!(!screen.toast.unwrap().undo, "the undo is spent");
     let again = ctl.main_screen();
@@ -675,7 +684,7 @@ fn a_delete_of_several_rows_is_one_toast_and_one_undo() {
     assert_eq!(screen.selected_count, 0, "deleted rows leave the selection");
     ctl.main_undo();
     assert_eq!(ctl.main_screen().counts.trash, 0);
-    assert_eq!(ctl.main_screen().counts.all, 11);
+    assert_eq!(ctl.main_screen().counts.all, 10);
 }
 
 #[test]
@@ -720,7 +729,7 @@ fn the_trash_view_restores_deletes_for_good_and_empties() {
     // Restore one.
     ctl.main_action(MainAction::Restore, 0);
     let screen = ctl.main_screen();
-    assert_eq!((screen.counts.all, screen.counts.trash), (8, 3));
+    assert_eq!((screen.counts.all, screen.counts.trash), (7, 3));
     assert_eq!(message(&screen), ToastMessage::Restored { count: 1 });
 
     // Delete one for good.
@@ -1027,7 +1036,7 @@ fn deleting_a_list_trashes_it_with_its_items_and_undo_restores_it() {
     ctl.main_delete_list_at(index, true);
     let screen = ctl.main_screen();
     assert_eq!(screen.lists.len(), 2);
-    assert_eq!(screen.counts.all, 5);
+    assert_eq!(screen.counts.all, 4);
     assert_eq!(screen.counts.trash, 1, "one entry, whatever is inside it");
     assert_eq!(
         message(&screen),
@@ -1038,7 +1047,7 @@ fn deleting_a_list_trashes_it_with_its_items_and_undo_restores_it() {
     ctl.main_undo();
     let screen = ctl.main_screen();
     assert_eq!(screen.lists.len(), 3);
-    assert_eq!(screen.counts.all, 11);
+    assert_eq!(screen.counts.all, 10);
     assert_eq!(screen.lists[0].name, "Email replies", "back in its place");
 }
 
@@ -1204,7 +1213,10 @@ fn deleting_a_board_trashes_it_at_once_and_undo_restores_it() {
     ctl.main_undo();
     let screen = ctl.main_screen();
     assert_eq!(ctl.store().boards().unwrap().len(), 2);
-    assert_eq!(screen.counts.all, 11);
+    assert_eq!(
+        screen.counts.all, 1,
+        "Personal stays open; Work is back in the menu"
+    );
 }
 
 #[test]
@@ -2473,7 +2485,9 @@ fn dropping_a_selection_on_the_trash_takes_every_selected_row() {
     ctl.main_drop_on_trash(0);
     let screen = ctl.main_screen();
     assert_eq!(screen.counts.all, 0);
-    assert_eq!(screen.counts.trash, 11);
+    assert_eq!(screen.counts.trash, 10);
+    // Blind-1 H9: the other board's item was never in reach.
+    assert_eq!(ctl.store().all_items().unwrap().len(), 1);
 }
 
 #[test]
@@ -2520,7 +2534,7 @@ fn a_tag_drop_is_one_undo_step() {
     let (mut ctl, _) = rig_on(store);
     ctl.main_select_all();
     ctl.main_drop_on_tag(0, 0);
-    assert_eq!(ctl.main_screen().tags[0].count, 11);
+    assert_eq!(ctl.main_screen().tags[0].count, 10);
     ctl.undo();
     assert_eq!(ctl.main_screen().tags[0].count, 0);
 }
@@ -2888,4 +2902,31 @@ fn a_list_save_whose_move_fails_keeps_the_rename_undoable() {
         ctl.store().list(list.id).expect("list").name.as_str(),
         "Old"
     );
+}
+
+/// Blind-1 H9 and the boards worker's item 1b: "All boards" in the board menu shows every
+/// board's lists and items; choosing a board ends it.
+#[test]
+fn all_boards_shows_every_boards_lists_and_items() {
+    let mut ctl = seeded();
+    ctl.main_board_menu_open();
+    ctl.main_board_menu_activate(2);
+    let screen = ctl.main_screen();
+    assert!(screen.all_boards);
+    assert_eq!(screen.counts.all, 11);
+    assert_eq!(screen.rows.len(), 11);
+    assert_eq!(screen.lists.len(), 4);
+    ctl.main_board_menu_open();
+    let menu = ctl.main_screen().board_menu.expect("menu");
+    assert_eq!(menu[2], BoardMenuEntry::AllBoards { current: true });
+    assert!(
+        menu.iter()
+            .all(|e| !matches!(e, BoardMenuEntry::Board { current: true, .. })),
+        "no board is ticked while all are shown"
+    );
+    ctl.main_board_menu_activate(0);
+    let screen = ctl.main_screen();
+    assert!(!screen.all_boards);
+    assert_eq!(screen.board_name, "Work");
+    assert_eq!(screen.counts.all, 10);
 }

@@ -1696,8 +1696,12 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if differs(&|p| p.panel_visible == screen.panel_visible) {
         window.set_panel_visible(screen.panel_visible);
     }
-    if differs(&|p| p.board_name == screen.board_name) {
-        window.set_board_name(screen.board_name.as_str().into());
+    if differs(&|p| p.board_name == screen.board_name && p.all_boards == screen.all_boards) {
+        if screen.all_boards {
+            window.set_board_name(ui::MenuTexts::get(window).invoke_board_all());
+        } else {
+            window.set_board_name(screen.board_name.as_str().into());
+        }
     }
     if differs(&|p| p.board_menu == screen.board_menu) {
         let entries = screen

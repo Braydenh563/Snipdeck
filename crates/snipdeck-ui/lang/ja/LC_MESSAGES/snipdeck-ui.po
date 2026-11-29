@@ -232,6 +232,9 @@ msgstr "トリガーの最初の 2 文字を入力すると、テキストカー
 msgid "All"
 msgstr "すべて"
 
+msgid "All boards"
+msgstr "すべてのボード"
+
 msgid "All global shortcuts are set."
 msgstr "すべてのグローバルショートカットが設定されています。"
 
