@@ -407,6 +407,13 @@ export component SelectField inherits Rectangle {
             popup.close();
         }
     }
+    // Any close of the popup (a click outside included) closes the field's `open`.
+    property <bool> popup-open: popup.is-open;
+    changed popup-open => {
+        if (!root.popup-open) {
+            root.open = false;
+        }
+    }
     property <int> tip-ping: TipHost.ping;
     changed tip-ping => {
         if (root.open) {
@@ -474,47 +481,13 @@ export component SelectField inherits Rectangle {
         scope := FocusScope {
             enabled: root.enabled;
             focus-on-click: false;
+            // Closed: Down, Up, Enter and Space open the list. Open, the popup has the keyboard (below).
             key-pressed(event) => {
-                if (!root.open) {
-                    if (event.text == Key.DownArrow || event.text == Key.UpArrow || event.text == "\n" || event.text == " ") {
-                        root.toggle();
-                        return accept;
-                    }
-                    return reject;
-                }
-                if (event.text == Key.Escape) {
-                    root.open = false;
+                if (!root.open && (event.text == Key.DownArrow || event.text == Key.UpArrow || event.text == "\n" || event.text == " ")) {
+                    root.toggle();
                     return accept;
-                }
-                if (event.text == Key.DownArrow) {
-                    root.hl = min(root.options.length - 1, root.hl + 1);
-                    return accept;
-                }
-                if (event.text == Key.UpArrow) {
-                    root.hl = max(0, root.hl - 1);
-                    return accept;
-                }
-                if (event.text == Key.Home) {
-                    root.hl = 0;
-                    return accept;
-                }
-                if (event.text == Key.End) {
-                    root.hl = root.options.length - 1;
-                    return accept;
-                }
-                if (event.text == "\n" || event.text == " ") {
-                    root.pick(root.hl);
-                    return accept;
-                }
-                if (event.text == Key.Tab || event.text == Key.Backtab) {
-                    root.open = false;
                 }
                 return reject;
-            }
-            changed has-focus => {
-                if (!self.has-focus) {
-                    root.open = false;
-                }
             }
         }
 
@@ -530,7 +503,7 @@ export component SelectField inherits Rectangle {
             y: root.list-top;
             width: box.width;
             height: root.shown-h;
-            close-policy: no-auto-close;
+            close-policy: close-on-click-outside;
 
             Rectangle {
                 background: Theme.bg-overlay;
@@ -540,6 +513,43 @@ export component SelectField inherits Rectangle {
                 accessible-role: list;
                 accessible-label: root.label;
                 clip: true;
+
+                // Showing a popup takes the keyboard from the field, so the open list keeps it here. Closing the
+                // popup (Esc, a pick, Tab, a click outside) hands it back to the field.
+                list-scope := FocusScope {
+                    focus-on-click: false;
+                    init => { self.focus(); }
+                    key-pressed(event) => {
+                        if (event.text == Key.Escape) {
+                            root.open = false;
+                            return accept;
+                        }
+                        if (event.text == Key.DownArrow) {
+                            root.hl = min(root.options.length - 1, root.hl + 1);
+                            return accept;
+                        }
+                        if (event.text == Key.UpArrow) {
+                            root.hl = max(0, root.hl - 1);
+                            return accept;
+                        }
+                        if (event.text == Key.Home) {
+                            root.hl = 0;
+                            return accept;
+                        }
+                        if (event.text == Key.End) {
+                            root.hl = root.options.length - 1;
+                            return accept;
+                        }
+                        if (event.text == "\n" || event.text == " ") {
+                            root.pick(root.hl);
+                            return accept;
+                        }
+                        if (event.text == Key.Tab || event.text == Key.Backtab) {
+                            root.open = false;
+                        }
+                        return reject;
+                    }
+                }
 
                 VerticalLayout {
                     padding: Space.s1;

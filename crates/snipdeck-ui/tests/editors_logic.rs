@@ -1771,6 +1771,13 @@ ui_tests! {
             i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(100));
             settle();
         }
+        // An open popup takes the pointer, so the page under it hears no movement until the list is gone: the
+        // first nudge afterwards puts the pointer back on the button and the tip waits its rest again.
+        ui.window().dispatch_event(slint::platform::WindowEvent::PointerMoved { position: slint::LogicalPosition::new(remove.absolute_position().x + 2.0, remove.absolute_position().y + 2.0) });
+        for _ in 0..16 {
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(100));
+            settle();
+        }
         assert_eq!(tips(&ui), 1, "the resting pointer's tip shows once the hold lapses");
     }
 
@@ -1999,10 +2006,10 @@ ui_tests! {
         let moved = find(&ui, "Locked width", AccessibleRole::Spinbox).absolute_position().y;
         assert_eq!(moved, below_y, "the list pushed the form down");
         assert_eq!(combo.size(), size);
-        // The list's first row is 4px (gap) plus 4px (list padding) under the field.
+        // The list is its own layer: its rows are measured from the popup's corner, so the first row is the list's
+        // 4px padding in. Where the layer sits against the field (4px under it, or over it) is `Dropdown`'s, tested above.
         let first = find(&ui, "Email replies", AccessibleRole::ListItem);
-        let gap = first.absolute_position().y - (combo.absolute_position().y + combo.size().height);
-        assert!((gap - 8.0).abs() < 1.5, "gap {gap}");
+        assert_eq!(first.absolute_position().y, 4.0, "the list padding");
     }
 
     fn the_number_stepper_takes_arrows_pages_and_the_ends() {
