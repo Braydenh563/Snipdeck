@@ -890,7 +890,11 @@ mod tests {
             .unwrap();
         h.forget_barrier(barrier);
         assert_eq!(h.undo_len(), 1, "the older step of the secret is gone");
-        assert_eq!(h.next_undo(), Some(Action::Pin), "another item's step stays");
+        assert_eq!(
+            h.next_undo(),
+            Some(Action::Pin),
+            "another item's step stays"
+        );
     }
 
     #[test]
