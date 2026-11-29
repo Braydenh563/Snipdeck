@@ -167,7 +167,7 @@ export component PickerWindow inherits Window {
     in property <bool> detail-open: false;
     in property <string> detail-text;
     in property <bool> detail-hidden: false;
-    // The empty state's "Open Snipdeck": close the Picker and show the Panel, where snippets are made.
+    // The empty state's "Open Panel" (the tray's name for it): close the Picker and show the Panel, where items are made.
     callback open-requested();
     // "Paste as" opens for colour row `index`: the host fills `colour-choices` before this returns.
     callback colour-choices-requested(int);
@@ -727,7 +727,7 @@ export component PickerWindow inherits Window {
                     // or go where snippets are made.
                     action-text: root.searching
                         ? (root.scope == PickerScope.all ? "" : @tr("Search all boards"))
-                        : @tr("Open Snipdeck");
+                        : @tr("Open Panel");
                     action => {
                         if (root.searching) {
                             root.pick-scope(PickerScope.all);

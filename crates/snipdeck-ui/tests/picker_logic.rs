@@ -681,7 +681,7 @@ ui_tests! {
         let (ui, log) = start();
         fixture::set_rows(&ui, Vec::new());
         settle();
-        find(&ui, "Open Snipdeck", AccessibleRole::Button).invoke_accessible_default_action();
+        find(&ui, "Open Panel", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(take(&log), ["open"], "an empty library goes to the Panel");
 
         // A search with no result in a narrow scope offers the wider one.
