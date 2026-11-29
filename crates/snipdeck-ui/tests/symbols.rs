@@ -825,19 +825,24 @@ fn the_kind_tabs_keep_their_names_in_a_narrow_panel_at_a_large_text_size() {
             .global::<SystemLook<'_>>()
             .set_text_scale(2.25);
         s.h.advance(Duration::from_millis(50));
-        let tabs: std::collections::BTreeMap<String, (f32, f32)> = ElementQuery::from_root(&s.h.component)
-            .match_descendants()
-            .match_predicate(|e| {
-                e.accessible_label().is_some_and(|l| KINDS.contains(&l.as_str()))
-                    && e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Tab)
-            })
-            .find_all()
-            .iter()
-            .map(|t| {
-                let label = t.accessible_label().unwrap_or_default().to_string();
-                (label, (t.absolute_position().y + t.size().height, t.size().width))
-            })
-            .collect();
+        let tabs: std::collections::BTreeMap<String, (f32, f32)> =
+            ElementQuery::from_root(&s.h.component)
+                .match_descendants()
+                .match_predicate(|e| {
+                    e.accessible_label()
+                        .is_some_and(|l| KINDS.contains(&l.as_str()))
+                        && e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Tab)
+                })
+                .find_all()
+                .iter()
+                .map(|t| {
+                    let label = t.accessible_label().unwrap_or_default().to_string();
+                    (
+                        label,
+                        (t.absolute_position().y + t.size().height, t.size().width),
+                    )
+                })
+                .collect();
         // The underline is the tab's bottom 2px.
         let (row_bottom, _) = tabs["All"];
         let frame = s.h.render_settled();
@@ -854,10 +859,16 @@ fn the_kind_tabs_keep_their_names_in_a_narrow_panel_at_a_large_text_size() {
     assert_eq!(wide.len(), 5, "five kind tabs in a wide Panel");
     for (kind, name) in KINDS.iter().enumerate() {
         let (narrow, underline) = shown(260, kind as i32);
-        assert!(underline, "{name}, the chosen kind, is scrolled into view at 260");
+        assert!(
+            underline,
+            "{name}, the chosen kind, is scrolled into view at 260"
+        );
         for (shown_name, (_, n)) in &narrow {
             let w = wide[shown_name].1;
-            assert!(n + 0.5 >= w, "{shown_name} is {n}px at 260, {w}px in a wide Panel");
+            assert!(
+                n + 0.5 >= w,
+                "{shown_name} is {n}px at 260, {w}px in a wide Panel"
+            );
         }
     }
 }
