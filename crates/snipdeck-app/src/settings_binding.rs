@@ -2503,10 +2503,6 @@ fn render_import(window: &ui::SettingsPage, i: &ImportLines) {
     window.set_import_warnings_more(i.more);
 }
 
-#[allow(
-    clippy::too_many_lines,
-    reason = "one flat pass over the page, a few lines per property"
-)]
 /// Updates the hotkey rows in place: a new model would rebuild every recorder and drop the focus
 /// from the one the user just set (blind test 1, L11).
 fn show_hotkeys(window: &ui::SettingsPage, rows: Vec<ui::HotkeySetting>) {
@@ -2515,6 +2511,10 @@ fn show_hotkeys(window: &ui::SettingsPage, rows: Vec<ui::HotkeySetting>) {
     }
 }
 
+#[allow(
+    clippy::too_many_lines,
+    reason = "one flat pass over the page, a few lines per property"
+)]
 fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageView) {
     let differs = |same: &dyn Fn(&PageView) -> bool| previous.is_none_or(|p| !same(p));
 
