@@ -336,6 +336,8 @@ pub enum NameError {
     },
     /// A line break or other control character.
     ControlChar,
+    /// Another board already has the name.
+    Taken,
 }
 
 impl NameError {

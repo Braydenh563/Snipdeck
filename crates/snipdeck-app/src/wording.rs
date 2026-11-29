@@ -827,6 +827,7 @@ where
         NameError::Empty => t.invoke_name_empty(),
         NameError::TooLong { max } => t.invoke_name_too_long(int(*max)),
         NameError::ControlChar => t.invoke_name_control_char(),
+        NameError::Taken => t.invoke_board_name_taken(),
     }
     .into()
 }

@@ -307,6 +307,9 @@ msgstr "別のアプリが {} を使用しています。それらはマウス�
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "別のバックアップまたはエクスポートがまだ実行中です。完了してからもう一度お試しください。"
 
+msgid "Another board already has this name."
+msgstr "別のボードがすでにこの名前を使っています。"
+
 msgid "Another item already uses this trigger."
 msgstr "このトリガーは別のスニペットですでに使われています。"
 

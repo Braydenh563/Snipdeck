@@ -2228,7 +2228,14 @@ where
         separator: matches!(entry, BoardMenuEntry::Separator),
         ..Default::default()
     };
-    if let BoardMenuEntry::Board { accent, icon, .. } = entry {
+    if let BoardMenuEntry::Board {
+        accent,
+        icon,
+        current,
+        ..
+    } = entry
+    {
+        row.checked = *current;
         let icons = ui::ListIcons::get(window).get_all();
         row.icon = list_icon_image(&icons, icon.or(Some(ListIcon::Folder)));
         row.tint = crate::palette::list_icon_tint(*accent, dark);

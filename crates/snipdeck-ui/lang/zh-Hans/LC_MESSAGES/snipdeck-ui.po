@@ -307,6 +307,9 @@ msgstr "其他应用占用了 {}：请改用鼠标操作"
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "另一个备份或导出仍在进行。请在完成后再试。"
 
+msgid "Another board already has this name."
+msgstr "已有另一个看板使用此名称。"
+
 msgid "Another item already uses this trigger."
 msgstr "另一个片段已使用此触发词。"
 

@@ -307,6 +307,9 @@ msgstr "Eine andere App belegt {}: Nutze dafür die Maus"
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Eine andere Sicherung oder ein anderer Export läuft noch. Versuche es erneut, wenn er beendet ist."
 
+msgid "Another board already has this name."
+msgstr "Ein anderes Board hat bereits diesen Namen."
+
 msgid "Another item already uses this trigger."
 msgstr "Ein anderer Textbaustein verwendet dieses Kürzel bereits."
 

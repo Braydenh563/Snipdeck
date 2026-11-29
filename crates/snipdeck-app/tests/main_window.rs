@@ -952,6 +952,8 @@ fn the_board_menu_lists_boards_and_actions_and_switches_boards() {
             ]
         );
         assert!(r.ui.get_board_menu_entries().row_data(2).unwrap().separator);
+        assert!(r.ui.get_board_menu_entries().row_data(0).unwrap().checked);
+        assert!(!r.ui.get_board_menu_entries().row_data(1).unwrap().checked);
         r.ui.invoke_board_menu_activated(1);
         assert!(!r.ui.get_board_menu_open());
         assert_eq!(r.ui.get_board_name(), "Personal");

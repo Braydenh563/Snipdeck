@@ -206,6 +206,27 @@ where
                 return;
             }
         };
+        if matches!(target, EditorTarget::NewBoard | EditorTarget::Board(_)) {
+            let own = match target {
+                EditorTarget::Board(id) => Some(id),
+                _ => None,
+            };
+            let wanted = name.as_str().to_lowercase();
+            let taken = self
+                .main
+                .boards()
+                .iter()
+                .any(|b| Some(b.id) != own && b.name.as_str().to_lowercase() == wanted);
+            if taken {
+                if let Some(slot) = self.editor.as_mut() {
+                    slot.view.name_error = Some(NameError::Taken);
+                }
+                return;
+            }
+        }
+        let Some(slot) = self.editor.as_ref() else {
+            return;
+        };
         let board = slot.view.boards.get(slot.view.board_index).map(|b| b.0);
         match self.write_editor(target, name, accent, icon, sort, board) {
             Ok(opened) => {

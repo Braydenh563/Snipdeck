@@ -307,6 +307,9 @@ msgstr "Otra app usa {}: usa el ratón para esas"
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Otra copia de seguridad o exportación sigue en curso. Inténtalo de nuevo cuando termine."
 
+msgid "Another board already has this name."
+msgstr "Otro tablero ya tiene este nombre."
+
 msgid "Another item already uses this trigger."
 msgstr "Otro fragmento ya usa este activador."
 
