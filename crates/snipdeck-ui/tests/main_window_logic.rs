@@ -151,6 +151,7 @@ fn select_row(ui: &MainWindow, i: usize) {
 }
 
 /// A populated window whose callbacks append a line to the returned log. Focus starts on the item area.
+#[allow(clippy::too_many_lines, reason = "one hook per callback of the window")]
 fn start() -> (MainWindow, Log) {
     let ui = MainWindow::new().expect("main window");
     fixture::populate(&ui);
