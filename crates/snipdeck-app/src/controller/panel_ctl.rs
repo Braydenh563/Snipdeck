@@ -207,6 +207,14 @@ where
             self.show_toast(failed());
         }
         self.guard_modes();
+        self.remember_panel_list();
+    }
+
+    /// The list the Panel shows is what it opens on the next time, also after a restart.
+    pub(super) fn remember_panel_list(&mut self) {
+        if let Some(list) = self.model.list().map(|l| l.id.to_string()) {
+            self.update_settings(|s| s.panel_list = list);
+        }
     }
 
     /// Row `row` of the Panel was dropped on tab `tab`: the item goes to the end of that list.
@@ -576,6 +584,7 @@ where
             self.show_toast(failed());
         }
         self.guard_modes();
+        self.remember_panel_list();
     }
 }
 
