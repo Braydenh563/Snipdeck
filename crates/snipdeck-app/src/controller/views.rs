@@ -353,6 +353,8 @@ pub struct View {
     pub search_always: bool,
     /// The lists are chosen from a menu, not a tab row (Settings > Panel > Lists).
     pub lists_in_menu: bool,
+    /// The Panel's "Clicking an item": 0 a click uses, 1 a double click uses, 2 a click pastes.
+    pub click_mode: i32,
     /// The context menu of a list tab while it is open ([`LIST_MENU`](crate::controller::LIST_MENU)).
     pub list_menu: Option<Vec<ListMenuEntry>>,
     /// The sort of the list the list menu is open on (its "Sort by" row is checked).

@@ -58,6 +58,7 @@ pub use main_ctl::{BoardMenuEntry, FilterChip, MainAction, MainScreen, TagChoice
 pub use panel::{
     APP_MENU, AppGroup, AppMenuEntry, FrameMode, HelpTopic, ItemMenuEntry, LIST_MENU, ListMenuEntry,
 };
+pub use panel_ctl::{ClickAction, ClickKind, click_action};
 pub use panel_select::LABELS;
 pub use settings_ctl::{ImportKind, ImportPreview, ImportProblem, ImportSource};
 pub use symbol_ctl::{IconExport, IconSave, SaveOutcome, SymbolChoice, SymbolMenuEntry};
@@ -846,6 +847,11 @@ where
             layout: self.settings.panel_layout,
             search_always: self.settings.panel_search == crate::settings::PanelSearch::Always,
             lists_in_menu: self.settings.panel_switcher == crate::settings::PanelSwitcher::Menu,
+            click_mode: match self.settings.panel_click {
+                crate::settings::PanelClick::Single => 0,
+                crate::settings::PanelClick::Double => 1,
+                crate::settings::PanelClick::Paste => 2,
+            },
             list_menu: matches!(self.menu, PanelMenu::List(_)).then(|| LIST_MENU.to_vec()),
             list_menu_sort: self.list_menu_sort(),
             list_menu_css: matches!(self.menu, PanelMenu::List(id) if self.list_has_colours(id)),

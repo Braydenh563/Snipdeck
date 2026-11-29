@@ -13,23 +13,21 @@ How to work with the owner and this repo, learned over the 1.0 sessions:
 - **"Fable deep audit"** = the full-app audit run before (reports in `.claude/audit/`: one file per area, `final.md` and `final2.md` the last two). Rerun it the same way: one auditor per area (bindings, data, extras, library, main, panel, perf, platform, plus the recent changes), each told to read the earlier report and check its findings are fixed, findings verified, merged into `.claude/audit/final3.md` ranked by severity. Model Fable only because the owner names it for that task.
 - **Commits** end with the session's Co-Authored-By and Claude-Session lines; GitHub comments end with the Claude Code footer; never a model name in commits or code.
 
-## Hub state (2026-11-29, session_01NKjURsNvjGZ5K9vunoYxkz, branch claude/ecstatic-clarke-bvn5hs, based on PR #5 head)
+## Hub state (2026-11-29 09:25 UTC, hub session_01NKjURsNvjGZ5K9vunoYxkz, works ON claude/compassionate-pascal-pod8ux)
 
-- Committed: d285f5d paste waits up to 1 s for Alt/Win release before Ctrl+V (Notepad KeyTips). Not pushed yet.
-- Uncommitted, tests written, need a test run then one commit each: (a) start-up "Panel floats again" toast:
-  drag_begin treats a Panel not at its stored edge as floating (dock.rs `started_docked`, dock_ctl.rs `at_edge`),
-  tests in controller/tests/dock.rs; (b) Recent row title = first visible line (recent.rs `title_line`);
-  (c) tab-strip caret patches full height + hairline (components/tab.slint); (d) bulk Pin/Unpin label
-  (main_window.rs `PinMix`/`selected_pins`, main_ctl.rs, main_binding.rs, main_window.slint).
-  Run: `cargo test -p snipdeck-app --lib -- dock recent selected_pins`, then the UI goldens, then gate, push, PR
-  into claude/compassionate-pascal-pod8ux.
-- Local agents (worktrees): dropdowns on a shared popup layer (target /tmp/target-dropdown); blank symbol cells
-  diagnosis + font fallback (target /tmp/target-symbols). Merge their branches when they report.
-- Cloud worker sessions (each opens its own PR into the PR #5 branch, reports to this hub):
-  session_01NKjURuYtp6QSYXtGsEMk7G click modes (claude/click-modes); session_01NKjURtftTcbqAqLsXdXSBg backup labels +
-  wizard wording (claude/backup-labels); session_01NKjURsRhQVFnTqXcz1qGF6 expand/preview (claude/item-preview).
-- Next after these: empty-state redesign (after dropdown merge, golden overlap), board/list management, editor Tab
-  and autocomplete, template examples, double-click edge reset, list-colour drag line, release prep.
+- Owner rules: all work lands in the PR #5 branch (claude/compassionate-pascal-pod8ux); hub merges green, conflict-free
+  worker PRs into it; never merge PR #5 into main unless the owner says. ecstatic-clarke is retired.
+- Merged into PR #5 branch: #30 backup labels, #32 hub fixes + symbols font (fast-forward), #33 item preview.
+- PR #31 click modes: base merged, head 6cedc5e, CI running; merge when green.
+- Dropdowns: branch claude/dropdowns, worktree /home/user/dd-wt (target /tmp/target-dd), head eb58ced (base merged,
+  6 goldens re-blessed after viewing, owner approved). Gate running (task bzi1q0ecb); on `failed: none` push, open PR
+  into the PR #5 branch, merge when CI green. Unverified: click on an open field reopening the list; Windows.
+- Cloud workers (report to hub, PR into PR #5 branch): session_01NKjURrxNc8zL3tDX9iwfjS boards/list management
+  (claude/boards-manage); session_01NKjURtaJN5zkQrRsMEdSmB template autocomplete + examples (claude/template-help);
+  session_01NKjURt6p8qPsAjziaTTRgz edge double-click reset + list-colour drag line (claude/edge-reset);
+  session_01NKjURuYtp6QSYXtGsEMk7G click modes. Nudge any idle worker with work left.
+- Next: empty-state redesign (after dropdowns merge; docs/design/empty-state-redesign.html), then release prep.
+- Build env: CARGO_BUILD_JOBS=1 always (OOM otherwise); one cargo at a time.
 
 ## Morning summary
 
