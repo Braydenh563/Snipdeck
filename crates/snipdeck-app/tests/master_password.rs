@@ -2221,3 +2221,22 @@ mod hello {
         assert!(!r.ctl.settings().hello_unlock);
     }
 }
+
+/// AUDIT3 M5: a daily backup deferred while the library is locked is asked for again once the
+/// library is unlocked (the next 6-hour tick may find it locked again).
+#[test]
+fn a_backup_deferred_by_the_lock_is_due_again_after_the_unlock() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut r = with_password().restart();
+    let now = jiff::Timestamp::UNIX_EPOCH.to_zoned(jiff::tz::TimeZone::UTC);
+    assert!(r.ctl.begin_daily_backup(dir.path(), &now).is_err());
+    assert!(!r.ctl.take_backup_retry(), "nothing before the unlock");
+    let job = r
+        .ctl
+        .begin_unlock_with_password(password())
+        .expect("checked")
+        .expect("locked");
+    assert_eq!(r.ctl.finish_master(run_elsewhere(job)), Ok(()));
+    assert!(r.ctl.take_backup_retry(), "the unlock asks for the backup");
+    assert!(!r.ctl.take_backup_retry(), "once");
+}
