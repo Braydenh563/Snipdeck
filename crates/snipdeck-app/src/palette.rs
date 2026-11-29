@@ -111,6 +111,19 @@ pub fn list_icon_tint(accent: Option<ListAccent>, dark: bool) -> slint::Color {
     tint_over(list_color(accent, dark), &bgs)
 }
 
+/// The colour the Panel's grab line takes from the open list: the list colour when it keeps
+/// [`ICON_MIN_CONTRAST`] (WCAG 1.4.11, non-text 3:1) against the Panel's background, otherwise
+/// transparent, which the Panel reads as "use the theme accent". A list without an accent is the
+/// accent too.
+#[must_use]
+pub fn grip_tint(accent: Option<ListAccent>, dark: bool) -> slint::Color {
+    let Some(accent) = accent else {
+        return slint::Color::from_argb_u8(0, 0, 0, 0);
+    };
+    let bgs: Vec<[u8; 3]> = theme_token(dark, "bg.app").into_iter().collect();
+    tint_over(list_color(Some(accent), dark), &bgs)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -371,5 +384,31 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_grip_takes_a_list_colour_only_where_it_reads_against_the_panel() {
+        for dark in [false, true] {
+            let bg = theme_token(dark, "bg.app").expect("bg.app");
+            let mut tinted = 0;
+            for accent in ListAccent::ALL.iter().copied() {
+                let c = grip_tint(Some(accent), dark);
+                if c.alpha() == 0 {
+                    // Fell back: the list colour really would not have read.
+                    let own = list_color(Some(accent), dark);
+                    let ratio = crate::accent::contrast([own.red(), own.green(), own.blue()], bg);
+                    assert!(ratio < ICON_MIN_CONTRAST, "{accent:?} dark={dark}: {ratio}");
+                } else {
+                    tinted += 1;
+                    let ratio = crate::accent::contrast([c.red(), c.green(), c.blue()], bg);
+                    assert!(
+                        ratio >= ICON_MIN_CONTRAST,
+                        "{accent:?} dark={dark}: {ratio}"
+                    );
+                }
+            }
+            assert!(tinted >= 5, "most hues should tint (dark={dark}): {tinted}");
+        }
+        assert_eq!(grip_tint(None, false).alpha(), 0, "no accent: the theme's");
     }
 }
