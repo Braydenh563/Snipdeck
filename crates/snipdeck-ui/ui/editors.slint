@@ -1263,7 +1263,10 @@ export component ItemEditor inherits Window {
                                         root.content-edited();
                                         return true;
                                     }
-                                    root.tab-leaves = false;
+                                    // A modifier on its own (the Shift of Shift+Tab) is not typing.
+                                    if (event.text != Key.Shift && event.text != Key.Control && event.text != Key.Alt && event.text != Key.Meta) {
+                                        root.tab-leaves = false;
+                                    }
                                     return false;
                                 }
                                 changed has-focus => {

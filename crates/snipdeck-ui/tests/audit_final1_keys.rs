@@ -308,7 +308,9 @@ fn audit<C: ComponentHandle>(
             }
             tab(w, false);
         }
-        if !esc() {
+        // In the Code and Template editors the first Esc only arms the Tab exit; the second one closes the window.
+        let in_text = focused(w).is_some_and(|f| f.name == "Template text");
+        if !(esc() || (in_text && esc())) {
             out.push(format!(
                 "{scene}: Esc on stop {target} ({:?}) did not reach the window",
                 stops.get(target).map(|(s, _)| s.name.clone())
