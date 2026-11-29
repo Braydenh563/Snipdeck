@@ -23,3 +23,8 @@ Notes
   harness renders states, not real clipboard activity.
 - Windows-only behaviour (global hotkey, paste into another app) is shown only as the app's own UI renders.
 - Re-render after UI changes: the pipeline re-renders the goldens at 2x each run, so the video follows the app.
+
+## Tooling
+- Needs ffmpeg (installed in the cloud container with `apt-get install -y ffmpeg`; present as 6.1) and Pillow.
+- Draft render: 58 s, 11 MB mp4 and 4 MB gif, both gitignored (over the 5 MB line); regenerate locally.
+- `docs/promo/stills/` holds three draft stills for review.
