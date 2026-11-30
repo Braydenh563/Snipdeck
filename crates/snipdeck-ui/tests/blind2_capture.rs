@@ -161,3 +161,35 @@ fn the_quick_box_shows_the_blank_syntax_once_template_is_chosen() {
         "the syntax is shown"
     );
 }
+
+// M6: Text chosen but the text has a blank: the box offers to make it a template, and the button does.
+#[test]
+fn a_blank_in_text_offers_to_make_it_a_template() {
+    let (h, _saved) = quick_box();
+    h.component
+        .on_detect_kind(|t| if t.contains("{field:") { 2 } else { 0 });
+    let w = h.component.window();
+    support::type_text(w, "Hi {field:Name}");
+    ElementHandle::find_by_accessible_label(&h.component, "Text")
+        .find(|e| e.accessible_role() == Some(AccessibleRole::RadioButton))
+        .expect("the Text choice")
+        .invoke_accessible_default_action();
+    h.settle();
+    let offer = "Make it a template";
+    assert_eq!(texts_with(&h.component, offer).len(), 1, "the offer shows");
+    ElementHandle::find_by_accessible_label(&h.component, offer)
+        .find(|e| e.accessible_role() == Some(AccessibleRole::Button))
+        .expect("the button")
+        .invoke_accessible_default_action();
+    h.settle();
+    assert_eq!(
+        texts_with(&h.component, offer).len(),
+        0,
+        "the offer is gone"
+    );
+    assert_eq!(
+        texts_with(&h.component, "Use {field:Name} for a blank").len(),
+        1,
+        "it is a template now"
+    );
+}

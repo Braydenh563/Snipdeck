@@ -90,6 +90,8 @@ export component TemplateFillWindow inherits Window {
     // Every required field is filled and the user asked to insert: the fields with their answers.
     callback submitted(fields: [FormField]);
     callback cancelled();
+    // The form's natural height changed (a month grid opened or closed): the host resizes the window to it (blind test 2, H11).
+    callback resized();
     // F1: the user guide.
     callback help-requested();
     // Pointer down on the header: the host starts the OS window drag.
@@ -129,6 +131,7 @@ export component TemplateFillWindow inherits Window {
         return i < root.fields.length && root.fields[i].enabled && root.fields[i].required && root.fields[i].value == "";
     }
 
+    changed content-height => { root.resized(); }
     init => {
         Palette.dark = root.dark;
     }

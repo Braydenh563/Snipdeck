@@ -2021,6 +2021,9 @@ msgstr "Définir comme actuelle"
 msgid "Make default format"
 msgstr "Définir comme format par défaut"
 
+msgid "Make it a template"
+msgstr "En faire un modèle"
+
 msgid "Make it fit your screen"
 msgstr "Adaptez-le à votre écran"
 
@@ -4173,6 +4176,9 @@ msgstr "Ce dossier se trouve sur un partage réseau. Une sauvegarde peut échoue
 
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "Ce dossier est synchronisé par {}. Chaque sauvegarde est envoyée, et le service peut ramener une ancienne copie par-dessus une récente. Les extraits sensibles restent chiffrés, mais une copie synchronisée reste une copie."
+
+msgid "This has a blank to fill in."
+msgstr "Il y a un blanc à remplir."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "C’est votre seul tableau. Ajoutez-en un autre avant de le supprimer."

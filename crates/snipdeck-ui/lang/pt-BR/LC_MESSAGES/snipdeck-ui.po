@@ -2021,6 +2021,9 @@ msgstr "Tornar atual"
 msgid "Make default format"
 msgstr "Tornar o formato padrão"
 
+msgid "Make it a template"
+msgstr "Transformar em modelo"
+
 msgid "Make it fit your screen"
 msgstr "Ajuste à sua tela"
 
@@ -4173,6 +4176,9 @@ msgstr "Esta pasta está em um compartilhamento de rede. Um backup pode falhar e
 
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "Esta pasta é sincronizada por {}. Cada backup é enviado, e o serviço pode trazer uma cópia antiga de volta sobre uma nova. Trechos sensíveis continuam criptografados, mas uma cópia sincronizada ainda é uma cópia."
+
+msgid "This has a blank to fill in."
+msgstr "Há uma lacuna para preencher."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este é o seu único quadro. Adicione outro antes de excluí-lo."

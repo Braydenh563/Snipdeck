@@ -2021,6 +2021,9 @@ msgstr "Als aktuell setzen"
 msgid "Make default format"
 msgstr "Zum Standardformat machen"
 
+msgid "Make it a template"
+msgstr "Zur Vorlage machen"
+
 msgid "Make it fit your screen"
 msgstr "An deinen Bildschirm anpassen"
 
@@ -4173,6 +4176,9 @@ msgstr "Dieser Ordner liegt auf einer Netzwerkfreigabe. Eine Sicherung kann fehl
 
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "Dieser Ordner wird von {} synchronisiert. Jede Sicherung wird hochgeladen, und der Dienst kann eine alte Kopie über eine neue zurückbringen. Vertrauliche Textbausteine bleiben verschlüsselt, aber eine synchronisierte Kopie bleibt eine Kopie."
+
+msgid "This has a blank to fill in."
+msgstr "Hier ist eine Lücke zum Ausfüllen."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Dies ist dein einziges Board. Füge ein weiteres hinzu, bevor du es löschst."

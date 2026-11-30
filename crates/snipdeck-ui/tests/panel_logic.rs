@@ -509,11 +509,9 @@ ui_tests! {
         take(&log);
         press(ui.window(), &key(Key::Escape));
         assert_eq!(ui.get_query(), "");
-        assert_eq!(take(&log), ["query:"], "first Esc clears the text");
+        assert_eq!(take(&log), ["query:"], "first Esc clears the text and closes the search (blind 2, M3)");
         press(ui.window(), &key(Key::Escape));
-        assert!(!take(&log).contains(&"close".to_string()), "second Esc closes the search, not the Panel (M9)");
-        press(ui.window(), &key(Key::Escape));
-        assert_eq!(take(&log), ["close"], "third Esc hides the Panel");
+        assert_eq!(take(&log), ["close"], "second Esc hides the Panel");
     }
 
     fn escape_clears_a_typed_search_before_it_ends_a_mode() {
@@ -522,11 +520,9 @@ ui_tests! {
         type_text(ui.window(), "ab");
         take(&log);
         press(ui.window(), &key(Key::Escape));
-        assert_eq!(take(&log), ["query:"], "the first Esc clears the text and keeps the mode");
+        assert_eq!(take(&log), ["query:"], "the first Esc clears the text and closes the search, keeping the mode");
         press(ui.window(), &key(Key::Escape));
-        assert!(!take(&log).contains(&"modes-ended".to_string()), "the second Esc closes the search (M9)");
-        press(ui.window(), &key(Key::Escape));
-        assert_eq!(take(&log), ["modes-ended"], "the third Esc ends the mode");
+        assert_eq!(take(&log), ["modes-ended"], "the second Esc ends the mode");
     }
 
     fn ctrl_f_focuses_and_selects_the_search_text() {
@@ -2585,9 +2581,7 @@ ui_tests! {
         ui.set_app_menu_open(false);
         settle();
         press(ui.window(), &key(Key::Escape));
-        assert_eq!(take(&log), ["query:"], "then the text");
-        press(ui.window(), &key(Key::Escape));
-        assert!(!take(&log).contains(&"close".to_string()), "then the search (M9)");
+        assert_eq!(take(&log), ["query:"], "then the text and the search together (blind 2, M3)");
         press(ui.window(), &key(Key::Escape));
         assert_eq!(take(&log), ["close"], "then the Panel");
         // An opened but empty search collapses on Esc as well.

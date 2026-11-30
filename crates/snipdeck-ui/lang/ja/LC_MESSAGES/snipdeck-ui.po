@@ -2016,6 +2016,9 @@ msgstr "現在の色にする"
 msgid "Make default format"
 msgstr "既定の形式にする"
 
+msgid "Make it a template"
+msgstr "テンプレートにする"
+
 msgid "Make it fit your screen"
 msgstr "画面に合わせて調整"
 
@@ -4158,6 +4161,9 @@ msgstr "このフォルダーはネットワーク共有にあります。共有
 
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "このフォルダーは {} によって同期されています。バックアップはすべてアップロードされ、サービスが古いコピーを新しいコピーの上に戻すことがあります。機密スニペットは暗号化されたままですが、同期されたコピーもコピーです。"
+
+msgid "This has a blank to fill in."
+msgstr "入力する空欄があります。"
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "ボードはこれだけです。削除する前に別のボードを追加してください。"

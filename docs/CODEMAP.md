@@ -2277,20 +2277,21 @@ impl FillCore<S, C, K, T> | crates/snipdeck-app/src/fill_binding.rs:63
 act | crates/snipdeck-app/src/fill_binding.rs:70
 sync | crates/snipdeck-app/src/fill_binding.rs:76
 draw | crates/snipdeck-app/src/fill_binding.rs:90
-give_up | crates/snipdeck-app/src/fill_binding.rs:154
-submit | crates/snipdeck-app/src/fill_binding.rs:166
-flag_missing | crates/snipdeck-app/src/fill_binding.rs:181
-wire | crates/snipdeck-app/src/fill_binding.rs:208
-FillUi | crates/snipdeck-app/src/fill_binding.rs:258
-impl std::fmt::Debug for FillUi | crates/snipdeck-app/src/fill_binding.rs:265
-fmt | crates/snipdeck-app/src/fill_binding.rs:266
-impl FillUi | crates/snipdeck-app/src/fill_binding.rs:271
-new | crates/snipdeck-app/src/fill_binding.rs:274
-window | crates/snipdeck-app/src/fill_binding.rs:315
-placed | crates/snipdeck-app/src/fill_binding.rs:322
-form_field | crates/snipdeck-app/src/fill_binding.rs:329
-set_calendar | crates/snipdeck-app/src/fill_binding.rs:358
-render | crates/snipdeck-app/src/fill_binding.rs:369
+refit | crates/snipdeck-app/src/fill_binding.rs:155
+give_up | crates/snipdeck-app/src/fill_binding.rs:172
+submit | crates/snipdeck-app/src/fill_binding.rs:184
+flag_missing | crates/snipdeck-app/src/fill_binding.rs:199
+wire | crates/snipdeck-app/src/fill_binding.rs:226
+FillUi | crates/snipdeck-app/src/fill_binding.rs:277
+impl std::fmt::Debug for FillUi | crates/snipdeck-app/src/fill_binding.rs:284
+fmt | crates/snipdeck-app/src/fill_binding.rs:285
+impl FillUi | crates/snipdeck-app/src/fill_binding.rs:290
+new | crates/snipdeck-app/src/fill_binding.rs:293
+window | crates/snipdeck-app/src/fill_binding.rs:334
+placed | crates/snipdeck-app/src/fill_binding.rs:341
+form_field | crates/snipdeck-app/src/fill_binding.rs:348
+set_calendar | crates/snipdeck-app/src/fill_binding.rs:377
+render | crates/snipdeck-app/src/fill_binding.rs:388
 
 ### crates/snipdeck-app/src/frame.rs
 
@@ -11511,7 +11512,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/audit_final1_tree.rs` | 1 |
 | `crates/snipdeck-ui/tests/blind1_a11y.rs` | 16 |
 | `crates/snipdeck-ui/tests/blind1_pixels.rs` | 8 |
-| `crates/snipdeck-ui/tests/blind2_capture.rs` | 4 |
+| `crates/snipdeck-ui/tests/blind2_capture.rs` | 5 |
 | `crates/snipdeck-ui/tests/button_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/buttons.rs` | 4 |
 | `crates/snipdeck-ui/tests/colours_scroll_logic.rs` | 1 |

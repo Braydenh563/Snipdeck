@@ -2016,6 +2016,9 @@ msgstr "设为当前颜色"
 msgid "Make default format"
 msgstr "设为默认格式"
 
+msgid "Make it a template"
+msgstr "设为模板"
+
 msgid "Make it fit your screen"
 msgstr "适配你的屏幕"
 
@@ -4158,6 +4161,9 @@ msgstr "此文件夹位于网络共享上。共享离线时备份可能失败，
 
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "此文件夹由 {} 同步。每次备份都会上传，服务可能会用旧副本覆盖新副本。敏感片段仍保持加密，但同步的副本依然是副本。"
+
+msgid "This has a blank to fill in."
+msgstr "这里有一处需要填写的空白。"
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "这是你唯一的看板。请先添加另一个再删除它。"

@@ -2021,6 +2021,9 @@ msgstr "Establecer como actual"
 msgid "Make default format"
 msgstr "Establecer como formato predeterminado"
 
+msgid "Make it a template"
+msgstr "Convertir en plantilla"
+
 msgid "Make it fit your screen"
 msgstr "Adáptalo a tu pantalla"
 
@@ -4173,6 +4176,9 @@ msgstr "Esta carpeta está en un recurso de red. Una copia puede fallar si el re
 
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "Esta carpeta está sincronizada por {}. Cada copia se sube, y el servicio puede devolver una copia antigua sobre una nueva. Los fragmentos sensibles siguen cifrados, pero una copia sincronizada sigue siendo una copia."
+
+msgid "This has a blank to fill in."
+msgstr "Esto tiene un hueco que rellenar."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este es tu único tablero. Añade otro antes de eliminarlo."

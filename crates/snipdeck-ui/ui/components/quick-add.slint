@@ -183,6 +183,27 @@ export component QuickAdd inherits Rectangle {
                 wrap: word-wrap;
                 accessible-role: AccessibleRole.text;
             }
+            // The text has a blank but Text was chosen: offer the switch (blind test 2, M6).
+            if root.auto-kind == 2 && root.kind != 2: HorizontalLayout {
+                spacing: Space.s2;
+                alignment: start;
+                Text {
+                    text: @tr("This has a blank to fill in.");
+                    font-family: Fonts.sans;
+                    font-size: Type.sm;
+                    color: Theme.text-secondary;
+                    vertical-alignment: center;
+                    accessible-role: AccessibleRole.text;
+                }
+                Button {
+                    text: @tr("Make it a template");
+                    variant: ButtonVariant.ghost;
+                    clicked => {
+                        root.kind-touched = true;
+                        root.chosen-kind = 2;
+                    }
+                }
+            }
             HorizontalLayout {
                 spacing: Space.s2;
                 alignment: space-between;
