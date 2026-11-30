@@ -3249,6 +3249,12 @@ msgstr "Restaurar o trecho selecionado"
 msgid "Restore the backup of {}"
 msgstr "Restaurar o backup de {}"
 
+msgid "Restored list “{}”"
+msgstr "Lista “{}” restaurada"
+
+msgid "Restored list “{}”; its items stayed in “{}”"
+msgstr "Lista “{}” restaurada; os trechos dela ficaram em “{}”"
+
 msgid "Restored the changes you had not saved."
 msgstr "As alterações que você não tinha salvo foram restauradas."
 

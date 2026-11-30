@@ -251,11 +251,27 @@ where
         });
         if done.is_ok() {
             let count = entries.len();
+            // One list back: its items did not come with it. Say where they are.
+            let message = match entries.as_slice() {
+                [Trashable::List(id)] => self.store.list(*id).ok().map(|list| {
+                    let kept_by = self
+                        .history
+                        .list_kept_by(*id)
+                        .and_then(|k| self.store.list(k).ok())
+                        .map(|k| k.name.as_str().to_owned());
+                    ToastMessage::ListRestored {
+                        name: list.name.as_str().to_owned(),
+                        kept_by,
+                    }
+                }),
+                _ => None,
+            }
+            .unwrap_or(ToastMessage::Restored { count });
             let step = self.record_step(Action::Restore, vec![Change::Restore(entries)]);
             self.show_undo_toast(
                 Toast {
                     kind: ToastKind::Success,
-                    message: ToastMessage::Restored { count },
+                    message,
                 },
                 step,
             );

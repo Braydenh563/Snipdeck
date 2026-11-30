@@ -1075,6 +1075,48 @@ fn deleting_a_list_trashes_it_with_its_items_and_undo_restores_it() {
 }
 
 #[test]
+fn restoring_a_list_kept_apart_from_its_items_names_the_list_that_kept_them() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let index = list_index(&screen, "Email replies");
+    let kept_by = screen.lists[index + 1].name.clone();
+    ctl.main_delete_list_at(index, false);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "Email replies");
+    ctl.main_action(MainAction::Restore, at);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::ListRestored {
+            name: "Email replies".into(),
+            kept_by: Some(kept_by),
+        }
+    );
+    let screen = ctl.main_screen();
+    assert_eq!(
+        screen.lists[list_index(&screen, "Email replies")].count,
+        0,
+        "the items stay where they went"
+    );
+}
+
+#[test]
+fn restoring_a_list_whose_items_were_deleted_with_it_says_plainly_it_is_back() {
+    let mut ctl = seeded();
+    let index = list_index(&ctl.main_screen(), "Email replies");
+    ctl.main_delete_list_at(index, true);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "Email replies");
+    ctl.main_action(MainAction::Restore, at);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::ListRestored {
+            name: "Email replies".into(),
+            kept_by: None,
+        }
+    );
+}
+
+#[test]
 fn the_editor_can_delete_a_list_after_its_confirmation() {
     let mut ctl = seeded();
     let index = list_index(&ctl.main_screen(), "Code");

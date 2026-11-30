@@ -629,6 +629,22 @@ impl History {
         Some(id)
     }
 
+    /// The list that took the items of list `id` when it was deleted without them: the target of
+    /// the first item move in the step that trashed it. `None` when the history no longer holds
+    /// that step (or the list went with its items).
+    #[must_use]
+    pub fn list_kept_by(&self, id: snipdeck_core::ListId) -> Option<snipdeck_core::ListId> {
+        let step = self.undo.iter().rev().find(|s| {
+            s.changes
+                .iter()
+                .any(|c| matches!(c, Change::Trash(t) if t.contains(&Trashable::List(id))))
+        })?;
+        step.changes.iter().find_map(|c| match c {
+            Change::Move { to, .. } => Some(to.0),
+            _ => None,
+        })
+    }
+
     /// The action Undo would take back.
     #[must_use]
     pub fn next_undo(&self) -> Option<Action> {

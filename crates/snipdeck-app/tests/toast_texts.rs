@@ -170,10 +170,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::StackRunning => 140,
         ToastMessage::FormClosed => 141,
         ToastMessage::NameTooLong { .. } => 142,
+        ToastMessage::ListRestored { .. } => 143,
     }
 }
 
-const VARIANTS: usize = 143;
+const VARIANTS: usize = 144;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -432,6 +433,14 @@ fn samples() -> Vec<ToastMessage> {
             chord: s("Ctrl+Alt+Space"),
             code: 5,
         },
+        M::ListRestored {
+            name: s("Code"),
+            kept_by: None,
+        },
+        M::ListRestored {
+            name: s("Code"),
+            kept_by: Some(s("Links")),
+        },
     ]
 }
 
@@ -583,6 +592,20 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 total: 7
             }),
             "Moved to position 2 of 7"
+        );
+        assert_eq!(
+            said(ToastMessage::ListRestored {
+                name: s("Code"),
+                kept_by: Some(s("Links"))
+            }),
+            "Restored list \u{201c}Code\u{201d}; its items stayed in \u{201c}Links\u{201d}"
+        );
+        assert_eq!(
+            said(ToastMessage::ListRestored {
+                name: s("Code"),
+                kept_by: None
+            }),
+            "Restored list \u{201c}Code\u{201d}"
         );
         assert_eq!(
             said(ToastMessage::ListTrashed { name: s("Code") }),

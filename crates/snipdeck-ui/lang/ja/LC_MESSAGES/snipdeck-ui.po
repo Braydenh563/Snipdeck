@@ -3242,6 +3242,12 @@ msgstr "選択したスニペットを元に戻す"
 msgid "Restore the backup of {}"
 msgstr "{} のバックアップを復元"
 
+msgid "Restored list “{}”"
+msgstr "リスト「{}」を復元しました"
+
+msgid "Restored list “{}”; its items stayed in “{}”"
+msgstr "リスト「{}」を復元しました。スニペットは「{}」に残っています"
+
 msgid "Restored the changes you had not saved."
 msgstr "保存していなかった変更を復元しました。"
 

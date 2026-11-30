@@ -359,6 +359,10 @@ where
         ToastMessage::ItemsTrashed { count: n } => t.invoke_items_trashed(count(*n)),
         ToastMessage::ListTrashed { name } => t.invoke_list_trashed(name.into()),
         ToastMessage::BoardTrashed { name } => t.invoke_board_trashed(name.into()),
+        ToastMessage::ListRestored { name, kept_by } => match kept_by {
+            Some(kept) => t.invoke_list_restored_kept(name.into(), kept.into()),
+            None => t.invoke_list_restored(name.into()),
+        },
         ToastMessage::Restored { count: n } => t.invoke_restored(count(*n)),
         ToastMessage::Undone { action } => t.invoke_undone(action_word(&t, *action)),
         ToastMessage::GroupNeedsList => t.invoke_group_needs_list(),

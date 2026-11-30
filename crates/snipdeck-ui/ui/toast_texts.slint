@@ -239,6 +239,12 @@ export global ToastTexts {
     pure public function items-trashed(count: int) -> string {
         return @tr("Moved {} item to the Trash" | "Moved {} items to the Trash" % count, count);
     }
+    pure public function list-restored(name: string) -> string {
+        return @tr("Restored list “{}”", name);
+    }
+    pure public function list-restored-kept(name: string, kept: string) -> string {
+        return @tr("Restored list “{}”; its items stayed in “{}”", name, kept);
+    }
     pure public function list-trashed(name: string) -> string {
         return @tr("Deleted list “{}”", name);
     }

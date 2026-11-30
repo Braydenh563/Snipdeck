@@ -3249,6 +3249,12 @@ msgstr "Ausgewählten Textbaustein wiederherstellen"
 msgid "Restore the backup of {}"
 msgstr "Sicherung vom {} wiederherstellen"
 
+msgid "Restored list “{}”"
+msgstr "Liste „{}“ wiederhergestellt"
+
+msgid "Restored list “{}”; its items stayed in “{}”"
+msgstr "Liste „{}“ wiederhergestellt; ihre Textbausteine blieben in „{}“"
+
 msgid "Restored the changes you had not saved."
 msgstr "Die nicht gespeicherten Änderungen wurden wiederhergestellt."
 

@@ -3249,6 +3249,12 @@ msgstr "Restaurar el fragmento seleccionado"
 msgid "Restore the backup of {}"
 msgstr "Restaurar la copia del {}"
 
+msgid "Restored list “{}”"
+msgstr "Lista «{}» restaurada"
+
+msgid "Restored list “{}”; its items stayed in “{}”"
+msgstr "Lista «{}» restaurada; sus fragmentos siguen en «{}»"
+
 msgid "Restored the changes you had not saved."
 msgstr "Se restauraron los cambios que no habías guardado."
 

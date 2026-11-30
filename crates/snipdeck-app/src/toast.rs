@@ -248,6 +248,14 @@ pub enum ToastMessage {
         /// How many Trash entries came back.
         count: usize,
     },
+    /// "Restored list “Work”", with the list that kept its items when it was deleted ("Its items
+    /// stayed in “Code”"); `None`: nothing is known to have been kept.
+    ListRestored {
+        /// The list's name.
+        name: String,
+        /// The list its items went to on delete.
+        kept_by: Option<String>,
+    },
     /// "Undid delete": the history took a step back.
     Undone {
         /// What was taken back.

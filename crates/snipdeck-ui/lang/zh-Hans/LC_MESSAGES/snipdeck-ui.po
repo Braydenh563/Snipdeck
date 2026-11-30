@@ -3242,6 +3242,12 @@ msgstr "恢复所选片段"
 msgid "Restore the backup of {}"
 msgstr "还原 {} 的备份"
 
+msgid "Restored list “{}”"
+msgstr "已恢复列表“{}”"
+
+msgid "Restored list “{}”; its items stayed in “{}”"
+msgstr "已恢复列表“{}”；其片段仍在“{}”中"
+
 msgid "Restored the changes you had not saved."
 msgstr "已恢复你尚未保存的更改。"
 
