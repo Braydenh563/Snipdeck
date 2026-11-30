@@ -153,6 +153,22 @@ fn samples() -> Vec<K> {
     all
 }
 
+/// The parser marks code with backticks; the app shows it in curly quotes.
+fn curly(s: &str) -> String {
+    let mut open = true;
+    s.chars()
+        .map(|c| {
+            if c == '`' {
+                let q = if open { '“' } else { '”' };
+                open = !open;
+                q
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
 #[test]
 fn every_template_problem_has_words_in_english_and_follows_the_translation() {
     on_ui_thread(|| {
@@ -170,16 +186,33 @@ fn every_template_problem_has_words_in_english_and_follows_the_translation() {
             if !matches!(kind, K::Unknown { .. }) {
                 assert_eq!(
                     *text,
-                    kind.to_string(),
+                    curly(&kind.to_string()),
                     "the English is the parser's own words"
                 );
             }
         }
         assert!(
-            english[13].contains("did you mean `{date}`?"),
+            english[13].contains("did you mean “{date}”?"),
             "{}",
             english[13]
         );
+        // A plain word that is no placeholder is most likely a value to ask for: say how to write that (H7).
+        let name = template_problem_text(
+            &ui,
+            &TemplateProblem::Parse(K::Unknown {
+                found: "name".into(),
+                suggestion: None,
+            }),
+        );
+        assert!(name.contains("did you mean “{field:name}”?"), "{name}");
+        let odd = template_problem_text(
+            &ui,
+            &TemplateProblem::Parse(K::Unknown {
+                found: "a|b".into(),
+                suggestion: None,
+            }),
+        );
+        assert!(!odd.contains("did you mean"), "{odd}");
         assert_eq!(
             template_problem_text(&ui, &TemplateProblem::Sensitive),
             "a placeholder is not valid"

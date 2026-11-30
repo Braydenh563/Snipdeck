@@ -400,7 +400,7 @@ fn panel_quick_box_buttons_take_enter() {
         let (saved, s) = counter();
         h.component.on_quick_add_requested(move |_, _, _| s());
         let (full, f) = counter();
-        h.component.on_quick_add_full(move |_| f());
+        h.component.on_quick_add_full(move |_, _, _| f());
         h.component
             .set_quick_add_request(h.component.get_quick_add_request() + 1);
         h.settle();

@@ -499,7 +499,7 @@ export component PanelWindow inherits Window {
     in-out property <int> quick-add-request: 0;
     pure callback detect-kind(string) -> int;
     callback quick-add-requested(string, int, bool);
-    callback quick-add-full(string);
+    callback quick-add-full(string, int, bool);
     callback pinned-used(int);
     callback pinned-copied(int);
     callback pinned-context-menu-requested(int, length, length);
@@ -2596,7 +2596,7 @@ export component PanelWindow inherits Window {
                         open-request: root.quick-add-request;
                         detect-kind(t) => { root.detect-kind(t) }
                         create(t, k, s) => { root.quick-add-requested(t, k, s); }
-                        full-editor(t) => { root.quick-add-full(t); }
+                        full-editor(t, k, s) => { root.quick-add-full(t, k, s); }
                         closed => { root.focus-typing(); }
                     }
 
