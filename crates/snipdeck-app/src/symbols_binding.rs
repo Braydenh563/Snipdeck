@@ -377,12 +377,15 @@ pub fn label_of(index: usize, lang: Lang) -> String {
     };
     match sym.id.kind() {
         Kind::Emoji | Kind::Character => catalog.display_name(index, lang).to_owned(),
-        Kind::Kaomoji => sym
-            .keywords
-            .first()
-            .cloned()
-            .unwrap_or_else(|| sym.name.clone()),
-        Kind::Icon => sym.name.replace('-', " "),
+        Kind::Kaomoji => {
+            let tag = sym.keywords.first().unwrap_or(&sym.name);
+            catalog
+                .term(tag, lang)
+                .map_or_else(|| tag.clone(), str::to_owned)
+        }
+        Kind::Icon => catalog
+            .term(&sym.name, lang)
+            .map_or_else(|| sym.name.replace('-', " "), str::to_owned),
     }
 }
 

@@ -5004,8 +5004,8 @@ Step | crates/snipdeck-app/src/symbols_binding.rs:337
 title_text | crates/snipdeck-app/src/symbols_binding.rs:339
 capitalise | crates/snipdeck-app/src/symbols_binding.rs:363
 label_of | crates/snipdeck-app/src/symbols_binding.rs:373
-kaomoji_place | crates/snipdeck-app/src/symbols_binding.rs:390
-load_art | crates/snipdeck-app/src/symbols_binding.rs:417
+kaomoji_place | crates/snipdeck-app/src/symbols_binding.rs:393
+load_art | crates/snipdeck-app/src/symbols_binding.rs:420
 
 ### crates/snipdeck-app/src/symbols_panel.rs
 
@@ -10447,7 +10447,8 @@ load_names | crates/snipdeck-symbols/src/catalog.rs:536
 has_art | crates/snipdeck-symbols/src/catalog.rs:599
 tone_variants | crates/snipdeck-symbols/src/catalog.rs:605
 group_name | crates/snipdeck-symbols/src/catalog.rs:612
-display_name | crates/snipdeck-symbols/src/catalog.rs:630
+term | crates/snipdeck-symbols/src/catalog.rs:630
+display_name | crates/snipdeck-symbols/src/catalog.rs:638
 
 ### crates/snipdeck-symbols/src/data.rs
 
@@ -11345,6 +11346,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/subsystem.rs` | 2 |
 | `crates/snipdeck-app/tests/suggest_hint.rs` | 7 |
 | `crates/snipdeck-app/tests/support/mod.rs` | 0 |
+| `crates/snipdeck-app/tests/symbol_labels.rs` | 2 |
 | `crates/snipdeck-app/tests/template_texts.rs` | 1 |
 | `crates/snipdeck-app/tests/toast_texts.rs` | 7 |
 | `crates/snipdeck-app/tests/undo_steps.rs` | 19 |
