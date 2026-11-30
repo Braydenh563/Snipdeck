@@ -353,7 +353,7 @@ where
     }
 
     fn opened(window: &ui::UnlockWindow) {
-        crate::closed_window::hide(&window);
+        crate::closed_window::hide(window);
         redraw_all();
     }
 
