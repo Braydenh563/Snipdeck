@@ -690,6 +690,22 @@ fn tag_labels(r: &Rig) -> Vec<String> {
         .collect()
 }
 
+/// The Tags heading's + opens the tag manager ready to type the new tag's name; colour and
+/// nesting are set on its row there (boards-manage item 2).
+#[test]
+fn the_tags_plus_opens_the_tag_manager_on_its_new_tag_field() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_new_tag_requested();
+        let manager = r.binding.tag_manager().expect("tag manager");
+        assert!(manager.window().is_visible());
+        assert!(
+            manager.get_new_focused(),
+            "the New tag field has the keyboard"
+        );
+    });
+}
+
 #[test]
 fn the_tags_gear_opens_the_tag_manager_with_the_tags_and_counts() {
     on_ui_thread(|| {

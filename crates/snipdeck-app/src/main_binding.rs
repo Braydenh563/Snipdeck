@@ -1319,6 +1319,16 @@ where
                 core.open_tag_manager();
             });
         }
+        {
+            let core = Rc::clone(&core);
+            window.on_new_tag_requested(move || {
+                crate::trace!("callback main new_tag_requested");
+                core.open_tag_manager();
+                if let Some(manager) = core.tag_manager.borrow().as_ref() {
+                    manager.invoke_focus_new();
+                }
+            });
+        }
 
         MainBinding { core }
     }
