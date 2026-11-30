@@ -1822,7 +1822,8 @@ export component MainWindow inherits Window {
                                         second-label: @tr("Manage lists");
                                         second-action => { root.manage-lists-requested(); }
                                     }
-                                    // The rail keeps the two header controls as icon buttons (MAIN-16).
+                                    // The rail keeps Add list as an icon button (MAIN-16). Its only gear is Settings at the foot: Manage lists and
+                                    // Manage tags are in the expanded headings, the palette and the tag menu.
                                     if root.compact: Rectangle {
                                         height: root.ctl-h + Space.s1;
                                         IconButton {
@@ -1834,19 +1835,6 @@ export component MainWindow inherits Window {
                                             tooltip: @tr("Add list");
                                             own-tooltip: true;
                                             clicked => { root.add-list-requested(); }
-                                        }
-                                    }
-                                    if root.compact: Rectangle {
-                                        height: root.ctl-h + Space.s1;
-                                        IconButton {
-                                            x: (parent.width - self.width) / 2;
-                                            y: (parent.height - self.height) / 2;
-                                            scaled: true;
-                                            side-override: root.ctl-h;
-                                            icon: Icons.gear;
-                                            tooltip: @tr("Manage lists");
-                                            own-tooltip: true;
-                                            clicked => { root.manage-lists-requested(); }
                                         }
                                     }
                                     for entry[i] in root.lists: Rectangle {
@@ -1906,19 +1894,6 @@ export component MainWindow inherits Window {
                                         second-icon: Icons.gear;
                                         second-label: @tr("Manage tags");
                                         second-action => { root.manage-tags-requested(); }
-                                    }
-                                    if root.compact && root.n-tags > 0: Rectangle {
-                                        height: root.ctl-h + Space.s1;
-                                        IconButton {
-                                            x: (parent.width - self.width) / 2;
-                                            y: (parent.height - self.height) / 2;
-                                            scaled: true;
-                                            side-override: root.ctl-h;
-                                            icon: Icons.gear;
-                                            tooltip: @tr("Manage tags");
-                                            own-tooltip: true;
-                                            clicked => { root.manage-tags-requested(); }
-                                        }
                                     }
                                     for entry[i] in root.tags: Rectangle {
                                         height: side-tag.height;
