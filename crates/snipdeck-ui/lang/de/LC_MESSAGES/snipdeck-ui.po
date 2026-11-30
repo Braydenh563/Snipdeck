@@ -3174,11 +3174,17 @@ msgstr "Ersetzen durch"
 msgid "Required"
 msgstr "Pflichtfeld"
 
+msgid "Reset"
+msgstr "Zurücksetzen"
+
 msgid "Reset Panel size and position"
 msgstr "Größe und Position des Panels zurücksetzen"
 
 msgid "Reset size and position"
 msgstr "Größe und Position zurücksetzen"
+
+msgid "Reset {}"
+msgstr "{} zurücksetzen"
 
 msgid "Resize panel"
 msgstr "Fenstergröße ändern"

@@ -3167,11 +3167,17 @@ msgstr "替换为"
 msgid "Required"
 msgstr "必填"
 
+msgid "Reset"
+msgstr "重置"
+
 msgid "Reset Panel size and position"
 msgstr "重置面板大小和位置"
 
 msgid "Reset size and position"
 msgstr "重置大小和位置"
+
+msgid "Reset {}"
+msgstr "重置{}"
 
 msgid "Resize panel"
 msgstr "调整面板大小"

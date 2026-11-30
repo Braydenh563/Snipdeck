@@ -3167,11 +3167,17 @@ msgstr "置換後"
 msgid "Required"
 msgstr "必須"
 
+msgid "Reset"
+msgstr "リセット"
+
 msgid "Reset Panel size and position"
 msgstr "パネルのサイズと位置をリセット"
 
 msgid "Reset size and position"
 msgstr "サイズと位置をリセット"
+
+msgid "Reset {}"
+msgstr "{}をリセット"
 
 msgid "Resize panel"
 msgstr "パネルのサイズ変更"

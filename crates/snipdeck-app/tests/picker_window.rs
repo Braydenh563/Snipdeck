@@ -690,3 +690,30 @@ fn a_toast_from_another_window_that_shows_toasts_is_not_doubled() {
         assert!(quiet.window().is_some_and(|t| t.window().is_visible()));
     });
 }
+
+/// M8: a paste lands in another app, which then covers the Main window (or Settings) that is still
+/// "open". That window draws the toast where nobody sees it, so the toast window shows "Pasted into
+/// Mail" anyway; the other toasts stay with the open window.
+#[test]
+fn a_paste_toast_shows_in_its_window_even_while_main_is_open_behind_the_target() {
+    on_ui_thread(|| {
+        let r = rig();
+        let behind = ToastUi::new(&r.ctl, r.popups.clone(), Rc::new(|| true));
+        let w = r.open();
+        type_text(w.window(), "out of office");
+        press(w.window(), &key(Key::Return));
+        r.finish_paste();
+        let t = behind
+            .window()
+            .expect("the paste toast got its own window although Main is open");
+        assert!(t.window().is_visible());
+        assert_eq!(t.get_text(), "Pasted into Mail");
+        assert_eq!(
+            element(&t, "Pasted into Mail", AccessibleRole::Text)
+                .accessible_label()
+                .as_deref(),
+            Some("Pasted into Mail"),
+            "and it is a live region a screen reader announces"
+        );
+    });
+}
