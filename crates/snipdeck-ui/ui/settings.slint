@@ -617,9 +617,11 @@ export component SettingsPage inherits Window {
         root.master-focus += 1;
     }
 
+    // The page opens with the focus in "Search settings": a reader says where it is, typing finds a setting, and Esc (an
+    // empty field leaves the key to the page) closes it (blind test 2, M11).
     init => {
         Palette.dark = root.dark;
-        scope.focus();
+        settings-search.focus();
     }
     changed dark => { Palette.dark = root.dark; }
 

@@ -17,6 +17,9 @@ export global TipHost {
     // `hide` gives the tooltip back.
     out property <bool> wanted;
     out property <int> owner;
+    // The tip was asked for with a click or a key (not shown after a rest): a reader says it as it appears. `show` clears
+    // it; the asker sets it after.
+    in-out property <bool> announce;
     // The layer has it on screen (after the rest). The layer sets it.
     in-out property <bool> open;
     // Liveness. Slint has no destruction hook, so a control an `if` removes cannot give its tooltip back. While a
@@ -39,6 +42,7 @@ export global TipHost {
         self.box-width = box-width;
         self.box-height = box-height;
         self.wanted = true;
+        self.announce = false;
         self.watched = false;
         self.answered = true;
         return self.owner;
@@ -257,6 +261,7 @@ export component TipLayer inherits Rectangle {
         y: root.place-y(self.height);
         t := Tooltip {
             text: TipHost.text;
+            announce: TipHost.announce;
             // Created closed and opened here, so the opacity animates (the 90ms fade-in): reading the opacity
             // first makes the closed value (0) the animation's start.
             init => {

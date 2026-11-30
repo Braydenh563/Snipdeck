@@ -239,6 +239,7 @@ export component SettingRow inherits Rectangle {
     property <int> help-id: -1;
     function open-help(x: length, y: length, w: length, h: length) {
         root.help-id = TipHost.show(root.description, x, y, w, h);
+        TipHost.announce = true;
         TipHost.open = true;
     }
     function help-left(hot: bool) {
@@ -513,10 +514,10 @@ export component SelectField inherits Rectangle {
         accessible-role: combobox;
         accessible-label: root.label;
         accessible-value: root.value;
-        accessible-expanded: root.open;
-        accessible-enabled: root.enabled;
         // `accessible-expanded` says nothing unless the node is also expandable.
         accessible-expandable: true;
+        accessible-expanded: root.open;
+        accessible-enabled: root.enabled;
         accessible-action-default => { root.toggle(); }
         animate border-color { duration: Motion.instant; easing: Motion.out; }
 
@@ -590,10 +591,10 @@ export component SelectField inherits Rectangle {
                 border-color: Theme.border-subtle;
                 accessible-role: list;
                 accessible-label: root.label;
-                clip: true;
-
                 // The highlighted option is what a reader says while the arrows move (blind test 2, M10).
                 accessible-delegate-focus: root.hl;
+                clip: true;
+
                 // Showing a popup takes the keyboard from the field, so the open list keeps it here. Closing the
                 // popup (Esc, a pick, Tab, a click outside) hands it back to the field.
                 list-scope := FocusScope {
@@ -731,6 +732,12 @@ export component NumberStepper inherits Rectangle {
     accessible-enabled: root.enabled;
     accessible-action-increment => { root.set(root.value + root.step); }
     accessible-action-decrement => { root.set(root.value - root.step); }
+    // A reader or voice control that sets the number itself.
+    accessible-action-set-value(text) => {
+        if (text.is-float()) {
+            root.set(Math.round(text.to-float()));
+        }
+    }
 
     Rectangle {
         background: !root.enabled ? Theme.bg-sunken : Theme.bg-surface;
@@ -739,6 +746,11 @@ export component NumberStepper inherits Rectangle {
         border-color: scope.has-focus ? Theme.accent : Theme.border-strong;
         opacity: root.enabled ? 1.0 : 0.45;
         animate border-color { duration: Motion.instant; easing: Motion.out; }
+    }
+    // A click on the number puts the cursor in the field: digits can be typed. The buttons above it take their own clicks.
+    TouchArea {
+        enabled: root.enabled;
+        clicked => { scope.focus(); }
     }
     HorizontalLayout {
         spacing: Space.s1;
