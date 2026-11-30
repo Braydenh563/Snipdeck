@@ -172,6 +172,9 @@ msgstr "Originalgröße"
 msgid "Add"
 msgstr "Hinzufügen"
 
+msgid "Add (Enter)"
+msgstr "Hinzufügen (Enter)"
+
 msgid "Add Ctrl, Alt or Win to this key."
 msgstr "Füge dieser Taste Ctrl, Alt oder Win hinzu."
 
@@ -1016,9 +1019,6 @@ msgstr "In deine Bibliothek konnte nicht geschrieben werden. Prüfe, ob auf dem 
 
 msgid "Crash reports"
 msgstr "Absturzberichte"
-
-msgid "Create (Enter)"
-msgstr "Erstellen (Enter)"
 
 msgid "Create “{}”"
 msgstr "„{}“ erstellen"
@@ -4708,27 +4708,6 @@ msgstr "Deine Einstellungsdatei war beschädigt. Snipdeck hat übernommen, was l
 msgid "Your shortcuts"
 msgstr "Deine Tastenkürzel"
 
-msgid "`d` for days"
-msgstr "`d` für Tage"
-
-msgid "`h` for hours"
-msgstr "`h` für Stunden"
-
-msgid "`min` for minutes"
-msgstr "`min` für Minuten"
-
-msgid "`mo` for months"
-msgstr "`mo` für Monate"
-
-msgid "`mo` for months or `min` for minutes"
-msgstr "`mo` für Monate oder `min` für Minuten"
-
-msgid "`w` for weeks"
-msgstr "`w` für Wochen"
-
-msgid "`y` for years"
-msgstr "`y` für Jahre"
-
 msgid "a calculation uses {}, which is not a {} of this template"
 msgstr "eine Berechnung verwendet {}, das kein {} dieser Vorlage ist"
 
@@ -5522,6 +5501,27 @@ msgstr "{}: {} wurde nicht als Kürzel übernommen, weil ein Textbaustein nur ei
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}: {} wurde nicht als Kürzel übernommen, weil es nach einem Trennzeichen ausgelöst wird und ein Snipdeck-Kürzel nicht darauf wartet."
+
+msgid "“d” for days"
+msgstr "“d” für Tage"
+
+msgid "“h” for hours"
+msgstr "“h” für Stunden"
+
+msgid "“min” for minutes"
+msgstr "“min” für Minuten"
+
+msgid "“mo” for months"
+msgstr "“mo” für Monate"
+
+msgid "“mo” for months or “min” for minutes"
+msgstr "“mo” für Monate oder “min” für Minuten"
+
+msgid "“w” for weeks"
+msgstr "“w” für Wochen"
+
+msgid "“y” for years"
+msgstr "“y” für Jahre"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, kein exakter Farbname. Nichts kopiert. Klicken Sie auf die Zeile „Name“, um zu {} zu wechseln."

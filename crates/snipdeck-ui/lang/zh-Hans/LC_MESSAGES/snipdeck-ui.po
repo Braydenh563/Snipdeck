@@ -172,6 +172,9 @@ msgstr "实际大小"
 msgid "Add"
 msgstr "添加"
 
+msgid "Add (Enter)"
+msgstr "添加 (Enter)"
+
 msgid "Add Ctrl, Alt or Win to this key."
 msgstr "请给这个键加上 Ctrl、Alt 或 Win。"
 
@@ -1015,9 +1018,6 @@ msgstr "无法写入你的资料库。请检查磁盘是否有足够空间。"
 
 msgid "Crash reports"
 msgstr "崩溃报告"
-
-msgid "Create (Enter)"
-msgstr "创建(Enter)"
 
 msgid "Create “{}”"
 msgstr "创建“{}”"
@@ -4693,27 +4693,6 @@ msgstr "你的设置文件已损坏。Snipdeck 保留了能读取的内容，并
 msgid "Your shortcuts"
 msgstr "你的快捷键"
 
-msgid "`d` for days"
-msgstr "`d` 表示天"
-
-msgid "`h` for hours"
-msgstr "`h` 表示小时"
-
-msgid "`min` for minutes"
-msgstr "`min` 表示分钟"
-
-msgid "`mo` for months"
-msgstr "`mo` 表示月"
-
-msgid "`mo` for months or `min` for minutes"
-msgstr "`mo` 表示月，`min` 表示分钟"
-
-msgid "`w` for weeks"
-msgstr "`w` 表示周"
-
-msgid "`y` for years"
-msgstr "`y` 表示年"
-
 msgid "a calculation uses {}, which is not a {} of this template"
 msgstr "计算中使用了 {}，它不是此模板的 {}"
 
@@ -5479,6 +5458,27 @@ msgstr "{}：{} 未保留为触发词，因为一个片段只有一个触发词�
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}：{} 未保留为触发词，因为它在分隔符之后触发，而 Snipdeck 的触发词不会等待分隔符。"
+
+msgid "“d” for days"
+msgstr "“d” 表示天"
+
+msgid "“h” for hours"
+msgstr "“h” 表示小时"
+
+msgid "“min” for minutes"
+msgstr "“min” 表示分钟"
+
+msgid "“mo” for months"
+msgstr "“mo” 表示月"
+
+msgid "“mo” for months or “min” for minutes"
+msgstr "“mo” 表示月，“min” 表示分钟"
+
+msgid "“w” for weeks"
+msgstr "“w” 表示周"
+
+msgid "“y” for years"
+msgstr "“y” 表示年"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}，不是精确的颜色名称。未复制任何内容。点击“名称”行可切换为 {}。"
