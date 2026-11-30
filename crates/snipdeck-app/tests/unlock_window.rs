@@ -21,7 +21,7 @@ use snipdeck_app::{
     demo,
     host::{FakeTargets, FixedClock},
     settings::Settings,
-    unlock_binding::UnlockBinding,
+    unlock_binding::{UnlockBinding, UnlockUi},
 };
 use snipdeck_core::Timestamp;
 use snipdeck_platform::{
@@ -832,5 +832,39 @@ fn pressing_a_hello_button_whose_copy_expired_says_so_and_does_not_call_hello() 
         ));
         assert!(hello_button(&r.ui).is_none(), "the button is gone");
         assert!(r.ctl.borrow().library_locked());
+    });
+}
+
+/// A hidden Slint window keeps its accessibility tree, so a closed unlock prompt is let go of
+/// (with what was typed) and made again on the next open (blind test 1, M16).
+#[test]
+fn a_closed_unlock_prompt_is_dropped_and_made_again_on_the_next_open() {
+    on_ui_thread(|| {
+        let r = rig();
+        let unlock = UnlockUi::new(&r.ctl);
+        unlock.open().expect("open");
+        let window = unlock.window().expect("made");
+        let weak = window.as_weak();
+        type_text(window.window(), "half typed");
+        press(window.window(), &key(Key::Escape));
+        assert!(!window.window().is_visible());
+        drop(window);
+        settle();
+        assert!(unlock.window().is_none(), "Esc lets go of it");
+        assert!(weak.upgrade().is_none(), "the window itself is gone");
+
+        r.ctl.borrow_mut().request_unlock();
+        unlock.open().expect("open again");
+        let window = unlock.window().expect("made again");
+        assert!(window.window().is_visible());
+        assert_eq!(window.get_password(), "", "nothing typed is kept");
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+        assert!(!window.window().is_visible(), "the X closes it");
+        assert!(!r.ctl.borrow().unlock_prompt_open(), "the X is a cancel");
+        drop(window);
+        settle();
+        assert!(unlock.window().is_none(), "the X lets go of it too");
     });
 }

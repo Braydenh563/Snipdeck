@@ -55,6 +55,7 @@ pub use library::Library;
 pub use lock_ctl::{MasterProblem, MasterState};
 pub use main_ctl::boards::{BoardContents, BoardRow, ListContents};
 pub use main_ctl::detail::ViewerView;
+pub use main_ctl::list_manager::ListRow;
 pub use main_ctl::{BoardMenuEntry, FilterChip, MainAction, MainScreen, TagChoice, TagRenameError};
 pub use panel::{
     APP_MENU, AppGroup, AppMenuEntry, FrameMode, HelpTopic, ItemMenuEntry, LIST_MENU, ListMenuEntry,
@@ -357,6 +358,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     parked_editors: Vec<(main_ctl::EditorTarget, crate::main_window::EditorView)>,
     /// The Manage boards window is wanted on screen.
     boards_manager: bool,
+    /// The Manage lists window is wanted on screen.
+    lists_manager: bool,
     /// Decoded thumbnails of the Main window's image rows (MAIN-21).
     thumbs: crate::thumb_cache::ThumbCache,
     /// What the Detail pane read for the item it shows last.
@@ -668,6 +671,7 @@ where
             nest: None,
             parked_editors: Vec::new(),
             boards_manager: false,
+            lists_manager: false,
             thumbs: crate::thumb_cache::ThumbCache::new(crate::thumb_cache::ROW_CAPACITY),
             detail_body: None,
             viewer: None,

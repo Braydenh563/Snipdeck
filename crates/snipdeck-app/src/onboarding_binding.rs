@@ -67,8 +67,6 @@ struct TourCore<C: Clipboard, K, T> {
     shown_hotkeys: RefCell<Option<Vec<HotkeyRow>>>,
     /// The window has been drawn at least once.
     drawn: Cell<bool>,
-    /// Lets go of the window once the tour is over (set by [`OnboardingUi`], M16).
-    on_over: RefCell<Option<Rc<dyn Fn()>>>,
     /// Redraws this window (registered with `binding::register_redraw`).
     redraw: Rc<dyn Fn()>,
     /// A timer is waiting to write changed settings.
@@ -295,11 +293,8 @@ where
         if self.controller.borrow().tour_step().is_none()
             && let Some(window) = self.window.upgrade()
         {
+            // `OnboardingUi` lets go of the window once it is hidden (M16).
             crate::closed_window::hide(&window);
-            let on_over = self.on_over.borrow().clone();
-            if let Some(on_over) = on_over {
-                on_over();
-            }
         }
     }
 
@@ -342,7 +337,6 @@ where
                 autostart_failed: RefCell::new(None),
                 shown_hotkeys: RefCell::new(None),
                 drawn: Cell::new(false),
-                on_over: RefCell::new(None),
                 redraw: Rc::new(move || {
                     if let Some(core) = weak.upgrade() {
                         core.sync();
@@ -465,15 +459,7 @@ impl OnboardingUi {
                         Controller::bind_onboarding(&controller, &window, Rc::clone(&host));
                     // A hidden window keeps its accessibility tree (M16): the ended tour lets
                     // go of the window and its binding, and the next run makes them again.
-                    let weak = Rc::downgrade(&slot_handle);
-                    *binding.core.on_over.borrow_mut() = Some(Rc::new(move || {
-                        if let Some(slot) = weak.upgrade()
-                            && let Ok(mut slot) = slot.try_borrow_mut()
-                            && let Some(held) = slot.take()
-                        {
-                            crate::closed_window::drop_later(held);
-                        }
-                    }));
+                    crate::closed_window::release_on_hide(&window, Rc::downgrade(&slot_handle));
                     *slot = Some((window, binding));
                 }
                 let Some((window, binding)) = slot.as_ref() else {

@@ -225,9 +225,13 @@ where
         {
             // The title bar's close button is a cancel, so the controller knows the prompt is gone.
             let core = Rc::clone(&core);
+            let weak = window.as_weak();
             window.window().on_close_requested(move || {
                 core.controller.borrow_mut().cancel_unlock();
-                slint::CloseRequestResponse::HideWindow
+                if let Some(window) = weak.upgrade() {
+                    crate::closed_window::hide(&window);
+                }
+                slint::CloseRequestResponse::KeepWindowShown
             });
         }
         UnlockBinding { core }
@@ -325,7 +329,7 @@ where
             window.set_busy(false);
             match result {
                 Some(Ok(())) => {
-                    let _ = window.hide();
+                    crate::closed_window::hide(&window);
                 }
                 // A step given up on (the library was locked meanwhile): the prompt stays as
                 // it is, and the field has the focus.
@@ -349,7 +353,7 @@ where
     }
 
     fn opened(window: &ui::UnlockWindow) {
-        let _ = window.hide();
+        crate::closed_window::hide(window);
         redraw_all();
     }
 
@@ -362,7 +366,7 @@ where
         self.controller.borrow_mut().cancel_unlock();
         if let Some(window) = self.window.upgrade() {
             window.set_password(slint::SharedString::new());
-            let _ = window.hide();
+            crate::closed_window::hide(&window);
         }
     }
 
@@ -372,7 +376,7 @@ where
             && !self.controller.borrow().unlock_prompt_open()
         {
             window.set_password(slint::SharedString::new());
-            let _ = window.hide();
+            crate::closed_window::hide(&window);
         } else if let Some(window) = self.window.upgrade() {
             // Every redraw: a button for a copy that is gone (expired, Hello turned off) is never left.
             window.set_hello_available(self.controller.borrow().hello_button_shown());
@@ -398,6 +402,7 @@ pub fn request_open() {
 /// every time. Not generic: the host keeps one of these.
 pub struct UnlockUi {
     open: Box<dyn Fn() -> Result<(), slint::PlatformError>>,
+    window: Box<dyn Fn() -> Option<ui::UnlockWindow>>,
 }
 
 impl std::fmt::Debug for UnlockUi {
@@ -417,6 +422,8 @@ impl UnlockUi {
         type Slot<C, K, T> = Rc<RefCell<Option<(ui::UnlockWindow, UnlockBinding<C, K, T>)>>>;
         let slot: Slot<C, K, T> = Rc::default();
         let controller = Rc::clone(controller);
+        let slot_handle = Rc::clone(&slot);
+        let window_slot = Rc::clone(&slot);
         let open: Rc<dyn Fn() -> Result<(), slint::PlatformError>> = Rc::new(move || {
             let mut slot = slot.borrow_mut();
             if slot.is_none() {
@@ -427,6 +434,9 @@ impl UnlockUi {
                     (window.get_wanted_width(), window.get_wanted_height()),
                 );
                 let binding = Controller::bind_unlock(&controller, &window);
+                // A hidden window keeps its accessibility tree (M16): a closed prompt is let go
+                // of (with the password it held), and the next open makes it again.
+                crate::closed_window::release_on_hide(&window, Rc::downgrade(&slot_handle));
                 *slot = Some((window, binding));
             }
             let Some((window, binding)) = slot.as_ref() else {
@@ -450,6 +460,12 @@ impl UnlockUi {
         });
         Self {
             open: Box::new(move || open()),
+            window: Box::new(move || {
+                window_slot
+                    .borrow()
+                    .as_ref()
+                    .map(|(window, _)| window.clone_strong())
+            }),
         }
     }
 
@@ -460,5 +476,11 @@ impl UnlockUi {
     /// The window could not be created or shown.
     pub fn open(&self) -> Result<(), slint::PlatformError> {
         (self.open)()
+    }
+
+    /// The window, while it is made (from an open until it is closed).
+    #[must_use]
+    pub fn window(&self) -> Option<ui::UnlockWindow> {
+        (self.window)()
     }
 }

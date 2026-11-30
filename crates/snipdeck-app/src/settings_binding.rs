@@ -2557,7 +2557,7 @@ where
                 core.act(Controller::stop_hotkey_test);
                 if let Some(window) = weak.upgrade() {
                     window.invoke_reset_asks();
-                    let _ = window.hide();
+                    crate::closed_window::hide(&window);
                 }
             });
         }
@@ -2569,8 +2569,9 @@ where
                 core.act(Controller::stop_hotkey_test);
                 if let Some(window) = weak.upgrade() {
                     window.invoke_reset_asks();
+                    crate::closed_window::hide(&window);
                 }
-                slint::CloseRequestResponse::HideWindow
+                slint::CloseRequestResponse::KeepWindowShown
             });
         }
         SettingsBinding { core }
@@ -2954,6 +2955,7 @@ impl SettingsUi {
         type Slot<C, K, T> = Rc<RefCell<Option<(ui::SettingsPage, SettingsBinding<C, K, T>)>>>;
         let slot: Slot<C, K, T> = Rc::default();
         let open = {
+            let slot_handle = Rc::clone(&slot);
             let slot = Rc::clone(&slot);
             let controller = Rc::clone(controller);
             Box::new(move || {
@@ -2981,9 +2983,12 @@ impl SettingsUi {
                         }
                         if let Some(w) = weak.upgrade() {
                             w.invoke_reset_asks();
-                            let _ = w.hide();
+                            crate::closed_window::hide(&w);
                         }
                     });
+                    // A hidden window keeps its accessibility tree (M16): a closed Settings page
+                    // is let go of, and the next open makes it again.
+                    crate::closed_window::release_on_hide(&window, Rc::downgrade(&slot_handle));
                     *slot = Some((window, binding));
                 }
                 let Some((window, binding)) = slot.as_ref() else {

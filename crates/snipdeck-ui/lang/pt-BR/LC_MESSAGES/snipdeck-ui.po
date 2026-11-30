@@ -85,6 +85,9 @@ msgstr "A senha mestra está ativada. O Snipdeck a pede quando você usa um trec
 msgid "A master password locks your sensitive items."
 msgstr "Uma senha mestra bloqueia seus trechos sensíveis."
 
+msgid "A new list on this board"
+msgstr "Uma lista nova neste quadro"
+
 msgid "A new random ID each time"
 msgstr "Um novo ID aleatório a cada vez"
 
@@ -1107,6 +1110,9 @@ msgstr "Excluir grupo"
 msgid "Delete list"
 msgstr "Excluir lista"
 
+msgid "Delete list {}"
+msgstr "Excluir a lista {}"
+
 msgid "Delete list {}?"
 msgstr "Excluir a lista {}?"
 
@@ -1248,6 +1254,9 @@ msgstr "Editar trecho"
 msgid "Edit list"
 msgstr "Editar lista"
 
+msgid "Edit list {}"
+msgstr "Editar a lista {}"
+
 msgid "Edit list…"
 msgstr "Editar lista…"
 
@@ -1343,6 +1352,9 @@ msgstr "Todos os comandos a uma pesquisa de distância"
 
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr "Todos os trechos com “{}” passam a ter “{}” e “{}” é excluída. Você pode desfazer."
+
+msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
+msgstr "Todas as listas com seus trechos. Editar muda o nome, a cor, o ícone, a ordenação e o quadro. Ao excluir uma lista, você escolhe o que acontece com os trechos; dá para desfazer."
 
 msgid "Everything checks out."
 msgstr "Está tudo certo."
@@ -1770,8 +1782,14 @@ msgstr "Os trechos que você colar aparecerão aqui."
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr "Os trechos vão para a Lixeira com ela. Você pode desfazer."
 
+msgid "Its items move to a new list. You can undo it."
+msgstr "Os trechos passam para uma lista nova. Você pode desfazer."
+
 msgid "Its items move to another list on this board. You can undo it."
 msgstr "Os trechos passam para outra lista deste quadro. Você pode desfazer."
+
+msgid "Its items move to the list below. You can undo it."
+msgstr "Os trechos passam para a lista abaixo. Você pode desfazer."
 
 msgid "Its lists and items move to the board below. You can undo it."
 msgstr "Suas listas e trechos passam para o quadro abaixo. Você pode desfazer."
@@ -2018,6 +2036,12 @@ msgstr "Gerenciar quadros"
 msgid "Manage boards…"
 msgstr "Gerenciar quadros…"
 
+msgid "Manage lists"
+msgstr "Gerenciar listas"
+
+msgid "Manage lists…"
+msgstr "Gerenciar listas…"
+
 msgid "Manage tags"
 msgstr "Gerenciar etiquetas"
 
@@ -2138,8 +2162,17 @@ msgstr "Mover para baixo"
 msgid "Move group to list…"
 msgstr "Mover o grupo para a lista…"
 
+msgid "Move its items to"
+msgstr "Mover seus trechos para"
+
 msgid "Move its lists to"
 msgstr "Mover suas listas para"
+
+msgid "Move list {} down"
+msgstr "Mover a lista {} para baixo"
+
+msgid "Move list {} up"
+msgstr "Mover a lista {} para cima"
 
 msgid "Move panel"
 msgstr "Mover painel"
@@ -4931,6 +4964,9 @@ msgstr "rótulo: {}"
 
 msgid "list change"
 msgstr "alteração da lista"
+
+msgid "lists rename delete reorder move"
+msgstr "listas renomear excluir reordenar mover"
 
 msgid "lower case"
 msgstr "minúsculas"
