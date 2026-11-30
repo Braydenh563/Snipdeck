@@ -123,3 +123,50 @@ fn the_welcome_buttons_stay_in_a_small_window_at_every_text_scale() {
         problems.join("\n")
     );
 }
+
+/// Blind test 1, M21: at 225 % the welcome window opened 1175px tall with 580px of it blank: its wanted height was
+/// read while the window still had another width, where the text wraps more. The host sizes it as here: once to
+/// take the wanted width, then to the height wanted at that width. The first step (the one it opens at) then has no
+/// blank band above the buttons taller than 120px.
+#[test]
+fn the_welcome_window_asks_for_no_more_height_than_its_content() {
+    let mut problems = Vec::new();
+    for scale in [1.0_f32, 1.5, 2.25] {
+        let h = window((560, 540), scale, 0);
+        let wanted = || {
+            (
+                h.component.get_wanted_width(),
+                h.component.get_wanted_height(),
+            )
+        };
+        let first = wanted();
+        h.component
+            .window()
+            .set_size(slint::LogicalSize::new(first.0, first.1));
+        let size = wanted();
+        h.component
+            .window()
+            .set_size(slint::LogicalSize::new(size.0, size.1));
+        h.component.window().request_redraw();
+        let _ = h.render_settled();
+        let foot = boxes(&h)
+            .into_iter()
+            .filter(|b| ["Skip", "Back", "Next", "Get started"].contains(&b.0.as_str()))
+            .map(|b| b.2)
+            .fold(f32::MAX, f32::min);
+        h.component.window().request_redraw();
+        let frame = h.render_settled();
+        let blank = |y: u32| (0..frame.width).all(|x| frame.pixel(x, y) == frame.pixel(0, y));
+        let (mut run, mut longest) = (0_u32, 0_u32);
+        for y in 0..(foot as u32).min(frame.height) {
+            run = if blank(y) { run + 1 } else { 0 };
+            longest = longest.max(run);
+        }
+        if longest > 120 {
+            problems.push(format!(
+                "scale {scale} at {size:?}: {longest}px blank above the buttons"
+            ));
+        }
+    }
+    assert_eq!(problems.len(), 0, "{}", problems.join("\n"));
+}

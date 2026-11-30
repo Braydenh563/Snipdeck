@@ -175,7 +175,8 @@ component GrabStrip inherits Rectangle {
         width: root.active || touch.has-hover ? 48px : 36px;
         height: 4px;
         border-radius: 2px;
-        background: root.active || touch.pressed || touch.has-hover ? root.lit : Theme.text-tertiary;
+        // High contrast: window text at rest; GrayText is the disabled colour (blind test 1, M20).
+        background: root.active || touch.pressed || touch.has-hover ? root.lit : SystemLook.high-contrast ? Theme.text-secondary : Theme.text-tertiary;
         animate width { duration: Motion.quick; }
     }
     touch := TouchArea {
@@ -205,7 +206,8 @@ export component PanelWindow inherits Window {
     min-width: root.dock-collapsed ? 0px : max(260px, 260px + root.header-need - root.header-need-base);
     // The floor the window manager is given (the tests read it: the testing backend does not enforce it).
     out property <length> floor-width: root.min-width;
-    max-width: 480px;
+    // Never under the minimum: at a large text size the header needs more than 480 (blind test 1, H5).
+    max-width: max(480px, root.min-width);
     // Header, a few rows and the footer always fit: the footer is never pushed out of the window.
     min-height: root.dock-collapsed ? 0px : root.min-h;
     preferred-width: 320px;
@@ -725,8 +727,12 @@ export component PanelWindow inherits Window {
     }
     // Spec 2.12 and 3: a layout's row height and the gap between its rows, the tabs' height (none with the Menu switcher),
     // and the smallest window.
+    // The heights follow the text size as `ItemCard` draws them (blind test 1, H5: fixed heights let a 225 % Panel show
+    // two rows where it planned for three).
     pure function row-h-of(l: PanelLayout) -> length {
-        return l == PanelLayout.compact ? Space.s8 + Space.s1 : l == PanelLayout.cards ? 96px : 56px;
+        return l == PanelLayout.compact ? max(Space.s8 + Space.s1, Type.line-base + 2 * Space.s2)
+            : l == PanelLayout.cards ? max(96px, Space.s2 + Space.s6 + 2 * Type.line-base + Type.line-sm + Space.s2)
+            : max(56px, Space.s1 + Type.line-base + max(Space.s8, Type.line-sm + Space.s2));
     }
     property <length> layout-row-h: root.row-h-of(root.eff-layout);
     property <length> tabs-h: root.lists-in-menu ? 0px : Space.s8;
@@ -746,8 +752,10 @@ export component PanelWindow inherits Window {
     // The pinned strip (36) goes when the list under it would show fewer than two rows (one row of tiles in Cards).
     // Set by update-pins() from `changed` handlers (reading `root.height` in a binding would loop with the layout).
     property <bool> pins-fit: true;
+    // The strip's height (`PinnedStrip`): a chip and 4px, never under 36.
+    property <length> pins-h: max(Space.s8 + Space.s1, max(Space.s6 + Space.s1, Type.line-sm + Space.s3) + Space.s1);
     function update-pins() {
-        root.pins-fit = root.height - root.header-h - root.tabs-h - Space.s8 - Space.s1 - root.footer-h - Space.s2 - root.quick-h
+        root.pins-fit = root.height - root.header-h - root.tabs-h - root.pins-h - root.footer-h - Space.s2 - root.quick-h
             >= (root.eff-layout == PanelLayout.cards ? 1 : 2) * root.layout-row-h + root.row-gap;
     }
     changed height => { root.update-pins(); }
@@ -770,11 +778,17 @@ export component PanelWindow inherits Window {
     // the pointer moves from one control to another.
     property <string> tip;
     property <int> tip-id: -1;
+    property <length> tip-left;
+    property <length> tip-top;
+    // A control gives its tip back by its text or by its box: a toggle's text changes on its click ("Keep Panel open"
+    // -> ": on"), and a text match alone would leave the old tip up for good (blind test 1, H1).
     function tip-set(text: string, left: length, top: length, box-width: length, box-height: length, on: bool) {
         if (on) {
             root.tip = text;
+            root.tip-left = left;
+            root.tip-top = top;
             root.tip-id = TipHost.show(text, left, top, box-width, box-height);
-        } else if (text == root.tip) {
+        } else if (text == root.tip || (left == root.tip-left && top == root.tip-top && box-width > 0px)) {
             TipHost.hide(root.tip-id);
         }
     }
@@ -2600,12 +2614,14 @@ export component PanelWindow inherits Window {
                     // More cards below (or above) the fold: two card edges, never a fade.
                     if root.rows.length > 0 && !root.list-hidden && list.content-y < -1px: DeckEdge {
                         position: DeckEdgePosition.top;
+                        backdrop: Theme.bg-app;
                         x: Space.s2;
                         y: Space.s1;
                         width: parent.width - 2 * Space.s2;
                     }
                     if root.rows.length > 0 && !root.list-hidden && list.content-height + list.content-y > list.height + 1px: DeckEdge {
                         position: DeckEdgePosition.bottom;
+                        backdrop: Theme.bg-app;
                         x: Space.s2;
                         y: list.height - self.height;
                         width: parent.width - 2 * Space.s2;

@@ -63,14 +63,6 @@ component PaletteItem inherits Rectangle {
         font-size: Type.base;
         wrap: no-wrap;
     }
-    if root.data.mark-text != "": Rectangle {
-        x: Space.s2 + min(m-before.preferred-width, label-text.width);
-        y: (parent.height - Type.line-base) / 2;
-        width: max(0px, min(m-match.preferred-width, label-text.width - m-before.preferred-width));
-        height: Type.line-base;
-        border-radius: Radius.xs;
-        background: Theme.search-mark;
-    }
 
     HorizontalLayout {
         padding-left: Space.s2;
@@ -102,6 +94,28 @@ component PaletteItem inherits Rectangle {
                 label: root.data.spoken;
                 y: (parent.height - self.height) / 2;
             }
+        }
+    }
+    // The match: a span over the label with the match redrawn in the mark's text colour (blind test 1, H6).
+    if root.data.mark-text != "": Rectangle {
+        x: Space.s2 + min(m-before.preferred-width, label-text.width);
+        y: (parent.height - Type.line-base) / 2;
+        width: max(0px, min(m-match.preferred-width, label-text.width - m-before.preferred-width));
+        height: Type.line-base;
+        border-radius: Radius.xs;
+        background: Theme.search-mark;
+        clip: true;
+        Text {
+            x: 0px;
+            width: m-match.preferred-width;
+            height: parent.height;
+            text: root.data.mark-text;
+            color: Theme.search-mark-text;
+            font-family: Fonts.sans;
+            font-size: Type.base;
+            vertical-alignment: center;
+            wrap: no-wrap;
+            accessible-role: none;
         }
     }
 
