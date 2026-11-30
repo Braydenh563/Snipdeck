@@ -49,11 +49,11 @@ msgstr "PNG画像。Snipdeckが独自のコピーを保存します。"
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A pinned Panel stays, and a docked one tucks back into its tab after a paste."
 msgstr "ショートカットまたはトレイから表示したパネルは、貼り付けやコピーの後に隠れます。ピン留めしたパネルはそのまま残り、固定したパネルは貼り付けの後にタブへ収まります。"
 
-msgid "A board is a set of lists, one for each part of your work. A list holds your snippets."
+msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "ボードはリストの集まりで、仕事の区分ごとに 1 つずつ作ります。リストにはスニペットが入ります。"
 
-msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies."
-msgstr "パネルのスニペットをクリックすると、直前に使っていたアプリに貼り付けます。貼り付け先がなければコピーします。ダブルクリックを選ぶと、1回のクリックは選択だけになり、2回で使います。「貼り付けのみ」では、貼り付け先のアプリがないときのクリックは選択だけになります。Shift+クリックは常にコピーします。"
+msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies. In Recent, a click uses the copy and a double click saves it as an item."
+msgstr "パネルのスニペットをクリックすると、直前に使っていたアプリに貼り付けます。貼り付け先がなければコピーします。ダブルクリックを選ぶと、1回のクリックは選択だけになり、2回で使います。「貼り付けのみ」では、貼り付け先のアプリがないときのクリックは選択だけになります。Shift+クリックは常にコピーします。「最近」では、クリックでそのコピーを使い、ダブルクリックでスニペットとして保存します。"
 
 msgid "A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several."
 msgstr "クリックでスニペットを選択し、ダブルクリックで使います。シングルクリックを選ぶと、1回のクリックで使えます。Shift+クリックと Ctrl+クリックでは引き続き複数選択できます。"
@@ -106,10 +106,10 @@ msgstr "好きな場所にドラッグできる小さなウィンドウです。
 msgid "A smiley tab next to Recent with emoji, kaomoji and icons to paste. Turn it off to hide the tab and its Ctrl+K command."
 msgstr "「最近」の隣にある顔アイコンのタブで、貼り付け用の絵文字、顔文字、アイコンを使えます。オフにするとタブと Ctrl+K のコマンドが非表示になります。"
 
-msgid "A stack is running. End it before you mark more snippets."
+msgid "A stack is running. End it before you mark more items."
 msgstr "スタックを実行中です。さらにスニペットを選ぶ前に終了してください。"
 
-msgid "A strip of your snippets beside the app you are working in. Click one to paste it there."
+msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "作業中のアプリの横に、スニペットを並べた帯が表示されます。クリックすると、そのアプリに貼り付けます。"
 
 msgid "A sum of numbers and number names, with 2 decimals"
@@ -208,7 +208,7 @@ msgstr "貼り付けスタックに追加"
 msgid "Add to “{}”"
 msgstr "「{}」に追加"
 
-msgid "Add {} or {} to a snippet."
+msgid "Add {} or {} to an item."
 msgstr "スニペットに {} や {} を追加します。"
 
 msgid "Add, rename, nest, merge or delete tags. Renaming to a name another tag has offers to merge the two. Deleting a tag removes it from its items; the items stay, and the tags nested under it move up a level."
@@ -370,7 +370,7 @@ msgstr "オプションから1つ選択を求めます"
 msgid "At least {} characters. A few unrelated words make a good password."
 msgstr "{}文字以上。関係のない単語をいくつか組み合わせると、良いパスワードになります。"
 
-msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
+msgid "At most {} different answers, {} date offsets and {} levels of nested items."
 msgstr "回答は最大{}種類、日付のずらしは最大{}個、スニペットの入れ子は最大{}階層までです。"
 
 msgid "At the mouse"
@@ -470,7 +470,7 @@ msgstr "Snipdeck ファイルや別のクリップボード管理ツールから
 msgid "Bring up the panel, open the picker, save the clipboard or paste the next item from any app."
 msgstr "どのアプリからでも、パネルを表示、ピッカーを開く、クリップボードを保存、次のスニペットを貼り付けできます。"
 
-msgid "Bring your snippets"
+msgid "Bring your items"
 msgstr "スニペットを持ち込む"
 
 msgid "Brings the Panel up beside the app you are working in."
@@ -658,9 +658,6 @@ msgstr "クリップボードの消去時間"
 
 msgid "Close"
 msgstr "閉じる"
-
-msgid "Close Panel when I click away"
-msgstr "外をクリックしたらパネルを閉じる"
 
 msgid "Close panel"
 msgstr "パネルを閉じる"
@@ -1052,6 +1049,9 @@ msgstr "切り取り"
 msgid "Daily"
 msgstr "毎日"
 
+msgid "Daily backup of {}, {}"
+msgstr "毎日のバックアップ（{}、{}）"
+
 msgid "Daily backups to keep"
 msgstr "保持する毎日のバックアップ数"
 
@@ -1364,17 +1364,17 @@ msgstr "ごみ箱の中身はすべて完全に削除されます。この操作
 msgid "Everything in your library goes: boards, lists, items, images, drafts and backups. Export first if you want a copy. Your settings stay. Deleted files may still be recoverable with disk tools unless your disk is encrypted."
 msgstr "ライブラリのすべて（ボード、リスト、スニペット、画像、下書き、バックアップ）が削除されます。コピーが必要なら先にエクスポートしてください。設定は残ります。ディスクが暗号化されていない場合、削除したファイルはディスクツールで復元できることがあります。"
 
-msgid "Everything lives in your library. You can add a first snippet in a minute:"
+msgid "Everything lives in your library. You can add a first item in a minute:"
 msgstr "すべてはライブラリに保存されます。最初のスニペットは1分で追加できます："
 
 msgid "Examples"
 msgstr "例"
 
-msgid "Expand abbreviations as I type"
-msgstr "入力中に略語を展開する"
-
 msgid "Expand sidebar (Ctrl+B)"
 msgstr "サイドバーを展開 (Ctrl+B)"
+
+msgid "Expand triggers as I type"
+msgstr "入力中にトリガーを展開する"
 
 msgid "Export as text"
 msgstr "テキストとしてエクスポート"
@@ -1436,8 +1436,8 @@ msgstr "入力するだけで何でも見つかる"
 msgid "First word"
 msgstr "最初の単語"
 
-msgid "First {} matches in {}"
-msgstr "最初の{}件の一致（{}）"
+msgid "First {} matches in all boards"
+msgstr "すべてのボードで最初の {} 件の一致"
 
 msgid "Fit"
 msgstr "全体表示"
@@ -1610,6 +1610,9 @@ msgstr "ヘルプ：{}"
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "スペースキーを押し続けるまでリストで非表示になり、「最近」には残りません。コピーしてから少し後にクリップボードから消去されます（時間は設定で変更できます）。"
 
+msgid "Hidden. Clear the search, then hold Space to reveal."
+msgstr "非表示。検索をクリアしてから、スペースキーを押し続けると表示されます。"
+
 msgid "Hidden. Hold Space to reveal."
 msgstr "非表示。スペースキーを押し続けると表示されます。"
 
@@ -1625,8 +1628,8 @@ msgstr "パスワードを隠す"
 msgid "Hide the Panel"
 msgstr "パネルを隠す"
 
-msgid "Hide the Panel when it loses focus"
-msgstr "フォーカスを失ったらパネルを隠す"
+msgid "Hide the Panel when I click away"
+msgstr "外をクリックしたらパネルを隠す"
 
 msgid "History is paused"
 msgstr "履歴は一時停止中です"
@@ -1715,7 +1718,7 @@ msgstr "取り込み元：{}"
 msgid "Import into your library, see a preview first"
 msgstr "ライブラリに取り込む前に、プレビューを確認"
 
-msgid "Import snippets"
+msgid "Import items"
 msgstr "スニペットをインポート"
 
 msgid "Imported {} item"
@@ -1804,6 +1807,9 @@ msgstr "顔文字"
 
 msgid "Keep Panel open"
 msgstr "パネルを開いたままにする"
+
+msgid "Keep Panel open: off"
+msgstr "パネルを開いたままにする：オフ"
 
 msgid "Keep Panel open: on"
 msgstr "パネルを開いたままにする：オン"
@@ -2040,6 +2046,9 @@ msgstr "タグを管理…"
 msgid "Manual"
 msgstr "手動"
 
+msgid "Manual backup of {}, {}"
+msgstr "手動バックアップ（{}、{}）"
+
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "スニペットを機密にすると、表示するまで隠せます。"
 
@@ -2102,6 +2111,9 @@ msgstr "等幅フォント"
 
 msgid "Monthly"
 msgstr "毎月"
+
+msgid "Monthly backup of {}, {}"
+msgstr "毎月のバックアップ（{}、{}）"
 
 msgid "More"
 msgstr "その他"
@@ -2348,6 +2360,9 @@ msgstr "通知領域にアイコンがありません。パネルを閉じると
 msgid "No item in this view carries the chosen colour label."
 msgstr "このビューに、選択した色ラベルのスニペットはありません。"
 
+msgid "No item in this view matches what the Filter menu asks for."
+msgstr "このビューには「絞り込み」メニューの条件に合うスニペットがありません。"
+
 msgid "No item is marked sensitive."
 msgstr "機密に設定されたスニペットはありません。"
 
@@ -2371,9 +2386,6 @@ msgstr "一致する項目がありません"
 
 msgid "No matches in all boards"
 msgstr "すべてのボードに一致する項目はありません"
-
-msgid "No matches in {}"
-msgstr "{} に一致するものはありません"
 
 msgid "No messages yet."
 msgstr "メッセージはまだありません。"
@@ -2449,6 +2461,9 @@ msgstr "このラベルのものはありません"
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
 msgstr "「はい」を選ぶまで何も保存されず、設定でいつでも変更できます。「最近」は、コピーしたテキストを、直近 {} 件または {} 日間のどちらか先に達した分だけ、このコンピューターにのみ保存します。パスワード管理ツールからのパスワードや機密スニペットは保存されません。"
+
+msgid "Nothing matches the filter"
+msgstr "絞り込みに一致するものはありません"
 
 msgid "Nothing matches “{}”."
 msgstr "「{}」に一致するものはありません。"
@@ -2560,9 +2575,6 @@ msgstr "ピッカーを開く"
 
 msgid "Open Settings"
 msgstr "設定を開く"
-
-msgid "Open Snipdeck"
-msgstr "Snipdeck を開く"
 
 msgid "Open Snipdeck Panel"
 msgstr "Snipdeck パネルを開く"
@@ -2708,9 +2720,6 @@ msgstr "Page UpまたはPage Down"
 msgid "Panel"
 msgstr "パネル"
 
-msgid "Panel closes when you click away"
-msgstr "ほかをクリックするとパネルが閉じます"
-
 msgid "Panel docked to the bottom edge"
 msgstr "パネルを下端にドッキングしました"
 
@@ -2734,9 +2743,6 @@ msgstr "パネルメニュー"
 
 msgid "Panel opens"
 msgstr "パネルを開く場所"
-
-msgid "Panel stays open"
-msgstr "パネルは開いたままです"
 
 msgid "Panel width"
 msgstr "パネルの幅"
@@ -2948,20 +2954,20 @@ msgstr "スニペットのピン留めを切り替え"
 msgid "Pin selected item"
 msgstr "選択したスニペットをピン留め"
 
+msgid "Pin the items you use most to keep them one click away."
+msgstr "よく使うスニペットをピン留めすると、ワンクリックですぐに使えます。"
+
 msgid "Pin the items you use most; they stay at the top of the Panel."
 msgstr "よく使うスニペットをピン留めすると、パネルの上部に残ります。"
-
-msgid "Pin the snippets you use most to keep them one click away."
-msgstr "よく使うスニペットをピン留めすると、ワンクリックですぐに使えます。"
 
 msgid "Pinned"
 msgstr "ピン留め"
 
+msgid "Pinned item. Press to paste."
+msgstr "ピン留めしたスニペット。押すと貼り付けます。"
+
 msgid "Pinned items"
 msgstr "ピン留めしたスニペット"
-
-msgid "Pinned snippet. Press to paste."
-msgstr "ピン留めしたスニペット。押すと貼り付けます。"
 
 msgid "Placeholders"
 msgstr "プレースホルダー"
@@ -3699,7 +3705,7 @@ msgstr "Snipdeck は 1 日に 1 回ライブラリのコピーを保存し、最
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck はサインイン後にショートカットが使えるよう、通知領域で待機します。"
 
-msgid "Snipdeck: search snippets"
+msgid "Snipdeck: search items"
 msgstr "Snipdeck: スニペットを検索"
 
 msgid "Snippets"
@@ -3711,17 +3717,14 @@ msgstr "一部のファイルを除外しました。合計が 64 MB を超え�
 msgid "Sort by"
 msgstr "並べ替え"
 
-msgid "Sort by: Manual"
-msgstr "並べ替え：手動"
+msgid "Sort by manual order"
+msgstr "手動で並べ替え"
 
-msgid "Sort by: Most used"
-msgstr "並べ替え：よく使う順"
+msgid "Sort by most used"
+msgstr "よく使う順に並べ替え"
 
-msgid "Sort by: Recently used"
-msgstr "並べ替え：最近使った順"
-
-msgid "Sort by: {}"
-msgstr "並べ替え：{}"
+msgid "Sort by recently used"
+msgstr "最近使った順に並べ替え"
 
 msgid "Sort items by"
 msgstr "スニペットの並べ替え"
@@ -3756,7 +3759,7 @@ msgstr "{}で開始"
 msgid "Start stack"
 msgstr "スタックを開始"
 
-msgid "Start typing in the Panel or Main to filter every list at once."
+msgid "Start typing in the Panel or the Main window to filter every list at once."
 msgstr "パネルやメインウィンドウで入力すると、すべてのリストを一度に絞り込めます。"
 
 msgid "Start with Windows"
@@ -3831,12 +3834,12 @@ msgstr "タブはボードの各リストをヘッダーの下の 1 行に並べ
 msgid "Tag"
 msgstr "タグ"
 
-msgid "Tag a snippet to find it from any list. Manage tags in the Main window."
-msgstr "スニペットにタグを付けると、どのリストからでも見つけられます。タグはメインウィンドウで管理します。"
-
 msgid "Tag added to {} item"
 msgid_plural "Tag added to {} items"
 msgstr[0] "{} 件のスニペットにタグを追加しました"
+
+msgid "Tag an item to find it from any list. Manage tags in the Main window."
+msgstr "スニペットにタグを付けると、どのリストからでも見つけられます。タグはメインウィンドウで管理します。"
 
 msgid "Tag an item to see it here."
 msgstr "スニペットにタグを付けると、ここに表示されます。"
@@ -4028,6 +4031,9 @@ msgstr "このキーは、以前に保存したエクスポート内の暗号化
 msgid "The last board cannot be deleted"
 msgstr "最後のボードは削除できません"
 
+msgid "The last paste has not finished. Try again in a moment."
+msgstr "前回の貼り付けがまだ終わっていません。少し待ってからもう一度お試しください。"
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "ライブラリのロックを解除または変更できませんでした。何も変更されていません。"
 
@@ -4071,7 +4077,7 @@ msgstr "それぞれのショートカットが横に表示されます。"
 msgid "The taskbar is on that edge. Pick another edge, or move the taskbar."
 msgstr "その端にはタスクバーがあります。別の端を選ぶか、タスクバーを移動してください。"
 
-msgid "The text of another snippet"
+msgid "The text of another item"
 msgstr "別のスニペットのテキスト"
 
 msgid "The text selected in the app you paste into"
@@ -4313,8 +4319,8 @@ msgstr "種類"
 msgid "Type a command"
 msgstr "コマンドを入力"
 
-msgid "Type a short code, get an item"
-msgstr "短いコードを入力してスニペットを挿入"
+msgid "Type a trigger, get an item"
+msgstr "トリガーを入力してスニペットを挿入"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "どのアプリでもこれを入力すると、スニペットが挿入されます。設定の「入力」でオンにしてください。"
@@ -4505,6 +4511,9 @@ msgstr "毎週"
 msgid "Weekly and monthly copies are kept as well."
 msgstr "毎週と毎月のコピーも保持されます。"
 
+msgid "Weekly backup of {}, {}"
+msgstr "毎週のバックアップ（{}、{}）"
+
 msgid "Welcome to Snipdeck"
 msgstr "Snipdeck へようこそ"
 
@@ -4661,7 +4670,7 @@ msgstr "Windows Hello の PIN、顔、または指紋が変更されました。
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "現在のライブラリは削除されず、脇に置かれます。このバックアップ以降に追加したスニペットは、読める範囲で復元されます。"
 
-msgid "Your first snippet"
+msgid "Your first item"
 msgstr "最初のスニペット"
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
@@ -4919,8 +4928,11 @@ msgstr "ホットキー キー 一覧 ショートカット 組み合わせ"
 msgid "https://example.com"
 msgstr "https://example.com"
 
-msgid "in the snippet {}: {}"
+msgid "in the item {}: {}"
 msgstr "スニペット {} 内：{}"
+
+msgid "items can be nested {} deep and used {} times in one template"
+msgstr "スニペットの入れ子は {} 階層まで、1つのテンプレートで使えるのは {} 回までです"
 
 msgid "keep open pin always on top stay hide blur"
 msgstr "開いたまま ピン 常に手前 残す 隠す フォーカス"
@@ -4946,7 +4958,7 @@ msgstr "作成 新規 フォルダ まとめる セクション 集める"
 msgid "min"
 msgstr "分"
 
-msgid "more than one snippet is titled {}; rename one"
+msgid "more than one item is titled {}; rename one"
 msgstr "{} という題名のスニペットが複数あります。どれかの名前を変えてください"
 
 msgid "move"
@@ -4970,7 +4982,7 @@ msgstr "入れ子 ネスト 中に 子 サブ サブグループ インデント
 msgid "never paste excluded apps"
 msgstr "貼り付けない 除外するプログラム"
 
-msgid "no snippet is titled {}"
+msgid "no item is titled {}"
 msgstr "{} という題名のスニペットはありません"
 
 msgid "notepad.exe"
@@ -5066,9 +5078,6 @@ msgstr "snake_case"
 msgid "snip snipping capture screen picture image"
 msgstr "切り取り スクリーンショット 画面 画像 キャプチャ"
 
-msgid "snippets can be nested {} deep and used {} times in one template"
-msgstr "スニペットの入れ子は {} 階層まで、1つのテンプレートで使えるのは {} 回までです"
-
 msgid "stack queue sequence following paste"
 msgstr "スタック キュー 順番 次 貼り付け"
 
@@ -5093,8 +5102,8 @@ msgstr "プロンプトには名前が必要です(例：{})"
 msgid "to insert"
 msgstr "で挿入"
 
-msgid "trigger triggers text expansion autocomplete shortcode"
-msgstr "トリガー テキスト展開 オートコンプリート"
+msgid "trigger triggers text expansion autocomplete shortcode abbreviation"
+msgstr "トリガー テキスト展開 オートコンプリート 短縮入力"
 
 msgid "tutorial intro onboarding basics learn"
 msgstr "チュートリアル 入門 基本 学ぶ"
@@ -5163,10 +5172,6 @@ msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} 件一致"
 
-msgid "{n} match in {}"
-msgid_plural "{n} matches in {}"
-msgstr[0] "{} で {n} 件一致"
-
 msgid "{n} time"
 msgid_plural "{n} times"
 msgstr[0] "{n} 回"
@@ -5192,9 +5197,6 @@ msgstr[0] "{} 件はライブラリに既にあるため、スキップされま
 
 msgid "{} and {} more"
 msgstr "{} ほか {} 件"
-
-msgid "{} backup of {}, {}"
-msgstr "{}のバックアップ（{}、{}）"
 
 msgid "{} byte"
 msgid_plural "{} bytes"
@@ -5496,6 +5498,34 @@ msgstr "“y” は年"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}、正確な色名ではありません。何もコピーしませんでした。「名前」行をクリックすると {} に切り替わります。"
+
+msgctxt "key"
+msgid "Down"
+msgstr "↓"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Esc"
+msgstr "Esc"
+
+msgctxt "key"
+msgid "Left"
+msgstr "←"
+
+msgctxt "key"
+msgid "Right"
+msgstr "→"
+
+msgctxt "key"
+msgid "Space"
+msgstr "スペース"
+
+msgctxt "key"
+msgid "Up"
+msgstr "↑"
 
 msgctxt "shortcut row"
 msgid "Hello"

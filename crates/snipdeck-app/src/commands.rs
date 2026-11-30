@@ -876,7 +876,7 @@ mod tests {
             (Command::HidePanel, "Hide Panel", "close"),
             (
                 Command::LetPanelClose,
-                "Close Panel when I click away",
+                "Hide the Panel when I click away",
                 "keep open",
             ),
             (Command::Undo, "Undo", "back"),
@@ -897,7 +897,7 @@ mod tests {
             ),
             (
                 Command::ImportLibrary,
-                "Import snippets",
+                "Import items",
                 "ditto copyq espanso restore",
             ),
             (Command::ExportLibrary, "Export library", "save file"),

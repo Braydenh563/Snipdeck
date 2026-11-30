@@ -226,6 +226,8 @@ export component ItemCard inherits Rectangle {
     // Selection mode (the main window): a click reports `picked(shift, control)` instead of using the item, and a
     // double click uses it. The panel leaves this off: one click uses.
     in property <bool> pick-mode: false;
+    // `pick-mode` only: a double-click uses the item. Off where each single click already uses it (recent 6).
+    in property <bool> double-click-uses: true;
     // A Ctrl (Cmd) click reports `picked` even outside `pick-mode`: the Panel's way into a selection.
     in property <bool> modifier-picks: false;
     // Select mode (the Panel's header button): the number cell is a checkbox, checked while the card is `selected`.
@@ -902,8 +904,10 @@ export component ItemCard inherits Rectangle {
     touch := TouchArea {
         double-clicked => {
             if (root.pick-mode) {
-                root.pull();
-                root.use();
+                if (root.double-click-uses) {
+                    root.pull();
+                    root.use();
+                }
             } else {
                 if (root.route-clicks && root.pull-on-double) {
                     root.pull();

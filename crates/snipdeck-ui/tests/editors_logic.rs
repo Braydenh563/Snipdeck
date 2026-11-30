@@ -14,9 +14,9 @@ use std::{cell::RefCell, rc::Rc};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
 use slint::{ComponentHandle, Global, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow, ItemEditor,
-    ListEditor, ListManager, OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage,
-    TagManager,
+    BackupRow, BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow,
+    ItemEditor, ListEditor, ListManager, OnboardingWindow, SegmentedFitGallery, SettingsFilter,
+    SettingsPage, TagManager,
 };
 
 #[path = "support/mod.rs"]
@@ -1833,7 +1833,7 @@ ui_tests! {
         assert_eq!(taskbar.accessible_checked(), Some(false), "off by default");
         taskbar.invoke_accessible_default_action();
         assert_eq!(take(&log), ["taskbar:true"]);
-        let blur = find(&ui, "Hide the Panel when it loses focus", AccessibleRole::Switch);
+        let blur = find(&ui, "Hide the Panel when I click away", AccessibleRole::Switch);
         assert_eq!(blur.accessible_checked(), Some(true), "on by default");
         blur.invoke_accessible_default_action();
         assert_eq!(take(&log), ["blur:false"]);
@@ -2109,6 +2109,57 @@ ui_tests! {
         ui.set_no_history_error("putty.exe is already in the list.".into());
         settle();
         let _ = find(&ui, "putty.exe is already in the list.", AccessibleRole::Text);
+    }
+
+    // recent 10: a Recent row ignores the Panel click setting (a click uses the copy, a double click saves it), and the
+    // setting says so rather than leaving the user to find out.
+    fn the_click_setting_says_how_a_recent_row_answers() {
+        let (ui, _log) = settings();
+        let row = find(&ui, "Clicking an item", AccessibleRole::Groupbox);
+        let text = row.accessible_description().unwrap_or_default();
+        assert!(
+            text.contains("In Recent, a click uses the copy and a double click saves it as an item."),
+            "{text}"
+        );
+    }
+
+    // recent 11: each kind of backup is one whole translated sentence, not an adjective dropped into one.
+    fn a_backup_row_names_its_kind_in_one_translated_sentence() {
+        struct English;
+        impl Drop for English {
+            fn drop(&mut self) {
+                let _ = slint::select_bundled_translation("");
+            }
+        }
+        let (ui, _log) = settings();
+        let row = |kind: i32| BackupRow {
+            date: "2026-10-18".into(),
+            size: "34 KB".into(),
+            kind,
+        };
+        ui.set_backups(ModelRc::new(VecModel::from((0..5).map(row).collect::<Vec<_>>())));
+        settle();
+        for label in [
+            "Backup of 2026-10-18, 34 KB",
+            "Daily backup of 2026-10-18, 34 KB",
+            "Weekly backup of 2026-10-18, 34 KB",
+            "Monthly backup of 2026-10-18, 34 KB",
+            "Manual backup of 2026-10-18, 34 KB",
+        ] {
+            let _ = find(&ui, label, AccessibleRole::ListItem);
+        }
+        let _english = English;
+        slint::select_bundled_translation("de").expect("de is bundled");
+        settle();
+        for label in [
+            "Sicherung vom 2026-10-18, 34 KB",
+            "Tägliche Sicherung vom 2026-10-18, 34 KB",
+            "Wöchentliche Sicherung vom 2026-10-18, 34 KB",
+            "Monatliche Sicherung vom 2026-10-18, 34 KB",
+            "Manuelle Sicherung vom 2026-10-18, 34 KB",
+        ] {
+            let _ = find(&ui, label, AccessibleRole::ListItem);
+        }
     }
 
     fn a_backup_row_deletes_on_the_second_press_and_the_first_only_asks() {
@@ -2432,7 +2483,7 @@ ui_tests! {
         let _ = find(&ui, "The panel", AccessibleRole::Groupbox);
         let _ = find(&ui, "The picker", AccessibleRole::Groupbox);
         // MAIN-47: the tour says where to bring other tools' snippets in.
-        let import = find(&ui, "Bring your snippets", AccessibleRole::Groupbox);
+        let import = find(&ui, "Bring your items", AccessibleRole::Groupbox);
         assert!(import.accessible_description().is_some_and(|d| d.contains("TextExpander") && d.contains("CopyQ")));
         let _ = find(&ui, "Also keep what I copy?", AccessibleRole::Groupbox);
         assert!(missing(&ui, "Start with Windows", AccessibleRole::Switch));

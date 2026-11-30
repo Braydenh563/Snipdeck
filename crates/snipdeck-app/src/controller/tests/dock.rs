@@ -2703,6 +2703,24 @@ fn arrow_keys_move_a_floating_panel_in_steps_and_keep_it_inside_the_work_area() 
     );
 }
 
+// panel 8: at a large text size the Panel's floor is wider than 260 (the header must fit), and the
+// frame limits hold that floor, not 260.
+#[test]
+fn the_frame_limits_keep_the_wider_floor_of_a_large_text_size() {
+    let mut w = floating(DockTrigger::Off);
+    crate::frame::set_panel_floor(390.0);
+    w.ctl.begin_frame_mode(FrameMode::Size);
+    let mut last = Vec::new();
+    for _ in 0..40 {
+        last = w.ctl.frame_key(-1, 0, true);
+    }
+    crate::frame::set_panel_floor(0.0);
+    let [Effect::PlaceWindow(narrow)] = last.as_slice() else {
+        panic!("one placement, got {last:?}");
+    };
+    assert_eq!(narrow.w, 390, "the floor the text size needs");
+}
+
 #[test]
 fn arrow_keys_resize_a_floating_panel_between_its_limits() {
     let mut w = floating(DockTrigger::Off);
@@ -2734,6 +2752,33 @@ fn arrow_keys_resize_a_floating_panel_between_its_limits() {
         panic!("one placement, got {last:?}");
     };
     assert_eq!(short.h, frame::MIN_HEIGHT, "the lowest a Panel goes");
+}
+
+// audit 3 panel 6: a pointer drag or a grip resize during keyboard Move or Size ends the mode, so the next arrow
+// or Esc does not jump the Panel back to the frame the keys remembered.
+#[test]
+fn a_pointer_drag_or_resize_ends_keyboard_move_or_size() {
+    let mut w = floating(DockTrigger::Off);
+    w.ctl.begin_frame_mode(FrameMode::Move);
+    let _ = w.ctl.frame_key(1, 0, false);
+    press(&mut w, (700, 120), Rect { x: 616, ..FLOATING });
+    assert_eq!(w.ctl.frame_mode(), None, "the drag ends the keyboard move");
+    assert_eq!(
+        w.ctl.end_frame_mode(false),
+        Vec::new(),
+        "Esc no longer puts the old frame back"
+    );
+    assert_eq!(w.ctl.frame_key(1, 0, false), Vec::new());
+
+    let mut w = floating(DockTrigger::Off);
+    w.ctl.begin_frame_mode(FrameMode::Size);
+    let _ = w.ctl.frame_key(1, 0, false);
+    assert_eq!(
+        w.ctl.resize(Edge::Right),
+        [Effect::ResizeWindow(Edge::Right)]
+    );
+    assert_eq!(w.ctl.frame_mode(), None, "the grip ends the keyboard size");
+    assert_eq!(w.ctl.end_frame_mode(false), Vec::new());
 }
 
 #[test]
@@ -2809,6 +2854,26 @@ fn a_double_press_on_a_side_grip_resets_the_floating_width() {
             w: 320,
             ..FLOATING
         })]
+    );
+}
+
+// audit 3 recent 7: a quick second grab of the same grip after a drag that changed the size is a second resize,
+// not the second press of a double-click.
+#[test]
+fn a_quick_second_grab_after_a_real_resize_resizes_again() {
+    use crate::frame::Edge;
+    let mut w = floating(DockTrigger::Off);
+    assert_eq!(
+        w.ctl.resize(Edge::Right),
+        [Effect::ResizeWindow(Edge::Right)]
+    );
+    advance(&w, 100);
+    w.ctl.frame_changed(&display(), Rect { w: 400, ..FLOATING });
+    advance(&w, 200);
+    assert_eq!(
+        w.ctl.resize(Edge::Right),
+        [Effect::ResizeWindow(Edge::Right)],
+        "the width the drag gave stays"
     );
 }
 

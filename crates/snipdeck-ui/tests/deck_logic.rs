@@ -443,7 +443,7 @@ fn deck_parts_report_clicks_menus_and_have_accessible_names() {
     assert!(chip.size().height >= 24.0);
     assert_eq!(
         chip.accessible_description().as_deref(),
-        Some("Pinned snippet. Press to paste."),
+        Some("Pinned item. Press to paste."),
         "the chip says what it does, the name stays the title"
     );
     chip.invoke_accessible_default_action();

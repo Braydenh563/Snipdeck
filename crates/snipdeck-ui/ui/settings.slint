@@ -548,13 +548,13 @@ export component SettingsPage inherits Window {
     // Titles of section 2 (Panel layout), for the search. A test checks that every row title is in here.
     property <string> keys-2: @tr("Panel layout") + " " + @tr("Panel width") + " " + @tr("Layout") + " " + @tr("Search field") + " " + @tr("Lists") + " " + @tr("Quick-use numbers") + " " + @tr("Show Symbols tab") + " " + @tr("Show Colours tab") + " " + @tr("Copy a colour picked from the screen");
     // Titles of section 3 (Opening the Panel), for the search. A test checks that every row title is in here.
-    property <string> keys-3: @tr("Opening the Panel") + " " + @tr("Tray icon click opens") + " " + @tr("Double-click opens the Main window") + " " + @tr("Panel opens") + " " + @tr("After a paste or copy") + " " + @tr("Clicking an item") + " " + @tr("Middle-click") + " " + @tr("Enter") + " " + @tr("Hide the Panel when it loses focus") + " " + @tr("Show the Panel in the taskbar and Alt+Tab") + " " + @tr("Keep Panel visible during screenshots") + " " + @tr("Dock to") + " " + @tr("Docked Panel uses the full edge") + " " + @tr("Open a docked Panel by") + " " + @tr("Hover delay") + " " + @tr("Leave delay") + " " + @tr("Picker position") + " " + @tr("Start with Windows") + " " + @tr("When Windows starts") + " " + @tr("Keep running in the tray when the window closes");
+    property <string> keys-3: @tr("Opening the Panel") + " " + @tr("Tray icon click opens") + " " + @tr("Double-click opens the Main window") + " " + @tr("Panel opens") + " " + @tr("After a paste or copy") + " " + @tr("Clicking an item") + " " + @tr("Middle-click") + " " + @tr("Enter") + " " + @tr("Hide the Panel when I click away") + " " + @tr("Show the Panel in the taskbar and Alt+Tab") + " " + @tr("Keep Panel visible during screenshots") + " " + @tr("Dock to") + " " + @tr("Docked Panel uses the full edge") + " " + @tr("Open a docked Panel by") + " " + @tr("Hover delay") + " " + @tr("Leave delay") + " " + @tr("Picker position") + " " + @tr("Start with Windows") + " " + @tr("When Windows starts") + " " + @tr("Keep running in the tray when the window closes");
     // Titles of section 4 (Privacy), for the search. A test checks that every row title is in here.
     property <string> keys-4: @tr("Privacy") + " " + @tr("fingerprint face PIN biometric lock") + " " + @tr("Keep what you copy in Recent") + " " + @tr("Clear Recent") + " " + @tr("Clear recent emoji and colours") + " " + @tr("Clear the clipboard after copying a sensitive item") + " " + @tr("Master password") + " " + @tr("Unlock with Windows Hello") + " " + @tr("Recent: most copies kept") + " " + @tr("Recent: days kept") + " " + @tr("Keep copies from unknown sources") + " " + @tr("Lock after");
     // Titles of section 5 (Programs), for the search. A test checks that every row title is in here.
     property <string> keys-5: @tr("Programs") + " " + @tr("never paste excluded apps");
     // Titles of section 6 (Typing), for the search. A test checks that every row title is in here.
-    property <string> keys-6: @tr("Typing") + " " + @tr("Expand abbreviations as I type") + " " + @tr("Suggest items as I type") + " " + @tr("trigger triggers text expansion autocomplete shortcode");
+    property <string> keys-6: @tr("Typing") + " " + @tr("Expand triggers as I type") + " " + @tr("Suggest items as I type") + " " + @tr("trigger triggers text expansion autocomplete shortcode abbreviation");
     // Titles of section 7 (Backups and your data), for the search. A test checks that every row title is in here.
     property <string> keys-7: @tr("Backups and your data") + " " + @tr("Daily backups to keep") + " " + @tr("Days in the Trash") + " " + @tr("Backup folder") + " " + @tr("Export library") + " " + @tr("Import") + " " + @tr("Erase library") + " " + @tr("Also forget the encryption key");
     // Titles of section 8 (Support), for the search. A test checks that every row title is in here.
@@ -1060,7 +1060,7 @@ export component SettingsPage inherits Window {
                     }
                     SettingRow {
                         title: @tr("Clicking an item");
-                        description: @tr("A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies.");
+                        description: @tr("A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies. In Recent, a click uses the copy and a double click saves it as an item.");
                         SelectField {
                             width: 320px * SystemLook.text-scale;
                             label: @tr("Clicking an item");
@@ -1101,10 +1101,10 @@ export component SettingsPage inherits Window {
                         }
                     }
                     SettingRow {
-                        title: @tr("Hide the Panel when it loses focus");
+                        title: @tr("Hide the Panel when I click away");
                         description: @tr("When the pin is off, the Panel hides as soon as you switch to another app. A pinned Panel stays, and a docked Panel that tucks goes to its tab instead.");
                         Toggle {
-                            a11y-label: @tr("Hide the Panel when it loses focus");
+                            a11y-label: @tr("Hide the Panel when I click away");
                             checked <=> root.panel-hide-on-blur;
                             toggled(on) => { root.panel-hide-on-blur-toggled(on); }
                             changed has-focus => {
@@ -1630,11 +1630,11 @@ export component SettingsPage inherits Window {
                         accessible-role: AccessibleRole.text;
                     }
                     SettingRow {
-                        title: @tr("Expand abbreviations as I type");
+                        title: @tr("Expand triggers as I type");
                         keep-visible: true;
                         description: @tr("When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items.") + "\n" + @tr("Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text.");
                         Toggle {
-                            a11y-label: @tr("Expand abbreviations as I type");
+                            a11y-label: @tr("Expand triggers as I type");
                             a11y-description: root.typing-available ? "" : @tr("Typing triggers work on Windows only.");
                             enabled: root.typing-available;
                             checked <=> root.expand-triggers;
@@ -1782,8 +1782,12 @@ export component SettingsPage inherits Window {
                     for backup[i] in root.backups: Rectangle {
                         height: max(Space.hit + Space.s2, Type.line-base + Space.s3);
                         accessible-role: list-item;
-                        accessible-label: backup.kind == 0 ? @tr("Backup of {}, {}", backup.date, backup.size)
-                            : @tr("{} backup of {}, {}", root.kind-name(backup.kind), backup.date, backup.size);
+                        // One whole sentence per kind: a translated adjective dropped into a sentence does not agree.
+                        accessible-label: backup.kind == 1 ? @tr("Daily backup of {}, {}", backup.date, backup.size)
+                            : backup.kind == 2 ? @tr("Weekly backup of {}, {}", backup.date, backup.size)
+                            : backup.kind == 3 ? @tr("Monthly backup of {}, {}", backup.date, backup.size)
+                            : backup.kind == 4 ? @tr("Manual backup of {}, {}", backup.date, backup.size)
+                            : @tr("Backup of {}, {}", backup.date, backup.size);
                         Rectangle {
                             y: parent.height - 1px;
                             height: 1px;

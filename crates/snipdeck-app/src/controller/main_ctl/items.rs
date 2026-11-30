@@ -39,14 +39,18 @@ where
                 _ => None,
             })
             .collect();
+        // A use pastes one item: the row it was asked on (the cursor row for Enter), even when
+        // several rows are selected (audit3 main 10).
+        let one = match self.main.keys().get(index) {
+            Some(Key::Item(id)) if items.contains(id) => Some(*id),
+            _ => items.first().copied(),
+        };
         match action {
             MainAction::Use => {
-                let id = items.first().copied()?;
-                return Some(self.use_item(id, snipdeck_core::UseMode::Paste));
+                return Some(self.use_item(one?, snipdeck_core::UseMode::Paste));
             }
             MainAction::UsePlain => {
-                let id = items.first().copied()?;
-                return Some(self.use_item(id, snipdeck_core::UseMode::PastePlain));
+                return Some(self.use_item(one?, snipdeck_core::UseMode::PastePlain));
             }
             // Every selected row, joined as `copy_items` does for Ctrl+C and the Panel's bulk bar.
             MainAction::Copy => return self.copy_items(&items),
