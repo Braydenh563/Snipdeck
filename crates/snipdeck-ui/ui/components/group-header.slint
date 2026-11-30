@@ -86,7 +86,7 @@ export component GroupHeader inherits Rectangle {
             alignment: center;
             Icon {
                 source: root.collapsed ? Icons.caret-right : Icons.caret-down;
-                tint: Theme.text-secondary;
+                tint: root.selected ? Theme.text-secondary-on-selected : Theme.text-secondary;
                 size: Type.base;
             }
         }

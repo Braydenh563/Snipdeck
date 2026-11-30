@@ -66,7 +66,7 @@ pub fn launched_by_startup_task() -> bool {
     static BY_TASK: OnceLock<bool> = OnceLock::new();
     *BY_TASK.get_or_init(|| {
         is_packaged()
-            && on_worker(|| {
+            && on_worker_for(ACTIVATION_WAIT, || {
                 let args = AppInstance::GetActivatedEventArgs()
                     .map_err(|e| from_win("GetActivatedEventArgs", &e))?;
                 let kind = args.Kind().map_err(|e| from_win("Kind", &e))?;
@@ -80,23 +80,22 @@ fn from_win(op: &'static str, error: &windows::core::Error) -> TaskError {
     TaskError::Os(Error::from_windows(op, error))
 }
 
-/// Runs `job` on a fresh MTA thread and waits for it.
-fn on_worker<T: Send + 'static>(
+/// How long `main` waits for Windows to say how the process was started. Over it the answer is
+/// "not by the task": the app starts with its window rather than never starting.
+const ACTIVATION_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
+
+/// Runs `job` on a fresh MTA thread and waits for it up to `limit` (the worker is left to finish
+/// on its own).
+fn on_worker_for<T: Send + 'static>(
+    limit: std::time::Duration,
     job: impl FnOnce() -> Result<T, TaskError> + Send + 'static,
 ) -> Result<T, TaskError> {
-    std::thread::spawn(move || {
-        // SAFETY: balanced with `CoUninitialize` below on this same thread; a failure (the thread
-        // already has another apartment) is ignored and the job still runs.
-        let initialised = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.is_ok();
-        let out = job();
-        if initialised {
-            // SAFETY: pairs the successful `CoInitializeEx` above.
-            unsafe { CoUninitialize() };
-        }
-        out
-    })
-    .join()
-    .map_err(|_| TaskError::Os(Error::Unavailable("the startup-task worker panicked")))?
+    let (tx, rx) = std::sync::mpsc::channel();
+    spawn_worker(move || {
+        let _ = tx.send(job());
+    });
+    rx.recv_timeout(limit)
+        .map_err(|_| TaskError::Os(Error::Unavailable("the startup-task worker did not answer")))?
 }
 
 /// Runs `job` on a fresh MTA thread and does not wait for it.

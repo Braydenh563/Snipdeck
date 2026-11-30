@@ -541,6 +541,20 @@ ui_tests! {
         assert_eq!(take(&log), ["viewer-closed"]);
     }
 
+    fn the_viewer_text_is_read_as_the_text_not_as_a_label() {
+        let (ui, _log) = start();
+        let open = snipdeck_ui::ViewerData {
+            open: true,
+            title: "Out of office".into(),
+            text: "Hello there".into(),
+            ..snipdeck_ui::ViewerData::default()
+        };
+        ui.set_viewer(open);
+        settle();
+        let t = find(&ui, "Hello there", AccessibleRole::Text);
+        assert_eq!(t.accessible_label().as_deref(), Some("Hello there"));
+    }
+
     fn holding_space_on_a_sensitive_item_reveals_it_until_release() {
         let (ui, log) = start();
         for _ in 0..6 {
@@ -1147,6 +1161,30 @@ ui_tests! {
             lines[0].ends_with(":59") || lines[0].ends_with(":58"),
             "on one of the last rows: {lines:?}"
         );
+    }
+
+    fn in_tile_view_end_and_page_down_bring_the_cursor_tile_into_view() {
+        let (ui, _log) = start();
+        ui.set_view(MainView::Tile);
+        fixture::set_rows(&ui, fixture::numbered_rows(60));
+        settle();
+        let visible_titles = |ui: &MainWindow| -> Vec<String> {
+            by_role(ui, AccessibleRole::ListItem)
+                .into_iter()
+                .filter(|e| e.size().width > 100.0 && e.absolute_position().x > 200.0)
+                .filter_map(|e| e.accessible_label().map(|l| l.to_string()))
+                .collect()
+        };
+        press_key(&ui, Key::End);
+        settle();
+        assert!(
+            visible_titles(&ui).iter().any(|t| t.starts_with("Snippet 60")),
+            "End shows the last tile: {:?}",
+            visible_titles(&ui)
+        );
+        press_key(&ui, Key::Home);
+        settle();
+        assert!(visible_titles(&ui).iter().any(|t| t.starts_with("Snippet 01")), "Home shows the first");
     }
 
     fn dragging_a_tile_held_at_the_top_edge_of_the_grid_scrolls_it_up_and_a_drop_lands_on_the_first_tile() {
@@ -3323,6 +3361,24 @@ ui_tests! {
         assert_eq!(take(&log), ["copy:10", "copy:30", "delete:30"]);
         let chooser = ElementHandle::find_by_accessible_label(&ui, "Save to…").count();
         assert!(chooser > 0, "Right arrow opens the Save to… chooser");
+    }
+
+    fn the_recent_rows_stop_short_of_the_scrollbar() {
+        let (ui, _log) = start();
+        let entry = |id: i32| snipdeck_ui::RecentRow { id, preview: format!("row {id}").into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() };
+        ui.set_recent_on(true);
+        ui.set_recent_rows(ModelRc::new(VecModel::from((1..=40).map(entry).collect::<Vec<_>>())));
+        ui.set_section(MainSection::Recent);
+        settle();
+        // The heading row spans the pane the scrollbar rides on; the list must end a list-pad inside it.
+        let pane = ElementHandle::find_by_accessible_label(&ui, "Recent")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::Text) && e.size().width > 500.0)
+            .expect("the Recent heading");
+        let list = ElementHandle::find_by_accessible_label(&ui, "Recent")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::List))
+            .expect("the Recent list");
+        let gap = (pane.absolute_position().x + pane.size().width) - (list.absolute_position().x + list.size().width);
+        assert!(gap >= 8.0, "the list ends {gap} px short of the scrollbar edge, the rows need a gutter");
     }
 
     fn clearing_the_recent_history_asks_first_and_the_locked_list_offers_the_unlock() {

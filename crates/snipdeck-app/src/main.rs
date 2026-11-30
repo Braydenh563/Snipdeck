@@ -609,11 +609,14 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         let anchor = AnchorMemory::default();
         let others = {
             let (main_ui, settings_ui) = (Rc::clone(&main_ui), Rc::clone(&settings_ui));
+            // A minimised window shows no toast: it does not count as a place the user sees one.
             Rc::new(move || {
-                main_ui.window().is_some_and(|w| w.window().is_visible())
+                main_ui
+                    .window()
+                    .is_some_and(|w| w.window().is_visible() && !w.window().is_minimized())
                     || settings_ui
                         .window()
-                        .is_some_and(|w| w.window().is_visible())
+                        .is_some_and(|w| w.window().is_visible() && !w.window().is_minimized())
             })
         };
         (

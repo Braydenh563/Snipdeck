@@ -376,7 +376,7 @@ component KindChips inherits Rectangle {
                 }
                 if chip.named: Text {
                     text: n;
-                    color: Theme.text-primary;
+                    color: chip.selected ? Theme.text-on-selected : Theme.text-primary;
                     font-family: Fonts.sans;
                     font-size: Type.sm;
                     font-weight: Type.medium;
@@ -2053,7 +2053,7 @@ component IconCell inherits Rectangle {
         width: root.cell * 22 / 28;
         height: root.cell * 22 / 28;
         border-radius: Radius.sm;
-        background: touch.pressed ? Theme.bg-sunken : touch.has-hover ? Theme.bg-hover : root.selected ? Theme.bg-selected : transparent;
+        background: touch.pressed ? Theme.bg-sunken : root.selected ? Theme.bg-selected : touch.has-hover ? Theme.bg-hover : transparent;
         Icon {
             source: root.source;
             size: root.cell * 16 / 28;
@@ -2317,6 +2317,40 @@ component EntityEditorBody inherits Rectangle {
                             accepted(t) => { root.try-save(); }
                             changed has-focus => {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
+                    }
+                    // How the entry reads in the sidebar and the board picker with the name, colour and icon set so far.
+                    if root.show-icon: FormField {
+                        label: @tr("Preview");
+                        preview := Rectangle {
+                            height: Space.hit * SystemLook.text-scale;
+                            background: Theme.bg-surface;
+                            border-radius: Radius.md;
+                            accessible-role: text;
+                            accessible-label: root.name == "" ? root.name-placeholder : root.name;
+                            HorizontalLayout {
+                                padding-left: Space.s3;
+                                padding-right: Space.s3;
+                                spacing: Space.s2;
+                                alignment: start;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Icon {
+                                        source: root.icon-index >= 0 && root.icon-index < ListIcons.all.length ? ListIcons.all[root.icon-index] : Icons.folder;
+                                        tint: root.accent >= 0 && root.accent < 9 ? ListAccent.color([ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.rose, ListHue.violet, ListHue.slate][root.accent]) : Theme.text-secondary;
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    Text {
+                                        text: root.name == "" ? root.name-placeholder : root.name;
+                                        color: root.name == "" ? Theme.text-tertiary : Theme.text-primary;
+                                        font-family: Fonts.sans;
+                                        font-size: Type.base;
+                                        overflow: elide;
+                                    }
+                                }
                             }
                         }
                     }

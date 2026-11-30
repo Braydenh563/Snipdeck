@@ -20,7 +20,7 @@ use snipdeck_ui as ui;
 use crate::{
     accent::Accent,
     binding::{MASKED_PREVIEW, index, item_kind_of, model, redraw_all, register_redraw},
-    controller::{Controller, HelpTopic, Library, PickerView, View},
+    controller::{Controller, HelpTopic, Library, PickerView, SideView},
     frame::Rect,
     host::ClipboardText,
     palette::list_color,
@@ -77,7 +77,7 @@ where
 
     /// Copies the controller's Picker into the window, opening or closing it as needed.
     fn sync(self: &Rc<Self>) {
-        let view = self.controller.borrow().view();
+        let view = self.controller.borrow().side_view();
         if let Some(picker) = &view.picker {
             self.draw(&view, picker);
         } else {
@@ -90,7 +90,7 @@ where
         }
     }
 
-    fn draw(self: &Rc<Self>, view: &View, picker: &PickerView) {
+    fn draw(self: &Rc<Self>, view: &SideView, picker: &PickerView) {
         let made = self.shell.ensure(ui::PickerWindow::new);
         let (window, created) = match made {
             Ok(made) => made,
@@ -420,7 +420,7 @@ pub fn picker_row(entry: &Entry, dark: bool, revealed: bool) -> ui::PickerRow {
 fn render(
     window: &ui::PickerWindow,
     previous: Option<&Shown>,
-    view: &View,
+    view: &SideView,
     picker: &PickerView,
     can_open: bool,
 ) {

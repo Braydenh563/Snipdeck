@@ -163,12 +163,12 @@ component ToolbarButton inherits Rectangle {
         if root.compact: Icon {
             source: root.icon;
             size: Space.s5 * SystemLook.text-scale;
-            tint: root.active ? Theme.accent-text : Theme.text-secondary;
+            tint: root.active ? Theme.accent-on-selected : Theme.text-secondary;
             y: (parent.height - self.height) / 2;
         }
         if !root.compact: label-text := Text {
             text: root.label;
-            color: Theme.text-primary;
+            color: root.active ? Theme.text-on-selected : Theme.text-primary;
             font-family: Fonts.sans;
             font-size: Type.base;
             font-weight: Type.medium;
@@ -1326,7 +1326,10 @@ export component MainWindow inherits Window {
     // The quiet rows sit 8px in from the item area's edge (the tiles, until they follow, keep `pad`).
     property <length> list-pad: Space.s2;
     property <length> avg-row-h: root.rows.length == 0 ? Space.hit : max(Space.hit, list.content-height / root.rows.length);
-    property <int> page-rows: max(1, floor(list.height / root.avg-row-h) - 1);
+    // A grid row's height (a tile is at least 96 px): the page step and the jump estimate in Tile view need it, since
+    // the list model is empty there (audit 3 main 3).
+    property <length> avg-grid-row-h: root.grid-row-count == 0 ? 96px : max(96px, grid.content-height / root.grid-row-count);
+    property <int> page-rows: root.tile ? max(1, floor(grid.height / root.avg-grid-row-h) - 1) : max(1, floor(list.height / root.avg-row-h) - 1);
     property <int> last-cur: 0;
     // Whether the lists keep the cursor row in view. A cursor move sets it; the wheel or the scrollbar clears it, so
     // that scrolling away from the cursor and back never makes the cursor row snap itself into view (a row the
@@ -1367,8 +1370,15 @@ export component MainWindow inherits Window {
     // from the average row height; once the row exists, `reveal-*` places it exactly.
     changed cur => {
         root.follow-cursor = true;
-        let jump = abs(root.cur - root.last-cur) > root.page-rows;
+        let jump = abs(root.cur - root.last-cur) > root.page-rows * (root.tile ? root.cols : 1);
         root.last-cur = root.cur;
+        if (root.tile && root.cur >= 0 && root.cur < root.cols) {
+            grid.content-y = 0px;
+        } else if (root.tile && root.cur >= 0 && jump) {
+            // The target's grid row may not be built yet: estimate it, and `reveal-grid` places it exactly once it is.
+            let centred = floor(root.cur / root.cols) * root.avg-grid-row-h - (grid.height - root.avg-grid-row-h) / 2;
+            grid.content-y = min(0px, max(grid.height - grid.content-height, -centred));
+        }
         if (!root.tile && root.cur == 0) {
             list.content-y = 0px;
         } else if (!root.tile && root.cur > 0 && jump) {
@@ -3002,9 +3012,12 @@ export component MainWindow inherits Window {
                         }
                         Rectangle {
                             vertical-stretch: 1;
+                            // The overlay bar below sits on the right edge; the rows stop a list-pad short of it, as the item list does.
                             rlist := ListView {
-                                width: parent.width;
+                                width: parent.width - root.list-pad - 2 * root.ring;
                                 height: parent.height;
+                                vertical-scrollbar-policy: ScrollBarPolicy.always-off;
+                                horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
                                 accessible-label: @tr("Recent");
                                 scrolled => { root.rfollow-cursor = false; }
                                 for entry[i] in root.recent-rows: Rectangle {
@@ -3635,6 +3648,7 @@ export component MainWindow inherits Window {
         x: Dropdown.x(root.filter-menu-x, self.width, root.width);
         y: Dropdown.y(root.filter-menu-y, root.trigger-h, self.height, root.height);
         entries: [
+            { text: @tr("Kind"), icon: root.no-icon, disabled: true },
             { text: @tr("Text"), icon: root.no-icon, checked: root.filter-checked[0] },
             { text: @tr("Template"), icon: root.no-icon, checked: root.filter-checked[1] },
             { text: @tr("Code"), icon: root.no-icon, checked: root.filter-checked[2] },
@@ -3642,9 +3656,12 @@ export component MainWindow inherits Window {
             { text: @tr("Image"), icon: root.no-icon, checked: root.filter-checked[4] },
             { text: @tr("File"), icon: root.no-icon, checked: root.filter-checked[5] },
             { separator: true },
+            { text: @tr("Show"), icon: root.no-icon, disabled: true },
             { text: @tr("Has a trigger"), icon: root.no-icon, checked: root.filter-checked[6] },
             { text: @tr("Sensitive"), icon: root.no-icon, checked: root.filter-checked[7] },
             { text: @tr("Untagged"), icon: root.no-icon, checked: root.filter-checked[8] },
+            { separator: true },
+            { text: @tr("Tags"), icon: root.no-icon, disabled: true },
             { text: @tr("Tags…"), icon: Icons.tag },
             { text: @tr("Items need every chosen tag"), icon: root.no-icon, checked: root.filter-match-all },
             { separator: true },
@@ -3652,11 +3669,11 @@ export component MainWindow inherits Window {
         ];
         label: @tr("Filter");
         init => {
-            self.current = 0;
+            self.current = 1;
             self.focus-menu();
         }
         activated(i) => {
-            if (i == 10) {
+            if (i == 14) {
                 // The tags open in the chooser, where several can be ticked in a row.
                 root.filter-menu-open = false;
                 root.chooser-tags = true;
@@ -3667,13 +3684,14 @@ export component MainWindow inherits Window {
                 root.chooser-y = root.filter-menu-y;
                 root.chooser-h = root.trigger-h;
                 root.chooser-open = true;
-            } else if (i == 11) {
+            } else if (i == 15) {
                 root.filter-match-all-changed(!root.filter-match-all);
-            } else if (i == 13) {
+            } else if (i == 17) {
                 root.close-menus();
                 root.filter-cleared();
             } else {
-                root.filter-toggled(i < 6 ? i : i - 1);
+                // Kinds sit at rows 1 to 6 (codes 0 to 5); the three toggles at rows 9 to 11 (codes 6 to 8).
+                root.filter-toggled(i < 7 ? i - 1 : i - 3);
             }
         }
         dismissed => { root.close-menus(); }

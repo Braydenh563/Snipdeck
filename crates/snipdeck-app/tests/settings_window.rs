@@ -1614,7 +1614,7 @@ fn erasing_the_library_needs_exactly_the_word_delete() {
         assert_eq!(r.ui.get_toast_text(), "Your library was erased");
         assert_eq!(r.ui.get_toast_kind(), ToastKind::Success);
         // A new empty library with the starter board is running.
-        assert_eq!(board_names(r.ctl.borrow().store()), ["My snippets"]);
+        assert_eq!(board_names(r.ctl.borrow().store()), ["Default"]);
         assert_eq!(r.ctl.borrow().store().all_items().unwrap().len(), 0);
         // The backups and the stale licence file went; the settings and the logs stayed.
         assert_eq!(r.ui.get_backups().row_count(), 0);
@@ -1635,7 +1635,7 @@ fn erasing_the_library_needs_exactly_the_word_delete() {
         drop(r.binding);
         drop(r.ctl);
         let reopened = Store::open(r.dir.path()).expect("the data folder opens again");
-        assert_eq!(board_names(&reopened), ["My snippets"]);
+        assert_eq!(board_names(&reopened), ["Default"]);
     });
 }
 
@@ -1714,7 +1714,7 @@ fn the_erase_button_stays_off_until_the_word_is_typed() {
             .set_accessible_value("DELETE");
         element(&r.ui, "Erase everything", AccessibleRole::Button)
             .invoke_accessible_default_action();
-        assert_eq!(board_names(r.ctl.borrow().store()), ["My snippets"]);
+        assert_eq!(board_names(r.ctl.borrow().store()), ["Default"]);
         assert!(
             !r.ui.get_erase_open(),
             "the question closes after the erase"

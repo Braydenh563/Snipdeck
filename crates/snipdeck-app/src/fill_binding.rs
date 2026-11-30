@@ -19,7 +19,7 @@ use snipdeck_ui as ui;
 use crate::{
     accent::Accent,
     binding::{index, model, redraw_all, register_redraw},
-    controller::{Controller, FillView, HelpTopic, Library, View},
+    controller::{Controller, FillView, HelpTopic, Library, SideView},
     fill::{Field, FieldKind, Missing},
     frame::Rect,
     host::ClipboardText,
@@ -77,7 +77,7 @@ where
         let (view, copies) = {
             let ctl = self.controller.borrow();
             let copies = ctl.fill().is_some_and(|f| f.mode() == UseMode::Copy);
-            (ctl.view(), copies)
+            (ctl.side_view(), copies)
         };
         if let Some(fill) = &view.fill {
             self.draw(&view, fill, copies);
@@ -87,7 +87,7 @@ where
         }
     }
 
-    fn draw(self: &Rc<Self>, view: &View, fill: &FillView, copies: bool) {
+    fn draw(self: &Rc<Self>, view: &SideView, fill: &FillView, copies: bool) {
         let made = self.shell.ensure(ui::TemplateFillWindow::new);
         let (window, created) = match made {
             Ok(made) => made,
@@ -369,7 +369,7 @@ fn set_calendar(words: &ui::CalendarWords<'_>, calendar: &crate::controller::Cal
 fn render(
     window: &ui::TemplateFillWindow,
     previous: Option<&Shown>,
-    view: &View,
+    view: &SideView,
     fill: &FillView,
     copies: bool,
 ) {
