@@ -235,8 +235,18 @@ impl DoctorHost for WorkerDoctor {
     }
 
     fn backup_dates(&self) -> Result<Vec<Date>, String> {
+        let id = self
+            .store()
+            .ok()
+            .and_then(snipdeck_store::Store::library_id);
         backup::list_backups(&self.backup_dir)
-            .map(|files| files.into_iter().map(|f| f.date).collect())
+            .map(|files| {
+                files
+                    .into_iter()
+                    .filter(|f| !f.is_foreign_to(id.as_deref()))
+                    .map(|f| f.date)
+                    .collect()
+            })
             .map_err(|e| e.to_string())
     }
 
@@ -665,9 +675,10 @@ where
         let (Some(dir), Some(_)) = (self.data_dir.clone(), self.window.upgrade()) else {
             return;
         };
+        let id = self.controller.borrow().library_id();
         let newest = backup::list_backups(&self.controller.borrow().settings().backup_folder(&dir))
             .ok()
-            .and_then(|found| found.into_iter().next());
+            .and_then(|found| found.into_iter().find(|f| !f.is_foreign_to(id.as_deref())));
         let Some(file) = newest else {
             self.danger_toast(ToastMessage::RestoreFailed(crate::failure::Cause::Other));
             return;

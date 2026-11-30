@@ -1425,7 +1425,11 @@ where
     fn refresh_backups(&self) {
         let folder = self.backup_folder();
         let found = if self.data_dir.is_some() {
-            backup::list_backups(&folder).unwrap_or_default()
+            // Another library's backups in a shared folder are not this library's to list.
+            let id = self.controller.borrow().library_id();
+            let mut all = backup::list_backups(&folder).unwrap_or_default();
+            all.retain(|f| !f.is_foreign_to(id.as_deref()));
+            all
         } else {
             Vec::new()
         };
