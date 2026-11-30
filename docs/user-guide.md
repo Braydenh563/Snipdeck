@@ -10,7 +10,7 @@ This guide says what the app is built to do.
 
 - A **board** is a workspace, such as "Work" or "Personal". There is no limit on boards.
 - A **list** is a group of items in a board, such as "Email replies". Lists show as tabs in the Panel. A new
-  library starts with a board called "My snippets", a list called "Snippets" and a short **Getting started**
+  library starts with a board called "Default", a list called "Snippets" and a short **Getting started**
   list. Its four cards show how to paste, copy, try a template and open the menu. Delete the list when you
   no longer need it.
 - An **item** is one thing to paste: text, code, a link, a template, an image or a file.
