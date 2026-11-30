@@ -2,6 +2,7 @@
 Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
+- blind1 M14: keep undo of Duplicate/create as move-to-Trash (keeps redo). Owner wants all fixed; this is the fix-free outcome because removing outright drops redo.
 - 2026-11-29 (owner: "reduce excess gates and testing, only when necessary"): check by what the diff touches. No Rust/Slint change (CI yaml, docs, scripts) -> no cargo; validate yaml/codemap only, CI is the check. Rust/Slint change -> `gate.sh --changed` once before push (not per commit); `--full` never locally, CI runs it. A worker reruns only the tests that failed, not the suite. Goldens: run only the golden test files touched.
 - 2026-11-29: Owner: "work from the compassionate pascal branch and merge everything into pr5. I just dont want you to merge pr5 into main unless I say". Hub merges finished PRs into claude/compassionate-pascal-pod8ux (gate green first) and works on that branch; PR #5 into main only on the owner's word.
 - 2026-11-29: Owner: "stop working in ecstatic clarke and instead work with compassionate pascal as the main branch where everything goes". Hub works on claude/compassionate-pascal-pod8ux directly; ecstatic-clarke retired (fast-forwarded in at 798643f).
