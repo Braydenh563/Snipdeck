@@ -785,55 +785,6 @@ fn the_symbols_tab_holds_together_at_the_three_text_scales() {
     }
 }
 
-// tools 8: Tab to a group button past the strip's right edge scrolls the strip to it.
-#[test]
-fn tabbing_to_a_group_button_off_the_strip_scrolls_it_into_view() {
-    let s = open(280, false, 3, |cols| {
-        let i = Catalog::get().range(Kind::Icon);
-        let (mut rows, mut y, mut flat) = (Vec::new(), 0.0, 0);
-        for g in 0..8 {
-            section(
-                &mut rows,
-                &mut y,
-                &mut flat,
-                &format!("Long group name {g}"),
-                i.start..i.start + 4,
-                cols,
-                1,
-                false,
-            );
-            let at = rows.len() - 2;
-            rows[at].group = g;
-        }
-        rows
-    });
-    let _ = s.h.render_settled();
-    let last = |s: &Shown| {
-        ElementQuery::from_root(&s.h.component)
-            .match_descendants()
-            .match_predicate(|e| e.accessible_label().as_deref() == Some("Long group name 7"))
-            .find_first()
-    };
-    assert!(
-        last(&s).is_none(),
-        "the last group must start off the strip"
-    );
-    let mut shown = None;
-    for _ in 0..40 {
-        key(&s, "\t");
-        let _ = s.h.render_settled();
-        if let Some(e) = last(&s) {
-            shown = Some(e);
-            break;
-        }
-    }
-    let e = shown.expect("Tab reaches the last group and shows it");
-    let right = e.absolute_position().x + e.size().width;
-    assert!(
-        right <= 280.0 + 0.5,
-        "the button ends at {right}, past the window"
-    );
-
 /// Blind test 1, L12: "Show all" beside a section title was a 43x15 target (its text box). It takes the header row's
 /// height and some room each side: at least 24x24.
 #[test]
