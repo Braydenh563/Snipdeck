@@ -52,8 +52,8 @@ msgstr "ショートカットまたはトレイから表示したパネルは、
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "ボードはリストの集まりで、仕事の区分ごとに 1 つずつ作ります。リストにはスニペットが入ります。"
 
-msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies."
-msgstr "パネルのスニペットをクリックすると、直前に使っていたアプリに貼り付けます。貼り付け先がなければコピーします。ダブルクリックを選ぶと、1回のクリックは選択だけになり、2回で使います。「貼り付けのみ」では、貼り付け先のアプリがないときのクリックは選択だけになります。Shift+クリックは常にコピーします。"
+msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies. In Recent, a click uses the copy and a double click saves it as an item."
+msgstr "パネルのスニペットをクリックすると、直前に使っていたアプリに貼り付けます。貼り付け先がなければコピーします。ダブルクリックを選ぶと、1回のクリックは選択だけになり、2回で使います。「貼り付けのみ」では、貼り付け先のアプリがないときのクリックは選択だけになります。Shift+クリックは常にコピーします。「最近」では、クリックでそのコピーを使い、ダブルクリックでスニペットとして保存します。"
 
 msgid "A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several."
 msgstr "クリックでスニペットを選択し、ダブルクリックで使います。シングルクリックを選ぶと、1回のクリックで使えます。Shift+クリックと Ctrl+クリックでは引き続き複数選択できます。"

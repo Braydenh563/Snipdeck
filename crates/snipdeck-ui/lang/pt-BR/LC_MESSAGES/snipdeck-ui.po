@@ -52,8 +52,8 @@ msgstr "Um Painel exibido por um atalho ou pela bandeja é ocultado depois de co
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Um quadro é um conjunto de listas, uma para cada parte do seu trabalho. Uma lista guarda seus trechos."
 
-msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies."
-msgstr "Um clique em um trecho do Painel o cola no app em que você estava ou o copia se não houver nenhum. Com clique duplo, um clique só seleciona e dois cliques o usam. Com “só colar”, um clique sem app para colar só seleciona. Shift+clique sempre copia."
+msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies. In Recent, a click uses the copy and a double click saves it as an item."
+msgstr "Um clique em um trecho do Painel o cola no app em que você estava ou o copia se não houver nenhum. Com clique duplo, um clique só seleciona e dois cliques o usam. Com “só colar”, um clique sem app para colar só seleciona. Shift+clique sempre copia. Em Recentes, um clique usa a cópia e um clique duplo a salva como trecho."
 
 msgid "A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several."
 msgstr "Um clique seleciona um trecho e um clique duplo o usa. Escolha clique simples para usá-lo com um clique. Shift+clique e Ctrl+clique continuam selecionando vários."

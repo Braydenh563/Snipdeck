@@ -1935,6 +1935,18 @@ ui_tests! {
         let _ = find(&ui, "putty.exe is already in the list.", AccessibleRole::Text);
     }
 
+    // recent 10: a Recent row ignores the Panel click setting (a click uses the copy, a double click saves it), and the
+    // setting says so rather than leaving the user to find out.
+    fn the_click_setting_says_how_a_recent_row_answers() {
+        let (ui, _log) = settings();
+        let row = find(&ui, "Clicking an item", AccessibleRole::Groupbox);
+        let text = row.accessible_description().unwrap_or_default();
+        assert!(
+            text.contains("In Recent, a click uses the copy and a double click saves it as an item."),
+            "{text}"
+        );
+    }
+
     // recent 11: each kind of backup is one whole translated sentence, not an adjective dropped into one.
     fn a_backup_row_names_its_kind_in_one_translated_sentence() {
         struct English;

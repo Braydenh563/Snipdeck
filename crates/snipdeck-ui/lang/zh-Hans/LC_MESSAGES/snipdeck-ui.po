@@ -52,8 +52,8 @@ msgstr "通过快捷键或托盘显示的面板会在粘贴或复制后隐藏。
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "看板是一组列表，每个列表对应工作的一个部分。列表中存放你的片段。"
 
-msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies."
-msgstr "单击面板中的片段会将其粘贴到你之前所在的应用，没有应用时则复制。选择双击后，单击只选中，双击才使用。选择“仅粘贴”后，没有可粘贴的应用时单击只选中。Shift+单击始终复制。"
+msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies. In Recent, a click uses the copy and a double click saves it as an item."
+msgstr "单击面板中的片段会将其粘贴到你之前所在的应用，没有应用时则复制。选择双击后，单击只选中，双击才使用。选择“仅粘贴”后，没有可粘贴的应用时单击只选中。Shift+单击始终复制。在“最近”中，单击使用这份复制内容，双击将其保存为片段。"
 
 msgid "A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several."
 msgstr "单击选中片段，双击使用。选择单击可一次单击即使用。Shift+单击和 Ctrl+单击仍可多选。"
