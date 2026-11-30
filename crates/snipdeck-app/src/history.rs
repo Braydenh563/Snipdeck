@@ -157,6 +157,65 @@ impl Record {
     }
 }
 
+/// An item as it was when it was made, whole: what Redo needs to make it again, with the same id,
+/// after Undo erased it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MadeItem {
+    /// The item's fields (its tags are the ones still stored when it is made again).
+    pub item: Item,
+    /// Its formats; the bytes of those held as blobs are in `blobs`.
+    pub formats: snipdeck_core::Formats,
+    /// The bytes of every blob the formats refer to.
+    pub blobs: Vec<Vec<u8>>,
+    /// Its trigger, if it has one.
+    pub trigger: Option<Trigger>,
+    /// Where it sat in its list.
+    pub at: Placement<ItemId>,
+    /// The group it was in.
+    pub group: Option<Membership>,
+}
+
+/// A list as it was when it was made, with its items.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MadeList {
+    /// The list.
+    pub list: List,
+    /// Where it sat on its board.
+    pub at: Placement<ListId>,
+    /// Its items, top to bottom.
+    pub items: Vec<MadeItem>,
+}
+
+/// Something that was made, kept whole so that Redo can make it again.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Made {
+    /// An item.
+    Item(Box<MadeItem>),
+    /// A list with its items.
+    List(Box<MadeList>),
+    /// A board with its lists.
+    Board {
+        /// The board.
+        board: Board,
+        /// Where it sat among the boards.
+        at: Placement<BoardId>,
+        /// Its lists, left to right.
+        lists: Vec<MadeList>,
+    },
+}
+
+impl Made {
+    /// What this is, as the Trash names it.
+    #[must_use]
+    pub fn target(&self) -> Trashable {
+        match self {
+            Self::Item(i) => Trashable::Item(i.item.id),
+            Self::List(l) => Trashable::List(l.list.id),
+            Self::Board { board, .. } => Trashable::Board(board.id),
+        }
+    }
+}
+
 /// One reversible change to the library.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Change {
@@ -165,11 +224,14 @@ pub enum Change {
     /// These are (or become) live again (brought back from the Trash).
     Restore(Vec<Trashable>),
     /// These were just made (a new item, a duplicate, an import). Undoing it is
-    /// [`Change::Erase`]: they are removed outright, not left in the Trash.
+    /// [`Change::Erase`]: they are removed outright, not left in the Trash. Undo keeps them whole
+    /// as [`Change::Recreate`], which is what Redo applies.
     Create(Vec<Trashable>),
     /// These are removed outright, with no Trash entry left. Only the inverse of
-    /// [`Change::Create`]: what it erased cannot come back, so such a step is never redone.
+    /// [`Change::Create`] and [`Change::Recreate`].
     Erase(Vec<Trashable>),
+    /// These were made, then erased by Undo; Redo makes them again, the same ids and content.
+    Recreate(Vec<Made>),
     /// An item's fields went from `before` to `after`.
     Update {
         /// The state undo returns to.
@@ -333,6 +395,7 @@ impl Change {
             Self::Restore(t) => Self::Trash(t.clone()),
             Self::Create(t) => Self::Erase(t.clone()),
             Self::Erase(t) => Self::Create(t.clone()),
+            Self::Recreate(made) => Self::Erase(made.iter().map(Made::target).collect()),
             Self::Update { before, after } => Self::Update {
                 before: after.clone(),
                 after: before.clone(),
@@ -469,6 +532,14 @@ impl Change {
                     }
                 }
             }
+            // Made again from what it holds: only the names matter, not that they are stored.
+            Self::Recreate(made) => {
+                for target in made.iter().map(Made::target) {
+                    if let Trashable::Item(id) = target {
+                        out.items.push(id);
+                    }
+                }
+            }
             Self::Update { before, after } => {
                 out.items.extend([before.item.id, after.item.id]);
             }
@@ -548,8 +619,7 @@ impl Step {
         !self.changes.is_empty() && self.changes.iter().all(|c| matches!(c, Change::Barrier(_)))
     }
 
-    /// A creation: every change makes something new, so taking it back removes it outright and
-    /// there is nothing to redo.
+    /// A creation: every change makes something new, so taking it back removes it outright.
     #[must_use]
     pub fn is_creation(&self) -> bool {
         !self.changes.is_empty() && self.changes.iter().all(|c| matches!(c, Change::Create(_)))
@@ -693,15 +763,35 @@ impl History {
     }
 
     /// Step `id` was undone: it moves to the redo stack (a step that cannot be redone, an edit
-    /// of a sensitive item or a creation that was erased, is forgotten).
-    pub fn undone(&mut self, id: u64) {
+    /// of a sensitive item, is forgotten). A creation is redone from `made`, what it made as it
+    /// was when Undo erased it; with `None` (too big, or secret) it is forgotten too.
+    pub fn undone(&mut self, id: u64, made: Option<Vec<Made>>) {
         if let Some(at) = self.undo.iter().position(|s| s.id == id)
-            && let Some(step) = self.undo.remove(at)
+            && let Some(mut step) = self.undo.remove(at)
             && !step.is_barrier()
-            && !step.is_creation()
         {
+            if step.is_creation() {
+                let Some(made) = made.filter(|m| !m.is_empty()) else {
+                    return;
+                };
+                step.changes = vec![Change::Recreate(made)];
+            }
             self.redo.push(step);
         }
+    }
+
+    /// What the steps waiting in Redo will make again: not in the library until then.
+    #[must_use]
+    pub fn made_by_redo(&self) -> Vec<Trashable> {
+        self.redo
+            .iter()
+            .flat_map(|s| &s.changes)
+            .filter_map(|c| match c {
+                Change::Recreate(made) => Some(made.iter().map(Made::target)),
+                _ => None,
+            })
+            .flatten()
+            .collect()
     }
 
     /// Step `id` can never be undone: forget it.
@@ -781,7 +871,7 @@ mod tests {
         assert_eq!(h.next_undo(), Some(Action::Delete));
         let step = h.peek_undo(None).unwrap().id;
         assert_eq!(h.next_undo(), Some(Action::Delete), "peeking takes nothing");
-        h.undone(step);
+        h.undone(step, None);
         assert_eq!(h.next_undo(), Some(Action::Add));
         assert_eq!(h.next_redo(), Some(Action::Delete));
         assert!(h.peek_redo().is_some());
@@ -795,7 +885,7 @@ mod tests {
         let mut h = History::new();
         h.record(Action::Add, trash(1));
         let step = h.peek_undo(None).unwrap().id;
-        h.undone(step);
+        h.undone(step, None);
         assert!(h.next_redo().is_some());
         h.record(Action::Edit, trash(1));
         assert_eq!(h.next_redo(), None);
@@ -848,7 +938,7 @@ mod tests {
         // The two steps touch different items, so the older one can be taken by its id.
         let step = h.peek_undo(Some(first)).unwrap();
         assert_eq!(step.action, Action::Delete);
-        h.undone(first);
+        h.undone(first, None);
         assert_eq!(h.next_undo(), Some(Action::Pin));
         assert!(h.peek_undo(Some(first)).is_none());
     }
@@ -883,7 +973,7 @@ mod tests {
             .record(Action::Edit, vec![Change::Barrier(ItemId::generate())])
             .unwrap();
         assert!(h.peek_undo(None).unwrap().is_barrier());
-        h.undone(barrier);
+        h.undone(barrier, None);
         assert_eq!(h.next_redo(), None, "it cannot be redone");
         assert_eq!(h.next_undo(), Some(Action::Pin), "the older step is next");
     }

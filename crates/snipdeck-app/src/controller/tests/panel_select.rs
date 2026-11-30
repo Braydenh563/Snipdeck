@@ -486,29 +486,40 @@ fn paste_create_adds_to_the_shown_list_with_undo_and_edit() {
     let id = view.rows[0].id;
     assert_eq!(w.ctl.toast_edit(), [Effect::EditItem(id)]);
 
-    // Undo removes the item outright (not into the Trash) and leaves no step behind, undo or redo.
+    // Undo removes the item outright (not into the Trash) and Redo makes it again.
     let mut w = pasting("a fresh note");
     w.ctl.paste_create(Origin::Panel);
     w.ctl.toast_action();
     assert_eq!(w.ctl.view().rows.len(), 4);
     assert!(w.ctl.history_view().undo.is_none(), "exactly one step");
-    assert!(
-        w.ctl.history_view().redo.is_none(),
-        "an undone creation is gone, not redoable"
-    );
+    assert!(w.ctl.history_view().redo.is_some());
 }
 
 #[test]
-fn undoing_a_creation_after_an_edit_leaves_no_redo_of_the_edit() {
+fn redoing_a_creation_and_the_edit_after_it_brings_both_back() {
     let mut w = pasting("a fresh note");
     w.ctl.paste_create(Origin::Panel);
     let id = w.ctl.view().rows[0].id;
     w.ctl.set_item_pinned(id, true);
-    // Undo the pin, then the creation: the pin cannot come back on an item that is gone.
+    let count = w.ctl.view().rows.len();
     w.ctl.undo();
     w.ctl.undo();
-    assert_eq!(w.ctl.view().rows.len(), 4, "the item is gone");
-    assert!(w.ctl.history_view().redo.is_none(), "nothing to redo");
+    assert_eq!(w.ctl.view().rows.len(), count - 1, "the item is gone");
+    w.ctl.redo();
+    w.ctl.redo();
+    let rows = w.ctl.view().rows;
+    assert_eq!(rows.len(), count, "the item is back");
+    assert_eq!(rows[0].id, id, "the same item");
+    assert!(
+        w.ctl.store().item(id).expect("item").pinned,
+        "with the edit"
+    );
+    assert_eq!(
+        w.ctl.view().toast.expect("a toast").kind,
+        ToastKind::Neutral,
+        "no error toast"
+    );
+    assert_eq!(w.ctl.history_view().redo, None);
 }
 
 #[test]

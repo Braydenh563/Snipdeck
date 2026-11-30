@@ -422,7 +422,7 @@ fn emptying_the_trash_keeps_the_steps_that_do_not_need_it() {
 // ---- Blind-2 H10: undoing a creation removes the copies outright ---------------------------
 
 #[test]
-fn undoing_an_add_removes_it_outright_and_it_cannot_be_redone() {
+fn undoing_an_add_removes_it_outright_and_redo_makes_it_again() {
     let mut ctl = rig();
     let id = save_new(&mut ctl, "Secret pasted by mistake", "hunter2");
     ctl.undo();
@@ -432,9 +432,16 @@ fn undoing_an_add_removes_it_outright_and_it_cannot_be_redone() {
         "nothing is left in the Trash"
     );
     assert!(ctl.store().item(id).is_err());
-    // The add is gone for good: Redo cannot bring it back.
-    assert_eq!(ctl.history_view().redo, None);
     assert!(!ctl.view().toast.expect("a toast").undo);
+    // Redo makes the same item again, and Undo again leaves nothing in the Trash.
+    assert_eq!(ctl.history_view().redo, Some(Action::Add));
+    ctl.redo();
+    assert_eq!(ctl.main_screen().counts.trash, 0);
+    let item = ctl.store().item(id).expect("the same item is back");
+    assert_eq!(item.title, "Secret pasted by mistake");
+    ctl.undo();
+    assert_eq!(ctl.main_screen().counts.trash, 0);
+    assert!(ctl.store().item(id).is_err());
 }
 
 #[test]

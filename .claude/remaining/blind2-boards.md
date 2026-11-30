@@ -3,7 +3,7 @@
 ## Done
 - H2 (tag typed in New tag): committed on Save, Add button, "New tag..." opens expanded and focused.
 
-- H10: undo of a creation (add, paste, Ctrl+D, backup restore) erases outright and is not redoable (Change::Create/Erase); the Delete forever toast offer is removed; the delete-list dialog names the list that keeps the items (restore from Trash still returns the list empty, by design now named).
+- H10: undo of a creation (add, paste, Ctrl+D, backup restore) erases outright and is not redoable (Change::Create/Erase); Undo keeps what it erased whole (Change::Recreate) so Redo makes it again with the same ids; the Delete forever toast offer is removed; the delete-list dialog names the list that keeps the items (restore from Trash still returns the list empty, by design now named).
 - M12: one list name per board (NameError::ListTaken).
 
 ## Next
@@ -24,7 +24,7 @@ M19, L8, L11, L14, i18n extract/translate/check, codemap, lib tests for Change::
 
 ## M19 done
 PanelModel::refresh keeps the selection on its item (not its row number) when a sort or edit moves it; test a_refresh_keeps_the_selection_on_the_same_item_when_the_sort_moves_it. The scroll offset was already kept (models refresh in place). Tester-only report, original jump not reproduced; unverified in the running app.
-Also: panel_select test paste_create... now expects no redo after undoing a creation (H10 behaviour).
+Also: panel_select test paste_create... expects redo after undoing a creation (restored).
 
 ## L11 done
 Details pane leaves out "Formats: Text" when plain text is the only format (test the_detail_pane_names_formats_only_when_there_is_more_than_plain_text). Settings text no longer says "pinned Panel" / "the pin": it says "kept open" / "Keep Panel open", so "pin" means only an item. The Panel header button keeps the pushpin icon (icon unchanged, unverified visually).
@@ -39,3 +39,6 @@ i18n: 5 new/changed strings translated in 6 locales; check --strict passes. CODE
 ## Not done
 L8 (split-button New, Main beside Panel, double-click setting): not started.
 Goldens are NOT blessed: the owner decides (board-manager x3, deck-parts x2, item-editor x3).
+
+## Redo of a creation fixed
+Undo of a creation erases outright and keeps a snapshot (items, blob bytes up to 16 MiB, trigger, tags, spot, group; lists and boards with their items). A creation with a sensitive item or too many bytes is forgotten at Undo (no redo), as before. b8fee32 pruning removed.
