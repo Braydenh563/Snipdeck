@@ -12,8 +12,9 @@ Branch claude/blind1-boards (base claude/compassionate-pascal-pod8ux).
 - M18: an item/list trashed before its parent keeps its own Trash entry (store ENTRIES rule).
 
 - M17: test guards that Ctrl+K Symbols/Colours show the Panel and ask the host to activate it. Off Windows the host's activate and raise do nothing (placement.rs NoHost, native_window raise_window), which is what the Linux tester saw. Windows-unverified: owner to check that the Panel comes in front of Main.
+- L4: the Panel's + tab opens the list editor with a numbered name (the Main path's); Save adds the list and shows it in the Panel.
 
 ## Next
-M17, L4, L17 rest (Help wording, palette commands), Tags "+", Lists gear / Manage lists.
+L17 rest (Help wording, palette commands), Tags "+", Lists gear / Manage lists.
 
 ## Blocked

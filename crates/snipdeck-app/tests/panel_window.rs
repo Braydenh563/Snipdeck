@@ -310,11 +310,16 @@ fn a_first_run_on_an_empty_library_has_a_board_and_working_controls() {
         click(r.window(), &r.button("Save from clipboard"));
         assert_eq!(r.titles(), ["Copied earlier"]);
 
-        // The + tab adds a list and shows it.
+        // The + tab asks for the new list's name (blind-1 L4); saving adds it and shows it.
         click(r.window(), &r.button("Add list"));
+        assert_eq!(*r.effects.borrow(), [Effect::OpenListEditor]);
+        assert_eq!(r.ui.get_tabs().row_count(), 1, "nothing added before Save");
+        r.ctl
+            .borrow_mut()
+            .main_editor_save("Phrases", None, None, snipdeck_core::Sort::MANUAL);
+        r.binding.redraw();
         assert_eq!(r.ui.get_tabs().row_count(), 2);
         assert_eq!(r.ui.get_current_tab(), 1);
-        assert_eq!(*r.effects.borrow(), []);
     });
 }
 

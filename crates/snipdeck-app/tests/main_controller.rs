@@ -844,6 +844,29 @@ fn a_new_list_opens_the_editor_and_saving_adds_and_opens_it() {
 }
 
 #[test]
+fn the_panels_plus_tab_asks_for_a_name_and_shows_the_new_list() {
+    // Blind-1 L4: "+" made a list called "New list" without asking for a name.
+    let mut ctl = seeded();
+    assert_eq!(
+        ctl.panel_new_list(),
+        [Effect::OpenListEditor],
+        "the editor's window opens over the Panel"
+    );
+    let editor = ctl.main_screen().editor.expect("the name editor opens");
+    assert!(editor.is_new);
+    assert_eq!(editor.name, "New list 1");
+    assert_eq!(ctl.view().tabs.len(), 3, "nothing is added before Save");
+    ctl.main_editor_save("Phrases", None, None, Sort::MANUAL);
+    let view = ctl.view();
+    assert_eq!(view.tabs.len(), 4);
+    assert_eq!(
+        view.tabs[view.current_tab].name, "Phrases",
+        "the Panel shows the new list"
+    );
+    assert_eq!(message(&ctl.main_screen()), ToastMessage::ListSaved);
+}
+
+#[test]
 fn a_cancelled_editor_changes_nothing() {
     let mut ctl = seeded();
     ctl.main_new_list();

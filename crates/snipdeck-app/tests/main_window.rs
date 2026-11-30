@@ -557,8 +557,9 @@ fn the_panel_and_the_main_window_share_one_toast_and_one_timer() {
         assert_eq!(panel.get_toast_phase(), snipdeck_ui::ToastPhase::Exit);
 
         // A change made in the Panel shows in the Main window too.
-        panel.invoke_add_list_requested();
-        assert_eq!(ui.get_lists().row_count(), 4);
+        panel.invoke_list_menu_requested(0);
+        panel.invoke_list_menu_activated(1);
+        assert_eq!(ui.get_lists().row_count(), 2);
     });
 }
 

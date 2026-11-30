@@ -1233,7 +1233,7 @@ where
         wire_effects!(on_board_menu_activated, |ctl, i| ctl.choose_board(index(i)));
         wire!(on_board_menu_dismissed, |ctl| ctl.close_board_menu());
         wire!(on_pin_toggled, |ctl, on| ctl.choose_on_top(on));
-        wire!(on_add_list_requested, |ctl| ctl.add_list());
+        wire_effects!(on_add_list_requested, |ctl| ctl.panel_new_list());
         wire!(on_add_from_clipboard, |ctl| ctl.quick_capture());
         wire!(on_row_picked, |ctl, i, shift, ctrl| ctl.panel_mark(
             index(i),
