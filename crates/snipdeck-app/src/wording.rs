@@ -321,6 +321,9 @@ where
         ToastMessage::FileMoved => t.invoke_file_moved(),
         ToastMessage::FilesTooLarge => t.invoke_files_too_large(),
         ToastMessage::TooManyFiles => t.invoke_too_many_files(),
+        ToastMessage::NameTooLong { max } => {
+            t.invoke_name_too_long(i32::try_from(*max).unwrap_or(i32::MAX))
+        }
         ToastMessage::DropTo { list } => t.invoke_drop_to(list.into()),
         ToastMessage::LooksSecret => t.invoke_looks_secret(),
         ToastMessage::PasteNotAddedEditorOpen => t.invoke_paste_not_added_editor_open(),

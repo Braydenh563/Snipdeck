@@ -414,3 +414,24 @@ mod after_the_eyedropper {
         );
     }
 }
+
+#[test]
+fn a_new_panel_width_resizes_the_panel_at_once() {
+    let mut w = opening_at(PanelOpenAt::Last);
+    w.ctl.show();
+    assert_eq!(w.ctl.take_pending(), Vec::new());
+    w.ctl.update_settings(|s| s.panel_width = 400);
+    assert_eq!(
+        w.ctl.take_pending(),
+        [Effect::PlaceWindow(Rect { w: 400, ..FLOATING })]
+    );
+    // The same width again changes nothing, and the stored frame keeps the new width.
+    w.ctl.update_settings(|s| s.panel_width = 400);
+    assert_eq!(w.ctl.take_pending(), Vec::new());
+    w.ctl.hide();
+    w.ctl.show();
+    assert_eq!(
+        w.ctl.restore_frame(&display()),
+        [Effect::PlaceWindow(Rect { w: 400, ..FLOATING })]
+    );
+}

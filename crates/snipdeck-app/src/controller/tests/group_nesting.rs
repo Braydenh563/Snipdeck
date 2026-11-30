@@ -305,3 +305,16 @@ fn moving_the_inner_group_to_another_list_makes_it_a_top_level_group_there() {
         .expect("Inner came along");
     assert_eq!(inner.2, 0, "its parent stayed behind");
 }
+
+#[test]
+fn a_group_name_over_the_limit_says_so_and_keeps_the_old_name() {
+    let mut w = open_replies();
+    nested(&mut w);
+    let before = titles(&mut w);
+    w.ctl.main_group_rename(0, &"x".repeat(315));
+    assert_eq!(titles(&mut w), before);
+    assert_eq!(
+        w.ctl.main_screen().toast.map(|t| t.message),
+        Some(ToastMessage::NameTooLong { max: 100 })
+    );
+}

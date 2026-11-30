@@ -374,3 +374,19 @@ fn layout_setting_reaches_panel() {
         (crate::settings::PanelLayout::Cards, true, true)
     );
 }
+
+#[test]
+fn the_panel_opens_on_the_list_it_was_left_on() {
+    let mut w = world();
+    let first = w.ctl.model.list().map(|l| l.id);
+    assert_ne!(first, Some(w.links_list));
+    w.ctl.select_tab(1);
+    assert_eq!(w.ctl.model.list().map(|l| l.id), Some(w.links_list));
+    // The pick is remembered, and a start reads it back (a list that is gone gives the first).
+    let saved = w.ctl.settings().panel_list.clone();
+    assert_eq!(saved, w.links_list.to_string());
+    let (board, list) = super::super::start_view(&w.ctl.store, &saved);
+    assert_eq!(list, Some(w.links_list));
+    assert_eq!(board, w.ctl.model.board());
+    assert_eq!(super::super::start_view(&w.ctl.store, "gone"), (None, None));
+}

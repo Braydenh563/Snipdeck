@@ -113,6 +113,9 @@ export global ToastTexts {
     pure public function too-many-files() -> string {
         return @tr("That is too many files to add at once");
     }
+    pure public function name-too-long(max: int) -> string {
+        return @tr("Names can have at most {} characters", max);
+    }
     pure public function drop-to(list: string) -> string {
         return @tr("Drop to add to {}", list);
     }
@@ -226,7 +229,7 @@ export global ToastTexts {
     }
     pure public function library-set-aside(folder: string, backup: bool) -> string {
         if backup {
-            return @tr("Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Rebuild from backup restores your newest backup.", folder);
+            return @tr("Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup.", folder);
         }
         return @tr("Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet.", folder);
     }

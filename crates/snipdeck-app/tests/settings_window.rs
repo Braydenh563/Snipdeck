@@ -85,6 +85,8 @@ struct FakeHost {
     urls: RefCell<Vec<String>>,
     /// Opening a link fails (no browser).
     url_fails: Cell<bool>,
+    /// The file manager cannot be opened (a folder open fails).
+    folder_fails: Cell<bool>,
     documents: RefCell<Option<PathBuf>>,
     /// Pretends to be the Store build.
     packaged: Cell<bool>,
@@ -130,6 +132,9 @@ impl SettingsHost for FakeHost {
 
     fn open_folder(&self, folder: &Path) -> Result<(), String> {
         self.opened.borrow_mut().push(folder.to_owned());
+        if self.folder_fails.get() {
+            return Err("no file manager".into());
+        }
         Ok(())
     }
 
@@ -1452,6 +1457,19 @@ fn other_builds_keep_the_backup_in_the_data_folder_only() {
         let r = rig();
         r.ui.invoke_backup_now_requested();
         assert!(!r.dir.path().join("Documents").exists());
+    });
+}
+
+/// Blind test M5: a file that was written says so, even when the file manager cannot be opened.
+#[test]
+fn an_export_still_says_saved_when_the_folder_cannot_be_opened() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.host.folder_fails.set(true);
+        r.ui.invoke_export_requested();
+        let text = r.ui.get_toast_text().to_string();
+        assert!(text.starts_with("Saved Snipdeck-library-"), "{text}");
+        assert!(!text.contains("open the folder"), "{text}");
     });
 }
 
