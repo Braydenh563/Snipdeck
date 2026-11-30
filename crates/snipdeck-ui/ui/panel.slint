@@ -2781,7 +2781,6 @@ export component PanelWindow inherits Window {
                     }
 
                     if root.rows.length == 0 && !root.list-hidden && !(quick.expanded && !root.no-lists && !root.searching): EmptyState {
-                        quiet: true;
                         x: Space.s2;
                         width: parent.width - 2 * Space.s2;
                         height: parent.height;
@@ -2791,23 +2790,27 @@ export component PanelWindow inherits Window {
                         body: root.no-lists ? @tr("Lists hold your items.")
                             : root.searching ? @tr("Searched every board and list.")
                             : @tr("Copy something, then save it here.");
-                        action-text: root.no-lists ? @tr("New list") : root.searching ? @tr("Create “{}”", root.query) : @tr("Save from clipboard");
+                        action-text: root.no-lists ? @tr("New list") : root.searching ? @tr("Create “{}”", root.query) : @tr("New item");
+                        // No "+" on "New list": it would not fit the narrow Panel at a large text size.
+                        action-add: !root.no-lists;
                         caption: root.searching && !root.no-lists ? @tr("Adds a text item to {}", root.add-list-name) : "";
-                        secondary-text: root.no-lists ? "" : root.searching ? @tr("Clear search") : @tr("New item");
+                        secondary-text: root.no-lists ? "" : root.searching ? @tr("Clear search") : @tr("Save from clipboard");
+                        hint-keys: !root.no-lists && !root.searching ? ["Ctrl", "N"] : [];
+                        hint-label: @tr("Control N");
                         action => {
                             if (root.no-lists) {
                                 root.add-list-requested();
                             } else if (root.searching) {
                                 root.create-from-query();
                             } else {
-                                root.add-from-clipboard();
+                                root.quick-add-request += 1;
                             }
                         }
                         secondary => {
                             if (root.searching) {
                                 root.clear-query();
                             } else {
-                                root.quick-add-request += 1;
+                                root.add-from-clipboard();
                             }
                         }
                     }
