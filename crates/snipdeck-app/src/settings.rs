@@ -1099,10 +1099,9 @@ impl Default for Settings {
 }
 
 impl Settings {
-    /// The Settings page's sections that can be reset (by their `index` on the page); the Backups and
-    /// Support sections hold actions on the user's data, not preferences.
-    pub const RESETTABLE_SECTIONS: std::ops::Range<i32> = 0..7;
-
+    /// The Settings page's sections 0 to 6 can be reset; Backups and Support hold actions on the user's
+    /// data, not preferences.
+    ///
     /// Puts what section `section` of the Settings page shows back to a new install's values and leaves
     /// every other setting alone. Left out on purpose: "Start with Windows" (it registers with the system)
     /// and "Unlock with Windows Hello" (a security choice), which keep their own switches.
