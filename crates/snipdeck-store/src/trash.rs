@@ -8,8 +8,9 @@
 //!   a trashed list brings the list (and board) back. Records inside that were trashed on
 //!   their own stay in the trash. [`Store::restore_reporting`] also reports what it
 //!   revived.
-//! - `trashed` lists the records whose parent is not itself trashed: one entry per deletion
-//!   the user made.
+//! - `trashed` lists one entry per deletion the user made: a record whose parents are live, or
+//!   that was trashed on its own before a parent was (blind-1 M18: deleting a list must not hide
+//!   the items already in the Trash). What a parent's deletion hid is inside the parent's entry.
 //! - `purge` permanently deletes records trashed before the cutoff; for a list or board that
 //!   includes everything inside it, whatever the inner records' own timestamps.
 
@@ -30,11 +31,13 @@ const ENTRIES: &str = "
     UNION ALL
     SELECT 1, l.id, l.name, l.deleted_at, ''
       FROM lists l JOIN boards b ON b.id = l.board_id
-     WHERE l.deleted_at IS NOT NULL AND b.deleted_at IS NULL
+     WHERE l.deleted_at IS NOT NULL AND (b.deleted_at IS NULL OR l.deleted_at < b.deleted_at)
     UNION ALL
     SELECT 2, i.id, CASE WHEN i.title <> '' THEN i.title ELSE i.preview END, i.deleted_at, i.preview
       FROM items i JOIN lists l ON l.id = i.list_id JOIN boards b ON b.id = l.board_id
-     WHERE i.deleted_at IS NOT NULL AND l.deleted_at IS NULL AND b.deleted_at IS NULL";
+     WHERE i.deleted_at IS NOT NULL
+       AND (l.deleted_at IS NULL OR i.deleted_at < l.deleted_at)
+       AND (b.deleted_at IS NULL OR i.deleted_at < b.deleted_at)";
 
 pub(crate) fn trash(cx: &mut Ctx<'_>, target: Trashable, at: Timestamp) -> Result<()> {
     let at = nanos(at)?;

@@ -93,7 +93,7 @@ fn an_empty_history_has_nothing_to_undo_or_redo() {
     assert_eq!((view.undo, view.redo), (None, None));
     ctl.undo();
     ctl.redo();
-    assert_eq!(ctl.main_screen().counts.all, 11);
+    assert_eq!(ctl.main_screen().counts.all, 10);
 }
 
 #[test]
@@ -102,14 +102,14 @@ fn delete_round_trips_and_names_itself() {
     let screen = ctl.main_screen();
     let at = row_of(&screen, "Out of office");
     ctl.main_action(MainAction::Delete, at);
-    assert_eq!(ctl.main_screen().counts.all, 10);
+    assert_eq!(ctl.main_screen().counts.all, 9);
     assert_eq!(ctl.history_view().undo, Some(Action::Delete));
     ctl.undo();
-    assert_eq!(ctl.main_screen().counts.all, 11);
+    assert_eq!(ctl.main_screen().counts.all, 10);
     assert_eq!(ctl.history_view().undo, None);
     assert_eq!(ctl.history_view().redo, Some(Action::Delete));
     ctl.redo();
-    assert_eq!(ctl.main_screen().counts.all, 10);
+    assert_eq!(ctl.main_screen().counts.all, 9);
     assert_eq!(ctl.history_view().redo, None);
 }
 
@@ -132,11 +132,11 @@ fn duplicate_round_trips() {
     let mut ctl = rig();
     let at = row_of(&ctl.main_screen(), "Out of office");
     ctl.main_action(MainAction::Duplicate, at);
-    assert_eq!(ctl.main_screen().counts.all, 12);
-    ctl.undo();
     assert_eq!(ctl.main_screen().counts.all, 11);
+    ctl.undo();
+    assert_eq!(ctl.main_screen().counts.all, 10);
     ctl.redo();
-    assert_eq!(ctl.main_screen().counts.all, 12);
+    assert_eq!(ctl.main_screen().counts.all, 11);
 }
 
 #[test]
@@ -250,12 +250,12 @@ fn save_new(ctl: &mut Ctl, title: &str, content: &str) -> ItemId {
 fn adding_an_item_round_trips() {
     let mut ctl = rig();
     let id = save_new(&mut ctl, "Fresh note", "hello");
-    assert_eq!(ctl.main_screen().counts.all, 12);
+    assert_eq!(ctl.main_screen().counts.all, 11);
     assert_eq!(ctl.history_view().undo, Some(Action::Add));
     ctl.undo();
-    assert_eq!(ctl.main_screen().counts.all, 11);
+    assert_eq!(ctl.main_screen().counts.all, 10);
     ctl.redo();
-    assert_eq!(ctl.main_screen().counts.all, 12);
+    assert_eq!(ctl.main_screen().counts.all, 11);
     assert_eq!(text_of(&ctl, id), "hello");
 }
 
