@@ -2868,3 +2868,24 @@ fn every_placement_dock_commit_and_show_draws_the_panel_whole() {
         assert!(whole, "a show");
     });
 }
+
+/// Blind test 2, H3: Settings > Appearance > Text size 225 % grew Settings, but the Panel kept its size until a
+/// restart: it took the text size only when its own view changed. The next redraw gives it the new size.
+#[test]
+fn a_text_size_chosen_in_settings_reaches_the_panel_at_once() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.binding.redraw();
+        let look = r.ui.global::<snipdeck_ui::SystemLook<'_>>();
+        let before = look.get_text_scale();
+        snipdeck_app::text_scale::configure(snipdeck_app::settings::TextSize::P225);
+        r.binding.redraw();
+        let after = look.get_text_scale();
+        snipdeck_app::text_scale::configure(snipdeck_app::settings::TextSize::System);
+        r.binding.redraw();
+        assert!(
+            (after - 2.25).abs() < 1e-6,
+            "the Panel's text scale is {after} (was {before})"
+        );
+    });
+}

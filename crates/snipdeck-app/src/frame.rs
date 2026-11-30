@@ -620,6 +620,19 @@ pub fn open_size(wanted: (f32, f32), monitor: &Monitor) -> (f32, f32) {
     (w.max(1.0), h.max(1.0))
 }
 
+/// The logical height a shown window takes when its content now wants `wanted` (the item editor's More options
+/// opened or closed): `wanted` cut to the work area of `monitor`, except that a window asked to grow never ends
+/// smaller than it is. Blind test 2, H4: on a scaled screen "More options" took "Edit item" from 490 to 380.
+#[must_use]
+pub fn refit_height(current: f32, wanted: f32, monitor: Option<&Monitor>) -> f32 {
+    let fitted = monitor.map_or(wanted, |m| open_size((1.0, wanted), m).1);
+    if wanted > current {
+        fitted.max(current)
+    } else {
+        fitted
+    }
+}
+
 /// The air between a secondary window and the one it opens beside, in logical pixels.
 pub const WINDOW_GAP: f32 = 8.0;
 
@@ -783,6 +796,22 @@ mod tests {
         assert!((w - 640.0).abs() < 0.01, "{w}");
         assert!((h - (1040.0 / 1.5 - WINDOW_CHROME)).abs() < 0.01, "{h}");
         assert!(h < 760.0);
+    }
+
+    #[test]
+    fn a_window_asked_to_grow_never_ends_smaller() {
+        // Room for it: it grows to what it wants.
+        assert!((refit_height(490.0, 700.0, Some(&monitor(1.0))) - 700.0).abs() < 0.01);
+        // A short work area: it stops at the work area, or stays as it was when that is less.
+        let short = refit_height(490.0, 900.0, Some(&monitor(2.25)));
+        assert!((short - 490.0).abs() < 0.01, "{short}");
+        let mut tiny = monitor(2.0);
+        tiny.work_area = at(0, 0, 40, 20);
+        assert!((refit_height(490.0, 700.0, Some(&tiny)) - 490.0).abs() < 0.01);
+        // Asked to shrink (More options closed): it shrinks.
+        assert!((refit_height(700.0, 490.0, Some(&monitor(1.0))) - 490.0).abs() < 0.01);
+        // No monitor known: what it wants.
+        assert!((refit_height(490.0, 700.0, None) - 700.0).abs() < 0.01);
     }
 
     #[test]

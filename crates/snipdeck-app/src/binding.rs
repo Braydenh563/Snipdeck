@@ -725,6 +725,11 @@ where
         let view = self.controller.borrow().view();
         // A hidden Panel is not drawn: showing it draws (see `Effect::ShowPanel`).
         let visible = window.window().is_visible() || !self.been_shown.get();
+        // The text size is not part of the view: a size chosen in Settings reaches the Panel with the next redraw, not
+        // with its next change of view (blind test 2, H3: it waited for a restart).
+        if visible {
+            crate::text_scale::apply(&window.global::<ui::SystemLook<'_>>());
+        }
         // A view equal to the one shown draws nothing (one comparison instead of one per field).
         if visible && self.shown.borrow().as_ref() != Some(&view) {
             render(&window, self.shown.borrow().as_ref(), &view);
@@ -1815,7 +1820,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     if differs(&|p| p.dark == view.dark) {
         window.set_dark(view.dark);
     }
-    // Not behind `differs`: the text size is not part of the view.
+    // Not behind `differs`: the text size is not part of the view (`sync` also applies it on every redraw).
     crate::text_scale::apply(&window.global::<ui::SystemLook<'_>>());
     if differs(&|p| (p.dark, p.high_contrast) == (view.dark, view.high_contrast)) {
         crate::native_window::set_erase_colour(window.window(), window_colour(window, view));

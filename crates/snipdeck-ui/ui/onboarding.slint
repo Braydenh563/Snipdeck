@@ -398,9 +398,12 @@ export component OnboardingWindow inherits Window {
                             wrap: word-wrap;
                             accessible-role: none;
                         }
+                        // Equal halves (same stretch, no preferred width): each card took the width of its hint, 119 and 368 px (blind
+                        // test 2, L3).
                         HorizontalLayout {
                             spacing: Space.s3;
                             PanelChoice {
+                                preferred-width: 0px;
                                 label: @tr("Floating");
                                 hint: @tr("A small window you can drag anywhere.");
                                 docked: false;
@@ -408,6 +411,7 @@ export component OnboardingWindow inherits Window {
                                 chosen => { root.dock-edge-chosen(0); }
                             }
                             PanelChoice {
+                                preferred-width: 0px;
                                 label: @tr("Docked to the right");
                                 hint: @tr("At the right edge of the screen. It tucks into a thin tab and slides out when the pointer comes to it.");
                                 docked: true;

@@ -1776,8 +1776,10 @@ export component SettingsPage inherits Window {
                         font-family: Fonts.sans;
                         font-size: Type.base;
                     }
+                    // Height from the row's content: the two buttons stacked in a fixed-height row ran into the next row
+                    // (blind test 2, H12); they now sit side by side and the row grows with the text size.
                     for backup[i] in root.backups: Rectangle {
-                        height: max(Space.hit + Space.s2, Type.line-base + Space.s3);
+                        height: max(Space.hit + Space.s2, Type.line-base + Space.s3, backup-row.preferred-height + Space.s2);
                         accessible-role: list-item;
                         accessible-label: backup.kind == 0 ? @tr("Backup of {}, {}", backup.date, backup.size)
                             : @tr("{} backup of {}, {}", root.kind-name(backup.kind), backup.date, backup.size);
@@ -1786,7 +1788,7 @@ export component SettingsPage inherits Window {
                             height: 1px;
                             background: Theme.border-subtle;
                         }
-                        HorizontalLayout {
+                        backup-row := HorizontalLayout {
                             spacing: Space.s2;
                             Text {
                                 horizontal-stretch: 1;
@@ -1817,34 +1819,37 @@ export component SettingsPage inherits Window {
                             }
                             VerticalLayout {
                                 alignment: center;
-                                Button {
-                                    text: @tr("Restore");
-                                    icon: Icons.arrow-counter-clockwise;
-                                    variant: ButtonVariant.ghost;
-                                    enabled: !root.backup-busy;
-                                    a11y-label: @tr("Restore the backup of {}", backup.date);
-                                    clicked => { root.backup-restore-requested(i); }
-                                    changed has-focus => {
-                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                    }
-                                }
-                                Button {
-                                    icon: Icons.trash;
-                                    text: root.backup-delete-pending == i ? @tr("Delete for good") : @tr("Delete");
-                                    variant: root.backup-delete-pending == i ? ButtonVariant.danger : ButtonVariant.ghost;
-                                    enabled: !root.backup-busy;
-                                    a11y-label: root.backup-delete-pending == i ? @tr("Press again to delete the backup of {} for good", backup.date) : @tr("Delete the backup of {}", backup.date);
-                                    clicked => {
-                                        if (root.backup-delete-pending == i) {
-                                            root.backup-delete-pending = -1;
-                                            root.backup-delete-requested(i);
-                                        } else {
-                                            root.backup-delete-pending = i;
+                                HorizontalLayout {
+                                    spacing: Space.s1;
+                                    Button {
+                                        text: @tr("Restore");
+                                        icon: Icons.arrow-counter-clockwise;
+                                        variant: ButtonVariant.ghost;
+                                        enabled: !root.backup-busy;
+                                        a11y-label: @tr("Restore the backup of {}", backup.date);
+                                        clicked => { root.backup-restore-requested(i); }
+                                        changed has-focus => {
+                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                         }
                                     }
-                                    changed has-focus => {
-                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                        else if (root.backup-delete-pending == i) { root.backup-delete-pending = -1; }
+                                    Button {
+                                        icon: Icons.trash;
+                                        text: root.backup-delete-pending == i ? @tr("Delete for good") : @tr("Delete");
+                                        variant: root.backup-delete-pending == i ? ButtonVariant.danger : ButtonVariant.ghost;
+                                        enabled: !root.backup-busy;
+                                        a11y-label: root.backup-delete-pending == i ? @tr("Press again to delete the backup of {} for good", backup.date) : @tr("Delete the backup of {}", backup.date);
+                                        clicked => {
+                                            if (root.backup-delete-pending == i) {
+                                                root.backup-delete-pending = -1;
+                                                root.backup-delete-requested(i);
+                                            } else {
+                                                root.backup-delete-pending = i;
+                                            }
+                                        }
+                                        changed has-focus => {
+                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                            else if (root.backup-delete-pending == i) { root.backup-delete-pending = -1; }
+                                        }
                                     }
                                 }
                             }

@@ -1660,3 +1660,36 @@ fn hc_the_open_tab_is_underlined_in_window_text() {
     });
     assert!(found, "no window-text underline under the open tab");
 }
+
+/// Blind test 2, L4: with a long query and no match, "Create “…”" was 93 px wider than the Panel. The button stays
+/// inside the Panel; its label ends in "…".
+#[test]
+fn the_create_button_of_a_long_query_stays_inside_the_panel() {
+    use i_slint_backend_testing::{AccessibleRole, ElementQuery};
+    let h = panel(SIZE, false);
+    fixture::set_rows(&h.component, Vec::new());
+    h.component
+        .set_query("a citation from the annual report of the regional water board".into());
+    let _ = render(&h);
+    let buttons: Vec<_> = ElementQuery::from_root(&h.component)
+        .match_descendants()
+        .match_accessible_role(AccessibleRole::Button)
+        .find_all()
+        .into_iter()
+        .filter(|e| {
+            e.accessible_label()
+                .is_some_and(|l| l.starts_with("Create “"))
+        })
+        .collect();
+    assert_eq!(buttons.len(), 1, "one Create button");
+    let (x, w) = (
+        buttons[0].absolute_position().x,
+        buttons[0].size().width,
+    );
+    assert!(
+        x >= 0.0 && f64::from(x + w) <= f64::from(SIZE.0),
+        "the button spans {x}..{} in a {} px Panel",
+        x + w,
+        SIZE.0
+    );
+}

@@ -590,6 +590,15 @@ fn kind_code(kind: Option<backup::Kind>) -> i32 {
     }
 }
 
+/// A backup row's name: its date, and the time of day when it has one (a manual backup), so two backups of one day
+/// are told apart.
+fn backup_label(date: jiff::civil::Date, time: Option<backup::TimeOfDay>) -> String {
+    match time {
+        Some((hour, minute, _)) => format!("{date} {hour:02}:{minute:02}"),
+        None => date.to_string(),
+    }
+}
+
 /// A size for a list: "812 B", "34 KB", "1.4 MB".
 #[must_use]
 pub fn human_size(bytes: u64) -> String {
@@ -1276,7 +1285,7 @@ where
             .iter()
             .enumerate()
             .map(|(i, b)| BackupLine {
-                date: b.date.to_string(),
+                date: backup_label(b.date, b.time),
                 size: human_size(b.bytes),
                 kind: kind_code(state.backup_kinds.get(i).copied().flatten()),
             })
@@ -3083,6 +3092,15 @@ mod tests {
 
     use super::*;
     use crate::host::FakeHotkeys;
+
+    /// Blind test 2, H12: two backups of one day were both named "2026-11-30"; a manual one carries its time.
+    #[test]
+    fn a_backup_row_names_its_time_when_it_has_one() {
+        let date = jiff::civil::date(2026, 11, 30);
+        assert_eq!(backup_label(date, None), "2026-11-30");
+        assert_eq!(backup_label(date, Some((9, 5, 7))), "2026-11-30 09:05");
+        assert_eq!(backup_label(date, Some((23, 59, 0))), "2026-11-30 23:59");
+    }
 
     /// The refusals' sentences come from the page's text table: English here, the build's source
     /// language (headless backend, one per test thread).

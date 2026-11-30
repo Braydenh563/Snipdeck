@@ -20,8 +20,12 @@ component EmptyAction inherits Rectangle {
     in property <length> h: max(28px, Type.line-base + Space.s2);
     callback clicked();
     height: root.h;
-    // Never narrower than its label (a large text size or a long translation), so the column grows rather than clip it.
-    min-width: btn.preferred-width;
+    // The widest it may be: its host's width. Past that the label ends in "…" (blind test 2, L4: "Create “…”" with a long
+    // query ran 93 px past the Panel).
+    in property <length> max-w: 100000px;
+    // Never narrower than its label (a large text size or a long translation), so the column grows rather than clip it,
+    // up to `max-w`.
+    min-width: min(btn.preferred-width, root.max-w);
     btn := Button {
         x: 0px;
         width: parent.width;
@@ -121,6 +125,7 @@ export component EmptyState inherits VerticalLayout {
             spacing: Space.s2;
             preferred-width: root.button-w;
             if root.action-text != "": EmptyAction {
+                max-w: root.width;
                 h: root.primary-h;
                 text: root.action-text;
                 icon: root.action-add ? Icons.plus : @image-url("");
@@ -136,11 +141,13 @@ export component EmptyState inherits VerticalLayout {
                 wrap: word-wrap;
             }
             if root.secondary-text != "": EmptyAction {
+                max-w: root.width;
                 text: root.secondary-text;
                 variant: ButtonVariant.ghost;
                 clicked => { root.secondary(); }
             }
             if root.tertiary-text != "": EmptyAction {
+                max-w: root.width;
                 text: root.tertiary-text;
                 variant: ButtonVariant.ghost;
                 clicked => { root.tertiary(); }

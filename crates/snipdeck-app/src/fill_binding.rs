@@ -118,16 +118,17 @@ where
             masked: fill.masked,
             copies,
         });
-        let size = (FILL_WIDTH, window.get_content_height());
+        // An open form only grows: a preview line that comes and goes while typing made it jump and moved Paste
+        // (blind test 2, H4).
+        let content = window.get_content_height();
+        let size = if new_form || !self.shell.is_open() {
+            (FILL_WIDTH, content)
+        } else {
+            (FILL_WIDTH, content.max(self.size.get().1))
+        };
         let pick = self.controller.borrow().settings().picker_side;
         if self.shell.is_open() {
-            if size != self.size.get() {
-                let frame = self
-                    .anchor
-                    .get()
-                    .and_then(|anchor| placement::place_at(&*self.host, anchor, size, pick));
-                self.shell.place(&window, frame, size);
-            }
+            self.place(&window, size);
             if new_form {
                 window.invoke_focus_field(0);
             }
@@ -202,7 +203,25 @@ where
             }
         }
         window.invoke_show_required_errors();
+        // The error rows make the form taller: grow the window by them, or the last field and its message are cut
+        // (blind test 2, H4).
+        let content = window.get_content_height();
+        self.place(window, (FILL_WIDTH, content.max(self.size.get().1)));
         window.invoke_focus_field(crate::binding::to_i32(first));
+    }
+
+    /// Sizes the open form to `size` (kept on the work area by the placement), when it changed.
+    fn place(&self, window: &ui::TemplateFillWindow, size: (f32, f32)) {
+        if size == self.size.get() {
+            return;
+        }
+        let pick = self.controller.borrow().settings().picker_side;
+        let frame = self
+            .anchor
+            .get()
+            .and_then(|anchor| placement::place_at(&*self.host, anchor, size, pick));
+        self.shell.place(window, frame, size);
+        self.size.set(size);
     }
 
     fn wire(self: &Rc<Self>, window: &ui::TemplateFillWindow) {
