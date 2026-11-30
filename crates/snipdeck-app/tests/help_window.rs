@@ -640,3 +640,53 @@ fn rebuild_shows_the_busy_state_while_the_backup_is_read_and_then_the_confirmati
         );
     });
 }
+
+/// Runs the zero-delay timers, where a closed window is let go of.
+fn settle() {
+    slint::platform::update_timers_and_animations();
+}
+
+/// A hidden Slint window keeps its accessibility tree, so a closed Help window is let go of
+/// and made again on the next open (blind test 1, M16).
+#[test]
+fn a_closed_help_window_is_dropped_and_made_again_on_the_next_open() {
+    on_ui_thread(|| {
+        let r = rig(Settings::default());
+        let help = snipdeck_app::help_binding::HelpUi::new(&r.ctl, None, Rc::new(NoHost));
+        help.open(HelpTopic::Shortcuts).expect("open");
+        let window = help.window().expect("made");
+        let weak = window.as_weak();
+        assert!(window.window().is_visible());
+        window.invoke_close_requested();
+        drop(window);
+        settle();
+        assert!(help.window().is_none(), "Close lets go of it");
+        assert!(weak.upgrade().is_none(), "the window itself is gone");
+
+        help.open(HelpTopic::Shortcuts).expect("open again");
+        let window = help.window().expect("made again");
+        assert!(window.window().is_visible());
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+        assert!(!window.window().is_visible(), "the X closes it");
+        drop(window);
+        settle();
+        assert!(help.window().is_none(), "the X lets go of it too");
+    });
+}
+
+/// A window shown again before the drop ran is kept.
+#[test]
+fn a_help_window_opened_again_at_once_is_kept() {
+    on_ui_thread(|| {
+        let r = rig(Settings::default());
+        let help = snipdeck_app::help_binding::HelpUi::new(&r.ctl, None, Rc::new(NoHost));
+        help.open(HelpTopic::Shortcuts).expect("open");
+        help.window().expect("made").invoke_close_requested();
+        help.open(HelpTopic::Shortcuts).expect("open again");
+        settle();
+        let window = help.window().expect("still there");
+        assert!(window.window().is_visible());
+    });
+}
