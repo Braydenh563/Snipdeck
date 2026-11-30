@@ -1047,6 +1047,9 @@ msgstr "Ausschneiden"
 msgid "Daily"
 msgstr "Täglich"
 
+msgid "Daily backup of {}, {}"
+msgstr "Tägliche Sicherung vom {}, {}"
+
 msgid "Daily backups to keep"
 msgstr "Tägliche Backups, die behalten werden"
 
@@ -2021,6 +2024,9 @@ msgstr "Schlagwörter verwalten…"
 msgid "Manual"
 msgstr "Manuell"
 
+msgid "Manual backup of {}, {}"
+msgstr "Manuelle Sicherung vom {}, {}"
+
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "Markiere einen Textbaustein als vertraulich, um ihn bis zum Einblenden zu verbergen."
 
@@ -2083,6 +2089,9 @@ msgstr "Festbreitenschrift"
 
 msgid "Monthly"
 msgstr "Monatlich"
+
+msgid "Monthly backup of {}, {}"
+msgstr "Monatliche Sicherung vom {}, {}"
 
 msgid "More"
 msgstr "Mehr"
@@ -4468,6 +4477,9 @@ msgstr "Wöchentlich"
 msgid "Weekly and monthly copies are kept as well."
 msgstr "Wöchentliche und monatliche Kopien werden zusätzlich behalten."
 
+msgid "Weekly backup of {}, {}"
+msgstr "Wöchentliche Sicherung vom {}, {}"
+
 msgid "Welcome to Snipdeck"
 msgstr "Willkommen bei Snipdeck"
 
@@ -5161,9 +5173,6 @@ msgstr[1] "{} sind bereits in deiner Bibliothek, übersprungen"
 
 msgid "{} and {} more"
 msgstr "{} und {} weitere"
-
-msgid "{} backup of {}, {}"
-msgstr "{} Backup vom {}, {}"
 
 msgid "{} byte"
 msgid_plural "{} bytes"

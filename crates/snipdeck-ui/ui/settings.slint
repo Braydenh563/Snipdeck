@@ -1762,8 +1762,12 @@ export component SettingsPage inherits Window {
                     for backup[i] in root.backups: Rectangle {
                         height: max(Space.hit + Space.s2, Type.line-base + Space.s3);
                         accessible-role: list-item;
-                        accessible-label: backup.kind == 0 ? @tr("Backup of {}, {}", backup.date, backup.size)
-                            : @tr("{} backup of {}, {}", root.kind-name(backup.kind), backup.date, backup.size);
+                        // One whole sentence per kind: a translated adjective dropped into a sentence does not agree.
+                        accessible-label: backup.kind == 1 ? @tr("Daily backup of {}, {}", backup.date, backup.size)
+                            : backup.kind == 2 ? @tr("Weekly backup of {}, {}", backup.date, backup.size)
+                            : backup.kind == 3 ? @tr("Monthly backup of {}, {}", backup.date, backup.size)
+                            : backup.kind == 4 ? @tr("Manual backup of {}, {}", backup.date, backup.size)
+                            : @tr("Backup of {}, {}", backup.date, backup.size);
                         Rectangle {
                             y: parent.height - 1px;
                             height: 1px;

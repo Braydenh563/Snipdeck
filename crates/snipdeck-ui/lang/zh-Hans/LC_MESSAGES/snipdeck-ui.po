@@ -1046,6 +1046,9 @@ msgstr "剪切"
 msgid "Daily"
 msgstr "每日"
 
+msgid "Daily backup of {}, {}"
+msgstr "每日备份：{}，{}"
+
 msgid "Daily backups to keep"
 msgstr "要保留的每日备份数"
 
@@ -2016,6 +2019,9 @@ msgstr "管理标签…"
 msgid "Manual"
 msgstr "手动"
 
+msgid "Manual backup of {}, {}"
+msgstr "手动备份：{}，{}"
+
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "将片段标记为敏感，在你显示之前它会保持隐藏。"
 
@@ -2078,6 +2084,9 @@ msgstr "等宽字体"
 
 msgid "Monthly"
 msgstr "每月"
+
+msgid "Monthly backup of {}, {}"
+msgstr "每月备份：{}，{}"
 
 msgid "More"
 msgstr "更多"
@@ -4453,6 +4462,9 @@ msgstr "每周"
 msgid "Weekly and monthly copies are kept as well."
 msgstr "每周和每月的副本也会保留。"
 
+msgid "Weekly backup of {}, {}"
+msgstr "每周备份：{}，{}"
+
 msgid "Welcome to Snipdeck"
 msgstr "欢迎使用 Snipdeck"
 
@@ -5135,9 +5147,6 @@ msgstr[0] "{} 个已在你的资料库中，已跳过"
 
 msgid "{} and {} more"
 msgstr "{} 等另外 {} 项"
-
-msgid "{} backup of {}, {}"
-msgstr "{}备份：{}，{}"
 
 msgid "{} byte"
 msgid_plural "{} bytes"

@@ -14,8 +14,9 @@ use std::{cell::RefCell, rc::Rc};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
 use slint::{ComponentHandle, Global, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow, ItemEditor,
-    ListEditor, OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
+    BackupRow, BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow,
+    ItemEditor, ListEditor, OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage,
+    TagManager,
 };
 
 #[path = "support/mod.rs"]
@@ -1909,6 +1910,45 @@ ui_tests! {
         ui.set_no_history_error("putty.exe is already in the list.".into());
         settle();
         let _ = find(&ui, "putty.exe is already in the list.", AccessibleRole::Text);
+    }
+
+    // recent 11: each kind of backup is one whole translated sentence, not an adjective dropped into one.
+    fn a_backup_row_names_its_kind_in_one_translated_sentence() {
+        struct English;
+        impl Drop for English {
+            fn drop(&mut self) {
+                let _ = slint::select_bundled_translation("");
+            }
+        }
+        let (ui, _log) = settings();
+        let row = |kind: i32| BackupRow {
+            date: "2026-10-18".into(),
+            size: "34 KB".into(),
+            kind,
+        };
+        ui.set_backups(ModelRc::new(VecModel::from((0..5).map(row).collect::<Vec<_>>())));
+        settle();
+        for label in [
+            "Backup of 2026-10-18, 34 KB",
+            "Daily backup of 2026-10-18, 34 KB",
+            "Weekly backup of 2026-10-18, 34 KB",
+            "Monthly backup of 2026-10-18, 34 KB",
+            "Manual backup of 2026-10-18, 34 KB",
+        ] {
+            let _ = find(&ui, label, AccessibleRole::ListItem);
+        }
+        let _english = English;
+        slint::select_bundled_translation("de").expect("de is bundled");
+        settle();
+        for label in [
+            "Sicherung vom 2026-10-18, 34 KB",
+            "Tägliche Sicherung vom 2026-10-18, 34 KB",
+            "Wöchentliche Sicherung vom 2026-10-18, 34 KB",
+            "Monatliche Sicherung vom 2026-10-18, 34 KB",
+            "Manuelle Sicherung vom 2026-10-18, 34 KB",
+        ] {
+            let _ = find(&ui, label, AccessibleRole::ListItem);
+        }
     }
 
     fn a_backup_row_deletes_on_the_second_press_and_the_first_only_asks() {

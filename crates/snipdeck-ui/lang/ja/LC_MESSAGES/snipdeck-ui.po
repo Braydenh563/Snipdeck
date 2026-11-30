@@ -1046,6 +1046,9 @@ msgstr "切り取り"
 msgid "Daily"
 msgstr "毎日"
 
+msgid "Daily backup of {}, {}"
+msgstr "毎日のバックアップ（{}、{}）"
+
 msgid "Daily backups to keep"
 msgstr "保持する毎日のバックアップ数"
 
@@ -2016,6 +2019,9 @@ msgstr "タグを管理…"
 msgid "Manual"
 msgstr "手動"
 
+msgid "Manual backup of {}, {}"
+msgstr "手動バックアップ（{}、{}）"
+
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "スニペットを機密にすると、表示するまで隠せます。"
 
@@ -2078,6 +2084,9 @@ msgstr "等幅フォント"
 
 msgid "Monthly"
 msgstr "毎月"
+
+msgid "Monthly backup of {}, {}"
+msgstr "毎月のバックアップ（{}、{}）"
 
 msgid "More"
 msgstr "その他"
@@ -4453,6 +4462,9 @@ msgstr "毎週"
 msgid "Weekly and monthly copies are kept as well."
 msgstr "毎週と毎月のコピーも保持されます。"
 
+msgid "Weekly backup of {}, {}"
+msgstr "毎週のバックアップ（{}、{}）"
+
 msgid "Welcome to Snipdeck"
 msgstr "Snipdeck へようこそ"
 
@@ -5135,9 +5147,6 @@ msgstr[0] "{} 件はライブラリに既にあるため、スキップされま
 
 msgid "{} and {} more"
 msgstr "{} ほか {} 件"
-
-msgid "{} backup of {}, {}"
-msgstr "{}のバックアップ（{}、{}）"
 
 msgid "{} byte"
 msgid_plural "{} bytes"

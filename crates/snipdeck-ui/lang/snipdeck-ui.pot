@@ -26,7 +26,7 @@ msgstr ""
 msgid "+{} more"
 msgstr ""
 
-#: ui/settings.slint:1900
+#: ui/settings.slint:1904
 msgid ".snipdeck file"
 msgstr ""
 
@@ -334,7 +334,7 @@ msgstr ""
 msgid "Also delete its lists and items"
 msgstr ""
 
-#: ui/settings.slint:554 ui/settings.slint:2117 ui/settings.slint:2121
+#: ui/settings.slint:554 ui/settings.slint:2121 ui/settings.slint:2125
 msgid "Also forget the encryption key"
 msgstr ""
 
@@ -498,7 +498,7 @@ msgstr ""
 msgid "Back to editing (Alt+P)"
 msgstr ""
 
-#: ui/command_texts.slint:77 ui/help.slint:125 ui/settings.slint:1841
+#: ui/command_texts.slint:77 ui/help.slint:125 ui/settings.slint:1845
 msgid "Back up now"
 msgstr ""
 
@@ -524,7 +524,7 @@ msgstr[1] ""
 msgid "Backup folder"
 msgstr ""
 
-#: ui/settings.slint:1765
+#: ui/settings.slint:1770
 msgid "Backup of {}, {}"
 msgstr ""
 
@@ -536,7 +536,7 @@ msgstr ""
 msgid "Backups and your data"
 msgstr ""
 
-#: ui/settings.slint:1906
+#: ui/settings.slint:1910
 msgid "Beeftext export"
 msgstr ""
 
@@ -600,7 +600,7 @@ msgstr ""
 msgid "Brightness"
 msgstr ""
 
-#: ui/settings.slint:1883
+#: ui/settings.slint:1887
 msgid "Bring in items from a Snipdeck file or another clipboard manager. You see what will be added before anything is written."
 msgstr ""
 
@@ -640,7 +640,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:344 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:187 ui/editors.slint:1966 ui/editors.slint:2432 ui/editors.slint:2958 ui/editors.slint:2977 ui/help.slint:547 ui/main_window.slint:3851 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1377 ui/settings.slint:1411 ui/settings.slint:2072 ui/settings.slint:2146 ui/template_fill.slint:363
+#: ui/board_manager.slint:344 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:187 ui/editors.slint:1966 ui/editors.slint:2432 ui/editors.slint:2958 ui/editors.slint:2977 ui/help.slint:547 ui/main_window.slint:3851 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1377 ui/settings.slint:1411 ui/settings.slint:2076 ui/settings.slint:2150 ui/template_fill.slint:363
 msgid "Cancel"
 msgstr ""
 
@@ -740,7 +740,7 @@ msgstr ""
 msgid "Choose tags"
 msgstr ""
 
-#: ui/settings.slint:1898
+#: ui/settings.slint:1902
 msgid "Choose what to import"
 msgstr ""
 
@@ -856,7 +856,7 @@ msgstr ""
 msgid "Clipboard clear time"
 msgstr ""
 
-#: ui/board_manager.slint:310 ui/components/item-viewer.slint:151 ui/editors.slint:2891 ui/main_window.slint:3804 ui/panel.slint:2060 ui/picker.slint:821 ui/settings.slint:2072 ui/shortcut_texts.slint:119 ui/shortcut_texts.slint:123 ui/template_fill.slint:218
+#: ui/board_manager.slint:310 ui/components/item-viewer.slint:151 ui/editors.slint:2891 ui/main_window.slint:3804 ui/panel.slint:2060 ui/picker.slint:821 ui/settings.slint:2076 ui/shortcut_texts.slint:119 ui/shortcut_texts.slint:123 ui/template_fill.slint:218
 msgid "Close"
 msgstr ""
 
@@ -1084,7 +1084,7 @@ msgstr ""
 msgid "Copy {} {}"
 msgstr ""
 
-#: ui/settings.slint:1902
+#: ui/settings.slint:1906
 msgid "CopyQ export"
 msgstr ""
 
@@ -1392,6 +1392,10 @@ msgstr ""
 msgid "Daily"
 msgstr ""
 
+#: ui/settings.slint:1766
+msgid "Daily backup of {}, {}"
+msgstr ""
+
 #: ui/settings.slint:554 ui/settings.slint:1667 ui/settings.slint:1670
 msgid "Daily backups to keep"
 msgstr ""
@@ -1424,7 +1428,7 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
-#: ui/colours.slint:1777 ui/name_texts.slint:50 ui/settings.slint:1816
+#: ui/colours.slint:1777 ui/name_texts.slint:50 ui/settings.slint:1820
 msgid "Delete"
 msgstr ""
 
@@ -1444,7 +1448,7 @@ msgstr ""
 msgid "Delete board {}?"
 msgstr ""
 
-#: ui/main_window.slint:1036 ui/settings.slint:1816
+#: ui/main_window.slint:1036 ui/settings.slint:1820
 msgid "Delete for good"
 msgstr ""
 
@@ -1492,7 +1496,7 @@ msgstr ""
 msgid "Delete tag…"
 msgstr ""
 
-#: ui/settings.slint:1819
+#: ui/settings.slint:1823
 msgid "Delete the backup of {}"
 msgstr ""
 
@@ -1528,7 +1532,7 @@ msgstr ""
 msgid "Deleted the tag “{}”"
 msgstr ""
 
-#: ui/settings.slint:2091
+#: ui/settings.slint:2095
 msgid "Deletes every board, list, item and backup on this PC. This cannot be undone."
 msgstr ""
 
@@ -1556,7 +1560,7 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: ui/settings.slint:1901
+#: ui/settings.slint:1905
 msgid "Ditto"
 msgstr ""
 
@@ -1744,15 +1748,15 @@ msgstr ""
 msgid "Envelope"
 msgstr ""
 
-#: ui/settings.slint:2153
+#: ui/settings.slint:2157
 msgid "Erase everything"
 msgstr ""
 
-#: ui/settings.slint:554 ui/settings.slint:2090 ui/settings.slint:2107
+#: ui/settings.slint:554 ui/settings.slint:2094 ui/settings.slint:2111
 msgid "Erase library"
 msgstr ""
 
-#: ui/settings.slint:2093
+#: ui/settings.slint:2097
 msgid "Erase library…"
 msgstr ""
 
@@ -1764,11 +1768,11 @@ msgstr ""
 msgid "Escape"
 msgstr ""
 
-#: ui/settings.slint:1904
+#: ui/settings.slint:1908
 msgid "Espanso (folder)"
 msgstr ""
 
-#: ui/settings.slint:1905
+#: ui/settings.slint:1909
 msgid "Espanso (single .yml file)"
 msgstr ""
 
@@ -1792,7 +1796,7 @@ msgstr ""
 msgid "Everything in the Trash is deleted for good. This can't be undone."
 msgstr ""
 
-#: ui/settings.slint:2109
+#: ui/settings.slint:2113
 msgid "Everything in your library goes: boards, lists, items, images, drafts and backups. Export first if you want a copy. Your settings stay. Deleted files may still be recoverable with disk tools unless your disk is encrypted."
 msgstr ""
 
@@ -1816,7 +1820,7 @@ msgstr ""
 msgid "Export as text"
 msgstr ""
 
-#: ui/command_texts.slint:76 ui/settings.slint:554 ui/settings.slint:1869 ui/settings.slint:1872
+#: ui/command_texts.slint:76 ui/settings.slint:554 ui/settings.slint:1873 ui/settings.slint:1876
 msgid "Export library"
 msgstr ""
 
@@ -1924,7 +1928,7 @@ msgstr ""
 msgid "Folder"
 msgstr ""
 
-#: ui/settings.slint:1903
+#: ui/settings.slint:1907
 msgid "Folder of .txt and .md files"
 msgstr ""
 
@@ -2104,7 +2108,7 @@ msgstr ""
 msgid "Heart"
 msgstr ""
 
-#: ui/help.slint:41 ui/main_window.slint:1933 ui/main_window.slint:1954 ui/main_window.slint:1979 ui/main_window.slint:3574 ui/menu_texts.slint:142 ui/settings.slint:2192
+#: ui/help.slint:41 ui/main_window.slint:1933 ui/main_window.slint:1954 ui/main_window.slint:1979 ui/main_window.slint:3574 ui/menu_texts.slint:142 ui/settings.slint:2196
 msgid "Help"
 msgstr ""
 
@@ -2248,7 +2252,7 @@ msgstr ""
 msgid "Images can’t be pasted here. Save the picture as a PNG and add it as an Image item."
 msgstr ""
 
-#: ui/settings.slint:385 ui/settings.slint:554 ui/settings.slint:1882
+#: ui/settings.slint:385 ui/settings.slint:554 ui/settings.slint:1886
 msgid "Import"
 msgstr ""
 
@@ -2260,11 +2264,11 @@ msgstr ""
 msgid "Import from {}"
 msgstr ""
 
-#: ui/settings.slint:1913 ui/settings.slint:1929
+#: ui/settings.slint:1917 ui/settings.slint:1933
 msgid "Import from: {}"
 msgstr ""
 
-#: ui/settings.slint:1888
+#: ui/settings.slint:1892
 msgid "Import into your library, see a preview first"
 msgstr ""
 
@@ -2278,7 +2282,7 @@ msgid_plural "Imported {} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/main_window.slint:3149 ui/settings.slint:1885
+#: ui/main_window.slint:3149 ui/settings.slint:1889
 msgid "Import…"
 msgstr ""
 
@@ -2298,7 +2302,7 @@ msgstr ""
 msgid "Insert {}"
 msgstr ""
 
-#: ui/settings.slint:2016 ui/settings.slint:2023
+#: ui/settings.slint:2020 ui/settings.slint:2027
 msgid "Install these triggers"
 msgstr ""
 
@@ -2688,6 +2692,10 @@ msgstr ""
 msgid "Manual"
 msgstr ""
 
+#: ui/settings.slint:1769
+msgid "Manual backup of {}, {}"
+msgstr ""
+
 #: ui/tip_texts.slint:28
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr ""
@@ -2770,6 +2778,10 @@ msgstr ""
 
 #: ui/settings.slint:348
 msgid "Monthly"
+msgstr ""
+
+#: ui/settings.slint:1768
+msgid "Monthly backup of {}, {}"
 msgstr ""
 
 #: ui/components/item-card.slint:941 ui/panel.slint:1901
@@ -3224,7 +3236,7 @@ msgstr ""
 msgid "Nothing matches “{}”."
 msgstr ""
 
-#: ui/settings.slint:2032 ui/toast_texts.slint:416
+#: ui/settings.slint:2036 ui/toast_texts.slint:416
 msgid "Nothing new to import"
 msgstr ""
 
@@ -3380,15 +3392,15 @@ msgstr ""
 msgid "Open a list to group its items"
 msgstr ""
 
-#: ui/settings.slint:1859
+#: ui/settings.slint:1863
 msgid "Open backups folder"
 msgstr ""
 
-#: ui/help.slint:126 ui/help.slint:273 ui/settings.slint:1850
+#: ui/help.slint:126 ui/help.slint:273 ui/settings.slint:1854
 msgid "Open data folder"
 msgstr ""
 
-#: ui/help.slint:514 ui/settings.slint:2180
+#: ui/help.slint:514 ui/settings.slint:2184
 msgid "Open donation page"
 msgstr ""
 
@@ -3456,7 +3468,7 @@ msgstr ""
 msgid "Open the Picker at your cursor"
 msgstr ""
 
-#: ui/help.slint:515 ui/settings.slint:2181
+#: ui/help.slint:515 ui/settings.slint:2185
 msgid "Open the Support Snipdeck page in your browser"
 msgstr ""
 
@@ -3496,7 +3508,7 @@ msgstr ""
 msgid "Open the user guide"
 msgstr ""
 
-#: ui/settings.slint:2194
+#: ui/settings.slint:2198
 msgid "Open the user guide (F1)"
 msgstr ""
 
@@ -3512,7 +3524,7 @@ msgstr ""
 msgid "Opens in your browser."
 msgstr ""
 
-#: ui/help.slint:511 ui/settings.slint:2178
+#: ui/help.slint:511 ui/settings.slint:2182
 msgid "Optional. Snipdeck is free and stays free. This opens a donation page in your browser and unlocks nothing."
 msgstr ""
 
@@ -3792,7 +3804,7 @@ msgstr ""
 msgid "Phone"
 msgstr ""
 
-#: ui/settings.slint:1908
+#: ui/settings.slint:1912
 msgid "PhraseExpress export (CSV)"
 msgstr ""
 
@@ -3924,7 +3936,7 @@ msgstr ""
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr ""
 
-#: ui/settings.slint:1819
+#: ui/settings.slint:1823
 msgid "Press again to delete the backup of {} for good"
 msgstr ""
 
@@ -4228,7 +4240,7 @@ msgstr ""
 msgid "Resize panel (arrow keys)"
 msgstr ""
 
-#: ui/main_window.slint:1243 ui/main_window.slint:2757 ui/main_window.slint:2932 ui/main_window.slint:3279 ui/settings.slint:385 ui/settings.slint:1804
+#: ui/main_window.slint:1243 ui/main_window.slint:2757 ui/main_window.slint:2932 ui/main_window.slint:3279 ui/settings.slint:385 ui/settings.slint:1808
 msgid "Restore"
 msgstr ""
 
@@ -4236,7 +4248,7 @@ msgstr ""
 msgid "Restore selected item"
 msgstr ""
 
-#: ui/settings.slint:384 ui/settings.slint:1808
+#: ui/settings.slint:384 ui/settings.slint:1812
 msgid "Restore the backup of {}"
 msgstr ""
 
@@ -4414,7 +4426,7 @@ msgstr ""
 msgid "Saved. This trigger overlaps the trigger of “{}”, so one of them may never fire."
 msgstr ""
 
-#: ui/settings.slint:1870
+#: ui/settings.slint:1874
 msgid "Saves every board, list and item as one .snipdeck file in a folder you choose."
 msgstr ""
 
@@ -4986,11 +4998,11 @@ msgstr ""
 msgid "Suggest items as I type"
 msgstr ""
 
-#: ui/settings.slint:556 ui/settings.slint:711 ui/settings.slint:2170
+#: ui/settings.slint:556 ui/settings.slint:711 ui/settings.slint:2174
 msgid "Support"
 msgstr ""
 
-#: ui/command_texts.slint:34 ui/help.slint:510 ui/settings.slint:556 ui/settings.slint:2176
+#: ui/command_texts.slint:34 ui/help.slint:510 ui/settings.slint:556 ui/settings.slint:2180
 msgid "Support Snipdeck"
 msgstr ""
 
@@ -5146,7 +5158,7 @@ msgstr ""
 msgid "Text you copy shows up here for {} days. Save the useful ones to a list."
 msgstr ""
 
-#: ui/settings.slint:1907
+#: ui/settings.slint:1911
 msgid "TextExpander export (CSV)"
 msgstr ""
 
@@ -5298,7 +5310,7 @@ msgstr ""
 msgid "The key cannot be checked: {}"
 msgstr ""
 
-#: ui/settings.slint:2118
+#: ui/settings.slint:2122
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr ""
 
@@ -5446,7 +5458,7 @@ msgstr ""
 msgid "This field is required"
 msgstr ""
 
-#: ui/settings.slint:2005
+#: ui/settings.slint:2009
 msgid "This file has {} trigger, which types text into other programs: {}"
 msgid_plural "This file has {} triggers, which type text into other programs: {}"
 msgstr[0] ""
@@ -5696,7 +5708,7 @@ msgstr ""
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr ""
 
-#: ui/settings.slint:2130
+#: ui/settings.slint:2134
 msgid "Type {} to confirm"
 msgstr ""
 
@@ -5944,6 +5956,10 @@ msgstr ""
 msgid "Weekly and monthly copies are kept as well."
 msgstr ""
 
+#: ui/settings.slint:1767
+msgid "Weekly backup of {}, {}"
+msgstr ""
+
 #: ui/onboarding.slint:196 ui/onboarding.slint:288
 msgid "Welcome to Snipdeck"
 msgstr ""
@@ -6028,7 +6044,7 @@ msgstr ""
 msgid "Which side of your text cursor the Picker opens on. It moves to the opposite side when there is no room, and opens below the mouse when the app has no text cursor Snipdeck can see."
 msgstr ""
 
-#: ui/settings.slint:2042 ui/settings.slint:2044
+#: ui/settings.slint:2046 ui/settings.slint:2048
 msgid "Will not be imported"
 msgstr ""
 
@@ -6296,7 +6312,7 @@ msgstr ""
 msgid "an offset is a sign, a number and a unit, like {} or {}"
 msgstr ""
 
-#: ui/settings.slint:2061
+#: ui/settings.slint:2065
 msgid "and {} more"
 msgid_plural "and {} more"
 msgstr[0] ""
@@ -6422,7 +6438,7 @@ msgstr ""
 msgid "ditto copyq espanso restore bring in file"
 msgstr ""
 
-#: ui/command_texts.slint:34 ui/settings.slint:556 ui/settings.slint:2177
+#: ui/command_texts.slint:34 ui/settings.slint:556 ui/settings.slint:2181
 msgid "donate donation coffee tip"
 msgstr ""
 
@@ -6522,7 +6538,7 @@ msgstr ""
 msgid "in the snippet {}: {}"
 msgstr ""
 
-#: ui/settings.slint:1976
+#: ui/settings.slint:1980
 msgid "in {n} list"
 msgid_plural "in {n} lists"
 msgstr[0] ""
@@ -6808,7 +6824,7 @@ msgid_plural "{n} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/settings.slint:1976
+#: ui/settings.slint:1980
 msgid "{n} item will be added"
 msgid_plural "{n} items will be added"
 msgstr[0] ""
@@ -6852,7 +6868,7 @@ msgstr ""
 msgid "{} KB"
 msgstr ""
 
-#: ui/settings.slint:1994
+#: ui/settings.slint:1998
 msgid "{} already in your library, skipped"
 msgid_plural "{} already in your library, skipped"
 msgstr[0] ""
@@ -6860,10 +6876,6 @@ msgstr[1] ""
 
 #: ui/form_texts.slint:65
 msgid "{} and {} more"
-msgstr ""
-
-#: ui/settings.slint:1766
-msgid "{} backup of {}, {}"
 msgstr ""
 
 #: ui/form_texts.slint:51
@@ -7044,7 +7056,7 @@ msgstr ""
 msgid "{} needs an argument: {}"
 msgstr ""
 
-#: ui/settings.slint:1985
+#: ui/settings.slint:1989
 msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] ""
@@ -7132,7 +7144,7 @@ msgstr ""
 msgid "{} takes no argument"
 msgstr ""
 
-#: ui/settings.slint:2004
+#: ui/settings.slint:2008
 msgid "{} trigger will be restored: {}"
 msgid_plural "{} triggers will be restored: {}"
 msgstr[0] ""
