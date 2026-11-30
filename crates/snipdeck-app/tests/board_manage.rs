@@ -209,3 +209,29 @@ fn a_board_always_keeps_one_list() {
     assert_eq!(ctl.store().items(lists[0].id).unwrap().len(), 0);
     assert_ne!(ctl.store().trashed().unwrap().len(), 0);
 }
+
+#[test]
+fn a_board_name_another_board_has_is_refused_and_its_own_name_is_fine() {
+    use snipdeck_app::main_window::NameError;
+    let mut ctl = seeded();
+    let r = rows(&mut ctl);
+    let (work, personal) = (r[0].id, r[1].id);
+    // A new board called "work" (any case) stays in the editor with the reason.
+    ctl.main_new_board();
+    ctl.main_editor_save("work", None, None, snipdeck_core::Sort::MANUAL);
+    assert_eq!(
+        ctl.main_screen().editor.expect("still open").name_error,
+        Some(NameError::Taken)
+    );
+    assert_eq!(ctl.store().boards().unwrap().len(), 2);
+    // Renaming Personal to Work is refused; keeping its own name (new colour) is not.
+    ctl.main_edit_board_by_id(personal);
+    ctl.main_editor_save("Work", None, None, snipdeck_core::Sort::MANUAL);
+    assert_eq!(
+        ctl.main_screen().editor.expect("still open").name_error,
+        Some(NameError::Taken)
+    );
+    ctl.main_editor_save("Personal", None, None, snipdeck_core::Sort::MANUAL);
+    assert!(ctl.main_screen().editor.is_none());
+    assert_eq!(ctl.store().board(work).unwrap().name.as_str(), "Work");
+}

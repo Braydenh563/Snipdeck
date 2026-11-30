@@ -551,11 +551,10 @@ pub struct TemplateError {
 }
 
 /// Every placeholder as it is written, for the "unknown placeholder" message.
-pub const PLACEHOLDER_LIST: &str = "{uuid}, {date}, {time}, {datetime:FORMAT}, {clipboard}, \
-     {clipboard:2}, {selection}, {cursor}, {key:tab}, {key:enter}, {field:Name}, \
-     {field:Name|default}, {choice:Name|a|b}, {multiline:Name|default}, {number:Name}, \
-     {pickdate:Name|FORMAT}, {optional:Name}...{/optional}, {value:Name|upper}, \
-     {calc:Qty*Price|2} and {snippet:Title}";
+pub const PLACEHOLDER_LIST: &str = "{field:Name}, {field:Name|default}, {choice:Name|a|b}, \
+     {multiline:Name|default}, {number:Name}, {pickdate:Name|FORMAT}, {optional:Name}...{/optional}, \
+     {value:Name|upper}, {uuid}, {date}, {time}, {datetime:FORMAT}, {clipboard}, {clipboard:2}, \
+     {selection}, {cursor}, {key:tab}, {key:enter}, {calc:Qty*Price|2} and {snippet:Title}";
 
 /// What to write instead of an offset unit Snipdeck does not know.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

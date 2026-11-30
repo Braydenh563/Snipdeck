@@ -335,8 +335,8 @@ export component PanelWindow inherits Window {
         { text: @tr("Sort by manual order"), icon: root.list-menu-sort == 0 ? Icons.check : root.list-menu-no-icon },
         { text: @tr("Sort by most used"), icon: root.list-menu-sort == 1 ? Icons.check : root.list-menu-no-icon },
         { text: @tr("Sort by recently used"), icon: root.list-menu-sort == 2 ? Icons.check : root.list-menu-no-icon },
-        { separator: true },
-        { text: @tr("Copy as CSS variables"), icon: Icons.copy, disabled: !root.list-menu-css },
+        { separator: true, hidden: !root.list-menu-css },
+        { text: @tr("Copy as CSS variables"), icon: Icons.copy, hidden: !root.list-menu-css },
     ];
     // The one-time first-run question "Keep a Recent list of what you copy?" (Store policy 10.5: nothing is kept
     // until Yes). The host sets it while the answer is unknown and the welcome tour is not on screen.
@@ -497,7 +497,7 @@ export component PanelWindow inherits Window {
     in-out property <int> quick-add-request: 0;
     pure callback detect-kind(string) -> int;
     callback quick-add-requested(string, int, bool);
-    callback quick-add-full(string);
+    callback quick-add-full(string, int, bool);
     callback pinned-used(int);
     callback pinned-copied(int);
     callback pinned-context-menu-requested(int, length, length);
@@ -2582,7 +2582,7 @@ export component PanelWindow inherits Window {
                         open-request: root.quick-add-request;
                         detect-kind(t) => { root.detect-kind(t) }
                         create(t, k, s) => { root.quick-add-requested(t, k, s); }
-                        full-editor(t) => { root.quick-add-full(t); }
+                        full-editor(t, k, s) => { root.quick-add-full(t, k, s); }
                         closed => { root.focus-typing(); }
                     }
 

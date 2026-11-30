@@ -173,7 +173,7 @@ fn the_shortcut_texts_have_one_title_per_shortcut_and_one_name_per_scope() {
 fn a_ctrl_or_alt_chord_has_the_same_title_in_every_scope_that_lists_it() {
     use snipdeck_app::shortcuts::Keys;
     const SAME_ACT: &[(&str, &str)] = &[
-        ("Commands (every action)", "Commands in the Main window"),
+        ("Commands", "Commands in the Main window"),
         ("New item (quick add in an open list)", "New item"),
         ("Close the window", "Close"),
         ("Close the window", "Hide the Panel"),

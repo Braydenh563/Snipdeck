@@ -26,6 +26,8 @@ pub enum Shared {
     MoveUp,
     /// Move down.
     MoveDown,
+    /// "Tags…".
+    Tags,
     /// "Group...".
     Group,
     /// Move to Trash.
@@ -85,6 +87,10 @@ pub const SHARED: &[SharedRow] = &[
         words: "menu-move-down",
     },
     SharedRow {
+        kind: Shared::Tags,
+        words: "item-tags",
+    },
+    SharedRow {
         kind: Shared::Group,
         words: "item-group",
     },
@@ -95,16 +101,10 @@ pub const SHARED: &[SharedRow] = &[
 ];
 
 /// Rows only the Main window has, with the reason.
-pub const MAIN_ONLY: &[(&str, &str)] = &[
-    (
-        "Tags…",
-        "tags are chosen from a chooser the Panel does not have; the Panel shows no tag UI",
-    ),
-    (
-        "item-open-in-browser",
-        "the Panel pastes a link where the person works; opening it in the browser is a Main window row",
-    ),
-];
+pub const MAIN_ONLY: &[(&str, &str)] = &[(
+    "item-open-in-browser",
+    "the Panel pastes a link where the person works; opening it in the browser is a Main window row",
+)];
 
 /// Rows only the Panel has, with the reason.
 pub const PANEL_ONLY: &[(&str, &str)] = &[
@@ -133,6 +133,7 @@ pub const fn shared_of(entry: ItemMenuEntry) -> Option<Shared> {
         ItemMenuEntry::Pin { .. } => Shared::Pin,
         ItemMenuEntry::MoveUp { .. } => Shared::MoveUp,
         ItemMenuEntry::MoveDown { .. } => Shared::MoveDown,
+        ItemMenuEntry::Tags => Shared::Tags,
         ItemMenuEntry::Group => Shared::Group,
         ItemMenuEntry::Trash => Shared::Trash,
         _ => return None,

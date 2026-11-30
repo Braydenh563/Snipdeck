@@ -93,7 +93,7 @@ pub enum AppMenuEntry {
 }
 
 /// One row of the context menu of an item's card or pinned chip, in the order it is drawn
-/// (the Main window's item menu, less its list and tag choosers).
+/// (the Main window's item menu, less its list chooser).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ItemMenuEntry {
     /// Use the item (paste, or copy where it cannot paste).
@@ -122,6 +122,8 @@ pub enum ItemMenuEntry {
     MoveTo,
     /// Open the colour labels to give the item (or the marked items).
     Colour,
+    /// Open the tags to put on the item (or the marked items) or take off.
+    Tags,
     /// Turn the Sensitive flag of the item on or off.
     Sensitive {
         /// The item is sensitive now (the row is checked).
@@ -436,6 +438,7 @@ where
             ItemMenuEntry::MoveDown {
                 enabled: self.can_move_item(id, 1),
             },
+            ItemMenuEntry::Tags,
             ItemMenuEntry::Group,
             ItemMenuEntry::Separator,
             ItemMenuEntry::Trash,
@@ -468,6 +471,7 @@ where
             PanelMenu::Item(_)
                 | PanelMenu::Move
                 | PanelMenu::Colour
+                | PanelMenu::Tags(_)
                 | PanelMenu::PasteAs(_)
                 | PanelMenu::Symbol
         ) {
@@ -488,6 +492,9 @@ where
         if let PanelMenu::PasteAs(id) = self.menu {
             return self.choose_paste_as(id, index, copy);
         }
+        if let PanelMenu::Tags(id) = self.menu {
+            return self.choose_tag(id, index);
+        }
         if matches!(self.menu, PanelMenu::Move | PanelMenu::Colour) {
             self.choose_second_level(index);
             return Vec::new();
@@ -504,14 +511,18 @@ where
         {
             return Vec::new();
         }
-        // Move to, Colour and Paste as open the second level in the menu's place.
+        // Move to, Colour, Tags and Paste as open the second level in the menu's place.
         if matches!(
             entry,
-            ItemMenuEntry::MoveTo | ItemMenuEntry::Colour | ItemMenuEntry::PasteAs
+            ItemMenuEntry::MoveTo
+                | ItemMenuEntry::Colour
+                | ItemMenuEntry::Tags
+                | ItemMenuEntry::PasteAs
         ) {
             self.menu = match entry {
                 ItemMenuEntry::MoveTo => PanelMenu::Move,
                 ItemMenuEntry::PasteAs => PanelMenu::PasteAs(id),
+                ItemMenuEntry::Tags => PanelMenu::Tags(id),
                 _ => PanelMenu::Colour,
             };
             return Vec::new();
@@ -571,6 +582,7 @@ where
             }
             ItemMenuEntry::MoveTo
             | ItemMenuEntry::Colour
+            | ItemMenuEntry::Tags
             | ItemMenuEntry::PasteAs
             | ItemMenuEntry::Separator => Vec::new(),
         }

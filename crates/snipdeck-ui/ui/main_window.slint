@@ -275,6 +275,10 @@ component SidebarHeading inherits Rectangle {
     in property <image> action-icon;
     in property <string> action-label;
     callback action();
+    // A second button after the first (the Tags heading's gear beside its +).
+    in property <image> second-icon;
+    in property <string> second-label;
+    callback second-action();
     height: max(Space.hit, Type.line-xs + Space.s2);
     // The heading names the group of rows below it for assistive technology.
     accessible-role: AccessibleRole.text;
@@ -303,6 +307,15 @@ component SidebarHeading inherits Rectangle {
             own-tooltip: true;
             y: (parent.height - self.height) / 2;
             clicked => { root.action(); }
+        }
+        if root.second-label != "": IconButton {
+            scaled: true;
+            size: IconButtonSize.sm;
+            icon: root.second-icon;
+            tooltip: root.second-label;
+            own-tooltip: true;
+            y: (parent.height - self.height) / 2;
+            clicked => { root.second-action(); }
         }
     }
 }
@@ -423,7 +436,7 @@ export component MainWindow inherits Window {
     // The quick-add box above an open list: Enter or [Create] (text, kind 0 Text / 1 Link / 2 Template, sensitive),
     // and "More options" (the full editor, prefilled with the text).
     callback quick-add-requested(string, int, bool);
-    callback quick-add-full(string);
+    callback quick-add-full(string, int, bool);
     // What a text looks like (0 Text, 1 Link, 2 Template), for the box's preselected kind.
     pure callback detect-kind(string) -> int;
     // Counts up to open the quick-add box and focus it (Ctrl+N in an open list).
@@ -552,6 +565,8 @@ export component MainWindow inherits Window {
     // Delete list `index`; the flag also deletes its items (else they move to another list of the board).
     callback list-delete-confirmed(int, bool);
     callback manage-tags-requested();
+    // The Tags heading's +: the tag manager opens with its New tag field focused.
+    callback new-tag-requested();
     callback tag-delete-confirmed(int);
     callback empty-trash-confirmed();
     callback board-menu-requested();
@@ -1116,6 +1131,17 @@ export component MainWindow inherits Window {
         }
     }
 
+    // The palette's "Move selected item to a list…" and "Tag selected item…": the chooser opens at the
+    // cursor row, as from its menu opened with the keyboard.
+    public function choose-at-cursor(tags: bool) {
+        if (root.cur >= 0 && root.cur < root.rows.length && !root.rows[root.cur].is-header) {
+            root.item-menu-x = root.cursor-menu-x();
+            root.item-menu-y = root.cursor-menu-y();
+            root.item-menu-h = 0px;
+            root.act(tags ? ItemAction.tag : ItemAction.move, root.cur);
+        }
+    }
+
     function open-chooser(tags: bool, paste: bool, index: int) {
         root.chooser-nest = false;
         root.chooser-filter = false;
@@ -1265,7 +1291,7 @@ export component MainWindow inherits Window {
         { text: (root.multi ? root.selection-all-pinned : root.rows[root.item-menu-index].pinned) ? MenuTexts.item-unpin() : MenuTexts.item-pin(), icon: Icons.push-pin, shortcut: "Ctrl+P" },
         { text: @tr("Move up"), icon: Icons.caret-up, shortcut: "Alt+Up", disabled: root.multi || !root.rows-reorderable || root.item-menu-index <= 0 },
         { text: @tr("Move down"), icon: Icons.caret-down, shortcut: "Alt+Down", disabled: root.multi || !root.rows-reorderable || root.item-menu-index >= root.rows.length - 1 },
-        { text: @tr("Tags…"), icon: Icons.tag },
+        { text: MenuTexts.item-tags(), icon: Icons.tag },
         { text: MenuTexts.item-group(), icon: Icons.rows, disabled: !root.rows-reorderable || root.label-filter >= 0 },
         { separator: true },
         { text: MenuTexts.item-trash(), icon: Icons.trash, destructive: true, shortcut: "Del" },
@@ -1863,9 +1889,12 @@ export component MainWindow inherits Window {
 
                                     if !root.compact: SidebarHeading {
                                         text: @tr("Tags");
-                                        action-icon: Icons.gear;
-                                        action-label: @tr("Manage tags");
-                                        action => { root.manage-tags-requested(); }
+                                        action-icon: Icons.plus;
+                                        action-label: @tr("New tag");
+                                        action => { root.new-tag-requested(); }
+                                        second-icon: Icons.gear;
+                                        second-label: @tr("Manage tags");
+                                        second-action => { root.manage-tags-requested(); }
                                     }
                                     if root.compact && root.n-tags > 0: Rectangle {
                                         height: root.ctl-h + Space.s1;
@@ -2430,7 +2459,7 @@ export component MainWindow inherits Window {
                         open-request: root.quick-add-request;
                         detect-kind(t) => { root.detect-kind(t) }
                         create(t, k, s) => { root.quick-add-requested(t, k, s); }
-                        full-editor(t) => { root.quick-add-full(t); }
+                        full-editor(t, k, s) => { root.quick-add-full(t, k, s); }
                         closed => { root.focus-items(); }
                     }
                 }

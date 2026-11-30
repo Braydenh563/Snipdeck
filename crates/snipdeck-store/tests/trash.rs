@@ -88,8 +88,10 @@ fn trashed_things_cannot_be_changed_or_used_as_targets() {
     assert!(matches!(s.list(other.id), Err(Error::NotFound { .. })));
 }
 
+/// Blind-1 M18: an item trashed on its own before its list keeps its own Trash entry; the
+/// list's other items are inside the list's entry.
 #[test]
-fn trashing_a_list_hides_its_items_and_is_one_trash_entry() {
+fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
     let (mut s, b, l, it) = tree();
     s.trash(Trashable::Item(it[0].id), at(10)).unwrap(); // trashed earlier, on its own
     s.trash(Trashable::List(l.id), at(20)).unwrap();
@@ -98,12 +100,20 @@ fn trashing_a_list_hides_its_items_and_is_one_trash_entry() {
     assert!(matches!(s.item(it[1].id), Err(Error::NotFound { .. })));
     assert_eq!(
         s.trashed().unwrap(),
-        [TrashEntry {
-            target: Trashable::List(l.id),
-            label: "Replies".to_owned(),
-            preview: String::new(),
-            deleted_at: at(20)
-        }]
+        [
+            TrashEntry {
+                target: Trashable::List(l.id),
+                label: "Replies".to_owned(),
+                preview: String::new(),
+                deleted_at: at(20)
+            },
+            TrashEntry {
+                target: Trashable::Item(it[0].id),
+                label: "one".to_owned(),
+                preview: "one".to_owned(),
+                deleted_at: at(10)
+            }
+        ]
     );
 
     s.restore(Trashable::List(l.id)).unwrap();
@@ -180,6 +190,28 @@ fn restoring_a_list_whose_board_is_trashed_restores_the_board() {
     s.restore(Trashable::List(l.id)).unwrap();
     assert_eq!(board_names(&s), ["Work"]);
     assert_eq!(list_names(&s, b.id), ["Replies"]);
+}
+
+/// Blind-1 M18 for boards: a list or item trashed before its board stays listed; one trashed
+/// at the same moment as the board (deleted with it) is inside the board's entry.
+#[test]
+fn trashing_a_board_keeps_what_was_trashed_before_it_listed() {
+    let (mut s, b, l, it) = tree();
+    let other = list(&mut s, b.id, "Other");
+    s.trash(Trashable::Item(it[0].id), at(10)).unwrap();
+    s.trash(Trashable::List(other.id), at(15)).unwrap();
+    s.trash(Trashable::Item(it[1].id), at(20)).unwrap();
+    s.trash(Trashable::Board(b.id), at(20)).unwrap();
+    let targets: Vec<Trashable> = s.trashed().unwrap().into_iter().map(|e| e.target).collect();
+    assert_eq!(
+        targets,
+        [
+            Trashable::Board(b.id),
+            Trashable::List(other.id),
+            Trashable::Item(it[0].id)
+        ]
+    );
+    let _ = l;
 }
 
 #[test]
@@ -304,8 +336,8 @@ fn purge_counts_entries_not_hidden_children() {
     s.trash(Trashable::List(l.id), at(2)).unwrap();
     assert_eq!(
         s.purge(at(100)).unwrap(),
-        1,
-        "the list is the one entry the trash view showed"
+        2,
+        "the list and the item trashed before it are the entries the trash view showed"
     );
     assert_healthy(&s);
 }

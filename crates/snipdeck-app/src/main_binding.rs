@@ -294,6 +294,18 @@ where
                 }
                 return;
             }
+            // The Move and Tags choosers are the window's own: they open over the row under the
+            // cursor, as from its menu.
+            crate::commands::Command::MoveItem | crate::commands::Command::TagItem => {
+                if let Some(window) = self.window.upgrade() {
+                    window.invoke_choose_at_cursor(command == crate::commands::Command::TagItem);
+                }
+                return;
+            }
+            crate::commands::Command::ManageTags => {
+                self.open_tag_manager();
+                return;
+            }
             // The colour dialog is the window's own: it opens over the header under the cursor.
             crate::commands::Command::ColourGroup => {
                 let cursor = self.shown.borrow().as_ref().map_or(0, |s| s.cursor);
@@ -1269,8 +1281,13 @@ where
                 sensitive,
                 Origin::Main
             ));
-        wire!(on_quick_add_full, |ctl, text| ctl
-            .open_new_item_with(Origin::Main, text.as_str()));
+        wire!(on_quick_add_full, |ctl, text, kind, sensitive| ctl
+            .open_new_item_with(
+                Origin::Main,
+                text.as_str(),
+                Some(crate::binding::kind_of_index(kind)),
+                sensitive
+            ));
         window.on_detect_kind(|text| crate::binding::detect_kind_index(text.as_str()));
         wire!(on_add_from_clipboard, |ctl| ctl.quick_capture());
         // Imports live in Settings (its Import row), so the empty deck's "Import…" opens it over Main.
@@ -1305,6 +1322,16 @@ where
             window.on_manage_tags_requested(move || {
                 crate::trace!("callback main manage_tags_requested");
                 core.open_tag_manager();
+            });
+        }
+        {
+            let core = Rc::clone(&core);
+            window.on_new_tag_requested(move || {
+                crate::trace!("callback main new_tag_requested");
+                core.open_tag_manager();
+                if let Some(manager) = core.tag_manager.borrow().as_ref() {
+                    manager.invoke_focus_new();
+                }
             });
         }
 
@@ -1696,8 +1723,12 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if differs(&|p| p.panel_visible == screen.panel_visible) {
         window.set_panel_visible(screen.panel_visible);
     }
-    if differs(&|p| p.board_name == screen.board_name) {
-        window.set_board_name(screen.board_name.as_str().into());
+    if differs(&|p| p.board_name == screen.board_name && p.all_boards == screen.all_boards) {
+        if screen.all_boards {
+            window.set_board_name(ui::MenuTexts::get(window).invoke_board_all());
+        } else {
+            window.set_board_name(screen.board_name.as_str().into());
+        }
     }
     if differs(&|p| p.board_menu == screen.board_menu) {
         let entries = screen

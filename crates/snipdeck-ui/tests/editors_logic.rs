@@ -330,6 +330,26 @@ ui_tests! {
         assert_eq!(take(&log), ["save"]);
     }
 
+    fn a_refused_save_scrolls_to_the_message_and_puts_the_cursor_in_the_content() {
+        let (ui, log) = item_editor();
+        // A window too short to show the whole form: the message used to stay out of view above or below.
+        ui.window().set_size(slint::LogicalSize::new(640.0, 300.0));
+        ui.set_kind_index(3);
+        ui.set_content("Dear {name}, thanks.".into());
+        settle();
+        ui.set_content_error("This template can’t be read: unknown placeholder “{name}”.".into());
+        settle();
+        let content = find(&ui, "Template text", AccessibleRole::TextInput);
+        let (p, s) = (content.absolute_position(), content.size());
+        assert!(p.y >= 0.0 && p.y + s.height <= 300.0 + 0.5, "the field and its message are in view: {p:?} {s:?}");
+        // The cursor is in the content: a typed character lands there, not in the title.
+        ui.window().dispatch_event(slint::platform::WindowEvent::KeyPressed { text: "Z".into() });
+        ui.window().dispatch_event(slint::platform::WindowEvent::KeyReleased { text: "Z".into() });
+        settle();
+        assert!(ui.get_content().contains('Z'), "typed into the content: {:?}", ui.get_content());
+        assert!(!take(&log).contains(&"save".to_string()), "a refusal does not save");
+    }
+
     fn the_trigger_field_speaks_its_helper_then_the_warning_and_the_error_wins() {
         const HELPER: &str =
             "Type this in any app to insert the item. Turn it on in Settings, under Typing.";

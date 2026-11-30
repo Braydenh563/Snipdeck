@@ -141,11 +141,19 @@ pub enum Command {
     /// Nest the group under the cursor in another group, or take it out to the top level (opens the
     /// chooser; the window owns it).
     NestGroup,
+    /// "Move to list…" for the row under the cursor (the window opens the chooser).
+    MoveItem,
+    /// "Tags…" for the row under the cursor (the window opens the chooser).
+    TagItem,
+    /// Opens the board manager.
+    ManageBoards,
+    /// Opens the tag manager (the window's own).
+    ManageTags,
 }
 
 impl Command {
     /// Every command, in the order of `CommandTexts.all`.
-    pub const ALL: [Self; 63] = [
+    pub const ALL: [Self; 67] = [
         Self::NewItem,
         Self::NewList,
         Self::Search,
@@ -209,6 +217,10 @@ impl Command {
         Self::ExportLibrary,
         Self::BackUpNow,
         Self::EmptyTrash,
+        Self::MoveItem,
+        Self::TagItem,
+        Self::ManageBoards,
+        Self::ManageTags,
     ];
 
     /// The command with palette id `id`.
@@ -294,6 +306,8 @@ impl Command {
                 | Self::UsePlain
                 | Self::RestoreItem
                 | Self::DeleteForever
+                | Self::MoveItem
+                | Self::TagItem
         )
     }
 }
@@ -449,6 +463,9 @@ pub struct Context<'a> {
     pub hotkeys: &'a Hotkeys,
     /// There is an item under the cursor.
     pub has_item: bool,
+    /// That item is a row of the Main window, not the Panel's: the Move and Tags choosers open
+    /// over it.
+    pub main_item: bool,
     /// That item is pinned (offers Unpin instead of Pin).
     pub item_pinned: bool,
     /// The Trash is open (its items are restored or deleted there, not edited or pinned).
@@ -541,6 +558,7 @@ pub fn available(command: Command, ctx: &Context<'_>) -> bool {
         | Command::TrashItem => ctx.has_item && !ctx.in_trash,
         Command::PinItem => ctx.has_item && !ctx.in_trash && !ctx.item_pinned,
         Command::UnpinItem => ctx.has_item && !ctx.in_trash && ctx.item_pinned,
+        Command::MoveItem | Command::TagItem => ctx.main_item && !ctx.in_trash,
         Command::ShowPanel => !ctx.panel_shown,
         Command::HidePanel => ctx.panel_shown,
         Command::KeepPanelOpen => !ctx.keep_open,
@@ -824,6 +842,7 @@ mod tests {
         Context {
             hotkeys,
             has_item: true,
+            main_item: true,
             item_pinned: false,
             in_trash: false,
             symbols: true,
@@ -876,6 +895,10 @@ mod tests {
             (Command::ExportLibrary, "Export library", "save file"),
             (Command::BackUpNow, "Back up now", "backup copy"),
             (Command::EmptyTrash, "Empty Trash", "delete everything bin"),
+            (Command::MoveItem, "Move selected item to a list…", "send"),
+            (Command::TagItem, "Tag selected item…", "label"),
+            (Command::ManageBoards, "Manage boards…", "rename"),
+            (Command::ManageTags, "Manage tags…", "rename"),
         ];
         for (command, label, words) in newest {
             if let Some(slot) = all.get_mut(usize::try_from(command.id()).unwrap_or(0)) {
@@ -1353,6 +1376,34 @@ mod tests {
             Command::UsePlain.shortcut(&hotkeys).as_deref(),
             Some("Alt+Enter")
         );
+    }
+
+    #[test]
+    fn move_and_tag_need_a_row_of_the_main_window_and_the_managers_are_always_offered() {
+        let hotkeys = Hotkeys::default();
+        let mut c = ctx(&hotkeys);
+        let has = |c: &Context<'_>, cmd: Command| {
+            entries(&all_texts(), &KeyWords::english(), c, "")
+                .iter()
+                .any(|e| e.command == cmd)
+        };
+        let all = [
+            Command::MoveItem,
+            Command::TagItem,
+            Command::ManageBoards,
+            Command::ManageTags,
+        ];
+        assert!(all.iter().all(|cmd| has(&c, *cmd)));
+        assert!(Command::MoveItem.needs_item() && Command::TagItem.needs_item());
+        c.main_item = false;
+        assert!(
+            !has(&c, Command::MoveItem) && !has(&c, Command::TagItem),
+            "the choosers open over a row of the Main window, not the Panel's"
+        );
+        assert!(has(&c, Command::ManageBoards) && has(&c, Command::ManageTags));
+        c.main_item = true;
+        c.in_trash = true;
+        assert!(!has(&c, Command::MoveItem) && !has(&c, Command::TagItem));
     }
 
     #[test]

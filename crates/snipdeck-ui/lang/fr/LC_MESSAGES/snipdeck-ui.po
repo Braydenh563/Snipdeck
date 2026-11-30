@@ -169,6 +169,9 @@ msgstr "Taille réelle"
 msgid "Add"
 msgstr "Ajouter"
 
+msgid "Add (Enter)"
+msgstr "Ajouter (Enter)"
+
 msgid "Add Ctrl, Alt or Win to this key."
 msgstr "Ajoutez Ctrl, Alt ou Win à cette touche."
 
@@ -231,6 +234,9 @@ msgstr "Quand vous tapez les deux premiers caractères d’un déclencheur, une 
 
 msgid "All"
 msgstr "Tous"
+
+msgid "All boards"
+msgstr "Tous les tableaux"
 
 msgid "All global shortcuts are set."
 msgstr "Tous les raccourcis globaux sont définis."
@@ -306,6 +312,9 @@ msgstr "Une autre application utilise {} : utilisez la souris pour ceux-là"
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Une autre sauvegarde ou un autre export est encore en cours. Réessayez une fois terminé."
+
+msgid "Another board already has this name."
+msgstr "Un autre tableau porte déjà ce nom."
 
 msgid "Another item already uses this trigger."
 msgstr "Un autre extrait utilise déjà ce déclencheur."
@@ -702,9 +711,6 @@ msgstr "Commandes"
 msgid "Commands (Ctrl+K)"
 msgstr "Commandes (Ctrl+K)"
 
-msgid "Commands (every action)"
-msgstr "Commandes (toutes les actions)"
-
 msgid "Commands in the Main window"
 msgstr "Commandes dans la fenêtre principale"
 
@@ -1007,9 +1013,6 @@ msgstr "Impossible d'écrire dans votre bibliothèque. Vérifiez que le disque a
 
 msgid "Crash reports"
 msgstr "Rapports de plantage"
-
-msgid "Create (Enter)"
-msgstr "Créer (Enter)"
 
 msgid "Create “{}”"
 msgstr "Créer « {} »"
@@ -2146,6 +2149,9 @@ msgstr "Déplacer le panneau (flèches)"
 
 msgid "Move selected item to Trash"
 msgstr "Mettre l’extrait sélectionné à la corbeille"
+
+msgid "Move selected item to a list…"
+msgstr "Déplacer l’extrait sélectionné vers une liste…"
 
 msgid "Move the group down"
 msgstr "Déplacer le groupe vers le bas"
@@ -3814,6 +3820,9 @@ msgid_plural "Tag removed from {} items"
 msgstr[0] "Étiquette retirée de {} extrait"
 msgstr[1] "Étiquette retirée de {} extraits"
 
+msgid "Tag selected item…"
+msgstr "Étiqueter l’extrait sélectionné…"
+
 msgid "Tag: {}"
 msgstr "Étiquette : {}"
 
@@ -4675,27 +4684,6 @@ msgstr "Votre fichier de paramètres était endommagé. Snipdeck a conservé ce 
 msgid "Your shortcuts"
 msgstr "Vos raccourcis"
 
-msgid "`d` for days"
-msgstr "`d` pour les jours"
-
-msgid "`h` for hours"
-msgstr "`h` pour les heures"
-
-msgid "`min` for minutes"
-msgstr "`min` pour les minutes"
-
-msgid "`mo` for months"
-msgstr "`mo` pour les mois"
-
-msgid "`mo` for months or `min` for minutes"
-msgstr "`mo` pour les mois ou `min` pour les minutes"
-
-msgid "`w` for weeks"
-msgstr "`w` pour les semaines"
-
-msgid "`y` for years"
-msgstr "`y` pour les années"
-
 msgid "a calculation uses {}, which is not a {} of this template"
 msgstr "un calcul utilise {}, qui n'est pas un {} de ce modèle"
 
@@ -4763,6 +4751,9 @@ msgstr "sauvegarde copie enregistrer"
 
 msgid "board change"
 msgstr "modification du tableau"
+
+msgid "boards rename delete reorder workspaces"
+msgstr "tableaux renommer supprimer réordonner espaces de travail"
 
 msgid "bring back undelete trash recover"
 msgstr "récupérer restaurer corbeille"
@@ -5054,6 +5045,9 @@ msgstr "s"
 msgid "save file download copy out"
 msgstr "enregistrer fichier télécharger sortir"
 
+msgid "send transfer relocate other list"
+msgstr "envoyer transférer déplacer autre liste"
+
 msgid "slug-like-this"
 msgstr "slug-comme-ceci"
 
@@ -5071,6 +5065,12 @@ msgstr "changement d'étiquette"
 
 msgid "tag: {}"
 msgstr "étiquette : {}"
+
+msgid "tags label labels categorise categorize"
+msgstr "étiquettes étiquette catégoriser classer"
+
+msgid "tags labels rename delete merge"
+msgstr "étiquettes renommer supprimer fusionner"
 
 msgid "the choice option {} is listed twice"
 msgstr "l’option de choix {} figure deux fois"
@@ -5466,6 +5466,27 @@ msgstr "{} : {} n’a pas été conservé comme déclencheur, car un extrait n�
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{} : {} n’a pas été conservé comme déclencheur, car il se déclenche après un séparateur et un déclencheur Snipdeck n’en attend pas."
+
+msgid "“d” for days"
+msgstr "“d” pour les jours"
+
+msgid "“h” for hours"
+msgstr "“h” pour les heures"
+
+msgid "“min” for minutes"
+msgstr "“min” pour les minutes"
+
+msgid "“mo” for months"
+msgstr "“mo” pour les mois"
+
+msgid "“mo” for months or “min” for minutes"
+msgstr "“mo” pour les mois ou “min” pour les minutes"
+
+msgid "“w” for weeks"
+msgstr "“w” pour les semaines"
+
+msgid "“y” for years"
+msgstr "“y” pour les années"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, pas un nom de couleur exact. Rien n’a été copié. Cliquez sur la ligne Nom pour passer à {}."
