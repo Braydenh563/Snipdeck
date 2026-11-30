@@ -17,14 +17,16 @@ use snipdeck_store::{Store, TriggerRepo, take_skipped_triggers};
 fn an_invalid_stored_trigger_is_skipped_and_counted_once() {
     let dir = tempfile::tempdir().unwrap();
     {
-        let mut s = Store::open(dir.path()).unwrap();
-        let b = board(&mut s, "Work");
-        let l = list(&mut s, b.id, "Replies");
-        let a = item(&mut s, l.id, "A", "aa");
-        let c = item(&mut s, l.id, "C", "cc");
-        s.set_trigger(a.id, Some(&Trigger::new(";ok").unwrap()))
+        let mut store = Store::open(dir.path()).unwrap();
+        let work = board(&mut store, "Work");
+        let replies = list(&mut store, work.id, "Replies");
+        let ok = item(&mut store, replies.id, "A", "aa");
+        let bad = item(&mut store, replies.id, "C", "cc");
+        store
+            .set_trigger(ok.id, Some(&Trigger::new(";ok").unwrap()))
             .unwrap();
-        s.set_trigger(c.id, Some(&Trigger::new(";bad").unwrap()))
+        store
+            .set_trigger(bad.id, Some(&Trigger::new(";bad").unwrap()))
             .unwrap();
     }
     let raw = rusqlite::Connection::open(dir.path().join("snipdeck.db")).unwrap();
