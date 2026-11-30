@@ -18,7 +18,7 @@ use snipdeck_app::{
     item_editor::{EditorInput, Origin},
     main_window::Section,
     settings::Settings,
-    toast::{ToastKind, ToastMessage},
+    toast::ToastKind,
 };
 use snipdeck_core::{ItemId, ItemKind, Name, Sort, Tag, Timestamp};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};

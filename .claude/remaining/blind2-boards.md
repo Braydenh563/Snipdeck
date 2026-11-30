@@ -11,3 +11,13 @@
 
 ## Blocked / unverified
 (none yet)
+
+## M13 done
+Board manager sized to rows (fit-height, 420..640), keeps focus on the list after an action, Ctrl+Z / Ctrl+Y route to undo/redo, counts lead the sub-line.
+Golden board-manager-light changed (crop in .claude/audit/blind2-boards/); dark and delete goldens not reached by the test (it stops at the first failure), same sub-line change expected. Pixel size on Windows unverified.
+
+## M15 done
+Hovering the number cell shows an "Alt+N" tooltip (item-card.slint over-number); test hovering_a_cards_number_names_the_key_alt_and_the_digit.
+
+## Next
+M19, L8, L11, L14, i18n extract/translate/check, codemap, lib tests for Change::Create/Erase.

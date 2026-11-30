@@ -618,6 +618,10 @@ where
         window.set_boards(model(entries));
         window.set_dark(screen.dark);
         apply_look(&window, screen);
+        if !opening {
+            // The rows were made again: keep the keyboard on the list (blind test 2, M13).
+            window.invoke_focus_list();
+        }
         if opening {
             window.set_delete_index(-1);
             window.set_cursor(0);
@@ -705,6 +709,10 @@ where
         });
         let help = Rc::clone(self);
         w.on_help_requested(move || help.act(|ctl| ctl.main_open_help(HelpTopic::Guide)));
+        let core = Rc::clone(self);
+        w.on_undo_requested(move || core.act(super::controller::Controller::undo));
+        let core = Rc::clone(self);
+        w.on_redo_requested(move || core.act(super::controller::Controller::redo));
         let core = Rc::clone(self);
         w.on_close_requested(move || core.act(Controller::main_manage_boards_close));
         let core = Rc::clone(self);

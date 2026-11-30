@@ -12,7 +12,7 @@
 use std::{cell::RefCell, rc::Rc};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
-use slint::{ComponentHandle, Global, ModelRc, VecModel, platform::Key};
+use slint::{ComponentHandle, Global, Model, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
     BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow, ItemEditor,
     ListEditor, ListManager, OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage,
@@ -1341,6 +1341,40 @@ ui_tests! {
     }
 
     // ---- Board management --------------------------------------------------------------------
+
+    fn ctrl_z_and_ctrl_y_in_the_board_manager_ask_the_host_to_undo_and_redo() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        ui.on_undo_requested(log_hook(&log, "undo"));
+        ui.on_redo_requested(log_hook(&log, "redo"));
+        chord(ui.window(), &[Key::Control], "z");
+        chord(ui.window(), &[Key::Control], "y");
+        chord(ui.window(), &[Key::Control, Key::Shift], "z");
+        settle();
+        assert_eq!(take(&log), ["undo", "redo", "redo"]);
+    }
+
+    fn the_board_manager_is_sized_to_its_rows_and_never_taller_than_a_screenful() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        let few = ui.get_fit_height();
+        assert!((420.0..640.0).contains(&few), "three rows fit: {few}");
+        let many: Vec<_> = (0..40)
+            .map(|i| {
+                let mut row = ui.get_boards().row_data(0).expect("row");
+                row.name = format!("Board {i}").into();
+                row
+            })
+            .collect();
+        ui.set_boards(ModelRc::new(VecModel::from(many)));
+        settle();
+        assert_eq!(ui.get_fit_height(), 640.0, "capped; the list scrolls");
+    }
 
     fn dragging_a_board_row_moves_it_by_the_rows_it_passed() {
         let ui = BoardManager::new().expect("board manager");

@@ -1642,10 +1642,12 @@ fn the_tags_menus_new_tag_opens_the_editor_on_the_new_tag_field() {
             .iter()
             .position(|t| t.starts_with("Tags"))
             .expect("a Tags row");
-        r.panel.invoke_item_menu_activated(at as i32);
+        r.panel
+            .invoke_item_menu_activated(i32::try_from(at).expect("row index"));
         settle();
         let last = texts(&r).len() - 1;
-        r.panel.invoke_item_menu_activated(last as i32);
+        r.panel
+            .invoke_item_menu_activated(i32::try_from(last).expect("row index"));
         settle();
         let ed = r.ed();
         assert!(ed.get_more_shown(), "More options is open");
