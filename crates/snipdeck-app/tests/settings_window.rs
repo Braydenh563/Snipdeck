@@ -1211,39 +1211,6 @@ fn the_page_builds_its_sections_a_step_at_a_time() {
     });
 }
 
-/// Timing probe (run by hand in release: `cargo test --release --test settings_window -- --ignored --nocapture
-/// lazy_build_timing`). Create + bind + show + first layout of the page, with and without the lazy build.
-#[test]
-#[ignore = "a measurement, not a check"]
-fn lazy_build_timing() {
-    on_ui_thread(|| {
-        let run = |lazy: bool| {
-            let t = std::time::Instant::now();
-            let r = rig();
-            let filter = r.ui.global::<SettingsFilter<'_>>();
-            filter.set_built_sections(if lazy {
-                settings_binding::FIRST_SECTIONS
-            } else {
-                100
-            });
-            // Reading a position forces the layout the first frame needs.
-            let _ = ElementHandle::find_by_accessible_label(&r.ui, "Search settings")
-                .next()
-                .map(|e| e.absolute_position());
-            t.elapsed().as_secs_f64() * 1000.0
-        };
-        let _ = (run(true), run(false));
-        let mut lazy: Vec<f64> = (0..15).map(|_| run(true)).collect();
-        let mut full: Vec<f64> = (0..15).map(|_| run(false)).collect();
-        lazy.sort_by(f64::total_cmp);
-        full.sort_by(f64::total_cmp);
-        println!(
-            "TIMING lazy median {:.1} ms (min {:.1}), all-at-once median {:.1} ms (min {:.1})",
-            lazy[7], lazy[0], full[7], full[0]
-        );
-    });
-}
-
 #[test]
 fn the_page_opens_each_backup_file_once() {
     on_ui_thread(|| {
