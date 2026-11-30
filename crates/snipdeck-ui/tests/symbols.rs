@@ -806,7 +806,7 @@ fn tabbing_to_a_group_button_off_the_strip_scrolls_it_into_view() {
         }
         rows
     });
-    s.h.render_settled();
+    let _ = s.h.render_settled();
     let last = |s: &Shown| {
         ElementQuery::from_root(&s.h.component)
             .match_descendants()
@@ -820,7 +820,7 @@ fn tabbing_to_a_group_button_off_the_strip_scrolls_it_into_view() {
     let mut shown = None;
     for _ in 0..40 {
         key(&s, "\t");
-        s.h.render_settled();
+        let _ = s.h.render_settled();
         if let Some(e) = last(&s) {
             shown = Some(e);
             break;
