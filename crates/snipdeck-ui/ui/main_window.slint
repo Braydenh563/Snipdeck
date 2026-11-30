@@ -274,7 +274,7 @@ component SidebarHeading inherits Rectangle {
     in property <image> action-icon;
     in property <string> action-label;
     callback action();
-    // A second button after the first (the Tags heading's gear beside its +).
+    // A second button after the first (the Lists and Tags headings' gear beside their +).
     in property <image> second-icon;
     in property <string> second-label;
     callback second-action();
@@ -564,6 +564,8 @@ export component MainWindow inherits Window {
     // Delete list `index`; the flag also deletes its items (else they move to another list of the board).
     callback list-delete-confirmed(int, bool);
     callback manage-tags-requested();
+    // The Lists heading's gear: the Manage lists window opens.
+    callback manage-lists-requested();
     // The Tags heading's +: the tag manager opens with its New tag field focused.
     callback new-tag-requested();
     callback tag-delete-confirmed(int);
@@ -1816,6 +1818,9 @@ export component MainWindow inherits Window {
                                         action-icon: Icons.plus;
                                         action-label: @tr("Add list");
                                         action => { root.add-list-requested(); }
+                                        second-icon: Icons.gear;
+                                        second-label: @tr("Manage lists");
+                                        second-action => { root.manage-lists-requested(); }
                                     }
                                     // The rail keeps the two header controls as icon buttons (MAIN-16).
                                     if root.compact: Rectangle {
@@ -1829,6 +1834,19 @@ export component MainWindow inherits Window {
                                             tooltip: @tr("Add list");
                                             own-tooltip: true;
                                             clicked => { root.add-list-requested(); }
+                                        }
+                                    }
+                                    if root.compact: Rectangle {
+                                        height: root.ctl-h + Space.s1;
+                                        IconButton {
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2;
+                                            scaled: true;
+                                            side-override: root.ctl-h;
+                                            icon: Icons.gear;
+                                            tooltip: @tr("Manage lists");
+                                            own-tooltip: true;
+                                            clicked => { root.manage-lists-requested(); }
                                         }
                                     }
                                     for entry[i] in root.lists: Rectangle {

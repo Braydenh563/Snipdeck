@@ -85,6 +85,9 @@ msgstr "Ein Hauptpasswort ist aktiv. Snipdeck fragt es beim ersten Verwenden ein
 msgid "A master password locks your sensitive items."
 msgstr "Ein Master-Passwort sperrt Ihre vertraulichen Textbausteine."
 
+msgid "A new list on this board"
+msgstr "Eine neue Liste in diesem Board"
+
 msgid "A new random ID each time"
 msgstr "Jedes Mal eine neue zufällige ID"
 
@@ -1107,6 +1110,9 @@ msgstr "Gruppe löschen"
 msgid "Delete list"
 msgstr "Liste löschen"
 
+msgid "Delete list {}"
+msgstr "Liste {} löschen"
+
 msgid "Delete list {}?"
 msgstr "Liste {} löschen?"
 
@@ -1248,6 +1254,9 @@ msgstr "Textbaustein bearbeiten"
 msgid "Edit list"
 msgstr "Liste bearbeiten"
 
+msgid "Edit list {}"
+msgstr "Liste {} bearbeiten"
+
 msgid "Edit list…"
 msgstr "Liste bearbeiten…"
 
@@ -1343,6 +1352,9 @@ msgstr "Jeder Befehl nur eine Suche entfernt"
 
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr "Jeder Textbaustein mit „{}“ erhält „{}“, und „{}“ wird gelöscht. Du kannst das rückgängig machen."
+
+msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
+msgstr "Alle Listen mit ihren Textbausteinen. Bearbeiten ändert Name, Farbe, Symbol, Sortierung und Board. Beim Löschen einer Liste wirst du gefragt, was mit ihren Textbausteinen geschieht; du kannst es rückgängig machen."
 
 msgid "Everything checks out."
 msgstr "Alles in Ordnung."
@@ -1767,8 +1779,14 @@ msgstr "Textbausteine, die du einfügst, erscheinen hier."
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr "Ihre Textbausteine wandern mit ihr in den Papierkorb. Du kannst es rückgängig machen."
 
+msgid "Its items move to a new list. You can undo it."
+msgstr "Ihre Textbausteine wandern in eine neue Liste. Du kannst es rückgängig machen."
+
 msgid "Its items move to another list on this board. You can undo it."
 msgstr "Ihre Textbausteine wandern in eine andere Liste dieses Boards. Du kannst es rückgängig machen."
+
+msgid "Its items move to the list below. You can undo it."
+msgstr "Ihre Textbausteine wandern in die Liste darunter. Du kannst es rückgängig machen."
 
 msgid "Its lists and items move to the board below. You can undo it."
 msgstr "Seine Listen und Textbausteine wandern in das unten gewählte Board. Du kannst es rückgängig machen."
@@ -2012,6 +2030,12 @@ msgstr "Boards verwalten"
 msgid "Manage boards…"
 msgstr "Boards verwalten…"
 
+msgid "Manage lists"
+msgstr "Listen verwalten"
+
+msgid "Manage lists…"
+msgstr "Listen verwalten…"
+
 msgid "Manage tags"
 msgstr "Schlagwörter verwalten"
 
@@ -2126,8 +2150,17 @@ msgstr "Nach unten"
 msgid "Move group to list…"
 msgstr "Gruppe in Liste verschieben…"
 
+msgid "Move its items to"
+msgstr "Textbausteine verschieben nach"
+
 msgid "Move its lists to"
 msgstr "Listen verschieben nach"
+
+msgid "Move list {} down"
+msgstr "Liste {} nach unten"
+
+msgid "Move list {} up"
+msgstr "Liste {} nach oben"
 
 msgid "Move panel"
 msgstr "Fenster verschieben"
@@ -4919,6 +4952,9 @@ msgstr "Markierung: {}"
 
 msgid "list change"
 msgstr "Listenänderung"
+
+msgid "lists rename delete reorder move"
+msgstr "listen umbenennen löschen sortieren verschieben"
 
 msgid "lower case"
 msgstr "Kleinbuchstaben"

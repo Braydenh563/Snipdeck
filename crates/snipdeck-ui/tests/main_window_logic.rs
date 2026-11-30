@@ -223,6 +223,7 @@ fn start() -> (MainWindow, Log) {
     hook!(on_tag_delete_confirmed, |i| format!("tag-delete:{i}"));
     hook!(on_empty_trash_confirmed, || "empty-trash".to_string());
     hook!(on_manage_tags_requested, || "manage-tags".to_string());
+    hook!(on_manage_lists_requested, || "manage-lists".to_string());
     hook!(on_palette_opened, || "palette-opened".to_string());
     hook!(on_palette_query_changed, |q| format!("palette-query:{q}"));
     hook!(on_command_requested, |id| format!("command:{id}"));
@@ -1947,8 +1948,9 @@ ui_tests! {
 
     fn the_sidebar_is_one_tab_stop_with_arrows_home_end_and_enter() {
         let (ui, log) = start();
-        // Back through the toolbar's controls (one stop each) to the sidebar.
-        for _ in 0..16 {
+        // Back through the toolbar's controls (one stop each), the splitter, Help, Settings and the
+        // Lists and Tags headings' buttons (+ and gear each) to the sidebar.
+        for _ in 0..18 {
             if ui.get_sidebar_focused() {
                 break;
             }
@@ -2509,15 +2511,16 @@ ui_tests! {
         let splitter = find(&ui, "Sidebar width", AccessibleRole::Slider);
         press_at_centre(&ui, centre_of(&splitter));
         assert!(ui.get_splitter_focused(), "a press on the strip focuses it");
+        // Between them: Help, Settings and the Lists and Tags headings' + and gear buttons.
         let mut back = 0;
-        while !ui.get_sidebar_focused() && back < 6 {
+        while !ui.get_sidebar_focused() && back < 8 {
             press_key(&ui, Key::Backtab);
             back += 1;
         }
         assert!(ui.get_sidebar_focused(), "the sidebar is just before the splitter");
         assert!(!ui.get_splitter_focused());
         let mut forward = 0;
-        while !ui.get_splitter_focused() && forward < 6 {
+        while !ui.get_splitter_focused() && forward < 8 {
             press_key(&ui, Key::Tab);
             forward += 1;
         }
@@ -3719,7 +3722,7 @@ ui_tests! {
         );
     }
 
-    fn the_rail_keeps_add_list_and_manage_tags_as_buttons() {
+    fn the_rail_keeps_add_list_manage_lists_and_manage_tags_as_buttons() {
         let (ui, log) = start();
         ui.set_sidebar_collapsed(true);
         settle();
@@ -3729,6 +3732,15 @@ ui_tests! {
         assert_eq!(take(&log), ["add-list"]);
         find(&ui, "Manage tags", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(take(&log), ["manage-tags"]);
+        find(&ui, "Manage lists", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["manage-lists"]);
+    }
+
+    fn the_lists_heading_has_a_gear_for_manage_lists() {
+        let (ui, log) = start();
+        take(&log);
+        find(&ui, "Manage lists", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["manage-lists"]);
     }
 
     fn the_help_menu_lists_the_pages_then_the_panel_in_a_fixed_order() {

@@ -900,8 +900,18 @@ where
             let weak = window.as_weak();
             window.on_close_requested(move || {
                 if let Some(window) = weak.upgrade() {
-                    let _ = window.hide();
+                    crate::closed_window::hide(&window);
                 }
+            });
+        }
+        {
+            // The title bar's X (and Alt+F4) goes the same way, so the window is let go of (M16).
+            let weak = window.as_weak();
+            window.window().on_close_requested(move || {
+                if let Some(window) = weak.upgrade() {
+                    crate::closed_window::hide(&window);
+                }
+                slint::CloseRequestResponse::KeepWindowShown
             });
         }
         Self { core }
@@ -972,6 +982,7 @@ pub const fn tab_of(topic: HelpTopic) -> i32 {
 /// every time (one window: asking again raises it). Not generic: the host keeps one of these.
 pub struct HelpUi {
     open: Box<dyn Fn(HelpTopic) -> Result<(), slint::PlatformError>>,
+    window: Box<dyn Fn() -> Option<ui::HelpWindow>>,
 }
 
 impl std::fmt::Debug for HelpUi {
@@ -997,6 +1008,8 @@ impl HelpUi {
         let slot: Slot<C, K, T> = Rc::default();
         let open = {
             let controller = Rc::clone(controller);
+            let slot_handle = Rc::clone(&slot);
+            let slot = Rc::clone(&slot);
             move |topic: HelpTopic| -> Result<(), slint::PlatformError> {
                 if topic == HelpTopic::Guide {
                     // The guide is a page in the browser: a browser that will not start says so,
@@ -1023,9 +1036,12 @@ impl HelpUi {
                     let weak = window.as_weak();
                     crate::ownership::register_closer(crate::ownership::Win::Help, move || {
                         if let Some(w) = weak.upgrade() {
-                            let _ = w.hide();
+                            crate::closed_window::hide(&w);
                         }
                     });
+                    // A hidden window keeps its accessibility tree (M16): a closed Help window
+                    // is let go of, and the next open makes it again.
+                    crate::closed_window::release_on_hide(&window, Rc::downgrade(&slot_handle));
                     *slot = Some((window, binding));
                 }
                 let Some((window, binding)) = slot.as_ref() else {
@@ -1044,8 +1060,14 @@ impl HelpUi {
                 Ok(())
             }
         };
+        let window = move || {
+            slot.borrow()
+                .as_ref()
+                .map(|(window, _)| window.clone_strong())
+        };
         Self {
             open: Box::new(open),
+            window: Box::new(window),
         }
     }
 
@@ -1057,6 +1079,12 @@ impl HelpUi {
     /// The windowing system failed to create or show the window.
     pub fn open(&self, topic: HelpTopic) -> Result<(), slint::PlatformError> {
         (self.open)(topic)
+    }
+
+    /// The window, while it is made (from an open until it is closed).
+    #[must_use]
+    pub fn window(&self) -> Option<ui::HelpWindow> {
+        (self.window)()
     }
 }
 

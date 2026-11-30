@@ -30,6 +30,7 @@ pub(crate) mod boards;
 pub(crate) mod detail;
 mod editors;
 mod items;
+pub(crate) mod list_manager;
 mod lists;
 
 /// Why a tag could not be renamed in the Tag manager.
@@ -162,6 +163,8 @@ pub struct MainScreen {
     pub board_menu: Option<Vec<BoardMenuEntry>>,
     /// The Manage boards window's rows while it is wanted.
     pub board_rows: Option<Vec<boards::BoardRow>>,
+    /// The Manage lists window's rows while it is wanted.
+    pub list_rows: Option<Vec<list_manager::ListRow>>,
     /// The open board's lists.
     pub lists: Vec<SideList>,
     /// The Detail pane's item (the one under the cursor), when there is one.
@@ -338,6 +341,7 @@ where
                 .board_menu_open()
                 .then(|| self.board_menu_entries()),
             board_rows: self.board_rows(),
+            list_rows: self.list_rows(),
             lists: self.main.side_lists(),
             move_targets: self.main.move_targets(),
             tags: self.main.side_tags(),

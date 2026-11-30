@@ -1338,6 +1338,32 @@ fn the_palette_moves_and_tags_the_row_and_opens_the_board_and_tag_managers() {
             r.ctl.borrow_mut().main_screen().board_rows.is_some(),
             "Manage boards opens the board manager"
         );
+        r.ui.invoke_command_requested(Command::ManageLists.id());
+        assert!(
+            r.ctl.borrow_mut().main_screen().list_rows.is_some(),
+            "Manage lists opens the list manager"
+        );
+    });
+}
+
+/// An open delete dialog names rows of the list it was opened over: when the rows change under it
+/// (here a board switch) it closes, so a confirm can never delete another list.
+#[test]
+fn the_manage_lists_delete_dialog_closes_when_the_rows_change_under_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_command_requested(Command::ManageLists.id());
+        let lm = r.binding.list_manager().expect("the list manager window");
+        let before = lm.get_lists().row_count();
+        assert!(before > 0);
+        lm.set_delete_index(0);
+        r.ui.invoke_board_menu_activated(1);
+        assert_eq!(lm.get_delete_index(), -1, "the dialog closed");
+        assert_ne!(
+            lm.get_lists().row_count(),
+            before,
+            "the rows are the other board's"
+        );
     });
 }
 
