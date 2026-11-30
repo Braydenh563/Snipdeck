@@ -134,6 +134,9 @@ struct MainCore<S, C: Clipboard, K, T> {
     tag_manager: RefCell<Option<ui::TagManager>>,
     /// The Manage boards window, made the first time it is wanted.
     board_manager: RefCell<Option<ui::BoardManager>>,
+    /// The Manage boards window's own action (move, start, delete) is under way: its rows are made
+    /// again and the keyboard stays on the list. Rows changed from another window leave focus alone.
+    board_manager_acted: std::cell::Cell<bool>,
     /// The Manage lists window, made the first time it is wanted.
     list_manager: RefCell<Option<ui::ListManager>>,
     /// Set once the window has been on screen: from then on a hidden Main is not drawn.
@@ -603,6 +606,7 @@ where
             return;
         };
         let opening = !window.window().is_visible();
+        let acted = self.board_manager_acted.take();
         let changed = opening
             || self
                 .shown
@@ -629,8 +633,8 @@ where
         window.set_boards(model(entries));
         window.set_dark(screen.dark);
         apply_look(&window, screen);
-        if !opening {
-            // The rows were made again: keep the keyboard on the list (blind test 2, M13).
+        if !opening && acted {
+            // The manager's own action made the rows again: keep the keyboard on the list (blind test 2, M13).
             window.invoke_focus_list();
         }
         if opening {
@@ -674,12 +678,14 @@ where
         let core = Rc::clone(self);
         w.on_move_requested(move |i, d| {
             if let Some(id) = id_of(&core, i) {
+                core.board_manager_acted.set(true);
                 core.act(|ctl| ctl.main_move_board(id, d as isize));
             }
         });
         let core = Rc::clone(self);
         w.on_start_requested(move |i| {
             if let Some(id) = id_of(&core, i) {
+                core.board_manager_acted.set(true);
                 core.act(|ctl| ctl.main_set_start_board(id));
             }
         });
@@ -716,14 +722,21 @@ where
             } else {
                 BoardContents::Delete
             };
+            core.board_manager_acted.set(true);
             core.act(|ctl| ctl.main_delete_board(id, contents));
         });
         let help = Rc::clone(self);
         w.on_help_requested(move || help.act(|ctl| ctl.main_open_help(HelpTopic::Guide)));
         let core = Rc::clone(self);
-        w.on_undo_requested(move || core.act(super::controller::Controller::undo));
+        w.on_undo_requested(move || {
+            core.board_manager_acted.set(true);
+            core.act(super::controller::Controller::undo);
+        });
         let core = Rc::clone(self);
-        w.on_redo_requested(move || core.act(super::controller::Controller::redo));
+        w.on_redo_requested(move || {
+            core.board_manager_acted.set(true);
+            core.act(super::controller::Controller::redo);
+        });
         let core = Rc::clone(self);
         w.on_close_requested(move || core.act(Controller::main_manage_boards_close));
         let core = Rc::clone(self);
@@ -954,6 +967,7 @@ where
                 editors: RefCell::new(Editors::default()),
                 tag_manager: RefCell::new(None),
                 board_manager: RefCell::new(None),
+                board_manager_acted: std::cell::Cell::new(false),
                 list_manager: RefCell::new(None),
                 been_shown: std::cell::Cell::new(false),
                 toast_redraw: Rc::new(move || {

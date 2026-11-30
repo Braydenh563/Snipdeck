@@ -37,7 +37,7 @@ export component BoardManager inherits Window {
     min-height: root.min-window-height;
     preferred-width: max(560px, root.min-window-width);
     // Sized to its rows (no taller than 640px, then the list scrolls), not a fixed tall window.
-    out property <length> fit-height: min(640px, max(420px, root.min-window-height, 2 * Space.s4 + 3 * Space.s3 + intro.preferred-height + root.boards.length * root.row-h + close-row.preferred-height));
+    out property <length> fit-height: max(root.min-window-height, min(640px, max(420px, 2 * Space.s4 + 3 * Space.s3 + intro.preferred-height + root.boards.length * root.row-h + close-row.preferred-height)));
     preferred-height: root.fit-height;
 
     in property <bool> dark: false;
