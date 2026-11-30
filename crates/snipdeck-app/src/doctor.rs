@@ -19,6 +19,8 @@ use crate::{settings::HotkeyAction, settings_binding::action_name};
 
 /// Less free space than this on the data folder's drive is a warning.
 pub const LOW_SPACE_BYTES: u64 = 200 * 1024 * 1024;
+/// A library with this many items or more is warned about: a backup holds 100 000.
+pub const NEAR_ITEM_LIMIT: usize = 80_000;
 /// A newest backup older than this many days is a warning.
 pub const STALE_BACKUP_DAYS: i64 = 3;
 
@@ -127,6 +129,11 @@ pub trait DoctorHost {
     fn free_bytes(&self) -> Option<u64>;
     /// Where the data folder sits when that is a risk: a network drive or a synced folder.
     fn data_folder_risks(&self) -> Vec<snipdeck_portable::FolderRisk>;
+    /// How many items the library holds, when that is known. A backup stops working at
+    /// [`snipdeck_portable::Limits`]' item cap, so Help warns well before it.
+    fn item_count(&self) -> Option<usize> {
+        None
+    }
     /// The integrity check's findings, one line per problem (empty when healthy).
     ///
     /// # Errors
@@ -229,6 +236,9 @@ pub enum Detail {
     /// The data folder is on a network drive or in a folder a sync service watches: one English
     /// sentence naming which, shown as it is (not yet translated).
     DataFolderAtRisk(String),
+    /// The library is close to the item count a backup can hold: one English sentence, shown as
+    /// it is (not yet translated).
+    LibraryNearLimit(String),
 }
 
 impl Detail {
@@ -262,6 +272,7 @@ impl Detail {
             Self::NoTriggerSkipped => 23,
             Self::TriggerSkipped(_) => 24,
             Self::DataFolderAtRisk(_) => 25,
+            Self::LibraryNearLimit(_) => 26,
         }
     }
 
@@ -277,7 +288,8 @@ impl Detail {
             | Self::ItemsUnreadable(a)
             | Self::KeyUnchecked(a)
             | Self::NewestCrash(a)
-            | Self::DataFolderAtRisk(a) => [a.clone(), none(), none()],
+            | Self::DataFolderAtRisk(a)
+            | Self::LibraryNearLimit(a) => [a.clone(), none(), none()],
             Self::TriggerSkipped(sentence) => [(*sentence).to_owned(), none(), none()],
             Self::LowSpace(n) => [n.to_string(), none(), none()],
             Self::KeyPresent(n) | Self::PlainSensitive(n) => [n.to_string(), none(), none()],
@@ -349,7 +361,9 @@ impl std::fmt::Display for Detail {
                 f.write_str("No typed trigger was skipped since Snipdeck started.")
             }
             Self::TriggerSkipped(sentence) => f.write_str(sentence),
-            Self::DataFolderAtRisk(sentence) => f.write_str(sentence),
+            Self::DataFolderAtRisk(sentence) | Self::LibraryNearLimit(sentence) => {
+                f.write_str(sentence)
+            }
         }
     }
 }
@@ -434,9 +448,27 @@ fn library(host: &dyn DoctorHost) -> Check {
     } else {
         Fix::OpenDataFolder
     };
+    let near = host
+        .item_count()
+        .filter(|n| *n >= NEAR_ITEM_LIMIT)
+        .map(|n| {
+            format!(
+                "The library holds {n} items; a backup holds at most {}. Past that, backups stop. \
+                 Delete what you no longer need or export a part and remove it.",
+                snipdeck_portable::Limits::default().max_items
+            )
+        });
     match host.integrity() {
         Err(e) => check(label, Status::Fail, Detail::IntegrityFailed(e), Some(fix)),
-        Ok(problems) if problems.is_empty() => check(label, Status::Ok, Detail::IntegrityOk, None),
+        Ok(problems) if problems.is_empty() => match near {
+            Some(sentence) => check(
+                label,
+                Status::Warn,
+                Detail::LibraryNearLimit(sentence),
+                None,
+            ),
+            None => check(label, Status::Ok, Detail::IntegrityOk, None),
+        },
         Ok(problems) => check(
             label,
             Status::Fail,
@@ -618,6 +650,7 @@ mod tests {
         crash: Option<String>,
         skipped: Option<&'static str>,
         risks: Vec<snipdeck_portable::FolderRisk>,
+        items: Option<usize>,
     }
 
     impl Default for Fake {
@@ -637,6 +670,7 @@ mod tests {
                 crash: None,
                 skipped: None,
                 risks: Vec::new(),
+                items: None,
             }
         }
     }
@@ -653,6 +687,9 @@ mod tests {
         }
         fn data_folder_risks(&self) -> Vec<snipdeck_portable::FolderRisk> {
             self.risks.clone()
+        }
+        fn item_count(&self) -> Option<usize> {
+            self.items
         }
         fn integrity(&self) -> Result<Vec<String>, String> {
             self.integrity.clone()
@@ -729,6 +766,27 @@ mod tests {
             "Data folder",
         );
         assert_eq!(unknown.status, Status::Ok);
+    }
+
+    #[test]
+    fn a_library_near_the_backup_item_limit_warns() {
+        let near = only(
+            &Fake {
+                items: Some(NEAR_ITEM_LIMIT),
+                ..Fake::default()
+            },
+            "Library",
+        );
+        assert_eq!(near.status, Status::Warn);
+        assert!(near.detail.to_string().contains("100000"));
+        let fine = only(
+            &Fake {
+                items: Some(NEAR_ITEM_LIMIT - 1),
+                ..Fake::default()
+            },
+            "Library",
+        );
+        assert_eq!(fine.status, Status::Ok);
     }
 
     #[test]

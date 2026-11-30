@@ -155,3 +155,15 @@ fn a_backup_from_before_the_id_counts_as_the_librarys_own() {
         BackupOutcome::NotDue { .. }
     ));
 }
+
+#[test]
+fn newest_readable_skips_a_damaged_newer_backup() {
+    let (_dir, s) = library(2);
+    let folder = tempfile::tempdir().unwrap();
+    let old = created(run_manual(&s, folder.path(), &day(1), None).unwrap());
+    let newer = folder.path().join("snipdeck-backup-20261105.snipdeck");
+    fs::write(&newer, b"not an archive").unwrap();
+    let (file, summary) = snipdeck_portable::backup::newest_readable(folder.path(), None).unwrap();
+    assert_eq!(file.path, old);
+    assert_eq!(summary.boards, 2);
+}
