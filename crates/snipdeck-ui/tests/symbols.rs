@@ -813,7 +813,10 @@ fn tabbing_to_a_group_button_off_the_strip_scrolls_it_into_view() {
             .match_predicate(|e| e.accessible_label().as_deref() == Some("Long group name 7"))
             .find_first()
     };
-    assert!(last(&s).is_none(), "the last group must start off the strip");
+    assert!(
+        last(&s).is_none(),
+        "the last group must start off the strip"
+    );
     let mut shown = None;
     for _ in 0..40 {
         key(&s, "\t");
@@ -825,7 +828,10 @@ fn tabbing_to_a_group_button_off_the_strip_scrolls_it_into_view() {
     }
     let e = shown.expect("Tab reaches the last group and shows it");
     let right = e.absolute_position().x + e.size().width;
-    assert!(right <= 280.0 + 0.5, "the button ends at {right}, past the window");
+    assert!(
+        right <= 280.0 + 0.5,
+        "the button ends at {right}, past the window"
+    );
 }
 
 #[test]
