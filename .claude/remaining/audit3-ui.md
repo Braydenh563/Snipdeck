@@ -9,6 +9,8 @@ audit3-ui-3 (branch claude/audit3-ui-3):
 - done: panel 3/4/5/6, recent 7
 - dropped: main 5 (glossary decision: keycaps stay English); recent 13 deferred (needs the pipeline's release wait on a timer, Windows-only to verify)
 - done: main 9 (Filter/Sort focus return, keyboard menus at the cursor row), panel 8 (frame floor follows text size); base 5c202a28 merged; Settings + library-chips goldens re-blessed (base L8 Reset buttons)
-- next: push once the gate passes; tools 4; then recheck audit3-data-2 for bindings/extras/library 4/recent 14-19
+- done: base 68dffbb3 merged (a6dbcd6c), gate --changed ok, CI green, #60 clean
+- skip: tools 4 (done on base d07be356); library 4, recent 14-19 (final2 #2-#9), bindings, extras: on audit3-data's next list
+- next: none (scope finished; #60 awaits the coordinator)
 - note: snipdeck_ui compiles only at CARGO_BUILD_JOBS=1 here (OOM at 2)
 - blocked: none
