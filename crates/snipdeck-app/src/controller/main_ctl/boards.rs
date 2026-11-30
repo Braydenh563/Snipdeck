@@ -3,9 +3,11 @@
 //! A board or list delete asks what becomes of its contents (the owner's choice): they move to a
 //! board or list the person names, or go to the Trash with it. Either way it is one Undo step.
 
-use snipdeck_core::{BoardId, ItemId, List, ListAccent, ListIcon, ListId, Name, Placement};
+use snipdeck_core::{
+    BoardId, ItemId, List, ListAccent, ListIcon, ListId, Name, Placement, Timestamp,
+};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
-use snipdeck_store::Trashable;
+use snipdeck_store::{Batch, ItemRepo as _, ListRepo as _, TrashRepo as _, Trashable};
 
 use super::super::{Controller, Library, ToastMessage, failed, history_ctl::move_recorded};
 use super::neutral_toast;
@@ -231,8 +233,16 @@ where
         {
             return;
         }
+        let now = self.clock.now();
+        let starter = self.starter.list.clone();
         let mut changes = Vec::new();
-        let done = self.delete_list_steps(&list, contents, &mut changes);
+        // All or nothing: a failure part-way leaves the library as it was, so no Undo step.
+        let done = self.store.atomically(|b| {
+            let mut made = Vec::new();
+            delete_list_steps(b, &list, contents, &starter, now, &mut made)?;
+            Ok(made)
+        });
+        let done = done.map(|made| changes = made);
         let step = (!changes.is_empty()).then(|| self.record_step(Action::Delete, changes));
         match done {
             Ok(()) => {
@@ -244,43 +254,6 @@ where
             Err(_) => self.show_toast(failed()),
         }
         self.library_changed();
-    }
-
-    fn delete_list_steps(
-        &mut self,
-        list: &List,
-        contents: ListContents,
-        changes: &mut Vec<Change>,
-    ) -> snipdeck_store::Result<()> {
-        let siblings = self.store.lists(list.board_id)?;
-        let other = siblings.iter().find(|l| l.id != list.id).map(|l| l.id);
-        let now = self.clock.now();
-        let mut target = match contents {
-            ListContents::MoveTo(target) => Some(target),
-            ListContents::Keep => other,
-            ListContents::Delete => None,
-        };
-        if other.is_none() {
-            // The board's only list: a new one takes its place, so the board always has one.
-            let name = Name::new(&self.starter.list).or_else(|_| Name::new("Default"))?;
-            let fresh = List::new(list.board_id, name, now);
-            self.store.insert_list(&fresh, Placement::Last)?;
-            changes.push(Change::Restore(vec![Trashable::List(fresh.id)]));
-            if contents == ListContents::Keep {
-                target = Some(fresh.id);
-            }
-        }
-        if let Some(target) = target {
-            let items: Vec<ItemId> = self.store.items(list.id)?.iter().map(|i| i.id).collect();
-            for id in &items {
-                move_recorded(&mut self.store, *id, target, Placement::Last, changes)?;
-            }
-            // Where they went, for a restore from the Trash to bring them back.
-            self.store.keep_list_items(list.id, target, &items)?;
-        }
-        self.store.trash(Trashable::List(list.id), now)?;
-        changes.push(Change::Trash(vec![Trashable::List(list.id)]));
-        Ok(())
     }
 
     /// "Move to board…" on sidebar list `index` (the list menu, or the palette's command): the
@@ -345,4 +318,48 @@ where
         self.main_fresh();
         self.panel_edit_board(id);
     }
+}
+
+/// The steps of deleting `list`, through `store` (one transaction): the other lists' items it
+/// hands over, the record of where they went (replaced, or cleared when none went anywhere), and
+/// the trashing itself.
+fn delete_list_steps(
+    store: &mut Batch<'_>,
+    list: &List,
+    contents: ListContents,
+    starter_list: &str,
+    now: Timestamp,
+    changes: &mut Vec<Change>,
+) -> snipdeck_store::Result<()> {
+    let siblings = store.lists(list.board_id)?;
+    let other = siblings.iter().find(|l| l.id != list.id).map(|l| l.id);
+    let mut target = match contents {
+        ListContents::MoveTo(target) => Some(target),
+        ListContents::Keep => other,
+        ListContents::Delete => None,
+    };
+    if other.is_none() {
+        // The board's only list: a new one takes its place, so the board always has one.
+        let name = Name::new(starter_list).or_else(|_| Name::new("Default"))?;
+        let fresh = List::new(list.board_id, name, now);
+        store.insert_list(&fresh, Placement::Last)?;
+        changes.push(Change::Restore(vec![Trashable::List(fresh.id)]));
+        if contents == ListContents::Keep {
+            target = Some(fresh.id);
+        }
+    }
+    let mut kept = (list.id, Vec::new());
+    if let Some(target) = target {
+        let items: Vec<ItemId> = store.items(list.id)?.iter().map(|i| i.id).collect();
+        for id in &items {
+            move_recorded(store, *id, target, Placement::Last, changes)?;
+        }
+        kept = (target, items);
+    }
+    // Where they went, for a restore from the Trash to bring them back; always replaced, so a
+    // record from an earlier delete never outlives this one.
+    store.keep_list_items(list.id, kept.0, &kept.1)?;
+    store.trash(Trashable::List(list.id), now)?;
+    changes.push(Change::Trash(vec![Trashable::List(list.id)]));
+    Ok(())
 }

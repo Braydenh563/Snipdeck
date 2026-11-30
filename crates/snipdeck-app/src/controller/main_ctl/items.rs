@@ -260,6 +260,8 @@ where
                         }
                     }
                     kept.push((back, record.len()));
+                    // Spent: a later delete writes its own, never this one again.
+                    b.keep_list_items(*list, *list, &[])?;
                 }
             }
             Ok(())

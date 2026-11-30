@@ -27,7 +27,7 @@ use snipdeck_app::{
 use snipdeck_core::{ItemLabel, ListAccent, ListIcon, Name, Sort, Tag, Timestamp};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
 use snipdeck_store::ListRepo as _;
-use snipdeck_store::{BoardRepo, ItemRepo, Store, TagRepo, TrashRepo};
+use snipdeck_store::{BlobStore as _, BoardRepo, ItemRepo, Store, TagRepo, TrashRepo};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 
@@ -1159,6 +1159,84 @@ fn restoring_a_deleted_list_leaves_items_that_moved_on_or_were_deleted_and_says_
         "only the ones still where they were"
     );
     assert!(item_titles_of(&ctl, &screen, &far).contains(&own[0]));
+}
+
+#[test]
+fn a_restored_lists_old_record_does_not_pull_items_back_after_a_later_delete_with_its_items() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let index = list_index(&screen, "Email replies");
+    let kept_by = screen.lists[index + 1].name.clone();
+    let own = item_titles_of(&ctl, &screen, "Email replies");
+    ctl.main_delete_list_at(index, false);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "Email replies");
+    ctl.main_action(MainAction::Restore, at);
+    // One item goes to the other list by hand, then the list is deleted with its items.
+    open_list(&mut ctl, "Email replies");
+    let row = row_of(&ctl.main_screen(), &own[0]);
+    ctl.main_select(row, SelectMode::Replace);
+    assert!(ctl.main_action(MainAction::Move, row).is_none());
+    let target = ctl
+        .main_screen()
+        .move_targets
+        .iter()
+        .position(|t| t.label == kept_by)
+        .expect("the other list");
+    ctl.main_move_to(target);
+    let screen = ctl.main_screen();
+    let index = list_index(&screen, "Email replies");
+    ctl.main_delete_list_at(index, true);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "Email replies");
+    ctl.main_action(MainAction::Restore, at);
+    let screen = ctl.main_screen();
+    assert!(
+        item_titles_of(&ctl, &screen, &kept_by).contains(&own[0]),
+        "the item moved by hand stays where it is"
+    );
+    assert_eq!(
+        item_titles_of(&ctl, &screen, "Email replies"),
+        own[1..].to_vec()
+    );
+}
+
+#[test]
+fn a_list_deleted_with_no_record_in_the_store_restores_with_the_fallback_toast() {
+    use snipdeck_core::{Board, Item, List, Placement};
+    let dir = tempfile::tempdir().expect("dir");
+    let mut store = Store::open(dir.path()).expect("store");
+    let board = Board::new(Name::new("B").expect("name"), now());
+    store.insert_board(&board, Placement::Last).expect("board");
+    let a = List::new(board.id, Name::new("A").expect("name"), now());
+    let b = List::new(board.id, Name::new("Z").expect("name"), now());
+    store.insert_list(&a, Placement::Last).expect("a");
+    store.insert_list(&b, Placement::Last).expect("b");
+    let item = Item::new(a.id, "One".to_owned(), snipdeck_core::ItemKind::Text, now());
+    let content = store.put(b"body".to_vec()).expect("blob");
+    let formats =
+        snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(content)]).expect("formats");
+    store
+        .insert_item(&item, &formats, Placement::Last)
+        .expect("item");
+    let (mut ctl, _) = rig_on(store);
+    ctl.main_delete_list_at(0, false);
+    // A store from before the record existed holds no rows for it.
+    let raw = rusqlite::Connection::open(dir.path().join("snipdeck.db")).expect("raw");
+    raw.execute("DELETE FROM list_kept_items", [])
+        .expect("clear");
+    drop(raw);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "A");
+    ctl.main_action(MainAction::Restore, at);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::ListRestored {
+            name: "A".into(),
+            kept_by: Some("Z".into()),
+        }
+    );
+    assert_eq!(ctl.store().item(item.id).expect("item").list_id, b.id);
 }
 
 #[test]
