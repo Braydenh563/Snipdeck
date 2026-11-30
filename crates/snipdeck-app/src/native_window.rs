@@ -702,12 +702,30 @@ fn drive_activation<C: slint::ComponentHandle + 'static>(
 }
 
 /// Un-minimises the window and asks the OS to focus it (off Windows, through winit).
+///
+/// A window that was only just shown has no native window until the event loop has run once, so the
+/// request waits for it, as on Windows: the Welcome tour opened on the first run was never the active
+/// window (blind test 2, M2).
 #[cfg(not(windows))]
 pub fn activate_regular<C: slint::ComponentHandle + 'static>(window: &C) {
-    let _ = window.window().with_winit_window(|w| {
-        w.set_minimized(false);
-        w.focus_window();
-    });
+    activate_when_made(window.as_weak(), HANDLE_POLLS);
+}
+
+#[cfg(not(windows))]
+fn activate_when_made<C: slint::ComponentHandle + 'static>(weak: slint::Weak<C>, polls: u32) {
+    let Some(window) = weak.upgrade() else {
+        return;
+    };
+    let asked = window
+        .window()
+        .with_winit_window(|w| {
+            w.set_minimized(false);
+            w.focus_window();
+        })
+        .is_some();
+    if !asked && polls > 0 {
+        slint::Timer::single_shot(HANDLE_POLL, move || activate_when_made(weak, polls - 1));
+    }
 }
 
 #[cfg(test)]

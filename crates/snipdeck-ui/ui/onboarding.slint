@@ -197,7 +197,7 @@ export component OnboardingWindow inherits Window {
     background: Theme.bg-app;
     // Header, footer and three rows of the step, so the content scrolls inside a window that is never cramped.
     out property <length> min-window-width: max(420px, 270px * SystemLook.text-scale);
-    out property <length> min-window-height: 2 * Space.s6 + 2 * Space.s4 + head.preferred-height + steps-scroll.min-height + foot.preferred-height;
+    out property <length> min-window-height: 2 * Space.s6 + 2 * Space.s4 + head.preferred-height + steps-scroll.min-height + next-button.height;
     min-width: root.min-window-width;
     min-height: root.min-window-height;
     preferred-width: max(root.wanted-width, root.min-window-width);
@@ -206,7 +206,7 @@ export component OnboardingWindow inherits Window {
     // The size the window opens at; the host cuts it to the screen before the window exists.
     // Both follow the text size (MAIN-55): the content at the current scale, never less than the old fixed size.
     out property <length> wanted-width: 560px + (SystemLook.text-scale - 1) * 160px;
-    out property <length> wanted-height: max(540px, 2 * Space.s6 + 2 * Space.s4 + head.preferred-height + steps.preferred-height + foot.preferred-height);
+    out property <length> wanted-height: max(540px, 2 * Space.s6 + 2 * Space.s4 + head.preferred-height + steps.preferred-height + next-button.height);
 
     in property <bool> dark: false;
     // The step shown, 0 to `step-count - 1`: Welcome, Shortcuts, Panel, Start-up, Your first snippet.
@@ -246,10 +246,11 @@ export component OnboardingWindow inherits Window {
     ];
     property <bool> last: root.step >= root.step-count - 1;
 
-    // The window opens with the focus on its key scope, so Esc skips the tour before any Tab.
+    // The window opens with the focus on the button that goes on, so Enter starts the tour and Esc (which reaches the key
+    // scope from there) skips it before any Tab (blind test 2, M2).
     init => {
         Palette.dark = root.dark;
-        scope.focus();
+        next-button.take-focus();
     }
     changed dark => { Palette.dark = root.dark; }
 
@@ -484,23 +485,30 @@ export component OnboardingWindow inherits Window {
                 }
             }
 
-            // Skip is on every step; Back from the second; Next becomes the last step's button.
-            foot := HorizontalLayout {
-                spacing: Space.s2;
+            // Skip is on every step; Back from the second; Next becomes the last step's button. Skip is drawn at the left but
+            // comes last in the Tab order, after Back and Next: the way on is reached first and the way out last (blind
+            // test 2, M2).
+            Rectangle {
+                height: next-button.height;
+                HorizontalLayout {
+                    spacing: Space.s2;
+                    Rectangle { horizontal-stretch: 1; }
+                    if root.step > 0: Button {
+                        text: @tr("Back");
+                        clicked => { root.back-requested(); }
+                    }
+                    next-button := Button {
+                        text: root.last ? @tr("Get started") : @tr("Next");
+                        variant: ButtonVariant.primary;
+                        clicked => { root.next-requested(); }
+                    }
+                }
                 Button {
+                    x: 0px;
+                    width: self.preferred-width;
                     text: @tr("Skip");
                     variant: ButtonVariant.ghost;
                     clicked => { root.skip-requested(); }
-                }
-                Rectangle { horizontal-stretch: 1; }
-                if root.step > 0: Button {
-                    text: @tr("Back");
-                    clicked => { root.back-requested(); }
-                }
-                Button {
-                    text: root.last ? @tr("Get started") : @tr("Next");
-                    variant: ButtonVariant.primary;
-                    clicked => { root.next-requested(); }
                 }
             }
         }
