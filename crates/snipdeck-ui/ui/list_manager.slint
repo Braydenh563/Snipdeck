@@ -25,6 +25,9 @@ export struct ListEntry {
     // Move up / Move down do something (the neighbour is a list of the same board).
     can-up: bool,
     can-down: bool,
+    // The first and last row of the board this list is on: a drag stays between them.
+    run-start: int,
+    run-end: int,
 }
 
 export component ListManager inherits Window {
@@ -65,6 +68,8 @@ export component ListManager inherits Window {
     // its own board first). `choices` are their names, `choice-lists` their rows in `lists`.
     in property <[string]> choices;
     in property <[int]> choice-lists;
+    // The delete dialog's first choice when the list is its board's only one (target -2).
+    out property <string> keep-label: @tr("A new list on this board");
 
     function ask-delete(i: int) {
         if (root.lists[i].items == 0) {
@@ -76,6 +81,9 @@ export component ListManager inherits Window {
         root.choices-requested(i);
         root.delete-index = i;
     }
+
+    // The rows shrank (a delete, a board switch): the cursor stays on a row.
+    changed lists => { root.cursor = max(0, min(root.cursor, root.lists.length - 1)); }
 
     init => {
         Palette.dark = root.dark;
@@ -136,7 +144,7 @@ export component ListManager inherits Window {
             spacing: Space.s3;
 
             intro := Text {
-                text: @tr("Every list with its items. Edit renames it or changes its colour, icon and sort. Deleting a list asks what happens to its items; you can undo it.");
+                text: @tr("Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it.");
                 color: Theme.text-secondary;
                 font-family: Fonts.sans;
                 font-size: Type.sm;
@@ -186,7 +194,7 @@ export component ListManager inherits Window {
                             moved => {
                                 if (self.pressed && (dragging || abs(self.mouse-y - self.pressed-y) > 6px)) {
                                     dragging = true;
-                                    drop-to = max(0, min(root.lists.length - 1, i + round((self.mouse-y - self.pressed-y) / root.row-h)));
+                                    drop-to = max(list.run-start, min(list.run-end, i + round((self.mouse-y - self.pressed-y) / root.row-h)));
                                 }
                             }
                         }

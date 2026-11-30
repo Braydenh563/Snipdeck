@@ -1462,6 +1462,46 @@ ui_tests! {
         assert_eq!(take(&log), ["delete:0:2"], "the picked board, not the first");
     }
 
+    fn dragging_a_list_row_stops_at_the_edge_of_its_board() {
+        let ui = ListManager::new().expect("list manager");
+        fixture::list_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_move_requested(move |i, d| log.borrow_mut().push(format!("move:{i}:{d}")));
+        }
+        let rows = all(&ui, "Work \u{b7} Links", AccessibleRole::ListItem);
+        let row = rows.first().expect("the first row");
+        let at = row.absolute_position();
+        let size = row.size();
+        let (x, y) = (at.x + 40.0, at.y + size.height / 2.0);
+        let w = ui.window();
+        let button = slint::platform::PointerEventButton::Left;
+        let pos = |dy: f32| slint::LogicalPosition::new(x, y + dy);
+        w.dispatch_event(slint::platform::WindowEvent::PointerPressed { position: pos(0.0), button });
+        w.dispatch_event(slint::platform::WindowEvent::PointerMoved { position: pos(size.height * 2.1) });
+        w.dispatch_event(slint::platform::WindowEvent::PointerReleased { position: pos(size.height * 2.1), button });
+        settle();
+        assert_eq!(take(&log), ["move:0:1"], "row 2 is another board's: the drop stops at row 1");
+    }
+
+    fn the_cursor_stays_on_a_row_when_the_rows_shrink() {
+        let ui = ListManager::new().expect("list manager");
+        fixture::list_manager(&ui);
+        ui.set_cursor(2);
+        ui.set_lists(ModelRc::new(VecModel::from(vec![snipdeck_ui::ListEntry::default()])));
+        settle();
+        assert_eq!(ui.get_cursor(), 0);
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.set_cursor(2);
+        ui.set_boards(ModelRc::new(VecModel::from(vec![snipdeck_ui::BoardEntry::default()])));
+        settle();
+        assert_eq!(ui.get_cursor(), 0);
+    }
+
     // ---- Tag management ----------------------------------------------------------------------
 
     fn the_tag_manager_asks_for_the_height_of_its_content_up_to_520() {

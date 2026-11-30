@@ -296,24 +296,28 @@ pub fn board_manager(ui: &BoardManager) {
 }
 
 pub fn list_manager(ui: &ListManager) {
-    let row = |name: &str, items, tinted, can_up, can_down| ListEntry {
+    // `run` is the first and last row of the board the list is on.
+    let row = |name: &str, items, tinted, can: (bool, bool), run: (i32, i32)| ListEntry {
         name: name.into(),
         items,
         icon: slint::Image::default(),
         color: Color::from_rgb_u8(0x3b, 0x82, 0xf6),
         tinted,
-        can_up,
-        can_down,
+        can_up: can.0,
+        can_down: can.1,
+        run_start: run.0,
+        run_end: run.1,
     };
+    // Two lists of one board, then one of another.
     ui.set_lists(ModelRc::new(VecModel::from(vec![
-        row("Work \u{b7} Links", 12, true, false, true),
-        row("Work \u{b7} Emails", 0, false, true, false),
+        row("Work \u{b7} Links", 12, true, (false, true), (0, 1)),
+        row("Work \u{b7} Emails", 0, false, (true, false), (0, 1)),
         row(
             "Personal \u{b7} A rather long list name that has to be elided somewhere",
             5,
             true,
-            false,
-            false,
+            (false, false),
+            (2, 2),
         ),
     ])));
 }

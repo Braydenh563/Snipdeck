@@ -83,6 +83,9 @@ export component BoardManager inherits Window {
         root.delete-index = i;
     }
 
+    // The rows shrank (a delete): the cursor stays on a row.
+    changed boards => { root.cursor = max(0, min(root.cursor, root.boards.length - 1)); }
+
     init => {
         Palette.dark = root.dark;
         scope.focus();
