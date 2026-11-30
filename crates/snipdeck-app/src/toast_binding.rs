@@ -77,7 +77,7 @@ where
         let wanted = view
             .toast
             .as_ref()
-            .filter(|_| !panel_visible && !(self.others)());
+            .filter(|t| !panel_visible && (!(self.others)() || t.message.lands_elsewhere()));
         let Some(toast) = wanted else {
             self.shell.hide();
             *self.shown.borrow_mut() = None;
