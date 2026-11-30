@@ -3165,11 +3165,17 @@ msgstr "Reemplazar con"
 msgid "Required"
 msgstr "Obligatorio"
 
+msgid "Reset"
+msgstr "Restablecer"
+
 msgid "Reset Panel size and position"
 msgstr "Restablecer tamaño y posición del panel"
 
 msgid "Reset size and position"
 msgstr "Restablecer tamaño y posición"
+
+msgid "Reset {}"
+msgstr "Restablecer {}"
 
 msgid "Resize panel"
 msgstr "Cambiar el tamaño del panel"

@@ -1099,6 +1099,74 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// The Settings page's sections that can be reset (by their `index` on the page); the Backups and
+    /// Support sections hold actions on the user's data, not preferences.
+    pub const RESETTABLE_SECTIONS: std::ops::Range<i32> = 0..7;
+
+    /// Puts what section `section` of the Settings page shows back to a new install's values and leaves
+    /// every other setting alone. Left out on purpose: "Start with Windows" (it registers with the system)
+    /// and "Unlock with Windows Hello" (a security choice), which keep their own switches.
+    pub fn reset_section(&mut self, section: i32) {
+        let d = Self::new_install();
+        match section {
+            0 => self.hotkeys = d.hotkeys,
+            1 => {
+                self.theme = d.theme;
+                self.accent = d.accent;
+                self.language = d.language;
+                self.reduce_motion = d.reduce_motion;
+                self.text_size = d.text_size;
+                self.row_density = d.row_density;
+                self.main_click = d.main_click;
+            }
+            2 => {
+                self.colour_copy_on_pick = d.colour_copy_on_pick;
+                self.panel_layout = d.panel_layout;
+                self.panel_search = d.panel_search;
+                self.panel_switcher = d.panel_switcher;
+                self.panel_width = d.panel_width;
+                self.show_colours_tab = d.show_colours_tab;
+                self.show_numbers = d.show_numbers;
+                self.show_symbols_tab = d.show_symbols_tab;
+            }
+            3 => {
+                self.close_to_tray = d.close_to_tray;
+                self.dock = d.dock;
+                self.panel_click = d.panel_click;
+                self.panel_enter = d.panel_enter;
+                self.panel_hide_after_use = d.panel_hide_after_use;
+                self.panel_hide_on_blur = d.panel_hide_on_blur;
+                self.panel_in_taskbar = d.panel_in_taskbar;
+                self.panel_middle_click = d.panel_middle_click;
+                self.panel_open_at = d.panel_open_at;
+                self.panel_start_visible = d.panel_start_visible;
+                self.picker_side = d.picker_side;
+                self.screenshot_keep_panel = d.screenshot_keep_panel;
+                self.tray_click = d.tray_click;
+                self.tray_double_click_opens = d.tray_double_click_opens;
+            }
+            4 => {
+                self.clipboard_clear_secs = d.clipboard_clear_secs;
+                self.idle_lock_minutes = d.idle_lock_minutes;
+                self.recent_keep_unknown_source = d.recent_keep_unknown_source;
+                self.recent_max_days = d.recent_max_days;
+                self.recent_max_entries = d.recent_max_entries;
+                self.no_history_apps = d.no_history_apps;
+            }
+            5 => {
+                self.programs = d.programs;
+                self.no_paste_apps = d.no_paste_apps;
+            }
+            6 => {
+                self.expand_triggers = d.expand_triggers;
+                self.suggest_triggers = d.suggest_triggers;
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Settings {
     /// The settings of a new install, used only where there is no settings file: Recent off and
     /// not yet asked (the Panel asks on first run), the Ctrl+Alt-free chords, the Panel unpinned and hiding after a paste or copy.
     #[must_use]
@@ -1645,6 +1713,46 @@ mod tests {
         assert!(!existing.recent_history && !existing.panel_hide_after_use);
         assert_eq!(existing.hotkeys.toggle_panel, "Ctrl+Alt+Space");
         assert_eq!(existing.hotkeys.paste_next, "Ctrl+Alt+V");
+    }
+
+    /// L8: a section's reset puts that section's settings back and nothing else.
+    #[test]
+    fn a_section_reset_restores_its_own_settings_and_no_others() {
+        let fresh = Settings::new_install();
+        let mut s = Settings::new_install();
+        s.theme = Theme::Dark;
+        s.panel_width = 999;
+        s.close_to_tray = !fresh.close_to_tray;
+        s.autostart = true;
+        s.hello_unlock = true;
+        s.trash_days = 3;
+        s.expand_triggers = !fresh.expand_triggers;
+        s.no_paste_apps = vec!["x.exe".into()];
+        s.reset_section(1);
+        assert_eq!(s.theme, fresh.theme, "Appearance came back");
+        assert_eq!(s.panel_width, 999, "Panel layout was not asked");
+        assert_eq!(
+            s.close_to_tray, !fresh.close_to_tray,
+            "nor Opening the Panel"
+        );
+        s.reset_section(2);
+        s.reset_section(3);
+        assert_eq!(s.panel_width, fresh.panel_width);
+        assert_eq!(s.close_to_tray, fresh.close_to_tray);
+        assert!(
+            s.autostart && s.hello_unlock,
+            "the system and security switches keep their own"
+        );
+        s.reset_section(5);
+        assert_eq!(s.no_paste_apps, fresh.no_paste_apps);
+        s.reset_section(6);
+        assert_eq!(s.expand_triggers, fresh.expand_triggers);
+        s.reset_section(7);
+        s.reset_section(8);
+        assert_eq!(
+            s.trash_days, 3,
+            "Backups and Support hold data, so there is no reset"
+        );
     }
 
     #[test]
