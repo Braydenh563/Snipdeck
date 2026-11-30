@@ -13,7 +13,6 @@ use snipdeck_platform::{
     system_look::SystemLook,
     tray::TrayEvent,
 };
-use snipdeck_store::Trashable;
 
 mod archive_ctl;
 mod colour_ctl;
@@ -208,17 +207,6 @@ struct Undo {
     /// The list that save made (the first colour saved makes "Colours"): Undo trashes it too, so
     /// no empty list is left behind.
     list: Option<ListId>,
-    /// The toast reports an Undo of an add (the items are in the Trash now): its button is
-    /// "Delete forever", which removes them for good (a secret pasted by mistake must not stay
-    /// on disk for 30 days).
-    purge: Vec<Trashable>,
-}
-
-impl Undo {
-    /// An Undo that takes something back (as opposed to the "Delete forever" offer).
-    fn takes_back(&self) -> bool {
-        self.purge.is_empty()
-    }
 }
 
 struct ActiveToast {
@@ -925,18 +913,11 @@ where
             kind: t.toast.kind,
             message: t.toast.message.clone(),
             phase: t.phase,
-            undo: self
-                .undo
-                .as_ref()
-                .is_some_and(|u| u.seq == t.seq && u.takes_back()),
+            undo: self.undo.as_ref().is_some_and(|u| u.seq == t.seq),
             edit: self
                 .undo
                 .as_ref()
                 .is_some_and(|u| u.seq == t.seq && u.adds.is_some()),
-            purge: self
-                .undo
-                .as_ref()
-                .is_some_and(|u| u.seq == t.seq && !u.takes_back()),
             open_log: t.toast.message == ToastMessage::CrashedLastTime,
         })
     }

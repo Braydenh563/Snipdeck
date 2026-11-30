@@ -344,6 +344,9 @@ export component MainWindow inherits Window {
     in property <bool> board-menu-open: false;
     in property <[MenuEntry]> board-menu-entries;
     in property <[ChoiceEntry]> lists;
+    // For each sidebar list: the name of the list that keeps its items when it is deleted without them ("" when it is the
+    // board's only list, so a new one takes them).
+    in property <[string]> list-kept-by;
     // The Move to list chooser: the open board's lists, then the other boards' (named with their board).
     in property <[ChoiceEntry]> move-choices;
     in property <[ChoiceEntry]> tags;
@@ -1044,7 +1047,7 @@ export component MainWindow inherits Window {
         : root.confirm-kind == 3 ? @tr("Empty the Trash?")
         : root.confirm-kind == 5 ? @tr("Clear Recent?")
         : @tr("Delete for good?");
-    property <string> confirm-body: root.confirm-kind == 1 ? (root.list-delete-items ? @tr("Its items go to the Trash with it. You can undo it.") : @tr("Its items move to another list on this board. You can undo it."))
+    property <string> confirm-body: root.confirm-kind == 1 ? (root.list-delete-items ? @tr("Its items go to the Trash with it. You can undo it.") : (root.list-kept-by[root.confirm-target] != "" ? @tr("Its items move to {} on this board. You can undo it.", root.list-kept-by[root.confirm-target]) : @tr("Its items move to a new list on this board. You can undo it.")))
         : root.confirm-kind == 2 ? DialogTexts.tag-delete-body(root.tags[root.confirm-target].count)
         : root.confirm-kind == 3 ? @tr("Everything in the Trash is deleted for good. This can't be undone.")
         : root.confirm-kind == 5 ? @tr("The {n} entry in Recent is removed. This can't be undone." | "All {n} entries in Recent are removed. This can't be undone." % root.count-recent)

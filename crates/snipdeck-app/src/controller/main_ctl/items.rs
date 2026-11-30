@@ -6,7 +6,7 @@ use snipdeck_core::{Item, ItemId, Name, Placement, Tag};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{GroupRepo, ItemRepo, TagRepo, TrashRepo, Trashable};
 
-use super::super::history_ctl::{item_targets, move_recorded, update_recorded};
+use super::super::history_ctl::{erase, item_targets, move_recorded, update_recorded};
 use super::super::{
     Controller, Library, Toast, ToastKind, ToastMessage, UseResult, change_failed, failed, success,
 };
@@ -189,10 +189,7 @@ where
             Ok(())
         });
         if done.is_ok() && !made.is_empty() {
-            self.record_step(
-                Action::Duplicate,
-                vec![Change::Restore(item_targets(&made))],
-            );
+            self.record_step(Action::Duplicate, vec![Change::Create(item_targets(&made))]);
         }
         if matches!(done, Err(snipdeck_store::Error::EncryptionLocked)) {
             self.request_unlock();
@@ -813,9 +810,11 @@ where
         } else if let Some(id) = undo.adds {
             let now = self.clock.now();
             let made = undo.list;
+            // A new item is removed outright, not left in the Trash (a secret pasted by mistake
+            // must not stay on disk for 30 days); the history forgets the step that made it.
             let done = self.store.atomically(|b| {
-                b.trash(Trashable::Item(id), now)?;
-                made.map_or(Ok(()), |list| b.trash(Trashable::List(list), now))
+                erase(b, Trashable::Item(id), now)?;
+                made.map_or(Ok(()), |list| erase(b, Trashable::List(list), now))
             });
             if let Some(list) = made {
                 let gone = list.to_string();
@@ -828,21 +827,12 @@ where
                 self.show_toast(failed());
                 self.refresh_logged("a failed undo");
             } else {
-                // The item is in the Trash for 30 days: the toast offers to remove it for good.
+                self.prune_history();
                 self.show_toast(Toast {
                     kind: ToastKind::Success,
                     message: ToastMessage::Undone {
                         action: Action::Add,
                     },
-                });
-                let mut purge = vec![Trashable::Item(id)];
-                purge.extend(made.map(Trashable::List));
-                self.undo = Some(super::super::Undo {
-                    seq: self.toast_seq,
-                    step: None,
-                    adds: None,
-                    list: None,
-                    purge,
                 });
                 self.library_changed();
             }

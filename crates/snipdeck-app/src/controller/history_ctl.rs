@@ -104,6 +104,25 @@ pub(super) fn update_recorded<R: ItemRepo>(
     Ok(())
 }
 
+/// Removes `target` for good, whether it is live or already in the Trash. Already gone is fine.
+pub(super) fn erase(
+    b: &mut Batch<'_>,
+    target: Trashable,
+    now: Timestamp,
+) -> snipdeck_store::Result<()> {
+    let not_found = |e: &snipdeck_store::Error| matches!(e, snipdeck_store::Error::NotFound { .. });
+    match b.purge_entry(target) {
+        Ok(()) => Ok(()),
+        // Live: it goes to the Trash, then out of it.
+        Err(e) if not_found(&e) => match b.trash(target, now) {
+            Ok(()) => b.purge_entry(target),
+            Err(e) if not_found(&e) => Ok(()),
+            Err(e) => Err(e),
+        },
+        Err(e) => Err(e),
+    }
+}
+
 /// Applies one change inside a transaction.
 fn apply(b: &mut Batch<'_>, change: &Change, now: Timestamp) -> snipdeck_store::Result<()> {
     match change {
@@ -112,9 +131,14 @@ fn apply(b: &mut Batch<'_>, change: &Change, now: Timestamp) -> snipdeck_store::
                 b.trash(*t, now)?;
             }
         }
-        Change::Restore(targets) => {
+        Change::Restore(targets) | Change::Create(targets) => {
             for t in targets {
                 b.restore_reporting(*t)?;
+            }
+        }
+        Change::Erase(targets) => {
+            for t in targets {
+                erase(b, *t, now)?;
             }
         }
         Change::Update { after, .. } => {
@@ -396,7 +420,6 @@ where
         });
         match done {
             Ok(()) => {
-                let made = step.made();
                 let message = restored_count(&step).map_or(
                     ToastMessage::Undone {
                         action: step.action,
@@ -408,15 +431,6 @@ where
                     kind: ToastKind::Success,
                     message,
                 });
-                if !made.is_empty() {
-                    self.undo = Some(super::Undo {
-                        seq: self.toast_seq,
-                        step: None,
-                        adds: None,
-                        list: None,
-                        purge: made,
-                    });
-                }
                 self.library_changed();
             }
             Err(e) => {

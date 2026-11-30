@@ -573,9 +573,7 @@ where
     for<'a> ToastTexts<'a>: Global<'a, C>,
 {
     let t = ToastTexts::get(window);
-    if toast.purge {
-        t.invoke_purge_button().into()
-    } else if toast.undo {
+    if toast.undo {
         t.invoke_undo_button().into()
     } else if toast.open_log {
         t.invoke_open_log_button().into()
@@ -838,6 +836,7 @@ where
         NameError::TooLong { max } => t.invoke_name_too_long(int(*max)),
         NameError::ControlChar => t.invoke_name_control_char(),
         NameError::Taken => t.invoke_board_name_taken(),
+        NameError::ListTaken => t.invoke_list_name_taken(),
     }
     .into()
 }

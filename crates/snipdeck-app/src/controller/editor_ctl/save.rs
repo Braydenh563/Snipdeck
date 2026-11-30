@@ -236,7 +236,7 @@ where
                 if done.is_ok() {
                     recorded = Some((
                         Action::Add,
-                        vec![Change::Restore(vec![Trashable::Item(item.id)])],
+                        vec![Change::Create(vec![Trashable::Item(item.id)])],
                     ));
                 }
                 done

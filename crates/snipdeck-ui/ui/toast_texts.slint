@@ -288,9 +288,6 @@ export global ToastTexts {
     pure public function history-step-lost() -> string {
         return @tr("That step cannot be undone any more: what it changed was deleted for good");
     }
-    pure public function purge-button() -> string {
-        return @tr("Delete forever");
-    }
     pure public function redone(action: string) -> string {
         return @tr("Redid {}", action);
     }

@@ -261,6 +261,31 @@ where
             return;
         };
         let board = slot.view.boards.get(slot.view.board_index).map(|b| b.0);
+        if let EditorTarget::NewList(_) | EditorTarget::List(_) = target {
+            // One name per list on a board, as for boards (any letter case).
+            let on = board.or(match target {
+                EditorTarget::NewList(opened_on) => Some(opened_on),
+                _ => None,
+            });
+            let own = match target {
+                EditorTarget::List(id) => Some(id),
+                _ => None,
+            };
+            let wanted = name.as_str().to_lowercase();
+            let taken = on.is_some_and(|board| {
+                self.store.lists(board).is_ok_and(|lists| {
+                    lists
+                        .iter()
+                        .any(|l| Some(l.id) != own && l.name.as_str().to_lowercase() == wanted)
+                })
+            });
+            if taken {
+                if let Some(slot) = self.editor.as_mut() {
+                    slot.view.name_error = Some(NameError::ListTaken);
+                }
+                return;
+            }
+        }
         match self.write_editor(target, name, accent, icon, sort, board) {
             Ok(opened) => {
                 self.editor = None;

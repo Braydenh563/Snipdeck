@@ -834,7 +834,6 @@ fn the_toast_button_follows_the_selected_translation() {
             phase: ToastPhase::Hold,
             undo,
             edit: false,
-            purge: false,
             open_log,
         };
         let undo = view(ToastMessage::Copied, true, false);

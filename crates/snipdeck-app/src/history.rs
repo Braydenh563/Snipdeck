@@ -160,11 +160,16 @@ impl Record {
 /// One reversible change to the library.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Change {
-    /// These are (or become) trashed. A creation is recorded as [`Change::Restore`]: undoing it
-    /// trashes the new item, redoing brings it back.
+    /// These are (or become) trashed.
     Trash(Vec<Trashable>),
-    /// These are (or become) live again.
+    /// These are (or become) live again (brought back from the Trash).
     Restore(Vec<Trashable>),
+    /// These were just made (a new item, a duplicate, an import). Undoing it is
+    /// [`Change::Erase`]: they are removed outright, not left in the Trash.
+    Create(Vec<Trashable>),
+    /// These are removed outright, with no Trash entry left. Only the inverse of
+    /// [`Change::Create`]: what it erased cannot come back, so such a step is never redone.
+    Erase(Vec<Trashable>),
     /// An item's fields went from `before` to `after`.
     Update {
         /// The state undo returns to.
@@ -326,6 +331,8 @@ impl Change {
         match self {
             Self::Trash(t) => Self::Restore(t.clone()),
             Self::Restore(t) => Self::Trash(t.clone()),
+            Self::Create(t) => Self::Erase(t.clone()),
+            Self::Erase(t) => Self::Create(t.clone()),
             Self::Update { before, after } => Self::Update {
                 before: after.clone(),
                 after: before.clone(),
@@ -454,7 +461,7 @@ impl Change {
             }
         };
         match self {
-            Self::Trash(t) | Self::Restore(t) => {
+            Self::Trash(t) | Self::Restore(t) | Self::Create(t) | Self::Erase(t) => {
                 for target in t {
                     out.stored.push(*target);
                     if let Trashable::Item(id) = target {
@@ -541,24 +548,11 @@ impl Step {
         !self.changes.is_empty() && self.changes.iter().all(|c| matches!(c, Change::Barrier(_)))
     }
 
-    /// A creation: every change brings items to life, so taking it back only trashes them. These
-    /// are the items (the toast then offers to delete them for good).
+    /// A creation: every change makes something new, so taking it back removes it outright and
+    /// there is nothing to redo.
     #[must_use]
-    pub fn made(&self) -> Vec<Trashable> {
-        if !matches!(
-            self.action,
-            Action::Add | Action::Paste | Action::Drop | Action::Duplicate
-        ) {
-            return Vec::new();
-        }
-        let mut made = Vec::new();
-        for change in &self.changes {
-            match change {
-                Change::Restore(t) => made.extend(t.iter().copied()),
-                _ => return Vec::new(),
-            }
-        }
-        made
+    pub fn is_creation(&self) -> bool {
+        !self.changes.is_empty() && self.changes.iter().all(|c| matches!(c, Change::Create(_)))
     }
 
     fn names(&self) -> Names {
@@ -683,11 +677,12 @@ impl History {
     }
 
     /// Step `id` was undone: it moves to the redo stack (a step that cannot be redone, an edit
-    /// of a sensitive item, is forgotten).
+    /// of a sensitive item or a creation that was erased, is forgotten).
     pub fn undone(&mut self, id: u64) {
         if let Some(at) = self.undo.iter().position(|s| s.id == id)
             && let Some(step) = self.undo.remove(at)
             && !step.is_barrier()
+            && !step.is_creation()
         {
             self.redo.push(step);
         }

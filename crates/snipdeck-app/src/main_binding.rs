@@ -1714,6 +1714,12 @@ fn set_colour_block(window: &ui::MainWindow, block: Option<&crate::controller::C
 /// colour would not read against the rows: the default icon colour then).
 fn set_side_lists(window: &ui::MainWindow, screen: &MainScreen) {
     let icons = ui::ListIcons::get(window).get_all();
+    window.set_list_kept_by(model(
+        screen
+            .lists
+            .iter()
+            .map(|l| SharedString::from(l.kept_by.as_deref().unwrap_or_default())),
+    ));
     window.set_lists(model(screen.lists.iter().map(|l| ui::ChoiceEntry {
         mixed: false,
         label: l.name.as_str().into(),

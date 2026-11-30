@@ -1,6 +1,6 @@
 //! The undo history beyond item edits (LIBRARY-35, 36, 38, 39, 40): tag, list and board edits as
 //! steps, a restore from the Trash, a purge that forgets only the steps it broke, the "Delete
-//! forever" offer after undoing an add, and a toast Undo that is withdrawn once a later step
+//! forever" removal of an undone add, and a toast Undo that is withdrawn once a later step
 //! touches the same item. Over the demo library, the platform fakes and a frozen clock.
 
 #![allow(
@@ -419,33 +419,45 @@ fn emptying_the_trash_keeps_the_steps_that_do_not_need_it() {
     assert_eq!(ctl.history_view().undo, Some(Action::Pin));
 }
 
-// ---- LIBRARY-39: undoing an add offers Delete forever -------------------------------------
+// ---- Blind-2 H10: undoing a creation removes the copies outright ---------------------------
 
 #[test]
-fn undoing_an_add_offers_to_delete_it_for_good() {
+fn undoing_an_add_removes_it_outright_and_it_cannot_be_redone() {
     let mut ctl = rig();
     let id = save_new(&mut ctl, "Secret pasted by mistake", "hunter2");
     ctl.undo();
-    assert_eq!(ctl.main_screen().counts.trash, 1);
-    let toast = ctl.view().toast.expect("a toast");
-    assert!(toast.purge, "the toast offers Delete forever");
-    assert!(!toast.undo);
-    ctl.toast_action();
-    assert_eq!(ctl.main_screen().counts.trash, 0);
+    assert_eq!(
+        ctl.main_screen().counts.trash,
+        0,
+        "nothing is left in the Trash"
+    );
     assert!(ctl.store().item(id).is_err());
-    assert!(matches!(
-        ctl.view().toast.expect("a toast").message,
-        ToastMessage::DeletedForever { count: 1 }
-    ));
     // The add is gone for good: Redo cannot bring it back.
     assert_eq!(ctl.history_view().redo, None);
+    assert!(!ctl.view().toast.expect("a toast").undo);
 }
 
 #[test]
-fn undoing_a_delete_offers_no_purge() {
+fn undoing_duplicates_leaves_no_copies_in_the_trash() {
+    let mut ctl = rig();
+    let before = ctl.store().all_items().expect("items").len();
+    for _ in 0..4 {
+        let at = row_of(&ctl.main_screen(), "Out of office");
+        ctl.main_action(MainAction::Duplicate, at);
+    }
+    assert_eq!(ctl.store().all_items().expect("items").len(), before + 4);
+    for _ in 0..4 {
+        ctl.undo();
+    }
+    assert_eq!(ctl.store().all_items().expect("items").len(), before);
+    assert_eq!(ctl.main_screen().counts.trash, 0);
+}
+
+#[test]
+fn undoing_a_delete_empties_the_trash_again() {
     let mut ctl = rig();
     let at = row_of(&ctl.main_screen(), "Out of office");
     ctl.main_action(MainAction::Delete, at);
     ctl.undo();
-    assert!(!ctl.view().toast.expect("a toast").purge);
+    assert_eq!(ctl.main_screen().counts.trash, 0);
 }

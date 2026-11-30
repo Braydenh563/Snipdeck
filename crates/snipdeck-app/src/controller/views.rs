@@ -130,9 +130,6 @@ pub struct ToastView {
     pub phase: ToastPhase,
     /// It carries an Undo button ([`Controller::main_undo`](crate::controller::Controller::main_undo)).
     pub undo: bool,
-    /// It carries a "Delete forever" button ([`Controller::toast_action`](crate::controller::Controller::toast_action)),
-    /// after an Undo of an add.
-    pub purge: bool,
     /// It carries an Edit button ([`Controller::toast_edit`](crate::controller::Controller::toast_edit)).
     pub edit: bool,
     /// It carries an "Open log" button ([`Controller::toast_action`](crate::controller::Controller::toast_action)).
