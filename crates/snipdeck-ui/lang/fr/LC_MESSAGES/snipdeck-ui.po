@@ -3991,6 +3991,9 @@ msgstr "La clé ouvre les extraits chiffrés des exports enregistrés plus tôt.
 msgid "The last board cannot be deleted"
 msgstr "Le dernier tableau ne peut pas être supprimé"
 
+msgid "The last paste has not finished. Try again in a moment."
+msgstr "Le dernier collage n’est pas terminé. Réessayez dans un instant."
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "La bibliothèque n’a pas pu être déverrouillée ni modifiée. Rien n’a été modifié."
 

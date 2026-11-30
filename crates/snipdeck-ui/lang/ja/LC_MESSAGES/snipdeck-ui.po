@@ -3979,6 +3979,9 @@ msgstr "このキーは、以前に保存したエクスポート内の暗号化
 msgid "The last board cannot be deleted"
 msgstr "最後のボードは削除できません"
 
+msgid "The last paste has not finished. Try again in a moment."
+msgstr "前回の貼り付けがまだ終わっていません。少し待ってからもう一度お試しください。"
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "ライブラリのロックを解除または変更できませんでした。何も変更されていません。"
 

@@ -761,6 +761,24 @@ where
         }
     }
 
+    /// Gives a waiting paste up to [`NEXT_USE_WAIT`](super::NEXT_USE_WAIT) to end; whether it has.
+    /// A new use must not start over it (two pastes would share one clipboard), and must not hold
+    /// the UI thread for a Target that never asks for the data.
+    fn settle_paste_for_next_use(&mut self) -> bool {
+        let mut waited = std::time::Duration::ZERO;
+        loop {
+            self.paste_tick();
+            if self.paste.is_none() {
+                return true;
+            }
+            if waited >= super::NEXT_USE_WAIT {
+                return false;
+            }
+            self.services.timing.sleep(super::PASTE_TICK);
+            waited += super::PASTE_TICK;
+        }
+    }
+
     /// Runs a waiting paste to its end now (a new use must not start over it: two pastes would
     /// share one clipboard).
     pub fn drain_paste(&mut self) {
@@ -861,7 +879,10 @@ where
         transform: Option<Transform>,
         erase: Option<Erasing<'_>>,
     ) -> UseResult {
-        self.drain_paste();
+        if !self.settle_paste_for_next_use() {
+            self.show_toast(neutral(ToastMessage::StillPasting));
+            return UseResult::Failed;
+        }
         self.last_use_chars = None;
         let chars = erase.as_ref().map_or(0, |e| e.chars);
         let route = self.model.route();

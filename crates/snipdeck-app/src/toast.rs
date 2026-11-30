@@ -155,6 +155,9 @@ pub enum ToastMessage {
     NoListToSave,
     /// "Nothing to paste next. Pin an item, or add one to this list."
     NothingToPasteNext,
+    /// "The last paste has not finished. Try again in a moment." (a use while a paste still waits
+    /// for a Target that has not asked for the data)
+    StillPasting,
     /// "A stack is running. End it before you mark more items."
     StackRunning,
     /// "The form was closed without pasting"

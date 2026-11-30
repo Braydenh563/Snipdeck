@@ -3991,6 +3991,9 @@ msgstr "Der Schlüssel öffnet die verschlüsselten Textbausteine in früher ges
 msgid "The last board cannot be deleted"
 msgstr "Das letzte Board kann nicht gelöscht werden"
 
+msgid "The last paste has not finished. Try again in a moment."
+msgstr "Das letzte Einfügen ist noch nicht fertig. Versuch es gleich noch einmal."
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "Die Bibliothek konnte nicht entsperrt oder geändert werden. Nichts wurde geändert."
 

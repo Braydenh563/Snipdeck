@@ -3991,6 +3991,9 @@ msgstr "A chave abre os trechos criptografados em exportações que você salvou
 msgid "The last board cannot be deleted"
 msgstr "O último quadro não pode ser excluído"
 
+msgid "The last paste has not finished. Try again in a moment."
+msgstr "A última colagem ainda não terminou. Tente de novo em um instante."
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "A biblioteca não pôde ser desbloqueada nem alterada. Nada foi alterado."
 

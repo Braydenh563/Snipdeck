@@ -3991,6 +3991,9 @@ msgstr "La clave abre los fragmentos cifrados de las exportaciones que guardaste
 msgid "The last board cannot be deleted"
 msgstr "No se puede eliminar el último tablero"
 
+msgid "The last paste has not finished. Try again in a moment."
+msgstr "El último pegado aún no ha terminado. Inténtalo de nuevo en un momento."
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "No se pudo desbloquear ni cambiar la biblioteca. No se cambió nada."
 

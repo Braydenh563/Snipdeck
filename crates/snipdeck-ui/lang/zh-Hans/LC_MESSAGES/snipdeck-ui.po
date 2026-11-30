@@ -3979,6 +3979,9 @@ msgstr "该密钥用于打开你之前保存的导出文件中的加密片段。
 msgid "The last board cannot be deleted"
 msgstr "最后一个看板无法删除"
 
+msgid "The last paste has not finished. Try again in a moment."
+msgstr "上一次粘贴尚未完成。请稍后再试。"
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "无法解锁或更改资料库。未做任何更改。"
 
