@@ -2949,6 +2949,9 @@ msgstr "Nur Text"
 msgid "Plus"
 msgstr "Pluszeichen"
 
+msgid "Press"
+msgstr "Jederzeit"
+
 msgid "Press Ctrl+K in Main to find any action by name."
 msgstr "Drücke im Hauptfenster Ctrl+K, um jede Aktion nach Namen zu finden."
 
@@ -4724,6 +4727,9 @@ msgid "and {} more"
 msgid_plural "and {} more"
 msgstr[0] "und {} weitere"
 msgstr[1] "und {} weitere"
+
+msgid "anytime"
+msgstr "drücken"
 
 msgid "appearance colour bright day"
 msgstr "Aussehen Farbe hell Tag"

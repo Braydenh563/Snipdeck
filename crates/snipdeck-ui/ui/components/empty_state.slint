@@ -6,41 +6,30 @@ import { KeyCombo } from "keycap.slint";
 
 export enum EmptyStateKind { list, board, search, inbox }
 
-// DESIGN.md §4 EmptyState: teaches how to fill an empty surface. A glyph for the kind of surface, a heading,
-// ONE sentence, and one primary action (ink Button). Every empty surface needs one (§7); without
-// `action-text` the button is left out (a search with no results has nothing to add).
-// One action of the group: the button fills the column; a shortcut shows as caps inside its right edge, and the
-// cell reserves the same room on the left so the label stays on the centre line.
+// DESIGN.md §4 EmptyState (docs/design/empty-state-redesign.html): teaches how to fill an empty surface. One centred
+// column: a glyph tile, a heading and ONE sentence in a tight group (6px), 24px, then one solid primary button
+// (`action-text`, optionally with a leading "+"), quieter text actions under it (`secondary-text`, `tertiary-text`)
+// and a muted hint line "Press [Ctrl] [N] anytime" (`hint-keys`). Every button has the same width and the same centre
+// line. Every empty surface needs one (§7); without `action-text` the button is left out (a search with no results has
+// nothing to add).
+// One button of the column: all of them are `button-w` wide (less in a narrower host) and centred.
 component EmptyAction inherits Rectangle {
     in property <string> text;
     in property <ButtonVariant> variant: ButtonVariant.secondary;
-    // The medium button's own height (28 px, taller with the Windows text size).
+    in property <image> icon;
     in property <length> h: max(28px, Type.line-base + Space.s2);
-    in property <[string]> keys;
-    in property <string> keys-label;
     callback clicked();
-    preferred-width: btn.preferred-width + (root.keys.length > 0 ? 2 * (twin.min-width + Space.s2) : 0px);
-    min-width: self.preferred-width;
     height: root.h;
-    // Measures the caps (the ones that show are in an `if`).
-    twin := KeyCombo {
-        visible: false;
-        keys: root.keys;
-    }
+    // Never narrower than its label (a large text size or a long translation), so the column grows rather than clip it.
+    min-width: btn.preferred-width;
     btn := Button {
         x: 0px;
         width: parent.width;
         height: parent.height;
         text: root.text;
+        icon: root.icon;
         variant: root.variant;
         clicked => { root.clicked(); }
-    }
-    if root.keys.length > 0: KeyCombo {
-        keys: root.keys;
-        label: root.keys-label;
-        width: self.min-width;
-        x: parent.width - self.width - Space.s2;
-        y: (parent.height - self.height) / 2;
     }
 }
 
@@ -48,19 +37,17 @@ export component EmptyState inherits VerticalLayout {
     in property <EmptyStateKind> kind: EmptyStateKind.list;
     in property <string> heading;
     in property <string> body;
+    // The one solid button. `action-add` puts a "+" before the label (an action that makes something).
     in property <string> action-text;
-    // The key that does the same as a button, shown as caps beside it (["Ctrl", "N"]); `*-keys-label` is the
-    // spoken form ("Control N"). Beside, not under: a text line below the buttons reads as a second message.
-    in property <[string]> action-keys;
-    in property <string> action-keys-label;
-    in property <[string]> secondary-keys;
-    in property <string> secondary-keys-label;
-    // Panel v2 spec 2.7: a 40px glyph tile, a `type.md` heading, an outline button (36) and an optional ghost
-    // button under it; `caption` explains what the action will do.
-    in property <bool> quiet: false;
+    in property <bool> action-add: false;
+    // The key that does the same, as a hint line under the buttons: ["Ctrl", "N"] shows "Press [Ctrl] [N] anytime";
+    // `hint-label` is the spoken form ("Control N").
+    in property <[string]> hint-keys;
+    in property <string> hint-label;
+    // Explains what the action will do (the Panel's "Adds a text item to ..."); sits between it and the text actions.
     in property <string> caption;
     in property <string> secondary-text;
-    // A second ghost button under the first (the Main window's empty deck: "Import…").
+    // A second text action under the first (the Main window's empty deck: "Import…").
     in property <string> tertiary-text;
     // Whether the heading is a polite live region (a search that comes up empty is announced). Off where the host speaks it itself.
     in property <bool> announce: true;
@@ -68,106 +55,89 @@ export component EmptyState inherits VerticalLayout {
     callback secondary();
     callback tertiary();
 
-    padding-left: Space.s6;
-    padding-right: Space.s6;
+    // The width of every button; a host narrower than this shrinks them all together.
+    out property <length> button-w: 260px;
+    property <length> primary-h: max(36px, Type.line-base + Space.s4);
+
+    padding-left: Space.s4;
+    padding-right: Space.s4;
     padding-top: Space.s6;
-    padding-bottom: root.quiet ? Space.s12 : Space.s6;
-    spacing: root.quiet ? Space.s2 : Space.s3;
+    padding-bottom: Space.s12;
+    spacing: Space.s6;
     alignment: center;
 
-    if root.quiet: HorizontalLayout {
+    // The message: tile, heading, sentence.
+    HorizontalLayout {
         alignment: center;
-        Rectangle {
-            width: Space.s8 + Space.s2;
-            height: Space.s8 + Space.s2;
-            border-radius: Radius.lg;
-            background: Theme.bg-hover;
-            Icon {
-                source: root.kind == EmptyStateKind.list ? Icons.rows
-                    : root.kind == EmptyStateKind.board ? Icons.stack
-                    : root.kind == EmptyStateKind.search ? Icons.magnifying-glass
-                    : Icons.tray;
-                size: Space.s5;
-                tint: Theme.text-secondary;
-                x: (parent.width - self.width) / 2;
-                y: (parent.height - self.height) / 2;
+        VerticalLayout {
+            spacing: Space.s1 + Space.s0-5;
+            alignment: start;
+            HorizontalLayout {
+                alignment: center;
+                padding-bottom: Space.s2;
+                Rectangle {
+                    width: Space.s8 + Space.s3;
+                    height: Space.s8 + Space.s3;
+                    border-radius: Radius.lg;
+                    background: Theme.bg-hover;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    Icon {
+                        source: root.kind == EmptyStateKind.list ? Icons.rows
+                            : root.kind == EmptyStateKind.board ? Icons.stack
+                            : root.kind == EmptyStateKind.search ? Icons.magnifying-glass
+                            : Icons.tray;
+                        size: Space.s5;
+                        tint: Theme.text-secondary;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                    }
+                }
+            }
+            Text {
+                accessible-live-region: root.announce ? AccessibleLiveness.polite : AccessibleLiveness.off;
+                text: root.heading;
+                color: Theme.text-primary;
+                font-family: Fonts.sans;
+                font-size: Type.md;
+                font-weight: Type.semibold;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+            Text {
+                text: root.body;
+                color: Theme.text-secondary;
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                horizontal-alignment: center;
+                wrap: word-wrap;
             }
         }
     }
-    if !root.quiet: HorizontalLayout {
-        alignment: center;
-        Icon {
-            source: root.kind == EmptyStateKind.list ? Icons.rows
-                : root.kind == EmptyStateKind.board ? Icons.stack
-                : root.kind == EmptyStateKind.search ? Icons.magnifying-glass
-                : Icons.tray;
-            size: Space.s8;
-            tint: Theme.text-tertiary;
-        }
-    }
-    Text {
-        accessible-live-region: root.announce ? AccessibleLiveness.polite : AccessibleLiveness.off;
-        text: root.heading;
-        color: Theme.text-primary;
-        font-family: Fonts.sans;
-        font-size: root.quiet ? Type.md : Type.xl;
-        font-weight: Type.semibold;
-        horizontal-alignment: center;
-        wrap: word-wrap;
-    }
-    Text {
-        text: root.body;
-        color: Theme.text-secondary;
-        font-family: Fonts.sans;
-        font-size: root.quiet ? Type.sm : Type.base;
-        horizontal-alignment: center;
-        wrap: word-wrap;
-    }
-    // One centred group: the actions share one column and one width, so nothing sits off the centre line. A caption
-    // (the Panel's "Adds a text item to ...") explains the first action and sits between it and the rest.
+    // The actions: one column, one width, one centre line.
     if root.action-text != "" || root.secondary-text != "" || root.tertiary-text != "": HorizontalLayout {
         alignment: center;
         VerticalLayout {
             spacing: Space.s2;
+            preferred-width: root.button-w;
             if root.action-text != "": EmptyAction {
-                h: root.quiet ? Space.s8 + Space.s1 : max(28px, Type.line-base + Space.s2);
+                h: root.primary-h;
                 text: root.action-text;
-                variant: root.quiet ? ButtonVariant.secondary : ButtonVariant.primary;
-                keys: root.action-keys;
-                keys-label: root.action-keys-label;
+                icon: root.action-add ? Icons.plus : @image-url("");
+                variant: ButtonVariant.primary;
                 clicked => { root.action(); }
             }
-            if root.caption == "" && root.secondary-text != "": EmptyAction {
-                text: root.secondary-text;
-                variant: ButtonVariant.ghost;
-                keys: root.secondary-keys;
-                keys-label: root.secondary-keys-label;
-                clicked => { root.secondary(); }
+            if root.caption != "": Text {
+                text: root.caption;
+                color: Theme.text-secondary;
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                horizontal-alignment: center;
+                wrap: word-wrap;
             }
-            if root.caption == "" && root.tertiary-text != "": EmptyAction {
-                text: root.tertiary-text;
-                variant: ButtonVariant.ghost;
-                clicked => { root.tertiary(); }
-            }
-        }
-    }
-    if root.caption != "": Text {
-        text: root.caption;
-        color: Theme.text-secondary;
-        font-family: Fonts.sans;
-        font-size: Type.sm;
-        horizontal-alignment: center;
-        wrap: word-wrap;
-    }
-    if root.caption != "" && (root.secondary-text != "" || root.tertiary-text != ""): HorizontalLayout {
-        alignment: center;
-        VerticalLayout {
-            spacing: Space.s2;
             if root.secondary-text != "": EmptyAction {
                 text: root.secondary-text;
                 variant: ButtonVariant.ghost;
-                keys: root.secondary-keys;
-                keys-label: root.secondary-keys-label;
                 clicked => { root.secondary(); }
             }
             if root.tertiary-text != "": EmptyAction {
@@ -175,6 +145,30 @@ export component EmptyState inherits VerticalLayout {
                 variant: ButtonVariant.ghost;
                 clicked => { root.tertiary(); }
             }
+        }
+    }
+    if root.hint-keys.length > 0: HorizontalLayout {
+        alignment: center;
+        spacing: Space.s1 + Space.s0-5;
+        Text {
+            text: @tr("Press");
+            color: Theme.text-secondary;
+            font-family: Fonts.sans;
+            font-size: Type.xs;
+            vertical-alignment: center;
+        }
+        KeyCombo {
+            keys: root.hint-keys;
+            label: root.hint-label;
+            preferred-width: self.min-width;
+            max-width: self.min-width;
+        }
+        Text {
+            text: @tr("anytime");
+            color: Theme.text-secondary;
+            font-family: Fonts.sans;
+            font-size: Type.xs;
+            vertical-alignment: center;
         }
     }
 }
