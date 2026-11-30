@@ -3878,18 +3878,24 @@ ui_tests! {
         );
     }
 
-    fn the_rail_keeps_add_list_manage_lists_and_manage_tags_as_buttons() {
+    fn the_rail_keeps_add_list_and_one_gear_for_settings() {
+        // Owner: three identical gears on the collapsed rail were confusing. The rail keeps one gear, the app's
+        // Settings at the foot; Manage lists and Manage tags stay in the expanded headings, the palette and the
+        // tag menu.
         let (ui, log) = start();
+        assert_eq!(all(&ui, "Manage tags", AccessibleRole::Button).len(), 1, "the fixture has tags");
         ui.set_sidebar_collapsed(true);
         settle();
         assert!(ui.get_rail());
         take(&log);
         find(&ui, "Add list", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(take(&log), ["add-list"]);
-        find(&ui, "Manage tags", AccessibleRole::Button).invoke_accessible_default_action();
-        assert_eq!(take(&log), ["manage-tags"]);
-        find(&ui, "Manage lists", AccessibleRole::Button).invoke_accessible_default_action();
-        assert_eq!(take(&log), ["manage-lists"]);
+        assert_eq!(all(&ui, "Manage lists", AccessibleRole::Button).len(), 0);
+        assert_eq!(all(&ui, "Manage tags", AccessibleRole::Button).len(), 0);
+        let settings = all(&ui, "Settings", AccessibleRole::Button);
+        assert_eq!(settings.len(), 1, "one Settings button on the rail");
+        settings[0].invoke_accessible_default_action();
+        assert_eq!(take(&log), ["settings"]);
     }
 
     fn the_lists_heading_has_a_gear_for_manage_lists() {

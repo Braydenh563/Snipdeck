@@ -835,10 +835,8 @@ where
         {
             revealed = Some(at);
             if let Ok(Some(text)) = usecase::item_text(&self.store, id) {
-                std::rc::Rc::make_mut(&mut rows)[at].preview = text
-                    .chars()
-                    .take(snipdeck_core::Item::PREVIEW_CHARS)
-                    .collect();
+                std::rc::Rc::make_mut(&mut rows)[at].preview =
+                    snipdeck_core::Item::preview_of(&text, false);
             }
         }
         let rename_row = self.rename_panel.group.and_then(|g| {

@@ -86,7 +86,7 @@ Components reference **semantic tokens only**.
 | `accent.default` | `#2870D4` | `#2870D4` | selection fill, active tab underline, toggles on, focus-adjacent states. **Not** buttons |
 | `accent.hover` / `.pressed` | `#195AB3` / `#0C448F` | same | |
 | `accent.text` | `#195AB3` | `#ABCDFE` | links, accent labels |
-| `focus.ring` | `#2870D4` | `#74ACFF` | 2px ring, 2px offset |
+| `focus.ring` | `#2870D4` | `#74ACFF` | 2px ring, 2px offset (the sidebar rows draw it inset) |
 | `success.fg/bg` | `#007132` / `#E3F9E6` | `#A0DCAC` / `#013F18` | always with ✓ icon |
 | `warning.fg/bg` | `#624001` / `#FEEFDB` | `#EDC388` / `#472D00` | always with ! icon |
 | `danger.fg/bg/solid` | `#AA1E25` / `#FEEEEC` / `#CA3134` | `#FEB5AE` / `#63060E` / `#CA3134` | |
@@ -273,7 +273,7 @@ One row, `components/item-card.slint`, used by the Panel, the Picker and the Mai
   | Sensitive | mono, twelve dots (`••••••••••••`) in every host; no trailing characters, because the Panel and Picker are visible in screen shares. Press and hold (or hold Space) reveals it. |
 - **Search marks:** the matched part of the title and of the preview is marked (shared matcher in `snipdeck-app/src/search_mark.rs`); a tag hit shows "tag: x" as the preview.
 - **Where:** a search result or mixed view says where the item lives: a where line (6px list-hue square + "Board · List", `type.xs`) under the preview, or, with `where-inline` (the Picker), the same label right-aligned on the title line (at most 40% of the row; dropped when the title would fall under 12 characters).
-- **Fill:** transparent on `bg.surface` at rest, `bg.hover` on hover, `bg.selected` when selected. Selection is a fill, not a ring. Radius 6 compact, 8 otherwise. No coloured edge, except the 4px item label bar the user sets themselves (see *Item colour label*).
+- **Fill:** transparent on `bg.surface` at rest, `bg.hover` on hover, `bg.selected` when selected. Selection is a fill, not a ring. The keyboard cursor row (the one Enter, Delete and Space act on) takes the hover fill and a 2px accent bar on its left edge, and is read as selected by screen readers. Radius 6 compact, 8 otherwise. No coloured edge, except the 4px item label bar the user sets themselves (see *Item colour label*).
 - **Keyboard focus** adds a 2px inset `focus.ring` on keyboard focus only (`show-focus` or the row's own focus), never on mouse press or selection. Where the keyboard lives in a search field (Panel, Picker) rows show no ring.
 - **Row actions** (on hover, selection or focus; 28×28 ghost icon buttons in 32×32 hit boxes, right-aligned on the preview line over a solid row fill, so the title's width does not change; a sensitive item's eye button stays at the end):
 

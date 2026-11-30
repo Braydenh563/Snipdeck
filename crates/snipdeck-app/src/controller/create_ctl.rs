@@ -64,7 +64,9 @@ where
 {
     /// Ctrl+V in the Panel or the Main window with no text field focused: makes items from what
     /// is on the clipboard in the list `origin` shows. Files (copied in Explorer) win over text,
-    /// and text over a picture. Nothing is written to the clipboard.
+    /// and text over a picture. Nothing is written to the clipboard. The windows call
+    /// [`paste_begin`](Self::paste_begin); this reads the files on the calling thread, for tests.
+    #[cfg(test)]
     pub fn paste_create(&mut self, origin: Origin) {
         let Some(run) = self.paste_begin(origin) else {
             return;
@@ -72,7 +74,7 @@ where
         self.read_inline(run);
     }
 
-    /// [`paste_create`](Self::paste_create) for the windows: text and pictures are saved at once
+    /// `paste_create` for the windows: text and pictures are saved at once
     /// (`None`), but files copied in Explorer are not read here. They come back as a drop to read
     /// off the UI thread with [`DropRun::next_job`] and finish with
     /// [`drop_read_done`](Self::drop_read_done), like files dropped on the window, so pasting ten
@@ -104,6 +106,7 @@ where
     }
 
     /// Reads the rest of `run` on the calling thread, a job at a time.
+    #[cfg(test)]
     fn read_inline(&mut self, mut run: DropRun) {
         loop {
             let done = run.next_job().run();

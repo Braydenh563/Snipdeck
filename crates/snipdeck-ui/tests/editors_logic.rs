@@ -1889,6 +1889,21 @@ ui_tests! {
         );
     }
 
+    fn home_and_page_keys_do_not_change_the_daily_backups_to_keep() {
+        let (ui, log) = settings();
+        ui.set_backups_keep(30);
+        settle();
+        // Clicking a step button leaves the number focused.
+        find(&ui, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["keep:31"]);
+        for key in [Key::Home, Key::PageDown, Key::End, Key::PageUp] {
+            press_key(&ui, key);
+            assert!(take(&log).is_empty(), "this key leaves the number alone");
+        }
+        press_key(&ui, Key::DownArrow);
+        assert_eq!(take(&log), ["keep:29"], "the arrow keys still step by one from the value the host holds");
+    }
+
     fn a_number_setting_takes_typed_digits_and_arrow_keys_once_it_has_focus() {
         let (ui, log) = settings();
         let typed = |text: &str| {

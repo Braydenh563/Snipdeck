@@ -36,7 +36,7 @@ high-contrast sidebar focus ring and Panel cursor marker (.claude/audit/final2.m
 2026-11-23 (second update). PR #5 is still held by the owner as 1.0.0: never merge, tag or release unasked.
 - Done since: the final audit's 4 findings (Picker reveal of sensitive rows, chosen backup folder, group-delete docs,
   4 unused controller commands); the Windows test wizard builds again; owner findings fixed: sidebar focus ring inside
-  the row, "New note" is "New item", Kaomoji/Characters group buttons fill the strip with a gap, the Panel cursor row
+  the row, "New note" is "New item", Kaomoji/Characters group buttons meant to fill the strip with a gap (audit final2 #1: hidden grid rows still take a gap, open), the Panel cursor row
   is a faint fill (not the selection), Recent stays at the top for new copies (Slint-side, not measured in a running app).
 - Owner's queue (verbatim in `.claude/now.md` Inbox, 2026-11-23): dropdowns as top-level popup windows; Symbols
   freeze/slow scroll/blank cells; collapsed dock outline; Main detail pane hide + resize; Main header gap; one centred

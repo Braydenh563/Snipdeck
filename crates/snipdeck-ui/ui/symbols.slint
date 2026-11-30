@@ -318,9 +318,31 @@ export component SymbolsView inherits Rectangle {
 
         // The group buttons share the strip's width equally, each at least as wide as its name; when they do
         // not fit, the strip scrolls sideways. A gap above and below keeps the focus ring inside the strip.
-        if root.strip-shown && root.text-strip: Rectangle {
+        if root.strip-shown && root.text-strip: stripbox := Rectangle {
             height: Space.hit + 2 * Space.s1;
             clip: true;
+            // The strip is one Tab stop; Left and Right move between its buttons (the one that has the
+            // focus ring is `cur`), so a long strip does not cost a Tab press per group.
+            property <int> cur: 0;
+            stripfocus := FocusScope {
+                width: 0px;
+                height: 0px;
+                key-pressed(event) => {
+                    if (event.text == Key.RightArrow) {
+                        stripbox.cur = min(stripbox.cur + 1, root.groups.length - 1);
+                        return accept;
+                    }
+                    if (event.text == Key.LeftArrow) {
+                        stripbox.cur = max(stripbox.cur - 1, 0);
+                        return accept;
+                    }
+                    if ((event.text == Key.Return || event.text == " ") && stripbox.cur < root.groups.length) {
+                        root.group-picked(root.groups[stripbox.cur].group);
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
             strip := Flickable {
                 content-width: max(self.width, textstrip.preferred-width);
                 interactive: true;
@@ -332,34 +354,26 @@ export component SymbolsView inherits Rectangle {
                     padding-bottom: Space.s1;
                     spacing: Space.s1;
                     alignment: stretch;
-                    for grow in root.groups: chip := Rectangle {
+                    for grow[gi] in root.groups: chip := Rectangle {
+                        property <bool> current: stripfocus.has-focus && stripbox.cur == gi;
                         horizontal-stretch: 1;
                         min-width: max(Space.hit-min, chiplabel.preferred-width + 2 * Space.s2);
                         border-radius: Radius.md;
                         border-width: 1px;
                         border-color: Theme.border-subtle;
-                        background: cfocus.has-focus || ctap.has-hover ? Theme.bg-hover : transparent;
+                        background: chip.current || ctap.has-hover ? Theme.bg-hover : transparent;
                         accessible-role: button;
                         accessible-label: grow.label;
                         accessible-action-default => { root.group-picked(grow.group); }
-                        cfocus := FocusScope {
-                            // Tab to a button beyond the strip's edge scrolls it into view (a focus ring that is
-                            // clipped away is no ring).
-                            changed has-focus => {
-                                if (self.has-focus) {
-                                    if (chip.x < -strip.content-x) {
-                                        strip.content-x = min(0px, Space.s1 - chip.x);
-                                    } else if (chip.x + chip.width > -strip.content-x + strip.width) {
-                                        strip.content-x = strip.width - chip.x - chip.width - Space.s1;
-                                    }
+                        // Moving to a button beyond the strip's edge scrolls it into view (a focus ring that is
+                        // clipped away is no ring).
+                        changed current => {
+                            if (self.current) {
+                                if (chip.x < -strip.content-x) {
+                                    strip.content-x = min(0px, Space.s1 - chip.x);
+                                } else if (chip.x + chip.width > -strip.content-x + strip.width) {
+                                    strip.content-x = strip.width - chip.x - chip.width - Space.s1;
                                 }
-                            }
-                            key-pressed(event) => {
-                                if (event.text == Key.Return || event.text == " ") {
-                                    root.group-picked(grow.group);
-                                    return accept;
-                                }
-                                return reject;
                             }
                         }
                         chiplabel := Text {
@@ -373,14 +387,17 @@ export component SymbolsView inherits Rectangle {
                             vertical-alignment: center;
                             height: parent.height;
                         }
-                        if cfocus.has-focus: Rectangle {
+                        if chip.current: Rectangle {
                             border-width: 2px;
                             border-color: Theme.focus-ring;
                             border-radius: Radius.md;
                         }
                         ctap := TouchArea {
                             mouse-cursor: pointer;
-                            clicked => { root.group-picked(grow.group); }
+                            clicked => {
+                                stripbox.cur = gi;
+                                root.group-picked(grow.group);
+                            }
                         }
                     }
                 }
