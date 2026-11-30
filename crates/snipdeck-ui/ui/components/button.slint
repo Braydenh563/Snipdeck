@@ -60,8 +60,8 @@ export component Button inherits Rectangle {
     // everywhere, as menus use (blind test 1, M20).
     property <bool> hc-off: SystemLook.high-contrast && !root.enabled;
     property <color> fg: root.hc-off ? Theme.text-tertiary
-        : root.variant == ButtonVariant.primary ? Theme.text-on-ink
-        : root.variant == ButtonVariant.danger ? Theme.text-on-accent
+        : root.variant == ButtonVariant.primary ? (root.pressed || root.hovered ? Theme.text-on-ink-hover : Theme.text-on-ink)
+        : root.variant == ButtonVariant.danger ? Theme.text-on-danger
         : root.checked && root.variant != ButtonVariant.primary ? Theme.text-on-selected : Theme.text-primary;
 
     min-width: 28px;

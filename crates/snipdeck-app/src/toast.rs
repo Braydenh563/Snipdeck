@@ -155,7 +155,10 @@ pub enum ToastMessage {
     NoListToSave,
     /// "Nothing to paste next. Pin an item, or add one to this list."
     NothingToPasteNext,
-    /// "A stack is running. End it before you mark more snippets."
+    /// "The last paste has not finished. Try again in a moment." (a use while a paste still waits
+    /// for a Target that has not asked for the data)
+    StillPasting,
+    /// "A stack is running. End it before you mark more items."
     StackRunning,
     /// "The form was closed without pasting"
     FormClosed,
@@ -450,7 +453,7 @@ pub enum ToastMessage {
     ScreenshotFailed,
     /// "Theme: Dark": the theme was switched from a menu, the palette or Settings.
     ThemeSet(Theme),
-    /// "Panel stays open" (`true`: on top) or "Panel closes when you click away": the Panel's pin
+    /// "Keep Panel open: on" (`true`: on top) or "Keep Panel open: off": the Panel's pin
     /// was switched from its button or the palette.
     PanelOnTop(bool),
     /// "Pinned" (`true`) or "Unpinned": the pin of an item, in the Panel or the Main window.
@@ -518,8 +521,8 @@ pub enum ToastMessage {
     },
     /// "Another app keeps {keys}: use the mouse for those" (fallback hotkeys refused)
     EyedropKeysBusy {
-        /// The keys, as written for the user.
-        keys: String,
+        /// The keys; the UI names them in the selected language.
+        keys: Vec<snipdeck_platform::eyedrop::KeyName>,
     },
 }
 

@@ -815,6 +815,8 @@ where
         {
             return Vec::new();
         }
+        // The pointer takes over from a keyboard Size or Move: the frame it leaves is the one kept.
+        self.frame_keys = None;
         let now = self.clock.now();
         let double = self.last_grip.take().is_some_and(|(last, at)| {
             last == edge && now.as_millisecond() - at.as_millisecond() <= GRIP_DOUBLE_PRESS_MS
@@ -978,6 +980,14 @@ where
         if resized && self.resizing {
             // A resize under way says so with each new size.
             self.resize_at = self.clock.now();
+            // A size that changed under the grip makes the press a drag, not the first press of a
+            // double-click: a quick second grab resizes again.
+            if self
+                .placement(monitor)
+                .is_some_and(|p| (p.w, p.h) != (frame.w, frame.h))
+            {
+                self.last_grip = None;
+            }
         }
         if self.dragging() {
             // A drag remembers its own end.
