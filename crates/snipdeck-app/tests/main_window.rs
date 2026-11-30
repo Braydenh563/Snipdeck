@@ -1207,6 +1207,39 @@ fn a_palette_id_runs_the_command_it_names() {
     });
 }
 
+/// Blind-1 L17: Help says the palette holds every action; moving, tagging and the board and tag
+/// managers were missing.
+#[test]
+fn the_palette_moves_and_tags_the_row_and_opens_the_board_and_tag_managers() {
+    on_ui_thread(|| {
+        let r = rig();
+        let a = r.row("Out of office");
+        r.ui.invoke_select_requested(a, SelectMode::Replace);
+        r.ui.invoke_command_requested(Command::MoveItem.id());
+        assert!(r.ui.get_menu_open(), "the list chooser opens");
+        r.ui.invoke_move_chosen(2); // Code
+        assert_eq!(r.ui.get_toast_text(), "Moved 1 item to Code");
+
+        let b = r.row("Meeting follow-up");
+        r.ui.invoke_select_requested(b, SelectMode::Replace);
+        r.ui.invoke_command_requested(Command::TagItem.id());
+        assert!(r.ui.get_menu_open(), "the tag chooser opens");
+
+        r.ui.invoke_command_requested(Command::ManageTags.id());
+        assert!(
+            r.binding
+                .tag_manager()
+                .is_some_and(|m| m.window().is_visible()),
+            "Manage tags opens the tag manager"
+        );
+        r.ui.invoke_command_requested(Command::ManageBoards.id());
+        assert!(
+            r.ctl.borrow_mut().main_screen().board_rows.is_some(),
+            "Manage boards opens the board manager"
+        );
+    });
+}
+
 #[test]
 fn an_unknown_palette_id_does_nothing() {
     on_ui_thread(|| {

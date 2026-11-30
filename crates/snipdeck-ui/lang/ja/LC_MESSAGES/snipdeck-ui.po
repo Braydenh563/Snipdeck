@@ -710,9 +710,6 @@ msgstr "コマンド"
 msgid "Commands (Ctrl+K)"
 msgstr "コマンド (Ctrl+K)"
 
-msgid "Commands (every action)"
-msgstr "コマンド（すべての操作）"
-
 msgid "Commands in the Main window"
 msgstr "メインウィンドウのコマンド"
 
@@ -2138,6 +2135,9 @@ msgstr "パネルを移動（矢印キー）"
 
 msgid "Move selected item to Trash"
 msgstr "選択したスニペットをごみ箱へ移動"
+
+msgid "Move selected item to a list…"
+msgstr "選択したスニペットをリストに移動…"
 
 msgid "Move the group down"
 msgstr "グループを下に移動"
@@ -3817,6 +3817,9 @@ msgid "Tag removed from {} item"
 msgid_plural "Tag removed from {} items"
 msgstr[0] "{} 件のスニペットからタグを外しました"
 
+msgid "Tag selected item…"
+msgstr "選択したスニペットにタグを付ける…"
+
 msgid "Tag: {}"
 msgstr "タグ：{}"
 
@@ -4757,6 +4760,9 @@ msgstr "バックアップ コピー 保存 安全"
 msgid "board change"
 msgstr "ボードの変更"
 
+msgid "boards rename delete reorder workspaces"
+msgstr "ボード 名前変更 削除 並べ替え ワークスペース"
+
 msgid "bring back undelete trash recover"
 msgstr "復元 戻す ごみ箱 復旧"
 
@@ -5040,6 +5046,9 @@ msgstr "秒"
 msgid "save file download copy out"
 msgstr "保存 ファイル ダウンロード 書き出し"
 
+msgid "send transfer relocate other list"
+msgstr "送る 転送 移す 別のリスト"
+
 msgid "slug-like-this"
 msgstr "スラッグ（slug-like-this）"
 
@@ -5060,6 +5069,12 @@ msgstr "タグの変更"
 
 msgid "tag: {}"
 msgstr "タグ：{}"
+
+msgid "tags label labels categorise categorize"
+msgstr "タグ ラベル 分類"
+
+msgid "tags labels rename delete merge"
+msgstr "タグ ラベル 名前変更 削除 統合"
 
 msgid "the choice option {} is listed twice"
 msgstr "選択肢 {} が 2 回書かれています"

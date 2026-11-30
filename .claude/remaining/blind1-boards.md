@@ -13,8 +13,9 @@ Branch claude/blind1-boards (base claude/compassionate-pascal-pod8ux).
 
 - M17: test guards that Ctrl+K Symbols/Colours show the Panel and ask the host to activate it. Off Windows the host's activate and raise do nothing (placement.rs NoHost, native_window raise_window), which is what the Linux tester saw. Windows-unverified: owner to check that the Panel comes in front of Main.
 - L4: the Panel's + tab opens the list editor with a numbered name (the Main path's); Save adds the list and shows it in the Panel.
+- L17 rest: palette gets Move selected item to a list…, Tag selected item… (Main rows only), Manage boards…, Manage tags…; Help's "Commands (every action)" is now "Commands".
 
 ## Next
-L17 rest (Help wording, palette commands), Tags "+", Lists gear / Manage lists.
+Tags "+", Lists gear / Manage lists.
 
 ## Blocked

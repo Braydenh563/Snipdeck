@@ -1097,6 +1097,17 @@ export component MainWindow inherits Window {
         }
     }
 
+    // The palette's "Move selected item to a list…" and "Tag selected item…": the chooser opens at the
+    // cursor row, as from its menu opened with the keyboard.
+    public function choose-at-cursor(tags: bool) {
+        if (root.cur >= 0 && root.cur < root.rows.length && !root.rows[root.cur].is-header) {
+            root.item-menu-x = root.cursor-menu-x();
+            root.item-menu-y = root.cursor-menu-y();
+            root.item-menu-h = 0px;
+            root.act(tags ? ItemAction.tag : ItemAction.move, root.cur);
+        }
+    }
+
     function open-chooser(tags: bool, paste: bool, index: int) {
         root.chooser-nest = false;
         root.chooser-filter = false;

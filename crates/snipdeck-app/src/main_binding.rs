@@ -294,6 +294,18 @@ where
                 }
                 return;
             }
+            // The Move and Tags choosers are the window's own: they open over the row under the
+            // cursor, as from its menu.
+            crate::commands::Command::MoveItem | crate::commands::Command::TagItem => {
+                if let Some(window) = self.window.upgrade() {
+                    window.invoke_choose_at_cursor(command == crate::commands::Command::TagItem);
+                }
+                return;
+            }
+            crate::commands::Command::ManageTags => {
+                self.open_tag_manager();
+                return;
+            }
             // The colour dialog is the window's own: it opens over the header under the cursor.
             crate::commands::Command::ColourGroup => {
                 let cursor = self.shown.borrow().as_ref().map_or(0, |s| s.cursor);

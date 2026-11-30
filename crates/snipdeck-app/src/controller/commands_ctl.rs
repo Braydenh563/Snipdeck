@@ -180,13 +180,17 @@ where
                 self.set_main_sidebar_collapsed(!collapsed);
             }
             // Not the controller's: `MainBinding::run_command` handles both before it gets here
-            // (Search moves the window's focus, Tour opens the tour window, the group commands open a dialog). The arm stays only so
+            // (Search moves the window's focus, Tour opens the tour window, the group commands open a dialog,
+            // Move and Tags open the window's choosers, Manage tags its tag manager). The arm stays only so
             // the match is exhaustive.
             // The item commands never get here (`item_action` took them).
             Command::Search
             | Command::Tour
             | Command::ColourGroup
             | Command::NestGroup
+            | Command::MoveItem
+            | Command::TagItem
+            | Command::ManageTags
             | Command::UseItem
             | Command::CopyItem
             | Command::DuplicateItem
@@ -204,6 +208,7 @@ where
             Command::Undo => self.undo(),
             Command::Redo => self.redo(),
             Command::NewBoard => self.main_new_board(),
+            Command::ManageBoards => self.main_manage_boards_open(),
             Command::Lock => self.lock_now(),
             Command::Quit => self.pending.push(Effect::Quit),
             Command::Symbols => {
