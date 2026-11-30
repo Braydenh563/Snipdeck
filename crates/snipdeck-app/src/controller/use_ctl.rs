@@ -797,7 +797,14 @@ where
         self.note_activity();
         self.index_cache.note_use(item);
         self.schedule_clipboard_clear(item, used.outcome);
-        self.show_toast(toast::after_use(used.outcome, route, pasted_into));
+        let mut shown = toast::after_use(used.outcome, route, pasted_into);
+        // Blind test 2 M14: the toast says what went in, not only where.
+        if let toast::ToastMessage::Pasted { item: name, .. } = &mut shown.message
+            && let Ok(used) = self.store.item(item)
+        {
+            *name = toast::item_name(&used.title, &used.preview);
+        }
+        self.show_toast(shown);
         // The paste worked: a refresh that fails must not turn that into "failed".
         self.refresh_logged("a paste");
     }

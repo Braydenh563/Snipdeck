@@ -438,6 +438,7 @@ fn the_latest_toast_wins_across_actions() {
     // time (MAIN-43), not the old error for good.
     w.ctl.show_toast(failed());
     w.ctl.show_toast(success(ToastMessage::Pasted {
+        item: String::new(),
         app: "Outlook".into(),
     }));
     assert_eq!(
@@ -451,6 +452,7 @@ fn the_latest_toast_wins_across_actions() {
     assert_eq!(
         shown(&w),
         Some(ToastMessage::Pasted {
+            item: String::new(),
             app: "Outlook".into()
         })
     );
@@ -538,6 +540,7 @@ fn a_failed_refresh_after_a_paste_keeps_the_success() {
     assert_eq!(
         shown(&w),
         Some(ToastMessage::Pasted {
+            item: "One".into(),
             app: "Outlook".into()
         }),
         "the paste worked; the refresh error is only logged"
@@ -1074,6 +1077,7 @@ fn a_toast_with_undo_is_not_held_back_by_an_error() {
 #[test]
 fn the_history_keeps_the_last_ten_messages() {
     let app = |n: u32| ToastMessage::Pasted {
+        item: String::new(),
         app: format!("App {n}"),
     };
     let mut w = world();

@@ -25,8 +25,10 @@ pub enum ToastKind {
 /// The message, before translation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ToastMessage {
-    /// "Pasted into {app}".
+    /// "Pasted “{item}” into {app}" ("Pasted into {app}" with no item name: a symbol, a colour).
     Pasted {
+        /// The item's name as the toast shows it ([`item_name`]); empty when there is none.
+        item: String,
         /// A readable app name.
         app: String,
     },
@@ -532,6 +534,25 @@ impl ToastMessage {
     }
 }
 
+/// The longest item name a toast quotes, in characters; a longer one ends in "…".
+pub const ITEM_NAME_MAX: usize = 32;
+
+/// An item's name as a toast quotes it (blind test 2 M14): the title, else the first line of the
+/// preview, trimmed and cut to [`ITEM_NAME_MAX`] characters.
+#[must_use]
+pub fn item_name(title: &str, preview: &str) -> String {
+    let name = if title.trim().is_empty() {
+        preview.lines().map(str::trim).find(|l| !l.is_empty()).unwrap_or_default()
+    } else {
+        title.trim()
+    };
+    if name.chars().count() <= ITEM_NAME_MAX {
+        return name.to_owned();
+    }
+    let cut: String = name.chars().take(ITEM_NAME_MAX - 1).collect();
+    format!("{}…", cut.trim_end())
+}
+
 /// A toast: a style and a message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Toast {
@@ -560,6 +581,7 @@ pub fn after_use(outcome: UseOutcome, route: &Route, pasted_into: Option<&str>) 
         (UseOutcome::Pasted, _) => Toast {
             kind: ToastKind::Success,
             message: ToastMessage::Pasted {
+                item: String::new(),
                 app: pasted_into.map(friendly_app_name).unwrap_or_default(),
             },
         },
@@ -623,12 +645,23 @@ mod tests {
     };
 
     #[test]
+    fn a_toast_quotes_the_title_or_the_first_line_cut_to_a_readable_length() {
+        assert_eq!(item_name("  Invoice reply ", "body"), "Invoice reply");
+        assert_eq!(item_name("", "\n  Dear team,\nsecond"), "Dear team,");
+        assert_eq!(item_name(" ", ""), "");
+        let long = item_name("A very long snippet title that keeps going well past", "");
+        assert!(long.chars().count() <= ITEM_NAME_MAX);
+        assert_eq!(long, "A very long snippet title that…");
+    }
+
+    #[test]
     fn a_paste_names_the_app() {
         let toast = after_use(UseOutcome::Pasted, &PASTE, Some("NOTEPAD.EXE"));
         assert_eq!(toast.kind, ToastKind::Success);
         assert_eq!(
             toast.message,
             ToastMessage::Pasted {
+                item: String::new(),
                 app: "Notepad".into()
             }
         );

@@ -104,6 +104,10 @@ fn the_bulk_bar_moves_the_marked_rows_to_a_chosen_list() {
     w.ctl.choose_item_menu(1);
     assert!(w.ctl.view().choose_menu.is_none());
     assert_eq!(w.ctl.view().rows.len(), 2);
+    assert!(
+        w.ctl.view().toast.expect("toast").undo,
+        "a move offers Undo (blind test 2 M14)"
+    );
     w.ctl.select_tab(1);
     assert_eq!(w.ctl.view().rows.len(), 3);
     assert_eq!(
@@ -113,6 +117,10 @@ fn the_bulk_bar_moves_the_marked_rows_to_a_chosen_list() {
             list: "Links".into()
         }
     );
+    w.ctl.toast_action();
+    assert_eq!(w.ctl.view().rows.len(), 1, "Undo takes both back out of Links");
+    w.ctl.select_tab(0);
+    assert_eq!(w.ctl.view().rows.len(), 4);
 }
 
 #[test]

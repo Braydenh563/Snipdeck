@@ -374,7 +374,10 @@ fn move_sends_the_chosen_rows_to_the_end_of_a_list_on_the_open_board() {
             list: "Code".into()
         }
     );
-    assert!(!screen.toast.as_ref().unwrap().undo, "a move has no undo");
+    assert!(
+        screen.toast.as_ref().unwrap().undo,
+        "a move offers Undo (blind test 2 M14)"
+    );
     let screen = open_list(&mut ctl, "Code");
     assert_eq!(
         titles(&screen),
@@ -387,6 +390,14 @@ fn move_sends_the_chosen_rows_to_the_end_of_a_list_on_the_open_board() {
     );
     assert_eq!(screen.lists[list_index(&screen, "Code")].count, 4);
     assert_eq!(screen.lists[list_index(&screen, "Email replies")].count, 4);
+    ctl.toast_action();
+    let screen = ctl.main_screen();
+    assert_eq!(screen.lists[list_index(&screen, "Code")].count, 2);
+    assert_eq!(
+        screen.lists[list_index(&screen, "Email replies")].count,
+        6,
+        "the toast's Undo puts both back"
+    );
 }
 
 #[test]

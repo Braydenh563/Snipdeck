@@ -68,8 +68,10 @@ fn activating_a_row_pastes_it_counts_the_use_and_toasts() {
     assert_eq!(
         toast.message,
         ToastMessage::Pasted {
+            item: "Two".into(),
             app: "Outlook".into()
-        }
+        },
+        "the toast names the item (blind test 2 M14)"
     );
 }
 
