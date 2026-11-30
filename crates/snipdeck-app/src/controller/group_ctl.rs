@@ -7,7 +7,7 @@ use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{GroupDelete, GroupRepo, GroupRun};
 
 use super::{Controller, Library, failed, neutral};
-use crate::main_window::Key as MainKey;
+use crate::main_window::{Key as MainKey, NameError};
 use crate::toast::ToastMessage;
 use crate::{
     history::{Action, Change, Membership},
@@ -597,8 +597,14 @@ where
         let Some(run) = self.group_row(s, index) else {
             return;
         };
-        let Ok(name) = Name::new(name) else {
-            return;
+        let name = match Name::new(name) {
+            Ok(name) => name,
+            Err(error) => {
+                if let Some(NameError::TooLong { max }) = NameError::of(&error) {
+                    self.show_toast(neutral(ToastMessage::NameTooLong { max }));
+                }
+                return;
+            }
         };
         if name == run.group.name {
             return;

@@ -479,6 +479,11 @@ pub enum ToastMessage {
     FileMoved,
     /// "Some files were left out: together they are over 64 MB": a files entry passes the total cap.
     FilesTooLarge,
+    /// "Names can have at most {max} characters.": a rename that was too long was not applied.
+    NameTooLong {
+        /// The limit.
+        max: usize,
+    },
     /// "Panel docked to the left edge" (and the others), or `None`: "Panel floats again".
     DockSet(Option<DockEdge>),
     /// "Couldn't refresh the view": the change worked, but the list on screen could not be read
