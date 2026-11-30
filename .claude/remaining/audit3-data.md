@@ -40,5 +40,6 @@
 ## Worker-2 branch 3 (claude/audit3-data-3, off base 1bf425f9; #70 holds the earlier batch)
 - done: bindings 7 (language list and Rust-worded lines reworded on a language change; test in settings_window.rs). Stored conflict sentences (`hotkey_conflicts`) still hold the translated text: not changed.
 - done: final2 #5 (Recent cursor follows its entry; `binding.rs cursor_after`, unit tests). final2 #6/#7/#8/#9 are in #70.
-- next: bindings 3, 6, 10 (check #70 stepper fix covers it), 11; final2 #1, #2, #3, #4 (design call); translation items.
+- done: bindings 3 cap only (Settings/Help toast width cap scales with text size; editors 36/36). Still open in 3: undo/edit labels and hover-pause wiring in Settings/Help.
+- next: bindings 3 wiring, 6, 10 (check #70 stepper fix covers it), 11; final2 #1, #2, #3, #4 (design call); translation items.
 - no push until a batch is ready (hub: CI saturated; do not push to #70).
