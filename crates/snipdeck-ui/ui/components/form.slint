@@ -7,6 +7,7 @@ import { OverlayScrollbar } from "scrollbar.slint";
 import { MenuItem } from "menu.slint";
 import { TipHost } from "tip-host.slint";
 import { IconButton, IconButtonSize } from "icon-button.slint";
+import { Button, ButtonSize, ButtonVariant } from "button.slint";
 import { Dropdown } from "dropdown.slint";
 
 // Form building blocks for the editors and the settings page (DESIGN.md §4). Every control here is one tab stop
@@ -130,6 +131,9 @@ export component FormSection inherits VerticalLayout {
     in property <int> index: -1;
     // Space above the section while it shows (the page's spacing between sections).
     in property <length> gap: 0px;
+    // Shows a "Reset" button on the heading; the host puts the section's settings back to their defaults.
+    in property <bool> resettable: false;
+    callback reset-requested();
     // The section was asked for by a link; `y` is its top in window coordinates.
     callback located(y: length);
 
@@ -151,13 +155,35 @@ export component FormSection inherits VerticalLayout {
     if root.shown: VerticalLayout {
         spacing: Space.s1;
         padding-bottom: Space.s1;
-        Text {
+        // A section with no Reset draws its heading exactly as before.
+        if !root.resettable: Text {
             text: root.title;
             color: Theme.text-primary;
             font-family: Fonts.sans;
             font-size: Type.md;
             font-weight: Type.semibold;
             accessible-role: none;
+        }
+        if root.resettable: HorizontalLayout {
+            spacing: Space.s2;
+            alignment: stretch;
+            Text {
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+                text: root.title;
+                color: Theme.text-primary;
+                font-family: Fonts.sans;
+                font-size: Type.md;
+                font-weight: Type.semibold;
+                accessible-role: none;
+            }
+            Button {
+                text: @tr("Reset");
+                a11y-label: @tr("Reset {}", root.title);
+                variant: ButtonVariant.ghost;
+                size: ButtonSize.sm;
+                clicked => { root.reset-requested(); }
+            }
         }
         Rectangle {
             height: 1px;

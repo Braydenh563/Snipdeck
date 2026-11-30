@@ -278,3 +278,52 @@ fn fill_with_the_month_grid_open_at_225_percent_text_size() {
     open_calendar(&h);
     assert_golden("fill-calendar-scale-light", &render(&h));
 }
+
+/// Blind test 1, M3: at text size 225 % in a short window Cancel and Paste were drawn below the window. A 1080p work
+/// area at 225 % display scale is 480 logical px tall (456 above a taskbar): each footer button stays inside, at the
+/// narrowest width too.
+#[test]
+fn the_footer_buttons_stay_inside_a_short_window_at_225_percent_text_size() {
+    let h = form(WIDTH, false);
+    h.component.global::<SystemLook<'_>>().set_text_scale(2.25);
+    let min_w = h.component.get_min_window_width();
+    for (w, ht) in [
+        (min_w, 480.0_f32),
+        (min_w, 456.0),
+        (min_w.max(WIDTH_F) + 200.0, 456.0),
+    ] {
+        h.component.window().set_size(LogicalSize::new(w, ht));
+        h.component.window().request_redraw();
+        let _ = h.render_settled();
+        let buttons: Vec<_> = i_slint_backend_testing::ElementQuery::from_root(&h.component)
+            .match_descendants()
+            .match_predicate(|e| {
+                e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Button)
+            })
+            .find_all()
+            .into_iter()
+            .filter(|e| {
+                e.accessible_label().is_some_and(|l| {
+                    l == "Cancel" || l.starts_with("Paste") || l.starts_with("Copy")
+                })
+            })
+            .collect();
+        assert_ne!(
+            buttons.len(),
+            0,
+            "the footer buttons are listed at {w}x{ht}"
+        );
+        for b in buttons {
+            let (p, s) = (b.absolute_position(), b.size());
+            assert!(
+                p.y + s.height <= ht + 0.5 && p.x + s.width <= w + 0.5 && p.x >= -0.5,
+                "{:?} at {w}x{ht}: [{} {} {}x{}]",
+                b.accessible_label(),
+                p.x,
+                p.y,
+                s.width,
+                s.height
+            );
+        }
+    }
+}

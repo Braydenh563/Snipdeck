@@ -156,6 +156,20 @@ quick check in `tools/windows-test/tests/quick-check.json`):
 
 A claim about how a UI looks needs a measurement from a running app; say what was not verified.
 
+### Known limits (upstream, Slint 1.18.1 / AccessKit 0.24)
+
+- No dialog role: Slint's `AccessibleRole` has no dialog or alert-dialog value, and every window maps to AccessKit
+  `Role::Window` (an AT-SPI `frame`, a UIA `Window`). The editors, managers and the Welcome tour are announced as
+  windows, not dialogs, and nothing sets AccessKit's modal state (blind test 1, L9).
+- A closed window keeps its accessibility tree: `hide()` keeps the winit window and its AccessKit adapter (the call
+  that drops them, `WinitWindowAdapter::suspend`, is crate-private). Snipdeck drops its short-lived dialogs on close
+  instead (`closed_window.rs`, M16); the Panel, Main, Quick box, template fill and toasts stay hidden.
+- A `TextInput`'s single or multi line is read from the cached `single-line` value (`get_internal()`, no binding
+  run); `TextField` keeps it evaluated with a `changed single-line` tracker (L9).
+- An instance of a component whose root sets `accessible-role: none` still becomes an accessible node (the compiler
+  only skips an element whose own binding is `none`), with role None, which AT-SPI shows as an unnamed `unknown`.
+  Put `none` on the inner element or on the instance, never on a component root (`Icon` wraps its `Image`, L9).
+
 ## Owner-only release steps
 
 Agents cannot do these (accounts, secrets, signing, Windows, merging). Do not merge PR #5, tag, or run

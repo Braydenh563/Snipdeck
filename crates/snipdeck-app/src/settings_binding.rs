@@ -2441,6 +2441,8 @@ where
         wire!(on_picker_recents_cleared, |core| {
             core.act(Controller::picker_recents_clear);
         });
+        wire!(on_section_reset_requested, |core, i| core
+            .act(|ctl| ctl.update_settings(|s| s.reset_section(i))));
         wire!(on_reduce_motion_toggled, |core, on| core
             .act(|ctl| ctl.update_settings(|s| s.reduce_motion = on)));
         wire!(on_panel_width_chosen, |core, width| core

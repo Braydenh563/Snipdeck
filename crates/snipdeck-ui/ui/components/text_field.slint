@@ -320,6 +320,10 @@ export component TextField inherits VerticalLayout {
                                 width: flick.content-width;
                                 height: root.single-line ? flick.height : max(flick.height, self.preferred-height);
                                 single-line: root.single-line;
+                                // The screen reader's single/multi line comes from the cached value, which a binding only
+                                // fills when something reads it (Slint 1.18 AccessKit mapping): this tracker reads it at
+                                // once and on every change, so a field is not "multi line" until it is focused (blind 1, L9).
+                                changed single-line => { }
                                 wrap: root.unwrapped ? TextWrap.no-wrap : TextWrap.word-wrap;
                                 vertical-alignment: root.single-line ? TextVerticalAlignment.center : TextVerticalAlignment.top;
                                 enabled: root.enabled;

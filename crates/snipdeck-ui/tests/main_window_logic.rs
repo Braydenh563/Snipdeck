@@ -151,6 +151,7 @@ fn select_row(ui: &MainWindow, i: usize) {
 }
 
 /// A populated window whose callbacks append a line to the returned log. Focus starts on the item area.
+#[allow(clippy::too_many_lines, reason = "one hook per callback of the window")]
 fn start() -> (MainWindow, Log) {
     let ui = MainWindow::new().expect("main window");
     fixture::populate(&ui);
@@ -179,7 +180,9 @@ fn start() -> (MainWindow, Log) {
     hook!(on_quick_add_requested, |t, k, s| format!(
         "quick-add:{t}:{k}:{s}"
     ));
-    hook!(on_quick_add_full, |t| format!("quick-add-full:{t}"));
+    hook!(on_quick_add_full, |t, k, s| format!(
+        "quick-add-full:{t}:{k}:{s}"
+    ));
     hook!(on_add_from_clipboard, || "add-from-clipboard".to_string());
     hook!(on_import_requested, || "import".to_string());
     hook!(on_add_from_clipboard, || "add-from-clipboard".to_string());
@@ -1616,10 +1619,19 @@ ui_tests! {
         find(&ui, "Save what you paste often.", AccessibleRole::Text);
         // One centred group: the actions share one width and one centre line, whatever shortcut caps they carry.
         let save = find(&ui, "Save from clipboard", AccessibleRole::Button);
+        // The toolbar has a New item button too: the empty state's is the one just above "Save from clipboard".
+        let new_item = all(&ui, "New item", AccessibleRole::Button)
+            .into_iter()
+            .find(|b| b.absolute_position().y < save.absolute_position().y && (b.absolute_position().x - save.absolute_position().x).abs() < 0.5)
+            .expect("the primary New item above the text actions");
         let import = find(&ui, "Import…", AccessibleRole::Button);
         let centre = |e: &ElementHandle| e.absolute_position().x + e.size().width / 2.0;
         assert!((save.size().width - import.size().width).abs() < 0.5, "equal widths: {} vs {}", save.size().width, import.size().width);
         assert!((centre(&save) - centre(&import)).abs() < 0.5, "one centre line: {} vs {}", centre(&save), centre(&import));
+        assert!((new_item.size().width - save.size().width).abs() < 0.5, "the primary has the width of the text actions");
+        assert!((centre(&new_item) - centre(&save)).abs() < 0.5, "the primary is on the same centre line");
+        assert!((new_item.size().width - 260.0).abs() < 0.5, "the fixed primary width: {}", new_item.size().width);
+        find(&ui, "Control N", AccessibleRole::Text);
         take(&log);
         find(&ui, "Save from clipboard", AccessibleRole::Button).invoke_accessible_default_action();
         find(&ui, "New item", AccessibleRole::Button).invoke_accessible_default_action();
@@ -2319,11 +2331,20 @@ ui_tests! {
         chord(ui.window(), &[Key::Control], "n");
         settle();
         find(&ui, "More options: open the full editor", AccessibleRole::Button).invoke_accessible_default_action();
-        assert_eq!(take(&log), ["quick-add-full:"]);
-        press(ui.window(), &key(Key::Escape));
+        assert_eq!(take(&log), ["quick-add-full::0:false"]);
         settle();
-        assert!(!missing(&ui, "New item in Email replies", AccessibleRole::Button), "Esc folds the box back");
-        assert!(ui.get_items_focused(), "and the focus goes back to the items");
+        assert!(!missing(&ui, "New item in Email replies", AccessibleRole::Button), "the editor has the draft: the box folds back");
+        // The kind and Sensitive the box had go along (H12).
+        find(&ui, "New item in Email replies", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        type_text(ui.window(), "plain words");
+        find(&ui, "Template", AccessibleRole::RadioButton).invoke_accessible_default_action();
+        find(&ui, "Sensitive", AccessibleRole::Switch).invoke_accessible_default_action();
+        take(&log);
+        find(&ui, "More options: open the full editor", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["quick-add-full:plain words:2:true"]);
+        settle();
+        assert!(!missing(&ui, "New item in Email replies", AccessibleRole::Button), "folded after More options");
         ui.set_section(MainSection::Pinned);
         settle();
         chord(ui.window(), &[Key::Control], "n");

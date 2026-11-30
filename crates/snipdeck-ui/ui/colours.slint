@@ -1441,9 +1441,11 @@ export component ColoursView inherits Rectangle {
                         released => { ColourState.settled(); }
                     }
                     // ---- Values: the model, then one field per channel, wrapped to the width -------------
+                    // As tall as the field at any text size: a fixed 36px let the next row overlap the field at 225 %
+                    // (blind test 1, M11).
                     Rectangle {
-                        height: Space.s8 + Space.s1;
-                        SelectField {
+                        height: max(Space.s8, model-field.height) + Space.s1;
+                        model-field := SelectField {
                             x: 0px;
                             y: 0px;
                             width: min(120px * SystemLook.text-scale, parent.width);
@@ -1678,8 +1680,8 @@ export component ColoursView inherits Rectangle {
                 // ---- Schemes --------------------------------------------------------------------
                 SectionTitle { text: @tr("Schemes"); }
                 Rectangle {
-                    height: Space.s8 + Space.s1;
-                    SelectField {
+                    height: max(Space.s8, scheme-field.height) + Space.s1;
+                    scheme-field := SelectField {
                         x: Space.s2;
                         y: 0px;
                         width: parent.width - 2 * Space.s2;

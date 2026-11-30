@@ -89,6 +89,11 @@ pub enum BoardMenuEntry {
         /// Its icon, if it has one.
         icon: Option<snipdeck_core::ListIcon>,
     },
+    /// "All boards": every board's lists and items at once (Main, with two boards or more).
+    AllBoards {
+        /// It is open.
+        current: bool,
+    },
     /// A divider.
     Separator,
     /// "New board…".
@@ -151,6 +156,8 @@ pub struct MainScreen {
     pub colours_tab: bool,
     /// The open board's name.
     pub board_name: String,
+    /// "All boards" is open: the board button says so instead of `board_name`.
+    pub all_boards: bool,
     /// The board menu while it is open.
     pub board_menu: Option<Vec<BoardMenuEntry>>,
     /// The Manage boards window's rows while it is wanted.
@@ -325,6 +332,7 @@ where
             colour_block: self.main_colour_block(),
             colours_tab: self.settings.show_colours_tab,
             board_name: self.main.board_name().to_owned(),
+            all_boards: self.main.all_boards(),
             board_menu: self
                 .main
                 .board_menu_open()

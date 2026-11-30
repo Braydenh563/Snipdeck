@@ -686,6 +686,7 @@ pub const fn item_menu_shortcut(entry: crate::controller::ItemMenuEntry) -> &'st
         | ItemMenuEntry::OpenInColours
         | ItemMenuEntry::MoveTo
         | ItemMenuEntry::Colour
+        | ItemMenuEntry::Tags
         | ItemMenuEntry::Sensitive { .. }
         | ItemMenuEntry::Separator => "",
     }
@@ -712,6 +713,7 @@ pub fn item_menu_label(window: &PanelWindow, entry: crate::controller::ItemMenuE
         ItemMenuEntry::Trash => t.invoke_item_trash(),
         ItemMenuEntry::MoveTo => t.invoke_item_move_to(),
         ItemMenuEntry::Colour => t.invoke_item_colour(),
+        ItemMenuEntry::Tags => t.invoke_item_tags(),
         ItemMenuEntry::Sensitive { .. } => t.invoke_item_sensitive(),
         ItemMenuEntry::MoveUp { .. } => moves.invoke_menu_move_up(),
         ItemMenuEntry::MoveDown { .. } => moves.invoke_menu_move_down(),
@@ -813,6 +815,7 @@ where
         BoardMenuEntry::Separator => return String::new(),
         BoardMenuEntry::New => t.invoke_board_new(),
         BoardMenuEntry::Manage => t.invoke_board_manage(),
+        BoardMenuEntry::AllBoards { .. } => t.invoke_board_all(),
     }
     .into()
 }
@@ -834,6 +837,7 @@ where
         NameError::Empty => t.invoke_name_empty(),
         NameError::TooLong { max } => t.invoke_name_too_long(int(*max)),
         NameError::ControlChar => t.invoke_name_control_char(),
+        NameError::Taken => t.invoke_board_name_taken(),
     }
     .into()
 }
@@ -922,6 +926,13 @@ where
     }
 }
 
+/// A word or a few: letters, digits, spaces, `_` and `-`, so it can stand as a field name.
+fn is_plain_name(s: &str) -> bool {
+    !s.trim().is_empty()
+        && s.chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, ' ' | '_' | '-'))
+}
+
 /// What is wrong with a template, in the language selected for the UI (the sentences are in the
 /// `TemplateTexts` global). The result has no final full stop: "This template can’t be read: {}."
 /// adds it. The syntax of a placeholder is passed in as it is written, never translated.
@@ -932,7 +943,7 @@ where
 {
     use TemplateErrorKind as K;
     fn code(s: &str) -> slint::SharedString {
-        format!("`{s}`").into()
+        format!("“{s}”").into()
     }
     let t = TemplateTexts::get(window);
     let kind = match problem {
@@ -955,10 +966,15 @@ where
         K::DuplicateCursor => t.invoke_duplicate_cursor(code("{cursor}")),
         K::TrailingPercent => t.invoke_trailing_percent(code("%"), code("%%")),
         K::Unknown { found, suggestion } => {
+            let raw_found = found.as_str();
             let found = code(&format!("{{{found}}}"));
             let help = t.invoke_braces_help(PLACEHOLDER_LIST.into(), code("{{"), code("}}"));
             match suggestion {
                 Some(keyword) => t.invoke_unknown_suggest(found, code(usage(keyword)), help),
+                // `{name}` is most likely a value to ask for, which is written `{field:name}`.
+                None if is_plain_name(raw_found) => {
+                    t.invoke_unknown_suggest(found, code(&format!("{{field:{raw_found}}}")), help)
+                }
                 None => t.invoke_unknown(found, help),
             }
         }

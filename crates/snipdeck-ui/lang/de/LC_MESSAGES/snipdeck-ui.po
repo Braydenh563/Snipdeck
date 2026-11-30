@@ -169,6 +169,9 @@ msgstr "Originalgröße"
 msgid "Add"
 msgstr "Hinzufügen"
 
+msgid "Add (Enter)"
+msgstr "Hinzufügen (Enter)"
+
 msgid "Add Ctrl, Alt or Win to this key."
 msgstr "Füge dieser Taste Ctrl, Alt oder Win hinzu."
 
@@ -231,6 +234,9 @@ msgstr "Sobald du die ersten zwei Zeichen eines Kürzels tippst, bietet ein klei
 
 msgid "All"
 msgstr "Alle"
+
+msgid "All boards"
+msgstr "Alle Boards"
 
 msgid "All global shortcuts are set."
 msgstr "Alle globalen Tastenkürzel sind festgelegt."
@@ -306,6 +312,9 @@ msgstr "Eine andere App belegt {}: Nutze dafür die Maus"
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Eine andere Sicherung oder ein anderer Export läuft noch. Versuche es erneut, wenn er beendet ist."
+
+msgid "Another board already has this name."
+msgstr "Ein anderes Board hat bereits diesen Namen."
 
 msgid "Another item already uses this trigger."
 msgstr "Ein anderer Textbaustein verwendet dieses Kürzel bereits."
@@ -705,9 +714,6 @@ msgstr "Befehle"
 msgid "Commands (Ctrl+K)"
 msgstr "Befehle (Ctrl+K)"
 
-msgid "Commands (every action)"
-msgstr "Befehle (jede Aktion)"
-
 msgid "Commands in the Main window"
 msgstr "Befehle im Hauptfenster"
 
@@ -1010,9 +1016,6 @@ msgstr "In deine Bibliothek konnte nicht geschrieben werden. Prüfe, ob auf dem 
 
 msgid "Crash reports"
 msgstr "Absturzberichte"
-
-msgid "Create (Enter)"
-msgstr "Erstellen (Enter)"
 
 msgid "Create “{}”"
 msgstr "„{}“ erstellen"
@@ -2135,6 +2138,9 @@ msgstr "Fenster verschieben (Pfeiltasten)"
 msgid "Move selected item to Trash"
 msgstr "Ausgewählten Textbaustein in den Papierkorb verschieben"
 
+msgid "Move selected item to a list…"
+msgstr "Ausgewählten Textbaustein in eine Liste verschieben…"
+
 msgid "Move the group down"
 msgstr "Gruppe nach unten verschieben"
 
@@ -2943,6 +2949,9 @@ msgstr "Nur Text"
 msgid "Plus"
 msgstr "Pluszeichen"
 
+msgid "Press"
+msgstr "Jederzeit"
+
 msgid "Press Ctrl+K in Main to find any action by name."
 msgstr "Drücke im Hauptfenster Ctrl+K, um jede Aktion nach Namen zu finden."
 
@@ -3165,11 +3174,17 @@ msgstr "Ersetzen durch"
 msgid "Required"
 msgstr "Pflichtfeld"
 
+msgid "Reset"
+msgstr "Zurücksetzen"
+
 msgid "Reset Panel size and position"
 msgstr "Größe und Position des Panels zurücksetzen"
 
 msgid "Reset size and position"
 msgstr "Größe und Position zurücksetzen"
+
+msgid "Reset {}"
+msgstr "{} zurücksetzen"
 
 msgid "Resize panel"
 msgstr "Fenstergröße ändern"
@@ -3810,6 +3825,9 @@ msgid "Tag removed from {} item"
 msgid_plural "Tag removed from {} items"
 msgstr[0] "Tag von {} Textbaustein entfernt"
 msgstr[1] "Tag von {} Textbausteinen entfernt"
+
+msgid "Tag selected item…"
+msgstr "Ausgewählten Textbaustein verschlagworten…"
 
 msgid "Tag: {}"
 msgstr "Markierung: {}"
@@ -4666,27 +4684,6 @@ msgstr "Deine Einstellungsdatei war beschädigt. Snipdeck hat übernommen, was l
 msgid "Your shortcuts"
 msgstr "Deine Tastenkürzel"
 
-msgid "`d` for days"
-msgstr "`d` für Tage"
-
-msgid "`h` for hours"
-msgstr "`h` für Stunden"
-
-msgid "`min` for minutes"
-msgstr "`min` für Minuten"
-
-msgid "`mo` for months"
-msgstr "`mo` für Monate"
-
-msgid "`mo` for months or `min` for minutes"
-msgstr "`mo` für Monate oder `min` für Minuten"
-
-msgid "`w` for weeks"
-msgstr "`w` für Wochen"
-
-msgid "`y` for years"
-msgstr "`y` für Jahre"
-
 msgid "a calculation uses {}, which is not a {} of this template"
 msgstr "eine Berechnung verwendet {}, das kein {} dieser Vorlage ist"
 
@@ -4737,6 +4734,9 @@ msgid_plural "and {} more"
 msgstr[0] "und {} weitere"
 msgstr[1] "und {} weitere"
 
+msgid "anytime"
+msgstr "drücken"
+
 msgid "appearance colour bright day"
 msgstr "Aussehen Farbe hell Tag"
 
@@ -4754,6 +4754,9 @@ msgstr "Sicherung Backup Kopie speichern"
 
 msgid "board change"
 msgstr "Board-Änderung"
+
+msgid "boards rename delete reorder workspaces"
+msgstr "boards umbenennen löschen sortieren arbeitsbereiche"
 
 msgid "bring back undelete trash recover"
 msgstr "wiederherstellen zurückholen papierkorb"
@@ -5042,6 +5045,9 @@ msgstr "s"
 msgid "save file download copy out"
 msgstr "speichern Datei herunterladen ausgeben"
 
+msgid "send transfer relocate other list"
+msgstr "senden übertragen verlegen andere liste"
+
 msgid "slug-like-this"
 msgstr "slug-wie-dieser"
 
@@ -5062,6 +5068,12 @@ msgstr "Tag-Änderung"
 
 msgid "tag: {}"
 msgstr "Schlagwort: {}"
+
+msgid "tags label labels categorise categorize"
+msgstr "schlagwörter schlagwort etiketten kategorisieren"
+
+msgid "tags labels rename delete merge"
+msgstr "schlagwörter etiketten umbenennen löschen zusammenführen"
 
 msgid "the choice option {} is listed twice"
 msgstr "die Auswahloption {} ist doppelt aufgeführt"
@@ -5465,6 +5477,27 @@ msgstr "{}: {} wurde nicht als Kürzel übernommen, weil ein Textbaustein nur ei
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}: {} wurde nicht als Kürzel übernommen, weil es nach einem Trennzeichen ausgelöst wird und ein Snipdeck-Kürzel nicht darauf wartet."
+
+msgid "“d” for days"
+msgstr "“d” für Tage"
+
+msgid "“h” for hours"
+msgstr "“h” für Stunden"
+
+msgid "“min” for minutes"
+msgstr "“min” für Minuten"
+
+msgid "“mo” for months"
+msgstr "“mo” für Monate"
+
+msgid "“mo” for months or “min” for minutes"
+msgstr "“mo” für Monate oder “min” für Minuten"
+
+msgid "“w” for weeks"
+msgstr "“w” für Wochen"
+
+msgid "“y” for years"
+msgstr "“y” für Jahre"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, kein exakter Farbname. Nichts kopiert. Klicken Sie auf die Zeile „Name“, um zu {} zu wechseln."

@@ -1233,7 +1233,7 @@ where
         wire_effects!(on_board_menu_activated, |ctl, i| ctl.choose_board(index(i)));
         wire!(on_board_menu_dismissed, |ctl| ctl.close_board_menu());
         wire!(on_pin_toggled, |ctl, on| ctl.choose_on_top(on));
-        wire!(on_add_list_requested, |ctl| ctl.add_list());
+        wire_effects!(on_add_list_requested, |ctl| ctl.panel_new_list());
         wire!(on_add_from_clipboard, |ctl| ctl.quick_capture());
         wire!(on_row_picked, |ctl, i, shift, ctrl| ctl.panel_mark(
             index(i),
@@ -1275,10 +1275,13 @@ where
                 sensitive,
                 crate::item_editor::Origin::Panel
             ));
-        wire!(on_quick_add_full, |ctl, text| ctl.open_new_item_with(
-            crate::item_editor::Origin::Panel,
-            text.as_str()
-        ));
+        wire!(on_quick_add_full, |ctl, text, kind, sensitive| ctl
+            .open_new_item_with(
+                crate::item_editor::Origin::Panel,
+                text.as_str(),
+                Some(kind_of_index(kind)),
+                sensitive
+            ));
         window.on_detect_kind(|text| detect_kind_index(text.as_str()));
         window.on_payload_text(|data| {
             data.plain_text()
@@ -2014,7 +2017,13 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                     crate::controller::ChooseLabel::Colour(Some(label)) => {
                         wording::item_label_name(window, *label).into()
                     }
-                    crate::controller::ChooseLabel::Colour(None) => "No label".into(),
+                    crate::controller::ChooseLabel::Colour(None) => {
+                        window.global::<ui::MenuTexts<'_>>().invoke_item_no_label()
+                    }
+                    crate::controller::ChooseLabel::Tag(path) => path.as_str().into(),
+                    crate::controller::ChooseLabel::NewTag => {
+                        window.global::<ui::MenuTexts<'_>>().invoke_item_new_tag()
+                    }
                     crate::controller::ChooseLabel::ColourFormat(f, value) => {
                         let name: SharedString = if *f == snipdeck_colour::Format::Name {
                             window.global::<ui::ColourTexts<'_>>().invoke_format_name()
@@ -2240,11 +2249,21 @@ where
         separator: matches!(entry, BoardMenuEntry::Separator),
         ..Default::default()
     };
-    if let BoardMenuEntry::Board { accent, icon, .. } = entry {
+    if let BoardMenuEntry::Board {
+        accent,
+        icon,
+        current,
+        ..
+    } = entry
+    {
+        row.checked = *current;
         let icons = ui::ListIcons::get(window).get_all();
         row.icon = list_icon_image(&icons, icon.or(Some(ListIcon::Folder)));
         row.tint = crate::palette::list_icon_tint(*accent, dark);
         row.tinted = accent.is_some();
+    }
+    if let BoardMenuEntry::AllBoards { current } = entry {
+        row.checked = *current;
     }
     row
 }
@@ -2450,6 +2469,7 @@ fn choose_menu_parent(choose: &crate::controller::ChooseMenu) -> Option<ItemMenu
         ChooseLabel::List(_) => Some(ItemMenuEntry::MoveTo),
         ChooseLabel::Colour(_) => Some(ItemMenuEntry::Colour),
         ChooseLabel::Transform(_) | ChooseLabel::ColourFormat(..) => Some(ItemMenuEntry::PasteAs),
+        ChooseLabel::Tag(_) | ChooseLabel::NewTag => Some(ItemMenuEntry::Tags),
     }
 }
 
@@ -2518,6 +2538,10 @@ mod tests {
         assert_eq!(
             super::choose_menu_parent(&menu(ChooseLabel::Colour(None))),
             Some(ItemMenuEntry::Colour)
+        );
+        assert_eq!(
+            super::choose_menu_parent(&menu(ChooseLabel::Tag("work".into()))),
+            Some(ItemMenuEntry::Tags)
         );
         assert_eq!(
             super::choose_menu_parent(&ChooseMenu { entries: vec![] }),

@@ -169,6 +169,9 @@ msgstr "实际大小"
 msgid "Add"
 msgstr "添加"
 
+msgid "Add (Enter)"
+msgstr "添加 (Enter)"
+
 msgid "Add Ctrl, Alt or Win to this key."
 msgstr "请给这个键加上 Ctrl、Alt 或 Win。"
 
@@ -231,6 +234,9 @@ msgstr "输入触发词的前两个字符后，文本光标处会出现一个小
 
 msgid "All"
 msgstr "全部"
+
+msgid "All boards"
+msgstr "所有看板"
 
 msgid "All global shortcuts are set."
 msgstr "所有全局快捷键均已设置。"
@@ -306,6 +312,9 @@ msgstr "其他应用占用了 {}：请改用鼠标操作"
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "另一个备份或导出仍在进行。请在完成后再试。"
+
+msgid "Another board already has this name."
+msgstr "已有另一个看板使用此名称。"
 
 msgid "Another item already uses this trigger."
 msgstr "另一个片段已使用此触发词。"
@@ -704,9 +713,6 @@ msgstr "命令"
 msgid "Commands (Ctrl+K)"
 msgstr "命令（Ctrl+K）"
 
-msgid "Commands (every action)"
-msgstr "命令（所有操作）"
-
 msgid "Commands in the Main window"
 msgstr "主窗口中的命令"
 
@@ -1009,9 +1015,6 @@ msgstr "无法写入你的资料库。请检查磁盘是否有足够空间。"
 
 msgid "Crash reports"
 msgstr "崩溃报告"
-
-msgid "Create (Enter)"
-msgstr "创建(Enter)"
 
 msgid "Create “{}”"
 msgstr "创建“{}”"
@@ -2130,6 +2133,9 @@ msgstr "移动面板（方向键）"
 msgid "Move selected item to Trash"
 msgstr "将所选片段移到回收站"
 
+msgid "Move selected item to a list…"
+msgstr "将所选片段移到列表…"
+
 msgid "Move the group down"
 msgstr "下移该分组"
 
@@ -2936,6 +2942,9 @@ msgstr "纯文本"
 msgid "Plus"
 msgstr "加号"
 
+msgid "Press"
+msgstr "随时按"
+
 msgid "Press Ctrl+K in Main to find any action by name."
 msgstr "在主窗口按 Ctrl+K，可按名称查找任何操作。"
 
@@ -3158,11 +3167,17 @@ msgstr "替换为"
 msgid "Required"
 msgstr "必填"
 
+msgid "Reset"
+msgstr "重置"
+
 msgid "Reset Panel size and position"
 msgstr "重置面板大小和位置"
 
 msgid "Reset size and position"
 msgstr "重置大小和位置"
+
+msgid "Reset {}"
+msgstr "重置{}"
 
 msgid "Resize panel"
 msgstr "调整面板大小"
@@ -3798,6 +3813,9 @@ msgstr "标签颜色"
 msgid "Tag removed from {} item"
 msgid_plural "Tag removed from {} items"
 msgstr[0] "已从 {} 个片段移除标签"
+
+msgid "Tag selected item…"
+msgstr "为所选片段添加标签…"
 
 msgid "Tag: {}"
 msgstr "标签：{}"
@@ -4651,27 +4669,6 @@ msgstr "你的设置文件已损坏。Snipdeck 保留了能读取的内容，并
 msgid "Your shortcuts"
 msgstr "你的快捷键"
 
-msgid "`d` for days"
-msgstr "`d` 表示天"
-
-msgid "`h` for hours"
-msgstr "`h` 表示小时"
-
-msgid "`min` for minutes"
-msgstr "`min` 表示分钟"
-
-msgid "`mo` for months"
-msgstr "`mo` 表示月"
-
-msgid "`mo` for months or `min` for minutes"
-msgstr "`mo` 表示月，`min` 表示分钟"
-
-msgid "`w` for weeks"
-msgstr "`w` 表示周"
-
-msgid "`y` for years"
-msgstr "`y` 表示年"
-
 msgid "a calculation uses {}, which is not a {} of this template"
 msgstr "计算中使用了 {}，它不是此模板的 {}"
 
@@ -4721,6 +4718,9 @@ msgid "and {} more"
 msgid_plural "and {} more"
 msgstr[0] "以及另外 {} 项"
 
+msgid "anytime"
+msgstr "即可"
+
 msgid "appearance colour bright day"
 msgstr "外观 颜色 明亮 白天"
 
@@ -4738,6 +4738,9 @@ msgstr "备份 复制 保存 安全"
 
 msgid "board change"
 msgstr "看板更改"
+
+msgid "boards rename delete reorder workspaces"
+msgstr "看板 重命名 删除 排序 工作区"
 
 msgid "bring back undelete trash recover"
 msgstr "找回 恢复 回收站 还原"
@@ -5022,6 +5025,9 @@ msgstr "秒"
 msgid "save file download copy out"
 msgstr "保存 文件 下载 导出"
 
+msgid "send transfer relocate other list"
+msgstr "发送 转移 移动 其他列表"
+
 msgid "slug-like-this"
 msgstr "短链接式（slug-like-this）"
 
@@ -5042,6 +5048,12 @@ msgstr "标签更改"
 
 msgid "tag: {}"
 msgstr "标签：{}"
+
+msgid "tags label labels categorise categorize"
+msgstr "标签 分类 归类"
+
+msgid "tags labels rename delete merge"
+msgstr "标签 重命名 删除 合并"
 
 msgid "the choice option {} is listed twice"
 msgstr "选择项 {} 重复出现"
@@ -5422,6 +5434,27 @@ msgstr "{}：{} 未保留为触发词，因为一个片段只有一个触发词�
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}：{} 未保留为触发词，因为它在分隔符之后触发，而 Snipdeck 的触发词不会等待分隔符。"
+
+msgid "“d” for days"
+msgstr "“d” 表示天"
+
+msgid "“h” for hours"
+msgstr "“h” 表示小时"
+
+msgid "“min” for minutes"
+msgstr "“min” 表示分钟"
+
+msgid "“mo” for months"
+msgstr "“mo” 表示月"
+
+msgid "“mo” for months or “min” for minutes"
+msgstr "“mo” 表示月，“min” 表示分钟"
+
+msgid "“w” for weeks"
+msgstr "“w” 表示周"
+
+msgid "“y” for years"
+msgstr "“y” 表示年"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}，不是精确的颜色名称。未复制任何内容。点击“名称”行可切换为 {}。"

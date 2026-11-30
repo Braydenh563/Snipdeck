@@ -523,6 +523,15 @@ pub enum ToastMessage {
     },
 }
 
+impl ToastMessage {
+    /// The message is about what happened in another app (a paste), so it is shown in the toast window
+    /// even while the Main window or Settings is open: the target app is then in front of them.
+    #[must_use]
+    pub const fn lands_elsewhere(&self) -> bool {
+        matches!(self, Self::Pasted { .. } | Self::PastedNotRestored { .. })
+    }
+}
+
 /// A toast: a style and a message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Toast {

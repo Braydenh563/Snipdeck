@@ -400,7 +400,7 @@ fn panel_quick_box_buttons_take_enter() {
         let (saved, s) = counter();
         h.component.on_quick_add_requested(move |_, _, _| s());
         let (full, f) = counter();
-        h.component.on_quick_add_full(move |_| f());
+        h.component.on_quick_add_full(move |_, _, _| f());
         h.component
             .set_quick_add_request(h.component.get_quick_add_request() + 1);
         h.settle();
@@ -542,4 +542,127 @@ fn shortcut_hints_are_spoken() {
             .is_some_and(|d| d.contains("Ctrl+Tab"))),
         "the list tabs say how to switch"
     );
+}
+
+// ---- L9: single-line fields say single line -----------------------------------------------------
+
+/// Every `TextInput` under `item`, with the `single-line` value the accessibility tree reads (the
+/// cached one: Slint's AccessKit mapping takes `single_line.get_internal()`, which runs no
+/// binding) and the value the field itself uses.
+fn single_line_reads(item: &ItemRc, out: &mut Vec<(bool, bool)>) {
+    if let Some(input) = item.downcast::<i_slint_core::items::TextInput>() {
+        let read = input.as_pin_ref().single_line.get_internal();
+        let used = input.as_pin_ref().single_line();
+        out.push((read, used));
+    }
+    let mut child = item.first_child();
+    while let Some(c) = child {
+        single_line_reads(&c, out);
+        child = c.next_sibling();
+    }
+}
+
+fn assert_single_line_reads(window: &slint::Window, scene: &str) {
+    let root = WindowInner::from_pub(window)
+        .window_item_rc()
+        .expect("a window item");
+    let mut reads = Vec::new();
+    single_line_reads(&root, &mut reads);
+    assert_ne!(reads.len(), 0, "{scene}: has text fields");
+    let wrong: Vec<_> = reads.iter().filter(|(read, used)| read != used).collect();
+    assert_eq!(
+        wrong.len(),
+        0,
+        "{scene}: every field reports the line mode it has, before it is focused ({} of {})",
+        wrong.len(),
+        reads.len()
+    );
+}
+
+#[test]
+fn text_fields_report_their_line_mode_before_they_are_focused() {
+    {
+        let h = Harness::new(ItemEditor::new, 560, 900);
+        editor::text_item(&h.component);
+        h.settle();
+        assert_single_line_reads(h.component.window(), "editor");
+    }
+    {
+        let h = Harness::new(SettingsPage::new, 640, 700);
+        h.settle();
+        assert_single_line_reads(h.component.window(), "settings");
+    }
+    {
+        let h = Harness::new(ListEditor::new, 440, 700);
+        h.settle();
+        assert_single_line_reads(h.component.window(), "list editor");
+    }
+}
+
+// ---- L9: no unnamed `unknown` nodes ---------------------------------------------------------------
+
+/// The accessible nodes under `item`, walked the way Slint's AccessKit adapter builds its tree.
+fn accessible_nodes(item: &ItemRc, out: &mut Vec<ItemRc>) {
+    for child in accessible_descendents(item) {
+        out.push(child.clone());
+        accessible_nodes(&child, out);
+    }
+}
+
+/// Nodes the adapter would send with no role (`Role::Unknown`, AT-SPI `unknown`), with their size.
+fn unknown_nodes(window: &slint::Window) -> Vec<String> {
+    let root = WindowInner::from_pub(window)
+        .window_item_rc()
+        .expect("a window item");
+    let mut nodes = Vec::new();
+    accessible_nodes(&root, &mut nodes);
+    nodes
+        .iter()
+        .filter(|n| n.accessible_role() == i_slint_core::items::AccessibleRole::None)
+        .map(|n| {
+            let g = n.geometry();
+            format!(
+                "{:?} {}x{}",
+                n.accessible_string_property(AccessibleStringProperty::Label),
+                g.width(),
+                g.height()
+            )
+        })
+        .collect()
+}
+
+/// Draws `h` and returns its nodes without a role.
+fn unknown_after_render<C: ComponentHandle>(h: &Harness<C>) -> Vec<String> {
+    h.settle();
+    unknown_nodes(h.component.window())
+}
+
+#[test]
+fn no_window_has_nodes_without_a_role() {
+    let none = Vec::<String>::new();
+    {
+        let h = panel();
+        assert_eq!(unknown_after_render(&h), none, "panel");
+    }
+    {
+        let h = Harness::new(snipdeck_ui::MainWindow::new, 1100, 700);
+        assert_eq!(unknown_after_render(&h), none, "main");
+    }
+    {
+        let h = Harness::new(ItemEditor::new, 560, 900);
+        editor::text_item(&h.component);
+        assert_eq!(unknown_after_render(&h), none, "editor");
+    }
+    {
+        let h = Harness::new(SettingsPage::new, 640, 700);
+        assert_eq!(unknown_after_render(&h), none, "settings");
+    }
+    {
+        let h = Harness::new(ListEditor::new, 440, 700);
+        assert_eq!(unknown_after_render(&h), none, "list editor");
+    }
+    {
+        let h = Harness::new(OnboardingWindow::new, 560, 760);
+        assert_eq!(unknown_after_render(&h), none, "welcome");
+    }
 }

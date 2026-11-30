@@ -347,6 +347,8 @@ export component SettingsPage inherits Window {
     pure function kind-name(kind: int) -> string {
         return kind == 1 ? @tr("Daily") : kind == 2 ? @tr("Weekly") : kind == 3 ? @tr("Monthly") : kind == 4 ? @tr("Manual") : "";
     }
+    // "Reset" on a section's heading: puts that section's settings back to their defaults.
+    callback section-reset-requested(index: int);
     callback backup-folder-choose-requested();
     callback backup-folder-reset-requested();
     in property <int> trash-days: 30;
@@ -727,6 +729,8 @@ export component SettingsPage inherits Window {
                 FormSection {
                     title: @tr("Shortcuts");
                     index: 0;
+                    resettable: true;
+                    reset-requested => { root.section-reset-requested(0); }
                     gap: Space.s6;
                     search-text: root.keys-0;
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
@@ -765,6 +769,8 @@ export component SettingsPage inherits Window {
                 FormSection {
                     title: @tr("Appearance");
                     index: 1;
+                    resettable: true;
+                    reset-requested => { root.section-reset-requested(1); }
                     gap: Space.s6;
                     search-text: root.keys-1;
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
@@ -869,6 +875,8 @@ export component SettingsPage inherits Window {
                 FormSection {
                     title: @tr("Panel layout");
                     index: 2;
+                    resettable: true;
+                    reset-requested => { root.section-reset-requested(2); }
                     gap: Space.s6;
                     search-text: root.keys-2;
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
@@ -985,6 +993,8 @@ export component SettingsPage inherits Window {
                 FormSection {
                     title: @tr("Opening the Panel");
                     index: 3;
+                    resettable: true;
+                    reset-requested => { root.section-reset-requested(3); }
                     gap: Space.s6;
                     search-text: root.keys-3;
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
@@ -1260,6 +1270,8 @@ export component SettingsPage inherits Window {
                 FormSection {
                     title: @tr("Privacy");
                     index: 4;
+                    resettable: true;
+                    reset-requested => { root.section-reset-requested(4); }
                     gap: Space.s6;
                     search-text: root.keys-4;
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
@@ -1575,6 +1587,8 @@ export component SettingsPage inherits Window {
                 FormSection {
                     title: @tr("Programs");
                     index: 5;
+                    resettable: true;
+                    reset-requested => { root.section-reset-requested(5); }
                     gap: Space.s6;
                     search-text: root.keys-5;
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
@@ -1599,6 +1613,8 @@ export component SettingsPage inherits Window {
                 FormSection {
                     title: @tr("Typing");
                     index: 6;
+                    resettable: true;
+                    reset-requested => { root.section-reset-requested(6); }
                     gap: Space.s6;
                     search-text: root.keys-6;
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
@@ -2112,10 +2128,16 @@ export component SettingsPage inherits Window {
                             font-family: Fonts.sans;
                             font-size: Type.base;
                             wrap: word-wrap;
+                            // Its wrapped height, said outright: one layout down, the section counted one line and the
+                            // next section (or the Help button) was drawn over the buttons (blind test 1, H11).
+                            min-height: self.preferred-height;
                             accessible-role: none;
                         }
                         SettingRow {
                             title: @tr("Also forget the encryption key");
+                            // Part of the confirmation: it shows whenever the Erase library row does (blind test 1, H11:
+                            // filtered out by a search for "erase", it left the page's Help button over the buttons).
+                            search-also: @tr("Erase library");
                             description: @tr("The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again.");
                             Toggle {
                                 checked <=> root.forget-key;

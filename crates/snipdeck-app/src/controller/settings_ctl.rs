@@ -6,11 +6,13 @@
 //! they are written for `Controller<Store, ..>` rather than for any [`Library`](super::Library).
 
 use std::{
+    collections::{HashMap, HashSet},
     fs, io,
     path::{Path, PathBuf},
 };
 
 use jiff::tz::TimeZone;
+use snipdeck_core::{BoardId, ItemId, ListId};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_portable::{
     BoardLayout, Decoded, HistoryEntry, ImportOptions, backup, decode_archive_path,
@@ -18,7 +20,7 @@ use snipdeck_portable::{
     decode_folder, decode_phraseexpress_csv, decode_textexpander_csv,
 };
 use snipdeck_store::{
-    ItemRepo, Store,
+    BoardRepo, ItemRepo, ListRepo, Store, Trashable,
     crypto::{DataKey, KeyRecord},
 };
 
@@ -28,7 +30,12 @@ use super::{
 };
 use crate::archive_job::{ArchiveOp, Made, Work};
 use crate::maintenance::JobError;
-use crate::{failure::Cause, host::ClipboardText, starter};
+use crate::{
+    failure::Cause,
+    history::{Action, Change},
+    host::ClipboardText,
+    starter,
+};
 
 /// Where an import reads from. Each variant is one kind of source the Settings "Import..." row
 /// offers; a new source (the Windows clipboard history, say) is one more variant, one arm in
@@ -855,12 +862,23 @@ where
             ImportPurpose::Apply | ImportPurpose::Restore => {
                 let restoring = run.purpose == ImportPurpose::Restore;
                 let install = restoring || self.archive.install_triggers;
+                let before = live_things(&self.store);
                 let applied = ready.and_then(|(mut decoded, known)| {
                     if !install {
                         decoded.leave_triggers();
                     }
                     decoded.apply(&mut self.store, known.as_ref()).map_err(Some)
                 });
+                // One undo step takes the whole import back (blind-1 H4): what is new at its
+                // top level, so a new board's lists and items go with it.
+                if applied.is_ok()
+                    && let (Ok(before), Ok(after)) = (before, live_things(&self.store))
+                {
+                    let made = after.made_since(&before);
+                    if !made.is_empty() {
+                        self.record_step(Action::Restore, vec![Change::Restore(made)]);
+                    }
+                }
                 let worked = applied.is_ok();
                 match applied {
                     Ok(report) => {
@@ -995,6 +1013,64 @@ enum Swap {
     Stuck,
     /// The rebuilt library is open and holds the backup, but the marker could not be removed.
     Unfinished,
+}
+
+/// The live boards, lists (with their board) and items (with their list), to tell afterwards
+/// what an import made.
+struct LiveThings {
+    boards: HashSet<BoardId>,
+    lists: HashMap<ListId, BoardId>,
+    items: Vec<(ItemId, ListId)>,
+}
+
+fn live_things<S: BoardRepo + ListRepo + ItemRepo>(
+    store: &S,
+) -> snipdeck_store::Result<LiveThings> {
+    let mut lists = HashMap::new();
+    let mut boards = HashSet::new();
+    for board in store.boards()? {
+        for list in store.lists(board.id)? {
+            lists.insert(list.id, board.id);
+        }
+        boards.insert(board.id);
+    }
+    let items = store
+        .all_items()?
+        .iter()
+        .map(|i| (i.id, i.list_id))
+        .collect();
+    Ok(LiveThings {
+        boards,
+        lists,
+        items,
+    })
+}
+
+impl LiveThings {
+    /// What is here and not in `before`, each at its top level: a new board (its lists and
+    /// items go with it), a new list on an old board, a new item in an old list.
+    fn made_since(&self, before: &Self) -> Vec<Trashable> {
+        let mut made: Vec<Trashable> = self
+            .boards
+            .iter()
+            .filter(|b| !before.boards.contains(b))
+            .map(|b| Trashable::Board(*b))
+            .collect();
+        made.extend(
+            self.lists
+                .iter()
+                .filter(|(l, b)| !before.lists.contains_key(l) && before.boards.contains(b))
+                .map(|(l, _)| Trashable::List(*l)),
+        );
+        let old: HashSet<ItemId> = before.items.iter().map(|(i, _)| *i).collect();
+        made.extend(
+            self.items
+                .iter()
+                .filter(|(i, l)| !old.contains(i) && before.lists.contains_key(l))
+                .map(|(i, _)| Trashable::Item(*i)),
+        );
+        made
+    }
 }
 
 #[cfg(test)]

@@ -331,6 +331,8 @@ pub enum NameError {
     },
     /// A line break or other control character.
     ControlChar,
+    /// Another board already has the name.
+    Taken,
 }
 
 impl NameError {
@@ -404,7 +406,13 @@ pub struct MainModel {
     start_board: Option<BoardId>,
     boards: Vec<Board>,
     board: Option<BoardId>,
+    /// "All boards": the sidebar shows every board's lists and the system views span every
+    /// board; `board` stays the last one opened (where a new list goes).
+    all_boards: bool,
     lists: Vec<List>,
+    /// The lists the system views and the tags' counts take items from: the open board's, or
+    /// every list with "All boards" (blind-1 H9).
+    scope: HashSet<ListId>,
     list_counts: HashMap<ListId, usize>,
     /// The tags in sidebar order (each with the tags nested under it right after it).
     tags: Vec<Tag>,
@@ -583,7 +591,9 @@ impl MainModel {
             start_board: None,
             boards: Vec::new(),
             board: None,
+            all_boards: false,
             lists: Vec::new(),
+            scope: HashSet::new(),
             list_counts: HashMap::new(),
             tags: Vec::new(),
             tree: TagTree::default(),
@@ -639,6 +649,20 @@ impl MainModel {
         self.stale = false;
     }
 
+    /// The lists the sidebar shows: every board's in All boards, else board `board`'s.
+    fn lists_in_view(&self, boards: &[(Board, Vec<List>)], board: Option<BoardId>) -> Vec<List> {
+        if self.all_boards {
+            boards
+                .iter()
+                .flat_map(|(_, lists)| lists.iter().cloned())
+                .collect()
+        } else {
+            board
+                .and_then(|id| boards.iter().find(|(b, _)| b.id == id))
+                .map_or_else(Vec::new, |(_, lists)| lists.clone())
+        }
+    }
+
     /// Reads the library again, keeping the open board and section, the search, the selection
     /// (minus rows that are gone) and the cursor. A board, list or tag that no longer exists
     /// falls back to the first board or *All items*.
@@ -659,9 +683,8 @@ impl MainModel {
             .or(self.start_board)
             .filter(|id| boards.iter().any(|b| b.id == *id))
             .or_else(|| boards.first().map(|b| b.id));
-        let lists = board
-            .and_then(|id| snapshot.boards.iter().find(|(b, _)| b.id == id))
-            .map_or_else(Vec::new, |(_, lists)| lists.clone());
+        let lists = self.lists_in_view(&snapshot.boards, board);
+        let scope: HashSet<ListId> = lists.iter().map(|l| l.id).collect();
         let items = snapshot.all.clone();
         let groups = lists
             .iter()
@@ -685,10 +708,17 @@ impl MainModel {
         } else {
             Vec::new()
         };
-        let (list_counts, tag_counts, own_counts) = counts(&items, &tree);
+        let (list_counts, _, _) = counts(&items, &tree);
+        let scoped: Vec<std::rc::Rc<Item>> = items
+            .iter()
+            .filter(|i| scope.contains(&i.list_id))
+            .cloned()
+            .collect();
+        let (_, tag_counts, own_counts) = counts(&scoped, &tree);
         self.boards = boards;
         self.board = board;
         self.lists = lists;
+        self.scope = scope;
         self.list_counts = list_counts;
         self.tags = tags;
         self.tree = tree;
@@ -794,14 +824,50 @@ impl MainModel {
         &self.lists
     }
 
-    /// The lists of the open board as the sidebar shows them.
+    /// The items of the lists in scope (the open board's, or every board's), in library order.
+    fn scoped(&self) -> impl Iterator<Item = &Item> {
+        self.items
+            .iter()
+            .filter(|i| self.scope.contains(&i.list_id))
+            .map(|i| &**i)
+    }
+
+    /// Whether "All boards" is open.
+    #[must_use]
+    pub fn all_boards(&self) -> bool {
+        self.all_boards
+    }
+
+    /// Opens "All boards": every board's lists in the sidebar, the system views over every
+    /// board, *All items* shown.
+    ///
+    /// # Errors
+    ///
+    /// Any store error from reading the library.
+    pub fn open_all_boards<S>(&mut self, store: &S) -> snipdeck_store::Result<()>
+    where
+        S: BoardRepo + ListRepo + ItemRepo + TagRepo + TrashRepo + GroupRepo + TriggerRepo,
+    {
+        self.all_boards = true;
+        self.open(Section::All);
+        self.reload(store)
+    }
+
+    /// The lists of the open board as the sidebar shows them; with "All boards", every board's
+    /// lists, each named with its board once there are several.
     #[must_use]
     pub fn side_lists(&self) -> Vec<SideList> {
+        let several = self.all_boards && self.boards.len() > 1;
         self.lists
             .iter()
             .map(|l| SideList {
                 id: l.id,
-                name: l.name.as_str().to_owned(),
+                name: match self.list_labels.get(&l.id) {
+                    Some(label) if several => {
+                        crate::picker_binding::picker_place(&label.board, &label.name)
+                    }
+                    _ => l.name.as_str().to_owned(),
+                },
                 accent: l.accent,
                 icon: l.icon,
                 count: self.list_counts.get(&l.id).copied().unwrap_or(0),
@@ -876,8 +942,8 @@ impl MainModel {
     #[must_use]
     pub fn counts(&self) -> Counts {
         Counts {
-            all: self.items.len(),
-            pinned: self.items.iter().filter(|i| i.pinned).count(),
+            all: self.scoped().count(),
+            pinned: self.scoped().filter(|i| i.pinned).count(),
             recent: 0,
             trash: self.trash.len(),
         }
@@ -1142,22 +1208,15 @@ impl MainModel {
                 .collect();
         }
         let mut items: Vec<&Item> = match self.section {
-            Section::All => self.items.iter().map(|i| &**i).collect(),
-            Section::Pinned => self
-                .items
-                .iter()
-                .filter(|i| i.pinned)
-                .map(|i| &**i)
-                .collect(),
+            Section::All => self.scoped().collect(),
+            Section::Pinned => self.scoped().filter(|i| i.pinned).collect(),
             Section::Recent | Section::Trash => return Vec::new(),
             Section::List(id) => return self.list_items(id),
             Section::Tag(id) => self
-                .items
-                .iter()
+                .scoped()
                 .filter(|i| {
                     i.tags.contains(&id) || i.tags.iter().any(|own| self.tree.is_under(*own, id))
                 })
-                .map(|i| &**i)
                 .collect(),
         };
         self.sort().apply(&mut items);
@@ -1489,6 +1548,7 @@ impl MainModel {
             return Ok(());
         }
         self.board = Some(id);
+        self.all_boards = false;
         self.open(Section::All);
         self.reload(store)
     }
@@ -1721,6 +1781,45 @@ mod tests {
         assert!(model.is_stale());
     }
 
+    /// Blind-1 H9: All items, Pinned and the tags' counts follow the open board; "All boards"
+    /// shows every board's lists and items at once.
+    #[test]
+    fn the_system_views_follow_the_open_board_and_all_boards_spans_them() {
+        let (store, mut model) = loaded();
+        assert_eq!((model.counts().all, model.counts().pinned), (10, 3));
+        model.open(Section::All);
+        assert_eq!(model.rows().len(), 10, "Personal's item is not under Work");
+        let personal = model.boards()[1].id;
+        model.open_board(&store, personal).expect("open");
+        assert_eq!(model.board_name(), "Personal");
+        assert_eq!(model.counts().all, 1);
+        assert_eq!(model.rows().len(), 1);
+
+        model.open_all_boards(&store).expect("all boards");
+        assert!(model.all_boards());
+        assert_eq!(model.counts().all, 11);
+        assert_eq!(model.rows().len(), 11);
+        let names: Vec<String> = model.side_lists().into_iter().map(|l| l.name).collect();
+        assert_eq!(
+            names,
+            [
+                "Work \u{b7} Email replies",
+                "Work \u{b7} Addresses",
+                "Work \u{b7} Code",
+                "Personal \u{b7} Errands"
+            ]
+        );
+        assert_eq!(
+            model.board(),
+            Some(personal),
+            "new lists go to the last board"
+        );
+        let work = model.boards()[0].id;
+        model.open_board(&store, work).expect("open");
+        assert!(!model.all_boards());
+        assert_eq!(model.counts().all, 10);
+    }
+
     #[test]
     fn the_demo_library_has_the_sections_and_counts_the_sidebar_shows() {
         let (_store, model) = loaded();
@@ -1728,7 +1827,7 @@ mod tests {
         assert_eq!(
             model.counts(),
             Counts {
-                all: 11,
+                all: 10,
                 pinned: 3,
                 recent: 0,
                 trash: 0
@@ -1747,8 +1846,9 @@ mod tests {
     }
 
     #[test]
-    fn all_items_spans_every_board_and_mixed_rows_name_their_list() {
-        let (_store, model) = loaded();
+    fn all_items_of_all_boards_spans_every_board_and_mixed_rows_name_their_list() {
+        let (store, mut model) = loaded();
+        model.open_all_boards(&store).expect("all boards");
         let rows = model.rows();
         assert_eq!(rows.len(), 11);
         assert!(titles(&model).contains(&"Shopping list".to_owned()));
@@ -1760,8 +1860,9 @@ mod tests {
     }
 
     #[test]
-    fn pinned_shows_the_pinned_items_of_every_board() {
-        let (_store, mut model) = loaded();
+    fn pinned_of_all_boards_shows_the_pinned_items_of_every_board() {
+        let (store, mut model) = loaded();
+        model.open_all_boards(&store).expect("all boards");
         model.open(Section::Pinned);
         assert_eq!(
             titles(&model),
@@ -2084,7 +2185,7 @@ mod tests {
         store.trash(Trashable::List(code), now()).expect("trash");
         model.reload(&store).expect("reload");
         assert_eq!(model.counts().trash, 2);
-        assert_eq!(model.counts().all, 11 - 1 - 2);
+        assert_eq!(model.counts().all, 10 - 1 - 2);
         model.open(Section::Trash);
         let rows = model.rows();
         assert_eq!(rows.len(), 2);
@@ -2107,7 +2208,7 @@ mod tests {
         model.set_query(&store, "milk").expect("search");
         model.open(Section::All);
         assert_eq!(model.query(), "");
-        assert_eq!(model.rows().len(), 11);
+        assert_eq!(model.rows().len(), 10, "the open board's items");
     }
 
     #[test]
@@ -2196,7 +2297,8 @@ mod tests {
 
     #[test]
     fn replace_toggle_and_extend_build_the_selection() {
-        let (_store, mut model) = loaded();
+        let (store, mut model) = loaded();
+        model.open_all_boards(&store).expect("all boards");
         model.select(2, SelectMode::Replace);
         assert_eq!(model.selected_count(), 1);
         model.select(4, SelectMode::Extend);
@@ -2235,6 +2337,7 @@ mod tests {
     #[test]
     fn a_reload_drops_selected_rows_that_are_gone_and_clamps_the_cursor() {
         let (mut store, mut model) = loaded();
+        model.open_all_boards(&store).expect("all boards");
         let keys = model.keys();
         model.select(0, SelectMode::Replace);
         model.select(10, SelectMode::Extend);

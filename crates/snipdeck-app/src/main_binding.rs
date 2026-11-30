@@ -294,6 +294,18 @@ where
                 }
                 return;
             }
+            // The Move and Tags choosers are the window's own: they open over the row under the
+            // cursor, as from its menu.
+            crate::commands::Command::MoveItem | crate::commands::Command::TagItem => {
+                if let Some(window) = self.window.upgrade() {
+                    window.invoke_choose_at_cursor(command == crate::commands::Command::TagItem);
+                }
+                return;
+            }
+            crate::commands::Command::ManageTags => {
+                self.open_tag_manager();
+                return;
+            }
             // The colour dialog is the window's own: it opens over the header under the cursor.
             crate::commands::Command::ColourGroup => {
                 let cursor = self.shown.borrow().as_ref().map_or(0, |s| s.cursor);
@@ -515,19 +527,21 @@ where
             crate::trace!("callback tags delete_confirmed ({i})");
             core.act(|ctl| ctl.main_delete_tag(index(i)));
         });
-        let weak = w.as_weak();
-        w.on_close_requested(move || {
-            if let Some(w) = weak.upgrade() {
-                let _ = w.hide();
+        // Closing lets go of the window (M16); it is made again on the next open.
+        let core = Rc::downgrade(self);
+        let close = move || {
+            if let Some(core) = core.upgrade() {
+                crate::closed_window::release(&core.tag_manager);
             }
+        };
+        w.on_close_requested(close.clone());
+        let title_close = close.clone();
+        w.window().on_close_requested(move || {
+            title_close();
+            slint::CloseRequestResponse::HideWindow
         });
         // Closes with the window it was opened from.
-        let weak = w.as_weak();
-        crate::ownership::register_closer(crate::ownership::Win::TagManager, move || {
-            if let Some(w) = weak.upgrade() {
-                let _ = w.hide();
-            }
-        });
+        crate::ownership::register_closer(crate::ownership::Win::TagManager, close);
         *self.tag_manager.borrow_mut() = Some(w.clone_strong());
         Some(w)
     }
@@ -554,9 +568,8 @@ where
     /// Shows, updates or hides the Manage boards window to match `screen.board_rows`.
     fn sync_board_manager(self: &Rc<Self>, screen: &MainScreen) {
         let Some(rows) = &screen.board_rows else {
-            if let Some(w) = self.board_manager.borrow().as_ref() {
-                let _ = w.hide();
-            }
+            // Closed: let go of the window (M16); it is made again on the next open.
+            crate::closed_window::release(&self.board_manager);
             return;
         };
         let Some(window) = self.board_manager_window() else {
@@ -683,11 +696,11 @@ where
             core.act(Controller::main_manage_boards_close);
             CloseRequestResponse::HideWindow
         });
-        let (core, weak) = (Rc::clone(self), w.as_weak());
+        let core = Rc::downgrade(self);
         crate::ownership::register_closer(crate::ownership::Win::BoardManager, move || {
-            core.controller.borrow_mut().main_manage_boards_close();
-            if let Some(w) = weak.upgrade() {
-                let _ = w.hide();
+            if let Some(core) = core.upgrade() {
+                core.controller.borrow_mut().main_manage_boards_close();
+                crate::closed_window::release(&core.board_manager);
             }
         });
         *self.board_manager.borrow_mut() = Some(w.clone_strong());
@@ -697,13 +710,13 @@ where
     /// Shows, updates or hides the list or board editor to match `screen.editor`.
     fn sync_editors(self: &Rc<Self>, screen: &MainScreen) {
         let Some(view) = &screen.editor else {
-            let editors = self.editors.borrow();
-            if let Some(w) = &editors.list {
-                let _ = w.hide();
-            }
-            if let Some(w) = &editors.board {
-                let _ = w.hide();
-            }
+            // Closed: let go of the windows (M16); they are made again on the next open.
+            let (list, board) = {
+                let mut editors = self.editors.borrow_mut();
+                (editors.list.take(), editors.board.take())
+            };
+            crate::closed_window::let_go(list);
+            crate::closed_window::let_go(board);
             return;
         };
         let fresh = self.editors.borrow().seq != view.seq;
@@ -712,9 +725,8 @@ where
                 let Some(window) = self.list_editor_window() else {
                     return;
                 };
-                if let Some(w) = self.editors.borrow().board.as_ref() {
-                    let _ = w.hide();
-                }
+                let board = self.editors.borrow_mut().board.take();
+                crate::closed_window::let_go(board);
                 apply_look(&window, screen);
                 window.set_dark(screen.dark);
                 window.set_name_error(error_text(&window, view));
@@ -735,9 +747,8 @@ where
                 let Some(window) = self.board_editor_window() else {
                     return;
                 };
-                if let Some(w) = self.editors.borrow().list.as_ref() {
-                    let _ = w.hide();
-                }
+                let list = self.editors.borrow_mut().list.take();
+                crate::closed_window::let_go(list);
                 apply_look(&window, screen);
                 window.set_dark(screen.dark);
                 window.set_name_error(error_text(&window, view));
@@ -1269,8 +1280,13 @@ where
                 sensitive,
                 Origin::Main
             ));
-        wire!(on_quick_add_full, |ctl, text| ctl
-            .open_new_item_with(Origin::Main, text.as_str()));
+        wire!(on_quick_add_full, |ctl, text, kind, sensitive| ctl
+            .open_new_item_with(
+                Origin::Main,
+                text.as_str(),
+                Some(crate::binding::kind_of_index(kind)),
+                sensitive
+            ));
         window.on_detect_kind(|text| crate::binding::detect_kind_index(text.as_str()));
         wire!(on_add_from_clipboard, |ctl| ctl.quick_capture());
         // Imports live in Settings (its Import row), so the empty deck's "Import…" opens it over Main.
@@ -1305,6 +1321,16 @@ where
             window.on_manage_tags_requested(move || {
                 crate::trace!("callback main manage_tags_requested");
                 core.open_tag_manager();
+            });
+        }
+        {
+            let core = Rc::clone(&core);
+            window.on_new_tag_requested(move || {
+                crate::trace!("callback main new_tag_requested");
+                core.open_tag_manager();
+                if let Some(manager) = core.tag_manager.borrow().as_ref() {
+                    manager.invoke_focus_new();
+                }
             });
         }
 
@@ -1696,8 +1722,12 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if differs(&|p| p.panel_visible == screen.panel_visible) {
         window.set_panel_visible(screen.panel_visible);
     }
-    if differs(&|p| p.board_name == screen.board_name) {
-        window.set_board_name(screen.board_name.as_str().into());
+    if differs(&|p| p.board_name == screen.board_name && p.all_boards == screen.all_boards) {
+        if screen.all_boards {
+            window.set_board_name(ui::MenuTexts::get(window).invoke_board_all());
+        } else {
+            window.set_board_name(screen.board_name.as_str().into());
+        }
     }
     if differs(&|p| p.board_menu == screen.board_menu) {
         let entries = screen

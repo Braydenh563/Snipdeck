@@ -251,7 +251,7 @@ fn open_snipdeck_from_the_tray_creates_the_window_once_and_shows_it_again_after_
         main_ui.open().expect("open");
         let ui = main_ui.window().expect("created");
         assert!(ui.window().is_visible());
-        assert_eq!(ui.get_count_all(), 11);
+        assert_eq!(ui.get_count_all(), 10);
         assert_eq!(ui.get_board_name(), "Work");
 
         // A mark on the first window proves the second open reuses it.
@@ -278,11 +278,11 @@ fn the_window_shows_the_demo_library_sections_lists_and_counts() {
                 r.ui.get_count_recent(),
                 r.ui.get_count_trash()
             ),
-            (11, 3, 0, 0)
+            (10, 3, 0, 0)
         );
         assert_eq!(r.list_names(), ["Email replies", "Addresses", "Code"]);
         assert_eq!(r.ui.get_lists().row_data(0).unwrap().count, 6);
-        assert_eq!(r.ui.get_rows().row_count(), 11);
+        assert_eq!(r.ui.get_rows().row_count(), 10);
         assert_eq!(r.ui.get_section(), MainSection::All);
         assert!(!r.ui.get_rows().row_data(0).unwrap().list_name.is_empty());
     });
@@ -383,7 +383,7 @@ fn clicks_and_keys_build_the_selection() {
 
         r.ui.invoke_focus_items();
         chord(r.window(), &[Key::Control], "a");
-        assert_eq!(r.ui.get_selected_count(), 11);
+        assert_eq!(r.ui.get_selected_count(), 10);
         press(r.window(), &key(Key::Escape));
         assert_eq!(r.ui.get_selected_count(), 0);
         // The cursor stays where the last click left it (row 3); arrows move and select.
@@ -485,7 +485,7 @@ fn delete_trashes_at_once_and_the_toasts_undo_button_brings_the_item_back() {
         r.ui.invoke_focus_items();
         press(r.window(), &key(Key::Delete));
         assert!(!r.titles().contains(&"Out of office".to_owned()));
-        assert_eq!(r.ui.get_count_all(), 10);
+        assert_eq!(r.ui.get_count_all(), 9);
         assert_eq!(r.ui.get_count_trash(), 1);
         assert_eq!(r.ui.get_toast_text(), "Moved 1 item to the Trash");
         assert_eq!(r.ui.get_toast_undo_label(), "Undo");
@@ -557,8 +557,9 @@ fn the_panel_and_the_main_window_share_one_toast_and_one_timer() {
         assert_eq!(panel.get_toast_phase(), snipdeck_ui::ToastPhase::Exit);
 
         // A change made in the Panel shows in the Main window too.
-        panel.invoke_add_list_requested();
-        assert_eq!(ui.get_lists().row_count(), 4);
+        panel.invoke_list_menu_requested(0);
+        panel.invoke_list_menu_activated(1);
+        assert_eq!(ui.get_lists().row_count(), 2);
     });
 }
 
@@ -574,7 +575,7 @@ fn the_trash_view_restores_deletes_for_good_and_empties() {
         assert_eq!(r.ui.get_rows().row_count(), 4);
 
         r.ui.invoke_item_action(ItemAction::Restore, 0);
-        assert_eq!((r.ui.get_count_all(), r.ui.get_count_trash()), (8, 3));
+        assert_eq!((r.ui.get_count_all(), r.ui.get_count_trash()), (7, 3));
         r.ui.invoke_item_action(ItemAction::DeleteForever, 0);
         assert_eq!(r.ui.get_count_trash(), 2);
         assert_eq!(r.ui.get_toast_text(), "Deleted for good");
@@ -689,6 +690,104 @@ fn tag_labels(r: &Rig) -> Vec<String> {
         .collect()
 }
 
+// ---- Closed windows leave the accessibility tree (blind test 1, M16) --------------------------
+// A hidden Slint window keeps its accessibility tree, so a closed dialog is let go of and made
+// again on the next open.
+
+/// Runs the zero-delay timers, where a closed window is let go of.
+fn settle() {
+    slint::platform::update_timers_and_animations();
+}
+
+#[test]
+fn a_closed_list_editor_is_dropped_and_made_again_on_the_next_open() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_add_list_requested();
+        let editor = r.binding.list_editor().expect("list editor");
+        let weak = editor.as_weak();
+        editor.invoke_cancel_requested();
+        assert!(!editor.window().is_visible());
+        drop(editor);
+        assert!(r.binding.list_editor().is_none(), "Cancel lets go of it");
+        settle();
+        assert!(weak.upgrade().is_none(), "the window itself is gone");
+
+        r.ui.invoke_add_list_requested();
+        let editor = r.binding.list_editor().expect("made again");
+        assert!(editor.window().is_visible());
+        // The window's X: the same.
+        editor
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+        drop(editor);
+        settle();
+        assert!(r.binding.list_editor().is_none(), "the X lets go of it");
+    });
+}
+
+#[test]
+fn a_closed_tag_manager_is_dropped_and_made_again_on_the_next_open() {
+    on_ui_thread(|| {
+        let r = rig_with_tags();
+        r.ui.invoke_manage_tags_requested();
+        let manager = r.binding.tag_manager().expect("tag manager");
+        let weak = manager.as_weak();
+        manager.invoke_close_requested();
+        drop(manager);
+        settle();
+        assert!(r.binding.tag_manager().is_none());
+        assert!(weak.upgrade().is_none(), "the window itself is gone");
+        r.ui.invoke_manage_tags_requested();
+        let manager = r.binding.tag_manager().expect("made again");
+        assert!(manager.window().is_visible());
+        assert_eq!(manager.get_tags().row_count(), 2, "and filled");
+    });
+}
+
+#[test]
+fn a_finished_welcome_tour_is_dropped_and_made_again_on_the_next_run() {
+    on_ui_thread(|| {
+        let r = rig();
+        let tour = OnboardingUi::new(&r.ctl, Rc::new(NoHost));
+        r.ui.invoke_command_requested(Command::Tour.id());
+        let window = tour.window().expect("created");
+        let weak = window.as_weak();
+        window.invoke_skip_requested();
+        assert!(r.ctl.borrow().tour_step().is_none(), "Skip ends the tour");
+        drop(window);
+        settle();
+        assert!(tour.window().is_none(), "the ended tour lets go of it");
+        assert!(weak.upgrade().is_none(), "the window itself is gone");
+
+        r.ui.invoke_command_requested(Command::Tour.id());
+        let window = tour.window().expect("made again");
+        assert!(window.window().is_visible());
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+        drop(window);
+        settle();
+        assert!(tour.window().is_none(), "closing it lets go of it too");
+    });
+}
+
+/// The Tags heading's + opens the tag manager ready to type the new tag's name; colour and
+/// nesting are set on its row there (boards-manage item 2).
+#[test]
+fn the_tags_plus_opens_the_tag_manager_on_its_new_tag_field() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_new_tag_requested();
+        let manager = r.binding.tag_manager().expect("tag manager");
+        assert!(manager.window().is_visible());
+        assert!(
+            manager.get_new_focused(),
+            "the New tag field has the keyboard"
+        );
+    });
+}
+
 #[test]
 fn the_tags_gear_opens_the_tag_manager_with_the_tags_and_counts() {
     on_ui_thread(|| {
@@ -709,13 +808,16 @@ fn the_tags_gear_opens_the_tag_manager_with_the_tags_and_counts() {
             .collect();
         assert_eq!(names, tag_labels(&r));
 
-        // Closed with its X and opened again from the menu entry: the same window comes back.
+        // Closed with its X and opened again from the menu entry: a new window comes back (the
+        // closed one is let go of, M16).
         manager
             .window()
             .dispatch_event(slint::platform::WindowEvent::CloseRequested);
         assert!(!manager.window().is_visible());
         r.ui.invoke_manage_tags_requested();
-        assert!(manager.window().is_visible());
+        let again = r.binding.tag_manager().expect("tag manager");
+        assert!(again.window().is_visible());
+        assert!(!manager.window().is_visible(), "not the closed one");
     });
 }
 
@@ -901,7 +1003,7 @@ fn deleting_a_list_trashes_it_at_once_and_offers_undo() {
         assert_eq!(r.ui.get_lists().row_data(0).unwrap().count, 6);
         r.ui.invoke_list_delete_confirmed(0, true);
         assert_eq!(r.list_names(), ["Addresses", "Code"]);
-        assert_eq!(r.ui.get_count_all(), 5);
+        assert_eq!(r.ui.get_count_all(), 4);
         assert_eq!(
             r.ui.get_toast_text(),
             "Deleted list \u{201c}Email replies\u{201d}"
@@ -909,7 +1011,7 @@ fn deleting_a_list_trashes_it_at_once_and_offers_undo() {
         assert_eq!(r.ui.get_toast_undo_label(), "Undo");
         r.ui.invoke_toast_undo();
         assert_eq!(r.list_names(), ["Email replies", "Addresses", "Code"]);
-        assert_eq!(r.ui.get_count_all(), 11);
+        assert_eq!(r.ui.get_count_all(), 10);
     });
 }
 
@@ -946,12 +1048,15 @@ fn the_board_menu_lists_boards_and_actions_and_switches_boards() {
             [
                 "Work",
                 "Personal",
+                "All boards",
                 "",
                 "New board\u{2026}",
                 "Manage boards\u{2026}"
             ]
         );
-        assert!(r.ui.get_board_menu_entries().row_data(2).unwrap().separator);
+        assert!(r.ui.get_board_menu_entries().row_data(3).unwrap().separator);
+        assert!(r.ui.get_board_menu_entries().row_data(0).unwrap().checked);
+        assert!(!r.ui.get_board_menu_entries().row_data(1).unwrap().checked);
         r.ui.invoke_board_menu_activated(1);
         assert!(!r.ui.get_board_menu_open());
         assert_eq!(r.ui.get_board_name(), "Personal");
@@ -959,6 +1064,14 @@ fn the_board_menu_lists_boards_and_actions_and_switches_boards() {
         r.ui.invoke_board_menu_requested();
         r.ui.invoke_board_menu_dismissed();
         assert!(!r.ui.get_board_menu_open());
+        // Blind-1 H9: "All boards" names itself on the board button and ticks its row.
+        r.ui.invoke_board_menu_requested();
+        r.ui.invoke_board_menu_activated(2);
+        assert_eq!(r.ui.get_board_name(), "All boards");
+        assert_eq!(r.list_names().len(), 4);
+        r.ui.invoke_board_menu_requested();
+        assert!(r.ui.get_board_menu_entries().row_data(2).unwrap().checked);
+        assert!(!r.ui.get_board_menu_entries().row_data(1).unwrap().checked);
     });
 }
 
@@ -967,7 +1080,7 @@ fn new_board_and_manage_boards_open_their_windows_and_delete_is_in_the_manager()
     on_ui_thread(|| {
         let r = rig();
         r.ui.invoke_board_menu_requested();
-        r.ui.invoke_board_menu_activated(3);
+        r.ui.invoke_board_menu_activated(4);
         let editor = r.binding.board_editor().expect("board editor");
         assert!(editor.window().is_visible());
         assert!(editor.get_is_new());
@@ -978,7 +1091,7 @@ fn new_board_and_manage_boards_open_their_windows_and_delete_is_in_the_manager()
         assert_eq!(r.ctl.borrow().store().boards().unwrap().len(), 3);
 
         r.ui.invoke_board_menu_requested();
-        r.ui.invoke_board_menu_activated(5);
+        r.ui.invoke_board_menu_activated(6);
         assert!(r.ctl.borrow_mut().main_screen().board_rows.is_some());
 
         // Delete from the manager: no longer needs to be open; Undo brings it back.
@@ -1191,6 +1304,39 @@ fn a_palette_id_runs_the_command_it_names() {
         assert!(
             r.binding.list_editor().is_some(),
             "New list opens the list editor"
+        );
+    });
+}
+
+/// Blind-1 L17: Help says the palette holds every action; moving, tagging and the board and tag
+/// managers were missing.
+#[test]
+fn the_palette_moves_and_tags_the_row_and_opens_the_board_and_tag_managers() {
+    on_ui_thread(|| {
+        let r = rig();
+        let a = r.row("Out of office");
+        r.ui.invoke_select_requested(a, SelectMode::Replace);
+        r.ui.invoke_command_requested(Command::MoveItem.id());
+        assert!(r.ui.get_menu_open(), "the list chooser opens");
+        r.ui.invoke_move_chosen(2); // Code
+        assert_eq!(r.ui.get_toast_text(), "Moved 1 item to Code");
+
+        let b = r.row("Meeting follow-up");
+        r.ui.invoke_select_requested(b, SelectMode::Replace);
+        r.ui.invoke_command_requested(Command::TagItem.id());
+        assert!(r.ui.get_menu_open(), "the tag chooser opens");
+
+        r.ui.invoke_command_requested(Command::ManageTags.id());
+        assert!(
+            r.binding
+                .tag_manager()
+                .is_some_and(|m| m.window().is_visible()),
+            "Manage tags opens the tag manager"
+        );
+        r.ui.invoke_command_requested(Command::ManageBoards.id());
+        assert!(
+            r.ctl.borrow_mut().main_screen().board_rows.is_some(),
+            "Manage boards opens the board manager"
         );
     });
 }

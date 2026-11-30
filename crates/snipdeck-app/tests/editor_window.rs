@@ -240,6 +240,37 @@ fn save(ed: &ItemEditor) {
 // ---- Opening -----------------------------------------------------------------------------------
 
 #[test]
+fn a_closed_editor_is_dropped_and_made_again_on_the_next_open() {
+    // Blind test 1, M16: a hidden Slint window keeps its accessibility tree, so the closed
+    // editor is let go of rather than kept hidden.
+    on_ui_thread(|| {
+        let r = rig();
+        menu(&r, "New item");
+        let ed = r.ed();
+        let weak = ed.as_weak();
+        // The title has the focus.
+        type_text(ed.window(), "Sign-off");
+        ed.set_content("Kind regards,".into());
+        ed.invoke_edited();
+        save(&ed);
+        assert!(!ed.window().is_visible(), "saved and closed");
+        drop(ed);
+        slint::platform::update_timers_and_animations();
+        assert!(r.editor.window().is_none(), "Save lets go of it");
+        assert!(weak.upgrade().is_none(), "the window itself is gone");
+
+        menu(&r, "New item");
+        let ed = r.ed();
+        assert_eq!(ed.get_item_title(), "", "a fresh form");
+        ed.window()
+            .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+        drop(ed);
+        slint::platform::update_timers_and_animations();
+        assert!(r.editor.window().is_none(), "the X lets go of it");
+    });
+}
+
+#[test]
 fn new_snippet_in_the_kebab_opens_an_empty_editor_that_saves_text_from_the_keyboard() {
     on_ui_thread(|| {
         let r = rig();
@@ -611,6 +642,21 @@ fn ctrl_enter_saves_a_template_after_picking_the_kind_and_clicking_the_uuid_chip
             &find(&ed, "Template", AccessibleRole::RadioButton),
         );
         type_text(ed.window(), "Ticket ");
+        // The chip list is long: a person scrolls the form down to the chip (the wheel over the form).
+        for _ in 0..40 {
+            if ElementHandle::find_by_accessible_label(&ed, "Insert {uuid}")
+                .any(|e| e.accessible_role() == Some(AccessibleRole::Button))
+            {
+                break;
+            }
+            ed.window()
+                .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+                    position: slint::LogicalPosition::new(160.0, 200.0),
+                    delta_x: 0.0,
+                    delta_y: -120.0,
+                });
+            settle();
+        }
         click(
             ed.window(),
             &find(&ed, "Insert {uuid}", AccessibleRole::Button),

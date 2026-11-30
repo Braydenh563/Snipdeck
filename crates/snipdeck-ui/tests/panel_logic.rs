@@ -112,7 +112,9 @@ fn start() -> (PanelWindow, Log) {
     hook!(on_quick_add_requested, |t, k, s| format!(
         "quick-add:{t}:{k}:{s}"
     ));
-    hook!(on_quick_add_full, |t| format!("quick-add-full:{t}"));
+    hook!(on_quick_add_full, |t, k, s| format!(
+        "quick-add-full:{t}:{k}:{s}"
+    ));
     ui.on_detect_kind(|t| i32::from(t.starts_with("http")));
     hook!(on_settings_requested, || "settings".to_string());
     hook!(on_toast_hover_changed, |h| format!("hover:{h}"));
@@ -1022,6 +1024,19 @@ ui_tests! {
         assert_eq!(take(&log), ["tab:2"]);
         chord(ui.window(), &[Key::Control, Key::Shift], &key(Key::Tab));
         assert_eq!(ui.get_current_tab(), 1);
+    }
+
+    fn a_half_typed_quick_add_box_survives_a_click_on_another_list_tab() {
+        let (ui, _log) = start();
+        ui.set_add_list_name("Work".into());
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        type_text(ui.window(), "keep me");
+        find(&ui, "Code", AccessibleRole::Tab).invoke_accessible_default_action();
+        ui.set_add_list_name("Snippets".into());
+        settle();
+        let field = find(&ui, "New item", AccessibleRole::TextInput);
+        assert_eq!(field.accessible_value().as_deref().unwrap_or(""), "keep me", "the draft is still there");
     }
 
     fn clicking_a_tab_selects_it() {
@@ -2942,6 +2957,41 @@ ui_tests! {
         assert_eq!(ui.get_tooltip_shown(), "", "it stays closed while the pointer rests there");
         press(ui.window(), &key(Key::Escape));
         assert_eq!(take(&log), ["close"], "with no tip, Esc hides the Panel as before");
+    }
+
+    // Blind test 1, H1: a toggle's tooltip text changes on its click ("Keep Panel open" -> ": on"); it must still go
+    // once the pointer leaves, so it never sits over the list tabs and takes their clicks.
+    fn a_clicked_toggle_closes_its_tooltip_and_it_does_not_return_after_the_pointer_leaves() {
+        let (ui, log) = start();
+        let pin = find(&ui, "Keep Panel open", AccessibleRole::Button);
+        move_to(&ui, centre(&pin));
+        wait(600);
+        assert!(!ui.get_tooltip_shown().is_empty(), "the pin's tip is up after a rest");
+        press_at(&ui, centre(&pin));
+        settle();
+        assert_eq!(ui.get_tooltip_shown(), "", "a click closes the tip at once");
+        move_to(&ui, away(&ui));
+        wait(2000);
+        assert_eq!(ui.get_tooltip_shown(), "", "and it does not come back once the pointer has left");
+        // The next control's tip still works.
+        take(&log);
+        let kebab = find(&ui, "More", AccessibleRole::Button);
+        move_to(&ui, centre(&kebab));
+        wait(600);
+        assert_eq!(ui.get_tooltip_shown(), "More");
+    }
+
+    fn a_click_on_any_header_button_closes_the_tooltip() {
+        let (ui, _log) = start();
+        let search = find(&ui, "Search (Ctrl+F)", AccessibleRole::Button);
+        move_to(&ui, centre(&search));
+        wait(600);
+        assert_eq!(ui.get_tooltip_shown(), "Search (Ctrl+F)");
+        press_at(&ui, centre(&search));
+        settle();
+        assert_eq!(ui.get_tooltip_shown(), "", "the search field opens without a tip over it");
+        wait(2000);
+        assert_eq!(ui.get_tooltip_shown(), "");
     }
 
     fn a_menu_opening_hides_the_tooltip_and_it_stays_hidden_after() {

@@ -169,6 +169,9 @@ msgstr "実寸"
 msgid "Add"
 msgstr "追加"
 
+msgid "Add (Enter)"
+msgstr "追加 (Enter)"
+
 msgid "Add Ctrl, Alt or Win to this key."
 msgstr "このキーに Ctrl、Alt、Win のいずれかを加えてください。"
 
@@ -231,6 +234,9 @@ msgstr "トリガーの最初の 2 文字を入力すると、テキストカー
 
 msgid "All"
 msgstr "すべて"
+
+msgid "All boards"
+msgstr "すべてのボード"
 
 msgid "All global shortcuts are set."
 msgstr "すべてのグローバルショートカットが設定されています。"
@@ -306,6 +312,9 @@ msgstr "別のアプリが {} を使用しています。それらはマウス�
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "別のバックアップまたはエクスポートがまだ実行中です。完了してからもう一度お試しください。"
+
+msgid "Another board already has this name."
+msgstr "別のボードがすでにこの名前を使っています。"
 
 msgid "Another item already uses this trigger."
 msgstr "このトリガーは別のスニペットですでに使われています。"
@@ -704,9 +713,6 @@ msgstr "コマンド"
 msgid "Commands (Ctrl+K)"
 msgstr "コマンド (Ctrl+K)"
 
-msgid "Commands (every action)"
-msgstr "コマンド（すべての操作）"
-
 msgid "Commands in the Main window"
 msgstr "メインウィンドウのコマンド"
 
@@ -1009,9 +1015,6 @@ msgstr "ライブラリに書き込めませんでした。ディスクに空き
 
 msgid "Crash reports"
 msgstr "クラッシュレポート"
-
-msgid "Create (Enter)"
-msgstr "作成 (Enter)"
 
 msgid "Create “{}”"
 msgstr "「{}」を作成"
@@ -2130,6 +2133,9 @@ msgstr "パネルを移動（矢印キー）"
 msgid "Move selected item to Trash"
 msgstr "選択したスニペットをごみ箱へ移動"
 
+msgid "Move selected item to a list…"
+msgstr "選択したスニペットをリストに移動…"
+
 msgid "Move the group down"
 msgstr "グループを下に移動"
 
@@ -2936,6 +2942,9 @@ msgstr "プレーンテキスト"
 msgid "Plus"
 msgstr "プラス"
 
+msgid "Press"
+msgstr "いつでも"
+
 msgid "Press Ctrl+K in Main to find any action by name."
 msgstr "メインウィンドウで Ctrl+K を押すと、名前で操作を探せます。"
 
@@ -3158,11 +3167,17 @@ msgstr "置換後"
 msgid "Required"
 msgstr "必須"
 
+msgid "Reset"
+msgstr "リセット"
+
 msgid "Reset Panel size and position"
 msgstr "パネルのサイズと位置をリセット"
 
 msgid "Reset size and position"
 msgstr "サイズと位置をリセット"
+
+msgid "Reset {}"
+msgstr "{}をリセット"
 
 msgid "Resize panel"
 msgstr "パネルのサイズ変更"
@@ -3798,6 +3813,9 @@ msgstr "タグの色"
 msgid "Tag removed from {} item"
 msgid_plural "Tag removed from {} items"
 msgstr[0] "{} 件のスニペットからタグを外しました"
+
+msgid "Tag selected item…"
+msgstr "選択したスニペットにタグを付ける…"
 
 msgid "Tag: {}"
 msgstr "タグ：{}"
@@ -4651,27 +4669,6 @@ msgstr "設定ファイルが壊れていました。Snipdeck は読み取れた
 msgid "Your shortcuts"
 msgstr "ショートカット設定"
 
-msgid "`d` for days"
-msgstr "`d` は日"
-
-msgid "`h` for hours"
-msgstr "`h` は時間"
-
-msgid "`min` for minutes"
-msgstr "`min` は分"
-
-msgid "`mo` for months"
-msgstr "`mo` は月"
-
-msgid "`mo` for months or `min` for minutes"
-msgstr "`mo` は月、`min` は分"
-
-msgid "`w` for weeks"
-msgstr "`w` は週"
-
-msgid "`y` for years"
-msgstr "`y` は年"
-
 msgid "a calculation uses {}, which is not a {} of this template"
 msgstr "計算式で使われている {} は、このテンプレートの {} ではありません"
 
@@ -4721,6 +4718,9 @@ msgid "and {} more"
 msgid_plural "and {} more"
 msgstr[0] "ほか {} 件"
 
+msgid "anytime"
+msgstr "を押す"
+
 msgid "appearance colour bright day"
 msgstr "外観 色 明るい 昼"
 
@@ -4738,6 +4738,9 @@ msgstr "バックアップ コピー 保存 安全"
 
 msgid "board change"
 msgstr "ボードの変更"
+
+msgid "boards rename delete reorder workspaces"
+msgstr "ボード 名前変更 削除 並べ替え ワークスペース"
 
 msgid "bring back undelete trash recover"
 msgstr "復元 戻す ごみ箱 復旧"
@@ -5022,6 +5025,9 @@ msgstr "秒"
 msgid "save file download copy out"
 msgstr "保存 ファイル ダウンロード 書き出し"
 
+msgid "send transfer relocate other list"
+msgstr "送る 転送 移す 別のリスト"
+
 msgid "slug-like-this"
 msgstr "スラッグ（slug-like-this）"
 
@@ -5042,6 +5048,12 @@ msgstr "タグの変更"
 
 msgid "tag: {}"
 msgstr "タグ：{}"
+
+msgid "tags label labels categorise categorize"
+msgstr "タグ ラベル 分類"
+
+msgid "tags labels rename delete merge"
+msgstr "タグ ラベル 名前変更 削除 統合"
 
 msgid "the choice option {} is listed twice"
 msgstr "選択肢 {} が 2 回書かれています"
@@ -5422,6 +5434,27 @@ msgstr "{}：{} は、1 つのスニペットにトリガーは 1 つだけな�
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}：{} は区切り文字の後で動作するもので、Snipdeck のトリガーは区切りを待たないため、トリガーとして残しませんでした。"
+
+msgid "“d” for days"
+msgstr "“d” は日"
+
+msgid "“h” for hours"
+msgstr "“h” は時間"
+
+msgid "“min” for minutes"
+msgstr "“min” は分"
+
+msgid "“mo” for months"
+msgstr "“mo” は月"
+
+msgid "“mo” for months or “min” for minutes"
+msgstr "“mo” は月、“min” は分"
+
+msgid "“w” for weeks"
+msgstr "“w” は週"
+
+msgid "“y” for years"
+msgstr "“y” は年"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}、正確な色名ではありません。何もコピーしませんでした。「名前」行をクリックすると {} に切り替わります。"
