@@ -19,6 +19,8 @@ use crate::{Error, Result};
 const DB_FILE: &str = "snipdeck.db";
 /// The single-writer lock file inside the data folder.
 const LOCK_FILE: &str = "snipdeck.lock";
+/// The file holding the library id (see [`Store::library_id`]).
+const LIBRARY_ID_FILE: &str = "library.id";
 /// The blob folder inside the data folder.
 const BLOB_DIR: &str = "blobs";
 
@@ -437,6 +439,30 @@ impl Store {
     #[must_use]
     pub fn folder_lock(&self) -> Option<&FolderLock> {
         self.lock.as_ref()
+    }
+
+    /// The id of this library: 16 hex digits, made once and kept in `library.id` beside the
+    /// database, so it travels with the folder. It tells the backups of one library from those
+    /// of another that shares the backup folder. `None` for an in-memory store, or when the file
+    /// can be neither read nor written (backups then carry no id).
+    #[must_use]
+    pub fn library_id(&self) -> Option<String> {
+        let path = self.lock.as_ref()?.folder().join(LIBRARY_ID_FILE);
+        if let Ok(text) = fs::read_to_string(&path) {
+            let id = text.trim();
+            if id.len() == 16 && id.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return Some(id.to_ascii_lowercase());
+            }
+        }
+        let mut bytes = [0_u8; 8];
+        getrandom::fill(&mut bytes).ok()?;
+        let id = bytes.iter().fold(String::new(), |mut acc, b| {
+            use std::fmt::Write as _;
+            let _ = write!(acc, "{b:02x}");
+            acc
+        });
+        fs::write(&path, &id).ok()?;
+        Some(id)
     }
 
     /// An empty store that lives only in memory, blobs included: for tests and previews.

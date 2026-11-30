@@ -1996,8 +1996,16 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                 .iter()
                 .map(|e| wording::symbol_menu_entry(window, e));
             window.set_item_menu_entries(model(entries));
+            window.set_item_menu_label(SharedString::new());
             window.set_item_menu_open(true);
         } else if let Some(choose) = &view.choose_menu {
+            // The second level is named after the row that opened it (blind test 1 H10), not "Item actions" again.
+            let parent = choose_menu_parent(choose).map_or_else(SharedString::new, |entry| {
+                wording::item_menu_label(window, entry)
+                    .trim_end_matches(['…', '.'])
+                    .into()
+            });
+            window.set_item_menu_label(parent);
             // The second level (Move to… / Colour): one row per list or colour, checked when every
             // target already has it.
             let entries = choose.entries.iter().map(|e| ui::MenuEntry {
@@ -2040,6 +2048,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                 ..Default::default()
             });
             window.set_item_menu_entries(model(entries));
+            window.set_item_menu_label(SharedString::new());
             window.set_item_menu_open(view.item_menu.is_some());
         }
     }
@@ -2434,6 +2443,16 @@ pub(crate) fn thumbs_built() -> usize {
     THUMBS_BUILT.with(std::cell::Cell::get)
 }
 
+/// The item menu row whose second level `choose` is: what its rows are names it.
+fn choose_menu_parent(choose: &crate::controller::ChooseMenu) -> Option<ItemMenuEntry> {
+    use crate::controller::ChooseLabel;
+    match &choose.entries.first()?.label {
+        ChooseLabel::List(_) => Some(ItemMenuEntry::MoveTo),
+        ChooseLabel::Colour(_) => Some(ItemMenuEntry::Colour),
+        ChooseLabel::Transform(_) | ChooseLabel::ColourFormat(..) => Some(ItemMenuEntry::PasteAs),
+    }
+}
+
 /// The window's kind for an item: a sensitive item is its own kind whatever it holds.
 pub(crate) fn item_kind_of(kind: ItemKind, sensitive: bool) -> ui::ItemKind {
     if sensitive {
@@ -2474,6 +2493,38 @@ impl Payload {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_panel_menu_shows_the_settings_shortcut() {
+        // Blind test 1, L10: Ctrl+, works in the Panel; its menu row now says so.
+        assert_eq!(
+            wording::app_menu_shortcut(crate::controller::AppMenuEntry::Settings),
+            "Ctrl+,"
+        );
+    }
+
+    #[test]
+    fn a_second_level_item_menu_is_named_after_the_row_that_opened_it() {
+        use crate::controller::{ChooseEntry, ChooseLabel, ChooseMenu, ItemMenuEntry};
+        let menu = |label| ChooseMenu {
+            entries: vec![ChooseEntry {
+                label,
+                checked: false,
+            }],
+        };
+        assert_eq!(
+            super::choose_menu_parent(&menu(ChooseLabel::List("Work".into()))),
+            Some(ItemMenuEntry::MoveTo)
+        );
+        assert_eq!(
+            super::choose_menu_parent(&menu(ChooseLabel::Colour(None))),
+            Some(ItemMenuEntry::Colour)
+        );
+        assert_eq!(
+            super::choose_menu_parent(&ChooseMenu { entries: vec![] }),
+            None
+        );
+    }
+
     #[test]
     fn a_toast_tick_runs_the_toast_redraw_or_else_the_full_one() {
         use std::{cell::Cell, rc::Rc};

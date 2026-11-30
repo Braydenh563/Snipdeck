@@ -827,3 +827,31 @@ fn tabbing_to_a_group_button_off_the_strip_scrolls_it_into_view() {
     let right = e.absolute_position().x + e.size().width;
     assert!(right <= 280.0 + 0.5, "the button ends at {right}, past the window");
 }
+
+#[test]
+fn a_header_without_a_link_has_no_button_and_the_preview_is_named() {
+    let s = open(320, false, 0, emoji_rows);
+    render(&s);
+    let empty_buttons = ElementQuery::from_root(&s.h.component)
+        .match_accessible_role(i_slint_backend_testing::AccessibleRole::Button)
+        .find_all()
+        .into_iter()
+        .filter(|b| b.accessible_label().unwrap_or_default().is_empty())
+        .count();
+    assert_eq!(
+        empty_buttons, 0,
+        "a header with no link offers no unnamed button"
+    );
+    let preview: Vec<_> = i_slint_backend_testing::ElementHandle::find_by_accessible_label(
+        &s.h.component,
+        "Selected symbol",
+    )
+    .collect();
+    assert_eq!(preview.len(), 1, "the preview strip is named");
+    let first = s.h.component.get_symbol_selected_cell();
+    assert_eq!(
+        preview[0].accessible_description().unwrap_or_default(),
+        first.label,
+        "the preview says which symbol it shows"
+    );
+}
