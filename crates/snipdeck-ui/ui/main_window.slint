@@ -3153,7 +3153,6 @@ export component MainWindow inherits Window {
                     }
 
                     if root.rows.length == 0 && !root.recent-shown: EmptyState {
-                        quiet: true;
                         x: root.pad;
                         width: parent.width - 2 * root.pad;
                         height: parent.height;
@@ -3176,19 +3175,17 @@ export component MainWindow inherits Window {
                             : root.in-trash ? @tr("Deleted items stay here for {} days before they are removed.", root.trash-days)
                             : root.section == MainSection.list ? @tr("Add an item, or move items here from another list.")
                             : @tr("Tag an item to see it here.");
-                        action-keys: !root.searching && root.label-filter < 0 && root.section == MainSection.list ? ["Ctrl", "N"] : [];
-                        action-keys-label: @tr("Control N");
-                        secondary-keys: !root.searching && root.label-filter < 0 && root.section == MainSection.all ? ["Ctrl", "N"] : [];
-                        secondary-keys-label: @tr("Control N");
+                        hint-keys: !root.searching && root.label-filter < 0 && (root.section == MainSection.all || root.section == MainSection.list) ? ["Ctrl", "N"] : [];
+                        hint-label: @tr("Control N");
                         action-text: root.searching ? @tr("Clear search")
                             : root.label-filter >= 0 ? @tr("Clear filter")
-                            : root.section == MainSection.all ? @tr("Save from clipboard")
-                            : root.section == MainSection.list ? @tr("New item")
+                            : root.section == MainSection.all || root.section == MainSection.list ? @tr("New item")
                             : root.section == MainSection.recent && root.recent-locked ? @tr("Unlock")
                             : root.section == MainSection.recent && !root.recent-on ? @tr("Open Settings") : "";
-                        secondary-text: !root.searching && root.label-filter < 0 && root.section == MainSection.all ? @tr("New item") : "";
+                        action-add: !root.searching && root.label-filter < 0 && (root.section == MainSection.all || root.section == MainSection.list);
+                        secondary-text: !root.searching && root.label-filter < 0 && root.section == MainSection.all ? @tr("Save from clipboard") : "";
                         tertiary-text: !root.searching && root.label-filter < 0 && root.section == MainSection.all ? @tr("Import…") : "";
-                        secondary => { root.new-item-requested(); }
+                        secondary => { root.add-from-clipboard(); }
                         tertiary => { root.import-requested(); }
                         action => {
                             if (root.searching) {
@@ -3199,7 +3196,7 @@ export component MainWindow inherits Window {
                             } else if (root.label-filter >= 0) {
                                 root.label-filter-requested(-1);
                             } else if (root.section == MainSection.all) {
-                                root.add-from-clipboard();
+                                root.new-item-requested();
                             } else if (root.section == MainSection.recent && root.recent-locked) {
                                 root.recent-unlock-requested();
                             } else if (root.section == MainSection.recent) {
@@ -3259,8 +3256,11 @@ export component MainWindow inherits Window {
                         padding-left: root.pad;
                         padding-right: root.pad;
                         spacing: Space.s2;
+                        // The count gives way first (elides) when the bar is short of room; the buttons keep their labels.
                         Text {
                             horizontal-stretch: 0;
+                            min-width: 0px;
+                            overflow: elide;
                             text: @tr("{} selected", root.selected-count);
                             font-family: Fonts.sans;
                             font-size: Type.base;

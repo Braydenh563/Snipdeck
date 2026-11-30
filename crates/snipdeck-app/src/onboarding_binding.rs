@@ -67,6 +67,8 @@ struct TourCore<C: Clipboard, K, T> {
     shown_hotkeys: RefCell<Option<Vec<HotkeyRow>>>,
     /// The window has been drawn at least once.
     drawn: Cell<bool>,
+    /// Lets go of the window once the tour is over (set by [`OnboardingUi`], M16).
+    on_over: RefCell<Option<Rc<dyn Fn()>>>,
     /// Redraws this window (registered with `binding::register_redraw`).
     redraw: Rc<dyn Fn()>,
     /// A timer is waiting to write changed settings.
@@ -288,12 +290,16 @@ where
 
     // ---- Back, Next, Skip ------------------------------------------------------------------
 
-    /// Hides the window when the tour has ended (finished or skipped).
+    /// Hides the window when the tour has ended (finished or skipped), and lets go of it.
     fn hide_if_over(&self) {
         if self.controller.borrow().tour_step().is_none()
             && let Some(window) = self.window.upgrade()
         {
-            let _ = window.hide();
+            crate::closed_window::hide(&window);
+            let on_over = self.on_over.borrow().clone();
+            if let Some(on_over) = on_over {
+                on_over();
+            }
         }
     }
 
@@ -336,6 +342,7 @@ where
                 autostart_failed: RefCell::new(None),
                 shown_hotkeys: RefCell::new(None),
                 drawn: Cell::new(false),
+                on_over: RefCell::new(None),
                 redraw: Rc::new(move || {
                     if let Some(core) = weak.upgrade() {
                         core.sync();
@@ -436,6 +443,7 @@ impl OnboardingUi {
             Rc<RefCell<Option<(ui::OnboardingWindow, OnboardingBinding<C, K, T>)>>>;
         let slot: Slot<C, K, T> = Rc::default();
         let open = {
+            let slot_handle = Rc::clone(&slot);
             let slot = Rc::clone(&slot);
             let controller = Rc::clone(controller);
             Box::new(move || {
@@ -444,12 +452,28 @@ impl OnboardingUi {
                 let mut slot = slot.borrow_mut();
                 if slot.is_none() {
                     let window = create_window(ui::OnboardingWindow::new)?;
-                    crate::native_window::size_before_show(
-                        window.window(),
-                        (window.get_wanted_width(), window.get_wanted_height()),
-                    );
+                    // The wanted height is the content's at the window's current width: size it once for
+                    // the width, then again for the height at that width (blind test 1, M21: read at the
+                    // first width, the text wrapped more and the window opened half blank at 225 %).
+                    for _ in 0..2 {
+                        crate::native_window::size_before_show(
+                            window.window(),
+                            (window.get_wanted_width(), window.get_wanted_height()),
+                        );
+                    }
                     let binding =
                         Controller::bind_onboarding(&controller, &window, Rc::clone(&host));
+                    // A hidden window keeps its accessibility tree (M16): the ended tour lets
+                    // go of the window and its binding, and the next run makes them again.
+                    let weak = Rc::downgrade(&slot_handle);
+                    *binding.core.on_over.borrow_mut() = Some(Rc::new(move || {
+                        if let Some(slot) = weak.upgrade()
+                            && let Ok(mut slot) = slot.try_borrow_mut()
+                            && let Some(held) = slot.take()
+                        {
+                            crate::closed_window::drop_later(held);
+                        }
+                    }));
                     *slot = Some((window, binding));
                 }
                 let Some((window, binding)) = slot.as_ref() else {

@@ -86,7 +86,9 @@ component ListLabel inherits Rectangle {
         y: (parent.height - self.height) / 2;
         width: root.mark-size;
         height: root.mark-size;
-        background: root.mark;
+        // High contrast draws only system colours (blind test 1, M20): the mark is text colour, on a selected row
+        // highlight text.
+        background: SystemLook.high-contrast ? (root.selected ? Theme.text-secondary-on-selected : Theme.text-secondary) : root.mark;
     }
     Text {
         x: root.mark-size + Space.s1;
@@ -132,7 +134,9 @@ component RowAction inherits Rectangle {
         border-radius: Radius.md;
         background: touch.pressed ? Theme.bg-selected : root.hovered ? Theme.bg-overlay-hover : transparent;
         border-width: root.hovered || Theme.hc-border != transparent ? 1px : 0px;
-        border-color: root.hovered ? Theme.border-default : Theme.hc-border;
+        // On the selected row's highlight the outline takes the highlight-text colour (white on cyan is 1.44:1; blind
+        // test 1, H6).
+        border-color: root.hovered ? Theme.border-default : root.selected ? Theme.text-on-selected : Theme.hc-border;
         Icon {
             source: root.icon;
             size: root.glyph;
@@ -435,7 +439,11 @@ export component ItemCard inherits Rectangle {
         && root.row-w - root.qr-preview-reserve - min(root.wi-natural, root.wi-max) - root.label-gap >= root.min-title-w
         ? min(root.wi-natural, root.wi-max) : 0px;
     property <length> wi-reserve: root.wi-w > 0px ? root.wi-w + root.label-gap : 0px;
-    property <length> qr-h: max(56px, root.qr-band-y + root.qr-band-h) + (root.qr-where ? Space.s3 : 0px);
+    // The where line sits under the preview's text (`where-label`); the row ends 2px under it at any text size (blind test 1,
+    // M10: the 12px kept for it at 100 % let the line run 45px into the next row at 225 %).
+    property <length> qr-where-y: root.qr-band-y + (root.qr-band-h + Type.line-sm) / 2;
+    property <length> qr-h: max(max(56px, root.qr-band-y + root.qr-band-h) + (root.qr-where ? Space.s3 : 0px),
+        root.qr-where ? root.qr-where-y + Type.line-xs + Space.s0-5 : 0px);
     property <length> qc-h: root.qr-where ? max(52px, 2 * Space.s2 + root.title-h + Type.line-xs) : max(Space.s8 + Space.s1, root.title-h + 2 * Space.s2);
     property <length> qc-title-y: root.qr-where ? Space.s2 : (root.qc-h - root.title-h) / 2;
     property <length> qt-title-y: Space.s2 + Space.s6;
@@ -770,15 +778,6 @@ export component ItemCard inherits Rectangle {
             font-weight: Type.medium;
             wrap: no-wrap;
         }
-        if !root.tile && root.mark-text != "" && root.mark-before.character-count < 200: Rectangle {
-            x: root.content-x + root.lead-w + min(m-mark-before.preferred-width, root.title-w);
-            y: root.q-title-y;
-            width: max(0px, min(m-mark.preferred-width, root.title-w - m-mark-before.preferred-width));
-            height: root.title-h;
-            border-radius: Radius.xs;
-            background: Theme.search-mark;
-        }
-
         // Title.
         title-text := Text {
             x: root.qti ? root.qti-x : root.tile ? root.pad-x : root.content-x + root.lead-w;
@@ -798,14 +797,29 @@ export component ItemCard inherits Rectangle {
             overflow: elide;
         }
 
-        // The search match in the preview: a span behind it, like the title's.
-        if root.preview-marked && root.shown-preview != "" && (!root.compact || root.preview-w >= 48px) && (!root.tile || root.qt-prev-lines > 0): Rectangle {
-            x: root.preview-text-x + m-prev-before.preferred-width;
-            y: root.preview-text-y;
-            width: m-prev-match.preferred-width;
-            height: Type.line-sm;
+        // The search match in the title: a span over the title, the match drawn again on it in the mark's own text
+        // colour (high contrast: highlight text on highlight, never window text on it; blind test 1, H6).
+        if !root.tile && root.mark-text != "" && root.mark-before.character-count < 200: Rectangle {
+            x: root.content-x + root.lead-w + min(m-mark-before.preferred-width, root.title-w);
+            y: root.q-title-y;
+            width: max(0px, min(m-mark.preferred-width, root.title-w - m-mark-before.preferred-width));
+            height: root.title-h;
             border-radius: Radius.xs;
             background: Theme.search-mark;
+            clip: true;
+            Text {
+                x: 0px;
+                width: m-mark.preferred-width;
+                height: parent.height;
+                text: root.mark-text;
+                font-family: Fonts.sans;
+                font-size: Type.base;
+                font-weight: Type.medium;
+                color: Theme.search-mark-text;
+                vertical-alignment: center;
+                wrap: no-wrap;
+                accessible-role: none;
+            }
         }
 
         // Preview (secondary colour; mono for code, links and sensitive items).
@@ -824,16 +838,41 @@ export component ItemCard inherits Rectangle {
             overflow: elide;
         }
 
+        // The search match in the preview: a span over it with the match redrawn, like the title's.
+        if root.preview-marked && root.shown-preview != "" && (!root.compact || root.preview-w >= 48px) && (!root.tile || root.qt-prev-lines > 0): Rectangle {
+            x: root.preview-text-x + m-prev-before.preferred-width;
+            y: root.preview-text-y;
+            width: m-prev-match.preferred-width;
+            height: Type.line-sm;
+            border-radius: Radius.xs;
+            background: Theme.search-mark;
+            clip: true;
+            Text {
+                x: 0px;
+                width: m-prev-match.preferred-width;
+                height: parent.height;
+                text: root.preview-match;
+                font-family: root.mono-preview ? Fonts.mono : Fonts.sans;
+                font-size: Type.sm;
+                color: Theme.search-mark-text;
+                vertical-alignment: top;
+                wrap: no-wrap;
+                accessible-role: none;
+            }
+        }
+
         // List label (mixed views).
         where-label := ListLabel {
             selected: root.selected;
             name: root.list-name;
             mark: root.list-color;
             text-w: m-list.preferred-width;
-            max-w: root.wi ? root.wi-w : root.tile ? 0px : root.row-w;
+            // The row's buttons sit right of the preview band and reach down beside this line: it stops short of them
+            // as the preview does (blind test 1, L18).
+            max-w: root.wi ? root.wi-w : root.tile ? 0px : root.comfortable ? max(0px, root.row-w - root.qr-preview-reserve) : root.row-w;
             x: root.wi ? root.qr-right - root.qr-preview-reserve - self.width : root.content-x + root.lead-w;
             y: root.wi ? (parent.height - self.height) / 2
-                : root.comfortable ? root.qr-band-y + (root.qr-band-h + Type.line-sm) / 2
+                : root.comfortable ? root.qr-where-y
                 : root.qc-title-y + root.title-h;
         }
 
@@ -996,7 +1035,7 @@ export component ItemCard inherits Rectangle {
             border-radius: Radius.md;
             background: eye-touch.pressed ? Theme.bg-selected : root.eye-hover ? Theme.bg-overlay-hover : transparent;
             border-width: root.eye-hover || Theme.hc-border != transparent ? 1px : 0px;
-            border-color: root.eye-hover ? Theme.border-default : Theme.hc-border;
+            border-color: root.eye-hover ? Theme.border-default : root.selected ? Theme.text-on-selected : Theme.hc-border;
             eye-glyph := Icon {
                 source: root.shown ? Icons.eye-slash : Icons.eye;
                 size: Space.s4 * min(SystemLook.text-scale, 1.75);

@@ -2975,6 +2975,9 @@ msgstr "纯文本"
 msgid "Plus"
 msgstr "加号"
 
+msgid "Press"
+msgstr "随时按"
+
 msgid "Press Ctrl+K in Main to find any action by name."
 msgstr "在主窗口按 Ctrl+K，可按名称查找任何操作。"
 
@@ -3197,11 +3200,17 @@ msgstr "替换为"
 msgid "Required"
 msgstr "必填"
 
+msgid "Reset"
+msgstr "重置"
+
 msgid "Reset Panel size and position"
 msgstr "重置面板大小和位置"
 
 msgid "Reset size and position"
 msgstr "重置大小和位置"
+
+msgid "Reset {}"
+msgstr "重置{}"
 
 msgid "Resize panel"
 msgstr "调整面板大小"
@@ -4741,6 +4750,9 @@ msgstr "偏移由符号、数字和单位组成，例如 {} 或 {}"
 msgid "and {} more"
 msgid_plural "and {} more"
 msgstr[0] "以及另外 {} 项"
+
+msgid "anytime"
+msgstr "即可"
 
 msgid "appearance colour bright day"
 msgstr "外观 颜色 明亮 白天"

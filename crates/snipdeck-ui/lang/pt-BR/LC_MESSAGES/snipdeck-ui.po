@@ -2982,6 +2982,9 @@ msgstr "Texto simples"
 msgid "Plus"
 msgstr "Mais"
 
+msgid "Press"
+msgstr "Pressione"
+
 msgid "Press Ctrl+K in Main to find any action by name."
 msgstr "Pressione Ctrl+K na janela principal para achar qualquer ação pelo nome."
 
@@ -3204,11 +3207,17 @@ msgstr "Substituir por"
 msgid "Required"
 msgstr "Obrigatório"
 
+msgid "Reset"
+msgstr "Redefinir"
+
 msgid "Reset Panel size and position"
 msgstr "Redefinir tamanho e posição do painel"
 
 msgid "Reset size and position"
 msgstr "Redefinir tamanho e posição"
+
+msgid "Reset {}"
+msgstr "Redefinir {}"
 
 msgid "Resize panel"
 msgstr "Redimensionar painel"
@@ -4757,6 +4766,9 @@ msgid "and {} more"
 msgid_plural "and {} more"
 msgstr[0] "e mais {}"
 msgstr[1] "e mais {}"
+
+msgid "anytime"
+msgstr "a qualquer momento"
 
 msgid "appearance colour bright day"
 msgstr "aparência cor claro dia"

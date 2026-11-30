@@ -8,6 +8,10 @@ export enum DeckEdgePosition { top, bottom }
 // Decorative: not in the accessibility tree.
 export component DeckEdge inherits Rectangle {
     in property <DeckEdgePosition> position: DeckEdgePosition.bottom;
+    // What the band is filled with behind the edges. A host that draws the edges over its list (the Panel) passes its
+    // background, so the cut-off row under the band does not show between the edges (blind test 1, L1).
+    in property <color> backdrop: transparent;
+    background: root.backdrop;
 
     property <bool> at-bottom: root.position == DeckEdgePosition.bottom;
     property <length> edge-h: Space.s1;

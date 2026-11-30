@@ -93,13 +93,13 @@ fn dialog_destructive_dark() {
 
 #[test]
 fn empty_states_light() {
-    let h = Harness::new(EmptyStateGallery::new, 700, 460);
+    let h = Harness::new(EmptyStateGallery::new, 1100, 440);
     assert_golden("empty-light", &h.render());
 }
 
 #[test]
 fn empty_states_dark() {
-    let h = Harness::new(EmptyStateGallery::new, 700, 460);
+    let h = Harness::new(EmptyStateGallery::new, 1100, 440);
     h.component.set_dark(true);
     assert_golden("empty-dark", &h.render());
 }

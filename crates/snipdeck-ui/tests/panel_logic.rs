@@ -2959,6 +2959,41 @@ ui_tests! {
         assert_eq!(take(&log), ["close"], "with no tip, Esc hides the Panel as before");
     }
 
+    // Blind test 1, H1: a toggle's tooltip text changes on its click ("Keep Panel open" -> ": on"); it must still go
+    // once the pointer leaves, so it never sits over the list tabs and takes their clicks.
+    fn a_clicked_toggle_closes_its_tooltip_and_it_does_not_return_after_the_pointer_leaves() {
+        let (ui, log) = start();
+        let pin = find(&ui, "Keep Panel open", AccessibleRole::Button);
+        move_to(&ui, centre(&pin));
+        wait(600);
+        assert!(!ui.get_tooltip_shown().is_empty(), "the pin's tip is up after a rest");
+        press_at(&ui, centre(&pin));
+        settle();
+        assert_eq!(ui.get_tooltip_shown(), "", "a click closes the tip at once");
+        move_to(&ui, away(&ui));
+        wait(2000);
+        assert_eq!(ui.get_tooltip_shown(), "", "and it does not come back once the pointer has left");
+        // The next control's tip still works.
+        take(&log);
+        let kebab = find(&ui, "More", AccessibleRole::Button);
+        move_to(&ui, centre(&kebab));
+        wait(600);
+        assert_eq!(ui.get_tooltip_shown(), "More");
+    }
+
+    fn a_click_on_any_header_button_closes_the_tooltip() {
+        let (ui, _log) = start();
+        let search = find(&ui, "Search (Ctrl+F)", AccessibleRole::Button);
+        move_to(&ui, centre(&search));
+        wait(600);
+        assert_eq!(ui.get_tooltip_shown(), "Search (Ctrl+F)");
+        press_at(&ui, centre(&search));
+        settle();
+        assert_eq!(ui.get_tooltip_shown(), "", "the search field opens without a tip over it");
+        wait(2000);
+        assert_eq!(ui.get_tooltip_shown(), "");
+    }
+
     fn a_menu_opening_hides_the_tooltip_and_it_stays_hidden_after() {
         let (ui, _log) = start();
         move_to(&ui, centre(&find(&ui, "More", AccessibleRole::Button)));

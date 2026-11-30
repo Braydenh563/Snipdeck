@@ -101,6 +101,18 @@ export component SidebarItem inherits Rectangle {
         }
     }
 
+    // The selected row's bar: 3px of accent on the left edge. The selected fill alone is 1.02:1 against the light
+    // sidebar (blind test 1, M22); the bar is the accent text colour, >= 3:1 on it. Inside the row's own rounded box.
+    if root.selected: selected-bar := Rectangle {
+        x: root.rail ? 2px : 0px;
+        y: Space.s1 + Space.s0-5;
+        width: 3px;
+        height: max(0px, parent.height - 2 * (Space.s1 + Space.s0-5));
+        border-radius: 1.5px;
+        background: Theme.accent-on-selected;
+        accessible-role: none;
+    }
+
     // 2px ring, keyboard focus only. Drawn inside the row, not offset outside it (DESIGN.md §2's
     // default): rows sit 2px apart, so an outside ring ran under the next row and its hover fill
     // covered it.

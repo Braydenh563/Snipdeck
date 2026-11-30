@@ -304,8 +304,10 @@ export component TemplateFillWindow inherits Window {
                     color: Theme.text-secondary;
                 }
                 Rectangle {
-                    // At most eight lines; the host's preview is plain text and longer ones are clipped.
-                    height: min(preview-text.preferred-height, 8 * Type.line-base) + 2 * Space.s2;
+                    // At most eight lines; the host's preview is plain text and longer ones are clipped. In a window cut
+                    // to a short work area it gives up room down to two lines, so the buttons stay inside (blind test 1, M3).
+                    min-height: min(preview-text.preferred-height, 2 * Type.line-base) + 2 * Space.s2;
+                    preferred-height: min(preview-text.preferred-height, 8 * Type.line-base) + 2 * Space.s2;
                     background: Theme.bg-sunken;
                     border-radius: Radius.md;
                     border-width: 1px;

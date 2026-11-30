@@ -1,4 +1,4 @@
-import { Theme, Space, Radius, Motion } from "../theme.slint";
+import { Theme, Space, Radius, Motion, SystemLook } from "../theme.slint";
 
 // A thin vertical scrollbar laid over the right edge of a scrollable surface (a ListView or a Flickable), in the
 // Windows 11 overlay style: under the pointer a 3px thumb grows to 6px inside a faint 14px well, with a 24px hit
@@ -61,7 +61,7 @@ export component OverlayScrollbar inherits Rectangle {
         width: root.active ? 6px : 3px;
         height: root.thumb-h;
         border-radius: self.width / 2;
-        background: root.dragging ? Theme.text-primary : touch.has-hover ? Theme.text-secondary : Theme.text-tertiary;
+        background: root.dragging ? Theme.text-primary : touch.has-hover || SystemLook.high-contrast ? Theme.text-secondary : Theme.text-tertiary;
         animate width { duration: Motion.quick; easing: Motion.out; }
         animate background { duration: Motion.fade; }
     }

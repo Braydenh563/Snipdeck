@@ -133,7 +133,9 @@ export component PinnedStrip inherits Rectangle {
     // What the chips share: the width less both paddings, the gaps between neighbours and the more button.
     property <length> chip-w: max(0px, (root.width - Space.s3 - (root.items.length > root.max-chips ? more.width + root.gap : 0px) - max(root.shown - 1, 0) * root.gap) / max(root.shown, 1));
 
-    height: Space.s8 + Space.s1;
+    // As tall as a chip (which follows the text size) and 4px of air: a fixed 36 cut the chips at 225 % (blind test 1, H5).
+    // The Panel works out the same height for its row count (`pins-h`).
+    height: max(Space.s8 + Space.s1, max(Space.s6 + Space.s1, Type.line-sm + Space.s3) + Space.s1);
 
     // Placed by hand, not in a layout: the chips' widths follow this strip's, and a layout would feed its height
     // back into the Panel's column.
@@ -165,7 +167,7 @@ export component PinnedStrip inherits Rectangle {
     more := Rectangle {
         visible: root.has-more;
         width: more-text.preferred-width + 2 * Space.s2;
-        height: Space.s6 + Space.s1;
+        height: max(Space.s6 + Space.s1, Type.line-sm + Space.s3);
         x: root.width - self.width - Space.s1;
         y: (root.height - self.height) / 2;
         border-radius: Radius.md;

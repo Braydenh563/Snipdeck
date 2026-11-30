@@ -423,49 +423,51 @@ export component DialogGallery inherits Window {
     }
 }
 
-// EmptyState: the four kinds.
+// EmptyState: the four kinds, side by side (the first has the whole action group and the hint line).
 export component EmptyStateGallery inherits Window {
     in property <bool> dark: false;
     in-out property <int> actions: 0;
+    in-out property <int> secondaries: 0;
 
-    width: 700px;
-    height: 460px;
+    width: 1100px;
+    height: 440px;
     background: Theme.bg-app;
     init => { Palette.dark = root.dark; }
     changed dark => { Palette.dark = root.dark; }
 
-    VerticalLayout {
+    HorizontalLayout {
         padding: Space.s4;
         spacing: Space.s4;
-        HorizontalLayout {
-            spacing: Space.s4;
-            EmptyState {
-                kind: EmptyStateKind.list;
-                heading: "No items yet";
-                body: "Copy something, then use Save from clipboard to keep it here.";
-                action-text: "Save from clipboard";
-                action => { root.actions += 1; }
-            }
-            EmptyState {
-                kind: EmptyStateKind.board;
-                heading: "No lists on this board";
-                body: "Lists keep related snippets together, one tab each.";
-                action-text: "Add a list";
-            }
+        EmptyState {
+            kind: EmptyStateKind.list;
+            heading: "No items yet";
+            body: "Copy something, then use Save from clipboard to keep it here.";
+            action-text: "New item";
+            action-add: true;
+            secondary-text: "Save from clipboard";
+            tertiary-text: "Import…";
+            hint-keys: ["Ctrl", "N"];
+            hint-label: "Control N";
+            action => { root.actions += 1; }
+            secondary => { root.secondaries += 1; }
         }
-        HorizontalLayout {
-            spacing: Space.s4;
-            EmptyState {
-                kind: EmptyStateKind.search;
-                heading: "Nothing found";
-                body: "No snippet matches “invoice”. Try a shorter word.";
-            }
-            EmptyState {
-                kind: EmptyStateKind.inbox;
-                heading: "Inbox is empty";
-                body: "Snippets you capture from other apps land here first.";
-                action-text: "Capture a snippet";
-            }
+        EmptyState {
+            kind: EmptyStateKind.board;
+            heading: "No lists on this board";
+            body: "Lists keep related snippets together, one tab each.";
+            action-text: "Add a list";
+            action-add: true;
+        }
+        EmptyState {
+            kind: EmptyStateKind.search;
+            heading: "Nothing found";
+            body: "No snippet matches “invoice”. Try a shorter word.";
+        }
+        EmptyState {
+            kind: EmptyStateKind.inbox;
+            heading: "Inbox is empty";
+            body: "Snippets you capture from other apps land here first.";
+            action-text: "Capture a snippet";
         }
     }
 }

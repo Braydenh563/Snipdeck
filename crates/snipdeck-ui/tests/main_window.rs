@@ -1117,3 +1117,84 @@ fn main_window_with_the_detail_pane() {
     h.component.set_detail(empty);
     assert_golden("main-detail-empty-dark", &render(&h));
 }
+
+/// Blind test 1, L5: the bulk bar's Tag and Move to list popups opened 170px above their button. Each popup opens
+/// right against the button that opened it (within the dropdown gap), with no tags, a few, or many.
+#[test]
+fn bulk_bar_popups_open_against_their_button() {
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+    let entry = |label: &str| snipdeck_ui::ChoiceEntry {
+        label: label.into(),
+        ..Default::default()
+    };
+    let one = |h: &Harness<MainWindow>, label: &str, role: AccessibleRole| -> ElementHandle {
+        ElementHandle::find_by_accessible_label(&h.component, label)
+            .find(|e| e.accessible_role() == Some(role))
+            .unwrap_or_else(|| panic!("no {role:?} labelled {label:?}"))
+    };
+    // One harness: each new harness restarts the test clock, and the clock must only go forward.
+    let h = window(SIZE, false);
+    let rows = fixture::set_rows(&h.component, fixture::sample_rows());
+    for i in 1..4 {
+        let mut row = slint::Model::row_data(&*rows, i).expect("row");
+        row.selected = true;
+        slint::Model::set_row_data(&*rows, i, row);
+    }
+    h.component.set_selected_count(3);
+    for (button, popup) in [("Tag", "Tags"), ("Move to list…", "Move to list")] {
+        for n in [0_usize, 2, 12] {
+            let names: Vec<_> = (0..n).map(|i| entry(&format!("entry {i}"))).collect();
+            h.component
+                .set_tag_choices(ModelRc::new(VecModel::from(names.clone())));
+            h.component
+                .set_move_choices(ModelRc::new(VecModel::from(names)));
+            h.component.window().request_redraw();
+            let _ = render(&h);
+            let b = one(&h, button, AccessibleRole::Button);
+            let (bp, bs) = (b.absolute_position(), b.size());
+            click(
+                &h,
+                slint::LogicalPosition::new(bp.x + bs.width / 2.0, bp.y + bs.height / 2.0),
+            );
+            h.advance(std::time::Duration::from_millis(100));
+            h.component.window().request_redraw();
+            let _ = render(&h);
+            assert!(
+                h.component.get_menu_open(),
+                "{button} opened its popup (clicked at {bp:?} {bs:?})"
+            );
+            let p = one(&h, popup, AccessibleRole::List);
+            let (b_top, b_bottom) = (
+                b.absolute_position().y,
+                b.absolute_position().y + b.size().height,
+            );
+            let (p_top, p_bottom) = (
+                p.absolute_position().y,
+                p.absolute_position().y + p.size().height,
+            );
+            let gap = if p_bottom <= b_top {
+                b_top - p_bottom
+            } else {
+                p_top - b_bottom
+            };
+            assert!(
+                (0.0..=8.0).contains(&gap),
+                "{button} with {n} entries: the popup [{p_top}..{p_bottom}] is {gap}px from the button [{b_top}..{b_bottom}]"
+            );
+            let esc = slint::platform::Key::Escape;
+            h.component
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyPressed { text: esc.into() });
+            h.component
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyReleased { text: esc.into() });
+            h.advance(std::time::Duration::from_millis(100));
+            h.component.window().request_redraw();
+            let _ = render(&h);
+            assert!(
+                !h.component.get_menu_open(),
+                "Escape closed the {popup} popup"
+            );
+        }
+    }
+}
