@@ -1776,6 +1776,38 @@ fn the_main_windows_settings_button_opens_the_page_once_and_shows_it_again() {
     });
 }
 
+/// A hidden Slint window keeps its accessibility tree, so a closed Settings page is let go of
+/// and made again on the next open (blind test 1, M16).
+#[test]
+fn a_closed_settings_page_is_dropped_and_made_again_on_the_next_open() {
+    on_ui_thread(|| {
+        let clock = FixedClock::new(now());
+        let ctl = controller_on(demo::store(now()).unwrap(), &clock);
+        let host: Rc<dyn SettingsHost> = Rc::new(FakeHost::default());
+        let settings_ui = SettingsUi::new(&ctl, None, host);
+        settings_ui.open().unwrap();
+        let page = settings_ui.window().expect("made");
+        let weak = page.as_weak();
+        page.invoke_close_requested();
+        assert!(!page.window().is_visible());
+        drop(page);
+        slint::platform::update_timers_and_animations();
+        assert!(settings_ui.window().is_none(), "Close lets go of it");
+        assert!(weak.upgrade().is_none(), "the page itself is gone");
+
+        settings_ui.open().unwrap();
+        let page = settings_ui.window().expect("made again");
+        assert!(page.window().is_visible());
+        assert_eq!(page.get_hotkeys().row_count(), 4, "drawn afresh");
+        page.window()
+            .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+        assert!(!page.window().is_visible(), "the X closes it");
+        drop(page);
+        slint::platform::update_timers_and_animations();
+        assert!(settings_ui.window().is_none(), "the X lets go of it too");
+    });
+}
+
 /// UX-37: the Recent empty state's "Open Settings" lands on the Privacy section, where the Recent switch is.
 #[test]
 fn the_recent_empty_states_link_opens_settings_at_the_privacy_section() {
