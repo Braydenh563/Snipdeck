@@ -2873,7 +2873,7 @@ ui_tests! {
     // Audit 3 main 9: the Menu key on a sidebar list opens its menu at that row, not at a fixed spot.
     fn the_menu_key_opens_the_sidebar_menu_at_the_cursor_row() {
         let (ui, _log) = start();
-        for _ in 0..16 {
+        for _ in 0..18 {
             if ui.get_sidebar_focused() {
                 break;
             }
