@@ -600,7 +600,7 @@ mod at_rest {
         let entry = &s.recent().unwrap()[0];
         assert_eq!(entry.kind, RecentKind::Image);
         assert_eq!(entry.image_size, Some((4, 2)));
-        assert_eq!(entry.thumb.as_ref(), Some(&th));
+        assert_eq!(entry.thumb.as_deref(), Some(&th));
     }
 
     #[test]
