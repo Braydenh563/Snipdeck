@@ -1649,13 +1649,12 @@ impl Parser<'_> {
                     _ => (Moment::DateTime, "datetime"),
                 };
                 let format = match arg {
-                    None => None,
+                    None | Some(HELP_FORMAT_WORD) => None,
                     Some("") => {
                         return err(span, TemplateErrorKind::MissingArgument { placeholder });
                     }
                     // The format starts after the opening brace, the (padded) key and the colon.
                     // The help list writes `FORMAT` where a format goes: left as it is, it means none.
-                    Some(HELP_FORMAT_WORD) => None,
                     Some(format) => Some(parse_format(format, span.start + 1 + raw_key.len() + 1)?),
                 };
                 self.parts.push(Part::Moment(moment, offsets, format));
