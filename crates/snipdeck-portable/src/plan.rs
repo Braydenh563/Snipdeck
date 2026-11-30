@@ -454,11 +454,7 @@ fn write(
             let by_id = plan_board
                 .origin
                 .and_then(|id| boards.iter().position(|b| b.id == id));
-            let by_name = || {
-                boards
-                    .iter()
-                    .position(|b| name_key(b.name.as_str()) == key)
-            };
+            let by_name = || boards.iter().position(|b| name_key(b.name.as_str()) == key);
             by_id.or_else(by_name).map(|i| boards[i].clone())
         } else {
             None

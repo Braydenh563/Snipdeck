@@ -28,8 +28,11 @@ fn an_invalid_stored_trigger_is_skipped_and_counted_once() {
             .unwrap();
     }
     let raw = rusqlite::Connection::open(dir.path().join("snipdeck.db")).unwrap();
-    raw.execute("UPDATE triggers SET trigger = char(7, 7) WHERE trigger = ';bad'", [])
-        .unwrap();
+    raw.execute(
+        "UPDATE triggers SET trigger = char(7, 7) WHERE trigger = ';bad'",
+        [],
+    )
+    .unwrap();
     drop(raw);
     let s = Store::open(dir.path()).unwrap();
     assert_eq!(s.triggers().unwrap().len(), 1);

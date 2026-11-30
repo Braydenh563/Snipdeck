@@ -67,7 +67,6 @@ fn trash_matches(entry: &TrashEntry, query: &Query) -> bool {
     query.terms.iter().all(|t| found(t) != t.negated)
 }
 
-
 /// How many of the selected items are pinned.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PinMix {

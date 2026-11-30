@@ -601,7 +601,10 @@ fn a_revealed_secret_that_starts_with_a_newline_shows_its_first_text() {
     let mut item = w.ctl.store.item(id).expect("item");
     item.sensitive = true;
     item.preview.clear();
-    w.ctl.store.update_item(&item, Some(&formats)).expect("update");
+    w.ctl
+        .store
+        .update_item(&item, Some(&formats))
+        .expect("update");
     w.ctl.open_picker();
     let at = w
         .ctl
@@ -613,5 +616,8 @@ fn a_revealed_secret_that_starts_with_a_newline_shows_its_first_text() {
         .position(|r| r.id == id)
         .expect("the secret is a result");
     w.ctl.picker_reveal(at, true);
-    assert_eq!(w.ctl.view().picker.expect("open").rows[at].preview, "hunter2");
+    assert_eq!(
+        w.ctl.view().picker.expect("open").rows[at].preview,
+        "hunter2"
+    );
 }

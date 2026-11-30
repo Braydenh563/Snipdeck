@@ -461,7 +461,12 @@ fn library(host: &dyn DoctorHost) -> Check {
     match host.integrity() {
         Err(e) => check(label, Status::Fail, Detail::IntegrityFailed(e), Some(fix)),
         Ok(problems) if problems.is_empty() => match near {
-            Some(sentence) => check(label, Status::Warn, Detail::LibraryNearLimit(sentence), None),
+            Some(sentence) => check(
+                label,
+                Status::Warn,
+                Detail::LibraryNearLimit(sentence),
+                None,
+            ),
             None => check(label, Status::Ok, Detail::IntegrityOk, None),
         },
         Ok(problems) => check(
