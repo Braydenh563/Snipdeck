@@ -936,7 +936,7 @@ msgstr ""
 msgid "Comma"
 msgstr ""
 
-#: ui/command_texts.slint:98 ui/main_window.slint:2209 ui/shortcut_texts.slint:28 ui/shortcut_texts.slint:29
+#: ui/command_texts.slint:99 ui/main_window.slint:2209 ui/shortcut_texts.slint:28 ui/shortcut_texts.slint:29
 msgid "Commands"
 msgstr ""
 
@@ -2032,15 +2032,15 @@ msgstr ""
 msgid "Go to Trash"
 msgstr ""
 
-#: ui/command_texts.slint:89
+#: ui/command_texts.slint:90
 msgid "Go to board “{}”"
 msgstr ""
 
-#: ui/command_texts.slint:92
+#: ui/command_texts.slint:93
 msgid "Go to list “{}” on {}"
 msgstr ""
 
-#: ui/command_texts.slint:95
+#: ui/command_texts.slint:96
 msgid "Go to tag “{}”"
 msgstr ""
 
@@ -2698,6 +2698,10 @@ msgstr ""
 
 #: ui/list_manager.slint:31 ui/main_window.slint:1820 ui/main_window.slint:1845
 msgid "Manage lists"
+msgstr ""
+
+#: ui/command_texts.slint:83
+msgid "Manage lists…"
 msgstr ""
 
 #: ui/main_window.slint:1905 ui/main_window.slint:1916
@@ -5704,11 +5708,11 @@ msgstr ""
 msgid "Turn off, keep them"
 msgstr ""
 
-#: ui/command_texts.slint:86
+#: ui/command_texts.slint:87
 msgid "Turn on the Colours tab in Settings"
 msgstr ""
 
-#: ui/command_texts.slint:85
+#: ui/command_texts.slint:86
 msgid "Turn on the Symbols tab in Settings"
 msgstr ""
 
@@ -5728,7 +5732,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: ui/command_texts.slint:99
+#: ui/command_texts.slint:100
 msgid "Type a command"
 msgstr ""
 
@@ -6586,6 +6590,10 @@ msgstr ""
 
 #: ui/toast_texts.slint:264
 msgid "list change"
+msgstr ""
+
+#: ui/command_texts.slint:83
+msgid "lists rename delete reorder move"
 msgstr ""
 
 #: ui/editors.slint:892

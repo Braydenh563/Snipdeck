@@ -1253,6 +1253,11 @@ fn the_palette_moves_and_tags_the_row_and_opens_the_board_and_tag_managers() {
             r.ctl.borrow_mut().main_screen().board_rows.is_some(),
             "Manage boards opens the board manager"
         );
+        r.ui.invoke_command_requested(Command::ManageLists.id());
+        assert!(
+            r.ctl.borrow_mut().main_screen().list_rows.is_some(),
+            "Manage lists opens the list manager"
+        );
     });
 }
 

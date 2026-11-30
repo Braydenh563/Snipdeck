@@ -2030,6 +2030,9 @@ msgstr "Gestionar tableros…"
 msgid "Manage lists"
 msgstr "Gestionar listas"
 
+msgid "Manage lists…"
+msgstr "Gestionar listas…"
+
 msgid "Manage tags"
 msgstr "Administrar etiquetas"
 
@@ -4952,6 +4955,9 @@ msgstr "etiqueta: {}"
 
 msgid "list change"
 msgstr "cambio de lista"
+
+msgid "lists rename delete reorder move"
+msgstr "listas renombrar eliminar ordenar mover"
 
 msgid "lower case"
 msgstr "minúsculas"

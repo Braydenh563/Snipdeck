@@ -2030,6 +2030,9 @@ msgstr "Boards verwalten…"
 msgid "Manage lists"
 msgstr "Listen verwalten"
 
+msgid "Manage lists…"
+msgstr "Listen verwalten…"
+
 msgid "Manage tags"
 msgstr "Schlagwörter verwalten"
 
@@ -4952,6 +4955,9 @@ msgstr "Markierung: {}"
 
 msgid "list change"
 msgstr "Listenänderung"
+
+msgid "lists rename delete reorder move"
+msgstr "listen umbenennen löschen sortieren verschieben"
 
 msgid "lower case"
 msgstr "Kleinbuchstaben"

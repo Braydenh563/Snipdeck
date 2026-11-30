@@ -2025,6 +2025,9 @@ msgstr "管理看板…"
 msgid "Manage lists"
 msgstr "管理列表"
 
+msgid "Manage lists…"
+msgstr "管理列表…"
+
 msgid "Manage tags"
 msgstr "管理标签"
 
@@ -4933,6 +4936,9 @@ msgstr "标签：{}"
 
 msgid "list change"
 msgstr "列表更改"
+
+msgid "lists rename delete reorder move"
+msgstr "列表 重命名 删除 排序 移动"
 
 msgid "lower case"
 msgstr "小写"

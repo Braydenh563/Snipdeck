@@ -149,11 +149,13 @@ pub enum Command {
     ManageBoards,
     /// Opens the tag manager (the window's own).
     ManageTags,
+    /// Opens the Manage lists window.
+    ManageLists,
 }
 
 impl Command {
     /// Every command, in the order of `CommandTexts.all`.
-    pub const ALL: [Self; 67] = [
+    pub const ALL: [Self; 68] = [
         Self::NewItem,
         Self::NewList,
         Self::Search,
@@ -221,6 +223,7 @@ impl Command {
         Self::TagItem,
         Self::ManageBoards,
         Self::ManageTags,
+        Self::ManageLists,
     ];
 
     /// The command with palette id `id`.
@@ -899,6 +902,7 @@ mod tests {
             (Command::TagItem, "Tag selected item…", "label"),
             (Command::ManageBoards, "Manage boards…", "rename"),
             (Command::ManageTags, "Manage tags…", "rename"),
+            (Command::ManageLists, "Manage lists…", "rename"),
         ];
         for (command, label, words) in newest {
             if let Some(slot) = all.get_mut(usize::try_from(command.id()).unwrap_or(0)) {
@@ -1392,6 +1396,7 @@ mod tests {
             Command::TagItem,
             Command::ManageBoards,
             Command::ManageTags,
+            Command::ManageLists,
         ];
         assert!(all.iter().all(|cmd| has(&c, *cmd)));
         assert!(Command::MoveItem.needs_item() && Command::TagItem.needs_item());
@@ -1400,7 +1405,11 @@ mod tests {
             !has(&c, Command::MoveItem) && !has(&c, Command::TagItem),
             "the choosers open over a row of the Main window, not the Panel's"
         );
-        assert!(has(&c, Command::ManageBoards) && has(&c, Command::ManageTags));
+        assert!(
+            has(&c, Command::ManageBoards)
+                && has(&c, Command::ManageTags)
+                && has(&c, Command::ManageLists)
+        );
         c.main_item = true;
         c.in_trash = true;
         assert!(!has(&c, Command::MoveItem) && !has(&c, Command::TagItem));

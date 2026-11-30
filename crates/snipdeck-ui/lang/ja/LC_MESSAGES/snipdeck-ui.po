@@ -2025,6 +2025,9 @@ msgstr "ボードを管理…"
 msgid "Manage lists"
 msgstr "リストを管理"
 
+msgid "Manage lists…"
+msgstr "リストを管理…"
+
 msgid "Manage tags"
 msgstr "タグを管理"
 
@@ -4933,6 +4936,9 @@ msgstr "ラベル：{}"
 
 msgid "list change"
 msgstr "リストの変更"
+
+msgid "lists rename delete reorder move"
+msgstr "リスト 名前変更 削除 並べ替え 移動"
 
 msgid "lower case"
 msgstr "小文字"

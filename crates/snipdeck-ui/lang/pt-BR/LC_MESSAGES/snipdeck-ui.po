@@ -2030,6 +2030,9 @@ msgstr "Gerenciar quadros…"
 msgid "Manage lists"
 msgstr "Gerenciar listas"
 
+msgid "Manage lists…"
+msgstr "Gerenciar listas…"
+
 msgid "Manage tags"
 msgstr "Gerenciar etiquetas"
 
@@ -4952,6 +4955,9 @@ msgstr "rótulo: {}"
 
 msgid "list change"
 msgstr "alteração da lista"
+
+msgid "lists rename delete reorder move"
+msgstr "listas renomear excluir reordenar mover"
 
 msgid "lower case"
 msgstr "minúsculas"
