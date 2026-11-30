@@ -235,7 +235,7 @@ fn an_item_renamed_and_moved_since_the_backup_is_not_added_again() {
     let mut moved = s.item(it.id).unwrap();
     moved.title = "Sign-off".to_owned();
     s.update_item(&moved, None).unwrap();
-    s.move_item(it.id, c.id, snipdeck_store::Placement::Last)
+    s.move_item(it.id, c.id, snipdeck_core::Placement::Last)
         .unwrap();
     let mut renamed = s.board(b.id).unwrap();
     renamed.name = name("Job");

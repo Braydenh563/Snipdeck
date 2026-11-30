@@ -202,16 +202,14 @@ impl<'a> Decoded<'a> {
                                 item.title.clone(),
                                 item.content_hash,
                             );
-                            if item.origin.is_some_and(|id| known.item_ids.contains(&id)) {
-                                flags.push(false);
-                                continue;
-                            }
-                            let matched = left.get_mut(&key).is_some_and(|n| {
+                            // Where it still sits, one slot is used up either way.
+                            let at_place = left.get_mut(&key).is_some_and(|n| {
                                 let found = *n > 0;
                                 *n = n.saturating_sub(1);
                                 found
                             });
-                            flags.push(!matched);
+                            let by_id = item.origin.is_some_and(|id| known.item_ids.contains(&id));
+                            flags.push(!(at_place || by_id));
                         }
                     }
                 }
