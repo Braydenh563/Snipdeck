@@ -16,17 +16,39 @@ use crate::{
     native_window::{fit_when_settled, place_over_owner},
 };
 
-/// Where the delete dialog may move the items of the list in row `of`: every other list, those
-/// of its own board first (as `(row, name)`).
-fn move_choices(rows: &[ListRow], of: usize) -> Vec<(usize, String)> {
+/// Where the delete dialog may move the items of the list in row `of`, as `(target, name)`: every
+/// other list, those of its own board first. A target is a row, or -2 for "a new list on this
+/// board" (`keep`), which comes first when the list is its board's only one so that its items do
+/// not leave the board unasked. Empty when the list is the only one there is.
+fn move_choices(rows: &[ListRow], of: usize, keep: &str) -> Vec<(i32, String)> {
     let Some(board) = rows.get(of).map(|r| r.board) else {
         return Vec::new();
     };
     let others = || rows.iter().enumerate().filter(|(n, _)| *n != of);
-    others()
-        .filter(|(_, r)| r.board == board)
-        .chain(others().filter(|(_, r)| r.board != board))
-        .map(|(n, r)| (n, r.name.clone()))
+    let own = others().filter(|(_, r)| r.board == board);
+    let elsewhere = others().filter(|(_, r)| r.board != board);
+    let alone = own.clone().next().is_none();
+    let choices: Vec<(i32, String)> = own
+        .chain(elsewhere)
+        .map(|(n, r)| (to_i32(n), r.name.clone()))
+        .collect();
+    if alone && !choices.is_empty() {
+        let mut with_keep = vec![(-2, keep.to_owned())];
+        with_keep.extend(choices);
+        return with_keep;
+    }
+    choices
+}
+
+/// The first and last row of the board each row is on (rows of a board are next to each other).
+fn board_runs(rows: &[ListRow]) -> Vec<(i32, i32)> {
+    rows.iter()
+        .map(|r| {
+            let same = |x: &&ListRow| x.board == r.board;
+            let start = rows.iter().position(|x| same(&x)).unwrap_or(0);
+            let end = rows.iter().rposition(|x| same(&x)).unwrap_or(0);
+            (to_i32(start), to_i32(end))
+        })
         .collect()
 }
 
@@ -49,6 +71,13 @@ where
             return;
         };
         let opening = !window.window().is_visible();
+        // The rows changed under an open delete dialog (a board switch, an Undo, a delete elsewhere):
+        // the dialog named rows of the old list, so it closes rather than act on another list.
+        let rows_changed = self
+            .shown
+            .borrow()
+            .as_ref()
+            .is_some_and(|p| p.list_rows != screen.list_rows);
         let changed = opening
             || self
                 .shown
@@ -59,7 +88,8 @@ where
             return;
         }
         let icons = ui::ListIcons::get(&window).get_all();
-        let entries = rows.iter().map(|r| ui::ListEntry {
+        let runs = board_runs(rows);
+        let entries = rows.iter().zip(runs).map(|(r, run)| ui::ListEntry {
             name: r.name.as_str().into(),
             items: to_i32(r.items),
             icon: crate::binding::list_icon_image(
@@ -70,8 +100,13 @@ where
             tinted: r.accent.is_some(),
             can_up: r.can_up,
             can_down: r.can_down,
+            run_start: run.0,
+            run_end: run.1,
         });
         window.set_lists(model(entries));
+        if rows_changed {
+            window.set_delete_index(-1);
+        }
         window.set_dark(screen.dark);
         apply_look(&window, screen);
         if opening {
@@ -116,10 +151,14 @@ where
         });
         let (core, weak) = (Rc::clone(self), w.as_weak());
         w.on_choices_requested(move |i| {
-            let choices = move_choices(&core.shown_list_rows(), index(i));
-            if let Some(w) = weak.upgrade() {
+            let Some(w) = weak.upgrade() else {
+                return;
+            };
+            let keep = w.get_keep_label();
+            let choices = move_choices(&core.shown_list_rows(), index(i), &keep);
+            {
                 w.set_choices(model(choices.iter().map(|c| c.1.as_str().into())));
-                w.set_choice_lists(model(choices.iter().map(|c| to_i32(c.0))));
+                w.set_choice_lists(model(choices.iter().map(|c| c.0)));
             }
         });
         let core = Rc::clone(self);
@@ -155,5 +194,62 @@ where
         });
         *self.list_manager.borrow_mut() = Some(w.clone_strong());
         Some(w)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use snipdeck_core::{BoardId, ListId};
+
+    fn row(board: BoardId, name: &str) -> ListRow {
+        ListRow {
+            id: ListId::generate(),
+            board,
+            name: name.into(),
+            accent: None,
+            icon: None,
+            items: 0,
+            can_up: false,
+            can_down: false,
+        }
+    }
+
+    fn names(choices: &[(i32, String)]) -> Vec<(i32, &str)> {
+        choices.iter().map(|c| (c.0, c.1.as_str())).collect()
+    }
+
+    #[test]
+    fn a_list_offers_its_boards_lists_first_and_never_itself() {
+        let (a, b) = (BoardId::generate(), BoardId::generate());
+        let rows = [row(a, "A1"), row(a, "A2"), row(b, "B1"), row(a, "A3")];
+        assert_eq!(
+            names(&move_choices(&rows, 1, "keep")),
+            [(0, "A1"), (3, "A3"), (2, "B1")]
+        );
+    }
+
+    #[test]
+    fn the_only_list_of_a_board_offers_a_new_list_first() {
+        let (a, b) = (BoardId::generate(), BoardId::generate());
+        let rows = [row(a, "A1"), row(b, "B1"), row(b, "B2")];
+        assert_eq!(
+            names(&move_choices(&rows, 0, "keep")),
+            [(-2, "keep"), (1, "B1"), (2, "B2")]
+        );
+    }
+
+    #[test]
+    fn a_list_with_no_other_list_offers_nothing() {
+        let rows = [row(BoardId::generate(), "Only")];
+        assert_eq!(move_choices(&rows, 0, "keep").len(), 0);
+        assert_eq!(move_choices(&rows, 5, "keep").len(), 0);
+    }
+
+    #[test]
+    fn board_runs_span_each_boards_rows() {
+        let (a, b) = (BoardId::generate(), BoardId::generate());
+        let rows = [row(a, "A1"), row(a, "A2"), row(b, "B1")];
+        assert_eq!(board_runs(&rows), [(0, 1), (0, 1), (2, 2)]);
     }
 }

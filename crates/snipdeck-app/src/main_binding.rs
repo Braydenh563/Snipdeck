@@ -176,6 +176,12 @@ where
         self.core.editors.borrow().board.as_ref().map(clone_handle)
     }
 
+    /// The Manage lists window, if one has been opened.
+    #[must_use]
+    pub fn list_manager(&self) -> Option<ui::ListManager> {
+        self.core.list_manager.borrow().as_ref().map(clone_handle)
+    }
+
     /// The Tag manager window, if one has been opened.
     #[must_use]
     pub fn tag_manager(&self) -> Option<ui::TagManager> {
