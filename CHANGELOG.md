@@ -207,6 +207,7 @@ first start.
   focused, resized or moved to another screen, so dragging no longer flickers and a docked or saved window no
   longer stays partly see-through until clicked.
 - "Dock to the nearest edge" never picks the taskbar's edge.
+- Screen readers (blind test 2, accessibility tree): the Panel list, the Main list and the Symbols grid hand the reader to the current row, named as the row names itself, so the arrows are spoken; the pinned chips are read one by one; the Colours tab opens with the focus in its hex field and its sliders carry their numbers; the tab row names Symbols or Colours when one is open; template help lines and the editor's tag chips no longer read as unnamed or as toggles; combo boxes say they expand. A toggled-on button and the chosen Theme or density option are filled with the accent, and the blue ring is left for keyboard focus; with Windows high contrast on, Theme says "High contrast (from Windows)" and picks no option. Menus and menu items keep their roles: Slint 1.18.1 has no menu role. Unverified on Windows with Narrator.
 - The library syncs every commit to disk, so a power cut cannot roll back an edit or a Trash purge.
 
 ### Security
