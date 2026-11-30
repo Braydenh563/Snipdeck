@@ -70,7 +70,8 @@ parent is (reads join up to the board).
   inside a trashed board revives the board, so on Free the app passes the board limit here;
   otherwise trash, create, restore would exceed it (review M1). Storage still knows no
   entitlements: the limit is the caller's number.
-- `trashed()` lists the records whose parent is not trashed, newest first.
+- `trashed()` lists one entry per deletion, newest first: records whose parents are live, and
+  records trashed on their own before a parent was (they stay visible when the parent goes).
 - `purge(cutoff)` deletes records with `deleted_at < cutoff`. A purged list or board takes
   everything inside it (FK cascade), whatever the inner records' own timestamps. The return
   value counts entries as `trashed()` shows them. Blobs that become unreferenced are zeroed

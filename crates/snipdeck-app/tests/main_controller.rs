@@ -2930,3 +2930,22 @@ fn all_boards_shows_every_boards_lists_and_items() {
     assert_eq!(screen.board_name, "Work");
     assert_eq!(screen.counts.all, 10);
 }
+
+/// Blind-1 M18: deleting a list keeps the items already in the Trash visible there.
+#[test]
+fn deleting_a_list_keeps_its_already_trashed_items_in_the_trash() {
+    let (mut ctl, clock) = rig();
+    let first = ctl.main_screen().rows[0].key;
+    let Key::Item(id) = first else {
+        panic!("an item row first");
+    };
+    let list = ctl.store().item(id).expect("item").list_id;
+    ctl.main_action(MainAction::Delete, 0);
+    assert_eq!(ctl.main_screen().counts.trash, 1);
+    clock.set("2026-10-17T10:31:00Z".parse().unwrap());
+    ctl.main_delete_list(list, snipdeck_app::controller::ListContents::Delete);
+    assert_eq!(ctl.main_screen().counts.trash, 2, "the list and the item");
+    ctl.main_open(Section::Trash);
+    let keys: Vec<Key> = ctl.main_screen().rows.iter().map(|r| r.key).collect();
+    assert_eq!(keys, [Key::List(list), Key::Item(id)]);
+}

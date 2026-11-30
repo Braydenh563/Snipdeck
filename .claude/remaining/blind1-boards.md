@@ -9,8 +9,9 @@ Branch claude/blind1-boards (base claude/compassionate-pascal-pod8ux).
 
 - H9: system views scoped to the open board; All boards view (covers boards-manage 1b).
 - H14: Panel item menu "Tags…" (shared row, toggles, New tag… opens the editor). Main's bulk popup already had New tag (4b95c9c). Tags on the Panel card itself: not built.
+- M18: an item/list trashed before its parent keeps its own Trash entry (store ENTRIES rule).
 
 ## Next
-M17, M18, L4, L17 rest (Help wording, palette commands), Tags "+", Lists gear / Manage lists.
+M17, L4, L17 rest (Help wording, palette commands), Tags "+", Lists gear / Manage lists.
 
 ## Blocked
