@@ -42,6 +42,7 @@ folders; readers must accept both and may ignore folder entries.
 | `counts` | object, required | How many boards, lists, items, tags and assets (files under `assets/`) the archive holds. A reader **must** check them against the data; a mismatch means the file is damaged or was edited by hand. |
 | `encryption` | string, optional | Present (`"SNENC2"`) when at least one payload is encrypted. A payload may be flagged encrypted only if this says so. |
 | `sensitive_omitted` | integer, optional | How many sensitive items the exporter left out (the default). Absent means 0. |
+| `library_id` | string, optional | Backups only: the 16-hex-digit id of the library that wrote the file (`library.id` in its data folder). Absent in older archives and in exports; readers treat absent as unknown, never as an error. Not a format change: no version bump. |
 
 ## `items.json`
 
@@ -258,7 +259,7 @@ All return the same report and share the duplicate and board-limit behaviour abo
 
 ## Backups
 
-`<data folder>/backups/snipdeck-backup-YYYYMMDD.snipdeck` (local date), at most one per local
+`<data folder>/backups/snipdeck-backup-YYYYMMDD_<library id>.snipdeck` (local date; files from before the id have no `_<library id>`, and count as the library's own), at most one per local
 day, newest 7 kept, written to `<name>.part` and renamed when complete. Only files whose names
 match that pattern exactly (a real date) are ever pruned. Sensitive items are encrypted with the
 library key or left out. Restoring is an import (`backup::restore`): boards come back under

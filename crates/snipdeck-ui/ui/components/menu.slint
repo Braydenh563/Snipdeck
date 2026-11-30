@@ -373,6 +373,9 @@ export component Menu inherits Rectangle {
     border-color: Theme.border-subtle;
     accessible-role: list;
     accessible-label: root.label;
+    // The reader's focus is the highlighted row, not the list, so each move is spoken (blind test 1 H10). The rows are
+    // the menu's only accessible children (the measuring texts are not), so the n-th is the row's action index.
+    accessible-delegate-focus: root.current >= 0 ? root.action-index(root.current) : -1;
     forward-focus: scope;
 
     scope := FocusScope {
@@ -430,6 +433,7 @@ export component Menu inherits Rectangle {
             text: entry.text;
             font-family: Fonts.sans;
             font-size: Type.base;
+            accessible-role: none;
         }
     }
     key-measure := VerticalLayout {
@@ -440,6 +444,7 @@ export component Menu inherits Rectangle {
             font-family: Fonts.mono;
             font-size: Type.xs;
             font-weight: Type.medium;
+            accessible-role: none;
         }
     }
 

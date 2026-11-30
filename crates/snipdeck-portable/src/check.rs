@@ -30,6 +30,9 @@ pub struct ArchiveSummary {
     pub skipped: u64,
     /// Sensitive items the exporter left out (no key).
     pub sensitive_omitted: u64,
+    /// The library the backup was made from; `None` for archives made before the id existed and
+    /// for exports.
+    pub library_id: Option<String>,
 }
 
 /// How much of an archive [`check_archive_path`] reads.
@@ -99,5 +102,6 @@ pub fn check_archive_path(path: &Path, depth: Depth) -> Result<ArchiveSummary> {
         created_at: manifest.created_at,
         skipped: manifest.skipped_unreadable,
         sensitive_omitted: manifest.sensitive_omitted,
+        library_id: manifest.library_id,
     })
 }
