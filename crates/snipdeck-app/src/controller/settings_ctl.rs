@@ -242,7 +242,7 @@ fn problem_of(source: &ImportSource, error: &snipdeck_portable::Error) -> Import
 /// things (Documents, a synced folder, a stick), and those are not Snipdeck's to delete. The
 /// settings, the logs and the lock are not in it.
 fn is_library_file(name: &str) -> bool {
-    const EXACT: [&str; 11] = [
+    const EXACT: [&str; 12] = [
         "snipdeck.db",
         "snipdeck.db-wal",
         "snipdeck.db-shm",
@@ -253,6 +253,8 @@ fn is_library_file(name: &str) -> bool {
         "backups",
         "drafts",
         "maintenance.json",
+        // The id of the library: an erased library starts a new one.
+        "library.id",
         // A licence file an old version left behind.
         "licence.key",
     ];
@@ -285,6 +287,20 @@ fn wipe_library(folder: &Path) -> io::Result<()> {
         }
     }
     first_error.map_or(Ok(()), Err)
+}
+
+/// Deletes this library's backups from `folder` (the chosen backups folder: the default one inside
+/// the data folder goes with the library). Another library's files, other `.snipdeck` files and
+/// anything that is not a backup stay. Whether every file that should go did.
+fn erase_backup_files(folder: &Path, mine: Option<&str>) -> bool {
+    let Ok(found) = snipdeck_portable::backup::list_backups(folder) else {
+        return false;
+    };
+    let mut all = true;
+    for f in found.iter().filter(|f| !f.is_foreign_to(mine)) {
+        all &= snipdeck_portable::backup::delete_backup(folder, f).is_ok();
+    }
+    all
 }
 
 /// A name for an export made on `date` that no file in `folder` has yet:
@@ -331,6 +347,12 @@ where
         self.update_settings(|s| s.backup_folder = folder);
     }
 
+    /// The library's id, which its backups carry (`None` for a library without one).
+    #[must_use]
+    pub fn library_id(&self) -> Option<String> {
+        self.store.library_id()
+    }
+
     /// Sets "Backups to keep" and applies it now: copies outside the new rule are deleted in the
     /// backups folder at once, not at the next backup (DATA-17). Returns what was deleted.
     pub fn set_backups_keep(
@@ -340,7 +362,13 @@ where
     ) -> snipdeck_portable::backup::Retained {
         self.update_settings(|s| s.backups_keep = keep);
         let keep = usize::try_from(self.settings.backups_keep).unwrap_or(backup::DEFAULT_KEEP);
-        backup::apply_retention(&self.settings.backup_folder(data_dir), keep, self.today())
+        let id = self.library_id();
+        backup::apply_retention(
+            &self.settings.backup_folder(data_dir),
+            keep,
+            self.today(),
+            id.as_deref(),
+        )
     }
 
     /// Whether a tray icon is in the notification area now, for the Help window's checks.
@@ -890,11 +918,22 @@ where
             self.show_toast(danger(ToastMessage::EraseFailed));
             return false;
         };
-        // Dropping the old store closes the database and gives up the folder's lock, which
-        // Windows needs before it lets the files go.
-        drop(std::mem::replace(&mut self.store, placeholder));
+        // Closing the old store closes the database, which Windows needs before it lets the
+        // files go; the folder lock stays held through the wipe, so a second start cannot open
+        // the half-deleted folder.
+        let id = self.store.library_id();
+        let closed = std::mem::replace(&mut self.store, placeholder).close();
         let mut erased = wipe_library(data_dir).is_ok();
-        match Store::open(data_dir) {
+        // Backups in a folder the user chose are this library's too.
+        let chosen = self.settings.backup_folder(data_dir);
+        if chosen != snipdeck_portable::backup::backups_dir(data_dir) {
+            erased &= erase_backup_files(&chosen, id.as_deref());
+        }
+        let opened = match closed.lock {
+            Some(lock) => Store::open_locked(data_dir, lock).map_err(|e| e.error),
+            None => Store::open(data_dir),
+        };
+        match opened {
             Ok(mut fresh) => {
                 if let Some(record) = &record
                     && fresh.restore_key_record(record).is_err()
@@ -963,6 +1002,36 @@ mod erase_tests {
     use super::*;
 
     #[test]
+    fn erase_removes_this_librarys_backups_in_a_chosen_folder_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path();
+        let mine = "0123456789abcdef";
+        let other = "fedcba9876543210";
+        for ours in [
+            "snipdeck-backup-20261110.snipdeck".to_owned(),
+            format!("snipdeck-backup-20261111_{mine}.snipdeck"),
+            format!("snipdeck-backup-20261111-080000_{mine}.snipdeck"),
+        ] {
+            fs::write(d.join(ours), b"x").unwrap();
+        }
+        let theirs = format!("snipdeck-backup-20261111_{other}.snipdeck");
+        fs::write(d.join(&theirs), b"x").unwrap();
+        fs::write(d.join("holiday.snipdeck"), b"mine").unwrap();
+        fs::write(d.join("notes.txt"), b"mine").unwrap();
+
+        assert!(erase_backup_files(d, Some(mine)));
+
+        let mut left: Vec<String> = fs::read_dir(d)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        left.sort();
+        assert_eq!(left, ["holiday.snipdeck", "notes.txt", theirs.as_str()]);
+        // A folder that is not there is fine.
+        assert!(erase_backup_files(&d.join("missing"), Some(mine)));
+    }
+
+    #[test]
     fn erase_deletes_the_library_and_leaves_what_is_not_ours() {
         let dir = tempfile::tempdir().unwrap();
         let d = dir.path();
@@ -971,6 +1040,7 @@ mod erase_tests {
             "snipdeck.db-wal",
             "snipdeck.db.pre-v8.bak",
             "maintenance.json",
+            "library.id",
             "maintenance.json.123-1.tmp",
         ] {
             fs::write(d.join(ours), b"x").unwrap();

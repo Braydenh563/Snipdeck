@@ -66,8 +66,22 @@ pub use symbol_ctl::{IconExport, IconSave, SaveOutcome, SymbolChoice, SymbolMenu
 pub use trigger_ctl::{HintOutcome, SkipReason, TypedOutcome};
 pub use views::{
     CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Effect, FillSubmission, FillView,
-    PickerDetail, PickerView, SettingsAction, StackView, ToastPhase, ToastView, UseResult, View,
+    PickerDetail, PickerView, SettingsAction, SideView, StackView, ToastPhase, ToastView,
+    UseResult, View,
 };
+
+/// The board and list the Panel opens on: the list saved in the settings (`saved`, an id text)
+/// with its board, or nothing when there is none or it is gone (the first list then).
+fn start_view<S: snipdeck_store::ListRepo>(
+    store: &S,
+    saved: &str,
+) -> (Option<snipdeck_core::BoardId>, Option<ListId>) {
+    saved
+        .parse::<ListId>()
+        .ok()
+        .and_then(|id| store.list(id).ok())
+        .map_or((None, None), |l| (Some(l.board_id), Some(l.id)))
+}
 
 use crate::{
     accent::Accent,
@@ -573,7 +587,8 @@ where
         settings: Settings,
     ) -> snipdeck_store::Result<Self> {
         let index_cache = crate::index_cache::IndexCache::new();
-        let mut model = PanelModel::load_cached(&store, None, None, &index_cache)?;
+        let (board, list) = start_view(&store, &settings.panel_list);
+        let mut model = PanelModel::load_cached(&store, board, list, &index_cache)?;
         model.set_policy(policy_of(&settings));
         model.set_paste_rules(settings.paste_rules());
         model.set_target(target.current());
@@ -770,6 +785,21 @@ where
                 masked,
             }
         })
+    }
+
+    /// What the Picker, fill form and toast windows show now (see [`SideView`]).
+    #[must_use]
+    pub fn side_view(&self) -> SideView {
+        SideView {
+            picker: self.picker.as_ref().map(|p| self.picker_view(p)),
+            fill: self.fill_view(),
+            toast: self.toast_view(),
+            footer: self.model.footer(),
+            dark: self.look().dark,
+            high_contrast: self.look().high_contrast,
+            accent: self.accent(),
+            reduced_motion: self.look().reduce_motion,
+        }
     }
 
     /// Everything the window shows now.

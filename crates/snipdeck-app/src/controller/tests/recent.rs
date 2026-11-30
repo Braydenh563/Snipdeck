@@ -649,14 +649,14 @@ fn a_new_install_asks_and_keeps_nothing_before_the_answer() {
 }
 
 #[test]
-fn the_question_waits_while_the_welcome_tour_is_on_screen() {
+fn the_question_waits_while_the_welcome_tour_is_on_screen_and_is_not_asked_after_it() {
     let mut w = new_install_world();
     w.ctl.show_welcome_tour();
     assert!(!w.ctl.recent_question_due());
     w.ctl.tour_skip();
     assert!(
-        w.ctl.recent_question_due(),
-        "skipping the tour is not an answer"
+        !w.ctl.recent_question_due(),
+        "leaving the tour answers the question"
     );
 }
 

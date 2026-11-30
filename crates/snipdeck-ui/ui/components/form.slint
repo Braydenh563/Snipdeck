@@ -311,6 +311,8 @@ export component Segmented inherits Rectangle {
     accessible-role: radio-group;
     accessible-label: root.label;
     accessible-enabled: root.enabled;
+    // The screen reader's focus is the checked option, not the group, so the arrows' change is spoken (blind test 1 H10).
+    accessible-delegate-focus: root.current;
 
     HorizontalLayout {
         padding: Space.s0-5;
@@ -663,6 +665,16 @@ export component NumberStepper inherits Rectangle {
     in property <bool> enabled: true;
     out property <bool> has-focus: scope.has-focus;
     callback stepped(value: int);
+    // The number typed since it took focus (-1: nothing typed).
+    property <int> typed: -1;
+
+    // What was typed but is outside the limits becomes the nearest limit.
+    function finish-typing() {
+        if (root.typed >= 0) {
+            root.set(root.typed);
+            root.typed = -1;
+        }
+    }
 
     function set(to: int) {
         if (root.enabled) {
@@ -700,7 +712,7 @@ export component NumberStepper inherits Rectangle {
             icon: Icons.minus;
             label: root.decrease-label;
             enabled: root.enabled && root.value > root.min;
-            clicked => { root.set(root.value - root.step); }
+            clicked => { scope.focus(); root.set(root.value - root.step); }
         }
         Text {
             horizontal-stretch: 1;
@@ -716,7 +728,7 @@ export component NumberStepper inherits Rectangle {
             icon: Icons.plus;
             label: root.increase-label;
             enabled: root.enabled && root.value < root.max;
-            clicked => { root.set(root.value + root.step); }
+            clicked => { scope.focus(); root.set(root.value + root.step); }
         }
     }
 
@@ -734,7 +746,30 @@ export component NumberStepper inherits Rectangle {
     scope := FocusScope {
         enabled: root.enabled;
         focus-on-click: false;
+        changed has-focus => {
+            if (!self.has-focus) {
+                root.finish-typing();
+            }
+        }
         key-pressed(event) => {
+            if (event.text.character-count == 1 && event.text != " " && event.text.is-float()) {
+                // Digits build the number; it is applied as soon as it is inside the limits.
+                let next = Math.max(root.typed, 0) * 10 + Math.round(event.text.to-float());
+                root.typed = next > root.max ? Math.round(event.text.to-float()) : next;
+                if (root.typed >= root.min) {
+                    root.set(root.typed);
+                }
+                return accept;
+            }
+            if (event.text == Key.Backspace && root.typed >= 0) {
+                root.typed = root.typed < 10 ? -1 : Math.floor(root.typed / 10);
+                return accept;
+            }
+            if (event.text == "\n" && root.typed >= 0) {
+                root.finish-typing();
+                return accept;
+            }
+            root.typed = -1;
             if (event.text == Key.UpArrow || event.text == Key.RightArrow) {
                 root.set(root.value + root.step);
                 return accept;

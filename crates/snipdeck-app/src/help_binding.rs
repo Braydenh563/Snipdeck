@@ -91,6 +91,18 @@ pub trait HelpHost {
     fn write_notices(&self) -> Result<PathBuf, String>;
 }
 
+/// Keeps a console child of this windows-subsystem program from opening a console window.
+fn no_console_window(cmd: &mut std::process::Command) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt as _;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    #[cfg(not(windows))]
+    let _ = cmd;
+}
+
 /// [`HelpHost`] on the real system.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SystemHelpHost;
@@ -134,9 +146,12 @@ impl HelpHost for SystemHelpHost {
 
     fn os_summary(&self) -> String {
         if cfg!(windows)
-            && let Ok(out) = std::process::Command::new("cmd")
-                .args(["/c", "ver"])
-                .output()
+            && let Ok(out) = {
+                let mut cmd = std::process::Command::new("cmd");
+                cmd.args(["/c", "ver"]);
+                no_console_window(&mut cmd);
+                cmd.output()
+            }
         {
             let text = String::from_utf8_lossy(&out.stdout).trim().to_owned();
             if !text.is_empty() {
@@ -235,8 +250,18 @@ impl DoctorHost for WorkerDoctor {
     }
 
     fn backup_dates(&self) -> Result<Vec<Date>, String> {
+        let id = self
+            .store()
+            .ok()
+            .and_then(snipdeck_store::Store::library_id);
         backup::list_backups(&self.backup_dir)
-            .map(|files| files.into_iter().map(|f| f.date).collect())
+            .map(|files| {
+                files
+                    .into_iter()
+                    .filter(|f| !f.is_foreign_to(id.as_deref()))
+                    .map(|f| f.date)
+                    .collect()
+            })
             .map_err(|e| e.to_string())
     }
 
@@ -665,9 +690,10 @@ where
         let (Some(dir), Some(_)) = (self.data_dir.clone(), self.window.upgrade()) else {
             return;
         };
+        let id = self.controller.borrow().library_id();
         let newest = backup::list_backups(&self.controller.borrow().settings().backup_folder(&dir))
             .ok()
-            .and_then(|found| found.into_iter().next());
+            .and_then(|found| found.into_iter().find(|f| !f.is_foreign_to(id.as_deref())));
         let Some(file) = newest else {
             self.danger_toast(ToastMessage::RestoreFailed(crate::failure::Cause::Other));
             return;

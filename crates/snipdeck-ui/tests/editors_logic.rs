@@ -14,8 +14,8 @@ use std::{cell::RefCell, rc::Rc};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
 use slint::{ComponentHandle, Global, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, Dropdown, FormControlsGallery, HelpRow, HelpWindow, ItemEditor, ListEditor,
-    OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
+    BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow, ItemEditor,
+    ListEditor, OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
 };
 
 #[path = "support/mod.rs"]
@@ -395,7 +395,7 @@ ui_tests! {
 
     fn the_text_tools_open_from_a_row_below_the_content_and_not_for_a_link_or_a_large_text() {
         let (ui, _log) = item_editor();
-        let show = "Show the text tools";
+        let show = "Text tools";
         assert!(!missing(&ui, show, AccessibleRole::Button), "a text item has the tools row");
         assert!(missing(&ui, "Find", AccessibleRole::TextInput), "closed: no fields");
         find(&ui, show, AccessibleRole::Button).invoke_accessible_default_action();
@@ -410,11 +410,11 @@ ui_tests! {
         find(&ui, "Change the text", AccessibleRole::Combobox);
         ui.set_kind_index(2);
         settle();
-        assert!(missing(&ui, "Hide the text tools", AccessibleRole::Button), "a link has no text tools");
+        assert!(missing(&ui, "Text tools", AccessibleRole::Button), "a link has no text tools");
         ui.set_kind_index(0);
         ui.set_content_large(true);
         settle();
-        assert!(missing(&ui, "Hide the text tools", AccessibleRole::Button), "a read-only text has none");
+        assert!(missing(&ui, "Text tools", AccessibleRole::Button), "a read-only text has none");
     }
 
     fn replace_all_asks_the_host_counts_matches_and_one_undo_brings_the_text_back() {
@@ -937,14 +937,15 @@ ui_tests! {
         let (ui, _log) = item_editor();
         ui.set_more_open(false);
         settle();
-        let closed = find(&ui, "Show title, colour, tags, trigger and privacy", AccessibleRole::Button);
+        let closed = find(&ui, "More options", AccessibleRole::Button);
         assert_eq!(closed.accessible_expanded(), Some(false));
         assert!((closed.size().height - 32.0).abs() < 0.5);
         let field = find(&ui, "Content", AccessibleRole::TextInput);
         assert!(closed.size().width >= field.size().width - 1.0, "the row spans the form");
         ui.set_more_open(true);
         settle();
-        let open = find(&ui, "Hide title, colour, tags, trigger and privacy", AccessibleRole::Button);
+        // One name either way (blind test 1, L9): only the expanded state changes.
+        let open = find(&ui, "More options", AccessibleRole::Button);
         assert_eq!(open.accessible_expanded(), Some(true));
     }
 
@@ -966,11 +967,11 @@ ui_tests! {
         let (ui, log) = item_editor();
         ui.set_more_open(false);
         settle();
-        find(&ui, "Show title, colour, tags, trigger and privacy", AccessibleRole::Button).invoke_accessible_default_action();
+        find(&ui, "More options", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         assert!(ui.get_more_open());
         assert_eq!(take(&log), ["more:true"]);
-        find(&ui, "Hide title, colour, tags, trigger and privacy", AccessibleRole::Button).invoke_accessible_default_action();
+        find(&ui, "More options", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         assert!(!ui.get_more_open());
         assert_eq!(take(&log), ["more:false"]);
@@ -1004,10 +1005,11 @@ ui_tests! {
         let (ui, _log) = item_editor();
         ui.set_more_open(false);
         settle();
-        assert!(!missing(&ui, "Show title, colour, tags, trigger and privacy", AccessibleRole::Button));
+        let more = || find(&ui, "More options", AccessibleRole::Button).accessible_expanded();
+        assert_eq!(more(), Some(false));
         ui.set_title_error("Too long.".into());
         settle();
-        assert!(!missing(&ui, "Hide title, colour, tags, trigger and privacy", AccessibleRole::Button));
+        assert_eq!(more(), Some(true));
     }
 
     fn escape_in_the_item_editor_closes_a_tooltip_first() {
@@ -1306,6 +1308,58 @@ ui_tests! {
         assert!(ui.get_wanted_height() > plain, "{plain} -> {}", ui.get_wanted_height());
     }
 
+    fn the_list_editor_preview_follows_the_name_and_falls_back_to_the_placeholder() {
+        let ui = ListEditor::new().expect("list editor");
+        ui.show().expect("show");
+        settle();
+        let label = |text: &str| ElementHandle::find_by_accessible_label(&ui, text).count();
+        assert_eq!(label("For example, Email replies"), 2, "field and preview");
+        ui.set_name("Errands".into());
+        settle();
+        assert_eq!(label("Errands"), 2, "field and preview follow the name");
+    }
+
+    // ---- Board management --------------------------------------------------------------------
+
+    fn dragging_a_board_row_moves_it_by_the_rows_it_passed() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_move_requested(move |i, d| log.borrow_mut().push(format!("move:{i}:{d}")));
+        }
+        let rows = all(&ui, "Work", AccessibleRole::ListItem);
+        let row = rows.first().expect("the Work row");
+        let at = row.absolute_position();
+        let size = row.size();
+        let (x, y) = (at.x + 40.0, at.y + size.height / 2.0);
+        let w = ui.window();
+        let button = slint::platform::PointerEventButton::Left;
+        let pos = |dy: f32| slint::LogicalPosition::new(x, y + dy);
+        w.dispatch_event(slint::platform::WindowEvent::PointerPressed { position: pos(0.0), button });
+        w.dispatch_event(slint::platform::WindowEvent::PointerMoved { position: pos(size.height * 0.8) });
+        w.dispatch_event(slint::platform::WindowEvent::PointerMoved { position: pos(size.height * 2.1) });
+        w.dispatch_event(slint::platform::WindowEvent::PointerReleased { position: pos(size.height * 2.1), button });
+        settle();
+        assert_eq!(take(&log), ["move:0:2"], "two rows down, one request");
+
+        // A click without a drag moves nothing.
+        w.dispatch_event(slint::platform::WindowEvent::PointerPressed { position: pos(0.0), button });
+        w.dispatch_event(slint::platform::WindowEvent::PointerReleased { position: pos(0.0), button });
+        settle();
+        assert_eq!(take(&log), Vec::<String>::new());
+
+        // A drag past the end stops at the last row.
+        w.dispatch_event(slint::platform::WindowEvent::PointerPressed { position: pos(0.0), button });
+        w.dispatch_event(slint::platform::WindowEvent::PointerMoved { position: pos(size.height * 9.0) });
+        w.dispatch_event(slint::platform::WindowEvent::PointerReleased { position: pos(size.height * 9.0), button });
+        settle();
+        assert_eq!(take(&log), ["move:0:2"]);
+    }
+
     // ---- Tag management ----------------------------------------------------------------------
 
     fn the_tag_manager_asks_for_the_height_of_its_content_up_to_520() {
@@ -1464,8 +1518,8 @@ ui_tests! {
 
         find(&ui, "Clear the shortcut for Open the picker", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(take(&log), ["hk-clear:1"]);
-        // A shortcut that is not set says so.
-        assert_eq!(find(&ui, names[3], AccessibleRole::Button).accessible_value().as_deref(), Some(""));
+        // A shortcut that is not set says so (blind test 1 H13: the value is "Not set", not empty).
+        assert_eq!(find(&ui, names[3], AccessibleRole::Button).accessible_value().as_deref(), Some("Not set"));
     }
 
     fn each_set_shortcut_has_a_test_button_and_a_failed_one_offers_its_alternatives() {
@@ -1671,6 +1725,29 @@ ui_tests! {
             "Snipdeck saves a copy of your library once a day and keeps the newest 12, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything.",
             AccessibleRole::Text,
         );
+    }
+
+    fn a_number_setting_takes_typed_digits_and_arrow_keys_once_it_has_focus() {
+        let (ui, log) = settings();
+        let typed = |text: &str| {
+            press(ui.window(), text);
+            settle();
+        };
+        // Clicking a step button leaves the number focused.
+        find(&ui, "Make the Panel wider", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["width:330"]);
+        // 3, 5 are under the 260 minimum and wait; the third digit makes 350.
+        typed("3");
+        typed("5");
+        assert!(take(&log).is_empty(), "a number below the minimum is not applied yet");
+        typed("0");
+        assert_eq!(take(&log), ["width:350"]);
+        // Past the maximum starts over with the new digit; Enter keeps what is typed.
+        typed("9");
+        typed("\n");
+        assert_eq!(take(&log), ["width:260"], "Enter clamps what was typed to the minimum");
+        press_key(&ui, Key::UpArrow);
+        assert_eq!(take(&log), ["width:330"], "Up steps by ten");
     }
 
     fn each_program_has_a_paste_key_that_can_be_changed_added_and_removed() {

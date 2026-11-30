@@ -11,7 +11,7 @@ fn quick_capture_saves_the_clipboard_text_at_the_top_of_the_shown_list() {
     assert_eq!(w.ctl.on_hotkey(HotkeyAction::Capture), []);
     let view = w.ctl.view();
     assert_eq!(view.rows.len(), 5);
-    assert_eq!(view.rows[0].preview, "remember the milk");
+    assert_eq!(view.rows[0].title, "remember the milk");
     let toast = view.toast.expect("toast");
     assert_eq!(
         (toast.kind, toast.message),
@@ -27,7 +27,7 @@ fn quick_capture_saves_the_clipboard_text_at_the_top_of_the_shown_list() {
     w.ctl.on_hotkey(HotkeyAction::Capture);
     let view = w.ctl.view();
     assert_eq!(view.rows.len(), 2);
-    assert_eq!(view.rows[0].preview, "remember the milk");
+    assert_eq!(view.rows[0].title, "remember the milk");
     assert_eq!(
         view.toast.expect("toast").message,
         ToastMessage::SavedAgain {

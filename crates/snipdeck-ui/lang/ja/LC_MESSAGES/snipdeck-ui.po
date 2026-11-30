@@ -1067,6 +1067,9 @@ msgstr "コピーが「最近」に残る日数"
 msgid "Days in the Trash"
 msgstr "ごみ箱の保存日数"
 
+msgid "Default"
+msgstr "デフォルト"
+
 msgid "Delete"
 msgstr "削除"
 
@@ -1610,15 +1613,6 @@ msgstr "パネルを隠す"
 msgid "Hide the Panel when it loses focus"
 msgstr "フォーカスを失ったらパネルを隠す"
 
-msgid "Hide the text changes"
-msgstr "文字の変換を隠す"
-
-msgid "Hide the text tools"
-msgstr "テキストツールを隠す"
-
-msgid "Hide title, colour, tags, trigger and privacy"
-msgstr "タイトル、色、タグ、トリガー、プライバシーを隠す"
-
 msgid "History is paused"
 msgstr "履歴は一時停止中です"
 
@@ -1883,6 +1877,9 @@ msgstr "離れたときの待ち時間"
 
 msgid "Left"
 msgstr "左"
+
+msgid "Left and Right or Ctrl+Tab switch the tab"
+msgstr "左右キーまたは Ctrl+Tab でタブを切り替えます"
 
 msgid "Left edge"
 msgstr "左端"
@@ -2183,14 +2180,14 @@ msgstr "「{}」をごみ箱に移動しました"
 msgid "Music"
 msgstr "音楽"
 
-msgid "My snippets"
-msgstr "マイスニペット"
-
 msgid "Name"
 msgstr "名前"
 
 msgid "Name for the new tag"
 msgstr "新しいタグの名前"
+
+msgid "Names can have at most {} characters"
+msgstr "名前は最大 {} 文字までです"
 
 msgid "Names can have at most {} characters."
 msgstr "名前は最大 {} 文字までです。"
@@ -3303,7 +3300,7 @@ msgid_plural "Saved {}, but {} items could not be included, such as \"{}\". Thei
 msgstr[0] "{} を保存しましたが、{} 個のスニペット「{}」など、添付ファイルを読み取れず含められなかったものがあります。"
 
 msgid "Saved {}: {} of {} items. Sensitive items and items with no text are left out."
-msgstr "{} を保存しました： {} 件中 {} 件。機密のスニペットとテキストのないスニペットは除外されます。"
+msgstr "{} を保存しました：{} 件（全 {} 件中）。機密のスニペットとテキストのないスニペットは除外されます。"
 
 msgid "Saved. This trigger overlaps another trigger, so one of them may never fire."
 msgstr "保存しました。このトリガーは別のトリガーと重なっているため、どちらかが動作しない場合があります。"
@@ -3542,17 +3539,8 @@ msgstr "パネルを表示"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "パネルをタスクバーと Alt+Tab に表示"
 
-msgid "Show the text changes"
-msgstr "文字の変換を表示"
-
-msgid "Show the text tools"
-msgstr "テキストツールを表示"
-
 msgid "Show the welcome tour again"
 msgstr "ウェルカムツアーをもう一度表示"
-
-msgid "Show title, colour, tags, trigger and privacy"
-msgstr "タイトル、色、タグ、トリガー、プライバシーを表示"
 
 msgid "Showing the first {}"
 msgstr "先頭の {} 件を表示"
@@ -4624,8 +4612,8 @@ msgstr "現在のライブラリは削除されず、脇に置かれます。こ
 msgid "Your first snippet"
 msgstr "最初のスニペット"
 
-msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Rebuild from backup restores your newest backup."
-msgstr "ライブラリを開けなかったため、Snipdeck のデータフォルダー内の {} に移動しました。設定 > バックアップから再構築 で最新のバックアップを復元できます。"
+msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
+msgstr "ライブラリを開けなかったため、Snipdeck のデータフォルダー内の {} に移動しました。ヘルプ > バックアップから再構築 で最新のバックアップを復元できます。"
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "ライブラリを開けなかったため、Snipdeck のデータフォルダー内の {} に移動しました。復元できるバックアップはまだありません。"
@@ -5368,6 +5356,9 @@ msgstr "{}、{}"
 
 msgid "{}, {} of {}"
 msgstr "{}、{} / {}"
+
+msgid "{}. Press Delete to clear it."
+msgstr "{}。Delete キーで消去します。"
 
 msgid "{}.{} MB"
 msgstr "{}.{} MB"

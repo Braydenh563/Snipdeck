@@ -1068,6 +1068,9 @@ msgstr "Días que una copia permanece en Recientes"
 msgid "Days in the Trash"
 msgstr "Días en la papelera"
 
+msgid "Default"
+msgstr "Predeterminado"
+
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -1611,15 +1614,6 @@ msgstr "Ocultar el panel"
 msgid "Hide the Panel when it loses focus"
 msgstr "Ocultar el panel al perder el foco"
 
-msgid "Hide the text changes"
-msgstr "Ocultar los cambios de texto"
-
-msgid "Hide the text tools"
-msgstr "Ocultar las herramientas de texto"
-
-msgid "Hide title, colour, tags, trigger and privacy"
-msgstr "Ocultar título, color, etiquetas, activador y privacidad"
-
 msgid "History is paused"
 msgstr "El historial está en pausa"
 
@@ -1888,6 +1882,9 @@ msgstr "Retraso al salir"
 
 msgid "Left"
 msgstr "Izquierda"
+
+msgid "Left and Right or Ctrl+Tab switch the tab"
+msgstr "Izquierda y Derecha o Ctrl+Tab cambian de pestaña"
 
 msgid "Left edge"
 msgstr "Borde izquierdo"
@@ -2190,14 +2187,14 @@ msgstr "«{}» movido a la papelera"
 msgid "Music"
 msgstr "Música"
 
-msgid "My snippets"
-msgstr "Mis fragmentos"
-
 msgid "Name"
 msgstr "Nombre"
 
 msgid "Name for the new tag"
 msgstr "Nombre de la nueva etiqueta"
+
+msgid "Names can have at most {} characters"
+msgstr "Los nombres pueden tener como máximo {} caracteres"
 
 msgid "Names can have at most {} characters."
 msgstr "Los nombres pueden tener como máximo {} caracteres."
@@ -3552,17 +3549,8 @@ msgstr "Mostrar el panel"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "Mostrar el Panel en la barra de tareas y en Alt+Tab"
 
-msgid "Show the text changes"
-msgstr "Mostrar los cambios de texto"
-
-msgid "Show the text tools"
-msgstr "Mostrar las herramientas de texto"
-
 msgid "Show the welcome tour again"
 msgstr "Mostrar de nuevo el recorrido de bienvenida"
-
-msgid "Show title, colour, tags, trigger and privacy"
-msgstr "Mostrar título, color, etiquetas, activador y privacidad"
 
 msgid "Showing the first {}"
 msgstr "Se muestran los primeros {}"
@@ -4639,8 +4627,8 @@ msgstr "Tu biblioteca actual se aparta, no se borra. Los fragmentos añadidos de
 msgid "Your first snippet"
 msgstr "Tu primer fragmento"
 
-msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Rebuild from backup restores your newest backup."
-msgstr "No se pudo abrir tu biblioteca, así que se movió aparte a {} en tu carpeta de datos de Snipdeck. Configuración > Reconstruir desde una copia restaura tu copia más reciente."
+msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
+msgstr "No se pudo abrir tu biblioteca, así que se movió aparte a {} en tu carpeta de datos de Snipdeck. Ayuda > Reconstruir desde una copia restaura tu copia más reciente."
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "No se pudo abrir tu biblioteca, así que se movió aparte a {} en tu carpeta de datos de Snipdeck. Todavía no hay una copia desde la que restaurar."
@@ -5411,6 +5399,9 @@ msgstr "{}, {}"
 
 msgid "{}, {} of {}"
 msgstr "{}, {} de {}"
+
+msgid "{}. Press Delete to clear it."
+msgstr "{}. Pulsa Supr para borrarlo."
 
 msgid "{}.{} MB"
 msgstr "{},{} MB"

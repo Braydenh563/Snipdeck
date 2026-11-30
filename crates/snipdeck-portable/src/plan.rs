@@ -38,6 +38,12 @@ pub trait Library:
     /// and for callers that pass it to an export. `None` if the library has no key or is locked.
     fn data_key(&self) -> Option<&DataKey>;
 
+    /// The library's stable id (see [`snipdeck_store::Store::library_id`]); `None` when it has
+    /// none, as for an in-memory library. Backups carry it.
+    fn library_id(&self) -> Option<String> {
+        None
+    }
+
     /// Runs `f` as one atomic unit: everything it writes through the [`Batch`] commits
     /// together when `f` returns `Ok`, and none of it (blob files included) remains if it
     /// returns `Err` or panics. See [`snipdeck_store::Batch`].
@@ -51,6 +57,10 @@ pub trait Library:
 impl Library for snipdeck_store::Store {
     fn data_key(&self) -> Option<&DataKey> {
         snipdeck_store::Store::data_key(self)
+    }
+
+    fn library_id(&self) -> Option<String> {
+        snipdeck_store::Store::library_id(self)
     }
 
     fn atomically<T>(&mut self, f: impl FnOnce(&mut Batch<'_>) -> Result<T>) -> Result<T> {

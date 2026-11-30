@@ -666,7 +666,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
             ctl.clear_pending_clipboard_now();
             // Settings changed in the last moments are still waiting for their quiet time.
             if let Err(e) = ctl.flush_settings() {
-                eprintln!("snipdeck: could not save the settings: {e}");
+                snipdeck_app::warn!("could not save the settings: {e}");
             }
             JobResult::Saved
         }));
@@ -736,7 +736,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         snipdeck_app::warn!("event loop: {e}");
     }
     if flush_now() == JobResult::Skipped {
-        eprintln!("snipdeck: the final save was skipped: the controller was busy");
+        snipdeck_app::warn!("the final save was skipped: the controller was busy");
     }
     // The saver's handles go as before: with this function, not with the thread.
     FLUSH.with(|f| drop(f.borrow_mut().take()));
@@ -1059,7 +1059,7 @@ fn restore_main_after_eyedropper(main_ui: &MainUi) {
     if MAIN_HIDDEN_FOR_EYEDROPPER.with(|c| c.replace(false))
         && let Err(e) = main_ui.open()
     {
-        eprintln!("snipdeck: cannot bring the main window back: {e}");
+        snipdeck_app::warn!("cannot bring the main window back: {e}");
     }
 }
 

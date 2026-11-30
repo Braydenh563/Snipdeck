@@ -133,8 +133,15 @@ impl DoctorHost for FolderDoctor<'_> {
     }
 
     fn backup_dates(&self) -> Result<Vec<Date>, String> {
+        let id = self.store.library_id();
         backup::list_backups(&self.settings.backup_folder(self.folder))
-            .map(|files| files.into_iter().map(|f| f.date).collect())
+            .map(|files| {
+                files
+                    .into_iter()
+                    .filter(|f| !f.is_foreign_to(id.as_deref()))
+                    .map(|f| f.date)
+                    .collect()
+            })
             .map_err(|e| e.to_string())
     }
 

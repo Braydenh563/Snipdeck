@@ -52,7 +52,10 @@ pub fn not_answering_text(window: &PanelWindow) -> String {
 /// translation is selected). `window` is any window of the UI: Slint globals are reached
 /// through a component.
 #[must_use]
-pub fn tray_labels(window: &PanelWindow) -> TrayLabels {
+pub fn tray_labels<C>(window: &C) -> TrayLabels
+where
+    for<'a> TrayTexts<'a>: Global<'a, C>,
+{
     let texts = TrayTexts::get(window);
     TrayLabels {
         open_panel: texts.get_open_panel().into(),
@@ -318,6 +321,9 @@ where
         ToastMessage::FileMoved => t.invoke_file_moved(),
         ToastMessage::FilesTooLarge => t.invoke_files_too_large(),
         ToastMessage::TooManyFiles => t.invoke_too_many_files(),
+        ToastMessage::NameTooLong { max } => {
+            t.invoke_name_too_long(i32::try_from(*max).unwrap_or(i32::MAX))
+        }
         ToastMessage::DropTo { list } => t.invoke_drop_to(list.into()),
         ToastMessage::LooksSecret => t.invoke_looks_secret(),
         ToastMessage::PasteNotAddedEditorOpen => t.invoke_paste_not_added_editor_open(),
@@ -650,6 +656,7 @@ pub fn app_menu_text(
 pub const fn app_menu_shortcut(entry: crate::controller::AppMenuEntry) -> &'static str {
     use crate::controller::AppMenuEntry;
     match entry {
+        AppMenuEntry::Settings => "Ctrl+,",
         AppMenuEntry::Commands => "Ctrl+K",
         AppMenuEntry::UserGuide => "F1",
         AppMenuEntry::Shortcuts => "Ctrl+/",

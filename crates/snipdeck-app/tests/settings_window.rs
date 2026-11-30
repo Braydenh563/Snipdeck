@@ -85,6 +85,8 @@ struct FakeHost {
     urls: RefCell<Vec<String>>,
     /// Opening a link fails (no browser).
     url_fails: Cell<bool>,
+    /// The file manager cannot be opened (a folder open fails).
+    folder_fails: Cell<bool>,
     documents: RefCell<Option<PathBuf>>,
     /// Pretends to be the Store build.
     packaged: Cell<bool>,
@@ -130,6 +132,9 @@ impl SettingsHost for FakeHost {
 
     fn open_folder(&self, folder: &Path) -> Result<(), String> {
         self.opened.borrow_mut().push(folder.to_owned());
+        if self.folder_fails.get() {
+            return Err("no file manager".into());
+        }
         Ok(())
     }
 
@@ -1455,6 +1460,19 @@ fn other_builds_keep_the_backup_in_the_data_folder_only() {
     });
 }
 
+/// Blind test M5: a file that was written says so, even when the file manager cannot be opened.
+#[test]
+fn an_export_still_says_saved_when_the_folder_cannot_be_opened() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.host.folder_fails.set(true);
+        r.ui.invoke_export_requested();
+        let text = r.ui.get_toast_text().to_string();
+        assert!(text.starts_with("Saved Snipdeck-library-"), "{text}");
+        assert!(!text.contains("open the folder"), "{text}");
+    });
+}
+
 #[test]
 fn export_saves_a_new_file_in_documents_each_time_and_opens_the_folder() {
     on_ui_thread(|| {
@@ -1566,7 +1584,7 @@ fn erasing_the_library_needs_exactly_the_word_delete() {
         assert_eq!(r.ui.get_toast_text(), "Your library was erased");
         assert_eq!(r.ui.get_toast_kind(), ToastKind::Success);
         // A new empty library with the starter board is running.
-        assert_eq!(board_names(r.ctl.borrow().store()), ["My snippets"]);
+        assert_eq!(board_names(r.ctl.borrow().store()), ["Default"]);
         assert_eq!(r.ctl.borrow().store().all_items().unwrap().len(), 0);
         // The backups and the stale licence file went; the settings and the logs stayed.
         assert_eq!(r.ui.get_backups().row_count(), 0);
@@ -1587,7 +1605,7 @@ fn erasing_the_library_needs_exactly_the_word_delete() {
         drop(r.binding);
         drop(r.ctl);
         let reopened = Store::open(r.dir.path()).expect("the data folder opens again");
-        assert_eq!(board_names(&reopened), ["My snippets"]);
+        assert_eq!(board_names(&reopened), ["Default"]);
     });
 }
 
@@ -1666,7 +1684,7 @@ fn the_erase_button_stays_off_until_the_word_is_typed() {
             .set_accessible_value("DELETE");
         element(&r.ui, "Erase everything", AccessibleRole::Button)
             .invoke_accessible_default_action();
-        assert_eq!(board_names(r.ctl.borrow().store()), ["My snippets"]);
+        assert_eq!(board_names(r.ctl.borrow().store()), ["Default"]);
         assert!(
             !r.ui.get_erase_open(),
             "the question closes after the erase"
