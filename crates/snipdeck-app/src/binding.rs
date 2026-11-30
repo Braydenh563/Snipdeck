@@ -2466,6 +2466,7 @@ fn choose_menu_parent(choose: &crate::controller::ChooseMenu) -> Option<ItemMenu
         ChooseLabel::List(_) => Some(ItemMenuEntry::MoveTo),
         ChooseLabel::Colour(_) => Some(ItemMenuEntry::Colour),
         ChooseLabel::Transform(_) | ChooseLabel::ColourFormat(..) => Some(ItemMenuEntry::PasteAs),
+        ChooseLabel::Tag(_) | ChooseLabel::NewTag => Some(ItemMenuEntry::Tags),
     }
 }
 
@@ -2534,6 +2535,10 @@ mod tests {
         assert_eq!(
             super::choose_menu_parent(&menu(ChooseLabel::Colour(None))),
             Some(ItemMenuEntry::Colour)
+        );
+        assert_eq!(
+            super::choose_menu_parent(&menu(ChooseLabel::Tag("work".into()))),
+            Some(ItemMenuEntry::Tags)
         );
         assert_eq!(
             super::choose_menu_parent(&ChooseMenu { entries: vec![] }),
