@@ -25,3 +25,10 @@ M19, L8, L11, L14, i18n extract/translate/check, codemap, lib tests for Change::
 ## M19 done
 PanelModel::refresh keeps the selection on its item (not its row number) when a sort or edit moves it; test a_refresh_keeps_the_selection_on_the_same_item_when_the_sort_moves_it. The scroll offset was already kept (models refresh in place). Tester-only report, original jump not reproduced; unverified in the running app.
 Also: panel_select test paste_create... now expects no redo after undoing a creation (H10 behaviour).
+
+## L11 done
+Details pane leaves out "Formats: Text" when plain text is the only format (test the_detail_pane_names_formats_only_when_there_is_more_than_plain_text). Settings text no longer says "pinned Panel" / "the pin": it says "kept open" / "Keep Panel open", so "pin" means only an item. The Panel header button keeps the pushpin icon (icon unchanged, unverified visually).
+i18n: 5 new/changed strings translated in 6 locales; check --strict passes. CODEMAP regenerated.
+
+## Not done
+L8 (split-button New, Main beside Panel (Windows only, unverified), double-click on a Main card is the "Double-click on an item" setting, default Pin or unpin, by design) and L14 (Move to board... in list menu and palette): not started for lack of time; L14 needs a board submenu in the Panel list menu and a palette command.

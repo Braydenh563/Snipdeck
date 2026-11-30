@@ -46,8 +46,8 @@ msgstr "225 %"
 msgid "A PNG picture. Snipdeck keeps its own copy."
 msgstr "PNG 图片。Snipdeck 会保存自己的副本。"
 
-msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A pinned Panel stays, and a docked one tucks back into its tab after a paste."
-msgstr "通过快捷键或托盘显示的面板会在粘贴或复制后隐藏。已置顶的面板会保持显示，已停靠的面板会在粘贴后收回成标签。"
+msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
+msgstr "通过快捷键或托盘显示的面板会在粘贴或复制后隐藏。保持打开的面板会保持显示，已停靠的面板会在粘贴后收回成标签。"
 
 msgid "A board is a set of lists, one for each part of your work. A list holds your snippets."
 msgstr "看板是一组列表，每个列表对应工作的一个部分。列表中存放你的片段。"
@@ -321,6 +321,9 @@ msgstr "已有另一个看板使用此名称。"
 
 msgid "Another item already uses this trigger."
 msgstr "另一个片段已使用此触发词。"
+
+msgid "Another list on this board already has this name."
+msgstr "此看板的另一个列表已使用这个名称。"
 
 msgid "Another program already uses {}."
 msgstr "其他程序已在使用 {}。"
@@ -1100,9 +1103,6 @@ msgstr "要永久删除吗？"
 msgid "Delete for good…"
 msgstr "永久删除…"
 
-msgid "Delete forever"
-msgstr "永久删除"
-
 msgid "Delete group"
 msgstr "删除分组"
 
@@ -1775,14 +1775,17 @@ msgstr "你粘贴过的片段会显示在这里。"
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr "其片段将随列表一起移入回收站。可以撤销。"
 
+msgid "Its items move to a new list on this board. You can undo it."
+msgstr "其片段将移到此看板上的新列表。可以撤销。"
+
 msgid "Its items move to a new list. You can undo it."
 msgstr "其片段将移到新列表。可以撤销。"
 
-msgid "Its items move to another list on this board. You can undo it."
-msgstr "其片段将移到此看板的另一个列表。可以撤销。"
-
 msgid "Its items move to the list below. You can undo it."
 msgstr "其片段将移到下方的列表。可以撤销。"
+
+msgid "Its items move to {} on this board. You can undo it."
+msgstr "其片段将移到此看板上的{}。可以撤销。"
 
 msgid "Its lists and items move to the board below. You can undo it."
 msgstr "其列表和片段将移到下方的看板。可以撤销。"
@@ -4537,14 +4540,14 @@ msgstr "此片段的更改尚未保存。"
 msgid "Wheel"
 msgstr "色轮"
 
+msgid "When Keep Panel open is off, the Panel hides as soon as you switch to another app. A Panel kept open stays, and a docked Panel that tucks goes to its tab instead."
+msgstr "“保持面板打开”关闭时，切换到其他应用后面板会立即隐藏。保持打开的面板不会隐藏，会收起的停靠面板则收成标签。"
+
 msgid "When Windows starts"
 msgstr "Windows 启动时"
 
 msgid "When a space or punctuation follows"
 msgstr "后面跟空格或标点时"
-
-msgid "When the pin is off, the Panel hides as soon as you switch to another app. A pinned Panel stays, and a docked Panel that tucks goes to its tab instead."
-msgstr "图钉关闭时，切换到其他应用后面板会立即隐藏。已置顶的面板不会隐藏，会收起的停靠面板则收成标签。"
 
 msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items."
 msgstr "在其他程序中输入片段的触发词时，Snipdeck 会将其替换为该片段的文本。为此 Snipdeck 会监视你按下的按键，只在内存中保留最后几个字符，绝不写入磁盘。\n在密码框、设为“从不粘贴”的程序、以管理员身份运行的程序、Snipdeck 位于前台时以及敏感片段中不会展开。"

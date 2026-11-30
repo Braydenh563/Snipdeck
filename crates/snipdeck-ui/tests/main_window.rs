@@ -1017,6 +1017,31 @@ fn the_detail_pane_is_labelled_and_names_its_fields_for_assistive_technology() {
     }
 }
 
+/// L11: plain text is every item's baseline, so "Formats: Text" says nothing and is left out; a second format shows.
+#[test]
+fn the_detail_pane_names_formats_only_when_there_is_more_than_plain_text() {
+    use i_slint_backend_testing::ElementQuery;
+    let formats_label = |formats: Vec<i32>| {
+        let h = window((1280, 720), false);
+        let mut data = detail_sample();
+        data.formats = ModelRc::new(VecModel::from(formats));
+        h.component.set_detail(data);
+        let _ = render(&h);
+        ElementQuery::from_root(&h.component)
+            .match_descendants()
+            .find_all()
+            .into_iter()
+            .filter_map(|e| e.accessible_label().map(|l| l.to_string()))
+            .find(|l| l.starts_with("Formats"))
+    };
+    assert_eq!(formats_label(vec![0]), None, "plain text only: no field");
+    assert_eq!(
+        formats_label(vec![0, 1]).as_deref(),
+        Some("Formats: Text, HTML")
+    );
+    assert_eq!(formats_label(vec![3]).as_deref(), Some("Formats: Image"));
+}
+
 #[test]
 fn the_detail_pane_keeps_the_list_at_480px_or_more() {
     use i_slint_backend_testing::ElementQuery;
