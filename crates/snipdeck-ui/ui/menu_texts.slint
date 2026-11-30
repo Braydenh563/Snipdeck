@@ -120,6 +120,15 @@ export global MenuTexts {
     pure public function item-colour() -> string {
         return @tr("Colour");
     }
+    pure public function item-tags() -> string {
+        return @tr("Tags…");
+    }
+    pure public function item-new-tag() -> string {
+        return @tr("New tag…");
+    }
+    pure public function item-no-label() -> string {
+        return @tr("No label");
+    }
     pure public function item-sensitive() -> string {
         return @tr("Sensitive");
     }
@@ -256,5 +265,9 @@ export global MenuTexts {
     }
     pure public function board-manage() -> string {
         return @tr("Manage boards…");
+    }
+    // Every board's lists and items at once (Main only).
+    pure public function board-all() -> string {
+        return @tr("All boards");
     }
 }

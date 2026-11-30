@@ -408,3 +408,47 @@ fn a_restore_brings_back_same_text_items_use_counts_unused_tags_and_empty_lists(
         .sum();
     assert_eq!(lists, 3, "the empty list");
 }
+
+/// Blind-1 H4: restoring a backup into the library it came from fills the existing board and
+/// lists (matched by name) instead of making a second board of the same name, and the whole
+/// restore is one undo step.
+#[test]
+fn restoring_into_the_same_library_fills_its_board_and_undoes_in_one_step() {
+    use snipdeck_app::starter::{StarterWords, ensure_first_run};
+    let dir = tempfile::tempdir().unwrap();
+    let mut store = Store::open(dir.path()).unwrap();
+    ensure_first_run(&mut store, &StarterWords::english(), now()).unwrap();
+    let mut ctl = rig_on(store);
+    assert!(ctl.backup_now(dir.path()), "Settings > Back up now");
+    let path = fs::read_dir(dir.path().join("backups"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .find(|p| p.extension().is_some_and(|x| x == "snipdeck"))
+        .expect("the backup");
+    let before = ctl.main_screen();
+    let started = before
+        .lists
+        .iter()
+        .position(|l| l.name == "Getting started")
+        .expect("the starter list");
+    ctl.main_delete_list_at(started, true);
+    ctl.main_empty_trash();
+    assert_eq!(ctl.store().all_items().unwrap().len(), 0);
+
+    assert!(ctl.restore_backup(&path));
+    let boards = ctl.store().boards().unwrap();
+    assert_eq!(boards.len(), 1, "no second \"My snippets\"");
+    let names: Vec<String> = ctl
+        .store()
+        .lists(boards[0].id)
+        .unwrap()
+        .iter()
+        .map(|l| l.name.to_string())
+        .collect();
+    assert_eq!(names, ["Snippets", "Getting started"], "one Snippets list");
+    assert_eq!(ctl.store().all_items().unwrap().len(), 5);
+
+    ctl.undo();
+    assert_eq!(ctl.store().all_items().unwrap().len(), 0, "one undo step");
+    assert_eq!(ctl.store().boards().unwrap().len(), 1);
+}

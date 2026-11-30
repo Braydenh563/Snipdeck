@@ -1961,3 +1961,84 @@ fn alt_arrows_carry_an_item_into_and_out_of_a_group_without_the_mouse() {
         "Alt+Down from the last place leaves it"
     );
 }
+
+/// Blind-1 H14: the item menu's "Tags…" lists every tag (nested ones by path), ticks the ones the
+/// item carries, toggles one per choice as one Undo step and stays open; "New tag…" opens the
+/// item editor, which has the New tag field.
+#[test]
+fn the_item_menus_tags_row_toggles_tags_and_new_tag_opens_the_editor() {
+    use snipdeck_core::{Name, Tag};
+    use snipdeck_store::TagRepo;
+    let mut w = world();
+    let work = Tag::new(Name::new("work").expect("name"));
+    let mut invoices = Tag::new(Name::new("invoices").expect("name"));
+    invoices.parent = Some(work.id);
+    let home = Tag::new(Name::new("home").expect("name"));
+    for tag in [&work, &invoices, &home] {
+        w.ctl.store.insert_tag(tag).expect("tag");
+    }
+    let id = w.ctl.view().rows[0].id;
+    w.ctl.open_item_menu(0, false);
+    let entries = w.ctl.view().item_menu.expect("menu");
+    let at = entries
+        .iter()
+        .position(|e| *e == ItemMenuEntry::Tags)
+        .expect("a Tags row");
+    assert_eq!(
+        entries[at + 1],
+        ItemMenuEntry::Group,
+        "where the Main window has it"
+    );
+    w.ctl.choose_item_menu(at);
+    let labels = |w: &World| -> Vec<(ChooseLabel, bool)> {
+        w.ctl
+            .view()
+            .choose_menu
+            .expect("the tags")
+            .entries
+            .into_iter()
+            .map(|e| (e.label, e.checked))
+            .collect()
+    };
+    let tag = |s: &str| ChooseLabel::Tag(s.to_owned());
+    assert_eq!(
+        labels(&w),
+        [
+            (tag("home"), false),
+            (tag("work"), false),
+            (tag("work/invoices"), false),
+            (ChooseLabel::NewTag, false),
+        ]
+    );
+    w.ctl.choose_item_menu(2);
+    assert!(
+        w.ctl
+            .store
+            .item(id)
+            .expect("item")
+            .tags
+            .contains(&invoices.id)
+    );
+    assert_eq!(
+        labels(&w)[2],
+        (tag("work/invoices"), true),
+        "stays open, ticked"
+    );
+    w.ctl.choose_item_menu(2);
+    assert_eq!(
+        w.ctl.store.item(id).expect("item").tags.len(),
+        0,
+        "a second choice takes it off"
+    );
+    w.ctl.undo();
+    assert!(
+        w.ctl
+            .store
+            .item(id)
+            .expect("item")
+            .tags
+            .contains(&invoices.id)
+    );
+    assert_eq!(w.ctl.choose_item_menu(3), [Effect::EditItem(id)]);
+    assert!(w.ctl.view().choose_menu.is_none());
+}

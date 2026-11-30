@@ -686,6 +686,7 @@ pub const fn item_menu_shortcut(entry: crate::controller::ItemMenuEntry) -> &'st
         | ItemMenuEntry::OpenInColours
         | ItemMenuEntry::MoveTo
         | ItemMenuEntry::Colour
+        | ItemMenuEntry::Tags
         | ItemMenuEntry::Sensitive { .. }
         | ItemMenuEntry::Separator => "",
     }
@@ -712,6 +713,7 @@ pub fn item_menu_label(window: &PanelWindow, entry: crate::controller::ItemMenuE
         ItemMenuEntry::Trash => t.invoke_item_trash(),
         ItemMenuEntry::MoveTo => t.invoke_item_move_to(),
         ItemMenuEntry::Colour => t.invoke_item_colour(),
+        ItemMenuEntry::Tags => t.invoke_item_tags(),
         ItemMenuEntry::Sensitive { .. } => t.invoke_item_sensitive(),
         ItemMenuEntry::MoveUp { .. } => moves.invoke_menu_move_up(),
         ItemMenuEntry::MoveDown { .. } => moves.invoke_menu_move_down(),
@@ -813,6 +815,7 @@ where
         BoardMenuEntry::Separator => return String::new(),
         BoardMenuEntry::New => t.invoke_board_new(),
         BoardMenuEntry::Manage => t.invoke_board_manage(),
+        BoardMenuEntry::AllBoards { .. } => t.invoke_board_all(),
     }
     .into()
 }
@@ -834,6 +837,7 @@ where
         NameError::Empty => t.invoke_name_empty(),
         NameError::TooLong { max } => t.invoke_name_too_long(int(*max)),
         NameError::ControlChar => t.invoke_name_control_char(),
+        NameError::Taken => t.invoke_board_name_taken(),
     }
     .into()
 }

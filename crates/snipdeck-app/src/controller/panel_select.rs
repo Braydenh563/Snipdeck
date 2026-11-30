@@ -10,7 +10,7 @@ use snipdeck_store::{ItemRepo, TrashRepo, Trashable};
 
 use super::{
     Controller, Library, PanelMenu, UseResult, failed, neutral,
-    views::{ChooseEntry, ChooseLabel, ChooseMenu},
+    views::{ChooseEntry, ChooseLabel, ChooseMenu, Effect},
 };
 use crate::{
     history::{Action, Change, Membership},
@@ -428,6 +428,23 @@ where
                 }));
                 Some(ChooseMenu { entries })
             }
+            PanelMenu::Tags(_) => {
+                let tags = self.store.tags().unwrap_or_default();
+                let tree = snipdeck_core::TagTree::new(&tags);
+                let mut entries: Vec<ChooseEntry> = tree
+                    .walk()
+                    .into_iter()
+                    .map(|tag| ChooseEntry {
+                        checked: !items.is_empty() && items.iter().all(|i| i.tags.contains(&tag)),
+                        label: ChooseLabel::Tag(tree.path(tag)),
+                    })
+                    .collect();
+                entries.push(ChooseEntry {
+                    label: ChooseLabel::NewTag,
+                    checked: false,
+                });
+                Some(ChooseMenu { entries })
+            }
             PanelMenu::PasteAs(id) if let Some(c) = self.colour_of_item(id) => Some(ChooseMenu {
                 entries: snipdeck_colour::Format::ALL
                     .iter()
@@ -473,6 +490,33 @@ where
             }
             _ => {}
         }
+    }
+
+    /// Row `index` of item `id`'s Tags choice: a tag goes on every target (off when every target
+    /// has it) and the choice stays open; the last row, "New tag…", opens the item editor.
+    pub(super) fn choose_tag(&mut self, id: ItemId, index: usize) -> Vec<Effect> {
+        let tags = self.store.tags().unwrap_or_default();
+        let Some(tag) = snipdeck_core::TagTree::new(&tags)
+            .walk()
+            .get(index)
+            .copied()
+        else {
+            self.menu = PanelMenu::None;
+            self.menu_targets.clear();
+            return if index == tags.len() {
+                vec![Effect::EditItem(id)]
+            } else {
+                Vec::new()
+            };
+        };
+        let ids = self.menu_targets.clone();
+        let on = !ids.iter().all(|i| {
+            self.store
+                .item(*i)
+                .is_ok_and(|item| item.tags.contains(&tag))
+        });
+        self.tag_items(&ids, tag, on, false);
+        Vec::new()
     }
 
     /// Moves `ids` to the Trash and offers Undo for 5 s (the same Trash and Undo as the Main

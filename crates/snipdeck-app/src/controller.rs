@@ -521,6 +521,9 @@ enum PanelMenu {
     Move,
     /// The item menu's "Colour": the labels to choose from.
     Colour,
+    /// The item menu's "Tags…": the tags to toggle on the targets, from item `0`'s menu
+    /// ("New tag…" edits it).
+    Tags(ItemId),
     /// The item menu's "Paste as...": the transforms to choose from, for this item.
     PasteAs(ItemId),
     /// The context menu of a list tab.
