@@ -690,6 +690,88 @@ fn tag_labels(r: &Rig) -> Vec<String> {
         .collect()
 }
 
+// ---- Closed windows leave the accessibility tree (blind test 1, M16) --------------------------
+// A hidden Slint window keeps its accessibility tree, so a closed dialog is let go of and made
+// again on the next open.
+
+/// Runs the zero-delay timers, where a closed window is let go of.
+fn settle() {
+    slint::platform::update_timers_and_animations();
+}
+
+#[test]
+fn a_closed_list_editor_is_dropped_and_made_again_on_the_next_open() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_add_list_requested();
+        let editor = r.binding.list_editor().expect("list editor");
+        let weak = editor.as_weak();
+        editor.invoke_cancel_requested();
+        assert!(!editor.window().is_visible());
+        drop(editor);
+        assert!(r.binding.list_editor().is_none(), "Cancel lets go of it");
+        settle();
+        assert!(weak.upgrade().is_none(), "the window itself is gone");
+
+        r.ui.invoke_add_list_requested();
+        let editor = r.binding.list_editor().expect("made again");
+        assert!(editor.window().is_visible());
+        // The window's X: the same.
+        editor
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+        drop(editor);
+        settle();
+        assert!(r.binding.list_editor().is_none(), "the X lets go of it");
+    });
+}
+
+#[test]
+fn a_closed_tag_manager_is_dropped_and_made_again_on_the_next_open() {
+    on_ui_thread(|| {
+        let r = rig_with_tags();
+        r.ui.invoke_manage_tags_requested();
+        let manager = r.binding.tag_manager().expect("tag manager");
+        let weak = manager.as_weak();
+        manager.invoke_close_requested();
+        drop(manager);
+        settle();
+        assert!(r.binding.tag_manager().is_none());
+        assert!(weak.upgrade().is_none(), "the window itself is gone");
+        r.ui.invoke_manage_tags_requested();
+        let manager = r.binding.tag_manager().expect("made again");
+        assert!(manager.window().is_visible());
+        assert_eq!(manager.get_tags().row_count(), 2, "and filled");
+    });
+}
+
+#[test]
+fn a_finished_welcome_tour_is_dropped_and_made_again_on_the_next_run() {
+    on_ui_thread(|| {
+        let r = rig();
+        let tour = OnboardingUi::new(&r.ctl, Rc::new(NoHost));
+        r.ui.invoke_command_requested(Command::Tour.id());
+        let window = tour.window().expect("created");
+        let weak = window.as_weak();
+        window.invoke_skip_requested();
+        assert!(r.ctl.borrow().tour_step().is_none(), "Skip ends the tour");
+        drop(window);
+        settle();
+        assert!(tour.window().is_none(), "the ended tour lets go of it");
+        assert!(weak.upgrade().is_none(), "the window itself is gone");
+
+        r.ui.invoke_command_requested(Command::Tour.id());
+        let window = tour.window().expect("made again");
+        assert!(window.window().is_visible());
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+        drop(window);
+        settle();
+        assert!(tour.window().is_none(), "closing it lets go of it too");
+    });
+}
+
 /// The Tags heading's + opens the tag manager ready to type the new tag's name; colour and
 /// nesting are set on its row there (boards-manage item 2).
 #[test]
@@ -726,13 +808,16 @@ fn the_tags_gear_opens_the_tag_manager_with_the_tags_and_counts() {
             .collect();
         assert_eq!(names, tag_labels(&r));
 
-        // Closed with its X and opened again from the menu entry: the same window comes back.
+        // Closed with its X and opened again from the menu entry: a new window comes back (the
+        // closed one is let go of, M16).
         manager
             .window()
             .dispatch_event(slint::platform::WindowEvent::CloseRequested);
         assert!(!manager.window().is_visible());
         r.ui.invoke_manage_tags_requested();
-        assert!(manager.window().is_visible());
+        let again = r.binding.tag_manager().expect("tag manager");
+        assert!(again.window().is_visible());
+        assert!(!manager.window().is_visible(), "not the closed one");
     });
 }
 

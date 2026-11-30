@@ -11,6 +11,7 @@
     clippy::cast_possible_truncation,
     clippy::cast_possible_wrap,
     clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
     reason = "test code: a failure is a failed test; pixel sizes are tiny"
 )]
 
@@ -832,6 +833,94 @@ fn tabbing_to_a_group_button_off_the_strip_scrolls_it_into_view() {
         right <= 280.0 + 0.5,
         "the button ends at {right}, past the window"
     );
+
+/// Blind test 1, L12: "Show all" beside a section title was a 43x15 target (its text box). It takes the header row's
+/// height and some room each side: at least 24x24.
+#[test]
+fn the_show_all_link_is_at_least_a_24px_target() {
+    let s = open(320, false, 0, |_| {
+        let mut row = header("EMOJI", 0.0, "Show all");
+        row.link_kind = 1;
+        vec![row]
+    });
+    s.h.advance(Duration::from_millis(50));
+    let links = ElementQuery::from_root(&s.h.component)
+        .match_descendants()
+        .match_predicate(|e| e.accessible_label().is_some_and(|l| l == "Show all"))
+        .find_all();
+    // The query can return one element more than once; every hit must be the full-size target.
+    assert_ne!(links.len(), 0, "a Show all link");
+    for link in &links {
+        let size = link.size();
+        assert!(
+            size.width >= 24.0 && size.height >= 24.0,
+            "Show all is {}x{}",
+            size.width,
+            size.height
+        );
+    }
+}
+
+/// Blind test 1, M11: at text size 225 % in a 260px Panel the kind tabs were squeezed to "E…", "Kao…", "Ic…". Each
+/// tab keeps its whole name (the width it has in a wide Panel); the row scrolls instead.
+#[test]
+fn the_kind_tabs_keep_their_names_in_a_narrow_panel_at_a_large_text_size() {
+    const KINDS: [&str; 5] = ["All", "Emoji", "Kaomoji", "Icons", "Characters"];
+    // Tabs found with `kind` chosen, by name (the query can return one element more than once), and whether the chosen
+    // tab's accent underline is painted in the kind row (tabs scrolled out of the row are not found, and their
+    // reported place does not follow the scroll, so the underline is the proof that the chosen tab is in view).
+    let shown = |width: u32, kind: i32| -> (std::collections::BTreeMap<String, (f32, f32)>, bool) {
+        let s = open(width, false, kind, emoji_rows);
+        s.h.component
+            .global::<SystemLook<'_>>()
+            .set_text_scale(2.25);
+        s.h.advance(Duration::from_millis(50));
+        let tabs: std::collections::BTreeMap<String, (f32, f32)> =
+            ElementQuery::from_root(&s.h.component)
+                .match_descendants()
+                .match_predicate(|e| {
+                    e.accessible_label()
+                        .is_some_and(|l| KINDS.contains(&l.as_str()))
+                        && e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Tab)
+                })
+                .find_all()
+                .iter()
+                .map(|t| {
+                    let label = t.accessible_label().unwrap_or_default().to_string();
+                    (
+                        label,
+                        (t.absolute_position().y + t.size().height, t.size().width),
+                    )
+                })
+                .collect();
+        // The underline is the tab's bottom 2px.
+        let (row_bottom, _) = tabs["All"];
+        let frame = s.h.render_settled();
+        let underline = (0..width)
+            .filter(|&x| {
+                let [r, g, b] = frame.pixel(x, row_bottom as u32 - 1);
+                b > 180 && r < 120 && g < 170
+            })
+            .count()
+            >= 20;
+        (tabs, underline)
+    };
+    let (wide, _) = shown(1200, 0);
+    assert_eq!(wide.len(), 5, "five kind tabs in a wide Panel");
+    for (kind, name) in KINDS.iter().enumerate() {
+        let (narrow, underline) = shown(260, kind as i32);
+        assert!(
+            underline,
+            "{name}, the chosen kind, is scrolled into view at 260"
+        );
+        for (shown_name, (_, n)) in &narrow {
+            let w = wide[shown_name].1;
+            assert!(
+                n + 0.5 >= w,
+                "{shown_name} is {n}px at 260, {w}px in a wide Panel"
+            );
+        }
+    }
 }
 
 #[test]

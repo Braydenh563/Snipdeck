@@ -692,16 +692,36 @@ fn empty_state_has_heading_sentence_and_one_primary_action() {
             "heading {heading:?}"
         );
     }
-    let action = find(&ui, "Save from clipboard", AccessibleRole::Button);
+    let action = find(&ui, "New item", AccessibleRole::Button);
     assert!(action.size().height >= MIN_HIT);
     action.invoke_accessible_default_action();
     assert_eq!(ui.get_actions(), 1);
+    find(&ui, "Save from clipboard", AccessibleRole::Button).invoke_accessible_default_action();
+    assert_eq!(ui.get_secondaries(), 1);
     // The search kind has no action.
-    let buttons = ["Save from clipboard", "Add a list", "Capture a snippet"]
+    let buttons = ["New item", "Save from clipboard", "Import…", "Add a list", "Capture a snippet"]
         .iter()
         .filter(|n| !missing(&ui, n, AccessibleRole::Button))
         .count();
-    assert_eq!(buttons, 3);
+    assert_eq!(buttons, 5);
+}
+
+// The redesign: the first state's three buttons share one width and one centre line, and the primary is the tallest.
+fn empty_state_buttons_share_one_width_and_centre_line() {
+    let ui = start(EmptyStateGallery::new);
+    let group = ["New item", "Save from clipboard", "Import…"].map(|n| find(&ui, n, AccessibleRole::Button));
+    let centre = |e: &ElementHandle| e.absolute_position().x + e.size().width / 2.0;
+    for b in &group[1..] {
+        assert!((b.size().width - group[0].size().width).abs() < 0.5, "equal widths");
+        assert!((centre(b) - centre(&group[0])).abs() < 0.5, "one centre line");
+    }
+    assert!(group[0].size().height >= 36.0 - 0.5, "primary is 36 tall: {}", group[0].size().height);
+    // The heading sits on the same axis as the buttons.
+    let heading = find(&ui, "No items yet", AccessibleRole::Text);
+    assert!((centre(&heading) - centre(&group[0])).abs() < 0.5, "heading and buttons share the axis");
+    // The hint line: spoken as "Control N", under the last button.
+    let hint = find(&ui, "Control N", AccessibleRole::Text);
+    assert!(hint.absolute_position().y > group[2].absolute_position().y + group[2].size().height, "hint under the buttons");
 }
 
 }

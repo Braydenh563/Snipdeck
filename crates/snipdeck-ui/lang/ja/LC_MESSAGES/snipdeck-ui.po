@@ -2948,6 +2948,9 @@ msgstr "プレーンテキスト"
 msgid "Plus"
 msgstr "プラス"
 
+msgid "Press"
+msgstr "いつでも"
+
 msgid "Press Ctrl+K in Main to find any action by name."
 msgstr "メインウィンドウで Ctrl+K を押すと、名前で操作を探せます。"
 
@@ -3170,11 +3173,17 @@ msgstr "置換後"
 msgid "Required"
 msgstr "必須"
 
+msgid "Reset"
+msgstr "リセット"
+
 msgid "Reset Panel size and position"
 msgstr "パネルのサイズと位置をリセット"
 
 msgid "Reset size and position"
 msgstr "サイズと位置をリセット"
+
+msgid "Reset {}"
+msgstr "{}をリセット"
 
 msgid "Resize panel"
 msgstr "パネルのサイズ変更"
@@ -4717,6 +4726,9 @@ msgstr "オフセットは符号、数字、単位で書きます(例：{} や {
 msgid "and {} more"
 msgid_plural "and {} more"
 msgstr[0] "ほか {} 件"
+
+msgid "anytime"
+msgstr "を押す"
 
 msgid "appearance colour bright day"
 msgstr "外観 色 明るい 昼"

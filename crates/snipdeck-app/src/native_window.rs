@@ -506,6 +506,22 @@ pub fn note_window_event(name: &str, window: &slint::Window, event: &winit::even
         return;
     };
     FOCUSED.with(|set| set.borrow_mut().set(id, *focused));
+    report_focus_later();
+}
+
+/// `window` is about to be dropped: it no longer has the focus, whether or not a focus-lost
+/// event came (see [`crate::closed_window`]).
+pub fn forget_focus(window: &slint::Window) {
+    let Some(id) = window.with_winit_window(slint::winit_030::winit::window::Window::id) else {
+        return;
+    };
+    FOCUSED.with(|set| set.borrow_mut().set(id, false));
+    report_focus_later();
+}
+
+/// Reports a change in "does a Snipdeck window have the focus" once the next window's gain had
+/// time to come.
+fn report_focus_later() {
     slint::Timer::single_shot(FOCUS_SETTLE, || {
         let change = FOCUSED.with(|set| set.borrow_mut().take_change());
         let report = ON_ACTIVE.with(|f| f.borrow().clone());

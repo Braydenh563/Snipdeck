@@ -1168,6 +1168,47 @@ fn days_in_the_trash_is_held_between_one_and_365_and_shown() {
 
 /// Perf regression: opening the page used to decode the newest backup at every bind, open and
 /// redraw (two full reads per open). Each backup file is opened once; a new file is opened once more.
+/// L8: each preference section has a Reset button named for it that puts that section back and no other.
+#[test]
+fn a_section_has_a_reset_button_that_restores_only_its_settings() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_theme_chosen(2);
+        r.ui.invoke_panel_width_chosen(350);
+        assert_eq!(
+            r.ctl.borrow().settings().theme,
+            snipdeck_app::settings::Theme::Dark
+        );
+        element(&r.ui, "Reset Appearance", AccessibleRole::Button)
+            .invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        let s = r.ctl.borrow().settings().clone();
+        assert_eq!(
+            s.theme,
+            snipdeck_app::settings::Theme::System,
+            "Appearance is back"
+        );
+        assert_eq!(s.panel_width, 350, "Panel layout was not reset");
+        for name in [
+            "Shortcuts",
+            "Panel layout",
+            "Opening the Panel",
+            "Privacy",
+            "Programs",
+            "Typing",
+        ] {
+            element(&r.ui, &format!("Reset {name}"), AccessibleRole::Button);
+        }
+        for name in ["Backups and your data", "Support"] {
+            assert_eq!(
+                ElementHandle::find_by_accessible_label(&r.ui, &format!("Reset {name}")).count(),
+                0,
+                "{name} holds data, so no Reset"
+            );
+        }
+    });
+}
+
 #[test]
 fn the_page_opens_each_backup_file_once() {
     on_ui_thread(|| {

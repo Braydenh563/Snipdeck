@@ -1670,10 +1670,19 @@ ui_tests! {
         find(&ui, "Save what you paste often.", AccessibleRole::Text);
         // One centred group: the actions share one width and one centre line, whatever shortcut caps they carry.
         let save = find(&ui, "Save from clipboard", AccessibleRole::Button);
+        // The toolbar has a New item button too: the empty state's is the one just above "Save from clipboard".
+        let new_item = all(&ui, "New item", AccessibleRole::Button)
+            .into_iter()
+            .find(|b| b.absolute_position().y < save.absolute_position().y && (b.absolute_position().x - save.absolute_position().x).abs() < 0.5)
+            .expect("the primary New item above the text actions");
         let import = find(&ui, "Import…", AccessibleRole::Button);
         let centre = |e: &ElementHandle| e.absolute_position().x + e.size().width / 2.0;
         assert!((save.size().width - import.size().width).abs() < 0.5, "equal widths: {} vs {}", save.size().width, import.size().width);
         assert!((centre(&save) - centre(&import)).abs() < 0.5, "one centre line: {} vs {}", centre(&save), centre(&import));
+        assert!((new_item.size().width - save.size().width).abs() < 0.5, "the primary has the width of the text actions");
+        assert!((centre(&new_item) - centre(&save)).abs() < 0.5, "the primary is on the same centre line");
+        assert!((new_item.size().width - 260.0).abs() < 0.5, "the fixed primary width: {}", new_item.size().width);
+        find(&ui, "Control N", AccessibleRole::Text);
         take(&log);
         find(&ui, "Save from clipboard", AccessibleRole::Button).invoke_accessible_default_action();
         find(&ui, "New item", AccessibleRole::Button).invoke_accessible_default_action();
