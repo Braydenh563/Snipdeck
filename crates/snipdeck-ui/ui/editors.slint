@@ -225,7 +225,6 @@ component PlaceholderHelpText inherits Text {
     font-size: Type.sm;
     vertical-alignment: center;
     wrap: word-wrap;
-    accessible-role: none;
 }
 
 // One line of the template placeholder help. The chips share one column (as wide as the longest token), so the help
@@ -250,7 +249,9 @@ component PlaceholderRow inherits VerticalLayout {
             chosen => { root.chosen(); }
             chip-focused(y, h) => { root.chip-focused(y, h); }
         }
-        PlaceholderHelpText { text: root.help; }
+        // Hidden at each use, not on the component: a role set on a component root still makes every instance an
+        // unnamed accessible node in Slint 1.18 (blind test 1, L9).
+        PlaceholderHelpText { text: root.help; accessible-role: none; }
     }
     if root.stacked: VerticalLayout {
         spacing: Space.s0-5;
@@ -267,6 +268,7 @@ component PlaceholderRow inherits VerticalLayout {
         Rectangle {
             height: stacked-help.preferred-height;
             stacked-help := PlaceholderHelpText {
+                accessible-role: none;
                 x: 0px;
                 y: 0px;
                 width: parent.width;

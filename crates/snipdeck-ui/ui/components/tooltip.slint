@@ -18,7 +18,6 @@ export component Tooltip inherits Rectangle {
     border-width: Theme.hc-border != transparent ? 1px : 0px;
     border-color: Theme.hc-border;
     opacity: root.open ? 1.0 : 0.0;
-    accessible-role: AccessibleRole.none;
     animate opacity { duration: Motion.fade; easing: Motion.out; }
 
     label := Text {
