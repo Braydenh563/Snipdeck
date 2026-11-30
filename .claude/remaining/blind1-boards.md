@@ -18,7 +18,9 @@ Branch claude/blind1-boards (base claude/compassionate-pascal-pod8ux).
 - Tags "+": the Tags heading's + opens the tag manager on its New tag field.
 - Merged base twice (and the hub's a2b8bad); fixed merge gaps (ChooseLabel::Tag arm, run_command split, budget Context main_item). Pushed, gate --changed green.
 
+- Manage lists window, Lists gear (heading + rail), "Manage lists…" palette command; reviewed; 7 review fixes incl. the delete dialog's ignored move-to choice (also in Manage boards). Goldens re-blessed: library-chips-{light,dark,high-contrast,225}, main-rail-light, main-scale-light.
+
 ## Next
-Manage lists window + Lists gear + "Manage lists…" palette command (worker agent, brief in session scratchpad; .claude/remaining/manage-lists.md).
+Nothing: every blind-1 boards item is done (M17 Windows-unverified).
 
 ## Blocked

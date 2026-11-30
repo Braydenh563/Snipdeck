@@ -85,6 +85,9 @@ msgstr "La contraseña maestra está activada. Snipdeck la pide la primera vez q
 msgid "A master password locks your sensitive items."
 msgstr "Una contraseña maestra bloquea tus fragmentos sensibles."
 
+msgid "A new list on this board"
+msgstr "Una lista nueva en este tablero"
+
 msgid "A new random ID each time"
 msgstr "Un ID aleatorio nuevo cada vez"
 
@@ -1107,6 +1110,9 @@ msgstr "Eliminar grupo"
 msgid "Delete list"
 msgstr "Eliminar lista"
 
+msgid "Delete list {}"
+msgstr "Eliminar la lista {}"
+
 msgid "Delete list {}?"
 msgstr "¿Eliminar la lista {}?"
 
@@ -1248,6 +1254,9 @@ msgstr "Editar fragmento"
 msgid "Edit list"
 msgstr "Editar lista"
 
+msgid "Edit list {}"
+msgstr "Editar la lista {}"
+
 msgid "Edit list…"
 msgstr "Editar lista…"
 
@@ -1343,6 +1352,9 @@ msgstr "Cada comando, a una búsqueda de distancia"
 
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr "Todos los fragmentos con «{}» pasan a tener «{}» y «{}» se elimina. Puedes deshacerlo."
+
+msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
+msgstr "Todas las listas con sus fragmentos. Editar cambia su nombre, color, icono, orden y tablero. Al eliminar una lista se pregunta qué pasa con sus fragmentos; puedes deshacerlo."
 
 msgid "Everything checks out."
 msgstr "Todo está en orden."
@@ -1767,8 +1779,14 @@ msgstr "Los fragmentos que pegues aparecerán aquí."
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr "Sus fragmentos van a la Papelera con ella. Puedes deshacerlo."
 
+msgid "Its items move to a new list. You can undo it."
+msgstr "Sus fragmentos pasan a una lista nueva. Puedes deshacerlo."
+
 msgid "Its items move to another list on this board. You can undo it."
 msgstr "Sus fragmentos pasan a otra lista de este tablero. Puedes deshacerlo."
+
+msgid "Its items move to the list below. You can undo it."
+msgstr "Sus fragmentos pasan a la lista de abajo. Puedes deshacerlo."
 
 msgid "Its lists and items move to the board below. You can undo it."
 msgstr "Sus listas y fragmentos pasan al tablero indicado. Puedes deshacerlo."
@@ -2012,6 +2030,12 @@ msgstr "Gestionar tableros"
 msgid "Manage boards…"
 msgstr "Gestionar tableros…"
 
+msgid "Manage lists"
+msgstr "Gestionar listas"
+
+msgid "Manage lists…"
+msgstr "Gestionar listas…"
+
 msgid "Manage tags"
 msgstr "Administrar etiquetas"
 
@@ -2126,8 +2150,17 @@ msgstr "Bajar"
 msgid "Move group to list…"
 msgstr "Mover el grupo a otra lista…"
 
+msgid "Move its items to"
+msgstr "Mover sus fragmentos a"
+
 msgid "Move its lists to"
 msgstr "Mover sus listas a"
+
+msgid "Move list {} down"
+msgstr "Bajar la lista {}"
+
+msgid "Move list {} up"
+msgstr "Subir la lista {}"
 
 msgid "Move panel"
 msgstr "Mover el panel"
@@ -4919,6 +4952,9 @@ msgstr "etiqueta: {}"
 
 msgid "list change"
 msgstr "cambio de lista"
+
+msgid "lists rename delete reorder move"
+msgstr "listas renombrar eliminar ordenar mover"
 
 msgid "lower case"
 msgstr "minúsculas"

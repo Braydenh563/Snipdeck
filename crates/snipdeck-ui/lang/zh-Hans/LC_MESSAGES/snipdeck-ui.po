@@ -85,6 +85,9 @@ msgstr "已开启主密码。首次使用敏感片段时，Snipdeck 会要求输
 msgid "A master password locks your sensitive items."
 msgstr "主密码可锁定你的敏感片段。"
 
+msgid "A new list on this board"
+msgstr "此看板中的新列表"
+
 msgid "A new random ID each time"
 msgstr "每次生成新的随机ID"
 
@@ -1106,6 +1109,9 @@ msgstr "删除分组"
 msgid "Delete list"
 msgstr "删除列表"
 
+msgid "Delete list {}"
+msgstr "删除列表 {}"
+
 msgid "Delete list {}?"
 msgstr "删除列表 {}？"
 
@@ -1247,6 +1253,9 @@ msgstr "编辑片段"
 msgid "Edit list"
 msgstr "编辑列表"
 
+msgid "Edit list {}"
+msgstr "编辑列表 {}"
+
 msgid "Edit list…"
 msgstr "编辑列表…"
 
@@ -1342,6 +1351,9 @@ msgstr "每个命令，一搜即得"
 
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr "所有带“{}”的片段都会改为“{}”，并删除“{}”。可以撤销。"
+
+msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
+msgstr "所有列表及其片段。“编辑”可更改名称、颜色、图标、排序和看板。删除列表时会询问如何处理其片段；可以撤销。"
 
 msgid "Everything checks out."
 msgstr "一切正常。"
@@ -1763,8 +1775,14 @@ msgstr "你粘贴过的片段会显示在这里。"
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr "其片段将随列表一起移入回收站。可以撤销。"
 
+msgid "Its items move to a new list. You can undo it."
+msgstr "其片段将移到新列表。可以撤销。"
+
 msgid "Its items move to another list on this board. You can undo it."
 msgstr "其片段将移到此看板的另一个列表。可以撤销。"
+
+msgid "Its items move to the list below. You can undo it."
+msgstr "其片段将移到下方的列表。可以撤销。"
 
 msgid "Its lists and items move to the board below. You can undo it."
 msgstr "其列表和片段将移到下方的看板。可以撤销。"
@@ -2007,6 +2025,12 @@ msgstr "管理看板"
 msgid "Manage boards…"
 msgstr "管理看板…"
 
+msgid "Manage lists"
+msgstr "管理列表"
+
+msgid "Manage lists…"
+msgstr "管理列表…"
+
 msgid "Manage tags"
 msgstr "管理标签"
 
@@ -2121,8 +2145,17 @@ msgstr "下移"
 msgid "Move group to list…"
 msgstr "将分组移到列表…"
 
+msgid "Move its items to"
+msgstr "将其片段移到"
+
 msgid "Move its lists to"
 msgstr "将其列表移到"
+
+msgid "Move list {} down"
+msgstr "将列表 {} 下移"
+
+msgid "Move list {} up"
+msgstr "将列表 {} 上移"
 
 msgid "Move panel"
 msgstr "移动面板"
@@ -4900,6 +4933,9 @@ msgstr "标签：{}"
 
 msgid "list change"
 msgstr "列表更改"
+
+msgid "lists rename delete reorder move"
+msgstr "列表 重命名 删除 排序 移动"
 
 msgid "lower case"
 msgstr "小写"

@@ -9,6 +9,8 @@
 //! Every control in the window is wired. "New item" and Edit open the item editor, which has
 //! its own window ([`editor_binding`](crate::editor_binding)); the Recent section lists the inbox's entries.
 
+mod list_manager;
+
 use std::{
     cell::{Cell, RefCell},
     rc::{Rc, Weak},
@@ -132,6 +134,8 @@ struct MainCore<S, C: Clipboard, K, T> {
     tag_manager: RefCell<Option<ui::TagManager>>,
     /// The Manage boards window, made the first time it is wanted.
     board_manager: RefCell<Option<ui::BoardManager>>,
+    /// The Manage lists window, made the first time it is wanted.
+    list_manager: RefCell<Option<ui::ListManager>>,
     /// Set once the window has been on screen: from then on a hidden Main is not drawn.
     been_shown: std::cell::Cell<bool>,
     /// Redraws this window (registered with `binding::register_redraw`).
@@ -170,6 +174,12 @@ where
     #[must_use]
     pub fn board_editor(&self) -> Option<ui::BoardEditor> {
         self.core.editors.borrow().board.as_ref().map(clone_handle)
+    }
+
+    /// The Manage lists window, if one has been opened.
+    #[must_use]
+    pub fn list_manager(&self) -> Option<ui::ListManager> {
+        self.core.list_manager.borrow().as_ref().map(clone_handle)
     }
 
     /// The Tag manager window, if one has been opened.
@@ -363,6 +373,7 @@ where
         self.sync_editors(&screen);
         self.sync_tag_manager(&screen, false);
         self.sync_board_manager(&screen);
+        self.sync_list_manager(&screen);
         crate::binding::arm_paste(&self.controller);
         *self.shown.borrow_mut() = Some(screen);
     }
@@ -382,6 +393,11 @@ where
                 .is_some_and(|w| w.window().is_visible())
             || self
                 .board_manager
+                .borrow()
+                .as_ref()
+                .is_some_and(|w| w.window().is_visible())
+            || self
+                .list_manager
                 .borrow()
                 .as_ref()
                 .is_some_and(|w| w.window().is_visible())
@@ -919,6 +935,7 @@ where
                 editors: RefCell::new(Editors::default()),
                 tag_manager: RefCell::new(None),
                 board_manager: RefCell::new(None),
+                list_manager: RefCell::new(None),
                 been_shown: std::cell::Cell::new(false),
                 toast_redraw: Rc::new(move || {
                     if let Some(core) = toast_weak.upgrade() {
@@ -1314,6 +1331,13 @@ where
                     redraw_all();
                 }
                 CloseRequestResponse::HideWindow
+            });
+        }
+        {
+            let core = Rc::clone(&core);
+            window.on_manage_lists_requested(move || {
+                crate::trace!("callback main manage_lists_requested");
+                core.act(Controller::main_manage_lists_open);
             });
         }
         {

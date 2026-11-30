@@ -20,8 +20,9 @@
 use i_slint_backend_testing::{AccessibleRole, ElementQuery};
 use slint::{ComponentHandle, LogicalSize, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, BoardManager, HelpWindow, ItemEditor, ListEditor, MainWindow, OnboardingWindow,
-    PanelWindow, PickerWindow, SettingsPage, SystemLook, TagManager, ToastKind, UnlockWindow,
+    BoardEditor, BoardManager, HelpWindow, ItemEditor, ListEditor, ListManager, MainWindow,
+    OnboardingWindow, PanelWindow, PickerWindow, SettingsPage, SystemLook, TagManager, ToastKind,
+    UnlockWindow,
     testing::{Frame, Harness},
 };
 
@@ -189,10 +190,8 @@ fn run<C: ComponentHandle>(
     }
 }
 
-#[test]
-fn every_window_is_named_sized_and_keyboard_visible_in_every_look() {
-    let mut all = Vec::new();
-    let mut checked = 0;
+/// The managers: tags, boards and lists.
+fn managers(all: &mut Vec<String>, checked: &mut usize) {
     run(
         "tag manager",
         TagManager::new,
@@ -201,8 +200,8 @@ fn every_window_is_named_sized_and_keyboard_visible_in_every_look() {
             c.set_dark(d);
         },
         |c| (c.get_min_window_width(), c.get_min_window_height()),
-        &mut all,
-        &mut checked,
+        all,
+        checked,
     );
     run(
         "board manager",
@@ -212,9 +211,27 @@ fn every_window_is_named_sized_and_keyboard_visible_in_every_look() {
             c.set_dark(d);
         },
         |c| (c.get_min_window_width(), c.get_min_window_height()),
-        &mut all,
-        &mut checked,
+        all,
+        checked,
     );
+    run(
+        "list manager",
+        ListManager::new,
+        |c, d| {
+            editor::list_manager(c);
+            c.set_dark(d);
+        },
+        |c| (c.get_min_window_width(), c.get_min_window_height()),
+        all,
+        checked,
+    );
+}
+
+#[test]
+fn every_window_is_named_sized_and_keyboard_visible_in_every_look() {
+    let mut all = Vec::new();
+    let mut checked = 0;
+    managers(&mut all, &mut checked);
     run(
         "list editor",
         ListEditor::new,

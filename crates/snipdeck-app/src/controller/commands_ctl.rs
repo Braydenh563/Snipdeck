@@ -209,6 +209,7 @@ where
             Command::Redo => self.redo(),
             Command::NewBoard => self.main_new_board(),
             Command::ManageBoards => self.main_manage_boards_open(),
+            Command::ManageLists => self.main_manage_lists_open(),
             Command::Lock => self.lock_now(),
             Command::Quit => self.pending.push(Effect::Quit),
             Command::Symbols | Command::Colours | Command::PickColour | Command::SavedColours => {

@@ -86,6 +86,7 @@ fn only_commands_that_ask_a_further_question_end_in_an_ellipsis() {
         "Group colour…",
         "Group…",
         "Manage boards…",
+        "Manage lists…",
         "Manage tags…",
         "Move group to list…",
         "Move selected item to a list…",

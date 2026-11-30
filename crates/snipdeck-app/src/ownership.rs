@@ -81,6 +81,8 @@ pub enum Win {
     TagManager,
     /// The Manage boards window.
     BoardManager,
+    /// The Manage lists window.
+    ListManager,
     /// The list editor.
     ListEditor,
     /// The board editor.
