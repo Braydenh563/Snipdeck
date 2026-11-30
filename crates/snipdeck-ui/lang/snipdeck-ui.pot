@@ -688,7 +688,7 @@ msgstr ""
 msgid "Change…"
 msgstr ""
 
-#: ui/symbols.slint:495
+#: ui/symbols.slint:506
 msgid "Character"
 msgstr ""
 
@@ -1684,7 +1684,7 @@ msgstr ""
 msgid "Edit…"
 msgstr ""
 
-#: ui/symbols.slint:52 ui/symbols.slint:246 ui/symbols.slint:495
+#: ui/symbols.slint:52 ui/symbols.slint:246 ui/symbols.slint:506
 msgid "Emoji"
 msgstr ""
 
@@ -2212,7 +2212,7 @@ msgstr ""
 msgid "Hue {} degrees, saturation {} percent, brightness {} percent"
 msgstr ""
 
-#: ui/editors.slint:2393 ui/editors.slint:2395 ui/symbols.slint:495
+#: ui/editors.slint:2393 ui/editors.slint:2395 ui/symbols.slint:506
 msgid "Icon"
 msgstr ""
 
@@ -2370,7 +2370,7 @@ msgstr ""
 msgid "Just now"
 msgstr ""
 
-#: ui/symbols.slint:52 ui/symbols.slint:246 ui/symbols.slint:495
+#: ui/symbols.slint:52 ui/symbols.slint:246 ui/symbols.slint:506
 msgid "Kaomoji"
 msgstr ""
 
@@ -5002,7 +5002,7 @@ msgstr ""
 msgid "Switch this list to Manual order?"
 msgstr ""
 
-#: ui/command_texts.slint:20 ui/panel.slint:688 ui/panel.slint:2151 ui/panel.slint:3170 ui/symbols.slint:62 ui/symbols.slint:429
+#: ui/command_texts.slint:20 ui/panel.slint:688 ui/panel.slint:2151 ui/panel.slint:3170 ui/symbols.slint:62 ui/symbols.slint:440
 msgid "Symbols"
 msgstr ""
 

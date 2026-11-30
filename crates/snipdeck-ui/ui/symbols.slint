@@ -321,7 +321,7 @@ export component SymbolsView inherits Rectangle {
         if root.strip-shown && root.text-strip: Rectangle {
             height: Space.hit + 2 * Space.s1;
             clip: true;
-            Flickable {
+            strip := Flickable {
                 content-width: max(self.width, textstrip.preferred-width);
                 interactive: true;
                 textstrip := HorizontalLayout {
@@ -332,7 +332,7 @@ export component SymbolsView inherits Rectangle {
                     padding-bottom: Space.s1;
                     spacing: Space.s1;
                     alignment: stretch;
-                    for grow in root.groups: Rectangle {
+                    for grow in root.groups: chip := Rectangle {
                         horizontal-stretch: 1;
                         min-width: max(Space.hit-min, chiplabel.preferred-width + 2 * Space.s2);
                         border-radius: Radius.md;
@@ -343,6 +343,17 @@ export component SymbolsView inherits Rectangle {
                         accessible-label: grow.label;
                         accessible-action-default => { root.group-picked(grow.group); }
                         cfocus := FocusScope {
+                            // Tab to a button beyond the strip's edge scrolls it into view (a focus ring that is
+                            // clipped away is no ring).
+                            changed has-focus => {
+                                if (self.has-focus) {
+                                    if (chip.x < -strip.content-x) {
+                                        strip.content-x = min(0px, Space.s1 - chip.x);
+                                    } else if (chip.x + chip.width > -strip.content-x + strip.width) {
+                                        strip.content-x = strip.width - chip.x - chip.width - Space.s1;
+                                    }
+                                }
+                            }
                             key-pressed(event) => {
                                 if (event.text == Key.Return || event.text == " ") {
                                     root.group-picked(grow.group);
