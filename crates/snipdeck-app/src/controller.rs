@@ -70,6 +70,19 @@ pub use views::{
     UseResult, View,
 };
 
+/// The board and list the Panel opens on: the list saved in the settings (`saved`, an id text)
+/// with its board, or nothing when there is none or it is gone (the first list then).
+fn start_view<S: snipdeck_store::ListRepo>(
+    store: &S,
+    saved: &str,
+) -> (Option<snipdeck_core::BoardId>, Option<ListId>) {
+    saved
+        .parse::<ListId>()
+        .ok()
+        .and_then(|id| store.list(id).ok())
+        .map_or((None, None), |l| (Some(l.board_id), Some(l.id)))
+}
+
 use crate::{
     accent::Accent,
     dock::DockState,
@@ -574,7 +587,8 @@ where
         settings: Settings,
     ) -> snipdeck_store::Result<Self> {
         let index_cache = crate::index_cache::IndexCache::new();
-        let mut model = PanelModel::load_cached(&store, None, None, &index_cache)?;
+        let (board, list) = start_view(&store, &settings.panel_list);
+        let mut model = PanelModel::load_cached(&store, board, list, &index_cache)?;
         model.set_policy(policy_of(&settings));
         model.set_paste_rules(settings.paste_rules());
         model.set_target(target.current());

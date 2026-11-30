@@ -370,24 +370,20 @@ impl PickerModel {
             .map(|n| {
                 let p = &self.places[*n];
                 let item = self.item(p);
-                let title = if item.title.trim().is_empty() {
-                    item.preview.lines().next().unwrap_or_default().to_owned()
-                } else {
-                    item.title.clone()
-                };
+                let (title, preview) = crate::panel::card_texts(item);
                 Entry {
                     id: item.id,
                     kind: item.kind,
                     sensitive: item.sensitive,
                     marks: search_mark::marks(
                         &title,
-                        &item.preview,
+                        &preview,
                         item.sensitive,
                         self.tag_hits.get(n).map(String::as_str),
                         &self.query,
                     ),
                     title,
-                    preview: item.preview.clone(),
+                    preview,
                     board: self.board_of(p).name.as_str().to_owned(),
                     list: self.list_of(p).name.as_str().to_owned(),
                     accent: self.list_of(p).accent,
