@@ -273,21 +273,21 @@ pub fn search(catalog: &Catalog, query: &str, lang: Lang, kind: Option<Kind>) ->
         // A character that a keyword names outright (`sum` for ∑, `at most` for ≤) is the one
         // the user means: it ranks with the name prefixes, ahead of the obscure names that merely
         // start with the same letters (blind test 2 M8).
-        let named = sym.kind == Kind::Character && exact_keyword(catalog, names, index, &q);
-        if named {
+        let by_keyword = sym.kind == Kind::Character && exact_keyword(catalog, names, index, &q);
+        if by_keyword {
             rank = rank.map(|r| r.min(Rank::NamePrefix));
         }
         if let Some(r) = rank {
-            best.insert(index, (r, named));
+            best.insert(index, (r, by_keyword));
         }
     }
     let mut hits: Vec<(Hit, bool)> = best
         .into_iter()
-        .map(|(index, (rank, named))| (Hit { index, rank }, named))
+        .map(|(index, (rank, by_keyword))| (Hit { index, rank }, by_keyword))
         .collect();
-    // Within a rank: a keyword-named character first, icons after everything that is text.
+    // Within a rank: a keyword-by_keyword character first, icons after everything that is text.
     let is_icon = |i: usize| catalog.symbol(i).is_some_and(|s| s.kind == Kind::Icon);
-    hits.sort_by_key(|(h, named)| (h.rank, is_icon(h.index), !named, h.index));
+    hits.sort_by_key(|(h, by_keyword)| (h.rank, is_icon(h.index), !by_keyword, h.index));
     hits.into_iter().map(|(h, _)| h).collect()
 }
 
