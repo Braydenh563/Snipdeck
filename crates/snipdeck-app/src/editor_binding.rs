@@ -232,7 +232,18 @@ where
         let _ = window.show();
         crate::ownership::opened(crate::ownership::Win::ItemEditor);
         crate::native_window::fit_when_settled(&window);
-        window.invoke_focus_title();
+        if view.focus_tag {
+            window.invoke_focus_new_tag();
+            // Once the window has its size, bring the field clear of the footer.
+            let weak = window.as_weak();
+            slint::Timer::single_shot(std::time::Duration::from_millis(200), move || {
+                if let Some(window) = weak.upgrade() {
+                    window.invoke_focus_new_tag();
+                }
+            });
+        } else {
+            window.invoke_focus_title();
+        }
         if view.restored {
             window.invoke_mark_dirty();
         }

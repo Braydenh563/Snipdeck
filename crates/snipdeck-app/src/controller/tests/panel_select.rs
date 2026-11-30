@@ -2068,6 +2068,6 @@ fn the_item_menus_tags_row_toggles_tags_and_new_tag_opens_the_editor() {
             .tags
             .contains(&invoices.id)
     );
-    assert_eq!(w.ctl.choose_item_menu(3), [Effect::EditItem(id)]);
+    assert_eq!(w.ctl.choose_item_menu(3), [Effect::EditItemTag(id)]);
     assert!(w.ctl.view().choose_menu.is_none());
 }

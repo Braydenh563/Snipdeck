@@ -179,6 +179,17 @@ where
         }
     }
 
+    /// Opens the item editor with "More options" open and the keyboard in "New tag" (the Tags
+    /// choice's "New tag…"). An editor already open for the item is raised and given the same.
+    pub fn open_item_editor_on_new_tag(&mut self, id: ItemId) {
+        self.open_item_editor(id);
+        if let Some(slot) = self.item_editor.as_mut()
+            && slot.target == ItemTarget::Item(id)
+        {
+            slot.focus_tag = true;
+        }
+    }
+
     /// Ctrl+E in the Picker on result row `index`: closes the Picker and edits that item.
     pub fn picker_edit(&mut self, index: usize) {
         let Some(id) = self.picker.as_ref().and_then(|p| p.item_at(index)) else {
@@ -264,6 +275,7 @@ where
         let mut slot = ItemEditorSlot {
             seq: 0,
             raise: 0,
+            focus_tag: false,
             target: ItemTarget::New,
             fields: fields.clone(),
             lists,
@@ -359,6 +371,7 @@ where
         let mut slot = ItemEditorSlot {
             seq: 0,
             raise: 0,
+            focus_tag: false,
             target: ItemTarget::Item(id),
             fields: fields.clone(),
             lists,

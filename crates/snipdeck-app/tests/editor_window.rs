@@ -1586,3 +1586,79 @@ fn a_focus_request_left_by_a_refused_file_does_not_survive_opening_a_file_item()
         assert_eq!(ed.get_source_focus_request(), 0);
     });
 }
+
+// ---- Tags typed into "New tag" (blind test 2, H2) -------------------------------------------------
+
+/// A tag typed into "New tag" and not confirmed with Enter is still made when Save is pressed.
+#[test]
+fn a_tag_typed_in_new_tag_and_not_entered_is_saved_with_the_item() {
+    on_ui_thread(|| {
+        let r = rig();
+        menu(&r, "New item");
+        let ed = r.ed();
+        ed.set_item_title("Sign-off".into());
+        ed.set_content("Kind regards,".into());
+        ed.invoke_focus_new_tag();
+        type_text(ed.window(), "signoff");
+        assert_eq!(
+            find(&ed, "New tag", AccessibleRole::TextInput)
+                .accessible_value()
+                .as_deref(),
+            Some("signoff"),
+            "the name is in the New tag field"
+        );
+        save(&ed);
+        assert!(!r.editor_shown(), "the editor closed");
+        let id = r.id("Sign-off");
+        let ctl = r.ctl.borrow();
+        let tags = snipdeck_store::TagRepo::tags(ctl.store()).expect("tags");
+        let item = ctl.store().item(id).expect("item");
+        let names: Vec<&str> = tags
+            .iter()
+            .filter(|t| item.tags.contains(&t.id))
+            .map(|t| t.name.as_str())
+            .collect();
+        assert_eq!(names, ["signoff"]);
+    });
+}
+
+/// "Tags... > New tag..." opens the editor with More options open (even when it was left closed)
+/// and the keyboard in the New tag field, which says how to add the tag.
+#[test]
+fn the_tags_menus_new_tag_opens_the_editor_on_the_new_tag_field() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ctl.borrow_mut().set_editor_more_open(false);
+        r.panel.invoke_context_menu_requested(0, 0.0, 0.0);
+        settle();
+        let texts = |r: &Rig| -> Vec<String> {
+            r.panel
+                .get_item_menu_entries()
+                .iter()
+                .map(|e| e.text.to_string())
+                .collect()
+        };
+        let at = texts(&r)
+            .iter()
+            .position(|t| t.starts_with("Tags"))
+            .expect("a Tags row");
+        r.panel.invoke_item_menu_activated(at as i32);
+        settle();
+        let last = texts(&r).len() - 1;
+        r.panel.invoke_item_menu_activated(last as i32);
+        settle();
+        let ed = r.ed();
+        assert!(ed.get_more_shown(), "More options is open");
+        type_text(ed.window(), "zz");
+        assert!(!ed.get_content().contains("zz"));
+        let field = find(&ed, "New tag", AccessibleRole::TextInput);
+        assert_eq!(field.accessible_value().as_deref(), Some("zz"));
+        // The hint says what adds the tag.
+        assert!(
+            ElementHandle::find_by_accessible_label(&ed, "Add tag")
+                .next()
+                .is_some(),
+            "an Add button next to the field"
+        );
+    });
+}

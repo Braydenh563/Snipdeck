@@ -1063,7 +1063,21 @@ export component ItemEditor inherits Window {
     changed title-error => { if (root.title-error != "") { if (root.content-error != "") { root.leave-preview(); } else { root.show-title-error(); } } }
     changed privacy-error => { if (root.privacy-error != "") { root.leave-preview(); } }
     changed source-error => { if (root.source-error != "") { root.leave-preview(); } }
+    // A name typed in "New tag" becomes a tag (Enter, the Add button, or Save with the name still in the field).
+    function commit-new-tag() {
+        if (new-tag.text != "") {
+            root.tag-added(new-tag.text);
+            root.touch();
+            new-tag.text = "";
+        }
+    }
+    // The keyboard goes to "New tag", which is brought into view once the window has its size.
+    public function focus-new-tag() {
+        new-tag.focus();
+        root.reveal-field(new-tag.absolute-position.y, new-tag.height + Space.s4);
+    }
     function try-save() {
+        root.commit-new-tag();
         root.show-errors = true;
         if (root.content-missing || root.source-missing || root.content-error != "" || root.title-error != "" || root.source-error != "") {
             root.leave-preview();
@@ -1857,18 +1871,22 @@ export component ItemEditor inherits Window {
                                 }
                             }
                         }
-                        new-tag := TextField {
-                            label: @tr("New tag");
-                            placeholder: @tr("New tag, then Enter");
-                            accepted(t) => {
-                                if (t != "") {
-                                    root.tag-added(t);
-                                    root.touch();
-                                    self.text = "";
+                        HorizontalLayout {
+                            spacing: Space.s2;
+                            new-tag := TextField {
+                                horizontal-stretch: 1;
+                                label: @tr("New tag");
+                                placeholder: @tr("New tag, then Enter");
+                                accepted(t) => { root.commit-new-tag(); }
+                                changed has-focus => {
+                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                 }
                             }
-                            changed has-focus => {
-                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            Button {
+                                text: @tr("Add");
+                                a11y-label: @tr("Add tag");
+                                enabled: new-tag.text != "";
+                                clicked => { root.commit-new-tag(); new-tag.focus(); }
                             }
                         }
                     }
