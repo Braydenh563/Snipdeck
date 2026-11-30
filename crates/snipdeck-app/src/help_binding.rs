@@ -637,6 +637,15 @@ where
         }
     }
 
+    fn toast_undo(&self) {
+        self.controller.borrow_mut().toast_action();
+        redraw_all();
+    }
+
+    fn toast_hover(&self, on: bool) {
+        self.controller.borrow_mut().toast_hover(on);
+    }
+
     fn danger_toast(&self, message: ToastMessage) {
         self.controller
             .borrow_mut()
@@ -853,13 +862,8 @@ where
             core.controller.borrow_mut().toast_dismiss();
             redraw_all();
         });
-        wire!(on_toast_undo, |core| {
-            core.controller.borrow_mut().toast_action();
-            redraw_all();
-        });
-        wire!(on_toast_hover_changed, |core, on| {
-            core.controller.borrow_mut().toast_hover(on);
-        });
+        wire!(on_toast_undo, |core| core.toast_undo());
+        wire!(on_toast_hover_changed, |core, on| core.toast_hover(on));
         wire!(on_check_again_requested, |core| {
             core.run_checks();
             redraw_all();

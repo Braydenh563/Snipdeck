@@ -977,19 +977,20 @@ struct BackupScan {
     opened: usize,
 }
 
-/// Lists `folder` (`library` is `None` without a data folder: nothing is listed) and finds the
+/// Lists `folder` (`listed` is false without a data folder: nothing is listed) and finds the
 /// newest file that opens. Each file is opened once: `checked` holds the ones read before.
 fn scan_backups(
     folder: &std::path::Path,
-    library: Option<Option<String>>,
+    listed: bool,
+    library: Option<&str>,
     mut checked: Vec<(BackupFile, Option<usize>)>,
     keep: usize,
     today: jiff::civil::Date,
 ) -> BackupScan {
-    let found = if let Some(id) = library {
+    let found = if listed {
         // Another library's backups in a shared folder are not this library's to list.
         let mut all = backup::list_backups(folder).unwrap_or_default();
-        all.retain(|f| !f.is_foreign_to(id.as_deref()));
+        all.retain(|f| !f.is_foreign_to(library));
         all
     } else {
         Vec::new()
@@ -1501,10 +1502,8 @@ where
     /// one that is still running.
     fn refresh_backups(self: &Rc<Self>) {
         let folder = self.backup_folder();
-        let library = self
-            .data_dir
-            .is_some()
-            .then(|| self.controller.borrow().library_id());
+        let listed = self.data_dir.is_some();
+        let library = self.controller.borrow().library_id();
         let (keep, today) = {
             let ctl = self.controller.borrow();
             (
@@ -1517,7 +1516,7 @@ where
         self.scan_ticket.set(ticket);
         let this = Rc::clone(self);
         crate::ui_thread::off_ui(
-            move || scan_backups(&folder, library, checked, keep, today),
+            move || scan_backups(&folder, listed, library.as_deref(), checked, keep, today),
             move |scan| {
                 // A newer scan took the cache, or has already answered.
                 if this.scan_ticket.get() != ticket {
