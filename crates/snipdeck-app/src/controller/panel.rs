@@ -964,6 +964,14 @@ where
         if resized && self.resizing {
             // A resize under way says so with each new size.
             self.resize_at = self.clock.now();
+            // A size that changed under the grip makes the press a drag, not the first press of a
+            // double-click: a quick second grab resizes again.
+            if self
+                .placement(monitor)
+                .is_some_and(|p| (p.w, p.h) != (frame.w, frame.h))
+            {
+                self.last_grip = None;
+            }
         }
         if self.dragging() {
             // A drag remembers its own end.

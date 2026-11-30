@@ -2839,6 +2839,26 @@ fn a_double_press_on_a_side_grip_resets_the_floating_width() {
     );
 }
 
+// audit 3 recent 7: a quick second grab of the same grip after a drag that changed the size is a second resize,
+// not the second press of a double-click.
+#[test]
+fn a_quick_second_grab_after_a_real_resize_resizes_again() {
+    use crate::frame::Edge;
+    let mut w = floating(DockTrigger::Off);
+    assert_eq!(
+        w.ctl.resize(Edge::Right),
+        [Effect::ResizeWindow(Edge::Right)]
+    );
+    advance(&w, 100);
+    w.ctl.frame_changed(&display(), Rect { w: 400, ..FLOATING });
+    advance(&w, 200);
+    assert_eq!(
+        w.ctl.resize(Edge::Right),
+        [Effect::ResizeWindow(Edge::Right)],
+        "the width the drag gave stays"
+    );
+}
+
 #[test]
 fn two_slow_or_different_presses_are_not_a_double() {
     use crate::frame::Edge;

@@ -1364,10 +1364,10 @@ end_frame_mode | crates/snipdeck-app/src/controller/panel.rs:930
 frame_changed | crates/snipdeck-app/src/controller/panel.rs:946
 frame_moved | crates/snipdeck-app/src/controller/panel.rs:954
 remember_frame | crates/snipdeck-app/src/controller/panel.rs:958
-placement | crates/snipdeck-app/src/controller/panel.rs:1047
-restore_anchor | crates/snipdeck-app/src/controller/panel.rs:1065
-restore_frame | crates/snipdeck-app/src/controller/panel.rs:1104
-restore_on | crates/snipdeck-app/src/controller/panel.rs:1112
+placement | crates/snipdeck-app/src/controller/panel.rs:1055
+restore_anchor | crates/snipdeck-app/src/controller/panel.rs:1073
+restore_frame | crates/snipdeck-app/src/controller/panel.rs:1112
+restore_on | crates/snipdeck-app/src/controller/panel.rs:1120
 
 ### crates/snipdeck-app/src/controller/panel_ctl.rs
 
@@ -11164,7 +11164,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/click_modes.rs` | 7 |
 | `crates/snipdeck-app/src/controller/tests/colour_main.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/colours.rs` | 54 |
-| `crates/snipdeck-app/src/controller/tests/dock.rs` | 103 |
+| `crates/snipdeck-app/src/controller/tests/dock.rs` | 104 |
 | `crates/snipdeck-app/src/controller/tests/group_nesting.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/item_menu_parity.rs` | 2 |
 | `crates/snipdeck-app/src/controller/tests/look_settings.rs` | 18 |
