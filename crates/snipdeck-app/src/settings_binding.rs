@@ -2510,6 +2510,9 @@ where
         }
         wire!(on_toast_dismissed, |core| core
             .act(Controller::toast_dismiss));
+        wire!(on_toast_undo, |core| core.act(Controller::toast_action));
+        wire!(on_toast_hover_changed, |core, on| core
+            .act(|ctl| ctl.toast_hover(on)));
         wire!(on_master_unlock_requested, |core| core
             .act(Controller::request_unlock));
         window.on_master_strength(|password| crate::master_password::strength(&password).level());
@@ -2876,9 +2879,11 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
                 ToastPhase::Hold => ui::ToastPhase::Hold,
                 ToastPhase::Exit => ui::ToastPhase::Exit,
             });
+            window.set_toast_undo_label(wording::toast_button_text(window, toast).into());
             window.set_toast_text(wording::toast_text(window, &toast.message).into());
         } else {
             window.set_toast_text(SharedString::new());
+            window.set_toast_undo_label(SharedString::new());
             window.set_toast_phase(ui::ToastPhase::Exit);
         }
     }

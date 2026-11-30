@@ -618,6 +618,7 @@ where
                 ToastPhase::Hold => ui::ToastPhase::Hold,
                 ToastPhase::Exit => ui::ToastPhase::Exit,
             });
+            window.set_toast_undo_label(wording::toast_button_text(&window, toast).into());
             window.set_toast_text(wording::toast_text(&window, &toast.message).into());
             if self.controller.borrow_mut().claim_toast_timer(
                 toast.seq,
@@ -631,6 +632,7 @@ where
             }
         } else {
             window.set_toast_text(SharedString::new());
+            window.set_toast_undo_label(SharedString::new());
             window.set_toast_phase(ui::ToastPhase::Exit);
         }
     }
@@ -850,6 +852,13 @@ where
         wire!(on_toast_dismissed, |core| {
             core.controller.borrow_mut().toast_dismiss();
             redraw_all();
+        });
+        wire!(on_toast_undo, |core| {
+            core.controller.borrow_mut().toast_action();
+            redraw_all();
+        });
+        wire!(on_toast_hover_changed, |core, on| {
+            core.controller.borrow_mut().toast_hover(on);
         });
         wire!(on_check_again_requested, |core| {
             core.run_checks();
