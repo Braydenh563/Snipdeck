@@ -576,6 +576,7 @@ fn deck_behaviour() {
     cjk_cards_keep_their_height_and_stay_inside_the_column();
     the_use_button_uses_the_item_once_and_never_only_selects_it();
     the_use_button_is_a_button_for_assistive_technology_only_on_a_hovered_or_selected_row();
+    hovering_a_cards_number_names_the_key_alt_and_the_digit();
 }
 
 /// The use buttons ("Paste <title>") the gallery shows right now (the query reports a repeated one more than once).
@@ -682,4 +683,25 @@ fn the_use_button_is_a_button_for_assistive_technology_only_on_a_hovered_or_sele
     button.invoke_accessible_default_action();
     assert_eq!(ui.get_last_action(), "use");
     assert_eq!(ui.get_last_title(), "Design spec");
+}
+
+/// M15: the card shows "4" but the key is Alt+4, so resting the pointer on the number says so; the rest of the row does not.
+fn hovering_a_cards_number_names_the_key_alt_and_the_digit() {
+    let ui = gallery();
+    let card = &trio(&ui, "Design spec")[COMPACT];
+    let (at, size) = (card.absolute_position(), card.size());
+    let move_to = |x: f32| {
+        ui.window().dispatch_event(WindowEvent::PointerMoved {
+            position: LogicalPosition::new(at.x + x, at.y + size.height / 2.0),
+        });
+        advance(50);
+    };
+    move_to(10.0);
+    assert_eq!(
+        ui.get_last_tip(),
+        "Alt+4",
+        "the number cell asks for a tooltip"
+    );
+    move_to(size.width / 2.0);
+    assert_eq!(ui.get_last_tip(), "", "off the number, no Alt+4 tooltip");
 }
