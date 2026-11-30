@@ -74,7 +74,7 @@ where
         self.read_inline(run);
     }
 
-    /// [`paste_create`](Self::paste_create) for the windows: text and pictures are saved at once
+    /// `paste_create` for the windows: text and pictures are saved at once
     /// (`None`), but files copied in Explorer are not read here. They come back as a drop to read
     /// off the UI thread with [`DropRun::next_job`] and finish with
     /// [`drop_read_done`](Self::drop_read_done), like files dropped on the window, so pasting ten
