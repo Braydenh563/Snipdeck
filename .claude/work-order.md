@@ -8,11 +8,13 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - [x] Merge #38 ci-split (06a89d80; #34 #37 #39 #40 updated, #36 conflict resolved e3d649c1; hub notes PR #41) when green; push hub notes onto it after; update-branch #34 #36 #37, merge each when green
 - [x] Merge #39 symbols+runes (merged 9526cf92) (#40 audit-3 merged 10154f86; #34 674b0c3a, #37 a2a2d405, #41 merged)
 - [x] boards-drag PR #52 opened by hub (merge when green)
-- [ ] Merge worker PRs as green: merged #43 #45 #47 #42 #44 #49 #50 #46 #39, #48 13c77cb1, #51 8a4feb8c, #52 501dff57, #57 2eb2ee61, #58 M4 3e113151, #59 21f1ba2a, #53 a954b101 (hub merges), #63 952c050e, #64 85841322, #61 3088dd94, #62 bae0956a, #56 e8fab7b6, #55 c99f6749, #65+#66+#67 batch 5c202a28, settings goldens 7443d8ff, #69 67e76f75, #68 1bf425f9; open: #60 audit3-ui-3, #54 settings-lazy (testing)
+- [ ] Merge worker PRs as green: merged #43 #45 #47 #42 #44 #49 #50 #46 #39, #48 13c77cb1, #51 8a4feb8c, #52 501dff57, #57 2eb2ee61, #58 M4 3e113151, #59 21f1ba2a, #53 a954b101 (hub merges), #63 952c050e, #64 85841322, #61 3088dd94, #62 bae0956a, #56 e8fab7b6, #55 c99f6749, #65+#66+#67 batch 5c202a28, settings goldens 7443d8ff, #69 67e76f75, #68 1bf425f9; open: #60 audit3-ui-3, #70 audit3-data-2 (43779dbc, merge when green); closed #54 (drop lazy, ~4 ms) and #71 (dup of 7443d8ff)
 - [x] Fable blind user test 1 (#46 merged 8bf72e17) -> 54 findings assigned: a11y session_01NKjURsjRGUWCM9mEihDxAB, visual session_01NKjURtwDDQwRcbnGntHHea, boards (H4 H9 H14 M4 M6 M17 M18 L4 L17), template-help (H7 H12 M7 M19 L14 L16), perf (H8 M5 M8 M12-15 L2 L8 L15)
 - [ ] Merge blind1 fix PRs as green
 - [ ] Empty-state: 16 goldens blessed 9aafb377 on #55; [!] owner to OK the 9 sibling crops (sent) before merge
 - [ ] audit3 data remainder (data 5/7/8, library 4, extras 10, bindings 3/6/7/8/10/11, final2 2-9, i18n items): fresh worker session_01NKjURsWtCTEwF7tdHmZLir, branch claude/audit3-data-2
+- [ ] Owner item: collapsed rail shows 3 identical gears; keep only Settings gear -> boards worker session_01NKjURw3CvHB4xeH78o9ktq, branch claude/rail-one-gear (crops to owner before bless)
+- [ ] Follow-ups: data worker session_01NKjURsWtCTEwF7tdHmZLir rest of audit3-data on claude/audit3-data-3; symbols worker tools 3/4 then perf 1/6/7/8 testable parts
 - [ ] Fable blind user test 2 (owner named Fable) after every audit-3 and blind-1 finding is merged; assign and fix all findings
 - [ ] Fable blind user test 3 after blind-2 findings are merged; assign and fix all findings
 - [ ] [!] owner: the Linux (fmt, clippy, doc, deny) job dies with 'runner received a shutdown signal' and no log on ~1 in 4 runs (#51 #52 #56 #61 #62); likely clippy OOM on ubuntu-latest. Suggested CI change: CARGO_BUILD_JOBS=2 for that job. Hub reruns failed jobs meanwhile. (lint-job runner deaths)
