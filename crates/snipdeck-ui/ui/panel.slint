@@ -913,6 +913,11 @@ export component PanelWindow inherits Window {
     // it, so that scrolling away from the selection and back never makes its row snap itself into view (a row the
     // ListView re-creates, or re-positions after a height re-estimate, would otherwise jump the list).
     property <bool> follow-sel: true;
+    // Where the current row is drawn in the list (set by its group), for the reader's stand-in row.
+    property <length> sel-row-y: 0px;
+    property <length> sel-row-h: 0px;
+    // The list shows rows and the cursor is on one: the reader has a row to be on.
+    property <bool> reader-row: !root.list-hidden && root.sel >= 0 && root.sel < root.rows.length;
     changed sel => {
         root.follow-sel = true;
         let jump = abs(root.sel - root.last-sel) > root.page-rows;
@@ -2174,6 +2179,7 @@ export component PanelWindow inherits Window {
                     tab-bar := ListTabBar {
                         changed has-focus => { root.tabs-focused = self.has-focus; }
                         none-selected: root.list-hidden;
+                        page-name: root.recent-open ? @tr("Recent") : root.symbols-open ? @tr("Symbols") : root.colours-open ? @tr("Colours") : "";
                         tabs: root.tabs;
                         current <=> root.current-tab;
                         label: @tr("Lists");
@@ -2207,6 +2213,7 @@ export component PanelWindow inherits Window {
                     more-label: @tr("+{} more", root.pinned.length - 2);
                     accessible-role: AccessibleRole.list;
                     accessible-label: @tr("Pinned items");
+                    accessible-delegate-focus: self.reader-index;
                     use(i) => { root.pinned-used(i); }
                     copy(i) => { root.pinned-copied(i); }
                     context-menu-requested(i, x, y) => {
@@ -2240,12 +2247,35 @@ export component PanelWindow inherits Window {
                         accessible-role: AccessibleRole.list;
                         accessible-label: @tr("Item list");
                         accessible-value: root.sel >= 0 && root.sel < root.rows.length ? root.rows[root.sel].title : "";
+                        // The reader's focus is the current row (blind test 2, H8): the rows live in a virtualised ListView
+                        // beside this scope, which Slint cannot point a focus at, so the scope carries one stand-in row, put
+                        // where the current row is drawn and named as the row names itself.
+                        accessible-delegate-focus: root.reader-row ? 0 : -1;
                         // Arriving by Tab shows the ring on the current row, as an arrow does.
                         focus-gained(reason) => {
                             if (reason == FocusReason.tab-navigation) { root.list-kbd = true; }
                         }
                         changed has-focus => {
                             if (!self.has-focus) { root.list-kbd = false; }
+                        }
+
+                        if root.reader-row: Rectangle {
+                            property <PanelRow> cur-item: root.rows[root.sel];
+                            x: list.x;
+                            width: list.width;
+                            height: root.sel-row-h;
+                            y: min(max(list.y + list.content-y + root.sel-row-y, 0px), max(0px, deck.height - self.height));
+                            accessible-role: list-item;
+                            accessible-label: self.cur-item.is-header ? root.group-announcement(self.cur-item.title, self.cur-item.group-count, self.cur-item.group-colour)
+                                : self.cur-item.kind == ItemKind.sensitive ? (self.cur-item.title == "" ? @tr("Sensitive item") : self.cur-item.title)
+                                : self.cur-item.preview != "" ? self.cur-item.title + ", " + self.cur-item.preview : self.cur-item.title;
+                            accessible-description: self.cur-item.kind == ItemKind.sensitive ? @tr("Hidden. Hold Space to reveal.") : self.cur-item.list-name;
+                            accessible-expandable: self.cur-item.is-header;
+                            accessible-expanded: !self.cur-item.group-collapsed;
+                            accessible-item-selectable: true;
+                            accessible-item-selected: true;
+                            accessible-item-index: root.sel;
+                            accessible-item-count: root.rows.length;
                         }
                     }
 
@@ -2269,13 +2299,18 @@ export component PanelWindow inherits Window {
                             height: grp.preferred-height + root.row-gap + (g == root.row-groups - 1 ? 2 * Space.s1 : 0px);
 
                             init => {
+                                if (self.has-sel) { root.sel-row-y = self.y; root.sel-row-h = self.height; }
                                 if (self.has-sel && root.follow-sel) { root.reveal(self.y, self.height); }
                             }
                             changed has-sel => {
-                                if (self.has-sel) { root.reveal(self.y, self.height); }
+                                if (self.has-sel) { root.sel-row-y = self.y; root.sel-row-h = self.height; root.reveal(self.y, self.height); }
                             }
                             changed y => {
+                                if (self.has-sel) { root.sel-row-y = self.y; }
                                 if (self.has-sel && root.follow-sel) { root.reveal(self.y, self.height); }
+                            }
+                            changed height => {
+                                if (self.has-sel) { root.sel-row-h = self.height; }
                             }
 
                             // The gaps around the row (above it, and the row gap below it) are drop targets too, so a row can be
@@ -2723,6 +2758,7 @@ export component PanelWindow inherits Window {
 
                     // ---- The Colours tab: picker, values, formats, contrast, schemes (colours.slint) -------------------
                     if root.colours-open: ColoursView {
+                        focus-on-open: !root.tabs-focused;
                         focus-ticks: root.search-ticks;
                         width: parent.width;
                         height: parent.height;

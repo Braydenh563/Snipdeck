@@ -682,7 +682,9 @@ component TrackSlider inherits Rectangle {
     changed focus-request => { scope.focus(); }
     accessible-role: slider;
     accessible-label: root.label;
-    accessible-value: root.value-text;
+    // A number, so the platform's range value has it (a text left it blank, blind test 2, H8); the unit is the description.
+    accessible-value: "\{round(root.value)}";
+    accessible-description: root.value-text;
     accessible-value-minimum: 0;
     accessible-value-maximum: root.max-value;
     accessible-value-step: 1;
@@ -778,6 +780,7 @@ component Surface inherits Rectangle {
     in property <bool> wheel: false;
     in property <string> label;
     in property <string> value-text;
+    in property <float> axis-value;
     callback moved(float, float, bool);
     // Arrow keys: dx, dy in steps (Shift is ten).
     callback nudged(int, int);
@@ -789,7 +792,10 @@ component Surface inherits Rectangle {
     changed focus-request => { scope.focus(); }
     accessible-role: slider;
     accessible-label: root.label;
-    accessible-value: root.value-text;
+    // The axis the increment and decrement actions move is the brightness, in percent, in both modes: that is the number;
+    // both coordinates are the description.
+    accessible-value: "\{round(root.axis-value)}";
+    accessible-description: root.value-text;
     // The axis the increment and decrement actions move (the brightness, in percent), in both modes.
     accessible-value-minimum: 0;
     accessible-value-maximum: 100;
@@ -1116,7 +1122,14 @@ export component ColoursView inherits Rectangle {
 
     background: Theme.bg-surface;
 
-    init => { ColourState.text-focused = false; ColourState.popup = 0; ColourState.dropdown-open = false; }
+    // The tab opens with the keyboard in its first stop, the value field, unless the tab row has it (blind test 2, H8).
+    in property <bool> focus-on-open: false;
+    init => {
+        ColourState.text-focused = false;
+        ColourState.popup = 0;
+        ColourState.dropdown-open = false;
+        if (root.focus-on-open) { input.focus(); }
+    }
     changed typing => { ColourState.text-focused = root.typing; }
     changed any-dropdown => { ColourState.dropdown-open = root.any-dropdown; }
     // A popup that closes gives the keyboard back to where it came from.
@@ -1400,6 +1413,7 @@ export component ColoursView inherits Rectangle {
                             marker-y: ColourState.marker-y;
                             wheel: ColourState.picker-style == 1;
                             label: ColourState.picker-style == 1 ? @tr("Hue and saturation") : @tr("Saturation and brightness");
+                            axis-value: ColourState.bri;
                             value-text: ColourState.picker-style == 1
                                 ? ColourTexts.surface-wheel(round(ColourState.hue), round(ColourState.sat), round(ColourState.bri))
                                 : ColourTexts.surface-square(round(ColourState.sat), round(ColourState.bri));

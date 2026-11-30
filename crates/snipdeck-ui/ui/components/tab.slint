@@ -215,6 +215,8 @@ export component ListTabBar inherits Rectangle {
     in property <int> drag-over-index: -1;
     // No list is the current one (the Recent tab is): no tab is drawn selected, and the current one can be picked again.
     in property <bool> none-selected: false;
+    // The name of the page that is showing instead of a list (Recent, Symbols, Colours); empty while a list shows.
+    in property <string> page-name;
     // Accessible names for the bar and the add button (the app translates them).
     in property <string> label;
     in property <string> add-label;
@@ -257,7 +259,10 @@ export component ListTabBar inherits Rectangle {
     accessible-description: root.a11y-description;
     accessible-item-count: root.tabs.length;
     accessible-orientation: Orientation.horizontal;
-    accessible-delegate-focus: root.current;
+    // While no list tab is the current one (Recent, Symbols or Colours is), the focus is the bar itself, and its value names
+    // the page that shows: the leading tabs are not inside the bar, so Slint cannot point a focus at them.
+    accessible-value: root.page-name;
+    accessible-delegate-focus: root.none-selected ? -1 : root.current;
 
     // An arrow went past the first or last tab (or no tab is current): the host's own tabs come next.
     callback step-past(dir: int);

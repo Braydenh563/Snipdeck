@@ -128,6 +128,9 @@ export component PinnedStrip inherits Rectangle {
     // The stop on show: a chip, or (past the chips) the more button.
     property <int> at: 0;
     property <int> cur: min(root.at, root.has-more ? root.shown : root.shown - 1);
+    // The stop a screen reader is on, as a place among the strip's accessible children (the chips, then "+N more");
+    // the host sets `accessible-delegate-focus` to it (blind test 2, H8).
+    out property <int> reader-index: root.cur;
     forward-focus: scope;
     property <length> gap: Space.s1 + Space.s0-5;
     // What the chips share: the width less both paddings, the gaps between neighbours and the more button.
