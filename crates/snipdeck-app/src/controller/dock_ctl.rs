@@ -770,6 +770,8 @@ where
         if self.dock_collapsed() || self.monitor.is_none() {
             return;
         }
+        // The pointer takes over from a keyboard Move or Size: the frame it leaves is the one kept.
+        self.frame_keys = None;
         let cursor = self.target.cursor().unwrap_or(pointer);
         // What is remembered can say docked while the window is not at that edge (it opened
         // floating at start-up): then it is a floating Panel being moved, not a dock left.

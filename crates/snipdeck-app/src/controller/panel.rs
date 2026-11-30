@@ -799,6 +799,8 @@ where
         {
             return Vec::new();
         }
+        // The pointer takes over from a keyboard Size or Move: the frame it leaves is the one kept.
+        self.frame_keys = None;
         let now = self.clock.now();
         let double = self.last_grip.take().is_some_and(|(last, at)| {
             last == edge && now.as_millisecond() - at.as_millisecond() <= GRIP_DOUBLE_PRESS_MS

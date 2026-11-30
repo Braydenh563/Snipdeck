@@ -2736,6 +2736,33 @@ fn arrow_keys_resize_a_floating_panel_between_its_limits() {
     assert_eq!(short.h, frame::MIN_HEIGHT, "the lowest a Panel goes");
 }
 
+// audit 3 panel 6: a pointer drag or a grip resize during keyboard Move or Size ends the mode, so the next arrow
+// or Esc does not jump the Panel back to the frame the keys remembered.
+#[test]
+fn a_pointer_drag_or_resize_ends_keyboard_move_or_size() {
+    let mut w = floating(DockTrigger::Off);
+    w.ctl.begin_frame_mode(FrameMode::Move);
+    let _ = w.ctl.frame_key(1, 0, false);
+    press(&mut w, (700, 120), Rect { x: 616, ..FLOATING });
+    assert_eq!(w.ctl.frame_mode(), None, "the drag ends the keyboard move");
+    assert_eq!(
+        w.ctl.end_frame_mode(false),
+        Vec::new(),
+        "Esc no longer puts the old frame back"
+    );
+    assert_eq!(w.ctl.frame_key(1, 0, false), Vec::new());
+
+    let mut w = floating(DockTrigger::Off);
+    w.ctl.begin_frame_mode(FrameMode::Size);
+    let _ = w.ctl.frame_key(1, 0, false);
+    assert_eq!(
+        w.ctl.resize(Edge::Right),
+        [Effect::ResizeWindow(Edge::Right)]
+    );
+    assert_eq!(w.ctl.frame_mode(), None, "the grip ends the keyboard size");
+    assert_eq!(w.ctl.end_frame_mode(false), Vec::new());
+}
+
 #[test]
 fn enter_keeps_the_new_frame_and_escape_gives_the_old_one_back() {
     let mut w = floating(DockTrigger::Off);
