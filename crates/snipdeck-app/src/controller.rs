@@ -66,7 +66,8 @@ pub use symbol_ctl::{IconExport, IconSave, SaveOutcome, SymbolChoice, SymbolMenu
 pub use trigger_ctl::{HintOutcome, SkipReason, TypedOutcome};
 pub use views::{
     CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Effect, FillSubmission, FillView,
-    PickerDetail, PickerView, SettingsAction, StackView, ToastPhase, ToastView, UseResult, View,
+    PickerDetail, PickerView, SettingsAction, SideView, StackView, ToastPhase, ToastView,
+    UseResult, View,
 };
 
 /// The board and list the Panel opens on: the list saved in the settings (`saved`, an id text)
@@ -784,6 +785,21 @@ where
                 masked,
             }
         })
+    }
+
+    /// What the Picker, fill form and toast windows show now (see [`SideView`]).
+    #[must_use]
+    pub fn side_view(&self) -> SideView {
+        SideView {
+            picker: self.picker.as_ref().map(|p| self.picker_view(p)),
+            fill: self.fill_view(),
+            toast: self.toast_view(),
+            footer: self.model.footer(),
+            dark: self.look().dark,
+            high_contrast: self.look().high_contrast,
+            accent: self.accent(),
+            reduced_motion: self.look().reduce_motion,
+        }
     }
 
     /// Everything the window shows now.

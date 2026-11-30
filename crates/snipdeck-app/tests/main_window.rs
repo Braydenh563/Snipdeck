@@ -1542,3 +1542,28 @@ fn element_titled(ui: &MainWindow, title: &str) -> ElementHandle {
         .find(|e| e.accessible_label().is_some_and(|l| l.starts_with(title)))
         .unwrap_or_else(|| panic!("no row {title}"))
 }
+
+#[test]
+fn the_filter_menu_has_section_labels_and_each_row_still_toggles_its_own_criterion() {
+    on_ui_thread(|| {
+        let r = rig();
+        let open = |r: &Rig| {
+            click(r.window(), &r.button("Filter the items"));
+            slint::platform::update_timers_and_animations();
+        };
+        open(&r);
+        for label in ["Kind", "Show", "Tags"] {
+            assert!(
+                ElementHandle::find_by_accessible_label(&r.ui, label).count() > 0,
+                "{label} heading"
+            );
+        }
+        click(
+            r.window(),
+            &element(&r.ui, "Sensitive", AccessibleRole::ListItem),
+        );
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_filter_checked().row_data(7), Some(true));
+        assert_eq!(r.ui.get_filter_checked().row_data(6), Some(false));
+    });
+}

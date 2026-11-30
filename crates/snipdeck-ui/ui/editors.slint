@@ -318,6 +318,8 @@ component KindChips inherits Rectangle {
     forward-focus: scope;
     accessible-role: radio-group;
     accessible-label: root.label;
+    // The reader's focus is the checked kind, so the arrows' change is spoken (blind test 1 H10).
+    accessible-delegate-focus: root.current;
 
     // Only to measure the names (an invisible element still takes its place in a layout).
     measure := HorizontalLayout {
@@ -475,7 +477,6 @@ component DisclosureRow inherits Rectangle {
     in property <string> text;
     in property <string> summary;
     in property <bool> open: false;
-    in property <string> a11y-label;
     callback clicked();
     out property <bool> has-focus: scope.has-focus;
 
@@ -484,7 +485,10 @@ component DisclosureRow inherits Rectangle {
     border-radius: Radius.md;
     background: touch.pressed ? StateColor.pressed() : touch.has-hover ? Theme.bg-hover : transparent;
     accessible-role: button;
-    accessible-label: root.a11y-label;
+    // One name open or closed; the state is in `expanded` (blind test 1, L9).
+    accessible-label: root.text;
+    accessible-description: root.summary;
+    accessible-expandable: true;
     accessible-expanded: root.open;
     accessible-action-default => { root.clicked(); }
     animate background { duration: Motion.instant; easing: Motion.out; }
@@ -1360,7 +1364,6 @@ export component ItemEditor inherits Window {
                                     text: @tr("Text tools");
                                     summary: @tr("Find and replace, change the text, font, line numbers");
                                     open: root.tools-open;
-                                    a11y-label: root.tools-open ? @tr("Hide the text tools") : @tr("Show the text tools");
                                     clicked => { root.tools-open = !root.tools-open; }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -1646,7 +1649,6 @@ export component ItemEditor inherits Window {
                             text: @tr("Text changes");
                             summary: "";
                             open: root.changes-open;
-                            a11y-label: root.changes-open ? @tr("Hide the text changes") : @tr("Show the text changes");
                             clicked => { root.changes-open = !root.changes-open; }
                             changed has-focus => {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -1700,7 +1702,6 @@ export component ItemEditor inherits Window {
                         text: @tr("More options");
                         summary: @tr("Title, colour, tags, trigger, privacy");
                         open: root.more-shown;
-                        a11y-label: root.more-shown ? @tr("Hide title, colour, tags, trigger and privacy") : @tr("Show title, colour, tags, trigger and privacy");
                         clicked => {
                             root.more-open = !root.more-shown;
                             root.more-toggled(root.more-open);
@@ -2102,6 +2103,8 @@ component IconPicker inherits Rectangle {
     forward-focus: scope;
     accessible-role: radio-group;
     accessible-label: root.label;
+    // The reader's focus is the checked icon ("no icon" is the first cell).
+    accessible-delegate-focus: root.icon + 1;
 
     NoColour {
         x: 0px;
@@ -2317,6 +2320,40 @@ component EntityEditorBody inherits Rectangle {
                             accepted(t) => { root.try-save(); }
                             changed has-focus => {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
+                    }
+                    // How the entry reads in the sidebar and the board picker with the name, colour and icon set so far.
+                    if root.show-icon: FormField {
+                        label: @tr("Preview");
+                        preview := Rectangle {
+                            height: Space.hit * SystemLook.text-scale;
+                            background: Theme.bg-surface;
+                            border-radius: Radius.md;
+                            accessible-role: text;
+                            accessible-label: root.name == "" ? root.name-placeholder : root.name;
+                            HorizontalLayout {
+                                padding-left: Space.s3;
+                                padding-right: Space.s3;
+                                spacing: Space.s2;
+                                alignment: start;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Icon {
+                                        source: root.icon-index >= 0 && root.icon-index < ListIcons.all.length ? ListIcons.all[root.icon-index] : Icons.folder;
+                                        tint: root.accent >= 0 && root.accent < 9 ? ListAccent.color([ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.rose, ListHue.violet, ListHue.slate][root.accent]) : Theme.text-secondary;
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    Text {
+                                        text: root.name == "" ? root.name-placeholder : root.name;
+                                        color: root.name == "" ? Theme.text-tertiary : Theme.text-primary;
+                                        font-family: Fonts.sans;
+                                        font-size: Type.base;
+                                        overflow: elide;
+                                    }
+                                }
                             }
                         }
                     }

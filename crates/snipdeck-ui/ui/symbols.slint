@@ -78,6 +78,8 @@ export component SymbolsView inherits Rectangle {
     // 0 All, 1 Emoji, 2 Kaomoji, 3 Icons, 4 Characters.
     in property <int> kind: 0;
     in-out property <string> query <=> search.text;
+    // The tab opened with the focus in its search; false when the arrows of the tab row opened it (the focus stays there).
+    in property <bool> focus-on-open: true;
     // The keyboard-selected cell (flat index, -1 none) and the grid row that holds it.
     in-out property <int> selected: 0;
     in property <int> selected-row: -1;
@@ -172,7 +174,9 @@ export component SymbolsView inherits Rectangle {
         root.query-edited(search.text);
     }
     init => {
-        search.focus();
+        if (root.focus-on-open) {
+            search.focus();
+        }
         // A change handler does not fire for the value a field has when it first appears.
         root.focus-changed(search.has-focus);
         root.columns-changed(root.columns);
@@ -418,14 +422,20 @@ export component SymbolsView inherits Rectangle {
                             font-weight: Type.medium;
                             color: link-touch.has-hover ? Theme.accent-text : Theme.text-secondary;
                             vertical-alignment: center;
-                            accessible-role: AccessibleRole.button;
-                            accessible-label: row.link;
-                            accessible-action-default => { root.kind-picked(row.link-kind); }
+                            // The button is the conditional box below, so a header with no link has none.
+                            accessible-role: AccessibleRole.none;
                             link-touch := TouchArea {
                                 enabled: row.link != "";
                                 mouse-cursor: pointer;
                                 clicked => { root.kind-picked(row.link-kind); }
                             }
+                        }
+                        if row.link != "": Rectangle {
+                            x: link.x;
+                            width: link.width;
+                            accessible-role: AccessibleRole.button;
+                            accessible-label: row.link;
+                            accessible-action-default => { root.kind-picked(row.link-kind); }
                         }
                     }
                     if row.header == "": HorizontalLayout {
@@ -563,6 +573,9 @@ export component SymbolsView inherits Rectangle {
             pbox := Rectangle {
                 property <SymbolCell> pcell: root.selected-cell;
                 visible: self.pcell.flat >= 0;
+                accessible-role: AccessibleRole.text;
+                accessible-label: SymbolTexts.sample-label();
+                accessible-description: self.pcell.label;
                 property <image> big: self.pcell.art >= 0 ? root.art(self.pcell.art) : @image-url("../icons/x.svg");
                 if self.pcell.kind != 1 && self.pcell.art >= 0 && pbox.big.width > 0: Image {
                     source: pbox.big;
