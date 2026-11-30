@@ -425,6 +425,8 @@ pub struct MainModel {
     tag_counts: HashMap<TagId, usize>,
     own_counts: HashMap<TagId, usize>,
     items: Vec<std::rc::Rc<Item>>,
+    /// Where each item of `items` sits, so a lookup by id is constant-time (built by `reload`).
+    item_at: HashMap<ItemId, usize>,
     /// The library snapshot Main reads, shared with the Panel and the Picker: one read of the
     /// library, one search index, one set of suggestions for every window.
     cache: crate::index_cache::IndexCache,
@@ -605,6 +607,7 @@ impl MainModel {
             tag_counts: HashMap::new(),
             own_counts: HashMap::new(),
             items: Vec::new(),
+            item_at: HashMap::new(),
             groups: HashMap::new(),
             group_index: HashMap::new(),
             generation: 0,
@@ -729,6 +732,7 @@ impl MainModel {
         self.tree = tree;
         self.tag_counts = tag_counts;
         self.own_counts = own_counts;
+        self.item_at = items.iter().enumerate().map(|(at, i)| (i.id, at)).collect();
         self.items = items;
         self.group_index = groups
             .iter()
@@ -1505,7 +1509,10 @@ impl MainModel {
     /// The item for `id`, from the loaded library.
     #[must_use]
     pub fn item(&self, id: ItemId) -> Option<&Item> {
-        self.items.iter().find(|i| i.id == id).map(|i| &**i)
+        self.item_at
+            .get(&id)
+            .and_then(|&at| self.items.get(at))
+            .map(|i| &**i)
     }
 
     /// The loaded items in `list`, in the list's manual order.
@@ -1759,6 +1766,25 @@ mod tests {
         let mut model = MainModel::new();
         model.reload(&store).expect("reload");
         (store, model)
+    }
+
+    #[test]
+    fn item_lookup_finds_every_loaded_item_and_nothing_else() {
+        let (store, mut model) = loaded();
+        let ids: Vec<ItemId> = model.items.iter().map(|i| i.id).collect();
+        assert!(ids.len() > 3);
+        for id in &ids {
+            assert_eq!(model.item(*id).map(|i| i.id), Some(*id));
+        }
+        // A reload replaces the map: an id that is gone is not found.
+        let gone = ids[0];
+        model.items.remove(0);
+        model.item_at.clear();
+        assert!(model.item(gone).is_none());
+        model.reload(&store).expect("reload");
+        assert_eq!(model.item(gone).map(|i| i.id), Some(gone));
+        model.select_all();
+        let _ = model.selected_pins();
     }
 
     fn titles(model: &MainModel) -> Vec<String> {
