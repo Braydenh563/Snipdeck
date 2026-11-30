@@ -155,7 +155,16 @@ export component FormSection inherits VerticalLayout {
     if root.shown: VerticalLayout {
         spacing: Space.s1;
         padding-bottom: Space.s1;
-        HorizontalLayout {
+        // A section with no Reset draws its heading exactly as before.
+        if !root.resettable: Text {
+            text: root.title;
+            color: Theme.text-primary;
+            font-family: Fonts.sans;
+            font-size: Type.md;
+            font-weight: Type.semibold;
+            accessible-role: none;
+        }
+        if root.resettable: HorizontalLayout {
             spacing: Space.s2;
             alignment: stretch;
             Text {
@@ -168,7 +177,7 @@ export component FormSection inherits VerticalLayout {
                 font-weight: Type.semibold;
                 accessible-role: none;
             }
-            if root.resettable: Button {
+            Button {
                 text: @tr("Reset");
                 a11y-label: @tr("Reset {}", root.title);
                 variant: ButtonVariant.ghost;

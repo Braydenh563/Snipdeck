@@ -2116,7 +2116,7 @@ msgstr ""
 msgid "Help sections"
 msgstr ""
 
-#: ui/components/form.slint:269
+#: ui/components/form.slint:278
 msgid "Help: {}"
 msgstr ""
 
@@ -4212,7 +4212,7 @@ msgstr ""
 msgid "Required"
 msgstr ""
 
-#: ui/components/form.slint:172
+#: ui/components/form.slint:181
 msgid "Reset"
 msgstr ""
 
@@ -4224,7 +4224,7 @@ msgstr ""
 msgid "Reset size and position"
 msgstr ""
 
-#: ui/components/form.slint:173
+#: ui/components/form.slint:182
 msgid "Reset {}"
 msgstr ""
 
