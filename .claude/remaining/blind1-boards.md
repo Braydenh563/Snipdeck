@@ -11,6 +11,8 @@ Branch claude/blind1-boards (base claude/compassionate-pascal-pod8ux).
 - H14: Panel item menu "Tags…" (shared row, toggles, New tag… opens the editor). Main's bulk popup already had New tag (4b95c9c). Tags on the Panel card itself: not built.
 - M18: an item/list trashed before its parent keeps its own Trash entry (store ENTRIES rule).
 
+- M17: test guards that Ctrl+K Symbols/Colours show the Panel and ask the host to activate it. Off Windows the host's activate and raise do nothing (placement.rs NoHost, native_window raise_window), which is what the Linux tester saw. Windows-unverified: owner to check that the Panel comes in front of Main.
+
 ## Next
 M17, L4, L17 rest (Help wording, palette commands), Tags "+", Lists gear / Manage lists.
 

@@ -2232,6 +2232,20 @@ fn the_palette_symbols_command_opens_the_panel_on_the_symbols_tab() {
             r.ui.get_symbol_rows().row_count() > 0,
             "and the grid is built"
         );
+        assert!(r.window().is_visible(), "the Panel is shown");
+        assert!(
+            asked(&r).contains(&"activate"),
+            "and takes the keyboard, in front of the Main window the palette ran in (blind-1 M17)"
+        );
+        r.host.calls.borrow_mut().clear();
+        r.ctl
+            .borrow_mut()
+            .run_command(snipdeck_app::commands::Command::Colours, 0);
+        r.binding.redraw();
+        assert!(
+            asked(&r).contains(&"activate"),
+            "Colours brings the shown Panel forward too"
+        );
     });
 }
 
