@@ -89,6 +89,7 @@ fn only_commands_that_ask_a_further_question_end_in_an_ellipsis() {
         "Manage lists…",
         "Manage tags…",
         "Move group to list…",
+        "Move list to board…",
         "Move selected item to a list…",
         "Move to list…",
         "Nest under…",

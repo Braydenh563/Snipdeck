@@ -183,7 +183,10 @@ fn contents(formats: &snipdeck_core::Formats) -> Vec<&snipdeck_core::Content> {
         .iter()
         .flat_map(|format| match format {
             Format::Text(c) | Format::Html(c) | Format::Rtf(c) | Format::Png(c) => vec![c],
-            Format::Files(files) => files.iter().map(|f| f.content()).collect(),
+            Format::Files(files) => files
+                .iter()
+                .map(snipdeck_core::FileEntry::content)
+                .collect(),
         })
         .collect()
 }
@@ -332,11 +335,7 @@ fn apply(b: &mut Batch<'_>, change: &Change, now: Timestamp) -> snipdeck_store::
                 erase(b, *t, now)?;
             }
         }
-        Change::Recreate(made) => {
-            for m in made {
-                remake(b, m)?;
-            }
-        }
+        Change::Recreate(made) => made.iter().try_for_each(|m| remake(b, m))?,
         Change::Update { after, .. } => {
             // A tag deleted since stays gone: the item takes the rest of the snapshot.
             let mut item = after.item.clone();
