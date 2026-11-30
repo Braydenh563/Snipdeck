@@ -534,6 +534,9 @@ pub struct Entry {
     pub spoken: String,
     /// Why the command cannot run now (the row is dimmed and Enter does nothing); `None` when it can.
     pub hint: Option<Hint>,
+    /// Every word of the query starts a word of the label (not just a substring, a synonym or
+    /// spread letters): boards, lists and tags that match rank after these and before the rest.
+    pub whole_word: bool,
 }
 
 /// What stops `command` from running when it is one the user looks for by name, so the palette lists
@@ -734,6 +737,7 @@ pub fn entries(
             continue;
         };
         let score: usize = ranks.iter().sum();
+        let whole_word = hint.is_none() && !words.is_empty() && ranks.iter().all(|r| *r <= 1);
         let shortcut = command.shortcut(ctx.hotkeys);
         scored.push((
             score,
@@ -750,6 +754,7 @@ pub fn entries(
                     .map(|s| spoken(s, keys))
                     .unwrap_or_default(),
                 hint,
+                whole_word,
             },
         ));
     }
@@ -871,7 +876,7 @@ mod tests {
             (Command::HidePanel, "Hide Panel", "close"),
             (
                 Command::LetPanelClose,
-                "Close Panel when I click away",
+                "Hide the Panel when I click away",
                 "keep open",
             ),
             (Command::Undo, "Undo", "back"),
@@ -892,7 +897,7 @@ mod tests {
             ),
             (
                 Command::ImportLibrary,
-                "Import snippets",
+                "Import items",
                 "ditto copyq espanso restore",
             ),
             (Command::ExportLibrary, "Export library", "save file"),
@@ -1008,6 +1013,22 @@ mod tests {
         assert_eq!(
             entries(&texts(), &KeyWords::english(), &c, "zzzz"),
             Vec::new()
+        );
+    }
+
+    #[test]
+    fn only_a_word_of_the_label_is_a_whole_word_match() {
+        let hotkeys = Hotkeys::new_install();
+        let found = entries(&texts(), &KeyWords::english(), &ctx(&hotkeys), "board");
+        assert_eq!(
+            found.iter().filter(|e| e.whole_word).count(),
+            0,
+            "\"Keyboard shortcuts\" and the clipboard synonyms are not whole-word matches"
+        );
+        let found = entries(&texts(), &KeyWords::english(), &ctx(&hotkeys), "trash");
+        assert!(
+            found.first().is_some_and(|e| e.whole_word),
+            "Go to Trash is"
         );
     }
 

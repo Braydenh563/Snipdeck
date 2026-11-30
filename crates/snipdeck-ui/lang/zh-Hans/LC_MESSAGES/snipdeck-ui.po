@@ -49,11 +49,11 @@ msgstr "PNG 图片。Snipdeck 会保存自己的副本。"
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A pinned Panel stays, and a docked one tucks back into its tab after a paste."
 msgstr "通过快捷键或托盘显示的面板会在粘贴或复制后隐藏。已置顶的面板会保持显示，已停靠的面板会在粘贴后收回成标签。"
 
-msgid "A board is a set of lists, one for each part of your work. A list holds your snippets."
+msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "看板是一组列表，每个列表对应工作的一个部分。列表中存放你的片段。"
 
-msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies."
-msgstr "单击面板中的片段会将其粘贴到你之前所在的应用，没有应用时则复制。选择双击后，单击只选中，双击才使用。选择“仅粘贴”后，没有可粘贴的应用时单击只选中。Shift+单击始终复制。"
+msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies. In Recent, a click uses the copy and a double click saves it as an item."
+msgstr "单击面板中的片段会将其粘贴到你之前所在的应用，没有应用时则复制。选择双击后，单击只选中，双击才使用。选择“仅粘贴”后，没有可粘贴的应用时单击只选中。Shift+单击始终复制。在“最近”中，单击使用这份复制内容，双击将其保存为片段。"
 
 msgid "A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several."
 msgstr "单击选中片段，双击使用。选择单击可一次单击即使用。Shift+单击和 Ctrl+单击仍可多选。"
@@ -106,10 +106,10 @@ msgstr "可以拖到任意位置的小窗口。"
 msgid "A smiley tab next to Recent with emoji, kaomoji and icons to paste. Turn it off to hide the tab and its Ctrl+K command."
 msgstr "“最近”旁边的笑脸标签页，提供可粘贴的表情符号、颜文字和图标。关闭后将隐藏该标签页及其 Ctrl+K 命令。"
 
-msgid "A stack is running. End it before you mark more snippets."
+msgid "A stack is running. End it before you mark more items."
 msgstr "正在运行一个堆叠。请先结束它，再标记更多片段。"
 
-msgid "A strip of your snippets beside the app you are working in. Click one to paste it there."
+msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "在你正在使用的应用旁边显示的片段栏。点击其中一条，即可粘贴到该应用。"
 
 msgid "A sum of numbers and number names, with 2 decimals"
@@ -208,7 +208,7 @@ msgstr "添加到粘贴堆栈"
 msgid "Add to “{}”"
 msgstr "添加到“{}”"
 
-msgid "Add {} or {} to a snippet."
+msgid "Add {} or {} to an item."
 msgstr "在片段中加入 {} 或 {}。"
 
 msgid "Add, rename, nest, merge or delete tags. Renaming to a name another tag has offers to merge the two. Deleting a tag removes it from its items; the items stay, and the tags nested under it move up a level."
@@ -370,7 +370,7 @@ msgstr "让你从选项中选择一项"
 msgid "At least {} characters. A few unrelated words make a good password."
 msgstr "至少 {} 个字符。几个无关的单词组合起来是个不错的密码。"
 
-msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
+msgid "At most {} different answers, {} date offsets and {} levels of nested items."
 msgstr "最多 {} 个不同的答案、{} 个日期偏移和 {} 层嵌套片段。"
 
 msgid "At the mouse"
@@ -470,8 +470,8 @@ msgstr "从 Snipdeck 文件或其他剪贴板管理器导入片段。写入前�
 msgid "Bring up the panel, open the picker, save the clipboard or paste the next item from any app."
 msgstr "在任何应用中呼出面板、打开选择器、保存剪贴板或粘贴下一个片段。"
 
-msgid "Bring your snippets"
-msgstr "导入你的项目"
+msgid "Bring your items"
+msgstr "导入你的片段"
 
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "在你正在使用的应用旁边显示面板。"
@@ -658,9 +658,6 @@ msgstr "剪贴板清除时间"
 
 msgid "Close"
 msgstr "关闭"
-
-msgid "Close Panel when I click away"
-msgstr "点击别处时关闭面板"
 
 msgid "Close panel"
 msgstr "关闭面板"
@@ -1052,6 +1049,9 @@ msgstr "剪切"
 msgid "Daily"
 msgstr "每日"
 
+msgid "Daily backup of {}, {}"
+msgstr "每日备份：{}，{}"
+
 msgid "Daily backups to keep"
 msgstr "要保留的每日备份数"
 
@@ -1364,17 +1364,17 @@ msgstr "回收站中的所有内容都将被永久删除，此操作无法撤销
 msgid "Everything in your library goes: boards, lists, items, images, drafts and backups. Export first if you want a copy. Your settings stay. Deleted files may still be recoverable with disk tools unless your disk is encrypted."
 msgstr "库中的所有内容都会被删除：看板、列表、片段、图片、草稿和备份。如需副本，请先导出。你的设置会保留。如果磁盘未加密，已删除的文件仍可能被磁盘工具恢复。"
 
-msgid "Everything lives in your library. You can add a first snippet in a minute:"
+msgid "Everything lives in your library. You can add a first item in a minute:"
 msgstr "一切都保存在你的资料库中。一分钟就能添加第一个片段："
 
 msgid "Examples"
 msgstr "示例"
 
-msgid "Expand abbreviations as I type"
-msgstr "输入时展开缩写"
-
 msgid "Expand sidebar (Ctrl+B)"
 msgstr "展开侧边栏 (Ctrl+B)"
+
+msgid "Expand triggers as I type"
+msgstr "输入时展开触发词"
 
 msgid "Export as text"
 msgstr "导出为文本"
@@ -1436,8 +1436,8 @@ msgstr "输入即可找到任何内容"
 msgid "First word"
 msgstr "第一个词"
 
-msgid "First {} matches in {}"
-msgstr "前 {} 个匹配项（{}）"
+msgid "First {} matches in all boards"
+msgstr "所有看板中的前 {} 个匹配项"
 
 msgid "Fit"
 msgstr "适应窗口"
@@ -1610,6 +1610,9 @@ msgstr "帮助：{}"
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "在列表中隐藏，直到按住空格键才显示；不保留在“最近”中；复制后会在一段时间后从剪贴板清除（时间在设置中设定）。"
 
+msgid "Hidden. Clear the search, then hold Space to reveal."
+msgstr "已隐藏。请先清除搜索，再按住空格键即可显示。"
+
 msgid "Hidden. Hold Space to reveal."
 msgstr "已隐藏。按住空格键即可显示。"
 
@@ -1625,8 +1628,8 @@ msgstr "隐藏密码"
 msgid "Hide the Panel"
 msgstr "隐藏面板"
 
-msgid "Hide the Panel when it loses focus"
-msgstr "失去焦点时隐藏面板"
+msgid "Hide the Panel when I click away"
+msgstr "点击别处时隐藏面板"
 
 msgid "High contrast (from Windows)"
 msgstr "高对比度 (来自 Windows)"
@@ -1718,7 +1721,7 @@ msgstr "导入来源：{}"
 msgid "Import into your library, see a preview first"
 msgstr "导入到你的资料库，并先预览"
 
-msgid "Import snippets"
+msgid "Import items"
 msgstr "导入片段"
 
 msgid "Imported {} item"
@@ -1807,6 +1810,9 @@ msgstr "颜文字"
 
 msgid "Keep Panel open"
 msgstr "保持面板打开"
+
+msgid "Keep Panel open: off"
+msgstr "保持面板打开：已关闭"
 
 msgid "Keep Panel open: on"
 msgstr "保持面板打开：已开启"
@@ -2043,6 +2049,9 @@ msgstr "管理标签…"
 msgid "Manual"
 msgstr "手动"
 
+msgid "Manual backup of {}, {}"
+msgstr "手动备份：{}，{}"
+
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "将片段标记为敏感，在你显示之前它会保持隐藏。"
 
@@ -2105,6 +2114,9 @@ msgstr "等宽字体"
 
 msgid "Monthly"
 msgstr "每月"
+
+msgid "Monthly backup of {}, {}"
+msgstr "每月备份：{}，{}"
 
 msgid "More"
 msgstr "更多"
@@ -2351,6 +2363,9 @@ msgstr "通知区域中没有图标；关闭面板会退出 Snipdeck。"
 msgid "No item in this view carries the chosen colour label."
 msgstr "此视图中没有片段带有所选的颜色标签。"
 
+msgid "No item in this view matches what the Filter menu asks for."
+msgstr "此视图中没有片段符合“筛选”菜单的条件。"
+
 msgid "No item is marked sensitive."
 msgstr "没有标记为敏感的片段。"
 
@@ -2374,9 +2389,6 @@ msgstr "没有匹配项"
 
 msgid "No matches in all boards"
 msgstr "所有看板中均无匹配项"
-
-msgid "No matches in {}"
-msgstr "在 {} 中没有匹配项"
 
 msgid "No messages yet."
 msgstr "还没有消息。"
@@ -2452,6 +2464,9 @@ msgstr "没有项目带此标签"
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
 msgstr "除非你选择“是”，否则不会保存任何内容，你也可以随时在设置中更改。“最近”只在此电脑上保存你复制的文本，保留最近 {} 次复制或 {} 天，以先到者为准。密码管理器中的密码和敏感片段绝不会保存。"
+
+msgid "Nothing matches the filter"
+msgstr "没有与筛选条件匹配的内容"
 
 msgid "Nothing matches “{}”."
 msgstr "没有与“{}”匹配的内容。"
@@ -2563,9 +2578,6 @@ msgstr "打开选择器"
 
 msgid "Open Settings"
 msgstr "打开设置"
-
-msgid "Open Snipdeck"
-msgstr "打开 Snipdeck"
 
 msgid "Open Snipdeck Panel"
 msgstr "打开 Snipdeck 面板"
@@ -2711,9 +2723,6 @@ msgstr "Page Up 或 Page Down"
 msgid "Panel"
 msgstr "面板"
 
-msgid "Panel closes when you click away"
-msgstr "点击别处时面板会关闭"
-
 msgid "Panel docked to the bottom edge"
 msgstr "面板已停靠到底边"
 
@@ -2737,9 +2746,6 @@ msgstr "面板菜单"
 
 msgid "Panel opens"
 msgstr "面板打开位置"
-
-msgid "Panel stays open"
-msgstr "面板保持打开"
 
 msgid "Panel width"
 msgstr "面板宽度"
@@ -2951,20 +2957,20 @@ msgstr "置顶或取消置顶该片段"
 msgid "Pin selected item"
 msgstr "置顶所选片段"
 
+msgid "Pin the items you use most to keep them one click away."
+msgstr "将常用的片段置顶，即可一键直达。"
+
 msgid "Pin the items you use most; they stay at the top of the Panel."
 msgstr "置顶最常用的片段，它们会保留在面板顶部。"
-
-msgid "Pin the snippets you use most to keep them one click away."
-msgstr "将常用的片段置顶，即可一键直达。"
 
 msgid "Pinned"
 msgstr "置顶"
 
+msgid "Pinned item. Press to paste."
+msgstr "已置顶的片段。按下即可粘贴。"
+
 msgid "Pinned items"
 msgstr "已置顶的片段"
-
-msgid "Pinned snippet. Press to paste."
-msgstr "已置顶的片段。按下即可粘贴。"
 
 msgid "Placeholders"
 msgstr "占位符"
@@ -3701,7 +3707,7 @@ msgstr "Snipdeck 每天保存一份资料库副本，保留最新的 {} 份，�
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck 会待在系统托盘中，以便登录后快捷键仍可使用。"
 
-msgid "Snipdeck: search snippets"
+msgid "Snipdeck: search items"
 msgstr "Snipdeck：搜索片段"
 
 msgid "Snippets"
@@ -3713,17 +3719,14 @@ msgstr "部分文件被忽略：它们加起来超过 64 MB"
 msgid "Sort by"
 msgstr "排序方式"
 
-msgid "Sort by: Manual"
-msgstr "排序方式：手动"
+msgid "Sort by manual order"
+msgstr "手动排序"
 
-msgid "Sort by: Most used"
-msgstr "排序方式：最常使用"
+msgid "Sort by most used"
+msgstr "按最常使用排序"
 
-msgid "Sort by: Recently used"
-msgstr "排序方式：最近使用"
-
-msgid "Sort by: {}"
-msgstr "排序方式：{}"
+msgid "Sort by recently used"
+msgstr "按最近使用排序"
 
 msgid "Sort items by"
 msgstr "片段排序方式"
@@ -3758,7 +3761,7 @@ msgstr "从 {} 开始"
 msgid "Start stack"
 msgstr "开始堆栈"
 
-msgid "Start typing in the Panel or Main to filter every list at once."
+msgid "Start typing in the Panel or the Main window to filter every list at once."
 msgstr "在面板或主窗口中开始输入，即可同时筛选所有列表。"
 
 msgid "Start with Windows"
@@ -3833,12 +3836,12 @@ msgstr "选项卡把看板的每个列表放在标题下的一行。“菜单”
 msgid "Tag"
 msgstr "标签"
 
-msgid "Tag a snippet to find it from any list. Manage tags in the Main window."
-msgstr "为片段添加标签，即可从任何列表中找到它。标签在主窗口中管理。"
-
 msgid "Tag added to {} item"
 msgid_plural "Tag added to {} items"
 msgstr[0] "已为 {} 个片段添加标签"
+
+msgid "Tag an item to find it from any list. Manage tags in the Main window."
+msgstr "为片段添加标签，即可从任何列表中找到它。标签在主窗口中管理。"
 
 msgid "Tag an item to see it here."
 msgstr "为片段添加标签后，即可在这里看到。"
@@ -4030,6 +4033,9 @@ msgstr "该密钥用于打开你之前保存的导出文件中的加密片段。
 msgid "The last board cannot be deleted"
 msgstr "最后一个看板无法删除"
 
+msgid "The last paste has not finished. Try again in a moment."
+msgstr "上一次粘贴尚未完成。请稍后再试。"
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "无法解锁或更改资料库。未做任何更改。"
 
@@ -4073,7 +4079,7 @@ msgstr "每个操作的快捷键显示在旁边。"
 msgid "The taskbar is on that edge. Pick another edge, or move the taskbar."
 msgstr "任务栏位于该边缘。请选择其他边缘，或移动任务栏。"
 
-msgid "The text of another snippet"
+msgid "The text of another item"
 msgstr "另一个片段的文本"
 
 msgid "The text selected in the app you paste into"
@@ -4315,8 +4321,8 @@ msgstr "类型"
 msgid "Type a command"
 msgstr "输入命令"
 
-msgid "Type a short code, get an item"
-msgstr "输入短代码，得到片段"
+msgid "Type a trigger, get an item"
+msgstr "输入触发词，得到片段"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "在任何应用中输入它即可插入该片段。请在“设置”的“输入”中开启。"
@@ -4507,6 +4513,9 @@ msgstr "每周"
 msgid "Weekly and monthly copies are kept as well."
 msgstr "每周和每月的副本也会保留。"
 
+msgid "Weekly backup of {}, {}"
+msgstr "每周备份：{}，{}"
+
 msgid "Welcome to Snipdeck"
 msgstr "欢迎使用 Snipdeck"
 
@@ -4663,7 +4672,7 @@ msgstr "你的 Windows Hello PIN、面部或指纹已更改。请先用密码解
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "你当前的资料库会被放在一旁，不会删除。此备份之后添加的片段会在可读取的范围内恢复。"
 
-msgid "Your first snippet"
+msgid "Your first item"
 msgstr "你的第一个片段"
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
@@ -4921,12 +4930,15 @@ msgstr "快捷键 键位 速查表 按键绑定 组合键"
 msgid "https://example.com"
 msgstr "https://example.com"
 
-msgid "in the snippet {}: {}"
+msgid "in the item {}: {}"
 msgstr "在片段 {} 中：{}"
 
 msgid "in {n} list"
 msgid_plural "in {n} lists"
 msgstr[0] "在 {n} 个列表中"
+
+msgid "items can be nested {} deep and used {} times in one template"
+msgstr "片段最多可嵌套 {} 层，在一个模板中最多使用 {} 次"
 
 msgid "keep open pin always on top stay hide blur"
 msgstr "保持打开 置顶 始终置顶 停留 隐藏 失焦"
@@ -4952,7 +4964,7 @@ msgstr "创建 新建 文件夹 一起 区段 收集"
 msgid "min"
 msgstr "分钟"
 
-msgid "more than one snippet is titled {}; rename one"
+msgid "more than one item is titled {}; rename one"
 msgstr "有多个片段名为 {}；请重命名其中一个"
 
 msgid "move"
@@ -4976,7 +4988,7 @@ msgstr "嵌套 放入 里面 子 子分组 缩进 父 移动 移出 顶层 分�
 msgid "never paste excluded apps"
 msgstr "从不粘贴 排除的程序"
 
-msgid "no snippet is titled {}"
+msgid "no item is titled {}"
 msgstr "没有名为 {} 的片段"
 
 msgid "notepad.exe"
@@ -5076,9 +5088,6 @@ msgstr "snake_case"
 msgid "snip snipping capture screen picture image"
 msgstr "截取 截图 屏幕 图片 图像"
 
-msgid "snippets can be nested {} deep and used {} times in one template"
-msgstr "片段最多可嵌套 {} 层，在一个模板中最多使用 {} 次"
-
 msgid "stack queue sequence following paste"
 msgstr "堆栈 队列 顺序 下一个 粘贴"
 
@@ -5103,7 +5112,7 @@ msgstr "提示项需要名称，例如 {}"
 msgid "to insert"
 msgstr "插入"
 
-msgid "trigger triggers text expansion autocomplete shortcode"
+msgid "trigger triggers text expansion autocomplete shortcode abbreviation"
 msgstr "触发词 文本扩展 自动补全 缩写"
 
 msgid "tutorial intro onboarding basics learn"
@@ -5161,10 +5170,6 @@ msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} 处匹配"
 
-msgid "{n} match in {}"
-msgid_plural "{n} matches in {}"
-msgstr[0] "在 {} 中有 {n} 个匹配项"
-
 msgid "{n} time"
 msgid_plural "{n} times"
 msgstr[0] "{n} 次"
@@ -5190,9 +5195,6 @@ msgstr[0] "{} 个已在你的资料库中，已跳过"
 
 msgid "{} and {} more"
 msgstr "{} 等另外 {} 项"
-
-msgid "{} backup of {}, {}"
-msgstr "{}备份：{}，{}"
 
 msgid "{} byte"
 msgid_plural "{} bytes"
@@ -5497,6 +5499,34 @@ msgstr "“y” 表示年"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}，不是精确的颜色名称。未复制任何内容。点击“名称”行可切换为 {}。"
+
+msgctxt "key"
+msgid "Down"
+msgstr "↓"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Esc"
+msgstr "Esc"
+
+msgctxt "key"
+msgid "Left"
+msgstr "←"
+
+msgctxt "key"
+msgid "Right"
+msgstr "→"
+
+msgctxt "key"
+msgid "Space"
+msgstr "空格"
+
+msgctxt "key"
+msgid "Up"
+msgstr "↑"
 
 msgctxt "shortcut row"
 msgid "Hello"

@@ -2931,6 +2931,26 @@ fn the_import_problems_follow_the_selected_language() {
     });
 }
 
+#[test]
+fn the_language_list_and_shown_notes_are_reworded_when_the_language_changes() {
+    on_ui_thread(|| {
+        let r = rig();
+        let follow = |r: &Rig| {
+            use slint::Model;
+            r.ui.get_languages().row_data(0).unwrap_or_default()
+        };
+        let english = follow(&r);
+        let german_at = snipdeck_app::wording::LANGUAGE_TAGS
+            .iter()
+            .position(|t| *t == "de")
+            .unwrap();
+        r.ui.invoke_language_chosen(i32::try_from(german_at + 1).unwrap());
+        let german = follow(&r);
+        slint::select_bundled_translation("").unwrap();
+        assert_ne!(german, english, "\"Follow Windows\" is reworded at once");
+    });
+}
+
 // ---- Export asks where to save -------------------------------------------------------------
 
 #[test]
@@ -2957,6 +2977,31 @@ fn export_saves_in_the_folder_the_dialog_returns_and_a_cancel_exports_nothing() 
 }
 
 // ---- The last backup -----------------------------------------------------------------------
+
+// recent 8: a cut-off newest file never lends its date to the good file's size and count.
+#[test]
+fn the_last_backup_line_takes_date_size_and_count_from_one_readable_file() {
+    on_ui_thread(|| {
+        let r = rig();
+        for day in [17, 18] {
+            r.clock.set(at(&format!("2026-10-{day:02}T10:30:00Z")));
+            assert!(r.ctl.borrow_mut().backup_now(r.dir.path()));
+        }
+        let files = snipdeck_portable::backup::list_backups(
+            &snipdeck_portable::backup::backups_dir(r.dir.path()),
+        )
+        .unwrap();
+        assert_eq!(files.len(), 2);
+        std::fs::write(&files[0].path, b"cut off").unwrap();
+        r.binding.redraw();
+        assert_eq!(
+            r.ui.get_last_backup(),
+            files[1].date.to_string().as_str(),
+            "the older, readable one"
+        );
+        assert!(r.ui.get_last_backup_items() >= 0, "its count is known");
+    });
+}
 
 #[test]
 fn the_backups_section_names_the_newest_backup_or_says_there_is_none() {
@@ -3358,11 +3403,7 @@ fn the_typing_toggles_are_off_by_default_and_change_the_settings() {
         let r = rig();
         assert!(!r.ui.get_expand_triggers() && !r.ui.get_suggest_triggers());
         assert!(!r.ctl.borrow().settings().expand_triggers);
-        element(
-            &r.ui,
-            "Expand abbreviations as I type",
-            AccessibleRole::Switch,
-        );
+        element(&r.ui, "Expand triggers as I type", AccessibleRole::Switch);
         r.ui.invoke_expand_triggers_toggled(true);
         assert!(r.ctl.borrow().settings().expand_triggers);
         r.ui.invoke_suggest_triggers_toggled(true);

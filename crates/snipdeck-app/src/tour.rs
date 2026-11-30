@@ -9,11 +9,11 @@ pub enum TourStep {
     Welcome,
     /// The four global shortcuts, with their recorders.
     Shortcuts,
-    /// Dock edge, "hide when it loses focus" and the taskbar button.
+    /// Dock edge, "Hide the Panel when I click away" and the taskbar button.
     Panel,
     /// Start with Windows and keep running in the tray.
     Startup,
-    /// Boards, lists, tags and how to add a first snippet; the last step.
+    /// Boards, lists, tags and how to add a first item; the last step.
     FirstItems,
 }
 
