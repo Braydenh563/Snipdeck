@@ -115,6 +115,12 @@ pub trait SettingsHost {
         let _ = on;
     }
 
+    /// Gives the tray menu its words again after a live language change. Where there is no tray
+    /// this does nothing.
+    fn relabel_tray(&self, labels: snipdeck_platform::tray::TrayLabels) {
+        let _ = labels;
+    }
+
     /// Whether this is the Store (MSIX) build, whose library is deleted with the package
     /// ([`crate::store_data`]). The default is no.
     fn packaged(&self) -> bool {
@@ -338,6 +344,18 @@ impl SettingsHost for SystemHost {
             && let Err(e) = tray.set_double_click_opens(on)
         {
             crate::trace!("tray double click: {e}");
+        }
+    }
+
+    fn relabel_tray(&self, labels: snipdeck_platform::tray::TrayLabels) {
+        let Some(tray) = &self.tray else {
+            return;
+        };
+        if let Ok(mut guard) = tray.try_borrow_mut()
+            && let Some(tray) = guard.as_mut()
+            && let Err(e) = tray.set_labels(labels)
+        {
+            crate::warn!("cannot relabel the tray menu: {e}");
         }
     }
 
@@ -1425,7 +1443,11 @@ where
     fn refresh_backups(&self) {
         let folder = self.backup_folder();
         let found = if self.data_dir.is_some() {
-            backup::list_backups(&folder).unwrap_or_default()
+            // Another library's backups in a shared folder are not this library's to list.
+            let id = self.controller.borrow().library_id();
+            let mut all = backup::list_backups(&folder).unwrap_or_default();
+            all.retain(|f| !f.is_foreign_to(id.as_deref()));
+            all
         } else {
             Vec::new()
         };
@@ -1988,6 +2010,8 @@ where
             this.show_busy();
             // Refused (busy, or locked): the toast has said so; no preview opens.
             if let ArchiveEnd::ImportPreview(outcome) = end {
+                // Every preview starts with the choice off, in the controller and on the page.
+                this.reset_install_triggers();
                 this.state.borrow_mut().import = Some(PendingImport {
                     source,
                     restore,
@@ -2013,6 +2037,8 @@ where
             self.show_busy();
             let this = Rc::clone(self);
             spawn_archive(&self.controller, begun, move |_| {
+                // The import has read the choice; the next one asks again.
+                this.reset_install_triggers();
                 this.show_busy();
                 this.refresh_backups();
                 redraw_all();
@@ -2065,8 +2091,16 @@ where
         self.act(|ctl| ctl.set_install_triggers(on));
     }
 
+    /// The "install these triggers" choice back to off, in the controller and on the page.
+    fn reset_install_triggers(&self) {
+        self.controller.borrow_mut().set_install_triggers(false);
+        if let Some(window) = self.window.upgrade() {
+            window.set_import_install_triggers(false);
+        }
+    }
+
     fn import_cancelled(self: &Rc<Self>) {
-        self.act(|ctl| ctl.set_install_triggers(false));
+        self.reset_install_triggers();
         self.state.borrow_mut().import = None;
         redraw_all();
     }
@@ -2368,6 +2402,10 @@ where
             if let Err(e) = crate::language::apply(&tag) {
                 crate::warn!("{e}");
             }
+            // The tray menu is not a window: it is told its new words here.
+            if let Some(w) = core.window.upgrade() {
+                core.host.relabel_tray(crate::wording::tray_labels(&w));
+            }
             core.act(|ctl| ctl.update_settings(|s| s.language = tag));
         });
         wire!(on_autostart_toggled, |core, on| core.autostart_toggled(on));
@@ -2555,6 +2593,14 @@ fn render_import(window: &ui::SettingsPage, i: &ImportLines) {
     window.set_import_warnings_more(i.more);
 }
 
+/// Updates the hotkey rows in place: a new model would rebuild every recorder and drop the focus
+/// from the one the user just set (blind test 1, L11).
+fn show_hotkeys(window: &ui::SettingsPage, rows: Vec<ui::HotkeySetting>) {
+    if let Some(fresh) = crate::binding::refreshed_model(&window.get_hotkeys(), rows) {
+        window.set_hotkeys(fresh);
+    }
+}
+
 #[allow(
     clippy::too_many_lines,
     reason = "one flat pass over the page, a few lines per property"
@@ -2577,23 +2623,22 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
         window.set_accent_index(view.accent_index);
     }
     if differs(&|p| p.hotkeys == view.hotkeys) {
-        window.set_hotkeys(model(view.hotkeys.iter().map(|h| {
-            ui::HotkeySetting {
-                keys: model(h.keys.iter().map(|k| SharedString::from(k.as_str()))),
-                value: h.value.as_str().into(),
-                conflict: if h.conflict.is_empty() {
-                    note_text(window, h.note, &h.value).into()
-                } else {
-                    h.conflict.as_str().into()
-                },
-                state: h.state,
-                alternatives: model(
-                    h.alternatives
-                        .iter()
-                        .map(|c| SharedString::from(c.as_str())),
-                ),
-            }
-        })));
+        let rows = view.hotkeys.iter().map(|h| ui::HotkeySetting {
+            keys: model(h.keys.iter().map(|k| SharedString::from(k.as_str()))),
+            value: h.value.as_str().into(),
+            conflict: if h.conflict.is_empty() {
+                note_text(window, h.note, &h.value).into()
+            } else {
+                h.conflict.as_str().into()
+            },
+            state: h.state,
+            alternatives: model(
+                h.alternatives
+                    .iter()
+                    .map(|c| SharedString::from(c.as_str())),
+            ),
+        });
+        show_hotkeys(window, rows.collect());
     }
     if differs(&|p| p.theme_index == view.theme_index) {
         window.set_theme_index(view.theme_index);
@@ -2936,15 +2981,22 @@ impl SettingsUi {
                 let Some((window, binding)) = slot.as_ref() else {
                     return Ok(());
                 };
-                crate::native_window::place_over_owner(window.window());
-                window.invoke_reset_asks();
+                // Already up (a second click on a Settings entry): only bring it forward. An open
+                // preview, password form or Erase form is not thrown away.
+                let was_up = window.window().is_visible();
+                if !was_up {
+                    crate::native_window::place_over_owner(window.window());
+                    window.invoke_reset_asks();
+                }
                 window.show()?;
-                crate::ownership::opened(crate::ownership::Win::Settings);
-                fit_when_settled(window);
-                // A PIN added or removed since the last look shows in the Hello row.
-                crate::unlock_binding::refresh_hello(&controller);
-                // The page was hidden, so it skipped the redraws; draw it now that it is up.
-                binding.opened();
+                if !was_up {
+                    crate::ownership::opened(crate::ownership::Win::Settings);
+                    fit_when_settled(window);
+                    // A PIN added or removed since the last look shows in the Hello row.
+                    crate::unlock_binding::refresh_hello(&controller);
+                    // The page was hidden, so it skipped the redraws; draw it now that it is up.
+                    binding.opened();
+                }
                 if let Some(section) = PENDING_SECTION.with(std::cell::Cell::take) {
                     // The search would hide the section; the jump runs on the next change of `jump-seq`.
                     let filter = ui::SettingsFilter::get(window);
@@ -3022,6 +3074,27 @@ mod tests {
 
     /// The refusals' sentences come from the page's text table: English here, the build's source
     /// language (headless backend, one per test thread).
+    #[test]
+    fn a_hotkey_change_updates_the_rows_in_place() {
+        i_slint_backend_testing::init_no_event_loop();
+        let page = ui::SettingsPage::new().expect("settings page");
+        let row = |v: &str| ui::HotkeySetting {
+            value: v.into(),
+            ..Default::default()
+        };
+        show_hotkeys(&page, vec![row("Ctrl+Alt+V"), row("")]);
+        let before = page.get_hotkeys();
+        show_hotkeys(&page, vec![row("Ctrl+Alt+V"), row("Ctrl+Alt+C")]);
+        assert!(
+            page.get_hotkeys() == before,
+            "the same model, so the recorders stay"
+        );
+        assert_eq!(
+            slint::Model::row_data(&before, 1).unwrap().value,
+            "Ctrl+Alt+C"
+        );
+    }
+
     #[test]
     fn the_refusal_sentences_read_in_english() {
         i_slint_backend_testing::init_no_event_loop();

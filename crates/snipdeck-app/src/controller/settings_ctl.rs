@@ -249,7 +249,7 @@ fn problem_of(source: &ImportSource, error: &snipdeck_portable::Error) -> Import
 /// things (Documents, a synced folder, a stick), and those are not Snipdeck's to delete. The
 /// settings, the logs and the lock are not in it.
 fn is_library_file(name: &str) -> bool {
-    const EXACT: [&str; 11] = [
+    const EXACT: [&str; 12] = [
         "snipdeck.db",
         "snipdeck.db-wal",
         "snipdeck.db-shm",
@@ -260,6 +260,8 @@ fn is_library_file(name: &str) -> bool {
         "backups",
         "drafts",
         "maintenance.json",
+        // The id of the library: an erased library starts a new one.
+        "library.id",
         // A licence file an old version left behind.
         "licence.key",
     ];
@@ -338,6 +340,12 @@ where
         self.update_settings(|s| s.backup_folder = folder);
     }
 
+    /// The library's id, which its backups carry (`None` for a library without one).
+    #[must_use]
+    pub fn library_id(&self) -> Option<String> {
+        self.store.library_id()
+    }
+
     /// Sets "Backups to keep" and applies it now: copies outside the new rule are deleted in the
     /// backups folder at once, not at the next backup (DATA-17). Returns what was deleted.
     pub fn set_backups_keep(
@@ -347,7 +355,13 @@ where
     ) -> snipdeck_portable::backup::Retained {
         self.update_settings(|s| s.backups_keep = keep);
         let keep = usize::try_from(self.settings.backups_keep).unwrap_or(backup::DEFAULT_KEEP);
-        backup::apply_retention(&self.settings.backup_folder(data_dir), keep, self.today())
+        let id = self.library_id();
+        backup::apply_retention(
+            &self.settings.backup_folder(data_dir),
+            keep,
+            self.today(),
+            id.as_deref(),
+        )
     }
 
     /// Whether a tray icon is in the notification area now, for the Help window's checks.
@@ -1047,6 +1061,7 @@ mod erase_tests {
             "snipdeck.db-wal",
             "snipdeck.db.pre-v8.bak",
             "maintenance.json",
+            "library.id",
             "maintenance.json.123-1.tmp",
         ] {
             fs::write(d.join(ours), b"x").unwrap();

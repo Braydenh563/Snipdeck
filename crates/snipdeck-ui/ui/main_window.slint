@@ -806,6 +806,19 @@ export component MainWindow inherits Window {
     init => {
         Palette.dark = root.dark;
         root.update-narrow();
+        // A fresh window takes its shortcuts at once (Ctrl+, Ctrl+F…): the keys start in the item list.
+        items-scope.focus();
+    }
+    // The host closes the board menu; the focus goes back to the switcher that opened it, so Ctrl+Z and the
+    // other window shortcuts keep working (blind test 1, H3).
+    changed board-menu-open => {
+        if (!root.board-menu-open) {
+            if (root.compact) {
+                items-scope.focus();
+            } else {
+                root.switcher-focus += 1;
+            }
+        }
     }
     changed dark => {
         Palette.dark = root.dark;
@@ -2122,6 +2135,9 @@ export component MainWindow inherits Window {
                                         side-override: root.ctl-h;
                                         icon: Icons.arrow-counter-clockwise;
                                         tooltip: root.undo-tip;
+                                        // The name stays "Undo"; the tip ("Nothing to undo", "Undo …") is the description (L9).
+                                        a11y-name: @tr("Undo");
+                                        a11y-description: root.undo-tip;
                                         own-tooltip: true;
                                         enabled: root.can-undo;
                                         clicked => { root.undo-requested(); }
@@ -2131,6 +2147,9 @@ export component MainWindow inherits Window {
                                         side-override: root.ctl-h;
                                         icon: Icons.arrow-clockwise;
                                         tooltip: root.redo-tip;
+                                        // The name stays "Redo"; the tip ("Nothing to redo", "Redo …") is the description (L9).
+                                        a11y-name: @tr("Redo");
+                                        a11y-description: root.redo-tip;
                                         own-tooltip: true;
                                         enabled: root.can-redo;
                                         clicked => { root.redo-requested(); }
@@ -3023,9 +3042,12 @@ export component MainWindow inherits Window {
                         }
                         Rectangle {
                             vertical-stretch: 1;
+                            // The overlay bar below sits on the right edge; the rows stop a list-pad short of it, as the item list does.
                             rlist := ListView {
-                                width: parent.width;
+                                width: parent.width - root.list-pad - 2 * root.ring;
                                 height: parent.height;
+                                vertical-scrollbar-policy: ScrollBarPolicy.always-off;
+                                horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
                                 accessible-label: @tr("Recent");
                                 scrolled => { root.rfollow-cursor = false; }
                                 for entry[i] in root.recent-rows: Rectangle {
@@ -3656,6 +3678,7 @@ export component MainWindow inherits Window {
         x: Dropdown.x(root.filter-menu-x, self.width, root.width);
         y: Dropdown.y(root.filter-menu-y, root.trigger-h, self.height, root.height);
         entries: [
+            { text: @tr("Kind"), icon: root.no-icon, disabled: true },
             { text: @tr("Text"), icon: root.no-icon, checked: root.filter-checked[0] },
             { text: @tr("Template"), icon: root.no-icon, checked: root.filter-checked[1] },
             { text: @tr("Code"), icon: root.no-icon, checked: root.filter-checked[2] },
@@ -3663,9 +3686,12 @@ export component MainWindow inherits Window {
             { text: @tr("Image"), icon: root.no-icon, checked: root.filter-checked[4] },
             { text: @tr("File"), icon: root.no-icon, checked: root.filter-checked[5] },
             { separator: true },
+            { text: @tr("Show"), icon: root.no-icon, disabled: true },
             { text: @tr("Has a trigger"), icon: root.no-icon, checked: root.filter-checked[6] },
             { text: @tr("Sensitive"), icon: root.no-icon, checked: root.filter-checked[7] },
             { text: @tr("Untagged"), icon: root.no-icon, checked: root.filter-checked[8] },
+            { separator: true },
+            { text: @tr("Tags"), icon: root.no-icon, disabled: true },
             { text: @tr("Tags…"), icon: Icons.tag },
             { text: @tr("Items need every chosen tag"), icon: root.no-icon, checked: root.filter-match-all },
             { separator: true },
@@ -3673,11 +3699,11 @@ export component MainWindow inherits Window {
         ];
         label: @tr("Filter");
         init => {
-            self.current = 0;
+            self.current = 1;
             self.focus-menu();
         }
         activated(i) => {
-            if (i == 10) {
+            if (i == 14) {
                 // The tags open in the chooser, where several can be ticked in a row.
                 root.filter-menu-open = false;
                 root.chooser-tags = true;
@@ -3688,13 +3714,14 @@ export component MainWindow inherits Window {
                 root.chooser-y = root.filter-menu-y;
                 root.chooser-h = root.trigger-h;
                 root.chooser-open = true;
-            } else if (i == 11) {
+            } else if (i == 15) {
                 root.filter-match-all-changed(!root.filter-match-all);
-            } else if (i == 13) {
+            } else if (i == 17) {
                 root.close-menus();
                 root.filter-cleared();
             } else {
-                root.filter-toggled(i < 6 ? i : i - 1);
+                // Kinds sit at rows 1 to 6 (codes 0 to 5); the three toggles at rows 9 to 11 (codes 6 to 8).
+                root.filter-toggled(i < 7 ? i - 1 : i - 3);
             }
         }
         dismissed => { root.close-menus(); }

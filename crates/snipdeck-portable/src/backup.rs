@@ -108,6 +108,28 @@ pub struct BackupFile {
     pub path: PathBuf,
     /// Its size in bytes.
     pub bytes: u64,
+    /// The id of the library that wrote it, from the file name; `None` for a backup made before
+    /// libraries had an id.
+    pub owner: Option<String>,
+}
+
+impl BackupFile {
+    /// Whether this backup belongs to a different library than `mine`. A backup without an owner
+    /// (made before the id) and a library without an id are never foreign: they are treated as
+    /// one's own, as they always were.
+    #[must_use]
+    pub fn is_foreign_to(&self, mine: Option<&str>) -> bool {
+        is_foreign(self.owner.as_deref(), mine)
+    }
+}
+
+fn is_foreign(owner: Option<&str>, mine: Option<&str>) -> bool {
+    matches!((owner, mine), (Some(o), Some(m)) if o != m)
+}
+
+/// A library id as it appears in a file name: 16 lowercase hex digits.
+fn is_id(s: &str) -> bool {
+    s.len() == 16 && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
 /// What [`apply_retention`] did.
@@ -134,16 +156,35 @@ pub fn file_name(date: Date) -> String {
     )
 }
 
-/// The file name of a manual backup, `snipdeck-backup-YYYYMMDD-HHMMSS.snipdeck`.
-pub fn manual_file_name(now: &Zoned) -> String {
-    format!(
-        "{PREFIX}{:04}{:02}{:02}-{:02}{:02}{:02}{EXTENSION}",
-        now.year(),
-        now.month(),
-        now.day(),
-        now.hour(),
-        now.minute(),
-        now.second()
+/// A name with the owner's id before the extension (`..._<id>.snipdeck`); `None` gives the plain
+/// name. A name that is not a valid id is left out.
+fn owned(name: String, owner: Option<&str>) -> String {
+    match owner.filter(|o| is_id(o)) {
+        Some(id) => match name.strip_suffix(EXTENSION) {
+            Some(stem) => format!("{stem}_{id}{EXTENSION}"),
+            None => name,
+        },
+        None => name,
+    }
+}
+
+fn daily_name_for(date: Date, owner: Option<&str>) -> String {
+    owned(file_name(date), owner)
+}
+
+/// The file name of a manual backup, `snipdeck-backup-YYYYMMDD-HHMMSS[_<id>].snipdeck`.
+fn manual_name_for(now: &Zoned, owner: Option<&str>) -> String {
+    owned(
+        format!(
+            "{PREFIX}{:04}{:02}{:02}-{:02}{:02}{:02}{EXTENSION}",
+            now.year(),
+            now.month(),
+            now.day(),
+            now.hour(),
+            now.minute(),
+            now.second()
+        ),
+        owner,
     )
 }
 
@@ -163,7 +204,17 @@ pub fn parse_backup_name(name: &str) -> Option<(Date, Option<TimeOfDay>)> {
 
 /// The date, and for a manual backup the time, in a backup file name.
 fn parse_any(name: &str) -> Option<(Date, Option<TimeOfDay>)> {
+    parse_owned(name).map(|(date, time, _)| (date, time))
+}
+
+/// The date, time and owner id in a backup file name (`..._<id>` before the extension).
+fn parse_owned(name: &str) -> Option<(Date, Option<TimeOfDay>, Option<String>)> {
     let stem = name.strip_prefix(PREFIX)?.strip_suffix(EXTENSION)?;
+    let (stem, owner) = match stem.rsplit_once('_') {
+        Some((rest, id)) if is_id(id) => (rest, Some(id.to_owned())),
+        Some(_) => return None,
+        None => (stem, None),
+    };
     let (digits, time) = match stem.split_once('-') {
         Some((d, t)) => (d, Some(t)),
         None => (stem, None),
@@ -190,7 +241,7 @@ fn parse_any(name: &str) -> Option<(Date, Option<TimeOfDay>)> {
             Some((hour, minute, second))
         }
     };
-    Some((date, time))
+    Some((date, time, owner))
 }
 
 /// Writes today's backup unless a readable one exists, then prunes old ones.
@@ -213,18 +264,24 @@ pub fn run_if_due<L: Library>(
     keep: usize,
     key: Option<&DataKey>,
 ) -> Result<BackupOutcome> {
-    let name = file_name(now.date());
+    let id = lib.library_id();
+    let mine = id.as_deref();
+    let name = daily_name_for(now.date(), mine);
     let path = folder.join(&name);
-    if path.exists() && check_archive_path(&path, Depth::Counts).is_ok() {
-        return Ok(BackupOutcome::NotDue { existing: path });
+    // Today's file is this library's own: its name, or, from before the id, the plain name.
+    let own = std::iter::once(path.clone()).chain(mine.map(|_| folder.join(file_name(now.date()))));
+    for existing in own {
+        if existing.exists() && check_archive_path(&existing, Depth::Counts).is_ok() {
+            return Ok(BackupOutcome::NotDue { existing });
+        }
     }
-    let previous = newest_summary(folder, Some(&name));
+    let previous = newest_summary(folder, Some(&name), mine);
     let (report, checked) = write_checked(lib, folder, now, key, &path)?;
     let suspect = previous.and_then(|was| shrunk(was, checked.items));
     let (pruned, prune_failed) = if suspect.is_some() {
         (Vec::new(), Vec::new())
     } else {
-        let kept = apply_retention_except(folder, keep.max(1), now.date(), Some(&name));
+        let kept = apply_retention_except(folder, keep.max(1), now.date(), Some(&name), mine);
         (kept.removed, kept.failed)
     };
     Ok(BackupOutcome::Created {
@@ -250,10 +307,11 @@ pub fn run_manual<L: Library>(
     now: &Zoned,
     key: Option<&DataKey>,
 ) -> Result<BackupOutcome> {
-    let name = manual_file_name(now);
+    let id = lib.library_id();
+    let name = manual_name_for(now, id.as_deref());
     let path = folder.join(&name);
     let (report, checked) = write_checked(lib, folder, now, key, &path)?;
-    let kept = apply_retention_except(folder, usize::MAX, now.date(), Some(&name));
+    let kept = apply_retention_except(folder, usize::MAX, now.date(), Some(&name), id.as_deref());
     Ok(BackupOutcome::Created {
         path,
         report,
@@ -272,6 +330,7 @@ fn write_checked<L: Library>(
     key: Option<&DataKey>,
     path: &Path,
 ) -> Result<(ExportReport, ArchiveSummary)> {
+    let id = lib.library_id();
     fs::create_dir_all(folder).map_err(|source| Error::File {
         path: folder.to_owned(),
         source,
@@ -279,6 +338,7 @@ fn write_checked<L: Library>(
     let options = ExportOptions {
         sensitive: key.map_or(SensitivePolicy::Skip, SensitivePolicy::Encrypt),
         every_tag: true,
+        library_id: id.as_deref(),
         ..ExportOptions::default()
     };
     let report = export_to_path(lib, now.timestamp(), &options, path)?;
@@ -296,11 +356,12 @@ fn shrunk(was: usize, now: usize) -> Option<Shrunk> {
     (was >= 4 && now * 2 < was).then_some(Shrunk { was, now })
 }
 
-/// What the newest readable backup other than `except` holds, by item count.
-fn newest_summary(folder: &Path, except: Option<&str>) -> Option<usize> {
+/// What the newest readable backup of this library other than `except` holds, by item count.
+fn newest_summary(folder: &Path, except: Option<&str>, mine: Option<&str>) -> Option<usize> {
     list_backups(folder)
         .ok()?
         .into_iter()
+        .filter(|f| !f.is_foreign_to(mine))
         .filter(|f| except.is_none_or(|e| f.path.file_name().is_none_or(|n| n != e)))
         .find_map(|f| check_archive_path(&f.path, Depth::Counts).ok())
         .map(|s| s.items)
@@ -386,7 +447,7 @@ pub fn delete_backup(folder: &Path, file: &BackupFile) -> Result<()> {
 /// backup name. `DirEntry::file_type` does not follow symbolic links, so a link is never one.
 fn as_backup(entry: &fs::DirEntry) -> Option<BackupFile> {
     let name = entry.file_name().into_string().ok()?;
-    let (date, time) = parse_any(&name)?;
+    let (date, time, owner) = parse_owned(&name)?;
     let meta = entry
         .metadata()
         .ok()
@@ -397,19 +458,24 @@ fn as_backup(entry: &fs::DirEntry) -> Option<BackupFile> {
         manual: time.is_some(),
         path: entry.path(),
         bytes: meta.len(),
+        owner,
     })
 }
 
-/// Whether `name` is `<backup name>.part`.
-fn is_stale_part(name: &str) -> bool {
+/// Whether `name` is `<backup name>.part` of this library (or of none: from before the id).
+fn is_stale_part(name: &str, mine: Option<&str>) -> bool {
     name.strip_suffix(PART)
-        .is_some_and(|base| parse_any(base).is_some())
+        .and_then(parse_owned)
+        .is_some_and(|(_, _, owner)| !is_foreign(owner.as_deref(), mine))
 }
 
 /// Applies the keeping rules to `folder` now (the "Backups to keep" setting changed, or a
 /// backup was just made): deletes what falls outside them and stale partial files.
-pub fn apply_retention(folder: &Path, keep: usize, today: Date) -> Retained {
-    apply_retention_except(folder, keep, today, None)
+///
+/// Only this library's backups count (`mine` is its id): another library's files in the same
+/// folder are neither ranked nor deleted. Backups from before the id count as this library's.
+pub fn apply_retention(folder: &Path, keep: usize, today: Date, mine: Option<&str>) -> Retained {
+    apply_retention_except(folder, keep, today, None, mine)
 }
 
 /// The keeping rules; `current` (the file just written) is never deleted. A daily file dated
@@ -420,6 +486,7 @@ fn apply_retention_except(
     keep: usize,
     today: Date,
     current: Option<&str>,
+    mine: Option<&str>,
 ) -> Retained {
     let Ok(entries) = fs::read_dir(folder) else {
         return Retained::default();
@@ -435,12 +502,15 @@ fn apply_retention_except(
             continue;
         }
         if let Some(file) = as_backup(&entry) {
+            if file.is_foreign_to(mine) {
+                continue;
+            }
             if file.manual {
                 manual.push(file);
             } else if file.date <= today {
                 daily.push(file);
             }
-        } else if is_stale_part(&name) && entry.file_type().is_ok_and(|t| t.is_file()) {
+        } else if is_stale_part(&name, mine) && entry.file_type().is_ok_and(|t| t.is_file()) {
             stale.push(entry.path());
         }
     }

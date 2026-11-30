@@ -1,6 +1,6 @@
 Snipdeck project site (static, no build step, no JavaScript, no external requests)
 
-Publish: GitHub Pages, through a Pages workflow that uploads site/ as the artifact (Pages itself only serves / or /docs). Preview: cd site && python3 -m http.server
+Publish: GitHub Pages serves this folder; there is no Pages workflow in .github/workflows yet, so publishing is manual (Pages itself only serves / or /docs). Preview: cd site && python3 -m http.server
 
 The Support Snipdeck link in #free must stay the same as SUPPORT_URL in crates/snipdeck-app/src/help_binding.rs.
 

@@ -171,7 +171,7 @@ fn daily_weekly_and_monthly_copies_are_kept() {
     fs::write(dir.path().join("snipdeck-backup-20271231.snipdeck"), b"x").unwrap();
     fs::write(dir.path().join("notes.txt"), b"mine").unwrap();
 
-    let removed = apply_retention(dir.path(), 7, date(2026, 11, 16));
+    let removed = apply_retention(dir.path(), 7, date(2026, 11, 16), None);
     assert_eq!(removed.failed, Vec::<PathBuf>::new());
     let kept: Vec<String> = names(dir.path())
         .into_iter()
@@ -203,7 +203,7 @@ fn lowering_the_number_kept_removes_files_at_once() {
         let name = snipdeck_portable::backup::file_name(date(2026, 11, d));
         fs::write(dir.path().join(name), b"x").unwrap();
     }
-    let removed = apply_retention(dir.path(), 2, date(2026, 11, 16));
+    let removed = apply_retention(dir.path(), 2, date(2026, 11, 16), None);
     // 2 daily, week 46 (Nov 9..15) is the week before this Monday: its newest is Nov 15, which
     // is already a daily. Nothing older exists.
     assert_eq!(removed.removed.len(), 5);
@@ -257,7 +257,7 @@ fn the_tags_shown_match_what_the_retention_policy_keeps() {
     let before = list_backups(dir.path()).unwrap();
     let tagged = kinds(&before, 7, today);
 
-    apply_retention(dir.path(), 7, today);
+    apply_retention(dir.path(), 7, today, None);
     let after = list_backups(dir.path()).unwrap();
 
     // The files the page would tag are exactly the files the policy leaves on disk.
