@@ -2193,6 +2193,9 @@ msgstr "Nombre"
 msgid "Name for the new tag"
 msgstr "Nombre de la nueva etiqueta"
 
+msgid "Names can have at most {} characters"
+msgstr "Los nombres pueden tener como máximo {} caracteres"
+
 msgid "Names can have at most {} characters."
 msgstr "Los nombres pueden tener como máximo {} caracteres."
 

@@ -2186,6 +2186,9 @@ msgstr "名前"
 msgid "Name for the new tag"
 msgstr "新しいタグの名前"
 
+msgid "Names can have at most {} characters"
+msgstr "名前は最大 {} 文字までです"
+
 msgid "Names can have at most {} characters."
 msgstr "名前は最大 {} 文字までです。"
 
