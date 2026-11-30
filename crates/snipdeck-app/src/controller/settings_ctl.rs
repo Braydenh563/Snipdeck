@@ -976,63 +976,6 @@ enum Swap {
     Unfinished,
 }
 
-#[cfg(test)]
-mod erase_tests {
-    use super::*;
-
-    #[test]
-    fn erase_deletes_the_library_and_leaves_what_is_not_ours() {
-        let dir = tempfile::tempdir().unwrap();
-        let d = dir.path();
-        for ours in [
-            "snipdeck.db",
-            "snipdeck.db-wal",
-            "snipdeck.db.pre-v8.bak",
-            "maintenance.json",
-            "maintenance.json.123-1.tmp",
-        ] {
-            fs::write(d.join(ours), b"x").unwrap();
-        }
-        for ours in [
-            "blobs",
-            "backups",
-            "drafts",
-            "snipdeck.damaged-20261107-1030",
-        ] {
-            fs::create_dir_all(d.join(ours)).unwrap();
-            fs::write(d.join(ours).join("inner"), b"x").unwrap();
-        }
-        // Not ours: a user's file and folder, the settings, the logs, the lock.
-        fs::write(d.join("report.docx"), b"mine").unwrap();
-        fs::create_dir_all(d.join("Photos")).unwrap();
-        fs::write(d.join("Photos").join("a.jpg"), b"mine").unwrap();
-        fs::write(d.join("snipdeck.db-notes.txt"), b"mine").unwrap();
-        fs::write(d.join("settings.json"), b"{}").unwrap();
-        fs::create_dir_all(d.join("logs")).unwrap();
-        fs::write(d.join("snipdeck.lock"), b"").unwrap();
-
-        wipe_library(d).unwrap();
-
-        let mut left: Vec<String> = fs::read_dir(d)
-            .unwrap()
-            .map(|e| e.unwrap().file_name().into_string().unwrap())
-            .collect();
-        left.sort();
-        assert_eq!(
-            left,
-            [
-                "Photos",
-                "logs",
-                "report.docx",
-                "settings.json",
-                "snipdeck.db-notes.txt",
-                "snipdeck.lock"
-            ]
-        );
-        assert!(d.join("Photos").join("a.jpg").exists());
-    }
-}
-
 /// The live boards, lists (with their board) and items (with their list), to tell afterwards
 /// what an import made.
 struct LiveThings {
@@ -1088,5 +1031,62 @@ impl LiveThings {
                 .map(|(i, _)| Trashable::Item(*i)),
         );
         made
+    }
+}
+
+#[cfg(test)]
+mod erase_tests {
+    use super::*;
+
+    #[test]
+    fn erase_deletes_the_library_and_leaves_what_is_not_ours() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path();
+        for ours in [
+            "snipdeck.db",
+            "snipdeck.db-wal",
+            "snipdeck.db.pre-v8.bak",
+            "maintenance.json",
+            "maintenance.json.123-1.tmp",
+        ] {
+            fs::write(d.join(ours), b"x").unwrap();
+        }
+        for ours in [
+            "blobs",
+            "backups",
+            "drafts",
+            "snipdeck.damaged-20261107-1030",
+        ] {
+            fs::create_dir_all(d.join(ours)).unwrap();
+            fs::write(d.join(ours).join("inner"), b"x").unwrap();
+        }
+        // Not ours: a user's file and folder, the settings, the logs, the lock.
+        fs::write(d.join("report.docx"), b"mine").unwrap();
+        fs::create_dir_all(d.join("Photos")).unwrap();
+        fs::write(d.join("Photos").join("a.jpg"), b"mine").unwrap();
+        fs::write(d.join("snipdeck.db-notes.txt"), b"mine").unwrap();
+        fs::write(d.join("settings.json"), b"{}").unwrap();
+        fs::create_dir_all(d.join("logs")).unwrap();
+        fs::write(d.join("snipdeck.lock"), b"").unwrap();
+
+        wipe_library(d).unwrap();
+
+        let mut left: Vec<String> = fs::read_dir(d)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        left.sort();
+        assert_eq!(
+            left,
+            [
+                "Photos",
+                "logs",
+                "report.docx",
+                "settings.json",
+                "snipdeck.db-notes.txt",
+                "snipdeck.lock"
+            ]
+        );
+        assert!(d.join("Photos").join("a.jpg").exists());
     }
 }

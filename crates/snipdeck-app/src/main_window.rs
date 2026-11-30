@@ -654,6 +654,20 @@ impl MainModel {
         self.stale = false;
     }
 
+    /// The lists the sidebar shows: every board's in All boards, else board `board`'s.
+    fn lists_in_view(&self, boards: &[(Board, Vec<List>)], board: Option<BoardId>) -> Vec<List> {
+        if self.all_boards {
+            boards
+                .iter()
+                .flat_map(|(_, lists)| lists.iter().cloned())
+                .collect()
+        } else {
+            board
+                .and_then(|id| boards.iter().find(|(b, _)| b.id == id))
+                .map_or_else(Vec::new, |(_, lists)| lists.clone())
+        }
+    }
+
     /// Reads the library again, keeping the open board and section, the search, the selection
     /// (minus rows that are gone) and the cursor. A board, list or tag that no longer exists
     /// falls back to the first board or *All items*.
@@ -674,17 +688,7 @@ impl MainModel {
             .or(self.start_board)
             .filter(|id| boards.iter().any(|b| b.id == *id))
             .or_else(|| boards.first().map(|b| b.id));
-        let lists: Vec<List> = if self.all_boards {
-            snapshot
-                .boards
-                .iter()
-                .flat_map(|(_, lists)| lists.iter().cloned())
-                .collect()
-        } else {
-            board
-                .and_then(|id| snapshot.boards.iter().find(|(b, _)| b.id == id))
-                .map_or_else(Vec::new, |(_, lists)| lists.clone())
-        };
+        let lists = self.lists_in_view(&snapshot.boards, board);
         let scope: HashSet<ListId> = lists.iter().map(|l| l.id).collect();
         let items = snapshot.all.clone();
         let groups = lists

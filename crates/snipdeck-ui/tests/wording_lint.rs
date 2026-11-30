@@ -90,10 +90,12 @@ fn only_commands_that_ask_a_further_question_end_in_an_ellipsis() {
         "Move to list…",
         "Nest under…",
         "New board…",
+        "New tag…",
         "Paste as…",
         "Save as PNG…",
         "Save as SVG…",
         "Settings…",
+        "Tags…",
         "Troubleshoot…",
     ];
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("ui");
