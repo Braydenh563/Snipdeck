@@ -120,7 +120,7 @@ export component HotkeyRecorder inherits VerticalLayout {
 
     // A new combination, e.g. "Ctrl+Alt+V". Recording has stopped; the caller validates and stores it.
     callback recorded(combo: string);
-    // The clear button (or Delete) was used.
+    // The clear button (or Delete or Backspace) was used.
     callback cleared();
     // Recording was abandoned with Esc or by leaving the control; nothing changed.
     callback cancelled();
@@ -149,8 +149,12 @@ export component HotkeyRecorder inherits VerticalLayout {
     forward-focus: scope;
     accessible-role: button;
     accessible-label: root.label;
-    accessible-value: root.value;
-    accessible-description: root.recording ? (root.reject-reason != "" ? root.reject-reason : root.recording-text) : root.conflict;
+    accessible-value: root.has-keys ? root.value : root.empty-text;
+    // The chord again in the description: some readers skip a button's value (blind test 1, H13).
+    accessible-description: root.recording ? (root.reject-reason != "" ? root.reject-reason : root.recording-text)
+        : root.conflict != "" ? root.conflict
+        : root.clear-visible ? @tr("{}. Press Delete to clear it.", root.value)
+        : root.has-keys ? root.value : root.empty-text;
     accessible-enabled: root.enabled;
     accessible-action-default => { root.begin-recording(); }
 
@@ -260,7 +264,7 @@ export component HotkeyRecorder inherits VerticalLayout {
                         root.begin-recording();
                         return accept;
                     }
-                    if (event.text == Key.Delete && root.clear-visible) {
+                    if ((event.text == Key.Delete || event.text == Key.Backspace) && root.clear-visible) {
                         root.cleared();
                         return accept;
                     }

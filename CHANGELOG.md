@@ -156,6 +156,7 @@ first start.
 - Settings, Privacy: a switch "Keep copies from unidentified programs" for Recent, off by default.
 
 ### Fixed
+- Keyboard and screen readers (blind test 1): the Panel list is a named list that says the current row and shows the focus ring on keyboard moves; Home/End move in it; Tab goes tabs, list, footer; the tab row's arrows reach Symbols and Colours; Escape takes one step per press; Enter on the quick box's More options and Cancel presses them; radio groups and menus report the chosen row; shortcut recorders say their chord and clear with Backspace; Undo/Redo keep their names; shortcut hints (Ctrl+Enter, Ctrl+Tab, Ctrl+,) are read out; a fresh Main window takes its shortcuts at once.
 - **The command palette scrolls with the wheel and a two-finger touchpad swipe.** Each scroll used to snap back: the
   row it brought under the pointer became the highlight, and the list re-pinned the highlight to its bottom edge. The
   list now moves only when the highlight is out of view. Unverified on a Windows precision touchpad.
