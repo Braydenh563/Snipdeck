@@ -472,7 +472,7 @@ fn paste_create_adds_to_the_shown_list_with_undo_and_edit() {
     w.ctl.paste_create(Origin::Panel);
     let view = w.ctl.view();
     assert_eq!(view.rows.len(), 5, "the shown list gained one item");
-    assert_eq!(view.rows[0].preview, "a fresh note", "at the top");
+    assert_eq!(view.rows[0].title, "a fresh note", "at the top");
     let toast = view.toast.expect("toast");
     assert_eq!(
         toast.message,
@@ -569,7 +569,7 @@ fn paste_create_keeps_html_and_rtf() {
     w.ctl.services.clipboard.held_rtf = Some(b"{\\rtf1 bold words}".to_vec());
     w.ctl.paste_create(Origin::Panel);
     let row = w.ctl.view().rows[0].clone();
-    assert_eq!(row.preview, "bold words");
+    assert_eq!(row.title, "bold words");
     assert_eq!(stored_kinds(&w, row.id), [K::Text, K::Html, K::Rtf]);
     assert!(row.formatted, "the row carries the Formatted mark");
     // Plain text stays plain.
@@ -899,7 +899,7 @@ fn pasted_files_are_read_by_a_job_and_the_items_arrive_with_its_result() {
 fn pasted_text_is_saved_at_once_with_no_job() {
     let mut w = pasting("a fresh note");
     assert!(w.ctl.paste_begin(Origin::Panel).is_none());
-    assert_eq!(w.ctl.view().rows[0].preview, "a fresh note");
+    assert_eq!(w.ctl.view().rows[0].title, "a fresh note");
 }
 
 #[test]

@@ -60,6 +60,11 @@ where
 
     fn finish_tour(&mut self) {
         self.session.tour = None;
-        self.update_settings(|s| s.onboarded = true);
+        // The tour shows the Recent choice (default No): leaving it answers it, so the Panel does not ask the
+        // same question on the first click afterwards.
+        self.update_settings(|s| {
+            s.onboarded = true;
+            s.recent_history_asked = true;
+        });
     }
 }

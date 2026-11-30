@@ -2186,6 +2186,9 @@ msgstr "名称"
 msgid "Name for the new tag"
 msgstr "新标签的名称"
 
+msgid "Names can have at most {} characters"
+msgstr "名称最多 {} 个字符"
+
 msgid "Names can have at most {} characters."
 msgstr "名称最多 {} 个字符。"
 
@@ -4609,8 +4612,8 @@ msgstr "你当前的资料库会被放在一旁，不会删除。此备份之后
 msgid "Your first snippet"
 msgstr "你的第一个片段"
 
-msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Rebuild from backup restores your newest backup."
-msgstr "无法打开你的资料库，已将其移至 Snipdeck 数据文件夹中的 {}。在 设置 > 从备份重建 中可恢复最新的备份。"
+msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
+msgstr "无法打开你的资料库，已将其移至 Snipdeck 数据文件夹中的 {}。在 帮助 > 从备份重建 中可恢复最新的备份。"
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "无法打开你的资料库，已将其移至 Snipdeck 数据文件夹中的 {}。目前还没有可供恢复的备份。"

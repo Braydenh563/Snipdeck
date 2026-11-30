@@ -42,6 +42,7 @@ where
         if next == self.settings {
             return;
         }
+        let width_changed = next.panel_width != self.settings.panel_width;
         self.settings = next;
         self.model.set_policy(policy_of(&self.settings));
         self.model.set_paste_rules(self.settings.paste_rules());
@@ -50,6 +51,10 @@ where
             saver.changed(&self.settings, now);
         }
         self.dock_resync();
+        if width_changed {
+            let resized = self.apply_panel_width();
+            self.pending.extend(resized);
+        }
         self.sync_recent_gate();
         self.sync_typing(true);
     }
@@ -202,6 +207,14 @@ where
             self.show_toast(failed());
         }
         self.guard_modes();
+        self.remember_panel_list();
+    }
+
+    /// The list the Panel shows is what it opens on the next time, also after a restart.
+    pub(super) fn remember_panel_list(&mut self) {
+        if let Some(list) = self.model.list().map(|l| l.id.to_string()) {
+            self.update_settings(|s| s.panel_list = list);
+        }
     }
 
     /// Row `row` of the Panel was dropped on tab `tab`: the item goes to the end of that list.
@@ -571,6 +584,7 @@ where
             self.show_toast(failed());
         }
         self.guard_modes();
+        self.remember_panel_list();
     }
 }
 
