@@ -2232,6 +2232,9 @@ msgstr "Nombre"
 msgid "Name for the new tag"
 msgstr "Nombre de la nueva etiqueta"
 
+msgid "Names can have at most {} characters"
+msgstr "Los nombres pueden tener como máximo {} caracteres"
+
 msgid "Names can have at most {} characters."
 msgstr "Los nombres pueden tener como máximo {} caracteres."
 
@@ -4666,8 +4669,8 @@ msgstr "Tu biblioteca actual se aparta, no se borra. Los fragmentos añadidos de
 msgid "Your first snippet"
 msgstr "Tu primer fragmento"
 
-msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Rebuild from backup restores your newest backup."
-msgstr "No se pudo abrir tu biblioteca, así que se movió aparte a {} en tu carpeta de datos de Snipdeck. Configuración > Reconstruir desde una copia restaura tu copia más reciente."
+msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
+msgstr "No se pudo abrir tu biblioteca, así que se movió aparte a {} en tu carpeta de datos de Snipdeck. Ayuda > Reconstruir desde una copia restaura tu copia más reciente."
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "No se pudo abrir tu biblioteca, así que se movió aparte a {} en tu carpeta de datos de Snipdeck. Todavía no hay una copia desde la que restaurar."

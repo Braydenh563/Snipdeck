@@ -847,6 +847,9 @@ pub struct Settings {
     pub panel_pinned: bool,
     /// The board Snipdeck opens on, as its id text; empty (or a board that is gone) is the first.
     pub start_board: String,
+    /// The list the Panel was left on, as its id text: it opens there again. Empty (or a list
+    /// that is gone) is the first list of the first board.
+    pub panel_list: String,
     /// "Take screenshot" leaves the Panel on screen while the snipping overlay is up. Off
     /// (the default): the Panel hides until the picture is taken, so it is not in front of
     /// the overlay.
@@ -1028,6 +1031,7 @@ impl Default for Settings {
             panel_hide_on_blur: true,
             panel_pinned: true,
             start_board: String::new(),
+            panel_list: String::new(),
             screenshot_keep_panel: false,
             hide_hint_shown: false,
             store_data_reminded: false,
@@ -1219,6 +1223,7 @@ impl Settings {
         field!(panel_hide_on_blur);
         field!(panel_pinned);
         field!(start_board);
+        field!(panel_list);
         field!(screenshot_keep_panel);
         field!(hide_hint_shown);
         field!(store_data_reminded);

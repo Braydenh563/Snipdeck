@@ -217,6 +217,27 @@ struct Ghost {
     step: Option<u64>,
 }
 
+/// What a card shows for `item`: its title and the preview under it. An untitled item takes the
+/// first line of its text as the title, so the preview then holds the lines after it and the
+/// card does not say the same line twice.
+#[must_use]
+pub(crate) fn card_texts(item: &Item) -> (String, String) {
+    // A colour card paints its swatch from the preview, so that stays whole.
+    let is_colour = crate::colour_words::swatch_of_kind(item.kind, &item.preview, item.sensitive).1;
+    if !item.title.trim().is_empty() || is_colour {
+        let title = if item.title.trim().is_empty() {
+            item.preview.lines().next().unwrap_or_default().to_owned()
+        } else {
+            item.title.clone()
+        };
+        return (title, item.preview.clone());
+    }
+    let mut lines = item.preview.lines();
+    let title = lines.next().unwrap_or_default().to_owned();
+    let rest = lines.collect::<Vec<_>>().join("\n");
+    (title, rest)
+}
+
 impl PanelModel {
     /// Loads the Panel for `board` and `list` (the first of each when `None` or no longer
     /// present), reading the library through `cache` (read again only when the library changed
@@ -775,13 +796,9 @@ impl PanelModel {
     }
 
     fn row(&self, item: &Item, position: usize, mixed: bool, hit_tag: Option<&str>) -> Row {
-        let title = if item.title.trim().is_empty() {
-            item.preview.lines().next().unwrap_or_default().to_owned()
-        } else {
-            item.title.clone()
-        };
+        let (title, preview) = card_texts(item);
         let marks = if mixed {
-            search_mark::marks(&title, &item.preview, item.sensitive, hit_tag, &self.query)
+            search_mark::marks(&title, &preview, item.sensitive, hit_tag, &self.query)
         } else {
             search_mark::Marks::default()
         };
@@ -794,7 +811,7 @@ impl PanelModel {
             kind: item.kind,
             sensitive: item.sensitive,
             title,
-            preview: item.preview.clone(),
+            preview,
             title_mark: marks.title,
             preview_mark: marks.preview,
             tag_hit: marks.tag,
@@ -1317,6 +1334,24 @@ mod tests {
             .expect("model")
             .rows();
         assert_eq!(rows[0].title, "first line");
+    }
+
+    #[test]
+    fn an_untitled_item_shows_its_text_once() {
+        let mut f = fixture();
+        add_to(&mut f, Which::Replies, "", "first line\nsecond line");
+        add_to(&mut f, Which::Replies, "", "only line");
+        add_to(&mut f, Which::Replies, "Named", "body line");
+        let rows = PanelModel::load_cached(&f.store, None, None, &IndexCache::new())
+            .expect("model")
+            .rows();
+        let shown: Vec<(&str, &str)> = rows
+            .iter()
+            .map(|r| (r.title.as_str(), r.preview.as_str()))
+            .collect();
+        assert!(shown.contains(&("first line", "second line")), "{shown:?}");
+        assert!(shown.contains(&("only line", "")), "{shown:?}");
+        assert!(shown.contains(&("Named", "body line")), "{shown:?}");
     }
 
     // A25 guard: the index is built inside the first load (measured well under 50 ms, so it is

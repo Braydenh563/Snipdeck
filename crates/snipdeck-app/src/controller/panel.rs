@@ -856,6 +856,33 @@ where
         }
     }
 
+    /// The Settings page chose a new default width: the Panel takes it now, as a double-click on
+    /// a side grip would (a docked Panel keeps to its edge).
+    pub(super) fn apply_panel_width(&mut self) -> Vec<Effect> {
+        let Some(monitor) = self.monitor.clone() else {
+            return Vec::new();
+        };
+        let Some(current) = self.placement(&monitor) else {
+            return Vec::new();
+        };
+        let width = frame::scaled(self.settings.panel_width, monitor.scale);
+        if current.w == width {
+            return Vec::new();
+        }
+        let _ = self.remember_frame(
+            &monitor,
+            Rect {
+                w: width,
+                ..current
+            },
+            true,
+        );
+        match self.placement(&monitor) {
+            Some(place) if place != current => vec![Effect::PlaceWindow(place)],
+            _ => Vec::new(),
+        }
+    }
+
     /// The Window menu's Move or Size: the arrow keys now move or resize a floating Panel
     /// ([`frame_key`](Self::frame_key)) until Enter or Esc ([`end_frame_mode`](Self::end_frame_mode)).
     /// A docked Panel has none (it keeps to its edge).

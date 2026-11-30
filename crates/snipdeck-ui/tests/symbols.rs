@@ -811,3 +811,54 @@ fn a_header_without_a_link_has_no_button_and_the_preview_is_named() {
         "the preview says which symbol it shows"
     );
 }
+
+/// TOOLS audit 3 #8: Tab to a group button beyond the strip's right edge scrolls the strip to it.
+#[test]
+fn tabbing_to_a_group_button_beyond_the_strip_scrolls_it_into_view() {
+    let names = [
+        "ARROWS",
+        "MATHEMATICS",
+        "CURRENCY",
+        "PUNCTUATION",
+        "GEOMETRIC",
+        "DINGBATS",
+        "BRACKETS",
+        "LETTERLIKE",
+    ];
+    let s = open(320, false, 4, move |cols| {
+        let mut rows = char_rows(cols);
+        for (g, name) in (1..).zip(&names[1..]) {
+            let mut h = header(name, 0.0, "");
+            h.group = g;
+            rows.push(h);
+        }
+        rows
+    });
+    let _ = render(&s);
+    let last = *names.last().expect("names");
+    let inside = |s: &Shown| {
+        ElementQuery::from_root(&s.h.component)
+            .match_accessible_role(i_slint_backend_testing::AccessibleRole::Button)
+            .find_all()
+            .iter()
+            .find(|b| b.accessible_label().is_some_and(|l| l == last))
+            .is_some_and(|b| {
+                let (at, size) = (b.absolute_position(), b.size());
+                at.x >= -0.5 && at.x + size.width <= 320.5
+            })
+    };
+    assert!(
+        !inside(&s),
+        "before any focus the last button is past the edge"
+    );
+    let mut seen = false;
+    for _ in 0..40 {
+        key(&s, "\t");
+        let _ = render(&s);
+        seen |= inside(&s);
+    }
+    assert!(
+        seen,
+        "tabbing through the strip brings the last button into the window"
+    );
+}
