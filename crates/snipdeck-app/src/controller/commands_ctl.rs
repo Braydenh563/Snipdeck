@@ -180,13 +180,17 @@ where
                 self.set_main_sidebar_collapsed(!collapsed);
             }
             // Not the controller's: `MainBinding::run_command` handles both before it gets here
-            // (Search moves the window's focus, Tour opens the tour window, the group commands open a dialog). The arm stays only so
+            // (Search moves the window's focus, Tour opens the tour window, the group commands open a dialog,
+            // Move and Tags open the window's choosers, Manage tags its tag manager). The arm stays only so
             // the match is exhaustive.
             // The item commands never get here (`item_action` took them).
             Command::Search
             | Command::Tour
             | Command::ColourGroup
             | Command::NestGroup
+            | Command::MoveItem
+            | Command::TagItem
+            | Command::ManageTags
             | Command::UseItem
             | Command::CopyItem
             | Command::DuplicateItem
@@ -204,30 +208,11 @@ where
             Command::Undo => self.undo(),
             Command::Redo => self.redo(),
             Command::NewBoard => self.main_new_board(),
+            Command::ManageBoards => self.main_manage_boards_open(),
             Command::Lock => self.lock_now(),
             Command::Quit => self.pending.push(Effect::Quit),
-            Command::Symbols => {
-                if self.settings.show_symbols_tab {
-                    let mut effects = self.show();
-                    effects.push(Effect::ShowSymbols);
-                    self.pending.extend(effects);
-                }
-            }
-            Command::Colours | Command::PickColour => {
-                if self.settings.show_colours_tab {
-                    let mut effects = self.show();
-                    effects.push(Effect::ShowColours);
-                    if command == Command::PickColour {
-                        effects.extend(self.start_eyedropper());
-                    }
-                    self.pending.extend(effects);
-                }
-            }
-            Command::SavedColours => {
-                if self.settings.show_colours_tab {
-                    let effects = self.open_saved_colours();
-                    self.pending.extend(effects);
-                }
+            Command::Symbols | Command::Colours | Command::PickColour | Command::SavedColours => {
+                self.run_tab_command(command);
             }
             Command::OpenPicker => self.open_picker(),
             Command::QuickCapture => self.quick_capture(),
@@ -270,6 +255,30 @@ where
                 let placed = self.reset_panel_geometry();
                 self.pending.extend(placed);
             }
+        }
+    }
+
+    /// The commands that open the Panel on its Symbols or Colours tab (nothing when the tab is off).
+    fn run_tab_command(&mut self, command: Command) {
+        match command {
+            Command::Symbols if self.settings.show_symbols_tab => {
+                let mut effects = self.show();
+                effects.push(Effect::ShowSymbols);
+                self.pending.extend(effects);
+            }
+            Command::Colours | Command::PickColour if self.settings.show_colours_tab => {
+                let mut effects = self.show();
+                effects.push(Effect::ShowColours);
+                if command == Command::PickColour {
+                    effects.extend(self.start_eyedropper());
+                }
+                self.pending.extend(effects);
+            }
+            Command::SavedColours if self.settings.show_colours_tab => {
+                let effects = self.open_saved_colours();
+                self.pending.extend(effects);
+            }
+            _ => {}
         }
     }
 }

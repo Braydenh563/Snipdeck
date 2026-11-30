@@ -465,6 +465,8 @@ fn apply(store: &mut Store, m: &mut Model, op: &Op) {
 fn expected_trash(m: &Model) -> Vec<TrashEntry> {
     let mut out = Vec::new();
     let label = |s: &str| s.to_owned();
+    // A record is an entry when it is trashed and every trashed parent went later (blind-1 M18).
+    let before = |t: i64, parents: &[Option<i64>]| parents.iter().flatten().all(|p| t < *p);
     for b in &m.boards {
         if let Some(t) = b.trashed {
             out.push(TrashEntry {
@@ -473,20 +475,18 @@ fn expected_trash(m: &Model) -> Vec<TrashEntry> {
                 preview: String::new(),
                 deleted_at: at(t),
             });
-            continue;
         }
         for l in &b.lists {
-            if let Some(t) = l.trashed {
+            if let Some(t) = l.trashed.filter(|t| before(*t, &[b.trashed])) {
                 out.push(TrashEntry {
                     target: Trashable::List(l.id),
                     label: label("L"),
                     preview: String::new(),
                     deleted_at: at(t),
                 });
-                continue;
             }
             for i in &l.items {
-                if let Some(t) = i.trashed {
+                if let Some(t) = i.trashed.filter(|t| before(*t, &[b.trashed, l.trashed])) {
                     out.push(TrashEntry {
                         target: Trashable::Item(i.id),
                         label: format!("q{}q", i.n),

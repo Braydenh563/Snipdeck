@@ -608,7 +608,7 @@ fn a_panel_drag_reorder_announces_the_new_place_like_the_keyboard_does() {
 }
 
 #[test]
-fn adding_a_list_with_the_plus_tab_says_so() {
+fn a_list_added_without_the_editor_says_so() {
     let mut w = world();
     w.ctl.add_list();
     assert_eq!(shown(&w), Some(ToastMessage::ListAdded));

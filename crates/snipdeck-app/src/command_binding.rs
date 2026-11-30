@@ -65,6 +65,7 @@ pub fn context<'a>(
         hotkeys,
         // A group's header is a row but not an item.
         has_item: offers.panel_item.is_some() || row.is_some_and(|r| r.header.is_none()),
+        main_item: offers.panel_item.is_none() && row.is_some_and(|r| r.header.is_none()),
         item_pinned: offers
             .panel_item
             .unwrap_or_else(|| row.is_some_and(|r| r.pinned)),
