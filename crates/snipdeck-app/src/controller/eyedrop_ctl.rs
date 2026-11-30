@@ -6,9 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use snipdeck_platform::{
-    eyedrop::{
-        EndReason, EyedropNote, EyedropOutcome, EyedropTexts, Eyedropper, FailReason,
-    },
+    eyedrop::{EndReason, EyedropNote, EyedropOutcome, EyedropTexts, Eyedropper, FailReason},
     pipeline::{Clipboard, Keyboard, Timing},
 };
 
@@ -187,5 +185,4 @@ where
         effects.push(Effect::ShowColours);
         effects
     }
-}
 }

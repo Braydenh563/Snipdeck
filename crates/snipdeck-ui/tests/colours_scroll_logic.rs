@@ -88,7 +88,8 @@ fn a_colour_slider_reports_a_number_and_pages() {
         let ui = colours_panel();
         let moved = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
         let sink = moved.clone();
-        ui.global::<ColourState>().on_alpha_moved(move |v| sink.borrow_mut().push(v));
+        ui.global::<ColourState>()
+            .on_alpha_moved(move |v| sink.borrow_mut().push(v));
         ui.global::<ColourState>().set_alpha(50.0);
         settle();
         assert!(tab_until_shown(&ui, "Alpha").is_some());
@@ -99,7 +100,10 @@ fn a_colour_slider_reports_a_number_and_pages() {
             .expect("the Alpha slider");
         assert_eq!(alpha.accessible_value().as_deref(), Some("50"));
         assert!(
-            alpha.accessible_description().unwrap_or_default().contains("50 percent"),
+            alpha
+                .accessible_description()
+                .unwrap_or_default()
+                .contains("50 percent"),
             "the unit stays in the description"
         );
         press(ui.window(), &key(Key::PageUp));
