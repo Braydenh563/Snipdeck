@@ -326,7 +326,12 @@ fn the_form_grows_by_its_error_rows_and_does_not_shrink_while_open() {
     on_ui_thread(|| {
         let r = rig();
         let (_, form) = r.open_form(false);
-        let height = || form.window().size().to_logical(form.window().scale_factor()).height;
+        let height = || {
+            form.window()
+                .size()
+                .to_logical(form.window().scale_factor())
+                .height
+        };
         let before = height();
         chord(form.window(), &[Key::Control], &key(Key::Return)); // submit with every field empty
         slint::platform::update_timers_and_animations();

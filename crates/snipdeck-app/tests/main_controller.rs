@@ -14,8 +14,9 @@ use std::time::Duration;
 
 use snipdeck_app::{
     controller::{
-        BoardMenuEntry, ChooseLabel, Controller, Effect, ItemMenuEntry, LIST_MENU, ListMenuEntry, MainAction,
-        MainScreen, Services, TOAST_ENTER, TOAST_EXIT, TOAST_HOLD, TOAST_UNDO_HOLD, TagRenameError,
+        BoardMenuEntry, ChooseLabel, Controller, Effect, ItemMenuEntry, LIST_MENU, ListMenuEntry,
+        MainAction, MainScreen, Services, TOAST_ENTER, TOAST_EXIT, TOAST_HOLD, TOAST_UNDO_HOLD,
+        TagRenameError,
     },
     demo,
     host::{FakeTargets, FixedClock},
@@ -1491,7 +1492,10 @@ fn the_panels_move_to_choice_moves_the_row_and_disables_the_ends() {
             enabled: true
         }
     );
-    assert!(matches!(choice[2], ChooseLabel::List(_)), "the lists follow");
+    assert!(
+        matches!(choice[2], ChooseLabel::List(_)),
+        "the lists follow"
+    );
     ctl.choose_item_menu(DOWN);
     let mut want = before.clone();
     let first = want.remove(0);

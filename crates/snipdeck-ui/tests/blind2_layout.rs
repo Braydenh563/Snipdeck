@@ -11,7 +11,9 @@ use std::time::Duration;
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::{ComponentHandle, Global as _, ModelRc, VecModel};
-use snipdeck_ui::{BackupRow, MainWindow, SettingsFilter, SettingsPage, SystemLook, testing::Harness};
+use snipdeck_ui::{
+    BackupRow, MainWindow, SettingsFilter, SettingsPage, SystemLook, testing::Harness,
+};
 
 #[path = "support/editor_fixture.rs"]
 mod fixture;
@@ -50,16 +52,15 @@ fn backup_rows_buttons_never_overlap() {
         ("2026-11-30", 1),
         ("2026-11-29", 1),
     ];
-    h.component
-        .set_backups(ModelRc::new(VecModel::from(
-            rows.iter()
-                .map(|&(date, kind)| BackupRow {
-                    date: date.into(),
-                    size: "3 KB".into(),
-                    kind,
-                })
-                .collect::<Vec<_>>(),
-        )));
+    h.component.set_backups(ModelRc::new(VecModel::from(
+        rows.iter()
+            .map(|&(date, kind)| BackupRow {
+                date: date.into(),
+                size: "3 KB".into(),
+                kind,
+            })
+            .collect::<Vec<_>>(),
+    )));
     for scale in [1.0_f32, 1.5, 2.25] {
         h.component.global::<SystemLook<'_>>().set_text_scale(scale);
         h.advance(Duration::from_millis(50));
@@ -114,7 +115,11 @@ fn a_long_board_name_stops_before_the_sidebar_button() {
         let _ = h.render_settled();
         let board = boxes(&h.component, &format!("Board: {name}"));
         let fold = boxes(&h.component, "Collapse sidebar (Ctrl+B)");
-        assert_eq!((board.len(), fold.len()), (1, 1), "{scale}: {board:?} {fold:?}");
+        assert_eq!(
+            (board.len(), fold.len()),
+            (1, 1),
+            "{scale}: {board:?} {fold:?}"
+        );
         assert!(
             !overlap(board[0], fold[0]),
             "at text size {scale}: board {:?} overlaps the fold button {:?}",

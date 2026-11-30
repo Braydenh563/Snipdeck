@@ -2021,9 +2021,9 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                     crate::controller::ChooseLabel::Order { down: false, .. } => {
                         window.global::<ui::ToastTexts<'_>>().invoke_menu_move_up()
                     }
-                    crate::controller::ChooseLabel::Order { down: true, .. } => {
-                        window.global::<ui::ToastTexts<'_>>().invoke_menu_move_down()
-                    }
+                    crate::controller::ChooseLabel::Order { down: true, .. } => window
+                        .global::<ui::ToastTexts<'_>>()
+                        .invoke_menu_move_down(),
                     crate::controller::ChooseLabel::List(name) => name.as_str().into(),
                     crate::controller::ChooseLabel::Colour(Some(label)) => {
                         wording::item_label_name(window, *label).into()
