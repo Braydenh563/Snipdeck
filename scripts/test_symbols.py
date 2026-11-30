@@ -374,6 +374,19 @@ class Notices(unittest.TestCase):
 
 
 class Committed(unittest.TestCase):
+    def test_japanese_readings_are_word_level_not_per_character(self):
+        """TOOLS audit 3 #4: 笑顔 reads えがお (not the per-character しょうがん), 矢印 やじるし."""
+        rows = symbols.inflate((symbols.DATA / "names-ja.tsv.z").read_bytes()).decode().splitlines()
+        keys = {k for r in rows for k in (r.split("\t") + ["", ""])[2].split("|") if k}
+        for good in ("えがお", "やじるし", "わらう"):
+            self.assertIn(good, keys)
+        for bad in ("しょうがん", "しいん", "いかるり", "わらうう"):
+            self.assertNotIn(bad, keys)
+
+    def test_a_given_kana_reader_replaces_the_unihan_guess(self):
+        self.assertEqual(symbols.readings_for("ja", "笑顔", {}, kana=lambda t: "えがお"), "えがお")
+        self.assertEqual(symbols.readings_for("zh", "笑顔", {}, kana=lambda t: "x"), "")
+
     def test_committed_outputs_pass_check(self):
         if not symbols.MANIFEST.exists():
             self.skipTest("data not generated yet")

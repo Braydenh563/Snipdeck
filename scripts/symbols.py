@@ -5,7 +5,7 @@
   python3 -I scripts/symbols.py --cache DIR --pin      # re-download everything and rewrite symbols.lock
   python3 -I scripts/symbols.py --check                # offline: outputs decode, counts, sizes, notices
 
-Spec: docs/reviews/symbols-spec.md. Generator needs only the stdlib (art rendering also needs
+Spec: docs/reviews/symbols-spec.md. Generator needs the stdlib plus pykakasi (scripts/requirements-symbols.txt, Japanese readings) (art rendering also needs
 cairosvg and Pillow, see `--art`). `--check` needs nothing but the stdlib and runs in CI.
 
 Sources (all pinned by sha256 in scripts/symbols.lock, refused on a mismatch):
@@ -451,12 +451,40 @@ def kana_reading(s: str, on: dict, kun: dict) -> str:
     return out
 
 
-def readings_for(lang: str, text: str, unihan: dict) -> str:
+def readings_for(lang: str, text: str, unihan: dict, kana=None) -> str:
+    """A reading of `text` for search: pinyin (zh) or hiragana (ja). `kana` is the dictionary-based
+    reader of a real run (`pykakasi_reader`); without it Japanese falls back to the per-character
+    Unihan guess, which is wrong for most words (TOOLS audit 3 #4) and only used by unit tests."""
     if lang == "zh":
         return pinyin(text, unihan.get("mandarin", {}))
     if lang == "ja":
+        if kana is not None:
+            return kana(text)
         return kana_reading(text, unihan.get("on", {}), unihan.get("kun", {}))
     return ""
+
+
+PYKAKASI_PIN = "2.3.0"
+
+
+def pykakasi_reader():
+    """Hiragana readings from pykakasi's dictionary (word level, with okurigana). A generation-time
+    dependency only (`pip install pykakasi==2.3.0`); `--check` and the tests never import it."""
+    try:
+        import pykakasi
+        from importlib.metadata import version
+    except ImportError:
+        raise SystemExit(f"generating Japanese readings needs: pip install pykakasi=={PYKAKASI_PIN}") from None
+    if version("pykakasi") != PYKAKASI_PIN:
+        raise SystemExit(f"pykakasi {version('pykakasi')} installed; the readings are pinned to {PYKAKASI_PIN}")
+    kks = pykakasi.kakasi()
+
+    def reader(text: str) -> str:
+        if not any(_is_han(c) for c in text):
+            return ""
+        return "".join(p["hira"] for p in kks.convert(text))
+
+    return reader
 
 
 def parse_i18n(text: str) -> dict[str, dict[str, str]]:
@@ -528,6 +556,7 @@ def build_text(inputs: dict) -> tuple[dict[str, bytes], dict]:
     without_art = [e for e in entries if strip_fe0f(e["seq"]) not in art]
     fixes = parse_keyword_fixes(inputs.get("keyword_fixes", ""))
     unihan = inputs.get("unihan", {})
+    kana = inputs.get("kana")
 
     files: dict[str, bytes] = {}
     en = inputs["cldr"]["en"]
@@ -596,17 +625,17 @@ def build_text(inputs: dict) -> tuple[dict[str, bytes], dict]:
                 continue  # the crate falls back to English for this one
             name, kws = hit
             kws = [k for k in dict.fromkeys(clean(k) for k in kws) if k and k != name]
-            kws += [r for r in dict.fromkeys(readings_for(lang, x, unihan) for x in [name, *kws]) if r and r not in kws]
+            kws += [r for r in dict.fromkeys(readings_for(lang, x, unihan, kana) for x in [name, *kws]) if r and r not in kws]
             out.append("\t".join([e["seq"], clean(name), "|".join(kws)]))
         lang_missing[lang] = missing
         for c in chars:
             hit = table.get(chr(c["cp"]))
             if hit and hit[0]:
                 kws = [k for k in dict.fromkeys(clean(k) for k in hit[1]) if k and k != hit[0]]
-                rd = readings_for(lang, hit[0], unihan)
+                rd = readings_for(lang, hit[0], unihan, kana)
                 out.append("\t".join([f"c:{c['cp']:04x}", clean(hit[0]), "|".join([*kws, *([rd] if rd else [])])]))
         for term, tr in sorted(i18n.items()):
-            out.append("\t".join([f"t:{term}", tr[lang], readings_for(lang, tr[lang], unihan)]))
+            out.append("\t".join([f"t:{term}", tr[lang], readings_for(lang, tr[lang], unihan, kana)]))
         files[f"names-{lang}.tsv.z"] = deflate(("\n".join(out) + "\n").encode())
 
     krows = [
@@ -784,6 +813,7 @@ def gather(lock: dict, cache: pathlib.Path) -> dict:
         "keyword_fixes": KEYWORDS_SRC.read_text(encoding="utf-8"),
         "unicode_data": get("unicode-data").decode(),
         "unihan": parse_unihan(unihan_readings(get("unihan"))),
+        "kana": pykakasi_reader(),
         "licences": {
             "unicode": get("licence-unicode").decode(),
             "fluent": get("licence-fluent").decode(),

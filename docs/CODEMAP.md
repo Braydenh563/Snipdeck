@@ -10782,26 +10782,27 @@ _is_han | scripts/symbols.py:409
 pinyin | scripts/symbols.py:413
 kana_reading | scripts/symbols.py:429
 readings_for | scripts/symbols.py:454
-parse_i18n | scripts/symbols.py:462
-parse_keyword_fixes | scripts/symbols.py:477
-add_flag_art | scripts/symbols.py:495
-build_text | scripts/symbols.py:517
-write_notices | scripts/symbols.py:690
-build_notices | scripts/symbols.py:698
-load_lock | scripts/symbols.py:708
-fetch | scripts/symbols.py:712
-tar_members | scripts/symbols.py:734
-unihan_readings | scripts/symbols.py:744
-gather | scripts/symbols.py:750
-generate | scripts/symbols.py:796
-report | scripts/symbols.py:817
-check | scripts/symbols.py:834
-check_art | scripts/symbols.py:904
-art_svg | scripts/symbols.py:936
-pack_art | scripts/symbols.py:952
-render_art | scripts/symbols.py:969
-pin | scripts/symbols.py:1000
-main | scripts/symbols.py:1010
+pykakasi_reader | scripts/symbols.py:470
+parse_i18n | scripts/symbols.py:490
+parse_keyword_fixes | scripts/symbols.py:505
+add_flag_art | scripts/symbols.py:523
+build_text | scripts/symbols.py:545
+write_notices | scripts/symbols.py:719
+build_notices | scripts/symbols.py:727
+load_lock | scripts/symbols.py:737
+fetch | scripts/symbols.py:741
+tar_members | scripts/symbols.py:763
+unihan_readings | scripts/symbols.py:773
+gather | scripts/symbols.py:779
+generate | scripts/symbols.py:826
+report | scripts/symbols.py:847
+check | scripts/symbols.py:864
+check_art | scripts/symbols.py:934
+art_svg | scripts/symbols.py:966
+pack_art | scripts/symbols.py:982
+render_art | scripts/symbols.py:999
+pin | scripts/symbols.py:1030
+main | scripts/symbols.py:1040
 
 ### scripts/symbols_font.py
 
@@ -11556,7 +11557,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `scripts/test_i18n.py` | 30 |
 | `scripts/test_installer_check.py` | 32 |
 | `scripts/test_msix_manifest.py` | 13 |
-| `scripts/test_symbols.py` | 31 |
+| `scripts/test_symbols.py` | 33 |
 | `scripts/test_ui_icons.py` | 2 |
 | `spikes/s3-longtext/src/viewer.rs` (inline) | 1 |
 | `spikes/s4-mica/src/appearance.rs` (inline) | 8 |
