@@ -2243,10 +2243,7 @@ where
         });
         register_redraw(&core.redraw);
         crate::binding::register_toast_redraw(&core.redraw, &core.toast_redraw);
-        let follow = window.invoke_follow_windows_text();
-        window.set_languages(model(
-            std::iter::once(follow).chain(LANGUAGE_NAMES.iter().map(|n| SharedString::from(*n))),
-        ));
+        set_language_list(window);
         // The search field: Slint cannot test "contains", so the page asks here.
         ui::SettingsFilter::get(window).on_matches(|text, query| settings_match(&text, &query));
         window.set_import_history_available(core.host.clipboard_history_supported());
@@ -2408,7 +2405,11 @@ where
             // The tray menu is not a window: it is told its new words here.
             if let Some(w) = core.window.upgrade() {
                 core.host.relabel_tray(crate::wording::tray_labels(&w));
+                // Text worded in Rust is set only when it changes: reword the language list
+                // ("Follow Windows") and draw every such line again in the new language.
+                set_language_list(&w);
             }
+            core.force_redraw();
             core.act(|ctl| ctl.update_settings(|s| s.language = tag));
         });
         wire!(on_autostart_toggled, |core, on| core.autostart_toggled(on));
@@ -2578,6 +2579,15 @@ where
 // ---- Page state -> window ----------------------------------------------------------------------
 
 /// Copies the import preview into the window.
+/// The language list: "Follow Windows" in the language now on screen, then each language's own
+/// name.
+fn set_language_list(window: &ui::SettingsPage) {
+    let follow = window.invoke_follow_windows_text();
+    window.set_languages(model(
+        std::iter::once(follow).chain(LANGUAGE_NAMES.iter().map(|n| SharedString::from(*n))),
+    ));
+}
+
 fn render_import(window: &ui::SettingsPage, i: &ImportLines) {
     window.set_import_open(i.open);
     window.set_import_name(i.name.as_str().into());
