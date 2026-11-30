@@ -218,12 +218,16 @@ where
             return;
         }
         let now = self.clock.now();
-        let done = self.store.atomically(|b| {
-            for id in items {
-                b.trash(Trashable::Item(*id), now)?;
-            }
-            Ok(())
-        });
+        let done = self
+            .index_cache
+            .remove_items(&mut self.store, items, |store| {
+                store.atomically(|b| {
+                    for id in items {
+                        b.trash(Trashable::Item(*id), now)?;
+                    }
+                    Ok(())
+                })
+            });
         if done.is_ok() {
             let step = self.record_step(Action::Delete, vec![Change::Trash(item_targets(items))]);
             self.show_undo_toast(

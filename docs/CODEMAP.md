@@ -1265,29 +1265,29 @@ open_link | crates/snipdeck-app/src/controller/main_ctl/items.rs:110
 pin | crates/snipdeck-app/src/controller/main_ctl/items.rs:133
 duplicate | crates/snipdeck-app/src/controller/main_ctl/items.rs:160
 trash_items | crates/snipdeck-app/src/controller/main_ctl/items.rs:216
-restore | crates/snipdeck-app/src/controller/main_ctl/items.rs:243
-delete_forever | crates/snipdeck-app/src/controller/main_ctl/items.rs:268
-purge_entries | crates/snipdeck-app/src/controller/main_ctl/items.rs:275
-finish | crates/snipdeck-app/src/controller/main_ctl/items.rs:296
-main_move_to | crates/snipdeck-app/src/controller/main_ctl/items.rs:313
-main_toggle_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:395
-main_drop_on_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:415
-main_drop_on_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:426
-tag_items | crates/snipdeck-app/src/controller/main_ctl/items.rs:440
-main_window_closed | crates/snipdeck-app/src/controller/main_ctl/items.rs:483
-main_rename_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:496
-main_new_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:539
-main_new_tag_for_chooser | crates/snipdeck-app/src/controller/main_ctl/items.rs:568
-main_set_tag_colour | crates/snipdeck-app/src/controller/main_ctl/items.rs:585
-main_nest_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:619
-main_merge_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:669
-main_delete_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:757
-stored_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:790
-main_undo | crates/snipdeck-app/src/controller/main_ctl/items.rs:797
-main_empty_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:849
-purge_expired_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:872
-trash_cutoff | crates/snipdeck-app/src/controller/main_ctl/items.rs:884
-lift_children | crates/snipdeck-app/src/controller/main_ctl/items.rs:892
+restore | crates/snipdeck-app/src/controller/main_ctl/items.rs:247
+delete_forever | crates/snipdeck-app/src/controller/main_ctl/items.rs:272
+purge_entries | crates/snipdeck-app/src/controller/main_ctl/items.rs:279
+finish | crates/snipdeck-app/src/controller/main_ctl/items.rs:300
+main_move_to | crates/snipdeck-app/src/controller/main_ctl/items.rs:317
+main_toggle_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:399
+main_drop_on_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:419
+main_drop_on_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:430
+tag_items | crates/snipdeck-app/src/controller/main_ctl/items.rs:444
+main_window_closed | crates/snipdeck-app/src/controller/main_ctl/items.rs:487
+main_rename_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:500
+main_new_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:543
+main_new_tag_for_chooser | crates/snipdeck-app/src/controller/main_ctl/items.rs:572
+main_set_tag_colour | crates/snipdeck-app/src/controller/main_ctl/items.rs:589
+main_nest_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:623
+main_merge_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:673
+main_delete_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:761
+stored_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:794
+main_undo | crates/snipdeck-app/src/controller/main_ctl/items.rs:801
+main_empty_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:853
+purge_expired_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:876
+trash_cutoff | crates/snipdeck-app/src/controller/main_ctl/items.rs:888
+lift_children | crates/snipdeck-app/src/controller/main_ctl/items.rs:896
 
 ### crates/snipdeck-app/src/controller/main_ctl/list_manager.rs
 
@@ -2809,42 +2809,45 @@ suggest_of | crates/snipdeck-app/src/index_cache.rs:170
 positions_of | crates/snipdeck-app/src/index_cache.rs:180
 pinned_of | crates/snipdeck-app/src/index_cache.rs:184
 Hint | crates/snipdeck-app/src/index_cache.rs:190
-State | crates/snipdeck-app/src/index_cache.rs:206
-IndexCache | crates/snipdeck-app/src/index_cache.rs:227
-impl IndexCache | crates/snipdeck-app/src/index_cache.rs:229
-new | crates/snipdeck-app/src/index_cache.rs:232
-snapshot | crates/snipdeck-app/src/index_cache.rs:244
-note_use | crates/snipdeck-app/src/index_cache.rs:321
-edit_item | crates/snipdeck-app/src/index_cache.rs:333
-edit_item_meta | crates/snipdeck-app/src/index_cache.rs:344
-edit_one | crates/snipdeck-app/src/index_cache.rs:353
-patched | crates/snipdeck-app/src/index_cache.rs:375
-recent | crates/snipdeck-app/src/index_cache.rs:483
-forget_recent | crates/snipdeck-app/src/index_cache.rs:499
-reset | crates/snipdeck-app/src/index_cache.rs:505
-patches | crates/snipdeck-app/src/index_cache.rs:516
-search_ready | crates/snipdeck-app/src/index_cache.rs:522
-warm | crates/snipdeck-app/src/index_cache.rs:528
-index_builds | crates/snipdeck-app/src/index_cache.rs:536
-rebuilds | crates/snipdeck-app/src/index_cache.rs:542
-tests | crates/snipdeck-app/src/index_cache.rs:548
-at | crates/snipdeck-app/src/index_cache.rs:557
-seeded | crates/snipdeck-app/src/index_cache.rs:561
-add | crates/snipdeck-app/src/index_cache.rs:570
-an_unchanged_library_reuses_the_snapshot | crates/snipdeck-app/src/index_cache.rs:579
-two_thousand_items_are_read_and_indexed_once | crates/snipdeck-app/src/index_cache.rs:599
-ten_thousand_items_with_rich_text_snapshot_without_reading_their_content | crates/snipdeck-app/src/index_cache.rs:613
-shared_items | crates/snipdeck-app/src/index_cache.rs:656
-a_pin_among_ten_thousand_items_copies_one_item_and_rebuilds_nothing | crates/snipdeck-app/src/index_cache.rs:667
-a_write_builds_a_new_index | crates/snipdeck-app/src/index_cache.rs:724
-a_counted_use_and_a_system_copy_do_not_rebuild_the_index_but_a_use_rereads_the_items | crates/snipdeck-app/src/index_cache.rs:741
-a_hinted_edit_patches_one_item_and_an_unexplained_write_rebuilds | crates/snipdeck-app/src/index_cache.rs:773
-an_edit_that_changes_the_list_rereads_the_library | crates/snipdeck-app/src/index_cache.rs:806
-a_renamed_list_is_read_again_even_with_an_edit_hint | crates/snipdeck-app/src/index_cache.rs:839
-the_recent_entries_are_read_once_until_the_store_is_written | crates/snipdeck-app/src/index_cache.rs:915
-reset_forgets_the_snapshot | crates/snipdeck-app/src/index_cache.rs:936
-panel_and_picker_loads_share_one_build_until_a_write | crates/snipdeck-app/src/index_cache.rs:947
-the_index_is_built_on_first_use_and_a_patch_before_it_builds_nothing | crates/snipdeck-app/src/index_cache.rs:975
+State | crates/snipdeck-app/src/index_cache.rs:212
+IndexCache | crates/snipdeck-app/src/index_cache.rs:233
+impl IndexCache | crates/snipdeck-app/src/index_cache.rs:235
+new | crates/snipdeck-app/src/index_cache.rs:238
+snapshot | crates/snipdeck-app/src/index_cache.rs:250
+note_use | crates/snipdeck-app/src/index_cache.rs:327
+edit_item | crates/snipdeck-app/src/index_cache.rs:339
+edit_item_meta | crates/snipdeck-app/src/index_cache.rs:350
+remove_items | crates/snipdeck-app/src/index_cache.rs:362
+edit_one | crates/snipdeck-app/src/index_cache.rs:379
+without | crates/snipdeck-app/src/index_cache.rs:402
+patched | crates/snipdeck-app/src/index_cache.rs:449
+recent | crates/snipdeck-app/src/index_cache.rs:564
+forget_recent | crates/snipdeck-app/src/index_cache.rs:580
+reset | crates/snipdeck-app/src/index_cache.rs:586
+patches | crates/snipdeck-app/src/index_cache.rs:597
+search_ready | crates/snipdeck-app/src/index_cache.rs:603
+warm | crates/snipdeck-app/src/index_cache.rs:609
+index_builds | crates/snipdeck-app/src/index_cache.rs:617
+rebuilds | crates/snipdeck-app/src/index_cache.rs:623
+tests | crates/snipdeck-app/src/index_cache.rs:629
+at | crates/snipdeck-app/src/index_cache.rs:639
+seeded | crates/snipdeck-app/src/index_cache.rs:643
+add | crates/snipdeck-app/src/index_cache.rs:652
+an_unchanged_library_reuses_the_snapshot | crates/snipdeck-app/src/index_cache.rs:661
+two_thousand_items_are_read_and_indexed_once | crates/snipdeck-app/src/index_cache.rs:681
+ten_thousand_items_with_rich_text_snapshot_without_reading_their_content | crates/snipdeck-app/src/index_cache.rs:695
+shared_items | crates/snipdeck-app/src/index_cache.rs:738
+a_pin_among_ten_thousand_items_copies_one_item_and_rebuilds_nothing | crates/snipdeck-app/src/index_cache.rs:749
+a_write_builds_a_new_index | crates/snipdeck-app/src/index_cache.rs:806
+a_counted_use_and_a_system_copy_do_not_rebuild_the_index_but_a_use_rereads_the_items | crates/snipdeck-app/src/index_cache.rs:823
+a_hinted_edit_patches_one_item_and_an_unexplained_write_rebuilds | crates/snipdeck-app/src/index_cache.rs:855
+a_hinted_trash_drops_the_items_without_rereading_the_library | crates/snipdeck-app/src/index_cache.rs:888
+an_edit_that_changes_the_list_rereads_the_library | crates/snipdeck-app/src/index_cache.rs:929
+a_renamed_list_is_read_again_even_with_an_edit_hint | crates/snipdeck-app/src/index_cache.rs:962
+the_recent_entries_are_read_once_until_the_store_is_written | crates/snipdeck-app/src/index_cache.rs:1038
+reset_forgets_the_snapshot | crates/snipdeck-app/src/index_cache.rs:1059
+panel_and_picker_loads_share_one_build_until_a_write | crates/snipdeck-app/src/index_cache.rs:1070
+the_index_is_built_on_first_use_and_a_patch_before_it_builds_nothing | crates/snipdeck-app/src/index_cache.rs:1098
 
 ### crates/snipdeck-app/src/item_editor.rs
 
@@ -11260,7 +11263,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/history.rs` (inline) | 11 |
 | `crates/snipdeck-app/src/host.rs` (inline) | 12 |
 | `crates/snipdeck-app/src/hotkey_health.rs` (inline) | 3 |
-| `crates/snipdeck-app/src/index_cache.rs` (inline) | 13 |
+| `crates/snipdeck-app/src/index_cache.rs` (inline) | 14 |
 | `crates/snipdeck-app/src/item_editor.rs` (inline) | 25 |
 | `crates/snipdeck-app/src/item_preview.rs` (inline) | 14 |
 | `crates/snipdeck-app/src/key_provider.rs` (inline) | 2 |
