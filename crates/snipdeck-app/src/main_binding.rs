@@ -138,6 +138,10 @@ struct MainCore<S, C: Clipboard, K, T> {
     list_manager: RefCell<Option<ui::ListManager>>,
     /// Set once the window has been on screen: from then on a hidden Main is not drawn.
     been_shown: std::cell::Cell<bool>,
+    /// Lets go of this window and its binding. Run (on the next turn) when a Main that was made only to
+    /// host an editor for the Panel has nothing left on screen, so the hidden window leaves the
+    /// accessibility tree (blind test 2, M16); one the user opened is kept.
+    release_unused: RefCell<Option<Rc<dyn Fn()>>>,
     /// Redraws this window (registered with `binding::register_redraw`).
     redraw: Rc<dyn Fn()>,
     /// Redraws the window when only the toast changed (registered with
@@ -168,6 +172,12 @@ where
     #[must_use]
     pub fn list_editor(&self) -> Option<ui::ListEditor> {
         self.core.editors.borrow().list.as_ref().map(clone_handle)
+    }
+
+    /// Sets what lets go of the window and this binding, for the case where the Main window was made
+    /// only to host an editor and has never been shown.
+    pub fn release_when_unused(&self, release: Rc<dyn Fn()>) {
+        *self.core.release_unused.borrow_mut() = Some(release);
     }
 
     /// The board editor window, if one has been opened.
@@ -376,6 +386,52 @@ where
         self.sync_list_manager(&screen);
         crate::binding::arm_paste(&self.controller);
         *self.shown.borrow_mut() = Some(screen);
+    }
+
+    /// A Main window the user never opened, made to host an editor that is now closed: nothing of it
+    /// is on screen and nothing will be, so it is let go of on the next turn.
+    fn release_if_unused(self: &Rc<Self>) {
+        if self.been_shown.get() {
+            return;
+        }
+        let Some(release) = self.release_unused.borrow().clone() else {
+            return;
+        };
+        let weak = Rc::downgrade(self);
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            if let Some(core) = weak.upgrade()
+                && core.is_unused()
+            {
+                release();
+            }
+        });
+    }
+
+    /// Whether Main and everything it opened is hidden and was never shown.
+    fn is_unused(&self) -> bool {
+        let Some(window) = self.window.upgrade() else {
+            return false;
+        };
+        let editors = self.editors.borrow();
+        let on_screen = window.window().is_visible()
+            || self
+                .tag_manager
+                .borrow()
+                .as_ref()
+                .is_some_and(|w| w.window().is_visible())
+            || self
+                .board_manager
+                .borrow()
+                .as_ref()
+                .is_some_and(|w| w.window().is_visible())
+            || self
+                .list_manager
+                .borrow()
+                .as_ref()
+                .is_some_and(|w| w.window().is_visible())
+            || editors.list.is_some()
+            || editors.board.is_some();
+        !on_screen && !self.been_shown.get()
     }
 
     /// Whether Main, its Tag manager or one of its editors is on screen.
@@ -733,6 +789,7 @@ where
             };
             crate::closed_window::let_go(list);
             crate::closed_window::let_go(board);
+            self.release_if_unused();
             return;
         };
         let fresh = self.editors.borrow().seq != view.seq;
@@ -937,6 +994,7 @@ where
                 board_manager: RefCell::new(None),
                 list_manager: RefCell::new(None),
                 been_shown: std::cell::Cell::new(false),
+                release_unused: RefCell::new(None),
                 toast_redraw: Rc::new(move || {
                     if let Some(core) = toast_weak.upgrade() {
                         core.toast_changed();
@@ -1501,6 +1559,7 @@ impl MainUi {
         // list editor needs the binding, not the window).
         let ensure: Rc<dyn Fn() -> Result<(), slint::PlatformError>> = {
             let slot = Rc::clone(&slot);
+            let slot_again = Rc::downgrade(&slot);
             let controller = Rc::clone(controller);
             Rc::new(move || {
                 let mut slot = slot.borrow_mut();
@@ -1511,6 +1570,16 @@ impl MainUi {
                         (window.get_wanted_width(), window.get_wanted_height()),
                     );
                     let binding = Controller::bind_main(&controller, &window);
+                    let held = slot_again.clone();
+                    binding.release_when_unused(Rc::new(move || {
+                        let taken = held
+                            .upgrade()
+                            .and_then(|slot| slot.try_borrow_mut().ok().and_then(|mut s| s.take()));
+                        if let Some((window, binding)) = taken {
+                            crate::closed_window::let_go(Some(window));
+                            drop(binding);
+                        }
+                    }));
                     let weak = window.as_weak();
                     crate::native_window::register_surface(
                         crate::native_window::Surface::Main,

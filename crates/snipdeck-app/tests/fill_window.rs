@@ -500,3 +500,32 @@ fn a_bad_date_is_flagged_on_its_field_and_keeps_the_form_open() {
         assert!(!form.window().is_visible());
     });
 }
+
+/// Blind test 2, M16: a closed form stayed in the accessibility tree with its last preview. Closed (Esc or a paste),
+/// the window is let go of and made again on the next open; the answers are not kept.
+#[test]
+fn a_closed_form_window_is_dropped_and_made_again_on_the_next_open() {
+    on_ui_thread(|| {
+        let r = rig();
+        let (_, form) = r.open_form(false);
+        let weak = form.as_weak();
+        press(form.window(), &key(Key::Escape));
+        drop(form);
+        slint::platform::update_timers_and_animations();
+        assert!(r.fill.window().is_none(), "Esc lets go of the form");
+        assert!(weak.upgrade().is_none(), "the window itself is gone");
+
+        let (_, form) = r.open_form(false);
+        assert!(form.window().is_visible(), "made again");
+        assert_eq!(form.get_fields().row_data(0).expect("field").value, "");
+        let weak = form.as_weak();
+        type_text(form.window(), "Alice");
+        press(form.window(), &key(Key::Return));
+        type_text(form.window(), "1042");
+        press(form.window(), &key(Key::Return));
+        drop(form);
+        slint::platform::update_timers_and_animations();
+        assert!(r.fill.window().is_none(), "a finished form is let go of");
+        assert!(weak.upgrade().is_none());
+    });
+}

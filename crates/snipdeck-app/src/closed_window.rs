@@ -3,9 +3,11 @@
 //! Slint's `hide()` keeps the native window and with it its accessibility tree: a closed dialog
 //! stays in a screen reader's list of windows (on Linux an AT-SPI `frame`, which can still say
 //! `active`). The dialogs whose fields are filled again on every open (the Welcome tour, the
-//! item, list and board editors, the Tag and Board managers, Settings, Help, Unlock) are let go
-//! of on close and made again on the next open. The always-on and hotkey windows (Panel, Main,
-//! Quick box, template fill, toasts) stay hidden instead: see `.claude/remaining/a11y.md`.
+//! item, list and board editors, the Tag and Board managers, Settings, Help, Unlock, the template
+//! fill form) are let go of on close and made again on the next open, and so is a Main window that
+//! was made only to host an editor for the Panel and never shown (blind test 2, M16). The always-on
+//! and hotkey windows (Panel, Main once the user has opened it, Quick box, Picker, toasts) stay
+//! hidden instead: see `.claude/remaining/a11y.md`.
 //!
 //! A window kept in a slot with its binding is registered with [`release_on_hide`]: every
 //! [`hide`] of it then empties the slot on the next turn, unless it was shown again by then.

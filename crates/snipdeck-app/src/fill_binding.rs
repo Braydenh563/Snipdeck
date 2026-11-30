@@ -82,7 +82,9 @@ where
         if let Some(fill) = &view.fill {
             self.draw(&view, fill, copies);
         } else {
-            self.shell.hide();
+            // Closed (Esc, a paste, a copy): the window goes, so it leaves the accessibility tree with
+            // its last preview; the next form makes a new one.
+            self.shell.release();
             *self.shown.borrow_mut() = None;
         }
     }
@@ -166,7 +168,8 @@ where
     fn submit(&self, values: &[String]) {
         let submission = self.controller.borrow_mut().take_fill(values);
         if let Some(submission) = submission {
-            self.shell.hide();
+            self.shell.release();
+            *self.shown.borrow_mut() = None;
             crate::trace!("fill form submitted");
             self.controller.borrow_mut().run_fill(submission);
         } else if let Some(window) = self.shell.window() {
