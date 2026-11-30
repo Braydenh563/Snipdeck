@@ -11511,10 +11511,10 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/blind1_a11y.rs` | 16 |
 | `crates/snipdeck-ui/tests/blind1_pixels.rs` | 8 |
 | `crates/snipdeck-ui/tests/blind2_a11y.rs` | 6 |
-| `crates/snipdeck-ui/tests/blind2_bulk_bar.rs` | 2 |
+| `crates/snipdeck-ui/tests/blind2_bulk_bar.rs` | 3 |
 | `crates/snipdeck-ui/tests/blind2_settings.rs` | 4 |
-| `crates/snipdeck-ui/tests/blind2_stepper.rs` | 4 |
-| `crates/snipdeck-ui/tests/blind2_welcome.rs` | 2 |
+| `crates/snipdeck-ui/tests/blind2_stepper.rs` | 3 |
+| `crates/snipdeck-ui/tests/blind2_welcome.rs` | 3 |
 | `crates/snipdeck-ui/tests/button_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/buttons.rs` | 4 |
 | `crates/snipdeck-ui/tests/colours_scroll_logic.rs` | 1 |

@@ -1,23 +1,20 @@
-# agent-b remaining work (paused by owner, WIP committed)
+# agent-b: blind test 2, dialogs and keyboard (H9, M2, M4, M11, M16)
+
+Branch `claude/blind2-a11y`. Plan and finding text: `.claude/audit/blind2.md` (H9 166-173, M table, mapping).
 
 ## Done
-- MAIN-39: store `find_tag`/`merge_tag` (tests/tag_merge.rs, 3 pass), controller merge/new tag, tag manager UI (golden updated).
-- MAIN-40: whole text opens/saves, edited a 16 KB part at a time (pager); 5 MiB cap; no external editor (needs Windows watcher). Tests: editor_controller, editor_window, editors_logic `large_text_is_edited_a_part_at_a_time_with_a_pager`, goldens.
-- MAIN-41: `HueNames` shared names; palette.rs subset test.
-- MAIN-15 drop half: Slint 1.18 has DragArea/DropArea (lists already used them); Trash and tag rows now DropAreas; `main_drop_on_trash`/`main_drop_on_tag` with controller tests; main_window_logic pointer-drag assertions added (not yet run after last edit).
-- MAIN-32: PNGs and scripts/tips_images.py removed; wordless drawings in ui/tip_art.slint; golden help-tips-all-light added.
-- i18n: 9 new strings applied in 6 locales, check --strict passes.
-- Docs: SPEC §15 bullets removed, SPEC 5.3/5.4, DESIGN.md updated.
+- Tests first: `crates/snipdeck-ui/tests/blind2_{bulk_bar,welcome,stepper,settings}.rs`, app tests in
+  `crates/snipdeck-app/tests/{main_window,fill_window}.rs` (M16).
+- H9: Button `icon-only`; bulk bar measures its labels and shows icons alone (tooltip) when they do not fit; Chooser keeps
+  the focus after a tag is made; Esc returns the focus to the Tag / Move button (`menu-origin` 4, 5).
+- M2: initial focus Next, Skip last in Tab order; non-Windows `activate_regular` waits for the native window.
+- M4: NumberStepper click focuses (TouchArea behind the layout), `accessible-action-set-value`; typing keeps its live
+  apply (existing test `a_number_setting_takes_typed_digits...`).
+- M11: Settings opens in the search field; Tooltip is a Text node, live region only when the help popup was opened by click or key.
+- M16: fill form let go on close (`Shell::release`); a never-shown Main made for the list editor released after it.
 
 ## Next
-- Last edit (trimmed rows in tip_art.slint art 2, 3, 7) needs `UPDATE_GOLDEN=1 cargo test -p snipdeck-ui --test editors` (help-tips-all-light, help-tips-*), then run editors/editors_logic/main_window_logic.
-- Re-run main_controller (tag drop undo test now uses ctl.undo()), main_window_logic (new trash/tag drag assertions).
-- `python3 scripts/codemap.py` (CODEMAP still lists tips_images.py), `cargo fmt --all`, clippy, scripts/gate.sh --changed.
-- Note: shared /tmp/target-main gives stale store builds; `touch crates/snipdeck-store/src/*.rs` before a run.
+- Gate `--changed` by the coordinator; goldens not blessed (crops in `.claude/audit/blind2-a11y/`).
 
 ## Blocked
-- none
-
-## Windows run
-- Real-mouse drag onto sidebar Trash / tag / list.
-- Narrator reading of the item editor pager and the tag-manager merge dialog.
+- Windows behaviour (Narrator, real activation, HWND re-registration of a re-made fill form) is unverifiable on Linux.
