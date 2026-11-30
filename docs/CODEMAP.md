@@ -1002,23 +1002,33 @@ spot_of | crates/snipdeck-app/src/controller/history_ctl.rs:54
 move_recorded | crates/snipdeck-app/src/controller/history_ctl.rs:70
 update_recorded | crates/snipdeck-app/src/controller/history_ctl.rs:93
 erase | crates/snipdeck-app/src/controller/history_ctl.rs:108
-apply | crates/snipdeck-app/src/controller/history_ctl.rs:127
-group_exists | crates/snipdeck-app/src/controller/history_ctl.rs:234
-make_tag | crates/snipdeck-app/src/controller/history_ctl.rs:245
-permanent | crates/snipdeck-app/src/controller/history_ctl.rs:271
-regroup | crates/snipdeck-app/src/controller/history_ctl.rs:288
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/history_ctl.rs:320
-history_view | crates/snipdeck-app/src/controller/history_ctl.rs:329
-record_step | crates/snipdeck-app/src/controller/history_ctl.rs:337
-clear_history | crates/snipdeck-app/src/controller/history_ctl.rs:350
-undo | crates/snipdeck-app/src/controller/history_ctl.rs:355
-redo | crates/snipdeck-app/src/controller/history_ctl.rs:360
-undo_step | crates/snipdeck-app/src/controller/history_ctl.rs:397
-prune_history | crates/snipdeck-app/src/controller/history_ctl.rs:457
-restored_count | crates/snipdeck-app/src/controller/history_ctl.rs:468
-item_targets | crates/snipdeck-app/src/controller/history_ctl.rs:484
-tests | crates/snipdeck-app/src/controller/history_ctl.rs:489
-a_delete_step_counts_its_trash_entries | crates/snipdeck-app/src/controller/history_ctl.rs:493
+KEEP_LIMIT | crates/snipdeck-app/src/controller/history_ctl.rs:127
+keep_items | crates/snipdeck-app/src/controller/history_ctl.rs:131
+contents | crates/snipdeck-app/src/controller/history_ctl.rs:180
+keep_list | crates/snipdeck-app/src/controller/history_ctl.rs:195
+keep_made | crates/snipdeck-app/src/controller/history_ctl.rs:216
+remake | crates/snipdeck-app/src/controller/history_ctl.rs:259
+remake_list | crates/snipdeck-app/src/controller/history_ctl.rs:275
+remake_item | crates/snipdeck-app/src/controller/history_ctl.rs:285
+or_first | crates/snipdeck-app/src/controller/history_ctl.rs:310
+apply | crates/snipdeck-app/src/controller/history_ctl.rs:321
+group_exists | crates/snipdeck-app/src/controller/history_ctl.rs:429
+make_tag | crates/snipdeck-app/src/controller/history_ctl.rs:440
+permanent | crates/snipdeck-app/src/controller/history_ctl.rs:466
+regroup | crates/snipdeck-app/src/controller/history_ctl.rs:483
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/history_ctl.rs:515
+history_view | crates/snipdeck-app/src/controller/history_ctl.rs:524
+record_step | crates/snipdeck-app/src/controller/history_ctl.rs:532
+clear_history | crates/snipdeck-app/src/controller/history_ctl.rs:545
+undo | crates/snipdeck-app/src/controller/history_ctl.rs:550
+redo | crates/snipdeck-app/src/controller/history_ctl.rs:555
+undo_step | crates/snipdeck-app/src/controller/history_ctl.rs:592
+prune_history | crates/snipdeck-app/src/controller/history_ctl.rs:653
+creation_targets | crates/snipdeck-app/src/controller/history_ctl.rs:667
+restored_count | crates/snipdeck-app/src/controller/history_ctl.rs:678
+item_targets | crates/snipdeck-app/src/controller/history_ctl.rs:694
+tests | crates/snipdeck-app/src/controller/history_ctl.rs:699
+a_delete_step_counts_its_trash_entries | crates/snipdeck-app/src/controller/history_ctl.rs:703
 
 ### crates/snipdeck-app/src/controller/item_menu.rs
 
@@ -2596,51 +2606,57 @@ of | crates/snipdeck-app/src/history.rs:120
 Record | crates/snipdeck-app/src/history.rs:140
 impl Record | crates/snipdeck-app/src/history.rs:149
 stored | crates/snipdeck-app/src/history.rs:151
-Change | crates/snipdeck-app/src/history.rs:162
-impl Change | crates/snipdeck-app/src/history.rs:327
-inverse | crates/snipdeck-app/src/history.rs:330
-tag_inverse | crates/snipdeck-app/src/history.rs:426
-names | crates/snipdeck-app/src/history.rs:451
-Names | crates/snipdeck-app/src/history.rs:521
-Step | crates/snipdeck-app/src/history.rs:529
-impl Step | crates/snipdeck-app/src/history.rs:538
-undo_changes | crates/snipdeck-app/src/history.rs:541
-is_barrier | crates/snipdeck-app/src/history.rs:547
-is_creation | crates/snipdeck-app/src/history.rs:554
-names | crates/snipdeck-app/src/history.rs:558
-overlaps | crates/snipdeck-app/src/history.rs:569
-needs | crates/snipdeck-app/src/history.rs:587
-History | crates/snipdeck-app/src/history.rs:599
-impl History | crates/snipdeck-app/src/history.rs:605
-new | crates/snipdeck-app/src/history.rs:608
-record | crates/snipdeck-app/src/history.rs:614
-list_kept_by | crates/snipdeck-app/src/history.rs:636
-next_undo | crates/snipdeck-app/src/history.rs:650
-next_redo | crates/snipdeck-app/src/history.rs:656
-peek_undo | crates/snipdeck-app/src/history.rs:666
-can_undo | crates/snipdeck-app/src/history.rs:684
-peek_redo | crates/snipdeck-app/src/history.rs:691
-undone | crates/snipdeck-app/src/history.rs:697
-drop_undo | crates/snipdeck-app/src/history.rs:708
-forget_barrier | crates/snipdeck-app/src/history.rs:716
-redone | crates/snipdeck-app/src/history.rs:733
-drop_redo | crates/snipdeck-app/src/history.rs:743
-retain | crates/snipdeck-app/src/history.rs:748
-clear | crates/snipdeck-app/src/history.rs:754
-undo_len | crates/snipdeck-app/src/history.rs:761
-tests | crates/snipdeck-app/src/history.rs:767
-trash | crates/snipdeck-app/src/history.rs:770
-the_latest_step_is_the_first_undone_and_redo_returns_it | crates/snipdeck-app/src/history.rs:777
-a_new_action_clears_redo | crates/snipdeck-app/src/history.rs:794
-a_step_without_changes_is_not_recorded | crates/snipdeck-app/src/history.rs:805
-a_bulk_step_is_one_step_and_undoes_in_reverse_order | crates/snipdeck-app/src/history.rs:812
-the_history_keeps_the_newest_steps_up_to_its_limit | crates/snipdeck-app/src/history.rs:834
-a_step_can_be_taken_by_id_from_the_middle | crates/snipdeck-app/src/history.rs:844
-a_step_a_later_step_overlaps_cannot_be_taken_alone | crates/snipdeck-app/src/history.rs:857
-a_barrier_leaves_the_undo_list_without_reaching_redo | crates/snipdeck-app/src/history.rs:879
-forgetting_a_barrier_also_forgets_older_steps_of_the_same_item | crates/snipdeck-app/src/history.rs:892
-inverting_twice_gives_the_change_back | crates/snipdeck-app/src/history.rs:912
-a_nest_swaps_its_two_places_and_a_group_with_children_becomes_an_ungroup_with_them | crates/snipdeck-app/src/history.rs:924
+MadeItem | crates/snipdeck-app/src/history.rs:163
+MadeList | crates/snipdeck-app/src/history.rs:180
+Made | crates/snipdeck-app/src/history.rs:191
+impl Made | crates/snipdeck-app/src/history.rs:207
+target | crates/snipdeck-app/src/history.rs:210
+Change | crates/snipdeck-app/src/history.rs:221
+impl Change | crates/snipdeck-app/src/history.rs:389
+inverse | crates/snipdeck-app/src/history.rs:392
+tag_inverse | crates/snipdeck-app/src/history.rs:489
+names | crates/snipdeck-app/src/history.rs:514
+Names | crates/snipdeck-app/src/history.rs:592
+Step | crates/snipdeck-app/src/history.rs:600
+impl Step | crates/snipdeck-app/src/history.rs:609
+undo_changes | crates/snipdeck-app/src/history.rs:612
+is_barrier | crates/snipdeck-app/src/history.rs:618
+is_creation | crates/snipdeck-app/src/history.rs:624
+names | crates/snipdeck-app/src/history.rs:628
+overlaps | crates/snipdeck-app/src/history.rs:639
+needs | crates/snipdeck-app/src/history.rs:657
+History | crates/snipdeck-app/src/history.rs:669
+impl History | crates/snipdeck-app/src/history.rs:675
+new | crates/snipdeck-app/src/history.rs:678
+record | crates/snipdeck-app/src/history.rs:684
+list_kept_by | crates/snipdeck-app/src/history.rs:706
+next_undo | crates/snipdeck-app/src/history.rs:720
+next_redo | crates/snipdeck-app/src/history.rs:726
+peek_undo | crates/snipdeck-app/src/history.rs:736
+can_undo | crates/snipdeck-app/src/history.rs:754
+peek_redo | crates/snipdeck-app/src/history.rs:761
+undone | crates/snipdeck-app/src/history.rs:768
+made_by_redo | crates/snipdeck-app/src/history.rs:785
+drop_undo | crates/snipdeck-app/src/history.rs:798
+forget_barrier | crates/snipdeck-app/src/history.rs:806
+redone | crates/snipdeck-app/src/history.rs:823
+drop_redo | crates/snipdeck-app/src/history.rs:833
+retain | crates/snipdeck-app/src/history.rs:838
+clear | crates/snipdeck-app/src/history.rs:844
+undo_len | crates/snipdeck-app/src/history.rs:851
+tests | crates/snipdeck-app/src/history.rs:857
+trash | crates/snipdeck-app/src/history.rs:860
+the_latest_step_is_the_first_undone_and_redo_returns_it | crates/snipdeck-app/src/history.rs:867
+a_new_action_clears_redo | crates/snipdeck-app/src/history.rs:884
+a_step_without_changes_is_not_recorded | crates/snipdeck-app/src/history.rs:895
+a_bulk_step_is_one_step_and_undoes_in_reverse_order | crates/snipdeck-app/src/history.rs:902
+the_history_keeps_the_newest_steps_up_to_its_limit | crates/snipdeck-app/src/history.rs:924
+a_step_can_be_taken_by_id_from_the_middle | crates/snipdeck-app/src/history.rs:934
+a_step_a_later_step_overlaps_cannot_be_taken_alone | crates/snipdeck-app/src/history.rs:947
+a_barrier_leaves_the_undo_list_without_reaching_redo | crates/snipdeck-app/src/history.rs:969
+forgetting_a_barrier_also_forgets_older_steps_of_the_same_item | crates/snipdeck-app/src/history.rs:982
+inverting_twice_gives_the_change_back | crates/snipdeck-app/src/history.rs:1002
+a_nest_swaps_its_two_places_and_a_group_with_children_becomes_an_ungroup_with_them | crates/snipdeck-app/src/history.rs:1014
 
 ### crates/snipdeck-app/src/host.rs
 
