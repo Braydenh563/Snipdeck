@@ -648,6 +648,20 @@ where
         }
     }
 
+    /// The board rows other than row `i` as (row, name): where a deleted board's contents can go.
+    fn other_boards(&self, i: i32) -> Vec<(i32, String)> {
+        let shown = self.shown.borrow();
+        let rows = shown
+            .as_ref()
+            .and_then(|s| s.board_rows.as_deref())
+            .unwrap_or_default();
+        rows.iter()
+            .enumerate()
+            .filter(|(n, _)| *n != index(i))
+            .map(|(n, r)| (to_i32(n), r.name.clone()))
+            .collect()
+    }
+
     /// The Manage boards window, made on first use (`None` if the windowing system cannot).
     fn board_manager_window(self: &Rc<Self>) -> Option<ui::BoardManager> {
         if let Some(w) = self.board_manager.borrow().as_ref() {
@@ -691,18 +705,7 @@ where
         });
         let (core, weak) = (Rc::clone(self), w.as_weak());
         w.on_choices_requested(move |i| {
-            let rows = core
-                .shown
-                .borrow()
-                .as_ref()
-                .and_then(|s| s.board_rows.clone())
-                .unwrap_or_default();
-            let others: Vec<(i32, String)> = rows
-                .iter()
-                .enumerate()
-                .filter(|(n, _)| *n != index(i))
-                .map(|(n, r)| (to_i32(n), r.name.clone()))
-                .collect();
+            let others = core.other_boards(i);
             if let Some(w) = weak.upgrade() {
                 w.set_choices(model(others.iter().map(|o| o.1.as_str().into())));
                 w.set_choice_boards(model(others.iter().map(|o| o.0)));

@@ -30,5 +30,12 @@ Also: panel_select test paste_create... now expects no redo after undoing a crea
 Details pane leaves out "Formats: Text" when plain text is the only format (test the_detail_pane_names_formats_only_when_there_is_more_than_plain_text). Settings text no longer says "pinned Panel" / "the pin": it says "kept open" / "Keep Panel open", so "pin" means only an item. The Panel header button keeps the pushpin icon (icon unchanged, unverified visually).
 i18n: 5 new/changed strings translated in 6 locales; check --strict passes. CODEMAP regenerated.
 
+## Done in the follow-up
+- L14: Move to board... in the sidebar list menu and the palette (Command::MoveList), shared helper move_list_to_board; 6 locales translated.
+- H10 restore: restoring a deleted list from Trash names the list that kept the items (ListRestored toast; plain message when the delete step is not in history).
+- Review fixes: creation undo prunes redo; New tag on an open editor expands More options and focuses the field; Save keeps a refused new tag; board manager fit height never below the minimum window height, focus-list only after its own actions.
+- Golden crops: 8 changed goldens cropped in .claude/audit/blind2-boards/ (rendered with SNIPDECK_SHOTS_DIR, no bless). CODEMAP regenerated.
+
 ## Not done
-L8 (split-button New, Main beside Panel (Windows only, unverified), double-click on a Main card is the "Double-click on an item" setting, default Pin or unpin, by design) and L14 (Move to board... in list menu and palette): not started for lack of time; L14 needs a board submenu in the Panel list menu and a palette command.
+L8 (split-button New, Main beside Panel, double-click setting): not started.
+Goldens are NOT blessed: the owner decides (board-manager x3, deck-parts x2, item-editor x3).
