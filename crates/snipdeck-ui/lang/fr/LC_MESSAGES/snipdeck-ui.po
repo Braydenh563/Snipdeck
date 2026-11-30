@@ -4684,8 +4684,8 @@ msgstr "Votre bibliothèque n’a pas pu être ouverte ; elle a été déplacée
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "Votre bibliothèque n’a pas pu être ouverte ; elle a été déplacée vers {} dans votre dossier de données Snipdeck. Il n’y a pas encore de sauvegarde à restaurer."
 
-msgid "Your library lives in one folder, %LOCALAPPDATA%\\Snipdeck: snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
-msgstr "Votre bibliothèque tient dans un seul dossier, %LOCALAPPDATA%\\Snipdeck : snipdeck.db (tableaux, listes, extraits, étiquettes et la Corbeille), blobs (images, fichiers et textes longs), settings.json, backups (autant que vous choisissez d’en garder) et logs."
+msgid "Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
+msgstr "Votre bibliothèque tient dans un seul dossier (par défaut %LOCALAPPDATA%\\Snipdeck, ou celui que vous avez choisi) : snipdeck.db (tableaux, listes, extraits, étiquettes et la Corbeille), blobs (images, fichiers et textes longs), settings.json, backups (autant que vous choisissez d’en garder) et logs."
 
 msgid "Your library locked after a while. The form for the sensitive template you were filling in was closed."
 msgstr "Votre bibliothèque s’est verrouillée au bout d’un moment. Le formulaire du modèle sensible que vous remplissiez a été fermé."
