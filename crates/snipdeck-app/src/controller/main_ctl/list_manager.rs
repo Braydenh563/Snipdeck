@@ -41,6 +41,7 @@ where
     /// Opens the Manage lists window (Main shows it on its next redraw).
     pub fn main_manage_lists_open(&mut self) {
         self.main_fresh();
+        self.main.set_board_menu(false);
         self.lists_manager = true;
     }
 

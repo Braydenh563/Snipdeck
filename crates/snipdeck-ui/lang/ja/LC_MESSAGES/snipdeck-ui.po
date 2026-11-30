@@ -85,6 +85,9 @@ msgstr "マスターパスワードが有効です。機密スニペットを初
 msgid "A master password locks your sensitive items."
 msgstr "マスターパスワードで機密のスニペットをロックします。"
 
+msgid "A new list on this board"
+msgstr "このボードの新しいリスト"
+
 msgid "A new random ID each time"
 msgstr "毎回新しいランダムなID"
 
@@ -1349,8 +1352,8 @@ msgstr "すべてのコマンドが検索ひとつで見つかる"
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr "「{}」が付いたスニペットすべてに「{}」が付き、「{}」は削除されます。元に戻せます。"
 
-msgid "Every list with its items. Edit renames it or changes its colour, icon and sort. Deleting a list asks what happens to its items; you can undo it."
-msgstr "すべてのリストとそのスニペット。「編集」で名前、色、アイコン、並び順を変更できます。リストを削除すると、スニペットの扱いを確認します。元に戻せます。"
+msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
+msgstr "すべてのリストとそのスニペット。「編集」で名前、色、アイコン、並び順、ボードを変更できます。リストを削除すると、スニペットの扱いを確認します。元に戻せます。"
 
 msgid "Everything checks out."
 msgstr "問題ありません。"

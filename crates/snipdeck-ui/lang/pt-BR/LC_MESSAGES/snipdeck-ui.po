@@ -85,6 +85,9 @@ msgstr "A senha mestra está ativada. O Snipdeck a pede quando você usa um trec
 msgid "A master password locks your sensitive items."
 msgstr "Uma senha mestra bloqueia seus trechos sensíveis."
 
+msgid "A new list on this board"
+msgstr "Uma lista nova neste quadro"
+
 msgid "A new random ID each time"
 msgstr "Um novo ID aleatório a cada vez"
 
@@ -1350,8 +1353,8 @@ msgstr "Todos os comandos a uma pesquisa de distância"
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr "Todos os trechos com “{}” passam a ter “{}” e “{}” é excluída. Você pode desfazer."
 
-msgid "Every list with its items. Edit renames it or changes its colour, icon and sort. Deleting a list asks what happens to its items; you can undo it."
-msgstr "Todas as listas com seus trechos. Editar muda o nome, a cor, o ícone e a ordenação. Ao excluir uma lista, você escolhe o que acontece com os trechos; dá para desfazer."
+msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
+msgstr "Todas as listas com seus trechos. Editar muda o nome, a cor, o ícone, a ordenação e o quadro. Ao excluir uma lista, você escolhe o que acontece com os trechos; dá para desfazer."
 
 msgid "Everything checks out."
 msgstr "Está tudo certo."

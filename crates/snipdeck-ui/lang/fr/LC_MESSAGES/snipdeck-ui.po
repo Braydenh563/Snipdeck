@@ -85,6 +85,9 @@ msgstr "Un mot de passe principal est activé. Snipdeck le demande lors de la pr
 msgid "A master password locks your sensitive items."
 msgstr "Un mot de passe principal verrouille vos extraits sensibles."
 
+msgid "A new list on this board"
+msgstr "Une nouvelle liste dans ce tableau"
+
 msgid "A new random ID each time"
 msgstr "Un nouvel ID aléatoire à chaque fois"
 
@@ -1350,8 +1353,8 @@ msgstr "Chaque commande, à une recherche près"
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr "Chaque extrait marqué « {} » reçoit « {} » et « {} » est supprimée. Vous pouvez annuler."
 
-msgid "Every list with its items. Edit renames it or changes its colour, icon and sort. Deleting a list asks what happens to its items; you can undo it."
-msgstr "Toutes les listes avec leurs extraits. Modifier change le nom, la couleur, l'icône et le tri. La suppression d'une liste demande ce que deviennent ses extraits ; vous pouvez l'annuler."
+msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
+msgstr "Toutes les listes avec leurs extraits. Modifier change le nom, la couleur, l'icône, le tri et le tableau. La suppression d'une liste demande ce que deviennent ses extraits ; vous pouvez l'annuler."
 
 msgid "Everything checks out."
 msgstr "Tout est en ordre."

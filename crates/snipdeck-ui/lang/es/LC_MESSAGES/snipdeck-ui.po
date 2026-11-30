@@ -85,6 +85,9 @@ msgstr "La contraseña maestra está activada. Snipdeck la pide la primera vez q
 msgid "A master password locks your sensitive items."
 msgstr "Una contraseña maestra bloquea tus fragmentos sensibles."
 
+msgid "A new list on this board"
+msgstr "Una lista nueva en este tablero"
+
 msgid "A new random ID each time"
 msgstr "Un ID aleatorio nuevo cada vez"
 
@@ -1350,8 +1353,8 @@ msgstr "Cada comando, a una búsqueda de distancia"
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr "Todos los fragmentos con «{}» pasan a tener «{}» y «{}» se elimina. Puedes deshacerlo."
 
-msgid "Every list with its items. Edit renames it or changes its colour, icon and sort. Deleting a list asks what happens to its items; you can undo it."
-msgstr "Todas las listas con sus fragmentos. Editar cambia su nombre, color, icono y orden. Al eliminar una lista se pregunta qué pasa con sus fragmentos; puedes deshacerlo."
+msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
+msgstr "Todas las listas con sus fragmentos. Editar cambia su nombre, color, icono, orden y tablero. Al eliminar una lista se pregunta qué pasa con sus fragmentos; puedes deshacerlo."
 
 msgid "Everything checks out."
 msgstr "Todo está en orden."

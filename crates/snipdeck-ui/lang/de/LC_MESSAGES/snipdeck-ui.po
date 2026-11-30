@@ -85,6 +85,9 @@ msgstr "Ein Hauptpasswort ist aktiv. Snipdeck fragt es beim ersten Verwenden ein
 msgid "A master password locks your sensitive items."
 msgstr "Ein Master-Passwort sperrt Ihre vertraulichen Textbausteine."
 
+msgid "A new list on this board"
+msgstr "Eine neue Liste in diesem Board"
+
 msgid "A new random ID each time"
 msgstr "Jedes Mal eine neue zufällige ID"
 
@@ -1350,8 +1353,8 @@ msgstr "Jeder Befehl nur eine Suche entfernt"
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr "Jeder Textbaustein mit „{}“ erhält „{}“, und „{}“ wird gelöscht. Du kannst das rückgängig machen."
 
-msgid "Every list with its items. Edit renames it or changes its colour, icon and sort. Deleting a list asks what happens to its items; you can undo it."
-msgstr "Alle Listen mit ihren Textbausteinen. Bearbeiten ändert Name, Farbe, Symbol und Sortierung. Beim Löschen einer Liste wirst du gefragt, was mit ihren Textbausteinen geschieht; du kannst es rückgängig machen."
+msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
+msgstr "Alle Listen mit ihren Textbausteinen. Bearbeiten ändert Name, Farbe, Symbol, Sortierung und Board. Beim Löschen einer Liste wirst du gefragt, was mit ihren Textbausteinen geschieht; du kannst es rückgängig machen."
 
 msgid "Everything checks out."
 msgstr "Alles in Ordnung."

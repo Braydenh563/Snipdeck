@@ -3699,7 +3699,7 @@ ui_tests! {
         );
     }
 
-    fn the_rail_keeps_add_list_and_manage_tags_as_buttons() {
+    fn the_rail_keeps_add_list_manage_lists_and_manage_tags_as_buttons() {
         let (ui, log) = start();
         ui.set_sidebar_collapsed(true);
         settle();

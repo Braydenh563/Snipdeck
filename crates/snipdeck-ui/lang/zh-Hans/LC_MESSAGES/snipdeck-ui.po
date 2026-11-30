@@ -85,6 +85,9 @@ msgstr "已开启主密码。首次使用敏感片段时，Snipdeck 会要求输
 msgid "A master password locks your sensitive items."
 msgstr "主密码可锁定你的敏感片段。"
 
+msgid "A new list on this board"
+msgstr "此看板中的新列表"
+
 msgid "A new random ID each time"
 msgstr "每次生成新的随机ID"
 
@@ -1349,8 +1352,8 @@ msgstr "每个命令，一搜即得"
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr "所有带“{}”的片段都会改为“{}”，并删除“{}”。可以撤销。"
 
-msgid "Every list with its items. Edit renames it or changes its colour, icon and sort. Deleting a list asks what happens to its items; you can undo it."
-msgstr "所有列表及其片段。“编辑”可更改名称、颜色、图标和排序。删除列表时会询问如何处理其片段；可以撤销。"
+msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
+msgstr "所有列表及其片段。“编辑”可更改名称、颜色、图标、排序和看板。删除列表时会询问如何处理其片段；可以撤销。"
 
 msgid "Everything checks out."
 msgstr "一切正常。"
