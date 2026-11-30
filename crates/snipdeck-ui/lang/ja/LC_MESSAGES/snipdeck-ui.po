@@ -1067,6 +1067,9 @@ msgstr "コピーが「最近」に残る日数"
 msgid "Days in the Trash"
 msgstr "ごみ箱の保存日数"
 
+msgid "Default"
+msgstr "デフォルト"
+
 msgid "Delete"
 msgstr "削除"
 
@@ -2176,9 +2179,6 @@ msgstr "「{}」をごみ箱に移動しました"
 
 msgid "Music"
 msgstr "音楽"
-
-msgid "My snippets"
-msgstr "マイスニペット"
 
 msgid "Name"
 msgstr "名前"
