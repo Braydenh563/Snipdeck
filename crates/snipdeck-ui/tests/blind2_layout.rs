@@ -82,7 +82,7 @@ fn backup_rows_buttons_never_overlap() {
                         .match_accessible_role(AccessibleRole::Button)
                         .find_all()
                         .iter()
-                        .filter_map(|e| e.accessible_label())
+                        .filter_map(i_slint_backend_testing::ElementHandle::accessible_label)
                         .filter(|l| l.contains("ackup"))
                         .collect::<Vec<_>>()
                 );
