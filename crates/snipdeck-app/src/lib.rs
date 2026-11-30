@@ -9,6 +9,7 @@ pub mod archive_job;
 pub mod binding;
 pub mod capture;
 pub mod cli;
+pub mod closed_window;
 pub mod colour_words;
 pub mod colours_panel;
 pub mod command_binding;

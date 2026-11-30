@@ -527,19 +527,21 @@ where
             crate::trace!("callback tags delete_confirmed ({i})");
             core.act(|ctl| ctl.main_delete_tag(index(i)));
         });
-        let weak = w.as_weak();
-        w.on_close_requested(move || {
-            if let Some(w) = weak.upgrade() {
-                let _ = w.hide();
+        // Closing lets go of the window (M16); it is made again on the next open.
+        let core = Rc::downgrade(self);
+        let close = move || {
+            if let Some(core) = core.upgrade() {
+                crate::closed_window::release(&core.tag_manager);
             }
+        };
+        w.on_close_requested(close.clone());
+        let title_close = close.clone();
+        w.window().on_close_requested(move || {
+            title_close();
+            slint::CloseRequestResponse::HideWindow
         });
         // Closes with the window it was opened from.
-        let weak = w.as_weak();
-        crate::ownership::register_closer(crate::ownership::Win::TagManager, move || {
-            if let Some(w) = weak.upgrade() {
-                let _ = w.hide();
-            }
-        });
+        crate::ownership::register_closer(crate::ownership::Win::TagManager, close);
         *self.tag_manager.borrow_mut() = Some(w.clone_strong());
         Some(w)
     }
@@ -566,9 +568,8 @@ where
     /// Shows, updates or hides the Manage boards window to match `screen.board_rows`.
     fn sync_board_manager(self: &Rc<Self>, screen: &MainScreen) {
         let Some(rows) = &screen.board_rows else {
-            if let Some(w) = self.board_manager.borrow().as_ref() {
-                let _ = w.hide();
-            }
+            // Closed: let go of the window (M16); it is made again on the next open.
+            crate::closed_window::release(&self.board_manager);
             return;
         };
         let Some(window) = self.board_manager_window() else {
@@ -695,11 +696,11 @@ where
             core.act(Controller::main_manage_boards_close);
             CloseRequestResponse::HideWindow
         });
-        let (core, weak) = (Rc::clone(self), w.as_weak());
+        let core = Rc::downgrade(self);
         crate::ownership::register_closer(crate::ownership::Win::BoardManager, move || {
-            core.controller.borrow_mut().main_manage_boards_close();
-            if let Some(w) = weak.upgrade() {
-                let _ = w.hide();
+            if let Some(core) = core.upgrade() {
+                core.controller.borrow_mut().main_manage_boards_close();
+                crate::closed_window::release(&core.board_manager);
             }
         });
         *self.board_manager.borrow_mut() = Some(w.clone_strong());
@@ -709,13 +710,13 @@ where
     /// Shows, updates or hides the list or board editor to match `screen.editor`.
     fn sync_editors(self: &Rc<Self>, screen: &MainScreen) {
         let Some(view) = &screen.editor else {
-            let editors = self.editors.borrow();
-            if let Some(w) = &editors.list {
-                let _ = w.hide();
-            }
-            if let Some(w) = &editors.board {
-                let _ = w.hide();
-            }
+            // Closed: let go of the windows (M16); they are made again on the next open.
+            let (list, board) = {
+                let mut editors = self.editors.borrow_mut();
+                (editors.list.take(), editors.board.take())
+            };
+            crate::closed_window::let_go(list);
+            crate::closed_window::let_go(board);
             return;
         };
         let fresh = self.editors.borrow().seq != view.seq;
@@ -724,9 +725,8 @@ where
                 let Some(window) = self.list_editor_window() else {
                     return;
                 };
-                if let Some(w) = self.editors.borrow().board.as_ref() {
-                    let _ = w.hide();
-                }
+                let board = self.editors.borrow_mut().board.take();
+                crate::closed_window::let_go(board);
                 apply_look(&window, screen);
                 window.set_dark(screen.dark);
                 window.set_name_error(error_text(&window, view));
@@ -747,9 +747,8 @@ where
                 let Some(window) = self.board_editor_window() else {
                     return;
                 };
-                if let Some(w) = self.editors.borrow().list.as_ref() {
-                    let _ = w.hide();
-                }
+                let list = self.editors.borrow_mut().list.take();
+                crate::closed_window::let_go(list);
                 apply_look(&window, screen);
                 window.set_dark(screen.dark);
                 window.set_name_error(error_text(&window, view));

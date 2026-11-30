@@ -130,7 +130,6 @@ export component TipLayer inherits Rectangle {
             ? TipHost.top + TipHost.box-height + Space.s1
             : TipHost.top - Space.s1 - h;
     }
-    accessible-role: AccessibleRole.none;
 
     // The layer covers the window, so it also tells the window's drop-downs how much room they have (`Dropdown`).
     init => {
