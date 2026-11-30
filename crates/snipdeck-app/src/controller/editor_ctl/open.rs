@@ -204,6 +204,8 @@ where
         match self.item_editor.as_mut() {
             Some(slot) => {
                 slot.raise += 1;
+                // A plain raise asks for no field: "New tag…" sets it again after this.
+                slot.focus_tag = false;
                 true
             }
             None => false,

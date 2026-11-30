@@ -216,6 +216,13 @@ where
             if view.raise != self.raise.get() {
                 self.raise.set(view.raise);
                 bring_to_front(&window);
+                // "New tag…" on an editor already open: More options opens and the keyboard
+                // goes to the field, as for a fresh editor.
+                if view.focus_tag {
+                    window.set_more_open(true);
+                    refit(&window);
+                    window.invoke_focus_new_tag();
+                }
             }
             return;
         }
@@ -320,9 +327,9 @@ where
         let core = Rc::downgrade(self);
         w.on_tag_added(move |name| {
             let Some(core) = core.upgrade() else {
-                return;
+                return false;
             };
-            core.act(|ctl| ctl.item_editor_tag_added(name.as_str()));
+            core.act(|ctl| ctl.item_editor_tag_added(name.as_str()))
         });
         let core = Rc::downgrade(self);
         w.on_remove_formatting_requested(move || {

@@ -828,7 +828,8 @@ export component ItemEditor inherits Window {
     callback remove-formatting-requested();
     callback tag-toggled(index: int);
     // A new tag name was entered; the host creates it and adds it to `tags` (ticked).
-    callback tag-added(name: string);
+    // The host's answer: true when the name became a tag (a refused one shows its banner and stays in the field).
+    callback tag-added(name: string) -> bool;
     // Any edit; the host clears `title-error` and `content-error` here.
     callback edited();
     // The Browse button next to the path of a new Image or File item.
@@ -1064,12 +1065,15 @@ export component ItemEditor inherits Window {
     changed privacy-error => { if (root.privacy-error != "") { root.leave-preview(); } }
     changed source-error => { if (root.source-error != "") { root.leave-preview(); } }
     // A name typed in "New tag" becomes a tag (Enter, the Add button, or Save with the name still in the field).
-    function commit-new-tag() {
+    function commit-new-tag() -> bool {
         if (new-tag.text != "") {
-            root.tag-added(new-tag.text);
+            if (!root.tag-added(new-tag.text)) {
+                return false;
+            }
             root.touch();
             new-tag.text = "";
         }
+        return true;
     }
     // The keyboard goes to "New tag", which is brought into view once the window has its size.
     public function focus-new-tag() {
@@ -1077,7 +1081,9 @@ export component ItemEditor inherits Window {
         root.reveal-field(new-tag.absolute-position.y, new-tag.height + Space.s4);
     }
     function try-save() {
-        root.commit-new-tag();
+        if (!root.commit-new-tag()) {
+            return;
+        }
         root.show-errors = true;
         if (root.content-missing || root.source-missing || root.content-error != "" || root.title-error != "" || root.source-error != "") {
             root.leave-preview();

@@ -131,7 +131,11 @@ fn item_editor() -> (ItemEditor, Log) {
     }
     {
         let log = log.clone();
-        ui.on_tag_added(move |n| log.borrow_mut().push(format!("tag-added:{n}")));
+        // A name that is "refused" (the host's validation) stays in the field.
+        ui.on_tag_added(move |n| {
+            log.borrow_mut().push(format!("tag-added:{n}"));
+            n != "refused"
+        });
     }
     (ui, log)
 }
@@ -768,6 +772,26 @@ ui_tests! {
         assert_eq!(field.accessible_value().as_deref(), Some(""), "the field empties for the next tag");
     }
 
+    fn save_with_a_refused_new_tag_does_not_save_and_keeps_the_typed_name() {
+        let (ui, log) = item_editor();
+        let field = find(&ui, "New tag", AccessibleRole::TextInput);
+        click(&field);
+        type_text(ui.window(), "refused");
+        chord(ui.window(), &[Key::Control], "s");
+        settle();
+        assert_eq!(take(&log), ["tag-added:refused"], "the name is offered, nothing is saved");
+        assert_eq!(field.accessible_value().as_deref(), Some("refused"), "the text is kept");
+        // An accepted name is committed and Save goes on.
+        for _ in 0..7 {
+            press(ui.window(), "\u{8}");
+        }
+        type_text(ui.window(), "fine");
+        chord(ui.window(), &[Key::Control], "s");
+        settle();
+        assert_eq!(take(&log), ["tag-added:fine", "edited", "save"]);
+        assert_eq!(field.accessible_value().as_deref(), Some(""));
+    }
+
     fn sensitive_explains_itself_and_is_off_limits_to_images_and_files() {
         let (ui, _log) = item_editor();
         let toggle = find(&ui, "Sensitive item", AccessibleRole::Switch);
@@ -1374,6 +1398,17 @@ ui_tests! {
         ui.set_boards(ModelRc::new(VecModel::from(many)));
         settle();
         assert_eq!(ui.get_fit_height(), 640.0, "capped; the list scrolls");
+    }
+
+    fn the_board_manager_never_asks_for_less_than_its_minimum_height() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(3.0);
+        ui.show().expect("show");
+        settle();
+        let (fit, min) = (ui.get_fit_height(), ui.get_min_window_height());
+        assert!(min > 640.0, "the large text makes the minimum taller than the cap: {min}");
+        assert!(fit >= min, "the fit height is not below the minimum: {fit} < {min}");
     }
 
     fn dragging_a_board_row_moves_it_by_the_rows_it_passed() {

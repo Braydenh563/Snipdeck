@@ -1622,6 +1622,29 @@ fn a_tag_typed_in_new_tag_and_not_entered_is_saved_with_the_item() {
     });
 }
 
+/// "New tag..." on an editor that is already open raises it, opens More options and puts the
+/// keyboard in the New tag field, as it does for a fresh editor.
+#[test]
+fn new_tag_on_an_editor_already_open_opens_more_options_and_focuses_the_field() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ctl.borrow_mut().set_editor_more_open(false);
+        let id = r.ctl.borrow().view().rows[0].id;
+        r.ctl.borrow_mut().open_item_editor(id);
+        r.editor.redraw();
+        settle();
+        let ed = r.ed();
+        assert!(!ed.get_more_shown(), "More options starts closed");
+        r.ctl.borrow_mut().open_item_editor_on_new_tag(id);
+        r.editor.redraw();
+        settle();
+        assert!(ed.get_more_shown(), "More options is open");
+        type_text(ed.window(), "zz");
+        let field = find(&ed, "New tag", AccessibleRole::TextInput);
+        assert_eq!(field.accessible_value().as_deref(), Some("zz"));
+    });
+}
+
 /// "Tags... > New tag..." opens the editor with More options open (even when it was left closed)
 /// and the keyboard in the New tag field, which says how to add the tag.
 #[test]
