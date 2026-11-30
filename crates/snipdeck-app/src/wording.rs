@@ -363,6 +363,15 @@ where
             Some(kept) => t.invoke_list_restored_kept(name.into(), kept.into()),
             None => t.invoke_list_restored(name.into()),
         },
+        ToastMessage::ListRestoredItems { name, back, total } if back == total => {
+            t.invoke_list_restored_items(name.into(), count(*total))
+        }
+        ToastMessage::ListRestoredItems { name, back, total } => t.invoke_list_restored_some(
+            name.into(),
+            count(*back),
+            count(*total),
+            count(total.saturating_sub(*back)),
+        ),
         ToastMessage::Restored { count: n } => t.invoke_restored(count(*n)),
         ToastMessage::Undone { action } => t.invoke_undone(action_word(&t, *action)),
         ToastMessage::GroupNeedsList => t.invoke_group_needs_list(),

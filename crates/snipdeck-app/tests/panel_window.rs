@@ -2868,3 +2868,56 @@ fn every_placement_dock_commit_and_show_draws_the_panel_whole() {
         assert!(whole, "a show");
     });
 }
+
+// ---- The scroll offset ------------------------------------------------------------------------
+
+#[test]
+fn the_list_keeps_its_scroll_offset_after_a_save_and_after_a_move() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.window().set_size(slint::LogicalSize::new(320.0, 300.0));
+        slint::platform::update_timers_and_animations();
+        // The wheel scrolls away from the selected first row, which keeps its place in the model
+        // while it is out of view.
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+                position: slint::LogicalPosition::new(160.0, 150.0),
+                delta_x: 0.0,
+                delta_y: -400.0,
+            });
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1000));
+        slint::platform::update_timers_and_animations();
+        let _ = r.ui.get_rows();
+        let before = r.ui.get_scroll_y();
+        assert!(before < -100.0, "scrolled away: {before}");
+        let order = r.titles();
+
+        // A move of the selected item in the shown list.
+        chord(r.window(), &[Key::Alt], &key(Key::DownArrow));
+        r.binding.redraw();
+        assert_ne!(r.titles(), order, "the row moved");
+        assert!(
+            (r.ui.get_scroll_y() - before).abs() < 0.5,
+            "after a move: {before} -> {}",
+            r.ui.get_scroll_y()
+        );
+
+        // A save of that item from the editor.
+        let id = r.ctl.borrow().model().selected().expect("a selection");
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.open_item_editor(id);
+            let fields = ctl.item_editor_view().expect("an editor").fields;
+            ctl.item_editor_save(&snipdeck_app::item_editor::EditorInput {
+                label: Some(snipdeck_core::ItemLabel::Violet),
+                ..fields
+            });
+        }
+        r.binding.redraw();
+        assert!(
+            (r.ui.get_scroll_y() - before).abs() < 0.5,
+            "after a save: {before} -> {}",
+            r.ui.get_scroll_y()
+        );
+    });
+}

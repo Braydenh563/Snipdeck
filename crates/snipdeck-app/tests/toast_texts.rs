@@ -171,10 +171,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::FormClosed => 141,
         ToastMessage::NameTooLong { .. } => 142,
         ToastMessage::ListRestored { .. } => 143,
+        ToastMessage::ListRestoredItems { .. } => 144,
     }
 }
 
-const VARIANTS: usize = 144;
+const VARIANTS: usize = 145;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -441,6 +442,26 @@ fn samples() -> Vec<ToastMessage> {
             name: s("Code"),
             kept_by: Some(s("Links")),
         },
+        M::ListRestoredItems {
+            name: s("Code"),
+            back: 7,
+            total: 7,
+        },
+        M::ListRestoredItems {
+            name: s("Code"),
+            back: 5,
+            total: 7,
+        },
+        M::ListRestoredItems {
+            name: s("Code"),
+            back: 1,
+            total: 1,
+        },
+        M::ListRestoredItems {
+            name: s("Code"),
+            back: 0,
+            total: 1,
+        },
     ]
 }
 
@@ -606,6 +627,29 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 kept_by: None
             }),
             "Restored list \u{201c}Code\u{201d}"
+        );
+        let restored = |back, total| {
+            said(ToastMessage::ListRestoredItems {
+                name: s("Code"),
+                back,
+                total,
+            })
+        };
+        assert_eq!(
+            restored(7, 7),
+            "Restored list \u{201c}Code\u{201d} with its 7 items"
+        );
+        assert_eq!(
+            restored(1, 1),
+            "Restored list \u{201c}Code\u{201d} with its 1 item"
+        );
+        assert_eq!(
+            restored(5, 7),
+            "Restored list \u{201c}Code\u{201d} with 5 of 7 items; 2 had moved"
+        );
+        assert_eq!(
+            restored(0, 1),
+            "Restored list \u{201c}Code\u{201d} with 0 of 1 item; 1 had moved"
         );
         assert_eq!(
             said(ToastMessage::ListTrashed { name: s("Code") }),

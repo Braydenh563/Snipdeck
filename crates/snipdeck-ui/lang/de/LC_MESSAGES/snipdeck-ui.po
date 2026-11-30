@@ -3252,6 +3252,16 @@ msgstr "Sicherung vom {} wiederherstellen"
 msgid "Restored list “{}”"
 msgstr "Liste „{}“ wiederhergestellt"
 
+msgid "Restored list “{}” with its {} item"
+msgid_plural "Restored list “{}” with its {} items"
+msgstr[0] "Liste „{}“ wiederhergestellt, mit ihrem {} Textbaustein"
+msgstr[1] "Liste „{}“ wiederhergestellt, mit ihren {} Textbausteinen"
+
+msgid "Restored list “{}” with {} of {} item; {} had moved"
+msgid_plural "Restored list “{}” with {} of {} items; {} had moved"
+msgstr[0] "Liste „{}“ wiederhergestellt, mit {} von {} Textbaustein; {} wurde verschoben"
+msgstr[1] "Liste „{}“ wiederhergestellt, mit {} von {} Textbausteinen; {} wurden verschoben"
+
 msgid "Restored list “{}”; its items stayed in “{}”"
 msgstr "Liste „{}“ wiederhergestellt; ihre Textbausteine blieben in „{}“"
 

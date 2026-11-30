@@ -243,31 +243,49 @@ where
     /// Brings `targets` back from the Trash, as a step Undo can put back.
     pub(super) fn restore(&mut self, targets: &[Key]) {
         let entries: Vec<Trashable> = targets.iter().filter_map(|k| k.trashable()).collect();
+        // A restored list takes back the items its delete handed to another list, the ones still
+        // there: what is left of each list's record is (back, total).
+        let mut changes = Vec::new();
+        let mut kept: Vec<(usize, usize)> = Vec::new();
         let done = self.store.atomically(|b| {
             for entry in &entries {
                 b.restore_reporting(*entry)?;
+                if let Trashable::List(list) = entry {
+                    let record = b.list_kept_items(*list)?;
+                    let mut back = 0;
+                    for (item, kept_in) in &record {
+                        if b.item(*item).is_ok_and(|i| i.list_id == *kept_in) {
+                            move_recorded(b, *item, *list, Placement::Last, &mut changes)?;
+                            back += 1;
+                        }
+                    }
+                    kept.push((back, record.len()));
+                }
             }
             Ok(())
         });
         if done.is_ok() {
             let count = entries.len();
-            // One list back: its items did not come with it. Say where they are.
-            let message = match entries.as_slice() {
-                [Trashable::List(id)] => self.store.list(*id).ok().map(|list| {
+            // One list back: say how many of its items came with it, or (a list deleted before
+            // that was recorded) where they stayed.
+            let message = match (entries.as_slice(), kept.as_slice()) {
+                ([Trashable::List(id)], recorded) => self.store.list(*id).ok().map(|list| {
+                    let name = list.name.as_str().to_owned();
+                    if let Some(&(back, total)) = recorded.first().filter(|(_, total)| *total > 0) {
+                        return ToastMessage::ListRestoredItems { name, back, total };
+                    }
                     let kept_by = self
                         .history
                         .list_kept_by(*id)
                         .and_then(|k| self.store.list(k).ok())
                         .map(|k| k.name.as_str().to_owned());
-                    ToastMessage::ListRestored {
-                        name: list.name.as_str().to_owned(),
-                        kept_by,
-                    }
+                    ToastMessage::ListRestored { name, kept_by }
                 }),
                 _ => None,
             }
             .unwrap_or(ToastMessage::Restored { count });
-            let step = self.record_step(Action::Restore, vec![Change::Restore(entries)]);
+            changes.insert(0, Change::Restore(entries));
+            let step = self.record_step(Action::Restore, changes);
             self.show_undo_toast(
                 Toast {
                     kind: ToastKind::Success,

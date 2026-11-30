@@ -272,9 +272,11 @@ where
         }
         if let Some(target) = target {
             let items: Vec<ItemId> = self.store.items(list.id)?.iter().map(|i| i.id).collect();
-            for id in items {
-                move_recorded(&mut self.store, id, target, Placement::Last, changes)?;
+            for id in &items {
+                move_recorded(&mut self.store, *id, target, Placement::Last, changes)?;
             }
+            // Where they went, for a restore from the Trash to bring them back.
+            self.store.keep_list_items(list.id, target, &items)?;
         }
         self.store.trash(Trashable::List(list.id), now)?;
         changes.push(Change::Trash(vec![Trashable::List(list.id)]));

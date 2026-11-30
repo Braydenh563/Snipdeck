@@ -42,3 +42,7 @@ Goldens are NOT blessed: the owner decides (board-manager x3, deck-parts x2, ite
 
 ## Redo of a creation fixed
 Undo of a creation erases outright and keeps a snapshot (items, blob bytes up to 16 MiB, trigger, tags, spot, group; lists and boards with their items). A creation with a sensitive item or too many bytes is forgotten at Undo (no redo), as before. b8fee32 pruning removed.
+
+## H10 restore (replaces the "names the list that kept them" toast) and M19 test
+- Store v17: table list_kept_items (list, item, kept_in, position); TrashRepo::keep_list_items / list_kept_items. Deleting a list records the items it handed over; restoring it moves back those still live in the receiving list (recorded in the same Undo step), toast "Restored list X with its N items" or "with 5 of 7 items; 2 had moved". Old records (no rows) keep the ListRestored kept_by fallback. Items trashed with the list come back with it already.
+- M19: test the_list_keeps_its_scroll_offset_after_a_save_and_after_a_move (panel_window.rs) passes without a code change; original jump still not reproduced in the running app.

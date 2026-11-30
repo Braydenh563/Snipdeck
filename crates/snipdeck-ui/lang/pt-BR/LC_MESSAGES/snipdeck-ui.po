@@ -3252,6 +3252,16 @@ msgstr "Restaurar o backup de {}"
 msgid "Restored list “{}”"
 msgstr "Lista “{}” restaurada"
 
+msgid "Restored list “{}” with its {} item"
+msgid_plural "Restored list “{}” with its {} items"
+msgstr[0] "Lista “{}” restaurada, com seu {} trecho"
+msgstr[1] "Lista “{}” restaurada, com seus {} trechos"
+
+msgid "Restored list “{}” with {} of {} item; {} had moved"
+msgid_plural "Restored list “{}” with {} of {} items; {} had moved"
+msgstr[0] "Lista “{}” restaurada, com {} de {} trecho; {} tinha sido movido"
+msgstr[1] "Lista “{}” restaurada, com {} de {} trechos; {} tinham sido movidos"
+
 msgid "Restored list “{}”; its items stayed in “{}”"
 msgstr "Lista “{}” restaurada; os trechos dela ficaram em “{}”"
 

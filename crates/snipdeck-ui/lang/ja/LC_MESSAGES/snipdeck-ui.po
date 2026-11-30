@@ -3245,6 +3245,14 @@ msgstr "{} のバックアップを復元"
 msgid "Restored list “{}”"
 msgstr "リスト「{}」を復元しました"
 
+msgid "Restored list “{}” with its {} item"
+msgid_plural "Restored list “{}” with its {} items"
+msgstr[0] "リスト「{}」を復元しました(スニペット {} 件を戻しました)"
+
+msgid "Restored list “{}” with {} of {} item; {} had moved"
+msgid_plural "Restored list “{}” with {} of {} items; {} had moved"
+msgstr[0] "リスト「{}」を復元しました(スニペット {} 件を戻し、全 {} 件のうち {} 件は移動済みです)"
+
 msgid "Restored list “{}”; its items stayed in “{}”"
 msgstr "リスト「{}」を復元しました。スニペットは「{}」に残っています"
 

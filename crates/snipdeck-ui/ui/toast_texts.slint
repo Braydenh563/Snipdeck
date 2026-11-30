@@ -242,6 +242,12 @@ export global ToastTexts {
     pure public function list-restored(name: string) -> string {
         return @tr("Restored list “{}”", name);
     }
+    pure public function list-restored-items(name: string, total: int) -> string {
+        return @tr("Restored list “{}” with its {} item" | "Restored list “{}” with its {} items" % total, name, total);
+    }
+    pure public function list-restored-some(name: string, back: int, total: int, left: int) -> string {
+        return @tr("Restored list “{}” with {} of {} item; {} had moved" | "Restored list “{}” with {} of {} items; {} had moved" % total, name, back, total, left);
+    }
     pure public function list-restored-kept(name: string, kept: string) -> string {
         return @tr("Restored list “{}”; its items stayed in “{}”", name, kept);
     }

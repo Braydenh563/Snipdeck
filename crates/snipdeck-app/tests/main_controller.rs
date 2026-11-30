@@ -1074,28 +1074,131 @@ fn deleting_a_list_trashes_it_with_its_items_and_undo_restores_it() {
     assert_eq!(screen.lists[0].name, "Email replies", "back in its place");
 }
 
+/// The ids of the items of the list called `name` on the open board, in order.
+fn item_titles_of(ctl: &Ctl, screen: &MainScreen, name: &str) -> Vec<String> {
+    let id = screen.lists[list_index(screen, name)].id;
+    ctl.store()
+        .items(id)
+        .expect("items")
+        .iter()
+        .map(|i| i.title.clone())
+        .collect()
+}
+
 #[test]
-fn restoring_a_list_kept_apart_from_its_items_names_the_list_that_kept_them() {
+fn restoring_a_deleted_list_brings_its_items_back_from_the_list_that_kept_them() {
     let mut ctl = seeded();
     let screen = ctl.main_screen();
     let index = list_index(&screen, "Email replies");
     let kept_by = screen.lists[index + 1].name.clone();
+    let own = item_titles_of(&ctl, &screen, "Email replies");
+    let theirs = item_titles_of(&ctl, &screen, &kept_by);
+    assert!(own.len() > 1, "the demo list holds items");
     ctl.main_delete_list_at(index, false);
+    let screen = ctl.main_screen();
+    assert_eq!(
+        item_titles_of(&ctl, &screen, &kept_by).len(),
+        own.len() + theirs.len(),
+        "they moved to the next list"
+    );
     ctl.main_open(Section::Trash);
     let at = row_of(&ctl.main_screen(), "Email replies");
     ctl.main_action(MainAction::Restore, at);
     assert_eq!(
         message(&ctl.main_screen()),
-        ToastMessage::ListRestored {
+        ToastMessage::ListRestoredItems {
             name: "Email replies".into(),
-            kept_by: Some(kept_by),
+            back: own.len(),
+            total: own.len(),
+        }
+    );
+    let screen = ctl.main_screen();
+    assert_eq!(item_titles_of(&ctl, &screen, "Email replies"), own);
+    assert_eq!(item_titles_of(&ctl, &screen, &kept_by), theirs);
+}
+
+#[test]
+fn restoring_a_deleted_list_leaves_items_that_moved_on_or_were_deleted_and_says_so() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let index = list_index(&screen, "Email replies");
+    let kept_by = screen.lists[index + 1].name.clone();
+    let far = screen.lists[index + 2].name.clone();
+    let own = item_titles_of(&ctl, &screen, "Email replies");
+    ctl.main_delete_list_at(index, false);
+    // One of them moves on to a third list, one is deleted.
+    open_list(&mut ctl, &kept_by);
+    let row = row_of(&ctl.main_screen(), &own[0]);
+    ctl.main_select(row, SelectMode::Replace);
+    assert!(ctl.main_action(MainAction::Move, row).is_none());
+    let screen = ctl.main_screen();
+    let target = screen
+        .move_targets
+        .iter()
+        .position(|t| t.label == far)
+        .expect("the third list");
+    ctl.main_move_to(target);
+    let row = row_of(&ctl.main_screen(), &own[1]);
+    ctl.main_select(row, SelectMode::Replace);
+    ctl.main_action(MainAction::Delete, row);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "Email replies");
+    ctl.main_action(MainAction::Restore, at);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::ListRestoredItems {
+            name: "Email replies".into(),
+            back: own.len() - 2,
+            total: own.len(),
         }
     );
     let screen = ctl.main_screen();
     assert_eq!(
-        screen.lists[list_index(&screen, "Email replies")].count,
-        0,
-        "the items stay where they went"
+        item_titles_of(&ctl, &screen, "Email replies"),
+        own[2..].to_vec(),
+        "only the ones still where they were"
+    );
+    assert!(item_titles_of(&ctl, &screen, &far).contains(&own[0]));
+}
+
+#[test]
+fn undoing_a_restored_list_sends_its_items_back_to_the_list_that_kept_them() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let index = list_index(&screen, "Email replies");
+    let kept_by = screen.lists[index + 1].name.clone();
+    let kept = item_titles_of(&ctl, &screen, &kept_by);
+    let own = item_titles_of(&ctl, &screen, "Email replies");
+    ctl.main_delete_list_at(index, false);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "Email replies");
+    ctl.main_action(MainAction::Restore, at);
+    ctl.undo();
+    let screen = ctl.main_screen();
+    let mut both = kept;
+    both.extend(own);
+    assert_eq!(item_titles_of(&ctl, &screen, &kept_by), both);
+}
+
+#[test]
+fn a_list_deleted_before_the_record_existed_restores_as_it_always_did() {
+    // Trashed straight in the store: no record of where its items went, no history step.
+    let mut store = demo::store(now()).expect("demo store");
+    let board = store.boards().expect("boards")[0].id;
+    let list = store.lists(board).expect("lists")[0].clone();
+    store
+        .trash(snipdeck_store::Trashable::List(list.id), now())
+        .expect("trash");
+    let (mut ctl, _) = rig_on(store);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), list.name.as_str());
+    ctl.main_action(MainAction::Restore, at);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::ListRestored {
+            name: list.name.as_str().to_owned(),
+            kept_by: None,
+        }
     );
 }
 

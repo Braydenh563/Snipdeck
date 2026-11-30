@@ -3245,6 +3245,14 @@ msgstr "还原 {} 的备份"
 msgid "Restored list “{}”"
 msgstr "已恢复列表“{}”"
 
+msgid "Restored list “{}” with its {} item"
+msgid_plural "Restored list “{}” with its {} items"
+msgstr[0] "已恢复列表“{}”，并放回其 {} 个片段"
+
+msgid "Restored list “{}” with {} of {} item; {} had moved"
+msgid_plural "Restored list “{}” with {} of {} items; {} had moved"
+msgstr[0] "已恢复列表“{}”，放回 {} 个片段（共 {} 个），其余 {} 个已被移走"
+
 msgid "Restored list “{}”; its items stayed in “{}”"
 msgstr "已恢复列表“{}”；其片段仍在“{}”中"
 
