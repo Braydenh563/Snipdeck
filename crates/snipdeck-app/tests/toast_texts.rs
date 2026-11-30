@@ -597,7 +597,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(said(ToastMessage::ThemeSet(Theme::System)), "Theme: System");
         assert_eq!(said(ToastMessage::ThemeSet(Theme::Light)), "Theme: Light");
         assert_eq!(said(ToastMessage::ThemeSet(Theme::Dark)), "Theme: Dark");
-        assert_eq!(said(ToastMessage::PanelOnTop(true)), "Panel stays open");
+        assert_eq!(said(ToastMessage::PanelOnTop(true)), "Keep Panel open: on");
         assert_eq!(said(ToastMessage::Pinned(true)), "Item pinned");
         assert_eq!(said(ToastMessage::Pinned(false)), "Item unpinned");
         assert_eq!(said(ToastMessage::Duplicated), "Duplicated");
@@ -691,7 +691,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
         );
         assert_eq!(
             said(ToastMessage::PanelOnTop(false)),
-            "Panel closes when you click away"
+            "Keep Panel open: off"
         );
         assert_eq!(
             said(ToastMessage::Imported { items: 0 }),

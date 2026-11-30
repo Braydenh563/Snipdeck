@@ -54,7 +54,7 @@ brings the running one forward.
 **The Panel is not in the taskbar or Alt+Tab.** That is the default. Turn on **Show the Panel in the taskbar and Alt+Tab**
 under Settings, **Panel**.
 
-**The Panel hides when I click another app.** **Hide the panel when it loses focus** is on by default. Pin the
+**The Panel hides when I click another app.** **Hide the Panel when I click away** is on by default. Pin the
 Panel with its keep-on-top button, or turn the setting off.
 
 **Closing a window quits Snipdeck.** Turn on **Keep running in the tray when the window closes** under

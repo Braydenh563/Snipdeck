@@ -2783,20 +2783,22 @@ ui_tests! {
 
     fn the_sort_menu_names_the_order_and_reports_the_choice() {
         let (ui, log) = start();
-        assert!(missing(&ui, "Sort by: Manual", AccessibleRole::Button), "only where the host says the view sorts");
+        assert!(missing(&ui, "Sort by", AccessibleRole::Button), "only where the host says the view sorts");
         ui.set_section(MainSection::List);
         ui.set_section_index(0);
         ui.set_sortable(true);
         settle();
-        let button = find(&ui, "Sort by: Manual", AccessibleRole::Button);
+        // The control is named "Sort by" (DESIGN.md Names); its value is the order in use.
+        let button = find(&ui, "Sort by", AccessibleRole::Button);
         assert!(button.size().height >= MIN_HIT);
+        assert_eq!(button.accessible_value().as_deref(), Some("Manual"));
         ui.set_list_sort(4);
         settle();
-        let _ = find(&ui, "Sort by: Most used", AccessibleRole::Button);
+        assert_eq!(find(&ui, "Sort by", AccessibleRole::Button).accessible_value().as_deref(), Some("Most used"));
         ui.set_list_sort(0);
         settle();
         take(&log);
-        find(&ui, "Sort by: Manual", AccessibleRole::Button).invoke_accessible_default_action();
+        find(&ui, "Sort by", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         let _ = find(&ui, "Sort by", AccessibleRole::List);
         press_key(&ui, Key::DownArrow);

@@ -367,12 +367,13 @@ Decided 2026-11-16 (UX-7..18). Every surface (menus, bars, toasts, tips, tour, H
 | Move an item to another list | **Move to list…** | Move to…, Move |
 | Edit tags of an item | **Tags…** | Tag |
 | Bulk mode | **Select items** | Select or delete…, Select snippets |
-| Sort | **Sort by** | Sort: {}, Sort by: {} |
+| Sort | **Sort by** (the Main button is named "Sort by" and shows the order; Panel rows read "Sort by most used") | Sort: {}, Sort by: {} |
 | The big window | **Main window** (the title bar says "Snipdeck") | Main, Open Snipdeck, "the window" |
-| Keep the Panel open while you work elsewhere | **Keep Panel open** (on = stays; one polarity everywhere) | Keep panel on top, Panel stays open, Hide when it loses focus |
+| Keep the Panel open while you work elsewhere | **Keep Panel open** (on = stays; one polarity everywhere; toast "Keep Panel open: on" / "off") | Keep panel on top, Panel stays open, Hide when it loses focus |
+| Hide an unpinned Panel when another app takes the focus (a setting) | **Hide the Panel when I click away** | Hide the Panel when it loses focus, Close Panel when I click away, Panel closes when you click away |
 | Save the clipboard as an item | **Quick capture** | Save the clipboard as an item |
 | Paste the next item of a stack | **Paste next** | Paste stack, Paste the next item |
-| Typed expansion | **Trigger** (Settings search also finds "abbreviation", "short code", "expand") | code, short code |
+| Typed expansion | **Trigger** (the setting is "Expand triggers as I type"; Settings search also finds "abbreviation", "short code", "expand") | code, short code, abbreviation |
 | Recent copies | **Recent** | Recent copies, Recent inbox, clipboard history, recent history |
 | The user's content | **library**; the place on disk is the **data folder** | database, deck |
 

@@ -75,6 +75,40 @@ fn no_text_says_database_or_the_old_names_for_recent() {
     assert_eq!(hits.len(), 0, "{hits:#?}");
 }
 
+/// The "Not" column of the DESIGN.md Names table: a word the table rules out for a concept that
+/// has its own name. Search words (Settings and palette keywords) are not `@tr` labels a user
+/// reads as a name, and the phrases below are chosen so they do not occur in them.
+#[test]
+fn no_text_uses_a_name_the_names_table_rules_out() {
+    const FORBIDDEN: &[&str] = &[
+        // Keep Panel open.
+        "panel stays open",
+        "keep panel on top",
+        "loses focus",
+        // Sort by.
+        "sort by: ",
+        "sort: ",
+        // Trigger.
+        "short code",
+        "abbreviations as i type",
+        // Main window.
+        "panel or main ",
+        "panel or main.",
+    ];
+    let mut hits = Vec::new();
+    for file in slint_files() {
+        for (line, text) in literals(&file) {
+            let lower = text.to_lowercase();
+            for word in FORBIDDEN {
+                if lower.contains(word) {
+                    hits.push(format!("{}:{line}: {word}: {text}", file.display()));
+                }
+            }
+        }
+    }
+    assert_eq!(hits.len(), 0, "{hits:#?}");
+}
+
 /// A menu or command that needs a further answer ends in "…" (one character, never three dots);
 /// one that acts at once, or opens a read-only window, does not. The set below is the whole list:
 /// a new entry with the mark fails until it is added here on purpose.

@@ -647,9 +647,6 @@ msgstr "剪贴板清除时间"
 msgid "Close"
 msgstr "关闭"
 
-msgid "Close Panel when I click away"
-msgstr "点击别处时关闭面板"
-
 msgid "Close panel"
 msgstr "关闭面板"
 
@@ -1358,11 +1355,11 @@ msgstr "一切都保存在你的资料库中。一分钟就能添加第一个片
 msgid "Examples"
 msgstr "示例"
 
-msgid "Expand abbreviations as I type"
-msgstr "输入时展开缩写"
-
 msgid "Expand sidebar (Ctrl+B)"
 msgstr "展开侧边栏 (Ctrl+B)"
+
+msgid "Expand triggers as I type"
+msgstr "输入时展开触发词"
 
 msgid "Export as text"
 msgstr "导出为文本"
@@ -1616,8 +1613,8 @@ msgstr "隐藏密码"
 msgid "Hide the Panel"
 msgstr "隐藏面板"
 
-msgid "Hide the Panel when it loses focus"
-msgstr "失去焦点时隐藏面板"
+msgid "Hide the Panel when I click away"
+msgstr "点击别处时隐藏面板"
 
 msgid "History is paused"
 msgstr "历史记录已暂停"
@@ -1789,6 +1786,9 @@ msgstr "颜文字"
 
 msgid "Keep Panel open"
 msgstr "保持面板打开"
+
+msgid "Keep Panel open: off"
+msgstr "保持面板打开：已关闭"
 
 msgid "Keep Panel open: on"
 msgstr "保持面板打开：已开启"
@@ -2678,9 +2678,6 @@ msgstr "Page Up 或 Page Down"
 msgid "Panel"
 msgstr "面板"
 
-msgid "Panel closes when you click away"
-msgstr "点击别处时面板会关闭"
-
 msgid "Panel docked to the bottom edge"
 msgstr "面板已停靠到底边"
 
@@ -2704,9 +2701,6 @@ msgstr "面板菜单"
 
 msgid "Panel opens"
 msgstr "面板打开位置"
-
-msgid "Panel stays open"
-msgstr "面板保持打开"
 
 msgid "Panel width"
 msgstr "面板宽度"
@@ -3671,17 +3665,14 @@ msgstr "部分文件被忽略：它们加起来超过 64 MB"
 msgid "Sort by"
 msgstr "排序方式"
 
-msgid "Sort by: Manual"
-msgstr "排序方式：手动"
+msgid "Sort by manual order"
+msgstr "手动排序"
 
-msgid "Sort by: Most used"
-msgstr "排序方式：最常使用"
+msgid "Sort by most used"
+msgstr "按最常使用排序"
 
-msgid "Sort by: Recently used"
-msgstr "排序方式：最近使用"
-
-msgid "Sort by: {}"
-msgstr "排序方式：{}"
+msgid "Sort by recently used"
+msgstr "按最近使用排序"
 
 msgid "Sort items by"
 msgstr "片段排序方式"
@@ -3716,7 +3707,7 @@ msgstr "从 {} 开始"
 msgid "Start stack"
 msgstr "开始堆栈"
 
-msgid "Start typing in the Panel or Main to filter every list at once."
+msgid "Start typing in the Panel or the Main window to filter every list at once."
 msgstr "在面板或主窗口中开始输入，即可同时筛选所有列表。"
 
 msgid "Start with Windows"
@@ -4270,8 +4261,8 @@ msgstr "类型"
 msgid "Type a command"
 msgstr "输入命令"
 
-msgid "Type a short code, get an item"
-msgstr "输入短代码，得到片段"
+msgid "Type a trigger, get an item"
+msgstr "输入触发词，得到片段"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "在任何应用中输入它即可插入该片段。请在“设置”的“输入”中开启。"
@@ -5064,7 +5055,7 @@ msgstr "提示项需要名称，例如 {}"
 msgid "to insert"
 msgstr "插入"
 
-msgid "trigger triggers text expansion autocomplete shortcode"
+msgid "trigger triggers text expansion autocomplete shortcode abbreviation"
 msgstr "触发词 文本扩展 自动补全 缩写"
 
 msgid "tutorial intro onboarding basics learn"

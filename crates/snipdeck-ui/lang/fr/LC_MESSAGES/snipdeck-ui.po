@@ -648,9 +648,6 @@ msgstr "Délai de vidage du presse-papiers"
 msgid "Close"
 msgstr "Fermer"
 
-msgid "Close Panel when I click away"
-msgstr "Fermer le panneau quand je clique ailleurs"
-
 msgid "Close panel"
 msgstr "Fermer le panneau"
 
@@ -1359,11 +1356,11 @@ msgstr "Tout vit dans votre bibliothèque. Vous pouvez ajouter un premier extrai
 msgid "Examples"
 msgstr "Exemples"
 
-msgid "Expand abbreviations as I type"
-msgstr "Développer les abréviations à la frappe"
-
 msgid "Expand sidebar (Ctrl+B)"
 msgstr "Développer la barre latérale (Ctrl+B)"
+
+msgid "Expand triggers as I type"
+msgstr "Développer les déclencheurs à la frappe"
 
 msgid "Export as text"
 msgstr "Exporter en texte"
@@ -1617,8 +1614,8 @@ msgstr "Masquer le mot de passe"
 msgid "Hide the Panel"
 msgstr "Masquer le panneau"
 
-msgid "Hide the Panel when it loses focus"
-msgstr "Masquer le panneau quand il perd le focus"
+msgid "Hide the Panel when I click away"
+msgstr "Masquer le panneau quand je clique ailleurs"
 
 msgid "History is paused"
 msgstr "L’historique est suspendu"
@@ -1793,6 +1790,9 @@ msgstr "Kaomoji"
 
 msgid "Keep Panel open"
 msgstr "Garder le panneau ouvert"
+
+msgid "Keep Panel open: off"
+msgstr "Garder le panneau ouvert : désactivé"
 
 msgid "Keep Panel open: on"
 msgstr "Garder le panneau ouvert : activé"
@@ -2685,9 +2685,6 @@ msgstr "Page précédente ou Page suivante"
 msgid "Panel"
 msgstr "Panneau"
 
-msgid "Panel closes when you click away"
-msgstr "Le Panneau se ferme quand vous cliquez ailleurs"
-
 msgid "Panel docked to the bottom edge"
 msgstr "Panneau ancré en bas"
 
@@ -2711,9 +2708,6 @@ msgstr "Menu du panneau"
 
 msgid "Panel opens"
 msgstr "Le Panneau s’ouvre"
-
-msgid "Panel stays open"
-msgstr "Le Panneau reste ouvert"
 
 msgid "Panel width"
 msgstr "Largeur du panneau"
@@ -3681,17 +3675,14 @@ msgstr "Certains fichiers ont été ignorés : ensemble, ils dépassent 64 Mo"
 msgid "Sort by"
 msgstr "Trier par"
 
-msgid "Sort by: Manual"
-msgstr "Trier par : Manuel"
+msgid "Sort by manual order"
+msgstr "Trier manuellement"
 
-msgid "Sort by: Most used"
-msgstr "Trier par : Les plus utilisés"
+msgid "Sort by most used"
+msgstr "Trier par les plus utilisés"
 
-msgid "Sort by: Recently used"
-msgstr "Trier par : Utilisés récemment"
-
-msgid "Sort by: {}"
-msgstr "Trier par : {}"
+msgid "Sort by recently used"
+msgstr "Trier par utilisés récemment"
 
 msgid "Sort items by"
 msgstr "Trier les extraits par"
@@ -3726,7 +3717,7 @@ msgstr "Démarrer sur {}"
 msgid "Start stack"
 msgstr "Démarrer la pile"
 
-msgid "Start typing in the Panel or Main to filter every list at once."
+msgid "Start typing in the Panel or the Main window to filter every list at once."
 msgstr "Commencez à taper dans le panneau ou la fenêtre principale pour filtrer toutes les listes à la fois."
 
 msgid "Start with Windows"
@@ -4285,8 +4276,8 @@ msgstr "Type"
 msgid "Type a command"
 msgstr "Saisissez une commande"
 
-msgid "Type a short code, get an item"
-msgstr "Tapez un code court, obtenez un extrait"
+msgid "Type a trigger, get an item"
+msgstr "Tapez un déclencheur, obtenez un extrait"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "Tapez-le dans n’importe quelle application pour insérer l’extrait. Activez-le dans les Paramètres, sous Saisie."
@@ -5084,7 +5075,7 @@ msgstr "l’invite a besoin d’un nom, p. ex. {}"
 msgid "to insert"
 msgstr "pour insérer"
 
-msgid "trigger triggers text expansion autocomplete shortcode"
+msgid "trigger triggers text expansion autocomplete shortcode abbreviation"
 msgstr "déclencheur expansion de texte saisie semi-automatique abréviation"
 
 msgid "tutorial intro onboarding basics learn"

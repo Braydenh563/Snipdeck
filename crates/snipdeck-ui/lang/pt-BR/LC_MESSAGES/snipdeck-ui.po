@@ -648,9 +648,6 @@ msgstr "Tempo para limpar a área de transferência"
 msgid "Close"
 msgstr "Fechar"
 
-msgid "Close Panel when I click away"
-msgstr "Fechar o painel quando eu clicar fora"
-
 msgid "Close panel"
 msgstr "Fechar painel"
 
@@ -1359,11 +1356,11 @@ msgstr "Tudo fica na sua biblioteca. Você pode adicionar o primeiro trecho em u
 msgid "Examples"
 msgstr "Exemplos"
 
-msgid "Expand abbreviations as I type"
-msgstr "Expandir abreviações ao digitar"
-
 msgid "Expand sidebar (Ctrl+B)"
 msgstr "Expandir a barra lateral (Ctrl+B)"
+
+msgid "Expand triggers as I type"
+msgstr "Expandir gatilhos ao digitar"
 
 msgid "Export as text"
 msgstr "Exportar como texto"
@@ -1617,8 +1614,8 @@ msgstr "Ocultar senha"
 msgid "Hide the Panel"
 msgstr "Ocultar o painel"
 
-msgid "Hide the Panel when it loses focus"
-msgstr "Ocultar o painel ao perder o foco"
+msgid "Hide the Panel when I click away"
+msgstr "Ocultar o painel quando eu clicar fora"
 
 msgid "History is paused"
 msgstr "O histórico está pausado"
@@ -1793,6 +1790,9 @@ msgstr "Kaomoji"
 
 msgid "Keep Panel open"
 msgstr "Manter o painel aberto"
+
+msgid "Keep Panel open: off"
+msgstr "Manter o painel aberto: desativado"
 
 msgid "Keep Panel open: on"
 msgstr "Manter o painel aberto: ativado"
@@ -2685,9 +2685,6 @@ msgstr "Page Up ou Page Down"
 msgid "Panel"
 msgstr "Painel"
 
-msgid "Panel closes when you click away"
-msgstr "O Painel fecha ao clicar fora"
-
 msgid "Panel docked to the bottom edge"
 msgstr "Painel encaixado na borda inferior"
 
@@ -2711,9 +2708,6 @@ msgstr "Menu do painel"
 
 msgid "Panel opens"
 msgstr "O Painel abre"
-
-msgid "Panel stays open"
-msgstr "O Painel permanece aberto"
 
 msgid "Panel width"
 msgstr "Largura do painel"
@@ -3681,17 +3675,14 @@ msgstr "Alguns arquivos foram deixados de fora: juntos, passam de 64 MB"
 msgid "Sort by"
 msgstr "Ordenar por"
 
-msgid "Sort by: Manual"
-msgstr "Ordenar por: Manual"
+msgid "Sort by manual order"
+msgstr "Ordenar manualmente"
 
-msgid "Sort by: Most used"
-msgstr "Ordenar por: Mais usados"
+msgid "Sort by most used"
+msgstr "Ordenar por mais usados"
 
-msgid "Sort by: Recently used"
-msgstr "Ordenar por: Usados recentemente"
-
-msgid "Sort by: {}"
-msgstr "Ordenar por: {}"
+msgid "Sort by recently used"
+msgstr "Ordenar por usados recentemente"
 
 msgid "Sort items by"
 msgstr "Ordenar trechos por"
@@ -3726,7 +3717,7 @@ msgstr "Iniciar em {}"
 msgid "Start stack"
 msgstr "Iniciar pilha"
 
-msgid "Start typing in the Panel or Main to filter every list at once."
+msgid "Start typing in the Panel or the Main window to filter every list at once."
 msgstr "Comece a digitar no painel ou na janela principal para filtrar todas as listas de uma vez."
 
 msgid "Start with Windows"
@@ -4285,8 +4276,8 @@ msgstr "Tipo"
 msgid "Type a command"
 msgstr "Digite um comando"
 
-msgid "Type a short code, get an item"
-msgstr "Digite um código curto, receba um trecho"
+msgid "Type a trigger, get an item"
+msgstr "Digite um gatilho, receba um trecho"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "Digite isto em qualquer aplicativo para inserir o trecho. Ative em Configurações, em Digitação."
@@ -5084,7 +5075,7 @@ msgstr "o prompt precisa de um nome, p. ex. {}"
 msgid "to insert"
 msgstr "para inserir"
 
-msgid "trigger triggers text expansion autocomplete shortcode"
+msgid "trigger triggers text expansion autocomplete shortcode abbreviation"
 msgstr "gatilho expansão de texto autocompletar abreviação"
 
 msgid "tutorial intro onboarding basics learn"

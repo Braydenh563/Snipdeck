@@ -1672,7 +1672,7 @@ ui_tests! {
         assert_eq!(taskbar.accessible_checked(), Some(false), "off by default");
         taskbar.invoke_accessible_default_action();
         assert_eq!(take(&log), ["taskbar:true"]);
-        let blur = find(&ui, "Hide the Panel when it loses focus", AccessibleRole::Switch);
+        let blur = find(&ui, "Hide the Panel when I click away", AccessibleRole::Switch);
         assert_eq!(blur.accessible_checked(), Some(true), "on by default");
         blur.invoke_accessible_default_action();
         assert_eq!(take(&log), ["blur:false"]);

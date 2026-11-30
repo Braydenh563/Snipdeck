@@ -3292,11 +3292,7 @@ fn the_typing_toggles_are_off_by_default_and_change_the_settings() {
         let r = rig();
         assert!(!r.ui.get_expand_triggers() && !r.ui.get_suggest_triggers());
         assert!(!r.ctl.borrow().settings().expand_triggers);
-        element(
-            &r.ui,
-            "Expand abbreviations as I type",
-            AccessibleRole::Switch,
-        );
+        element(&r.ui, "Expand triggers as I type", AccessibleRole::Switch);
         r.ui.invoke_expand_triggers_toggled(true);
         assert!(r.ctl.borrow().settings().expand_triggers);
         r.ui.invoke_suggest_triggers_toggled(true);

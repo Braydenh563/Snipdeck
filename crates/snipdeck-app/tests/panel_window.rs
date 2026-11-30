@@ -2429,7 +2429,7 @@ fn alt_down_in_a_sorted_list_offers_manual_order_and_the_button_switches_it() {
         let index = i32::try_from(tab).unwrap();
         r.ui.invoke_tab_selected(index);
         r.ui.invoke_list_menu_requested(index);
-        // The fourth row of the list menu is "Sort by: Most used" (Edit, Delete, line, Manual, Most used).
+        // The fourth row of the list menu is "Sort by most used" (Edit, Delete, line, Manual, Most used).
         r.ui.invoke_list_menu_activated(4);
         slint::platform::update_timers_and_animations();
         assert!(!r.ui.get_rows_reorderable(), "sorted by use");

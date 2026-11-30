@@ -11474,7 +11474,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/ux_fit_c.rs` | 8 |
 | `crates/snipdeck-ui/tests/ux_keys.rs` | 4 |
 | `crates/snipdeck-ui/tests/ux_matrix.rs` | 2 |
-| `crates/snipdeck-ui/tests/wording_lint.rs` | 2 |
+| `crates/snipdeck-ui/tests/wording_lint.rs` | 3 |
 | `scripts/test_bump_version.py` | 6 |
 | `scripts/test_check_release_pin.py` | 11 |
 | `scripts/test_i18n.py` | 30 |

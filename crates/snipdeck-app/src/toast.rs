@@ -450,7 +450,7 @@ pub enum ToastMessage {
     ScreenshotFailed,
     /// "Theme: Dark": the theme was switched from a menu, the palette or Settings.
     ThemeSet(Theme),
-    /// "Panel stays open" (`true`: on top) or "Panel closes when you click away": the Panel's pin
+    /// "Keep Panel open: on" (`true`: on top) or "Keep Panel open: off": the Panel's pin
     /// was switched from its button or the palette.
     PanelOnTop(bool),
     /// "Pinned" (`true`) or "Unpinned": the pin of an item, in the Panel or the Main window.

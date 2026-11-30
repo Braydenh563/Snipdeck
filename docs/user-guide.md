@@ -378,7 +378,7 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   rows for `Alt+1` to `Alt+9`. **Show Symbols tab** shows or hides the Symbols tab and its `Ctrl+K` command.
 - **Opening the Panel.** **Tray icon click opens** the Panel or the Main window. **Panel opens** where you left it,
   at the mouse or at the text cursor. **After a paste or copy** hides the Panel or keeps it open.
-  **Hide the panel when it loses focus** hides an unpinned Panel when you switch to another app (on by
+  **Hide the Panel when I click away** hides an unpinned Panel when you switch to another app (on by
   default). **Show the Panel in the taskbar and Alt+Tab** gives the Panel a taskbar button and an Alt+Tab entry
   while it is on screen (off by default); a paste from a Panel reached with Alt+Tab still goes to the app you
   were in before. **Keep Panel visible during screenshots** leaves it on screen for Take screenshot.
@@ -398,7 +398,7 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   delay** (0 to 5000 ms, default 400) is how long it stays off the Panel before it tucks. While a full-screen
   app covers the monitor the Panel is on, the tab stays out of its way; the Panel shortcut still opens the Panel. Started hidden, a
   docked Panel that tucks is there as its tab.
-- **Typing.** **Expand abbreviations as I type** and **Suggest snippets as I type**, both off by default. See
+- **Typing.** **Expand triggers as I type** and **Suggest snippets as I type**, both off by default. See
   [Triggers and typing](#triggers-and-typing-windows).
 - **Privacy.** **Keep a Recent inbox of what you copy** and the programs it never keeps copies from. **Clear the
   clipboard after copying a sensitive item** sets the seconds (30 by default, `0`
@@ -433,7 +433,7 @@ imported from Espanso or similar tools keep their abbreviations as triggers.
 Two options under **Typing** in Settings use triggers while you type in other programs. Both are off by
 default, and both work only on Windows (not yet tested on a real PC). On other systems Settings says "Typing triggers work on Windows only."
 
-- **Expand abbreviations as I type.** When you type a trigger in another program, Snipdeck deletes it and
+- **Expand triggers as I type.** When you type a trigger in another program, Snipdeck deletes it and
   pastes the item. A trigger must begin after a space or punctuation (or at the start of a line) and fires on
   its last character: no extra key is needed. If the item has fill-in fields, the form opens first.
 - **Suggest snippets as I type.** After you type the first two characters of a trigger, a small hint at the
@@ -456,7 +456,7 @@ memory, and never writes them to disk or the log. The typing watcher runs only w
 > **Limit: password prompts in a terminal.** Typed triggers are skipped in password boxes that Windows can
 > identify (UI Automation password fields). A password typed at a terminal prompt (ssh, sudo) is not such a
 > box, so a trigger that happens to occur in it would expand. Set your terminal programs to **Never paste**
-> in Settings (the paste rules list; nothing expands in them either), or turn **Expand abbreviations as I type**
+> in Settings (the paste rules list; nothing expands in them either), or turn **Expand triggers as I type**
 > off, if you type passwords there.
 
 ## Master password

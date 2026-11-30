@@ -127,6 +127,8 @@ component ToolbarButton inherits Rectangle {
     in property <string> label;
     // The spoken name, and the tooltip text of the icon-only form.
     in property <string> tooltip;
+    // What the button currently shows, spoken after its name (the Sort button's order).
+    in property <string> value;
     in property <image> icon;
     in property <bool> caret: false;
     in property <[string]> keys;
@@ -149,6 +151,7 @@ component ToolbarButton inherits Rectangle {
     forward-focus: scope;
     accessible-role: button;
     accessible-label: root.tooltip;
+    accessible-value: root.value;
     // A button with a caret opens a menu, and `active` is then "the menu is open".
     accessible-expandable: root.caret;
     accessible-expanded: root.caret && root.active;
@@ -2312,8 +2315,10 @@ export component MainWindow inherits Window {
                             h: root.ctl-h;
                             compact: root.heading-compact;
                             icon: Icons.rows;
-                            label: @tr("Sort by: {}", root.sort-name(root.list-sort));
-                            tooltip: @tr("Sort by: {}", root.sort-name(root.list-sort));
+                            // The control is named "Sort by" (DESIGN.md Names); the label shows the order in use.
+                            label: root.sort-name(root.list-sort);
+                            tooltip: @tr("Sort by");
+                            value: root.sort-name(root.list-sort);
                             caret: true;
                             active: root.sort-menu-open;
                             focus-request: root.sort-focus;

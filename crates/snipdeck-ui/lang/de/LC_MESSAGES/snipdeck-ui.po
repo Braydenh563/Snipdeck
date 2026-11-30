@@ -648,9 +648,6 @@ msgstr "Zeit bis zum Leeren der Zwischenablage"
 msgid "Close"
 msgstr "Schließen"
 
-msgid "Close Panel when I click away"
-msgstr "Panel schließen, wenn ich woanders klicke"
-
 msgid "Close panel"
 msgstr "Panel schließen"
 
@@ -1359,11 +1356,11 @@ msgstr "Alles liegt in deiner Bibliothek. Einen ersten Textbaustein legst du in 
 msgid "Examples"
 msgstr "Beispiele"
 
-msgid "Expand abbreviations as I type"
-msgstr "Kürzel beim Tippen erweitern"
-
 msgid "Expand sidebar (Ctrl+B)"
 msgstr "Seitenleiste ausklappen (Ctrl+B)"
+
+msgid "Expand triggers as I type"
+msgstr "Kürzel beim Tippen erweitern"
 
 msgid "Export as text"
 msgstr "Als Text exportieren"
@@ -1617,8 +1614,8 @@ msgstr "Passwort verbergen"
 msgid "Hide the Panel"
 msgstr "Panel ausblenden"
 
-msgid "Hide the Panel when it loses focus"
-msgstr "Panel ausblenden, wenn es den Fokus verliert"
+msgid "Hide the Panel when I click away"
+msgstr "Panel ausblenden, wenn ich woanders klicke"
 
 msgid "History is paused"
 msgstr "Verlauf ist pausiert"
@@ -1793,6 +1790,9 @@ msgstr "Kaomoji"
 
 msgid "Keep Panel open"
 msgstr "Panel offen halten"
+
+msgid "Keep Panel open: off"
+msgstr "Panel offen halten: aus"
 
 msgid "Keep Panel open: on"
 msgstr "Panel offen halten: an"
@@ -2685,9 +2685,6 @@ msgstr "Bild auf oder Bild ab"
 msgid "Panel"
 msgstr "Panel"
 
-msgid "Panel closes when you click away"
-msgstr "Das Panel schließt sich bei einem Klick daneben"
-
 msgid "Panel docked to the bottom edge"
 msgstr "Panel am unteren Rand angedockt"
 
@@ -2711,9 +2708,6 @@ msgstr "Panel-Menü"
 
 msgid "Panel opens"
 msgstr "Panel öffnet sich"
-
-msgid "Panel stays open"
-msgstr "Das Panel bleibt offen"
 
 msgid "Panel width"
 msgstr "Panelbreite"
@@ -3681,17 +3675,14 @@ msgstr "Einige Dateien wurden ausgelassen: Zusammen sind sie größer als 64 MB"
 msgid "Sort by"
 msgstr "Sortieren nach"
 
-msgid "Sort by: Manual"
-msgstr "Sortieren nach: Manuell"
+msgid "Sort by manual order"
+msgstr "Manuell sortieren"
 
-msgid "Sort by: Most used"
-msgstr "Sortieren nach: Am häufigsten verwendet"
+msgid "Sort by most used"
+msgstr "Nach Häufigkeit sortieren"
 
-msgid "Sort by: Recently used"
-msgstr "Sortieren nach: Zuletzt verwendet"
-
-msgid "Sort by: {}"
-msgstr "Sortieren nach: {}"
+msgid "Sort by recently used"
+msgstr "Nach letzter Verwendung sortieren"
 
 msgid "Sort items by"
 msgstr "Textbausteine sortieren nach"
@@ -3726,8 +3717,8 @@ msgstr "Mit {} starten"
 msgid "Start stack"
 msgstr "Stapel starten"
 
-msgid "Start typing in the Panel or Main to filter every list at once."
-msgstr "Tippe im Panel oder Hauptfenster los, um alle Listen auf einmal zu filtern."
+msgid "Start typing in the Panel or the Main window to filter every list at once."
+msgstr "Tippe im Panel oder im Hauptfenster los, um alle Listen auf einmal zu filtern."
 
 msgid "Start with Windows"
 msgstr "Mit Windows starten"
@@ -4285,8 +4276,8 @@ msgstr "Typ"
 msgid "Type a command"
 msgstr "Befehl eingeben"
 
-msgid "Type a short code, get an item"
-msgstr "Kurzes Kürzel tippen, Textbaustein erhalten"
+msgid "Type a trigger, get an item"
+msgstr "Kürzel tippen, Textbaustein erhalten"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "Tippe das in einer beliebigen App, um den Textbaustein einzufügen. Aktiviere es in den Einstellungen unter Tippen."
@@ -5084,7 +5075,7 @@ msgstr "die Abfrage braucht einen Namen, z. B. {}"
 msgid "to insert"
 msgstr "einfügen"
 
-msgid "trigger triggers text expansion autocomplete shortcode"
+msgid "trigger triggers text expansion autocomplete shortcode abbreviation"
 msgstr "Kürzel Textbaustein Erweiterung Autovervollständigen Abkürzung"
 
 msgid "tutorial intro onboarding basics learn"

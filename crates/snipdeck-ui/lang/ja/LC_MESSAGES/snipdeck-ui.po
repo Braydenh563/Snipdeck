@@ -647,9 +647,6 @@ msgstr "クリップボードの消去時間"
 msgid "Close"
 msgstr "閉じる"
 
-msgid "Close Panel when I click away"
-msgstr "外をクリックしたらパネルを閉じる"
-
 msgid "Close panel"
 msgstr "パネルを閉じる"
 
@@ -1358,11 +1355,11 @@ msgstr "すべてはライブラリに保存されます。最初のスニペッ
 msgid "Examples"
 msgstr "例"
 
-msgid "Expand abbreviations as I type"
-msgstr "入力中に略語を展開する"
-
 msgid "Expand sidebar (Ctrl+B)"
 msgstr "サイドバーを展開 (Ctrl+B)"
+
+msgid "Expand triggers as I type"
+msgstr "入力中にトリガーを展開する"
 
 msgid "Export as text"
 msgstr "テキストとしてエクスポート"
@@ -1616,8 +1613,8 @@ msgstr "パスワードを隠す"
 msgid "Hide the Panel"
 msgstr "パネルを隠す"
 
-msgid "Hide the Panel when it loses focus"
-msgstr "フォーカスを失ったらパネルを隠す"
+msgid "Hide the Panel when I click away"
+msgstr "外をクリックしたらパネルを隠す"
 
 msgid "History is paused"
 msgstr "履歴は一時停止中です"
@@ -1789,6 +1786,9 @@ msgstr "顔文字"
 
 msgid "Keep Panel open"
 msgstr "パネルを開いたままにする"
+
+msgid "Keep Panel open: off"
+msgstr "パネルを開いたままにする：オフ"
 
 msgid "Keep Panel open: on"
 msgstr "パネルを開いたままにする：オン"
@@ -2678,9 +2678,6 @@ msgstr "Page UpまたはPage Down"
 msgid "Panel"
 msgstr "パネル"
 
-msgid "Panel closes when you click away"
-msgstr "ほかをクリックするとパネルが閉じます"
-
 msgid "Panel docked to the bottom edge"
 msgstr "パネルを下端にドッキングしました"
 
@@ -2704,9 +2701,6 @@ msgstr "パネルメニュー"
 
 msgid "Panel opens"
 msgstr "パネルを開く場所"
-
-msgid "Panel stays open"
-msgstr "パネルは開いたままです"
 
 msgid "Panel width"
 msgstr "パネルの幅"
@@ -3671,17 +3665,14 @@ msgstr "一部のファイルを除外しました。合計が 64 MB を超え�
 msgid "Sort by"
 msgstr "並べ替え"
 
-msgid "Sort by: Manual"
-msgstr "並べ替え：手動"
+msgid "Sort by manual order"
+msgstr "手動で並べ替え"
 
-msgid "Sort by: Most used"
-msgstr "並べ替え：よく使う順"
+msgid "Sort by most used"
+msgstr "よく使う順に並べ替え"
 
-msgid "Sort by: Recently used"
-msgstr "並べ替え：最近使った順"
-
-msgid "Sort by: {}"
-msgstr "並べ替え：{}"
+msgid "Sort by recently used"
+msgstr "最近使った順に並べ替え"
 
 msgid "Sort items by"
 msgstr "スニペットの並べ替え"
@@ -3716,7 +3707,7 @@ msgstr "{}で開始"
 msgid "Start stack"
 msgstr "スタックを開始"
 
-msgid "Start typing in the Panel or Main to filter every list at once."
+msgid "Start typing in the Panel or the Main window to filter every list at once."
 msgstr "パネルやメインウィンドウで入力すると、すべてのリストを一度に絞り込めます。"
 
 msgid "Start with Windows"
@@ -4270,8 +4261,8 @@ msgstr "種類"
 msgid "Type a command"
 msgstr "コマンドを入力"
 
-msgid "Type a short code, get an item"
-msgstr "短いコードを入力してスニペットを挿入"
+msgid "Type a trigger, get an item"
+msgstr "トリガーを入力してスニペットを挿入"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "どのアプリでもこれを入力すると、スニペットが挿入されます。設定の「入力」でオンにしてください。"
@@ -5064,8 +5055,8 @@ msgstr "プロンプトには名前が必要です(例：{})"
 msgid "to insert"
 msgstr "で挿入"
 
-msgid "trigger triggers text expansion autocomplete shortcode"
-msgstr "トリガー テキスト展開 オートコンプリート"
+msgid "trigger triggers text expansion autocomplete shortcode abbreviation"
+msgstr "トリガー テキスト展開 オートコンプリート 短縮入力"
 
 msgid "tutorial intro onboarding basics learn"
 msgstr "チュートリアル 入門 基本 学ぶ"
