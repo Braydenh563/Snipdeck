@@ -218,11 +218,8 @@ jobs:
         run: |
           # The newest stable is on purpose (CLAUDE.md); the version used is recorded with the run.
           "Built with $(rustc --version)" >> $env:GITHUB_STEP_SUMMARY
-<<<<<<< HEAD
-=======
           # About shows the build date from this (build.rs reads SOURCE_DATE_EPOCH): the commit time.
           $env:SOURCE_DATE_EPOCH = (git log -1 --format=%ct).Trim()
->>>>>>> origin/claude/compassionate-pascal-pod8ux
           cargo build --release -p snipdeck-app --locked
           if ($LASTEXITCODE -ne 0) { throw "cargo build exited $LASTEXITCODE" }
       # Nothing ships that was never started: the built exe runs its headless library
