@@ -15,6 +15,7 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - [ ] audit3 data remainder (data 5/7/8, library 4, extras 10, bindings 3/6/7/8/10/11, final2 2-9, i18n items): fresh worker session_01NKjURsWtCTEwF7tdHmZLir, branch claude/audit3-data-2
 - [ ] Owner item: collapsed rail shows 3 identical gears; keep only Settings gear -> boards worker session_01NKjURw3CvHB4xeH78o9ktq, branch claude/rail-one-gear (crops to owner before bless)
 - [ ] Follow-ups: data worker session_01NKjURsWtCTEwF7tdHmZLir rest of audit3-data on claude/audit3-data-3; symbols worker tools 3/4 then perf 1/6/7/8 testable parts
+- [ ] Owner: send a push notification if a Fable blind test is refused
 - [ ] Fable blind user test 2 (owner named Fable) after every audit-3 and blind-1 finding is merged; assign and fix all findings
 - [ ] Fable blind user test 3 after blind-2 findings are merged; assign and fix all findings
 - [ ] [!] owner: the Linux (fmt, clippy, doc, deny) job dies with 'runner received a shutdown signal' and no log on ~1 in 4 runs (#51 #52 #56 #61 #62); likely clippy OOM on ubuntu-latest. Suggested CI change: CARGO_BUILD_JOBS=2 for that job. Hub reruns failed jobs meanwhile. (lint-job runner deaths)
