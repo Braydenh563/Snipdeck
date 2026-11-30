@@ -336,6 +336,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     group_move: Vec<snipdeck_store::GroupRun>,
     /// What the Main window's "Nest under…" chooser offers while it is open.
     nest: Option<group_ctl::NestChooser>,
+    /// What the Main window's "Move to board…" chooser offers while it is open: the list and the boards it can go to.
+    list_board: Option<(snipdeck_core::ListId, Vec<snipdeck_core::BoardId>)>,
     /// List and board editors closed with the window that opened them: what was typed in each,
     /// for the next time it opens (this app session only).
     parked_editors: Vec<(main_ctl::EditorTarget, crate::main_window::EditorView)>,
@@ -649,6 +651,7 @@ where
             editor_seq: 0,
             group_move: Vec::new(),
             nest: None,
+            list_board: None,
             parked_editors: Vec::new(),
             boards_manager: false,
             lists_manager: false,

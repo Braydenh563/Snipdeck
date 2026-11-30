@@ -151,11 +151,13 @@ pub enum Command {
     ManageTags,
     /// Opens the Manage lists window.
     ManageLists,
+    /// "Move to board…" for the open list (the window opens the chooser).
+    MoveList,
 }
 
 impl Command {
     /// Every command, in the order of `CommandTexts.all`.
-    pub const ALL: [Self; 68] = [
+    pub const ALL: [Self; 69] = [
         Self::NewItem,
         Self::NewList,
         Self::Search,
@@ -224,6 +226,7 @@ impl Command {
         Self::ManageBoards,
         Self::ManageTags,
         Self::ManageLists,
+        Self::MoveList,
     ];
 
     /// The command with palette id `id`.
@@ -576,6 +579,7 @@ pub fn available(command: Command, ctx: &Context<'_>) -> bool {
         Command::SavedColours => ctx.colours && ctx.saved_colours,
         Command::PickColour => ctx.colours && ctx.eyedropper,
         Command::GroupItems => ctx.has_item && ctx.in_list,
+        Command::MoveList => ctx.in_list,
         Command::FoldGroup
         | Command::RenameGroup
         | Command::ColourGroup
@@ -903,6 +907,7 @@ mod tests {
             (Command::ManageBoards, "Manage boards…", "rename"),
             (Command::ManageTags, "Manage tags…", "rename"),
             (Command::ManageLists, "Manage lists…", "rename"),
+            (Command::MoveList, "Move list to board…", "send transfer"),
         ];
         for (command, label, words) in newest {
             if let Some(slot) = all.get_mut(usize::try_from(command.id()).unwrap_or(0)) {
@@ -1142,6 +1147,21 @@ mod tests {
             all.push((label.to_owned(), words.to_owned()));
         }
         all
+    }
+
+    #[test]
+    fn move_list_to_board_is_offered_only_while_a_list_is_open() {
+        let hotkeys = Hotkeys::new_install();
+        let mut c = ctx(&hotkeys);
+        let has = |c: &Context<'_>| {
+            entries(&all_texts(), &KeyWords::english(), c, "")
+                .iter()
+                .any(|e| e.command == Command::MoveList)
+        };
+        c.in_list = true;
+        assert!(has(&c));
+        c.in_list = false;
+        assert!(!has(&c));
     }
 
     #[test]
@@ -1397,6 +1417,7 @@ mod tests {
             Command::ManageBoards,
             Command::ManageTags,
             Command::ManageLists,
+            Command::MoveList,
         ];
         assert!(all.iter().all(|cmd| has(&c, *cmd)));
         assert!(Command::MoveItem.needs_item() && Command::TagItem.needs_item());

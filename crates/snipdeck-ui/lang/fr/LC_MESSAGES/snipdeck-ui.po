@@ -2159,6 +2159,9 @@ msgstr "Déplacer ses extraits vers"
 msgid "Move its lists to"
 msgstr "Déplacer ses listes vers"
 
+msgid "Move list to board…"
+msgstr "Déplacer la liste vers un tableau…"
+
 msgid "Move list {} down"
 msgstr "Descendre la liste {}"
 
@@ -2200,6 +2203,12 @@ msgstr "Parcourir les résultats"
 
 msgid "Move to Trash"
 msgstr "Mettre à la corbeille"
+
+msgid "Move to board"
+msgstr "Déplacer vers un tableau"
+
+msgid "Move to board…"
+msgstr "Déplacer vers un tableau…"
 
 msgid "Move to list"
 msgstr "Déplacer vers la liste"
@@ -2387,6 +2396,9 @@ msgstr "Aucun résultat dans {}"
 
 msgid "No messages yet."
 msgstr "Aucun message pour le moment."
+
+msgid "No other board"
+msgstr "Aucun autre tableau"
 
 msgid "No other group to nest under"
 msgstr "Aucun autre groupe où imbriquer"
@@ -5083,6 +5095,9 @@ msgstr "s"
 
 msgid "save file download copy out"
 msgstr "enregistrer fichier télécharger sortir"
+
+msgid "send transfer relocate other board workspace"
+msgstr "envoyer transférer déplacer autre tableau espace de travail"
 
 msgid "send transfer relocate other list"
 msgstr "envoyer transférer déplacer autre liste"

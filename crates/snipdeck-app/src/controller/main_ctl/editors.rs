@@ -326,6 +326,34 @@ where
         }
     }
 
+    /// Puts list `id` at the end of board `to`: one Undo step, which also holds `steps` (what the
+    /// same Save changed before). The one path of the list editor's Board combo, the sidebar menu's
+    /// "Move to board…" and the palette's command.
+    pub(super) fn move_list_to_board(
+        &mut self,
+        id: ListId,
+        to: BoardId,
+        mut steps: Vec<Change>,
+    ) -> snipdeck_store::Result<()> {
+        let from = self.store.list(id)?.board_id;
+        let order_before: Vec<ListId> = self.store.lists(from)?.iter().map(|l| l.id).collect();
+        if let Err(e) = self.store.move_list(id, to, Placement::Last) {
+            // What was saved before keeps its undo step.
+            if !steps.is_empty() {
+                self.record_step(Action::List, steps);
+            }
+            return Err(e);
+        }
+        let at = order_before.iter().position(|l| *l == id).unwrap_or(0);
+        steps.push(Change::MoveList {
+            id,
+            from: (from, crate::main_window::place_of(&order_before, at)),
+            to: (to, Placement::Last),
+        });
+        self.record_step(Action::List, steps);
+        Ok(())
+    }
+
     /// Writes what an editor made: a new list or board, or a changed one.
     pub(super) fn write_editor(
         &mut self,
@@ -366,10 +394,6 @@ where
                 list.updated_at = now;
                 self.store.update_list(&list)?;
                 let from = self.main.board_of_list(id);
-                let order_before: Vec<ListId> = from
-                    .and_then(|b| self.store.lists(b).ok())
-                    .map(|l| l.iter().map(|l| l.id).collect())
-                    .unwrap_or_default();
                 let moved_to = board.filter(|to| from.is_some_and(|f| f != *to));
                 let mut steps = Vec::new();
                 if changed {
@@ -379,21 +403,8 @@ where
                     });
                 }
                 // Another board chosen: the list goes to the end of that board and is shown there.
-                if let (Some(to), Some(from)) = (moved_to, from) {
-                    if let Err(e) = self.store.move_list(id, to, Placement::Last) {
-                        // The rename is saved already: it keeps its undo step.
-                        if !steps.is_empty() {
-                            self.record_step(Action::List, steps);
-                        }
-                        return Err(e);
-                    }
-                    let at = order_before.iter().position(|l| *l == id).unwrap_or(0);
-                    steps.push(Change::MoveList {
-                        id,
-                        from: (from, crate::main_window::place_of(&order_before, at)),
-                        to: (to, Placement::Last),
-                    });
-                    self.record_step(Action::List, steps);
+                if let Some(to) = moved_to {
+                    self.move_list_to_board(id, to, steps)?;
                     return Ok(Some(Opened::MovedList(to, id)));
                 }
                 if !steps.is_empty() {

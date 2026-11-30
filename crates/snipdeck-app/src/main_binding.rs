@@ -312,6 +312,17 @@ where
                 }
                 return;
             }
+            // The board chooser is the window's own: it opens beside the sidebar over the open list.
+            crate::commands::Command::MoveList => {
+                let at = self.shown.borrow().as_ref().and_then(|s| match s.section {
+                    Section::List(id) => s.lists.iter().position(|l| l.id == id),
+                    _ => None,
+                });
+                if let (Some(at), Some(window)) = (at, self.window.upgrade()) {
+                    window.invoke_open_list_board(to_i32(at), window.get_sidebar_right(), 96.0);
+                }
+                return;
+            }
             crate::commands::Command::ManageTags => {
                 self.open_tag_manager();
                 return;
@@ -1235,6 +1246,11 @@ where
         wire!(on_group_nest_chosen, |ctl, i| ctl
             .main_group_nest_chosen(index(i)));
         wire!(on_group_nest_dismissed, |ctl| ctl.main_group_nest_cancel());
+        wire!(on_list_board_requested, |ctl, i| ctl
+            .main_list_board_start(index(i)));
+        wire!(on_list_board_chosen, |ctl, i| ctl
+            .main_list_board_chosen(index(i)));
+        wire!(on_list_board_dismissed, |ctl| ctl.main_list_board_cancel());
         wire!(on_group_delete_requested, |ctl, i| ctl
             .main_group_delete(index(i)));
         wire!(on_item_reorder_requested, |ctl, d| ctl
@@ -1810,6 +1826,18 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
             checked: false,
         })));
         window.set_tag_depths(model(screen.tags.iter().map(|t| to_i32(t.depth))));
+    }
+    if differs(&|p| p.list_board_choices == screen.list_board_choices) {
+        window.set_list_board_choices(model(screen.list_board_choices.iter().map(|name| {
+            ui::ChoiceEntry {
+                mixed: false,
+                label: name.as_str().into(),
+                count: -1,
+                color: slint::Color::default(),
+                icon: slint::Image::default(),
+                checked: false,
+            }
+        })));
     }
     if differs(&|p| p.nest_choices == screen.nest_choices) {
         let top = ui::MenuTexts::get(window).invoke_group_nest_top();

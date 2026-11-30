@@ -281,6 +281,63 @@ where
         Ok(())
     }
 
+    /// "Move to board…" on sidebar list `index` (the list menu, or the palette's command): the
+    /// chooser the window opens next lists every other board.
+    pub fn main_list_board_start(&mut self, index: usize) {
+        self.main_fresh();
+        self.list_board = self.main.lists().get(index).map(|l| l.id).and_then(|id| {
+            let from = self.store.list(id).ok()?.board_id;
+            let options: Vec<BoardId> = self
+                .main
+                .boards()
+                .iter()
+                .map(|b| b.id)
+                .filter(|b| *b != from)
+                .collect();
+            Some((id, options))
+        });
+    }
+
+    /// The "Move to board…" chooser's entries (empty while it is not open).
+    pub(super) fn list_board_choices(&self) -> Vec<String> {
+        let Some((_, options)) = &self.list_board else {
+            return Vec::new();
+        };
+        options
+            .iter()
+            .filter_map(|id| self.main.boards().iter().find(|b| b.id == *id))
+            .map(|b| b.name.as_str().to_owned())
+            .collect()
+    }
+
+    /// The chooser picked board `index`: the list goes to its end and is shown there, the same
+    /// move and Undo step as the list editor's Board combo.
+    pub fn main_list_board_chosen(&mut self, index: usize) {
+        self.main_fresh();
+        let Some((id, options)) = self.list_board.take() else {
+            return;
+        };
+        let Some(to) = options.get(index).copied() else {
+            return;
+        };
+        match self.move_list_to_board(id, to, Vec::new()) {
+            Ok(()) => {
+                self.main.mark_stale();
+                self.main_fresh();
+                self.open_board(to);
+                self.main.open(crate::main_window::Section::List(id));
+                self.show_toast(super::super::success(ToastMessage::ListSaved));
+                self.library_changed();
+            }
+            Err(_) => self.show_toast(failed()),
+        }
+    }
+
+    /// The chooser closed without a pick.
+    pub fn main_list_board_cancel(&mut self) {
+        self.list_board = None;
+    }
+
     /// Opens the board editor for board `id` (the manager's Edit button): name, colour and icon.
     pub fn main_edit_board_by_id(&mut self, id: BoardId) {
         self.main_fresh();

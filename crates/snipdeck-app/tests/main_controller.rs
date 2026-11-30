@@ -2602,6 +2602,50 @@ fn the_list_editor_moves_a_list_to_another_board_and_opens_it_there() {
 }
 
 #[test]
+fn move_to_board_offers_the_other_boards_and_moves_the_list_there_with_one_undo() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let index = list_index(&screen, "Addresses");
+    let list = screen.lists[index].id;
+    assert_eq!(
+        screen.list_board_choices.len(),
+        0,
+        "closed: nothing offered"
+    );
+    ctl.main_list_board_start(index);
+    let screen = ctl.main_screen();
+    assert_eq!(
+        screen.list_board_choices.len(),
+        1,
+        "every board but its own"
+    );
+    let other_name = screen.list_board_choices[0].clone();
+    assert_ne!(other_name, "Work");
+    ctl.main_list_board_chosen(0);
+    let screen = ctl.main_screen();
+    assert_eq!(screen.list_board_choices.len(), 0, "answered: closed");
+    assert_eq!(screen.board_name, other_name, "the other board is open");
+    assert_eq!(screen.section, Section::List(list), "and the list with it");
+    assert_eq!(message(&screen), ToastMessage::ListSaved);
+    assert!(!board_has_list(&ctl, "Work", "Addresses"));
+    assert!(board_has_list(&ctl, &other_name, "Addresses"));
+    ctl.undo();
+    assert!(board_has_list(&ctl, "Work", "Addresses"));
+    assert!(!board_has_list(&ctl, &other_name, "Addresses"));
+}
+
+#[test]
+fn move_to_board_closed_without_a_pick_moves_nothing() {
+    let mut ctl = seeded();
+    let index = list_index(&ctl.main_screen(), "Addresses");
+    ctl.main_list_board_start(index);
+    ctl.main_list_board_cancel();
+    assert_eq!(ctl.main_screen().list_board_choices.len(), 0);
+    ctl.main_list_board_chosen(0);
+    assert!(board_has_list(&ctl, "Work", "Addresses"));
+}
+
+#[test]
 fn a_list_saved_on_its_own_board_stays_and_a_new_list_lands_on_the_chosen_board() {
     let mut ctl = seeded();
     let screen = ctl.main_screen();

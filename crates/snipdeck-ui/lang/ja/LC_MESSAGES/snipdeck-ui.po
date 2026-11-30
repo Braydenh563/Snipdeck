@@ -2154,6 +2154,9 @@ msgstr "スニペットの移動先"
 msgid "Move its lists to"
 msgstr "リストの移動先"
 
+msgid "Move list to board…"
+msgstr "リストをボードに移動…"
+
 msgid "Move list {} down"
 msgstr "リスト「{}」を下へ"
 
@@ -2195,6 +2198,12 @@ msgstr "結果間を移動"
 
 msgid "Move to Trash"
 msgstr "ごみ箱に移動"
+
+msgid "Move to board"
+msgstr "ボードに移動"
+
+msgid "Move to board…"
+msgstr "ボードに移動…"
 
 msgid "Move to list"
 msgstr "リストに移動"
@@ -2380,6 +2389,9 @@ msgstr "{} に一致するものはありません"
 
 msgid "No messages yet."
 msgstr "メッセージはまだありません。"
+
+msgid "No other board"
+msgstr "ほかのボードはありません"
 
 msgid "No other group to nest under"
 msgstr "入れ子にできる他のグループがありません"
@@ -5063,6 +5075,9 @@ msgstr "秒"
 
 msgid "save file download copy out"
 msgstr "保存 ファイル ダウンロード 書き出し"
+
+msgid "send transfer relocate other board workspace"
+msgstr "送る 転送 移す 別のボード ワークスペース"
 
 msgid "send transfer relocate other list"
 msgstr "送る 転送 移す 別のリスト"

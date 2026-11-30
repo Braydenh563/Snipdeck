@@ -2159,6 +2159,9 @@ msgstr "Textbausteine verschieben nach"
 msgid "Move its lists to"
 msgstr "Listen verschieben nach"
 
+msgid "Move list to board…"
+msgstr "Liste in ein Board verschieben…"
+
 msgid "Move list {} down"
 msgstr "Liste {} nach unten"
 
@@ -2200,6 +2203,12 @@ msgstr "Durch die Ergebnisse navigieren"
 
 msgid "Move to Trash"
 msgstr "In den Papierkorb"
+
+msgid "Move to board"
+msgstr "In Board verschieben"
+
+msgid "Move to board…"
+msgstr "In Board verschieben…"
 
 msgid "Move to list"
 msgstr "In Liste verschieben"
@@ -2387,6 +2396,9 @@ msgstr "Keine Treffer in {}"
 
 msgid "No messages yet."
 msgstr "Noch keine Meldungen."
+
+msgid "No other board"
+msgstr "Kein anderes Board"
 
 msgid "No other group to nest under"
 msgstr "Keine andere Gruppe zum Verschachteln"
@@ -5083,6 +5095,9 @@ msgstr "s"
 
 msgid "save file download copy out"
 msgstr "speichern Datei herunterladen ausgeben"
+
+msgid "send transfer relocate other board workspace"
+msgstr "senden übertragen verlegen anderes Board Arbeitsbereich"
 
 msgid "send transfer relocate other list"
 msgstr "senden übertragen verlegen andere liste"

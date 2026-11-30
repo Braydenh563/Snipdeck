@@ -2159,6 +2159,9 @@ msgstr "Mover sus fragmentos a"
 msgid "Move its lists to"
 msgstr "Mover sus listas a"
 
+msgid "Move list to board…"
+msgstr "Mover la lista a un tablero…"
+
 msgid "Move list {} down"
 msgstr "Bajar la lista {}"
 
@@ -2200,6 +2203,12 @@ msgstr "Desplázate por los resultados"
 
 msgid "Move to Trash"
 msgstr "Mover a la papelera"
+
+msgid "Move to board"
+msgstr "Mover a tablero"
+
+msgid "Move to board…"
+msgstr "Mover a tablero…"
 
 msgid "Move to list"
 msgstr "Mover a lista"
@@ -2387,6 +2396,9 @@ msgstr "Sin coincidencias en {}"
 
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
+
+msgid "No other board"
+msgstr "No hay otro tablero"
 
 msgid "No other group to nest under"
 msgstr "No hay otro grupo donde anidar"
@@ -5083,6 +5095,9 @@ msgstr "s"
 
 msgid "save file download copy out"
 msgstr "guardar archivo descargar sacar"
+
+msgid "send transfer relocate other board workspace"
+msgstr "enviar transferir trasladar otro tablero espacio de trabajo"
 
 msgid "send transfer relocate other list"
 msgstr "enviar transferir trasladar otra lista"

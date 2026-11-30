@@ -2154,6 +2154,9 @@ msgstr "将其片段移到"
 msgid "Move its lists to"
 msgstr "将其列表移到"
 
+msgid "Move list to board…"
+msgstr "将列表移动到看板…"
+
 msgid "Move list {} down"
 msgstr "将列表 {} 下移"
 
@@ -2195,6 +2198,12 @@ msgstr "在结果之间移动"
 
 msgid "Move to Trash"
 msgstr "移到回收站"
+
+msgid "Move to board"
+msgstr "移动到看板"
+
+msgid "Move to board…"
+msgstr "移动到看板…"
 
 msgid "Move to list"
 msgstr "移动到列表"
@@ -2380,6 +2389,9 @@ msgstr "在 {} 中没有匹配项"
 
 msgid "No messages yet."
 msgstr "还没有消息。"
+
+msgid "No other board"
+msgstr "没有其他看板"
 
 msgid "No other group to nest under"
 msgstr "没有其他分组可嵌套"
@@ -5063,6 +5075,9 @@ msgstr "秒"
 
 msgid "save file download copy out"
 msgstr "保存 文件 下载 导出"
+
+msgid "send transfer relocate other board workspace"
+msgstr "发送 转移 移动 其他看板 工作区"
 
 msgid "send transfer relocate other list"
 msgstr "发送 转移 移动 其他列表"
