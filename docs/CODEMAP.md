@@ -709,6 +709,7 @@ main_go | crates/snipdeck-app/src/controller/commands_ctl.rs:129
 settings_action | crates/snipdeck-app/src/controller/commands_ctl.rs:148
 run_item_command | crates/snipdeck-app/src/controller/commands_ctl.rs:154
 run_command | crates/snipdeck-app/src/controller/commands_ctl.rs:171
+run_tab_command | crates/snipdeck-app/src/controller/commands_ctl.rs:262
 
 ### crates/snipdeck-app/src/controller/create_ctl.rs
 
