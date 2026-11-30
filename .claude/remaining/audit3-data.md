@@ -36,3 +36,8 @@
 - Done: data 6, data 11, data 5 (toast text only).
 - Next (highest first): data 5 rebuild picks newest readable; data 8 (Help warning near whole-library limit); data 7 (restore by id, `plan.rs:432-460`); library 4 (Trash row kind to Slint); extras 10 (`snipdeck-store/src/triggers.rs:65`); bindings 3/6/7/10/11; final2 #2-#9 (read final2.md); bindings 8 / extras 6 / reorder-tolerant i18n check (translations for de es fr ja pt-BR zh-Hans).
 - Blocked/owner: extras 12 and platform 4-7 need Windows/owner.
+
+## Worker-2 branch 3 (claude/audit3-data-3, off base 1bf425f9; #70 holds the earlier batch)
+- done: bindings 7 (language list and Rust-worded lines reworded on a language change; test in settings_window.rs). Stored conflict sentences (`hotkey_conflicts`) still hold the translated text: not changed.
+- next: bindings 3, 6, 10 (check #70 stepper fix covers it), 11; final2 #2-#9; translation items.
+- no push until a batch is ready (hub: CI saturated; do not push to #70).
