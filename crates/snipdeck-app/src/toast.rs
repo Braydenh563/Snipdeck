@@ -542,7 +542,11 @@ pub const ITEM_NAME_MAX: usize = 32;
 #[must_use]
 pub fn item_name(title: &str, preview: &str) -> String {
     let name = if title.trim().is_empty() {
-        preview.lines().map(str::trim).find(|l| !l.is_empty()).unwrap_or_default()
+        preview
+            .lines()
+            .map(str::trim)
+            .find(|l| !l.is_empty())
+            .unwrap_or_default()
     } else {
         title.trim()
     };

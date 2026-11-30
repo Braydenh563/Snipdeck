@@ -15,7 +15,10 @@ use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use slint::{ComponentHandle, Model, platform::Key};
 use snipdeck_app::{
     binding::Binding,
-    controller::{Controller, Effect, HelpTopic, Services, TOAST_ENTER, TOAST_EXIT, TOAST_HOLD},
+    controller::{
+        Controller, Effect, HelpTopic, Services, TOAST_ENTER, TOAST_EXIT, TOAST_HOLD,
+        TOAST_READ_BASE, TOAST_READ_PER_CHAR,
+    },
     demo,
     frame::{Edge, Monitor, Rect},
     host::{Clock, FakeTargets, FixedClock},
@@ -714,7 +717,7 @@ fn alt_3_pastes_the_third_item_and_counts_the_use() {
             );
         }
         assert_eq!(r.uses(2), 1);
-        assert_eq!(r.ui.get_toast_text(), "Pasted into Mail");
+        assert_eq!(r.ui.get_toast_text(), "Pasted “Out of office” into Mail");
         assert_eq!(r.targets.refocus_count(), 1);
     });
 }
@@ -951,11 +954,16 @@ fn the_toast_walks_through_its_phases_on_mock_time_and_then_goes() {
         let r = rig();
         chord(r.window(), &[Key::Alt], "1");
         r.finish_paste();
-        assert_eq!(r.ui.get_toast_text(), "Pasted into Mail");
+        assert_eq!(r.ui.get_toast_text(), "Pasted “Thanks, received” into Mail");
         assert_eq!(r.ui.get_toast_phase(), snipdeck_ui::ToastPhase::Enter);
         i_slint_backend_testing::mock_elapsed_time(TOAST_ENTER);
         assert_eq!(r.ui.get_toast_phase(), snipdeck_ui::ToastPhase::Hold);
         i_slint_backend_testing::mock_elapsed_time(TOAST_HOLD);
+        // The toast names the item (blind test 2 M14): 36 characters are read for 1 s + 36 × 60 ms, longer
+        // than the 2.5 s base hold (SPEC 5.7a).
+        assert_eq!(r.ui.get_toast_phase(), snipdeck_ui::ToastPhase::Hold);
+        let read = TOAST_READ_BASE + TOAST_READ_PER_CHAR * 36;
+        i_slint_backend_testing::mock_elapsed_time(read.saturating_sub(TOAST_HOLD));
         assert_eq!(r.ui.get_toast_phase(), snipdeck_ui::ToastPhase::Exit);
         i_slint_backend_testing::mock_elapsed_time(TOAST_EXIT);
         assert_eq!(r.ui.get_toast_text(), "");

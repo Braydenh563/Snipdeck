@@ -2847,6 +2847,12 @@ msgstr "Pegado en {}"
 msgid "Pasted into {}. Your earlier clipboard could not be put back."
 msgstr "Pegado en {}. No se pudo restaurar tu portapapeles anterior."
 
+msgid "Pasted “{}”"
+msgstr "Pegado “{}”"
+
+msgid "Pasted “{}” into {}"
+msgstr "Pegado “{}” en {}"
+
 msgid "Pasted. Your earlier clipboard could not be put back."
 msgstr "Pegado. No se pudo restaurar tu portapapeles anterior."
 

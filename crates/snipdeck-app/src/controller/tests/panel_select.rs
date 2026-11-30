@@ -118,7 +118,11 @@ fn the_bulk_bar_moves_the_marked_rows_to_a_chosen_list() {
         }
     );
     w.ctl.toast_action();
-    assert_eq!(w.ctl.view().rows.len(), 1, "Undo takes both back out of Links");
+    assert_eq!(
+        w.ctl.view().rows.len(),
+        1,
+        "Undo takes both back out of Links"
+    );
     w.ctl.select_tab(0);
     assert_eq!(w.ctl.view().rows.len(), 4);
 }
