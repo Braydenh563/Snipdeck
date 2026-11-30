@@ -1410,6 +1410,58 @@ ui_tests! {
         assert_eq!(rows[0].accessible_description().as_deref(), Some("12 items"));
     }
 
+    fn the_list_delete_dialog_moves_the_items_to_the_list_picked_in_the_field() {
+        let ui = ListManager::new().expect("list manager");
+        fixture::list_manager(&ui);
+        ui.set_choices(ModelRc::new(VecModel::from(vec![
+            "Work \u{b7} Emails".into(),
+            "Personal \u{b7} Notes".into(),
+            "Personal \u{b7} Links".into(),
+        ])));
+        ui.set_choice_lists(ModelRc::new(VecModel::from(vec![5, 7, 9])));
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_delete_requested(move |i, t| log.borrow_mut().push(format!("delete:{i}:{t}")));
+        }
+        press_key(&ui, Key::Delete);
+        assert_eq!(ui.get_delete_index(), 0);
+        find(&ui, "Move its items to", AccessibleRole::Combobox).invoke_accessible_default_action();
+        press_key(&ui, Key::DownArrow);
+        press_key(&ui, Key::Return);
+        assert_eq!(ui.get_move_target(), 1);
+        find(&ui, "Delete list", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["delete:0:7"], "the picked list, not the first");
+    }
+
+    fn the_board_delete_dialog_moves_the_lists_to_the_board_picked_in_the_field() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.set_choices(ModelRc::new(VecModel::from(vec![
+            "Personal".into(),
+            "Archive".into(),
+        ])));
+        ui.set_choice_boards(ModelRc::new(VecModel::from(vec![1, 2])));
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_delete_requested(move |i, t| log.borrow_mut().push(format!("delete:{i}:{t}")));
+        }
+        press_key(&ui, Key::Delete);
+        assert_eq!(ui.get_delete_index(), 0);
+        find(&ui, "Move its lists to", AccessibleRole::Combobox).invoke_accessible_default_action();
+        press_key(&ui, Key::DownArrow);
+        press_key(&ui, Key::Return);
+        find(&ui, "Delete board", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["delete:0:2"], "the picked board, not the first");
+    }
+
     // ---- Tag management ----------------------------------------------------------------------
 
     fn the_tag_manager_asks_for_the_height_of_its_content_up_to_520() {

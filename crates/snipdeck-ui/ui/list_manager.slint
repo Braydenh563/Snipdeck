@@ -313,6 +313,7 @@ export component ListManager inherits Window {
                 label: @tr("Move its items to");
                 options: root.choices;
                 current: root.move-target;
+                chosen(i) => { root.move-target = i; }
             }
             Toggle {
                 text: @tr("Also delete its items");

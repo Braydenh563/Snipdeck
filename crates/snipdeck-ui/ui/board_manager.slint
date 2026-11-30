@@ -331,6 +331,7 @@ export component BoardManager inherits Window {
                 label: @tr("Move its lists to");
                 options: root.choices;
                 current: root.move-target;
+                chosen(i) => { root.move-target = i; }
             }
             Toggle {
                 text: @tr("Also delete its lists and items");
