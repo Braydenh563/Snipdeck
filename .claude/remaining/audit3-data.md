@@ -26,3 +26,8 @@
 - blocked / not done: platform 4 window start+quit smoke (cannot verify the start flow off Windows); platform 5 (pin file needs a published release); platform 6 (ARM64, info: after x64 verified); platform 7 (zh-Hans installer needs a vendored .isl)
 - done (unverified in a running window): bindings 1, 2 (Help not covered), 5, 9, 4 (checks model replaced only when a row differs; live region not added)
 - not done: bindings 3 (toast wiring in Settings/Help), 6 (async backup list), 7 (language change redraw), 8 (plural forms need a translation round), 10 (stepper prune), 11
+
+## audit3-extras (branch claude/audit3-extras)
+- done: extras 5 (ja toast), 7 (tray relabel, unverified), 8 (PDB artifact), 9, 10 (3 app sites), 11 (unverified), 13a-d (a/b/c/d; cairosvg version-pinned only), 14 (README note)
+- not done: extras 6 (plural-fragment sentences, needs translation round); 10 store trigger skip (still stderr); 12 (SEH filter, needs Windows); i18n reorder-tolerant check
+- M4 is PR #58

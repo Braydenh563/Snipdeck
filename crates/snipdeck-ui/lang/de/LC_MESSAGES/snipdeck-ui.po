@@ -1614,15 +1614,6 @@ msgstr "Panel ausblenden"
 msgid "Hide the Panel when it loses focus"
 msgstr "Panel ausblenden, wenn es den Fokus verliert"
 
-msgid "Hide the text changes"
-msgstr "Textänderungen ausblenden"
-
-msgid "Hide the text tools"
-msgstr "Textwerkzeuge ausblenden"
-
-msgid "Hide title, colour, tags, trigger and privacy"
-msgstr "Titel, Farbe, Tags, Kürzel und Datenschutz ausblenden"
-
 msgid "History is paused"
 msgstr "Verlauf ist pausiert"
 
@@ -1891,6 +1882,9 @@ msgstr "Verzögerung beim Verlassen"
 
 msgid "Left"
 msgstr "Links"
+
+msgid "Left and Right or Ctrl+Tab switch the tab"
+msgstr "Links und Rechts oder Ctrl+Tab wechseln den Tab"
 
 msgid "Left edge"
 msgstr "Linker Rand"
@@ -3552,17 +3546,8 @@ msgstr "Das Panel anzeigen"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "Panel in der Taskleiste und bei Alt+Tab anzeigen"
 
-msgid "Show the text changes"
-msgstr "Textänderungen anzeigen"
-
-msgid "Show the text tools"
-msgstr "Textwerkzeuge anzeigen"
-
 msgid "Show the welcome tour again"
 msgstr "Willkommenstour erneut anzeigen"
-
-msgid "Show title, colour, tags, trigger and privacy"
-msgstr "Titel, Farbe, Tags, Kürzel und Datenschutz einblenden"
 
 msgid "Showing the first {}"
 msgstr "Die ersten {} werden angezeigt"
@@ -5411,6 +5396,9 @@ msgstr "{}, {}"
 
 msgid "{}, {} of {}"
 msgstr "{}, {} von {}"
+
+msgid "{}. Press Delete to clear it."
+msgstr "{}. Mit Entf löschen."
 
 msgid "{}.{} MB"
 msgstr "{},{} MB"

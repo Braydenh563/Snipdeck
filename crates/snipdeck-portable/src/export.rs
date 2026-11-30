@@ -41,6 +41,9 @@ pub struct ExportOptions<'k> {
     /// Write every tag, not only the ones an exported item uses: what a backup of the whole
     /// library does, so a restore brings the tag list back as it was.
     pub every_tag: bool,
+    /// The id of the library, recorded in the manifest of a backup so that backups of two
+    /// libraries in one folder can be told apart. `None` for an ordinary export.
+    pub library_id: Option<&'k str>,
 }
 
 /// What an export wrote.
@@ -521,6 +524,7 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
             encryption: (self.report.sensitive_encrypted > 0).then(|| ENCRYPTION.to_owned()),
             sensitive_omitted: self.report.sensitive_omitted,
             skipped_unreadable: self.report.skipped.len() as u64,
+            library_id: self.options.library_id.map(str::to_owned),
         };
         let manifest_json = serde_json::to_vec_pretty(&manifest)
             .map_err(|e| Error::malformed(MANIFEST, format!("could not serialise: {e}")))?;
