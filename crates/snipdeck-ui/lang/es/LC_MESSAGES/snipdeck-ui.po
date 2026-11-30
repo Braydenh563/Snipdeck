@@ -1630,7 +1630,7 @@ msgid "Hide the Panel when it loses focus"
 msgstr "Ocultar el panel al perder el foco"
 
 msgid "High contrast (from Windows)"
-msgstr ""
+msgstr "Alto contraste (de Windows)"
 
 msgid "History is paused"
 msgstr "El historial está en pausa"
