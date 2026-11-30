@@ -86,6 +86,8 @@ pub enum AppMenuEntry {
     UserGuide,
     /// Help: the keyboard shortcuts (Ctrl+/).
     Shortcuts,
+    /// Help: the Tips tab.
+    Tips,
     /// Help: About Snipdeck.
     About,
     /// Exit the app.
@@ -244,6 +246,7 @@ pub const APP_MENU: [AppMenuEntry; 26] = [
     AppMenuEntry::ResetGeometry,
     AppMenuEntry::Group(AppGroup::Help),
     AppMenuEntry::Shortcuts,
+    AppMenuEntry::Tips,
     AppMenuEntry::Troubleshoot,
     AppMenuEntry::UserGuide,
     AppMenuEntry::About,
@@ -264,7 +267,7 @@ impl AppMenuEntry {
             | Self::MoveFrame
             | Self::SizeFrame
             | Self::ResetGeometry => Some(AppGroup::Window),
-            Self::Shortcuts | Self::Troubleshoot | Self::UserGuide | Self::About => {
+            Self::Shortcuts | Self::Tips | Self::Troubleshoot | Self::UserGuide | Self::About => {
                 Some(AppGroup::Help)
             }
             _ => None,
@@ -359,6 +362,7 @@ where
             AppMenuEntry::Troubleshoot => vec![Effect::OpenHelp(HelpTopic::Troubleshoot)],
             AppMenuEntry::UserGuide => vec![Effect::OpenHelp(HelpTopic::Guide)],
             AppMenuEntry::Shortcuts => vec![Effect::OpenHelp(HelpTopic::Shortcuts)],
+            AppMenuEntry::Tips => vec![Effect::OpenHelp(HelpTopic::Tips)],
             AppMenuEntry::About => vec![Effect::OpenHelp(HelpTopic::About)],
             AppMenuEntry::Quit => vec![Effect::Quit],
             AppMenuEntry::Separator | AppMenuEntry::Group(_) => Vec::new(),

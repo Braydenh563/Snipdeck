@@ -18,9 +18,11 @@ export component QuickAdd inherits Rectangle {
     in property <string> list-name;
     // The collapsed row is a Tab stop. The Panel's order (spec 2.11) has none: Ctrl+N opens the box there.
     in property <bool> tab-stop: true;
-    // 0 = Text, 1 = Link, 2 = Template: what the text looks like. The host implements it (`capture::detect_kind`).
+    // 0 = Text, 1 = Link, 2 = Template, 3 = Code: what the text looks like. The host implements it (`capture::detect_kind`).
     pure callback detect-kind(string) -> int;
-    // Enter or [Add]: text, kind (0 Text, 1 Link, 2 Template), sensitive.
+    // Whether the text has more than one line: Enter then makes a new line, and Ctrl+Enter saves (blind test 2, H6).
+    pure callback is-multi-line(string) -> bool;
+    // Enter or [Add]: text, kind (0 Text, 1 Link, 2 Template, 3 Code), sensitive.
     callback create(string, int, bool);
     // Ctrl+Shift+Enter or the "More options" button: the full editor, prefilled with the text, kind (as `create`) and Sensitive.
     // The box folds back to the row: the editor has the draft now.
@@ -143,8 +145,10 @@ export component QuickAdd inherits Rectangle {
                 root.more();
                 return accept;
             }
-            // Enter on a focused button presses that button (blind test 1, M1); anywhere else it saves.
-            if (event.text == Key.Return && !event.modifiers.shift && !root.button-focused) {
+            // Enter on a focused button presses that button (blind test 1, M1); anywhere else it saves, unless the text
+            // already has several lines: then Enter is a new line and Ctrl+Enter saves (as in the full editor).
+            if (event.text == Key.Return && !event.modifiers.shift && !root.button-focused
+                && (event.modifiers.control || !root.is-multi-line(field.text))) {
                 root.submit();
                 return accept;
             }
@@ -157,16 +161,33 @@ export component QuickAdd inherits Rectangle {
                 single-line: false;
                 min-lines: 3;
                 max-lines: 6;
-                placeholder: @tr("Add an item… (Enter to save)");
+                placeholder: @tr("Add an item… (Enter to save, Shift+Enter for a new line)");
                 label: @tr("New item");
                 focus-request: root.open-request + root.local-n;
                 release-on-blur: root.release-on-blur;
+            }
+            if root.is-multi-line(field.text): Text {
+                text: @tr("Enter adds a line. Ctrl+Enter saves.");
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                color: Theme.text-secondary;
+                wrap: word-wrap;
+                accessible-role: AccessibleRole.text;
+            }
+            // The syntax of a blank, shown once Template is the kind (blind test 2, M6).
+            if root.kind == 2: Text {
+                text: @tr("Use {} for a blank to fill in each time.", "{field:Name}");
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                color: Theme.text-secondary;
+                wrap: word-wrap;
+                accessible-role: AccessibleRole.text;
             }
             HorizontalLayout {
                 spacing: Space.s2;
                 alignment: space-between;
                 Segmented {
-                    options: [@tr("Text"), @tr("Link"), @tr("Template")];
+                    options: [@tr("Text"), @tr("Link"), @tr("Template"), @tr("Code")];
                     current: root.kind;
                     label: @tr("Kind");
                     chosen(index) => {

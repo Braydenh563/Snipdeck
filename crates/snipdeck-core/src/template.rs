@@ -118,6 +118,9 @@ mod findings;
 #[cfg(test)]
 mod tests;
 
+/// What the placeholder help writes where a date format goes (`{datetime:FORMAT}`): as a format it means none.
+const HELP_FORMAT_WORD: &str = "FORMAT";
+
 /// The most bytes a render produces: 16 MiB.
 ///
 /// Output grows with (uses of `{clipboard}` or of a prompt) times (the size of what is
@@ -1651,6 +1654,8 @@ impl Parser<'_> {
                         return err(span, TemplateErrorKind::MissingArgument { placeholder });
                     }
                     // The format starts after the opening brace, the (padded) key and the colon.
+                    // The help list writes `FORMAT` where a format goes: left as it is, it means none.
+                    Some(HELP_FORMAT_WORD) => None,
                     Some(format) => Some(parse_format(format, span.start + 1 + raw_key.len() + 1)?),
                 };
                 self.parts.push(Part::Moment(moment, offsets, format));
@@ -1896,7 +1901,9 @@ impl Parser<'_> {
             return err(span, TemplateErrorKind::EmptyName);
         }
         let format = match format {
-            Some((format, at)) if !format.is_empty() => Some(parse_format(format, at)?),
+            Some((format, at)) if !format.is_empty() && format != HELP_FORMAT_WORD => {
+                Some(parse_format(format, at)?)
+            }
             _ => None,
         };
         let index = self.add_prompt(&name, PromptKind::Date, span)?;

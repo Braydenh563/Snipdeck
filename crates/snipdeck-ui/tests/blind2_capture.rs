@@ -1,0 +1,163 @@
+//! Blind user test 2, templates and capture (`.claude/audit/blind2.md` H6). The quick box of the Panel
+//! is driven with real key events; the frozen clock never moves on its own.
+
+#![allow(
+    dead_code,
+    clippy::expect_used,
+    clippy::unwrap_used,
+    clippy::panic,
+    reason = "test code: a failure is a failed test"
+)]
+
+use std::{cell::RefCell, rc::Rc};
+
+use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
+use slint::{ComponentHandle, platform::Key};
+use snipdeck_ui::{OnboardingWindow, PanelWindow, testing::Harness};
+
+#[path = "support/mod.rs"]
+mod support;
+use support::{chord, key, press};
+
+#[path = "support/editor_fixture.rs"]
+mod editor;
+#[path = "support/panel_fixture.rs"]
+mod panel_fx;
+
+/// The Panel with its quick box open, and the texts it was asked to save.
+fn quick_box() -> (Harness<PanelWindow>, Rc<RefCell<Vec<String>>>) {
+    let h = Harness::new(PanelWindow::new, 320, 560);
+    panel_fx::populate(&h.component);
+    h.component.set_selected_index(0);
+    h.settle();
+    let saved: Rc<RefCell<Vec<String>>> = Rc::default();
+    let log = Rc::clone(&saved);
+    h.component.on_is_multi_line(|t| t.contains('\n'));
+    h.component
+        .on_quick_add_requested(move |text, _, _| log.borrow_mut().push(text.to_string()));
+    h.component
+        .set_quick_add_request(h.component.get_quick_add_request() + 1);
+    h.settle();
+    (h, saved)
+}
+
+// H6: Enter saves a one-line item; once the box holds a second line Enter is a new line, and Ctrl+Enter saves.
+#[test]
+fn enter_saves_one_line_but_is_a_new_line_in_several() {
+    let (h, saved) = quick_box();
+    let w = h.component.window();
+    support::type_text(w, "Kind regards");
+    press(w, &key(Key::Return));
+    h.settle();
+    assert_eq!(*saved.borrow(), ["Kind regards"], "Enter saved one line");
+
+    h.component
+        .set_quick_add_request(h.component.get_quick_add_request() + 1);
+    h.settle();
+    support::type_text(w, "Best,");
+    chord(w, &[Key::Shift], &key(Key::Return));
+    support::type_text(w, "Sam");
+    press(w, &key(Key::Return));
+    h.settle();
+    assert_eq!(
+        saved.borrow().len(),
+        1,
+        "Enter in a two-line box saved nothing"
+    );
+    support::type_text(w, "!");
+    chord(w, &[Key::Control], &key(Key::Return));
+    h.settle();
+    assert_eq!(
+        saved.borrow().get(1).map(String::as_str),
+        Some("Best,\nSam\n!"),
+        "Ctrl+Enter saved all the lines: {:?}",
+        saved.borrow()
+    );
+}
+
+/// Every distinct label or description on the window that contains `part` (the query repeats elements).
+fn texts_with(ui: &impl ElementRoot, part: &str) -> Vec<String> {
+    let mut found: Vec<String> = ElementQuery::from_root(ui)
+        .match_descendants()
+        .find_all()
+        .into_iter()
+        .flat_map(|e| {
+            [
+                e.accessible_label().map(|l| l.to_string()),
+                e.accessible_description().map(|l| l.to_string()),
+            ]
+        })
+        .flatten()
+        .filter(|l| l.contains(part))
+        .collect();
+    found.sort();
+    found.dedup();
+    found
+}
+
+// M3: an empty search does not announce "N matches in all boards" (every item is not a match); a query does.
+#[test]
+fn an_empty_search_gives_no_count() {
+    let h = Harness::new(PanelWindow::new, 320, 560);
+    panel_fx::populate(&h.component);
+    h.component.set_selected_index(0);
+    h.settle();
+    chord(h.component.window(), &[Key::Control], "f");
+    h.settle();
+    assert_eq!(
+        texts_with(&h.component, "in all boards"),
+        Vec::<String>::new(),
+        "no count while the query is empty"
+    );
+    h.component.set_query("a".into());
+    h.settle();
+    assert_eq!(
+        texts_with(&h.component, "in all boards").len(),
+        1,
+        "a query is counted"
+    );
+}
+
+// L9: the Welcome tour names the real place of Import, and says what each of the four shortcuts does.
+#[test]
+fn the_welcome_tour_names_import_and_explains_the_shortcuts() {
+    let h = Harness::new(OnboardingWindow::new, 560, 760);
+    editor::onboarding(&h.component, 0);
+    assert_eq!(
+        texts_with(&h.component, "under Backups and your data").len(),
+        1,
+        "Import is under Backups and your data"
+    );
+    assert_eq!(texts_with(&h.component, "under Import").len(), 0);
+    editor::onboarding(&h.component, 1);
+    for part in [
+        "Brings the panel up",
+        "finds a snippet and pastes it",
+        "Saves what you copied last",
+        "Pastes the next item of the paste stack",
+    ] {
+        assert_eq!(texts_with(&h.component, part).len(), 1, "{part}");
+    }
+}
+
+// M6: choosing Template in the quick box shows how a blank is written.
+#[test]
+fn the_quick_box_shows_the_blank_syntax_once_template_is_chosen() {
+    let (h, _saved) = quick_box();
+    let hint = "Use {field:Name} for a blank to fill in each time.";
+    assert_eq!(
+        texts_with(&h.component, hint).len(),
+        0,
+        "not for plain text"
+    );
+    let template = ElementHandle::find_by_accessible_label(&h.component, "Template")
+        .find(|e| e.accessible_role() == Some(AccessibleRole::RadioButton))
+        .expect("the Template choice");
+    template.invoke_accessible_default_action();
+    h.settle();
+    assert_eq!(
+        texts_with(&h.component, hint).len(),
+        1,
+        "the syntax is shown"
+    );
+}
