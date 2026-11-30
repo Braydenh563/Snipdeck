@@ -2931,6 +2931,26 @@ fn the_import_problems_follow_the_selected_language() {
     });
 }
 
+#[test]
+fn the_language_list_and_shown_notes_are_reworded_when_the_language_changes() {
+    on_ui_thread(|| {
+        let r = rig();
+        let follow = |r: &Rig| {
+            use slint::Model;
+            r.ui.get_languages().row_data(0).unwrap_or_default()
+        };
+        let english = follow(&r);
+        let german_at = snipdeck_app::wording::LANGUAGE_TAGS
+            .iter()
+            .position(|t| *t == "de")
+            .unwrap();
+        r.ui.invoke_language_chosen(i32::try_from(german_at + 1).unwrap());
+        let german = follow(&r);
+        slint::select_bundled_translation("").unwrap();
+        assert_ne!(german, english, "\"Follow Windows\" is reworded at once");
+    });
+}
+
 // ---- Export asks where to save -------------------------------------------------------------
 
 #[test]
