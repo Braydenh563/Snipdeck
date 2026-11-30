@@ -433,7 +433,7 @@ export component MainWindow inherits Window {
     // The quick-add box above an open list: Enter or [Create] (text, kind 0 Text / 1 Link / 2 Template, sensitive),
     // and "More options" (the full editor, prefilled with the text).
     callback quick-add-requested(string, int, bool);
-    callback quick-add-full(string);
+    callback quick-add-full(string, int, bool);
     // What a text looks like (0 Text, 1 Link, 2 Template), for the box's preselected kind.
     pure callback detect-kind(string) -> int;
     // Counts up to open the quick-add box and focus it (Ctrl+N in an open list).
@@ -2447,7 +2447,7 @@ export component MainWindow inherits Window {
                         open-request: root.quick-add-request;
                         detect-kind(t) => { root.detect-kind(t) }
                         create(t, k, s) => { root.quick-add-requested(t, k, s); }
-                        full-editor(t) => { root.quick-add-full(t); }
+                        full-editor(t, k, s) => { root.quick-add-full(t, k, s); }
                         closed => { root.focus-items(); }
                     }
                 }

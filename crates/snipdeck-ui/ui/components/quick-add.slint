@@ -20,10 +20,11 @@ export component QuickAdd inherits Rectangle {
     in property <bool> tab-stop: true;
     // 0 = Text, 1 = Link, 2 = Template: what the text looks like. The host implements it (`capture::detect_kind`).
     pure callback detect-kind(string) -> int;
-    // Enter or [Create]: text, kind (0 Text, 1 Link, 2 Template), sensitive.
+    // Enter or [Add]: text, kind (0 Text, 1 Link, 2 Template), sensitive.
     callback create(string, int, bool);
-    // Ctrl+Shift+Enter or the "More options" button: the full editor, prefilled with the text.
-    callback full-editor(string);
+    // Ctrl+Shift+Enter or the "More options" button: the full editor, prefilled with the text, kind (as `create`) and Sensitive.
+    // The box folds back to the row: the editor has the draft now.
+    callback full-editor(string, int, bool);
     // The box folded back to the row (Esc, or after Create): the host puts the keyboard back on its list.
     callback closed();
     // Shows a "More options" button (the full editor) beside Cancel, (Ctrl+Shift+N is New list in both windows).
@@ -53,6 +54,12 @@ export component QuickAdd inherits Rectangle {
         field.text = "";
         root.kind-touched = false;
         root.sensitive = false;
+    }
+    function more() {
+        root.full-editor(field.text, root.kind, root.sensitive);
+        root.reset();
+        root.expanded = false;
+        root.closed();
     }
     property <bool> more-focused: false;
     property <bool> button-focused: root.more-focused || cancel-button.has-focus;
@@ -133,7 +140,7 @@ export component QuickAdd inherits Rectangle {
                 return accept;
             }
             if (event.text == Key.Return && event.modifiers.control && event.modifiers.shift) {
-                root.full-editor(field.text);
+                root.more();
                 return accept;
             }
             // Enter on a focused button presses that button (blind test 1, M1); anywhere else it saves.
@@ -180,7 +187,7 @@ export component QuickAdd inherits Rectangle {
                     text: @tr("More options");
                     variant: ButtonVariant.ghost;
                     a11y-label: @tr("More options: open the full editor");
-                    clicked => { root.full-editor(field.text); }
+                    clicked => { root.more(); }
                 }
                 cancel-button := Button {
                     text: @tr("Cancel");
@@ -195,7 +202,7 @@ export component QuickAdd inherits Rectangle {
                     text: @tr("Add");
                     variant: ButtonVariant.primary;
                     a11y-label: @tr("Add item");
-                    tooltip: @tr("Create (Enter)");
+                    tooltip: @tr("Add (Enter)");
                     clicked => { root.submit(); }
                 }
             }
