@@ -15,7 +15,10 @@ Branch claude/blind1-boards (base claude/compassionate-pascal-pod8ux).
 - L4: the Panel's + tab opens the list editor with a numbered name (the Main path's); Save adds the list and shows it in the Panel.
 - L17 rest: palette gets Move selected item to a list…, Tag selected item… (Main rows only), Manage boards…, Manage tags…; Help's "Commands (every action)" is now "Commands".
 
+- Tags "+": the Tags heading's + opens the tag manager on its New tag field.
+- Merged base twice (and the hub's a2b8bad); fixed merge gaps (ChooseLabel::Tag arm, run_command split, budget Context main_item). Pushed, gate --changed green.
+
 ## Next
-Tags "+", Lists gear / Manage lists.
+Manage lists window + Lists gear + "Manage lists…" palette command (worker agent, brief in session scratchpad; .claude/remaining/manage-lists.md).
 
 ## Blocked
