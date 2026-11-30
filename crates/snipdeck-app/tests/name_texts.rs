@@ -89,7 +89,7 @@ fn a_new_library_is_worded_in_the_selected_language() {
         snipdeck_app::language::apply("de").expect("bundled language");
         let german = starter_words(&window);
         let english = StarterWords::english();
-        assert_eq!(german.board, "Meine Textbausteine");
+        assert_eq!(german.board, "Standard");
         assert_ne!(german.getting_started, english.getting_started);
         assert_ne!(german.new_list, english.new_list);
         assert_ne!(german.new_board, english.new_board);

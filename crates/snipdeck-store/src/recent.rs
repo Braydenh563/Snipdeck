@@ -256,7 +256,7 @@ pub struct RecentEntry {
     /// An image's size in pixels.
     pub image_size: Option<(u32, u32)>,
     /// An image's list thumbnail.
-    pub thumb: Option<RecentThumb>,
+    pub thumb: Option<std::sync::Arc<RecentThumb>>,
     /// The copied files' paths (files entries).
     pub files: Vec<String>,
     /// The executable the copy came from, when known.
@@ -547,7 +547,7 @@ fn rows(conn: &Connection, key: Option<&DataKey>) -> Result<Vec<RecentEntry>> {
                 kind,
                 text,
                 image_size: extras.size,
-                thumb: extras.thumb,
+                thumb: extras.thumb.map(std::sync::Arc::new),
                 files: extras.paths,
                 source_app,
                 copied_at: from_nanos(at)?,

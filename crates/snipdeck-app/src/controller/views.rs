@@ -245,6 +245,28 @@ pub enum UseResult {
     Cancelled,
 }
 
+/// What the Picker, the fill form and the toast windows read from the controller: their own
+/// content and the look, without building the Panel's whole [`View`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct SideView {
+    /// The Picker, if open.
+    pub picker: Option<PickerView>,
+    /// The template fill form, if open.
+    pub fill: Option<FillView>,
+    /// The toast, if one is showing.
+    pub toast: Option<ToastView>,
+    /// What a paste would do now.
+    pub footer: Footer,
+    /// Dark theme.
+    pub dark: bool,
+    /// The high-contrast colours while a Windows high-contrast theme is on.
+    pub high_contrast: Option<HighContrast>,
+    /// The user's accent, when it is not the built-in blue.
+    pub accent: Option<Accent>,
+    /// Animations are off.
+    pub reduced_motion: bool,
+}
+
 /// Everything the Panel window shows, as plain data.
 #[derive(Debug, Clone, PartialEq)]
 #[allow(
