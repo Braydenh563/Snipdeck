@@ -126,6 +126,15 @@ class Check(Base):
         self.assertEqual(code, 1)
         self.assertIn("placeholders", out)
 
+    def test_numbered_placeholders_may_reorder_unnumbered_ones(self):
+        same = i18n.same_placeholders
+        self.assertTrue(same("{1} 件中 {0} 件", "Saved {} of {}"))
+        self.assertTrue(same("{0} {1}", "{} {}"))
+        self.assertFalse(same("{0} {0}", "{} {}"), "each number once")
+        self.assertFalse(same("{1} {2}", "{} {}"), "numbers start at 0")
+        self.assertFalse(same("{0}", "{} {}"), "none may be dropped")
+        self.assertFalse(same("{0} {n}", "{n} {}"), "named placeholders are not renumbered")
+
     def test_a_plural_with_the_wrong_number_of_forms_fails(self):
         text = self.p.po("de").replace('msgstr[0] ""\nmsgstr[1] ""\n', 'msgstr[0] "{} Element"\n', 1)
         self.p.write_po("de", text)

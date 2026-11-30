@@ -5,7 +5,7 @@
                                     to every lang/<locale>/LC_MESSAGES/snipdeck-ui.po
   python3 scripts/i18n.py check     fail if the .pot is stale, a locale lacks / has stale msgids, a
                                     plural entry has the wrong number of forms, or a translation
-                                    changes the {} / {0} / {n} placeholders of its source, or breaks a house rule (a dash the source
+                                    changes the {} / {0} / {n} placeholders of its source (numbering the unnumbered {} as {0}, {1}.. to reorder them is allowed), or breaks a house rule (a dash the source
                                     lacks, half-width ?!:, after ja/zh text, end punctuation that differs
                                     from the source, identical to the source, a term that differs from
                                     scripts/glossary.json)
@@ -213,6 +213,18 @@ def placeholders(text):
     return sorted(PLACEHOLDER.findall(text))
 
 
+def same_placeholders(translation, source):
+    """True when `translation` carries the placeholders of `source`. A source with k unnumbered
+    `{}` may be reordered in a translation by numbering them `{0}` .. `{k-1}` (each once): word
+    order differs between languages, and unnumbered ones cannot move."""
+    if placeholders(translation) == placeholders(source):
+        return True
+    have = placeholders(source)
+    if have.count("{}") != len(have) or not have:
+        return False
+    return placeholders(translation) == sorted(f"{{{i}}}" for i in range(len(have)))
+
+
 def load_glossary():
     """The terminology rules from scripts/glossary.json: [{"id", "pattern", "stems": {locale: [stem...]}}]."""
     if not GLOSSARY.exists():
@@ -288,7 +300,7 @@ def problems_of(lang, keys, plurals, have):
             if not form:
                 continue
             source = plural if (plural is not None and (i > 0 or count == 1)) else key[1]
-            if placeholders(form) != placeholders(source):
+            if not same_placeholders(form, source):
                 out.append(f'{lang}: "{key[1]}" form {i} has placeholders {placeholders(form)}, source {placeholders(source)}')
             for why in style_problems(lang, source, form, glossary):
                 out.append(f'{lang}: "{key[1]}" form {i} {why}')
