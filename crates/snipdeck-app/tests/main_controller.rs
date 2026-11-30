@@ -1446,7 +1446,7 @@ fn alt_arrows_in_the_panel_move_the_selected_row_and_say_where_it_went() {
 }
 
 /// The labels of the open "Move to…" choice.
-fn move_choice(ctl: &Controller) -> Vec<ChooseLabel> {
+fn move_choice(ctl: &Ctl) -> Vec<ChooseLabel> {
     ctl.view()
         .choose_menu
         .expect("the Move to choice")
@@ -1457,7 +1457,7 @@ fn move_choice(ctl: &Controller) -> Vec<ChooseLabel> {
 }
 
 /// Opens row `index`'s item menu and its "Move to…" choice.
-fn open_move(ctl: &mut Controller, index: usize) -> Vec<ChooseLabel> {
+fn open_move(ctl: &mut Ctl, index: usize) -> Vec<ChooseLabel> {
     ctl.open_item_menu(index, false);
     let menu = ctl.view().item_menu.expect("the item menu");
     let at = menu

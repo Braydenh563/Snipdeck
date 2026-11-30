@@ -95,11 +95,11 @@ pub const MAIN_ONLY: &[(&str, &str)] = &[
         "the Panel pastes a link where the person works; opening it in the browser is a Main window row",
     ),
     (
-        "menu-move-up",
+        "@tr(\"Move up\")",
         "the Panel offers Move up under \"Move to…\", so its menu fits the window (blind test 2 H13)",
     ),
     (
-        "menu-move-down",
+        "@tr(\"Move down\")",
         "the Panel offers Move down under \"Move to…\", so its menu fits the window (blind test 2 H13)",
     ),
 ];

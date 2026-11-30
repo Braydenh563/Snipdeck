@@ -203,10 +203,6 @@ where
             }
         }
         window.invoke_show_required_errors();
-        // The error rows make the form taller: grow the window by them, or the last field and its message are cut
-        // (blind test 2, H4).
-        let content = window.get_content_height();
-        self.place(window, (FILL_WIDTH, content.max(self.size.get().1)));
         window.invoke_focus_field(crate::binding::to_i32(first));
     }
 
@@ -246,6 +242,16 @@ where
                     row.value = text.into();
                     rows.set_row_data(index(i), row);
                 }
+            }
+        });
+        // The error rows make the form taller: the window grows by them, or the last field and its message are cut;
+        // it never shrinks while open, so Paste does not jump as errors clear (blind test 2, H4).
+        wire!(on_content_changed, |core, height| {
+            if let Some(window) = core.shell.window()
+                && core.controller.borrow().fill().is_some()
+            {
+                let tall = height.max(core.size.get().1);
+                core.place(&window, (FILL_WIDTH, tall));
             }
         });
         wire!(on_submitted, |core, fields| {

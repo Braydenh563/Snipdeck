@@ -98,6 +98,10 @@ export component TemplateFillWindow inherits Window {
     // ---- Public -------------------------------------------------------------------------------
     // The window height that fits the current content; the host sizes the window from this.
     out property <length> content-height: main.preferred-height;
+    // The content's height changed once laid out (error rows shown, a section switched on): the host refits the window.
+    // Read after layout, not when the host sets the errors: then the rows are not laid out yet (blind test 2, H4).
+    callback content-changed(height: length);
+    changed content-height => { root.content-changed(self.content-height); }
     // True while required fields left empty are flagged.
     out property <bool> showing-errors: root.show-errors;
     // Moves keyboard focus to field `index`.
