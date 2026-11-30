@@ -21,3 +21,7 @@ Hovering the number cell shows an "Alt+N" tooltip (item-card.slint over-number);
 
 ## Next
 M19, L8, L11, L14, i18n extract/translate/check, codemap, lib tests for Change::Create/Erase.
+
+## M19 done
+PanelModel::refresh keeps the selection on its item (not its row number) when a sort or edit moves it; test a_refresh_keeps_the_selection_on_the_same_item_when_the_sort_moves_it. The scroll offset was already kept (models refresh in place). Tester-only report, original jump not reproduced; unverified in the running app.
+Also: panel_select test paste_create... now expects no redo after undoing a creation (H10 behaviour).

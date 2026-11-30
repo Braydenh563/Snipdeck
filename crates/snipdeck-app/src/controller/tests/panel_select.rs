@@ -486,13 +486,16 @@ fn paste_create_adds_to_the_shown_list_with_undo_and_edit() {
     let id = view.rows[0].id;
     assert_eq!(w.ctl.toast_edit(), [Effect::EditItem(id)]);
 
-    // Undo takes the item back to the Trash and leaves no step behind.
+    // Undo removes the item outright (not into the Trash) and leaves no step behind, undo or redo.
     let mut w = pasting("a fresh note");
     w.ctl.paste_create(Origin::Panel);
     w.ctl.toast_action();
     assert_eq!(w.ctl.view().rows.len(), 4);
     assert!(w.ctl.history_view().undo.is_none(), "exactly one step");
-    assert!(w.ctl.history_view().redo.is_some());
+    assert!(
+        w.ctl.history_view().redo.is_none(),
+        "an undone creation is gone, not redoable"
+    );
 }
 
 #[test]
