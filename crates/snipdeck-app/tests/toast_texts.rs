@@ -171,10 +171,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::StackRunning => 140,
         ToastMessage::FormClosed => 141,
         ToastMessage::NameTooLong { .. } => 142,
+        ToastMessage::StillPasting => 143,
     }
 }
 
-const VARIANTS: usize = 143;
+const VARIANTS: usize = 144;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -218,6 +219,7 @@ fn samples() -> Vec<ToastMessage> {
         M::NothingToPasteNext,
         M::StackRunning,
         M::FormClosed,
+        M::StillPasting,
         M::PasteNextFinished,
         M::HotkeyInUse {
             chord: s("Ctrl+Alt+Space"),

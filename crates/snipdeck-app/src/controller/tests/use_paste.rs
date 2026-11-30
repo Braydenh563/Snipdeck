@@ -1807,7 +1807,7 @@ fn a_use_while_a_stuck_paste_waits_is_turned_away_without_freezing() {
         .slept
         .iter()
         .sum::<std::time::Duration>()
-        - before;
+        .saturating_sub(before);
     assert!(slept <= NEXT_USE_WAIT, "slept {slept:?}");
     assert_eq!(
         w.ctl.view().toast.expect("toast").message,
