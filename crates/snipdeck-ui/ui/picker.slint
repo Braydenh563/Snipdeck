@@ -84,7 +84,7 @@ component Hint inherits HorizontalLayout {
 }
 
 export component PickerWindow inherits Window {
-    title: @tr("Snipdeck: search snippets");
+    title: @tr("Snipdeck: search items");
     no-frame: true;
     always-on-top: true;
     background: Theme.bg-overlay;
@@ -167,7 +167,7 @@ export component PickerWindow inherits Window {
     in property <bool> detail-open: false;
     in property <string> detail-text;
     in property <bool> detail-hidden: false;
-    // The empty state's "Open Snipdeck": close the Picker and show the Panel, where snippets are made.
+    // The empty state's "Open Panel" (the tray's name for it): close the Picker and show the Panel, where items are made.
     callback open-requested();
     // "Paste as" opens for colour row `index`: the host fills `colour-choices` before this returns.
     callback colour-choices-requested(int);
@@ -667,7 +667,7 @@ export component PickerWindow inherits Window {
                         list-name: row.board-name != "" ? row.board-name + " \u{b7} " + row.list-name : row.list-name;
                         list-color: row.list-color;
                         selected: i == root.sel;
-                        masked-hint: @tr("Hidden. Hold Space to reveal.");
+                        masked-hint: root.query != "" ? @tr("Hidden. Clear the search, then hold Space to reveal.") : @tr("Hidden. Hold Space to reveal.");
                         revealed: i == root.revealed-index;
                         pulling: i == root.used-index;
                         keyboard-focusable: false;
@@ -727,7 +727,7 @@ export component PickerWindow inherits Window {
                     // or go where snippets are made.
                     action-text: root.searching
                         ? (root.scope == PickerScope.all ? "" : @tr("Search all boards"))
-                        : @tr("Open Snipdeck");
+                        : @tr("Open Panel");
                     action => {
                         if (root.searching) {
                             root.pick-scope(PickerScope.all);

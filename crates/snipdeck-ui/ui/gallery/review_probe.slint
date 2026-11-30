@@ -68,3 +68,23 @@ export component StandInProbe inherits Window {
         preview: "plain words";
     }
 }
+
+// High-contrast keyboard marks, for tests/review_fixes_pixels.rs (audit 3 M17, M18): a selected sidebar row that
+// has the focus ring, and a Panel card that is the cursor row but not selected.
+export component HcMarksProbe inherits Window {
+    width: 360px;
+    height: 160px;
+    background: Theme.bg-app;
+
+    SidebarItem { x: 16px; y: 16px; width: 200px; kind: SidebarItemKind.board; label: "Work"; selected: true; show-focus: true; }
+    ItemCard {
+        x: 16px;
+        y: 80px;
+        width: 320px;
+        height: self.preferred-height;
+        variant: ItemCardVariant.compact;
+        kind: ItemKind.text;
+        title: "Greeting";
+        cursor: true;
+    }
+}

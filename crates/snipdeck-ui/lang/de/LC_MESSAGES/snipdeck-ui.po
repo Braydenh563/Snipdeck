@@ -49,11 +49,11 @@ msgstr "Ein PNG-Bild. Snipdeck behält eine eigene Kopie."
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A pinned Panel stays, and a docked one tucks back into its tab after a paste."
 msgstr "Ein Panel, das ein Tastenkürzel oder das Tray-Symbol angezeigt hat, wird nach dem Einfügen oder Kopieren ausgeblendet. Ein angeheftetes Panel bleibt sichtbar, ein angedocktes zieht sich nach dem Einfügen zu seinem Reiter zurück."
 
-msgid "A board is a set of lists, one for each part of your work. A list holds your snippets."
+msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Ein Board ist eine Gruppe von Listen, je eine für einen Teil deiner Arbeit. Eine Liste enthält deine Textbausteine."
 
-msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies."
-msgstr "Ein Klick auf einen Textbaustein im Panel fügt ihn in die zuvor genutzte App ein oder kopiert ihn, wenn es keine gibt. Mit Doppelklick wählt ein Klick nur aus und zwei Klicks verwenden ihn. Mit „nur einfügen“ wählt ein Klick ohne App zum Einfügen nur aus. Shift+Klick kopiert immer."
+msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies. In Recent, a click uses the copy and a double click saves it as an item."
+msgstr "Ein Klick auf einen Textbaustein im Panel fügt ihn in die zuvor genutzte App ein oder kopiert ihn, wenn es keine gibt. Mit Doppelklick wählt ein Klick nur aus und zwei Klicks verwenden ihn. Mit „nur einfügen“ wählt ein Klick ohne App zum Einfügen nur aus. Shift+Klick kopiert immer. In „Zuletzt verwendet“ nutzt ein Klick die Kopie, und ein Doppelklick speichert sie als Textbaustein."
 
 msgid "A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several."
 msgstr "Ein Klick wählt einen Textbaustein aus, ein Doppelklick verwendet ihn. Mit Einzelklick verwenden Sie ihn mit einem Klick. Shift+Klick und Ctrl+Klick wählen weiterhin mehrere aus."
@@ -106,10 +106,10 @@ msgstr "Ein kleines Fenster, das du überallhin ziehen kannst."
 msgid "A smiley tab next to Recent with emoji, kaomoji and icons to paste. Turn it off to hide the tab and its Ctrl+K command."
 msgstr "Ein Smiley-Tab neben „Zuletzt verwendet“ mit Emoji, Kaomoji und Symbolen zum Einfügen. Ausschalten blendet den Tab und seinen Ctrl+K-Befehl aus."
 
-msgid "A stack is running. End it before you mark more snippets."
-msgstr "Ein Stapel läuft. Beende ihn, bevor du weitere Snippets markierst."
+msgid "A stack is running. End it before you mark more items."
+msgstr "Ein Stapel läuft. Beende ihn, bevor du weitere Textbausteine markierst."
 
-msgid "A strip of your snippets beside the app you are working in. Click one to paste it there."
+msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "Eine Leiste mit deinen Textbausteinen neben der App, in der du arbeitest. Ein Klick fügt den Baustein dort ein."
 
 msgid "A sum of numbers and number names, with 2 decimals"
@@ -208,7 +208,7 @@ msgstr "Zum Einfügestapel hinzufügen"
 msgid "Add to “{}”"
 msgstr "Zu „{}“ hinzufügen"
 
-msgid "Add {} or {} to a snippet."
+msgid "Add {} or {} to an item."
 msgstr "Füge {} oder {} zu einem Textbaustein hinzu."
 
 msgid "Add, rename, nest, merge or delete tags. Renaming to a name another tag has offers to merge the two. Deleting a tag removes it from its items; the items stay, and the tags nested under it move up a level."
@@ -370,7 +370,7 @@ msgstr "Lässt dich eine der Optionen auswählen"
 msgid "At least {} characters. A few unrelated words make a good password."
 msgstr "Mindestens {} Zeichen. Ein paar unzusammenhängende Wörter ergeben ein gutes Passwort."
 
-msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
+msgid "At most {} different answers, {} date offsets and {} levels of nested items."
 msgstr "Höchstens {} verschiedene Antworten, {} Datumsverschiebungen und {} Ebenen verschachtelter Textbausteine."
 
 msgid "At the mouse"
@@ -471,7 +471,7 @@ msgstr "Textbausteine aus einer Snipdeck-Datei oder einem anderen Zwischenablage
 msgid "Bring up the panel, open the picker, save the clipboard or paste the next item from any app."
 msgstr "Das Panel einblenden, den Picker öffnen, die Zwischenablage speichern oder den nächsten Textbaustein einfügen, aus jeder App."
 
-msgid "Bring your snippets"
+msgid "Bring your items"
 msgstr "Eigene Textbausteine mitbringen"
 
 msgid "Brings the Panel up beside the app you are working in."
@@ -659,9 +659,6 @@ msgstr "Zeit bis zum Leeren der Zwischenablage"
 
 msgid "Close"
 msgstr "Schließen"
-
-msgid "Close Panel when I click away"
-msgstr "Panel schließen, wenn ich woanders klicke"
 
 msgid "Close panel"
 msgstr "Panel schließen"
@@ -1053,6 +1050,9 @@ msgstr "Ausschneiden"
 msgid "Daily"
 msgstr "Täglich"
 
+msgid "Daily backup of {}, {}"
+msgstr "Tägliche Sicherung vom {}, {}"
+
 msgid "Daily backups to keep"
 msgstr "Tägliche Backups, die behalten werden"
 
@@ -1365,17 +1365,17 @@ msgstr "Alles im Papierkorb wird endgültig gelöscht. Dies kann nicht rückgän
 msgid "Everything in your library goes: boards, lists, items, images, drafts and backups. Export first if you want a copy. Your settings stay. Deleted files may still be recoverable with disk tools unless your disk is encrypted."
 msgstr "Alles in deiner Bibliothek wird gelöscht: Boards, Listen, Textbausteine, Bilder, Entwürfe und Sicherungen. Exportiere vorher, wenn du eine Kopie möchtest. Deine Einstellungen bleiben. Gelöschte Dateien lassen sich mit Datenträgerwerkzeugen unter Umständen wiederherstellen, wenn der Datenträger nicht verschlüsselt ist."
 
-msgid "Everything lives in your library. You can add a first snippet in a minute:"
+msgid "Everything lives in your library. You can add a first item in a minute:"
 msgstr "Alles liegt in deiner Bibliothek. Einen ersten Textbaustein legst du in einer Minute an:"
 
 msgid "Examples"
 msgstr "Beispiele"
 
-msgid "Expand abbreviations as I type"
-msgstr "Kürzel beim Tippen erweitern"
-
 msgid "Expand sidebar (Ctrl+B)"
 msgstr "Seitenleiste ausklappen (Ctrl+B)"
+
+msgid "Expand triggers as I type"
+msgstr "Kürzel beim Tippen erweitern"
 
 msgid "Export as text"
 msgstr "Als Text exportieren"
@@ -1437,8 +1437,8 @@ msgstr "Alles durch Tippen finden"
 msgid "First word"
 msgstr "Erstes Wort"
 
-msgid "First {} matches in {}"
-msgstr "Erste {} Treffer in {}"
+msgid "First {} matches in all boards"
+msgstr "Erste {} Treffer in allen Boards"
 
 msgid "Fit"
 msgstr "Einpassen"
@@ -1611,6 +1611,9 @@ msgstr "Hilfe: {}"
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "In Listen verborgen, bis du die Leertaste gedrückt hältst, nicht in „Zuletzt verwendet“ aufbewahrt und kurz nach dem Kopieren aus der Zwischenablage gelöscht (die Zeit steht in den Einstellungen)."
 
+msgid "Hidden. Clear the search, then hold Space to reveal."
+msgstr "Verborgen. Leere die Suche und halte dann die Leertaste gedrückt, um es anzuzeigen."
+
 msgid "Hidden. Hold Space to reveal."
 msgstr "Verborgen. Halte die Leertaste gedrückt, um es anzuzeigen."
 
@@ -1626,8 +1629,8 @@ msgstr "Passwort verbergen"
 msgid "Hide the Panel"
 msgstr "Panel ausblenden"
 
-msgid "Hide the Panel when it loses focus"
-msgstr "Panel ausblenden, wenn es den Fokus verliert"
+msgid "Hide the Panel when I click away"
+msgstr "Panel ausblenden, wenn ich woanders klicke"
 
 msgid "History is paused"
 msgstr "Verlauf ist pausiert"
@@ -1716,8 +1719,8 @@ msgstr "Importieren aus: {}"
 msgid "Import into your library, see a preview first"
 msgstr "In deine Bibliothek importieren, vorher Vorschau ansehen"
 
-msgid "Import snippets"
-msgstr "Snippets importieren"
+msgid "Import items"
+msgstr "Textbausteine importieren"
 
 msgid "Imported {} item"
 msgid_plural "Imported {} items"
@@ -1808,6 +1811,9 @@ msgstr "Kaomoji"
 
 msgid "Keep Panel open"
 msgstr "Panel offen halten"
+
+msgid "Keep Panel open: off"
+msgstr "Panel offen halten: aus"
 
 msgid "Keep Panel open: on"
 msgstr "Panel offen halten: an"
@@ -2045,6 +2051,9 @@ msgstr "Schlagwörter verwalten…"
 msgid "Manual"
 msgstr "Manuell"
 
+msgid "Manual backup of {}, {}"
+msgstr "Manuelle Sicherung vom {}, {}"
+
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "Markiere einen Textbaustein als vertraulich, um ihn bis zum Einblenden zu verbergen."
 
@@ -2107,6 +2116,9 @@ msgstr "Festbreitenschrift"
 
 msgid "Monthly"
 msgstr "Monatlich"
+
+msgid "Monthly backup of {}, {}"
+msgstr "Monatliche Sicherung vom {}, {}"
 
 msgid "More"
 msgstr "Mehr"
@@ -2355,6 +2367,9 @@ msgstr "Kein Symbol im Infobereich; beim Schließen des Panels wird Snipdeck bee
 msgid "No item in this view carries the chosen colour label."
 msgstr "Kein Textbaustein in dieser Ansicht trägt die gewählte Farbmarkierung."
 
+msgid "No item in this view matches what the Filter menu asks for."
+msgstr "Kein Textbaustein in dieser Ansicht passt zu den Vorgaben im Menü „Filtern“."
+
 msgid "No item is marked sensitive."
 msgstr "Kein Textbaustein ist als vertraulich markiert."
 
@@ -2378,9 +2393,6 @@ msgstr "Keine Treffer"
 
 msgid "No matches in all boards"
 msgstr "Keine Treffer in allen Boards"
-
-msgid "No matches in {}"
-msgstr "Keine Treffer in {}"
 
 msgid "No messages yet."
 msgstr "Noch keine Meldungen."
@@ -2456,6 +2468,9 @@ msgstr "Nichts hat dieses Label"
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
 msgstr "Ohne dein Ja wird nichts gespeichert, und du kannst das jederzeit in den Einstellungen ändern. „Zuletzt verwendet“ speichert den Text, den du kopierst, nur auf diesem Computer, für die letzten {} Kopien oder {} Tage, je nachdem, was zuerst eintritt. Passwörter aus Passwortmanagern und vertrauliche Textbausteine werden nie gespeichert."
+
+msgid "Nothing matches the filter"
+msgstr "Nichts passt zum Filter"
 
 msgid "Nothing matches “{}”."
 msgstr "Nichts passt zu „{}“."
@@ -2567,9 +2582,6 @@ msgstr "Auswahl öffnen"
 
 msgid "Open Settings"
 msgstr "Einstellungen öffnen"
-
-msgid "Open Snipdeck"
-msgstr "Snipdeck öffnen"
 
 msgid "Open Snipdeck Panel"
 msgstr "Snipdeck-Panel öffnen"
@@ -2715,9 +2727,6 @@ msgstr "Bild auf oder Bild ab"
 msgid "Panel"
 msgstr "Panel"
 
-msgid "Panel closes when you click away"
-msgstr "Das Panel schließt sich bei einem Klick daneben"
-
 msgid "Panel docked to the bottom edge"
 msgstr "Panel am unteren Rand angedockt"
 
@@ -2741,9 +2750,6 @@ msgstr "Panel-Menü"
 
 msgid "Panel opens"
 msgstr "Panel öffnet sich"
-
-msgid "Panel stays open"
-msgstr "Das Panel bleibt offen"
 
 msgid "Panel width"
 msgstr "Panelbreite"
@@ -2955,20 +2961,20 @@ msgstr "Textbaustein anheften oder lösen"
 msgid "Pin selected item"
 msgstr "Ausgewählten Textbaustein anheften"
 
+msgid "Pin the items you use most to keep them one click away."
+msgstr "Hefte die Textbausteine an, die du am häufigsten nutzt, damit sie mit einem Klick erreichbar sind."
+
 msgid "Pin the items you use most; they stay at the top of the Panel."
 msgstr "Hefte die am meisten genutzten Textbausteine an; sie bleiben oben im Panel."
-
-msgid "Pin the snippets you use most to keep them one click away."
-msgstr "Hefte die Textbausteine an, die du am häufigsten nutzt, damit sie mit einem Klick erreichbar sind."
 
 msgid "Pinned"
 msgstr "Angeheftet"
 
+msgid "Pinned item. Press to paste."
+msgstr "Angehefteter Textbaustein. Drücken zum Einfügen."
+
 msgid "Pinned items"
 msgstr "Angeheftete Textbausteine"
-
-msgid "Pinned snippet. Press to paste."
-msgstr "Angeheftetes Snippet. Drücken zum Einfügen."
 
 msgid "Placeholders"
 msgstr "Platzhalter"
@@ -3708,8 +3714,8 @@ msgstr "Snipdeck speichert einmal täglich eine Kopie deiner Bibliothek und beh�
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck wartet im Infobereich, damit die Tastenkürzel nach der Anmeldung funktionieren."
 
-msgid "Snipdeck: search snippets"
-msgstr "Snipdeck: Snippets suchen"
+msgid "Snipdeck: search items"
+msgstr "Snipdeck: Textbausteine suchen"
 
 msgid "Snippets"
 msgstr "Textbausteine"
@@ -3720,17 +3726,14 @@ msgstr "Einige Dateien wurden ausgelassen: Zusammen sind sie größer als 64 MB"
 msgid "Sort by"
 msgstr "Sortieren nach"
 
-msgid "Sort by: Manual"
-msgstr "Sortieren nach: Manuell"
+msgid "Sort by manual order"
+msgstr "Manuell sortieren"
 
-msgid "Sort by: Most used"
-msgstr "Sortieren nach: Am häufigsten verwendet"
+msgid "Sort by most used"
+msgstr "Nach Häufigkeit sortieren"
 
-msgid "Sort by: Recently used"
-msgstr "Sortieren nach: Zuletzt verwendet"
-
-msgid "Sort by: {}"
-msgstr "Sortieren nach: {}"
+msgid "Sort by recently used"
+msgstr "Nach letzter Verwendung sortieren"
 
 msgid "Sort items by"
 msgstr "Textbausteine sortieren nach"
@@ -3765,8 +3768,8 @@ msgstr "Mit {} starten"
 msgid "Start stack"
 msgstr "Stapel starten"
 
-msgid "Start typing in the Panel or Main to filter every list at once."
-msgstr "Tippe im Panel oder Hauptfenster los, um alle Listen auf einmal zu filtern."
+msgid "Start typing in the Panel or the Main window to filter every list at once."
+msgstr "Tippe im Panel oder im Hauptfenster los, um alle Listen auf einmal zu filtern."
 
 msgid "Start with Windows"
 msgstr "Mit Windows starten"
@@ -3840,13 +3843,13 @@ msgstr "Tabs legen jede Liste des Boards in eine Zeile unter der Kopfzeile. „M
 msgid "Tag"
 msgstr "Schlagwort"
 
-msgid "Tag a snippet to find it from any list. Manage tags in the Main window."
-msgstr "Versieh einen Textbaustein mit einem Tag, um ihn aus jeder Liste zu finden. Tags verwaltest du im Hauptfenster."
-
 msgid "Tag added to {} item"
 msgid_plural "Tag added to {} items"
 msgstr[0] "Tag zu {} Textbaustein hinzugefügt"
 msgstr[1] "Tag zu {} Textbausteinen hinzugefügt"
+
+msgid "Tag an item to find it from any list. Manage tags in the Main window."
+msgstr "Versieh einen Textbaustein mit einem Tag, um ihn aus jeder Liste zu finden. Tags verwaltest du im Hauptfenster."
 
 msgid "Tag an item to see it here."
 msgstr "Versieh einen Textbaustein mit einem Schlagwort, um ihn hier zu sehen."
@@ -4039,6 +4042,9 @@ msgstr "Der Schlüssel öffnet die verschlüsselten Textbausteine in früher ges
 msgid "The last board cannot be deleted"
 msgstr "Das letzte Board kann nicht gelöscht werden"
 
+msgid "The last paste has not finished. Try again in a moment."
+msgstr "Das letzte Einfügen ist noch nicht fertig. Versuch es gleich noch einmal."
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "Die Bibliothek konnte nicht entsperrt oder geändert werden. Nichts wurde geändert."
 
@@ -4083,7 +4089,7 @@ msgstr "Das Tastenkürzel steht jeweils daneben."
 msgid "The taskbar is on that edge. Pick another edge, or move the taskbar."
 msgstr "An diesem Rand liegt die Taskleiste. Wähle einen anderen Rand oder verschiebe die Taskleiste."
 
-msgid "The text of another snippet"
+msgid "The text of another item"
 msgstr "Der Text eines anderen Textbausteins"
 
 msgid "The text selected in the app you paste into"
@@ -4327,8 +4333,8 @@ msgstr "Typ"
 msgid "Type a command"
 msgstr "Befehl eingeben"
 
-msgid "Type a short code, get an item"
-msgstr "Kurzes Kürzel tippen, Textbaustein erhalten"
+msgid "Type a trigger, get an item"
+msgstr "Kürzel tippen, Textbaustein erhalten"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "Tippe das in einer beliebigen App, um den Textbaustein einzufügen. Aktiviere es in den Einstellungen unter Tippen."
@@ -4519,6 +4525,9 @@ msgstr "Wöchentlich"
 msgid "Weekly and monthly copies are kept as well."
 msgstr "Wöchentliche und monatliche Kopien werden zusätzlich behalten."
 
+msgid "Weekly backup of {}, {}"
+msgstr "Wöchentliche Sicherung vom {}, {}"
+
 msgid "Welcome to Snipdeck"
 msgstr "Willkommen bei Snipdeck"
 
@@ -4675,7 +4684,7 @@ msgstr "Deine Windows-Hello-PIN, dein Gesicht oder dein Fingerabdruck hat sich g
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "Deine aktuelle Bibliothek wird beiseitegelegt, nicht gelöscht. Nach diesem Backup hinzugefügte Textbausteine werden wiederhergestellt, soweit sie lesbar sind."
 
-msgid "Your first snippet"
+msgid "Your first item"
 msgstr "Dein erster Textbaustein"
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
@@ -4936,13 +4945,16 @@ msgstr "Tastenkürzel Tasten Spickzettel Belegungen Akkorde"
 msgid "https://example.com"
 msgstr "https://example.com"
 
-msgid "in the snippet {}: {}"
+msgid "in the item {}: {}"
 msgstr "im Textbaustein {}: {}"
 
 msgid "in {n} list"
 msgid_plural "in {n} lists"
 msgstr[0] "in {n} Liste"
 msgstr[1] "in {n} Listen"
+
+msgid "items can be nested {} deep and used {} times in one template"
+msgstr "Textbausteine lassen sich bis zu {} Ebenen tief verschachteln und {}-mal in einer Vorlage verwenden"
 
 msgid "keep open pin always on top stay hide blur"
 msgstr "offen halten anheften immer im vordergrund bleiben ausblenden fokus"
@@ -4968,7 +4980,7 @@ msgstr "erstellen neu Ordner zusammen Abschnitt sammeln"
 msgid "min"
 msgstr "Min."
 
-msgid "more than one snippet is titled {}; rename one"
+msgid "more than one item is titled {}; rename one"
 msgstr "mehr als ein Textbaustein heißt {}; benenne einen um"
 
 msgid "move"
@@ -4992,7 +5004,7 @@ msgstr "verschachteln unter in Kind Unter Untergruppe Einzug Eltern verschieben 
 msgid "never paste excluded apps"
 msgstr "nie einfügen ausgeschlossene Programme"
 
-msgid "no snippet is titled {}"
+msgid "no item is titled {}"
 msgstr "kein Textbaustein heißt {}"
 
 msgid "notepad.exe"
@@ -5093,9 +5105,6 @@ msgstr "snake_case"
 msgid "snip snipping capture screen picture image"
 msgstr "ausschnitt snipping aufnahme bildschirm bild screenshot"
 
-msgid "snippets can be nested {} deep and used {} times in one template"
-msgstr "Textbausteine lassen sich bis zu {} Ebenen tief verschachteln und {}-mal in einer Vorlage verwenden"
-
 msgid "stack queue sequence following paste"
 msgstr "stapel warteschlange reihenfolge nächster einfügen"
 
@@ -5120,7 +5129,7 @@ msgstr "die Abfrage braucht einen Namen, z. B. {}"
 msgid "to insert"
 msgstr "einfügen"
 
-msgid "trigger triggers text expansion autocomplete shortcode"
+msgid "trigger triggers text expansion autocomplete shortcode abbreviation"
 msgstr "Kürzel Textbaustein Erweiterung Autovervollständigen Abkürzung"
 
 msgid "tutorial intro onboarding basics learn"
@@ -5182,11 +5191,6 @@ msgid_plural "{n} matches"
 msgstr[0] "{n} Treffer"
 msgstr[1] "{n} Treffer"
 
-msgid "{n} match in {}"
-msgid_plural "{n} matches in {}"
-msgstr[0] "{n} Treffer in {}"
-msgstr[1] "{n} Treffer in {}"
-
 msgid "{n} time"
 msgid_plural "{n} times"
 msgstr[0] "{n} Mal"
@@ -5214,9 +5218,6 @@ msgstr[1] "{} sind bereits in deiner Bibliothek, übersprungen"
 
 msgid "{} and {} more"
 msgstr "{} und {} weitere"
-
-msgid "{} backup of {}, {}"
-msgstr "{} Backup vom {}, {}"
 
 msgid "{} byte"
 msgid_plural "{} bytes"
@@ -5537,6 +5538,34 @@ msgstr "“y” für Jahre"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, kein exakter Farbname. Nichts kopiert. Klicken Sie auf die Zeile „Name“, um zu {} zu wechseln."
+
+msgctxt "key"
+msgid "Down"
+msgstr "Unten"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Esc"
+msgstr "Esc"
+
+msgctxt "key"
+msgid "Left"
+msgstr "Links"
+
+msgctxt "key"
+msgid "Right"
+msgstr "Rechts"
+
+msgctxt "key"
+msgid "Space"
+msgstr "Leertaste"
+
+msgctxt "key"
+msgid "Up"
+msgstr "Oben"
 
 msgctxt "shortcut row"
 msgid "Hello"

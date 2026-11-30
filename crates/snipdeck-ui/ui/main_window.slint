@@ -129,6 +129,8 @@ component ToolbarButton inherits Rectangle {
     in property <string> label;
     // The spoken name, and the tooltip text of the icon-only form.
     in property <string> tooltip;
+    // What the button currently shows, spoken after its name (the Sort button's order).
+    in property <string> value;
     in property <image> icon;
     in property <bool> caret: false;
     in property <[string]> keys;
@@ -151,6 +153,7 @@ component ToolbarButton inherits Rectangle {
     forward-focus: scope;
     accessible-role: button;
     accessible-label: root.tooltip;
+    accessible-value: root.value;
     // A button with a caret opens a menu, and `active` is then "the menu is open".
     accessible-expandable: root.caret;
     accessible-expanded: root.caret && root.active;
@@ -963,11 +966,12 @@ export component MainWindow inherits Window {
     // Where the keys go back to when a menu, chooser or confirmation closes: the sidebar when it was opened there.
     property <bool> nav-origin: false;
     // The toolbar or footer button that opened the menu that is closing (0 none, 1 Help, 2 View, 3 Sort): the focus
-    // goes back to it, not to the list (MAIN-56, WCAG 2.4.3). The counters ask the button to take the focus.
+    // goes back to it, not to the list (MAIN-56, WCAG 2.4.3). 1 Help, 2 View, 3 Sort, 4 Filter. The counters ask the button to take the focus.
     property <int> menu-origin: 0;
     property <int> help-focus: 0;
     property <int> view-focus: 0;
     property <int> sort-focus: 0;
+    property <int> filter-focus: 0;
     function restore-focus() {
         let origin = root.menu-origin;
         root.menu-origin = 0;
@@ -977,6 +981,8 @@ export component MainWindow inherits Window {
             root.view-focus += 1;
         } else if (origin == 3) {
             root.sort-focus += 1;
+        } else if (origin == 4) {
+            root.filter-focus += 1;
         } else if (root.nav-origin) {
             nav-scope.focus();
         } else {
@@ -1166,6 +1172,8 @@ export component MainWindow inherits Window {
         let line = root.tile ? floor(root.cur / root.cols) : root.cur;
         return min(max(top + content-y + line * row-h, top), top + max(0px, h - row-h)) + row-h / 2;
     }
+    // The Menu key in Recent: the Recent pane answers with the cursor row's place (audit 3 main 9).
+    property <int> recent-menu-key: 0;
     function cursor-menu-x() -> length {
         return root.tile ? grid.absolute-position.x + mod(root.cur, root.cols) * (grid.width / root.cols) + root.pad
             : root.sidebar-w + root.pad * 2;
@@ -1213,6 +1221,7 @@ export component MainWindow inherits Window {
     function open-filter-menu(x: length, y: length, h: length) {
         root.close-menus();
         root.nav-origin = false;
+        root.menu-origin = 4;
         root.filter-menu-x = x;
         root.filter-menu-y = y;
         root.trigger-h = h;
@@ -1740,7 +1749,7 @@ export component MainWindow inherits Window {
                                     }
                                     if (event.text == Key.Menu || (event.modifiers.shift && event.text == Key.F10)) {
                                         if (root.nav-cursor >= 3) {
-                                            root.open-nav-menu(root.nav-cursor, root.view-w, root.bar-h + Space.s8);
+                                            root.open-nav-menu(root.nav-cursor, root.view-w, nav-flick.absolute-position.y + nav-flick.content-y + root.nav-row-top(root.nav-cursor) + root.nav-row-h / 2);
                                         }
                                         return accept;
                                     }
@@ -2328,6 +2337,7 @@ export component MainWindow inherits Window {
                             tooltip: @tr("Filter the items");
                             caret: true;
                             active: root.filter-menu-open || root.filter-count() > 0;
+                            focus-request: root.filter-focus;
                             y: (parent.height - self.height) / 2;
                             clicked => { root.open-filter-menu(self.absolute-position.x, self.absolute-position.y, self.height); }
                         }
@@ -2336,8 +2346,10 @@ export component MainWindow inherits Window {
                             h: root.ctl-h;
                             compact: root.heading-compact;
                             icon: Icons.rows;
-                            label: @tr("Sort by: {}", root.sort-name(root.list-sort));
-                            tooltip: @tr("Sort by: {}", root.sort-name(root.list-sort));
+                            // The control is named "Sort by" (DESIGN.md Names); the label shows the order in use.
+                            label: root.sort-name(root.list-sort);
+                            tooltip: @tr("Sort by");
+                            value: root.sort-name(root.list-sort);
                             caret: true;
                             active: root.sort-menu-open;
                             focus-request: root.sort-focus;
@@ -2513,7 +2525,7 @@ export component MainWindow inherits Window {
                                     return accept;
                                 }
                                 if (event.text == Key.Menu || (shift && event.text == Key.F10)) {
-                                    root.open-recent-menu(root.rcur, root.sidebar-w + root.pad * 2, root.bar-h * 2 + Space.s8);
+                                    root.recent-menu-key += 1;
                                     return accept;
                                 }
                                 if (event.text == Key.RightArrow) {
@@ -2766,6 +2778,8 @@ export component MainWindow inherits Window {
                                         }
 
                                         card := MainCard {
+                                            // Each single click already uses the item in "Single click uses it" (recent 6).
+                                            double-click-uses: !root.click-uses || root.in-trash;
                                             visible: !row.is-header;
                                             x: root.ring + row.depth * Space.s3;
                                             y: root.ring;
@@ -2939,6 +2953,8 @@ export component MainWindow inherits Window {
                                         allow-move: !root.in-trash;
                                         data: root.row-payload(root.tile-index(r, c));
                                     tile-card := MainCard {
+                                        // Each single click already uses the item in "Single click uses it" (recent 6).
+                                        double-click-uses: !root.click-uses || root.in-trash;
                                         width: parent.width;
                                         height: parent.height;
                                         variant: ItemCardVariant.tile;
@@ -3055,6 +3071,14 @@ export component MainWindow inherits Window {
                         }
                         Rectangle {
                             vertical-stretch: 1;
+                            // As cursor-menu-y does for the item list: the row's top from the average row height, kept in the list.
+                            property <int> menu-key: root.recent-menu-key;
+                            changed menu-key => {
+                                let row-h = max(Space.hit, rlist.content-height / max(1, root.recent-rows.length));
+                                let top = rlist.absolute-position.y;
+                                let y = min(max(top + rlist.content-y + root.rcur * row-h, top), top + max(0px, rlist.height - row-h)) + row-h / 2;
+                                root.open-recent-menu(root.rcur, root.sidebar-w + root.pad * 2, y);
+                            }
                             // The overlay bar below sits on the right edge; the rows stop a list-pad short of it, as the item list does.
                             rlist := ListView {
                                 width: parent.width - root.list-pad - 2 * root.ring;
@@ -3137,6 +3161,7 @@ export component MainWindow inherits Window {
                             : root.section == MainSection.recent || root.in-trash || root.section == MainSection.tag ? EmptyStateKind.inbox
                             : EmptyStateKind.list;
                         heading: root.searching ? @tr("No matches")
+                            : root.filter-chips.length > 0 ? @tr("Nothing matches the filter")
                             : root.label-filter >= 0 ? @tr("Nothing has this label")
                             : root.section == MainSection.all ? @tr("No items yet")
                             : root.section == MainSection.pinned ? @tr("Nothing pinned")
@@ -3145,23 +3170,24 @@ export component MainWindow inherits Window {
                             : root.section == MainSection.list ? @tr("This list is empty")
                             : @tr("No items with this tag");
                         body: root.searching ? @tr("Nothing matches “{}”.", root.query)
+                            : root.filter-chips.length > 0 ? @tr("No item in this view matches what the Filter menu asks for.")
                             : root.label-filter >= 0 ? @tr("No item in this view carries the chosen colour label.")
                             : root.section == MainSection.all ? @tr("Save what you paste often.")
-                            : root.section == MainSection.pinned ? @tr("Pin the snippets you use most to keep them one click away.")
+                            : root.section == MainSection.pinned ? @tr("Pin the items you use most to keep them one click away.")
                             : root.section == MainSection.recent ? (root.recent-locked ? @tr("Unlock your library to see Recent. Nothing is collected while it is locked.") : root.recent-on ? @tr("Text you copy appears here, newest first, until you clear it or it is older than {} days.", root.recent-days) : @tr("Turn on “Keep what you copy in Recent” in Settings."))
                             : root.in-trash ? @tr("Deleted items stay here for {} days before they are removed.", root.trash-days)
                             : root.section == MainSection.list ? @tr("Add an item, or move items here from another list.")
                             : @tr("Tag an item to see it here.");
-                        hint-keys: !root.searching && root.label-filter < 0 && (root.section == MainSection.all || root.section == MainSection.list) ? ["Ctrl", "N"] : [];
+                        hint-keys: !root.searching && root.filter-count() == 0 && (root.section == MainSection.all || root.section == MainSection.list) ? ["Ctrl", "N"] : [];
                         hint-label: @tr("Control N");
                         action-text: root.searching ? @tr("Clear search")
-                            : root.label-filter >= 0 ? @tr("Clear filter")
+                            : root.filter-count() > 0 ? @tr("Clear filter")
                             : root.section == MainSection.all || root.section == MainSection.list ? @tr("New item")
                             : root.section == MainSection.recent && root.recent-locked ? @tr("Unlock")
                             : root.section == MainSection.recent && !root.recent-on ? @tr("Open Settings") : "";
-                        action-add: !root.searching && root.label-filter < 0 && (root.section == MainSection.all || root.section == MainSection.list);
-                        secondary-text: !root.searching && root.label-filter < 0 && root.section == MainSection.all ? @tr("Save from clipboard") : "";
-                        tertiary-text: !root.searching && root.label-filter < 0 && root.section == MainSection.all ? @tr("Import…") : "";
+                        action-add: !root.searching && root.filter-count() == 0 && (root.section == MainSection.all || root.section == MainSection.list);
+                        secondary-text: !root.searching && root.filter-count() == 0 && root.section == MainSection.all ? @tr("Save from clipboard") : "";
+                        tertiary-text: !root.searching && root.filter-count() == 0 && root.section == MainSection.all ? @tr("Import…") : "";
                         secondary => { root.add-from-clipboard(); }
                         tertiary => { root.import-requested(); }
                         action => {
@@ -3170,8 +3196,13 @@ export component MainWindow inherits Window {
                                 root.query = "";
                                 root.query-changed("");
                                 root.focus-search();
-                            } else if (root.label-filter >= 0) {
-                                root.label-filter-requested(-1);
+                            } else if (root.filter-count() > 0) {
+                                if (root.filter-chips.length > 0) {
+                                    root.filter-cleared();
+                                }
+                                if (root.label-filter >= 0) {
+                                    root.label-filter-requested(-1);
+                                }
                             } else if (root.section == MainSection.all) {
                                 root.new-item-requested();
                             } else if (root.section == MainSection.recent && root.recent-locked) {
@@ -3406,20 +3437,23 @@ export component MainWindow inherits Window {
     // The items the list holds: a group header is no item, and its folded members still are (the host sets `list-total`).
     property <int> item-total: root.list-total >= 0 ? root.list-total : root.rows.length;
     // The bulk bar already says how many are selected; the line shows the count of items and announces the selection.
-    // While searching it counts the matches and names the board they were found in.
+    // While searching it counts the matches; a search covers every board, as the Panel says (MAIN-1).
     property <string> status-text: root.searching
-        ? (root.rows.length == 0 ? @tr("No matches in {}", root.board-name)
-            : root.search-capped ? @tr("First {} matches in {}", root.rows.length, root.board-name)
-            : @tr("{n} match in {}" | "{n} matches in {}" % root.rows.length, root.board-name))
+        ? (root.rows.length == 0 ? @tr("No matches in all boards")
+            : root.search-capped ? @tr("First {} matches in all boards", root.rows.length)
+            : @tr("{} match in all boards" | "{} matches in all boards" % root.rows.length, root.rows.length))
         : @tr("{n} item" | "{n} items" % root.item-total);
 
     // Keeps the sidebar's cursor row in view. The row's place follows from the row heights, not from measuring
     // the element (a measurement taken before the first layout would scroll the sidebar away).
     property <length> nav-row-h: max(Space.hit, Type.line-base + Space.s2) + Space.s0-5;
-    property <length> nav-head-h: (root.compact ? Space.s2 : max(Space.hit, Type.line-xs + Space.s2)) + Space.s0-5;
+    // A heading row: the rail's icon-button row, or the SidebarHeading (main 7: the rail's row is a control high).
+    property <length> nav-head-h: (root.compact ? root.ctl-h + Space.s1 : max(Space.hit, Type.line-xs + Space.s2)) + Space.s0-5;
+    function nav-row-top(flat: int) -> length {
+        Space.s1 + flat * root.nav-row-h + (flat >= 4 ? root.nav-head-h : 0px) + (flat >= 4 + root.n-lists ? root.nav-head-h : 0px)
+    }
     changed nav-cursor => {
-        let y = Space.s1 + root.nav-cursor * root.nav-row-h + (root.nav-cursor >= 4 ? root.nav-head-h : 0px)
-            + (root.nav-cursor >= 4 + root.n-lists ? root.nav-head-h : 0px);
+        let y = root.nav-row-top(root.nav-cursor);
         if (y + nav-flick.content-y < 0px) {
             nav-flick.content-y = -y;
         } else if (y + root.nav-row-h + nav-flick.content-y > nav-flick.height) {

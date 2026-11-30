@@ -51,6 +51,25 @@ const PAIRS: &[(&str, &str, &str, &str)] = &[
         "hc-highlight",
     ),
     ("text-on-ink", "ink", "hc-window", "hc-window-text"),
+    // ux 6: a primary button and a toast action on hover or press, and a danger button.
+    (
+        "text-on-ink-hover",
+        "ink-hover",
+        "hc-highlight-text",
+        "hc-highlight",
+    ),
+    (
+        "toast-action-hover",
+        "ink-hover",
+        "hc-highlight-text",
+        "hc-highlight",
+    ),
+    (
+        "text-on-danger",
+        "danger-solid",
+        "hc-window",
+        "hc-window-text",
+    ),
     (
         "search-mark-text",
         "search-mark",

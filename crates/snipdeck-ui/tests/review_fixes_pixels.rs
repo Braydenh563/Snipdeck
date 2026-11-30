@@ -13,7 +13,7 @@ use std::time::Duration;
 
 use slint::ComponentHandle;
 use snipdeck_ui::{
-    ReviewProbe, SystemLook, TabsGallery,
+    HcMarksProbe, ReviewProbe, SystemLook, TabsGallery,
     testing::{Frame, Harness},
 };
 
@@ -123,5 +123,60 @@ fn the_selected_tabs_focus_ring_does_not_cover_its_underline() {
         frame.pixel(x, bottom - 3),
         FOCUS_RING,
         "the ring sits just above the underline"
+    );
+}
+
+/// Black: the "High Contrast Black" highlight text, drawn on the highlight fill.
+const HC_HIGHLIGHT_TEXT: [u8; 3] = [0, 0, 0];
+
+fn hc_marks() -> Frame {
+    let h = Harness::new(HcMarksProbe::new, 360, 160);
+    h.component
+        .global::<SystemLook<'_>>()
+        .set_high_contrast(true);
+    h.advance(Duration::from_millis(300));
+    h.render_settled()
+}
+
+// audit 3 M17: in high contrast a selected row is filled with the highlight, so a ring in the highlight colour
+// vanished on it. The ring there is the highlight text colour.
+#[test]
+fn hc_the_focus_ring_shows_on_a_selected_sidebar_row() {
+    let frame = hc_marks();
+    // The row is 200 px wide from x 16; its middle is well inside, the ring is on its edge.
+    let mid_y = (16..80)
+        .find(|&y| frame.pixel(116, y) == HC_HIGHLIGHT)
+        .expect("the selected fill");
+    assert_eq!(
+        frame.pixel(116, mid_y),
+        HC_HIGHLIGHT,
+        "the row is filled with the highlight"
+    );
+    let ring = (16..21)
+        .map(|x| frame.pixel(x, mid_y + 4))
+        .collect::<Vec<_>>();
+    assert!(
+        ring.contains(&HC_HIGHLIGHT_TEXT),
+        "no ring in the highlight text colour on the left edge: {ring:?}"
+    );
+}
+
+// audit 3 M18: in high contrast the Panel cursor row (not selected) was marked only by a 2 px bar; it is outlined too.
+#[test]
+fn hc_the_cursor_card_is_outlined() {
+    let frame = hc_marks();
+    let row_y = (80..150)
+        .find(|&y| frame.pixel(176, y) == HC_HIGHLIGHT)
+        .expect("an outline above the card's middle");
+    assert!(
+        row_y < 90,
+        "the first highlight pixel down the middle column is the outline's top edge, got y {row_y}"
+    );
+    let below = (row_y + 3..row_y + 20)
+        .map(|y| frame.pixel(176, y))
+        .collect::<Vec<_>>();
+    assert!(
+        !below.contains(&HC_HIGHLIGHT),
+        "the card is filled with the highlight, not outlined: {below:?}"
     );
 }

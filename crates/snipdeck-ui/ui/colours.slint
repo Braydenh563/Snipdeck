@@ -682,7 +682,10 @@ component TrackSlider inherits Rectangle {
     changed focus-request => { scope.focus(); }
     accessible-role: slider;
     accessible-label: root.label;
-    accessible-value: root.value-text;
+    // tools 7: the value is the bare number, so a screen reader reads and steps it as a range; the words with
+    // the unit ("50 percent") are the description.
+    accessible-value: round(root.value);
+    accessible-description: root.value-text;
     accessible-value-minimum: 0;
     accessible-value-maximum: root.max-value;
     accessible-value-step: 1;
@@ -698,6 +701,8 @@ component TrackSlider inherits Rectangle {
             let big = event.modifiers.shift ? 10.0 : 1.0;
             if (event.text == Key.LeftArrow || event.text == Key.DownArrow) { root.nudge(-big); root.released(); return accept; }
             if (event.text == Key.RightArrow || event.text == Key.UpArrow) { root.nudge(big); root.released(); return accept; }
+            if (event.text == Key.PageUp) { root.nudge(root.max-value / 10); root.released(); return accept; }
+            if (event.text == Key.PageDown) { root.nudge(-root.max-value / 10); root.released(); return accept; }
             if (event.text == Key.Home) { root.moved(0); root.released(); return accept; }
             if (event.text == Key.End) { root.moved(root.max-value); root.released(); return accept; }
             return reject;
