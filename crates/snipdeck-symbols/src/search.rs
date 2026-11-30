@@ -186,6 +186,21 @@ fn shortcode(query: &str) -> Option<String> {
     Some(rest.replace(['_', '-'], " "))
 }
 
+/// Whether a keyword of symbol `index`, in the UI language or English, is exactly `q`.
+fn exact_keyword(
+    catalog: &Catalog,
+    names: Option<&crate::catalog::LangNames>,
+    index: usize,
+    q: &str,
+) -> bool {
+    let has = |v: &View| v.keywords.iter().any(|k| k == q);
+    catalog.view(index).is_some_and(has)
+        || names
+            .and_then(|n| n.entries.get(index))
+            .and_then(Option::as_ref)
+            .is_some_and(|e| has(&e.view))
+}
+
 /// Searches `catalog`. An empty query lists `kind` (or everything) in browse order.
 #[must_use]
 pub fn search(catalog: &Catalog, query: &str, lang: Lang, kind: Option<Kind>) -> Vec<Hit> {
@@ -222,7 +237,7 @@ pub fn search(catalog: &Catalog, query: &str, lang: Lang, kind: Option<Kind>) ->
     let pasted = plain(query.trim());
     let point = code_point(query).map(|c| c.to_string());
     let names = catalog.lang_names(lang);
-    let mut best: HashMap<usize, Rank> = HashMap::new();
+    let mut best: HashMap<usize, (Rank, bool)> = HashMap::new();
     for (index, sym) in catalog.symbols().iter().enumerate() {
         if !in_kind(index) {
             continue;
@@ -255,16 +270,25 @@ pub fn search(catalog: &Catalog, query: &str, lang: Lang, kind: Option<Kind>) ->
         if sym.kind == Kind::Kaomoji {
             rank = rank.map(|r| r.max(Rank::KeywordExact));
         }
+        // A character that a keyword names outright (`sum` for ∑, `at most` for ≤) is the one
+        // the user means: it ranks with the name prefixes, ahead of the obscure names that merely
+        // start with the same letters (blind test 2 M8).
+        let by_keyword = sym.kind == Kind::Character && exact_keyword(catalog, names, index, &q);
+        if by_keyword {
+            rank = rank.map(|r| r.min(Rank::NamePrefix));
+        }
         if let Some(r) = rank {
-            best.insert(index, r);
+            best.insert(index, (r, by_keyword));
         }
     }
-    let mut hits: Vec<Hit> = best
+    let mut hits: Vec<(Hit, bool)> = best
         .into_iter()
-        .map(|(index, rank)| Hit { index, rank })
+        .map(|(index, (rank, by_keyword))| (Hit { index, rank }, by_keyword))
         .collect();
-    hits.sort_by_key(|h| (h.rank, h.index));
-    hits
+    // Within a rank: a keyword-by_keyword character first, icons after everything that is text.
+    let is_icon = |i: usize| catalog.symbol(i).is_some_and(|s| s.kind == Kind::Icon);
+    hits.sort_by_key(|(h, by_keyword)| (h.rank, is_icon(h.index), !by_keyword, h.index));
+    hits.into_iter().map(|(h, _)| h).collect()
 }
 
 impl Catalog {
