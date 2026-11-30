@@ -2703,6 +2703,24 @@ fn arrow_keys_move_a_floating_panel_in_steps_and_keep_it_inside_the_work_area() 
     );
 }
 
+// panel 8: at a large text size the Panel's floor is wider than 260 (the header must fit), and the
+// frame limits hold that floor, not 260.
+#[test]
+fn the_frame_limits_keep_the_wider_floor_of_a_large_text_size() {
+    let mut w = floating(DockTrigger::Off);
+    crate::frame::set_panel_floor(390.0);
+    w.ctl.begin_frame_mode(FrameMode::Size);
+    let mut last = Vec::new();
+    for _ in 0..40 {
+        last = w.ctl.frame_key(-1, 0, true);
+    }
+    crate::frame::set_panel_floor(0.0);
+    let [Effect::PlaceWindow(narrow)] = last.as_slice() else {
+        panic!("one placement, got {last:?}");
+    };
+    assert_eq!(narrow.w, 390, "the floor the text size needs");
+}
+
 #[test]
 fn arrow_keys_resize_a_floating_panel_between_its_limits() {
     let mut w = floating(DockTrigger::Off);
