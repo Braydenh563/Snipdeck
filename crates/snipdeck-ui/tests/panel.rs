@@ -177,7 +177,7 @@ fn first_y_of(f: &Frame, x: u32, colour: [u8; 3]) -> Option<u32> {
 fn first_row_of(f: &Frame, x: u32, colour: [u8; 3]) -> Option<u32> {
     let bar_top = (0..SIZE.1.saturating_sub(20))
         .find(|&y| (0..12).any(|bx| (y..y + 20).all(|yy| f.pixel(bx, yy) == ACCENT)))?;
-    let top = bar_top - 4;
+    let top = bar_top.checked_sub(4)?;
     (f.pixel(x, top + 2) == colour).then_some(top)
 }
 

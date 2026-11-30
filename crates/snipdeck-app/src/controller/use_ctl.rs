@@ -251,10 +251,7 @@ where
         if let Some(at) = revealed
             && let Ok(Some(text)) = usecase::item_text(&self.store, rows[at].id)
         {
-            rows[at].preview = text
-                .chars()
-                .take(snipdeck_core::Item::PREVIEW_CHARS)
-                .collect();
+            rows[at].preview = snipdeck_core::Item::preview_of(&text, false);
         }
         PickerView {
             rows,
@@ -447,7 +444,9 @@ where
         )
     }
 
-    /// [`take_fill`](Self::take_fill) and [`run_fill`](Self::run_fill) in one.
+    /// [`take_fill`](Self::take_fill) and [`run_fill`](Self::run_fill) in one. The windows call the two
+    /// halves (the second off the UI thread); this is for tests.
+    #[cfg(test)]
     pub fn submit_fill(&mut self, values: &[String]) -> UseResult {
         match self.take_fill(values) {
             Some(submission) => self.run_fill(submission),

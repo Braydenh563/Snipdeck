@@ -67,11 +67,6 @@ fn trash_matches(entry: &TrashEntry, query: &Query) -> bool {
     query.terms.iter().all(|t| found(t) != t.negated)
 }
 
-/// The preview of a trashed list.
-pub const LIST_NOTE: &str = "List";
-/// The preview of a trashed board.
-pub const BOARD_NOTE: &str = "Board";
-
 /// How many of the selected items are pinned.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PinMix {
@@ -1466,8 +1461,8 @@ impl MainModel {
                         // An untitled item's title is its preview: say it once.
                         Key::Item(_) if entry.preview == entry.label => String::new(),
                         Key::Item(_) | Key::Group(_) => entry.preview.clone(),
-                        Key::List(_) => LIST_NOTE.to_owned(),
-                        Key::Board(_) => BOARD_NOTE.to_owned(),
+                        // The card names the kind itself, in the window's language.
+                        Key::List(_) | Key::Board(_) => String::new(),
                     };
                     let marks = if self.searching() {
                         search_mark::marks(
@@ -2221,7 +2216,7 @@ mod tests {
         let rows = model.rows();
         assert_eq!(rows.len(), 2);
         let code_row = rows.iter().find(|r| r.title == "Code").expect("row");
-        assert_eq!(code_row.preview, LIST_NOTE);
+        assert_eq!(code_row.preview, "", "the card words the kind itself");
         assert!(matches!(code_row.key, Key::List(_)));
         // The sidebar no longer offers the trashed list.
         assert_eq!(model.side_lists().len(), 2);

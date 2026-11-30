@@ -36,3 +36,8 @@
 - Done: data 6, data 11, data 5 (toast text only).
 - Next (highest first): data 5 rebuild picks newest readable; data 8 (Help warning near whole-library limit); data 7 (restore by id, `plan.rs:432-460`); library 4 (Trash row kind to Slint); extras 10 (`snipdeck-store/src/triggers.rs:65`); bindings 3/6/7/10/11; final2 #2-#9 (read final2.md); bindings 8 / extras 6 / reorder-tolerant i18n check (translations for de es fr ja pt-BR zh-Hans).
 - Blocked/owner: extras 12 and platform 4-7 need Windows/owner.
+
+## audit3-data-2 worker 2 (this branch)
+- done: data 5 (rebuild uses `backup::newest_readable`), data 7 (restore matches boards/lists/items by archive id first; `origin` on plan structs), data 8 (Help Library check warns at 80 000 items; English sentence, code 26), library 4 (trash row `trash-note` kind, Slint words it), extras 10 (store counts skipped trigger rows, app logs via `warn!`; the 3 app sites were already `warn!`), bindings 10 (stepper `single-steps` for Daily backups), bindings 11 (comments, search cleared on fresh open; Privacy text path NOT done: needs 6 translations), final2 #6 (preview_of for revealed text), #7 (`paste_create`, `read_inline`, `submit_fill` are `#[cfg(test)]`), #8 (docs), #9 (checked_sub)
+- final2 #2 and the high-contrast half of #3 were already fixed in the code (ring and outline). Still open: #1 (symbols strip gap), #3 Cards tile cursor, #4 (Recent/Picker cursor look: needs a design decision), #5 (Recent scroll/cursor on new copy)
+- not done: bindings 3, 6, 7; bindings 8, extras 6, i18n reorder-tolerant check (translation round)
