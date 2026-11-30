@@ -1617,15 +1617,6 @@ msgstr "Masquer le panneau"
 msgid "Hide the Panel when it loses focus"
 msgstr "Masquer le panneau quand il perd le focus"
 
-msgid "Hide the text changes"
-msgstr "Masquer les changements de texte"
-
-msgid "Hide the text tools"
-msgstr "Masquer les outils de texte"
-
-msgid "Hide title, colour, tags, trigger and privacy"
-msgstr "Masquer le titre, la couleur, les étiquettes, le déclencheur et la confidentialité"
-
 msgid "History is paused"
 msgstr "L’historique est suspendu"
 
@@ -1894,6 +1885,9 @@ msgstr "Délai de sortie"
 
 msgid "Left"
 msgstr "À gauche"
+
+msgid "Left and Right or Ctrl+Tab switch the tab"
+msgstr "Gauche et Droite ou Ctrl+Tab changent d’onglet"
 
 msgid "Left edge"
 msgstr "Bord gauche"
@@ -3555,17 +3549,8 @@ msgstr "Afficher le Panneau"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "Afficher le Panneau dans la barre des tâches et dans Alt+Tab"
 
-msgid "Show the text changes"
-msgstr "Afficher les changements de texte"
-
-msgid "Show the text tools"
-msgstr "Afficher les outils de texte"
-
 msgid "Show the welcome tour again"
 msgstr "Afficher à nouveau la visite de bienvenue"
-
-msgid "Show title, colour, tags, trigger and privacy"
-msgstr "Afficher le titre, la couleur, les étiquettes, le déclencheur et la confidentialité"
 
 msgid "Showing the first {}"
 msgstr "Affichage des {} premiers"
@@ -5409,6 +5394,9 @@ msgstr "{}, {}"
 
 msgid "{}, {} of {}"
 msgstr "{}, {} sur {}"
+
+msgid "{}. Press Delete to clear it."
+msgstr "{}. Appuyez sur Suppr pour l’effacer."
 
 msgid "{}.{} MB"
 msgstr "{},{} Mo"

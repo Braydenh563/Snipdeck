@@ -88,6 +88,8 @@ export component ColourPicker inherits Rectangle {
     forward-focus: scope;
     accessible-role: radio-group;
     accessible-label: root.label;
+    // The reader's focus is the checked cell ("no colour" is the first), so the arrows' change is spoken.
+    accessible-delegate-focus: root.accent + 1;
 
     NoColour {
         x: 0px;

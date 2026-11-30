@@ -28,7 +28,7 @@ first start.
   that setting now honour it. Unverified: whether `Alt`+click shows the target's menu bar on Windows.
 - **Preview** in the item editor (`Ctrl+P`): see the item as the Panel and the Main list draw it.
 - **The Picker** (`Ctrl+Shift+Space`), the template fill form with a live preview, and quick capture
-  (`Ctrl+Shift+2`). `Alt+1` to `Alt+9` use that row. **Paste next** and **paste stack**.
+  (no shortcut until you set one in Settings). `Alt+1` to `Alt+9` use that row. **Paste next** and **paste stack**.
 - **The Main window**: boards, lists, tags, Pinned, Recent and Trash in a sidebar; compact, comfortable and
   tile views; search; multi-select; move to list; tags; colour labels; list icons; drag and drop; keyboard
   reordering; a **Hide Panel / Show Panel** button; Duplicate (`Ctrl+D`); Export as text.
@@ -36,7 +36,7 @@ first start.
   also shows an Undo button for at least 5 seconds.
 - **The item editor** for text, code, link, template, image and file items. It opens at the height of its
   form, and unsaved changes are kept as a draft that survives a crash. Editors for boards, lists and tags.
-- **The Trash** keeps deleted items, lists and boards for 30 days.
+- **The Trash** keeps deleted items, lists and boards for 30 days by default (Settings → **Days in the Trash**).
 - **Settings**: hotkeys with conflict messages, theme, accent colour, language, window behaviour, start with
   Windows, tray, never-paste-into programs, support link, backups, export, import and erase. **Reduce motion** also
   follows Windows.
@@ -96,7 +96,7 @@ first start.
   Ctrl+Enter pastes), `{pickdate:Name|FORMAT}` (a typed `YYYY-MM-DD` date, today when left empty; a date that does
   not exist is refused on its field), and `{optional:Name}...{/optional}` (a tick box; the text inside pastes only
   when ticked). The item editor offers all three as chips.
-- **Tips**: a fourth Help tab with ten cards (a title, two lines, a picture and a Try it button), reached from the
+- **Tips**: a fourth Help tab with eleven cards (a title, two lines, a picture and a Try it button), reached from the
   tray, Help, the last page of the welcome tour and a Getting started card.
 - **Rich paste**: pasting into the Panel or Main, and the capture hotkey, keep HTML and RTF beside the text, so the
   item pastes formatted in Word or Outlook and as text in Notepad. Rows show a "Formatted" mark; editing the text
@@ -156,6 +156,7 @@ first start.
 - Settings, Privacy: a switch "Keep copies from unidentified programs" for Recent, off by default.
 
 ### Fixed
+- Keyboard and screen readers (blind test 1): the Panel list is a named list that says the current row and shows the focus ring on keyboard moves; Home/End move in it; Tab goes tabs, list, footer; the tab row's arrows reach Symbols and Colours; Escape takes one step per press; Enter on the quick box's More options and Cancel presses them; radio groups and menus report the chosen row; shortcut recorders say their chord and clear with Backspace; Undo/Redo keep their names; shortcut hints (Ctrl+Enter, Ctrl+Tab, Ctrl+,) are read out; a fresh Main window takes its shortcuts at once.
 - **The command palette scrolls with the wheel and a two-finger touchpad swipe.** Each scroll used to snap back: the
   row it brought under the pointer became the highlight, and the list re-pinned the highlight to its bottom edge. The
   list now moves only when the highlight is out of view. Unverified on a Windows precision touchpad.
