@@ -2143,6 +2143,11 @@ fn main_row(
         pinned: row.pinned,
         selected: row.selected,
         is_header: row.header.is_some(),
+        trash_note: match row.key {
+            Key::List(_) => 1,
+            Key::Board(_) => 2,
+            _ => 0,
+        },
         group_count: row
             .header
             .as_ref()
@@ -2763,5 +2768,31 @@ mod tests {
             secret.masked_preview.as_str(),
             crate::binding::MASKED_PREVIEW
         );
+    }
+
+    #[test]
+    fn a_trashed_list_or_board_row_carries_its_kind_for_the_card_to_word() {
+        use crate::main_window::{Key, Row};
+        let mut row = Row {
+            key: Key::List(snipdeck_core::ListId::generate()),
+            kind: snipdeck_core::ItemKind::Text,
+            sensitive: false,
+            title: "Code".into(),
+            preview: String::new(),
+            list: None,
+            pinned: false,
+            label: None,
+            selected: false,
+            marks: crate::search_mark::marks("Code", "", false, None, ""),
+            header: None,
+            depth: 0,
+            image_stamp: None,
+            thumb: None,
+        };
+        assert_eq!(main_row(&row, false, &|_| String::new()).trash_note, 1);
+        row.key = Key::Board(snipdeck_core::BoardId::generate());
+        assert_eq!(main_row(&row, false, &|_| String::new()).trash_note, 2);
+        row.key = Key::Item(snipdeck_core::ItemId::generate());
+        assert_eq!(main_row(&row, false, &|_| String::new()).trash_note, 0);
     }
 }

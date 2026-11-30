@@ -148,3 +148,25 @@ fn substring_matches_rank_last_and_need_three_characters() {
             .all(|h| h.rank != Rank::Substring)
     );
 }
+
+/// Blind test 2 M8: a maths word finds the character first, not an obscure name or an icon.
+#[test]
+fn a_maths_word_finds_its_character_before_icons_and_odd_names() {
+    let cat = Catalog::get();
+    let first_chars = |q: &str, n: usize| -> Vec<String> {
+        search(cat, q, Lang::En, None)
+            .iter()
+            .take(n)
+            .filter_map(|h| cat.symbol(h.index).and_then(|s| s.text.clone()))
+            .collect()
+    };
+    assert_eq!(first_chars("sum", 1), ["\u{2211}"], "sum finds ∑ first");
+    assert!(
+        first_chars("less", 2).contains(&"\u{2264}".to_owned()),
+        "less finds ≤ among the first two"
+    );
+    assert!(
+        first_chars("greater", 2).contains(&"\u{2265}".to_owned()),
+        "greater finds ≥ among the first two"
+    );
+}

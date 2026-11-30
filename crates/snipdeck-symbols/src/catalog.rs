@@ -625,6 +625,14 @@ impl Catalog {
             .map_or_else(|| english.to_owned(), Clone::clone)
     }
 
+    /// The translation of one English term (a kaomoji tag, an icon or group name) in `lang`.
+    #[must_use]
+    pub fn term(&self, english: &str, lang: Lang) -> Option<&str> {
+        self.lang_names(lang)
+            .and_then(|n| n.terms.get(english))
+            .map(String::as_str)
+    }
+
     /// The display name of a symbol in `lang` (English when the language has none).
     #[must_use]
     pub fn display_name(&self, index: usize, lang: Lang) -> &str {

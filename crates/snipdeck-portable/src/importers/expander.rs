@@ -295,6 +295,7 @@ pub(crate) fn decode_snips(
     let mut plan = Plan::default();
     if !lists.is_empty() {
         plan.boards.push(PlanBoard {
+            origin: None,
             accent: None,
             icon: None,
             name: board_name(

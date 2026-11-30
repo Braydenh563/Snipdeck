@@ -589,3 +589,35 @@ fn the_small_windows_view_equals_the_matching_fields_of_the_whole_view() {
     assert_eq!(w.ctl.on_hotkey(HotkeyAction::Picker), []);
     assert!(same(&w).picker.is_some(), "an open Picker is in both");
 }
+
+// A revealed secret is cut like every other preview: leading blank lines do not leave the one-line row empty.
+#[test]
+fn a_revealed_secret_that_starts_with_a_newline_shows_its_first_text() {
+    use snipdeck_core::{Content, Format, Formats, Inline};
+    let mut w = world();
+    let id = w.ids[0];
+    let body = Inline::new(b"\n\n  hunter2".to_vec()).expect("inline");
+    let formats = Formats::new(vec![Format::Text(Content::Inline(body))]).expect("formats");
+    let mut item = w.ctl.store.item(id).expect("item");
+    item.sensitive = true;
+    item.preview.clear();
+    w.ctl
+        .store
+        .update_item(&item, Some(&formats))
+        .expect("update");
+    w.ctl.open_picker();
+    let at = w
+        .ctl
+        .view()
+        .picker
+        .expect("open")
+        .rows
+        .iter()
+        .position(|r| r.id == id)
+        .expect("the secret is a result");
+    w.ctl.picker_reveal(at, true);
+    assert_eq!(
+        w.ctl.view().picker.expect("open").rows[at].preview,
+        "hunter2"
+    );
+}

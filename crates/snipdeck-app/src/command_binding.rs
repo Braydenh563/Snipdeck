@@ -127,14 +127,16 @@ pub fn rows(
                 ..Default::default()
             })
         });
-    commands::entries(
+    let entries = commands::entries(
         &texts(window),
         &crate::wording::key_words(window),
         &context(hotkeys, screen, offers),
         query,
-    )
-    .into_iter()
-    .map(|entry| {
+    );
+    // Commands that name the query as a whole word, then the places that match, then the commands
+    // that only reach it through a substring, a synonym or spread letters.
+    let (named, rest): (Vec<_>, Vec<_>) = entries.into_iter().partition(|e| e.whole_word);
+    let row = |entry: commands::Entry| {
         let (mark_before, mark_text) = entry.mark.clone().unwrap_or_default();
         let hint = match entry.hint {
             Some(commands::Hint::SymbolsTabOff) => words.get_hint_symbols_off(),
@@ -150,9 +152,13 @@ pub fn rows(
             mark_text: mark_text.into(),
             hint,
         }
-    })
-    .chain(place_rows)
-    .collect()
+    };
+    named
+        .into_iter()
+        .map(row)
+        .chain(place_rows)
+        .chain(rest.into_iter().map(row))
+        .collect()
 }
 
 /// Fills the palette of `window` with the rows for `query`.

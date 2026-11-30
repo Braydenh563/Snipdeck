@@ -67,11 +67,6 @@ fn trash_matches(entry: &TrashEntry, query: &Query) -> bool {
     query.terms.iter().all(|t| found(t) != t.negated)
 }
 
-/// The preview of a trashed list.
-pub const LIST_NOTE: &str = "List";
-/// The preview of a trashed board.
-pub const BOARD_NOTE: &str = "Board";
-
 /// How many of the selected items are pinned.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PinMix {
@@ -425,6 +420,8 @@ pub struct MainModel {
     tag_counts: HashMap<TagId, usize>,
     own_counts: HashMap<TagId, usize>,
     items: Vec<std::rc::Rc<Item>>,
+    /// Where each item of `items` sits, so a lookup by id is constant-time (built by `reload`).
+    item_at: HashMap<ItemId, usize>,
     /// The library snapshot Main reads, shared with the Panel and the Picker: one read of the
     /// library, one search index, one set of suggestions for every window.
     cache: crate::index_cache::IndexCache,
@@ -605,6 +602,7 @@ impl MainModel {
             tag_counts: HashMap::new(),
             own_counts: HashMap::new(),
             items: Vec::new(),
+            item_at: HashMap::new(),
             groups: HashMap::new(),
             group_index: HashMap::new(),
             generation: 0,
@@ -729,6 +727,7 @@ impl MainModel {
         self.tree = tree;
         self.tag_counts = tag_counts;
         self.own_counts = own_counts;
+        self.item_at = items.iter().enumerate().map(|(at, i)| (i.id, at)).collect();
         self.items = items;
         self.group_index = groups
             .iter()
@@ -1462,8 +1461,8 @@ impl MainModel {
                         // An untitled item's title is its preview: say it once.
                         Key::Item(_) if entry.preview == entry.label => String::new(),
                         Key::Item(_) | Key::Group(_) => entry.preview.clone(),
-                        Key::List(_) => LIST_NOTE.to_owned(),
-                        Key::Board(_) => BOARD_NOTE.to_owned(),
+                        // The card names the kind itself, in the window's language.
+                        Key::List(_) | Key::Board(_) => String::new(),
                     };
                     let marks = if self.searching() {
                         search_mark::marks(
@@ -1505,7 +1504,10 @@ impl MainModel {
     /// The item for `id`, from the loaded library.
     #[must_use]
     pub fn item(&self, id: ItemId) -> Option<&Item> {
-        self.items.iter().find(|i| i.id == id).map(|i| &**i)
+        self.item_at
+            .get(&id)
+            .and_then(|&at| self.items.get(at))
+            .map(|i| &**i)
     }
 
     /// The loaded items in `list`, in the list's manual order.
@@ -1759,6 +1761,25 @@ mod tests {
         let mut model = MainModel::new();
         model.reload(&store).expect("reload");
         (store, model)
+    }
+
+    #[test]
+    fn item_lookup_finds_every_loaded_item_and_nothing_else() {
+        let (store, mut model) = loaded();
+        let ids: Vec<ItemId> = model.items.iter().map(|i| i.id).collect();
+        assert!(ids.len() > 3);
+        for id in &ids {
+            assert_eq!(model.item(*id).map(|i| i.id), Some(*id));
+        }
+        // A reload replaces the map: an id that is gone is not found.
+        let gone = ids[0];
+        model.items.remove(0);
+        model.item_at.clear();
+        assert!(model.item(gone).is_none());
+        model.reload(&store).expect("reload");
+        assert_eq!(model.item(gone).map(|i| i.id), Some(gone));
+        model.select_all();
+        let _ = model.selected_pins();
     }
 
     fn titles(model: &MainModel) -> Vec<String> {
@@ -2195,7 +2216,7 @@ mod tests {
         let rows = model.rows();
         assert_eq!(rows.len(), 2);
         let code_row = rows.iter().find(|r| r.title == "Code").expect("row");
-        assert_eq!(code_row.preview, LIST_NOTE);
+        assert_eq!(code_row.preview, "", "the card words the kind itself");
         assert!(matches!(code_row.key, Key::List(_)));
         // The sidebar no longer offers the trashed list.
         assert_eq!(model.side_lists().len(), 2);

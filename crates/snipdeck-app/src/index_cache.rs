@@ -47,6 +47,11 @@ impl SearchNames {
     ) -> snipdeck_store::Result<Self> {
         let tags = store.tags()?;
         let tree = snipdeck_core::TagTree::new(&tags);
+        let triggers = store.triggers()?;
+        let skipped = snipdeck_store::take_skipped_triggers();
+        if skipped > 0 {
+            crate::warn!("skipped {skipped} stored trigger(s) that are not valid");
+        }
         Ok(Self {
             tags: tags
                 .iter()
@@ -56,8 +61,7 @@ impl SearchNames {
                 .into_iter()
                 .map(|l| (l.id, l.name.as_str().to_owned()))
                 .collect(),
-            triggers: store
-                .triggers()?
+            triggers: triggers
                 .into_iter()
                 .map(|(trigger, item)| (item, trigger.as_str().to_owned()))
                 .collect(),
@@ -199,6 +203,12 @@ enum Hint {
         /// move or a colour change leave them alone, so the suggestions and the rich set
         /// are kept.
         content: bool,
+    },
+    /// Items trashed through [`IndexCache::remove_items`]: they are dropped from the snapshot.
+    Removed {
+        ids: Vec<ItemId>,
+        from: (u64, u64),
+        to: (u64, u64),
     },
 }
 
@@ -350,6 +360,26 @@ impl IndexCache {
         self.edit_one(store, id, false, write)
     }
 
+    /// Runs `write`, which takes `ids` out of the library (to the Trash), and hints the next
+    /// [`IndexCache::snapshot`] to drop them from the snapshot and the index instead of reading
+    /// the whole library again.
+    pub fn remove_items<S: ItemRepo, R>(
+        &self,
+        store: &mut S,
+        ids: &[ItemId],
+        write: impl FnOnce(&mut S) -> R,
+    ) -> R {
+        let from = (store.change_counter(), store.usage_counter());
+        let out = write(store);
+        let to = (store.change_counter(), store.usage_counter());
+        self.0.borrow_mut().hint = Some(Hint::Removed {
+            ids: ids.to_vec(),
+            from,
+            to,
+        });
+        out
+    }
+
     fn edit_one<S: ItemRepo, R>(
         &self,
         store: &mut S,
@@ -372,6 +402,54 @@ impl IndexCache {
     /// The snapshot with the hinted items patched in, or `None` when there is no hint, the
     /// store moved in a way the hint does not explain, or an item is not in the snapshot (the
     /// caller then reads everything).
+    /// `old` without the items `ids`, at the counters `at`.
+    fn without(&self, old: &Snapshot, ids: &[ItemId], at: (u64, u64)) -> Rc<Snapshot> {
+        let gone: HashSet<ItemId> = ids.iter().copied().collect();
+        let all: Vec<Rc<Item>> = old
+            .all
+            .iter()
+            .filter(|i| !gone.contains(&i.id))
+            .cloned()
+            .collect();
+        let search = old.search.get().map(|s| {
+            let mut index = Rc::clone(&s.index);
+            let inner = Rc::make_mut(&mut index);
+            for id in &gone {
+                inner.remove(*id);
+            }
+            Search {
+                index,
+                suggest: Rc::new(suggest_of(&all, &old.tags, &old.boards)),
+            }
+        });
+        let cell = OnceCell::new();
+        if let Some(search) = search {
+            let _ = cell.set(search);
+        }
+        let rich: HashSet<ItemId> = old
+            .rich
+            .iter()
+            .filter(|i| !gone.contains(i))
+            .copied()
+            .collect();
+        let mut state = self.0.borrow_mut();
+        state.snapshot = Rc::new(Snapshot {
+            positions: Rc::new(positions_of(&all)),
+            pinned: Rc::new(pinned_of(&all)),
+            all,
+            boards: old.boards.clone(),
+            tags: Rc::clone(&old.tags),
+            names: Rc::clone(&old.names),
+            search: cell,
+            builds: Rc::clone(&state.builds),
+            rich: Rc::new(rich),
+        });
+        state.read_at = Some(at);
+        state.built_at = Some(at.0);
+        state.patches += 1;
+        Rc::clone(&state.snapshot)
+    }
+
     fn patched<S>(&self, store: &S, at: (u64, u64)) -> Option<Rc<Snapshot>>
     where
         S: ItemRepo + TagRepo + TriggerRepo,
@@ -390,6 +468,9 @@ impl IndexCache {
             return None;
         }
         let (ids, edited, content) = match hint? {
+            Hint::Removed { ids, from, to } if from == (read_changes, read_uses) && to == at => {
+                return Some(self.without(&old, &ids, at));
+            }
             Hint::Used(ids) if at.0 == read_changes && at.1 == read_uses + ids.len() as u64 => {
                 (ids, false, false)
             }
@@ -553,6 +634,7 @@ mod tests {
         Board, Content, Format, Formats, Inline, ItemKind, List, Name, Placement, Tag, Timestamp,
     };
     use snipdeck_store::{BoardRepo, ListRepo, RecentRepo, Store};
+    use snipdeck_store::{TrashRepo, Trashable};
 
     fn at() -> Timestamp {
         Timestamp::from_second(1_800_000_000).unwrap()
@@ -798,6 +880,47 @@ mod tests {
         let full = cache.snapshot(&s).unwrap();
         assert_eq!(full.index().len(), 3);
         assert_eq!((cache.rebuilds(), cache.patches()), (2, 1));
+    }
+
+    /// TOOLS perf 8: trashing items is hinted, so the snapshot drops them instead of reading
+    /// the whole library again.
+    #[test]
+    fn a_hinted_trash_drops_the_items_without_rereading_the_library() {
+        let (mut s, l) = seeded();
+        for t in ["alpha", "beta", "gamma", "delta"] {
+            add(&mut s, l, t);
+        }
+        let cache = IndexCache::new();
+        let first = cache.snapshot(&s).unwrap();
+        let _ = first.index();
+        let gone = [first.all[1].id, first.all[2].id];
+        cache
+            .remove_items(&mut s, &gone, |s| {
+                for id in gone {
+                    s.trash(Trashable::Item(id), at())?;
+                }
+                Ok::<(), snipdeck_store::Error>(())
+            })
+            .unwrap();
+        let after = cache.snapshot(&s).unwrap();
+        assert_eq!((cache.rebuilds(), cache.patches()), (1, 1));
+        let titles: Vec<&str> = after.all.iter().map(|i| i.title.as_str()).collect();
+        assert_eq!(titles, ["alpha", "delta"]);
+        let fresh: Vec<_> = s.all_items().unwrap().into_iter().map(|i| i.id).collect();
+        let kept: Vec<_> = after.all.iter().map(|i| i.id).collect();
+        assert_eq!(kept, fresh);
+        assert_eq!(after.index().len(), 2);
+        assert!(after.item(gone[0]).is_none());
+        assert_eq!(
+            after.positions.get(&kept[1]).copied(),
+            Some(1),
+            "positions follow the shorter list"
+        );
+        assert_eq!(
+            cache.index_builds(),
+            1,
+            "the index was patched, not rebuilt"
+        );
     }
 
     /// An editor save that moves the item to another list puts it at the end of that list with
