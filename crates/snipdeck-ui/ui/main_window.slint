@@ -3472,8 +3472,9 @@ export component MainWindow inherits Window {
     property <length> nav-row-h: max(Space.hit, Type.line-base + Space.s2) + Space.s0-5;
     // A heading row: the rail's icon-button row, or the SidebarHeading (main 7: the rail's row is a control high).
     property <length> nav-head-h: (root.compact ? root.ctl-h + Space.s1 : max(Space.hit, Type.line-xs + Space.s2)) + Space.s0-5;
+    // The rail's Lists heading is two rows (+ and the gear); every other heading is one.
     function nav-row-top(flat: int) -> length {
-        Space.s1 + flat * root.nav-row-h + (flat >= 4 ? root.nav-head-h : 0px) + (flat >= 4 + root.n-lists ? root.nav-head-h : 0px)
+        Space.s1 + flat * root.nav-row-h + (flat >= 4 ? root.nav-head-h * (root.compact ? 2 : 1) : 0px) + (flat >= 4 + root.n-lists ? root.nav-head-h : 0px)
     }
     changed nav-cursor => {
         let y = root.nav-row-top(root.nav-cursor);
