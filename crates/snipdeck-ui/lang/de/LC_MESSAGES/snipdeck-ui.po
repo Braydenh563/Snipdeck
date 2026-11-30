@@ -1629,6 +1629,9 @@ msgstr "Panel ausblenden"
 msgid "Hide the Panel when it loses focus"
 msgstr "Panel ausblenden, wenn es den Fokus verliert"
 
+msgid "High contrast (from Windows)"
+msgstr ""
+
 msgid "History is paused"
 msgstr "Verlauf ist pausiert"
 

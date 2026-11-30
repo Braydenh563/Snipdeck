@@ -776,12 +776,14 @@ export component SettingsPage inherits Window {
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
                     SettingRow {
                         title: @tr("Theme");
-                        description: @tr("Windows follows your Windows light or dark setting.");
+                        // While Windows high contrast is on, the app draws the system colours whatever is chosen here: no
+                        // option is shown as the current one, and the row says why (blind test 2, M17).
+                        description: SystemLook.high-contrast ? @tr("High contrast (from Windows)") : @tr("Windows follows your Windows light or dark setting.");
                         Segmented {
                             width: 260px * SystemLook.text-scale;
                             label: @tr("Theme");
                             options: [@tr("Windows"), @tr("Light"), @tr("Dark")];
-                            current: root.theme-index;
+                            current: SystemLook.high-contrast ? -1 : root.theme-index;
                             chosen(i) => { root.theme-chosen(i); }
                             changed has-focus => {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }

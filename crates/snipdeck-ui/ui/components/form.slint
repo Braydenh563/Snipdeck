@@ -347,11 +347,12 @@ export component Segmented inherits Rectangle {
             horizontal-stretch: 1;
             min-width: Space.hit-min;
             border-radius: Radius.sm;
-            background: i == root.current ? Theme.bg-surface
+            // The chosen option is filled with the accent; the ring is for keyboard focus alone (blind test 2, M17).
+            background: i == root.current ? Theme.accent
                 : (touch.pressed && root.enabled) ? StateColor.pressed()
                 : (touch.has-hover && root.enabled) ? Theme.bg-hover : transparent;
-            border-width: i == root.current ? 1px : 0px;
-            border-color: Theme.border-strong;
+            border-width: i == root.current && Theme.hc-border != transparent ? 1px : 0px;
+            border-color: Theme.hc-border;
             accessible-role: radio-button;
             accessible-label: option;
             accessible-checkable: true;
@@ -374,7 +375,7 @@ export component Segmented inherits Rectangle {
                 padding-right: Space.s3;
                 label := Text {
                     text: option;
-                    color: Theme.text-primary;
+                    color: i == root.current ? Theme.text-on-accent : Theme.text-primary;
                     font-family: Fonts.sans;
                     font-size: Type.base;
                     font-weight: i == root.current ? Type.semibold : Type.regular;

@@ -1629,6 +1629,9 @@ msgstr "Ocultar o painel"
 msgid "Hide the Panel when it loses focus"
 msgstr "Ocultar o painel ao perder o foco"
 
+msgid "High contrast (from Windows)"
+msgstr ""
+
 msgid "History is paused"
 msgstr "O histórico está pausado"
 

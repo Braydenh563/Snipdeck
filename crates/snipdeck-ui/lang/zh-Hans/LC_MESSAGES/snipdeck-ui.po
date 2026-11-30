@@ -1628,6 +1628,9 @@ msgstr "隐藏面板"
 msgid "Hide the Panel when it loses focus"
 msgstr "失去焦点时隐藏面板"
 
+msgid "High contrast (from Windows)"
+msgstr ""
+
 msgid "History is paused"
 msgstr "历史记录已暂停"
 
