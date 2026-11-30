@@ -249,9 +249,9 @@ component PlaceholderRow inherits VerticalLayout {
             chosen => { root.chosen(); }
             chip-focused(y, h) => { root.chip-focused(y, h); }
         }
-        // Hidden at each use, not on the component: a role set on a component root still makes every instance an
-        // unnamed accessible node in Slint 1.18 (blind test 1, L9).
-        PlaceholderHelpText { text: root.help; accessible-role: none; }
+        // Read as text: a role of `none` on a use of a component rooted in a Text still leaves a node with a label and
+        // no role (AT-SPI `unknown`, blind tests 1 L9 and 2 L12).
+        PlaceholderHelpText { text: root.help; }
     }
     if root.stacked: VerticalLayout {
         spacing: Space.s0-5;
@@ -268,7 +268,6 @@ component PlaceholderRow inherits VerticalLayout {
         Rectangle {
             height: stacked-help.preferred-height;
             stacked-help := PlaceholderHelpText {
-                accessible-role: none;
                 x: 0px;
                 y: 0px;
                 width: parent.width;
@@ -1795,6 +1794,8 @@ export component ItemEditor inherits Window {
                                             visible: tag.checked;
                                             chip := Tag {
                                                 text: tag.label;
+                                                // A chip of a tag already on the item: the x removes it; it is not a switch.
+                                                toggle: false;
                                                 removable: true;
                                                 remove-label: @tr("Remove tag {}", tag.label);
                                                 enabled: tag.checked;

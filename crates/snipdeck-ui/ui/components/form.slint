@@ -514,6 +514,8 @@ export component SelectField inherits Rectangle {
         accessible-value: root.value;
         accessible-expanded: root.open;
         accessible-enabled: root.enabled;
+        // `accessible-expanded` says nothing unless the node is also expandable.
+        accessible-expandable: true;
         accessible-action-default => { root.toggle(); }
         animate border-color { duration: Motion.instant; easing: Motion.out; }
 
@@ -589,6 +591,8 @@ export component SelectField inherits Rectangle {
                 accessible-label: root.label;
                 clip: true;
 
+                // The highlighted option is what a reader says while the arrows move (blind test 2, M10).
+                accessible-delegate-focus: root.hl;
                 // Showing a popup takes the keyboard from the field, so the open list keeps it here. Closing the
                 // popup (Esc, a pick, Tab, a click outside) hands it back to the field.
                 list-scope := FocusScope {

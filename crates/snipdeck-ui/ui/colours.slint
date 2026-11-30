@@ -1347,6 +1347,7 @@ export component ColoursView inherits Rectangle {
                         border-color: Theme.focus-ring;
                         accessible-role: button;
                         accessible-label: @tr("Picker");
+                        accessible-expandable: true;
                         accessible-expanded: ColourState.picker-open;
                         accessible-action-default => { ColourState.picker-toggled(!ColourState.picker-open); }
                         pick-scope := FocusScope {
@@ -1412,8 +1413,8 @@ export component ColoursView inherits Rectangle {
                             marker-x: ColourState.marker-x;
                             marker-y: ColourState.marker-y;
                             wheel: ColourState.picker-style == 1;
-                            label: ColourState.picker-style == 1 ? @tr("Hue and saturation") : @tr("Saturation and brightness");
                             axis-value: ColourState.bri;
+                            label: ColourState.picker-style == 1 ? @tr("Hue and saturation") : @tr("Saturation and brightness");
                             value-text: ColourState.picker-style == 1
                                 ? ColourTexts.surface-wheel(round(ColourState.hue), round(ColourState.sat), round(ColourState.bri))
                                 : ColourTexts.surface-square(round(ColourState.sat), round(ColourState.bri));
