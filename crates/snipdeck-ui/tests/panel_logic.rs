@@ -1193,8 +1193,16 @@ ui_tests! {
     }
 
     fn the_list_menu_stays_inside_a_260_px_panel_at_150_percent_in_german() {
+        // Back to English even when an assert fails, so the tests after this one are not run in German.
+        struct English;
+        impl Drop for English {
+            fn drop(&mut self) {
+                let _ = slint::select_bundled_translation("");
+            }
+        }
         let (ui, _log) = start();
         slint::select_bundled_translation("de").expect("de is bundled");
+        let _english = English;
         // The menu's place is taken from a right-click on a tab at the usual size, then the Panel is narrowed.
         let tab = find(&ui, "Code", AccessibleRole::Tab);
         let at = centre(&tab);
@@ -1216,7 +1224,11 @@ ui_tests! {
             .match_accessible_role(AccessibleRole::ListItem)
             .find_all()
             .into_iter()
-            .filter(|e| e.accessible_label().is_some_and(|l| l.starts_with("Sortieren nach")))
+            .filter(|e| {
+                e.accessible_label().is_some_and(|l| {
+                    ["Manuell sortieren", "Nach Häufigkeit sortieren", "Nach letzter Verwendung sortieren"].contains(&l.as_str())
+                })
+            })
             .collect();
         assert_eq!(rows.len(), 3, "the three Sort by rows");
         for row in rows {
@@ -1224,7 +1236,6 @@ ui_tests! {
             assert!(p.x >= 0.0 && p.x + s.width <= 260.0, "inside the panel: x {} w {}", p.x, s.width);
         }
         ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(1.0);
-        slint::select_bundled_translation("").expect("back to the source language");
     }
 
     fn the_arrows_move_the_panel_only_while_the_frame_mode_is_on_and_enter_and_escape_end_it() {
