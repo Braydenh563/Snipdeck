@@ -6,6 +6,9 @@ audit3-ui-3 (branch claude/audit3-ui-3):
 - done: M20, main 4/6/7/10, panel 7/9, recent 5/6/8/12, ux 6/7 (+ i18n for 4 new strings); PR #60. Then tools 7/8 (8 = guard test only)/9, recent 11, ux 8 (+3 help-tips goldens), base merged in twice
 - done: ux 9 (+onboarding-welcome, library-chips goldens)
 - done: recent 10, M17/M18 render tests
-- next: main 5/9 (main 8 fixed by #37), panel 3-6/8, recent 7/13, tools 4; then recheck audit3-data-2 for bindings/extras/library 4/recent 14-19
+- done: panel 3/4/5/6, recent 7
+- dropped: main 5 (glossary decision: keycaps stay English); recent 13 deferred (needs the pipeline's release wait on a timer, Windows-only to verify)
+- in progress: main 9 (Filter/Sort focus return, keyboard menus at the cursor row; board menu already returns focus)
+- next: panel 8, tools 4; then recheck audit3-data-2 for bindings/extras/library 4/recent 14-19
 - note: snipdeck_ui compiles only at CARGO_BUILD_JOBS=1 here (OOM at 2)
 - blocked: none
