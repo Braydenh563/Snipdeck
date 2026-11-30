@@ -947,11 +947,12 @@ export component MainWindow inherits Window {
     // Where the keys go back to when a menu, chooser or confirmation closes: the sidebar when it was opened there.
     property <bool> nav-origin: false;
     // The toolbar or footer button that opened the menu that is closing (0 none, 1 Help, 2 View, 3 Sort): the focus
-    // goes back to it, not to the list (MAIN-56, WCAG 2.4.3). The counters ask the button to take the focus.
+    // goes back to it, not to the list (MAIN-56, WCAG 2.4.3). 1 Help, 2 View, 3 Sort, 4 Filter. The counters ask the button to take the focus.
     property <int> menu-origin: 0;
     property <int> help-focus: 0;
     property <int> view-focus: 0;
     property <int> sort-focus: 0;
+    property <int> filter-focus: 0;
     function restore-focus() {
         let origin = root.menu-origin;
         root.menu-origin = 0;
@@ -961,6 +962,8 @@ export component MainWindow inherits Window {
             root.view-focus += 1;
         } else if (origin == 3) {
             root.sort-focus += 1;
+        } else if (origin == 4) {
+            root.filter-focus += 1;
         } else if (root.nav-origin) {
             nav-scope.focus();
         } else {
@@ -1139,6 +1142,8 @@ export component MainWindow inherits Window {
         let line = root.tile ? floor(root.cur / root.cols) : root.cur;
         return min(max(top + content-y + line * row-h, top), top + max(0px, h - row-h)) + row-h / 2;
     }
+    // The Menu key in Recent: the Recent pane answers with the cursor row's place (audit 3 main 9).
+    property <int> recent-menu-key: 0;
     function cursor-menu-x() -> length {
         return root.tile ? grid.absolute-position.x + mod(root.cur, root.cols) * (grid.width / root.cols) + root.pad
             : root.sidebar-w + root.pad * 2;
@@ -1186,6 +1191,7 @@ export component MainWindow inherits Window {
     function open-filter-menu(x: length, y: length, h: length) {
         root.close-menus();
         root.nav-origin = false;
+        root.menu-origin = 4;
         root.filter-menu-x = x;
         root.filter-menu-y = y;
         root.trigger-h = h;
@@ -1713,7 +1719,7 @@ export component MainWindow inherits Window {
                                     }
                                     if (event.text == Key.Menu || (event.modifiers.shift && event.text == Key.F10)) {
                                         if (root.nav-cursor >= 3) {
-                                            root.open-nav-menu(root.nav-cursor, root.view-w, root.bar-h + Space.s8);
+                                            root.open-nav-menu(root.nav-cursor, root.view-w, nav-flick.absolute-position.y + nav-flick.content-y + root.nav-row-top(root.nav-cursor) + root.nav-row-h / 2);
                                         }
                                         return accept;
                                     }
@@ -2307,6 +2313,7 @@ export component MainWindow inherits Window {
                             tooltip: @tr("Filter the items");
                             caret: true;
                             active: root.filter-menu-open || root.filter-count() > 0;
+                            focus-request: root.filter-focus;
                             y: (parent.height - self.height) / 2;
                             clicked => { root.open-filter-menu(self.absolute-position.x, self.absolute-position.y, self.height); }
                         }
@@ -2494,7 +2501,7 @@ export component MainWindow inherits Window {
                                     return accept;
                                 }
                                 if (event.text == Key.Menu || (shift && event.text == Key.F10)) {
-                                    root.open-recent-menu(root.rcur, root.sidebar-w + root.pad * 2, root.bar-h * 2 + Space.s8);
+                                    root.recent-menu-key += 1;
                                     return accept;
                                 }
                                 if (event.text == Key.RightArrow) {
@@ -3040,6 +3047,14 @@ export component MainWindow inherits Window {
                         }
                         Rectangle {
                             vertical-stretch: 1;
+                            // As cursor-menu-y does for the item list: the row's top from the average row height, kept in the list.
+                            property <int> menu-key: root.recent-menu-key;
+                            changed menu-key => {
+                                let row-h = max(Space.hit, rlist.content-height / max(1, root.recent-rows.length));
+                                let top = rlist.absolute-position.y;
+                                let y = min(max(top + rlist.content-y + root.rcur * row-h, top), top + max(0px, rlist.height - row-h)) + row-h / 2;
+                                root.open-recent-menu(root.rcur, root.sidebar-w + root.pad * 2, y);
+                            }
                             // The overlay bar below sits on the right edge; the rows stop a list-pad short of it, as the item list does.
                             rlist := ListView {
                                 width: parent.width - root.list-pad - 2 * root.ring;
@@ -3410,9 +3425,11 @@ export component MainWindow inherits Window {
     property <length> nav-row-h: max(Space.hit, Type.line-base + Space.s2) + Space.s0-5;
     // A heading row: the rail's icon-button row, or the SidebarHeading (main 7: the rail's row is a control high).
     property <length> nav-head-h: (root.compact ? root.ctl-h + Space.s1 : max(Space.hit, Type.line-xs + Space.s2)) + Space.s0-5;
+    function nav-row-top(flat: int) -> length {
+        Space.s1 + flat * root.nav-row-h + (flat >= 4 ? root.nav-head-h : 0px) + (flat >= 4 + root.n-lists ? root.nav-head-h : 0px)
+    }
     changed nav-cursor => {
-        let y = Space.s1 + root.nav-cursor * root.nav-row-h + (root.nav-cursor >= 4 ? root.nav-head-h : 0px)
-            + (root.nav-cursor >= 4 + root.n-lists ? root.nav-head-h : 0px);
+        let y = root.nav-row-top(root.nav-cursor);
         if (y + nav-flick.content-y < 0px) {
             nav-flick.content-y = -y;
         } else if (y + root.nav-row-h + nav-flick.content-y > nav-flick.height) {

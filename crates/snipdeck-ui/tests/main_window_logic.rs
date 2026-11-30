@@ -2252,9 +2252,14 @@ ui_tests! {
 
     // MAIN-56 (WCAG 2.4.3): Esc in a menu gives the focus back to the button that opened it. Enter on the focused
     // button opens the menu again; on the list (where the focus used to go) Enter would use the item instead.
+    // Audit 3 main 9: the Filter and Sort menus do the same.
     fn esc_in_the_view_and_help_menus_returns_the_focus_to_their_button() {
         let (ui, log) = start();
-        for label in ["View", "Help"] {
+        ui.set_section(MainSection::List);
+        ui.set_section_index(0);
+        ui.set_sortable(true);
+        settle();
+        for label in ["View", "Help", "Filter the items", "Sort by"] {
             find(&ui, label, AccessibleRole::Button).invoke_accessible_default_action();
             settle();
             assert!(ui.get_menu_open(), "the {label} menu is open");
@@ -2839,6 +2844,34 @@ ui_tests! {
         let floor = settings.absolute_position().y;
         assert!(bottom <= floor + 0.5, "the cursor row ends at {bottom}, under the rail's foot at {floor}");
         assert!(last.absolute_position().y >= 0.0);
+    }
+
+    // Audit 3 main 9: the Menu key on a sidebar list opens its menu at that row, not at a fixed spot.
+    fn the_menu_key_opens_the_sidebar_menu_at_the_cursor_row() {
+        let (ui, _log) = start();
+        for _ in 0..16 {
+            if ui.get_sidebar_focused() {
+                break;
+            }
+            press_key(&ui, Key::Backtab);
+        }
+        assert!(ui.get_sidebar_focused(), "Shift+Tab reaches the sidebar");
+        press_key(&ui, Key::Home);
+        for _ in 0..5 {
+            press_key(&ui, Key::DownArrow);
+        }
+        settle();
+        let name = fixture::lists()[1].label.to_string();
+        let row = ElementHandle::find_by_accessible_label(&ui, &name)
+            .find(|e| e.absolute_position().x < 300.0)
+            .expect("the second list's sidebar row");
+        let row_top = row.absolute_position().y;
+        let row_bottom = row_top + row.size().height;
+        press_key(&ui, Key::Menu);
+        assert!(ui.get_menu_open(), "the Menu key opens the list's menu");
+        let menu = ElementHandle::find_by_accessible_label(&ui, "Actions").next().expect("the sidebar menu");
+        let y = menu.absolute_position().y;
+        assert!(y >= row_top - 48.0 && y <= row_bottom + 8.0, "the menu starts at {y}, the cursor row spans {row_top}..{row_bottom}");
     }
 
     fn the_sidebar_rail_has_a_settings_button_when_collapsed() {
@@ -3462,6 +3495,28 @@ ui_tests! {
         assert_eq!(take(&log), ["copy:10", "copy:30", "delete:30"]);
         let chooser = ElementHandle::find_by_accessible_label(&ui, "Save to…").count();
         assert!(chooser > 0, "Right arrow opens the Save to… chooser");
+    }
+
+    // Audit 3 main 9: the Menu key opens the Recent menu at the cursor row, as the item list does, not at a
+    // fixed spot under the toolbar.
+    fn the_menu_key_opens_the_recent_menu_at_the_cursor_row() {
+        let (ui, _log) = start();
+        let entry = |id: i32| snipdeck_ui::RecentRow { id, preview: format!("row {id}").into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() };
+        ui.set_recent_on(true);
+        ui.set_recent_rows(ModelRc::new(VecModel::from((1..=6).map(entry).collect::<Vec<_>>())));
+        ui.set_section(MainSection::Recent);
+        ui.invoke_focus_items();
+        settle();
+        for _ in 0..4 {
+            press_key(&ui, Key::DownArrow);
+        }
+        settle();
+        let row = ElementHandle::find_by_accessible_label(&ui, "row 5").next().expect("the fifth row");
+        let row_top = row.absolute_position().y;
+        let row_bottom = row_top + row.size().height;
+        press_key(&ui, Key::Menu);
+        let y = find(&ui, "Recent entry actions", AccessibleRole::List).absolute_position().y;
+        assert!(y >= row_top - 1.0 && y <= row_bottom + 40.0, "the menu top {y} sits at the cursor row {row_top}..{row_bottom}");
     }
 
     fn the_recent_rows_stop_short_of_the_scrollbar() {
