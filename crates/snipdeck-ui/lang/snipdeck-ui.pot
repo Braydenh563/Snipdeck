@@ -6153,7 +6153,7 @@ msgid "Your first snippet"
 msgstr ""
 
 #: ui/toast_texts.slint:229
-msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Rebuild from backup restores your newest backup."
+msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
 msgstr ""
 
 #: ui/toast_texts.slint:231

@@ -31,3 +31,8 @@
 - done: extras 5 (ja toast), 7 (tray relabel, unverified), 8 (PDB artifact), 9, 10 (3 app sites), 11 (unverified), 13a-d (a/b/c/d; cairosvg version-pinned only), 14 (README note)
 - not done: extras 6 (plural-fragment sentences, needs translation round); 10 store trigger skip (still stderr); 12 (SEH filter, needs Windows); i18n reorder-tolerant check
 - M4 is PR #58
+
+## audit3-rest (branch claude/audit3-rest, PR #64)
+- Done: data 6, data 11, data 5 (toast text only).
+- Next (highest first): data 5 rebuild picks newest readable; data 8 (Help warning near whole-library limit); data 7 (restore by id, `plan.rs:432-460`); library 4 (Trash row kind to Slint); extras 10 (`snipdeck-store/src/triggers.rs:65`); bindings 3/6/7/10/11; final2 #2-#9 (read final2.md); bindings 8 / extras 6 / reorder-tolerant i18n check (translations for de es fr ja pt-BR zh-Hans).
+- Blocked/owner: extras 12 and platform 4-7 need Windows/owner.
