@@ -4539,6 +4539,7 @@ dependencies = [
  "snipdeck-ui",
  "tempfile",
  "thiserror 2.0.21",
+ "unicode-segmentation",
  "uuid",
  "winresource",
 ]
