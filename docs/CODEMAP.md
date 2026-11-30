@@ -1537,12 +1537,12 @@ erase_library | crates/snipdeck-app/src/controller/settings_ctl.rs:893
 Carry | crates/snipdeck-app/src/controller/settings_ctl.rs:960
 MAX_REBUILD_PASSES | crates/snipdeck-app/src/controller/settings_ctl.rs:968
 Swap | crates/snipdeck-app/src/controller/settings_ctl.rs:970
-erase_tests | crates/snipdeck-app/src/controller/settings_ctl.rs:980
-erase_deletes_the_library_and_leaves_what_is_not_ours | crates/snipdeck-app/src/controller/settings_ctl.rs:984
-LiveThings | crates/snipdeck-app/src/controller/settings_ctl.rs:1038
-live_things | crates/snipdeck-app/src/controller/settings_ctl.rs:1044
-impl LiveThings | crates/snipdeck-app/src/controller/settings_ctl.rs:1067
-made_since | crates/snipdeck-app/src/controller/settings_ctl.rs:1070
+LiveThings | crates/snipdeck-app/src/controller/settings_ctl.rs:981
+live_things | crates/snipdeck-app/src/controller/settings_ctl.rs:987
+impl LiveThings | crates/snipdeck-app/src/controller/settings_ctl.rs:1010
+made_since | crates/snipdeck-app/src/controller/settings_ctl.rs:1013
+erase_tests | crates/snipdeck-app/src/controller/settings_ctl.rs:1038
+erase_deletes_the_library_and_leaves_what_is_not_ours | crates/snipdeck-app/src/controller/settings_ctl.rs:1042
 
 ### crates/snipdeck-app/src/controller/symbol_ctl.rs
 
