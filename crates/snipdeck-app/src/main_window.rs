@@ -1509,7 +1509,10 @@ impl MainModel {
     /// The item for `id`, from the loaded library.
     #[must_use]
     pub fn item(&self, id: ItemId) -> Option<&Item> {
-        self.item_at.get(&id).and_then(|&at| self.items.get(at)).map(|i| &**i)
+        self.item_at
+            .get(&id)
+            .and_then(|&at| self.items.get(at))
+            .map(|i| &**i)
     }
 
     /// The loaded items in `list`, in the list's manual order.
