@@ -1936,8 +1936,9 @@ ui_tests! {
 
     fn the_sidebar_is_one_tab_stop_with_arrows_home_end_and_enter() {
         let (ui, log) = start();
-        // Back through the toolbar's controls (one stop each) to the sidebar.
-        for _ in 0..16 {
+        // Back through the toolbar's controls (one stop each), the splitter, Help, Settings and the
+        // Lists and Tags headings' buttons (+ and gear each) to the sidebar.
+        for _ in 0..18 {
             if ui.get_sidebar_focused() {
                 break;
             }
@@ -2489,15 +2490,16 @@ ui_tests! {
         let splitter = find(&ui, "Sidebar width", AccessibleRole::Slider);
         press_at_centre(&ui, centre_of(&splitter));
         assert!(ui.get_splitter_focused(), "a press on the strip focuses it");
+        // Between them: Help, Settings and the Lists and Tags headings' + and gear buttons.
         let mut back = 0;
-        while !ui.get_sidebar_focused() && back < 6 {
+        while !ui.get_sidebar_focused() && back < 8 {
             press_key(&ui, Key::Backtab);
             back += 1;
         }
         assert!(ui.get_sidebar_focused(), "the sidebar is just before the splitter");
         assert!(!ui.get_splitter_focused());
         let mut forward = 0;
-        while !ui.get_splitter_focused() && forward < 6 {
+        while !ui.get_splitter_focused() && forward < 8 {
             press_key(&ui, Key::Tab);
             forward += 1;
         }
