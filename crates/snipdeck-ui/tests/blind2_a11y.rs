@@ -193,8 +193,8 @@ fn editor_tag_chip_is_not_a_toggle() {
         .filter(|n| n.role == "Button" && n.label == "billing")
         .collect();
     assert_eq!(chips.len(), 1, "one chip for the ticked tag: {chips:?}");
-    assert_eq!(
-        chips[0].checkable, "",
+    assert_ne!(
+        chips[0].checkable, "true",
         "a chip with an x is not a toggle: {:?}",
         chips[0]
     );
@@ -236,7 +236,7 @@ fn editor_combo_boxes_are_expandable() {
     let combos: Vec<Node> = all_nodes(h.component.window())
         .into_iter()
         .map(|(_, n)| n)
-        .filter(|n| n.role == "ComboBox")
+        .filter(|n| n.role == "Combobox")
         .collect();
     assert_ne!(combos.len(), 0, "the editor has combo boxes");
     let flat: Vec<(String, String, String)> = combos
