@@ -47,6 +47,11 @@ impl SearchNames {
     ) -> snipdeck_store::Result<Self> {
         let tags = store.tags()?;
         let tree = snipdeck_core::TagTree::new(&tags);
+        let triggers = store.triggers()?;
+        let skipped = snipdeck_store::take_skipped_triggers();
+        if skipped > 0 {
+            crate::warn!("skipped {skipped} stored trigger(s) that are not valid");
+        }
         Ok(Self {
             tags: tags
                 .iter()
@@ -56,8 +61,7 @@ impl SearchNames {
                 .into_iter()
                 .map(|l| (l.id, l.name.as_str().to_owned()))
                 .collect(),
-            triggers: store
-                .triggers()?
+            triggers: triggers
                 .into_iter()
                 .map(|(trigger, item)| (item, trigger.as_str().to_owned()))
                 .collect(),

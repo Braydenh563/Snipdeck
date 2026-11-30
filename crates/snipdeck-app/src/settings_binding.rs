@@ -2997,6 +2997,8 @@ impl SettingsUi {
                 if !was_up {
                     crate::native_window::place_over_owner(window.window());
                     window.invoke_reset_asks();
+                    // A search typed last time must not filter the page on this look.
+                    ui::SettingsFilter::get(window).set_query(SharedString::new());
                 }
                 window.show()?;
                 if !was_up {

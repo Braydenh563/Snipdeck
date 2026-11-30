@@ -945,10 +945,25 @@ fn tabbing_to_a_group_button_beyond_the_strip_scrolls_it_into_view() {
     for _ in 0..40 {
         key(&s, "\t");
         let _ = render(&s);
+        assert!(
+            !inside(&s),
+            "Tab alone does not walk the strip: it is one stop"
+        );
+    }
+    // The strip is one Tab stop: Tab into it (wherever it falls in the order), then Right through the groups.
+    for _ in 0..40 {
+        key(&s, "\t");
+        for _ in 0..names.len() {
+            key(&s, "\u{f703}");
+        }
+        let _ = render(&s);
         seen |= inside(&s);
+        if seen {
+            break;
+        }
     }
     assert!(
         seen,
-        "tabbing through the strip brings the last button into the window"
+        "Right arrow through the strip brings the last button into the window"
     );
 }

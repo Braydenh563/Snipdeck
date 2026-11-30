@@ -178,6 +178,7 @@ pub fn decode_ditto(
     let mut plan = Plan::default();
     if !lists.is_empty() {
         plan.boards.push(PlanBoard {
+            origin: None,
             accent: None,
             icon: None,
             name: board_name(

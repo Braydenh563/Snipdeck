@@ -30,6 +30,11 @@ pub struct Known {
     hashes: HashSet<[u8; 32]>,
     placed: HashMap<Placed, usize>,
     boards: HashMap<String, HashSet<String>>,
+    /// The ids of the library's boards, lists and items: a restore recognises its own by id
+    /// before it looks at names, so a renamed or moved item is not added again.
+    board_ids: HashSet<snipdeck_core::BoardId>,
+    list_ids: HashSet<snipdeck_core::ListId>,
+    item_ids: HashSet<snipdeck_core::ItemId>,
 }
 
 impl Known {
@@ -51,11 +56,14 @@ impl Known {
         };
         for board in lib.boards()? {
             let board_key = name_key(board.name.as_str());
+            known.board_ids.insert(board.id);
             let lists = known.boards.entry(board_key.clone()).or_default();
             for list in lib.lists(board.id)? {
+                known.list_ids.insert(list.id);
                 let list_key = name_key(list.name.as_str());
                 lists.insert(list_key.clone());
                 for item in lib.items(list.id)? {
+                    known.item_ids.insert(item.id);
                     if let Some(hash) = by_item.get(&item.id) {
                         *known
                             .placed
@@ -194,12 +202,14 @@ impl<'a> Decoded<'a> {
                                 item.title.clone(),
                                 item.content_hash,
                             );
-                            let matched = left.get_mut(&key).is_some_and(|n| {
+                            // Where it still sits, one slot is used up either way.
+                            let at_place = left.get_mut(&key).is_some_and(|n| {
                                 let found = *n > 0;
                                 *n = n.saturating_sub(1);
                                 found
                             });
-                            flags.push(!matched);
+                            let by_id = item.origin.is_some_and(|id| known.item_ids.contains(&id));
+                            flags.push(!(at_place || by_id));
                         }
                     }
                 }
@@ -253,12 +263,18 @@ impl<'a> Decoded<'a> {
                 MergeStrategy::Restore => {
                     // Boards and lists the library has are reused; the rest are made, empty
                     // ones included.
+                    let by_id = board
+                        .origin
+                        .is_some_and(|id| known_set.board_ids.contains(&id));
                     let have = known_set.boards.get(&name_key(board.name.as_str()));
-                    report.boards_added += usize::from(have.is_none());
+                    report.boards_added += usize::from(have.is_none() && !by_id);
                     report.lists_added += board
                         .lists
                         .iter()
-                        .filter(|l| have.is_none_or(|h| !h.contains(&name_key(l.name.as_str()))))
+                        .filter(|l| {
+                            !(l.origin.is_some_and(|id| known_set.list_ids.contains(&id))
+                                || have.is_some_and(|h| h.contains(&name_key(l.name.as_str()))))
+                        })
                         .count();
                 }
                 _ if board_items > 0 || self.merge != MergeStrategy::SkipDuplicates => {

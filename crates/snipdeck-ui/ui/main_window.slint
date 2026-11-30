@@ -90,6 +90,8 @@ export struct MainRow {
     // The group's colour: -1 none, else 0 to 8 in the order of `ListHue` (the host's `ListAccent`).
     group-colour: int,
     depth: int,
+    // A trashed list (1) or board (2): the card says which, in the window's language. 0 for anything else.
+    trash-note: int,
 }
 
 // One chip of the colour-label filter row: `label` is 0 to 7 in the order blue, teal, green, amber, orange, red,
@@ -239,7 +241,7 @@ component MainCard inherits ItemCard {
     title: root.data.title;
     mark-before: root.data.mark-before;
     mark-text: root.data.mark-text;
-    preview: root.data.preview;
+    preview: root.data.trash-note == 1 ? @tr("List") : root.data.trash-note == 2 ? @tr("Board") : root.data.preview;
     preview-before: root.data.preview-before;
     preview-match: root.data.preview-match;
     swatch: root.data.swatch;
