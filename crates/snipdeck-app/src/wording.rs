@@ -52,7 +52,10 @@ pub fn not_answering_text(window: &PanelWindow) -> String {
 /// translation is selected). `window` is any window of the UI: Slint globals are reached
 /// through a component.
 #[must_use]
-pub fn tray_labels(window: &PanelWindow) -> TrayLabels {
+pub fn tray_labels<C>(window: &C) -> TrayLabels
+where
+    for<'a> TrayTexts<'a>: Global<'a, C>,
+{
     let texts = TrayTexts::get(window);
     TrayLabels {
         open_panel: texts.get_open_panel().into(),

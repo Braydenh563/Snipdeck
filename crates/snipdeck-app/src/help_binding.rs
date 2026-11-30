@@ -91,6 +91,18 @@ pub trait HelpHost {
     fn write_notices(&self) -> Result<PathBuf, String>;
 }
 
+/// Keeps a console child of this windows-subsystem program from opening a console window.
+fn no_console_window(cmd: &mut std::process::Command) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt as _;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    #[cfg(not(windows))]
+    let _ = cmd;
+}
+
 /// [`HelpHost`] on the real system.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SystemHelpHost;
@@ -134,9 +146,12 @@ impl HelpHost for SystemHelpHost {
 
     fn os_summary(&self) -> String {
         if cfg!(windows)
-            && let Ok(out) = std::process::Command::new("cmd")
-                .args(["/c", "ver"])
-                .output()
+            && let Ok(out) = {
+                let mut cmd = std::process::Command::new("cmd");
+                cmd.args(["/c", "ver"]);
+                no_console_window(&mut cmd);
+                cmd.output()
+            }
         {
             let text = String::from_utf8_lossy(&out.stdout).trim().to_owned();
             if !text.is_empty() {
