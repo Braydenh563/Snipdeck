@@ -1129,6 +1129,9 @@ export component ColoursView inherits Rectangle {
         ColourState.popup = 0;
         ColourState.dropdown-open = false;
         if (root.focus-on-open) { input.focus(); }
+        // `changed typing` does not fire for the focus taken here, before it starts watching: the Panel must still leave
+        // Ctrl+Z and Ctrl+C to the field.
+        ColourState.text-focused = root.typing;
     }
     changed typing => { ColourState.text-focused = root.typing; }
     changed any-dropdown => { ColourState.dropdown-open = root.any-dropdown; }

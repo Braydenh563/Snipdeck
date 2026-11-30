@@ -566,7 +566,9 @@ fn tab_walks_the_tab_once_in_reading_order_with_one_stop_per_row_group() {
     r.state().invoke_input_edited("#3a7bd5".into());
     r.state().invoke_format_used(0); // a recent, so the grid shows
     r.settle();
-    let mut seen = Vec::new();
+    // The tab opens with the keyboard in its first stop, the value field (blind test 2, H8): the walk starts there.
+    let mut seen = vec![r.focus_label().unwrap_or_default()];
+    assert_eq!(seen[0], "Colour", "the tab opens in its first stop");
     for _ in 0..40 {
         r.press(&key(Key::Tab));
         seen.push(r.focus_label().unwrap_or_default());
@@ -1363,16 +1365,32 @@ fn the_surface_announces_a_range_and_increment_and_decrement_agree_with_the_spok
         assert_eq!(surface.accessible_value_minimum(), Some(0.0), "{name}");
         assert_eq!(surface.accessible_value_maximum(), Some(100.0), "{name}");
         assert_eq!(surface.accessible_value_step(), Some(1.0), "{name}");
-        let said = |e: &ElementHandle| e.accessible_value().unwrap().to_string();
+        // The value is the number the actions move, so the platform's range value carries it (a worded value left the
+        // sliders without one: blind test 2, H8); the words are the description.
+        let said = |e: &ElementHandle| {
+            (
+                e.accessible_value().unwrap().to_string(),
+                e.accessible_description().unwrap().to_string(),
+            )
+        };
         let before = said(&surface);
         surface.invoke_accessible_decrement_action();
         r.settle();
         let after = said(&r.by_label(AccessibleRole::Slider, name));
-        assert_ne!(before, after, "{name}: the colour changed, so the words do");
+        assert_ne!(
+            before.1, after.1,
+            "{name}: the colour changed, so the words do"
+        );
         let bri = r.state().get_bri().round();
+        assert_eq!(
+            after.0,
+            format!("{bri}"),
+            "{name}: the value is the new brightness"
+        );
         assert!(
-            after.contains(&format!("brightness {bri} percent")),
-            "{name}: {after:?} names the new brightness {bri}"
+            after.1.contains(&format!("brightness {bri} percent")),
+            "{name}: {:?} names the new brightness {bri}",
+            after.1
         );
         r.by_label(AccessibleRole::Slider, name)
             .invoke_accessible_increment_action();
