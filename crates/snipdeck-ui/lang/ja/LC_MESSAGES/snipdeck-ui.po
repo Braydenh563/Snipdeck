@@ -5434,6 +5434,34 @@ msgstr "{}：{} は区切り文字の後で動作するもので、Snipdeck の�
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}、正確な色名ではありません。何もコピーしませんでした。「名前」行をクリックすると {} に切り替わります。"
 
+msgctxt "key"
+msgid "Down"
+msgstr "↓"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Esc"
+msgstr "Esc"
+
+msgctxt "key"
+msgid "Left"
+msgstr "←"
+
+msgctxt "key"
+msgid "Right"
+msgstr "→"
+
+msgctxt "key"
+msgid "Space"
+msgstr "スペース"
+
+msgctxt "key"
+msgid "Up"
+msgstr "↑"
+
 msgctxt "shortcut row"
 msgid "Hello"
 msgstr "Windows Hello"

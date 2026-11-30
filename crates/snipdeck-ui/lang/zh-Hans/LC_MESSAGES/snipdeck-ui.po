@@ -5434,6 +5434,34 @@ msgstr "{}：{} 未保留为触发词，因为它在分隔符之后触发，而 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}，不是精确的颜色名称。未复制任何内容。点击“名称”行可切换为 {}。"
 
+msgctxt "key"
+msgid "Down"
+msgstr "↓"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Esc"
+msgstr "Esc"
+
+msgctxt "key"
+msgid "Left"
+msgstr "←"
+
+msgctxt "key"
+msgid "Right"
+msgstr "→"
+
+msgctxt "key"
+msgid "Space"
+msgstr "空格"
+
+msgctxt "key"
+msgid "Up"
+msgstr "↑"
+
 msgctxt "shortcut row"
 msgid "Hello"
 msgstr "Windows Hello"

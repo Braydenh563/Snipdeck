@@ -5476,6 +5476,34 @@ msgstr "{}: {} não foi mantido como gatilho, porque dispara depois de um separa
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, não é um nome de cor exato. Nada foi copiado. Clique na linha Nome para mudar para {}."
 
+msgctxt "key"
+msgid "Down"
+msgstr "Baixo"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Esc"
+msgstr "Esc"
+
+msgctxt "key"
+msgid "Left"
+msgstr "Esquerda"
+
+msgctxt "key"
+msgid "Right"
+msgstr "Direita"
+
+msgctxt "key"
+msgid "Space"
+msgstr "Espaço"
+
+msgctxt "key"
+msgid "Up"
+msgstr "Cima"
+
 msgctxt "shortcut row"
 msgid "Hello"
 msgstr "Windows Hello"

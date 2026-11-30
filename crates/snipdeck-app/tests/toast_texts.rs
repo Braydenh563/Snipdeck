@@ -16,6 +16,7 @@ use snipdeck_app::{
     toast::ToastMessage,
     wording::toast_text,
 };
+use snipdeck_platform::eyedrop::KeyName;
 use snipdeck_ui::PanelWindow;
 
 #[path = "support/mod.rs"]
@@ -418,7 +419,9 @@ fn samples() -> Vec<ToastMessage> {
         M::EyedropRefused,
         M::EyedropEnded { timed_out: true },
         M::EyedropEnded { timed_out: false },
-        M::EyedropKeysBusy { keys: s("+, -") },
+        M::EyedropKeysBusy {
+            keys: vec![KeyName::Plus, KeyName::Minus],
+        },
         M::NameNotExact {
             name: s("royalblue"),
             hex: s("#4169e1"),
@@ -800,6 +803,22 @@ fn toast_words_follow_the_selected_translation() {
         assert_eq!(toast_text(&ui, &pasted), "In Outlook eingefügt");
         slint::select_bundled_translation("").expect("back to the source language");
         assert_eq!(toast_text(&ui, &pasted), "Pasted into Outlook");
+    });
+}
+
+// tools 9: the eyedropper's busy keys are named in the selected language, not fixed English.
+#[test]
+fn the_eyedropper_busy_keys_follow_the_selected_translation() {
+    on_ui_thread(|| {
+        let ui = ui();
+        let busy = ToastMessage::EyedropKeysBusy {
+            keys: vec![KeyName::Left, KeyName::Space, KeyName::Escape],
+        };
+        assert!(toast_text(&ui, &busy).contains("Left, Space, Esc"));
+        slint::select_bundled_translation("de").expect("de is bundled");
+        let german = toast_text(&ui, &busy);
+        slint::select_bundled_translation("").expect("back to the source language");
+        assert!(german.contains("Links, Leertaste, Esc"), "{german}");
     });
 }
 

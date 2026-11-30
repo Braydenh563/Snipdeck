@@ -513,8 +513,8 @@ pub enum ToastMessage {
     },
     /// "Another app keeps {keys}: use the mouse for those" (fallback hotkeys refused)
     EyedropKeysBusy {
-        /// The keys, as written for the user.
-        keys: String,
+        /// The keys; the UI names them in the selected language.
+        keys: Vec<snipdeck_platform::eyedrop::KeyName>,
     },
 }
 

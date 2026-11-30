@@ -5476,6 +5476,34 @@ msgstr "{}: {} wurde nicht als Kürzel übernommen, weil es nach einem Trennzeic
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, kein exakter Farbname. Nichts kopiert. Klicken Sie auf die Zeile „Name“, um zu {} zu wechseln."
 
+msgctxt "key"
+msgid "Down"
+msgstr "Unten"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Esc"
+msgstr "Esc"
+
+msgctxt "key"
+msgid "Left"
+msgstr "Links"
+
+msgctxt "key"
+msgid "Right"
+msgstr "Rechts"
+
+msgctxt "key"
+msgid "Space"
+msgstr "Leertaste"
+
+msgctxt "key"
+msgid "Up"
+msgstr "Oben"
+
 msgctxt "shortcut row"
 msgid "Hello"
 msgstr "Windows Hello"

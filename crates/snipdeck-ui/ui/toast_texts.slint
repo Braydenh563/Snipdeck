@@ -609,6 +609,19 @@ export global ToastTexts {
     pure public function eyedrop-ended(timed-out: bool) -> string {
         return timed-out ? @tr("The colour pick timed out") : @tr("The screen changed, so the colour pick ended");
     }
+    // A key of the eyedropper, by `KeyName` (tools 9): Esc, Enter, Space, the four arrows, +, - and A.
+    pure public function eyedrop-key(index: int) -> string {
+        if index == 0 { return @tr("key" => "Esc"); }
+        if index == 1 { return @tr("key" => "Enter"); }
+        if index == 2 { return @tr("key" => "Space"); }
+        if index == 3 { return @tr("key" => "Left"); }
+        if index == 4 { return @tr("key" => "Right"); }
+        if index == 5 { return @tr("key" => "Up"); }
+        if index == 6 { return @tr("key" => "Down"); }
+        if index == 7 { return "+"; }
+        if index == 8 { return "-"; }
+        return "A";
+    }
     pure public function eyedrop-keys-busy(keys: string) -> string {
         return @tr("Another app has {}: use the mouse for those", keys);
     }

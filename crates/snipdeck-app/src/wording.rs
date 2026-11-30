@@ -464,7 +464,28 @@ where
         ToastMessage::EyedropHdrCopied { hex } => t.invoke_eyedrop_hdr_copied(hex.into()),
         ToastMessage::EyedropRefused => t.invoke_eyedrop_refused(),
         ToastMessage::EyedropEnded { timed_out } => t.invoke_eyedrop_ended(*timed_out),
-        ToastMessage::EyedropKeysBusy { keys } => t.invoke_eyedrop_keys_busy(keys.into()),
+        ToastMessage::EyedropKeysBusy { keys } => {
+            use snipdeck_platform::eyedrop::KeyName;
+            let names: Vec<String> = keys
+                .iter()
+                .map(|key| {
+                    t.invoke_eyedrop_key(match key {
+                        KeyName::Escape => 0,
+                        KeyName::Enter => 1,
+                        KeyName::Space => 2,
+                        KeyName::Left => 3,
+                        KeyName::Right => 4,
+                        KeyName::Up => 5,
+                        KeyName::Down => 6,
+                        KeyName::Plus => 7,
+                        KeyName::Minus => 8,
+                        KeyName::Aperture => 9,
+                    })
+                    .to_string()
+                })
+                .collect();
+            t.invoke_eyedrop_keys_busy(names.join(", ").into())
+        }
     };
     text.into()
 }

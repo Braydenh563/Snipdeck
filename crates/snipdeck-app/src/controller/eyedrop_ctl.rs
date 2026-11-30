@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use snipdeck_platform::{
     eyedrop::{
-        EndReason, EyedropNote, EyedropOutcome, EyedropTexts, Eyedropper, FailReason, KeyName,
+        EndReason, EyedropNote, EyedropOutcome, EyedropTexts, Eyedropper, FailReason,
     },
     pipeline::{Clipboard, Keyboard, Timing},
 };
@@ -166,13 +166,10 @@ where
         };
         for note in notes {
             let EyedropNote::KeysNotRegistered(keys) = note;
-            let keys: Vec<&str> = keys.iter().map(|k| key_label(*k)).collect();
             if !keys.is_empty() {
                 self.show_toast(Toast {
                     kind: ToastKind::Neutral,
-                    message: ToastMessage::EyedropKeysBusy {
-                        keys: keys.join(", "),
-                    },
+                    message: ToastMessage::EyedropKeysBusy { keys },
                 });
             }
         }
@@ -191,19 +188,4 @@ where
         effects
     }
 }
-
-/// How a key of the eyedropper is written to the user.
-fn key_label(key: KeyName) -> &'static str {
-    match key {
-        KeyName::Escape => "Esc",
-        KeyName::Enter => "Enter",
-        KeyName::Space => "Space",
-        KeyName::Left => "Left",
-        KeyName::Right => "Right",
-        KeyName::Up => "Up",
-        KeyName::Down => "Down",
-        KeyName::Plus => "+",
-        KeyName::Minus => "-",
-        KeyName::Aperture => "A",
-    }
 }

@@ -5476,6 +5476,34 @@ msgstr "{} : {} n’a pas été conservé comme déclencheur, car il se déclenc
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, pas un nom de couleur exact. Rien n’a été copié. Cliquez sur la ligne Nom pour passer à {}."
 
+msgctxt "key"
+msgid "Down"
+msgstr "Bas"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Esc"
+msgstr "Esc"
+
+msgctxt "key"
+msgid "Left"
+msgstr "Gauche"
+
+msgctxt "key"
+msgid "Right"
+msgstr "Droite"
+
+msgctxt "key"
+msgid "Space"
+msgstr "Espace"
+
+msgctxt "key"
+msgid "Up"
+msgstr "Haut"
+
 msgctxt "shortcut row"
 msgid "Hello"
 msgstr "Windows Hello"
