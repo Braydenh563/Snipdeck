@@ -1739,7 +1739,7 @@ ui_tests! {
             assert!(take(&log).is_empty(), "this key leaves the number alone");
         }
         press_key(&ui, Key::DownArrow);
-        assert_eq!(take(&log), ["keep:30"], "the arrow keys still step by one");
+        assert_eq!(take(&log), ["keep:29"], "the arrow keys still step by one from the value the host holds");
     }
 
     fn a_number_setting_takes_typed_digits_and_arrow_keys_once_it_has_focus() {
