@@ -463,14 +463,10 @@ impl IndexCache {
         if built_at != Some(read_changes) {
             return None;
         }
-        let hint = hint?;
-        if let Hint::Removed { ids, from, to } = &hint {
-            if *from != (read_changes, read_uses) || *to != at {
-                return None;
+        let (ids, edited, content) = match hint? {
+            Hint::Removed { ids, from, to } if from == (read_changes, read_uses) && to == at => {
+                return Some(self.without(&old, &ids, at));
             }
-            return Some(self.without(&old, ids, at));
-        }
-        let (ids, edited, content) = match hint {
             Hint::Used(ids) if at.0 == read_changes && at.1 == read_uses + ids.len() as u64 => {
                 (ids, false, false)
             }
