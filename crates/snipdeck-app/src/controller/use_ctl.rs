@@ -508,6 +508,14 @@ where
             }
         };
         let kind = kind.unwrap_or_else(|| capture::detect_kind(text));
+        // A template that cannot be read is not stored: the editor opens on it with the reason (H7).
+        if kind == snipdeck_core::ItemKind::Template
+            && crate::item_editor::check_template(text, &usecase::StoreSnippets::new(&self.store))
+                .is_err()
+        {
+            self.open_new_item_with(origin, text, Some(kind), sensitive);
+            return false;
+        }
         let saved = capture::capture_as(
             &mut self.store,
             &destination,

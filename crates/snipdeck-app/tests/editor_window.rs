@@ -611,6 +611,21 @@ fn ctrl_enter_saves_a_template_after_picking_the_kind_and_clicking_the_uuid_chip
             &find(&ed, "Template", AccessibleRole::RadioButton),
         );
         type_text(ed.window(), "Ticket ");
+        // The chip list is long: a person scrolls the form down to the chip (the wheel over the form).
+        for _ in 0..40 {
+            if ElementHandle::find_by_accessible_label(&ed, "Insert {uuid}")
+                .any(|e| e.accessible_role() == Some(AccessibleRole::Button))
+            {
+                break;
+            }
+            ed.window()
+                .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+                    position: slint::LogicalPosition::new(160.0, 200.0),
+                    delta_x: 0.0,
+                    delta_y: -120.0,
+                });
+            settle();
+        }
         click(
             ed.window(),
             &find(&ed, "Insert {uuid}", AccessibleRole::Button),

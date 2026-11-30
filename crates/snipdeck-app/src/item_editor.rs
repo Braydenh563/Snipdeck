@@ -336,6 +336,13 @@ pub fn insert_at_caret(content: &str, caret: usize, token: &str) -> (String, usi
 /// The placeholder chips of the Template editor, in the order of `editors.slint` (a test keeps the
 /// two lists equal). The autocomplete popup lists these and returns an index into them.
 pub const PLACEHOLDER_TOKENS: [&str; 19] = [
+    "{field:Name}",
+    "{choice:Name|a|b}",
+    "{multiline:Name|default}",
+    "{number:Name}",
+    "{pickdate:Name|FORMAT}",
+    "{optional:Name}...{/optional}",
+    "{value:Name|upper}",
     "{date}",
     "{time}",
     "{datetime:FORMAT}",
@@ -346,14 +353,7 @@ pub const PLACEHOLDER_TOKENS: [&str; 19] = [
     "{cursor}",
     "{key:tab}",
     "{key:enter}",
-    "{field:Name}",
-    "{choice:Name|a|b}",
-    "{multiline:Name|default}",
-    "{number:Name}",
     "{calc:Qty*Price|2}",
-    "{pickdate:Name|FORMAT}",
-    "{optional:Name}...{/optional}",
-    "{value:Name|upper}",
     "{snippet:Title}",
 ];
 
@@ -865,14 +865,14 @@ mod tests {
     #[test]
     fn choosing_a_suggestion_writes_the_whole_placeholder() {
         use super::complete_placeholder as c;
-        // {clipboard} is index 4.
-        assert_eq!(c("a {cl b", 5, 4), Some(("a {clipboard} b".into(), 13)));
+        // {clipboard} is index 11.
+        assert_eq!(c("a {cl b", 5, 11), Some(("a {clipboard} b".into(), 13)));
         // The word and a closing brace after the caret are replaced, not doubled.
-        assert_eq!(c("{cl}x", 3, 4), Some(("{clipboard}x".into(), 11)));
+        assert_eq!(c("{cl}x", 3, 11), Some(("{clipboard}x".into(), 11)));
         assert_eq!(c("{cl", 3, 99), None);
         assert_eq!(c("no brace", 3, 0), None);
         // Multi-byte text before the brace keeps its characters.
-        assert_eq!(c("é{d", 4, 0), Some(("é{date}".into(), 8)));
+        assert_eq!(c("é{d", 4, 7), Some(("é{date}".into(), 8)));
     }
 
     #[test]

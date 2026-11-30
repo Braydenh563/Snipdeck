@@ -1275,10 +1275,13 @@ where
                 sensitive,
                 crate::item_editor::Origin::Panel
             ));
-        wire!(on_quick_add_full, |ctl, text| ctl.open_new_item_with(
-            crate::item_editor::Origin::Panel,
-            text.as_str()
-        ));
+        wire!(on_quick_add_full, |ctl, text, kind, sensitive| ctl
+            .open_new_item_with(
+                crate::item_editor::Origin::Panel,
+                text.as_str(),
+                Some(kind_of_index(kind)),
+                sensitive
+            ));
         window.on_detect_kind(|text| detect_kind_index(text.as_str()));
         window.on_payload_text(|data| {
             data.plain_text()

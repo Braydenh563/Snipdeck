@@ -169,6 +169,9 @@ msgstr "Tamaño real"
 msgid "Add"
 msgstr "Añadir"
 
+msgid "Add (Enter)"
+msgstr "Añadir (Enter)"
+
 msgid "Add Ctrl, Alt or Win to this key."
 msgstr "Añade Ctrl, Alt o Win a esta tecla."
 
@@ -1013,9 +1016,6 @@ msgstr "No se pudo escribir en tu biblioteca. Comprueba que el disco tenga espac
 
 msgid "Crash reports"
 msgstr "Informes de fallos"
-
-msgid "Create (Enter)"
-msgstr "Crear (Enter)"
 
 msgid "Create “{}”"
 msgstr "Crear “{}”"
@@ -4675,27 +4675,6 @@ msgstr "Tu archivo de configuración estaba dañado. Snipdeck conservó lo que p
 msgid "Your shortcuts"
 msgstr "Tus atajos"
 
-msgid "`d` for days"
-msgstr "`d` para días"
-
-msgid "`h` for hours"
-msgstr "`h` para horas"
-
-msgid "`min` for minutes"
-msgstr "`min` para minutos"
-
-msgid "`mo` for months"
-msgstr "`mo` para meses"
-
-msgid "`mo` for months or `min` for minutes"
-msgstr "`mo` para meses o `min` para minutos"
-
-msgid "`w` for weeks"
-msgstr "`w` para semanas"
-
-msgid "`y` for years"
-msgstr "`y` para años"
-
 msgid "a calculation uses {}, which is not a {} of this template"
 msgstr "un cálculo usa {}, que no es un {} de esta plantilla"
 
@@ -5486,6 +5465,27 @@ msgstr "{}: {} no se conservó como activador porque un fragmento solo tiene un 
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}: {} no se conservó como activador porque se activa tras un separador y un activador de Snipdeck no espera uno."
+
+msgid "“d” for days"
+msgstr "“d” para días"
+
+msgid "“h” for hours"
+msgstr "“h” para horas"
+
+msgid "“min” for minutes"
+msgstr "“min” para minutos"
+
+msgid "“mo” for months"
+msgstr "“mo” para meses"
+
+msgid "“mo” for months or “min” for minutes"
+msgstr "“mo” para meses o “min” para minutos"
+
+msgid "“w” for weeks"
+msgstr "“w” para semanas"
+
+msgid "“y” for years"
+msgstr "“y” para años"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, no es un nombre de color exacto. No se copió nada. Haz clic en la fila Nombre para cambiar a {}."
