@@ -128,6 +128,11 @@ impl DoctorHost for FolderDoctor<'_> {
         snipdeck_portable::folder_risks(self.folder)
     }
 
+    fn item_count(&self) -> Option<usize> {
+        use snipdeck_store::ItemRepo;
+        Some(self.store.all_items().ok()?.len())
+    }
+
     fn integrity(&self) -> Result<Vec<String>, String> {
         self.store.check_integrity().map_err(|e| e.to_string())
     }

@@ -292,7 +292,7 @@ where
             .iter()
             .position(|r| r.key == Key::Item(id) && r.sensitive)?;
         if let Ok(Some(text)) = usecase::item_text(&self.store, id) {
-            rows[at].preview = text.chars().take(Item::PREVIEW_CHARS).collect();
+            rows[at].preview = Item::preview_of(&text, false);
         }
         Some(at)
     }

@@ -32,7 +32,7 @@ fn stored(text: &str, fires: &str, case: &str) -> Result<Trigger> {
 }
 
 /// Every trigger of a live item and its item, sorted by trigger. A row that does not read
-/// back as a valid trigger is skipped (and reported on stderr), not allowed to fail a whole
+/// back as a valid trigger is skipped (and counted: see [`take_skipped_triggers`]), not allowed to fail a whole
 /// export.
 pub(crate) fn triggers(conn: &Connection) -> Result<Vec<(Trigger, ItemId)>> {
     let mut stmt = conn.prepare_cached(&format!(
@@ -57,12 +57,17 @@ pub(crate) fn triggers(conn: &Connection) -> Result<Vec<(Trigger, ItemId)>> {
     Ok(out)
 }
 
-#[allow(
-    clippy::print_stderr,
-    reason = "the store has no logger; this is a rare corruption note"
-)]
+/// Stored trigger rows skipped as invalid since the last [`take_skipped_triggers`].
+static SKIPPED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
 fn skip_bad_row() {
-    eprintln!("snipdeck: skipped a stored trigger that is not valid");
+    SKIPPED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// How many stored trigger rows were skipped as invalid since this was last called. The store
+/// has no log of its own: the app reads this after loading triggers and writes one line.
+pub fn take_skipped_triggers() -> usize {
+    SKIPPED.swap(0, std::sync::atomic::Ordering::Relaxed)
 }
 
 pub(crate) fn trigger_of(conn: &Connection, item: ItemId) -> Result<Option<Trigger>> {

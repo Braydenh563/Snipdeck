@@ -296,7 +296,7 @@ export component SettingsPage inherits Window {
     in property <int> main-click-index: 0;
     in property <int> panel-start-visible-index: 0;
     in property <bool> panel-start-visible-enabled: false;
-    // 0 follow Windows, then 100, 125, 150 and 175 %.
+    // 0 follow Windows, then 100, 125, 150, 175, 200 and 225 %.
     in property <int> text-size-index: 0;
     // Native language names ("English", ...), the first being "Follow Windows" if the host offers it.
     in property <[string]> languages;
@@ -366,7 +366,7 @@ export component SettingsPage inherits Window {
     in property <bool> has-data-folder: true;
     // The daily backups, newest first.
     in property <[BackupRow]> backups;
-    // The date of the newest backup, already in words ("17 Oct 2026"); empty when there is none.
+    // The date of the newest backup, as the host words it (an ISO date, "2026-10-17"); empty when there is none.
     in property <string> last-backup;
     // The toast the host is showing (the page is a window of its own, so it shows the shared toast too).
     callback toast-dismissed();
@@ -1673,6 +1673,7 @@ export component SettingsPage inherits Window {
                             min: root.backups-keep-min;
                             max: root.backups-keep-max;
                             step: 1;
+                            single-steps: true;
                             value: root.backups-keep;
                             stepped(v) => { root.backups-keep-chosen(v); }
                             changed has-focus => {
