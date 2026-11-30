@@ -1742,10 +1742,10 @@ msgstr "Insérer {}"
 msgid "Install these triggers"
 msgstr "Installer ces déclencheurs"
 
-msgid "It holds {n} item"
-msgid_plural "It holds {n} items"
-msgstr[0] "Elle contient {n} extrait"
-msgstr[1] "Elle contient {n} extraits"
+msgid "It holds {n} item."
+msgid_plural "It holds {n} items."
+msgstr[0] "Elle contient {n} extrait."
+msgstr[1] "Elle contient {n} extraits."
 
 msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
@@ -3096,8 +3096,10 @@ msgstr "Récents vidé"
 msgid "Recent entry actions"
 msgstr "Actions sur les entrées récentes"
 
-msgid "Recent holds {} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
-msgstr "Récent contient {} copies. Le désactiver les supprime, sauf si vous choisissez de les garder cachées ; elles réapparaissent si vous réactivez Récent."
+msgid "Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on."
+msgid_plural "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
+msgstr[0] "Récent contient {n} copie. Le désactiver la supprime, sauf si vous choisissez de la garder cachée ; elle réapparaît si vous réactivez Récent."
+msgstr[1] "Récent contient {n} copies. Le désactiver les supprime, sauf si vous choisissez de les garder cachées ; elles réapparaissent si vous réactivez Récent."
 
 msgid "Recent is locked"
 msgstr "Récents est verrouillé"
@@ -4939,11 +4941,6 @@ msgstr "https://example.com"
 msgid "in the snippet {}: {}"
 msgstr "dans l'extrait {} : {}"
 
-msgid "in {n} list"
-msgid_plural "in {n} lists"
-msgstr[0] "dans {n} liste"
-msgstr[1] "dans {n} listes"
-
 msgid "keep open pin always on top stay hide blur"
 msgstr "garder ouvert épingler toujours au premier plan rester masquer focus"
 
@@ -4997,11 +4994,6 @@ msgstr "aucun extrait ne s'intitule {}"
 
 msgid "notepad.exe"
 msgstr "notepad.exe"
-
-msgid "on {n} board."
-msgid_plural "on {n} boards."
-msgstr[0] "sur {n} tableau."
-msgstr[1] "sur {n} tableaux."
 
 msgid "one of d, w, mo, y, h, min"
 msgstr "l’une de d, w, mo, y, h, min"
@@ -5162,20 +5154,35 @@ msgstr "affichage mode disposition liste dense lignes hauteur espacement bascule
 msgid "window geometry default restore move resize cut off"
 msgstr "fenêtre géométrie défaut restaurer déplacer taille coupé"
 
+msgid "{n} board is in use."
+msgid_plural "{n} boards are in use."
+msgstr[0] "{n} tableau est utilisé."
+msgstr[1] "{n} tableaux sont utilisés."
+
+msgid "{n} check needs a look."
+msgid_plural "{n} checks need a look."
+msgstr[0] "{n} vérification demande votre attention."
+msgstr[1] "{n} vérifications demandent votre attention."
+
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} extrait"
 msgstr[1] "{n} extraits"
 
-msgid "{n} item will be added"
-msgid_plural "{n} items will be added"
-msgstr[0] "{n} extrait sera ajouté"
-msgstr[1] "{n} extraits seront ajoutés"
+msgid "{n} item will be added."
+msgid_plural "{n} items will be added."
+msgstr[0] "{n} extrait sera ajouté."
+msgstr[1] "{n} extraits seront ajoutés."
 
 msgid "{n} list"
 msgid_plural "{n} lists"
 msgstr[0] "{n} liste"
 msgstr[1] "{n} listes"
+
+msgid "{n} list is affected."
+msgid_plural "{n} lists are affected."
+msgstr[0] "{n} liste est concernée."
+msgstr[1] "{n} listes sont concernées."
 
 msgid "{n} match"
 msgid_plural "{n} matches"
@@ -5360,9 +5367,6 @@ msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] "{} nouveau tableau sera créé"
 msgstr[1] "{} nouveaux tableaux seront créés"
-
-msgid "{} of the checks need a look."
-msgstr "{} des vérifications demandent votre attention."
 
 msgid "{} of {} characters"
 msgstr "{} sur {} caractères"

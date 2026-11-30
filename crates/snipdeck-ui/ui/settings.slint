@@ -1301,7 +1301,7 @@ export component SettingsPage inherits Window {
                     }
                     if root.recent-off-ask: SettingRow {
                         title: @tr("Delete what Recent has kept?");
-                        description: @tr("Recent holds {} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on.", root.recent-count);
+                        description: @tr("Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on." | "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on." % root.recent-count);
                         HorizontalLayout {
                             spacing: Space.s2;
                             alignment: end;
@@ -1993,7 +1993,7 @@ export component SettingsPage inherits Window {
                             accessible-label: root.import-problem;
                         }
                         if root.import-problem == "" && root.import-items > 0: Text {
-                            text: @tr("{n} item will be added" | "{n} items will be added" % root.import-items) + " " + @tr("in {n} list" | "in {n} lists" % root.import-lists);
+                            text: @tr("{n} item will be added." | "{n} items will be added." % root.import-items) + " " + @tr("{n} list is affected." | "{n} lists are affected." % root.import-lists);
                             color: Theme.text-primary;
                             font-family: Fonts.sans;
                             font-size: Type.base;

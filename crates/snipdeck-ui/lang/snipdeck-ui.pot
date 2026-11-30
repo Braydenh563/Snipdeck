@@ -2319,8 +2319,8 @@ msgid "Install these triggers"
 msgstr ""
 
 #: ui/help.slint:545
-msgid "It holds {n} item"
-msgid_plural "It holds {n} items"
+msgid "It holds {n} item."
+msgid_plural "It holds {n} items."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -4121,8 +4121,10 @@ msgid "Recent entry actions"
 msgstr ""
 
 #: ui/settings.slint:1304
-msgid "Recent holds {} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
-msgstr ""
+msgid "Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on."
+msgid_plural "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/main_window.slint:3143 ui/panel.slint:2714
 msgid "Recent is locked"
@@ -6570,12 +6572,6 @@ msgstr ""
 msgid "in the snippet {}: {}"
 msgstr ""
 
-#: ui/settings.slint:1996
-msgid "in {n} list"
-msgid_plural "in {n} lists"
-msgstr[0] ""
-msgstr[1] ""
-
 #: ui/command_texts.slint:66
 msgid "keep open pin always on top stay hide blur"
 msgstr ""
@@ -6647,12 +6643,6 @@ msgstr ""
 #: ui/settings.slint:127 ui/settings.slint:230
 msgid "notepad.exe"
 msgstr ""
-
-#: ui/help.slint:545
-msgid "on {n} board."
-msgid_plural "on {n} boards."
-msgstr[0] ""
-msgstr[1] ""
 
 #: ui/template_texts.slint:99
 msgid "one of d, w, mo, y, h, min"
@@ -6866,6 +6856,18 @@ msgstr ""
 msgid "window geometry default restore move resize cut off"
 msgstr ""
 
+#: ui/help.slint:545
+msgid "{n} board is in use."
+msgid_plural "{n} boards are in use."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/help.slint:179
+msgid "{n} check needs a look."
+msgid_plural "{n} checks need a look."
+msgstr[0] ""
+msgstr[1] ""
+
 #: ui/board_manager.slint:176 ui/board_manager.slint:240 ui/editors.slint:2807 ui/editors.slint:2838 ui/list_manager.slint:174 ui/list_manager.slint:238 ui/main_window.slint:2424 ui/main_window.slint:3414
 msgid "{n} item"
 msgid_plural "{n} items"
@@ -6873,14 +6875,20 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: ui/settings.slint:1996
-msgid "{n} item will be added"
-msgid_plural "{n} items will be added"
+msgid "{n} item will be added."
+msgid_plural "{n} items will be added."
 msgstr[0] ""
 msgstr[1] ""
 
 #: ui/board_manager.slint:176 ui/board_manager.slint:240
 msgid "{n} list"
 msgid_plural "{n} lists"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/settings.slint:1996
+msgid "{n} list is affected."
+msgid_plural "{n} lists are affected."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -7119,10 +7127,6 @@ msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] ""
 msgstr[1] ""
-
-#: ui/help.slint:179
-msgid "{} of the checks need a look."
-msgstr ""
 
 #: ui/editors.slint:740
 msgid "{} of {} characters"
