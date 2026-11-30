@@ -296,12 +296,11 @@ fn erase_backup_files(folder: &Path, mine: Option<&str>) -> bool {
     let Ok(found) = snipdeck_portable::backup::list_backups(folder) else {
         return false;
     };
-    found
-        .iter()
-        .filter(|f| !f.is_foreign_to(mine))
-        .fold(true, |ok, f| {
-            snipdeck_portable::backup::delete_backup(folder, f).is_ok() && ok
-        })
+    let mut all = true;
+    for f in found.iter().filter(|f| !f.is_foreign_to(mine)) {
+        all &= snipdeck_portable::backup::delete_backup(folder, f).is_ok();
+    }
+    all
 }
 
 /// A name for an export made on `date` that no file in `folder` has yet:
