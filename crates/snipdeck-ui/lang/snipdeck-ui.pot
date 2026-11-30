@@ -63,7 +63,7 @@ msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A
 msgstr ""
 
 #: ui/onboarding.slint:458
-msgid "A board is a set of lists, one for each part of your work. A list holds your snippets."
+msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr ""
 
 #: ui/settings.slint:1050
@@ -135,11 +135,11 @@ msgid "A smiley tab next to Recent with emoji, kaomoji and icons to paste. Turn 
 msgstr ""
 
 #: ui/toast_texts.slint:152
-msgid "A stack is running. End it before you mark more snippets."
+msgid "A stack is running. End it before you mark more items."
 msgstr ""
 
 #: ui/onboarding.slint:331
-msgid "A strip of your snippets beside the app you are working in. Click one to paste it there."
+msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr ""
 
 #: ui/editors.slint:1017
@@ -267,7 +267,7 @@ msgid "Add to “{}”"
 msgstr ""
 
 #: ui/tip_texts.slint:36
-msgid "Add {} or {} to a snippet."
+msgid "Add {} or {} to an item."
 msgstr ""
 
 #: ui/editors.slint:2723
@@ -475,7 +475,7 @@ msgid "At least {} characters. A few unrelated words make a good password."
 msgstr ""
 
 #: ui/template_texts.slint:158
-msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
+msgid "At most {} different answers, {} date offsets and {} levels of nested items."
 msgstr ""
 
 #: ui/settings.slint:1025
@@ -609,7 +609,7 @@ msgid "Bring up the panel, open the picker, save the clipboard or paste the next
 msgstr ""
 
 #: ui/onboarding.slint:345
-msgid "Bring your snippets"
+msgid "Bring your items"
 msgstr ""
 
 #: ui/settings.slint:532
@@ -1797,7 +1797,7 @@ msgid "Everything in your library goes: boards, lists, items, images, drafts and
 msgstr ""
 
 #: ui/onboarding.slint:448
-msgid "Everything lives in your library. You can add a first snippet in a minute:"
+msgid "Everything lives in your library. You can add a first item in a minute:"
 msgstr ""
 
 #: ui/editors.slint:1635
@@ -2269,7 +2269,7 @@ msgid "Import into your library, see a preview first"
 msgstr ""
 
 #: ui/command_texts.slint:75
-msgid "Import snippets"
+msgid "Import items"
 msgstr ""
 
 #: ui/toast_texts.slint:416
@@ -3884,24 +3884,24 @@ msgstr ""
 msgid "Pin selected item"
 msgstr ""
 
-#: ui/tip_texts.slint:21
-msgid "Pin the items you use most; they stay at the top of the Panel."
+#: ui/main_window.slint:3138
+msgid "Pin the items you use most to keep them one click away."
 msgstr ""
 
-#: ui/main_window.slint:3138
-msgid "Pin the snippets you use most to keep them one click away."
+#: ui/tip_texts.slint:21
+msgid "Pin the items you use most; they stay at the top of the Panel."
 msgstr ""
 
 #: ui/main_window.slint:1426 ui/main_window.slint:1743 ui/picker.slint:592
 msgid "Pinned"
 msgstr ""
 
-#: ui/panel.slint:2195
-msgid "Pinned items"
+#: ui/components/pinned-strip.slint:47
+msgid "Pinned item. Press to paste."
 msgstr ""
 
-#: ui/components/pinned-strip.slint:47
-msgid "Pinned snippet. Press to paste."
+#: ui/panel.slint:2195
+msgid "Pinned items"
 msgstr ""
 
 #: ui/editors.slint:1561 ui/editors.slint:1592
@@ -4875,7 +4875,7 @@ msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr ""
 
 #: ui/picker.slint:87
-msgid "Snipdeck: search snippets"
+msgid "Snipdeck: search items"
 msgstr ""
 
 #: ui/starter_texts.slint:6
@@ -5046,15 +5046,15 @@ msgstr ""
 msgid "Tag"
 msgstr ""
 
-#: ui/onboarding.slint:463
-msgid "Tag a snippet to find it from any list. Manage tags in the Main window."
-msgstr ""
-
 #: ui/toast_texts.slint:449
 msgid "Tag added to {} item"
 msgid_plural "Tag added to {} items"
 msgstr[0] ""
 msgstr[1] ""
+
+#: ui/onboarding.slint:463
+msgid "Tag an item to find it from any list. Manage tags in the Main window."
+msgstr ""
 
 #: ui/main_window.slint:3142
 msgid "Tag an item to see it here."
@@ -5365,7 +5365,7 @@ msgid "The taskbar is on that edge. Pick another edge, or move the taskbar."
 msgstr ""
 
 #: ui/editors.slint:1021
-msgid "The text of another snippet"
+msgid "The text of another item"
 msgstr ""
 
 #: ui/editors.slint:1009
@@ -6157,7 +6157,7 @@ msgid "Your current library is set aside, not deleted. Items added after this ba
 msgstr ""
 
 #: ui/onboarding.slint:292 ui/onboarding.slint:467
-msgid "Your first snippet"
+msgid "Your first item"
 msgstr ""
 
 #: ui/toast_texts.slint:229
@@ -6523,7 +6523,7 @@ msgid "https://example.com"
 msgstr ""
 
 #: ui/template_texts.slint:153
-msgid "in the snippet {}: {}"
+msgid "in the item {}: {}"
 msgstr ""
 
 #: ui/settings.slint:1980
@@ -6531,6 +6531,10 @@ msgid "in {n} list"
 msgid_plural "in {n} lists"
 msgstr[0] ""
 msgstr[1] ""
+
+#: ui/template_texts.slint:147
+msgid "items can be nested {} deep and used {} times in one template"
+msgstr ""
 
 #: ui/command_texts.slint:66
 msgid "keep open pin always on top stay hide blur"
@@ -6561,7 +6565,7 @@ msgid "min"
 msgstr ""
 
 #: ui/template_texts.slint:138
-msgid "more than one snippet is titled {}; rename one"
+msgid "more than one item is titled {}; rename one"
 msgstr ""
 
 #: ui/toast_texts.slint:256
@@ -6593,7 +6597,7 @@ msgid "never paste excluded apps"
 msgstr ""
 
 #: ui/template_texts.slint:135
-msgid "no snippet is titled {}"
+msgid "no item is titled {}"
 msgstr ""
 
 #: ui/settings.slint:127 ui/settings.slint:230
@@ -6720,10 +6724,6 @@ msgstr ""
 
 #: ui/command_texts.slint:27
 msgid "snip snipping capture screen picture image"
-msgstr ""
-
-#: ui/template_texts.slint:147
-msgid "snippets can be nested {} deep and used {} times in one template"
 msgstr ""
 
 #: ui/command_texts.slint:26

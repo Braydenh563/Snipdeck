@@ -870,7 +870,7 @@ mod tests {
             ),
             (
                 Command::ImportLibrary,
-                "Import snippets",
+                "Import items",
                 "ditto copyq espanso restore",
             ),
             (Command::ExportLibrary, "Export library", "save file"),

@@ -2272,7 +2272,7 @@ ui_tests! {
         let _ = find(&ui, "The panel", AccessibleRole::Groupbox);
         let _ = find(&ui, "The picker", AccessibleRole::Groupbox);
         // MAIN-47: the tour says where to bring other tools' snippets in.
-        let import = find(&ui, "Bring your snippets", AccessibleRole::Groupbox);
+        let import = find(&ui, "Bring your items", AccessibleRole::Groupbox);
         assert!(import.accessible_description().is_some_and(|d| d.contains("TextExpander") && d.contains("CopyQ")));
         let _ = find(&ui, "Also keep what I copy?", AccessibleRole::Groupbox);
         assert!(missing(&ui, "Start with Windows", AccessibleRole::Switch));

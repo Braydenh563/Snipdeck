@@ -363,6 +363,7 @@ Decided 2026-11-16 (UX-7..18). Every surface (menus, bars, toasts, tips, tour, H
 
 | Concept | Name | Not |
 |---|---|---|
+| The thing a user saves | **item** (the starter list keeps its title "Snippets"; the template token stays `{snippet:…}`) | snippet |
 | Soft delete of an item | **Move to Trash** (toast "Moved to the Trash"; "Moved N items to the Trash") | Delete (for items), "Deleted" |
 | Move an item to another list | **Move to list…** | Move to…, Move |
 | Edit tags of an item | **Tags…** | Tag |

@@ -109,6 +109,25 @@ fn no_text_uses_a_name_the_names_table_rules_out() {
     assert_eq!(hits.len(), 0, "{hits:#?}");
 }
 
+/// The thing a user saves is an "item" (DESIGN.md Names). "snippet" stays only where it is a name:
+/// the starter list's title "Snippets" and the template token `{snippet:…}`.
+#[test]
+fn the_thing_a_user_saves_is_an_item_not_a_snippet() {
+    let mut hits = Vec::new();
+    for file in slint_files() {
+        for (line, text) in literals(&file) {
+            if text == "Snippets" {
+                continue;
+            }
+            let lower = text.to_lowercase().replace("{snippet:", "");
+            if lower.contains("snippet") {
+                hits.push(format!("{}:{line}: {text}", file.display()));
+            }
+        }
+    }
+    assert_eq!(hits.len(), 0, "{hits:#?}");
+}
+
 /// A menu or command that needs a further answer ends in "…" (one character, never three dots);
 /// one that acts at once, or opens a read-only window, does not. The set below is the whole list:
 /// a new entry with the mark fails until it is added here on purpose.

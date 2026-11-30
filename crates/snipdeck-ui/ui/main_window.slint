@@ -3135,7 +3135,7 @@ export component MainWindow inherits Window {
                             : root.filter-chips.length > 0 ? @tr("No item in this view matches what the Filter menu asks for.")
                             : root.label-filter >= 0 ? @tr("No item in this view carries the chosen colour label.")
                             : root.section == MainSection.all ? @tr("Save what you paste often.")
-                            : root.section == MainSection.pinned ? @tr("Pin the snippets you use most to keep them one click away.")
+                            : root.section == MainSection.pinned ? @tr("Pin the items you use most to keep them one click away.")
                             : root.section == MainSection.recent ? (root.recent-locked ? @tr("Unlock your library to see Recent. Nothing is collected while it is locked.") : root.recent-on ? @tr("Text you copy appears here, newest first, until you clear it or it is older than {} days.", root.recent-days) : @tr("Turn on “Keep what you copy in Recent” in Settings."))
                             : root.in-trash ? @tr("Deleted items stay here for {} days before they are removed.", root.trash-days)
                             : root.section == MainSection.list ? @tr("Add an item, or move items here from another list.")

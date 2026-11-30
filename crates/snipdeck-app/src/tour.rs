@@ -13,7 +13,7 @@ pub enum TourStep {
     Panel,
     /// Start with Windows and keep running in the tray.
     Startup,
-    /// Boards, lists, tags and how to add a first snippet; the last step.
+    /// Boards, lists, tags and how to add a first item; the last step.
     FirstItems,
 }
 

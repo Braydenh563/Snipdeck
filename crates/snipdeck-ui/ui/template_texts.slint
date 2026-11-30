@@ -132,10 +132,10 @@ export global TemplateTexts {
         return @tr("{} repeats an answer, but nothing asks for {}", example, name);
     }
     pure public function snippet-not-found(name: string) -> string {
-        return @tr("no snippet is titled {}", name);
+        return @tr("no item is titled {}", name);
     }
     pure public function snippet-ambiguous(name: string) -> string {
-        return @tr("more than one snippet is titled {}; rename one", name);
+        return @tr("more than one item is titled {}; rename one", name);
     }
     pure public function snippet-unusable(name: string) -> string {
         return @tr("{} has no text a template can use (a picture, files or a Sensitive item)", name);
@@ -144,18 +144,18 @@ export global TemplateTexts {
         return @tr("{} contains itself", name);
     }
     pure public function snippet-too-much(depth: int, count: int) -> string {
-        return @tr("snippets can be nested {} deep and used {} times in one template", depth, count);
+        return @tr("items can be nested {} deep and used {} times in one template", depth, count);
     }
     pure public function snippet-unavailable(name: string) -> string {
         return @tr("{} cannot be looked up here", name);
     }
     pure public function in-snippet(name: string, inner: string) -> string {
-        return @tr("in the snippet {}: {}", name, inner);
+        return @tr("in the item {}: {}", name, inner);
     }
     // The help under the placeholder chips of the item editor; Rust passes the limits and the lists, so the text
     // always says what the engine does.
     pure public function limits-help(prompts: int, offsets: int, depth: int) -> string {
-        return @tr("At most {} different answers, {} date offsets and {} levels of nested snippets.", prompts, offsets, depth);
+        return @tr("At most {} different answers, {} date offsets and {} levels of nested items.", prompts, offsets, depth);
     }
     pure public function escapes-text-help() -> string {
         return @tr("A literal brace in the text.");
