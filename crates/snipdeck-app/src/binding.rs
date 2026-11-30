@@ -1752,7 +1752,7 @@ fn render_recent(window: &ui::PanelWindow, previous: Option<&View>, view: &View)
             app: r.app.as_str().into(),
             age_minutes: i32::try_from(r.age_minutes).unwrap_or(i32::MAX),
             kind: crate::binding::recent_kind(r.kind),
-            image: crate::binding::recent_thumb(r.id, r.thumb.as_ref()),
+            image: crate::binding::recent_thumb(r.id, r.thumb.as_deref()),
         })));
         window.set_recent_targets(model(targets.iter().map(|t| ui::ChoiceEntry {
             mixed: false,
@@ -1856,13 +1856,15 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
         ));
         // The dock's handle wears the colour of the list on show.
         let accent = view.tabs.iter().find(|t| t.active).and_then(|t| t.accent);
-        window.set_dock_has_list_color(accent.is_some());
-        window.set_dock_list_color(list_color(accent, view.dark));
+        let strip = crate::palette::dock_tint(accent, view.dark);
+        window.set_dock_has_list_color(strip.alpha() != 0);
+        window.set_dock_list_color(strip);
         window.set_grip_list_color(crate::palette::grip_tint(accent, view.dark));
         window.set_bar_list_color(crate::palette::row_bar_tint(accent, view.dark));
     }
     if differs(&|p| p.dock_collapsed == view.dock_collapsed) {
         window.set_dock_collapsed(view.dock_collapsed);
+        crate::native_window::set_strip_look(window, view.dock_collapsed);
     }
     window.set_reorder_offer(view.reorder_offer);
     if differs(&|p| p.rows_reorderable == view.rows_reorderable) {

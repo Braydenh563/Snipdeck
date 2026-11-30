@@ -3462,6 +3462,24 @@ ui_tests! {
         assert!(chooser > 0, "Right arrow opens the Save to… chooser");
     }
 
+    fn the_recent_rows_stop_short_of_the_scrollbar() {
+        let (ui, _log) = start();
+        let entry = |id: i32| snipdeck_ui::RecentRow { id, preview: format!("row {id}").into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() };
+        ui.set_recent_on(true);
+        ui.set_recent_rows(ModelRc::new(VecModel::from((1..=40).map(entry).collect::<Vec<_>>())));
+        ui.set_section(MainSection::Recent);
+        settle();
+        // The heading row spans the pane the scrollbar rides on; the list must end a list-pad inside it.
+        let pane = ElementHandle::find_by_accessible_label(&ui, "Recent")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::Text) && e.size().width > 500.0)
+            .expect("the Recent heading");
+        let list = ElementHandle::find_by_accessible_label(&ui, "Recent")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::List))
+            .expect("the Recent list");
+        let gap = (pane.absolute_position().x + pane.size().width) - (list.absolute_position().x + list.size().width);
+        assert!(gap >= 8.0, "the list ends {gap} px short of the scrollbar edge, the rows need a gutter");
+    }
+
     fn clearing_the_recent_history_asks_first_and_the_locked_list_offers_the_unlock() {
         let (ui, log) = start();
         {
