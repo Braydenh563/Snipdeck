@@ -222,3 +222,27 @@ fn an_ordinary_export_still_leaves_unused_tags_out() {
     restore(&mut fresh, &bytes);
     assert_eq!(fresh.tags().unwrap(), []);
 }
+
+#[test]
+fn an_item_renamed_and_moved_since_the_backup_is_not_added_again() {
+    let mut s = store();
+    let b = board(&mut s, "Work");
+    let a = list(&mut s, b.id, "A");
+    let c = list(&mut s, b.id, "C");
+    let it = text_item(&mut s, a.id, "Signature", "Best regards");
+    let bytes = backup_of(&s);
+
+    let mut moved = s.item(it.id).unwrap();
+    moved.title = "Sign-off".to_owned();
+    s.update_item(&moved, None).unwrap();
+    s.move_item(it.id, c.id, snipdeck_store::Placement::Last)
+        .unwrap();
+    let mut renamed = s.board(b.id).unwrap();
+    renamed.name = name("Job");
+    s.update_board(&renamed).unwrap();
+
+    let report = restore(&mut s, &bytes);
+    assert_eq!(report.items_added, 0);
+    assert_eq!(live_items(&s), 1);
+    assert_eq!(board_names(&s), vec!["Job".to_owned()]);
+}

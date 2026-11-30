@@ -367,6 +367,20 @@ fn newest_summary(folder: &Path, except: Option<&str>, mine: Option<&str>) -> Op
         .map(|s| s.items)
 }
 
+/// The newest backup of this library that can be read, with what it holds. A newer file that is
+/// damaged or cut short is skipped, so a rebuild does not fail on it while an older one is fine.
+#[must_use]
+pub fn newest_readable(folder: &Path, mine: Option<&str>) -> Option<(BackupFile, ArchiveSummary)> {
+    list_backups(folder)
+        .ok()?
+        .into_iter()
+        .filter(|f| !f.is_foreign_to(mine))
+        .find_map(|f| {
+            let summary = check_archive_path(&f.path, Depth::Counts).ok()?;
+            Some((f, summary))
+        })
+}
+
 /// The backups in `folder`, newest first. A missing folder is an empty list.
 ///
 /// # Errors

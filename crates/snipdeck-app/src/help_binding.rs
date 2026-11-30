@@ -691,9 +691,10 @@ where
             return;
         };
         let id = self.controller.borrow().library_id();
-        let newest = backup::list_backups(&self.controller.borrow().settings().backup_folder(&dir))
-            .ok()
-            .and_then(|found| found.into_iter().find(|f| !f.is_foreign_to(id.as_deref())));
+        let folder = self.controller.borrow().settings().backup_folder(&dir);
+        let newest = Some(folder)
+            .and_then(|f| backup::newest_readable(&f, id.as_deref()))
+            .map(|(file, _)| file);
         let Some(file) = newest else {
             self.danger_toast(ToastMessage::RestoreFailed(crate::failure::Cause::Other));
             return;

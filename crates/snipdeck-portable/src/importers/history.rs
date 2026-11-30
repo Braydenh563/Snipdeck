@@ -89,6 +89,7 @@ pub fn decode_entries(
         let mut list = PlanList::new(board.clone(), now);
         list.items = items;
         plan.boards.push(PlanBoard {
+            origin: None,
             accent: None,
             icon: None,
             name: board,

@@ -160,6 +160,7 @@ pub(crate) fn decode_copyq_bytes(
         let mut list = PlanList::new(board_name(&list_name, "CopyQ")?, now);
         list.items = items;
         plan.boards.push(PlanBoard {
+            origin: None,
             accent: None,
             icon: None,
             name: board_name(

@@ -99,6 +99,9 @@ pub(crate) enum PlanFormat {
 
 #[derive(Debug)]
 pub(crate) struct PlanItem {
+    /// The id the item had in the archive it came from; a restore uses it to recognise an item
+    /// the library still has under another title or in another list.
+    pub origin: Option<ItemId>,
     pub title: String,
     pub kind: ItemKind,
     pub pinned: bool,
@@ -133,6 +136,7 @@ impl PlanItem {
             text.len() as u64,
         );
         Self {
+            origin: None,
             title,
             kind: ItemKind::Text,
             pinned: false,
@@ -169,6 +173,8 @@ pub(crate) struct PlanGroup {
 
 #[derive(Debug)]
 pub(crate) struct PlanList {
+    /// The list's id in the archive it came from (see [`PlanItem::origin`]).
+    pub origin: Option<snipdeck_core::ListId>,
     pub name: Name,
     pub accent: Option<ListAccent>,
     pub icon: Option<ListIcon>,
@@ -184,6 +190,7 @@ pub(crate) struct PlanList {
 impl PlanList {
     pub(crate) fn new(name: Name, now: Timestamp) -> Self {
         Self {
+            origin: None,
             name,
             accent: None,
             icon: None,
@@ -199,6 +206,8 @@ impl PlanList {
 
 #[derive(Debug)]
 pub(crate) struct PlanBoard {
+    /// The board's id in the archive it came from (see [`PlanItem::origin`]).
+    pub origin: Option<snipdeck_core::BoardId>,
     pub name: Name,
     pub accent: Option<ListAccent>,
     pub icon: Option<ListIcon>,
@@ -441,9 +450,16 @@ fn write(
     for plan_board in &mut plan.boards {
         let existing_board = if plan.reuse_existing {
             let key = name_key(plan_board.name.as_str());
-            lib.boards()?
-                .into_iter()
-                .find(|b| name_key(b.name.as_str()) == key)
+            let boards = lib.boards()?;
+            let by_id = plan_board
+                .origin
+                .and_then(|id| boards.iter().position(|b| b.id == id));
+            let by_name = || {
+                boards
+                    .iter()
+                    .position(|b| name_key(b.name.as_str()) == key)
+            };
+            by_id.or_else(by_name).map(|i| boards[i].clone())
         } else {
             None
         };
@@ -463,9 +479,12 @@ fn write(
         for plan_list in &mut plan_board.lists {
             let existing_list = if plan.reuse_existing {
                 let key = name_key(plan_list.name.as_str());
-                lib.lists(board.id)?
-                    .into_iter()
-                    .find(|l| name_key(l.name.as_str()) == key)
+                let lists = lib.lists(board.id)?;
+                let by_id = plan_list
+                    .origin
+                    .and_then(|id| lists.iter().position(|l| l.id == id));
+                let by_name = || lists.iter().position(|l| name_key(l.name.as_str()) == key);
+                by_id.or_else(by_name).map(|i| lists[i].clone())
             } else {
                 None
             };
@@ -692,6 +711,7 @@ mod tests {
         let mut list_b = PlanList::new(name("B"), at(1));
         list_b.items = vec![item("b1", asset(2), &[1]), item("b2", asset(3), &[])];
         let board = |n: &str, lists| PlanBoard {
+            origin: None,
             accent: None,
             icon: None,
             name: name(n),
@@ -822,6 +842,7 @@ mod tests {
             tag_parents: Vec::new(),
             tags: vec![name("Straße"), name("STRASSE"), name("e\u{301}cole")],
             boards: vec![PlanBoard {
+                origin: None,
                 accent: None,
                 icon: None,
                 name: name("B"),

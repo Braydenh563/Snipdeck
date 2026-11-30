@@ -495,6 +495,7 @@ fn build_plan<R: Read + Seek>(
     let multi = doc.boards.len() > 1;
     if !keep_boards {
         plan.boards.push(PlanBoard {
+            origin: None,
             accent: None,
             icon: None,
             name: single_board,
@@ -528,6 +529,7 @@ fn build_plan<R: Read + Seek>(
                 .map(|i| parse_key::<ListIcon>(i, "board icon"))
                 .transpose()?;
             plan.boards.push(PlanBoard {
+                origin: Some(board_id),
                 name,
                 accent,
                 icon,
@@ -755,6 +757,7 @@ impl<R: Read + Seek> Builder<'_, R> {
             name = board_name(&format!("{board} / {name}"), "List")?;
         }
         let mut list = PlanList::new(name, parse_time(&dto.created_at, "list creation")?);
+        list.origin = Some(id);
         list.updated_at = parse_time(&dto.updated_at, "list update")?;
         list.accent = dto
             .accent
@@ -856,6 +859,7 @@ impl<R: Read + Seek> Builder<'_, R> {
             self.truncated += 1;
         }
         Ok(PlanItem {
+            origin: Some(id),
             title,
             kind: parse_key::<ItemKind>(&dto.kind, "item kind")?,
             pinned: dto.pinned,
