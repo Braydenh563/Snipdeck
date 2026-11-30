@@ -97,7 +97,7 @@ pub fn kind_of_text(text: &str) -> ItemKind {
 /// plain Text the box gave before.
 #[must_use]
 pub fn looks_like_code(text: &str) -> bool {
-    const OPENERS: [&str; 12] = [
+    const OPENERS: [&str; 14] = [
         "fn ",
         "def ",
         "class ",
@@ -117,7 +117,8 @@ pub fn looks_like_code(text: &str) -> bool {
     if lines.len() < 3 {
         return false;
     }
-    let codey = |l: &&str| {
+    let codey = |l: &&&str| {
+        let l: &str = l;
         let t = l.trim_end();
         let head = l.trim_start();
         t.ends_with([';', '{', '}'])

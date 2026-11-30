@@ -184,8 +184,8 @@ msgstr "スニペットにタグを付けると、ここで探せます。"
 msgid "Add an item, or move items here from another list."
 msgstr "ここにスニペットを追加するか、別のリストから移動します。"
 
-msgid "Add an item… (Enter to save)"
-msgstr "スニペットを追加… (Enterで保存)"
+msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
+msgstr "スニペットを追加… (Enterで保存、Shift+Enterで改行)"
 
 msgid "Add item"
 msgstr "スニペットを追加"
@@ -475,6 +475,9 @@ msgstr "スニペットを持ち込む"
 
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "作業中のアプリの横にパネルを表示します。"
+
+msgid "Brings the panel up beside the app you are in, or hides it."
+msgstr "いま使っているアプリの横にパネルを表示、または非表示にします。"
 
 msgid "Browse for a file"
 msgstr "ファイルを参照"
@@ -1310,6 +1313,9 @@ msgstr "12 や 3.5 のような数値を入力してください。"
 msgid "Enter a real date as {}, or leave it empty for today."
 msgstr "{} の形式で実在する日付を入力してください。空のままにすると今日になります。"
 
+msgid "Enter adds a line. Ctrl+Enter saves."
+msgstr "Enterで行を追加します。Ctrl+Enterで保存します。"
+
 msgid "Enter creates “{}” in {}"
 msgstr "Enter で「{}」を {} に作成"
 
@@ -1703,8 +1709,8 @@ msgstr "ここには画像を貼り付けられません。画像を PNG とし�
 msgid "Import"
 msgstr "取り込み"
 
-msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Import."
-msgstr "設定の「インポート」から、TextExpander、Espanso、Beeftext、PhraseExpress、Ditto、CopyQ のデータを取り込めます。"
+msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Backups and your data."
+msgstr "TextExpander、Espanso、Beeftext、PhraseExpress、Ditto、CopyQ からのインポートは、設定の「バックアップとデータ」にあります。"
 
 msgid "Import from {}"
 msgstr "{} から取り込む"
@@ -2669,6 +2675,9 @@ msgstr "パネルの開き方"
 msgid "Opens"
 msgstr "開く先"
 
+msgid "Opens a search box that finds a snippet and pastes it."
+msgstr "検索ボックスを開き、スニペットを見つけて貼り付けます。"
+
 msgid "Opens in your browser."
 msgstr "ブラウザーで開きます。"
 
@@ -2854,6 +2863,9 @@ msgstr "{} · {} に貼り付け"
 
 msgid "Pastes the next item of the list in order."
 msgstr "リストの次のスニペットを順番に貼り付けます。"
+
+msgid "Pastes the next item of the paste stack into the app you are in."
+msgstr "貼り付けスタックの次のスニペットを、いま使っているアプリに貼り付けます。"
 
 msgid "Pasting"
 msgstr "貼り付け中"
@@ -3361,6 +3373,9 @@ msgstr "すべてのボード、リスト、スニペットを、選んだフォ
 
 msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
 msgstr "押した時点でクリップボードにあるテキストを、パネルに表示中のリストに新しいスニペットとして保存します。"
+
+msgid "Saves what you copied last as a new item, from any app."
+msgstr "最後にコピーした内容を、どのアプリからでも新しいスニペットとして保存します。"
 
 msgid "Saving changed text removes the formatting."
 msgstr "テキストを変更して保存すると、書式は削除されます。"
@@ -4462,6 +4477,9 @@ msgstr "{} を使う"
 msgid "Use {} ({})"
 msgstr "{} を使う（{}）"
 
+msgid "Use {} for a blank to fill in each time."
+msgstr "{} と書くと、使うたびに入力する空欄になります。"
+
 msgid "Use {} for {}"
 msgstr "{} を {} に使う"
 
@@ -4908,6 +4926,9 @@ msgstr[0] "グループ {}、{}、{} スニペット"
 
 msgid "help docs manual how"
 msgstr "ヘルプ ドキュメント マニュアル 使い方"
+
+msgid "help hints learn tricks start"
+msgstr "ヘルプ ヒント 学ぶ コツ はじめに"
 
 msgid "history clipboard show"
 msgstr "履歴 クリップボード 表示"

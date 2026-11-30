@@ -224,7 +224,7 @@ const FRAME_STEP: u32 = 16;
 
 /// The kebab menu's rows. Help is a group of three rows under a line, because the Panel's
 /// `Menu` has no sub-menus.
-pub const APP_MENU: [AppMenuEntry; 26] = [
+pub const APP_MENU: [AppMenuEntry; 27] = [
     AppMenuEntry::Undo,
     AppMenuEntry::Redo,
     AppMenuEntry::Separator,
