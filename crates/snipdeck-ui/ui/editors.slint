@@ -1053,17 +1053,19 @@ export component ItemEditor inherits Window {
         root.reveal-field(title-field.absolute-position.y, title-field.height);
     }
     changed content-error => { if (root.content-error != "") { root.show-content-error(); } }
-    changed title-error => { if (root.title-error != "") { root.show-title-error(); } }
+    // The text comes first in reading order: with both refused, the cursor goes to the text.
+    changed title-error => { if (root.title-error != "") { if (root.content-error != "") { root.leave-preview(); } else { root.show-title-error(); } } }
     changed privacy-error => { if (root.privacy-error != "") { root.leave-preview(); } }
     changed source-error => { if (root.source-error != "") { root.leave-preview(); } }
     function try-save() {
         root.show-errors = true;
         if (root.content-missing || root.source-missing || root.content-error != "" || root.title-error != "" || root.source-error != "") {
             root.leave-preview();
-            if (root.title-error != "") {
-                root.show-title-error();
-            } else if (root.content-missing || root.content-error != "") {
+            // The first refusal in reading order: the text sits above the title.
+            if (root.content-missing || root.content-error != "") {
                 root.show-content-error();
+            } else if (root.title-error != "") {
+                root.show-title-error();
             }
             return;
         }
