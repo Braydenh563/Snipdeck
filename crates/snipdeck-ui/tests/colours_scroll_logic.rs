@@ -78,3 +78,33 @@ fn tabbing_to_a_control_below_the_fold_scrolls_it_into_view() {
         }
     });
 }
+
+// tools 7: a slider's value is a number a screen reader can step (the unit is in the description), and
+// PageUp/PageDown move it a tenth of its range.
+#[test]
+fn a_colour_slider_reports_a_number_and_pages() {
+    on_ui_thread(|| {
+        use snipdeck_ui::ColourState;
+        let ui = colours_panel();
+        let moved = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let sink = moved.clone();
+        ui.global::<ColourState>().on_alpha_moved(move |v| sink.borrow_mut().push(v));
+        ui.global::<ColourState>().set_alpha(50.0);
+        settle();
+        assert!(tab_until_shown(&ui, "Alpha").is_some());
+        let alpha = ElementQuery::from_root(&ui)
+            .match_descendants()
+            .match_predicate(|e| e.accessible_label().as_deref() == Some("Alpha"))
+            .find_first()
+            .expect("the Alpha slider");
+        assert_eq!(alpha.accessible_value().as_deref(), Some("50"));
+        assert!(
+            alpha.accessible_description().unwrap_or_default().contains("50 percent"),
+            "the unit stays in the description"
+        );
+        press(ui.window(), &key(Key::PageUp));
+        press(ui.window(), &key(Key::PageDown));
+        settle();
+        assert_eq!(*moved.borrow(), [60.0, 40.0]);
+    });
+}
