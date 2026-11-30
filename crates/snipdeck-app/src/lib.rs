@@ -8,6 +8,7 @@ pub mod accent;
 pub mod archive_job;
 pub mod binding;
 pub mod capture;
+pub mod closed_window;
 pub mod cli;
 pub mod colour_words;
 pub mod colours_panel;

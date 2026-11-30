@@ -184,9 +184,8 @@ where
         let view = self.controller.borrow().item_editor_view();
         let Some(view) = view else {
             self.autosave.stop();
-            if let Some(window) = self.window.borrow().as_ref() {
-                let _ = window.hide();
-            }
+            // Closed: let go of the window (M16); it is made again on the next open.
+            crate::closed_window::release(&self.window);
             return;
         };
         let Some(window) = self.window_for_use() else {
