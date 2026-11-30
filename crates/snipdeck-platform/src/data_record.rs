@@ -33,6 +33,7 @@ pub const OWN_ENTRIES: &[&str] = &[
     "settings.json",
     "settings.json.bad",
     "maintenance.json",
+    "library.id",
     "drafts",
     "backups",
     "logs",

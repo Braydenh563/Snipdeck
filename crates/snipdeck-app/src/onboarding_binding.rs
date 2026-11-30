@@ -164,19 +164,22 @@ where
                 .collect()
         };
         if self.shown_hotkeys.borrow().as_ref() != Some(&rows) {
-            window.set_hotkeys(model(rows.iter().map(|h| {
-                ui::HotkeySetting {
-                    keys: model(h.keys.iter().map(|k| SharedString::from(k.as_str()))),
-                    value: h.value.as_str().into(),
-                    conflict: h.conflict.as_str().into(),
-                    state: h.state,
-                    alternatives: model(
-                        h.alternatives
-                            .iter()
-                            .map(|c| SharedString::from(c.as_str())),
-                    ),
-                }
-            })));
+            let fresh = rows.iter().map(|h| ui::HotkeySetting {
+                keys: model(h.keys.iter().map(|k| SharedString::from(k.as_str()))),
+                value: h.value.as_str().into(),
+                conflict: h.conflict.as_str().into(),
+                state: h.state,
+                alternatives: model(
+                    h.alternatives
+                        .iter()
+                        .map(|c| SharedString::from(c.as_str())),
+                ),
+            });
+            // In place, so the recorder just set keeps the focus (blind test 1, L11).
+            if let Some(m) = crate::binding::refreshed_model(&window.get_hotkeys(), fresh.collect())
+            {
+                window.set_hotkeys(m);
+            }
             *self.shown_hotkeys.borrow_mut() = Some(rows);
         }
         window.set_autostart(settings.autostart);

@@ -507,9 +507,11 @@ ui_tests! {
         take(&log);
         press(ui.window(), &key(Key::Escape));
         assert_eq!(ui.get_query(), "");
-        assert_eq!(take(&log), ["query:"], "first Esc restores the list");
+        assert_eq!(take(&log), ["query:"], "first Esc clears the text");
         press(ui.window(), &key(Key::Escape));
-        assert_eq!(take(&log), ["close"], "second Esc hides the Panel");
+        assert!(!take(&log).contains(&"close".to_string()), "second Esc closes the search, not the Panel (M9)");
+        press(ui.window(), &key(Key::Escape));
+        assert_eq!(take(&log), ["close"], "third Esc hides the Panel");
     }
 
     fn escape_clears_a_typed_search_before_it_ends_a_mode() {
@@ -518,9 +520,11 @@ ui_tests! {
         type_text(ui.window(), "ab");
         take(&log);
         press(ui.window(), &key(Key::Escape));
-        assert_eq!(take(&log), ["query:"], "the first Esc clears the search and keeps the mode");
+        assert_eq!(take(&log), ["query:"], "the first Esc clears the text and keeps the mode");
         press(ui.window(), &key(Key::Escape));
-        assert_eq!(take(&log), ["modes-ended"], "the second Esc ends the mode");
+        assert!(!take(&log).contains(&"modes-ended".to_string()), "the second Esc closes the search (M9)");
+        press(ui.window(), &key(Key::Escape));
+        assert_eq!(take(&log), ["modes-ended"], "the third Esc ends the mode");
     }
 
     fn ctrl_f_focuses_and_selects_the_search_text() {
@@ -2566,7 +2570,9 @@ ui_tests! {
         ui.set_app_menu_open(false);
         settle();
         press(ui.window(), &key(Key::Escape));
-        assert_eq!(take(&log), ["query:"], "then the search");
+        assert_eq!(take(&log), ["query:"], "then the text");
+        press(ui.window(), &key(Key::Escape));
+        assert!(!take(&log).contains(&"close".to_string()), "then the search (M9)");
         press(ui.window(), &key(Key::Escape));
         assert_eq!(take(&log), ["close"], "then the Panel");
         // An opened but empty search collapses on Esc as well.
@@ -3496,8 +3502,9 @@ ui_tests! {
     fn the_pinned_strip_is_one_tab_stop_and_arrows_move_inside_it() {
         let (ui, log) = start();
         set_pinned(&ui, fixture::pinned_n(12));
-        // Board, search, New, keep on top, More, close, the tab row, its + button, then the strip: its first chip.
-        for _ in 0..9 {
+        // From the list: the footer, board, search, New, keep on top, More, close, the tab row, its + button, then the
+        // strip: its first chip.
+        for _ in 0..10 {
             press(ui.window(), &key(Key::Tab));
         }
         press(ui.window(), &key(Key::Return));

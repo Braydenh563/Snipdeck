@@ -317,6 +317,8 @@ export component PanelWindow inherits Window {
     // The context menu of a card or pinned chip: the host fills it on `context-menu-requested` /
     // `pinned-context-menu-requested`; the Panel places it at the pointer (`item-menu-x`, `item-menu-y`).
     in property <bool> item-menu-open: false;
+    // The spoken name of the item menu while it shows a second level ("Move to list"); empty: "Item actions".
+    in property <string> item-menu-label: "";
     in property <[MenuEntry]> item-menu-entries;
     // The context menu of a list tab (right-click, Menu, Shift+F10, F2 or a double-click edits): the host sets
     // `list-menu-open` on `list-menu-requested`; its rows are fixed here ("Edit list…", "Delete list", then the three "Sort by" rows).
@@ -597,9 +599,10 @@ export component PanelWindow inherits Window {
     // Scroll offset of the list (<= 0), for tests and for the app to persist.
     out property <length> scroll-y: list.content-y;
     out property <length> list-height: list.height;
-    // Counts the Shift+Tabs that wrap round to the footer's Open Snipdeck button.
-    property <int> focus-open-ticks: 0;
     out property <bool> search-focused: search.has-focus || rest.has-focus;
+    // The keyboard moved through the list (Tab into it, an arrow or page key): the current row draws the focus ring
+    // while the list holds the focus. A click on a row, or the focus leaving, ends it.
+    property <bool> list-kbd: false;
     // A text field of the Panel (search, quick add, symbol search, a group rename) took the caret: the host
     // gives the window the keyboard. The Panel never activates on a click, so without this Windows keeps sending
     // keys (Ctrl+V included) to the app that holds the foreground. (A TouchArea cannot report presses inside a
@@ -1258,19 +1261,8 @@ export component PanelWindow inherits Window {
 
         scope := FocusScope {
             forward-focus: rest;
-            // The window's scope sits before `rest` in the Tab order, so a Tab that reached it would be a second
-            // ring-less stop. It hands the focus on in the direction of travel: forward to `rest` (the list), back to
-            // the footer's Open Snipdeck. Programmatic `focus()` is forwarded by `forward-focus` as before.
-            property <bool> tab-back: false;
-            focus-gained(reason) => {
-                if (reason == FocusReason.tab-navigation) {
-                    if (self.tab-back) {
-                        root.focus-open-ticks += 1;
-                    } else {
-                        rest.focus();
-                    }
-                }
-            }
+            // Not a Tab stop: Tab wraps from the footer to the header, and the list has its own place (M2).
+            focus-on-tab-navigation: false;
 
             capture-key-pressed(event) => {
                 // Esc first closes a tooltip on screen, and does nothing else on that press.
@@ -1286,9 +1278,6 @@ export component PanelWindow inherits Window {
                     if (event.text == Key.Return) { root.frame-ended(true); }
                     if (event.text == Key.Escape) { root.frame-ended(false); }
                     return accept;
-                }
-                if (event.text == Key.Tab || event.text == Key.Backtab) {
-                    self.tab-back = event.text == Key.Backtab || event.modifiers.shift;
                 }
                 // A group header's name is being typed: its field takes every key (Enter keeps, Esc cancels). Once the
                 // Panel's own list or search has the focus again (the header went away mid-rename), the keys are theirs.
@@ -1565,7 +1554,14 @@ export component PanelWindow inherits Window {
                     return accept;
                 }
                 if (event.text == Key.Escape) {
-                    if (root.searching || root.search-user) {
+                    // One step per press (blind test 1, M9): the text, then the open search, then the Panel.
+                    if (root.searching && root.search-block) {
+                        root.search-user = true;
+                        root.query = "";
+                        root.selected-index = 0;
+                        list.content-y = 0px;
+                        root.query-changed("");
+                    } else if (root.searching || root.search-user) {
                         root.clear-query();
                     } else if (root.stack-visible) {
                         root.stack-ended();
@@ -1662,6 +1658,9 @@ export component PanelWindow inherits Window {
                     }
                 }
                 if (!switcher.has-focus && !root.list-hidden) {
+                    if (event.text == Key.DownArrow || event.text == Key.UpArrow || event.text == Key.PageDown || event.text == Key.PageUp) {
+                        root.list-kbd = true;
+                    }
                     if (event.text == Key.DownArrow) {
                         root.move-selection(root.cols);
                         return accept;
@@ -1672,6 +1671,13 @@ export component PanelWindow inherits Window {
                     }
                     if (event.text == Key.PageDown) {
                         root.move-selection(root.page-rows);
+                        return accept;
+                    }
+                    // Home and End alone while the list holds the focus (in the search field they move the caret).
+                    if (rest.has-focus && !root.recent-open && !root.symbols-open && !root.colours-open
+                        && !event.modifiers.shift && !event.modifiers.alt && (event.text == Key.Home || event.text == Key.End)) {
+                        root.list-kbd = true;
+                        root.move-selection(event.text == Key.Home ? -root.rows.length : root.rows.length);
                         return accept;
                     }
                     if (event.text == Key.PageUp) {
@@ -1733,12 +1739,6 @@ export component PanelWindow inherits Window {
                     return accept;
                 }
                 return reject;
-            }
-
-            // Where the focus waits while the search is collapsed (see `focus-typing`); it must not sit under a clip.
-            rest := FocusScope {
-                width: 0px;
-                height: 0px;
             }
 
             VerticalLayout {
@@ -2177,6 +2177,7 @@ export component PanelWindow inherits Window {
                         tabs: root.tabs;
                         current <=> root.current-tab;
                         label: @tr("Lists");
+                        a11y-description: @tr("Left and Right or Ctrl+Tab switch the tab");
                         add-label: @tr("Add list");
                         scroll-left-label: @tr("Scroll left");
                         scroll-right-label: @tr("Scroll right");
@@ -2184,6 +2185,11 @@ export component PanelWindow inherits Window {
                         // The "+" is the last 28px of the bar.
                         changed add-active => { root.tip-set(self.add-label, self.absolute-position.x + self.width - Space.hit, self.absolute-position.y, Space.hit, self.height, self.add-active); }
                         selected(index) => { root.pick-tab(index); }
+                        // Closing a tab sends the keys to the list; the arrows keep them in the tab row.
+                        step-past(dir) => {
+                            root.cycle-tab(dir);
+                            self.focus();
+                        }
                         drop-accepted(data) => { root.payload-row(data) >= 0 && !root.searching }
                         tab-dropped(index, data) => { root.row-dropped-on-tab(root.payload-row(data), index); }
                         add-clicked => { root.add-list-requested(); }
@@ -2222,6 +2228,26 @@ export component PanelWindow inherits Window {
                     clip: true;
                     // The quiet List rows are transparent: the list sits on `bg.surface` (DESIGN.md §4 ItemCard anatomy).
                     background: Theme.bg-surface;
+
+                    // Where the focus waits while the search is collapsed (see `focus-typing`). It is what a screen
+                    // reader meets while the arrows move through the rows (blind test 1 H2): the list, named, with the
+                    // current row as its value, over the deck's area (it draws nothing and takes no pointer). In the
+                    // deck, so Tab reaches it after the tabs and before the footer (M2).
+                    rest := FocusScope {
+                        width: root.list-hidden ? 0px : parent.width;
+                        height: root.list-hidden ? 0px : parent.height;
+                        focus-on-click: false;
+                        accessible-role: AccessibleRole.list;
+                        accessible-label: @tr("Item list");
+                        accessible-value: root.sel >= 0 && root.sel < root.rows.length ? root.rows[root.sel].title : "";
+                        // Arriving by Tab shows the ring on the current row, as an arrow does.
+                        focus-gained(reason) => {
+                            if (reason == FocusReason.tab-navigation) { root.list-kbd = true; }
+                        }
+                        changed has-focus => {
+                            if (!self.has-focus) { root.list-kbd = false; }
+                        }
+                    }
 
                     // Inset by the focus ring's reach (4px) so the viewport never clips the ring of the selected card.
                     list := ListView {
@@ -2382,7 +2408,7 @@ export component PanelWindow inherits Window {
                                                 pick-mode: root.marked-count > 0 || root.select-mode || root.delete-mode;
                                                 actions-hidden: root.marked-count > 0 || root.select-mode || root.delete-mode;
                                                 modifier-picks: true;
-                                                show-focus: (root.marked-count > 0 || root.select-mode || root.delete-mode) && i == root.sel && !item.deleted-pending;
+                                                show-focus: (root.marked-count > 0 || root.select-mode || root.delete-mode || (root.list-kbd && rest.has-focus)) && i == root.sel && !item.deleted-pending;
                                                 title: item.title;
                                                 mark-before: item.mark-before;
                                                 mark-text: item.mark-text;
@@ -2413,6 +2439,7 @@ export component PanelWindow inherits Window {
                                                 pull-on-click: root.click-mode != 1;
                                                 pull-on-double: root.click-mode == 1;
                                                 clicked => {
+                                                    root.list-kbd = false;
                                                     if (!root.delete-mode && !root.select-mode) {
                                                         root.selected-index = i;
                                                         root.row-clicked(i);
@@ -2704,6 +2731,7 @@ export component PanelWindow inherits Window {
 
                     // ---- The Symbols tab: emoji, kaomoji and icons; click pastes, Shift+click copies -------------------
                     if root.symbols-open: SymbolsView {
+                        focus-on-open: !root.tabs-focused;
                         search-ticks: root.search-ticks;
                         width: parent.width;
                         height: parent.height;
@@ -3033,9 +3061,6 @@ export component PanelWindow inherits Window {
                         // Right: "Open Snipdeck", icon only below 300px.
                         open-button := Rectangle {
                             property <bool> tip-on: open-touch.has-hover || open-scope.has-focus;
-                            // The window's scope sends a Shift+Tab here (see `focus-open-ticks`).
-                            property <int> focus-open-request: root.focus-open-ticks;
-                            changed focus-open-request => { open-scope.focus(); }
                             width: root.narrow ? Space.hit : open-row.preferred-width;
                             height: Space.hit;
                             y: (parent.height - self.height) / 2;
@@ -3259,7 +3284,7 @@ export component PanelWindow inherits Window {
             // Inside the window at any height (and top-docked, where the top is the screen's top): a taller menu scrolls.
             menu-max-h: root.height - 2 * Space.s2 - Space.menu-clear;
             entries: root.item-menu-entries;
-            label: @tr("Item actions");
+            label: root.item-menu-label != "" ? root.item-menu-label : @tr("Item actions");
             icons: false;
             init => { self.focus-menu(); }
             activated(i) => {

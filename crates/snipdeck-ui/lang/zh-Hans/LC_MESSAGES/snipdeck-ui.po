@@ -1067,6 +1067,9 @@ msgstr "副本在“最近”中保留的天数"
 msgid "Days in the Trash"
 msgstr "回收站保留天数"
 
+msgid "Default"
+msgstr "默认"
+
 msgid "Delete"
 msgstr "删除"
 
@@ -1610,15 +1613,6 @@ msgstr "隐藏面板"
 msgid "Hide the Panel when it loses focus"
 msgstr "失去焦点时隐藏面板"
 
-msgid "Hide the text changes"
-msgstr "隐藏文本变换"
-
-msgid "Hide the text tools"
-msgstr "隐藏文本工具"
-
-msgid "Hide title, colour, tags, trigger and privacy"
-msgstr "隐藏标题、颜色、标签、触发词和隐私"
-
 msgid "History is paused"
 msgstr "历史记录已暂停"
 
@@ -1883,6 +1877,9 @@ msgstr "离开延迟"
 
 msgid "Left"
 msgstr "左侧"
+
+msgid "Left and Right or Ctrl+Tab switch the tab"
+msgstr "左右键或 Ctrl+Tab 切换标签页"
 
 msgid "Left edge"
 msgstr "左边"
@@ -2182,9 +2179,6 @@ msgstr "已将“{}”移到回收站"
 
 msgid "Music"
 msgstr "音乐"
-
-msgid "My snippets"
-msgstr "我的片段"
 
 msgid "Name"
 msgstr "名称"
@@ -3542,17 +3536,8 @@ msgstr "显示面板"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "在任务栏和 Alt+Tab 中显示面板"
 
-msgid "Show the text changes"
-msgstr "显示文本变换"
-
-msgid "Show the text tools"
-msgstr "显示文本工具"
-
 msgid "Show the welcome tour again"
 msgstr "再次显示欢迎导览"
-
-msgid "Show title, colour, tags, trigger and privacy"
-msgstr "显示标题、颜色、标签、触发词和隐私"
 
 msgid "Showing the first {}"
 msgstr "显示前 {} 项"
@@ -5368,6 +5353,9 @@ msgstr "{}，{}"
 
 msgid "{}, {} of {}"
 msgstr "{}，第 {} 项（共 {} 项）"
+
+msgid "{}. Press Delete to clear it."
+msgstr "{}。按 Delete 清除。"
 
 msgid "{}.{} MB"
 msgstr "{}.{} MB"

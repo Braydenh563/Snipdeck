@@ -218,6 +218,8 @@ export component ListTabBar inherits Rectangle {
     // Accessible names for the bar and the add button (the app translates them).
     in property <string> label;
     in property <string> add-label;
+    // How to move between the tabs, for screen readers (the bar shows no hint).
+    in property <string> a11y-description;
     // Names of the two caret buttons that scroll tabs lying out of view (the app translates them).
     in property <string> scroll-left-label;
     in property <string> scroll-right-label;
@@ -252,10 +254,13 @@ export component ListTabBar inherits Rectangle {
     forward-focus: scope;
     accessible-role: tab-list;
     accessible-label: root.label;
+    accessible-description: root.a11y-description;
     accessible-item-count: root.tabs.length;
     accessible-orientation: Orientation.horizontal;
     accessible-delegate-focus: root.current;
 
+    // An arrow went past the first or last tab (or no tab is current): the host's own tabs come next.
+    callback step-past(dir: int);
     function select(index: int) {
         if (index < 0 || index >= root.tabs.length || (index == root.current && !root.none-selected)) {
             return;
@@ -287,11 +292,20 @@ export component ListTabBar inherits Rectangle {
     scope := FocusScope {
         focus-on-click: false;
         key-pressed(event) => {
+            // Past either end (or from no list at all) the host takes the arrow to its own tabs (blind test 1, M2).
             if (event.text == Key.LeftArrow) {
-                root.select(root.current - 1);
+                if (root.none-selected || root.current <= 0) {
+                    root.step-past(-1);
+                } else {
+                    root.select(root.current - 1);
+                }
                 return accept;
             } else if (event.text == Key.RightArrow) {
-                root.select(root.current + 1);
+                if (root.none-selected || root.current >= root.tabs.length - 1) {
+                    root.step-past(1);
+                } else {
+                    root.select(root.current + 1);
+                }
                 return accept;
             } else if (event.text == Key.Home) {
                 root.select(0);

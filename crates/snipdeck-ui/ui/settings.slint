@@ -655,9 +655,11 @@ export component SettingsPage inherits Window {
                     root.close-erase();
                 } else if (root.master-mode != MasterMode.closed && !root.master-busy) {
                     root.close-master();
-                } else if (root.clear-recent-ask || root.picker-recents-asking) {
+                } else if (root.clear-recent-ask || root.picker-recents-asking || root.recent-off-ask) {
+                    // Esc on "Delete what Recent has kept?" is "Keep Recent on".
                     root.clear-recent-ask = false;
                     root.picker-recents-asking = false;
+                    root.recent-off-ask = false;
                 } else {
                     root.close-requested();
                 }

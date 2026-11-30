@@ -45,7 +45,7 @@ impl StarterWords {
     pub fn english() -> Self {
         let card = |title: &str, text: &str| (title.to_owned(), text.to_owned());
         Self {
-            board: "My snippets".to_owned(),
+            board: "Default".to_owned(),
             list: "Snippets".to_owned(),
             getting_started: "Getting started".to_owned(),
             cards: [

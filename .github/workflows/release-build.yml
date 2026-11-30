@@ -38,6 +38,8 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
+          # About shows the build date from this (build.rs reads SOURCE_DATE_EPOCH): the commit time.
+          $env:SOURCE_DATE_EPOCH = (git log -1 --format=%ct).Trim()
           cargo build -p snipdeck-app --locked
           if ($LASTEXITCODE -ne 0) { throw "cargo build exited $LASTEXITCODE" }
           $exe = "target\debug\snipdeck-app.exe"
@@ -49,7 +51,11 @@ jobs:
           Copy-Item $exe dist\$name\app\snipdeck.exe
           Copy-Item Snipdeck.bat dist\$name\
           Copy-Item tools\launcher dist\$name\tools\launcher -Recurse
-          Copy-Item README.md, LICENSE*, THIRD_PARTY_NOTICES.md, docs\user-guide.md dist\$name\ -ErrorAction SilentlyContinue
+          Copy-Item README.md, LICENSE*, THIRD_PARTY_NOTICES.md, docs\user-guide.md dist\$name\
+          # A renamed or missing file must stop the job, not ship a zip without it.
+          foreach ($f in @('README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs\user-guide.md')) {
+            if (-not (Test-Path "dist\$name\$(Split-Path $f -Leaf)")) { throw "missing from the zip: $f" }
+          }
           Compress-Archive -Path dist\$name\* -DestinationPath dist\$name.zip
           $hash = (Get-FileHash dist\$name.zip -Algorithm SHA256).Hash.ToLower()
           "$hash  $name.zip" | Set-Content dist\$name.zip.sha256
