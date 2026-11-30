@@ -1106,6 +1106,9 @@ msgstr "グループを削除"
 msgid "Delete list"
 msgstr "リストを削除"
 
+msgid "Delete list {}"
+msgstr "リスト「{}」を削除"
+
 msgid "Delete list {}?"
 msgstr "リスト「{}」を削除しますか？"
 
@@ -1247,6 +1250,9 @@ msgstr "スニペットを編集"
 msgid "Edit list"
 msgstr "リストを編集"
 
+msgid "Edit list {}"
+msgstr "リスト「{}」を編集"
+
 msgid "Edit list…"
 msgstr "リストを編集…"
 
@@ -1342,6 +1348,9 @@ msgstr "すべてのコマンドが検索ひとつで見つかる"
 
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr "「{}」が付いたスニペットすべてに「{}」が付き、「{}」は削除されます。元に戻せます。"
+
+msgid "Every list with its items. Edit renames it or changes its colour, icon and sort. Deleting a list asks what happens to its items; you can undo it."
+msgstr "すべてのリストとそのスニペット。「編集」で名前、色、アイコン、並び順を変更できます。リストを削除すると、スニペットの扱いを確認します。元に戻せます。"
 
 msgid "Everything checks out."
 msgstr "問題ありません。"
@@ -1763,8 +1772,14 @@ msgstr "貼り付けたスニペットがここに表示されます。"
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr "スニペットもリストと一緒にごみ箱へ移動します。元に戻せます。"
 
+msgid "Its items move to a new list. You can undo it."
+msgstr "スニペットは新しいリストに移動します。元に戻せます。"
+
 msgid "Its items move to another list on this board. You can undo it."
 msgstr "スニペットはこのボードの別のリストに移動します。元に戻せます。"
+
+msgid "Its items move to the list below. You can undo it."
+msgstr "スニペットは下のリストに移動します。元に戻せます。"
 
 msgid "Its lists and items move to the board below. You can undo it."
 msgstr "リストとスニペットは下のボードに移動します。元に戻せます。"
@@ -2007,6 +2022,9 @@ msgstr "ボードを管理"
 msgid "Manage boards…"
 msgstr "ボードを管理…"
 
+msgid "Manage lists"
+msgstr "リストを管理"
+
 msgid "Manage tags"
 msgstr "タグを管理"
 
@@ -2121,8 +2139,17 @@ msgstr "下へ移動"
 msgid "Move group to list…"
 msgstr "グループをリストに移動…"
 
+msgid "Move its items to"
+msgstr "スニペットの移動先"
+
 msgid "Move its lists to"
 msgstr "リストの移動先"
+
+msgid "Move list {} down"
+msgstr "リスト「{}」を下へ"
+
+msgid "Move list {} up"
+msgstr "リスト「{}」を上へ"
 
 msgid "Move panel"
 msgstr "パネルを移動"

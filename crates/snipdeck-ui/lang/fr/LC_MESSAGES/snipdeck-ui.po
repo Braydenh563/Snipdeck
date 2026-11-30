@@ -1107,6 +1107,9 @@ msgstr "Supprimer le groupe"
 msgid "Delete list"
 msgstr "Supprimer la liste"
 
+msgid "Delete list {}"
+msgstr "Supprimer la liste {}"
+
 msgid "Delete list {}?"
 msgstr "Supprimer la liste {} ?"
 
@@ -1248,6 +1251,9 @@ msgstr "Modifier l’extrait"
 msgid "Edit list"
 msgstr "Modifier la liste"
 
+msgid "Edit list {}"
+msgstr "Modifier la liste {}"
+
 msgid "Edit list…"
 msgstr "Modifier la liste…"
 
@@ -1343,6 +1349,9 @@ msgstr "Chaque commande, à une recherche près"
 
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr "Chaque extrait marqué « {} » reçoit « {} » et « {} » est supprimée. Vous pouvez annuler."
+
+msgid "Every list with its items. Edit renames it or changes its colour, icon and sort. Deleting a list asks what happens to its items; you can undo it."
+msgstr "Toutes les listes avec leurs extraits. Modifier change le nom, la couleur, l'icône et le tri. La suppression d'une liste demande ce que deviennent ses extraits ; vous pouvez l'annuler."
 
 msgid "Everything checks out."
 msgstr "Tout est en ordre."
@@ -1767,8 +1776,14 @@ msgstr "Les extraits que vous collez apparaîtront ici."
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr "Ses extraits vont à la corbeille avec elle. Vous pouvez l'annuler."
 
+msgid "Its items move to a new list. You can undo it."
+msgstr "Ses extraits passent dans une nouvelle liste. Vous pouvez l'annuler."
+
 msgid "Its items move to another list on this board. You can undo it."
 msgstr "Ses extraits passent dans une autre liste de ce tableau. Vous pouvez l'annuler."
+
+msgid "Its items move to the list below. You can undo it."
+msgstr "Ses extraits passent dans la liste ci-dessous. Vous pouvez l'annuler."
 
 msgid "Its lists and items move to the board below. You can undo it."
 msgstr "Ses listes et extraits passent dans le tableau choisi ci-dessous. Vous pouvez l'annuler."
@@ -2012,6 +2027,9 @@ msgstr "Gérer les tableaux"
 msgid "Manage boards…"
 msgstr "Gérer les tableaux…"
 
+msgid "Manage lists"
+msgstr "Gérer les listes"
+
 msgid "Manage tags"
 msgstr "Gérer les étiquettes"
 
@@ -2126,8 +2144,17 @@ msgstr "Descendre"
 msgid "Move group to list…"
 msgstr "Déplacer le groupe vers la liste…"
 
+msgid "Move its items to"
+msgstr "Déplacer ses extraits vers"
+
 msgid "Move its lists to"
 msgstr "Déplacer ses listes vers"
+
+msgid "Move list {} down"
+msgstr "Descendre la liste {}"
+
+msgid "Move list {} up"
+msgstr "Monter la liste {}"
 
 msgid "Move panel"
 msgstr "Déplacer le panneau"

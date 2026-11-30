@@ -220,6 +220,7 @@ fn start() -> (MainWindow, Log) {
     hook!(on_tag_delete_confirmed, |i| format!("tag-delete:{i}"));
     hook!(on_empty_trash_confirmed, || "empty-trash".to_string());
     hook!(on_manage_tags_requested, || "manage-tags".to_string());
+    hook!(on_manage_lists_requested, || "manage-lists".to_string());
     hook!(on_palette_opened, || "palette-opened".to_string());
     hook!(on_palette_query_changed, |q| format!("palette-query:{q}"));
     hook!(on_command_requested, |id| format!("command:{id}"));
@@ -3708,6 +3709,15 @@ ui_tests! {
         assert_eq!(take(&log), ["add-list"]);
         find(&ui, "Manage tags", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(take(&log), ["manage-tags"]);
+        find(&ui, "Manage lists", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["manage-lists"]);
+    }
+
+    fn the_lists_heading_has_a_gear_for_manage_lists() {
+        let (ui, log) = start();
+        take(&log);
+        find(&ui, "Manage lists", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["manage-lists"]);
     }
 
     fn the_help_menu_lists_the_pages_then_the_panel_in_a_fixed_order() {

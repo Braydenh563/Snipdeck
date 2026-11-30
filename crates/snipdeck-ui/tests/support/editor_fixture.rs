@@ -7,8 +7,8 @@ use slint::{
 };
 use snipdeck_ui::{
     BackupRow, BoardEntry, BoardManager, ChoiceEntry, HelpCheck, HelpWindow, HotkeySetting,
-    ItemEditor, ListEditor, OnboardingWindow, PasteRuleRow, SettingsPage, ShortcutGroup,
-    ShortcutLineData, TagManager, TipCard, TipTexts,
+    ItemEditor, ListEditor, ListEntry, ListManager, OnboardingWindow, PasteRuleRow, SettingsPage,
+    ShortcutGroup, ShortcutLineData, TagManager, TipCard, TipTexts,
 };
 
 pub fn strings(items: &[&str]) -> ModelRc<SharedString> {
@@ -288,6 +288,29 @@ pub fn board_manager(ui: &BoardManager) {
             "A rather long board name that has to be elided somewhere",
             1,
             0,
+            true,
+            false,
+            false,
+        ),
+    ])));
+}
+
+pub fn list_manager(ui: &ListManager) {
+    let row = |name: &str, items, tinted, can_up, can_down| ListEntry {
+        name: name.into(),
+        items,
+        icon: slint::Image::default(),
+        color: Color::from_rgb_u8(0x3b, 0x82, 0xf6),
+        tinted,
+        can_up,
+        can_down,
+    };
+    ui.set_lists(ModelRc::new(VecModel::from(vec![
+        row("Work \u{b7} Links", 12, true, false, true),
+        row("Work \u{b7} Emails", 0, false, true, false),
+        row(
+            "Personal \u{b7} A rather long list name that has to be elided somewhere",
+            5,
             true,
             false,
             false,

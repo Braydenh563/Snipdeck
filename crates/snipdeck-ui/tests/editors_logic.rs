@@ -15,7 +15,8 @@ use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, Eleme
 use slint::{ComponentHandle, Global, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
     BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow, ItemEditor,
-    ListEditor, OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage, TagManager,
+    ListEditor, ListManager, OnboardingWindow, SegmentedFitGallery, SettingsFilter, SettingsPage,
+    TagManager,
 };
 
 #[path = "support/mod.rs"]
@@ -1358,6 +1359,55 @@ ui_tests! {
         w.dispatch_event(slint::platform::WindowEvent::PointerReleased { position: pos(size.height * 9.0), button });
         settle();
         assert_eq!(take(&log), ["move:0:2"]);
+    }
+
+    fn the_list_manager_moves_within_a_board_asks_before_deleting_items_and_closes_with_escape() {
+        let ui = ListManager::new().expect("list manager");
+        fixture::list_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_move_requested(move |i, d| log.borrow_mut().push(format!("move:{i}:{d}")));
+        }
+        {
+            let log = log.clone();
+            ui.on_delete_requested(move |i, t| log.borrow_mut().push(format!("delete:{i}:{t}")));
+        }
+        {
+            let log = log.clone();
+            ui.on_choices_requested(move |i| log.borrow_mut().push(format!("choices:{i}")));
+        }
+        ui.on_close_requested(log_hook(&log, "close"));
+        ui.on_help_requested(log_hook(&log, "help"));
+
+        // Alt+Down moves the row only where the next list is on the same board.
+        chord(ui.window(), &[Key::Alt], &key(Key::DownArrow));
+        settle();
+        assert_eq!(take(&log), ["move:0:1"]);
+        assert_eq!(ui.get_cursor(), 1);
+        chord(ui.window(), &[Key::Alt], &key(Key::DownArrow));
+        settle();
+        assert_eq!(take(&log), Vec::<String>::new(), "the next list is another board's");
+        assert_eq!(ui.get_cursor(), 1);
+
+        // A list with no items goes at once; one with items asks first.
+        press_key(&ui, Key::Delete);
+        assert_eq!(take(&log), ["delete:1:-1"]);
+        ui.set_cursor(0);
+        press_key(&ui, Key::Delete);
+        assert_eq!(take(&log), ["choices:0"]);
+        assert_eq!(ui.get_delete_index(), 0);
+        assert!(!missing(&ui, "Delete list", AccessibleRole::Button));
+        ui.set_delete_index(-1);
+        settle();
+
+        press_key(&ui, Key::F1);
+        press_key(&ui, Key::Escape);
+        assert_eq!(take(&log), ["help", "close"]);
+        let rows = all(&ui, "Work \u{b7} Links", AccessibleRole::ListItem);
+        assert_eq!(rows[0].accessible_description().as_deref(), Some("12 items"));
     }
 
     // ---- Tag management ----------------------------------------------------------------------
