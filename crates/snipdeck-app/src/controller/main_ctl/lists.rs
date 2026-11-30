@@ -130,10 +130,24 @@ where
     /// Alt+Up / Alt+Down on list `index` of the sidebar.
     pub fn main_reorder_list(&mut self, index: usize, delta: isize) {
         self.main_fresh();
-        let Some(board) = self.main.board() else {
+        // With "All boards" the sidebar holds several boards' lists: a list moves among its own
+        // board's only.
+        let Some(moved) = self.main.lists().get(index).map(|l| l.id) else {
             return;
         };
-        let order: Vec<ListId> = self.main.lists().iter().map(|l| l.id).collect();
+        let Some(board) = self.main.board_of_list(moved) else {
+            return;
+        };
+        let order: Vec<ListId> = self
+            .main
+            .lists()
+            .iter()
+            .filter(|l| l.board_id == board)
+            .map(|l| l.id)
+            .collect();
+        let Some(index) = order.iter().position(|l| *l == moved) else {
+            return;
+        };
         let Some((to, placement)) = reorder(&order, index, delta) else {
             return;
         };
@@ -401,7 +415,7 @@ where
     }
 
     pub(super) fn board_menu_entries(&self) -> Vec<BoardMenuEntry> {
-        let current = self.main.board();
+        let current = self.main.board().filter(|_| !self.main.all_boards());
         let mut entries: Vec<BoardMenuEntry> = self
             .main
             .boards()
@@ -413,6 +427,11 @@ where
                 icon: b.icon,
             })
             .collect();
+        if self.main.boards().len() > 1 {
+            entries.push(BoardMenuEntry::AllBoards {
+                current: self.main.all_boards(),
+            });
+        }
         entries.push(BoardMenuEntry::Separator);
         entries.push(BoardMenuEntry::New);
         entries.push(BoardMenuEntry::Manage);
@@ -432,6 +451,12 @@ where
                     self.open_board(id);
                     self.revealed = None;
                 }
+            }
+            BoardMenuEntry::AllBoards { .. } => {
+                if self.main.open_all_boards(&self.store).is_err() {
+                    self.show_toast(failed());
+                }
+                self.revealed = None;
             }
             BoardMenuEntry::Separator => {}
             BoardMenuEntry::New => self.new_board(),

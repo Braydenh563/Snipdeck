@@ -232,6 +232,9 @@ msgstr "Ao digitar os dois primeiros caracteres de um gatilho, uma pequena dica 
 msgid "All"
 msgstr "Todos"
 
+msgid "All boards"
+msgstr "Todos os quadros"
+
 msgid "All global shortcuts are set."
 msgstr "Todos os atalhos globais estão definidos."
 
@@ -306,6 +309,9 @@ msgstr "Outro app usa {}: use o mouse para essas"
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Outro backup ou exportação ainda está em andamento. Tente novamente quando terminar."
+
+msgid "Another board already has this name."
+msgstr "Outro quadro já tem este nome."
 
 msgid "Another item already uses this trigger."
 msgstr "Outro trecho já usa este gatilho."
@@ -704,9 +710,6 @@ msgstr "Comandos"
 
 msgid "Commands (Ctrl+K)"
 msgstr "Comandos (Ctrl+K)"
-
-msgid "Commands (every action)"
-msgstr "Comandos (todas as ações)"
 
 msgid "Commands in the Main window"
 msgstr "Comandos na janela principal"
@@ -2134,6 +2137,9 @@ msgstr "Mover painel (setas)"
 
 msgid "Move selected item to Trash"
 msgstr "Mover trecho selecionado para a Lixeira"
+
+msgid "Move selected item to a list…"
+msgstr "Mover trecho selecionado para uma lista…"
 
 msgid "Move the group down"
 msgstr "Mover o grupo para baixo"
@@ -3817,6 +3823,9 @@ msgid_plural "Tag removed from {} items"
 msgstr[0] "Tag removida de {} trecho"
 msgstr[1] "Tag removida de {} trechos"
 
+msgid "Tag selected item…"
+msgstr "Etiquetar trecho selecionado…"
+
 msgid "Tag: {}"
 msgstr "Etiqueta: {}"
 
@@ -4761,6 +4770,9 @@ msgstr "backup cópia salvar segurança"
 msgid "board change"
 msgstr "alteração do quadro"
 
+msgid "boards rename delete reorder workspaces"
+msgstr "quadros renomear excluir reordenar espaços de trabalho"
+
 msgid "bring back undelete trash recover"
 msgstr "recuperar restaurar lixeira"
 
@@ -5048,6 +5060,9 @@ msgstr "s"
 msgid "save file download copy out"
 msgstr "salvar arquivo baixar exportar"
 
+msgid "send transfer relocate other list"
+msgstr "enviar transferir realocar outra lista"
+
 msgid "slug-like-this"
 msgstr "slug-como-este"
 
@@ -5068,6 +5083,12 @@ msgstr "mudança de etiqueta"
 
 msgid "tag: {}"
 msgstr "etiqueta: {}"
+
+msgid "tags label labels categorise categorize"
+msgstr "etiquetas etiqueta categorizar classificar"
+
+msgid "tags labels rename delete merge"
+msgstr "etiquetas renomear excluir mesclar"
 
 msgid "the choice option {} is listed twice"
 msgstr "a opção {} aparece duas vezes"

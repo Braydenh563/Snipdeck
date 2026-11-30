@@ -6,7 +6,7 @@ use snipdeck_store::Trashable;
 
 use crate::history::{Action, Change, Record};
 
-use super::super::{Controller, Library, ToastMessage, failed, success};
+use super::super::{Controller, Effect, Library, ToastMessage, failed, success};
 use super::{EditorSlot, EditorTarget, Opened, neutral_toast};
 use crate::{
     host::ClipboardText,
@@ -31,21 +31,54 @@ where
             self.main.mark_stale();
             return;
         };
+        self.open_new_list_editor(board);
+    }
+
+    /// The Panel's "+" tab: the same name editor, for the board the Panel shows (blind-1 L4).
+    /// Saving shows the new list in the Panel.
+    pub fn panel_new_list(&mut self) -> Vec<Effect> {
+        self.main_fresh();
+        let Some(board) = self.model.board() else {
+            self.add_list();
+            self.main.mark_stale();
+            return Vec::new();
+        };
+        self.open_new_list_editor(board);
+        vec![Effect::OpenListEditor]
+    }
+
+    /// The list editor for a new list on `board`, with a numbered sample name.
+    fn open_new_list_editor(&mut self, board: BoardId) {
+        let names: Vec<String> = self
+            .store
+            .lists(board)
+            .map(|lists| {
+                lists
+                    .into_iter()
+                    .map(|l| l.name.as_str().to_owned())
+                    .collect()
+            })
+            .unwrap_or_default();
+        let name =
+            crate::starter::numbered_name(&self.starter.new_list, names.iter().map(String::as_str));
+        let board_index = self
+            .main
+            .boards()
+            .iter()
+            .position(|b| b.id == board)
+            .unwrap_or(0);
         self.open_editor(
             EditorTarget::NewList(board),
             EditorView {
                 seq: 0,
                 kind: EditorKind::List,
                 is_new: true,
-                name: crate::starter::numbered_name(
-                    &self.starter.new_list,
-                    self.main.lists().iter().map(|l| l.name.as_str()),
-                ),
+                name,
                 accent: None,
                 icon: None,
                 sort: Sort::MANUAL,
                 boards: self.board_choices(),
-                board_index: self.main.board_position().unwrap_or(0),
+                board_index,
                 can_delete: false,
                 delete_hint: None,
                 name_error: None,
@@ -206,6 +239,27 @@ where
                 return;
             }
         };
+        if matches!(target, EditorTarget::NewBoard | EditorTarget::Board(_)) {
+            let own = match target {
+                EditorTarget::Board(id) => Some(id),
+                _ => None,
+            };
+            let wanted = name.as_str().to_lowercase();
+            let taken = self
+                .main
+                .boards()
+                .iter()
+                .any(|b| Some(b.id) != own && b.name.as_str().to_lowercase() == wanted);
+            if taken {
+                if let Some(slot) = self.editor.as_mut() {
+                    slot.view.name_error = Some(NameError::Taken);
+                }
+                return;
+            }
+        }
+        let Some(slot) = self.editor.as_ref() else {
+            return;
+        };
         let board = slot.view.boards.get(slot.view.board_index).map(|b| b.0);
         match self.write_editor(target, name, accent, icon, sort, board) {
             Ok(opened) => {
@@ -214,6 +268,10 @@ where
                 // the new list or board before that.
                 self.main.mark_stale();
                 self.main_fresh();
+                let new_list = match (target, &opened) {
+                    (EditorTarget::NewList(_), Some(Opened::List(id))) => Some(*id),
+                    _ => None,
+                };
                 match opened {
                     Some(Opened::List(id)) => self.main.open(Section::List(id)),
                     Some(Opened::MovedList(board, id)) => {
@@ -228,6 +286,16 @@ where
                     EditorTarget::NewList(_) | EditorTarget::List(_) => ToastMessage::ListSaved,
                 }));
                 self.library_changed();
+                // A new list on the Panel's board becomes its tab, as "+" did before it asked.
+                if let Some(id) = new_list
+                    && self
+                        .model
+                        .board()
+                        .is_some_and(|b| self.main.board_of_list(id) == Some(b))
+                    && self.model.select_list(&self.store, id).is_ok()
+                {
+                    self.guard_modes();
+                }
             }
             Err(_) => self.show_toast(failed()),
         }

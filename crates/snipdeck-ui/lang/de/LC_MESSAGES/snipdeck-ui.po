@@ -232,6 +232,9 @@ msgstr "Sobald du die ersten zwei Zeichen eines Kürzels tippst, bietet ein klei
 msgid "All"
 msgstr "Alle"
 
+msgid "All boards"
+msgstr "Alle Boards"
+
 msgid "All global shortcuts are set."
 msgstr "Alle globalen Tastenkürzel sind festgelegt."
 
@@ -306,6 +309,9 @@ msgstr "Eine andere App belegt {}: Nutze dafür die Maus"
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Eine andere Sicherung oder ein anderer Export läuft noch. Versuche es erneut, wenn er beendet ist."
+
+msgid "Another board already has this name."
+msgstr "Ein anderes Board hat bereits diesen Namen."
 
 msgid "Another item already uses this trigger."
 msgstr "Ein anderer Textbaustein verwendet dieses Kürzel bereits."
@@ -704,9 +710,6 @@ msgstr "Befehle"
 
 msgid "Commands (Ctrl+K)"
 msgstr "Befehle (Ctrl+K)"
-
-msgid "Commands (every action)"
-msgstr "Befehle (jede Aktion)"
 
 msgid "Commands in the Main window"
 msgstr "Befehle im Hauptfenster"
@@ -2134,6 +2137,9 @@ msgstr "Fenster verschieben (Pfeiltasten)"
 
 msgid "Move selected item to Trash"
 msgstr "Ausgewählten Textbaustein in den Papierkorb verschieben"
+
+msgid "Move selected item to a list…"
+msgstr "Ausgewählten Textbaustein in eine Liste verschieben…"
 
 msgid "Move the group down"
 msgstr "Gruppe nach unten verschieben"
@@ -3817,6 +3823,9 @@ msgid_plural "Tag removed from {} items"
 msgstr[0] "Tag von {} Textbaustein entfernt"
 msgstr[1] "Tag von {} Textbausteinen entfernt"
 
+msgid "Tag selected item…"
+msgstr "Ausgewählten Textbaustein verschlagworten…"
+
 msgid "Tag: {}"
 msgstr "Markierung: {}"
 
@@ -4761,6 +4770,9 @@ msgstr "Sicherung Backup Kopie speichern"
 msgid "board change"
 msgstr "Board-Änderung"
 
+msgid "boards rename delete reorder workspaces"
+msgstr "boards umbenennen löschen sortieren arbeitsbereiche"
+
 msgid "bring back undelete trash recover"
 msgstr "wiederherstellen zurückholen papierkorb"
 
@@ -5048,6 +5060,9 @@ msgstr "s"
 msgid "save file download copy out"
 msgstr "speichern Datei herunterladen ausgeben"
 
+msgid "send transfer relocate other list"
+msgstr "senden übertragen verlegen andere liste"
+
 msgid "slug-like-this"
 msgstr "slug-wie-dieser"
 
@@ -5068,6 +5083,12 @@ msgstr "Tag-Änderung"
 
 msgid "tag: {}"
 msgstr "Schlagwort: {}"
+
+msgid "tags label labels categorise categorize"
+msgstr "schlagwörter schlagwort etiketten kategorisieren"
+
+msgid "tags labels rename delete merge"
+msgstr "schlagwörter etiketten umbenennen löschen zusammenführen"
 
 msgid "the choice option {} is listed twice"
 msgstr "die Auswahloption {} ist doppelt aufgeführt"

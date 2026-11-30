@@ -232,6 +232,9 @@ msgstr "输入触发词的前两个字符后，文本光标处会出现一个小
 msgid "All"
 msgstr "全部"
 
+msgid "All boards"
+msgstr "所有看板"
+
 msgid "All global shortcuts are set."
 msgstr "所有全局快捷键均已设置。"
 
@@ -306,6 +309,9 @@ msgstr "其他应用占用了 {}：请改用鼠标操作"
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "另一个备份或导出仍在进行。请在完成后再试。"
+
+msgid "Another board already has this name."
+msgstr "已有另一个看板使用此名称。"
 
 msgid "Another item already uses this trigger."
 msgstr "另一个片段已使用此触发词。"
@@ -703,9 +709,6 @@ msgstr "命令"
 
 msgid "Commands (Ctrl+K)"
 msgstr "命令（Ctrl+K）"
-
-msgid "Commands (every action)"
-msgstr "命令（所有操作）"
 
 msgid "Commands in the Main window"
 msgstr "主窗口中的命令"
@@ -2129,6 +2132,9 @@ msgstr "移动面板（方向键）"
 
 msgid "Move selected item to Trash"
 msgstr "将所选片段移到回收站"
+
+msgid "Move selected item to a list…"
+msgstr "将所选片段移到列表…"
 
 msgid "Move the group down"
 msgstr "下移该分组"
@@ -3805,6 +3811,9 @@ msgid "Tag removed from {} item"
 msgid_plural "Tag removed from {} items"
 msgstr[0] "已从 {} 个片段移除标签"
 
+msgid "Tag selected item…"
+msgstr "为所选片段添加标签…"
+
 msgid "Tag: {}"
 msgstr "标签：{}"
 
@@ -4745,6 +4754,9 @@ msgstr "备份 复制 保存 安全"
 msgid "board change"
 msgstr "看板更改"
 
+msgid "boards rename delete reorder workspaces"
+msgstr "看板 重命名 删除 排序 工作区"
+
 msgid "bring back undelete trash recover"
 msgstr "找回 恢复 回收站 还原"
 
@@ -5028,6 +5040,9 @@ msgstr "秒"
 msgid "save file download copy out"
 msgstr "保存 文件 下载 导出"
 
+msgid "send transfer relocate other list"
+msgstr "发送 转移 移动 其他列表"
+
 msgid "slug-like-this"
 msgstr "短链接式（slug-like-this）"
 
@@ -5048,6 +5063,12 @@ msgstr "标签更改"
 
 msgid "tag: {}"
 msgstr "标签：{}"
+
+msgid "tags label labels categorise categorize"
+msgstr "标签 分类 归类"
+
+msgid "tags labels rename delete merge"
+msgstr "标签 重命名 删除 合并"
 
 msgid "the choice option {} is listed twice"
 msgstr "选择项 {} 重复出现"

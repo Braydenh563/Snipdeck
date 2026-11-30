@@ -2658,6 +2658,9 @@ export component TagManager inherits Window {
         root.merge-into = "";
     }
     public function finish-create() { root.new-text = ""; }
+    // The sidebar's "New tag" (+): the typing goes to the New tag field.
+    public function focus-new() { new-field.focus(); }
+    out property <bool> new-focused: new-field.has-focus;
 
     property <length> row-h: max(Space.hit * SystemLook.text-scale + Space.s2, Type.line-base + Space.s3);
     property <[ListHue]> hues: [ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.violet, ListHue.slate];
@@ -2730,7 +2733,7 @@ export component TagManager inherits Window {
 
             new-row := HorizontalLayout {
                 spacing: Space.s2;
-                TextField {
+                new-field := TextField {
                     horizontal-stretch: 1;
                     label: @tr("New tag");
                     placeholder: @tr("New tag");

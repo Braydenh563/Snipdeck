@@ -514,7 +514,7 @@ where
                 self.main_manage_boards_open();
                 vec![Effect::OpenListEditor]
             }
-            BoardMenuEntry::Separator => Vec::new(),
+            BoardMenuEntry::AllBoards { .. } | BoardMenuEntry::Separator => Vec::new(),
         }
     }
 

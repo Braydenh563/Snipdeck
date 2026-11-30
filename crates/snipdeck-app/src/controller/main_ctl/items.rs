@@ -437,7 +437,7 @@ where
 
     /// Adds (`on`) or removes `tag` on `items` as one Undo step. `always_say` shows the toast for a
     /// single item too (a drop has no tick to show it).
-    fn tag_items(
+    pub(in crate::controller) fn tag_items(
         &mut self,
         items: &[ItemId],
         tag: snipdeck_core::TagId,
