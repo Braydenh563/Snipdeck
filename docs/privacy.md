@@ -67,7 +67,7 @@ Snipdeck quits ([`crypto.md`](crypto.md)).
 
 ## Typing features (off unless you turn them on)
 
-**Expand abbreviations as I type** and **Suggest snippets as I type** are off for a new install. Only while one
+**Expand triggers as I type** and **Suggest snippets as I type** are off for a new install. Only while one
 of them is on, Snipdeck installs a Windows keyboard hook (and a mouse hook, to notice when you click elsewhere)
 so it can see the characters you type in other programs and match them against your triggers. Typed text is
 never written to disk, logged or sent anywhere; Snipdeck only keeps the last few characters in memory to compare

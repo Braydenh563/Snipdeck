@@ -562,7 +562,7 @@ mod eyedropper {
         assert_eq!(
             w.ctl.view().toast.map(|t| t.message),
             Some(ToastMessage::EyedropKeysBusy {
-                keys: "+, Esc".into()
+                keys: vec![KeyName::Plus, KeyName::Escape]
             })
         );
     }

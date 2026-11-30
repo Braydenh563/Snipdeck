@@ -334,9 +334,9 @@ export component PanelWindow inherits Window {
         { text: @tr("Edit list…"), icon: Icons.pencil-simple },
         { text: @tr("Delete list"), icon: Icons.trash, destructive: true },
         { separator: true },
-        { text: @tr("Sort by: Manual"), icon: root.list-menu-sort == 0 ? Icons.check : root.list-menu-no-icon },
-        { text: @tr("Sort by: Most used"), icon: root.list-menu-sort == 1 ? Icons.check : root.list-menu-no-icon },
-        { text: @tr("Sort by: Recently used"), icon: root.list-menu-sort == 2 ? Icons.check : root.list-menu-no-icon },
+        { text: @tr("Sort by manual order"), icon: root.list-menu-sort == 0 ? Icons.check : root.list-menu-no-icon },
+        { text: @tr("Sort by most used"), icon: root.list-menu-sort == 1 ? Icons.check : root.list-menu-no-icon },
+        { text: @tr("Sort by recently used"), icon: root.list-menu-sort == 2 ? Icons.check : root.list-menu-no-icon },
         { separator: true, hidden: !root.list-menu-css },
         { text: @tr("Copy as CSS variables"), icon: Icons.copy, hidden: !root.list-menu-css },
     ];
@@ -1617,8 +1617,8 @@ export component PanelWindow inherits Window {
                     root.rename-requested(root.sel);
                     return accept;
                 }
-                // With a query, Delete is a text key of the search field.
-                if (event.text == Key.Delete && root.sel >= 0 && !root.searching && !root.list-hidden) {
+                // With a query, Delete is a text key of the search field. On a tab or header button it is not the list's key.
+                if (event.text == Key.Delete && root.search-focused && root.sel >= 0 && !root.searching && !root.list-hidden) {
                     if (root.delete-mode) {
                         root.row-delete-requested(root.sel);
                     } else if (root.marked-count > 0) {
@@ -2431,7 +2431,7 @@ export component PanelWindow inherits Window {
                                                 selected: root.delete-mode ? false : root.marked-count > 0 || root.select-mode ? item.marked : false;
                                                 // The cursor row is only tinted: a full selection fill looked chosen, as if a click would act on it.
                                                 cursor: !root.delete-mode && root.marked-count == 0 && !root.select-mode && i == root.sel;
-                                                masked-hint: @tr("Hidden. Hold Space to reveal.");
+                                                masked-hint: root.searching ? @tr("Hidden. Clear the search, then hold Space to reveal.") : @tr("Hidden. Hold Space to reveal.");
                                                 revealed: i == root.revealed-index;
                                                 pulling: i == root.used-index;
                                                 keyboard-focusable: false;

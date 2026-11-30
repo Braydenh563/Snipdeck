@@ -104,6 +104,11 @@ use crate::{
 pub const REFOCUS_WAIT: Duration = Duration::from_millis(50);
 /// How often [`Controller::paste_tick`] looks at a paste that is waiting for its target.
 pub const PASTE_TICK: Duration = snipdeck_platform::pipeline::POLL_INTERVAL;
+/// How long a new use waits for an earlier paste to end before it is turned away: an ordinary
+/// paste is over in well under this (the Target asks, then [`SETTLE`](snipdeck_platform::pipeline::SETTLE)),
+/// and a Target that never asks would otherwise hold the UI thread for the whole
+/// [`RENDER_WAIT_CAP`](snipdeck_platform::pipeline::RENDER_WAIT_CAP).
+pub const NEXT_USE_WAIT: Duration = Duration::from_millis(200);
 /// A foreground change this soon after the Panel was shown does not hide it: showing the Panel
 /// (a hotkey, the tray) can itself move the foreground around while Windows settles.
 pub const BLUR_GRACE: Duration = Duration::from_millis(400);
@@ -351,6 +356,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     detail_body: Option<main_ctl::detail::DetailBody>,
     /// The item the Main window's large viewer shows, while it is open.
     viewer: Option<ItemId>,
+    /// The pictures the Main and Panel viewers last decoded, by item and change time: a sync
+    /// with a viewer open re-sends the same picture, not a fresh decode (audit3 M20).
+    viewer_pics: std::cell::RefCell<Vec<(ItemId, Timestamp, Option<crate::thumb_cache::Thumb>)>>,
     /// The item the Panel's preview shows, while it is open.
     panel_viewer: Option<ItemId>,
     /// The item editor, while one is open.
@@ -659,6 +667,7 @@ where
             detail_body: None,
             viewer: None,
             panel_viewer: None,
+            viewer_pics: std::cell::RefCell::new(Vec::new()),
             item_editor: None,
             parked_editor: None,
             item_editor_seq: 0,
@@ -1346,7 +1355,7 @@ where
 
     /// The foreground window changed: the Target follows it (see
     /// [`on_target_changed`](Self::on_target_changed)), and an unpinned Panel hides when
-    /// "Hide the Panel when it loses focus" is on. Only the Panel does this: the Main window,
+    /// "Hide the Panel when I click away" is on. Only the Panel does this: the Main window,
     /// Settings and the editors are ordinary windows that stay until closed.
     pub fn on_foreground_changed(&mut self) -> Vec<Effect> {
         // The eyedropper's overlay, then whatever was under the pick point, takes the foreground

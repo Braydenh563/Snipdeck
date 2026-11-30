@@ -16,6 +16,7 @@ use snipdeck_app::{
     toast::ToastMessage,
     wording::toast_text,
 };
+use snipdeck_platform::eyedrop::KeyName;
 use snipdeck_ui::PanelWindow;
 
 #[path = "support/mod.rs"]
@@ -170,12 +171,13 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::StackRunning => 140,
         ToastMessage::FormClosed => 141,
         ToastMessage::NameTooLong { .. } => 142,
-        ToastMessage::ListRestored { .. } => 143,
-        ToastMessage::ListRestoredItems { .. } => 144,
+        ToastMessage::StillPasting => 143,
+        ToastMessage::ListRestored { .. } => 144,
+        ToastMessage::ListRestoredItems { .. } => 145,
     }
 }
 
-const VARIANTS: usize = 145;
+const VARIANTS: usize = 146;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -219,6 +221,7 @@ fn samples() -> Vec<ToastMessage> {
         M::NothingToPasteNext,
         M::StackRunning,
         M::FormClosed,
+        M::StillPasting,
         M::PasteNextFinished,
         M::HotkeyInUse {
             chord: s("Ctrl+Alt+Space"),
@@ -422,7 +425,9 @@ fn samples() -> Vec<ToastMessage> {
         M::EyedropRefused,
         M::EyedropEnded { timed_out: true },
         M::EyedropEnded { timed_out: false },
-        M::EyedropKeysBusy { keys: s("+, -") },
+        M::EyedropKeysBusy {
+            keys: vec![KeyName::Plus, KeyName::Minus],
+        },
         M::NameNotExact {
             name: s("royalblue"),
             hex: s("#4169e1"),
@@ -663,7 +668,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(said(ToastMessage::ThemeSet(Theme::System)), "Theme: System");
         assert_eq!(said(ToastMessage::ThemeSet(Theme::Light)), "Theme: Light");
         assert_eq!(said(ToastMessage::ThemeSet(Theme::Dark)), "Theme: Dark");
-        assert_eq!(said(ToastMessage::PanelOnTop(true)), "Panel stays open");
+        assert_eq!(said(ToastMessage::PanelOnTop(true)), "Keep Panel open: on");
         assert_eq!(said(ToastMessage::Pinned(true)), "Item pinned");
         assert_eq!(said(ToastMessage::Pinned(false)), "Item unpinned");
         assert_eq!(said(ToastMessage::Duplicated), "Duplicated");
@@ -761,7 +766,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
         );
         assert_eq!(
             said(ToastMessage::PanelOnTop(false)),
-            "Panel closes when you click away"
+            "Keep Panel open: off"
         );
         assert_eq!(
             said(ToastMessage::Imported { items: 0 }),
@@ -873,6 +878,22 @@ fn toast_words_follow_the_selected_translation() {
         assert_eq!(toast_text(&ui, &pasted), "In Outlook eingefügt");
         slint::select_bundled_translation("").expect("back to the source language");
         assert_eq!(toast_text(&ui, &pasted), "Pasted into Outlook");
+    });
+}
+
+// tools 9: the eyedropper's busy keys are named in the selected language, not fixed English.
+#[test]
+fn the_eyedropper_busy_keys_follow_the_selected_translation() {
+    on_ui_thread(|| {
+        let ui = ui();
+        let busy = ToastMessage::EyedropKeysBusy {
+            keys: vec![KeyName::Left, KeyName::Space, KeyName::Escape],
+        };
+        assert!(toast_text(&ui, &busy).contains("Left, Space, Esc"));
+        slint::select_bundled_translation("de").expect("de is bundled");
+        let german = toast_text(&ui, &busy);
+        slint::select_bundled_translation("").expect("back to the source language");
+        assert!(german.contains("Links, Leertaste, Esc"), "{german}");
     });
 }
 

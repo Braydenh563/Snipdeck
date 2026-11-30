@@ -182,13 +182,42 @@ pub fn is_parked(frame: Rect) -> bool {
     frame.x <= -30000 || frame.y <= -30000
 }
 
-/// Puts `frame` where the Panel may be on `monitor`: width within 260 to 480 logical pixels,
+thread_local! {
+    static PANEL_FLOOR: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+/// Remembers the Panel's width floor in logical pixels, as its window works it out from the text
+/// size (`floor-width`: 260 at the usual size, more at a large one). 0 means the usual 260.
+pub fn set_panel_floor(logical: f32) {
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a small positive length, rounded up; anything else is 0"
+    )]
+    let floor = if logical.is_finite() && logical > 0.0 {
+        logical.ceil() as u32
+    } else {
+        0
+    };
+    PANEL_FLOOR.with(|f| f.set(floor));
+}
+
+/// The narrowest the Panel may be at `scale`: 260 logical pixels, or the wider floor a large text
+/// size needs ([`set_panel_floor`]), never more than the widest Panel.
+fn panel_min_w(scale: f32) -> u32 {
+    let floor = PANEL_FLOOR
+        .with(std::cell::Cell::get)
+        .clamp(*PANEL_WIDTH.start(), *PANEL_WIDTH.end());
+    scaled(floor, scale)
+}
+
+/// Puts `frame` where the Panel may be on `monitor`: width within 260 (or the text size's floor) to 480 logical pixels,
 /// height from the minimum to the work area's, and the whole frame inside the work area (a
 /// frame that cannot fit is cut to the work area).
 #[must_use]
 pub fn clamp(frame: Rect, monitor: &Monitor) -> Rect {
     let area = monitor.work_area;
-    let min_w = scaled(*PANEL_WIDTH.start(), monitor.scale);
+    let min_w = panel_min_w(monitor.scale);
     let max_w = scaled(*PANEL_WIDTH.end(), monitor.scale);
     let min_h = scaled(MIN_HEIGHT, monitor.scale);
     let w = frame.w.clamp(min_w, max_w).min(area.w);
@@ -280,7 +309,7 @@ pub fn docked_rect(
     along: Option<i32>,
     full_edge: bool,
 ) -> Rect {
-    let min_w = scaled(*PANEL_WIDTH.start(), scale);
+    let min_w = panel_min_w(scale);
     let max_w = scaled(*PANEL_WIDTH.end(), scale);
     let w = size.0.clamp(min_w, max_w).min(work_area.w);
     let min_h = scaled(MIN_HEIGHT, scale);
@@ -798,6 +827,14 @@ mod tests {
         assert_eq!(clamp(at(100, 100, 1000, 500), &m).w, 480);
         assert_eq!(clamp(at(100, 100, 100, 500), &m).w, 260);
         assert_eq!(clamp(at(100, 100, 333, 500), &m).w, 333);
+        // panel 8: a larger floor (a large text size) holds, up to the widest Panel.
+        set_panel_floor(390.0);
+        let raised = clamp(at(100, 100, 300, 500), &m).w;
+        let docked = docked_rect(DockEdge::Left, m.work_area, (300, 480), 1.0, None, true).w;
+        set_panel_floor(900.0);
+        let capped = clamp(at(100, 100, 300, 500), &m).w;
+        set_panel_floor(0.0);
+        assert_eq!((raised, docked, capped), (390, 390, 480));
     }
 
     #[test]

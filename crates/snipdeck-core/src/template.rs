@@ -875,9 +875,9 @@ impl fmt::Display for TemplateErrorKind {
                 "`{{value:{name}}}` repeats an answer, but nothing asks for `{name}`"
             ),
             Self::Snippet { name, problem } => match problem {
-                SnippetProblem::NotFound => write!(f, "no snippet is titled `{name}`"),
+                SnippetProblem::NotFound => write!(f, "no item is titled `{name}`"),
                 SnippetProblem::Ambiguous => {
-                    write!(f, "more than one snippet is titled `{name}`; rename one")
+                    write!(f, "more than one item is titled `{name}`; rename one")
                 }
                 SnippetProblem::Unusable => write!(
                     f,
@@ -886,13 +886,13 @@ impl fmt::Display for TemplateErrorKind {
                 SnippetProblem::Cycle => write!(f, "`{name}` contains itself"),
                 SnippetProblem::TooMuch => write!(
                     f,
-                    "snippets can be nested {MAX_SNIPPET_DEPTH} deep and used {MAX_SNIPPETS} times in one template"
+                    "items can be nested {MAX_SNIPPET_DEPTH} deep and used {MAX_SNIPPETS} times in one template"
                 ),
                 SnippetProblem::Unavailable => {
                     write!(f, "`{name}` cannot be looked up here")
                 }
             },
-            Self::InSnippet { name, error } => write!(f, "in the snippet `{name}`: {error}"),
+            Self::InSnippet { name, error } => write!(f, "in the item `{name}`: {error}"),
         }
     }
 }

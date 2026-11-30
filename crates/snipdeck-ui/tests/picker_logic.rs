@@ -681,7 +681,7 @@ ui_tests! {
         let (ui, log) = start();
         fixture::set_rows(&ui, Vec::new());
         settle();
-        find(&ui, "Open Snipdeck", AccessibleRole::Button).invoke_accessible_default_action();
+        find(&ui, "Open Panel", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(take(&log), ["open"], "an empty library goes to the Panel");
 
         // A search with no result in a narrow scope offers the wider one.
@@ -780,6 +780,23 @@ ui_tests! {
             .expect("sensitive row");
         let label = secret.accessible_label().unwrap().to_string();
         assert!(!label.contains("hunter2"), "masked: {label}");
+    }
+
+    // panel 9: with a query typed, Space is a text key, so the hint does not offer it.
+    fn a_hidden_row_does_not_offer_space_while_a_search_is_typed() {
+        let (ui, _log) = start();
+        let hint = |ui: &PickerWindow| {
+            rows(ui)
+                .into_iter()
+                .find(|r| r.accessible_label().is_some_and(|l| l.starts_with("Server password")))
+                .expect("sensitive row")
+                .accessible_description()
+                .map(|d| d.to_string())
+        };
+        assert_eq!(hint(&ui).as_deref(), Some("Hidden. Hold Space to reveal."));
+        ui.set_query("serv".into());
+        settle();
+        assert_eq!(hint(&ui).as_deref(), Some("Hidden. Clear the search, then hold Space to reveal."));
     }
 
     // UX-26: the Picker reveals a hidden item the way Main and the Panel do, while Space is held.

@@ -4,7 +4,7 @@ Windows-first sticky-note snippet deck, Rust + Slint. Read `docs/HANDOVER.md` fi
 
 ## Lean workflow
 
-Tier: `max` (set `pro` on the Pro plan). Fast checks: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked` (tests: `cargo test --workspace --locked`; CI also runs `cargo deny check` and a Windows `cargo check`). CI uses the newest stable Rust: also check with `cargo +1.99.1 ...`.
+Tier: `max` (set `pro` on the Pro plan). Fast checks: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked` (tests: `cargo test --workspace --locked`; CI also runs `cargo deny check` and a Windows `cargo check`). CI uses the newest stable Rust: also check with `cargo +1.99.1 ...`. In cloud containers build with `CARGO_BUILD_JOBS=1` (snipdeck-ui is OOM-killed at 2 jobs) and prune stale `target/debug/deps` test binaries when the disk fills.
 
 - Cost is turns times context. Batch independent tool calls; grep, then
   read line ranges (`wc -c` before a read; never `cat` several files in one

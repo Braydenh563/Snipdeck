@@ -263,12 +263,23 @@ where
         if masked {
             MASKED_PREVIEW.clone_into(&mut view.text);
         } else if item.kind == ItemKind::Image {
-            view.image = usecase::item_png(&self.store, id)
-                .ok()
-                .flatten()
-                .and_then(|png| crate::item_editor::decode_preview(&png))
-                .and_then(|p| thumbnail_within(p.width, p.height, &p.rgba, VIEWER_SIDE))
-                .map(Thumb::new);
+            let key = (id, item.updated_at);
+            let mut pics = self.viewer_pics.borrow_mut();
+            if let Some(at) = pics.iter().position(|(i, t, _)| (*i, *t) == key) {
+                view.image.clone_from(&pics[at].2);
+            } else {
+                view.image = usecase::item_png(&self.store, id)
+                    .ok()
+                    .flatten()
+                    .and_then(|png| crate::item_editor::decode_preview(&png))
+                    .and_then(|p| thumbnail_within(p.width, p.height, &p.rgba, VIEWER_SIDE))
+                    .map(Thumb::new);
+                // One picture for the Main viewer and one for the Panel's.
+                if pics.len() >= 2 {
+                    pics.remove(0);
+                }
+                pics.push((id, item.updated_at, view.image.clone()));
+            }
         } else if let Ok(formats) = self.store.formats(id)
             && let Some(Format::Files(files)) = formats.get(FormatKind::Files)
         {
