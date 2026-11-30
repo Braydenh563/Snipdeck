@@ -1988,6 +1988,8 @@ where
             this.show_busy();
             // Refused (busy, or locked): the toast has said so; no preview opens.
             if let ArchiveEnd::ImportPreview(outcome) = end {
+                // Every preview starts with the choice off, in the controller and on the page.
+                this.reset_install_triggers();
                 this.state.borrow_mut().import = Some(PendingImport {
                     source,
                     restore,
@@ -2013,6 +2015,8 @@ where
             self.show_busy();
             let this = Rc::clone(self);
             spawn_archive(&self.controller, begun, move |_| {
+                // The import has read the choice; the next one asks again.
+                this.reset_install_triggers();
                 this.show_busy();
                 this.refresh_backups();
                 redraw_all();
@@ -2065,8 +2069,16 @@ where
         self.act(|ctl| ctl.set_install_triggers(on));
     }
 
+    /// The "install these triggers" choice back to off, in the controller and on the page.
+    fn reset_install_triggers(&self) {
+        self.controller.borrow_mut().set_install_triggers(false);
+        if let Some(window) = self.window.upgrade() {
+            window.set_import_install_triggers(false);
+        }
+    }
+
     fn import_cancelled(self: &Rc<Self>) {
-        self.act(|ctl| ctl.set_install_triggers(false));
+        self.reset_install_triggers();
         self.state.borrow_mut().import = None;
         redraw_all();
     }
@@ -2936,15 +2948,22 @@ impl SettingsUi {
                 let Some((window, binding)) = slot.as_ref() else {
                     return Ok(());
                 };
-                crate::native_window::place_over_owner(window.window());
-                window.invoke_reset_asks();
+                // Already up (a second click on a Settings entry): only bring it forward. An open
+                // preview, password form or Erase form is not thrown away.
+                let was_up = window.window().is_visible();
+                if !was_up {
+                    crate::native_window::place_over_owner(window.window());
+                    window.invoke_reset_asks();
+                }
                 window.show()?;
-                crate::ownership::opened(crate::ownership::Win::Settings);
-                fit_when_settled(window);
-                // A PIN added or removed since the last look shows in the Hello row.
-                crate::unlock_binding::refresh_hello(&controller);
-                // The page was hidden, so it skipped the redraws; draw it now that it is up.
-                binding.opened();
+                if !was_up {
+                    crate::ownership::opened(crate::ownership::Win::Settings);
+                    fit_when_settled(window);
+                    // A PIN added or removed since the last look shows in the Hello row.
+                    crate::unlock_binding::refresh_hello(&controller);
+                    // The page was hidden, so it skipped the redraws; draw it now that it is up.
+                    binding.opened();
+                }
                 if let Some(section) = PENDING_SECTION.with(std::cell::Cell::take) {
                     // The search would hide the section; the jump runs on the next change of `jump-seq`.
                     let filter = ui::SettingsFilter::get(window);

@@ -1068,6 +1068,9 @@ msgstr "Jours pendant lesquels une copie reste dans Récent"
 msgid "Days in the Trash"
 msgstr "Jours dans la corbeille"
 
+msgid "Default"
+msgstr "Par défaut"
+
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -2189,9 +2192,6 @@ msgstr "« {} » déplacé dans la corbeille"
 
 msgid "Music"
 msgstr "Musique"
-
-msgid "My snippets"
-msgstr "Mes extraits"
 
 msgid "Name"
 msgstr "Nom"

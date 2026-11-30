@@ -19,7 +19,7 @@ use snipdeck_ui as ui;
 use crate::{
     accent::Accent,
     binding::{redraw_all, register_redraw},
-    controller::{Controller, Effect, Library, ToastPhase, ToastView, View},
+    controller::{Controller, Effect, Library, SideView, ToastPhase, ToastView},
     frame::Rect,
     host::ClipboardText,
     placement::{self, PopupHost},
@@ -72,7 +72,7 @@ where
     fn sync(self: &Rc<Self>) {
         let (view, panel_visible) = {
             let ctl = self.controller.borrow();
-            (ctl.view(), ctl.visible())
+            (ctl.side_view(), ctl.visible())
         };
         let wanted = view
             .toast
@@ -225,7 +225,7 @@ impl ToastUi {
     }
 }
 
-fn render(window: &ui::ToastWindow, previous: Option<&Shown>, view: &View, toast: &ToastView) {
+fn render(window: &ui::ToastWindow, previous: Option<&Shown>, view: &SideView, toast: &ToastView) {
     let differs = |same: &dyn Fn(&Shown) -> bool| previous.is_none_or(|p| !same(p));
     if differs(&|p| p.dark == view.dark) {
         window.set_dark(view.dark);

@@ -1752,7 +1752,7 @@ fn render_recent(window: &ui::PanelWindow, previous: Option<&View>, view: &View)
             app: r.app.as_str().into(),
             age_minutes: i32::try_from(r.age_minutes).unwrap_or(i32::MAX),
             kind: crate::binding::recent_kind(r.kind),
-            image: crate::binding::recent_thumb(r.id, r.thumb.as_ref()),
+            image: crate::binding::recent_thumb(r.id, r.thumb.as_deref()),
         })));
         window.set_recent_targets(model(targets.iter().map(|t| ui::ChoiceEntry {
             mixed: false,
