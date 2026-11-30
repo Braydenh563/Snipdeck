@@ -210,6 +210,8 @@ export component TemplateField inherits FocusScope {
             accessible-description: root.error;
             accessible-enabled: root.enabled;
             accessible-item-count: root.choices.length;
+            // The reader's focus is the chosen row, so the arrows' change is spoken (blind test 1 H10).
+            accessible-delegate-focus: root.choice-index;
 
             // The Tab stop of the list: a child of the radio group, so the screen reader announces the group.
             choice-scope := FocusScope {

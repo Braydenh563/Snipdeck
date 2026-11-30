@@ -1613,15 +1613,6 @@ msgstr "パネルを隠す"
 msgid "Hide the Panel when it loses focus"
 msgstr "フォーカスを失ったらパネルを隠す"
 
-msgid "Hide the text changes"
-msgstr "文字の変換を隠す"
-
-msgid "Hide the text tools"
-msgstr "テキストツールを隠す"
-
-msgid "Hide title, colour, tags, trigger and privacy"
-msgstr "タイトル、色、タグ、トリガー、プライバシーを隠す"
-
 msgid "History is paused"
 msgstr "履歴は一時停止中です"
 
@@ -1886,6 +1877,9 @@ msgstr "離れたときの待ち時間"
 
 msgid "Left"
 msgstr "左"
+
+msgid "Left and Right or Ctrl+Tab switch the tab"
+msgstr "左右キーまたは Ctrl+Tab でタブを切り替えます"
 
 msgid "Left edge"
 msgstr "左端"
@@ -3303,7 +3297,7 @@ msgid_plural "Saved {}, but {} items could not be included, such as \"{}\". Thei
 msgstr[0] "{} を保存しましたが、{} 個のスニペット「{}」など、添付ファイルを読み取れず含められなかったものがあります。"
 
 msgid "Saved {}: {} of {} items. Sensitive items and items with no text are left out."
-msgstr "{} を保存しました： {} 件中 {} 件。機密のスニペットとテキストのないスニペットは除外されます。"
+msgstr "{} を保存しました：{} 件（全 {} 件中）。機密のスニペットとテキストのないスニペットは除外されます。"
 
 msgid "Saved. This trigger overlaps another trigger, so one of them may never fire."
 msgstr "保存しました。このトリガーは別のトリガーと重なっているため、どちらかが動作しない場合があります。"
@@ -3542,17 +3536,8 @@ msgstr "パネルを表示"
 msgid "Show the Panel in the taskbar and Alt+Tab"
 msgstr "パネルをタスクバーと Alt+Tab に表示"
 
-msgid "Show the text changes"
-msgstr "文字の変換を表示"
-
-msgid "Show the text tools"
-msgstr "テキストツールを表示"
-
 msgid "Show the welcome tour again"
 msgstr "ウェルカムツアーをもう一度表示"
-
-msgid "Show title, colour, tags, trigger and privacy"
-msgstr "タイトル、色、タグ、トリガー、プライバシーを表示"
 
 msgid "Showing the first {}"
 msgstr "先頭の {} 件を表示"
@@ -5347,6 +5332,9 @@ msgstr "{}、{}"
 
 msgid "{}, {} of {}"
 msgstr "{}、{} / {}"
+
+msgid "{}. Press Delete to clear it."
+msgstr "{}。Delete キーで消去します。"
 
 msgid "{}.{} MB"
 msgstr "{}.{} MB"

@@ -62,6 +62,8 @@ export component QuickAdd inherits Rectangle {
         root.expanded = false;
         root.closed();
     }
+    property <bool> more-focused: false;
+    property <bool> button-focused: root.more-focused || cancel-button.has-focus;
     function submit() {
         if (field.text != "") {
             root.create(field.text, root.kind, root.sensitive);
@@ -142,7 +144,8 @@ export component QuickAdd inherits Rectangle {
                 root.more();
                 return accept;
             }
-            if (event.text == Key.Return && !event.modifiers.shift) {
+            // Enter on a focused button presses that button (blind test 1, M1); anywhere else it saves.
+            if (event.text == Key.Return && !event.modifiers.shift && !root.button-focused) {
                 root.submit();
                 return accept;
             }
@@ -181,12 +184,13 @@ export component QuickAdd inherits Rectangle {
                 spacing: Space.s2;
                 alignment: end;
                 if root.show-more: Button {
+                    changed has-focus => { root.more-focused = self.has-focus; }
                     text: @tr("More options");
                     variant: ButtonVariant.ghost;
                     a11y-label: @tr("More options: open the full editor");
                     clicked => { root.more(); }
                 }
-                Button {
+                cancel-button := Button {
                     text: @tr("Cancel");
                     variant: ButtonVariant.ghost;
                     clicked => {

@@ -187,7 +187,7 @@ jobs:
       - name: Render the logos
         if: ${{ env.MSIX_IDENTITY_NAME != '' && env.MSIX_PUBLISHER != '' && env.MSIX_PUBLISHER_DISPLAY_NAME != '' }}
         run: |
-          pip install cairosvg
+          pip install "cairosvg==2.7.1"
           python3 scripts/make_msix_assets.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -218,6 +218,8 @@ jobs:
         run: |
           # The newest stable is on purpose (CLAUDE.md); the version used is recorded with the run.
           "Built with $(rustc --version)" >> $env:GITHUB_STEP_SUMMARY
+          # About shows the build date from this (build.rs reads SOURCE_DATE_EPOCH): the commit time.
+          $env:SOURCE_DATE_EPOCH = (git log -1 --format=%ct).Trim()
           cargo build --release -p snipdeck-app --locked
           if ($LASTEXITCODE -ne 0) { throw "cargo build exited $LASTEXITCODE" }
       # Nothing ships that was never started: the built exe runs its headless library
@@ -288,7 +290,11 @@ jobs:
           Copy-Item target\release\snipdeck-app.exe dist\$name\app\snipdeck.exe
           Copy-Item Snipdeck.bat dist\$name\
           Copy-Item tools\launcher dist\$name\tools\launcher -Recurse
-          Copy-Item README.md, LICENSE*, THIRD_PARTY_NOTICES.md, CHANGELOG.md, docs\user-guide.md dist\$name\ -ErrorAction SilentlyContinue
+          Copy-Item README.md, LICENSE*, THIRD_PARTY_NOTICES.md, CHANGELOG.md, docs\user-guide.md dist\$name\
+          # A renamed or missing file must stop the job, not ship a zip without it.
+          foreach ($f in @('README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md', 'docs\user-guide.md')) {
+            if (-not (Test-Path "dist\$name\$(Split-Path $f -Leaf)")) { throw "missing from the zip: $f" }
+          }
           Compress-Archive -Path dist\$name\* -DestinationPath dist\$name.zip
           $hash = (Get-FileHash dist\$name.zip -Algorithm SHA256).Hash.ToLower()
           "$hash  $name.zip" | Set-Content dist\$name.zip.sha256
@@ -339,6 +345,13 @@ jobs:
           $hash = (Get-FileHash $msix -Algorithm SHA256).Hash.ToLower()
           "MSIX=$msix" >> $env:GITHUB_ENV
           "### $msix`nSHA-256: ``$hash``. Unsigned: upload it to Partner Center (it is not attached to the GitHub Release).`n" >> $env:GITHUB_STEP_SUMMARY
+      - name: Keep the debug symbols (PDB)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-pdb
+          path: target\release\snipdeck_app.pdb
+          if-no-files-found: warn
+          retention-days: 90
       - name: Keep the MSIX for Partner Center
         if: ${{ env.MSIX != '' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
