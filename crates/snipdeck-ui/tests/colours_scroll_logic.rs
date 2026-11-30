@@ -88,9 +88,9 @@ fn a_colour_slider_reports_a_number_and_pages() {
         let ui = colours_panel();
         let moved = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
         let sink = moved.clone();
-        ui.global::<ColourState>()
+        ui.global::<ColourState<'_>>()
             .on_alpha_moved(move |v| sink.borrow_mut().push(v));
-        ui.global::<ColourState>().set_alpha(50.0);
+        ui.global::<ColourState<'_>>().set_alpha(50.0);
         settle();
         assert!(tab_until_shown(&ui, "Alpha").is_some());
         let alpha = ElementQuery::from_root(&ui)

@@ -891,17 +891,17 @@ formats_without_rich_drop_html_and_rtf | crates/snipdeck-app/src/controller/edit
 
 ### crates/snipdeck-app/src/controller/eyedrop_ctl.rs
 
-SETTLE | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:23
-Mailbox | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:26
-Wake | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:28
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:30
-set_eyedropper | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:39
-set_eyedrop_texts | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:45
-eyedropper_state | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:51
-start_eyedropper | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:60
-start_eyedropper_for_other | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:109
-poll_eyedropper | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:117
-back_from_eyedropper | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:185
+SETTLE | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:21
+Mailbox | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:24
+Wake | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:26
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:28
+set_eyedropper | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:37
+set_eyedrop_texts | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:43
+eyedropper_state | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:49
+start_eyedropper | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:58
+start_eyedropper_for_other | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:107
+poll_eyedropper | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:115
+back_from_eyedropper | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:183
 
 ### crates/snipdeck-app/src/controller/group_ctl.rs
 
