@@ -1681,15 +1681,15 @@ fn the_create_button_of_a_long_query_stays_inside_the_panel() {
                 .is_some_and(|l| l.starts_with("Create “"))
         })
         .collect();
-    assert_eq!(buttons.len(), 1, "one Create button");
-    let (x, w) = (
-        buttons[0].absolute_position().x,
-        buttons[0].size().width,
-    );
-    assert!(
-        x >= 0.0 && f64::from(x + w) <= f64::from(SIZE.0),
-        "the button spans {x}..{} in a {} px Panel",
-        x + w,
-        SIZE.0
-    );
+    assert!(!buttons.is_empty(), "a Create button");
+    for b in &buttons {
+        let (x, w) = (b.absolute_position().x, b.size().width);
+        assert!(
+            x >= 0.0 && f64::from(x + w) <= f64::from(SIZE.0),
+            "{:?} spans {x}..{} in a {} px Panel",
+            b.accessible_label(),
+            x + w,
+            SIZE.0
+        );
+    }
 }

@@ -2018,6 +2018,12 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
             // target already has it.
             let entries = choose.entries.iter().map(|e| ui::MenuEntry {
                 text: match &e.label {
+                    crate::controller::ChooseLabel::Order { down: false, .. } => {
+                        window.global::<ui::ToastTexts<'_>>().invoke_menu_move_up()
+                    }
+                    crate::controller::ChooseLabel::Order { down: true, .. } => {
+                        window.global::<ui::ToastTexts<'_>>().invoke_menu_move_down()
+                    }
                     crate::controller::ChooseLabel::List(name) => name.as_str().into(),
                     crate::controller::ChooseLabel::Colour(Some(label)) => {
                         wording::item_label_name(window, *label).into()
@@ -2042,6 +2048,15 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                     }
                 },
                 checked: e.checked,
+                shortcut: match e.label {
+                    crate::controller::ChooseLabel::Order { down: false, .. } => "Alt+Up".into(),
+                    crate::controller::ChooseLabel::Order { down: true, .. } => "Alt+Down".into(),
+                    _ => SharedString::new(),
+                },
+                disabled: matches!(
+                    e.label,
+                    crate::controller::ChooseLabel::Order { enabled: false, .. }
+                ),
                 ..Default::default()
             });
             window.set_item_menu_entries(model(entries));
@@ -2052,9 +2067,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                 shortcut: wording::item_menu_shortcut(entry).into(),
                 disabled: matches!(
                     entry,
-                    ItemMenuEntry::MoveUp { enabled: false }
-                        | ItemMenuEntry::MoveDown { enabled: false }
-                        | ItemMenuEntry::GroupUp { enabled: false }
+                    ItemMenuEntry::GroupUp { enabled: false }
                         | ItemMenuEntry::GroupDown { enabled: false }
                 ),
                 separator: entry == ItemMenuEntry::Separator,
@@ -2471,7 +2484,7 @@ pub(crate) fn thumbs_built() -> usize {
 fn choose_menu_parent(choose: &crate::controller::ChooseMenu) -> Option<ItemMenuEntry> {
     use crate::controller::ChooseLabel;
     match &choose.entries.first()?.label {
-        ChooseLabel::List(_) => Some(ItemMenuEntry::MoveTo),
+        ChooseLabel::List(_) | ChooseLabel::Order { .. } => Some(ItemMenuEntry::MoveTo),
         ChooseLabel::Colour(_) => Some(ItemMenuEntry::Colour),
         ChooseLabel::Transform(_) | ChooseLabel::ColourFormat(..) => Some(ItemMenuEntry::PasteAs),
         ChooseLabel::Tag(_) | ChooseLabel::NewTag => Some(ItemMenuEntry::Tags),

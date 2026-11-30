@@ -131,16 +131,6 @@ pub enum ItemMenuEntry {
         /// Only text, code, link and template items can be sensitive.
         enabled: bool,
     },
-    /// Move the item one place up in the shown list (the keyboard way is Alt+Up).
-    MoveUp {
-        /// The list is in manual order, no search runs and the item is not first.
-        enabled: bool,
-    },
-    /// Move the item one place down in the shown list (Alt+Down).
-    MoveDown {
-        /// The list is in manual order, no search runs and the item is not last.
-        enabled: bool,
-    },
     /// Move the item to the Trash, with an Undo toast.
     Trash,
     /// Group the marked items (or this one) under a new header.
@@ -432,12 +422,6 @@ where
             ItemMenuEntry::Stack {
                 marked: self.stack.contains(&id),
             },
-            ItemMenuEntry::MoveUp {
-                enabled: self.can_move_item(id, -1),
-            },
-            ItemMenuEntry::MoveDown {
-                enabled: self.can_move_item(id, 1),
-            },
             ItemMenuEntry::Tags,
             ItemMenuEntry::Group,
             ItemMenuEntry::Separator,
@@ -556,10 +540,6 @@ where
                 self.toggle_stack_mark(id);
                 Vec::new()
             }
-            ItemMenuEntry::MoveUp { .. } | ItemMenuEntry::MoveDown { .. } => {
-                self.choose_move(id, entry);
-                Vec::new()
-            }
             ItemMenuEntry::Trash => {
                 self.trash_with_undo(&targets);
                 self.model.clear_marks();
@@ -606,22 +586,6 @@ where
         };
         let used = self.use_item_as(id, transform);
         self.after_use(&used)
-    }
-
-    /// The item menu's Move up / Move down on item `id`.
-    fn choose_move(&mut self, id: ItemId, entry: ItemMenuEntry) {
-        let (ItemMenuEntry::MoveUp { enabled } | ItemMenuEntry::MoveDown { enabled }) = entry
-        else {
-            return;
-        };
-        let delta = if matches!(entry, ItemMenuEntry::MoveUp { .. }) {
-            -1
-        } else {
-            1
-        };
-        if enabled {
-            self.panel_move_item(id, delta);
-        }
     }
 
     // ---- The list tab menu ---------------------------------------------------------------------

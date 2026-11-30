@@ -675,8 +675,8 @@ pub const fn item_menu_shortcut(entry: crate::controller::ItemMenuEntry) -> &'st
         ItemMenuEntry::Duplicate => "Ctrl+D",
         ItemMenuEntry::Pin { .. } => "Ctrl+P",
         ItemMenuEntry::Trash => "Del",
-        ItemMenuEntry::MoveUp { .. } | ItemMenuEntry::GroupUp { .. } => "Alt+Up",
-        ItemMenuEntry::MoveDown { .. } | ItemMenuEntry::GroupDown { .. } => "Alt+Down",
+        ItemMenuEntry::GroupUp { .. } => "Alt+Up",
+        ItemMenuEntry::GroupDown { .. } => "Alt+Down",
         ItemMenuEntry::Group => "Ctrl+G",
         ItemMenuEntry::RenameGroup => "F2",
         ItemMenuEntry::Ungroup
@@ -693,12 +693,11 @@ pub const fn item_menu_shortcut(entry: crate::controller::ItemMenuEntry) -> &'st
 }
 
 /// The words of a row of the Panel's item menu. `window` is the Panel, through which
-/// `MenuTexts` and `ToastTexts` are reached.
+/// `MenuTexts` is reached.
 #[must_use]
 pub fn item_menu_label(window: &PanelWindow, entry: crate::controller::ItemMenuEntry) -> String {
     use crate::controller::ItemMenuEntry;
     let t = MenuTexts::get(window);
-    let moves = ToastTexts::get(window);
     match entry {
         ItemMenuEntry::Use => t.invoke_item_use(),
         ItemMenuEntry::Copy => t.invoke_item_copy(),
@@ -715,8 +714,6 @@ pub fn item_menu_label(window: &PanelWindow, entry: crate::controller::ItemMenuE
         ItemMenuEntry::Colour => t.invoke_item_colour(),
         ItemMenuEntry::Tags => t.invoke_item_tags(),
         ItemMenuEntry::Sensitive { .. } => t.invoke_item_sensitive(),
-        ItemMenuEntry::MoveUp { .. } => moves.invoke_menu_move_up(),
-        ItemMenuEntry::MoveDown { .. } => moves.invoke_menu_move_down(),
         ItemMenuEntry::Group => t.invoke_item_group(),
         ItemMenuEntry::RenameGroup => t.invoke_group_rename(),
         ItemMenuEntry::ToggleGroup { folded: false } => t.invoke_group_fold(),

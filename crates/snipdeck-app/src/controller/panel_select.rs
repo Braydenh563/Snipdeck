@@ -403,17 +403,27 @@ where
             .filter_map(|id| self.store.item(*id).ok())
             .collect();
         match self.menu {
-            PanelMenu::Move => Some(ChooseMenu {
-                entries: self
-                    .model
-                    .tabs()
-                    .into_iter()
-                    .map(|tab| ChooseEntry {
-                        checked: !items.is_empty() && items.iter().all(|i| i.list_id == tab.id),
-                        label: ChooseLabel::List(tab.name),
+            PanelMenu::Move => {
+                let mut entries: Vec<ChooseEntry> = self
+                    .order_target()
+                    .map(|id| {
+                        [false, true].map(|down| ChooseEntry {
+                            label: ChooseLabel::Order {
+                                down,
+                                enabled: self.can_move_item(id, if down { 1 } else { -1 }),
+                            },
+                            checked: false,
+                        })
                     })
-                    .collect(),
-            }),
+                    .into_iter()
+                    .flatten()
+                    .collect();
+                entries.extend(self.model.tabs().into_iter().map(|tab| ChooseEntry {
+                    checked: !items.is_empty() && items.iter().all(|i| i.list_id == tab.id),
+                    label: ChooseLabel::List(tab.name),
+                }));
+                Some(ChooseMenu { entries })
+            }
             PanelMenu::Colour => {
                 let all = |label: Option<ItemLabel>| {
                     !items.is_empty() && items.iter().all(|i| i.label == label)
@@ -467,13 +477,35 @@ where
         }
     }
 
+    /// The one item "Move to…" can also move up or down: it acts on a single item.
+    fn order_target(&self) -> Option<ItemId> {
+        match self.menu_targets.as_slice() {
+            [id] => Some(*id),
+            _ => None,
+        }
+    }
+
     /// The user chose row `index` of the Move or Colour choice. The menu closes.
     pub(super) fn choose_second_level(&mut self, index: usize) {
+        let order = self.order_target();
         let menu = self.menu;
         self.menu = PanelMenu::None;
         let ids = std::mem::take(&mut self.menu_targets);
         match menu {
             PanelMenu::Move => {
+                if let Some(id) = order {
+                    match index {
+                        0 | 1 => {
+                            let delta = if index == 0 { -1 } else { 1 };
+                            if self.can_move_item(id, delta) {
+                                self.panel_move_item(id, delta);
+                            }
+                            return;
+                        }
+                        _ => {}
+                    }
+                }
+                let index = index - if order.is_some() { 2 } else { 0 };
                 let Some(tab) = self.model.tabs().into_iter().nth(index) else {
                     return;
                 };

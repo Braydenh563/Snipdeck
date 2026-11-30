@@ -2709,6 +2709,7 @@ export component PanelWindow inherits Window {
                         if root.recent-rows.length == 0: EmptyState {
                             x: Space.s2;
                             width: parent.width - 2 * Space.s2;
+                            fit-w: parent.width - 2 * Space.s2;
                             height: parent.height;
                             kind: EmptyStateKind.inbox;
                             heading: root.recent-locked ? @tr("Recent is locked")
@@ -2783,6 +2784,7 @@ export component PanelWindow inherits Window {
                     if root.rows.length == 0 && !root.list-hidden && !(quick.expanded && !root.no-lists && !root.searching): EmptyState {
                         x: Space.s2;
                         width: parent.width - 2 * Space.s2;
+                        fit-w: parent.width - 2 * Space.s2;
                         height: parent.height;
                         kind: root.no-lists ? EmptyStateKind.board : root.searching ? EmptyStateKind.search : EmptyStateKind.list;
                         heading: root.no-lists ? @tr("No lists yet")

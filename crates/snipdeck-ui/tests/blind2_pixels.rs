@@ -95,6 +95,7 @@ fn the_title_mark_redraws_the_match_on_the_titles_own_letters() {
                 };
                 let best = (-12..=12).min_by_key(|&s| (score(s), s.abs())).unwrap();
                 if best != 0 {
+                    eprintln!("{title} {scale} {variant:?}\n a={a:?}\n b={b:?}");
                     failures.push(format!(
                         "{scale} {variant:?} {title}: the marked letters are {best} px off (span {x0}..{x1})"
                     ));
