@@ -499,6 +499,19 @@ fn paste_create_adds_to_the_shown_list_with_undo_and_edit() {
 }
 
 #[test]
+fn undoing_a_creation_after_an_edit_leaves_no_redo_of_the_edit() {
+    let mut w = pasting("a fresh note");
+    w.ctl.paste_create(Origin::Panel);
+    let id = w.ctl.view().rows[0].id;
+    w.ctl.set_item_pinned(id, true);
+    // Undo the pin, then the creation: the pin cannot come back on an item that is gone.
+    w.ctl.undo();
+    w.ctl.undo();
+    assert_eq!(w.ctl.view().rows.len(), 4, "the item is gone");
+    assert!(w.ctl.history_view().redo.is_none(), "nothing to redo");
+}
+
+#[test]
 fn pasting_text_another_item_holds_says_where_it_is_and_still_saves() {
     let mut w = pasting("a fresh note");
     w.ctl.paste_create(Origin::Panel);

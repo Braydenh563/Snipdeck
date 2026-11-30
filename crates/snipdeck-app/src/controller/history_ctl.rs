@@ -427,6 +427,10 @@ where
                     |count| ToastMessage::Restored { count },
                 );
                 self.history.undone(step.id);
+                if step.is_creation() {
+                    // What was made is gone: a step that came after it cannot be redone.
+                    self.prune_history();
+                }
                 self.show_toast(Toast {
                     kind: ToastKind::Success,
                     message,
