@@ -414,23 +414,11 @@ export component SymbolsView inherits Rectangle {
                 width: parent.width;
                 height: parent.height;
                 // The grid holds the keyboard, so a reader meets it first: the list, with the cell the arrows are on as its
-                // focus (blind test 2, H8). The cells sit in a virtualised ListView, which Slint cannot point a focus at, so
-                // the first child is a stand-in for the selected cell.
-                property <bool> reader-cell: root.selected-cell.flat >= 0 && root.selected-row >= 0 && root.selected-row < root.rows.length;
+                // value (blind test 2, H8). The cells themselves sit in a virtualised ListView, so the scope cannot hand the
+                // reader's focus to one (`.claude/remaining/a11y.md`).
                 accessible-role: list;
                 accessible-label: @tr("Symbols");
-                accessible-delegate-focus: self.reader-cell ? 0 : -1;
-                if gridscope.reader-cell: Rectangle {
-                    x: 0px;
-                    width: parent.width;
-                    height: root.rows[root.selected-row].h;
-                    y: min(max(root.rows[root.selected-row].y + grid.content-y, 0px), max(0px, parent.height - self.height));
-                    accessible-role: list-item;
-                    accessible-label: root.selected-cell.label;
-                    accessible-description: root.selected-cell.kind == 0 ? @tr("Emoji") : root.selected-cell.kind == 1 ? @tr("Kaomoji") : root.selected-cell.kind == 2 ? @tr("Icon") : @tr("Character");
-                    accessible-item-selectable: true;
-                    accessible-item-selected: true;
-                }
+                accessible-value: root.selected-cell.flat >= 0 ? root.selected-cell.label : "";
                 key-pressed(event) => {
                     if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta) {
                         return reject;

@@ -797,10 +797,6 @@ export component MainWindow inherits Window {
     // Roving focus in the Recent list: one tab stop (`items-scope`), the active row clamped to the list.
     property <int> recent-cursor: 0;
     property <int> rcur: root.recent-rows.length == 0 ? -1 : min(max(root.recent-cursor, 0), root.recent-rows.length - 1);
-    // Where the cursor row is drawn (set by its view's rows), and whether a reader has a row to be on.
-    property <length> cur-row-y: 0px;
-    property <length> cur-row-h: 0px;
-    property <bool> reader-row: root.recent-shown ? root.rcur >= 0 : (root.cur >= 0 && root.cur < root.rows.length);
     // The recent list keeps its cursor row in view only after a cursor move (see `follow-cursor`).
     property <bool> rfollow-cursor: true;
     changed rcur => { root.rfollow-cursor = true; }
@@ -2475,28 +2471,6 @@ export component MainWindow inherits Window {
                         accessible-role: AccessibleRole.list;
                         accessible-label: @tr("Item list");
                         accessible-value: root.cur >= 0 && root.cur < root.rows.length ? root.rows[root.cur].title : "";
-                        // The reader's focus is the cursor row (blind test 2, H8). The rows sit in virtualised ListViews, which
-                        // Slint cannot point a focus at: the first child is a stand-in row, named as the row names itself.
-                        accessible-delegate-focus: root.reader-row ? 0 : -1;
-                        if root.reader-row: Rectangle {
-                            property <MainRow> cur-item: root.rows[root.cur];
-                            x: 0px;
-                            width: parent.width;
-                            y: min(max(root.cur-row-y, 0px), max(0px, parent.height - self.height));
-                            height: root.cur-row-h;
-                            accessible-role: list-item;
-                            accessible-label: root.recent-shown ? root.recent-rows[root.rcur].preview
-                                : self.cur-item.is-header ? root.group-announcement(self.cur-item.title, self.cur-item.group-count, self.cur-item.group-colour)
-                                : self.cur-item.kind == ItemKind.sensitive ? (self.cur-item.title == "" ? @tr("Sensitive item") : self.cur-item.title)
-                                : self.cur-item.preview != "" ? self.cur-item.title + ", " + self.cur-item.preview : self.cur-item.title;
-                            accessible-description: root.recent-shown ? "" : self.cur-item.kind == ItemKind.sensitive ? @tr("Hidden. Hold Space to reveal.") : self.cur-item.list-name;
-                            accessible-expandable: !root.recent-shown && self.cur-item.is-header;
-                            accessible-expanded: !self.cur-item.group-collapsed;
-                            accessible-item-selectable: true;
-                            accessible-item-selected: true;
-                            accessible-item-index: root.recent-shown ? root.rcur : root.cur;
-                            accessible-item-count: root.recent-shown ? root.recent-rows.length : root.rows.length;
-                        }
 
                         changed has-focus => {
                             if (!self.has-focus && self.held-reveal >= 0) {
@@ -2742,14 +2716,12 @@ export component MainWindow inherits Window {
                                 height: (row.is-header ? root.header-h : card.preferred-height) + root.row-gap + (i == root.rows.length - 1 ? 2 * root.ring : 0px);
 
                                 init => {
-                                    if (self.is-cursor) { root.cur-row-y = self.y; root.cur-row-h = self.height; }
                                     if (self.is-cursor && root.follow-cursor) { root.reveal-list(self.y, self.height); }
                                 }
                                 changed is-cursor => {
-                                    if (self.is-cursor) { root.cur-row-y = self.y; root.cur-row-h = self.height; root.reveal-list(self.y, self.height); }
+                                    if (self.is-cursor) { root.reveal-list(self.y, self.height); }
                                 }
                                 changed y => {
-                                    if (self.is-cursor) { root.cur-row-y = self.y; }
                                     if (self.is-cursor && root.follow-cursor) { root.reveal-list(self.y, self.height); }
                                 }
 
@@ -2921,14 +2893,12 @@ export component MainWindow inherits Window {
                                 height: max(root.cell-need(r, 0, self.need[0]), root.cell-need(r, 1, self.need[1]), root.cell-need(r, 2, self.need[2]), root.cell-need(r, 3, self.need[3]), root.cell-need(r, 4, self.need[4]), root.cell-need(r, 5, self.need[5])) + root.tile-gap + (r == root.grid-row-count - 1 ? 2 * root.ring : 0px);
 
                                 init => {
-                                    if (self.has-cursor) { root.cur-row-y = self.y; root.cur-row-h = self.height; }
                                     if (self.has-cursor && root.follow-cursor) { root.reveal-grid(self.y, self.height); }
                                 }
                                 changed has-cursor => {
-                                    if (self.has-cursor) { root.cur-row-y = self.y; root.cur-row-h = self.height; root.reveal-grid(self.y, self.height); }
+                                    if (self.has-cursor) { root.reveal-grid(self.y, self.height); }
                                 }
                                 changed y => {
-                                    if (self.has-cursor) { root.cur-row-y = self.y; }
                                     if (self.has-cursor && root.follow-cursor) { root.reveal-grid(self.y, self.height); }
                                 }
 
@@ -3113,14 +3083,12 @@ export component MainWindow inherits Window {
                                     }
                                     height: rcard.preferred-height + root.row-gap + (i == root.recent-rows.length - 1 ? 2 * root.ring : 0px);
                                     init => {
-                                        if (self.is-active) { root.cur-row-y = self.y; root.cur-row-h = self.height; }
                                         if (self.is-active && root.rfollow-cursor) { self.reveal(); }
                                     }
                                     changed is-active => {
-                                        if (self.is-active) { root.cur-row-y = self.y; root.cur-row-h = self.height; self.reveal(); }
+                                        if (self.is-active) { self.reveal(); }
                                     }
                                     changed y => {
-                                        if (self.is-active) { root.cur-row-y = self.y; }
                                         if (self.is-active && root.rfollow-cursor) { self.reveal(); }
                                     }
                                     rcard := ItemCard {
