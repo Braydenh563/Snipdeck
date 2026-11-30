@@ -6,6 +6,9 @@
     clippy::expect_used,
     clippy::unwrap_used,
     clippy::panic,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
     reason = "geometry of a test frame"
 )]
 
@@ -72,12 +75,11 @@ fn a_bulk_bar_button_shows_its_whole_label_or_no_label() {
             let width = (width as f32 * scale) as u32;
             let h = bulk_window(width, scale);
             for (label, full) in LABELS.iter().zip(&natural) {
-                match label_width(&h, label) {
-                    Some(w) => assert!(
+                if let Some(w) = label_width(&h, label) {
+                    assert!(
                         w >= full - 0.5,
                         "{width} px, {scale}x: {label:?} is drawn {w:.0} px wide, its text needs {full:.0}"
-                    ),
-                    None => {}
+                    );
                 }
             }
         }
