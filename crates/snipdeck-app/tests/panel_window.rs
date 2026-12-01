@@ -276,6 +276,14 @@ fn pointer_clicks_on_tabs_pinned_chips_and_rows_reach_the_controller() {
                 <= scroll_left.absolute_position().x,
             "Scroll right brought the tab clear of the buttons"
         );
+        // And clear of the left edge too: the tab is fully visible (the first tab, Symbols, starts at the list's x of 8).
+        let tab_list = element(&r.ui, "Lists", AccessibleRole::TabList);
+        assert!(
+            addresses.absolute_position().x >= tab_list.absolute_position().x,
+            "the tab starts at x {}, left of the tab list at x {}",
+            addresses.absolute_position().x,
+            tab_list.absolute_position().x
+        );
         click(r.window(), &addresses);
         assert_eq!(
             r.titles(),
