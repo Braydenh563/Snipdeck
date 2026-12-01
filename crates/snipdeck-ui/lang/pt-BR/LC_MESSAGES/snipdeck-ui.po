@@ -184,8 +184,8 @@ msgstr "Adicione uma etiqueta a um trecho para encontrá-lo aqui."
 msgid "Add an item, or move items here from another list."
 msgstr "Adicione um trecho ou mova trechos para cá a partir de outra lista."
 
-msgid "Add an item… (Enter to save)"
-msgstr "Adicionar um trecho… (Enter para salvar)"
+msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
+msgstr "Adicionar um trecho… (Enter salva, Shift+Enter para nova linha)"
 
 msgid "Add item"
 msgstr "Adicionar trecho"
@@ -476,6 +476,9 @@ msgstr "Traga seus trechos"
 
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "Traz o painel ao lado do aplicativo em que você está trabalhando."
+
+msgid "Brings the panel up beside the app you are in, or hides it."
+msgstr "Mostra o painel ao lado do app atual ou o oculta."
 
 msgid "Browse for a file"
 msgstr "Procurar um arquivo"
@@ -1311,6 +1314,9 @@ msgstr "Digite um número, como 12 ou 3,5."
 msgid "Enter a real date as {}, or leave it empty for today."
 msgstr "Digite uma data real como {} ou deixe vazio para usar hoje."
 
+msgid "Enter adds a line. Ctrl+Enter saves."
+msgstr "Enter adiciona uma linha. Ctrl+Enter salva."
+
 msgid "Enter creates “{}” in {}"
 msgstr "Enter cria “{}” em {}"
 
@@ -1710,8 +1716,8 @@ msgstr "Imagens não podem ser coladas aqui. Salve a imagem como PNG e adicione-
 msgid "Import"
 msgstr "Importar"
 
-msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Import."
-msgstr "Importe do TextExpander, Espanso, Beeftext, PhraseExpress, Ditto ou CopyQ em Configurações, em Importar."
+msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Backups and your data."
+msgstr "Importe do TextExpander, Espanso, Beeftext, PhraseExpress, Ditto ou CopyQ em Configurações, em Backups e seus dados."
 
 msgid "Import from {}"
 msgstr "Importar de {}"
@@ -1748,10 +1754,10 @@ msgstr "Inserir {}"
 msgid "Install these triggers"
 msgstr "Instalar estes gatilhos"
 
-msgid "It holds {n} item"
-msgid_plural "It holds {n} items"
-msgstr[0] "Contém {n} trecho"
-msgstr[1] "Contém {n} trechos"
+msgid "It holds {n} item."
+msgid_plural "It holds {n} items."
+msgstr[0] "Contém {n} trecho."
+msgstr[1] "Contém {n} trechos."
 
 msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
@@ -2023,6 +2029,9 @@ msgstr "Tornar atual"
 
 msgid "Make default format"
 msgstr "Tornar o formato padrão"
+
+msgid "Make it a template"
+msgstr "Transformar em modelo"
 
 msgid "Make it fit your screen"
 msgstr "Ajuste à sua tela"
@@ -2691,6 +2700,9 @@ msgstr "Abertura do Painel"
 msgid "Opens"
 msgstr "Abre"
 
+msgid "Opens a search box that finds an item and pastes it."
+msgstr "Abre uma caixa de busca que encontra um trecho e o cola."
+
 msgid "Opens in your browser."
 msgstr "Abre no seu navegador."
 
@@ -2870,6 +2882,9 @@ msgstr "Cola em {} · {}"
 
 msgid "Pastes the next item of the list in order."
 msgstr "Cola o próximo trecho da lista, em ordem."
+
+msgid "Pastes the next item of the paste stack into the app you are in."
+msgstr "Cola o próximo trecho da pilha de colagem no app atual."
 
 msgid "Pasting"
 msgstr "Colando"
@@ -3105,8 +3120,10 @@ msgstr "Recentes limpo"
 msgid "Recent entry actions"
 msgstr "Ações de entradas recentes"
 
-msgid "Recent holds {} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
-msgstr "Recentes guarda {} cópias. Desligar apaga as cópias, a menos que você escolha mantê-las ocultas; as mantidas voltam a aparecer se você religar Recentes."
+msgid "Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on."
+msgid_plural "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
+msgstr[0] "Recentes guarda {n} cópia. Desligar apaga a cópia, a menos que você escolha mantê-la oculta; a mantida volta a aparecer se você religar Recentes."
+msgstr[1] "Recentes guarda {n} cópias. Desligar apaga as cópias, a menos que você escolha mantê-las ocultas; as mantidas voltam a aparecer se você religar Recentes."
 
 msgid "Recent is locked"
 msgstr "Recentes está bloqueado"
@@ -3380,6 +3397,9 @@ msgstr "Salva todos os quadros, listas e trechos em um único arquivo .snipdeck,
 
 msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
 msgstr "Salva o texto que está na área de transferência quando você pressiona como um novo trecho na lista que o painel mostra."
+
+msgid "Saves what you copied last as a new item, from any app."
+msgstr "Salva o que você copiou por último como um novo trecho, em qualquer app."
 
 msgid "Saving changed text removes the formatting."
 msgstr "Salvar o texto alterado remove a formatação."
@@ -4168,6 +4188,9 @@ msgstr "Esta pasta está em um compartilhamento de rede. Um backup pode falhar e
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "Esta pasta é sincronizada por {}. Cada backup é enviado, e o serviço pode trazer uma cópia antiga de volta sobre uma nova. Trechos sensíveis continuam criptografados, mas uma cópia sincronizada ainda é uma cópia."
 
+msgid "This has a blank to fill in."
+msgstr "Há uma lacuna para preencher."
+
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este é o seu único quadro. Adicione outro antes de excluí-lo."
 
@@ -4486,6 +4509,9 @@ msgstr "Usar {}"
 msgid "Use {} ({})"
 msgstr "Usar {} ({})"
 
+msgid "Use {} for a blank to fill in each time."
+msgstr "Use {} para uma lacuna a preencher a cada vez."
+
 msgid "Use {} for {}"
 msgstr "Usar {} para {}"
 
@@ -4696,8 +4722,8 @@ msgstr "Não foi possível abrir sua biblioteca, então ela foi movida para {} n
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "Não foi possível abrir sua biblioteca, então ela foi movida para {} na sua pasta de dados do Snipdeck. Ainda não há um backup para restaurar."
 
-msgid "Your library lives in one folder, %LOCALAPPDATA%\\Snipdeck: snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
-msgstr "Sua biblioteca fica em uma única pasta, %LOCALAPPDATA%\\Snipdeck: snipdeck.db (quadros, listas, trechos, tags e a Lixeira), blobs (imagens, arquivos e textos longos), settings.json, backups (quantos você quiser manter) e logs."
+msgid "Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
+msgstr "Sua biblioteca fica em uma única pasta (por padrão %LOCALAPPDATA%\\Snipdeck, ou a que você escolher): snipdeck.db (quadros, listas, trechos, tags e a Lixeira), blobs (imagens, arquivos e textos longos), settings.json, backups (quantos você quiser manter) e logs."
 
 msgid "Your library locked after a while. The form for the sensitive template you were filling in was closed."
 msgstr "Sua biblioteca foi bloqueada depois de um tempo. O formulário do modelo sensível que você estava preenchendo foi fechado."
@@ -4939,6 +4965,9 @@ msgstr[1] "grupo {}, {}, {} trechos"
 msgid "help docs manual how"
 msgstr "ajuda docs manual como"
 
+msgid "help hints learn tricks start"
+msgstr "ajuda dicas aprender truques início"
+
 msgid "history clipboard show"
 msgstr "histórico área de transferência mostrar"
 
@@ -4950,11 +4979,6 @@ msgstr "https://example.com"
 
 msgid "in the item {}: {}"
 msgstr "no trecho {}: {}"
-
-msgid "in {n} list"
-msgid_plural "in {n} lists"
-msgstr[0] "em {n} lista"
-msgstr[1] "em {n} listas"
 
 msgid "items can be nested {} deep and used {} times in one template"
 msgstr "os trechos podem ser aninhados em até {} níveis e usados {} vezes em um modelo"
@@ -5012,11 +5036,6 @@ msgstr "nenhum trecho se chama {}"
 
 msgid "notepad.exe"
 msgstr "notepad.exe"
-
-msgid "on {n} board."
-msgid_plural "on {n} boards."
-msgstr[0] "em {n} quadro."
-msgstr[1] "em {n} quadros."
 
 msgid "one of d, w, mo, y, h, min"
 msgstr "um entre d, w, mo, y, h, min"
@@ -5177,20 +5196,35 @@ msgstr "exibição modo layout lista denso linhas altura espaçamento alternar"
 msgid "window geometry default restore move resize cut off"
 msgstr "janela geometria padrão restaurar mover tamanho cortado"
 
+msgid "{n} board is in use."
+msgid_plural "{n} boards are in use."
+msgstr[0] "{n} quadro está em uso."
+msgstr[1] "{n} quadros estão em uso."
+
+msgid "{n} check needs a look."
+msgid_plural "{n} checks need a look."
+msgstr[0] "{n} verificação precisa de atenção."
+msgstr[1] "{n} verificações precisam de atenção."
+
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} trecho"
 msgstr[1] "{n} trechos"
 
-msgid "{n} item will be added"
-msgid_plural "{n} items will be added"
-msgstr[0] "{n} trecho será adicionado"
-msgstr[1] "{n} trechos serão adicionados"
+msgid "{n} item will be added."
+msgid_plural "{n} items will be added."
+msgstr[0] "{n} trecho será adicionado."
+msgstr[1] "{n} trechos serão adicionados."
 
 msgid "{n} list"
 msgid_plural "{n} lists"
 msgstr[0] "{n} lista"
 msgstr[1] "{n} listas"
+
+msgid "{n} list is affected."
+msgid_plural "{n} lists are affected."
+msgstr[0] "{n} lista é afetada."
+msgstr[1] "{n} listas são afetadas."
 
 msgid "{n} match"
 msgid_plural "{n} matches"
@@ -5367,9 +5401,6 @@ msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] "{} novo quadro será criado"
 msgstr[1] "{} novos quadros serão criados"
-
-msgid "{} of the checks need a look."
-msgstr "{} das verificações precisam de atenção."
 
 msgid "{} of {} characters"
 msgstr "{} de {} caracteres"

@@ -184,8 +184,8 @@ msgstr "Ajoutez une étiquette à un extrait pour le retrouver ici."
 msgid "Add an item, or move items here from another list."
 msgstr "Ajoutez un extrait ou déplacez ici des extraits depuis une autre liste."
 
-msgid "Add an item… (Enter to save)"
-msgstr "Ajouter un extrait… (Enter pour enregistrer)"
+msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
+msgstr "Ajouter un extrait… (Enter enregistre, Shift+Enter pour une nouvelle ligne)"
 
 msgid "Add item"
 msgstr "Ajouter l’extrait"
@@ -476,6 +476,9 @@ msgstr "Apportez vos extraits"
 
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "Affiche le panneau à côté de l’application que vous utilisez."
+
+msgid "Brings the panel up beside the app you are in, or hides it."
+msgstr "Affiche le panneau à côté de l’appli active, ou le masque."
 
 msgid "Browse for a file"
 msgstr "Parcourir pour choisir un fichier"
@@ -1311,6 +1314,9 @@ msgstr "Saisissez un nombre, par exemple 12 ou 3,5."
 msgid "Enter a real date as {}, or leave it empty for today."
 msgstr "Saisissez une date réelle au format {}, ou laissez vide pour aujourd'hui."
 
+msgid "Enter adds a line. Ctrl+Enter saves."
+msgstr "Enter ajoute une ligne. Ctrl+Enter enregistre."
+
 msgid "Enter creates “{}” in {}"
 msgstr "Enter crée « {} » dans {}"
 
@@ -1710,8 +1716,8 @@ msgstr "Les images ne peuvent pas être collées ici. Enregistrez l’image en P
 msgid "Import"
 msgstr "Importer"
 
-msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Import."
-msgstr "Importez depuis TextExpander, Espanso, Beeftext, PhraseExpress, Ditto ou CopyQ dans Paramètres, sous Importer."
+msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Backups and your data."
+msgstr "Importez depuis TextExpander, Espanso, Beeftext, PhraseExpress, Ditto ou CopyQ dans Paramètres, sous Sauvegardes et vos données."
 
 msgid "Import from {}"
 msgstr "Importer depuis {}"
@@ -1748,10 +1754,10 @@ msgstr "Insérer {}"
 msgid "Install these triggers"
 msgstr "Installer ces déclencheurs"
 
-msgid "It holds {n} item"
-msgid_plural "It holds {n} items"
-msgstr[0] "Elle contient {n} extrait"
-msgstr[1] "Elle contient {n} extraits"
+msgid "It holds {n} item."
+msgid_plural "It holds {n} items."
+msgstr[0] "Elle contient {n} extrait."
+msgstr[1] "Elle contient {n} extraits."
 
 msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
@@ -2023,6 +2029,9 @@ msgstr "Définir comme actuelle"
 
 msgid "Make default format"
 msgstr "Définir comme format par défaut"
+
+msgid "Make it a template"
+msgstr "En faire un modèle"
 
 msgid "Make it fit your screen"
 msgstr "Adaptez-le à votre écran"
@@ -2691,6 +2700,9 @@ msgstr "Ouverture du Panneau"
 msgid "Opens"
 msgstr "Ouvre"
 
+msgid "Opens a search box that finds an item and pastes it."
+msgstr "Ouvre une zone de recherche qui trouve un extrait et le colle."
+
 msgid "Opens in your browser."
 msgstr "S’ouvre dans votre navigateur."
 
@@ -2870,6 +2882,9 @@ msgstr "Colle dans {} · {}"
 
 msgid "Pastes the next item of the list in order."
 msgstr "Colle l’extrait suivant de la liste, dans l’ordre."
+
+msgid "Pastes the next item of the paste stack into the app you are in."
+msgstr "Colle l’extrait suivant de la pile de collage dans l’appli active."
 
 msgid "Pasting"
 msgstr "Collage"
@@ -3105,8 +3120,10 @@ msgstr "Récents vidé"
 msgid "Recent entry actions"
 msgstr "Actions sur les entrées récentes"
 
-msgid "Recent holds {} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
-msgstr "Récent contient {} copies. Le désactiver les supprime, sauf si vous choisissez de les garder cachées ; elles réapparaissent si vous réactivez Récent."
+msgid "Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on."
+msgid_plural "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
+msgstr[0] "Récent contient {n} copie. Le désactiver la supprime, sauf si vous choisissez de la garder cachée ; elle réapparaît si vous réactivez Récent."
+msgstr[1] "Récent contient {n} copies. Le désactiver les supprime, sauf si vous choisissez de les garder cachées ; elles réapparaissent si vous réactivez Récent."
 
 msgid "Recent is locked"
 msgstr "Récents est verrouillé"
@@ -3380,6 +3397,9 @@ msgstr "Enregistre tous les tableaux, listes et extraits dans un seul fichier .s
 
 msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
 msgstr "Enregistre le texte présent dans le presse-papiers au moment où vous appuyez, comme nouvel extrait dans la liste affichée par le panneau."
+
+msgid "Saves what you copied last as a new item, from any app."
+msgstr "Enregistre ce que vous avez copié en dernier comme nouvel extrait, depuis n’importe quelle appli."
 
 msgid "Saving changed text removes the formatting."
 msgstr "Enregistrer un texte modifié supprime la mise en forme."
@@ -4168,6 +4188,9 @@ msgstr "Ce dossier se trouve sur un partage réseau. Une sauvegarde peut échoue
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "Ce dossier est synchronisé par {}. Chaque sauvegarde est envoyée, et le service peut ramener une ancienne copie par-dessus une récente. Les extraits sensibles restent chiffrés, mais une copie synchronisée reste une copie."
 
+msgid "This has a blank to fill in."
+msgstr "Il y a un blanc à remplir."
+
 msgid "This is your only board. Add another before deleting it."
 msgstr "C’est votre seul tableau. Ajoutez-en un autre avant de le supprimer."
 
@@ -4486,6 +4509,9 @@ msgstr "Utiliser {}"
 msgid "Use {} ({})"
 msgstr "Utiliser {} ({})"
 
+msgid "Use {} for a blank to fill in each time."
+msgstr "Utilisez {} pour un blanc à remplir à chaque fois."
+
 msgid "Use {} for {}"
 msgstr "Utiliser {} pour {}"
 
@@ -4696,8 +4722,8 @@ msgstr "Votre bibliothèque n’a pas pu être ouverte ; elle a été déplacée
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "Votre bibliothèque n’a pas pu être ouverte ; elle a été déplacée vers {} dans votre dossier de données Snipdeck. Il n’y a pas encore de sauvegarde à restaurer."
 
-msgid "Your library lives in one folder, %LOCALAPPDATA%\\Snipdeck: snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
-msgstr "Votre bibliothèque tient dans un seul dossier, %LOCALAPPDATA%\\Snipdeck : snipdeck.db (tableaux, listes, extraits, étiquettes et la Corbeille), blobs (images, fichiers et textes longs), settings.json, backups (autant que vous choisissez d’en garder) et logs."
+msgid "Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
+msgstr "Votre bibliothèque tient dans un seul dossier (par défaut %LOCALAPPDATA%\\Snipdeck, ou celui que vous avez choisi) : snipdeck.db (tableaux, listes, extraits, étiquettes et la Corbeille), blobs (images, fichiers et textes longs), settings.json, backups (autant que vous choisissez d’en garder) et logs."
 
 msgid "Your library locked after a while. The form for the sensitive template you were filling in was closed."
 msgstr "Votre bibliothèque s’est verrouillée au bout d’un moment. Le formulaire du modèle sensible que vous remplissiez a été fermé."
@@ -4939,6 +4965,9 @@ msgstr[1] "groupe {}, {}, {} extraits"
 msgid "help docs manual how"
 msgstr "aide documentation manuel comment"
 
+msgid "help hints learn tricks start"
+msgstr "aide astuces apprendre conseils démarrer"
+
 msgid "history clipboard show"
 msgstr "historique presse-papiers afficher"
 
@@ -4950,11 +4979,6 @@ msgstr "https://example.com"
 
 msgid "in the item {}: {}"
 msgstr "dans l'extrait {} : {}"
-
-msgid "in {n} list"
-msgid_plural "in {n} lists"
-msgstr[0] "dans {n} liste"
-msgstr[1] "dans {n} listes"
 
 msgid "items can be nested {} deep and used {} times in one template"
 msgstr "les extraits peuvent être imbriqués sur {} niveaux et utilisés {} fois dans un modèle"
@@ -5012,11 +5036,6 @@ msgstr "aucun extrait ne s'intitule {}"
 
 msgid "notepad.exe"
 msgstr "notepad.exe"
-
-msgid "on {n} board."
-msgid_plural "on {n} boards."
-msgstr[0] "sur {n} tableau."
-msgstr[1] "sur {n} tableaux."
 
 msgid "one of d, w, mo, y, h, min"
 msgstr "l’une de d, w, mo, y, h, min"
@@ -5177,20 +5196,35 @@ msgstr "affichage mode disposition liste dense lignes hauteur espacement bascule
 msgid "window geometry default restore move resize cut off"
 msgstr "fenêtre géométrie défaut restaurer déplacer taille coupé"
 
+msgid "{n} board is in use."
+msgid_plural "{n} boards are in use."
+msgstr[0] "{n} tableau est utilisé."
+msgstr[1] "{n} tableaux sont utilisés."
+
+msgid "{n} check needs a look."
+msgid_plural "{n} checks need a look."
+msgstr[0] "{n} vérification demande votre attention."
+msgstr[1] "{n} vérifications demandent votre attention."
+
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} extrait"
 msgstr[1] "{n} extraits"
 
-msgid "{n} item will be added"
-msgid_plural "{n} items will be added"
-msgstr[0] "{n} extrait sera ajouté"
-msgstr[1] "{n} extraits seront ajoutés"
+msgid "{n} item will be added."
+msgid_plural "{n} items will be added."
+msgstr[0] "{n} extrait sera ajouté."
+msgstr[1] "{n} extraits seront ajoutés."
 
 msgid "{n} list"
 msgid_plural "{n} lists"
 msgstr[0] "{n} liste"
 msgstr[1] "{n} listes"
+
+msgid "{n} list is affected."
+msgid_plural "{n} lists are affected."
+msgstr[0] "{n} liste est concernée."
+msgstr[1] "{n} listes sont concernées."
 
 msgid "{n} match"
 msgid_plural "{n} matches"
@@ -5367,9 +5401,6 @@ msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] "{} nouveau tableau sera créé"
 msgstr[1] "{} nouveaux tableaux seront créés"
-
-msgid "{} of the checks need a look."
-msgstr "{} des vérifications demandent votre attention."
 
 msgid "{} of {} characters"
 msgstr "{} sur {} caractères"

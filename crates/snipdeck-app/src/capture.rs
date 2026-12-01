@@ -278,7 +278,8 @@ pub fn capture_files<L: Library>(
 }
 
 /// The kind the quick-add box preselects for `text`: a lone web address is a link, text with a
-/// placeholder such as `{date}` or `{field:Name}` that parses is a template, anything else is text.
+/// placeholder such as `{date}` or `{field:Name}` that parses is a template, several lines of source code
+/// are code, anything else is text.
 #[must_use]
 pub fn detect_kind(text: &str) -> ItemKind {
     let kind = kind_of_text(text);
@@ -298,6 +299,8 @@ pub fn detect_kind(text: &str) -> ItemKind {
     .any(|p| text.contains(p));
     if has_placeholder && snipdeck_core::template::Template::parse(text).is_ok() {
         ItemKind::Template
+    } else if crate::paste_create::looks_like_code(text) {
+        ItemKind::Code
     } else {
         ItemKind::Text
     }

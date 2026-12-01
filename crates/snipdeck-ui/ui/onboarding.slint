@@ -296,6 +296,13 @@ export component OnboardingWindow inherits Window {
         @tr("Quick capture"),
         @tr("Paste next"),
     ];
+    // One line each on the shortcuts page: what the shortcut does (blind test 2, L9).
+    property <[string]> hotkey-help: [
+        @tr("Brings the panel up beside the app you are in, or hides it."),
+        @tr("Opens a search box that finds an item and pastes it."),
+        @tr("Saves what you copied last as a new item, from any app."),
+        @tr("Pastes the next item of the paste stack into the app you are in."),
+    ];
     property <bool> last: root.step >= root.step-count - 1;
 
     // The window opens with the focus on the button that goes on, so Enter starts the tour and Esc (which reaches the key
@@ -396,7 +403,7 @@ export component OnboardingWindow inherits Window {
                         Feature {
                             glyph: Icons.folder;
                             title: @tr("Bring your items");
-                            description: @tr("Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Import.");
+                            description: @tr("Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Backups and your data.");
                         }
                         Feature {
                             glyph: Icons.clock;
@@ -415,6 +422,8 @@ export component OnboardingWindow inherits Window {
                         title: @tr("Shortcuts");
                         for hk[i] in root.hotkeys: SettingRow {
                             title: root.hotkey-names[i];
+                            description: root.hotkey-help[i];
+                            keep-visible: true;
                             VerticalLayout {
                                 spacing: Space.s1;
                                 HotkeyRecorder {

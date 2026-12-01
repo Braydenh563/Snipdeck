@@ -375,6 +375,31 @@ ui_tests! {
         assert_eq!(all(&ui, "October 2026", AccessibleRole::Text).len(), 0, "picking closes the grid");
     }
 
+    // Blind test 2, H11: the window is sized for the open month grid (it showed one week row), so the form tells the
+    // host when its natural height changes.
+    fn opening_the_month_grid_grows_the_form_and_tells_the_host() {
+        let (ui, _log) = start();
+        let resized = Rc::new(std::cell::Cell::new(0));
+        {
+            let resized = resized.clone();
+            ui.on_resized(move || resized.set(resized.get() + 1));
+        }
+        settle();
+        let closed = ui.get_content_height();
+        find(&ui, "Pick a date", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        // Reading the tree builds the grid's rows, as a render does.
+        let _ = find(&ui, "Fields", AccessibleRole::Groupbox).size();
+        settle();
+        assert!(
+            ui.get_content_height() > closed + 100.0,
+            "a month of weeks fits: {} then {}",
+            closed,
+            ui.get_content_height()
+        );
+        assert_ne!(resized.get(), 0, "the host was told");
+    }
+
     fn escape_closes_the_month_grid_and_not_the_form() {
         let (ui, log) = start();
         settle();

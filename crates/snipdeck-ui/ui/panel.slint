@@ -500,6 +500,7 @@ export component PanelWindow inherits Window {
     in property <string> add-list-name;
     in-out property <int> quick-add-request: 0;
     pure callback detect-kind(string) -> int;
+    pure callback is-multi-line(string) -> bool;
     callback quick-add-requested(string, int, bool);
     callback quick-add-full(string, int, bool);
     callback pinned-used(int);
@@ -1556,14 +1557,9 @@ export component PanelWindow inherits Window {
                     return accept;
                 }
                 if (event.text == Key.Escape) {
-                    // One step per press (blind test 1, M9): the text, then the open search, then the Panel.
-                    if (root.searching && root.search-block) {
-                        root.search-user = true;
-                        root.query = "";
-                        root.selected-index = 0;
-                        list.content-y = 0px;
-                        root.query-changed("");
-                    } else if (root.searching || root.search-user) {
+                    // One Escape leaves the search, text and all (blind test 2, M3); an open suggestion list takes the
+                    // first one (above); then the Panel.
+                    if (root.searching || root.search-user) {
                         root.clear-query();
                     } else if (root.stack-visible) {
                         root.stack-ended();
@@ -2120,7 +2116,8 @@ export component PanelWindow inherits Window {
                         y: Space.s2 + search.box-height + Space.s1;
                         width: max(0px, parent.width - 2 * Space.s2);
                         height: root.search-status-h;
-                        text: root.rows.length == 0 ? @tr("No matches in all boards")
+                        // An empty query matches nothing in particular: no count (blind test 2, M3).
+                        text: root.query == "" ? "" : root.rows.length == 0 ? @tr("No matches in all boards")
                             : @tr("{} match in all boards" | "{} matches in all boards" % root.rows.length, root.rows.length);
                         font-family: Fonts.sans;
                         font-size: Type.sm;
@@ -2601,6 +2598,7 @@ export component PanelWindow inherits Window {
                         release-on-blur: true;
                         open-request: root.quick-add-request;
                         detect-kind(t) => { root.detect-kind(t) }
+                        is-multi-line(t) => { root.is-multi-line(t) }
                         create(t, k, s) => { root.quick-add-requested(t, k, s); }
                         full-editor(t, k, s) => { root.quick-add-full(t, k, s); }
                         closed => { root.focus-typing(); }
@@ -3139,7 +3137,8 @@ export component PanelWindow inherits Window {
         // ---- Search suggestions: under the search field, over the rows (keyboard stays in the field) ----------
         suggest := SuggestDropdown {
             x: search.absolute-position.x;
-            y: search.absolute-position.y + search.box-height + Space.s0-5;
+            // Below the count, so the list covers neither it nor the first result's line above it (blind test 2, M3).
+            y: search.absolute-position.y + search.box-height + (root.search-block ? Space.s1 + root.search-status-h : Space.s0-5);
             width: search.width;
             label: @tr("Search suggestions");
             rows: root.suggestions;
