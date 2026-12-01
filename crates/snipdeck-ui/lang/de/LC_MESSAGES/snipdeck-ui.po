@@ -2880,6 +2880,12 @@ msgstr "In {} eingefügt"
 msgid "Pasted into {}. Your earlier clipboard could not be put back."
 msgstr "In {} eingefügt. Deine frühere Zwischenablage konnte nicht wiederhergestellt werden."
 
+msgid "Pasted “{}”"
+msgstr "„{}“ eingefügt"
+
+msgid "Pasted “{}” into {}"
+msgstr "„{}“ in {} eingefügt"
+
 msgid "Pasted. Your earlier clipboard could not be put back."
 msgstr "Eingefügt. Deine frühere Zwischenablage konnte nicht wiederhergestellt werden."
 

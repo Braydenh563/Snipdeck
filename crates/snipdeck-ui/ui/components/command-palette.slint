@@ -98,9 +98,9 @@ component PaletteItem inherits Rectangle {
     }
     // The match: a span over the label with the match redrawn in the mark's text colour (blind test 1, H6).
     if root.data.mark-text != "": Rectangle {
-        x: Space.s2 + min(m-before.preferred-width, label-text.width);
+        x: Space.s2 + min((root.data.mark-before == "" ? 0px : m-before.preferred-width), label-text.width);
         y: (parent.height - Type.line-base) / 2;
-        width: max(0px, min(m-match.preferred-width, label-text.width - m-before.preferred-width));
+        width: max(0px, min(m-match.preferred-width, label-text.width - (root.data.mark-before == "" ? 0px : m-before.preferred-width)));
         height: Type.line-base;
         border-radius: Radius.xs;
         background: Theme.search-mark;

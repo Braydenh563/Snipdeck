@@ -189,7 +189,10 @@ fn s(text: &str) -> String {
 fn samples() -> Vec<ToastMessage> {
     use ToastMessage as M;
     vec![
-        M::Pasted { app: s("Outlook") },
+        M::Pasted {
+            item: s("Invoice reply"),
+            app: s("Outlook"),
+        },
         M::PastedNotRestored { app: s("Outlook") },
         M::Copied,
         M::CopiedElevated { app: s("Outlook") },
@@ -329,7 +332,14 @@ fn samples() -> Vec<ToastMessage> {
             action: Action::Move,
         },
         // The same messages with the other shapes of their arguments.
-        M::Pasted { app: String::new() },
+        M::Pasted {
+            item: String::new(),
+            app: String::new(),
+        },
+        M::Pasted {
+            item: s("Invoice reply"),
+            app: String::new(),
+        },
         M::CopiedElevated { app: String::new() },
         M::PanelHidden { chord: None },
         M::ItemsTrashed { count: 1 },
@@ -525,11 +535,18 @@ fn what_a_toast_carries_reaches_its_sentence() {
     on_ui_thread(|| {
         let ui = ui();
         let said = |m: ToastMessage| toast_text(&ui, &m);
+        let pasted = |item: &str, app: &str| ToastMessage::Pasted {
+            item: s(item),
+            app: s(app),
+        };
+        assert_eq!(said(pasted("", "Outlook")), "Pasted into Outlook");
+        assert_eq!(said(pasted("", "")), "Pasted");
+        // Blind test 2 M14: the toast names what went in.
         assert_eq!(
-            said(ToastMessage::Pasted { app: s("Outlook") }),
-            "Pasted into Outlook"
+            said(pasted("Invoice reply", "Outlook")),
+            "Pasted “Invoice reply” into Outlook"
         );
-        assert_eq!(said(ToastMessage::Pasted { app: String::new() }), "Pasted");
+        assert_eq!(said(pasted("Invoice reply", "")), "Pasted “Invoice reply”");
         assert_eq!(
             said(ToastMessage::PastedNotRestored { app: s("Outlook") }),
             "Pasted into Outlook. Your earlier clipboard could not be put back."
@@ -870,7 +887,10 @@ fn a_failure_toast_names_its_cause_and_ends_with_what_to_do() {
 fn toast_words_follow_the_selected_translation() {
     on_ui_thread(|| {
         let ui = ui();
-        let pasted = ToastMessage::Pasted { app: s("Outlook") };
+        let pasted = ToastMessage::Pasted {
+            item: String::new(),
+            app: s("Outlook"),
+        };
         let copied = ToastMessage::Copied;
         assert_eq!(toast_text(&ui, &copied), "Copied");
         slint::select_bundled_translation("de").expect("de is bundled");

@@ -171,6 +171,32 @@ mod tests {
         assert_eq!(title_mark("ab", "abc"), None);
     }
 
+    /// Blind test 2, H5: "invoice" on "Invoice reminder" drew as "I" + a marked "Invoice"; "for" on a code title as
+    /// "ffor". A match at the title's start has nothing before it, whatever the case, in every surface's matcher.
+    #[test]
+    fn a_match_at_the_start_has_nothing_before_it() {
+        for (title, query, found) in [
+            ("Invoice reminder", "invoice", "Invoice"),
+            ("Invoice reminder", "Invoice", "Invoice"),
+            ("Invoice reminder", "inv", "Inv"),
+            ("Meeting follow-up", "meeting", "Meeting"),
+            ("for (int i = 0; i < n; i++) {", "for", "for"),
+            ("for(int i = 0; i < n; i++) {", "for(int", "for(int"),
+        ] {
+            assert_eq!(
+                title_mark(title, query),
+                Some((String::new(), found.into())),
+                "{query:?} on {title:?}"
+            );
+            let m = marks(title, "", false, None, query).fields();
+            assert_eq!(
+                (m.mark_before.as_str(), m.mark_text.as_str()),
+                ("", found),
+                "{query:?} on {title:?}"
+            );
+        }
+    }
+
     #[test]
     fn preview_mark_shows_the_first_line_that_matches() {
         assert_eq!(

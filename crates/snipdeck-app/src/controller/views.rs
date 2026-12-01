@@ -405,6 +405,15 @@ pub struct View {
 /// What a row of the Move or Colour choice says, before wording.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChooseLabel {
+    /// Move up (`down` false) or Move down in the shown list, at the top of the Panel's "Move to…"
+    /// (blind test 2 H13: as top-level rows they pushed "Move to Trash" below the menu's fold).
+    /// `enabled`: the list is in manual order, no search runs and the item is not at that end.
+    Order {
+        /// Move down rather than up.
+        down: bool,
+        /// The move can be made.
+        enabled: bool,
+    },
     /// A list, by name.
     List(String),
     /// A colour label, or `None` for "No label".

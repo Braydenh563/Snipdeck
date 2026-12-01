@@ -421,11 +421,14 @@ where
         self.main.set_chooser(Vec::new());
         match done {
             Ok(()) => {
-                self.record_step(Action::Move, changes);
-                self.show_toast(neutral_toast(ToastMessage::ItemsMoved {
-                    count: items.len(),
-                    list: name,
-                }));
+                let step = self.record_step(Action::Move, changes);
+                self.show_undo_toast(
+                    neutral_toast(ToastMessage::ItemsMoved {
+                        count: items.len(),
+                        list: name,
+                    }),
+                    step,
+                );
                 self.library_changed();
             }
             Err(e) => self.show_toast(change_failed(&e)),

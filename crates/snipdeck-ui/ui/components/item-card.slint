@@ -411,7 +411,7 @@ export component ItemCard inherits Rectangle {
         : root.qr-band-y + (root.qr-band-h - Type.line-sm) / 2;
     // The preview match is marked only when it sits in the first line, whole, and the line is the real preview.
     property <bool> preview-marked: root.preview-match != "" && !root.sensitive && root.tag-hit == ""
-        && m-prev-before.preferred-width + m-prev-match.preferred-width <= root.preview-w;
+        && (root.preview-before == "" ? 0px : m-prev-before.preferred-width) + m-prev-match.preferred-width <= root.preview-w;
     property <length> preview-x: root.qti ? root.qti-x : root.tile ? root.pad-x : root.content-x + root.lead-w;
     property <length> preview-w: root.qti ? max(0px, root.width - root.qti-x - root.pad-x) : root.comfortable ? max(0px, root.row-w - root.qr-preview-reserve) : root.tile && root.qr-actions-shown ? max(0px, root.qr-right - root.qr-eye-w - root.qr-actions-w - Space.s1 - Space.s0-5 - root.pad-x) : root.tile ? max(0px, root.width - 2 * root.pad-x) : root.compact ? max(0px, root.title-avail - root.title-w - Space.s2) : root.row-w;
     property <length> preview-h: root.shown-preview == "" ? 0px : min(m-preview.preferred-height, root.preview-lines * Type.line-sm);
@@ -805,10 +805,12 @@ export component ItemCard inherits Rectangle {
 
         // The search match in the title: a span over the title, the match drawn again on it in the mark's own text
         // colour (high contrast: highlight text on highlight, never window text on it; blind test 1, H6).
+        // An empty Text still measures a few pixels wide (4 px at 100 %): a match at the title's start was drawn that far
+        // right, "I" + a marked "Invoice" (blind test 2, H5).
         if !root.tile && root.mark-text != "" && root.mark-before.character-count < 200: Rectangle {
-            x: root.content-x + root.lead-w + min(m-mark-before.preferred-width, root.title-w);
+            x: root.content-x + root.lead-w + min((root.mark-before == "" ? 0px : m-mark-before.preferred-width), root.title-w);
             y: root.q-title-y;
-            width: max(0px, min(m-mark.preferred-width, root.title-w - m-mark-before.preferred-width));
+            width: max(0px, min(m-mark.preferred-width, root.title-w - (root.mark-before == "" ? 0px : m-mark-before.preferred-width)));
             height: root.title-h;
             border-radius: Radius.xs;
             background: Theme.search-mark;
@@ -846,7 +848,7 @@ export component ItemCard inherits Rectangle {
 
         // The search match in the preview: a span over it with the match redrawn, like the title's.
         if root.preview-marked && root.shown-preview != "" && (!root.compact || root.preview-w >= 48px) && (!root.tile || root.qt-prev-lines > 0): Rectangle {
-            x: root.preview-text-x + m-prev-before.preferred-width;
+            x: root.preview-text-x + (root.preview-before == "" ? 0px : m-prev-before.preferred-width);
             y: root.preview-text-y;
             width: m-prev-match.preferred-width;
             height: Type.line-sm;
