@@ -2345,6 +2345,9 @@ msgstr "次へ"
 msgid "Next list"
 msgstr "次のリスト"
 
+msgid "Next match"
+msgstr "次の一致"
+
 msgid "Next month"
 msgstr "翌月"
 
@@ -3064,6 +3067,9 @@ msgstr "前の色 {}。クリックで戻ります。"
 
 msgid "Previous list"
 msgstr "前のリスト"
+
+msgid "Previous match"
+msgstr "前の一致"
 
 msgid "Previous month"
 msgstr "前月"

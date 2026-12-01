@@ -418,7 +418,7 @@ ui_tests! {
         assert!(missing(&ui, "Trigger and letter case", combo));
     }
 
-    fn the_text_tools_open_from_a_row_below_the_content_and_not_for_a_link_or_a_large_text() {
+    fn the_text_tools_open_from_a_row_below_the_content_and_not_for_a_link_but_for_a_large_text() {
         let (ui, _log) = item_editor();
         let show = "Text tools";
         assert!(!missing(&ui, show, AccessibleRole::Button), "a text item has the tools row");
@@ -439,14 +439,16 @@ ui_tests! {
         ui.set_kind_index(0);
         ui.set_content_large(true);
         settle();
-        assert!(missing(&ui, "Text tools", AccessibleRole::Button), "a read-only text has none");
+        find(&ui, "Text tools", AccessibleRole::Button);
+        find(&ui, "Next match", AccessibleRole::Button);
+        find(&ui, "Previous match", AccessibleRole::Button);
     }
 
     fn replace_all_asks_the_host_counts_matches_and_one_undo_brings_the_text_back() {
         let (ui, log) = item_editor();
         ui.set_content("Cat cat\ndog CAT".into());
         ui.set_tools_open(true);
-        ui.on_match_count(|text, find, match_case| {
+        ui.on_match_count(|text, find, match_case, _, _| {
             let (t, f) = if match_case {
                 (text.to_string(), find.to_string())
             } else {
@@ -461,7 +463,12 @@ ui_tests! {
                 log.borrow_mut().push(format!("replace:{find}>{with}:{match_case}"));
                 let w = weak.upgrade().unwrap();
                 w.set_content(w.get_content().to_lowercase().replace(find.as_str(), with.as_str()).into());
+                true
             });
+        }
+        {
+            let weak = ui.as_weak();
+            ui.on_undo_requested(move || weak.upgrade().unwrap().set_content("Cat cat\ndog CAT".into()));
         }
         settle();
         let replace = find(&ui, "Replace all", AccessibleRole::Button);
@@ -495,8 +502,8 @@ ui_tests! {
         let (ui, log) = item_editor();
         ui.set_content("same".into());
         ui.set_tools_open(true);
-        ui.on_match_count(|_, _, _| 1);
-        ui.on_replace_all_requested(|_, _, _| {});
+        ui.on_match_count(|_, _, _, _, _| 1);
+        ui.on_replace_all_requested(|_, _, _| false);
         ui.set_find_text("same".into());
         settle();
         take(&log);
@@ -504,7 +511,6 @@ ui_tests! {
         assert_eq!(take(&log), Vec::<String>::new(), "no change, no edit");
         assert!(!ui.get_has_backup());
         ui.set_has_backup(true);
-        ui.set_tool_backup("old".into());
         ui.invoke_place_caret(0);
         settle();
         type_text(ui.window(), "x");
@@ -515,8 +521,8 @@ ui_tests! {
         let (ui, _log) = item_editor();
         ui.set_content("a\nb\nc".into());
         ui.set_tools_open(true);
-        ui.on_numbered(|text| {
-            (1..=text.matches('\n').count() + 1)
+        ui.on_numbered(|text, first| {
+            (first..=first + i32::try_from(text.matches('\n').count()).unwrap())
                 .map(|n| n.to_string())
                 .collect::<Vec<_>>()
                 .join("\n")

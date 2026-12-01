@@ -326,14 +326,14 @@ fn item_editor_text_tools_open_with_line_numbers() {
     h.component.set_content(
         "fn main() {\n    let greeting = \"hello\";\n    println!(\"{greeting}\");\n}\n".into(),
     );
-    h.component.on_numbered(|text| {
-        (1..=text.matches('\n').count() + 1)
+    h.component.on_numbered(|text, first| {
+        (first..=first + i32::try_from(text.matches('\n').count()).unwrap())
             .map(|n| n.to_string())
             .collect::<Vec<_>>()
             .join("\n")
             .into()
     });
-    h.component.on_match_count(|text, find, _| {
+    h.component.on_match_count(|text, find, _, _, _| {
         i32::try_from(text.matches(find.as_str()).count()).unwrap_or(0)
     });
     h.component.set_tools_open(true);

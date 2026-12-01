@@ -863,15 +863,24 @@ export component ItemEditor inherits Window {
     // Line numbers, and the font toggle: a Code item starts monospace and the toggle turns that off.
     in-out property <bool> line-numbers: false;
     in-out property <bool> mono-flip: false;
-    // The text before the last tool ran, so one press of Undo brings it back (any typing forgets it).
-    in-out property <string> tool-backup;
+    // Whether one press of Undo brings the whole text back from before the last tool ran (any typing forgets it).
     in-out property <bool> has-backup: false;
-    // The host applies the change to `content`: the transform at `index` of the list, or Replace all.
-    callback transform-requested(index: int);
-    callback replace-all-requested(find: string, with: string, match-case: bool);
-    // Answers for bindings: how many times `find` is in `text`, and the line numbers of `text` ("1\n2\n3").
-    pure callback match-count(text: string, find: string, match-case: bool) -> int;
-    pure callback numbered(text: string) -> string;
+    // The host applies the change to the WHOLE text (every part of a long one) and keeps it for Undo: the transform at
+    // `index` of the list, or Replace all. They answer whether the text changed. `undo-requested` brings it back.
+    callback transform-requested(index: int) -> bool;
+    callback replace-all-requested(find: string, with: string, match-case: bool) -> bool;
+    callback undo-requested();
+    // Find next / previous over the whole text: the host shows the part with the match and selects it there. The
+    // selection is the field's (`from` to `to`, equal when it is only a caret).
+    callback find-step(find: string, match-case: bool, forward: bool, from: int, to: int);
+    // Bumped by the host each time the parts change, and the number of the first line of the part shown (a long text's
+    // line numbers go on across its parts).
+    in property <int> parts-rev: 0;
+    in property <int> first-line: 1;
+    // Answers for bindings: how many times `find` is in the whole text (`text` is the part shown; `part` and `rev` say
+    // which, and when the others changed), and the line numbers of `text` from `first` ("1\n2\n3").
+    pure callback match-count(text: string, find: string, match-case: bool, part: int, rev: int) -> int;
+    pure callback numbered(text: string, first: int) -> string;
     public function reset-tools() {
         root.tools-open = false;
         root.find-text = "";
@@ -879,19 +888,20 @@ export component ItemEditor inherits Window {
         root.match-case = false;
         root.line-numbers = false;
         root.mono-flip = false;
-        root.tool-backup = "";
         root.has-backup = false;
     }
-    // After a tool: keep what it replaced for Undo and count the form as edited, unless nothing changed.
-    function tool-ran() {
-        if (root.content != root.tool-backup) {
-            root.has-backup = true;
+    // After a tool: count the form as edited, unless nothing changed.
+    function tool-ran(changed: bool) {
+        root.has-backup = changed;
+        if (changed) {
+            root.content-changed = true;
             root.touch();
-        } else {
-            root.has-backup = false;
         }
     }
-    property <int> found: root.find-text == "" ? 0 : root.match-count(root.content, root.find-text, root.match-case);
+    function step(forward: bool) {
+        root.find-step(root.find-text, root.match-case, forward, min(content-field.anchor, content-field.caret), max(content-field.anchor, content-field.caret));
+    }
+    property <int> found: root.find-text == "" ? 0 : root.match-count(root.content, root.find-text, root.match-case, root.part-index, root.parts-rev);
     property <[string]> transform-options: [@tr("UPPER CASE"), @tr("lower case"), @tr("Title Case"), @tr("Trim spaces and blank lines"), @tr("Remove repeated lines"), @tr("Sort lines A to Z")];
     // The suggestions of the open `{word` (indexes into `placeholders`), the highlighted one, and whether the next Tab
     // leaves the field (after Esc, so the keyboard is never trapped).
@@ -1277,7 +1287,7 @@ export component ItemEditor inherits Window {
                                 max-lines: 14;
                                 monospace: (root.kind-index == 1) != root.mono-flip;
                                 line-numbers: root.line-numbers;
-                                gutter: root.line-numbers ? root.numbered(root.content) : "";
+                                gutter: root.line-numbers ? root.numbered(root.content, root.first-line) : "";
                                 error: root.content-shown-error;
                                 text <=> root.content;
                                 private-copy: root.sensitive;
@@ -1399,7 +1409,7 @@ export component ItemEditor inherits Window {
                                     clicked => { root.part-requested(root.part-index + 1); }
                                 }
                             }
-                            if root.text-kind && root.kind-index != 2 && !root.content-large: VerticalLayout {
+                            if root.text-kind && root.kind-index != 2: VerticalLayout {
                                 spacing: 0px;
                                 tools-row := DisclosureRow {
                                     text: @tr("Text tools");
@@ -1437,9 +1447,7 @@ export component ItemEditor inherits Window {
                                             options: root.transform-options;
                                             current: -1;
                                             chosen(i) => {
-                                                root.tool-backup = root.content;
-                                                root.transform-requested(i);
-                                                root.tool-ran();
+                                                root.tool-ran(root.transform-requested(i));
                                             }
                                             changed has-focus => {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -1477,12 +1485,30 @@ export component ItemEditor inherits Window {
                                         spacing: Space.s3;
                                         alignment: start;
                                         Button {
+                                            text: @tr("Previous match");
+                                            enabled: root.found > 0;
+                                            clicked => { root.step(false); }
+                                            changed has-focus => {
+                                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                            }
+                                        }
+                                        Button {
+                                            text: @tr("Next match");
+                                            enabled: root.found > 0;
+                                            clicked => { root.step(true); }
+                                            changed has-focus => {
+                                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                            }
+                                        }
+                                    }
+                                    HorizontalLayout {
+                                        spacing: Space.s3;
+                                        alignment: start;
+                                        Button {
                                             text: @tr("Replace all");
                                             enabled: root.found > 0;
                                             clicked => {
-                                                root.tool-backup = root.content;
-                                                root.replace-all-requested(root.find-text, root.replace-text, root.match-case);
-                                                root.tool-ran();
+                                                root.tool-ran(root.replace-all-requested(root.find-text, root.replace-text, root.match-case));
                                             }
                                             changed has-focus => {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -1492,7 +1518,7 @@ export component ItemEditor inherits Window {
                                             text: @tr("Undo last change");
                                             enabled: root.has-backup;
                                             clicked => {
-                                                root.content = root.tool-backup;
+                                                root.undo-requested();
                                                 root.has-backup = false;
                                                 root.touch();
                                             }
