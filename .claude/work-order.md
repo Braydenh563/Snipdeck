@@ -57,3 +57,4 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 ## State 12:55 UTC
 - #87 merged (de28241b). #83, #86: owner approved goldens; workers merging base then pushing.
 - Owner decision: hold Fable blind test 3 until usage resets. Do everything else; notify owner when only Fable tests remain.
+- 13:01 Reconcile done. Remaining: (a) leftovers worker session_01NKjURu5U3pC1n2ht3b3NBP (claude/leftovers): start-up toast, audit3 bindings/data/library leftovers, final2 #1-#9, recent 13, confirm board Undo / Recent pin / Settings "?". (b) NEXT when #83/#86 done: symbols worker (Sonnet): fancy-text converter, accented/Cyrillic, chess/cards/dice/zodiac/Braille/music, kaomoji 346 -> ~1000 + emoticons. (c) last: release prep (screenshots, README, guide, changelog, promo video). Post-1.0 accepted: rope viewer, image editor/formats. Then notify owner: only Fable blind 3 left.
