@@ -2883,6 +2883,12 @@ msgstr "Collé dans {}"
 msgid "Pasted into {}. Your earlier clipboard could not be put back."
 msgstr "Collé dans {}. Votre presse-papiers précédent n’a pas pu être restauré."
 
+msgid "Pasted “{}”"
+msgstr "« {} » collé"
+
+msgid "Pasted “{}” into {}"
+msgstr "« {} » collé dans {}"
+
 msgid "Pasted. Your earlier clipboard could not be put back."
 msgstr "Collé. Votre presse-papiers précédent n’a pas pu être restauré."
 

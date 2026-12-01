@@ -1596,3 +1596,28 @@ fn choosing_a_more_format_copies_it_and_closes_the_menu() {
         other => panic!("not text: {other:?}"),
     }
 }
+
+/// Blind test 2 L2: at 225 % the route line under the Colours tab ("Click makes a swatch current · Shift+click
+/// copies it") was one 32px line, so it was cut to "Shift+click c…". It wraps instead: in a 320px Panel the hint
+/// needs at least two lines at that size, so its box is at least twice its 100 % height.
+#[test]
+fn the_colours_hint_wraps_at_a_large_text_size_instead_of_being_cut() {
+    let r = rig(false, (320, 640));
+    let height = |scale: f32| {
+        SystemLook::get(&r.h.component).set_text_scale(scale);
+        r.settle();
+        let hint: Vec<_> = ElementHandle::find_by_accessible_label(
+            &r.h.component,
+            "Click makes a swatch current · Shift+click copies it",
+        )
+        .collect();
+        assert_eq!(hint.len(), 1, "one route line at {scale}x");
+        hint[0].size().height
+    };
+    let plain = height(1.0);
+    let large = height(2.25);
+    assert!(
+        large >= 2.0 * plain,
+        "at 225 % the hint is {large} tall, at 100 % {plain}: it is cut to one line"
+    );
+}

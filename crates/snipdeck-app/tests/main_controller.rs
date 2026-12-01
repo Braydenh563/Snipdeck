@@ -14,8 +14,9 @@ use std::time::Duration;
 
 use snipdeck_app::{
     controller::{
-        BoardMenuEntry, Controller, Effect, ItemMenuEntry, LIST_MENU, ListMenuEntry, MainAction,
-        MainScreen, Services, TOAST_ENTER, TOAST_EXIT, TOAST_HOLD, TOAST_UNDO_HOLD, TagRenameError,
+        BoardMenuEntry, ChooseLabel, Controller, Effect, ItemMenuEntry, LIST_MENU, ListMenuEntry,
+        MainAction, MainScreen, Services, TOAST_ENTER, TOAST_EXIT, TOAST_HOLD, TOAST_UNDO_HOLD,
+        TagRenameError,
     },
     demo,
     host::{FakeTargets, FixedClock},
@@ -396,7 +397,10 @@ fn move_sends_the_chosen_rows_to_the_end_of_a_list_on_the_open_board() {
             list: "Code".into()
         }
     );
-    assert!(!screen.toast.as_ref().unwrap().undo, "a move has no undo");
+    assert!(
+        screen.toast.as_ref().unwrap().undo,
+        "a move offers Undo (blind test 2 M14)"
+    );
     let screen = open_list(&mut ctl, "Code");
     assert_eq!(
         titles(&screen),
@@ -409,6 +413,14 @@ fn move_sends_the_chosen_rows_to_the_end_of_a_list_on_the_open_board() {
     );
     assert_eq!(screen.lists[list_index(&screen, "Code")].count, 4);
     assert_eq!(screen.lists[list_index(&screen, "Email replies")].count, 4);
+    ctl.toast_action();
+    let screen = ctl.main_screen();
+    assert_eq!(screen.lists[list_index(&screen, "Code")].count, 2);
+    assert_eq!(
+        screen.lists[list_index(&screen, "Email replies")].count,
+        6,
+        "the toast's Undo puts both back"
+    );
 }
 
 #[test]
@@ -1691,45 +1703,121 @@ fn alt_arrows_in_the_panel_move_the_selected_row_and_say_where_it_went() {
     assert_eq!(end.last(), Some(&first));
 }
 
+/// The labels of the open "Move to…" choice.
+fn move_choice(ctl: &Ctl) -> Vec<ChooseLabel> {
+    ctl.view()
+        .choose_menu
+        .expect("the Move to choice")
+        .entries
+        .into_iter()
+        .map(|e| e.label)
+        .collect()
+}
+
+/// Opens row `index`'s item menu and its "Move to…" choice.
+fn open_move(ctl: &mut Ctl, index: usize) -> Vec<ChooseLabel> {
+    ctl.open_item_menu(index, false);
+    let menu = ctl.view().item_menu.expect("the item menu");
+    let at = menu
+        .iter()
+        .position(|e| *e == ItemMenuEntry::MoveTo)
+        .expect("Move to");
+    ctl.choose_item_menu(at);
+    move_choice(ctl)
+}
+
+const UP: usize = 0;
+const DOWN: usize = 1;
+
 #[test]
-fn the_panels_item_menu_moves_the_row_and_disables_the_ends() {
+fn the_panels_move_to_choice_moves_the_row_and_disables_the_ends() {
     let mut ctl = seeded();
     let before = panel_titles(&ctl);
-    ctl.open_item_menu(0, false);
-    let menu = ctl.view().item_menu.expect("the item menu");
-    assert!(
-        menu.contains(&ItemMenuEntry::MoveUp { enabled: false }),
+    let choice = open_move(&mut ctl, 0);
+    assert_eq!(
+        choice[UP],
+        ChooseLabel::Order {
+            down: false,
+            enabled: false
+        },
         "top row"
     );
-    let down = menu
-        .iter()
-        .position(|e| *e == ItemMenuEntry::MoveDown { enabled: true })
-        .expect("Move down");
-    ctl.choose_item_menu(down);
+    assert_eq!(
+        choice[DOWN],
+        ChooseLabel::Order {
+            down: true,
+            enabled: true
+        }
+    );
+    assert!(
+        matches!(choice[2], ChooseLabel::List(_)),
+        "the lists follow"
+    );
+    ctl.choose_item_menu(DOWN);
     let mut want = before.clone();
     let first = want.remove(0);
     want.insert(1, first);
     assert_eq!(panel_titles(&ctl), want);
     assert!(ctl.view().item_menu.is_none(), "the menu closes");
+    assert!(ctl.view().choose_menu.is_none(), "the choice closes");
 
     let last = before.len() - 1;
-    ctl.open_item_menu(last, false);
-    let menu = ctl.view().item_menu.expect("the item menu");
-    assert!(
-        menu.contains(&ItemMenuEntry::MoveDown { enabled: false }),
+    let choice = open_move(&mut ctl, last);
+    assert_eq!(
+        choice[DOWN],
+        ChooseLabel::Order {
+            down: true,
+            enabled: false
+        },
         "bottom row"
     );
-    assert!(menu.contains(&ItemMenuEntry::MoveUp { enabled: true }));
+    assert_eq!(
+        choice[UP],
+        ChooseLabel::Order {
+            down: false,
+            enabled: true
+        }
+    );
+    // A list row still moves the item to that list: the order rows shift the lists by two.
+    let lists: Vec<String> = choice
+        .iter()
+        .filter_map(|l| match l {
+            ChooseLabel::List(name) => Some(name.clone()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(lists.len(), choice.len() - 2);
+}
+
+#[test]
+fn the_panels_item_menu_has_no_move_up_or_down_rows_of_its_own() {
+    // Blind test 2 H13: with them the last row, Move to Trash, fell below the menu's fold.
+    let mut ctl = seeded();
+    ctl.open_item_menu(0, false);
+    let menu = ctl.view().item_menu.expect("the item menu");
+    assert_eq!(menu.last(), Some(&ItemMenuEntry::Trash));
+    let rows = menu
+        .iter()
+        .filter(|e| **e != ItemMenuEntry::Separator)
+        .count();
+    assert!(rows <= 13, "{menu:?}");
 }
 
 #[test]
 fn the_panels_move_entries_are_disabled_in_a_search_and_in_a_list_sorted_by_use() {
+    let off = [
+        ChooseLabel::Order {
+            down: false,
+            enabled: false,
+        },
+        ChooseLabel::Order {
+            down: true,
+            enabled: false,
+        },
+    ];
     let mut ctl = seeded();
     ctl.set_query("a");
-    ctl.open_item_menu(0, false);
-    let menu = ctl.view().item_menu.expect("the item menu");
-    assert!(menu.contains(&ItemMenuEntry::MoveUp { enabled: false }));
-    assert!(menu.contains(&ItemMenuEntry::MoveDown { enabled: false }));
+    assert_eq!(open_move(&mut ctl, 0)[..2], off);
     ctl.set_query("");
     ctl.close_item_menu();
 
@@ -1743,10 +1831,7 @@ fn the_panels_move_entries_are_disabled_in_a_search_and_in_a_list_sorted_by_use(
     ctl.main_edit_list(index);
     ctl.main_editor_save("Code", Some(ListAccent::Violet), None, Sort::MOST_USED);
     ctl.select_tab(tab);
-    ctl.open_item_menu(0, false);
-    let menu = ctl.view().item_menu.expect("the item menu");
-    assert!(menu.contains(&ItemMenuEntry::MoveUp { enabled: false }));
-    assert!(menu.contains(&ItemMenuEntry::MoveDown { enabled: false }));
+    assert_eq!(open_move(&mut ctl, 0)[..2], off);
 }
 
 #[test]

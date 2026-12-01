@@ -2876,6 +2876,12 @@ msgstr "{} に貼り付けました"
 msgid "Pasted into {}. Your earlier clipboard could not be put back."
 msgstr "{} に貼り付けました。以前のクリップボードの内容は元に戻せませんでした。"
 
+msgid "Pasted “{}”"
+msgstr "「{}」を貼り付けました"
+
+msgid "Pasted “{}” into {}"
+msgstr "「{}」を {} に貼り付けました"
+
 msgid "Pasted. Your earlier clipboard could not be put back."
 msgstr "貼り付けました。以前のクリップボードの内容は元に戻せませんでした。"
 

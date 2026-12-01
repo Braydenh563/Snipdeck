@@ -731,6 +731,11 @@ where
         let view = self.controller.borrow().view();
         // A hidden Panel is not drawn: showing it draws (see `Effect::ShowPanel`).
         let visible = window.window().is_visible() || !self.been_shown.get();
+        // The text size is not part of the view: a size chosen in Settings reaches the Panel with the next redraw, not
+        // with its next change of view (blind test 2, H3: it waited for a restart).
+        if visible {
+            crate::text_scale::apply(&window.global::<ui::SystemLook<'_>>());
+        }
         // A view equal to the one shown draws nothing (one comparison instead of one per field).
         if visible && self.shown.borrow().as_ref() != Some(&view) {
             render(&window, self.shown.borrow().as_ref(), &view);
@@ -1863,7 +1868,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     if differs(&|p| p.dark == view.dark) {
         window.set_dark(view.dark);
     }
-    // Not behind `differs`: the text size is not part of the view.
+    // Not behind `differs`: the text size is not part of the view (`sync` also applies it on every redraw).
     crate::text_scale::apply(&window.global::<ui::SystemLook<'_>>());
     if differs(&|p| (p.dark, p.high_contrast) == (view.dark, view.high_contrast)) {
         crate::native_window::set_erase_colour(window.window(), window_colour(window, view));
@@ -2061,6 +2066,12 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
             // target already has it.
             let entries = choose.entries.iter().map(|e| ui::MenuEntry {
                 text: match &e.label {
+                    crate::controller::ChooseLabel::Order { down: false, .. } => {
+                        window.global::<ui::ToastTexts<'_>>().invoke_menu_move_up()
+                    }
+                    crate::controller::ChooseLabel::Order { down: true, .. } => window
+                        .global::<ui::ToastTexts<'_>>()
+                        .invoke_menu_move_down(),
                     crate::controller::ChooseLabel::List(name) => name.as_str().into(),
                     crate::controller::ChooseLabel::Colour(Some(label)) => {
                         wording::item_label_name(window, *label).into()
@@ -2085,6 +2096,15 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                     }
                 },
                 checked: e.checked,
+                shortcut: match e.label {
+                    crate::controller::ChooseLabel::Order { down: false, .. } => "Alt+Up".into(),
+                    crate::controller::ChooseLabel::Order { down: true, .. } => "Alt+Down".into(),
+                    _ => SharedString::new(),
+                },
+                disabled: matches!(
+                    e.label,
+                    crate::controller::ChooseLabel::Order { enabled: false, .. }
+                ),
                 ..Default::default()
             });
             window.set_item_menu_entries(model(entries));
@@ -2095,9 +2115,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                 shortcut: wording::item_menu_shortcut(entry).into(),
                 disabled: matches!(
                     entry,
-                    ItemMenuEntry::MoveUp { enabled: false }
-                        | ItemMenuEntry::MoveDown { enabled: false }
-                        | ItemMenuEntry::GroupUp { enabled: false }
+                    ItemMenuEntry::GroupUp { enabled: false }
                         | ItemMenuEntry::GroupDown { enabled: false }
                 ),
                 separator: entry == ItemMenuEntry::Separator,
@@ -2515,7 +2533,7 @@ pub(crate) fn thumbs_built() -> usize {
 fn choose_menu_parent(choose: &crate::controller::ChooseMenu) -> Option<ItemMenuEntry> {
     use crate::controller::ChooseLabel;
     match &choose.entries.first()?.label {
-        ChooseLabel::List(_) => Some(ItemMenuEntry::MoveTo),
+        ChooseLabel::List(_) | ChooseLabel::Order { .. } => Some(ItemMenuEntry::MoveTo),
         ChooseLabel::Colour(_) => Some(ItemMenuEntry::Colour),
         ChooseLabel::Transform(_) | ChooseLabel::ColourFormat(..) => Some(ItemMenuEntry::PasteAs),
         ChooseLabel::Tag(_) | ChooseLabel::NewTag => Some(ItemMenuEntry::Tags),

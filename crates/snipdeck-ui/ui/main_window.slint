@@ -1694,7 +1694,9 @@ export component MainWindow inherits Window {
                         height: root.bar-h;
                         HorizontalLayout {
                             padding-left: root.compact ? 0px : Space.s2;
-                            padding-right: root.compact ? 0px : Space.s2;
+                            // The fold button is drawn over this row's right end: a long board name elides before it
+                            // (blind test 2 L6) rather than running 32px under it.
+                            padding-right: root.compact ? 0px : sidebar-toggle.width + 2 * Space.s2;
                             alignment: root.compact ? center : start;
                             spacing: Space.s2;
                             if !root.compact: switcher := BoardSwitcher {

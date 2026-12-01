@@ -2883,6 +2883,12 @@ msgstr "Colado em {}"
 msgid "Pasted into {}. Your earlier clipboard could not be put back."
 msgstr "Colado em {}. Não foi possível restaurar sua área de transferência anterior."
 
+msgid "Pasted “{}”"
+msgstr "Colado “{}”"
+
+msgid "Pasted “{}” into {}"
+msgstr "Colado “{}” em {}"
+
 msgid "Pasted. Your earlier clipboard could not be put back."
 msgstr "Colado. Não foi possível restaurar sua área de transferência anterior."
 

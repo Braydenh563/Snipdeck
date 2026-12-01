@@ -200,9 +200,12 @@ component PanelChoices inherits Rectangle {
     accessible-label: @tr("Where the panel sits");
     accessible-delegate-focus: max(root.current, 0);
 
+    // Equal halves (same stretch, no preferred width): each card took the width of its hint, 119 and 368 px (blind
+    // test 2, L3).
     cards := HorizontalLayout {
         spacing: Space.s3;
         PanelChoice {
+            preferred-width: 0px;
             label: @tr("Floating");
             hint: @tr("A small window you can drag anywhere.");
             docked: false;
@@ -211,6 +214,7 @@ component PanelChoices inherits Rectangle {
             chosen => { root.chosen(0); }
         }
         PanelChoice {
+            preferred-width: 0px;
             label: @tr("Docked to the right");
             hint: @tr("At the right edge of the screen. It tucks into a thin tab and slides out when the pointer comes to it.");
             docked: true;

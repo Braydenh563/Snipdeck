@@ -745,6 +745,8 @@ export component PanelWindow inherits Window {
     property <length> strip-h: max(24px, Type.line-sm + Space.s2) + Space.s1 * 2;
     property <bool> strip-shown: !root.list-hidden && (root.select-mode || root.delete-mode);
     property <length> footer-h: max(Space.s8, Type.line-sm + Space.s3);
+    // The target footer shows: the paste stack and the selection bar take its slot while they show.
+    property <bool> footer-shown: !root.stack-visible && !(root.marked-count > 0 && !root.list-hidden);
     // The "New item" row floats over the foot of the list (audit 2, item 2): the List minimum keeps it clear of the third row.
     property <length> quick-h: Space.hit + Space.s1;
     // Three rows (one row of tiles in Cards) between the header and the footer, 8 clear above and below; never under 240.
@@ -2713,6 +2715,7 @@ export component PanelWindow inherits Window {
                         if root.recent-rows.length == 0: EmptyState {
                             x: Space.s2;
                             width: parent.width - 2 * Space.s2;
+                            fit-w: parent.width - 2 * Space.s2;
                             height: parent.height;
                             kind: EmptyStateKind.inbox;
                             heading: root.recent-locked ? @tr("Recent is locked")
@@ -2788,6 +2791,7 @@ export component PanelWindow inherits Window {
                     if root.rows.length == 0 && !root.list-hidden && !(quick.expanded && !root.no-lists && !root.searching): EmptyState {
                         x: Space.s2;
                         width: parent.width - 2 * Space.s2;
+                        fit-w: parent.width - 2 * Space.s2;
                         height: parent.height;
                         kind: root.no-lists ? EmptyStateKind.board : root.searching ? EmptyStateKind.search : EmptyStateKind.list;
                         heading: root.no-lists ? @tr("No lists yet")
@@ -2818,25 +2822,6 @@ export component PanelWindow inherits Window {
                                 root.add-from-clipboard();
                             }
                         }
-                    }
-
-                    if root.toast-text != "": Toast {
-                        focus-request: root.toast-focus-ticks;
-                        keyboard-changed(here) => { root.toast-keys = here; }
-                        text: root.toast-text;
-                        kind: root.toast-kind;
-                        phase: root.toast-phase;
-                        undo-label: root.toast-undo-label;
-                        edit-label: root.toast-edit-label;
-                        width: max(0px, parent.width - 2 * Space.s3);
-                        height: self.preferred-height;
-                        x: Space.s3;
-                        y: parent.height - self.height - Space.s2;
-                        // The toast goes with its button: the focus goes back to typing first.
-                        undo => { root.focus-typing(); root.toast-undo(); }
-                        edit => { root.focus-typing(); root.toast-edit(); }
-                        dismissed => { root.focus-typing(); root.toast-dismissed(); }
-                        hover-changed(h) => { root.toast-hover-changed(h); }
                     }
                 }
 
@@ -2943,7 +2928,7 @@ export component PanelWindow inherits Window {
 
                 // ---- Target footer (spec 2.6): where a click goes, and the way back to the Main window. The paste stack
                 // and the selection bar take its slot while they show.
-                if !root.stack-visible && !(root.marked-count > 0 && !root.list-hidden): footer := Rectangle {
+                if root.footer-shown: footer := Rectangle {
                     height: max(Space.s8, Type.line-sm + Space.s3);
                     accessible-role: AccessibleRole.text;
                     accessible-label: root.no-results ? @tr("Enter creates “{}” in {}", root.query, root.add-list-name)
@@ -3132,6 +3117,31 @@ export component PanelWindow inherits Window {
                 }
             }
         }
+        }
+
+        // ---- The toast (spec 2.8): over the deck and the footer, under the menus ----------
+        if root.toast-text != "": Toast {
+            focus-request: root.toast-focus-ticks;
+            keyboard-changed(here) => { root.toast-keys = here; }
+            text: root.toast-text;
+            kind: root.toast-kind;
+            phase: root.toast-phase;
+            undo-label: root.toast-undo-label;
+            edit-label: root.toast-edit-label;
+            width: max(0px, deck.width - 2 * Space.s3);
+            height: self.preferred-height;
+            x: deck.absolute-position.x + Space.s3;
+            // Over the footer, 4 above the window's foot, so it covers neither the card just saved nor the open
+            // "New item" box at the foot of the list (blind test 2 M14). The selection bar and the paste stack take
+            // the footer's slot with buttons of their own: the toast then stays above them, at the foot of the deck.
+            y: root.footer-shown
+                ? root.height - self.height - Space.s1
+                : deck.absolute-position.y + deck.height - self.height - Space.s2;
+            // The toast goes with its button: the focus goes back to typing first.
+            undo => { root.focus-typing(); root.toast-undo(); }
+            edit => { root.focus-typing(); root.toast-edit(); }
+            dismissed => { root.focus-typing(); root.toast-dismissed(); }
+            hover-changed(h) => { root.toast-hover-changed(h); }
         }
 
         // ---- Search suggestions: under the search field, over the rows (keyboard stays in the field) ----------
