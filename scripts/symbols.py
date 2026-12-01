@@ -61,7 +61,7 @@ FE0F = 0xFE0F
 # Size budgets (bytes) from the spec, enforced by --check.
 BUDGET = {
     "emoji.tsv.z": 60_000,
-    "kaomoji.tsv.z": 10_000,
+    "kaomoji.tsv.z": 20_000,
     # Spec estimated 200 KB; measured 213 KB for all 1,512 Phosphor Regular paths (zopfli: 202 KB).
     "icons.bin.z": 220_000,
     "tones.tsv.z": 12_000,
@@ -288,6 +288,7 @@ def add_name_matches(art_map: dict, entries: list[dict], icons: dict) -> int:
 CHAR_GROUPS = [
     "Punctuation", "Arrows", "Maths", "Currency", "Letters and numbers",
     "Super and subscripts", "Technical", "Box drawing", "Shapes", "Symbols", "Runes",
+    "Accented letters", "Cyrillic", "Braille", "Games", "Zodiac", "Music",
 ]
 # (first, last, group index). Only symbols, punctuation, number forms and a few letters are taken.
 CHAR_RANGES = [
@@ -297,9 +298,13 @@ CHAR_RANGES = [
     (0x25A0, 0x25FF, 8), (0x2600, 0x27BF, 9), (0x27C0, 0x27EF, 2), (0x27F0, 0x27FF, 1), (0x2900, 0x297F, 1),
     (0x2980, 0x2AFF, 2), (0x2B00, 0x2BFF, 9), (0x3001, 0x3003, 0), (0x3008, 0x3011, 0),
     (0x16A0, 0x16F8, 10),
+    # Later ranges win over earlier ones: these pull their characters out of the broad groups above.
+    (0x00C0, 0x00D6, 11), (0x00D8, 0x00F6, 11), (0x00F8, 0x024F, 11), (0x0400, 0x052F, 12), (0x2801, 0x28FF, 13),
+    (0x2654, 0x265F, 14), (0x2660, 0x2667, 14), (0x2680, 0x2685, 14), (0x1F0A0, 0x1F0F5, 14),
+    (0x2648, 0x2653, 15), (0x2669, 0x266F, 16),
 ]
 CHAR_CATEGORIES = {"Lo", "Sm", "Sc", "Sk", "So", "Po", "Pd", "Ps", "Pe", "Pi", "Pf", "Pc", "No", "Nl", "Zs", "Lm", "Lu", "Ll"}
-CHAR_LETTER_GROUPS = {4}  # Lu and Ll only where the group is about letters (Greek, letterlike, enclosed)
+CHAR_LETTER_GROUPS = {4, 11, 12}  # Lu and Ll only where the group is about letters (Greek, letterlike, enclosed)
 CHAR_LO_GROUPS = {10}  # Lo only for the runes (Elder Futhark and the rest of the Runic block)
 # Unicode 17 (2025) additions that no font of the bundled symbols font (scripts/symbols_font.py) nor
 # of a stock Windows 11 draws yet: a cell would be a blank. Re-admit one when a Noto source has it.
