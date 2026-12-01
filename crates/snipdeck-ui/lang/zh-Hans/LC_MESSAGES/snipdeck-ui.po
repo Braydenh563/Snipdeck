@@ -2348,6 +2348,9 @@ msgstr "下一步"
 msgid "Next list"
 msgstr "下一个列表"
 
+msgid "Next match"
+msgstr "下一个匹配"
+
 msgid "Next month"
 msgstr "下个月"
 
@@ -3067,6 +3070,9 @@ msgstr "上一个颜色 {}。单击可返回。"
 
 msgid "Previous list"
 msgstr "上一个列表"
+
+msgid "Previous match"
+msgstr "上一个匹配"
 
 msgid "Previous month"
 msgstr "上个月"

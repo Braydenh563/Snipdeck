@@ -2355,6 +2355,9 @@ msgstr "Avançar"
 msgid "Next list"
 msgstr "Próxima lista"
 
+msgid "Next match"
+msgstr "Próxima correspondência"
+
 msgid "Next month"
 msgstr "Próximo mês"
 
@@ -3074,6 +3077,9 @@ msgstr "Cor anterior {}. Clique para voltar."
 
 msgid "Previous list"
 msgstr "Lista anterior"
+
+msgid "Previous match"
+msgstr "Correspondência anterior"
 
 msgid "Previous month"
 msgstr "Mês anterior"

@@ -130,20 +130,31 @@ pub fn find_all(text: &str, needle: &str, match_case: bool) -> Vec<Range<usize>>
     if needle.is_empty() {
         return found;
     }
+    if match_case {
+        found.extend(text.match_indices(needle).map(|(i, m)| i..i + m.len()));
+        return found;
+    }
     let n = needle.chars().count();
-    let starts: Vec<usize> = text.char_indices().map(|(i, _)| i).collect();
+    let first = needle.chars().next().unwrap_or_default();
     let mut at = 0;
-    while at < starts.len() {
-        let mut chars = text[starts[at]..].chars();
-        let hit = needle
-            .chars()
-            .all(|w| chars.next().is_some_and(|c| same_char(c, w, match_case)));
+    while at < text.len() {
+        let Some(c) = text[at..].chars().next() else {
+            break;
+        };
+        let mut chars = text[at..].chars();
+        let hit = same_char(c, first, false)
+            && needle
+                .chars()
+                .all(|w| chars.next().is_some_and(|c| same_char(c, w, false)));
         if hit {
-            let end = starts.get(at + n).copied().unwrap_or(text.len());
-            found.push(starts[at]..end);
-            at += n;
+            let end = text[at..]
+                .char_indices()
+                .nth(n)
+                .map_or(text.len(), |(i, _)| at + i);
+            found.push(at..end);
+            at = end;
         } else {
-            at += 1;
+            at += c.len_utf8();
         }
     }
     found
@@ -174,10 +185,16 @@ pub fn replace_all(text: &str, needle: &str, with: &str, match_case: bool) -> (S
 /// has an empty last line, which is numbered too (the caret can be on it). Empty text has one line.
 #[must_use]
 pub fn line_numbers(text: &str) -> String {
+    line_numbers_from(text, 1)
+}
+
+/// The same, numbering from `first` (a part of a long text goes on from the line after the part before it).
+#[must_use]
+pub fn line_numbers_from(text: &str, first: usize) -> String {
     let lines = text.matches('\n').count() + 1;
     let mut out = String::with_capacity(lines * 4);
-    for n in 1..=lines {
-        if n > 1 {
+    for n in first..first + lines {
+        if n > first {
             out.push('\n');
         }
         out.push_str(&n.to_string());
@@ -289,6 +306,12 @@ mod tests {
         assert_eq!(replace_all("keep", "", "x", true), ("keep".to_owned(), 0));
         // The replacement is not searched again.
         assert_eq!(replace_all("aa", "a", "aa", true), ("aaaa".to_owned(), 2));
+    }
+
+    #[test]
+    fn line_numbers_can_start_after_the_lines_of_an_earlier_part() {
+        assert_eq!(line_numbers_from("a\nb", 41), "41\n42");
+        assert_eq!(line_numbers_from("", 7), "7");
     }
 
     #[test]

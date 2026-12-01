@@ -34,6 +34,7 @@ use crate::{
     drafts::AUTOSAVE_EVERY,
     host::ClipboardText,
     item_editor::{self, EditorInput, EditorProblem, ItemEditorView, kind_at, kind_index},
+    long_text,
     main_binding::{create_window, set_look},
     native_window, wording,
 };
@@ -617,43 +618,120 @@ where
     }
 }
 
-/// The text tools change the whole text in the window (the controller sees it at the next save, as it sees typing);
-/// the counts and the line numbers are answers for the window's bindings.
+/// The text tools work on the whole text: every part of a long one (SPEC 5.4). They change the window (the controller
+/// sees it at the next save, as it sees typing); the counts and the line numbers are answers for its bindings.
 fn wire_text_tools(w: &ui::ItemEditor) {
-    w.on_match_count(|text, find, match_case| {
-        to_i32(text_tools::count_matches(
+    let cache = Rc::new(RefCell::new(long_text::CountCache::default()));
+    let weak = w.as_weak();
+    w.on_match_count(move |text, find, match_case, part, rev| {
+        let Some(w) = weak.upgrade() else {
+            return 0;
+        };
+        let load = || w.get_parts().iter().map(|p| p.to_string()).collect();
+        let n = cache.borrow_mut().count(
+            load,
+            index(part),
             text.as_str(),
             find.as_str(),
             match_case,
-        ))
+            rev,
+        );
+        to_i32(n)
     });
-    w.on_numbered(|text| text_tools::line_numbers(text.as_str()).into());
+    w.on_numbered(|text, first| {
+        text_tools::line_numbers_from(text.as_str(), usize::try_from(first).unwrap_or(1)).into()
+    });
+    // The whole text as it was before the last tool, as parts and the one shown, for Undo.
+    let backup: Backup = Rc::new(RefCell::new(None));
     let weak = w.as_weak();
+    let kept = Rc::clone(&backup);
     w.on_transform_requested(move |i| {
-        let Some(w) = weak.upgrade() else {
-            return;
+        let (Some(w), Some(tool)) = (
+            weak.upgrade(),
+            usize::try_from(i)
+                .ok()
+                .and_then(|i| text_tools::Transform::ALL.get(i)),
+        ) else {
+            return false;
         };
-        if let Some(tool) = usize::try_from(i)
-            .ok()
-            .and_then(|i| text_tools::Transform::ALL.get(i))
-        {
-            let text = tool.apply(w.get_content().as_str());
-            w.set_content(text.into());
-        }
+        let (parts, at) = current_parts(&w);
+        let changed = long_text::transform(&long_text::View::of(&parts, at), *tool);
+        apply_tool(&w, &kept, parts, at, changed)
     });
     let weak = w.as_weak();
+    let kept = Rc::clone(&backup);
     w.on_replace_all_requested(move |find, with, match_case| {
         let Some(w) = weak.upgrade() else {
-            return;
+            return false;
         };
-        let (text, _) = text_tools::replace_all(
-            w.get_content().as_str(),
+        let (parts, at) = current_parts(&w);
+        let changed = long_text::replace_all(
+            &long_text::View::of(&parts, at),
             find.as_str(),
             with.as_str(),
             match_case,
         );
-        w.set_content(text.into());
+        apply_tool(&w, &kept, parts, at, changed)
     });
+    let weak = w.as_weak();
+    w.on_undo_requested(move || {
+        if let (Some(w), Some((parts, at))) = (weak.upgrade(), backup.borrow_mut().take()) {
+            set_parts(&w, &parts, at);
+        }
+    });
+    let weak = w.as_weak();
+    w.on_find_step(move |find, match_case, forward, from, to| {
+        let Some(w) = weak.upgrade() else {
+            return;
+        };
+        let (parts, at) = current_parts(&w);
+        let sel = index(from)..index(to);
+        let hit = long_text::step(
+            &long_text::View::of(&parts, at),
+            find.as_str(),
+            match_case,
+            sel,
+            forward,
+        );
+        if let Some((part, range)) = hit {
+            set_parts(&w, &parts, part);
+            w.invoke_place_selection(to_i32(range.start), to_i32(range.end));
+        }
+    });
+}
+
+/// The text before the last tool, as parts and the one shown.
+type Backup = Rc<RefCell<Option<(Vec<String>, usize)>>>;
+
+/// The parts of the whole text as the field has them now (the part shown merged back, cut again if a paste grew it),
+/// and the one shown.
+fn current_parts(w: &ui::ItemEditor) -> (Vec<String>, usize) {
+    let mut parts: Vec<String> = w.get_parts().iter().map(|p| p.to_string()).collect();
+    let shown = w.get_content().to_string();
+    if parts.is_empty() {
+        return (vec![shown], 0);
+    }
+    let at = index(w.get_part_index()).min(parts.len() - 1);
+    item_editor::replace_part(&mut parts, at, &shown);
+    (parts, at)
+}
+
+/// Shows the text a tool made (cut into parts at line ends) and keeps the text before it for Undo. False when the
+/// tool changed nothing.
+fn apply_tool(
+    w: &ui::ItemEditor,
+    backup: &RefCell<Option<(Vec<String>, usize)>>,
+    before: Vec<String>,
+    at: usize,
+    after: Option<Vec<String>>,
+) -> bool {
+    let Some(after) = after else {
+        return false;
+    };
+    let shown = at.min(after.len().saturating_sub(1));
+    set_parts(w, &after, shown);
+    *backup.borrow_mut() = Some((before, at));
+    true
 }
 
 /// A placeholder chip inserts its token at the caret, then the caret goes after it.
@@ -794,6 +872,8 @@ fn set_parts(w: &ui::ItemEditor, parts: &[String], shown: usize) {
     w.set_content_size(wording::size_text(w, u64::try_from(bytes).unwrap_or(u64::MAX)).into());
     w.set_parts(model(parts.iter().map(|p| SharedString::from(p.as_str()))));
     w.set_part_index(to_i32(shown));
+    w.set_parts_rev(w.get_parts_rev().wrapping_add(1));
+    w.set_first_line(to_i32(long_text::first_line(parts, shown)));
     w.set_content(parts.get(shown).map_or("", String::as_str).into());
 }
 
