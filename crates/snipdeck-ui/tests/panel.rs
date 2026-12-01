@@ -552,7 +552,7 @@ fn panel_with_many_rows_scrolled_shows_both_deck_edges() {
     assert_golden("panel-scrolled-light", &frame);
 }
 
-/// Blind test 2 L1: the list draws nothing over its last visible row (the DeckEdge bars were removed). In a list
+/// Blind test 2 L1: the list draws nothing over its last visible row (the `DeckEdge` bars were removed). In a list
 /// scrolled mid-way the 10px just above the footer is clear: no pixel there is more than a few levels off the app background.
 #[test]
 fn a_scrolled_list_draws_nothing_dark_in_the_10px_above_the_footer() {

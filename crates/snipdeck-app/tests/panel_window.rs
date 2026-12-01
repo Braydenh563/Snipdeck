@@ -2939,7 +2939,7 @@ fn the_list_keeps_its_scroll_offset_after_a_save_and_after_a_move() {
                 delta_x: 0.0,
                 delta_y: -400.0,
             });
-        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1000));
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_secs(1));
         slint::platform::update_timers_and_animations();
         let _ = r.ui.get_rows();
         let before = r.ui.get_scroll_y();
