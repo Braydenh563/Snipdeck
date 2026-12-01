@@ -1641,6 +1641,9 @@ msgstr "Ocultar o painel"
 msgid "Hide the Panel when I click away"
 msgstr "Ocultar o painel quando eu clicar fora"
 
+msgid "High contrast (from Windows)"
+msgstr "Alto contraste (do Windows)"
+
 msgid "History is paused"
 msgstr "O histórico está pausado"
 
@@ -5187,6 +5190,9 @@ msgstr "etiquetas etiqueta categorizar classificar"
 
 msgid "tags labels rename delete merge"
 msgstr "etiquetas renomear excluir mesclar"
+
+msgid "tags: {}"
+msgstr "etiquetas: {}"
 
 msgid "the choice option {} is listed twice"
 msgstr "a opção {} aparece duas vezes"

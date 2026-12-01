@@ -14,6 +14,8 @@ export component Tag inherits Rectangle {
     in property <bool> removable: false;
     in property <bool> selected: false;
     in property <bool> enabled: true;
+    // A chip that switches something on and off (a filter) says whether it is on; one that only carries an x does not.
+    in property <bool> toggle: true;
     in property <string> remove-label;
     callback clicked();
     callback removed();
@@ -33,8 +35,8 @@ export component Tag inherits Rectangle {
     forward-focus: scope;
     accessible-role: button;
     accessible-label: root.text;
-    accessible-checkable: true;
-    accessible-checked: root.selected;
+    accessible-checkable: root.toggle;
+    accessible-checked: root.toggle && root.selected;
     accessible-enabled: root.enabled;
     accessible-action-default => { if (root.enabled) { root.clicked(); } }
 

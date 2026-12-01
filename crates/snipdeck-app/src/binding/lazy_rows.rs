@@ -233,6 +233,7 @@ mod tests {
             preview_mark: None,
             tag_hit: None,
             pinned: false,
+            tags: Vec::new(),
             label: None,
             marked: false,
             deleted_pending: false,

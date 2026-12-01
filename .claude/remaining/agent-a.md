@@ -1,24 +1,20 @@
-# agent-a remaining (PAUSED by coordinator, usage limit)
+# agent-a remaining (blind test 2, accessibility: H8, M1, L12, M10, M17)
 
-## Done
-- MAIN-14 shared tile height (probe removed), MAIN-29 cached entries / group map / keyed row reuse + test
-- MAIN-23 board field in list editor, Move chooser (Board · List); tests in main_controller.rs
-- MAIN-21 ThumbCache + thumb-wanted queue; tests for bounds (no real clock)
-- MAIN-22 Detail pane + setting main_detail_open; golden + fit + a11y-name tests
-- i18n six locales applied; SPEC 5.3 / §15 and DESIGN Detail row updated
-- Clippy clean (snipdeck-app, snipdeck-ui, all targets, -D warnings)
-- Passing earlier: lib tests, main_controller (115), ui main_window goldens, main_window_logic, editors, main_fit
+## Done (committed; NOT compiled or run, see Blocked)
+- H8: Panel item list, Main list and Symbols grid hand the reader to a stand-in current row (`accessible-delegate-focus`); pinned strip delegates to the chip; Colours tab opens with focus in the hex field; sliders carry numeric values.
+- M1: the tab row's value names the open page (Recent, Symbols, Colours).
+- L12: placeholder help lines are text, the editor tag chip is no toggle.
+- M10: combo box and Colours picker are expandable (state exposed); the popup list delegates to the highlighted option.
+- M17: toggled icon button and selected segment are filled (accent), ring is for focus only; Theme row says "High contrast (from Windows)" and selects nothing.
 
 ## Next
-- Re-run `cargo test -p snipdeck-app -p snipdeck-ui --locked --tests` (last run killed by pause).
-  Only known failure was snipdeck-app main_window add_list_sizes_the_editor_to_its_content:
-  wanted height 454 with the new Board field; bound raised 440 -> 520 (uncommitted at pause, committed as WIP). Unconfirmed.
-- Check app screenshot/settings_window/repaint_hook and ui audit_final1/ux_fit/repaint/tooltips/deck results; update goldens if the list editor changed.
-- cargo fmt --all, scripts/gate.sh --changed, final commit.
+- Compile (alone: stop other cargo first), run blind2_a11y and the affected suites (blind1_a11y, panel_logic, main_window_logic, symbol_nav, colours, settings goldens), fix failures.
+- Golden crops for changed visuals go in `.claude/audit/blind2-a11y/` (do not bless).
 
 ## Blocked
-- Nothing, except slow shared-target builds (/tmp/target-main lock).
-
-## Windows run
-- Narrator reads the Detail pane ("Details" group, "name: value" fields, Preview)
-- Thumbnail look of image rows on Windows
+- The snipdeck-ui lib compile is OOM-killed (rustc 13.8 GB, cgroup limit) with the current tree, even alone and with debug 0; baseline fitted. Run on a bigger machine or after B's bulk-bar loop warnings are fixed.
+- B's tooltip.slint used `accessible-role: text` inside a Rectangle with a `text` property (fixed to AccessibleRole.text in the tree).
+- M10 menus / has-popup: Slint 1.18.1 `AccessibleRole` has no menu, menu-item or has-popup.
+- L12 "Commands (Ctrl+K)" tip over "Filter": needs a placement preference in `TipHost.show`; not done.
+- L12 kind and tags in an item's name: tags need app-side data (`PanelRow` has none); kind would change exact-match tests.
+- Welcome-step radio groups: B's onboarding.slint (M2).

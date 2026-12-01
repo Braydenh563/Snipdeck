@@ -684,15 +684,59 @@ fn settings_search_filters_rows_and_hides_empty_sections() {
     }
 }
 
+/// The label and description of the control that has the keyboard focus (the first accessible item at or above it).
+fn focus_label_and_description<C: ComponentHandle>(h: &Harness<C>) -> (String, String) {
+    use i_slint_core::{
+        accessibility::AccessibleStringProperty,
+        item_tree::{ItemRc, ParentItemTraversalMode},
+        window::WindowInner,
+    };
+    let mut cur: Option<ItemRc> = WindowInner::from_pub(h.component.window())
+        .focus_item
+        .borrow()
+        .upgrade();
+    while let Some(i) = cur {
+        if i.is_accessible() {
+            let get = |p| {
+                i.accessible_string_property(p)
+                    .unwrap_or_default()
+                    .to_string()
+            };
+            return (
+                get(AccessibleStringProperty::Label),
+                get(AccessibleStringProperty::Description),
+            );
+        }
+        cur = i.parent_item(ParentItemTraversalMode::FindAllParents);
+    }
+    (String::new(), String::new())
+}
+
 #[test]
 fn settings_page_recording_a_shortcut() {
     let h = Harness::new(SettingsPage::new, SETTINGS.0, SETTINGS.1);
     fixture::settings(&h.component);
     let _ = render(&h);
-    // Tab to the first recorder (the page itself is the first stop) and start recording with Enter.
-    press(h.component.window(), &key(Key::Tab));
-    press(h.component.window(), &key(Key::Tab));
+    // The page opens with the focus in "Search settings" and the Shortcuts section's Reset button comes before the
+    // first recorder: Tab on to the recorder rather than counting stops, then start recording with Enter.
+    let first = "Show or hide the panel";
+    for _ in 0..12 {
+        if focus_label_and_description(&h).0 == first {
+            break;
+        }
+        press(h.component.window(), &key(Key::Tab));
+    }
+    assert_eq!(
+        focus_label_and_description(&h).0,
+        first,
+        "Tab reaches the first shortcut recorder"
+    );
     press(h.component.window(), "\n");
+    assert_eq!(
+        focus_label_and_description(&h),
+        (first.to_string(), "Press the new shortcut".to_string()),
+        "Enter on the recorder starts recording"
+    );
     assert_golden("settings-recording-light", &render(&h));
 }
 

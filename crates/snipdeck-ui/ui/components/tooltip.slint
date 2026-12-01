@@ -19,6 +19,14 @@ export component Tooltip inherits Rectangle {
     border-color: Theme.hc-border;
     opacity: root.open ? 1.0 : 0.0;
     animate opacity { duration: Motion.fade; easing: Motion.out; }
+    // A reader meets the tip as a text with its words (blind test 2, M11; Slint has no tooltip role). The layer makes it
+    // only while a tip is on its way to the screen, so a closed one is not in the tree. A tip the person asked for (the
+    // "?" button of a setting) is also spoken as it appears; one that appears after a rest is not, its words are the
+    // control's description already. The text inside is not a second node.
+    in property <bool> announce: false;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+    accessible-live-region: root.announce ? polite : off;
 
     label := Text {
         x: Space.s2;
@@ -32,5 +40,6 @@ export component Tooltip inherits Rectangle {
         font-size: Type.sm;
         font-weight: Type.medium;
         vertical-alignment: center;
+        accessible-role: none;
     }
 }
