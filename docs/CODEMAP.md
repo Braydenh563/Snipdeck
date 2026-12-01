@@ -3203,7 +3203,7 @@ the_count_of_the_parts_is_the_count_of_the_whole | crates/snipdeck-app/src/long_
 next_and_previous_move_over_parts_and_wrap | crates/snipdeck-app/src/long_text.rs:278
 a_match_over_a_part_break_selects_its_start | crates/snipdeck-app/src/long_text.rs:294
 a_tool_changes_the_whole_text_and_cuts_it_again_or_changes_nothing | crates/snipdeck-app/src/long_text.rs:303
-whole_text_steps_on_a_few_megabytes_are_fast | crates/snipdeck-app/src/long_text.rs:340
+whole_text_steps_on_a_few_megabytes_are_fast | crates/snipdeck-app/src/long_text.rs:341
 
 ### crates/snipdeck-app/src/main.rs
 
