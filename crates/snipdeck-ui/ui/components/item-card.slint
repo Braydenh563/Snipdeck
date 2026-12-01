@@ -617,7 +617,7 @@ export component ItemCard inherits Rectangle {
         background: root.fill;
         border-radius: root.row-radius;
         border-width: !root.tile && Theme.hc-border == transparent ? 0px : 1px;
-        border-color: root.selected ? Theme.accent : Theme.border-subtle;
+        border-color: root.selected || (root.cursor && root.tile) ? Theme.accent : Theme.border-subtle;
 
         animate y { duration: root.lifted ? Motion.quick : Motion.settle; easing: root.lifted ? Motion.out : Motion.in-out; }
 

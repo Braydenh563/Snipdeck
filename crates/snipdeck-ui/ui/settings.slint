@@ -372,6 +372,9 @@ export component SettingsPage inherits Window {
     in property <string> last-backup;
     // The toast the host is showing (the page is a window of its own, so it shows the shared toast too).
     callback toast-dismissed();
+    callback toast-undo();
+    callback toast-hover-changed(hovered: bool);
+    in property <string> toast-undo-label;
     in property <string> toast-text;
     in property <ToastKind> toast-kind: ToastKind.neutral;
     in property <ToastPhase> toast-phase: ToastPhase.hold;
@@ -1298,7 +1301,7 @@ export component SettingsPage inherits Window {
                     }
                     if root.recent-off-ask: SettingRow {
                         title: @tr("Delete what Recent has kept?");
-                        description: @tr("Recent holds {} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on.", root.recent-count);
+                        description: @tr("Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on." | "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on." % root.recent-count);
                         HorizontalLayout {
                             spacing: Space.s2;
                             alignment: end;
@@ -1569,7 +1572,7 @@ export component SettingsPage inherits Window {
                     }
                     for line in [
                         @tr("Snipdeck has no account, no server and no telemetry, and it opens no network port. Nothing you save leaves this PC."),
-                        @tr("Your library lives in one folder, %LOCALAPPDATA%\\Snipdeck: snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."),
+                        @tr("Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."),
                         @tr("Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."),
                         @tr("Snipdeck never connects to the internet: every icon and font it shows is packaged with it."),
                         @tr("Outside that folder Snipdeck writes only the Windows start-up entry (if you turn it on) and the clipboard when you use an item."),
@@ -1994,7 +1997,7 @@ export component SettingsPage inherits Window {
                             accessible-label: root.import-problem;
                         }
                         if root.import-problem == "" && root.import-items > 0: Text {
-                            text: @tr("{n} item will be added" | "{n} items will be added" % root.import-items) + " " + @tr("in {n} list" | "in {n} lists" % root.import-lists);
+                            text: @tr("{n} item will be added." | "{n} items will be added." % root.import-items) + " " + @tr("{n} list is affected." | "{n} lists are affected." % root.import-lists);
                             color: Theme.text-primary;
                             font-family: Fonts.sans;
                             font-size: Type.base;
@@ -2233,6 +2236,9 @@ export component SettingsPage inherits Window {
         text: root.toast-text;
         kind: root.toast-kind;
         phase: root.toast-phase;
+        undo-label: root.toast-undo-label;
+        undo => { root.toast-undo(); }
+        hover-changed(h) => { root.toast-hover-changed(h); }
         dismissed => { root.toast-dismissed(); }
         width: min(self.preferred-width, 480px * SystemLook.text-scale, root.width - 2 * Space.s4);
         height: self.preferred-height;

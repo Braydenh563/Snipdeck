@@ -1743,9 +1743,9 @@ msgstr "{} を挿入"
 msgid "Install these triggers"
 msgstr "これらのトリガーをインストール"
 
-msgid "It holds {n} item"
-msgid_plural "It holds {n} items"
-msgstr[0] "{n} 件のスニペットがあります"
+msgid "It holds {n} item."
+msgid_plural "It holds {n} items."
+msgstr[0] "{n} 件のスニペットがあります。"
 
 msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
@@ -3110,8 +3110,9 @@ msgstr "「最近」を消去しました"
 msgid "Recent entry actions"
 msgstr "最近の項目の操作"
 
-msgid "Recent holds {} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
-msgstr "「最近」には{}件のコピーがあります。オフにすると削除されます（非表示のまま残すこともできます。残したコピーは「最近」をオンに戻すと再表示されます）。"
+msgid "Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on."
+msgid_plural "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
+msgstr[0] "「最近」には{n}件のコピーがあります。オフにすると削除されます（非表示のまま残すこともできます。残したコピーは「最近」をオンに戻すと再表示されます）。"
 
 msgid "Recent is locked"
 msgstr "「最近」はロックされています"
@@ -4707,8 +4708,8 @@ msgstr "ライブラリを開けなかったため、Snipdeck のデータフォ
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "ライブラリを開けなかったため、Snipdeck のデータフォルダー内の {} に移動しました。復元できるバックアップはまだありません。"
 
-msgid "Your library lives in one folder, %LOCALAPPDATA%\\Snipdeck: snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
-msgstr "ライブラリは 1 つのフォルダー %LOCALAPPDATA%\\Snipdeck にあります。snipdeck.db (ボード、リスト、スニペット、タグ、ごみ箱)、blobs (画像、ファイル、長いテキスト)、settings.json、backups (残したい数だけ)、logs が入っています。"
+msgid "Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
+msgstr "ライブラリは 1 つのフォルダー (既定は %LOCALAPPDATA%\\Snipdeck、選んだフォルダーの場合もあります) にあります。snipdeck.db (ボード、リスト、スニペット、タグ、ごみ箱)、blobs (画像、ファイル、長いテキスト)、settings.json、backups (残したい数だけ)、logs が入っています。"
 
 msgid "Your library locked after a while. The form for the sensitive template you were filling in was closed."
 msgstr "しばらくしてライブラリがロックされました。入力中だった機密テンプレートのフォームは閉じられました。"
@@ -4959,10 +4960,6 @@ msgstr "https://example.com"
 msgid "in the item {}: {}"
 msgstr "スニペット {} 内：{}"
 
-msgid "in {n} list"
-msgid_plural "in {n} lists"
-msgstr[0] "{n} 件のリストに"
-
 msgid "items can be nested {} deep and used {} times in one template"
 msgstr "スニペットの入れ子は {} 階層まで、1つのテンプレートで使えるのは {} 回までです"
 
@@ -5019,10 +5016,6 @@ msgstr "{} という題名のスニペットはありません"
 
 msgid "notepad.exe"
 msgstr "notepad.exe"
-
-msgid "on {n} board."
-msgid_plural "on {n} boards."
-msgstr[0] "{n} 件のボードに。"
 
 msgid "one of d, w, mo, y, h, min"
 msgstr "d、w、mo、y、h、min のいずれか"
@@ -5183,17 +5176,29 @@ msgstr "表示 モード レイアウト リスト 密 行 高さ 間隔 切り�
 msgid "window geometry default restore move resize cut off"
 msgstr "ウィンドウ ジオメトリ 既定 復元 移動 サイズ 切れる"
 
+msgid "{n} board is in use."
+msgid_plural "{n} boards are in use."
+msgstr[0] "{n} 件のボードが使われています。"
+
+msgid "{n} check needs a look."
+msgid_plural "{n} checks need a look."
+msgstr[0] "{n} 件の項目に確認が必要です。"
+
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n}件のスニペット"
 
-msgid "{n} item will be added"
-msgid_plural "{n} items will be added"
-msgstr[0] "{n} 件のスニペットが追加されます"
+msgid "{n} item will be added."
+msgid_plural "{n} items will be added."
+msgstr[0] "{n} 件のスニペットが追加されます。"
 
 msgid "{n} list"
 msgid_plural "{n} lists"
 msgstr[0] "{n}個のリスト"
+
+msgid "{n} list is affected."
+msgid_plural "{n} lists are affected."
+msgstr[0] "{n} 件のリストが影響を受けます。"
 
 msgid "{n} match"
 msgid_plural "{n} matches"
@@ -5357,9 +5362,6 @@ msgstr "{} には引数が必要です：{}"
 msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] "新しいボードを {} 個作成します"
-
-msgid "{} of the checks need a look."
-msgstr "{} 件の項目に確認が必要です。"
 
 msgid "{} of {} characters"
 msgstr "{}/{}文字"
