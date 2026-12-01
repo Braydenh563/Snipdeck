@@ -1951,11 +1951,10 @@ ui_tests! {
         // The sentence above says the number in force.
         ui.set_backups_keep(12);
         settle();
-        let _ = find(
-            &ui,
-            "Snipdeck saves a copy of your library once a day and keeps the newest 12, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything.",
-            AccessibleRole::Text,
-        );
+        let section = find(&ui, "Backups and your data", AccessibleRole::Groupbox);
+        let help = section.accessible_description().unwrap_or_default();
+        assert!(help.contains(
+            "Snipdeck saves a copy of your library once a day and keeps the newest 12, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything."), "{help}");
     }
 
     fn home_and_page_keys_do_not_change_the_daily_backups_to_keep() {
