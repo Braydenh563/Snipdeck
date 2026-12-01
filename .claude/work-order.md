@@ -53,3 +53,7 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - Open: #83 (c70618f; 3 extra goldens need owner OK in a11y session), #85 (6b0abde; 31 extra goldens blessed pre-view, need "OK #85 extras"), #86 (tooltip/tab strip, 47 goldens; owner OK in visual session; tip closes on row change).
 - Boards worker: blind2-boards-3 (Settings 284).
 - After #83 merges: Fable blind test 3.
+
+## State 12:55 UTC
+- #87 merged (de28241b). #83, #86: owner approved goldens; workers merging base then pushing.
+- Owner decision: hold Fable blind test 3 until usage resets. Do everything else; notify owner when only Fable tests remain.
