@@ -841,7 +841,7 @@ mod tests {
     fn the_limits_are_logical_so_they_grow_with_the_scale() {
         let m = monitor(1.5);
         assert_eq!(clamp(at(0, 0, 2000, 600), &m).w, 720);
-        assert_eq!(clamp(at(0, 0, 10, 600), &m).w, 390);
+        assert_eq!(clamp(at(0, 0, 10, 600), &m).w, 426);
         assert_eq!(clamp(at(0, 0, 400, 10), &m).h, 360, "min height 240 x 1.5");
     }
 
@@ -1242,7 +1242,7 @@ mod tests {
         );
         assert_eq!(
             docked_rect(DockEdge::Left, area(), (320, 480), 1.5, None, true).w,
-            390
+            426
         );
         assert_eq!(
             docked_rect(DockEdge::Top, area(), (320, 9000), 1.0, None, true).h,

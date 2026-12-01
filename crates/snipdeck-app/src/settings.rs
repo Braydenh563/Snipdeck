@@ -1932,7 +1932,7 @@ mod tests {
     fn the_panel_width_is_clamped() {
         assert_eq!(
             Settings::from_json(r#"{"panel_width":10}"#).panel_width,
-            260
+            284
         );
         assert_eq!(
             Settings::from_json(r#"{"panel_width":9999}"#).panel_width,

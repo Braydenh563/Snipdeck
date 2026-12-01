@@ -1577,6 +1577,12 @@ export component PanelWindow inherits Window {
                     root.app-menu-requested();
                     return accept;
                 }
+                // Down on New's arrow opens the New menu, as the single New menu button did and split buttons do
+                // (else Down would move the list's selection, as it does from every other header control).
+                if (new-arrow.has-focus && event.text == Key.DownArrow) {
+                    root.new-menu-open = true;
+                    return accept;
+                }
                 if (root.recent-open && !switcher.has-focus) {
                     // The Recent list has its own selection; none of the item shortcuts below apply to it.
                     if (event.text == Key.DownArrow) {
@@ -1926,8 +1932,7 @@ export component PanelWindow inherits Window {
                                 arrow-scope := FocusScope {
                                     focus-on-click: false;
                                     key-pressed(event) => {
-                                        // Down opens it as well, as the single New menu button did and split buttons do.
-                                        if (event.text == Key.Return || event.text == " " || event.text == Key.DownArrow) {
+                                        if (event.text == Key.Return || event.text == " ") {
                                             root.new-menu-open = true;
                                             return accept;
                                         }

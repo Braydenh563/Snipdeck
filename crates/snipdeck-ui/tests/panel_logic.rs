@@ -2822,6 +2822,7 @@ ui_tests! {
             settle();
             tabs += 1;
         }
+        assert!(focused("More new options"), "Tab reaches the arrow again");
         press(ui.window(), &key(Key::DownArrow));
         settle();
         assert_eq!(all(&ui, "New list", AccessibleRole::ListItem).len(), 1, "Down on the arrow opens the menu too");
