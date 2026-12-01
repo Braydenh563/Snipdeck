@@ -2383,9 +2383,27 @@ pub const MASKED_PREVIEW: &str = "••••••••••••";
 /// The longest tooltip a row shows (characters of text, before the ellipsis).
 pub const ROW_TIP_MAX_CHARS: usize = 600;
 
-/// The tooltip of a row: its title, then its text; empty for a sensitive item (never its text).
-pub(crate) fn row_tip(_kind: ItemKind, _sensitive: bool, _title: &str, _preview: &str) -> String {
-    String::new()
+/// The tooltip of a row: its title, then its text (cut at [`ROW_TIP_MAX_CHARS`] with an ellipsis); a picture or
+/// files show their name; empty for a sensitive item, whose text is never shown (owner, blind test 2 H7/L5).
+pub(crate) fn row_tip(kind: ItemKind, sensitive: bool, title: &str, preview: &str) -> String {
+    if sensitive {
+        return String::new();
+    }
+    let title = title.trim();
+    let body = preview.trim();
+    let whole = if matches!(kind, ItemKind::Image | ItemKind::File) || body.is_empty() {
+        title.to_owned()
+    } else if title.is_empty() || body.lines().next() == Some(title) {
+        // An untitled item's title is the first line of its text: say it once.
+        body.to_owned()
+    } else {
+        format!("{title}\n{body}")
+    };
+    let mut chars = whole.char_indices().skip(ROW_TIP_MAX_CHARS);
+    match chars.next() {
+        Some((cut, _)) => format!("{}\u{2026}", &whole[..cut]),
+        None => whole,
+    }
 }
 
 /// One [`Row`] as the window's `PanelRow`.
