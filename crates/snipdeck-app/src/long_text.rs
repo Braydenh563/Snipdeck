@@ -332,15 +332,20 @@ mod tests {
     /// A text of about 3 MB in parts: every whole-text step stays well under a second (debug build here; a release
     /// build is several times faster). The timings print with `--nocapture`.
     #[test]
+    #[allow(
+        clippy::many_single_char_names,
+        clippy::print_stdout,
+        clippy::format_push_string
+    )]
     fn whole_text_steps_on_a_few_megabytes_are_fast() {
         let mut whole = String::new();
-        let mut n = 0u32;
+        let mut seed = 0u32;
         while whole.len() < 3_000_000 {
-            n = n.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
             whole.push_str(&format!(
                 "Line {} of the Quick brown fox {}\n",
-                n % 977,
-                n % 13
+                seed % 977,
+                seed % 13
             ));
         }
         let p = crate::item_editor::split_parts(&whole);
