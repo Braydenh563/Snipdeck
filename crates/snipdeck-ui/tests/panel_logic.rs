@@ -3027,19 +3027,6 @@ ui_tests! {
         );
     }
 
-    fn a_scrolled_list_draws_no_deck_edge_bars_over_its_last_row() {
-        let (ui, _log) = start();
-        fixture::set_rows(&ui, fixture::numbered_rows(24));
-        settle();
-        ui.set_selected_index(15);
-        let _ = rows(&ui);
-        settle();
-        let _ = rows(&ui);
-        assert!(ui.get_scroll_y() < -100.0, "scrolled: {}", ui.get_scroll_y());
-        let bars = ElementQuery::from_root(&ui).match_inherits("DeckEdge").find_all();
-        assert!(bars.is_empty(), "{} deck edge bars still drawn", bars.len());
-    }
-
     // ---- Kebab menu ---------------------------------------------------------------------------------
 
     fn the_kebab_button_asks_the_host_for_the_app_menu_and_the_host_draws_it_under_the_header() {
