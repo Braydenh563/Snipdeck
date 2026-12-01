@@ -577,6 +577,7 @@ export component SymbolsView inherits Rectangle {
                                 spacing: Space.s2;
                                 Text {
                                     width: min(parent.width * 0.35, Space.s8 * 3);
+                                    font-family: Fonts.sans;
                                     text: cell.stand-in;
                                     font-size: Type.xs;
                                     color: cbox.chosen ? Theme.text-on-selected : Theme.text-secondary;
