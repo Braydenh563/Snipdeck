@@ -1916,7 +1916,7 @@ ui_tests! {
         let (ui, log) = settings();
         let spin = find(&ui, "Panel width", AccessibleRole::Spinbox);
         assert_eq!(spin.accessible_value().as_deref(), Some("320"));
-        assert_eq!(spin.accessible_value_minimum(), Some(260.0));
+        assert_eq!(spin.accessible_value_minimum(), Some(284.0));
         assert_eq!(spin.accessible_value_maximum(), Some(480.0));
         assert_eq!(spin.accessible_value_step(), Some(10.0));
         spin.invoke_accessible_increment_action();
@@ -1931,7 +1931,7 @@ ui_tests! {
         spin.invoke_accessible_increment_action();
         assert!(take(&log).is_empty(), "no step past the maximum");
         assert_eq!(find(&ui, "Make the Panel wider", AccessibleRole::Button).accessible_enabled(), Some(false));
-        ui.set_panel_width(260);
+        ui.set_panel_width(284);
         settle();
         assert_eq!(find(&ui, "Make the Panel narrower", AccessibleRole::Button).accessible_enabled(), Some(false));
     }
@@ -1982,7 +1982,7 @@ ui_tests! {
         // Clicking a step button leaves the number focused.
         find(&ui, "Make the Panel wider", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(take(&log), ["width:330"]);
-        // 3, 5 are under the 260 minimum and wait; the third digit makes 350.
+        // 3, 5 are under the 284 minimum and wait; the third digit makes 350.
         typed("3");
         typed("5");
         assert!(take(&log).is_empty(), "a number below the minimum is not applied yet");
@@ -1991,7 +1991,7 @@ ui_tests! {
         // Past the maximum starts over with the new digit; Enter keeps what is typed.
         typed("9");
         typed("\n");
-        assert_eq!(take(&log), ["width:260"], "Enter clamps what was typed to the minimum");
+        assert_eq!(take(&log), ["width:284"], "Enter clamps what was typed to the minimum");
         press_key(&ui, Key::UpArrow);
         assert_eq!(take(&log), ["width:330"], "Up steps by ten");
     }
