@@ -127,11 +127,11 @@ impl CountCache {
             text,
         };
         let mut total = 0;
-        for i in 0..v.parts.len() {
+        for (i, kept) in self.per_part.iter().enumerate().take(v.parts.len()) {
             total += if i == shown {
                 text_tools::count_matches(text, needle, match_case)
             } else {
-                self.per_part[i]
+                *kept
             };
         }
         for (b, kept) in self.across.iter().enumerate() {
@@ -335,7 +335,8 @@ mod tests {
     #[allow(
         clippy::many_single_char_names,
         clippy::print_stdout,
-        clippy::format_push_string
+        clippy::format_push_string,
+        reason = "a timing test: prints its measurements and uses short names"
     )]
     fn whole_text_steps_on_a_few_megabytes_are_fast() {
         let mut whole = String::new();
