@@ -48,3 +48,8 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - Boards worker: blind2-boards-3 Settings width 260→284.
 - Visual worker: blind2-visual-2 (H7/L5, M7/L1), crops first.
 - Weekly 82%.
+
+## State 2026-12-01 11:05 UTC (weekly 84%)
+- Open: #83 (c70618f; 3 extra goldens need owner OK in a11y session), #85 (6b0abde; 31 extra goldens blessed pre-view, need "OK #85 extras"), #86 (tooltip/tab strip, 47 goldens; owner OK in visual session; tip closes on row change).
+- Boards worker: blind2-boards-3 (Settings 284).
+- After #83 merges: Fable blind test 3.
