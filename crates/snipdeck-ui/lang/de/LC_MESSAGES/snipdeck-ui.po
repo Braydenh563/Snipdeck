@@ -2317,7 +2317,7 @@ msgid "New tag…"
 msgstr "Neues Schlagwort…"
 
 msgid "New text item"
-msgstr "Neuer Textbaustein als Text"
+msgstr "Neuer Textbaustein"
 
 msgid "Newest backup {}, {} kept."
 msgstr "Neueste Sicherung {}, {} aufbewahrt."

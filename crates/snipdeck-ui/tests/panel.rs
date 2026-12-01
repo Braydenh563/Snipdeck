@@ -1344,8 +1344,8 @@ fn focus_order_matches_spec() {
         "only the list is ring-less: {seen:?}"
     );
     assert_eq!(
-        cycle, 11,
-        "6 header + 2 tabs + pinned + list + footer: {seen:?}"
+        cycle, 12,
+        "7 header + 2 tabs + pinned + list + footer: {seen:?}"
     );
 }
 
