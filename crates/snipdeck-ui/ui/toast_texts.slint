@@ -8,8 +8,12 @@ export global ToastTexts {
         return app == "" ? @tr("That app") : app;
     }
 
-    pure public function pasted(app: string) -> string {
-        return app == "" ? @tr("Pasted") : @tr("Pasted into {}", app);
+    // `item` names what went in (blind test 2 M14); empty for a symbol or a colour.
+    pure public function pasted(item: string, app: string) -> string {
+        if (item == "") {
+            return app == "" ? @tr("Pasted") : @tr("Pasted into {}", app);
+        }
+        return app == "" ? @tr("Pasted “{}”", item) : @tr("Pasted “{}” into {}", item, app);
     }
     pure public function pasted-not-restored(app: string) -> string {
         return app == "" ? @tr("Pasted. Your earlier clipboard could not be put back.") : @tr("Pasted into {}. Your earlier clipboard could not be put back.", app);

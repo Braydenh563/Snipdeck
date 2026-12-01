@@ -104,6 +104,10 @@ fn the_bulk_bar_moves_the_marked_rows_to_a_chosen_list() {
     w.ctl.choose_item_menu(1);
     assert!(w.ctl.view().choose_menu.is_none());
     assert_eq!(w.ctl.view().rows.len(), 2);
+    assert!(
+        w.ctl.view().toast.expect("toast").undo,
+        "a move offers Undo (blind test 2 M14)"
+    );
     w.ctl.select_tab(1);
     assert_eq!(w.ctl.view().rows.len(), 3);
     assert_eq!(
@@ -113,6 +117,14 @@ fn the_bulk_bar_moves_the_marked_rows_to_a_chosen_list() {
             list: "Links".into()
         }
     );
+    w.ctl.toast_action();
+    assert_eq!(
+        w.ctl.view().rows.len(),
+        1,
+        "Undo takes both back out of Links"
+    );
+    w.ctl.select_tab(0);
+    assert_eq!(w.ctl.view().rows.len(), 4);
 }
 
 #[test]
@@ -218,7 +230,8 @@ fn moving_to_another_list_from_the_item_menu_can_be_undone() {
         .expect("lists")
         .entries
         .iter()
-        .position(|e| !e.checked)
+        // Past Move up and Move down (blind test 2 H13), a list the item is not in.
+        .position(|e| matches!(e.label, crate::controller::ChooseLabel::List(_)) && !e.checked)
         .expect("another list");
     w.ctl.choose_item_menu(other);
     assert_ne!(w.ctl.store().item(id).expect("item").list_id, from, "moved");

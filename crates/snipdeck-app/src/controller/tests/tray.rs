@@ -462,6 +462,7 @@ fn a_panel_reached_with_alt_tab_still_pastes_into_the_app_before_it() {
     assert_eq!(
         w.ctl.view().toast.expect("toast").message,
         ToastMessage::Pasted {
+            item: "One".into(),
             app: "Outlook".into()
         }
     );

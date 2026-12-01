@@ -1736,12 +1736,14 @@ export component ColoursView inherits Rectangle {
         }
 
         // ---- The route line: what the pointer or the keyboard is on, else where a click goes ------------
+        // It wraps: one 32px line cut the hint to "Shift+click c…" at 225 % (blind test 2 L2).
         Rectangle {
-            height: Space.s8;
+            height: max(Space.s8, route.preferred-height + Space.s2);
             route := Text {
                 x: Space.s2;
                 width: parent.width - 2 * Space.s2;
                 height: parent.height;
+                wrap: word-wrap;
                 accessible-role: AccessibleRole.text;
                 accessible-label: self.text;
                 text: root.hover-text != "" ? root.hover-text : root.focus-text != "" ? root.focus-text : ColourTexts.chip-hint();

@@ -366,15 +366,20 @@ where
                 break;
             }
         }
-        if !changes.is_empty() {
-            self.record_step(crate::history::Action::Move, changes);
-        }
+        let step = if changes.is_empty() {
+            None
+        } else {
+            self.record_step(crate::history::Action::Move, changes)
+        };
         match done {
             Ok(()) => {
-                self.show_toast(neutral_toast(ToastMessage::ItemsMoved {
-                    count: moved.len(),
-                    list: name,
-                }));
+                self.show_undo_toast(
+                    neutral_toast(ToastMessage::ItemsMoved {
+                        count: moved.len(),
+                        list: name,
+                    }),
+                    step,
+                );
                 self.library_changed();
             }
             Err(_) => self.show_toast(failed()),
