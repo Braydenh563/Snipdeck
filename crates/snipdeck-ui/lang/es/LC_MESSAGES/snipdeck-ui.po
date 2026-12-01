@@ -247,6 +247,9 @@ msgstr "Todos los atajos globales están definidos."
 msgid "All items"
 msgstr "Todos los fragmentos"
 
+msgid "All lists"
+msgstr "Todas las listas"
+
 msgid "Alpha"
 msgstr "Alfa"
 

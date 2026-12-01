@@ -247,6 +247,9 @@ msgstr "すべてのグローバルショートカットが設定されていま
 msgid "All items"
 msgstr "すべてのスニペット"
 
+msgid "All lists"
+msgstr "すべてのリスト"
+
 msgid "Alpha"
 msgstr "アルファ"
 

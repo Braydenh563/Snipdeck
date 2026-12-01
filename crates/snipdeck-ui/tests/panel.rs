@@ -552,6 +552,40 @@ fn panel_with_many_rows_scrolled_shows_both_deck_edges() {
     assert_golden("panel-scrolled-light", &frame);
 }
 
+/// Blind test 2 L1: the list draws nothing over its last visible row (the `DeckEdge` bars were removed). In a list
+/// scrolled mid-way the 10px just above the footer is clear: no pixel there is more than a few levels off the app background.
+#[test]
+fn a_scrolled_list_draws_nothing_dark_in_the_10px_above_the_footer() {
+    // A little slack for anti-aliased row edges; the removed bars were a card edge far darker than this.
+    const SLACK: u8 = 6;
+    for dark in [false, true] {
+        let h = panel(SIZE, dark);
+        fixture::set_rows(&h.component, fixture::numbered_rows(24));
+        let _ = render(&h);
+        h.component.set_selected_index(15);
+        let frame = render(&h);
+        assert!(
+            h.component.get_scroll_y() < -100.0,
+            "scrolled: {}",
+            h.component.get_scroll_y()
+        );
+        let footer_top = SIZE.1 - FOOTER_H;
+        for y in (footer_top - 10)..footer_top {
+            // The app background of this line: the margin left of the rows.
+            let bg = frame.pixel(4, y);
+            for x in 8..SIZE.0 - 8 {
+                let p = frame.pixel(x, y);
+                for c in 0..3 {
+                    assert!(
+                        p[c].abs_diff(bg[c]) <= SLACK,
+                        "dark {dark}: pixel ({x}, {y}) is {p:?}, off the background {bg:?}"
+                    );
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn panel_copy_route_with_a_toast_in_dark() {
     let h = panel(SIZE, true);

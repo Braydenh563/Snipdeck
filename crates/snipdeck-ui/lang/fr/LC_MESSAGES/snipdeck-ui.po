@@ -247,6 +247,9 @@ msgstr "Tous les raccourcis globaux sont définis."
 msgid "All items"
 msgstr "Tous les extraits"
 
+msgid "All lists"
+msgstr "Toutes les listes"
+
 msgid "Alpha"
 msgstr "Alpha"
 

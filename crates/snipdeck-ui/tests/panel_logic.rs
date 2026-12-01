@@ -413,6 +413,36 @@ fn set_pinned(ui: &PanelWindow, items: Vec<PinnedItem>) {
     settle();
 }
 
+const LONG_LISTS: [&str; 3] = [
+    "Quarterly planning notes for the whole team",
+    "Customer support macros and canned replies",
+    "Personal reminders that never fit a tab",
+];
+
+fn set_long_lists(ui: &PanelWindow) {
+    let tabs: Vec<snipdeck_ui::TabItem> = LONG_LISTS
+        .iter()
+        .map(|name| snipdeck_ui::TabItem {
+            text: (*name).into(),
+            accent: slint::Color::from_rgb_u8(0x0d, 0x94, 0x88),
+            icon: slint::Image::default(),
+        })
+        .collect();
+    ui.set_tabs(ModelRc::new(VecModel::from(tabs)));
+    wait(100);
+}
+
+fn overlaps(a: &ElementHandle, b: &ElementHandle) -> bool {
+    let ((ap, asz), (bp, bsz)) = (
+        (a.absolute_position(), a.size()),
+        (b.absolute_position(), b.size()),
+    );
+    ap.x < bp.x + bsz.width
+        && bp.x < ap.x + asz.width
+        && ap.y < bp.y + bsz.height
+        && bp.y < ap.y + asz.height
+}
+
 /// Same shape as `inputs_logic`: Slint's testing platform is process-wide and bound to one thread.
 macro_rules! ui_tests {
     ($(fn $name:ident() $body:block)*) => {
@@ -2886,6 +2916,219 @@ ui_tests! {
         fixture::set_rows(&ui, fixture::numbered_rows(2));
         settle();
         assert_eq!(ui.get_tooltip_shown(), "More");
+    }
+
+    // Owner, blind test 2 H7/L5: hovering a row shows its full text (reverses PANEL-32's "no per-row tooltip").
+    fn a_row_shows_its_full_text_as_a_tooltip_on_hover_and_a_sensitive_row_shows_none() {
+        const FIRST: &str = "Reply\nA long reply that the row cuts short and then goes on for a while.";
+        const SECOND: &str = "Second\nAnother reply, for the direct move.";
+        for layout in [PanelLayout::List, PanelLayout::Compact, PanelLayout::Cards] {
+            let (ui, _log) = start();
+            ui.set_layout(layout);
+            let mut open = fixture::row(snipdeck_ui::ItemKind::Text, "Reply", "A long reply that the row cuts short.");
+            open.tip = FIRST.into();
+            let mut next = fixture::row(snipdeck_ui::ItemKind::Text, "Second", "Another reply.");
+            next.tip = SECOND.into();
+            let mut secret = fixture::row(snipdeck_ui::ItemKind::Sensitive, "Bank PIN", "");
+            secret.masked_preview = "\u{2022}\u{2022}\u{2022}\u{2022}".into();
+            // A model that wrongly sent the secret's text must still not reach the screen.
+            secret.tip = "LEAK".into();
+            fixture::set_rows(&ui, vec![open, next, secret]);
+            settle();
+            let list = rows(&ui);
+            let body = |r: &ElementHandle| {
+                let (p, s) = (r.absolute_position(), r.size());
+                LogicalPosition::new(p.x + s.width * 0.6, p.y + s.height / 2.0)
+            };
+            move_to(&ui, body(&list[0]));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), FIRST, "{layout:?}: the row's full text");
+            // The first row's tip hangs over the next row and the pointer may rest on it (WCAG 1.4.13), so leave it first.
+            move_to(&ui, LogicalPosition::new(0.5, 0.5));
+            wait(600);
+            assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: the tip closes when the pointer leaves the row");
+            move_to(&ui, body(&list[2]));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: a sensitive row shows no text");
+            move_to(&ui, LogicalPosition::new(0.5, 0.5));
+            wait(600);
+            // The direct move, with no detour: row 1's own tip replaces row 0's.
+            move_to(&ui, body(&list[0]));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), FIRST, "{layout:?}: row 0 again");
+            // Owner, blind test 2: a row's tip lies under its row and must not block the next row. It closes as soon
+            // as the pointer enters another row, and that row's own tip comes after the normal 500ms, not at once.
+            move_to(&ui, body(&list[1]));
+            wait(50);
+            assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: row 0's tip is gone once the pointer is on row 1");
+            wait(400);
+            assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: row 1's tip waits the full delay");
+            wait(100);
+            assert_eq!(ui.get_tooltip_shown(), SECOND, "{layout:?}: row 1's own tip after 500ms");
+            move_to(&ui, LogicalPosition::new(0.5, 0.5));
+            wait(600);
+            // The type tile still names the kind, ahead of the row's tip.
+            move_to(&ui, tile_of(&ui, &list[0]));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), "Text", "{layout:?}: the tile keeps its kind name");
+        }
+    }
+
+    // Review of blind test 2: the row and its actions each have a tip; moving from the row onto Copy must leave Copy's up.
+    fn moving_from_a_rows_body_onto_its_copy_action_shows_the_action_tip_not_nothing() {
+        const FIRST: &str = "Reply\nA long reply that the row cuts short and then goes on for a while.";
+        for layout in [PanelLayout::List, PanelLayout::Compact, PanelLayout::Cards] {
+            let (ui, _log) = start();
+            ui.set_layout(layout);
+            let mut open = fixture::row(snipdeck_ui::ItemKind::Text, "Reply", "A long reply that the row cuts short.");
+            open.tip = FIRST.into();
+            fixture::set_rows(&ui, vec![open, fixture::row(snipdeck_ui::ItemKind::Text, "Other", "Other text")]);
+            settle();
+            let list = rows(&ui);
+            let (p, s) = (list[0].absolute_position(), list[0].size());
+            move_to(&ui, LogicalPosition::new(p.x + s.width * 0.4, p.y + s.height / 2.0));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), FIRST, "{layout:?}: the row's text first");
+            let copy = row_button(&ui, 0, "Copy").expect("Copy shows on the hovered row");
+            move_to(&ui, centre(&copy));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), "Copy", "{layout:?}: the action's tip, from the row body");
+            // Back onto the body: the action's tip gives way to the row's.
+            move_to(&ui, LogicalPosition::new(p.x + s.width * 0.4, p.y + s.height / 2.0));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), FIRST, "{layout:?}: the row's text returns");
+        }
+    }
+
+    // WCAG 1.4.13 still holds for an action's tip (only a row's own tip is passive): the pointer can rest on it.
+    fn an_action_tooltip_stays_while_the_pointer_rests_on_it() {
+        for layout in [PanelLayout::List, PanelLayout::Compact] {
+            let (ui, _log) = start();
+            ui.set_layout(layout);
+            fixture::set_rows(
+                &ui,
+                vec![
+                    fixture::row(snipdeck_ui::ItemKind::Text, "Reply", "A reply."),
+                    fixture::row(snipdeck_ui::ItemKind::Text, "Other", "Other text."),
+                ],
+            );
+            settle();
+            let at = rows(&ui)[0].absolute_position();
+            let size = rows(&ui)[0].size();
+            move_to(&ui, LogicalPosition::new(at.x + size.width * 0.4, at.y + size.height / 2.0));
+            wait(100);
+            let copy = row_button(&ui, 0, "Copy").expect("Copy shows on the hovered row");
+            move_to(&ui, centre(&copy));
+            wait(600);
+            assert_eq!(ui.get_tooltip_shown(), "Copy", "{layout:?}");
+            // Down onto the tip itself, which lies over the next row.
+            let c = centre(&copy);
+            let below = copy.absolute_position().y + copy.size().height;
+            move_to(&ui, LogicalPosition::new(c.x, below + 4.0 + 10.0));
+            wait(500);
+            assert_eq!(ui.get_tooltip_shown(), "Copy", "{layout:?}: it stays while the pointer rests on it");
+            move_to(&ui, LogicalPosition::new(0.5, 0.5));
+            wait(300);
+            assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: and goes once the pointer leaves it");
+        }
+    }
+
+    // ---- Tab strip (blind test 2, M7) and the last row (L1) ------------------------------------------
+
+    fn the_tab_strip_reserves_the_width_of_its_buttons_and_a_long_name_stays_inside_its_tab() {
+        let (ui, _log) = start();
+        set_long_lists(&ui);
+        let buttons: Vec<ElementHandle> = ["Scroll left", "Scroll right", "All lists", "Add list"]
+            .iter()
+            .map(|l| find(&ui, l, AccessibleRole::Button))
+            .collect();
+        let strip_right = ui.get_tabs_right();
+        for b in &buttons {
+            assert!(
+                b.absolute_position().x >= strip_right - 0.5,
+                "a button at x {} lies over the tabs, which end at {strip_right}",
+                b.absolute_position().x
+            );
+        }
+        for (i, a) in buttons.iter().enumerate() {
+            for b in &buttons[i + 1..] {
+                assert!(!overlaps(a, b), "two strip buttons overlap");
+            }
+        }
+        // A tab scrolled out of view is not in the accessibility tree, so only the ones that are there are measured.
+        let tabs: Vec<_> = LONG_LISTS.iter().flat_map(|name| all(&ui, name, AccessibleRole::Tab)).collect();
+        assert!(!tabs.is_empty(), "the first long name is a tab");
+        for tab in tabs {
+            assert!(tab.size().width <= 3.0 * 48.0 + 0.5, "a tab is at most 144px wide, was {}", tab.size().width);
+        }
+    }
+
+    fn the_list_menu_button_shows_only_when_the_tabs_overflow_and_a_choice_selects_that_list() {
+        let (ui, log) = start();
+        assert!(missing(&ui, "All lists", AccessibleRole::Button), "three short names fit: no list menu");
+        assert!(missing(&ui, "Scroll right", AccessibleRole::Button));
+        set_long_lists(&ui);
+        take(&log);
+        let lists = find(&ui, "All lists", AccessibleRole::Button);
+        assert_eq!(lists.accessible_expandable(), Some(true), "the button opens a menu");
+        assert_eq!(lists.accessible_expanded(), Some(false), "closed before the press");
+        lists.invoke_accessible_default_action();
+        settle();
+        assert_eq!(
+            find(&ui, "All lists", AccessibleRole::Button).accessible_expanded(),
+            Some(true),
+            "expanded while its menu is open"
+        );
+        let entry = find(&ui, LONG_LISTS[2], AccessibleRole::ListItem);
+        entry.invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["tab:2"], "the chosen list is selected");
+        assert!(missing(&ui, LONG_LISTS[2], AccessibleRole::ListItem), "the menu closes");
+        assert_eq!(
+            find(&ui, "All lists", AccessibleRole::Button).accessible_expanded(),
+            Some(false),
+            "collapsed again once the menu closed"
+        );
+    }
+
+    // Review of blind test 2 M7: tabs scrolled to the left stayed off-screen, with no buttons, after the window widened.
+    fn widening_the_window_until_every_tab_fits_brings_back_the_tabs_scrolled_off_to_the_left() {
+        let (ui, _log) = start();
+        set_long_lists(&ui);
+        // The last tab is the current one, so showing it never needs the first tab.
+        ui.set_current_tab(2);
+        wait(300);
+        let bar_x = find(&ui, "Lists", AccessibleRole::TabList).absolute_position().x;
+        let right = find(&ui, "Scroll right", AccessibleRole::Button);
+        for _ in 0..6 {
+            right.invoke_accessible_default_action();
+            wait(250);
+        }
+        assert!(
+            all(&ui, LONG_LISTS[0], AccessibleRole::Tab).iter().all(|t| t.absolute_position().x < bar_x),
+            "the first tab is scrolled off to the left (or out of the tree)"
+        );
+        // Wide enough for three 144px tabs, their gaps and the Add button.
+        ui.window().set_size(slint::LogicalSize::new(640.0, 560.0));
+        wait(300);
+        assert!(missing(&ui, "Scroll right", AccessibleRole::Button), "everything fits: no scroll buttons");
+        let first = find(&ui, LONG_LISTS[0], AccessibleRole::Tab);
+        assert!(
+            first.absolute_position().x >= bar_x,
+            "the first tab at x {} lies left of the bar at {bar_x}",
+            first.absolute_position().x
+        );
+        // Narrowing again must not leave the current tab cut off by the strip's new edge.
+        ui.window().set_size(slint::LogicalSize::new(320.0, 560.0));
+        wait(300);
+        let current = find(&ui, LONG_LISTS[2], AccessibleRole::Tab);
+        let (x, w) = (current.absolute_position().x, current.size().width);
+        assert!(
+            x >= bar_x - 0.5 && x + w <= ui.get_tabs_right() + 0.5,
+            "the current tab [{x}, {}] lies outside the strip [{bar_x}, {}]",
+            x + w,
+            ui.get_tabs_right()
+        );
     }
 
     // ---- Kebab menu ---------------------------------------------------------------------------------
