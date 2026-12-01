@@ -37,7 +37,7 @@ Optional features that ask first or are off until you turn them on:
 - Recent inbox keeps the text you copy in other programs (the last 200 copies, 7 days) so you can save it to a
   list later. Snipdeck asks the first time you open the Panel and keeps nothing until you say Yes. It skips password managers
   and Sensitive items, stays on this PC, is encrypted, and can be turned off in Settings.
-- Expand abbreviations as I type and Suggest snippets as I type watch your typing in other programs only
+- Expand triggers as I type and Suggest snippets as I type watch your typing in other programs only
   while turned on. Typed text is never stored or sent.
 - Start with Windows is off until you turn it on.
 
@@ -92,7 +92,7 @@ captions: see "Screenshots" in `docs/store-submission.md` section 8. Store logo 
 
 > Snipdeck is a local snippet deck. It needs no account, no server and no network. Notes:
 > 1. Capability runFullTrust: Snipdeck is a Win32 app. It registers global hotkeys (RegisterHotKey) to show a panel, keeps a tray icon, reads and writes the clipboard, and sends Ctrl+V (SendInput) to the app the user was typing in, so a chosen snippet is pasted there. None of that works inside an AppContainer.
-> 2. Optional features, off by default or opt-in: "Expand abbreviations as I type" and "Suggest snippets as I type" use a low-level keyboard hook only while turned on, never log or store typed text, and ignore other keys. "Recent inbox" (clipboard listener) asks on first start and records nothing until the user says Yes; it keeps recent copied text on this PC only, encrypted, and can be turned off in Settings.
+> 2. Optional features, off by default or opt-in: "Expand triggers as I type" and "Suggest snippets as I type" use a low-level keyboard hook only while turned on, never log or store typed text, and ignore other keys. "Recent inbox" (clipboard listener) asks on first start and records nothing until the user says Yes; it keeps recent copied text on this PC only, encrypted, and can be turned off in Settings.
 > 3. Start with Windows uses the StartupTask SnipdeckStartup and is off until the user turns it on.
 > 4. Nothing is sent anywhere. Data is stored per package.
 > 5. No locked features: every feature is available in this Store version; there are no purchases.

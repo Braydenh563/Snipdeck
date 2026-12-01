@@ -152,11 +152,14 @@ export global ToastTexts {
     pure public function no-list-to-save() -> string {
         return @tr("There is no list to save into. Add a list first.");
     }
+    pure public function still-pasting() -> string {
+        return @tr("The last paste has not finished. Try again in a moment.");
+    }
     pure public function nothing-to-paste-next() -> string {
         return @tr("Nothing to paste next. Pin an item, or add one to this list.");
     }
     pure public function stack-running() -> string {
-        return @tr("A stack is running. End it before you mark more snippets.");
+        return @tr("A stack is running. End it before you mark more items.");
     }
     pure public function form-closed() -> string {
         return @tr("The form was closed without pasting");
@@ -563,7 +566,7 @@ export global ToastTexts {
 
     // The Panel's pin was switched (the pin button, the palette).
     pure public function panel-on-top(on: bool) -> string {
-        return on ? @tr("Panel stays open") : @tr("Panel closes when you click away");
+        return on ? @tr("Keep Panel open: on") : @tr("Keep Panel open: off");
     }
 
     // Confirmations of small actions.
@@ -615,6 +618,19 @@ export global ToastTexts {
     }
     pure public function eyedrop-ended(timed-out: bool) -> string {
         return timed-out ? @tr("The colour pick timed out") : @tr("The screen changed, so the colour pick ended");
+    }
+    // A key of the eyedropper, by `KeyName` (tools 9): Esc, Enter, Space, the four arrows, +, - and A.
+    pure public function eyedrop-key(index: int) -> string {
+        if index == 0 { return @tr("key" => "Esc"); }
+        if index == 1 { return @tr("key" => "Enter"); }
+        if index == 2 { return @tr("key" => "Space"); }
+        if index == 3 { return @tr("key" => "Left"); }
+        if index == 4 { return @tr("key" => "Right"); }
+        if index == 5 { return @tr("key" => "Up"); }
+        if index == 6 { return @tr("key" => "Down"); }
+        if index == 7 { return "+"; }
+        if index == 8 { return "-"; }
+        return "A";
     }
     pure public function eyedrop-keys-busy(keys: string) -> string {
         return @tr("Another app has {}: use the mouse for those", keys);

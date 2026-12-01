@@ -300,7 +300,11 @@ where
 }
 
 /// The characters `payload` puts into a Target: its text, a line break counted once; `None` when
-/// it holds a picture or files, has no text, or `{cursor}` leaves the caret before the end.
+/// it holds a picture or files, has no text, or `{cursor}` leaves the caret before the end. Also
+/// `None` when the count would not erase exactly the text: more than one undo may send
+/// ([`MAX_BACKSPACES`](snipdeck_platform::keys::MAX_BACKSPACES)), or a character built from
+/// several code points (an accent, a skin tone, a joined emoji, a flag), which an app may erase
+/// with one Backspace.
 fn inserted_chars(payload: &Payload, cursor_from_end: Option<usize>) -> Option<usize> {
     if cursor_from_end.is_some_and(|n| n > 0) {
         return None;
@@ -313,7 +317,12 @@ fn inserted_chars(payload: &Payload, cursor_from_end: Option<usize>) -> Option<u
             Data::Png(_) | Data::Files(_) => return None,
         }
     }
-    text.map(|t| t.replace("\r\n", "\n").chars().count())
+    let text = text?.replace("\r\n", "\n");
+    let chars = text.chars().count();
+    (chars <= snipdeck_platform::keys::MAX_BACKSPACES
+        && unicode_segmentation::UnicodeSegmentation::graphemes(text.as_str(), true).count()
+            == chars)
+        .then_some(chars)
 }
 
 /// The paste or copy is over: moves the caret back for a template's `{cursor}` and counts the
@@ -810,6 +819,39 @@ mod tests {
     const PASTE: Route = Route::Paste {
         key: PasteKey::CtrlV,
     };
+
+    fn chars_of(text: &str) -> Option<usize> {
+        inserted_chars(
+            &Payload::new(vec![Data::Text(text.to_owned())]).expect("text"),
+            None,
+        )
+    }
+
+    // audit 3 panel 3: an undo sends at most MAX_BACKSPACES; a longer expansion would be cut short and the code typed
+    // into the middle of what is left, so it is not offered.
+    #[test]
+    fn an_expansion_longer_than_the_backspace_limit_cannot_be_taken_back() {
+        let limit = snipdeck_platform::keys::MAX_BACKSPACES;
+        assert_eq!(chars_of(&"a".repeat(limit)), Some(limit));
+        assert_eq!(chars_of(&"a".repeat(limit + 1)), None);
+    }
+
+    // audit 3 panel 4: a Backspace erases what the app counts as one character, often a whole emoji or an accented
+    // letter built from two code points. Counting code points would erase the user's own text before it, so an
+    // expansion holding such a cluster is not offered for undo.
+    #[test]
+    fn an_expansion_with_a_multi_code_point_character_cannot_be_taken_back() {
+        assert_eq!(chars_of("caf\u{e9} \u{1f600}\r\nok"), Some(9));
+        for text in [
+            "cafe\u{301}",
+            "\u{1f44d}\u{1f3fd}",
+            "\u{1f468}\u{200d}\u{1f469}",
+            "\u{1f1e9}\u{1f1ea}",
+            "\u{2764}\u{fe0f}",
+        ] {
+            assert_eq!(chars_of(text), None, "{text:?}");
+        }
+    }
 
     #[test]
     fn a_paste_goes_through_the_pipeline_and_counts_one_use() {

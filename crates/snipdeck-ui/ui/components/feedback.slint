@@ -36,7 +36,7 @@ component ToastButton inherits Rectangle {
             width: self.preferred-width;
             height: parent.height;
             text: root.label;
-            color: Theme.toast-action;
+            color: ink-touch.pressed || ink-touch.has-hover ? Theme.toast-action-hover : Theme.toast-action;
             font-family: Fonts.sans;
             font-size: Type.sm;
             font-weight: Type.medium;
@@ -79,7 +79,7 @@ component ToastClose inherits Rectangle {
     accessible-action-default => { root.activated(); }
     Icon {
         source: Icons.x;
-        tint: Theme.text-on-ink;
+        tint: close-touch.pressed || close-touch.has-hover ? Theme.text-on-ink-hover : Theme.text-on-ink;
         size: 18px;
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;

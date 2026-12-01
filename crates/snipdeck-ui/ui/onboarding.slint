@@ -289,7 +289,7 @@ export component OnboardingWindow inherits Window {
                         : root.step == 1 ? @tr("Your shortcuts")
                         : root.step == 2 ? @tr("Where the panel sits")
                         : root.step == 3 ? @tr("Start-up")
-                        : @tr("Your first snippet");
+                        : @tr("Your first item");
                     color: Theme.text-primary;
                     font-family: Fonts.sans;
                     font-size: Type.xl;
@@ -328,7 +328,7 @@ export component OnboardingWindow inherits Window {
                         Feature {
                             glyph: Icons.sidebar-simple;
                             title: @tr("The panel");
-                            description: @tr("A strip of your snippets beside the app you are working in. Click one to paste it there.");
+                            description: @tr("A strip of your items beside the app you are working in. Click one to paste it there.");
                         }
                         Feature {
                             glyph: Icons.magnifying-glass;
@@ -342,7 +342,7 @@ export component OnboardingWindow inherits Window {
                         }
                         Feature {
                             glyph: Icons.folder;
-                            title: @tr("Bring your snippets");
+                            title: @tr("Bring your items");
                             description: @tr("Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Import.");
                         }
                         Feature {
@@ -449,7 +449,7 @@ export component OnboardingWindow inherits Window {
                     if root.step == 4: VerticalLayout {
                         spacing: Space.s3;
                         Text {
-                            text: @tr("Everything lives in your library. You can add a first snippet in a minute:");
+                            text: @tr("Everything lives in your library. You can add a first item in a minute:");
                             color: Theme.text-secondary;
                             font-family: Fonts.sans;
                             font-size: Type.base;
@@ -459,16 +459,16 @@ export component OnboardingWindow inherits Window {
                         Feature {
                             glyph: Icons.squares-four;
                             title: @tr("Boards and lists");
-                            description: @tr("A board is a set of lists, one for each part of your work. A list holds your snippets.");
+                            description: @tr("A board is a set of lists, one for each part of your work. A list holds your items.");
                         }
                         Feature {
                             glyph: Icons.tag;
                             title: @tr("Tags");
-                            description: @tr("Tag a snippet to find it from any list. Manage tags in the Main window.");
+                            description: @tr("Tag an item to find it from any list. Manage tags in the Main window.");
                         }
                         Feature {
                             glyph: Icons.plus;
-                            title: @tr("Your first snippet");
+                            title: @tr("Your first item");
                             description: @tr("Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text.");
                         }
                     }

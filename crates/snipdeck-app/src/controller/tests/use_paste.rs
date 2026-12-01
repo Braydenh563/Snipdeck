@@ -1790,6 +1790,42 @@ fn the_next_use_finishes_an_earlier_tail_first() {
     assert!(!w.ctl.paste_pending());
 }
 
+// audit 3 panel 5: a Target that never asks for the data (an Explorer file list) kept the paste waiting for 2 s,
+// and a second click slept on the UI thread for all of it. It waits a moment, then is turned away with a toast.
+#[test]
+fn a_use_while_a_stuck_paste_waits_is_turned_away_without_freezing() {
+    use crate::controller::NEXT_USE_WAIT;
+    let mut w = world();
+    w.ctl.services.clipboard.asks_after_polls = None;
+    w.ctl.activate_row(0, UseMode::Paste);
+    assert!(w.ctl.paste_pending());
+    let before: std::time::Duration = w.ctl.services().timing.slept.iter().sum();
+    let writes = w.ctl.services().clipboard.log.len();
+    assert_eq!(w.ctl.activate_row(1, UseMode::Paste), UseResult::Failed);
+    let slept: std::time::Duration = w
+        .ctl
+        .services()
+        .timing
+        .slept
+        .iter()
+        .sum::<std::time::Duration>()
+        .saturating_sub(before);
+    assert!(slept <= NEXT_USE_WAIT, "slept {slept:?}");
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::StillPasting
+    );
+    assert!(w.ctl.paste_pending(), "the first paste still waits");
+    assert!(
+        !w.ctl.services().clipboard.log[writes..]
+            .iter()
+            .any(|l| l.starts_with("transient")),
+        "nothing of the second use was written"
+    );
+    w.ctl.drain_paste();
+    assert_eq!(uses(&w, w.ids[1]), 0);
+}
+
 #[test]
 fn a_skipped_trigger_records_its_reason_for_troubleshoot() {
     use crate::controller::SkipReason;

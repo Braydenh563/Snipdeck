@@ -49,11 +49,11 @@ msgstr "Une image PNG. Snipdeck en garde sa propre copie."
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A pinned Panel stays, and a docked one tucks back into its tab after a paste."
 msgstr "Un Panneau affiché par un raccourci ou par la zone de notification se masque après un collage ou une copie. Un Panneau épinglé reste affiché, et un Panneau ancré se replie en son onglet après un collage."
 
-msgid "A board is a set of lists, one for each part of your work. A list holds your snippets."
+msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Un tableau est un ensemble de listes, une pour chaque partie de votre travail. Une liste contient vos extraits."
 
-msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies."
-msgstr "Un clic sur un extrait du Panneau le colle dans l’application où vous étiez, ou le copie s’il n’y en a pas. Avec le double-clic, un clic sélectionne seulement et deux clics l’utilisent. Avec « coller seulement », un clic sans application où coller sélectionne seulement. Shift+clic copie toujours."
+msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies. In Recent, a click uses the copy and a double click saves it as an item."
+msgstr "Un clic sur un extrait du Panneau le colle dans l’application où vous étiez, ou le copie s’il n’y en a pas. Avec le double-clic, un clic sélectionne seulement et deux clics l’utilisent. Avec « coller seulement », un clic sans application où coller sélectionne seulement. Shift+clic copie toujours. Dans Récents, un clic utilise la copie et un double-clic l’enregistre comme extrait."
 
 msgid "A click selects an item and a double click uses it. Choose single click to use an item with one click. Shift+click and Ctrl+click still select several."
 msgstr "Un clic sélectionne un extrait et un double-clic l’utilise. Choisissez le clic simple pour l’utiliser d’un seul clic. Shift+clic et Ctrl+clic sélectionnent toujours plusieurs extraits."
@@ -106,10 +106,10 @@ msgstr "Une petite fenêtre que vous pouvez faire glisser n’importe où."
 msgid "A smiley tab next to Recent with emoji, kaomoji and icons to paste. Turn it off to hide the tab and its Ctrl+K command."
 msgstr "Un onglet en forme de smiley à côté de Récent, avec des emoji, des kaomoji et des icônes à coller. Désactivez-le pour masquer l’onglet et sa commande Ctrl+K."
 
-msgid "A stack is running. End it before you mark more snippets."
+msgid "A stack is running. End it before you mark more items."
 msgstr "Une pile est en cours. Terminez-la avant de marquer d'autres extraits."
 
-msgid "A strip of your snippets beside the app you are working in. Click one to paste it there."
+msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "Une bande de vos extraits à côté de l'application dans laquelle vous travaillez. Cliquez sur l'un d'eux pour le coller."
 
 msgid "A sum of numbers and number names, with 2 decimals"
@@ -208,7 +208,7 @@ msgstr "Ajouter à la pile à coller"
 msgid "Add to “{}”"
 msgstr "Ajouter à « {} »"
 
-msgid "Add {} or {} to a snippet."
+msgid "Add {} or {} to an item."
 msgstr "Ajoutez {} ou {} à un extrait."
 
 msgid "Add, rename, nest, merge or delete tags. Renaming to a name another tag has offers to merge the two. Deleting a tag removes it from its items; the items stay, and the tags nested under it move up a level."
@@ -370,7 +370,7 @@ msgstr "Vous demande de choisir une option"
 msgid "At least {} characters. A few unrelated words make a good password."
 msgstr "Au moins {} caractères. Quelques mots sans rapport font un bon mot de passe."
 
-msgid "At most {} different answers, {} date offsets and {} levels of nested snippets."
+msgid "At most {} different answers, {} date offsets and {} levels of nested items."
 msgstr "Au plus {} réponses différentes, {} décalages de date et {} niveaux d’extraits imbriqués."
 
 msgid "At the mouse"
@@ -471,8 +471,8 @@ msgstr "Importez des extraits depuis un fichier Snipdeck ou un autre gestionnair
 msgid "Bring up the panel, open the picker, save the clipboard or paste the next item from any app."
 msgstr "Affichez le panneau, ouvrez le sélecteur, enregistrez le presse-papiers ou collez l’extrait suivant depuis n’importe quelle appli."
 
-msgid "Bring your snippets"
-msgstr "Apportez vos éléments"
+msgid "Bring your items"
+msgstr "Apportez vos extraits"
 
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "Affiche le panneau à côté de l’application que vous utilisez."
@@ -659,9 +659,6 @@ msgstr "Délai de vidage du presse-papiers"
 
 msgid "Close"
 msgstr "Fermer"
-
-msgid "Close Panel when I click away"
-msgstr "Fermer le panneau quand je clique ailleurs"
 
 msgid "Close panel"
 msgstr "Fermer le panneau"
@@ -1053,6 +1050,9 @@ msgstr "Couper"
 msgid "Daily"
 msgstr "Quotidienne"
 
+msgid "Daily backup of {}, {}"
+msgstr "Sauvegarde quotidienne du {}, {}"
+
 msgid "Daily backups to keep"
 msgstr "Sauvegardes quotidiennes à conserver"
 
@@ -1365,17 +1365,17 @@ msgstr "Tout ce qui se trouve dans la corbeille sera supprimé définitivement. 
 msgid "Everything in your library goes: boards, lists, items, images, drafts and backups. Export first if you want a copy. Your settings stay. Deleted files may still be recoverable with disk tools unless your disk is encrypted."
 msgstr "Tout votre contenu disparaît : tableaux, listes, extraits, images, brouillons et sauvegardes. Exportez d’abord si vous voulez une copie. Vos paramètres restent. Les fichiers supprimés peuvent encore être récupérés avec des outils de disque si le disque n’est pas chiffré."
 
-msgid "Everything lives in your library. You can add a first snippet in a minute:"
+msgid "Everything lives in your library. You can add a first item in a minute:"
 msgstr "Tout vit dans votre bibliothèque. Vous pouvez ajouter un premier extrait en une minute :"
 
 msgid "Examples"
 msgstr "Exemples"
 
-msgid "Expand abbreviations as I type"
-msgstr "Développer les abréviations à la frappe"
-
 msgid "Expand sidebar (Ctrl+B)"
 msgstr "Développer la barre latérale (Ctrl+B)"
+
+msgid "Expand triggers as I type"
+msgstr "Développer les déclencheurs à la frappe"
 
 msgid "Export as text"
 msgstr "Exporter en texte"
@@ -1437,8 +1437,8 @@ msgstr "Tout trouver en tapant"
 msgid "First word"
 msgstr "Premier mot"
 
-msgid "First {} matches in {}"
-msgstr "{} premières correspondances dans {}"
+msgid "First {} matches in all boards"
+msgstr "{} premiers résultats dans tous les tableaux"
 
 msgid "Fit"
 msgstr "Ajuster"
@@ -1611,6 +1611,9 @@ msgstr "Aide : {}"
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "Masqué dans les listes tant que vous ne maintenez pas Espace, exclu de Récents, et vidé du presse-papiers peu après la copie (la durée se règle dans les paramètres)."
 
+msgid "Hidden. Clear the search, then hold Space to reveal."
+msgstr "Masqué. Effacez la recherche, puis maintenez la touche Espace pour afficher."
+
 msgid "Hidden. Hold Space to reveal."
 msgstr "Masqué. Maintenez la touche Espace pour afficher."
 
@@ -1626,8 +1629,8 @@ msgstr "Masquer le mot de passe"
 msgid "Hide the Panel"
 msgstr "Masquer le panneau"
 
-msgid "Hide the Panel when it loses focus"
-msgstr "Masquer le panneau quand il perd le focus"
+msgid "Hide the Panel when I click away"
+msgstr "Masquer le panneau quand je clique ailleurs"
 
 msgid "History is paused"
 msgstr "L’historique est suspendu"
@@ -1716,7 +1719,7 @@ msgstr "Importer depuis : {}"
 msgid "Import into your library, see a preview first"
 msgstr "Importer dans votre bibliothèque, après un aperçu"
 
-msgid "Import snippets"
+msgid "Import items"
 msgstr "Importer des extraits"
 
 msgid "Imported {} item"
@@ -1742,10 +1745,10 @@ msgstr "Insérer {}"
 msgid "Install these triggers"
 msgstr "Installer ces déclencheurs"
 
-msgid "It holds {n} item"
-msgid_plural "It holds {n} items"
-msgstr[0] "Elle contient {n} extrait"
-msgstr[1] "Elle contient {n} extraits"
+msgid "It holds {n} item."
+msgid_plural "It holds {n} items."
+msgstr[0] "Elle contient {n} extrait."
+msgstr[1] "Elle contient {n} extraits."
 
 msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
@@ -1808,6 +1811,9 @@ msgstr "Kaomoji"
 
 msgid "Keep Panel open"
 msgstr "Garder le panneau ouvert"
+
+msgid "Keep Panel open: off"
+msgstr "Garder le panneau ouvert : désactivé"
 
 msgid "Keep Panel open: on"
 msgstr "Garder le panneau ouvert : activé"
@@ -2045,6 +2051,9 @@ msgstr "Gérer les étiquettes…"
 msgid "Manual"
 msgstr "Manuel"
 
+msgid "Manual backup of {}, {}"
+msgstr "Sauvegarde manuelle du {}, {}"
+
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "Marquez un extrait comme sensible pour le masquer jusqu'à ce que vous l’affichiez."
 
@@ -2107,6 +2116,9 @@ msgstr "Police à chasse fixe"
 
 msgid "Monthly"
 msgstr "Mensuelle"
+
+msgid "Monthly backup of {}, {}"
+msgstr "Sauvegarde mensuelle du {}, {}"
 
 msgid "More"
 msgstr "Plus"
@@ -2355,6 +2367,9 @@ msgstr "Pas d’icône dans la zone de notification ; fermer le panneau quitte S
 msgid "No item in this view carries the chosen colour label."
 msgstr "Aucun extrait de cette vue n’a l’étiquette de couleur choisie."
 
+msgid "No item in this view matches what the Filter menu asks for."
+msgstr "Aucun extrait de cette vue ne correspond aux critères du menu Filtrer."
+
 msgid "No item is marked sensitive."
 msgstr "Aucun extrait n’est marqué comme sensible."
 
@@ -2378,9 +2393,6 @@ msgstr "Aucun résultat"
 
 msgid "No matches in all boards"
 msgstr "Aucun résultat dans tous les tableaux"
-
-msgid "No matches in {}"
-msgstr "Aucun résultat dans {}"
 
 msgid "No messages yet."
 msgstr "Aucun message pour le moment."
@@ -2456,6 +2468,9 @@ msgstr "Rien n’a cette étiquette"
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
 msgstr "Rien n’est conservé tant que vous ne répondez pas Oui, et vous pouvez le modifier à tout moment dans les Paramètres. Récent conserve le texte que vous copiez, uniquement sur cet ordinateur, pour les {} dernières copies ou les {} derniers jours, selon la première limite atteinte. Les mots de passe des gestionnaires de mots de passe et les extraits Sensibles ne sont jamais conservés."
+
+msgid "Nothing matches the filter"
+msgstr "Rien ne correspond au filtre"
 
 msgid "Nothing matches “{}”."
 msgstr "Aucun résultat pour « {} »."
@@ -2567,9 +2582,6 @@ msgstr "Ouvrir le sélecteur"
 
 msgid "Open Settings"
 msgstr "Ouvrir les paramètres"
-
-msgid "Open Snipdeck"
-msgstr "Ouvrir Snipdeck"
 
 msgid "Open Snipdeck Panel"
 msgstr "Ouvrir le panneau Snipdeck"
@@ -2715,9 +2727,6 @@ msgstr "Page précédente ou Page suivante"
 msgid "Panel"
 msgstr "Panneau"
 
-msgid "Panel closes when you click away"
-msgstr "Le Panneau se ferme quand vous cliquez ailleurs"
-
 msgid "Panel docked to the bottom edge"
 msgstr "Panneau ancré en bas"
 
@@ -2741,9 +2750,6 @@ msgstr "Menu du panneau"
 
 msgid "Panel opens"
 msgstr "Le Panneau s’ouvre"
-
-msgid "Panel stays open"
-msgstr "Le Panneau reste ouvert"
 
 msgid "Panel width"
 msgstr "Largeur du panneau"
@@ -2961,20 +2967,20 @@ msgstr "Épingler ou désépingler l’extrait"
 msgid "Pin selected item"
 msgstr "Épingler l’extrait sélectionné"
 
+msgid "Pin the items you use most to keep them one click away."
+msgstr "Épinglez les extraits que vous utilisez le plus pour les avoir à portée de clic."
+
 msgid "Pin the items you use most; they stay at the top of the Panel."
 msgstr "Épinglez les extraits que vous utilisez le plus ; ils restent en haut du panneau."
-
-msgid "Pin the snippets you use most to keep them one click away."
-msgstr "Épinglez les extraits que vous utilisez le plus pour les avoir à portée de clic."
 
 msgid "Pinned"
 msgstr "Épinglés"
 
+msgid "Pinned item. Press to paste."
+msgstr "Extrait épinglé. Appuyez pour coller."
+
 msgid "Pinned items"
 msgstr "Extraits épinglés"
-
-msgid "Pinned snippet. Press to paste."
-msgstr "Extrait épinglé. Appuyez pour coller."
 
 msgid "Placeholders"
 msgstr "Espaces réservés"
@@ -3102,8 +3108,10 @@ msgstr "Récents vidé"
 msgid "Recent entry actions"
 msgstr "Actions sur les entrées récentes"
 
-msgid "Recent holds {} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
-msgstr "Récent contient {} copies. Le désactiver les supprime, sauf si vous choisissez de les garder cachées ; elles réapparaissent si vous réactivez Récent."
+msgid "Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on."
+msgid_plural "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
+msgstr[0] "Récent contient {n} copie. Le désactiver la supprime, sauf si vous choisissez de la garder cachée ; elle réapparaît si vous réactivez Récent."
+msgstr[1] "Récent contient {n} copies. Le désactiver les supprime, sauf si vous choisissez de les garder cachées ; elles réapparaissent si vous réactivez Récent."
 
 msgid "Recent is locked"
 msgstr "Récents est verrouillé"
@@ -3714,7 +3722,7 @@ msgstr "Snipdeck enregistre une copie de votre bibliothèque une fois par jour e
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck reste dans la zone de notification pour que les raccourcis fonctionnent après la connexion."
 
-msgid "Snipdeck: search snippets"
+msgid "Snipdeck: search items"
 msgstr "Snipdeck : rechercher des extraits"
 
 msgid "Snippets"
@@ -3726,17 +3734,14 @@ msgstr "Certains fichiers ont été ignorés : ensemble, ils dépassent 64 Mo"
 msgid "Sort by"
 msgstr "Trier par"
 
-msgid "Sort by: Manual"
-msgstr "Trier par : Manuel"
+msgid "Sort by manual order"
+msgstr "Trier manuellement"
 
-msgid "Sort by: Most used"
-msgstr "Trier par : Les plus utilisés"
+msgid "Sort by most used"
+msgstr "Trier par les plus utilisés"
 
-msgid "Sort by: Recently used"
-msgstr "Trier par : Utilisés récemment"
-
-msgid "Sort by: {}"
-msgstr "Trier par : {}"
+msgid "Sort by recently used"
+msgstr "Trier par utilisés récemment"
 
 msgid "Sort items by"
 msgstr "Trier les extraits par"
@@ -3771,7 +3776,7 @@ msgstr "Démarrer sur {}"
 msgid "Start stack"
 msgstr "Démarrer la pile"
 
-msgid "Start typing in the Panel or Main to filter every list at once."
+msgid "Start typing in the Panel or the Main window to filter every list at once."
 msgstr "Commencez à taper dans le panneau ou la fenêtre principale pour filtrer toutes les listes à la fois."
 
 msgid "Start with Windows"
@@ -3846,13 +3851,13 @@ msgstr "Les onglets placent chaque liste du tableau sur une ligne sous l’en-t�
 msgid "Tag"
 msgstr "Étiquette"
 
-msgid "Tag a snippet to find it from any list. Manage tags in the Main window."
-msgstr "Ajoutez une étiquette à un extrait pour le retrouver depuis n'importe quelle liste. Gérez les étiquettes dans la fenêtre principale."
-
 msgid "Tag added to {} item"
 msgid_plural "Tag added to {} items"
 msgstr[0] "Étiquette ajoutée à {} extrait"
 msgstr[1] "Étiquette ajoutée à {} extraits"
+
+msgid "Tag an item to find it from any list. Manage tags in the Main window."
+msgstr "Ajoutez une étiquette à un extrait pour le retrouver depuis n'importe quelle liste. Gérez les étiquettes dans la fenêtre principale."
 
 msgid "Tag an item to see it here."
 msgstr "Étiquetez un extrait pour le voir ici."
@@ -4045,6 +4050,9 @@ msgstr "La clé ouvre les extraits chiffrés des exports enregistrés plus tôt.
 msgid "The last board cannot be deleted"
 msgstr "Le dernier tableau ne peut pas être supprimé"
 
+msgid "The last paste has not finished. Try again in a moment."
+msgstr "Le dernier collage n’est pas terminé. Réessayez dans un instant."
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "La bibliothèque n’a pas pu être déverrouillée ni modifiée. Rien n’a été modifié."
 
@@ -4089,7 +4097,7 @@ msgstr "Le raccourci de chacune s’affiche à côté."
 msgid "The taskbar is on that edge. Pick another edge, or move the taskbar."
 msgstr "La barre des tâches occupe ce bord. Choisissez un autre bord ou déplacez la barre des tâches."
 
-msgid "The text of another snippet"
+msgid "The text of another item"
 msgstr "Le texte d'un autre extrait"
 
 msgid "The text selected in the app you paste into"
@@ -4333,8 +4341,8 @@ msgstr "Type"
 msgid "Type a command"
 msgstr "Saisissez une commande"
 
-msgid "Type a short code, get an item"
-msgstr "Tapez un code court, obtenez un extrait"
+msgid "Type a trigger, get an item"
+msgstr "Tapez un déclencheur, obtenez un extrait"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "Tapez-le dans n’importe quelle application pour insérer l’extrait. Activez-le dans les Paramètres, sous Saisie."
@@ -4525,6 +4533,9 @@ msgstr "Hebdomadaire"
 msgid "Weekly and monthly copies are kept as well."
 msgstr "Les copies hebdomadaires et mensuelles sont aussi conservées."
 
+msgid "Weekly backup of {}, {}"
+msgstr "Sauvegarde hebdomadaire du {}, {}"
+
 msgid "Welcome to Snipdeck"
 msgstr "Bienvenue dans Snipdeck"
 
@@ -4681,7 +4692,7 @@ msgstr "Votre code PIN, visage ou empreinte Windows Hello a changé. Déverrouil
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "Votre bibliothèque actuelle est mise de côté, pas supprimée. Les extraits ajoutés après cette sauvegarde sont récupérés là où ils sont lisibles."
 
-msgid "Your first snippet"
+msgid "Your first item"
 msgstr "Votre premier extrait"
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
@@ -4690,8 +4701,8 @@ msgstr "Votre bibliothèque n’a pas pu être ouverte ; elle a été déplacée
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "Votre bibliothèque n’a pas pu être ouverte ; elle a été déplacée vers {} dans votre dossier de données Snipdeck. Il n’y a pas encore de sauvegarde à restaurer."
 
-msgid "Your library lives in one folder, %LOCALAPPDATA%\\Snipdeck: snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
-msgstr "Votre bibliothèque tient dans un seul dossier, %LOCALAPPDATA%\\Snipdeck : snipdeck.db (tableaux, listes, extraits, étiquettes et la Corbeille), blobs (images, fichiers et textes longs), settings.json, backups (autant que vous choisissez d’en garder) et logs."
+msgid "Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
+msgstr "Votre bibliothèque tient dans un seul dossier (par défaut %LOCALAPPDATA%\\Snipdeck, ou celui que vous avez choisi) : snipdeck.db (tableaux, listes, extraits, étiquettes et la Corbeille), blobs (images, fichiers et textes longs), settings.json, backups (autant que vous choisissez d’en garder) et logs."
 
 msgid "Your library locked after a while. The form for the sensitive template you were filling in was closed."
 msgstr "Votre bibliothèque s’est verrouillée au bout d’un moment. Le formulaire du modèle sensible que vous remplissiez a été fermé."
@@ -4942,13 +4953,11 @@ msgstr "raccourcis touches aide-mémoire combinaisons"
 msgid "https://example.com"
 msgstr "https://example.com"
 
-msgid "in the snippet {}: {}"
+msgid "in the item {}: {}"
 msgstr "dans l'extrait {} : {}"
 
-msgid "in {n} list"
-msgid_plural "in {n} lists"
-msgstr[0] "dans {n} liste"
-msgstr[1] "dans {n} listes"
+msgid "items can be nested {} deep and used {} times in one template"
+msgstr "les extraits peuvent être imbriqués sur {} niveaux et utilisés {} fois dans un modèle"
 
 msgid "keep open pin always on top stay hide blur"
 msgstr "garder ouvert épingler toujours au premier plan rester masquer focus"
@@ -4974,7 +4983,7 @@ msgstr "créer nouveau dossier ensemble section rassembler"
 msgid "min"
 msgstr "min"
 
-msgid "more than one snippet is titled {}; rename one"
+msgid "more than one item is titled {}; rename one"
 msgstr "plusieurs extraits portent le titre {} ; renommez-en un"
 
 msgid "move"
@@ -4998,16 +5007,11 @@ msgstr "imbriquer dans sous enfant sous-groupe retrait parent déplacer sortir n
 msgid "never paste excluded apps"
 msgstr "ne jamais coller programmes exclus"
 
-msgid "no snippet is titled {}"
+msgid "no item is titled {}"
 msgstr "aucun extrait ne s'intitule {}"
 
 msgid "notepad.exe"
 msgstr "notepad.exe"
-
-msgid "on {n} board."
-msgid_plural "on {n} boards."
-msgstr[0] "sur {n} tableau."
-msgstr[1] "sur {n} tableaux."
 
 msgid "one of d, w, mo, y, h, min"
 msgstr "l’une de d, w, mo, y, h, min"
@@ -5099,9 +5103,6 @@ msgstr "snake_case"
 msgid "snip snipping capture screen picture image"
 msgstr "capture découpe écran image copie d'écran"
 
-msgid "snippets can be nested {} deep and used {} times in one template"
-msgstr "les extraits peuvent être imbriqués sur {} niveaux et utilisés {} fois dans un modèle"
-
 msgid "stack queue sequence following paste"
 msgstr "pile file séquence suivant coller"
 
@@ -5126,7 +5127,7 @@ msgstr "l’invite a besoin d’un nom, p. ex. {}"
 msgid "to insert"
 msgstr "pour insérer"
 
-msgid "trigger triggers text expansion autocomplete shortcode"
+msgid "trigger triggers text expansion autocomplete shortcode abbreviation"
 msgstr "déclencheur expansion de texte saisie semi-automatique abréviation"
 
 msgid "tutorial intro onboarding basics learn"
@@ -5168,30 +5169,40 @@ msgstr "affichage mode disposition liste dense lignes hauteur espacement bascule
 msgid "window geometry default restore move resize cut off"
 msgstr "fenêtre géométrie défaut restaurer déplacer taille coupé"
 
+msgid "{n} board is in use."
+msgid_plural "{n} boards are in use."
+msgstr[0] "{n} tableau est utilisé."
+msgstr[1] "{n} tableaux sont utilisés."
+
+msgid "{n} check needs a look."
+msgid_plural "{n} checks need a look."
+msgstr[0] "{n} vérification demande votre attention."
+msgstr[1] "{n} vérifications demandent votre attention."
+
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} extrait"
 msgstr[1] "{n} extraits"
 
-msgid "{n} item will be added"
-msgid_plural "{n} items will be added"
-msgstr[0] "{n} extrait sera ajouté"
-msgstr[1] "{n} extraits seront ajoutés"
+msgid "{n} item will be added."
+msgid_plural "{n} items will be added."
+msgstr[0] "{n} extrait sera ajouté."
+msgstr[1] "{n} extraits seront ajoutés."
 
 msgid "{n} list"
 msgid_plural "{n} lists"
 msgstr[0] "{n} liste"
 msgstr[1] "{n} listes"
 
+msgid "{n} list is affected."
+msgid_plural "{n} lists are affected."
+msgstr[0] "{n} liste est concernée."
+msgstr[1] "{n} listes sont concernées."
+
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] "{n} résultat"
 msgstr[1] "{n} résultats"
-
-msgid "{n} match in {}"
-msgid_plural "{n} matches in {}"
-msgstr[0] "{n} résultat dans {}"
-msgstr[1] "{n} résultats dans {}"
 
 msgid "{n} time"
 msgid_plural "{n} times"
@@ -5220,9 +5231,6 @@ msgstr[1] "{} déjà dans votre bibliothèque, ignorés"
 
 msgid "{} and {} more"
 msgstr "{} et {} de plus"
-
-msgid "{} backup of {}, {}"
-msgstr "Sauvegarde {} du {}, {}"
 
 msgid "{} byte"
 msgid_plural "{} bytes"
@@ -5366,9 +5374,6 @@ msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] "{} nouveau tableau sera créé"
 msgstr[1] "{} nouveaux tableaux seront créés"
-
-msgid "{} of the checks need a look."
-msgstr "{} des vérifications demandent votre attention."
 
 msgid "{} of {} characters"
 msgstr "{} sur {} caractères"
@@ -5543,6 +5548,34 @@ msgstr "“y” pour les années"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, pas un nom de couleur exact. Rien n’a été copié. Cliquez sur la ligne Nom pour passer à {}."
+
+msgctxt "key"
+msgid "Down"
+msgstr "Bas"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Esc"
+msgstr "Esc"
+
+msgctxt "key"
+msgid "Left"
+msgstr "Gauche"
+
+msgctxt "key"
+msgid "Right"
+msgstr "Droite"
+
+msgctxt "key"
+msgid "Space"
+msgstr "Espace"
+
+msgctxt "key"
+msgid "Up"
+msgstr "Haut"
 
 msgctxt "shortcut row"
 msgid "Hello"

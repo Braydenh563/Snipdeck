@@ -976,8 +976,63 @@ pub fn archive_checks() -> usize {
     ARCHIVE_CHECKS.with(Cell::get)
 }
 
-fn note_archive_check() {
-    ARCHIVE_CHECKS.with(|c| c.set(c.get() + 1));
+/// What a scan of the backup folder found (built on a worker).
+struct BackupScan {
+    found: Vec<BackupFile>,
+    kinds: Vec<Option<backup::Kind>>,
+    last: Option<(BackupFile, usize)>,
+    checked: Vec<(BackupFile, Option<usize>)>,
+    /// How many archives were opened (the test counter's step).
+    opened: usize,
+}
+
+/// Lists `folder` (`listed` is false without a data folder: nothing is listed) and finds the
+/// newest file that opens. Each file is opened once: `checked` holds the ones read before.
+fn scan_backups(
+    folder: &std::path::Path,
+    listed: bool,
+    library: Option<&str>,
+    mut checked: Vec<(BackupFile, Option<usize>)>,
+    keep: usize,
+    today: jiff::civil::Date,
+) -> BackupScan {
+    let found = if listed {
+        // Another library's backups in a shared folder are not this library's to list.
+        let mut all = backup::list_backups(folder).unwrap_or_default();
+        all.retain(|f| !f.is_foreign_to(library));
+        all
+    } else {
+        Vec::new()
+    };
+    // The newest file that opens: its size and item count are the "last backup" line's, and a
+    // cut-off newest file never stands for a good one.
+    let mut last = None;
+    let mut opened = 0;
+    for file in &found {
+        let items = if let Some((_, items)) = checked.iter().find(|(f, _)| f == file) {
+            *items
+        } else {
+            opened += 1;
+            let items =
+                snipdeck_portable::check_archive_path(&file.path, snipdeck_portable::Depth::Counts)
+                    .ok()
+                    .map(|s| s.items);
+            checked.push((file.clone(), items));
+            items
+        };
+        if let Some(items) = items {
+            last = Some((file.clone(), items));
+            break;
+        }
+    }
+    checked.retain(|(f, _)| found.contains(f));
+    BackupScan {
+        kinds: backup::kinds(&found, keep, today),
+        found,
+        last,
+        checked,
+        opened,
+    }
 }
 
 /// What the page remembers between redraws: the reasons things were refused, and the backups on disk.
@@ -1290,9 +1345,12 @@ where
                 kind: kind_code(state.backup_kinds.get(i).copied().flatten()),
             })
             .collect(),
+        // Date, size and count all come from the newest file that opens (recent 8).
         last_backup: state
-            .backups
-            .first()
+            .last_backup
+            .as_ref()
+            .map(|(b, _)| b)
+            .or_else(|| state.backups.first())
             .map(|b| b.date.to_string())
             .unwrap_or_default(),
         last_backup_size: state
@@ -1330,6 +1388,8 @@ struct SettingsCore<C: Clipboard, K, T> {
     data_dir: Option<PathBuf>,
     host: Rc<dyn SettingsHost>,
     state: RefCell<PageState>,
+    /// The latest backup scan started; an older one's answer is dropped.
+    scan_ticket: Cell<u64>,
     /// What the window shows now.
     shown: RefCell<Option<PageView>>,
     /// Redraws this window (registered with `binding::register_redraw`).
@@ -1449,41 +1509,13 @@ where
             .unwrap_or_default()
     }
 
-    fn refresh_backups(&self) {
+    /// Lists the backup folder and opens the newest backup on a worker (the folder may be on a
+    /// share that is slow or offline), then updates the page. A newer call supersedes an older
+    /// one that is still running.
+    fn refresh_backups(self: &Rc<Self>) {
         let folder = self.backup_folder();
-        let found = if self.data_dir.is_some() {
-            // Another library's backups in a shared folder are not this library's to list.
-            let id = self.controller.borrow().library_id();
-            let mut all = backup::list_backups(&folder).unwrap_or_default();
-            all.retain(|f| !f.is_foreign_to(id.as_deref()));
-            all
-        } else {
-            Vec::new()
-        };
-        // The newest file that opens: its size and item count are the "last backup" line's, and
-        // a cut-off newest file never stands for a good one. Each file is opened once.
-        let mut checked = std::mem::take(&mut self.state.borrow_mut().checked);
-        let mut last = None;
-        for file in &found {
-            let items = if let Some((_, items)) = checked.iter().find(|(f, _)| f == file) {
-                *items
-            } else {
-                note_archive_check();
-                let items = snipdeck_portable::check_archive_path(
-                    &file.path,
-                    snipdeck_portable::Depth::Counts,
-                )
-                .ok()
-                .map(|s| s.items);
-                checked.push((file.clone(), items));
-                items
-            };
-            if let Some(items) = items {
-                last = Some((file.clone(), items));
-                break;
-            }
-        }
-        checked.retain(|(f, _)| found.contains(f));
+        let listed = self.data_dir.is_some();
+        let library = self.controller.borrow().library_id();
         let (keep, today) = {
             let ctl = self.controller.borrow();
             (
@@ -1491,11 +1523,28 @@ where
                 ctl.today(),
             )
         };
-        let mut state = self.state.borrow_mut();
-        state.backup_kinds = backup::kinds(&found, keep, today);
-        state.backups = found;
-        state.last_backup = last;
-        state.checked = checked;
+        let checked = std::mem::take(&mut self.state.borrow_mut().checked);
+        let ticket = self.scan_ticket.get() + 1;
+        self.scan_ticket.set(ticket);
+        let this = Rc::clone(self);
+        crate::ui_thread::off_ui(
+            move || scan_backups(&folder, listed, library.as_deref(), checked, keep, today),
+            move |scan| {
+                // A newer scan took the cache, or has already answered.
+                if this.scan_ticket.get() != ticket {
+                    return;
+                }
+                ARCHIVE_CHECKS.with(|c| c.set(c.get() + scan.opened));
+                {
+                    let mut state = this.state.borrow_mut();
+                    state.backup_kinds = scan.kinds;
+                    state.backups = scan.found;
+                    state.last_backup = scan.last;
+                    state.checked = scan.checked;
+                }
+                redraw_all();
+            },
+        );
     }
 
     /// A toast tick: draws only if the toast differs from the one the window shows.
@@ -2233,6 +2282,7 @@ where
                 data_dir,
                 host,
                 state: RefCell::new(PageState::default()),
+                scan_ticket: Cell::new(0),
                 shown: RefCell::new(None),
                 toast_redraw: Rc::new(move || {
                     if let Some(core) = toast_weak.upgrade() {
@@ -2519,6 +2569,9 @@ where
         }
         wire!(on_toast_dismissed, |core| core
             .act(Controller::toast_dismiss));
+        wire!(on_toast_undo, |core| core.act(Controller::toast_action));
+        wire!(on_toast_hover_changed, |core, on| core
+            .act(|ctl| ctl.toast_hover(on)));
         wire!(on_master_unlock_requested, |core| core
             .act(Controller::request_unlock));
         window.on_master_strength(|password| crate::master_password::strength(&password).level());
@@ -2885,9 +2938,11 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
                 ToastPhase::Hold => ui::ToastPhase::Hold,
                 ToastPhase::Exit => ui::ToastPhase::Exit,
             });
+            window.set_toast_undo_label(wording::toast_button_text(window, toast).into());
             window.set_toast_text(wording::toast_text(window, &toast.message).into());
         } else {
             window.set_toast_text(SharedString::new());
+            window.set_toast_undo_label(SharedString::new());
             window.set_toast_phase(ui::ToastPhase::Exit);
         }
     }

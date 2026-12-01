@@ -739,6 +739,8 @@ where
             .borrow_mut()
             .set_group_name(&window.invoke_group_default_name());
         Self::refresh_words(&mut self.controller.borrow_mut(), &window);
+        // The width floor follows the text size: the frame limits hold it (panel 8).
+        crate::frame::set_panel_floor(window.get_floor_width());
         // Placements decided by another window (Settings docking the Panel, the dock being
         // switched off) are carried out here, where the Panel's window is.
         let pending = self.controller.borrow_mut().take_pending();

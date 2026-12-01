@@ -47,3 +47,9 @@
 - done: data 5 (rebuild uses `backup::newest_readable`), data 7 (restore matches boards/lists/items by archive id first; `origin` on plan structs), data 8 (Help Library check warns at 80 000 items; English sentence, code 26), library 4 (trash row `trash-note` kind, Slint words it), extras 10 (store counts skipped trigger rows, app logs via `warn!`; the 3 app sites were already `warn!`), bindings 10 (stepper `single-steps` for Daily backups), bindings 11 (comments, search cleared on fresh open; Privacy text path NOT done: needs 6 translations), final2 #6 (preview_of for revealed text), #7 (`paste_create`, `read_inline`, `submit_fill` are `#[cfg(test)]`), #8 (docs), #9 (checked_sub)
 - final2 #2 and the high-contrast half of #3 were already fixed in the code (ring and outline). Still open: #1 (symbols strip gap), #3 Cards tile cursor, #4 (Recent/Picker cursor look: needs a design decision), #5 (Recent scroll/cursor on new copy)
 - not done: bindings 3, 6, 7; bindings 8, extras 6, i18n reorder-tolerant check (translation round)
+
+## audit3-data-4 (off claude/audit3-data-3)
+- done: bindings 3 (Settings/Help toast Undo button + hover pause; no Edit button there: no editor window to open), bindings 6 (backup list + newest-backup check on a worker via `ui_thread::off_ui`, inline in tests), bindings 11 (Privacy text names default or chosen folder), bindings 8 + extras 6 (plural forms, whole sentences), i18n check allows numbered placeholders to reorder, final2 #3 Cards tile cursor (accent border; golden panel-cards-light NOT blessed, crop in .claude/audit/audit3-data-4/)
+- already fixed in code: final2 #1 (strip loops over `groups`), #2, #3 high-contrast half
+- design call, not built: final2 #4
+- Windows-only, unverified: extras 12, platform 4-7

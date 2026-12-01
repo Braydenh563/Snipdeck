@@ -18,7 +18,9 @@ use slint::{
     ComponentHandle, LogicalPosition, Model, ModelRc, SharedString, VecModel,
     platform::{Key, WindowEvent},
 };
-use snipdeck_ui::{Fonts, MainSection, MainView, MainWindow, PaletteRow, SystemLook, selection};
+use snipdeck_ui::{
+    FilterChipEntry, Fonts, MainSection, MainView, MainWindow, PaletteRow, SystemLook, selection,
+};
 
 #[path = "support/mod.rs"]
 mod support;
@@ -557,6 +559,55 @@ ui_tests! {
         settle();
         let t = find(&ui, "Hello there", AccessibleRole::Text);
         assert_eq!(t.accessible_label().as_deref(), Some("Hello there"));
+    }
+
+    // recent 5: Tab and Shift+Tab cycle inside the open viewer; Esc still closes it after many presses.
+    fn tab_stays_inside_the_open_viewer() {
+        let (ui, log) = start();
+        let open = snipdeck_ui::ViewerData {
+            open: true,
+            title: "Out of office".into(),
+            text: "Hello".into(),
+            ..snipdeck_ui::ViewerData::default()
+        };
+        ui.set_viewer(open);
+        settle();
+        for _ in 0..12 {
+            press_key(&ui, Key::Tab);
+        }
+        take(&log);
+        press_key(&ui, Key::Escape);
+        assert_eq!(take(&log), ["viewer-closed"], "the focus never left the viewer");
+        for _ in 0..12 {
+            shift(&ui, Key::Tab);
+        }
+        take(&log);
+        press_key(&ui, Key::Escape);
+        assert_eq!(take(&log), ["viewer-closed"], "nor going back");
+    }
+
+    // recent 12: with Wrap off, Left and Right scroll a long line sideways; Home goes back to its start.
+    fn the_viewer_scrolls_sideways_from_the_keyboard() {
+        let (ui, _log) = start();
+        let long = "wide ".repeat(200);
+        let open = snipdeck_ui::ViewerData {
+            open: true,
+            title: "Out of office".into(),
+            text: long.trim_end().into(),
+            ..snipdeck_ui::ViewerData::default()
+        };
+        ui.set_viewer(open);
+        settle();
+        find(&ui, "Wrap", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        let x = |ui: &MainWindow| find(ui, long.trim_end(), AccessibleRole::Text).absolute_position().x;
+        let start_x = x(&ui);
+        press_key(&ui, Key::RightArrow);
+        assert!(x(&ui) < start_x - 1.0, "Right moves the line left: {} -> {}", start_x, x(&ui));
+        press_key(&ui, Key::LeftArrow);
+        assert!((x(&ui) - start_x).abs() < 0.5, "Left moves it back");
+        press_key(&ui, Key::LeftArrow);
+        assert!((x(&ui) - start_x).abs() < 0.5, "never past the start");
     }
 
     fn holding_space_on_a_sensitive_item_reveals_it_until_release() {
@@ -1538,13 +1589,13 @@ ui_tests! {
         fixture::set_rows(&ui, fixture::search_rows());
         ui.set_query("re".into());
         settle();
-        assert!(status(&ui).contains(&"4 matches in Work".to_string()), "{:?}", status(&ui));
+        assert!(status(&ui).contains(&"4 matches in all boards".to_string()), "{:?}", status(&ui));
         fixture::set_rows(&ui, fixture::search_rows().into_iter().take(1).collect());
         settle();
-        assert!(status(&ui).contains(&"1 match in Work".to_string()), "{:?}", status(&ui));
+        assert!(status(&ui).contains(&"1 match in all boards".to_string()), "{:?}", status(&ui));
         fixture::set_rows(&ui, Vec::new());
         settle();
-        assert!(status(&ui).contains(&"No matches in Work".to_string()), "{:?}", status(&ui));
+        assert!(status(&ui).contains(&"No matches in all boards".to_string()), "{:?}", status(&ui));
         ui.set_query("".into());
         fixture::set_rows(&ui, fixture::sample_rows());
         settle();
@@ -2215,9 +2266,14 @@ ui_tests! {
 
     // MAIN-56 (WCAG 2.4.3): Esc in a menu gives the focus back to the button that opened it. Enter on the focused
     // button opens the menu again; on the list (where the focus used to go) Enter would use the item instead.
+    // Audit 3 main 9: the Filter and Sort menus do the same.
     fn esc_in_the_view_and_help_menus_returns_the_focus_to_their_button() {
         let (ui, log) = start();
-        for label in ["View", "Help"] {
+        ui.set_section(MainSection::List);
+        ui.set_section_index(0);
+        ui.set_sortable(true);
+        settle();
+        for label in ["View", "Help", "Filter the items", "Sort by"] {
             find(&ui, label, AccessibleRole::Button).invoke_accessible_default_action();
             settle();
             assert!(ui.get_menu_open(), "the {label} menu is open");
@@ -2531,6 +2587,19 @@ ui_tests! {
     }
 
     // MAIN-15: Home and End jump to the narrowest and the widest, a double click resets the default.
+    // recent 6: with "Single click uses it", a double-click is two clicks, not two uses and a third.
+    fn a_double_click_in_single_click_mode_does_not_add_a_third_use() {
+        let (ui, log) = start();
+        ui.set_click_uses(true);
+        settle();
+        let at = centre_of(&row_titled(&ui, "Out of office"));
+        take(&log);
+        press_at_centre(&ui, at);
+        press_at_centre(&ui, at);
+        let uses = take(&log).iter().filter(|l| l.starts_with("action:Use:")).count();
+        assert!(uses <= 2, "one use per click at most, found {uses}");
+    }
+
     fn splitter_home_end_and_double_click() {
         let (ui, _log) = start();
         let splitter = find(&ui, "Sidebar width", AccessibleRole::Slider);
@@ -2743,25 +2812,90 @@ ui_tests! {
 
     fn the_sort_menu_names_the_order_and_reports_the_choice() {
         let (ui, log) = start();
-        assert!(missing(&ui, "Sort by: Manual", AccessibleRole::Button), "only where the host says the view sorts");
+        assert!(missing(&ui, "Sort by", AccessibleRole::Button), "only where the host says the view sorts");
         ui.set_section(MainSection::List);
         ui.set_section_index(0);
         ui.set_sortable(true);
         settle();
-        let button = find(&ui, "Sort by: Manual", AccessibleRole::Button);
+        // The control is named "Sort by" (DESIGN.md Names); its value is the order in use.
+        let button = find(&ui, "Sort by", AccessibleRole::Button);
         assert!(button.size().height >= MIN_HIT);
+        assert_eq!(button.accessible_value().as_deref(), Some("Manual"));
         ui.set_list_sort(4);
         settle();
-        let _ = find(&ui, "Sort by: Most used", AccessibleRole::Button);
+        assert_eq!(find(&ui, "Sort by", AccessibleRole::Button).accessible_value().as_deref(), Some("Most used"));
         ui.set_list_sort(0);
         settle();
         take(&log);
-        find(&ui, "Sort by: Manual", AccessibleRole::Button).invoke_accessible_default_action();
+        find(&ui, "Sort by", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         let _ = find(&ui, "Sort by", AccessibleRole::List);
         press_key(&ui, Key::DownArrow);
         press_key(&ui, Key::Return);
         assert_eq!(take(&log), ["sort:1:false"]);
+    }
+
+    // main 7: in the rail, the cursor row stays on screen after End on a short window with many lists.
+    fn the_rail_keeps_the_keyboard_cursor_row_in_view() {
+        let (ui, _log) = start();
+        let mut lists = fixture::lists();
+        for i in 0..16 {
+            let mut more = lists[0].clone();
+            more.label = format!("More {i}").into();
+            lists.push(more);
+        }
+        ui.set_lists(Rc::new(slint::VecModel::from(lists)).into());
+        ui.set_sidebar_collapsed(true);
+        ui.window().set_size(slint::LogicalSize::new(1040.0, 420.0));
+        settle();
+        for _ in 0..16 {
+            if ui.get_sidebar_focused() {
+                break;
+            }
+            press_key(&ui, Key::Backtab);
+        }
+        assert!(ui.get_sidebar_focused(), "Shift+Tab reaches the rail");
+        press_key(&ui, Key::End);
+        settle();
+        // End puts the cursor on the last tag; the rail's two heading rows are a control high each.
+        let last = ElementHandle::find_by_accessible_label(&ui, "sql")
+            .find(|e| e.absolute_position().x < 120.0)
+            .expect("the last tag row in the rail");
+        let settings = ElementHandle::find_by_accessible_label(&ui, "Settings")
+            .find(|e| e.absolute_position().x < 120.0)
+            .expect("the rail's Settings button");
+        let bottom = last.absolute_position().y + last.size().height;
+        let floor = settings.absolute_position().y;
+        assert!(bottom <= floor + 0.5, "the cursor row ends at {bottom}, under the rail's foot at {floor}");
+        assert!(last.absolute_position().y >= 0.0);
+    }
+
+    // Audit 3 main 9: the Menu key on a sidebar list opens its menu at that row, not at a fixed spot.
+    fn the_menu_key_opens_the_sidebar_menu_at_the_cursor_row() {
+        let (ui, _log) = start();
+        for _ in 0..18 {
+            if ui.get_sidebar_focused() {
+                break;
+            }
+            press_key(&ui, Key::Backtab);
+        }
+        assert!(ui.get_sidebar_focused(), "Shift+Tab reaches the sidebar");
+        press_key(&ui, Key::Home);
+        for _ in 0..5 {
+            press_key(&ui, Key::DownArrow);
+        }
+        settle();
+        let name = fixture::lists()[1].label.to_string();
+        let row = ElementHandle::find_by_accessible_label(&ui, &name)
+            .find(|e| e.absolute_position().x < 300.0)
+            .expect("the second list's sidebar row");
+        let row_top = row.absolute_position().y;
+        let row_bottom = row_top + row.size().height;
+        press_key(&ui, Key::Menu);
+        assert!(ui.get_menu_open(), "the Menu key opens the list's menu");
+        let menu = ElementHandle::find_by_accessible_label(&ui, "Actions").next().expect("the sidebar menu");
+        let y = menu.absolute_position().y;
+        assert!(y >= row_top - 48.0 && y <= row_bottom + 8.0, "the menu starts at {y}, the cursor row spans {row_top}..{row_bottom}");
     }
 
     fn the_sidebar_rail_has_a_settings_button_when_collapsed() {
@@ -3387,6 +3521,28 @@ ui_tests! {
         assert!(chooser > 0, "Right arrow opens the Save to… chooser");
     }
 
+    // Audit 3 main 9: the Menu key opens the Recent menu at the cursor row, as the item list does, not at a
+    // fixed spot under the toolbar.
+    fn the_menu_key_opens_the_recent_menu_at_the_cursor_row() {
+        let (ui, _log) = start();
+        let entry = |id: i32| snipdeck_ui::RecentRow { id, preview: format!("row {id}").into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() };
+        ui.set_recent_on(true);
+        ui.set_recent_rows(ModelRc::new(VecModel::from((1..=6).map(entry).collect::<Vec<_>>())));
+        ui.set_section(MainSection::Recent);
+        ui.invoke_focus_items();
+        settle();
+        for _ in 0..4 {
+            press_key(&ui, Key::DownArrow);
+        }
+        settle();
+        let row = ElementHandle::find_by_accessible_label(&ui, "row 5").next().expect("the fifth row");
+        let row_top = row.absolute_position().y;
+        let row_bottom = row_top + row.size().height;
+        press_key(&ui, Key::Menu);
+        let y = find(&ui, "Recent entry actions", AccessibleRole::List).absolute_position().y;
+        assert!(y >= row_top - 1.0 && y <= row_bottom + 40.0, "the menu top {y} sits at the cursor row {row_top}..{row_bottom}");
+    }
+
     fn the_recent_rows_stop_short_of_the_scrollbar() {
         let (ui, _log) = start();
         let entry = |id: i32| snipdeck_ui::RecentRow { id, preview: format!("row {id}").into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() };
@@ -3811,5 +3967,24 @@ ui_tests! {
         ui.on_label_filter_requested(move |i| sink.borrow_mut().push(i));
         find_top(&ui, "Clear filter", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(*cleared.borrow(), [-1], "Clear filter drops the label filter");
+    }
+
+    fn an_empty_list_hidden_by_the_filter_menu_says_so_and_clears_it() {
+        let (ui, log) = start();
+        fixture::set_rows(&ui, Vec::new());
+        ui.set_filter_chips(Rc::new(slint::VecModel::from(vec![FilterChipEntry {
+            kind: 0,
+            name: "Pictures".into(),
+        }]))
+        .into());
+        settle();
+        assert!(missing(&ui, "This list is empty", AccessibleRole::Text));
+        assert!(!all(&ui, "Nothing matches the filter", AccessibleRole::Text).is_empty());
+        take(&log);
+        let cleared = Rc::new(RefCell::new(0));
+        let sink = cleared.clone();
+        ui.on_filter_cleared(move || *sink.borrow_mut() += 1);
+        find_top(&ui, "Clear filter", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(*cleared.borrow(), 1, "the empty state's Clear filter clears the Filter menu");
     }
 }
