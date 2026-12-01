@@ -80,20 +80,20 @@ component Feature inherits HorizontalLayout {
 }
 
 // One of the two picture cards of the Panel step: a miniature screen showing where the panel sits, its name and a
-// sentence. One tab stop; Space or Enter chooses; the check and the thick border say "chosen" without colour.
+// sentence. It is a radio button of `PanelChoices`, which owns the focus; the check and the thick border say "chosen"
+// without colour.
 component PanelChoice inherits Rectangle {
     in property <string> label;
     in property <string> hint;
     // True draws the panel fixed against the right edge; false draws it loose, away from the edge.
     in property <bool> docked;
     in property <bool> selected;
+    // The group has the keyboard focus and this card is its current one: the ring.
+    in property <bool> focused;
     callback chosen();
-
-    property <bool> focused: scope.has-focus;
 
     horizontal-stretch: 1;
     min-width: 0px;
-    forward-focus: scope;
     border-radius: Radius.lg;
     border-width: root.selected ? 2px : 1px;
     border-color: root.selected ? Theme.text-primary : Theme.border-strong;
@@ -179,12 +179,64 @@ component PanelChoice inherits Rectangle {
     touch := TouchArea {
         clicked => { root.chosen(); }
     }
+}
+
+// The two cards as one radio group, like `Segmented`: one tab stop, Left / Up and Right / Down / Home / End move and
+// choose at once, and the screen reader's focus is the current card. `current` is 0 (floating), 1 (docked right) or -1
+// (another edge, chosen in Settings: neither card is checked and the ring starts on the first).
+component PanelChoices inherits Rectangle {
+    in property <int> current;
+    callback chosen(index: int);
+
+    function move(to: int) {
+        if (to >= 0 && to <= 1 && to != root.current) {
+            root.chosen(to);
+        }
+    }
+
+    height: cards.preferred-height;
+    forward-focus: scope;
+    accessible-role: radio-group;
+    accessible-label: @tr("Where the panel sits");
+    accessible-delegate-focus: max(root.current, 0);
+
+    cards := HorizontalLayout {
+        spacing: Space.s3;
+        PanelChoice {
+            label: @tr("Floating");
+            hint: @tr("A small window you can drag anywhere.");
+            docked: false;
+            selected: root.current == 0;
+            focused: scope.has-focus && max(root.current, 0) == 0;
+            chosen => { root.chosen(0); }
+        }
+        PanelChoice {
+            label: @tr("Docked to the right");
+            hint: @tr("At the right edge of the screen. It tucks into a thin tab and slides out when the pointer comes to it.");
+            docked: true;
+            selected: root.current == 1;
+            focused: scope.has-focus && root.current == 1;
+            chosen => { root.chosen(1); }
+        }
+    }
 
     scope := FocusScope {
         focus-on-click: false;
         key-pressed(event) => {
-            if (event.text == " " || event.text == "\n") {
-                root.chosen();
+            if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
+                root.move(root.current + 1);
+                return accept;
+            }
+            if (event.text == Key.LeftArrow || event.text == Key.UpArrow || event.text == Key.Home) {
+                root.move(root.current < 0 ? 0 : root.current - 1);
+                return accept;
+            }
+            if (event.text == Key.End) {
+                root.move(1);
+                return accept;
+            }
+            if ((event.text == " " || event.text == "\n") && root.current < 0) {
+                root.chosen(0);
                 return accept;
             }
             return reject;
@@ -399,22 +451,9 @@ export component OnboardingWindow inherits Window {
                             wrap: word-wrap;
                             accessible-role: none;
                         }
-                        HorizontalLayout {
-                            spacing: Space.s3;
-                            PanelChoice {
-                                label: @tr("Floating");
-                                hint: @tr("A small window you can drag anywhere.");
-                                docked: false;
-                                selected: root.dock-edge-index == 0;
-                                chosen => { root.dock-edge-chosen(0); }
-                            }
-                            PanelChoice {
-                                label: @tr("Docked to the right");
-                                hint: @tr("At the right edge of the screen. It tucks into a thin tab and slides out when the pointer comes to it.");
-                                docked: true;
-                                selected: root.dock-edge-index == 2;
-                                chosen => { root.dock-edge-chosen(2); }
-                            }
+                        PanelChoices {
+                            current: root.dock-edge-index == 0 ? 0 : root.dock-edge-index == 2 ? 1 : -1;
+                            chosen(i) => { root.dock-edge-chosen(i == 0 ? 0 : 2); }
                         }
                     }
 

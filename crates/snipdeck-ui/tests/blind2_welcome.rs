@@ -119,3 +119,69 @@ fn skip_is_still_drawn_at_the_left_edge_of_the_footer() {
         );
     });
 }
+
+/// Blind test 2, M10: the tour's choices behaved three ways (a group with one stop and arrows; two separate stops that
+/// ignored the arrows). Each is one radio group: Tab enters and leaves it once, the arrows move and choose, and each
+/// choice is a radio button that says whether it is checked.
+fn walk_back_to_the_group(ui: &OnboardingWindow, name: &str) {
+    for _ in 0..4 {
+        if focus_name(ui) == ("RadioGroup".to_string(), name.to_string()) {
+            return;
+        }
+        tab(ui, Key::Backtab);
+    }
+    panic!("no radio group {name:?}: focus is {:?}", focus_name(ui));
+}
+
+#[test]
+fn the_panel_step_is_one_radio_group_with_one_stop_and_arrows() {
+    on_ui_thread(|| {
+        let ui = open(2);
+        let log = std::rc::Rc::new(std::cell::RefCell::new(Vec::<i32>::new()));
+        let (l, w) = (log.clone(), ui.as_weak());
+        ui.on_dock_edge_chosen(move |i| {
+            l.borrow_mut().push(i);
+            w.upgrade().expect("window").set_dock_edge_index(i);
+        });
+        walk_back_to_the_group(&ui, "Where the panel sits");
+        // The two choices are not stops of their own: one Tab leaves the group, one Shift+Tab comes back.
+        tab(&ui, Key::Tab);
+        assert_eq!(focus_name(&ui), button("Back"), "Tab leaves the group once");
+        tab(&ui, Key::Backtab);
+        assert_eq!(
+            focus_name(&ui),
+            ("RadioGroup".to_string(), "Where the panel sits".to_string())
+        );
+        tab(&ui, Key::RightArrow);
+        assert_eq!(
+            *log.borrow(),
+            [2],
+            "Right moves to Docked to the right and chooses it"
+        );
+        let docked = ElementHandle::find_by_accessible_label(&ui, "Docked to the right")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::RadioButton))
+            .expect("docked radio");
+        let floating = ElementHandle::find_by_accessible_label(&ui, "Floating")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::RadioButton))
+            .expect("floating radio");
+        assert_eq!(docked.accessible_checked(), Some(true));
+        assert_eq!(floating.accessible_checked(), Some(false));
+        tab(&ui, Key::RightArrow);
+        assert_eq!(*log.borrow(), [2], "Right on the last choice stays");
+        tab(&ui, Key::LeftArrow);
+        assert_eq!(*log.borrow(), [2, 0], "Left goes back to Floating");
+        assert_eq!(floating.accessible_checked(), Some(true));
+    });
+}
+
+#[test]
+fn the_history_choice_is_the_same_kind_of_group() {
+    on_ui_thread(|| {
+        let ui = open(0);
+        walk_back_to_the_group(&ui, "Also keep what I copy?");
+        let yes = ElementHandle::find_by_accessible_label(&ui, "Yes")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::RadioButton))
+            .expect("yes radio");
+        assert_eq!(yes.accessible_checkable(), Some(true));
+    });
+}
