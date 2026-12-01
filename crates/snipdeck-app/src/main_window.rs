@@ -223,6 +223,9 @@ pub struct SideList {
     pub icon: Option<ListIcon>,
     /// How many items it holds.
     pub count: usize,
+    /// The list that keeps this list's items when it is deleted without them (the first other
+    /// list of its board), or `None` when it is the board's only list and a new one takes them.
+    pub kept_by: Option<String>,
 }
 
 /// What the Detail pane shows for the item at the cursor (SPEC 5.3).
@@ -333,6 +336,8 @@ pub enum NameError {
     ControlChar,
     /// Another board already has the name.
     Taken,
+    /// Another list of the same board already has the name.
+    ListTaken,
 }
 
 impl NameError {
@@ -875,6 +880,12 @@ impl MainModel {
                 accent: l.accent,
                 icon: l.icon,
                 count: self.list_counts.get(&l.id).copied().unwrap_or(0),
+                kept_by: self
+                    .board_lists
+                    .iter()
+                    .find(|(_, lists)| lists.iter().any(|o| o.id == l.id))
+                    .and_then(|(_, lists)| lists.iter().find(|o| o.id != l.id))
+                    .map(|o| o.name.as_str().to_owned()),
             })
             .collect()
     }

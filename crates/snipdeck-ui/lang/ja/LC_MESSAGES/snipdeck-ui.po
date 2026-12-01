@@ -46,8 +46,8 @@ msgstr "225 %"
 msgid "A PNG picture. Snipdeck keeps its own copy."
 msgstr "PNG画像。Snipdeckが独自のコピーを保存します。"
 
-msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A pinned Panel stays, and a docked one tucks back into its tab after a paste."
-msgstr "ショートカットまたはトレイから表示したパネルは、貼り付けやコピーの後に隠れます。ピン留めしたパネルはそのまま残り、固定したパネルは貼り付けの後にタブへ収まります。"
+msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
+msgstr "ショートカットまたはトレイから表示したパネルは、貼り付けやコピーの後に隠れます。開いたままにしたパネルはそのまま残り、固定したパネルは貼り付けの後にタブへ収まります。"
 
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "ボードはリストの集まりで、仕事の区分ごとに 1 つずつ作ります。リストにはスニペットが入ります。"
@@ -321,6 +321,9 @@ msgstr "別のボードがすでにこの名前を使っています。"
 
 msgid "Another item already uses this trigger."
 msgstr "このトリガーは別のスニペットですでに使われています。"
+
+msgid "Another list on this board already has this name."
+msgstr "このボードの別のリストがすでにこの名前を使っています。"
 
 msgid "Another program already uses {}."
 msgstr "別のプログラムが {} を既に使用しています。"
@@ -1103,9 +1106,6 @@ msgstr "完全に削除しますか？"
 msgid "Delete for good…"
 msgstr "完全に削除…"
 
-msgid "Delete forever"
-msgstr "完全に削除"
-
 msgid "Delete group"
 msgstr "グループを削除"
 
@@ -1784,14 +1784,17 @@ msgstr "貼り付けたスニペットがここに表示されます。"
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr "スニペットもリストと一緒にごみ箱へ移動します。元に戻せます。"
 
+msgid "Its items move to a new list on this board. You can undo it."
+msgstr "スニペットはこのボードの新しいリストに移動します。元に戻せます。"
+
 msgid "Its items move to a new list. You can undo it."
 msgstr "スニペットは新しいリストに移動します。元に戻せます。"
 
-msgid "Its items move to another list on this board. You can undo it."
-msgstr "スニペットはこのボードの別のリストに移動します。元に戻せます。"
-
 msgid "Its items move to the list below. You can undo it."
 msgstr "スニペットは下のリストに移動します。元に戻せます。"
+
+msgid "Its items move to {} on this board. You can undo it."
+msgstr "スニペットはこのボードの{}に移動します。元に戻せます。"
 
 msgid "Its lists and items move to the board below. You can undo it."
 msgstr "リストとスニペットは下のボードに移動します。元に戻せます。"
@@ -2175,6 +2178,9 @@ msgstr "スニペットの移動先"
 msgid "Move its lists to"
 msgstr "リストの移動先"
 
+msgid "Move list to board…"
+msgstr "リストをボードに移動…"
+
 msgid "Move list {} down"
 msgstr "リスト「{}」を下へ"
 
@@ -2216,6 +2222,12 @@ msgstr "結果間を移動"
 
 msgid "Move to Trash"
 msgstr "ごみ箱に移動"
+
+msgid "Move to board"
+msgstr "ボードに移動"
+
+msgid "Move to board…"
+msgstr "ボードに移動…"
 
 msgid "Move to list"
 msgstr "リストに移動"
@@ -2404,6 +2416,9 @@ msgstr "すべてのボードに一致する項目はありません"
 
 msgid "No messages yet."
 msgstr "メッセージはまだありません。"
+
+msgid "No other board"
+msgstr "ほかのボードはありません"
 
 msgid "No other group to nest under"
 msgstr "入れ子にできる他のグループがありません"
@@ -3254,6 +3269,20 @@ msgstr "選択したスニペットを元に戻す"
 
 msgid "Restore the backup of {}"
 msgstr "{} のバックアップを復元"
+
+msgid "Restored list “{}”"
+msgstr "リスト「{}」を復元しました"
+
+msgid "Restored list “{}” with its {} item"
+msgid_plural "Restored list “{}” with its {} items"
+msgstr[0] "リスト「{}」を復元しました(スニペット {} 件を戻しました)"
+
+msgid "Restored list “{}” with {} of {} item; {} had moved"
+msgid_plural "Restored list “{}” with {} of {} items; {} had moved"
+msgstr[0] "リスト「{}」を復元しました(スニペット {} 件を戻し、全 {} 件のうち {} 件は移動済みです)"
+
+msgid "Restored list “{}”; its items stayed in “{}”"
+msgstr "リスト「{}」を復元しました。スニペットは「{}」に残っています"
 
 msgid "Restored the changes you had not saved."
 msgstr "保存していなかった変更を復元しました。"
@@ -4577,14 +4606,14 @@ msgstr "このスニペットの変更は保存されていません。"
 msgid "Wheel"
 msgstr "ホイール"
 
+msgid "When Keep Panel open is off, the Panel hides as soon as you switch to another app. A Panel kept open stays, and a docked Panel that tucks goes to its tab instead."
+msgstr "「パネルを開いたままにする」がオフのとき、ほかのアプリに切り替えるとすぐにパネルが隠れます。開いたままにしたパネルは隠れず、タブに収まる設定の固定パネルは代わりにタブへ収まります。"
+
 msgid "When Windows starts"
 msgstr "Windows の起動時"
 
 msgid "When a space or punctuation follows"
 msgstr "スペースや句読点が続いたとき"
-
-msgid "When the pin is off, the Panel hides as soon as you switch to another app. A pinned Panel stays, and a docked Panel that tucks goes to its tab instead."
-msgstr "ピンがオフのとき、ほかのアプリに切り替えるとすぐにパネルが隠れます。ピン留めしたパネルは隠れず、タブに収まる設定の固定パネルは代わりにタブへ収まります。"
 
 msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items."
 msgstr "他のプログラムでスニペットのトリガーを入力すると、Snipdeck がそれをスニペットのテキストに置き換えます。そのために押したキーを監視しますが、保持するのは直近の数文字だけで、メモリ内にのみ置き、ディスクには保存しません。\nパスワード欄、「貼り付けない」に設定したプログラム、管理者として実行中のプログラム、Snipdeck が前面にあるとき、機密スニペットでは何も展開されません。"
@@ -5098,6 +5127,9 @@ msgstr "秒"
 
 msgid "save file download copy out"
 msgstr "保存 ファイル ダウンロード 書き出し"
+
+msgid "send transfer relocate other board workspace"
+msgstr "送る 転送 移す 別のボード ワークスペース"
 
 msgid "send transfer relocate other list"
 msgstr "送る 転送 移す 別のリスト"

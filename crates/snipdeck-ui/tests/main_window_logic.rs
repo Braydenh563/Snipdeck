@@ -219,6 +219,8 @@ fn start() -> (MainWindow, Log) {
     hook!(on_help_requested, |page| format!("help:{page:?}"));
     hook!(on_panel_requested, || "panel".to_string());
     hook!(on_list_edit_requested, |i| format!("list-edit:{i}"));
+    hook!(on_list_board_requested, |i| format!("list-board:{i}"));
+    hook!(on_list_board_chosen, |i| format!("list-board-chosen:{i}"));
     hook!(on_list_delete_confirmed, |i, items| format!(
         "list-delete:{i}:{items}"
     ));
@@ -2104,6 +2106,14 @@ ui_tests! {
         find(&ui, "Edit list…", AccessibleRole::ListItem).invoke_accessible_default_action();
         assert_eq!(take(&log), ["list-edit:0"]);
         assert!(ui.get_sidebar_focused(), "the keys return to the sidebar");
+
+        // "Move to board…" asks the host for the other boards and opens the chooser on them.
+        press_key(&ui, Key::Menu);
+        find(&ui, "Move to board…", AccessibleRole::ListItem).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["list-board:0"]);
+        press_key(&ui, Key::Escape);
+        assert!(!ui.get_menu_open(), "Escape closes the chooser");
+        assert_eq!(take(&log), Vec::<String>::new());
 
         // A list with items asks what becomes of them (keep or delete); Undo covers either.
         press_key(&ui, Key::Menu);
