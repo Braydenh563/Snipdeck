@@ -11,5 +11,5 @@ Agent B: H9, M2, M4, M11, M16 (bulk bar, Welcome, Settings fields and keys, hidd
 - Not blessed (owner): all differing goldens incl. settings-recording, colours, onboarding panel step, main-window heading row. Windows-only behaviour unverified.
 
 ## Next
-- Owner looks at the before/after images, then blesses the goldens (UPDATE_GOLDEN=1).
+- None: the owner approved the 130 crops (via the hub); they are blessed after the base merge (#78, #81).
 ## Blocked
