@@ -71,3 +71,4 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - 21:25 #90 symbols-extras merged; #91 retargeted to the base.
 - 21:38 UTC: #91 crops sent to owner (head 0fc261c, CI queued). #88 still waits for owner OK. Usage 88%; context high, compact next.
 - 23:00 UTC: #88 merged (731a60fb). #91 owner-OK'd re-render; dirty on .pot after #88, worker regenerating. Last item of focus 1-4.
+- 23:02 UTC: owner: "please focus on finishing everything" + "begin the 3rd set of fable blind tests now". Started release-prep worker session_01NKjURs7RZX3PLp5dreZufb (claude/release-prep, Sonnet) and Fable blind 3 session_01NKjURv23wZcujP9Vsdkkwb (claude/blind3, owner-named Fable). #91 pending .pot regen.
