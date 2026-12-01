@@ -40,3 +40,11 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - Boards worker: L8 (b) main New = empty Text item + full editor; Ctrl+N keeps quick-add; panel-260 → 284; new PR with crops.
 - Visual worker after #80: blind2-visual-2 (H7/L5, M7/L1).
 - Then Fable blind test 3. Weekly 80%.
+
+## State 2026-12-01 07:10 UTC
+- Merged: #80 (9ae100d7). All blind2 PRs merged except #83.
+- #83: a11y worker merging base (dirty); merge when green → then start Fable blind test 3.
+- #85 (L8 split New, 42 goldens): crops sent; owner must type "approve #85 goldens" in boards session; worker merges base in same push.
+- Boards worker: blind2-boards-3 Settings width 260→284.
+- Visual worker: blind2-visual-2 (H7/L5, M7/L1), crops first.
+- Weekly 82%.
