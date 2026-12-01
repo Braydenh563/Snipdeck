@@ -247,6 +247,9 @@ msgstr "Tous les raccourcis globaux sont définis."
 msgid "All items"
 msgstr "Tous les extraits"
 
+msgid "All lists"
+msgstr "Toutes les listes"
+
 msgid "Alpha"
 msgstr "Alpha"
 
@@ -1637,6 +1640,9 @@ msgstr "Masquer le panneau"
 
 msgid "Hide the Panel when I click away"
 msgstr "Masquer le panneau quand je clique ailleurs"
+
+msgid "High contrast (from Windows)"
+msgstr "Contraste élevé (de Windows)"
 
 msgid "History is paused"
 msgstr "L’historique est suspendu"
@@ -5184,6 +5190,9 @@ msgstr "étiquettes étiquette catégoriser classer"
 
 msgid "tags labels rename delete merge"
 msgstr "étiquettes renommer supprimer fusionner"
+
+msgid "tags: {}"
+msgstr "étiquettes : {}"
 
 msgid "the choice option {} is listed twice"
 msgstr "l’option de choix {} figure deux fois"

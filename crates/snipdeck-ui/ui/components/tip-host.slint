@@ -17,6 +17,12 @@ export global TipHost {
     // `hide` gives the tooltip back.
     out property <bool> wanted;
     out property <int> owner;
+    // The tip was asked for with a click or a key (not shown after a rest): a reader says it as it appears. `show` clears
+    // it; the asker sets it after.
+    in-out property <bool> announce;
+    // The tooltip on screen (or asked for) is a passive one (`show-passive`): a Panel row's own text. It does not take the
+    // pointer (the rows under it keep their hover), does not linger, and its closing does not start the warm window.
+    out property <bool> passive;
     // The layer has it on screen (after the rest). The layer sets it.
     in-out property <bool> open;
     // Liveness. Slint has no destruction hook, so a control an `if` removes cannot give its tooltip back. While a
@@ -32,6 +38,19 @@ export global TipHost {
     in-out property <bool> held-answered;
 
     public function show(text: string, left: length, top: length, box-width: length, box-height: length) -> int {
+        return self.show-as(text, left, top, box-width, box-height, false);
+    }
+    // A row's own tooltip (DESIGN.md §4, the exception to WCAG 1.4.13 hoverable): it lies under its row, so it must not
+    // hold the pointer or the next row. It closes as soon as its owner gives it back, or another control asks.
+    public function show-passive(text: string, left: length, top: length, box-width: length, box-height: length) -> int {
+        return self.show-as(text, left, top, box-width, box-height, true);
+    }
+    function show-as(text: string, left: length, top: length, box-width: length, box-height: length, is-passive: bool) -> int {
+        // Another control asks while a passive tip is up: that tip closes now, and the new one waits its own delay.
+        if (self.open && self.passive) {
+            self.open = false;
+        }
+        self.passive = is-passive;
         self.owner += 1;
         self.text = text;
         self.left = left;
@@ -39,6 +58,7 @@ export global TipHost {
         self.box-width = box-width;
         self.box-height = box-height;
         self.wanted = true;
+        self.announce = false;
         self.watched = false;
         self.answered = true;
         return self.owner;
@@ -100,11 +120,17 @@ export component TipSource {
 }
 
 // Put this last in every `Window` whose controls have tooltips. It covers the window but takes no input. The tooltip
-// is centred under its control (4px gap), flips above when it would pass the bottom edge, and is shifted to stay 8px
-// inside the window. `suppressed` (a menu, dialog or the palette is open) or an open drop-down list keeps it off
+// is centred under its control (4px gap), flips above when it would pass the bottom edge, slides sideways off the
+// window's `clear-*` box, and is shifted to stay 8px inside the window. `suppressed` (a menu, dialog or the palette is open) or an open drop-down list keeps it off
 // screen. It fades in over 90ms.
 export component TipLayer inherits Rectangle {
     in property <bool> suppressed: false;
+    // A box in window coordinates holding controls a tooltip must not cover (the heading's Filter and Sort buttons under
+    // the toolbar): a tip that would lie over it slides sideways, still under its own control. Zero width: none.
+    in property <length> clear-left;
+    in property <length> clear-top;
+    in property <length> clear-width;
+    in property <length> clear-height;
     // What is on screen: the tooltip's text, or "" (for tests and for the window to read).
     out property <string> shown: TipHost.open && !root.off ? TipHost.text : "";
     // The tooltip's box and where it goes: below its control when it fits there, else above, else beside it
@@ -114,13 +140,28 @@ export component TipLayer inherits Rectangle {
     pure function beside(h: length) -> bool {
         return h > max(root.room-below, root.room-above);
     }
+    pure function hits-clear(x: length, y: length, w: length, h: length) -> bool {
+        return root.clear-width > 0px && x < root.clear-left + root.clear-width && x + w > root.clear-left
+            && y < root.clear-top + root.clear-height && y + h > root.clear-top;
+    }
     pure function place-x(w: length, h: length) -> length {
         if (root.beside(h)) {
             return max(Space.s2, TipHost.left + TipHost.box-width + Space.s1 + w > root.width - Space.s2
                 ? TipHost.left - Space.s1 - w
                 : TipHost.left + TipHost.box-width + Space.s1);
         }
-        return max(Space.s2, min(TipHost.left + (TipHost.box-width - w) / 2, root.width - w - Space.s2));
+        let x0 = max(Space.s2, min(TipHost.left + (TipHost.box-width - w) / 2, root.width - w - Space.s2));
+        if (!root.hits-clear(x0, root.place-y(h), w, h)) {
+            return x0;
+        }
+        // Left of the box or right of it, whichever is nearer and fits.
+        let xl = root.clear-left - Space.s1 - w;
+        let xr = root.clear-left + root.clear-width + Space.s1;
+        let right-fits = xr + w <= root.width - Space.s2;
+        if (xl >= Space.s2 && (!right-fits || x0 - xl <= xr - x0)) {
+            return xl;
+        }
+        return right-fits ? xr : x0;
     }
     pure function place-y(h: length) -> length {
         if (root.beside(h)) {
@@ -167,8 +208,11 @@ export component TipLayer inherits Rectangle {
         leave-timer.running = false;
         if (TipHost.open) {
             TipHost.open = false;
-            root.warm = true;
-            warm-timer.running = true;
+            // A passive tip (a row's) closes without the warm window: the next row waits the full delay.
+            if (!TipHost.passive) {
+                root.warm = true;
+                warm-timer.running = true;
+            }
         }
     }
     changed wanted => {
@@ -178,7 +222,7 @@ export component TipLayer inherits Rectangle {
             root.ask();
         } else {
             delay.running = false;
-            if (TipHost.open && !root.off) {
+            if (TipHost.open && !root.off && !TipHost.passive) {
                 root.lingering = true;
                 leave-timer.running = true;
             } else {
@@ -257,6 +301,7 @@ export component TipLayer inherits Rectangle {
         y: root.place-y(self.height);
         t := Tooltip {
             text: TipHost.text;
+            announce: TipHost.announce;
             // Created closed and opened here, so the opacity animates (the 90ms fade-in): reading the opacity
             // first makes the closed value (0) the animation's start.
             init => {
@@ -270,7 +315,8 @@ export component TipLayer inherits Rectangle {
         }
         // The pointer can rest on the tooltip (WCAG 1.4.13) without it going away; a press on it closes it at once,
         // so a tip over a neighbour never holds that neighbour's clicks for more than one press.
-        TouchArea {
+        // A passive tip (a row's) has none: the pointer goes through it to the rows under it.
+        if !TipHost.passive: TouchArea {
             changed has-hover => { root.over-tip = self.has-hover; }
             pointer-event(event) => {
                 if (event.kind == PointerEventKind.down) {

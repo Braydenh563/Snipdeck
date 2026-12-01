@@ -20,6 +20,9 @@ export component Button inherits Rectangle {
     in property <bool> checked: false;
     // Overrides the spoken label (icon-only usage); defaults to `text`.
     in property <string> a11y-label;
+    // Draws the icon alone (a row short of room): `text` stays the spoken name, and the host gives it as the tooltip. A
+    // label is never drawn cut short (blind test 2, H9).
+    in property <bool> icon-only: false;
     // Shown below the button after 500ms of hover or keyboard focus (DESIGN.md §4); empty = none.
     in property <string> tooltip;
     // Each time this goes up the button takes the keyboard focus (to hand it back after a dialog closed).
@@ -64,7 +67,8 @@ export component Button inherits Rectangle {
         : root.variant == ButtonVariant.danger ? Theme.text-on-danger
         : root.checked && root.variant != ButtonVariant.primary ? Theme.text-on-selected : Theme.text-primary;
 
-    min-width: 28px;
+    // An icon alone keeps a hit target as wide as a short label would have given (MAIN-53).
+    min-width: root.icon-only ? 48px * SystemLook.text-scale : 28px;
     height: root.height-px;
     background: root.hc-off ? Theme.bg-surface : root.fill;
     border-radius: Radius.md;
@@ -89,7 +93,7 @@ export component Button inherits Rectangle {
     HorizontalLayout {
         padding-left: root.pad;
         padding-right: root.pad;
-        spacing: Space.s2;
+        spacing: root.icon-only ? 0px : Space.s2;
         alignment: center;
         if root.icon.width > 0: Icon {
             source: root.icon;
@@ -97,7 +101,7 @@ export component Button inherits Rectangle {
             size: Space.s4 * SystemLook.text-scale;
             y: (parent.height - self.height) / 2;
         }
-        Text {
+        if !root.icon-only || root.icon.width == 0: Text {
             text: root.loading ? "…" : root.text;
             color: root.fg;
             font-family: Fonts.sans;

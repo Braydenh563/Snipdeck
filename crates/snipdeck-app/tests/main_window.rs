@@ -1774,3 +1774,70 @@ fn the_filter_menu_has_section_labels_and_each_row_still_toggles_its_own_criteri
         assert_eq!(r.ui.get_filter_checked().row_data(6), Some(false));
     });
 }
+
+/// Blind test 2, M16: the Panel's list menu made the Main window only to host the list editor. A Main window that was
+/// never opened stays in the accessibility tree, hidden, with the whole library in it: it is let go of when the editor
+/// closes. A Main window the user did open is kept (it is reopened all day).
+#[test]
+fn a_main_window_made_only_for_the_list_editor_is_let_go_when_the_editor_closes() {
+    on_ui_thread(|| {
+        let ctl = controller();
+        let main_ui = MainUi::new(&ctl);
+        let tab = ctl
+            .borrow_mut()
+            .view()
+            .tabs
+            .iter()
+            .position(|t| t.name == "Code")
+            .expect("Code tab");
+        ctl.borrow_mut().open_list_menu(tab);
+        let effects = ctl.borrow_mut().choose_list_menu(0);
+        assert_eq!(effects, [Effect::OpenListEditor]);
+        main_ui.bind().expect("bind");
+        let editor = main_ui.list_editor().expect("list editor window");
+        let main = main_ui.window().expect("bound").as_weak();
+        editor.invoke_cancel_requested();
+        drop(editor);
+        // The editor goes, then the check for an unused Main window, then its drop: each is a turn of the loop.
+        for _ in 0..4 {
+            settle();
+        }
+        assert!(
+            main_ui.window().is_none(),
+            "the Main window nobody opened is gone with the editor"
+        );
+        assert!(main.upgrade().is_none(), "and the window itself is freed");
+        // It is made again when it is asked for.
+        main_ui.open().expect("open");
+        assert!(main_ui.window().expect("made again").window().is_visible());
+    });
+}
+
+/// A Main window the user opened stays (hidden) when a list editor made from the Panel closes.
+#[test]
+fn a_main_window_the_user_opened_is_kept_when_the_list_editor_closes() {
+    on_ui_thread(|| {
+        let ctl = controller();
+        let main_ui = MainUi::new(&ctl);
+        main_ui.open().expect("open");
+        let tab = ctl
+            .borrow_mut()
+            .view()
+            .tabs
+            .iter()
+            .position(|t| t.name == "Code")
+            .expect("Code tab");
+        ctl.borrow_mut().open_list_menu(tab);
+        let effects = ctl.borrow_mut().choose_list_menu(0);
+        assert_eq!(effects, [Effect::OpenListEditor]);
+        main_ui.bind().expect("bind");
+        let editor = main_ui.list_editor().expect("list editor window");
+        main_ui.window().expect("main").window().hide().unwrap();
+        editor.invoke_cancel_requested();
+        drop(editor);
+        for _ in 0..4 {
+            settle();
+        }
+        assert!(main_ui.window().is_some(), "kept for the next open");
+    });
+}

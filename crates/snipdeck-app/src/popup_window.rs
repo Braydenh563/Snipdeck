@@ -145,6 +145,21 @@ impl<W: ComponentHandle + 'static> Shell<W> {
         }
     }
 
+    /// Hides the window and lets go of it on the next turn of the event loop: a hidden window stays
+    /// in a screen reader's list of windows, with what it last showed (blind test 2, M16). The next
+    /// [`ensure`](Self::ensure) makes a new one, which is attached and wired again. For a popup whose
+    /// contents are made fresh on every open (the fill form); the Picker and the toast window stay.
+    pub(crate) fn release(&self) {
+        self.open.set(false);
+        self.attached.set(false);
+        let window = self
+            .window
+            .try_borrow_mut()
+            .ok()
+            .and_then(|mut window| window.take());
+        crate::closed_window::let_go(window);
+    }
+
     /// Hides the window.
     pub(crate) fn hide(&self) {
         if self.open.replace(false)

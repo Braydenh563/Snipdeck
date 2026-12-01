@@ -1,7 +1,6 @@
 import { Theme, Type, Space, Radius, Palette, Primitives, SystemLook, Fonts } from "../theme.slint";
 import { Icons } from "../icons.slint";
 import { ItemCard, ItemKind, ItemCardVariant } from "../components/item-card.slint";
-import { DeckEdge, DeckEdgePosition } from "../components/deck-edge.slint";
 import { PinnedStrip, PinnedItem } from "../components/pinned-strip.slint";
 import { SidebarItem, SidebarItemKind } from "../components/sidebar-item.slint";
 import { BoardSwitcher } from "../components/board-switcher.slint";
@@ -53,7 +52,8 @@ component SampleCard inherits ItemCard {
     reveal-requested(on) => { root.act(on ? "reveal" : "hide", root.s.title); }
     // The tooltip the card asks for (empty when it closes), so a test sees what hovering a part says.
     callback tipped(string);
-    tip(text, left, top, w, h, on) => { root.tipped(text); }
+    // The shown tip, or "" once it closes (a closing card names the tip it put up).
+    tip(text, left, top, w, h, on) => { root.tipped(on ? text : ""); }
 }
 
 global DeckSamples {
@@ -218,7 +218,7 @@ export component DeckScaleGallery inherits Window {
     }
 }
 
-// DeckEdge, PinnedStrip, SidebarItem and BoardSwitcher, in light and dark.
+// PinnedStrip, SidebarItem and BoardSwitcher, in light and dark.
 export component DeckPartsGallery inherits Window {
     in property <bool> dark: false;
     // What was clicked last, e.g. "pinned:2", "sidebar:Work", "board-menu".
@@ -287,7 +287,7 @@ export component DeckPartsGallery inherits Window {
                     root.events += 1;
                 }
             }
-            Caption { text: "Deck edge, bottom"; }
+            Caption { text: "Compact rows, end of a list"; }
             VerticalLayout {
                 alignment: start;
                 SampleCard {
@@ -298,12 +298,10 @@ export component DeckPartsGallery inherits Window {
                     variant: ItemCardVariant.compact;
                     s: DeckSamples.all[1];
                 }
-                DeckEdge { position: DeckEdgePosition.bottom; }
             }
-            Caption { text: "Deck edge, top"; }
+            Caption { text: "Compact rows, scrolled list"; }
             VerticalLayout {
                 alignment: start;
-                DeckEdge { position: DeckEdgePosition.top; }
                 SampleCard {
                     variant: ItemCardVariant.compact;
                     s: DeckSamples.all[2];

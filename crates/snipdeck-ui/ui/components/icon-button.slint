@@ -63,15 +63,17 @@ export component IconButton inherits Rectangle {
 
     width: root.side;
     height: root.side;
-    background: root.variant == IconButtonVariant.subtle
-        ? (root.pressed ? StateColor.deep() : root.hovered ? StateColor.pressed() : root.active ? Theme.bg-selected : Theme.bg-hover)
-        : (root.pressed ? StateColor.pressed() : root.hovered ? Theme.bg-hover : root.active ? Theme.bg-selected : transparent);
+    // A toggled-on button is filled with the accent and keeps no outline: the ring is for keyboard focus alone, and an
+    // outline of the same blue read as focus (blind test 2, M17).
+    background: root.active ? (root.pressed ? Theme.accent-pressed : root.hovered ? Theme.accent-hover : Theme.accent)
+        : root.variant == IconButtonVariant.subtle
+        ? (root.pressed ? StateColor.deep() : root.hovered ? StateColor.pressed() : Theme.bg-hover)
+        : (root.pressed ? StateColor.pressed() : root.hovered ? Theme.bg-hover : transparent);
     border-radius: Radius.md;
-    // A toggled-on button is outlined in the accent (>= 3:1 against the header; its fill alone is 1.02:1).
-    border-width: Theme.hc-border != transparent || root.active ? 1px : 0px;
+    border-width: Theme.hc-border != transparent ? 1px : 0px;
     // High contrast: a disabled button is the system's disabled colour (GrayText), not dimmed white (blind test 1, M20).
     property <bool> hc-off: SystemLook.high-contrast && !root.enabled;
-    border-color: root.hc-off ? Theme.text-tertiary : Theme.hc-border != transparent ? Theme.hc-border : Theme.accent;
+    border-color: root.hc-off ? Theme.text-tertiary : Theme.hc-border;
     // Dimmed, but the glyph keeps 3:1 on every fill in both themes (0.45 was 2.0:1 light, 2.36:1 dark; blind test 2, M20).
     opacity: root.enabled || SystemLook.high-contrast ? 1.0 : 0.7;
     forward-focus: scope;
@@ -90,7 +92,7 @@ export component IconButton inherits Rectangle {
     Icon {
         source: root.icon;
         size: (root.size == IconButtonSize.sm ? 16px : 20px) * root.k * root.glyph-scale;
-        tint: root.hc-off ? Theme.text-tertiary : root.active ? Theme.accent-on-selected : root.hovered || root.pressed ? Theme.text-primary : Theme.text-secondary;
+        tint: root.hc-off ? Theme.text-tertiary : root.active ? Theme.text-on-accent : root.hovered || root.pressed ? Theme.text-primary : Theme.text-secondary;
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
     }

@@ -283,6 +283,7 @@ export component SettingRow inherits Rectangle {
     property <int> help-id: -1;
     function open-help(x: length, y: length, w: length, h: length) {
         root.help-id = TipHost.show(root.description, x, y, w, h);
+        TipHost.announce = true;
         TipHost.open = true;
     }
     function help-left(hot: bool) {
@@ -391,11 +392,12 @@ export component Segmented inherits Rectangle {
             horizontal-stretch: 1;
             min-width: Space.hit-min;
             border-radius: Radius.sm;
-            background: i == root.current ? Theme.bg-surface
+            // The chosen option is filled with the accent; the ring is for keyboard focus alone (blind test 2, M17).
+            background: i == root.current ? Theme.accent
                 : (touch.pressed && root.enabled) ? StateColor.pressed()
                 : (touch.has-hover && root.enabled) ? Theme.bg-hover : transparent;
-            border-width: i == root.current ? 1px : 0px;
-            border-color: Theme.border-strong;
+            border-width: i == root.current && Theme.hc-border != transparent ? 1px : 0px;
+            border-color: Theme.hc-border;
             accessible-role: radio-button;
             accessible-label: option;
             accessible-checkable: true;
@@ -418,7 +420,7 @@ export component Segmented inherits Rectangle {
                 padding-right: Space.s3;
                 label := Text {
                     text: option;
-                    color: Theme.text-primary;
+                    color: i == root.current ? Theme.text-on-accent : Theme.text-primary;
                     font-family: Fonts.sans;
                     font-size: Type.base;
                     font-weight: i == root.current ? Type.semibold : Type.regular;
@@ -556,6 +558,8 @@ export component SelectField inherits Rectangle {
         accessible-role: combobox;
         accessible-label: root.label;
         accessible-value: root.value;
+        // `accessible-expanded` says nothing unless the node is also expandable.
+        accessible-expandable: true;
         accessible-expanded: root.open;
         accessible-enabled: root.enabled;
         accessible-action-default => { root.toggle(); }
@@ -631,6 +635,8 @@ export component SelectField inherits Rectangle {
                 border-color: Theme.border-subtle;
                 accessible-role: list;
                 accessible-label: root.label;
+                // The highlighted option is what a reader says while the arrows move (blind test 2, M10).
+                accessible-delegate-focus: root.hl;
                 clip: true;
 
                 // Showing a popup takes the keyboard from the field, so the open list keeps it here. Closing the
@@ -770,6 +776,12 @@ export component NumberStepper inherits Rectangle {
     accessible-enabled: root.enabled;
     accessible-action-increment => { root.set(root.value + root.step); }
     accessible-action-decrement => { root.set(root.value - root.step); }
+    // A reader or voice control that sets the number itself.
+    accessible-action-set-value(text) => {
+        if (text.is-float()) {
+            root.set(Math.round(text.to-float()));
+        }
+    }
 
     Rectangle {
         background: !root.enabled ? Theme.bg-sunken : Theme.bg-surface;
@@ -778,6 +790,11 @@ export component NumberStepper inherits Rectangle {
         border-color: scope.has-focus ? Theme.accent : Theme.border-strong;
         opacity: root.enabled ? 1.0 : 0.45;
         animate border-color { duration: Motion.instant; easing: Motion.out; }
+    }
+    // A click on the number puts the cursor in the field: digits can be typed. The buttons above it take their own clicks.
+    TouchArea {
+        enabled: root.enabled;
+        clicked => { scope.focus(); }
     }
     HorizontalLayout {
         spacing: Space.s1;
