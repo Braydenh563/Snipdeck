@@ -32,3 +32,11 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - Visual worker next: blind2-visual-2 (H7/L5 tooltip, M7/L1 tab strip), crops before bless.
 - Then: Fable blind test 3 (include a uni student / general users).
 - Weekly 78%; stop at 96%.
+
+## State 2026-12-01 04:25 UTC
+- Merged: #84 (7fdca9be), #82 (14135aa5).
+- #80: dirty again after #82; worker merging base + fmt fix (fill_binding.rs:158). Merge first when green.
+- #83: a11y worker finishing; needs base merge.
+- Boards worker: L8 (b) main New = empty Text item + full editor; Ctrl+N keeps quick-add; panel-260 → 284; new PR with crops.
+- Visual worker after #80: blind2-visual-2 (H7/L5, M7/L1).
+- Then Fable blind test 3. Weekly 80%.
