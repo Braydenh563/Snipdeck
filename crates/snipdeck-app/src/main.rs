@@ -1006,7 +1006,7 @@ fn effect_handler(
         Effect::ResizeWindow(edge) => {
             if let Some(window) = window.upgrade() {
                 // No OS frame either: a grip starts the OS resize loop. The window's own
-                // minimum and maximum width (260 and 480) hold while it runs; the size it
+                // minimum and maximum width (284 and 480) hold while it runs; the size it
                 // ends at reaches `Binding::frame_changed` through the window events.
                 let direction = resize_direction(*edge);
                 let _ = window
