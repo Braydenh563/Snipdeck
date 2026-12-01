@@ -904,9 +904,9 @@ fn panel_focus_ring_on_a_list_tab_from_the_keyboard() {
         .window()
         .dispatch_event(WindowEvent::WindowActiveChanged(true));
     let _ = render(&h);
-    // The focus starts in the list (blind test 1 M2): the footer, then the header (board, search, New, keep on top,
-    // More, close), then the list tabs.
-    for _ in 0..8 {
+    // The focus starts in the list (blind test 1 M2): the footer, then the header (board, search, New, its arrow, keep
+    // on top, More, close), then the list tabs.
+    for _ in 0..9 {
         tap(&h, Key::Tab);
     }
     let f = render(&h);
@@ -1333,8 +1333,8 @@ fn focus_order_matches_spec() {
     );
     assert_eq!(
         count("H"),
-        6,
-        "board, search, New, keep on top, More, close: {seen:?}"
+        7,
+        "board, search, New, its arrow, keep on top, More, close: {seen:?}"
     );
     // One stop draws no ring in these bands: the list (the window's `rest` scope). The window's own FocusScope used to be a
     // second one: it now hands the focus on.

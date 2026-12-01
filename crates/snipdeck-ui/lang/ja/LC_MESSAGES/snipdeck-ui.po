@@ -2124,6 +2124,9 @@ msgstr "その他の形式"
 msgid "More formats…"
 msgstr "その他の形式…"
 
+msgid "More new options"
+msgstr "その他の新規作成オプション"
+
 msgid "More options"
 msgstr "その他のオプション"
 
@@ -2305,6 +2308,9 @@ msgstr "新しいタグ、次に Enter"
 
 msgid "New tag…"
 msgstr "新しいタグ…"
+
+msgid "New text item"
+msgstr "新しいテキストのスニペット"
 
 msgid "Newest backup {}, {} kept."
 msgstr "最新のバックアップ {}、{} 件を保管。"

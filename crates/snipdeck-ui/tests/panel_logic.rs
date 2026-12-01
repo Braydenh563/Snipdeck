@@ -398,10 +398,13 @@ fn wait(ms: u64) {
 }
 
 /// An empty part of the body (no control under it, no tooltip anchor): the bottom, clear of the footer text.
-fn away(_ui: &PanelWindow) -> LogicalPosition {
+fn away(ui: &PanelWindow) -> LogicalPosition {
     // Empty header space between the board picker and the search button, under the grab strip: a drag region, no
-    // tooltip, no hover.
-    LogicalPosition::new(92.0, 44.0)
+    // tooltip, no hover. At 320 the split New button leaves a few pixels there, so it is measured.
+    let picker = find(ui, "Board: Work", AccessibleRole::Button);
+    let search = find(ui, "Search (Ctrl+F)", AccessibleRole::Button);
+    let left = picker.absolute_position().x + picker.size().width;
+    LogicalPosition::new((left + search.absolute_position().x) / 2.0, 44.0)
 }
 
 fn set_pinned(ui: &PanelWindow, items: Vec<PinnedItem>) {
@@ -1290,8 +1293,8 @@ ui_tests! {
     fn the_panels_width_floor_grows_with_the_text_so_the_header_controls_stay_inside() {
         let (ui, _log) = start();
         assert!(
-            (ui.get_floor_width() - 260.0).abs() < 0.5,
-            "at the usual size the floor is the documented 260"
+            (ui.get_floor_width() - 284.0).abs() < 0.5,
+            "at the usual size the floor is 284: the documented 260 plus the New button's arrow"
         );
         ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(2.25);
         settle();
@@ -1373,7 +1376,7 @@ ui_tests! {
         let (ui, log) = start();
         let w = ui.window();
         // Empty header space between the board switcher and the buttons.
-        let at = LogicalPosition::new(92.0, 34.0);
+        let at = LogicalPosition::new(away(&ui).x, 34.0);
         w.dispatch_event(WindowEvent::PointerPressed { position: at, button: PointerEventButton::Left });
         w.dispatch_event(WindowEvent::PointerReleased { position: at, button: PointerEventButton::Left });
         assert_eq!(take(&log), ["drag", "drop"], "the press starts the drag and the release ends it");
@@ -2502,7 +2505,8 @@ ui_tests! {
         let _ = find(&ui, "Keep Panel open", AccessibleRole::Button);
         let _ = find(&ui, "Board: Work", AccessibleRole::Button);
         let _ = find(&ui, "Search (Ctrl+F)", AccessibleRole::Button);
-        let _ = find(&ui, "New", AccessibleRole::Button);
+        let _ = find(&ui, "New text item", AccessibleRole::Button);
+        let _ = find(&ui, "More new options", AccessibleRole::Button);
         let _ = find(&ui, "Open Main window", AccessibleRole::Button);
         let _ = find(&ui, "Lists", AccessibleRole::TabList);
         for name in ["Email replies", "Addresses", "Code"] {
@@ -2688,7 +2692,7 @@ ui_tests! {
         // The menus: rows are 24 at the least.
         ui.window().set_size(slint::LogicalSize::new(320.0, 560.0));
         settle();
-        find(&ui, "New", AccessibleRole::Button).invoke_accessible_default_action();
+        find(&ui, "More new options", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         walk(&ui, "New menu", 24.0);
     }
@@ -2742,22 +2746,74 @@ ui_tests! {
                 .map(|l| (l, all(ui, l, AccessibleRole::ListItem).len()))
         };
         assert_eq!(entries(&ui).map(|e| e.1), [0, 0, 0]);
-        find(&ui, "New", AccessibleRole::Button).invoke_accessible_default_action();
+        find(&ui, "More new options", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         assert_eq!(entries(&ui).map(|e| e.1), [1, 1, 1]);
         find(&ui, "Save from clipboard", AccessibleRole::ListItem).invoke_accessible_default_action();
         assert_eq!(take(&log), ["add-from-clipboard"]);
         assert_eq!(entries(&ui).map(|e| e.1), [0, 0, 0], "choosing closes the menu");
-        find(&ui, "New", AccessibleRole::Button).invoke_accessible_default_action();
+        find(&ui, "More new options", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         find(&ui, "New list", AccessibleRole::ListItem).invoke_accessible_default_action();
         assert_eq!(take(&log), ["add-list"]);
         // Esc closes the menu without closing the Panel.
-        find(&ui, "New", AccessibleRole::Button).invoke_accessible_default_action();
+        find(&ui, "More new options", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         press(ui.window(), &key(Key::Escape));
         assert_eq!(entries(&ui).map(|e| e.1), [0, 0, 0]);
         assert_eq!(take(&log), Vec::<String>::new());
+    }
+
+    fn the_new_button_is_a_split_button_main_part_adds_a_text_item_arrow_opens_the_menu() {
+        // L8 (owner): the main part is the menu's "New item" entry in one click; the arrow opens the menu.
+        let (ui, log) = start();
+        assert_eq!(all(&ui, "New", AccessibleRole::Button).len(), 0, "the one menu button is split in two");
+        assert_eq!(all(&ui, "New text item", AccessibleRole::Button).len(), 1);
+        assert_eq!(all(&ui, "More new options", AccessibleRole::Button).len(), 1);
+        let before = ui.get_quick_add_request();
+        find(&ui, "New text item", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert_eq!(ui.get_quick_add_request(), before + 1, "the main part asks for a new item, as the menu entry does");
+        assert_eq!(all(&ui, "New list", AccessibleRole::ListItem).len(), 0, "the main part does not open the menu");
+        assert_eq!(take(&log), Vec::<String>::new());
+        let arrow = find(&ui, "More new options", AccessibleRole::Button);
+        assert!(arrow.size().width >= MIN_HIT && arrow.size().height >= MIN_HIT, "the arrow is a hit target");
+        arrow.invoke_accessible_default_action();
+        settle();
+        assert_eq!(all(&ui, "New list", AccessibleRole::ListItem).len(), 1, "the arrow opens the New menu");
+        assert_eq!(ui.get_quick_add_request(), before + 1, "and adds nothing");
+    }
+
+    fn both_parts_of_the_new_button_answer_the_keyboard() {
+        let (ui, _log) = start();
+        let before = ui.get_quick_add_request();
+        let focused = |label: &str| match label {
+            "New text item" => ui.get_new_main_focused(),
+            _ => ui.get_new_arrow_focused(),
+        };
+        // Tab walks the header: the main part comes before the arrow.
+        let mut tabs = 0;
+        while !focused("New text item") && tabs < 20 {
+            press(ui.window(), &key(Key::Tab));
+            settle();
+            tabs += 1;
+        }
+        assert!(focused("New text item"), "Tab reaches the main part");
+        press(ui.window(), &key(Key::Return));
+        settle();
+        assert_eq!(ui.get_quick_add_request(), before + 1, "Enter on the main part adds an item");
+        press(ui.window(), &key(Key::Escape));
+        settle();
+        let mut tabs = 0;
+        while !focused("More new options") && tabs < 20 {
+            press(ui.window(), &key(Key::Tab));
+            settle();
+            tabs += 1;
+        }
+        assert!(focused("More new options"), "Tab reaches the arrow");
+        press(ui.window(), &key(Key::Return));
+        settle();
+        assert_eq!(all(&ui, "New list", AccessibleRole::ListItem).len(), 1, "Enter on the arrow opens the menu");
     }
 
     fn enter_with_no_matches_creates_a_note_from_the_query() {
@@ -3144,7 +3200,7 @@ ui_tests! {
             ResizeEdge::BottomRight,
         ];
         // The header body still drags.
-        press_at(&ui, LogicalPosition::new(92.0, 44.0));
+        press_at(&ui, away(&ui));
         assert_eq!(take(&log), ["drag", "drop"]);
     }
 
@@ -3541,9 +3597,9 @@ ui_tests! {
     fn the_pinned_strip_is_one_tab_stop_and_arrows_move_inside_it() {
         let (ui, log) = start();
         set_pinned(&ui, fixture::pinned_n(12));
-        // From the list: the footer, board, search, New, keep on top, More, close, the tab row, its + button, then the
-        // strip: its first chip.
-        for _ in 0..10 {
+        // From the list: the footer, board, search, New, its arrow, keep on top, More, close, the tab row, its + button,
+        // then the strip: its first chip.
+        for _ in 0..11 {
             press(ui.window(), &key(Key::Tab));
         }
         press(ui.window(), &key(Key::Return));
