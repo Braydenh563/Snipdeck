@@ -8,3 +8,7 @@
 - fix compile errors/clippy, run snipdeck-ui --no-fail-fast, list goldens, fmt, commit.
 ## Blocked
 - Red runs not observed: first build was OOM-killed by a sibling's concurrent snipdeck-ui compile; then paused.
+
+## Round 2 (edits made while cargo is held)
+- Done, untested: ItemCard off-report names the tip it put up (`tip-up`) so an empty row-tip closes the previous row's tip; ListTabBar has explicit min/preferred width to break the overflowing binding loop.
+- Next (needs cargo, waiting for the coordinator's "go"): run the three panel_logic tests alone, app lib tests, clippy, fmt, full snipdeck-ui tests, list differing goldens.

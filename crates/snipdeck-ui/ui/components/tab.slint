@@ -269,6 +269,9 @@ export component ListTabBar inherits Rectangle {
     property <bool> can-right: flick.content-x > flick.width - flick.content-width + 1px;
 
     height: max(Space.s8, Type.line-base + Space.s3);
+    // Fixed, so the buttons that come and go with `overflowing` never feed back into the bar's own width.
+    min-width: Space.hit;
+    preferred-width: Space.hit;
     background: transparent;
     forward-focus: scope;
     accessible-role: tab-list;

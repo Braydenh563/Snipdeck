@@ -485,7 +485,8 @@ export component ItemCard inherits Rectangle {
         && touch.mouse-y >= root.tile-y && touch.mouse-y < root.tile-y + root.q-tile-size;
     property <string> tip-text: touch.has-hover && root.tips ? (root.over-tile ? root.kind-name : root.row-tip) : "";
     changed tip-text => {
-        root.report-tip(root.tip-text, root.absolute-position.x + (root.over-tile ? root.tile-x : 0px),
+        // Giving the tip back names the one this card put up, so a row whose own tip is now empty still closes it.
+        root.report-tip(root.tip-text == "" && root.tip-up != "" ? root.tip-up : root.tip-text, root.absolute-position.x + (root.over-tile ? root.tile-x : 0px),
             root.absolute-position.y + (root.over-tile ? root.tile-y : 0px), root.over-tile ? root.q-tile-size : root.width,
             root.over-tile ? root.q-tile-size : root.height, root.tip-text != "");
     }
