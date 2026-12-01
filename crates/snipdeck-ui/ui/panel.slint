@@ -501,6 +501,9 @@ export component PanelWindow inherits Window {
     pure callback detect-kind(string) -> int;
     pure callback is-multi-line(string) -> bool;
     callback quick-add-requested(string, int, bool);
+    // The New split button's main part (L8): a new, empty Text item in the full item editor. Ctrl+N and
+    // the New menu's "New item" keep the quick-add box.
+    callback new-text-item-requested();
     callback quick-add-full(string, int, bool);
     callback pinned-used(int);
     callback pinned-copied(int);
@@ -1828,7 +1831,7 @@ export component PanelWindow inherits Window {
                                 forward-focus: new-scope;
                                 accessible-role: button;
                                 accessible-label: @tr("New text item");
-                                accessible-action-default => { root.quick-add-request += 1; }
+                                accessible-action-default => { root.new-text-item-requested(); }
                                 animate background { duration: Motion.instant; easing: Motion.out; }
                                 changed tip-on => {
                                     if (root.new-icon-only) {
@@ -1868,13 +1871,13 @@ export component PanelWindow inherits Window {
                                     background: transparent;
                                 }
                                 new-touch := TouchArea {
-                                    clicked => { root.quick-add-request += 1; }
+                                    clicked => { root.new-text-item-requested(); }
                                 }
                                 new-scope := FocusScope {
                                     focus-on-click: false;
                                     key-pressed(event) => {
                                         if (event.text == Key.Return || event.text == " ") {
-                                            root.quick-add-request += 1;
+                                            root.new-text-item-requested();
                                             return accept;
                                         }
                                         return reject;
@@ -1923,7 +1926,8 @@ export component PanelWindow inherits Window {
                                 arrow-scope := FocusScope {
                                     focus-on-click: false;
                                     key-pressed(event) => {
-                                        if (event.text == Key.Return || event.text == " ") {
+                                        // Down opens it as well, as the single New menu button did and split buttons do.
+                                        if (event.text == Key.Return || event.text == " " || event.text == Key.DownArrow) {
                                             root.new-menu-open = true;
                                             return accept;
                                         }

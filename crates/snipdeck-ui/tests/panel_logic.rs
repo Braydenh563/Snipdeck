@@ -109,6 +109,7 @@ fn start() -> (PanelWindow, Log) {
     hook!(on_bulk_colour_requested, || "bulk-colour".to_string());
     hook!(on_bulk_delete_requested, || "bulk-delete".to_string());
     hook!(on_bulk_copy_requested, || "bulk-copy".to_string());
+    hook!(on_new_text_item_requested, || "new-text-item".to_string());
     hook!(on_quick_add_requested, |t, k, s| format!(
         "quick-add:{t}:{k}:{s}"
     ));
@@ -2759,7 +2760,8 @@ ui_tests! {
     }
 
     fn the_new_button_is_a_split_button_main_part_adds_a_text_item_arrow_opens_the_menu() {
-        // L8 (owner): the main part is the menu's "New item" entry in one click; the arrow opens the menu.
+        // L8 (owner): the main part creates a Text item and opens the full editor (not the quick-add box, which
+        // guesses the kind); the arrow opens the menu.
         let (ui, log) = start();
         assert_eq!(all(&ui, "New", AccessibleRole::Button).len(), 0, "the one menu button is split in two");
         assert_eq!(all(&ui, "New text item", AccessibleRole::Button).len(), 1);
@@ -2767,19 +2769,20 @@ ui_tests! {
         let before = ui.get_quick_add_request();
         find(&ui, "New text item", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
-        assert_eq!(ui.get_quick_add_request(), before + 1, "the main part asks for a new item, as the menu entry does");
+        assert_eq!(take(&log), ["new-text-item"], "the main part asks for a new Text item in the editor");
+        assert_eq!(ui.get_quick_add_request(), before, "and does not open the quick-add box");
         assert_eq!(all(&ui, "New list", AccessibleRole::ListItem).len(), 0, "the main part does not open the menu");
-        assert_eq!(take(&log), Vec::<String>::new());
         let arrow = find(&ui, "More new options", AccessibleRole::Button);
         assert!(arrow.size().width >= MIN_HIT && arrow.size().height >= MIN_HIT, "the arrow is a hit target");
         arrow.invoke_accessible_default_action();
         settle();
         assert_eq!(all(&ui, "New list", AccessibleRole::ListItem).len(), 1, "the arrow opens the New menu");
-        assert_eq!(ui.get_quick_add_request(), before + 1, "and adds nothing");
+        assert_eq!(ui.get_quick_add_request(), before, "and adds nothing");
+        assert_eq!(take(&log), Vec::<String>::new());
     }
 
     fn both_parts_of_the_new_button_answer_the_keyboard() {
-        let (ui, _log) = start();
+        let (ui, log) = start();
         let before = ui.get_quick_add_request();
         let focused = |label: &str| match label {
             "New text item" => ui.get_new_main_focused(),
@@ -2795,9 +2798,11 @@ ui_tests! {
         assert!(focused("New text item"), "Tab reaches the main part");
         press(ui.window(), &key(Key::Return));
         settle();
-        assert_eq!(ui.get_quick_add_request(), before + 1, "Enter on the main part adds an item");
-        press(ui.window(), &key(Key::Escape));
+        assert!(take(&log).contains(&"new-text-item".to_string()), "Enter on the main part asks for a new Text item");
+        press(ui.window(), &key(Key::Space));
         settle();
+        assert!(take(&log).contains(&"new-text-item".to_string()), "and so does Space");
+        assert_eq!(ui.get_quick_add_request(), before, "neither opens the quick-add box");
         let mut tabs = 0;
         while !focused("More new options") && tabs < 20 {
             press(ui.window(), &key(Key::Tab));
@@ -2808,6 +2813,18 @@ ui_tests! {
         press(ui.window(), &key(Key::Return));
         settle();
         assert_eq!(all(&ui, "New list", AccessibleRole::ListItem).len(), 1, "Enter on the arrow opens the menu");
+        press(ui.window(), &key(Key::Escape));
+        settle();
+        assert_eq!(all(&ui, "New list", AccessibleRole::ListItem).len(), 0);
+        let mut tabs = 0;
+        while !focused("More new options") && tabs < 20 {
+            press(ui.window(), &key(Key::Tab));
+            settle();
+            tabs += 1;
+        }
+        press(ui.window(), &key(Key::DownArrow));
+        settle();
+        assert_eq!(all(&ui, "New list", AccessibleRole::ListItem).len(), 1, "Down on the arrow opens the menu too");
     }
 
     fn enter_with_no_matches_creates_a_note_from_the_query() {

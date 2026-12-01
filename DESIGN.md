@@ -426,7 +426,7 @@ Layering: window → cards → lifted (drag) → popovers/menus → toasts → c
 
 | Surface | Width | Adaptation |
 |---|---|---|
-| Panel | < 300 | New and Open Snipdeck go icon-only; Compact drops the Edit action (it stays in More); Cards fall to one column below 288. Title column 170 at 260 |
+| Panel | < 300 | New and Open Snipdeck go icon-only; Compact drops the Edit action (it stays in More); Cards fall to one column below 288. Title column 170 at 260 (the floor is 284 now) |
 | Panel | docked full-height | Pinned strip wraps to 2 rows max, then scrolls |
 | Main | < 960 | Detail becomes an overlay sheet from the right (400px) |
 | Main | < 720 | Sidebar collapses to a 48px icon rail (scaled with the text size). The toggle at the top of the rail, and Ctrl+B, open the full sidebar as a drawer over the list with a 40% scrim; Esc, a click on the scrim or choosing an item closes it. Focus moves into the drawer and returns to the toggle. Settings and Help stack in a column on the rail, so neither reaches the status line |
