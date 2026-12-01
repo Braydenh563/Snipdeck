@@ -27,7 +27,7 @@ use snipdeck_app::{
 use snipdeck_core::{ItemLabel, ListAccent, ListIcon, Name, Sort, Tag, Timestamp};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
 use snipdeck_store::ListRepo as _;
-use snipdeck_store::{BoardRepo, ItemRepo, Store, TagRepo, TrashRepo};
+use snipdeck_store::{BlobStore as _, BoardRepo, ItemRepo, Store, TagRepo, TrashRepo};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 
@@ -1095,6 +1095,229 @@ fn deleting_a_list_trashes_it_with_its_items_and_undo_restores_it() {
     assert_eq!(screen.lists.len(), 3);
     assert_eq!(screen.counts.all, 10);
     assert_eq!(screen.lists[0].name, "Email replies", "back in its place");
+}
+
+/// The ids of the items of the list called `name` on the open board, in order.
+fn item_titles_of(ctl: &Ctl, screen: &MainScreen, name: &str) -> Vec<String> {
+    let id = screen.lists[list_index(screen, name)].id;
+    ctl.store()
+        .items(id)
+        .expect("items")
+        .iter()
+        .map(|i| i.title.clone())
+        .collect()
+}
+
+#[test]
+fn restoring_a_deleted_list_brings_its_items_back_from_the_list_that_kept_them() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let index = list_index(&screen, "Email replies");
+    let kept_by = screen.lists[index + 1].name.clone();
+    let own = item_titles_of(&ctl, &screen, "Email replies");
+    let theirs = item_titles_of(&ctl, &screen, &kept_by);
+    assert!(own.len() > 1, "the demo list holds items");
+    ctl.main_delete_list_at(index, false);
+    let screen = ctl.main_screen();
+    assert_eq!(
+        item_titles_of(&ctl, &screen, &kept_by).len(),
+        own.len() + theirs.len(),
+        "they moved to the next list"
+    );
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "Email replies");
+    ctl.main_action(MainAction::Restore, at);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::ListRestoredItems {
+            name: "Email replies".into(),
+            back: own.len(),
+            total: own.len(),
+        }
+    );
+    let screen = ctl.main_screen();
+    assert_eq!(item_titles_of(&ctl, &screen, "Email replies"), own);
+    assert_eq!(item_titles_of(&ctl, &screen, &kept_by), theirs);
+}
+
+#[test]
+fn restoring_a_deleted_list_leaves_items_that_moved_on_or_were_deleted_and_says_so() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let index = list_index(&screen, "Email replies");
+    let kept_by = screen.lists[index + 1].name.clone();
+    let far = screen.lists[index + 2].name.clone();
+    let own = item_titles_of(&ctl, &screen, "Email replies");
+    ctl.main_delete_list_at(index, false);
+    // One of them moves on to a third list, one is deleted.
+    open_list(&mut ctl, &kept_by);
+    let row = row_of(&ctl.main_screen(), &own[0]);
+    ctl.main_select(row, SelectMode::Replace);
+    assert!(ctl.main_action(MainAction::Move, row).is_none());
+    let screen = ctl.main_screen();
+    let target = screen
+        .move_targets
+        .iter()
+        .position(|t| t.label == far)
+        .expect("the third list");
+    ctl.main_move_to(target);
+    let row = row_of(&ctl.main_screen(), &own[1]);
+    ctl.main_select(row, SelectMode::Replace);
+    ctl.main_action(MainAction::Delete, row);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "Email replies");
+    ctl.main_action(MainAction::Restore, at);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::ListRestoredItems {
+            name: "Email replies".into(),
+            back: own.len() - 2,
+            total: own.len(),
+        }
+    );
+    let screen = ctl.main_screen();
+    assert_eq!(
+        item_titles_of(&ctl, &screen, "Email replies"),
+        own[2..].to_vec(),
+        "only the ones still where they were"
+    );
+    assert!(item_titles_of(&ctl, &screen, &far).contains(&own[0]));
+}
+
+#[test]
+fn a_restored_lists_old_record_does_not_pull_items_back_after_a_later_delete_with_its_items() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let index = list_index(&screen, "Email replies");
+    let kept_by = screen.lists[index + 1].name.clone();
+    let own = item_titles_of(&ctl, &screen, "Email replies");
+    ctl.main_delete_list_at(index, false);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "Email replies");
+    ctl.main_action(MainAction::Restore, at);
+    // One item goes to the other list by hand, then the list is deleted with its items.
+    open_list(&mut ctl, "Email replies");
+    let row = row_of(&ctl.main_screen(), &own[0]);
+    ctl.main_select(row, SelectMode::Replace);
+    assert!(ctl.main_action(MainAction::Move, row).is_none());
+    let target = ctl
+        .main_screen()
+        .move_targets
+        .iter()
+        .position(|t| t.label == kept_by)
+        .expect("the other list");
+    ctl.main_move_to(target);
+    let screen = ctl.main_screen();
+    let index = list_index(&screen, "Email replies");
+    ctl.main_delete_list_at(index, true);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "Email replies");
+    ctl.main_action(MainAction::Restore, at);
+    let screen = ctl.main_screen();
+    assert!(
+        item_titles_of(&ctl, &screen, &kept_by).contains(&own[0]),
+        "the item moved by hand stays where it is"
+    );
+    assert_eq!(
+        item_titles_of(&ctl, &screen, "Email replies"),
+        own[1..].to_vec()
+    );
+}
+
+#[test]
+fn a_list_deleted_with_no_record_in_the_store_restores_with_the_fallback_toast() {
+    use snipdeck_core::{Board, Item, List, Placement};
+    let dir = tempfile::tempdir().expect("dir");
+    let mut store = Store::open(dir.path()).expect("store");
+    let board = Board::new(Name::new("B").expect("name"), now());
+    store.insert_board(&board, Placement::Last).expect("board");
+    let a = List::new(board.id, Name::new("A").expect("name"), now());
+    let b = List::new(board.id, Name::new("Z").expect("name"), now());
+    store.insert_list(&a, Placement::Last).expect("a");
+    store.insert_list(&b, Placement::Last).expect("b");
+    let item = Item::new(a.id, "One".to_owned(), snipdeck_core::ItemKind::Text, now());
+    let content = store.put(b"body".to_vec()).expect("blob");
+    let formats =
+        snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(content)]).expect("formats");
+    store
+        .insert_item(&item, &formats, Placement::Last)
+        .expect("item");
+    let (mut ctl, _) = rig_on(store);
+    ctl.main_delete_list_at(0, false);
+    // A store from before the record existed holds no rows for it.
+    let raw = rusqlite::Connection::open(dir.path().join("snipdeck.db")).expect("raw");
+    raw.execute("DELETE FROM list_kept_items", [])
+        .expect("clear");
+    drop(raw);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "A");
+    ctl.main_action(MainAction::Restore, at);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::ListRestored {
+            name: "A".into(),
+            kept_by: Some("Z".into()),
+        }
+    );
+    assert_eq!(ctl.store().item(item.id).expect("item").list_id, b.id);
+}
+
+#[test]
+fn undoing_a_restored_list_sends_its_items_back_to_the_list_that_kept_them() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let index = list_index(&screen, "Email replies");
+    let kept_by = screen.lists[index + 1].name.clone();
+    let kept = item_titles_of(&ctl, &screen, &kept_by);
+    let own = item_titles_of(&ctl, &screen, "Email replies");
+    ctl.main_delete_list_at(index, false);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "Email replies");
+    ctl.main_action(MainAction::Restore, at);
+    ctl.undo();
+    let screen = ctl.main_screen();
+    let mut both = kept;
+    both.extend(own);
+    assert_eq!(item_titles_of(&ctl, &screen, &kept_by), both);
+}
+
+#[test]
+fn a_list_deleted_before_the_record_existed_restores_as_it_always_did() {
+    // Trashed straight in the store: no record of where its items went, no history step.
+    let mut store = demo::store(now()).expect("demo store");
+    let board = store.boards().expect("boards")[0].id;
+    let list = store.lists(board).expect("lists")[0].clone();
+    store
+        .trash(snipdeck_store::Trashable::List(list.id), now())
+        .expect("trash");
+    let (mut ctl, _) = rig_on(store);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), list.name.as_str());
+    ctl.main_action(MainAction::Restore, at);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::ListRestored {
+            name: list.name.as_str().to_owned(),
+            kept_by: None,
+        }
+    );
+}
+
+#[test]
+fn restoring_a_list_whose_items_were_deleted_with_it_says_plainly_it_is_back() {
+    let mut ctl = seeded();
+    let index = list_index(&ctl.main_screen(), "Email replies");
+    ctl.main_delete_list_at(index, true);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), "Email replies");
+    ctl.main_action(MainAction::Restore, at);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::ListRestored {
+            name: "Email replies".into(),
+            kept_by: None,
+        }
+    );
 }
 
 #[test]
@@ -2622,6 +2845,50 @@ fn the_list_editor_moves_a_list_to_another_board_and_opens_it_there() {
     assert!(screen.editor.is_none());
     assert!(!board_has_list(&ctl, "Work", "Addresses"));
     assert!(board_has_list(&ctl, &other_name, "Addresses"));
+}
+
+#[test]
+fn move_to_board_offers_the_other_boards_and_moves_the_list_there_with_one_undo() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let index = list_index(&screen, "Addresses");
+    let list = screen.lists[index].id;
+    assert_eq!(
+        screen.list_board_choices.len(),
+        0,
+        "closed: nothing offered"
+    );
+    ctl.main_list_board_start(index);
+    let screen = ctl.main_screen();
+    assert_eq!(
+        screen.list_board_choices.len(),
+        1,
+        "every board but its own"
+    );
+    let other_name = screen.list_board_choices[0].clone();
+    assert_ne!(other_name, "Work");
+    ctl.main_list_board_chosen(0);
+    let screen = ctl.main_screen();
+    assert_eq!(screen.list_board_choices.len(), 0, "answered: closed");
+    assert_eq!(screen.board_name, other_name, "the other board is open");
+    assert_eq!(screen.section, Section::List(list), "and the list with it");
+    assert_eq!(message(&screen), ToastMessage::ListSaved);
+    assert!(!board_has_list(&ctl, "Work", "Addresses"));
+    assert!(board_has_list(&ctl, &other_name, "Addresses"));
+    ctl.undo();
+    assert!(board_has_list(&ctl, "Work", "Addresses"));
+    assert!(!board_has_list(&ctl, &other_name, "Addresses"));
+}
+
+#[test]
+fn move_to_board_closed_without_a_pick_moves_nothing() {
+    let mut ctl = seeded();
+    let index = list_index(&ctl.main_screen(), "Addresses");
+    ctl.main_list_board_start(index);
+    ctl.main_list_board_cancel();
+    assert_eq!(ctl.main_screen().list_board_choices.len(), 0);
+    ctl.main_list_board_chosen(0);
+    assert!(board_has_list(&ctl, "Work", "Addresses"));
 }
 
 #[test]

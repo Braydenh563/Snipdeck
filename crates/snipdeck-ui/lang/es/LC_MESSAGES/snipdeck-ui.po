@@ -46,8 +46,8 @@ msgstr "225 %"
 msgid "A PNG picture. Snipdeck keeps its own copy."
 msgstr "Una imagen PNG. Snipdeck guarda su propia copia."
 
-msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A pinned Panel stays, and a docked one tucks back into its tab after a paste."
-msgstr "Un panel que se mostró con un atajo o desde la bandeja se oculta tras pegar o copiar. Un panel fijado permanece, y uno acoplado vuelve a recogerse en su pestaña tras pegar."
+msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
+msgstr "Un panel que se mostró con un atajo o desde la bandeja se oculta tras pegar o copiar. Un panel mantenido abierto permanece, y uno acoplado vuelve a recogerse en su pestaña tras pegar."
 
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Un tablero es un conjunto de listas, una para cada parte de tu trabajo. Una lista guarda tus fragmentos."
@@ -321,6 +321,9 @@ msgstr "Otro tablero ya tiene este nombre."
 
 msgid "Another item already uses this trigger."
 msgstr "Otro fragmento ya usa este activador."
+
+msgid "Another list on this board already has this name."
+msgstr "Otra lista de este tablero ya tiene este nombre."
 
 msgid "Another program already uses {}."
 msgstr "Otro programa ya usa {}."
@@ -1104,9 +1107,6 @@ msgstr "¿Eliminar definitivamente?"
 msgid "Delete for good…"
 msgstr "Eliminar definitivamente…"
 
-msgid "Delete forever"
-msgstr "Eliminar definitivamente"
-
 msgid "Delete group"
 msgstr "Eliminar grupo"
 
@@ -1788,14 +1788,17 @@ msgstr "Los fragmentos que pegues aparecerán aquí."
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr "Sus fragmentos van a la Papelera con ella. Puedes deshacerlo."
 
+msgid "Its items move to a new list on this board. You can undo it."
+msgstr "Sus fragmentos pasan a una lista nueva de este tablero. Puedes deshacerlo."
+
 msgid "Its items move to a new list. You can undo it."
 msgstr "Sus fragmentos pasan a una lista nueva. Puedes deshacerlo."
 
-msgid "Its items move to another list on this board. You can undo it."
-msgstr "Sus fragmentos pasan a otra lista de este tablero. Puedes deshacerlo."
-
 msgid "Its items move to the list below. You can undo it."
 msgstr "Sus fragmentos pasan a la lista de abajo. Puedes deshacerlo."
+
+msgid "Its items move to {} on this board. You can undo it."
+msgstr "Sus fragmentos pasan a {} en este tablero. Puedes deshacerlo."
 
 msgid "Its lists and items move to the board below. You can undo it."
 msgstr "Sus listas y fragmentos pasan al tablero indicado. Puedes deshacerlo."
@@ -2177,6 +2180,9 @@ msgstr "Mover sus fragmentos a"
 msgid "Move its lists to"
 msgstr "Mover sus listas a"
 
+msgid "Move list to board…"
+msgstr "Mover la lista a un tablero…"
+
 msgid "Move list {} down"
 msgstr "Bajar la lista {}"
 
@@ -2218,6 +2224,12 @@ msgstr "Desplázate por los resultados"
 
 msgid "Move to Trash"
 msgstr "Mover a la papelera"
+
+msgid "Move to board"
+msgstr "Mover a tablero"
+
+msgid "Move to board…"
+msgstr "Mover a tablero…"
 
 msgid "Move to list"
 msgstr "Mover a lista"
@@ -2405,6 +2417,9 @@ msgstr "Sin coincidencias en todos los tableros"
 
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
+
+msgid "No other board"
+msgstr "No hay otro tablero"
 
 msgid "No other group to nest under"
 msgstr "No hay otro grupo donde anidar"
@@ -3256,6 +3271,22 @@ msgstr "Restaurar el fragmento seleccionado"
 
 msgid "Restore the backup of {}"
 msgstr "Restaurar la copia del {}"
+
+msgid "Restored list “{}”"
+msgstr "Lista «{}» restaurada"
+
+msgid "Restored list “{}” with its {} item"
+msgid_plural "Restored list “{}” with its {} items"
+msgstr[0] "Lista «{}» restaurada, con su {} fragmento"
+msgstr[1] "Lista «{}» restaurada, con sus {} fragmentos"
+
+msgid "Restored list “{}” with {} of {} item; {} had moved"
+msgid_plural "Restored list “{}” with {} of {} items; {} had moved"
+msgstr[0] "Lista «{}» restaurada, con {} de {} fragmento; {} se había movido"
+msgstr[1] "Lista «{}» restaurada, con {} de {} fragmentos; {} se habían movido"
+
+msgid "Restored list “{}”; its items stayed in “{}”"
+msgstr "Lista «{}» restaurada; sus fragmentos siguen en «{}»"
 
 msgid "Restored the changes you had not saved."
 msgstr "Se restauraron los cambios que no habías guardado."
@@ -4587,14 +4618,14 @@ msgstr "Los cambios en este fragmento no se han guardado."
 msgid "Wheel"
 msgstr "Rueda"
 
+msgid "When Keep Panel open is off, the Panel hides as soon as you switch to another app. A Panel kept open stays, and a docked Panel that tucks goes to its tab instead."
+msgstr "Con «Mantener el panel abierto» desactivado, el panel se oculta en cuanto cambias a otra aplicación. Un panel mantenido abierto se queda, y uno acoplado que se recoge pasa a su pestaña."
+
 msgid "When Windows starts"
 msgstr "Al iniciar Windows"
 
 msgid "When a space or punctuation follows"
 msgstr "Cuando sigue un espacio o un signo de puntuación"
-
-msgid "When the pin is off, the Panel hides as soon as you switch to another app. A pinned Panel stays, and a docked Panel that tucks goes to its tab instead."
-msgstr "Con la chincheta desactivada, el panel se oculta en cuanto cambias a otra aplicación. Un panel fijado se queda, y uno acoplado que se recoge pasa a su pestaña."
 
 msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items."
 msgstr "Cuando escribes el activador de un fragmento en otro programa, Snipdeck lo sustituye por el texto del fragmento. Para ello Snipdeck observa las teclas que pulsas y guarda solo los últimos caracteres en memoria, nunca en disco.\nNo se expande nada en cuadros de contraseña, en programas configurados como «Nunca pegar», en programas que se ejecutan como administrador, mientras Snipdeck está en primer plano ni en fragmentos sensibles."
@@ -5111,6 +5142,9 @@ msgstr "s"
 
 msgid "save file download copy out"
 msgstr "guardar archivo descargar sacar"
+
+msgid "send transfer relocate other board workspace"
+msgstr "enviar transferir trasladar otro tablero espacio de trabajo"
 
 msgid "send transfer relocate other list"
 msgstr "enviar transferir trasladar otra lista"

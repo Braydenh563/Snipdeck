@@ -51,6 +51,9 @@ component SampleCard inherits ItemCard {
     context-menu-requested(x, y) => { root.act("menu", root.s.title); }
     picked(shift, control) => { root.act("pick", root.s.title); }
     reveal-requested(on) => { root.act(on ? "reveal" : "hide", root.s.title); }
+    // The tooltip the card asks for (empty when it closes), so a test sees what hovering a part says.
+    callback tipped(string);
+    tip(text, left, top, w, h, on) => { root.tipped(text); }
 }
 
 global DeckSamples {
@@ -97,6 +100,8 @@ export component DeckGallery inherits Window {
     // The last gesture a card reported: "use", "copy", "edit", "menu", "reveal" or "hide", and which card.
     in-out property <string> last-action;
     in-out property <string> last-title;
+    // The tooltip a compact card last asked for (empty once it closes).
+    in-out property <string> last-tip;
     in-out property <int> actions: 0;
     // Selection mode, as the main window sets it: a click picks, the use button still uses.
     in property <bool> pick-mode: false;
@@ -119,6 +124,7 @@ export component DeckGallery inherits Window {
                 variant: ItemCardVariant.compact;
                 s: s;
                 pick-mode: root.pick-mode;
+                tipped(text) => { root.last-tip = text; }
                 act(action, title) => {
                     root.last-action = action;
                     root.last-title = title;

@@ -189,6 +189,7 @@ where
             | Command::ColourGroup
             | Command::NestGroup
             | Command::MoveItem
+            | Command::MoveList
             | Command::TagItem
             | Command::ManageTags
             | Command::UseItem

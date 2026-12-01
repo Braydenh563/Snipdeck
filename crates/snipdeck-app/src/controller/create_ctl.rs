@@ -329,7 +329,7 @@ where
             .list(list)
             .map(|l| l.name.as_str().to_owned())
             .unwrap_or_default();
-        let step = self.record_step(action, vec![Change::Restore(item_targets(made))]);
+        let step = self.record_step(action, vec![Change::Create(item_targets(made))]);
         let message = if let Some(was_in) = was_in {
             ToastMessage::SavedAgain {
                 list: name,
@@ -358,7 +358,6 @@ where
             step,
             adds: Some(first),
             list: None,
-            purge: Vec::new(),
         });
     }
 

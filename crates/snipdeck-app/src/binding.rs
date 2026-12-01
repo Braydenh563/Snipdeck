@@ -653,6 +653,12 @@ where
                     self.controller.borrow_mut().open_item_editor(*id);
                     redraw_all();
                 }
+                Effect::EditItemTag(id) => {
+                    self.controller
+                        .borrow_mut()
+                        .open_item_editor_on_new_tag(*id);
+                    redraw_all();
+                }
                 Effect::MoveWindow(x, y) => {
                     let position = slint::PhysicalPosition::new(*x, *y);
                     if window.window().position() != position {
