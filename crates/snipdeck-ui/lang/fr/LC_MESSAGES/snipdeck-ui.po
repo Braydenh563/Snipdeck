@@ -2141,6 +2141,9 @@ msgstr "Autres formats"
 msgid "More formats…"
 msgstr "Autres formats…"
 
+msgid "More new options"
+msgstr "Plus d’options de création"
+
 msgid "More options"
 msgstr "Plus d’options"
 
@@ -2333,6 +2336,9 @@ msgstr "Nouvelle étiquette, puis Enter"
 
 msgid "New tag…"
 msgstr "Nouvelle étiquette…"
+
+msgid "New text item"
+msgstr "Nouvel extrait de texte"
 
 msgid "Newest backup {}, {} kept."
 msgstr "Dernière sauvegarde {}, {} conservées."

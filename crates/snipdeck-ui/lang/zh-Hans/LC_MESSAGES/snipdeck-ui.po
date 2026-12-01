@@ -2136,6 +2136,9 @@ msgstr "更多格式"
 msgid "More formats…"
 msgstr "更多格式…"
 
+msgid "More new options"
+msgstr "更多新建选项"
+
 msgid "More options"
 msgstr "更多选项"
 
@@ -2326,6 +2329,9 @@ msgstr "新建标签，然后按 Enter"
 
 msgid "New tag…"
 msgstr "新建标签…"
+
+msgid "New text item"
+msgstr "新建文本片段"
 
 msgid "Newest backup {}, {} kept."
 msgstr "最新备份 {}，保留 {} 份。"
