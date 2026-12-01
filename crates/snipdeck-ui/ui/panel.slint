@@ -2511,7 +2511,8 @@ export component PanelWindow inherits Window {
                                                 }
                                                 tip(text, left, top, w, h, on) => {
                                                     root.tip-set(text, left, top, w, h, on);
-                                                    root.row-tip-text = on ? text : "";
+                                                    // A row giving its tip back while an action's is up leaves the action's.
+                                                    root.row-tip-text = on ? text : text == root.row-tip-text ? "" : root.row-tip-text;
                                                     // The card answers the layer's ping; a row removed in place loses its tip.
                                                     if (on) {
                                                         TipHost.watched = true;

@@ -2846,14 +2846,20 @@ ui_tests! {
 
     // Owner, blind test 2 H7/L5: hovering a row shows its full text (reverses PANEL-32's "no per-row tooltip").
     fn a_row_shows_its_full_text_as_a_tooltip_on_hover_and_a_sensitive_row_shows_none() {
+        const FIRST: &str = "Reply\nA long reply that the row cuts short and then goes on for a while.";
+        const SECOND: &str = "Second\nAnother reply, for the direct move.";
         for layout in [PanelLayout::List, PanelLayout::Compact, PanelLayout::Cards] {
             let (ui, _log) = start();
             ui.set_layout(layout);
             let mut open = fixture::row(snipdeck_ui::ItemKind::Text, "Reply", "A long reply that the row cuts short.");
-            open.tip = "Reply\nA long reply that the row cuts short and then goes on for a while.".into();
+            open.tip = FIRST.into();
+            let mut next = fixture::row(snipdeck_ui::ItemKind::Text, "Second", "Another reply.");
+            next.tip = SECOND.into();
             let mut secret = fixture::row(snipdeck_ui::ItemKind::Sensitive, "Bank PIN", "");
             secret.masked_preview = "\u{2022}\u{2022}\u{2022}\u{2022}".into();
-            fixture::set_rows(&ui, vec![open, secret]);
+            // A model that wrongly sent the secret's text must still not reach the screen.
+            secret.tip = "LEAK".into();
+            fixture::set_rows(&ui, vec![open, next, secret]);
             settle();
             let list = rows(&ui);
             let body = |r: &ElementHandle| {
@@ -2862,22 +2868,64 @@ ui_tests! {
             };
             move_to(&ui, body(&list[0]));
             wait(900);
-            assert_eq!(
-                ui.get_tooltip_shown(),
-                "Reply\nA long reply that the row cuts short and then goes on for a while.",
-                "{layout:?}: the row's full text"
-            );
+            assert_eq!(ui.get_tooltip_shown(), FIRST, "{layout:?}: the row's full text");
             // The first row's tip hangs over the next row and the pointer may rest on it (WCAG 1.4.13), so leave it first.
             move_to(&ui, LogicalPosition::new(0.5, 0.5));
             wait(600);
             assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: the tip closes when the pointer leaves the row");
-            move_to(&ui, body(&list[1]));
+            move_to(&ui, body(&list[2]));
             wait(900);
             assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: a sensitive row shows no text");
+            move_to(&ui, LogicalPosition::new(0.5, 0.5));
+            wait(600);
+            // The direct move, with no detour: row 1's own tip replaces row 0's.
+            move_to(&ui, body(&list[0]));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), FIRST, "{layout:?}: row 0 again");
+            move_to(&ui, body(&list[1]));
+            wait(900);
+            // FINDING (measured: List rows 56px, Compact 36px, the tip 4px under row 0 and taller than the next row):
+            // below a row, its tip lies over the whole next row, and the tip may be rested on (WCAG 1.4.13), so a
+            // pointer going straight down lands on the tip and the next row's own tip waits until the pointer
+            // has left the tip. Cards sit side by side, so there the next card's tip shows at once.
+            let covered = layout != PanelLayout::Cards;
+            assert_eq!(
+                ui.get_tooltip_shown(),
+                if covered { FIRST } else { SECOND },
+                "{layout:?}: straight onto the next row (covered by row 0's tip: {covered})"
+            );
+            move_to(&ui, LogicalPosition::new(0.5, 0.5));
+            wait(600);
             // The type tile still names the kind, ahead of the row's tip.
             move_to(&ui, tile_of(&ui, &list[0]));
             wait(900);
             assert_eq!(ui.get_tooltip_shown(), "Text", "{layout:?}: the tile keeps its kind name");
+        }
+    }
+
+    // Review of blind test 2: the row and its actions each have a tip; moving from the row onto Copy must leave Copy's up.
+    fn moving_from_a_rows_body_onto_its_copy_action_shows_the_action_tip_not_nothing() {
+        const FIRST: &str = "Reply\nA long reply that the row cuts short and then goes on for a while.";
+        for layout in [PanelLayout::List, PanelLayout::Compact, PanelLayout::Cards] {
+            let (ui, _log) = start();
+            ui.set_layout(layout);
+            let mut open = fixture::row(snipdeck_ui::ItemKind::Text, "Reply", "A long reply that the row cuts short.");
+            open.tip = FIRST.into();
+            fixture::set_rows(&ui, vec![open, fixture::row(snipdeck_ui::ItemKind::Text, "Other", "Other text")]);
+            settle();
+            let list = rows(&ui);
+            let (p, s) = (list[0].absolute_position(), list[0].size());
+            move_to(&ui, LogicalPosition::new(p.x + s.width * 0.4, p.y + s.height / 2.0));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), FIRST, "{layout:?}: the row's text first");
+            let copy = row_button(&ui, 0, "Copy").expect("Copy shows on the hovered row");
+            move_to(&ui, centre(&copy));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), "Copy", "{layout:?}: the action's tip, from the row body");
+            // Back onto the body: the action's tip gives way to the row's.
+            move_to(&ui, LogicalPosition::new(p.x + s.width * 0.4, p.y + s.height / 2.0));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), FIRST, "{layout:?}: the row's text returns");
         }
     }
 
