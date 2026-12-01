@@ -70,3 +70,4 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - 20:04 #90 (2f25c53) CI watcher b6dqx7bwp; merge when green, then retarget #91 to the base. Leftovers worker stopped at its context ceiling. Converter UI #91 -> new worker session_01NKjURtxcYMRfcj9hS7MSHZ. #88 waits on the owner's golden OK.
 - 21:25 #90 symbols-extras merged; #91 retargeted to the base.
 - 21:38 UTC: #91 crops sent to owner (head 0fc261c, CI queued). #88 still waits for owner OK. Usage 88%; context high, compact next.
+- 23:00 UTC: #88 merged (731a60fb). #91 owner-OK'd re-render; dirty on .pot after #88, worker regenerating. Last item of focus 1-4.
