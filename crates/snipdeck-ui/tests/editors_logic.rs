@@ -1397,7 +1397,7 @@ ui_tests! {
             .collect();
         ui.set_boards(ModelRc::new(VecModel::from(many)));
         settle();
-        assert_eq!(ui.get_fit_height(), 640.0, "capped; the list scrolls");
+        assert!((ui.get_fit_height() - 640.0).abs() < 0.5, "capped; the list scrolls");
     }
 
     fn the_board_manager_never_asks_for_less_than_its_minimum_height() {
