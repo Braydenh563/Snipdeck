@@ -89,8 +89,7 @@ Features that exist now (user-facing list in `README.md` and `docs/user-guide.md
   history and folders of text files; export and daily backups.
 - Seven languages (en, es, de, fr, pt-BR, ja, zh-Hans); catalogues are checked by `scripts/i18n.py`.
 
-Not built yet (SPEC 5.4, library audit 29 and 30): the rope viewer for text of 16 KB to 5 MB (such text opens as a
-read-only prefix, so find and the text tools do not reach it), the image editor (crop, rotate, resize, redact),
+Not built yet (SPEC 5.4, library audit 29 and 30): the image editor (crop, rotate, resize, redact),
 decoding JPEG/WebP/GIF/BMP to a stored PNG, and Replace on an existing Image or File item. Reason: each is a large
 feature of its own (a virtualised text widget, an image pipeline, new crates) and was outside the time boxes of the
 audit fixes. Built since: find/replace, whole-text changes, the monospace switch and line numbers for text of 16 KB

@@ -44,6 +44,7 @@ pub mod language;
 pub mod link_open;
 pub mod list_text;
 pub mod log;
+pub mod long_text;
 pub mod main_binding;
 pub mod main_window;
 pub mod maintenance;

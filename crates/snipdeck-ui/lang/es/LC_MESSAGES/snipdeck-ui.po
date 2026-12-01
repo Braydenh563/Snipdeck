@@ -2388,6 +2388,9 @@ msgstr "Siguiente"
 msgid "Next list"
 msgstr "Lista siguiente"
 
+msgid "Next match"
+msgstr "Coincidencia siguiente"
+
 msgid "Next month"
 msgstr "Mes siguiente"
 
@@ -3107,6 +3110,9 @@ msgstr "Color anterior {}. Haz clic para volver."
 
 msgid "Previous list"
 msgstr "Lista anterior"
+
+msgid "Previous match"
+msgstr "Coincidencia anterior"
 
 msgid "Previous month"
 msgstr "Mes anterior"
