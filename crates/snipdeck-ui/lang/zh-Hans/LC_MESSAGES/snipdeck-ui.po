@@ -184,8 +184,8 @@ msgstr "给片段添加标签后，就能在这里找到它。"
 msgid "Add an item, or move items here from another list."
 msgstr "添加片段，或从其他列表移动到这里。"
 
-msgid "Add an item… (Enter to save)"
-msgstr "添加片段…(按 Enter 保存)"
+msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
+msgstr "添加片段…（Enter保存，Shift+Enter换行）"
 
 msgid "Add item"
 msgstr "添加片段"
@@ -475,6 +475,9 @@ msgstr "导入你的片段"
 
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "在你正在使用的应用旁边显示面板。"
+
+msgid "Brings the panel up beside the app you are in, or hides it."
+msgstr "在当前应用旁显示面板，或将其隐藏。"
 
 msgid "Browse for a file"
 msgstr "浏览文件"
@@ -1310,6 +1313,9 @@ msgstr "请输入数字，例如 12 或 3.5。"
 msgid "Enter a real date as {}, or leave it empty for today."
 msgstr "请按 {} 输入有效日期，留空则使用今天。"
 
+msgid "Enter adds a line. Ctrl+Enter saves."
+msgstr "Enter添加一行，Ctrl+Enter保存。"
+
 msgid "Enter creates “{}” in {}"
 msgstr "按 Enter 创建“{}”（位于 {}）"
 
@@ -1706,8 +1712,8 @@ msgstr "此处无法粘贴图片。请将图片保存为 PNG，并将其添加�
 msgid "Import"
 msgstr "导入"
 
-msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Import."
-msgstr "在“设置”的“导入”中，可从 TextExpander、Espanso、Beeftext、PhraseExpress、Ditto 或 CopyQ 导入。"
+msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Backups and your data."
+msgstr "可在“设置”的“备份和你的数据”中，从 TextExpander、Espanso、Beeftext、PhraseExpress、Ditto 或 CopyQ 导入。"
 
 msgid "Import from {}"
 msgstr "从 {} 导入"
@@ -1743,9 +1749,9 @@ msgstr "插入 {}"
 msgid "Install these triggers"
 msgstr "安装这些触发词"
 
-msgid "It holds {n} item"
-msgid_plural "It holds {n} items"
-msgstr[0] "它有 {n} 个片段"
+msgid "It holds {n} item."
+msgid_plural "It holds {n} items."
+msgstr[0] "它有 {n} 个片段。"
 
 msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
@@ -2015,6 +2021,9 @@ msgstr "设为当前颜色"
 
 msgid "Make default format"
 msgstr "设为默认格式"
+
+msgid "Make it a template"
+msgstr "设为模板"
 
 msgid "Make it fit your screen"
 msgstr "适配你的屏幕"
@@ -2687,6 +2696,9 @@ msgstr "打开面板"
 msgid "Opens"
 msgstr "打开"
 
+msgid "Opens a search box that finds an item and pastes it."
+msgstr "打开搜索框，查找片段并粘贴。"
+
 msgid "Opens in your browser."
 msgstr "在浏览器中打开。"
 
@@ -2866,6 +2878,9 @@ msgstr "粘贴到 {} · {}"
 
 msgid "Pastes the next item of the list in order."
 msgstr "按顺序粘贴列表中的下一个片段。"
+
+msgid "Pastes the next item of the paste stack into the app you are in."
+msgstr "把粘贴栈的下一个片段粘贴到当前应用。"
 
 msgid "Pasting"
 msgstr "正在粘贴"
@@ -3101,8 +3116,9 @@ msgstr "已清除“最近”"
 msgid "Recent entry actions"
 msgstr "最近条目操作"
 
-msgid "Recent holds {} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
-msgstr "“最近”中有{}个副本。关闭后会将其删除，除非你选择隐藏保留；保留的副本会在重新开启“最近”后再次显示。"
+msgid "Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on."
+msgid_plural "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
+msgstr[0] "“最近”中有 {n} 个副本。关闭后会将其删除，除非你选择隐藏保留；保留的副本会在重新开启“最近”后再次显示。"
 
 msgid "Recent is locked"
 msgstr "“最近”已锁定"
@@ -3373,6 +3389,9 @@ msgstr "将所有看板、列表和片段保存为一个 .snipdeck 文件，存�
 
 msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
 msgstr "将你按下时剪贴板中的文本，作为新片段保存到面板当前显示的列表中。"
+
+msgid "Saves what you copied last as a new item, from any app."
+msgstr "把你最后复制的内容保存为新片段，在任何应用中都可以。"
 
 msgid "Saving changed text removes the formatting."
 msgstr "保存修改后的文本会清除格式。"
@@ -4156,6 +4175,9 @@ msgstr "此文件夹位于网络共享上。共享离线时备份可能失败，
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "此文件夹由 {} 同步。每次备份都会上传，服务可能会用旧副本覆盖新副本。敏感片段仍保持加密，但同步的副本依然是副本。"
 
+msgid "This has a blank to fill in."
+msgstr "这里有一处需要填写的空白。"
+
 msgid "This is your only board. Add another before deleting it."
 msgstr "这是你唯一的看板。请先添加另一个再删除它。"
 
@@ -4474,6 +4496,9 @@ msgstr "使用 {}"
 msgid "Use {} ({})"
 msgstr "使用 {}（{}）"
 
+msgid "Use {} for a blank to fill in each time."
+msgstr "用 {} 表示每次要填写的空白。"
+
 msgid "Use {} for {}"
 msgstr "将 {} 用于 {}"
 
@@ -4684,8 +4709,8 @@ msgstr "无法打开你的资料库，已将其移至 Snipdeck 数据文件夹�
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "无法打开你的资料库，已将其移至 Snipdeck 数据文件夹中的 {}。目前还没有可供恢复的备份。"
 
-msgid "Your library lives in one folder, %LOCALAPPDATA%\\Snipdeck: snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
-msgstr "你的资料库位于一个文件夹 %LOCALAPPDATA%\\Snipdeck 中：snipdeck.db（看板、列表、片段、标签和回收站）、blobs（图片、文件和长文本）、settings.json、backups（保留你选定的份数）和 logs。"
+msgid "Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
+msgstr "你的资料库位于一个文件夹（默认是 %LOCALAPPDATA%\\Snipdeck，也可能是你选定的文件夹）中：snipdeck.db（看板、列表、片段、标签和回收站）、blobs（图片、文件和长文本）、settings.json、backups（保留你选定的份数）和 logs。"
 
 msgid "Your library locked after a while. The form for the sensitive template you were filling in was closed."
 msgstr "你的库在一段时间后已锁定。你正在填写的敏感模板表单已关闭。"
@@ -4924,6 +4949,9 @@ msgstr[0] "分组 {}，{}，{} 个片段"
 msgid "help docs manual how"
 msgstr "帮助 文档 手册 操作方法"
 
+msgid "help hints learn tricks start"
+msgstr "帮助 提示 学习 技巧 开始"
+
 msgid "history clipboard show"
 msgstr "历史 剪贴板 显示"
 
@@ -4935,10 +4963,6 @@ msgstr "https://example.com"
 
 msgid "in the item {}: {}"
 msgstr "在片段 {} 中：{}"
-
-msgid "in {n} list"
-msgid_plural "in {n} lists"
-msgstr[0] "在 {n} 个列表中"
 
 msgid "items can be nested {} deep and used {} times in one template"
 msgstr "片段最多可嵌套 {} 层，在一个模板中最多使用 {} 次"
@@ -4996,10 +5020,6 @@ msgstr "没有名为 {} 的片段"
 
 msgid "notepad.exe"
 msgstr "notepad.exe"
-
-msgid "on {n} board."
-msgid_plural "on {n} boards."
-msgstr[0] "在 {n} 个看板上。"
 
 msgid "one of d, w, mo, y, h, min"
 msgstr "d、w、mo、y、h、min 之一"
@@ -5157,17 +5177,29 @@ msgstr "视图 模式 布局 列表 紧密 行 高度 间距 切换"
 msgid "window geometry default restore move resize cut off"
 msgstr "窗口 几何 默认 恢复 移动 大小 被截断"
 
+msgid "{n} board is in use."
+msgid_plural "{n} boards are in use."
+msgstr[0] "正在使用 {n} 个看板。"
+
+msgid "{n} check needs a look."
+msgid_plural "{n} checks need a look."
+msgstr[0] "有 {n} 项检查需要留意。"
+
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} 个片段"
 
-msgid "{n} item will be added"
-msgid_plural "{n} items will be added"
-msgstr[0] "将添加 {n} 个片段"
+msgid "{n} item will be added."
+msgid_plural "{n} items will be added."
+msgstr[0] "将添加 {n} 个片段。"
 
 msgid "{n} list"
 msgid_plural "{n} lists"
 msgstr[0] "{n} 个列表"
+
+msgid "{n} list is affected."
+msgid_plural "{n} lists are affected."
+msgstr[0] "将影响 {n} 个列表。"
 
 msgid "{n} match"
 msgid_plural "{n} matches"
@@ -5331,9 +5363,6 @@ msgstr "{} 需要一个参数：{}"
 msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] "将新建 {} 个看板"
-
-msgid "{} of the checks need a look."
-msgstr "有 {} 项检查需要留意。"
 
 msgid "{} of {} characters"
 msgstr "{} / {} 个字符"

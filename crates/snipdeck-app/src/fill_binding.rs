@@ -151,6 +151,24 @@ where
         self.size.set(size);
     }
 
+    /// The form's content grew or shrank (a month grid): the open window follows to the new height.
+    fn refit(&self) {
+        let Some(window) = self.shell.window() else {
+            return;
+        };
+        let size = (FILL_WIDTH, window.get_content_height());
+        if !self.shell.is_open() || size == self.size.get() {
+            return;
+        }
+        let pick = self.controller.borrow().settings().picker_side;
+        let frame = self
+            .anchor
+            .get()
+            .and_then(|anchor| placement::place_at(&*self.host, anchor, size, pick));
+        self.shell.place(&window, frame, size);
+        self.size.set(size);
+    }
+
     fn give_up(self: &Rc<Self>) {
         self.act(|ctl| {
             ctl.cancel_fill();
@@ -229,6 +247,7 @@ where
                 }
             }
         });
+        wire!(on_resized, |core| core.refit());
         wire!(on_submitted, |core, fields| {
             let values: Vec<String> = fields.iter().map(|f| f.value.to_string()).collect();
             core.submit(&values);

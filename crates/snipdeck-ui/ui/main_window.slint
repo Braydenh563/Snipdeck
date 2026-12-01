@@ -120,7 +120,7 @@ export enum ItemAction { use, copy, edit, duplicate, pin, move, tag, paste-as, d
 
 // The pages the Help menu and its shortcuts open (the host's HelpTopic). "Show Panel" is not one: it has its own
 // callback. Named so the menu's row order and the keys (F1, Ctrl+/) cannot drift apart from the host's mapping.
-export enum HelpPage { troubleshoot, guide, about, shortcuts }
+export enum HelpPage { troubleshoot, guide, about, shortcuts, tips }
 
 // A toolbar button that shows its words: a ghost button (h32, `type.base` 500) with an optional key combo or a caret
 // after the label. Below the width `compact` is set by the window it is icon-only, with the same name for assistive
@@ -441,6 +441,7 @@ export component MainWindow inherits Window {
     callback quick-add-full(string, int, bool);
     // What a text looks like (0 Text, 1 Link, 2 Template), for the box's preselected kind.
     pure callback detect-kind(string) -> int;
+    pure callback is-multi-line(string) -> bool;
     // Counts up to open the quick-add box and focus it (Ctrl+N in an open list).
     in-out property <int> quick-add-request: 0;
     // The box is open: it owns the typing keys (/, Ctrl+Z) like the search field does.
@@ -2453,6 +2454,7 @@ export component MainWindow inherits Window {
                         show-more: true;
                         open-request: root.quick-add-request;
                         detect-kind(t) => { root.detect-kind(t) }
+                        is-multi-line(t) => { root.is-multi-line(t) }
                         create(t, k, s) => { root.quick-add-requested(t, k, s); }
                         full-editor(t, k, s) => { root.quick-add-full(t, k, s); }
                         closed => { root.focus-items(); }
@@ -3611,6 +3613,7 @@ export component MainWindow inherits Window {
         entries: [
             { text: @tr("User guide"), shortcut: "F1" },
             { text: @tr("Keyboard shortcuts"), shortcut: "Ctrl+/" },
+            { text: @tr("Tips") },
             { text: @tr("Troubleshoot…") },
             { text: @tr("About Snipdeck") },
             { text: @tr("Recent messages") },
@@ -3626,18 +3629,20 @@ export component MainWindow inherits Window {
         activated(i) => {
             // Recent messages opens a dialog that takes the focus; closing the menu must not queue a focus
             // return to the Help button that would run after it. The dialog's `closed` returns it instead.
-            if (i == 4) { root.menu-origin = 0; }
+            if (i == 5) { root.menu-origin = 0; }
             root.close-menus();
-            // The row order is the `entries` list above (the separator is row 5).
+            // The row order is the `entries` list above (the separator is row 6).
             if (i == 0) {
                 root.help-requested(HelpPage.guide);
             } else if (i == 1) {
                 root.help-requested(HelpPage.shortcuts);
             } else if (i == 2) {
-                root.help-requested(HelpPage.troubleshoot);
+                root.help-requested(HelpPage.tips);
             } else if (i == 3) {
-                root.help-requested(HelpPage.about);
+                root.help-requested(HelpPage.troubleshoot);
             } else if (i == 4) {
+                root.help-requested(HelpPage.about);
+            } else if (i == 5) {
                 root.recent-messages-requested();
                 root.menu-origin = 1;
                 root.recent-messages-open = true;

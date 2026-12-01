@@ -42,6 +42,24 @@ pub fn back_on_ui<T: Send + 'static>(
     }
 }
 
+/// Runs `work` on a worker thread and `then` with its answer on the UI thread. Where the archive
+/// jobs run inline (tests, fakes) both run on the calling thread, so the step is done on return.
+pub fn off_ui<T: Send + 'static>(
+    work: impl FnOnce() -> T + Send + 'static,
+    then: impl FnOnce(T) + 'static,
+) {
+    if !crate::archive_job::offload().threaded() {
+        then(work());
+        return;
+    }
+    let back = back_on_ui(then);
+    let spawned = std::thread::Builder::new()
+        .name("snipdeck-scan".to_owned())
+        .spawn(move || back(work()));
+    // No thread: the answer never comes and the page keeps what it showed.
+    drop(spawned);
+}
+
 fn run<T: 'static>(id: u64, answer: T) {
     let waiting = PENDING.with(|pending| pending.borrow_mut().remove(&id));
     if let Some(next) = waiting.and_then(|any| any.downcast::<Box<dyn FnOnce(T)>>().ok()) {
