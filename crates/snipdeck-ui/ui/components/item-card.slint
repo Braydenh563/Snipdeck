@@ -265,6 +265,8 @@ export component ItemCard inherits Rectangle {
     in property <bool> actions-hidden: false;
     // Row: the row's tooltip ("Click to paste into Outlook. Shift+click copies.").
     in property <string> row-tip;
+    // The row's tooltips (its text, the kind name on the tile) are on. Off while the Panel marks rows for a bulk action.
+    in property <bool> tips: !root.pick-mode;
 
     callback use();
     // `route-clicks` (the Panel): a plain left click, a middle click and a double click leave as these instead of `use`,
@@ -481,7 +483,7 @@ export component ItemCard inherits Rectangle {
     // The pointer is on the type tile: the row's tooltip gives way to the kind's name.
     property <bool> over-tile: touch.has-hover && touch.mouse-x >= root.tile-x && touch.mouse-x < root.tile-x + root.q-tile-size
         && touch.mouse-y >= root.tile-y && touch.mouse-y < root.tile-y + root.q-tile-size;
-    property <string> tip-text: touch.has-hover && !root.pick-mode ? (root.over-tile ? root.kind-name : root.row-tip) : "";
+    property <string> tip-text: touch.has-hover && root.tips ? (root.over-tile ? root.kind-name : root.row-tip) : "";
     changed tip-text => {
         root.report-tip(root.tip-text, root.absolute-position.x + (root.over-tile ? root.tile-x : 0px),
             root.absolute-position.y + (root.over-tile ? root.tile-y : 0px), root.over-tile ? root.q-tile-size : root.width,

@@ -2128,6 +2128,11 @@ fn main_row(
         swatch,
         has_swatch,
         tag_hit: marks.tag_hit.as_str().into(),
+        tip: if row.header.is_some() || !matches!(row.key, Key::Item(_)) {
+            SharedString::new()
+        } else {
+            crate::binding::row_tip(row.kind, row.sensitive, &row.title, &row.preview).into()
+        },
         masked_preview: if row.sensitive {
             crate::binding::MASKED_PREVIEW.into()
         } else {
@@ -2755,6 +2760,7 @@ mod tests {
             thumb: None,
         };
         let mapped = main_row(&row, false, &|_| String::new());
+        assert_eq!(mapped.tip.as_str(), "Q3 Report\nsee the report today");
         assert_eq!(mapped.mark_before.as_str(), "Q3 ");
         assert_eq!(mapped.mark_text.as_str(), "Report");
         assert_eq!(mapped.preview_before.as_str(), "see the ");
@@ -2762,6 +2768,7 @@ mod tests {
         row.sensitive = true;
         row.marks = crate::search_mark::marks("Q3 Report", "hunter", true, None, "report");
         let secret = main_row(&row, false, &|_| String::new());
+        assert_eq!(secret.tip.as_str(), "", "a secret is never in a tooltip");
         assert_eq!(secret.preview.as_str(), "");
         assert_eq!(secret.preview_match.as_str(), "");
         assert_eq!(

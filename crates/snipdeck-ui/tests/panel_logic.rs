@@ -409,6 +409,36 @@ fn set_pinned(ui: &PanelWindow, items: Vec<PinnedItem>) {
     settle();
 }
 
+const LONG_LISTS: [&str; 3] = [
+    "Quarterly planning notes for the whole team",
+    "Customer support macros and canned replies",
+    "Personal reminders that never fit a tab",
+];
+
+fn set_long_lists(ui: &PanelWindow) {
+    let tabs: Vec<snipdeck_ui::TabItem> = LONG_LISTS
+        .iter()
+        .map(|name| snipdeck_ui::TabItem {
+            text: (*name).into(),
+            accent: slint::Color::from_rgb_u8(0x0d, 0x94, 0x88),
+            icon: slint::Image::default(),
+        })
+        .collect();
+    ui.set_tabs(ModelRc::new(VecModel::from(tabs)));
+    settle();
+}
+
+fn overlaps(a: &ElementHandle, b: &ElementHandle) -> bool {
+    let ((ap, asz), (bp, bsz)) = (
+        (a.absolute_position(), a.size()),
+        (b.absolute_position(), b.size()),
+    );
+    ap.x < bp.x + bsz.width
+        && bp.x < ap.x + asz.width
+        && ap.y < bp.y + bsz.height
+        && bp.y < ap.y + asz.height
+}
+
 /// Same shape as `inputs_logic`: Slint's testing platform is process-wide and bound to one thread.
 macro_rules! ui_tests {
     ($(fn $name:ident() $body:block)*) => {
@@ -2818,6 +2848,93 @@ ui_tests! {
         fixture::set_rows(&ui, fixture::numbered_rows(2));
         settle();
         assert_eq!(ui.get_tooltip_shown(), "More");
+    }
+
+    // Owner, blind test 2 H7/L5: hovering a row shows its full text (reverses PANEL-32's "no per-row tooltip").
+    fn a_row_shows_its_full_text_as_a_tooltip_on_hover_and_a_sensitive_row_shows_none() {
+        for layout in [PanelLayout::List, PanelLayout::Compact, PanelLayout::Cards] {
+            let (ui, _log) = start();
+            ui.set_layout(layout);
+            let mut open = fixture::row(snipdeck_ui::ItemKind::Text, "Reply", "A long reply that the row cuts short.");
+            open.tip = "Reply\nA long reply that the row cuts short and then goes on for a while.".into();
+            let mut secret = fixture::row(snipdeck_ui::ItemKind::Sensitive, "Bank PIN", "");
+            secret.masked_preview = "\u{2022}\u{2022}\u{2022}\u{2022}".into();
+            fixture::set_rows(&ui, vec![open, secret]);
+            settle();
+            let list = rows(&ui);
+            let body = |r: &ElementHandle| {
+                let (p, s) = (r.absolute_position(), r.size());
+                LogicalPosition::new(p.x + s.width * 0.6, p.y + s.height / 2.0)
+            };
+            move_to(&ui, body(&list[0]));
+            wait(900);
+            assert_eq!(
+                ui.get_tooltip_shown(),
+                "Reply\nA long reply that the row cuts short and then goes on for a while.",
+                "{layout:?}: the row's full text"
+            );
+            move_to(&ui, body(&list[1]));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: a sensitive row shows no text");
+            // The type tile still names the kind, ahead of the row's tip.
+            move_to(&ui, tile_of(&ui, &list[0]));
+            wait(900);
+            assert_eq!(ui.get_tooltip_shown(), "Text", "{layout:?}: the tile keeps its kind name");
+        }
+    }
+
+    // ---- Tab strip (blind test 2, M7) and the last row (L1) ------------------------------------------
+
+    fn the_tab_strip_reserves_the_width_of_its_buttons_and_a_long_name_stays_inside_its_tab() {
+        let (ui, _log) = start();
+        set_long_lists(&ui);
+        let buttons: Vec<ElementHandle> = ["Scroll left", "Scroll right", "All lists", "Add list"]
+            .iter()
+            .map(|l| find(&ui, l, AccessibleRole::Button))
+            .collect();
+        let strip_right = ui.get_tabs_right();
+        for b in &buttons {
+            assert!(
+                b.absolute_position().x >= strip_right - 0.5,
+                "a button at x {} lies over the tabs, which end at {strip_right}",
+                b.absolute_position().x
+            );
+        }
+        for (i, a) in buttons.iter().enumerate() {
+            for b in &buttons[i + 1..] {
+                assert!(!overlaps(a, b), "two strip buttons overlap");
+            }
+        }
+        for name in LONG_LISTS {
+            let tab = find(&ui, name, AccessibleRole::Tab);
+            assert!(tab.size().width <= 3.0 * 48.0 + 0.5, "{name}: a tab is at most 144px wide, was {}", tab.size().width);
+        }
+    }
+
+    fn the_list_menu_button_shows_only_when_the_tabs_overflow_and_a_choice_selects_that_list() {
+        let (ui, log) = start();
+        assert!(missing(&ui, "All lists", AccessibleRole::Button), "three short names fit: no list menu");
+        assert!(missing(&ui, "Scroll right", AccessibleRole::Button));
+        set_long_lists(&ui);
+        take(&log);
+        find(&ui, "All lists", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        let entry = find(&ui, LONG_LISTS[2], AccessibleRole::ListItem);
+        entry.invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["tab:2"], "the chosen list is selected");
+        assert!(missing(&ui, LONG_LISTS[2], AccessibleRole::ListItem), "the menu closes");
+    }
+
+    fn a_scrolled_list_draws_no_deck_edge_bars_over_its_last_row() {
+        let (ui, _log) = start();
+        fixture::set_rows(&ui, fixture::numbered_rows(24));
+        settle();
+        ui.set_selected_index(15);
+        settle();
+        assert!(ui.get_scroll_y() < -100.0, "scrolled: {}", ui.get_scroll_y());
+        let bars = ElementQuery::from_root(&ui).match_inherits("DeckEdge").find_all();
+        assert!(bars.is_empty(), "{} deck edge bars still drawn", bars.len());
     }
 
     // ---- Kebab menu ---------------------------------------------------------------------------------

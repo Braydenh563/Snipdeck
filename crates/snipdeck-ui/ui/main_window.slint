@@ -25,7 +25,6 @@ import { Toggle } from "components/choice.slint";
 import { Icon } from "components/icon.slint";
 import { KeyCombo } from "components/keycap.slint";
 import { ItemCard, ItemKind, ItemCardVariant } from "components/item-card.slint";
-import { DeckEdge, DeckEdgePosition } from "components/deck-edge.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 import { SidebarItem, SidebarItemKind } from "components/sidebar-item.slint";
 import { BoardSwitcher } from "components/board-switcher.slint";
@@ -72,6 +71,8 @@ export struct MainRow {
     tag-hit: string,
     // Stands in for a sensitive item's preview.
     masked-preview: string,
+    // The row's tooltip: the title, then the item's text (empty for a sensitive item, never its text).
+    tip: string,
     // Mixed views (search, All items, Pinned, Recent): the list the item lives in, with its colour.
     list-name: string,
     list-color: color,
@@ -238,6 +239,8 @@ component MainCard inherits ItemCard {
     in property <MainRow> data;
 
     pick-mode: true;
+    tips: true;
+    row-tip: root.data.tip;
     numbered: false;
     keyboard-focusable: false;
     kind: root.data.kind;
@@ -2867,18 +2870,6 @@ export component MainWindow inherits Window {
                                 list.content-y = y;
                             }
                         }
-                        if root.rows.length > 0 && list.content-y < -1px: DeckEdge {
-                            position: DeckEdgePosition.top;
-                            x: root.pad;
-                            y: Space.s1;
-                            width: parent.width - 2 * root.pad;
-                        }
-                        if root.rows.length > 0 && list.content-height + list.content-y > list.height + 1px: DeckEdge {
-                            position: DeckEdgePosition.bottom;
-                            x: root.pad;
-                            y: parent.height - self.height;
-                            width: parent.width - 2 * root.pad;
-                        }
                     }
 
                     // ---- Tiles ---------------------------------------------------------------------
@@ -3041,18 +3032,6 @@ export component MainWindow inherits Window {
                                 root.follow-cursor = false;
                                 grid.content-y = y;
                             }
-                        }
-                        if root.rows.length > 0 && grid.content-y < -1px: DeckEdge {
-                            position: DeckEdgePosition.top;
-                            x: root.pad;
-                            y: Space.s1;
-                            width: parent.width - 2 * root.pad;
-                        }
-                        if root.rows.length > 0 && grid.content-height + grid.content-y > grid.height + 1px: DeckEdge {
-                            position: DeckEdgePosition.bottom;
-                            x: root.pad;
-                            y: parent.height - self.height;
-                            width: parent.width - 2 * root.pad;
                         }
                     }
 
