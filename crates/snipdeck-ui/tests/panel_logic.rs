@@ -404,7 +404,7 @@ fn away(ui: &PanelWindow) -> LogicalPosition {
     let picker = find(ui, "Board: Work", AccessibleRole::Button);
     let search = find(ui, "Search (Ctrl+F)", AccessibleRole::Button);
     let left = picker.absolute_position().x + picker.size().width;
-    LogicalPosition::new((left + search.absolute_position().x) / 2.0, 44.0)
+    LogicalPosition::new(f32::midpoint(left, search.absolute_position().x), 44.0)
 }
 
 fn set_pinned(ui: &PanelWindow, items: Vec<PinnedItem>) {
