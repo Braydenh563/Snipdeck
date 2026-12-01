@@ -44,3 +44,7 @@ Branch `claude/blind3` off `claude/compassionate-pascal-pod8ux` (731a60f). No co
 - Fable P3 report copied (tester-p3.md, cited crops p3-*).
 - P3 #1 pinned-paste "no toast" in HC: not reproduced (toast area [812,796 296x40] bright 0.3 s after click; coord-hc-pinned-toast.png). Unpinned no-toast confirmed.
 - Running: Fable P2, P4, P5. Next: P7 when a slot frees; P6 after P5 on a copy of P5's data. Then blind3.md, PR, hub message.
+
+## Update 6
+- Fable P2 report copied. P7 launched (Fable). Running: P4, P5, P7. P6 after P5.
+- CONFIRMED High: paste toast is one behind in a pinned Panel. First paste: no toast for 7.7 s (toast area mean 0.90 = page colour). Second paste shows the first item's name; Alt+2 showed "Pasted “Meeting follow-up” into Mail". Default and HC. coord-toast-one-behind.png. So blind-2 H1 is only partly fixed; P3 #1 is right in effect.
