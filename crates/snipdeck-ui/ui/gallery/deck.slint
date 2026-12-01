@@ -52,7 +52,8 @@ component SampleCard inherits ItemCard {
     reveal-requested(on) => { root.act(on ? "reveal" : "hide", root.s.title); }
     // The tooltip the card asks for (empty when it closes), so a test sees what hovering a part says.
     callback tipped(string);
-    tip(text, left, top, w, h, on) => { root.tipped(text); }
+    // The shown tip, or "" once it closes (a closing card names the tip it put up).
+    tip(text, left, top, w, h, on) => { root.tipped(on ? text : ""); }
 }
 
 global DeckSamples {

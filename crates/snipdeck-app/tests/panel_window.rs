@@ -256,10 +256,27 @@ fn pointer_clicks_on_tabs_pinned_chips_and_rows_reach_the_controller() {
         r.window().set_size(slint::LogicalSize::new(320.0, 480.0));
         slint::platform::update_timers_and_animations();
 
-        click(
-            r.window(),
-            &element(&r.ui, "Addresses", AccessibleRole::Tab),
+        // At 320px the strip reserves its Scroll and All lists buttons (M7) and "Addresses" runs under them:
+        // scroll it fully into view first, as a user would, then click it.
+        let addresses = element(&r.ui, "Addresses", AccessibleRole::Tab);
+        let scroll_left = element(&r.ui, "Scroll left", AccessibleRole::Button);
+        for _ in 0..5 {
+            if addresses.absolute_position().x + addresses.size().width
+                <= scroll_left.absolute_position().x
+            {
+                break;
+            }
+            click(
+                r.window(),
+                &element(&r.ui, "Scroll right", AccessibleRole::Button),
+            );
+        }
+        assert!(
+            addresses.absolute_position().x + addresses.size().width
+                <= scroll_left.absolute_position().x,
+            "Scroll right brought the tab clear of the buttons"
         );
+        click(r.window(), &addresses);
         assert_eq!(
             r.titles(),
             ["Home address", "Office"],
