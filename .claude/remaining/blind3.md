@@ -33,3 +33,9 @@ Branch `claude/blind3` off `claude/compassionate-pascal-pod8ux` (731a60f). No co
   coordinator's own and stand.
 - Persona briefs now in `blind3/harness-personas.md`. Fable P1-P3 running; then P4, P5, P7; then P6
   on a copy of P5's library.
+
+## Update 4
+- Fable P1 report in. Verified from it: tab strip shows the wrong list after "All lists" (coord-tabs-wrong-list.png); first click on a card in a pinned Panel does not paste when another Snipdeck window was active (coord-first-click-no-paste.png; may be X11); default paste hides the Panel with no toast (screen all black); quick-box labels clipped.
+- Note: the a11y tree lags one toast behind; judge toasts by screenshot.
+- H11 fixed (button inserts {pickdate:Date}; {datetime:FORMAT} pastes "2026-12-01 23:31").
+- Fable P2, P3, P4 running; then P5, P7; then P6.
