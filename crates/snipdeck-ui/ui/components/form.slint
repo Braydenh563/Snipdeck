@@ -123,7 +123,7 @@ export global SettingsFilter {
 }
 
 // The "?" beside a section heading: the section's long explanation opens as a popup (same behaviour as a row's).
-component SectionHelp inherits Rectangle {
+export component SectionHelp inherits Rectangle {
     in property <string> text;
     in property <string> title;
     property <int> help-id: -1;
