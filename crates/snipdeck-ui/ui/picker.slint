@@ -666,7 +666,7 @@ export component PickerWindow inherits Window {
                         // The place stays on the selected row too, left of its actions: the use label is in the footer.
                         list-name: row.board-name != "" ? row.board-name + " \u{b7} " + row.list-name : row.list-name;
                         list-color: row.list-color;
-                        selected: i == root.sel;
+                        cursor: i == root.sel;
                         masked-hint: root.query != "" ? @tr("Hidden. Clear the search, then hold Space to reveal.") : @tr("Hidden. Hold Space to reveal.");
                         revealed: i == root.revealed-index;
                         pulling: i == root.used-index;
