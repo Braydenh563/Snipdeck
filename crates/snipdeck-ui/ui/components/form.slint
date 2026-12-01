@@ -122,6 +122,32 @@ export global SettingsFilter {
     }
 }
 
+// The "?" beside a section heading: the section's long explanation opens as a popup (same behaviour as a row's).
+export component SectionHelp inherits Rectangle {
+    in property <string> text;
+    in property <string> title;
+    property <int> help-id: -1;
+    width: Space.hit-min * SystemLook.text-scale;
+    IconButton {
+        y: (parent.height - self.height) / 2;
+        icon: Icons.question;
+        size: IconButtonSize.sm;
+        scaled: true;
+        tooltip: root.text;
+        a11y-name: @tr("Help: {}", root.title);
+        own-tooltip: true;
+        changed has-hover => { if (!(self.has-hover || self.has-focus)) { TipHost.hide(root.help-id); } }
+        changed has-focus => {
+            if (!(self.has-hover || self.has-focus)) { TipHost.hide(root.help-id); }
+            if (self.has-focus) { HelpReveal.reveal(self.absolute-position.y, self.height); }
+        }
+        clicked => {
+            root.help-id = TipHost.show(root.text, self.absolute-position.x, self.absolute-position.y, self.width, self.height);
+            TipHost.open = true;
+        }
+    }
+}
+
 export component FormSection inherits VerticalLayout {
     in property <string> title;
     // The titles of this section's rows, for the Settings search (the section hides when none matches). Empty on pages
@@ -133,6 +159,8 @@ export component FormSection inherits VerticalLayout {
     in property <length> gap: 0px;
     // Shows a "Reset" button on the heading; the host puts the section's settings back to their defaults.
     in property <bool> resettable: false;
+    // A long explanation of the section: behind a "?" beside the heading, not a paragraph under it.
+    in property <string> help;
     callback reset-requested();
     // The section was asked for by a link; `y` is its top in window coordinates.
     callback located(y: length);
@@ -151,18 +179,33 @@ export component FormSection inherits VerticalLayout {
     alignment: start;
     accessible-role: groupbox;
     accessible-label: root.title;
+    accessible-description: root.help;
 
     if root.shown: VerticalLayout {
         spacing: Space.s1;
         padding-bottom: Space.s1;
         // A section with no Reset draws its heading exactly as before.
-        if !root.resettable: Text {
+        if !root.resettable && root.help == "": Text {
             text: root.title;
             color: Theme.text-primary;
             font-family: Fonts.sans;
             font-size: Type.md;
             font-weight: Type.semibold;
             accessible-role: none;
+        }
+        if !root.resettable && root.help != "": HorizontalLayout {
+            spacing: Space.s2;
+            alignment: start;
+            Text {
+                text: root.title;
+                color: Theme.text-primary;
+                font-family: Fonts.sans;
+                font-size: Type.md;
+                font-weight: Type.semibold;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+            SectionHelp { text: root.help; title: root.title; }
         }
         if root.resettable: HorizontalLayout {
             spacing: Space.s2;
@@ -177,6 +220,7 @@ export component FormSection inherits VerticalLayout {
                 font-weight: Type.semibold;
                 accessible-role: none;
             }
+            if root.help != "": SectionHelp { text: root.help; title: root.title; }
             Button {
                 text: @tr("Reset");
                 a11y-label: @tr("Reset {}", root.title);

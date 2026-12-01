@@ -22,7 +22,7 @@ import { Dialog } from "components/dialog.slint";
 import { ImportTexts } from "import_texts.slint";
 import { MasterPasswordForm, MasterMode, MasterProblem } from "master_password.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
-import { FormField, FormScroll, FormSection, SettingRow, SettingsFilter, HelpReveal, Segmented, SelectField, NumberStepper } from "components/form.slint";
+import { FormField, FormScroll, FormSection, SectionHelp, SettingRow, SettingsFilter, HelpReveal, Segmented, SelectField, NumberStepper } from "components/form.slint";
 
 // One global shortcut as the page shows it. The order of `SettingsPage.hotkeys` is fixed: show or hide the panel,
 // open the picker, capture, paste next.
@@ -1440,21 +1440,22 @@ export component SettingsPage inherits Window {
                             }
                         }
                     }
-                    Text {
-                        text: @tr("Never keep copies from these programs");
-                        color: Theme.text-primary;
-                        font-family: Fonts.sans;
-                        font-size: Type.base;
-                        font-weight: Type.semibold;
-                        accessible-role: none;
-                    }
-                    Text {
-                        text: @tr("Nothing you copy in these programs is kept in Recent. Use the program's file name, for example keepass.exe.");
-                        color: Theme.text-secondary;
-                        font-family: Fonts.sans;
-                        font-size: Type.sm;
-                        wrap: word-wrap;
-                        accessible-role: none;
+                    HorizontalLayout {
+                        spacing: Space.s2;
+                        alignment: start;
+                        Text {
+                            text: @tr("Never keep copies from these programs");
+                            color: Theme.text-primary;
+                            font-family: Fonts.sans;
+                            font-size: Type.base;
+                            font-weight: Type.semibold;
+                            vertical-alignment: center;
+                            accessible-role: none;
+                        }
+                        SectionHelp {
+                            title: @tr("Never keep copies from these programs");
+                            text: @tr("Nothing you copy in these programs is kept in Recent. Use the program's file name, for example keepass.exe.");
+                        }
                     }
                     ProgramList {
                         apps: root.no-history-apps;
@@ -1593,20 +1594,13 @@ export component SettingsPage inherits Window {
 
                 FormSection {
                     title: @tr("Programs");
+                    help: @tr("The key Snipdeck presses to paste into each program. Most programs use Ctrl+V; some terminals need another key. Choose Never paste to copy instead. Use the program’s file name, for example notepad.exe.");
                     index: 5;
                     resettable: true;
                     reset-requested => { root.section-reset-requested(5); }
                     gap: Space.s6;
                     search-text: root.keys-5;
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
-                    Text {
-                        text: @tr("The key Snipdeck presses to paste into each program. Most programs use Ctrl+V; some terminals need another key. Choose Never paste to copy instead. Use the program’s file name, for example notepad.exe.");
-                        color: Theme.text-secondary;
-                        font-family: Fonts.sans;
-                        font-size: Type.sm;
-                        wrap: word-wrap;
-                        accessible-role: none;
-                    }
                     PasteRuleList {
                         rules: root.paste-rules;
                         error: root.paste-rule-error;
@@ -1666,26 +1660,11 @@ export component SettingsPage inherits Window {
 
                 FormSection {
                     title: @tr("Backups and your data");
+                    help: @tr("Snipdeck saves a copy of your library once a day and keeps the newest {}, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything.", root.backups-keep) + "\n\n" + @tr("Sensitive items in a backup or export can only be restored by this Windows account on this PC. On another PC, or after Windows is reinstalled, they are skipped. Keep your own copy of anything sensitive you cannot lose.");
                     index: 7;
                     gap: Space.s6;
                     search-text: root.keys-7;
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
-                    Text {
-                        text: @tr("Snipdeck saves a copy of your library once a day and keeps the newest {}, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything.", root.backups-keep);
-                        color: Theme.text-secondary;
-                        font-family: Fonts.sans;
-                        font-size: Type.sm;
-                        wrap: word-wrap;
-                        accessible-role: AccessibleRole.text;
-                    }
-                    Text {
-                        text: @tr("Sensitive items in a backup or export can only be restored by this Windows account on this PC. On another PC, or after Windows is reinstalled, they are skipped. Keep your own copy of anything sensitive you cannot lose.");
-                        color: Theme.text-secondary;
-                        font-family: Fonts.sans;
-                        font-size: Type.sm;
-                        wrap: word-wrap;
-                        accessible-role: AccessibleRole.text;
-                    }
                     SettingRow {
                         title: @tr("Daily backups to keep");
                         description: @tr("Weekly and monthly copies are kept as well.");
