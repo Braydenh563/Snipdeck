@@ -22,3 +22,13 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - [ ] [!] owner: the Linux (fmt, clippy, doc, deny) job dies with 'runner received a shutdown signal' and no log on ~1 in 4 runs (#51 #52 #56 #61 #62); likely clippy OOM on ubuntu-latest. Suggested CI change: CARGO_BUILD_JOBS=2 for that job. Hub reruns failed jobs meanwhile. (lint-job runner deaths)
 - [ ] Release prep (screenshots, README, guide, changelog) after features + audit fixes land
 - [ ] Store submission [!] owner
+
+## State 2026-12-01 02:15 UTC
+- Merged: #78 (83da407c).
+- #80: owner OKed all 12 goldens (7 + 5 extras); dirty after #78 → worker merging base; merge when green.
+- #84 (cursor look): 8 goldens blessed after owner OK, head 3628067a; CI watched (bu1t4g1h1); merge when green.
+- #82: owner typed approval; worker on L8 split New; branch needs base merge.
+- #83: a11y worker finishing small items; needs base merge.
+- Visual worker next: blind2-visual-2 (H7/L5 tooltip, M7/L1 tab strip), crops before bless.
+- Then: Fable blind test 3 (include a uni student / general users).
+- Weekly 78%; stop at 96%.
