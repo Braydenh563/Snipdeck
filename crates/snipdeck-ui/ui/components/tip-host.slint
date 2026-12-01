@@ -104,11 +104,17 @@ export component TipSource {
 }
 
 // Put this last in every `Window` whose controls have tooltips. It covers the window but takes no input. The tooltip
-// is centred under its control (4px gap), flips above when it would pass the bottom edge, and is shifted to stay 8px
-// inside the window. `suppressed` (a menu, dialog or the palette is open) or an open drop-down list keeps it off
+// is centred under its control (4px gap), flips above when it would pass the bottom edge, slides sideways off the
+// window's `clear-*` box, and is shifted to stay 8px inside the window. `suppressed` (a menu, dialog or the palette is open) or an open drop-down list keeps it off
 // screen. It fades in over 90ms.
 export component TipLayer inherits Rectangle {
     in property <bool> suppressed: false;
+    // A box in window coordinates holding controls a tooltip must not cover (the heading's Filter and Sort buttons under
+    // the toolbar): a tip that would lie over it slides sideways, still under its own control. Zero width: none.
+    in property <length> clear-left;
+    in property <length> clear-top;
+    in property <length> clear-width;
+    in property <length> clear-height;
     // What is on screen: the tooltip's text, or "" (for tests and for the window to read).
     out property <string> shown: TipHost.open && !root.off ? TipHost.text : "";
     // The tooltip's box and where it goes: below its control when it fits there, else above, else beside it
@@ -118,13 +124,28 @@ export component TipLayer inherits Rectangle {
     pure function beside(h: length) -> bool {
         return h > max(root.room-below, root.room-above);
     }
+    pure function hits-clear(x: length, y: length, w: length, h: length) -> bool {
+        return root.clear-width > 0px && x < root.clear-left + root.clear-width && x + w > root.clear-left
+            && y < root.clear-top + root.clear-height && y + h > root.clear-top;
+    }
     pure function place-x(w: length, h: length) -> length {
         if (root.beside(h)) {
             return max(Space.s2, TipHost.left + TipHost.box-width + Space.s1 + w > root.width - Space.s2
                 ? TipHost.left - Space.s1 - w
                 : TipHost.left + TipHost.box-width + Space.s1);
         }
-        return max(Space.s2, min(TipHost.left + (TipHost.box-width - w) / 2, root.width - w - Space.s2));
+        let x0 = max(Space.s2, min(TipHost.left + (TipHost.box-width - w) / 2, root.width - w - Space.s2));
+        if (!root.hits-clear(x0, root.place-y(h), w, h)) {
+            return x0;
+        }
+        // Left of the box or right of it, whichever is nearer and fits.
+        let xl = root.clear-left - Space.s1 - w;
+        let xr = root.clear-left + root.clear-width + Space.s1;
+        let right-fits = xr + w <= root.width - Space.s2;
+        if (xl >= Space.s2 && (!right-fits || x0 - xl <= xr - x0)) {
+            return xl;
+        }
+        return right-fits ? xr : x0;
     }
     pure function place-y(h: length) -> length {
         if (root.beside(h)) {

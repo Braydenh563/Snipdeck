@@ -139,3 +139,46 @@ fn a_tooltip_fades_in_over_90ms() {
     let later = h.render_settled();
     assert_eq!(later.pixel(col, row), INK_LIGHT, "opaque after the fade");
 }
+
+fn overlaps(a: (f32, f32, f32, f32), b: (f32, f32, f32, f32)) -> bool {
+    a.0 < b.0 + b.2 && b.0 < a.0 + a.2 && a.1 < b.1 + b.3 && b.1 < a.1 + a.3
+}
+
+/// Blind test 2, L12: the "Commands (Ctrl+K)" tip, centred under the toolbar's icon-only Commands button, lay over the
+/// "Filter" and "Sort by" buttons of the heading row just below it. The tip keeps clear of them: it moves sideways
+/// along the toolbar, still below its own button and inside the window.
+#[test]
+fn the_commands_tooltip_does_not_cover_the_filter_or_sort_buttons() {
+    let size = (1100, 640);
+    let h = window(size, false);
+    let boxed = |label: &str| {
+        let e = button(&h, label);
+        let (p, s) = (e.absolute_position(), e.size());
+        (p.x, p.y, s.width, s.height)
+    };
+    let commands = boxed("Commands (Ctrl+K)");
+    let filter = boxed("Filter the items");
+    assert!(
+        commands.0 < filter.0 + filter.2 && filter.0 < commands.0 + commands.2 + 100.0,
+        "the setup has Commands above the heading's controls: {commands:?} {filter:?}"
+    );
+    let (tip, f) = hover_tip(&h, "Commands (Ctrl+K)");
+    assert!(
+        !overlaps(tip, filter),
+        "the tip {tip:?} covers Filter {filter:?}"
+    );
+    // The sort button, when the view has one, sits right of Filter and is kept clear too.
+    for e in ElementHandle::find_by_accessible_label(&h.component, "Sort by")
+        .filter(|e| e.accessible_role() == Some(AccessibleRole::Button))
+    {
+        let (p, s) = (e.absolute_position(), e.size());
+        let sort = (p.x, p.y, s.width, s.height);
+        assert!(!overlaps(tip, sort), "the tip {tip:?} covers Sort {sort:?}");
+    }
+    assert!(
+        tip.1 >= commands.1 + commands.3,
+        "the tip {tip:?} is below its button {commands:?}"
+    );
+    assert!(tip.0 >= 8.0 && tip.0 + tip.2 <= size.0 as f32 - 8.0);
+    assert_whole(&f, tip, "commands tip");
+}
