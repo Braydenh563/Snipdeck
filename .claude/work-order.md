@@ -66,3 +66,4 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - 15:40 Owner: "focus on doing 1-4" = #83, leftovers PR, symbols-extras, long-text tools. Release prep deferred until after the reset, with Fable blind 3.
 - 17:13 #83 merged (b9f61ad3); item 1 done. #88 long-text (a7bbba26) waits on the owner's OK for 2 goldens (crops sent) and a base merge. Leftovers: 4 local commits, gate. Symbols-extras next on the leftovers worker.
 - 19:00 #89 leftovers merged; item 2 done. #88 only waits on the owner's golden OK. Symbols-extras is in progress.
+- 19:19 #90 symbols-extras opened (db26cac, first slice: fancy-text mapping). Left: converter UI + locales, new Characters groups, kaomoji ~1000. Do not merge until complete. #88 waits on the owner's golden OK. Usage 88%. Hub context 231k: owner asked to /compact.
