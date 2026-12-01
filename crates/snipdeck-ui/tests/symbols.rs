@@ -970,13 +970,16 @@ fn tabbing_to_a_group_button_beyond_the_strip_scrolls_it_into_view() {
 
 /// The Styles tab's rows as the host builds them: one single-chip row per style (name, then the converted text).
 fn style_rows(_cols: usize) -> Vec<SymbolRow> {
+    // The converted letters (maths alphanumerics, circled, fullwidth) come from whichever system font the machine
+    // falls back to, so a golden of them differs between machines. The rows carry characters of the bundled
+    // Snipdeck Symbols font instead: the golden pins the layout, not the glyph shapes.
     let styled = [
-        ("Bold", "𝐇𝐞𝐥𝐥𝐨 𝐰𝐨𝐫𝐥𝐝"),
-        ("Italic", "𝐻𝑒𝑙𝑙𝑜 𝑤𝑜𝑟𝑙𝑑"),
-        ("Script", "𝐻ℯ𝓁𝓁ℴ 𝓌ℴ𝓇𝓁𝒹"),
-        ("Fraktur", "ℌ𝔢𝔩𝔩𝔬 𝔴𝔬𝔯𝔩𝔡"),
-        ("Circled", "Ⓗⓔⓛⓛⓞ ⓦⓞⓡⓛⓓ"),
-        ("Fullwidth", "Ｈｅｌｌｏ ｗｏｒｌｄ"),
+        ("Bold", "⇄ ∮ ⊕ ☂ ✅"),
+        ("Italic", "⊕ ☂ ✅ ⇄ ∮"),
+        ("Script", "∮ ⊕ ☂ ✅ ⇄"),
+        ("Fraktur", "☂ ✅ ⇄ ∮ ⊕"),
+        ("Circled", "✅ ⇄ ∮ ⊕ ☂"),
+        ("Fullwidth", "⇄ ✅ ☂ ⊕ ∮"),
     ];
     styled
         .iter()
@@ -1025,7 +1028,7 @@ fn the_styles_tab_names_its_rows_and_enter_uses_them() {
     assert!(
         items.iter().any(|i| i
             .accessible_label()
-            .is_some_and(|l| l == "Bold: 𝐇𝐞𝐥𝐥𝐨 𝐰𝐨𝐫𝐥𝐝")),
+            .is_some_and(|l| l == "Bold: ⇄ ∮ ⊕ ☂ ✅")),
         "a row is named for its style and text"
     );
     s.h.component.set_symbol_selected(2);
