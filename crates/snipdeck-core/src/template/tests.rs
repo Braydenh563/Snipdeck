@@ -1088,6 +1088,13 @@ fn a_multiline_and_a_field_of_one_name_conflict() {
 }
 
 #[test]
+fn the_word_format_from_the_help_list_means_no_format() {
+    // The editor's chips once inserted `{pickdate:Name|FORMAT}` and `{datetime:FORMAT}` as written.
+    assert_eq!(render("{pickdate:When|FORMAT}"), render("{pickdate:When}"));
+    assert_eq!(render("{datetime:FORMAT}"), render("{datetime}"));
+}
+
+#[test]
 fn pickdate_defaults_to_today_in_format() {
     assert_eq!(render("{pickdate:When|%d %B %Y}"), "17 October 2026");
     assert_eq!(render("{pickdate:When}"), "2026-10-17");

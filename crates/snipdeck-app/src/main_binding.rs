@@ -1180,6 +1180,7 @@ where
                 ui::HelpPage::Guide => HelpTopic::Guide,
                 ui::HelpPage::About => HelpTopic::About,
                 ui::HelpPage::Shortcuts => HelpTopic::Shortcuts,
+                ui::HelpPage::Tips => HelpTopic::Tips,
             }
         ));
         {
@@ -1305,6 +1306,7 @@ where
                 sensitive
             ));
         window.on_detect_kind(|text| crate::binding::detect_kind_index(text.as_str()));
+        window.on_is_multi_line(|text| text.contains('\n'));
         wire!(on_add_from_clipboard, |ctl| ctl.quick_capture());
         // Imports live in Settings (its Import row), so the empty deck's "Import…" opens it over Main.
         window.on_import_requested(|| {
