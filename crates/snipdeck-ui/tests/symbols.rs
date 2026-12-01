@@ -1023,9 +1023,9 @@ fn the_styles_tab_names_its_rows_and_enter_uses_them() {
         .match_accessible_role(i_slint_backend_testing::AccessibleRole::ListItem)
         .find_all();
     assert!(
-        items
-            .iter()
-            .any(|i| i.accessible_label().is_some_and(|l| l == "Bold: 𝐇𝐞𝐥𝐥𝐨 𝐰𝐨𝐫𝐥𝐝")),
+        items.iter().any(|i| i
+            .accessible_label()
+            .is_some_and(|l| l == "Bold: 𝐇𝐞𝐥𝐥𝐨 𝐰𝐨𝐫𝐥𝐝")),
         "a row is named for its style and text"
     );
     s.h.component.set_symbol_selected(2);

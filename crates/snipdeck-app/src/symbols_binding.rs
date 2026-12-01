@@ -189,14 +189,8 @@ impl Glue {
             if s.tab == symbols_panel::STYLES_TAB {
                 (s.grid, s.styled) = symbols_panel::build_styles(&s.query);
             } else {
-                s.grid = symbols_panel::build(
-                    Catalog::get(),
-                    s.tab,
-                    &s.query,
-                    lang,
-                    recents,
-                    s.columns,
-                );
+                s.grid =
+                    symbols_panel::build(Catalog::get(), s.tab, &s.query, lang, recents, s.columns);
                 s.styled.clear();
             }
             s.selected = s.selected.min(s.grid.items.len().saturating_sub(1));
