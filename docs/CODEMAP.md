@@ -10550,6 +10550,18 @@ NAMES | crates/snipdeck-symbols/src/data.rs:20
 rows | crates/snipdeck-symbols/src/data.rs:30
 seq_to_string | crates/snipdeck-symbols/src/data.rs:47
 
+### crates/snipdeck-symbols/src/fancy.rs
+
+FancyStyle | crates/snipdeck-symbols/src/fancy.rs:6
+impl FancyStyle | crates/snipdeck-symbols/src/fancy.rs:35
+Math | crates/snipdeck-symbols/src/fancy.rs:56
+math | crates/snipdeck-symbols/src/fancy.rs:63
+math_of | crates/snipdeck-symbols/src/fancy.rs:72
+SMALL_CAPS | crates/snipdeck-symbols/src/fancy.rs:123
+offset | crates/snipdeck-symbols/src/fancy.rs:125
+convert_char | crates/snipdeck-symbols/src/fancy.rs:129
+fancy | crates/snipdeck-symbols/src/fancy.rs:168
+
 ### crates/snipdeck-symbols/src/fold.rs
 
 KANA_MARKS | crates/snipdeck-symbols/src/fold.rs:8
@@ -10574,14 +10586,15 @@ icon_png | crates/snipdeck-symbols/src/icon.rs:40
 
 ### crates/snipdeck-symbols/src/lib.rs
 
-art | crates/snipdeck-symbols/src/lib.rs:15
-blank | crates/snipdeck-symbols/src/lib.rs:16
-catalog | crates/snipdeck-symbols/src/lib.rs:17
-data | crates/snipdeck-symbols/src/lib.rs:18
-fold | crates/snipdeck-symbols/src/lib.rs:19
-icon | crates/snipdeck-symbols/src/lib.rs:20
-recents | crates/snipdeck-symbols/src/lib.rs:21
-search | crates/snipdeck-symbols/src/lib.rs:22
+art | crates/snipdeck-symbols/src/lib.rs:16
+blank | crates/snipdeck-symbols/src/lib.rs:17
+catalog | crates/snipdeck-symbols/src/lib.rs:18
+data | crates/snipdeck-symbols/src/lib.rs:19
+fancy | crates/snipdeck-symbols/src/lib.rs:20
+fold | crates/snipdeck-symbols/src/lib.rs:21
+icon | crates/snipdeck-symbols/src/lib.rs:22
+recents | crates/snipdeck-symbols/src/lib.rs:23
+search | crates/snipdeck-symbols/src/lib.rs:24
 
 ### crates/snipdeck-symbols/src/recents.rs
 
@@ -11573,6 +11586,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-symbols/tests/art.rs` | 5 |
 | `crates/snipdeck-symbols/tests/audit_symbols.rs` | 13 |
 | `crates/snipdeck-symbols/tests/catalog.rs` | 7 |
+| `crates/snipdeck-symbols/tests/fancy.rs` | 9 |
 | `crates/snipdeck-symbols/tests/glyphs.rs` | 2 |
 | `crates/snipdeck-symbols/tests/icon.rs` | 3 |
 | `crates/snipdeck-symbols/tests/lazy.rs` | 1 |
