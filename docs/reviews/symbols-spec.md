@@ -110,7 +110,7 @@ icon_svg(id) -> String ; icon_png(id, px, rgba) -> Vec<u8>       // resvg (alrea
 |---|---|---|
 | `emoji.tsv.z` | seq, group, subgroup, en name, keywords (deflate) | ≤ 60 KB |
 | `names-<lang>.tsv.z` | seq, name, keywords for each of the 6 UI languages | ≤ 50 KB each |
-| `kaomoji.tsv.z` | id, text, group, tags (copied from `data/symbols/kaomoji.tsv`) | ≤ 10 KB |
+| `kaomoji.tsv.z` | id, text, group, tags (copied from `data/symbols/kaomoji.tsv`) | ≤ 20 KB |
 | `icons.bin.z` | name, tags, path data only (the `<svg>` wrapper is rebuilt) | ≤ 200 KB |
 | `emoji48.bin` | index (seq → offset, len) + one 48×48 palette-quantised, oxipng'd PNG each | ≤ 2.5 MB |
 

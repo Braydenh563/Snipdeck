@@ -8,6 +8,7 @@
 //! - [`search`]: ranked search over names and keywords in the UI language plus English.
 //! - [`Recents`]: most recently used symbols, pure, with the clock passed in.
 //! - [`ArtCache`] and [`Catalog::art`]: emoji art decoded and resampled to device pixels.
+//! - [`fancy`]: the fancy-text converter (maths bold, script, circled, fullwidth, small caps).
 //! - [`blank_label`]: the stand-in a cell draws for a character that is blank by nature (a space).
 //! - [`Catalog::icon_svg`] and [`Catalog::icon_png`]: Phosphor icons as SVG text or a PNG render.
 #![forbid(unsafe_code)]
@@ -16,6 +17,7 @@ mod art;
 mod blank;
 mod catalog;
 mod data;
+mod fancy;
 mod fold;
 mod icon;
 mod recents;
@@ -28,6 +30,7 @@ pub use catalog::{
     catalog_init_count,
 };
 pub use data::DataError;
+pub use fancy::{FancyStyle, fancy};
 pub use fold::fold;
 pub use recents::{RECENTS_MAX, RecentEntry, Recents};
 pub use search::{Hit, Rank, search};

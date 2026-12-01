@@ -10488,54 +10488,54 @@ a_visible_character_or_a_longer_text_gets_none | crates/snipdeck-symbols/src/bla
 EMOJI_GROUPS | crates/snipdeck-symbols/src/catalog.rs:13
 KAOMOJI_GROUPS | crates/snipdeck-symbols/src/catalog.rs:26
 CHARACTER_GROUPS | crates/snipdeck-symbols/src/catalog.rs:32
-Kind | crates/snipdeck-symbols/src/catalog.rs:48
-SymbolId | crates/snipdeck-symbols/src/catalog.rs:61
-impl SymbolId | crates/snipdeck-symbols/src/catalog.rs:72
-kind | crates/snipdeck-symbols/src/catalog.rs:75
-key | crates/snipdeck-symbols/src/catalog.rs:86
-from_key | crates/snipdeck-symbols/src/catalog.rs:97
-Lang | crates/snipdeck-symbols/src/catalog.rs:114
-impl Lang | crates/snipdeck-symbols/src/catalog.rs:131
-from_tag | crates/snipdeck-symbols/src/catalog.rs:134
-slot | crates/snipdeck-symbols/src/catalog.rs:153
-Symbol | crates/snipdeck-symbols/src/catalog.rs:168
-impl Symbol | crates/snipdeck-symbols/src/catalog.rs:186
-icon_markup | crates/snipdeck-symbols/src/catalog.rs:188
-View | crates/snipdeck-symbols/src/catalog.rs:195
-impl View | crates/snipdeck-symbols/src/catalog.rs:205
-new | crates/snipdeck-symbols/src/catalog.rs:206
-LangEntry | crates/snipdeck-symbols/src/catalog.rs:233
-LangNames | crates/snipdeck-symbols/src/catalog.rs:239
-Catalog | crates/snipdeck-symbols/src/catalog.rs:246
-CATALOG | crates/snipdeck-symbols/src/catalog.rs:260
-INITS | crates/snipdeck-symbols/src/catalog.rs:261
-catalog_init_count | crates/snipdeck-symbols/src/catalog.rs:265
-bad | crates/snipdeck-symbols/src/catalog.rs:269
-humanise | crates/snipdeck-symbols/src/catalog.rs:273
-split_list | crates/snipdeck-symbols/src/catalog.rs:277
-impl Catalog | crates/snipdeck-symbols/src/catalog.rs:284
-get | crates/snipdeck-symbols/src/catalog.rs:287
-empty | crates/snipdeck-symbols/src/catalog.rs:296
-build | crates/snipdeck-symbols/src/catalog.rs:316
-len | crates/snipdeck-symbols/src/catalog.rs:453
-is_empty | crates/snipdeck-symbols/src/catalog.rs:459
-symbols | crates/snipdeck-symbols/src/catalog.rs:465
-symbol | crates/snipdeck-symbols/src/catalog.rs:471
-index_of | crates/snipdeck-symbols/src/catalog.rs:477
-get_symbol | crates/snipdeck-symbols/src/catalog.rs:483
-range | crates/snipdeck-symbols/src/catalog.rs:489
-icon_categories | crates/snipdeck-symbols/src/catalog.rs:505
-view | crates/snipdeck-symbols/src/catalog.rs:509
-art_pack | crates/snipdeck-symbols/src/catalog.rs:513
-prepare | crates/snipdeck-symbols/src/catalog.rs:519
-is_prepared | crates/snipdeck-symbols/src/catalog.rs:525
-lang_names | crates/snipdeck-symbols/src/catalog.rs:531
-load_names | crates/snipdeck-symbols/src/catalog.rs:536
-has_art | crates/snipdeck-symbols/src/catalog.rs:599
-tone_variants | crates/snipdeck-symbols/src/catalog.rs:605
-group_name | crates/snipdeck-symbols/src/catalog.rs:612
-term | crates/snipdeck-symbols/src/catalog.rs:630
-display_name | crates/snipdeck-symbols/src/catalog.rs:638
+Kind | crates/snipdeck-symbols/src/catalog.rs:54
+SymbolId | crates/snipdeck-symbols/src/catalog.rs:67
+impl SymbolId | crates/snipdeck-symbols/src/catalog.rs:78
+kind | crates/snipdeck-symbols/src/catalog.rs:81
+key | crates/snipdeck-symbols/src/catalog.rs:92
+from_key | crates/snipdeck-symbols/src/catalog.rs:103
+Lang | crates/snipdeck-symbols/src/catalog.rs:120
+impl Lang | crates/snipdeck-symbols/src/catalog.rs:137
+from_tag | crates/snipdeck-symbols/src/catalog.rs:140
+slot | crates/snipdeck-symbols/src/catalog.rs:159
+Symbol | crates/snipdeck-symbols/src/catalog.rs:174
+impl Symbol | crates/snipdeck-symbols/src/catalog.rs:192
+icon_markup | crates/snipdeck-symbols/src/catalog.rs:194
+View | crates/snipdeck-symbols/src/catalog.rs:201
+impl View | crates/snipdeck-symbols/src/catalog.rs:211
+new | crates/snipdeck-symbols/src/catalog.rs:212
+LangEntry | crates/snipdeck-symbols/src/catalog.rs:239
+LangNames | crates/snipdeck-symbols/src/catalog.rs:245
+Catalog | crates/snipdeck-symbols/src/catalog.rs:252
+CATALOG | crates/snipdeck-symbols/src/catalog.rs:266
+INITS | crates/snipdeck-symbols/src/catalog.rs:267
+catalog_init_count | crates/snipdeck-symbols/src/catalog.rs:271
+bad | crates/snipdeck-symbols/src/catalog.rs:275
+humanise | crates/snipdeck-symbols/src/catalog.rs:279
+split_list | crates/snipdeck-symbols/src/catalog.rs:283
+impl Catalog | crates/snipdeck-symbols/src/catalog.rs:290
+get | crates/snipdeck-symbols/src/catalog.rs:293
+empty | crates/snipdeck-symbols/src/catalog.rs:302
+build | crates/snipdeck-symbols/src/catalog.rs:322
+len | crates/snipdeck-symbols/src/catalog.rs:459
+is_empty | crates/snipdeck-symbols/src/catalog.rs:465
+symbols | crates/snipdeck-symbols/src/catalog.rs:471
+symbol | crates/snipdeck-symbols/src/catalog.rs:477
+index_of | crates/snipdeck-symbols/src/catalog.rs:483
+get_symbol | crates/snipdeck-symbols/src/catalog.rs:489
+range | crates/snipdeck-symbols/src/catalog.rs:495
+icon_categories | crates/snipdeck-symbols/src/catalog.rs:511
+view | crates/snipdeck-symbols/src/catalog.rs:515
+art_pack | crates/snipdeck-symbols/src/catalog.rs:519
+prepare | crates/snipdeck-symbols/src/catalog.rs:525
+is_prepared | crates/snipdeck-symbols/src/catalog.rs:531
+lang_names | crates/snipdeck-symbols/src/catalog.rs:537
+load_names | crates/snipdeck-symbols/src/catalog.rs:542
+has_art | crates/snipdeck-symbols/src/catalog.rs:605
+tone_variants | crates/snipdeck-symbols/src/catalog.rs:611
+group_name | crates/snipdeck-symbols/src/catalog.rs:618
+term | crates/snipdeck-symbols/src/catalog.rs:636
+display_name | crates/snipdeck-symbols/src/catalog.rs:644
 
 ### crates/snipdeck-symbols/src/data.rs
 
@@ -10549,6 +10549,18 @@ ART | crates/snipdeck-symbols/src/data.rs:18
 NAMES | crates/snipdeck-symbols/src/data.rs:20
 rows | crates/snipdeck-symbols/src/data.rs:30
 seq_to_string | crates/snipdeck-symbols/src/data.rs:47
+
+### crates/snipdeck-symbols/src/fancy.rs
+
+FancyStyle | crates/snipdeck-symbols/src/fancy.rs:6
+impl FancyStyle | crates/snipdeck-symbols/src/fancy.rs:35
+Math | crates/snipdeck-symbols/src/fancy.rs:56
+math | crates/snipdeck-symbols/src/fancy.rs:63
+math_of | crates/snipdeck-symbols/src/fancy.rs:72
+SMALL_CAPS | crates/snipdeck-symbols/src/fancy.rs:123
+offset | crates/snipdeck-symbols/src/fancy.rs:125
+convert_char | crates/snipdeck-symbols/src/fancy.rs:129
+fancy | crates/snipdeck-symbols/src/fancy.rs:168
 
 ### crates/snipdeck-symbols/src/fold.rs
 
@@ -10574,14 +10586,15 @@ icon_png | crates/snipdeck-symbols/src/icon.rs:40
 
 ### crates/snipdeck-symbols/src/lib.rs
 
-art | crates/snipdeck-symbols/src/lib.rs:15
-blank | crates/snipdeck-symbols/src/lib.rs:16
-catalog | crates/snipdeck-symbols/src/lib.rs:17
-data | crates/snipdeck-symbols/src/lib.rs:18
-fold | crates/snipdeck-symbols/src/lib.rs:19
-icon | crates/snipdeck-symbols/src/lib.rs:20
-recents | crates/snipdeck-symbols/src/lib.rs:21
-search | crates/snipdeck-symbols/src/lib.rs:22
+art | crates/snipdeck-symbols/src/lib.rs:16
+blank | crates/snipdeck-symbols/src/lib.rs:17
+catalog | crates/snipdeck-symbols/src/lib.rs:18
+data | crates/snipdeck-symbols/src/lib.rs:19
+fancy | crates/snipdeck-symbols/src/lib.rs:20
+fold | crates/snipdeck-symbols/src/lib.rs:21
+icon | crates/snipdeck-symbols/src/lib.rs:22
+recents | crates/snipdeck-symbols/src/lib.rs:23
+search | crates/snipdeck-symbols/src/lib.rs:24
 
 ### crates/snipdeck-symbols/src/recents.rs
 
@@ -10862,36 +10875,36 @@ parse_kaomoji | scripts/symbols.py:214
 fluent_art_map | scripts/symbols.py:246
 slug | scripts/symbols.py:259
 add_name_matches | scripts/symbols.py:264
-parse_unicode_data | scripts/symbols.py:310
-parse_characters_curated | scripts/symbols.py:320
-select_characters | scripts/symbols.py:334
-romaji_to_kana | scripts/symbols.py:381
-parse_unihan | scripts/symbols.py:398
-_is_han | scripts/symbols.py:409
-pinyin | scripts/symbols.py:413
-kana_reading | scripts/symbols.py:429
-readings_for | scripts/symbols.py:454
-pykakasi_reader | scripts/symbols.py:470
-parse_i18n | scripts/symbols.py:490
-parse_keyword_fixes | scripts/symbols.py:505
-add_flag_art | scripts/symbols.py:523
-build_text | scripts/symbols.py:545
-write_notices | scripts/symbols.py:719
-build_notices | scripts/symbols.py:727
-load_lock | scripts/symbols.py:737
-fetch | scripts/symbols.py:741
-tar_members | scripts/symbols.py:763
-unihan_readings | scripts/symbols.py:773
-gather | scripts/symbols.py:779
-generate | scripts/symbols.py:826
-report | scripts/symbols.py:847
-check | scripts/symbols.py:864
-check_art | scripts/symbols.py:934
-art_svg | scripts/symbols.py:966
-pack_art | scripts/symbols.py:982
-render_art | scripts/symbols.py:999
-pin | scripts/symbols.py:1030
-main | scripts/symbols.py:1040
+parse_unicode_data | scripts/symbols.py:315
+parse_characters_curated | scripts/symbols.py:325
+select_characters | scripts/symbols.py:339
+romaji_to_kana | scripts/symbols.py:386
+parse_unihan | scripts/symbols.py:403
+_is_han | scripts/symbols.py:414
+pinyin | scripts/symbols.py:418
+kana_reading | scripts/symbols.py:434
+readings_for | scripts/symbols.py:459
+pykakasi_reader | scripts/symbols.py:475
+parse_i18n | scripts/symbols.py:495
+parse_keyword_fixes | scripts/symbols.py:510
+add_flag_art | scripts/symbols.py:528
+build_text | scripts/symbols.py:550
+write_notices | scripts/symbols.py:724
+build_notices | scripts/symbols.py:732
+load_lock | scripts/symbols.py:742
+fetch | scripts/symbols.py:746
+tar_members | scripts/symbols.py:768
+unihan_readings | scripts/symbols.py:778
+gather | scripts/symbols.py:784
+generate | scripts/symbols.py:831
+report | scripts/symbols.py:852
+check | scripts/symbols.py:869
+check_art | scripts/symbols.py:939
+art_svg | scripts/symbols.py:971
+pack_art | scripts/symbols.py:987
+render_art | scripts/symbols.py:1004
+pin | scripts/symbols.py:1035
+main | scripts/symbols.py:1045
 
 ### scripts/symbols_font.py
 
@@ -11573,6 +11586,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-symbols/tests/art.rs` | 5 |
 | `crates/snipdeck-symbols/tests/audit_symbols.rs` | 13 |
 | `crates/snipdeck-symbols/tests/catalog.rs` | 7 |
+| `crates/snipdeck-symbols/tests/fancy.rs` | 9 |
 | `crates/snipdeck-symbols/tests/glyphs.rs` | 2 |
 | `crates/snipdeck-symbols/tests/icon.rs` | 3 |
 | `crates/snipdeck-symbols/tests/lazy.rs` | 1 |
