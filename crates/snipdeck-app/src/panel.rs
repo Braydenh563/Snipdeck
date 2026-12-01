@@ -1497,8 +1497,12 @@ mod tests {
         let rows = model.rows();
         let row = |id| rows.iter().find(|r| r.id == id).expect("row");
         assert_eq!(row(tagged).tags, ["Billing", "meeting", "sql"]);
-        assert!(row(plain).tags.is_empty());
-        assert!(row(secret).tags.is_empty(), "a sensitive row says no tags");
+        assert_eq!(row(plain).tags, Vec::<String>::new());
+        assert_eq!(
+            row(secret).tags,
+            Vec::<String>::new(),
+            "a sensitive row says no tags"
+        );
     }
 
     #[test]
