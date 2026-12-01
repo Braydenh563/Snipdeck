@@ -26,3 +26,10 @@ Branch `claude/blind3` off `claude/compassionate-pascal-pod8ux` (731a60f). No co
 - Verified since: H4 editor half NOT fixed (225 % scale: 1260x1103 -> 945x855 on "More options"); M20 fixed (dark disabled Undo 3.98:1, selected sidebar row filled blue); H5 fixed in HC too (coord-hc-search.png); M17 fixed (selected segment filled; Theme desc "High contrast (from Windows)", no segment shown selected); M2 fixed (Welcome active, focus on Next); L3 fixed (248/244 px); M4 fixed per P2 (typed 50 -> value 50.0); M1 not fixed.
 - New, verified: on the Symbols tab, Tab from "Add list" lands on a hidden `list box "Item list" [960,632 0x0]`; Down, Return there pastes a hidden item and closes the Panel (P2 #3). Typo search tolerates a dropped letter ("invoce") but P1's "quarterley" found nothing.
 - To verify from reports: P1 #3 (toast shows raw template text for untitled template), #8 (Tips art "Ctrl Alt V"), #11 (tab strip after restart); P2 #2 (Return paste: no toast), #6, #8; P3 #1, #2, #6, #8, #13.
+
+## Update 3 (hub: testers must run on Fable)
+- Sonnet tester runs stopped (P1-P3 had finished, P4/P5/P7 were cut); their output is scratch only
+  (outside the repo) and is not used as tester findings. Coordinator verifications above are the
+  coordinator's own and stand.
+- Persona briefs now in `blind3/harness-personas.md`. Fable P1-P3 running; then P4, P5, P7; then P6
+  on a copy of P5's library.
