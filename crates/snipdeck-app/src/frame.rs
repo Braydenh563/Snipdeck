@@ -1,4 +1,4 @@
-//! Where the Panel sits and how large it may be (DESIGN.md §5 Panel): width 284 to 480
+//! Where the Panel sits and how large it may be (DESIGN.md §5 Panel): width 260 to 480
 //! logical pixels, height up to the monitor's work area. Pure arithmetic with no window in it,
 //! so the rules run under test; the host reads the real frame and monitor (winit, on Windows)
 //! and applies what [`clamp`] returns.
@@ -187,7 +187,7 @@ thread_local! {
 }
 
 /// Remembers the Panel's width floor in logical pixels, as its window works it out from the text
-/// size (`floor-width`: 284 at the usual size, more at a large one). 0 means the usual 284.
+/// size (`floor-width`: 260 at the usual size, more at a large one). 0 means the usual 260.
 pub fn set_panel_floor(logical: f32) {
     #[allow(
         clippy::cast_possible_truncation,
@@ -202,7 +202,7 @@ pub fn set_panel_floor(logical: f32) {
     PANEL_FLOOR.with(|f| f.set(floor));
 }
 
-/// The narrowest the Panel may be at `scale`: 284 logical pixels, or the wider floor a large text
+/// The narrowest the Panel may be at `scale`: 260 logical pixels, or the wider floor a large text
 /// size needs ([`set_panel_floor`]), never more than the widest Panel.
 fn panel_min_w(scale: f32) -> u32 {
     let floor = PANEL_FLOOR
@@ -211,7 +211,7 @@ fn panel_min_w(scale: f32) -> u32 {
     scaled(floor, scale)
 }
 
-/// Puts `frame` where the Panel may be on `monitor`: width within 284 (or the text size's floor) to 480 logical pixels,
+/// Puts `frame` where the Panel may be on `monitor`: width within 260 (or the text size's floor) to 480 logical pixels,
 /// height from the minimum to the work area's, and the whole frame inside the work area (a
 /// frame that cannot fit is cut to the work area).
 #[must_use]
@@ -293,7 +293,7 @@ pub fn handle_rect(edge: DockEdge, work_area: Rect, along: Range<i32>, scale: f3
 }
 
 /// The expanded Panel of `size` (width, height) docked to `edge` of `work_area`, flush with
-/// it. The width is held between 284 and 480 logical pixels like any Panel (at `scale`).
+/// it. The width is held between 260 and 480 logical pixels like any Panel (at `scale`).
 ///
 /// A Panel on a left or right edge keeps its own height, at `along` (the top of the frame the
 /// user dropped it at); `along` is pulled inside the work area, and `None` centres it. With
@@ -822,10 +822,10 @@ mod tests {
     }
 
     #[test]
-    fn width_is_held_between_284_and_480() {
+    fn width_is_held_between_260_and_480() {
         let m = monitor(1.0);
         assert_eq!(clamp(at(100, 100, 1000, 500), &m).w, 480);
-        assert_eq!(clamp(at(100, 100, 100, 500), &m).w, 284);
+        assert_eq!(clamp(at(100, 100, 100, 500), &m).w, 260);
         assert_eq!(clamp(at(100, 100, 333, 500), &m).w, 333);
         // panel 8: a larger floor (a large text size) holds, up to the widest Panel.
         set_panel_floor(390.0);
@@ -841,7 +841,7 @@ mod tests {
     fn the_limits_are_logical_so_they_grow_with_the_scale() {
         let m = monitor(1.5);
         assert_eq!(clamp(at(0, 0, 2000, 600), &m).w, 720);
-        assert_eq!(clamp(at(0, 0, 10, 600), &m).w, 426);
+        assert_eq!(clamp(at(0, 0, 10, 600), &m).w, 390);
         assert_eq!(clamp(at(0, 0, 400, 10), &m).h, 360, "min height 240 x 1.5");
     }
 
@@ -1238,11 +1238,11 @@ mod tests {
         );
         assert_eq!(
             docked_rect(DockEdge::Left, area(), (10, 480), 1.0, None, true).w,
-            284
+            260
         );
         assert_eq!(
             docked_rect(DockEdge::Left, area(), (320, 480), 1.5, None, true).w,
-            426
+            390
         );
         assert_eq!(
             docked_rect(DockEdge::Top, area(), (320, 9000), 1.0, None, true).h,

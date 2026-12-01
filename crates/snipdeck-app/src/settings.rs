@@ -14,7 +14,7 @@ pub const ICON_PNG_SIZES: [u32; 6] = [24, 32, 48, 64, 128, 256];
 /// The ink of an icon picture that is not the theme's: dark, so it reads on a white document.
 pub const ICON_DARK_INK: [u8; 4] = [0x17, 0x16, 0x13, 0xFF];
 /// Narrowest and widest Panel, in logical pixels (DESIGN.md §5).
-pub const PANEL_WIDTH: std::ops::RangeInclusive<u32> = 284..=480;
+pub const PANEL_WIDTH: std::ops::RangeInclusive<u32> = 260..=480;
 /// The Panel's default width.
 pub const PANEL_WIDTH_DEFAULT: u32 = 320;
 /// Narrowest and widest Main sidebar, in logical pixels at 100 % text size.
@@ -1932,7 +1932,7 @@ mod tests {
     fn the_panel_width_is_clamped() {
         assert_eq!(
             Settings::from_json(r#"{"panel_width":10}"#).panel_width,
-            284
+            260
         );
         assert_eq!(
             Settings::from_json(r#"{"panel_width":9999}"#).panel_width,
