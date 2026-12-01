@@ -2882,18 +2882,15 @@ ui_tests! {
             move_to(&ui, body(&list[0]));
             wait(900);
             assert_eq!(ui.get_tooltip_shown(), FIRST, "{layout:?}: row 0 again");
+            // Owner, blind test 2: a row's tip lies under its row and must not block the next row. It closes as soon
+            // as the pointer enters another row, and that row's own tip comes after the normal 500ms, not at once.
             move_to(&ui, body(&list[1]));
-            wait(900);
-            // FINDING (measured: List rows 56px, Compact 36px, the tip 4px under row 0 and taller than the next row):
-            // below a row, its tip lies over the whole next row, and the tip may be rested on (WCAG 1.4.13), so a
-            // pointer going straight down lands on the tip and the next row's own tip waits until the pointer
-            // has left the tip. Cards sit side by side, so there the next card's tip shows at once.
-            let covered = layout != PanelLayout::Cards;
-            assert_eq!(
-                ui.get_tooltip_shown(),
-                if covered { FIRST } else { SECOND },
-                "{layout:?}: straight onto the next row (covered by row 0's tip: {covered})"
-            );
+            wait(50);
+            assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: row 0's tip is gone once the pointer is on row 1");
+            wait(400);
+            assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: row 1's tip waits the full delay");
+            wait(100);
+            assert_eq!(ui.get_tooltip_shown(), SECOND, "{layout:?}: row 1's own tip after 500ms");
             move_to(&ui, LogicalPosition::new(0.5, 0.5));
             wait(600);
             // The type tile still names the kind, ahead of the row's tip.
@@ -2926,6 +2923,39 @@ ui_tests! {
             move_to(&ui, LogicalPosition::new(p.x + s.width * 0.4, p.y + s.height / 2.0));
             wait(900);
             assert_eq!(ui.get_tooltip_shown(), FIRST, "{layout:?}: the row's text returns");
+        }
+    }
+
+    // WCAG 1.4.13 still holds for an action's tip (only a row's own tip is passive): the pointer can rest on it.
+    fn an_action_tooltip_stays_while_the_pointer_rests_on_it() {
+        for layout in [PanelLayout::List, PanelLayout::Compact] {
+            let (ui, _log) = start();
+            ui.set_layout(layout);
+            fixture::set_rows(
+                &ui,
+                vec![
+                    fixture::row(snipdeck_ui::ItemKind::Text, "Reply", "A reply."),
+                    fixture::row(snipdeck_ui::ItemKind::Text, "Other", "Other text."),
+                ],
+            );
+            settle();
+            let at = rows(&ui)[0].absolute_position();
+            let size = rows(&ui)[0].size();
+            move_to(&ui, LogicalPosition::new(at.x + size.width * 0.4, at.y + size.height / 2.0));
+            wait(100);
+            let copy = row_button(&ui, 0, "Copy").expect("Copy shows on the hovered row");
+            move_to(&ui, centre(&copy));
+            wait(600);
+            assert_eq!(ui.get_tooltip_shown(), "Copy", "{layout:?}");
+            // Down onto the tip itself, which lies over the next row.
+            let c = centre(&copy);
+            let below = copy.absolute_position().y + copy.size().height;
+            move_to(&ui, LogicalPosition::new(c.x, below + 4.0 + 10.0));
+            wait(500);
+            assert_eq!(ui.get_tooltip_shown(), "Copy", "{layout:?}: it stays while the pointer rests on it");
+            move_to(&ui, LogicalPosition::new(0.5, 0.5));
+            wait(300);
+            assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: and goes once the pointer leaves it");
         }
     }
 

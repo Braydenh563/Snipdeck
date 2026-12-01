@@ -17,6 +17,9 @@ export global TipHost {
     // `hide` gives the tooltip back.
     out property <bool> wanted;
     out property <int> owner;
+    // The tooltip on screen (or asked for) is a passive one (`show-passive`): a Panel row's own text. It does not take the
+    // pointer (the rows under it keep their hover), does not linger, and its closing does not start the warm window.
+    out property <bool> passive;
     // The layer has it on screen (after the rest). The layer sets it.
     in-out property <bool> open;
     // Liveness. Slint has no destruction hook, so a control an `if` removes cannot give its tooltip back. While a
@@ -32,6 +35,19 @@ export global TipHost {
     in-out property <bool> held-answered;
 
     public function show(text: string, left: length, top: length, box-width: length, box-height: length) -> int {
+        return self.show-as(text, left, top, box-width, box-height, false);
+    }
+    // A row's own tooltip (DESIGN.md §4, the exception to WCAG 1.4.13 hoverable): it lies under its row, so it must not
+    // hold the pointer or the next row. It closes as soon as its owner gives it back, or another control asks.
+    public function show-passive(text: string, left: length, top: length, box-width: length, box-height: length) -> int {
+        return self.show-as(text, left, top, box-width, box-height, true);
+    }
+    function show-as(text: string, left: length, top: length, box-width: length, box-height: length, is-passive: bool) -> int {
+        // Another control asks while a passive tip is up: that tip closes now, and the new one waits its own delay.
+        if (self.open && self.passive) {
+            self.open = false;
+        }
+        self.passive = is-passive;
         self.owner += 1;
         self.text = text;
         self.left = left;
@@ -167,8 +183,11 @@ export component TipLayer inherits Rectangle {
         leave-timer.running = false;
         if (TipHost.open) {
             TipHost.open = false;
-            root.warm = true;
-            warm-timer.running = true;
+            // A passive tip (a row's) closes without the warm window: the next row waits the full delay.
+            if (!TipHost.passive) {
+                root.warm = true;
+                warm-timer.running = true;
+            }
         }
     }
     changed wanted => {
@@ -178,7 +197,7 @@ export component TipLayer inherits Rectangle {
             root.ask();
         } else {
             delay.running = false;
-            if (TipHost.open && !root.off) {
+            if (TipHost.open && !root.off && !TipHost.passive) {
                 root.lingering = true;
                 leave-timer.running = true;
             } else {
@@ -270,7 +289,8 @@ export component TipLayer inherits Rectangle {
         }
         // The pointer can rest on the tooltip (WCAG 1.4.13) without it going away; a press on it closes it at once,
         // so a tip over a neighbour never holds that neighbour's clicks for more than one press.
-        TouchArea {
+        // A passive tip (a row's) has none: the pointer goes through it to the rows under it.
+        if !TipHost.passive: TouchArea {
             changed has-hover => { root.over-tip = self.has-hover; }
             pointer-event(event) => {
                 if (event.kind == PointerEventKind.down) {

@@ -288,9 +288,9 @@ export component ItemCard inherits Rectangle {
     callback tip(string, length, length, length, length, bool);
     // The tip a row action (Copy, Edit, More, Use) has up. The row's own tip has its own slot (`row-tip-up`), so the
     // row giving its tip back as the pointer reaches an action never closes the action's.
-    property <string> tip-up;
+    out property <string> tip-up;
     // The tip the row itself has up (its text, the kind name on its tile, the key of its number).
-    property <string> row-tip-up;
+    out property <string> row-tip-up;
     function report-tip(text: string, left: length, top: length, box-width: length, box-height: length, on: bool) {
         if (on) {
             root.tip-up = text;
