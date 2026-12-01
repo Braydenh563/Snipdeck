@@ -2301,21 +2301,21 @@ act | crates/snipdeck-app/src/fill_binding.rs:70
 sync | crates/snipdeck-app/src/fill_binding.rs:76
 draw | crates/snipdeck-app/src/fill_binding.rs:90
 refit | crates/snipdeck-app/src/fill_binding.rs:156
-give_up | crates/snipdeck-app/src/fill_binding.rs:174
-submit | crates/snipdeck-app/src/fill_binding.rs:186
-flag_missing | crates/snipdeck-app/src/fill_binding.rs:201
-place | crates/snipdeck-app/src/fill_binding.rs:229
-wire | crates/snipdeck-app/src/fill_binding.rs:242
-FillUi | crates/snipdeck-app/src/fill_binding.rs:293
-impl std::fmt::Debug for FillUi | crates/snipdeck-app/src/fill_binding.rs:300
-fmt | crates/snipdeck-app/src/fill_binding.rs:301
-impl FillUi | crates/snipdeck-app/src/fill_binding.rs:306
-new | crates/snipdeck-app/src/fill_binding.rs:309
-window | crates/snipdeck-app/src/fill_binding.rs:350
-placed | crates/snipdeck-app/src/fill_binding.rs:357
-form_field | crates/snipdeck-app/src/fill_binding.rs:364
-set_calendar | crates/snipdeck-app/src/fill_binding.rs:393
-render | crates/snipdeck-app/src/fill_binding.rs:404
+give_up | crates/snipdeck-app/src/fill_binding.rs:177
+submit | crates/snipdeck-app/src/fill_binding.rs:189
+flag_missing | crates/snipdeck-app/src/fill_binding.rs:204
+place | crates/snipdeck-app/src/fill_binding.rs:232
+wire | crates/snipdeck-app/src/fill_binding.rs:245
+FillUi | crates/snipdeck-app/src/fill_binding.rs:296
+impl std::fmt::Debug for FillUi | crates/snipdeck-app/src/fill_binding.rs:303
+fmt | crates/snipdeck-app/src/fill_binding.rs:304
+impl FillUi | crates/snipdeck-app/src/fill_binding.rs:309
+new | crates/snipdeck-app/src/fill_binding.rs:312
+window | crates/snipdeck-app/src/fill_binding.rs:353
+placed | crates/snipdeck-app/src/fill_binding.rs:360
+form_field | crates/snipdeck-app/src/fill_binding.rs:367
+set_calendar | crates/snipdeck-app/src/fill_binding.rs:396
+render | crates/snipdeck-app/src/fill_binding.rs:407
 
 ### crates/snipdeck-app/src/frame.rs
 
