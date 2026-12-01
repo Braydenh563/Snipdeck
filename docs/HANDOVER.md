@@ -162,7 +162,13 @@ A claim about how a UI looks needs a measurement from a running app; say what wa
   windows, not dialogs, and nothing sets AccessKit's modal state (blind test 1, L9).
 - A closed window keeps its accessibility tree: `hide()` keeps the winit window and its AccessKit adapter (the call
   that drops them, `WinitWindowAdapter::suspend`, is crate-private). Snipdeck drops its short-lived dialogs on close
-  instead (`closed_window.rs`, M16); the Panel, Main, Quick box, template fill and toasts stay hidden.
+  instead (`closed_window.rs`, M16). Blind test 2 added the template fill form (made again on the next open) and a Main
+  window made only to host the Panel's list editor (released when the editor closes, if the user never opened it); the
+  Panel, a Main the user opened, the Quick box, the picker and toasts stay hidden.
+- `AccessibleRole` has no tooltip value either: a tooltip is a `Text` node, announced through a live region only when
+  the help popup was opened by click or key (blind test 2, M11). Sections below the fold of Settings are in Slint's
+  accessibility tree (tests find their controls); Narrator not listing them is unverified and likely a UIA/AccessKit
+  matter that cannot be checked on Linux.
 - A `TextInput`'s single or multi line is read from the cached `single-line` value (`get_internal()`, no binding
   run); `TextField` keeps it evaluated with a `changed single-line` tracker (L9).
 - An instance of a component whose root sets `accessible-role: none` still becomes an accessible node (the compiler

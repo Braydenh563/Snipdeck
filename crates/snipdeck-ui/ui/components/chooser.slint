@@ -49,7 +49,14 @@ export component Chooser inherits Rectangle {
     property <length> row-h: max(Space.hit, Type.line-base + Space.s2);
     property <bool> has-new: root.new-label != "";
     property <length> foot-h: !root.has-new ? 0px : root.row-h + (root.creating && root.new-error != "" ? Type.line-sm + Space.s1 : 0px);
-    changed entries => { root.creating = false; }
+    // The host added the name that was asked for: the row comes back and keeps the keyboard (the field that held it is
+    // gone), so Esc, the arrows and Space still reach the list (blind test 2, H9).
+    changed entries => {
+        if (root.creating) {
+            root.creating = false;
+            scope.focus();
+        }
+    }
     property <int> max-rows: 8;
     out property <int> count: root.entries.length;
 

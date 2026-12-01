@@ -79,6 +79,8 @@ export struct MainRow {
     // The item's colour label (-1 none, else 0 to 7 in the order of `ItemLabel`) and its name.
     label: int,
     label-name: string,
+    // The item's tag names, joined with commas (empty: none): said in the row's description.
+    tags: string,
     image: image,
     pinned: bool,
     selected: bool,
@@ -260,6 +262,8 @@ component MainCard inherits ItemCard {
     list-color: root.data.list-color;
     label: root.data.label;
     label-name: root.data.label-name;
+    tags: root.data.tags;
+    says-kind: true;
     selected: root.data.selected;
 
     // An image card with no picture yet asks the host for one (MAIN-21). The list is virtualised, so only the cards on
@@ -973,12 +977,15 @@ export component MainWindow inherits Window {
     // Where the keys go back to when a menu, chooser or confirmation closes: the sidebar when it was opened there.
     property <bool> nav-origin: false;
     // The toolbar or footer button that opened the menu that is closing (0 none, 1 Help, 2 View, 3 Sort): the focus
-    // goes back to it, not to the list (MAIN-56, WCAG 2.4.3). 1 Help, 2 View, 3 Sort, 4 Filter. The counters ask the button to take the focus.
+    // goes back to it, not to the list (MAIN-56, WCAG 2.4.3). 1 Help, 2 View, 3 Sort, 4 Filter, 5 and 6 the bulk bar's Move
+    // and Tag (blind test 2, H9). The counters ask the button to take the focus.
     property <int> menu-origin: 0;
     property <int> help-focus: 0;
     property <int> view-focus: 0;
     property <int> sort-focus: 0;
     property <int> filter-focus: 0;
+    property <int> bulk-move-focus: 0;
+    property <int> bulk-tag-focus: 0;
     function restore-focus() {
         let origin = root.menu-origin;
         root.menu-origin = 0;
@@ -990,6 +997,10 @@ export component MainWindow inherits Window {
             root.sort-focus += 1;
         } else if (origin == 4) {
             root.filter-focus += 1;
+        } else if (origin == 5) {
+            root.bulk-move-focus += 1;
+        } else if (origin == 6) {
+            root.bulk-tag-focus += 1;
         } else if (root.nav-origin) {
             nav-scope.focus();
         } else {
@@ -2355,7 +2366,7 @@ export component MainWindow inherits Window {
                     HorizontalLayout {
                         padding-left: root.pad;
                         padding-right: root.pad;
-                        spacing: Space.s2;
+                        spacing: 0px;
                         Text {
                             horizontal-stretch: 1;
                             text: root.section-name();
@@ -2368,41 +2379,48 @@ export component MainWindow inherits Window {
                             accessible-role: AccessibleRole.text;
                             accessible-label: root.section-name();
                         }
-                        if root.filterable: filter-button := ToolbarButton {
+                        // The title's gap to the controls is this layout's own left padding, so a heading with none
+                        // keeps the whole width (the layout is one box tooltips keep clear of, below).
+                        heading-controls := HorizontalLayout {
                             horizontal-stretch: 0;
-                            h: root.ctl-h;
-                            compact: root.heading-compact;
-                            icon: Icons.funnel;
-                            label: root.filter-count() > 0 ? @tr("Filter ({})", root.filter-count()) : @tr("Filter");
-                            tooltip: @tr("Filter the items");
-                            caret: true;
-                            active: root.filter-menu-open || root.filter-count() > 0;
-                            focus-request: root.filter-focus;
-                            y: (parent.height - self.height) / 2;
-                            clicked => { root.open-filter-menu(self.absolute-position.x, self.absolute-position.y, self.height); }
-                        }
-                        if root.sortable: sort-button := ToolbarButton {
-                            horizontal-stretch: 0;
-                            h: root.ctl-h;
-                            compact: root.heading-compact;
-                            icon: Icons.rows;
-                            // The control is named "Sort by" (DESIGN.md Names); the label shows the order in use.
-                            label: root.sort-name(root.list-sort);
-                            tooltip: @tr("Sort by");
-                            value: root.sort-name(root.list-sort);
-                            caret: true;
-                            active: root.sort-menu-open;
-                            focus-request: root.sort-focus;
-                            y: (parent.height - self.height) / 2;
-                            clicked => { root.open-sort-menu(self.absolute-position.x, self.absolute-position.y, self.height); }
-                        }
-                        if root.in-trash && root.rows.length > 0: Button {
-                            horizontal-stretch: 0;
-                            variant: ButtonVariant.danger;
-                            icon: Icons.trash;
-                            text: @tr("Empty Trash…");
-                            y: (parent.height - self.height) / 2;
-                            clicked => { root.ask(3, 0); }
+                            padding-left: root.filterable || root.sortable || (root.in-trash && root.rows.length > 0) ? Space.s2 : 0px;
+                            spacing: Space.s2;
+                            if root.filterable: filter-button := ToolbarButton {
+                                horizontal-stretch: 0;
+                                h: root.ctl-h;
+                                compact: root.heading-compact;
+                                icon: Icons.funnel;
+                                label: root.filter-count() > 0 ? @tr("Filter ({})", root.filter-count()) : @tr("Filter");
+                                tooltip: @tr("Filter the items");
+                                caret: true;
+                                active: root.filter-menu-open || root.filter-count() > 0;
+                                focus-request: root.filter-focus;
+                                y: (parent.height - self.height) / 2;
+                                clicked => { root.open-filter-menu(self.absolute-position.x, self.absolute-position.y, self.height); }
+                            }
+                            if root.sortable: sort-button := ToolbarButton {
+                                horizontal-stretch: 0;
+                                h: root.ctl-h;
+                                compact: root.heading-compact;
+                                icon: Icons.rows;
+                                // The control is named "Sort by" (DESIGN.md Names); the label shows the order in use.
+                                label: root.sort-name(root.list-sort);
+                                tooltip: @tr("Sort by");
+                                value: root.sort-name(root.list-sort);
+                                caret: true;
+                                active: root.sort-menu-open;
+                                focus-request: root.sort-focus;
+                                y: (parent.height - self.height) / 2;
+                                clicked => { root.open-sort-menu(self.absolute-position.x, self.absolute-position.y, self.height); }
+                            }
+                            if root.in-trash && root.rows.length > 0: Button {
+                                horizontal-stretch: 0;
+                                variant: ButtonVariant.danger;
+                                icon: Icons.trash;
+                                text: @tr("Empty Trash…");
+                                y: (parent.height - self.height) / 2;
+                                clicked => { root.ask(3, 0); }
+                            }
                         }
                     }
                 }
@@ -3266,11 +3284,65 @@ export component MainWindow inherits Window {
                 }
 
                 // ---- Bulk-action bar: appears with two or more items selected --------------------
-                if root.multi: Rectangle {
+                if root.multi: bulk := Rectangle {
                     height: max(Space.s8 + Space.s2, Type.line-base + Space.s4);
                     background: Theme.bg-surface;
                     accessible-role: groupbox;
                     accessible-label: @tr("{} selected", root.selected-count);
+                    // The buttons show their labels while all of them fit with the count at its full width; short of room
+                    // they show their icons alone, named by tooltip, and no label is ever cut short ("3 sele…", "Move to
+                    // l…": blind test 2, H9). The labels are measured here, unsqueezed.
+                    property <length> button-chrome: 2 * Space.s3 + Space.s4 * SystemLook.text-scale + Space.s2;
+                    property <length> needed: 2 * root.pad + count-measure.preferred-width
+                        + (root.in-trash ? 2 : 4) * self.button-chrome
+                        + move-measure.preferred-width + tag-measure.preferred-width
+                        + (root.in-trash ? 0px : pin-measure.preferred-width + trash-measure.preferred-width)
+                        + Space.hit * SystemLook.text-scale
+                        + (root.in-trash ? 5 : 7) * Space.s2;
+                    // The room is what the window leaves the content column (the sidebar and the detail pane are its
+                    // neighbours): read from the window, not from this bar's own width, which the buttons' heights feed.
+                    property <length> room: root.width - root.sidebar-w - (root.detail-shown ? 360px * root.text-scale : 0px);
+                    property <bool> fits: self.needed <= self.room;
+                    // Set when `fits` changes, not bound to it: a button's height (which the layout reads) hangs on its
+                    // label, so a binding from the room to the labels would be a loop.
+                    property <bool> compact: false;
+                    init => { self.compact = !self.fits; }
+                    changed fits => { self.compact = !self.fits; }
+                    count-measure := Text {
+                        visible: false;
+                        text: @tr("{} selected", root.selected-count);
+                        font-family: Fonts.sans;
+                        font-size: Type.base;
+                        font-weight: Type.medium;
+                    }
+                    move-measure := Text {
+                        visible: false;
+                        text: root.in-trash ? @tr("Restore") : @tr("Move to list…");
+                        font-family: Fonts.sans;
+                        font-size: Type.base;
+                        font-weight: Type.medium;
+                    }
+                    tag-measure := Text {
+                        visible: false;
+                        text: root.in-trash ? @tr("Delete for good…") : @tr("Tag");
+                        font-family: Fonts.sans;
+                        font-size: Type.base;
+                        font-weight: Type.medium;
+                    }
+                    pin-measure := Text {
+                        visible: false;
+                        text: root.selection-all-pinned ? MenuTexts.item-unpin() : MenuTexts.item-pin();
+                        font-family: Fonts.sans;
+                        font-size: Type.base;
+                        font-weight: Type.medium;
+                    }
+                    trash-measure := Text {
+                        visible: false;
+                        text: @tr("Move to Trash");
+                        font-family: Fonts.sans;
+                        font-size: Type.base;
+                        font-weight: Type.medium;
+                    }
 
                     Rectangle {
                         y: 0;
@@ -3281,11 +3353,10 @@ export component MainWindow inherits Window {
                         padding-left: root.pad;
                         padding-right: root.pad;
                         spacing: Space.s2;
-                        // The count gives way first (elides) when the bar is short of room; the buttons keep their labels.
+                        // The count keeps its full width: the buttons give way first.
                         Text {
                             horizontal-stretch: 0;
-                            min-width: 0px;
-                            overflow: elide;
+                            min-width: self.preferred-width;
                             text: @tr("{} selected", root.selected-count);
                             font-family: Fonts.sans;
                             font-size: Type.base;
@@ -3299,11 +3370,15 @@ export component MainWindow inherits Window {
                             horizontal-stretch: 0;
                             icon: Icons.folder;
                             text: @tr("Move to list…");
+                            icon-only: bulk.compact;
+                            tooltip: bulk.compact ? self.text : "";
+                            focus-request: root.bulk-move-focus;
                             y: (parent.height - self.height) / 2;
                             clicked => {
                                 root.item-menu-x = self.absolute-position.x;
                                 root.item-menu-y = self.absolute-position.y;
                                 root.item-menu-h = self.height;
+                                root.menu-origin = 5;
                                 root.act(ItemAction.move, root.cur);
                             }
                         }
@@ -3311,11 +3386,15 @@ export component MainWindow inherits Window {
                             horizontal-stretch: 0;
                             icon: Icons.tag;
                             text: @tr("Tag");
+                            icon-only: bulk.compact;
+                            tooltip: bulk.compact ? self.text : "";
+                            focus-request: root.bulk-tag-focus;
                             y: (parent.height - self.height) / 2;
                             clicked => {
                                 root.item-menu-x = self.absolute-position.x;
                                 root.item-menu-y = self.absolute-position.y;
                                 root.item-menu-h = self.height;
+                                root.menu-origin = 6;
                                 root.act(ItemAction.tag, root.cur);
                             }
                         }
@@ -3323,6 +3402,8 @@ export component MainWindow inherits Window {
                             horizontal-stretch: 0;
                             icon: Icons.push-pin;
                             text: root.selection-all-pinned ? MenuTexts.item-unpin() : MenuTexts.item-pin();
+                            icon-only: bulk.compact;
+                            tooltip: bulk.compact ? self.text : "";
                             y: (parent.height - self.height) / 2;
                             clicked => { root.act(ItemAction.pin, root.cur); }
                         }
@@ -3331,6 +3412,8 @@ export component MainWindow inherits Window {
                             variant: ButtonVariant.danger;
                             icon: Icons.trash;
                             text: @tr("Move to Trash");
+                            icon-only: bulk.compact;
+                            tooltip: bulk.compact ? self.text : "";
                             y: (parent.height - self.height) / 2;
                             clicked => { root.act(ItemAction.delete, root.cur); }
                         }
@@ -3338,6 +3421,8 @@ export component MainWindow inherits Window {
                             horizontal-stretch: 0;
                             icon: Icons.arrow-counter-clockwise;
                             text: @tr("Restore");
+                            icon-only: bulk.compact;
+                            tooltip: bulk.compact ? self.text : "";
                             y: (parent.height - self.height) / 2;
                             clicked => { root.act(ItemAction.restore, root.cur); }
                         }
@@ -3346,6 +3431,8 @@ export component MainWindow inherits Window {
                             variant: ButtonVariant.danger;
                             icon: Icons.trash;
                             text: @tr("Delete for good…");
+                            icon-only: bulk.compact;
+                            tooltip: bulk.compact ? self.text : "";
                             y: (parent.height - self.height) / 2;
                             clicked => { root.act(ItemAction.delete-forever, root.cur); }
                         }
@@ -3813,16 +3900,19 @@ export component MainWindow inherits Window {
         }
         chosen(i) => {
             if (root.chooser-list-board) {
+                root.menu-origin = 0;
                 root.chooser-open = false;
                 root.chooser-list-board = false;
                 root.list-board-chosen(i);
                 items-scope.focus();
             } else if (root.chooser-nest) {
+                root.menu-origin = 0;
                 root.chooser-open = false;
                 root.chooser-nest = false;
                 root.group-nest-chosen(i);
                 items-scope.focus();
             } else if (root.chooser-paste) {
+                root.menu-origin = 0;
                 root.chooser-open = false;
                 if (root.chooser-colour) {
                     root.colour-chosen(i, self.shift);
@@ -3835,6 +3925,7 @@ export component MainWindow inherits Window {
             } else if (root.chooser-tags) {
                 root.tag-toggled(i, !root.tag-choices[i].checked);
             } else {
+                root.menu-origin = 0;
                 root.chooser-open = false;
                 root.move-chosen(i);
                 items-scope.focus();
@@ -3939,5 +4030,12 @@ export component MainWindow inherits Window {
 
     // The window's tooltip layer: last, so no sibling paints over a tooltip and no container clips it.
     // A menu, dialog or the palette hides it, so a resting pointer's tip never sits above their scrim.
-    TipLayer { suppressed: root.overlay-open || root.suggest-open; }
+    // The heading's Filter and Sort buttons lie just under the toolbar: its tooltips slide aside rather than cover them.
+    TipLayer {
+        suppressed: root.overlay-open || root.suggest-open;
+        clear-left: heading-controls.absolute-position.x;
+        clear-top: heading-controls.absolute-position.y;
+        clear-width: heading-controls.width;
+        clear-height: heading-controls.height;
+    }
 }

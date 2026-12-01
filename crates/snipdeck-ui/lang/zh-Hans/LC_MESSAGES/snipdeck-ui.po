@@ -1640,6 +1640,9 @@ msgstr "隐藏面板"
 msgid "Hide the Panel when I click away"
 msgstr "点击别处时隐藏面板"
 
+msgid "High contrast (from Windows)"
+msgstr "高对比度 (来自 Windows)"
+
 msgid "History is paused"
 msgstr "历史记录已暂停"
 
@@ -5172,6 +5175,9 @@ msgstr "标签 分类 归类"
 
 msgid "tags labels rename delete merge"
 msgstr "标签 重命名 删除 合并"
+
+msgid "tags: {}"
+msgstr "标签：{}"
 
 msgid "the choice option {} is listed twice"
 msgstr "选择项 {} 重复出现"
