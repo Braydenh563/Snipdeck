@@ -230,7 +230,7 @@ mod tests {
 
     #[test]
     fn the_count_of_the_parts_is_the_count_of_the_whole() {
-        let whole = "ab\nab ab\nAB\nxab\nab".repeat(500);
+        let whole = "ab\nab ab\nAB\nxab\nab".repeat(1500);
         let p = crate::item_editor::split_parts(&format!("{whole}\n{whole}"));
         assert!(p.len() > 2);
         let mut c = CountCache::default();
