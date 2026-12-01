@@ -2965,13 +2965,66 @@ ui_tests! {
         assert!(missing(&ui, "Scroll right", AccessibleRole::Button));
         set_long_lists(&ui);
         take(&log);
-        find(&ui, "All lists", AccessibleRole::Button).invoke_accessible_default_action();
+        let lists = find(&ui, "All lists", AccessibleRole::Button);
+        assert_eq!(lists.accessible_expandable(), Some(true), "the button opens a menu");
+        assert_eq!(lists.accessible_expanded(), Some(false), "closed before the press");
+        lists.invoke_accessible_default_action();
         settle();
+        assert_eq!(
+            find(&ui, "All lists", AccessibleRole::Button).accessible_expanded(),
+            Some(true),
+            "expanded while its menu is open"
+        );
         let entry = find(&ui, LONG_LISTS[2], AccessibleRole::ListItem);
         entry.invoke_accessible_default_action();
         settle();
         assert_eq!(take(&log), ["tab:2"], "the chosen list is selected");
         assert!(missing(&ui, LONG_LISTS[2], AccessibleRole::ListItem), "the menu closes");
+        assert_eq!(
+            find(&ui, "All lists", AccessibleRole::Button).accessible_expanded(),
+            Some(false),
+            "collapsed again once the menu closed"
+        );
+    }
+
+    // Review of blind test 2 M7: tabs scrolled to the left stayed off-screen, with no buttons, after the window widened.
+    fn widening_the_window_until_every_tab_fits_brings_back_the_tabs_scrolled_off_to_the_left() {
+        let (ui, _log) = start();
+        set_long_lists(&ui);
+        // The last tab is the current one, so showing it never needs the first tab.
+        ui.set_current_tab(2);
+        wait(300);
+        let bar_x = find(&ui, "Lists", AccessibleRole::TabList).absolute_position().x;
+        let right = find(&ui, "Scroll right", AccessibleRole::Button);
+        for _ in 0..6 {
+            right.invoke_accessible_default_action();
+            wait(250);
+        }
+        assert!(
+            all(&ui, LONG_LISTS[0], AccessibleRole::Tab).iter().all(|t| t.absolute_position().x < bar_x),
+            "the first tab is scrolled off to the left (or out of the tree)"
+        );
+        // Wide enough for three 144px tabs, their gaps and the Add button.
+        ui.window().set_size(slint::LogicalSize::new(640.0, 560.0));
+        wait(300);
+        assert!(missing(&ui, "Scroll right", AccessibleRole::Button), "everything fits: no scroll buttons");
+        let first = find(&ui, LONG_LISTS[0], AccessibleRole::Tab);
+        assert!(
+            first.absolute_position().x >= bar_x,
+            "the first tab at x {} lies left of the bar at {bar_x}",
+            first.absolute_position().x
+        );
+        // Narrowing again must not leave the current tab cut off by the strip's new edge.
+        ui.window().set_size(slint::LogicalSize::new(320.0, 560.0));
+        wait(300);
+        let current = find(&ui, LONG_LISTS[2], AccessibleRole::Tab);
+        let (x, w) = (current.absolute_position().x, current.size().width);
+        assert!(
+            x >= bar_x - 0.5 && x + w <= ui.get_tabs_right() + 0.5,
+            "the current tab [{x}, {}] lies outside the strip [{bar_x}, {}]",
+            x + w,
+            ui.get_tabs_right()
+        );
     }
 
     fn a_scrolled_list_draws_no_deck_edge_bars_over_its_last_row() {
