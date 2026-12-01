@@ -39,3 +39,8 @@ Branch `claude/blind3` off `claude/compassionate-pascal-pod8ux` (731a60f). No co
 - Note: the a11y tree lags one toast behind; judge toasts by screenshot.
 - H11 fixed (button inserts {pickdate:Date}; {datetime:FORMAT} pastes "2026-12-01 23:31").
 - Fable P2, P3, P4 running; then P5, P7; then P6.
+
+## Update 5
+- Fable P3 report copied (tester-p3.md, cited crops p3-*).
+- P3 #1 pinned-paste "no toast" in HC: not reproduced (toast area [812,796 296x40] bright 0.3 s after click; coord-hc-pinned-toast.png). Unpinned no-toast confirmed.
+- Running: Fable P2, P4, P5. Next: P7 when a slot frees; P6 after P5 on a copy of P5's data. Then blind3.md, PR, hub message.
