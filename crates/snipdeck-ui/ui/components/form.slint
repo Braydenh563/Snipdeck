@@ -185,7 +185,15 @@ export component FormSection inherits VerticalLayout {
         spacing: Space.s1;
         padding-bottom: Space.s1;
         // A section with no Reset draws its heading exactly as before.
-        if !root.resettable: HorizontalLayout {
+        if !root.resettable && root.help == "": Text {
+            text: root.title;
+            color: Theme.text-primary;
+            font-family: Fonts.sans;
+            font-size: Type.md;
+            font-weight: Type.semibold;
+            accessible-role: none;
+        }
+        if !root.resettable && root.help != "": HorizontalLayout {
             spacing: Space.s2;
             alignment: start;
             Text {
@@ -197,7 +205,7 @@ export component FormSection inherits VerticalLayout {
                 vertical-alignment: center;
                 accessible-role: none;
             }
-            if root.help != "": SectionHelp { text: root.help; title: root.title; }
+            SectionHelp { text: root.help; title: root.title; }
         }
         if root.resettable: HorizontalLayout {
             spacing: Space.s2;
