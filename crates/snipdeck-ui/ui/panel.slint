@@ -2671,7 +2671,7 @@ export component PanelWindow inherits Window {
                                     image: entry.image;
                                     title: entry.preview;
                                     preview: entry.app == "" ? RecentText.ago(entry.age-minutes) : entry.app + " · " + RecentText.ago(entry.age-minutes);
-                                    selected: i == root.rsel;
+                                    cursor: i == root.rsel;
                                     copy-action: root.pastes;
                                     // No per-row tooltip: it covered the next row, and the footer already says where a click pastes.
                                     row-tip: "";
