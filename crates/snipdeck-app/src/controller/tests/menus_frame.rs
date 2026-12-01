@@ -63,6 +63,7 @@ fn each_app_menu_entry_asks_the_host_for_its_thing_and_closes_the_menu() {
             AppMenuEntry::Shortcuts,
             Effect::OpenHelp(HelpTopic::Shortcuts),
         ),
+        (AppMenuEntry::Tips, Effect::OpenHelp(HelpTopic::Tips)),
         (AppMenuEntry::About, Effect::OpenHelp(HelpTopic::About)),
         (AppMenuEntry::Quit, Effect::Quit),
     ];
@@ -476,8 +477,8 @@ fn the_rows_of_a_group_know_their_group_and_the_rest_have_none() {
     let grouped: Vec<_> = APP_MENU.iter().filter_map(|e| e.group()).collect();
     assert_eq!(
         grouped.len(),
-        9,
-        "Dock, Keep on top, Reset, Move, Resize; four Help rows"
+        10,
+        "Dock, Keep on top, Reset, Move, Resize; five Help rows (Tips joined them, blind test 2 M5)"
     );
     assert!(
         APP_MENU

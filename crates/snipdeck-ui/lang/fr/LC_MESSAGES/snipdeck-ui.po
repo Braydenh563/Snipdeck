@@ -184,8 +184,8 @@ msgstr "Ajoutez une étiquette à un extrait pour le retrouver ici."
 msgid "Add an item, or move items here from another list."
 msgstr "Ajoutez un extrait ou déplacez ici des extraits depuis une autre liste."
 
-msgid "Add an item… (Enter to save)"
-msgstr "Ajouter un extrait… (Enter pour enregistrer)"
+msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
+msgstr "Ajouter un extrait… (Enter enregistre, Shift+Enter pour une nouvelle ligne)"
 
 msgid "Add item"
 msgstr "Ajouter l’extrait"
@@ -479,6 +479,9 @@ msgstr "Apportez vos extraits"
 
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "Affiche le panneau à côté de l’application que vous utilisez."
+
+msgid "Brings the panel up beside the app you are in, or hides it."
+msgstr "Affiche le panneau à côté de l’appli active, ou le masque."
 
 msgid "Browse for a file"
 msgstr "Parcourir pour choisir un fichier"
@@ -1311,6 +1314,9 @@ msgstr "Saisissez un nombre, par exemple 12 ou 3,5."
 msgid "Enter a real date as {}, or leave it empty for today."
 msgstr "Saisissez une date réelle au format {}, ou laissez vide pour aujourd'hui."
 
+msgid "Enter adds a line. Ctrl+Enter saves."
+msgstr "Enter ajoute une ligne. Ctrl+Enter enregistre."
+
 msgid "Enter creates “{}” in {}"
 msgstr "Enter crée « {} » dans {}"
 
@@ -1707,8 +1713,8 @@ msgstr "Les images ne peuvent pas être collées ici. Enregistrez l’image en P
 msgid "Import"
 msgstr "Importer"
 
-msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Import."
-msgstr "Importez depuis TextExpander, Espanso, Beeftext, PhraseExpress, Ditto ou CopyQ dans Paramètres, sous Importer."
+msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Backups and your data."
+msgstr "Importez depuis TextExpander, Espanso, Beeftext, PhraseExpress, Ditto ou CopyQ dans Paramètres, sous Sauvegardes et vos données."
 
 msgid "Import from {}"
 msgstr "Importer depuis {}"
@@ -2023,6 +2029,9 @@ msgstr "Définir comme actuelle"
 
 msgid "Make default format"
 msgstr "Définir comme format par défaut"
+
+msgid "Make it a template"
+msgstr "En faire un modèle"
 
 msgid "Make it fit your screen"
 msgstr "Adaptez-le à votre écran"
@@ -2703,6 +2712,9 @@ msgstr "Ouverture du Panneau"
 msgid "Opens"
 msgstr "Ouvre"
 
+msgid "Opens a search box that finds an item and pastes it."
+msgstr "Ouvre une zone de recherche qui trouve un extrait et le colle."
+
 msgid "Opens in your browser."
 msgstr "S’ouvre dans votre navigateur."
 
@@ -2882,6 +2894,9 @@ msgstr "Colle dans {} · {}"
 
 msgid "Pastes the next item of the list in order."
 msgstr "Colle l’extrait suivant de la liste, dans l’ordre."
+
+msgid "Pastes the next item of the paste stack into the app you are in."
+msgstr "Colle l’extrait suivant de la pile de collage dans l’appli active."
 
 msgid "Pasting"
 msgstr "Collage"
@@ -3410,6 +3425,9 @@ msgstr "Enregistre tous les tableaux, listes et extraits dans un seul fichier .s
 
 msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
 msgstr "Enregistre le texte présent dans le presse-papiers au moment où vous appuyez, comme nouvel extrait dans la liste affichée par le panneau."
+
+msgid "Saves what you copied last as a new item, from any app."
+msgstr "Enregistre ce que vous avez copié en dernier comme nouvel extrait, depuis n’importe quelle appli."
 
 msgid "Saving changed text removes the formatting."
 msgstr "Enregistrer un texte modifié supprime la mise en forme."
@@ -4198,6 +4216,9 @@ msgstr "Ce dossier se trouve sur un partage réseau. Une sauvegarde peut échoue
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "Ce dossier est synchronisé par {}. Chaque sauvegarde est envoyée, et le service peut ramener une ancienne copie par-dessus une récente. Les extraits sensibles restent chiffrés, mais une copie synchronisée reste une copie."
 
+msgid "This has a blank to fill in."
+msgstr "Il y a un blanc à remplir."
+
 msgid "This is your only board. Add another before deleting it."
 msgstr "C’est votre seul tableau. Ajoutez-en un autre avant de le supprimer."
 
@@ -4515,6 +4536,9 @@ msgstr "Utiliser {}"
 
 msgid "Use {} ({})"
 msgstr "Utiliser {} ({})"
+
+msgid "Use {} for a blank to fill in each time."
+msgstr "Utilisez {} pour un blanc à remplir à chaque fois."
 
 msgid "Use {} for {}"
 msgstr "Utiliser {} pour {}"
@@ -4968,6 +4992,9 @@ msgstr[1] "groupe {}, {}, {} extraits"
 
 msgid "help docs manual how"
 msgstr "aide documentation manuel comment"
+
+msgid "help hints learn tricks start"
+msgstr "aide astuces apprendre conseils démarrer"
 
 msgid "history clipboard show"
 msgstr "historique presse-papiers afficher"

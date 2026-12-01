@@ -46,6 +46,8 @@ pub enum Command {
     Tour,
     /// Show the keyboard shortcuts.
     Shortcuts,
+    /// Open Help on its Tips tab.
+    Tips,
     /// Open the troubleshooting window.
     Troubleshoot,
     /// Open About.
@@ -174,6 +176,7 @@ impl Command {
         Self::UserGuide,
         Self::Tour,
         Self::Shortcuts,
+        Self::Tips,
         Self::Troubleshoot,
         Self::About,
         Self::Support,
@@ -822,6 +825,7 @@ mod tests {
             ("User guide", "help docs"),
             ("Welcome tour", "tutorial intro"),
             ("Keyboard shortcuts", "hotkeys keys cheat sheet"),
+            ("Tips", "help hints learn"),
             ("Troubleshoot…", "diagnose"),
             ("About Snipdeck", "version"),
             ("Support Snipdeck", "donate coffee"),

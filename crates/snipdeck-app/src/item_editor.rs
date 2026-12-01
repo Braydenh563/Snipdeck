@@ -342,7 +342,7 @@ pub const PLACEHOLDER_TOKENS: [&str; 19] = [
     "{choice:Name|a|b}",
     "{multiline:Name|default}",
     "{number:Name}",
-    "{pickdate:Name|FORMAT}",
+    "{pickdate:Date}",
     "{optional:Name}...{/optional}",
     "{value:Name|upper}",
     "{date}",

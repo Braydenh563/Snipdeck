@@ -676,6 +676,7 @@ pub fn app_menu_text(
         AppMenuEntry::Troubleshoot => t.invoke_app_troubleshoot(),
         AppMenuEntry::UserGuide => t.invoke_app_user_guide(),
         AppMenuEntry::Shortcuts => t.invoke_app_shortcuts(),
+        AppMenuEntry::Tips => t.invoke_app_tips(),
         AppMenuEntry::About => t.invoke_app_about(),
         AppMenuEntry::Quit => t.invoke_app_quit(),
         AppMenuEntry::Group(AppGroup::Window) => t.invoke_app_group_window(),
