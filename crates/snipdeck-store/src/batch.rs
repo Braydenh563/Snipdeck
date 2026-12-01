@@ -628,6 +628,19 @@ macro_rules! repo_impls {
             fn is_stored(&self, target: Trashable) -> Result<bool> {
                 trash::is_stored(self.reader().conn, target)
             }
+
+            fn keep_list_items(
+                &mut self,
+                list: ListId,
+                kept_in: ListId,
+                items: &[ItemId],
+            ) -> Result<()> {
+                self.writer(|cx| trash::keep_list_items(cx, list, kept_in, items))
+            }
+
+            fn list_kept_items(&self, list: ListId) -> Result<Vec<(ItemId, ListId)>> {
+                trash::list_kept_items(self.reader().conn, list)
+            }
         }
     };
 }

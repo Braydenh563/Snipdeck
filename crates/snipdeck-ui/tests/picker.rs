@@ -21,7 +21,8 @@ const BORDER_SUBTLE_LIGHT: [u8; 3] = [0xDE, 0xDC, 0xD8];
 const BORDER_DEFAULT_LIGHT: [u8; 3] = [0xC6, 0xC4, 0xC0];
 const BORDER_DEFAULT_DARK: [u8; 3] = [0x2D, 0x2B, 0x28];
 const ACCENT: [u8; 3] = [0x28, 0x70, 0xD4];
-const SELECTED_LIGHT: [u8; 3] = [0xEB, 0xF2, 0xFE];
+/// The list cursor fill (final2 #4: the Picker wears the Panel list cursor look, not the blue selection fill).
+const SELECTED_LIGHT: [u8; 3] = [0xEB, 0xE9, 0xE7];
 const SEARCH_MARK_LIGHT: [u8; 3] = [0xAB, 0xCD, 0xFE];
 
 const WIDTH: u32 = 560;

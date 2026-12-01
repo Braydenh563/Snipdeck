@@ -134,6 +134,9 @@ struct MainCore<S, C: Clipboard, K, T> {
     tag_manager: RefCell<Option<ui::TagManager>>,
     /// The Manage boards window, made the first time it is wanted.
     board_manager: RefCell<Option<ui::BoardManager>>,
+    /// The Manage boards window's own action (move, start, delete) is under way: its rows are made
+    /// again and the keyboard stays on the list. Rows changed from another window leave focus alone.
+    board_manager_acted: std::cell::Cell<bool>,
     /// The Manage lists window, made the first time it is wanted.
     list_manager: RefCell<Option<ui::ListManager>>,
     /// Set once the window has been on screen: from then on a hidden Main is not drawn.
@@ -309,6 +312,17 @@ where
             crate::commands::Command::MoveItem | crate::commands::Command::TagItem => {
                 if let Some(window) = self.window.upgrade() {
                     window.invoke_choose_at_cursor(command == crate::commands::Command::TagItem);
+                }
+                return;
+            }
+            // The board chooser is the window's own: it opens beside the sidebar over the open list.
+            crate::commands::Command::MoveList => {
+                let at = self.shown.borrow().as_ref().and_then(|s| match s.section {
+                    Section::List(id) => s.lists.iter().position(|l| l.id == id),
+                    _ => None,
+                });
+                if let (Some(at), Some(window)) = (at, self.window.upgrade()) {
+                    window.invoke_open_list_board(to_i32(at), window.get_sidebar_right(), 96.0);
                 }
                 return;
             }
@@ -592,6 +606,7 @@ where
             return;
         };
         let opening = !window.window().is_visible();
+        let acted = self.board_manager_acted.take();
         let changed = opening
             || self
                 .shown
@@ -618,6 +633,10 @@ where
         window.set_boards(model(entries));
         window.set_dark(screen.dark);
         apply_look(&window, screen);
+        if !opening && acted {
+            // The manager's own action made the rows again: keep the keyboard on the list (blind test 2, M13).
+            window.invoke_focus_list();
+        }
         if opening {
             window.set_delete_index(-1);
             window.set_cursor(0);
@@ -627,6 +646,20 @@ where
             fit_when_settled(&window);
             crate::native_window::activate_regular(&window);
         }
+    }
+
+    /// The board rows other than row `i` as (row, name): where a deleted board's contents can go.
+    fn other_boards(&self, i: i32) -> Vec<(i32, String)> {
+        let shown = self.shown.borrow();
+        let rows = shown
+            .as_ref()
+            .and_then(|s| s.board_rows.as_deref())
+            .unwrap_or_default();
+        rows.iter()
+            .enumerate()
+            .filter(|(n, _)| *n != index(i))
+            .map(|(n, r)| (to_i32(n), r.name.clone()))
+            .collect()
     }
 
     /// The Manage boards window, made on first use (`None` if the windowing system cannot).
@@ -659,29 +692,20 @@ where
         let core = Rc::clone(self);
         w.on_move_requested(move |i, d| {
             if let Some(id) = id_of(&core, i) {
+                core.board_manager_acted.set(true);
                 core.act(|ctl| ctl.main_move_board(id, d as isize));
             }
         });
         let core = Rc::clone(self);
         w.on_start_requested(move |i| {
             if let Some(id) = id_of(&core, i) {
+                core.board_manager_acted.set(true);
                 core.act(|ctl| ctl.main_set_start_board(id));
             }
         });
         let (core, weak) = (Rc::clone(self), w.as_weak());
         w.on_choices_requested(move |i| {
-            let rows = core
-                .shown
-                .borrow()
-                .as_ref()
-                .and_then(|s| s.board_rows.clone())
-                .unwrap_or_default();
-            let others: Vec<(i32, String)> = rows
-                .iter()
-                .enumerate()
-                .filter(|(n, _)| *n != index(i))
-                .map(|(n, r)| (to_i32(n), r.name.clone()))
-                .collect();
+            let others = core.other_boards(i);
             if let Some(w) = weak.upgrade() {
                 w.set_choices(model(others.iter().map(|o| o.1.as_str().into())));
                 w.set_choice_boards(model(others.iter().map(|o| o.0)));
@@ -701,10 +725,21 @@ where
             } else {
                 BoardContents::Delete
             };
+            core.board_manager_acted.set(true);
             core.act(|ctl| ctl.main_delete_board(id, contents));
         });
         let help = Rc::clone(self);
         w.on_help_requested(move || help.act(|ctl| ctl.main_open_help(HelpTopic::Guide)));
+        let core = Rc::clone(self);
+        w.on_undo_requested(move || {
+            core.board_manager_acted.set(true);
+            core.act(super::controller::Controller::undo);
+        });
+        let core = Rc::clone(self);
+        w.on_redo_requested(move || {
+            core.board_manager_acted.set(true);
+            core.act(super::controller::Controller::redo);
+        });
         let core = Rc::clone(self);
         w.on_close_requested(move || core.act(Controller::main_manage_boards_close));
         let core = Rc::clone(self);
@@ -935,6 +970,7 @@ where
                 editors: RefCell::new(Editors::default()),
                 tag_manager: RefCell::new(None),
                 board_manager: RefCell::new(None),
+                board_manager_acted: std::cell::Cell::new(false),
                 list_manager: RefCell::new(None),
                 been_shown: std::cell::Cell::new(false),
                 toast_redraw: Rc::new(move || {
@@ -1180,6 +1216,7 @@ where
                 ui::HelpPage::Guide => HelpTopic::Guide,
                 ui::HelpPage::About => HelpTopic::About,
                 ui::HelpPage::Shortcuts => HelpTopic::Shortcuts,
+                ui::HelpPage::Tips => HelpTopic::Tips,
             }
         ));
         {
@@ -1227,6 +1264,11 @@ where
         wire!(on_group_nest_chosen, |ctl, i| ctl
             .main_group_nest_chosen(index(i)));
         wire!(on_group_nest_dismissed, |ctl| ctl.main_group_nest_cancel());
+        wire!(on_list_board_requested, |ctl, i| ctl
+            .main_list_board_start(index(i)));
+        wire!(on_list_board_chosen, |ctl, i| ctl
+            .main_list_board_chosen(index(i)));
+        wire!(on_list_board_dismissed, |ctl| ctl.main_list_board_cancel());
         wire!(on_group_delete_requested, |ctl, i| ctl
             .main_group_delete(index(i)));
         wire!(on_item_reorder_requested, |ctl, d| ctl
@@ -1305,6 +1347,7 @@ where
                 sensitive
             ));
         window.on_detect_kind(|text| crate::binding::detect_kind_index(text.as_str()));
+        window.on_is_multi_line(|text| text.contains('\n'));
         wire!(on_add_from_clipboard, |ctl| ctl.quick_capture());
         // Imports live in Settings (its Import row), so the empty deck's "Import…" opens it over Main.
         window.on_import_requested(|| {
@@ -1714,6 +1757,12 @@ fn set_colour_block(window: &ui::MainWindow, block: Option<&crate::controller::C
 /// colour would not read against the rows: the default icon colour then).
 fn set_side_lists(window: &ui::MainWindow, screen: &MainScreen) {
     let icons = ui::ListIcons::get(window).get_all();
+    window.set_list_kept_by(model(
+        screen
+            .lists
+            .iter()
+            .map(|l| SharedString::from(l.kept_by.as_deref().unwrap_or_default())),
+    ));
     window.set_lists(model(screen.lists.iter().map(|l| ui::ChoiceEntry {
         mixed: false,
         label: l.name.as_str().into(),
@@ -1796,6 +1845,18 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
             checked: false,
         })));
         window.set_tag_depths(model(screen.tags.iter().map(|t| to_i32(t.depth))));
+    }
+    if differs(&|p| p.list_board_choices == screen.list_board_choices) {
+        window.set_list_board_choices(model(screen.list_board_choices.iter().map(|name| {
+            ui::ChoiceEntry {
+                mixed: false,
+                label: name.as_str().into(),
+                count: -1,
+                color: slint::Color::default(),
+                icon: slint::Image::default(),
+                checked: false,
+            }
+        })));
     }
     if differs(&|p| p.nest_choices == screen.nest_choices) {
         let top = ui::MenuTexts::get(window).invoke_group_nest_top();

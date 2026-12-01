@@ -91,6 +91,44 @@ pub fn kind_of_text(text: &str) -> ItemKind {
     }
 }
 
+/// Whether `text` looks like source code: several lines, most of them ending in `;`, `{`, `}` or `)`,
+/// opening with a keyword of a common language, or indented by a tab or four spaces. Prose, a list and a
+/// one-liner are not code: a wrong "yes" saves proportional text in a code font, a wrong "no" is the
+/// plain Text the box gave before.
+#[must_use]
+pub fn looks_like_code(text: &str) -> bool {
+    const OPENERS: [&str; 14] = [
+        "fn ",
+        "def ",
+        "class ",
+        "import ",
+        "from ",
+        "#include",
+        "function ",
+        "const ",
+        "let ",
+        "var ",
+        "return ",
+        "if (",
+        "for (",
+        "SELECT ",
+    ];
+    let lines: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
+    if lines.len() < 3 {
+        return false;
+    }
+    let codey = |l: &&&str| {
+        let l: &str = l;
+        let t = l.trim_end();
+        let head = l.trim_start();
+        t.ends_with([';', '{', '}'])
+            || l.starts_with('\t')
+            || l.starts_with("    ")
+            || OPENERS.iter().any(|o| head.starts_with(o))
+    };
+    lines.iter().filter(codey).count() * 5 >= lines.len() * 3
+}
+
 /// Whether `text` looks like a secret Snipdeck should not save without asking. Deliberately
 /// cautious about what it flags: a wrong "yes" costs one extra click, a wrong "no" saves a
 /// password in plain sight.
@@ -249,6 +287,24 @@ mod tests {
             ..Clip::default()
         };
         assert_eq!(classify(&clip), Vec::<Piece>::new());
+    }
+
+    #[test]
+    fn code_is_several_lines_that_look_like_it_and_prose_is_not() {
+        assert!(looks_like_code("fn main() {\n    println!(\"hi\");\n}\n"));
+        assert!(looks_like_code("def f(x):\n    y = x + 1\n    return y"));
+        assert!(looks_like_code(
+            "const a = 1;\nconst b = 2;\nconsole.log(a + b);"
+        ));
+        assert!(!looks_like_code("let me know if that works"));
+        assert!(!looks_like_code(
+            "Hello,\n\nThanks for your note. I will look at it today.\n\nSam"
+        ));
+        assert!(
+            !looks_like_code("a;\nb;"),
+            "two lines are not enough to say"
+        );
+        assert!(!looks_like_code("1. milk\n2. eggs\n3. bread"));
     }
 
     #[test]

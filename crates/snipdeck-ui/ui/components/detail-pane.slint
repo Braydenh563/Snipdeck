@@ -208,7 +208,9 @@ export component DetailPane inherits Rectangle {
 
             VerticalLayout {
                 spacing: Space.s2;
-                DetailField {
+                // Plain text alone is every item's baseline (a template's "Formats: Text" only confused): name the formats
+                // when there is more than that.
+                if root.data.formats.length > 1 || (root.data.formats.length == 1 && root.data.formats[0] != 0): DetailField {
                     name: @tr("Formats");
                     value: root.formats-text;
                 }

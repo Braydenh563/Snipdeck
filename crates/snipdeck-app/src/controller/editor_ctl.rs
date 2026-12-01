@@ -102,6 +102,8 @@ struct Problems {
 pub(super) struct ItemEditorSlot {
     seq: u64,
     raise: u64,
+    /// Opened by "New tag…": More options is open and the keyboard goes to the New tag field.
+    focus_tag: bool,
     target: ItemTarget,
     /// The values to start the window from (the item's, or the draft's).
     fields: EditorInput,
@@ -363,7 +365,8 @@ where
             attachment: slot.attachment.clone(),
             can_browse: self.editor_env.picker.is_some(),
             restored: slot.restored,
-            more_open: self.settings.editor_more_open,
+            more_open: self.settings.editor_more_open || slot.focus_tag,
+            focus_tag: slot.focus_tag,
         })
     }
 
@@ -640,12 +643,14 @@ where
     }
 
     /// A new tag name was entered: the tag with that name (any letter case) is ticked, or a new
-    /// one is made when the item is saved.
-    pub fn item_editor_tag_added(&mut self, name: &str) {
+    /// one is made when the item is saved. Returns whether the name was taken (a refused name sets
+    /// the banner and nothing else).
+    pub fn item_editor_tag_added(&mut self, name: &str) -> bool {
         let Some(slot) = self.item_editor.as_mut() else {
-            return;
+            return false;
         };
         slot.problems.banner = Self::add_pending_tag(&mut slot.tags, name).err();
+        slot.problems.banner.is_none()
     }
 
     /// The answer of the file dialog opened by Browse: returns the path to put in the field. A

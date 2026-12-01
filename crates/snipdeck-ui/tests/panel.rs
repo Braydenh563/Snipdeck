@@ -498,6 +498,30 @@ fn panel_recent_rows_show_text_a_thumbnail_and_files() {
     assert_golden("panel-recent-rows-light", &render(&h));
 }
 
+/// final2 #4: the Recent cursor row uses the list cursor look (faint fill + accent bar), not the blue selection fill.
+#[test]
+fn recent_cursor_row_wears_cursor_look() {
+    use snipdeck_ui::{ItemKind, RecentRow};
+    let h = panel(SIZE, false);
+    h.component.set_recent_available(true);
+    h.component.set_recent_open(true);
+    let rows: Vec<_> = (1..=3)
+        .map(|id| RecentRow {
+            id,
+            preview: format!("row {id}").into(),
+            app: "App".into(),
+            age_minutes: 3,
+            kind: ItemKind::Text,
+            image: slint::Image::default(),
+        })
+        .collect();
+    h.component
+        .set_recent_rows(ModelRc::new(VecModel::from(rows)));
+    let f = render(&h);
+    let top = first_row_of(&f, 150, HOVER_LIGHT).expect("cursor row: accent bar + faint fill");
+    assert_ne!(f.pixel(150, top + 2), SELECTED_LIGHT);
+}
+
 #[test]
 fn panel_long_titles_in_both_layouts() {
     for (view, name) in [

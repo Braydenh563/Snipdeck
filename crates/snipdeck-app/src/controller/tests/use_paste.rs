@@ -165,6 +165,37 @@ fn a_template_with_questions_asks_first_then_pastes_as_the_transform() {
     );
 }
 
+// Blind test 2, H1: the "Pasted into" toast belongs to the end of a template paste, not to the form opening.
+#[test]
+fn a_template_paste_toasts_when_it_is_sent_not_when_the_form_opens() {
+    let mut w = world();
+    let list = w.ctl.model.list().expect("list").id;
+    let id = add(
+        &mut w.ctl.store,
+        list,
+        ItemKind::Template,
+        "Greeting",
+        "hello {field:Name}",
+    );
+    assert_eq!(w.ctl.use_item(id, UseMode::Paste), UseResult::NeedsAnswers);
+    assert!(
+        w.ctl.view().toast.is_none(),
+        "no toast while the form is open"
+    );
+    assert_eq!(
+        w.ctl.submit_fill(&["Ada".to_owned()]),
+        UseResult::Done(UseOutcome::Pasted)
+    );
+    w.ctl.drain_paste();
+    assert!(
+        matches!(
+            w.ctl.view().toast.map(|t| t.message),
+            Some(crate::toast::ToastMessage::Pasted { .. })
+        ),
+        "the paste says so once it is sent"
+    );
+}
+
 #[test]
 fn a_template_field_a_choice_and_a_date_offset_all_go_through_the_transform() {
     use snipdeck_core::template::transform::Transform;

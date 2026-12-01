@@ -189,6 +189,7 @@ where
             | Command::ColourGroup
             | Command::NestGroup
             | Command::MoveItem
+            | Command::MoveList
             | Command::TagItem
             | Command::ManageTags
             | Command::UseItem
@@ -235,6 +236,7 @@ where
             Command::Settings => self.pending.push(Effect::OpenSettings),
             Command::UserGuide => self.main_open_help(HelpTopic::Guide),
             Command::Shortcuts => self.main_open_help(HelpTopic::Shortcuts),
+            Command::Tips => self.main_open_help(HelpTopic::Tips),
             Command::Troubleshoot => self.main_open_help(HelpTopic::Troubleshoot),
             Command::About => self.main_open_help(HelpTopic::About),
             Command::Support => self.pending.push(Effect::OpenSupport),

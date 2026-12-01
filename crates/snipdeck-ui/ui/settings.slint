@@ -1046,7 +1046,7 @@ export component SettingsPage inherits Window {
                     }
                     SettingRow {
                         title: @tr("After a paste or copy");
-                        description: @tr("A Panel that a shortcut or the tray showed hides after a paste or copy. A pinned Panel stays, and a docked one tucks back into its tab after a paste.");
+                        description: @tr("A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste.");
                         Segmented {
                             width: 320px * SystemLook.text-scale;
                             label: @tr("After a paste or copy");
@@ -1102,7 +1102,7 @@ export component SettingsPage inherits Window {
                     }
                     SettingRow {
                         title: @tr("Hide the Panel when I click away");
-                        description: @tr("When the pin is off, the Panel hides as soon as you switch to another app. A pinned Panel stays, and a docked Panel that tucks goes to its tab instead.");
+                        description: @tr("When Keep Panel open is off, the Panel hides as soon as you switch to another app. A Panel kept open stays, and a docked Panel that tucks goes to its tab instead.");
                         Toggle {
                             a11y-label: @tr("Hide the Panel when I click away");
                             checked <=> root.panel-hide-on-blur;

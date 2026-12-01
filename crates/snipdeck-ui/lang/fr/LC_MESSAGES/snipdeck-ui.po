@@ -46,8 +46,8 @@ msgstr "225 %"
 msgid "A PNG picture. Snipdeck keeps its own copy."
 msgstr "Une image PNG. Snipdeck en garde sa propre copie."
 
-msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A pinned Panel stays, and a docked one tucks back into its tab after a paste."
-msgstr "Un Panneau affiché par un raccourci ou par la zone de notification se masque après un collage ou une copie. Un Panneau épinglé reste affiché, et un Panneau ancré se replie en son onglet après un collage."
+msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
+msgstr "Un Panneau affiché par un raccourci ou par la zone de notification se masque après un collage ou une copie. Un Panneau gardé ouvert reste affiché, et un Panneau ancré se replie en son onglet après un collage."
 
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Un tableau est un ensemble de listes, une pour chaque partie de votre travail. Une liste contient vos extraits."
@@ -184,8 +184,8 @@ msgstr "Ajoutez une étiquette à un extrait pour le retrouver ici."
 msgid "Add an item, or move items here from another list."
 msgstr "Ajoutez un extrait ou déplacez ici des extraits depuis une autre liste."
 
-msgid "Add an item… (Enter to save)"
-msgstr "Ajouter un extrait… (Enter pour enregistrer)"
+msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
+msgstr "Ajouter un extrait… (Enter enregistre, Shift+Enter pour une nouvelle ligne)"
 
 msgid "Add item"
 msgstr "Ajouter l’extrait"
@@ -324,6 +324,9 @@ msgstr "Un autre tableau porte déjà ce nom."
 
 msgid "Another item already uses this trigger."
 msgstr "Un autre extrait utilise déjà ce déclencheur."
+
+msgid "Another list on this board already has this name."
+msgstr "Une autre liste de ce tableau porte déjà ce nom."
 
 msgid "Another program already uses {}."
 msgstr "Un autre programme utilise déjà {}."
@@ -479,6 +482,9 @@ msgstr "Apportez vos extraits"
 
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "Affiche le panneau à côté de l’application que vous utilisez."
+
+msgid "Brings the panel up beside the app you are in, or hides it."
+msgstr "Affiche le panneau à côté de l’appli active, ou le masque."
 
 msgid "Browse for a file"
 msgstr "Parcourir pour choisir un fichier"
@@ -1104,9 +1110,6 @@ msgstr "Supprimer définitivement ?"
 msgid "Delete for good…"
 msgstr "Supprimer définitivement…"
 
-msgid "Delete forever"
-msgstr "Supprimer définitivement"
-
 msgid "Delete group"
 msgstr "Supprimer le groupe"
 
@@ -1313,6 +1316,9 @@ msgstr "Saisissez un nombre, par exemple 12 ou 3,5."
 
 msgid "Enter a real date as {}, or leave it empty for today."
 msgstr "Saisissez une date réelle au format {}, ou laissez vide pour aujourd'hui."
+
+msgid "Enter adds a line. Ctrl+Enter saves."
+msgstr "Enter ajoute une ligne. Ctrl+Enter enregistre."
 
 msgid "Enter creates “{}” in {}"
 msgstr "Enter crée « {} » dans {}"
@@ -1710,8 +1716,8 @@ msgstr "Les images ne peuvent pas être collées ici. Enregistrez l’image en P
 msgid "Import"
 msgstr "Importer"
 
-msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Import."
-msgstr "Importez depuis TextExpander, Espanso, Beeftext, PhraseExpress, Ditto ou CopyQ dans Paramètres, sous Importer."
+msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Backups and your data."
+msgstr "Importez depuis TextExpander, Espanso, Beeftext, PhraseExpress, Ditto ou CopyQ dans Paramètres, sous Sauvegardes et vos données."
 
 msgid "Import from {}"
 msgstr "Importer depuis {}"
@@ -1785,14 +1791,17 @@ msgstr "Les extraits que vous collez apparaîtront ici."
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr "Ses extraits vont à la corbeille avec elle. Vous pouvez l'annuler."
 
+msgid "Its items move to a new list on this board. You can undo it."
+msgstr "Ses extraits passent dans une nouvelle liste de ce tableau. Vous pouvez l'annuler."
+
 msgid "Its items move to a new list. You can undo it."
 msgstr "Ses extraits passent dans une nouvelle liste. Vous pouvez l'annuler."
 
-msgid "Its items move to another list on this board. You can undo it."
-msgstr "Ses extraits passent dans une autre liste de ce tableau. Vous pouvez l'annuler."
-
 msgid "Its items move to the list below. You can undo it."
 msgstr "Ses extraits passent dans la liste ci-dessous. Vous pouvez l'annuler."
+
+msgid "Its items move to {} on this board. You can undo it."
+msgstr "Ses extraits passent dans {} sur ce tableau. Vous pouvez l'annuler."
 
 msgid "Its lists and items move to the board below. You can undo it."
 msgstr "Ses listes et extraits passent dans le tableau choisi ci-dessous. Vous pouvez l'annuler."
@@ -2024,6 +2033,9 @@ msgstr "Définir comme actuelle"
 msgid "Make default format"
 msgstr "Définir comme format par défaut"
 
+msgid "Make it a template"
+msgstr "En faire un modèle"
+
 msgid "Make it fit your screen"
 msgstr "Adaptez-le à votre écran"
 
@@ -2171,6 +2183,9 @@ msgstr "Déplacer ses extraits vers"
 msgid "Move its lists to"
 msgstr "Déplacer ses listes vers"
 
+msgid "Move list to board…"
+msgstr "Déplacer la liste vers un tableau…"
+
 msgid "Move list {} down"
 msgstr "Descendre la liste {}"
 
@@ -2212,6 +2227,12 @@ msgstr "Parcourir les résultats"
 
 msgid "Move to Trash"
 msgstr "Mettre à la corbeille"
+
+msgid "Move to board"
+msgstr "Déplacer vers un tableau"
+
+msgid "Move to board…"
+msgstr "Déplacer vers un tableau…"
 
 msgid "Move to list"
 msgstr "Déplacer vers la liste"
@@ -2399,6 +2420,9 @@ msgstr "Aucun résultat dans tous les tableaux"
 
 msgid "No messages yet."
 msgstr "Aucun message pour le moment."
+
+msgid "No other board"
+msgstr "Aucun autre tableau"
 
 msgid "No other group to nest under"
 msgstr "Aucun autre groupe où imbriquer"
@@ -2691,6 +2715,9 @@ msgstr "Ouverture du Panneau"
 msgid "Opens"
 msgstr "Ouvre"
 
+msgid "Opens a search box that finds an item and pastes it."
+msgstr "Ouvre une zone de recherche qui trouve un extrait et le colle."
+
 msgid "Opens in your browser."
 msgstr "S’ouvre dans votre navigateur."
 
@@ -2876,6 +2903,9 @@ msgstr "Colle dans {} · {}"
 
 msgid "Pastes the next item of the list in order."
 msgstr "Colle l’extrait suivant de la liste, dans l’ordre."
+
+msgid "Pastes the next item of the paste stack into the app you are in."
+msgstr "Colle l’extrait suivant de la pile de collage dans l’appli active."
 
 msgid "Pasting"
 msgstr "Collage"
@@ -3251,6 +3281,22 @@ msgstr "Restaurer l’extrait sélectionné"
 msgid "Restore the backup of {}"
 msgstr "Restaurer la sauvegarde du {}"
 
+msgid "Restored list “{}”"
+msgstr "Liste « {} » restaurée"
+
+msgid "Restored list “{}” with its {} item"
+msgid_plural "Restored list “{}” with its {} items"
+msgstr[0] "Liste « {} » restaurée, avec ses {} extrait"
+msgstr[1] "Liste « {} » restaurée, avec ses {} extraits"
+
+msgid "Restored list “{}” with {} of {} item; {} had moved"
+msgid_plural "Restored list “{}” with {} of {} items; {} had moved"
+msgstr[0] "Liste « {} » restaurée, avec {} extrait sur {} ; {} avait été déplacé"
+msgstr[1] "Liste « {} » restaurée, avec {} extraits sur {} ; {} avaient été déplacés"
+
+msgid "Restored list “{}”; its items stayed in “{}”"
+msgstr "Liste « {} » restaurée ; ses extraits sont restés dans « {} »"
+
 msgid "Restored the changes you had not saved."
 msgstr "Les modifications non enregistrées ont été rétablies."
 
@@ -3388,6 +3434,9 @@ msgstr "Enregistre tous les tableaux, listes et extraits dans un seul fichier .s
 
 msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
 msgstr "Enregistre le texte présent dans le presse-papiers au moment où vous appuyez, comme nouvel extrait dans la liste affichée par le panneau."
+
+msgid "Saves what you copied last as a new item, from any app."
+msgstr "Enregistre ce que vous avez copié en dernier comme nouvel extrait, depuis n’importe quelle appli."
 
 msgid "Saving changed text removes the formatting."
 msgstr "Enregistrer un texte modifié supprime la mise en forme."
@@ -4176,6 +4225,9 @@ msgstr "Ce dossier se trouve sur un partage réseau. Une sauvegarde peut échoue
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "Ce dossier est synchronisé par {}. Chaque sauvegarde est envoyée, et le service peut ramener une ancienne copie par-dessus une récente. Les extraits sensibles restent chiffrés, mais une copie synchronisée reste une copie."
 
+msgid "This has a blank to fill in."
+msgstr "Il y a un blanc à remplir."
+
 msgid "This is your only board. Add another before deleting it."
 msgstr "C’est votre seul tableau. Ajoutez-en un autre avant de le supprimer."
 
@@ -4494,6 +4546,9 @@ msgstr "Utiliser {}"
 msgid "Use {} ({})"
 msgstr "Utiliser {} ({})"
 
+msgid "Use {} for a blank to fill in each time."
+msgstr "Utilisez {} pour un blanc à remplir à chaque fois."
+
 msgid "Use {} for {}"
 msgstr "Utiliser {} pour {}"
 
@@ -4572,14 +4627,14 @@ msgstr "Les modifications de cet extrait n’ont pas été enregistrées."
 msgid "Wheel"
 msgstr "Roue"
 
+msgid "When Keep Panel open is off, the Panel hides as soon as you switch to another app. A Panel kept open stays, and a docked Panel that tucks goes to its tab instead."
+msgstr "Quand « Garder le panneau ouvert » est désactivé, le panneau se masque dès que tu passes à une autre application. Un panneau gardé ouvert reste, et un panneau ancré qui se replie devient son onglet."
+
 msgid "When Windows starts"
 msgstr "Au démarrage de Windows"
 
 msgid "When a space or punctuation follows"
 msgstr "Quand une espace ou une ponctuation suit"
-
-msgid "When the pin is off, the Panel hides as soon as you switch to another app. A pinned Panel stays, and a docked Panel that tucks goes to its tab instead."
-msgstr "Quand l'épingle est désactivée, le panneau se masque dès que tu passes à une autre application. Un panneau épinglé reste, et un panneau ancré qui se replie devient son onglet."
 
 msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items."
 msgstr "Quand vous tapez le déclencheur d’un extrait dans un autre programme, Snipdeck le remplace par le texte de l’extrait. Pour cela, Snipdeck surveille les touches pressées et ne garde que les derniers caractères en mémoire, jamais sur le disque.\nRien n’est développé dans les champs de mot de passe, dans les programmes réglés sur « Ne jamais coller », dans les programmes exécutés en administrateur, quand Snipdeck est au premier plan ni pour les extraits sensibles."
@@ -4947,6 +5002,9 @@ msgstr[1] "groupe {}, {}, {} extraits"
 msgid "help docs manual how"
 msgstr "aide documentation manuel comment"
 
+msgid "help hints learn tricks start"
+msgstr "aide astuces apprendre conseils démarrer"
+
 msgid "history clipboard show"
 msgstr "historique presse-papiers afficher"
 
@@ -5093,6 +5151,9 @@ msgstr "s"
 
 msgid "save file download copy out"
 msgstr "enregistrer fichier télécharger sortir"
+
+msgid "send transfer relocate other board workspace"
+msgstr "envoyer transférer déplacer autre tableau espace de travail"
 
 msgid "send transfer relocate other list"
 msgstr "envoyer transférer déplacer autre liste"

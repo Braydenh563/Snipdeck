@@ -539,7 +539,7 @@ where
             self.menu = PanelMenu::None;
             self.menu_targets.clear();
             return if index == tags.len() {
-                vec![Effect::EditItem(id)]
+                vec![Effect::EditItemTag(id)]
             } else {
                 Vec::new()
             };

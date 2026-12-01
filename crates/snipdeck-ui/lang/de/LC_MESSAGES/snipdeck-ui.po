@@ -46,8 +46,8 @@ msgstr "225 %"
 msgid "A PNG picture. Snipdeck keeps its own copy."
 msgstr "Ein PNG-Bild. Snipdeck behält eine eigene Kopie."
 
-msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A pinned Panel stays, and a docked one tucks back into its tab after a paste."
-msgstr "Ein Panel, das ein Tastenkürzel oder das Tray-Symbol angezeigt hat, wird nach dem Einfügen oder Kopieren ausgeblendet. Ein angeheftetes Panel bleibt sichtbar, ein angedocktes zieht sich nach dem Einfügen zu seinem Reiter zurück."
+msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
+msgstr "Ein Panel, das ein Tastenkürzel oder das Tray-Symbol angezeigt hat, wird nach dem Einfügen oder Kopieren ausgeblendet. Ein offen gehaltenes Panel bleibt sichtbar, ein angedocktes zieht sich nach dem Einfügen zu seinem Reiter zurück."
 
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Ein Board ist eine Gruppe von Listen, je eine für einen Teil deiner Arbeit. Eine Liste enthält deine Textbausteine."
@@ -184,8 +184,8 @@ msgstr "Gib einem Textbaustein ein Tag, um ihn hier zu finden."
 msgid "Add an item, or move items here from another list."
 msgstr "Füge einen Textbaustein hinzu oder verschiebe Textbausteine aus einer anderen Liste hierher."
 
-msgid "Add an item… (Enter to save)"
-msgstr "Textbaustein hinzufügen… (Enter zum Speichern)"
+msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
+msgstr "Textbaustein hinzufügen… (Enter speichert, Shift+Enter für eine neue Zeile)"
 
 msgid "Add item"
 msgstr "Textbaustein hinzufügen"
@@ -324,6 +324,9 @@ msgstr "Ein anderes Board hat bereits diesen Namen."
 
 msgid "Another item already uses this trigger."
 msgstr "Ein anderer Textbaustein verwendet dieses Kürzel bereits."
+
+msgid "Another list on this board already has this name."
+msgstr "Eine andere Liste dieses Boards hat schon diesen Namen."
 
 msgid "Another program already uses {}."
 msgstr "Ein anderes Programm verwendet {} bereits."
@@ -479,6 +482,9 @@ msgstr "Eigene Textbausteine mitbringen"
 
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "Holt das Panel neben die App, mit der du gerade arbeitest."
+
+msgid "Brings the panel up beside the app you are in, or hides it."
+msgstr "Zeigt das Panel neben der aktuellen App oder blendet es aus."
 
 msgid "Browse for a file"
 msgstr "Datei suchen"
@@ -1104,9 +1110,6 @@ msgstr "Endgültig löschen?"
 msgid "Delete for good…"
 msgstr "Endgültig löschen…"
 
-msgid "Delete forever"
-msgstr "Endgültig löschen"
-
 msgid "Delete group"
 msgstr "Gruppe löschen"
 
@@ -1313,6 +1316,9 @@ msgstr "Gib eine Zahl ein, etwa 12 oder 3,5."
 
 msgid "Enter a real date as {}, or leave it empty for today."
 msgstr "Gib ein echtes Datum als {} ein oder lass das Feld leer für heute."
+
+msgid "Enter adds a line. Ctrl+Enter saves."
+msgstr "Enter fügt eine Zeile hinzu. Ctrl+Enter speichert."
 
 msgid "Enter creates “{}” in {}"
 msgstr "Enter erstellt „{}“ in {}"
@@ -1710,8 +1716,8 @@ msgstr "Bilder können hier nicht eingefügt werden. Speichere das Bild als PNG 
 msgid "Import"
 msgstr "Importieren"
 
-msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Import."
-msgstr "Importiere in den Einstellungen unter „Importieren“ aus TextExpander, Espanso, Beeftext, PhraseExpress, Ditto oder CopyQ."
+msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Backups and your data."
+msgstr "Import aus TextExpander, Espanso, Beeftext, PhraseExpress, Ditto oder CopyQ in den Einstellungen unter Sicherungen und deine Daten."
 
 msgid "Import from {}"
 msgstr "Aus {} importieren"
@@ -1785,14 +1791,17 @@ msgstr "Textbausteine, die du einfügst, erscheinen hier."
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr "Ihre Textbausteine wandern mit ihr in den Papierkorb. Du kannst es rückgängig machen."
 
+msgid "Its items move to a new list on this board. You can undo it."
+msgstr "Ihre Textbausteine wandern in eine neue Liste dieses Boards. Du kannst es rückgängig machen."
+
 msgid "Its items move to a new list. You can undo it."
 msgstr "Ihre Textbausteine wandern in eine neue Liste. Du kannst es rückgängig machen."
 
-msgid "Its items move to another list on this board. You can undo it."
-msgstr "Ihre Textbausteine wandern in eine andere Liste dieses Boards. Du kannst es rückgängig machen."
-
 msgid "Its items move to the list below. You can undo it."
 msgstr "Ihre Textbausteine wandern in die Liste darunter. Du kannst es rückgängig machen."
+
+msgid "Its items move to {} on this board. You can undo it."
+msgstr "Ihre Textbausteine wandern nach {} in diesem Board. Du kannst es rückgängig machen."
 
 msgid "Its lists and items move to the board below. You can undo it."
 msgstr "Seine Listen und Textbausteine wandern in das unten gewählte Board. Du kannst es rückgängig machen."
@@ -2024,6 +2033,9 @@ msgstr "Als aktuell setzen"
 msgid "Make default format"
 msgstr "Zum Standardformat machen"
 
+msgid "Make it a template"
+msgstr "Zur Vorlage machen"
+
 msgid "Make it fit your screen"
 msgstr "An deinen Bildschirm anpassen"
 
@@ -2171,6 +2183,9 @@ msgstr "Textbausteine verschieben nach"
 msgid "Move its lists to"
 msgstr "Listen verschieben nach"
 
+msgid "Move list to board…"
+msgstr "Liste in ein Board verschieben…"
+
 msgid "Move list {} down"
 msgstr "Liste {} nach unten"
 
@@ -2212,6 +2227,12 @@ msgstr "Durch die Ergebnisse navigieren"
 
 msgid "Move to Trash"
 msgstr "In den Papierkorb"
+
+msgid "Move to board"
+msgstr "In Board verschieben"
+
+msgid "Move to board…"
+msgstr "In Board verschieben…"
 
 msgid "Move to list"
 msgstr "In Liste verschieben"
@@ -2399,6 +2420,9 @@ msgstr "Keine Treffer in allen Boards"
 
 msgid "No messages yet."
 msgstr "Noch keine Meldungen."
+
+msgid "No other board"
+msgstr "Kein anderes Board"
 
 msgid "No other group to nest under"
 msgstr "Keine andere Gruppe zum Verschachteln"
@@ -2691,6 +2715,9 @@ msgstr "Das Panel öffnen"
 msgid "Opens"
 msgstr "Öffnet"
 
+msgid "Opens a search box that finds an item and pastes it."
+msgstr "Öffnet ein Suchfeld, findet einen Textbaustein und fügt ihn ein."
+
 msgid "Opens in your browser."
 msgstr "Öffnet sich in deinem Browser."
 
@@ -2876,6 +2903,9 @@ msgstr "Einfügen in {} · {}"
 
 msgid "Pastes the next item of the list in order."
 msgstr "Fügt den nächsten Textbaustein der Liste der Reihe nach ein."
+
+msgid "Pastes the next item of the paste stack into the app you are in."
+msgstr "Fügt das nächsten Textbaustein des Einfügestapels in die aktuelle App ein."
 
 msgid "Pasting"
 msgstr "Einfügen"
@@ -3251,6 +3281,22 @@ msgstr "Ausgewählten Textbaustein wiederherstellen"
 msgid "Restore the backup of {}"
 msgstr "Sicherung vom {} wiederherstellen"
 
+msgid "Restored list “{}”"
+msgstr "Liste „{}“ wiederhergestellt"
+
+msgid "Restored list “{}” with its {} item"
+msgid_plural "Restored list “{}” with its {} items"
+msgstr[0] "Liste „{}“ wiederhergestellt, mit ihrem {} Textbaustein"
+msgstr[1] "Liste „{}“ wiederhergestellt, mit ihren {} Textbausteinen"
+
+msgid "Restored list “{}” with {} of {} item; {} had moved"
+msgid_plural "Restored list “{}” with {} of {} items; {} had moved"
+msgstr[0] "Liste „{}“ wiederhergestellt, mit {} von {} Textbaustein; {} wurde verschoben"
+msgstr[1] "Liste „{}“ wiederhergestellt, mit {} von {} Textbausteinen; {} wurden verschoben"
+
+msgid "Restored list “{}”; its items stayed in “{}”"
+msgstr "Liste „{}“ wiederhergestellt; ihre Textbausteine blieben in „{}“"
+
 msgid "Restored the changes you had not saved."
 msgstr "Die nicht gespeicherten Änderungen wurden wiederhergestellt."
 
@@ -3388,6 +3434,9 @@ msgstr "Speichert alle Boards, Listen und Textbausteine als eine .snipdeck-Datei
 
 msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
 msgstr "Speichert den Text, der beim Drücken in der Zwischenablage liegt, als neuen Textbaustein in der Liste, die das Panel zeigt."
+
+msgid "Saves what you copied last as a new item, from any app."
+msgstr "Speichert das zuletzt Kopierte aus jeder App als neuen Textbaustein."
 
 msgid "Saving changed text removes the formatting."
 msgstr "Beim Speichern geänderten Texts wird die Formatierung entfernt."
@@ -4176,6 +4225,9 @@ msgstr "Dieser Ordner liegt auf einer Netzwerkfreigabe. Eine Sicherung kann fehl
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "Dieser Ordner wird von {} synchronisiert. Jede Sicherung wird hochgeladen, und der Dienst kann eine alte Kopie über eine neue zurückbringen. Vertrauliche Textbausteine bleiben verschlüsselt, aber eine synchronisierte Kopie bleibt eine Kopie."
 
+msgid "This has a blank to fill in."
+msgstr "Hier ist eine Lücke zum Ausfüllen."
+
 msgid "This is your only board. Add another before deleting it."
 msgstr "Dies ist dein einziges Board. Füge ein weiteres hinzu, bevor du es löschst."
 
@@ -4494,6 +4546,9 @@ msgstr "{} verwenden"
 msgid "Use {} ({})"
 msgstr "{} verwenden ({})"
 
+msgid "Use {} for a blank to fill in each time."
+msgstr "Mit {} markierst du eine Lücke, die du jedes Mal ausfüllst."
+
 msgid "Use {} for {}"
 msgstr "{} für {} verwenden"
 
@@ -4572,14 +4627,14 @@ msgstr "Deine Änderungen an diesem Textbaustein wurden nicht gespeichert."
 msgid "Wheel"
 msgstr "Farbkreis"
 
+msgid "When Keep Panel open is off, the Panel hides as soon as you switch to another app. A Panel kept open stays, and a docked Panel that tucks goes to its tab instead."
+msgstr "Ist „Panel offen halten“ aus, blendet sich das Panel aus, sobald du zu einer anderen App wechselst. Ein offen gehaltenes Panel bleibt, und ein angedocktes, das sich zurückzieht, geht stattdessen zu seinem Reiter."
+
 msgid "When Windows starts"
 msgstr "Beim Start von Windows"
 
 msgid "When a space or punctuation follows"
 msgstr "Wenn ein Leerzeichen oder Satzzeichen folgt"
-
-msgid "When the pin is off, the Panel hides as soon as you switch to another app. A pinned Panel stays, and a docked Panel that tucks goes to its tab instead."
-msgstr "Ist die Pinnnadel aus, blendet sich das Panel aus, sobald du zu einer anderen App wechselst. Ein angeheftetes Panel bleibt, und ein angedocktes, das sich zurückzieht, geht stattdessen zu seinem Reiter."
 
 msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items."
 msgstr "Wenn du das Kürzel eines Textbausteins in einem anderen Programm tippst, ersetzt Snipdeck es durch den Text des Textbausteins. Dafür beobachtet Snipdeck die gedrückten Tasten und behält nur die letzten Zeichen im Arbeitsspeicher, nie auf der Festplatte.\nIn Passwortfeldern, in Programmen mit „Nie einfügen“, in Programmen mit Administratorrechten, solange Snipdeck im Vordergrund ist, und bei vertraulichen Textbausteinen wird nichts erweitert."
@@ -4947,6 +5002,9 @@ msgstr[1] "Gruppe {}, {}, {} Textbausteine"
 msgid "help docs manual how"
 msgstr "Hilfe Dokumentation Handbuch Anleitung"
 
+msgid "help hints learn tricks start"
+msgstr "hilfe hinweise lernen tricks start"
+
 msgid "history clipboard show"
 msgstr "Verlauf Zwischenablage anzeigen"
 
@@ -5093,6 +5151,9 @@ msgstr "s"
 
 msgid "save file download copy out"
 msgstr "speichern Datei herunterladen ausgeben"
+
+msgid "send transfer relocate other board workspace"
+msgstr "senden übertragen verlegen anderes Board Arbeitsbereich"
 
 msgid "send transfer relocate other list"
 msgstr "senden übertragen verlegen andere liste"

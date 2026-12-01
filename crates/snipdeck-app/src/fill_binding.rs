@@ -152,6 +152,28 @@ where
         self.size.set(size);
     }
 
+    /// The form's content grew or shrank (a month grid): the open window follows to the new height.
+    fn refit(&self) {
+        let Some(window) = self.shell.window() else {
+            return;
+        };
+        // While open the form only grows, so Paste does not jump as error rows clear (blind test 2, H4).
+        let size = (
+            FILL_WIDTH,
+            window.get_content_height().max(self.size.get().1),
+        );
+        if !self.shell.is_open() || size == self.size.get() {
+            return;
+        }
+        let pick = self.controller.borrow().settings().picker_side;
+        let frame = self
+            .anchor
+            .get()
+            .and_then(|anchor| placement::place_at(&*self.host, anchor, size, pick));
+        self.shell.place(&window, frame, size);
+        self.size.set(size);
+    }
+
     fn give_up(self: &Rc<Self>) {
         self.act(|ctl| {
             ctl.cancel_fill();
@@ -244,16 +266,7 @@ where
                 }
             }
         });
-        // The error rows make the form taller: the window grows by them, or the last field and its message are cut;
-        // it never shrinks while open, so Paste does not jump as errors clear (blind test 2, H4).
-        wire!(on_content_changed, |core, height| {
-            if let Some(window) = core.shell.window()
-                && core.controller.borrow().fill().is_some()
-            {
-                let tall = height.max(core.size.get().1);
-                core.place(&window, (FILL_WIDTH, tall));
-            }
-        });
+        wire!(on_resized, |core| core.refit());
         wire!(on_submitted, |core, fields| {
             let values: Vec<String> = fields.iter().map(|f| f.value.to_string()).collect();
             core.submit(&values);

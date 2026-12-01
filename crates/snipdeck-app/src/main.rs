@@ -1039,7 +1039,8 @@ fn effect_handler(
         | Effect::MoveWindow(..)
         | Effect::PlaceWindow(_)
         | Effect::NewItem
-        | Effect::EditItem(_) => {}
+        | Effect::EditItem(_)
+        | Effect::EditItemTag(_) => {}
     }
 }
 

@@ -315,6 +315,8 @@ pub struct ItemEditorView {
     pub restored: bool,
     /// "More options" (Kind, Title, Colour, Tags, Privacy) is open, as the user left it.
     pub more_open: bool,
+    /// Opened to add a tag: the keyboard starts in "New tag", not in the text.
+    pub focus_tag: bool,
 }
 
 /// `content` with `token` inserted at the UTF-8 byte offset `caret`, and the offset just after the
@@ -340,7 +342,7 @@ pub const PLACEHOLDER_TOKENS: [&str; 19] = [
     "{choice:Name|a|b}",
     "{multiline:Name|default}",
     "{number:Name}",
-    "{pickdate:Name|FORMAT}",
+    "{pickdate:Date}",
     "{optional:Name}...{/optional}",
     "{value:Name|upper}",
     "{date}",

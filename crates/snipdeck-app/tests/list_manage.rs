@@ -244,3 +244,40 @@ fn opening_the_window_closes_the_board_menu() {
     ctl.main_manage_lists_open();
     assert!(ctl.main_screen().board_menu.is_none());
 }
+
+// ---- Blind-2 M12: one name per list on a board, and the delete says where the items go ----------
+
+#[test]
+fn a_list_name_another_list_of_the_board_has_is_refused_and_its_own_name_is_fine() {
+    use snipdeck_app::main_window::NameError;
+    use snipdeck_core::Sort;
+    let mut ctl = seeded();
+    let r = rows(&mut ctl);
+    let (first, second) = (r[0].clone(), r[1].clone());
+    let before = ctl.store().list(second.id).unwrap().name;
+    // A new list called like the first one (any letter case) stays in the editor with the reason.
+    ctl.main_new_list();
+    ctl.main_editor_save(&first.name.to_uppercase(), None, None, Sort::MANUAL);
+    assert_eq!(
+        ctl.main_screen().editor.expect("still open").name_error,
+        Some(NameError::ListTaken)
+    );
+    // Renaming the second list to the first's name is refused; keeping its own name is not.
+    ctl.main_edit_list_by_id(second.id);
+    ctl.main_editor_save(&first.name, None, None, Sort::MANUAL);
+    assert_eq!(
+        ctl.main_screen().editor.expect("still open").name_error,
+        Some(NameError::ListTaken)
+    );
+    ctl.main_editor_save(before.as_str(), None, None, Sort::MANUAL);
+    assert!(ctl.main_screen().editor.is_none());
+}
+
+#[test]
+fn the_sidebar_names_the_list_that_keeps_a_deleted_lists_items() {
+    let mut ctl = seeded();
+    let side = ctl.main_screen().lists;
+    assert!(side.len() >= 2);
+    assert_eq!(side[0].kept_by.as_deref(), Some(side[1].name.as_str()));
+    assert_eq!(side[1].kept_by.as_deref(), Some(side[0].name.as_str()));
+}
