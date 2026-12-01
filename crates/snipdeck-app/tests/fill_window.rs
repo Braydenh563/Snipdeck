@@ -318,6 +318,40 @@ fn a_required_field_left_empty_keeps_the_form_open_and_flags_it() {
     });
 }
 
+/// Blind test 2, H4: after a failed paste the window stayed 297 px tall and the second field ran under the preview,
+/// its "This field is required" out of sight. The window grows to its content when the errors show, and typing an
+/// answer that clears them never shrinks it again (it jumped 297, 317, 297 px, moving Paste).
+#[test]
+fn the_form_grows_by_its_error_rows_and_does_not_shrink_while_open() {
+    on_ui_thread(|| {
+        let r = rig();
+        let (_, form) = r.open_form(false);
+        let height = || {
+            form.window()
+                .size()
+                .to_logical(form.window().scale_factor())
+                .height
+        };
+        let before = height();
+        chord(form.window(), &[Key::Control], &key(Key::Return)); // submit with every field empty
+        slint::platform::update_timers_and_animations();
+        assert!(form.get_showing_errors());
+        let content = form.get_content_height();
+        let flagged = height();
+        assert!(
+            flagged + 0.5 >= content && flagged > before,
+            "the window is {flagged} px (was {before}), its content {content} px"
+        );
+        type_text(form.window(), "Alice");
+        slint::platform::update_timers_and_animations();
+        assert!(
+            height() + 0.5 >= flagged,
+            "typing shrank the window from {flagged} to {} px",
+            height()
+        );
+    });
+}
+
 #[test]
 fn escape_closes_the_form_and_the_target_gets_the_focus_back() {
     on_ui_thread(|| {

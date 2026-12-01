@@ -823,9 +823,10 @@ fn panel_undo_toast_in_dark() {
     h.component.set_toast_undo_label("Undo".into());
     h.component.set_toast_kind(ToastKind::Neutral);
     let f = render(&h);
-    // The ink toast: 40 tall, inset 12 from both sides, 8 above the footer. Dark ink is the light neutral.
-    // Sampled in the upper part of the toast, clear of the text (a neutral toast has no icon: the text starts at the inset).
-    let (left, y) = (12 + 2, SIZE.1 - FOOTER_H - 8 - 34);
+    // The ink toast: 40 tall, inset 12 from both sides, over the footer 4 above the window's foot (blind test 2
+    // M14). Dark ink is the light neutral. Sampled in the upper part of the toast, clear of the text (a neutral
+    // toast has no icon: the text starts at the inset).
+    let (left, y) = (12 + 2, SIZE.1 - 4 - 34);
     assert_eq!(
         f.pixel(left, y),
         [0xEB, 0xE9, 0xE7],
@@ -837,6 +838,34 @@ fn panel_undo_toast_in_dark() {
         "nothing left of the 12px inset"
     );
     assert_golden("panel-undo-toast-dark", &f);
+}
+
+/// Blind test 2 M14: a toast covered the card just saved and the open "New item" box at the foot of the
+/// list. It sits over the footer instead (4 from the bottom), and above the selection bar while that
+/// takes the footer's slot (the bar's buttons stay in reach).
+#[test]
+fn the_toast_sits_over_the_footer_not_the_foot_of_the_list() {
+    const INK: [u8; 3] = [0xEB, 0xE9, 0xE7];
+    let h = panel(SIZE, true);
+    h.component.set_toast_text("Saved to Addresses".into());
+    h.component.set_toast_kind(ToastKind::Neutral);
+    let f = render(&h);
+    let over_footer = SIZE.1 - 4 - 34;
+    let foot_of_list = SIZE.1 - FOOTER_H - 8 - 34;
+    assert_eq!(f.pixel(14, over_footer), INK, "the toast covers the footer");
+    assert_ne!(
+        f.pixel(14, foot_of_list),
+        INK,
+        "the foot of the list stays clear"
+    );
+    h.component.set_marked_count(2);
+    let f = render(&h);
+    assert_eq!(
+        f.pixel(14, foot_of_list),
+        INK,
+        "with the selection bar the toast stays above it"
+    );
+    assert_ne!(f.pixel(14, over_footer), INK, "the bar is not covered");
 }
 
 // ---- Keyboard focus ---------------------------------------------------------------------------
@@ -1688,4 +1717,37 @@ fn hc_the_open_tab_is_underlined_in_window_text() {
         (80..=100).contains(&best)
     });
     assert!(found, "no window-text underline under the open tab");
+}
+
+/// Blind test 2, L4: with a long query and no match, "Create “…”" was 93 px wider than the Panel. The button stays
+/// inside the Panel; its label ends in "…".
+#[test]
+fn the_create_button_of_a_long_query_stays_inside_the_panel() {
+    use i_slint_backend_testing::{AccessibleRole, ElementQuery};
+    let h = panel(SIZE, false);
+    fixture::set_rows(&h.component, Vec::new());
+    h.component
+        .set_query("a citation from the annual report of the regional water board".into());
+    let _ = render(&h);
+    let buttons: Vec<_> = ElementQuery::from_root(&h.component)
+        .match_descendants()
+        .match_accessible_role(AccessibleRole::Button)
+        .find_all()
+        .into_iter()
+        .filter(|e| {
+            e.accessible_label()
+                .is_some_and(|l| l.starts_with("Create “"))
+        })
+        .collect();
+    assert!(!buttons.is_empty(), "a Create button");
+    for b in &buttons {
+        let (x, w) = (b.absolute_position().x, b.size().width);
+        assert!(
+            x >= 0.0 && f64::from(x + w) <= f64::from(SIZE.0),
+            "{:?} spans {x}..{} in a {} px Panel",
+            b.accessible_label(),
+            x + w,
+            SIZE.0
+        );
+    }
 }

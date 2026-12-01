@@ -565,7 +565,7 @@ fn the_toast_shows_in_its_own_window_while_the_panel_is_hidden() {
             t.window().is_visible(),
             "the Panel is hidden, so the toast has its window"
         );
-        assert_eq!(t.get_text(), "Pasted into Mail");
+        assert_eq!(t.get_text(), "Pasted “Out of office” into Mail");
         assert_eq!(t.get_kind(), snipdeck_ui::ToastKind::Success);
         let at = r.toasts.placed().expect("it was placed");
         assert!(
@@ -578,15 +578,17 @@ fn the_toast_shows_in_its_own_window_while_the_panel_is_hidden() {
             "24 px above the bottom of the work area"
         );
         assert_eq!(
-            element(&t, "Pasted into Mail", AccessibleRole::Text)
+            element(&t, "Pasted “Out of office” into Mail", AccessibleRole::Text)
                 .accessible_label()
                 .as_deref(),
-            Some("Pasted into Mail")
+            Some("Pasted “Out of office” into Mail")
         );
         // It leaves with the toast.
         for step in [
             snipdeck_app::controller::TOAST_ENTER,
-            snipdeck_app::controller::TOAST_HOLD,
+            // The named toast holds for its reading time (SPEC), past TOAST_HOLD.
+            snipdeck_app::controller::TOAST_READ_BASE
+                + snipdeck_app::controller::TOAST_READ_PER_CHAR * 40,
             snipdeck_app::controller::TOAST_EXIT,
         ] {
             i_slint_backend_testing::mock_elapsed_time(step + std::time::Duration::from_millis(1));
@@ -667,7 +669,7 @@ fn the_capture_and_paste_next_hotkeys_report_in_the_toast_window_while_the_panel
         // Paste next pastes the first pinned item and says where it went.
         r.binding.hotkey(HotkeyAction::PasteNext);
         r.finish_paste();
-        assert_eq!(t.get_text(), "Pasted into Mail");
+        assert_eq!(t.get_text(), "Pasted “Thanks, received” into Mail");
         assert_eq!(r.ctl.borrow().services().keyboard.sent.len(), 1);
     });
 }
@@ -707,12 +709,12 @@ fn a_paste_toast_shows_in_its_window_even_while_main_is_open_behind_the_target()
             .window()
             .expect("the paste toast got its own window although Main is open");
         assert!(t.window().is_visible());
-        assert_eq!(t.get_text(), "Pasted into Mail");
+        assert_eq!(t.get_text(), "Pasted “Out of office” into Mail");
         assert_eq!(
-            element(&t, "Pasted into Mail", AccessibleRole::Text)
+            element(&t, "Pasted “Out of office” into Mail", AccessibleRole::Text)
                 .accessible_label()
                 .as_deref(),
-            Some("Pasted into Mail"),
+            Some("Pasted “Out of office” into Mail"),
             "and it is a live region a screen reader announces"
         );
     });

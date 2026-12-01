@@ -2879,6 +2879,12 @@ msgstr "已粘贴到 {}"
 msgid "Pasted into {}. Your earlier clipboard could not be put back."
 msgstr "已粘贴到 {}。无法恢复你之前的剪贴板内容。"
 
+msgid "Pasted “{}”"
+msgstr "已粘贴“{}”"
+
+msgid "Pasted “{}” into {}"
+msgstr "已将“{}”粘贴到 {}"
+
 msgid "Pasted. Your earlier clipboard could not be put back."
 msgstr "已粘贴。无法恢复你之前的剪贴板内容。"
 

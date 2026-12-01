@@ -72,7 +72,8 @@ export component IconButton inherits Rectangle {
     // High contrast: a disabled button is the system's disabled colour (GrayText), not dimmed white (blind test 1, M20).
     property <bool> hc-off: SystemLook.high-contrast && !root.enabled;
     border-color: root.hc-off ? Theme.text-tertiary : Theme.hc-border != transparent ? Theme.hc-border : Theme.accent;
-    opacity: root.enabled || SystemLook.high-contrast ? 1.0 : 0.45;
+    // Dimmed, but the glyph keeps 3:1 on every fill in both themes (0.45 was 2.0:1 light, 2.36:1 dark; blind test 2, M20).
+    opacity: root.enabled || SystemLook.high-contrast ? 1.0 : 0.7;
     forward-focus: scope;
     accessible-role: button;
     accessible-label: root.a11y-name != "" ? root.a11y-name : root.tooltip;
