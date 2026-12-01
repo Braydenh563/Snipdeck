@@ -30,7 +30,8 @@ fn second() -> Monitor {
 }
 
 const FLOATING: (u32, u32) = (300, 400);
-const DOCKED: (u32, u32) = (280, 600);
+// Docked narrower than floating, and no narrower than the Panel may be (284).
+const DOCKED: (u32, u32) = (290, 600);
 
 fn ctx(monitor: &Monitor, ms: i64) -> DragCtx<'_> {
     DragCtx {
@@ -223,19 +224,19 @@ fn pulling_a_docked_panel_off_its_edge_floats_it_at_its_floating_size() {
     let mut drag = Drag::begin((140, 210), window(0, 200, DOCKED), Some(DockEdge::Left));
     let _ = drag.moved((164, 210), &ctx(&screen, 100));
     assert_eq!(drag.phase(), DragPhase::Slide(DockEdge::Left), "24 px is not a pull");
-    // 140 of 280 across the docked header is 150 of 300 across the floating one.
+    // 140 of 290 across the docked header is 144 of 300 across the floating one (rounded down).
     assert_eq!(
         drag.moved((165, 212), &ctx(&screen, 120)),
-        DragStep::Place(window(15, 202, FLOATING))
+        DragStep::Place(window(21, 202, FLOATING))
     );
     assert_eq!(drag.phase(), DragPhase::Float);
     assert_eq!(
         drag.moved((700, 500), &ctx(&screen, 400)),
-        DragStep::Move(550, 490)
+        DragStep::Move(556, 490)
     );
     assert_eq!(
         drag.released(&ctx(&screen, 500)),
-        DragEnd::Floating(window(550, 490, FLOATING))
+        DragEnd::Floating(window(556, 490, FLOATING))
     );
 }
 
@@ -250,7 +251,7 @@ fn a_full_edge_dock_is_previewed_at_the_full_height() {
     let _ = drag.moved((1919, 300), &full(0));
     assert_eq!(
         drag.moved((1919, 300), &full(200)),
-        DragStep::Place(window(1640, 0, (280, 1040)))
+        DragStep::Place(window(1630, 0, (290, 1040)))
     );
 }
 
@@ -351,7 +352,7 @@ fn a_wobble_in_a_corner_keeps_the_edge_the_cursor_came_to_first() {
 fn a_docked_panel_pushed_past_its_edge_onto_the_next_monitor_floats() {
     // Docked to the edge the two monitors share, and dragged straight across it.
     let one = screen();
-    let mut drag = Drag::begin((1700, 210), window(1640, 200, DOCKED), Some(DockEdge::Right));
+    let mut drag = Drag::begin((1690, 210), window(1630, 200, DOCKED), Some(DockEdge::Right));
     assert_eq!(drag.moved((1919, 210), &ctx(&one, 16)), DragStep::None);
     // A little over the seam is still a push into the edge.
     assert_eq!(drag.moved((1930, 210), &ctx(&one, 32)), DragStep::None);
@@ -359,8 +360,8 @@ fn a_docked_panel_pushed_past_its_edge_onto_the_next_monitor_floats() {
     // Further than the pull that undocks: it leaves the edge, under the cursor.
     assert_eq!(
         drag.moved((1960, 210), &ctx(&one, 48)),
-        // 60 of 280 across the header is 64 of 300.
-        DragStep::Place(window(1896, 200, FLOATING))
+        // 60 of 290 across the header is 62 of 300.
+        DragStep::Place(window(1898, 200, FLOATING))
     );
     assert_eq!(drag.phase(), DragPhase::Float);
     // On the next monitor it is measured for that monitor, and dropped there it floats.
@@ -420,7 +421,7 @@ fn pushing_a_docked_panel_into_its_own_edge_keeps_it_docked() {
         (DockEdge::Left, window(0, 200, DOCKED), (140, 210), (0, 210), (165, 210)),
         (
             DockEdge::Right,
-            window(1640, 200, DOCKED),
+            window(1630, 200, DOCKED),
             (1700, 210),
             (1919, 210),
             (1675, 210),
@@ -442,7 +443,7 @@ fn each_kind_of_edge_offers_the_size_the_panel_has_there() {
     let screen = screen();
     let sizes = DragSizes {
         floating: FLOATING,
-        side: (280, 600),
+        side: (290, 600),
         flat: (420, 260),
     };
     let on = |ms| DragCtx {
@@ -454,7 +455,7 @@ fn each_kind_of_edge_offers_the_size_the_panel_has_there() {
     let _ = drag.moved((1919, 500), &on(0));
     let _ = drag.moved((1919, 500), &on(250));
     assert_eq!(drag.phase(), DragPhase::Preview(DockEdge::Right));
-    assert_eq!((drag.frame().w, drag.frame().h), (280, 600));
+    assert_eq!((drag.frame().w, drag.frame().h), (290, 600));
     // Held at the top edge: the top and bottom docks' size, not the side dock's.
     let mut drag = Drag::begin((700, 310), window(600, 300, FLOATING), None);
     let _ = drag.moved((900, 0), &on(0));
@@ -529,7 +530,7 @@ fn a_dock_narrower_than_the_floating_panel_is_shown_under_the_cursor() {
         sizes: DragSizes {
             floating: FLOATING,
             side: DOCKED,
-            flat: (260, 300),
+            flat: (290, 300),
         },
         ..ctx(&screen, 0)
     };
@@ -537,8 +538,8 @@ fn a_dock_narrower_than_the_floating_panel_is_shown_under_the_cursor() {
     let mut drag = Drag::begin((880, 310), window(600, 300, FLOATING), None);
     let _ = drag.moved((900, 0), &narrow);
     let step = drag.moved((900, 0), &DragCtx { now: at(250), ..narrow });
-    // 280 of 300 across is 242 of 260.
-    assert_eq!(step, DragStep::Place(window(658, 0, (260, 300))));
+    // 280 of 300 across is 270 of 290 (rounded down).
+    assert_eq!(step, DragStep::Place(window(630, 0, (290, 300))));
     let shown = drag.frame();
-    assert!((shown.x..shown.x + 260).contains(&900), "{shown:?}");
+    assert!((shown.x..shown.x + 290).contains(&900), "{shown:?}");
 }
