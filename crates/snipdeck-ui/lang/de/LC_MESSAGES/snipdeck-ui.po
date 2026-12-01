@@ -247,6 +247,9 @@ msgstr "Alle globalen Tastenkürzel sind festgelegt."
 msgid "All items"
 msgstr "Alle Textbausteine"
 
+msgid "All lists"
+msgstr "Alle Listen"
+
 msgid "Alpha"
 msgstr "Alpha"
 

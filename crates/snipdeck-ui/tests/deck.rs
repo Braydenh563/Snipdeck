@@ -1,4 +1,4 @@
-//! Screenshot tests for the deck components (`ItemCard`, `DeckEdge`, `PinnedStrip`, `SidebarItem`,
+//! Screenshot tests for the deck components (`ItemCard`, `PinnedStrip`, `SidebarItem`,
 //! `BoardSwitcher`) in light and dark, plus pixel measurements of the claims in DESIGN.md §4/§6.
 //!
 //! Goldens: `UPDATE_GOLDEN=1 cargo test -p snipdeck-ui --test deck`, then look at every PNG. Text
@@ -23,12 +23,8 @@ const COMFORTABLE_TOP: u32 = CARD_TOP + 6;
 const COMFORTABLE_X: u32 = 16 + 320 + 16;
 
 // Expected colours from DESIGN.md §2 (the palette is generated from design/tokens/palette.json).
-const LIGHT_SURFACE: [u8; 3] = [0xFB, 0xFA, 0xF7];
 const LIGHT_APP: [u8; 3] = [0xF5, 0xF3, 0xF1];
-const LIGHT_BORDER_SUBTLE: [u8; 3] = [0xDE, 0xDC, 0xD8];
-const DARK_SURFACE: [u8; 3] = [0x17, 0x16, 0x13];
 const DARK_APP: [u8; 3] = [0x11, 0x0F, 0x0D];
-const DARK_BORDER_SUBTLE: [u8; 3] = [0x20, 0x1E, 0x1B];
 
 #[test]
 fn deck_gallery_light() {
@@ -267,46 +263,6 @@ fn keyboard_focus_draws_a_2px_ring_and_nothing_else_does() {
         assert_eq!(after.pixel(170, 36), ring, "top edge (dark={dark})");
         assert_eq!(after.pixel(170, 37), ring);
         assert_ne!(after.pixel(170, 38), ring);
-    }
-}
-
-// ---- DeckEdge: two 4px edges inset 6px and 12px, 10px tall ----
-
-#[test]
-fn deck_edges_are_two_4px_card_edges_inset_6_and_12px() {
-    for (dark, surface, border, app) in [
-        (false, LIGHT_SURFACE, LIGHT_BORDER_SUBTLE, LIGHT_APP),
-        (true, DARK_SURFACE, DARK_BORDER_SUBTLE, DARK_APP),
-    ] {
-        let h = Harness::new(DeckPartsGallery::new, PARTS.0, PARTS.1);
-        h.component.set_dark(dark);
-        let f = h.render();
-        let col = |y: u32| f.pixel(170, y);
-        // Bottom edge, 252..262 (under two 36px rows): the near edge at 252..256 and the far edge at 258..262.
-        assert_eq!(col(252), border, "near edge top (dark={dark})");
-        assert_eq!(col(253), surface);
-        assert_eq!(col(254), surface);
-        assert_eq!(col(255), border, "near edge bottom");
-        assert_eq!(col(256), app, "gap between the edges");
-        assert_eq!(col(257), app);
-        assert_eq!(col(258), border, "far edge top");
-        assert_eq!(col(261), border, "far edge bottom");
-        assert_eq!(col(262), app, "nothing below the 10px component");
-        // Insets: 6px for the near edge, 12px for the far one.
-        assert_eq!(f.pixel(21, 253), app);
-        assert_eq!(f.pixel(22, 253), border, "near edge starts 6px in");
-        assert_eq!(f.pixel(27, 259), app);
-        assert_eq!(f.pixel(28, 259), border, "far edge starts 12px in");
-        // Top edge, 298..308: mirrored, the far edge first.
-        assert_eq!(col(298), border, "top variant: far edge top");
-        assert_eq!(col(301), border);
-        assert_eq!(col(302), app);
-        assert_eq!(col(304), border, "top variant: near edge top");
-        assert_eq!(col(307), border);
-        assert_eq!(f.pixel(27, 300), app);
-        assert_eq!(f.pixel(28, 300), border);
-        assert_eq!(f.pixel(21, 306), app);
-        assert_eq!(f.pixel(22, 306), border);
     }
 }
 

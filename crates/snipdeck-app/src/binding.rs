@@ -2391,6 +2391,32 @@ pub(crate) fn label_of(index: i32) -> Option<ItemLabel> {
 /// (DESIGN.md §4, shared-look spec decision 2).
 pub const MASKED_PREVIEW: &str = "••••••••••••";
 
+/// The longest tooltip a row shows (characters of text, before the ellipsis).
+pub const ROW_TIP_MAX_CHARS: usize = 600;
+
+/// The tooltip of a row: its title, then its text (cut at [`ROW_TIP_MAX_CHARS`] with an ellipsis); a picture or
+/// files show their name; empty for a sensitive item, whose text is never shown (owner, blind test 2 H7/L5).
+pub(crate) fn row_tip(kind: ItemKind, sensitive: bool, title: &str, preview: &str) -> String {
+    if sensitive {
+        return String::new();
+    }
+    let title = title.trim();
+    let body = preview.trim();
+    let whole = if matches!(kind, ItemKind::Image | ItemKind::File) || body.is_empty() {
+        title.to_owned()
+    } else if title.is_empty() || body.lines().next() == Some(title) {
+        // An untitled item's title is the first line of its text: say it once.
+        body.to_owned()
+    } else {
+        format!("{title}\n{body}")
+    };
+    let mut chars = whole.char_indices().skip(ROW_TIP_MAX_CHARS);
+    match chars.next() {
+        Some((cut, _)) => format!("{}\u{2026}", &whole[..cut]),
+        None => whole,
+    }
+}
+
 /// One [`Row`] as the window's `PanelRow`.
 #[must_use]
 pub fn panel_row(row: &Row, dark: bool, label_name: &dyn Fn(ItemLabel) -> String) -> ui::PanelRow {
@@ -2442,6 +2468,11 @@ pub fn panel_row(row: &Row, dark: bool, label_name: &dyn Fn(ItemLabel) -> String
             MASKED_PREVIEW.into()
         } else {
             SharedString::new()
+        },
+        tip: if row.header.is_some() {
+            SharedString::new()
+        } else {
+            row_tip(row.kind, row.sensitive, &row.title, &row.preview).into()
         },
         list_name,
         list_color,
@@ -2766,6 +2797,44 @@ mod tests {
         assert_eq!(mapped.kind, ui::ItemKind::Sensitive);
         assert_eq!(mapped.masked_preview.as_str(), MASKED_PREVIEW);
         assert_eq!(mapped.preview.as_str(), "");
+    }
+
+    #[test]
+    fn a_row_tip_carries_the_title_then_the_full_text() {
+        let mapped = panel_row(
+            &row(ItemKind::Text, false, "Dear Sam,\nThanks."),
+            false,
+            &|_| String::new(),
+        );
+        assert_eq!(mapped.tip.as_str(), "Title\nDear Sam,\nThanks.");
+        // No title of its own: the first line is the title, so it is said once.
+        let mut untitled = row(ItemKind::Text, false, "rest of it");
+        untitled.title = "First line".into();
+        assert_eq!(
+            panel_row(&untitled, false, &|_| String::new()).tip.as_str(),
+            "First line\nrest of it"
+        );
+        // A title with nothing under it, and a picture or files: the name.
+        let mut bare = row(ItemKind::Image, false, "");
+        bare.title = "Screenshot.png".into();
+        assert_eq!(
+            panel_row(&bare, false, &|_| String::new()).tip.as_str(),
+            "Screenshot.png"
+        );
+    }
+
+    #[test]
+    fn a_row_tip_never_carries_a_sensitive_text_or_its_title_and_is_cut_when_long() {
+        let sensitive = panel_row(&row(ItemKind::Text, true, "hunter2"), false, &|_| {
+            String::new()
+        });
+        assert_eq!(sensitive.tip.as_str(), "");
+        let long = "x".repeat(2000);
+        let tip = row_tip(ItemKind::Text, false, "T", &long);
+        assert_eq!(tip.chars().count(), ROW_TIP_MAX_CHARS + 1);
+        assert!(tip.ends_with('\u{2026}'));
+        // A group header is not an item.
+        assert_eq!(row_tip(ItemKind::Text, false, "", ""), "");
     }
 
     #[test]

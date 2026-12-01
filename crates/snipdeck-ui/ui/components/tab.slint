@@ -2,7 +2,7 @@ import { Theme, Type, Radius, Space, Motion, Fonts, SystemLook } from "../theme.
 import { Icons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { IconButton, IconButtonSize } from "icon-button.slint";
-import { TipHost } from "tip-host.slint";
+import { TipHost, TipSource } from "tip-host.slint";
 
 // One list in the panel tab bar. `accent` is the list's colour, resolved by the caller from the nine list hues
 // (step 600 in light, 400 in dark; DESIGN.md §2).
@@ -82,7 +82,7 @@ export component Tab inherits Rectangle {
             tint: root.selected || root.hovered ? Theme.text-primary : Theme.text-secondary;
             y: (parent.height - self.height) / 2;
         }
-        Text {
+        label-text := Text {
             text: root.text;
             color: root.selected || root.hovered ? Theme.text-primary : Theme.text-secondary;
             font-family: Fonts.sans;
@@ -92,6 +92,16 @@ export component Tab inherits Rectangle {
             overflow: elide;
             accessible-role: none;
         }
+    }
+
+    // A name cut with an ellipsis is read in full as the tab's tooltip (the accessible label is always the full name).
+    TipSource {
+        text: root.text;
+        wanted: touch.has-hover && root.enabled && label-text.preferred-width > label-text.width + 0.5px;
+        left: root.absolute-position.x;
+        top: root.absolute-position.y;
+        box-width: root.width;
+        box-height: root.height;
     }
 
     // Drag-over also draws an outline, so the state is not carried by colour alone.
@@ -223,6 +233,10 @@ export component ListTabBar inherits Rectangle {
     // Names of the two caret buttons that scroll tabs lying out of view (the app translates them).
     in property <string> scroll-left-label;
     in property <string> scroll-right-label;
+    // Name of the button that lists every list when the tabs do not all fit (the app translates it).
+    in property <string> lists-label;
+    // The host's list of lists is open under the All lists button (read as expanded by a screen reader).
+    in property <bool> lists-open: false;
     // Spoken as each tab's description when the app offers a tab menu (empty: none).
     in property <string> menu-hint;
     // Forced states for galleries and screenshots.
@@ -232,6 +246,8 @@ export component ListTabBar inherits Rectangle {
     // The user picked tab `index` (click or keyboard). `current` is already updated.
     callback selected(index: int);
     callback add-clicked();
+    // The "All lists" button was pressed: the host opens its list of lists under the button's bottom edge (window y).
+    callback lists-clicked(y: length);
     // An item dragged from the list was dropped on tab `index`; `drop-accepted` asks the host whether the payload is one.
     pure callback drop-accepted(data-transfer) -> bool;
     callback tab-dropped(index: int, data: data-transfer);
@@ -243,13 +259,26 @@ export component ListTabBar inherits Rectangle {
     out property <bool> has-focus: scope.has-focus;
     // The "+" button is under the pointer or holds keyboard focus (the host shows its tooltip).
     out property <bool> add-active: add-touch.has-hover || add-scope.has-focus;
+    // How wide the strip of tabs is (the bar less the buttons it reserves room for): the tabs never lie beyond it.
+    out property <length> strip-w: flick.width;
     // Scroll offset of the tabs (<= 0).
     out property <length> scroll-x: flick.content-x;
-    // More tabs lie out of view to the left / right: the matching caret button shows.
+    // The tabs do not all fit beside the Add button: the strip gets Scroll left, Scroll right and All lists buttons, and
+    // keeps their width, so no tab ever lies under a button (blind test 2, M7).
+    out property <bool> overflowing: strip.preferred-width > root.width - Space.hit - Space.s1;
+    changed overflowing => {
+        if (!root.overflowing) {
+            flick.content-x = 0px;
+        }
+    }
+    // More tabs lie out of view to the left / right: the matching caret button is enabled.
     property <bool> can-left: flick.content-x < -1px;
     property <bool> can-right: flick.content-x > flick.width - flick.content-width + 1px;
 
     height: max(Space.s8, Type.line-base + Space.s3);
+    // Fixed, so the buttons that come and go with `overflowing` never feed back into the bar's own width.
+    min-width: Space.hit;
+    preferred-width: Space.hit;
     background: transparent;
     forward-focus: scope;
     accessible-role: tab-list;
@@ -269,14 +298,17 @@ export component ListTabBar inherits Rectangle {
         root.selected(index);
     }
 
+    // The current tab's box in the strip, as last revealed: the strip reveals it again when its own width changes.
+    property <length> current-x;
+    property <length> current-w;
     // Scrolls so that the tab [x, x + w) is fully visible.
-    // The caret patches cover this much of each end while there are tabs beyond it, so a tab is brought in clear of them.
-    property <length> patch-w: Space.hit-min + 2 * Space.s1;
     function reveal(x: length, w: length) {
-        if (x + flick.content-x < root.patch-w) {
-            flick.content-x = min(0px, root.patch-w - x);
-        } else if (x + w + flick.content-x > flick.width - root.patch-w) {
-            flick.content-x = min(0px, max(flick.width - flick.content-width, flick.width - root.patch-w - x - w));
+        root.current-x = x;
+        root.current-w = w;
+        if (x + flick.content-x < 0px) {
+            flick.content-x = min(0px, -x);
+        } else if (x + w + flick.content-x > flick.width) {
+            flick.content-x = min(0px, max(flick.width - flick.content-width, flick.width - x - w));
         }
     }
 
@@ -333,13 +365,22 @@ export component ListTabBar inherits Rectangle {
         background: Theme.border-subtle;
     }
 
-    HorizontalLayout {
-        spacing: Space.s1;
+    // Placed by hand, not in a layout: the buttons that come and go with `overflowing` must not feed the bar's own width
+    // back into the window's layout.
+    Rectangle {
         flick := Flickable {
-            horizontal-stretch: 1;
+            x: 0px;
+            width: root.width - Space.hit - Space.s1 - (root.overflowing ? 3 * (Space.hit-min + Space.s1) : 0px);
+            height: parent.height;
             interactive: false;
             content-width: strip.preferred-width;
             content-height: self.height;
+            // A wider window may leave tabs scrolled off to the left with no buttons to bring them back (all fit now), and
+            // a narrower one may cut the current tab: keep the offset inside the content, then show the current tab.
+            changed width => {
+                self.content-x = min(0px, max(self.width - self.content-width, self.content-x));
+                root.reveal(root.current-x, root.current-w);
+            }
 
             strip := HorizontalLayout {
                 x: 0px;
@@ -385,8 +426,55 @@ export component ListTabBar inherits Rectangle {
             }
         }
 
+        // The buttons the strip reserves room for once the tabs overflow (the Add button is always there).
+        if root.overflowing: Rectangle {
+            x: parent.width - Space.hit - 3 * (Space.hit-min + Space.s1);
+            height: parent.height;
+            width: Space.hit-min;
+            IconButton {
+                icon: Icons.caret-left;
+                tooltip: root.scroll-left-label;
+                own-tooltip: true;
+                size: IconButtonSize.sm;
+                enabled: root.can-left;
+                y: (parent.height - self.height) / 2;
+                clicked => { flick.content-x = min(0px, max(flick.width - flick.content-width, flick.content-x + flick.width * 0.75)); }
+            }
+        }
+        if root.overflowing: Rectangle {
+            x: parent.width - Space.hit - 2 * (Space.hit-min + Space.s1);
+            height: parent.height;
+            width: Space.hit-min;
+            IconButton {
+                icon: Icons.caret-right;
+                tooltip: root.scroll-right-label;
+                own-tooltip: true;
+                size: IconButtonSize.sm;
+                enabled: root.can-right;
+                y: (parent.height - self.height) / 2;
+                clicked => { flick.content-x = min(0px, max(flick.width - flick.content-width, flick.content-x - flick.width * 0.75)); }
+            }
+        }
+        if root.overflowing: lists-box := Rectangle {
+            x: parent.width - Space.hit - 1 * (Space.hit-min + Space.s1);
+            height: parent.height;
+            width: Space.hit-min;
+            IconButton {
+                icon: Icons.caret-down;
+                tooltip: root.lists-label;
+                own-tooltip: true;
+                size: IconButtonSize.sm;
+                has-menu: true;
+                menu-open: root.lists-open;
+                y: (parent.height - self.height) / 2;
+                clicked => { root.lists-clicked(root.absolute-position.y + root.height); }
+            }
+        }
+
         // The add button keeps the bar's height as hit area: 28 wide, full 32 high.
         Rectangle {
+            x: parent.width - Space.hit;
+            height: parent.height;
             width: Space.hit;
             background: add-touch.pressed ? Theme.bg-sunken : add-touch.has-hover ? Theme.bg-hover : transparent;
             border-top-left-radius: Radius.sm;
@@ -424,54 +512,5 @@ export component ListTabBar inherits Rectangle {
                 }
             }
         }
-    }
-
-    // The carets float over the ends of the tabs on a solid patch (never a fade, DESIGN.md §7), only on the side
-    // that has more tabs to reveal. No room is reserved for them, so a bar that fits shows none.
-    if root.can-left: Rectangle {
-        x: 0px;
-        width: root.patch-w;
-        // The full bar height, so no tab underline shows under the caret; the bar's hairline continues across it.
-        height: root.height;
-        background: Theme.bg-app;
-        // Blocks the tab under the patch from taking the pointer.
-        TouchArea {}
-        Rectangle {
-            y: parent.height - 1px;
-            height: 1px;
-            background: Theme.border-subtle;
-        }
-    }
-    if root.can-left: IconButton {
-        icon: Icons.caret-left;
-        tooltip: root.scroll-left-label;
-        own-tooltip: true;
-        size: IconButtonSize.sm;
-        x: Space.s1;
-        y: (parent.height - self.height) / 2;
-        clicked => { flick.content-x = min(0px, max(flick.width - flick.content-width, flick.content-x + flick.width * 0.75)); }
-    }
-    if root.can-right: Rectangle {
-        x: flick.width - self.width;
-        width: root.patch-w;
-        // The full bar height, so no tab underline shows under the caret; the bar's hairline continues across it.
-        height: root.height;
-        background: Theme.bg-app;
-        // Blocks the tab under the patch from taking the pointer.
-        TouchArea {}
-        Rectangle {
-            y: parent.height - 1px;
-            height: 1px;
-            background: Theme.border-subtle;
-        }
-    }
-    if root.can-right: IconButton {
-        icon: Icons.caret-right;
-        tooltip: root.scroll-right-label;
-        own-tooltip: true;
-        size: IconButtonSize.sm;
-        x: flick.width - Space.s1 - self.width;
-        y: (parent.height - self.height) / 2;
-        clicked => { flick.content-x = min(0px, max(flick.width - flick.content-width, flick.content-x - flick.width * 0.75)); }
     }
 }
