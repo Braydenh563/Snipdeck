@@ -193,6 +193,8 @@ pub struct Row {
     pub list: Option<ListLabel>,
     /// Pinned.
     pub pinned: bool,
+    /// The names of the item's tags, alphabetical; none for a sensitive item. Said with the row, not drawn.
+    pub tags: Vec<String>,
     /// The item's colour label.
     pub label: Option<ItemLabel>,
     /// In the selection.
@@ -495,6 +497,7 @@ fn header_row(run: &GroupRun, depth: usize) -> Row {
         preview: String::new(),
         list: None,
         pinned: false,
+        tags: Vec::new(),
         label: None,
         selected: false,
         marks: Marks::default(),
@@ -1446,6 +1449,11 @@ impl MainModel {
                             .then(|| self.list_labels.get(&item.list_id).cloned())
                             .flatten(),
                         pinned: item.pinned,
+                        tags: if item.sensitive {
+                            Vec::new()
+                        } else {
+                            self.snapshot.tag_names(item)
+                        },
                         label: item.label,
                         selected: self.selected.contains(&Key::Item(item.id)),
                         header: None,
@@ -1487,6 +1495,7 @@ impl MainModel {
                         preview,
                         list: None,
                         pinned: false,
+                        tags: Vec::new(),
                         label: None,
                         selected: self.selected.contains(&key),
                         marks,

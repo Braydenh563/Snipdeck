@@ -81,6 +81,8 @@ export struct PanelRow {
     // The item's colour label (-1 none, else 0 to 7 in the order of `ItemLabel`) and its name.
     label: int,
     label-name: string,
+    // The item's tag names, joined with commas (empty: none): said in the row's description.
+    tags: string,
     image: image,
     // 1-based place in the paste stack; 0 = not marked.
     stack-position: int,
@@ -2426,6 +2428,8 @@ export component PanelWindow inherits Window {
                                                 list-color: item.list-color;
                                                 label: item.label;
                                                 label-name: item.label-name;
+                                                tags: item.tags;
+                                                says-kind: true;
                                                 stack-position: item.stack-position;
                                                 set-position: item.set-position;
                                                 set-size: item.set-size;

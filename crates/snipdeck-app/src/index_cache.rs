@@ -133,6 +133,19 @@ struct Search {
 }
 
 impl Snapshot {
+    /// The names of `item`'s tags in alphabetical order: what a screen reader says with its row.
+    #[must_use]
+    pub fn tag_names(&self, item: &Item) -> Vec<String> {
+        let mut names: Vec<String> = item
+            .tags
+            .iter()
+            .filter_map(|id| self.tags.iter().find(|t| t.id == *id))
+            .map(|t| t.name.as_str().to_owned())
+            .collect();
+        names.sort_by_key(|n| n.to_lowercase());
+        names
+    }
+
     fn search(&self) -> &Search {
         self.search.get_or_init(|| {
             let started = std::time::Instant::now();

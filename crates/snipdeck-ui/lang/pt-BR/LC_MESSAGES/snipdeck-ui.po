@@ -5123,6 +5123,9 @@ msgstr "etiquetas etiqueta categorizar classificar"
 msgid "tags labels rename delete merge"
 msgstr "etiquetas renomear excluir mesclar"
 
+msgid "tags: {}"
+msgstr "etiquetas: {}"
+
 msgid "the choice option {} is listed twice"
 msgstr "a opção {} aparece duas vezes"
 

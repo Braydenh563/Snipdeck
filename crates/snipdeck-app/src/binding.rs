@@ -2418,6 +2418,7 @@ pub fn panel_row(row: &Row, dark: bool, label_name: &dyn Fn(ItemLabel) -> String
         list_color,
         label,
         label_name,
+        tags: row.tags.join(", ").into(),
         image: slint::Image::default(),
         stack_position: 0,
         marked: row.marked,
@@ -2720,6 +2721,7 @@ mod tests {
             preview_mark: None,
             tag_hit: None,
             pinned: false,
+            tags: Vec::new(),
             label: None,
             marked: false,
             deleted_pending: false,
@@ -2727,6 +2729,17 @@ mod tests {
             header: None,
             depth: 0,
         }
+    }
+
+    #[test]
+    fn a_rows_tags_reach_the_window_as_one_comma_joined_string() {
+        let mut r = row(ItemKind::Text, false, "p");
+        assert_eq!(panel_row(&r, false, &|_| String::new()).tags.as_str(), "");
+        r.tags = vec!["billing".into(), "sql".into()];
+        assert_eq!(
+            panel_row(&r, false, &|_| String::new()).tags.as_str(),
+            "billing, sql"
+        );
     }
 
     #[test]

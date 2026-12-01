@@ -7,6 +7,8 @@ Agent B: H9, M2, M4, M11, M16 (bulk bar, Welcome, Settings fields and keys, hidd
 - editors.rs settings_page_recording_a_shortcut: Tabs to the first recorder by its name and asserts it says "Press the new shortcut" before the golden; before/after in .claude/audit/blind2-a11y/settings-recording-light-before-after.png (golden differs by design, not blessed).
 - M10 remainder: Welcome step 3 (Panel position) is one radio group (PanelChoices): one Tab stop, arrows move and choose, checked state per card; tests in blind2_welcome.rs. The onboarding panel-step golden differs by design (not blessed).
 - L12: the "Commands (Ctrl+K)" focus tip no longer covers the neighbouring Filter / Sort buttons: TipLayer gets the clear-* rectangle of the controls and slides sideways; geometry test in tooltips.rs. Main-window goldens that show the heading controls may differ (not blessed).
+- L12: a Panel or Main row's accessible description starts with its kind and ends with its tags ("Template, Work, tags: billing, sql"); the name is unchanged. The Picker and gallery rows are unchanged (says-kind is off there). Tag names come through Snapshot::tag_names into the app Row structs. Tests: blind2_a11y.rs, panel.rs and binding.rs unit tests; exact-description assertions in main_window_logic.rs updated.
+- Not blessed (owner): all differing goldens incl. settings-recording, colours, onboarding panel step, main-window heading row. Windows-only behaviour unverified.
 
 ## Next
 - Owner looks at the before/after images, then blesses the goldens (UPDATE_GOLDEN=1).

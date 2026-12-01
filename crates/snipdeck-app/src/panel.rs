@@ -57,6 +57,8 @@ pub struct Row {
     pub tag_hit: Option<String>,
     /// Shown in the pinned strip too.
     pub pinned: bool,
+    /// The names of the item's tags, alphabetical; none for a sensitive item. Said with the row, not drawn.
+    pub tags: Vec<String>,
     /// The item's colour label.
     pub label: Option<ItemLabel>,
     /// In the multi-selection (Ctrl+click, Shift+click, Ctrl+A).
@@ -606,6 +608,7 @@ impl PanelModel {
             preview_mark: None,
             tag_hit: None,
             pinned: false,
+            tags: Vec::new(),
             label: None,
             marked: false,
             deleted_pending: false,
@@ -819,6 +822,11 @@ impl PanelModel {
                 .then(|| self.list_labels.get(&item.list_id).cloned())
                 .flatten(),
             pinned: item.pinned,
+            tags: if item.sensitive {
+                Vec::new()
+            } else {
+                self.all.tag_names(item)
+            },
             label: item.label,
             marked: self.marked.contains(&item.id),
             deleted_pending: false,
@@ -1454,6 +1462,37 @@ mod tests {
                 .iter()
                 .all(|r| r.preview_mark.is_none() && r.tag_hit.is_none())
         );
+    }
+
+    #[test]
+    fn a_row_carries_its_tag_names_alphabetically_and_a_sensitive_row_none() {
+        let mut f = fixture();
+        let plain = add_to(&mut f, Which::Replies, "Plain", "nothing");
+        let tagged = add_to(&mut f, Which::Replies, "Tagged", "text");
+        let secret = add_to(&mut f, Which::Replies, "Key", "hunter2");
+        let tags: Vec<Tag> = ["sql", "Billing", "meeting"]
+            .iter()
+            .map(|n| Tag::new(Name::new(n).expect("name")))
+            .collect();
+        for t in &tags {
+            f.store.insert_tag(t).expect("tag");
+        }
+        for id in [tagged, secret] {
+            let mut item = f.store.item(id).expect("item");
+            item.tags.extend(tags.iter().map(|t| t.id));
+            item.sensitive = id == secret;
+            if item.sensitive {
+                item.preview.clear();
+            }
+            f.store.update_item(&item, None).expect("update");
+        }
+        let model =
+            PanelModel::load_cached(&f.store, None, None, &IndexCache::new()).expect("model");
+        let rows = model.rows();
+        let row = |id| rows.iter().find(|r| r.id == id).expect("row");
+        assert_eq!(row(tagged).tags, ["Billing", "meeting", "sql"]);
+        assert!(row(plain).tags.is_empty());
+        assert!(row(secret).tags.is_empty(), "a sensitive row says no tags");
     }
 
     #[test]

@@ -2206,6 +2206,7 @@ fn main_row(
         list_color: color,
         label,
         label_name,
+        tags: row.tags.join(", ").into(),
         image: row.thumb.as_ref().map_or_else(slint::Image::default, |t| {
             crate::binding::thumb_image(Some(t.pixels()))
         }),
@@ -2691,6 +2692,7 @@ mod tests {
             preview: String::new(),
             list: None,
             pinned: false,
+            tags: Vec::new(),
             label: None,
             selected: false,
             marks: crate::search_mark::marks("", "", false, None, ""),
@@ -2735,6 +2737,7 @@ mod tests {
             preview: String::new(),
             list: None,
             pinned: false,
+            tags: Vec::new(),
             label: None,
             selected: false,
             marks: crate::search_mark::marks(title, "", false, None, ""),
@@ -2809,6 +2812,7 @@ mod tests {
             preview: "see the report today".into(),
             list: None,
             pinned: false,
+            tags: Vec::new(),
             label: None,
             selected: false,
             marks: crate::search_mark::marks(
@@ -2850,6 +2854,7 @@ mod tests {
             preview: String::new(),
             list: None,
             pinned: false,
+            tags: Vec::new(),
             label: None,
             selected: false,
             marks: crate::search_mark::marks("Code", "", false, None, ""),

@@ -211,6 +211,7 @@ first start.
 - Screen readers (blind test 2, accessibility tree): the Panel list, the Main list and the Symbols grid hand the reader to the current row, named as the row names itself, so the arrows are spoken; the pinned chips are read one by one; the Colours tab opens with the focus in its hex field and its sliders carry their numbers; the tab row names Symbols or Colours when one is open; template help lines and the editor's tag chips no longer read as unnamed or as toggles; combo boxes say they expand. A toggled-on button and the chosen Theme or density option are filled with the accent, and the blue ring is left for keyboard focus; with Windows high contrast on, Theme says "High contrast (from Windows)" and picks no option. Menus and menu items keep their roles: Slint 1.18.1 has no menu role. Unverified on Windows with Narrator.
 - Screen readers and keyboard (blind test 2, Welcome): the two picture cards of the Panel step are one radio group like the Yes / No choice on the first step: one Tab stop, the arrow keys move between the cards and choose, and each card says whether it is checked.
 - The "Commands (Ctrl+K)" tooltip no longer covers the Filter and Sort buttons under the toolbar: it slides sideways along the toolbar instead (blind test 2).
+- Screen readers (blind test 2): a Panel or Main row's description now starts with its kind ("Template", "Code") and ends with its tags ("tags: billing, sql"); the row's name is unchanged.
 - The library syncs every commit to disk, so a power cut cannot roll back an edit or a Trash purge.
 
 ### Security

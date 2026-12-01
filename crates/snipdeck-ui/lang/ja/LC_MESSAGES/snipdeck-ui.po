@@ -5103,6 +5103,9 @@ msgstr "タグ ラベル 分類"
 msgid "tags labels rename delete merge"
 msgstr "タグ ラベル 名前変更 削除 統合"
 
+msgid "tags: {}"
+msgstr "タグ：{}"
+
 msgid "the choice option {} is listed twice"
 msgstr "選択肢 {} が 2 回書かれています"
 

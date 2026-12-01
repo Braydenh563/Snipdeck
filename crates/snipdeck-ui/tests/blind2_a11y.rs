@@ -264,3 +264,39 @@ fn editor_combo_boxes_are_expandable() {
         .collect();
     assert_eq!(flat, closed, "every combo box is expandable and closed");
 }
+
+// L12: an item's kind and tags are said with its row. They go in the description, so the name stays what the row
+// shows (title, then preview) and nothing that reads names has to change.
+#[test]
+fn a_row_says_its_kind_and_tags_in_the_description_and_keeps_its_name() {
+    let h = panel();
+    let mut rows = panel_fx::sample_rows();
+    rows[1].tags = "billing, sql".into();
+    panel_fx::set_rows(&h.component, rows);
+    h.settle();
+    let nodes = all_nodes(h.component.window());
+    let row = |title: &str| {
+        nodes
+            .iter()
+            .find(|(_, n)| n.role == "ListItem" && n.label.starts_with(title))
+            .map_or_else(|| panic!("no row {title:?}"), |(_, n)| n.clone())
+    };
+    let tagged = row("Invoice reminder");
+    assert!(
+        tagged.label.starts_with("Invoice reminder, "),
+        "the name is the title and the preview: {tagged:?}"
+    );
+    assert!(
+        !tagged.label.contains("tags") && !tagged.label.contains("Template"),
+        "the name carries neither the kind nor the tags: {tagged:?}"
+    );
+    assert_eq!(
+        tagged.description, "Template, tags: billing, sql",
+        "kind first, the tags last"
+    );
+    let plain = row("Thanks, received");
+    assert_eq!(
+        plain.description, "Text",
+        "a row with no tags says its kind alone"
+    );
+}

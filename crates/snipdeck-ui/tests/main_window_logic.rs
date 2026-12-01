@@ -1845,9 +1845,10 @@ ui_tests! {
         ui.set_rows(slint::ModelRc::new(VecModel::from(vec![plain, labelled, mixed])));
         settle();
         let description = |title: &str| find(&ui, title, AccessibleRole::ListItem).accessible_description().map(|d| d.to_string());
-        assert_eq!(description("Plain").as_deref(), Some(""));
-        assert_eq!(description("Tagged").as_deref(), Some("label: Teal"));
-        assert_eq!(description("In a list").as_deref(), Some("Work, label: Slate"));
+        // The description starts with the kind (blind test 2, L12); the label and the list follow it as before.
+        assert_eq!(description("Plain").as_deref(), Some("Text"));
+        assert_eq!(description("Tagged").as_deref(), Some("Text, label: Teal"));
+        assert_eq!(description("In a list").as_deref(), Some("Text, Work, label: Slate"));
     }
 
     fn the_label_filter_row_names_each_colour_and_a_chosen_chip_clears_on_a_second_choice() {

@@ -78,6 +78,8 @@ export struct MainRow {
     // The item's colour label (-1 none, else 0 to 7 in the order of `ItemLabel`) and its name.
     label: int,
     label-name: string,
+    // The item's tag names, joined with commas (empty: none): said in the row's description.
+    tags: string,
     image: image,
     pinned: bool,
     selected: bool,
@@ -257,6 +259,8 @@ component MainCard inherits ItemCard {
     list-color: root.data.list-color;
     label: root.data.label;
     label-name: root.data.label-name;
+    tags: root.data.tags;
+    says-kind: true;
     selected: root.data.selected;
 
     // An image card with no picture yet asks the host for one (MAIN-21). The list is virtualised, so only the cards on

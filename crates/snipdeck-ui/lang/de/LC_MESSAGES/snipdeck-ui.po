@@ -5123,6 +5123,9 @@ msgstr "schlagwörter schlagwort etiketten kategorisieren"
 msgid "tags labels rename delete merge"
 msgstr "schlagwörter etiketten umbenennen löschen zusammenführen"
 
+msgid "tags: {}"
+msgstr "Schlagwörter: {}"
+
 msgid "the choice option {} is listed twice"
 msgstr "die Auswahloption {} ist doppelt aufgeführt"
 

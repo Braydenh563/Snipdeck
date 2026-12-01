@@ -191,6 +191,10 @@ export component ItemCard inherits Rectangle {
     // Search: the name of the tag that matched when the title and the preview show no match; the preview line
     // then reads "tag: <name>". Ignored for a sensitive item.
     in property <string> tag-hit;
+    // The item's tag names, joined with commas: part of what a reader hears with the row (a sensitive item says none).
+    in property <string> tags;
+    // The Panel's and Main's rows say their kind and tags in the description; the Picker's and the gallery's stay as they were.
+    in property <bool> says-kind: false;
     // Sensitive items show this (e.g. "•••• •••• 7f3a") until revealed.
     in property <string> masked-preview;
     // Spoken while a sensitive item is masked, e.g. "Hidden. Hold Space to reveal." (the app translates it).
@@ -418,6 +422,8 @@ export component ItemCard inherits Rectangle {
     property <length> tile-title-h: min(m-title-wrap.preferred-height, 2 * Type.line-base);
     property <length> label-h: Type.line-sm + Space.s1;
     property <bool> has-label: root.label >= 0 && root.label < 8 && root.label-name != "";
+    property <string> tags-said: root.tags != "" && !root.sensitive ? @tr("tags: {}", root.tags) : "";
+    property <string> base-description: (root.has-label ? (root.described == "" ? @tr("label: {}", root.label-name) : root.described + ", " + @tr("label: {}", root.label-name)) : root.described) + (root.formatted && !root.sensitive ? (root.described == "" && !root.has-label ? "" : ", ") + @tr("Formatted") : "");
     property <string> described: root.sensitive && !root.shown && root.masked-hint != "" ? root.masked-hint : root.list-name;
     property <[ListHue]> label-hues: [ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.violet, ListHue.slate];
 
@@ -508,7 +514,12 @@ export component ItemCard inherits Rectangle {
         : (root.preview != "" ? root.shown-title + ", " + root.preview : root.shown-title)
             + (root.stack-position > 0 ? ", " + @tr("paste stack, number {}", root.stack-position) : "");
     // A masked secret says how to reveal it (`masked-hint`); otherwise the list the item belongs to.
-    accessible-description: (root.has-label ? (root.described == "" ? @tr("label: {}", root.label-name) : root.described + ", " + @tr("label: {}", root.label-name)) : root.described) + (root.formatted && !root.sensitive ? (root.described == "" && !root.has-label ? "" : ", ") + @tr("Formatted") : "");
+    // In the Panel and Main the kind and the tags are in the description, not the name, so the name stays what the row
+    // shows: the kind first, then the list, the label and "Formatted", the tags last (they hold commas):
+    // "Template, Work, tags: billing, sql".
+    accessible-description: !root.says-kind ? root.base-description
+        : root.kind-name + (root.base-description != "" ? ", " + root.base-description : "")
+            + (root.tags-said != "" ? ", " + root.tags-said : "");
     accessible-item-selectable: true;
     accessible-item-selected: root.selected || root.cursor;
     // A group's item says "n of m" to a screen reader; -1 is not a number, so a loose row says nothing.
