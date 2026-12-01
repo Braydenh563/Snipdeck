@@ -63,3 +63,4 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - 14:13 #86 pushed at 160cdbcd (all goldens owner-approved); watcher ba3wjkvo8 running; merge when green. #83 still gating. Usage 86%.
 - 14:35 [D] Batch-merge suggestion (passed on from the Tessellate hub, owner unsure). Adopted: the hub resolves CODEMAP, now.md and remaining-file conflicts itself instead of asking workers to base-merge, and cancels stale base runs. Kept: wait for Linux (test) before merging, because it holds the golden checks that caught most of the reds here, and a red base would block every worker.
 - 15:27 #86 merged (2c33258a). Long-text worker session_01NKjURwTKkALVQU2BqLp1Zs (claude/long-text-tools) started. #83 CI on cda47f7c; likely conflicts with #86 on colours goldens.
+- 15:40 Owner: "focus on doing 1-4" = #83, leftovers PR, symbols-extras, long-text tools. Release prep deferred until after the reset, with Fable blind 3.
