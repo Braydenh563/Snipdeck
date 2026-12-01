@@ -1433,12 +1433,17 @@ fn the_search_field_with_a_query_wears_the_focus_ring() {
     assert!(ring > 100, "ring pixels around the field: {ring}");
 }
 
-/// The minimum width (260): the board picker keeps its room and nothing clips (spec 2.12).
+/// The minimum width (284 since New gained its arrow): the board picker keeps its room and nothing
+/// clips (spec 2.12).
 #[test]
-fn panel_at_the_260px_minimum_width() {
-    let h = panel((260, 560), false);
+fn panel_at_the_284px_minimum_width() {
+    let h = panel((284, 560), false);
     h.component.set_selected_index(1);
-    assert_golden("panel-260-light", &render(&h));
+    assert!(
+        (h.component.get_floor_width() - 284.0).abs() < 0.5,
+        "this is the floor"
+    );
+    assert_golden("panel-284-light", &render(&h));
 }
 
 /// The minimum height of the List layout (spec 2.12: 296, plus the 32px "New item" row that floats over the list's foot, audit 2

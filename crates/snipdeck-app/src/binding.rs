@@ -1283,6 +1283,8 @@ where
                 sensitive,
                 crate::item_editor::Origin::Panel
             ));
+        wire!(on_new_text_item_requested, |ctl| ctl
+            .open_new_item(crate::item_editor::Origin::Panel));
         wire!(on_quick_add_full, |ctl, text, kind, sensitive| ctl
             .open_new_item_with(
                 crate::item_editor::Origin::Panel,
