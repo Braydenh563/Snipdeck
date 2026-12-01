@@ -325,7 +325,13 @@ impl PanelModel {
     where
         S: BoardRepo + ListRepo + ItemRepo + TagRepo + TriggerRepo + GroupRepo,
     {
-        self.reload(store, self.board, self.list, true)
+        // The selection follows its item, not its row number: a sort or an edit may move the item.
+        let keep = self.selected();
+        self.reload(store, self.board, self.list, true)?;
+        if let Some(id) = keep {
+            self.select_item(id);
+        }
+        Ok(())
     }
 
     /// Shows `list` of the current board. The search ends and the selection returns to the
@@ -1531,6 +1537,35 @@ mod tests {
             .expect("model")
             .rows();
         assert_eq!(rows.iter().map(|r| r.id).collect::<Vec<_>>(), [busy, quiet]);
+    }
+
+    /// M19: a refresh (an edit saved, an item moved) keeps the selection on the same item even when the
+    /// list's sort order moves it.
+    #[test]
+    fn a_refresh_keeps_the_selection_on_the_same_item_when_the_sort_moves_it() {
+        let mut f = fixture();
+        let a = add_to(&mut f, Which::Replies, "A", "a");
+        let b = add_to(&mut f, Which::Replies, "B", "b");
+        let c = add_to(&mut f, Which::Replies, "C", "c");
+        for (id, uses) in [(a, 3), (b, 2), (c, 1)] {
+            for _ in 0..uses {
+                f.store.record_use(id, at()).expect("use");
+            }
+        }
+        let mut list = f.store.list(f.replies).expect("list");
+        list.sort = Sort::MOST_USED;
+        f.store.update_list(&list).expect("update");
+        let mut model =
+            PanelModel::load_cached(&f.store, Some(f.board), Some(f.replies), &IndexCache::new())
+                .expect("model");
+        model.select_item(b);
+        assert_eq!(model.selected(), Some(b));
+        for _ in 0..5 {
+            f.store.record_use(c, at()).expect("use");
+        }
+        model.refresh(&f.store).expect("refresh");
+        assert_eq!(model.rows()[0].id, c, "the sort moved C to the top");
+        assert_eq!(model.selected(), Some(b), "the selection stayed on B");
     }
 
     #[test]

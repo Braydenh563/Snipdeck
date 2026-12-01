@@ -2,7 +2,7 @@
 //! forward. The Main window and the Panel share one history (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z and
 //! the two header buttons); the toast's Undo button takes back the step it was shown for.
 
-use snipdeck_core::{Group, Item, ItemId, ListId, Placement, Tag, Timestamp};
+use snipdeck_core::{Group, Item, ItemId, List, ListId, Placement, Tag, Timestamp};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{
     Batch, BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo,
@@ -11,7 +11,7 @@ use snipdeck_store::{
 
 use super::{Controller, Library, Toast, ToastKind, ToastMessage, failed};
 use crate::{
-    history::{Action, Change, Membership, Record, Snap, Spot, Step},
+    history::{Action, Change, Made, MadeItem, MadeList, Membership, Record, Snap, Spot, Step},
     host::ClipboardText,
 };
 
@@ -104,6 +104,219 @@ pub(super) fn update_recorded<R: ItemRepo>(
     Ok(())
 }
 
+/// Removes `target` for good, whether it is live or already in the Trash. Already gone is fine.
+pub(super) fn erase(
+    b: &mut Batch<'_>,
+    target: Trashable,
+    now: Timestamp,
+) -> snipdeck_store::Result<()> {
+    let not_found = |e: &snipdeck_store::Error| matches!(e, snipdeck_store::Error::NotFound { .. });
+    match b.purge_entry(target) {
+        Ok(()) => Ok(()),
+        // Live: it goes to the Trash, then out of it.
+        Err(e) if not_found(&e) => match b.trash(target, now) {
+            Ok(()) => b.purge_entry(target),
+            Err(e) if not_found(&e) => Ok(()),
+            Err(e) => Err(e),
+        },
+        Err(e) => Err(e),
+    }
+}
+
+/// The most bytes of blobs one creation step keeps for Redo; a bigger one cannot be redone.
+const KEEP_LIMIT: usize = 16 << 20;
+
+/// Keeps the items `only` names, or every item, of `list` whole (`None`: one is a secret or the
+/// bytes are too many, so the step cannot be redone).
+fn keep_items<S: Library>(
+    store: &S,
+    list: ListId,
+    only: Option<&[ItemId]>,
+    budget: &mut usize,
+) -> Option<Vec<(usize, MadeItem)>> {
+    let items = store.items(list).ok()?;
+    let runs = store.groups_of(list).ok()?;
+    let mut kept = Vec::new();
+    for (n, item) in items.iter().enumerate() {
+        if only.is_some_and(|ids| !ids.contains(&item.id)) {
+            continue;
+        }
+        if item.sensitive {
+            return None;
+        }
+        let formats = store.formats(item.id).ok()?;
+        let mut blobs = Vec::new();
+        for content in contents(&formats) {
+            if matches!(content, snipdeck_core::Content::Blob { .. }) {
+                let bytes = snipdeck_store::BlobStore::read(store, content).ok()?;
+                *budget = budget.checked_sub(bytes.len())?;
+                blobs.push(bytes.into_owned());
+            }
+        }
+        let at = n
+            .checked_sub(1)
+            .and_then(|p| items.get(p))
+            .map_or(Placement::First, |before| Placement::After(before.id));
+        let group = runs
+            .iter()
+            .find(|r| r.items.contains(&item.id))
+            .and_then(|r| Membership::of(&runs, r.group.id));
+        kept.push((
+            n,
+            MadeItem {
+                item: item.clone(),
+                formats,
+                blobs,
+                trigger: store.trigger_of(item.id).ok()?,
+                at,
+                group,
+            },
+        ));
+    }
+    Some(kept)
+}
+
+/// Every content of `formats`.
+fn contents(formats: &snipdeck_core::Formats) -> Vec<&snipdeck_core::Content> {
+    use snipdeck_core::Format;
+    formats
+        .iter()
+        .flat_map(|format| match format {
+            Format::Text(c) | Format::Html(c) | Format::Rtf(c) | Format::Png(c) => vec![c],
+            Format::Files(files) => files
+                .iter()
+                .map(snipdeck_core::FileEntry::content)
+                .collect(),
+        })
+        .collect()
+}
+
+/// List `id` whole, with its items.
+fn keep_list<S: Library>(store: &S, list: &List, budget: &mut usize) -> Option<MadeList> {
+    let lists = store.lists(list.board_id).ok()?;
+    let at = lists
+        .iter()
+        .position(|l| l.id == list.id)
+        .and_then(|n| n.checked_sub(1))
+        .and_then(|p| lists.get(p))
+        .map_or(Placement::First, |before| Placement::After(before.id));
+    let items = keep_items(store, list.id, None, budget)?
+        .into_iter()
+        .map(|(_, m)| m)
+        .collect();
+    Some(MadeList {
+        list: list.clone(),
+        at,
+        items,
+    })
+}
+
+/// What the creation `targets` made, kept whole before Undo erases it. `None` when it cannot be
+/// kept: an item is a secret (no copy of it is held) or the bytes are too many.
+fn keep_made<S: Library>(store: &S, targets: &[Trashable]) -> Option<Vec<Made>> {
+    let mut budget = KEEP_LIMIT;
+    let mut made = Vec::new();
+    let mut items: Vec<(ListId, usize, MadeItem)> = Vec::new();
+    for target in targets {
+        match *target {
+            Trashable::Item(id) => {
+                let list = store.item(id).ok()?.list_id;
+                for (n, m) in keep_items(store, list, Some(&[id]), &mut budget)? {
+                    items.push((list, n, m));
+                }
+            }
+            Trashable::List(id) => {
+                let list = store.list(id).ok()?;
+                made.push(Made::List(Box::new(keep_list(store, &list, &mut budget)?)));
+            }
+            Trashable::Board(id) => {
+                let board = store.board(id).ok()?;
+                let boards = store.boards().ok()?;
+                let at = boards
+                    .iter()
+                    .position(|b| b.id == id)
+                    .and_then(|n| n.checked_sub(1))
+                    .and_then(|p| boards.get(p))
+                    .map_or(Placement::First, |before| Placement::After(before.id));
+                let lists = store
+                    .lists(id)
+                    .ok()?
+                    .iter()
+                    .map(|l| keep_list(store, l, &mut budget))
+                    .collect::<Option<Vec<_>>>()?;
+                made.push(Made::Board { board, at, lists });
+            }
+        }
+    }
+    // Boards, then lists, then items top to bottom: each is made after what it sits in or next to.
+    made.sort_by_key(|m| u8::from(!matches!(m, Made::Board { .. })));
+    items.sort_by_key(|(list, n, _)| (list.to_string(), *n));
+    made.extend(items.into_iter().map(|(_, _, m)| Made::Item(Box::new(m))));
+    Some(made)
+}
+
+/// Makes `made` again, as it was.
+fn remake(b: &mut Batch<'_>, made: &Made) -> snipdeck_store::Result<()> {
+    match made {
+        Made::Item(m) => remake_item(b, m),
+        Made::List(l) => remake_list(b, l),
+        Made::Board { board, at, lists } => {
+            or_first(b.insert_board(board, *at), || {
+                b.insert_board(board, Placement::First)
+            })?;
+            for list in lists {
+                remake_list(b, list)?;
+            }
+            Ok(())
+        }
+    }
+}
+
+fn remake_list(b: &mut Batch<'_>, made: &MadeList) -> snipdeck_store::Result<()> {
+    or_first(b.insert_list(&made.list, made.at), || {
+        b.insert_list(&made.list, Placement::First)
+    })?;
+    for item in &made.items {
+        remake_item(b, item)?;
+    }
+    Ok(())
+}
+
+fn remake_item(b: &mut Batch<'_>, made: &MadeItem) -> snipdeck_store::Result<()> {
+    for bytes in &made.blobs {
+        snipdeck_store::BlobStore::put(b, bytes.clone())?;
+    }
+    // A tag deleted since stays gone.
+    let mut item = made.item.clone();
+    let live: std::collections::BTreeSet<_> = b.tags()?.into_iter().map(|t| t.id).collect();
+    item.tags.retain(|t| live.contains(t));
+    or_first(b.insert_item(&item, &made.formats, made.at), || {
+        b.insert_item(&item, &made.formats, Placement::First)
+    })?;
+    if let Some(trigger) = &made.trigger {
+        // A code another item took in the meantime stays with that item.
+        match b.set_trigger(item.id, Some(trigger)) {
+            Ok(_)
+            | Err(
+                snipdeck_store::Error::TriggerTaken(_) | snipdeck_store::Error::SensitiveTrigger,
+            ) => {}
+            Err(e) => return Err(e),
+        }
+    }
+    regroup(b, item.id, made.group.as_ref())
+}
+
+/// `first`, or `again` when what it was placed next to is gone since.
+fn or_first(
+    first: snipdeck_store::Result<()>,
+    again: impl FnOnce() -> snipdeck_store::Result<()>,
+) -> snipdeck_store::Result<()> {
+    match first {
+        Err(snipdeck_store::Error::NotFound { .. }) => again(),
+        other => other,
+    }
+}
+
 /// Applies one change inside a transaction.
 fn apply(b: &mut Batch<'_>, change: &Change, now: Timestamp) -> snipdeck_store::Result<()> {
     match change {
@@ -112,11 +325,17 @@ fn apply(b: &mut Batch<'_>, change: &Change, now: Timestamp) -> snipdeck_store::
                 b.trash(*t, now)?;
             }
         }
-        Change::Restore(targets) => {
+        Change::Restore(targets) | Change::Create(targets) => {
             for t in targets {
                 b.restore_reporting(*t)?;
             }
         }
+        Change::Erase(targets) => {
+            for t in targets {
+                erase(b, *t, now)?;
+            }
+        }
+        Change::Recreate(made) => made.iter().try_for_each(|m| remake(b, m))?,
         Change::Update { after, .. } => {
             // A tag deleted since stays gone: the item takes the rest of the snapshot.
             let mut item = after.item.clone();
@@ -388,6 +607,11 @@ where
         }
         let now = self.clock.now();
         let changes = step.undo_changes();
+        // A creation is kept whole before it is erased, so that Redo can make it again.
+        let made = step
+            .is_creation()
+            .then(|| keep_made(&self.store, &creation_targets(&step)))
+            .flatten();
         let done = self.store.atomically(|b| {
             for change in &changes {
                 apply(b, change, now)?;
@@ -396,27 +620,17 @@ where
         });
         match done {
             Ok(()) => {
-                let made = step.made();
                 let message = restored_count(&step).map_or(
                     ToastMessage::Undone {
                         action: step.action,
                     },
                     |count| ToastMessage::Restored { count },
                 );
-                self.history.undone(step.id);
+                self.history.undone(step.id, made);
                 self.show_toast(Toast {
                     kind: ToastKind::Success,
                     message,
                 });
-                if !made.is_empty() {
-                    self.undo = Some(super::Undo {
-                        seq: self.toast_seq,
-                        step: None,
-                        adds: None,
-                        list: None,
-                        purge: made,
-                    });
-                }
                 self.library_changed();
             }
             Err(e) => {
@@ -438,12 +652,26 @@ where
     /// both stacks; the rest of the history stays.
     pub(super) fn prune_history(&mut self) {
         let store = &self.store;
+        // What Redo will make again is not stored until then, and steps after it need it.
+        let to_make = self.history.made_by_redo();
         self.history.retain(|step| {
-            step.needs()
-                .iter()
-                .all(|t| snipdeck_store::TrashRepo::is_stored(store, *t).unwrap_or(true))
+            step.needs().iter().all(|t| {
+                to_make.contains(t)
+                    || snipdeck_store::TrashRepo::is_stored(store, *t).unwrap_or(true)
+            })
         });
     }
+}
+
+/// What the changes of creation `step` made.
+fn creation_targets(step: &Step) -> Vec<Trashable> {
+    step.changes
+        .iter()
+        .flat_map(|c| match c {
+            Change::Create(t) => t.clone(),
+            _ => Vec::new(),
+        })
+        .collect()
 }
 
 /// How many Trash entries a delete step took, so its undo says "Restored 3 items".

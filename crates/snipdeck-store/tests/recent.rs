@@ -399,6 +399,7 @@ mod at_rest {
                 copied_at INTEGER NOT NULL
              ) STRICT;
              CREATE INDEX recent_entries_newest ON recent_entries (copied_at DESC, id DESC);
+             DROP TABLE list_kept_items;
              DROP TABLE triggers;
              DROP INDEX items_group;
              ALTER TABLE items DROP COLUMN group_id;
@@ -540,7 +541,8 @@ mod at_rest {
         // Put the file back the way version 6 left it: no rich columns.
         raw(dir.path())
             .execute_batch(
-                "DROP TABLE triggers;
+                "DROP TABLE list_kept_items;
+                 DROP TABLE triggers;
                  DROP INDEX items_group;
                  ALTER TABLE items DROP COLUMN group_id;
                  DROP TABLE item_groups;

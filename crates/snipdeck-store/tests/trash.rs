@@ -560,3 +560,37 @@ fn a_trash_entry_carries_the_items_preview_so_the_trash_can_be_searched() {
     let list_entry = s.trashed().unwrap().remove(0);
     assert_eq!(list_entry.preview, "", "a list has no preview");
 }
+
+#[test]
+fn a_deleted_lists_kept_items_are_recorded_in_order_with_the_list_that_took_them() {
+    let (mut s, b, l, it) = tree();
+    let other = list(&mut s, b.id, "Errands");
+    let ids: Vec<ItemId> = it.iter().map(|i| i.id).collect();
+    assert_eq!(s.list_kept_items(l.id).unwrap().len(), 0, "nothing yet");
+    for id in &ids {
+        s.move_item(*id, other.id, Placement::Last).unwrap();
+    }
+    s.keep_list_items(l.id, other.id, &ids).unwrap();
+    s.trash(Trashable::List(l.id), at(5)).unwrap();
+    let kept = s.list_kept_items(l.id).unwrap();
+    assert_eq!(
+        kept,
+        ids.iter().map(|i| (*i, other.id)).collect::<Vec<_>>(),
+        "in the order they had"
+    );
+    // The record outlives the restore (the move back checks each item itself) ...
+    s.restore(Trashable::List(l.id)).unwrap();
+    assert_eq!(s.list_kept_items(l.id).unwrap().len(), 3);
+    // ... a second delete replaces it ...
+    s.keep_list_items(l.id, other.id, &ids[..1]).unwrap();
+    assert_eq!(s.list_kept_items(l.id).unwrap().len(), 1);
+    // ... a purged item drops out of it, and a purged list takes the record with it.
+    s.trash(Trashable::Item(ids[0]), at(6)).unwrap();
+    s.purge_entry(Trashable::Item(ids[0])).unwrap();
+    assert_eq!(s.list_kept_items(l.id).unwrap().len(), 0);
+    s.keep_list_items(l.id, other.id, &ids[1..]).unwrap();
+    s.trash(Trashable::List(l.id), at(7)).unwrap();
+    s.purge_entry(Trashable::List(l.id)).unwrap();
+    assert_eq!(s.list_kept_items(l.id).unwrap().len(), 0);
+    assert_healthy(&s);
+}

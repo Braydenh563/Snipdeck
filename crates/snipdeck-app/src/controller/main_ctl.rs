@@ -181,6 +181,8 @@ pub struct MainScreen {
     pub tag_choices: Vec<TagChoice>,
     /// The *Nest under…* chooser's entries.
     pub nest_choices: Vec<NestChoice>,
+    /// The *Move to board…* chooser's entries: the names of the boards the list can go to (empty while it is closed).
+    pub list_board_choices: Vec<String>,
     /// The numbers beside the system views.
     pub counts: Counts,
     /// The Recent inbox is on (its entries are listed in the Panel's clock tab).
@@ -347,6 +349,7 @@ where
             tags: self.main.side_tags(),
             tag_choices: self.tag_choices(),
             nest_choices: self.nest_choices(),
+            list_board_choices: self.list_board_choices(),
             counts: Counts {
                 recent: self.recent_shared().len(),
                 ..self.main.counts()

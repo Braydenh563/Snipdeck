@@ -827,7 +827,8 @@ export component ItemEditor inherits Window {
     callback remove-formatting-requested();
     callback tag-toggled(index: int);
     // A new tag name was entered; the host creates it and adds it to `tags` (ticked).
-    callback tag-added(name: string);
+    // The host's answer: true when the name became a tag (a refused one shows its banner and stays in the field).
+    callback tag-added(name: string) -> bool;
     // Any edit; the host clears `title-error` and `content-error` here.
     callback edited();
     // The Browse button next to the path of a new Image or File item.
@@ -1062,7 +1063,26 @@ export component ItemEditor inherits Window {
     changed title-error => { if (root.title-error != "") { if (root.content-error != "") { root.leave-preview(); } else { root.show-title-error(); } } }
     changed privacy-error => { if (root.privacy-error != "") { root.leave-preview(); } }
     changed source-error => { if (root.source-error != "") { root.leave-preview(); } }
+    // A name typed in "New tag" becomes a tag (Enter, the Add button, or Save with the name still in the field).
+    function commit-new-tag() -> bool {
+        if (new-tag.text != "") {
+            if (!root.tag-added(new-tag.text)) {
+                return false;
+            }
+            root.touch();
+            new-tag.text = "";
+        }
+        return true;
+    }
+    // The keyboard goes to "New tag", which is brought into view once the window has its size.
+    public function focus-new-tag() {
+        new-tag.focus();
+        root.reveal-field(new-tag.absolute-position.y, new-tag.height + Space.s4);
+    }
     function try-save() {
+        if (!root.commit-new-tag()) {
+            return;
+        }
         root.show-errors = true;
         if (root.content-missing || root.source-missing || root.content-error != "" || root.title-error != "" || root.source-error != "") {
             root.leave-preview();
@@ -1858,18 +1878,22 @@ export component ItemEditor inherits Window {
                                 }
                             }
                         }
-                        new-tag := TextField {
-                            label: @tr("New tag");
-                            placeholder: @tr("New tag, then Enter");
-                            accepted(t) => {
-                                if (t != "") {
-                                    root.tag-added(t);
-                                    root.touch();
-                                    self.text = "";
+                        HorizontalLayout {
+                            spacing: Space.s2;
+                            new-tag := TextField {
+                                horizontal-stretch: 1;
+                                label: @tr("New tag");
+                                placeholder: @tr("New tag, then Enter");
+                                accepted(t) => { root.commit-new-tag(); }
+                                changed has-focus => {
+                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                 }
                             }
-                            changed has-focus => {
-                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            Button {
+                                text: @tr("Add");
+                                a11y-label: @tr("Add tag");
+                                enabled: new-tag.text != "";
+                                clicked => { root.commit-new-tag(); new-tag.focus(); }
                             }
                         }
                     }

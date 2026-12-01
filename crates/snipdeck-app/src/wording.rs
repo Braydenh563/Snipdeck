@@ -360,6 +360,19 @@ where
         ToastMessage::ItemsTrashed { count: n } => t.invoke_items_trashed(count(*n)),
         ToastMessage::ListTrashed { name } => t.invoke_list_trashed(name.into()),
         ToastMessage::BoardTrashed { name } => t.invoke_board_trashed(name.into()),
+        ToastMessage::ListRestored { name, kept_by } => match kept_by {
+            Some(kept) => t.invoke_list_restored_kept(name.into(), kept.into()),
+            None => t.invoke_list_restored(name.into()),
+        },
+        ToastMessage::ListRestoredItems { name, back, total } if back == total => {
+            t.invoke_list_restored_items(name.into(), count(*total))
+        }
+        ToastMessage::ListRestoredItems { name, back, total } => t.invoke_list_restored_some(
+            name.into(),
+            count(*back),
+            count(*total),
+            count(total.saturating_sub(*back)),
+        ),
         ToastMessage::Restored { count: n } => t.invoke_restored(count(*n)),
         ToastMessage::Undone { action } => t.invoke_undone(action_word(&t, *action)),
         ToastMessage::GroupNeedsList => t.invoke_group_needs_list(),
@@ -595,9 +608,7 @@ where
     for<'a> ToastTexts<'a>: Global<'a, C>,
 {
     let t = ToastTexts::get(window);
-    if toast.purge {
-        t.invoke_purge_button().into()
-    } else if toast.undo {
+    if toast.undo {
         t.invoke_undo_button().into()
     } else if toast.open_log {
         t.invoke_open_log_button().into()
@@ -861,6 +872,7 @@ where
         NameError::TooLong { max } => t.invoke_name_too_long(int(*max)),
         NameError::ControlChar => t.invoke_name_control_char(),
         NameError::Taken => t.invoke_board_name_taken(),
+        NameError::ListTaken => t.invoke_list_name_taken(),
     }
     .into()
 }
