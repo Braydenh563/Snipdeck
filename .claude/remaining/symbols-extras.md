@@ -10,5 +10,5 @@
 
 
 ## Update: kaomoji
-- Done: kaomoji 346 -> 1001 (660 generated combinations + ~100 classic text emoticons), kaomoji.tsv.z budget raised to 20 KB (script + spec). Manifest patched by hand (generator without --art drops the art block; generator also rewrites THIRD_PARTY_NOTICES badly: revert it).
+- Done: kaomoji 346 -> ~655 (hub asked for quality over count: curated ~300 generated combinations + ~100 classic emoticons), kaomoji.tsv.z budget raised to 20 KB (script + spec). Manifest patched by hand (generator without --art drops the art block; generator also rewrites THIRD_PARTY_NOTICES badly: revert it).
 - Next: new Characters groups, converter UI.
