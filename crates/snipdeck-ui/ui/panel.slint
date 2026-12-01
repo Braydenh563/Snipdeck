@@ -203,7 +203,8 @@ export component PanelWindow inherits Window {
     background: Theme.bg-app;
     // A collapsed dock is a strip a few pixels thick: the Panel's minimum size does not apply. Otherwise 260 holds the header
     // at the usual text size, and a larger text size adds what the header grows by (at 225 % the board picker, Search, New,
-    // More and Close no longer fit in 260). The need is worked out for the narrowest header (New as an icon).
+    // More and Close no longer fit in 260). The need is worked out for the narrowest header (New as an icon). New is split in two (the
+    // arrow is 24px more), so the floor at the usual size is 284.
     min-width: root.dock-collapsed ? 0px : max(260px, 260px + root.header-need - root.header-need-base);
     // The floor the window manager is given (the tests read it: the testing backend does not enforce it).
     out property <length> floor-width: root.min-width;
@@ -501,6 +502,9 @@ export component PanelWindow inherits Window {
     pure callback detect-kind(string) -> int;
     pure callback is-multi-line(string) -> bool;
     callback quick-add-requested(string, int, bool);
+    // The New split button's main part (L8): a new, empty Text item in the full item editor. Ctrl+N and
+    // the New menu's "New item" keep the quick-add box.
+    callback new-text-item-requested();
     callback quick-add-full(string, int, bool);
     callback pinned-used(int);
     callback pinned-copied(int);
@@ -648,6 +652,9 @@ export component PanelWindow inherits Window {
     property <bool> new-menu-open: false;
     // The window x where the list tabs end (the buttons of the tab row start there); 0 while the row is not drawn.
     out property <length> tabs-right: 0px;
+    // Which half of the split New button holds the keyboard focus.
+    out property <bool> new-main-focused: new-main.has-focus;
+    out property <bool> new-arrow-focused: new-arrow.has-focus;
     // A list tab holds the keyboard focus (the tab row is not always there, so it reports itself).
     property <bool> tabs-focused: false;
     changed search-block => {
@@ -689,7 +696,7 @@ export component PanelWindow inherits Window {
     // From 1.5 the header has no room for Keep on top as well: it moves into the More menu (audit 2, item 1).
     out property <bool> pin-in-menu: SystemLook.text-scale >= 1.5;
     // The header's width without its padding and divider: the board picker's floor, the icon buttons and the gaps.
-    property <length> header-need: 69px * SystemLook.text-scale + Space.s8 * root.chrome-k * (root.pin-in-menu ? 4 : 5) + Space.s0-5 * (root.pin-in-menu ? 6 : 7);
+    property <length> header-need: 69px * SystemLook.text-scale + Space.s8 * root.chrome-k * (root.pin-in-menu ? 4 : 5) + Space.s0-5 * (root.pin-in-menu ? 6 : 7) + Space.s6;
     property <length> header-need-base: 69px + Space.s8 * 5 + Space.s0-5 * 7;
     property <bool> new-icon-only: root.narrow || root.lists-in-menu;
     property <string> switcher-list: !root.lists-in-menu ? "" : root.recent-open ? @tr("Recent") : root.symbols-open ? @tr("Symbols") : root.colours-open ? @tr("Colours") : root.tabs[root.current-tab].text;
@@ -1588,6 +1595,12 @@ export component PanelWindow inherits Window {
                     root.app-menu-requested();
                     return accept;
                 }
+                // Down on New's arrow opens the New menu, as the single New menu button did and split buttons do
+                // (else Down would move the list's selection, as it does from every other header control).
+                if (new-arrow.has-focus && event.text == Key.DownArrow) {
+                    root.new-menu-open = true;
+                    return accept;
+                }
                 if (root.recent-open && !switcher.has-focus) {
                     // The Recent list has its own selection; none of the item shortcuts below apply to it.
                     if (event.text == Key.DownArrow) {
@@ -1824,70 +1837,125 @@ export component PanelWindow inherits Window {
                             changed has-hover => { root.tip-set(self.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover || self.has-focus); }
                             changed has-focus => { root.tip-set(self.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover || self.has-focus); }
                         }
-                        // New: a menu of ways to add (Save from clipboard, New item, New list). Icon only below 300px.
+                        // New: a split button. The main part adds a text item (the menu's New item entry); the arrow opens the menu of
+                        // ways to add (Save from clipboard, New item, New list). Icon only below 300px.
                         new-button := Rectangle {
-                            property <bool> tip-on: new-touch.has-hover || new-scope.has-focus;
-                            out property <bool> has-focus: new-scope.has-focus;
-                            width: root.new-icon-only ? Space.s8 * root.chrome-k : new-row.preferred-width;
+                            width: new-main.width + new-arrow.width;
                             height: Space.s8 * root.chrome-k;
                             y: (parent.height - self.height) / 2;
-                            border-radius: Radius.md;
-                            background: new-touch.pressed ? Theme.bg-sunken : new-touch.has-hover || root.new-menu-open ? Theme.bg-hover : transparent;
-                            forward-focus: new-scope;
-                            accessible-role: button;
-                            accessible-label: @tr("New");
-                            accessible-expandable: true;
-                            accessible-expanded: root.new-menu-open;
-                            accessible-action-default => { root.new-menu-open = true; }
-                            animate background { duration: Motion.instant; easing: Motion.out; }
-                            changed tip-on => {
-                                if (root.new-icon-only) {
-                                    root.tip-set(@tr("New"), self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.tip-on);
+                            new-main := Rectangle {
+                                property <bool> tip-on: new-touch.has-hover || new-scope.has-focus;
+                                out property <bool> has-focus: new-scope.has-focus;
+                                x: 0px;
+                                width: root.new-icon-only ? Space.s8 * root.chrome-k : new-row.preferred-width;
+                                height: parent.height;
+                                border-top-left-radius: Radius.md;
+                                border-bottom-left-radius: Radius.md;
+                                background: new-touch.pressed ? Theme.bg-sunken : new-touch.has-hover ? Theme.bg-hover : transparent;
+                                forward-focus: new-scope;
+                                accessible-role: button;
+                                accessible-label: @tr("New text item");
+                                accessible-action-default => { root.new-text-item-requested(); }
+                                animate background { duration: Motion.instant; easing: Motion.out; }
+                                changed tip-on => {
+                                    if (root.new-icon-only) {
+                                        root.tip-set(@tr("New text item"), self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.tip-on);
+                                    }
+                                }
+
+                                new-row := HorizontalLayout {
+                                    padding-left: root.new-icon-only ? 0px : Space.s1 + Space.s0-5;
+                                    padding-right: root.new-icon-only ? 0px : Space.s1;
+                                    spacing: Space.s1;
+                                    alignment: center;
+                                    Icon {
+                                        source: Icons.plus;
+                                        tint: Theme.text-primary;
+                                        size: Space.s4 * root.glyph-k;
+                                        y: (parent.height - self.height) / 2;
+                                    }
+                                    if !root.new-icon-only: Text {
+                                        text: @tr("New");
+                                        font-family: Fonts.sans;
+                                        font-size: Type.base;
+                                        font-weight: Type.medium;
+                                        color: Theme.text-primary;
+                                        vertical-alignment: center;
+                                        accessible-role: none;
+                                    }
+                                }
+                                Rectangle {
+                                    x: -4px;
+                                    y: -4px;
+                                    width: parent.width + 8px;
+                                    height: parent.height + 8px;
+                                    border-width: new-scope.has-focus ? 2px : 0px;
+                                    border-color: Theme.focus-ring;
+                                    border-radius: Radius.md + 2px;
+                                    background: transparent;
+                                }
+                                new-touch := TouchArea {
+                                    clicked => { root.new-text-item-requested(); }
+                                }
+                                new-scope := FocusScope {
+                                    focus-on-click: false;
+                                    key-pressed(event) => {
+                                        if (event.text == Key.Return || event.text == " ") {
+                                            root.new-text-item-requested();
+                                            return accept;
+                                        }
+                                        return reject;
+                                    }
                                 }
                             }
-
-                            new-row := HorizontalLayout {
-                                padding-left: root.new-icon-only ? 0px : Space.s1 + Space.s0-5;
-                                padding-right: root.new-icon-only ? 0px : Space.s2;
-                                spacing: Space.s1;
-                                alignment: center;
+                            new-arrow := Rectangle {
+                                property <bool> tip-on: arrow-touch.has-hover || arrow-scope.has-focus;
+                                out property <bool> has-focus: arrow-scope.has-focus;
+                                x: new-main.width;
+                                width: Space.s6;
+                                height: parent.height;
+                                border-top-right-radius: Radius.md;
+                                border-bottom-right-radius: Radius.md;
+                                background: arrow-touch.pressed ? Theme.bg-sunken : arrow-touch.has-hover || root.new-menu-open ? Theme.bg-hover : transparent;
+                                forward-focus: arrow-scope;
+                                accessible-role: button;
+                                accessible-label: @tr("More new options");
+                                accessible-expandable: true;
+                                accessible-expanded: root.new-menu-open;
+                                accessible-action-default => { root.new-menu-open = true; }
+                                animate background { duration: Motion.instant; easing: Motion.out; }
+                                changed tip-on => {
+                                    root.tip-set(@tr("More new options"), self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.tip-on);
+                                }
                                 Icon {
-                                    source: Icons.plus;
+                                    source: Icons.caret-down;
                                     tint: Theme.text-primary;
-                                    size: Space.s4 * root.glyph-k;
+                                    size: Space.s3 * root.glyph-k;
+                                    x: (parent.width - self.width) / 2;
                                     y: (parent.height - self.height) / 2;
                                 }
-                                if !root.new-icon-only: Text {
-                                    text: @tr("New");
-                                    font-family: Fonts.sans;
-                                    font-size: Type.base;
-                                    font-weight: Type.medium;
-                                    color: Theme.text-primary;
-                                    vertical-alignment: center;
-                                    accessible-role: none;
+                                Rectangle {
+                                    x: -4px;
+                                    y: -4px;
+                                    width: parent.width + 8px;
+                                    height: parent.height + 8px;
+                                    border-width: arrow-scope.has-focus ? 2px : 0px;
+                                    border-color: Theme.focus-ring;
+                                    border-radius: Radius.md + 2px;
+                                    background: transparent;
                                 }
-                            }
-                            Rectangle {
-                                x: -4px;
-                                y: -4px;
-                                width: parent.width + 8px;
-                                height: parent.height + 8px;
-                                border-width: new-scope.has-focus ? 2px : 0px;
-                                border-color: Theme.focus-ring;
-                                border-radius: Radius.md + 2px;
-                                background: transparent;
-                            }
-                            new-touch := TouchArea {
-                                clicked => { root.new-menu-open = true; }
-                            }
-                            new-scope := FocusScope {
-                                focus-on-click: false;
-                                key-pressed(event) => {
-                                    if (event.text == Key.Return || event.text == " " || event.text == Key.DownArrow) {
-                                        root.new-menu-open = true;
-                                        return accept;
+                                arrow-touch := TouchArea {
+                                    clicked => { root.new-menu-open = true; }
+                                }
+                                arrow-scope := FocusScope {
+                                    focus-on-click: false;
+                                    key-pressed(event) => {
+                                        if (event.text == Key.Return || event.text == " ") {
+                                            root.new-menu-open = true;
+                                            return accept;
+                                        }
+                                        return reject;
                                     }
-                                    return reject;
                                 }
                             }
                         }

@@ -991,9 +991,9 @@ fn panel_focus_ring_on_a_list_tab_from_the_keyboard() {
         .window()
         .dispatch_event(WindowEvent::WindowActiveChanged(true));
     let _ = render(&h);
-    // The focus starts in the list (blind test 1 M2): the footer, then the header (board, search, New, keep on top,
-    // More, close), then the list tabs.
-    for _ in 0..8 {
+    // The focus starts in the list (blind test 1 M2): the footer, then the header (board, search, New, its arrow, keep
+    // on top, More, close), then the list tabs.
+    for _ in 0..9 {
         tap(&h, Key::Tab);
     }
     let f = render(&h);
@@ -1420,8 +1420,8 @@ fn focus_order_matches_spec() {
     );
     assert_eq!(
         count("H"),
-        6,
-        "board, search, New, keep on top, More, close: {seen:?}"
+        7,
+        "board, search, New, its arrow, keep on top, More, close: {seen:?}"
     );
     // One stop draws no ring in these bands: the list (the window's `rest` scope). The window's own FocusScope used to be a
     // second one: it now hands the focus on.
@@ -1431,8 +1431,8 @@ fn focus_order_matches_spec() {
         "only the list is ring-less: {seen:?}"
     );
     assert_eq!(
-        cycle, 11,
-        "6 header + 2 tabs + pinned + list + footer: {seen:?}"
+        cycle, 12,
+        "7 header + 2 tabs + pinned + list + footer: {seen:?}"
     );
 }
 
@@ -1496,12 +1496,17 @@ fn the_search_field_with_a_query_wears_the_focus_ring() {
     assert!(ring > 100, "ring pixels around the field: {ring}");
 }
 
-/// The minimum width (260): the board picker keeps its room and nothing clips (spec 2.12).
+/// The minimum width (284 since New gained its arrow): the board picker keeps its room and nothing
+/// clips (spec 2.12).
 #[test]
-fn panel_at_the_260px_minimum_width() {
-    let h = panel((260, 560), false);
+fn panel_at_the_284px_minimum_width() {
+    let h = panel((284, 560), false);
     h.component.set_selected_index(1);
-    assert_golden("panel-260-light", &render(&h));
+    assert!(
+        (h.component.get_floor_width() - 284.0).abs() < 0.5,
+        "this is the floor"
+    );
+    assert_golden("panel-284-light", &render(&h));
 }
 
 /// The minimum height of the List layout (spec 2.12: 296, plus the 32px "New item" row that floats over the list's foot, audit 2

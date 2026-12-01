@@ -250,6 +250,31 @@ fn pointer_clicks_on_every_header_control_reach_the_controller() {
 }
 
 #[test]
+fn the_new_buttons_main_part_opens_the_editor_on_an_empty_text_item() {
+    // L8 (owner): one click on New is a new Text item in the full editor, not the quick-add box.
+    on_ui_thread(|| {
+        let r = rig();
+        r.window().set_size(slint::LogicalSize::new(320.0, 480.0));
+        slint::platform::update_timers_and_animations();
+        let before = r.ui.get_quick_add_request();
+        click(r.window(), &r.button("New text item"));
+        let view = r
+            .ctl
+            .borrow()
+            .item_editor_view()
+            .expect("the item editor is open");
+        assert!(view.is_new);
+        assert_eq!(view.fields.kind, snipdeck_core::ItemKind::Text);
+        assert_eq!(view.fields.content, "");
+        assert_eq!(
+            r.ui.get_quick_add_request(),
+            before,
+            "the quick-add box stays shut"
+        );
+    });
+}
+
+#[test]
 fn pointer_clicks_on_tabs_pinned_chips_and_rows_reach_the_controller() {
     on_ui_thread(|| {
         let r = rig();

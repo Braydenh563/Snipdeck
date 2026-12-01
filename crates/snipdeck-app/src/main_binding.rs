@@ -400,6 +400,8 @@ where
             return true;
         }
         !self.been_shown.get()
+            // A list or board editor the Panel asked for opens although Main stays hidden.
+            || self.controller.borrow().main_editor_open()
             || self
                 .tag_manager
                 .borrow()

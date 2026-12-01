@@ -339,7 +339,8 @@ fn the_main_panel_picker_and_unlock_windows_are_named_sized_and_keyboard_visible
             c.set_toast_kind(ToastKind::Neutral);
             c.set_dark(d);
         },
-        |_| (320.0, 700.0),
+        // The Panel opens at its own floor at least: the floor grows with the text size (the New button has an arrow).
+        |c| (c.get_floor_width(), 700.0),
         &mut panel_found,
         &mut checked,
     );

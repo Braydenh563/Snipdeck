@@ -295,7 +295,7 @@ One row, `components/item-card.slint`, used by the Panel, the Picker and the Mai
 - **Proximity:** 4px between related parts of a card, 6px between cards (comfortable), 0 with hairline dividers in compact mode, 16px between groups.
 
 ### Panel
-- Width: default 320, min 260, max 480. Height: free. Floating and docked sizes are separate and each is kept until resized; "Docked panel uses the full edge" stretches a side dock to the work area.
+- Width: default 320, min 284 (260 before the New button gained its arrow; it grows with the text size), max 480. Height: free. Floating and docked sizes are separate and each is kept until resized; "Docked panel uses the full edge" stretches a side dock to the work area.
 - The top 24px is a grab strip across the whole width (a 36 x 4 pill in its middle, `text-tertiary`, `text-primary` on hover, accent while dragged; move cursor). It and the header's empty space drag the Panel. Its tooltip says what a drag does (floating: "Drag to move. Hold at a screen edge to dock."; docked: "Drag along the edge to move. Pull away from the edge to float."), and goes when a drag starts. It has no accessible role: it only answers a pointer drag, and the keyboard docks and floats the Panel from the More menu.
 - The Panel menu (kebab) opens under the header. Too tall for that, it uses its dense 28px rows; still too tall, it rises over the header; it scrolls only when the window itself is too short for it. A second click on the kebab closes the menu even where the menu has risen over it.
 - **Click-off strip (decided):** a Panel menu never reaches the bottom 48px (`Space.menu-clear`). Menus are dismissed by clicking off them, and a tall menu in a short Panel used to fill the whole window, leaving nowhere to click (owner report). A menu is moved up, or scrolls with its cue, only when it would otherwise cover that strip; one that fits above it stays where the pointer put it. Main-window menus are capped to the window height.
@@ -428,7 +428,7 @@ Layering: window → cards → lifted (drag) → popovers/menus → toasts → c
 
 | Surface | Width | Adaptation |
 |---|---|---|
-| Panel | < 300 | New and Open Snipdeck go icon-only; Compact drops the Edit action (it stays in More); Cards fall to one column below 288. Title column 170 at 260 |
+| Panel | < 300 | New and Open Snipdeck go icon-only; Compact drops the Edit action (it stays in More); Cards fall to one column below 288. Title column 170 at 260 (the floor is 284 now) |
 | Panel | docked full-height | Pinned strip wraps to 2 rows max, then scrolls |
 | Main | < 960 | Detail becomes an overlay sheet from the right (400px) |
 | Main | < 720 | Sidebar collapses to a 48px icon rail (scaled with the text size). The toggle at the top of the rail, and Ctrl+B, open the full sidebar as a drawer over the list with a 40% scrim; Esc, a click on the scrim or choosing an item closes it. Focus moves into the drawer and returns to the toggle. Settings and Help stack in a column on the rail, so neither reaches the status line |
