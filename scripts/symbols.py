@@ -61,7 +61,7 @@ FE0F = 0xFE0F
 # Size budgets (bytes) from the spec, enforced by --check.
 BUDGET = {
     "emoji.tsv.z": 60_000,
-    "kaomoji.tsv.z": 10_000,
+    "kaomoji.tsv.z": 20_000,
     # Spec estimated 200 KB; measured 213 KB for all 1,512 Phosphor Regular paths (zopfli: 202 KB).
     "icons.bin.z": 220_000,
     "tones.tsv.z": 12_000,

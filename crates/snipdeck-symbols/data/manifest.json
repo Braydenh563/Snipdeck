@@ -28,7 +28,7 @@
  },
  "counts": {
   "emoji": 1923,
-  "kaomoji": 341,
+  "kaomoji": 1001,
   "icons": 1512,
   "characters": 2794,
   "tone_bases": 332,
@@ -475,8 +475,8 @@
    "sha256": "4cb07c49843a0c9a8e68150d5c0b4a01e5d407f63e7ecd2f45956c61e2484242"
   },
   "kaomoji.tsv.z": {
-   "bytes": 7378,
-   "sha256": "4e29599adfec8263e7545b896eece05264274d50500a8960a5a8cb8ed80f8d67"
+   "bytes": 16647,
+   "sha256": "a60dcd1901d5574622c3d20d17718e37b7a1fec1eeb0959cab470e6d2438c62e"
   },
   "names-de.tsv.z": {
    "bytes": 48602,
