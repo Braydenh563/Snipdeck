@@ -425,7 +425,7 @@ fn set_long_lists(ui: &PanelWindow) {
         })
         .collect();
     ui.set_tabs(ModelRc::new(VecModel::from(tabs)));
-    settle();
+    wait(100);
 }
 
 fn overlaps(a: &ElementHandle, b: &ElementHandle) -> bool {
@@ -2873,6 +2873,10 @@ ui_tests! {
                 "Reply\nA long reply that the row cuts short and then goes on for a while.",
                 "{layout:?}: the row's full text"
             );
+            // The first row's tip hangs over the next row and the pointer may rest on it (WCAG 1.4.13), so leave it first.
+            move_to(&ui, LogicalPosition::new(0.5, 0.5));
+            wait(600);
+            assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: the tip closes when the pointer leaves the row");
             move_to(&ui, body(&list[1]));
             wait(900);
             assert_eq!(ui.get_tooltip_shown(), "", "{layout:?}: a sensitive row shows no text");
@@ -2905,9 +2909,11 @@ ui_tests! {
                 assert!(!overlaps(a, b), "two strip buttons overlap");
             }
         }
-        for name in LONG_LISTS {
-            let tab = find(&ui, name, AccessibleRole::Tab);
-            assert!(tab.size().width <= 3.0 * 48.0 + 0.5, "{name}: a tab is at most 144px wide, was {}", tab.size().width);
+        // A tab scrolled out of view is not in the accessibility tree, so only the ones that are there are measured.
+        let tabs: Vec<_> = LONG_LISTS.iter().flat_map(|name| all(&ui, name, AccessibleRole::Tab)).collect();
+        assert!(!tabs.is_empty(), "the first long name is a tab");
+        for tab in tabs {
+            assert!(tab.size().width <= 3.0 * 48.0 + 0.5, "a tab is at most 144px wide, was {}", tab.size().width);
         }
     }
 
@@ -2931,7 +2937,9 @@ ui_tests! {
         fixture::set_rows(&ui, fixture::numbered_rows(24));
         settle();
         ui.set_selected_index(15);
+        let _ = rows(&ui);
         settle();
+        let _ = rows(&ui);
         assert!(ui.get_scroll_y() < -100.0, "scrolled: {}", ui.get_scroll_y());
         let bars = ElementQuery::from_root(&ui).match_inherits("DeckEdge").find_all();
         assert!(bars.is_empty(), "{} deck edge bars still drawn", bars.len());

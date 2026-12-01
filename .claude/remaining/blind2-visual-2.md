@@ -12,3 +12,9 @@
 ## Round 2 (edits made while cargo is held)
 - Done, untested: ItemCard off-report names the tip it put up (`tip-up`) so an empty row-tip closes the previous row's tip; ListTabBar has explicit min/preferred width to break the overflowing binding loop.
 - Next (needs cargo, waiting for the coordinator's "go"): run the three panel_logic tests alone, app lib tests, clippy, fmt, full snipdeck-ui tests, list differing goldens.
+
+## Round 3
+- Done: the 4 targeted panel_logic tests pass (a_row_shows, tab_strip, list_menu_button, deck_edge); no binding-loop warning; clippy -D warnings clean; fmt applied.
+- Tab bar is now placed by hand (no layout), so the overflow buttons cannot feed the window layout.
+- Test fixes: leave the first row before the sensitive row (its tip hangs over it and the pointer may rest on it); wait(100) after set_tabs; instantiate rows before reading scroll.
+- Next (needs cargo, held by the coordinator): `cargo test -p snipdeck-app --lib -- row_tip main_row_carries`, then `cargo test -p snipdeck-ui --no-fail-fast` and list differing goldens.

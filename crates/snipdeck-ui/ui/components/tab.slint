@@ -353,10 +353,13 @@ export component ListTabBar inherits Rectangle {
         background: Theme.border-subtle;
     }
 
-    HorizontalLayout {
-        spacing: Space.s1;
+    // Placed by hand, not in a layout: the buttons that come and go with `overflowing` must not feed the bar's own width
+    // back into the window's layout.
+    Rectangle {
         flick := Flickable {
-            horizontal-stretch: 1;
+            x: 0px;
+            width: root.width - Space.hit - Space.s1 - (root.overflowing ? 3 * (Space.hit-min + Space.s1) : 0px);
+            height: parent.height;
             interactive: false;
             content-width: strip.preferred-width;
             content-height: self.height;
@@ -407,6 +410,8 @@ export component ListTabBar inherits Rectangle {
 
         // The buttons the strip reserves room for once the tabs overflow (the Add button is always there).
         if root.overflowing: Rectangle {
+            x: parent.width - Space.hit - 3 * (Space.hit-min + Space.s1);
+            height: parent.height;
             width: Space.hit-min;
             IconButton {
                 icon: Icons.caret-left;
@@ -419,6 +424,8 @@ export component ListTabBar inherits Rectangle {
             }
         }
         if root.overflowing: Rectangle {
+            x: parent.width - Space.hit - 2 * (Space.hit-min + Space.s1);
+            height: parent.height;
             width: Space.hit-min;
             IconButton {
                 icon: Icons.caret-right;
@@ -431,6 +438,8 @@ export component ListTabBar inherits Rectangle {
             }
         }
         if root.overflowing: lists-box := Rectangle {
+            x: parent.width - Space.hit - 1 * (Space.hit-min + Space.s1);
+            height: parent.height;
             width: Space.hit-min;
             IconButton {
                 icon: Icons.caret-down;
@@ -445,6 +454,8 @@ export component ListTabBar inherits Rectangle {
 
         // The add button keeps the bar's height as hit area: 28 wide, full 32 high.
         Rectangle {
+            x: parent.width - Space.hit;
+            height: parent.height;
             width: Space.hit;
             background: add-touch.pressed ? Theme.bg-sunken : add-touch.has-hover ? Theme.bg-hover : transparent;
             border-top-left-radius: Radius.sm;
