@@ -1290,6 +1290,7 @@ where
                 sensitive
             ));
         window.on_detect_kind(|text| detect_kind_index(text.as_str()));
+        window.on_is_multi_line(|text| text.contains('\n'));
         window.on_payload_text(|data| {
             data.plain_text()
                 .map(|t| t.to_string())
@@ -1812,11 +1813,12 @@ mod recent_cursor_tests {
     }
 }
 
-/// What `text` looks like, as the quick-add box's kind chip (0 Text, 1 Link, 2 Template).
+/// What `text` looks like, as the quick-add box's kind chip (0 Text, 1 Link, 2 Template, 3 Code).
 pub(crate) fn detect_kind_index(text: &str) -> i32 {
     match crate::capture::detect_kind(text) {
         snipdeck_core::ItemKind::Link => 1,
         snipdeck_core::ItemKind::Template => 2,
+        snipdeck_core::ItemKind::Code => 3,
         _ => 0,
     }
 }
@@ -1826,6 +1828,7 @@ pub(crate) fn kind_of_index(i: i32) -> snipdeck_core::ItemKind {
     match i {
         1 => snipdeck_core::ItemKind::Link,
         2 => snipdeck_core::ItemKind::Template,
+        3 => snipdeck_core::ItemKind::Code,
         _ => snipdeck_core::ItemKind::Text,
     }
 }

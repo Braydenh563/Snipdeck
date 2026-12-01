@@ -184,8 +184,8 @@ msgstr "Añade una etiqueta a un fragmento para encontrarlo aquí."
 msgid "Add an item, or move items here from another list."
 msgstr "Añade un fragmento o mueve aquí fragmentos de otra lista."
 
-msgid "Add an item… (Enter to save)"
-msgstr "Añade un fragmento… (Enter para guardar)"
+msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
+msgstr "Añadir un fragmento… (Enter guarda, Shift+Enter para una línea nueva)"
 
 msgid "Add item"
 msgstr "Añadir fragmento"
@@ -476,6 +476,9 @@ msgstr "Trae tus fragmentos"
 
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "Muestra el panel junto a la aplicación en la que trabajas."
+
+msgid "Brings the panel up beside the app you are in, or hides it."
+msgstr "Muestra el panel junto a la app actual, o lo oculta."
 
 msgid "Browse for a file"
 msgstr "Buscar un archivo"
@@ -1311,6 +1314,9 @@ msgstr "Introduce un número, como 12 o 3,5."
 msgid "Enter a real date as {}, or leave it empty for today."
 msgstr "Introduce una fecha real como {}, o déjalo vacío para usar hoy."
 
+msgid "Enter adds a line. Ctrl+Enter saves."
+msgstr "Enter añade una línea. Ctrl+Enter guarda."
+
 msgid "Enter creates “{}” in {}"
 msgstr "Enter crea «{}» en {}"
 
@@ -1707,8 +1713,8 @@ msgstr "Aquí no se pueden pegar imágenes. Guarda la imagen como PNG y añádel
 msgid "Import"
 msgstr "Importar"
 
-msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Import."
-msgstr "Importa desde TextExpander, Espanso, Beeftext, PhraseExpress, Ditto o CopyQ en Configuración, en Importar."
+msgid "Import from TextExpander, Espanso, Beeftext, PhraseExpress, Ditto or CopyQ in Settings, under Backups and your data."
+msgstr "Importa desde TextExpander, Espanso, Beeftext, PhraseExpress, Ditto o CopyQ en Configuración, en Copias de seguridad y tus datos."
 
 msgid "Import from {}"
 msgstr "Importar desde {}"
@@ -2020,6 +2026,9 @@ msgstr "Establecer como actual"
 
 msgid "Make default format"
 msgstr "Establecer como formato predeterminado"
+
+msgid "Make it a template"
+msgstr "Convertir en plantilla"
 
 msgid "Make it fit your screen"
 msgstr "Adáptalo a tu pantalla"
@@ -2688,6 +2697,9 @@ msgstr "Apertura del panel"
 msgid "Opens"
 msgstr "Abre"
 
+msgid "Opens a search box that finds an item and pastes it."
+msgstr "Abre un cuadro de búsqueda que encuentra un fragmento y lo pega."
+
 msgid "Opens in your browser."
 msgstr "Se abre en el navegador."
 
@@ -2873,6 +2885,9 @@ msgstr "Pega en {} · {}"
 
 msgid "Pastes the next item of the list in order."
 msgstr "Pega el siguiente fragmento de la lista, en orden."
+
+msgid "Pastes the next item of the paste stack into the app you are in."
+msgstr "Pega el siguiente fragmento de la pila de pegado en la app actual."
 
 msgid "Pasting"
 msgstr "Pegado"
@@ -3385,6 +3400,9 @@ msgstr "Guarda todos los tableros, listas y fragmentos en un archivo .snipdeck d
 
 msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
 msgstr "Guarda como un fragmento nuevo, en la lista que muestra el panel, el texto que hay en el portapapeles cuando lo pulsas."
+
+msgid "Saves what you copied last as a new item, from any app."
+msgstr "Guarda lo último que copiaste como un fragmento nuevo, desde cualquier app."
 
 msgid "Saving changed text removes the formatting."
 msgstr "Al guardar el texto modificado se quita el formato."
@@ -4173,6 +4191,9 @@ msgstr "Esta carpeta está en un recurso de red. Una copia puede fallar si el re
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr "Esta carpeta está sincronizada por {}. Cada copia se sube, y el servicio puede devolver una copia antigua sobre una nueva. Los fragmentos sensibles siguen cifrados, pero una copia sincronizada sigue siendo una copia."
 
+msgid "This has a blank to fill in."
+msgstr "Esto tiene un hueco que rellenar."
+
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este es tu único tablero. Añade otro antes de eliminarlo."
 
@@ -4490,6 +4511,9 @@ msgstr "Usar {}"
 
 msgid "Use {} ({})"
 msgstr "Usar {} ({})"
+
+msgid "Use {} for a blank to fill in each time."
+msgstr "Usa {} para un hueco que rellenar cada vez."
 
 msgid "Use {} for {}"
 msgstr "Usar {} para {}"
@@ -4943,6 +4967,9 @@ msgstr[1] "grupo {}, {}, {} fragmentos"
 
 msgid "help docs manual how"
 msgstr "ayuda documentación manual cómo"
+
+msgid "help hints learn tricks start"
+msgstr "ayuda consejos aprender trucos inicio"
 
 msgid "history clipboard show"
 msgstr "historial portapapeles mostrar"

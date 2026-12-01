@@ -352,9 +352,9 @@ fn main_window_shortcuts_work_when_fresh_and_after_the_board_menu() {
     assert_eq!(undo.get(), 1, "Ctrl+Z after Escape from the board menu");
 }
 
-// M9: Escape takes one step per press: the text, then the search, then the Panel.
+// Blind test 2, M3 (replaces blind 1's M9 steps): one Escape clears the text and closes the search; the next closes the Panel.
 #[test]
-fn panel_escape_takes_one_step_per_press() {
+fn panel_escape_leaves_the_search_in_one_press() {
     let h = panel();
     let w = h.component.window();
     let (closed, c) = counter();
@@ -362,7 +362,6 @@ fn panel_escape_takes_one_step_per_press() {
     support::type_text(w, "inv");
     h.settle();
     assert_eq!(h.component.get_query(), "inv");
-    let field = focused(w).expect("the search field");
     press(w, &key(Key::Escape));
     h.settle();
     assert_eq!(
@@ -370,22 +369,14 @@ fn panel_escape_takes_one_step_per_press() {
         "",
         "the first Escape clears the text"
     );
-    let now = focused(w).expect("a focus");
-    assert_eq!(
-        (now.role, now.label),
-        (field.role, field.label),
-        "and the search stays open"
-    );
-    press(w, &key(Key::Escape));
-    h.settle();
     assert_eq!(
         focused(w).map(|n| n.role),
         Some("List".into()),
-        "the second closes the search"
+        "and closes the search"
     );
     assert_eq!(closed.get(), 0, "the Panel is still open");
     press(w, &key(Key::Escape));
-    assert_eq!(closed.get(), 1, "the third closes the Panel");
+    assert_eq!(closed.get(), 1, "the second closes the Panel");
 }
 
 // M1: Enter presses the quick box's More options and Cancel buttons; it does not save from them.
