@@ -30,9 +30,9 @@
   "emoji": 1923,
   "kaomoji": 656,
   "icons": 1512,
-  "characters": 2794,
+  "characters": 3817,
   "tone_bases": 332,
-  "i18n_terms": 65,
+  "i18n_terms": 71,
   "emoji_groups": {
    "Smileys & Emotion": 172,
    "People & Body": 390,
@@ -88,7 +88,13 @@
   "Box drawing",
   "Shapes",
   "Symbols",
-  "Runes"
+  "Runes",
+  "Accented letters",
+  "Cyrillic",
+  "Braille",
+  "Games",
+  "Zodiac",
+  "Music"
  ],
  "coverage": {
   "emoji_test_default_tone": 1923,
@@ -459,8 +465,8 @@
  },
  "files": {
   "characters.tsv.z": {
-   "bytes": 28734,
-   "sha256": "fc2fccd1656fc901dc8614e105a5afcd64f462b3c9d16ee2e2d06d8d48de4bb3"
+   "bytes": 34617,
+   "sha256": "44b785c16b2395b8d4733fc1eb498c46779ce369cbccffb98960202cfa8456ab"
   },
   "emoji.tsv.z": {
    "bytes": 39462,
@@ -479,28 +485,28 @@
    "sha256": "5ce70bdcc76460a6e0ba93393137fbf8099241a491507d05dc23ec9701324bd7"
   },
   "names-de.tsv.z": {
-   "bytes": 48602,
-   "sha256": "d243253b1cd13a4097b9ab8b35139e5fde0e40161ef3ecd15f8ada12936cce8a"
+   "bytes": 48688,
+   "sha256": "fad9774761ca1d420f3031a628c79f64fb42c05a285e5626fdd73d9683395a46"
   },
   "names-es.tsv.z": {
-   "bytes": 39514,
-   "sha256": "b050dcffc69972db40b12d47a4b1e40812ea05540c04e290b7620415d1073c6a"
+   "bytes": 39593,
+   "sha256": "a67060e94028d613508c4ca30a834a9352b9f562cc11725e615b0b35314cca82"
   },
   "names-fr.tsv.z": {
-   "bytes": 49018,
-   "sha256": "d8638ef89add3b7a59a572a1bbe1aeec60b6dbb7e72b4049e82ff92e1d510c26"
+   "bytes": 49102,
+   "sha256": "323638df3ca5f3373926da2333572cfa704902d52cf06af0f9771f9a4e1b5835"
   },
   "names-ja.tsv.z": {
-   "bytes": 70643,
-   "sha256": "fc93d8b8e64f21870acfe389ca264445f032c5dafcb89dd05306d267aae11b63"
+   "bytes": 70758,
+   "sha256": "825c1a2f8678791385b5f8bfe7122fe7bc5c19245db5ec3d5e5bbfbccb4bd23f"
   },
   "names-pt.tsv.z": {
-   "bytes": 49499,
-   "sha256": "b8fb0020eb1c7571a8c51735da6c690f4090fd20095a3485155d6dc9f8baeafe"
+   "bytes": 49585,
+   "sha256": "fdda4432e2d2d8f0f315570b96907e2fae8679079d91b125e7d73b06d44889f0"
   },
   "names-zh.tsv.z": {
-   "bytes": 83978,
-   "sha256": "4dd1f1bcc263eed300dd0cc28f3abd32556cac87d8a6f05729f60d3134768378"
+   "bytes": 84122,
+   "sha256": "0215d09800b2de112c69a1a01e047748e844c4f3b3d9ce58a80071a5545a0308"
   },
   "tones.tsv.z": {
    "bytes": 5926,
