@@ -185,7 +185,9 @@ pub fn transform(v: &View, tool: Transform) -> Option<Vec<String>> {
 
 /// The whole text after Replace all.
 pub fn replace_all(v: &View, needle: &str, with: &str, match_case: bool) -> Option<Vec<String>> {
-    recut(v, |t| text_tools::replace_all(t, needle, with, match_case).0)
+    recut(v, |t| {
+        text_tools::replace_all(t, needle, with, match_case).0
+    })
 }
 
 #[cfg(test)]
@@ -218,14 +220,29 @@ mod tests {
         let p = parts(&["Cat cat\nd", "og CAT\n\n", "\ncat"]);
         let mut c = CountCache::default();
         assert_eq!(c.count(|| p.clone(), 0, &p[0], "cat", false, 1), 4);
-        assert_eq!(c.count(|| p.clone(), 1, &p[1], "cat", true, 1), 2, "cat in parts 1 and 3");
-        assert_eq!(c.count(|| p.clone(), 1, &p[1], "\n\n", true, 2), 1, "three line breaks hold one pair");
-        assert_eq!(c.count(|| p.clone(), 1, &p[1], "\n\n\n", true, 3), 1, "one over the break");
+        assert_eq!(
+            c.count(|| p.clone(), 1, &p[1], "cat", true, 1),
+            2,
+            "cat in parts 1 and 3"
+        );
+        assert_eq!(
+            c.count(|| p.clone(), 1, &p[1], "\n\n", true, 2),
+            1,
+            "three line breaks hold one pair"
+        );
+        assert_eq!(
+            c.count(|| p.clone(), 1, &p[1], "\n\n\n", true, 3),
+            1,
+            "one over the break"
+        );
         assert_eq!(c.count(|| p.clone(), 1, &p[1], "d\nog", true, 3), 0);
         assert_eq!(c.count(|| p.clone(), 1, &p[1], "d\n", true, 4), 0);
         assert_eq!(c.count(|| p.clone(), 1, &p[1], "", true, 4), 0);
         // the shown part counts as typed, not as stored
-        assert_eq!(c.count(|| p.clone(), 1, "cat cat cat", "cat", true, 5), 1 + 3 + 1);
+        assert_eq!(
+            c.count(|| p.clone(), 1, "cat cat cat", "cat", true, 5),
+            1 + 3 + 1
+        );
     }
 
     #[test]
@@ -238,7 +255,11 @@ mod tests {
             for needle in ["ab", "b\na", "\n", "ab ab"] {
                 let all = text_tools::count_matches(&p.concat(), needle, case);
                 for shown in 0..p.len() {
-                    assert_eq!(c.count(|| p.clone(), shown, &p[shown], needle, case, 0), all, "{needle:?}");
+                    assert_eq!(
+                        c.count(|| p.clone(), shown, &p[shown], needle, case, 0),
+                        all,
+                        "{needle:?}"
+                    );
                     c.key = None;
                 }
             }
@@ -264,15 +285,24 @@ mod tests {
     #[test]
     fn a_match_over_a_part_break_selects_its_start() {
         let p = parts(&["ab\n", "\ncd"]);
-        assert_eq!(step(&view(&p, 0), "\n\n", true, 0..0, true), Some((0, 2..3)));
+        assert_eq!(
+            step(&view(&p, 0), "\n\n", true, 0..0, true),
+            Some((0, 2..3))
+        );
     }
 
     #[test]
     fn a_tool_changes_the_whole_text_and_cuts_it_again_or_changes_nothing() {
         let p = parts(&["b\na\n", "c\nb\n"]);
         let v = view(&p, 1);
-        assert_eq!(transform(&v, Transform::Sort), Some(parts(&["a\nb\nb\nc\n"])));
-        assert_eq!(transform(&v, Transform::Dedupe), Some(parts(&["b\na\nc\n"])));
+        assert_eq!(
+            transform(&v, Transform::Sort),
+            Some(parts(&["a\nb\nb\nc\n"]))
+        );
+        assert_eq!(
+            transform(&v, Transform::Dedupe),
+            Some(parts(&["b\na\nc\n"]))
+        );
         assert_eq!(transform(&v, Transform::Lower), None);
         assert_eq!(
             replace_all(&v, "b", "bb", true),
