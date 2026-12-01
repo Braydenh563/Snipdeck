@@ -88,6 +88,10 @@ More in [`tools/launcher/README.md`](tools/launcher/README.md).
 - **Quick add and preview.** Press <kbd>Ctrl</kbd>+<kbd>N</kbd> for a one-box quick add in the Panel or an open
   list, and **Preview** in the editor shows the item as the Panel and the list draw it.
 - **Six kinds of item.** Text, code, link, template, image and file.
+- **Long text and text tools.** The editor opens a text over 16 KB a part at a time (up to 5 MB) with find and
+  replace, case changes, trim, remove repeated lines and sort lines that work on the whole text, and Undo last change.
+- **Symbols tab.** Emoji, about 1,000 kaomoji, icons and characters (arrows, maths, accented letters, Cyrillic,
+  Braille, runes, games, zodiac, music). Click one to paste it; search finds them by name.
 - **Templates.** Insert `{date}`, `{time}` or your own date format. Fields and choices ask you
   for a value each time.
 - **Quick capture.** Choose a hotkey for it in Settings (it is off until you do), then press it to save the clipboard text as a new item.
