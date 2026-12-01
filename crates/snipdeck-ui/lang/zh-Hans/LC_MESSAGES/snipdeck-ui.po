@@ -1743,9 +1743,9 @@ msgstr "插入 {}"
 msgid "Install these triggers"
 msgstr "安装这些触发词"
 
-msgid "It holds {n} item"
-msgid_plural "It holds {n} items"
-msgstr[0] "它有 {n} 个片段"
+msgid "It holds {n} item."
+msgid_plural "It holds {n} items."
+msgstr[0] "它有 {n} 个片段。"
 
 msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
@@ -3095,8 +3095,9 @@ msgstr "已清除“最近”"
 msgid "Recent entry actions"
 msgstr "最近条目操作"
 
-msgid "Recent holds {} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
-msgstr "“最近”中有{}个副本。关闭后会将其删除，除非你选择隐藏保留；保留的副本会在重新开启“最近”后再次显示。"
+msgid "Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on."
+msgid_plural "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
+msgstr[0] "“最近”中有 {n} 个副本。关闭后会将其删除，除非你选择隐藏保留；保留的副本会在重新开启“最近”后再次显示。"
 
 msgid "Recent is locked"
 msgstr "“最近”已锁定"
@@ -4678,8 +4679,8 @@ msgstr "无法打开你的资料库，已将其移至 Snipdeck 数据文件夹�
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "无法打开你的资料库，已将其移至 Snipdeck 数据文件夹中的 {}。目前还没有可供恢复的备份。"
 
-msgid "Your library lives in one folder, %LOCALAPPDATA%\\Snipdeck: snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
-msgstr "你的资料库位于一个文件夹 %LOCALAPPDATA%\\Snipdeck 中：snipdeck.db（看板、列表、片段、标签和回收站）、blobs（图片、文件和长文本）、settings.json、backups（保留你选定的份数）和 logs。"
+msgid "Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
+msgstr "你的资料库位于一个文件夹（默认是 %LOCALAPPDATA%\\Snipdeck，也可能是你选定的文件夹）中：snipdeck.db（看板、列表、片段、标签和回收站）、blobs（图片、文件和长文本）、settings.json、backups（保留你选定的份数）和 logs。"
 
 msgid "Your library locked after a while. The form for the sensitive template you were filling in was closed."
 msgstr "你的库在一段时间后已锁定。你正在填写的敏感模板表单已关闭。"
@@ -4930,10 +4931,6 @@ msgstr "https://example.com"
 msgid "in the item {}: {}"
 msgstr "在片段 {} 中：{}"
 
-msgid "in {n} list"
-msgid_plural "in {n} lists"
-msgstr[0] "在 {n} 个列表中"
-
 msgid "items can be nested {} deep and used {} times in one template"
 msgstr "片段最多可嵌套 {} 层，在一个模板中最多使用 {} 次"
 
@@ -4990,10 +4987,6 @@ msgstr "没有名为 {} 的片段"
 
 msgid "notepad.exe"
 msgstr "notepad.exe"
-
-msgid "on {n} board."
-msgid_plural "on {n} boards."
-msgstr[0] "在 {n} 个看板上。"
 
 msgid "one of d, w, mo, y, h, min"
 msgstr "d、w、mo、y、h、min 之一"
@@ -5151,17 +5144,29 @@ msgstr "视图 模式 布局 列表 紧密 行 高度 间距 切换"
 msgid "window geometry default restore move resize cut off"
 msgstr "窗口 几何 默认 恢复 移动 大小 被截断"
 
+msgid "{n} board is in use."
+msgid_plural "{n} boards are in use."
+msgstr[0] "正在使用 {n} 个看板。"
+
+msgid "{n} check needs a look."
+msgid_plural "{n} checks need a look."
+msgstr[0] "有 {n} 项检查需要留意。"
+
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} 个片段"
 
-msgid "{n} item will be added"
-msgid_plural "{n} items will be added"
-msgstr[0] "将添加 {n} 个片段"
+msgid "{n} item will be added."
+msgid_plural "{n} items will be added."
+msgstr[0] "将添加 {n} 个片段。"
 
 msgid "{n} list"
 msgid_plural "{n} lists"
 msgstr[0] "{n} 个列表"
+
+msgid "{n} list is affected."
+msgid_plural "{n} lists are affected."
+msgstr[0] "将影响 {n} 个列表。"
 
 msgid "{n} match"
 msgid_plural "{n} matches"
@@ -5325,9 +5330,6 @@ msgstr "{} 需要一个参数：{}"
 msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] "将新建 {} 个看板"
-
-msgid "{} of the checks need a look."
-msgstr "有 {} 项检查需要留意。"
 
 msgid "{} of {} characters"
 msgstr "{} / {} 个字符"
