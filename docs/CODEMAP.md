@@ -2206,22 +2206,23 @@ show_trigger_notes | crates/snipdeck-app/src/editor_binding.rs:559
 show_preview | crates/snipdeck-app/src/editor_binding.rs:571
 browse | crates/snipdeck-app/src/editor_binding.rs:595
 wire_text_tools | crates/snipdeck-app/src/editor_binding.rs:623
-current_parts | crates/snipdeck-app/src/editor_binding.rs:705
-apply_tool | crates/snipdeck-app/src/editor_binding.rs:718
-wire_placeholder_chips | crates/snipdeck-app/src/editor_binding.rs:735
-set_template_help | crates/snipdeck-app/src/editor_binding.rs:752
-bind_typing | crates/snipdeck-app/src/editor_binding.rs:772
-read_input | crates/snipdeck-app/src/editor_binding.rs:815
-whole_text | crates/snipdeck-app/src/editor_binding.rs:829
-show_part | crates/snipdeck-app/src/editor_binding.rs:851
-set_parts | crates/snipdeck-app/src/editor_binding.rs:865
-apply_state | crates/snipdeck-app/src/editor_binding.rs:879
-set_preview | crates/snipdeck-app/src/editor_binding.rs:910
-set_tags | crates/snipdeck-app/src/editor_binding.rs:935
-fill | crates/snipdeck-app/src/editor_binding.rs:949
-bring_to_front | crates/snipdeck-app/src/editor_binding.rs:992
-tests | crates/snipdeck-app/src/editor_binding.rs:1000
-more_options_opened_by_a_refusal_counts_as_a_change_once | crates/snipdeck-app/src/editor_binding.rs:1004
+Backup | crates/snipdeck-app/src/editor_binding.rs:704
+current_parts | crates/snipdeck-app/src/editor_binding.rs:708
+apply_tool | crates/snipdeck-app/src/editor_binding.rs:721
+wire_placeholder_chips | crates/snipdeck-app/src/editor_binding.rs:738
+set_template_help | crates/snipdeck-app/src/editor_binding.rs:755
+bind_typing | crates/snipdeck-app/src/editor_binding.rs:775
+read_input | crates/snipdeck-app/src/editor_binding.rs:818
+whole_text | crates/snipdeck-app/src/editor_binding.rs:832
+show_part | crates/snipdeck-app/src/editor_binding.rs:854
+set_parts | crates/snipdeck-app/src/editor_binding.rs:868
+apply_state | crates/snipdeck-app/src/editor_binding.rs:882
+set_preview | crates/snipdeck-app/src/editor_binding.rs:913
+set_tags | crates/snipdeck-app/src/editor_binding.rs:938
+fill | crates/snipdeck-app/src/editor_binding.rs:952
+bring_to_front | crates/snipdeck-app/src/editor_binding.rs:995
+tests | crates/snipdeck-app/src/editor_binding.rs:1003
+more_options_opened_by_a_refusal_counts_as_a_change_once | crates/snipdeck-app/src/editor_binding.rs:1007
 
 ### crates/snipdeck-app/src/failure.rs
 
@@ -3176,31 +3177,31 @@ a_roll_over_that_fails_still_appends_the_line | crates/snipdeck-app/src/log.rs:1
 ### crates/snipdeck-app/src/long_text.rs
 
 View | crates/snipdeck-app/src/long_text.rs:10
-impl View<'a> | crates/snipdeck-app/src/long_text.rs:16
-of | crates/snipdeck-app/src/long_text.rs:18
-part | crates/snipdeck-app/src/long_text.rs:26
-count | crates/snipdeck-app/src/long_text.rs:34
-join | crates/snipdeck-app/src/long_text.rs:39
-base | crates/snipdeck-app/src/long_text.rs:44
-first_line | crates/snipdeck-app/src/long_text.rs:51
-CountCache | crates/snipdeck-app/src/long_text.rs:61
-across_count | crates/snipdeck-app/src/long_text.rs:69
-impl CountCache | crates/snipdeck-app/src/long_text.rs:88
-count | crates/snipdeck-app/src/long_text.rs:91
-step | crates/snipdeck-app/src/long_text.rs:147
-recut | crates/snipdeck-app/src/long_text.rs:175
-transform | crates/snipdeck-app/src/long_text.rs:182
-replace_all | crates/snipdeck-app/src/long_text.rs:187
-tests | crates/snipdeck-app/src/long_text.rs:194
-parts | crates/snipdeck-app/src/long_text.rs:198
-view | crates/snipdeck-app/src/long_text.rs:202
-lines_go_on_across_parts | crates/snipdeck-app/src/long_text.rs:211
-the_count_is_for_the_whole_text_including_a_match_over_a_part_break | crates/snipdeck-app/src/long_text.rs:219
-the_count_of_the_parts_is_the_count_of_the_whole | crates/snipdeck-app/src/long_text.rs:249
-next_and_previous_move_over_parts_and_wrap | crates/snipdeck-app/src/long_text.rs:270
-a_match_over_a_part_break_selects_its_start | crates/snipdeck-app/src/long_text.rs:286
-a_tool_changes_the_whole_text_and_cuts_it_again_or_changes_nothing | crates/snipdeck-app/src/long_text.rs:295
-whole_text_steps_on_a_few_megabytes_are_fast | crates/snipdeck-app/src/long_text.rs:327
+impl View<'a> | crates/snipdeck-app/src/long_text.rs:19
+of | crates/snipdeck-app/src/long_text.rs:21
+part | crates/snipdeck-app/src/long_text.rs:29
+count | crates/snipdeck-app/src/long_text.rs:37
+join | crates/snipdeck-app/src/long_text.rs:42
+base | crates/snipdeck-app/src/long_text.rs:47
+first_line | crates/snipdeck-app/src/long_text.rs:54
+CountCache | crates/snipdeck-app/src/long_text.rs:64
+across_count | crates/snipdeck-app/src/long_text.rs:72
+impl CountCache | crates/snipdeck-app/src/long_text.rs:91
+count | crates/snipdeck-app/src/long_text.rs:94
+step | crates/snipdeck-app/src/long_text.rs:150
+recut | crates/snipdeck-app/src/long_text.rs:178
+transform | crates/snipdeck-app/src/long_text.rs:185
+replace_all | crates/snipdeck-app/src/long_text.rs:190
+tests | crates/snipdeck-app/src/long_text.rs:202
+parts | crates/snipdeck-app/src/long_text.rs:206
+view | crates/snipdeck-app/src/long_text.rs:210
+lines_go_on_across_parts | crates/snipdeck-app/src/long_text.rs:219
+the_count_is_for_the_whole_text_including_a_match_over_a_part_break | crates/snipdeck-app/src/long_text.rs:227
+the_count_of_the_parts_is_the_count_of_the_whole | crates/snipdeck-app/src/long_text.rs:257
+next_and_previous_move_over_parts_and_wrap | crates/snipdeck-app/src/long_text.rs:278
+a_match_over_a_part_break_selects_its_start | crates/snipdeck-app/src/long_text.rs:294
+a_tool_changes_the_whole_text_and_cuts_it_again_or_changes_nothing | crates/snipdeck-app/src/long_text.rs:303
+whole_text_steps_on_a_few_megabytes_are_fast | crates/snipdeck-app/src/long_text.rs:340
 
 ### crates/snipdeck-app/src/main.rs
 
