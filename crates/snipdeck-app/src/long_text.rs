@@ -8,8 +8,11 @@ use snipdeck_core::text_tools::{self, Transform};
 /// The parts of a text, with part `shown` standing in as `text` (the field's content, newer than the part).
 #[derive(Clone, Copy)]
 pub struct View<'a> {
+    /// The parts as stored.
     pub parts: &'a [String],
+    /// The part the field shows.
     pub shown: usize,
+    /// What the field holds now.
     pub text: &'a str,
 }
 
@@ -145,7 +148,7 @@ impl CountCache {
 /// The match after (`forward`) or before the selection `sel` of the shown part, wrapping round the whole text: the
 /// part it starts in and where it lies in that part (cut at the part's end when it runs on into the next).
 pub fn step(
-    v: &View,
+    v: &View<'_>,
     needle: &str,
     match_case: bool,
     sel: Range<usize>,
@@ -172,19 +175,24 @@ pub fn step(
 }
 
 /// The parts after `change` of the whole text, cut again at line ends; `None` when it changed nothing.
-fn recut(v: &View, change: impl FnOnce(&str) -> String) -> Option<Vec<String>> {
+fn recut(v: &View<'_>, change: impl FnOnce(&str) -> String) -> Option<Vec<String>> {
     let whole = v.join();
     let changed = change(&whole);
     (changed != whole).then(|| crate::item_editor::split_parts(&changed))
 }
 
 /// The whole text after a tool.
-pub fn transform(v: &View, tool: Transform) -> Option<Vec<String>> {
+pub fn transform(v: &View<'_>, tool: Transform) -> Option<Vec<String>> {
     recut(v, |t| tool.apply(t))
 }
 
 /// The whole text after Replace all.
-pub fn replace_all(v: &View, needle: &str, with: &str, match_case: bool) -> Option<Vec<String>> {
+pub fn replace_all(
+    v: &View<'_>,
+    needle: &str,
+    with: &str,
+    match_case: bool,
+) -> Option<Vec<String>> {
     recut(v, |t| {
         text_tools::replace_all(t, needle, with, match_case).0
     })

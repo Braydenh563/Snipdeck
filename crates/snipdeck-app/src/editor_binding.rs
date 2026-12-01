@@ -642,7 +642,7 @@ fn wire_text_tools(w: &ui::ItemEditor) {
         text_tools::line_numbers_from(text.as_str(), usize::try_from(first).unwrap_or(1)).into()
     });
     // The whole text as it was before the last tool, as parts and the one shown, for Undo.
-    let backup: Rc<RefCell<Option<(Vec<String>, usize)>>> = Rc::new(RefCell::new(None));
+    let backup: Backup = Rc::new(RefCell::new(None));
     let weak = w.as_weak();
     let kept = Rc::clone(&backup);
     w.on_transform_requested(move |i| {
@@ -699,6 +699,9 @@ fn wire_text_tools(w: &ui::ItemEditor) {
         }
     });
 }
+
+/// The text before the last tool, as parts and the one shown.
+type Backup = Rc<RefCell<Option<(Vec<String>, usize)>>>;
 
 /// The parts of the whole text as the field has them now (the part shown merged back, cut again if a paste grew it),
 /// and the one shown.
