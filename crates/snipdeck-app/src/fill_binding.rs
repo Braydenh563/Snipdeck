@@ -158,7 +158,10 @@ where
             return;
         };
         // While open the form only grows, so Paste does not jump as error rows clear (blind test 2, H4).
-        let size = (FILL_WIDTH, window.get_content_height().max(self.size.get().1));
+        let size = (
+            FILL_WIDTH,
+            window.get_content_height().max(self.size.get().1),
+        );
         if !self.shell.is_open() || size == self.size.get() {
             return;
         }

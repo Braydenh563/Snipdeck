@@ -908,10 +908,11 @@ fn an_older_library_loses_its_previous_record_and_still_opens() {
     }
     {
         let conn = raw(&dir);
-        // Put the file back to what version 9 had: the columns and indexes of versions 12 to 16
+        // Put the file back to what version 9 had: the columns and indexes of versions 12 to 17
         // go, so that opening runs the whole of version 10 onward again.
         conn.execute_batch(
             "UPDATE key_ring SET previous = record;
+             DROP TABLE list_kept_items;
              DROP INDEX item_groups_by_parent;
              ALTER TABLE item_groups DROP COLUMN parent;
              DROP INDEX tags_by_parent;

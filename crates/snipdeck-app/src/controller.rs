@@ -13,7 +13,6 @@ use snipdeck_platform::{
     system_look::SystemLook,
     tray::TrayEvent,
 };
-use snipdeck_store::Trashable;
 
 mod archive_ctl;
 mod colour_ctl;
@@ -213,17 +212,6 @@ struct Undo {
     /// The list that save made (the first colour saved makes "Colours"): Undo trashes it too, so
     /// no empty list is left behind.
     list: Option<ListId>,
-    /// The toast reports an Undo of an add (the items are in the Trash now): its button is
-    /// "Delete forever", which removes them for good (a secret pasted by mistake must not stay
-    /// on disk for 30 days).
-    purge: Vec<Trashable>,
-}
-
-impl Undo {
-    /// An Undo that takes something back (as opposed to the "Delete forever" offer).
-    fn takes_back(&self) -> bool {
-        self.purge.is_empty()
-    }
 }
 
 struct ActiveToast {
@@ -353,6 +341,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     group_move: Vec<snipdeck_store::GroupRun>,
     /// What the Main window's "Nest under…" chooser offers while it is open.
     nest: Option<group_ctl::NestChooser>,
+    /// What the Main window's "Move to board…" chooser offers while it is open: the list and the boards it can go to.
+    list_board: Option<(snipdeck_core::ListId, Vec<snipdeck_core::BoardId>)>,
     /// List and board editors closed with the window that opened them: what was typed in each,
     /// for the next time it opens (this app session only).
     parked_editors: Vec<(main_ctl::EditorTarget, crate::main_window::EditorView)>,
@@ -669,6 +659,7 @@ where
             editor_seq: 0,
             group_move: Vec::new(),
             nest: None,
+            list_board: None,
             parked_editors: Vec::new(),
             boards_manager: false,
             lists_manager: false,
@@ -934,18 +925,11 @@ where
             kind: t.toast.kind,
             message: t.toast.message.clone(),
             phase: t.phase,
-            undo: self
-                .undo
-                .as_ref()
-                .is_some_and(|u| u.seq == t.seq && u.takes_back()),
+            undo: self.undo.as_ref().is_some_and(|u| u.seq == t.seq),
             edit: self
                 .undo
                 .as_ref()
                 .is_some_and(|u| u.seq == t.seq && u.adds.is_some()),
-            purge: self
-                .undo
-                .as_ref()
-                .is_some_and(|u| u.seq == t.seq && !u.takes_back()),
             open_log: t.toast.message == ToastMessage::CrashedLastTime,
         })
     }

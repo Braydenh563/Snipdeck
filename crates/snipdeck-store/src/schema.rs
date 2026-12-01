@@ -302,6 +302,20 @@ ALTER TABLE item_groups ADD COLUMN parent BLOB CHECK (parent IS NULL OR parent <
 CREATE INDEX item_groups_by_parent ON item_groups(parent);
 ";
 
+/// Version 17: where the items of a deleted list went. Deleting a list can hand its items to
+/// another list of the board; the record (one row per item, `position` in the list's order)
+/// lets a restore from the Trash bring back the ones still there. A list trashed earlier has
+/// no rows and restores as it always did.
+pub(crate) const V17: &str = r"
+CREATE TABLE list_kept_items (
+    list_id  BLOB    NOT NULL REFERENCES lists (id) ON DELETE CASCADE,
+    item_id  BLOB    NOT NULL REFERENCES items (id) ON DELETE CASCADE,
+    kept_in  BLOB    NOT NULL CHECK (length(kept_in) = 16),
+    position INTEGER NOT NULL,
+    PRIMARY KEY (list_id, item_id)
+) STRICT, WITHOUT ROWID;
+";
+
 #[cfg(test)]
 mod tests {
     use rusqlite::{Connection, params};

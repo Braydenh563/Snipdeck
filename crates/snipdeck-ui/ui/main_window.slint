@@ -347,6 +347,9 @@ export component MainWindow inherits Window {
     in property <bool> board-menu-open: false;
     in property <[MenuEntry]> board-menu-entries;
     in property <[ChoiceEntry]> lists;
+    // For each sidebar list: the name of the list that keeps its items when it is deleted without them ("" when it is the
+    // board's only list, so a new one takes them).
+    in property <[string]> list-kept-by;
     // The Move to list chooser: the open board's lists, then the other boards' (named with their board).
     in property <[ChoiceEntry]> move-choices;
     in property <[ChoiceEntry]> tags;
@@ -1001,6 +1004,7 @@ export component MainWindow inherits Window {
 
     property <[MenuEntry]> nav-entries: root.nav-section(root.nav-menu-flat) == MainSection.list ? [
         { text: @tr("Edit list…"), icon: Icons.pencil-simple },
+        { text: @tr("Move to board…"), icon: Icons.folder },
         { text: @tr("Export as text"), icon: Icons.copy },
         { text: @tr("Delete list"), icon: Icons.trash, destructive: true },
     ] : root.nav-section(root.nav-menu-flat) == MainSection.tag ? [
@@ -1019,6 +1023,8 @@ export component MainWindow inherits Window {
             if (i == 0) {
                 root.list-edit-requested(index);
             } else if (i == 1) {
+                root.open-list-board(index, root.nav-menu-x, root.nav-menu-y);
+            } else if (i == 2) {
                 root.list-export-requested(index);
             } else if (root.lists[index].count == 0) {
                 // An empty list has nothing to keep or delete: it goes at once, with Undo.
@@ -1051,7 +1057,7 @@ export component MainWindow inherits Window {
         : root.confirm-kind == 3 ? @tr("Empty the Trash?")
         : root.confirm-kind == 5 ? @tr("Clear Recent?")
         : @tr("Delete for good?");
-    property <string> confirm-body: root.confirm-kind == 1 ? (root.list-delete-items ? @tr("Its items go to the Trash with it. You can undo it.") : @tr("Its items move to another list on this board. You can undo it."))
+    property <string> confirm-body: root.confirm-kind == 1 ? (root.list-delete-items ? @tr("Its items go to the Trash with it. You can undo it.") : (root.list-kept-by[root.confirm-target] != "" ? @tr("Its items move to {} on this board. You can undo it.", root.list-kept-by[root.confirm-target]) : @tr("Its items move to a new list on this board. You can undo it.")))
         : root.confirm-kind == 2 ? DialogTexts.tag-delete-body(root.tags[root.confirm-target].count)
         : root.confirm-kind == 3 ? @tr("Everything in the Trash is deleted for good. This can't be undone.")
         : root.confirm-kind == 5 ? @tr("The {n} entry in Recent is removed. This can't be undone." | "All {n} entries in Recent are removed. This can't be undone." % root.count-recent)
@@ -1121,6 +1127,28 @@ export component MainWindow inherits Window {
     callback group-nest-chosen(int);
     callback group-nest-dismissed();
     property <bool> chooser-nest: false;
+    // "Move to board…" (the list menu, or the palette): the host lists the boards sidebar list `index` can go to
+    // (`list-board-choices`), the chooser picks one (`list-board-chosen`) or closes (`list-board-dismissed`).
+    in property <[ChoiceEntry]> list-board-choices;
+    callback list-board-requested(int);
+    callback list-board-chosen(int);
+    callback list-board-dismissed();
+    property <bool> chooser-list-board: false;
+    public function open-list-board(index: int, x: length, y: length) {
+        if (index >= 0 && index < root.lists.length) {
+            root.list-board-requested(index);
+            root.chooser-filter = false;
+            root.chooser-tags = false;
+            root.chooser-paste = false;
+            root.chooser-colour = false;
+            root.chooser-nest = false;
+            root.chooser-list-board = true;
+            root.chooser-x = max(0px, min(x, root.width - root.chooser-w));
+            root.chooser-y = y;
+            root.chooser-h = 0px;
+            root.chooser-open = true;
+        }
+    }
     public function open-group-nest(row: int) {
         if (row >= 0 && row < root.rows.length && root.rows[row].is-header) {
             root.group-nest-requested(row);
@@ -1128,6 +1156,7 @@ export component MainWindow inherits Window {
             root.chooser-tags = false;
             root.chooser-paste = false;
             root.chooser-colour = false;
+            root.chooser-list-board = false;
             root.chooser-nest = true;
             root.chooser-x = min(max(root.item-menu-x, root.sidebar-w), max(root.sidebar-w, root.width - 240px));
             root.chooser-y = root.item-menu-y;
@@ -1149,6 +1178,7 @@ export component MainWindow inherits Window {
 
     function open-chooser(tags: bool, paste: bool, index: int) {
         root.chooser-nest = false;
+        root.chooser-list-board = false;
         root.chooser-filter = false;
         root.chooser-tags = tags;
         root.chooser-paste = paste;
@@ -1263,7 +1293,11 @@ export component MainWindow inherits Window {
         if (root.chooser-open && root.chooser-nest) {
             root.group-nest-dismissed();
         }
+        if (root.chooser-open && root.chooser-list-board) {
+            root.list-board-dismissed();
+        }
         root.chooser-nest = false;
+        root.chooser-list-board = false;
         root.chooser-open = false;
         root.chooser-filter = false;
         root.restore-focus();
@@ -3791,15 +3825,20 @@ export component MainWindow inherits Window {
         new-field-label: @tr("Name for the new tag");
         new-error: root.tag-new-error;
         new-submitted(name) => { root.tag-new-requested(name); }
-        entries: root.chooser-nest ? root.nest-choices : root.chooser-paste ? (root.chooser-colour ? root.colour-choices : root.paste-choices) : root.chooser-filter ? root.filter-tag-choices : root.chooser-tags ? root.tag-choices : root.move-choices;
-        label: root.chooser-nest ? MenuTexts.group-nest() : root.chooser-paste ? MenuTexts.item-paste-as() : root.chooser-filter ? @tr("Filter by tags") : root.chooser-tags ? @tr("Tags") : @tr("Move to list");
-        empty-text: root.chooser-nest ? @tr("No other group to nest under") : root.chooser-tags ? @tr("No tags yet") : @tr("No lists yet");
+        entries: root.chooser-list-board ? root.list-board-choices : root.chooser-nest ? root.nest-choices : root.chooser-paste ? (root.chooser-colour ? root.colour-choices : root.paste-choices) : root.chooser-filter ? root.filter-tag-choices : root.chooser-tags ? root.tag-choices : root.move-choices;
+        label: root.chooser-list-board ? @tr("Move to board") : root.chooser-nest ? MenuTexts.group-nest() : root.chooser-paste ? MenuTexts.item-paste-as() : root.chooser-filter ? @tr("Filter by tags") : root.chooser-tags ? @tr("Tags") : @tr("Move to list");
+        empty-text: root.chooser-list-board ? @tr("No other board") : root.chooser-nest ? @tr("No other group to nest under") : root.chooser-tags ? @tr("No tags yet") : @tr("No lists yet");
         init => {
             self.current = 0;
             self.focus-chooser();
         }
         chosen(i) => {
-            if (root.chooser-nest) {
+            if (root.chooser-list-board) {
+                root.chooser-open = false;
+                root.chooser-list-board = false;
+                root.list-board-chosen(i);
+                items-scope.focus();
+            } else if (root.chooser-nest) {
                 root.chooser-open = false;
                 root.chooser-nest = false;
                 root.group-nest-chosen(i);

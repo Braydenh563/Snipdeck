@@ -481,10 +481,14 @@ export component ItemCard inherits Rectangle {
     // The pointer is on the type tile: the row's tooltip gives way to the kind's name.
     property <bool> over-tile: touch.has-hover && touch.mouse-x >= root.tile-x && touch.mouse-x < root.tile-x + root.q-tile-size
         && touch.mouse-y >= root.tile-y && touch.mouse-y < root.tile-y + root.q-tile-size;
-    property <string> tip-text: touch.has-hover && !root.pick-mode ? (root.over-tile ? root.kind-name : root.row-tip) : "";
+    // The pointer is on the number cell: the tooltip names the key ("4" on the card is Alt+4).
+    property <bool> over-number: touch.has-hover && !root.tile && root.numbered && root.number >= 1 && root.number <= 9
+        && touch.mouse-x >= 0 && touch.mouse-x < root.number-w;
+    property <string> tip-text: touch.has-hover && !root.pick-mode ? (root.over-tile ? root.kind-name : root.over-number ? @tr("Alt+{}", root.number) : root.row-tip) : "";
     changed tip-text => {
         root.report-tip(root.tip-text, root.absolute-position.x + (root.over-tile ? root.tile-x : 0px),
-            root.absolute-position.y + (root.over-tile ? root.tile-y : 0px), root.over-tile ? root.q-tile-size : root.width,
+            root.absolute-position.y + (root.over-tile ? root.tile-y : 0px),
+            root.over-tile ? root.q-tile-size : root.over-number ? root.number-w : root.width,
             root.over-tile ? root.q-tile-size : root.height, root.tip-text != "");
     }
 

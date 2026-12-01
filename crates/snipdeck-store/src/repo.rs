@@ -329,4 +329,15 @@ pub trait TrashRepo {
 
     /// Whether `target` is still in the library, live or in the Trash (it is not once purged).
     fn is_stored(&self, target: Trashable) -> Result<bool>;
+
+    /// Records that `items` (in list order) went to list `kept_in` when list `list` was deleted
+    /// without them, replacing any earlier record for `list`. A restore from the Trash reads it
+    /// with [`list_kept_items`](Self::list_kept_items) to bring them back.
+    fn keep_list_items(&mut self, list: ListId, kept_in: ListId, items: &[ItemId]) -> Result<()>;
+
+    /// What [`keep_list_items`](Self::keep_list_items) recorded for `list`: each item and the list
+    /// it was handed to, in the order recorded. Empty for a list deleted before the record
+    /// existed, or one that kept nothing apart. An item purged since is not listed; one that
+    /// moved on since still is (the caller checks where it is now).
+    fn list_kept_items(&self, list: ListId) -> Result<Vec<(ItemId, ListId)>>;
 }

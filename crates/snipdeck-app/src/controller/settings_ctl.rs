@@ -876,7 +876,7 @@ where
                 {
                     let made = after.made_since(&before);
                     if !made.is_empty() {
-                        self.record_step(Action::Restore, vec![Change::Restore(made)]);
+                        self.record_step(Action::Restore, vec![Change::Create(made)]);
                     }
                 }
                 let worked = applied.is_ok();

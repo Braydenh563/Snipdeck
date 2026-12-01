@@ -6,7 +6,7 @@ use snipdeck_core::{Item, ItemId, Name, Placement, Tag};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{GroupRepo, ItemRepo, TagRepo, TrashRepo, Trashable};
 
-use super::super::history_ctl::{item_targets, move_recorded, update_recorded};
+use super::super::history_ctl::{erase, item_targets, move_recorded, update_recorded};
 use super::super::{
     Controller, Library, Toast, ToastKind, ToastMessage, UseResult, change_failed, failed, success,
 };
@@ -193,10 +193,7 @@ where
             Ok(())
         });
         if done.is_ok() && !made.is_empty() {
-            self.record_step(
-                Action::Duplicate,
-                vec![Change::Restore(item_targets(&made))],
-            );
+            self.record_step(Action::Duplicate, vec![Change::Create(item_targets(&made))]);
         }
         if matches!(done, Err(snipdeck_store::Error::EncryptionLocked)) {
             self.request_unlock();
@@ -250,19 +247,55 @@ where
     /// Brings `targets` back from the Trash, as a step Undo can put back.
     pub(super) fn restore(&mut self, targets: &[Key]) {
         let entries: Vec<Trashable> = targets.iter().filter_map(|k| k.trashable()).collect();
+        // A restored list takes back the items its delete handed to another list, the ones still
+        // there: what is left of each list's record is (back, total).
+        let mut changes = Vec::new();
+        let mut kept: Vec<(usize, usize)> = Vec::new();
         let done = self.store.atomically(|b| {
             for entry in &entries {
                 b.restore_reporting(*entry)?;
+                if let Trashable::List(list) = entry {
+                    let record = b.list_kept_items(*list)?;
+                    let mut back = 0;
+                    for (item, kept_in) in &record {
+                        if b.item(*item).is_ok_and(|i| i.list_id == *kept_in) {
+                            move_recorded(b, *item, *list, Placement::Last, &mut changes)?;
+                            back += 1;
+                        }
+                    }
+                    kept.push((back, record.len()));
+                    // Spent: a later delete writes its own, never this one again.
+                    b.keep_list_items(*list, *list, &[])?;
+                }
             }
             Ok(())
         });
         if done.is_ok() {
             let count = entries.len();
-            let step = self.record_step(Action::Restore, vec![Change::Restore(entries)]);
+            // One list back: say how many of its items came with it, or (a list deleted before
+            // that was recorded) where they stayed.
+            let message = match (entries.as_slice(), kept.as_slice()) {
+                ([Trashable::List(id)], recorded) => self.store.list(*id).ok().map(|list| {
+                    let name = list.name.as_str().to_owned();
+                    if let Some(&(back, total)) = recorded.first().filter(|(_, total)| *total > 0) {
+                        return ToastMessage::ListRestoredItems { name, back, total };
+                    }
+                    let kept_by = self
+                        .history
+                        .list_kept_by(*id)
+                        .and_then(|k| self.store.list(k).ok())
+                        .map(|k| k.name.as_str().to_owned());
+                    ToastMessage::ListRestored { name, kept_by }
+                }),
+                _ => None,
+            }
+            .unwrap_or(ToastMessage::Restored { count });
+            changes.insert(0, Change::Restore(entries));
+            let step = self.record_step(Action::Restore, changes);
             self.show_undo_toast(
                 Toast {
                     kind: ToastKind::Success,
-                    message: ToastMessage::Restored { count },
+                    message,
                 },
                 step,
             );
@@ -820,9 +853,11 @@ where
         } else if let Some(id) = undo.adds {
             let now = self.clock.now();
             let made = undo.list;
+            // A new item is removed outright, not left in the Trash (a secret pasted by mistake
+            // must not stay on disk for 30 days); the history forgets the step that made it.
             let done = self.store.atomically(|b| {
-                b.trash(Trashable::Item(id), now)?;
-                made.map_or(Ok(()), |list| b.trash(Trashable::List(list), now))
+                erase(b, Trashable::Item(id), now)?;
+                made.map_or(Ok(()), |list| erase(b, Trashable::List(list), now))
             });
             if let Some(list) = made {
                 let gone = list.to_string();
@@ -835,21 +870,12 @@ where
                 self.show_toast(failed());
                 self.refresh_logged("a failed undo");
             } else {
-                // The item is in the Trash for 30 days: the toast offers to remove it for good.
+                self.prune_history();
                 self.show_toast(Toast {
                     kind: ToastKind::Success,
                     message: ToastMessage::Undone {
                         action: Action::Add,
                     },
-                });
-                let mut purge = vec![Trashable::Item(id)];
-                purge.extend(made.map(Trashable::List));
-                self.undo = Some(super::super::Undo {
-                    seq: self.toast_seq,
-                    step: None,
-                    adds: None,
-                    list: None,
-                    purge,
                 });
                 self.library_changed();
             }

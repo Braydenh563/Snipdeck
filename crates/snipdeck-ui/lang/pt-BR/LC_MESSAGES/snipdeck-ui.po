@@ -46,8 +46,8 @@ msgstr "225 %"
 msgid "A PNG picture. Snipdeck keeps its own copy."
 msgstr "Uma imagem PNG. O Snipdeck guarda a própria cópia."
 
-msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A pinned Panel stays, and a docked one tucks back into its tab after a paste."
-msgstr "Um Painel exibido por um atalho ou pela bandeja é ocultado depois de colar ou copiar. Um Painel fixado permanece, e um acoplado se recolhe de volta à sua aba depois de colar."
+msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
+msgstr "Um Painel exibido por um atalho ou pela bandeja é ocultado depois de colar ou copiar. Um Painel mantido aberto permanece, e um acoplado se recolhe de volta à sua aba depois de colar."
 
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Um quadro é um conjunto de listas, uma para cada parte do seu trabalho. Uma lista guarda seus trechos."
@@ -321,6 +321,9 @@ msgstr "Outro quadro já tem este nome."
 
 msgid "Another item already uses this trigger."
 msgstr "Outro trecho já usa este gatilho."
+
+msgid "Another list on this board already has this name."
+msgstr "Outra lista deste quadro já tem este nome."
 
 msgid "Another program already uses {}."
 msgstr "Outro programa já usa {}."
@@ -1104,9 +1107,6 @@ msgstr "Excluir definitivamente?"
 msgid "Delete for good…"
 msgstr "Excluir definitivamente…"
 
-msgid "Delete forever"
-msgstr "Excluir definitivamente"
-
 msgid "Delete group"
 msgstr "Excluir grupo"
 
@@ -1788,14 +1788,17 @@ msgstr "Os trechos que você colar aparecerão aqui."
 msgid "Its items go to the Trash with it. You can undo it."
 msgstr "Os trechos vão para a Lixeira com ela. Você pode desfazer."
 
+msgid "Its items move to a new list on this board. You can undo it."
+msgstr "Os trechos passam para uma lista nova deste quadro. Você pode desfazer."
+
 msgid "Its items move to a new list. You can undo it."
 msgstr "Os trechos passam para uma lista nova. Você pode desfazer."
 
-msgid "Its items move to another list on this board. You can undo it."
-msgstr "Os trechos passam para outra lista deste quadro. Você pode desfazer."
-
 msgid "Its items move to the list below. You can undo it."
 msgstr "Os trechos passam para a lista abaixo. Você pode desfazer."
+
+msgid "Its items move to {} on this board. You can undo it."
+msgstr "Os trechos passam para {} neste quadro. Você pode desfazer."
 
 msgid "Its lists and items move to the board below. You can undo it."
 msgstr "Suas listas e trechos passam para o quadro abaixo. Você pode desfazer."
@@ -2177,6 +2180,9 @@ msgstr "Mover seus trechos para"
 msgid "Move its lists to"
 msgstr "Mover suas listas para"
 
+msgid "Move list to board…"
+msgstr "Mover lista para um quadro…"
+
 msgid "Move list {} down"
 msgstr "Mover a lista {} para baixo"
 
@@ -2218,6 +2224,12 @@ msgstr "Navegar pelos resultados"
 
 msgid "Move to Trash"
 msgstr "Mover para a lixeira"
+
+msgid "Move to board"
+msgstr "Mover para o quadro"
+
+msgid "Move to board…"
+msgstr "Mover para o quadro…"
 
 msgid "Move to list"
 msgstr "Mover para a lista"
@@ -2405,6 +2417,9 @@ msgstr "Nenhuma correspondência em todos os quadros"
 
 msgid "No messages yet."
 msgstr "Ainda não há mensagens."
+
+msgid "No other board"
+msgstr "Nenhum outro quadro"
 
 msgid "No other group to nest under"
 msgstr "Nenhum outro grupo para aninhar"
@@ -3262,6 +3277,22 @@ msgstr "Restaurar o trecho selecionado"
 
 msgid "Restore the backup of {}"
 msgstr "Restaurar o backup de {}"
+
+msgid "Restored list “{}”"
+msgstr "Lista “{}” restaurada"
+
+msgid "Restored list “{}” with its {} item"
+msgid_plural "Restored list “{}” with its {} items"
+msgstr[0] "Lista “{}” restaurada, com seu {} trecho"
+msgstr[1] "Lista “{}” restaurada, com seus {} trechos"
+
+msgid "Restored list “{}” with {} of {} item; {} had moved"
+msgid_plural "Restored list “{}” with {} of {} items; {} had moved"
+msgstr[0] "Lista “{}” restaurada, com {} de {} trecho; {} tinha sido movido"
+msgstr[1] "Lista “{}” restaurada, com {} de {} trechos; {} tinham sido movidos"
+
+msgid "Restored list “{}”; its items stayed in “{}”"
+msgstr "Lista “{}” restaurada; os trechos dela ficaram em “{}”"
 
 msgid "Restored the changes you had not saved."
 msgstr "As alterações que você não tinha salvo foram restauradas."
@@ -4593,14 +4624,14 @@ msgstr "As alterações neste trecho não foram salvas."
 msgid "Wheel"
 msgstr "Roda"
 
+msgid "When Keep Panel open is off, the Panel hides as soon as you switch to another app. A Panel kept open stays, and a docked Panel that tucks goes to its tab instead."
+msgstr "Com “Manter o painel aberto” desativado, o painel se oculta assim que você muda para outro aplicativo. Um painel mantido aberto permanece, e um painel encaixado que se recolhe vai para sua aba."
+
 msgid "When Windows starts"
 msgstr "Quando o Windows inicia"
 
 msgid "When a space or punctuation follows"
 msgstr "Quando um espaço ou pontuação vem depois"
-
-msgid "When the pin is off, the Panel hides as soon as you switch to another app. A pinned Panel stays, and a docked Panel that tucks goes to its tab instead."
-msgstr "Com o alfinete desativado, o painel se oculta assim que você muda para outro aplicativo. Um painel fixado permanece, e um painel encaixado que se recolhe vai para sua aba."
 
 msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items."
 msgstr "Quando você digita o gatilho de um trecho em outro programa, o Snipdeck o substitui pelo texto do trecho. Para isso, o Snipdeck observa as teclas pressionadas e guarda apenas os últimos caracteres na memória, nunca no disco.\nNada é expandido em campos de senha, em programas definidos como “Nunca colar”, em programas executados como administrador, enquanto o Snipdeck está em primeiro plano nem em trechos sensíveis."
@@ -5117,6 +5148,9 @@ msgstr "s"
 
 msgid "save file download copy out"
 msgstr "salvar arquivo baixar exportar"
+
+msgid "send transfer relocate other board workspace"
+msgstr "enviar transferir mover outro quadro espaço de trabalho"
 
 msgid "send transfer relocate other list"
 msgstr "enviar transferir realocar outra lista"

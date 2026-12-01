@@ -195,6 +195,47 @@ pub(crate) fn is_stored(conn: &rusqlite::Connection, target: Trashable) -> Resul
     }
 }
 
+/// [`TrashRepo::keep_list_items`](crate::TrashRepo::keep_list_items).
+pub(crate) fn keep_list_items(
+    cx: &mut Ctx<'_>,
+    list: ListId,
+    kept_in: ListId,
+    items: &[ItemId],
+) -> Result<()> {
+    let conn = cx.conn;
+    conn.execute(
+        "DELETE FROM list_kept_items WHERE list_id = ?1",
+        [id_bytes(list)],
+    )?;
+    for (position, item) in items.iter().enumerate() {
+        conn.execute(
+            "INSERT INTO list_kept_items (list_id, item_id, kept_in, position) VALUES (?1, ?2, ?3, ?4)",
+            params![
+                id_bytes(list),
+                id_bytes(*item),
+                id_bytes(kept_in),
+                i64::try_from(position).map_err(|_| Error::Corrupt("position".to_owned()))?
+            ],
+        )?;
+    }
+    Ok(())
+}
+
+/// [`TrashRepo::list_kept_items`](crate::TrashRepo::list_kept_items).
+pub(crate) fn list_kept_items(conn: &Connection, list: ListId) -> Result<Vec<(ItemId, ListId)>> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT item_id, kept_in FROM list_kept_items WHERE list_id = ?1 ORDER BY position",
+    )?;
+    let rows = stmt.query_map([id_bytes(list)], |r| {
+        Ok((r.get::<_, Vec<u8>>(0)?, r.get::<_, Vec<u8>>(1)?))
+    })?;
+    rows.map(|row| {
+        let (item, kept_in) = row?;
+        Ok((id_from::<ItemId>(&item)?, id_from::<ListId>(&kept_in)?))
+    })
+    .collect()
+}
+
 /// [`Store::restore_reporting`](crate::Store::restore_reporting).
 pub(crate) fn restore_reporting(cx: &mut Ctx<'_>, target: Trashable) -> Result<Vec<Trashable>> {
     let tx = cx.conn;
