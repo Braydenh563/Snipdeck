@@ -1200,6 +1200,16 @@ where
             let (g, weak) = (Rc::clone(&symbols), window.as_weak());
             let core = Rc::clone(&core);
             let run = move |flat: i32| {
+                if let Some(text) = g.styled_at(flat) {
+                    if let Some(w) = weak.upgrade() {
+                        g.select(&w, flat);
+                    }
+                    core.act_effects(|ctl| {
+                        let used = ctl.use_styled_text(text, mode);
+                        ctl.after_use(&used)
+                    });
+                    return;
+                }
                 let Some(id) = g.id_at(flat) else {
                     return;
                 };

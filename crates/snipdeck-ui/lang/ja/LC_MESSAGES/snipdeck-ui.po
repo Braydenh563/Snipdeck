@@ -455,6 +455,18 @@ msgstr "ボード"
 msgid "Boards and lists"
 msgstr "ボードとリスト"
 
+msgid "Bold"
+msgstr "太字"
+
+msgid "Bold fraktur"
+msgstr "フラクトゥール太字"
+
+msgid "Bold italic"
+msgstr "太字イタリック"
+
+msgid "Bold script"
+msgstr "筆記体 太字"
+
 msgid "Book"
 msgstr "本"
 
@@ -580,6 +592,9 @@ msgstr "タグを選択"
 
 msgid "Choose what to import"
 msgstr "取り込む内容を選択"
+
+msgid "Circled"
+msgstr "丸囲み"
 
 msgid "Clear"
 msgstr "クリア"
@@ -1223,6 +1238,9 @@ msgstr "ダブルクリックで使う"
 msgid "Double-click opens the Main window"
 msgstr "ダブルクリックでメインウィンドウを開く"
 
+msgid "Double-struck"
+msgstr "二重線"
+
 msgid "Drag along the edge to move. Pull away from the edge to float."
 msgstr "端に沿ってドラッグすると移動します。端から引き離すとフローティングになります。"
 
@@ -1243,6 +1261,9 @@ msgstr "スニペットを複製"
 
 msgid "Duplicated"
 msgstr "複製しました"
+
+msgid "Each style shows below; click one to paste it."
+msgstr "スタイルが下に並びます。クリックで貼り付けます。"
 
 msgid "Edit"
 msgstr "編集"
@@ -1498,6 +1519,12 @@ msgstr "形式"
 
 msgid "Formatted"
 msgstr "書式あり"
+
+msgid "Fraktur"
+msgstr "フラクトゥール"
+
+msgid "Fullwidth"
+msgstr "全角"
 
 msgid "Function keys need Ctrl, Alt or Win too."
 msgstr "ファンクションキーには Ctrl、Alt、Win も必要です。"
@@ -1762,6 +1789,9 @@ msgstr[0] "{n} 件のスニペットがあります。"
 msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
 msgstr[0] "{n} 件のスニペットから削除されます。スニペット自体は残ります。"
+
+msgid "Italic"
+msgstr "イタリック"
 
 msgid "Item actions"
 msgstr "スニペットの操作"
@@ -2123,6 +2153,9 @@ msgstr "マスターパスワードが機密スニペットを再びロックす
 
 msgid "Modified"
 msgstr "更新日"
+
+msgid "Monospace"
+msgstr "等幅"
 
 msgid "Monospace font"
 msgstr "等幅フォント"
@@ -3343,6 +3376,9 @@ msgstr "ローズ"
 msgid "Rules"
 msgstr "ルール"
 
+msgid "Sans-serif"
+msgstr "サンセリフ"
+
 msgid "Saturation and brightness"
 msgstr "彩度と明度"
 
@@ -3448,6 +3484,9 @@ msgstr "配色"
 
 msgid "Scope"
 msgstr "範囲"
+
+msgid "Script"
+msgstr "筆記体"
 
 msgid "Scroll left"
 msgstr "左へスクロール"
@@ -3686,6 +3725,9 @@ msgstr "スレート"
 msgid "Small Panel"
 msgstr "小さなパネル"
 
+msgid "Small caps"
+msgstr "スモールキャップ"
+
 msgid "Smileys & Emotion"
 msgstr "顔と感情"
 
@@ -3851,6 +3893,12 @@ msgstr "強度：強い"
 msgid "Strength: weak"
 msgstr "強度：弱い"
 
+msgid "Style"
+msgstr "スタイル"
+
+msgid "Styles"
+msgstr "スタイル"
+
 msgid "Suggest items as I type"
 msgstr "入力中にスニペットを提案する"
 
@@ -3966,6 +4014,9 @@ msgstr "文字の変換"
 
 msgid "Text size"
 msgstr "文字サイズ"
+
+msgid "Text to restyle"
+msgstr "変換するテキスト"
 
 msgid "Text tools"
 msgstr "テキストツール"
@@ -4389,6 +4440,12 @@ msgstr "コマンドを入力"
 
 msgid "Type a trigger, get an item"
 msgstr "トリガーを入力してスニペットを挿入"
+
+msgid "Type some text above"
+msgstr "上にテキストを入力してください"
+
+msgid "Type text to restyle"
+msgstr "変換するテキストを入力"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "どのアプリでもこれを入力すると、スニペットが挿入されます。設定の「入力」でオンにしてください。"

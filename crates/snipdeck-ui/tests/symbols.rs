@@ -967,3 +967,72 @@ fn tabbing_to_a_group_button_beyond_the_strip_scrolls_it_into_view() {
         "Right arrow through the strip brings the last button into the window"
     );
 }
+
+/// The Styles tab's rows as the host builds them: one single-chip row per style (name, then the converted text).
+fn style_rows(_cols: usize) -> Vec<SymbolRow> {
+    let styled = [
+        ("Bold", "𝐇𝐞𝐥𝐥𝐨 𝐰𝐨𝐫𝐥𝐝"),
+        ("Italic", "𝐻𝑒𝑙𝑙𝑜 𝑤𝑜𝑟𝑙𝑑"),
+        ("Script", "𝐻ℯ𝓁𝓁ℴ 𝓌ℴ𝓇𝓁𝒹"),
+        ("Fraktur", "ℌ𝔢𝔩𝔩𝔬 𝔴𝔬𝔯𝔩𝔡"),
+        ("Circled", "Ⓗⓔⓛⓛⓞ ⓦⓞⓡⓛⓓ"),
+        ("Fullwidth", "Ｈｅｌｌｏ ｗｏｒｌｄ"),
+    ];
+    styled
+        .iter()
+        .enumerate()
+        .map(|(i, (name, text))| SymbolRow {
+            header: "".into(),
+            link: "".into(),
+            link_kind: -1,
+            group: -1,
+            cells: ModelRc::new(VecModel::from(vec![SymbolCell {
+                art: -1,
+                text: (*text).into(),
+                stand_in: (*name).into(),
+                label: format!("{name}: {text}").into(),
+                kind: 4,
+                wide: true,
+                flat: i32::try_from(i).unwrap(),
+            }])),
+            chips: true,
+            y: 36.0 * i as f32,
+            h: 36.0,
+        })
+        .collect()
+}
+
+#[test]
+fn styles_320_light() {
+    let s = open(320, false, 5, style_rows);
+    assert_golden("symbols-styles-320-light", &render(&s));
+}
+
+#[test]
+fn styles_320_dark() {
+    let s = open(320, true, 5, style_rows);
+    assert_golden("symbols-styles-320-dark", &render(&s));
+}
+
+/// The Styles tab has no group strip, names every row "Style: text", and Enter / Shift+Enter paste / copy the row.
+#[test]
+fn the_styles_tab_names_its_rows_and_enter_uses_them() {
+    let s = open(320, false, 5, style_rows);
+    let _ = render(&s);
+    let items = ElementQuery::from_root(&s.h.component)
+        .match_accessible_role(i_slint_backend_testing::AccessibleRole::ListItem)
+        .find_all();
+    assert!(
+        items
+            .iter()
+            .any(|i| i.accessible_label().is_some_and(|l| l == "Bold: 𝐇𝐞𝐥𝐥𝐨 𝐰𝐨𝐫𝐥𝐝")),
+        "a row is named for its style and text"
+    );
+    s.h.component.set_symbol_selected(2);
+    s.h.component.set_symbol_selected_row(2);
+    enter_grid(&s);
+    key(&s, &char::from(slint::platform::Key::DownArrow).to_string());
+    assert_eq!(s.moves.borrow().last().copied(), Some(3));
+    key(&s, &char::from(slint::platform::Key::Return).to_string());
+    assert_eq!(s.used.borrow().last().copied(), Some((2, false)));
+}

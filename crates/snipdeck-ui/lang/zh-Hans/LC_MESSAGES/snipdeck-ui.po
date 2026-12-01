@@ -455,6 +455,18 @@ msgstr "看板"
 msgid "Boards and lists"
 msgstr "看板和列表"
 
+msgid "Bold"
+msgstr "粗体"
+
+msgid "Bold fraktur"
+msgstr "粗体哥特体"
+
+msgid "Bold italic"
+msgstr "粗斜体"
+
+msgid "Bold script"
+msgstr "粗体手写体"
+
 msgid "Book"
 msgstr "书"
 
@@ -580,6 +592,9 @@ msgstr "选择标签"
 
 msgid "Choose what to import"
 msgstr "选择要导入的内容"
+
+msgid "Circled"
+msgstr "圆圈"
 
 msgid "Clear"
 msgstr "清除"
@@ -1223,6 +1238,9 @@ msgstr "双击使用"
 msgid "Double-click opens the Main window"
 msgstr "双击打开主窗口"
 
+msgid "Double-struck"
+msgstr "双线"
+
 msgid "Drag along the edge to move. Pull away from the edge to float."
 msgstr "沿边缘拖动可移动。拖离边缘可变为浮动。"
 
@@ -1243,6 +1261,9 @@ msgstr "为该片段创建副本"
 
 msgid "Duplicated"
 msgstr "已复制"
+
+msgid "Each style shows below; click one to paste it."
+msgstr "各样式显示在下方，点击即可粘贴。"
 
 msgid "Edit"
 msgstr "编辑"
@@ -1498,6 +1519,12 @@ msgstr "格式"
 
 msgid "Formatted"
 msgstr "带格式"
+
+msgid "Fraktur"
+msgstr "哥特体"
+
+msgid "Fullwidth"
+msgstr "全角"
 
 msgid "Function keys need Ctrl, Alt or Win too."
 msgstr "功能键还需要配合 Ctrl、Alt 或 Win。"
@@ -1762,6 +1789,9 @@ msgstr[0] "它有 {n} 个片段。"
 msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
 msgstr[0] "将从 {n} 个片段中移除。片段本身保留。"
+
+msgid "Italic"
+msgstr "斜体"
 
 msgid "Item actions"
 msgstr "片段操作"
@@ -2123,6 +2153,9 @@ msgstr "主密码在无操作多少分钟后再次锁定你的敏感片段。"
 
 msgid "Modified"
 msgstr "修改时间"
+
+msgid "Monospace"
+msgstr "等宽"
 
 msgid "Monospace font"
 msgstr "等宽字体"
@@ -3343,6 +3376,9 @@ msgstr "玫瑰色"
 msgid "Rules"
 msgstr "规则"
 
+msgid "Sans-serif"
+msgstr "无衬线"
+
 msgid "Saturation and brightness"
 msgstr "饱和度和亮度"
 
@@ -3448,6 +3484,9 @@ msgstr "配色方案"
 
 msgid "Scope"
 msgstr "范围"
+
+msgid "Script"
+msgstr "手写体"
 
 msgid "Scroll left"
 msgstr "向左滚动"
@@ -3686,6 +3725,9 @@ msgstr "石板灰"
 msgid "Small Panel"
 msgstr "小面板"
 
+msgid "Small caps"
+msgstr "小型大写"
+
 msgid "Smileys & Emotion"
 msgstr "笑脸与情绪"
 
@@ -3851,6 +3893,12 @@ msgstr "强度：强"
 msgid "Strength: weak"
 msgstr "强度：弱"
 
+msgid "Style"
+msgstr "样式"
+
+msgid "Styles"
+msgstr "样式"
+
 msgid "Suggest items as I type"
 msgstr "输入时推荐片段"
 
@@ -3966,6 +4014,9 @@ msgstr "文本变换"
 
 msgid "Text size"
 msgstr "文字大小"
+
+msgid "Text to restyle"
+msgstr "要转换的文字"
 
 msgid "Text tools"
 msgstr "文本工具"
@@ -4389,6 +4440,12 @@ msgstr "输入命令"
 
 msgid "Type a trigger, get an item"
 msgstr "输入触发词，得到片段"
+
+msgid "Type some text above"
+msgstr "请在上方输入文字"
+
+msgid "Type text to restyle"
+msgstr "输入要转换的文字"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "在任何应用中输入它即可插入该片段。请在“设置”的“输入”中开启。"

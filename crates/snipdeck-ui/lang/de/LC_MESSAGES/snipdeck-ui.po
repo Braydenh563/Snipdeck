@@ -456,6 +456,18 @@ msgstr "Boards"
 msgid "Boards and lists"
 msgstr "Boards und Listen"
 
+msgid "Bold"
+msgstr "Fett"
+
+msgid "Bold fraktur"
+msgstr "Fraktur fett"
+
+msgid "Bold italic"
+msgstr "Fett kursiv"
+
+msgid "Bold script"
+msgstr "Schreibschrift fett"
+
 msgid "Book"
 msgstr "Buch"
 
@@ -581,6 +593,9 @@ msgstr "Schlagwörter wählen"
 
 msgid "Choose what to import"
 msgstr "Auswählen, was importiert wird"
+
+msgid "Circled"
+msgstr "Eingekreist"
 
 msgid "Clear"
 msgstr "Leeren"
@@ -1224,6 +1239,9 @@ msgstr "Doppelklick verwendet ihn"
 msgid "Double-click opens the Main window"
 msgstr "Doppelklick öffnet das Hauptfenster"
 
+msgid "Double-struck"
+msgstr "Doppelstrich"
+
 msgid "Drag along the edge to move. Pull away from the edge to float."
 msgstr "Am Rand entlang ziehen, um es zu verschieben. Vom Rand wegziehen, um es zu lösen."
 
@@ -1244,6 +1262,9 @@ msgstr "Textbaustein duplizieren"
 
 msgid "Duplicated"
 msgstr "Dupliziert"
+
+msgid "Each style shows below; click one to paste it."
+msgstr "Jeder Stil erscheint unten; ein Klick fügt ihn ein."
 
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -1499,6 +1520,12 @@ msgstr "Formate"
 
 msgid "Formatted"
 msgstr "Formatiert"
+
+msgid "Fraktur"
+msgstr "Frakturschrift"
+
+msgid "Fullwidth"
+msgstr "Vollbreite"
 
 msgid "Function keys need Ctrl, Alt or Win too."
 msgstr "Funktionstasten brauchen ebenfalls Ctrl, Alt oder Win."
@@ -1766,6 +1793,9 @@ msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
 msgstr[0] "Es wird aus {n} Textbaustein entfernt. Der Textbaustein bleibt erhalten."
 msgstr[1] "Es wird aus {n} Textbausteinen entfernt. Die Textbausteine bleiben erhalten."
+
+msgid "Italic"
+msgstr "Kursiv"
 
 msgid "Item actions"
 msgstr "Aktionen für Textbausteine"
@@ -2128,6 +2158,9 @@ msgstr "Minuten ohne Nutzung, bis ein Master-Passwort deine vertraulichen Textba
 
 msgid "Modified"
 msgstr "Geändert"
+
+msgid "Monospace"
+msgstr "Festbreite"
 
 msgid "Monospace font"
 msgstr "Festbreitenschrift"
@@ -3355,6 +3388,9 @@ msgstr "Rosé"
 msgid "Rules"
 msgstr "Regeln"
 
+msgid "Sans-serif"
+msgstr "Serifenlos"
+
 msgid "Saturation and brightness"
 msgstr "Sättigung und Helligkeit"
 
@@ -3461,6 +3497,9 @@ msgstr "Farbschemata"
 
 msgid "Scope"
 msgstr "Bereich"
+
+msgid "Script"
+msgstr "Schreibschrift"
 
 msgid "Scroll left"
 msgstr "Nach links scrollen"
@@ -3699,6 +3738,9 @@ msgstr "Schiefergrau"
 msgid "Small Panel"
 msgstr "Kleines Panel"
 
+msgid "Small caps"
+msgstr "Kapitälchen"
+
 msgid "Smileys & Emotion"
 msgstr "Smileys & Emotionen"
 
@@ -3864,6 +3906,12 @@ msgstr "Stärke: stark"
 msgid "Strength: weak"
 msgstr "Stärke: schwach"
 
+msgid "Style"
+msgstr "Stil"
+
+msgid "Styles"
+msgstr "Stile"
+
 msgid "Suggest items as I type"
 msgstr "Textbausteine beim Tippen vorschlagen"
 
@@ -3981,6 +4029,9 @@ msgstr "Textänderungen"
 
 msgid "Text size"
 msgstr "Textgröße"
+
+msgid "Text to restyle"
+msgstr "Text zum Umwandeln"
 
 msgid "Text tools"
 msgstr "Textwerkzeuge"
@@ -4407,6 +4458,12 @@ msgstr "Befehl eingeben"
 
 msgid "Type a trigger, get an item"
 msgstr "Kürzel tippen, Textbaustein erhalten"
+
+msgid "Type some text above"
+msgstr "Oben Text eingeben"
+
+msgid "Type text to restyle"
+msgstr "Text zum Umwandeln eingeben"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "Tippe das in einer beliebigen App, um den Textbaustein einzufügen. Aktiviere es in den Einstellungen unter Tippen."

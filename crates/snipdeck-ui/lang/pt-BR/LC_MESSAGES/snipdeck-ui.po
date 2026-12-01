@@ -456,6 +456,18 @@ msgstr "Quadros"
 msgid "Boards and lists"
 msgstr "Quadros e listas"
 
+msgid "Bold"
+msgstr "Negrito"
+
+msgid "Bold fraktur"
+msgstr "Gótica negrito"
+
+msgid "Bold italic"
+msgstr "Negrito itálico"
+
+msgid "Bold script"
+msgstr "Cursiva negrito"
+
 msgid "Book"
 msgstr "Livro"
 
@@ -581,6 +593,9 @@ msgstr "Escolher etiquetas"
 
 msgid "Choose what to import"
 msgstr "Escolha o que importar"
+
+msgid "Circled"
+msgstr "Circulado"
 
 msgid "Clear"
 msgstr "Limpar"
@@ -1224,6 +1239,9 @@ msgstr "O clique duplo o usa"
 msgid "Double-click opens the Main window"
 msgstr "O clique duplo abre a janela principal"
 
+msgid "Double-struck"
+msgstr "Traço duplo"
+
 msgid "Drag along the edge to move. Pull away from the edge to float."
 msgstr "Arraste ao longo da borda para mover. Afaste da borda para deixar flutuante."
 
@@ -1244,6 +1262,9 @@ msgstr "Duplicar o trecho"
 
 msgid "Duplicated"
 msgstr "Duplicado"
+
+msgid "Each style shows below; click one to paste it."
+msgstr "Cada estilo aparece abaixo; um clique cola."
 
 msgid "Edit"
 msgstr "Editar"
@@ -1499,6 +1520,12 @@ msgstr "Formatos"
 
 msgid "Formatted"
 msgstr "Formatado"
+
+msgid "Fraktur"
+msgstr "Gótica"
+
+msgid "Fullwidth"
+msgstr "Largura total"
 
 msgid "Function keys need Ctrl, Alt or Win too."
 msgstr "As teclas de função também precisam de Ctrl, Alt ou Win."
@@ -1766,6 +1793,9 @@ msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
 msgstr[0] "É removido de {n} trecho. O trecho permanece."
 msgstr[1] "É removido de {n} trechos. Os trechos permanecem."
+
+msgid "Italic"
+msgstr "Itálico"
 
 msgid "Item actions"
 msgstr "Ações de trechos"
@@ -2128,6 +2158,9 @@ msgstr "Minutos sem uso antes de a senha mestra bloquear de novo seus trechos se
 
 msgid "Modified"
 msgstr "Modificado"
+
+msgid "Monospace"
+msgstr "Monoespaçada"
 
 msgid "Monospace font"
 msgstr "Fonte monoespaçada"
@@ -3355,6 +3388,9 @@ msgstr "Rosa"
 msgid "Rules"
 msgstr "Regras"
 
+msgid "Sans-serif"
+msgstr "Sem serifa"
+
 msgid "Saturation and brightness"
 msgstr "Saturação e brilho"
 
@@ -3461,6 +3497,9 @@ msgstr "Esquemas"
 
 msgid "Scope"
 msgstr "Escopo"
+
+msgid "Script"
+msgstr "Cursiva"
 
 msgid "Scroll left"
 msgstr "Rolar para a esquerda"
@@ -3699,6 +3738,9 @@ msgstr "Ardósia"
 msgid "Small Panel"
 msgstr "Painel pequeno"
 
+msgid "Small caps"
+msgstr "Versalete"
+
 msgid "Smileys & Emotion"
 msgstr "Carinhas e emoções"
 
@@ -3864,6 +3906,12 @@ msgstr "Força: forte"
 msgid "Strength: weak"
 msgstr "Força: fraca"
 
+msgid "Style"
+msgstr "Estilo"
+
+msgid "Styles"
+msgstr "Estilos"
+
 msgid "Suggest items as I type"
 msgstr "Sugerir trechos ao digitar"
 
@@ -3981,6 +4029,9 @@ msgstr "Alterações de texto"
 
 msgid "Text size"
 msgstr "Tamanho do texto"
+
+msgid "Text to restyle"
+msgstr "Texto a converter"
 
 msgid "Text tools"
 msgstr "Ferramentas de texto"
@@ -4407,6 +4458,12 @@ msgstr "Digite um comando"
 
 msgid "Type a trigger, get an item"
 msgstr "Digite um gatilho, receba um trecho"
+
+msgid "Type some text above"
+msgstr "Digite um texto acima"
+
+msgid "Type text to restyle"
+msgstr "Digite o texto a converter"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "Digite isto em qualquer aplicativo para inserir o trecho. Ative em Configurações, em Digitação."

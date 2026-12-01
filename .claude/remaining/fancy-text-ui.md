@@ -2,8 +2,9 @@
 
 Branch claude/fancy-text-ui, off claude/symbols-extras (#90). The mapping is done: `snipdeck_symbols::{FancyStyle, fancy}` (13 styles, 9 tests).
 
-## Done
-- Nothing in the UI yet.
+## Done (uncommitted-to-green; not yet built/gated)
+- Tab 5 Styles: symbols_panel::build_styles, binding style rows (cell kind 4), styled_at + use_styled_text, slint tab/placeholder/row, 19 strings x 6 locales, UI tests+goldens added (goldens not yet generated/viewed).
+- Blocked/next: build result, golden crops to .claude/audit/fancy-text-ui/, gate --changed, push, message hub.
 
 ## Findings (design)
 - Grid cells are catalog indices (`symbols_panel.rs` `Cell.index`, `Grid.items`), so a synthetic "Styles" kind cannot reuse the grid without a catalog change. `kind_of` (symbols_panel.rs:21) and the kind tabs (`symbols.slint` l.~236, count: 5) number tabs 0..4.

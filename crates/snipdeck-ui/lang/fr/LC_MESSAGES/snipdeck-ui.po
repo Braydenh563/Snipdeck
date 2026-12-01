@@ -456,6 +456,18 @@ msgstr "Tableaux"
 msgid "Boards and lists"
 msgstr "Tableaux et listes"
 
+msgid "Bold"
+msgstr "Gras"
+
+msgid "Bold fraktur"
+msgstr "Gothique gras"
+
+msgid "Bold italic"
+msgstr "Gras italique"
+
+msgid "Bold script"
+msgstr "Cursive gras"
+
 msgid "Book"
 msgstr "Livre"
 
@@ -581,6 +593,9 @@ msgstr "Choisir des étiquettes"
 
 msgid "Choose what to import"
 msgstr "Choisir ce qu’il faut importer"
+
+msgid "Circled"
+msgstr "Cerclé"
 
 msgid "Clear"
 msgstr "Effacer"
@@ -1224,6 +1239,9 @@ msgstr "Le double-clic l’utilise"
 msgid "Double-click opens the Main window"
 msgstr "Le double-clic ouvre la fenêtre principale"
 
+msgid "Double-struck"
+msgstr "Double trait"
+
 msgid "Drag along the edge to move. Pull away from the edge to float."
 msgstr "Faites glisser le long du bord pour déplacer. Éloignez-le du bord pour le rendre flottant."
 
@@ -1244,6 +1262,9 @@ msgstr "Dupliquer l’extrait"
 
 msgid "Duplicated"
 msgstr "Dupliqué"
+
+msgid "Each style shows below; click one to paste it."
+msgstr "Chaque style s’affiche ci-dessous ; un clic le colle."
 
 msgid "Edit"
 msgstr "Modifier"
@@ -1499,6 +1520,12 @@ msgstr "Formats"
 
 msgid "Formatted"
 msgstr "Mis en forme"
+
+msgid "Fraktur"
+msgstr "Gothique"
+
+msgid "Fullwidth"
+msgstr "Pleine chasse"
 
 msgid "Function keys need Ctrl, Alt or Win too."
 msgstr "Les touches de fonction demandent aussi Ctrl, Alt ou Win."
@@ -1766,6 +1793,9 @@ msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
 msgstr[0] "Il est retiré de {n} extrait. L’extrait reste."
 msgstr[1] "Il est retiré de {n} extraits. Les extraits restent."
+
+msgid "Italic"
+msgstr "Italique"
 
 msgid "Item actions"
 msgstr "Actions sur les extraits"
@@ -2128,6 +2158,9 @@ msgstr "Minutes sans utilisation avant qu’un mot de passe principal reverrouil
 
 msgid "Modified"
 msgstr "Modifié"
+
+msgid "Monospace"
+msgstr "Chasse fixe"
 
 msgid "Monospace font"
 msgstr "Police à chasse fixe"
@@ -3355,6 +3388,9 @@ msgstr "Rose"
 msgid "Rules"
 msgstr "Règles"
 
+msgid "Sans-serif"
+msgstr "Sans empattement"
+
 msgid "Saturation and brightness"
 msgstr "Saturation et luminosité"
 
@@ -3461,6 +3497,9 @@ msgstr "Schémas"
 
 msgid "Scope"
 msgstr "Portée"
+
+msgid "Script"
+msgstr "Cursive"
 
 msgid "Scroll left"
 msgstr "Défiler vers la gauche"
@@ -3699,6 +3738,9 @@ msgstr "Ardoise"
 msgid "Small Panel"
 msgstr "Petit panneau"
 
+msgid "Small caps"
+msgstr "Petites capitales"
+
 msgid "Smileys & Emotion"
 msgstr "Smileys et émotions"
 
@@ -3864,6 +3906,12 @@ msgstr "Force : forte"
 msgid "Strength: weak"
 msgstr "Force : faible"
 
+msgid "Style"
+msgstr "Variante"
+
+msgid "Styles"
+msgstr "Variantes"
+
 msgid "Suggest items as I type"
 msgstr "Suggérer des extraits à la frappe"
 
@@ -3981,6 +4029,9 @@ msgstr "Changements de texte"
 
 msgid "Text size"
 msgstr "Taille du texte"
+
+msgid "Text to restyle"
+msgstr "Texte à convertir"
 
 msgid "Text tools"
 msgstr "Outils de texte"
@@ -4407,6 +4458,12 @@ msgstr "Saisissez une commande"
 
 msgid "Type a trigger, get an item"
 msgstr "Tapez un déclencheur, obtenez un extrait"
+
+msgid "Type some text above"
+msgstr "Saisissez du texte ci-dessus"
+
+msgid "Type text to restyle"
+msgstr "Saisissez le texte à convertir"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "Tapez-le dans n’importe quelle application pour insérer l’extrait. Activez-le dans les Paramètres, sous Saisie."
