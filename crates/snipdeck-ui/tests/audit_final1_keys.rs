@@ -698,7 +698,7 @@ fn settings_typing_section_walk() {
                 h.component.on_close_requested(move || f.set(true));
                 let win = h.component.window();
                 let esc = || esc_fires(win, &fired);
-                problems.extend(audit(&h, &scene, false, 140, &esc));
+                problems.extend(audit(&h, &scene, false, 150, &esc));
             }
         }
     }
