@@ -116,6 +116,12 @@ where
         self.open_list_editor(&list);
     }
 
+    /// Whether a list or board editor is open (the Main binding keeps drawing for it even
+    /// when the Main window itself is hidden).
+    pub fn main_editor_open(&self) -> bool {
+        self.editor.is_some()
+    }
+
     pub(super) fn open_list_editor(&mut self, list: &snipdeck_core::List) {
         let view = EditorView {
             seq: 0,

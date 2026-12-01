@@ -237,6 +237,41 @@ fn the_panel_list_menu_opens_the_list_editor_without_the_main_window() {
 }
 
 #[test]
+fn the_panel_edit_list_opens_the_editor_after_the_main_window_was_shown_and_hidden() {
+    // Main shown, then hidden: its sync draws nothing for a window nobody sees (blind-1 M16), but a
+    // list editor the Panel asks for is on screen and must still open.
+    on_ui_thread(|| {
+        let ctl = controller();
+        let main_ui = MainUi::new(&ctl);
+        main_ui.open().expect("open");
+        let ui = main_ui.window().expect("created");
+        assert!(ui.window().is_visible());
+        ui.window().hide().unwrap();
+        assert!(!ui.window().is_visible());
+        assert!(main_ui.list_editor().is_none());
+        let tab = ctl
+            .borrow_mut()
+            .view()
+            .tabs
+            .iter()
+            .position(|t| t.name == "Code")
+            .expect("Code tab");
+        ctl.borrow_mut().open_list_menu(tab);
+        let effects = ctl.borrow_mut().choose_list_menu(0);
+        assert_eq!(effects, [Effect::OpenListEditor]);
+        main_ui.bind().expect("bind");
+        let editor = main_ui
+            .list_editor()
+            .expect("the list editor opens although Main is hidden");
+        assert!(editor.window().is_visible());
+        assert!(
+            !ui.window().is_visible(),
+            "the Main window itself stays hidden"
+        );
+    });
+}
+
+#[test]
 fn open_snipdeck_from_the_tray_creates_the_window_once_and_shows_it_again_after_it_is_closed() {
     on_ui_thread(|| {
         let ctl = controller();
