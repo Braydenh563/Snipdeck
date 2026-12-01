@@ -2697,7 +2697,7 @@ msgstr "Apertura del panel"
 msgid "Opens"
 msgstr "Abre"
 
-msgid "Opens a search box that finds a snippet and pastes it."
+msgid "Opens a search box that finds an item and pastes it."
 msgstr "Abre un cuadro de búsqueda que encuentra un fragmento y lo pega."
 
 msgid "Opens in your browser."

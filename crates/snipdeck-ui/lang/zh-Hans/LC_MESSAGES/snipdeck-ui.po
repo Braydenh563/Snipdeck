@@ -2690,8 +2690,8 @@ msgstr "打开面板"
 msgid "Opens"
 msgstr "打开"
 
-msgid "Opens a search box that finds a snippet and pastes it."
-msgstr "打开搜索框，查找并粘贴片段。"
+msgid "Opens a search box that finds an item and pastes it."
+msgstr "打开搜索框，查找片段并粘贴。"
 
 msgid "Opens in your browser."
 msgstr "在浏览器中打开。"

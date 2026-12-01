@@ -132,7 +132,7 @@ fn the_welcome_tour_names_import_and_explains_the_shortcuts() {
     editor::onboarding(&h.component, 1);
     for part in [
         "Brings the panel up",
-        "finds a snippet and pastes it",
+        "finds an item and pastes it",
         "Saves what you copied last",
         "Pastes the next item of the paste stack",
     ] {

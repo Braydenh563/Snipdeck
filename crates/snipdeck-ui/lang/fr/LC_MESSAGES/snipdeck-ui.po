@@ -2697,7 +2697,7 @@ msgstr "Ouverture du Panneau"
 msgid "Opens"
 msgstr "Ouvre"
 
-msgid "Opens a search box that finds a snippet and pastes it."
+msgid "Opens a search box that finds an item and pastes it."
 msgstr "Ouvre une zone de recherche qui trouve un extrait et le colle."
 
 msgid "Opens in your browser."
