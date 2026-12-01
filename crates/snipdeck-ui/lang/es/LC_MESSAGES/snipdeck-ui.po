@@ -1751,10 +1751,10 @@ msgstr "Insertar {}"
 msgid "Install these triggers"
 msgstr "Instalar estos activadores"
 
-msgid "It holds {n} item"
-msgid_plural "It holds {n} items"
-msgstr[0] "Contiene {n} fragmento"
-msgstr[1] "Contiene {n} fragmentos"
+msgid "It holds {n} item."
+msgid_plural "It holds {n} items."
+msgstr[0] "Contiene {n} fragmento."
+msgstr[1] "Contiene {n} fragmentos."
 
 msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
@@ -3117,8 +3117,10 @@ msgstr "Recientes vaciado"
 msgid "Recent entry actions"
 msgstr "Acciones de entradas recientes"
 
-msgid "Recent holds {} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
-msgstr "Recientes guarda {} copias. Al apagarlo se eliminan, salvo que elijas conservarlas ocultas; las conservadas reaparecen si vuelves a activar Recientes."
+msgid "Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on."
+msgid_plural "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on."
+msgstr[0] "Recientes guarda {n} copia. Al apagarlo se elimina, salvo que elijas conservarla oculta; la copia conservada reaparece si vuelves a activar Recientes."
+msgstr[1] "Recientes guarda {n} copias. Al apagarlo se eliminan, salvo que elijas conservarlas ocultas; las conservadas reaparecen si vuelves a activar Recientes."
 
 msgid "Recent is locked"
 msgstr "Recientes está bloqueado"
@@ -4717,8 +4719,8 @@ msgstr "No se pudo abrir tu biblioteca, así que se movió aparte a {} en tu car
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "No se pudo abrir tu biblioteca, así que se movió aparte a {} en tu carpeta de datos de Snipdeck. Todavía no hay una copia desde la que restaurar."
 
-msgid "Your library lives in one folder, %LOCALAPPDATA%\\Snipdeck: snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
-msgstr "Tu biblioteca vive en una sola carpeta, %LOCALAPPDATA%\\Snipdeck: snipdeck.db (tableros, listas, fragmentos, etiquetas y la Papelera), blobs (imágenes, archivos y texto largo), settings.json, backups (las que decidas conservar) y logs."
+msgid "Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
+msgstr "Tu biblioteca vive en una sola carpeta (por defecto %LOCALAPPDATA%\\Snipdeck, o la que elijas): snipdeck.db (tableros, listas, fragmentos, etiquetas y la Papelera), blobs (imágenes, archivos y texto largo), settings.json, backups (las que decidas conservar) y logs."
 
 msgid "Your library locked after a while. The form for the sensitive template you were filling in was closed."
 msgstr "Tu biblioteca se bloqueó tras un tiempo. Se cerró el formulario de la plantilla sensible que estabas rellenando."
@@ -4975,11 +4977,6 @@ msgstr "https://example.com"
 msgid "in the item {}: {}"
 msgstr "en el fragmento {}: {}"
 
-msgid "in {n} list"
-msgid_plural "in {n} lists"
-msgstr[0] "en {n} lista"
-msgstr[1] "en {n} listas"
-
 msgid "items can be nested {} deep and used {} times in one template"
 msgstr "los fragmentos se pueden anidar hasta {} niveles y usar {} veces en una plantilla"
 
@@ -5036,11 +5033,6 @@ msgstr "ningún fragmento se titula {}"
 
 msgid "notepad.exe"
 msgstr "notepad.exe"
-
-msgid "on {n} board."
-msgid_plural "on {n} boards."
-msgstr[0] "en {n} tablero."
-msgstr[1] "en {n} tableros."
 
 msgid "one of d, w, mo, y, h, min"
 msgstr "una de d, w, mo, y, h, min"
@@ -5198,20 +5190,35 @@ msgstr "vista modo diseño lista denso filas altura espacio cambiar"
 msgid "window geometry default restore move resize cut off"
 msgstr "ventana geometría predeterminado restaurar mover tamaño cortado"
 
+msgid "{n} board is in use."
+msgid_plural "{n} boards are in use."
+msgstr[0] "Se usa {n} tablero."
+msgstr[1] "Se usan {n} tableros."
+
+msgid "{n} check needs a look."
+msgid_plural "{n} checks need a look."
+msgstr[0] "{n} comprobación requiere atención."
+msgstr[1] "{n} comprobaciones requieren atención."
+
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} fragmento"
 msgstr[1] "{n} fragmentos"
 
-msgid "{n} item will be added"
-msgid_plural "{n} items will be added"
-msgstr[0] "Se añadirá {n} fragmento"
-msgstr[1] "Se añadirán {n} fragmentos"
+msgid "{n} item will be added."
+msgid_plural "{n} items will be added."
+msgstr[0] "Se añadirá {n} fragmento."
+msgstr[1] "Se añadirán {n} fragmentos."
 
 msgid "{n} list"
 msgid_plural "{n} lists"
 msgstr[0] "{n} lista"
 msgstr[1] "{n} listas"
+
+msgid "{n} list is affected."
+msgid_plural "{n} lists are affected."
+msgstr[0] "Afecta a {n} lista."
+msgstr[1] "Afecta a {n} listas."
 
 msgid "{n} match"
 msgid_plural "{n} matches"
@@ -5388,9 +5395,6 @@ msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] "Se creará {} tablero nuevo"
 msgstr[1] "Se crearán {} tableros nuevos"
-
-msgid "{} of the checks need a look."
-msgstr "{} de las comprobaciones requieren atención."
 
 msgid "{} of {} characters"
 msgstr "{} de {} caracteres"

@@ -325,6 +325,12 @@ pub type Finish = Box<dyn FnOnce(ArchiveDone)>;
 pub trait Offload {
     /// Runs `job`, then calls `finish` with its outcome on the UI thread.
     fn run(&self, job: ArchiveJob, finish: Finish);
+
+    /// Whether work runs on another thread (so a caller may start slow reads without freezing
+    /// the window); false where `run` finishes before it returns.
+    fn threaded(&self) -> bool {
+        false
+    }
 }
 
 thread_local! {
@@ -367,6 +373,10 @@ fn deliver(ticket: u64, done: ArchiveDone) {
 pub struct Threads;
 
 impl Offload for Threads {
+    fn threaded(&self) -> bool {
+        true
+    }
+
     fn run(&self, job: ArchiveJob, finish: Finish) {
         let ticket = NEXT_TICKET.with(|n| {
             let mut n = n.borrow_mut();
