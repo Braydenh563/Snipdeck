@@ -68,3 +68,4 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - 19:00 #89 leftovers merged; item 2 done. #88 only waits on the owner's golden OK. Symbols-extras is in progress.
 - 19:19 #90 symbols-extras opened (db26cac, first slice: fancy-text mapping). Left: converter UI + locales, new Characters groups, kaomoji ~1000. Do not merge until complete. #88 waits on the owner's golden OK. Usage 88%. Hub context 231k: owner asked to /compact.
 - 20:04 #90 (2f25c53) CI watcher b6dqx7bwp; merge when green, then retarget #91 to the base. Leftovers worker stopped at its context ceiling. Converter UI #91 -> new worker session_01NKjURtxcYMRfcj9hS7MSHZ. #88 waits on the owner's golden OK.
+- 21:25 #90 symbols-extras merged; #91 retargeted to the base.
