@@ -230,7 +230,7 @@ function Remove-KnownPath([string]$Path) {
     }
     # A portable library lives in app\data: the app folder goes only when the data is meant to go too.
     if ((Test-PathEquals $full (Get-AppDir)) -and -not $script:AppDataMayGo -and (Test-Path -LiteralPath ([System.IO.Path]::Combine($full, 'data')))) {
-        Write-Log 'WARN' "kept $full: it holds a data folder"
+        Write-Log 'WARN' "kept ${full}: it holds a data folder"
         return 'kept'
     }
     if ($script:Opt.WhatIf) {
