@@ -74,3 +74,4 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - 23:02 UTC: owner: "please focus on finishing everything" + "begin the 3rd set of fable blind tests now". Started release-prep worker session_01NKjURs7RZX3PLp5dreZufb (claude/release-prep, Sonnet) and Fable blind 3 session_01NKjURv23wZcujP9Vsdkkwb (claude/blind3, owner-named Fable). #91 pending .pot regen.
 - 23:31 UTC: owner: "go ton 100%" -> stop line 100% weekly (was 96%). Fable blind 3 told to run testers on Fable (owner flagged Sonnet testers).
 - 23:31 UTC: owner: "actually 98" -> stop line 98% weekly.
+- 00:08 UTC: owner away (work). #91 8a27455 owner-OK'd x3, CI running (watcher). Release prep + Fable blind 3 running. Stop at 98%: workers push, disable trigger, Morning summary in docs/HANDOVER.md, PushNotification.
