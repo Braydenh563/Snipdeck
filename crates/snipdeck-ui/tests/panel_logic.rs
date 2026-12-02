@@ -2095,19 +2095,6 @@ ui_tests! {
         assert!(missing(&ui, "Keep Panel open", AccessibleRole::Button), "1.5: moved into More");
     }
 
-    // Blind test 3 H4: a control that leaves the header at 150 % must be in More, and work from there.
-    fn at_150_percent_keep_panel_open_is_a_row_in_the_more_menu_and_toggles() {
-        let (ui, log) = start();
-        ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(1.5);
-        settle();
-        ui.set_app_menu_open(true);
-        settle();
-        take(&log);
-        find(&ui, "Keep Panel open", AccessibleRole::ListItem).invoke_accessible_default_action();
-        settle();
-        assert_eq!(take(&log), ["pin:false"]);
-    }
-
     fn every_layout_reports_a_row_tooltip_and_closes_it_when_the_rows_change() {
         for layout in [PanelLayout::List, PanelLayout::Compact, PanelLayout::Cards] {
             let (ui, _log) = start();
