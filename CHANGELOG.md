@@ -132,6 +132,15 @@ first start.
   the screen** (Windows) freezes the screen so you can click any pixel; Settings can copy the picked
   colour.
 
+- **Symbols tab** in the Panel: emoji, about 1,000 kaomoji with classic text emoticons, icons, and a **Characters** kind (punctuation, arrows, maths, currency, super and subscripts, technical, box drawing, shapes, runes, accented Latin letters, Cyrillic, Braille, games, zodiac, music). Search by name, **Recently used**, `Shift`+click to copy, a **Styles** tab that restyles the text you type in 13 Unicode styles (bold, italic, script, fraktur, double-struck, monospace, circled, fullwidth, small caps and more), and a **Show Symbols tab** setting.
+- **Long text**: a text over 16 KB (up to 5 MB) opens whole and editable one part at a time (**Previous part** / **Next part**), instead of read-only.
+- **Text tools** in the item editor: find and replace (match count, **Match case**, **Replace all**, **Previous match** / **Next match**), UPPER CASE, lower case, Title Case, trim, remove repeated lines, sort lines, **Monospace font**, **Line numbers** and **Undo last change**. On a long text they work on every part.
+- **Boards and lists**: an **All boards** view, **Manage boards** and **Manage lists** (rename, recolour, icon, delete with Undo, drag to reorder), a live preview in the editors, and a **Tags** manager with colours.
+- **Template help** in the editor: a placeholder list with examples, and the template fill form shows a live preview.
+- **Click settings**: choose what a click, double-click and Alt+click do in the Panel, the Main window and Recent rows; double-click a Panel edge to reset its size.
+- **Settings**: help tooltips, per-section **Reset** links, a list of backups with delete, and **Backups to keep** beside the list. Backups carry the library id, so two libraries can share a folder.
+- A redesigned empty state with one centred set of actions, and an **All** tab in the Panel.
+
 ### Changed
 - The docked Panel's tab looks like the rest of the app: a raised strip with a thin border and rounded inner corners, and a short grip in the list's colour that grows under the mouse, instead of a full-length block of accent colour.
 - Long toasts wrap onto several lines instead of being cut off, and their icon grows with the text size; warnings

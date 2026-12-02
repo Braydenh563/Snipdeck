@@ -38,7 +38,9 @@ goes into the list you were looking at.
 | **Image** | A PNG picture. Press **Browse** and choose the file. |
 | **File** | Any file. Press **Browse** and choose it. Snipdeck keeps its own copy. |
 
-The editor shows a banner if it restored changes you had not saved. Text over 16 KB opens read-only.
+The editor shows a banner if it restored changes you had not saved. A text over 16 KB opens in full and you can edit it, one part at a time: **Previous part** and **Next part** move between parts ("Part 2 of 5"). Parts break at line ends. Tags, template chips, Save and the Text tools work on the whole text. A text over 16 KB keeps no draft. The limit is 5 MB.
+
+**Text tools.** The **Text tools** row has find and replace (match count, **Match case**, **Replace all**, **Previous match** and **Next match**), UPPER CASE, lower case, Title Case, trim, remove repeated lines and sort lines A to Z. A **Monospace font** switch (on for Code items) and **Line numbers** are there too. Each change is one step: **Undo last change** brings the text back until your next keystroke. On a long text the tools work on every part, not only the one on screen, and matches in other parts are found.
 
 **Preview.** Press **Preview** (or `Alt+P`) to see the item as the Panel and the Main list will draw it, with the colour, the
 kind and your layout. A template also shows its result with sample values (dates are today's; a field you fill in when you use
@@ -326,9 +328,11 @@ The Recent inbox keeps the text you copy in other programs, so you can find it a
 
 ## Symbols
 
-The Panel's **Symbols** tab (the smiley next to Recent) holds emoji, kaomoji and icons. Type in **Search emoji,
-kaomoji, icons** or pick **Emoji**, **Kaomoji** or **Icons** and a group. Click a symbol to paste it into the app you
-were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
+The Panel's **Symbols** tab (the smiley next to Recent) holds emoji, kaomoji, icons, characters and fancy text. Type in **Search emoji,
+kaomoji, icons, characters** or pick **Emoji**, **Kaomoji**, **Icons** or **Characters** and a group. Characters has punctuation, arrows,
+maths, currency, letters and numbers, super and subscripts, technical and box-drawing signs, shapes, runes, accented
+Latin letters, Cyrillic, Braille, games (chess, cards, dice), zodiac and music. Kaomoji has about 1,000 faces and the classic text
+emoticons. **Styles** turns your words into fancy text: type a word or line in the box (it says **Type text to restyle**) and the tab shows it in 13 styles, such as bold, italic, script, fraktur, double-struck, monospace, circled, fullwidth and small caps. Click a style to paste it; `Shift`+click copies it. These are Unicode characters, not formatting, so they paste into any app, but a screen reader or a search may not read them as normal letters. Click a symbol to paste it into the app you were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
 the tab and its `Ctrl+K` command, turn off **Show Symbols tab** in Settings.
 
 ## Help and the welcome tour
