@@ -778,6 +778,22 @@ ui_tests! {
     }
 
     // Blind test 3 M2: the kind chosen in the box was lost on "More options" (the editor opened on Text).
+    // Blind test 3 M18: once the box has several lines, Enter adds a line, so the button names Ctrl+Enter.
+    fn the_add_button_names_the_key_that_saves_in_each_mode() {
+        let (ui, _log) = start();
+        ui.set_add_list_name("Work".into());
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        type_text(ui.window(), "one line");
+        let add = find(&ui, "Add item", AccessibleRole::Button);
+        assert_eq!(add.accessible_description().as_deref(), Some("Add (Enter)"));
+        chord(ui.window(), &[Key::Shift], &key(Key::Return));
+        type_text(ui.window(), "two");
+        settle();
+        let add = find(&ui, "Add item", AccessibleRole::Button);
+        assert_eq!(add.accessible_description().as_deref(), Some("Add (Ctrl+Enter)"));
+    }
+
     fn more_options_hands_the_chosen_kind_and_sensitive_to_the_full_editor() {
         let (ui, log) = start();
         ui.set_add_list_name("Work".into());
