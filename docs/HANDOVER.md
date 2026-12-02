@@ -31,7 +31,7 @@ fancy-text converter, #92 blind test 3 report (Fable, 9 High / 20 Medium / 22 Lo
 Waiting on the owner (type OK in the worker's own session):
 - #93 release prep (README, guide, Store shots, 1.0.0 changelog): CI green; session "release prep: README shots, guide, changelog".
 - #94 blind-3 Panel fixes (H1, H3, H8, H9, M2; H4 not reproduced, needs a running app): 6 goldens moved by H9; session "blind3 fixes: Panel and toasts".
-#95 blind-3 a11y (H5 partly, H6, H7 partly): CI running on 7390c68, no goldens; merge when green.
+#95 blind-3 a11y (H5 partly, H6, H7 partly) merged.
 Left for after the reset: blind-3 Mediums and Lows, H2 (not reproduced), H5 reader focus (Slint 1.18.1 limit), blind-2
 leftovers; lists in .claude/remaining/blind3-panel.md and a11y.md on those branches. Owner-only: Windows checks,
 Store submission, Entra setup, merging PR #5 and the Release workflow.
