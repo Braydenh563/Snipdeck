@@ -23,3 +23,10 @@
 - uncommitted goldens waiting for owner OK: 11 symbols + 11 item-editor (crops sent); main-window goldens not yet checked
 - queued from hub, not started: 9 (boards: only-board delete, Clear board), 12 (home icon for start board; bundle with 9), 8 (find bar: show 2 layout crops first), 11 (board icon+colour in switcher)
 - items 0 and 10 moved to claude/startup-import-fix
+
+## Update 2
+- done+committed: items 9 + 12 (store refuses the only board; start-board home toggle; Clear board… in Main board menu and Manage boards; SPEC.md; tests in store, app, ui; fmt+clippy clean)
+- not done in 9: Panel header board menu has no Clear (Main menu and Manage boards only)
+- uncommitted goldens waiting for owner OK: 11 symbols, 11 item-editor, 3 board-manager (crop sent), plus settings-* and other golden files that changed from an editors-suite regen (not yet reviewed)
+- next: item 11 (board icon+colour in switcher), item 8 (find bar; show 2 layout crops first)
+- blocked: owner's OK on goldens before push/PR
