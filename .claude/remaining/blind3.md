@@ -53,3 +53,8 @@ Branch `claude/blind3` off `claude/compassionate-pascal-pod8ux` (731a60f). No co
 - P1-P5, P7 (Fable) reports in and copied. P6 running (slot 6, copy of P5's library).
 - blind3.md drafted without P6. Next: add P6 (task row, findings, L8/L9/L11 status, totals), final counts, hub message.
 - Verified since update 6: kind lost on More options (regression), code search not reproduced on a one-line item, L4 fixed, menus still list boxes, editor Escape = discard prompt (fine).
+
+## Update 8
+- Done: all seven Fable reports in, blind3.md complete (9 High, 20 Medium, 22 Low), PR #92 open.
+- Next: hub message, remove build worktree, retro.
+- Blocked: nothing.

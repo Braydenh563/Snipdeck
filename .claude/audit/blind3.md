@@ -57,18 +57,18 @@ something else.
 | P3 low vision | 5 | 6 | 1 | Failure: reading the message after a paste. Partials are all at 225 % text or 225 % scale |
 | P4 power user | 8 (3 "with issues") | 1 | 0 | Boards, lists, bulk, palette, undo stress, backup all pass. Partial: Settings number fields |
 | P5 office worker | 3 | 3 | 0 | Partial: 15 pastes (Panel vanished), find (untitled cards), move/reorder (accidental Undo) |
-| P6 casual returning | | | | PENDING: tester still running |
+| P6 casual returning | 4 | 3 | 0 | Partial: tabs with five lists, the Panel at 150 % text, new pin hidden behind "+2 more" |
 | P7 student | 5 | 3 | 0 | Partial: paste by search (code search), symbol search under "All", 150-line text layout |
 
 Per-task tables with action counts are at the top of each `tester-pN.md`.
 
 ## Findings
 
-Count: 9 High, 19 Medium, 19 Low (P6 pending). Old numbers (blind 2) are in the status table below.
+Count: 9 High, 20 Medium, 22 Low. Old numbers (blind 2) are in the status table below.
 
 ### High
 
-**H1. The paste toast names the previous paste; the first paste gets none.** P2, P3, P5. Verified.
+**H1. The paste toast names the previous paste; the first paste gets none.** P2, P3, P5, P6. Verified.
 Pinned Panel, sample library: click "Meeting follow-up": no toast for 7.7 s (toast area
 `[812,796 296x40]` stays page colour, mean 0.90). Click "Out of office": toast "Pasted “Meeting
 follow-up” into Mail". Alt+2 next: again the previous name. Same in high contrast
@@ -80,7 +80,7 @@ Fix direction: show the toast for the paste that just happened (the request seem
 shown on the next one); add a regression test that reads the toast text after one paste.
 
 **H2. With three or more lists the Panel's tab strip no longer shows where you are.** P1, P2, P3, P5,
-P7. Verified. About 128 px of the 320 px Panel is left for list tabs. With three lists one tab fits;
+P6, P7. Verified. About 128 px of the 320 px Panel is left for list tabs. With three lists one tab fits;
 names are cut with no ellipsis ("Addresses" reads "Add", P7: "started", "lvanced Thermod…"); the
 selected tab is not scrolled into view (P5: strip shows "es | Contact details"); after "All lists" >
 "Email replies" the cards are Email replies while the strip still reads "Customer replies" and no
@@ -98,11 +98,13 @@ paste does show a floating toast, so the two paths differ. How to get the Panel 
 Fix direction: use the floating toast of the symbol path for every paste, and say in it how to
 reopen ("Ctrl+Shift+Y opens Snipdeck again") the first few times.
 
-**H4. The Panel does not grow with text size, and "Keep Panel open" disappears.** P3. Verified at
+**H4. The Panel does not grow with text size, and "Keep Panel open" disappears.** P3, P6. Verified at
 150 %: text follows live (title label 34 to 61 px wide) but the Panel stays about 320 px; the pin
 button and the "New" label are dropped (`coord-panel-text150.png`). At 225 % text (P3): Panel
 337x500, pin absent from the toolbar and from the More menu, two emoji rows fit, the colour picker
-square shows 5 px, menus show 8 of 13 rows cut in half. Blind-2 H3, second half, not fixed.
+square shows 5 px, menus show 8 of 13 rows cut in half. P6 at 150 %: the pin is only under More > Window, the tab
+reads "ontact details", the toast (296x63) covers "Open Main window", and a scrolled menu led to
+an accidental "Quit". Blind-2 H3, second half, not fixed.
 Fix direction: scale the Panel's size with the text scale (as Settings and Main do); never drop a
 toolbar action without putting it in the More menu.
 
@@ -151,7 +153,7 @@ Fix direction: place the toast above the footer, or keep the footer clear while 
 | M3 | Settings number fields change an out-of-range number without a word: Hover delay (0 to 2000) 99999 to 99, 2001 to 1, -1 to 1; "999" to 9; five fields | P2, P4 | `p4-09-hover-delay-values.png`, `p2-12-spin.png` | Two testers | Clamp to the limit and say so |
 | M4 | Symbol search under "All" puts emoji first for maths words: "sum": mage first, ∑ is result 20 of 26; "less" has no ≤; "alpha": lion | P7 | `tester-p7.md` #4 | Verified ("sum", "less"). Blind-2 M8, not fixed | Rank exact name and Characters first |
 | M5 | First click on a card in a pinned Panel does not paste when another Snipdeck window was active; the second does | P1 | `coord-first-click-no-paste.png` | Verified here; may be X11 | Check on Windows |
-| M6 | After saving an edit the Panel list jumps to the top; renaming low cards hits the wrong ones | P5 (P7 saw it hold) | `tester-p5.md` #4 | Tester only; blind-2 M19 | Keep scroll and selection |
+| M6 | After saving an edit the Panel list jumps to the top; renaming low cards hits the wrong ones | P5 (P6 and P7 saw it hold: last card y=710 before and after) | `tester-p5.md` #4 | Tester only; blind-2 M19 | Keep scroll and selection |
 | M7 | Template editor: after each placeholder insert the pane jumps (text box y 31 to 287), so every placeholder needs a new scroll | P7 | `p7-07-editor-template.png` | Tester only | Keep the scroll position |
 | M8 | Long-text tools: "Next match" scrolls its own buttons away; no "replaced N"; Ctrl+Z does not undo a tool change; "Undo last change" is one level; Ctrl+F does nothing in the editor | P4, P7 | `p7-34-find.png` | Two testers | Pin the tool row; put tool changes on the undo stack |
 | M9 | Search for a code fragment (`sum +=`, `x > limit`) says "No matches" on a multi-line code item; quoted form finds it | P7 | `tester-p7.md` #1, #2 | Not reproduced on a one-line item (all five queries: "1 match in all boards"); multi-line not re-run | Treat punctuation as literal |
@@ -165,12 +167,13 @@ Fix direction: place the toast above the footer, or keep the footer clear while 
 | M17 | Editor shrinks on "More options" at 225 % scale: 1260x1103 to 945x855 | P3 | `tester-p3.md` #5 | Verified here; may be X11. Blind-2 H4, editor half | Check on Windows |
 | M18 | Quick box, multi-line: the Shift+Enter hint is in a truncated, unexposed placeholder; after a line break Enter adds a line while the button still says "Add (Enter)" | P2 | `p2-03-composer.png` | Hint text verified | Change the button label with the mode; expose the hint |
 | M19 | Backup restore only adds missing items and does not count the Trash, so it can create copies; two manual backups in one minute are identical rows with the same button names | P4 | `p4-12-backup-rows.png`, `p4-13-restore-preview.png` | Tester only | Say "N are in the Trash"; seconds in the label |
+| M20 | New item and Edit windows start with the cursor in the optional Title, below Content: typed text became the title and Enter answered "Add some text, or cancel." | P6, P7 | `tester-p6.md` | Tester only; blind-2 M18 | Start in Content for a new item |
 
 ### Low
 
 Tester only unless marked.
 
-- "Def…": the board name is cut in the Panel header (P1, P5; verified).
+- "Def…": the board name is cut in the Panel header (P1, P5, P6; verified).
 - Help > Tips picture shows Ctrl+Alt+V while set-up chose Ctrl+Shift+Y (P1).
 - The paste toast shows raw template text for an untitled template (P1).
 - Trash: details say "Select an item" while the footer says "1 selected"; Restore is an unlabelled
@@ -193,6 +196,11 @@ Tester only unless marked.
 - Template help example "{date+1d} → 2026-10-18" is stale; a nested placeholder error gives no
   position (P4).
 - "Already saved" text is cut mid-word; Panel and Main context menus differ (P5).
+- Delete pressed 0.3 s after clicking a card removed the previously selected card (P6, once in two
+  tries).
+- A resized Panel (480x642) is not remembered after a restart (P6; may be the driver's stop).
+- Naming: "Use" and "paste", "Add list" and "New list", two "More" buttons, "Recent" is clipboard
+  history and stays 0 after nine pastes (P6).
 - First click on "New" right after the Welcome window closed did nothing (coordinator, seen once;
   blind-2 L15).
 
@@ -231,7 +239,7 @@ Tester only unless marked.
 | M16 closed windows in the tree | Not fixed | M13 |
 | M17 selected segment not visible | Fixed | Filled; in HC the Theme row shows none checked (`coord-hc-theme-segment.png`) |
 | M18 editor opens with the cursor in Title | Unchanged | P5, P7: cursor in Title (P5 found it useful for renaming) |
-| M19 list jumps to the top after an edit | Not fixed for P5; held for P7 | M6 |
+| M19 list jumps to the top after an edit | Not fixed for P5; held for P6 and P7 | M6 |
 | M20 dark theme disabled and selected states | Fixed | Disabled Undo 3.98:1; selected row filled (`coord-dark-main.png`) |
 | L1 bars over the last row | Not seen | Scrolled sample list, coordinator |
 | L2 Symbols/Colours clipped at 225 % scale | Fixed | P3: fine at 225 % scale (not at 225 % text, H4) |
@@ -249,7 +257,8 @@ Tester only unless marked.
 | L14 move a list to another board | Fixed | P4 |
 | L15 first click shows only a tooltip | Seen once again | Low list |
 
-(Totals follow once P6 is in.)
+Of 48: fixed 21, half fixed 9, not fixed or unchanged 11, regressed 1 (L13), not re-checked or not
+seen again 6. The M9 fix caused H8.
 
 ## What worked well
 
@@ -263,7 +272,9 @@ Tester only unless marked.
 - Boards and lists: create, rename, move, delete with clear messages; restoring a list brings its
   items back (P4).
 - Long text: 300 lines paste, sort, replace-all, save and reopen fast and correct (P4, P7).
-- Search highlight sits on the matched letters in default, high contrast and 225 % (P3, P7).
+- Search highlight sits on the matched letters in default, high contrast and 225 % (P3, P6, P7).
+- Delete and recover three ways: toast Undo, "Undo delete (Ctrl+Z)", Trash > Restore, item back in
+  place and still pinned (P6). Dark theme contrast: titles 13.7:1, secondary text 6.2:1 (P6).
 - Quick add is three actions per item; links and code are typed automatically (P7).
 - Settings fits at every size and persists; theme and density apply at once (P3, P4).
 - Pins, lists and "Keep Panel open" survive a restart (P5).
