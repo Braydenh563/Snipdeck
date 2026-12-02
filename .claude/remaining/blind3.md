@@ -48,3 +48,8 @@ Branch `claude/blind3` off `claude/compassionate-pascal-pod8ux` (731a60f). No co
 ## Update 6
 - Fable P2 report copied. P7 launched (Fable). Running: P4, P5, P7. P6 after P5.
 - CONFIRMED High: paste toast is one behind in a pinned Panel. First paste: no toast for 7.7 s (toast area mean 0.90 = page colour). Second paste shows the first item's name; Alt+2 showed "Pasted “Meeting follow-up” into Mail". Default and HC. coord-toast-one-behind.png. So blind-2 H1 is only partly fixed; P3 #1 is right in effect.
+
+## Update 7
+- P1-P5, P7 (Fable) reports in and copied. P6 running (slot 6, copy of P5's library).
+- blind3.md drafted without P6. Next: add P6 (task row, findings, L8/L9/L11 status, totals), final counts, hub message.
+- Verified since update 6: kind lost on More options (regression), code search not reproduced on a one-line item, L4 fixed, menus still list boxes, editor Escape = discard prompt (fine).
