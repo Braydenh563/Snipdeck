@@ -1845,13 +1845,15 @@ fn a_main_window_the_user_opened_is_kept_when_the_list_editor_closes() {
 /// The empty deck's "Import…" is the palette's Import command, not "open Settings".
 #[test]
 fn the_empty_decks_import_queues_the_same_effect_as_the_palettes_import() {
-    use snipdeck_app::controller::SettingsAction;
-    let r = rig();
-    r.ctl.borrow_mut().take_pending();
-    r.ui.invoke_command_requested(Command::ImportLibrary.id());
-    let palette = r.ctl.borrow_mut().take_pending();
-    assert_eq!(palette, [Effect::SettingsAction(SettingsAction::Import)]);
-    r.ui.invoke_import_requested();
-    let empty_state = r.ctl.borrow_mut().take_pending();
-    assert_eq!(empty_state, palette);
+    on_ui_thread(|| {
+        use snipdeck_app::controller::SettingsAction;
+        let r = rig();
+        r.ctl.borrow_mut().take_pending();
+        r.ui.invoke_command_requested(Command::ImportLibrary.id());
+        let palette = r.ctl.borrow_mut().take_pending();
+        assert_eq!(palette, [Effect::SettingsAction(SettingsAction::Import)]);
+        r.ui.invoke_import_requested();
+        let empty_state = r.ctl.borrow_mut().take_pending();
+        assert_eq!(empty_state, palette);
+    });
 }

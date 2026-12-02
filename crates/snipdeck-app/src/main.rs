@@ -738,7 +738,8 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         controller
             .borrow_mut()
             .update_settings(|s| s.running_notice_seen = true);
-        let text = snipdeck_app::wording::running_notice_text(&window, &startup_chords.toggle_panel);
+        let text =
+            snipdeck_app::wording::running_notice_text(&window, &startup_chords.toggle_panel);
         platform::show_notice("Snipdeck", &text);
     }
     // The backup, the Trash purge (the "Days in the Trash" setting, SPEC 5.7a) and the weekly check

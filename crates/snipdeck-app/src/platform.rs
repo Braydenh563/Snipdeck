@@ -592,7 +592,9 @@ pub fn show_notice(title: &str, text: &str) {
     #[cfg(windows)]
     {
         let (title, text) = (title.to_owned(), text.to_owned());
-        std::thread::spawn(move || snipdeck_platform::windows::message_box::show_info(&title, &text));
+        std::thread::spawn(move || {
+            snipdeck_platform::windows::message_box::show_info(&title, &text)
+        });
     }
     #[cfg(not(windows))]
     let _ = (title, text);
