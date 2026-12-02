@@ -418,6 +418,18 @@ ui_tests! {
         assert!(missing(&ui, "Trigger and letter case", combo));
     }
 
+    // Item 7: the Content field's focus ring (2 px, outside a box that is 5 px under the text's own bottom) must not touch
+    // the "Text tools" row below it.
+    fn the_text_tools_row_keeps_clear_of_the_content_fields_focus_ring() {
+        let (ui, _log) = item_editor();
+        let field = find(&ui, "Content", AccessibleRole::TextInput);
+        let header = find(&ui, "Text tools", AccessibleRole::Button);
+        // The input sits 4 px (padding) + 1 px (border) inside the box; the ring is 2 px outside the box.
+        let ring_bottom = field.absolute_position().y + field.size().height + 5.0 + 2.0;
+        let gap = header.absolute_position().y - ring_bottom;
+        assert!(gap >= 4.0, "{gap} px between the focus ring and the Text tools row");
+    }
+
     fn the_text_tools_open_from_a_row_below_the_content_and_not_for_a_link_but_for_a_large_text() {
         let (ui, _log) = item_editor();
         let show = "Text tools";

@@ -1410,6 +1410,8 @@ export component ItemEditor inherits Window {
                             }
                             if root.text-kind && root.kind-index != 2: VerticalLayout {
                                 spacing: 0px;
+                                // Clear space for the Content field's focus ring (and the field's own error line).
+                                padding-top: Space.s2;
                                 tools-row := DisclosureRow {
                                     text: @tr("Text tools");
                                     summary: @tr("Find and replace, change the text, font, line numbers");
