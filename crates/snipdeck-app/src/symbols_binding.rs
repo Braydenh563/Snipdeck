@@ -44,6 +44,8 @@ struct Inner {
     top_ticks: i32,
     top_row: i32,
     lang: Option<Lang>,
+    /// The Styles tab's text for each row (empty on the other tabs).
+    styled: Vec<String>,
 }
 
 impl Glue {
@@ -73,7 +75,7 @@ impl Glue {
     pub fn kind(&self, w: &ui::PanelWindow, tab: i32, recents: &[SymbolId], lang: Lang) {
         {
             let mut s = self.inner.borrow_mut();
-            s.tab = tab.clamp(0, 4);
+            s.tab = tab.clamp(0, symbols_panel::STYLES_TAB);
             s.selected = 0;
         }
         self.rebuild(w, recents, lang);
@@ -149,6 +151,16 @@ impl Glue {
         Some(Catalog::get().symbol(index)?.id.clone())
     }
 
+    /// The styled text in row `flat` of the Styles tab; `None` on any other tab.
+    #[must_use]
+    pub fn styled_at(&self, flat: i32) -> Option<String> {
+        let s = self.inner.borrow();
+        if s.tab != symbols_panel::STYLES_TAB {
+            return None;
+        }
+        s.styled.get(usize::try_from(flat).ok()?).cloned()
+    }
+
     /// The picture of catalog entry `index` (an empty image when it has none).
     #[must_use]
     pub fn art(&self, index: i32) -> slint::Image {
@@ -174,10 +186,20 @@ impl Glue {
                 s.columns = 7;
             }
             s.lang = Some(lang);
-            s.grid =
-                symbols_panel::build(Catalog::get(), s.tab, &s.query, lang, recents, s.columns);
+            if s.tab == symbols_panel::STYLES_TAB {
+                (s.grid, s.styled) = symbols_panel::build_styles(&s.query);
+            } else {
+                s.grid =
+                    symbols_panel::build(Catalog::get(), s.tab, &s.query, lang, recents, s.columns);
+                s.styled.clear();
+            }
             s.selected = s.selected.min(s.grid.items.len().saturating_sub(1));
-            rows_of(&s.grid, &ui::SymbolTexts::get(w), lang)
+            let t = ui::SymbolTexts::get(w);
+            if s.tab == symbols_panel::STYLES_TAB {
+                style_rows(&s.grid, &s.styled, &t)
+            } else {
+                rows_of(&s.grid, &t, lang)
+            }
         };
         let query = self.inner.borrow().query.clone();
         let tab = self.inner.borrow().tab;
@@ -197,12 +219,17 @@ impl Glue {
         if w.get_symbol_query() != query.as_str() {
             w.set_symbol_query(query.as_str().into());
         }
-        w.set_symbol_empty_heading(if empty && !query.is_empty() {
+        let styles = tab == symbols_panel::STYLES_TAB;
+        w.set_symbol_empty_heading(if styles && empty {
+            t.invoke_styles_empty()
+        } else if empty && !query.is_empty() {
             t.invoke_no_match(query.as_str().into())
         } else {
             SharedString::new()
         });
-        w.set_symbol_empty_body(if empty && !query.is_empty() {
+        w.set_symbol_empty_body(if styles && empty {
+            t.invoke_styles_empty_body()
+        } else if empty && !query.is_empty() {
             t.invoke_no_match_body()
         } else {
             SharedString::new()
@@ -223,18 +250,29 @@ impl Glue {
             .and_then(|r| i32::try_from(r).ok());
         w.set_symbol_selected(i32::try_from(s.selected).unwrap_or(0));
         w.set_symbol_selected_row(row.unwrap_or(-1));
+        let t = ui::SymbolTexts::get(w);
+        let styles = s.tab == symbols_panel::STYLES_TAB;
         let name = s
             .grid
             .items
             .get(s.selected)
-            .map(|&i| label_of(i, lang))
+            .map(|&i| {
+                if styles {
+                    style_name(i, &t)
+                } else {
+                    label_of(i, lang)
+                }
+            })
             .unwrap_or_default();
         w.set_symbol_selected_name(name.into());
-        let cell = s
-            .grid
-            .items
-            .get(s.selected)
-            .and_then(|&i| cell_of(i, s.selected, false, &ui::SymbolTexts::get(w), lang));
+        let cell = if styles {
+            style_cell(s.selected, &s.styled, &t)
+        } else {
+            s.grid
+                .items
+                .get(s.selected)
+                .and_then(|&i| cell_of(i, s.selected, false, &t, lang))
+        };
         w.set_symbol_selected_cell(cell.unwrap_or(ui::SymbolCell {
             art: -1,
             text: SharedString::new(),
@@ -245,6 +283,48 @@ impl Glue {
             flat: -1,
         }));
     }
+}
+
+/// The window's rows of the Styles tab.
+fn style_rows(grid: &Grid, styled: &[String], t: &ui::SymbolTexts<'_>) -> Vec<ui::SymbolRow> {
+    grid.rows
+        .iter()
+        .map(|row| ui::SymbolRow {
+            header: SharedString::new(),
+            link: SharedString::new(),
+            link_kind: -1,
+            group: -1,
+            cells: ModelRc::new(VecModel::from(
+                row.cells
+                    .iter()
+                    .filter_map(|c| style_cell(c.flat, styled, t))
+                    .collect::<Vec<_>>(),
+            )),
+            chips: row.chips,
+            y: row.y,
+            h: row.h,
+        })
+        .collect()
+}
+
+/// The name of style `i` of `FancyStyle::ALL`, in the window's language.
+fn style_name(i: usize, t: &ui::SymbolTexts<'_>) -> String {
+    t.invoke_style_name(i32::try_from(i).unwrap_or(0)).into()
+}
+
+/// The cell of row `flat` of the Styles tab: the styled text, the style's name beside it.
+fn style_cell(flat: usize, styled: &[String], t: &ui::SymbolTexts<'_>) -> Option<ui::SymbolCell> {
+    let text = styled.get(flat)?;
+    let name = style_name(flat, t);
+    Some(ui::SymbolCell {
+        art: -1,
+        text: text.as_str().into(),
+        stand_in: name.as_str().into(),
+        label: t.invoke_style_label(name.into(), text.as_str().into()),
+        kind: 4,
+        wide: true,
+        flat: i32::try_from(flat).unwrap_or(0),
+    })
 }
 
 fn rows_of(grid: &Grid, t: &ui::SymbolTexts<'_>, lang: Lang) -> Vec<ui::SymbolRow> {
