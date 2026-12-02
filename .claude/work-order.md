@@ -76,3 +76,4 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - 23:31 UTC: owner: "actually 98" -> stop line 98% weekly.
 - 00:08 UTC: owner away (work). #91 8a27455 owner-OK'd x3, CI running (watcher). Release prep + Fable blind 3 running. Stop at 98%: workers push, disable trigger, Morning summary in docs/HANDOVER.md, PushNotification.
 - 00:14 UTC: blind3 done PR #92 (9H/20M/22L; blind-2: 21 fixed, 9 half, 11 not, 1 regressed). Fix workers: Panel/toasts session_01NKjURwcsjEjoc3HNfaf56Y (claude/blind3-panel); a11y/editor/cards session_01NKjURt5Xz2PePDSmYvsrsT (claude/blind3-a11y). Merge #92 when green.
+- 00:53 UTC: #91 merged (3d2f1269). #93 release prep open (efaa64e), worker merging base + Styles shots, then one owner screenshot review. #92 CI running.
