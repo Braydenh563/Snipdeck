@@ -10884,14 +10884,14 @@ main | scripts/promo_video.py:153
 
 ### scripts/readme_shots.py
 
-rounded | scripts/readme_shots.py:44
-shadow | scripts/readme_shots.py:56
-framed | scripts/readme_shots.py:65
-store_shot | scripts/readme_shots.py:78
-trim_settings | scripts/readme_shots.py:89
-hero | scripts/readme_shots.py:96
-save | scripts/readme_shots.py:114
-main | scripts/readme_shots.py:122
+rounded | scripts/readme_shots.py:48
+shadow | scripts/readme_shots.py:60
+framed | scripts/readme_shots.py:69
+store_shot | scripts/readme_shots.py:82
+trim_settings | scripts/readme_shots.py:93
+hero | scripts/readme_shots.py:100
+save | scripts/readme_shots.py:118
+main | scripts/readme_shots.py:126
 
 ### scripts/symbols.py
 
