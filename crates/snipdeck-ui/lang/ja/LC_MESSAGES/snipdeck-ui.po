@@ -3794,6 +3794,12 @@ msgstr "Snipdeckにはアカウントもサーバーもテレメトリもなく�
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck はすでに実行中ですが、応答しませんでした。\n\n応答がない場合は、タスク マネージャーで Snipdeck を終了してから、もう一度起動してください。管理者として実行している場合は、トレイのアイコンから閉じて、もう一度起動してください。"
 
+msgid "Snipdeck is running. Press {} or use the tray icon."
+msgstr "Snipdeck は実行中です。{} を押すか、トレイのアイコンを使ってください。"
+
+msgid "Snipdeck is running. Use the tray icon to open it."
+msgstr "Snipdeck は実行中です。トレイのアイコンから開いてください。"
+
 msgid "Snipdeck is still running. Click the tray icon to bring the Panel back."
 msgstr "Snipdeck は実行中です。トレイアイコンをクリックするとパネルが戻ります。"
 

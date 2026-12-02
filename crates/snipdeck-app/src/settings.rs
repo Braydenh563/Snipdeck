@@ -941,6 +941,8 @@ pub struct Settings {
     /// The welcome tour has been finished or skipped. Absent (false) in older files; the tour
     /// is shown on a first run only, see [`Settings::tour_due`].
     pub onboarded: bool,
+    /// The one-time "Snipdeck is running" notice of a hidden start has been shown.
+    pub running_notice_seen: bool,
     /// The item editor's "More options" (Kind, Title, Colour, Tags, Privacy) is open.
     pub editor_more_open: bool,
     /// The Panel's rows show their 1 to 9 quick-use numbers (the keys work either way).
@@ -1062,6 +1064,7 @@ impl Default for Settings {
             recent_keep_unknown_source: false,
             dock: DockSettings::default(),
             onboarded: false,
+            running_notice_seen: false,
             editor_more_open: false,
             show_numbers: true,
             show_symbols_tab: true,
@@ -1334,6 +1337,7 @@ impl Settings {
         field!(recent_keep_unknown_source);
         field!(dock);
         field!(onboarded);
+        field!(running_notice_seen);
         field!(editor_more_open);
         field!(show_numbers);
         field!(show_symbols_tab);

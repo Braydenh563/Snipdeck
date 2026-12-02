@@ -48,6 +48,18 @@ pub fn not_answering_text(window: &PanelWindow) -> String {
         .into()
 }
 
+/// The text of the one-time notice a hidden start shows, in the language selected now. `chord` is
+/// the Panel hotkey (empty when it is off).
+#[must_use]
+pub fn running_notice_text(window: &PanelWindow, chord: &str) -> String {
+    let texts = ToastTexts::get(window);
+    if chord.is_empty() {
+        texts.invoke_running_notice_no_chord().into()
+    } else {
+        texts.invoke_running_notice(chord.into()).into()
+    }
+}
+
 /// The tray menu's words in the language selected for the UI now (English until a bundled
 /// translation is selected). `window` is any window of the UI: Slint globals are reached
 /// through a component.

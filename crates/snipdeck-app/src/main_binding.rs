@@ -1409,11 +1409,10 @@ where
         window.on_detect_kind(|text| crate::binding::detect_kind_index(text.as_str()));
         window.on_is_multi_line(|text| text.contains('\n'));
         wire!(on_add_from_clipboard, |ctl| ctl.quick_capture());
-        // Imports live in Settings (its Import row), so the empty deck's "Import…" opens it over Main.
-        window.on_import_requested(|| {
-            crate::native_window::note_opener(crate::native_window::Surface::Main);
-            crate::settings_binding::request_open();
-        });
+        // The empty deck's "Import…" is the palette's Import command: Settings opens on the
+        // import file picker, then the usual preview.
+        wire!(on_import_requested, |ctl| ctl
+            .run_command(crate::commands::Command::ImportLibrary, 0));
         {
             // The X hides the window, or quits when nothing could bring it back (the setting
             // "Keep running in the tray" is off, or there is no tray icon and the Panel is down).
