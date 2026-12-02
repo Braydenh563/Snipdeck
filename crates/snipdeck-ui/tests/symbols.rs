@@ -478,8 +478,8 @@ fn a_cell_is_40_by_40() {
     );
     assert_eq!(
         x0,
-        (320 - 14 - 7 * 40) / 2,
-        "the grid is centred in the width left of the 14 px scrollbar gutter"
+        (320 - 18 - 7 * 40) / 2,
+        "the grid is centred in the width left of the 18 px scrollbar gutter (the hovered well and a step)"
     );
 }
 

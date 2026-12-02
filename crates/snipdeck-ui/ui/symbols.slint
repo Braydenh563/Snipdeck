@@ -153,7 +153,7 @@ export component SymbolsView inherits Rectangle {
     property <bool> strip-shown: root.kind != 0 && root.kind != 5 && root.query == "";
     property <bool> text-strip: root.kind != 1;
     // A strip kept clear at the right for the overlay scrollbar, so it never sits over a cell or a "Show all" link.
-    out property <length> gutter: 6px + 2 * Space.s1; // the scrollbar's widest (hover) well
+    out property <length> gutter: Space.scroll-gutter;
     out property <int> columns: max(1, floor((root.width - 2 * Space.s2 - root.gutter) / Space.cell));
     out property <length> side-pad: (root.width - root.gutter - root.columns * Space.cell) / 2;
     out property <length> scroll-y: grid.content-y;
