@@ -1875,6 +1875,23 @@ fn the_toast_names_the_paste_that_just_went_out_not_the_one_before() {
     assert_eq!(item, w.ctl.store().item(w.ids[0]).expect("item").title);
 }
 
+// Blind test 3 H3: an unpinned Panel hides after a paste, and the toast must still be up
+// (the floating toast window shows it once the Panel is gone).
+#[test]
+fn an_unpinned_paste_hides_the_panel_and_the_toast_is_still_up() {
+    let mut w = world();
+    w.ctl.update_settings(|s| s.panel_hide_after_use = true);
+    w.ctl.set_on_top(false);
+    w.ctl.on_hotkey(HotkeyAction::TogglePanel);
+    w.ctl.on_hotkey(HotkeyAction::TogglePanel);
+    assert!(w.ctl.visible());
+    let used = w.ctl.activate_row(0, UseMode::Paste);
+    assert_eq!(w.ctl.after_use(&used), [Effect::HidePanel]);
+    assert!(!w.ctl.visible());
+    let toast = w.ctl.view().toast.expect("the toast outlives the Panel");
+    assert!(matches!(toast.message, ToastMessage::Pasted { .. }));
+}
+
 #[test]
 fn a_skipped_trigger_records_its_reason_for_troubleshoot() {
     use crate::controller::SkipReason;

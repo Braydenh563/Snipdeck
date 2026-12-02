@@ -1230,6 +1230,28 @@ ui_tests! {
         assert!(tab.size().height >= 24.0);
     }
 
+    // Blind test 3 H2: with several lists the strip must show the current one, whichever way it was chosen.
+    fn the_tab_strip_scrolls_the_current_list_into_view_when_the_host_changes_it() {
+        let (ui, _log) = start();
+        let names = ["Customer replies", "Email replies", "Addresses", "Contact details", "Advanced thermodynamics"];
+        let tabs: Vec<snipdeck_ui::TabItem> = names
+            .iter()
+            .map(|n| snipdeck_ui::TabItem { text: (*n).into(), accent: fixture::TEAL_600, icon: slint::Image::default() })
+            .collect();
+        ui.set_tabs(ModelRc::new(VecModel::from(tabs)));
+        settle();
+        let bar = find(&ui, "Lists", AccessibleRole::TabList);
+        let lists = find(&ui, "All lists", AccessibleRole::Button);
+        for index in [4, 1, 3, 0] {
+            ui.set_current_tab(index);
+            settle();
+            let tab = find(&ui, names[index as usize], AccessibleRole::Tab);
+            let (p, sz) = (tab.absolute_position(), tab.size());
+            assert!(p.x >= bar.absolute_position().x - 0.5, "{index}: starts inside the bar: {p:?}");
+            assert!(p.x + sz.width <= lists.absolute_position().x + 0.5, "{index}: ends before the buttons: {p:?} {sz:?}");
+        }
+    }
+
     fn right_clicking_a_tab_asks_for_its_list_menu_and_the_tab_says_it_has_one() {
         let (ui, log) = start();
         let tab = find(&ui, "Code", AccessibleRole::Tab);
