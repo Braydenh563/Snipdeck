@@ -109,13 +109,15 @@ fn undoing_a_trash_keeps_the_trigger() {
     );
     s.restore(Trashable::List(l)).unwrap();
     assert_eq!(s.triggers().unwrap().len(), 2);
-    let board = s.boards().unwrap().last().unwrap().id;
-    s.trash(Trashable::Board(board), at(12)).unwrap();
+    let first = s.boards().unwrap().first().unwrap().id;
+    // The only board cannot be trashed: a spare stays.
+    board(&mut s, "Spare");
+    s.trash(Trashable::Board(first), at(12)).unwrap();
     assert_eq!(
         s.triggers().unwrap(),
         [] as [(snipdeck_core::Trigger, snipdeck_core::ItemId); 0]
     );
-    s.restore(Trashable::Board(board)).unwrap();
+    s.restore(Trashable::Board(first)).unwrap();
     assert_eq!(s.triggers().unwrap().len(), 2);
     // A group trashed with its items.
     let g = snipdeck_core::Group::new(l, name("G"));

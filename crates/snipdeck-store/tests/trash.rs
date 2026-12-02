@@ -26,6 +26,8 @@ use snipdeck_store::{
 fn tree() -> (Store, snipdeck_core::Board, snipdeck_core::List, Vec<Item>) {
     let mut s = store();
     let b = board(&mut s, "Work");
+    // The last board cannot be trashed, so a second one keeps the Work board deletable.
+    board(&mut s, "Spare");
     let l = list(&mut s, b.id, "Replies");
     let items = ["one", "two", "three"]
         .map(|t| item(&mut s, l.id, t, t))
@@ -137,7 +139,7 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
 fn trashing_a_board_hides_lists_and_items() {
     let (mut s, b, l, _) = tree();
     s.trash(Trashable::Board(b.id), at(5)).unwrap();
-    assert_eq!(s.boards().unwrap().len(), 0);
+    assert_eq!(s.boards().unwrap().len(), 1);
     assert!(matches!(
         s.lists(b.id),
         Err(Error::NotFound {
@@ -149,7 +151,7 @@ fn trashing_a_board_hides_lists_and_items() {
     assert_eq!(s.all_items().unwrap().len(), 0);
     assert_eq!(s.trashed().unwrap().len(), 1);
     s.restore(Trashable::Board(b.id)).unwrap();
-    assert_eq!(board_names(&s), ["Work"]);
+    assert_eq!(board_names(&s), ["Work", "Spare"]);
     assert_eq!(titles(&s, l.id).len(), 3);
 }
 
@@ -176,7 +178,7 @@ fn restoring_through_a_trashed_board_restores_the_whole_chain() {
     let (mut s, b, l, it) = tree();
     s.trash(Trashable::Board(b.id), at(20)).unwrap();
     s.restore(Trashable::Item(it[2].id)).unwrap();
-    assert_eq!(board_names(&s), ["Work"]);
+    assert_eq!(board_names(&s), ["Work", "Spare"]);
     assert_eq!(list_names(&s, b.id), ["Replies"]);
     assert_eq!(titles(&s, l.id).len(), 3);
     assert_eq!(s.trashed().unwrap().len(), 0);
@@ -188,7 +190,7 @@ fn restoring_a_list_whose_board_is_trashed_restores_the_board() {
     s.trash(Trashable::List(l.id), at(10)).unwrap();
     s.trash(Trashable::Board(b.id), at(20)).unwrap();
     s.restore(Trashable::List(l.id)).unwrap();
-    assert_eq!(board_names(&s), ["Work"]);
+    assert_eq!(board_names(&s), ["Work", "Spare"]);
     assert_eq!(list_names(&s, b.id), ["Replies"]);
 }
 
@@ -324,7 +326,7 @@ fn purging_a_list_or_board_deletes_everything_inside_and_its_index_entries() {
 
     s.trash(Trashable::Board(b.id), at(20)).unwrap();
     assert_eq!(s.purge(at(21)).unwrap(), 1);
-    assert_eq!(s.boards().unwrap().len(), 0);
+    assert_eq!(s.boards().unwrap().len(), 1);
     assert_eq!(s.trashed().unwrap().len(), 0);
     assert_healthy(&s);
 }
@@ -409,7 +411,7 @@ fn purge_entry_takes_a_trashed_list_or_board_with_everything_inside() {
 
     s.trash(Trashable::Board(b.id), at(20)).unwrap();
     s.purge_entry(Trashable::Board(b.id)).unwrap();
-    assert_eq!(s.boards().unwrap().len(), 0);
+    assert_eq!(s.boards().unwrap().len(), 1);
     assert_eq!(s.trashed().unwrap().len(), 0);
     assert_healthy(&s);
 }
@@ -593,4 +595,22 @@ fn a_deleted_lists_kept_items_are_recorded_in_order_with_the_list_that_took_them
     s.purge_entry(Trashable::List(l.id)).unwrap();
     assert_eq!(s.list_kept_items(l.id).unwrap().len(), 0);
     assert_healthy(&s);
+}
+
+#[test]
+fn the_only_live_board_cannot_be_trashed_but_one_of_two_can() {
+    let mut s = store();
+    let a = board(&mut s, "Work");
+    assert!(matches!(
+        s.trash(Trashable::Board(a.id), at(1)),
+        Err(Error::LastBoard)
+    ));
+    let b = board(&mut s, "Home");
+    s.trash(Trashable::Board(a.id), at(2)).unwrap();
+    assert!(matches!(
+        s.trash(Trashable::Board(b.id), at(3)),
+        Err(Error::LastBoard)
+    ));
+    s.restore(Trashable::Board(a.id)).unwrap();
+    s.trash(Trashable::Board(b.id), at(4)).unwrap();
 }

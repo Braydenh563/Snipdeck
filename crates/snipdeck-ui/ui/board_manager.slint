@@ -264,12 +264,15 @@ export component BoardManager inherits Window {
                             }
                             VerticalLayout {
                                 alignment: center;
+                                // The start board shows the filled house as a pressed toggle; the others offer the outline one.
                                 IconButton {
-                                    icon: Icons.star;
-                                    tooltip: board.start ? @tr("{} is the start board", board.name) : @tr("Start on {}", board.name);
+                                    icon: board.start ? Icons.house-filled : Icons.house;
+                                    tooltip: board.start ? @tr("Start board") : @tr("Make start board");
+                                    a11y-description: board.name;
                                     own-tooltip: true;
-                                    enabled: !board.start;
-                                    clicked => { root.start-requested(i); }
+                                    toggle: true;
+                                    active: board.start;
+                                    clicked => { if (!board.start) { root.start-requested(i); } }
                                 }
                             }
                             VerticalLayout {

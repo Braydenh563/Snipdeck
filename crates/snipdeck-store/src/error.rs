@@ -34,6 +34,9 @@ pub enum Error {
     /// Stored data did not form a valid core value.
     #[error(transparent)]
     Core(#[from] snipdeck_core::Error),
+    /// The only live board cannot be deleted: Snipdeck always has a board to open on.
+    #[error("the only board cannot be deleted")]
+    LastBoard,
     /// A record with this id already exists (live or in the trash).
     #[error("{entity} {id} already exists")]
     AlreadyExists {

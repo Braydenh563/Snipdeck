@@ -1544,6 +1544,30 @@ ui_tests! {
         assert_eq!(take(&log), ["delete:0:7"], "the picked list, not the first");
     }
 
+    fn the_start_board_shows_a_pressed_house_and_another_row_makes_it_the_start() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_start_requested(move |i| log.borrow_mut().push(format!("start:{i}")));
+        }
+        let start = find(&ui, "Start board", AccessibleRole::Button);
+        assert_eq!(start.accessible_checked(), Some(true), "the start row's house is pressed");
+        let others = all(&ui, "Make start board", AccessibleRole::Button);
+        assert_eq!(others.len(), 2, "the other two rows offer to take over");
+        assert!(others.iter().all(|b| b.accessible_checked() == Some(false)));
+        assert!(start.size().width >= 24.0 && start.size().height >= 24.0);
+        start.invoke_accessible_default_action();
+        settle();
+        assert!(take(&log).is_empty(), "the start board's own button does nothing");
+        others[0].invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["start:1"]);
+    }
+
     fn the_board_delete_dialog_moves_the_lists_to_the_board_picked_in_the_field() {
         let ui = BoardManager::new().expect("board manager");
         fixture::board_manager(&ui);
