@@ -518,7 +518,26 @@ fn grade(hay: &str, needle: &str, fuzzy: bool) -> Option<Quality> {
     if inside {
         return Some(Quality::Inside);
     }
-    (fuzzy && subsequence(hay, needle).is_some()).then_some(Quality::Subsequence)
+    (fuzzy && (subsequence(hay, needle).is_some() || swapped_run(hay, needle).is_some()))
+        .then_some(Quality::Subsequence)
+}
+
+/// Where `hay` holds `needle` with one adjacent pair of letters swapped (a typing slip), as a byte
+/// range of `hay`. Needs four letters: on a shorter word a swap is as likely another word.
+fn swapped_run(hay: &str, needle: &str) -> Option<std::ops::Range<usize>> {
+    let chars: Vec<char> = needle.chars().collect();
+    if chars.len() < 4 {
+        return None;
+    }
+    (0..chars.len() - 1).find_map(|n| {
+        if chars[n] == chars[n + 1] {
+            return None;
+        }
+        let mut swapped = chars.clone();
+        swapped.swap(n, n + 1);
+        let swapped: String = swapped.into_iter().collect();
+        hay.find(&swapped).map(|at| at..at + swapped.len())
+    })
 }
 
 /// The byte offsets in `hay` of `needle`'s characters, matched in order (leftmost).
@@ -552,7 +571,10 @@ pub fn find(text: &str, term: &Term, fuzzy: bool) -> Vec<Range<usize>> {
         return Vec::new();
     }
     let Some(at) = subsequence(&hay, &term.text) else {
-        return Vec::new();
+        return swapped_run(&hay, &term.text)
+            .map(|run| map[run.start]..map[run.end - 1] + 1)
+            .into_iter()
+            .collect();
     };
     let mut ranges: Vec<Range<usize>> = Vec::new();
     for byte in at {

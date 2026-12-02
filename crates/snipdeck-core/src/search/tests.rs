@@ -734,3 +734,30 @@ fn a_cloned_index_shares_its_entries_and_a_patch_copies_one() {
         3
     );
 }
+
+/// Blind test 3 M10: one swapped pair of letters still finds the item (a dropped letter already did).
+#[test]
+fn one_swapped_pair_of_letters_still_matches_but_a_short_word_does_not() {
+    let items = vec![item("Kind regards", ""), item("Meeting notes", "")];
+    let index = SearchIndex::new(&items);
+    assert_eq!(ask(&index, "regrads", 10)[0].id, items[0].id, "swap");
+    assert_eq!(
+        ask(&index, "meetng", 10)[0].id,
+        items[1].id,
+        "dropped letter"
+    );
+    assert_eq!(
+        ask(&index, "emeting", 10)[0].id,
+        items[1].id,
+        "swap at the start"
+    );
+    // Three letters: a swap is as likely a different word, so it is not offered.
+    assert!(ask(&index, "nkd", 10).is_empty());
+    let q = Query::parse("regrads");
+    assert_eq!(
+        locate("Kind regards", &q, true),
+        [5..12],
+        "the swapped run is marked"
+    );
+    assert_eq!(locate("Kind regards", &q, false), [], "fuzzy off: nothing");
+}

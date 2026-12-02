@@ -5968,10 +5968,11 @@ best | crates/snipdeck-core/src/search.rs:454
 mentions | crates/snipdeck-core/src/search.rs:483
 word_start | crates/snipdeck-core/src/search.rs:493
 grade | crates/snipdeck-core/src/search.rs:501
-subsequence | crates/snipdeck-core/src/search.rs:525
-find | crates/snipdeck-core/src/search.rs:545
-locate | crates/snipdeck-core/src/search.rs:571
-tests | crates/snipdeck-core/src/search.rs:588
+swapped_run | crates/snipdeck-core/src/search.rs:527
+subsequence | crates/snipdeck-core/src/search.rs:544
+find | crates/snipdeck-core/src/search.rs:564
+locate | crates/snipdeck-core/src/search.rs:593
+tests | crates/snipdeck-core/src/search.rs:610
 
 ### crates/snipdeck-core/src/search/query.rs
 
@@ -6051,6 +6052,7 @@ TIMED_RUNS | crates/snipdeck-core/src/search/tests.rs:600
 best | crates/snipdeck-core/src/search/tests.rs:602
 search_10k_items_stays_within_budget | crates/snipdeck-core/src/search/tests.rs:615
 a_cloned_index_shares_its_entries_and_a_patch_copies_one | crates/snipdeck-core/src/search/tests.rs:704
+one_swapped_pair_of_letters_still_matches_but_a_short_word_does_not | crates/snipdeck-core/src/search/tests.rs:740
 
 ### crates/snipdeck-core/src/sort.rs
 
@@ -11528,7 +11530,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-core/src/list.rs` (inline) | 5 |
 | `crates/snipdeck-core/src/name.rs` (inline) | 4 |
 | `crates/snipdeck-core/src/search/query.rs` (inline) | 6 |
-| `crates/snipdeck-core/src/search/tests.rs` (inline) | 29 |
+| `crates/snipdeck-core/src/search/tests.rs` (inline) | 30 |
 | `crates/snipdeck-core/src/sort.rs` (inline) | 6 |
 | `crates/snipdeck-core/src/tag.rs` (inline) | 5 |
 | `crates/snipdeck-core/src/template/calc.rs` (inline) | 4 |
