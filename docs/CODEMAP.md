@@ -876,23 +876,23 @@ open_failed | crates/snipdeck-app/src/controller/editor_ctl.rs:854
 impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/editor_ctl/open.rs:19
 item_editor_open | crates/snipdeck-app/src/controller/editor_ctl/open.rs:30
 open_new_item | crates/snipdeck-app/src/controller/editor_ctl/open.rs:36
-cursor_anchor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:59
-open_new_item_with | crates/snipdeck-app/src/controller/editor_ctl/open.rs:81
-open_new_item_secret | crates/snipdeck-app/src/controller/editor_ctl/open.rs:126
-toggle_item_sensitive | crates/snipdeck-app/src/controller/editor_ctl/open.rs:155
-open_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:172
-open_item_editor_on_new_tag | crates/snipdeck-app/src/controller/editor_ctl/open.rs:184
-picker_edit | crates/snipdeck-app/src/controller/editor_ctl/open.rs:194
-raise_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:203
-new_item_list | crates/snipdeck-app/src/controller/editor_ctl/open.rs:215
-list_choices | crates/snipdeck-app/src/controller/editor_ctl/open.rs:233
-tag_entries | crates/snipdeck-app/src/controller/editor_ctl/open.rs:248
-new_slot | crates/snipdeck-app/src/controller/editor_ctl/open.rs:265
-existing_slot | crates/snipdeck-app/src/controller/editor_ctl/open.rs:322
-attachment_of | crates/snipdeck-app/src/controller/editor_ctl/open.rs:419
-install_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:457
-restore_draft | crates/snipdeck-app/src/controller/editor_ctl/open.rs:467
-add_pending_tag | crates/snipdeck-app/src/controller/editor_ctl/open.rs:522
+cursor_anchor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:67
+open_new_item_with | crates/snipdeck-app/src/controller/editor_ctl/open.rs:89
+open_new_item_secret | crates/snipdeck-app/src/controller/editor_ctl/open.rs:134
+toggle_item_sensitive | crates/snipdeck-app/src/controller/editor_ctl/open.rs:163
+open_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:180
+open_item_editor_on_new_tag | crates/snipdeck-app/src/controller/editor_ctl/open.rs:192
+picker_edit | crates/snipdeck-app/src/controller/editor_ctl/open.rs:202
+raise_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:211
+new_item_list | crates/snipdeck-app/src/controller/editor_ctl/open.rs:223
+list_choices | crates/snipdeck-app/src/controller/editor_ctl/open.rs:241
+tag_entries | crates/snipdeck-app/src/controller/editor_ctl/open.rs:256
+new_slot | crates/snipdeck-app/src/controller/editor_ctl/open.rs:273
+existing_slot | crates/snipdeck-app/src/controller/editor_ctl/open.rs:330
+attachment_of | crates/snipdeck-app/src/controller/editor_ctl/open.rs:427
+install_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:465
+restore_draft | crates/snipdeck-app/src/controller/editor_ctl/open.rs:475
+add_pending_tag | crates/snipdeck-app/src/controller/editor_ctl/open.rs:530
 
 ### crates/snipdeck-app/src/controller/editor_ctl/save.rs
 
@@ -11372,7 +11372,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/main_groups.rs` | 28 |
 | `crates/snipdeck-app/src/controller/tests/menus_frame.rs` | 23 |
 | `crates/snipdeck-app/src/controller/tests/onboarding.rs` | 8 |
-| `crates/snipdeck-app/src/controller/tests/panel_select.rs` | 103 |
+| `crates/snipdeck-app/src/controller/tests/panel_select.rs` | 104 |
 | `crates/snipdeck-app/src/controller/tests/perf.rs` | 4 |
 | `crates/snipdeck-app/src/controller/tests/picker.rs` | 26 |
 | `crates/snipdeck-app/src/controller/tests/predictable.rs` | 8 |
