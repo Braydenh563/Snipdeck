@@ -48,15 +48,7 @@ where
         match self.new_slot(list) {
             Ok(mut slot) => {
                 slot.insert_after = self.cursor_anchor(origin);
-                // Text the caller supplied is the point of this editor: an old draft of a New
-                // item neither replaces it nor is cleared by it.
-                if text.trim().is_empty() {
-                    self.install_item_editor(slot);
-                } else {
-                    self.item_editor_seq += 1;
-                    slot.seq = self.item_editor_seq;
-                    self.item_editor = Some(slot);
-                }
+                self.install_item_editor(slot);
             }
             Err(e) => self.show_toast(open_failed(&e)),
         }
@@ -121,7 +113,15 @@ where
                 {
                     slot.problems.content = Some(p);
                 }
-                self.install_item_editor(slot);
+                // Text the caller supplied is the point of this editor: an old draft of a New
+                // item neither replaces it nor is cleared by it.
+                if text.trim().is_empty() {
+                    self.install_item_editor(slot);
+                } else {
+                    self.item_editor_seq += 1;
+                    slot.seq = self.item_editor_seq;
+                    self.item_editor = Some(slot);
+                }
             }
             Err(e) => self.show_toast(open_failed(&e)),
         }
