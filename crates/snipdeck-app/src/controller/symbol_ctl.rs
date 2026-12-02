@@ -146,6 +146,12 @@ where
         result
     }
 
+    /// A click or Enter on a row of the Styles tab: pastes or copies the styled `text` (nothing is
+    /// remembered: it is typed text, not a catalog symbol).
+    pub fn use_styled_text(&mut self, text: String, mode: UseMode) -> UseResult {
+        self.use_text(text, mode)
+    }
+
     /// Pastes `text` into the Target, or copies it (`mode` Copy, or no Target), and raises the
     /// usual toast. Shared by the Symbols and Colours tabs; remembering the use is the caller's.
     pub(super) fn use_text(&mut self, text: String, mode: UseMode) -> UseResult {

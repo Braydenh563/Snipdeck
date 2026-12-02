@@ -456,6 +456,18 @@ msgstr "Tableros"
 msgid "Boards and lists"
 msgstr "Tableros y listas"
 
+msgid "Bold"
+msgstr "Negrita"
+
+msgid "Bold fraktur"
+msgstr "Gótica negrita"
+
+msgid "Bold italic"
+msgstr "Negrita cursiva"
+
+msgid "Bold script"
+msgstr "Caligráfica negrita"
+
 msgid "Book"
 msgstr "Libro"
 
@@ -581,6 +593,9 @@ msgstr "Elegir etiquetas"
 
 msgid "Choose what to import"
 msgstr "Elige qué importar"
+
+msgid "Circled"
+msgstr "Con círculo"
 
 msgid "Clear"
 msgstr "Borrar"
@@ -1224,6 +1239,9 @@ msgstr "El doble clic lo usa"
 msgid "Double-click opens the Main window"
 msgstr "El doble clic abre la ventana principal"
 
+msgid "Double-struck"
+msgstr "Trazo doble"
+
 msgid "Drag along the edge to move. Pull away from the edge to float."
 msgstr "Arrastra a lo largo del borde para mover. Aléjalo del borde para dejarlo flotante."
 
@@ -1244,6 +1262,9 @@ msgstr "Duplica el fragmento"
 
 msgid "Duplicated"
 msgstr "Duplicado"
+
+msgid "Each style shows below; click one to paste it."
+msgstr "Cada estilo aparece abajo; un clic lo pega."
 
 msgid "Edit"
 msgstr "Editar"
@@ -1499,6 +1520,12 @@ msgstr "Formatos"
 
 msgid "Formatted"
 msgstr "Con formato"
+
+msgid "Fraktur"
+msgstr "Gótica"
+
+msgid "Fullwidth"
+msgstr "Ancho completo"
 
 msgid "Function keys need Ctrl, Alt or Win too."
 msgstr "Las teclas de función también necesitan Ctrl, Alt o Win."
@@ -1766,6 +1793,9 @@ msgid "It is removed from {n} item. The item stays."
 msgid_plural "It is removed from {n} items. The items stay."
 msgstr[0] "Se quita de {n} fragmento. El fragmento se conserva."
 msgstr[1] "Se quita de {n} fragmentos. Los fragmentos se conservan."
+
+msgid "Italic"
+msgstr "Cursiva"
 
 msgid "Item actions"
 msgstr "Acciones de fragmentos"
@@ -2128,6 +2158,9 @@ msgstr "Minutos sin uso antes de que una contraseña maestra vuelva a bloquear t
 
 msgid "Modified"
 msgstr "Modificado"
+
+msgid "Monospace"
+msgstr "Monoespaciada"
 
 msgid "Monospace font"
 msgstr "Fuente monoespaciada"
@@ -3361,6 +3394,9 @@ msgstr "Rosa"
 msgid "Rules"
 msgstr "Reglas"
 
+msgid "Sans-serif"
+msgstr "Sin serifa"
+
 msgid "Saturation and brightness"
 msgstr "Saturación y brillo"
 
@@ -3467,6 +3503,9 @@ msgstr "Esquemas"
 
 msgid "Scope"
 msgstr "Ámbito"
+
+msgid "Script"
+msgstr "Caligráfica"
 
 msgid "Scroll left"
 msgstr "Desplazar a la izquierda"
@@ -3705,6 +3744,9 @@ msgstr "Pizarra"
 msgid "Small Panel"
 msgstr "Panel pequeño"
 
+msgid "Small caps"
+msgstr "Versalitas"
+
 msgid "Smileys & Emotion"
 msgstr "Emoticonos y emociones"
 
@@ -3870,6 +3912,12 @@ msgstr "Seguridad: fuerte"
 msgid "Strength: weak"
 msgstr "Seguridad: débil"
 
+msgid "Style"
+msgstr "Estilo"
+
+msgid "Styles"
+msgstr "Estilos"
+
 msgid "Suggest items as I type"
 msgstr "Sugerir fragmentos al escribir"
 
@@ -3987,6 +4035,9 @@ msgstr "Cambios de texto"
 
 msgid "Text size"
 msgstr "Tamaño del texto"
+
+msgid "Text to restyle"
+msgstr "Texto que convertir"
 
 msgid "Text tools"
 msgstr "Herramientas de texto"
@@ -4413,6 +4464,12 @@ msgstr "Escribe un comando"
 
 msgid "Type a trigger, get an item"
 msgstr "Escribe un activador, obtén un fragmento"
+
+msgid "Type some text above"
+msgstr "Escribe texto arriba"
+
+msgid "Type text to restyle"
+msgstr "Escribe el texto que convertir"
 
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr "Escríbelo en cualquier aplicación para insertar el fragmento. Actívalo en Configuración, en Escritura."

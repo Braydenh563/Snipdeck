@@ -1103,7 +1103,7 @@ export component PanelWindow inherits Window {
     }
 
     function step-symbol-kind(dir: int) {
-        root.symbol-kind = mod(root.symbol-kind + dir + 5, 5);
+        root.symbol-kind = mod(root.symbol-kind + dir + 6, 6);
         root.symbol-kind-changed(root.symbol-kind);
     }
 
