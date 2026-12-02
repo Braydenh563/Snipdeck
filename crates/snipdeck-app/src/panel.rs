@@ -1142,7 +1142,7 @@ mod tests {
 
     #[test]
     fn an_untitled_card_is_named_by_the_line_after_its_greeting() {
-        let mut item = Item::new(ListId::new(), String::new(), ItemKind::Text, at());
+        let mut item = Item::new(ListId::generate(), String::new(), ItemKind::Text, at());
         item.preview = "Hi,\n\nThanks, your invoice is paid.\nBest".to_owned();
         let (title, rest) = card_texts(&item);
         assert_eq!(title, "Thanks, your invoice is paid.");
