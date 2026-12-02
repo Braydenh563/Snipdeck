@@ -313,7 +313,7 @@ fn symbols_tab_leaves_no_hidden_item_list_in_the_focus_order() {
         h.settle();
         let n = focused(w);
         assert!(
-            !n.as_ref().is_some_and(|n| n.label == "Item list"),
+            n.as_ref().is_none_or(|n| n.label != "Item list"),
             "Tab reached the hidden item list: {n:?}"
         );
     }
