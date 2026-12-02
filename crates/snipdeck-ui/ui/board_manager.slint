@@ -55,6 +55,8 @@ export component BoardManager inherits Window {
     // Move board `index` one place up (-1) or down (+1).
     callback move-requested(index: int, delta: int);
     callback start-requested(index: int);
+    // Move every item of the board to the Trash (no confirmation: the toast's Undo is the way back).
+    callback clear-requested(index: int);
     // Delete board `index`; `target` is the row of the board its lists move to, or -1 to delete them with it.
     callback delete-requested(index: int, target: int);
     // Fill `choices` for the delete dialog of board `index` (the host answers by setting them before the dialog shows).
@@ -307,8 +309,22 @@ export component BoardManager inherits Window {
                             VerticalLayout {
                                 alignment: center;
                                 IconButton {
+                                    icon: Icons.x-circle;
+                                    tooltip: @tr("Clear board…");
+                                    a11y-name: @tr("Clear board {}…", board.name);
+                                    a11y-description: board.items == 0 ? @tr("The board has no items to clear") : @tr("Moves {} item to the Trash" | "Moves all {} items to the Trash" % board.items, board.items);
+                                    own-tooltip: true;
+                                    enabled: board.items > 0;
+                                    clicked => { root.clear-requested(i); }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                IconButton {
                                     icon: Icons.trash;
-                                    tooltip: root.boards.length < 2 ? @tr("The last board cannot be deleted") : @tr("Delete board {}", board.name);
+                                    tooltip: root.boards.length < 2 ? @tr("The only board can't be deleted") : @tr("Delete board {}", board.name);
+                                    a11y-name: @tr("Delete board {}", board.name);
+                                    a11y-description: root.boards.length < 2 ? @tr("The only board can't be deleted") : "";
                                     own-tooltip: true;
                                     enabled: root.boards.length > 1;
                                     clicked => { root.ask-delete(i); }

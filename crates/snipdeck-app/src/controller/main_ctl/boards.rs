@@ -159,6 +159,38 @@ where
         }
     }
 
+    /// Every live item of board `id`, list by list.
+    pub(super) fn board_item_ids(&self, id: BoardId) -> Vec<ItemId> {
+        self.store
+            .lists(id)
+            .unwrap_or_default()
+            .iter()
+            .flat_map(|l| self.store.items(l.id).unwrap_or_default())
+            .map(|i| i.id)
+            .collect()
+    }
+
+    /// Moves every item of board `id` to the Trash as one Undo step. The board and its lists stay.
+    /// No confirmation (the toast's Undo is the way back); nothing happens for an empty board.
+    pub fn main_clear_board(&mut self, id: BoardId) {
+        self.main_fresh();
+        let Some(name) = self
+            .main
+            .boards()
+            .iter()
+            .find(|b| b.id == id)
+            .map(|b| b.name.as_str().to_owned())
+        else {
+            return;
+        };
+        let items = self.board_item_ids(id);
+        let message = ToastMessage::BoardCleared {
+            name,
+            count: items.len(),
+        };
+        self.trash_items_saying(&items, message);
+    }
+
     /// Deletes board `id` (it need not be the open one) with `contents` choosing what becomes of
     /// its lists. One Undo step: the toast's Undo brings back the board and the lists.
     pub fn main_delete_board(&mut self, id: BoardId, contents: BoardContents) {

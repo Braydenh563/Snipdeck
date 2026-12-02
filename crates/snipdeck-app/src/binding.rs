@@ -2343,6 +2343,9 @@ where
     if let BoardMenuEntry::AllBoards { current } = entry {
         row.checked = *current;
     }
+    if let BoardMenuEntry::Clear { enabled } = entry {
+        row.disabled = !*enabled;
+    }
     row
 }
 

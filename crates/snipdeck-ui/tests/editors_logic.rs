@@ -1568,6 +1568,54 @@ ui_tests! {
         assert_eq!(take(&log), ["start:1"]);
     }
 
+    fn clear_board_acts_on_its_row_and_is_off_for_a_board_with_no_items() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_clear_requested(move |i| log.borrow_mut().push(format!("clear:{i}")));
+        }
+        let work = find(&ui, "Clear board Work\u{2026}", AccessibleRole::Button);
+        assert!(work.size().width >= 24.0 && work.size().height >= 24.0);
+        // The third row has no items.
+        let empty = find(
+            &ui,
+            "Clear board A rather long board name that has to be elided somewhere\u{2026}",
+            AccessibleRole::Button,
+        );
+        assert_eq!(empty.accessible_enabled(), Some(false));
+        empty.invoke_accessible_default_action();
+        settle();
+        assert!(take(&log).is_empty(), "a board with nothing in it: nothing to clear");
+        work.invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["clear:0"], "no dialog: the host is asked at once");
+    }
+
+    fn the_only_board_cannot_be_deleted_and_says_why() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        assert_eq!(
+            find(&ui, "Delete board Work", AccessibleRole::Button).accessible_enabled(),
+            Some(true)
+        );
+        ui.set_boards(ModelRc::new(VecModel::from(vec![
+            ui.get_boards().row_data(0).expect("a row"),
+        ])));
+        settle();
+        let only = find(&ui, "Delete board Work", AccessibleRole::Button);
+        assert_eq!(only.accessible_enabled(), Some(false));
+        assert_eq!(
+            only.accessible_description().as_deref(),
+            Some("The only board can't be deleted")
+        );
+    }
+
     fn the_board_delete_dialog_moves_the_lists_to_the_board_picked_in_the_field() {
         let ui = BoardManager::new().expect("board manager");
         fixture::board_manager(&ui);

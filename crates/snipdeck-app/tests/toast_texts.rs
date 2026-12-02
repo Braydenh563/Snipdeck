@@ -174,10 +174,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::StillPasting => 143,
         ToastMessage::ListRestored { .. } => 144,
         ToastMessage::ListRestoredItems { .. } => 145,
+        ToastMessage::BoardCleared { .. } => 146,
     }
 }
 
-const VARIANTS: usize = 146;
+const VARIANTS: usize = 147;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -247,6 +248,14 @@ fn samples() -> Vec<ToastMessage> {
         M::ItemsTrashed { count: 3 },
         M::ListTrashed { name: s("Code") },
         M::BoardTrashed { name: s("Work") },
+        M::BoardCleared {
+            name: s("Work"),
+            count: 12,
+        },
+        M::BoardCleared {
+            name: s("Work"),
+            count: 1,
+        },
         M::Restored { count: 2 },
         M::ItemsMoved {
             count: 2,
@@ -558,6 +567,20 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(
             said(ToastMessage::CopiedElevated { app: String::new() }),
             "Copied. That app runs as administrator, so Snipdeck can’t paste into it."
+        );
+        assert_eq!(
+            said(ToastMessage::BoardCleared {
+                name: "My snippets".into(),
+                count: 12
+            }),
+            "Cleared 12 items from My snippets"
+        );
+        assert_eq!(
+            said(ToastMessage::BoardCleared {
+                name: "Work".into(),
+                count: 1
+            }),
+            "Cleared 1 item from Work"
         );
         assert_eq!(
             said(ToastMessage::ItemsTrashed { count: 1 }),

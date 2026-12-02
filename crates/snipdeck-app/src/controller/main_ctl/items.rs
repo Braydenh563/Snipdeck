@@ -215,6 +215,12 @@ where
     }
 
     pub(in super::super) fn trash_items(&mut self, items: &[ItemId]) {
+        let message = ToastMessage::ItemsTrashed { count: items.len() };
+        self.trash_items_saying(items, message);
+    }
+
+    /// Moves `items` to the Trash as one Undo step, with `message` on the toast.
+    pub(in super::super) fn trash_items_saying(&mut self, items: &[ItemId], message: ToastMessage) {
         if items.is_empty() {
             return;
         }
@@ -234,7 +240,7 @@ where
             self.show_undo_toast(
                 Toast {
                     kind: ToastKind::Neutral,
-                    message: ToastMessage::ItemsTrashed { count: items.len() },
+                    message,
                 },
                 step,
             );

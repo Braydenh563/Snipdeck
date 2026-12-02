@@ -761,6 +761,13 @@ where
                 core.act(|ctl| ctl.main_set_start_board(id));
             }
         });
+        let core = Rc::clone(self);
+        w.on_clear_requested(move |i| {
+            if let Some(id) = id_of(&core, i) {
+                core.board_manager_acted.set(true);
+                core.act(|ctl| ctl.main_clear_board(id));
+            }
+        });
         let (core, weak) = (Rc::clone(self), w.as_weak());
         w.on_choices_requested(move |i| {
             let others = core.other_boards(i);

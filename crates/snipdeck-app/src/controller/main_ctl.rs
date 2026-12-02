@@ -99,6 +99,12 @@ pub enum BoardMenuEntry {
     Separator,
     /// "New board…".
     New,
+    /// "Clear board…": moves every item of the open board to the Trash (one Undo step). Main only,
+    /// with one board open.
+    Clear {
+        /// The board has items to clear.
+        enabled: bool,
+    },
     /// "Manage boards…": the window that renames, recolours, reorders and deletes boards.
     Manage,
 }
