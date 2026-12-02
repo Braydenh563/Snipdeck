@@ -38,7 +38,11 @@ SHOTS = {
     "fill": "fill",
     "editor": "item-editor-text",
     "settings": "settings",
+    "editor-tools": "item-editor-text-tools",
 }
+
+# These goldens exist in the light theme only.
+LIGHT_ONLY = {"editor-tools"}
 
 
 def rounded(im: Image.Image, dark: bool) -> Image.Image:
@@ -127,7 +131,7 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     missing = []
     for name, golden in SHOTS.items():
-        for theme in ("light", "dark"):
+        for theme in ("light",) if name in LIGHT_ONLY else ("light", "dark"):
             f = src / f"{golden}-{theme}.png"
             if not f.exists():
                 missing.append(f.name)

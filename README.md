@@ -146,6 +146,11 @@ Rendered from the app's own interface, in light or dark to match your GitHub the
 </p>
 
 <p align="center">
+  <img src="docs/images/editor-tools-light.png" alt="The item editor with Text tools open: monospace font, line numbers, find and replace" width="380">
+  <br><sub><b>Text tools</b>: find and replace, case changes, trim and sort, on texts of any length.</sub>
+</p>
+
+<p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png"><img src="docs/images/settings-light.png" alt="The Settings window" width="700"></picture>
   <br><sub><b>Settings</b>: hotkeys, theme, language, dock edge, backups and privacy on one page.</sub>
 </p>
