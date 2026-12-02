@@ -88,7 +88,8 @@ pub fn card_of(
     // Untitled, the card shows the first line of the stored preview: so cut like the lists cut
     // it, and empty for a sensitive item (its secret is never the title).
     let title = if input.title.trim().is_empty() {
-        excerpt.lines().next().unwrap_or_default().to_owned()
+        let at = snipdeck_core::title_line_index(&excerpt);
+        excerpt.lines().nth(at).unwrap_or_default().to_owned()
     } else {
         input.title.trim().to_owned()
     };
