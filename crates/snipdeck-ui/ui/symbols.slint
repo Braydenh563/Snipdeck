@@ -107,8 +107,10 @@ export component SymbolsView inherits Rectangle {
     // A kind with groups, no query: the strip of group buttons (icons for emoji, names for the rest).
     property <bool> strip-shown: root.kind != 0 && root.kind != 5 && root.query == "";
     property <bool> text-strip: root.kind != 1;
-    out property <int> columns: max(1, floor((root.width - 2 * Space.s2) / Space.cell));
-    out property <length> side-pad: (root.width - root.columns * Space.cell) / 2;
+    // A strip kept clear at the right for the overlay scrollbar, so it never sits over a cell or a "Show all" link.
+    out property <length> gutter: Space.s2 + Space.s1;
+    out property <int> columns: max(1, floor((root.width - 2 * Space.s2 - root.gutter) / Space.cell));
+    out property <length> side-pad: (root.width - root.gutter - root.columns * Space.cell) / 2;
     out property <length> scroll-y: grid.content-y;
     // Text typed while the focus was elsewhere in the Panel: appended to the search, which takes the focus.
     in property <string> typed;
@@ -476,7 +478,7 @@ export component SymbolsView inherits Rectangle {
                     if row.header != "": Rectangle {
                         Text {
                             x: Space.s2;
-                            width: parent.width - 2 * Space.s2 - link.preferred-width;
+                            width: parent.width - 2 * Space.s2 - root.gutter - link.preferred-width;
                             text: row.header;
                             font-family: Fonts.sans;
                             font-size: Type.xs;
@@ -489,7 +491,7 @@ export component SymbolsView inherits Rectangle {
                         // The link's target is the header row's height and `s2` wider each side of its text (blind
                         // test 1, L12: the text box alone was 43x15).
                         link-target := Rectangle {
-                            x: parent.width - self.width;
+                            x: parent.width - root.gutter - self.width;
                             width: link.preferred-width + 2 * Space.s2;
                             height: max(parent.height, Space.s6);
                             y: (parent.height - self.height) / 2;
@@ -528,7 +530,7 @@ export component SymbolsView inherits Rectangle {
                         for cell in row.cells: cbox := Rectangle {
                             property <bool> chosen: cell.flat == root.selected;
                             property <image> picture: cell.art >= 0 ? root.art(cell.art) : @image-url("../icons/x.svg");
-                            width: row.chips ? (cell.wide || row.cells.length == 1 ? parent.width - 2 * Space.s2 : (parent.width - 2 * Space.s2 - Space.s1) / 2) : Space.cell;
+                            width: row.chips ? (cell.wide || row.cells.length == 1 ? parent.width - 2 * Space.s2 - root.gutter : (parent.width - 2 * Space.s2 - root.gutter - Space.s1) / 2) : Space.cell;
                             height: row.chips ? row.h - Space.s1 : Space.cell;
                             border-radius: Radius.md;
                             background: self.chosen ? Theme.bg-selected : ctouch.has-hover ? Theme.bg-hover : transparent;
