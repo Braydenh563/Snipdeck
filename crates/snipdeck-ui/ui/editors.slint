@@ -939,9 +939,12 @@ export component ItemEditor inherits Window {
     // The host restored a draft: the fields differ from what is saved, so leaving asks first.
     public function mark-dirty() { root.dirty = true; }
     // Called by the host after it has set the values: focus with the cursor after the text.
-    // The first field to type in: the title while "More options" is open, else the content.
+    // The first field to type in: the content of a NEW text item (the Title is optional and sits below it; blind
+    // test 3 M20); else the Title while "More options" is open, else the content.
     public function focus-title() {
-        if (root.more-shown) {
+        if (root.is-new && root.text-kind) {
+            content-field.focus();
+        } else if (root.more-shown) {
             title-field.focus();
             title-field.set-cursor(1000000);
         } else if (root.text-kind) {

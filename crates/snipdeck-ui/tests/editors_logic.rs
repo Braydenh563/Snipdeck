@@ -1040,6 +1040,19 @@ ui_tests! {
         assert!(open <= 700.0 && closed >= 380.0, "closed {closed}, open {open}");
     }
 
+    fn with_more_options_open_a_new_text_item_still_starts_in_the_content() {
+        let (ui, _log) = item_editor();
+        ui.set_is_new(true);
+        ui.set_more_open(true);
+        settle();
+        ui.invoke_focus_title();
+        settle();
+        type_text(ui.window(), "!");
+        settle();
+        assert_eq!(ui.get_item_title(), "Thanks, received", "the title is not typed into");
+        assert!(ui.get_content().contains('!'), "the content took the keys");
+    }
+
     fn with_more_options_closed_the_editor_starts_in_the_content() {
         let (ui, _log) = item_editor();
         ui.set_more_open(false);
