@@ -300,3 +300,21 @@ fn a_row_says_its_kind_and_tags_in_the_description_and_keeps_its_name() {
         "a row with no tags says its kind alone"
     );
 }
+
+// Blind test 3 H5: with Symbols open the focus holder is not called "Item list" and holds no hidden row.
+#[test]
+fn symbols_tab_does_not_present_the_hidden_item_list() {
+    let h = panel();
+    let w = h.component.window();
+    h.component.set_symbols_open(true);
+    h.settle();
+    for _ in 0..12 {
+        press(w, &key(Key::Tab));
+        h.settle();
+        let n = focused(w);
+        assert!(
+            n.as_ref().is_none_or(|n| n.label != "Item list"),
+            "Tab reached the hidden item list: {n:?}"
+        );
+    }
+}

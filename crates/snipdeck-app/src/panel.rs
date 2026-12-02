@@ -220,7 +220,7 @@ struct Ghost {
 }
 
 /// What a card shows for `item`: its title and the preview under it. An untitled item takes the
-/// first line of its text as the title, so the preview then holds the lines after it and the
+/// first line of its text (past a greeting) as the title, so the preview then holds the lines after it and the
 /// card does not say the same line twice.
 #[must_use]
 pub(crate) fn card_texts(item: &Item) -> (String, String) {
@@ -234,7 +234,9 @@ pub(crate) fn card_texts(item: &Item) -> (String, String) {
         };
         return (title, item.preview.clone());
     }
-    let mut lines = item.preview.lines();
+    // A greeting line ("Hi,") does not name the card: the first line after it does.
+    let at = snipdeck_core::title_line_index(&item.preview);
+    let mut lines = item.preview.lines().skip(at);
     let title = lines.next().unwrap_or_default().to_owned();
     let rest = lines.collect::<Vec<_>>().join("\n");
     (title, rest)
@@ -1136,6 +1138,15 @@ mod tests {
 
     fn at() -> Timestamp {
         "2026-10-17T09:00:00Z".parse().expect("timestamp")
+    }
+
+    #[test]
+    fn an_untitled_card_is_named_by_the_line_after_its_greeting() {
+        let mut item = Item::new(ListId::generate(), String::new(), ItemKind::Text, at());
+        item.preview = "Hi,\n\nThanks, your invoice is paid.\nBest".to_owned();
+        let (title, rest) = card_texts(&item);
+        assert_eq!(title, "Thanks, your invoice is paid.");
+        assert_eq!(rest, "Best");
     }
 
     struct Fixture {
