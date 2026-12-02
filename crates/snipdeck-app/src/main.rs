@@ -693,20 +693,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     );
     report_hotkey_problems(&hotkey_problems);
 
-    if !plan.show_panel {
-        // A docked Panel that tucks is never wholly hidden: it starts as its tab at the screen
-        // edge, on the monitor it was last left on. The controller places the tab before the
-        // window is shown, so the window is made there and the open Panel never flashes.
-        with_binding(Binding::start_hidden);
-        frames_armed.set(true);
-        if controller.borrow().visible() {
-            window
-                .show()
-                .map_err(|e| format!("showing the Panel: {e}"))?;
-            snipdeck_app::trace!("first show (tab)");
-            attach_now();
-        }
-    } else {
+    if plan.show_panel {
         window
             .show()
             .map_err(|e| format!("showing the Panel: {e}"))?;
@@ -724,6 +711,19 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
             controller
                 .borrow_mut()
                 .remind_store_data(snipdeck_app::platform::is_packaged());
+        }
+    } else {
+        // A docked Panel that tucks is never wholly hidden: it starts as its tab at the screen
+        // edge, on the monitor it was last left on. The controller places the tab before the
+        // window is shown, so the window is made there and the open Panel never flashes.
+        with_binding(Binding::start_hidden);
+        frames_armed.set(true);
+        if controller.borrow().visible() {
+            window
+                .show()
+                .map_err(|e| format!("showing the Panel: {e}"))?;
+            snipdeck_app::trace!("first show (tab)");
+            attach_now();
         }
     }
     // A normal launch opens the Main window too: the app must never start with nothing to see.
