@@ -5233,20 +5233,21 @@ impl ToastMessage | crates/snipdeck-app/src/toast.rs:550
 lands_elsewhere | crates/snipdeck-app/src/toast.rs:554
 ITEM_NAME_MAX | crates/snipdeck-app/src/toast.rs:560
 item_name | crates/snipdeck-app/src/toast.rs:565
-Toast | crates/snipdeck-app/src/toast.rs:584
-after_use | crates/snipdeck-app/src/toast.rs:594
-after_error | crates/snipdeck-app/src/toast.rs:641
-tests | crates/snipdeck-app/src/toast.rs:664
-a_toast_quotes_the_title_or_the_first_line_cut_to_a_readable_length | crates/snipdeck-app/src/toast.rs:674
-a_paste_names_the_app | crates/snipdeck-app/src/toast.rs:684
-a_paste_that_could_not_restore_the_clipboard_says_so | crates/snipdeck-app/src/toast.rs:697
-a_plain_copy_is_a_success | crates/snipdeck-app/src/toast.rs:710
-an_excluded_app_says_pasting_is_off | crates/snipdeck-app/src/toast.rs:720
-a_paste_into_an_excluded_app_says_pasting_is_off_too | crates/snipdeck-app/src/toast.rs:735
-an_elevated_target_explains_why_it_was_only_copied | crates/snipdeck-app/src/toast.rs:753
-nothing_focused_and_a_vanished_target_have_their_own_messages | crates/snipdeck-app/src/toast.rs:772
-errors_are_danger_toasts_with_a_specific_cause | crates/snipdeck-app/src/toast.rs:802
-a_store_failure_is_worded_by_its_cause_when_the_error_names_one | crates/snipdeck-app/src/toast.rs:818
+hide_placeholders | crates/snipdeck-app/src/toast.rs:588
+Toast | crates/snipdeck-app/src/toast.rs:617
+after_use | crates/snipdeck-app/src/toast.rs:627
+after_error | crates/snipdeck-app/src/toast.rs:674
+tests | crates/snipdeck-app/src/toast.rs:697
+a_toast_quotes_the_title_or_the_first_line_cut_to_a_readable_length | crates/snipdeck-app/src/toast.rs:707
+a_paste_names_the_app | crates/snipdeck-app/src/toast.rs:722
+a_paste_that_could_not_restore_the_clipboard_says_so | crates/snipdeck-app/src/toast.rs:735
+a_plain_copy_is_a_success | crates/snipdeck-app/src/toast.rs:748
+an_excluded_app_says_pasting_is_off | crates/snipdeck-app/src/toast.rs:758
+a_paste_into_an_excluded_app_says_pasting_is_off_too | crates/snipdeck-app/src/toast.rs:773
+an_elevated_target_explains_why_it_was_only_copied | crates/snipdeck-app/src/toast.rs:791
+nothing_focused_and_a_vanished_target_have_their_own_messages | crates/snipdeck-app/src/toast.rs:810
+errors_are_danger_toasts_with_a_specific_cause | crates/snipdeck-app/src/toast.rs:840
+a_store_failure_is_worded_by_its_cause_when_the_error_names_one | crates/snipdeck-app/src/toast.rs:856
 
 ### crates/snipdeck-app/src/toast_binding.rs
 
