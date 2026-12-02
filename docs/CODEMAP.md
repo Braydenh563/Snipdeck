@@ -4876,25 +4876,25 @@ window | crates/snipdeck-app/src/settings_binding.rs:3143
 tests | crates/snipdeck-app/src/settings_binding.rs:3149
 autostart_errors_pick_their_toast | crates/snipdeck-app/src/settings_binding.rs:3151
 a_backup_row_names_its_time_when_it_has_one | crates/snipdeck-app/src/settings_binding.rs:3163
-a_hotkey_change_updates_the_rows_in_place | crates/snipdeck-app/src/settings_binding.rs:3173
-the_refusal_sentences_read_in_english | crates/snipdeck-app/src/settings_binding.rs:3194
-only_the_exact_word_confirms_the_erase | crates/snipdeck-app/src/settings_binding.rs:3216
-the_settings_search_ignores_case_and_wants_every_word | crates/snipdeck-app/src/settings_binding.rs:3234
-a_new_shortcut_replaces_only_its_own_action | crates/snipdeck-app/src/settings_binding.rs:3242
-a_shortcut_another_action_has_is_refused_and_names_that_action | crates/snipdeck-app/src/settings_binding.rs:3251
-text_that_is_not_a_shortcut_is_refused | crates/snipdeck-app/src/settings_binding.rs:3263
-applying_the_hotkeys_removes_the_ones_that_are_off | crates/snipdeck-app/src/settings_binding.rs:3274
-a_reserved_chord_is_refused_with_its_reason_not_as_nonsense | crates/snipdeck-app/src/settings_binding.rs:3292
-a_failed_hotkey_with_a_windows_code_or_an_own_conflict_is_kept_for_its_row | crates/snipdeck-app/src/settings_binding.rs:3309
-two_shortcuts_can_swap_chords_in_one_apply | crates/snipdeck-app/src/settings_binding.rs:3323
-a_shortcut_another_program_owns_is_reported_for_its_action | crates/snipdeck-app/src/settings_binding.rs:3353
-program_names_are_trimmed_lower_cased_and_not_repeated | crates/snipdeck-app/src/settings_binding.rs:3367
-a_program_list_has_a_sane_name_length_and_count | crates/snipdeck-app/src/settings_binding.rs:3387
-sizes_read_in_the_unit_a_person_would_use | crates/snipdeck-app/src/settings_binding.rs:3408
-the_dock_to_choice_maps_to_an_edge_and_back | crates/snipdeck-app/src/settings_binding.rs:3419
-the_trigger_segments_map_to_a_trigger_and_back | crates/snipdeck-app/src/settings_binding.rs:3432
-a_shortcut_splits_into_one_chip_per_key | crates/snipdeck-app/src/settings_binding.rs:3442
-every_language_has_a_name_and_a_tag | crates/snipdeck-app/src/settings_binding.rs:3449
+a_hotkey_change_updates_the_rows_in_place | crates/snipdeck-app/src/settings_binding.rs:3178
+the_refusal_sentences_read_in_english | crates/snipdeck-app/src/settings_binding.rs:3199
+only_the_exact_word_confirms_the_erase | crates/snipdeck-app/src/settings_binding.rs:3221
+the_settings_search_ignores_case_and_wants_every_word | crates/snipdeck-app/src/settings_binding.rs:3239
+a_new_shortcut_replaces_only_its_own_action | crates/snipdeck-app/src/settings_binding.rs:3247
+a_shortcut_another_action_has_is_refused_and_names_that_action | crates/snipdeck-app/src/settings_binding.rs:3256
+text_that_is_not_a_shortcut_is_refused | crates/snipdeck-app/src/settings_binding.rs:3268
+applying_the_hotkeys_removes_the_ones_that_are_off | crates/snipdeck-app/src/settings_binding.rs:3279
+a_reserved_chord_is_refused_with_its_reason_not_as_nonsense | crates/snipdeck-app/src/settings_binding.rs:3297
+a_failed_hotkey_with_a_windows_code_or_an_own_conflict_is_kept_for_its_row | crates/snipdeck-app/src/settings_binding.rs:3314
+two_shortcuts_can_swap_chords_in_one_apply | crates/snipdeck-app/src/settings_binding.rs:3328
+a_shortcut_another_program_owns_is_reported_for_its_action | crates/snipdeck-app/src/settings_binding.rs:3358
+program_names_are_trimmed_lower_cased_and_not_repeated | crates/snipdeck-app/src/settings_binding.rs:3372
+a_program_list_has_a_sane_name_length_and_count | crates/snipdeck-app/src/settings_binding.rs:3392
+sizes_read_in_the_unit_a_person_would_use | crates/snipdeck-app/src/settings_binding.rs:3413
+the_dock_to_choice_maps_to_an_edge_and_back | crates/snipdeck-app/src/settings_binding.rs:3424
+the_trigger_segments_map_to_a_trigger_and_back | crates/snipdeck-app/src/settings_binding.rs:3437
+a_shortcut_splits_into_one_chip_per_key | crates/snipdeck-app/src/settings_binding.rs:3447
+every_language_has_a_name_and_a_tag | crates/snipdeck-app/src/settings_binding.rs:3454
 
 ### crates/snipdeck-app/src/settings_store.rs
 
@@ -5233,20 +5233,21 @@ impl ToastMessage | crates/snipdeck-app/src/toast.rs:550
 lands_elsewhere | crates/snipdeck-app/src/toast.rs:554
 ITEM_NAME_MAX | crates/snipdeck-app/src/toast.rs:560
 item_name | crates/snipdeck-app/src/toast.rs:565
-Toast | crates/snipdeck-app/src/toast.rs:584
-after_use | crates/snipdeck-app/src/toast.rs:594
-after_error | crates/snipdeck-app/src/toast.rs:641
-tests | crates/snipdeck-app/src/toast.rs:664
-a_toast_quotes_the_title_or_the_first_line_cut_to_a_readable_length | crates/snipdeck-app/src/toast.rs:674
-a_paste_names_the_app | crates/snipdeck-app/src/toast.rs:684
-a_paste_that_could_not_restore_the_clipboard_says_so | crates/snipdeck-app/src/toast.rs:697
-a_plain_copy_is_a_success | crates/snipdeck-app/src/toast.rs:710
-an_excluded_app_says_pasting_is_off | crates/snipdeck-app/src/toast.rs:720
-a_paste_into_an_excluded_app_says_pasting_is_off_too | crates/snipdeck-app/src/toast.rs:735
-an_elevated_target_explains_why_it_was_only_copied | crates/snipdeck-app/src/toast.rs:753
-nothing_focused_and_a_vanished_target_have_their_own_messages | crates/snipdeck-app/src/toast.rs:772
-errors_are_danger_toasts_with_a_specific_cause | crates/snipdeck-app/src/toast.rs:802
-a_store_failure_is_worded_by_its_cause_when_the_error_names_one | crates/snipdeck-app/src/toast.rs:818
+hide_placeholders | crates/snipdeck-app/src/toast.rs:588
+Toast | crates/snipdeck-app/src/toast.rs:617
+after_use | crates/snipdeck-app/src/toast.rs:627
+after_error | crates/snipdeck-app/src/toast.rs:674
+tests | crates/snipdeck-app/src/toast.rs:697
+a_toast_quotes_the_title_or_the_first_line_cut_to_a_readable_length | crates/snipdeck-app/src/toast.rs:707
+a_paste_names_the_app | crates/snipdeck-app/src/toast.rs:722
+a_paste_that_could_not_restore_the_clipboard_says_so | crates/snipdeck-app/src/toast.rs:735
+a_plain_copy_is_a_success | crates/snipdeck-app/src/toast.rs:748
+an_excluded_app_says_pasting_is_off | crates/snipdeck-app/src/toast.rs:758
+a_paste_into_an_excluded_app_says_pasting_is_off_too | crates/snipdeck-app/src/toast.rs:773
+an_elevated_target_explains_why_it_was_only_copied | crates/snipdeck-app/src/toast.rs:791
+nothing_focused_and_a_vanished_target_have_their_own_messages | crates/snipdeck-app/src/toast.rs:810
+errors_are_danger_toasts_with_a_specific_cause | crates/snipdeck-app/src/toast.rs:840
+a_store_failure_is_worded_by_its_cause_when_the_error_names_one | crates/snipdeck-app/src/toast.rs:856
 
 ### crates/snipdeck-app/src/toast_binding.rs
 
@@ -5968,10 +5969,11 @@ best | crates/snipdeck-core/src/search.rs:454
 mentions | crates/snipdeck-core/src/search.rs:483
 word_start | crates/snipdeck-core/src/search.rs:493
 grade | crates/snipdeck-core/src/search.rs:501
-subsequence | crates/snipdeck-core/src/search.rs:525
-find | crates/snipdeck-core/src/search.rs:545
-locate | crates/snipdeck-core/src/search.rs:571
-tests | crates/snipdeck-core/src/search.rs:588
+swapped_run | crates/snipdeck-core/src/search.rs:527
+subsequence | crates/snipdeck-core/src/search.rs:544
+find | crates/snipdeck-core/src/search.rs:564
+locate | crates/snipdeck-core/src/search.rs:593
+tests | crates/snipdeck-core/src/search.rs:610
 
 ### crates/snipdeck-core/src/search/query.rs
 
@@ -6051,6 +6053,7 @@ TIMED_RUNS | crates/snipdeck-core/src/search/tests.rs:600
 best | crates/snipdeck-core/src/search/tests.rs:602
 search_10k_items_stays_within_budget | crates/snipdeck-core/src/search/tests.rs:615
 a_cloned_index_shares_its_entries_and_a_patch_copies_one | crates/snipdeck-core/src/search/tests.rs:704
+one_swapped_pair_of_letters_still_matches_but_a_short_word_does_not | crates/snipdeck-core/src/search/tests.rs:740
 
 ### crates/snipdeck-core/src/sort.rs
 
@@ -11528,7 +11531,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-core/src/list.rs` (inline) | 5 |
 | `crates/snipdeck-core/src/name.rs` (inline) | 4 |
 | `crates/snipdeck-core/src/search/query.rs` (inline) | 6 |
-| `crates/snipdeck-core/src/search/tests.rs` (inline) | 29 |
+| `crates/snipdeck-core/src/search/tests.rs` (inline) | 30 |
 | `crates/snipdeck-core/src/sort.rs` (inline) | 6 |
 | `crates/snipdeck-core/src/tag.rs` (inline) | 5 |
 | `crates/snipdeck-core/src/template/calc.rs` (inline) | 4 |

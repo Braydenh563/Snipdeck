@@ -172,6 +172,9 @@ msgstr "実寸"
 msgid "Add"
 msgstr "追加"
 
+msgid "Add (Ctrl+Enter)"
+msgstr "追加 (Ctrl+Enter)"
+
 msgid "Add (Enter)"
 msgstr "追加 (Enter)"
 

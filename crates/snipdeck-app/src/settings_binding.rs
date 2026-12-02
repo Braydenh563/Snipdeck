@@ -590,11 +590,11 @@ fn kind_code(kind: Option<backup::Kind>) -> i32 {
     }
 }
 
-/// A backup row's name: its date, and the time of day when it has one (a manual backup), so two backups of one day
-/// are told apart.
+/// A backup row's name: its date, and the time of day with seconds when it has one (a manual backup), so two backups
+/// of one day, even of one minute, are told apart.
 fn backup_label(date: jiff::civil::Date, time: Option<backup::TimeOfDay>) -> String {
     match time {
-        Some((hour, minute, _)) => format!("{date} {hour:02}:{minute:02}"),
+        Some((hour, minute, second)) => format!("{date} {hour:02}:{minute:02}:{second:02}"),
         None => date.to_string(),
     }
 }
@@ -3163,8 +3163,13 @@ mod tests {
     fn a_backup_row_names_its_time_when_it_has_one() {
         let date = jiff::civil::date(2026, 11, 30);
         assert_eq!(backup_label(date, None), "2026-11-30");
-        assert_eq!(backup_label(date, Some((9, 5, 7))), "2026-11-30 09:05");
-        assert_eq!(backup_label(date, Some((23, 59, 0))), "2026-11-30 23:59");
+        // Blind test 3 M19: two manual backups in one minute were identical rows, so the label has seconds.
+        assert_eq!(backup_label(date, Some((9, 5, 7))), "2026-11-30 09:05:07");
+        assert_eq!(backup_label(date, Some((23, 59, 0))), "2026-11-30 23:59:00");
+        assert_ne!(
+            backup_label(date, Some((9, 5, 7))),
+            backup_label(date, Some((9, 5, 8)))
+        );
     }
 
     /// The refusals' sentences come from the page's text table: English here, the build's source

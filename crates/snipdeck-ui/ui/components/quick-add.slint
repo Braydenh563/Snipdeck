@@ -248,7 +248,7 @@ export component QuickAdd inherits Rectangle {
                     text: @tr("Add");
                     variant: ButtonVariant.primary;
                     a11y-label: @tr("Add item");
-                    tooltip: @tr("Add (Enter)");
+                    tooltip: root.is-multi-line(field.text) ? @tr("Add (Ctrl+Enter)") : @tr("Add (Enter)");
                     clicked => { root.submit(); }
                 }
             }

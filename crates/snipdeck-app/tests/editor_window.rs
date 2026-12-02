@@ -282,6 +282,7 @@ fn new_snippet_in_the_kebab_opens_an_empty_editor_that_saves_text_from_the_keybo
         let cursor_title = r.panel.get_rows().row_data(0).expect("row").title;
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         assert!(ed.get_is_new());
         assert_eq!(ed.get_item_title(), "");
         assert_eq!(ed.get_kind_index(), 0);
@@ -375,6 +376,7 @@ fn ctrl_n_and_edit_in_the_main_window_open_the_editor() {
         chord(main.window(), &[Key::Control], "n");
         settle();
         assert!(r.ed().get_is_new(), "Ctrl+N: a new item");
+        title_first(&r.ed());
         // The editor is already up: Ctrl+N again brings it forward and keeps what is typed.
         type_text(r.ed().window(), "keep me");
         chord(main.window(), &[Key::Control], "n");
@@ -415,6 +417,7 @@ fn f1_opens_the_user_guide_and_keeps_the_editor_and_its_draft() {
         let r = rig();
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         type_text(ed.window(), "draft title");
         let before = r.effects.borrow().len();
         press(ed.window(), &key(Key::F1));
@@ -435,6 +438,7 @@ fn escape_on_an_untouched_editor_closes_it_and_with_changes_asks_before_discardi
         let r = rig();
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         press(ed.window(), &key(Key::Escape));
         settle();
         assert!(!r.editor_shown(), "nothing changed: closed at once");
@@ -442,6 +446,7 @@ fn escape_on_an_untouched_editor_closes_it_and_with_changes_asks_before_discardi
 
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         type_text(ed.window(), "draft title");
         press(ed.window(), &key(Key::Escape));
         settle();
@@ -508,6 +513,7 @@ fn what_is_typed_is_saved_as_a_draft_every_two_seconds_and_restored_after_a_rest
             let r = rig_at(data.path(), &provider);
             menu(&r, "New item");
             let ed = r.ed();
+            title_first(&ed);
             type_text(ed.window(), "Half a thought");
             click(
                 ed.window(),
@@ -674,6 +680,7 @@ fn a_link_without_a_scheme_is_refused_inline_and_a_good_one_saves() {
         let r = rig();
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         click(ed.window(), &find(&ed, "Link", AccessibleRole::RadioButton));
         assert_eq!(ed.get_kind_index(), 2);
         ed.set_content("example".into());
@@ -695,7 +702,7 @@ fn a_link_without_a_scheme_is_refused_inline_and_a_good_one_saves() {
             r.editor_shown(),
             "the refusal stays until the field is edited"
         );
-        ed.invoke_focus_title();
+        title_first(&ed);
         type_text(ed.window(), "s");
         save(&ed);
         assert!(!r.editor_shown());
@@ -732,6 +739,7 @@ fn a_new_file_item_asks_for_a_path_and_saves_a_copy() {
         fs::write(&path, b"file body").expect("write");
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         click(ed.window(), &find(&ed, "File", AccessibleRole::RadioButton));
         assert_eq!(ed.get_kind_index(), 5);
         assert!(!ed.get_can_browse(), "no file dialog off Windows");
@@ -763,6 +771,7 @@ fn a_path_that_is_not_a_file_is_refused_with_the_reason() {
         let r = rig();
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         click(
             ed.window(),
             &find(&ed, "Image", AccessibleRole::RadioButton),
@@ -812,6 +821,7 @@ fn a_sensitive_item_made_in_the_window_is_stored_encrypted_and_never_drafted() {
         let r = rig();
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         type_text(ed.window(), "Vault");
         ed.set_content("WINDOW-NEEDLE-4411".into());
         // Tall enough that Privacy, the last field under "More options", is in view.
@@ -1216,6 +1226,12 @@ fn leaving_preview_on_an_image_item_keeps_the_keyboard_in_the_window() {
     });
 }
 
+// A new text item now starts in Content (blind test 3 M20); these tests were written for the old Title-first start,
+// so they put the keyboard in the Title as a click would.
+fn title_first(ed: &ItemEditor) {
+    click(ed.window(), &find(ed, "Title", AccessibleRole::TextInput));
+}
+
 // ---- Where the keyboard lands -------------------------------------------------------------------
 // The test backend cannot say which element has the focus, so these type a letter and see which field took it.
 
@@ -1232,6 +1248,7 @@ fn a_save_refused_in_preview_puts_the_keyboard_in_the_field_that_holds_the_error
         let r = rig();
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         preview_on(&ed);
         save(&ed);
         assert!(!ed.get_preview_on());
@@ -1243,6 +1260,7 @@ fn a_save_refused_in_preview_puts_the_keyboard_in_the_field_that_holds_the_error
         let r = rig();
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         ed.set_content("body".into());
         ed.set_item_title("t".repeat(500).into());
         preview_on(&ed);
@@ -1260,6 +1278,7 @@ fn a_save_refused_in_preview_puts_the_keyboard_in_the_field_that_holds_the_error
         let r = rig();
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         click(
             ed.window(),
             &find(&ed, "Image", AccessibleRole::RadioButton),
@@ -1392,6 +1411,7 @@ fn a_focus_request_from_a_refused_image_does_not_reach_the_next_editor() {
         let r = rig();
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         click(
             ed.window(),
             &find(&ed, "Image", AccessibleRole::RadioButton),
@@ -1548,6 +1568,7 @@ fn a_focus_request_left_by_a_refused_file_does_not_survive_opening_a_file_item()
         // A saved File item to open later.
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         click(ed.window(), &find(&ed, "File", AccessibleRole::RadioButton));
         ed.set_source_path(path.to_str().expect("utf8").into());
         ed.set_item_title("Notes".into());
@@ -1559,6 +1580,7 @@ fn a_focus_request_left_by_a_refused_file_does_not_survive_opening_a_file_item()
         // A new File item refused in Preview leaves a request for the path field.
         menu(&r, "New item");
         let ed = r.ed();
+        title_first(&ed);
         click(ed.window(), &find(&ed, "File", AccessibleRole::RadioButton));
         settle();
         preview_on(&ed);
