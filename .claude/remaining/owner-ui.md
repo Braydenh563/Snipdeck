@@ -30,3 +30,7 @@
 - uncommitted goldens waiting for owner OK: 11 symbols, 11 item-editor, 3 board-manager (crop sent), plus settings-* and other golden files that changed from an editors-suite regen (not yet reviewed)
 - next: item 11 (board icon+colour in switcher), item 8 (find bar; show 2 layout crops first)
 - blocked: owner's OK on goldens before push/PR
+
+## Update 3 (item 13)
+- done: Space.scroll-gutter (18px = hovered well + a step); FormScroll (settings, editors, help, tips, fill form...) and Symbols use it; tests/scroll_gutter.rs (Help > Shortcuts, fails 580>578 before, passes after)
+- next: audit the other OverlayScrollbar users with right-aligned content (picker, dialog, text_field, item-viewer, chooser, command-palette, list_manager, board_manager, panel, main_window, editors tag list) and add each to scroll_gutter.rs; regenerate and crop the goldens the FormScroll change moved (settings-*, editors, help, onboarding...) — none reviewed yet
