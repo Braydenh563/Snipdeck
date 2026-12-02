@@ -2,7 +2,7 @@
 //! a number of columns, with the keyboard table and the group jump points. Slint-free (the
 //! binding turns [`Grid`] into the window's rows), so it is tested without a window.
 
-use snipdeck_symbols::{Catalog, Kind, Lang, SymbolId, search};
+use snipdeck_symbols::{Catalog, FancyStyle, Kind, Lang, SymbolId, fancy, search};
 use snipdeck_ui::symbol_nav::NavRow;
 
 /// Height of a section header row.
@@ -27,6 +27,9 @@ pub const fn kind_of(tab: i32) -> Option<Kind> {
         _ => None,
     }
 }
+
+/// The Styles tab's number: the fancy-text converter, one row per [`FancyStyle`].
+pub const STYLES_TAB: i32 = 5;
 
 /// A section's title, before translation (the binding words it through the window's texts).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -235,6 +238,37 @@ fn kinds_by_use(recents: &[SymbolId], only: Option<Kind>) -> Vec<Kind> {
     kinds
 }
 
+/// The Styles tab for the text `typed`: one single-chip row per style, the cell's `index` being the
+/// style's place in [`FancyStyle::ALL`]. No rows while the text is blank. Also returns each row's styled text.
+#[must_use]
+pub fn build_styles(typed: &str) -> (Grid, Vec<String>) {
+    let mut grid = Grid::default();
+    let mut texts = Vec::new();
+    if typed.trim().is_empty() {
+        return (grid, texts);
+    }
+    let mut y = 0.0;
+    for (i, style) in FancyStyle::ALL.iter().enumerate() {
+        grid.rows.push(Row {
+            title: None,
+            link: None,
+            cells: vec![Cell {
+                index: i,
+                flat: i,
+                wide: true,
+            }],
+            chips: true,
+            y,
+            h: CHIP_H,
+        });
+        y += CHIP_H;
+        grid.items.push(i);
+        grid.nav.push(NavRow::cells(i, 1));
+        texts.push(fancy(typed, *style));
+    }
+    (grid, texts)
+}
+
 /// The grid for `tab` (0 All, 1 Emoji, 2 Kaomoji, 3 Icons, 4 Characters) and `query`, in `columns` columns.
 /// `recents` are the symbols used last, newest first. Without a query the grid opens with the
 /// recents of the kind; with one it is the ranked results.
@@ -338,6 +372,18 @@ fn browse(
 #[cfg(test)]
 mod tests {
     use snipdeck_symbols::EMOJI_GROUPS;
+
+    #[test]
+    fn the_styles_tab_has_a_row_per_style_and_none_without_text() {
+        let (grid, texts) = super::build_styles("Hello");
+        assert_eq!(grid.rows.len(), 13);
+        assert_eq!(grid.items.len(), 13);
+        assert_eq!(texts.len(), 13);
+        assert_eq!(texts[0], "𝐇𝐞𝐥𝐥𝐨");
+        assert_eq!(grid.row_of(12), Some(12));
+        let (blank, none) = super::build_styles("  ");
+        assert!(blank.rows.is_empty() && none.is_empty());
+    }
     use snipdeck_ui::symbol_nav::{Move, navigate};
 
     use super::*;

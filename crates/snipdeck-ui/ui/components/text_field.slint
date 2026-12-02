@@ -253,6 +253,8 @@ export component TextField inherits VerticalLayout {
                 // The line numbers scroll with the text: same font and size as the input, so each row lines up.
                 if root.line-numbers && !root.single-line: Rectangle {
                     width: gutter-text.preferred-width + Space.s1;
+                    // The column moves with the scroll, so it is cut at the text box (blind test 3 H6).
+                    clip: true;
                     gutter-text := Text {
                         x: 0px;
                         y: flick.content-y;

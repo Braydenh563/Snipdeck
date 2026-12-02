@@ -66,6 +66,15 @@ export global SymbolTexts {
     pure public function kaomoji-label(tag: string, place: int, of: int) -> string {
         return @tr("{}, {} of {}", tag, place, of);
     }
+    pure public function style-name(i: int) -> string {
+        return i == 0 ? @tr("Bold") : i == 1 ? @tr("Italic") : i == 2 ? @tr("Bold italic") : i == 3 ? @tr("Script")
+            : i == 4 ? @tr("Bold script") : i == 5 ? @tr("Fraktur") : i == 6 ? @tr("Bold fraktur") : i == 7 ? @tr("Double-struck")
+            : i == 8 ? @tr("Sans-serif") : i == 9 ? @tr("Monospace") : i == 10 ? @tr("Circled") : i == 11 ? @tr("Fullwidth") : @tr("Small caps");
+    }
+    // A style row's screen-reader name: the style and the converted text.
+    pure public function style-label(name: string, text: string) -> string { return @tr("{}: {}", name, text); }
+    pure public function styles-empty() -> string { return @tr("Type some text above"); }
+    pure public function styles-empty-body() -> string { return @tr("Each style shows below; click one to paste it."); }
     pure public function sample-label() -> string { return @tr("Selected symbol"); }
     pure public function no-match(query: string) -> string { return @tr("No symbols match “{}”", query); }
     pure public function no-match-body() -> string { return @tr("Try another word, or a different kind."); }
@@ -75,7 +84,7 @@ export component SymbolsView inherits Rectangle {
     in property <[SymbolRow]> rows;
     // The group strip's buttons (one per group, not one per grid row).
     in property <[SymbolGroup]> groups;
-    // 0 All, 1 Emoji, 2 Kaomoji, 3 Icons, 4 Characters.
+    // 0 All, 1 Emoji, 2 Kaomoji, 3 Icons, 4 Characters, 5 Styles.
     in property <int> kind: 0;
     in-out property <string> query <=> search.text;
     // The tab opened with the focus in its search; false when the arrows of the tab row opened it (the focus stays there).
@@ -96,7 +105,7 @@ export component SymbolsView inherits Rectangle {
     // The chosen group of the strip (-1 none).
     in property <int> group: -1;
     // A kind with groups, no query: the strip of group buttons (icons for emoji, names for the rest).
-    property <bool> strip-shown: root.kind != 0 && root.query == "";
+    property <bool> strip-shown: root.kind != 0 && root.kind != 5 && root.query == "";
     property <bool> text-strip: root.kind != 1;
     out property <int> columns: max(1, floor((root.width - 2 * Space.s2) / Space.cell));
     out property <length> side-pad: (root.width - root.columns * Space.cell) / 2;
@@ -210,8 +219,8 @@ export component SymbolsView inherits Rectangle {
                 height: self.box-height;
                 min-box-h: Space.s8;
                 clearable: true;
-                placeholder: @tr("Search emoji, kaomoji, icons, characters");
-                label: @tr("Search symbols");
+                placeholder: root.kind == 5 ? @tr("Type text to restyle") : @tr("Search emoji, kaomoji, icons, characters");
+                label: root.kind == 5 ? @tr("Text to restyle") : @tr("Search symbols");
                 clear-label: @tr("Clear search");
                 edited(text) => { root.query-edited(text); }
                 changed has-focus => { root.focus-changed(self.has-focus); }
@@ -243,12 +252,12 @@ export component SymbolsView inherits Rectangle {
                     padding-right: Space.s2;
                     spacing: Space.s0-5;
                     alignment: start;
-                    for name[i] in [@tr("All"), @tr("Emoji"), @tr("Kaomoji"), @tr("Icons"), @tr("Characters")]: Tab {
+                    for name[i] in [@tr("All"), @tr("Emoji"), @tr("Kaomoji"), @tr("Icons"), @tr("Characters"), @tr("Styles")]: Tab {
                         text: name;
                         accent: Theme.accent;
                         selected: root.kind == i;
                         index: i;
-                        count: 5;
+                        count: 6;
                         clicked => { root.kind-picked(i); }
                         // The chosen tab is kept in view when it is chosen, laid out again (text size) or shown at start.
                         init => { root.track-kind(self.selected, self.x, self.width); }
@@ -525,7 +534,7 @@ export component SymbolsView inherits Rectangle {
                             background: self.chosen ? Theme.bg-selected : ctouch.has-hover ? Theme.bg-hover : transparent;
                             accessible-role: list-item;
                             accessible-label: cell.label;
-                            accessible-description: cell.kind == 0 ? @tr("Emoji") : cell.kind == 1 ? @tr("Kaomoji") : cell.kind == 2 ? @tr("Icon") : @tr("Character");
+                            accessible-description: cell.kind == 0 ? @tr("Emoji") : cell.kind == 1 ? @tr("Kaomoji") : cell.kind == 2 ? @tr("Icon") : cell.kind == 4 ? @tr("Style") : @tr("Character");
                             accessible-item-selectable: true;
                             accessible-item-selected: self.chosen;
                             accessible-action-default => { root.selected = cell.flat; root.selected-cell = cell; root.cell-used(cell.flat); }
@@ -549,7 +558,7 @@ export component SymbolsView inherits Rectangle {
                                 image-fit: contain;
                             }
                             // Kaomoji, and an emoji whose art is missing: the characters themselves.
-                            if cell.stand-in == "" && (cell.kind == 1 || cell.kind == 3 || (cell.kind == 0 && !(cell.art >= 0 && cbox.picture.width > 0))): Text {
+                            if cell.stand-in == "" && cell.kind != 4 && (cell.kind == 1 || cell.kind == 3 || (cell.kind == 0 && !(cell.art >= 0 && cbox.picture.width > 0))): Text {
                                 width: parent.width;
                                 height: parent.height;
                                 text: cell.text;
@@ -561,8 +570,33 @@ export component SymbolsView inherits Rectangle {
                                 overflow: elide;
                                 accessible-role: AccessibleRole.none;
                             }
+                            // A style row: its name, then the converted text.
+                            if cell.kind == 4: HorizontalLayout {
+                                padding-left: Space.s2;
+                                padding-right: Space.s2;
+                                spacing: Space.s2;
+                                Text {
+                                    width: min(parent.width * 0.35, Space.s8 * 3);
+                                    font-family: Fonts.sans;
+                                    text: cell.stand-in;
+                                    font-size: Type.xs;
+                                    color: cbox.chosen ? Theme.text-on-selected : Theme.text-secondary;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    accessible-role: AccessibleRole.none;
+                                }
+                                Text {
+                                    text: cell.text;
+                                    font-family: Fonts.symbols;
+                                    font-size: Type.base;
+                                    color: cbox.chosen ? Theme.text-on-selected : Theme.text-primary;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    accessible-role: AccessibleRole.none;
+                                }
+                            }
                             // A space and the like: its short name in a box, so the cell is not empty.
-                            if cell.stand-in != "": Rectangle {
+                            if cell.stand-in != "" && cell.kind != 4: Rectangle {
                                 width: min(parent.width - 2 * Space.s1, cstand.preferred-width + 2 * Space.s1);
                                 height: cstand.preferred-height + Space.s1;
                                 x: (parent.width - self.width) / 2;
@@ -659,13 +693,13 @@ export component SymbolsView inherits Rectangle {
                     y: (parent.height - self.height) / 2;
                     image-fit: contain;
                 }
-                if pbox.pcell.kind == 1 || pbox.pcell.kind == 3 || (pbox.pcell.kind == 0 && pbox.pcell.art < 0): Text {
+                if pbox.pcell.kind == 1 || pbox.pcell.kind == 3 || pbox.pcell.kind == 4 || (pbox.pcell.kind == 0 && pbox.pcell.art < 0): Text {
                     x: Space.s2;
                     width: parent.width - 2 * Space.s2;
                     height: parent.height;
-                    text: pbox.pcell.stand-in != "" ? pbox.pcell.stand-in : pbox.pcell.text;
+                    text: pbox.pcell.stand-in != "" && pbox.pcell.kind != 4 ? pbox.pcell.stand-in : pbox.pcell.text;
                     font-family: pbox.pcell.kind == 0 ? Fonts.sans : Fonts.symbols;
-                    font-size: pbox.pcell.kind == 1 || pbox.pcell.stand-in != "" ? Type.lg : Type.xl * 1.5;
+                    font-size: pbox.pcell.kind == 1 || pbox.pcell.kind == 4 || pbox.pcell.stand-in != "" ? Type.lg : Type.xl * 1.5;
                     color: Theme.text-primary;
                     vertical-alignment: center;
                     overflow: elide;
