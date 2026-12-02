@@ -777,6 +777,20 @@ ui_tests! {
         assert!(!missing(&ui, "New item in Work", AccessibleRole::Button), "Esc folds the box back to the row");
     }
 
+    // Blind test 3 M2: the kind chosen in the box was lost on "More options" (the editor opened on Text).
+    fn more_options_hands_the_chosen_kind_and_sensitive_to_the_full_editor() {
+        let (ui, log) = start();
+        ui.set_add_list_name("Work".into());
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        type_text(ui.window(), "plain words");
+        find(&ui, "Template", AccessibleRole::RadioButton).invoke_accessible_default_action();
+        settle();
+        take(&log);
+        find(&ui, "More options: open the full editor", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["quick-add-full:plain words:2:false"]);
+    }
+
     fn enter_in_the_quick_add_box_folds_it_after_creating_and_a_new_item_opens_it_empty() {
         let (ui, log) = start();
         ui.set_add_list_name("Work".into());
