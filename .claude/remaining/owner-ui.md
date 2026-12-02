@@ -17,3 +17,9 @@
 
 ## Blocked
 - golden push needs owner OK in this session
+
+## Update
+- done+committed locally: item 6 (detail splitter/toggle/Ctrl+Shift+B/main_detail_width; main_window_logic 148 pass; snipdeck-app settings test NOT run), item 7 (Text tools gap, test fails -3px before / passes after)
+- uncommitted goldens waiting for owner OK: 11 symbols + 11 item-editor (crops sent); main-window goldens not yet checked
+- queued from hub, not started: 9 (boards: only-board delete, Clear board), 12 (home icon for start board; bundle with 9), 8 (find bar: show 2 layout crops first), 11 (board icon+colour in switcher)
+- items 0 and 10 moved to claude/startup-import-fix
