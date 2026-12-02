@@ -781,6 +781,8 @@ ui_tests! {
     // Blind test 3 M18: once the box has several lines, Enter adds a line, so the button names Ctrl+Enter.
     fn the_add_button_names_the_key_that_saves_in_each_mode() {
         let (ui, _log) = start();
+        // The host answers this one, as the app's binding does.
+        ui.on_is_multi_line(|text| text.contains('\n'));
         ui.set_add_list_name("Work".into());
         chord(ui.window(), &[Key::Control], "n");
         settle();
