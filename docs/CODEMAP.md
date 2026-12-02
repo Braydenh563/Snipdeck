@@ -876,8 +876,8 @@ open_failed | crates/snipdeck-app/src/controller/editor_ctl.rs:854
 impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/editor_ctl/open.rs:19
 item_editor_open | crates/snipdeck-app/src/controller/editor_ctl/open.rs:30
 open_new_item | crates/snipdeck-app/src/controller/editor_ctl/open.rs:36
-cursor_anchor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:67
-open_new_item_with | crates/snipdeck-app/src/controller/editor_ctl/open.rs:89
+cursor_anchor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:59
+open_new_item_with | crates/snipdeck-app/src/controller/editor_ctl/open.rs:81
 open_new_item_secret | crates/snipdeck-app/src/controller/editor_ctl/open.rs:134
 toggle_item_sensitive | crates/snipdeck-app/src/controller/editor_ctl/open.rs:163
 open_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:180
