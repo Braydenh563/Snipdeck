@@ -3213,11 +3213,11 @@ export component PanelWindow inherits Window {
             width: max(0px, deck.width - 2 * Space.s3);
             height: self.preferred-height;
             x: deck.absolute-position.x + Space.s3;
-            // Over the footer, 4 above the window's foot, so it covers neither the card just saved nor the open
-            // "New item" box at the foot of the list (blind test 2 M14). The selection bar and the paste stack take
-            // the footer's slot with buttons of their own: the toast then stays above them, at the foot of the deck.
+            // Just above the footer, so its Undo never lies on "Open Main window" (blind test 3 H9). The selection bar
+            // and the paste stack take the footer's slot with buttons of their own: the toast then stays above them,
+            // at the foot of the deck.
             y: root.footer-shown
-                ? root.height - self.height - Space.s1
+                ? root.height - root.footer-h - self.height - Space.s1
                 : deck.absolute-position.y + deck.height - self.height - Space.s2;
             // The toast goes with its button: the focus goes back to typing first.
             undo => { root.focus-typing(); root.toast-undo(); }

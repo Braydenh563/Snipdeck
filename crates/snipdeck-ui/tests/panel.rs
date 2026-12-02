@@ -857,10 +857,9 @@ fn panel_undo_toast_in_dark() {
     h.component.set_toast_undo_label("Undo".into());
     h.component.set_toast_kind(ToastKind::Neutral);
     let f = render(&h);
-    // The ink toast: 40 tall, inset 12 from both sides, over the footer 4 above the window's foot (blind test 2
-    // M14). Dark ink is the light neutral. Sampled in the upper part of the toast, clear of the text (a neutral
+    // The ink toast: 40 tall, inset 12 from both sides, 4 above the footer (blind test 3 H9). Dark ink is the light neutral. Sampled in the upper part of the toast, clear of the text (a neutral
     // toast has no icon: the text starts at the inset).
-    let (left, y) = (12 + 2, SIZE.1 - 4 - 34);
+    let (left, y) = (12 + 2, SIZE.1 - FOOTER_H - 4 - 34);
     assert_eq!(
         f.pixel(left, y),
         [0xEB, 0xE9, 0xE7],
@@ -874,32 +873,31 @@ fn panel_undo_toast_in_dark() {
     assert_golden("panel-undo-toast-dark", &f);
 }
 
-/// Blind test 2 M14: a toast covered the card just saved and the open "New item" box at the foot of the
-/// list. It sits over the footer instead (4 from the bottom), and above the selection bar while that
-/// takes the footer's slot (the bar's buttons stay in reach).
+/// Blind test 3 H9: the toast's Undo lay on "Open Main window". The toast sits just above the footer
+/// (and above the selection bar while that takes the footer's slot), so the footer stays clear.
 #[test]
-fn the_toast_sits_over_the_footer_not_the_foot_of_the_list() {
+fn the_toast_sits_above_the_footer_and_leaves_it_clear() {
     const INK: [u8; 3] = [0xEB, 0xE9, 0xE7];
     let h = panel(SIZE, true);
     h.component.set_toast_text("Saved to Addresses".into());
     h.component.set_toast_kind(ToastKind::Neutral);
+    let above_footer = SIZE.1 - FOOTER_H - 4 - 34;
+    let in_footer = SIZE.1 - 8;
     let f = render(&h);
-    let over_footer = SIZE.1 - 4 - 34;
-    let foot_of_list = SIZE.1 - FOOTER_H - 8 - 34;
-    assert_eq!(f.pixel(14, over_footer), INK, "the toast covers the footer");
-    assert_ne!(
-        f.pixel(14, foot_of_list),
+    assert_eq!(
+        f.pixel(14, above_footer),
         INK,
-        "the foot of the list stays clear"
+        "the toast is above the footer"
     );
+    assert_ne!(f.pixel(14, in_footer), INK, "the footer is clear");
     h.component.set_marked_count(2);
     let f = render(&h);
     assert_eq!(
-        f.pixel(14, foot_of_list),
+        f.pixel(14, above_footer),
         INK,
-        "with the selection bar the toast stays above it"
+        "above the selection bar too"
     );
-    assert_ne!(f.pixel(14, over_footer), INK, "the bar is not covered");
+    assert_ne!(f.pixel(14, in_footer), INK, "the bar is not covered");
 }
 
 // ---- Keyboard focus ---------------------------------------------------------------------------

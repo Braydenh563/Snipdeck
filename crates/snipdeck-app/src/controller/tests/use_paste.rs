@@ -1776,8 +1776,11 @@ fn a_paste_returns_at_once_and_its_tail_finishes_on_the_tick() {
     assert!(w.ctl.paste_pending(), "the key is out, the tail waits");
     assert_eq!(uses(&w, w.ids[1]), 0, "not counted before it ends");
     assert!(
-        w.ctl.view().toast.is_none(),
-        "the toast waits for the real end"
+        matches!(
+            w.ctl.view().toast.expect("toast").message,
+            ToastMessage::Pasted { .. }
+        ),
+        "the toast goes up when the key is out (blind test 3 H1); a failed restore replaces it at the end"
     );
     // Ticks without the time passing change nothing and never sleep.
     let slept = w.ctl.services().timing.slept.clone();
@@ -1855,6 +1858,38 @@ fn a_use_while_a_stuck_paste_waits_is_turned_away_without_freezing() {
     );
     w.ctl.drain_paste();
     assert_eq!(uses(&w, w.ids[1]), 0);
+}
+
+// Blind test 3 H1: the toast named the previous paste, and the first paste got none, because it
+// waited for the Target to take the data.
+#[test]
+fn the_toast_names_the_paste_that_just_went_out_not_the_one_before() {
+    let mut w = world();
+    w.ctl.services.clipboard.asks_after_polls = None;
+    w.ctl.activate_row(0, UseMode::Paste);
+    assert!(w.ctl.paste_pending(), "the Target has not asked yet");
+    let first = w.ctl.view().toast.expect("a toast for the first paste");
+    let ToastMessage::Pasted { item, .. } = first.message else {
+        panic!("{:?}", first.message)
+    };
+    assert_eq!(item, w.ctl.store().item(w.ids[0]).expect("item").title);
+}
+
+// Blind test 3 H3: an unpinned Panel hides after a paste, and the toast must still be up
+// (the floating toast window shows it once the Panel is gone).
+#[test]
+fn an_unpinned_paste_hides_the_panel_and_the_toast_is_still_up() {
+    let mut w = world();
+    w.ctl.update_settings(|s| s.panel_hide_after_use = true);
+    w.ctl.set_on_top(false);
+    w.ctl.on_hotkey(HotkeyAction::TogglePanel);
+    w.ctl.on_hotkey(HotkeyAction::TogglePanel);
+    assert!(w.ctl.visible());
+    let used = w.ctl.activate_row(0, UseMode::Paste);
+    assert_eq!(w.ctl.after_use(&used), [Effect::HidePanel]);
+    assert!(!w.ctl.visible());
+    let toast = w.ctl.view().toast.expect("the toast outlives the Panel");
+    assert!(matches!(toast.message, ToastMessage::Pasted { .. }));
 }
 
 #[test]

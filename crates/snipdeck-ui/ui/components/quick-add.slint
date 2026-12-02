@@ -204,9 +204,10 @@ export component QuickAdd inherits Rectangle {
                     }
                 }
             }
-            HorizontalLayout {
+            // The kinds get the full width and Sensitive sits under them: side by side the row was cut
+            // ("Sensitive" 16 px past the Panel's edge, kind names elided; blind test 3 H8).
+            VerticalLayout {
                 spacing: Space.s2;
-                alignment: space-between;
                 Segmented {
                     options: [@tr("Text"), @tr("Link"), @tr("Template"), @tr("Code")];
                     current: root.kind;
@@ -216,9 +217,12 @@ export component QuickAdd inherits Rectangle {
                         root.chosen-kind = index;
                     }
                 }
-                Toggle {
-                    text: @tr("Sensitive");
-                    checked <=> root.sensitive;
+                HorizontalLayout {
+                    alignment: start;
+                    Toggle {
+                        text: @tr("Sensitive");
+                        checked <=> root.sensitive;
+                    }
                 }
             }
             HorizontalLayout {

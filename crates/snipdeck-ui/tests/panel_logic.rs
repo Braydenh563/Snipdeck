@@ -777,6 +777,20 @@ ui_tests! {
         assert!(!missing(&ui, "New item in Work", AccessibleRole::Button), "Esc folds the box back to the row");
     }
 
+    // Blind test 3 M2: the kind chosen in the box was lost on "More options" (the editor opened on Text).
+    fn more_options_hands_the_chosen_kind_and_sensitive_to_the_full_editor() {
+        let (ui, log) = start();
+        ui.set_add_list_name("Work".into());
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        type_text(ui.window(), "plain words");
+        find(&ui, "Template", AccessibleRole::RadioButton).invoke_accessible_default_action();
+        settle();
+        take(&log);
+        find(&ui, "More options: open the full editor", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["quick-add-full:plain words:2:false"]);
+    }
+
     fn enter_in_the_quick_add_box_folds_it_after_creating_and_a_new_item_opens_it_empty() {
         let (ui, log) = start();
         ui.set_add_list_name("Work".into());
@@ -1214,6 +1228,28 @@ ui_tests! {
         let tab = find(&ui, "Code", AccessibleRole::Tab);
         assert_eq!(tab.accessible_label().as_deref(), Some("Code"));
         assert!(tab.size().height >= 24.0);
+    }
+
+    // Blind test 3 H2: with several lists the strip must show the current one, whichever way it was chosen.
+    fn the_tab_strip_scrolls_the_current_list_into_view_when_the_host_changes_it() {
+        let (ui, _log) = start();
+        let names = ["Customer replies", "Email replies", "Addresses", "Contact details", "Advanced thermodynamics"];
+        let tabs: Vec<snipdeck_ui::TabItem> = names
+            .iter()
+            .map(|n| snipdeck_ui::TabItem { text: (*n).into(), accent: fixture::TEAL_600, icon: slint::Image::default() })
+            .collect();
+        ui.set_tabs(ModelRc::new(VecModel::from(tabs)));
+        settle();
+        let bar = find(&ui, "Lists", AccessibleRole::TabList);
+        let lists = find(&ui, "All lists", AccessibleRole::Button);
+        for index in [4_usize, 1, 3, 0] {
+            ui.set_current_tab(i32::try_from(index).expect("small"));
+            settle();
+            let tab = find(&ui, names[index], AccessibleRole::Tab);
+            let (p, sz) = (tab.absolute_position(), tab.size());
+            assert!(p.x >= bar.absolute_position().x - 0.5, "{index}: starts inside the bar: {p:?}");
+            assert!(p.x + sz.width <= lists.absolute_position().x + 0.5, "{index}: ends before the buttons: {p:?} {sz:?}");
+        }
     }
 
     fn right_clicking_a_tab_asks_for_its_list_menu_and_the_tab_says_it_has_one() {
