@@ -56,7 +56,7 @@ fn ink_middle(f: &Frame, bg: [u8; 3], xs: std::ops::Range<u32>, ys: std::ops::Ra
         }
     }
     assert!(lo <= hi, "no ink found");
-    (lo + hi + 1) as f32 / 2.0
+    f32::from(u16::try_from(lo + hi + 1).expect("a small row number")) / 2.0
 }
 
 #[test]

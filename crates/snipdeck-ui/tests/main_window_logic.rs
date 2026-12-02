@@ -1800,7 +1800,7 @@ ui_tests! {
             w.dispatch_event(WindowEvent::PointerReleased { position: to, button: PointerEventButton::Left });
             settle();
         };
-        assert!(ui.get_detail_splitter_focused() == false);
+        assert!(!ui.get_detail_splitter_focused());
         drag(-100.0);
         assert!((ui.get_detail_width() - 460).abs() <= 1, "dragging left by 100 widens the pane: {}", ui.get_detail_width());
         assert!(take(&log).iter().any(|l| l.starts_with("detail-width:")), "the host is told once the drag ends");
