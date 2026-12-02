@@ -328,11 +328,11 @@ The Recent inbox keeps the text you copy in other programs, so you can find it a
 
 ## Symbols
 
-The Panel's **Symbols** tab (the smiley next to Recent) holds emoji, kaomoji, icons and characters. Type in **Search emoji,
+The Panel's **Symbols** tab (the smiley next to Recent) holds emoji, kaomoji, icons, characters and fancy text. Type in **Search emoji,
 kaomoji, icons, characters** or pick **Emoji**, **Kaomoji**, **Icons** or **Characters** and a group. Characters has punctuation, arrows,
 maths, currency, letters and numbers, super and subscripts, technical and box-drawing signs, shapes, runes, accented
 Latin letters, Cyrillic, Braille, games (chess, cards, dice), zodiac and music. Kaomoji has about 1,000 faces and the classic text
-emoticons. Click a symbol to paste it into the app you were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
+emoticons. **Styles** turns your words into fancy text: type a word or line in the box (it says **Type text to restyle**) and the tab shows it in 13 styles, such as bold, italic, script, fraktur, double-struck, monospace, circled, fullwidth and small caps. Click a style to paste it; `Shift`+click copies it. These are Unicode characters, not formatting, so they paste into any app, but a screen reader or a search may not read them as normal letters. Click a symbol to paste it into the app you were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
 the tab and its `Ctrl+K` command, turn off **Show Symbols tab** in Settings.
 
 ## Help and the welcome tour
