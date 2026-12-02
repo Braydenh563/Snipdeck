@@ -21,6 +21,10 @@ pub const PANEL_WIDTH_DEFAULT: u32 = 320;
 pub const MAIN_SIDEBAR_WIDTH: std::ops::RangeInclusive<u32> = 200..=320;
 /// The Main sidebar's default width (what it was before it could be resized).
 pub const MAIN_SIDEBAR_WIDTH_DEFAULT: u32 = 232;
+/// Narrowest and widest Main Detail pane, in logical pixels at 100 % text size.
+pub const MAIN_DETAIL_WIDTH: std::ops::RangeInclusive<u32> = 240..=560;
+/// The Detail pane's default width (what it was before it could be resized).
+pub const MAIN_DETAIL_WIDTH_DEFAULT: u32 = 360;
 /// How many daily backups may be kept (Settings > Backups).
 pub const BACKUPS_KEEP: std::ops::RangeInclusive<u32> = 1..=60;
 /// The default number of backups kept (SPEC 5.7a).
@@ -894,6 +898,8 @@ pub struct Settings {
     pub main_sidebar_collapsed: bool,
     /// The Main window's Detail pane is on (View menu); it shows only while the window is wide.
     pub main_detail_open: bool,
+    /// The Detail pane's width in logical pixels at 100 % text size (240 to 560).
+    pub main_detail_width: u32,
     /// The sort of the Main window's sections that are not a list (a list keeps its own in the
     /// library): `all`, `pinned` and `tag:<id>`, each a sort word (`name`, `modified-reversed`).
     /// Absent in older files, and a section with no entry is in manual order.
@@ -1049,6 +1055,7 @@ impl Default for Settings {
             main_sidebar_width: MAIN_SIDEBAR_WIDTH_DEFAULT,
             main_sidebar_collapsed: false,
             main_detail_open: true,
+            main_detail_width: MAIN_DETAIL_WIDTH_DEFAULT,
             section_sorts: std::collections::BTreeMap::new(),
             programs: builtin_program_rules(),
             no_paste_apps: Vec::new(),
@@ -1308,6 +1315,7 @@ impl Settings {
         field!(main_sidebar_width);
         field!(main_sidebar_collapsed);
         field!(main_detail_open);
+        field!(main_detail_width);
         field!(section_sorts);
         if let Some(rules) = map.get("programs").and_then(programs_from_value) {
             settings.programs = rules;
@@ -1462,6 +1470,9 @@ impl Settings {
         self.main_sidebar_width = self
             .main_sidebar_width
             .clamp(*MAIN_SIDEBAR_WIDTH.start(), *MAIN_SIDEBAR_WIDTH.end());
+        self.main_detail_width = self
+            .main_detail_width
+            .clamp(*MAIN_DETAIL_WIDTH.start(), *MAIN_DETAIL_WIDTH.end());
         self.backups_keep = self
             .backups_keep
             .clamp(*BACKUPS_KEEP.start(), *BACKUPS_KEEP.end());
@@ -1883,6 +1894,15 @@ mod tests {
             Settings::from_json(r#"{"version":0,"from_the_future":{"a":1},"theme":"light"}"#);
         assert_eq!(settings.theme, Theme::Light);
         assert_eq!(settings.version, VERSION);
+    }
+
+    #[test]
+    fn detail_width_clamps_240_560_and_defaults_to_360() {
+        assert_eq!(Settings::from_json("{}").main_detail_width, 360);
+        assert_eq!(Settings::from_json(r#"{"main_detail_width":10}"#).main_detail_width, 240);
+        assert_eq!(Settings::from_json(r#"{"main_detail_width":9999}"#).main_detail_width, 560);
+        let kept = Settings { main_detail_width: 420, ..Settings::default() };
+        assert_eq!(Settings::from_json(&kept.to_json()).main_detail_width, 420);
     }
 
     #[test]

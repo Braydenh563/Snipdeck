@@ -211,6 +211,8 @@ fn start() -> (MainWindow, Log) {
     hook!(on_add_list_requested, || "add-list".to_string());
     hook!(on_close_requested, || "close".to_string());
     hook!(on_sidebar_width_changed, |w| format!("sidebar-width:{w}"));
+    hook!(on_detail_width_changed, |w| format!("detail-width:{w}"));
+    hook!(on_detail_open_changed, |o| format!("detail-open:{o}"));
     hook!(on_sidebar_collapsed_changed, |c| format!(
         "sidebar-collapsed:{c}"
     ));
@@ -1772,6 +1774,77 @@ ui_tests! {
         ui.window().set_size(slint::LogicalSize::new(232.0 + 360.0 + 854.0, 640.0));
         settle();
         assert!(find(&ui, "Commands (Ctrl+K)", AccessibleRole::Button).size().width > keys + 40.0, "the keys go at the list's 854, not the window's");
+    }
+
+    // Item 6: the Detail pane has its own splitter (drag, Left / Right, Home / End) and a toggle that gives the room back.
+    fn the_detail_splitter_drags_the_pane_within_its_bounds() {
+        use slint::platform::{PointerEventButton, WindowEvent};
+        let (ui, log) = start();
+        ui.set_detail_open(true);
+        ui.window().set_size(slint::LogicalSize::new(1500.0, 640.0));
+        settle();
+        assert!(ui.get_detail_shown());
+        take(&log);
+        let splitter = find(&ui, "Resize detail pane", AccessibleRole::Slider);
+        assert!((splitter.size().width - 24.0).abs() < 0.5, "24 px hit area: {:?}", splitter.size());
+        assert_eq!(splitter.accessible_value().as_deref(), Some("360"));
+        let from = centre_of(&splitter);
+        let drag = |dx: f32| {
+            let w = ui.window();
+            let at = centre_of(&find(&ui, "Resize detail pane", AccessibleRole::Slider));
+            w.dispatch_event(WindowEvent::PointerMoved { position: at });
+            w.dispatch_event(WindowEvent::PointerPressed { position: at, button: PointerEventButton::Left });
+            let to = slint::LogicalPosition::new(at.x + dx, at.y);
+            w.dispatch_event(WindowEvent::PointerMoved { position: slint::LogicalPosition::new(at.x + dx / 2.0, at.y) });
+            w.dispatch_event(WindowEvent::PointerMoved { position: to });
+            w.dispatch_event(WindowEvent::PointerReleased { position: to, button: PointerEventButton::Left });
+            settle();
+        };
+        assert!(ui.get_detail_splitter_focused() == false);
+        drag(-100.0);
+        assert!((ui.get_detail_width() - 460).abs() <= 1, "dragging left by 100 widens the pane: {}", ui.get_detail_width());
+        assert!(take(&log).iter().any(|l| l.starts_with("detail-width:")), "the host is told once the drag ends");
+        assert!(ui.get_detail_splitter_focused(), "a press focuses it");
+        assert!(centre_of(&find(&ui, "Resize detail pane", AccessibleRole::Slider)).x < from.x, "the splitter follows");
+        drag(-2000.0);
+        assert!(ui.get_detail_width() <= 560 && ui.get_detail_width() >= 500, "capped at 560 (or the list's 480): {}", ui.get_detail_width());
+        drag(2000.0);
+        assert_eq!(ui.get_detail_width(), 240, "and at 240 the other way");
+        // Keys: Left widens (the pane grows leftward), Right narrows, in 8 px steps.
+        press_key(&ui, Key::LeftArrow);
+        assert_eq!(ui.get_detail_width(), 248);
+        press_key(&ui, Key::RightArrow);
+        press_key(&ui, Key::RightArrow);
+        assert_eq!(ui.get_detail_width(), 240, "stops at 240");
+        press_key(&ui, Key::End);
+        assert!(ui.get_detail_width() >= 500, "End is the widest the window allows: {}", ui.get_detail_width());
+        press_key(&ui, Key::Home);
+        assert_eq!(ui.get_detail_width(), 240);
+        let _ = from;
+    }
+
+    fn the_detail_toggle_hides_the_pane_and_the_list_takes_the_room() {
+        let (ui, log) = start();
+        ui.set_detail_open(true);
+        ui.window().set_size(slint::LogicalSize::new(1500.0, 640.0));
+        settle();
+        assert!(ui.get_detail_shown());
+        let list_w = || by_role(&ui, AccessibleRole::ListItem).iter().map(|e| e.size().width).fold(0.0_f32, f32::max);
+        let narrow = list_w();
+        let toggle = find(&ui, "Detail pane", AccessibleRole::Button);
+        assert_eq!(toggle.accessible_checked(), Some(true));
+        take(&log);
+        toggle.invoke_accessible_default_action();
+        settle();
+        assert!(!ui.get_detail_shown());
+        assert!(take(&log).contains(&"detail-open:false".to_string()));
+        assert!(missing(&ui, "Resize detail pane", AccessibleRole::Slider), "no splitter without the pane");
+        assert!(list_w() > narrow + 300.0, "the list took the pane's room: {narrow} -> {}", list_w());
+        assert_eq!(find(&ui, "Detail pane", AccessibleRole::Button).accessible_checked(), Some(false));
+        // Ctrl+Shift+B brings it back.
+        chord(ui.window(), &[Key::Control, Key::Shift], "b");
+        settle();
+        assert!(ui.get_detail_shown(), "Ctrl+Shift+B shows it again");
     }
 
     fn the_toolbar_sheds_keys_then_labels_as_the_item_area_narrows() {
