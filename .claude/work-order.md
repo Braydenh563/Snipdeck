@@ -78,3 +78,4 @@ started: 2026-11-29 15:25   # owner asleep: "continue pushing to finish everythi
 - 00:14 UTC: blind3 done PR #92 (9H/20M/22L; blind-2: 21 fixed, 9 half, 11 not, 1 regressed). Fix workers: Panel/toasts session_01NKjURwcsjEjoc3HNfaf56Y (claude/blind3-panel); a11y/editor/cards session_01NKjURt5Xz2PePDSmYvsrsT (claude/blind3-a11y). Merge #92 when green.
 - 00:53 UTC: #91 merged (3d2f1269). #93 release prep open (efaa64e), worker merging base + Styles shots, then one owner screenshot review. #92 CI running.
 - 01:06 UTC: weekly 95%. #94 panel (H1/H8/H9; 2 goldens need owner OK) worker continuing H3/M2/H2/H4. #95 a11y (H5 part, H6, H7 part) worker stopped; remainder in its .claude/remaining/a11y.md. #93 waits owner OK on 29 shots. #92 CI.
+- 05:11 UTC: #93 release prep merged (bd4ee0a0). #94 CI. Mediums on claude/blind3-mediums (panel worker).
