@@ -3804,6 +3804,12 @@ msgstr "Snipdeck hat kein Konto, keinen Server und keine Telemetrie und öffnet 
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck läuft bereits, hat aber nicht geantwortet.\n\nWenn es hängt, beenden Sie Snipdeck im Task-Manager und starten Sie es neu. Wenn es als Administrator läuft, schließen Sie es über das Symbol im Infobereich und starten Sie es neu."
 
+msgid "Snipdeck is running. Press {} or use the tray icon."
+msgstr "Snipdeck läuft. Drücke {} oder nutze das Symbol im Infobereich."
+
+msgid "Snipdeck is running. Use the tray icon to open it."
+msgstr "Snipdeck läuft. Öffne es über das Symbol im Infobereich."
+
 msgid "Snipdeck is still running. Click the tray icon to bring the Panel back."
 msgstr "Snipdeck läuft noch. Klicke auf das Infobereich-Symbol, um das Panel wieder anzuzeigen."
 

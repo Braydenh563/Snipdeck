@@ -3804,6 +3804,12 @@ msgstr "Snipdeck n’a ni compte, ni serveur, ni télémétrie, et n’ouvre auc
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck est déjà en cours d’exécution, mais il n’a pas répondu.\n\nS’il est bloqué, terminez Snipdeck dans le Gestionnaire des tâches puis relancez-le. S’il s’exécute en tant qu’administrateur, fermez-le depuis son icône de la zone de notification puis relancez-le."
 
+msgid "Snipdeck is running. Press {} or use the tray icon."
+msgstr "Snipdeck est en cours d’exécution. Appuyez sur {} ou utilisez l’icône de la zone de notification."
+
+msgid "Snipdeck is running. Use the tray icon to open it."
+msgstr "Snipdeck est en cours d’exécution. Utilisez l’icône de la zone de notification pour l’ouvrir."
+
 msgid "Snipdeck is still running. Click the tray icon to bring the Panel back."
 msgstr "Snipdeck est toujours en cours d’exécution. Cliquez sur l’icône de la zone de notification pour faire revenir le panneau."
 

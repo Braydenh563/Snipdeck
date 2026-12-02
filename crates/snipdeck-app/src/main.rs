@@ -683,12 +683,17 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         startup_chords.capture,
         startup_chords.paste_next
     );
-    report_hotkey_problems(&host::register_all(
-        &mut **hotkeys.borrow_mut(),
-        &startup_chords,
-    ));
+    let hotkey_problems = host::register_all(&mut **hotkeys.borrow_mut(), &startup_chords);
+    let first_run = controller.borrow().tour_due();
+    let plan = snipdeck_app::startup::plan(
+        snipdeck_app::startup::Launch::of(start_hidden),
+        first_run,
+        !hotkey_problems.is_empty() || tray.borrow().is_none(),
+        controller.borrow().settings().running_notice_seen,
+    );
+    report_hotkey_problems(&hotkey_problems);
 
-    if start_hidden {
+    if !plan.show_panel {
         // A docked Panel that tucks is never wholly hidden: it starts as its tab at the screen
         // edge, on the monitor it was last left on. The controller places the tab before the
         // window is shown, so the window is made there and the open Panel never flashes.
@@ -720,6 +725,21 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
                 .borrow_mut()
                 .remind_store_data(snipdeck_app::platform::is_packaged());
         }
+    }
+    // A normal launch opens the Main window too: the app must never start with nothing to see.
+    if plan.show_main
+        && let Err(e) = main_ui.open()
+    {
+        snipdeck_app::warn!("cannot open the main window: {e}");
+        report_startup_failure(&format!("opening the Main window: {e}"));
+    }
+    if plan.running_notice {
+        // Said once; a failure to save the flag only means it is said again next time.
+        controller
+            .borrow_mut()
+            .update_settings(|s| s.running_notice_seen = true);
+        let text = snipdeck_app::wording::running_notice_text(&window, &startup_chords.toggle_panel);
+        platform::show_notice("Snipdeck", &text);
     }
     // The backup, the Trash purge (the "Days in the Trash" setting, SPEC 5.7a) and the weekly check
     // start 2 s after the first show and repeat every 6 h. Not in the demo, which has no data folder.

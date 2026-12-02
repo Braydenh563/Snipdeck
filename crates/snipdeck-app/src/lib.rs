@@ -77,6 +77,7 @@ pub mod settings_binding;
 pub mod settings_store;
 pub mod shortcuts;
 pub mod starter;
+pub mod startup;
 pub mod store_data;
 pub mod suggest_hint;
 pub mod symbols_binding;
