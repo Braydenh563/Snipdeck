@@ -1370,9 +1370,13 @@ export component ColoursView inherits Rectangle {
                             padding-left: Space.s1;
                             spacing: Space.s1;
                             alignment: start;
-                            Icon {
-                                source: ColourState.picker-open ? Icons.caret-down : Icons.caret-right;
-                                tint: Theme.text-secondary;
+                            Rectangle {
+                                width: 16px;
+                                Icon {
+                                    y: (parent.height - self.height) / 2;
+                                    source: ColourState.picker-open ? Icons.caret-down : Icons.caret-right;
+                                    tint: Theme.text-secondary;
+                                }
                             }
                             Text {
                                 text: @tr("Picker");
@@ -1681,15 +1685,20 @@ export component ColoursView inherits Rectangle {
                         edited(t) => { ColourState.other-edited(t); }
                         accepted(t) => { ColourState.other-accepted(t); }
                     }
-                    VerticalLayout {
-                        alignment: start;
-                        width: Space.s8;
-                        IconButton {
+                    // The two icon buttons sit on one row, centred on the field's box (not on its error line).
+                    other-tools := Rectangle {
+                        width: other-swap.width + (ColourState.eyedropper-available ? Space.s1 + other-drop.width : 0px);
+                        other-swap := IconButton {
+                            x: 0px;
+                            y: (other-field.box-height - self.height) / 2;
                             icon: Icons.arrows-left-right;
                             tooltip: @tr("Swap the two colours");
                             clicked => { ColourState.swap(); }
                         }
-                        if ColourState.eyedropper-available: IconButton {
+                        other-drop := IconButton {
+                            visible: ColourState.eyedropper-available;
+                            x: other-swap.width + Space.s1;
+                            y: (other-field.box-height - self.height) / 2;
                             icon: Icons.eyedropper;
                             tooltip: @tr("Pick the other colour from the screen");
                             enabled: !ColourState.eyedropper-running;

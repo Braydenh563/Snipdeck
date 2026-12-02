@@ -300,7 +300,7 @@ fn a_full_grid_loads_only_the_pictures_on_screen() {
 
 #[test]
 fn the_column_count_follows_the_width() {
-    for (width, want) in [(260, 6), (280, 6), (320, 7), (360, 8), (420, 10)] {
+    for (width, want) in [(260, 5), (280, 6), (320, 7), (360, 8), (420, 9)] {
         let s = open(width, false, 1, emoji_rows);
         let _ = render(&s);
         assert_eq!(*s.columns.borrow(), want, "columns at {width}");
@@ -812,6 +812,47 @@ fn the_show_all_link_is_at_least_a_24px_target() {
     }
 }
 
+/// The overlay scrollbar's widest well is 14 px at the right edge: neither a "Show all" link nor the last cell of a
+/// row may reach under it.
+#[test]
+fn the_show_all_link_and_the_last_cell_stay_left_of_the_scrollbar_well() {
+    let width = 320.0_f32;
+    let well = 14.0_f32;
+    let s = open(320, false, 1, |cols| {
+        let mut rows = vec![{
+            let mut r = header("EMOJI", 0.0, "Show all");
+            r.link_kind = 1;
+            r
+        }];
+        rows.extend(emoji_rows(cols));
+        rows
+    });
+    let _ = render(&s);
+    let links = ElementQuery::from_root(&s.h.component)
+        .match_descendants()
+        .match_predicate(|e| e.accessible_label().is_some_and(|l| l == "Show all"))
+        .find_all();
+    assert_ne!(links.len(), 0, "a Show all link");
+    for l in &links {
+        let right = l.absolute_position().x + l.size().width;
+        assert!(right <= width - well + 0.5, "Show all ends at {right}");
+    }
+    let cols = *s.columns.borrow() as f32;
+    let first = emoji_rows(7)
+        .iter()
+        .find(|r| r.cells.row_count() > 0)
+        .map(|r| r.cells.row_count());
+    assert!(first.is_some(), "a row of cells");
+    // The grid is centred in the width left of the strip: its last cell ends before the well.
+    let side = (width - 12.0 - cols * 40.0) / 2.0;
+    assert!(side + cols * 40.0 <= width - well + 0.5);
+    let last_x = (width - well) - 1.0;
+    let f = render(&s);
+    // No cell fill is drawn in the well: its pixels in the cell rows match the background.
+    let bg = f.pixel(width as u32 - 1, 200);
+    assert_eq!(f.pixel(last_x as u32 + 1, 200), bg);
+}
+
 /// Blind test 1, M11: at text size 225 % in a 260px Panel the kind tabs were squeezed to "E…", "Kao…", "Ic…". Each
 /// tab keeps its whole name (the width it has in a wide Panel); the row scrolls instead.
 #[test]
@@ -1038,4 +1079,69 @@ fn the_styles_tab_names_its_rows_and_enter_uses_them() {
     assert_eq!(s.moves.borrow().last().copied(), Some(3));
     key(&s, &char::from(slint::platform::Key::Return).to_string());
     assert_eq!(s.used.borrow().last().copied(), Some((2, false)));
+}
+
+/// The group strip scrolls by buttons too (it could only be dragged): an arrow at each end, shown only when there is
+/// more strip that way, named, at least 24 px, and a press moves the strip by about its visible width.
+#[test]
+fn the_group_strip_has_arrows_that_scroll_it() {
+    let names = [
+        "ARROWS",
+        "MATHEMATICS",
+        "CURRENCY",
+        "PUNCTUATION",
+        "GEOMETRIC",
+        "DINGBATS",
+        "BRACKETS",
+        "LETTERLIKE",
+    ];
+    let s = open(320, false, 4, move |cols| {
+        let mut rows = char_rows(cols);
+        for (g, name) in (1..).zip(&names[1..]) {
+            let mut h = header(name, 0.0, "");
+            h.group = g;
+            rows.push(h);
+        }
+        rows
+    });
+    let _ = render(&s);
+    let button = |label: &'static str| {
+        ElementQuery::from_root(&s.h.component)
+            .match_accessible_role(i_slint_backend_testing::AccessibleRole::Button)
+            .match_predicate(move |e| e.accessible_label().is_some_and(|l| l == label))
+            .find_all()
+            .into_iter()
+            .next()
+    };
+    let chip_x = || {
+        button("ARROWS")
+            .expect("first group button")
+            .absolute_position()
+            .x
+    };
+    assert!(button("Scroll left").is_none(), "at the start: no left arrow");
+    let right = button("Scroll right").expect("more to the right: a right arrow");
+    let size = right.size();
+    assert!(size.width >= 24.0 && size.height >= 24.0, "{size:?}");
+    let before = chip_x();
+    right.invoke_accessible_default_action();
+    let _ = render(&s);
+    let moved = before - chip_x();
+    assert!(
+        (200.0..=320.0).contains(&moved),
+        "one press scrolls about a strip width, not {moved}"
+    );
+    assert!(button("Scroll left").is_some(), "scrolled: a left arrow");
+    for _ in 0..6 {
+        if let Some(b) = button("Scroll right") {
+            b.invoke_accessible_default_action();
+            let _ = render(&s);
+        }
+    }
+    assert!(button("Scroll right").is_none(), "at the end: no right arrow");
+    button("Scroll left")
+        .expect("left arrow")
+        .invoke_accessible_default_action();
+    let _ = render(&s);
+    assert!(button("Scroll right").is_some(), "scrolled back: right again");
 }
