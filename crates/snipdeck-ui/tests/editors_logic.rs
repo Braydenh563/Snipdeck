@@ -1194,6 +1194,34 @@ ui_tests! {
         );
     }
 
+    // Blind test 3 M16: a name the host refused ("already exists") left Escape doing nothing.
+    fn escape_still_works_after_the_host_refuses_the_name() {
+        let (ui, log) = list_editor();
+        ui.set_is_new(true);
+        ui.invoke_focus_name();
+        settle();
+        type_text(ui.window(), "x");
+        settle();
+        assert!(ui.get_name().ends_with('x'), "the name took the first letter");
+        ui.set_name_error("A list with that name exists".into());
+        settle();
+        for round in 0..3 {
+            press_key(&ui, Key::Escape);
+            settle();
+            assert!(ui.get_discard_open(), "Escape {round} asks about the changes");
+            press_key(&ui, Key::Escape);
+            settle();
+            assert!(!ui.get_discard_open(), "Escape {round} closes the question");
+            type_text(ui.window(), "y");
+            settle();
+            assert!(ui.get_name().ends_with('y'), "round {round}: the name has the keyboard");
+        }
+        assert_eq!(take(&log), Vec::<String>::new(), "nothing was saved or cancelled");
+        type_text(ui.window(), "y");
+        settle();
+        assert!(ui.get_name().ends_with('y'), "the name field still has the keyboard");
+    }
+
     fn the_colour_group_chooses_with_the_pointer_and_arrow_keys() {
         let (ui, _log) = list_editor();
         assert_eq!(ui.get_accent(), 1);

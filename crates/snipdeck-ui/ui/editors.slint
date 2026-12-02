@@ -2519,7 +2519,8 @@ component EntityEditorBody inherits Rectangle {
         title: @tr("Discard your changes?");
         body: @tr("What you changed has not been saved.");
         dismissed => { root.discard-open = false; }
-        closed => { scope.focus(); }
+        // The keyboard goes back to the name, not to the bare scope (blind test 3 M16).
+        closed => { name-field.focus(); }
         Button {
             focus-request: cancel-dlg-2.cancel-focus;
             text: @tr("Keep editing");
