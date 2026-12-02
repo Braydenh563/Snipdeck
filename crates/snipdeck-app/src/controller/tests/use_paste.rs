@@ -1776,8 +1776,11 @@ fn a_paste_returns_at_once_and_its_tail_finishes_on_the_tick() {
     assert!(w.ctl.paste_pending(), "the key is out, the tail waits");
     assert_eq!(uses(&w, w.ids[1]), 0, "not counted before it ends");
     assert!(
-        w.ctl.view().toast.is_none(),
-        "the toast waits for the real end"
+        matches!(
+            w.ctl.view().toast.expect("toast").message,
+            ToastMessage::Pasted { .. }
+        ),
+        "the toast goes up when the key is out (blind test 3 H1); a failed restore replaces it at the end"
     );
     // Ticks without the time passing change nothing and never sleep.
     let slept = w.ctl.services().timing.slept.clone();
