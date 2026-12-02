@@ -1857,6 +1857,21 @@ fn a_use_while_a_stuck_paste_waits_is_turned_away_without_freezing() {
     assert_eq!(uses(&w, w.ids[1]), 0);
 }
 
+// Blind test 3 H1: the toast named the previous paste, and the first paste got none, because it
+// waited for the Target to take the data.
+#[test]
+fn the_toast_names_the_paste_that_just_went_out_not_the_one_before() {
+    let mut w = world();
+    w.ctl.services.clipboard.asks_after_polls = None;
+    w.ctl.activate_row(0, UseMode::Paste);
+    assert!(w.ctl.paste_pending(), "the Target has not asked yet");
+    let first = w.ctl.view().toast.expect("a toast for the first paste");
+    let ToastMessage::Pasted { item, .. } = first.message else {
+        panic!("{:?}", first.message)
+    };
+    assert_eq!(item, w.ctl.store().item(w.ids[0]).expect("item").title);
+}
+
 #[test]
 fn a_skipped_trigger_records_its_reason_for_troubleshoot() {
     use crate::controller::SkipReason;

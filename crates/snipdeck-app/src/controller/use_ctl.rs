@@ -47,6 +47,9 @@ pub(super) struct PendingPaste<C: Clipboard> {
     route: Route,
     pasted_into: Option<String>,
     sequence_before: Option<u32>,
+    /// The "Pasted" toast went up when the keys went out (blind test 3 H1), so the end of the
+    /// paste does not show it a second time.
+    toasted: bool,
 }
 
 impl<S, C, K, T> Controller<S, C, K, T>
@@ -763,6 +766,7 @@ where
                 waiting.pasted_into.as_deref(),
                 waiting.sequence_before,
                 &used,
+                waiting.toasted,
             ),
             None => self.paste = Some(waiting),
         }
@@ -800,6 +804,24 @@ where
         }
     }
 
+    /// The toast for a use that ended `outcome`. Blind test 2 M14: it says what went in, not only
+    /// where.
+    fn paste_toast(
+        &self,
+        item: ItemId,
+        outcome: UseOutcome,
+        route: &Route,
+        pasted_into: Option<&str>,
+    ) -> Toast {
+        let mut shown = toast::after_use(outcome, route, pasted_into);
+        if let toast::ToastMessage::Pasted { item: name, .. } = &mut shown.message
+            && let Ok(used) = self.store.item(item)
+        {
+            *name = toast::item_name(&used.title, &used.preview);
+        }
+        shown
+    }
+
     /// The use is over: counts it, schedules the clipboard clear, toasts and refreshes.
     fn finish_use(
         &mut self,
@@ -808,6 +830,7 @@ where
         pasted_into: Option<&str>,
         sequence_before: Option<u32>,
         used: &usecase::Used,
+        toasted: bool,
     ) {
         if used.outcome == UseOutcome::Pasted {
             self.follow_restored_clipboard(sequence_before);
@@ -818,14 +841,10 @@ where
         self.note_activity();
         self.index_cache.note_use(item);
         self.schedule_clipboard_clear(item, used.outcome);
-        let mut shown = toast::after_use(used.outcome, route, pasted_into);
-        // Blind test 2 M14: the toast says what went in, not only where.
-        if let toast::ToastMessage::Pasted { item: name, .. } = &mut shown.message
-            && let Ok(used) = self.store.item(item)
-        {
-            *name = toast::item_name(&used.title, &used.preview);
+        if !(toasted && used.outcome == UseOutcome::Pasted) {
+            let shown = self.paste_toast(item, used.outcome, route, pasted_into);
+            self.show_toast(shown);
         }
-        self.show_toast(shown);
         // The paste worked: a refresh that fails must not turn that into "failed".
         self.refresh_logged("a paste");
     }
@@ -952,7 +971,14 @@ where
             Ok(usecase::Started::Done(used)) => {
                 self.queue.used(item);
                 self.last_use_chars = used.inserted_chars;
-                self.finish_use(item, &route, pasted_into.as_deref(), sequence_before, &used);
+                self.finish_use(
+                    item,
+                    &route,
+                    pasted_into.as_deref(),
+                    sequence_before,
+                    &used,
+                    false,
+                );
                 UseResult::Done(used.outcome)
             }
             // The key is out: the rest is polled by `paste_tick`. The caller sees the paste as
@@ -961,11 +987,17 @@ where
                 // "Paste next" walks on as soon as the key is out, not when the tail ends.
                 self.queue.used(item);
                 self.last_use_chars = pending.inserted_chars();
+                // The key is out: the toast goes up now, not when the Target has taken the data
+                // (a Target that is slow to ask left it for the next paste to show).
+                let shown =
+                    self.paste_toast(item, UseOutcome::Pasted, &route, pasted_into.as_deref());
+                self.show_toast(shown);
                 self.paste = Some(PendingPaste {
                     pending,
                     route,
                     pasted_into,
                     sequence_before,
+                    toasted: true,
                 });
                 if let Some(wake) = &self.on_paste_waiting {
                     wake();
