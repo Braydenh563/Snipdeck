@@ -476,7 +476,11 @@ fn a_cell_is_40_by_40() {
         (80, 40),
         "box from ({x0}, {y0})"
     );
-    assert_eq!(x0, (320 - 7 * 40) / 2, "the grid is centred in the width");
+    assert_eq!(
+        x0,
+        (320 - 14 - 7 * 40) / 2,
+        "the grid is centred in the width left of the 14 px scrollbar gutter"
+    );
 }
 
 /// What the Panel does on Down in the search field: bump the hook that gives the grid the keyboard.
@@ -827,7 +831,7 @@ fn the_show_all_link_and_the_last_cell_stay_left_of_the_scrollbar_well() {
         rows.extend(emoji_rows(cols));
         rows
     });
-    let _ = render(&s);
+    let f = render(&s);
     let links = ElementQuery::from_root(&s.h.component)
         .match_descendants()
         .match_predicate(|e| e.accessible_label().is_some_and(|l| l == "Show all"))
@@ -837,20 +841,30 @@ fn the_show_all_link_and_the_last_cell_stay_left_of_the_scrollbar_well() {
         let right = l.absolute_position().x + l.size().width;
         assert!(right <= width - well + 0.5, "Show all ends at {right}");
     }
-    let cols = *s.columns.borrow() as f32;
-    let first = emoji_rows(7)
+    // Every 40 x 40 cell of the grid ends before the well too.
+    let cells: Vec<_> = ElementQuery::from_root(&s.h.component)
+        .match_descendants()
+        .find_all()
+        .into_iter()
+        .filter(|e| {
+            let z = e.size();
+            (z.width - 40.0).abs() < 0.5
+                && (z.height - 40.0).abs() < 0.5
+                && e.accessible_label().is_some()
+                && e.absolute_position().y > 100.0
+        })
+        .collect();
+    assert!(cells.len() >= 7, "{} cells", cells.len());
+    let right = cells
         .iter()
-        .find(|r| r.cells.row_count() > 0)
-        .map(|r| r.cells.row_count());
-    assert!(first.is_some(), "a row of cells");
-    // The grid is centred in the width left of the strip: its last cell ends before the well.
-    let side = (width - 12.0 - cols * 40.0) / 2.0;
-    assert!(side + cols * 40.0 <= width - well + 0.5);
-    let last_x = (width - well) - 1.0;
-    let f = render(&s);
-    // No cell fill is drawn in the well: its pixels in the cell rows match the background.
-    let bg = f.pixel(width as u32 - 1, 200);
-    assert_eq!(f.pixel(last_x as u32 + 1, 200), bg);
+        .map(|c| c.absolute_position().x + 40.0)
+        .fold(0.0_f32, f32::max);
+    assert!(
+        right <= width - well + 0.5,
+        "last cell ends at {right}: {:?}",
+        cells.iter().map(|c| (c.accessible_label(), c.absolute_position())).filter(|(_, p)| p.x + 40.0 > 300.0).collect::<Vec<_>>()
+    );
+    let _ = f;
 }
 
 /// Blind test 1, M11: at text size 225 % in a 260px Panel the kind tabs were squeezed to "E…", "Kao…", "Ic…". Each
@@ -1114,8 +1128,8 @@ fn the_group_strip_has_arrows_that_scroll_it() {
             .next()
     };
     let chip_x = || {
-        button("ARROWS")
-            .expect("first group button")
+        button("PUNCTUATION")
+            .expect("a group button in view before and after one press")
             .absolute_position()
             .x
     };

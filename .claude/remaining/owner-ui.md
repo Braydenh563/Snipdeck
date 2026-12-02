@@ -7,6 +7,9 @@
 4. other-colour swap/eyedropper on one row centred on the field + test in tests/colours_alignment.rs
 5. search button toggle (panel.slint) + test `the_search_button_toggles_the_search_and_says_so` in panel_logic.rs
 
+## Status
+- all new tests pass (symbols 32, colours_alignment 2, panel_logic 194); symbols goldens regenerated in the working tree, NOT committed; crops shown to owner, waiting for OK
+
 ## Next
 - run each test file (cargo test -p snipdeck-ui --test <f> --locked -j 1), fix
 - UPDATE_GOLDEN=1 symbols goldens (+colours goldens if they change); show crops before/after to owner, wait for OK

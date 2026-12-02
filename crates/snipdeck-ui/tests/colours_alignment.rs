@@ -26,7 +26,6 @@ fn open() -> Harness<PanelWindow> {
     ui.set_colours_available(true);
     ui.global::<ColourState<'_>>().set_eyedropper_available(true);
     ui.invoke_open_colours();
-    h.settle();
     h
 }
 
