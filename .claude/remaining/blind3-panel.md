@@ -15,3 +15,8 @@
 - Gate: `CARGO_BUILD_JOBS=1 scripts/gate.sh --changed` takes ~40 min; stops at the first failing test binary.
 - Moved goldens: crop into .claude/audit/blind3-mediums/, owner OK typed in THIS session before UPDATE_GOLDEN=1.
 - Build: CARGO_BUILD_JOBS=1, `swapon /swapfile`, one test file at a time. Regenerate docs/CODEMAP.md after code edits; run `python3 scripts/i18n.py extract` after any new @tr.
+
+## Update (mediums branch)
+- Done: M10, M16, M18, M19 (seconds only), M20, Low: untitled-template toast.
+- Deferred (owner decision): M3 (test documents "past max restarts with new digit"), M14 (palette token change moves many goldens).
+- Not done: M19 Trash restore message; M1, M4, M6, M7, M8, M9, M11, M12, M13, M15, M17 and other Lows.
