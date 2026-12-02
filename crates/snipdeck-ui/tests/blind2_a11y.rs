@@ -301,9 +301,9 @@ fn a_row_says_its_kind_and_tags_in_the_description_and_keeps_its_name() {
     );
 }
 
-// Blind test 3 H5: with Symbols open the hidden item list is not a Tab stop and Enter on it pastes nothing.
+// Blind test 3 H5: with Symbols open the focus holder is not called "Item list" and holds no hidden row.
 #[test]
-fn symbols_tab_leaves_no_hidden_item_list_in_the_focus_order() {
+fn symbols_tab_does_not_present_the_hidden_item_list() {
     let h = panel();
     let w = h.component.window();
     h.component.set_symbols_open(true);

@@ -2333,12 +2333,12 @@ export component PanelWindow inherits Window {
                         width: root.list-hidden ? 0px : parent.width;
                         height: root.list-hidden ? 0px : parent.height;
                         focus-on-click: false;
-                        // Symbols, Colours and Recent have their own focus holders: a hidden list is no Tab stop
-                        // and no node for a reader (blind test 3 H5).
-                        enabled: !root.list-hidden;
+                        // While Symbols, Colours or Recent show, this scope is the keyboard's holder for that tab
+                        // (arrows drive its grid), so it is named for the tab, never "Item list" over a hidden list
+                        // (blind test 3 H5).
                         accessible-role: AccessibleRole.list;
-                        accessible-label: @tr("Item list");
-                        accessible-value: root.sel >= 0 && root.sel < root.rows.length ? root.rows[root.sel].title : "";
+                        accessible-label: root.symbols-open ? @tr("Symbols") : root.colours-open ? @tr("Colours") : root.recent-open ? @tr("Recent") : @tr("Item list");
+                        accessible-value: !root.list-hidden && root.sel >= 0 && root.sel < root.rows.length ? root.rows[root.sel].title : "";
                         // Arriving by Tab shows the ring on the current row, as an arrow does.
                         focus-gained(reason) => {
                             if (reason == FocusReason.tab-navigation) { root.list-kbd = true; }
