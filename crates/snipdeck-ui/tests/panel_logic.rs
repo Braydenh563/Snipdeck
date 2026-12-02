@@ -1242,10 +1242,10 @@ ui_tests! {
         settle();
         let bar = find(&ui, "Lists", AccessibleRole::TabList);
         let lists = find(&ui, "All lists", AccessibleRole::Button);
-        for index in [4, 1, 3, 0] {
-            ui.set_current_tab(index);
+        for index in [4_usize, 1, 3, 0] {
+            ui.set_current_tab(i32::try_from(index).expect("small"));
             settle();
-            let tab = find(&ui, names[index as usize], AccessibleRole::Tab);
+            let tab = find(&ui, names[index], AccessibleRole::Tab);
             let (p, sz) = (tab.absolute_position(), tab.size());
             assert!(p.x >= bar.absolute_position().x - 0.5, "{index}: starts inside the bar: {p:?}");
             assert!(p.x + sz.width <= lists.absolute_position().x + 0.5, "{index}: ends before the buttons: {p:?} {sz:?}");
