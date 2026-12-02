@@ -804,6 +804,34 @@ where
         }
     }
 
+    /// The key is out and the rest waits for the Target: the toast goes up now, not when the Target
+    /// has taken the data (a slow Target left it for the next paste to show; blind test 3 H1).
+    fn start_waiting_paste(
+        &mut self,
+        item: ItemId,
+        pending: usecase::Pending<C>,
+        route: Route,
+        pasted_into: Option<String>,
+        sequence_before: Option<u32>,
+    ) -> UseResult {
+        // "Paste next" walks on as soon as the key is out, not when the tail ends.
+        self.queue.used(item);
+        self.last_use_chars = pending.inserted_chars();
+        let shown = self.paste_toast(item, UseOutcome::Pasted, &route, pasted_into.as_deref());
+        self.show_toast(shown);
+        self.paste = Some(PendingPaste {
+            pending,
+            route,
+            pasted_into,
+            sequence_before,
+            toasted: true,
+        });
+        if let Some(wake) = &self.on_paste_waiting {
+            wake();
+        }
+        UseResult::Done(UseOutcome::Pasted)
+    }
+
     /// The toast for a use that ended `outcome`. Blind test 2 M14: it says what went in, not only
     /// where.
     fn paste_toast(
@@ -984,25 +1012,7 @@ where
             // The key is out: the rest is polled by `paste_tick`. The caller sees the paste as
             // done (it was sent); the toast waits for the real end.
             Ok(usecase::Started::Waiting(pending)) => {
-                // "Paste next" walks on as soon as the key is out, not when the tail ends.
-                self.queue.used(item);
-                self.last_use_chars = pending.inserted_chars();
-                // The key is out: the toast goes up now, not when the Target has taken the data
-                // (a Target that is slow to ask left it for the next paste to show).
-                let shown =
-                    self.paste_toast(item, UseOutcome::Pasted, &route, pasted_into.as_deref());
-                self.show_toast(shown);
-                self.paste = Some(PendingPaste {
-                    pending,
-                    route,
-                    pasted_into,
-                    sequence_before,
-                    toasted: true,
-                });
-                if let Some(wake) = &self.on_paste_waiting {
-                    wake();
-                }
-                UseResult::Done(UseOutcome::Pasted)
+                self.start_waiting_paste(item, pending, route, pasted_into, sequence_before)
             }
             Err(UseError::Platform(snipdeck_platform::pipeline::Error::Superseded)) => {
                 // The clipboard is back as it was, but a sensitive Files item already wrote its
