@@ -172,6 +172,9 @@ msgstr "Originalgröße"
 msgid "Add"
 msgstr "Hinzufügen"
 
+msgid "Add (Ctrl+Enter)"
+msgstr "Hinzufügen (Ctrl+Enter)"
+
 msgid "Add (Enter)"
 msgstr "Hinzufügen (Enter)"
 

@@ -1040,6 +1040,19 @@ ui_tests! {
         assert!(open <= 700.0 && closed >= 380.0, "closed {closed}, open {open}");
     }
 
+    fn with_more_options_open_a_new_text_item_still_starts_in_the_content() {
+        let (ui, _log) = item_editor();
+        ui.set_is_new(true);
+        ui.set_more_open(true);
+        settle();
+        ui.invoke_focus_title();
+        settle();
+        type_text(ui.window(), "!");
+        settle();
+        assert_eq!(ui.get_item_title(), "Thanks, received", "the title is not typed into");
+        assert!(ui.get_content().contains('!'), "the content took the keys");
+    }
+
     fn with_more_options_closed_the_editor_starts_in_the_content() {
         let (ui, _log) = item_editor();
         ui.set_more_open(false);
@@ -1179,6 +1192,34 @@ ui_tests! {
             find(&ui, "List name", AccessibleRole::TextInput).accessible_description().as_deref(),
             Some("A list named Notes already exists.")
         );
+    }
+
+    // Blind test 3 M16: a name the host refused ("already exists") left Escape doing nothing.
+    fn escape_still_works_after_the_host_refuses_the_name() {
+        let (ui, log) = list_editor();
+        ui.set_is_new(true);
+        ui.invoke_focus_name();
+        settle();
+        type_text(ui.window(), "x");
+        settle();
+        assert!(ui.get_name().ends_with('x'), "the name took the first letter");
+        ui.set_name_error("A list with that name exists".into());
+        settle();
+        for round in 0..3 {
+            press_key(&ui, Key::Escape);
+            settle();
+            assert!(ui.get_discard_open(), "Escape {round} asks about the changes");
+            press_key(&ui, Key::Escape);
+            settle();
+            assert!(!ui.get_discard_open(), "Escape {round} closes the question");
+            type_text(ui.window(), "y");
+            settle();
+            assert!(ui.get_name().ends_with('y'), "round {round}: the name has the keyboard");
+        }
+        assert_eq!(take(&log), Vec::<String>::new(), "nothing was saved or cancelled");
+        type_text(ui.window(), "y");
+        settle();
+        assert!(ui.get_name().ends_with('y'), "the name field still has the keyboard");
     }
 
     fn the_colour_group_chooses_with_the_pointer_and_arrow_keys() {

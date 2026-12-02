@@ -172,6 +172,9 @@ msgstr "Taille réelle"
 msgid "Add"
 msgstr "Ajouter"
 
+msgid "Add (Ctrl+Enter)"
+msgstr "Ajouter (Ctrl+Enter)"
+
 msgid "Add (Enter)"
 msgstr "Ajouter (Enter)"
 
