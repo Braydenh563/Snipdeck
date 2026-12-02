@@ -24,7 +24,10 @@ fn is_greeting(line: &str) -> bool {
     }
     let lower = body.to_lowercase();
     GREETINGS.iter().any(|g| {
-        lower == *g || lower.strip_prefix(g).is_some_and(|rest| rest.starts_with(' '))
+        lower == *g
+            || lower
+                .strip_prefix(g)
+                .is_some_and(|rest| rest.starts_with(' '))
     })
 }
 
@@ -58,9 +61,16 @@ mod tests {
 
     #[test]
     fn other_text_is_the_title() {
-        assert_eq!(title_line_index("Hi, thanks for your note, I will reply."), 0);
+        assert_eq!(
+            title_line_index("Hi, thanks for your note, I will reply."),
+            0
+        );
         assert_eq!(title_line_index("Highlights, week 3\nx"), 0);
-        assert_eq!(title_line_index("\n  hello\nworld"), 1, "no comma or stop: not a greeting");
+        assert_eq!(
+            title_line_index("\n  hello\nworld"),
+            1,
+            "no comma or stop: not a greeting"
+        );
     }
 
     #[test]
