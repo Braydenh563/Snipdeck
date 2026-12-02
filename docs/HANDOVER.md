@@ -30,7 +30,7 @@ since 2026-12-01: #83 a11y, #86 colours, #87 boards, #89 leftovers, #90 symbol e
 fancy-text converter, #92 blind test 3 report (Fable, 9 High / 20 Medium / 22 Low). PR #5 is not merged to main.
 Waiting on the owner (type OK in the worker's own session):
 - #93 release prep merged (bd4ee0a0).
-- #94 blind-3 Panel fixes (H1, H3, H8, H9, M2; H4 not reproduced, needs a running app): 6 goldens moved by H9; session "blind3 fixes: Panel and toasts".
+- #94 blind-3 Panel fixes merged (H1, H3, H8, H9, M2; H4 not reproduced). Mediums continue on claude/blind3-mediums (worker session_01NKjURwcsjEjoc3HNfaf56Y).
 #95 blind-3 a11y (H5 partly, H6, H7 partly) merged.
 Left for after the reset: blind-3 Mediums and Lows, H2 (not reproduced), H5 reader focus (Slint 1.18.1 limit), blind-2
 leftovers; lists in .claude/remaining/blind3-panel.md and a11y.md on those branches. Owner-only: Windows checks,
