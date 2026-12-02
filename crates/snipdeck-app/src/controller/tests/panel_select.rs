@@ -859,8 +859,12 @@ fn a_seeded_new_item_ignores_a_parked_new_item_draft() {
     let mut typed = w.ctl.item_editor_view().expect("editor").fields;
     typed.content = "half a thought".into();
     w.ctl.item_editor_park(&typed);
-    w.ctl
-        .open_new_item_with(Origin::Panel, "plain words", Some(ItemKind::Template), false);
+    w.ctl.open_new_item_with(
+        Origin::Panel,
+        "plain words",
+        Some(ItemKind::Template),
+        false,
+    );
     let editor = w.ctl.item_editor_view().expect("editor");
     assert!(!editor.restored);
     assert_eq!(editor.fields.kind, ItemKind::Template);
