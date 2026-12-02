@@ -20,3 +20,6 @@
 - Done: M10, M16, M18, M19 (seconds only), M20, Low: untitled-template toast.
 - Deferred (owner decision): M3 (test documents "past max restarts with new digit"), M14 (palette token change moves many goldens).
 - Not done: M19 Trash restore message; M1, M4, M6, M7, M8, M9, M11, M12, M13, M15, M17 and other Lows.
+- Deferred (needs owner OK for goldens): Help>Tips art cards 0 and 3 draw fixed key caps (Ctrl+Alt+V, Ctrl+Shift) that ignore the chosen hotkeys; fix = drop the caps or feed them from settings; moves help-tips-{light,dark,all-light,min-light}.
+- Not reproduced from code: Settings "Jump to a section" > Support focus (jump only scrolls; focus stays on the select; needs a running-app measurement).
+- Next candidates: Trash details/footer text + labelled Restore; quick box code font + 24px button shift; Welcome 225% fold.
