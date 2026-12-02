@@ -259,7 +259,11 @@ fn clearing_a_board_trashes_every_item_in_one_undo_step_and_keeps_the_board_and_
     assert!(items > 1, "the demo board has items to clear");
     ctl.main_clear_board(work);
     let after = rows(&mut ctl);
-    assert_eq!((after[0].lists, after[0].items), (lists, 0), "lists stay, items go");
+    assert_eq!(
+        (after[0].lists, after[0].items),
+        (lists, 0),
+        "lists stay, items go"
+    );
     assert_eq!(after[1].items, elsewhere, "another board is untouched");
     assert_eq!(
         message(&ctl.main_screen()),
@@ -281,5 +285,9 @@ fn clearing_a_board_trashes_every_item_in_one_undo_step_and_keeps_the_board_and_
     assert_eq!(empty[0].items, 0);
     let toasts_before = ctl.main_screen().toast.clone();
     ctl.main_clear_board(work);
-    assert_eq!(ctl.main_screen().toast, toasts_before, "nothing to clear: nothing said");
+    assert_eq!(
+        ctl.main_screen().toast,
+        toasts_before,
+        "nothing to clear: nothing said"
+    );
 }

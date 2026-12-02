@@ -24,7 +24,8 @@ fn open() -> Harness<PanelWindow> {
     let ui = &h.component;
     fixture::populate(ui);
     ui.set_colours_available(true);
-    ui.global::<ColourState<'_>>().set_eyedropper_available(true);
+    ui.global::<ColourState<'_>>()
+        .set_eyedropper_available(true);
     ui.invoke_open_colours();
     h
 }
@@ -45,7 +46,9 @@ fn ink_middle(f: &Frame, bg: [u8; 3], xs: std::ops::Range<u32>, ys: std::ops::Ra
     for y in ys {
         for x in xs.clone() {
             let p = f.pixel(x, y);
-            let d: i32 = (0..3).map(|i| (i32::from(p[i]) - i32::from(bg[i])).abs()).sum();
+            let d: i32 = (0..3)
+                .map(|i| (i32::from(p[i]) - i32::from(bg[i])).abs())
+                .sum();
             if d > 60 {
                 lo = lo.min(y);
                 hi = hi.max(y);
@@ -78,7 +81,11 @@ fn the_swap_and_eyedropper_buttons_share_a_row_centred_on_the_field() {
     let h = open();
     let _ = h.render_settled();
     let swap = by_label(&h, "Swap the two colours", AccessibleRole::Button);
-    let drop = by_label(&h, "Pick the other colour from the screen", AccessibleRole::Button);
+    let drop = by_label(
+        &h,
+        "Pick the other colour from the screen",
+        AccessibleRole::Button,
+    );
     let field = by_label(&h, "Other colour", AccessibleRole::TextInput);
     let mid = |e: &ElementHandle| e.absolute_position().y + e.size().height / 2.0;
     assert!(

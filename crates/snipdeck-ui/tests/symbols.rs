@@ -862,7 +862,11 @@ fn the_show_all_link_and_the_last_cell_stay_left_of_the_scrollbar_well() {
     assert!(
         right <= width - well + 0.5,
         "last cell ends at {right}: {:?}",
-        cells.iter().map(|c| (c.accessible_label(), c.absolute_position())).filter(|(_, p)| p.x + 40.0 > 300.0).collect::<Vec<_>>()
+        cells
+            .iter()
+            .map(|c| (c.accessible_label(), c.absolute_position()))
+            .filter(|(_, p)| p.x + 40.0 > 300.0)
+            .collect::<Vec<_>>()
     );
     let _ = f;
 }
@@ -1133,7 +1137,10 @@ fn the_group_strip_has_arrows_that_scroll_it() {
             .absolute_position()
             .x
     };
-    assert!(button("Scroll left").is_none(), "at the start: no left arrow");
+    assert!(
+        button("Scroll left").is_none(),
+        "at the start: no left arrow"
+    );
     let right = button("Scroll right").expect("more to the right: a right arrow");
     let size = right.size();
     assert!(size.width >= 24.0 && size.height >= 24.0, "{size:?}");
@@ -1152,10 +1159,16 @@ fn the_group_strip_has_arrows_that_scroll_it() {
             let _ = render(&s);
         }
     }
-    assert!(button("Scroll right").is_none(), "at the end: no right arrow");
+    assert!(
+        button("Scroll right").is_none(),
+        "at the end: no right arrow"
+    );
     button("Scroll left")
         .expect("left arrow")
         .invoke_accessible_default_action();
     let _ = render(&s);
-    assert!(button("Scroll right").is_some(), "scrolled back: right again");
+    assert!(
+        button("Scroll right").is_some(),
+        "scrolled back: right again"
+    );
 }

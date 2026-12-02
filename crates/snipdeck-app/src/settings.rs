@@ -1899,9 +1899,18 @@ mod tests {
     #[test]
     fn detail_width_clamps_240_560_and_defaults_to_360() {
         assert_eq!(Settings::from_json("{}").main_detail_width, 360);
-        assert_eq!(Settings::from_json(r#"{"main_detail_width":10}"#).main_detail_width, 240);
-        assert_eq!(Settings::from_json(r#"{"main_detail_width":9999}"#).main_detail_width, 560);
-        let kept = Settings { main_detail_width: 420, ..Settings::default() };
+        assert_eq!(
+            Settings::from_json(r#"{"main_detail_width":10}"#).main_detail_width,
+            240
+        );
+        assert_eq!(
+            Settings::from_json(r#"{"main_detail_width":9999}"#).main_detail_width,
+            560
+        );
+        let kept = Settings {
+            main_detail_width: 420,
+            ..Settings::default()
+        };
         assert_eq!(Settings::from_json(&kept.to_json()).main_detail_width, 420);
     }
 
