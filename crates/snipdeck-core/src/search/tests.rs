@@ -752,7 +752,7 @@ fn one_swapped_pair_of_letters_still_matches_but_a_short_word_does_not() {
         "swap at the start"
     );
     // Three letters: a swap is as likely a different word, so it is not offered.
-    assert!(ask(&index, "nkd", 10).is_empty());
+    assert_eq!(ask(&index, "nkd", 10).len(), 0);
     let q = Query::parse("regrads");
     assert_eq!(
         locate("Kind regards", &q, true),
