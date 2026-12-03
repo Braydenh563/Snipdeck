@@ -2113,6 +2113,27 @@ ui_tests! {
         assert!(missing(&ui, "Keep Panel open", AccessibleRole::Button), "1.5: moved into More");
     }
 
+    // Blind test 3 H4 at the largest text size: the header pin hands over to the More menu's row (built by the app, see
+    // binding.rs), and the current tab stays inside the strip.
+    fn at_225_percent_text_the_pin_moves_to_the_menu_and_the_current_tab_stays_in_view() {
+        let (ui, _log) = start();
+        ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(2.25);
+        settle();
+        let floor = ui.get_floor_width();
+        ui.window().set_size(slint::LogicalSize::new(floor, 700.0));
+        settle();
+        assert!(ui.get_pin_in_menu());
+        assert!(missing(&ui, "Keep Panel open", AccessibleRole::Button), "not in the header");
+        let bar = find(&ui, "Lists", AccessibleRole::TabList);
+        let lists = find(&ui, "All lists", AccessibleRole::Button);
+        ui.set_current_tab(2);
+        settle();
+        let tab = find(&ui, "Code", AccessibleRole::Tab);
+        let (tp, ts) = (tab.absolute_position(), tab.size());
+        ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(1.0);
+        assert!(tp.x >= bar.absolute_position().x - 0.5 && tp.x + ts.width <= lists.absolute_position().x + 0.5, "tab {tp:?} {ts:?}");
+    }
+
     fn every_layout_reports_a_row_tooltip_and_closes_it_when_the_rows_change() {
         for layout in [PanelLayout::List, PanelLayout::Compact, PanelLayout::Cards] {
             let (ui, _log) = start();
