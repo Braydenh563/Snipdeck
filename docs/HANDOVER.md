@@ -25,6 +25,26 @@ How to work with the owner and this repo, learned over the 1.0 sessions:
 
 ## Morning summary
 
+**2026-12-03 hub stop (weekly limit 98%).**
+- Merged into `claude/compassionate-pascal-pod8ux`:
+  - #96 launcher
+  - #97 blind3 mediums
+  - #98 startup windows + Import
+  - #99 clipboard target
+  - #100, #102, #106 leftovers
+  - #101 Tips key caps
+  - #104 Rename/F2
+  - #105 boards (Clear board…, last board protected, home icon, board icon/colour)
+  - #107 quick-box Title
+- Open: #103 (UI items 1–7), owned by the UI worker session_01NKjURsxJfFd8WAuJqUuuHG.
+  - It needs codemap + ui-icons-tests fixed.
+  - Then bless goldens from CI's `screenshot-diff` artifact until green.
+  - Merge it when 5/5 are green.
+- Golden rule changed (owner, now.md): no owner OK. Bless from CI renders (`gh api .../actions/artifacts/ID/zip`); no local snipdeck-ui build is needed (it OOMs on 15 GB).
+- Next: item 8, the find bar redesign (owner's layout pick needed). Owner-only: Windows checks, Entra, Store, release, PR #5 → main.
+
+### Earlier
+
 2026-12-02 (02:45 UTC, weekly usage 95%, stop line 98%, resets 2026-12-05 07:00 UTC). Merged into the PR #5 branch
 since 2026-12-01: #83 a11y, #86 colours, #87 boards, #89 leftovers, #90 symbol extras, #88 long-text tools, #91
 fancy-text converter, #92 blind test 3 report (Fable, 9 High / 20 Medium / 22 Low). PR #5 is not merged to main.
