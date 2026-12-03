@@ -2621,9 +2621,18 @@ fn pin_duplicate_and_drag_reorder_confirm_in_the_main_window() {
     let screen = ctl.main_screen();
     let at = row_of(&screen, "Out of office");
     assert!(screen.rows[at].pinned);
-    assert_eq!(toast_message(&mut ctl), Some(ToastMessage::Pinned(true)));
+    assert_eq!(
+        toast_message(&mut ctl),
+        Some(ToastMessage::Pinned { on: true, count: 1 })
+    );
     ctl.main_action(MainAction::Pin, at);
-    assert_eq!(toast_message(&mut ctl), Some(ToastMessage::Pinned(false)));
+    assert_eq!(
+        toast_message(&mut ctl),
+        Some(ToastMessage::Pinned {
+            on: false,
+            count: 1
+        })
+    );
     ctl.main_action(MainAction::Duplicate, at);
     assert_eq!(toast_message(&mut ctl), Some(ToastMessage::Duplicated));
 }
@@ -3418,7 +3427,10 @@ fn undoing_a_save_that_made_the_list_takes_the_list_away_too() {
     ctl.services_mut().clipboard.copy_arrives = Some((0, "fresh words".into()));
     ctl.quick_capture_main();
     ctl.toast_action();
-    assert!(ctl.store().lists(board).expect("lists").is_empty());
+    assert!(
+        ctl.store().lists(board).expect("lists").is_empty(),
+        "undo took the list the save made away"
+    );
 }
 
 #[test]
