@@ -311,8 +311,6 @@ fn listing_lists_of_a_missing_or_trashed_board_is_not_found() {
     use snipdeck_store::{TrashRepo, Trashable};
     let mut s = store();
     let b = board(&mut s, "b");
-    // The only board cannot be trashed, so a second one stays.
-    board(&mut s, "spare");
     assert!(s.lists(b.id).unwrap().is_empty(), "a live empty board");
     assert!(matches!(
         s.lists(BoardId::generate()),
@@ -321,6 +319,8 @@ fn listing_lists_of_a_missing_or_trashed_board_is_not_found() {
             ..
         })
     ));
+    // A library keeps one board, so a second one stays when `b` goes.
+    board(&mut s, "other");
     s.trash(Trashable::Board(b.id), at(1)).unwrap();
     assert!(matches!(
         s.lists(b.id),

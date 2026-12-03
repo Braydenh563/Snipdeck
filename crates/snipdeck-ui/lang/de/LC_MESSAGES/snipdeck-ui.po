@@ -612,11 +612,11 @@ msgstr "Zuletzt verwendet leeren?"
 msgid "Clear a recorded hotkey"
 msgstr "Aufgenommenes Tastenkürzel löschen"
 
-msgid "Clear board {}…"
-msgstr "Board {} leeren…"
+msgid "Clear board"
+msgstr "Board leeren"
 
-msgid "Clear board…"
-msgstr "Board leeren…"
+msgid "Clear board {}"
+msgstr "Board {} leeren"
 
 msgid "Clear emoji and colours"
 msgstr "Emoji und Farben löschen"
@@ -657,10 +657,10 @@ msgstr "Suche leeren, dann schließen"
 msgid "Clear the shortcut for {}"
 msgstr "Tastenkürzel für {} entfernen"
 
-msgid "Cleared {} item from {}"
-msgid_plural "Cleared {} items from {}"
-msgstr[0] "{} Textbaustein aus {} entfernt"
-msgstr[1] "{} Textbausteine aus {} entfernt"
+msgid "Cleared {} item from “{}”"
+msgid_plural "Cleared {} items from “{}”"
+msgstr[0] "{} Textbaustein aus „{}“ entfernt"
+msgstr[1] "{} Textbausteine aus „{}“ entfernt"
 
 msgid "Click"
 msgstr "Klick"
@@ -2101,6 +2101,9 @@ msgstr "Panel schmaler machen"
 msgid "Make the Panel wider"
 msgstr "Panel breiter machen"
 
+msgid "Make {} the start board"
+msgstr "{} als Startboard festlegen"
+
 msgid "Manage boards"
 msgstr "Boards verwalten"
 
@@ -2320,11 +2323,6 @@ msgstr[1] "{} Textbausteine nach {} verschoben"
 
 msgid "Moved “{}” to the Trash"
 msgstr "Verschoben in den Papierkorb: „{}“"
-
-msgid "Moves {} item to the Trash"
-msgid_plural "Moves all {} items to the Trash"
-msgstr[0] "Verschiebt {} Textbaustein in den Papierkorb"
-msgstr[1] "Verschiebt alle {} Textbausteine in den Papierkorb"
 
 msgid "Music"
 msgstr "Musik"
@@ -3928,6 +3926,9 @@ msgstr "Stern"
 msgid "Start board"
 msgstr "Startboard"
 
+msgid "Start board: {}"
+msgstr "Startboard: {}"
+
 msgid "Start stack"
 msgstr "Stapel starten"
 
@@ -4169,8 +4170,8 @@ msgstr "Der Zwischenablageverlauf enthält noch keinen Text. Kopiere etwas Text 
 msgid "The backups cannot be read: {}"
 msgstr "Die Sicherungen können nicht gelesen werden: {}"
 
-msgid "The board has no items to clear"
-msgstr "Das Board enthält keine Textbausteine zum Leeren"
+msgid "The board has no items"
+msgstr "Das Board enthält keine Textbausteine"
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "Die Zwischenablage vor dem letzten Kopieren (2 bis 25)"

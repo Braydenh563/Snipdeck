@@ -1885,6 +1885,20 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
             window.set_board_name(screen.board_name.as_str().into());
         }
     }
+    if differs(&|p| {
+        p.board_look == screen.board_look
+            && p.dark == screen.dark
+            && p.all_boards == screen.all_boards
+    }) {
+        let (icon, accent) = screen.board_look;
+        window.set_board_has_icon(!screen.all_boards && (icon.is_some() || accent.is_some()));
+        let icons = ui::ListIcons::get(window).get_all();
+        window.set_board_icon(crate::binding::list_icon_image(
+            &icons,
+            icon.or(Some(snipdeck_core::ListIcon::Folder)),
+        ));
+        window.set_board_color(crate::palette::list_icon_tint(accent, screen.dark));
+    }
     if differs(&|p| p.board_menu == screen.board_menu) {
         let entries = screen
             .board_menu

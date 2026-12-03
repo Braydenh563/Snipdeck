@@ -274,11 +274,11 @@ export global ToastTexts {
     pure public function list-trashed(name: string) -> string {
         return @tr("Deleted list “{}”", name);
     }
+    pure public function board-cleared(count: int, name: string) -> string {
+        return @tr("Cleared {} item from “{}”" | "Cleared {} items from “{}”" % count, count, name);
+    }
     pure public function board-trashed(name: string) -> string {
         return @tr("Deleted board “{}”", name);
-    }
-    pure public function board-cleared(name: string, count: int) -> string {
-        return @tr("Cleared {} item from {}" | "Cleared {} items from {}" % count, count, name);
     }
     pure public function restored(count: int) -> string {
         return @tr("Restored {} item" | "Restored {} items" % count, count);

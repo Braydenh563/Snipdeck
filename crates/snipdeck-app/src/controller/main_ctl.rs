@@ -99,11 +99,10 @@ pub enum BoardMenuEntry {
     Separator,
     /// "New board…".
     New,
-    /// "Clear board…": moves every item of the open board to the Trash (one Undo step). Main only,
-    /// with one board open.
+    /// "Clear board": every item of the open board to the Trash (Main, with one board open).
     Clear {
-        /// The board has items to clear.
-        enabled: bool,
+        /// The board holds no item: the entry is disabled.
+        empty: bool,
     },
     /// "Manage boards…": the window that renames, recolours, reorders and deletes boards.
     Manage,
@@ -163,6 +162,11 @@ pub struct MainScreen {
     pub colours_tab: bool,
     /// The open board's name.
     pub board_name: String,
+    /// The open board's icon and colour, shown before its name (both `None` for a plain board).
+    pub board_look: (
+        Option<snipdeck_core::ListIcon>,
+        Option<snipdeck_core::ListAccent>,
+    ),
     /// "All boards" is open: the board button says so instead of `board_name`.
     pub all_boards: bool,
     /// The board menu while it is open.
@@ -345,6 +349,7 @@ where
             colour_block: self.main_colour_block(),
             colours_tab: self.settings.show_colours_tab,
             board_name: self.main.board_name().to_owned(),
+            board_look: self.main.board_look(),
             all_boards: self.main.all_boards(),
             board_menu: self
                 .main

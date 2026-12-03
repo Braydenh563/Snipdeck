@@ -45,13 +45,13 @@ pub(crate) fn trash(cx: &mut Ctx<'_>, target: Trashable, at: Timestamp) -> Resul
     let (table, id) = match target {
         Trashable::Board(id) => {
             require_board(conn, id)?;
-            let others: i64 = conn.query_row(
-                "SELECT COUNT(*) FROM boards WHERE deleted_at IS NULL AND id <> ?1",
-                params![id_bytes(id)],
+            let live: i64 = conn.query_row(
+                "SELECT COUNT(*) FROM boards WHERE deleted_at IS NULL",
+                [],
                 |r| r.get(0),
             )?;
-            if others == 0 {
-                return Err(crate::Error::LastBoard);
+            if live < 2 {
+                return Err(Error::LastBoard);
             }
             ("boards", id_bytes(id))
         }

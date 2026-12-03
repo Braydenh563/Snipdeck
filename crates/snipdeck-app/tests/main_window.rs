@@ -1086,7 +1086,7 @@ fn the_board_menu_lists_boards_and_actions_and_switches_boards() {
                 "All boards",
                 "",
                 "New board\u{2026}",
-                "Clear board\u{2026}",
+                "Clear board",
                 "Manage boards\u{2026}"
             ]
         );

@@ -153,7 +153,7 @@ fn opening_a_list_a_system_view_or_a_board_changes_the_rows() {
     assert_eq!(
         menu.len(),
         2 + 1 + 1 + 3,
-        "two boards, All boards, a divider, three actions (manage, clear, new)"
+        "two boards, All boards, a divider, three actions (New, Clear, Manage)"
     );
     assert_eq!(menu[2], BoardMenuEntry::AllBoards { current: false });
     ctl.main_board_menu_activate(1);

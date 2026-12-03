@@ -351,6 +351,10 @@ export component MainWindow inherits Window {
     // ---- State in -----------------------------------------------------------------------------
     in property <bool> dark: false;
     in property <string> board-name;
+    // The board's own icon in its colour, before the name (false for a plain board).
+    in property <bool> board-has-icon: false;
+    in property <image> board-icon;
+    in property <color> board-color: Theme.text-secondary;
     in property <bool> board-menu-open: false;
     in property <[MenuEntry]> board-menu-entries;
     in property <[ChoiceEntry]> lists;
@@ -1732,6 +1736,9 @@ export component MainWindow inherits Window {
                             if !root.compact: switcher := BoardSwitcher {
                                 horizontal-stretch: 0;
                                 board-name: root.board-name;
+                                board-has-icon: root.board-has-icon;
+                                board-icon: root.board-icon;
+                                board-color: root.board-color;
                                 menu-open: root.board-menu-open;
                                 a11y-label: @tr("Board: {}", root.board-name);
                                 focus-request: root.switcher-focus;

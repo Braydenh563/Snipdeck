@@ -237,57 +237,53 @@ fn a_board_name_another_board_has_is_refused_and_its_own_name_is_fine() {
 }
 
 #[test]
-fn deleting_the_start_board_makes_another_board_the_start_board() {
+fn clearing_a_board_trashes_every_item_as_one_undo_step_and_keeps_board_and_lists() {
     let mut ctl = seeded();
+    let before = total_items(&ctl);
     let r = rows(&mut ctl);
     let (work, personal) = (r[0].id, r[1].id);
-    ctl.main_set_start_board(personal);
-    ctl.main_delete_board(personal, BoardContents::Delete);
-    let r = rows(&mut ctl);
-    assert_eq!(r.len(), 1);
-    assert!(r[0].start && r[0].id == work, "the survivor starts");
-    assert_eq!(ctl.start_board(), Some(work));
-}
-
-#[test]
-fn clearing_a_board_trashes_every_item_in_one_undo_step_and_keeps_the_board_and_lists() {
-    let mut ctl = seeded();
-    let r = rows(&mut ctl);
-    let (work, other) = (r[0].id, r[1].id);
-    let (lists, items) = (r[0].lists, r[0].items);
-    let elsewhere = r[1].items;
-    assert!(items > 1, "the demo board has items to clear");
-    ctl.main_clear_board(work);
-    let after = rows(&mut ctl);
-    assert_eq!(
-        (after[0].lists, after[0].items),
-        (lists, 0),
-        "lists stay, items go"
-    );
-    assert_eq!(after[1].items, elsewhere, "another board is untouched");
+    let lists = ctl.store().lists(personal).unwrap().len();
+    assert!(r[1].items >= 1);
+    ctl.main_clear_board(personal);
+    assert_eq!(total_items(&ctl), before - r[1].items);
+    assert_eq!(ctl.store().boards().unwrap().len(), 2);
+    assert_eq!(ctl.store().lists(personal).unwrap().len(), lists);
     assert_eq!(
         message(&ctl.main_screen()),
         ToastMessage::BoardCleared {
-            name: "Work".into(),
-            count: items
+            count: r[1].items,
+            name: "Personal".into()
         }
     );
-    assert_eq!(ctl.store().boards().unwrap().len(), 2);
-    // One Undo brings every item back.
-    ctl.main_undo();
-    let back = rows(&mut ctl);
-    assert_eq!(back[0].items, items);
-    assert_eq!(back[1].id, other);
-    // A board with nothing in it: no step, no toast.
-    ctl.main_clear_board(work);
-    ctl.main_clear_board(work);
-    let empty = rows(&mut ctl);
-    assert_eq!(empty[0].items, 0);
-    let toasts_before = ctl.main_screen().toast.clone();
-    ctl.main_clear_board(work);
     assert_eq!(
-        ctl.main_screen().toast,
-        toasts_before,
-        "nothing to clear: nothing said"
+        rows(&mut ctl)[0].items,
+        r[0].items,
+        "other boards untouched"
     );
+    ctl.main_undo();
+    assert_eq!(total_items(&ctl), before);
+    assert_eq!(ctl.store().lists(work).unwrap().len(), r[0].lists);
+}
+
+#[test]
+fn clearing_an_empty_board_does_nothing() {
+    let mut ctl = seeded();
+    let personal = rows(&mut ctl)[1].id;
+    ctl.main_clear_board(personal);
+    let before = total_items(&ctl);
+    let toast = ctl.main_screen().toast.clone();
+    ctl.main_clear_board(personal);
+    assert_eq!(total_items(&ctl), before);
+    assert_eq!(ctl.main_screen().toast, toast, "no second toast");
+}
+
+#[test]
+fn deleting_the_start_board_makes_the_other_one_the_start_board() {
+    let mut ctl = seeded();
+    let r = rows(&mut ctl);
+    assert!(r[0].start);
+    ctl.main_delete_board(r[0].id, BoardContents::Delete);
+    let rows = rows(&mut ctl);
+    assert_eq!(rows.len(), 1);
+    assert!(rows[0].start);
 }

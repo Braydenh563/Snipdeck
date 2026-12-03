@@ -612,11 +612,11 @@ msgstr "¿Vaciar Recientes?"
 msgid "Clear a recorded hotkey"
 msgstr "Borrar un atajo grabado"
 
-msgid "Clear board {}…"
-msgstr "Vaciar el tablero {}…"
+msgid "Clear board"
+msgstr "Vaciar tablero"
 
-msgid "Clear board…"
-msgstr "Vaciar tablero…"
+msgid "Clear board {}"
+msgstr "Vaciar el tablero {}"
 
 msgid "Clear emoji and colours"
 msgstr "Borrar emojis y colores"
@@ -657,10 +657,10 @@ msgstr "Borra la búsqueda y luego cierra"
 msgid "Clear the shortcut for {}"
 msgstr "Borrar el atajo de {}"
 
-msgid "Cleared {} item from {}"
-msgid_plural "Cleared {} items from {}"
-msgstr[0] "Se vació {} fragmento de {}"
-msgstr[1] "Se vaciaron {} fragmentos de {}"
+msgid "Cleared {} item from “{}”"
+msgid_plural "Cleared {} items from “{}”"
+msgstr[0] "Se quitó {} fragmento de «{}»"
+msgstr[1] "Se quitaron {} fragmentos de «{}»"
 
 msgid "Click"
 msgstr "Clic"
@@ -2101,6 +2101,9 @@ msgstr "Hacer el panel más estrecho"
 msgid "Make the Panel wider"
 msgstr "Hacer el panel más ancho"
 
+msgid "Make {} the start board"
+msgstr "Usar {} como tablero de inicio"
+
 msgid "Manage boards"
 msgstr "Gestionar tableros"
 
@@ -2320,11 +2323,6 @@ msgstr[1] "{} fragmentos movidos a {}"
 
 msgid "Moved “{}” to the Trash"
 msgstr "«{}» movido a la papelera"
-
-msgid "Moves {} item to the Trash"
-msgid_plural "Moves all {} items to the Trash"
-msgstr[0] "Mueve {} fragmento a la papelera"
-msgstr[1] "Mueve los {} fragmentos a la papelera"
 
 msgid "Music"
 msgstr "Música"
@@ -3928,6 +3926,9 @@ msgstr "Estrella"
 msgid "Start board"
 msgstr "Tablero de inicio"
 
+msgid "Start board: {}"
+msgstr "Tablero de inicio: {}"
+
 msgid "Start stack"
 msgstr "Iniciar pila"
 
@@ -4169,8 +4170,8 @@ msgstr "El Historial del Portapapeles aún no tiene texto. Copia algo de texto y
 msgid "The backups cannot be read: {}"
 msgstr "No se pueden leer las copias de seguridad: {}"
 
-msgid "The board has no items to clear"
-msgstr "El tablero no tiene fragmentos que vaciar"
+msgid "The board has no items"
+msgstr "El tablero no tiene fragmentos"
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "El portapapeles antes de la última copia (2 a 25)"

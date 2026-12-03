@@ -439,9 +439,9 @@ where
         }
         entries.push(BoardMenuEntry::Separator);
         entries.push(BoardMenuEntry::New);
-        if let Some(open) = current {
+        if let Some(board) = current {
             entries.push(BoardMenuEntry::Clear {
-                enabled: !self.board_item_ids(open).is_empty(),
+                empty: self.board_item_ids(board).is_empty(),
             });
         }
         entries.push(BoardMenuEntry::Manage);
@@ -471,8 +471,8 @@ where
             BoardMenuEntry::Separator => {}
             BoardMenuEntry::New => self.new_board(),
             BoardMenuEntry::Clear { .. } => {
-                if let Some(id) = self.main.board().filter(|_| !self.main.all_boards()) {
-                    self.main_clear_board(id);
+                if let Some(board) = self.main.board() {
+                    self.main_clear_board(board);
                 }
             }
             BoardMenuEntry::Manage => self.main_manage_boards_open(),

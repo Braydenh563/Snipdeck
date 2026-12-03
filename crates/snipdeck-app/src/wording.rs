@@ -373,8 +373,8 @@ where
         ToastMessage::ItemsTrashed { count: n } => t.invoke_items_trashed(count(*n)),
         ToastMessage::ListTrashed { name } => t.invoke_list_trashed(name.into()),
         ToastMessage::BoardTrashed { name } => t.invoke_board_trashed(name.into()),
-        ToastMessage::BoardCleared { name, count: n } => {
-            t.invoke_board_cleared(name.into(), count(*n))
+        ToastMessage::BoardCleared { count: n, name } => {
+            t.invoke_board_cleared(count(*n), name.into())
         }
         ToastMessage::ListRestored { name, kept_by } => match kept_by {
             Some(kept) => t.invoke_list_restored_kept(name.into(), kept.into()),

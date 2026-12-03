@@ -26,8 +26,6 @@ use snipdeck_store::{
 fn tree() -> (Store, snipdeck_core::Board, snipdeck_core::List, Vec<Item>) {
     let mut s = store();
     let b = board(&mut s, "Work");
-    // The last board cannot be trashed, so a second one keeps the Work board deletable.
-    board(&mut s, "Spare");
     let l = list(&mut s, b.id, "Replies");
     let items = ["one", "two", "three"]
         .map(|t| item(&mut s, l.id, t, t))
@@ -138,6 +136,7 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
 #[test]
 fn trashing_a_board_hides_lists_and_items() {
     let (mut s, b, l, _) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     s.trash(Trashable::Board(b.id), at(5)).unwrap();
     assert_eq!(s.boards().unwrap().len(), 1);
     assert!(matches!(
@@ -151,7 +150,7 @@ fn trashing_a_board_hides_lists_and_items() {
     assert_eq!(s.all_items().unwrap().len(), 0);
     assert_eq!(s.trashed().unwrap().len(), 1);
     s.restore(Trashable::Board(b.id)).unwrap();
-    assert_eq!(board_names(&s), ["Work", "Spare"]);
+    assert_eq!(board_names(&s), ["Work", "spare"]);
     assert_eq!(titles(&s, l.id).len(), 3);
 }
 
@@ -176,9 +175,10 @@ fn restoring_an_item_whose_list_is_trashed_restores_the_list_too() {
 #[test]
 fn restoring_through_a_trashed_board_restores_the_whole_chain() {
     let (mut s, b, l, it) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     s.trash(Trashable::Board(b.id), at(20)).unwrap();
     s.restore(Trashable::Item(it[2].id)).unwrap();
-    assert_eq!(board_names(&s), ["Work", "Spare"]);
+    assert_eq!(board_names(&s), ["Work", "spare"]);
     assert_eq!(list_names(&s, b.id), ["Replies"]);
     assert_eq!(titles(&s, l.id).len(), 3);
     assert_eq!(s.trashed().unwrap().len(), 0);
@@ -187,10 +187,11 @@ fn restoring_through_a_trashed_board_restores_the_whole_chain() {
 #[test]
 fn restoring_a_list_whose_board_is_trashed_restores_the_board() {
     let (mut s, b, l, _) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     s.trash(Trashable::List(l.id), at(10)).unwrap();
     s.trash(Trashable::Board(b.id), at(20)).unwrap();
     s.restore(Trashable::List(l.id)).unwrap();
-    assert_eq!(board_names(&s), ["Work", "Spare"]);
+    assert_eq!(board_names(&s), ["Work", "spare"]);
     assert_eq!(list_names(&s, b.id), ["Replies"]);
 }
 
@@ -199,6 +200,7 @@ fn restoring_a_list_whose_board_is_trashed_restores_the_board() {
 #[test]
 fn trashing_a_board_keeps_what_was_trashed_before_it_listed() {
     let (mut s, b, l, it) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     let other = list(&mut s, b.id, "Other");
     s.trash(Trashable::Item(it[0].id), at(10)).unwrap();
     s.trash(Trashable::List(other.id), at(15)).unwrap();
@@ -219,6 +221,7 @@ fn trashing_a_board_keeps_what_was_trashed_before_it_listed() {
 #[test]
 fn a_restored_board_keeps_its_lists_that_were_trashed_on_their_own_in_the_trash() {
     let (mut s, b, l, _) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     let keep = list(&mut s, b.id, "Keep");
     s.trash(Trashable::List(l.id), at(10)).unwrap();
     s.trash(Trashable::Board(b.id), at(20)).unwrap();
@@ -316,6 +319,7 @@ fn purge_deletes_only_what_was_trashed_before_the_cutoff() {
 #[test]
 fn purging_a_list_or_board_deletes_everything_inside_and_its_index_entries() {
     let (mut s, b, l, _) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     let extra = list(&mut s, b.id, "Other");
     item(&mut s, extra.id, "survivor", "survivor");
     s.trash(Trashable::List(l.id), at(10)).unwrap();
@@ -401,6 +405,7 @@ fn purge_entry_deletes_one_trashed_item_and_leaves_the_rest() {
 #[test]
 fn purge_entry_takes_a_trashed_list_or_board_with_everything_inside() {
     let (mut s, b, l, _) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     let other = list(&mut s, b.id, "Other");
     item(&mut s, other.id, "survivor", "survivor");
     s.trash(Trashable::List(l.id), at(10)).unwrap();
@@ -494,6 +499,7 @@ fn restore_can_revive_a_board_past_five_live_boards() {
 #[test]
 fn restore_reporting_reports_every_record_it_brought_back() {
     let (mut s, b, l, it) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     s.trash(Trashable::Item(it[0].id), at(1)).unwrap();
     s.trash(Trashable::List(l.id), at(2)).unwrap();
     s.trash(Trashable::Board(b.id), at(3)).unwrap();
@@ -598,19 +604,18 @@ fn a_deleted_lists_kept_items_are_recorded_in_order_with_the_list_that_took_them
 }
 
 #[test]
-fn the_only_live_board_cannot_be_trashed_but_one_of_two_can() {
+fn the_only_live_board_cannot_be_trashed() {
     let mut s = store();
-    let a = board(&mut s, "Work");
+    let b = board(&mut s, "only");
     assert!(matches!(
-        s.trash(Trashable::Board(a.id), at(1)),
+        s.trash(Trashable::Board(b.id), at(1)),
         Err(Error::LastBoard)
     ));
-    let b = board(&mut s, "Home");
-    s.trash(Trashable::Board(a.id), at(2)).unwrap();
+    assert_eq!(s.boards().unwrap().len(), 1, "the board is still there");
+    let second = board(&mut s, "second");
+    s.trash(Trashable::Board(b.id), at(2)).unwrap();
     assert!(matches!(
-        s.trash(Trashable::Board(b.id), at(3)),
+        s.trash(Trashable::Board(second.id), at(3)),
         Err(Error::LastBoard)
     ));
-    s.restore(Trashable::Board(a.id)).unwrap();
-    s.trash(Trashable::Board(b.id), at(4)).unwrap();
 }

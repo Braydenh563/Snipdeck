@@ -12,6 +12,9 @@ pub enum Error {
         /// The id or hash that was looked up.
         id: String,
     },
+    /// The only live board cannot be deleted: a library keeps at least one.
+    #[error("the only board cannot be deleted")]
+    LastBoard,
     /// A tag with this name, ignoring case, already exists.
     #[error("a tag named `{0}` already exists")]
     TagExists(String),
@@ -34,9 +37,6 @@ pub enum Error {
     /// Stored data did not form a valid core value.
     #[error(transparent)]
     Core(#[from] snipdeck_core::Error),
-    /// The only live board cannot be deleted: Snipdeck always has a board to open on.
-    #[error("the only board cannot be deleted")]
-    LastBoard,
     /// A record with this id already exists (live or in the trash).
     #[error("{entity} {id} already exists")]
     AlreadyExists {

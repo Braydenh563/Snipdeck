@@ -379,11 +379,15 @@ fn apply(store: &mut Store, m: &mut Model, op: &Op) {
                     let live: Vec<usize> = (0..m.boards.len())
                         .filter(|&i| live_board(&m.boards[i]))
                         .collect();
-                    // The only live board cannot be trashed (the store refuses it).
+                    let Some(bi) = pick(&live, *i) else { return };
                     if live.len() < 2 {
+                        // A library keeps one board: the store refuses, and nothing changes.
+                        assert!(matches!(
+                            store.trash(Trashable::Board(m.boards[bi].id), at(t)),
+                            Err(snipdeck_store::Error::LastBoard)
+                        ));
                         return;
                     }
-                    let Some(bi) = pick(&live, *i) else { return };
                     store
                         .trash(Trashable::Board(m.boards[bi].id), at(t))
                         .unwrap();

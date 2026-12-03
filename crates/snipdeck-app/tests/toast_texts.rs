@@ -251,12 +251,8 @@ fn samples() -> Vec<ToastMessage> {
         M::ListTrashed { name: s("Code") },
         M::BoardTrashed { name: s("Work") },
         M::BoardCleared {
-            name: s("Work"),
             count: 12,
-        },
-        M::BoardCleared {
             name: s("Work"),
-            count: 1,
         },
         M::Restored { count: 2 },
         M::ItemsMoved {

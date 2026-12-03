@@ -612,11 +612,11 @@ msgstr "Vider Récents ?"
 msgid "Clear a recorded hotkey"
 msgstr "Effacer un raccourci enregistré"
 
-msgid "Clear board {}…"
-msgstr "Vider le tableau {}…"
+msgid "Clear board"
+msgstr "Vider le tableau"
 
-msgid "Clear board…"
-msgstr "Vider le tableau…"
+msgid "Clear board {}"
+msgstr "Vider le tableau {}"
 
 msgid "Clear emoji and colours"
 msgstr "Effacer les emoji et les couleurs"
@@ -657,10 +657,10 @@ msgstr "Effacer la recherche, puis fermer"
 msgid "Clear the shortcut for {}"
 msgstr "Effacer le raccourci de {}"
 
-msgid "Cleared {} item from {}"
-msgid_plural "Cleared {} items from {}"
-msgstr[0] "{} extrait retiré de {}"
-msgstr[1] "{} extraits retirés de {}"
+msgid "Cleared {} item from “{}”"
+msgid_plural "Cleared {} items from “{}”"
+msgstr[0] "{} extrait retiré de « {} »"
+msgstr[1] "{} extraits retirés de « {} »"
 
 msgid "Click"
 msgstr "Clic"
@@ -2101,6 +2101,9 @@ msgstr "Rendre le panneau plus étroit"
 msgid "Make the Panel wider"
 msgstr "Élargir le panneau"
 
+msgid "Make {} the start board"
+msgstr "Faire de {} le tableau de départ"
+
 msgid "Manage boards"
 msgstr "Gérer les tableaux"
 
@@ -2320,11 +2323,6 @@ msgstr[1] "{} extraits déplacés vers {}"
 
 msgid "Moved “{}” to the Trash"
 msgstr "« {} » déplacé dans la corbeille"
-
-msgid "Moves {} item to the Trash"
-msgid_plural "Moves all {} items to the Trash"
-msgstr[0] "Déplace {} extrait vers la corbeille"
-msgstr[1] "Déplace les {} extraits vers la corbeille"
 
 msgid "Music"
 msgstr "Musique"
@@ -3928,6 +3926,9 @@ msgstr "Étoile"
 msgid "Start board"
 msgstr "Tableau de démarrage"
 
+msgid "Start board: {}"
+msgstr "Tableau de départ : {}"
+
 msgid "Start stack"
 msgstr "Démarrer la pile"
 
@@ -4169,8 +4170,8 @@ msgstr "L’Historique du Presse-papiers ne contient encore aucun texte. Copiez 
 msgid "The backups cannot be read: {}"
 msgstr "Les sauvegardes ne peuvent pas être lues : {}"
 
-msgid "The board has no items to clear"
-msgstr "Le tableau ne contient aucun extrait à retirer"
+msgid "The board has no items"
+msgstr "Le tableau ne contient aucun extrait"
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "Le presse-papiers avant la dernière copie (2 à 25)"

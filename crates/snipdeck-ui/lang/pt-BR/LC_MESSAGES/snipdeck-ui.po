@@ -612,11 +612,11 @@ msgstr "Limpar Recentes?"
 msgid "Clear a recorded hotkey"
 msgstr "Limpar um atalho gravado"
 
-msgid "Clear board {}…"
-msgstr "Esvaziar o quadro {}…"
+msgid "Clear board"
+msgstr "Limpar quadro"
 
-msgid "Clear board…"
-msgstr "Esvaziar quadro…"
+msgid "Clear board {}"
+msgstr "Limpar o quadro {}"
 
 msgid "Clear emoji and colours"
 msgstr "Limpar emojis e cores"
@@ -657,10 +657,10 @@ msgstr "Limpe a busca e feche"
 msgid "Clear the shortcut for {}"
 msgstr "Limpar o atalho de {}"
 
-msgid "Cleared {} item from {}"
-msgid_plural "Cleared {} items from {}"
-msgstr[0] "{} trecho removido de {}"
-msgstr[1] "{} trechos removidos de {}"
+msgid "Cleared {} item from “{}”"
+msgid_plural "Cleared {} items from “{}”"
+msgstr[0] "{} trecho removido de “{}”"
+msgstr[1] "{} trechos removidos de “{}”"
 
 msgid "Click"
 msgstr "Clique"
@@ -2101,6 +2101,9 @@ msgstr "Deixar o painel mais estreito"
 msgid "Make the Panel wider"
 msgstr "Deixar o painel mais largo"
 
+msgid "Make {} the start board"
+msgstr "Definir {} como quadro inicial"
+
 msgid "Manage boards"
 msgstr "Gerenciar quadros"
 
@@ -2320,11 +2323,6 @@ msgstr[1] "{} trechos movidos para {}"
 
 msgid "Moved “{}” to the Trash"
 msgstr "“{}” movido para a lixeira"
-
-msgid "Moves {} item to the Trash"
-msgid_plural "Moves all {} items to the Trash"
-msgstr[0] "Move {} trecho para a lixeira"
-msgstr[1] "Move todos os {} trechos para a lixeira"
 
 msgid "Music"
 msgstr "Música"
@@ -3928,6 +3926,9 @@ msgstr "Estrela"
 msgid "Start board"
 msgstr "Quadro inicial"
 
+msgid "Start board: {}"
+msgstr "Quadro inicial: {}"
+
 msgid "Start stack"
 msgstr "Iniciar pilha"
 
@@ -4169,8 +4170,8 @@ msgstr "O Histórico da Área de Transferência ainda não tem texto. Copie algu
 msgid "The backups cannot be read: {}"
 msgstr "Não foi possível ler os backups: {}"
 
-msgid "The board has no items to clear"
-msgstr "O quadro não tem trechos para esvaziar"
+msgid "The board has no items"
+msgstr "O quadro não tem trechos"
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "A área de transferência antes da última cópia (2 a 25)"

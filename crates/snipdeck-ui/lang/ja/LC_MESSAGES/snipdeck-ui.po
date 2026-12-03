@@ -611,11 +611,11 @@ msgstr "「最近」を消去しますか？"
 msgid "Clear a recorded hotkey"
 msgstr "記録したホットキーを消去"
 
-msgid "Clear board {}…"
-msgstr "ボード「{}」を空にする…"
+msgid "Clear board"
+msgstr "ボードを空にする"
 
-msgid "Clear board…"
-msgstr "ボードを空にする…"
+msgid "Clear board {}"
+msgstr "ボード {} を空にする"
 
 msgid "Clear emoji and colours"
 msgstr "絵文字と色を消去"
@@ -656,9 +656,9 @@ msgstr "検索をクリアしてから閉じる"
 msgid "Clear the shortcut for {}"
 msgstr "{} のショートカットを消去"
 
-msgid "Cleared {} item from {}"
-msgid_plural "Cleared {} items from {}"
-msgstr[0] "{1}から{0}個のスニペットを削除しました"
+msgid "Cleared {} item from “{}”"
+msgid_plural "Cleared {} items from “{}”"
+msgstr[0] "{} スニペットを “{}” から消去しました"
 
 msgid "Click"
 msgstr "クリック"
@@ -2095,6 +2095,9 @@ msgstr "パネルを狭くする"
 msgid "Make the Panel wider"
 msgstr "パネルを広くする"
 
+msgid "Make {} the start board"
+msgstr "{} を開始ボードにする"
+
 msgid "Manage boards"
 msgstr "ボードを管理"
 
@@ -2312,10 +2315,6 @@ msgstr[0] "{} 件のスニペットを {} に移動しました"
 
 msgid "Moved “{}” to the Trash"
 msgstr "「{}」をごみ箱に移動しました"
-
-msgid "Moves {} item to the Trash"
-msgid_plural "Moves all {} items to the Trash"
-msgstr[0] "スニペット{}個をごみ箱に移動します"
 
 msgid "Music"
 msgstr "音楽"
@@ -3913,6 +3912,9 @@ msgstr "星"
 msgid "Start board"
 msgstr "開始ボード"
 
+msgid "Start board: {}"
+msgstr "開始ボード：{}"
+
 msgid "Start stack"
 msgstr "スタックを開始"
 
@@ -4152,8 +4154,8 @@ msgstr "クリップボードの履歴にはまだテキストがありません
 msgid "The backups cannot be read: {}"
 msgstr "バックアップを読み取れません：{}"
 
-msgid "The board has no items to clear"
-msgstr "空にするスニペットがボードにありません"
+msgid "The board has no items"
+msgstr "ボードにスニペットがありません"
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "直前のコピーより前のクリップボード（2〜25）"
