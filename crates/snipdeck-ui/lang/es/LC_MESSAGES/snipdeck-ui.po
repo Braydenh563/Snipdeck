@@ -609,6 +609,12 @@ msgstr "¿Vaciar Recientes?"
 msgid "Clear a recorded hotkey"
 msgstr "Borrar un atajo grabado"
 
+msgid "Clear board {}…"
+msgstr ""
+
+msgid "Clear board…"
+msgstr ""
+
 msgid "Clear emoji and colours"
 msgstr "Borrar emojis y colores"
 
@@ -647,6 +653,11 @@ msgstr "Borra la búsqueda y luego cierra"
 
 msgid "Clear the shortcut for {}"
 msgstr "Borrar el atajo de {}"
+
+msgid "Cleared {} item from {}"
+msgid_plural "Cleared {} items from {}"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Click"
 msgstr "Clic"
@@ -1659,6 +1670,9 @@ msgstr "Ocultar panel"
 msgid "Hide Panel ({})"
 msgstr "Ocultar panel ({})"
 
+msgid "Hide detail pane (Ctrl+Shift+B)"
+msgstr ""
+
 msgid "Hide password"
 msgstr "Ocultar contraseña"
 
@@ -2072,6 +2086,9 @@ msgstr "Convertir en plantilla"
 msgid "Make it fit your screen"
 msgstr "Adáptalo a tu pantalla"
 
+msgid "Make start board"
+msgstr ""
+
 msgid "Make the Panel narrower"
 msgstr "Hacer el panel más estrecho"
 
@@ -2297,6 +2314,11 @@ msgstr[1] "{} fragmentos movidos a {}"
 
 msgid "Moved “{}” to the Trash"
 msgstr "«{}» movido a la papelera"
+
+msgid "Moves {} item to the Trash"
+msgid_plural "Moves all {} items to the Trash"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Music"
 msgstr "Música"
@@ -3314,6 +3336,9 @@ msgstr "Restablecer tamaño y posición"
 msgid "Reset {}"
 msgstr "Restablecer {}"
 
+msgid "Resize detail pane"
+msgstr ""
+
 msgid "Resize panel"
 msgstr "Cambiar el tamaño del panel"
 
@@ -3693,6 +3718,9 @@ msgstr "Mostrar la pestaña Símbolos"
 msgid "Show all"
 msgstr "Mostrar todo"
 
+msgid "Show detail pane (Ctrl+Shift+B)"
+msgstr ""
+
 msgid "Show less"
 msgstr "Mostrar menos"
 
@@ -3878,9 +3906,6 @@ msgstr "Estrella"
 
 msgid "Start board"
 msgstr "Tablero de inicio"
-
-msgid "Start on {}"
-msgstr "Iniciar en {}"
 
 msgid "Start stack"
 msgstr "Iniciar pila"
@@ -4123,6 +4148,9 @@ msgstr "El Historial del Portapapeles aún no tiene texto. Copia algo de texto y
 msgid "The backups cannot be read: {}"
 msgstr "No se pueden leer las copias de seguridad: {}"
 
+msgid "The board has no items to clear"
+msgstr ""
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "El portapapeles antes de la última copia (2 a 25)"
 
@@ -4165,9 +4193,6 @@ msgstr "No se puede comprobar la clave: {}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "La clave abre los fragmentos cifrados de las exportaciones que guardaste antes. Si la olvidas, esos fragmentos no se podrán abrir nunca más."
 
-msgid "The last board cannot be deleted"
-msgstr "No se puede eliminar el último tablero"
-
 msgid "The last paste has not finished. Try again in a moment."
 msgstr "El último pegado aún no ha terminado. Inténtalo de nuevo en un momento."
 
@@ -4188,6 +4213,9 @@ msgstr "La copia de seguridad más reciente es del {}."
 
 msgid "The newest crash report is {}."
 msgstr "El informe de fallos más reciente es {}."
+
+msgid "The only board can't be deleted"
+msgstr ""
 
 msgid "The panel"
 msgstr "El panel"
@@ -5456,9 +5484,6 @@ msgstr "{} nunca se cierra; escribe {} para un {} literal"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} no es UTF-8 válido, así que los caracteres que no se pudieron leer se sustituyeron."
-
-msgid "{} is the start board"
-msgstr "{} es el tablero de inicio"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} está desactivado en Espanso (su nombre empieza por un guion bajo) y se omitió."

@@ -608,6 +608,12 @@ msgstr "「最近」を消去しますか？"
 msgid "Clear a recorded hotkey"
 msgstr "記録したホットキーを消去"
 
+msgid "Clear board {}…"
+msgstr ""
+
+msgid "Clear board…"
+msgstr ""
+
 msgid "Clear emoji and colours"
 msgstr "絵文字と色を消去"
 
@@ -646,6 +652,10 @@ msgstr "検索をクリアしてから閉じる"
 
 msgid "Clear the shortcut for {}"
 msgstr "{} のショートカットを消去"
+
+msgid "Cleared {} item from {}"
+msgid_plural "Cleared {} items from {}"
+msgstr[0] ""
 
 msgid "Click"
 msgstr "クリック"
@@ -1658,6 +1668,9 @@ msgstr "パネルを隠す"
 msgid "Hide Panel ({})"
 msgstr "パネルを隠す ({})"
 
+msgid "Hide detail pane (Ctrl+Shift+B)"
+msgstr ""
+
 msgid "Hide password"
 msgstr "パスワードを隠す"
 
@@ -2067,6 +2080,9 @@ msgstr "テンプレートにする"
 msgid "Make it fit your screen"
 msgstr "画面に合わせて調整"
 
+msgid "Make start board"
+msgstr ""
+
 msgid "Make the Panel narrower"
 msgstr "パネルを狭くする"
 
@@ -2290,6 +2306,10 @@ msgstr[0] "{} 件のスニペットを {} に移動しました"
 
 msgid "Moved “{}” to the Trash"
 msgstr "「{}」をごみ箱に移動しました"
+
+msgid "Moves {} item to the Trash"
+msgid_plural "Moves all {} items to the Trash"
+msgstr[0] ""
 
 msgid "Music"
 msgstr "音楽"
@@ -3306,6 +3326,9 @@ msgstr "サイズと位置をリセット"
 msgid "Reset {}"
 msgstr "{}をリセット"
 
+msgid "Resize detail pane"
+msgstr ""
+
 msgid "Resize panel"
 msgstr "パネルのサイズ変更"
 
@@ -3680,6 +3703,9 @@ msgstr "「記号」タブを表示"
 msgid "Show all"
 msgstr "すべて表示"
 
+msgid "Show detail pane (Ctrl+Shift+B)"
+msgstr ""
+
 msgid "Show less"
 msgstr "表示を減らす"
 
@@ -3865,9 +3891,6 @@ msgstr "星"
 
 msgid "Start board"
 msgstr "開始ボード"
-
-msgid "Start on {}"
-msgstr "{}で開始"
 
 msgid "Start stack"
 msgstr "スタックを開始"
@@ -4108,6 +4131,9 @@ msgstr "クリップボードの履歴にはまだテキストがありません
 msgid "The backups cannot be read: {}"
 msgstr "バックアップを読み取れません：{}"
 
+msgid "The board has no items to clear"
+msgstr ""
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "直前のコピーより前のクリップボード（2〜25）"
 
@@ -4150,9 +4176,6 @@ msgstr "キーを確認できません：{}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "このキーは、以前に保存したエクスポート内の暗号化されたスニペットを開くためのものです。削除すると、それらのスニペットは二度と開けません。"
 
-msgid "The last board cannot be deleted"
-msgstr "最後のボードは削除できません"
-
 msgid "The last paste has not finished. Try again in a moment."
 msgstr "前回の貼り付けがまだ終わっていません。少し待ってからもう一度お試しください。"
 
@@ -4173,6 +4196,9 @@ msgstr "最新のバックアップは {} のものです。"
 
 msgid "The newest crash report is {}."
 msgstr "最新のクラッシュレポートは {} です。"
+
+msgid "The only board can't be deleted"
+msgstr ""
 
 msgid "The panel"
 msgstr "パネル"
@@ -5422,9 +5448,6 @@ msgstr "{} が閉じられていません。{} と書くと文字としての {}
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} は有効な UTF-8 ではないため、読めない文字は置き換えられました。"
-
-msgid "{} is the start board"
-msgstr "{}は開始ボードです"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} は Espanso で無効になっている（名前がアンダースコアで始まる）ため、スキップしました。"

@@ -608,6 +608,12 @@ msgstr "要清除“最近”吗？"
 msgid "Clear a recorded hotkey"
 msgstr "清除已录制的快捷键"
 
+msgid "Clear board {}…"
+msgstr ""
+
+msgid "Clear board…"
+msgstr ""
+
 msgid "Clear emoji and colours"
 msgstr "清除表情符号和颜色"
 
@@ -646,6 +652,10 @@ msgstr "先清除搜索，然后关闭"
 
 msgid "Clear the shortcut for {}"
 msgstr "清除 {} 的快捷键"
+
+msgid "Cleared {} item from {}"
+msgid_plural "Cleared {} items from {}"
+msgstr[0] ""
 
 msgid "Click"
 msgstr "点击"
@@ -1658,6 +1668,9 @@ msgstr "隐藏面板"
 msgid "Hide Panel ({})"
 msgstr "隐藏面板 ({})"
 
+msgid "Hide detail pane (Ctrl+Shift+B)"
+msgstr ""
+
 msgid "Hide password"
 msgstr "隐藏密码"
 
@@ -2067,6 +2080,9 @@ msgstr "设为模板"
 msgid "Make it fit your screen"
 msgstr "适配你的屏幕"
 
+msgid "Make start board"
+msgstr ""
+
 msgid "Make the Panel narrower"
 msgstr "缩窄面板"
 
@@ -2290,6 +2306,10 @@ msgstr[0] "已将 {} 个片段移到 {}"
 
 msgid "Moved “{}” to the Trash"
 msgstr "已将“{}”移到回收站"
+
+msgid "Moves {} item to the Trash"
+msgid_plural "Moves all {} items to the Trash"
+msgstr[0] ""
 
 msgid "Music"
 msgstr "音乐"
@@ -3306,6 +3326,9 @@ msgstr "重置大小和位置"
 msgid "Reset {}"
 msgstr "重置{}"
 
+msgid "Resize detail pane"
+msgstr ""
+
 msgid "Resize panel"
 msgstr "调整面板大小"
 
@@ -3680,6 +3703,9 @@ msgstr "显示“符号”标签页"
 msgid "Show all"
 msgstr "显示全部"
 
+msgid "Show detail pane (Ctrl+Shift+B)"
+msgstr ""
+
 msgid "Show less"
 msgstr "收起"
 
@@ -3865,9 +3891,6 @@ msgstr "星形"
 
 msgid "Start board"
 msgstr "起始看板"
-
-msgid "Start on {}"
-msgstr "从 {} 开始"
 
 msgid "Start stack"
 msgstr "开始堆栈"
@@ -4108,6 +4131,9 @@ msgstr "剪贴板历史记录中还没有文本。请先复制一些文本，然
 msgid "The backups cannot be read: {}"
 msgstr "无法读取备份：{}"
 
+msgid "The board has no items to clear"
+msgstr ""
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "最近一次复制之前的剪贴板内容（2 到 25）"
 
@@ -4150,9 +4176,6 @@ msgstr "无法检查密钥：{}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "该密钥用于打开你之前保存的导出文件中的加密片段。如果忘记它，这些片段将永远无法再打开。"
 
-msgid "The last board cannot be deleted"
-msgstr "最后一个看板无法删除"
-
 msgid "The last paste has not finished. Try again in a moment."
 msgstr "上一次粘贴尚未完成。请稍后再试。"
 
@@ -4173,6 +4196,9 @@ msgstr "最新的备份来自 {}。"
 
 msgid "The newest crash report is {}."
 msgstr "最新的崩溃报告是 {}。"
+
+msgid "The only board can't be deleted"
+msgstr ""
 
 msgid "The panel"
 msgstr "面板"
@@ -5422,9 +5448,6 @@ msgstr "{} 从未关闭;请写 {} 表示字面的 {}"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} 不是有效的 UTF-8 编码，无法读取的字符已被替换。"
-
-msgid "{} is the start board"
-msgstr "{} 是起始看板"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} 在 Espanso 中已停用（名称以下划线开头），已跳过。"

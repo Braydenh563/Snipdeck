@@ -9,7 +9,6 @@
 )]
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
-use slint::ComponentHandle;
 use snipdeck_ui::{HelpWindow, ShortcutGroup, ShortcutLineData, testing::Harness};
 
 /// The hovered well of `OverlayScrollbar`: a 6px thumb and a 4px margin each side.
@@ -32,7 +31,9 @@ fn line(title: &str, keys: &[&str]) -> ShortcutLineData {
     ShortcutLineData {
         title: title.into(),
         keys: slint::ModelRc::new(slint::VecModel::from(
-            keys.iter().map(|k| (*k).into()).collect::<Vec<slint::SharedString>>(),
+            keys.iter()
+                .map(|k| (*k).into())
+                .collect::<Vec<slint::SharedString>>(),
         )),
         spoken: keys.join(" ").into(),
         plain: false,
@@ -46,11 +47,13 @@ fn the_help_shortcuts_keys_stay_left_of_the_scrollbar_well() {
         .map(|i| line(&format!("Shortcut {i}"), &["Ctrl", "Shift", "Space"]))
         .collect();
     h.component
-        .set_shortcut_groups(slint::ModelRc::new(slint::VecModel::from(vec![ShortcutGroup {
-            title: "Main window".into(),
-            note: "".into(),
-            lines: slint::ModelRc::new(slint::VecModel::from(lines)),
-        }])));
+        .set_shortcut_groups(slint::ModelRc::new(slint::VecModel::from(vec![
+            ShortcutGroup {
+                title: "Main window".into(),
+                note: "".into(),
+                lines: slint::ModelRc::new(slint::VecModel::from(lines)),
+            },
+        ])));
     h.component.set_tab(2);
     let _ = h.render_settled();
     let surface = ElementQuery::from_root(&h.component)
