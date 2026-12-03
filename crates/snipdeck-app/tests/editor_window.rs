@@ -1709,3 +1709,32 @@ fn the_tags_menus_new_tag_opens_the_editor_on_the_new_tag_field() {
         );
     });
 }
+
+/// "Rename" opens the editor with More options open and the keyboard in the Title field, also
+/// on an editor that is already open (H7).
+#[test]
+fn rename_opens_more_options_and_focuses_the_title() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ctl.borrow_mut().set_editor_more_open(false);
+        let id = r.ctl.borrow().view().rows[0].id;
+        r.ctl.borrow_mut().open_item_editor(id);
+        r.editor.redraw();
+        settle();
+        let ed = r.ed();
+        assert!(!ed.get_more_shown(), "More options starts closed");
+        r.ctl.borrow_mut().open_item_editor_on_title(id);
+        r.editor.redraw();
+        settle();
+        assert!(ed.get_more_shown(), "More options is open");
+        type_text(ed.window(), "zz");
+        let field = find(&ed, "Title", AccessibleRole::TextInput);
+        assert!(
+            field
+                .accessible_value()
+                .as_deref()
+                .is_some_and(|v| v.ends_with("zz")),
+            "the typing went into the Title"
+        );
+    });
+}

@@ -12,3 +12,4 @@
 ## Status 2026-12-03
 - PR #100 green on cf96279 (M3, pin toast count, clippy assert fix from base).
 - Next: H2/H4 measurement tests, M14 (goldens need owner OK), M11 menu roles, M13 closed windows in a11y tree, M6 list jump.
+- H2 verified by the existing tab-strip scroll test; H4 verified at 225% (test added: header pin hands to More menu, current tab in view, width floor test exists). No defect. The pin row is under More > Window (app-built menu, binding.rs).

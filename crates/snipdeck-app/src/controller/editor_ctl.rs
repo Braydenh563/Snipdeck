@@ -104,6 +104,8 @@ pub(super) struct ItemEditorSlot {
     raise: u64,
     /// Opened by "New tag…": More options is open and the keyboard goes to the New tag field.
     focus_tag: bool,
+    /// Opened by "Rename": More options is open and the keyboard goes to the Title field.
+    focus_title: bool,
     target: ItemTarget,
     /// The values to start the window from (the item's, or the draft's).
     fields: EditorInput,
@@ -365,8 +367,9 @@ where
             attachment: slot.attachment.clone(),
             can_browse: self.editor_env.picker.is_some(),
             restored: slot.restored,
-            more_open: self.settings.editor_more_open || slot.focus_tag,
+            more_open: self.settings.editor_more_open || slot.focus_tag || slot.focus_title,
             focus_tag: slot.focus_tag,
+            focus_title: slot.focus_title,
         })
     }
 

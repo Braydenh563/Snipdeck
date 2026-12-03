@@ -3296,6 +3296,9 @@ msgstr "已从“最近”中移除"
 msgid "Remove…"
 msgstr "移除…"
 
+msgid "Rename"
+msgstr "重命名"
+
 msgid "Rename a group"
 msgstr "重命名分组"
 

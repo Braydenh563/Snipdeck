@@ -110,11 +110,11 @@ fn a_line_in_the_app_menu_does_nothing_and_a_missing_row_closes_it() {
 }
 
 #[test]
-fn edit_and_rename_ask_for_the_quick_editor_on_that_row() {
+fn edit_asks_for_the_quick_editor_and_rename_for_it_on_the_title() {
     let mut w = world();
     let id = w.ctl.model().rows()[1].id;
     assert_eq!(w.ctl.edit_row(1), [Effect::EditItem(id)]);
-    assert_eq!(w.ctl.rename_row(1), [Effect::EditItem(id)]);
+    assert_eq!(w.ctl.rename_row(1), [Effect::EditItemTitle(id)]);
     assert_eq!(w.ctl.edit_row(99), Vec::new());
     assert_eq!(w.ctl.rename_row(99), Vec::new());
 }
