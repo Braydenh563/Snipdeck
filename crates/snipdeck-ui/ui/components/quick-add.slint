@@ -22,11 +22,11 @@ export component QuickAdd inherits Rectangle {
     pure callback detect-kind(string) -> int;
     // Whether the text has more than one line: Enter then makes a new line, and Ctrl+Enter saves (blind test 2, H6).
     pure callback is-multi-line(string) -> bool;
-    // Enter or [Add]: text, kind (0 Text, 1 Link, 2 Template, 3 Code), sensitive.
-    callback create(string, int, bool);
+    // Enter or [Add]: text, title (empty: named from the first line), kind (0 Text, 1 Link, 2 Template, 3 Code), sensitive.
+    callback create(string, string, int, bool);
     // Ctrl+Shift+Enter or the "More options" button: the full editor, prefilled with the text, kind (as `create`) and Sensitive.
     // The box folds back to the row: the editor has the draft now.
-    callback full-editor(string, int, bool);
+    callback full-editor(string, string, int, bool);
     // The box folded back to the row (Esc, or after Create): the host puts the keyboard back on its list.
     callback closed();
     // Shows a "More options" button (the full editor) beside Cancel, (Ctrl+Shift+N is New list in both windows).
@@ -54,11 +54,12 @@ export component QuickAdd inherits Rectangle {
 
     public function reset() {
         field.text = "";
+        title-field.text = "";
         root.kind-touched = false;
         root.sensitive = false;
     }
     function more() {
-        root.full-editor(field.text, root.kind, root.sensitive);
+        root.full-editor(field.text, title-field.text, root.kind, root.sensitive);
         root.reset();
         root.expanded = false;
         root.closed();
@@ -67,7 +68,7 @@ export component QuickAdd inherits Rectangle {
     property <bool> button-focused: root.more-focused || cancel-button.has-focus;
     function submit() {
         if (field.text != "") {
-            root.create(field.text, root.kind, root.sensitive);
+            root.create(field.text, title-field.text, root.kind, root.sensitive);
             root.reset();
             // One-shot capture: the box folds back to the row once the item is made.
             root.expanded = false;
@@ -165,6 +166,13 @@ export component QuickAdd inherits Rectangle {
                 placeholder: @tr("Add an item… (Enter to save, Shift+Enter for a new line)");
                 label: @tr("New item");
                 focus-request: root.open-request + root.local-n;
+                release-on-blur: root.release-on-blur;
+            }
+            // The name the card shows and the search finds (blind test 3, H7); left empty it comes from the text.
+            title-field := TextField {
+                single-line: true;
+                placeholder: @tr("Title (optional)");
+                label: @tr("Title (optional)");
                 release-on-blur: root.release-on-blur;
             }
             if root.is-multi-line(field.text): Text {

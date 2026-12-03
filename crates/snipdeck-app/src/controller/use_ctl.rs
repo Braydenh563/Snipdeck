@@ -546,12 +546,14 @@ where
     }
 
     /// The quick-add box's Create (Enter): saves `text` at the end of the list the Panel shows (or
-    /// of the Main window's open list when `main`), as `kind` (`None` picks it from the text), and
-    /// turns Sensitive on when asked. The new item is selected and a toast says where it went, with
+    /// of the Main window's open list when `main`), named `title` (empty: from its first line), as
+    /// `kind` (`None` picks it from the text), and turns Sensitive on when asked. A title the
+    /// editor would refuse opens the editor on the draft, with the reason. The new item is selected and a toast says where it went, with
     /// Undo (to the Trash) and Edit. Blank text does nothing. Returns whether an item was added.
     pub fn quick_add(
         &mut self,
         text: &str,
+        title: &str,
         kind: Option<snipdeck_core::ItemKind>,
         sensitive: bool,
         origin: crate::item_editor::Origin,
@@ -559,6 +561,10 @@ where
         if text.trim().is_empty() {
             return false;
         }
+        let Ok(title) = crate::item_editor::check_title(title) else {
+            self.open_new_item_with(origin, text, title, kind, sensitive);
+            return false;
+        };
         let shown = match origin {
             crate::item_editor::Origin::Panel => self.model.list().map(|l| l.id),
             crate::item_editor::Origin::Main => self.main.open_list().map(|l| l.id),
@@ -580,13 +586,14 @@ where
             && crate::item_editor::check_template(text, &usecase::StoreSnippets::new(&self.store))
                 .is_err()
         {
-            self.open_new_item_with(origin, text, Some(kind), sensitive);
+            self.open_new_item_with(origin, text, &title, Some(kind), sensitive);
             return false;
         }
         let saved = capture::capture_as(
             &mut self.store,
             &destination,
             Some(text),
+            &title,
             kind,
             snipdeck_core::Placement::Last,
             self.clock.now(),

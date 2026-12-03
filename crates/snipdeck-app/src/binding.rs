@@ -1295,19 +1295,23 @@ where
         wire!(on_bulk_colour_requested, |ctl| ctl.bulk_open_colour());
         wire!(on_bulk_delete_requested, |ctl| ctl.bulk_delete());
         wire!(on_bulk_copy_requested, |ctl| ctl.bulk_copy());
-        wire!(on_quick_add_requested, |ctl, text, kind, sensitive| ctl
-            .quick_add(
+        wire!(
+            on_quick_add_requested,
+            |ctl, text, title, kind, sensitive| ctl.quick_add(
                 text.as_str(),
+                title.as_str(),
                 Some(kind_of_index(kind)),
                 sensitive,
                 crate::item_editor::Origin::Panel
-            ));
+            )
+        );
         wire!(on_new_text_item_requested, |ctl| ctl
             .open_new_item(crate::item_editor::Origin::Panel));
-        wire!(on_quick_add_full, |ctl, text, kind, sensitive| ctl
+        wire!(on_quick_add_full, |ctl, text, title, kind, sensitive| ctl
             .open_new_item_with(
                 crate::item_editor::Origin::Panel,
                 text.as_str(),
+                title.as_str(),
                 Some(kind_of_index(kind)),
                 sensitive
             ));

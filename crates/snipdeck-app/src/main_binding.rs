@@ -1399,17 +1399,21 @@ where
         }
         wire_title_bar(window);
         wire!(on_new_item_requested, |ctl| ctl.open_new_item(Origin::Main));
-        wire!(on_quick_add_requested, |ctl, text, kind, sensitive| ctl
-            .quick_add(
+        wire!(
+            on_quick_add_requested,
+            |ctl, text, title, kind, sensitive| ctl.quick_add(
                 text.as_str(),
+                title.as_str(),
                 Some(crate::binding::kind_of_index(kind)),
                 sensitive,
                 Origin::Main
-            ));
-        wire!(on_quick_add_full, |ctl, text, kind, sensitive| ctl
+            )
+        );
+        wire!(on_quick_add_full, |ctl, text, title, kind, sensitive| ctl
             .open_new_item_with(
                 Origin::Main,
                 text.as_str(),
+                title.as_str(),
                 Some(crate::binding::kind_of_index(kind)),
                 sensitive
             ));
