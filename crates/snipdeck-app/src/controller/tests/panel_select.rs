@@ -2135,3 +2135,20 @@ fn the_item_menus_tags_row_toggles_tags_and_new_tag_opens_the_editor() {
     assert_eq!(w.ctl.choose_item_menu(3), [Effect::EditItemTag(id)]);
     assert!(w.ctl.view().choose_menu.is_none());
 }
+
+/// Blind test 3 H7: the item menu's "Rename" row sits under "Edit…" and opens the editor on the
+/// Title field, so naming a card is one step, not a hunt through "More options".
+#[test]
+fn the_item_menus_rename_row_opens_the_editor_on_the_title() {
+    let mut w = world();
+    let id = w.ctl.view().rows[0].id;
+    w.ctl.open_item_menu(0, false);
+    let entries = w.ctl.view().item_menu.expect("menu");
+    let at = entries
+        .iter()
+        .position(|e| *e == ItemMenuEntry::Rename)
+        .expect("a Rename row");
+    assert_eq!(entries[at - 1], ItemMenuEntry::Edit, "right under Edit");
+    assert_eq!(w.ctl.choose_item_menu(at), [Effect::EditItemTitle(id)]);
+    assert!(w.ctl.view().choose_menu.is_none());
+}

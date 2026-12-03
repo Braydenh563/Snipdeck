@@ -223,6 +223,10 @@ where
                     window.set_more_open(true);
                     refit(&window);
                     window.invoke_focus_new_tag();
+                } else if view.focus_title {
+                    window.set_more_open(true);
+                    refit(&window);
+                    window.invoke_focus_title_field();
                 }
             }
             return;
@@ -247,6 +251,14 @@ where
             slint::Timer::single_shot(std::time::Duration::from_millis(200), move || {
                 if let Some(window) = weak.upgrade() {
                     window.invoke_focus_new_tag();
+                }
+            });
+        } else if view.focus_title {
+            window.invoke_focus_title_field();
+            let weak = window.as_weak();
+            slint::Timer::single_shot(std::time::Duration::from_millis(200), move || {
+                if let Some(window) = weak.upgrade() {
+                    window.invoke_focus_title_field();
                 }
             });
         } else {
