@@ -34,3 +34,9 @@
 ## Update 3 (item 13)
 - done: Space.scroll-gutter (18px = hovered well + a step); FormScroll (settings, editors, help, tips, fill form...) and Symbols use it; tests/scroll_gutter.rs (Help > Shortcuts, fails 580>578 before, passes after)
 - next: audit the other OverlayScrollbar users with right-aligned content (picker, dialog, text_field, item-viewer, chooser, command-palette, list_manager, board_manager, panel, main_window, editors tag list) and add each to scroll_gutter.rs; regenerate and crop the goldens the FormScroll change moved (settings-*, editors, help, onboarding...) — none reviewed yet
+
+## Update 4 (PR #103 open, head 5a055be+)
+- Blocked: goldens moved by the 18px FormScroll gutter (colours-light-x100 failed on CI; settings-*, probably editors/help/others). Regenerate with `UPDATE_GOLDEN=1 cargo test -p snipdeck-app -p snipdeck-ui --no-fail-fast`, one test file at a time; show crops to the owner before committing.
+- snipdeck-ui lib build is OOM-killed here (~13.9 GB cgroup), also with CARGO_INCREMENTAL=0, codegen-units=256, test debug 0. Needs a fresh session.
+- Owner OK so far: symbols, item-editor, board-manager crops only.
+- Queue after: 13 audit, 7 follow-up, 6 follow-ups, 8. Items 9/11/12 moved to the startup session.
