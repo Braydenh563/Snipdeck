@@ -23,3 +23,7 @@
 - Deferred (needs owner OK for goldens): Help>Tips art cards 0 and 3 draw fixed key caps (Ctrl+Alt+V, Ctrl+Shift) that ignore the chosen hotkeys; fix = drop the caps or feed them from settings; moves help-tips-{light,dark,all-light,min-light}.
 - Not reproduced from code: Settings "Jump to a section" > Support focus (jump only scrolls; focus stays on the select; needs a running-app measurement).
 - Next candidates: Trash details/footer text + labelled Restore; quick box code font + 24px button shift; Welcome 225% fold.
+
+## Update
+- Done+merged: quick-box code font, Tips key caps, Rename row/F2 (#101, #104). Welcome 225% and Trash: no defect found.
+- H7 quick-box Title field: implemented on claude/blind3-mediums, tests pass, no golden moved.

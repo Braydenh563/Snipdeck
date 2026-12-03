@@ -262,10 +262,13 @@ fn keep_on_top_is_a_menu_row_that_flips_the_pin() {
 #[test]
 fn quick_add_saves_text_at_the_end_of_the_shown_list_and_selects_it() {
     let mut w = world();
-    assert!(
-        w.ctl
-            .quick_add("remember the milk\nand eggs", None, false, Origin::Panel)
-    );
+    assert!(w.ctl.quick_add(
+        "remember the milk\nand eggs",
+        "",
+        None,
+        false,
+        Origin::Panel
+    ));
     let view = w.ctl.view();
     assert_eq!(view.rows.len(), 5);
     let row = &view.rows[4];
@@ -292,11 +295,11 @@ fn quick_add_saves_text_at_the_end_of_the_shown_list_and_selects_it() {
 fn quick_add_makes_a_lone_address_a_link_and_a_placeholder_a_template() {
     let mut w = world();
     w.ctl
-        .quick_add("  https://example.org/a  ", None, false, Origin::Panel);
+        .quick_add("  https://example.org/a  ", "", None, false, Origin::Panel);
     w.ctl
-        .quick_add("Dear {field:Name}", None, false, Origin::Panel);
+        .quick_add("Dear {field:Name}", "", None, false, Origin::Panel);
     w.ctl
-        .quick_add("see https://example.org", None, false, Origin::Panel);
+        .quick_add("see https://example.org", "", None, false, Origin::Panel);
     let kinds: Vec<ItemKind> = w.ctl.view().rows[4..].iter().map(|r| r.kind).collect();
     assert_eq!(kinds, [ItemKind::Link, ItemKind::Template, ItemKind::Text]);
 }
@@ -306,6 +309,7 @@ fn quick_add_takes_a_kind_the_user_chose() {
     let mut w = world();
     w.ctl.quick_add(
         "https://example.org",
+        "",
         Some(ItemKind::Text),
         false,
         Origin::Panel,
@@ -316,7 +320,7 @@ fn quick_add_takes_a_kind_the_user_chose() {
 #[test]
 fn quick_add_with_blank_text_does_nothing() {
     let mut w = world();
-    assert!(!w.ctl.quick_add("  \n\t ", None, false, Origin::Panel));
+    assert!(!w.ctl.quick_add("  \n\t ", "", None, false, Origin::Panel));
     assert_eq!(w.ctl.view().rows.len(), 4);
     assert!(w.ctl.view().toast.is_none());
 }
@@ -326,7 +330,7 @@ fn quick_add_goes_to_the_list_on_the_tab() {
     let mut w = world();
     w.ctl.select_tab(1);
     w.ctl
-        .quick_add("https://example.net", None, false, Origin::Panel);
+        .quick_add("https://example.net", "", None, false, Origin::Panel);
     assert_eq!(w.ctl.view().rows.len(), 2);
     assert_eq!(
         w.ctl.view().toast.expect("toast").message,
@@ -339,7 +343,7 @@ fn quick_add_goes_to_the_list_on_the_tab() {
 #[test]
 fn the_saved_toast_undo_moves_the_new_item_to_the_trash() {
     let mut w = world();
-    w.ctl.quick_add("oops", None, false, Origin::Panel);
+    w.ctl.quick_add("oops", "", None, false, Origin::Panel);
     assert_eq!(w.ctl.view().rows.len(), 5);
     w.ctl.toast_action();
     assert_eq!(w.ctl.view().rows.len(), 4);
@@ -348,7 +352,7 @@ fn the_saved_toast_undo_moves_the_new_item_to_the_trash() {
 #[test]
 fn the_saved_toast_edit_opens_the_new_item_in_the_editor() {
     let mut w = world();
-    w.ctl.quick_add("polish me", None, false, Origin::Panel);
+    w.ctl.quick_add("polish me", "", None, false, Origin::Panel);
     let id = w.ctl.view().rows[4].id;
     assert_eq!(w.ctl.toast_edit(), [Effect::EditItem(id)]);
     assert!(w.ctl.view().toast.is_none(), "the toast is gone");
@@ -359,7 +363,7 @@ fn the_saved_toast_edit_opens_the_new_item_in_the_editor() {
 fn ctrl_shift_n_opens_the_full_editor_prefilled_with_what_was_typed() {
     let mut w = world();
     w.ctl
-        .open_new_item_with(Origin::Panel, "https://example.org\n", None, false);
+        .open_new_item_with(Origin::Panel, "https://example.org\n", "", None, false);
     let view = w.ctl.item_editor_view().expect("editor");
     assert!(view.is_new);
     assert_eq!(view.fields.content, "https://example.org");
@@ -369,8 +373,13 @@ fn ctrl_shift_n_opens_the_full_editor_prefilled_with_what_was_typed() {
 #[test]
 fn more_options_keeps_the_kind_and_sensitive_the_box_had() {
     let mut w = world();
-    w.ctl
-        .open_new_item_with(Origin::Panel, "plain words", Some(ItemKind::Template), true);
+    w.ctl.open_new_item_with(
+        Origin::Panel,
+        "plain words",
+        "",
+        Some(ItemKind::Template),
+        true,
+    );
     let view = w.ctl.item_editor_view().expect("editor");
     assert_eq!(view.fields.kind, ItemKind::Template);
     assert!(view.fields.sensitive);
@@ -381,9 +390,13 @@ fn more_options_keeps_the_kind_and_sensitive_the_box_had() {
 fn a_template_the_box_cannot_read_opens_the_editor_with_the_reason_and_saves_nothing() {
     let mut w = world();
     let before = w.ctl.view().rows.len();
-    let saved = w
-        .ctl
-        .quick_add("Hi {name}", Some(ItemKind::Template), false, Origin::Panel);
+    let saved = w.ctl.quick_add(
+        "Hi {name}",
+        "",
+        Some(ItemKind::Template),
+        false,
+        Origin::Panel,
+    );
     assert!(!saved);
     assert_eq!(w.ctl.view().rows.len(), before, "nothing was stored");
     let view = w
@@ -862,6 +875,7 @@ fn a_seeded_new_item_ignores_a_parked_new_item_draft() {
     w.ctl.open_new_item_with(
         Origin::Panel,
         "plain words",
+        "",
         Some(ItemKind::Template),
         false,
     );
@@ -2151,4 +2165,44 @@ fn the_item_menus_rename_row_opens_the_editor_on_the_title() {
     assert_eq!(entries[at - 1], ItemMenuEntry::Edit, "right under Edit");
     assert_eq!(w.ctl.choose_item_menu(at), [Effect::EditItemTitle(id)]);
     assert!(w.ctl.view().choose_menu.is_none());
+}
+
+/// Blind test 3 H7: the quick box takes an optional title, so a card is named at creation.
+#[test]
+fn quick_add_with_a_title_names_the_card() {
+    let mut w = world();
+    assert!(w.ctl.quick_add(
+        "Hi, thanks for writing.",
+        "  Greeting  ",
+        None,
+        false,
+        Origin::Panel
+    ));
+    let id = w.ctl.view().rows[4].id;
+    assert_eq!(w.ctl.store.item(id).expect("item").title, "Greeting");
+}
+
+/// A title the editor would refuse (a line break) opens the editor on the draft, saves nothing.
+#[test]
+fn quick_add_with_a_refused_title_opens_the_editor_instead() {
+    let mut w = world();
+    let before = w.ctl.view().rows.len();
+    assert!(
+        !w.ctl
+            .quick_add("body", "two\nlines", None, false, Origin::Panel)
+    );
+    assert_eq!(w.ctl.view().rows.len(), before, "nothing was stored");
+    let editor = w.ctl.item_editor_view().expect("the editor opened");
+    assert_eq!(editor.fields.content, "body");
+}
+
+/// "More options" carries the title into the full editor.
+#[test]
+fn more_options_carries_the_quick_boxs_title() {
+    let mut w = world();
+    w.ctl
+        .open_new_item_with(Origin::Panel, "body", " Name ", None, false);
+    let editor = w.ctl.item_editor_view().expect("editor");
+    assert_eq!(editor.fields.title, "Name");
+    assert_eq!(editor.fields.content, "body");
 }

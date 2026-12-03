@@ -4403,6 +4403,9 @@ msgstr "Astuces"
 msgid "Title"
 msgstr "Titre"
 
+msgid "Title (optional)"
+msgstr "Titre (facultatif)"
+
 msgid "Title Case"
 msgstr "Initiales en Majuscules"
 

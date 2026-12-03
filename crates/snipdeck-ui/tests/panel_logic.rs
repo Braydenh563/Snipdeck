@@ -110,11 +110,11 @@ fn start() -> (PanelWindow, Log) {
     hook!(on_bulk_delete_requested, || "bulk-delete".to_string());
     hook!(on_bulk_copy_requested, || "bulk-copy".to_string());
     hook!(on_new_text_item_requested, || "new-text-item".to_string());
-    hook!(on_quick_add_requested, |t, k, s| format!(
-        "quick-add:{t}:{k}:{s}"
+    hook!(on_quick_add_requested, |t, n, k, s| format!(
+        "quick-add:{t}:{n}:{k}:{s}"
     ));
-    hook!(on_quick_add_full, |t, k, s| format!(
-        "quick-add-full:{t}:{k}:{s}"
+    hook!(on_quick_add_full, |t, n, k, s| format!(
+        "quick-add-full:{t}:{n}:{k}:{s}"
     ));
     ui.on_detect_kind(|t| i32::from(t.starts_with("http")));
     hook!(on_settings_requested, || "settings".to_string());
@@ -751,7 +751,21 @@ ui_tests! {
         chord(ui.window(), &[Key::Shift], &key(Key::Return));
         type_text(ui.window(), "world");
         press(ui.window(), &key(Key::Return));
-        assert_eq!(take(&log), ["quick-add:hello\nworld:0:false"]);
+        assert_eq!(take(&log), ["quick-add:hello\nworld::0:false"]);
+    }
+
+    fn the_new_item_box_takes_an_optional_title_and_sends_it_with_the_text() {
+        let (ui, log) = start();
+        ui.set_add_list_name("Work".into());
+        settle();
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        take(&log);
+        type_text(ui.window(), "Hi, thanks for writing.");
+        click_at(&ui, centre(&find(&ui, "Title (optional)", AccessibleRole::TextInput)));
+        type_text(ui.window(), "Greeting");
+        press(ui.window(), &key(Key::Return));
+        assert_eq!(take(&log), ["quick-add:Hi, thanks for writing.:Greeting:0:false"]);
     }
 
     fn quick_add_preselects_link_for_a_url_and_create_and_escape_work() {
@@ -762,7 +776,7 @@ ui_tests! {
         type_text(ui.window(), "https://example.com");
         take(&log);
         find(&ui, "Add item", AccessibleRole::Button).invoke_accessible_default_action();
-        assert_eq!(take(&log), ["quick-add:https://example.com:1:false"]);
+        assert_eq!(take(&log), ["quick-add:https://example.com::1:false"]);
         settle();
         assert!(
             !missing(&ui, "New item in Work", AccessibleRole::Button),
@@ -806,7 +820,7 @@ ui_tests! {
         settle();
         take(&log);
         find(&ui, "More options: open the full editor", AccessibleRole::Button).invoke_accessible_default_action();
-        assert_eq!(take(&log), ["quick-add-full:plain words:2:false"]);
+        assert_eq!(take(&log), ["quick-add-full:plain words::2:false"]);
     }
 
     fn enter_in_the_quick_add_box_folds_it_after_creating_and_a_new_item_opens_it_empty() {
@@ -817,7 +831,7 @@ ui_tests! {
         type_text(ui.window(), "one");
         press(ui.window(), &key(Key::Return));
         settle();
-        assert_eq!(take(&log), ["quick-add:one:0:false"]);
+        assert_eq!(take(&log), ["quick-add:one::0:false"]);
         assert!(!missing(&ui, "New item in Work", AccessibleRole::Button), "folded after Enter");
         chord(ui.window(), &[Key::Control], "n");
         settle();
@@ -2464,7 +2478,7 @@ ui_tests! {
         take(&log);
         type_text(ui.window(), "hello");
         press(ui.window(), &key(Key::Return));
-        assert_eq!(take(&log), ["quick-add:hello:0:false"]);
+        assert_eq!(take(&log), ["quick-add:hello::0:false"]);
     }
 
     fn a_list_with_items_keeps_the_new_item_row() {
@@ -2994,7 +3008,7 @@ ui_tests! {
         take(&log);
         press(ui.window(), &key(Key::Return));
         let lines = take(&log);
-        assert!(lines.contains(&"quick-add:zzz:0:false".to_string()), "{lines:?}");
+        assert!(lines.contains(&"quick-add:zzz::0:false".to_string()), "{lines:?}");
     }
 
     // ---- Reviewer notes on slices 1-3 -----------------------------------------------------------------

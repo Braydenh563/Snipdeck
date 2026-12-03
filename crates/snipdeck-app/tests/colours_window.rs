@@ -1411,6 +1411,7 @@ fn a_colour_card_paints_its_colour_and_a_checker_for_a_clear_one_and_names_its_k
     for text in ["#3a7bd5", "#ff000000"] {
         assert!(r.ctl.borrow_mut().quick_add(
             text,
+            "",
             Some(snipdeck_core::ItemKind::Text),
             false,
             snipdeck_app::item_editor::Origin::Panel

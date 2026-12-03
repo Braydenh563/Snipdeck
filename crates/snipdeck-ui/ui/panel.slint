@@ -503,11 +503,11 @@ export component PanelWindow inherits Window {
     in-out property <int> quick-add-request: 0;
     pure callback detect-kind(string) -> int;
     pure callback is-multi-line(string) -> bool;
-    callback quick-add-requested(string, int, bool);
+    callback quick-add-requested(string, string, int, bool);
     // The New split button's main part (L8): a new, empty Text item in the full item editor. Ctrl+N and
     // the New menu's "New item" keep the quick-add box.
     callback new-text-item-requested();
-    callback quick-add-full(string, int, bool);
+    callback quick-add-full(string, string, int, bool);
     callback pinned-used(int);
     callback pinned-copied(int);
     callback pinned-context-menu-requested(int, length, length);
@@ -1235,7 +1235,7 @@ export component PanelWindow inherits Window {
         }
         let text = root.query;
         root.clear-query();
-        root.quick-add-requested(text, root.detect-kind(text), false);
+        root.quick-add-requested(text, "", root.detect-kind(text), false);
     }
 
     // Moves a typed character into the search field when another control has focus.
@@ -2708,8 +2708,8 @@ export component PanelWindow inherits Window {
                         open-request: root.quick-add-request;
                         detect-kind(t) => { root.detect-kind(t) }
                         is-multi-line(t) => { root.is-multi-line(t) }
-                        create(t, k, s) => { root.quick-add-requested(t, k, s); }
-                        full-editor(t, k, s) => { root.quick-add-full(t, k, s); }
+                        create(t, n, k, s) => { root.quick-add-requested(t, n, k, s); }
+                        full-editor(t, n, k, s) => { root.quick-add-full(t, n, k, s); }
                         closed => { root.focus-typing(); }
                     }
 
