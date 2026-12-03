@@ -226,7 +226,7 @@ pub(crate) fn capture_with<L: Library>(
     list: &Destination,
     text: Option<&str>,
     (html, rtf): (Option<&str>, Option<&[u8]>),
-    shape: Shape,
+    shape: Shape<'_>,
     at: Placement<ItemId>,
     now: Timestamp,
 ) -> snipdeck_store::Result<Captured> {
