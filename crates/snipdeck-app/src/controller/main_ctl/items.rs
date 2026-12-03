@@ -154,7 +154,13 @@ where
         if done.is_ok() {
             self.record_step(Action::Pin, changes);
         }
-        self.finish(&done, Some(success(ToastMessage::Pinned { on: pin, count: items.len() })));
+        self.finish(
+            &done,
+            Some(success(ToastMessage::Pinned {
+                on: pin,
+                count: items.len(),
+            })),
+        );
     }
 
     /// Each item again, directly after itself: same title, content, tags and flags; pinned off and

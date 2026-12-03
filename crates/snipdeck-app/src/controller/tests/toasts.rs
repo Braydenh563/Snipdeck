@@ -587,7 +587,13 @@ fn pinning_and_unpinning_in_the_panel_say_so() {
     assert_eq!(shown(&w), Some(ToastMessage::Pinned { on: true, count: 1 }));
     assert_eq!(w.ctl.view().toast.map(|t| t.kind), Some(ToastKind::Success));
     w.ctl.pin_row(0);
-    assert_eq!(shown(&w), Some(ToastMessage::Pinned { on: false, count: 1 }));
+    assert_eq!(
+        shown(&w),
+        Some(ToastMessage::Pinned {
+            on: false,
+            count: 1
+        })
+    );
 }
 
 #[test]

@@ -364,7 +364,10 @@ fn samples() -> Vec<ToastMessage> {
         M::PanelOnTop(true),
         M::PanelOnTop(false),
         M::Pinned { on: true, count: 1 },
-        M::Pinned { on: false, count: 1 },
+        M::Pinned {
+            on: false,
+            count: 1,
+        },
         M::Duplicated,
         M::ListAdded,
         M::ListSaved,
@@ -686,10 +689,28 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(said(ToastMessage::ThemeSet(Theme::Light)), "Theme: Light");
         assert_eq!(said(ToastMessage::ThemeSet(Theme::Dark)), "Theme: Dark");
         assert_eq!(said(ToastMessage::PanelOnTop(true)), "Keep Panel open: on");
-        assert_eq!(said(ToastMessage::Pinned { on: true, count: 1 }), "1 item pinned");
-        assert_eq!(said(ToastMessage::Pinned { on: true, count: 3 }), "3 items pinned");
-        assert_eq!(said(ToastMessage::Pinned { on: false, count: 1 }), "1 item unpinned");
-        assert_eq!(said(ToastMessage::Pinned { on: false, count: 2 }), "2 items unpinned");
+        assert_eq!(
+            said(ToastMessage::Pinned { on: true, count: 1 }),
+            "1 item pinned"
+        );
+        assert_eq!(
+            said(ToastMessage::Pinned { on: true, count: 3 }),
+            "3 items pinned"
+        );
+        assert_eq!(
+            said(ToastMessage::Pinned {
+                on: false,
+                count: 1
+            }),
+            "1 item unpinned"
+        );
+        assert_eq!(
+            said(ToastMessage::Pinned {
+                on: false,
+                count: 2
+            }),
+            "2 items unpinned"
+        );
         assert_eq!(said(ToastMessage::Duplicated), "Duplicated");
         assert_eq!(said(ToastMessage::ListAdded), "List added");
         assert_eq!(said(ToastMessage::ListSaved), "List saved");
