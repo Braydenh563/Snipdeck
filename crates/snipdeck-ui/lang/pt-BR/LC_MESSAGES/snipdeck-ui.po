@@ -3284,6 +3284,9 @@ msgstr "Removido de Recentes"
 msgid "Remove…"
 msgstr "Remover…"
 
+msgid "Rename"
+msgstr "Renomear"
+
 msgid "Rename a group"
 msgstr "Renomear um grupo"
 

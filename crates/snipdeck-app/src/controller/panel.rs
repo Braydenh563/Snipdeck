@@ -108,6 +108,8 @@ pub enum ItemMenuEntry {
     OpenInColours,
     /// Edit the item in the item editor.
     Edit,
+    /// Name the card: the item editor opens on its Title field.
+    Rename,
     /// Pin the item, or unpin it when `pinned`.
     Pin {
         /// The item is pinned now (the row reads "Unpin").
@@ -413,6 +415,7 @@ where
         entries.extend([
             ItemMenuEntry::Separator,
             ItemMenuEntry::Edit,
+            ItemMenuEntry::Rename,
             ItemMenuEntry::Duplicate,
             ItemMenuEntry::MoveTo,
             ItemMenuEntry::Colour,
@@ -532,6 +535,7 @@ where
             }
             ItemMenuEntry::OpenInColours => self.open_item_in_colours(id),
             ItemMenuEntry::Edit => vec![Effect::EditItem(id)],
+            ItemMenuEntry::Rename => vec![Effect::EditItemTitle(id)],
             ItemMenuEntry::Duplicate => {
                 self.duplicate(&targets);
                 Vec::new()
@@ -714,13 +718,17 @@ where
         }
     }
 
-    /// F2 on row `index`. The Panel has no inline title field, so this opens the same editor.
+    /// F2 on row `index`. The Panel has no inline title field, so this opens the editor on the
+    /// Title.
     pub fn rename_row(&mut self, index: usize) -> Vec<Effect> {
         if let Some(run) = self.model.group_at(index) {
             self.start_group_rename(super::group_ctl::Surface::Panel, run.group.id);
             return Vec::new();
         }
-        self.edit_row(index)
+        self.row_id(index)
+            .map(Effect::EditItemTitle)
+            .into_iter()
+            .collect()
     }
 
     /// Delete on row `index`: moves the item to the Trash and offers Undo for 5 s (the same
