@@ -610,10 +610,10 @@ msgid "Clear a recorded hotkey"
 msgstr "Aufgenommenes Tastenkürzel löschen"
 
 msgid "Clear board {}…"
-msgstr ""
+msgstr "Board {} leeren…"
 
 msgid "Clear board…"
-msgstr ""
+msgstr "Board leeren…"
 
 msgid "Clear emoji and colours"
 msgstr "Emoji und Farben löschen"
@@ -656,8 +656,8 @@ msgstr "Tastenkürzel für {} entfernen"
 
 msgid "Cleared {} item from {}"
 msgid_plural "Cleared {} items from {}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{} Textbaustein aus {} entfernt"
+msgstr[1] "{} Textbausteine aus {} entfernt"
 
 msgid "Click"
 msgstr "Klick"
@@ -1671,7 +1671,7 @@ msgid "Hide Panel ({})"
 msgstr "Panel ausblenden ({})"
 
 msgid "Hide detail pane (Ctrl+Shift+B)"
-msgstr ""
+msgstr "Detailbereich ausblenden (Ctrl+Shift+B)"
 
 msgid "Hide password"
 msgstr "Passwort verbergen"
@@ -2087,7 +2087,7 @@ msgid "Make it fit your screen"
 msgstr "An deinen Bildschirm anpassen"
 
 msgid "Make start board"
-msgstr ""
+msgstr "Als Startboard festlegen"
 
 msgid "Make the Panel narrower"
 msgstr "Panel schmaler machen"
@@ -2317,8 +2317,8 @@ msgstr "Verschoben in den Papierkorb: „{}“"
 
 msgid "Moves {} item to the Trash"
 msgid_plural "Moves all {} items to the Trash"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Verschiebt {} Textbaustein in den Papierkorb"
+msgstr[1] "Verschiebt alle {} Textbausteine in den Papierkorb"
 
 msgid "Music"
 msgstr "Musik"
@@ -3337,7 +3337,7 @@ msgid "Reset {}"
 msgstr "{} zurücksetzen"
 
 msgid "Resize detail pane"
-msgstr ""
+msgstr "Größe des Detailbereichs ändern"
 
 msgid "Resize panel"
 msgstr "Fenstergröße ändern"
@@ -3719,7 +3719,7 @@ msgid "Show all"
 msgstr "Alle anzeigen"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
-msgstr ""
+msgstr "Detailbereich einblenden (Ctrl+Shift+B)"
 
 msgid "Show less"
 msgstr "Weniger anzeigen"
@@ -4149,7 +4149,7 @@ msgid "The backups cannot be read: {}"
 msgstr "Die Sicherungen können nicht gelesen werden: {}"
 
 msgid "The board has no items to clear"
-msgstr ""
+msgstr "Das Board enthält keine Textbausteine zum Leeren"
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "Die Zwischenablage vor dem letzten Kopieren (2 bis 25)"
@@ -4215,7 +4215,7 @@ msgid "The newest crash report is {}."
 msgstr "Der neueste Absturzbericht ist {}."
 
 msgid "The only board can't be deleted"
-msgstr ""
+msgstr "Das einzige Board kann nicht gelöscht werden"
 
 msgid "The panel"
 msgstr "Das Panel"

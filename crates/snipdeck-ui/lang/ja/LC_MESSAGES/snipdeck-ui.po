@@ -609,10 +609,10 @@ msgid "Clear a recorded hotkey"
 msgstr "記録したホットキーを消去"
 
 msgid "Clear board {}…"
-msgstr ""
+msgstr "ボード「{}」を空にする…"
 
 msgid "Clear board…"
-msgstr ""
+msgstr "ボードを空にする…"
 
 msgid "Clear emoji and colours"
 msgstr "絵文字と色を消去"
@@ -655,7 +655,7 @@ msgstr "{} のショートカットを消去"
 
 msgid "Cleared {} item from {}"
 msgid_plural "Cleared {} items from {}"
-msgstr[0] ""
+msgstr[0] "{1}から{0}個のスニペットを削除しました"
 
 msgid "Click"
 msgstr "クリック"
@@ -1669,7 +1669,7 @@ msgid "Hide Panel ({})"
 msgstr "パネルを隠す ({})"
 
 msgid "Hide detail pane (Ctrl+Shift+B)"
-msgstr ""
+msgstr "詳細ペインを隠す（Ctrl+Shift+B）"
 
 msgid "Hide password"
 msgstr "パスワードを隠す"
@@ -2081,7 +2081,7 @@ msgid "Make it fit your screen"
 msgstr "画面に合わせて調整"
 
 msgid "Make start board"
-msgstr ""
+msgstr "開始ボードにする"
 
 msgid "Make the Panel narrower"
 msgstr "パネルを狭くする"
@@ -2309,7 +2309,7 @@ msgstr "「{}」をごみ箱に移動しました"
 
 msgid "Moves {} item to the Trash"
 msgid_plural "Moves all {} items to the Trash"
-msgstr[0] ""
+msgstr[0] "スニペット{}個をごみ箱に移動します"
 
 msgid "Music"
 msgstr "音楽"
@@ -3327,7 +3327,7 @@ msgid "Reset {}"
 msgstr "{}をリセット"
 
 msgid "Resize detail pane"
-msgstr ""
+msgstr "詳細ペインのサイズを変更"
 
 msgid "Resize panel"
 msgstr "パネルのサイズ変更"
@@ -3704,7 +3704,7 @@ msgid "Show all"
 msgstr "すべて表示"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
-msgstr ""
+msgstr "詳細ペインを表示（Ctrl+Shift+B）"
 
 msgid "Show less"
 msgstr "表示を減らす"
@@ -4132,7 +4132,7 @@ msgid "The backups cannot be read: {}"
 msgstr "バックアップを読み取れません：{}"
 
 msgid "The board has no items to clear"
-msgstr ""
+msgstr "空にするスニペットがボードにありません"
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "直前のコピーより前のクリップボード（2〜25）"
@@ -4198,7 +4198,7 @@ msgid "The newest crash report is {}."
 msgstr "最新のクラッシュレポートは {} です。"
 
 msgid "The only board can't be deleted"
-msgstr ""
+msgstr "唯一のボードは削除できません"
 
 msgid "The panel"
 msgstr "パネル"

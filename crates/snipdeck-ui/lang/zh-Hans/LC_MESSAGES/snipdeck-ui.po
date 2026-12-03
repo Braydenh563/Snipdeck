@@ -609,10 +609,10 @@ msgid "Clear a recorded hotkey"
 msgstr "清除已录制的快捷键"
 
 msgid "Clear board {}…"
-msgstr ""
+msgstr "清空看板 {}…"
 
 msgid "Clear board…"
-msgstr ""
+msgstr "清空看板…"
 
 msgid "Clear emoji and colours"
 msgstr "清除表情符号和颜色"
@@ -655,7 +655,7 @@ msgstr "清除 {} 的快捷键"
 
 msgid "Cleared {} item from {}"
 msgid_plural "Cleared {} items from {}"
-msgstr[0] ""
+msgstr[0] "已从 {1} 清空 {0} 个片段"
 
 msgid "Click"
 msgstr "点击"
@@ -1669,7 +1669,7 @@ msgid "Hide Panel ({})"
 msgstr "隐藏面板 ({})"
 
 msgid "Hide detail pane (Ctrl+Shift+B)"
-msgstr ""
+msgstr "隐藏详情窗格（Ctrl+Shift+B）"
 
 msgid "Hide password"
 msgstr "隐藏密码"
@@ -2081,7 +2081,7 @@ msgid "Make it fit your screen"
 msgstr "适配你的屏幕"
 
 msgid "Make start board"
-msgstr ""
+msgstr "设为起始看板"
 
 msgid "Make the Panel narrower"
 msgstr "缩窄面板"
@@ -2309,7 +2309,7 @@ msgstr "已将“{}”移到回收站"
 
 msgid "Moves {} item to the Trash"
 msgid_plural "Moves all {} items to the Trash"
-msgstr[0] ""
+msgstr[0] "将 {} 个片段移到回收站"
 
 msgid "Music"
 msgstr "音乐"
@@ -3327,7 +3327,7 @@ msgid "Reset {}"
 msgstr "重置{}"
 
 msgid "Resize detail pane"
-msgstr ""
+msgstr "调整详情窗格大小"
 
 msgid "Resize panel"
 msgstr "调整面板大小"
@@ -3704,7 +3704,7 @@ msgid "Show all"
 msgstr "显示全部"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
-msgstr ""
+msgstr "显示详情窗格（Ctrl+Shift+B）"
 
 msgid "Show less"
 msgstr "收起"
@@ -4132,7 +4132,7 @@ msgid "The backups cannot be read: {}"
 msgstr "无法读取备份：{}"
 
 msgid "The board has no items to clear"
-msgstr ""
+msgstr "看板中没有可清空的片段"
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "最近一次复制之前的剪贴板内容（2 到 25）"
@@ -4198,7 +4198,7 @@ msgid "The newest crash report is {}."
 msgstr "最新的崩溃报告是 {}。"
 
 msgid "The only board can't be deleted"
-msgstr ""
+msgstr "唯一的看板无法删除"
 
 msgid "The panel"
 msgstr "面板"

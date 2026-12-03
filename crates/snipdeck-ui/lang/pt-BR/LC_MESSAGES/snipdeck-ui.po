@@ -610,10 +610,10 @@ msgid "Clear a recorded hotkey"
 msgstr "Limpar um atalho gravado"
 
 msgid "Clear board {}…"
-msgstr ""
+msgstr "Esvaziar o quadro {}…"
 
 msgid "Clear board…"
-msgstr ""
+msgstr "Esvaziar quadro…"
 
 msgid "Clear emoji and colours"
 msgstr "Limpar emojis e cores"
@@ -656,8 +656,8 @@ msgstr "Limpar o atalho de {}"
 
 msgid "Cleared {} item from {}"
 msgid_plural "Cleared {} items from {}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{} trecho removido de {}"
+msgstr[1] "{} trechos removidos de {}"
 
 msgid "Click"
 msgstr "Clique"
@@ -1671,7 +1671,7 @@ msgid "Hide Panel ({})"
 msgstr "Ocultar painel ({})"
 
 msgid "Hide detail pane (Ctrl+Shift+B)"
-msgstr ""
+msgstr "Ocultar o painel de detalhes (Ctrl+Shift+B)"
 
 msgid "Hide password"
 msgstr "Ocultar senha"
@@ -2087,7 +2087,7 @@ msgid "Make it fit your screen"
 msgstr "Ajuste à sua tela"
 
 msgid "Make start board"
-msgstr ""
+msgstr "Definir como quadro inicial"
 
 msgid "Make the Panel narrower"
 msgstr "Deixar o painel mais estreito"
@@ -2317,8 +2317,8 @@ msgstr "“{}” movido para a lixeira"
 
 msgid "Moves {} item to the Trash"
 msgid_plural "Moves all {} items to the Trash"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Move {} trecho para a lixeira"
+msgstr[1] "Move todos os {} trechos para a lixeira"
 
 msgid "Music"
 msgstr "Música"
@@ -3337,7 +3337,7 @@ msgid "Reset {}"
 msgstr "Redefinir {}"
 
 msgid "Resize detail pane"
-msgstr ""
+msgstr "Redimensionar o painel de detalhes"
 
 msgid "Resize panel"
 msgstr "Redimensionar painel"
@@ -3719,7 +3719,7 @@ msgid "Show all"
 msgstr "Mostrar tudo"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
-msgstr ""
+msgstr "Mostrar o painel de detalhes (Ctrl+Shift+B)"
 
 msgid "Show less"
 msgstr "Mostrar menos"
@@ -4149,7 +4149,7 @@ msgid "The backups cannot be read: {}"
 msgstr "Não foi possível ler os backups: {}"
 
 msgid "The board has no items to clear"
-msgstr ""
+msgstr "O quadro não tem trechos para esvaziar"
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "A área de transferência antes da última cópia (2 a 25)"
@@ -4215,7 +4215,7 @@ msgid "The newest crash report is {}."
 msgstr "O relatório de falha mais recente é {}."
 
 msgid "The only board can't be deleted"
-msgstr ""
+msgstr "O único quadro não pode ser excluído"
 
 msgid "The panel"
 msgstr "O painel"
