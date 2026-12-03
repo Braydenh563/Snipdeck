@@ -3460,6 +3460,9 @@ msgstr "Enregistrées"
 msgid "Saved colours"
 msgstr "Couleurs enregistrées"
 
+msgid "Saved from clipboard to {}"
+msgstr "Enregistré depuis le presse-papiers dans {}"
+
 msgid "Saved to {}"
 msgstr "Enregistré dans {}"
 

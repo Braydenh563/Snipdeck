@@ -155,6 +155,11 @@ pub enum ToastMessage {
     TooLargeToSave,
     /// "There is no list to save into. Add a list first."
     NoListToSave,
+    /// "Saved from clipboard": the Main window's Save from clipboard. Its button is Show.
+    SavedFromClipboard {
+        /// The list it went into.
+        list: String,
+    },
     /// "Nothing to paste next. Pin an item, or add one to this list."
     NothingToPasteNext,
     /// "The last paste has not finished. Try again in a moment." (a use while a paste still waits

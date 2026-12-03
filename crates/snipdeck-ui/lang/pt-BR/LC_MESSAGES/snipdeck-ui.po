@@ -3460,6 +3460,9 @@ msgstr "Salvas"
 msgid "Saved colours"
 msgstr "Cores salvas"
 
+msgid "Saved from clipboard to {}"
+msgstr "Salvo da área de transferência em {}"
+
 msgid "Saved to {}"
 msgstr "Salvo em {}"
 

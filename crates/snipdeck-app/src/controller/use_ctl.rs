@@ -475,6 +475,71 @@ where
         );
     }
 
+    /// The Main window's Save from clipboard: saves the clipboard text at the top of the list the
+    /// window has open (the first list of its board, or a new list there when the board has none),
+    /// never a list the Panel shows. The item is selected and a toast says so, with Show.
+    pub fn quick_capture_main(&mut self) {
+        let clip = self.services.clipboard.read_rich();
+        if clip.excluded {
+            self.show_toast(neutral(ToastMessage::NothingToSave));
+            return;
+        }
+        let Some(text) = clip.text.as_deref().filter(|t| !t.trim().is_empty()) else {
+            self.show_toast(neutral(ToastMessage::NothingToSave));
+            return;
+        };
+        self.main_fresh();
+        let open = self.main.open_list().map(|l| l.id);
+        let board = self.main.board();
+        let chosen = capture::board_list(
+            &mut self.store,
+            open,
+            board,
+            &self.starter.list.clone(),
+            self.clock.now(),
+        );
+        let (destination, made) = match chosen {
+            Ok(Some(chosen)) => chosen,
+            Ok(None) => {
+                self.show_toast(neutral(ToastMessage::NoListToSave));
+                return;
+            }
+            Err(_) => {
+                self.show_toast(failed());
+                return;
+            }
+        };
+        let kind = crate::paste_create::kind_of_text(text);
+        let saved = capture::capture_with(
+            &mut self.store,
+            &destination,
+            Some(text),
+            (clip.html.as_deref(), clip.rtf.as_deref()),
+            capture::Shape::plain(kind),
+            snipdeck_core::Placement::First,
+            self.clock.now(),
+        );
+        match saved {
+            Ok(Captured::Saved { item, list }) => {
+                if !self.library_changed() {
+                    return;
+                }
+                self.main_reveal_item(item);
+                self.show_saved_toast_made(
+                    Toast {
+                        kind: ToastKind::Success,
+                        message: ToastMessage::SavedFromClipboard { list },
+                    },
+                    item,
+                    made.then_some(destination.id),
+                );
+            }
+            Ok(Captured::Empty) => self.show_toast(neutral(ToastMessage::NothingToSave)),
+            Ok(Captured::TooLarge) => self.show_toast(neutral(ToastMessage::TooLargeToSave)),
+            Err(_) => self.show_toast(failed()),
+        }
+    }
+
     /// Text dropped on the Panel: saved like a capture, at the top of the list the Panel shows.
     pub fn panel_drop_text(&mut self, text: &str) {
         self.save_text(Some(text));

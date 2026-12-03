@@ -3460,6 +3460,9 @@ msgstr "Gespeichert"
 msgid "Saved colours"
 msgstr "Gespeicherte Farben"
 
+msgid "Saved from clipboard to {}"
+msgstr "Aus der Zwischenablage in {} gespeichert"
+
 msgid "Saved to {}"
 msgstr "Gespeichert in {}"
 
