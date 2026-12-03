@@ -1086,6 +1086,7 @@ fn the_board_menu_lists_boards_and_actions_and_switches_boards() {
                 "All boards",
                 "",
                 "New board\u{2026}",
+                "Clear board\u{2026}",
                 "Manage boards\u{2026}"
             ]
         );
@@ -1126,7 +1127,7 @@ fn new_board_and_manage_boards_open_their_windows_and_delete_is_in_the_manager()
         assert_eq!(r.ctl.borrow().store().boards().unwrap().len(), 3);
 
         r.ui.invoke_board_menu_requested();
-        r.ui.invoke_board_menu_activated(6);
+        r.ui.invoke_board_menu_activated(7);
         assert!(r.ctl.borrow_mut().main_screen().board_rows.is_some());
 
         // Delete from the manager: no longer needs to be open; Undo brings it back.
