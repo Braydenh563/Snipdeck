@@ -193,3 +193,45 @@ fn a_blank_in_text_offers_to_make_it_a_template() {
         "it is a template now"
     );
 }
+
+// Blind test 3 Low: code typed in the quick box is drawn in the code font, as in the editor. The same
+// "iiiiiiiiii" is narrower in the proportional font than in the monospace one, so the ink of the field's
+// first line reaches further right.
+#[test]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "pixel positions of a small test window are small and positive"
+)]
+fn code_in_the_quick_box_is_drawn_in_a_monospace_font() {
+    let ink_right = |kind: i32| {
+        let (h, _saved) = quick_box();
+        h.component.on_detect_kind(move |_| kind);
+        support::type_text(h.component.window(), "iiiiiiiiiiiiiiii");
+        let frame = h.render_settled();
+        let field = ElementHandle::find_by_accessible_label(&h.component, "New item")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::TextInput))
+            .expect("the box's text field");
+        let (pos, size) = (field.absolute_position(), field.size());
+        let scale = h.component.window().scale_factor();
+        let left = (pos.x * scale) as u32;
+        let right_edge = ((pos.x + size.width) * scale) as u32;
+        let top = (pos.y * scale) as u32;
+        let bottom = ((pos.y + size.height.min(30.0)) * scale) as u32;
+        let mut right = 0;
+        for row in top..bottom.min(frame.height) {
+            for col in left..right_edge.min(frame.width) {
+                let [red, green, blue] = frame.pixel(col, row);
+                if u32::from(red) + u32::from(green) + u32::from(blue) < 300 {
+                    right = right.max(col);
+                }
+            }
+        }
+        right
+    };
+    let (code, plain) = (ink_right(3), ink_right(0));
+    assert!(
+        code > plain + 10,
+        "the Code kind uses the monospace font: ink ends at {code} (Code) vs {plain} (Text)"
+    );
+}

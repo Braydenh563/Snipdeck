@@ -1841,3 +1841,40 @@ fn a_main_window_the_user_opened_is_kept_when_the_list_editor_closes() {
         assert!(main_ui.window().is_some(), "kept for the next open");
     });
 }
+
+/// The empty deck's "Import…" is the palette's Import command, not "open Settings".
+#[test]
+fn the_empty_decks_import_queues_the_same_effect_as_the_palettes_import() {
+    on_ui_thread(|| {
+        use snipdeck_app::controller::SettingsAction;
+        let r = rig();
+        r.ctl.borrow_mut().take_pending();
+        r.ui.invoke_command_requested(Command::ImportLibrary.id());
+        let palette = r.ctl.borrow_mut().take_pending();
+        assert_eq!(palette, [Effect::SettingsAction(SettingsAction::Import)]);
+        r.ui.invoke_import_requested();
+        let empty_state = r.ctl.borrow_mut().take_pending();
+        assert_eq!(empty_state, palette);
+    });
+}
+
+#[test]
+fn save_from_clipboard_toasts_with_show_and_show_selects_the_item() {
+    on_ui_thread(|| {
+        let r = rig_clipboard("saved from the clipboard");
+        r.ui.invoke_add_from_clipboard();
+        assert!(
+            r.ui.get_toast_text()
+                .starts_with("Saved from clipboard to "),
+            "{}",
+            r.ui.get_toast_text()
+        );
+        assert_eq!(r.ui.get_toast_edit_label(), "Show");
+        // Away from the new item's list, then a real click on Show brings it back.
+        r.open(MainSection::Pinned);
+        i_slint_backend_testing::mock_elapsed_time(TOAST_ENTER);
+        click(r.window(), &r.button("Show"));
+        let at = r.row("saved from the clipboard");
+        assert_eq!(r.ui.get_cursor(), at, "Show revealed and selected the item");
+    });
+}

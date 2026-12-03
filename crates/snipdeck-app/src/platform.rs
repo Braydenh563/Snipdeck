@@ -586,6 +586,20 @@ pub fn show_startup_failure(title: &str, text: &str) {
     let _ = (title, text);
 }
 
+/// Tells the user something in a native message box without holding up the start (it waits for
+/// OK on its own thread). Nothing happens off Windows. Unverified on Windows.
+pub fn show_notice(title: &str, text: &str) {
+    #[cfg(windows)]
+    {
+        let (title, text) = (title.to_owned(), text.to_owned());
+        std::thread::spawn(move || {
+            snipdeck_platform::windows::message_box::show_info(&title, &text);
+        });
+    }
+    #[cfg(not(windows))]
+    let _ = (title, text);
+}
+
 /// `--quit`: asks the Snipdeck running for `id` (see [`instance_id`]) to quit, as the tray's Quit
 /// does, and returns at once. Nothing is opened or created but the existing quit event; whether or
 /// not one is running (or can be asked), this prints nothing and the caller exits 0. Does nothing

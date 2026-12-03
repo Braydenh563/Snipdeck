@@ -172,6 +172,9 @@ msgstr "実寸"
 msgid "Add"
 msgstr "追加"
 
+msgid "Add (Ctrl+Enter)"
+msgstr "追加 (Ctrl+Enter)"
+
 msgid "Add (Enter)"
 msgstr "追加 (Enter)"
 
@@ -1533,6 +1536,9 @@ msgstr "書式あり"
 msgid "Fraktur"
 msgstr "フラクトゥール"
 
+msgid "From {} to {}"
+msgstr "{} から {}"
+
 msgid "Fullwidth"
 msgstr "全角"
 
@@ -1683,6 +1689,9 @@ msgstr "外をクリックしたらパネルを隠す"
 msgid "High contrast (from Windows)"
 msgstr "ハイコントラスト (Windows の設定)"
 
+msgid "Highest: {}"
+msgstr "最大：{}"
+
 msgid "History is paused"
 msgstr "履歴は一時停止中です"
 
@@ -1811,12 +1820,6 @@ msgstr "スニペットの操作"
 
 msgid "Item list"
 msgstr "スニペットの一覧"
-
-msgid "Item pinned"
-msgstr "スニペットをピン留めしました"
-
-msgid "Item unpinned"
-msgstr "スニペットのピン留めを外しました"
 
 msgid "Items"
 msgstr "スニペット"
@@ -2052,6 +2055,9 @@ msgstr "ロックを早くする"
 
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
 msgstr "ログは Snipdeck がクラッシュしたとき、またはご自身で診断をオンにしたときに書き込まれます。スニペットの内容は含まれず、どこにも送信されません。"
+
+msgid "Lowest: {}"
+msgstr "最小：{}"
 
 msgid "Main list"
 msgstr "メインリスト"
@@ -3468,6 +3474,9 @@ msgstr "保存済み"
 msgid "Saved colours"
 msgstr "保存した色"
 
+msgid "Saved from clipboard to {}"
+msgstr "クリップボードから {} に保存しました"
+
 msgid "Saved to {}"
 msgstr "{} に保存しました"
 
@@ -3816,6 +3825,12 @@ msgstr "Snipdeckにはアカウントもサーバーもテレメトリもなく�
 
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck はすでに実行中ですが、応答しませんでした。\n\n応答がない場合は、タスク マネージャーで Snipdeck を終了してから、もう一度起動してください。管理者として実行している場合は、トレイのアイコンから閉じて、もう一度起動してください。"
+
+msgid "Snipdeck is running. Press {} or use the tray icon."
+msgstr "Snipdeck は実行中です。{} を押すか、トレイのアイコンを使ってください。"
+
+msgid "Snipdeck is running. Use the tray icon to open it."
+msgstr "Snipdeck は実行中です。トレイのアイコンから開いてください。"
 
 msgid "Snipdeck is still running. Click the tray icon to bring the Panel back."
 msgstr "Snipdeck は実行中です。トレイアイコンをクリックするとパネルが戻ります。"
@@ -5469,9 +5484,17 @@ msgid "{} item had a title or source app longer than {} or {} characters, and it
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] "{} 件のスニペットで、タイトルまたは元のアプリ名が {} 文字または {} 文字を超えたため、切り詰めました。"
 
+msgid "{} item pinned"
+msgid_plural "{} items pinned"
+msgstr[0] "{} 件のスニペットをピン留めしました"
+
 msgid "{} item that is not text (a picture or file) was skipped."
 msgid_plural "{} items that are not text (pictures or files) were skipped."
 msgstr[0] "テキスト以外（画像やファイル）の {} 件のスニペットはスキップされました。"
+
+msgid "{} item unpinned"
+msgid_plural "{} items unpinned"
+msgstr[0] "{} 件のスニペットのピン留めを解除しました"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

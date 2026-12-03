@@ -110,7 +110,7 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::HotkeysFailed { .. } => 79,
         ToastMessage::ThemeSet(_) => 80,
         ToastMessage::PanelOnTop(_) => 81,
-        ToastMessage::Pinned(_) => 82,
+        ToastMessage::Pinned { .. } => 82,
         ToastMessage::Duplicated => 83,
         ToastMessage::ListAdded => 84,
         ToastMessage::ListSaved => 85,
@@ -174,11 +174,12 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::StillPasting => 143,
         ToastMessage::ListRestored { .. } => 144,
         ToastMessage::ListRestoredItems { .. } => 145,
-        ToastMessage::BoardCleared { .. } => 146,
+        ToastMessage::SavedFromClipboard { .. } => 146,
+        ToastMessage::BoardCleared { .. } => 147,
     }
 }
 
-const VARIANTS: usize = 147;
+const VARIANTS: usize = 148;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -222,6 +223,7 @@ fn samples() -> Vec<ToastMessage> {
         M::NothingToSave,
         M::TooLargeToSave,
         M::NoListToSave,
+        M::SavedFromClipboard { list: s("Notes") },
         M::NothingToPasteNext,
         M::StackRunning,
         M::FormClosed,
@@ -372,8 +374,11 @@ fn samples() -> Vec<ToastMessage> {
         M::ThemeSet(Theme::Dark),
         M::PanelOnTop(true),
         M::PanelOnTop(false),
-        M::Pinned(true),
-        M::Pinned(false),
+        M::Pinned { on: true, count: 1 },
+        M::Pinned {
+            on: false,
+            count: 1,
+        },
         M::Duplicated,
         M::ListAdded,
         M::ListSaved,
@@ -709,8 +714,28 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(said(ToastMessage::ThemeSet(Theme::Light)), "Theme: Light");
         assert_eq!(said(ToastMessage::ThemeSet(Theme::Dark)), "Theme: Dark");
         assert_eq!(said(ToastMessage::PanelOnTop(true)), "Keep Panel open: on");
-        assert_eq!(said(ToastMessage::Pinned(true)), "Item pinned");
-        assert_eq!(said(ToastMessage::Pinned(false)), "Item unpinned");
+        assert_eq!(
+            said(ToastMessage::Pinned { on: true, count: 1 }),
+            "1 item pinned"
+        );
+        assert_eq!(
+            said(ToastMessage::Pinned { on: true, count: 3 }),
+            "3 items pinned"
+        );
+        assert_eq!(
+            said(ToastMessage::Pinned {
+                on: false,
+                count: 1
+            }),
+            "1 item unpinned"
+        );
+        assert_eq!(
+            said(ToastMessage::Pinned {
+                on: false,
+                count: 2
+            }),
+            "2 items unpinned"
+        );
         assert_eq!(said(ToastMessage::Duplicated), "Duplicated");
         assert_eq!(said(ToastMessage::ListAdded), "List added");
         assert_eq!(said(ToastMessage::ListSaved), "List saved");

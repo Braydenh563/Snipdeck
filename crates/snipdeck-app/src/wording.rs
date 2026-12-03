@@ -48,6 +48,18 @@ pub fn not_answering_text(window: &PanelWindow) -> String {
         .into()
 }
 
+/// The text of the one-time notice a hidden start shows, in the language selected now. `chord` is
+/// the Panel hotkey (empty when it is off).
+#[must_use]
+pub fn running_notice_text(window: &PanelWindow, chord: &str) -> String {
+    let texts = ToastTexts::get(window);
+    if chord.is_empty() {
+        texts.invoke_running_notice_no_chord().into()
+    } else {
+        texts.invoke_running_notice(chord.into()).into()
+    }
+}
+
 /// The tray menu's words in the language selected for the UI now (English until a bundled
 /// translation is selected). `window` is any window of the UI: Slint globals are reached
 /// through a component.
@@ -307,6 +319,7 @@ where
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
         ToastMessage::Saved { list } => t.invoke_saved(list.into()),
+        ToastMessage::SavedFromClipboard { list } => t.invoke_saved_from_clipboard(list.into()),
         ToastMessage::NoColourOnClipboard => t.invoke_no_colour_on_clipboard(),
         ToastMessage::AlreadySaved { list } => t.invoke_already_saved(list.into()),
         ToastMessage::NameNotExact { name, hex } => {
@@ -457,7 +470,9 @@ where
             Theme::Dark => 2,
         }),
         ToastMessage::PanelOnTop(on) => t.invoke_panel_on_top(*on),
-        ToastMessage::Pinned(on) => t.invoke_pinned(*on),
+        ToastMessage::Pinned { on, count } => {
+            t.invoke_pinned(*on, i32::try_from(*count).unwrap_or(i32::MAX))
+        }
         ToastMessage::Duplicated => t.invoke_duplicated(),
         ToastMessage::ListAdded => t.invoke_list_added(),
         ToastMessage::ListSaved => t.invoke_list_saved(),
@@ -558,11 +573,16 @@ where
 
 /// The label of a toast's Edit button, in the language shown. `window` is any window of the UI.
 #[must_use]
-pub fn toast_edit_label<C>(window: &C) -> String
+pub fn toast_edit_label<C>(window: &C, toast: &crate::controller::ToastView) -> String
 where
     for<'a> ToastTexts<'a>: Global<'a, C>,
 {
-    ToastTexts::get(window).invoke_edit_button().into()
+    let t = ToastTexts::get(window);
+    if matches!(toast.message, ToastMessage::SavedFromClipboard { .. }) {
+        t.invoke_show_button().into()
+    } else {
+        t.invoke_edit_button().into()
+    }
 }
 
 /// Why an import could not be previewed, in words for the page, in the language selected for the

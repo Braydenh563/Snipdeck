@@ -172,6 +172,9 @@ msgstr "实际大小"
 msgid "Add"
 msgstr "添加"
 
+msgid "Add (Ctrl+Enter)"
+msgstr "添加 (Ctrl+Enter)"
+
 msgid "Add (Enter)"
 msgstr "添加 (Enter)"
 
@@ -1533,6 +1536,9 @@ msgstr "带格式"
 msgid "Fraktur"
 msgstr "哥特体"
 
+msgid "From {} to {}"
+msgstr "{} 至 {}"
+
 msgid "Fullwidth"
 msgstr "全角"
 
@@ -1683,6 +1689,9 @@ msgstr "点击别处时隐藏面板"
 msgid "High contrast (from Windows)"
 msgstr "高对比度 (来自 Windows)"
 
+msgid "Highest: {}"
+msgstr "最大值：{}"
+
 msgid "History is paused"
 msgstr "历史记录已暂停"
 
@@ -1811,12 +1820,6 @@ msgstr "片段操作"
 
 msgid "Item list"
 msgstr "片段列表"
-
-msgid "Item pinned"
-msgstr "片段已置顶"
-
-msgid "Item unpinned"
-msgstr "片段已取消置顶"
 
 msgid "Items"
 msgstr "片段"
@@ -2052,6 +2055,9 @@ msgstr "提前锁定"
 
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
 msgstr "日志在 Snipdeck 崩溃时，或你自己开启诊断时写入。日志不含片段内容，也不会发送到任何地方。"
+
+msgid "Lowest: {}"
+msgstr "最小值：{}"
 
 msgid "Main list"
 msgstr "主列表"
@@ -3468,6 +3474,9 @@ msgstr "已保存"
 msgid "Saved colours"
 msgstr "已保存的颜色"
 
+msgid "Saved from clipboard to {}"
+msgstr "已从剪贴板保存到 {}"
+
 msgid "Saved to {}"
 msgstr "已保存到 {}"
 
@@ -3816,6 +3825,12 @@ msgstr "Snipdeck 没有账户、没有服务器、没有遥测，也不开放任
 
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck 已在运行，但没有响应。\n\n如果它卡住了，请在任务管理器中结束 Snipdeck，然后重新启动。如果它以管理员身份运行，请从托盘图标关闭它，然后重新启动。"
+
+msgid "Snipdeck is running. Press {} or use the tray icon."
+msgstr "Snipdeck 正在运行。按 {} 或使用托盘图标。"
+
+msgid "Snipdeck is running. Use the tray icon to open it."
+msgstr "Snipdeck 正在运行。请使用托盘图标打开。"
 
 msgid "Snipdeck is still running. Click the tray icon to bring the Panel back."
 msgstr "Snipdeck 仍在运行。单击托盘图标即可重新显示面板。"
@@ -5469,9 +5484,17 @@ msgid "{} item had a title or source app longer than {} or {} characters, and it
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] "有 {} 个片段的标题或来源应用超过 {} 或 {} 个字符，已截断。"
 
+msgid "{} item pinned"
+msgid_plural "{} items pinned"
+msgstr[0] "已置顶 {} 个片段"
+
 msgid "{} item that is not text (a picture or file) was skipped."
 msgid_plural "{} items that are not text (pictures or files) were skipped."
 msgstr[0] "{} 个片段不是文本（图片或文件），已跳过。"
+
+msgid "{} item unpinned"
+msgid_plural "{} items unpinned"
+msgstr[0] "已取消置顶 {} 个片段"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

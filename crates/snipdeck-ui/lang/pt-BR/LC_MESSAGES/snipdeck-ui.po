@@ -172,6 +172,9 @@ msgstr "Tamanho real"
 msgid "Add"
 msgstr "Adicionar"
 
+msgid "Add (Ctrl+Enter)"
+msgstr "Adicionar (Ctrl+Enter)"
+
 msgid "Add (Enter)"
 msgstr "Adicionar (Enter)"
 
@@ -1535,6 +1538,9 @@ msgstr "Formatado"
 msgid "Fraktur"
 msgstr "Gótica"
 
+msgid "From {} to {}"
+msgstr "De {} a {}"
+
 msgid "Fullwidth"
 msgstr "Largura total"
 
@@ -1685,6 +1691,9 @@ msgstr "Ocultar o painel quando eu clicar fora"
 msgid "High contrast (from Windows)"
 msgstr "Alto contraste (do Windows)"
 
+msgid "Highest: {}"
+msgstr "Máximo: {}"
+
 msgid "History is paused"
 msgstr "O histórico está pausado"
 
@@ -1816,12 +1825,6 @@ msgstr "Ações de trechos"
 
 msgid "Item list"
 msgstr "Lista de trechos"
-
-msgid "Item pinned"
-msgstr "Trecho fixado"
-
-msgid "Item unpinned"
-msgstr "Trecho desafixado"
 
 msgid "Items"
 msgstr "Trechos"
@@ -2058,6 +2061,9 @@ msgstr "Bloquear mais cedo"
 
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
 msgstr "Os registros são gravados quando o Snipdeck trava ou quando você mesmo ativa o diagnóstico. Não têm conteúdo de trechos e nunca são enviados a lugar nenhum."
+
+msgid "Lowest: {}"
+msgstr "Mínimo: {}"
 
 msgid "Main list"
 msgstr "Lista principal"
@@ -3482,6 +3488,9 @@ msgstr "Salvas"
 msgid "Saved colours"
 msgstr "Cores salvas"
 
+msgid "Saved from clipboard to {}"
+msgstr "Salvo da área de transferência em {}"
+
 msgid "Saved to {}"
 msgstr "Salvo em {}"
 
@@ -3831,6 +3840,12 @@ msgstr "O Snipdeck não tem conta, servidor nem telemetria e não abre nenhuma p
 
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "O Snipdeck já está em execução, mas não respondeu.\n\nSe ele estiver travado, encerre o Snipdeck no Gerenciador de Tarefas e inicie-o novamente. Se ele estiver em execução como administrador, feche-o pelo ícone na bandeja e inicie-o novamente."
+
+msgid "Snipdeck is running. Press {} or use the tray icon."
+msgstr "O Snipdeck está em execução. Pressione {} ou use o ícone da bandeja."
+
+msgid "Snipdeck is running. Use the tray icon to open it."
+msgstr "O Snipdeck está em execução. Use o ícone da bandeja para abri-lo."
 
 msgid "Snipdeck is still running. Click the tray icon to bring the Panel back."
 msgstr "O Snipdeck continua em execução. Clique no ícone da bandeja para trazer o painel de volta."
@@ -5507,10 +5522,20 @@ msgid_plural "{} items had a title or source app longer than {} or {} characters
 msgstr[0] "{} trecho tinha um título ou app de origem com mais de {} ou {} caracteres, e foi cortado."
 msgstr[1] "{} trechos tinham um título ou app de origem com mais de {} ou {} caracteres, e foram cortados."
 
+msgid "{} item pinned"
+msgid_plural "{} items pinned"
+msgstr[0] "{} trecho fixado"
+msgstr[1] "{} trechos fixados"
+
 msgid "{} item that is not text (a picture or file) was skipped."
 msgid_plural "{} items that are not text (pictures or files) were skipped."
 msgstr[0] "{} trecho que não é texto (uma imagem ou arquivo) foi ignorado."
 msgstr[1] "{} trechos que não são texto (imagens ou arquivos) foram ignorados."
+
+msgid "{} item unpinned"
+msgid_plural "{} items unpinned"
+msgstr[0] "{} trecho desafixado"
+msgstr[1] "{} trechos desafixados"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

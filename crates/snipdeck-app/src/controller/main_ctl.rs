@@ -417,6 +417,21 @@ where
         }
     }
 
+    /// Shows `item` in the Main window: opens its list and selects it.
+    pub(super) fn main_reveal_item(&mut self, item: ItemId) {
+        let Ok(found) = self.store.item(item) else {
+            return;
+        };
+        self.main_fresh();
+        if self.main.open_list().map(|l| l.id) != Some(found.list_id) {
+            self.main.open(Section::List(found.list_id));
+            self.revealed = None;
+        }
+        if let Some(at) = self.main.keys().iter().position(|k| *k == Key::Item(item)) {
+            self.main.select(at, SelectMode::Replace);
+        }
+    }
+
     pub(super) fn main_fresh(&mut self) {
         self.main
             .set_start_board(self.settings.start_board.parse().ok());

@@ -678,7 +678,7 @@ where
         match done {
             Ok(()) => {
                 self.record_step(crate::history::Action::Pin, changes);
-                self.show_toast(success(ToastMessage::Pinned(pin)));
+                self.show_toast(success(ToastMessage::Pinned { on: pin, count: 1 }));
                 self.library_changed();
             }
             Err(_) => self.show_toast(failed()),

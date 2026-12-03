@@ -161,6 +161,7 @@ export component QuickAdd inherits Rectangle {
                 single-line: false;
                 min-lines: 3;
                 max-lines: 6;
+                monospace: root.kind == 3;
                 placeholder: @tr("Add an item… (Enter to save, Shift+Enter for a new line)");
                 label: @tr("New item");
                 focus-request: root.open-request + root.local-n;
@@ -248,7 +249,7 @@ export component QuickAdd inherits Rectangle {
                     text: @tr("Add");
                     variant: ButtonVariant.primary;
                     a11y-label: @tr("Add item");
-                    tooltip: @tr("Add (Enter)");
+                    tooltip: root.is-multi-line(field.text) ? @tr("Add (Ctrl+Enter)") : @tr("Add (Enter)");
                     clicked => { root.submit(); }
                 }
             }

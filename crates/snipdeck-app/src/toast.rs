@@ -155,6 +155,11 @@ pub enum ToastMessage {
     TooLargeToSave,
     /// "There is no list to save into. Add a list first."
     NoListToSave,
+    /// "Saved from clipboard": the Main window's Save from clipboard. Its button is Show.
+    SavedFromClipboard {
+        /// The list it went into.
+        list: String,
+    },
     /// "Nothing to paste next. Pin an item, or add one to this list."
     NothingToPasteNext,
     /// "The last paste has not finished. Try again in a moment." (a use while a paste still waits
@@ -484,8 +489,13 @@ pub enum ToastMessage {
     /// "Keep Panel open: on" (`true`: on top) or "Keep Panel open: off": the Panel's pin
     /// was switched from its button or the palette.
     PanelOnTop(bool),
-    /// "Pinned" (`true`) or "Unpinned": the pin of an item, in the Panel or the Main window.
-    Pinned(bool),
+    /// "Pinned" (`on`) or "Unpinned": the pin of `count` items, in the Panel or the Main window.
+    Pinned {
+        /// Pinned (`true`) or unpinned.
+        on: bool,
+        /// How many items changed.
+        count: usize,
+    },
     /// "Duplicated".
     Duplicated,
     /// "List added": the Panel's `+` tab.
@@ -570,12 +580,16 @@ pub const ITEM_NAME_MAX: usize = 32;
 /// preview, trimmed and cut to [`ITEM_NAME_MAX`] characters.
 #[must_use]
 pub fn item_name(title: &str, preview: &str) -> String {
+    let from_preview;
     let name = if title.trim().is_empty() {
-        preview
-            .lines()
-            .map(str::trim)
-            .find(|l| !l.is_empty())
-            .unwrap_or_default()
+        from_preview = hide_placeholders(
+            preview
+                .lines()
+                .map(str::trim)
+                .find(|l| !l.is_empty())
+                .unwrap_or_default(),
+        );
+        from_preview.as_str()
     } else {
         title.trim()
     };
@@ -584,6 +598,35 @@ pub fn item_name(title: &str, preview: &str) -> String {
     }
     let cut: String = name.chars().take(ITEM_NAME_MAX - 1).collect();
     format!("{}…", cut.trim_end())
+}
+
+/// A template's first line without its raw `{placeholders}`: each becomes `…`, and `{{`/`}}`
+/// are the literal braces they stand for (blind test 3 Low).
+fn hide_placeholders(line: &str) -> String {
+    let mut out = String::new();
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '{' if chars.peek() == Some(&'{') => {
+                chars.next();
+                out.push('{');
+            }
+            '}' if chars.peek() == Some(&'}') => {
+                chars.next();
+                out.push('}');
+            }
+            '{' => {
+                for d in chars.by_ref() {
+                    if d == '}' {
+                        break;
+                    }
+                }
+                out.push('…');
+            }
+            _ => out.push(c),
+        }
+    }
+    out
 }
 
 /// A toast: a style and a message.
@@ -682,6 +725,11 @@ mod tests {
         assert_eq!(item_name("  Invoice reply ", "body"), "Invoice reply");
         assert_eq!(item_name("", "\n  Dear team,\nsecond"), "Dear team,");
         assert_eq!(item_name(" ", ""), "");
+        assert_eq!(
+            item_name("", "Dear {name}, {{ok}}"),
+            "Dear …, {ok}",
+            "an untitled template never shows its raw placeholders"
+        );
         let long = item_name("A very long snippet title that keeps going well past", "");
         assert!(long.chars().count() <= ITEM_NAME_MAX);
         assert_eq!(long, "A very long snippet title that…");

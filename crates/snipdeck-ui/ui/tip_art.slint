@@ -94,9 +94,6 @@ export component TipArt inherits Rectangle {
                 ListRow { glyph: Icons.link; }
             }
         }
-        Key { x: 18px; y: 8px; label: "Ctrl"; }
-        Key { x: 62px; y: 8px; label: "Alt"; }
-        Key { x: 98px; y: 8px; label: "V"; filled: true; }
     }
     // 1: a search box filters the list.
     if root.art == 1: Frame { x: 40px; y: 14px; width: 240px; height: 122px;
@@ -129,8 +126,6 @@ export component TipArt inherits Rectangle {
                 ListRow { glyph: Icons.file-text; }
             }
         }
-        Key { x: 226px; y: 38px; label: "Ctrl"; }
-        Key { x: 226px; y: 74px; label: "Shift"; filled: true; }
         Icon { x: 258px; y: 106px; size: 18px; source: Icons.caret-down; tint: Theme.accent-text; }
     }
     // 4: a template with its blanks.

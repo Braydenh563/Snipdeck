@@ -746,10 +746,17 @@ export component NumberStepper inherits Rectangle {
     callback stepped(value: int);
     // The number typed since it took focus (-1: nothing typed).
     property <int> typed: -1;
+    // Says why a typed number was not taken as typed; empty when there is nothing to say.
+    property <string> notice;
 
-    // What was typed but is outside the limits becomes the nearest limit.
+    // What was typed but is outside the limits becomes the nearest limit, and the field says so.
     function finish-typing() {
         if (root.typed >= 0) {
+            if (root.typed > root.max) {
+                root.notice = @tr("Highest: {}", root.max);
+            } else if (root.typed < root.min) {
+                root.notice = @tr("Lowest: {}", root.min);
+            }
             root.set(root.typed);
             root.typed = -1;
         }
@@ -770,6 +777,7 @@ export component NumberStepper inherits Rectangle {
     accessible-role: spinbox;
     accessible-label: root.label;
     accessible-value: "\{root.value}";
+    accessible-description: root.notice != "" ? root.notice : @tr("From {} to {}", root.min, root.max);
     accessible-value-minimum: root.min;
     accessible-value-maximum: root.max;
     accessible-value-step: root.step;
@@ -806,8 +814,8 @@ export component NumberStepper inherits Rectangle {
         }
         Text {
             horizontal-stretch: 1;
-            text: root.unit == "" ? "\{root.value}" : "\{root.value} \{root.unit}";
-            color: Theme.text-primary;
+            text: root.notice != "" ? root.notice : root.unit == "" ? "\{root.value}" : "\{root.value} \{root.unit}";
+            color: root.notice != "" ? Theme.warning-fg : Theme.text-primary;
             font-family: Fonts.sans;
             font-size: Type.base;
             horizontal-alignment: center;
@@ -839,12 +847,14 @@ export component NumberStepper inherits Rectangle {
         changed has-focus => {
             if (!self.has-focus) {
                 root.finish-typing();
+                root.notice = "";
             }
         }
         key-pressed(event) => {
             if (event.text.character-count == 1 && event.text != " " && event.text.is-float()) {
                 // Digits build the number; it is applied as soon as it is inside the limits.
                 let next = Math.max(root.typed, 0) * 10 + Math.round(event.text.to-float());
+                root.notice = next > root.max ? @tr("Highest: {}", root.max) : "";
                 root.typed = next > root.max ? Math.round(event.text.to-float()) : next;
                 if (root.typed >= root.min) {
                     root.set(root.typed);
@@ -860,6 +870,7 @@ export component NumberStepper inherits Rectangle {
                 return accept;
             }
             root.typed = -1;
+            root.notice = "";
             if (event.text == Key.UpArrow || event.text == Key.RightArrow) {
                 root.set(root.value + root.step);
                 return accept;

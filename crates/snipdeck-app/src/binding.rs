@@ -2175,7 +2175,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
             {
                 window.set_toast_undo_label(wording::toast_button_text(window, toast).into());
                 window.set_toast_edit_label(if toast.edit {
-                    wording::toast_edit_label(window).into()
+                    wording::toast_edit_label(window, toast).into()
                 } else {
                     SharedString::new()
                 });
