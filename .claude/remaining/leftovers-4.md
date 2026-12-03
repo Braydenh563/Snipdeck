@@ -9,3 +9,6 @@
 ## Blocked
 - Skip (other workers): M8 symbols, M13 Manage boards
 - Build: -j 1 only (-j 2 OOM)
+## Status 2026-12-03
+- PR #100 green on cf96279 (M3, pin toast count, clippy assert fix from base).
+- Next: H2/H4 measurement tests, M14 (goldens need owner OK), M11 menu roles, M13 closed windows in a11y tree, M6 list jump.
