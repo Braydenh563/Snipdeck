@@ -179,11 +179,11 @@ fn start() -> (MainWindow, Log) {
     hook!(on_view_changed, |v| format!("view:{v:?}"));
     hook!(on_theme_chosen, |i| format!("theme:{i}"));
     hook!(on_new_item_requested, || "new".to_string());
-    hook!(on_quick_add_requested, |t, k, s| format!(
-        "quick-add:{t}:{k}:{s}"
+    hook!(on_quick_add_requested, |t, n, k, s| format!(
+        "quick-add:{t}:{n}:{k}:{s}"
     ));
-    hook!(on_quick_add_full, |t, k, s| format!(
-        "quick-add-full:{t}:{k}:{s}"
+    hook!(on_quick_add_full, |t, n, k, s| format!(
+        "quick-add-full:{t}:{n}:{k}:{s}"
     ));
     hook!(on_add_from_clipboard, || "add-from-clipboard".to_string());
     hook!(on_import_requested, || "import".to_string());
@@ -2393,14 +2393,14 @@ ui_tests! {
         type_text(ui.window(), "a/b");
         take(&log);
         press(ui.window(), &key(Key::Return));
-        assert_eq!(take(&log), ["quick-add:a/b:0:false"], "typing a / does not jump to the search");
+        assert_eq!(take(&log), ["quick-add:a/b::0:false"], "typing a / does not jump to the search");
         settle();
         find(&ui, "New item in Email replies", AccessibleRole::Button);
         assert!(ui.get_items_focused(), "creating folds the box and the focus goes back to the items");
         chord(ui.window(), &[Key::Control], "n");
         settle();
         find(&ui, "More options: open the full editor", AccessibleRole::Button).invoke_accessible_default_action();
-        assert_eq!(take(&log), ["quick-add-full::0:false"]);
+        assert_eq!(take(&log), ["quick-add-full:::0:false"]);
         settle();
         assert!(!missing(&ui, "New item in Email replies", AccessibleRole::Button), "the editor has the draft: the box folds back");
         // The kind and Sensitive the box had go along (H12).
@@ -2411,7 +2411,7 @@ ui_tests! {
         find(&ui, "Sensitive", AccessibleRole::Switch).invoke_accessible_default_action();
         take(&log);
         find(&ui, "More options: open the full editor", AccessibleRole::Button).invoke_accessible_default_action();
-        assert_eq!(take(&log), ["quick-add-full:plain words:2:true"]);
+        assert_eq!(take(&log), ["quick-add-full:plain words::2:true"]);
         settle();
         assert!(!missing(&ui, "New item in Email replies", AccessibleRole::Button), "folded after More options");
         ui.set_section(MainSection::Pinned);
@@ -2453,7 +2453,7 @@ ui_tests! {
         assert!(take(&log).is_empty(), "the editor does not open");
         type_text(ui.window(), "hi");
         press(ui.window(), &key(Key::Return));
-        assert_eq!(take(&log), ["quick-add:hi:0:false"], "the box is open and focused");
+        assert_eq!(take(&log), ["quick-add:hi::0:false"], "the box is open and focused");
         press(ui.window(), &key(Key::Escape));
         settle();
         assert!(missing(&ui, "Add item", AccessibleRole::Button), "Esc closes it again");

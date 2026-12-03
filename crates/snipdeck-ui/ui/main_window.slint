@@ -447,8 +447,8 @@ export component MainWindow inherits Window {
     callback new-item-requested();
     // The quick-add box above an open list: Enter or [Create] (text, kind 0 Text / 1 Link / 2 Template, sensitive),
     // and "More options" (the full editor, prefilled with the text).
-    callback quick-add-requested(string, int, bool);
-    callback quick-add-full(string, int, bool);
+    callback quick-add-requested(string, string, int, bool);
+    callback quick-add-full(string, string, int, bool);
     // What a text looks like (0 Text, 1 Link, 2 Template), for the box's preselected kind.
     pure callback detect-kind(string) -> int;
     pure callback is-multi-line(string) -> bool;
@@ -2512,8 +2512,8 @@ export component MainWindow inherits Window {
                         open-request: root.quick-add-request;
                         detect-kind(t) => { root.detect-kind(t) }
                         is-multi-line(t) => { root.is-multi-line(t) }
-                        create(t, k, s) => { root.quick-add-requested(t, k, s); }
-                        full-editor(t, k, s) => { root.quick-add-full(t, k, s); }
+                        create(t, n, k, s) => { root.quick-add-requested(t, n, k, s); }
+                        full-editor(t, n, k, s) => { root.quick-add-full(t, n, k, s); }
                         closed => { root.focus-items(); }
                     }
                 }

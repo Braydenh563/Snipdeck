@@ -194,7 +194,7 @@ where
             }
             return false;
         };
-        let added = self.quick_add(&text, Some(ItemKind::Text), false, origin);
+        let added = self.quick_add(&text, "", Some(ItemKind::Text), false, origin);
         if added {
             self.remember_symbol(id);
         }

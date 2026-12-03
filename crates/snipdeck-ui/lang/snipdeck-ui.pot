@@ -222,15 +222,15 @@ msgstr ""
 msgid "Actual size"
 msgstr ""
 
-#: ui/components/quick-add.slint:249 ui/editors.slint:1928 ui/settings.slint:137 ui/settings.slint:240
+#: ui/components/quick-add.slint:257 ui/editors.slint:1928 ui/settings.slint:137 ui/settings.slint:240
 msgid "Add"
 msgstr ""
 
-#: ui/components/quick-add.slint:252
+#: ui/components/quick-add.slint:260
 msgid "Add (Ctrl+Enter)"
 msgstr ""
 
-#: ui/components/quick-add.slint:252
+#: ui/components/quick-add.slint:260
 msgid "Add (Enter)"
 msgstr ""
 
@@ -246,11 +246,11 @@ msgstr ""
 msgid "Add an item, or move items here from another list."
 msgstr ""
 
-#: ui/components/quick-add.slint:165
+#: ui/components/quick-add.slint:166
 msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
 msgstr ""
 
-#: ui/components/quick-add.slint:251
+#: ui/components/quick-add.slint:259
 msgid "Add item"
 msgstr ""
 
@@ -688,7 +688,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:365 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:240 ui/editors.slint:2047 ui/editors.slint:2513 ui/editors.slint:3043 ui/editors.slint:3062 ui/help.slint:550 ui/list_manager.slint:335 ui/main_window.slint:4013 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1396 ui/settings.slint:1430 ui/settings.slint:2084 ui/settings.slint:2164 ui/template_fill.slint:368
+#: ui/board_manager.slint:365 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:248 ui/editors.slint:2047 ui/editors.slint:2513 ui/editors.slint:3043 ui/editors.slint:3062 ui/help.slint:550 ui/list_manager.slint:335 ui/main_window.slint:4013 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1396 ui/settings.slint:1430 ui/settings.slint:2084 ui/settings.slint:2164 ui/template_fill.slint:368
 msgid "Cancel"
 msgstr ""
 
@@ -936,7 +936,7 @@ msgstr ""
 msgid "Close the window"
 msgstr ""
 
-#: ui/components/item-card.slint:384 ui/components/quick-add.slint:213 ui/editors.slint:961 ui/editors.slint:1254 ui/main_window.slint:1531 ui/main_window.slint:3838 ui/name_texts.slint:30
+#: ui/components/item-card.slint:384 ui/components/quick-add.slint:221 ui/editors.slint:961 ui/editors.slint:1254 ui/main_window.slint:1531 ui/main_window.slint:3838 ui/name_texts.slint:30
 msgid "Code"
 msgstr ""
 
@@ -1784,7 +1784,7 @@ msgstr ""
 msgid "Enter a real date as {}, or leave it empty for today."
 msgstr ""
 
-#: ui/components/quick-add.slint:171
+#: ui/components/quick-add.slint:179
 msgid "Enter adds a line. Ctrl+Enter saves."
 msgstr ""
 
@@ -2562,7 +2562,7 @@ msgstr ""
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/components/quick-add.slint:215 ui/editors.slint:1251 ui/editors.slint:1253 ui/main_window.slint:3835
+#: ui/components/quick-add.slint:223 ui/editors.slint:1251 ui/editors.slint:1253 ui/main_window.slint:3835
 msgid "Kind"
 msgstr ""
 
@@ -2664,7 +2664,7 @@ msgstr ""
 msgid "Lines stop wrapping, so a number is one line."
 msgstr ""
 
-#: ui/components/item-card.slint:385 ui/components/quick-add.slint:213 ui/editors.slint:961 ui/editors.slint:1254 ui/editors.slint:1287 ui/editors.slint:1290 ui/main_window.slint:1532 ui/main_window.slint:3839
+#: ui/components/item-card.slint:385 ui/components/quick-add.slint:221 ui/editors.slint:961 ui/editors.slint:1254 ui/editors.slint:1287 ui/editors.slint:1290 ui/main_window.slint:1532 ui/main_window.slint:3839
 msgid "Link"
 msgstr ""
 
@@ -2756,7 +2756,7 @@ msgstr ""
 msgid "Make default format"
 msgstr ""
 
-#: ui/components/quick-add.slint:200
+#: ui/components/quick-add.slint:208
 msgid "Make it a template"
 msgstr ""
 
@@ -2912,11 +2912,11 @@ msgstr ""
 msgid "More new options"
 msgstr ""
 
-#: ui/components/quick-add.slint:234 ui/editors.slint:1777
+#: ui/components/quick-add.slint:242 ui/editors.slint:1777
 msgid "More options"
 msgstr ""
 
-#: ui/components/quick-add.slint:236
+#: ui/components/quick-add.slint:244
 msgid "More options: open the full editor"
 msgstr ""
 
@@ -3128,7 +3128,7 @@ msgstr ""
 msgid "New board…"
 msgstr ""
 
-#: ui/command_texts.slint:16 ui/components/quick-add.slint:122 ui/components/quick-add.slint:166 ui/editors.slint:694 ui/main_window.slint:2351 ui/main_window.slint:2352 ui/main_window.slint:2353 ui/main_window.slint:3220 ui/menu_texts.slint:14 ui/panel.slint:675 ui/panel.slint:2884 ui/shortcut_texts.slint:86
+#: ui/command_texts.slint:16 ui/components/quick-add.slint:123 ui/components/quick-add.slint:167 ui/editors.slint:694 ui/main_window.slint:2351 ui/main_window.slint:2352 ui/main_window.slint:2353 ui/main_window.slint:3220 ui/menu_texts.slint:14 ui/panel.slint:675 ui/panel.slint:2884 ui/shortcut_texts.slint:86
 msgid "New item"
 msgstr ""
 
@@ -3136,7 +3136,7 @@ msgstr ""
 msgid "New item (quick add in an open list)"
 msgstr ""
 
-#: ui/components/quick-add.slint:91
+#: ui/components/quick-add.slint:92
 msgid "New item in {}"
 msgstr ""
 
@@ -4804,7 +4804,7 @@ msgstr ""
 msgid "Selected symbol"
 msgstr ""
 
-#: ui/components/item-card.slint:386 ui/components/quick-add.slint:224 ui/main_window.slint:1536 ui/main_window.slint:3845 ui/menu_texts.slint:133
+#: ui/components/item-card.slint:386 ui/components/quick-add.slint:232 ui/main_window.slint:1536 ui/main_window.slint:3845 ui/menu_texts.slint:133
 msgid "Sensitive"
 msgstr ""
 
@@ -5352,7 +5352,7 @@ msgstr ""
 msgid "Teal"
 msgstr ""
 
-#: ui/components/item-card.slint:383 ui/components/quick-add.slint:213 ui/editors.slint:961 ui/editors.slint:1254 ui/main_window.slint:1530 ui/main_window.slint:3837
+#: ui/components/item-card.slint:383 ui/components/quick-add.slint:221 ui/editors.slint:961 ui/editors.slint:1254 ui/main_window.slint:1530 ui/main_window.slint:3837
 msgid "Template"
 msgstr ""
 
@@ -5380,7 +5380,7 @@ msgstr ""
 msgid "Tetradic"
 msgstr ""
 
-#: ui/components/detail-pane.slint:97 ui/components/item-card.slint:382 ui/components/quick-add.slint:213 ui/editors.slint:961 ui/editors.slint:1254 ui/main_window.slint:1529 ui/main_window.slint:3836
+#: ui/components/detail-pane.slint:97 ui/components/item-card.slint:382 ui/components/quick-add.slint:221 ui/editors.slint:961 ui/editors.slint:1254 ui/main_window.slint:1529 ui/main_window.slint:3836
 msgid "Text"
 msgstr ""
 
@@ -5730,7 +5730,7 @@ msgstr ""
 msgid "This folder is synced by {}. Every backup is uploaded, and the service can bring an old copy back over a new one. Sensitive items stay encrypted, but a synced copy is still a copy."
 msgstr ""
 
-#: ui/components/quick-add.slint:192
+#: ui/components/quick-add.slint:200
 msgid "This has a blank to fill in."
 msgstr ""
 
@@ -5812,6 +5812,10 @@ msgstr ""
 
 #: ui/editors.slint:1799 ui/editors.slint:1802
 msgid "Title"
+msgstr ""
+
+#: ui/components/quick-add.slint:174 ui/components/quick-add.slint:175
+msgid "Title (optional)"
 msgstr ""
 
 #: ui/editors.slint:904 ui/menu_texts.slint:82
@@ -6166,7 +6170,7 @@ msgstr ""
 msgid "Use {} ({})"
 msgstr ""
 
-#: ui/components/quick-add.slint:180
+#: ui/components/quick-add.slint:188
 msgid "Use {} for a blank to fill in each time."
 msgstr ""
 
