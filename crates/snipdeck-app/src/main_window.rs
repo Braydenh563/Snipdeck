@@ -823,6 +823,19 @@ impl MainModel {
             .map_or("", |b| b.name.as_str())
     }
 
+    /// The open board's icon and colour accent (both `None` for a plain board).
+    #[must_use]
+    pub fn board_look(
+        &self,
+    ) -> (
+        Option<snipdeck_core::ListIcon>,
+        Option<snipdeck_core::ListAccent>,
+    ) {
+        self.board
+            .and_then(|id| self.boards.iter().find(|b| b.id == id))
+            .map_or((None, None), |b| (b.icon, b.accent))
+    }
+
     /// Where the open board is in [`boards`](Self::boards).
     #[must_use]
     pub fn board_position(&self) -> Option<usize> {

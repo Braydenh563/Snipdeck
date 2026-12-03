@@ -125,6 +125,36 @@ where
         }
     }
 
+    /// The live items of every list of board `id`.
+    pub(super) fn board_item_ids(&self, id: BoardId) -> Vec<snipdeck_core::ItemId> {
+        let Ok(lists) = self.store.lists(id) else {
+            return Vec::new();
+        };
+        lists
+            .iter()
+            .filter_map(|l| self.store.items(l.id).ok())
+            .flatten()
+            .map(|i| i.id)
+            .collect()
+    }
+
+    /// Clear board: every item of every list of board `id` goes to the Trash as one Undo step;
+    /// the board and its lists stay. A board with no item does nothing.
+    pub fn main_clear_board(&mut self, id: BoardId) {
+        self.main_fresh();
+        let Some(name) = self
+            .main
+            .boards()
+            .iter()
+            .find(|b| b.id == id)
+            .map(|b| b.name.as_str().to_owned())
+        else {
+            return;
+        };
+        let items = self.board_item_ids(id);
+        self.trash_items_with(&items, |count| ToastMessage::BoardCleared { count, name });
+    }
+
     /// Opens board `id` in the Main window from the manager.
     pub fn main_manage_boards_open_board(&mut self, id: BoardId) {
         self.main_fresh();

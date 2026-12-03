@@ -278,6 +278,11 @@ pub struct View {
     pub viewer: Option<ViewerView>,
     /// The board's name.
     pub board_name: String,
+    /// The board's icon and colour, shown before its name (both `None` for a plain board).
+    pub board_look: (
+        Option<snipdeck_core::ListIcon>,
+        Option<snipdeck_core::ListAccent>,
+    ),
     /// The list tabs.
     pub tabs: Vec<Tab>,
     /// The active tab (0 when the board has no lists).

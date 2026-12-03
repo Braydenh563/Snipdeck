@@ -1917,6 +1917,16 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     if differs(&|p| p.board_name == view.board_name) {
         window.set_board_name(view.board_name.as_str().into());
     }
+    if differs(&|p| p.board_look == view.board_look && p.dark == view.dark) {
+        let (icon, accent) = view.board_look;
+        window.set_board_has_icon(icon.is_some() || accent.is_some());
+        let icons = ui::ListIcons::get(window).get_all();
+        window.set_board_icon(list_icon_image(
+            &icons,
+            icon.or(Some(snipdeck_core::ListIcon::Folder)),
+        ));
+        window.set_board_color(crate::palette::list_icon_tint(accent, view.dark));
+    }
     if differs(&|p| p.tabs == view.tabs && p.dark == view.dark) {
         let icons = ui::ListIcons::get(window).get_all();
         window.set_tabs(model(
@@ -2339,6 +2349,9 @@ where
         row.icon = list_icon_image(&icons, icon.or(Some(ListIcon::Folder)));
         row.tint = crate::palette::list_icon_tint(*accent, dark);
         row.tinted = accent.is_some();
+    }
+    if let BoardMenuEntry::Clear { empty } = entry {
+        row.disabled = *empty;
     }
     if let BoardMenuEntry::AllBoards { current } = entry {
         row.checked = *current;

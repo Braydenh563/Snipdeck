@@ -837,6 +837,7 @@ where
         View {
             viewer: self.panel_viewer_view(),
             board_name,
+            board_look: self.model.board_look(),
             current_tab: tabs.iter().position(|t| t.active).unwrap_or(0),
             tabs,
             pinned: self.model.pinned(),

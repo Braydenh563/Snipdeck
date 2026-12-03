@@ -1598,6 +1598,61 @@ ui_tests! {
         assert_eq!(take(&log), ["delete:0:2"], "the picked board, not the first");
     }
 
+    fn the_start_board_shows_a_checked_home_and_the_others_ask_to_become_it() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_start_requested(move |i| log.borrow_mut().push(format!("start:{i}")));
+        }
+        let start = find(&ui, "Start board: Work", AccessibleRole::Button);
+        assert_eq!(start.accessible_checked(), Some(true));
+        start.invoke_accessible_default_action();
+        settle();
+        assert!(take(&log).is_empty(), "already the start board");
+        let other = find(&ui, "Make Personal the start board", AccessibleRole::Button);
+        assert_eq!(other.accessible_checked(), Some(false));
+        other.invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["start:1"]);
+    }
+
+    fn clear_board_is_disabled_for_an_empty_board_and_asks_otherwise() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_clear_requested(move |i| log.borrow_mut().push(format!("clear:{i}")));
+        }
+        let empty = all(&ui, "Clear board A rather long board name that has to be elided somewhere", AccessibleRole::Button);
+        let empty = empty.first().expect("the empty board's clear button");
+        assert_eq!(empty.accessible_enabled(), Some(false));
+        assert_eq!(empty.accessible_description().as_deref(), Some("The board has no items"));
+        find(&ui, "Clear board Personal", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["clear:1"]);
+    }
+
+    fn the_only_board_cannot_be_deleted_and_says_why() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.set_boards(ModelRc::new(VecModel::from(vec![ui.get_boards().row_data(0).expect("row")])));
+        ui.show().expect("show");
+        settle();
+        let del = find(&ui, "Delete board Work", AccessibleRole::Button);
+        assert_eq!(del.accessible_enabled(), Some(false));
+        assert_eq!(
+            del.accessible_description().as_deref(),
+            Some("The only board can't be deleted")
+        );
+    }
+
     fn dragging_a_list_row_stops_at_the_edge_of_its_board() {
         let ui = ListManager::new().expect("list manager");
         fixture::list_manager(&ui);

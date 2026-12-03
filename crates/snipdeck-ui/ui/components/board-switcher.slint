@@ -6,6 +6,10 @@ import { Icon } from "icon.slint";
 // asks for the menu (`menu-requested`); the app owns the Menu and positions it under this control.
 export component BoardSwitcher inherits Rectangle {
     in property <string> board-name;
+    // The board's own icon, in its colour, before the name. `board-has-icon` is false for a plain board (nothing is drawn).
+    in property <bool> board-has-icon: false;
+    in property <image> board-icon;
+    in property <color> board-color: Theme.text-secondary;
     // The Menu switcher (Panel v2 spec 3) reads "Board · List": the current list's name, secondary, after the board's. Both
     // elide; the list keeps about five characters. Empty = just the board.
     in property <string> list-name;
@@ -61,6 +65,15 @@ export component BoardSwitcher inherits Rectangle {
         padding-right: root.list-name == "" ? Space.s2 : Space.s1;
         spacing: root.list-name == "" ? Space.s1 : Space.s0-5;
         alignment: root.list-name == "" ? LayoutAlignment.stretch : LayoutAlignment.start;
+        if root.board-has-icon: Rectangle {
+            width: Space.s3 * min(SystemLook.text-scale, 1.75);
+            Icon {
+                source: root.board-icon;
+                tint: root.board-color;
+                size: Space.s3 * min(SystemLook.text-scale, 1.75);
+                y: (parent.height - self.height) / 2;
+            }
+        }
         Text {
             horizontal-stretch: root.list-name == "" ? 1 : 0;
             // With a list beside it both keep about six characters (the picker has ~135px at 320 with New icon-only).
