@@ -174,10 +174,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::StillPasting => 143,
         ToastMessage::ListRestored { .. } => 144,
         ToastMessage::ListRestoredItems { .. } => 145,
+        ToastMessage::SavedFromClipboard { .. } => 146,
     }
 }
 
-const VARIANTS: usize = 146;
+const VARIANTS: usize = 147;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -221,6 +222,7 @@ fn samples() -> Vec<ToastMessage> {
         M::NothingToSave,
         M::TooLargeToSave,
         M::NoListToSave,
+        M::SavedFromClipboard { list: s("Notes") },
         M::NothingToPasteNext,
         M::StackRunning,
         M::FormClosed,

@@ -203,8 +203,18 @@ where
         if self.toast.as_ref().is_none_or(|t| t.seq != undo.seq) {
             return Vec::new();
         }
+        let show = matches!(
+            self.toast.as_ref().map(|t| &t.toast.message),
+            Some(ToastMessage::SavedFromClipboard { .. })
+        );
         self.clear_toast();
-        undo.adds.map(Effect::EditItem).into_iter().collect()
+        match (show, undo.adds) {
+            (true, Some(id)) => {
+                self.main_reveal_item(id);
+                vec![Effect::OpenMainWindow]
+            }
+            (_, adds) => adds.map(Effect::EditItem).into_iter().collect(),
+        }
     }
 
     /// The toast's button: "Switch" on the sort offer (the list goes to manual order), "Open log" on the crash toast (opens the reports folder and closes

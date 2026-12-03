@@ -68,6 +68,39 @@ pub fn default_list<L: BoardRepo + ListRepo>(
     Ok(None)
 }
 
+/// The list a save from the Main window goes into (SPEC 5.4): the list the window has open, else
+/// the first list of the board it shows, else a new list called `new_name` on that board (the
+/// `bool` is true then, so Undo can take the list away too). Never a list of another board. Without
+/// a board (all boards shown) it is [`default_list`].
+///
+/// # Errors
+///
+/// Any store error.
+pub fn board_list<L: BoardRepo + ListRepo>(
+    library: &mut L,
+    open: Option<ListId>,
+    board: Option<snipdeck_core::BoardId>,
+    new_name: &str,
+    now: Timestamp,
+) -> snipdeck_store::Result<Option<(Destination, bool)>> {
+    let destination = |l: &snipdeck_core::List| Destination {
+        id: l.id,
+        name: l.name.as_str().to_owned(),
+    };
+    if let Some(list) = open.and_then(|id| library.list(id).ok()) {
+        return Ok(Some((destination(&list), false)));
+    }
+    let Some(board) = board else {
+        return Ok(default_list(library, None)?.map(|d| (d, false)));
+    };
+    if let Some(list) = library.lists(board)?.first() {
+        return Ok(Some((destination(list), false)));
+    }
+    let list = snipdeck_core::List::new(board, snipdeck_core::Name::new(new_name)?, now);
+    library.insert_list(&list, Placement::Last)?;
+    Ok(Some((destination(&list), true)))
+}
+
 /// Saves `text` as a new item at the top of `list`. A single `http(s)` address becomes a link,
 /// anything else is text.
 ///
@@ -330,6 +363,37 @@ mod tests {
             ids.push(list.id);
         }
         (store, ids[0], ids[1])
+    }
+
+    #[test]
+    fn a_save_from_a_board_with_no_lists_makes_the_first_list_there() {
+        let (mut store, _, _) = library();
+        let empty = store.boards().expect("boards")[0].id;
+        let (made, new) = board_list(&mut store, None, Some(empty), "Snippets", now())
+            .expect("choice")
+            .expect("some");
+        assert!(new, "the board has no list, so one is made");
+        assert_eq!(made.name, "Snippets");
+        assert_eq!(store.list(made.id).expect("list").board_id, empty);
+        // The next save finds it.
+        let (again, new) = board_list(&mut store, None, Some(empty), "Snippets", now())
+            .expect("choice")
+            .expect("some");
+        assert_eq!((again.id, new), (made.id, false));
+    }
+
+    #[test]
+    fn a_save_from_a_board_prefers_the_open_list_then_the_first_one() {
+        let (mut store, notes, links) = library();
+        let work = store.list(notes).expect("list").board_id;
+        let open = board_list(&mut store, Some(links), Some(work), "Snippets", now())
+            .expect("choice")
+            .expect("some");
+        assert_eq!((open.0.id, open.1), (links, false));
+        let first = board_list(&mut store, None, Some(work), "Snippets", now())
+            .expect("choice")
+            .expect("some");
+        assert_eq!((first.0.id, first.1), (notes, false));
     }
 
     fn dest(store: &Store, id: ListId) -> Destination {

@@ -3361,3 +3361,73 @@ fn deleting_a_list_keeps_its_already_trashed_items_in_the_trash() {
     let keys: Vec<Key> = ctl.main_screen().rows.iter().map(|r| r.key).collect();
     assert_eq!(keys, [Key::List(list), Key::Item(id)]);
 }
+
+// ---- Save from clipboard -----------------------------------------------------------------------
+
+/// The demo library plus an empty board "Fresh", opened in the Main window.
+fn rig_on_an_empty_board() -> (Ctl, snipdeck_core::BoardId) {
+    use snipdeck_core::{Board, Placement};
+    let mut store = demo::store(now()).expect("demo store");
+    let board = Board::new(Name::new("Fresh").expect("name"), now());
+    store.insert_board(&board, Placement::Last).expect("board");
+    let at = store.boards().expect("boards").len() - 1;
+    let (mut ctl, _) = rig_on(store);
+    ctl.main_screen();
+    ctl.open_board_menu();
+    ctl.main_board_menu_activate(at);
+    (ctl, board.id)
+}
+
+#[test]
+fn save_from_clipboard_on_an_empty_board_makes_its_first_list_and_shows_the_item() {
+    let (mut ctl, board) = rig_on_an_empty_board();
+    ctl.services_mut().clipboard.copy_arrives = Some((0, "fresh words".into()));
+    ctl.quick_capture_main();
+    let lists = ctl.store().lists(board).expect("lists");
+    assert_eq!(lists.len(), 1, "the board got a list");
+    assert_eq!(lists[0].name.as_str(), "Snippets");
+    let screen = ctl.main_screen();
+    let at = row_of(&screen, "fresh words");
+    assert_eq!(screen.cursor, at, "the new item is the one selected");
+    assert_eq!(screen.selected_count, 1);
+    assert_eq!(
+        message(&screen),
+        ToastMessage::SavedFromClipboard {
+            list: "Snippets".into()
+        }
+    );
+    let view = screen.toast.expect("toast");
+    assert!(view.undo && view.edit, "Undo and Show are offered");
+}
+
+#[test]
+fn the_toasts_show_reveals_the_item_after_the_window_moved_on() {
+    let (mut ctl, _) = rig_on_an_empty_board();
+    ctl.services_mut().clipboard.copy_arrives = Some((0, "fresh words".into()));
+    ctl.quick_capture_main();
+    ctl.main_open(Section::Pinned);
+    let effects = ctl.toast_edit();
+    assert_eq!(effects, vec![Effect::OpenMainWindow]);
+    let screen = ctl.main_screen();
+    assert_eq!(screen.rows[screen.cursor].title, "fresh words");
+}
+
+#[test]
+fn undoing_a_save_that_made_the_list_takes_the_list_away_too() {
+    let (mut ctl, board) = rig_on_an_empty_board();
+    ctl.services_mut().clipboard.copy_arrives = Some((0, "fresh words".into()));
+    ctl.quick_capture_main();
+    ctl.toast_action();
+    assert!(ctl.store().lists(board).expect("lists").is_empty());
+}
+
+#[test]
+fn the_panels_capture_still_goes_to_the_panels_list() {
+    let (mut ctl, board) = rig_on_an_empty_board();
+    ctl.services_mut().clipboard.copy_arrives = Some((0, "panel words".into()));
+    ctl.quick_capture();
+    assert!(
+        ctl.store().lists(board).expect("lists").is_empty(),
+        "the hotkey does not follow the Main window's board"
+    );
+}

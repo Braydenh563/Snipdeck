@@ -96,6 +96,9 @@ export global ToastTexts {
     pure public function saved(list: string) -> string {
         return @tr("Saved to {}", list);
     }
+    pure public function saved-from-clipboard(list: string) -> string {
+        return @tr("Saved from clipboard to {}", list);
+    }
     pure public function saved-again(list: string, was-in: string) -> string {
         return @tr("Saved to {}. The same text was already in {}.", list, was-in);
     }
@@ -140,6 +143,9 @@ export global ToastTexts {
     }
     pure public function edit-button() -> string {
         return @tr("Edit");
+    }
+    pure public function show-button() -> string {
+        return @tr("Show");
     }
     // The toast's button that takes the action back, that opens the crash report folder, and that
     // switches a list to Manual order.
@@ -221,6 +227,13 @@ export global ToastTexts {
     // The message box a second launch shows when the running Snipdeck does not answer.
     pure public function already-running-not-answering() -> string {
         return @tr("Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again.");
+    }
+    // The notice a hidden start (Windows sign-in) shows once; `chord` is the Panel hotkey.
+    pure public function running-notice(chord: string) -> string {
+        return @tr("Snipdeck is running. Press {} or use the tray icon.", chord);
+    }
+    pure public function running-notice-no-chord() -> string {
+        return @tr("Snipdeck is running. Use the tray icon to open it.");
     }
     pure public function window-not-shown() -> string {
         return @tr("Couldn't open that window");

@@ -4,7 +4,7 @@
 //! **Unverified on Windows** (audit G2): the call compiles for the Windows target only.
 
 use windows::{
-    Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW},
+    Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_ICONINFORMATION, MB_OK, MessageBoxW},
     core::HSTRING,
 };
 
@@ -14,4 +14,11 @@ pub fn show_error(title: &str, text: &str) {
     let (title, text) = (HSTRING::from(title), HSTRING::from(text));
     // SAFETY: both strings are NUL-terminated `HSTRING`s that outlive the call; no owner window.
     let _ = unsafe { MessageBoxW(None, &text, &title, MB_OK | MB_ICONERROR) };
+}
+
+/// Like [`show_error`], with the information icon.
+pub fn show_info(title: &str, text: &str) {
+    let (title, text) = (HSTRING::from(title), HSTRING::from(text));
+    // SAFETY: both strings are NUL-terminated `HSTRING`s that outlive the call; no owner window.
+    let _ = unsafe { MessageBoxW(None, &text, &title, MB_OK | MB_ICONINFORMATION) };
 }
