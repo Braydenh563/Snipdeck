@@ -3724,6 +3724,9 @@ msgstr "サイドバーの表示/非表示"
 msgid "Show or hide the Panel"
 msgstr "パネルの表示／非表示"
 
+msgid "Show or hide the detail pane"
+msgstr "詳細ペインの表示と非表示"
+
 msgid "Show or hide the panel"
 msgstr "パネルを表示または非表示"
 

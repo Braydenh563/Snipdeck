@@ -3724,6 +3724,9 @@ msgstr "显示或隐藏侧边栏"
 msgid "Show or hide the Panel"
 msgstr "显示或隐藏面板"
 
+msgid "Show or hide the detail pane"
+msgstr "显示或隐藏详情窗格"
+
 msgid "Show or hide the panel"
 msgstr "显示或隐藏面板"
 

@@ -3739,6 +3739,9 @@ msgstr "Mostrar ou ocultar a barra lateral"
 msgid "Show or hide the Panel"
 msgstr "Mostrar ou ocultar o painel"
 
+msgid "Show or hide the detail pane"
+msgstr "Mostrar ou ocultar o painel de detalhes"
+
 msgid "Show or hide the panel"
 msgstr "Mostrar ou ocultar o painel"
 

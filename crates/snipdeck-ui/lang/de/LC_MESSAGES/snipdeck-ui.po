@@ -3739,6 +3739,9 @@ msgstr "Seitenleiste ein- oder ausblenden"
 msgid "Show or hide the Panel"
 msgstr "Panel anzeigen oder ausblenden"
 
+msgid "Show or hide the detail pane"
+msgstr "Detailbereich ein- oder ausblenden"
+
 msgid "Show or hide the panel"
 msgstr "Panel anzeigen oder ausblenden"
 
