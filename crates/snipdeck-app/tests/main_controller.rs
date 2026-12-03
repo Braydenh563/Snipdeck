@@ -3427,7 +3427,10 @@ fn undoing_a_save_that_made_the_list_takes_the_list_away_too() {
     ctl.services_mut().clipboard.copy_arrives = Some((0, "fresh words".into()));
     ctl.quick_capture_main();
     ctl.toast_action();
-    assert!(ctl.store().lists(board).expect("lists").is_empty());
+    assert!(
+        ctl.store().lists(board).expect("lists").is_empty(),
+        "undo took the list the save made away"
+    );
 }
 
 #[test]
