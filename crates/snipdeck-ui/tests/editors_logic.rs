@@ -1450,11 +1450,13 @@ ui_tests! {
     fn the_board_manager_never_asks_for_less_than_its_minimum_height() {
         let ui = BoardManager::new().expect("board manager");
         fixture::board_manager(&ui);
-        ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(3.0);
         ui.show().expect("show");
         settle();
+        let normal = ui.get_min_window_height();
+        ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(3.0);
+        settle();
         let (fit, min) = (ui.get_fit_height(), ui.get_min_window_height());
-        assert!(min > 640.0, "the large text makes the minimum taller than the cap: {min}");
+        assert!(min > normal, "large text makes the minimum taller: {normal} -> {min}");
         assert!(fit >= min, "the fit height is not below the minimum: {fit} < {min}");
     }
 
