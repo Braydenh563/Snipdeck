@@ -1526,6 +1526,9 @@ msgstr "書式あり"
 msgid "Fraktur"
 msgstr "フラクトゥール"
 
+msgid "From {} to {}"
+msgstr "{} から {}"
+
 msgid "Fullwidth"
 msgstr "全角"
 
@@ -1672,6 +1675,9 @@ msgstr "外をクリックしたらパネルを隠す"
 
 msgid "High contrast (from Windows)"
 msgstr "ハイコントラスト (Windows の設定)"
+
+msgid "Highest: {}"
+msgstr "最大：{}"
 
 msgid "History is paused"
 msgstr "履歴は一時停止中です"
@@ -2042,6 +2048,9 @@ msgstr "ロックを早くする"
 
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
 msgstr "ログは Snipdeck がクラッシュしたとき、またはご自身で診断をオンにしたときに書き込まれます。スニペットの内容は含まれず、どこにも送信されません。"
+
+msgid "Lowest: {}"
+msgstr "最小：{}"
 
 msgid "Main list"
 msgstr "メインリスト"

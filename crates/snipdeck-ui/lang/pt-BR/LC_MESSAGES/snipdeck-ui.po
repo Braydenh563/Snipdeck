@@ -1527,6 +1527,9 @@ msgstr "Formatado"
 msgid "Fraktur"
 msgstr "Gótica"
 
+msgid "From {} to {}"
+msgstr "De {} a {}"
+
 msgid "Fullwidth"
 msgstr "Largura total"
 
@@ -1673,6 +1676,9 @@ msgstr "Ocultar o painel quando eu clicar fora"
 
 msgid "High contrast (from Windows)"
 msgstr "Alto contraste (do Windows)"
+
+msgid "Highest: {}"
+msgstr "Máximo: {}"
 
 msgid "History is paused"
 msgstr "O histórico está pausado"
@@ -2047,6 +2053,9 @@ msgstr "Bloquear mais cedo"
 
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
 msgstr "Os registros são gravados quando o Snipdeck trava ou quando você mesmo ativa o diagnóstico. Não têm conteúdo de trechos e nunca são enviados a lugar nenhum."
+
+msgid "Lowest: {}"
+msgstr "Mínimo: {}"
 
 msgid "Main list"
 msgstr "Lista principal"

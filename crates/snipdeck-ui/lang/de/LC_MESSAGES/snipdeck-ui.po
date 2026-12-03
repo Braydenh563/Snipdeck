@@ -1527,6 +1527,9 @@ msgstr "Formatiert"
 msgid "Fraktur"
 msgstr "Frakturschrift"
 
+msgid "From {} to {}"
+msgstr "Von {} bis {}"
+
 msgid "Fullwidth"
 msgstr "Vollbreite"
 
@@ -1673,6 +1676,9 @@ msgstr "Panel ausblenden, wenn ich woanders klicke"
 
 msgid "High contrast (from Windows)"
 msgstr "Hoher Kontrast (von Windows)"
+
+msgid "Highest: {}"
+msgstr "Höchstwert: {}"
 
 msgid "History is paused"
 msgstr "Verlauf ist pausiert"
@@ -2047,6 +2053,9 @@ msgstr "Früher sperren"
 
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
 msgstr "Protokolle werden geschrieben, wenn Snipdeck abstürzt oder wenn Sie die Diagnose selbst einschalten. Sie enthalten keine Inhalte von Textbausteinen und werden nirgendwohin gesendet."
+
+msgid "Lowest: {}"
+msgstr "Mindestwert: {}"
 
 msgid "Main list"
 msgstr "Hauptliste"

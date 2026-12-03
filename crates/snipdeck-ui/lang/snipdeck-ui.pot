@@ -2032,6 +2032,10 @@ msgstr ""
 msgid "Fraktur"
 msgstr ""
 
+#: ui/components/form.slint:780
+msgid "From {} to {}"
+msgstr ""
+
 #: ui/symbols.slint:72
 msgid "Fullwidth"
 msgstr ""
@@ -2226,6 +2230,10 @@ msgstr ""
 
 #: ui/settings.slint:786
 msgid "High contrast (from Windows)"
+msgstr ""
+
+#: ui/components/form.slint:756 ui/components/form.slint:857
+msgid "Highest: {}"
 msgstr ""
 
 #: ui/panel.slint:2804
@@ -2722,6 +2730,10 @@ msgstr ""
 
 #: ui/settings.slint:1581
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
+msgstr ""
+
+#: ui/components/form.slint:758
+msgid "Lowest: {}"
 msgstr ""
 
 #: ui/editors.slint:622
