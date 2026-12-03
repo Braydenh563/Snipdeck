@@ -612,11 +612,11 @@ msgstr "¿Vaciar Recientes?"
 msgid "Clear a recorded hotkey"
 msgstr "Borrar un atajo grabado"
 
+msgid "Clear board"
+msgstr "Vaciar tablero"
+
 msgid "Clear board {}"
 msgstr "Vaciar el tablero {}"
-
-msgid "Clear board…"
-msgstr "Vaciar tablero…"
 
 msgid "Clear emoji and colours"
 msgstr "Borrar emojis y colores"

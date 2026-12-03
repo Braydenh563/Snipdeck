@@ -611,11 +611,11 @@ msgstr "「最近」を消去しますか？"
 msgid "Clear a recorded hotkey"
 msgstr "記録したホットキーを消去"
 
+msgid "Clear board"
+msgstr "ボードを空にする"
+
 msgid "Clear board {}"
 msgstr "ボード {} を空にする"
-
-msgid "Clear board…"
-msgstr "ボードを空にする…"
 
 msgid "Clear emoji and colours"
 msgstr "絵文字と色を消去"

@@ -99,7 +99,7 @@ pub enum BoardMenuEntry {
     Separator,
     /// "New board…".
     New,
-    /// "Clear board…": every item of the open board to the Trash (Main, with one board open).
+    /// "Clear board": every item of the open board to the Trash (Main, with one board open).
     Clear {
         /// The board holds no item: the entry is disabled.
         empty: bool,

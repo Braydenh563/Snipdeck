@@ -612,11 +612,11 @@ msgstr "Zuletzt verwendet leeren?"
 msgid "Clear a recorded hotkey"
 msgstr "Aufgenommenes Tastenkürzel löschen"
 
+msgid "Clear board"
+msgstr "Board leeren"
+
 msgid "Clear board {}"
 msgstr "Board {} leeren"
-
-msgid "Clear board…"
-msgstr "Board leeren…"
 
 msgid "Clear emoji and colours"
 msgstr "Emoji und Farben löschen"

@@ -611,11 +611,11 @@ msgstr "要清除“最近”吗？"
 msgid "Clear a recorded hotkey"
 msgstr "清除已录制的快捷键"
 
+msgid "Clear board"
+msgstr "清空看板"
+
 msgid "Clear board {}"
 msgstr "清空看板 {}"
-
-msgid "Clear board…"
-msgstr "清空看板…"
 
 msgid "Clear emoji and colours"
 msgstr "清除表情符号和颜色"

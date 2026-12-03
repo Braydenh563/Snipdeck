@@ -612,11 +612,11 @@ msgstr "Vider Récents ?"
 msgid "Clear a recorded hotkey"
 msgstr "Effacer un raccourci enregistré"
 
+msgid "Clear board"
+msgstr "Vider le tableau"
+
 msgid "Clear board {}"
 msgstr "Vider le tableau {}"
-
-msgid "Clear board…"
-msgstr "Vider le tableau…"
 
 msgid "Clear emoji and colours"
 msgstr "Effacer les emoji et les couleurs"

@@ -812,12 +812,12 @@ msgstr ""
 msgid "Clear a recorded hotkey"
 msgstr ""
 
-#: ui/board_manager.slint:315
-msgid "Clear board {}"
+#: ui/board_manager.slint:314 ui/menu_texts.slint:273
+msgid "Clear board"
 msgstr ""
 
-#: ui/board_manager.slint:314 ui/menu_texts.slint:273
-msgid "Clear board…"
+#: ui/board_manager.slint:315
+msgid "Clear board {}"
 msgstr ""
 
 #: ui/settings.slint:1434

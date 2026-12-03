@@ -62,7 +62,7 @@ fn every_menu_row_has_words_except_the_separators() {
         );
         assert_eq!(
             board_menu_text(&w, &BoardMenuEntry::Clear { empty: false }),
-            "Clear board\u{2026}"
+            "Clear board"
         );
         assert_eq!(board_menu_text(&w, &BoardMenuEntry::Separator), "");
     });
