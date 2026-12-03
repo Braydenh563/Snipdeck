@@ -1812,12 +1812,6 @@ msgstr "Acciones de fragmentos"
 msgid "Item list"
 msgstr "Lista de fragmentos"
 
-msgid "Item pinned"
-msgstr "Fragmento fijado"
-
-msgid "Item unpinned"
-msgstr "Fragmento desfijado"
-
 msgid "Items"
 msgstr "Fragmentos"
 
@@ -5500,10 +5494,20 @@ msgid_plural "{} items had a title or source app longer than {} or {} characters
 msgstr[0] "{} fragmento tenía un título o una aplicación de origen de más de {} o {} caracteres, y se recortó."
 msgstr[1] "{} fragmentos tenían un título o una aplicación de origen de más de {} o {} caracteres, y se recortaron."
 
+msgid "{} item pinned"
+msgid_plural "{} items pinned"
+msgstr[0] "{} fragmento fijado"
+msgstr[1] "{} fragmentos fijados"
+
 msgid "{} item that is not text (a picture or file) was skipped."
 msgid_plural "{} items that are not text (pictures or files) were skipped."
 msgstr[0] "Se omitió {} fragmento que no es texto (una imagen o un archivo)."
 msgstr[1] "Se omitieron {} fragmentos que no son texto (imágenes o archivos)."
+
+msgid "{} item unpinned"
+msgid_plural "{} items unpinned"
+msgstr[0] "{} fragmento desfijado"
+msgstr[1] "{} fragmentos desfijados"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

@@ -1812,12 +1812,6 @@ msgstr "Actions sur les extraits"
 msgid "Item list"
 msgstr "Liste des extraits"
 
-msgid "Item pinned"
-msgstr "Extrait épinglé"
-
-msgid "Item unpinned"
-msgstr "Extrait désépinglé"
-
 msgid "Items"
 msgstr "Extraits"
 
@@ -5500,10 +5494,20 @@ msgid_plural "{} items had a title or source app longer than {} or {} characters
 msgstr[0] "{} extrait avait un titre ou une application source de plus de {} ou {} caractères, et il a été tronqué."
 msgstr[1] "{} extraits avaient un titre ou une application source de plus de {} ou {} caractères, et ils ont été tronqués."
 
+msgid "{} item pinned"
+msgid_plural "{} items pinned"
+msgstr[0] "{} extrait épinglé"
+msgstr[1] "{} extraits épinglés"
+
 msgid "{} item that is not text (a picture or file) was skipped."
 msgid_plural "{} items that are not text (pictures or files) were skipped."
 msgstr[0] "{} extrait qui n’est pas du texte (une image ou un fichier) a été ignoré."
 msgstr[1] "{} extraits qui ne sont pas du texte (images ou fichiers) ont été ignorés."
+
+msgid "{} item unpinned"
+msgid_plural "{} items unpinned"
+msgstr[0] "{} extrait désépinglé"
+msgstr[1] "{} extraits désépinglés"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

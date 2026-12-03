@@ -418,7 +418,7 @@ msgstr ""
 msgid "Another Snipdeck shortcut already uses {}."
 msgstr ""
 
-#: ui/toast_texts.slint:652
+#: ui/toast_texts.slint:654
 msgid "Another app has {}: use the mouse for those"
 msgstr ""
 
@@ -588,7 +588,7 @@ msgstr ""
 msgid "Board name"
 msgstr ""
 
-#: ui/toast_texts.slint:602
+#: ui/toast_texts.slint:604
 msgid "Board saved"
 msgstr ""
 
@@ -1032,7 +1032,7 @@ msgstr ""
 msgid "Copied"
 msgstr ""
 
-#: ui/toast_texts.slint:630
+#: ui/toast_texts.slint:632
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr ""
 
@@ -1156,7 +1156,7 @@ msgstr ""
 msgid "Couldn't open this item"
 msgstr ""
 
-#: ui/toast_texts.slint:624
+#: ui/toast_texts.slint:626
 msgid "Couldn't pick a colour from the screen"
 msgstr ""
 
@@ -1308,7 +1308,7 @@ msgstr ""
 msgid "Couldn’t read your settings file, so Snipdeck is using the defaults. Changes to settings won’t be saved until the file is fixed or removed."
 msgstr ""
 
-#: ui/toast_texts.slint:619
+#: ui/toast_texts.slint:621
 msgid "Couldn’t refresh the list on screen. Close and reopen the window to see the change."
 msgstr ""
 
@@ -1680,7 +1680,7 @@ msgstr ""
 msgid "Duplicate the item"
 msgstr ""
 
-#: ui/toast_texts.slint:593
+#: ui/toast_texts.slint:595
 msgid "Duplicated"
 msgstr ""
 
@@ -2144,7 +2144,7 @@ msgstr ""
 msgid "HDR is on for this screen: values are approximate"
 msgstr ""
 
-#: ui/toast_texts.slint:627
+#: ui/toast_texts.slint:629
 msgid "HDR is on for this screen: {} is approximate"
 msgstr ""
 
@@ -2308,7 +2308,7 @@ msgstr ""
 msgid "Icons"
 msgstr ""
 
-#: ui/toast_texts.slint:655
+#: ui/toast_texts.slint:657
 msgid "Icons can't be added to a list yet"
 msgstr ""
 
@@ -2408,14 +2408,6 @@ msgstr ""
 
 #: ui/main_window.slint:2536 ui/panel.slint:2340
 msgid "Item list"
-msgstr ""
-
-#: ui/toast_texts.slint:590
-msgid "Item pinned"
-msgstr ""
-
-#: ui/toast_texts.slint:590
-msgid "Item unpinned"
 msgstr ""
 
 #: ui/main_window.slint:2772 ui/main_window.slint:2939 ui/panel.slint:2359
@@ -2688,7 +2680,7 @@ msgstr ""
 msgid "List actions"
 msgstr ""
 
-#: ui/toast_texts.slint:596
+#: ui/toast_texts.slint:598
 msgid "List added"
 msgstr ""
 
@@ -2696,7 +2688,7 @@ msgstr ""
 msgid "List name"
 msgstr ""
 
-#: ui/toast_texts.slint:599
+#: ui/toast_texts.slint:601
 msgid "List saved"
 msgstr ""
 
@@ -3744,23 +3736,23 @@ msgstr ""
 msgid "Panel"
 msgstr ""
 
-#: ui/toast_texts.slint:615
+#: ui/toast_texts.slint:617
 msgid "Panel docked to the bottom edge"
 msgstr ""
 
-#: ui/toast_texts.slint:615
+#: ui/toast_texts.slint:617
 msgid "Panel docked to the left edge"
 msgstr ""
 
-#: ui/toast_texts.slint:615
+#: ui/toast_texts.slint:617
 msgid "Panel docked to the right edge"
 msgstr ""
 
-#: ui/toast_texts.slint:615
+#: ui/toast_texts.slint:617
 msgid "Panel docked to the top edge"
 msgstr ""
 
-#: ui/toast_texts.slint:615
+#: ui/toast_texts.slint:617
 msgid "Panel floats again"
 msgstr ""
 
@@ -4252,7 +4244,7 @@ msgstr ""
 msgid "Recent"
 msgstr ""
 
-#: ui/toast_texts.slint:608
+#: ui/toast_texts.slint:610
 msgid "Recent cleared"
 msgstr ""
 
@@ -4294,7 +4286,7 @@ msgstr ""
 msgid "Recently used"
 msgstr ""
 
-#: ui/toast_texts.slint:611
+#: ui/toast_texts.slint:613
 msgid "Recently used emoji and colours cleared"
 msgstr ""
 
@@ -4370,7 +4362,7 @@ msgstr ""
 msgid "Remove {} from the list"
 msgstr ""
 
-#: ui/toast_texts.slint:605
+#: ui/toast_texts.slint:607
 msgid "Removed from Recent"
 msgstr ""
 
@@ -4622,7 +4614,7 @@ msgstr ""
 msgid "Saved to {}. The same text was already in {}."
 msgstr ""
 
-#: ui/toast_texts.slint:466 ui/toast_texts.slint:658
+#: ui/toast_texts.slint:466 ui/toast_texts.slint:660
 msgid "Saved {}"
 msgstr ""
 
@@ -5512,7 +5504,7 @@ msgstr ""
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr ""
 
-#: ui/toast_texts.slint:636
+#: ui/toast_texts.slint:638
 msgid "The colour pick timed out"
 msgstr ""
 
@@ -5608,7 +5600,7 @@ msgstr ""
 msgid "The report holds versions and settings switches, never your items."
 msgstr ""
 
-#: ui/toast_texts.slint:636
+#: ui/toast_texts.slint:638
 msgid "The screen changed, so the colour pick ended"
 msgstr ""
 
@@ -6398,7 +6390,7 @@ msgstr ""
 msgid "Windows refused {} (Windows error {}). Choose another in Settings."
 msgstr ""
 
-#: ui/toast_texts.slint:633
+#: ui/toast_texts.slint:635
 msgid "Windows won’t let Snipdeck read this screen"
 msgstr ""
 
@@ -7306,9 +7298,21 @@ msgid_plural "{} items had a title or source app longer than {} or {} characters
 msgstr[0] ""
 msgstr[1] ""
 
+#: ui/toast_texts.slint:591
+msgid "{} item pinned"
+msgid_plural "{} items pinned"
+msgstr[0] ""
+msgstr[1] ""
+
 #: ui/import_texts.slint:47
 msgid "{} item that is not text (a picture or file) was skipped."
 msgid_plural "{} items that are not text (pictures or files) were skipped."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/toast_texts.slint:592
+msgid "{} item unpinned"
+msgid_plural "{} items unpinned"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -7574,37 +7578,37 @@ msgstr ""
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr ""
 
-#: ui/toast_texts.slint:646
+#: ui/toast_texts.slint:648
 msgctxt "key"
 msgid "Down"
 msgstr ""
 
-#: ui/toast_texts.slint:641
+#: ui/toast_texts.slint:643
 msgctxt "key"
 msgid "Enter"
 msgstr ""
 
-#: ui/toast_texts.slint:640
+#: ui/toast_texts.slint:642
 msgctxt "key"
 msgid "Esc"
 msgstr ""
 
-#: ui/toast_texts.slint:643
+#: ui/toast_texts.slint:645
 msgctxt "key"
 msgid "Left"
 msgstr ""
 
-#: ui/toast_texts.slint:644
+#: ui/toast_texts.slint:646
 msgctxt "key"
 msgid "Right"
 msgstr ""
 
-#: ui/toast_texts.slint:642
+#: ui/toast_texts.slint:644
 msgctxt "key"
 msgid "Space"
 msgstr ""
 
-#: ui/toast_texts.slint:645
+#: ui/toast_texts.slint:647
 msgctxt "key"
 msgid "Up"
 msgstr ""

@@ -1808,12 +1808,6 @@ msgstr "スニペットの操作"
 msgid "Item list"
 msgstr "スニペットの一覧"
 
-msgid "Item pinned"
-msgstr "スニペットをピン留めしました"
-
-msgid "Item unpinned"
-msgstr "スニペットのピン留めを外しました"
-
 msgid "Items"
 msgstr "スニペット"
 
@@ -5464,9 +5458,17 @@ msgid "{} item had a title or source app longer than {} or {} characters, and it
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] "{} 件のスニペットで、タイトルまたは元のアプリ名が {} 文字または {} 文字を超えたため、切り詰めました。"
 
+msgid "{} item pinned"
+msgid_plural "{} items pinned"
+msgstr[0] "{} 件のスニペットをピン留めしました"
+
 msgid "{} item that is not text (a picture or file) was skipped."
 msgid_plural "{} items that are not text (pictures or files) were skipped."
 msgstr[0] "テキスト以外（画像やファイル）の {} 件のスニペットはスキップされました。"
+
+msgid "{} item unpinned"
+msgid_plural "{} items unpinned"
+msgstr[0] "{} 件のスニペットのピン留めを解除しました"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

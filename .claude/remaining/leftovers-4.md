@@ -1,6 +1,7 @@
 # leftovers-4
 ## Done
 - M3 (committed): NumberStepper says "Highest/Lowest: N" when typed number is clamped; accessible description "From a to b"; i18n 6 locales.
+- Low: pin toast says "N items pinned" (committed)
 ## Next
 - H2, H4 test measurement (blind3-panel says H2 test added/not reproduced, H4 no defect; verify at 225% text)
 - M14 selection contrast (moves goldens: present crops first)

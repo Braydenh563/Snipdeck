@@ -1808,12 +1808,6 @@ msgstr "片段操作"
 msgid "Item list"
 msgstr "片段列表"
 
-msgid "Item pinned"
-msgstr "片段已置顶"
-
-msgid "Item unpinned"
-msgstr "片段已取消置顶"
-
 msgid "Items"
 msgstr "片段"
 
@@ -5464,9 +5458,17 @@ msgid "{} item had a title or source app longer than {} or {} characters, and it
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] "有 {} 个片段的标题或来源应用超过 {} 或 {} 个字符，已截断。"
 
+msgid "{} item pinned"
+msgid_plural "{} items pinned"
+msgstr[0] "已置顶 {} 个片段"
+
 msgid "{} item that is not text (a picture or file) was skipped."
 msgid_plural "{} items that are not text (pictures or files) were skipped."
 msgstr[0] "{} 个片段不是文本（图片或文件），已跳过。"
+
+msgid "{} item unpinned"
+msgid_plural "{} items unpinned"
+msgstr[0] "已取消置顶 {} 个片段"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

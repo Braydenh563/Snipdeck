@@ -1812,12 +1812,6 @@ msgstr "Aktionen für Textbausteine"
 msgid "Item list"
 msgstr "Textbausteinliste"
 
-msgid "Item pinned"
-msgstr "Textbaustein angeheftet"
-
-msgid "Item unpinned"
-msgstr "Textbaustein nicht mehr angeheftet"
-
 msgid "Items"
 msgstr "Textbausteine"
 
@@ -5500,10 +5494,20 @@ msgid_plural "{} items had a title or source app longer than {} or {} characters
 msgstr[0] "{} Textbaustein hatte einen Titel oder eine Quell-App mit mehr als {} bzw. {} Zeichen, und der Text wurde gekürzt."
 msgstr[1] "{} Textbausteine hatten einen Titel oder eine Quell-App mit mehr als {} bzw. {} Zeichen, und der Text wurde gekürzt."
 
+msgid "{} item pinned"
+msgid_plural "{} items pinned"
+msgstr[0] "{} Textbaustein angeheftet"
+msgstr[1] "{} Textbausteine angeheftet"
+
 msgid "{} item that is not text (a picture or file) was skipped."
 msgid_plural "{} items that are not text (pictures or files) were skipped."
 msgstr[0] "{} Textbaustein, der kein Text ist (ein Bild oder eine Datei), wurde übersprungen."
 msgstr[1] "{} Textbausteine, die kein Text sind (Bilder oder Dateien), wurden übersprungen."
+
+msgid "{} item unpinned"
+msgid_plural "{} items unpinned"
+msgstr[0] "{} Textbaustein nicht mehr angeheftet"
+msgstr[1] "{} Textbausteine nicht mehr angeheftet"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

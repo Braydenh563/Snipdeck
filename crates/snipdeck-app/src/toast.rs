@@ -477,8 +477,13 @@ pub enum ToastMessage {
     /// "Keep Panel open: on" (`true`: on top) or "Keep Panel open: off": the Panel's pin
     /// was switched from its button or the palette.
     PanelOnTop(bool),
-    /// "Pinned" (`true`) or "Unpinned": the pin of an item, in the Panel or the Main window.
-    Pinned(bool),
+    /// "Pinned" (`on`) or "Unpinned": the pin of `count` items, in the Panel or the Main window.
+    Pinned {
+        /// Pinned (`true`) or unpinned.
+        on: bool,
+        /// How many items changed.
+        count: usize,
+    },
     /// "Duplicated".
     Duplicated,
     /// "List added": the Panel's `+` tab.

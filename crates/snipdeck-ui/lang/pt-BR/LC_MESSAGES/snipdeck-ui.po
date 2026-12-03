@@ -1812,12 +1812,6 @@ msgstr "Ações de trechos"
 msgid "Item list"
 msgstr "Lista de trechos"
 
-msgid "Item pinned"
-msgstr "Trecho fixado"
-
-msgid "Item unpinned"
-msgstr "Trecho desafixado"
-
 msgid "Items"
 msgstr "Trechos"
 
@@ -5500,10 +5494,20 @@ msgid_plural "{} items had a title or source app longer than {} or {} characters
 msgstr[0] "{} trecho tinha um título ou app de origem com mais de {} ou {} caracteres, e foi cortado."
 msgstr[1] "{} trechos tinham um título ou app de origem com mais de {} ou {} caracteres, e foram cortados."
 
+msgid "{} item pinned"
+msgid_plural "{} items pinned"
+msgstr[0] "{} trecho fixado"
+msgstr[1] "{} trechos fixados"
+
 msgid "{} item that is not text (a picture or file) was skipped."
 msgid_plural "{} items that are not text (pictures or files) were skipped."
 msgstr[0] "{} trecho que não é texto (uma imagem ou arquivo) foi ignorado."
 msgstr[1] "{} trechos que não são texto (imagens ou arquivos) foram ignorados."
+
+msgid "{} item unpinned"
+msgid_plural "{} items unpinned"
+msgstr[0] "{} trecho desafixado"
+msgstr[1] "{} trechos desafixados"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

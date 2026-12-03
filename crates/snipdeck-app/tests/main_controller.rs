@@ -2621,9 +2621,9 @@ fn pin_duplicate_and_drag_reorder_confirm_in_the_main_window() {
     let screen = ctl.main_screen();
     let at = row_of(&screen, "Out of office");
     assert!(screen.rows[at].pinned);
-    assert_eq!(toast_message(&mut ctl), Some(ToastMessage::Pinned(true)));
+    assert_eq!(toast_message(&mut ctl), Some(ToastMessage::Pinned { on: true, count: 1 }));
     ctl.main_action(MainAction::Pin, at);
-    assert_eq!(toast_message(&mut ctl), Some(ToastMessage::Pinned(false)));
+    assert_eq!(toast_message(&mut ctl), Some(ToastMessage::Pinned { on: false, count: 1 }));
     ctl.main_action(MainAction::Duplicate, at);
     assert_eq!(toast_message(&mut ctl), Some(ToastMessage::Duplicated));
 }
