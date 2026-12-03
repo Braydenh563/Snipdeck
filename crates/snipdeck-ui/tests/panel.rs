@@ -181,7 +181,7 @@ fn first_row_of(f: &Frame, x: u32, colour: [u8; 3]) -> Option<u32> {
     (f.pixel(x, top + 2) == colour).then_some(top)
 }
 
-const SELECTED_LIGHT: [u8; 3] = [0xEB, 0xF2, 0xFE];
+const SELECTED_LIGHT: [u8; 3] = [0xD0, 0xE3, 0xFE];
 const HOVER_LIGHT: [u8; 3] = [0xEB, 0xE9, 0xE7];
 const SELECTED_DARK: [u8; 3] = [0x05, 0x30, 0x6A];
 /// The keyboard cursor row while nothing is selected: the hover fill (plus the accent bar), not the selection fill, so
@@ -903,8 +903,8 @@ fn the_toast_sits_above_the_footer_and_leaves_it_clear() {
 // ---- Keyboard focus ---------------------------------------------------------------------------
 
 const FOCUS_RING: [u8; 3] = [0x28, 0x70, 0xD4];
-/// Palette `search.mark`, light: blue-300.
-const SEARCH_MARK_LIGHT: [u8; 3] = [0xAB, 0xCD, 0xFE];
+/// Palette `search.mark`, light: blue-400.
+const SEARCH_MARK_LIGHT: [u8; 3] = [0x74, 0xAC, 0xFF];
 
 /// Key press and release into the Panel's window, as the platform sends them.
 fn tap(h: &Harness<PanelWindow>, key: slint::platform::Key) {
