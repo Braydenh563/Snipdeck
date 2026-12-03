@@ -1842,7 +1842,7 @@ fn delete_trashes_the_selected_row_and_the_toasts_undo_brings_it_back() {
 }
 
 #[test]
-fn edit_and_rename_on_the_selected_row_ask_for_the_quick_editor() {
+fn edit_and_rename_on_the_selected_row_ask_for_the_quick_editor_and_its_title() {
     on_ui_thread(|| {
         let r = rig();
         r.window().set_size(slint::LogicalSize::new(320.0, 480.0));
@@ -1852,7 +1852,7 @@ fn edit_and_rename_on_the_selected_row_ask_for_the_quick_editor() {
         press(r.window(), &key(Key::F2));
         assert_eq!(
             *r.effects.borrow(),
-            [Effect::EditItem(id), Effect::EditItem(id)]
+            [Effect::EditItem(id), Effect::EditItemTitle(id)]
         );
     });
 }
