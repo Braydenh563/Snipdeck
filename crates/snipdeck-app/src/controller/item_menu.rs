@@ -107,6 +107,10 @@ pub const MAIN_ONLY: &[(&str, &str)] = &[
 /// Rows only the Panel has, with the reason.
 pub const PANEL_ONLY: &[(&str, &str)] = &[
     (
+        "Rename",
+        "the Panel's quick edit opens the editor on the Title; Main edits the title in its detail pane",
+    ),
+    (
         "Colour",
         "Main sets the colour label in the item editor and the label filter",
     ),

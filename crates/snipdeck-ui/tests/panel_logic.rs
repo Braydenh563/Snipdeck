@@ -1427,6 +1427,44 @@ ui_tests! {
         assert!(p.y + z.height <= 220.0 - 8.0, "the menu ends at y {}", p.y + z.height);
     }
 
+    fn a_fourteen_row_item_menu_shows_every_row_in_a_normal_panel() {
+        // Blind test 3 H7 added "Rename": the fullest menu (a text item) has 14 rows and its last
+        // row, Move to Trash, must stay inside the menu and the window without scrolling.
+        let (ui, _log) = start();
+        ui.set_item_menu_entries(ModelRc::new(VecModel::from(
+            (1..=14)
+                .map(|i| snipdeck_ui::MenuEntry {
+                    text: format!("Action {i:02}").into(),
+                    ..Default::default()
+                })
+                .collect::<Vec<_>>(),
+        )));
+        ui.window().set_size(slint::LogicalSize::new(360.0, 560.0));
+        settle();
+        let at = centre(&rows(&ui)[0]);
+        move_to(&ui, at);
+        ui.window().dispatch_event(WindowEvent::PointerPressed {
+            position: at,
+            button: PointerEventButton::Right,
+        });
+        ui.window().dispatch_event(WindowEvent::PointerReleased {
+            position: at,
+            button: PointerEventButton::Right,
+        });
+        ui.set_item_menu_open(true);
+        settle();
+        let menu = find(&ui, "Item actions", AccessibleRole::List);
+        let last = find(&ui, "Action 14", AccessibleRole::ListItem);
+        let (mp, mz) = (menu.absolute_position(), menu.size());
+        let (lp, lz) = (last.absolute_position(), last.size());
+        assert!(
+            lp.y + lz.height <= mp.y + mz.height + 0.5 && lp.y + lz.height <= 560.0 - 8.0,
+            "the last row ends at y {} (menu ends {}, window 560)",
+            lp.y + lz.height,
+            mp.y + mz.height
+        );
+    }
+
     fn the_list_menu_in_a_short_panel_stays_inside_the_window() {
         let (ui, _log) = start();
         let tab = find(&ui, "Code", AccessibleRole::Tab);

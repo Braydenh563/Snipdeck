@@ -1092,6 +1092,12 @@ export component ItemEditor inherits Window {
         new-tag.focus();
         root.reveal-field(new-tag.absolute-position.y, new-tag.height + Space.s4);
     }
+    // The keyboard goes to "Title" (the card menu's Rename), brought into view.
+    public function focus-title-field() {
+        title-field.focus();
+        title-field.set-cursor(1000000);
+        root.reveal-field(title-field.absolute-position.y, title-field.height);
+    }
     function try-save() {
         if (!root.commit-new-tag()) {
             return;

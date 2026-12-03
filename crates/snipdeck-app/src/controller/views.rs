@@ -64,6 +64,9 @@ pub enum Effect {
     /// Open the item editor on an item with "More options" open and the keyboard in "New tag"
     /// (the Panel's Tags choice, "New tag…").
     EditItemTag(ItemId),
+    /// Open the item editor with "More options" open and the keyboard in "Title" (the Panel's
+    /// "Rename" row).
+    EditItemTitle(ItemId),
     /// Start the OS resize of the Panel from an edge or corner.
     ResizeWindow(Edge),
     /// Move and size the Panel to this frame (a stored place restored, or a frame clamped).

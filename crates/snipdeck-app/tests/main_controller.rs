@@ -1800,7 +1800,9 @@ fn the_panels_item_menu_has_no_move_up_or_down_rows_of_its_own() {
         .iter()
         .filter(|e| **e != ItemMenuEntry::Separator)
         .count();
-    assert!(rows <= 13, "{menu:?}");
+    // 14 with "Rename" (blind 3 H7); the Panel test `a_fourteen_row_item_menu_shows_every_row_in_a_normal_panel`
+    // measures that they all fit.
+    assert!(rows <= 14, "{menu:?}");
 }
 
 #[test]

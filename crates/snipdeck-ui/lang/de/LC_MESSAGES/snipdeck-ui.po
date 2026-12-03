@@ -3301,6 +3301,9 @@ msgstr "Aus „Zuletzt verwendet“ entfernt"
 msgid "Remove…"
 msgstr "Entfernen…"
 
+msgid "Rename"
+msgstr "Umbenennen"
+
 msgid "Rename a group"
 msgstr "Gruppe umbenennen"
 

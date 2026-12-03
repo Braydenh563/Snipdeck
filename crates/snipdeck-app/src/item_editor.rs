@@ -317,6 +317,8 @@ pub struct ItemEditorView {
     pub more_open: bool,
     /// Opened to add a tag: the keyboard starts in "New tag", not in the text.
     pub focus_tag: bool,
+    /// Opened to rename: the keyboard starts in "Title".
+    pub focus_title: bool,
 }
 
 /// `content` with `token` inserted at the UTF-8 byte offset `caret`, and the offset just after the

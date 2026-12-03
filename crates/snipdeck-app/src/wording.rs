@@ -735,7 +735,7 @@ pub const fn item_menu_shortcut(entry: crate::controller::ItemMenuEntry) -> &'st
         ItemMenuEntry::GroupUp { .. } => "Alt+Up",
         ItemMenuEntry::GroupDown { .. } => "Alt+Down",
         ItemMenuEntry::Group => "Ctrl+G",
-        ItemMenuEntry::RenameGroup => "F2",
+        ItemMenuEntry::Rename | ItemMenuEntry::RenameGroup => "F2",
         ItemMenuEntry::Ungroup
         | ItemMenuEntry::DeleteGroup
         | ItemMenuEntry::Stack { .. }
@@ -761,6 +761,7 @@ pub fn item_menu_label(window: &PanelWindow, entry: crate::controller::ItemMenuE
         ItemMenuEntry::PasteAs => t.invoke_item_paste_as(),
         ItemMenuEntry::OpenInColours => t.invoke_item_open_in_colours(),
         ItemMenuEntry::Edit => t.invoke_item_edit(),
+        ItemMenuEntry::Rename => t.invoke_item_rename(),
         ItemMenuEntry::Duplicate => t.invoke_item_duplicate(),
         ItemMenuEntry::Pin { pinned: false } => t.invoke_item_pin(),
         ItemMenuEntry::Pin { pinned: true } => t.invoke_item_unpin(),

@@ -3301,6 +3301,9 @@ msgstr "Quitado de Recientes"
 msgid "Remove…"
 msgstr "Quitar…"
 
+msgid "Rename"
+msgstr "Cambiar nombre"
+
 msgid "Rename a group"
 msgstr "Cambiar el nombre de un grupo"
 
