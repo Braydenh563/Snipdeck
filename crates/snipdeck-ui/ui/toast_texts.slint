@@ -96,6 +96,9 @@ export global ToastTexts {
     pure public function saved(list: string) -> string {
         return @tr("Saved to {}", list);
     }
+    pure public function saved-from-clipboard(list: string) -> string {
+        return @tr("Saved from clipboard to {}", list);
+    }
     pure public function saved-again(list: string, was-in: string) -> string {
         return @tr("Saved to {}. The same text was already in {}.", list, was-in);
     }
@@ -140,6 +143,9 @@ export global ToastTexts {
     }
     pure public function edit-button() -> string {
         return @tr("Edit");
+    }
+    pure public function show-button() -> string {
+        return @tr("Show");
     }
     // The toast's button that takes the action back, that opens the crash report folder, and that
     // switches a list to Manual order.

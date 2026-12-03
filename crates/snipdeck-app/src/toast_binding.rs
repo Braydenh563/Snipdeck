@@ -246,7 +246,7 @@ fn render(window: &ui::ToastWindow, previous: Option<&Shown>, view: &SideView, t
     if differs(&|p| p.toast == *toast) {
         window.set_undo_label(wording::toast_button_text(window, toast).into());
         window.set_edit_label(if toast.edit {
-            wording::toast_edit_label(window).into()
+            wording::toast_edit_label(window, toast).into()
         } else {
             SharedString::new()
         });

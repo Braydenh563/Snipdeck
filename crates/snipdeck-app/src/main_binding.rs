@@ -1408,7 +1408,7 @@ where
             ));
         window.on_detect_kind(|text| crate::binding::detect_kind_index(text.as_str()));
         window.on_is_multi_line(|text| text.contains('\n'));
-        wire!(on_add_from_clipboard, |ctl| ctl.quick_capture());
+        wire!(on_add_from_clipboard, |ctl| ctl.quick_capture_main());
         // The empty deck's "Import…" is the palette's Import command: Settings opens on the
         // import file picker, then the usual preview.
         wire!(on_import_requested, |ctl| ctl
@@ -2108,7 +2108,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
             });
             window.set_toast_undo_label(wording::toast_button_text(window, toast).into());
             window.set_toast_edit_label(if toast.edit {
-                wording::toast_edit_label(window).into()
+                wording::toast_edit_label(window, toast).into()
             } else {
                 SharedString::new()
             });
