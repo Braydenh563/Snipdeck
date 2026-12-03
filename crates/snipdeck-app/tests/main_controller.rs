@@ -2008,6 +2008,7 @@ fn main_quick_add_saves_to_the_open_list() {
     let before = titles(&ctl.main_screen());
     assert!(ctl.quick_add(
         "a quick note",
+        "",
         None,
         false,
         snipdeck_app::item_editor::Origin::Main
@@ -2020,7 +2021,13 @@ fn main_quick_add_saves_to_the_open_list() {
     );
     assert_eq!(after.last().map(String::as_str), Some("a quick note"));
     assert!(
-        !ctl.quick_add("  \n", None, false, snipdeck_app::item_editor::Origin::Main),
+        !ctl.quick_add(
+            "  \n",
+            "",
+            None,
+            false,
+            snipdeck_app::item_editor::Origin::Main
+        ),
         "blank text adds nothing"
     );
 }
@@ -2055,6 +2062,7 @@ fn main_quick_add_selects_the_new_row_in_main_and_leaves_the_panel_alone() {
     let panel_before = ctl.view().selected;
     assert!(ctl.quick_add(
         "fresh quick note",
+        "",
         None,
         false,
         snipdeck_app::item_editor::Origin::Main

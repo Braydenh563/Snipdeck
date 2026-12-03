@@ -39,6 +39,7 @@ fn colours_list(w: &World) -> Option<snipdeck_core::ListId> {
 fn quick(w: &mut World, text: &str) -> ItemId {
     assert!(w.ctl.quick_add(
         text,
+        "",
         Some(ItemKind::Text),
         false,
         crate::item_editor::Origin::Panel

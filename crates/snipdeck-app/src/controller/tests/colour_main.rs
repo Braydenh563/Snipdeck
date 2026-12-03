@@ -23,6 +23,7 @@ fn quick(w: &mut World, text: &str) -> ItemId {
         .collect();
     assert!(w.ctl.quick_add(
         text,
+        "",
         Some(ItemKind::Text),
         false,
         crate::item_editor::Origin::Panel

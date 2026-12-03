@@ -34,7 +34,7 @@ fn quick_box() -> (Harness<PanelWindow>, Rc<RefCell<Vec<String>>>) {
     let log = Rc::clone(&saved);
     h.component.on_is_multi_line(|t| t.contains('\n'));
     h.component
-        .on_quick_add_requested(move |text, _, _| log.borrow_mut().push(text.to_string()));
+        .on_quick_add_requested(move |text, _, _, _| log.borrow_mut().push(text.to_string()));
     h.component
         .set_quick_add_request(h.component.get_quick_add_request() + 1);
     h.settle();

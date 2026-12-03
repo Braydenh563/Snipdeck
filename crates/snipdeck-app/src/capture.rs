@@ -114,10 +114,11 @@ pub fn capture_text<L: Library>(
     now: Timestamp,
 ) -> snipdeck_store::Result<Captured> {
     let kind = text.map_or(ItemKind::Text, kind_of_text);
-    capture_as(library, list, text, kind, Placement::First, now)
+    capture_as(library, list, text, "", kind, Placement::First, now)
 }
 
-/// Saves `text` as a new item of `kind` in `list`, at `at`. Blank text saves nothing.
+/// Saves `text` as a new item of `kind` in `list`, at `at`, named `title` (empty: from its first line).
+/// Blank text saves nothing.
 ///
 /// # Errors
 ///
@@ -126,6 +127,7 @@ pub fn capture_as<L: Library>(
     library: &mut L,
     list: &Destination,
     text: Option<&str>,
+    title: &str,
     kind: ItemKind,
     at: Placement<ItemId>,
     now: Timestamp,
@@ -135,7 +137,7 @@ pub fn capture_as<L: Library>(
         list,
         text,
         (None, None),
-        Shape::plain(kind),
+        Shape::plain(kind).titled(title),
         at,
         now,
     )
@@ -181,6 +183,7 @@ pub fn capture_sensitive_text<L: Library>(
     let shape = Shape {
         kind: kind_of_text(text),
         sensitive: true,
+        title: "",
     };
     capture_with(
         library,
@@ -195,18 +198,26 @@ pub fn capture_sensitive_text<L: Library>(
 
 /// What a captured item is: its kind, and whether it is Sensitive.
 #[derive(Debug, Clone, Copy)]
-pub(crate) struct Shape {
+pub(crate) struct Shape<'a> {
     pub(crate) kind: ItemKind,
     pub(crate) sensitive: bool,
+    /// The item's title; empty to name it from its first line.
+    pub(crate) title: &'a str,
 }
 
-impl Shape {
-    /// A plain (not Sensitive) item of `kind`.
+impl<'a> Shape<'a> {
+    /// A plain (not Sensitive), untitled item of `kind`.
     pub(crate) const fn plain(kind: ItemKind) -> Self {
         Self {
             kind,
             sensitive: false,
+            title: "",
         }
+    }
+
+    /// The same shape with `title`.
+    pub(crate) const fn titled(self, title: &'a str) -> Self {
+        Self { title, ..self }
     }
 }
 
@@ -225,7 +236,7 @@ pub(crate) fn capture_with<L: Library>(
     if text.len() > MAX_TEXT_BYTES {
         return Ok(Captured::TooLarge);
     }
-    let mut item = Item::new(list.id, String::new(), shape.kind, now);
+    let mut item = Item::new(list.id, shape.title.to_owned(), shape.kind, now);
     item.sensitive = shape.sensitive;
     item.preview = Item::preview_of(text, shape.sensitive);
     let id = item.id;
