@@ -584,10 +584,16 @@ fn locking_the_library_with_a_failed_refresh_says_the_view_is_stale() {
 fn pinning_and_unpinning_in_the_panel_say_so() {
     let mut w = world();
     w.ctl.pin_row(0);
-    assert_eq!(shown(&w), Some(ToastMessage::Pinned(true)));
+    assert_eq!(shown(&w), Some(ToastMessage::Pinned { on: true, count: 1 }));
     assert_eq!(w.ctl.view().toast.map(|t| t.kind), Some(ToastKind::Success));
     w.ctl.pin_row(0);
-    assert_eq!(shown(&w), Some(ToastMessage::Pinned(false)));
+    assert_eq!(
+        shown(&w),
+        Some(ToastMessage::Pinned {
+            on: false,
+            count: 1
+        })
+    );
 }
 
 #[test]

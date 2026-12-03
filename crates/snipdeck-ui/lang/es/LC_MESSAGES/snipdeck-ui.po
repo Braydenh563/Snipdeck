@@ -1527,6 +1527,9 @@ msgstr "Con formato"
 msgid "Fraktur"
 msgstr "Gótica"
 
+msgid "From {} to {}"
+msgstr "De {} a {}"
+
 msgid "Fullwidth"
 msgstr "Ancho completo"
 
@@ -1674,6 +1677,9 @@ msgstr "Ocultar el panel al hacer clic fuera"
 msgid "High contrast (from Windows)"
 msgstr "Alto contraste (de Windows)"
 
+msgid "Highest: {}"
+msgstr "Máximo: {}"
+
 msgid "History is paused"
 msgstr "El historial está en pausa"
 
@@ -1805,12 +1811,6 @@ msgstr "Acciones de fragmentos"
 
 msgid "Item list"
 msgstr "Lista de fragmentos"
-
-msgid "Item pinned"
-msgstr "Fragmento fijado"
-
-msgid "Item unpinned"
-msgstr "Fragmento desfijado"
 
 msgid "Items"
 msgstr "Fragmentos"
@@ -2047,6 +2047,9 @@ msgstr "Bloquear antes"
 
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
 msgstr "Los registros se escriben cuando Snipdeck falla o cuando activas tú mismo el diagnóstico. No contienen el contenido de los fragmentos y no se envían a ningún sitio."
+
+msgid "Lowest: {}"
+msgstr "Mínimo: {}"
 
 msgid "Main list"
 msgstr "Lista principal"
@@ -5494,10 +5497,20 @@ msgid_plural "{} items had a title or source app longer than {} or {} characters
 msgstr[0] "{} fragmento tenía un título o una aplicación de origen de más de {} o {} caracteres, y se recortó."
 msgstr[1] "{} fragmentos tenían un título o una aplicación de origen de más de {} o {} caracteres, y se recortaron."
 
+msgid "{} item pinned"
+msgid_plural "{} items pinned"
+msgstr[0] "{} fragmento fijado"
+msgstr[1] "{} fragmentos fijados"
+
 msgid "{} item that is not text (a picture or file) was skipped."
 msgid_plural "{} items that are not text (pictures or files) were skipped."
 msgstr[0] "Se omitió {} fragmento que no es texto (una imagen o un archivo)."
 msgstr[1] "Se omitieron {} fragmentos que no son texto (imágenes o archivos)."
+
+msgid "{} item unpinned"
+msgid_plural "{} items unpinned"
+msgstr[0] "{} fragmento desfijado"
+msgstr[1] "{} fragmentos desfijados"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

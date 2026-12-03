@@ -592,8 +592,10 @@ export global ToastTexts {
     }
 
     // Confirmations of small actions.
-    pure public function pinned(on: bool) -> string {
-        return on ? @tr("Item pinned") : @tr("Item unpinned");
+    pure public function pinned(on: bool, count: int) -> string {
+        return on
+            ? @tr("{} item pinned" | "{} items pinned" % count, count)
+            : @tr("{} item unpinned" | "{} items unpinned" % count, count);
     }
     pure public function duplicated() -> string {
         return @tr("Duplicated");

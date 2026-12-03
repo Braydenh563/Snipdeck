@@ -467,7 +467,9 @@ where
             Theme::Dark => 2,
         }),
         ToastMessage::PanelOnTop(on) => t.invoke_panel_on_top(*on),
-        ToastMessage::Pinned(on) => t.invoke_pinned(*on),
+        ToastMessage::Pinned { on, count } => {
+            t.invoke_pinned(*on, i32::try_from(*count).unwrap_or(i32::MAX))
+        }
         ToastMessage::Duplicated => t.invoke_duplicated(),
         ToastMessage::ListAdded => t.invoke_list_added(),
         ToastMessage::ListSaved => t.invoke_list_saved(),

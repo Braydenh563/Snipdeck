@@ -2038,6 +2038,8 @@ ui_tests! {
         typed("9");
         typed("\n");
         assert_eq!(take(&log), ["width:284"], "Enter clamps what was typed to the minimum");
+        let spin = find(&ui, "Panel width", AccessibleRole::Spinbox);
+        assert_eq!(spin.accessible_description().as_deref(), Some("Lowest: 284"), "the field says why 9 became 284");
         press_key(&ui, Key::UpArrow);
         assert_eq!(take(&log), ["width:330"], "Up steps by ten");
     }
