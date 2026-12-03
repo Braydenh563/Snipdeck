@@ -819,6 +819,11 @@ where
             .and_then(|id| self.model.boards().iter().find(|b| b.id == id))
             .map(|b| b.name.as_str().to_owned())
             .unwrap_or_default();
+        let board_look = self
+            .model
+            .board()
+            .and_then(|id| self.model.boards().iter().find(|b| b.id == id))
+            .map_or((None, None), |b| (b.icon, b.accent));
         let mut rows = self.model.rows();
         let mut revealed = None;
         if let Some(id) = self.panel_revealed
@@ -837,7 +842,7 @@ where
         View {
             viewer: self.panel_viewer_view(),
             board_name,
-            board_look: self.model.board_look(),
+            board_look,
             current_tab: tabs.iter().position(|t| t.active).unwrap_or(0),
             tabs,
             pinned: self.model.pinned(),
