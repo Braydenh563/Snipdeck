@@ -11517,8 +11517,6 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/legacy_files.rs` | 3 |
 | `crates/snipdeck-app/tests/list_manage.rs` | 13 |
 | `crates/snipdeck-app/tests/main_controller.rs` | 146 |
-| `crates/snipdeck-app/tests/main_controller.rs` | 146 |
-| `crates/snipdeck-app/tests/main_controller.rs` | 146 |
 | `crates/snipdeck-app/tests/main_views.rs` | 15 |
 | `crates/snipdeck-app/tests/main_window.rs` | 63 |
 | `crates/snipdeck-app/tests/master_password.rs` | 93 |
