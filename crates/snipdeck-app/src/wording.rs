@@ -319,6 +319,7 @@ where
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
         ToastMessage::Saved { list } => t.invoke_saved(list.into()),
+        ToastMessage::SavedFromClipboard { list } => t.invoke_saved_from_clipboard(list.into()),
         ToastMessage::NoColourOnClipboard => t.invoke_no_colour_on_clipboard(),
         ToastMessage::AlreadySaved { list } => t.invoke_already_saved(list.into()),
         ToastMessage::NameNotExact { name, hex } => {
@@ -569,11 +570,16 @@ where
 
 /// The label of a toast's Edit button, in the language shown. `window` is any window of the UI.
 #[must_use]
-pub fn toast_edit_label<C>(window: &C) -> String
+pub fn toast_edit_label<C>(window: &C, toast: &crate::controller::ToastView) -> String
 where
     for<'a> ToastTexts<'a>: Global<'a, C>,
 {
-    ToastTexts::get(window).invoke_edit_button().into()
+    let t = ToastTexts::get(window);
+    if matches!(toast.message, ToastMessage::SavedFromClipboard { .. }) {
+        t.invoke_show_button().into()
+    } else {
+        t.invoke_edit_button().into()
+    }
 }
 
 /// Why an import could not be previewed, in words for the page, in the language selected for the

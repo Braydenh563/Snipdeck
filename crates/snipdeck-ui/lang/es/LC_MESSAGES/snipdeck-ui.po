@@ -3463,6 +3463,9 @@ msgstr "Guardados"
 msgid "Saved colours"
 msgstr "Colores guardados"
 
+msgid "Saved from clipboard to {}"
+msgstr "Guardado del portapapeles en {}"
+
 msgid "Saved to {}"
 msgstr "Guardado en {}"
 

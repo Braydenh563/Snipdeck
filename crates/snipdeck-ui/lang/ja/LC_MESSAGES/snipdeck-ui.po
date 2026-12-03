@@ -3451,6 +3451,9 @@ msgstr "保存済み"
 msgid "Saved colours"
 msgstr "保存した色"
 
+msgid "Saved from clipboard to {}"
+msgstr "クリップボードから {} に保存しました"
+
 msgid "Saved to {}"
 msgstr "{} に保存しました"
 

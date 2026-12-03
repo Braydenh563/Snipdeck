@@ -1857,3 +1857,24 @@ fn the_empty_decks_import_queues_the_same_effect_as_the_palettes_import() {
         assert_eq!(empty_state, palette);
     });
 }
+
+#[test]
+fn save_from_clipboard_toasts_with_show_and_show_selects_the_item() {
+    on_ui_thread(|| {
+        let r = rig_clipboard("saved from the clipboard");
+        r.ui.invoke_add_from_clipboard();
+        assert!(
+            r.ui.get_toast_text()
+                .starts_with("Saved from clipboard to "),
+            "{}",
+            r.ui.get_toast_text()
+        );
+        assert_eq!(r.ui.get_toast_edit_label(), "Show");
+        // Away from the new item's list, then a real click on Show brings it back.
+        r.open(MainSection::Pinned);
+        i_slint_backend_testing::mock_elapsed_time(TOAST_ENTER);
+        click(r.window(), &r.button("Show"));
+        let at = r.row("saved from the clipboard");
+        assert_eq!(r.ui.get_cursor(), at, "Show revealed and selected the item");
+    });
+}
