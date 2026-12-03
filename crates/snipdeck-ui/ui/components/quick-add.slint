@@ -161,6 +161,7 @@ export component QuickAdd inherits Rectangle {
                 single-line: false;
                 min-lines: 3;
                 max-lines: 6;
+                monospace: root.kind == 3;
                 placeholder: @tr("Add an item… (Enter to save, Shift+Enter for a new line)");
                 label: @tr("New item");
                 focus-request: root.open-request + root.local-n;

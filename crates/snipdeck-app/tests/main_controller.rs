@@ -3427,8 +3427,9 @@ fn undoing_a_save_that_made_the_list_takes_the_list_away_too() {
     ctl.services_mut().clipboard.copy_arrives = Some((0, "fresh words".into()));
     ctl.quick_capture_main();
     ctl.toast_action();
-    assert!(
-        ctl.store().lists(board).expect("lists").is_empty(),
+    assert_eq!(
+        ctl.store().lists(board).expect("lists").len(),
+        0,
         "undo took the list the save made away"
     );
 }
@@ -3438,8 +3439,9 @@ fn the_panels_capture_still_goes_to_the_panels_list() {
     let (mut ctl, board) = rig_on_an_empty_board();
     ctl.services_mut().clipboard.copy_arrives = Some((0, "panel words".into()));
     ctl.quick_capture();
-    assert!(
-        ctl.store().lists(board).expect("lists").is_empty(),
+    assert_eq!(
+        ctl.store().lists(board).expect("lists").len(),
+        0,
         "the hotkey does not follow the Main window's board"
     );
 }
