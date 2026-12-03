@@ -612,6 +612,12 @@ msgstr "Zuletzt verwendet leeren?"
 msgid "Clear a recorded hotkey"
 msgstr "Aufgenommenes Tastenkürzel löschen"
 
+msgid "Clear board"
+msgstr "Board leeren"
+
+msgid "Clear board {}"
+msgstr "Board {} leeren"
+
 msgid "Clear emoji and colours"
 msgstr "Emoji und Farben löschen"
 
@@ -650,6 +656,11 @@ msgstr "Suche leeren, dann schließen"
 
 msgid "Clear the shortcut for {}"
 msgstr "Tastenkürzel für {} entfernen"
+
+msgid "Cleared {} item from “{}”"
+msgid_plural "Cleared {} items from “{}”"
+msgstr[0] "{} Textbaustein aus „{}“ entfernt"
+msgstr[1] "{} Textbausteine aus „{}“ entfernt"
 
 msgid "Click"
 msgstr "Klick"
@@ -2078,11 +2089,17 @@ msgstr "Zur Vorlage machen"
 msgid "Make it fit your screen"
 msgstr "An deinen Bildschirm anpassen"
 
+msgid "Make start board"
+msgstr "Als Startboard festlegen"
+
 msgid "Make the Panel narrower"
 msgstr "Panel schmaler machen"
 
 msgid "Make the Panel wider"
 msgstr "Panel breiter machen"
+
+msgid "Make {} the start board"
+msgstr "{} als Startboard festlegen"
 
 msgid "Manage boards"
 msgstr "Boards verwalten"
@@ -3897,8 +3914,8 @@ msgstr "Stern"
 msgid "Start board"
 msgstr "Startboard"
 
-msgid "Start on {}"
-msgstr "Mit {} starten"
+msgid "Start board: {}"
+msgstr "Startboard: {}"
 
 msgid "Start stack"
 msgstr "Stapel starten"
@@ -4141,6 +4158,9 @@ msgstr "Der Zwischenablageverlauf enthält noch keinen Text. Kopiere etwas Text 
 msgid "The backups cannot be read: {}"
 msgstr "Die Sicherungen können nicht gelesen werden: {}"
 
+msgid "The board has no items"
+msgstr "Das Board enthält keine Textbausteine"
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "Die Zwischenablage vor dem letzten Kopieren (2 bis 25)"
 
@@ -4183,9 +4203,6 @@ msgstr "Der Schlüssel kann nicht geprüft werden: {}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "Der Schlüssel öffnet die verschlüsselten Textbausteine in früher gespeicherten Exporten. Wenn du ihn vergisst, lassen sich diese Textbausteine nie wieder öffnen."
 
-msgid "The last board cannot be deleted"
-msgstr "Das letzte Board kann nicht gelöscht werden"
-
 msgid "The last paste has not finished. Try again in a moment."
 msgstr "Das letzte Einfügen ist noch nicht fertig. Versuch es gleich noch einmal."
 
@@ -4206,6 +4223,9 @@ msgstr "Das neueste Backup stammt vom {}."
 
 msgid "The newest crash report is {}."
 msgstr "Der neueste Absturzbericht ist {}."
+
+msgid "The only board can't be deleted"
+msgstr "Das einzige Board kann nicht gelöscht werden"
 
 msgid "The panel"
 msgstr "Das Panel"
@@ -5477,9 +5497,6 @@ msgstr "{} wird nie geschlossen; schreibe {} für ein wörtliches {}"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} ist kein gültiges UTF-8, daher wurden nicht lesbare Zeichen ersetzt."
-
-msgid "{} is the start board"
-msgstr "{} ist das Startboard"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} ist in Espanso deaktiviert (der Name beginnt mit einem Unterstrich) und wurde übersprungen."

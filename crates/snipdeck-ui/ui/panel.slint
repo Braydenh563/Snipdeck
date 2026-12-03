@@ -220,6 +220,10 @@ export component PanelWindow inherits Window {
     // ---- State in -----------------------------------------------------------------------------
     in property <bool> dark: false;
     in property <string> board-name;
+    // The board's own icon in its colour, before the name (false for a plain board).
+    in property <bool> board-has-icon: false;
+    in property <image> board-icon;
+    in property <color> board-color: Theme.text-secondary;
     in property <[TabItem]> tabs;
     in property <[PinnedItem]> pinned;
     in property <[PanelRow]> rows;
@@ -1821,6 +1825,9 @@ export component PanelWindow inherits Window {
                             // The board's name elides, never below about six characters (the room follows the text size).
                             min-width: 69px * SystemLook.text-scale;
                             board-name: root.board-name;
+                            board-has-icon: root.board-has-icon;
+                            board-icon: root.board-icon;
+                            board-color: root.board-color;
                             list-name: root.switcher-list;
                             menu-open: root.board-menu-open;
                             a11y-label: root.switcher-list == "" ? @tr("Board: {}", root.board-name) : @tr("Board: {}, list: {}", root.board-name, root.switcher-list);

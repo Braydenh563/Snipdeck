@@ -235,3 +235,55 @@ fn a_board_name_another_board_has_is_refused_and_its_own_name_is_fine() {
     assert!(ctl.main_screen().editor.is_none());
     assert_eq!(ctl.store().board(work).unwrap().name.as_str(), "Work");
 }
+
+#[test]
+fn clearing_a_board_trashes_every_item_as_one_undo_step_and_keeps_board_and_lists() {
+    let mut ctl = seeded();
+    let before = total_items(&ctl);
+    let r = rows(&mut ctl);
+    let (work, personal) = (r[0].id, r[1].id);
+    let lists = ctl.store().lists(personal).unwrap().len();
+    assert!(r[1].items >= 1);
+    ctl.main_clear_board(personal);
+    assert_eq!(total_items(&ctl), before - r[1].items);
+    assert_eq!(ctl.store().boards().unwrap().len(), 2);
+    assert_eq!(ctl.store().lists(personal).unwrap().len(), lists);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::BoardCleared {
+            count: r[1].items,
+            name: "Personal".into()
+        }
+    );
+    assert_eq!(
+        rows(&mut ctl)[0].items,
+        r[0].items,
+        "other boards untouched"
+    );
+    ctl.main_undo();
+    assert_eq!(total_items(&ctl), before);
+    assert_eq!(ctl.store().lists(work).unwrap().len(), r[0].lists);
+}
+
+#[test]
+fn clearing_an_empty_board_does_nothing() {
+    let mut ctl = seeded();
+    let personal = rows(&mut ctl)[1].id;
+    ctl.main_clear_board(personal);
+    let before = total_items(&ctl);
+    let toast = ctl.main_screen().toast.clone();
+    ctl.main_clear_board(personal);
+    assert_eq!(total_items(&ctl), before);
+    assert_eq!(ctl.main_screen().toast, toast, "no second toast");
+}
+
+#[test]
+fn deleting_the_start_board_makes_the_other_one_the_start_board() {
+    let mut ctl = seeded();
+    let r = rows(&mut ctl);
+    assert!(r[0].start);
+    ctl.main_delete_board(r[0].id, BoardContents::Delete);
+    let rows = rows(&mut ctl);
+    assert_eq!(rows.len(), 1);
+    assert!(rows[0].start);
+}

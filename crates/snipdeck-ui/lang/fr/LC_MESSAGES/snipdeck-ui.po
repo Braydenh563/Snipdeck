@@ -612,6 +612,12 @@ msgstr "Vider Récents ?"
 msgid "Clear a recorded hotkey"
 msgstr "Effacer un raccourci enregistré"
 
+msgid "Clear board"
+msgstr "Vider le tableau"
+
+msgid "Clear board {}"
+msgstr "Vider le tableau {}"
+
 msgid "Clear emoji and colours"
 msgstr "Effacer les emoji et les couleurs"
 
@@ -650,6 +656,11 @@ msgstr "Effacer la recherche, puis fermer"
 
 msgid "Clear the shortcut for {}"
 msgstr "Effacer le raccourci de {}"
+
+msgid "Cleared {} item from “{}”"
+msgid_plural "Cleared {} items from “{}”"
+msgstr[0] "{} extrait retiré de « {} »"
+msgstr[1] "{} extraits retirés de « {} »"
 
 msgid "Click"
 msgstr "Clic"
@@ -2078,11 +2089,17 @@ msgstr "En faire un modèle"
 msgid "Make it fit your screen"
 msgstr "Adaptez-le à votre écran"
 
+msgid "Make start board"
+msgstr "Définir comme tableau de départ"
+
 msgid "Make the Panel narrower"
 msgstr "Rendre le panneau plus étroit"
 
 msgid "Make the Panel wider"
 msgstr "Élargir le panneau"
+
+msgid "Make {} the start board"
+msgstr "Faire de {} le tableau de départ"
 
 msgid "Manage boards"
 msgstr "Gérer les tableaux"
@@ -3897,8 +3914,8 @@ msgstr "Étoile"
 msgid "Start board"
 msgstr "Tableau de démarrage"
 
-msgid "Start on {}"
-msgstr "Démarrer sur {}"
+msgid "Start board: {}"
+msgstr "Tableau de départ : {}"
 
 msgid "Start stack"
 msgstr "Démarrer la pile"
@@ -4141,6 +4158,9 @@ msgstr "L’Historique du Presse-papiers ne contient encore aucun texte. Copiez 
 msgid "The backups cannot be read: {}"
 msgstr "Les sauvegardes ne peuvent pas être lues : {}"
 
+msgid "The board has no items"
+msgstr "Le tableau ne contient aucun extrait"
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "Le presse-papiers avant la dernière copie (2 à 25)"
 
@@ -4183,9 +4203,6 @@ msgstr "La clé ne peut pas être vérifiée : {}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "La clé ouvre les extraits chiffrés des exports enregistrés plus tôt. Si vous l’oubliez, ces extraits ne pourront plus jamais être ouverts."
 
-msgid "The last board cannot be deleted"
-msgstr "Le dernier tableau ne peut pas être supprimé"
-
 msgid "The last paste has not finished. Try again in a moment."
 msgstr "Le dernier collage n’est pas terminé. Réessayez dans un instant."
 
@@ -4206,6 +4223,9 @@ msgstr "La sauvegarde la plus récente date du {}."
 
 msgid "The newest crash report is {}."
 msgstr "Le rapport de plantage le plus récent est {}."
+
+msgid "The only board can't be deleted"
+msgstr "Le seul tableau ne peut pas être supprimé"
 
 msgid "The panel"
 msgstr "Le panneau"
@@ -5477,9 +5497,6 @@ msgstr "{} n’est jamais fermé ; écrivez {} pour un {} littéral"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} n’est pas en UTF-8 valide : les caractères illisibles ont été remplacés."
-
-msgid "{} is the start board"
-msgstr "{} est le tableau de démarrage"
 
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} est désactivé dans Espanso (son nom commence par un tiret bas) et a été ignoré."

@@ -31,7 +31,7 @@ export struct BoardEntry {
 export component BoardManager inherits Window {
     title: @tr("Manage boards");
     background: Theme.bg-app;
-    out property <length> min-window-width: max(420px, 2 * Space.s4 + 6 * Space.hit * SystemLook.text-scale);
+    out property <length> min-window-width: max(420px, 2 * Space.s4 + 7 * Space.hit * SystemLook.text-scale);
     out property <length> min-window-height: 2 * Space.s4 + 3 * Space.s3 + intro.preferred-height + 2 * root.row-h + close-row.preferred-height;
     min-width: root.min-window-width;
     min-height: root.min-window-height;
@@ -55,6 +55,8 @@ export component BoardManager inherits Window {
     // Move board `index` one place up (-1) or down (+1).
     callback move-requested(index: int, delta: int);
     callback start-requested(index: int);
+    // Move every item of board `index` to the Trash (one Undo step); the board and its lists stay.
+    callback clear-requested(index: int);
     // Delete board `index`; `target` is the row of the board its lists move to, or -1 to delete them with it.
     callback delete-requested(index: int, target: int);
     // Fill `choices` for the delete dialog of board `index` (the host answers by setting them before the dialog shows).
@@ -264,12 +266,16 @@ export component BoardManager inherits Window {
                             }
                             VerticalLayout {
                                 alignment: center;
+                                // The start board shows a filled home and is a checked toggle; the others offer to
+                                // become it. (It was a star, which read as "favourite".)
                                 IconButton {
-                                    icon: Icons.star;
-                                    tooltip: board.start ? @tr("{} is the start board", board.name) : @tr("Start on {}", board.name);
+                                    icon: board.start ? Icons.house-fill : Icons.house;
+                                    tooltip: board.start ? @tr("Start board") : @tr("Make start board");
+                                    a11y-name: board.start ? @tr("Start board: {}", board.name) : @tr("Make {} the start board", board.name);
                                     own-tooltip: true;
-                                    enabled: !board.start;
-                                    clicked => { root.start-requested(i); }
+                                    toggle: true;
+                                    active: board.start;
+                                    clicked => { if (!board.start) { root.start-requested(i); } }
                                 }
                             }
                             VerticalLayout {
@@ -304,8 +310,22 @@ export component BoardManager inherits Window {
                             VerticalLayout {
                                 alignment: center;
                                 IconButton {
+                                    icon: Icons.tray;
+                                    tooltip: @tr("Clear board");
+                                    a11y-name: @tr("Clear board {}", board.name);
+                                    a11y-description: board.items == 0 ? @tr("The board has no items") : "";
+                                    own-tooltip: true;
+                                    enabled: board.items > 0;
+                                    clicked => { root.clear-requested(i); }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                IconButton {
                                     icon: Icons.trash;
-                                    tooltip: root.boards.length < 2 ? @tr("The last board cannot be deleted") : @tr("Delete board {}", board.name);
+                                    tooltip: root.boards.length < 2 ? @tr("The only board can't be deleted") : @tr("Delete board {}", board.name);
+                                    a11y-name: @tr("Delete board {}", board.name);
+                                    a11y-description: root.boards.length < 2 ? @tr("The only board can't be deleted") : "";
                                     own-tooltip: true;
                                     enabled: root.boards.length > 1;
                                     clicked => { root.ask-delete(i); }

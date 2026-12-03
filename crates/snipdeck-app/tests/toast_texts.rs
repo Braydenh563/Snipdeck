@@ -175,10 +175,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::ListRestored { .. } => 144,
         ToastMessage::ListRestoredItems { .. } => 145,
         ToastMessage::SavedFromClipboard { .. } => 146,
+        ToastMessage::BoardCleared { .. } => 147,
     }
 }
 
-const VARIANTS: usize = 147;
+const VARIANTS: usize = 148;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -249,6 +250,10 @@ fn samples() -> Vec<ToastMessage> {
         M::ItemsTrashed { count: 3 },
         M::ListTrashed { name: s("Code") },
         M::BoardTrashed { name: s("Work") },
+        M::BoardCleared {
+            count: 12,
+            name: s("Work"),
+        },
         M::Restored { count: 2 },
         M::ItemsMoved {
             count: 2,
