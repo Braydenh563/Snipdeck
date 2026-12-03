@@ -152,8 +152,8 @@ fn opening_a_list_a_system_view_or_a_board_changes_the_rows() {
     let menu = ctl.main_screen().board_menu.expect("menu open");
     assert_eq!(
         menu.len(),
-        2 + 1 + 1 + 2,
-        "two boards, All boards, a divider, two actions"
+        2 + 1 + 1 + 3,
+        "two boards, All boards, a divider, three actions (manage, clear, new)"
     );
     assert_eq!(menu[2], BoardMenuEntry::AllBoards { current: false });
     ctl.main_board_menu_activate(1);
