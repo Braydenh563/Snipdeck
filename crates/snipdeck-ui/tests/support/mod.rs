@@ -51,7 +51,10 @@ pub fn on_ui_thread(f: impl FnOnce() + Send + 'static) {
             .map(String::as_str)
             .or_else(|| panic.downcast_ref::<&str>().copied())
         {
-            eprintln!("UI thread panic: {m}");
+            #[allow(clippy::print_stderr, reason = "test diagnostics: the failure message")]
+            {
+                eprintln!("UI thread panic: {m}");
+            }
         }
         std::panic::resume_unwind(panic);
     }
