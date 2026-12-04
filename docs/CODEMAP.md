@@ -2220,24 +2220,25 @@ wire | crates/snipdeck-app/src/editor_binding.rs:474
 show_trigger_notes | crates/snipdeck-app/src/editor_binding.rs:571
 show_preview | crates/snipdeck-app/src/editor_binding.rs:583
 browse | crates/snipdeck-app/src/editor_binding.rs:607
-wire_text_tools | crates/snipdeck-app/src/editor_binding.rs:635
-Backup | crates/snipdeck-app/src/editor_binding.rs:771
-current_parts | crates/snipdeck-app/src/editor_binding.rs:775
-apply_tool | crates/snipdeck-app/src/editor_binding.rs:788
-wire_placeholder_chips | crates/snipdeck-app/src/editor_binding.rs:805
-set_template_help | crates/snipdeck-app/src/editor_binding.rs:822
-bind_typing | crates/snipdeck-app/src/editor_binding.rs:842
-read_input | crates/snipdeck-app/src/editor_binding.rs:885
-whole_text | crates/snipdeck-app/src/editor_binding.rs:899
-show_part | crates/snipdeck-app/src/editor_binding.rs:921
-set_parts | crates/snipdeck-app/src/editor_binding.rs:935
-apply_state | crates/snipdeck-app/src/editor_binding.rs:949
-set_preview | crates/snipdeck-app/src/editor_binding.rs:980
-set_tags | crates/snipdeck-app/src/editor_binding.rs:1005
-fill | crates/snipdeck-app/src/editor_binding.rs:1019
-bring_to_front | crates/snipdeck-app/src/editor_binding.rs:1062
-tests | crates/snipdeck-app/src/editor_binding.rs:1070
-more_options_opened_by_a_refusal_counts_as_a_change_once | crates/snipdeck-app/src/editor_binding.rs:1074
+wire_find | crates/snipdeck-app/src/editor_binding.rs:634
+wire_text_tools | crates/snipdeck-app/src/editor_binding.rs:697
+Backup | crates/snipdeck-app/src/editor_binding.rs:776
+current_parts | crates/snipdeck-app/src/editor_binding.rs:780
+apply_tool | crates/snipdeck-app/src/editor_binding.rs:793
+wire_placeholder_chips | crates/snipdeck-app/src/editor_binding.rs:810
+set_template_help | crates/snipdeck-app/src/editor_binding.rs:827
+bind_typing | crates/snipdeck-app/src/editor_binding.rs:847
+read_input | crates/snipdeck-app/src/editor_binding.rs:890
+whole_text | crates/snipdeck-app/src/editor_binding.rs:904
+show_part | crates/snipdeck-app/src/editor_binding.rs:926
+set_parts | crates/snipdeck-app/src/editor_binding.rs:940
+apply_state | crates/snipdeck-app/src/editor_binding.rs:954
+set_preview | crates/snipdeck-app/src/editor_binding.rs:985
+set_tags | crates/snipdeck-app/src/editor_binding.rs:1010
+fill | crates/snipdeck-app/src/editor_binding.rs:1024
+bring_to_front | crates/snipdeck-app/src/editor_binding.rs:1067
+tests | crates/snipdeck-app/src/editor_binding.rs:1075
+more_options_opened_by_a_refusal_counts_as_a_change_once | crates/snipdeck-app/src/editor_binding.rs:1079
 
 ### crates/snipdeck-app/src/failure.rs
 
