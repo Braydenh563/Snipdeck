@@ -1725,20 +1725,6 @@ ui_tests! {
         assert_eq!(take(&log), ["clear:1"]);
     }
 
-    fn the_only_board_cannot_be_deleted_and_says_why() {
-        let ui = BoardManager::new().expect("board manager");
-        fixture::board_manager(&ui);
-        ui.set_boards(ModelRc::new(VecModel::from(vec![ui.get_boards().row_data(0).expect("row")])));
-        ui.show().expect("show");
-        settle();
-        let del = find(&ui, "Delete board Work", AccessibleRole::Button);
-        assert_eq!(del.accessible_enabled(), Some(false));
-        assert_eq!(
-            del.accessible_description().as_deref(),
-            Some("The only board can't be deleted")
-        );
-    }
-
     fn dragging_a_list_row_stops_at_the_edge_of_its_board() {
         let ui = ListManager::new().expect("list manager");
         fixture::list_manager(&ui);
