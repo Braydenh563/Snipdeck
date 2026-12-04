@@ -78,7 +78,7 @@ export component FormScroll inherits Rectangle {
     // The viewport's width: the surface less a right gutter (the overlay bar's idle strip and a step), so
     // nothing renders under the scrollbar. Hosts set `content-width: self.viewport-width`.
     out property <length> viewport-width: flick.width;
-    property <length> gutter: Space.scroll-gutter;
+    property <length> gutter: Space.s2 + Space.s1;
 
     // Puts the point `y` (relative to the top of the content) at the top of the visible area.
     public function scroll-to(y: length) {
