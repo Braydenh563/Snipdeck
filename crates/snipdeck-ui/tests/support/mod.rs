@@ -45,6 +45,14 @@ pub fn on_ui_thread(f: impl FnOnce() + Send + 'static) {
         .send(job)
         .expect("the UI thread is alive");
     if let Err(panic) = done_rx.recv().expect("the UI thread answers") {
+        // `resume_unwind` skips the panic hook, so the message would be lost: say it here.
+        if let Some(m) = panic
+            .downcast_ref::<String>()
+            .map(String::as_str)
+            .or_else(|| panic.downcast_ref::<&str>().copied())
+        {
+            eprintln!("UI thread panic: {m}");
+        }
         std::panic::resume_unwind(panic);
     }
 }
