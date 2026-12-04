@@ -10,6 +10,51 @@ import { Tab } from "components/tab.slint";
 import { EmptyState, EmptyStateKind } from "components/empty_state.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 
+// An arrow at an end of the group strip: scrolls the strip by about one visible width. A button of its own (one Tab
+// stop, Enter and Space), at least 24 px wide, over the chips it hides.
+component StripArrow inherits Rectangle {
+    in property <bool> right;
+    callback activated();
+    width: Space.hit-min;
+    background: Theme.bg-app;
+    accessible-role: button;
+    accessible-label: root.right ? @tr("Scroll right") : @tr("Scroll left");
+    accessible-action-default => { root.activated(); }
+    forward-focus: arrow-scope;
+    Rectangle {
+        width: 1px;
+        x: root.right ? 0px : parent.width - 1px;
+        background: Theme.border-subtle;
+    }
+    Rectangle {
+        background: arrow-touch.has-hover ? Theme.bg-hover : transparent;
+    }
+    Icon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        source: root.right ? Icons.caret-right : Icons.caret-left;
+        tint: Theme.text-secondary;
+    }
+    if arrow-scope.has-focus: Rectangle {
+        border-width: 2px;
+        border-color: Theme.focus-ring;
+        border-radius: Radius.md;
+    }
+    arrow-scope := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") {
+                root.activated();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    arrow-touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.activated(); }
+    }
+}
+
 // One symbol. `art` is its catalog number for `SymbolsView.art` (-1: no picture, draw `text`). `kind` is 0 emoji,
 // 1 kaomoji, 2 icon, 3 character. `flat` numbers the cells in reading order: it is the selection index. `stand-in` is
 // set for a character that is blank by nature (a space): the cell draws that short name in a box instead of `text`.
@@ -107,8 +152,10 @@ export component SymbolsView inherits Rectangle {
     // A kind with groups, no query: the strip of group buttons (icons for emoji, names for the rest).
     property <bool> strip-shown: root.kind != 0 && root.kind != 5 && root.query == "";
     property <bool> text-strip: root.kind != 1;
-    out property <int> columns: max(1, floor((root.width - 2 * Space.s2) / Space.cell));
-    out property <length> side-pad: (root.width - root.columns * Space.cell) / 2;
+    // A strip kept clear at the right for the overlay scrollbar, so it never sits over a cell or a "Show all" link.
+    out property <length> gutter: Space.scroll-gutter;
+    out property <int> columns: max(1, floor((root.width - 2 * Space.s2 - root.gutter) / Space.cell));
+    out property <length> side-pad: (root.width - root.gutter - root.columns * Space.cell) / 2;
     out property <length> scroll-y: grid.content-y;
     // Text typed while the focus was elsewhere in the Panel: appended to the search, which takes the focus.
     in property <string> typed;
@@ -411,6 +458,19 @@ export component SymbolsView inherits Rectangle {
                     }
                 }
             }
+            // Arrows at either end, only where there is more strip that way.
+            if strip.content-x < -0.5px: StripArrow {
+                x: 0px;
+                height: parent.height;
+                right: false;
+                activated => { strip.content-x = min(0px, strip.content-x + strip.width - Space.s6); }
+            }
+            if strip.content-x > strip.width - strip.content-width + 0.5px: StripArrow {
+                x: parent.width - self.width;
+                height: parent.height;
+                right: true;
+                activated => { strip.content-x = max(strip.width - strip.content-width, strip.content-x - strip.width + Space.s6); }
+            }
         }
 
         // ---- The grid ---------------------------------------------------------------------------------
@@ -476,7 +536,7 @@ export component SymbolsView inherits Rectangle {
                     if row.header != "": Rectangle {
                         Text {
                             x: Space.s2;
-                            width: parent.width - 2 * Space.s2 - link.preferred-width;
+                            width: parent.width - 2 * Space.s2 - root.gutter - link.preferred-width;
                             text: row.header;
                             font-family: Fonts.sans;
                             font-size: Type.xs;
@@ -489,7 +549,7 @@ export component SymbolsView inherits Rectangle {
                         // The link's target is the header row's height and `s2` wider each side of its text (blind
                         // test 1, L12: the text box alone was 43x15).
                         link-target := Rectangle {
-                            x: parent.width - self.width;
+                            x: parent.width - root.gutter - self.width;
                             width: link.preferred-width + 2 * Space.s2;
                             height: max(parent.height, Space.s6);
                             y: (parent.height - self.height) / 2;
@@ -528,7 +588,7 @@ export component SymbolsView inherits Rectangle {
                         for cell in row.cells: cbox := Rectangle {
                             property <bool> chosen: cell.flat == root.selected;
                             property <image> picture: cell.art >= 0 ? root.art(cell.art) : @image-url("../icons/x.svg");
-                            width: row.chips ? (cell.wide || row.cells.length == 1 ? parent.width - 2 * Space.s2 : (parent.width - 2 * Space.s2 - Space.s1) / 2) : Space.cell;
+                            width: row.chips ? (cell.wide || row.cells.length == 1 ? parent.width - 2 * Space.s2 - root.gutter : (parent.width - 2 * Space.s2 - root.gutter - Space.s1) / 2) : Space.cell;
                             height: row.chips ? row.h - Space.s1 : Space.cell;
                             border-radius: Radius.md;
                             background: self.chosen ? Theme.bg-selected : ctouch.has-hover ? Theme.bg-hover : transparent;

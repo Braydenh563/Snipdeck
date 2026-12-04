@@ -1674,6 +1674,9 @@ msgstr "パネルを隠す"
 msgid "Hide Panel ({})"
 msgstr "パネルを隠す ({})"
 
+msgid "Hide detail pane (Ctrl+Shift+B)"
+msgstr "詳細ペインを隠す（Ctrl+Shift+B）"
+
 msgid "Hide password"
 msgstr "パスワードを隠す"
 
@@ -3331,6 +3334,9 @@ msgstr "サイズと位置をリセット"
 msgid "Reset {}"
 msgstr "{}をリセット"
 
+msgid "Resize detail pane"
+msgstr "詳細ペインのサイズを変更"
+
 msgid "Resize panel"
 msgstr "パネルのサイズ変更"
 
@@ -3708,6 +3714,9 @@ msgstr "「記号」タブを表示"
 msgid "Show all"
 msgstr "すべて表示"
 
+msgid "Show detail pane (Ctrl+Shift+B)"
+msgstr "詳細ペインを表示（Ctrl+Shift+B）"
+
 msgid "Show less"
 msgstr "表示を減らす"
 
@@ -3716,6 +3725,9 @@ msgstr "サイドバーの表示/非表示"
 
 msgid "Show or hide the Panel"
 msgstr "パネルの表示／非表示"
+
+msgid "Show or hide the detail pane"
+msgstr "詳細ペインの表示と非表示"
 
 msgid "Show or hide the panel"
 msgstr "パネルを表示または非表示"

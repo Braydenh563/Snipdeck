@@ -1676,6 +1676,9 @@ msgstr "Ocultar panel"
 msgid "Hide Panel ({})"
 msgstr "Ocultar panel ({})"
 
+msgid "Hide detail pane (Ctrl+Shift+B)"
+msgstr "Ocultar el panel de detalles (Ctrl+Shift+B)"
+
 msgid "Hide password"
 msgstr "Ocultar contraseña"
 
@@ -3340,6 +3343,9 @@ msgstr "Restablecer tamaño y posición"
 msgid "Reset {}"
 msgstr "Restablecer {}"
 
+msgid "Resize detail pane"
+msgstr "Cambiar el tamaño del panel de detalles"
+
 msgid "Resize panel"
 msgstr "Cambiar el tamaño del panel"
 
@@ -3722,6 +3728,9 @@ msgstr "Mostrar la pestaña Símbolos"
 msgid "Show all"
 msgstr "Mostrar todo"
 
+msgid "Show detail pane (Ctrl+Shift+B)"
+msgstr "Mostrar el panel de detalles (Ctrl+Shift+B)"
+
 msgid "Show less"
 msgstr "Mostrar menos"
 
@@ -3730,6 +3739,9 @@ msgstr "Mostrar u ocultar la barra lateral"
 
 msgid "Show or hide the Panel"
 msgstr "Muestra u oculta el panel"
+
+msgid "Show or hide the detail pane"
+msgstr "Mostrar u ocultar el panel de detalles"
 
 msgid "Show or hide the panel"
 msgstr "Mostrar u ocultar el panel"
@@ -4225,7 +4237,7 @@ msgid "The newest crash report is {}."
 msgstr "El informe de fallos más reciente es {}."
 
 msgid "The only board can't be deleted"
-msgstr "El único tablero no se puede eliminar"
+msgstr "No se puede eliminar el único tablero"
 
 msgid "The panel"
 msgstr "El panel"

@@ -1676,6 +1676,9 @@ msgstr "Panel ausblenden"
 msgid "Hide Panel ({})"
 msgstr "Panel ausblenden ({})"
 
+msgid "Hide detail pane (Ctrl+Shift+B)"
+msgstr "Detailbereich ausblenden (Ctrl+Shift+B)"
+
 msgid "Hide password"
 msgstr "Passwort verbergen"
 
@@ -3340,6 +3343,9 @@ msgstr "Größe und Position zurücksetzen"
 msgid "Reset {}"
 msgstr "{} zurücksetzen"
 
+msgid "Resize detail pane"
+msgstr "Größe des Detailbereichs ändern"
+
 msgid "Resize panel"
 msgstr "Fenstergröße ändern"
 
@@ -3722,6 +3728,9 @@ msgstr "Tab „Symbole“ anzeigen"
 msgid "Show all"
 msgstr "Alle anzeigen"
 
+msgid "Show detail pane (Ctrl+Shift+B)"
+msgstr "Detailbereich einblenden (Ctrl+Shift+B)"
+
 msgid "Show less"
 msgstr "Weniger anzeigen"
 
@@ -3730,6 +3739,9 @@ msgstr "Seitenleiste ein- oder ausblenden"
 
 msgid "Show or hide the Panel"
 msgstr "Panel anzeigen oder ausblenden"
+
+msgid "Show or hide the detail pane"
+msgstr "Detailbereich ein- oder ausblenden"
 
 msgid "Show or hide the panel"
 msgstr "Panel anzeigen oder ausblenden"

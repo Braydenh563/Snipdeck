@@ -1674,6 +1674,9 @@ msgstr "隐藏面板"
 msgid "Hide Panel ({})"
 msgstr "隐藏面板 ({})"
 
+msgid "Hide detail pane (Ctrl+Shift+B)"
+msgstr "隐藏详情窗格（Ctrl+Shift+B）"
+
 msgid "Hide password"
 msgstr "隐藏密码"
 
@@ -3331,6 +3334,9 @@ msgstr "重置大小和位置"
 msgid "Reset {}"
 msgstr "重置{}"
 
+msgid "Resize detail pane"
+msgstr "调整详情窗格大小"
+
 msgid "Resize panel"
 msgstr "调整面板大小"
 
@@ -3708,6 +3714,9 @@ msgstr "显示“符号”标签页"
 msgid "Show all"
 msgstr "显示全部"
 
+msgid "Show detail pane (Ctrl+Shift+B)"
+msgstr "显示详情窗格（Ctrl+Shift+B）"
+
 msgid "Show less"
 msgstr "收起"
 
@@ -3716,6 +3725,9 @@ msgstr "显示或隐藏侧边栏"
 
 msgid "Show or hide the Panel"
 msgstr "显示或隐藏面板"
+
+msgid "Show or hide the detail pane"
+msgstr "显示或隐藏详情窗格"
 
 msgid "Show or hide the panel"
 msgstr "显示或隐藏面板"

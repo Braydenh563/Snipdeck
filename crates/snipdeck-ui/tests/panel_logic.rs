@@ -2791,6 +2791,21 @@ ui_tests! {
         assert_eq!(ui.get_query(), "q");
     }
 
+    fn the_search_button_toggles_the_search_and_says_so() {
+        let (ui, _log) = start();
+        let button = || find(&ui, "Search (Ctrl+F)", AccessibleRole::Button);
+        assert_eq!(button().accessible_checked(), Some(false), "closed: not pressed");
+        button().invoke_accessible_default_action();
+        settle();
+        let _ = find(&ui, "Close search", AccessibleRole::Button);
+        assert_eq!(button().accessible_checked(), Some(true), "open: pressed");
+        button().invoke_accessible_default_action();
+        settle();
+        assert!(missing(&ui, "Close search", AccessibleRole::Button), "a second click closes it");
+        assert_eq!(button().accessible_checked(), Some(false));
+        assert_eq!(ui.get_query(), "");
+    }
+
     fn hit_targets_at_least_24() {
         // Every clickable the accessibility tree names, in each state the goldens show (spec 6: hit targets).
         let walk = |ui: &PanelWindow, state: &str, row_min: f32| -> usize {

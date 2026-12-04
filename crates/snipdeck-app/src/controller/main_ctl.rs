@@ -240,6 +240,8 @@ pub struct MainScreen {
     pub reorder_offer: bool,
     /// The sidebar's width in logical pixels at 100 % text size (a setting; 200 to 320).
     pub sidebar_width: u32,
+    /// The Detail pane's width in logical pixels at 100 % text size (a setting; 240 to 560).
+    pub detail_width: u32,
     /// The sidebar is folded to its rail by the user (a setting).
     pub sidebar_collapsed: bool,
     /// The rows.
@@ -383,6 +385,7 @@ where
             view_mode: self.main.view_mode(),
             theme: self.settings.theme,
             sidebar_width: self.settings.main_sidebar_width,
+            detail_width: self.settings.main_detail_width,
             sidebar_collapsed: self.settings.main_sidebar_collapsed,
             label_chips: self.main.label_chips(),
             label_filter: self.main.label_filter(),

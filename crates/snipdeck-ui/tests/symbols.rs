@@ -300,7 +300,7 @@ fn a_full_grid_loads_only_the_pictures_on_screen() {
 
 #[test]
 fn the_column_count_follows_the_width() {
-    for (width, want) in [(260, 6), (280, 6), (320, 7), (360, 8), (420, 10)] {
+    for (width, want) in [(260, 5), (280, 6), (320, 7), (360, 8), (420, 9)] {
         let s = open(width, false, 1, emoji_rows);
         let _ = render(&s);
         assert_eq!(*s.columns.borrow(), want, "columns at {width}");
@@ -476,7 +476,11 @@ fn a_cell_is_40_by_40() {
         (80, 40),
         "box from ({x0}, {y0})"
     );
-    assert_eq!(x0, (320 - 7 * 40) / 2, "the grid is centred in the width");
+    assert_eq!(
+        x0,
+        (320 - 18 - 7 * 40) / 2,
+        "the grid is centred in the width left of the 18 px scrollbar gutter (the hovered well and a step)"
+    );
 }
 
 /// What the Panel does on Down in the search field: bump the hook that gives the grid the keyboard.
@@ -812,6 +816,61 @@ fn the_show_all_link_is_at_least_a_24px_target() {
     }
 }
 
+/// The overlay scrollbar's widest well is 14 px at the right edge: neither a "Show all" link nor the last cell of a
+/// row may reach under it.
+#[test]
+fn the_show_all_link_and_the_last_cell_stay_left_of_the_scrollbar_well() {
+    let width = 320.0_f32;
+    let well = 14.0_f32;
+    let s = open(320, false, 1, |cols| {
+        let mut rows = vec![{
+            let mut r = header("EMOJI", 0.0, "Show all");
+            r.link_kind = 1;
+            r
+        }];
+        rows.extend(emoji_rows(cols));
+        rows
+    });
+    let f = render(&s);
+    let links = ElementQuery::from_root(&s.h.component)
+        .match_descendants()
+        .match_predicate(|e| e.accessible_label().is_some_and(|l| l == "Show all"))
+        .find_all();
+    assert_ne!(links.len(), 0, "a Show all link");
+    for l in &links {
+        let right = l.absolute_position().x + l.size().width;
+        assert!(right <= width - well + 0.5, "Show all ends at {right}");
+    }
+    // Every 40 x 40 cell of the grid ends before the well too.
+    let cells: Vec<_> = ElementQuery::from_root(&s.h.component)
+        .match_descendants()
+        .find_all()
+        .into_iter()
+        .filter(|e| {
+            let z = e.size();
+            (z.width - 40.0).abs() < 0.5
+                && (z.height - 40.0).abs() < 0.5
+                && e.accessible_label().is_some()
+                && e.absolute_position().y > 100.0
+        })
+        .collect();
+    assert!(cells.len() >= 7, "{} cells", cells.len());
+    let right = cells
+        .iter()
+        .map(|c| c.absolute_position().x + 40.0)
+        .fold(0.0_f32, f32::max);
+    assert!(
+        right <= width - well + 0.5,
+        "last cell ends at {right}: {:?}",
+        cells
+            .iter()
+            .map(|c| (c.accessible_label(), c.absolute_position()))
+            .filter(|(_, p)| p.x + 40.0 > 300.0)
+            .collect::<Vec<_>>()
+    );
+    let _ = f;
+}
+
 /// Blind test 1, M11: at text size 225 % in a 260px Panel the kind tabs were squeezed to "E…", "Kao…", "Ic…". Each
 /// tab keeps its whole name (the width it has in a wide Panel); the row scrolls instead.
 #[test]
@@ -1038,4 +1097,78 @@ fn the_styles_tab_names_its_rows_and_enter_uses_them() {
     assert_eq!(s.moves.borrow().last().copied(), Some(3));
     key(&s, &char::from(slint::platform::Key::Return).to_string());
     assert_eq!(s.used.borrow().last().copied(), Some((2, false)));
+}
+
+/// The group strip scrolls by buttons too (it could only be dragged): an arrow at each end, shown only when there is
+/// more strip that way, named, at least 24 px, and a press moves the strip by about its visible width.
+#[test]
+fn the_group_strip_has_arrows_that_scroll_it() {
+    let names = [
+        "ARROWS",
+        "MATHEMATICS",
+        "CURRENCY",
+        "PUNCTUATION",
+        "GEOMETRIC",
+        "DINGBATS",
+        "BRACKETS",
+        "LETTERLIKE",
+    ];
+    let s = open(320, false, 4, move |cols| {
+        let mut rows = char_rows(cols);
+        for (g, name) in (1..).zip(&names[1..]) {
+            let mut h = header(name, 0.0, "");
+            h.group = g;
+            rows.push(h);
+        }
+        rows
+    });
+    let _ = render(&s);
+    let button = |label: &'static str| {
+        ElementQuery::from_root(&s.h.component)
+            .match_accessible_role(i_slint_backend_testing::AccessibleRole::Button)
+            .match_predicate(move |e| e.accessible_label().is_some_and(|l| l == label))
+            .find_all()
+            .into_iter()
+            .next()
+    };
+    let chip_x = || {
+        button("PUNCTUATION")
+            .expect("a group button in view before and after one press")
+            .absolute_position()
+            .x
+    };
+    assert!(
+        button("Scroll left").is_none(),
+        "at the start: no left arrow"
+    );
+    let right = button("Scroll right").expect("more to the right: a right arrow");
+    let size = right.size();
+    assert!(size.width >= 24.0 && size.height >= 24.0, "{size:?}");
+    let before = chip_x();
+    right.invoke_accessible_default_action();
+    let _ = render(&s);
+    let moved = before - chip_x();
+    assert!(
+        (200.0..=320.0).contains(&moved),
+        "one press scrolls about a strip width, not {moved}"
+    );
+    assert!(button("Scroll left").is_some(), "scrolled: a left arrow");
+    for _ in 0..6 {
+        if let Some(b) = button("Scroll right") {
+            b.invoke_accessible_default_action();
+            let _ = render(&s);
+        }
+    }
+    assert!(
+        button("Scroll right").is_none(),
+        "at the end: no right arrow"
+    );
+    button("Scroll left")
+        .expect("left arrow")
+        .invoke_accessible_default_action();
+    let _ = render(&s);
+    assert!(
+        button("Scroll right").is_some(),
+        "scrolled back: right again"
+    );
 }

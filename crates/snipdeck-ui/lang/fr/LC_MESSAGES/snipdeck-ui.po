@@ -1676,6 +1676,9 @@ msgstr "Masquer le panneau"
 msgid "Hide Panel ({})"
 msgstr "Masquer le panneau ({})"
 
+msgid "Hide detail pane (Ctrl+Shift+B)"
+msgstr "Masquer le volet de détails (Ctrl+Shift+B)"
+
 msgid "Hide password"
 msgstr "Masquer le mot de passe"
 
@@ -3340,6 +3343,9 @@ msgstr "Réinitialiser la taille et la position"
 msgid "Reset {}"
 msgstr "Réinitialiser {}"
 
+msgid "Resize detail pane"
+msgstr "Redimensionner le volet de détails"
+
 msgid "Resize panel"
 msgstr "Redimensionner le panneau"
 
@@ -3722,6 +3728,9 @@ msgstr "Afficher l’onglet Symboles"
 msgid "Show all"
 msgstr "Tout afficher"
 
+msgid "Show detail pane (Ctrl+Shift+B)"
+msgstr "Afficher le volet de détails (Ctrl+Shift+B)"
+
 msgid "Show less"
 msgstr "Afficher moins"
 
@@ -3730,6 +3739,9 @@ msgstr "Afficher ou masquer la barre latérale"
 
 msgid "Show or hide the Panel"
 msgstr "Afficher ou masquer le panneau"
+
+msgid "Show or hide the detail pane"
+msgstr "Afficher ou masquer le volet de détails"
 
 msgid "Show or hide the panel"
 msgstr "Afficher ou masquer le panneau"

@@ -88,6 +88,9 @@ export global Space {
     out property <length> s12: 48px;
     // Minimum hit target (WCAG 2.2 target size); the default is 28.
     out property <length> hit-min: 24px;
+    // The right gutter of a scroll area with right-aligned content: the overlay scrollbar's hovered well (a 6px thumb and
+    // a margin of `s1` each side) and a step, so nothing sits under it even while it is hovered.
+    out property <length> scroll-gutter: 6px + 3 * root.s1;
     out property <length> hit: 28px;
     // The Symbols grid: one emoji or icon cell.
     out property <length> cell: 40px;

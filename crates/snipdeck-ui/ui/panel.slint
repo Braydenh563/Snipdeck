@@ -1841,8 +1841,17 @@ export component PanelWindow inherits Window {
                             side-override: Space.s8 * root.chrome-k;
                             glyph-scale: root.glyph-k;
                             tooltip: @tr("Search (Ctrl+F)");
+                            // A toggle: a second click closes the open search, as Close and Esc do.
+                            active: root.search-block;
+                            toggle: true;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.open-search(); }
+                            clicked => {
+                                if (root.search-block) {
+                                    root.clear-query();
+                                } else {
+                                    root.open-search();
+                                }
+                            }
                             changed has-hover => { root.tip-set(self.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover || self.has-focus); }
                             changed has-focus => { root.tip-set(self.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover || self.has-focus); }
                         }

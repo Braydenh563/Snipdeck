@@ -1098,6 +1098,8 @@ where
             .set_main_sidebar_width(u32::try_from(w).unwrap_or(0)));
         wire!(on_sidebar_collapsed_changed, |ctl, c| ctl
             .set_main_sidebar_collapsed(c));
+        wire!(on_detail_width_changed, |ctl, w| ctl
+            .set_main_detail_width(u32::try_from(w).unwrap_or(0)));
         wire!(on_detail_open_changed, |ctl, o| ctl.set_main_detail_open(o));
         {
             // Rows on screen that want a thumbnail: a few are decoded per tick, then the window draws.
@@ -2097,6 +2099,9 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     // The window runs ahead of the setting while the splitter is dragged: only a change of the setting is pushed.
     if differs(&|p| p.sidebar_width == screen.sidebar_width) {
         window.set_sidebar_width(i32::try_from(screen.sidebar_width).unwrap_or(232));
+    }
+    if differs(&|p| p.detail_width == screen.detail_width) {
+        window.set_detail_width(i32::try_from(screen.detail_width).unwrap_or(360));
     }
     if window.get_detail_open() != screen.detail_open {
         window.set_detail_open(screen.detail_open);
