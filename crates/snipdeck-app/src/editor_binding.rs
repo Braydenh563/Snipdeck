@@ -630,9 +630,8 @@ where
     }
 }
 
-/// The text tools work on the whole text: every part of a long one (SPEC 5.4). They change the window (the controller
-/// sees it at the next save, as it sees typing); the counts and the line numbers are answers for its bindings.
-fn wire_text_tools(w: &ui::ItemEditor) {
+/// The find bar's answers (counts, position, validity) and the step to the next or previous match.
+fn wire_find(w: &ui::ItemEditor) {
     let cache = Rc::new(RefCell::new(long_text::CountCache::default()));
     let weak = w.as_weak();
     w.on_match_count(move |text, find, flags, part, rev| {
@@ -672,6 +671,31 @@ fn wire_text_tools(w: &ui::ItemEditor) {
             index(from),
         ))
     });
+    let weak = w.as_weak();
+    w.on_find_step(move |find, flags, forward, from, to| {
+        let Some(w) = weak.upgrade() else {
+            return;
+        };
+        let (parts, at) = current_parts(&w);
+        let sel = index(from)..index(to);
+        let hit = long_text::step(
+            &long_text::View::of(&parts, at),
+            find.as_str(),
+            text_tools::FindOpts::from_bits(flags),
+            sel,
+            forward,
+        );
+        if let Some((part, range)) = hit {
+            set_parts(&w, &parts, part);
+            w.invoke_place_selection(to_i32(range.start), to_i32(range.end));
+        }
+    });
+}
+
+/// The text tools work on the whole text: every part of a long one (SPEC 5.4). They change the window (the controller
+/// sees it at the next save, as it sees typing); the counts and the line numbers are answers for its bindings.
+fn wire_text_tools(w: &ui::ItemEditor) {
+    wire_find(w);
     w.on_numbered(|text, first| {
         text_tools::line_numbers_from(text.as_str(), usize::try_from(first).unwrap_or(1)).into()
     });
@@ -744,25 +768,6 @@ fn wire_text_tools(w: &ui::ItemEditor) {
     w.on_undo_requested(move || {
         if let (Some(w), Some((parts, at))) = (weak.upgrade(), backup.borrow_mut().take()) {
             set_parts(&w, &parts, at);
-        }
-    });
-    let weak = w.as_weak();
-    w.on_find_step(move |find, flags, forward, from, to| {
-        let Some(w) = weak.upgrade() else {
-            return;
-        };
-        let (parts, at) = current_parts(&w);
-        let sel = index(from)..index(to);
-        let hit = long_text::step(
-            &long_text::View::of(&parts, at),
-            find.as_str(),
-            text_tools::FindOpts::from_bits(flags),
-            sel,
-            forward,
-        );
-        if let Some((part, range)) = hit {
-            set_parts(&w, &parts, part);
-            w.invoke_place_selection(to_i32(range.start), to_i32(range.end));
         }
     });
 }
