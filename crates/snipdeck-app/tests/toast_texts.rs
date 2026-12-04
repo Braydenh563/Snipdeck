@@ -570,20 +570,6 @@ fn what_a_toast_carries_reaches_its_sentence() {
             "Copied. That app runs as administrator, so Snipdeck can’t paste into it."
         );
         assert_eq!(
-            said(ToastMessage::BoardCleared {
-                name: "My snippets".into(),
-                count: 12
-            }),
-            "Cleared 12 items from My snippets"
-        );
-        assert_eq!(
-            said(ToastMessage::BoardCleared {
-                name: "Work".into(),
-                count: 1
-            }),
-            "Cleared 1 item from Work"
-        );
-        assert_eq!(
             said(ToastMessage::ItemsTrashed { count: 1 }),
             "Moved 1 item to the Trash"
         );

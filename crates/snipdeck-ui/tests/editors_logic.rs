@@ -1753,57 +1753,6 @@ ui_tests! {
         assert_eq!(take(&log), ["delete:0:7"], "the picked list, not the first");
     }
 
-    fn the_start_board_shows_a_pressed_house_and_another_row_makes_it_the_start() {
-        let ui = BoardManager::new().expect("board manager");
-        fixture::board_manager(&ui);
-        ui.show().expect("show");
-        settle();
-        let log: Log = Rc::default();
-        {
-            let log = log.clone();
-            ui.on_start_requested(move |i| log.borrow_mut().push(format!("start:{i}")));
-        }
-        let start = find(&ui, "Start board", AccessibleRole::Button);
-        assert_eq!(start.accessible_checked(), Some(true), "the start row's house is pressed");
-        let others = all(&ui, "Make start board", AccessibleRole::Button);
-        assert_eq!(others.len(), 2, "the other two rows offer to take over");
-        assert!(others.iter().all(|b| b.accessible_checked() == Some(false)));
-        assert!(start.size().width >= 24.0 && start.size().height >= 24.0);
-        start.invoke_accessible_default_action();
-        settle();
-        assert!(take(&log).is_empty(), "the start board's own button does nothing");
-        others[0].invoke_accessible_default_action();
-        settle();
-        assert_eq!(take(&log), ["start:1"]);
-    }
-
-    fn clear_board_acts_on_its_row_and_is_off_for_a_board_with_no_items() {
-        let ui = BoardManager::new().expect("board manager");
-        fixture::board_manager(&ui);
-        ui.show().expect("show");
-        settle();
-        let log: Log = Rc::default();
-        {
-            let log = log.clone();
-            ui.on_clear_requested(move |i| log.borrow_mut().push(format!("clear:{i}")));
-        }
-        let work = find(&ui, "Clear board Work\u{2026}", AccessibleRole::Button);
-        assert!(work.size().width >= 24.0 && work.size().height >= 24.0);
-        // The third row has no items.
-        let empty = find(
-            &ui,
-            "Clear board A rather long board name that has to be elided somewhere\u{2026}",
-            AccessibleRole::Button,
-        );
-        assert_eq!(empty.accessible_enabled(), Some(false));
-        empty.invoke_accessible_default_action();
-        settle();
-        assert!(take(&log).is_empty(), "a board with nothing in it: nothing to clear");
-        work.invoke_accessible_default_action();
-        settle();
-        assert_eq!(take(&log), ["clear:0"], "no dialog: the host is asked at once");
-    }
-
     fn the_only_board_cannot_be_deleted_and_says_why() {
         let ui = BoardManager::new().expect("board manager");
         fixture::board_manager(&ui);

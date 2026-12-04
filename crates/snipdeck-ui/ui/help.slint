@@ -162,6 +162,7 @@ export component HelpWindow inherits Window {
             }
 
             if root.tab == 0: FormScroll {
+                gutter: Space.scroll-gutter;
                 content-height: shoot.preferred-height;
                 content-width: self.viewport-width;
 
@@ -309,6 +310,7 @@ export component HelpWindow inherits Window {
             }
 
             if root.tab == 2: FormScroll {
+                gutter: Space.scroll-gutter;
                 content-height: sheet.preferred-height;
                 content-width: self.viewport-width;
 
@@ -331,6 +333,7 @@ export component HelpWindow inherits Window {
             }
 
             if root.tab == 3: tips-scroll := FormScroll {
+                gutter: Space.scroll-gutter;
                 content-height: tips-list.preferred-height;
                 content-width: self.viewport-width;
 
@@ -425,6 +428,7 @@ export component HelpWindow inherits Window {
             }
 
             if root.tab == 1: FormScroll {
+                gutter: Space.scroll-gutter;
                 content-height: about.preferred-height;
                 content-width: self.viewport-width;
 
