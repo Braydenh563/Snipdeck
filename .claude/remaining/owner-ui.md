@@ -40,3 +40,8 @@
 - snipdeck-ui lib build is OOM-killed here (~13.9 GB cgroup), also with CARGO_INCREMENTAL=0, codegen-units=256, test debug 0. Needs a fresh session.
 - Owner OK so far: symbols, item-editor, board-manager crops only.
 - Queue after: 13 audit, 7 follow-up, 6 follow-ups, 8. Items 9/11/12 moved to the startup session.
+
+## Update 5 — item 8 (find bar), branch claude/find-bar
+- Done: core FindOpts/regex find+replace, app plumbing, Slint compact bar, tests in editors_logic.rs, i18n (9 strings x 6).
+- Next: CI run on the PR, bless goldens from the screenshot-diff artifact; then items 6/7 follow-ups (sidebar collapse, Text tools gap) and item 13 scrollbar-gutter audit as separate commits.
+- Blocked: snipdeck-ui can't build/test locally (OOM); UI tests are unverified until CI.

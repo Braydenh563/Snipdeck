@@ -698,6 +698,9 @@ msgstr "Tiempo para vaciar el portapapeles"
 msgid "Close"
 msgstr "Cerrar"
 
+msgid "Close find and replace"
+msgstr "Cerrar buscar y reemplazar"
+
 msgid "Close panel"
 msgstr "Cerrar panel"
 
@@ -1472,6 +1475,9 @@ msgstr "Filtrar los fragmentos"
 msgid "Find"
 msgstr "Buscar"
 
+msgid "Find and replace"
+msgstr "Buscar y reemplazar"
+
 msgid "Find and replace, change the text, font, line numbers"
 msgstr "Buscar y reemplazar, cambiar el texto, fuente, números de línea"
 
@@ -1806,6 +1812,9 @@ msgstr "Insertar {}"
 
 msgid "Install these triggers"
 msgstr "Instalar estos activadores"
+
+msgid "Invalid pattern"
+msgstr "Patrón no válido"
 
 msgid "It holds {n} item."
 msgid_plural "It holds {n} items."
@@ -3262,6 +3271,9 @@ msgstr "Rehacer {} (Ctrl+Y)"
 msgid "Reduce motion"
 msgstr "Reducir animaciones"
 
+msgid "Regular expression"
+msgstr "Expresión regular"
+
 msgid "Release to dock"
 msgstr "Suelta para acoplar"
 
@@ -3319,11 +3331,17 @@ msgstr "Renombrar la etiqueta {}"
 msgid "Repeat the new password"
 msgstr "Repite la nueva contraseña"
 
+msgid "Replace"
+msgstr "Reemplazar"
+
 msgid "Replace a typed trigger with its item (Windows only)"
 msgstr "Sustituir un activador escrito por su fragmento (solo Windows)"
 
 msgid "Replace all"
 msgstr "Reemplazar todo"
+
+msgid "Replace this match"
+msgstr "Reemplazar esta coincidencia"
 
 msgid "Replace with"
 msgstr "Reemplazar con"
@@ -3721,6 +3739,9 @@ msgstr "Mostrar panel"
 
 msgid "Show Panel ({})"
 msgstr "Mostrar panel ({})"
+
+msgid "Show Replace"
+msgstr "Mostrar Reemplazar"
 
 msgid "Show Symbols tab"
 msgstr "Mostrar la pestaña Símbolos"
@@ -4782,6 +4803,9 @@ msgstr "Si el campo de búsqueda ocupa siempre una fila arriba o aparece cuando 
 msgid "Which side of your text cursor the Picker opens on. It moves to the opposite side when there is no room, and opens below the mouse when the app has no text cursor Snipdeck can see."
 msgstr "En qué lado del cursor de texto se abre el selector. Pasa al lado contrario si no hay espacio, y se abre debajo del ratón si la aplicación no tiene un cursor de texto que Snipdeck pueda ver."
 
+msgid "Whole word"
+msgstr "Palabra completa"
+
 msgid "Will not be imported"
 msgstr "No se importará"
 
@@ -5663,6 +5687,9 @@ msgstr "{}. Pulsa Supr para borrarlo."
 
 msgid "{}.{} MB"
 msgstr "{},{} MB"
+
+msgid "{}/{}"
+msgstr "{}/{}"
 
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}: Snipdeck no conoce el formato de fecha {}, así que se dejó tal cual."

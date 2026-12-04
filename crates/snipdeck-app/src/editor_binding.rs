@@ -635,7 +635,7 @@ where
 fn wire_text_tools(w: &ui::ItemEditor) {
     let cache = Rc::new(RefCell::new(long_text::CountCache::default()));
     let weak = w.as_weak();
-    w.on_match_count(move |text, find, match_case, part, rev| {
+    w.on_match_count(move |text, find, flags, part, rev| {
         let Some(w) = weak.upgrade() else {
             return 0;
         };
@@ -645,10 +645,32 @@ fn wire_text_tools(w: &ui::ItemEditor) {
             index(part),
             text.as_str(),
             find.as_str(),
-            match_case,
+            text_tools::FindOpts::from_bits(flags),
             rev,
         );
         to_i32(n)
+    });
+    w.on_invalid_pattern(|find, flags| {
+        text_tools::invalid_pattern(find.as_str(), text_tools::FindOpts::from_bits(flags))
+    });
+    let weak = w.as_weak();
+    w.on_match_position(move |text, find, flags, part, from, _rev| {
+        let Some(w) = weak.upgrade() else {
+            return 0;
+        };
+        let parts: Vec<String> = w.get_parts().iter().map(|p| p.to_string()).collect();
+        let shown = index(part);
+        let view = long_text::View {
+            parts: &parts,
+            shown,
+            text: text.as_str(),
+        };
+        to_i32(long_text::position(
+            &view,
+            find.as_str(),
+            text_tools::FindOpts::from_bits(flags),
+            index(from),
+        ))
     });
     w.on_numbered(|text, first| {
         text_tools::line_numbers_from(text.as_str(), usize::try_from(first).unwrap_or(1)).into()
@@ -672,7 +694,7 @@ fn wire_text_tools(w: &ui::ItemEditor) {
     });
     let weak = w.as_weak();
     let kept = Rc::clone(&backup);
-    w.on_replace_all_requested(move |find, with, match_case| {
+    w.on_replace_all_requested(move |find, with, flags| {
         let Some(w) = weak.upgrade() else {
             return false;
         };
@@ -681,9 +703,42 @@ fn wire_text_tools(w: &ui::ItemEditor) {
             &long_text::View::of(&parts, at),
             find.as_str(),
             with.as_str(),
-            match_case,
+            text_tools::FindOpts::from_bits(flags),
         );
         apply_tool(&w, &kept, parts, at, changed)
+    });
+    let weak = w.as_weak();
+    let kept = Rc::clone(&backup);
+    w.on_replace_one_requested(move |find, with, flags, from| {
+        let Some(w) = weak.upgrade() else {
+            return false;
+        };
+        let opts = text_tools::FindOpts::from_bits(flags);
+        let (parts, at) = current_parts(&w);
+        let Some((after, end)) = long_text::replace_one(
+            &long_text::View::of(&parts, at),
+            find.as_str(),
+            with.as_str(),
+            opts,
+            index(from),
+        ) else {
+            return false;
+        };
+        // The next match after the replacement is selected, so Replace again goes on down the text.
+        let (part, offset) = long_text::locate(&after, end);
+        let next = long_text::step(
+            &long_text::View::of(&after, part),
+            find.as_str(),
+            opts,
+            offset..offset,
+            true,
+        );
+        let changed = apply_tool(&w, &kept, parts, at, Some(after.clone()));
+        if let Some((part, range)) = next {
+            set_parts(&w, &after, part);
+            w.invoke_place_selection(to_i32(range.start), to_i32(range.end));
+        }
+        changed
     });
     let weak = w.as_weak();
     w.on_undo_requested(move || {
@@ -692,7 +747,7 @@ fn wire_text_tools(w: &ui::ItemEditor) {
         }
     });
     let weak = w.as_weak();
-    w.on_find_step(move |find, match_case, forward, from, to| {
+    w.on_find_step(move |find, flags, forward, from, to| {
         let Some(w) = weak.upgrade() else {
             return;
         };
@@ -701,7 +756,7 @@ fn wire_text_tools(w: &ui::ItemEditor) {
         let hit = long_text::step(
             &long_text::View::of(&parts, at),
             find.as_str(),
-            match_case,
+            text_tools::FindOpts::from_bits(flags),
             sel,
             forward,
         );
