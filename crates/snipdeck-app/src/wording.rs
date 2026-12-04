@@ -869,8 +869,8 @@ where
         BoardMenuEntry::Board { name, .. } => return name.clone(),
         BoardMenuEntry::Separator => return String::new(),
         BoardMenuEntry::New => t.invoke_board_new(),
-        BoardMenuEntry::Clear { .. } => t.invoke_board_clear(),
         BoardMenuEntry::Manage => t.invoke_board_manage(),
+        BoardMenuEntry::Clear { .. } => t.invoke_board_clear(),
         BoardMenuEntry::AllBoards { .. } => t.invoke_board_all(),
     }
     .into()

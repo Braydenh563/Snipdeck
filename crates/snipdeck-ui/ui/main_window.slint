@@ -2373,6 +2373,11 @@ export component MainWindow inherits Window {
                                 }
                                     }
                                 }
+                                // Space between the view buttons' frame and the Detail pane toggle, so they never read as one control.
+                                Rectangle {
+                                    width: root.toolbar-toggles ? Space.s2 : 0px;
+                                    height: root.ctl-h;
+                                }
                                 // Shows or hides the Detail pane (Ctrl+Shift+B); the View menu has the same choice.
                                 detail-toggle := IconButton {
                                     scaled: true;
