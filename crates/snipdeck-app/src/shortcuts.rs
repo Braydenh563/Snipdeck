@@ -251,6 +251,7 @@ pub const CATALOGUE: [Shortcut; 102] = [
         "Ctrl+Enter or Ctrl+S",
     ),
     row(Editors, "Alt+P"),
+    row(Editors, "Ctrl+F"),
     custom(Editors, &["Esc", ALT, "Ctrl", "W"], "Esc or Ctrl+W"),
     row(Editors, "Ctrl+Shift+Enter"),
     row(Editors, "Del"),

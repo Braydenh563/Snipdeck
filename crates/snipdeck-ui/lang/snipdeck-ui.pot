@@ -808,7 +808,7 @@ msgstr ""
 msgid "Clear Recent?"
 msgstr ""
 
-#: ui/shortcut_texts.slint:126
+#: ui/shortcut_texts.slint:127
 msgid "Clear a recorded hotkey"
 msgstr ""
 
@@ -922,7 +922,7 @@ msgstr ""
 msgid "Clipboard clear time"
 msgstr ""
 
-#: ui/board_manager.slint:350 ui/components/item-viewer.slint:151 ui/editors.slint:3109 ui/list_manager.slint:300 ui/main_window.slint:4080 ui/panel.slint:2174 ui/picker.slint:821 ui/settings.slint:2084 ui/shortcut_texts.slint:120 ui/shortcut_texts.slint:124 ui/template_fill.slint:221
+#: ui/board_manager.slint:350 ui/components/item-viewer.slint:151 ui/editors.slint:3109 ui/list_manager.slint:300 ui/main_window.slint:4080 ui/panel.slint:2174 ui/picker.slint:821 ui/settings.slint:2084 ui/shortcut_texts.slint:120 ui/shortcut_texts.slint:125 ui/template_fill.slint:221
 msgid "Close"
 msgstr ""
 
@@ -1962,7 +1962,7 @@ msgstr ""
 msgid "Find"
 msgstr ""
 
-#: ui/editors.slint:1660
+#: ui/editors.slint:1660 ui/shortcut_texts.slint:124
 msgid "Find and replace"
 msgstr ""
 
@@ -3350,7 +3350,7 @@ msgstr ""
 msgid "No settings match"
 msgstr ""
 
-#: ui/shortcut_texts.slint:133
+#: ui/shortcut_texts.slint:134
 msgid "No shortcut matches"
 msgstr ""
 
@@ -3674,7 +3674,7 @@ msgstr ""
 msgid "Open the colour in the Colours tab"
 msgstr ""
 
-#: ui/shortcut_texts.slint:125
+#: ui/shortcut_texts.slint:126
 msgid "Open the full editor from quick add"
 msgstr ""
 
@@ -4786,7 +4786,7 @@ msgstr ""
 msgid "Search settings"
 msgstr ""
 
-#: ui/shortcut_texts.slint:131
+#: ui/shortcut_texts.slint:132
 msgid "Search shortcuts"
 msgstr ""
 
@@ -4798,7 +4798,7 @@ msgstr ""
 msgid "Search symbols"
 msgstr ""
 
-#: ui/shortcut_texts.slint:132
+#: ui/shortcut_texts.slint:133
 msgid "Search the keyboard shortcuts"
 msgstr ""
 
@@ -6136,7 +6136,7 @@ msgstr ""
 msgid "Unlock with Windows Hello"
 msgstr ""
 
-#: ui/shortcut_texts.slint:128
+#: ui/shortcut_texts.slint:129
 msgid "Unlock with Windows Hello (Windows only)"
 msgstr ""
 
