@@ -3066,6 +3066,9 @@ msgstr "画像ファイル"
 msgid "Pin"
 msgstr "ピン留め"
 
+msgid "Pin all"
+msgstr "すべてピン留め"
+
 msgid "Pin an item from the Panel to find it here."
 msgstr "パネルでスニペットをピン留めすると、ここに表示されます。"
 

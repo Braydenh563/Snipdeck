@@ -3074,6 +3074,9 @@ msgstr "Bilddatei"
 msgid "Pin"
 msgstr "Anheften"
 
+msgid "Pin all"
+msgstr "Alle anheften"
+
 msgid "Pin an item from the Panel to find it here."
 msgstr "Hefte einen Textbaustein im Panel an, um ihn hier zu finden."
 

@@ -162,3 +162,18 @@ fn a_roomy_bar_keeps_every_label() {
         }
     }
 }
+
+/// Blind test 3: with some of the selected items pinned, the Pin button says it pins them all.
+#[test]
+fn a_mixed_pin_selection_says_pin_all() {
+    let h = bulk_window(1300, 1.0);
+    h.component.set_selection_some_pinned(true);
+    let _ = h.render_settled();
+    assert!(
+        label_width(&h, "Pin all").is_some(),
+        "mixed selection: Pin all"
+    );
+    h.component.set_selection_all_pinned(true);
+    let _ = h.render_settled();
+    assert!(label_width(&h, "Unpin").is_some(), "all pinned: Unpin");
+}
