@@ -2189,7 +2189,7 @@ export component MainWindow inherits Window {
                         spacing: Space.s2;
                         Rectangle {
                             horizontal-stretch: 1;
-                            min-width: 150px * SystemLook.text-scale;
+                            min-width: (root.toolbar-tight ? 135px : 150px) * SystemLook.text-scale;
                             // The same width whatever is typed: the field's own preferred width follows its text.
                             preferred-width: 360px * SystemLook.text-scale;
                             max-width: 360px * SystemLook.text-scale;
