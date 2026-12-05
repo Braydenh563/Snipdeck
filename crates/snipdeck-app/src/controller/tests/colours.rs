@@ -846,6 +846,15 @@ fn save_to_new_palette_makes_a_palette_list_named_by_the_translated_default() {
         w.ctl.store().list(made.id).unwrap().view,
         snipdeck_core::ListView::Palette
     );
+    // The Panel's tab for it says it is a palette (the strip), and no other tab does.
+    let view = w.ctl.view();
+    let palettes: Vec<&str> = view
+        .tabs
+        .iter()
+        .filter(|t| t.palette)
+        .map(|t| t.name.as_str())
+        .collect();
+    assert_eq!(palettes, ["Neue Palette 1"]);
     // A plain new list stays a plain list.
     assert!(w.ctl.save_colour(BLUE, SaveTarget::NewList));
     let plain = w.ctl.colour_save_targets().last().unwrap().id;

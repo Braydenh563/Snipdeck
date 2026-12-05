@@ -36,6 +36,7 @@ import { GroupHeader } from "components/group-header.slint";
 import { ItemCard, ItemKind, ItemCardVariant } from "components/item-card.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 import { PinnedStrip, PinnedItem } from "components/pinned-strip.slint";
+import { PaletteStrip, PaletteSwatch } from "components/palette-strip.slint";
 import { BoardSwitcher } from "components/board-switcher.slint";
 import { ListTabBar, TabItem, ClockTab } from "components/tab.slint";
 import { Chooser, ChoiceEntry } from "components/chooser.slint";
@@ -226,6 +227,8 @@ export component PanelWindow inherits Window {
     in property <color> board-color: Theme.text-secondary;
     in property <[TabItem]> tabs;
     in property <[PinnedItem]> pinned;
+    // The colours of the shown list when it is a palette (empty otherwise): drawn as a strip above its rows.
+    in property <[PaletteSwatch]> palette;
     in property <[PanelRow]> rows;
     // A group header that should start renaming (the controller counts requests in `rename-seq`).
     in property <int> rename-row: -1;
@@ -2331,6 +2334,11 @@ export component PanelWindow inherits Window {
                         root.pinned-menu-y = self.absolute-position.y + self.height;
                         root.pinned-menu-open = true;
                     }
+                }
+
+                if root.palette.length > 0 && !root.search-block && !root.list-hidden: PaletteStrip {
+                    swatches: root.palette;
+                    accessible-label: @tr("Palette colours");
                 }
 
                 // ---- The deck ---------------------------------------------------------------------------

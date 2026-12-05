@@ -1,0 +1,36 @@
+import { Theme, Radius, Space, SystemLook } from "../theme.slint";
+
+// One colour of a palette, with the words a screen reader says for it (its hex, from the host).
+export struct PaletteSwatch {
+    color: color,
+    label: string,
+}
+
+// A palette list's colours as a strip of squares above its rows. Read only: the rows below hold the
+// actions. The strip clips where the width ends; the rows list every colour.
+export component PaletteStrip inherits Rectangle {
+    in property <[PaletteSwatch]> swatches;
+    property <length> cell: Space.s6 * SystemLook.text-scale;
+
+    height: root.cell + Space.s2;
+    clip: true;
+    accessible-role: AccessibleRole.list;
+
+    HorizontalLayout {
+        padding-left: Space.s2;
+        padding-right: Space.s2;
+        padding-top: Space.s1;
+        spacing: Space.s0-5;
+        alignment: start;
+        for sw in root.swatches: Rectangle {
+            width: root.cell;
+            height: root.cell;
+            background: sw.color;
+            border-radius: Radius.sm;
+            border-width: 1px;
+            border-color: Theme.border-subtle;
+            accessible-role: AccessibleRole.listitem;
+            accessible-label: sw.label;
+        }
+    }
+}
