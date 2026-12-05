@@ -423,7 +423,7 @@ export component ItemCard inherits Rectangle {
     property <bool> preview-marked: root.preview-match != "" && !root.sensitive && root.tag-hit == ""
         && (root.preview-before == "" ? 0px : m-prev-before.preferred-width) + m-prev-match.preferred-width <= root.preview-w;
     property <length> preview-x: root.qti ? root.qti-x : root.tile ? root.pad-x : root.content-x + root.lead-w;
-    property <length> preview-w: root.qti ? max(0px, root.width - root.qti-x - root.pad-x) : root.comfortable ? max(0px, root.row-w - root.qr-preview-reserve) : root.tile && root.qr-actions-shown ? max(0px, root.qr-right - root.qr-eye-w - root.qr-actions-w - Space.s1 - Space.s0-5 - root.pad-x) : root.tile ? max(0px, root.width - 2 * root.pad-x) : root.compact ? max(0px, root.title-avail - root.title-w - Space.s2) : root.row-w;
+    property <length> preview-w: root.qti ? max(0px, root.width - root.qti-x - root.pad-x - root.reserve-r) : root.comfortable ? max(0px, root.row-w - root.qr-preview-reserve) : root.tile && root.qr-actions-shown ? max(0px, root.qr-right - root.qr-eye-w - root.qr-actions-w - Space.s1 - Space.s0-5 - root.pad-x) : root.tile ? max(0px, root.width - 2 * root.pad-x - root.reserve-r) : root.compact ? max(0px, root.title-avail - root.title-w - Space.s2) : root.row-w;
     property <length> preview-h: root.shown-preview == "" ? 0px : min(m-preview.preferred-height, root.preview-lines * Type.line-sm);
     property <length> tile-title-h: min(m-title-wrap.preferred-height, 2 * Type.line-base);
     property <length> label-h: Type.line-sm + Space.s1;
