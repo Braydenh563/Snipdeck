@@ -137,6 +137,8 @@ fn the_panel_rows_stay_left_of_the_scrollbar_well() {
     );
 }
 
+#[path = "support/editor_fixture.rs"]
+mod editor_fixture;
 #[path = "support/main_fixture.rs"]
 mod main_fixture;
 #[path = "support/picker_fixture.rs"]
@@ -193,4 +195,51 @@ fn the_picker_rows_stay_left_of_the_scrollbar_well() {
     picker_fixture::set_rows(&h.component, picker_fixture::numbered_rows(60));
     let _ = h.render_settled();
     assert_list_content_clear("picker", &h.component, "Results");
+}
+
+fn many<T: Clone + 'static>(m: slint::ModelRc<T>) -> slint::ModelRc<T> {
+    use slint::Model;
+    let rows: Vec<T> = m.iter().collect();
+    slint::ModelRc::new(slint::VecModel::from(
+        rows.iter().cycle().take(40).cloned().collect::<Vec<_>>(),
+    ))
+}
+
+/// The row buttons ("Delete ...") of a manager's list, against the list's own right edge.
+fn assert_row_buttons_clear(
+    what: &str,
+    root: &impl i_slint_backend_testing::ElementRoot,
+    list: &str,
+) {
+    let lists: Vec<_> = ElementHandle::find_by_accessible_label(root, list)
+        .filter(|e| e.accessible_role() == Some(AccessibleRole::List))
+        .collect();
+    let list_right = right(lists.first().expect("the list"));
+    let bad: Vec<_> = content_in_well(root, list_right)
+        .into_iter()
+        .filter(|l| l.contains("Delete"))
+        .collect();
+    assert!(
+        bad.is_empty(),
+        "{what}: row buttons reach under the hovered scrollbar: {bad:?}"
+    );
+}
+
+#[test]
+fn the_manager_rows_stay_left_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::BoardManager::new, 560, 420);
+    editor_fixture::board_manager(&h.component);
+    h.component.set_boards(many(h.component.get_boards()));
+    let _ = h.render_settled();
+    assert_row_buttons_clear("Board manager", &h.component, "Boards");
+    let h = Harness::new(snipdeck_ui::ListManager::new, 560, 420);
+    editor_fixture::list_manager(&h.component);
+    h.component.set_lists(many(h.component.get_lists()));
+    let _ = h.render_settled();
+    assert_row_buttons_clear("List manager", &h.component, "Lists");
+    let h = Harness::new(snipdeck_ui::TagManager::new, 560, 420);
+    editor_fixture::tag_manager(&h.component);
+    h.component.set_tags(many(h.component.get_tags()));
+    let _ = h.render_settled();
+    assert_row_buttons_clear("Tag manager", &h.component, "Tags");
 }
