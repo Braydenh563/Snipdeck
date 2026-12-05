@@ -2286,7 +2286,8 @@ export component MainWindow inherits Window {
                                     clicked => { root.open-palette(); }
                                 }
                                 Rectangle {
-                                    width: Space.s3;
+                                    // The last tier gives the Detail pane toggle (always on the bar) the divider's room.
+                                    width: root.toolbar-tight ? Space.s1 : Space.s3;
                                     height: root.ctl-h;
                                     Rectangle {
                                         width: 1px;
