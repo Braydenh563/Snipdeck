@@ -2,6 +2,8 @@
 Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
+- Decision (2026-12-05, owner verbatim): "accept dropdown clipping and H5, keep going". Dropdowns clipped at the window edge and blind-3 H5 reader focus stay as known Slint 1.18.1 limits; list them under Known limits in the release docs. Not reopened.
+- Decision (2026-12-05, owner verbatim): "yes set CARGO_BUILD_JOBS=2 for the lint job".
 - Decision (2026-12-05, owner verbatim): "auto bless all goldens". Workers bless every golden diff from CI's screenshot-diff artifact without asking; still name the blessed files in the PR body.
 - Decision (2026-12-05, owner verbatim): "also you have permission to merge everyhting into pr 5 . eveyrhting must merge into pr5 and only I will merge pr 5". Hub merges every green worker PR into claude/compassionate-pascal-pod8ux (PR #5 branch) without asking; only the owner merges PR #5 into main.
 - Decision (2026-12-05, hub, owner said "idk" on shape): a palette is a list (or nested group) flagged as a palette, holding colour items, so it reuses list/sub-list storage, moves, export and undo. Shown as a swatch strip. "Save to palette…" from the Colours view picks an existing palette or "New palette…". Rename, reorder, remove and delete use the normal list and item actions.
