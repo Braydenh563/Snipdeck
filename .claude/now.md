@@ -2,6 +2,7 @@
 Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
+- Decision (2026-12-05, hub, owner said "idk" on shape): a palette is a list (or nested group) flagged as a palette, holding colour items, so it reuses list/sub-list storage, moves, export and undo. Shown as a swatch strip. "Save to palette…" from the Colours view picks an existing palette or "New palette…". Rename, reorder, remove and delete use the normal list and item actions.
 - Decision (2026-12-04, owner pick in hub session): item 8 find/replace = Compact bar. One slim row above the editor: field with icon toggles inside (Aa, ab, .*), match count "3/12", up/down, a chevron that reveals the Replace row (field + Replace + All), and X.
 - blind1 M14: keep undo of Duplicate/create as move-to-Trash (keeps redo). Owner wants all fixed; this is the fix-free outcome because removing outright drops redo.
 - 2026-11-29 (owner: "reduce excess gates and testing, only when necessary"): check by what the diff touches. No Rust/Slint change (CI yaml, docs, scripts) -> no cargo; validate yaml/codemap only, CI is the check. Rust/Slint change -> `gate.sh --changed` once before push (not per commit); `--full` never locally, CI runs it. A worker reruns only the tests that failed, not the suite. Goldens: run only the golden test files touched.
@@ -116,6 +117,7 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 - 2026-11-21: Data merge: "Back up now" keeps the data branch's manual backup (a file of its own) and drops PR #5's `replace` (overwrite today's). A separate file never destroys an earlier copy. Both folder features stay (the user-chosen backup folder and the Store copy-out).
 
 ## Inbox
+- (2026-12-05, owner, verbatim) "Also I feel like I should be able to save multiple colours as a pallate with is like a kind of list or smth or maybe like a sub list and then you can create a new pallate or add to an existing one or modify edit add remove thins with pallates etc yk?? idk" -> Panel worker after its 2 bugs; design default in Decisions.
 - (2026-12-05, owner, verbatim) "I think the styles section fow where you can type text to restyle, I feel like it shou,d be more a multi line editor and I should be able to make parts of the text different styles by highlightinf then clicking an option and more maybe with a find and replace ro smth as well. yk??" -> UI worker, after ui-followups.
 - (2026-12-05, owner, verbatim) "also when I try to make a bunch of quick notes in the smaller panel quickly, the notifications cover the controls at the bottom and the add button" -> Panel worker.
 - (2026-12-05, owner, verbatim) "I pressed open in colours and the smaller panel showeb blank with a vertical blue line in the middle like the drag grip until I clicked on it. I still cant click a button to show or hide the right sidebar on the main window and idk if there is enything else still left" -> Panel blank-until-click bug: Panel worker; right-sidebar show/hide button: UI worker.
