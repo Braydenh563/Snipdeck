@@ -83,6 +83,25 @@ fn squares(frame: &Frame, (left, top, width, height): (f32, f32, f32, f32)) -> (
     (runs, text_after)
 }
 
+/// What is drawn along the strip's middle line right of the first 100 px, for a failure message:
+/// each x where the pixel differs from the left padding, with its colour (first 12 found).
+fn dump(frame: &Frame, (left, top, width, height): (f32, f32, f32, f32)) -> String {
+    let line = (top + height / 2.0).round() as u32;
+    let bg = frame.pixel(left.round() as u32 + 2, line);
+    let found: Vec<String> = (100..((left + width).round() as u32).min(frame.width))
+        .filter(|&px| {
+            frame
+                .pixel(px, line)
+                .iter()
+                .zip(bg)
+                .any(|(a, b)| a.abs_diff(b) > 40)
+        })
+        .take(12)
+        .map(|px| format!("x{px}={:?}", frame.pixel(px, line)))
+        .collect();
+    format!("strip {left},{top} {width}x{height}, line y{line}, bg {bg:?}, differing: {found:?}")
+}
+
 #[test]
 fn a_palette_that_fits_shows_every_square_and_no_more_text() {
     let h = panel(320, 3);
@@ -94,7 +113,12 @@ fn a_palette_that_fits_shows_every_square_and_no_more_text() {
     );
     assert!(r.0 + r.2 <= 320.0, "the strip stays inside the Panel");
     assert_eq!(squares(&f, r).0, 3);
-    assert!(!squares(&f, r).1, "nothing to say about colours left out");
+    let (_, other) = squares(&f, r);
+    assert!(
+        !other,
+        "nothing to say about colours left out: {}",
+        dump(&f, r)
+    );
 }
 
 #[test]
