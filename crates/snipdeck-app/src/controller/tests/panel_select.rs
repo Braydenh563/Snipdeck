@@ -2206,3 +2206,30 @@ fn more_options_carries_the_quick_boxs_title() {
     assert_eq!(editor.fields.title, "Name");
     assert_eq!(editor.fields.content, "body");
 }
+
+/// Blind test 3, M6: saving an edit to a card low in the list kept the list where it was and
+/// the selection on that card (the list jumped to the top, and the next rename hit another card).
+#[test]
+fn saving_an_edit_keeps_the_selection_on_the_edited_row() {
+    let mut w = world();
+    for n in 0..12 {
+        assert!(
+            w.ctl
+                .quick_add(&format!("card {n}"), "", None, false, Origin::Panel)
+        );
+    }
+    let before = w.ctl.view();
+    let at = before.rows.len() - 3;
+    let id = before.rows[at].id;
+    w.ctl.move_selection(
+        isize::try_from(at).expect("small") - isize::try_from(before.selected).expect("small"),
+    );
+    assert_eq!(w.ctl.view().selected, at);
+    w.ctl.open_item_editor(id);
+    let mut input = w.ctl.item_editor_view().expect("editor").fields;
+    input.title = "renamed".to_owned();
+    w.ctl.item_editor_save(&input);
+    let after = w.ctl.view();
+    assert_eq!(after.rows[after.selected].id, id, "same card selected");
+    assert_eq!(after.selected, at, "same position");
+}

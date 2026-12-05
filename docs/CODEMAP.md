@@ -3380,15 +3380,15 @@ move_choices | crates/snipdeck-app/src/main_binding/list_manager.rs:23
 board_runs | crates/snipdeck-app/src/main_binding/list_manager.rs:44
 impl MainCore<S, C, K, T> | crates/snipdeck-app/src/main_binding/list_manager.rs:55
 sync_list_manager | crates/snipdeck-app/src/main_binding/list_manager.rs:63
-shown_list_rows | crates/snipdeck-app/src/main_binding/list_manager.rs:124
-list_manager_window | crates/snipdeck-app/src/main_binding/list_manager.rs:133
-tests | crates/snipdeck-app/src/main_binding/list_manager.rs:201
-row | crates/snipdeck-app/src/main_binding/list_manager.rs:205
-names | crates/snipdeck-app/src/main_binding/list_manager.rs:218
-a_list_offers_its_boards_lists_first_and_never_itself | crates/snipdeck-app/src/main_binding/list_manager.rs:223
-the_only_list_of_a_board_offers_a_new_list_first | crates/snipdeck-app/src/main_binding/list_manager.rs:233
-a_list_with_no_other_list_offers_nothing | crates/snipdeck-app/src/main_binding/list_manager.rs:243
-board_runs_span_each_boards_rows | crates/snipdeck-app/src/main_binding/list_manager.rs:250
+shown_list_rows | crates/snipdeck-app/src/main_binding/list_manager.rs:125
+list_manager_window | crates/snipdeck-app/src/main_binding/list_manager.rs:134
+tests | crates/snipdeck-app/src/main_binding/list_manager.rs:202
+row | crates/snipdeck-app/src/main_binding/list_manager.rs:206
+names | crates/snipdeck-app/src/main_binding/list_manager.rs:219
+a_list_offers_its_boards_lists_first_and_never_itself | crates/snipdeck-app/src/main_binding/list_manager.rs:224
+the_only_list_of_a_board_offers_a_new_list_first | crates/snipdeck-app/src/main_binding/list_manager.rs:234
+a_list_with_no_other_list_offers_nothing | crates/snipdeck-app/src/main_binding/list_manager.rs:244
+board_runs_span_each_boards_rows | crates/snipdeck-app/src/main_binding/list_manager.rs:251
 
 ### crates/snipdeck-app/src/main_window.rs
 
@@ -11448,7 +11448,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/main_groups.rs` | 28 |
 | `crates/snipdeck-app/src/controller/tests/menus_frame.rs` | 23 |
 | `crates/snipdeck-app/src/controller/tests/onboarding.rs` | 8 |
-| `crates/snipdeck-app/src/controller/tests/panel_select.rs` | 108 |
+| `crates/snipdeck-app/src/controller/tests/panel_select.rs` | 109 |
 | `crates/snipdeck-app/src/controller/tests/perf.rs` | 4 |
 | `crates/snipdeck-app/src/controller/tests/picker.rs` | 26 |
 | `crates/snipdeck-app/src/controller/tests/predictable.rs` | 8 |
