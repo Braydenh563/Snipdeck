@@ -1,0 +1,3 @@
+# blind3-lows (branch claude/blind3-lows, base compassionate-pascal-pod8ux 3d1c29ef)
+Done: arrow-gap pixel check (tests/panel_tab_arrows_measure.rs): divider unbroken under the arrows at 320 px, 12 lists; not reproduced.
+Next: "New tag" (needs a design, see blind3-lows.md #16); the other open Lows in .claude/audit/blind3-lows.md.

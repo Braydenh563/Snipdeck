@@ -11766,6 +11766,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/palette_strip_measure.rs` | 4 |
 | `crates/snipdeck-ui/tests/panel.rs` | 66 |
 | `crates/snipdeck-ui/tests/panel_logic.rs` | 3 |
+| `crates/snipdeck-ui/tests/panel_tab_arrows_measure.rs` | 1 |
 | `crates/snipdeck-ui/tests/password_copy_logic.rs` | 6 |
 | `crates/snipdeck-ui/tests/picker.rs` | 16 |
 | `crates/snipdeck-ui/tests/picker_logic.rs` | 1 |

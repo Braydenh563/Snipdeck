@@ -30,4 +30,4 @@ none of these were re-measured in a running app.
 
 Also checked in the main list: M4 fixed (tests), M12 fixed (`blind3_manage_size.rs`), M1 fixed (tag chip),
 M7 not reproduced (`blind3_template_scroll.rs`), M15 covered by `ux_matrix` at 2.25x (focus loss on Windows unverified),
-Recent "=====" row fixed (`a_row_title_is_the_first_visible_line_only`), tab-strip arrow gap open (no measurement yet).
+Recent "=====" row fixed (`a_row_title_is_the_first_visible_line_only`), tab-strip arrow gap not reproduced (`panel_tab_arrows_measure.rs`: the divider is unbroken under the arrows at 320 px with 12 lists).
