@@ -54,14 +54,15 @@ fn strip(h: &Harness<PanelWindow>) -> Option<(f32, f32, f32, f32)> {
 
 /// The runs of the swatch colour along the middle of the strip, and whether anything else (the
 /// "+N more" text) is drawn to the right of the last run.
-fn squares(f: &Frame, (x, y, w, h): (f32, f32, f32, f32)) -> (usize, bool) {
-    let line = (y + h / 2.0).round() as u32;
+fn squares(frame: &Frame, (left, top, width, height): (f32, f32, f32, f32)) -> (usize, bool) {
+    let line = (top + height / 2.0).round() as u32;
+    let right = (left + width).round() as u32;
     let is_swatch = |px: [u8; 3]| px.iter().zip(MAGENTA).all(|(a, b)| a.abs_diff(b) <= 6);
     let mut runs = 0;
     let mut prev = false;
     let mut last_end = 0;
-    for px in (x.round() as u32)..((x + w).round() as u32).min(f.width) {
-        let on = is_swatch(f.pixel(px, line));
+    for px in (left.round() as u32)..right.min(frame.width) {
+        let on = is_swatch(frame.pixel(px, line));
         if on && !prev {
             runs += 1;
         }
@@ -70,9 +71,10 @@ fn squares(f: &Frame, (x, y, w, h): (f32, f32, f32, f32)) -> (usize, bool) {
         }
         prev = on;
     }
-    let bg = f.pixel((x + w).round() as u32 - 1, line);
-    let text_after = ((last_end + 4)..((x + w).round() as u32).min(f.width)).any(|px| {
-        f.pixel(px, line)
+    let bg = frame.pixel(right - 1, line);
+    let text_after = ((last_end + 4)..right.min(frame.width)).any(|px| {
+        frame
+            .pixel(px, line)
             .iter()
             .zip(bg)
             .any(|(a, b)| a.abs_diff(b) > 40)
@@ -85,7 +87,6 @@ fn a_palette_that_fits_shows_every_square_and_no_more_text() {
     let h = panel(320, 3);
     let f = h.render_settled();
     let r = strip(&h).expect("the strip is in the tree");
-    eprintln!("strip at 320 px, 3 colours: {r:?}");
     assert_eq!(r.3, 32.0, "24 px squares and 8 px of padding");
     assert!(r.0 + r.2 <= 320.0, "the strip stays inside the Panel");
     assert_eq!(squares(&f, r).0, 3);
@@ -98,9 +99,8 @@ fn a_long_palette_shows_the_squares_that_fit_whole_then_the_count_left() {
     let f = h.render_settled();
     let r = strip(&h).expect("strip");
     let (runs, text) = squares(&f, r);
-    eprintln!("strip at 320 px, 40 colours: {r:?}, {runs} squares, more text {text}");
     // 304 px inside the padding holds 11 squares of 24 px and a 2 px gap; two places go to the text.
-    assert_eq!(runs, 9);
+    assert_eq!(runs, 9, "strip {r:?}");
     assert!(text, "the \"+31 more\" text is drawn after the squares");
     assert!(r.0 + r.2 <= 320.0);
 }
