@@ -33,3 +33,8 @@
 - No defect found: Welcome 225%, Trash details.
 - Open, not started: M3 (owner design), M14 (palette, moves goldens), M19 Trash restore message, third pinned "+1 more", "Def…" board name cut, Trash unlabelled Restore, quick-box 24px button shift. Not reproduced: Settings "Jump to a section" focus.
 - Out of scope per hub: scrollbars/gutters, Manage boards, Symbols, editor find bar.
+
+## Scroll-gutter audit (hub slice, local branch local/scroll-gutter-audit; push to claude/blind3-mediums only after #115 merges)
+- Done + tested in tests/scroll_gutter.rs: Panel rows, Main rows (comfortable/compact/tile), Picker rows, Board/List/Tag manager delete buttons. Fix: ItemCard `reserve-r` (also honoured by tile and qti previews), manager row padding-right = Space.scroll-gutter.
+- Next: command palette, chooser, dialog, item-viewer, text_field, main nav-flick, symbols, form (probe first: print elements near the right edge, then fix, then assert).
+- Goldens for Panel/Main/Picker/manager rows will change: run the golden tests with SNIPDECK_SHOTS_DIR and bless (owner: auto bless all goldens).

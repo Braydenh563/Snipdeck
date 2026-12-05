@@ -312,7 +312,8 @@ export component TextField inherits VerticalLayout {
                             }
                         }
                         flick := Flickable {
-                            width: parent.width;
+                            // A multi-line field's text ends left of the scrollbar's hovered well (its bar is the parent's width).
+                            width: parent.width - (root.single-line ? 0px : Space.scroll-gutter - Space.s1);
                             height: parent.height;
                             interactive: false;
                             content-width: root.unwrapped ? max(self.width, input.preferred-width + root.caret-w) : self.width;

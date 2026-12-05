@@ -178,7 +178,8 @@ export component ItemViewer inherits Rectangle {
                         flick := Flickable {
                             x: Space.s3;
                             y: Space.s3;
-                            width: parent.width - 2 * Space.s3;
+                            // Right edge: clear of the scrollbar's hovered well (14px), not only the card's padding.
+                            width: parent.width - Space.s3 - (Space.scroll-gutter - Space.s1);
                             height: parent.height - 2 * Space.s3;
                             content-width: root.is-image ? (root.fit ? self.width : im.width) : (root.wrap ? self.width : max(self.width, body.preferred-width));
                             content-height: root.is-image ? (root.fit ? self.height : im.height) : body.preferred-height;
