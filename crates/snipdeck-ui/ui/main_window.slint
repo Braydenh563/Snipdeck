@@ -890,7 +890,7 @@ export component MainWindow inherits Window {
         // The pane takes 360px and leaves the list 480px, so it shows from 1072px (232px sidebar) at 100% text size.
         root.detail-shown = root.detail-open && (root.width - root.sidebar-w - root.caption-inset) / root.text-scale >= (root.detail-width + 480) * 1px;
         let room = (root.width - root.sidebar-w - (root.detail-shown ? root.detail-w : 0px) - root.caption-inset) / root.text-scale;
-        // The tiers leave the search field its 150px floor (scaled): each width is the controls that stay plus 150px.
+        // The tiers leave the search field its 150px floor (105px in the last tier): each width is the controls that stay plus 150px.
         root.toolbar-keys = room >= 854px;
         root.commands-compact = room < 776px;
         root.view-compact = room < 726px;
@@ -2189,7 +2189,7 @@ export component MainWindow inherits Window {
                         spacing: Space.s2;
                         Rectangle {
                             horizontal-stretch: 1;
-                            min-width: (root.toolbar-tight ? 135px : 150px) * SystemLook.text-scale;
+                            min-width: (root.toolbar-tight ? 105px : 150px) * SystemLook.text-scale;
                             // The same width whatever is typed: the field's own preferred width follows its text.
                             preferred-width: 360px * SystemLook.text-scale;
                             max-width: 360px * SystemLook.text-scale;
