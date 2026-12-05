@@ -358,6 +358,8 @@ pub struct View {
     pub choose_menu: Option<ChooseMenu>,
     /// How many rows the multi-selection holds (the bulk bar shows from one).
     pub marked_count: usize,
+    /// The shown list's colours as red, green, blue, alpha when it is a palette (the swatch strip).
+    pub palette: Vec<[u8; 4]>,
     /// After a delete in Delete mode: the shown row whose delete button takes the keyboard focus
     /// (`None`: the list), and a count that goes up with each delete.
     pub focus_row: Option<usize>,

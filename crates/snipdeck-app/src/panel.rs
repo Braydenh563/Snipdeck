@@ -809,6 +809,25 @@ impl PanelModel {
         self.list_items().iter().map(|i| i.id).collect()
     }
 
+    /// The colours of the shown list's items as red, green, blue, alpha, in its sort order, when
+    /// the list is a palette (none otherwise). Built from the list's items, not its rows, so a
+    /// collapsed group and a search leave it whole. Sensitive and non-colour items add none.
+    #[must_use]
+    pub fn palette_colours(&self) -> Vec<[u8; 4]> {
+        if !self
+            .list()
+            .is_some_and(|l| l.view == snipdeck_core::ListView::Palette)
+        {
+            return Vec::new();
+        }
+        self.list_items()
+            .into_iter()
+            .filter(|i| !i.sensitive && matches!(i.kind, ItemKind::Text | ItemKind::Code))
+            .filter_map(|i| snipdeck_colour::literal(&i.preview))
+            .map(|c| [c.r, c.g, c.b, c.a])
+            .collect()
+    }
+
     fn row(&self, item: &Item, position: usize, mixed: bool, hit_tag: Option<&str>) -> Row {
         let (title, preview) = card_texts(item);
         let marks = if mixed {
@@ -1205,6 +1224,46 @@ mod tests {
             window: 0,
             focus,
         }
+    }
+
+    #[test]
+    fn a_palette_list_gives_its_colours_whole_and_other_lists_give_none() {
+        let mut f = fixture();
+        let mut pal = List::new(f.board, Name::new("Brand").expect("n"), at());
+        pal.view = snipdeck_core::ListView::Palette;
+        f.store.insert_list(&pal, Placement::Last).expect("list");
+        let put = |f: &mut Fixture, list: ListId, text: &str, sensitive: bool| {
+            let mut item = Item::new(list, String::new(), ItemKind::Text, at());
+            item.sensitive = sensitive;
+            item.preview = if sensitive {
+                String::new()
+            } else {
+                Item::preview_of(text, false)
+            };
+            let content = Content::Inline(Inline::new(text.as_bytes().to_vec()).expect("inline"));
+            let formats = Formats::new(vec![Format::Text(content)]).expect("formats");
+            f.store
+                .insert_item(&item, &formats, Placement::Last)
+                .expect("insert");
+        };
+        put(&mut f, pal.id, "#ff0000", false);
+        put(&mut f, pal.id, "not a colour", false);
+        put(&mut f, pal.id, "#00ff00", true);
+        put(&mut f, pal.id, "#0000ff", false);
+        let replies = f.replies;
+        put(&mut f, replies, "#123456", false);
+        let mut model =
+            PanelModel::load_cached(&f.store, None, None, &IndexCache::new()).expect("model");
+        model.select_list(&f.store, f.replies).expect("select");
+        assert!(model.palette_colours().is_empty(), "not a palette");
+        model.select_list(&f.store, pal.id).expect("select");
+        assert_eq!(
+            model.palette_colours(),
+            vec![[255, 0, 0, 255], [0, 0, 255, 255]],
+            "colour items only, the sensitive one left out"
+        );
+        model.set_query(&f.store, "zzz").expect("query");
+        assert_eq!(model.palette_colours().len(), 2, "a search leaves it whole");
     }
 
     // PERF-5: the rows are built once per change, however many times the controller asks.
