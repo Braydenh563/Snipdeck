@@ -13,6 +13,7 @@ const UNDO_MAX: usize = 50;
 /// The row after the 13 styles that writes the selection back as plain letters.
 pub const PLAIN_ROW: usize = FancyStyle::ALL.len();
 
+/// The editor's text, the field's selection and the states Undo brings back.
 #[derive(Debug, Default)]
 pub struct StylesEditor {
     text: String,
@@ -21,11 +22,13 @@ pub struct StylesEditor {
 }
 
 impl StylesEditor {
+    /// The whole text.
     #[must_use]
     pub fn text(&self) -> &str {
         &self.text
     }
 
+    /// The selection as byte offsets (empty is a caret).
     #[must_use]
     pub fn selection(&self) -> Range<usize> {
         self.sel.clone()
@@ -86,6 +89,7 @@ impl StylesEditor {
         Some(self.sel.clone())
     }
 
+    /// Whether Undo has a state to bring back.
     #[must_use]
     pub fn can_undo(&self) -> bool {
         !self.undo.is_empty()
@@ -224,7 +228,10 @@ mod tests {
         e.apply(0);
         e.select(0, e.text().len());
         e.apply(3);
-        assert_eq!(e.text(), fancy_range("Hello", 0..5, Some(FancyStyle::ALL[3])));
+        assert_eq!(
+            e.text(),
+            fancy_range("Hello", 0..5, Some(FancyStyle::ALL[3]))
+        );
         e.select(0, e.text().len());
         e.apply(PLAIN_ROW);
         assert_eq!(e.text(), "Hello");

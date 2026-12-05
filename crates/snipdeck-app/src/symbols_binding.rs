@@ -210,23 +210,24 @@ impl Glue {
 
     /// Replace the match at the selection (or the next one), then select the one after it.
     pub fn replace_one(&self, w: &ui::PanelWindow, find: &str, with: &str, flags: i32) {
-        let done = self
-            .inner
-            .borrow_mut()
-            .editor
-            .replace_one(find, with, FindOpts::from_bits(flags));
+        let done =
+            self.inner
+                .borrow_mut()
+                .editor
+                .replace_one(find, with, FindOpts::from_bits(flags));
         if done {
             let sel = self.inner.borrow().editor.selection();
             self.put_back(w, sel);
         }
     }
 
+    /// Replace every match of `find`.
     pub fn replace_all(&self, w: &ui::PanelWindow, find: &str, with: &str, flags: i32) {
-        let done = self
-            .inner
-            .borrow_mut()
-            .editor
-            .replace_all(find, with, FindOpts::from_bits(flags));
+        let done =
+            self.inner
+                .borrow_mut()
+                .editor
+                .replace_all(find, with, FindOpts::from_bits(flags));
         if done {
             let sel = self.inner.borrow().editor.selection();
             self.put_back(w, sel);

@@ -2,7 +2,7 @@
 //! a number of columns, with the keyboard table and the group jump points. Slint-free (the
 //! binding turns [`Grid`] into the window's rows), so it is tested without a window.
 
-use snipdeck_symbols::{Catalog, FancyStyle, Kind, Lang, SymbolId, fancy, search};
+use snipdeck_symbols::{Catalog, FancyStyle, Kind, Lang, SymbolId, fancy, plain, search};
 use snipdeck_ui::symbol_nav::NavRow;
 
 /// Height of a section header row.
@@ -265,7 +265,11 @@ pub fn build_styles(typed: &str) -> (Grid, Vec<String>) {
         y += CHIP_H;
         grid.items.push(i);
         grid.nav.push(NavRow::cells(i, 1));
-        texts.push(FancyStyle::ALL.get(i).map_or_else(|| plain(typed), |s| fancy(typed, *s)));
+        texts.push(
+            FancyStyle::ALL
+                .get(i)
+                .map_or_else(|| plain(typed), |s| fancy(typed, *s)),
+        );
     }
     (grid, texts)
 }
