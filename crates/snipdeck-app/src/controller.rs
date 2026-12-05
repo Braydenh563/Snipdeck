@@ -883,6 +883,7 @@ where
             symbol_menu: self.symbol_menu_view(),
             choose_menu: self.choose_menu_view(),
             marked_count: self.model.marked_count(),
+            palette: self.model.palette_colours(),
             focus_row: self.focus_row,
             focus_seq: self.focus_seq,
             rename_row,

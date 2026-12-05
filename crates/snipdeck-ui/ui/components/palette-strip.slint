@@ -24,30 +24,29 @@ export component PaletteStrip inherits Rectangle {
     clip: true;
     accessible-role: none;
 
-    HorizontalLayout {
-        padding-left: Space.s2;
-        padding-right: Space.s2;
-        padding-top: Space.s1;
-        spacing: root.gap;
-        alignment: start;
-        for sw[i] in root.swatches: Rectangle {
-            visible: i < root.shown;
-            width: i < root.shown ? root.cell : 0px;
-            height: root.cell;
-            background: sw.color;
-            border-radius: Radius.sm;
-            border-width: 1px;
-            border-color: Theme.border-default;
-            accessible-role: none;
-        }
-        if root.more-label != "" && root.swatches.length > root.shown: Text {
-            text: root.more-label;
-            color: Theme.text-secondary;
-            font-family: Fonts.sans;
-            font-size: Type.sm;
-            vertical-alignment: center;
-            height: root.cell;
-            accessible-role: none;
-        }
+    // Placed by hand, not in a layout: the width the squares fit in comes from the strip's own
+    // width, and a layout would feed the squares back into it (a binding loop).
+    for sw[i] in root.swatches: Rectangle {
+        visible: i < root.shown;
+        x: Space.s2 + i * (root.cell + root.gap);
+        y: Space.s1;
+        width: root.cell;
+        height: root.cell;
+        background: sw.color;
+        border-radius: Radius.sm;
+        border-width: 1px;
+        border-color: Theme.border-default;
+        accessible-role: none;
+    }
+    if root.more-label != "" && root.swatches.length > root.shown: Text {
+        x: Space.s2 + root.shown * (root.cell + root.gap);
+        y: Space.s1;
+        height: root.cell;
+        text: root.more-label;
+        color: Theme.text-secondary;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        vertical-alignment: center;
+        accessible-role: none;
     }
 }
