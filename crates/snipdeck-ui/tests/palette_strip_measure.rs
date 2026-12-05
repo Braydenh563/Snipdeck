@@ -71,7 +71,8 @@ fn squares(frame: &Frame, (left, top, width, height): (f32, f32, f32, f32)) -> (
         }
         prev = on;
     }
-    let bg = frame.pixel(right - 1, line);
+    // The left padding is bare strip: the right edge may carry the Panel border.
+    let bg = frame.pixel(left.round() as u32 + 2, line);
     let text_after = ((last_end + 4)..right.min(frame.width)).any(|px| {
         frame
             .pixel(px, line)
