@@ -214,10 +214,17 @@ export component SymbolsView inherits Rectangle {
     // Ctrl+F in the Panel: each time this goes up the search field takes the caret and selects its text.
     in property <int> search-ticks: 0;
     changed search-ticks => {
-        search.focus();
-        search.select-all();
+        // On the Styles tab Ctrl+F opens the find bar (the editor's text is not selected over).
+        if root.kind == 5 {
+            root.open-find();
+        } else {
+            search.focus();
+            search.select-all();
+        }
     }
     callback focus-changed(bool);
+    // A field of the find bar took or lost the keyboard.
+    callback find-focus-changed(bool);
     callback composing-changed(bool);
     // The name of the cell under the pointer ("" when it leaves): the Panel's footer shows it.
     callback hover-name(string);
@@ -372,7 +379,8 @@ export component SymbolsView inherits Rectangle {
                 step(forward) => { root.find-step(root.find-text, root.find-flags, forward); }
                 replace-one() => { root.replace-one(root.find-text, root.replace-text, root.find-flags); }
                 replace-all() => { root.replace-all(root.find-text, root.replace-text, root.find-flags); }
-                close() => { root.find-open = false; }
+                close() => { root.find-open = false; root.find-focus-changed(false); }
+                focus-changed(on) => { root.find-focus-changed(on); }
             }
         }
 

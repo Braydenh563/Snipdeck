@@ -182,10 +182,15 @@ impl Glue {
     /// Row `flat` (a style, or Plain) was chosen: the selection, or all the text, is written in it. Whether it changed.
     pub fn style_apply(&self, w: &ui::PanelWindow, flat: i32) -> bool {
         let sel = self.inner.borrow_mut().editor.apply(index(flat));
-        sel.is_some_and(|sel| {
+        if let Some(sel) = sel {
             self.put_back(w, sel);
             true
-        })
+        } else {
+            // Nothing changed (Plain on plain text): the caret and selection still go back to the field.
+            let sel = self.inner.borrow().editor.selection();
+            self.put_selection(w, &sel);
+            false
+        }
     }
 
     /// Undo the last style, replace or Replace all.

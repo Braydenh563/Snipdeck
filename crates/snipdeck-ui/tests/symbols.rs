@@ -1224,3 +1224,31 @@ fn the_styles_field_is_a_multi_line_editor_with_its_own_tools() {
         "Enter is a new line, not a paste"
     );
 }
+
+/// The Panel's window-level keys leave the find bar its typing, and Esc never wipes the editor's text.
+#[test]
+fn the_find_bar_keeps_its_typing_and_escape_does_not_wipe_the_editor() {
+    let s = open(320, false, 5, |_| Vec::new());
+    let _ = render(&s);
+    key(&s, "a");
+    key(&s, "b");
+    assert_eq!(s.h.component.get_symbol_query(), "ab");
+    let find =
+        i_slint_backend_testing::ElementHandle::find_by_accessible_label(&s.h.component, "Find")
+            .find(|e| e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Button))
+            .expect("the Find button");
+    find.invoke_accessible_default_action();
+    let _ = render(&s);
+    key(&s, "z");
+    assert_eq!(
+        s.h.component.get_symbol_query(),
+        "ab",
+        "typing in the Find field does not reach the editor"
+    );
+    key(&s, &char::from(slint::platform::Key::Escape).to_string());
+    assert_eq!(
+        s.h.component.get_symbol_query(),
+        "ab",
+        "Esc in the find bar leaves the text"
+    );
+}

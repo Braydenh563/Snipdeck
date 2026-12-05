@@ -870,12 +870,14 @@ export component PanelWindow inherits Window {
     changed rows => { root.row-tips-close(); }
     changed symbol-rows => { root.row-tips-close(); }
     property <bool> symbol-search-focused: false;
+    // A field of the Styles find bar has the keyboard: it keeps its typing, Esc and edit chords.
+    property <bool> symbol-find-focused: false;
     // Ctrl+F on the Symbols or Colours tab: counts the requests for that tab's own search field.
     property <int> search-ticks: 0;
     // A text field other than the list search owns the editing keys (Ctrl+Z, Ctrl+Y undo the typing there, not
     // the library): the Symbols search, a group rename, quick add, a Colours field. One test for every
     // window-level editing chord.
-    property <bool> field-owns-edit-keys: root.symbol-search-focused || root.header-renaming-row >= 0 || quick.expanded || (root.colours-open && ColourState.text-focused);
+    property <bool> field-owns-edit-keys: root.symbol-search-focused || root.symbol-find-focused || root.header-renaming-row >= 0 || quick.expanded || (root.colours-open && ColourState.text-focused);
     property <bool> symbol-composing: false;
     property <string> symbol-hover-name: "";
     property <string> symbol-typed: "";
@@ -1551,7 +1553,11 @@ export component PanelWindow inherits Window {
                     return accept;
                 }
                 if (root.symbols-open && event.text == Key.Escape) {
-                    if (root.symbol-query != "") {
+                    // In the find bar Esc closes the bar; in the Styles editor it never wipes the text.
+                    if (root.symbol-find-focused) {
+                        return reject;
+                    }
+                    if (root.symbol-query != "" && root.symbol-kind != 5) {
                         root.symbol-query = "";
                         root.symbol-query-changed("");
                     } else {
@@ -1763,7 +1769,7 @@ export component PanelWindow inherits Window {
                     root.viewer-requested(root.sel);
                     return accept;
                 }
-                if (root.symbols-open && !root.symbol-search-focused && !switcher.has-focus && !kebab.has-focus && event.text != " " && root.printable(event.text)) {
+                if (root.symbols-open && !root.symbol-search-focused && !root.symbol-find-focused && !switcher.has-focus && !kebab.has-focus && event.text != " " && root.printable(event.text)) {
                     root.symbol-typed = event.text;
                     root.symbol-typed-ticks += 1;
                     return accept;
@@ -2905,6 +2911,7 @@ export component PanelWindow inherits Window {
                                 root.keyboard-requested();
                             }
                         }
+                        find-focus-changed(on) => { root.symbol-find-focused = on; }
                         composing-changed(on) => { root.symbol-composing = on; }
                         hover-name(name) => { root.symbol-hover-name = name; }
                         grid-move(code) => { root.symbol-move(code); }

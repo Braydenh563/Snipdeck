@@ -26,6 +26,12 @@ export component FindBar inherits VerticalLayout {
     callback close();
     // A field of the bar took the focus: the host may scroll it into view.
     callback field-focused(y: length, h: length);
+    // Whether one of the bar's two fields has the keyboard: a host with window-level keys leaves those fields their typing.
+    out property <bool> fields-focused: find-field.has-focus || root.replace-focused;
+    property <bool> replace-focused: false;
+    callback focus-changed(on: bool);
+    // The bar is created with its Find field already focused (a change handler does not see that).
+    init => { root.focus-changed(root.fields-focused); }
     spacing: Space.s2;
     HorizontalLayout {
         spacing: Space.s1;
@@ -55,6 +61,7 @@ export component FindBar inherits VerticalLayout {
                     return false;
                 }
                 changed has-focus => {
+                    root.focus-changed(self.has-focus || root.replace-focused);
                     if (self.has-focus) { root.field-focused(self.absolute-position.y, self.height); }
                 }
             }
@@ -157,6 +164,8 @@ export component FindBar inherits VerticalLayout {
                 root.replace-one();
             }
             changed has-focus => {
+                root.replace-focused = self.has-focus;
+                root.focus-changed(self.has-focus || find-field.has-focus);
                 if (self.has-focus) { root.field-focused(self.absolute-position.y, self.height); }
             }
         }
