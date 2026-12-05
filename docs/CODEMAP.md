@@ -11775,7 +11775,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/repaint.rs` | 6 |
 | `crates/snipdeck-ui/tests/review_fixes_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/review_fixes_pixels.rs` | 7 |
-| `crates/snipdeck-ui/tests/scroll_gutter.rs` | 7 |
+| `crates/snipdeck-ui/tests/scroll_gutter.rs` | 8 |
 | `crates/snipdeck-ui/tests/scrollbar.rs` | 8 |
 | `crates/snipdeck-ui/tests/stand_in_title_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/suggest_hint.rs` | 6 |

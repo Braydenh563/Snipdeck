@@ -115,6 +115,27 @@ fn the_panel_rows_stay_left_of_the_scrollbar_well() {
     );
 }
 
+#[test]
+fn the_panel_delete_buttons_stay_left_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::PanelWindow::new, 320, 560);
+    fixture::populate(&h.component);
+    fixture::set_rows(&h.component, fixture::numbered_rows(40));
+    h.component.set_delete_mode(true);
+    let _ = h.render_settled();
+    let lists: Vec<_> = ElementQuery::from_root(&h.component)
+        .match_accessible_role(AccessibleRole::List)
+        .find_all();
+    let list_right = right(lists.first().expect("the item list"));
+    let bad: Vec<_> = content_in_well(&h.component, list_right)
+        .into_iter()
+        .filter(|l| l.contains("Delete"))
+        .collect();
+    assert!(
+        bad.is_empty(),
+        "panel delete buttons reach under the hovered scrollbar: {bad:?}"
+    );
+}
+
 #[path = "support/editor_fixture.rs"]
 mod editor_fixture;
 #[path = "support/main_fixture.rs"]
