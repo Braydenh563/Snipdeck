@@ -2832,9 +2832,6 @@ msgstr "PNG，{} × {}，{}"
 msgid "PageUp or PageDown"
 msgstr "Page Up 或 Page Down"
 
-msgid "Palette colours"
-msgstr "调色板颜色"
-
 msgid "Panel"
 msgstr "面板"
 

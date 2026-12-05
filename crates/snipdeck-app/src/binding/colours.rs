@@ -611,22 +611,19 @@ where
     }
 
     /// The target of entry `i` of the Save to… menu: a list, "New list…" (the entry after the last
-    /// list), "New palette…" (the one after that), or the home list for a negative index.
+    /// list), "New palette…" (the one after that), or the home list for a negative or
+    /// out-of-range index.
     fn save_target(&self, i: i32) -> SaveTarget {
         let Ok(i) = usize::try_from(i) else {
             return SaveTarget::Home;
         };
         let inner = self.colours.inner.borrow();
-        inner.lists.get(i).copied().map_or_else(
-            || {
-                if i == inner.lists.len() {
-                    SaveTarget::NewList
-                } else {
-                    SaveTarget::NewPalette
-                }
-            },
-            SaveTarget::List,
-        )
+        match i.cmp(&inner.lists.len()) {
+            std::cmp::Ordering::Less => SaveTarget::List(inner.lists[i]),
+            std::cmp::Ordering::Equal => SaveTarget::NewList,
+            std::cmp::Ordering::Greater if i == inner.lists.len() + 1 => SaveTarget::NewPalette,
+            std::cmp::Ordering::Greater => SaveTarget::Home,
+        }
     }
 
     #[allow(

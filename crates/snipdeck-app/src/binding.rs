@@ -2197,10 +2197,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                     .filter_map(|r| {
                         let (color, on) =
                             crate::colour_words::swatch_of_kind(r.kind, &r.preview, r.sensitive);
-                        on.then(|| ui::PaletteSwatch {
-                            color,
-                            label: r.preview.as_str().into(),
-                        })
+                        on.then_some(ui::PaletteSwatch { color })
                     })
                     .collect::<Vec<_>>()
             })

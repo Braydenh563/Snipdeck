@@ -2840,9 +2840,6 @@ msgstr "PNG, {} × {}, {}"
 msgid "PageUp or PageDown"
 msgstr "Re Pág o Av Pág"
 
-msgid "Palette colours"
-msgstr "Colores de la paleta"
-
 msgid "Panel"
 msgstr "Panel"
 
