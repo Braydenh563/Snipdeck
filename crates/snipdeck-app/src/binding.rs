@@ -2204,7 +2204,8 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                     })
                     .collect::<Vec<_>>()
             })
-            .unwrap_or_default(),
+            .unwrap_or_default()
+            .into_iter(),
     ));
     window.set_rename_row(view.rename_row.map_or(-1, to_i32));
     window.set_rename_seq(i32::try_from(view.rename_seq).unwrap_or(i32::MAX));
