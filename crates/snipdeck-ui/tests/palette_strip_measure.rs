@@ -56,7 +56,8 @@ fn strip(h: &Harness<PanelWindow>) -> Option<(f32, f32, f32, f32)> {
 /// "+N more" text) is drawn to the right of the last run.
 fn squares(frame: &Frame, (left, top, width, height): (f32, f32, f32, f32)) -> (usize, bool) {
     let line = (top + height / 2.0).round() as u32;
-    let right = (left + width).round() as u32;
+    // The Panel draws a 1 px border on its right edge (x = 319 at 320 px): not the strip's.
+    let right = (left + width).round() as u32 - 1;
     let is_swatch = |px: [u8; 3]| px.iter().zip(MAGENTA).all(|(a, b)| a.abs_diff(b) <= 6);
     let mut runs = 0;
     let mut prev = false;
