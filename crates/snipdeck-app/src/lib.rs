@@ -81,6 +81,7 @@ pub mod startup;
 pub mod store_data;
 pub mod suggest_hint;
 pub mod symbols_binding;
+pub mod styles_editor;
 pub mod symbols_panel;
 pub mod template_help;
 pub mod text_scale;

@@ -6,6 +6,8 @@ import { Theme, Type, Space, Radius, Motion, Fonts, SystemLook } from "theme.sli
 import { Icons } from "icons.slint";
 import { Icon } from "components/icon.slint";
 import { SearchField } from "components/text_field.slint";
+import { Button, ButtonSize } from "components/button.slint";
+import { FindBar } from "components/find-bar.slint";
 import { Tab } from "components/tab.slint";
 import { EmptyState, EmptyStateKind } from "components/empty_state.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
@@ -114,12 +116,12 @@ export global SymbolTexts {
     pure public function style-name(i: int) -> string {
         return i == 0 ? @tr("Bold") : i == 1 ? @tr("Italic") : i == 2 ? @tr("Bold italic") : i == 3 ? @tr("Script")
             : i == 4 ? @tr("Bold script") : i == 5 ? @tr("Fraktur") : i == 6 ? @tr("Bold fraktur") : i == 7 ? @tr("Double-struck")
-            : i == 8 ? @tr("Sans-serif") : i == 9 ? @tr("Monospace") : i == 10 ? @tr("Circled") : i == 11 ? @tr("Fullwidth") : @tr("Small caps");
+            : i == 8 ? @tr("Sans-serif") : i == 9 ? @tr("Monospace") : i == 10 ? @tr("Circled") : i == 11 ? @tr("Fullwidth") : i == 12 ? @tr("Small caps") : @tr("Plain");
     }
     // A style row's screen-reader name: the style and the converted text.
     pure public function style-label(name: string, text: string) -> string { return @tr("{}: {}", name, text); }
     pure public function styles-empty() -> string { return @tr("Type some text above"); }
-    pure public function styles-empty-body() -> string { return @tr("Each style shows below; click one to paste it."); }
+    pure public function styles-empty-body() -> string { return @tr("Select part of it, then click a style to rewrite that part."); }
     pure public function sample-label() -> string { return @tr("Selected symbol"); }
     pure public function no-match(query: string) -> string { return @tr("No symbols match “{}”", query); }
     pure public function no-match-body() -> string { return @tr("Try another word, or a different kind."); }
@@ -162,6 +164,46 @@ export component SymbolsView inherits Rectangle {
     in property <int> typed-ticks: 0;
     pure callback art(int) -> image;
     callback query-edited(string);
+    // ---- The Styles tab's editor: a multi-line text whose selected part a style row rewrites ---------------------
+    // The host selects `select-from..select-to` (byte offsets) in the field each time `select-ticks` goes up.
+    in property <int> select-from;
+    in property <int> select-to;
+    in property <int> select-ticks: 0;
+    changed select-ticks => {
+        search.focus();
+        search.set-selection(root.select-from, root.select-to);
+    }
+    // The field's selection changed (the style rows preview the selected part, or all the text).
+    callback selection-changed(int, int);
+    in property <bool> can-undo: false;
+    callback style-undo();
+    // Copy (true) or paste (false) the whole text as it stands.
+    callback text-used(bool);
+    // Find and replace over the whole text; the flags are 1 Aa, 2 ab, 4 .*.
+    in-out property <bool> find-open: false;
+    in-out property <string> find-text;
+    in-out property <string> replace-text;
+    in-out property <bool> match-case: false;
+    in-out property <bool> whole-word: false;
+    in-out property <bool> use-regex: false;
+    in-out property <bool> replace-open: false;
+    in-out property <int> find-focus-request: 0;
+    callback find-step(string, int, bool);
+    callback replace-one(string, string, int);
+    callback replace-all(string, string, int);
+    pure callback match-count(string, string, int) -> int;
+    pure callback match-position(string, string, int, int) -> int;
+    pure callback invalid-pattern(string, int) -> bool;
+    property <int> find-flags: (root.match-case ? 1 : 0) + (root.whole-word ? 2 : 0) + (root.use-regex ? 4 : 0);
+    property <int> found: root.find-text == "" ? 0 : root.match-count(root.query, root.find-text, root.find-flags);
+    property <bool> find-invalid: root.find-text != "" && root.invalid-pattern(root.find-text, root.find-flags);
+    property <int> found-at: root.found == 0 ? 0 : root.match-position(root.query, root.find-text, root.find-flags, min(search.anchor, search.caret));
+    property <string> find-count: root.find-text == "" ? "" : root.find-invalid ? @tr("Invalid pattern") : root.found == 0 ? @tr("No matches") : root.found-at > 0 ? @tr("{}/{}", root.found-at, root.found) : @tr("{n} match" | "{n} matches" % root.found);
+    property <image> no-icon;
+    public function open-find() {
+        root.find-open = true;
+        root.find-focus-request += 1;
+    }
     callback kind-picked(int);
     callback group-picked(int);
     callback cell-used(int);
@@ -258,20 +300,79 @@ export component SymbolsView inherits Rectangle {
     VerticalLayout {
         // ---- Search (40) ------------------------------------------------------------------------------
         Rectangle {
-            height: Space.s8 + Space.s2;
+            height: search.box-height + Space.s2;
             search := SearchField {
                 x: Space.s2;
                 y: Space.s1;
                 width: parent.width - 2 * Space.s2;
                 height: self.box-height;
                 min-box-h: Space.s8;
+                single-line: root.kind != 5;
+                min-lines: 2;
+                max-lines: 4;
+                leading-icon: root.kind == 5 ? root.no-icon : Icons.magnifying-glass;
                 clearable: true;
                 placeholder: root.kind == 5 ? @tr("Type text to restyle") : @tr("Search emoji, kaomoji, icons, characters");
                 label: root.kind == 5 ? @tr("Text to restyle") : @tr("Search symbols");
                 clear-label: @tr("Clear search");
                 edited(text) => { root.query-edited(text); }
+                changed caret => { if (root.kind == 5) { root.selection-changed(min(self.anchor, self.caret), max(self.anchor, self.caret)); } }
+                changed anchor => { if (root.kind == 5) { root.selection-changed(min(self.anchor, self.caret), max(self.anchor, self.caret)); } }
                 changed has-focus => { root.focus-changed(self.has-focus); }
                 changed composing => { root.composing-changed(self.composing); }
+            }
+        }
+
+        // ---- Styles tools: Undo, Find, Copy, Paste of the whole text, then the find bar ------------------------------
+        if root.kind == 5: HorizontalLayout {
+            padding-left: Space.s2;
+            padding-right: Space.s2;
+            padding-bottom: Space.s1;
+            spacing: Space.s1;
+            alignment: start;
+            Button {
+                text: @tr("Undo");
+                size: ButtonSize.sm;
+                enabled: root.can-undo;
+                clicked => { root.style-undo(); }
+            }
+            Button {
+                text: @tr("Find");
+                size: ButtonSize.sm;
+                clicked => { root.open-find(); }
+            }
+            Button {
+                text: @tr("Copy all");
+                size: ButtonSize.sm;
+                enabled: root.query != "";
+                clicked => { root.text-used(true); }
+            }
+            Button {
+                text: @tr("Paste all");
+                size: ButtonSize.sm;
+                enabled: root.query != "";
+                clicked => { root.text-used(false); }
+            }
+        }
+        if root.kind == 5 && root.find-open: Rectangle {
+            height: findbar.preferred-height + Space.s1;
+            findbar := FindBar {
+                x: Space.s2;
+                width: parent.width - 2 * Space.s2;
+                find-text <=> root.find-text;
+                replace-text <=> root.replace-text;
+                match-case <=> root.match-case;
+                whole-word <=> root.whole-word;
+                use-regex <=> root.use-regex;
+                replace-open <=> root.replace-open;
+                found: root.found;
+                find-count: root.find-count;
+                find-invalid: root.find-invalid;
+                focus-request: root.find-focus-request;
+                step(forward) => { root.find-step(root.find-text, root.find-flags, forward); }
+                replace-one() => { root.replace-one(root.find-text, root.replace-text, root.find-flags); }
+                replace-all() => { root.replace-all(root.find-text, root.replace-text, root.find-flags); }
+                close() => { root.find-open = false; }
             }
         }
 

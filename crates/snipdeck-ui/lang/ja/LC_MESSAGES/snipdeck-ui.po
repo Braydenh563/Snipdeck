@@ -1278,9 +1278,6 @@ msgstr "スニペットを複製"
 msgid "Duplicated"
 msgstr "複製しました"
 
-msgid "Each style shows below; click one to paste it."
-msgstr "スタイルが下に並びます。クリックで貼り付けます。"
-
 msgid "Edit"
 msgstr "編集"
 
@@ -2862,6 +2859,9 @@ msgstr "パート {} / {}"
 msgid "Paste"
 msgstr "貼り付け"
 
+msgid "Paste all"
+msgstr "すべて貼り付け"
+
 msgid "Paste as plain text"
 msgstr "プレーンテキストで貼り付け"
 
@@ -3092,6 +3092,9 @@ msgstr "プレースホルダー"
 
 msgid "Placeholders are {}. To write a literal brace, double it: {} or {}"
 msgstr "プレースホルダーは {} で書きます。波括弧そのものを書くには二重にします：{} または {}"
+
+msgid "Plain"
+msgstr "標準"
 
 msgid "Plain text"
 msgstr "プレーンテキスト"
@@ -3629,6 +3632,9 @@ msgstr "スニペットを選択"
 
 msgid "Select or unselect the row"
 msgstr "行の選択を切り替える"
+
+msgid "Select part of it, then click a style to rewrite that part."
+msgstr "一部を選択して、スタイルをクリックすると書き換えます。"
 
 msgid "Select several items"
 msgstr "複数のスニペットを選択"

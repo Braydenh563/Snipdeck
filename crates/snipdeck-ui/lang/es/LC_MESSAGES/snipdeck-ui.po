@@ -1280,9 +1280,6 @@ msgstr "Duplica el fragmento"
 msgid "Duplicated"
 msgstr "Duplicado"
 
-msgid "Each style shows below; click one to paste it."
-msgstr "Cada estilo aparece abajo; un clic lo pega."
-
 msgid "Edit"
 msgstr "Editar"
 
@@ -2870,6 +2867,9 @@ msgstr "Parte {} de {}"
 msgid "Paste"
 msgstr "Pegar"
 
+msgid "Paste all"
+msgstr "Pegar todo"
+
 msgid "Paste as plain text"
 msgstr "Pegar como texto sin formato"
 
@@ -3100,6 +3100,9 @@ msgstr "Marcadores de posición"
 
 msgid "Placeholders are {}. To write a literal brace, double it: {} or {}"
 msgstr "Los marcadores se escriben entre {}. Para escribir una llave literal, duplícala: {} o {}"
+
+msgid "Plain"
+msgstr "Normal"
 
 msgid "Plain text"
 msgstr "Texto sin formato"
@@ -3643,6 +3646,9 @@ msgstr "Seleccionar fragmentos"
 
 msgid "Select or unselect the row"
 msgstr "Seleccionar o deseleccionar la fila"
+
+msgid "Select part of it, then click a style to rewrite that part."
+msgstr "Selecciona una parte y haz clic en un estilo para reescribirla."
 
 msgid "Select several items"
 msgstr "Seleccionar varios fragmentos"

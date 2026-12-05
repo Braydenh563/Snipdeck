@@ -294,6 +294,20 @@ export component PanelWindow inherits Window {
     callback symbol-move(int);
     callback symbol-menu-requested(int);
     callback symbol-columns-changed(int);
+    // The Styles tab's editor (see SymbolsView): the selection to put in the field, and what the tab asks of the host.
+    in property <int> symbol-select-from: 0;
+    in property <int> symbol-select-to: 0;
+    in property <int> symbol-select-ticks: 0;
+    in property <bool> symbol-can-undo: false;
+    callback symbol-selection-changed(int, int);
+    callback symbol-style-undo();
+    callback symbol-text-used(bool);
+    callback symbol-find-step(string, int, bool);
+    callback symbol-replace-one(string, string, int);
+    callback symbol-replace-all(string, string, int);
+    pure callback symbol-match-count(string, string, int) -> int;
+    pure callback symbol-match-position(string, string, int, int) -> int;
+    pure callback symbol-invalid-pattern(string, int) -> bool;
     in property <bool> recent-paused: false;
     // The library is locked behind a master password: the list is empty and nothing is collected until it is unlocked.
     in property <bool> recent-locked: false;
@@ -1545,7 +1559,8 @@ export component PanelWindow inherits Window {
                     }
                     return accept;
                 }
-                if (root.symbols-open && !switcher.has-focus && (root.symbol-search-focused || rest.has-focus)) {
+                // The Styles tab's field is a multi-line editor: its arrows, Home/End and Enter are the editor's own (Tab reaches the rows).
+                if (root.symbols-open && root.symbol-kind != 5 && !switcher.has-focus && (root.symbol-search-focused || rest.has-focus)) {
                     // The grid has one selection; the search field keeps the focus and the arrows drive the grid.
                     if (event.text == Key.DownArrow) {
                         if (root.symbol-search-focused) { root.symbol-enter-grid-ticks += 1; } else { root.symbol-move(3); }
@@ -2858,6 +2873,19 @@ export component PanelWindow inherits Window {
                         enter-grid-ticks: root.symbol-enter-grid-ticks;
                         art(i) => { root.symbol-art(i) }
                         query-edited(text) => { root.symbol-query-changed(text); }
+                        select-from: root.symbol-select-from;
+                        select-to: root.symbol-select-to;
+                        select-ticks: root.symbol-select-ticks;
+                        can-undo: root.symbol-can-undo;
+                        selection-changed(a, b) => { root.symbol-selection-changed(a, b); }
+                        style-undo() => { root.symbol-style-undo(); }
+                        text-used(copy) => { root.symbol-text-used(copy); }
+                        find-step(f, flags, fwd) => { root.symbol-find-step(f, flags, fwd); }
+                        replace-one(f, w, flags) => { root.symbol-replace-one(f, w, flags); }
+                        replace-all(f, w, flags) => { root.symbol-replace-all(f, w, flags); }
+                        match-count(text, f, flags) => { root.symbol-match-count(text, f, flags) }
+                        match-position(text, f, flags, from) => { root.symbol-match-position(text, f, flags, from) }
+                        invalid-pattern(f, flags) => { root.symbol-invalid-pattern(f, flags) }
                         kind-picked(k) => {
                             root.symbol-kind = k;
                             root.symbol-kind-changed(k);
