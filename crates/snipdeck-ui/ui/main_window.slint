@@ -752,6 +752,7 @@ export component MainWindow inherits Window {
     property <bool> view-compact: false;
     property <bool> toolbar-toggles: true;
     property <bool> toolbar-tight: false;
+    property <bool> toolbar-nopanel: false;
     // The heading row's Filter and Sort buttons drop their words (the tooltip keeps them) when the row is too narrow for both.
     property <bool> heading-compact: false;
     property <length> caption-inset: SystemLook.caption-inset;
@@ -892,13 +893,14 @@ export component MainWindow inherits Window {
         // The tiers leave the search field its 150px floor (scaled): each width is the controls that stay plus 150px.
         root.toolbar-keys = room >= 854px;
         root.commands-compact = room < 776px;
-        // The Detail pane toggle never leaves the bar (it is the only button that gives the pane's room back), so the tiers
-        // below the view toggles count its 36px: the last two tiers are 36px higher than they were when it left with the view toggles.
-        root.view-compact = room < 728px;
+        root.view-compact = room < 726px;
         root.toolbar-toggles = room >= 728px;
-        // Last tier: Panel, Undo and Redo leave the bar (Ctrl+Z, Ctrl+Y and the Commands list keep them) and New item is an icon.
-        root.toolbar-tight = room < 516px;
-        root.heading-compact = room < 416px;
+        // The Detail pane toggle never leaves the bar (it is the only button that gives the pane's room back). Below the
+        // view toggles it costs 44px (36 and the gap), so the Panel button and its divider (48px) leave first, from 524px.
+        root.toolbar-nopanel = room < 524px;
+        // Last tier: Undo and Redo leave the bar too (Ctrl+Z, Ctrl+Y and the Commands list keep them) and New item is an icon.
+        root.toolbar-tight = room < 480px;
+        root.heading-compact = room < 380px;
     }
     // The Colour block needs room above the list. Set from `changed height` (not bound to `root.height`: the
     // block changes the layout, and a binding on the height would loop).
@@ -2214,7 +2216,7 @@ export component MainWindow inherits Window {
                             padding-right: Space.s1;
                             HorizontalLayout {
                                 spacing: 0px;
-                                if !root.toolbar-tight: panel-show := IconButton {
+                                if !root.toolbar-tight && !root.toolbar-nopanel: panel-show := IconButton {
                                     scaled: true;
                                     side-override: root.ctl-h;
                                     icon: Icons.picture-in-picture;
@@ -2225,7 +2227,7 @@ export component MainWindow inherits Window {
                                     own-tooltip: true;
                                     clicked => { root.panel-requested(); }
                                 }
-                                if !root.toolbar-tight: Rectangle {
+                                if !root.toolbar-tight && !root.toolbar-nopanel: Rectangle {
                                     width: Space.s3;
                                     height: root.ctl-h;
                                     Rectangle {
@@ -2376,7 +2378,7 @@ export component MainWindow inherits Window {
                                 }
                                 // Space between the view buttons' frame and the Detail pane toggle, so they never read as one control.
                                 Rectangle {
-                                    width: root.toolbar-toggles ? Space.s2 : 0px;
+                                    width: Space.s2;
                                     height: root.ctl-h;
                                 }
                                 // Shows or hides the Detail pane (Ctrl+Shift+B); the View menu has the same choice.
