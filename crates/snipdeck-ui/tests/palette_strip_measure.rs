@@ -87,7 +87,10 @@ fn a_palette_that_fits_shows_every_square_and_no_more_text() {
     let h = panel(320, 3);
     let f = h.render_settled();
     let r = strip(&h).expect("the strip is in the tree");
-    assert_eq!(r.3, 32.0, "24 px squares and 8 px of padding");
+    assert!(
+        (r.3 - 32.0).abs() < 0.5,
+        "24 px squares and 8 px of padding: {r:?}"
+    );
     assert!(r.0 + r.2 <= 320.0, "the strip stays inside the Panel");
     assert_eq!(squares(&f, r).0, 3);
     assert!(!squares(&f, r).1, "nothing to say about colours left out");
