@@ -36,6 +36,7 @@ import { GroupHeader } from "components/group-header.slint";
 import { ItemCard, ItemKind, ItemCardVariant } from "components/item-card.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 import { PinnedStrip, PinnedItem } from "components/pinned-strip.slint";
+import { PaletteStrip, PaletteSwatch } from "components/palette-strip.slint";
 import { BoardSwitcher } from "components/board-switcher.slint";
 import { ListTabBar, TabItem, ClockTab } from "components/tab.slint";
 import { Chooser, ChoiceEntry } from "components/chooser.slint";
@@ -226,6 +227,8 @@ export component PanelWindow inherits Window {
     in property <color> board-color: Theme.text-secondary;
     in property <[TabItem]> tabs;
     in property <[PinnedItem]> pinned;
+    // The colours of the shown list when it is a palette (empty otherwise): drawn as a strip above its rows.
+    in property <[PaletteSwatch]> palette;
     in property <[PanelRow]> rows;
     // A group header that should start renaming (the controller counts requests in `rename-seq`).
     in property <int> rename-row: -1;
@@ -784,14 +787,16 @@ export component PanelWindow inherits Window {
     out property <length> min-h: max(240px, root.header-h + root.tabs-h + Space.s2
         + (root.layout == PanelLayout.cards ? 1 : 3) * root.row-h-of(root.layout)
         + (root.layout == PanelLayout.list ? 2 * Space.s1 + root.quick-h : 0px)
-        + Space.s2 + root.footer-h);
+        + Space.s2 + root.footer-h + root.palette-h);
     // The pinned strip (36) goes when the list under it would show fewer than two rows (one row of tiles in Cards).
     // Set by update-pins() from `changed` handlers (reading `root.height` in a binding would loop with the layout).
     property <bool> pins-fit: true;
     // The strip's height (`PinnedStrip`): a chip and 4px, never under 36.
+    // The palette strip's height (`PaletteStrip`), counted while it shows.
+    property <length> palette-h: root.palette.length > 0 && !root.searching && !root.list-hidden ? Space.s6 * SystemLook.text-scale + Space.s2 : 0px;
     property <length> pins-h: max(Space.s8 + Space.s1, max(Space.s6 + Space.s1, Type.line-sm + Space.s3) + Space.s1);
     function update-pins() {
-        root.pins-fit = root.height - root.header-h - root.tabs-h - root.pins-h - root.footer-h - Space.s2 - root.quick-h
+        root.pins-fit = root.height - root.header-h - root.tabs-h - root.pins-h - root.footer-h - Space.s2 - root.quick-h - root.palette-h
             >= (root.eff-layout == PanelLayout.cards ? 1 : 2) * root.layout-row-h + root.row-gap;
     }
     changed height => { root.update-pins(); }
@@ -2354,6 +2359,12 @@ export component PanelWindow inherits Window {
                     }
                 }
 
+                // Hidden while a query narrows the rows: the strip would show only the matches.
+                if root.palette.length > 0 && !root.searching && !root.list-hidden: PaletteStrip {
+                    swatches: root.palette;
+                    more-label: self.shown < root.palette.length ? @tr("+{} more", root.palette.length - self.shown) : "";
+                }
+
                 // ---- The deck ---------------------------------------------------------------------------
                 deck := Rectangle {
                     vertical-stretch: 1;
@@ -3267,9 +3278,14 @@ export component PanelWindow inherits Window {
             // Just above the footer, so its Undo never lies on "Open Main window" (blind test 3 H9). The selection bar
             // and the paste stack take the footer's slot with buttons of their own: the toast then stays above them,
             // at the foot of the deck.
-            y: root.footer-shown
+            // Where it sits by default; it moves above the "+ New item" row or the open box only when it would
+            // lie over them: making notes in a row must not leave the Add button under the toast (owner report).
+            property <length> rest-y: root.footer-shown
                 ? root.height - root.footer-h - self.height - Space.s1
                 : deck.absolute-position.y + deck.height - self.height - Space.s2;
+            property <bool> over-quick: quick.visible && self.rest-y < quick.absolute-position.y + quick.height
+                && self.rest-y + self.height > quick.absolute-position.y;
+            y: self.over-quick ? max(deck.absolute-position.y + Space.s1, quick.absolute-position.y - self.height - Space.s1) : self.rest-y;
             // The toast goes with its button: the focus goes back to typing first.
             undo => { root.focus-typing(); root.toast-undo(); }
             edit => { root.focus-typing(); root.toast-edit(); }

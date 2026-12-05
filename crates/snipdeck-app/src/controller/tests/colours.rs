@@ -832,6 +832,39 @@ fn save_to_new_list_makes_a_list_named_by_the_translated_default_and_saves_into_
 }
 
 #[test]
+fn save_to_new_palette_makes_a_palette_list_named_by_the_translated_default() {
+    let mut w = world();
+    w.ctl.set_starter_words(&crate::starter::StarterWords {
+        new_palette: "Neue Palette".into(),
+        ..crate::starter::StarterWords::english()
+    });
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::NewPalette));
+    let made = w.ctl.colour_save_targets().last().unwrap().clone();
+    assert_eq!(made.name, "Neue Palette 1");
+    assert_eq!(items_of(&w, made.id).last().unwrap().1, "#3a7bd5");
+    assert_eq!(
+        w.ctl.store().list(made.id).unwrap().view,
+        snipdeck_core::ListView::Palette
+    );
+    // The Panel's tab for it says it is a palette (the strip), and no other tab does.
+    let view = w.ctl.view();
+    let palettes: Vec<&str> = view
+        .tabs
+        .iter()
+        .filter(|t| t.palette)
+        .map(|t| t.name.as_str())
+        .collect();
+    assert_eq!(palettes, ["Neue Palette 1"]);
+    // A plain new list stays a plain list.
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::NewList));
+    let plain = w.ctl.colour_save_targets().last().unwrap().id;
+    assert_ne!(
+        w.ctl.store().list(plain).unwrap().view,
+        snipdeck_core::ListView::Palette
+    );
+}
+
+#[test]
 fn undoing_the_first_save_takes_the_new_list_with_it() {
     let mut w = world();
     assert!(colours_list(&w).is_none());

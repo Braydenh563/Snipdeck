@@ -2254,6 +2254,23 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     window.set_marked_count(to_i32(view.marked_count));
     window.set_trash_focus_row(view.focus_row.map_or(-1, to_i32));
     window.set_has_groups(view.rows.iter().any(|r| r.header.is_some()));
+    window.set_palette(model(
+        view.tabs
+            .get(view.current_tab)
+            .filter(|t| t.palette)
+            .map(|_| {
+                view.rows
+                    .iter()
+                    .filter_map(|r| {
+                        let (color, on) =
+                            crate::colour_words::swatch_of_kind(r.kind, &r.preview, r.sensitive);
+                        on.then_some(ui::PaletteSwatch { color })
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default()
+            .into_iter(),
+    ));
     window.set_rename_row(view.rename_row.map_or(-1, to_i32));
     window.set_rename_seq(i32::try_from(view.rename_seq).unwrap_or(i32::MAX));
     window.set_trash_focus_seq(i32::try_from(view.focus_seq).unwrap_or(i32::MAX));

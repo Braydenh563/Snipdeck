@@ -1,9 +1,11 @@
 # palettes
 ## Done
-- ListView::Palette (core), V18 migration rebuilding `lists` CHECK, migration test, fixtures renumbered.
+- Slice 1 (merged #113): ListView::Palette, V18.
+- Slice 2 so far: SaveTarget::NewPalette ("Save to… New palette…"), starter word, 6 locales.
 ## Next
-- Portable format: confirm palette view round-trips export/import.
-- App: palette flag semantics for nested groups, "Save to palette…" action, Undo.
-- UI: swatch strip, Colours view menu, i18n, goldens.
+- Swatch strip: Panel and Main show a Palette list's colour items as swatches.
+- Portable export/import check for the palette view.
+- Rename/reorder/remove/delete + Undo on palette lists (check the normal actions work).
+- SPEC.md and HANDOVER.md lines.
 ## Blocked
-- none
+- No local snipdeck-ui build (OOM); CI only.

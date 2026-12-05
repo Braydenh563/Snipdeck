@@ -2396,6 +2396,12 @@ msgstr "Nouvelle liste…"
 msgid "New name for {}"
 msgstr "Nouveau nom pour {}"
 
+msgid "New palette"
+msgstr "Nouvelle palette"
+
+msgid "New palette…"
+msgstr "Nouvelle palette…"
+
 msgid "New password"
 msgstr "Nouveau mot de passe"
 

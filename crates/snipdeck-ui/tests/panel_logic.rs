@@ -739,6 +739,42 @@ ui_tests! {
         assert_eq!(all(&ui, "More", AccessibleRole::Button).len(), 2);
     }
 
+    fn a_toast_never_covers_the_quick_add_row_or_its_add_button() {
+        // Owner report: making several quick notes in a row, the "Added" toast lay over the box's
+        // controls and the Add button. Measured with a full list (the row sits at the foot of the deck).
+        let (ui, _log) = start();
+        fixture::set_rows(&ui, fixture::numbered_rows(40));
+        ui.set_add_list_name("Work".into());
+        settle();
+        for open in [false, true] {
+            if open {
+                chord(ui.window(), &[Key::Control], "n");
+                settle();
+            }
+            ui.set_toast_text("Added to Work".into());
+            ui.set_toast_kind(ToastKind::Success);
+            ui.set_toast_undo_label("Undo".into());
+            settle();
+            let toast = find(&ui, "Added to Work", AccessibleRole::Text);
+            let (tp, ts) = (toast.absolute_position(), toast.size());
+            let controls = if open {
+                find(&ui, "Add item", AccessibleRole::Button)
+            } else {
+                find(&ui, "New item in Work", AccessibleRole::Button)
+            };
+            let (cp, cs) = (controls.absolute_position(), controls.size());
+            let apart = tp.y + ts.height <= cp.y + 0.5 || cp.y + cs.height <= tp.y + 0.5;
+            assert!(
+                apart,
+                "box open: {open}: toast y {}..{} lies over the controls at {}..{}",
+                tp.y,
+                tp.y + ts.height,
+                cp.y,
+                cp.y + cs.height
+            );
+        }
+    }
+
     fn the_new_item_row_opens_a_box_that_enter_saves_and_shift_enter_extends() {
         let (ui, log) = start();
         ui.set_add_list_name("Work".into());
