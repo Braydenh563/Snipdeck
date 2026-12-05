@@ -748,19 +748,29 @@ fn ctrl_s_saves_and_ctrl_shift_s_asks_where_and_ctrl_c_copies() {
 }
 
 #[test]
-fn save_to_lists_every_list_and_ends_with_new_list_which_makes_one() {
+fn save_to_lists_every_list_then_new_list_and_new_palette_which_make_one_each() {
     let r = rig(false, (320, 640));
     r.state().invoke_input_edited("#3a7bd5".into());
     let targets = r.state().get_save_targets();
     let n = targets.row_count();
-    let last = targets.row_data(n - 1).unwrap();
-    assert_eq!(last.text.as_str(), "New list…");
+    let text = |i: usize| targets.row_data(i).unwrap().text.to_string();
+    assert_eq!(text(n - 2), "New list…");
+    assert_eq!(text(n - 1), "New palette…");
     let lists_before = r.ctl.borrow().colour_save_targets().len();
-    assert_eq!(n, lists_before + 1);
-    r.state().invoke_save(i32::try_from(n - 1).unwrap());
+    assert_eq!(n, lists_before + 2);
+    r.state().invoke_save(i32::try_from(n - 2).unwrap());
     r.settle();
     assert_eq!(r.ctl.borrow().colour_save_targets().len(), lists_before + 1);
     assert_eq!(r.state().get_save_targets().row_count(), n + 1);
+    // "New palette…" makes a palette list, not a plain one.
+    r.state().invoke_save(i32::try_from(n).unwrap());
+    r.settle();
+    let made = r.ctl.borrow().colour_save_targets().last().unwrap().id;
+    assert_eq!(r.ctl.borrow().colour_save_targets().len(), lists_before + 2);
+    assert_eq!(
+        r.ctl.borrow().store().list(made).unwrap().view,
+        snipdeck_core::ListView::Palette
+    );
 }
 
 #[test]
