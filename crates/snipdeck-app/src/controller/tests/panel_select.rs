@@ -2221,7 +2221,9 @@ fn saving_an_edit_keeps_the_selection_on_the_edited_row() {
     let before = w.ctl.view();
     let at = before.rows.len() - 3;
     let id = before.rows[at].id;
-    w.ctl.move_selection(isize::try_from(at).expect("small") - isize::try_from(before.selected).expect("small"));
+    w.ctl.move_selection(
+        isize::try_from(at).expect("small") - isize::try_from(before.selected).expect("small"),
+    );
     assert_eq!(w.ctl.view().selected, at);
     w.ctl.open_item_editor(id);
     let mut input = w.ctl.item_editor_view().expect("editor").fields;
