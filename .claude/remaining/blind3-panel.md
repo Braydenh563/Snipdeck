@@ -27,3 +27,9 @@
 ## Update
 - Done+merged: quick-box code font, Tips key caps, Rename row/F2 (#101, #104). Welcome 225% and Trash: no defect found.
 - H7 quick-box Title field: implemented on claude/blind3-mediums, tests pass, no golden moved.
+
+## Final state (session end)
+- Done and merged: #101, #104, #107 (5e20679): code font, Tips key caps, Rename/F2, quick-box Title field.
+- No defect found: Welcome 225%, Trash details.
+- Open, not started: M3 (owner design), M14 (palette, moves goldens), M19 Trash restore message, third pinned "+1 more", "Def…" board name cut, Trash unlabelled Restore, quick-box 24px button shift. Not reproduced: Settings "Jump to a section" focus.
+- Out of scope per hub: scrollbars/gutters, Manage boards, Symbols, editor find bar.
