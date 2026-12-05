@@ -2832,7 +2832,7 @@ mod tests {
 
     #[test]
     fn palette_swatches_are_the_colours_in_order_and_none_for_none() {
-        assert!(palette_swatches(&[]).is_empty());
+        assert_eq!(palette_swatches(&[]).into_iter().count(), 0);
         let s = palette_swatches(&[[255, 0, 0, 255], [1, 2, 3, 128]]);
         assert_eq!(s.len(), 2);
         assert_eq!(s[0].color, slint::Color::from_argb_u8(255, 255, 0, 0));
