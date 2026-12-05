@@ -1250,7 +1250,8 @@ mod tests {
         put(&mut f, pal.id, "not a colour", false);
         put(&mut f, pal.id, "#00ff00", true);
         put(&mut f, pal.id, "#0000ff", false);
-        put(&mut f, f.replies, "#123456", false);
+        let replies = f.replies;
+        put(&mut f, replies, "#123456", false);
         let mut model =
             PanelModel::load_cached(&f.store, None, None, &IndexCache::new()).expect("model");
         model.select_list(&f.store, f.replies).expect("select");
