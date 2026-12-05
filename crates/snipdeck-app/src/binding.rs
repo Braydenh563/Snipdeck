@@ -628,9 +628,16 @@ where
                     // next, so the Panel takes the keyboard. A dock-hover reveal never comes
                     // here, so the pointer passing over the edge steals nothing.
                     self.activate_soon();
+                    self.repaint_once_mapped();
                 }
                 Effect::ShowSymbols => window.invoke_open_symbols(),
-                Effect::ShowColours => window.invoke_open_colours(),
+                Effect::ShowColours => {
+                    window.invoke_open_colours();
+                    // The tab replaces the whole list area; with the Panel shown in the same breath
+                    // (Open in Colours from the Main window) its first frame may have been drawn
+                    // before the window was mapped.
+                    repaint_whole(&window);
+                }
                 Effect::HideColours => window.invoke_close_colours(),
                 Effect::HidePanel => {
                     // Back to the Target first, while the Panel still holds the foreground:
@@ -704,6 +711,21 @@ where
             {
                 let taken = host.activate(window.window());
                 crate::trace!("panel takes the keyboard: {taken}");
+            }
+        });
+    }
+
+    /// Draws the Panel whole once the event loop has mapped it: a frame drawn in the same turn as
+    /// the show (the Panel brought forward from the Main window) can reach a window that is not
+    /// yet on screen, and the blank it leaves stays until something damages the window, such as
+    /// a click (owner report, blind test 3: "Open in Colours" showed a blank Panel).
+    fn repaint_once_mapped(&self) {
+        let weak = self.window.clone();
+        slint::Timer::single_shot(std::time::Duration::from_millis(50), move || {
+            if let Some(window) = weak.upgrade()
+                && window.window().is_visible()
+            {
+                repaint_whole(&window);
             }
         });
     }
