@@ -130,6 +130,8 @@ pub struct Tab {
     pub icon: Option<ListIcon>,
     /// The list currently shown.
     pub active: bool,
+    /// The list is a palette: its colours show as a strip of swatches.
+    pub palette: bool,
 }
 
 /// The Target footer, before translation.
@@ -420,6 +422,7 @@ impl PanelModel {
                 accent: l.accent,
                 icon: l.icon,
                 active: Some(l.id) == self.list,
+                palette: l.view == snipdeck_core::ListView::Palette,
             })
             .collect()
     }

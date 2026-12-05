@@ -128,6 +128,7 @@ where
         getting_started: texts.get_getting_started().into(),
         cards: [card(0), card(1), card(2), card(3), card(4)],
         new_list: texts.get_new_list().into(),
+        new_palette: texts.get_new_palette().into(),
         new_board: texts.get_new_board().into(),
     }
 }

@@ -34,6 +34,8 @@ pub struct StarterWords {
     pub cards: [(String, String); 5],
     /// The name a list made with the `+` tab starts from (numbered when taken).
     pub new_list: String,
+    /// The name a palette made by "Save to… New palette…" starts from (numbered when taken).
+    pub new_palette: String,
     /// The name a new board's editor starts from (numbered when taken).
     pub new_board: String,
 }
@@ -71,6 +73,7 @@ impl StarterWords {
                 ),
             ],
             new_list: "New list".to_owned(),
+            new_palette: "New palette".to_owned(),
             new_board: "New board".to_owned(),
         }
     }
@@ -274,6 +277,7 @@ mod tests {
             getting_started: "Erste Schritte".into(),
             cards: [card(1), card(2), card(3), card(4), card(5)],
             new_list: "Neue Liste".into(),
+            new_palette: "Neue Palette".into(),
             new_board: "Neues Board".into(),
         }
     }

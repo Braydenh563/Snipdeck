@@ -2391,6 +2391,12 @@ msgstr "新しいリスト…"
 msgid "New name for {}"
 msgstr "{} の新しい名前"
 
+msgid "New palette"
+msgstr "新しいパレット"
+
+msgid "New palette…"
+msgstr "新しいパレット…"
+
 msgid "New password"
 msgstr "新しいパスワード"
 
