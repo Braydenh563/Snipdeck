@@ -614,16 +614,7 @@ where
     /// list), "New palette…" (the one after that), or the home list for a negative or
     /// out-of-range index.
     fn save_target(&self, i: i32) -> SaveTarget {
-        let Ok(i) = usize::try_from(i) else {
-            return SaveTarget::Home;
-        };
-        let inner = self.colours.inner.borrow();
-        match i.cmp(&inner.lists.len()) {
-            std::cmp::Ordering::Less => SaveTarget::List(inner.lists[i]),
-            std::cmp::Ordering::Equal => SaveTarget::NewList,
-            std::cmp::Ordering::Greater if i == inner.lists.len() + 1 => SaveTarget::NewPalette,
-            std::cmp::Ordering::Greater => SaveTarget::Home,
-        }
+        save_target_of(&self.colours.inner.borrow().lists, i)
     }
 
     #[allow(
@@ -1077,4 +1068,39 @@ fn hsb_colour((h, sat, bri): panel::Hsb, alpha: u8) -> Rgba8 {
         },
         alpha,
     )
+}
+
+/// The target of entry `i` of the Save to… menu over `lists`: a list, "New list…" (the entry
+/// after the last list), "New palette…" (the one after that), or the home list for a negative or
+/// out-of-range index.
+fn save_target_of(lists: &[ListId], i: i32) -> SaveTarget {
+    let Ok(i) = usize::try_from(i) else {
+        return SaveTarget::Home;
+    };
+    match i.cmp(&lists.len()) {
+        std::cmp::Ordering::Less => SaveTarget::List(lists[i]),
+        std::cmp::Ordering::Equal => SaveTarget::NewList,
+        std::cmp::Ordering::Greater if i == lists.len() + 1 => SaveTarget::NewPalette,
+        std::cmp::Ordering::Greater => SaveTarget::Home,
+    }
+}
+
+#[cfg(test)]
+mod save_target_tests {
+    use super::*;
+
+    #[test]
+    fn the_menu_index_picks_a_list_then_new_list_then_new_palette_else_home() {
+        let a = ListId::generate();
+        let b = ListId::generate();
+        let lists = [a, b];
+        assert_eq!(save_target_of(&lists, 0), SaveTarget::List(a));
+        assert_eq!(save_target_of(&lists, 1), SaveTarget::List(b));
+        assert_eq!(save_target_of(&lists, 2), SaveTarget::NewList);
+        assert_eq!(save_target_of(&lists, 3), SaveTarget::NewPalette);
+        assert_eq!(save_target_of(&lists, 4), SaveTarget::Home);
+        assert_eq!(save_target_of(&lists, -1), SaveTarget::Home);
+        assert_eq!(save_target_of(&[], 0), SaveTarget::NewList);
+        assert_eq!(save_target_of(&[], 1), SaveTarget::NewPalette);
+    }
 }

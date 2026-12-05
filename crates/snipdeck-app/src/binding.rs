@@ -2187,23 +2187,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     window.set_marked_count(to_i32(view.marked_count));
     window.set_trash_focus_row(view.focus_row.map_or(-1, to_i32));
     window.set_has_groups(view.rows.iter().any(|r| r.header.is_some()));
-    window.set_palette(model(
-        view.tabs
-            .get(view.current_tab)
-            .filter(|t| t.palette)
-            .map(|_| {
-                view.rows
-                    .iter()
-                    .filter_map(|r| {
-                        let (color, on) =
-                            crate::colour_words::swatch_of_kind(r.kind, &r.preview, r.sensitive);
-                        on.then_some(ui::PaletteSwatch { color })
-                    })
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default()
-            .into_iter(),
-    ));
+    window.set_palette(model(palette_swatches(&view.palette).into_iter()));
     window.set_rename_row(view.rename_row.map_or(-1, to_i32));
     window.set_rename_seq(i32::try_from(view.rename_seq).unwrap_or(i32::MAX));
     window.set_trash_focus_seq(i32::try_from(view.focus_seq).unwrap_or(i32::MAX));
@@ -2424,6 +2408,16 @@ pub(crate) fn swatch_fields(preview: &str, sensitive: bool) -> (slint::Color, bo
     snipdeck_colour::literal(preview).map_or((slint::Color::default(), false), |c| {
         (slint::Color::from_argb_u8(c.a, c.r, c.g, c.b), true)
     })
+}
+
+/// The palette strip's swatches for the colours the Panel view holds (red, green, blue, alpha).
+pub(crate) fn palette_swatches(colours: &[[u8; 4]]) -> Vec<ui::PaletteSwatch> {
+    colours
+        .iter()
+        .map(|&[r, g, b, a]| ui::PaletteSwatch {
+            color: slint::Color::from_argb_u8(a, r, g, b),
+        })
+        .collect()
 }
 
 /// The row's colour label as the windows take it: -1 for none, else the position in
@@ -2835,6 +2829,15 @@ mod tests {
 
     use super::*;
     use crate::panel::ListLabel;
+
+    #[test]
+    fn palette_swatches_are_the_colours_in_order_and_none_for_none() {
+        assert!(palette_swatches(&[]).is_empty());
+        let s = palette_swatches(&[[255, 0, 0, 255], [1, 2, 3, 128]]);
+        assert_eq!(s.len(), 2);
+        assert_eq!(s[0].color, slint::Color::from_argb_u8(255, 255, 0, 0));
+        assert_eq!(s[1].color, slint::Color::from_argb_u8(128, 1, 2, 3));
+    }
     use slint::Model;
     use snipdeck_core::{ItemId, ListAccent};
 

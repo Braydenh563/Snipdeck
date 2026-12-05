@@ -1,0 +1,129 @@
+//! Measured palette strip in the Panel: its place and height, how many squares show at a given
+//! width and the "+N more" text for the rest, and that a search or an empty palette hides it.
+//! Squares are counted on a rendered frame (a run of the swatch colour along the strip's middle
+//! line). Time never moves (the harness clock is frozen).
+
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::expect_used,
+    clippy::unwrap_used,
+    reason = "pixel geometry of a test frame"
+)]
+
+use i_slint_backend_testing::ElementHandle;
+use slint::{ModelRc, VecModel};
+use snipdeck_ui::{
+    PaletteSwatch, PanelWindow,
+    testing::{Frame, Harness},
+};
+
+#[path = "support/panel_fixture.rs"]
+mod fixture;
+
+const MAGENTA: [u8; 3] = [0xFF, 0x00, 0xFF];
+
+fn panel(width: u32, swatches: usize) -> Harness<PanelWindow> {
+    let h = Harness::new(PanelWindow::new, width, 900);
+    fixture::populate(&h.component);
+    fixture::set_rows(&h.component, fixture::sample_rows());
+    set_swatches(&h, swatches);
+    h
+}
+
+fn set_swatches(h: &Harness<PanelWindow>, n: usize) {
+    let swatches: Vec<PaletteSwatch> = (0..n)
+        .map(|_| PaletteSwatch {
+            color: slint::Color::from_rgb_u8(0xFF, 0x00, 0xFF),
+        })
+        .collect();
+    h.component
+        .set_palette(ModelRc::new(VecModel::from(swatches)));
+}
+
+/// The strip's rectangle (x, y, width, height) in physical pixels, if it is in the tree.
+fn strip(h: &Harness<PanelWindow>) -> Option<(f32, f32, f32, f32)> {
+    ElementHandle::find_by_element_type_name(&h.component, "PaletteStrip")
+        .next()
+        .map(|e| {
+            let p = e.absolute_position();
+            let s = e.size();
+            (p.x, p.y, s.width, s.height)
+        })
+}
+
+/// The runs of the swatch colour along the middle of the strip, and whether anything else (the
+/// "+N more" text) is drawn to the right of the last run.
+fn squares(f: &Frame, (x, y, w, h): (f32, f32, f32, f32)) -> (usize, bool) {
+    let line = (y + h / 2.0).round() as u32;
+    let is_swatch = |px: [u8; 3]| px.iter().zip(MAGENTA).all(|(a, b)| a.abs_diff(b) <= 6);
+    let mut runs = 0;
+    let mut prev = false;
+    let mut last_end = 0;
+    for px in (x.round() as u32)..((x + w).round() as u32).min(f.width) {
+        let on = is_swatch(f.pixel(px, line));
+        if on && !prev {
+            runs += 1;
+        }
+        if on {
+            last_end = px;
+        }
+        prev = on;
+    }
+    let bg = f.pixel((x + w).round() as u32 - 1, line);
+    let text_after = ((last_end + 4)..((x + w).round() as u32).min(f.width)).any(|px| {
+        f.pixel(px, line)
+            .iter()
+            .zip(bg)
+            .any(|(a, b)| a.abs_diff(b) > 40)
+    });
+    (runs, text_after)
+}
+
+#[test]
+fn a_palette_that_fits_shows_every_square_and_no_more_text() {
+    let h = panel(320, 3);
+    let f = h.render_settled();
+    let r = strip(&h).expect("the strip is in the tree");
+    eprintln!("strip at 320 px, 3 colours: {r:?}");
+    assert_eq!(r.3, 32.0, "24 px squares and 8 px of padding");
+    assert!(r.0 + r.2 <= 320.0, "the strip stays inside the Panel");
+    assert_eq!(squares(&f, r).0, 3);
+    assert!(!squares(&f, r).1, "nothing to say about colours left out");
+}
+
+#[test]
+fn a_long_palette_shows_the_squares_that_fit_whole_then_the_count_left() {
+    let h = panel(320, 40);
+    let f = h.render_settled();
+    let r = strip(&h).expect("strip");
+    let (runs, text) = squares(&f, r);
+    eprintln!("strip at 320 px, 40 colours: {r:?}, {runs} squares, more text {text}");
+    // 304 px inside the padding holds 11 squares of 24 px and a 2 px gap; two places go to the text.
+    assert_eq!(runs, 9);
+    assert!(text, "the \"+31 more\" text is drawn after the squares");
+    assert!(r.0 + r.2 <= 320.0);
+}
+
+#[test]
+fn a_narrower_panel_shows_fewer_squares() {
+    let h = panel(200, 10);
+    let f = h.render_settled();
+    let r = strip(&h).expect("strip");
+    assert_eq!(squares(&f, r).0, 5, "184 px holds 7, two go to the text");
+    assert!(squares(&f, r).1);
+}
+
+#[test]
+fn the_strip_shows_only_while_the_palette_has_colours_and_no_search_runs() {
+    let h = panel(320, 3);
+    let _ = h.render_settled();
+    assert!(strip(&h).is_some());
+    h.component.set_query("abc".into());
+    let _ = h.render_settled();
+    assert!(strip(&h).is_none(), "a search hides the strip");
+    h.component.set_query("".into());
+    set_swatches(&h, 0);
+    let _ = h.render_settled();
+    assert!(strip(&h).is_none(), "an empty palette has no strip");
+}
