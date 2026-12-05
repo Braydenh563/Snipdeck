@@ -89,6 +89,7 @@ export global ColourTexts {
     }
     pure public function list-in-board(board: string, list: string) -> string { return @tr("{} · {}", board, list); }
     pure public function new-list-entry() -> string { return @tr("New list…"); }
+    pure public function new-palette-entry() -> string { return @tr("New palette…"); }
     // The title of an item made from a picture that has no file name (it is saved with the item).
     pure public function pasted-image-title() -> string { return @tr("Pasted image"); }
     pure public function surface-square(sat: int, bri: int) -> string {
@@ -157,7 +158,7 @@ export global ColourState {
     in property <bool> eyedropper-available: false;
     in property <bool> has-saved-list: false;
     in property <bool> eyedropper-running: false;
-    // "Save to…": every list of every board, then "New list…" (the host maps the index back).
+    // "Save to…": every list of every board, then "New list…" and "New palette…" (the host maps the index back).
     in property <[MenuEntry]> save-targets;
     // "Copy as…": one entry per format, in the order of `formats`.
     in property <[MenuEntry]> copy-as;

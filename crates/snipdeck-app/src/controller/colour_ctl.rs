@@ -7,8 +7,8 @@ use snipdeck_colour::{
     ColourRecents, Format, Rgba8, Scheme, css_variables, literal, saved_text, title_for,
 };
 use snipdeck_core::{
-    Content, Format as ItemFormat, Formats, Inline, Item, ItemId, ItemKind, List, ListId, Name,
-    Placement, UseMode,
+    Content, Format as ItemFormat, Formats, Inline, Item, ItemId, ItemKind, List, ListId, ListView,
+    Name, Placement, UseMode,
 };
 use snipdeck_platform::{
     payload::{Data, Payload},
@@ -36,6 +36,8 @@ pub enum SaveTarget {
     List(ListId),
     /// A new list at the end of the board the Panel shows, named by the translated "New list".
     NewList,
+    /// A new palette (a list shown as a strip of swatches), made like [`NewList`](Self::NewList).
+    NewPalette,
 }
 
 /// One list "Save to…" offers: any list of any board.
@@ -339,8 +341,8 @@ where
                     name: list.name.as_str().to_owned(),
                 }
             }
-            SaveTarget::NewList => {
-                let Some(d) = self.new_list_for_save() else {
+            SaveTarget::NewList | SaveTarget::NewPalette => {
+                let Some(d) = self.new_list_for_save(to == SaveTarget::NewPalette) else {
                     return false;
                 };
                 d
@@ -478,16 +480,17 @@ where
             });
         }
         let name = self.colours_list_name.clone();
-        let made = self.make_list_for_save(&name)?;
+        let made = self.make_list_for_save(&name, false)?;
         let id = made.id.to_string();
         self.update_settings(|s| s.colour_save_list = Some(id));
         self.clear_colour_caches();
         Some(made)
     }
 
-    /// A new list for "Save to… New list…": named by the translated "New list" and the first
-    /// free number, at the end of the board the Panel shows.
-    fn new_list_for_save(&mut self) -> Option<Destination> {
+    /// A new list for "Save to… New list…" (or "New palette…" when `palette`): named by the
+    /// translated "New list" (or "New palette") and the first free number, at the end of the
+    /// board the Panel shows.
+    fn new_list_for_save(&mut self, palette: bool) -> Option<Destination> {
         let board = self.save_board()?;
         let taken: Vec<String> = self
             .store
@@ -496,9 +499,13 @@ where
             .iter()
             .map(|l| l.name.as_str().to_owned())
             .collect();
-        let name =
-            crate::starter::numbered_name(&self.starter.new_list, taken.iter().map(String::as_str));
-        self.make_list_for_save(&name)
+        let base = if palette {
+            &self.starter.new_palette
+        } else {
+            &self.starter.new_list
+        };
+        let name = crate::starter::numbered_name(base, taken.iter().map(String::as_str));
+        self.make_list_for_save(&name, palette)
     }
 
     /// The board a list made for a save goes on: the one the Panel shows, else the first. A
@@ -516,11 +523,15 @@ where
         shown
     }
 
-    /// Inserts a list called `name` at the end of the save board. A toast on failure.
-    fn make_list_for_save(&mut self, name: &str) -> Option<Destination> {
+    /// Inserts a list called `name` (a palette when `palette`) at the end of the save board. A toast
+    /// on failure.
+    fn make_list_for_save(&mut self, name: &str, palette: bool) -> Option<Destination> {
         let board = self.save_board()?;
         let made = Name::new(name).map_err(|_| ()).and_then(|name| {
-            let list = List::new(board, name, self.clock.now());
+            let mut list = List::new(board, name, self.clock.now());
+            if palette {
+                list.view = ListView::Palette;
+            }
             self.store
                 .insert_list(&list, Placement::Last)
                 .map(|()| list)

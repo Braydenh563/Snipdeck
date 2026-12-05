@@ -316,7 +316,7 @@ impl Glue {
         state.set_has_saved_list(view.has_saved_list);
         state.set_eyedropper_available(eyedropper.0);
         state.set_eyedropper_running(eyedropper.1);
-        // "Save to…": every list of every board, then "New list…".
+        // "Save to…": every list of every board, then "New list…" and "New palette…".
         let mut targets: Vec<ui::MenuEntry> = names
             .iter()
             .map(|n| ui::MenuEntry {
@@ -326,6 +326,10 @@ impl Glue {
             .collect();
         targets.push(ui::MenuEntry {
             text: t.invoke_new_list_entry(),
+            ..Default::default()
+        });
+        targets.push(ui::MenuEntry {
+            text: t.invoke_new_palette_entry(),
             ..Default::default()
         });
         state.set_save_targets(model(targets));
@@ -607,18 +611,22 @@ where
     }
 
     /// The target of entry `i` of the Save to… menu: a list, "New list…" (the entry after the last
-    /// list), or the home list for a negative index.
+    /// list), "New palette…" (the one after that), or the home list for a negative index.
     fn save_target(&self, i: i32) -> SaveTarget {
         let Ok(i) = usize::try_from(i) else {
             return SaveTarget::Home;
         };
-        self.colours
-            .inner
-            .borrow()
-            .lists
-            .get(i)
-            .copied()
-            .map_or(SaveTarget::NewList, SaveTarget::List)
+        let inner = self.colours.inner.borrow();
+        inner.lists.get(i).copied().map_or_else(
+            || {
+                if i == inner.lists.len() {
+                    SaveTarget::NewList
+                } else {
+                    SaveTarget::NewPalette
+                }
+            },
+            SaveTarget::List,
+        )
     }
 
     #[allow(
