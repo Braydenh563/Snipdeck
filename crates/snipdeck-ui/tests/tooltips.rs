@@ -104,8 +104,8 @@ fn the_expand_tooltip_on_a_collapsed_sidebar_is_not_cut_off() {
 fn a_tooltip_near_the_right_edge_stays_inside_the_window() {
     let size = (720, 480);
     let h = window(size, false);
-    h.component.set_panel_hotkey("Ctrl+Alt+Space".into());
-    let (b, f) = hover_tip(&h, "Show Panel (Ctrl+Alt+Space)");
+    // The Detail pane toggle is the toolbar's rightmost icon button at every width (the Panel button leaves below 524px).
+    let (b, f) = hover_tip(&h, "Detail pane");
     assert!(b.0 >= 8.0, "starts at x {}", b.0);
     assert!(b.0 + b.2 <= size.0 as f32 - 8.0, "ends at x {}", b.0 + b.2);
     assert_whole(&f, b, "right edge");
@@ -158,8 +158,9 @@ fn the_commands_tooltip_does_not_cover_the_filter_or_sort_buttons() {
     };
     let commands = boxed("Commands (Ctrl+K)");
     let filter = boxed("Filter the items");
+    // The Detail pane toggle (36px and its gap) now sits between the two, so "near" is the old 100px plus that 44px.
     assert!(
-        commands.0 < filter.0 + filter.2 && filter.0 < commands.0 + commands.2 + 100.0,
+        commands.0 < filter.0 + filter.2 && filter.0 < commands.0 + commands.2 + 144.0,
         "the setup has Commands above the heading's controls: {commands:?} {filter:?}"
     );
     let (tip, f) = hover_tip(&h, "Commands (Ctrl+K)");
