@@ -2048,6 +2048,10 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if window.get_selection_all_pinned() != all_pinned {
         window.set_selection_all_pinned(all_pinned);
     }
+    let some_pinned = screen.selected_pins == crate::main_window::PinMix::Some;
+    if window.get_selection_some_pinned() != some_pinned {
+        window.set_selection_some_pinned(some_pinned);
+    }
     if window.get_selected_count() != to_i32(screen.selected_count) {
         window.set_selected_count(to_i32(screen.selected_count));
     }

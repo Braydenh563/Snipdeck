@@ -3066,6 +3066,9 @@ msgstr "图片文件"
 msgid "Pin"
 msgstr "置顶"
 
+msgid "Pin all"
+msgstr "全部置顶"
+
 msgid "Pin an item from the Panel to find it here."
 msgstr "在面板中置顶片段后，即可在这里找到。"
 
