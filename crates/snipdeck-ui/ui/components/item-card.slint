@@ -486,7 +486,7 @@ export component ItemCard inherits Rectangle {
     property <length> qr-fmt-w: root.formatted && !root.tile && !root.sensitive ? m-fmt.preferred-width + 2 * Space.s1 + Space.s1 : 0px;
     // The tags, in a quiet chip left of the Formatted one (blind test 3 M1): at most 96px of text, elided.
     property <length> tag-chip-text-w: min(m-tags.preferred-width, 96px);
-    property <length> qr-tag-w: root.tags != "" && !root.tile && !root.sensitive ? root.tag-chip-text-w + 2 * Space.s1 + Space.s1 : 0px;
+    property <length> qr-tag-w: root.tags != "" && !root.tile && !root.compact && !root.sensitive ? root.tag-chip-text-w + 2 * Space.s1 + Space.s1 : 0px;
     property <length> qr-trail-w: root.qr-eye-w + (root.qr-actions-shown ? root.qr-actions-w : 0px) + root.qr-stack-w + root.qr-fmt-w + root.qr-tag-w;
     // The preview gives way to the trailing controls (and keeps 6px clear of them); the title never does (Compact: only
     // past the preview, and never below its 12-character floor).
