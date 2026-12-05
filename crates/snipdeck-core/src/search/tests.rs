@@ -91,7 +91,10 @@ fn marks_come_from_the_same_matcher_in_character_positions() {
     assert_eq!(locate("Email signature", &q("signature"), true), [6..15]);
     // LIBRARY-6: multi-word, subsequence and folded matches are all marked.
     assert_eq!(locate("Email signature", &q("emsig"), true), [0..2, 6..9]);
-    assert_eq!(locate("Email signature", &q("emsig"), false), []);
+    assert_eq!(
+        locate("Email signature", &q("emsig"), false),
+        [] as [std::ops::Range<usize>; 0]
+    );
     assert_eq!(locate("Café menu", &q("cafe"), true), [0..4]);
     assert_eq!(locate("STRASSE", &q("straße"), true), [0..7]);
     assert_eq!(locate("Straße 5", &q("strasse"), true), [0..6]);
@@ -106,7 +109,7 @@ fn marks_come_from_the_same_matcher_in_character_positions() {
     );
     assert_eq!(
         locate("abc", &q("-abc"), true),
-        [],
+        [] as [std::ops::Range<usize>; 0],
         "a negated word marks nothing"
     );
 }
@@ -759,5 +762,9 @@ fn one_swapped_pair_of_letters_still_matches_but_a_short_word_does_not() {
         [5..12],
         "the swapped run is marked"
     );
-    assert_eq!(locate("Kind regards", &q, false), [], "fuzzy off: nothing");
+    assert_eq!(
+        locate("Kind regards", &q, false),
+        [] as [std::ops::Range<usize>; 0],
+        "fuzzy off: nothing"
+    );
 }

@@ -669,6 +669,7 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 | Unlock window | **Unlock with Windows Hello** | Unlock with face, fingerprint or PIN |
 | Item editor | `Ctrl+Enter`, `Ctrl+S` | Save |
 | Item editor | `Alt+P` | Preview on or off |
+| Item editor | `Ctrl+F` | Find and replace in the text |
 | Item editor | `Esc`, `Ctrl+W` | Close |
 | Item editor | `Del` | Remove the focused tag |
 | Item editor | `Ctrl+Shift+Enter` | In quick add: open the full editor with the text so far |

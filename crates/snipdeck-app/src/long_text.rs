@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use snipdeck_core::text_tools::{self, Transform};
+use snipdeck_core::text_tools::{self, FindOpts, Transform};
 
 /// The parts of a text, with part `shown` standing in as `text` (the field's content, newer than the part).
 #[derive(Clone, Copy)]
@@ -62,14 +62,14 @@ pub fn first_line(parts: &[String], shown: usize) -> usize {
 /// Match counts of the parts as they were stored, so typing in one part counts again that part only.
 #[derive(Default)]
 pub struct CountCache {
-    key: Option<(String, bool, i32)>,
+    key: Option<(String, FindOpts, i32)>,
     parts: Vec<String>,
     per_part: Vec<usize>,
     across: Vec<usize>,
 }
 
 /// How many matches of `needle` start in the end of `a` and finish in the start of `b`.
-fn across_count(a: &str, b: &str, needle: &str, match_case: bool) -> usize {
+fn across_count(a: &str, b: &str, needle: &str, opts: FindOpts) -> usize {
     // A lower-cased letter can be longer than the letter: four times the needle is room enough.
     let room = needle.len() * 4;
     let mut from = a.len().saturating_sub(room);
@@ -82,7 +82,7 @@ fn across_count(a: &str, b: &str, needle: &str, match_case: bool) -> usize {
     }
     let tail = &a[from..];
     let window = format!("{tail}{}", &b[..to]);
-    text_tools::find_all(&window, needle, match_case)
+    text_tools::find_all(&window, needle, opts)
         .iter()
         .filter(|m| m.start < tail.len() && m.end > tail.len())
         .count()
@@ -97,29 +97,39 @@ impl CountCache {
         shown: usize,
         text: &str,
         needle: &str,
-        match_case: bool,
+        opts: impl Into<FindOpts>,
         rev: i32,
     ) -> usize {
+        let opts = opts.into();
         if needle.is_empty() {
             return 0;
         }
-        let key = (needle.to_owned(), match_case, rev);
+        let key = (needle.to_owned(), opts, rev);
         if self.key.as_ref() != Some(&key) {
             self.parts = load();
             self.per_part = self
                 .parts
                 .iter()
-                .map(|p| text_tools::count_matches(p, needle, match_case))
+                .map(|p| text_tools::count_matches(p, needle, opts))
                 .collect();
             self.across = self
                 .parts
                 .windows(2)
-                .map(|w| across_count(&w[0], &w[1], needle, match_case))
+                .map(|w| across_count(&w[0], &w[1], needle, opts))
                 .collect();
             self.key = Some(key);
         }
         if self.parts.len() <= 1 {
-            return text_tools::count_matches(text, needle, match_case);
+            return text_tools::count_matches(text, needle, opts);
+        }
+        if opts.regex {
+            // A pattern can match over a part break by any length: count the whole text, parts as typed.
+            let v = View {
+                parts: &self.parts,
+                shown,
+                text,
+            };
+            return text_tools::count_matches(&v.join(), needle, opts);
         }
         let v = View {
             parts: &self.parts,
@@ -129,14 +139,14 @@ impl CountCache {
         let mut total = 0;
         for (i, kept) in self.per_part.iter().enumerate().take(v.parts.len()) {
             total += if i == shown {
-                text_tools::count_matches(text, needle, match_case)
+                text_tools::count_matches(text, needle, opts)
             } else {
                 *kept
             };
         }
         for (b, kept) in self.across.iter().enumerate() {
             total += if b == shown || b + 1 == shown {
-                across_count(v.part(b), v.part(b + 1), needle, match_case)
+                across_count(v.part(b), v.part(b + 1), needle, opts)
             } else {
                 *kept
             };
@@ -150,12 +160,12 @@ impl CountCache {
 pub fn step(
     v: &View<'_>,
     needle: &str,
-    match_case: bool,
+    opts: impl Into<FindOpts>,
     sel: Range<usize>,
     forward: bool,
 ) -> Option<(usize, Range<usize>)> {
     let whole = v.join();
-    let found = text_tools::find_all(&whole, needle, match_case);
+    let found = text_tools::find_all(&whole, needle, opts);
     let base = v.base();
     let (from, to) = (base + sel.start, base + sel.end);
     let hit = if forward {
@@ -172,6 +182,42 @@ pub fn step(
         start = end;
     }
     None
+}
+
+/// Which match of the whole text (1 first) starts at `from` in the shown part; 0 when none does.
+#[must_use]
+pub fn position(v: &View<'_>, needle: &str, opts: impl Into<FindOpts>, from: usize) -> usize {
+    let at = v.base() + from;
+    text_tools::find_all(&v.join(), needle, opts)
+        .iter()
+        .position(|m| m.start == at)
+        .map_or(0, |i| i + 1)
+}
+
+/// The whole text after Replace on the match at the selection start or after it (wrapping), and where the
+/// replacement ends as the part it is in and the offset there (so the caller can select the next match).
+pub fn replace_one(
+    v: &View<'_>,
+    needle: &str,
+    with: &str,
+    opts: impl Into<FindOpts>,
+    from: usize,
+) -> Option<(Vec<String>, usize)> {
+    let (changed, end) = text_tools::replace_one(&v.join(), needle, with, opts, v.base() + from)?;
+    Some((crate::item_editor::split_parts(&changed), end))
+}
+
+/// The part and the offset in it of byte `at` of the whole text (the end of the last part when it is past it).
+#[must_use]
+pub fn locate(parts: &[String], at: usize) -> (usize, usize) {
+    let mut start = 0;
+    for (i, p) in parts.iter().enumerate() {
+        if at < start + p.len() || i + 1 == parts.len() {
+            return (i, (at - start).min(p.len()));
+        }
+        start += p.len();
+    }
+    (0, 0)
 }
 
 /// The parts after `change` of the whole text, cut again at line ends; `None` when it changed nothing.
@@ -191,11 +237,10 @@ pub fn replace_all(
     v: &View<'_>,
     needle: &str,
     with: &str,
-    match_case: bool,
+    opts: impl Into<FindOpts>,
 ) -> Option<Vec<String>> {
-    recut(v, |t| {
-        text_tools::replace_all(t, needle, with, match_case).0
-    })
+    let opts = opts.into();
+    recut(v, |t| text_tools::replace_all(t, needle, with, opts).0)
 }
 
 #[cfg(test)]
@@ -272,6 +317,30 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_pattern_is_counted_over_the_whole_text_and_replaced_with_its_groups() {
+        let p = parts(&["a1 b2\nc", "3 d4\n"]);
+        let re = FindOpts {
+            regex: true,
+            ..FindOpts::default()
+        };
+        let mut c = CountCache::default();
+        assert_eq!(c.count(|| p.clone(), 0, &p[0], r"[a-z]\d", re, 1), 4);
+        assert_eq!(
+            c.count(|| p.clone(), 0, &p[0], r"[a-z]\n?\d", re, 2),
+            4,
+            "a match over the part break counts once"
+        );
+        let word = FindOpts {
+            whole_word: true,
+            ..FindOpts::default()
+        };
+        assert_eq!(c.count(|| p.clone(), 1, &p[1], "d4", word, 3), 1);
+        let v = view(&p, 0);
+        let changed = replace_all(&v, r"([a-z])(\d)", "$2$1", re).expect("changed");
+        assert_eq!(changed.concat(), "1a 2b\n3c 4d\n");
     }
 
     #[test]

@@ -434,34 +434,173 @@ ui_tests! {
         let (ui, _log) = item_editor();
         let show = "Text tools";
         assert!(!missing(&ui, show, AccessibleRole::Button), "a text item has the tools row");
-        assert!(missing(&ui, "Find", AccessibleRole::TextInput), "closed: no fields");
+        assert!(missing(&ui, "Monospace font", AccessibleRole::Switch), "closed: no tools");
         find(&ui, show, AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         assert!(ui.get_tools_open());
-        for label in ["Find", "Replace with"] {
-            find(&ui, label, AccessibleRole::TextInput);
-        }
-        find(&ui, "Replace all", AccessibleRole::Button);
+        find(&ui, "Find and replace", AccessibleRole::Button);
         find(&ui, "Monospace font", AccessibleRole::Switch);
         find(&ui, "Line numbers", AccessibleRole::Switch);
         find(&ui, "Change the text", AccessibleRole::Combobox);
+        assert!(missing(&ui, "Find", AccessibleRole::TextInput), "the find bar is not in the tools");
         ui.set_kind_index(2);
         settle();
         assert!(missing(&ui, "Text tools", AccessibleRole::Button), "a link has no text tools");
         ui.set_kind_index(0);
         ui.set_content_large(true);
+        ui.set_find_open(true);
         settle();
         find(&ui, "Text tools", AccessibleRole::Button);
         find(&ui, "Next match", AccessibleRole::Button);
         find(&ui, "Previous match", AccessibleRole::Button);
     }
 
+    fn the_find_bar_is_one_slim_row_above_the_content_with_its_toggles_inside_the_field() {
+        let (ui, _log) = item_editor();
+        assert!(missing(&ui, "Find", AccessibleRole::TextInput), "closed until asked for");
+        ui.set_tools_open(true);
+        settle();
+        click(&find(&ui, "Find and replace", AccessibleRole::Button));
+        assert!(ui.get_find_open());
+        let field = find(&ui, "Find", AccessibleRole::TextInput);
+        let content = find(&ui, "Content", AccessibleRole::TextInput);
+        let (fp, fs) = (field.absolute_position(), field.size());
+        assert!(
+            fp.y + fs.height <= content.absolute_position().y,
+            "the bar is above the Content field"
+        );
+        assert!(fs.height <= 44.0, "one slim row: {} px", fs.height);
+        let mid = fp.y + fs.height / 2.0;
+        let on_the_row = |label: &str| {
+            let b = find(&ui, label, AccessibleRole::Button);
+            let (p, s) = (b.absolute_position(), b.size());
+            assert!(s.width >= MIN_HIT && s.height >= MIN_HIT, "{label}: {}x{}", s.width, s.height);
+            assert!(
+                (p.y + s.height / 2.0 - mid).abs() <= 6.0,
+                "{label} sits on the row of the field ({} vs {mid})",
+                p.y + s.height / 2.0
+            );
+            (p, s)
+        };
+        // The three toggles sit inside the field's right end, and do not cover its text.
+        let mut left_of_toggles = f32::MAX;
+        for label in ["Match case", "Whole word", "Regular expression"] {
+            let (p, s) = on_the_row(label);
+            assert!(p.x >= fp.x && p.x + s.width <= fp.x + fs.width, "{label} is inside the field");
+            left_of_toggles = left_of_toggles.min(p.x);
+        }
+        // The count, up, down, the chevron and the close button follow it on the same row, left to right.
+        let mut at = fp.x + fs.width;
+        for label in ["Previous match", "Next match", "Show Replace", "Close find and replace"] {
+            let (p, s) = on_the_row(label);
+            assert!(p.x >= at - 0.5, "{label} comes after the field and the buttons before it");
+            at = p.x + s.width;
+        }
+        assert!(left_of_toggles > fp.x + 40.0, "the field keeps room for text");
+        assert!(missing(&ui, "Replace with", AccessibleRole::TextInput), "the second row is behind the chevron");
+        click(&find(&ui, "Close find and replace", AccessibleRole::Button));
+        assert!(!ui.get_find_open());
+        assert!(missing(&ui, "Find", AccessibleRole::TextInput));
+    }
+
+    fn the_chevron_reveals_a_replace_row_below_the_find_row() {
+        let (ui, _log) = item_editor();
+        ui.set_find_open(true);
+        settle();
+        let chevron = find(&ui, "Show Replace", AccessibleRole::Button);
+        assert_eq!(chevron.accessible_expanded(), Some(false));
+        click(&chevron);
+        assert!(ui.get_replace_open());
+        let field = find(&ui, "Find", AccessibleRole::TextInput);
+        let with = find(&ui, "Replace with", AccessibleRole::TextInput);
+        assert!(
+            with.absolute_position().y >= field.absolute_position().y + field.size().height,
+            "the Replace row is under the Find row"
+        );
+        let (replace, all) = (
+            find(&ui, "Replace this match", AccessibleRole::Button),
+            find(&ui, "Replace all", AccessibleRole::Button),
+        );
+        assert!(replace.absolute_position().x > with.absolute_position().x + with.size().width - 1.0);
+        assert!(all.absolute_position().x > replace.absolute_position().x);
+        assert_eq!(find(&ui, "Show Replace", AccessibleRole::Button).accessible_expanded(), Some(true));
+        click(&find(&ui, "Show Replace", AccessibleRole::Button));
+        assert!(missing(&ui, "Replace with", AccessibleRole::TextInput), "folded again");
+    }
+
+    fn ctrl_f_opens_the_bar_and_takes_the_keyboard_to_find() {
+        let (ui, _log) = item_editor();
+        let content = find(&ui, "Content", AccessibleRole::TextInput);
+        click(&content);
+        chord(ui.window(), &[Key::Control], "f");
+        settle();
+        assert!(ui.get_find_open(), "Ctrl+F opens the bar");
+        assert!(ui.get_find_focus_request() > 0, "and takes the keyboard to the Find field");
+        assert!(!missing(&ui, "Find", AccessibleRole::TextInput));
+    }
+
+    fn the_toggles_pass_their_bits_to_the_host_and_say_whether_they_are_on() {
+        let (ui, log) = item_editor();
+        ui.set_content("Cat cat\ndog CAT".into());
+        ui.set_find_open(true);
+        ui.set_find_text("cat".into());
+        {
+            let log = log.clone();
+            ui.on_match_count(move |_, _, flags, _, _| {
+                log.borrow_mut().push(format!("count:{flags}"));
+                1
+            });
+        }
+        settle();
+        take(&log);
+        for (label, bit) in [("Match case", 1), ("Whole word", 2), ("Regular expression", 4)] {
+            assert_eq!(find(&ui, label, AccessibleRole::Button).accessible_checked(), Some(false));
+            click(&find(&ui, label, AccessibleRole::Button));
+            assert_eq!(find(&ui, label, AccessibleRole::Button).accessible_checked(), Some(true), "{label} on");
+            assert!(take(&log).contains(&format!("count:{bit}")), "{label} is bit {bit}, alone first");
+            click(&find(&ui, label, AccessibleRole::Button));
+            take(&log);
+        }
+        click(&find(&ui, "Whole word", AccessibleRole::Button));
+        click(&find(&ui, "Regular expression", AccessibleRole::Button));
+        assert!(take(&log).contains(&"count:6".to_owned()), "two toggles add their bits");
+    }
+
+    fn a_pattern_that_does_not_compile_is_said_instead_of_no_matches() {
+        let (ui, _log) = item_editor();
+        ui.set_find_open(true);
+        ui.on_match_count(|_, _, _, _, _| 0);
+        ui.on_invalid_pattern(|find, flags| flags & 4 != 0 && find.as_str() == "(");
+        ui.set_find_text("(".into());
+        settle();
+        assert!(!missing(&ui, "No matches", AccessibleRole::Text), "plain text: just no matches");
+        click(&find(&ui, "Regular expression", AccessibleRole::Button));
+        assert!(!missing(&ui, "Invalid pattern", AccessibleRole::Text));
+        assert!(missing(&ui, "No matches", AccessibleRole::Text));
+    }
+
+    fn the_count_reads_position_over_total_while_a_match_is_selected() {
+        let (ui, _log) = item_editor();
+        ui.set_content("cat dog cat".into());
+        ui.set_find_open(true);
+        ui.on_match_count(|_, _, _, _, _| 12);
+        ui.on_match_position(|_, _, _, _, _, _| 3);
+        ui.set_find_text("cat".into());
+        settle();
+        assert!(!missing(&ui, "3/12", AccessibleRole::Text));
+        ui.set_content_large(true);
+        settle();
+        assert!(!missing(&ui, "12 matches", AccessibleRole::Text), "a large text only says how many");
+    }
+
     fn replace_all_asks_the_host_counts_matches_and_one_undo_brings_the_text_back() {
         let (ui, log) = item_editor();
         ui.set_content("Cat cat\ndog CAT".into());
         ui.set_tools_open(true);
-        ui.on_match_count(|text, find, match_case, _, _| {
-            let (t, f) = if match_case {
+        ui.set_find_open(true);
+        ui.set_replace_open(true);
+        ui.on_match_count(|text, find, flags, _, _| {
+            let (t, f) = if flags & 1 != 0 {
                 (text.to_string(), find.to_string())
             } else {
                 (text.to_lowercase(), find.to_lowercase())
@@ -471,8 +610,8 @@ ui_tests! {
         {
             let log = log.clone();
             let weak = ui.as_weak();
-            ui.on_replace_all_requested(move |find, with, match_case| {
-                log.borrow_mut().push(format!("replace:{find}>{with}:{match_case}"));
+            ui.on_replace_all_requested(move |find, with, flags| {
+                log.borrow_mut().push(format!("replace:{find}>{with}:{flags}"));
                 let w = weak.upgrade().unwrap();
                 w.set_content(w.get_content().to_lowercase().replace(find.as_str(), with.as_str()).into());
                 true
@@ -498,7 +637,7 @@ ui_tests! {
         let undo = find(&ui, "Undo last change", AccessibleRole::Button);
         assert_eq!(undo.accessible_enabled(), Some(false), "nothing to undo yet");
         click(&find(&ui, "Replace all", AccessibleRole::Button));
-        assert_eq!(take(&log), ["replace:cat>fox:false", "edited"]);
+        assert_eq!(take(&log), ["replace:cat>fox:0", "edited"]);
         assert_eq!(undo.accessible_enabled(), Some(true), "one change to undo");
         assert_eq!(ui.get_content(), "fox fox\ndog fox");
         assert!(ui.get_has_backup());
@@ -510,10 +649,38 @@ ui_tests! {
         assert_eq!(take(&log), ["edited"]);
     }
 
+    fn replace_changes_one_match_from_the_selection_and_enter_in_the_field_does_the_same() {
+        let (ui, log) = item_editor();
+        ui.set_content("cat cat".into());
+        ui.set_find_open(true);
+        ui.set_replace_open(true);
+        ui.on_match_count(|_, _, _, _, _| 2);
+        {
+            let log = log.clone();
+            ui.on_replace_one_requested(move |find, with, flags, from| {
+                log.borrow_mut().push(format!("one:{find}>{with}:{flags}:{from}"));
+                true
+            });
+        }
+        ui.set_find_text("cat".into());
+        ui.set_replace_text("fox".into());
+        settle();
+        take(&log);
+        click(&find(&ui, "Replace this match", AccessibleRole::Button));
+        let first = take(&log);
+        assert_eq!(first.len(), 2, "one request, then the edit: {first:?}");
+        assert!(first[0].starts_with("one:cat>fox:0:"), "{first:?}");
+        click(&find(&ui, "Replace with", AccessibleRole::TextInput));
+        press_key(&ui, Key::Return);
+        assert!(take(&log)[0].starts_with("one:cat>fox:0:"), "Enter in the Replace field replaces too");
+    }
+
     fn a_tool_that_changes_nothing_does_not_count_as_an_edit_and_typing_forgets_the_undo() {
         let (ui, log) = item_editor();
         ui.set_content("same".into());
         ui.set_tools_open(true);
+        ui.set_find_open(true);
+        ui.set_replace_open(true);
         ui.on_match_count(|_, _, _, _, _| 1);
         ui.on_replace_all_requested(|_, _, _| false);
         ui.set_find_text("same".into());
@@ -523,8 +690,7 @@ ui_tests! {
         assert_eq!(take(&log), Vec::<String>::new(), "no change, no edit");
         assert!(!ui.get_has_backup());
         ui.set_has_backup(true);
-        ui.invoke_place_caret(0);
-        settle();
+        click(&find(&ui, "Content", AccessibleRole::TextInput));
         type_text(ui.window(), "x");
         assert!(!ui.get_has_backup(), "typing forgets the undo");
     }

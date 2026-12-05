@@ -696,6 +696,9 @@ msgstr "クリップボードの消去時間"
 msgid "Close"
 msgstr "閉じる"
 
+msgid "Close find and replace"
+msgstr "検索と置換を閉じる"
+
 msgid "Close panel"
 msgstr "パネルを閉じる"
 
@@ -1470,6 +1473,9 @@ msgstr "スニペットを絞り込む"
 msgid "Find"
 msgstr "検索"
 
+msgid "Find and replace"
+msgstr "検索と置換"
+
 msgid "Find and replace, change the text, font, line numbers"
 msgstr "検索と置換、テキストの変更、フォント、行番号"
 
@@ -1803,6 +1809,9 @@ msgstr "{} を挿入"
 
 msgid "Install these triggers"
 msgstr "これらのトリガーをインストール"
+
+msgid "Invalid pattern"
+msgstr "無効なパターン"
 
 msgid "It holds {n} item."
 msgid_plural "It holds {n} items."
@@ -3253,6 +3262,9 @@ msgstr "{} をやり直す (Ctrl+Y)"
 msgid "Reduce motion"
 msgstr "動きを減らす"
 
+msgid "Regular expression"
+msgstr "正規表現"
+
 msgid "Release to dock"
 msgstr "離すと固定"
 
@@ -3310,11 +3322,17 @@ msgstr "タグ {} の名前を変更"
 msgid "Repeat the new password"
 msgstr "新しいパスワードを再入力"
 
+msgid "Replace"
+msgstr "置換"
+
 msgid "Replace a typed trigger with its item (Windows only)"
 msgstr "入力したトリガーをそのスニペットに置き換える（Windows のみ）"
 
 msgid "Replace all"
 msgstr "すべて置換"
+
+msgid "Replace this match"
+msgstr "この一致を置換"
 
 msgid "Replace with"
 msgstr "置換後"
@@ -3707,6 +3725,9 @@ msgstr "パネルを表示"
 
 msgid "Show Panel ({})"
 msgstr "パネルを表示 ({})"
+
+msgid "Show Replace"
+msgstr "置換を表示"
 
 msgid "Show Symbols tab"
 msgstr "「記号」タブを表示"
@@ -4763,6 +4784,9 @@ msgstr "検索ボックスを常に上の 1 行に表示するか、入力を始
 msgid "Which side of your text cursor the Picker opens on. It moves to the opposite side when there is no room, and opens below the mouse when the app has no text cursor Snipdeck can see."
 msgstr "テキストカーソルのどちら側にピッカーを開くかを選びます。余白がないときは反対側に開き、Snipdeck が見えるテキストカーソルがないアプリではマウスの下に開きます。"
 
+msgid "Whole word"
+msgstr "単語単位"
+
 msgid "Will not be imported"
 msgstr "取り込まれません"
 
@@ -5614,6 +5638,9 @@ msgstr "{}。Delete キーで消去します。"
 
 msgid "{}.{} MB"
 msgstr "{}.{} MB"
+
+msgid "{}/{}"
+msgstr "{}/{}"
 
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck は日付の形式 {} を認識しないため、そのままにしました。"

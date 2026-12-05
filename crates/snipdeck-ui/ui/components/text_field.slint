@@ -57,6 +57,8 @@ export component TextField inherits VerticalLayout {
     in property <image> leading-icon;
     // Shows a clear button while `text` is not empty; Esc then clears too (SearchField turns this on).
     in property <bool> clearable: false;
+    // Room kept at the right edge for controls the host draws over the field (the find bar's toggles).
+    in property <length> trailing-reserve: 0px;
     // Code and other text that must line up: IBM Plex Mono instead of the UI family.
     in property <bool> monospace: false;
     // Multi line only: a column of line numbers (`gutter`, "1\n2\n3", one per line) left of the text, which stops
@@ -235,7 +237,7 @@ export component TextField inherits VerticalLayout {
 
             HorizontalLayout {
                 padding-left: Space.s2;
-                padding-right: root.clear-visible ? Space.s1 : Space.s2;
+                padding-right: (root.clear-visible ? Space.s1 : Space.s2) + root.trailing-reserve;
                 padding-top: root.pad-y;
                 padding-bottom: root.pad-y;
                 spacing: Space.s2;

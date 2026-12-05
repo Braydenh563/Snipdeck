@@ -107,7 +107,7 @@ use Scope::{Anywhere, Editors, Main, Panel, Picker, Unlock};
 
 /// Every shortcut, in the order of `ShortcutTexts.titles` (a test in `tests/help_window.rs` checks the
 /// length) and grouped by scope in the order of [`Scope::ALL`].
-pub const CATALOGUE: [Shortcut; 102] = [
+pub const CATALOGUE: [Shortcut; 103] = [
     // Anywhere in Windows.
     global(HotkeyAction::TogglePanel),
     global(HotkeyAction::Picker),
@@ -251,6 +251,7 @@ pub const CATALOGUE: [Shortcut; 102] = [
         "Ctrl+Enter or Ctrl+S",
     ),
     row(Editors, "Alt+P"),
+    row(Editors, "Ctrl+F"),
     custom(Editors, &["Esc", ALT, "Ctrl", "W"], "Esc or Ctrl+W"),
     row(Editors, "Ctrl+Shift+Enter"),
     row(Editors, "Del"),
