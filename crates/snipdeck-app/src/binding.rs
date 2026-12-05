@@ -1206,6 +1206,75 @@ where
             window.on_symbol_columns_changed(move |n| {
                 r(&|g, w, recents, lang| g.columns(w, n, recents, lang));
             });
+            // The Styles tab's editor: selection, Undo, Copy / Paste of the whole text, find and replace.
+            let (weak, g) = (window.as_weak(), Rc::clone(&symbols));
+            window.on_symbol_selection_changed(move |a, b| {
+                if let Some(w) = weak.upgrade() {
+                    g.style_selection(&w, a, b);
+                }
+            });
+            let (weak, g) = (window.as_weak(), Rc::clone(&symbols));
+            window.on_symbol_style_undo(move || {
+                if let Some(w) = weak.upgrade() {
+                    g.style_undo(&w);
+                }
+            });
+            let (g, core) = (Rc::clone(&symbols), Rc::clone(&core));
+            window.on_symbol_text_used(move |copy| {
+                let text = g.text();
+                if text.trim().is_empty() {
+                    return;
+                }
+                let mode = if copy { UseMode::Copy } else { UseMode::Paste };
+                core.act_effects(|ctl| {
+                    let used = ctl.use_styled_text(text, mode);
+                    ctl.after_use(&used)
+                });
+            });
+            let (weak, g) = (window.as_weak(), Rc::clone(&symbols));
+            window.on_symbol_find_step(move |find, flags, forward| {
+                if let Some(w) = weak.upgrade() {
+                    g.find_step(&w, find.as_str(), flags, forward);
+                }
+            });
+            let (weak, g) = (window.as_weak(), Rc::clone(&symbols));
+            window.on_symbol_replace_one(move |find, with, flags| {
+                if let Some(w) = weak.upgrade() {
+                    g.replace_one(&w, find.as_str(), with.as_str(), flags);
+                }
+            });
+            let (weak, g) = (window.as_weak(), Rc::clone(&symbols));
+            window.on_symbol_replace_all(move |find, with, flags| {
+                if let Some(w) = weak.upgrade() {
+                    g.replace_all(&w, find.as_str(), with.as_str(), flags);
+                }
+            });
+            // Pure answers for the find bar: they read the text the field passes, never the host's copy.
+            window.on_symbol_match_count(|text, find, flags| {
+                let n = snipdeck_core::text_tools::count_matches(
+                    text.as_str(),
+                    find.as_str(),
+                    snipdeck_core::text_tools::FindOpts::from_bits(flags),
+                );
+                i32::try_from(n).unwrap_or(i32::MAX)
+            });
+            window.on_symbol_match_position(|text, find, flags, from| {
+                let at = usize::try_from(from).unwrap_or(0);
+                let hit = snipdeck_core::text_tools::find_all(
+                    text.as_str(),
+                    find.as_str(),
+                    snipdeck_core::text_tools::FindOpts::from_bits(flags),
+                )
+                .iter()
+                .position(|m| m.start == at);
+                hit.map_or(0, |i| i32::try_from(i + 1).unwrap_or(0))
+            });
+            window.on_symbol_invalid_pattern(|find, flags| {
+                snipdeck_core::text_tools::invalid_pattern(
+                    find.as_str(),
+                    snipdeck_core::text_tools::FindOpts::from_bits(flags),
+                )
+            });
             let symbols_for_art = Rc::clone(&symbols);
             window.on_symbol_art(move |i| symbols_for_art.art(i));
             let (weak, g) = (window.as_weak(), Rc::clone(&symbols));
@@ -1226,14 +1295,12 @@ where
             let (g, weak) = (Rc::clone(&symbols), window.as_weak());
             let core = Rc::clone(&core);
             let run = move |flat: i32| {
-                if let Some(text) = g.styled_at(flat) {
+                // On the Styles tab a row writes its style into the editor's selection (or all of its text).
+                if g.styled_at(flat).is_some() {
                     if let Some(w) = weak.upgrade() {
                         g.select(&w, flat);
+                        g.style_apply(&w, flat);
                     }
-                    core.act_effects(|ctl| {
-                        let used = ctl.use_styled_text(text, mode);
-                        ctl.after_use(&used)
-                    });
                     return;
                 }
                 let Some(id) = g.id_at(flat) else {

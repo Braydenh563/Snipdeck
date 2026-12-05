@@ -5,10 +5,14 @@
 use std::{cell::RefCell, collections::HashMap};
 
 use slint::{Global, ModelRc, SharedString, VecModel};
+use snipdeck_core::text_tools::FindOpts;
 use snipdeck_symbols::{Catalog, Kind, Lang, SymbolId};
 use snipdeck_ui::{self as ui, symbol_nav};
 
-use crate::symbols_panel::{self, Grid, Title};
+use crate::{
+    styles_editor::StylesEditor,
+    symbols_panel::{self, Grid, Title},
+};
 
 /// Pixel size of the art asked of the catalog (its native size: no resampling); 72 px stays sharp at 300% scale.
 const ART_PX: u32 = 72;
@@ -46,6 +50,10 @@ struct Inner {
     lang: Option<Lang>,
     /// The Styles tab's text for each row (empty on the other tabs).
     styled: Vec<String>,
+    /// The Styles tab's multi-line text, its selection and Undo.
+    editor: StylesEditor,
+    /// Bumped each time the host puts a selection in the field.
+    select_ticks: i32,
 }
 
 impl Glue {
@@ -56,6 +64,7 @@ impl Glue {
         {
             let mut s = self.inner.borrow_mut();
             s.query.clear();
+            s.editor = StylesEditor::default();
             s.selected = 0;
         }
         self.rebuild(w, recents, lang);
@@ -66,6 +75,7 @@ impl Glue {
         {
             let mut s = self.inner.borrow_mut();
             query.clone_into(&mut s.query);
+            s.editor.typed(query);
             s.selected = 0;
         }
         self.rebuild(w, recents, lang);
@@ -151,6 +161,120 @@ impl Glue {
         Some(Catalog::get().symbol(index)?.id.clone())
     }
 
+    // ---- The Styles tab's editor --------------------------------------------------------------------------------
+
+    /// The field's selection changed: the style rows preview the selected part (or all the text).
+    pub fn style_selection(&self, w: &ui::PanelWindow, from: i32, to: i32) {
+        let changed = {
+            let mut s = self.inner.borrow_mut();
+            if s.tab != symbols_panel::STYLES_TAB {
+                return;
+            }
+            let before = (s.editor.selection(), s.editor.preview().to_owned());
+            s.editor.select(index(from), index(to));
+            before != (s.editor.selection(), s.editor.preview().to_owned())
+        };
+        if changed {
+            self.rebuild(w, &[], self.lang());
+        }
+    }
+
+    /// Row `flat` (a style, or Plain) was chosen: the selection, or all the text, is written in it. Whether it changed.
+    pub fn style_apply(&self, w: &ui::PanelWindow, flat: i32) -> bool {
+        let sel = self.inner.borrow_mut().editor.apply(index(flat));
+        sel.is_some_and(|sel| {
+            self.put_back(w, sel);
+            true
+        })
+    }
+
+    /// Undo the last style, replace or Replace all.
+    pub fn style_undo(&self, w: &ui::PanelWindow) {
+        let sel = self.inner.borrow_mut().editor.undo();
+        if let Some(sel) = sel {
+            self.put_back(w, sel);
+        }
+    }
+
+    /// Select the next (or previous) match of `find`.
+    pub fn find_step(&self, w: &ui::PanelWindow, find: &str, flags: i32, forward: bool) {
+        let sel = self
+            .inner
+            .borrow_mut()
+            .editor
+            .step(find, FindOpts::from_bits(flags), forward);
+        if let Some(sel) = sel {
+            self.put_selection(w, &sel);
+        }
+    }
+
+    /// Replace the match at the selection (or the next one), then select the one after it.
+    pub fn replace_one(&self, w: &ui::PanelWindow, find: &str, with: &str, flags: i32) {
+        let done =
+            self.inner
+                .borrow_mut()
+                .editor
+                .replace_one(find, with, FindOpts::from_bits(flags));
+        if done {
+            let sel = self.inner.borrow().editor.selection();
+            self.put_back(w, sel);
+        }
+    }
+
+    /// Replace every match of `find`.
+    pub fn replace_all(&self, w: &ui::PanelWindow, find: &str, with: &str, flags: i32) {
+        let done =
+            self.inner
+                .borrow_mut()
+                .editor
+                .replace_all(find, with, FindOpts::from_bits(flags));
+        if done {
+            let sel = self.inner.borrow().editor.selection();
+            self.put_back(w, sel);
+        }
+    }
+
+    /// The whole text of the Styles editor.
+    #[must_use]
+    pub fn text(&self) -> String {
+        self.inner.borrow().editor.text().to_owned()
+    }
+
+    /// Whether Undo has a state to bring back.
+    #[must_use]
+    pub fn can_undo(&self) -> bool {
+        self.inner.borrow().editor.can_undo()
+    }
+
+    fn lang(&self) -> Lang {
+        self.inner.borrow().lang.unwrap_or(Lang::En)
+    }
+
+    /// The editor's text changed here: the field shows it, `sel` is selected, the rows follow.
+    fn put_back(&self, w: &ui::PanelWindow, sel: std::ops::Range<usize>) {
+        let text = {
+            let mut s = self.inner.borrow_mut();
+            let text = s.editor.text().to_owned();
+            s.query.clone_from(&text);
+            text
+        };
+        w.set_symbol_query(text.as_str().into());
+        self.put_selection(w, &sel);
+        self.rebuild(w, &[], self.lang());
+    }
+
+    fn put_selection(&self, w: &ui::PanelWindow, sel: &std::ops::Range<usize>) {
+        let ticks = {
+            let mut s = self.inner.borrow_mut();
+            s.editor.select(sel.start, sel.end);
+            s.select_ticks = s.select_ticks.wrapping_add(1);
+            s.select_ticks
+        };
+        w.set_symbol_select_from(i32::try_from(sel.start).unwrap_or(0));
+        w.set_symbol_select_to(i32::try_from(sel.end).unwrap_or(0));
+        w.set_symbol_select_ticks(ticks);
+    }
+
     /// The styled text in row `flat` of the Styles tab; `None` on any other tab.
     #[must_use]
     pub fn styled_at(&self, flat: i32) -> Option<String> {
@@ -180,6 +304,7 @@ impl Glue {
     }
 
     fn rebuild(&self, w: &ui::PanelWindow, recents: &[SymbolId], lang: Lang) {
+        w.set_symbol_can_undo(self.can_undo());
         let rows = {
             let mut s = self.inner.borrow_mut();
             if s.columns == 0 {
@@ -187,7 +312,7 @@ impl Glue {
             }
             s.lang = Some(lang);
             if s.tab == symbols_panel::STYLES_TAB {
-                (s.grid, s.styled) = symbols_panel::build_styles(&s.query);
+                (s.grid, s.styled) = symbols_panel::build_styles(s.editor.preview());
             } else {
                 s.grid =
                     symbols_panel::build(Catalog::get(), s.tab, &s.query, lang, recents, s.columns);
@@ -516,4 +641,9 @@ fn load_art(index: usize) -> Option<slint::Image> {
     };
     let buffer = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(&rgba, px, px);
     Some(slint::Image::from_rgba8(buffer))
+}
+
+/// A window offset as an index (negative counts as the start).
+fn index(n: i32) -> usize {
+    usize::try_from(n).unwrap_or(0)
 }

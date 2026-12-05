@@ -1172,3 +1172,55 @@ fn the_group_strip_has_arrows_that_scroll_it() {
         "scrolled back: right again"
     );
 }
+
+fn field_height(s: &Shown, label: &str) -> f32 {
+    i_slint_backend_testing::ElementHandle::find_by_accessible_label(&s.h.component, label)
+        .collect::<Vec<_>>()
+        .iter()
+        .map(|e| e.size().height)
+        .fold(0.0, f32::max)
+}
+
+fn button_labels(s: &Shown) -> Vec<String> {
+    ElementQuery::from_root(&s.h.component)
+        .match_accessible_role(i_slint_backend_testing::AccessibleRole::Button)
+        .find_all()
+        .iter()
+        .filter_map(i_slint_backend_testing::ElementHandle::accessible_label)
+        .map(|l| l.to_string())
+        .collect()
+}
+
+/// The Styles tab's field is a multi-line editor: it is taller than the one-line search, Enter is a new line (not
+/// the grid's paste), and Undo / Find / Copy all / Paste all sit under it; the other tabs have none of those.
+#[test]
+fn the_styles_field_is_a_multi_line_editor_with_its_own_tools() {
+    let plain = open(320, false, 1, emoji_rows);
+    let _ = render(&plain);
+    let styles = open(320, false, 5, |_| Vec::new());
+    let _ = render(&styles);
+    let one = field_height(&plain, "Search symbols");
+    let many = field_height(&styles, "Text to restyle");
+    assert!(
+        one > 0.0 && many >= one + 12.0,
+        "two lines at least: {many} vs {one}"
+    );
+    for name in ["Undo", "Find", "Copy all", "Paste all"] {
+        assert!(button_labels(&styles).iter().any(|l| l == name), "{name}");
+        assert!(
+            !button_labels(&plain).iter().any(|l| l == name),
+            "{name} only on Styles"
+        );
+    }
+    key(&styles, "a");
+    key(
+        &styles,
+        &char::from(slint::platform::Key::Return).to_string(),
+    );
+    key(&styles, "b");
+    assert_eq!(styles.h.component.get_symbol_query(), "a\nb");
+    assert!(
+        styles.used.borrow().is_empty(),
+        "Enter is a new line, not a paste"
+    );
+}

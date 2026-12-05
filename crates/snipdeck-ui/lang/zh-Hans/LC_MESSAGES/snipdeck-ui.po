@@ -1278,9 +1278,6 @@ msgstr "为该片段创建副本"
 msgid "Duplicated"
 msgstr "已复制"
 
-msgid "Each style shows below; click one to paste it."
-msgstr "各样式显示在下方，点击即可粘贴。"
-
 msgid "Edit"
 msgstr "编辑"
 
@@ -2862,6 +2859,9 @@ msgstr "第 {} 部分，共 {} 部分"
 msgid "Paste"
 msgstr "粘贴"
 
+msgid "Paste all"
+msgstr "全部粘贴"
+
 msgid "Paste as plain text"
 msgstr "以纯文本粘贴"
 
@@ -3092,6 +3092,9 @@ msgstr "占位符"
 
 msgid "Placeholders are {}. To write a literal brace, double it: {} or {}"
 msgstr "占位符写在 {} 中。若要写出字面花括号，请重复一次：{} 或 {}"
+
+msgid "Plain"
+msgstr "常规"
 
 msgid "Plain text"
 msgstr "纯文本"
@@ -3629,6 +3632,9 @@ msgstr "选择片段"
 
 msgid "Select or unselect the row"
 msgstr "选中或取消选中该行"
+
+msgid "Select part of it, then click a style to rewrite that part."
+msgstr "选中一部分，再点击样式即可改写。"
 
 msgid "Select several items"
 msgstr "选择多个片段"

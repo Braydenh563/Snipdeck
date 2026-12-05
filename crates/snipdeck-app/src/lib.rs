@@ -79,6 +79,7 @@ pub mod shortcuts;
 pub mod starter;
 pub mod startup;
 pub mod store_data;
+pub mod styles_editor;
 pub mod suggest_hint;
 pub mod symbols_binding;
 pub mod symbols_panel;
