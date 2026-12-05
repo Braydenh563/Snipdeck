@@ -764,10 +764,19 @@ fn save_to_lists_every_list_then_new_list_and_new_palette_which_make_one_each() 
     assert_eq!(r.ctl.borrow().colour_save_targets().len(), lists_before + 1);
     assert_eq!(r.state().get_save_targets().row_count(), n + 1);
     // "New palette…" makes a palette list, not a plain one.
+    let known: Vec<_> = r
+        .ctl
+        .borrow()
+        .colour_save_targets()
+        .iter()
+        .map(|t| t.id)
+        .collect();
     r.state().invoke_save(i32::try_from(n).unwrap());
     r.settle();
-    let made = r.ctl.borrow().colour_save_targets().last().unwrap().id;
-    assert_eq!(r.ctl.borrow().colour_save_targets().len(), lists_before + 2);
+    let after = r.ctl.borrow().colour_save_targets();
+    assert_eq!(after.len(), lists_before + 2);
+    // The new list goes on the board the Panel shows, which need not be the last board's.
+    let made = after.iter().find(|t| !known.contains(&t.id)).unwrap().id;
     assert_eq!(
         r.ctl.borrow().store().list(made).unwrap().view,
         snipdeck_core::ListView::Palette
