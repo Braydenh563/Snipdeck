@@ -11732,6 +11732,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/blind2_settings.rs` | 4 |
 | `crates/snipdeck-ui/tests/blind2_stepper.rs` | 3 |
 | `crates/snipdeck-ui/tests/blind2_welcome.rs` | 5 |
+| `crates/snipdeck-ui/tests/blind3_tag_chip.rs` | 1 |
 | `crates/snipdeck-ui/tests/button_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/buttons.rs` | 4 |
 | `crates/snipdeck-ui/tests/colours_alignment.rs` | 2 |
