@@ -243,3 +243,58 @@ fn the_manager_rows_stay_left_of_the_scrollbar_well() {
     let _ = h.render_settled();
     assert_row_buttons_clear("Tag manager", &h.component, "Tags");
 }
+
+#[test]
+fn the_chooser_counts_stay_left_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::LongChooserGallery::new, 320, 320);
+    let rows: Vec<snipdeck_ui::ChoiceEntry> = (0..60)
+        .map(|i| snipdeck_ui::ChoiceEntry {
+            label: format!("Tag {i:02}").into(),
+            count: 100 + i,
+            ..Default::default()
+        })
+        .collect();
+    h.component
+        .set_entries(slint::ModelRc::new(slint::VecModel::from(rows)));
+    let _ = h.render_settled();
+    let lists: Vec<_> = ElementQuery::from_root(&h.component)
+        .match_accessible_role(AccessibleRole::List)
+        .find_all();
+    let list_right = right(lists.first().expect("the chooser list"));
+    let bad = content_in_well(&h.component, list_right);
+    assert!(
+        bad.is_empty(),
+        "chooser: counts reach under the scrollbar: {bad:?}"
+    );
+}
+
+#[test]
+fn a_multi_line_text_field_wraps_clear_of_the_scrollbar_well() {
+    // The gallery's single-line and multi-line fields share one column, so one is as wide as the other.
+    let h = Harness::new(snipdeck_ui::InputsGallery::new, 900, 700);
+    let _ = h.render_settled();
+    let single = h.component.get_name_visible_width();
+    let multi = h.component.get_notes_visible_width();
+    assert!(single > 0.0, "the single-line field has a width");
+    assert!(
+        multi <= single - WELL + 0.5,
+        "multi-line text spans {multi}, the single-line field {single}: the hovered well takes {WELL}"
+    );
+}
+
+fn probe(name: &str, root: &impl i_slint_backend_testing::ElementRoot, width: f32) {
+    for e in ElementQuery::from_root(root).find_all() {
+        if !matches!(e.accessible_role(), None | Some(AccessibleRole::None))
+            && right(&e) > width - 40.0
+        {
+            eprintln!(
+                "PROBE {name} {:?} {:?} y {} x {}..{}",
+                e.accessible_role(),
+                e.accessible_label(),
+                e.absolute_position().y,
+                e.absolute_position().x,
+                right(&e)
+            );
+        }
+    }
+}

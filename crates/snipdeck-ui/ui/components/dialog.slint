@@ -142,7 +142,8 @@ export component Dialog inherits Rectangle {
                             content-height: body-text.preferred-height;
                             content-y <=> root.body-y;
                             body-text := Text {
-                                width: body.width;
+                                // Ends left of the scrollbar's hovered well, so a long body never runs under it.
+                                width: body.width - (Space.scroll-gutter - Space.s1);
                                 text: root.body;
                                 color: Theme.text-secondary;
                                 font-family: Fonts.sans;
