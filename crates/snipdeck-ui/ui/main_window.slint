@@ -240,6 +240,8 @@ component ToolbarButton inherits Rectangle {
 component MainCard inherits ItemCard {
     in property <MainRow> data;
 
+    // Clear of the hovered scrollbar well: list rows give up a step on the right, a tile only a small one.
+    reserve-r: self.variant == ItemCardVariant.tile ? Space.s1 : Space.scroll-gutter - Space.s2;
     pick-mode: true;
     tips: true;
     row-tip: root.data.tip;
@@ -3203,6 +3205,7 @@ export component MainWindow inherits Window {
                                         y: root.ring;
                                         width: parent.width - 2 * root.ring;
                                         height: self.preferred-height;
+                                        reserve-r: Space.scroll-gutter - Space.s2;
                                         keyboard-focusable: false;
                                         selected: i == root.rcur;
                                         show-focus: i == root.rcur && items-scope.has-focus;

@@ -67,3 +67,195 @@ fn the_help_shortcuts_keys_stay_left_of_the_scrollbar_well() {
     let rightmost = rows.iter().map(right).fold(0.0, f32::max);
     assert_clear_of_well("Help > Shortcuts", rightmost, surface_right);
 }
+
+#[path = "support/panel_fixture.rs"]
+mod fixture;
+
+/// Buttons and texts (not the row cards, whose fill may run under the bar) whose right edge enters the well.
+fn content_in_well(
+    root: &impl i_slint_backend_testing::ElementRoot,
+    surface_right: f32,
+) -> Vec<String> {
+    ElementQuery::from_root(root)
+        .find_all()
+        .iter()
+        .filter(|e| {
+            matches!(
+                e.accessible_role(),
+                Some(AccessibleRole::Button | AccessibleRole::Text | AccessibleRole::Checkbox)
+            ) && right(e) > surface_right - WELL + 0.5
+        })
+        .map(|e| {
+            format!(
+                "{:?} {:?} ends at {}",
+                e.accessible_role(),
+                e.accessible_label(),
+                right(e)
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn the_panel_rows_stay_left_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::PanelWindow::new, 320, 560);
+    fixture::populate(&h.component);
+    fixture::set_rows(&h.component, fixture::numbered_rows(40));
+    let _ = h.render_settled();
+    // The list sits 4px in from the window edge: its bar's well starts WELL left of 316.
+    let items: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Items").collect();
+    let list_right = right(items.first().expect("the item list"));
+    let bad: Vec<_> = content_in_well(&h.component, list_right)
+        .into_iter()
+        .filter(|l| l.contains("Snippet") || l.contains("More") || l.contains("Body of"))
+        .collect();
+    assert!(
+        bad.is_empty(),
+        "panel rows reach under the hovered scrollbar: {bad:?}"
+    );
+}
+
+#[path = "support/editor_fixture.rs"]
+mod editor_fixture;
+#[path = "support/main_fixture.rs"]
+mod main_fixture;
+#[path = "support/picker_fixture.rs"]
+mod picker_fixture;
+
+/// The content of `list` (a labelled list in `root`), judged against that list's own right edge.
+fn assert_list_content_clear(
+    what: &str,
+    root: &impl i_slint_backend_testing::ElementRoot,
+    list: &str,
+) {
+    let lists: Vec<_> = ElementHandle::find_by_accessible_label(root, list)
+        .filter(|e| e.accessible_role() == Some(AccessibleRole::List))
+        .collect();
+    let list_right = right(lists.last().expect("the list"));
+    let bad = content_in_well(root, list_right);
+    let bad: Vec<_> = bad
+        .into_iter()
+        .filter(|l| {
+            l.contains("Snippet")
+                || l.contains("Body of")
+                || l.contains("More")
+                || l.contains("Edit")
+                || l.contains("Notes")
+        })
+        .collect();
+    assert!(
+        bad.is_empty(),
+        "{what}: rows reach under the hovered scrollbar: {bad:?}"
+    );
+}
+
+#[test]
+fn the_main_window_rows_stay_left_of_the_scrollbar_well() {
+    for view in [
+        snipdeck_ui::MainView::Comfortable,
+        snipdeck_ui::MainView::Compact,
+        snipdeck_ui::MainView::Tile,
+    ] {
+        let h = Harness::new(snipdeck_ui::MainWindow::new, 1040, 640);
+        main_fixture::populate(&h.component);
+        h.component.set_detail_open(false);
+        main_fixture::set_rows(&h.component, main_fixture::numbered_rows(60));
+        h.component.set_view(view);
+        let _ = h.render_settled();
+        assert_list_content_clear(&format!("main {view:?}"), &h.component, "Items");
+    }
+}
+
+#[test]
+fn the_picker_rows_stay_left_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::PickerWindow::new, 560, 480);
+    picker_fixture::populate(&h.component);
+    picker_fixture::set_rows(&h.component, picker_fixture::numbered_rows(60));
+    let _ = h.render_settled();
+    assert_list_content_clear("picker", &h.component, "Results");
+}
+
+fn many<T: Clone + 'static>(m: &slint::ModelRc<T>) -> slint::ModelRc<T> {
+    use slint::Model;
+    let rows: Vec<T> = m.iter().collect();
+    slint::ModelRc::new(slint::VecModel::from(
+        rows.iter().cycle().take(40).cloned().collect::<Vec<_>>(),
+    ))
+}
+
+/// The row buttons ("Delete ...") of a manager's list, against the list's own right edge.
+fn assert_row_buttons_clear(
+    what: &str,
+    root: &impl i_slint_backend_testing::ElementRoot,
+    list: &str,
+) {
+    let lists: Vec<_> = ElementHandle::find_by_accessible_label(root, list)
+        .filter(|e| e.accessible_role() == Some(AccessibleRole::List))
+        .collect();
+    let list_right = right(lists.first().expect("the list"));
+    let bad: Vec<_> = content_in_well(root, list_right)
+        .into_iter()
+        .filter(|l| l.contains("Delete"))
+        .collect();
+    assert!(
+        bad.is_empty(),
+        "{what}: row buttons reach under the hovered scrollbar: {bad:?}"
+    );
+}
+
+#[test]
+fn the_manager_rows_stay_left_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::BoardManager::new, 560, 420);
+    editor_fixture::board_manager(&h.component);
+    h.component.set_boards(many(&h.component.get_boards()));
+    let _ = h.render_settled();
+    assert_row_buttons_clear("Board manager", &h.component, "Boards");
+    let h = Harness::new(snipdeck_ui::ListManager::new, 560, 420);
+    editor_fixture::list_manager(&h.component);
+    h.component.set_lists(many(&h.component.get_lists()));
+    let _ = h.render_settled();
+    assert_row_buttons_clear("List manager", &h.component, "Lists");
+    let h = Harness::new(snipdeck_ui::TagManager::new, 560, 420);
+    editor_fixture::tag_manager(&h.component);
+    h.component.set_tags(many(&h.component.get_tags()));
+    let _ = h.render_settled();
+    assert_row_buttons_clear("Tag manager", &h.component, "Tags");
+}
+
+#[test]
+fn the_chooser_counts_stay_left_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::LongChooserGallery::new, 320, 320);
+    let rows: Vec<snipdeck_ui::ChoiceEntry> = (0..60)
+        .map(|i| snipdeck_ui::ChoiceEntry {
+            label: format!("Tag {i:02}").into(),
+            count: 100 + i,
+            ..Default::default()
+        })
+        .collect();
+    h.component
+        .set_entries(slint::ModelRc::new(slint::VecModel::from(rows)));
+    let _ = h.render_settled();
+    let lists: Vec<_> = ElementQuery::from_root(&h.component)
+        .match_accessible_role(AccessibleRole::List)
+        .find_all();
+    let list_right = right(lists.first().expect("the chooser list"));
+    let bad = content_in_well(&h.component, list_right);
+    assert!(
+        bad.is_empty(),
+        "chooser: counts reach under the scrollbar: {bad:?}"
+    );
+}
+
+#[test]
+fn a_multi_line_text_field_wraps_clear_of_the_scrollbar_well() {
+    // The gallery's single-line and multi-line fields share one column, so one is as wide as the other.
+    let h = Harness::new(snipdeck_ui::InputsGallery::new, 900, 700);
+    let _ = h.render_settled();
+    let single = h.component.get_name_visible_width();
+    let multi = h.component.get_notes_visible_width();
+    assert!(single > 0.0, "the single-line field has a width");
+    assert!(
+        multi <= single - WELL + 0.5,
+        "multi-line text spans {multi}, the single-line field {single}: the hovered well takes {WELL}"
+    );
+}

@@ -3011,7 +3011,7 @@ export component TagManager inherits Window {
                         }
                         row-layout := HorizontalLayout {
                             padding-left: Space.s3 + Space.s4 * (i < root.depths.length ? min(root.depths[i], 4) : 0);
-                            padding-right: Space.s2;
+                            padding-right: Space.scroll-gutter;
                             spacing: Space.s2;
                             if root.editing != i && i < root.colours.length && root.colours[i] >= 0: Rectangle {
                                 width: Space.s3;
