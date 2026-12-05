@@ -2,6 +2,7 @@
 Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
+- Decision (2026-12-05, owner verbatim): "also you have permission to merge everyhting into pr 5 . eveyrhting must merge into pr5 and only I will merge pr 5". Hub merges every green worker PR into claude/compassionate-pascal-pod8ux (PR #5 branch) without asking; only the owner merges PR #5 into main.
 - Decision (2026-12-05, hub, owner said "idk" on shape): a palette is a list (or nested group) flagged as a palette, holding colour items, so it reuses list/sub-list storage, moves, export and undo. Shown as a swatch strip. "Save to palette…" from the Colours view picks an existing palette or "New palette…". Rename, reorder, remove and delete use the normal list and item actions.
 - Decision (2026-12-04, owner pick in hub session): item 8 find/replace = Compact bar. One slim row above the editor: field with icon toggles inside (Aa, ab, .*), match count "3/12", up/down, a chevron that reveals the Replace row (field + Replace + All), and X.
 - blind1 M14: keep undo of Duplicate/create as move-to-Trash (keeps redo). Owner wants all fixed; this is the fix-free outcome because removing outright drops redo.
