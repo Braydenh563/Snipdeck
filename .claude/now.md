@@ -116,6 +116,7 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 - 2026-11-21: Data merge: "Back up now" keeps the data branch's manual backup (a file of its own) and drops PR #5's `replace` (overwrite today's). A separate file never destroys an earlier copy. Both folder features stay (the user-chosen backup folder and the Store copy-out).
 
 ## Inbox
+- (2026-12-05, owner, verbatim) "I think the styles section fow where you can type text to restyle, I feel like it shou,d be more a multi line editor and I should be able to make parts of the text different styles by highlightinf then clicking an option and more maybe with a find and replace ro smth as well. yk??" -> UI worker, after ui-followups.
 - (2026-12-05, owner, verbatim) "also when I try to make a bunch of quick notes in the smaller panel quickly, the notifications cover the controls at the bottom and the add button" -> Panel worker.
 - (2026-12-05, owner, verbatim) "I pressed open in colours and the smaller panel showeb blank with a vertical blue line in the middle like the drag grip until I clicked on it. I still cant click a button to show or hide the right sidebar on the main window and idk if there is enything else still left" -> Panel blank-until-click bug: Panel worker; right-sidebar show/hide button: UI worker.
 - "after all the fable audits and blind test findings are done, I want to do another blind test with fable, and then one more after that (3 total with the first already having been done)" -> placed in work order (blind tests 2 and 3)
