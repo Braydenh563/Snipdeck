@@ -3074,6 +3074,9 @@ msgstr "Fichier image"
 msgid "Pin"
 msgstr "Épingler"
 
+msgid "Pin all"
+msgstr "Tout épingler"
+
 msgid "Pin an item from the Panel to find it here."
 msgstr "Épinglez un extrait depuis le panneau pour le retrouver ici."
 
