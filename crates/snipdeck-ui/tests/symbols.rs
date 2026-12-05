@@ -1174,9 +1174,8 @@ fn the_group_strip_has_arrows_that_scroll_it() {
 }
 
 fn field_height(s: &Shown, label: &str) -> f32 {
-    ElementQuery::from_root(&s.h.component)
-        .match_accessible_label(label)
-        .find_all()
+    i_slint_backend_testing::ElementHandle::find_by_accessible_label(&s.h.component, label)
+        .collect::<Vec<_>>()
         .iter()
         .map(|e| e.size().height)
         .fold(0.0, f32::max)
