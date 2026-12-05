@@ -2864,6 +2864,61 @@ fn drawn_whole_by(r: &Rig, step: impl FnOnce(&Rig)) -> (bool, Vec<Effect>) {
 }
 
 #[test]
+fn open_in_colours_from_the_main_window_draws_the_shown_panel_whole() {
+    // Owner report (blind test 3): "Open in Colours" in the Main window brought the Panel forward
+    // blank, with only a blue line, until it was clicked. The Panel's show and the Colours tab
+    // reach it together; both must damage the whole window, and a frame once the window is
+    // mapped must follow.
+    on_ui_thread(|| {
+        let r = rig();
+        let id = {
+            let mut ctl = r.ctl.borrow_mut();
+            assert!(ctl.quick_add(
+                "#3a7bd5",
+                "",
+                Some(snipdeck_core::ItemKind::Text),
+                false,
+                snipdeck_app::item_editor::Origin::Panel
+            ));
+            ctl.store()
+                .all_items()
+                .expect("items")
+                .iter()
+                .find(|i| i.preview.contains("#3a7bd5"))
+                .expect("the colour")
+                .id
+        };
+        r.binding.hotkey(HotkeyAction::TogglePanel);
+        assert!(!r.ui.window().is_visible(), "the Panel is hidden");
+        let (whole, effects) = drawn_whole_by(&r, |r| {
+            let row = {
+                let mut ctl = r.ctl.borrow_mut();
+                ctl.main_open(snipdeck_app::main_window::Section::All);
+                ctl.main_screen()
+                    .rows
+                    .iter()
+                    .position(|row| row.key == snipdeck_app::main_window::Key::Item(id))
+                    .expect("a row")
+            };
+            r.ctl.borrow_mut().main_open_in_colours(row);
+            r.binding.redraw();
+        });
+        assert!(
+            effects.contains(&Effect::ShowPanel) && effects.contains(&Effect::ShowColours),
+            "{effects:?}"
+        );
+        assert!(whole, "the Panel with the Colours tab is drawn whole");
+        // The frame after the window is mapped.
+        let before = snipdeck_ui::damage::marked_whole();
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(80));
+        assert!(
+            snipdeck_ui::damage::marked_whole() > before,
+            "a second whole frame follows the show"
+        );
+    });
+}
+
+#[test]
 fn every_placement_dock_commit_and_show_draws_the_panel_whole() {
     // Render flicker (2026-11-14): after a geometry change, a dock or a show, Windows may have
     // erased or dropped the Panel's pixels while nothing in the scene changed; the frame after
