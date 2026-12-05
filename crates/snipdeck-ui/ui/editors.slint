@@ -859,6 +859,13 @@ export component ItemEditor inherits Window {
     in-out property <string> find-text;
     in-out property <string> replace-text;
     in-out property <bool> match-case: false;
+    // The find bar above the Content field: open or not, whether its Replace row shows, and the other two toggles
+    // (Aa is `match-case`). `find-focus-request` takes the keyboard to the Find field.
+    in-out property <bool> find-open: false;
+    in-out property <bool> replace-open: false;
+    in-out property <bool> whole-word: false;
+    in-out property <bool> use-regex: false;
+    in-out property <int> find-focus-request: 0;
     // Line numbers, and the font toggle: a Code item starts monospace and the toggle turns that off.
     in-out property <bool> line-numbers: false;
     in-out property <bool> mono-flip: false;
@@ -867,24 +874,33 @@ export component ItemEditor inherits Window {
     // The host applies the change to the WHOLE text (every part of a long one) and keeps it for Undo: the transform at
     // `index` of the list, or Replace all. They answer whether the text changed. `undo-requested` brings it back.
     callback transform-requested(index: int) -> bool;
-    callback replace-all-requested(find: string, with: string, match-case: bool) -> bool;
+    callback replace-all-requested(find: string, with: string, flags: int) -> bool;
+    // Replace the match at the selection (or the next one after it), then select the one after: answers whether the text changed.
+    callback replace-one-requested(find: string, with: string, flags: int, from: int) -> bool;
     callback undo-requested();
     // Find next / previous over the whole text: the host shows the part with the match and selects it there. The
     // selection is the field's (`from` to `to`, equal when it is only a caret).
-    callback find-step(find: string, match-case: bool, forward: bool, from: int, to: int);
+    callback find-step(find: string, flags: int, forward: bool, from: int, to: int);
     // Bumped by the host each time the parts change, and the number of the first line of the part shown (a long text's
     // line numbers go on across its parts).
     in property <int> parts-rev: 0;
     in property <int> first-line: 1;
     // Answers for bindings: how many times `find` is in the whole text (`text` is the part shown; `part` and `rev` say
     // which, and when the others changed), and the line numbers of `text` from `first` ("1\n2\n3").
-    pure callback match-count(text: string, find: string, match-case: bool, part: int, rev: int) -> int;
+    pure callback match-count(text: string, find: string, flags: int, part: int, rev: int) -> int;
+    // Which match (1 first) starts at `from` in the shown part; 0 when none does. Whether `find` is a pattern that does not compile.
+    pure callback match-position(text: string, find: string, flags: int, part: int, from: int, rev: int) -> int;
+    pure callback invalid-pattern(find: string, flags: int) -> bool;
     pure callback numbered(text: string, first: int) -> string;
     public function reset-tools() {
         root.tools-open = false;
         root.find-text = "";
         root.replace-text = "";
         root.match-case = false;
+        root.find-open = false;
+        root.replace-open = false;
+        root.whole-word = false;
+        root.use-regex = false;
         root.line-numbers = false;
         root.mono-flip = false;
         root.has-backup = false;
@@ -897,10 +913,20 @@ export component ItemEditor inherits Window {
             root.touch();
         }
     }
+    // The toggles as the bits the host reads: 1 Aa, 2 ab, 4 .*.
+    property <int> find-flags: (root.match-case ? 1 : 0) + (root.whole-word ? 2 : 0) + (root.use-regex ? 4 : 0);
     function step(forward: bool) {
-        root.find-step(root.find-text, root.match-case, forward, min(content-field.anchor, content-field.caret), max(content-field.anchor, content-field.caret));
+        root.find-step(root.find-text, root.find-flags, forward, min(content-field.anchor, content-field.caret), max(content-field.anchor, content-field.caret));
     }
-    property <int> found: root.find-text == "" ? 0 : root.match-count(root.content, root.find-text, root.match-case, root.part-index, root.parts-rev);
+    public function open-find() {
+        root.find-open = true;
+        root.find-focus-request += 1;
+    }
+    property <int> found: root.find-text == "" ? 0 : root.match-count(root.content, root.find-text, root.find-flags, root.part-index, root.parts-rev);
+    property <bool> find-invalid: root.find-text != "" && root.invalid-pattern(root.find-text, root.find-flags);
+    // "3/12" while a match is selected (a large text only says how many: the position would read every part).
+    property <int> found-at: (root.found == 0 || root.content-large) ? 0 : root.match-position(root.content, root.find-text, root.find-flags, root.part-index, min(content-field.anchor, content-field.caret), root.parts-rev);
+    property <string> find-count: root.find-text == "" ? "" : root.find-invalid ? @tr("Invalid pattern") : root.found == 0 ? @tr("No matches") : root.found-at > 0 ? @tr("{}/{}", root.found-at, root.found) : @tr("{n} match" | "{n} matches" % root.found);
     property <[string]> transform-options: [@tr("UPPER CASE"), @tr("lower case"), @tr("Title Case"), @tr("Trim spaces and blank lines"), @tr("Remove repeated lines"), @tr("Sort lines A to Z")];
     // The suggestions of the open `{word` (indexes into `placeholders`), the highlighted one, and whether the next Tab
     // leaves the field (after Esc, so the keyboard is never trapped).
@@ -1278,9 +1304,171 @@ export component ItemEditor inherits Window {
                     // The content: text for kinds 0 to 3, what the item holds for image and file. One slot, so the
                     // text field exists whatever the kind (a field inside an `if` cannot be focused from here).
                     content-slot := Rectangle {
-                        height: root.text-kind ? content-form.preferred-height : attachment.preferred-height;
+                        height: root.text-kind ? text-col.preferred-height : attachment.preferred-height;
                         // No `clip` here: a clipping Rectangle between the field and the scroll view makes Slint skip the
                         // field when Tab-ing while it is scrolled out of view (see focus_traversal_repro.rs).
+
+                        // The find bar (Ctrl+F, or Text tools > Find and replace): one slim row above the Content field, and a
+                        // second one for Replace behind the chevron. Typing in it never changes the text; only Replace and All do.
+                        text-col := VerticalLayout {
+                            width: parent.width;
+                            spacing: Space.s2;
+                        if root.text-kind && root.kind-index != 2 && root.find-open: VerticalLayout {
+                            width: parent.width;
+                            spacing: Space.s2;
+                            HorizontalLayout {
+                                spacing: Space.s1;
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    min-width: 0px;
+                                    height: find-field.preferred-height;
+                                    find-field := TextField {
+                                        x: 0px;
+                                        width: parent.width;
+                                        label: @tr("Find");
+                                        placeholder: @tr("Find");
+                                        error: "";
+                                        text <=> root.find-text;
+                                        focus-request: root.find-focus-request;
+                                        trailing-reserve: 3 * Space.hit-min + 3 * Space.s1;
+                                        accepted(t) => { root.step(true); }
+                                        key-intercept(event) => {
+                                            if (event.text == Key.Escape) {
+                                                root.find-open = false;
+                                                return true;
+                                            }
+                                            if (event.text == Key.Return && event.modifiers.shift) {
+                                                root.step(false);
+                                                return true;
+                                            }
+                                            return false;
+                                        }
+                                        changed has-focus => {
+                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                        }
+                                    }
+                                    HorizontalLayout {
+                                        x: parent.width - self.preferred-width - Space.s1;
+                                        y: (parent.height - Space.hit-min) / 2;
+                                        height: Space.hit-min;
+                                        spacing: Space.s1;
+                                        IconButton {
+                                            glyph-text: "Aa";
+                                            tooltip: @tr("Match case");
+                                            size: IconButtonSize.sm;
+                                            toggle: true;
+                                            active: root.match-case;
+                                            clicked => { root.match-case = !root.match-case; }
+                                        }
+                                        IconButton {
+                                            glyph-text: "ab";
+                                            tooltip: @tr("Whole word");
+                                            size: IconButtonSize.sm;
+                                            toggle: true;
+                                            active: root.whole-word;
+                                            clicked => { root.whole-word = !root.whole-word; }
+                                        }
+                                        IconButton {
+                                            glyph-text: ".*";
+                                            tooltip: @tr("Regular expression");
+                                            size: IconButtonSize.sm;
+                                            toggle: true;
+                                            active: root.use-regex;
+                                            clicked => { root.use-regex = !root.use-regex; }
+                                        }
+                                    }
+                                }
+                                Text {
+                                    min-width: 56px;
+                                    text: root.find-count;
+                                    color: root.find-invalid ? Theme.danger-fg : Theme.text-secondary;
+                                    font-family: Fonts.sans;
+                                    font-size: Type.sm;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                    accessible-role: AccessibleRole.text;
+                                }
+                                Rectangle {
+                                    width: Space.hit-min;
+                                    IconButton {
+                                        icon: Icons.caret-up;
+                                        tooltip: @tr("Previous match");
+                                        size: IconButtonSize.sm;
+                                        enabled: root.found > 0;
+                                        y: (parent.height - self.height) / 2;
+                                        clicked => { root.step(false); }
+                                    }
+                                }
+                                Rectangle {
+                                    width: Space.hit-min;
+                                    IconButton {
+                                        icon: Icons.caret-down;
+                                        tooltip: @tr("Next match");
+                                        size: IconButtonSize.sm;
+                                        enabled: root.found > 0;
+                                        y: (parent.height - self.height) / 2;
+                                        clicked => { root.step(true); }
+                                    }
+                                }
+                                Rectangle {
+                                    width: Space.hit-min;
+                                    IconButton {
+                                        icon: root.replace-open ? Icons.caret-up : Icons.caret-right;
+                                        tooltip: @tr("Replace");
+                                        a11y-name: @tr("Show Replace");
+                                        size: IconButtonSize.sm;
+                                        has-menu: true;
+                                        menu-open: root.replace-open;
+                                        y: (parent.height - self.height) / 2;
+                                        clicked => { root.replace-open = !root.replace-open; }
+                                    }
+                                }
+                                Rectangle {
+                                    width: Space.hit-min;
+                                    IconButton {
+                                        icon: Icons.x;
+                                        tooltip: @tr("Close find and replace");
+                                        size: IconButtonSize.sm;
+                                        y: (parent.height - self.height) / 2;
+                                        clicked => { root.find-open = false; }
+                                    }
+                                }
+                            }
+                            if root.replace-open: HorizontalLayout {
+                                spacing: Space.s1;
+                                TextField {
+                                    horizontal-stretch: 1;
+                                    min-width: 0px;
+                                    label: @tr("Replace with");
+                                    placeholder: @tr("Replace with");
+                                    text <=> root.replace-text;
+                                    accepted(t) => {
+                                        root.tool-ran(root.replace-one-requested(root.find-text, root.replace-text, root.find-flags, min(content-field.anchor, content-field.caret)));
+                                    }
+                                    changed has-focus => {
+                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                    }
+                                }
+                                Button {
+                                    y: 0px;
+                                    text: @tr("Replace");
+                                    a11y-label: @tr("Replace this match");
+                                    enabled: root.found > 0;
+                                    clicked => {
+                                        root.tool-ran(root.replace-one-requested(root.find-text, root.replace-text, root.find-flags, min(content-field.anchor, content-field.caret)));
+                                    }
+                                }
+                                Button {
+                                    y: 0px;
+                                    text: @tr("All");
+                                    a11y-label: @tr("Replace all");
+                                    enabled: root.found > 0;
+                                    clicked => {
+                                        root.tool-ran(root.replace-all-requested(root.find-text, root.replace-text, root.find-flags));
+                                    }
+                                }
+                            }
+                        }
 
                         content-form := FormField {
                             width: parent.width;
@@ -1313,6 +1501,10 @@ export component ItemEditor inherits Window {
                                     if (root.ac-rows.length > 0) { root.ac-refresh(); }
                                 }
                                 key-intercept(event) => {
+                                    if (event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && event.text == "f" && root.kind-index != 2) {
+                                        root.open-find();
+                                        return true;
+                                    }
                                     if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta) {
                                         return false;
                                     }
@@ -1419,6 +1611,8 @@ export component ItemEditor inherits Window {
                             }
                             if root.text-kind && root.kind-index != 2: VerticalLayout {
                                 spacing: 0px;
+                                // Clear space for the Content field's focus ring (and the field's own error line).
+                                padding-top: Space.s2;
                                 tools-row := DisclosureRow {
                                     text: @tr("Text tools");
                                     summary: @tr("Find and replace, change the text, font, line numbers");
@@ -1462,62 +1656,12 @@ export component ItemEditor inherits Window {
                                             }
                                         }
                                     }
-                                    FormField {
-                                        label: @tr("Find");
-                                        TextField {
-                                            label: @tr("Find");
-                                            text <=> root.find-text;
-                                            changed has-focus => {
-                                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                            }
-                                        }
-                                    }
-                                    FormField {
-                                        label: @tr("Replace with");
-                                        TextField {
-                                            label: @tr("Replace with");
-                                            text <=> root.replace-text;
-                                            changed has-focus => {
-                                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                            }
-                                        }
-                                    }
-                                    Toggle {
-                                        text: @tr("Match case");
-                                        checked <=> root.match-case;
-                                        changed has-focus => {
-                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                        }
-                                    }
                                     HorizontalLayout {
                                         spacing: Space.s3;
                                         alignment: start;
                                         Button {
-                                            text: @tr("Previous match");
-                                            enabled: root.found > 0;
-                                            clicked => { root.step(false); }
-                                            changed has-focus => {
-                                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                            }
-                                        }
-                                        Button {
-                                            text: @tr("Next match");
-                                            enabled: root.found > 0;
-                                            clicked => { root.step(true); }
-                                            changed has-focus => {
-                                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                            }
-                                        }
-                                    }
-                                    HorizontalLayout {
-                                        spacing: Space.s3;
-                                        alignment: start;
-                                        Button {
-                                            text: @tr("Replace all");
-                                            enabled: root.found > 0;
-                                            clicked => {
-                                                root.tool-ran(root.replace-all-requested(root.find-text, root.replace-text, root.match-case));
-                                            }
+                                            text: @tr("Find and replace");
+                                            clicked => { root.open-find(); }
                                             changed has-focus => {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                             }
@@ -1534,17 +1678,10 @@ export component ItemEditor inherits Window {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                             }
                                         }
-                                        Text {
-                                            text: root.find-text == "" ? "" : root.found == 0 ? @tr("No matches") : @tr("{n} match" | "{n} matches" % root.found);
-                                            color: Theme.text-secondary;
-                                            font-family: Fonts.sans;
-                                            font-size: Type.sm;
-                                            vertical-alignment: center;
-                                            accessible-role: AccessibleRole.text;
-                                        }
                                     }
                                 }
                             }
+                        }
                         }
                         attachment := VerticalLayout {
                             width: parent.width;

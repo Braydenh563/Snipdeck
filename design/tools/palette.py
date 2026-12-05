@@ -85,7 +85,7 @@ rgbmap = {k: oklch_to_srgb(*v) for k, v in prims.items()}
 THEMES = {
   "light": {
     "bg.app": "neutral-25", "bg.surface": "neutral-0", "bg.sunken": "neutral-50",
-    "bg.hover": "neutral-50", "bg.selected": "blue-100", "bg.overlay": "neutral-0", "bg.overlay-hover": "neutral-50",
+    "bg.hover": "neutral-50", "bg.selected": "blue-200", "bg.overlay": "neutral-0", "bg.overlay-hover": "neutral-50",
     "border.subtle": "neutral-100", "border.default": "neutral-200", "border.strong": "neutral-400",
     "text.primary": "neutral-850", "text.secondary": "neutral-500", "text.tertiary": "neutral-400",
     "text.on-accent": "neutral-0",
@@ -122,7 +122,7 @@ for _k, _hue in KIND_HUE.items():
     THEMES["dark"][f"kind.{_k}.tile"], THEMES["dark"][f"kind.{_k}.glyph"] = f"{_hue}-900", f"{_hue}-300"
 # Search match mark (Panel v2): a span behind the matched text, no underline. Light blue-300 rather than the mock's
 # blue-200 (1.16:1 against bg.selected; the check below wants 1.3:1).
-THEMES["light"].update({"search.mark": "blue-300", "search.mark-text": "neutral-850", "toast.action": "blue-300"})
+THEMES["light"].update({"search.mark": "blue-400", "search.mark-text": "neutral-850", "toast.action": "blue-300"})
 THEMES["dark"].update({"search.mark": "blue-800", "search.mark-text": "neutral-0", "toast.action": "blue-700"})
 
 CHECKS = [  # (fg, bg, min, label)

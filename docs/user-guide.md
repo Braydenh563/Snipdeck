@@ -646,6 +646,7 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 | Main window | `Ctrl+,` | Settings |
 | Main window | `Ctrl+W` | Close the window |
 | Main window | `Ctrl+B` | Show or hide the sidebar |
+| Main window | `Ctrl+Shift+B` | Show or hide the Detail pane (also the toolbar button and View > Detail pane) |
 | Main window | `Ctrl+Z` | Undo the delete (not while typing in the search box) |
 | Main window | `Ctrl+F`, `/` | Search |
 | Main window | `Enter`, `Shift+Enter` | Use, or copy only |
@@ -668,6 +669,7 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 | Unlock window | **Unlock with Windows Hello** | Unlock with face, fingerprint or PIN |
 | Item editor | `Ctrl+Enter`, `Ctrl+S` | Save |
 | Item editor | `Alt+P` | Preview on or off |
+| Item editor | `Ctrl+F` | Find and replace in the text |
 | Item editor | `Esc`, `Ctrl+W` | Close |
 | Item editor | `Del` | Remove the focused tag |
 | Item editor | `Ctrl+Shift+Enter` | In quick add: open the full editor with the text so far |

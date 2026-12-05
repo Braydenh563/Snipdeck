@@ -612,6 +612,12 @@ msgstr "Zuletzt verwendet leeren?"
 msgid "Clear a recorded hotkey"
 msgstr "Aufgenommenes Tastenkürzel löschen"
 
+msgid "Clear board"
+msgstr "Board leeren"
+
+msgid "Clear board {}"
+msgstr "Board {} leeren"
+
 msgid "Clear emoji and colours"
 msgstr "Emoji und Farben löschen"
 
@@ -651,6 +657,11 @@ msgstr "Suche leeren, dann schließen"
 msgid "Clear the shortcut for {}"
 msgstr "Tastenkürzel für {} entfernen"
 
+msgid "Cleared {} item from “{}”"
+msgid_plural "Cleared {} items from “{}”"
+msgstr[0] "{} Textbaustein aus „{}“ entfernt"
+msgstr[1] "{} Textbausteine aus „{}“ entfernt"
+
 msgid "Click"
 msgstr "Klick"
 
@@ -686,6 +697,9 @@ msgstr "Zeit bis zum Leeren der Zwischenablage"
 
 msgid "Close"
 msgstr "Schließen"
+
+msgid "Close find and replace"
+msgstr "Suchen und Ersetzen schließen"
 
 msgid "Close panel"
 msgstr "Panel schließen"
@@ -1461,6 +1475,9 @@ msgstr "Textbausteine filtern"
 msgid "Find"
 msgstr "Suchen"
 
+msgid "Find and replace"
+msgstr "Suchen und Ersetzen"
+
 msgid "Find and replace, change the text, font, line numbers"
 msgstr "Suchen und Ersetzen, Text ändern, Schrift, Zeilennummern"
 
@@ -1665,6 +1682,9 @@ msgstr "Panel ausblenden"
 msgid "Hide Panel ({})"
 msgstr "Panel ausblenden ({})"
 
+msgid "Hide detail pane (Ctrl+Shift+B)"
+msgstr "Detailbereich ausblenden (Ctrl+Shift+B)"
+
 msgid "Hide password"
 msgstr "Passwort verbergen"
 
@@ -1792,6 +1812,9 @@ msgstr "{} einfügen"
 
 msgid "Install these triggers"
 msgstr "Diese Kürzel installieren"
+
+msgid "Invalid pattern"
+msgstr "Ungültiges Muster"
 
 msgid "It holds {n} item."
 msgid_plural "It holds {n} items."
@@ -2078,11 +2101,17 @@ msgstr "Zur Vorlage machen"
 msgid "Make it fit your screen"
 msgstr "An deinen Bildschirm anpassen"
 
+msgid "Make start board"
+msgstr "Als Startboard festlegen"
+
 msgid "Make the Panel narrower"
 msgstr "Panel schmaler machen"
 
 msgid "Make the Panel wider"
 msgstr "Panel breiter machen"
+
+msgid "Make {} the start board"
+msgstr "{} als Startboard festlegen"
 
 msgid "Manage boards"
 msgstr "Boards verwalten"
@@ -3242,6 +3271,9 @@ msgstr "{} wiederholen (Ctrl+Y)"
 msgid "Reduce motion"
 msgstr "Bewegung reduzieren"
 
+msgid "Regular expression"
+msgstr "Regulärer Ausdruck"
+
 msgid "Release to dock"
 msgstr "Loslassen zum Andocken"
 
@@ -3299,11 +3331,17 @@ msgstr "Schlagwort {} umbenennen"
 msgid "Repeat the new password"
 msgstr "Neues Passwort wiederholen"
 
+msgid "Replace"
+msgstr "Ersetzen"
+
 msgid "Replace a typed trigger with its item (Windows only)"
 msgstr "Getipptes Kürzel durch seinen Textbaustein ersetzen (nur Windows)"
 
 msgid "Replace all"
 msgstr "Alle ersetzen"
+
+msgid "Replace this match"
+msgstr "Diese Übereinstimmung ersetzen"
 
 msgid "Replace with"
 msgstr "Ersetzen durch"
@@ -3322,6 +3360,9 @@ msgstr "Größe und Position zurücksetzen"
 
 msgid "Reset {}"
 msgstr "{} zurücksetzen"
+
+msgid "Resize detail pane"
+msgstr "Größe des Detailbereichs ändern"
 
 msgid "Resize panel"
 msgstr "Fenstergröße ändern"
@@ -3699,11 +3740,17 @@ msgstr "Panel anzeigen"
 msgid "Show Panel ({})"
 msgstr "Panel anzeigen ({})"
 
+msgid "Show Replace"
+msgstr "Ersetzen anzeigen"
+
 msgid "Show Symbols tab"
 msgstr "Tab „Symbole“ anzeigen"
 
 msgid "Show all"
 msgstr "Alle anzeigen"
+
+msgid "Show detail pane (Ctrl+Shift+B)"
+msgstr "Detailbereich einblenden (Ctrl+Shift+B)"
 
 msgid "Show less"
 msgstr "Weniger anzeigen"
@@ -3713,6 +3760,9 @@ msgstr "Seitenleiste ein- oder ausblenden"
 
 msgid "Show or hide the Panel"
 msgstr "Panel anzeigen oder ausblenden"
+
+msgid "Show or hide the detail pane"
+msgstr "Detailbereich ein- oder ausblenden"
 
 msgid "Show or hide the panel"
 msgstr "Panel anzeigen oder ausblenden"
@@ -3897,8 +3947,8 @@ msgstr "Stern"
 msgid "Start board"
 msgstr "Startboard"
 
-msgid "Start on {}"
-msgstr "Mit {} starten"
+msgid "Start board: {}"
+msgstr "Startboard: {}"
 
 msgid "Start stack"
 msgstr "Stapel starten"
@@ -4141,6 +4191,9 @@ msgstr "Der Zwischenablageverlauf enthält noch keinen Text. Kopiere etwas Text 
 msgid "The backups cannot be read: {}"
 msgstr "Die Sicherungen können nicht gelesen werden: {}"
 
+msgid "The board has no items"
+msgstr "Das Board enthält keine Textbausteine"
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "Die Zwischenablage vor dem letzten Kopieren (2 bis 25)"
 
@@ -4183,9 +4236,6 @@ msgstr "Der Schlüssel kann nicht geprüft werden: {}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "Der Schlüssel öffnet die verschlüsselten Textbausteine in früher gespeicherten Exporten. Wenn du ihn vergisst, lassen sich diese Textbausteine nie wieder öffnen."
 
-msgid "The last board cannot be deleted"
-msgstr "Das letzte Board kann nicht gelöscht werden"
-
 msgid "The last paste has not finished. Try again in a moment."
 msgstr "Das letzte Einfügen ist noch nicht fertig. Versuch es gleich noch einmal."
 
@@ -4206,6 +4256,9 @@ msgstr "Das neueste Backup stammt vom {}."
 
 msgid "The newest crash report is {}."
 msgstr "Der neueste Absturzbericht ist {}."
+
+msgid "The only board can't be deleted"
+msgstr "Das einzige Board kann nicht gelöscht werden"
 
 msgid "The panel"
 msgstr "Das Panel"
@@ -4749,6 +4802,9 @@ msgstr "Ob das Suchfeld dauerhaft eine Zeile oben belegt oder erst beim Tippen e
 
 msgid "Which side of your text cursor the Picker opens on. It moves to the opposite side when there is no room, and opens below the mouse when the app has no text cursor Snipdeck can see."
 msgstr "Auf welcher Seite des Textcursors sich die Auswahl öffnet. Ist dort kein Platz, wechselt sie auf die Gegenseite; hat die App keinen Textcursor, den Snipdeck sehen kann, öffnet sie sich unter der Maus."
+
+msgid "Whole word"
+msgstr "Ganzes Wort"
 
 msgid "Will not be imported"
 msgstr "Wird nicht importiert"
@@ -5478,9 +5534,6 @@ msgstr "{} wird nie geschlossen; schreibe {} für ein wörtliches {}"
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} ist kein gültiges UTF-8, daher wurden nicht lesbare Zeichen ersetzt."
 
-msgid "{} is the start board"
-msgstr "{} ist das Startboard"
-
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} ist in Espanso deaktiviert (der Name beginnt mit einem Unterstrich) und wurde übersprungen."
 
@@ -5634,6 +5687,9 @@ msgstr "{}. Mit Entf löschen."
 
 msgid "{}.{} MB"
 msgstr "{},{} MB"
+
+msgid "{}/{}"
+msgstr "{}/{}"
 
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}: Snipdeck kennt das Datumsformat {} nicht, deshalb blieb es unverändert."

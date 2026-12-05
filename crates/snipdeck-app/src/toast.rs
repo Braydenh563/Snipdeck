@@ -248,6 +248,13 @@ pub enum ToastMessage {
         /// Its name.
         name: String,
     },
+    /// "Cleared 12 items from “Work”" (with Undo): Clear board.
+    BoardCleared {
+        /// How many items went to the Trash.
+        count: usize,
+        /// The board's name.
+        name: String,
+    },
     /// "Deleted board “Work”" (with Undo).
     BoardTrashed {
         /// Its name.

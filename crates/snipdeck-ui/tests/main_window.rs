@@ -528,7 +528,7 @@ fn the_cjk_family_setting_reaches_every_text_of_the_window() {
 // ---- Quiet rows ---------------------------------------------------------------------------------
 
 const FOCUS_RING: [u8; 3] = [0x28, 0x70, 0xD4];
-const SELECTED_LIGHT: [u8; 3] = [0xEB, 0xF2, 0xFE];
+const SELECTED_LIGHT: [u8; 3] = [0xD0, 0xE3, 0xFE];
 const HOVER_LIGHT: [u8; 3] = [0xF5, 0xF3, 0xF1];
 
 fn move_pointer(h: &Harness<MainWindow>, at: slint::LogicalPosition) {
@@ -828,7 +828,7 @@ fn toast_action_contrast_4_5() {
 // ---- Command palette ------------------------------------------------------------------------------
 
 /// `search.mark` in light and dark (design/tokens/palette.json).
-const SEARCH_MARK_LIGHT: [u8; 3] = [0xAB, 0xCD, 0xFE];
+const SEARCH_MARK_LIGHT: [u8; 3] = [0x74, 0xAC, 0xFF];
 const SEARCH_MARK_DARK: [u8; 3] = [0x0C, 0x44, 0x8F];
 
 fn palette_row(id: i32, label: &str, before: &str, mark: &str, keys: &[&str]) -> PaletteRow {

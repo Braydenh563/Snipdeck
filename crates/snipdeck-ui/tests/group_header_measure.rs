@@ -28,7 +28,7 @@ const LIGHT: Tokens = Tokens {
     primary: [0x17, 0x16, 0x13],
     secondary: [0x5D, 0x5A, 0x57],
     app: [0xF5, 0xF3, 0xF1],
-    selected: [0xEB, 0xF2, 0xFE],
+    selected: [0xD0, 0xE3, 0xFE],
     ring: [0x28, 0x70, 0xD4],
 };
 const DARK: Tokens = Tokens {
@@ -263,7 +263,8 @@ fn at_260_wide_and_225_text_the_rename_input_stays_inside_the_header_and_the_cou
     );
     // The count is whole: ink in its corner of the header, nothing past the edge.
     let bg = f.pixel(u32::midpoint(x0, x1), y0 + 4);
-    let count = bbox(&f, (x1 - 100, y0 + 6, x1, y1 - 6), bg).expect("count");
+    // The area stops one pixel short of the header edge: the rounded corner's antialiasing is not the count.
+    let count = bbox(&f, (x1 - 100, y0 + 6, x1 - 1, y1 - 6), bg).expect("count");
     eprintln!("count box {count:?}");
     assert!(count.2 <= x1 - 6, "the count is pushed out: {count:?}");
 }

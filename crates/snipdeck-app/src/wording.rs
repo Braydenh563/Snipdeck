@@ -373,6 +373,9 @@ where
         ToastMessage::ItemsTrashed { count: n } => t.invoke_items_trashed(count(*n)),
         ToastMessage::ListTrashed { name } => t.invoke_list_trashed(name.into()),
         ToastMessage::BoardTrashed { name } => t.invoke_board_trashed(name.into()),
+        ToastMessage::BoardCleared { count: n, name } => {
+            t.invoke_board_cleared(count(*n), name.into())
+        }
         ToastMessage::ListRestored { name, kept_by } => match kept_by {
             Some(kept) => t.invoke_list_restored_kept(name.into(), kept.into()),
             None => t.invoke_list_restored(name.into()),
@@ -867,6 +870,7 @@ where
         BoardMenuEntry::Separator => return String::new(),
         BoardMenuEntry::New => t.invoke_board_new(),
         BoardMenuEntry::Manage => t.invoke_board_manage(),
+        BoardMenuEntry::Clear { .. } => t.invoke_board_clear(),
         BoardMenuEntry::AllBoards { .. } => t.invoke_board_all(),
     }
     .into()

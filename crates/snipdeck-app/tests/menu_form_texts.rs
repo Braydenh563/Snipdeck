@@ -60,6 +60,10 @@ fn every_menu_row_has_words_except_the_separators() {
             board_menu_text(&w, &BoardMenuEntry::Manage),
             "Manage boards\u{2026}"
         );
+        assert_eq!(
+            board_menu_text(&w, &BoardMenuEntry::Clear { empty: false }),
+            "Clear board"
+        );
         assert_eq!(board_menu_text(&w, &BoardMenuEntry::Separator), "");
     });
 }

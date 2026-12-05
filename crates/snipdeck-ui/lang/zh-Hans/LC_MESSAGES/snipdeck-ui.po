@@ -611,6 +611,12 @@ msgstr "要清除“最近”吗？"
 msgid "Clear a recorded hotkey"
 msgstr "清除已录制的快捷键"
 
+msgid "Clear board"
+msgstr "清空看板"
+
+msgid "Clear board {}"
+msgstr "清空看板 {}"
+
 msgid "Clear emoji and colours"
 msgstr "清除表情符号和颜色"
 
@@ -650,6 +656,10 @@ msgstr "先清除搜索，然后关闭"
 msgid "Clear the shortcut for {}"
 msgstr "清除 {} 的快捷键"
 
+msgid "Cleared {} item from “{}”"
+msgid_plural "Cleared {} items from “{}”"
+msgstr[0] "已从“{1}”清除 {0} 个片段"
+
 msgid "Click"
 msgstr "点击"
 
@@ -685,6 +695,9 @@ msgstr "剪贴板清除时间"
 
 msgid "Close"
 msgstr "关闭"
+
+msgid "Close find and replace"
+msgstr "关闭查找和替换"
 
 msgid "Close panel"
 msgstr "关闭面板"
@@ -1460,6 +1473,9 @@ msgstr "筛选片段"
 msgid "Find"
 msgstr "查找"
 
+msgid "Find and replace"
+msgstr "查找和替换"
+
 msgid "Find and replace, change the text, font, line numbers"
 msgstr "查找和替换、更改文本、字体、行号"
 
@@ -1664,6 +1680,9 @@ msgstr "隐藏面板"
 msgid "Hide Panel ({})"
 msgstr "隐藏面板 ({})"
 
+msgid "Hide detail pane (Ctrl+Shift+B)"
+msgstr "隐藏详情窗格（Ctrl+Shift+B）"
+
 msgid "Hide password"
 msgstr "隐藏密码"
 
@@ -1790,6 +1809,9 @@ msgstr "插入 {}"
 
 msgid "Install these triggers"
 msgstr "安装这些触发词"
+
+msgid "Invalid pattern"
+msgstr "无效的模式"
 
 msgid "It holds {n} item."
 msgid_plural "It holds {n} items."
@@ -2073,11 +2095,17 @@ msgstr "设为模板"
 msgid "Make it fit your screen"
 msgstr "适配你的屏幕"
 
+msgid "Make start board"
+msgstr "设为起始看板"
+
 msgid "Make the Panel narrower"
 msgstr "缩窄面板"
 
 msgid "Make the Panel wider"
 msgstr "加宽面板"
+
+msgid "Make {} the start board"
+msgstr "将 {} 设为起始看板"
 
 msgid "Manage boards"
 msgstr "管理看板"
@@ -3234,6 +3262,9 @@ msgstr "重做 {} (Ctrl+Y)"
 msgid "Reduce motion"
 msgstr "减少动画"
 
+msgid "Regular expression"
+msgstr "正则表达式"
+
 msgid "Release to dock"
 msgstr "松开即可停靠"
 
@@ -3291,11 +3322,17 @@ msgstr "重命名标签 {}"
 msgid "Repeat the new password"
 msgstr "再次输入新密码"
 
+msgid "Replace"
+msgstr "替换"
+
 msgid "Replace a typed trigger with its item (Windows only)"
 msgstr "将键入的触发词替换为对应片段（仅限 Windows）"
 
 msgid "Replace all"
 msgstr "全部替换"
+
+msgid "Replace this match"
+msgstr "替换此匹配项"
 
 msgid "Replace with"
 msgstr "替换为"
@@ -3314,6 +3351,9 @@ msgstr "重置大小和位置"
 
 msgid "Reset {}"
 msgstr "重置{}"
+
+msgid "Resize detail pane"
+msgstr "调整详情窗格大小"
 
 msgid "Resize panel"
 msgstr "调整面板大小"
@@ -3686,11 +3726,17 @@ msgstr "显示面板"
 msgid "Show Panel ({})"
 msgstr "显示面板（{}）"
 
+msgid "Show Replace"
+msgstr "显示替换"
+
 msgid "Show Symbols tab"
 msgstr "显示“符号”标签页"
 
 msgid "Show all"
 msgstr "显示全部"
+
+msgid "Show detail pane (Ctrl+Shift+B)"
+msgstr "显示详情窗格（Ctrl+Shift+B）"
 
 msgid "Show less"
 msgstr "收起"
@@ -3700,6 +3746,9 @@ msgstr "显示或隐藏侧边栏"
 
 msgid "Show or hide the Panel"
 msgstr "显示或隐藏面板"
+
+msgid "Show or hide the detail pane"
+msgstr "显示或隐藏详情窗格"
 
 msgid "Show or hide the panel"
 msgstr "显示或隐藏面板"
@@ -3884,8 +3933,8 @@ msgstr "星形"
 msgid "Start board"
 msgstr "起始看板"
 
-msgid "Start on {}"
-msgstr "从 {} 开始"
+msgid "Start board: {}"
+msgstr "起始看板：{}"
 
 msgid "Start stack"
 msgstr "开始堆栈"
@@ -4126,6 +4175,9 @@ msgstr "剪贴板历史记录中还没有文本。请先复制一些文本，然
 msgid "The backups cannot be read: {}"
 msgstr "无法读取备份：{}"
 
+msgid "The board has no items"
+msgstr "该看板没有片段"
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "最近一次复制之前的剪贴板内容（2 到 25）"
 
@@ -4168,9 +4220,6 @@ msgstr "无法检查密钥：{}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "该密钥用于打开你之前保存的导出文件中的加密片段。如果忘记它，这些片段将永远无法再打开。"
 
-msgid "The last board cannot be deleted"
-msgstr "最后一个看板无法删除"
-
 msgid "The last paste has not finished. Try again in a moment."
 msgstr "上一次粘贴尚未完成。请稍后再试。"
 
@@ -4191,6 +4240,9 @@ msgstr "最新的备份来自 {}。"
 
 msgid "The newest crash report is {}."
 msgstr "最新的崩溃报告是 {}。"
+
+msgid "The only board can't be deleted"
+msgstr "唯一的看板无法删除"
 
 msgid "The panel"
 msgstr "面板"
@@ -4731,6 +4783,9 @@ msgstr "搜索框是始终占用顶部一行，还是在你开始输入时才出
 
 msgid "Which side of your text cursor the Picker opens on. It moves to the opposite side when there is no room, and opens below the mouse when the app has no text cursor Snipdeck can see."
 msgstr "选择器在文本光标的哪一侧打开。没有空间时会移到另一侧；应用没有 Snipdeck 能看到的文本光标时，会在鼠标下方打开。"
+
+msgid "Whole word"
+msgstr "全字匹配"
 
 msgid "Will not be imported"
 msgstr "将不会导入"
@@ -5444,9 +5499,6 @@ msgstr "{} 从未关闭;请写 {} 表示字面的 {}"
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} 不是有效的 UTF-8 编码，无法读取的字符已被替换。"
 
-msgid "{} is the start board"
-msgstr "{} 是起始看板"
-
 msgid "{} is turned off in Espanso (its name starts with an underscore) and was skipped."
 msgstr "{} 在 Espanso 中已停用（名称以下划线开头），已跳过。"
 
@@ -5586,6 +5638,9 @@ msgstr "{}。按 Delete 清除。"
 
 msgid "{}.{} MB"
 msgstr "{}.{} MB"
+
+msgid "{}/{}"
+msgstr "{}/{}"
 
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck 不认识日期格式 {}，已保持原样。"

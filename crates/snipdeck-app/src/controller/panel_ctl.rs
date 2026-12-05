@@ -70,6 +70,11 @@ where
         self.update_settings(|s| s.main_sidebar_width = width);
     }
 
+    /// The Main Detail pane was dragged to `width` (logical pixels at 100 % text size; clamped).
+    pub fn set_main_detail_width(&mut self, width: u32) {
+        self.update_settings(|s| s.main_detail_width = width);
+    }
+
     /// The Detail pane was switched on or off in the Main window's View menu.
     pub fn set_main_detail_open(&mut self, open: bool) {
         self.update_settings(|s| s.main_detail_open = open);
@@ -519,7 +524,9 @@ where
                 self.main_manage_boards_open();
                 vec![Effect::OpenListEditor]
             }
-            BoardMenuEntry::AllBoards { .. } | BoardMenuEntry::Separator => Vec::new(),
+            BoardMenuEntry::AllBoards { .. }
+            | BoardMenuEntry::Clear { .. }
+            | BoardMenuEntry::Separator => Vec::new(),
         }
     }
 

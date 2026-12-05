@@ -109,7 +109,8 @@ fn undoing_a_trash_keeps_the_trigger() {
     );
     s.restore(Trashable::List(l)).unwrap();
     assert_eq!(s.triggers().unwrap().len(), 2);
-    let board = s.boards().unwrap().last().unwrap().id;
+    board(&mut s, "spare"); // a library keeps one board
+    let board = s.boards().unwrap().first().unwrap().id;
     s.trash(Trashable::Board(board), at(12)).unwrap();
     assert_eq!(
         s.triggers().unwrap(),

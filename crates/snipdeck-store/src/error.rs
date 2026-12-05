@@ -12,6 +12,9 @@ pub enum Error {
         /// The id or hash that was looked up.
         id: String,
     },
+    /// The only live board cannot be deleted: a library keeps at least one.
+    #[error("the only board cannot be deleted")]
+    LastBoard,
     /// A tag with this name, ignoring case, already exists.
     #[error("a tag named `{0}` already exists")]
     TagExists(String),

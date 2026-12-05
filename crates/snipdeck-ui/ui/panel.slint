@@ -220,6 +220,10 @@ export component PanelWindow inherits Window {
     // ---- State in -----------------------------------------------------------------------------
     in property <bool> dark: false;
     in property <string> board-name;
+    // The board's own icon in its colour, before the name (false for a plain board).
+    in property <bool> board-has-icon: false;
+    in property <image> board-icon;
+    in property <color> board-color: Theme.text-secondary;
     in property <[TabItem]> tabs;
     in property <[PinnedItem]> pinned;
     in property <[PanelRow]> rows;
@@ -1821,6 +1825,9 @@ export component PanelWindow inherits Window {
                             // The board's name elides, never below about six characters (the room follows the text size).
                             min-width: 69px * SystemLook.text-scale;
                             board-name: root.board-name;
+                            board-has-icon: root.board-has-icon;
+                            board-icon: root.board-icon;
+                            board-color: root.board-color;
                             list-name: root.switcher-list;
                             menu-open: root.board-menu-open;
                             a11y-label: root.switcher-list == "" ? @tr("Board: {}", root.board-name) : @tr("Board: {}, list: {}", root.board-name, root.switcher-list);
@@ -1834,8 +1841,17 @@ export component PanelWindow inherits Window {
                             side-override: Space.s8 * root.chrome-k;
                             glyph-scale: root.glyph-k;
                             tooltip: @tr("Search (Ctrl+F)");
+                            // A toggle: a second click closes the open search, as Close and Esc do.
+                            active: root.search-block;
+                            toggle: true;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.open-search(); }
+                            clicked => {
+                                if (root.search-block) {
+                                    root.clear-query();
+                                } else {
+                                    root.open-search();
+                                }
+                            }
                             changed has-hover => { root.tip-set(self.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover || self.has-focus); }
                             changed has-focus => { root.tip-set(self.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover || self.has-focus); }
                         }

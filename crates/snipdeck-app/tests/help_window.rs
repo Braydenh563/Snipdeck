@@ -186,6 +186,8 @@ fn a_ctrl_or_alt_chord_has_the_same_title_in_every_scope_that_lists_it() {
         ("Move the item up or down its list", "Move the group down"),
         ("Edit the item", "Edit the result"),
         ("Select every item", "Select several items"),
+        // Ctrl+F is "find" in each window: the library's search, or the text of the item being edited.
+        ("Search", "Find and replace"),
     ];
     on_ui_thread(|| {
         let r = rig(Settings::default());

@@ -319,6 +319,8 @@ fn listing_lists_of_a_missing_or_trashed_board_is_not_found() {
             ..
         })
     ));
+    // A library keeps one board, so a second one stays when `b` goes.
+    board(&mut s, "other");
     s.trash(Trashable::Board(b.id), at(1)).unwrap();
     assert!(matches!(
         s.lists(b.id),

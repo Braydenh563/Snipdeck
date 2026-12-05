@@ -351,6 +351,10 @@ export component MainWindow inherits Window {
     // ---- State in -----------------------------------------------------------------------------
     in property <bool> dark: false;
     in property <string> board-name;
+    // The board's own icon in its colour, before the name (false for a plain board).
+    in property <bool> board-has-icon: false;
+    in property <image> board-icon;
+    in property <color> board-color: Theme.text-secondary;
     in property <bool> board-menu-open: false;
     in property <[MenuEntry]> board-menu-entries;
     in property <[ChoiceEntry]> lists;
@@ -549,6 +553,25 @@ export component MainWindow inherits Window {
     // (`detail-open` is the user's choice in the View menu, remembered by the host).
     in property <DetailData> detail;
     in-out property <bool> detail-open: true;
+    // The pane's width in logical pixels at 100 % text size (240 to 560, the list keeps 480), dragged on its splitter or
+    // stepped with Left / Right; the host remembers it.
+    in-out property <int> detail-width: 360;
+    callback detail-width-changed(int);
+    out property <bool> detail-splitter-focused: false;
+    property <length> detail-w: root.detail-width * 1px * root.text-scale;
+    property <int> detail-grab: 0;
+    function set-detail-width(px: int, commit: bool) {
+        let room = ((root.width - root.sidebar-w - root.caption-inset) / root.text-scale / 1px).floor() - 480;
+        root.detail-width = max(240, min(560, min(room, px)));
+        if (commit) {
+            root.detail-width-changed(root.detail-width);
+        }
+    }
+    // Ctrl+Shift+B and the toolbar button.
+    function toggle-detail() {
+        root.detail-open = !root.detail-open;
+        root.detail-open-changed(root.detail-open);
+    }
     // The large read-only viewer (Space on a row, "Open in viewer" in the pane); `open` false hides it.
     in property <ViewerData> viewer;
     callback viewer-requested(int);
@@ -864,13 +887,14 @@ export component MainWindow inherits Window {
             root.drawer-open = false;
         }
         // The pane takes 360px and leaves the list 480px, so it shows from 1072px (232px sidebar) at 100% text size.
-        root.detail-shown = root.detail-open && (root.width - root.sidebar-w - root.caption-inset) / root.text-scale >= 840px;
-        let room = (root.width - root.sidebar-w - (root.detail-shown ? 360px * root.text-scale : 0px) - root.caption-inset) / root.text-scale;
+        root.detail-shown = root.detail-open && (root.width - root.sidebar-w - root.caption-inset) / root.text-scale >= (root.detail-width + 480) * 1px;
+        let room = (root.width - root.sidebar-w - (root.detail-shown ? root.detail-w : 0px) - root.caption-inset) / root.text-scale;
         // The tiers leave the search field its 150px floor (scaled): each width is the controls that stay plus 150px.
         root.toolbar-keys = room >= 854px;
         root.commands-compact = room < 776px;
         root.view-compact = room < 726px;
-        root.toolbar-toggles = room >= 692px;
+        // The detail toggle sits with them: 36px more.
+        root.toolbar-toggles = room >= 728px;
         // Last tier: Panel, Undo and Redo leave the bar (Ctrl+Z, Ctrl+Y and the Commands list keep them) and New item is an icon.
         root.toolbar-tight = room < 480px;
         root.heading-compact = room < 380px;
@@ -895,6 +919,9 @@ export component MainWindow inherits Window {
         root.update-narrow();
     }
     changed detail-open => {
+        root.update-narrow();
+    }
+    changed detail-width => {
         root.update-narrow();
     }
     // Ctrl+B and the sidebar toggle. Below 720px the rail is automatic: the toggle opens the full sidebar as a
@@ -1604,6 +1631,10 @@ export component MainWindow inherits Window {
                     root.toggle-sidebar();
                     return accept;
                 }
+                if ((event.text == "b" || event.text == "B") && event.modifiers.shift) {
+                    root.toggle-detail();
+                    return accept;
+                }
                 if (event.text == "k" || event.text == "K" || (event.modifiers.shift && (event.text == "p" || event.text == "P"))) {
                     root.open-palette();
                     return accept;
@@ -1705,6 +1736,9 @@ export component MainWindow inherits Window {
                             if !root.compact: switcher := BoardSwitcher {
                                 horizontal-stretch: 0;
                                 board-name: root.board-name;
+                                board-has-icon: root.board-has-icon;
+                                board-icon: root.board-icon;
+                                board-color: root.board-color;
                                 menu-open: root.board-menu-open;
                                 a11y-label: @tr("Board: {}", root.board-name);
                                 focus-request: root.switcher-focus;
@@ -2338,6 +2372,25 @@ export component MainWindow inherits Window {
                                     }
                                 }
                                     }
+                                }
+                                // Space between the view buttons' frame and the Detail pane toggle, so they never read as one control.
+                                Rectangle {
+                                    width: root.toolbar-toggles ? Space.s2 : 0px;
+                                    height: root.ctl-h;
+                                }
+                                // Shows or hides the Detail pane (Ctrl+Shift+B); the View menu has the same choice.
+                                detail-toggle := IconButton {
+                                    scaled: true;
+                                    side-override: root.ctl-h;
+                                    visible: root.toolbar-toggles;
+                                    width: root.toolbar-toggles ? self.side-override : 0px;
+                                    icon: Icons.sidebar-simple;
+                                    tooltip: root.detail-open ? @tr("Hide detail pane (Ctrl+Shift+B)") : @tr("Show detail pane (Ctrl+Shift+B)");
+                                    a11y-name: @tr("Detail pane");
+                                    own-tooltip: true;
+                                    active: root.detail-open;
+                                    toggle: true;
+                                    clicked => { root.toggle-detail(); }
                                 }
                             }
                         }
@@ -3301,7 +3354,7 @@ export component MainWindow inherits Window {
                         + (root.in-trash ? 5 : 7) * Space.s2;
                     // The room is what the window leaves the content column (the sidebar and the detail pane are its
                     // neighbours): read from the window, not from this bar's own width, which the buttons' heights feed.
-                    property <length> room: root.width - root.sidebar-w - (root.detail-shown ? 360px * root.text-scale : 0px);
+                    property <length> room: root.width - root.sidebar-w - (root.detail-shown ? root.detail-w : 0px);
                     property <bool> fits: self.needed <= self.room;
                     // Set when `fits` changes, not bound to it: a button's height (which the layout reads) hangs on its
                     // label, so a binding from the room to the labels would be a loop.
@@ -3490,7 +3543,7 @@ export component MainWindow inherits Window {
             // ======== Detail ======================================================================
             if root.detail-shown: DetailPane {
                 horizontal-stretch: 0;
-                width: 360px * root.text-scale;
+                width: root.detail-w;
                 data: root.detail;
                 viewer-requested => { root.viewer-requested(root.cur); }
             }
@@ -3532,6 +3585,73 @@ export component MainWindow inherits Window {
                     if (self.pressed) {
                         let edge = self.absolute-position.x + self.mouse-x + root.splitter-grab;
                         root.set-sidebar-width(((edge - (root.text-scale - 1) * 96px) / 1px).round(), false);
+                    }
+                }
+            }
+        }
+
+        // The detail pane's splitter: a 24px strip straddling the pane's left edge. Drag it, or focus it and press Left / Right
+        // (8px a step; the pane grows leftward).
+        if root.detail-shown: detail-splitter := Rectangle {
+            x: parent.width - root.detail-w - root.splitter-w / 2;
+            width: root.splitter-w;
+            height: parent.height;
+            background: transparent;
+            Rectangle {
+                x: (parent.width - self.width) / 2;
+                width: root.detail-splitter-focused ? 3px : 2px;
+                background: root.detail-splitter-focused ? Theme.focus-ring : detail-touch.pressed ? Theme.accent-text : Theme.border-strong;
+                opacity: (root.detail-splitter-focused || detail-touch.has-hover || detail-touch.pressed) ? 1 : 0;
+                animate opacity { duration: Motion.instant; easing: Motion.out; }
+            }
+            detail-scope := FocusScope {
+                accessible-role: AccessibleRole.slider;
+                accessible-label: @tr("Resize detail pane");
+                accessible-value: root.detail-width;
+                accessible-value-minimum: 240;
+                accessible-value-maximum: 560;
+                accessible-value-step: 8;
+                accessible-action-increment => { root.set-detail-width(root.detail-width - 8, true); }
+                accessible-action-decrement => { root.set-detail-width(root.detail-width + 8, true); }
+                changed has-focus => { root.detail-splitter-focused = self.has-focus; }
+                key-pressed(event) => {
+                    if (event.text == Key.LeftArrow) {
+                        root.set-detail-width(root.detail-width + 8, true);
+                        return accept;
+                    }
+                    if (event.text == Key.RightArrow) {
+                        root.set-detail-width(root.detail-width - 8, true);
+                        return accept;
+                    }
+                    if (event.text == Key.Home) {
+                        root.set-detail-width(240, true);
+                        return accept;
+                    }
+                    if (event.text == Key.End) {
+                        root.set-detail-width(560, true);
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+            detail-touch := TouchArea {
+                mouse-cursor: MouseCursor.ew-resize;
+                pointer-event(event) => {
+                    if (event.button != PointerEventButton.left) {
+                        return;
+                    }
+                    if (event.kind == PointerEventKind.down) {
+                        detail-scope.focus();
+                    } else if (event.kind == PointerEventKind.up) {
+                        root.detail-width-changed(root.detail-width);
+                    }
+                }
+                double-clicked => { root.set-detail-width(360, true); }
+                moved => {
+                    if (self.pressed) {
+                        // The pane's left edge follows the pointer: its width is what is left of the window.
+                        let edge = self.absolute-position.x + self.mouse-x;
+                        root.set-detail-width(((root.width - edge) / root.text-scale / 1px).round(), false);
                     }
                 }
             }
@@ -3792,8 +3912,7 @@ export component MainWindow inherits Window {
                 root.view = MainView.tile;
                 root.view-changed(MainView.tile);
             } else if (i == 8) {
-                root.detail-open = !root.detail-open;
-                root.detail-open-changed(root.detail-open);
+                root.toggle-detail();
             }
         }
         dismissed => { root.close-menus(); }

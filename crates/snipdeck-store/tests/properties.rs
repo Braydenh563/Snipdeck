@@ -380,6 +380,14 @@ fn apply(store: &mut Store, m: &mut Model, op: &Op) {
                         .filter(|&i| live_board(&m.boards[i]))
                         .collect();
                     let Some(bi) = pick(&live, *i) else { return };
+                    if live.len() < 2 {
+                        // A library keeps one board: the store refuses, and nothing changes.
+                        assert!(matches!(
+                            store.trash(Trashable::Board(m.boards[bi].id), at(t)),
+                            Err(snipdeck_store::Error::LastBoard)
+                        ));
+                        return;
+                    }
                     store
                         .trash(Trashable::Board(m.boards[bi].id), at(t))
                         .unwrap();

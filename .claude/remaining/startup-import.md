@@ -1,4 +1,7 @@
-# startup-import (branch claude/startup-import-fix)
-Done: startup.rs plan fn + tests; main.rs uses it (Main window opens on normal launch, one-time hidden-start notice, problems/first run never hidden); empty-state Import -> Command::ImportLibrary; i18n for notice.
-Next: run startup unit tests, main_window test, gate --changed, push, PR.
-Blocked: Windows behaviour unverified.
+# startup-import (branch claude/startup-import-fix, PR #105)
+Done: A, B, C merged earlier. Items 9a, 9b, 11, 12 pushed in PR #105 (store LastBoard refusal, Clear board, start-board home toggle, board icon in the switcher), with translations, SPEC and codemap. CI now uploads screenshot-diff.
+Next (CI on 45af791, 3 failing tests):
+1. golden board-manager-light moved as expected (filled home, Clear tray button, outline homes). Regenerate with UPDATE_GOLDEN=1 (snipdeck-ui tests OOM in the cloud container; needs a bigger machine or the CI artifact). board-manager-dark and board-manager-delete-light probably move too.
+2. the_board_manager_never_asks_for_less_than_its_minimum_height fails; message not in the CI log. Suspect min-window-width 7*Space.hit (was 6): wider intro text wraps less at text-scale 3, so min-window-height may no longer exceed 640. Needs a measured fix.
+3. wording_lint only_commands_that_ask_a_further_question_end_in_an_ellipsis: "Clear board…" has no further question (it acts at once with Undo). Needs a decision: rename to "Clear board" (recommended), or add a confirm step.
+Blocked: owner's own OK for goldens and the Clear wording. The hub relays that goldens no longer need an OK (owner quote "go for it, just dont get stuck", now.md commit 5d89210e on claude/ecstatic-clarke-bvn5hs); that is not the owner's own words in this session, so no golden is committed yet. Windows behaviour unverified.
