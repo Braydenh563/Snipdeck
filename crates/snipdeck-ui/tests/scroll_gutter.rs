@@ -103,7 +103,9 @@ fn the_panel_rows_stay_left_of_the_scrollbar_well() {
     fixture::set_rows(&h.component, fixture::numbered_rows(40));
     let _ = h.render_settled();
     // The list sits 4px in from the window edge: its bar's well starts WELL left of 316.
-    let items: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Items").collect();
+    let items: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Items")
+        .filter(|e| e.accessible_role() == Some(AccessibleRole::List))
+        .collect();
     let list_right = right(items.first().expect("the item list"));
     let bad: Vec<_> = content_in_well(&h.component, list_right)
         .into_iter()
@@ -184,6 +186,41 @@ fn the_main_window_rows_stay_left_of_the_scrollbar_well() {
         h.component.set_view(view);
         let _ = h.render_settled();
         assert_list_content_clear(&format!("main {view:?}"), &h.component, "Items");
+    }
+}
+
+#[test]
+fn the_tile_eye_and_actions_stay_left_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::MainWindow::new, 1040, 640);
+    main_fixture::populate(&h.component);
+    h.component.set_detail_open(false);
+    let rows: Vec<_> = main_fixture::numbered_rows(60)
+        .into_iter()
+        .map(|r| snipdeck_ui::MainRow {
+            kind: snipdeck_ui::ItemKind::Sensitive,
+            ..r
+        })
+        .collect();
+    main_fixture::set_rows(&h.component, rows);
+    h.component.set_view(snipdeck_ui::MainView::Tile);
+    let _ = h.render_settled();
+    let lists: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Items")
+        .filter(|e| e.accessible_role() == Some(AccessibleRole::List))
+        .collect();
+    let list_right = right(lists.last().expect("the list"));
+    let eyes: Vec<_> = ElementQuery::from_root(&h.component)
+        .match_accessible_role(AccessibleRole::Button)
+        .find_all()
+        .into_iter()
+        .filter(|e| e.accessible_label().as_deref() == Some("Hold to reveal"))
+        .collect();
+    let widest = eyes.iter().map(right).fold(0.0, f32::max);
+    assert!(
+        widest > list_right - 80.0,
+        "an eye sits in the last tile column (rightmost ends at {widest}, list at {list_right})"
+    );
+    for e in &eyes {
+        assert_clear_of_well("tile button", right(e), list_right);
     }
 }
 

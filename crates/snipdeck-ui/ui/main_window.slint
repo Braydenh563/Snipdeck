@@ -3062,6 +3062,8 @@ export component MainWindow inherits Window {
                                         width: parent.width;
                                         height: parent.height;
                                         variant: ItemCardVariant.tile;
+                                        // The last column sits next to the hovered scrollbar well.
+                                        reserve-r: c == root.cols - 1 ? Space.scroll-gutter - Space.s2 : Space.s1;
                                         data: root.rows[root.tile-index(r, c)];
                                         inline-tile: true;
                                         init => { grid-row.need[c] = self.preferred-height; }

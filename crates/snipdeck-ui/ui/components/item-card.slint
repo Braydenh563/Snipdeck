@@ -473,7 +473,7 @@ export component ItemCard inherits Rectangle {
     property <int> qt-prev-lines: max(0, min(2, floor((root.qt-h - Space.s2 - root.qt-prev-y) / Type.line-sm)));
     // The title line's top in the List and Compact rows (the match mark sits behind it).
     property <length> q-title-y: root.compact ? root.qc-title-y : root.qr-title-y;
-    property <length> qr-right: root.tile ? root.width - Space.s1 : root.width - root.pad-r;
+    property <length> qr-right: root.tile ? root.width - Space.s1 - max(0px, root.reserve-r - Space.s1) : root.width - root.pad-r;
     property <length> qr-eye-w: root.sensitive ? root.q-box : 0px;
     // The action group, right-aligned and left of the eye: Copy (with a target), Edit, More.
     property <bool> more-action: root.has-menu;
