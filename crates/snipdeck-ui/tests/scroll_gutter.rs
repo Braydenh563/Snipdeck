@@ -71,28 +71,6 @@ fn the_help_shortcuts_keys_stay_left_of_the_scrollbar_well() {
 #[path = "support/panel_fixture.rs"]
 mod fixture;
 
-/// Every element with a role in `root` whose right edge reaches into the well, by label.
-fn into_well(root: &impl i_slint_backend_testing::ElementRoot, surface_right: f32) -> Vec<String> {
-    ElementQuery::from_root(root)
-        .find_all()
-        .iter()
-        .filter(|e| {
-            !matches!(e.accessible_role(), None | Some(AccessibleRole::None))
-                && right(e) > surface_right - WELL + 0.5
-        })
-        .map(|e| {
-            format!(
-                "{:?} {:?} y {} x {}..{}",
-                e.accessible_role(),
-                e.accessible_label(),
-                e.absolute_position().y,
-                e.absolute_position().x,
-                right(e)
-            )
-        })
-        .collect()
-}
-
 /// Buttons and texts (not the row cards, whose fill may run under the bar) whose right edge enters the well.
 fn content_in_well(
     root: &impl i_slint_backend_testing::ElementRoot,
@@ -197,7 +175,7 @@ fn the_picker_rows_stay_left_of_the_scrollbar_well() {
     assert_list_content_clear("picker", &h.component, "Results");
 }
 
-fn many<T: Clone + 'static>(m: slint::ModelRc<T>) -> slint::ModelRc<T> {
+fn many<T: Clone + 'static>(m: &slint::ModelRc<T>) -> slint::ModelRc<T> {
     use slint::Model;
     let rows: Vec<T> = m.iter().collect();
     slint::ModelRc::new(slint::VecModel::from(
@@ -229,17 +207,17 @@ fn assert_row_buttons_clear(
 fn the_manager_rows_stay_left_of_the_scrollbar_well() {
     let h = Harness::new(snipdeck_ui::BoardManager::new, 560, 420);
     editor_fixture::board_manager(&h.component);
-    h.component.set_boards(many(h.component.get_boards()));
+    h.component.set_boards(many(&h.component.get_boards()));
     let _ = h.render_settled();
     assert_row_buttons_clear("Board manager", &h.component, "Boards");
     let h = Harness::new(snipdeck_ui::ListManager::new, 560, 420);
     editor_fixture::list_manager(&h.component);
-    h.component.set_lists(many(h.component.get_lists()));
+    h.component.set_lists(many(&h.component.get_lists()));
     let _ = h.render_settled();
     assert_row_buttons_clear("List manager", &h.component, "Lists");
     let h = Harness::new(snipdeck_ui::TagManager::new, 560, 420);
     editor_fixture::tag_manager(&h.component);
-    h.component.set_tags(many(h.component.get_tags()));
+    h.component.set_tags(many(&h.component.get_tags()));
     let _ = h.render_settled();
     assert_row_buttons_clear("Tag manager", &h.component, "Tags");
 }
@@ -280,21 +258,4 @@ fn a_multi_line_text_field_wraps_clear_of_the_scrollbar_well() {
         multi <= single - WELL + 0.5,
         "multi-line text spans {multi}, the single-line field {single}: the hovered well takes {WELL}"
     );
-}
-
-fn probe(name: &str, root: &impl i_slint_backend_testing::ElementRoot, width: f32) {
-    for e in ElementQuery::from_root(root).find_all() {
-        if !matches!(e.accessible_role(), None | Some(AccessibleRole::None))
-            && right(&e) > width - 40.0
-        {
-            eprintln!(
-                "PROBE {name} {:?} {:?} y {} x {}..{}",
-                e.accessible_role(),
-                e.accessible_label(),
-                e.absolute_position().y,
-                e.absolute_position().x,
-                right(&e)
-            );
-        }
-    }
 }
