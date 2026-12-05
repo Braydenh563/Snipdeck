@@ -25,6 +25,28 @@ How to work with the owner and this repo, learned over the 1.0 sessions:
 
 ## Morning summary
 
+**2026-12-05 hub handover (new hub session takes over).**
+- Merged into `claude/compassionate-pascal-pod8ux` since the last summary:
+  - #103 (UI items 1–7), as 6916192
+  - #108 (Compact find bar + Ctrl+F), as ec4ce7c
+- Open PRs: #109 claude/ui-followups (UI worker), #110 claude/leftovers-5 (Leftovers 5).
+- Workers and their queues:
+
+  | Worker | Session | Queue |
+  |---|---|---|
+  | UI | session_01NKjURsxJfFd8WAuJqUuuHG | #109 (right-sidebar toggle, item 6/7 follow-ups, item 13 re-check), then claude/styles-editor (Styles multi-line editor, selection styling, find/replace) |
+  | Panel | session_01NKjURwcsjEjoc3HNfaf56Y | claude/panel-open-blank (blank Panel after Open in Colours), then the toasts-cover-Add fix, then claude/palettes (design in now.md Decisions) |
+  | Leftovers 5 | session_01NKjURsyKgEu8szxjbmsXzb | #110: M11, M13, M6, L10, L13/M2, M16 |
+
+- CI:
+  - Commits pushed through the GitHub API start no CI. Dispatch it with `gh api -X POST repos/braydenh563/snipdeck/actions/workflows/ci.yml/dispatches -f ref=<branch>`.
+  - Goldens are blessed from CI's `screenshot-diff` artifact; no owner OK is needed (now.md).
+  - A run with "runner lost communication" is an infra failure: it passes if another run on the same sha is green.
+- Hub job: merge each worker PR when it's 5/5 green; never merge PR #5 into main.
+- Owner-only: Windows checks, Entra, Store, release, PR #5 → main.
+
+### Earlier (2026-12-03)
+
 **2026-12-03 hub stop (weekly limit 98%).**
 - Merged into `claude/compassionate-pascal-pod8ux`:
   - #96 launcher
