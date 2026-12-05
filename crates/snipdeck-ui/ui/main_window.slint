@@ -892,12 +892,13 @@ export component MainWindow inherits Window {
         // The tiers leave the search field its 150px floor (scaled): each width is the controls that stay plus 150px.
         root.toolbar-keys = room >= 854px;
         root.commands-compact = room < 776px;
-        root.view-compact = room < 726px;
-        // The detail toggle sits with them: 36px more.
+        // The Detail pane toggle never leaves the bar (it is the only button that gives the pane's room back), so the tiers
+        // below the view toggles count its 36px: the last two tiers are 36px higher than they were when it left with the view toggles.
+        root.view-compact = room < 728px;
         root.toolbar-toggles = room >= 728px;
         // Last tier: Panel, Undo and Redo leave the bar (Ctrl+Z, Ctrl+Y and the Commands list keep them) and New item is an icon.
-        root.toolbar-tight = room < 480px;
-        root.heading-compact = room < 380px;
+        root.toolbar-tight = room < 516px;
+        root.heading-compact = room < 416px;
     }
     // The Colour block needs room above the list. Set from `changed height` (not bound to `root.height`: the
     // block changes the layout, and a binding on the height would loop).
@@ -2382,8 +2383,6 @@ export component MainWindow inherits Window {
                                 detail-toggle := IconButton {
                                     scaled: true;
                                     side-override: root.ctl-h;
-                                    visible: root.toolbar-toggles;
-                                    width: root.toolbar-toggles ? self.side-override : 0px;
                                     icon: Icons.sidebar-simple;
                                     tooltip: root.detail-open ? @tr("Hide detail pane (Ctrl+Shift+B)") : @tr("Show detail pane (Ctrl+Shift+B)");
                                     a11y-name: @tr("Detail pane");
