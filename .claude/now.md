@@ -2,7 +2,7 @@
 Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
-- Decision (2026-12-05, owner verbatim): "accept dropdown clipping and H5, keep going". Dropdowns clipped at the window edge and blind-3 H5 reader focus stay as known Slint 1.18.1 limits; list them under Known limits in the release docs. Not reopened.
+- Decision (2026-12-05, owner verbatim): "accept dropdown clipping and H5, keep going". Dropdowns clipped at the window edge and blind-3 H5 reader focus stay as known Slint 1.18.1 limits; list them under Known limits in the release docs. Then (same night): "or find a way around it" -> one Opus design spike looks for workarounds (separate top-level popup window for dropdowns; H5 focus); if none is sound, the accepted limit stands.
 - Decision (2026-12-05, owner verbatim): "yes set CARGO_BUILD_JOBS=2 for the lint job".
 - Decision (2026-12-05, owner verbatim): "auto bless all goldens". Workers bless every golden diff from CI's screenshot-diff artifact without asking; still name the blessed files in the PR body.
 - Decision (2026-12-05, owner verbatim): "also you have permission to merge everyhting into pr 5 . eveyrhting must merge into pr5 and only I will merge pr 5". Hub merges every green worker PR into claude/compassionate-pascal-pod8ux (PR #5 branch) without asking; only the owner merges PR #5 into main.
