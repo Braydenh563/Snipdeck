@@ -4,14 +4,14 @@ Windows-first sticky-note snippet deck, Rust + Slint. Read `docs/HANDOVER.md` fi
 
 ## Lean workflow
 
-Tier: `max` (set `pro` on the Pro plan). Fast checks: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked` (tests: `cargo test --workspace --locked`; CI also runs `cargo deny check` and a Windows `cargo check`). CI uses the newest stable Rust: also check with `cargo +1.99.1 ...`.
+Tier: `max` (set `pro` on the Pro plan). Fast checks: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked` (tests: `cargo test --workspace --locked`; CI also runs `cargo deny check` and a Windows `cargo check`). CI uses the newest stable Rust: also check with `cargo +1.99.1 ...`. In cloud containers build with `CARGO_BUILD_JOBS=1` (snipdeck-ui is OOM-killed at 2 jobs) and prune stale `target/debug/deps` test binaries when the disk fills.
 
 - Cost is turns times context. Batch independent tool calls; grep, then
   read line ranges (`wc -c` before a read; never `cat` several files in one
   command: a 20k-character output rides in every later turn); start a fresh session at each milestone with the state
   in this file or a handover note; crop or avoid screenshots; no idle gaps
   over an hour in a long session.
-- Context ceiling: when the mean context per turn passes 150k (`/dash`), write the handover and end the session. Never wait on agents with repeated foreground polls; at most two agents may run cargo against one shared target dir.
+- Context ceiling: when the mean context per turn passes 150k (`/dash`), write the handover and end the session. Never wait on agents with repeated foreground polls; at most two agents may run cargo against one shared target dir. Each agent gets a 2-hour time box and runs only targeted tests; the coordinator runs the one full check per push.
 - Rungs: Haiku (`scout`) for lookup and mechanical work with a runnable
   check; Sonnet high for implementation; Opus medium for design, ambiguous
   bugs and risky review, high only after a lower rung failed with evidence.

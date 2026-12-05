@@ -1,0 +1,193 @@
+//! MAIN-55: the welcome window against the text scale. At the size it asks for, every control of every step is
+//! inside the window; in a smaller window the Skip / Back / Next row is still inside (the content scrolls).
+
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
+    clippy::expect_used,
+    clippy::panic,
+    reason = "pixel geometry of a test frame"
+)]
+
+use i_slint_backend_testing::{AccessibleRole, ElementQuery};
+use slint::ComponentHandle;
+use snipdeck_ui::{OnboardingWindow, SystemLook, testing::Harness};
+
+#[path = "support/editor_fixture.rs"]
+mod editor;
+
+fn window(size: (u32, u32), scale: f32, step: i32) -> Harness<OnboardingWindow> {
+    let h = Harness::new(OnboardingWindow::new, size.0, size.1);
+    h.component.global::<SystemLook<'_>>().set_text_scale(scale);
+    editor::onboarding(&h.component, step);
+    let _ = h.render_settled();
+    h
+}
+
+fn boxes(h: &Harness<OnboardingWindow>) -> Vec<(String, f32, f32, f32, f32)> {
+    ElementQuery::from_root(&h.component)
+        .match_descendants()
+        .find_all()
+        .into_iter()
+        .filter(|e| {
+            matches!(
+                e.accessible_role(),
+                Some(AccessibleRole::Button | AccessibleRole::Checkbox | AccessibleRole::Switch)
+            )
+        })
+        .map(|e| {
+            let (p, s) = (e.absolute_position(), e.size());
+            (
+                e.accessible_label()
+                    .map(|l| l.to_string())
+                    .unwrap_or_default(),
+                p.x,
+                p.y,
+                s.width,
+                s.height,
+            )
+        })
+        .filter(|b| b.3 > 0.0)
+        .collect()
+}
+
+fn outside(h: &Harness<OnboardingWindow>, size: (u32, u32), only: &[&str]) -> Vec<String> {
+    boxes(h)
+        .into_iter()
+        .filter(|b| only.is_empty() || only.contains(&b.0.as_str()))
+        .filter(|b| {
+            b.1 < -0.5
+                || b.2 < -0.5
+                || b.1 + b.3 > size.0 as f32 + 0.5
+                || b.2 + b.4 > size.1 as f32 + 0.5
+        })
+        .map(|b| {
+            format!(
+                "{:?} x {:.0}..{:.0} y {:.0}..{:.0} of {}x{}",
+                b.0,
+                b.1,
+                b.1 + b.3,
+                b.2,
+                b.2 + b.4,
+                size.0,
+                size.1
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn the_welcome_window_fits_its_content_at_every_text_scale() {
+    let mut problems = Vec::new();
+    for scale in [1.0_f32, 1.5, 2.25] {
+        for step in 0..4 {
+            // The size the window asks for at this scale, read from a probe window of the same scale.
+            let probe = window((560, 540), scale, step);
+            let want = (
+                probe.component.get_wanted_width().ceil() as u32,
+                probe.component.get_wanted_height().ceil() as u32,
+            );
+            drop(probe);
+            let h = window(want, scale, step);
+            for p in outside(&h, want, &[]) {
+                problems.push(format!("scale {scale} step {step} at the wanted size: {p}"));
+            }
+        }
+    }
+    assert!(
+        problems.is_empty(),
+        "{} problems:\n{}",
+        problems.len(),
+        problems.join("\n")
+    );
+}
+
+#[test]
+fn the_welcome_buttons_stay_in_a_small_window_at_every_text_scale() {
+    let mut problems = Vec::new();
+    for scale in [1.0_f32, 1.5, 2.25] {
+        for size in [(560_u32, 520_u32), (720, 620)] {
+            for step in 0..4 {
+                let h = window(size, scale, step);
+                for p in outside(&h, size, &["Skip", "Back", "Next", "Get started"]) {
+                    problems.push(format!("scale {scale} step {step}: {p}"));
+                }
+            }
+        }
+    }
+    assert!(
+        problems.is_empty(),
+        "{} problems:\n{}",
+        problems.len(),
+        problems.join("\n")
+    );
+}
+
+/// Blind test 1, M21: at 225 % the welcome window opened 1175px tall with 580px of it blank: its wanted height was
+/// read while the window still had another width, where the text wraps more. The host sizes it as here: once to
+/// take the wanted width, then to the height wanted at that width. The first step (the one it opens at) then has no
+/// blank band above the buttons taller than 120px.
+#[test]
+fn the_welcome_window_asks_for_no_more_height_than_its_content() {
+    let mut problems = Vec::new();
+    for scale in [1.0_f32, 1.5, 2.25] {
+        let h = window((560, 540), scale, 0);
+        let wanted = || {
+            (
+                h.component.get_wanted_width(),
+                h.component.get_wanted_height(),
+            )
+        };
+        let first = wanted();
+        h.component
+            .window()
+            .set_size(slint::LogicalSize::new(first.0, first.1));
+        let size = wanted();
+        h.component
+            .window()
+            .set_size(slint::LogicalSize::new(size.0, size.1));
+        h.component.window().request_redraw();
+        let _ = h.render_settled();
+        let foot = boxes(&h)
+            .into_iter()
+            .filter(|b| ["Skip", "Back", "Next", "Get started"].contains(&b.0.as_str()))
+            .map(|b| b.2)
+            .fold(f32::MAX, f32::min);
+        h.component.window().request_redraw();
+        let frame = h.render_settled();
+        let blank = |y: u32| (0..frame.width).all(|x| frame.pixel(x, y) == frame.pixel(0, y));
+        let (mut run, mut longest) = (0_u32, 0_u32);
+        for y in 0..(foot as u32).min(frame.height) {
+            run = if blank(y) { run + 1 } else { 0 };
+            longest = longest.max(run);
+        }
+        if longest > 120 {
+            problems.push(format!(
+                "scale {scale} at {size:?}: {longest}px blank above the buttons"
+            ));
+        }
+    }
+    assert_eq!(problems.len(), 0, "{}", problems.join("\n"));
+}
+
+/// Blind test 2, L3: the two choices of "Where the panel sits" were 119 and 368 px wide (each as wide as its hint).
+/// They share the row equally at every text scale.
+#[test]
+fn the_panel_choices_are_equally_wide() {
+    for scale in [1.0_f32, 1.5, 2.25] {
+        let h = window((560, 540), scale, 2);
+        let width = |label: &str| {
+            i_slint_backend_testing::ElementHandle::find_by_accessible_label(&h.component, label)
+                .find(|e| e.accessible_role() == Some(AccessibleRole::RadioButton))
+                .unwrap_or_else(|| panic!("{label} at {scale}"))
+                .size()
+                .width
+        };
+        let (floating, docked) = (width("Floating"), width("Docked to the right"));
+        assert!(
+            (floating - docked).abs() <= 1.0,
+            "at {scale}: Floating is {floating} px, Docked {docked} px"
+        );
+    }
+}

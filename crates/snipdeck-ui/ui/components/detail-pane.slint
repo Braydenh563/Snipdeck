@@ -1,0 +1,248 @@
+import { Theme, Type, Space, Radius, Fonts } from "../theme.slint";
+import { ItemKind } from "item-card.slint";
+import { Button, ButtonVariant, ButtonSize } from "button.slint";
+
+// What the Detail pane shows for the item under the cursor (SPEC §5.3). The host fills it; the dates are
+// already formatted ("2026-11-16 13:20"), empty when there is none.
+export struct DetailData {
+    // False when the cursor is on no item (an empty list, a group header, the Trash): the pane then says so.
+    has-item: bool,
+    kind: ItemKind,
+    title: string,
+    // The text, or the mask of a sensitive item that is not revealed (a picture and a file item have none).
+    text: string,
+    // True while `text` is cut: the item holds more.
+    text-cut: bool,
+    // A picture's preview (an empty image when the item has none).
+    image: image,
+    // The formats the item keeps: 0 text, 1 HTML, 2 RTF, 3 image, 4 files.
+    formats: [int],
+    use-count: int,
+    last-used: string,
+    created: string,
+    updated: string,
+    source-app: string,
+    list-name: string,
+    tags: string,
+}
+
+// One "name: value" line of the metadata.
+component DetailField inherits Rectangle {
+    in property <string> name;
+    in property <string> value;
+    height: row.preferred-height;
+    accessible-role: text;
+    accessible-label: root.name + ": " + root.value;
+
+    row := HorizontalLayout {
+        spacing: Space.s2;
+        alignment: start;
+        Text {
+            width: 88px * Type.sm / 12px;
+            text: root.name;
+            font-family: Fonts.sans;
+            font-size: Type.sm;
+            color: Theme.text-secondary;
+            vertical-alignment: top;
+            accessible-role: none;
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: root.value;
+            font-family: Fonts.sans;
+            font-size: Type.sm;
+            color: Theme.text-primary;
+            wrap: word-wrap;
+            vertical-alignment: top;
+            accessible-role: none;
+        }
+    }
+}
+
+// The Detail pane (SPEC §5.3, DESIGN.md Main window): a preview of the item under the cursor and its metadata.
+// It sits right of the item list when the window is wide enough; the window decides that.
+export component DetailPane inherits Rectangle {
+    in property <DetailData> data;
+    // The text is shown whole (the "Show all" toggle); a new item starts clipped again.
+    in-out property <bool> expanded: false;
+    // The text is taller than the clipped preview: the "Show all / Show less" toggle is offered.
+    out property <bool> clipped: root.data.image.width == 0 && root.data.text != "" && root.text-h > root.clip-h + 0.5px;
+    property <length> text-h: 0px;
+    // "Open in viewer": the host opens the large read-only view of the item.
+    callback viewer-requested();
+
+    // The most the preview shows before "Show all" (about twelve lines).
+    property <length> clip-h: 12 * Type.line-base;
+    property <string> item-key: root.data.title + "|" + root.data.created;
+    property <string> shown-key;
+    changed data => {
+        if (root.item-key != root.shown-key) {
+            root.shown-key = root.item-key;
+            root.expanded = false;
+        }
+    }
+
+    background: Theme.bg-app;
+    accessible-role: groupbox;
+    accessible-label: @tr("Details");
+
+    // "Text, HTML": the names of the formats the item keeps.
+    property <string> formats-text: root.format-name(root.data.formats, 0) + root.format-name(root.data.formats, 1)
+        + root.format-name(root.data.formats, 2) + root.format-name(root.data.formats, 3) + root.format-name(root.data.formats, 4);
+
+    pure function format-name(formats: [int], at: int) -> string {
+        if (at >= formats.length) {
+            return "";
+        }
+        return (at > 0 ? ", " : "") + (formats[at] == 0 ? @tr("Text") : formats[at] == 1 ? @tr("HTML") : formats[at] == 2 ? @tr("RTF") : formats[at] == 3 ? @tr("Image") : @tr("Files"));
+    }
+
+    // The edge toward the list.
+    Rectangle {
+        x: 0px;
+        width: 1px;
+        height: parent.height;
+        background: Theme.border-subtle;
+    }
+
+    if !root.data.has-item: Text {
+        x: Space.s4;
+        y: Space.s4;
+        width: parent.width - 2 * Space.s4;
+        text: @tr("Select an item to see its details.");
+        font-family: Fonts.sans;
+        font-size: Type.base;
+        color: Theme.text-secondary;
+        wrap: word-wrap;
+    }
+
+    if root.data.has-item: Flickable {
+        x: 1px;
+        width: parent.width - 1px;
+        height: parent.height;
+        content-height: content.preferred-height + 2 * Space.s4;
+
+        content := VerticalLayout {
+            x: Space.s4;
+            y: Space.s4;
+            width: parent.width - 2 * Space.s4;
+            spacing: Space.s3;
+
+            Text {
+                text: root.data.title;
+                font-family: Fonts.sans;
+                font-size: Type.lg;
+                font-weight: Type.medium;
+                color: Theme.text-primary;
+                wrap: word-wrap;
+                accessible-role: text;
+                accessible-label: @tr("Title: {}", root.data.title);
+            }
+
+            // The preview: the text as stored, or the picture.
+            Rectangle {
+                background: Theme.bg-surface;
+                border-radius: Radius.md;
+                border-width: 1px;
+                border-color: Theme.border-subtle;
+                accessible-role: text;
+                accessible-label: @tr("Preview");
+                accessible-description: root.data.image.width > 0 ? @tr("Picture") : root.data.text;
+
+                // The card takes its height from this layout (padding included), so the buttons stay inside it (blind
+                // test 1, L6: a height worked out by hand left "Show all" / "Open in viewer" under the card).
+                pv := VerticalLayout {
+                    padding: Space.s3;
+                    spacing: Space.s2;
+                    if root.data.image.width > 0: Image {
+                        source: root.data.image;
+                        image-fit: contain;
+                        height: min(root.data.image.height * 1px * (parent.width / max(1px, root.data.image.width * 1px)), 240px);
+                    }
+                    if root.data.image.width == 0 && root.data.text != "": Rectangle {
+                        height: root.expanded ? root.text-h : min(root.text-h, root.clip-h);
+                        clip: true;
+                        preview-text := Text {
+                            y: 0px;
+                            width: parent.width;
+                            text: root.data.text;
+                            font-family: root.data.kind == ItemKind.code ? Fonts.mono : Fonts.sans;
+                            font-size: Type.base;
+                            color: Theme.text-primary;
+                            wrap: word-wrap;
+                            init => { root.text-h = self.preferred-height; }
+                            changed preferred-height => { root.text-h = self.preferred-height; }
+                        }
+                    }
+                    if root.data.image.width == 0 && root.data.text == "": Text {
+                        text: @tr("Nothing to preview.");
+                        font-family: Fonts.sans;
+                        font-size: Type.base;
+                        color: Theme.text-secondary;
+                    }
+                    if root.data.text-cut: Text {
+                        text: @tr("Only the start is shown.");
+                        font-family: Fonts.sans;
+                        font-size: Type.sm;
+                        color: Theme.text-secondary;
+                    }
+                    if root.data.text != "" || root.data.image.width > 0: HorizontalLayout {
+                        spacing: Space.s2;
+                        alignment: start;
+                        if root.clipped: show-toggle := Button {
+                            variant: ButtonVariant.ghost;
+                            size: ButtonSize.sm;
+                            text: root.expanded ? @tr("Show less") : @tr("Show all");
+                            clicked => { root.expanded = !root.expanded; }
+                        }
+                        Button {
+                            variant: ButtonVariant.ghost;
+                            size: ButtonSize.sm;
+                            text: @tr("Open in viewer");
+                            tooltip: @tr("Open in viewer (Space)");
+                            clicked => { root.viewer-requested(); }
+                        }
+                    }
+                }
+            }
+
+            VerticalLayout {
+                spacing: Space.s2;
+                // Plain text alone is every item's baseline (a template's "Formats: Text" only confused): name the formats
+                // when there is more than that.
+                if root.data.formats.length > 1 || (root.data.formats.length == 1 && root.data.formats[0] != 0): DetailField {
+                    name: @tr("Formats");
+                    value: root.formats-text;
+                }
+                if root.data.list-name != "": DetailField {
+                    name: @tr("List");
+                    value: root.data.list-name;
+                }
+                if root.data.tags != "": DetailField {
+                    name: @tr("Tags");
+                    value: root.data.tags;
+                }
+                DetailField {
+                    name: @tr("Used");
+                    value: root.data.use-count == 0 ? @tr("Never") : @tr("{n} time" | "{n} times" % root.data.use-count);
+                }
+                if root.data.last-used != "": DetailField {
+                    name: @tr("Last used");
+                    value: root.data.last-used;
+                }
+                DetailField {
+                    name: @tr("Created");
+                    value: root.data.created;
+                }
+                DetailField {
+                    name: @tr("Changed");
+                    value: root.data.updated;
+                }
+                if root.data.source-app != "": DetailField {
+                    name: @tr("Source");
+                    value: root.data.source-app;
+                }
+            }
+        }
+    }
+}
