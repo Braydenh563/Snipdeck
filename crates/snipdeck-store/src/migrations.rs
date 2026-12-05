@@ -19,7 +19,7 @@ pub(crate) const APPLICATION_ID: i32 = 0x534E_444B;
 /// One forward step of the schema.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Migration {
-    /// The version the database is at after this step; versions are 1 to 17 without gaps.
+    /// The version the database is at after this step; versions are 1 to 18 without gaps.
     pub version: u32,
     /// Short description, for error messages.
     pub name: &'static str,
@@ -131,6 +131,12 @@ pub(crate) const MIGRATIONS: &[Migration] = &[
         version: 17,
         name: "items a deleted list handed over",
         sql: schema::V17,
+        post: None,
+    },
+    Migration {
+        version: 18,
+        name: "palette lists",
+        sql: schema::V18,
         post: None,
     },
 ];
@@ -382,14 +388,14 @@ mod tests {
     use rusqlite::params;
 
     const NEXT_ADD_COLUMN: Migration = Migration {
-        version: 18,
+        version: 19,
         name: "add boards.colour",
         sql: "ALTER TABLE boards ADD COLUMN colour TEXT;",
         post: None,
     };
 
     const NEXT_BROKEN: Migration = Migration {
-        version: 18,
+        version: 19,
         name: "broken",
         sql: "ALTER TABLE boards ADD COLUMN colour TEXT; THIS IS NOT SQL;",
         post: None,
@@ -460,8 +466,8 @@ mod tests {
 
         let all = with_next(NEXT_ADD_COLUMN);
         let outcome = migrate(&mut conn, &all, Path::new(":memory:"), false).unwrap();
-        assert_eq!(outcome, Outcome { from: 17, to: 18 });
-        assert_eq!(version(&conn), 18);
+        assert_eq!(outcome, Outcome { from: 18, to: 19 });
+        assert_eq!(version(&conn), 19);
         let (name, colour): (String, Option<String>) = conn
             .query_row("SELECT name, colour FROM boards", [], |r| {
                 Ok((r.get(0)?, r.get(1)?))
@@ -492,7 +498,7 @@ mod tests {
                 to: SCHEMA_VERSION
             }
         );
-        assert_eq!(SCHEMA_VERSION, 17);
+        assert_eq!(SCHEMA_VERSION, 18);
         let board: String = conn
             .query_row("SELECT name FROM boards", [], |r| r.get(0))
             .unwrap();
@@ -562,7 +568,7 @@ mod tests {
             matches!(
                 err,
                 Error::Migration {
-                    version: 18,
+                    version: 19,
                     name: "broken",
                     source: Some(_),
                     ..
@@ -574,7 +580,7 @@ mod tests {
             std::error::Error::source(&err).is_some(),
             "the cause is kept"
         );
-        assert_eq!(version(&conn), 17);
+        assert_eq!(version(&conn), 18);
         // The half-applied ALTER TABLE was undone, and the data is intact.
         assert!(conn.prepare("SELECT colour FROM boards").is_err());
         let boards: i64 = conn
@@ -592,7 +598,7 @@ mod tests {
         let mut conn = fresh();
         migrate(&mut conn, MIGRATIONS, Path::new(":memory:"), false).unwrap();
         let dangling = Migration {
-            version: 18,
+            version: 19,
             name: "orphan a list",
             sql: "INSERT INTO lists (id, board_id, name, list_view, list_sort, rank, created_at, updated_at)
                   VALUES (zeroblob(16), zeroblob(16), 'L', 'compact', 'manual', 1, 0, 0);",
@@ -606,10 +612,10 @@ mod tests {
         )
         .unwrap_err();
         assert!(
-            matches!(err, Error::Migration { version: 18, .. }),
+            matches!(err, Error::Migration { version: 19, .. }),
             "{err:?}"
         );
-        assert_eq!(version(&conn), 17);
+        assert_eq!(version(&conn), 18);
     }
 
     #[test]
@@ -625,8 +631,8 @@ mod tests {
             matches!(
                 err,
                 Error::SchemaTooNew {
-                    found: 18,
-                    supported: 17
+                    found: 19,
+                    supported: 18
                 }
             ),
             "{err:?}"
@@ -636,7 +642,7 @@ mod tests {
             message.contains("newer Snipdeck") && message.contains("update"),
             "{message}"
         );
-        assert_eq!(version(&conn), 18);
+        assert_eq!(version(&conn), 19);
     }
 
     #[test]
@@ -833,11 +839,45 @@ mod tests {
         .unwrap();
         assert!(conn.prepare("SELECT list_id FROM list_kept_items").is_err());
         let outcome = migrate(&mut conn, MIGRATIONS, Path::new(":memory:"), false).unwrap();
-        assert_eq!(outcome, Outcome { from: 16, to: 17 });
+        assert_eq!(outcome, Outcome { from: 16, to: 18 });
         let rows: i64 = conn
             .query_row("SELECT count(*) FROM list_kept_items", [], |r| r.get(0))
             .unwrap();
         assert_eq!(rows, 0);
+    }
+
+    /// Version 18: a list can be a palette; the rebuilt table keeps its rows and refuses an
+    /// unknown view.
+    #[test]
+    fn v18_lets_a_list_be_a_palette_and_keeps_the_lists_it_had() {
+        let mut conn = fresh();
+        migrate(&mut conn, &MIGRATIONS[..17], Path::new(":memory:"), false).unwrap();
+        insert_board(&conn);
+        let insert = |conn: &Connection, view: &str, rank: i64| {
+            conn.execute(
+                "INSERT INTO lists (id, board_id, name, list_view, list_sort, rank, created_at, updated_at)
+                 VALUES (randomblob(16), ?1, 'L', ?2, 'manual', ?3, 0, 0)",
+                params![vec![1u8; 16], view, rank],
+            )
+        };
+        assert!(insert(&conn, "palette", 8).is_err(), "not yet");
+        insert(&conn, "compact", 1).unwrap();
+        let outcome = migrate(&mut conn, MIGRATIONS, Path::new(":memory:"), false).unwrap();
+        assert_eq!(outcome, Outcome { from: 17, to: 18 });
+        insert(&conn, "palette", 2).unwrap();
+        assert!(insert(&conn, "huge", 3).is_err());
+        let rows: i64 = conn
+            .query_row("SELECT count(*) FROM lists", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(rows, 2);
+        let index: i64 = conn
+            .query_row(
+                "SELECT count(*) FROM sqlite_master WHERE name = 'lists_trashed'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(index, 1);
     }
 
     #[test]
@@ -853,10 +893,10 @@ mod tests {
                 outcome,
                 Outcome {
                     from: u32::try_from(start).unwrap(),
-                    to: 17
+                    to: 18
                 }
             );
-            assert_eq!(version(&conn), 17);
+            assert_eq!(version(&conn), 18);
             for sql in [
                 "SELECT label FROM items",
                 "SELECT icon FROM lists",
@@ -884,8 +924,8 @@ mod tests {
         insert_board(&conn);
 
         migrate(&mut conn, &with_next(NEXT_ADD_COLUMN), &path, true).unwrap();
-        let backup = Connection::open(dir.path().join("snipdeck.db.pre-v17.bak")).unwrap();
-        assert_eq!(version(&backup), 17);
+        let backup = Connection::open(dir.path().join("snipdeck.db.pre-v18.bak")).unwrap();
+        assert_eq!(version(&backup), 18);
         let boards: i64 = backup
             .query_row("SELECT count(*) FROM boards", [], |r| r.get(0))
             .unwrap();
@@ -967,7 +1007,7 @@ mod tests {
         migrate(&mut conn, MIGRATIONS, &path, true).unwrap();
         assert_eq!(entries(&v3), 0, "scrubbed");
         assert!(!v4.exists(), "a copy that cannot be scrubbed is deleted");
-        assert_eq!(version(&conn), 17, "and the open went on");
+        assert_eq!(version(&conn), 18, "and the open went on");
     }
 
     #[test]
@@ -1029,7 +1069,7 @@ mod tests {
         // A table rebuild, the migration shape that needs foreign keys off: widen the
         // `list_view` check by copying `lists` into a new table.
         let rebuild = Migration {
-            version: 18,
+            version: 19,
             name: "rebuild lists",
             sql: "CREATE TABLE lists_new (
                       id BLOB NOT NULL PRIMARY KEY CHECK (length(id) = 16),
@@ -1063,7 +1103,7 @@ mod tests {
         let before = counts(&conn);
         assert_eq!(before, [1, 1, 3, 4, 1, 1]);
         let outcome = migrate(&mut conn, &with_next(rebuild), &path, true).unwrap();
-        assert_eq!(outcome, Outcome { from: 1, to: 18 });
+        assert_eq!(outcome, Outcome { from: 1, to: 19 });
         assert_eq!(counts(&conn), before);
         let items_still_reference_the_list: i64 = conn
             .query_row(

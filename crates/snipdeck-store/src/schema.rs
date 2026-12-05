@@ -316,6 +316,34 @@ CREATE TABLE list_kept_items (
 ) STRICT, WITHOUT ROWID;
 ";
 
+/// Version 18: a list can be a palette (`list_view = 'palette'`), colour items shown as a strip
+/// of swatches. `lists.list_view` lists its words in a `CHECK`, so the table is rebuilt.
+pub(crate) const V18: &str = r"
+CREATE TABLE lists_new (
+    id         BLOB    NOT NULL PRIMARY KEY CHECK (length(id) = 16),
+    board_id   BLOB    NOT NULL REFERENCES boards (id) ON DELETE CASCADE,
+    name       TEXT    NOT NULL CHECK (length(name) > 0),
+    accent     TEXT    CHECK (accent IS NULL OR accent IN
+                   ('blue', 'teal', 'green', 'amber', 'orange', 'red', 'rose', 'violet', 'slate')),
+    list_view  TEXT    NOT NULL CHECK (list_view IN ('compact', 'comfortable', 'palette')),
+    list_sort  TEXT    NOT NULL CHECK (length(list_sort) BETWEEN 1 AND 40),
+    rank       INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    icon       TEXT    CHECK (icon IS NULL OR icon IN
+        ('folder', 'star', 'heart', 'briefcase', 'house', 'user', 'envelope-simple', 'chat-circle', 'phone', 'calendar-blank', 'shopping-cart', 'credit-card', 'code', 'terminal-window', 'book-open', 'lightbulb', 'flag', 'bookmark-simple', 'globe', 'map-pin', 'camera', 'music-note', 'wrench', 'rocket-launch')),
+    UNIQUE (board_id, rank)
+) STRICT;
+INSERT INTO lists_new (id, board_id, name, accent, list_view, list_sort, rank, created_at,
+                       updated_at, deleted_at, icon)
+    SELECT id, board_id, name, accent, list_view, list_sort, rank, created_at,
+           updated_at, deleted_at, icon FROM lists;
+DROP TABLE lists;
+ALTER TABLE lists_new RENAME TO lists;
+CREATE INDEX lists_trashed ON lists (deleted_at) WHERE deleted_at IS NOT NULL;
+";
+
 #[cfg(test)]
 mod tests {
     use rusqlite::{Connection, params};
@@ -409,7 +437,12 @@ mod tests {
             )
             .unwrap();
         }
-        for (i, view) in ListView::ALL.iter().enumerate() {
+        // Version 1 knows two views; `palette` arrives with version 18 (see the migration test).
+        for (i, view) in ListView::ALL
+            .iter()
+            .filter(|v| **v != ListView::Palette)
+            .enumerate()
+        {
             conn.execute(
                 "UPDATE lists SET list_view = ?1 WHERE id = ?2",
                 params![view.key(), id(20 + u8::try_from(i).unwrap())],
