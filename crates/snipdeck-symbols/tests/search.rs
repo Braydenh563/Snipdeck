@@ -170,3 +170,18 @@ fn a_maths_word_finds_its_character_before_icons_and_odd_names() {
         "greater finds ≥ among the first two"
     );
 }
+
+/// Blind test 3 M4: "alpha" under All names the Greek letter, not a lion.
+#[test]
+fn alpha_finds_the_greek_letter_among_the_first_results() {
+    let cat = Catalog::get();
+    let first: Vec<String> = search(cat, "alpha", Lang::En, None)
+        .iter()
+        .take(3)
+        .filter_map(|h| cat.symbol(h.index).and_then(|s| s.text.clone()))
+        .collect();
+    assert!(
+        first.contains(&"\u{3b1}".to_owned()) || first.contains(&"\u{391}".to_owned()),
+        "alpha finds α or Α among the first three, got {first:?}"
+    );
+}

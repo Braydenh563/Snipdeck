@@ -3074,6 +3074,9 @@ msgstr "Arquivo de imagem"
 msgid "Pin"
 msgstr "Fixar"
 
+msgid "Pin all"
+msgstr "Fixar tudo"
+
 msgid "Pin an item from the Panel to find it here."
 msgstr "Fixe um trecho pelo painel para encontrá-lo aqui."
 

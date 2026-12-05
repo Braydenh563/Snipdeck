@@ -484,7 +484,10 @@ export component ItemCard inherits Rectangle {
     property <length> act-right: root.qr-right - root.qr-eye-w;
     property <length> qr-stack-w: root.stack-position > 0 ? 36px + Space.s1 : 0px;
     property <length> qr-fmt-w: root.formatted && !root.tile && !root.sensitive ? m-fmt.preferred-width + 2 * Space.s1 + Space.s1 : 0px;
-    property <length> qr-trail-w: root.qr-eye-w + (root.qr-actions-shown ? root.qr-actions-w : 0px) + root.qr-stack-w + root.qr-fmt-w;
+    // The tags, in a quiet chip left of the Formatted one (blind test 3 M1): at most 96px of text, elided.
+    property <length> tag-chip-text-w: min(m-tags.preferred-width, 96px);
+    property <length> qr-tag-w: root.tags != "" && !root.tile && !root.compact && !root.sensitive ? root.tag-chip-text-w + 2 * Space.s1 + Space.s1 : 0px;
+    property <length> qr-trail-w: root.qr-eye-w + (root.qr-actions-shown ? root.qr-actions-w : 0px) + root.qr-stack-w + root.qr-fmt-w + root.qr-tag-w;
     // The preview gives way to the trailing controls (and keeps 6px clear of them); the title never does (Compact: only
     // past the preview, and never below its 12-character floor).
     property <length> qr-preview-reserve: root.qr-trail-w > 0px ? root.qr-trail-w + 6px : 0px;
@@ -593,6 +596,14 @@ export component ItemCard inherits Rectangle {
         font-family: Fonts.sans;
         font-size: Type.xs;
         font-weight: Type.medium;
+    }
+    m-tags := Text {
+        visible: false;
+        text: root.tags;
+        font-family: Fonts.sans;
+        font-size: Type.xs;
+        font-weight: Type.medium;
+        wrap: no-wrap;
     }
     m-list := Text {
         visible: false;
@@ -1114,6 +1125,31 @@ export component ItemCard inherits Rectangle {
             color: root.selected ? Theme.text-secondary-on-selected : Theme.text-secondary;
             horizontal-alignment: center;
             vertical-alignment: center;
+            accessible-role: AccessibleRole.none;
+        }
+    }
+
+    // ---- Tag chip: the item's tags, left of the Formatted chip ------------------------------------
+    tag-chip := Rectangle {
+        visible: root.qr-tag-w > 0px;
+        width: max(0px, root.qr-tag-w - Space.s1);
+        height: Type.line-xs + Space.s0-5 * 2;
+        x: root.qr-right - root.qr-eye-w - (root.qr-actions-shown ? root.qr-actions-w : 0px) - root.qr-stack-w - root.qr-fmt-w - self.width;
+        y: root.compact ? (root.card-h - self.height) / 2 : root.qr-band-y + (root.qr-band-h - self.height) / 2;
+        border-radius: Radius.md;
+        background: Theme.bg-sunken;
+        accessible-role: AccessibleRole.none;
+        Text {
+            width: parent.width;
+            height: parent.height;
+            text: root.tags;
+            font-family: Fonts.sans;
+            font-size: Type.xs;
+            font-weight: Type.medium;
+            color: root.selected ? Theme.text-secondary-on-selected : Theme.text-secondary;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
             accessible-role: AccessibleRole.none;
         }
     }
