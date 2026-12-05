@@ -87,6 +87,8 @@ keyed_enum! {
         Compact = "compact",
         /// Two to three preview lines and image thumbnails.
         Comfortable = "comfortable",
+        /// A palette: colour items shown as a strip of swatches.
+        Palette = "palette",
     }
 }
 
@@ -150,7 +152,8 @@ mod tests {
     fn list_view_keeps_its_stored_words() {
         assert_eq!(ListView::Compact.key(), "compact");
         assert_eq!(ListView::Comfortable.key(), "comfortable");
-        assert_eq!(ListView::ALL.len(), 2);
+        assert_eq!(ListView::Palette.key(), "palette");
+        assert_eq!(ListView::ALL.len(), 3);
     }
 
     #[test]

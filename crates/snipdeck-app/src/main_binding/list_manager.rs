@@ -62,9 +62,10 @@ where
     /// Shows, updates or hides the Manage lists window to match `screen.list_rows`.
     pub(super) fn sync_list_manager(self: &Rc<Self>, screen: &MainScreen) {
         let Some(rows) = &screen.list_rows else {
-            if let Some(w) = self.list_manager.borrow().as_ref() {
-                let _ = w.hide();
-            }
+            // Closed: let go of the window (blind test 3, M13: a hidden one stays in the
+            // accessibility tree, "active, focused", with stale counts); it is made again on the
+            // next open.
+            crate::closed_window::release(&self.list_manager);
             return;
         };
         let Some(window) = self.list_manager_window() else {
@@ -185,11 +186,11 @@ where
             core.act(Controller::main_manage_lists_close);
             CloseRequestResponse::HideWindow
         });
-        let (core, weak) = (Rc::clone(self), w.as_weak());
+        let core = Rc::downgrade(self);
         crate::ownership::register_closer(crate::ownership::Win::ListManager, move || {
-            core.controller.borrow_mut().main_manage_lists_close();
-            if let Some(w) = weak.upgrade() {
-                let _ = w.hide();
+            if let Some(core) = core.upgrade() {
+                core.controller.borrow_mut().main_manage_lists_close();
+                crate::closed_window::release(&core.list_manager);
             }
         });
         *self.list_manager.borrow_mut() = Some(w.clone_strong());
