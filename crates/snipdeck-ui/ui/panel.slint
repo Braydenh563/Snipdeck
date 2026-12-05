@@ -3232,9 +3232,14 @@ export component PanelWindow inherits Window {
             // Just above the footer, so its Undo never lies on "Open Main window" (blind test 3 H9). The selection bar
             // and the paste stack take the footer's slot with buttons of their own: the toast then stays above them,
             // at the foot of the deck.
-            y: root.footer-shown
+            // Where it sits by default; it moves above the "+ New item" row or the open box only when it would
+            // lie over them: making notes in a row must not leave the Add button under the toast (owner report).
+            property <length> rest-y: root.footer-shown
                 ? root.height - root.footer-h - self.height - Space.s1
                 : deck.absolute-position.y + deck.height - self.height - Space.s2;
+            property <bool> over-quick: quick.visible && self.rest-y < quick.absolute-position.y + quick.height
+                && self.rest-y + self.height > quick.absolute-position.y;
+            y: self.over-quick ? max(deck.absolute-position.y + Space.s1, quick.absolute-position.y - self.height - Space.s1) : self.rest-y;
             // The toast goes with its button: the focus goes back to typing first.
             undo => { root.focus-typing(); root.toast-undo(); }
             edit => { root.focus-typing(); root.toast-edit(); }

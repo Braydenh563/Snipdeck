@@ -859,18 +859,24 @@ fn panel_undo_toast_in_dark() {
     let f = render(&h);
     // The ink toast: 40 tall, inset 12 from both sides, 4 above the footer (blind test 3 H9). Dark ink is the light neutral. Sampled in the upper part of the toast, clear of the text (a neutral
     // toast has no icon: the text starts at the inset).
-    let (left, y) = (12 + 2, SIZE.1 - FOOTER_H - 4 - 34);
-    assert_eq!(
-        f.pixel(left, y),
-        [0xEB, 0xE9, 0xE7],
-        "ink fill at the toast's left inset"
-    );
+    let left = 12 + 2;
+    let (top, _) =
+        ink_span(&f, left, [0xEB, 0xE9, 0xE7]).expect("ink fill at the toast's left inset");
+    let y = top + 6;
     assert_ne!(
         f.pixel(8, y),
         [0xEB, 0xE9, 0xE7],
         "nothing left of the 12px inset"
     );
     assert_golden("panel-undo-toast-dark", &f);
+}
+
+/// The first row down column `x` that holds `ink` (the toast's fill), and the last: where the toast lies. The toast
+/// moves above the "+ New item" row when it would cover it, so its height is measured, not assumed.
+fn ink_span(f: &Frame, x: u32, ink: [u8; 3]) -> Option<(u32, u32)> {
+    let top = (0..SIZE.1).find(|&y| f.pixel(x, y) == ink)?;
+    let bottom = (top..SIZE.1).take_while(|&y| f.pixel(x, y) == ink).last()?;
+    Some((top, bottom))
 }
 
 /// Blind test 3 H9: the toast's Undo lay on "Open Main window". The toast sits just above the footer
@@ -881,22 +887,15 @@ fn the_toast_sits_above_the_footer_and_leaves_it_clear() {
     let h = panel(SIZE, true);
     h.component.set_toast_text("Saved to Addresses".into());
     h.component.set_toast_kind(ToastKind::Neutral);
-    let above_footer = SIZE.1 - FOOTER_H - 4 - 34;
     let in_footer = SIZE.1 - 8;
     let f = render(&h);
-    assert_eq!(
-        f.pixel(14, above_footer),
-        INK,
-        "the toast is above the footer"
-    );
+    let (_, bottom) = ink_span(&f, 14, INK).expect("the toast is drawn");
+    assert!(bottom < SIZE.1 - FOOTER_H, "the toast is above the footer");
     assert_ne!(f.pixel(14, in_footer), INK, "the footer is clear");
     h.component.set_marked_count(2);
     let f = render(&h);
-    assert_eq!(
-        f.pixel(14, above_footer),
-        INK,
-        "above the selection bar too"
-    );
+    let (_, bottom) = ink_span(&f, 14, INK).expect("the toast is drawn");
+    assert!(bottom < SIZE.1 - FOOTER_H, "above the selection bar too");
     assert_ne!(f.pixel(14, in_footer), INK, "the bar is not covered");
 }
 
