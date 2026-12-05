@@ -10674,6 +10674,9 @@ SMALL_CAPS | crates/snipdeck-symbols/src/fancy.rs:123
 offset | crates/snipdeck-symbols/src/fancy.rs:125
 convert_char | crates/snipdeck-symbols/src/fancy.rs:129
 fancy | crates/snipdeck-symbols/src/fancy.rs:168
+plain_map | crates/snipdeck-symbols/src/fancy.rs:176
+plain | crates/snipdeck-symbols/src/fancy.rs:196
+fancy_range | crates/snipdeck-symbols/src/fancy.rs:207
 
 ### crates/snipdeck-symbols/src/fold.rs
 
@@ -11702,7 +11705,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-symbols/tests/art.rs` | 5 |
 | `crates/snipdeck-symbols/tests/audit_symbols.rs` | 13 |
 | `crates/snipdeck-symbols/tests/catalog.rs` | 7 |
-| `crates/snipdeck-symbols/tests/fancy.rs` | 9 |
+| `crates/snipdeck-symbols/tests/fancy.rs` | 15 |
 | `crates/snipdeck-symbols/tests/glyphs.rs` | 2 |
 | `crates/snipdeck-symbols/tests/icon.rs` | 3 |
 | `crates/snipdeck-symbols/tests/lazy.rs` | 1 |
