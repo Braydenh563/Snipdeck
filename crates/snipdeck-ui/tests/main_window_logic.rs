@@ -3445,6 +3445,22 @@ ui_tests! {
         assert_eq!(live_status(&ui), "0 found");
     }
 
+    fn the_palette_announces_itself_as_a_labelled_group_with_a_labelled_list_of_rows() {
+        // A screen reader says what opened: the card is a group and its rows a list, both named (final3 M11).
+        let (ui, _log) = start();
+        chord(ui.window(), &[Key::Control], "k");
+        palette_rows(&ui, &SAMPLE);
+        find(&ui, "Commands", AccessibleRole::Groupbox);
+        let list = find(&ui, "Commands", AccessibleRole::List);
+        let row = find(&ui, "New item", AccessibleRole::ListItem);
+        let (lp, ls) = (list.absolute_position(), list.size());
+        let rp = row.absolute_position();
+        assert!(
+            rp.y >= lp.y - 0.5 && rp.y <= lp.y + ls.height,
+            "the rows lie inside the named list"
+        );
+    }
+
     fn a_long_palette_list_keeps_its_rows_clear_of_the_scrollbar_strip() {
         let (ui, _log) = start();
         chord(ui.window(), &[Key::Control], "k");
