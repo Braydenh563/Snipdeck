@@ -2,7 +2,7 @@
 Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
-- Decision (2026-12-05, owner verbatim): "dont do anything unecessary, no point in doing excessive ci tests and loading the machine if youre going to do it anyway later". Overrides the full local gate before each push: run fmt, regenerate CODEMAP/.pot and the targeted tests, then let CI run the rest.
+- Decision (2026-12-05, owner verbatim): "dont do anything unecessary, no point in doing excessive ci tests and loading the machine if youre going to do it anyway later". Overrides the full local gate before each push: run fmt, regenerate CODEMAP/.pot and the targeted tests, then let CI run the rest. Refined (owner verbatim): "only do prepush checks if the github ci is overloaded and slow" -> default push with only CODEMAP/.pot regenerated; local cargo checks only when the hub reports CI backed up.
 - Decision (2026-12-05, owner verbatim): "accept dropdown clipping and H5, keep going". Dropdowns clipped at the window edge and blind-3 H5 reader focus stay as known Slint 1.18.1 limits; list them under Known limits in the release docs. Then (same night): "or find a way around it" -> one Opus design spike looks for workarounds (separate top-level popup window for dropdowns; H5 focus); if none is sound, the accepted limit stands.
 - Decision (2026-12-05, owner verbatim): "yes set CARGO_BUILD_JOBS=2 for the lint job".
 - Decision (2026-12-05, owner verbatim): "auto bless all goldens". Workers bless every golden diff from CI's screenshot-diff artifact without asking; still name the blessed files in the PR body.
