@@ -1,0 +1,33 @@
+# Blind-3 Lows: status on `claude/blind3-verify` (2026-12-05)
+
+"Checked" = read in code or a test here. Nothing below was run on Windows. "Open" = not fixed or not looked at;
+none of these were re-measured in a running app.
+
+| # | Low | Status | Evidence |
+|---|-----|--------|----------|
+| 1 | Board name cut in Panel header ("Def…") | Open | dae2fd5f made the name fit more; not re-measured |
+| 2 | Help > Tips shows Ctrl+Alt+V, not the chosen key | Open | not checked |
+| 3 | Paste toast shows raw template text for an untitled template | Open | not checked |
+| 4 | Trash "Select an item" vs "1 selected"; unlabelled Restore icon | Open | not checked |
+| 5 | Third pinned item hidden behind "+1 more" | Open | by design (cap), not checked |
+| 6 | Welcome: focus on Next; question below the fold at 225 % | Open | blind2 H10 work covers the radio group only |
+| 7 | Settings "Jump to a section" > Support focuses Typing | Open | not checked |
+| 8 | Quick box: code in proportional font; buttons shift 24 px | Open | not checked |
+| 9 | New items land in different places | Open | not checked |
+| 10 | Row tooltip drops first indent of code | Open | not checked |
+| 11 | Symbol toast covers the name and does not say which symbol | Open | not checked |
+| 12 | Fill dialog tall after calendar closes; ISO dates only; invalid date blank in preview | Open | not checked |
+| 13 | Fill dialog opens far from the Panel | Open | blind-2 L10, needs Windows |
+| 14 | Toast wording "Item pinned" for three; "Restored 1 item" | Checked, fixed | `toast_texts.slint:284, 600` use plural forms |
+| 15 | Command palette lacks "Empty Trash" | Checked, fixed | `commands.rs:913` |
+| 16 | Command palette lacks "New tag" | Open | no entry in `commands.rs` |
+| 17 | Search highlight marks stray single letters | Open | not checked |
+| 18 | Template help example `{date+1d}` stale | Checked, fixed | `template_help::examples()` renders with the engine; a test pins the result |
+| 19 | Nested placeholder error gives no position | Open | not checked |
+| 20 | "Already saved" text cut mid-word | Open | not checked |
+| 21 | Panel and Main context menus differ | Open | by design in part, not checked |
+| 22 | Delete 0.3 s after a click removed the previous card | Open | seen once in two tries; no repro |
+
+Also checked in the main list: M4 fixed (tests), M12 fixed (`blind3_manage_size.rs`), M1 fixed (tag chip),
+M7 not reproduced (`blind3_template_scroll.rs`), M15 covered by `ux_matrix` at 2.25x (focus loss on Windows unverified),
+Recent "=====" row fixed (`a_row_title_is_the_first_visible_line_only`), tab-strip arrow gap open (no measurement yet).
