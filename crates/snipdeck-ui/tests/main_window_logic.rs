@@ -1862,7 +1862,7 @@ ui_tests! {
             let toggle = find(&ui, "Detail pane", AccessibleRole::Button);
             let (p, z) = (toggle.absolute_position(), toggle.size());
             assert!(z.width >= 24.0 && z.height >= 24.0, "{width}px: the button has a size: {}x{}", z.width, z.height);
-            assert!(p.x + z.width <= ui.window().size().width as f32 / ui.window().scale_factor(), "{width}px: on screen");
+            assert!(p.x + z.width <= width, "{width}px: on screen");
             take(&log);
             toggle.mock_single_click(slint::platform::PointerEventButton::Left);
             settle();
