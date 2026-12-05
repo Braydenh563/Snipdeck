@@ -225,6 +225,33 @@ fn the_tile_eye_and_actions_stay_left_of_the_scrollbar_well() {
 }
 
 #[test]
+fn the_item_viewer_text_wraps_clear_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::MainWindow::new, 1040, 640);
+    main_fixture::populate(&h.component);
+    let body = "wordy ".repeat(2000);
+    h.component.set_viewer(snipdeck_ui::ViewerData {
+        open: true,
+        title: "Long".into(),
+        text: body.trim_end().into(),
+        ..snipdeck_ui::ViewerData::default()
+    });
+    let _ = h.render_settled();
+    // The scroll surface ends at the window width less the card's inset (Space.s6, 24) and padding (Space.s4, 16).
+    let surface_right = 1040.0 - 24.0 - 16.0;
+    let text: Vec<_> = ElementQuery::from_root(&h.component)
+        .match_accessible_role(AccessibleRole::Text)
+        .find_all()
+        .into_iter()
+        .filter(|e| e.accessible_label().is_some_and(|l| l.starts_with("wordy")))
+        .collect();
+    assert_clear_of_well(
+        "item viewer",
+        right(text.first().expect("the viewer's text")),
+        surface_right,
+    );
+}
+
+#[test]
 fn the_picker_rows_stay_left_of_the_scrollbar_well() {
     let h = Harness::new(snipdeck_ui::PickerWindow::new, 560, 480);
     picker_fixture::populate(&h.component);
