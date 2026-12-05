@@ -430,6 +430,26 @@ ui_tests! {
         assert!(gap >= 4.0, "{gap} px between the focus ring and the Text tools row");
     }
 
+    // Item 7 follow-up: the same clearance holds with a multi-line Content, an error under it, and 150% text.
+    fn the_text_tools_row_keeps_its_gap_with_long_text_an_error_and_large_text() {
+        for (scale, long, error) in [(1.0_f32, true, false), (1.0, false, true), (1.5, false, false), (1.5, true, true)] {
+            let (ui, _log) = item_editor();
+            ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(scale);
+            if long {
+                ui.set_content("one\ntwo\nthree\nfour\nfive".into());
+            }
+            if error {
+                ui.set_content_error("This template can’t be read: unknown placeholder “{name}”.".into());
+            }
+            settle();
+            let field = find(&ui, "Content", AccessibleRole::TextInput);
+            let header = find(&ui, "Text tools", AccessibleRole::Button);
+            let ring_bottom = field.absolute_position().y + field.size().height + 5.0 + 2.0;
+            let gap = header.absolute_position().y - ring_bottom;
+            assert!(gap >= 4.0, "scale {scale}, long {long}, error {error}: {gap} px between the focus ring and the Text tools row");
+        }
+    }
+
     fn the_text_tools_open_from_a_row_below_the_content_and_not_for_a_link_but_for_a_large_text() {
         let (ui, _log) = item_editor();
         let show = "Text tools";
