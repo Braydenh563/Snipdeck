@@ -67,3 +67,56 @@ fn the_help_shortcuts_keys_stay_left_of_the_scrollbar_well() {
     let rightmost = rows.iter().map(right).fold(0.0, f32::max);
     assert_clear_of_well("Help > Shortcuts", rightmost, surface_right);
 }
+
+#[path = "support/panel_fixture.rs"]
+mod fixture;
+
+/// Every element with a role in `root` whose right edge reaches into the well, by label.
+fn into_well(root: &impl i_slint_backend_testing::ElementRoot, surface_right: f32) -> Vec<String> {
+    ElementQuery::from_root(root)
+        .find_all()
+        .iter()
+        .filter(|e| !matches!(e.accessible_role(), None | Some(AccessibleRole::None)) && right(e) > surface_right - WELL + 0.5)
+        .map(|e| {
+            format!(
+                "{:?} {:?} y {} x {}..{}",
+                e.accessible_role(),
+                e.accessible_label(),
+                e.absolute_position().y,
+                e.absolute_position().x,
+                right(e)
+            )
+        })
+        .collect()
+}
+
+/// Buttons and texts (not the row cards, whose fill may run under the bar) whose right edge enters the well.
+fn content_in_well(root: &impl i_slint_backend_testing::ElementRoot, surface_right: f32) -> Vec<String> {
+    ElementQuery::from_root(root)
+        .find_all()
+        .iter()
+        .filter(|e| {
+            matches!(
+                e.accessible_role(),
+                Some(AccessibleRole::Button | AccessibleRole::Text | AccessibleRole::Checkbox)
+            ) && right(e) > surface_right - WELL + 0.5
+        })
+        .map(|e| format!("{:?} {:?} ends at {}", e.accessible_role(), e.accessible_label(), right(e)))
+        .collect()
+}
+
+#[test]
+fn the_panel_rows_stay_left_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::PanelWindow::new, 320, 560);
+    fixture::populate(&h.component);
+    fixture::set_rows(&h.component, fixture::numbered_rows(40));
+    let _ = h.render_settled();
+    // The list sits 4px in from the window edge: its bar's well starts WELL left of 316.
+    let items: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Items").collect();
+    let list_right = right(items.first().expect("the item list"));
+    let bad: Vec<_> = content_in_well(&h.component, list_right)
+        .into_iter()
+        .filter(|l| l.contains("Snippet") || l.contains("More") || l.contains("Body of"))
+        .collect();
+    assert!(bad.is_empty(), "panel rows reach under the hovered scrollbar: {bad:?}");
+}

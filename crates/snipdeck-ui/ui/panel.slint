@@ -2519,7 +2519,7 @@ export component PanelWindow inherits Window {
                                                 number: i - item.ghosts-before < 9 && !root.select-mode ? i - item.ghosts-before + 1 : 0;
                                                 numbered: root.show-numbers || root.select-mode;
                                                 check-box: root.select-mode;
-                                                reserve-r: root.delete-mode ? (Space.hit + Space.s1) * SystemLook.text-scale : 0px;
+                                                reserve-r: Space.scroll-gutter - Space.s2 + (root.delete-mode ? (Space.hit + Space.s1) * SystemLook.text-scale : 0px);
                                                 pick-mode: root.marked-count > 0 || root.select-mode || root.delete-mode;
                                                 actions-hidden: root.marked-count > 0 || root.select-mode || root.delete-mode;
                                                 modifier-picks: true;
@@ -2771,6 +2771,7 @@ export component PanelWindow inherits Window {
                                     y: Space.s1;
                                     width: parent.width - 2 * Space.s1;
                                     height: self.preferred-height;
+                                    reserve-r: Space.scroll-gutter - Space.s2;
                                     variant: root.layout == PanelLayout.compact ? ItemCardVariant.compact : ItemCardVariant.comfortable;
                                     kind: entry.kind;
                                     image: entry.image;
