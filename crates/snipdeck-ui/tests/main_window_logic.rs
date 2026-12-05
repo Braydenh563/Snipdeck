@@ -1847,6 +1847,34 @@ ui_tests! {
         assert!(ui.get_detail_shown(), "Ctrl+Shift+B shows it again");
     }
 
+    // Owner bug: "I still cant click a button to show or hide the right sidebar on the main window". A real click on the
+    // toolbar's button hides the pane and gives its width to the list, at every window width where the pane is shown, and
+    // the button is still there while the pane takes its room (the tiers must not drop it because the pane is open).
+    fn a_click_on_the_toolbar_button_hides_and_shows_the_right_pane_at_every_width_the_pane_shows() {
+        for width in [1100.0_f32, 1200.0, 1320.0, 1500.0, 1920.0] {
+            let (ui, log) = start();
+            ui.set_detail_open(true);
+            ui.window().set_size(slint::LogicalSize::new(width, 700.0));
+            settle();
+            assert!(ui.get_detail_shown(), "{width}px: the pane is shown");
+            let list_w = || by_role(&ui, AccessibleRole::ListItem).iter().map(|e| e.size().width).fold(0.0_f32, f32::max);
+            let with_pane = list_w();
+            let toggle = find(&ui, "Detail pane", AccessibleRole::Button);
+            let (p, z) = (toggle.absolute_position(), toggle.size());
+            assert!(z.width >= 24.0 && z.height >= 24.0, "{width}px: the button has a size: {}x{}", z.width, z.height);
+            assert!(p.x + z.width <= width, "{width}px: on screen");
+            take(&log);
+            toggle.mock_single_click(slint::platform::PointerEventButton::Left);
+            settle();
+            assert!(!ui.get_detail_shown(), "{width}px: a click hides the pane");
+            assert!(take(&log).contains(&"detail-open:false".to_string()), "{width}px: and the host is told");
+            assert!(list_w() > with_pane + 200.0, "{width}px: the list took the room: {with_pane} -> {}", list_w());
+            find(&ui, "Detail pane", AccessibleRole::Button).mock_single_click(slint::platform::PointerEventButton::Left);
+            settle();
+            assert!(ui.get_detail_shown(), "{width}px: a second click shows it again");
+        }
+    }
+
     fn the_toolbar_sheds_keys_then_labels_as_the_item_area_narrows() {
         let (ui, log) = start();
         // 232 sidebar + the item area; every step is one pixel either side of a threshold.
