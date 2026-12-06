@@ -29,6 +29,9 @@ export component QuickAdd inherits Rectangle {
     callback full-editor(string, string, int, bool);
     // The box folded back to the row (Esc, or after Create): the host puts the keyboard back on its list.
     callback closed();
+    // The host puts this up (before the callback returns) when it did not take the text: a failed save, or an item
+    // editor that was already open and only came to the front. The box then keeps its text and stays open.
+    in property <int> keep-ticks: 0;
     // Shows a "More options" button (the full editor) beside Cancel, (Ctrl+Shift+N is New list in both windows).
     in property <bool> show-more: false;
 
@@ -59,20 +62,26 @@ export component QuickAdd inherits Rectangle {
         root.sensitive = false;
     }
     function more() {
+        let kept = root.keep-ticks;
         root.full-editor(field.text, title-field.text, root.kind, root.sensitive);
-        root.reset();
-        root.expanded = false;
-        root.closed();
+        if (root.keep-ticks == kept) {
+            root.reset();
+            root.expanded = false;
+            root.closed();
+        }
     }
     property <bool> more-focused: false;
     property <bool> button-focused: root.more-focused || cancel-button.has-focus;
     function submit() {
         if (field.text != "") {
+            let kept = root.keep-ticks;
             root.create(field.text, title-field.text, root.kind, root.sensitive);
-            root.reset();
-            // One-shot capture: the box folds back to the row once the item is made.
-            root.expanded = false;
-            root.closed();
+            if (root.keep-ticks == kept) {
+                root.reset();
+                // One-shot capture: the box folds back to the row once the item is made.
+                root.expanded = false;
+                root.closed();
+            }
         }
     }
     changed open-request => {
