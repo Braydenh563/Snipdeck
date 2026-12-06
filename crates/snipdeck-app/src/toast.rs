@@ -368,6 +368,12 @@ pub enum ToastMessage {
     /// "The Store version keeps your library inside the app, so uninstalling removes it. Back up
     /// now also saves a copy in Documents > Snipdeck backups." Shown once (`store_data`).
     StoreDataReminder,
+    /// "Your data folder is on a network drive / in a folder {service} syncs. That can damage the
+    /// library; keep it on a local disk." Shown at start-up. `service` is empty for a network drive.
+    DataFolderAtRisk {
+        /// The sync service's name, or empty for a network location.
+        service: String,
+    },
     /// "Couldn't make a backup: the disk is full. ..." (a backup the user asked for)
     BackupFailed(Cause),
     /// "Couldn't make today's backup. Use Back up now in Settings to try again; ..." (the daily

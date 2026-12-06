@@ -4895,6 +4895,12 @@ msgstr "可写入，空间充足。"
 msgid "Yes"
 msgstr "是"
 
+msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "Snipdeck 的数据文件夹位于 {} 同步的文件夹中。同步客户端可能只复制一半资料库，或在两台电脑上同时打开它，从而造成损坏。请将资料库放在本地磁盘上，并把备份也保存在那里。"
+
+msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "Snipdeck 的数据文件夹位于网络驱动器上。共享可能只复制一半资料库，或在两台电脑上同时打开它，从而造成损坏。请将资料库放在本地磁盘上，并把备份也保存在那里。"
+
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "你的 Windows Hello PIN、面部或指纹已更改。请先用密码解锁一次，以重新设置 Windows Hello。"
 

@@ -176,10 +176,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::ListRestoredItems { .. } => 145,
         ToastMessage::SavedFromClipboard { .. } => 146,
         ToastMessage::BoardCleared { .. } => 147,
+        ToastMessage::DataFolderAtRisk { .. } => 148,
     }
 }
 
-const VARIANTS: usize = 148;
+const VARIANTS: usize = 149;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -320,6 +321,10 @@ fn samples() -> Vec<ToastMessage> {
         M::AutostartPolicy,
         M::ArchiveBusy,
         M::StoreDataReminder,
+        M::DataFolderAtRisk { service: s("") },
+        M::DataFolderAtRisk {
+            service: s("OneDrive"),
+        },
         M::CannotOpenLog,
         M::KeyUnavailable,
         M::ItemGone,

@@ -451,6 +451,7 @@ where
         ToastMessage::LinkNotOpened => t.invoke_link_not_opened(),
         ToastMessage::AutostartFailed => t.invoke_autostart_failed(),
         ToastMessage::StoreDataReminder => t.invoke_store_data_reminder(),
+        ToastMessage::DataFolderAtRisk { service } => t.invoke_data_folder_at_risk(service.into()),
         ToastMessage::AutostartSwitchedOff => t.invoke_autostart_switched_off(),
         ToastMessage::AutostartPolicy => t.invoke_autostart_policy(),
         ToastMessage::CannotOpenLog => t.invoke_cannot_open_log(),

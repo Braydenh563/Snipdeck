@@ -4914,6 +4914,12 @@ msgstr "Beschreibbar, mit viel Platz."
 msgid "Yes"
 msgstr "Ja"
 
+msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "Der Snipdeck-Datenordner liegt in einem Ordner, den {} synchronisiert. Ein Synchronisierungsclient kann die Bibliothek halb kopieren oder auf zwei Computern gleichzeitig öffnen, was sie beschädigen kann. Halte die Bibliothek auf einem lokalen Datenträger und lege Sicherungen dort ab."
+
+msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "Der Snipdeck-Datenordner liegt auf einem Netzlaufwerk. Eine Freigabe kann die Bibliothek halb kopieren oder auf zwei Computern gleichzeitig öffnen, was sie beschädigen kann. Halte die Bibliothek auf einem lokalen Datenträger und lege Sicherungen dort ab."
+
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "Deine Windows-Hello-PIN, dein Gesicht oder dein Fingerabdruck hat sich geändert. Entsperre einmal mit deinem Passwort, um Windows Hello erneut einzurichten."
 
