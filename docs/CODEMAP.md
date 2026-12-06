@@ -3271,22 +3271,22 @@ start_maintenance | crates/snipdeck-app/src/main.rs:845
 show_tray | crates/snipdeck-app/src/main.rs:902
 Hotkeys | crates/snipdeck-app/src/main.rs:914
 open_settings | crates/snipdeck-app/src/main.rs:917
-effect_handler | crates/snipdeck-app/src/main.rs:941
-hide_main_for_eyedropper | crates/snipdeck-app/src/main.rs:1070
-restore_main_after_eyedropper | crates/snipdeck-app/src/main.rs:1081
-resize_direction | crates/snipdeck-app/src/main.rs:1094
-restore_frame | crates/snipdeck-app/src/main.rs:1110
-watch_window_events | crates/snipdeck-app/src/main.rs:1129
-retry_hotkeys | crates/snipdeck-app/src/main.rs:1212
-report_hotkey_problems | crates/snipdeck-app/src/main.rs:1237
-Library | crates/snipdeck-app/src/main.rs:1258
-data_folder | crates/snipdeck-app/src/main.rs:1267
-open_library | crates/snipdeck-app/src/main.rs:1281
-select_backend | crates/snipdeck-app/src/main.rs:1363
-with_app_icon | crates/snipdeck-app/src/main.rs:1396
-attach_when_created | crates/snipdeck-app/src/main.rs:1416
-with_binding | crates/snipdeck-app/src/main.rs:1429
-on_ui_thread | crates/snipdeck-app/src/main.rs:1440
+effect_handler | crates/snipdeck-app/src/main.rs:942
+hide_for_eyedropper | crates/snipdeck-app/src/main.rs:1074
+show_after_eyedropper | crates/snipdeck-app/src/main.rs:1092
+resize_direction | crates/snipdeck-app/src/main.rs:1111
+restore_frame | crates/snipdeck-app/src/main.rs:1127
+watch_window_events | crates/snipdeck-app/src/main.rs:1146
+retry_hotkeys | crates/snipdeck-app/src/main.rs:1229
+report_hotkey_problems | crates/snipdeck-app/src/main.rs:1254
+Library | crates/snipdeck-app/src/main.rs:1275
+data_folder | crates/snipdeck-app/src/main.rs:1284
+open_library | crates/snipdeck-app/src/main.rs:1298
+select_backend | crates/snipdeck-app/src/main.rs:1380
+with_app_icon | crates/snipdeck-app/src/main.rs:1413
+attach_when_created | crates/snipdeck-app/src/main.rs:1433
+with_binding | crates/snipdeck-app/src/main.rs:1446
+on_ui_thread | crates/snipdeck-app/src/main.rs:1457
 
 ### crates/snipdeck-app/src/main_binding.rs
 
