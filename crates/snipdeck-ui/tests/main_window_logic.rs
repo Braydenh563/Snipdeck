@@ -487,6 +487,20 @@ ui_tests! {
         assert_eq!(ui.get_cursor(), 0, "the first row stops");
     }
 
+    // Blind 4, L7: the Trash opens with no row marked, so the first Down marks row 1 and does not skip to row 2.
+    fn in_the_trash_the_first_down_marks_the_first_row() {
+        let (ui, log) = start();
+        ui.set_section(MainSection::Trash);
+        ui.set_selected_count(0);
+        take(&log);
+        press_key(&ui, Key::DownArrow);
+        assert_eq!(ui.get_cursor(), 0);
+        assert_eq!(take(&log), ["select:0:Replace"]);
+        ui.set_selected_count(1);
+        press_key(&ui, Key::DownArrow);
+        assert_eq!(take(&log), ["select:1:Replace"]);
+    }
+
     fn enter_uses_shift_enter_copies_and_shortcuts_edit_pin_and_delete() {
         let (ui, log) = start();
         press_key(&ui, Key::DownArrow);
