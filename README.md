@@ -17,7 +17,7 @@
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-2870D4)
 
 <!-- screenshot: hero -->
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png"><img src="docs/images/hero-light.png" alt="The Main window, with the Panel docked on the right and the Picker open over an app" width="900"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png"><img src="docs/images/hero-light.png" alt="The Main window, with the Panel beside it and the Picker open in front" width="900"></picture>
 
 </div>
 
@@ -164,12 +164,12 @@ Rendered from the app's own interface, in light or dark to match your GitHub the
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/main-tile-dark.png"><img src="docs/images/main-tile-light.png" alt="The Main window in tile view" width="900"></picture>
-  <br><sub><b>Tile view</b>: the same items as cards, handy for images and files.</sub>
+  <br><sub><b>Tile view</b>: the same items as cards, easier to scan at a glance.</sub>
 </p>
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png"><img src="docs/images/editor-light.png" alt="The item editor on a text item" width="620"></picture>
-  <br><sub><b>Item editor</b>: text, code, links, templates, images and files, with a sensitive switch.</sub>
+  <br><sub><b>Item editor</b>: text, code, links and templates (a new item also takes images and files). Title, colour, tags, trigger and the sensitive switch sit under More options.</sub>
 </p>
 
 <p align="center">
@@ -179,7 +179,7 @@ Rendered from the app's own interface, in light or dark to match your GitHub the
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png"><img src="docs/images/settings-light.png" alt="The Settings window" width="700"></picture>
-  <br><sub><b>Settings</b>: hotkeys, theme, language, dock edge, backups and privacy on one page.</sub>
+  <br><sub><b>Settings</b>: one scrolling page for shortcuts, appearance, language, dock edge, backups and privacy (the top is shown).</sub>
 </p>
 
 </details>

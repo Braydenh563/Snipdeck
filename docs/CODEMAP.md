@@ -11107,16 +11107,16 @@ main | scripts/msix_manifest.py:72
 
 ### scripts/promo_video.py
 
-font | scripts/promo_video.py:55
-background | scripts/promo_video.py:66
-shadowed | scripts/promo_video.py:72
-fit | scripts/promo_video.py:88
-still_frame | scripts/promo_video.py:94
-end_card | scripts/promo_video.py:110
-render_shots | scripts/promo_video.py:120
-load | scripts/promo_video.py:131
-encode | scripts/promo_video.py:140
-main | scripts/promo_video.py:153
+font | scripts/promo_video.py:61
+background | scripts/promo_video.py:73
+shadowed | scripts/promo_video.py:79
+fit | scripts/promo_video.py:95
+still_frame | scripts/promo_video.py:101
+end_card | scripts/promo_video.py:117
+render_shots | scripts/promo_video.py:127
+load | scripts/promo_video.py:138
+encode | scripts/promo_video.py:149
+main | scripts/promo_video.py:162
 
 ### scripts/readme_shots.py
 
@@ -11125,9 +11125,11 @@ shadow | scripts/readme_shots.py:60
 framed | scripts/readme_shots.py:69
 store_shot | scripts/readme_shots.py:82
 trim_settings | scripts/readme_shots.py:93
-hero | scripts/readme_shots.py:100
-save | scripts/readme_shots.py:118
-main | scripts/readme_shots.py:126
+squeeze_blank | scripts/readme_shots.py:113
+hero | scripts/readme_shots.py:133
+same_pixels | scripts/readme_shots.py:151
+save | scripts/readme_shots.py:158
+main | scripts/readme_shots.py:170
 
 ### scripts/symbols.py
 
