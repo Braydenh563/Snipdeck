@@ -4,9 +4,10 @@ Owner steps in order. Agents cannot do these (accounts, secrets, signing, Window
 run the Release workflow until you decide to (`docs/HANDOVER.md`, "Owner-only release steps"). Each step names the file
 it comes from. Nothing here has been run; where a source says "check before relying on it", so does this page.
 
-The order follows `docs/HANDOVER.md` ("Owner-only release steps", 1 to 8) and `docs/going-public.md` (sections 1 to 7),
-with one change: the repository goes public before the SignPath application, because the programme asks for a public
-repository (`docs/packaging.md`, section 2, SignPath steps).
+The steps are those of `docs/HANDOVER.md` ("Owner-only release steps", 1 to 8) and `docs/going-public.md` (sections 1 to 7),
+put in the order of `going-public.md` (hygiene, public, release) rather than HANDOVER's numbering (release is its step 3,
+hygiene its steps 4 and 7). The repository goes public before the SignPath application, because the programme asks for a
+public repository (`docs/packaging.md`, section 2, SignPath steps).
 
 ## 1. Test on Windows
 
@@ -54,7 +55,8 @@ repository (`docs/packaging.md`, section 2, SignPath steps).
     (`docs/HANDOVER.md`, owner step 4; `docs/going-public.md`, section 2).
 13. Open items of `docs/going-public.md`, section 1: confirm no private key sits in the repo, the working folder, cloud
     backups or CI logs, and decide about the 6 commits that carry a personal email address and the four
-    `claude.ai/code/session_...` links in commit messages (only a history rewrite removes them). Optionally run gitleaks
+    `claude.ai/code/session_...` links in commit messages (only a history rewrite removes them). Review the CodeQL test-password
+    alerts and the secret-scanning alert "Used in tests" (`docs/HANDOVER.md`, owner step 7). Optionally run gitleaks
     yourself.
 14. Section 2: leave "Send secrets to workflows from fork pull requests" off; set Actions permissions to read-only by
     default (`release-build.yml` raises to `contents: write` itself).
@@ -63,8 +65,7 @@ repository (`docs/packaging.md`, section 2, SignPath steps).
     vulnerability reporting (`SECURITY.md` points to it); branch protection on `main` (pull request, required CI checks,
     no force pushes or deletion, up-to-date branches); a tag ruleset for `v*`; `.github/CODEOWNERS`; approval for
     first-time contributors' workflows; check the issue and pull request templates; set description, topics and licence
-    (GPL-3.0-only). `docs/HANDOVER.md`, owner step 7, also names the CodeQL test-password alerts and the secret-scanning
-    alert "Used in tests" to review.
+    (GPL-3.0-only).
 17. If branch protection stops direct pushes, let `github-actions` bypass the rule on `main` (or bump the version in a PR
     first), because the Release workflow commits to `main` (`docs/packaging.md`, "Releasing a version"). The same pages do
     not say whether the `v*` tag ruleset also needs that bypass: check it before the first run.
@@ -79,8 +80,8 @@ repository (`docs/packaging.md`, section 2, SignPath steps).
 19. Pin the release for the launcher: download the zip(s), run
     `python3 scripts/check_release_pin.py add --tag v1.0.0 --zip <zip>`, commit `tools/launcher/release-sha256.txt` to
     `main` (`Pin v1.0.0`), then run its `check` form. Use the signed zip when signing is on
-    (`docs/packaging.md`, "Pin the release"; `docs/HANDOVER.md`, owner step 3). A fix release is needed if the pin is added
-    late (`docs/going-public.md`, section 4).
+    (`docs/packaging.md`, "Pin the release"; `docs/HANDOVER.md`, owner step 3). Add the new hash if the launcher needs one,
+    then tag a fix release if so (`docs/going-public.md`, section 4).
 20. On a clean Windows PC, download the zip from the release page, check its SHA-256 and run it
     (`docs/going-public.md`, section 4).
 
@@ -104,7 +105,7 @@ repository (`docs/packaging.md`, section 2, SignPath steps).
     API token as a repository secret (`docs/packaging.md`, section 2, "SignPath Foundation: steps").
 25. Split the release workflow into build, sign and package, in a separate reviewed PR, so the zip, its hash and its
     attestation cover the signed `snipdeck.exe`; re-pin the launcher hash from the signed zip; add the signing statement to
-    the README (`docs/packaging.md`, "What changes in the release workflow").
+    the README (`docs/packaging.md`, "What changes in the release workflow" and "SignPath Foundation: steps" item 4).
 26. Check SmartScreen behaviour on a clean PC. A signed file with no history can still warn at first. Until signing is
     live the README's SmartScreen note stays (`docs/packaging.md`, "SmartScreen expectations"; `docs/HANDOVER.md`, owner
     step 8). The Setup `.exe` route to the Store needs signing (`docs/store-submission.md`, section 0); the MSIX route does
