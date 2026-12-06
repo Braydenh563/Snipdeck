@@ -380,6 +380,8 @@ struct Core<S, C: Clipboard, K, T> {
     /// What the window shows now, so a redraw sets only what changed (re-setting the rows
     /// model would reset the list's scroll position on every toast tick).
     shown: RefCell<Option<View>>,
+    /// [`crate::language::changes`] when the Panel was last drawn.
+    language: Cell<u64>,
     /// Redraws this window (registered with [`register_redraw`]).
     redraw: Rc<dyn Fn()>,
     /// Redraws the window when only the toast changed (registered with
@@ -432,6 +434,7 @@ where
                 host,
                 on_effect,
                 shown: RefCell::new(None),
+                language: Cell::new(crate::language::changes()),
                 toast_redraw: Rc::new(move || {
                     if let Some(core) = toast_weak.upgrade() {
                         core.toast_changed();
@@ -768,6 +771,10 @@ where
         // with its next change of view (blind test 2, H3: it waited for a restart).
         if visible {
             crate::text_scale::apply(&window.global::<ui::SystemLook<'_>>());
+        }
+        // A new language: everything worded here is worded again, changed or not.
+        if visible && self.language.replace(crate::language::changes()) != crate::language::changes() {
+            *self.shown.borrow_mut() = None;
         }
         // A view equal to the one shown draws nothing (one comparison instead of one per field).
         if visible && self.shown.borrow().as_ref() != Some(&view) {
