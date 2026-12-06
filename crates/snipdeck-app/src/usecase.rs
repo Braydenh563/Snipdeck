@@ -492,6 +492,22 @@ pub fn item_png<S: ItemRepo + BlobStore>(
     }
 }
 
+/// The stored PNG of a picture in the Trash, or `None` when it has none.
+///
+/// # Errors
+///
+/// Fails when the item is not a trash entry (or is sensitive), or the store cannot be read.
+pub fn trashed_png<S: snipdeck_store::TrashRepo + BlobStore>(
+    store: &S,
+    item: ItemId,
+) -> Result<Option<Vec<u8>>, UseError> {
+    let formats = store.trashed_formats(item)?;
+    match formats.get(snipdeck_core::FormatKind::Png) {
+        Some(Format::Png(content)) => Ok(Some(store.read(content)?.into_owned())),
+        _ => Ok(None),
+    }
+}
+
 fn text_of<S: BlobStore>(store: &S, formats: &Formats) -> Result<Option<String>, UseError> {
     match formats.get(snipdeck_core::FormatKind::Text) {
         Some(Format::Text(content)) => {

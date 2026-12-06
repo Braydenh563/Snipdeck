@@ -379,11 +379,16 @@ export component PanelWindow inherits Window {
     // F6 counts here: each press moves the keyboard to the toast's action (see Toast.focus-request).
     property <int> toast-focus-ticks: 0;
     property <bool> toast-keys: false;
-    changed toast-text => { if (root.toast-text == "") { root.toast-keys = false; } }
+    changed toast-text => { if (root.toast-text == "") { root.toast-keys = false; root.toast-top = 0px; } }
     // The toast lies over the foot of the deck: while it shows, the last row gets this much room below it, and a
     // selected last row (the item just added) is scrolled clear of it (blind test 4, L10).
     // Only a selection in the last row group needs the room, so a toast over another selection leaves the scroll alone.
-    property <length> toast-reserve: root.toast-text != "" && root.sel >= 0 && root.sel >= (root.row-groups - 1) * root.cols ? 56px * SystemLook.text-scale : 0px;
+    // The room is what the toast takes of the list's foot (the toast reports its top edge: a wrapped message or a
+    // larger text size makes it taller than one line), plus a gap. Zero until the toast is placed, so the list
+    // scrolls once, to the final room.
+    property <length> toast-top: 0px;
+    property <length> toast-reserve: root.toast-text != "" && root.toast-top > 0px && root.sel >= 0 && root.sel >= (root.row-groups - 1) * root.cols
+        ? max(0px, list.absolute-position.y + list.height - root.toast-top) + Space.s2 : 0px;
     changed toast-reserve => {
         if (root.toast-reserve > 0px && root.follow-sel && list.content-height > list.height) {
             list.content-y = list.height - list.content-height;
@@ -3351,6 +3356,8 @@ export component PanelWindow inherits Window {
             property <bool> over-quick: quick.visible && self.rest-y < quick.absolute-position.y + quick.height
                 && self.rest-y + self.height > quick.absolute-position.y;
             y: self.over-quick ? max(deck.absolute-position.y + Space.s1, quick.absolute-position.y - self.height - Space.s1) : self.rest-y;
+            init => { root.toast-top = self.y; }
+            changed y => { root.toast-top = self.y; }
             // The toast goes with its button: the focus goes back to typing first.
             undo => { root.focus-typing(); root.toast-undo(); }
             edit => { root.focus-typing(); root.toast-edit(); }

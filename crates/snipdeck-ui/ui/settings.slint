@@ -721,9 +721,27 @@ export component SettingsPage inherits Window {
                         placeholder: @tr("Jump to a section");
                         options: [@tr("Shortcuts"), @tr("Appearance"), @tr("Panel layout"), @tr("Opening the Panel"), @tr("Privacy"), @tr("Programs"), @tr("Typing"), @tr("Backups and your data"), @tr("Support")];
                         current: -1;
-                        chosen(i) => { SettingsFilter.jump-target = i; SettingsFilter.jump-seq += 1; }
+                        // A pick scrolls the page to its section. The closing list hands the keyboard back to this
+                        // field first, and a Flickable scrolls to the item that takes the focus: a jump made before
+                        // that was pulled back to the field (blind test 4, L11 follow-up). So the jump waits for the
+                        // focus, and that focus does not reveal the field.
+                        property <int> pending: -1;
+                        chosen(i) => {
+                            if (self.has-focus) {
+                                SettingsFilter.jump-target = i;
+                                SettingsFilter.jump-seq += 1;
+                            } else {
+                                self.pending = i;
+                            }
+                        }
                         changed has-focus => {
-                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            if (self.has-focus && self.pending >= 0) {
+                                SettingsFilter.jump-target = self.pending;
+                                SettingsFilter.jump-seq += 1;
+                                self.pending = -1;
+                            } else if (self.has-focus) {
+                                root.reveal-field(self.absolute-position.y, self.height);
+                            }
                         }
                     }
                     if SettingsFilter.query != "" && !SettingsFilter.matches(root.keys-all, SettingsFilter.query): Text {

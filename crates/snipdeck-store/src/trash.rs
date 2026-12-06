@@ -71,6 +71,18 @@ pub(crate) fn trash(cx: &mut Ctx<'_>, target: Trashable, at: Timestamp) -> Resul
     Ok(())
 }
 
+pub(crate) fn trashed_formats(conn: &Connection, id: ItemId) -> Result<snipdeck_core::Formats> {
+    let listed: bool = conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM items WHERE id = ?1 AND deleted_at IS NOT NULL AND sensitive = 0)",
+        [id_bytes(id)],
+        |r| r.get(0),
+    )?;
+    if !listed {
+        return Err(not_found(id));
+    }
+    crate::items::load_formats(conn, id_bytes(id))
+}
+
 pub(crate) fn trashed(conn: &Connection) -> Result<Vec<TrashEntry>> {
     let mut stmt = conn.prepare_cached(&format!("{ENTRIES} ORDER BY deleted_at DESC, kind, id"))?;
     let rows = stmt.query_map([], |r| {

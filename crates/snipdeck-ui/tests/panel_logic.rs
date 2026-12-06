@@ -4182,7 +4182,7 @@ ui_tests! {
         }
     }
 
-    /// Blind test 3, M6: the host hears where the pointer put the cursor before it hears what to do there.
+    // Blind test 3, M6: the host hears where the pointer put the cursor before it hears what to do there.
     fn a_click_reports_the_cursor_row_before_the_action() {
         let (ui, log) = start();
         let pointed = log.clone();
@@ -4195,7 +4195,7 @@ ui_tests! {
         assert_eq!(take(&log)[0], "point:2");
     }
 
-    /// Blind test 4, L3: a right click moves the cursor to the row its menu is for, as the Main window does.
+    // Blind test 4, L3: a right click moves the cursor to the row its menu is for, as the Main window does.
     fn a_right_click_moves_the_cursor_to_the_row() {
         let (ui, _log) = start();
         assert_eq!(ui.get_selected_index(), 0);
@@ -4204,8 +4204,8 @@ ui_tests! {
         assert_eq!(ui.get_selected_index(), 2);
     }
 
-    /// Blind test 3, M11: Right opens the group the highlight is on; Left folds the open group from its head or from
-    /// a row inside it and puts the highlight back on the head. Neither key does anything on a plain row.
+    // Blind test 3, M11: Right opens the group the highlight is on; Left folds the open group from its head or from
+    // a row inside it and puts the highlight back on the head. Neither key does anything on a plain row.
     fn left_and_right_fold_and_open_a_menu_group() {
         let (ui, log) = start();
         let entry = |text: &str| snipdeck_ui::MenuEntry { text: text.into(), ..Default::default() };
@@ -4254,7 +4254,7 @@ ui_tests! {
         assert_eq!(take(&log), Vec::<String>::new(), "a row after the line is in no group");
     }
 
-    /// audit-4 recent 10: a click on a Recent row goes to the host with its kind, so the click settings apply.
+    // audit-4 recent 10: a click on a Recent row goes to the host with its kind, so the click settings apply.
     fn a_click_on_a_recent_row_is_routed_like_an_item_row() {
         let (ui, log) = start();
         let (clicked, used) = (log.clone(), log.clone());
@@ -4282,6 +4282,8 @@ ui_tests! {
 
         // "Double click uses": the second press reports a double click and "Save to" stays shut.
         ui.set_click_mode(1);
+        // Past the double-click time: the click above is not the first half of this double click.
+        mock_elapsed_time(Duration::from_secs(2));
         settle();
         let at = centre(&row(&ui));
         move_to(&ui, at);

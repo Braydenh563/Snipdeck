@@ -317,6 +317,14 @@ pub trait TrashRepo {
     /// their parent are not listed separately.
     fn trashed(&self) -> Result<Vec<TrashEntry>>;
 
+    /// The stored formats of an item trashed on its own, so the Trash can show a picture's thumbnail.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotFound`](crate::Error::NotFound) if `item` is not trashed, or is sensitive (its
+    /// content is never read for a list).
+    fn trashed_formats(&self, item: ItemId) -> Result<Formats>;
+
     /// Permanently deletes everything trashed before `cutoff`, and blobs no longer referenced.
     /// Returns how many trash entries were deleted.
     fn purge(&mut self, cutoff: Timestamp) -> Result<usize>;

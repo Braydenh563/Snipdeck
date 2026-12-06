@@ -98,40 +98,36 @@ fn l11_jump_to_a_section_keeps_the_focus_in_the_field() {
 /// the fold and the page has room to scroll past it: a scroll back to the field would be seen as the section far down.
 #[test]
 fn l11_a_jump_is_not_scrolled_back_to_the_field() {
-    use i_slint_backend_testing::ElementHandle;
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
     use snipdeck_ui::{SettingsPage, testing::Harness};
     let h = Harness::new(SettingsPage::new, 640, 420);
     fixture::settings(&h.component);
     h.settle();
     let w = h.component.window();
-    let section_y = |n: usize| {
-        ElementHandle::find_by_element_type_name(&h.component, "FormSection")
-            .nth(n)
-            .expect("section")
-            .absolute_position()
-            .y
+    // The page builds only what is near the viewport: the first control of Privacy is not there before the jump.
+    let section_y = || {
+        ElementHandle::find_by_accessible_label(&h.component, "Keep what you copy in Recent")
+            .next()
+            .map(|e| e.absolute_position().y)
     };
-    let before = section_y(4);
-    assert!(before > 420.0, "Privacy starts below the fold: {before}");
+    assert_eq!(section_y(), None, "Privacy starts below the fold");
     press(w, &key(Key::Tab));
     h.settle();
     assert_eq!(focus_label(w), "Jump to a section");
-    for k in [
-        Key::DownArrow,
-        Key::DownArrow,
-        Key::DownArrow,
-        Key::DownArrow,
-        Key::DownArrow,
-        Key::Return,
-    ] {
-        press(w, &key(k));
-        h.settle();
-    }
+    // Open the list and pick its "Privacy" row (by its default action: the open list is a window of its own).
+    press(w, &key(Key::Return));
     h.settle();
-    let after = section_y(4);
+    let row = ElementHandle::find_by_accessible_label(&h.component, "Privacy")
+        .find(|e| e.accessible_role() == Some(AccessibleRole::ListItem))
+        .expect("the open list has a Privacy row");
+    row.invoke_accessible_default_action();
+    h.settle();
+    h.settle();
+    assert_eq!(focus_label(w), "Jump to a section", "after the jump");
+    let after = section_y();
     assert!(
-        (0.0..200.0).contains(&after),
-        "Privacy is at the top of the page after the jump: {after} (was {before})"
+        after.is_some_and(|y| (0.0..260.0).contains(&y)),
+        "Privacy is at the top of the page after the jump: {after:?}"
     );
 }
 
@@ -183,9 +179,9 @@ fn l10_the_toast_does_not_cover_the_row_just_added() {
     h.component.set_toast_text("Saved to Work".into());
     h.settle();
     h.settle();
-    let (last, _) = l10_edges(&h.component);
+    let (last, vb) = l10_edges(&h.component);
     let top = l10_toast_top(&h.component);
-    assert!(last <= top, "the toast covers the row: {last} > {top}");
+    assert!(last <= top, "the toast covers the row: {last} > {top}; list bottom {vb}");
 }
 
 /// L10: once the toast is gone the list does not keep a blank band under the last row.
