@@ -4417,6 +4417,9 @@ msgstr "Parece uma senha ou chave, então não foi salvo. Confira e depois salve
 msgid "This screen could not be captured"
 msgstr "Não foi possível capturar esta tela"
 
+msgid "This template can’t be read (line {}): {}."
+msgstr "Não é possível ler este modelo (linha {}): {}."
+
 msgid "This template can’t be read. Open it to fix it."
 msgstr "Este modelo não pode ser lido. Abra-o para corrigi-lo."
 

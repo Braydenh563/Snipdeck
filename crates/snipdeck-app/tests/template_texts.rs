@@ -235,3 +235,23 @@ fn every_template_problem_has_words_in_english_and_follows_the_translation() {
         slint::select_bundled_translation("").expect("back to the source language");
     });
 }
+
+/// Low #19: in a template of several lines the problem says which line it is on; a one-line template needs no number.
+#[test]
+fn a_problem_in_a_longer_template_names_its_line() {
+    use snipdeck_app::item_editor::check_template;
+    use snipdeck_core::template::NoSnippets;
+    on_ui_thread(|| {
+        let ui = PanelWindow::new().expect("window");
+        let said = |text: &str| {
+            let problem = check_template(text, &NoSnippets).expect_err("a bad template");
+            editor_problem_text(&ui, &problem)
+        };
+        let multi = said("first line\nsecond {nope} line\nthird");
+        assert!(multi.contains("(line 2)"), "{multi}");
+        let third = said("a\n\n{field:}");
+        assert!(third.contains("(line 3)"), "{third}");
+        let single = said("one {nope} line");
+        assert!(!single.contains("(line "), "{single}");
+    });
+}
