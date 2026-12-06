@@ -38,11 +38,12 @@ where
         let before = self.settings.clone();
         self.update_settings(|s| s.reset_section(section));
         if self.settings != before {
-            self.settings_reset_undo = Some((section, before));
             self.show_toast(Toast {
                 kind: ToastKind::Neutral,
                 message: ToastMessage::SettingsReset,
             });
+            // After the toast: showing a toast drops an older reset's undo.
+            self.settings_reset_undo = Some((section, before));
         }
     }
 
@@ -50,6 +51,14 @@ where
     /// back in the stored settings; the caller applies what needs the host. `None` when there is
     /// nothing to undo.
     pub fn undo_settings_reset(&mut self) -> Option<(i32, Settings)> {
+        // Only while its own toast is on screen: a stale reset must not undo over newer changes.
+        let on_screen = self
+            .toast
+            .as_ref()
+            .is_some_and(|t| t.toast.message == ToastMessage::SettingsReset);
+        if !on_screen {
+            return None;
+        }
         let (section, before) = self.settings_reset_undo.take()?;
         let restore = before.clone();
         self.update_settings(|s| s.restore_section(section, restore));

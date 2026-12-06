@@ -1251,6 +1251,18 @@ fn a_reset_can_be_undone_from_its_toast() {
         assert!(r.ctl.borrow().settings().no_paste_apps.is_empty());
         r.ui.invoke_toast_undo();
         assert_eq!(r.ctl.borrow().settings().no_paste_apps, ["x.exe"]);
+        // A later toast takes the reset's Undo away: its button must not undo the old reset.
+        r.ui.invoke_section_reset_requested(1);
+        r.ctl.borrow_mut().show_toast(snipdeck_app::toast::Toast {
+            kind: snipdeck_app::toast::ToastKind::Neutral,
+            message: snipdeck_app::toast::ToastMessage::UndoStopped,
+        });
+        r.ui.invoke_toast_undo();
+        assert_eq!(
+            r.ctl.borrow().settings().theme,
+            snipdeck_app::settings::Theme::System,
+            "a stale reset is not undone over newer state"
+        );
     });
 }
 

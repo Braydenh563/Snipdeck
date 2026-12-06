@@ -614,9 +614,19 @@ where
             .flatten();
         // One that cannot be kept (a secret, or too many bytes) is not erased for good with no
         // Redo and no word: it goes to the Trash, and the toast says so (audit 4 M5).
-        let to_trash = step.is_creation() && made.is_none();
+        // Only live targets can be trashed; with none left, Erase handles what is gone.
+        let live: Vec<Trashable> = targets
+            .iter()
+            .copied()
+            .filter(|t| match *t {
+                Trashable::Item(id) => self.store.item(id).is_ok(),
+                Trashable::List(id) => self.store.list(id).is_ok(),
+                Trashable::Board(id) => self.store.board(id).is_ok(),
+            })
+            .collect();
+        let to_trash = step.is_creation() && made.is_none() && !live.is_empty();
         let changes = if to_trash {
-            vec![Change::Trash(targets.clone())]
+            vec![Change::Trash(live.clone())]
         } else {
             undo_changes_for(&step, &targets)
         };
@@ -629,9 +639,7 @@ where
         match done {
             Ok(()) => {
                 let message = if to_trash {
-                    ToastMessage::ItemsTrashed {
-                        count: targets.len(),
-                    }
+                    ToastMessage::ItemsTrashed { count: live.len() }
                 } else {
                     restored_count(&step).map_or(
                         ToastMessage::Undone {

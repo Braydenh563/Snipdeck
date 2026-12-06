@@ -65,6 +65,7 @@ where
         }
         self.toast_seq += 1;
         self.undo = None;
+        self.settings_reset_undo = None;
         self.pending_toast = None;
         if !matches!(toast.message, ToastMessage::ItemPlaced { .. })
             && self.toast_history.back() != Some(&toast)
@@ -187,6 +188,7 @@ where
     pub(crate) fn clear_toast(&mut self) {
         self.toast = None;
         self.undo = None;
+        self.settings_reset_undo = None;
         // A message that waited behind a guarded error comes before the queued ones.
         if let Some(next) = self.pending_toast.take() {
             self.show_toast_now(next);
@@ -247,7 +249,9 @@ where
             .as_ref()
             .is_some_and(|t| t.toast.message == ToastMessage::SettingsReset)
         {
-            // The Settings window undoes a reset itself: it also re-applies what needs the host.
+            // The Settings window also re-applies what needs the host; any other window just
+            // restores the stored settings, which Settings reads when it opens.
+            self.undo_settings_reset();
             return;
         }
         self.main_undo();
