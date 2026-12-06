@@ -5,7 +5,7 @@
 //! a child window adapter (`create_child_window_adapter` is the default `None`), so a `PopupWindow`
 //! is always clipped to its window. On Windows every window with `SelectField`s is served by a
 //! [`DetachedDropdown`] instead, which puts the list in a [`ui::DropdownWindow`] through the same
-//! [`Shell`] the Picker and the toast use: placed at the trigger's screen rectangle (under it,
+//! `Shell` the Picker and the toast use: placed at the trigger's screen rectangle (under it,
 //! over it when there is more room above), given the keyboard, scrolled when it is taller than the
 //! room, and closed on Esc, Tab, a choice, the window losing the focus, or anything that moves
 //! the field away from it (the parent hiding, moving, scrolling, or a click elsewhere in it).
