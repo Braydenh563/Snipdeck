@@ -237,6 +237,13 @@ where
         self.model.move_selection(delta);
     }
 
+    /// The pointer put the cursor on shown row `index`. A row that is not there is ignored.
+    pub fn point_row(&mut self, index: usize) {
+        if index < self.model.rows().len() {
+            self.model.select_row(index);
+        }
+    }
+
     /// The user picked tab `index`: shows that list and ends the search.
     pub fn select_tab(&mut self, index: usize) {
         let Some(tab) = self.model.tabs().into_iter().nth(index) else {

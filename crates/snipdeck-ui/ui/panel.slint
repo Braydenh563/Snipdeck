@@ -465,6 +465,9 @@ export component PanelWindow inherits Window {
     // Alt+1-9 pressed (the app resolves it with `PanelModel::quick_use`).
     callback quick-use(int);
     callback selection-moved(int);
+    // The pointer (or Alt+N) put the cursor on row N. Without it the host still held the old row and its next
+    // draw wrote that back: the list jumped to the top after an edit (blind test 3, M6).
+    callback row-pointed(int);
     callback context-menu-requested(int, length, length);
     callback reveal-requested(int, bool);
     // Space on a row opens its preview over the Panel (the same viewer as the Main window's).
@@ -1075,6 +1078,11 @@ export component PanelWindow inherits Window {
         root.row-plain(root.sel);
     }
 
+    function point(i: int) {
+        root.selected-index = i;
+        root.row-pointed(i);
+    }
+
     // Where the live row for Alt+N sits among the rows shown (the host fills it; without it, row N - 1).
     in property <[int]> quick-rows;
     function quick(n: int) {
@@ -1085,7 +1093,7 @@ export component PanelWindow inherits Window {
             return;
         }
         let at = root.quick-rows.length > 0 ? root.quick-rows[n - 1] : n - 1;
-        root.selected-index = at;
+        root.point(at);
         root.mark-used(at);
         root.quick-use(n);
     }
@@ -2539,7 +2547,7 @@ export component PanelWindow inherits Window {
                                                 rename-label: @tr("Group name");
                                                 selected: i == root.sel;
                                                 rename-request: root.rename-row == i ? root.rename-seq : 0;
-                                                toggled => { root.selected-index = i; root.group-toggled(i); }
+                                                toggled => { root.point(i); root.group-toggled(i); }
                                                 rename-started => {
                                                     root.header-renaming-row = i;
                                                     root.keyboard-requested();
@@ -2617,43 +2625,43 @@ export component PanelWindow inherits Window {
                                                 clicked => {
                                                     root.list-kbd = false;
                                                     if (!root.delete-mode && !root.select-mode) {
-                                                        root.selected-index = i;
+                                                        root.point(i);
                                                         root.row-clicked(i);
                                                     }
                                                 }
                                                 double-clicked => {
                                                     if (!root.delete-mode && !root.select-mode) {
-                                                        root.selected-index = i;
+                                                        root.point(i);
                                                         root.row-double-clicked(i);
                                                     }
                                                 }
                                                 middle-clicked => {
                                                     if (!root.delete-mode && !root.select-mode) {
-                                                        root.selected-index = i;
+                                                        root.point(i);
                                                         root.row-middle-clicked(i);
                                                     }
                                                 }
                                                 picked(shift, ctrl) => {
                                                     // Delete mode: a click on the row does nothing (its own button deletes).
                                                     if (!root.delete-mode) {
-                                                        root.selected-index = i;
+                                                        root.point(i);
                                                         root.row-picked(i, shift, ctrl);
                                                     }
                                                 }
                                                 use => {
                                                     if (!root.delete-mode && !root.select-mode) {
-                                                        root.selected-index = i;
+                                                        root.point(i);
                                                         root.row-activated(i);
                                                     }
                                                 }
                                                 copy => {
-                                                    root.selected-index = i;
+                                                    root.point(i);
                                                     root.row-copied(i);
                                                 }
                                                 plain-click: true;
                                                 use-plain => {
                                                     if (!root.delete-mode && !root.select-mode) {
-                                                        root.selected-index = i;
+                                                        root.point(i);
                                                         root.row-plain(i);
                                                     }
                                                 }
@@ -2661,14 +2669,14 @@ export component PanelWindow inherits Window {
                                                     // The cursor moves to the row the menu is for, as in the Main window (blind test 4, L3).
                                                     // Marked rows keep their marks: the menu then acts on them.
                                                     if (!root.delete-mode && !root.select-mode && root.marked-count == 0) {
-                                                        root.selected-index = i;
+                                                        root.point(i);
                                                     }
                                                     root.item-menu-x = self.absolute-position.x + x;
                                                     root.item-menu-y = self.absolute-position.y + y;
                                                     root.context-menu-requested(i, x, y);
                                                 }
                                                 edit => {
-                                                    root.selected-index = i;
+                                                    root.point(i);
                                                     root.edit-requested(i);
                                                 }
                                                 tip(text, left, top, w, h, on) => {

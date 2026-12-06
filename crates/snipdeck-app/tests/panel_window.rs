@@ -3099,3 +3099,21 @@ fn a_language_change_rewords_what_the_panel_already_shows() {
         assert!(german.contains("Thanks, received"), "{german}");
     });
 }
+
+/// Blind test 3, M6: the cursor a pointer put on a low row stays there when the list is drawn again (it went back to
+/// the first row, and the list to its top, after each saved edit).
+#[test]
+fn a_pointed_row_keeps_the_cursor_when_the_list_changes() {
+    on_ui_thread(|| {
+        let r = rig();
+        // What a press on the fifth row's pin button does: the cursor, then the action.
+        r.ui.set_selected_index(4);
+        r.ui.invoke_row_pointed(4);
+        r.ui.invoke_pin_requested(4);
+        assert_eq!(r.ui.get_selected_index(), 4);
+        assert_eq!(r.ctl.borrow().view().selected, 4);
+        // A row that is not there moves nothing.
+        r.ui.invoke_row_pointed(99);
+        assert_eq!(r.ctl.borrow().view().selected, 4);
+    });
+}

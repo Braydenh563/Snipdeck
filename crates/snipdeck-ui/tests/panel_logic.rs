@@ -4158,6 +4158,19 @@ ui_tests! {
         }
     }
 
+    /// Blind test 3, M6: the host hears where the pointer put the cursor before it hears what to do there.
+    fn a_click_reports_the_cursor_row_before_the_action() {
+        let (ui, log) = start();
+        let pointed = log.clone();
+        ui.on_row_pointed(move |i| pointed.borrow_mut().push(format!("point:{i}")));
+        press_at(&ui, centre(&rows(&ui)[3]));
+        settle();
+        assert_eq!(take(&log), ["point:3", "use:3"]);
+        right_click_at(&ui, centre(&rows(&ui)[2]));
+        settle();
+        assert_eq!(take(&log)[0], "point:2");
+    }
+
     /// Blind test 4, L3: a right click moves the cursor to the row its menu is for, as the Main window does.
     fn a_right_click_moves_the_cursor_to_the_row() {
         let (ui, _log) = start();

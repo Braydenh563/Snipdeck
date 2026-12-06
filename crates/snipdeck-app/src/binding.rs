@@ -1162,6 +1162,7 @@ where
         wire!(on_viewer_requested, |ctl, i| ctl
             .open_panel_viewer(index(i)));
         wire!(on_viewer_closed, |ctl| ctl.close_panel_viewer());
+        wire!(on_row_pointed, |ctl, i| ctl.point_row(index(i)));
         wire!(on_selection_moved, |ctl, delta| ctl
             .move_selection(isize::try_from(delta).unwrap_or(0)));
         wire!(on_tab_selected, |ctl, i| ctl.select_tab(index(i)));
