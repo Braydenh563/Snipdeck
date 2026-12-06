@@ -449,11 +449,11 @@ fn deck_parts_report_clicks_menus_and_have_accessible_names() {
     chip.invoke_accessible_default_action();
     assert_eq!(ui.get_last(), "pinned:1");
 
-    // SidebarItem: list items with a count as value and a selected state.
+    // SidebarItem: list items with the count in words as value (blind test 4, M7) and a selected state.
     let recent = ElementHandle::find_by_accessible_label(&ui, "Recent")
         .find(|e| e.accessible_role() == Some(AccessibleRole::ListItem))
         .expect("sidebar item");
-    assert_eq!(recent.accessible_value().as_deref(), Some("12"));
+    assert_eq!(recent.accessible_value().as_deref(), Some("12 items"));
     assert_eq!(recent.accessible_item_selected(), Some(false));
     assert!(recent.size().height >= 24.0);
     recent.invoke_accessible_default_action();

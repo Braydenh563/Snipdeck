@@ -204,10 +204,6 @@ fn a_welcome_help_button_shows_its_tip() {
             continue;
         };
         tried += 1;
-        // An untouched window of the same step is the reference (`h` has drawn already).
-        let reference = Harness::new(OnboardingWindow::new, 900, 900);
-        editor::onboarding(&reference.component, step);
-        let before = reference.render_settled();
         let position = slint::LogicalPosition::new(b.1 + b.3 / 2.0, b.2 + b.4 / 2.0);
         let w = h.component.window();
         w.dispatch_event(WindowEvent::PointerMoved { position });
@@ -220,10 +216,14 @@ fn a_welcome_help_button_shows_its_tip() {
             button: PointerEventButton::Left,
         });
         h.advance(std::time::Duration::from_millis(800));
-        let after = h.render_settled();
-        let differs =
-            (0..900_u32).any(|y| (0..900_u32).any(|x| before.pixel(x, y) != after.pixel(x, y)));
-        if differs {
+        let _ = h.render_settled();
+        h.advance(std::time::Duration::from_millis(200));
+        let _ = h.render_settled();
+        if !ElementQuery::from_root(&h.component)
+            .match_inherits("Tooltip")
+            .find_all()
+            .is_empty()
+        {
             shown += 1;
         }
     }
