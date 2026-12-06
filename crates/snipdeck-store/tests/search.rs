@@ -297,7 +297,7 @@ fn an_empty_query_finds_nothing() {
 }
 
 /// Measurement, not a gate: how long a one-character CJK search takes over a large library
-/// (audit 3 M27). Run with `cargo test -p snipdeck-store --test search --release -- --ignored --nocapture`.
+/// (audit 3 M27). Run with `cargo test -p snipdeck-store --test search -- --ignored --nocapture`.
 #[test]
 #[ignore = "timing measurement; prints the numbers"]
 fn measure_one_character_cjk_search() {
