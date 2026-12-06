@@ -300,4 +300,5 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Carry to Fable polish (from batch-4 worker, 2026-12-06 13:00)
 - blind-3 M11, M14, M6; recent 4/5/10; bindings 7; main-19; blind-3 lows #9, #11, #12, #17.
+- blind-4 lows not done in #138: L1 header floor (design), L2 spec 2.4, L3 by design (confirm), L5 glossary keycaps English, L14 not reproduced, L16 at 225% (running app).
 - Owner/Windows: M25 on running Main with big library, M19/M20 Settings perf, perf 3, data 8.
