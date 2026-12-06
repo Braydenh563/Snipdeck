@@ -2705,7 +2705,7 @@ ui_tests! {
         let _ = find(&ui, "Add list", AccessibleRole::Button);
         let _ = find(&ui, "Items", AccessibleRole::List);
         let _ = find(&ui, "Pinned items", AccessibleRole::List);
-        for name in ["Thanks, received", "Home address", "+1 more"] {
+        for name in ["Thanks, received", "Home address", "Retry helper"] {
             let _ = find(&ui, name, AccessibleRole::Button);
         }
         // Every button and row has a non-empty name.

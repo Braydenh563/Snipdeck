@@ -643,6 +643,9 @@ msgstr "Limpar pesquisa"
 msgid "Clear selection"
 msgstr "Limpar seleção"
 
+msgid "Clear text"
+msgstr "Limpar texto"
+
 msgid "Clear the clipboard after copying a sensitive item"
 msgstr "Limpar a área de transferência após copiar um trecho sensível"
 
@@ -654,9 +657,6 @@ msgstr "Limpar a área de transferência antes"
 
 msgid "Clear the colour filter to group items"
 msgstr "Remova o filtro de cor para agrupar trechos"
-
-msgid "Clear the search"
-msgstr "Limpar a pesquisa"
 
 msgid "Clear the search, then close"
 msgstr "Limpe a busca e feche"

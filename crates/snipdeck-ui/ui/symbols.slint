@@ -321,7 +321,7 @@ export component SymbolsView inherits Rectangle {
                 clearable: true;
                 placeholder: root.kind == 5 ? @tr("Type text to restyle") : @tr("Search emoji, kaomoji, icons, characters");
                 label: root.kind == 5 ? @tr("Text to restyle") : @tr("Search symbols");
-                clear-label: @tr("Clear search");
+                clear-label: root.kind == 5 ? @tr("Clear text") : @tr("Clear search");
                 edited(text) => { root.query-edited(text); }
                 changed caret => { if (root.kind == 5) { root.selection-changed(min(self.anchor, self.caret), max(self.anchor, self.caret)); } }
                 changed anchor => { if (root.kind == 5) { root.selection-changed(min(self.anchor, self.caret), max(self.anchor, self.caret)); } }

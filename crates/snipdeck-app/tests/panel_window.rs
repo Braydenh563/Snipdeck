@@ -2280,6 +2280,30 @@ fn the_symbols_tab_searches_pastes_the_first_hit_and_remembers_it() {
     });
 }
 
+/// Audit 4, recent 5: every caret move in Styles rebuilt the 14 styled rows. A move that leaves the previewed text as
+/// it was builds nothing; a selection previews its part.
+#[test]
+fn a_caret_move_in_styles_builds_no_new_rows() {
+    on_ui_thread(|| {
+        let r = rig();
+        click(r.window(), &element(&r.ui, "Symbols", AccessibleRole::Tab));
+        r.ui.set_symbol_kind(5);
+        r.ui.invoke_symbol_kind_changed(5);
+        type_text(r.window(), "hello");
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_symbol_query(), "hello");
+        assert!(r.ui.get_symbol_rows().row_count() > 0, "the styles are listed");
+        let rows = r.ui.get_symbol_rows();
+        r.ui.invoke_symbol_selection_changed(2, 2);
+        assert!(rows == r.ui.get_symbol_rows(), "the same row model");
+        r.ui.invoke_symbol_selection_changed(1, 3);
+        assert!(rows != r.ui.get_symbol_rows(), "rows of the selected part");
+        let part = r.ui.get_symbol_rows();
+        r.ui.invoke_symbol_selection_changed(5, 5);
+        assert!(part != r.ui.get_symbol_rows(), "back to rows of the whole text");
+    });
+}
+
 #[test]
 fn the_palette_symbols_command_opens_the_panel_on_the_symbols_tab() {
     on_ui_thread(|| {

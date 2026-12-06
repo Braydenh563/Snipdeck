@@ -170,9 +170,11 @@ impl Glue {
             if s.tab != symbols_panel::STYLES_TAB {
                 return;
             }
-            let before = (s.editor.selection(), s.editor.preview().to_owned());
+            // The rows show the previewed text only: a caret move that leaves it as it was (no selection before or
+            // after) rebuilds nothing (audit 4, recent 5: every arrow key made 14 styled copies of a long text).
+            let before = s.editor.preview().to_owned();
             s.editor.select(index(from), index(to));
-            before != (s.editor.selection(), s.editor.preview().to_owned())
+            before != s.editor.preview()
         };
         if changed {
             self.rebuild(w, &[], self.lang());
