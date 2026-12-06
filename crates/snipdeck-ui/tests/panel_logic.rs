@@ -3278,7 +3278,12 @@ ui_tests! {
         settle();
         find(&ui, LONG_LISTS[2], AccessibleRole::ListItem).invoke_accessible_default_action();
         wait(400);
-        let strip_right = ui.get_tabs_right();
+        // The strip ends where the first scroll button starts.
+        let strip_right = all(&ui, "Scroll left", AccessibleRole::Button)
+            .iter()
+            .chain(all(&ui, "Scroll right", AccessibleRole::Button).iter())
+            .map(|b| b.absolute_position().x)
+            .fold(ui.get_tabs_right(), f32::min);
         let tab = find(&ui, LONG_LISTS[2], AccessibleRole::Tab);
         let x = tab.absolute_position().x;
         assert!(

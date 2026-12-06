@@ -115,16 +115,16 @@ where
         self.end_delete_mode();
     }
 
-    /// The row shown at `index`, unless it is a "Deleted · Undo" row: every action on a row
-    /// goes through this, so the index the window sends is the one the model shows.
-    /// The view selects a row it is acting on; the model follows, so a later Delete or a refresh
-    /// after a save keeps to that row.
+    /// The row the view is acting on becomes the model's selection, so a later Delete or a
+    /// refresh after a save keeps to that row (blind test 4, H1/H2).
     pub(super) fn select_live_row(&mut self, index: usize) {
         if self.live_row(index).is_some() {
             self.model.select_row(index);
         }
     }
 
+    /// The row shown at `index`, unless it is a "Deleted · Undo" row: every action on a row
+    /// goes through this, so the index the window sends is the one the model shows.
     pub(super) fn live_row(&self, index: usize) -> Option<crate::panel::Row> {
         self.model
             .rows()

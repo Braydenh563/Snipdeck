@@ -57,7 +57,7 @@ struct Inner {
 }
 
 impl Glue {
-    /// The tab was opened: a clean query, the first cell selected.
+    /// The tab was opened: a clean query (the Styles text is kept), the first cell selected.
     pub fn opened(&self, w: &ui::PanelWindow, recents: &[SymbolId], lang: Lang) {
         // The folded names of the UI language are built now, not on the first key (TOOLS-61).
         Catalog::get().prepare(lang);

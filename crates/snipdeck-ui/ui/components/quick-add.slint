@@ -60,6 +60,7 @@ export component QuickAdd inherits Rectangle {
         title-field.text = "";
         root.kind-touched = false;
         root.sensitive = false;
+        root.template-focused = false;
     }
     function more() {
         let kept = root.keep-ticks;
@@ -219,6 +220,8 @@ export component QuickAdd inherits Rectangle {
                     text: @tr("Make it a template");
                     variant: ButtonVariant.ghost;
                     clicked => {
+                        // The button leaves with the click, so its focus-lost handler never runs.
+                        root.template-focused = false;
                         root.kind-touched = true;
                         root.chosen-kind = 2;
                     }
