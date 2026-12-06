@@ -2193,16 +2193,16 @@ fn quick_add_with_sensitive_stores_the_item_sealed_in_one_step() {
         w.ctl
             .quick_add("hunter2 is my password", "", None, true, Origin::Panel)
     );
-    let list = w.ctl.view().rows.len();
-    assert_eq!(list, 5);
+    let rows = w.ctl.view().rows.len();
+    assert_eq!(rows, 5);
     let items = w
         .ctl
         .store()
         .items(w.ctl.model().list().expect("list").id)
         .expect("items");
-    let last = items.last().expect("the new item");
-    assert!(last.sensitive, "saved as Sensitive");
-    assert!(last.preview.is_empty(), "no plain preview was ever stored");
+    let new_item = items.last().expect("the new item");
+    assert!(new_item.sensitive, "saved as Sensitive");
+    assert!(new_item.preview.is_empty(), "no plain preview was ever stored");
     assert!(w.ctl.item_editor_view().is_none(), "no editor was needed");
 }
 
