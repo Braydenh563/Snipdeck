@@ -1051,9 +1051,9 @@ fn effect_handler(
             }
         }
         // The binding has already acted: placed the window, or opened the item editor.
-        Effect::HideMainForEyedropper => hide_main_for_eyedropper(&main_ui, &settings_ui, &help_ui),
+        Effect::HideMainForEyedropper => hide_for_eyedropper(&main_ui, &settings_ui, &help_ui),
         Effect::RestoreMainAfterEyedropper => {
-            restore_main_after_eyedropper(&main_ui, &settings_ui, &help_ui);
+            show_after_eyedropper(&main_ui, &settings_ui, &help_ui)
         }
         Effect::HidePanel
         | Effect::ShowSymbols
@@ -1070,7 +1070,7 @@ fn effect_handler(
 
 /// The eyedropper's overlay must not catch the Main, Settings or Help windows: hide each one that
 /// is on screen and remember which were (audit 4 M17; **unverified on Windows**).
-fn hide_main_for_eyedropper(main_ui: &MainUi, settings_ui: &SettingsUi, help_ui: &HelpUi) {
+fn hide_for_eyedropper(main_ui: &MainUi, settings_ui: &SettingsUi, help_ui: &HelpUi) {
     use slint::ComponentHandle;
     let main = main_ui.window().filter(|w| w.window().is_visible());
     let settings = settings_ui.window().filter(|w| w.window().is_visible());
@@ -1088,7 +1088,7 @@ fn hide_main_for_eyedropper(main_ui: &MainUi, settings_ui: &SettingsUi, help_ui:
 }
 
 /// Brings back the windows the eyedropper run hid.
-fn restore_main_after_eyedropper(main_ui: &MainUi, settings_ui: &SettingsUi, help_ui: &HelpUi) {
+fn show_after_eyedropper(main_ui: &MainUi, settings_ui: &SettingsUi, help_ui: &HelpUi) {
     let [main, settings, help] = HIDDEN_FOR_EYEDROPPER.with(|c| c.replace([false; 3]));
     if main && let Err(e) = main_ui.open() {
         snipdeck_app::warn!("cannot bring the main window back: {e}");
