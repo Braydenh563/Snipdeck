@@ -612,15 +612,6 @@ where
             crate::trace!("callback tags nest_chosen ({i}, {under})");
             core.act(|ctl| ctl.main_nest_tag(index(i), usize::try_from(under).ok()));
         });
-        let core = Rc::clone(self);
-        w.on_toast_undo(move || {
-            core.board_manager_acted.set(true);
-            core.act(|ctl| ctl.toast_action());
-        });
-        let core = Rc::clone(self);
-        w.on_toast_dismissed(move || core.act(|ctl| ctl.toast_dismiss()));
-        let core = Rc::clone(self);
-        w.on_toast_hover_changed(move |on| core.controller.borrow_mut().toast_hover(on));
         let help = Rc::clone(self);
         w.on_help_requested(move || help.act(|ctl| ctl.main_open_help(HelpTopic::Guide)));
         let core = Rc::clone(self);
@@ -852,6 +843,15 @@ where
             core.board_manager_acted.set(true);
             core.act(|ctl| ctl.main_delete_board(id, contents));
         });
+        let core = Rc::clone(self);
+        w.on_toast_undo(move || {
+            core.board_manager_acted.set(true);
+            core.act(|ctl| ctl.toast_action());
+        });
+        let core = Rc::clone(self);
+        w.on_toast_dismissed(move || core.act(|ctl| ctl.toast_dismiss()));
+        let core = Rc::clone(self);
+        w.on_toast_hover_changed(move |on| core.controller.borrow_mut().toast_hover(on));
         let help = Rc::clone(self);
         w.on_help_requested(move || help.act(|ctl| ctl.main_open_help(HelpTopic::Guide)));
         let core = Rc::clone(self);
