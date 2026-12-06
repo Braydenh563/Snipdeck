@@ -344,3 +344,22 @@ fn a_multi_line_text_field_wraps_clear_of_the_scrollbar_well() {
         "multi-line text spans {multi}, the single-line field {single}: the hovered well takes {WELL}"
     );
 }
+
+#[test]
+fn a_scrolling_dialog_body_wraps_clear_of_the_scrollbar_well_and_a_short_one_keeps_its_width() {
+    let open = |body: &str| {
+        let h = Harness::new(snipdeck_ui::DialogGallery::new, 420, 300);
+        h.component.set_open(true);
+        h.component.set_long_body(body.into());
+        let _ = h.render_settled();
+        let w = h.component.get_body_text_w();
+        (h, w)
+    };
+    let (_short_h, short) = open("A short body.");
+    let (_long_h, long) = open(&"A long body that keeps going. ".repeat(80));
+    assert!(short > 0.0, "the short body has a width");
+    assert!(
+        long <= short - WELL + 0.5,
+        "a scrolling body spans {long}, a short one {short}: the hovered well takes {WELL}"
+    );
+}
