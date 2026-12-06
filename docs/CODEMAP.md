@@ -2213,40 +2213,41 @@ impl Turn | crates/snipdeck-app/src/dropdown_window.rs:72
 new | crates/snipdeck-app/src/dropdown_window.rs:73
 say | crates/snipdeck-app/src/dropdown_window.rs:81
 next_turn | crates/snipdeck-app/src/dropdown_window.rs:90
-DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:105
-impl std::fmt::Debug for DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:117
-fmt | crates/snipdeck-app/src/dropdown_window.rs:118
-trigger_screen_rect | crates/snipdeck-app/src/dropdown_window.rs:126
-place_dropdown | crates/snipdeck-app/src/dropdown_window.rs:153
-Request | crates/snipdeck-app/src/dropdown_window.rs:182
-Look | crates/snipdeck-app/src/dropdown_window.rs:207
-impl Look | crates/snipdeck-app/src/dropdown_window.rs:219
-of | crates/snipdeck-app/src/dropdown_window.rs:220
-apply | crates/snipdeck-app/src/dropdown_window.rs:247
-press_is_outside | crates/snipdeck-app/src/dropdown_window.rs:271
-moves_the_field | crates/snipdeck-app/src/dropdown_window.rs:277
-set_shared_host | crates/snipdeck-app/src/dropdown_window.rs:299
-serve_regular | crates/snipdeck-app/src/dropdown_window.rs:306
-impl DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:320
-new | crates/snipdeck-app/src/dropdown_window.rs:323
-bind_on_windows | crates/snipdeck-app/src/dropdown_window.rs:337
-bind | crates/snipdeck-app/src/dropdown_window.rs:357
-open | crates/snipdeck-app/src/dropdown_window.rs:457
-parent_observer | crates/snipdeck-app/src/dropdown_window.rs:554
-on_tab | crates/snipdeck-app/src/dropdown_window.rs:578
-stop_watching | crates/snipdeck-app/src/dropdown_window.rs:582
-close_token | crates/snipdeck-app/src/dropdown_window.rs:589
-dismiss | crates/snipdeck-app/src/dropdown_window.rs:602
-dismiss_later | crates/snipdeck-app/src/dropdown_window.rs:609
-parent_pressed | crates/snipdeck-app/src/dropdown_window.rs:636
-is_open | crates/snipdeck-app/src/dropdown_window.rs:650
-placed | crates/snipdeck-app/src/dropdown_window.rs:656
-window | crates/snipdeck-app/src/dropdown_window.rs:662
-finish | crates/snipdeck-app/src/dropdown_window.rs:669
-wire | crates/snipdeck-app/src/dropdown_window.rs:685
-client_origin | crates/snipdeck-app/src/dropdown_window.rs:738
-tests | crates/snipdeck-app/src/dropdown_window.rs:750
-answers_set_in_one_turn_reach_the_fields_one_to_a_turn | crates/snipdeck-app/src/dropdown_window.rs:754
+Advance | crates/snipdeck-app/src/dropdown_window.rs:105
+DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:108
+impl std::fmt::Debug for DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:120
+fmt | crates/snipdeck-app/src/dropdown_window.rs:121
+trigger_screen_rect | crates/snipdeck-app/src/dropdown_window.rs:129
+place_dropdown | crates/snipdeck-app/src/dropdown_window.rs:156
+Request | crates/snipdeck-app/src/dropdown_window.rs:185
+Look | crates/snipdeck-app/src/dropdown_window.rs:210
+impl Look | crates/snipdeck-app/src/dropdown_window.rs:222
+of | crates/snipdeck-app/src/dropdown_window.rs:223
+apply | crates/snipdeck-app/src/dropdown_window.rs:250
+press_is_outside | crates/snipdeck-app/src/dropdown_window.rs:274
+moves_the_field | crates/snipdeck-app/src/dropdown_window.rs:280
+set_shared_host | crates/snipdeck-app/src/dropdown_window.rs:302
+serve_regular | crates/snipdeck-app/src/dropdown_window.rs:309
+impl DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:323
+new | crates/snipdeck-app/src/dropdown_window.rs:326
+bind_on_windows | crates/snipdeck-app/src/dropdown_window.rs:340
+bind | crates/snipdeck-app/src/dropdown_window.rs:360
+open | crates/snipdeck-app/src/dropdown_window.rs:460
+parent_observer | crates/snipdeck-app/src/dropdown_window.rs:557
+on_tab | crates/snipdeck-app/src/dropdown_window.rs:581
+stop_watching | crates/snipdeck-app/src/dropdown_window.rs:585
+close_token | crates/snipdeck-app/src/dropdown_window.rs:592
+dismiss | crates/snipdeck-app/src/dropdown_window.rs:605
+dismiss_later | crates/snipdeck-app/src/dropdown_window.rs:612
+parent_pressed | crates/snipdeck-app/src/dropdown_window.rs:639
+is_open | crates/snipdeck-app/src/dropdown_window.rs:653
+placed | crates/snipdeck-app/src/dropdown_window.rs:659
+window | crates/snipdeck-app/src/dropdown_window.rs:665
+finish | crates/snipdeck-app/src/dropdown_window.rs:672
+wire | crates/snipdeck-app/src/dropdown_window.rs:688
+client_origin | crates/snipdeck-app/src/dropdown_window.rs:741
+tests | crates/snipdeck-app/src/dropdown_window.rs:753
+answers_set_in_one_turn_reach_the_fields_one_to_a_turn | crates/snipdeck-app/src/dropdown_window.rs:757
 
 ### crates/snipdeck-app/src/duplicate.rs
 

@@ -101,11 +101,14 @@ impl Turn {
     }
 }
 
+/// What the parent does when Tab leaves a list (`true`: backwards).
+type Advance = Rc<dyn Fn(bool)>;
+
 /// One window's drop-down host: at most one list is open at a time.
 pub struct DetachedDropdown {
     turn: Rc<Turn>,
     /// What Tab in the list does once it has closed: the parent moves its focus on (`true`: back).
-    advance: RefCell<Option<Rc<dyn Fn(bool)>>>,
+    advance: RefCell<Option<Advance>>,
     host: Rc<dyn PopupHost>,
     shell: Rc<Shell<ui::DropdownWindow>>,
     opened: RefCell<Option<Opened>>,
