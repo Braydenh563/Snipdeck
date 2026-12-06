@@ -41,14 +41,17 @@ INK = {"light": (28, 33, 43), "dark": (240, 243, 248)}
 # (caption, seconds, [(golden name, theme)]): seconds are split evenly over the stills.
 BEATS = [
     ("Everything you retype, one click away.", 5, [("main-empty-all", "light"), ("main", "light")]),
-    ("Copy it once. Snipdeck keeps it.", 9, [("main-toast", "dark"), ("main", "light")]),
+    ("Copy it once. Snipdeck keeps it.", 9, [("panel-recent-rows", "light"), ("main", "light")]),
     ("Open the Panel anywhere, pick, and it pastes.", 9, [("panel", "light"), ("panel-suggest", "light")]),
     ("Templates ask for the blanks, then fill them in.", 8, [("item-editor-template", "light"), ("fill", "light")]),
-    ("Symbols, kaomoji and characters, searchable.", 6, [("picker", "light"), ("picker-scrolled", "light")]),
+    ("Symbols, kaomoji and characters, searchable.", 6, [("symbols-emoji-420", "light"), ("symbols-characters-320", "light")]),
     ("Boards and lists keep it all in order.", 7, [("main-group", "light"), ("main-nested-groups", "light")]),
     ("Every action has a key. Mouse optional.", 5, [("palette", "light"), ("panel-cards", "light")]),
     ("Light, dark and high contrast.", 5, [("main", "dark"), ("main-nested-groups-high-contrast", "light")]),
 ]
+# Rows (2x px) cut off the top of a render. The Symbols goldens are built without a board name, so their
+# Panel header shows a blank title; the video starts below the header instead.
+CROP_TOP = {"symbols-emoji-420": 128, "symbols-characters-320": 128}
 END_CARD = ("Snipdeck", "Your snippets, on a sticky note.", 4)
 
 
@@ -134,7 +137,9 @@ def load(shots: Path, name: str, theme: str) -> Image.Image:
         f = shots / f"{name}.png"  # themeless renders (high contrast)
     if not f.exists():
         sys.exit(f"missing render {f.name}: re-run without --shots, or fix BEATS")
-    return shadowed(fit(Image.open(f).convert("RGB")), theme)
+    im = Image.open(f).convert("RGB")
+    top = CROP_TOP.get(name, 0)
+    return shadowed(fit(im.crop((0, top, im.width, im.height))), theme)
 
 
 def encode(frames: Path, out: Path) -> None:

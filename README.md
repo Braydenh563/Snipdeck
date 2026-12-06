@@ -169,7 +169,7 @@ Rendered from the app's own interface, in light or dark to match your GitHub the
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png"><img src="docs/images/editor-light.png" alt="The item editor on a text item" width="620"></picture>
-  <br><sub><b>Item editor</b>: text, code, links, templates, images and files, with a sensitive switch.</sub>
+  <br><sub><b>Item editor</b>: text, code, links and templates (a new item also takes images and files). Title, colour, tags, trigger and the sensitive switch sit under More options.</sub>
 </p>
 
 <p align="center">
