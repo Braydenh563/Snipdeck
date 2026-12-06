@@ -259,7 +259,7 @@ export component SymbolsView inherits Rectangle {
     // Scrolls the kind row no further than needed: the chosen tab's right edge in view, then its left edge.
     function reveal-kind() {
         kinds-flick.content-x = max(kinds-flick.width - kinds-flick.content-width, min(0px,
-            max(Space.s2 - root.kind-x, min(kinds-flick.content-x, kinds-flick.width - root.kind-x - root.kind-w - Space.s2))));
+            max(Space.s6 - root.kind-x, min(kinds-flick.content-x, kinds-flick.width - root.kind-x - root.kind-w - Space.s6))));
     }
     function reveal(y: length, h: length) {
         if (y == 0px) {

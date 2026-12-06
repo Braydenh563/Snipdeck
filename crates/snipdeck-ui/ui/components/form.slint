@@ -556,6 +556,7 @@ export component SelectField inherits Rectangle {
         if (root.token != 0 && DropdownBridge.answer-token == root.token) {
             let i = DropdownBridge.answer-index;
             root.token = 0;
+            root.refocus = i >= 0;
             root.open = false;
             if (i >= 0) {
                 root.chosen(i);

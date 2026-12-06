@@ -384,7 +384,7 @@ export component PanelWindow inherits Window {
     // selected last row (the item just added) is scrolled clear of it (blind test 4, L10).
     property <length> toast-reserve: root.toast-text != "" ? 56px * SystemLook.text-scale : 0px;
     changed toast-reserve => {
-        if (root.toast-reserve > 0px && root.sel >= 0 && root.sel == root.rows.length - 1 && list.content-height > list.height) {
+        if (root.toast-reserve > 0px && root.sel >= 0 && root.sel >= (root.row-groups - 1) * root.cols && list.content-height > list.height) {
             list.content-y = list.height - list.content-height;
         }
     }

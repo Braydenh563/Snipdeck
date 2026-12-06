@@ -14,9 +14,9 @@
 - L14: not reproduced: the Main toolbar has "Show Panel (hotkey)" from 524 px of room (main_window_logic.rs:2255); below that only Commands, tray and hotkey remain
 - L16: needs the running app at 225 %; the a11y rects overlap because the route line is a footer under a clipped scroll area, not verified as a visual overlap
 
-## Review follow-ups (Opus review of PR #138; for next worker)
-- L10: after toast clears, check content-y is clamped (blank 56px band?); add assertion after set_toast_text(""). Cards layout: snap only when sel in last row group (sel >= (row-groups-1)*cols); ignore follow-sel.
-- L11: detached-list path (form.slint answer-serial branch) does not set `refocus`; Windows-only, unverified.
-- L12: fade is Space.s6 wide but reveal-kind margin is Space.s2: widen margin or narrow fade; no measurement.
-- L10/L15 tests not yet shown red against base: run against base and paste.
-- CI: bless golden diffs from artifacts (Symbols fades, Settings Theme disabled, Panel bottom padding).
+## Review follow-ups (done by the second worker)
+- L10: blank band after the toast clears: NOT a bug (test l10_no_blank_band passes on base; the list clamps itself). Cards: snap now fires for any row in the last group (test l10_cards_* red on base: "538 > 492", green after).
+- L11: detached path sets `refocus` on a pick (i >= 0). Windows-only, unverified; no test.
+- L12: reveal margin widened to Space.s6 to match the fade. Unmeasured, no test.
+- L15 red on base (assertion hc true), green with the fix.
+- CI: bless golden diffs from artifacts if they fail (Symbols fades, Settings Theme disabled, Panel bottom padding).
