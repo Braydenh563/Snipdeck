@@ -2658,6 +2658,11 @@ export component PanelWindow inherits Window {
                                                     }
                                                 }
                                                 context-menu-requested(x, y) => {
+                                                    // The cursor moves to the row the menu is for, as in the Main window (blind test 4, L3).
+                                                    // Marked rows keep their marks: the menu then acts on them.
+                                                    if (!root.delete-mode && !root.select-mode && root.marked-count == 0) {
+                                                        root.selected-index = i;
+                                                    }
                                                     root.item-menu-x = self.absolute-position.x + x;
                                                     root.item-menu-y = self.absolute-position.y + y;
                                                     root.context-menu-requested(i, x, y);

@@ -4158,6 +4158,15 @@ ui_tests! {
         }
     }
 
+    /// Blind test 4, L3: a right click moves the cursor to the row its menu is for, as the Main window does.
+    fn a_right_click_moves_the_cursor_to_the_row() {
+        let (ui, _log) = start();
+        assert_eq!(ui.get_selected_index(), 0);
+        right_click_at(&ui, centre(&rows(&ui)[2]));
+        settle();
+        assert_eq!(ui.get_selected_index(), 2);
+    }
+
     /// audit-4 recent 10: a click on a Recent row goes to the host with its kind, so the click settings apply.
     fn a_click_on_a_recent_row_is_routed_like_an_item_row() {
         let (ui, log) = start();
