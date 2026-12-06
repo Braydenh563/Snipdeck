@@ -2195,7 +2195,11 @@ fn quick_add_with_sensitive_stores_the_item_sealed_in_one_step() {
     );
     let list = w.ctl.view().rows.len();
     assert_eq!(list, 5);
-    let items = w.ctl.store().items(w.ctl.model().list().expect("list").id).expect("items");
+    let items = w
+        .ctl
+        .store()
+        .items(w.ctl.model().list().expect("list").id)
+        .expect("items");
     let last = items.last().expect("the new item");
     assert!(last.sensitive, "saved as Sensitive");
     assert!(last.preview.is_empty(), "no plain preview was ever stored");
@@ -2241,7 +2245,10 @@ fn the_quick_box_keeps_its_text_while_an_item_editor_is_already_open() {
     );
     // A save that works is taken.
     let mut w = world();
-    assert!(w.ctl.quick_add_taken("fine", "", None, false, Origin::Panel));
+    assert!(
+        w.ctl
+            .quick_add_taken("fine", "", None, false, Origin::Panel)
+    );
 }
 
 /// A title the editor would refuse (a line break) opens the editor on the draft, saves nothing.

@@ -312,31 +312,31 @@ Captured | crates/snipdeck-app/src/capture.rs:32
 default_list | crates/snipdeck-app/src/capture.rs:52
 board_list | crates/snipdeck-app/src/capture.rs:79
 capture_text | crates/snipdeck-app/src/capture.rs:110
-capture_as | crates/snipdeck-app/src/capture.rs:135
-capture_rich_text | crates/snipdeck-app/src/capture.rs:165
-capture_sensitive_text | crates/snipdeck-app/src/capture.rs:190
-Shape | crates/snipdeck-app/src/capture.rs:214
-impl Shape<'a> | crates/snipdeck-app/src/capture.rs:221
-plain | crates/snipdeck-app/src/capture.rs:223
-titled | crates/snipdeck-app/src/capture.rs:232
-capture_with | crates/snipdeck-app/src/capture.rs:237
-capture_image | crates/snipdeck-app/src/capture.rs:278
-capture_files | crates/snipdeck-app/src/capture.rs:304
-detect_kind | crates/snipdeck-app/src/capture.rs:341
-tests | crates/snipdeck-app/src/capture.rs:367
-now | crates/snipdeck-app/src/capture.rs:372
-library | crates/snipdeck-app/src/capture.rs:377
-a_save_from_a_board_with_no_lists_makes_the_first_list_there | crates/snipdeck-app/src/capture.rs:393
-a_save_from_a_board_prefers_the_open_list_then_the_first_one | crates/snipdeck-app/src/capture.rs:410
-dest | crates/snipdeck-app/src/capture.rs:423
-cap | crates/snipdeck-app/src/capture.rs:427
-text_of | crates/snipdeck-app/src/capture.rs:437
-text_becomes_a_new_item_at_the_top_of_the_list | crates/snipdeck-app/src/capture.rs:446
-nothing_or_blank_text_saves_nothing | crates/snipdeck-app/src/capture.rs:467
-text_over_the_limit_is_refused_and_text_at_the_limit_is_kept | crates/snipdeck-app/src/capture.rs:477
-a_failed_write_leaves_no_item_behind | crates/snipdeck-app/src/capture.rs:499
-the_default_list_is_the_current_one_else_the_first_that_exists | crates/snipdeck-app/src/capture.rs:516
-any_file_type_is_saved_and_only_a_png_becomes_an_image_item | crates/snipdeck-app/src/capture.rs:530
+capture_as | crates/snipdeck-app/src/capture.rs:126
+capture_rich_text | crates/snipdeck-app/src/capture.rs:156
+capture_sensitive_text | crates/snipdeck-app/src/capture.rs:181
+Shape | crates/snipdeck-app/src/capture.rs:205
+impl Shape<'a> | crates/snipdeck-app/src/capture.rs:212
+plain | crates/snipdeck-app/src/capture.rs:214
+titled | crates/snipdeck-app/src/capture.rs:223
+capture_with | crates/snipdeck-app/src/capture.rs:228
+capture_image | crates/snipdeck-app/src/capture.rs:269
+capture_files | crates/snipdeck-app/src/capture.rs:295
+detect_kind | crates/snipdeck-app/src/capture.rs:332
+tests | crates/snipdeck-app/src/capture.rs:358
+now | crates/snipdeck-app/src/capture.rs:363
+library | crates/snipdeck-app/src/capture.rs:368
+a_save_from_a_board_with_no_lists_makes_the_first_list_there | crates/snipdeck-app/src/capture.rs:384
+a_save_from_a_board_prefers_the_open_list_then_the_first_one | crates/snipdeck-app/src/capture.rs:401
+dest | crates/snipdeck-app/src/capture.rs:414
+cap | crates/snipdeck-app/src/capture.rs:418
+text_of | crates/snipdeck-app/src/capture.rs:428
+text_becomes_a_new_item_at_the_top_of_the_list | crates/snipdeck-app/src/capture.rs:437
+nothing_or_blank_text_saves_nothing | crates/snipdeck-app/src/capture.rs:458
+text_over_the_limit_is_refused_and_text_at_the_limit_is_kept | crates/snipdeck-app/src/capture.rs:468
+a_failed_write_leaves_no_item_behind | crates/snipdeck-app/src/capture.rs:490
+the_default_list_is_the_current_one_else_the_first_that_exists | crates/snipdeck-app/src/capture.rs:507
+any_file_type_is_saved_and_only_a_png_becomes_an_image_item | crates/snipdeck-app/src/capture.rs:521
 
 ### crates/snipdeck-app/src/cli.rs
 
@@ -9190,19 +9190,19 @@ Known | crates/snipdeck-portable/src/decoded.rs:29
 impl Known | crates/snipdeck-portable/src/decoded.rs:42
 from_hashes | crates/snipdeck-portable/src/decoded.rs:44
 of | crates/snipdeck-portable/src/decoded.rs:53
-Fetch | crates/snipdeck-portable/src/decoded.rs:82
-Decoded | crates/snipdeck-portable/src/decoded.rs:86
-impl std::fmt::Debug for Decoded<'_> | crates/snipdeck-portable/src/decoded.rs:93
-fmt | crates/snipdeck-portable/src/decoded.rs:94
-impl Decoded<'a> | crates/snipdeck-portable/src/decoded.rs:102
-new | crates/snipdeck-portable/src/decoded.rs:104
-with_assets | crates/snipdeck-portable/src/decoded.rs:114
-vet_triggers | crates/snipdeck-portable/src/decoded.rs:135
-leave_triggers | crates/snipdeck-portable/src/decoded.rs:159
-keep_flags | crates/snipdeck-portable/src/decoded.rs:173
-known_for | crates/snipdeck-portable/src/decoded.rs:229
-preview | crates/snipdeck-portable/src/decoded.rs:243
-apply | crates/snipdeck-portable/src/decoded.rs:352
+Fetch | crates/snipdeck-portable/src/decoded.rs:84
+Decoded | crates/snipdeck-portable/src/decoded.rs:88
+impl std::fmt::Debug for Decoded<'_> | crates/snipdeck-portable/src/decoded.rs:95
+fmt | crates/snipdeck-portable/src/decoded.rs:96
+impl Decoded<'a> | crates/snipdeck-portable/src/decoded.rs:104
+new | crates/snipdeck-portable/src/decoded.rs:106
+with_assets | crates/snipdeck-portable/src/decoded.rs:116
+vet_triggers | crates/snipdeck-portable/src/decoded.rs:137
+leave_triggers | crates/snipdeck-portable/src/decoded.rs:161
+keep_flags | crates/snipdeck-portable/src/decoded.rs:175
+known_for | crates/snipdeck-portable/src/decoded.rs:230
+preview | crates/snipdeck-portable/src/decoded.rs:244
+apply | crates/snipdeck-portable/src/decoded.rs:353
 
 ### crates/snipdeck-portable/src/dto.rs
 

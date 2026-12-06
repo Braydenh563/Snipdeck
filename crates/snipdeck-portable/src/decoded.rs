@@ -65,7 +65,9 @@ impl Known {
                 let list_key = name_key(list.name.as_str());
                 lists.insert(list_key.clone());
                 for item in lib.items(list.id)? {
-                    known.item_ids.insert(item.id, by_item.get(&item.id).copied());
+                    known
+                        .item_ids
+                        .insert(item.id, by_item.get(&item.id).copied());
                     if let Some(hash) = by_item.get(&item.id) {
                         *known
                             .placed
@@ -210,13 +212,12 @@ impl<'a> Decoded<'a> {
                                 *n = n.saturating_sub(1);
                                 found
                             });
-                            let by_id = item.origin.is_some_and(|id| {
-                                match known.item_ids.get(&id) {
+                            let by_id =
+                                item.origin.is_some_and(|id| match known.item_ids.get(&id) {
                                     Some(Some(hash)) => *hash == item.content_hash,
                                     Some(None) => true,
                                     None => false,
-                                }
-                            });
+                                });
                             flags.push(!(at_place || by_id));
                         }
                     }

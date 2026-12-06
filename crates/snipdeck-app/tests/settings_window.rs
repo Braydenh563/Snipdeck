@@ -1302,9 +1302,15 @@ fn another_librarys_backups_are_listed_marked_and_can_be_restored() {
             .map(|i| r.ui.get_backups().row_data(i).unwrap().kind)
             .collect();
         assert_eq!(rows, vec![5], "listed, marked \"from another library\"");
-        assert_eq!(r.ui.get_last_backup_items(), -1, "it is not this library's last backup");
+        assert_eq!(
+            r.ui.get_last_backup_items(),
+            -1,
+            "it is not this library's last backup"
+        );
         assert!(
-            folder.join("snipdeck-backup-20261010_0123456789abcdef.snipdeck").exists(),
+            folder
+                .join("snipdeck-backup-20261010_0123456789abcdef.snipdeck")
+                .exists(),
             "and the retention never deletes it"
         );
     });

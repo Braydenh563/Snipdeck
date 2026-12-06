@@ -259,7 +259,8 @@ fn an_item_whose_text_changed_since_the_backup_comes_back_as_a_copy() {
 
     let mut edited = s.item(it.id).unwrap();
     edited.preview = Item::preview_of("Cheers", false);
-    s.update_item(&edited, Some(&text_formats("Cheers"))).unwrap();
+    s.update_item(&edited, Some(&text_formats("Cheers")))
+        .unwrap();
 
     let report = restore(&mut s, &bytes);
     assert_eq!(report.items_added, 1, "the old text is added back");

@@ -114,16 +114,7 @@ pub fn capture_text<L: Library>(
     now: Timestamp,
 ) -> snipdeck_store::Result<Captured> {
     let kind = text.map_or(ItemKind::Text, kind_of_text);
-    capture_as(
-        library,
-        list,
-        text,
-        "",
-        kind,
-        false,
-        Placement::First,
-        now,
-    )
+    capture_as(library, list, text, "", kind, false, Placement::First, now)
 }
 
 /// Saves `text` as a new item of `kind` in `list`, at `at`, named `title` (empty: from its first line).

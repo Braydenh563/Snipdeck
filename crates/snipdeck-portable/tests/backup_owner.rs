@@ -177,9 +177,16 @@ fn a_new_install_with_another_id_still_finds_the_kept_backups_for_a_rebuild() {
     assert_eq!(made, list_backups(folder.path()).unwrap()[0].path);
     // A new install's own id differs from the one the file carries.
     let new_id = Some("ffffffffffffffff");
-    assert_ne!(owner.as_deref(), new_id, "the file carries the old library's id");
+    assert_ne!(
+        owner.as_deref(),
+        new_id,
+        "the file carries the old library's id"
+    );
     assert!(snipdeck_portable::backup::newest_readable(folder.path(), new_id).is_none());
     let (file, _) =
         snipdeck_portable::backup::newest_readable_or_other(folder.path(), new_id).unwrap();
-    assert_eq!(file.path, made, "a rebuild falls back to another library's backup");
+    assert_eq!(
+        file.path, made,
+        "a rebuild falls back to another library's backup"
+    );
 }
