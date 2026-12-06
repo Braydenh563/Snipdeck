@@ -340,6 +340,10 @@ where
                 self.open_tag_manager();
                 return;
             }
+            crate::commands::Command::NewTag => {
+                self.open_tag_manager_on_new();
+                return;
+            }
             // The colour dialog is the window's own: it opens over the header under the cursor.
             crate::commands::Command::ColourGroup => {
                 let cursor = self.shown.borrow().as_ref().map_or(0, |s| s.cursor);
@@ -632,6 +636,14 @@ where
         crate::ownership::register_closer(crate::ownership::Win::TagManager, close);
         *self.tag_manager.borrow_mut() = Some(w.clone_strong());
         Some(w)
+    }
+
+    /// Opens the tag manager with the keyboard in its New tag field.
+    fn open_tag_manager_on_new(self: &Rc<Self>) {
+        self.open_tag_manager();
+        if let Some(manager) = self.tag_manager.borrow().as_ref() {
+            manager.invoke_focus_new();
+        }
     }
 
     /// Shows the Tag manager with the current tags, in front of the Main window.
@@ -1486,10 +1498,7 @@ where
             let core = Rc::clone(&core);
             window.on_new_tag_requested(move || {
                 crate::trace!("callback main new_tag_requested");
-                core.open_tag_manager();
-                if let Some(manager) = core.tag_manager.borrow().as_ref() {
-                    manager.invoke_focus_new();
-                }
+                core.open_tag_manager_on_new();
             });
         }
 

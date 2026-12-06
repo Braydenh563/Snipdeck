@@ -5081,6 +5081,9 @@ msgstr "farbe colour punkt ton akzent abschnitt gruppe"
 msgid "copy clone twice"
 msgstr "kopieren klonen zweimal"
 
+msgid "create tags label add"
+msgstr "erstellen Tags Etikett hinzufügen"
+
 msgid "creates “{}”"
 msgstr "legt „{}“ an"
 

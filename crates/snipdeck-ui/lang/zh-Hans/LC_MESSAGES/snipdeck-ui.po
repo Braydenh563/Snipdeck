@@ -5061,6 +5061,9 @@ msgstr "颜色 色彩 圆点 色调 强调色 分组 区块"
 msgid "copy clone twice"
 msgstr "复制 克隆 两次"
 
+msgid "create tags label add"
+msgstr "创建 标签 添加"
+
 msgid "creates “{}”"
 msgstr "创建“{}”"
 
