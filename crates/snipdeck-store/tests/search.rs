@@ -295,3 +295,25 @@ fn an_empty_query_finds_nothing() {
     assert_eq!(found(&s, "   ").len(), 0);
     assert_eq!(found(&s, "!!!").len(), 0);
 }
+
+/// Measurement, not a gate: how long a one-character CJK search takes over a large library
+/// (audit 3 M27). Run with `cargo test -p snipdeck-store --test search -- --ignored --nocapture`.
+#[test]
+#[ignore = "timing measurement; prints the numbers"]
+#[allow(
+    clippy::print_stdout,
+    reason = "a measurement that exists to print its numbers"
+)]
+fn measure_one_character_cjk_search() {
+    let (mut s, l) = setup();
+    let body = "これは日本語の長い文章です。".repeat(40);
+    for n in 0..20_000 {
+        item(&mut s, l.id, &format!("項目 {n}"), &body);
+    }
+    let start = std::time::Instant::now();
+    let hits = found(&s, "の").len();
+    println!(
+        "20000 items, 1 CJK char: {hits} hits in {:?}",
+        start.elapsed()
+    );
+}
