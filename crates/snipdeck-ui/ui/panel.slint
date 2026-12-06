@@ -297,6 +297,20 @@ export component PanelWindow inherits Window {
     callback symbol-move(int);
     callback symbol-menu-requested(int);
     callback symbol-columns-changed(int);
+    // The Styles tab's editor (see SymbolsView): the selection to put in the field, and what the tab asks of the host.
+    in property <int> symbol-select-from: 0;
+    in property <int> symbol-select-to: 0;
+    in property <int> symbol-select-ticks: 0;
+    in property <bool> symbol-can-undo: false;
+    callback symbol-selection-changed(int, int);
+    callback symbol-style-undo();
+    callback symbol-text-used(bool);
+    callback symbol-find-step(string, int, bool);
+    callback symbol-replace-one(string, string, int);
+    callback symbol-replace-all(string, string, int);
+    pure callback symbol-match-count(string, string, int) -> int;
+    pure callback symbol-match-position(string, string, int, int) -> int;
+    pure callback symbol-invalid-pattern(string, int) -> bool;
     in property <bool> recent-paused: false;
     // The library is locked behind a master password: the list is empty and nothing is collected until it is unlocked.
     in property <bool> recent-locked: false;
@@ -861,12 +875,14 @@ export component PanelWindow inherits Window {
     changed rows => { root.row-tips-close(); }
     changed symbol-rows => { root.row-tips-close(); }
     property <bool> symbol-search-focused: false;
+    // A field of the Styles find bar has the keyboard: it keeps its typing, Esc and edit chords.
+    property <bool> symbol-find-focused: false;
     // Ctrl+F on the Symbols or Colours tab: counts the requests for that tab's own search field.
     property <int> search-ticks: 0;
     // A text field other than the list search owns the editing keys (Ctrl+Z, Ctrl+Y undo the typing there, not
     // the library): the Symbols search, a group rename, quick add, a Colours field. One test for every
     // window-level editing chord.
-    property <bool> field-owns-edit-keys: root.symbol-search-focused || root.header-renaming-row >= 0 || quick.expanded || (root.colours-open && ColourState.text-focused);
+    property <bool> field-owns-edit-keys: root.symbol-search-focused || root.symbol-find-focused || root.header-renaming-row >= 0 || quick.expanded || (root.colours-open && ColourState.text-focused);
     property <bool> symbol-composing: false;
     property <string> symbol-hover-name: "";
     property <string> symbol-typed: "";
@@ -1542,7 +1558,11 @@ export component PanelWindow inherits Window {
                     return accept;
                 }
                 if (root.symbols-open && event.text == Key.Escape) {
-                    if (root.symbol-query != "") {
+                    // In the find bar Esc closes the bar; in the Styles editor it never wipes the text.
+                    if (root.symbol-find-focused) {
+                        return reject;
+                    }
+                    if (root.symbol-query != "" && root.symbol-kind != 5) {
                         root.symbol-query = "";
                         root.symbol-query-changed("");
                     } else {
@@ -1550,7 +1570,8 @@ export component PanelWindow inherits Window {
                     }
                     return accept;
                 }
-                if (root.symbols-open && !switcher.has-focus && (root.symbol-search-focused || rest.has-focus)) {
+                // The Styles tab's field is a multi-line editor: its arrows, Home/End and Enter are the editor's own (Tab reaches the rows).
+                if (root.symbols-open && root.symbol-kind != 5 && !switcher.has-focus && (root.symbol-search-focused || rest.has-focus)) {
                     // The grid has one selection; the search field keeps the focus and the arrows drive the grid.
                     if (event.text == Key.DownArrow) {
                         if (root.symbol-search-focused) { root.symbol-enter-grid-ticks += 1; } else { root.symbol-move(3); }
@@ -1753,7 +1774,7 @@ export component PanelWindow inherits Window {
                     root.viewer-requested(root.sel);
                     return accept;
                 }
-                if (root.symbols-open && !root.symbol-search-focused && !switcher.has-focus && !kebab.has-focus && event.text != " " && root.printable(event.text)) {
+                if (root.symbols-open && !root.symbol-search-focused && !root.symbol-find-focused && !switcher.has-focus && !kebab.has-focus && event.text != " " && root.printable(event.text)) {
                     root.symbol-typed = event.text;
                     root.symbol-typed-ticks += 1;
                     return accept;
@@ -2870,6 +2891,19 @@ export component PanelWindow inherits Window {
                         enter-grid-ticks: root.symbol-enter-grid-ticks;
                         art(i) => { root.symbol-art(i) }
                         query-edited(text) => { root.symbol-query-changed(text); }
+                        select-from: root.symbol-select-from;
+                        select-to: root.symbol-select-to;
+                        select-ticks: root.symbol-select-ticks;
+                        can-undo: root.symbol-can-undo;
+                        selection-changed(a, b) => { root.symbol-selection-changed(a, b); }
+                        style-undo() => { root.symbol-style-undo(); }
+                        text-used(copy) => { root.symbol-text-used(copy); }
+                        find-step(f, flags, fwd) => { root.symbol-find-step(f, flags, fwd); }
+                        replace-one(f, w, flags) => { root.symbol-replace-one(f, w, flags); }
+                        replace-all(f, w, flags) => { root.symbol-replace-all(f, w, flags); }
+                        match-count(text, f, flags) => { root.symbol-match-count(text, f, flags) }
+                        match-position(text, f, flags, from) => { root.symbol-match-position(text, f, flags, from) }
+                        invalid-pattern(f, flags) => { root.symbol-invalid-pattern(f, flags) }
                         kind-picked(k) => {
                             root.symbol-kind = k;
                             root.symbol-kind-changed(k);
@@ -2889,6 +2923,7 @@ export component PanelWindow inherits Window {
                                 root.keyboard-requested();
                             }
                         }
+                        find-focus-changed(on) => { root.symbol-find-focused = on; }
                         composing-changed(on) => { root.symbol-composing = on; }
                         hover-name(name) => { root.symbol-hover-name = name; }
                         grid-move(code) => { root.symbol-move(code); }

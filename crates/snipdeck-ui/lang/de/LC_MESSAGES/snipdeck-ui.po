@@ -1280,9 +1280,6 @@ msgstr "Textbaustein duplizieren"
 msgid "Duplicated"
 msgstr "Dupliziert"
 
-msgid "Each style shows below; click one to paste it."
-msgstr "Jeder Stil erscheint unten; ein Klick fügt ihn ein."
-
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -2876,6 +2873,9 @@ msgstr "Teil {} von {}"
 msgid "Paste"
 msgstr "Einfügen"
 
+msgid "Paste all"
+msgstr "Alles einfügen"
+
 msgid "Paste as plain text"
 msgstr "Als reinen Text einfügen"
 
@@ -3109,6 +3109,9 @@ msgstr "Platzhalter"
 
 msgid "Placeholders are {}. To write a literal brace, double it: {} or {}"
 msgstr "Platzhalter sind {}. Um eine geschweifte Klammer wörtlich zu schreiben, verdopple sie: {} oder {}"
+
+msgid "Plain"
+msgstr "Normal"
 
 msgid "Plain text"
 msgstr "Nur Text"
@@ -3652,6 +3655,9 @@ msgstr "Textbausteine auswählen"
 
 msgid "Select or unselect the row"
 msgstr "Zeile auswählen oder abwählen"
+
+msgid "Select part of it, then click a style to rewrite that part."
+msgstr "Teil markieren, dann auf einen Stil klicken, um ihn umzuschreiben."
 
 msgid "Select several items"
 msgstr "Mehrere Textbausteine auswählen"
