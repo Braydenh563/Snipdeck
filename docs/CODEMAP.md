@@ -2208,36 +2208,36 @@ WATCH_EVERY | crates/snipdeck-app/src/dropdown_window.rs:42
 Answer | crates/snipdeck-app/src/dropdown_window.rs:45
 Opened | crates/snipdeck-app/src/dropdown_window.rs:47
 DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:62
-impl std::fmt::Debug for DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:68
-fmt | crates/snipdeck-app/src/dropdown_window.rs:69
-trigger_screen_rect | crates/snipdeck-app/src/dropdown_window.rs:77
-place_dropdown | crates/snipdeck-app/src/dropdown_window.rs:104
-Request | crates/snipdeck-app/src/dropdown_window.rs:133
-Look | crates/snipdeck-app/src/dropdown_window.rs:154
-impl Look | crates/snipdeck-app/src/dropdown_window.rs:166
-of | crates/snipdeck-app/src/dropdown_window.rs:167
-apply | crates/snipdeck-app/src/dropdown_window.rs:194
-press_is_outside | crates/snipdeck-app/src/dropdown_window.rs:218
-moves_the_field | crates/snipdeck-app/src/dropdown_window.rs:224
-set_shared_host | crates/snipdeck-app/src/dropdown_window.rs:246
-serve_regular | crates/snipdeck-app/src/dropdown_window.rs:253
-impl DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:267
-new | crates/snipdeck-app/src/dropdown_window.rs:270
-bind_on_windows | crates/snipdeck-app/src/dropdown_window.rs:281
-bind | crates/snipdeck-app/src/dropdown_window.rs:301
-open | crates/snipdeck-app/src/dropdown_window.rs:381
-parent_observer | crates/snipdeck-app/src/dropdown_window.rs:465
-stop_watching | crates/snipdeck-app/src/dropdown_window.rs:488
-close_token | crates/snipdeck-app/src/dropdown_window.rs:495
-dismiss | crates/snipdeck-app/src/dropdown_window.rs:507
-dismiss_later | crates/snipdeck-app/src/dropdown_window.rs:514
-parent_pressed | crates/snipdeck-app/src/dropdown_window.rs:526
-is_open | crates/snipdeck-app/src/dropdown_window.rs:540
-placed | crates/snipdeck-app/src/dropdown_window.rs:546
-window | crates/snipdeck-app/src/dropdown_window.rs:552
-finish | crates/snipdeck-app/src/dropdown_window.rs:559
-wire | crates/snipdeck-app/src/dropdown_window.rs:570
-client_origin | crates/snipdeck-app/src/dropdown_window.rs:613
+impl std::fmt::Debug for DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:71
+fmt | crates/snipdeck-app/src/dropdown_window.rs:72
+trigger_screen_rect | crates/snipdeck-app/src/dropdown_window.rs:80
+place_dropdown | crates/snipdeck-app/src/dropdown_window.rs:107
+Request | crates/snipdeck-app/src/dropdown_window.rs:136
+Look | crates/snipdeck-app/src/dropdown_window.rs:157
+impl Look | crates/snipdeck-app/src/dropdown_window.rs:169
+of | crates/snipdeck-app/src/dropdown_window.rs:170
+apply | crates/snipdeck-app/src/dropdown_window.rs:197
+press_is_outside | crates/snipdeck-app/src/dropdown_window.rs:221
+moves_the_field | crates/snipdeck-app/src/dropdown_window.rs:227
+set_shared_host | crates/snipdeck-app/src/dropdown_window.rs:249
+serve_regular | crates/snipdeck-app/src/dropdown_window.rs:256
+impl DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:270
+new | crates/snipdeck-app/src/dropdown_window.rs:273
+bind_on_windows | crates/snipdeck-app/src/dropdown_window.rs:285
+bind | crates/snipdeck-app/src/dropdown_window.rs:305
+open | crates/snipdeck-app/src/dropdown_window.rs:385
+parent_observer | crates/snipdeck-app/src/dropdown_window.rs:474
+stop_watching | crates/snipdeck-app/src/dropdown_window.rs:497
+close_token | crates/snipdeck-app/src/dropdown_window.rs:504
+dismiss | crates/snipdeck-app/src/dropdown_window.rs:517
+dismiss_later | crates/snipdeck-app/src/dropdown_window.rs:524
+parent_pressed | crates/snipdeck-app/src/dropdown_window.rs:551
+is_open | crates/snipdeck-app/src/dropdown_window.rs:565
+placed | crates/snipdeck-app/src/dropdown_window.rs:571
+window | crates/snipdeck-app/src/dropdown_window.rs:577
+finish | crates/snipdeck-app/src/dropdown_window.rs:584
+wire | crates/snipdeck-app/src/dropdown_window.rs:600
+client_origin | crates/snipdeck-app/src/dropdown_window.rs:643
 
 ### crates/snipdeck-app/src/duplicate.rs
 
@@ -11669,7 +11669,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/budget.rs` | 7 |
 | `crates/snipdeck-app/tests/colours_window.rs` | 48 |
 | `crates/snipdeck-app/tests/crash_hook.rs` | 1 |
-| `crates/snipdeck-app/tests/dropdown_window.rs` | 16 |
+| `crates/snipdeck-app/tests/dropdown_window.rs` | 18 |
 | `crates/snipdeck-app/tests/editor_controller.rs` | 65 |
 | `crates/snipdeck-app/tests/editor_window.rs` | 42 |
 | `crates/snipdeck-app/tests/everything_free.rs` | 4 |
