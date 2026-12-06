@@ -8,7 +8,7 @@ none of these were re-measured in a running app.
 | 1 | Board name cut in Panel header ("Def…") | Open | dae2fd5f made the name fit more; not re-measured |
 | 2 | Help > Tips shows Ctrl+Alt+V, not the chosen key | Fixed already | tip_texts.slint:19 now says "your Panel shortcut"; no literal chord in the tips |
 | 3 | Paste toast shows raw template text for an untitled template | Fixed already | toast.rs:740 test "an untitled template never shows its raw placeholders"; toast_texts.slint:548 general wording |
-| 4 | Trash "Select an item" vs "1 selected"; unlabelled Restore icon | Open | not checked |
+| 4 | Trash "Select an item" vs "1 selected"; unlabelled Restore icon | Open (partly checked) | Restore has a tooltip and a text button (main_window.slint:2914, 3385, 3488); the "Select an item" vs "1 selected" wording is a state-timing effect, on-screen |
 | 5 | Third pinned item hidden behind "+1 more" | Open | by design (cap), not checked |
 | 6 | Welcome: focus on Next; question below the fold at 225 % | Open | blind2 H10 work covers the radio group only |
 | 7 | Settings "Jump to a section" > Support focuses Typing | Open (code OK) | option 8 = FormSection index 8 (Support), Typing is 6; mapping is right, so any wrong focus is a on-screen scroll/focus effect: left for the Fable round |
@@ -23,7 +23,7 @@ none of these were re-measured in a running app.
 | 16 | Command palette lacks "New tag" | Fixed | palette "New tag…" opens the Manage tags window on its New tag field (same as the sidebar +; the create flow already existed) |
 | 17 | Search highlight marks stray single letters | Open | not checked |
 | 18 | Template help example `{date+1d}` stale | Checked, fixed | `template_help::examples()` renders with the engine; a test pins the result |
-| 19 | Nested placeholder error gives no position | Open | not checked |
+| 19 | Nested placeholder error gives no position | Open (confirmed) | TemplateError has a `span` (template.rs:551) but `TemplateProblem::Parse(kind)` drops it and wording.rs:1005-1030 shows only the message; needs a "line N" string plumbed through and translated: its own change |
 | 20 | "Already saved" text cut mid-word | Open | not checked |
 | 21 | Panel and Main context menus differ | Open | by design in part, not checked |
 | 22 | Delete 0.3 s after a click removed the previous card | Open | seen once in two tries; no repro |
