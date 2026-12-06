@@ -1051,8 +1051,10 @@ fn effect_handler(
             }
         }
         // The binding has already acted: placed the window, or opened the item editor.
-        Effect::HideMainForEyedropper => hide_main_for_eyedropper(&main_ui),
-        Effect::RestoreMainAfterEyedropper => restore_main_after_eyedropper(&main_ui),
+        Effect::HideMainForEyedropper => hide_main_for_eyedropper(&main_ui, &settings_ui, &help_ui),
+        Effect::RestoreMainAfterEyedropper => {
+            restore_main_after_eyedropper(&main_ui, &settings_ui, &help_ui);
+        }
         Effect::HidePanel
         | Effect::ShowSymbols
         | Effect::ShowColours
@@ -1066,29 +1068,43 @@ fn effect_handler(
     }
 }
 
-/// The eyedropper's overlay must not catch the Main window: hide it and remember it was there.
-fn hide_main_for_eyedropper(main_ui: &MainUi) {
+/// The eyedropper's overlay must not catch the Main, Settings or Help windows: hide each one that
+/// is on screen and remember which were (audit 4 M17; **unverified on Windows**).
+fn hide_main_for_eyedropper(main_ui: &MainUi, settings_ui: &SettingsUi, help_ui: &HelpUi) {
     use slint::ComponentHandle;
-    if let Some(w) = main_ui.window()
-        && w.window().is_visible()
-    {
-        MAIN_HIDDEN_FOR_EYEDROPPER.with(|c| c.set(true));
+    let main = main_ui.window().filter(|w| w.window().is_visible());
+    let settings = settings_ui.window().filter(|w| w.window().is_visible());
+    let help = help_ui.window().filter(|w| w.window().is_visible());
+    HIDDEN_FOR_EYEDROPPER.with(|c| c.set([main.is_some(), settings.is_some(), help.is_some()]));
+    if let Some(w) = main {
+        let _ = w.hide();
+    }
+    if let Some(w) = settings {
+        let _ = w.hide();
+    }
+    if let Some(w) = help {
         let _ = w.hide();
     }
 }
 
-/// Brings the Main window back when the eyedropper run ends, if the run hid it.
-fn restore_main_after_eyedropper(main_ui: &MainUi) {
-    if MAIN_HIDDEN_FOR_EYEDROPPER.with(|c| c.replace(false))
-        && let Err(e) = main_ui.open()
-    {
+/// Brings back the windows the eyedropper run hid.
+fn restore_main_after_eyedropper(main_ui: &MainUi, settings_ui: &SettingsUi, help_ui: &HelpUi) {
+    let [main, settings, help] = HIDDEN_FOR_EYEDROPPER.with(|c| c.replace([false; 3]));
+    if main && let Err(e) = main_ui.open() {
         snipdeck_app::warn!("cannot bring the main window back: {e}");
+    }
+    // The same component shows again, so the page and tab the user was on stay.
+    if settings && let Some(Err(e)) = settings_ui.window().map(|w| w.show()) {
+        snipdeck_app::warn!("cannot bring the settings window back: {e}");
+    }
+    if help && let Some(Err(e)) = help_ui.window().map(|w| w.show()) {
+        snipdeck_app::warn!("cannot bring the help window back: {e}");
     }
 }
 
 thread_local! {
-    /// Whether the Main window was on screen when the eyedropper started.
-    static MAIN_HIDDEN_FOR_EYEDROPPER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Which of Main, Settings and Help were on screen when the eyedropper started.
+    static HIDDEN_FOR_EYEDROPPER: std::cell::Cell<[bool; 3]> = const { std::cell::Cell::new([false; 3]) };
 }
 
 fn resize_direction(edge: snipdeck_app::frame::Edge) -> winit::window::ResizeDirection {
