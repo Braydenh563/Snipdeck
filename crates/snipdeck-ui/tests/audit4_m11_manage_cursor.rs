@@ -104,7 +104,6 @@ fn boards_window_shows_the_hosts_toast() {
     let h = Harness::new(BoardManager::new, 560, 480);
     let m = &h.component;
     m.set_boards(ModelRc::new(VecModel::from(vec![BoardEntry::default(); 2])));
-    h.settle();
     let before = h.render_settled();
     m.set_toast_text("Deleted board “Work”".into());
     m.set_toast_undo_label("Undo".into());
