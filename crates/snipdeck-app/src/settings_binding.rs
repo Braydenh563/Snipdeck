@@ -3101,6 +3101,7 @@ impl SettingsUi {
                 let mut slot = slot.borrow_mut();
                 if slot.is_none() {
                     let window = create_window(ui::SettingsPage::new)?;
+                    crate::dropdown_window::serve_regular(&window);
                     crate::native_window::size_before_show(
                         window.window(),
                         (window.get_wanted_width(), window.get_wanted_height()),

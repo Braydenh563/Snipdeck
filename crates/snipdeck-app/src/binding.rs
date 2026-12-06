@@ -372,6 +372,8 @@ struct Core<S, C: Clipboard, K, T> {
     host: Rc<dyn PopupHost>,
     /// The suggestion hint at the caret (made on first use).
     hint: crate::suggest_hint::SuggestHint,
+    /// Drop-down lists in their own window (Windows only; the in-window list elsewhere).
+    dropdown: Rc<crate::dropdown_window::DetachedDropdown>,
     /// The number of the hint that is up, 0 for none.
     hints: HintIds,
     on_effect: Box<dyn Fn(&Effect)>,
@@ -425,6 +427,7 @@ where
                 controller: Rc::clone(controller),
                 window: window.as_weak(),
                 hint: crate::suggest_hint::SuggestHint::new(Rc::clone(&host)),
+                dropdown: crate::dropdown_window::DetachedDropdown::new(Rc::clone(&host)),
                 hints: HintIds::default(),
                 host,
                 on_effect,
@@ -640,6 +643,8 @@ where
                 }
                 Effect::HideColours => window.invoke_close_colours(),
                 Effect::HidePanel => {
+                    // A list open over the Panel goes with it.
+                    self.dropdown.dismiss();
                     // Back to the Target first, while the Panel still holds the foreground:
                     // hiding it first would leave the choice of the next window to Windows.
                     self.host.release();
@@ -673,12 +678,14 @@ where
                 Effect::MoveWindow(x, y) => {
                     let position = slint::PhysicalPosition::new(*x, *y);
                     if window.window().position() != position {
+                        self.dropdown.dismiss();
                         window.window().set_position(position);
                         // Drawn whole after every move: no see-through gaps while it travels.
                         repaint_whole(&window);
                     }
                 }
                 Effect::PlaceWindow(frame) => {
+                    self.dropdown.dismiss();
                     place(&window, *frame);
                     if window.get_dock_collapsed() {
                         // The window's minimum size is lifted by the redraw that follows, so
@@ -1047,6 +1054,14 @@ where
         let core = Core::new(this, window, host, Box::new(on_effect));
         core.act(|ctl| ctl.set_group_name(&window.invoke_group_default_name()));
         core.wire_colours(window);
+        // The Colours lists open in a window of their own on Windows, where the host can place
+        // them past the Panel's edge; elsewhere (and in the goldens) the fields keep their
+        // in-window list. The search box's keyboard goes back to it when a list closes.
+        core.dropdown.bind_on_windows(
+            window,
+            crate::dropdown_window::Restore::Target,
+            ui::PanelWindow::get_search_focused,
+        );
         core.sync();
         {
             // Where the other windows open over the Panel, while it is shown.
