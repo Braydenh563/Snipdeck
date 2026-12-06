@@ -2062,7 +2062,7 @@ msgstr ""
 msgid "From another library"
 msgstr ""
 
-#: ui/components/form.slint:780
+#: ui/components/form.slint:810
 msgid "From {} to {}"
 msgstr ""
 
@@ -2266,7 +2266,7 @@ msgstr ""
 msgid "High contrast (from Windows)"
 msgstr ""
 
-#: ui/components/form.slint:756 ui/components/form.slint:857
+#: ui/components/form.slint:786 ui/components/form.slint:887
 msgid "Highest: {}"
 msgstr ""
 
@@ -2762,7 +2762,7 @@ msgstr ""
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
 msgstr ""
 
-#: ui/components/form.slint:758
+#: ui/components/form.slint:788
 msgid "Lowest: {}"
 msgstr ""
 

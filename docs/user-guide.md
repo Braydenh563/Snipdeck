@@ -1,10 +1,17 @@
 # User guide
 
-How to use Snipdeck 1.0 on Windows. To install it, see the [README](../README.md#install-and-first-run). If
+How to use Snipdeck 1.0 on Windows. To install it, see the [README](../README.md#install). If
 something goes wrong, see [`troubleshooting.md`](troubleshooting.md).
 
-Windows behaviour (paste, hotkeys, the tray icon) has not been tested by the maintainer on a real PC yet.
-This guide says what the app is built to do.
+Windows behaviour (paste, hotkeys, the tray icon) was built on Linux and checked on a real Windows PC only in
+part. This guide says what the app is built to do; [Known limits](#known-limits) lists what is not covered.
+
+**Contents.** [The idea](#the-idea-in-one-minute) · [Add a snippet](#add-a-snippet) ·
+[Paste an item](#paste-an-item) (Panel, Picker) · [Organise](#organise) (Main window, boards, lists) ·
+[Recent](#recent) · [Symbols](#symbols) · [Settings](#settings) (including the dock) ·
+[Master password](#master-password) · [Import and export](#import-and-export) ·
+[Accessibility](#accessibility) · [Keyboard reference](#keyboard-reference) · [Colours](#colours) ·
+[Known limits](#known-limits)
 
 ## The idea in one minute
 
@@ -374,7 +381,7 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   Français, Português (Brasil), 日本語 and 简体中文, and takes effect the next time Snipdeck starts.
   **Accent colour** is Blue (the default), Teal, Green, Amber, Rose, Violet or Windows accent, which follows your
   Windows colour and is adjusted so text stays readable. **Text size** is Windows (the default, it follows
-  Settings > Accessibility > Text size in Windows) or a fixed 100, 125, 150 or 175 %. **Reduce motion** turns off
+  Settings > Accessibility > Text size in Windows) or a fixed 100, 125, 150, 175, 200 or 225 %. **Reduce motion** turns off
   sliding and fading. It is also off when Windows has **Animation effects** off. **Panel width** is 284 to 480
   pixels. You can also drag the Panel's edges.
 - **Panel layout.** **Layout** is List, Cards (two per row) or Compact. **Search field** is Appears when you type
@@ -740,3 +747,38 @@ by side. Snipdeck run as administrator cannot be reached from a normal one: clos
 editor's draft, a pending setting, the clipboard clear for a sensitive item) in the second or so Windows allows.
 This needs the tray icon's window, so it applies while Snipdeck is running with the tray.
 
+## Accessibility
+
+- **Keyboard.** Everything has a key. Tab and Shift+Tab move between controls, the arrow keys move in a list,
+  `Enter` pastes or opens, `Esc` closes, and `Ctrl+K` lists every action. `Ctrl+/` shows all shortcuts
+  (see the [Keyboard reference](#keyboard-reference)).
+- **Text size.** Settings > Appearance > **Text size** follows Windows or fixes 100 to 225 %. Dialogs, buttons and rows
+  grow with it.
+- **Reduce motion** in Settings turns off sliding and fading, and so does Windows with **Animation effects** off.
+- **Colour.** Theme is Windows, Light or Dark and the accent colour keeps text readable. Colour labels also
+  appear as a bar and are named by screen readers, so colour is never the only cue. The Windows high contrast
+  setting is followed; this has been checked only in part on a real PC.
+- **Screen readers.** Lists, rows, buttons and fields have names, toasts announce their messages and warnings
+  are announced as warnings. Narrator and other screen readers on Windows are unverified: see
+  [Known limits](#known-limits) for what is missing.
+
+## Known limits
+
+- **Menus are clipped at the window edge.** A menu cannot draw outside its window (Slint 1.18.1). Near the edge of
+  the Panel or a dialog it can be cut off: move the window away from the edge or scroll the menu.
+- **Dropdowns open past the window edge, on Windows only.** A dropdown near the bottom or right of a window may
+  extend beyond it.
+- **A screen reader lands on the list, not on its current row.** The reader's focus stays on the list, which reads the current row's title as its value; the row itself
+  does not get reader focus, so its other details are not read (Slint 1.18.1 cannot hand focus to a row of a long list).
+- **No dialog role, and tooltips.** Editors, managers and the welcome tour are announced as windows, not dialogs.
+  A tooltip is announced only when its help popup was opened by click or key.
+- **Windows 10 is untested**, and on Windows 11 only parts were run: paste into other programs, hotkeys, the tray, IME
+  input, DPI scaling, high contrast and Windows Hello may behave differently on your PC. Report what you see.
+- **Not code-signed.** SmartScreen asks you to confirm Setup (More info, then Run anyway).
+- **Locking the PC drops an unsaved Sensitive draft.** Win+L and sleep close a Sensitive editor without keeping
+  any plain text anywhere.
+- **No recovery without your key.** If Windows loses the key for your Sensitive items, or you forget the master
+  password, they cannot be read. Titles, tags and search text are not encrypted.
+- **Files added in an editor and then abandoned** use disk space until the next restart.
+- **A large import** pauses the window briefly while it is written.
+- **Store build:** uninstalling it removes its library. Export first, and save the file outside the Snipdeck folder.
