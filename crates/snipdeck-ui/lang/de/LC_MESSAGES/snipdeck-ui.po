@@ -4413,6 +4413,9 @@ msgstr "Das sieht nach einem Passwort oder Schlüssel aus und wurde deshalb nich
 msgid "This screen could not be captured"
 msgstr "Dieser Bildschirm konnte nicht erfasst werden"
 
+msgid "This template can’t be read (line {}): {}."
+msgstr "Diese Vorlage kann nicht gelesen werden (Zeile {}): {}."
+
 msgid "This template can’t be read. Open it to fix it."
 msgstr "Diese Vorlage kann nicht gelesen werden. Öffne sie, um sie zu reparieren."
 

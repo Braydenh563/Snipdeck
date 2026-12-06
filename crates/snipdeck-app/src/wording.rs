@@ -1010,7 +1010,7 @@ where
     let t = TemplateTexts::get(window);
     let kind = match problem {
         TemplateProblem::Sensitive => return t.invoke_sensitive().into(),
-        TemplateProblem::Parse(kind) => kind,
+        TemplateProblem::Parse(kind) | TemplateProblem::ParseAt(kind, _) => kind,
     };
     let text = match kind {
         K::UnmatchedClose => t.invoke_unmatched_close(code("}"), code("}}")),
@@ -1164,6 +1164,11 @@ where
         EditorProblem::TriggerHidden { title } => t.invoke_trigger_hidden(title.as_str().into()),
         EditorProblem::LinkNeedsScheme => t.invoke_link_needs_scheme(),
         EditorProblem::LinkHasSpace => t.invoke_link_has_space(),
+        EditorProblem::Template(TemplateProblem::ParseAt(kind, line)) => t
+            .invoke_template_unreadable_at(
+                int(*line),
+                template_problem_text(window, &TemplateProblem::Parse(kind.clone())).into(),
+            ),
         EditorProblem::Template(why) => {
             t.invoke_template_unreadable(template_problem_text(window, why).into())
         }

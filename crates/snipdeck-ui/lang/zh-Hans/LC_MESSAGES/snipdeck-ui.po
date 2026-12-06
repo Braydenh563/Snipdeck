@@ -4394,6 +4394,9 @@ msgstr "这看起来像密码或密钥，所以没有保存。请检查后再保
 msgid "This screen could not be captured"
 msgstr "无法捕获此屏幕"
 
+msgid "This template can’t be read (line {}): {}."
+msgstr "无法读取此模板（第 {} 行）：{}。"
+
 msgid "This template can’t be read. Open it to fix it."
 msgstr "无法读取此模板。请打开它进行修复。"
 

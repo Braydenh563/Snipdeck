@@ -4394,6 +4394,9 @@ msgstr "パスワードまたはキーのようなので保存しませんでし
 msgid "This screen could not be captured"
 msgstr "この画面はキャプチャできませんでした"
 
+msgid "This template can’t be read (line {}): {}."
+msgstr "このテンプレートを読めません（{}行目）：{}。"
+
 msgid "This template can’t be read. Open it to fix it."
 msgstr "このテンプレートを読み込めません。開いて修正してください。"
 

@@ -1,6 +1,5 @@
 # blind3-lows-2
-Done: #2, #3 already fixed (evidence in .claude/audit/blind3-lows.md); #7 mapping verified, focus effect on-screen only.
-Next (code-checkable): #4, #9, #10, #11, #12, #17, #19.
+Done: #2, #3 already fixed; #10 fixed (tooltip indent); #19 fixed (line number, 6 locales); #7 mapping verified; #4 Restore labelled.
+Open, design needed: #9, #11, #12, #17 (see audit notes).
 Skipped, on-screen only (Fable round): #1, #5, #6, #8, #13, #20, #21, #22.
-Checked: #4 partly (Restore labelled), #19 confirmed real (span dropped in TemplateProblem; plumb line number + translate).
-Not yet looked at: #9, #10, #11, #12, #17.
+Next: independent Opus review, fill PR #125 Review.

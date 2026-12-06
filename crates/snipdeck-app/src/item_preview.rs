@@ -121,7 +121,9 @@ pub fn card_of(
             Err(_) if sensitive => {
                 card.problem = Some(EditorProblem::Template(TemplateProblem::Sensitive));
             }
-            Err(e) => card.problem = Some(EditorProblem::Template(TemplateProblem::Parse(e.kind))),
+            Err(e) => {
+                card.problem = Some(EditorProblem::Template(TemplateProblem::located(text, e)))
+            }
         },
         _ => {}
     }
