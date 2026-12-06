@@ -1341,6 +1341,7 @@ fn open_library(args: &Args) -> Result<Library, String> {
         Timestamp::now(),
     )
     .map_err(|e| format!("{}: {e}", folder.display()))?;
+    let risk_toast = snipdeck_app::paths::data_folder_risk_toast(&folder);
     Ok((
         store,
         settings,
@@ -1351,6 +1352,7 @@ fn open_library(args: &Args) -> Result<Library, String> {
             .toast()
             .into_iter()
             .chain(set_aside_toast)
+            .chain(risk_toast)
             .collect(),
     ))
 }

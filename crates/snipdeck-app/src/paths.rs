@@ -237,9 +237,43 @@ pub fn open_library_folder(
     Ok((store, toast))
 }
 
+/// The start-up warning for a data folder on a network drive or in a synced folder, `None` for a
+/// plain local one. Judged from the path alone, as Help's check is.
+#[must_use]
+pub fn data_folder_risk_toast(folder: &std::path::Path) -> Option<crate::toast::Toast> {
+    use snipdeck_portable::FolderRisk;
+    let service = match snipdeck_portable::folder_risks(folder).first()? {
+        FolderRisk::Network => String::new(),
+        FolderRisk::Synced(name) => (*name).to_owned(),
+    };
+    Some(crate::toast::Toast {
+        kind: crate::toast::ToastKind::Danger,
+        message: crate::toast::ToastMessage::DataFolderAtRisk { service },
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_data_folder_on_a_share_or_in_a_synced_folder_is_warned_about_at_start() {
+        use crate::toast::ToastMessage::DataFolderAtRisk;
+        let said = |p: &str| data_folder_risk_toast(std::path::Path::new(p)).map(|t| t.message);
+        assert_eq!(said("C:/Users/me/AppData/Roaming/Snipdeck"), None);
+        assert_eq!(
+            said("//nas/share/snipdeck"),
+            Some(DataFolderAtRisk {
+                service: String::new()
+            })
+        );
+        assert_eq!(
+            said("D:/DropBox/snip"),
+            Some(DataFolderAtRisk {
+                service: "Dropbox".to_owned()
+            })
+        );
+    }
 
     #[test]
     fn a_portable_marker_beside_the_program_selects_its_data_folder() {

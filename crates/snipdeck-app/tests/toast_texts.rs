@@ -176,10 +176,12 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::ListRestoredItems { .. } => 145,
         ToastMessage::SavedFromClipboard { .. } => 146,
         ToastMessage::BoardCleared { .. } => 147,
+        ToastMessage::DataFolderAtRisk { .. } => 148,
+        ToastMessage::SettingsReset => 149,
     }
 }
 
-const VARIANTS: usize = 148;
+const VARIANTS: usize = 150;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -320,6 +322,10 @@ fn samples() -> Vec<ToastMessage> {
         M::AutostartPolicy,
         M::ArchiveBusy,
         M::StoreDataReminder,
+        M::DataFolderAtRisk { service: s("") },
+        M::DataFolderAtRisk {
+            service: s("OneDrive"),
+        },
         M::CannotOpenLog,
         M::KeyUnavailable,
         M::ItemGone,
@@ -379,6 +385,7 @@ fn samples() -> Vec<ToastMessage> {
         M::ListAdded,
         M::ListSaved,
         M::BoardSaved,
+        M::SettingsReset,
         M::RecentDeleted,
         M::RecentCleared,
         M::PickerRecentsCleared,
@@ -728,6 +735,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
             "Switch this list to Manual order?"
         );
         assert_eq!(said(ToastMessage::BoardSaved), "Board saved");
+        assert_eq!(said(ToastMessage::SettingsReset), "Settings reset");
         assert_eq!(said(ToastMessage::RecentDeleted), "Removed from Recent");
         assert_eq!(said(ToastMessage::RecentCleared), "Recent cleared");
         assert_eq!(

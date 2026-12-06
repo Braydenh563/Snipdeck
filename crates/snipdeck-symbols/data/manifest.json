@@ -32,7 +32,7 @@
   "icons": 1512,
   "characters": 3817,
   "tone_bases": 332,
-  "i18n_terms": 71,
+  "i18n_terms": 81,
   "emoji_groups": {
    "Smileys & Emotion": 172,
    "People & Body": 390,
@@ -472,10 +472,6 @@
    "bytes": 39462,
    "sha256": "c31cebdebfac055dfa59197bbf6245365db3140c672e2335b836425e3db4ae9c"
   },
-  "emoji72.bin": {
-   "bytes": 2153822,
-   "sha256": "6bd0e6062025b30d9d140db13d92d012274eb154b51b58baa8a2af2e4e5071e2"
-  },
   "icons.bin.z": {
    "bytes": 213342,
    "sha256": "4cb07c49843a0c9a8e68150d5c0b4a01e5d407f63e7ecd2f45956c61e2484242"
@@ -485,32 +481,36 @@
    "sha256": "3fea4b7bd085afb1b147a7b8106ae8d52442c0d3166d800c4dfc15dada977e50"
   },
   "names-de.tsv.z": {
-   "bytes": 48688,
-   "sha256": "fad9774761ca1d420f3031a628c79f64fb42c05a285e5626fdd73d9683395a46"
+   "bytes": 48806,
+   "sha256": "67f6691875ea6b9947ad857241b0c5e589bdb0297f9dcdd496aceeaca6f19041"
   },
   "names-es.tsv.z": {
-   "bytes": 39593,
-   "sha256": "a67060e94028d613508c4ca30a834a9352b9f562cc11725e615b0b35314cca82"
+   "bytes": 39721,
+   "sha256": "9e2f77a2f84469cf2964dd5528bb7b5861173323b38f0bf40a6b61f8eba0cbeb"
   },
   "names-fr.tsv.z": {
-   "bytes": 49102,
-   "sha256": "323638df3ca5f3373926da2333572cfa704902d52cf06af0f9771f9a4e1b5835"
+   "bytes": 49215,
+   "sha256": "196bdef33bdc59afc2273f3a1df3b2fded3e7debd3bfcb60d6cc34e1d2bb920c"
   },
   "names-ja.tsv.z": {
-   "bytes": 70758,
-   "sha256": "825c1a2f8678791385b5f8bfe7122fe7bc5c19245db5ec3d5e5bbfbccb4bd23f"
+   "bytes": 70955,
+   "sha256": "c055540236bab68b3dd82e641e00ce348d7680b0c3741348b8275aa97b9a36bb"
   },
   "names-pt.tsv.z": {
-   "bytes": 49585,
-   "sha256": "fdda4432e2d2d8f0f315570b96907e2fae8679079d91b125e7d73b06d44889f0"
+   "bytes": 49701,
+   "sha256": "6145afae526b3473aea7fb25533fffccf313ca5b783fead820ac00dc28cde2e5"
   },
   "names-zh.tsv.z": {
-   "bytes": 84122,
-   "sha256": "0215d09800b2de112c69a1a01e047748e844c4f3b3d9ce58a80071a5545a0308"
+   "bytes": 84300,
+   "sha256": "9bb7239c4c1a5a3d5e08703cdc44065ee18f318862fa9f57f4639e00eb180423"
   },
   "tones.tsv.z": {
    "bytes": 5926,
    "sha256": "aac418854a074bf2a468e37614639f7c7852427210a393beae611cf01da879eb"
+  },
+  "emoji72.bin": {
+   "bytes": 2153822,
+   "sha256": "6bd0e6062025b30d9d140db13d92d012274eb154b51b58baa8a2af2e4e5071e2"
   }
  }
 }

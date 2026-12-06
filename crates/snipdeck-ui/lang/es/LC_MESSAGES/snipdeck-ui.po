@@ -3704,6 +3704,9 @@ msgstr "Establecer contraseña…"
 msgid "Settings"
 msgstr "Configuración"
 
+msgid "Settings reset"
+msgstr "Configuración restablecida"
+
 msgid "Settings…"
 msgstr "Configuración…"
 
@@ -4913,6 +4916,12 @@ msgstr "Se puede escribir, con espacio de sobra."
 
 msgid "Yes"
 msgstr "Sí"
+
+msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "La carpeta de datos de Snipdeck está dentro de una carpeta que sincroniza {}. Un cliente de sincronización puede copiar la biblioteca a medias o abrirla en dos equipos a la vez, lo que puede dañarla. Mantén la biblioteca en un disco local y guarda ahí las copias de seguridad."
+
+msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "La carpeta de datos de Snipdeck está en una unidad de red. Un recurso compartido puede copiar la biblioteca a medias o abrirla en dos equipos a la vez, lo que puede dañarla. Mantén la biblioteca en un disco local y guarda ahí las copias de seguridad."
 
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "Tu PIN, rostro o huella de Windows Hello ha cambiado. Desbloquea una vez con tu contraseña para volver a configurar Windows Hello."

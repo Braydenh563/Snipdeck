@@ -108,7 +108,11 @@ pub const PASTE_TICK: Duration = snipdeck_platform::pipeline::POLL_INTERVAL;
 /// paste is over in well under this (the Target asks, then [`SETTLE`](snipdeck_platform::pipeline::SETTLE)),
 /// and a Target that never asks would otherwise hold the UI thread for the whole
 /// [`RENDER_WAIT_CAP`](snipdeck_platform::pipeline::RENDER_WAIT_CAP).
-pub const NEXT_USE_WAIT: Duration = Duration::from_millis(200);
+///
+/// It is the settle time plus slack (audit 4 M10 raised the settle time to 250 ms; a wait shorter
+/// than it turned away a second use that followed a paste at once).
+pub const NEXT_USE_WAIT: Duration =
+    snipdeck_platform::pipeline::SETTLE.saturating_add(Duration::from_millis(150));
 /// A foreground change this soon after the Panel was shown does not hide it: showing the Panel
 /// (a hotkey, the tray) can itself move the foreground around while Windows settles.
 pub const BLUR_GRACE: Duration = Duration::from_millis(400);
@@ -267,6 +271,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// The search index shared by the Panel and the Picker, rebuilt only after a write.
     index_cache: crate::index_cache::IndexCache,
     settings: Settings,
+    /// The section and the settings a Reset replaced, for the toast's Undo (audit 4 M7).
+    settings_reset_undo: Option<(i32, Settings)>,
     visible: bool,
     /// When the Panel was last shown (or created): the start of [`BLUR_GRACE`].
     shown_at: Timestamp,
@@ -621,6 +627,7 @@ where
             model,
             index_cache,
             settings,
+            settings_reset_undo: None,
             visible: true,
             shown_at,
             on_top: pinned,

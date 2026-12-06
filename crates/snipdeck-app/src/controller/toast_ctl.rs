@@ -65,6 +65,7 @@ where
         }
         self.toast_seq += 1;
         self.undo = None;
+        self.settings_reset_undo = None;
         self.pending_toast = None;
         if !matches!(toast.message, ToastMessage::ItemPlaced { .. })
             && self.toast_history.back() != Some(&toast)
@@ -187,6 +188,7 @@ where
     pub(crate) fn clear_toast(&mut self) {
         self.toast = None;
         self.undo = None;
+        self.settings_reset_undo = None;
         // A message that waited behind a guarded error comes before the queued ones.
         if let Some(next) = self.pending_toast.take() {
             self.show_toast_now(next);
@@ -240,6 +242,16 @@ where
             self.toast.as_ref().map(|t| t.toast.message.clone())
         {
             self.set_list_sort(list, snipdeck_core::Sort::MANUAL);
+            return;
+        }
+        if self
+            .toast
+            .as_ref()
+            .is_some_and(|t| t.toast.message == ToastMessage::SettingsReset)
+        {
+            // The Settings window also re-applies what needs the host; any other window just
+            // restores the stored settings, which Settings reads when it opens.
+            self.undo_settings_reset();
             return;
         }
         self.main_undo();
@@ -305,7 +317,10 @@ where
                 active.phase = ToastPhase::Hold;
                 let chars = active.chars;
                 if self.undo.as_ref().is_some_and(|u| u.seq == seq)
-                    || matches!(active.toast.message, ToastMessage::SwitchToManual { .. })
+                    || matches!(
+                        active.toast.message,
+                        ToastMessage::SwitchToManual { .. } | ToastMessage::SettingsReset
+                    )
                 {
                     Some(hold_for(TOAST_UNDO_HOLD, chars))
                 } else if active.toast.kind == ToastKind::Danger {
