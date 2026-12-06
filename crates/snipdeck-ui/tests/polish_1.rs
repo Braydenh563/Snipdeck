@@ -8,6 +8,8 @@
     clippy::panic,
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
+    clippy::many_single_char_names,
     reason = "test code: a failure is a failed test; pixel sizes are tiny"
 )]
 
@@ -175,7 +177,7 @@ fn three_pins_show_three_chips_when_they_fit() {
         assert_eq!(pair[0].1, pair[1].1, "one row: {boxes:?}");
     }
     assert!(boxes[2].0 + boxes[2].2 <= 320 - 4, "{boxes:?}");
-    assert!(boxes.iter().all(|b| b.2 >= 60), "readable chips: {boxes:?}");
+    assert!(boxes.iter().all(|b| b.2 >= 88), "readable chips: {boxes:?}");
 
     // Four pins: two chips and "+2 more", as before.
     h.component
@@ -183,7 +185,6 @@ fn three_pins_show_three_chips_when_they_fit() {
     let _ = settle(&h);
     assert_eq!(chip_titles(&h), ["Pinned 01", "Pinned 02"]);
     assert_eq!(more_buttons(&h), ["+2 more"]);
-
 }
 
 /// L2 at 225 % text in the same 320 px: three chips would keep three letters each, so the menu stays.

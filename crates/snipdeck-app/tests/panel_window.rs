@@ -2292,7 +2292,10 @@ fn a_caret_move_in_styles_builds_no_new_rows() {
         type_text(r.window(), "hello");
         slint::platform::update_timers_and_animations();
         assert_eq!(r.ui.get_symbol_query(), "hello");
-        assert!(r.ui.get_symbol_rows().row_count() > 0, "the styles are listed");
+        assert!(
+            r.ui.get_symbol_rows().row_count() > 0,
+            "the styles are listed"
+        );
         let rows = r.ui.get_symbol_rows();
         r.ui.invoke_symbol_selection_changed(2, 2);
         assert!(rows == r.ui.get_symbol_rows(), "the same row model");
@@ -2300,7 +2303,10 @@ fn a_caret_move_in_styles_builds_no_new_rows() {
         assert!(rows != r.ui.get_symbol_rows(), "rows of the selected part");
         let part = r.ui.get_symbol_rows();
         r.ui.invoke_symbol_selection_changed(5, 5);
-        assert!(part != r.ui.get_symbol_rows(), "back to rows of the whole text");
+        assert!(
+            part != r.ui.get_symbol_rows(),
+            "back to rows of the whole text"
+        );
     });
 }
 

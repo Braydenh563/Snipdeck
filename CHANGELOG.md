@@ -253,6 +253,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **Drop-down lists** (Windows): Tab or Shift+Tab with a list open closes it and moves to the next or previous control,
   like the in-window list does. Esc closes it and the focus stays on the field. Unverified on Windows.
 - The library syncs every commit to disk, so a power cut cannot roll back an edit or a Trash purge.
+- Polish pass 1 (Panel): three pinned items show as three chips when each keeps a readable width ("+1 more" hid one and took its room); the board name stays whole before the "New" button keeps its label; with Windows high contrast on, the keyboard row among marked rows shows its focus ring; moving the caret in the Styles field no longer rebuilds the style rows; the Styles clear button says "Clear text" and the Settings one "Clear search".
 
 ### Security
 - No network access. The Support Snipdeck link only opens your browser when you press it.
