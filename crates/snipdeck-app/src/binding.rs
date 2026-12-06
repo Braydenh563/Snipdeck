@@ -3009,7 +3009,10 @@ mod tests {
             row_tip(ItemKind::Text, false, "Snippet", code),
             "Snippet\n    if x {\n        y();\n    }"
         );
-        assert_eq!(row_tip(ItemKind::Text, false, "", "\n\n  a\nb\n\n"), "  a\nb");
+        assert_eq!(
+            row_tip(ItemKind::Text, false, "", "\n\n  a\nb\n\n"),
+            "  a\nb"
+        );
     }
 
     #[test]
