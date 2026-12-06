@@ -770,6 +770,7 @@ where
     }
 
     /// The Manage boards window, made on first use (`None` if the windowing system cannot).
+    #[allow(clippy::too_many_lines, reason = "one flat list of window callbacks")]
     fn board_manager_window(self: &Rc<Self>) -> Option<ui::BoardManager> {
         if let Some(w) = self.board_manager.borrow().as_ref() {
             return Some(w.clone_strong());
@@ -846,10 +847,10 @@ where
         let core = Rc::clone(self);
         w.on_toast_undo(move || {
             core.board_manager_acted.set(true);
-            core.act(|ctl| ctl.toast_action());
+            core.act(super::controller::Controller::toast_action);
         });
         let core = Rc::clone(self);
-        w.on_toast_dismissed(move || core.act(|ctl| ctl.toast_dismiss()));
+        w.on_toast_dismissed(move || core.act(super::controller::Controller::toast_dismiss));
         let core = Rc::clone(self);
         w.on_toast_hover_changed(move |on| core.controller.borrow_mut().toast_hover(on));
         let help = Rc::clone(self);
