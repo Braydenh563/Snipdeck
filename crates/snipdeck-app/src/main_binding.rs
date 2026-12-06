@@ -1089,14 +1089,19 @@ where
         {
             let core = Rc::clone(&core);
             let timer = Rc::new(slint::Timer::default());
+            let weak = window.as_weak();
             window.on_query_changed(move |q| {
                 crate::trace!("callback main on_query_changed ({q})");
                 crate::native_window::note_opener(crate::native_window::Surface::Main);
                 let query = q.to_string();
                 if is_slow_query(&query) {
                     let core = Rc::clone(&core);
+                    let weak = weak.clone();
                     timer.start(slint::TimerMode::SingleShot, QUERY_DEBOUNCE, move || {
-                        core.act(|ctl| ctl.main_set_query(&query));
+                        // The field moved on (a section switch or a close cleared it): the query is stale.
+                        if weak.upgrade().is_some_and(|w| w.get_query() == query) {
+                            core.act(|ctl| ctl.main_set_query(&query));
+                        }
                     });
                 } else {
                     timer.stop();
