@@ -938,7 +938,9 @@ export component ItemCard inherits Rectangle {
             height: parent.height + (!root.tile ? 0px : 8px);
             // High contrast: the cursor row is outlined as well; the 2 px bar on its edge is the only other mark.
             border-width: root.focused || (root.cursor && !root.selected && Theme.hc-border != transparent) ? 2px : 0px;
-            border-color: Theme.focus-ring;
+            // High contrast: a selected row is filled with the highlight, which is also the ring's colour, so the ring
+            // takes the highlight text colour there (as the sidebar's does; blind test 3, M14). A tile's ring is outside the fill.
+            border-color: root.selected && !root.tile && Theme.hc-border != transparent ? Theme.text-on-selected : Theme.focus-ring;
             border-radius: root.compact ? Radius.md : !root.tile ? Radius.lg : Radius.lg + 2px;
             background: transparent;
         }

@@ -65,3 +65,28 @@ fn a_view_with_nothing_changed_builds_no_rows() {
     }
     assert_eq!(w.ctl.model.rows_built(), built, "redraws reuse the rows");
 }
+
+/// Audit 4 M19/M20/M25: one Main sync of a big library builds the rows once, not once per consumer.
+#[test]
+fn a_main_sync_of_a_big_library_builds_the_rows_once() {
+    let mut w = world();
+    let list = w.links_list;
+    for n in 0..5_000 {
+        add(
+            &mut w.ctl.store,
+            list,
+            ItemKind::Text,
+            &format!("item {n}"),
+            &format!("body of item {n} with some words to search"),
+        );
+    }
+    w.ctl.main_open(crate::main_window::Section::All);
+    let _ = w.ctl.main_screen();
+    let built = w.ctl.main.rows_built();
+    let _ = w.ctl.main_screen();
+    assert_eq!(
+        w.ctl.main.rows_built(),
+        built + 1,
+        "one sync builds the rows once"
+    );
+}

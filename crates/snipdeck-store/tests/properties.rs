@@ -481,6 +481,7 @@ fn expected_trash(m: &Model) -> Vec<TrashEntry> {
                 target: Trashable::Board(b.id),
                 label: label("B"),
                 preview: String::new(),
+                kind: None,
                 deleted_at: at(t),
             });
         }
@@ -490,6 +491,7 @@ fn expected_trash(m: &Model) -> Vec<TrashEntry> {
                     target: Trashable::List(l.id),
                     label: label("L"),
                     preview: String::new(),
+                    kind: None,
                     deleted_at: at(t),
                 });
             }
@@ -502,6 +504,7 @@ fn expected_trash(m: &Model) -> Vec<TrashEntry> {
                             &format!("b{}b common words", i.n),
                             i.spec.sensitive,
                         ),
+                        kind: Some(ItemKind::Text),
                         deleted_at: at(t),
                     });
                 }

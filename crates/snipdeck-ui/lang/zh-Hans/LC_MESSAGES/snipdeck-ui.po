@@ -640,6 +640,9 @@ msgstr "清除搜索"
 msgid "Clear selection"
 msgstr "清除选择"
 
+msgid "Clear text"
+msgstr "清除文字"
+
 msgid "Clear the clipboard after copying a sensitive item"
 msgstr "复制敏感片段后清除剪贴板"
 
@@ -651,9 +654,6 @@ msgstr "尽快清除剪贴板"
 
 msgid "Clear the colour filter to group items"
 msgstr "清除颜色筛选后才能为片段分组"
-
-msgid "Clear the search"
-msgstr "清除搜索"
 
 msgid "Clear the search, then close"
 msgstr "先清除搜索，然后关闭"

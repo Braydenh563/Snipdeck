@@ -408,6 +408,8 @@ pub struct EditorView {
 #[derive(Debug)]
 pub struct MainModel {
     stale: bool,
+    /// How many times [`MainModel::rows`] built the rows (for tests).
+    rows_built: std::cell::Cell<usize>,
     board_menu: bool,
     /// The board to open first (set by the controller from the settings).
     start_board: Option<BoardId>,
@@ -597,6 +599,7 @@ impl MainModel {
         Self {
             cache,
             stale: true,
+            rows_built: std::cell::Cell::new(0),
             board_menu: false,
             start_board: None,
             boards: Vec::new(),
@@ -1437,9 +1440,16 @@ impl MainModel {
             .collect()
     }
 
+    /// How many times [`MainModel::rows`] built the rows (for tests).
+    #[must_use]
+    pub fn rows_built(&self) -> usize {
+        self.rows_built.get()
+    }
+
     /// The rows of the open section (or of the search).
     #[must_use]
     pub fn rows(&self) -> Vec<Row> {
+        self.rows_built.set(self.rows_built.get() + 1);
         let mixed = self.searching() || !matches!(self.section, Section::List(_));
         let hit_tags: HashMap<ItemId, &str> = self
             .hits
@@ -1513,7 +1523,7 @@ impl MainModel {
                     };
                     Row {
                         key,
-                        kind: ItemKind::Text,
+                        kind: entry.kind.unwrap_or(ItemKind::Text),
                         sensitive: false,
                         title: entry.label.clone(),
                         preview,
@@ -2253,6 +2263,25 @@ mod tests {
         assert!(matches!(code_row.key, Key::List(_)));
         // The sidebar no longer offers the trashed list.
         assert_eq!(model.side_lists().len(), 2);
+    }
+
+    #[test]
+    fn a_trashed_code_item_keeps_its_kind_in_the_trash() {
+        // Blind-4 L8: the Trash read every item as Text.
+        let (mut store, mut model) = loaded();
+        let code = store
+            .all_items()
+            .expect("items")
+            .into_iter()
+            .find(|i| i.title == "Retry helper")
+            .expect("item");
+        store.trash(Trashable::Item(code.id), now()).expect("trash");
+        model.reload(&store).expect("reload");
+        model.open(Section::Trash);
+        let row = &model.rows()[0];
+        assert_eq!(row.title, "Retry helper");
+        assert_eq!(row.kind, code.kind);
+        assert_ne!(row.kind, ItemKind::Text);
     }
 
     #[test]

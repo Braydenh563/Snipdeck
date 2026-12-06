@@ -640,6 +640,9 @@ msgstr "検索をクリア"
 msgid "Clear selection"
 msgstr "選択を解除"
 
+msgid "Clear text"
+msgstr "テキストをクリア"
+
 msgid "Clear the clipboard after copying a sensitive item"
 msgstr "機密スニペットをコピーした後、クリップボードを消去"
 
@@ -651,9 +654,6 @@ msgstr "クリップボードを消去するまでの時間を短くする"
 
 msgid "Clear the colour filter to group items"
 msgstr "スニペットをグループ化するには色フィルターを解除してください"
-
-msgid "Clear the search"
-msgstr "検索をクリア"
 
 msgid "Clear the search, then close"
 msgstr "検索をクリアしてから閉じる"

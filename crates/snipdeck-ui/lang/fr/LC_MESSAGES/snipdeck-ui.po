@@ -643,6 +643,9 @@ msgstr "Effacer la recherche"
 msgid "Clear selection"
 msgstr "Effacer la sélection"
 
+msgid "Clear text"
+msgstr "Effacer le texte"
+
 msgid "Clear the clipboard after copying a sensitive item"
 msgstr "Vider le presse-papiers après la copie d’un extrait sensible"
 
@@ -654,9 +657,6 @@ msgstr "Vider le presse-papiers plus tôt"
 
 msgid "Clear the colour filter to group items"
 msgstr "Retirez le filtre de couleur pour regrouper des extraits"
-
-msgid "Clear the search"
-msgstr "Effacer la recherche"
 
 msgid "Clear the search, then close"
 msgstr "Effacer la recherche, puis fermer"

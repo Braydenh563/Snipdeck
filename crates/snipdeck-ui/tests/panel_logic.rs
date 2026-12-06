@@ -2705,7 +2705,7 @@ ui_tests! {
         let _ = find(&ui, "Add list", AccessibleRole::Button);
         let _ = find(&ui, "Items", AccessibleRole::List);
         let _ = find(&ui, "Pinned items", AccessibleRole::List);
-        for name in ["Thanks, received", "Home address", "+1 more"] {
+        for name in ["Thanks, received", "Home address", "Retry helper"] {
             let _ = find(&ui, name, AccessibleRole::Button);
         }
         // Every button and row has a non-empty name.
@@ -3266,6 +3266,30 @@ ui_tests! {
             find(&ui, "All lists", AccessibleRole::Button).accessible_expanded(),
             Some(false),
             "collapsed again once the menu closed"
+        );
+    }
+
+    // Blind 4, H3: a list picked from "All lists" brings its own tab into view, clear of the scroll buttons.
+    fn a_list_picked_from_all_lists_has_its_tab_fully_inside_the_strip() {
+        let (ui, log) = start();
+        set_long_lists(&ui);
+        take(&log);
+        find(&ui, "All lists", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        find(&ui, LONG_LISTS[2], AccessibleRole::ListItem).invoke_accessible_default_action();
+        wait(400);
+        // The strip ends where the first scroll button starts.
+        let strip_right = all(&ui, "Scroll left", AccessibleRole::Button)
+            .iter()
+            .chain(all(&ui, "Scroll right", AccessibleRole::Button).iter())
+            .map(|b| b.absolute_position().x)
+            .fold(ui.get_tabs_right(), f32::min);
+        let tab = find(&ui, LONG_LISTS[2], AccessibleRole::Tab);
+        let x = tab.absolute_position().x;
+        assert!(
+            x + tab.size().width <= strip_right + 0.5,
+            "the picked tab ends at {} but the strip ends at {strip_right}",
+            x + tab.size().width
         );
     }
 
