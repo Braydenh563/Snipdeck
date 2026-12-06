@@ -7,9 +7,14 @@ Owner, 2026-12-06: "Be insanely thorough, the ultimate polish".
 - L2 / spec 2.4: three pins show as three chips when they fit (pinned-strip.slint).
 - L1: the New label yields to the board name (panel.slint `name-squeezed`).
 
+- recent 5: a caret move in Symbols > Styles builds no new rows (symbols_binding.rs).
+- Wording: "Clear text" in Styles; "Clear search" in Settings.
+- Decisions recorded in now.md: L1, L2, M14, low #9, L5/main-19, M11 roles, L16 (no change), L3.
+- recent 4 is PR #134's M5: not done here.
+
 ## Next
-- L16 Colours hint at 225 %; recent 4 (Styles text kept across tabs); recent 5; recent 10; bindings 7; main-19; M6; M11.
-- Design calls to record: blind-3 lows #9, #11, #12, #17; L3; L5. L14: try to reproduce.
+- polish-1: bless goldens, gate, Opus review, push, PR.
+- polish-2: Panel item menu icons (L3); right-click selects the row in the Panel; recent 10; bindings 7; M6; M11 keys; L14; lows #11, #12, #17.
 - Then a sweep of every window: empty/error states, wording, dark/HC, 225 %.
 
 ## Blocked
