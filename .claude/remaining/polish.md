@@ -14,7 +14,7 @@ Owner, 2026-12-06: "Be insanely thorough, the ultimate polish".
 
 ## Next
 - polish-1: bless goldens, gate, Opus review, push, PR.
-- polish-2: Panel item menu icons (L3); right-click selects the row in the Panel; recent 10; bindings 7; M6; M11 keys; L14; lows #11, #12, #17.
+- polish-2 (worktree /tmp/.../scratchpad/p2, branch claude/polish-2, stacked on polish-1; not built yet): recent 10 and bindings 7 written with tests. Still: right-click selects the row in the Panel; M6; M11 keys; L14; lows #11, #12, #17.
 - Then a sweep of every window: empty/error states, wording, dark/HC, 225 %.
 
 ## Blocked
