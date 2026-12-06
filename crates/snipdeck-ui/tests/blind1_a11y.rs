@@ -422,6 +422,12 @@ fn panel_quick_box_make_it_a_template_takes_enter() {
     h.settle();
     support::type_text(w, "Hi {field:Name}");
     h.settle();
+    // The offer shows once Text is chosen by hand over the detected Template.
+    tab_to(w, 14, |n| n.label.starts_with("Kind")).expect("the kind row is a Tab stop");
+    for _ in 0..2 {
+        press(w, &key(Key::LeftArrow));
+    }
+    h.settle();
     let label = "Make it a template";
     tab_to(w, 14, |n| n.label == label).unwrap_or_else(|| panic!("{label} is a Tab stop"));
     press(w, &key(Key::Return));
