@@ -32,9 +32,6 @@ where
 {
     // ---- Settings ----------------------------------------------------------------------------
 
-    /// Changes the settings with `change` (then sanitised). A real change is applied now and
-    /// scheduled to be written (see [`settings_wait`](Self::settings_wait)). Hotkey changes are
-    /// not re-registered here: the host does that when a Settings window exists.
     /// Resets Settings section `section` to a new install's values and shows "Settings reset" with
     /// Undo; nothing is shown when the section already held them.
     pub fn reset_settings_section(&mut self, section: i32) {
@@ -60,6 +57,9 @@ where
         Some((section, before))
     }
 
+    /// Changes the settings with `change` (then sanitised). A real change is applied now and
+    /// scheduled to be written (see [`settings_wait`](Self::settings_wait)). Hotkey changes are
+    /// not re-registered here: the host does that when a Settings window exists.
     pub fn update_settings(&mut self, change: impl FnOnce(&mut Settings)) {
         let mut next = self.settings.clone();
         change(&mut next);

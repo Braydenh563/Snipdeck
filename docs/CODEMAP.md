@@ -1441,8 +1441,8 @@ restore_on | crates/snipdeck-app/src/controller/panel.rs:1108
 ### crates/snipdeck-app/src/controller/panel_ctl.rs
 
 impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/panel_ctl.rs:26
-reset_settings_section | crates/snipdeck-app/src/controller/panel_ctl.rs:40
-undo_settings_reset | crates/snipdeck-app/src/controller/panel_ctl.rs:55
+reset_settings_section | crates/snipdeck-app/src/controller/panel_ctl.rs:37
+undo_settings_reset | crates/snipdeck-app/src/controller/panel_ctl.rs:52
 update_settings | crates/snipdeck-app/src/controller/panel_ctl.rs:63
 remember_main_window | crates/snipdeck-app/src/controller/panel_ctl.rs:89
 set_main_sidebar_width | crates/snipdeck-app/src/controller/panel_ctl.rs:94
