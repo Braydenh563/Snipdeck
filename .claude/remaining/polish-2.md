@@ -14,3 +14,9 @@
 
 ## Blocked
 - The "Carry to Fable polish" section named in the brief is not in `.claude/now.md` on any branch; asked the hub.
+
+## Carry list (from the hub, 2026-12-06)
+- blind-3 M11, M6, recent 10, bindings 7: in polish-2's commits, to get green. M14, L1, L2, recent 5: closed by #140.
+- blind-3 low #11 (the symbol toast covers the selected symbol's name and does not say which symbol): to do.
+- blind-3 low #12 (fill form height): test written. Lows #9, #17, main-19, L3, L5, L14, L16: decisions recorded.
+- Owner/Windows only, list as unverified: M25 (big library in a running Main), M19/M20 Settings perf, perf 3, data 8.
