@@ -372,7 +372,7 @@ struct Core<S, C: Clipboard, K, T> {
     host: Rc<dyn PopupHost>,
     /// The suggestion hint at the caret (made on first use).
     hint: crate::suggest_hint::SuggestHint,
-    /// Spike: drop-down lists in their own window (Windows only; the in-window list elsewhere).
+    /// Drop-down lists in their own window (Windows only; the in-window list elsewhere).
     dropdown: Rc<crate::dropdown_window::DetachedDropdown>,
     /// The number of the hint that is up, 0 for none.
     hints: HintIds,

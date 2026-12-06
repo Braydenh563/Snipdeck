@@ -324,6 +324,44 @@ fn a_click_in_the_parent_closes_the_list_but_not_a_click_on_the_field() {
 }
 
 #[test]
+fn the_click_that_closed_a_list_does_not_open_it_again() {
+    on_ui_thread(|| {
+        let (parent, dropdown) = served(&popups(1.0));
+        open(&parent, 1);
+        dropdown.parent_pressed((500.0, 300.0));
+        tick(10);
+        assert!(!dropdown.is_open());
+        // The same click's release toggles the field: the host answers it closed.
+        open(&parent, 2);
+        tick(10);
+        assert!(!dropdown.is_open(), "not opened again by the same click");
+        assert_eq!(answer(&parent), (2, 2, -1));
+        tick(500);
+        open(&parent, 3);
+        assert!(dropdown.is_open(), "a later click opens it");
+    });
+}
+
+#[test]
+fn a_list_closed_from_outside_leaves_the_keyboard_alone() {
+    on_ui_thread(|| {
+        let host = popups(1.0);
+        let parent = ui::PanelWindow::new().expect("panel window");
+        let dropdown = DetachedDropdown::new(host.clone());
+        dropdown.bind(&parent, Restore::Target, |_| true);
+        open(&parent, 1);
+        let before = host.calls.borrow().len();
+        dropdown.dismiss();
+        assert!(!dropdown.is_open());
+        assert_eq!(
+            host.calls.borrow().len(),
+            before,
+            "no activate or release: the user is elsewhere"
+        );
+    });
+}
+
+#[test]
 fn a_click_on_another_field_opens_its_list_and_is_not_undone() {
     on_ui_thread(|| {
         let (parent, dropdown) = served(&popups(1.0));

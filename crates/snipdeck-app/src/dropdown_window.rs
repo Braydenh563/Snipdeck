@@ -63,6 +63,9 @@ pub struct DetachedDropdown {
     host: Rc<dyn PopupHost>,
     shell: Rc<Shell<ui::DropdownWindow>>,
     opened: RefCell<Option<Opened>>,
+    /// The trigger whose list a click outside has just closed: the click that did it may still
+    /// toggle that field open, which is not wanted. Cleared a moment later.
+    just_closed: Cell<Option<(f64, f64, f64, f64)>>,
 }
 
 impl std::fmt::Debug for DetachedDropdown {
@@ -273,6 +276,7 @@ impl DetachedDropdown {
             host,
             shell,
             opened: RefCell::new(None),
+            just_closed: Cell::new(None),
         })
     }
 
@@ -391,7 +395,12 @@ impl DetachedDropdown {
             look,
             observe,
         } = request;
-        if let Some(old) = self.opened.borrow_mut().take() {
+        if self.just_closed.get() == Some(trigger_local) {
+            answer(token, -1);
+            return;
+        }
+        let old = self.opened.borrow_mut().take();
+        if let Some(old) = old {
             Self::stop_watching(&old);
             (old.answer)(old.token, -1);
         }
@@ -454,7 +463,7 @@ impl DetachedDropdown {
         });
         if let Err(e) = self.shell.show(&window, frame, logical) {
             crate::trace!("cannot show the drop-down: {e}");
-            self.finish(-1);
+            self.finish(-1, false);
             return;
         }
         window.invoke_start_at(start);
@@ -499,13 +508,14 @@ impl DetachedDropdown {
             .as_ref()
             .is_some_and(|o| o.token == token);
         if ours {
-            self.finish(-1);
+            self.finish(-1, false);
         }
     }
 
-    /// Closes the open list (the parent hid or moved), choosing nothing.
+    /// Closes the open list (the parent hid or moved), choosing nothing and leaving the keyboard
+    /// where it is.
     pub fn dismiss(&self) {
-        self.finish(-1);
+        self.finish(-1, false);
     }
 
     /// Closes the list for `token`, if it is still the open one, on the next turn of the event
@@ -515,6 +525,21 @@ impl DetachedDropdown {
         let me = Rc::downgrade(self);
         slint::Timer::single_shot(Duration::ZERO, move || {
             if let Some(me) = me.upgrade() {
+                let trigger = me
+                    .opened
+                    .borrow()
+                    .as_ref()
+                    .filter(|o| o.token == token)
+                    .map(|o| o.trigger);
+                if trigger.is_some() {
+                    me.just_closed.set(trigger);
+                    let later = Rc::downgrade(&me);
+                    slint::Timer::single_shot(Duration::from_millis(400), move || {
+                        if let Some(me) = later.upgrade() {
+                            me.just_closed.set(None);
+                        }
+                    });
+                }
                 me.close_token(token);
             }
         });
@@ -556,12 +581,17 @@ impl DetachedDropdown {
     /// Closes the list and answers its field with `index` (-1: nothing chosen). The keyboard goes
     /// back first, while the list still holds the foreground: hiding it first would leave the
     /// next window to Windows, which may not pick the Target.
-    fn finish(&self, index: i32) {
-        let Some(opened) = self.opened.borrow_mut().take() else {
+    fn finish(&self, index: i32, restore: bool) {
+        let taken = self.opened.borrow_mut().take();
+        let Some(opened) = taken else {
             return;
         };
         Self::stop_watching(&opened);
-        (opened.restore)();
+        // Only a close from inside the list (a choice, Esc, Tab) gives the keyboard back: a click
+        // elsewhere or a switch to another app has already put it where the user wants it.
+        if restore {
+            (opened.restore)();
+        }
         // Let go of the window, so a closed list does not stay in a screen reader's window list.
         self.shell.release();
         (opened.answer)(opened.token, index);
@@ -571,13 +601,13 @@ impl DetachedDropdown {
         let me = Rc::downgrade(self);
         window.on_chosen(move |i| {
             if let Some(me) = me.upgrade() {
-                me.finish(i);
+                me.finish(i, true);
             }
         });
         let me = Rc::downgrade(self);
         window.on_dismissed(move || {
             if let Some(me) = me.upgrade() {
-                me.finish(-1);
+                me.finish(-1, true);
             }
         });
         // A click outside takes the focus from the list (it was given the keyboard): close it. The

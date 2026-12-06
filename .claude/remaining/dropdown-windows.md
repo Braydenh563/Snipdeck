@@ -13,3 +13,7 @@ Owner decision: separate top-level dropdown window for ALL 22 SelectFields, Wind
 
 ## Blocked
 - Nothing. Windows behaviour unverified (owner must run tools/windows-test).
+
+## Review round 1 (Opus)
+- Fixed: restore only on close from inside the list; HidePanel dismiss no longer activates the Panel; same-click reopen guard (`just_closed`, 400 ms).
+- Left (nits): Tab does not move to the next field on Windows; answers in one turn can drop the first; stale observer entry (Weak only).
