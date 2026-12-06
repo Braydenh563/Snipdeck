@@ -1,6 +1,6 @@
 //! The fancy-text converter: each style maps plain letters and digits to Unicode look-alikes.
 
-use snipdeck_symbols::{FancyStyle, fancy};
+use snipdeck_symbols::{FancyStyle, fancy, fancy_range, plain};
 
 #[test]
 fn bold_maps_letters_and_digits_and_keeps_the_rest() {
@@ -56,4 +56,74 @@ fn every_style_is_listed_once_with_a_distinct_sample() {
     samples.sort();
     samples.dedup();
     assert_eq!(samples.len(), FancyStyle::ALL.len());
+}
+
+#[test]
+fn plain_maps_every_style_back_for_every_ascii_character() {
+    let ascii: String = (' '..='~').collect();
+    for style in FancyStyle::ALL {
+        assert_eq!(plain(&fancy(&ascii, style)), ascii, "{style:?} round-trips");
+    }
+    assert_eq!(plain("héllo — 日本"), "héllo — 日本", "other text stays");
+}
+
+#[test]
+fn a_range_is_styled_and_the_rest_stays() {
+    // "Hello world": bytes 6..11 is "world".
+    assert_eq!(
+        fancy_range("Hello world", 6..11, Some(FancyStyle::Bold)),
+        "Hello 𝐰𝐨𝐫𝐥𝐝"
+    );
+    assert_eq!(
+        fancy_range("Hello world", 0..5, Some(FancyStyle::Circled)),
+        "Ⓗⓔⓛⓛⓞ world"
+    );
+}
+
+#[test]
+fn no_selection_styles_all_the_text() {
+    assert_eq!(
+        fancy_range("Hi 9", 2..2, Some(FancyStyle::Bold)),
+        fancy("Hi 9", FancyStyle::Bold)
+    );
+    assert_eq!(
+        fancy_range("Hi 9", 4..4, Some(FancyStyle::Bold)),
+        fancy("Hi 9", FancyStyle::Bold)
+    );
+}
+
+#[test]
+fn restyling_converts_instead_of_stacking() {
+    let once = fancy_range("Hello world", 0..5, Some(FancyStyle::Bold));
+    let twice = fancy_range(&once, 0..once.find(' ').unwrap(), Some(FancyStyle::Script));
+    assert_eq!(twice, "ℋℯ𝓁𝓁ℴ world");
+    // A range that spans styled and plain text converts both.
+    let all = fancy_range(&once, 0..once.len(), Some(FancyStyle::Fullwidth));
+    assert_eq!(all, fancy("Hello world", FancyStyle::Fullwidth));
+}
+
+#[test]
+fn plain_clears_the_style_from_the_range_only() {
+    let both = fancy("Hello world", FancyStyle::Bold);
+    let split = both.find(' ').unwrap();
+    assert_eq!(
+        fancy_range(&both, 0..split, None),
+        format!("Hello{}", &both[split..])
+    );
+    assert_eq!(
+        fancy_range(&both, 0..0, None),
+        "Hello world",
+        "no selection clears all"
+    );
+}
+
+#[test]
+fn a_range_that_cuts_a_character_takes_the_whole_character() {
+    let bold = fancy("ab", FancyStyle::Bold); // two 4-byte characters
+    assert_eq!(fancy_range(&bold, 1..2, None), format!("a{}", &bold[4..]));
+    assert_eq!(
+        fancy_range("ab", 1..99, Some(FancyStyle::Bold)),
+        "a𝐛",
+        "an end past the text is clamped"
+    );
 }

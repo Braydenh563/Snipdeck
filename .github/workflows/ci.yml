@@ -22,6 +22,10 @@ jobs:
     name: Linux (fmt, clippy, doc, deny)
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    # One rustc job: snipdeck-ui's clippy needs about 9-14 GB, and higher
+    # parallelism got the runner killed (exit 143, also at 2 jobs).
+    env:
+      CARGO_BUILD_JOBS: 1
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
