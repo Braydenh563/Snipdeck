@@ -730,7 +730,12 @@ export component PanelWindow inherits Window {
     property <length> header-fixed: Space.s2 + Space.s1 + Space.s0-5 * (root.pin-in-menu ? 6 : 7)
         + Space.s8 * root.chrome-k * (root.pin-in-menu ? 3 : 4) + Space.s2 + 1px + Space.s6;
     property <length> new-labelled-w: Space.s1 + Space.s0-5 + Space.s4 * root.glyph-k + Space.s1 + new-measure.preferred-width + Space.s1;
-    property <bool> name-squeezed: root.width < root.header-fixed + root.new-labelled-w + switcher.preferred-width;
+    property <length> name-need: root.header-fixed + root.new-labelled-w + switcher.preferred-width;
+    // Set from `update-narrow`, like `narrow`: a binding on the width would loop through the header's own layout.
+    property <bool> name-squeezed: false;
+    changed name-need => {
+        root.update-narrow();
+    }
     property <bool> new-icon-only: root.narrow || root.lists-in-menu || root.name-squeezed;
     property <string> switcher-list: !root.lists-in-menu ? "" : root.recent-open ? @tr("Recent") : root.symbols-open ? @tr("Symbols") : root.colours-open ? @tr("Colours") : root.tabs[root.current-tab].text;
 
@@ -905,6 +910,7 @@ export component PanelWindow inherits Window {
     property <float> text-scale: SystemLook.text-scale;
     function update-narrow() {
         root.narrow = root.width < 300px * root.text-scale;
+        root.name-squeezed = root.width < root.name-need;
         root.update-cols();
         root.update-pins();
     }

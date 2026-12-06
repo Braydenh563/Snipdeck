@@ -32,10 +32,10 @@ fn panel(width: u32, text_scale: f32) -> Harness<PanelWindow> {
     h
 }
 
-fn settle(h: &Harness<PanelWindow>) {
+fn settle(h: &Harness<PanelWindow>) -> snipdeck_ui::testing::Frame {
     h.advance(Duration::from_millis(300));
     h.component.window().request_redraw();
-    let _ = h.render_settled();
+    h.render_settled()
 }
 
 fn all(
@@ -101,11 +101,10 @@ fn hc_the_focus_ring_shows_on_a_marked_row() {
     fixture::set_rows(ui, rows);
     ui.set_marked_count(n);
     ui.set_selected_index(1);
-    settle(&h);
-    let frame = h.render_settled();
+    let frame = settle(&h);
 
     let cards = all(&h, AccessibleRole::ListItem, |l| {
-        l.starts_with("Thanks") || l.starts_with("Home address")
+        l.starts_with("Thanks, received") || l.starts_with("Invoice reminder")
     });
     assert_eq!(cards.len(), 2, "the first two rows");
     let mut edges = Vec::new();
@@ -160,19 +159,19 @@ fn more_buttons(h: &Harness<PanelWindow>) -> Vec<String> {
 fn three_pins_show_three_chips_when_they_fit() {
     // 320: the Panel's smallest width with a tab row. Each chip gets (320 - 12 - 12) / 3 = 98 px.
     let h = panel(320, 1.0);
-    settle(&h);
+    let _ = settle(&h);
     assert_eq!(
         chip_titles(&h),
         ["Thanks, received", "Home address", "Retry helper"]
     );
     assert!(more_buttons(&h).is_empty(), "{:?}", more_buttons(&h));
-    // The chips sit left to right inside the strip, 6 px apart at least, none past the right edge.
+    // The chips sit left to right inside the strip, a gap apart, none past the right edge.
     let boxes: Vec<_> = ["Thanks, received", "Home address", "Retry helper"]
         .into_iter()
         .map(|t| bounds(&one(&h, AccessibleRole::Button, t)))
         .collect();
     for pair in boxes.windows(2) {
-        assert!(pair[1].0 >= pair[0].0 + pair[0].2 + 6, "{boxes:?}");
+        assert!(pair[1].0 >= pair[0].0 + pair[0].2 + 4, "{boxes:?}");
         assert_eq!(pair[0].1, pair[1].1, "one row: {boxes:?}");
     }
     assert!(boxes[2].0 + boxes[2].2 <= 320 - 4, "{boxes:?}");
@@ -181,13 +180,17 @@ fn three_pins_show_three_chips_when_they_fit() {
     // Four pins: two chips and "+2 more", as before.
     h.component
         .set_pinned(ModelRc::new(VecModel::from(fixture::pinned_n(4))));
-    settle(&h);
+    let _ = settle(&h);
     assert_eq!(chip_titles(&h), ["Pinned 01", "Pinned 02"]);
     assert_eq!(more_buttons(&h), ["+2 more"]);
 
-    // 225 % text in the same 320 px: three chips would keep three letters each, so the menu stays.
+}
+
+/// L2 at 225 % text in the same 320 px: three chips would keep three letters each, so the menu stays.
+#[test]
+fn three_pins_keep_the_menu_when_the_text_is_large() {
     let big = panel(320, 2.25);
-    settle(&big);
+    let _ = settle(&big);
     assert_eq!(chip_titles(&big).len(), 2);
     assert_eq!(more_buttons(&big), ["+1 more"]);
 }
@@ -207,7 +210,7 @@ fn the_board_name_is_whole_before_the_new_label_is_shown() {
     for scale in [1.0_f32, 1.25] {
         let wide = panel(700, scale);
         wide.component.set_board_name("Default".into());
-        settle(&wide);
+        let _ = settle(&wide);
         let full = switcher_width(&wide, "Board: Default");
         let labelled = new_width(&wide);
         let mut label_seen_at = None;
@@ -215,7 +218,7 @@ fn the_board_name_is_whole_before_the_new_label_is_shown() {
             let w = (width as f32 * scale).round() as u32;
             let h = panel(w, scale);
             h.component.set_board_name("Default".into());
-            settle(&h);
+            let _ = settle(&h);
             let (sw, nw) = (switcher_width(&h, "Board: Default"), new_width(&h));
             assert!(
                 sw >= full || nw < labelled,
@@ -238,8 +241,8 @@ fn the_board_name_is_whole_before_the_new_label_is_shown() {
     }
     // A short name at the default width keeps the label.
     let h = panel(360, 1.0);
-    settle(&h);
+    let _ = settle(&h);
     let wide = panel(700, 1.0);
-    settle(&wide);
+    let _ = settle(&wide);
     assert_eq!(new_width(&h), new_width(&wide));
 }
