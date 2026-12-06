@@ -994,7 +994,7 @@ msgstr ""
 msgid "Comma"
 msgstr ""
 
-#: ui/command_texts.slint:101 ui/main_window.slint:2287 ui/shortcut_texts.slint:28 ui/shortcut_texts.slint:29
+#: ui/command_texts.slint:102 ui/main_window.slint:2287 ui/shortcut_texts.slint:28 ui/shortcut_texts.slint:29
 msgid "Commands"
 msgstr ""
 
@@ -2114,15 +2114,15 @@ msgstr ""
 msgid "Go to Trash"
 msgstr ""
 
-#: ui/command_texts.slint:92
+#: ui/command_texts.slint:93
 msgid "Go to board “{}”"
 msgstr ""
 
-#: ui/command_texts.slint:95
+#: ui/command_texts.slint:96
 msgid "Go to list “{}” on {}"
 msgstr ""
 
-#: ui/command_texts.slint:98
+#: ui/command_texts.slint:99
 msgid "Go to tag “{}”"
 msgstr ""
 
@@ -3210,7 +3210,7 @@ msgstr ""
 msgid "New tag, then Enter"
 msgstr ""
 
-#: ui/main_window.slint:4016 ui/menu_texts.slint:127
+#: ui/command_texts.slint:86 ui/main_window.slint:4016 ui/menu_texts.slint:127
 msgid "New tag…"
 msgstr ""
 
@@ -6016,11 +6016,11 @@ msgstr ""
 msgid "Turn off, keep them"
 msgstr ""
 
-#: ui/command_texts.slint:89
+#: ui/command_texts.slint:90
 msgid "Turn on the Colours tab in Settings"
 msgstr ""
 
-#: ui/command_texts.slint:88
+#: ui/command_texts.slint:89
 msgid "Turn on the Symbols tab in Settings"
 msgstr ""
 
@@ -6040,7 +6040,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: ui/command_texts.slint:102
+#: ui/command_texts.slint:103
 msgid "Type a command"
 msgstr ""
 
@@ -6732,6 +6732,10 @@ msgstr ""
 
 #: ui/command_texts.slint:44
 msgid "copy clone twice"
+msgstr ""
+
+#: ui/command_texts.slint:86
+msgid "create tags label add"
 msgstr ""
 
 #: ui/panel.slint:3123

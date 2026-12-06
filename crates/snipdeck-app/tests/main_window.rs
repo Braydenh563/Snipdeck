@@ -823,6 +823,18 @@ fn the_tags_plus_opens_the_tag_manager_on_its_new_tag_field() {
     });
 }
 
+/// The palette's "New tag…" does what the Tags heading's + does.
+#[test]
+fn the_palette_new_tag_opens_the_tag_manager_on_its_new_tag_field() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_command_requested(Command::NewTag.id());
+        let manager = r.binding.tag_manager().expect("tag manager");
+        assert!(manager.window().is_visible());
+        assert!(manager.get_new_focused());
+    });
+}
+
 #[test]
 fn the_tags_gear_opens_the_tag_manager_with_the_tags_and_counts() {
     on_ui_thread(|| {

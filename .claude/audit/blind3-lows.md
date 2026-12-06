@@ -20,7 +20,7 @@ none of these were re-measured in a running app.
 | 13 | Fill dialog opens far from the Panel | Open | blind-2 L10, needs Windows |
 | 14 | Toast wording "Item pinned" for three; "Restored 1 item" | Checked, fixed | `toast_texts.slint:284, 600` use plural forms |
 | 15 | Command palette lacks "Empty Trash" | Checked, fixed | `commands.rs:913` |
-| 16 | Command palette lacks "New tag" | Open | needs a design: tags are only created inside the item editor and the bulk Tag popup; there is no standalone create-tag flow for a command to open |
+| 16 | Command palette lacks "New tag" | Fixed | palette "New tag…" opens the Manage tags window on its New tag field (same as the sidebar +; the create flow already existed) |
 | 17 | Search highlight marks stray single letters | Open | not checked |
 | 18 | Template help example `{date+1d}` stale | Checked, fixed | `template_help::examples()` renders with the engine; a test pins the result |
 | 19 | Nested placeholder error gives no position | Open | not checked |
