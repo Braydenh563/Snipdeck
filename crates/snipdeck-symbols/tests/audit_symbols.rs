@@ -196,3 +196,21 @@ fn tools_61_prepare_builds_the_language_before_the_first_search() {
     assert!(c.is_prepared(Lang::Ja));
     assert!(!c.is_prepared(Lang::De), "only the asked language");
 }
+
+/// Audit 4 M13: every character group has a name in every language, not just English.
+#[test]
+fn every_character_group_is_named_in_every_language() {
+    let c = Catalog::get();
+    for group in 0..17_u8 {
+        let english = c.group_name(Kind::Character, group, Lang::En);
+        for lang in [Lang::De, Lang::Es, Lang::Fr, Lang::Ja, Lang::Pt, Lang::Zh] {
+            let name = c.group_name(Kind::Character, group, lang);
+            assert!(!name.is_empty(), "{english} in {lang:?}");
+            // Some names are the same word (braille, zodiac in zh); the test is that a row exists.
+            assert!(
+                c.term(&english, lang).is_some(),
+                "{english} has no {lang:?} name"
+            );
+        }
+    }
+}
