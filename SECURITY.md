@@ -46,8 +46,8 @@ Out of scope:
 
 ## Design summary
 
-- **Local only.** No account, no telemetry, no listening network port. Nothing is sent unless you ask
-  (the site-icon setting is off by default). The crash log stays on disk.
+- **Local only.** No account, no telemetry, no listening network port. Nothing is sent unless you ask;
+  no setting makes a network request. The crash log stays on disk.
 - **Storage:** SQLite with `secure_delete`, plus a blob folder; a single writer holds a lock file
   ([`docs/store.md`](docs/store.md)).
 - **Sensitive items:** masked in the UI and excluded from history; the clipboard is cleared after use (specified in SPEC §5.7). Item payloads are encrypted with XChaCha20-Poly1305 under a

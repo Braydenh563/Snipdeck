@@ -42,8 +42,8 @@ You arrange the deck yourself: boards hold lists, lists hold items. It is not a 
 2. Add an item: press <kbd>Ctrl</kbd>+<kbd>N</kbd> in the Panel, or use **New item**. Type or paste the text and save.
 3. Click into the app where you want the text, then click the item in the Panel. It pastes there.
 4. Prefer the keyboard? Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>, type a few letters and press <kbd>Enter</kbd>.
-5. Hide or show the Panel with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>. The tray icon and Settings are in the
-   Panel menu and the tray.
+5. Hide or show the Panel with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>. Settings is in the Panel menu and in the
+   tray icon's menu.
 
 The [user guide](docs/user-guide.md) goes through each part of the app.
 
@@ -67,9 +67,9 @@ You need Windows 10 (1903 or newer) or Windows 11, 64-bit.
 <summary>Microsoft Store (MSIX) build</summary>
 
 The release workflow can also build a Store package (`Snipdeck-<version>-x64.msix`, [`packaging/msix`](packaging/msix/README.md);
-steps in [`docs/packaging.md`](docs/packaging.md)). It has the same features as Setup. Two differences: the
-packaged app keeps its library inside the package, so uninstalling it removes the library (export first, with
-Settings > Back up now or Export library), and Setup and the Store build do not share a library. There is no
+steps in [`docs/packaging.md`](docs/packaging.md)). It works like Setup, with a few differences listed in `docs/packaging.md` (unverified until a Store build is run), mainly: the
+packaged app keeps its library inside the package, so uninstalling it removes the library (export first: use the
+Export library button in Settings and save the file outside the Snipdeck folder, for example in Documents), and Setup and the Store build do not share a library. There is no
 Store listing link yet; this page will carry it once the listing is live.
 </details>
 
@@ -234,7 +234,7 @@ Icons and fonts are packaged with the app. Your library stays on your PC in `%LO
 - The library, large content, settings, backups and crash logs are all in that one folder.
 - Crash logs are never sent anywhere and do not quote your snippets.
 - The Recent inbox keeps nothing until you answer its first-run question with Yes. Its entries stay on this PC and are encrypted on disk like Sensitive items. Backups and exports leave it out.
-- **Export:** Settings, Your data, Export library saves one `.snipdeck` file (a zip with JSON).
+- **Export:** Settings, Backups and your data, Export library saves one `.snipdeck` file (a zip with JSON).
 - **Remove everything:** quit Snipdeck, then delete the folder.
 
 Details: [`docs/privacy.md`](docs/privacy.md).
@@ -252,7 +252,7 @@ your browser. That is optional, keeps the app free and unlocks nothing, and Snip
 
 Snipdeck is built in the open and these are planned, in no promised order.
 
-- Snipdeck in the Microsoft Store (the package is built; the listing is not live yet).
+- Snipdeck in the Microsoft Store (the release workflow can build the package; the listing is not live yet).
 - Rules per app, such as a default list or paste style for each program.
 - Sync a library folder between your PCs.
 - Share a board with someone else.
@@ -269,8 +269,9 @@ Snipdeck 1.0.0 is honest about what it does not do yet.
   so one opened near the edge of the Panel or a dialog can be cut off. Move the window away from the screen edge or scroll the menu.
 - **Dropdowns can open past the window edge, on Windows only.** The list of a dropdown near the bottom or right of a
   window may extend beyond it. Move or enlarge the window.
-- **A screen reader lands on a list but not on its current row.** In the Panel and Main lists, the reader reads
-  the list, not the row the arrow keys moved to (Slint 1.18.1 cannot hand focus to a virtualised row).
+- **A screen reader lands on a list but not on its current row.** In the Panel and Main lists the reader's
+  focus stays on the list, which reads the current row's title as its value; the row gets no reader focus, so its
+  other details are not read (Slint 1.18.1 cannot hand focus to a virtualised row).
 - **Dialogs read as windows.** Slint has no dialog role, so editors and managers are announced as windows, and
   tooltips are announced only when you open the help popup by click or key.
 - **Windows is partly checked.** Paste into other programs, hotkeys, the tray, IME input, scaling, high contrast
@@ -287,7 +288,7 @@ More in the [user guide](docs/user-guide.md#known-limits) and [`docs/troubleshoo
 
 ## Building from source
 
-You need the stable Rust toolchain (the version is pinned in `rust-toolchain.toml`) and, on Windows, Visual Studio
+You need the stable Rust toolchain (`rust-toolchain.toml` selects stable) and, on Windows, Visual Studio
 Build Tools. Then:
 
 ```
