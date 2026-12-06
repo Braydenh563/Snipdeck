@@ -42,6 +42,8 @@ export component Dialog inherits Rectangle {
     // The body's scroll position (0 or negative) and how far it can scroll, for the keyboard.
     property <length> body-y: 0px;
     property <length> body-max: 0px;
+    // The body text's laid-out width (for tests).
+    out property <length> text-w: 0px;
 
     property <color> scrim: ((Theme.dark || Theme.hc-border != transparent) ? Theme.bg-app : Theme.text-primary).with-alpha(0.4);
 
@@ -142,7 +144,11 @@ export component Dialog inherits Rectangle {
                             content-height: body-text.preferred-height;
                             content-y <=> root.body-y;
                             body-text := Text {
-                                width: body.width;
+                                // Only a scrolling body gives up the hovered scrollbar well; a body that fits keeps its full width.
+                                width: body.width - (root.body-max > 0px ? Space.scroll-gutter - Space.s1 : 0px);
+                                init => { root.text-w = self.width; }
+                                changed width => { root.text-w = self.width; }
+                                changed preferred-height => { root.body-max = max(0px, self.preferred-height - body.height); root.body-y = max(-root.body-max, root.body-y); }
                                 text: root.body;
                                 color: Theme.text-secondary;
                                 font-family: Fonts.sans;

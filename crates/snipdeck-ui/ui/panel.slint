@@ -2664,7 +2664,7 @@ export component PanelWindow inherits Window {
                                                 scaled: true;
                                                 focus-request: root.trash-focus-row == i ? root.trash-focus-seq : 0;
                                                 // The top right corner: the sensitive eye sits on the preview line below it.
-                                                x: card.width - self.width - Space.s1;
+                                                x: card.width - self.width - Space.s1 - (Space.scroll-gutter - Space.s2);
                                                 y: Space.s1;
                                                 clicked => { root.row-delete-requested(i); }
                                             }
