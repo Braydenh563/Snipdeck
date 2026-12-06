@@ -38,3 +38,8 @@
 - Done + tested in tests/scroll_gutter.rs: Panel rows, Main rows (comfortable/compact/tile), Picker rows, Board/List/Tag manager delete buttons. Fix: ItemCard `reserve-r` (also honoured by tile and qti previews), manager row padding-right = Space.scroll-gutter.
 - Next: command palette, chooser, dialog, item-viewer, text_field, main nav-flick, symbols, form (probe first: print elements near the right edge, then fix, then assert).
 - Goldens for Panel/Main/Picker/manager rows will change: run the golden tests with SNIPDECK_SHOTS_DIR and bless (owner: auto bless all goldens).
+
+## #119 follow-ups (this session)
+- Done: panel delete-mode button clear of the well; tile last-column eye/actions (reserve-r); item-viewer test; panel test List-role filter; Dialog scroll-only gutter (+ DialogGallery `long-body`, Dialog `text-w`).
+- Not done (each needs a repro first, not a guess): M19 Trash restore message; third pinned "+1 more"; "Def…" board name; Trash details "Select an item to see its details." (detail-pane.slint:112, shown while a footer says "1 selected": a checked item with no cursor?); quick-box 24px button shift. Trash row Restore already has the accessible name "Restore" (item-card use-tip); the finding is probably the visible label (a design call).
+- Stale reviewer notes closed: item-viewer/text_field done; Dialog done.

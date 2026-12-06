@@ -387,6 +387,9 @@ export component DialogGallery inherits Window {
     in-out property <string> behind-text: "Quarterly report";
     // Times the dialog reported that it closed (the host restores focus there).
     in-out property <int> closes: 0;
+    // A body of the test's choosing (empty: the variant's own).
+    in property <string> long-body: "";
+    out property <length> body-text-w: dlg.text-w;
 
     width: 420px;
     height: 300px;
@@ -403,11 +406,11 @@ export component DialogGallery inherits Window {
         Button { text: "Behind button"; enabled: !root.open || root.behind-live; clicked => { root.behind-clicks += 1; } }
     }
 
-    Dialog {
+    dlg := Dialog {
         open: root.open;
         variant: root.variant;
         title: root.variant == DialogVariant.destructive ? "Delete list “Work”?" : "Import snippets?";
-        body: root.variant == DialogVariant.destructive
+        body: root.long-body != "" ? root.long-body : root.variant == DialogVariant.destructive
             ? "Its 14 snippets move to Trash. You can restore them for 30 days."
             : "42 snippets from backup.snipdeck will be added to your boards.";
         dismissed => { root.dismissals += 1; }

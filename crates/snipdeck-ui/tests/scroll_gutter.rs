@@ -103,7 +103,9 @@ fn the_panel_rows_stay_left_of_the_scrollbar_well() {
     fixture::set_rows(&h.component, fixture::numbered_rows(40));
     let _ = h.render_settled();
     // The list sits 4px in from the window edge: its bar's well starts WELL left of 316.
-    let items: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Items").collect();
+    let items: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Items")
+        .filter(|e| e.accessible_role() == Some(AccessibleRole::List))
+        .collect();
     let list_right = right(items.first().expect("the item list"));
     let bad: Vec<_> = content_in_well(&h.component, list_right)
         .into_iter()
@@ -112,6 +114,41 @@ fn the_panel_rows_stay_left_of_the_scrollbar_well() {
     assert!(
         bad.is_empty(),
         "panel rows reach under the hovered scrollbar: {bad:?}"
+    );
+}
+
+#[test]
+fn the_panel_delete_buttons_stay_left_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::PanelWindow::new, 320, 560);
+    fixture::populate(&h.component);
+    fixture::set_rows(&h.component, fixture::numbered_rows(40));
+    h.component.set_delete_mode(true);
+    let _ = h.render_settled();
+    let lists: Vec<_> = ElementQuery::from_root(&h.component)
+        .match_accessible_role(AccessibleRole::List)
+        .find_all();
+    let list_right = right(lists.first().expect("the item list"));
+    let deletes = ElementQuery::from_root(&h.component)
+        .match_accessible_role(AccessibleRole::Button)
+        .find_all()
+        .into_iter()
+        .filter(|e| {
+            e.accessible_label()
+                .is_some_and(|l| l.starts_with("Delete"))
+        })
+        .map(|e| right(&e))
+        .fold(0.0, f32::max);
+    assert!(
+        deletes > list_right - 40.0,
+        "delete buttons sit at the row's right end (rightmost {deletes}, list {list_right})"
+    );
+    let bad: Vec<_> = content_in_well(&h.component, list_right)
+        .into_iter()
+        .filter(|l| l.contains("Delete"))
+        .collect();
+    assert!(
+        bad.is_empty(),
+        "panel delete buttons reach under the hovered scrollbar: {bad:?}"
     );
 }
 
@@ -164,6 +201,68 @@ fn the_main_window_rows_stay_left_of_the_scrollbar_well() {
         let _ = h.render_settled();
         assert_list_content_clear(&format!("main {view:?}"), &h.component, "Items");
     }
+}
+
+#[test]
+fn the_tile_eye_and_actions_stay_left_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::MainWindow::new, 1040, 640);
+    main_fixture::populate(&h.component);
+    h.component.set_detail_open(false);
+    let rows: Vec<_> = main_fixture::numbered_rows(60)
+        .into_iter()
+        .map(|r| snipdeck_ui::MainRow {
+            kind: snipdeck_ui::ItemKind::Sensitive,
+            ..r
+        })
+        .collect();
+    main_fixture::set_rows(&h.component, rows);
+    h.component.set_view(snipdeck_ui::MainView::Tile);
+    let _ = h.render_settled();
+    let lists: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Items")
+        .filter(|e| e.accessible_role() == Some(AccessibleRole::List))
+        .collect();
+    let list_right = right(lists.last().expect("the list"));
+    let eyes: Vec<_> = ElementQuery::from_root(&h.component)
+        .match_accessible_role(AccessibleRole::Button)
+        .find_all()
+        .into_iter()
+        .filter(|e| e.accessible_label().as_deref() == Some("Hold to reveal"))
+        .collect();
+    let widest = eyes.iter().map(right).fold(0.0, f32::max);
+    assert!(
+        widest > list_right - 80.0,
+        "an eye sits in the last tile column (rightmost ends at {widest}, list at {list_right})"
+    );
+    for e in &eyes {
+        assert_clear_of_well("tile button", right(e), list_right);
+    }
+}
+
+#[test]
+fn the_item_viewer_text_wraps_clear_of_the_scrollbar_well() {
+    let h = Harness::new(snipdeck_ui::MainWindow::new, 1040, 640);
+    main_fixture::populate(&h.component);
+    let body = "wordy ".repeat(2000);
+    h.component.set_viewer(snipdeck_ui::ViewerData {
+        open: true,
+        title: "Long".into(),
+        text: body.trim_end().into(),
+        ..snipdeck_ui::ViewerData::default()
+    });
+    let _ = h.render_settled();
+    // The scroll surface ends at the window width less the card's inset (Space.s6, 24) and padding (Space.s4, 16).
+    let surface_right = 1040.0 - 24.0 - 16.0;
+    let text: Vec<_> = ElementQuery::from_root(&h.component)
+        .match_accessible_role(AccessibleRole::Text)
+        .find_all()
+        .into_iter()
+        .filter(|e| e.accessible_label().is_some_and(|l| l.starts_with("wordy")))
+        .collect();
+    assert_clear_of_well(
+        "item viewer",
+        right(text.first().expect("the viewer's text")),
+        surface_right,
+    );
 }
 
 #[test]
@@ -257,5 +356,24 @@ fn a_multi_line_text_field_wraps_clear_of_the_scrollbar_well() {
     assert!(
         multi <= single - WELL + 0.5,
         "multi-line text spans {multi}, the single-line field {single}: the hovered well takes {WELL}"
+    );
+}
+
+#[test]
+fn a_scrolling_dialog_body_wraps_clear_of_the_scrollbar_well_and_a_short_one_keeps_its_width() {
+    let open = |body: &str| {
+        let h = Harness::new(snipdeck_ui::DialogGallery::new, 420, 300);
+        h.component.set_open(true);
+        h.component.set_long_body(body.into());
+        let _ = h.render_settled();
+        let w = h.component.get_body_text_w();
+        (h, w)
+    };
+    let (_short_h, short) = open("A short body.");
+    let (_long_h, long) = open(&"A long body that keeps going. ".repeat(80));
+    assert!(short > 0.0, "the short body has a width");
+    assert!(
+        long <= short - WELL + 0.5,
+        "a scrolling body spans {long}, a short one {short}: the hovered well takes {WELL}"
     );
 }
