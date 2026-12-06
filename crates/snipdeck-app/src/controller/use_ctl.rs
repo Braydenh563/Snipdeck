@@ -601,7 +601,7 @@ where
         // no key protection) nothing is stored: the editor opens on the text with Sensitive on and
         // says why.
         if sensitive && self.ensure_key(true).is_err() {
-            self.open_new_item_with(origin, text, title, kind, true);
+            self.open_new_item_with(origin, text, &title, kind, true);
             return false;
         }
         let kind = kind.unwrap_or_else(|| capture::detect_kind(text));
