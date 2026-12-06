@@ -69,3 +69,6 @@ Not verified at runtime anywhere: code/log/test evidence only. Windows-only item
 | work-order [ ] items: merge workers (all listed merged), blind1/2/3 fixes (#53-#107), empty-state (#55), audit3 data (#58,#64,#70,#81), rail one gear (#75), Fable blind 2 (#76) and 3 (#92) | work-order:11-23 | PR list |
 | Audit final3/final2 (4 High, 27 Med): data/bindings/platform/ux | final3.md | #58-#84 batches; remaining items listed as "deferred by decision (SPEC.md:278-290)" |
 | Visual / v1 T1-T13, Windows 2026-10-21 | now.md v1 T-items | archived in earlier PRs; Windows unverified |
+
+## Deferred to the Fable blind-test round (2026-12-06, hub)
+Need a repro or design call; the Fable blind tests re-check them on the current build: Trash visible "Restore" label; Trash detail "Select an item…" vs footer "1 selected"; "Def…" board name cut; third pin "+1 more"; quick-box 24px shift; M19 Trash restore message.
