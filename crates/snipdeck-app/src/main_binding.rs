@@ -1096,7 +1096,7 @@ where
                 if is_slow_query(&query) {
                     let core = Rc::clone(&core);
                     timer.start(slint::TimerMode::SingleShot, QUERY_DEBOUNCE, move || {
-                        core.act(|ctl| ctl.main_set_query(&query))
+                        core.act(|ctl| ctl.main_set_query(&query));
                     });
                 } else {
                     timer.stop();
