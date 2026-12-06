@@ -846,21 +846,8 @@ export component MainWindow inherits Window {
     property <int> rcur: root.recent-rows.length == 0 ? -1 : min(max(root.recent-cursor, 0), root.recent-rows.length - 1);
     // The recent list keeps its cursor row in view only after a cursor move (see `follow-cursor`).
     property <bool> rfollow-cursor: true;
+    changed rcur => { root.rfollow-cursor = true; }
     property <int> last-rcur: 0;
-    // A jump of more than a page (End, Page Down) lands on a row the ListView has not built yet: estimate its place from the
-    // average row height; once the row exists `reveal` places it exactly (audit 4 M11, as `changed cur` does for the items).
-    changed rcur => {
-        root.rfollow-cursor = true;
-        let avg = max(Space.hit, rlist.content-height / max(1, root.recent-rows.length));
-        let jump = abs(root.rcur - root.last-rcur) > max(1, floor(rlist.height / avg) - 1);
-        root.last-rcur = root.rcur;
-        if (root.rcur == 0) {
-            rlist.content-y = 0px;
-        } else if (root.rcur > 0 && jump) {
-            let centred = root.rcur * avg - (rlist.height - avg) / 2;
-            rlist.content-y = min(0px, max(rlist.height - rlist.content-height, -centred));
-        }
-    }
     function move-recent(to: int) {
         root.recent-cursor = min(max(to, 0), root.recent-rows.length - 1);
     }
@@ -3204,6 +3191,21 @@ export component MainWindow inherits Window {
                         Rectangle {
                             vertical-stretch: 1;
                             // As cursor-menu-y does for the item list: the row's top from the average row height, kept in the list.
+                            // A jump of more than a page (End, Page Down) lands on a row the ListView has not built yet: estimate its
+                            // place from the average row height; once the row exists `reveal` places it exactly (audit 4 M11, as
+                            // `changed cur` does for the items).
+                            property <int> cursor-row: root.rcur;
+                            changed cursor-row => {
+                                let avg = max(Space.hit, rlist.content-height / max(1, root.recent-rows.length));
+                                let jump = abs(root.rcur - root.last-rcur) * avg > rlist.height;
+                                root.last-rcur = root.rcur;
+                                if (root.rcur == 0) {
+                                    rlist.content-y = 0px;
+                                } else if (root.rcur > 0 && jump) {
+                                    let centred = root.rcur * avg - (rlist.height - avg) / 2;
+                                    rlist.content-y = min(0px, max(rlist.height - rlist.content-height, -centred));
+                                }
+                            }
                             property <int> menu-key: root.recent-menu-key;
                             changed menu-key => {
                                 let row-h = max(Space.hit, rlist.content-height / max(1, root.recent-rows.length));
