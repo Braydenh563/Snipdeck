@@ -5049,6 +5049,9 @@ msgstr "色 カラー ドット 色合い アクセント セクション グル
 msgid "copy clone twice"
 msgstr "コピー 複製"
 
+msgid "create tags label add"
+msgstr "作成 タグ ラベル 追加"
+
 msgid "creates “{}”"
 msgstr "「{}」を作成"
 

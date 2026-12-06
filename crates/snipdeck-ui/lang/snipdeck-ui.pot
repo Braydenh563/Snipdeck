@@ -346,7 +346,7 @@ msgstr ""
 msgid "Already saved in {}"
 msgstr ""
 
-#: ui/list_manager.slint:327 ui/main_window.slint:4136
+#: ui/list_manager.slint:327 ui/main_window.slint:4137
 msgid "Also delete its items"
 msgstr ""
 
@@ -688,7 +688,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:385 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:248 ui/editors.slint:2051 ui/editors.slint:2517 ui/editors.slint:3047 ui/editors.slint:3066 ui/help.slint:554 ui/list_manager.slint:335 ui/main_window.slint:4141 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1396 ui/settings.slint:1430 ui/settings.slint:2084 ui/settings.slint:2164 ui/template_fill.slint:368
+#: ui/board_manager.slint:385 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:248 ui/editors.slint:2051 ui/editors.slint:2517 ui/editors.slint:3048 ui/editors.slint:3067 ui/help.slint:554 ui/list_manager.slint:335 ui/main_window.slint:4142 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1396 ui/settings.slint:1430 ui/settings.slint:2084 ui/settings.slint:2164 ui/template_fill.slint:368
 msgid "Cancel"
 msgstr ""
 
@@ -994,7 +994,7 @@ msgstr ""
 msgid "Comma"
 msgstr ""
 
-#: ui/command_texts.slint:101 ui/main_window.slint:2287 ui/shortcut_texts.slint:28 ui/shortcut_texts.slint:29
+#: ui/command_texts.slint:102 ui/main_window.slint:2287 ui/shortcut_texts.slint:28 ui/shortcut_texts.slint:29
 msgid "Commands"
 msgstr ""
 
@@ -1854,7 +1854,7 @@ msgstr ""
 msgid "Every command, one search away"
 msgstr ""
 
-#: ui/editors.slint:3043
+#: ui/editors.slint:3044
 msgid "Every item tagged “{}” gets “{}” and “{}” is deleted. You can undo it."
 msgstr ""
 
@@ -2110,15 +2110,15 @@ msgstr ""
 msgid "Go to Trash"
 msgstr ""
 
-#: ui/command_texts.slint:92
+#: ui/command_texts.slint:93
 msgid "Go to board “{}”"
 msgstr ""
 
-#: ui/command_texts.slint:95
+#: ui/command_texts.slint:96
 msgid "Go to list “{}” on {}"
 msgstr ""
 
-#: ui/command_texts.slint:98
+#: ui/command_texts.slint:99
 msgid "Go to tag “{}”"
 msgstr ""
 
@@ -2886,11 +2886,11 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: ui/editors.slint:3051
+#: ui/editors.slint:3052
 msgid "Merge"
 msgstr ""
 
-#: ui/editors.slint:3042
+#: ui/editors.slint:3043
 msgid "Merge into “{}”?"
 msgstr ""
 
@@ -3126,7 +3126,7 @@ msgstr ""
 msgid "Navigation"
 msgstr ""
 
-#: ui/editors.slint:3014
+#: ui/editors.slint:3015
 msgid "Nest tag {} under"
 msgstr ""
 
@@ -3206,7 +3206,7 @@ msgstr ""
 msgid "New tag, then Enter"
 msgstr ""
 
-#: ui/main_window.slint:4018 ui/menu_texts.slint:127
+#: ui/command_texts.slint:86 ui/main_window.slint:4018 ui/menu_texts.slint:127
 msgid "New tag…"
 msgstr ""
 
@@ -4062,7 +4062,7 @@ msgstr ""
 msgid "Pick the other colour from the screen"
 msgstr ""
 
-#: ui/editors.slint:3015
+#: ui/editors.slint:3016
 msgid "Pick the tag it goes under. Its own nested tags go with it. Esc closes."
 msgstr ""
 
@@ -5418,7 +5418,7 @@ msgstr ""
 msgid "Tag: {}"
 msgstr ""
 
-#: ui/components/detail-pane.slint:222 ui/editors.slint:1837 ui/editors.slint:1907 ui/editors.slint:2681 ui/editors.slint:2866 ui/editors.slint:3023 ui/main_window.slint:1991 ui/main_window.slint:3976 ui/main_window.slint:4023 ui/onboarding.slint:515
+#: ui/components/detail-pane.slint:222 ui/editors.slint:1837 ui/editors.slint:1907 ui/editors.slint:2681 ui/editors.slint:2866 ui/editors.slint:3024 ui/main_window.slint:1991 ui/main_window.slint:3976 ui/main_window.slint:4023 ui/onboarding.slint:515
 msgid "Tags"
 msgstr ""
 
@@ -5952,7 +5952,7 @@ msgstr ""
 msgid "Top level"
 msgstr ""
 
-#: ui/editors.slint:3028
+#: ui/editors.slint:3029
 msgid "Top level (not nested)"
 msgstr ""
 
@@ -6024,11 +6024,11 @@ msgstr ""
 msgid "Turn off, keep them"
 msgstr ""
 
-#: ui/command_texts.slint:89
+#: ui/command_texts.slint:90
 msgid "Turn on the Colours tab in Settings"
 msgstr ""
 
-#: ui/command_texts.slint:88
+#: ui/command_texts.slint:89
 msgid "Turn on the Symbols tab in Settings"
 msgstr ""
 
@@ -6048,7 +6048,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: ui/command_texts.slint:102
+#: ui/command_texts.slint:103
 msgid "Type a command"
 msgstr ""
 
@@ -6740,6 +6740,10 @@ msgstr ""
 
 #: ui/command_texts.slint:44
 msgid "copy clone twice"
+msgstr ""
+
+#: ui/command_texts.slint:86
+msgid "create tags label add"
 msgstr ""
 
 #: ui/panel.slint:3158
