@@ -98,7 +98,8 @@ fn the_list_opens_below_flips_above_and_stays_on_the_monitor() {
     // Taller than either side: the larger side, cut to it.
     let mid = Rect { y: 500, ..trigger };
     let cut = place_dropdown((200, 2000), mid, SCREEN, 4);
-    assert_eq!((cut.y, cut.h), (536, 500));
+    // The room below: 1040 - (500 + 32 + 4).
+    assert_eq!((cut.y, cut.h), (536, 504));
 }
 
 /// A Panel window (it holds the `DropdownBridge` global) served by a dropdown host.
