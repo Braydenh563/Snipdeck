@@ -606,12 +606,20 @@ where
             return;
         }
         let now = self.clock.now();
-        let changes = step.undo_changes();
         // A creation is kept whole before it is erased, so that Redo can make it again.
+        let targets = undo_targets(&self.store, &step);
         let made = step
             .is_creation()
-            .then(|| keep_made(&self.store, &creation_targets(&step)))
+            .then(|| keep_made(&self.store, &targets))
             .flatten();
+        // One that cannot be kept (a secret, or too many bytes) is not erased for good with no
+        // Redo and no word: it goes to the Trash, and the toast says so (audit 4 M5).
+        let to_trash = step.is_creation() && made.is_none();
+        let changes = if to_trash {
+            vec![Change::Trash(targets.clone())]
+        } else {
+            undo_changes_for(&step, &targets)
+        };
         let done = self.store.atomically(|b| {
             for change in &changes {
                 apply(b, change, now)?;
@@ -620,12 +628,18 @@ where
         });
         match done {
             Ok(()) => {
-                let message = restored_count(&step).map_or(
-                    ToastMessage::Undone {
-                        action: step.action,
-                    },
-                    |count| ToastMessage::Restored { count },
-                );
+                let message = if to_trash {
+                    ToastMessage::ItemsTrashed {
+                        count: targets.len(),
+                    }
+                } else {
+                    restored_count(&step).map_or(
+                        ToastMessage::Undone {
+                            action: step.action,
+                        },
+                        |count| ToastMessage::Restored { count },
+                    )
+                };
                 self.history.undone(step.id, made);
                 self.show_toast(Toast {
                     kind: ToastKind::Success,
@@ -674,6 +688,75 @@ fn creation_targets(step: &Step) -> Vec<Trashable> {
         .collect()
 }
 
+/// What undoing creation step `step` removes. An import (audit 4 M4) names the items it added: a
+/// board or list it made goes only when everything left in it is one of those, so what was put
+/// there afterwards is not erased for good; the imported items of a container that stays are
+/// removed one by one. Any other creation removes exactly what it made.
+fn undo_targets<S: Library>(store: &S, step: &Step) -> Vec<Trashable> {
+    let all = creation_targets(step);
+    if step.action != Action::Restore || !step.is_creation() {
+        return all;
+    }
+    let imported: std::collections::HashSet<ItemId> = all
+        .iter()
+        .filter_map(|t| match t {
+            Trashable::Item(id) => Some(*id),
+            _ => None,
+        })
+        .collect();
+    let all_imported = |list: ListId| {
+        store
+            .items(list)
+            .is_ok_and(|items| items.iter().all(|i| imported.contains(&i.id)))
+    };
+    let mut targets = Vec::new();
+    let mut covered = std::collections::HashSet::new();
+    let cover = |list: ListId, covered: &mut std::collections::HashSet<ItemId>| {
+        for item in store.items(list).unwrap_or_default() {
+            covered.insert(item.id);
+        }
+    };
+    for target in &all {
+        match *target {
+            Trashable::Board(id) => {
+                let lists = store.lists(id).unwrap_or_default();
+                if lists.iter().all(|l| all_imported(l.id)) {
+                    targets.push(Trashable::Board(id));
+                    for l in &lists {
+                        cover(l.id, &mut covered);
+                    }
+                } else {
+                    for l in lists.iter().filter(|l| all_imported(l.id)) {
+                        targets.push(Trashable::List(l.id));
+                        cover(l.id, &mut covered);
+                    }
+                }
+            }
+            Trashable::List(id) if all_imported(id) => {
+                targets.push(Trashable::List(id));
+                cover(id, &mut covered);
+            }
+            Trashable::List(_) | Trashable::Item(_) => {}
+        }
+    }
+    targets.extend(
+        imported
+            .iter()
+            .filter(|id| !covered.contains(*id))
+            .map(|id| Trashable::Item(*id)),
+    );
+    targets
+}
+
+/// The changes that undo `step`: its own inverse, or for a creation the removal of `targets`.
+fn undo_changes_for(step: &Step, targets: &[Trashable]) -> Vec<Change> {
+    if step.is_creation() {
+        vec![Change::Erase(targets.to_vec())]
+    } else {
+        step.undo_changes()
+    }
+}
+
 /// How many Trash entries a delete step took, so its undo says "Restored 3 items".
 fn restored_count(step: &Step) -> Option<usize> {
     if step.action != Action::Delete {
@@ -715,5 +798,50 @@ mod tests {
             ..step
         };
         assert_eq!(restored_count(&other), None);
+    }
+
+    /// Audit 4 M4: an import's undo removes a list it made only when nothing else is in it; what
+    /// was put in afterwards stays, and the imported items of that list go one by one.
+    #[test]
+    fn an_imports_undo_leaves_what_was_added_to_its_lists_afterwards() {
+        use snipdeck_core::{Board, Item, ItemKind, List, Name, Placement, Timestamp};
+        use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let name = |s: &str| Name::new(s).unwrap();
+        let mut store = Store::open_in_memory().unwrap();
+        let board = Board::new(name("B"), now);
+        store.insert_board(&board, Placement::Last).unwrap();
+        let list = List::new(board.id, name("L"), now);
+        store.insert_list(&list, Placement::Last).unwrap();
+        let text = |title: &str| {
+            let item = Item::new(list.id, title.to_owned(), ItemKind::Text, now);
+            let content =
+                snipdeck_core::Content::Inline(snipdeck_core::Inline::new(b"x".to_vec()).unwrap());
+            let formats =
+                snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(content)]).unwrap();
+            (item, formats)
+        };
+        let (imported, f) = text("imported");
+        store.insert_item(&imported, &f, Placement::Last).unwrap();
+        let step = Step {
+            id: 1,
+            action: Action::Restore,
+            changes: vec![
+                Change::Create(vec![Trashable::List(list.id)]),
+                Change::Create(vec![Trashable::Item(imported.id)]),
+            ],
+        };
+        assert_eq!(
+            undo_targets(&store, &step),
+            [Trashable::List(list.id)],
+            "nothing else is in the list: it goes whole"
+        );
+        let (mine, f) = text("mine");
+        store.insert_item(&mine, &f, Placement::Last).unwrap();
+        assert_eq!(
+            undo_targets(&store, &step),
+            [Trashable::Item(imported.id)],
+            "the person's item keeps the list; only the imported item goes"
+        );
     }
 }
