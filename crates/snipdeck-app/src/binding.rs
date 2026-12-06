@@ -372,6 +372,8 @@ struct Core<S, C: Clipboard, K, T> {
     host: Rc<dyn PopupHost>,
     /// The suggestion hint at the caret (made on first use).
     hint: crate::suggest_hint::SuggestHint,
+    /// Spike: drop-down lists in their own window (Windows only; the in-window list elsewhere).
+    dropdown: Rc<crate::dropdown_window::DetachedDropdown>,
     /// The number of the hint that is up, 0 for none.
     hints: HintIds,
     on_effect: Box<dyn Fn(&Effect)>,
@@ -425,6 +427,7 @@ where
                 controller: Rc::clone(controller),
                 window: window.as_weak(),
                 hint: crate::suggest_hint::SuggestHint::new(Rc::clone(&host)),
+                dropdown: crate::dropdown_window::DetachedDropdown::new(Rc::clone(&host)),
                 hints: HintIds::default(),
                 host,
                 on_effect,
@@ -1047,6 +1050,12 @@ where
         let core = Core::new(this, window, host, Box::new(on_effect));
         core.act(|ctl| ctl.set_group_name(&window.invoke_group_default_name()));
         core.wire_colours(window);
+        // Spike: the Colours scheme list opens in its own window on Windows, where the host can
+        // place it; elsewhere (and in the goldens) the field keeps its in-window list.
+        if cfg!(windows) {
+            core.dropdown
+                .bind(window, crate::dropdown_window::Restore::Target);
+        }
         core.sync();
         {
             // Where the other windows open over the Panel, while it is shown.
