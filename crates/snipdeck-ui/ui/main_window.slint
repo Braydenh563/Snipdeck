@@ -157,9 +157,11 @@ component ToolbarButton inherits Rectangle {
     accessible-role: button;
     accessible-label: root.tooltip;
     accessible-value: root.value;
-    // A button with a caret opens a menu, and `active` is then "the menu is open".
+    // A button with a caret opens a menu. `menu-open` is whether it is open; it follows `active` unless the host says
+    // otherwise (the Filter button is `active` while a filter is set, not only while its menu shows).
+    in property <bool> menu-open: root.active;
     accessible-expandable: root.caret;
-    accessible-expanded: root.caret && root.active;
+    accessible-expanded: root.caret && root.menu-open;
     accessible-action-default => { root.clicked(); }
     animate background { duration: Motion.instant; easing: Motion.out; }
 
@@ -723,6 +725,7 @@ export component MainWindow inherits Window {
         if (root.overlay-open) {
             return;
         }
+        root.note-key-origin();
         root.palette-open = true;
         root.palette-opened();
     }
@@ -1044,6 +1047,16 @@ export component MainWindow inherits Window {
         }
     }
 
+    // A dialog or the palette opened from a key hands the keys back to where they were: the sidebar or the item list. (Opened
+    // from a menu, neither holds the focus and the menu's own note stands.)
+    function note-key-origin() {
+        if (nav-scope.has-focus) {
+            root.nav-origin = true;
+        } else if (items-scope.has-focus) {
+            root.nav-origin = false;
+        }
+    }
+
     function open-nav-menu(flat: int, x: length, y: length) {
         root.nav-origin = true;
         root.nav-menu-flat = flat;
@@ -1095,6 +1108,7 @@ export component MainWindow inherits Window {
 
     // ---- Confirmation ---------------------------------------------------------------------------
     function ask(kind: int, target: int) {
+        root.note-key-origin();
         root.confirm-kind = kind;
         root.confirm-target = target;
         root.list-delete-items = false;
@@ -1443,6 +1457,10 @@ export component MainWindow inherits Window {
         } else if (i == 9) {
             root.act(ItemAction.pin, index);
         } else if (i == 10 || i == 11) {
+            // The host moves its own cursor row: put the cursor on the row the menu was opened on first (main 5).
+            if (root.cursor != index) {
+                root.select-requested(index, SelectMode.replace);
+            }
             root.cursor = index;
             root.item-reorder-requested(i == 10 ? -1 : 1);
         } else if (i == 12) {
@@ -2455,6 +2473,7 @@ export component MainWindow inherits Window {
                                 tooltip: @tr("Filter the items");
                                 caret: true;
                                 active: root.filter-menu-open || root.filter-count() > 0;
+                                menu-open: root.filter-menu-open;
                                 focus-request: root.filter-focus;
                                 y: (parent.height - self.height) / 2;
                                 clicked => { root.open-filter-menu(self.absolute-position.x, self.absolute-position.y, self.height); }
@@ -3623,8 +3642,8 @@ export component MainWindow inherits Window {
                 accessible-value-minimum: 240;
                 accessible-value-maximum: 560;
                 accessible-value-step: 8;
-                accessible-action-increment => { root.set-detail-width(root.detail-width - 8, true); }
-                accessible-action-decrement => { root.set-detail-width(root.detail-width + 8, true); }
+                accessible-action-increment => { root.set-detail-width(root.detail-width + 8, true); }
+                accessible-action-decrement => { root.set-detail-width(root.detail-width - 8, true); }
                 changed has-focus => { root.detail-splitter-focused = self.has-focus; }
                 key-pressed(event) => {
                     if (event.text == Key.LeftArrow) {
@@ -3686,8 +3705,10 @@ export component MainWindow inherits Window {
     // A heading row: the rail's icon-button row, or the SidebarHeading (main 7: the rail's row is a control high).
     property <length> nav-head-h: (root.compact ? root.ctl-h + Space.s1 : max(Space.hit, Type.line-xs + Space.s2)) + Space.s0-5;
     function nav-row-top(flat: int) -> length {
-        Space.s1 + flat * root.nav-row-h + (flat >= 4 ? root.nav-head-h : 0px) + (flat >= 4 + root.n-lists ? root.nav-head-h : 0px)
+        Space.s1 + flat * root.nav-row-h + (flat >= 4 ? root.nav-head-h : 0px) + (flat >= 4 + root.n-lists && !root.compact ? root.nav-head-h : 0px)
     }
+    // Deleting the last tag leaves the cursor one past the end: pull it back so a row shows the ring.
+    changed nav-total => { root.nav-cursor = max(0, min(root.nav-cursor, root.nav-total - 1)); }
     changed nav-cursor => {
         let y = root.nav-row-top(root.nav-cursor);
         if (y + nav-flick.content-y < 0px) {

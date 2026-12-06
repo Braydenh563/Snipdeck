@@ -5,7 +5,8 @@ permissive and compatible with GPL-3.0; the copyright and permission notices are
 their licences require. The sources and their sha256 hashes are pinned in `scripts/symbols.lock`.
 
 Emoji art: Microsoft Fluent Emoji (MIT); country and region flags: Flag Icons (MIT). Emoji names and search keywords: Unicode CLDR (Unicode
-License v3). Icons: Phosphor (MIT). The kaomoji list is original work of this repository
+License v3). Character names: Unicode `UnicodeData.txt`; pinyin readings: Unicode Unihan (both Unicode License v3).
+Japanese kana readings were generated with pykakasi (GPL-3.0-or-later, with its bundled dictionary data). Icons: Phosphor (MIT). The kaomoji list is original work of this repository
 (GPL-3.0-only). Fonts: IBM Plex and Noto (SIL OFL 1.1). The program also contains this text, so every
 package carries it (Help > About > Third-party notices).
 

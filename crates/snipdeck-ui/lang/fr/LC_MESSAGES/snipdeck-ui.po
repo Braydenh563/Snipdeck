@@ -79,8 +79,10 @@ msgstr "Une accolade littérale dans le texte."
 msgid "A master password is on and your sensitive items are locked."
 msgstr "Un mot de passe principal est activé et vos extraits sensibles sont verrouillés."
 
-msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
-msgstr "Un mot de passe principal est activé. Snipdeck le demande lors de la première utilisation d’un extrait sensible, puis de nouveau après {} minutes sans utilisation."
+msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use."
+msgid_plural "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
+msgstr[0] "Un mot de passe principal est activé. Snipdeck le demande lors de la première utilisation d’un extrait sensible, puis de nouveau après {} minute sans utilisation."
+msgstr[1] "Un mot de passe principal est activé. Snipdeck le demande lors de la première utilisation d’un extrait sensible, puis de nouveau après {} minutes sans utilisation."
 
 msgid "A master password locks your sensitive items."
 msgstr "Un mot de passe principal verrouille vos extraits sensibles."
@@ -223,8 +225,10 @@ msgstr "Ajouté à {}"
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "Ajouté à {}. Certains éléments ont été ignorés : dossiers, et fichiers vides, trop volumineux ou illisibles."
 
-msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
-msgstr "Ajoute un mot de passe en plus de la protection propre à Windows pour vos extraits sensibles. Il est demandé à la première utilisation d’un extrait sensible, puis après {} minutes sans utilisation. Sous Windows, vous pouvez ensuite aussi déverrouiller avec Windows Hello."
+msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
+msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
+msgstr[0] "Ajoute un mot de passe en plus de la protection propre à Windows pour vos extraits sensibles. Il est demandé à la première utilisation d’un extrait sensible, puis après {} minute sans utilisation. Sous Windows, vous pouvez ensuite aussi déverrouiller avec Windows Hello."
+msgstr[1] "Ajoute un mot de passe en plus de la protection propre à Windows pour vos extraits sensibles. Il est demandé à la première utilisation d’un extrait sensible, puis après {} minutes sans utilisation. Sous Windows, vous pouvez ensuite aussi déverrouiller avec Windows Hello."
 
 msgid "Adds a text item to {}"
 msgstr "Ajoute un extrait de texte à {}"
@@ -4932,8 +4936,8 @@ msgstr "Votre bibliothèque actuelle est mise de côté, pas supprimée. Les ext
 msgid "Your first item"
 msgstr "Votre premier extrait"
 
-msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
-msgstr "Votre bibliothèque n’a pas pu être ouverte ; elle a été déplacée vers {} dans votre dossier de données Snipdeck. Aide > Reconstruire depuis une sauvegarde restaure votre sauvegarde la plus récente."
+msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
+msgstr "Votre bibliothèque n’a pas pu être ouverte ; elle a été déplacée vers {} dans votre dossier de données Snipdeck. Paramètres > Sauvegardes et vos données > Restaurer ramène une sauvegarde."
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "Votre bibliothèque n’a pas pu être ouverte ; elle a été déplacée vers {} dans votre dossier de données Snipdeck. Il n’y a pas encore de sauvegarde à restaurer."

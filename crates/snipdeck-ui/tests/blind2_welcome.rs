@@ -71,6 +71,28 @@ fn the_tour_opens_with_the_focus_on_next() {
     });
 }
 
+// audit 4 ux 2: a step's own controls leave with the step; the focus goes back to Next so Enter and Esc keep working.
+#[test]
+fn going_back_from_a_step_returns_the_focus_to_next() {
+    on_ui_thread(|| {
+        let ui = open(1);
+        for _ in 0..8 {
+            if focus_name(&ui) == button("Back") {
+                break;
+            }
+            tab(&ui, Key::Backtab);
+        }
+        assert_eq!(focus_name(&ui), button("Back"));
+        ui.set_step(0);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(
+            focus_name(&ui),
+            button("Next"),
+            "Back is gone, the focus is not"
+        );
+    });
+}
+
 #[test]
 fn skip_is_the_last_stop_after_back_and_next() {
     on_ui_thread(|| {

@@ -513,6 +513,8 @@ export component SettingsPage inherits Window {
     // The row's Delete, pressed twice (the first press only asks); the host removes the file and lists again.
     callback backup-delete-requested(index: int);
     property <int> backup-delete-pending: -1;
+    // The list is re-read on a worker and its rows move: a pending "press again" names a row by number, so it ends when the list changes.
+    changed backups => { root.backup-delete-pending = -1; }
     callback open-data-folder-requested();
     callback open-backups-folder-requested();
     callback export-requested();
@@ -662,6 +664,8 @@ export component SettingsPage inherits Window {
                     root.close-erase();
                 } else if (root.master-mode != MasterMode.closed && !root.master-busy) {
                     root.close-master();
+                } else if (root.master-mode != MasterMode.closed && root.master-busy) {
+                    // A step is running: closing now would hide its failure. Esc waits for it.
                 } else if (root.clear-recent-ask || root.picker-recents-asking || root.recent-off-ask) {
                     // Esc on "Delete what Recent has kept?" is "Keep Recent on".
                     root.clear-recent-ask = false;
@@ -1513,8 +1517,8 @@ export component SettingsPage inherits Window {
                             : root.master-state == 2
                             ? (root.master-locked
                                 ? @tr("A master password is on and your sensitive items are locked.")
-                                : @tr("A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use.", root.master-idle-minutes))
-                            : @tr("Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello.", root.master-idle-minutes);
+                                : @tr("A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use." | "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use." % root.master-idle-minutes, root.master-idle-minutes))
+                            : @tr("Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello." | "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello." % root.master-idle-minutes, root.master-idle-minutes);
                         HorizontalLayout {
                             spacing: Space.s2;
                             if root.master-state != 2: Button {

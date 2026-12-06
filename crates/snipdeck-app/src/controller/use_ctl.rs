@@ -311,6 +311,11 @@ where
         let item = self.picker.as_ref()?.item_at(index);
         // A row that is not there leaves the Picker open.
         if item.is_some() {
+            // A paste still waiting for its Target refuses the use: the Picker stays open (with the toast) rather than
+            // closing on nothing (panel 1).
+            if !self.begin_use() {
+                return None;
+            }
             self.picker = None;
         }
         item
@@ -326,6 +331,9 @@ where
     /// [`picker_take`](Self::picker_take) for quick-use number `n`.
     pub fn picker_take_number(&mut self, n: u8) -> Option<ItemId> {
         let item = self.picker.as_ref()?.quick_use(n)?;
+        if !self.begin_use() {
+            return None;
+        }
         self.picker = None;
         Some(item)
     }
@@ -416,6 +424,11 @@ where
         if fill.first_missing().is_some() {
             return None;
         }
+        // A paste still waiting refuses the use: the form keeps its answers (with the toast), it is not closed empty.
+        if !self.begin_use() {
+            return None;
+        }
+        let fill = self.fill.as_mut()?;
         let submission = FillSubmission {
             item: fill.item(),
             mode: fill.mode(),

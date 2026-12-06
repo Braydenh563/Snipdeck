@@ -452,10 +452,14 @@ where
                         label: ChooseLabel::Tag(tree.path(tag)),
                     })
                     .collect();
-                entries.push(ChooseEntry {
-                    label: ChooseLabel::NewTag,
-                    checked: false,
-                });
+                // "New tag…" opens one item's editor: with several rows selected it would tag only one of them, so the
+                // row is offered for a single target (recent-b 4).
+                if items.len() <= 1 {
+                    entries.push(ChooseEntry {
+                        label: ChooseLabel::NewTag,
+                        checked: false,
+                    });
+                }
                 Some(ChooseMenu { entries })
             }
             PanelMenu::PasteAs(id) if let Some(c) = self.colour_of_item(id) => Some(ChooseMenu {
