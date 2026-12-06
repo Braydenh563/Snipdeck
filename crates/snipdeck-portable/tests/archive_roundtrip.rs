@@ -424,3 +424,26 @@ fn a_library_with_more_than_65535_assets_round_trips_through_zip64() {
     assert_eq!(counts(&fresh), (1, 1, 70_000, 0));
     assert_healthy(&fresh);
 }
+
+// audit 4 data 4: a list moved to another board since the backup is found by its id, not made again in the old board.
+#[test]
+fn a_restore_finds_a_list_that_moved_to_another_board() {
+    let mut lib = sample_store();
+    let bytes = export_bytes(&lib, &ExportOptions::default());
+    let boards = lib.boards().unwrap();
+    let (from, to) = (boards[0].id, boards[1].id);
+    let moved = lib.lists(from).unwrap().remove(0);
+    let at = snipdeck_core::Placement::Last;
+    lib.move_list(moved.id, to, at).unwrap();
+    let count = |s: &snipdeck_store::Store| {
+        s.boards()
+            .unwrap()
+            .iter()
+            .map(|b| s.lists(b.id).unwrap().len())
+            .sum::<usize>()
+    };
+    let before = count(&lib);
+    let report = import(&mut lib, &bytes, &restore_boards());
+    assert_eq!(report.lists_added, 0, "{report:?}");
+    assert_eq!(count(&lib), before, "no empty duplicate");
+}

@@ -122,6 +122,9 @@ where
                 } else {
                     self.item_editor_seq += 1;
                     slot.seq = self.item_editor_seq;
+                    // The kept draft of a half-typed new item stays as it is: this editor neither saves over it nor clears it
+                    // (library 3), as the secret-paste path does.
+                    slot.no_draft = true;
                     self.item_editor = Some(slot);
                 }
             }

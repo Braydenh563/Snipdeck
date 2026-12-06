@@ -15,9 +15,9 @@ first start.
 - HSL and HSB copies keep one decimal (`hsl(214.8, 64.9%, 53.1%)`) so a copied colour pastes back unchanged. Copying the Name of a colour no CSS keyword equals now says why it copied nothing.
 - **The Panel**: a strip at the screen edge that never takes the focus from the app you are typing in. List
   tabs, a pinned strip, search, a row menu (Use, Copy, Edit, Pin, Move, Colour, Sensitive, Delete), and a menu
-  of its own (Open Snipdeck, New snippet, Settings, Pause hotkeys, Quit).
+  of its own (Open Snipdeck, New item, Settings, Pause hotkeys, Quit).
 - A **New item** row in the Panel, multi-select with a bulk bar (move, colour, sensitive, delete), **Show
-  numbers**, and **Reset size and position**. Resize by dragging its edges (260 to 480 pixels wide); size and
+  numbers**, and **Reset size and position**. Resize by dragging its edges (284 to 480 pixels wide); size and
   place are remembered for each monitor. The keep-on-top button is a pin icon that looks pressed when on.
 - **Edge docking**: the Panel floats wherever you drop it. Hold the pointer at a screen edge while dragging and a
   frame with "Release to dock" shows where it will go; pull back to cancel. A docked Panel tucks into a thin tab

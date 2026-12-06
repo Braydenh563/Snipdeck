@@ -57,8 +57,8 @@ export component Button inherits Rectangle {
         : root.variant == ButtonVariant.danger
         ? (root.pressed ? Theme.danger-solid.darker(0.3) : root.hovered ? Theme.danger-solid.darker(0.15) : Theme.danger-solid)
         : root.variant == ButtonVariant.secondary
-        ? (root.pressed ? StateColor.pressed() : root.hovered ? Theme.bg-hover : root.checked ? Theme.bg-selected : Theme.bg-surface)
-        : (root.pressed ? StateColor.pressed() : root.hovered ? Theme.bg-hover : root.checked ? Theme.bg-selected : transparent);
+        ? (root.pressed ? StateColor.pressed() : root.checked ? Theme.bg-selected : root.hovered ? Theme.bg-hover : Theme.bg-surface)
+        : (root.pressed ? StateColor.pressed() : root.checked ? Theme.bg-selected : root.hovered ? Theme.bg-hover : transparent);
     // High contrast shows a disabled button in the system's disabled colour (GrayText), not dimmed: one disabled colour
     // everywhere, as menus use (blind test 1, M20).
     property <bool> hc-off: SystemLook.high-contrast && !root.enabled;

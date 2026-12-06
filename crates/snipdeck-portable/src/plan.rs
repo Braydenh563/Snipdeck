@@ -476,11 +476,24 @@ fn write(
             let existing_list = if plan.reuse_existing {
                 let key = name_key(plan_list.name.as_str());
                 let lists = lib.lists(board.id)?;
-                let by_id = plan_list
-                    .origin
-                    .and_then(|id| lists.iter().position(|l| l.id == id));
-                let by_name = || lists.iter().position(|l| name_key(l.name.as_str()) == key);
-                by_id.or_else(by_name).map(|i| lists[i].clone())
+                // A list moved to another board since the backup keeps its id: it is found wherever it is now, so the
+                // restore does not make an empty duplicate in the old board (data 4).
+                let mut by_id: Option<List> = None;
+                if let Some(id) = plan_list.origin {
+                    for b in lib.boards()? {
+                        if let Some(l) = lib.lists(b.id)?.into_iter().find(|l| l.id == id) {
+                            by_id = Some(l);
+                            break;
+                        }
+                    }
+                }
+                let by_name = || {
+                    lists
+                        .iter()
+                        .position(|l| name_key(l.name.as_str()) == key)
+                        .map(|i| lists[i].clone())
+                };
+                by_id.or_else(by_name)
             } else {
                 None
             };

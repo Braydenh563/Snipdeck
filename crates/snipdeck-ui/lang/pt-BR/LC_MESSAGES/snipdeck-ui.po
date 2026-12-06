@@ -79,8 +79,10 @@ msgstr "Uma chave literal no texto."
 msgid "A master password is on and your sensitive items are locked."
 msgstr "Uma senha mestra está ativada e seus trechos sensíveis estão bloqueados."
 
-msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
-msgstr "A senha mestra está ativada. O Snipdeck a pede quando você usa um trecho sensível pela primeira vez e de novo após {} minutos sem uso."
+msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use."
+msgid_plural "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
+msgstr[0] "A senha mestra está ativada. O Snipdeck a pede quando você usa um trecho sensível pela primeira vez e de novo após {} minuto sem uso."
+msgstr[1] "A senha mestra está ativada. O Snipdeck a pede quando você usa um trecho sensível pela primeira vez e de novo após {} minutos sem uso."
 
 msgid "A master password locks your sensitive items."
 msgstr "Uma senha mestra bloqueia seus trechos sensíveis."
@@ -223,8 +225,10 @@ msgstr "Adicionado a {}"
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "Adicionado a {}. Alguns itens foram ignorados: pastas e arquivos vazios, grandes demais ou ilegíveis."
 
-msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
-msgstr "Adiciona uma senha além da proteção do próprio Windows para seus trechos sensíveis. É pedida na primeira vez que você usa um trecho sensível e de novo após {} minutos sem uso. No Windows, depois você também pode desbloquear com o Windows Hello."
+msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
+msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
+msgstr[0] "Adiciona uma senha além da proteção do próprio Windows para seus trechos sensíveis. É pedida na primeira vez que você usa um trecho sensível e de novo após {} minuto sem uso. No Windows, depois você também pode desbloquear com o Windows Hello."
+msgstr[1] "Adiciona uma senha além da proteção do próprio Windows para seus trechos sensíveis. É pedida na primeira vez que você usa um trecho sensível e de novo após {} minutos sem uso. No Windows, depois você também pode desbloquear com o Windows Hello."
 
 msgid "Adds a text item to {}"
 msgstr "Adiciona um trecho de texto a {}"
@@ -4932,8 +4936,8 @@ msgstr "Sua biblioteca atual é posta de lado, não excluída. Trechos adicionad
 msgid "Your first item"
 msgstr "Seu primeiro trecho"
 
-msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
-msgstr "Não foi possível abrir sua biblioteca, então ela foi movida para {} na sua pasta de dados do Snipdeck. Ajuda > Reconstruir a partir de um backup restaura seu backup mais recente."
+msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
+msgstr "Não foi possível abrir sua biblioteca, então ela foi movida para {} na sua pasta de dados do Snipdeck. Configurações > Backups e seus dados > Restaurar traz um backup de volta."
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "Não foi possível abrir sua biblioteca, então ela foi movida para {} na sua pasta de dados do Snipdeck. Ainda não há um backup para restaurar."
