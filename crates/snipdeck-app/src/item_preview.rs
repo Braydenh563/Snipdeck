@@ -122,7 +122,7 @@ pub fn card_of(
                 card.problem = Some(EditorProblem::Template(TemplateProblem::Sensitive));
             }
             Err(e) => {
-                card.problem = Some(EditorProblem::Template(TemplateProblem::located(text, e)))
+                card.problem = Some(EditorProblem::Template(TemplateProblem::located(text, e)));
             }
         },
         _ => {}
