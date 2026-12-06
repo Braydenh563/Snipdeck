@@ -514,6 +514,9 @@ pub enum ToastMessage {
         /// The list that was dragged in.
         list: snipdeck_core::ListId,
     },
+    /// "Settings reset": a section's Reset on the Settings page. The toast's button undoes it
+    /// (audit 4 M7).
+    SettingsReset,
     /// "Board saved": the board editor.
     BoardSaved,
     /// "Removed from Recent".

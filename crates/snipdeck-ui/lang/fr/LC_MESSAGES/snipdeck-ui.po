@@ -3704,6 +3704,9 @@ msgstr "Définir le mot de passe…"
 msgid "Settings"
 msgstr "Paramètres"
 
+msgid "Settings reset"
+msgstr "Paramètres réinitialisés"
+
 msgid "Settings…"
 msgstr "Paramètres…"
 

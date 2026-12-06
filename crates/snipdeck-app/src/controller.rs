@@ -267,6 +267,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// The search index shared by the Panel and the Picker, rebuilt only after a write.
     index_cache: crate::index_cache::IndexCache,
     settings: Settings,
+    /// The section and the settings a Reset replaced, for the toast's Undo (audit 4 M7).
+    settings_reset_undo: Option<(i32, Settings)>,
     visible: bool,
     /// When the Panel was last shown (or created): the start of [`BLUR_GRACE`].
     shown_at: Timestamp,
@@ -621,6 +623,7 @@ where
             model,
             index_cache,
             settings,
+            settings_reset_undo: None,
             visible: true,
             shown_at,
             on_top: pinned,

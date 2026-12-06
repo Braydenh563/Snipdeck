@@ -35,6 +35,31 @@ where
     /// Changes the settings with `change` (then sanitised). A real change is applied now and
     /// scheduled to be written (see [`settings_wait`](Self::settings_wait)). Hotkey changes are
     /// not re-registered here: the host does that when a Settings window exists.
+    /// Resets Settings section `section` to a new install's values and shows "Settings reset" with
+    /// Undo; nothing is shown when the section already held them.
+    pub fn reset_settings_section(&mut self, section: i32) {
+        let before = self.settings.clone();
+        self.update_settings(|s| s.reset_section(section));
+        if self.settings != before {
+            self.settings_reset_undo = Some((section, before));
+            self.show_toast(Toast {
+                kind: ToastKind::Neutral,
+                message: ToastMessage::SettingsReset,
+            });
+        }
+    }
+
+    /// Takes what the last Reset replaced (the section and its old values) and puts that section
+    /// back in the stored settings; the caller applies what needs the host. `None` when there is
+    /// nothing to undo.
+    pub fn undo_settings_reset(&mut self) -> Option<(i32, Settings)> {
+        let (section, before) = self.settings_reset_undo.take()?;
+        let restore = before.clone();
+        self.update_settings(|s| s.restore_section(section, restore));
+        self.clear_toast();
+        Some((section, before))
+    }
+
     pub fn update_settings(&mut self, change: impl FnOnce(&mut Settings)) {
         let mut next = self.settings.clone();
         change(&mut next);

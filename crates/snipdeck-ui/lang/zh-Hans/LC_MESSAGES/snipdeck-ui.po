@@ -3690,6 +3690,9 @@ msgstr "设置密码…"
 msgid "Settings"
 msgstr "设置"
 
+msgid "Settings reset"
+msgstr "设置已重置"
+
 msgid "Settings…"
 msgstr "设置…"
 

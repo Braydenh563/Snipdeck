@@ -3704,6 +3704,9 @@ msgstr "Establecer contraseña…"
 msgid "Settings"
 msgstr "Configuración"
 
+msgid "Settings reset"
+msgstr "Configuración restablecida"
+
 msgid "Settings…"
 msgstr "Configuración…"
 

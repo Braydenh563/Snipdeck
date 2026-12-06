@@ -242,6 +242,14 @@ where
             self.set_list_sort(list, snipdeck_core::Sort::MANUAL);
             return;
         }
+        if self
+            .toast
+            .as_ref()
+            .is_some_and(|t| t.toast.message == ToastMessage::SettingsReset)
+        {
+            // The Settings window undoes a reset itself: it also re-applies what needs the host.
+            return;
+        }
         self.main_undo();
     }
 
@@ -305,7 +313,10 @@ where
                 active.phase = ToastPhase::Hold;
                 let chars = active.chars;
                 if self.undo.as_ref().is_some_and(|u| u.seq == seq)
-                    || matches!(active.toast.message, ToastMessage::SwitchToManual { .. })
+                    || matches!(
+                        active.toast.message,
+                        ToastMessage::SwitchToManual { .. } | ToastMessage::SettingsReset
+                    )
                 {
                     Some(hold_for(TOAST_UNDO_HOLD, chars))
                 } else if active.toast.kind == ToastKind::Danger {

@@ -3690,6 +3690,9 @@ msgstr "パスワードを設定…"
 msgid "Settings"
 msgstr "設定"
 
+msgid "Settings reset"
+msgstr "設定をリセットしました"
+
 msgid "Settings…"
 msgstr "設定…"
 

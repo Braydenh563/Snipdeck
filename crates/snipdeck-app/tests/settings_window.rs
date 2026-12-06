@@ -1209,6 +1209,48 @@ fn a_section_has_a_reset_button_that_restores_only_its_settings() {
     });
 }
 
+/// Audit 4 M7: a section's Reset says so with an Undo that puts the old values back, in Privacy and
+/// Programs as in every other section.
+#[test]
+fn a_reset_can_be_undone_from_its_toast() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ctl.borrow_mut().update_settings(|s| {
+            s.no_paste_apps = vec!["x.exe".into()];
+            s.theme = snipdeck_app::settings::Theme::Dark;
+        });
+        r.ui.invoke_section_reset_requested(1);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(
+            r.ctl.borrow().settings().theme,
+            snipdeck_app::settings::Theme::System
+        );
+        let shown = r.ctl.borrow().view().toast.map(|t| t.message);
+        assert_eq!(
+            shown,
+            Some(snipdeck_app::toast::ToastMessage::SettingsReset)
+        );
+        r.ui.invoke_toast_undo();
+        slint::platform::update_timers_and_animations();
+        assert_eq!(
+            r.ctl.borrow().settings().theme,
+            snipdeck_app::settings::Theme::Dark,
+            "Undo brought the old Appearance back"
+        );
+        assert_eq!(
+            r.ctl.borrow().settings().no_paste_apps,
+            ["x.exe"],
+            "and left others alone"
+        );
+        assert!(r.ctl.borrow().view().toast.is_none(), "the toast is gone");
+        // Programs (section 5) resets the never-paste names and Undo restores them.
+        r.ui.invoke_section_reset_requested(5);
+        assert!(r.ctl.borrow().settings().no_paste_apps.is_empty());
+        r.ui.invoke_toast_undo();
+        assert_eq!(r.ctl.borrow().settings().no_paste_apps, ["x.exe"]);
+    });
+}
+
 #[test]
 fn the_page_opens_each_backup_file_once() {
     on_ui_thread(|| {
