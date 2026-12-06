@@ -3692,6 +3692,9 @@ msgstr "パスワードを設定…"
 msgid "Settings"
 msgstr "設定"
 
+msgid "Settings reset"
+msgstr "設定をリセットしました"
+
 msgid "Settings…"
 msgstr "設定…"
 
@@ -4897,14 +4900,17 @@ msgstr "書き込めます。空き容量も十分です。"
 msgid "Yes"
 msgstr "はい"
 
+msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "Snipdeck のデータフォルダーが {} で同期されるフォルダーの中にあります。同期クライアントによってライブラリが途中までコピーされたり、2 台のコンピューターで同時に開かれたりして、壊れるおそれがあります。ライブラリはローカルディスクに置き、バックアップもそこに保存してください。"
+
+msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "Snipdeck のデータフォルダーがネットワークドライブにあります。共有によってライブラリが途中までコピーされたり、2 台のコンピューターで同時に開かれたりして、壊れるおそれがあります。ライブラリはローカルディスクに置き、バックアップもそこに保存してください。"
+
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "Windows Hello の PIN、顔、または指紋が変更されました。パスワードで一度ロック解除すると、Windows Hello を再設定できます。"
 
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "現在のライブラリは削除されず、脇に置かれます。このバックアップ以降に追加したスニペットは、読める範囲で復元されます。"
-
-msgid "Your data folder is in a network or synced folder, which can damage the library. Keep it on a local disk and put backups in the synced folder."
-msgstr "データフォルダーがネットワーク上または同期フォルダー内にあり、ライブラリが壊れるおそれがあります。ライブラリはローカルディスクに置き、バックアップを同期フォルダーに置いてください。"
 
 msgid "Your first item"
 msgstr "最初のスニペット"

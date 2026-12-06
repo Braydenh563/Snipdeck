@@ -371,7 +371,6 @@ where
             t.invoke_library_set_aside(folder.into(), *has_backup)
         }
         ToastMessage::ClipboardWatchFailed => t.invoke_clipboard_watch_failed(),
-        ToastMessage::DataFolderAtRisk => t.invoke_data_folder_at_risk(),
         ToastMessage::ItemsTrashed { count: n } => t.invoke_items_trashed(count(*n)),
         ToastMessage::ListTrashed { name } => t.invoke_list_trashed(name.into()),
         ToastMessage::BoardTrashed { name } => t.invoke_board_trashed(name.into()),
@@ -452,6 +451,7 @@ where
         ToastMessage::LinkNotOpened => t.invoke_link_not_opened(),
         ToastMessage::AutostartFailed => t.invoke_autostart_failed(),
         ToastMessage::StoreDataReminder => t.invoke_store_data_reminder(),
+        ToastMessage::DataFolderAtRisk { service } => t.invoke_data_folder_at_risk(service.into()),
         ToastMessage::AutostartSwitchedOff => t.invoke_autostart_switched_off(),
         ToastMessage::AutostartPolicy => t.invoke_autostart_policy(),
         ToastMessage::CannotOpenLog => t.invoke_cannot_open_log(),
@@ -479,6 +479,7 @@ where
         ToastMessage::ListAdded => t.invoke_list_added(),
         ToastMessage::ListSaved => t.invoke_list_saved(),
         ToastMessage::SwitchToManual { .. } => t.invoke_switch_to_manual(),
+        ToastMessage::SettingsReset => t.invoke_settings_reset(),
         ToastMessage::BoardSaved => t.invoke_board_saved(),
         ToastMessage::RecentDeleted => t.invoke_recent_deleted(),
         ToastMessage::RecentCleared => t.invoke_recent_cleared(),
@@ -637,6 +638,8 @@ where
         t.invoke_undo_button().into()
     } else if toast.open_log {
         t.invoke_open_log_button().into()
+    } else if matches!(toast.message, ToastMessage::SettingsReset) {
+        t.invoke_undo_button().into()
     } else if matches!(toast.message, ToastMessage::SwitchToManual { .. }) {
         t.invoke_switch_button().into()
     } else {

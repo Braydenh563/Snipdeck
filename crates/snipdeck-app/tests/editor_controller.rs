@@ -33,7 +33,9 @@ use snipdeck_platform::{
     file_dialog::{FakeFilePicker, PickKind},
     testing::{FakeClipboard, FakeKeyboard, FakeTiming},
 };
-use snipdeck_store::{BlobStore, BoardRepo, ItemRepo, ListRepo, Store, TagRepo, TriggerRepo};
+use snipdeck_store::{
+    BlobStore, BoardRepo, ItemRepo, ListRepo, Store, TagRepo, TrashRepo, TriggerRepo,
+};
 
 #[path = "support/mod.rs"]
 mod support;
@@ -826,6 +828,29 @@ fn a_sensitive_text_edit_is_a_step_that_undo_explains_instead_of_undoing_somethi
     );
     assert!(ctl.store().item(id).is_ok());
     assert_no_plaintext(data.path(), &[b"another-secret-99"]);
+}
+
+/// Audit 4 M5: Undo of a new secret item does not erase it for good with no word: it goes to the
+/// Trash and the toast says so.
+#[test]
+fn undoing_a_new_secret_item_moves_it_to_the_trash_and_says_so() {
+    let data = tempfile::tempdir().expect("dir");
+    let provider = SharedProvider::new();
+    let mut ctl = on_disk(&provider, true, data.path());
+    let id = save_sensitive(&mut ctl, "Vault code", SECRET);
+    ctl.undo();
+    assert_eq!(toast(&ctl), ToastMessage::ItemsTrashed { count: 1 });
+    assert!(
+        ctl.store()
+            .trashed()
+            .expect("trash")
+            .iter()
+            .any(|e| matches!(
+                e.target,
+                snipdeck_store::Trashable::Item(t) if t == id
+            )),
+        "the item is in the Trash, not gone"
+    );
 }
 
 #[test]

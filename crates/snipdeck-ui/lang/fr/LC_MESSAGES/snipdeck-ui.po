@@ -3708,6 +3708,9 @@ msgstr "Définir le mot de passe…"
 msgid "Settings"
 msgstr "Paramètres"
 
+msgid "Settings reset"
+msgstr "Paramètres réinitialisés"
+
 msgid "Settings…"
 msgstr "Paramètres…"
 
@@ -4918,14 +4921,17 @@ msgstr "Accessible en écriture, avec de la place."
 msgid "Yes"
 msgstr "Oui"
 
+msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "Le dossier de données de Snipdeck est dans un dossier que {} synchronise. Un client de synchronisation peut copier la bibliothèque à moitié ou l’ouvrir sur deux ordinateurs à la fois, ce qui peut l’endommager. Gardez la bibliothèque sur un disque local et placez-y les sauvegardes."
+
+msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "Le dossier de données de Snipdeck est sur un lecteur réseau. Un partage peut copier la bibliothèque à moitié ou l’ouvrir sur deux ordinateurs à la fois, ce qui peut l’endommager. Gardez la bibliothèque sur un disque local et placez-y les sauvegardes."
+
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "Votre code PIN, visage ou empreinte Windows Hello a changé. Déverrouillez une fois avec votre mot de passe pour reconfigurer Windows Hello."
 
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "Votre bibliothèque actuelle est mise de côté, pas supprimée. Les extraits ajoutés après cette sauvegarde sont récupérés là où ils sont lisibles."
-
-msgid "Your data folder is in a network or synced folder, which can damage the library. Keep it on a local disk and put backups in the synced folder."
-msgstr "Votre dossier de données se trouve sur un emplacement réseau ou synchronisé, ce qui peut endommager la bibliothèque. Gardez-la sur un disque local et placez les sauvegardes dans le dossier synchronisé."
 
 msgid "Your first item"
 msgstr "Votre premier extrait"

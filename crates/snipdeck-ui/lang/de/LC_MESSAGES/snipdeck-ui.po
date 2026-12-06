@@ -3708,6 +3708,9 @@ msgstr "Passwort festlegen…"
 msgid "Settings"
 msgstr "Einstellungen"
 
+msgid "Settings reset"
+msgstr "Einstellungen zurückgesetzt"
+
 msgid "Settings…"
 msgstr "Einstellungen…"
 
@@ -4918,14 +4921,17 @@ msgstr "Beschreibbar, mit viel Platz."
 msgid "Yes"
 msgstr "Ja"
 
+msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "Der Snipdeck-Datenordner liegt in einem Ordner, den {} synchronisiert. Ein Synchronisierungsclient kann die Bibliothek halb kopieren oder auf zwei Computern gleichzeitig öffnen, was sie beschädigen kann. Halte die Bibliothek auf einem lokalen Datenträger und lege Sicherungen dort ab."
+
+msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "Der Snipdeck-Datenordner liegt auf einem Netzlaufwerk. Eine Freigabe kann die Bibliothek halb kopieren oder auf zwei Computern gleichzeitig öffnen, was sie beschädigen kann. Halte die Bibliothek auf einem lokalen Datenträger und lege Sicherungen dort ab."
+
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "Deine Windows-Hello-PIN, dein Gesicht oder dein Fingerabdruck hat sich geändert. Entsperre einmal mit deinem Passwort, um Windows Hello erneut einzurichten."
 
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "Deine aktuelle Bibliothek wird beiseitegelegt, nicht gelöscht. Nach diesem Backup hinzugefügte Textbausteine werden wiederhergestellt, soweit sie lesbar sind."
-
-msgid "Your data folder is in a network or synced folder, which can damage the library. Keep it on a local disk and put backups in the synced folder."
-msgstr "Dein Datenordner liegt an einem Netzwerkort oder in einem synchronisierten Ordner, was die Bibliothek beschädigen kann. Lege ihn auf einen lokalen Datenträger und die Sicherungen in den synchronisierten Ordner."
 
 msgid "Your first item"
 msgstr "Dein erster Textbaustein"

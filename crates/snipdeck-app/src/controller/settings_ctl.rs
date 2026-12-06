@@ -876,7 +876,13 @@ where
                 {
                     let made = after.made_since(&before);
                     if !made.is_empty() {
-                        self.record_step(Action::Restore, vec![Change::Create(made)]);
+                        // The ids of every item the import added go in the step too, so Undo
+                        // removes only those and not what was put in the new lists since (M4).
+                        let items = after.new_items(&before);
+                        self.record_step(
+                            Action::Restore,
+                            vec![Change::Create(made), Change::Create(items)],
+                        );
                     }
                 }
                 let worked = applied.is_ok();
@@ -1047,6 +1053,16 @@ fn live_things<S: BoardRepo + ListRepo + ItemRepo>(
 }
 
 impl LiveThings {
+    /// Every item here that `before` did not have, wherever it sits.
+    fn new_items(&self, before: &Self) -> Vec<Trashable> {
+        let old: HashSet<ItemId> = before.items.iter().map(|(i, _)| *i).collect();
+        self.items
+            .iter()
+            .filter(|(i, _)| !old.contains(i))
+            .map(|(i, _)| Trashable::Item(*i))
+            .collect()
+    }
+
     /// What is here and not in `before`, each at its top level: a new board (its lists and
     /// items go with it), a new list on an old board, a new item in an old list.
     fn made_since(&self, before: &Self) -> Vec<Trashable> {

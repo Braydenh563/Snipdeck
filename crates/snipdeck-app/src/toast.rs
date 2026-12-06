@@ -238,8 +238,6 @@ pub enum ToastMessage {
     },
     /// "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
     ClipboardWatchFailed,
-    /// "Your data folder is in a network or synced folder …": said once at start-up (audit 3 M6).
-    DataFolderAtRisk,
     /// "Moved 3 items to the Trash" (with Undo).
     ItemsTrashed {
         /// How many.
@@ -370,6 +368,12 @@ pub enum ToastMessage {
     /// "The Store version keeps your library inside the app, so uninstalling removes it. Back up
     /// now also saves a copy in Documents > Snipdeck backups." Shown once (`store_data`).
     StoreDataReminder,
+    /// "Your data folder is on a network drive / in a folder {service} syncs. That can damage the
+    /// library; keep it on a local disk." Shown at start-up. `service` is empty for a network drive.
+    DataFolderAtRisk {
+        /// The sync service's name, or empty for a network location.
+        service: String,
+    },
     /// "Couldn't make a backup: the disk is full. ..." (a backup the user asked for)
     BackupFailed(Cause),
     /// "Couldn't make today's backup. Use Back up now in Settings to try again; ..." (the daily
@@ -510,6 +514,9 @@ pub enum ToastMessage {
         /// The list that was dragged in.
         list: snipdeck_core::ListId,
     },
+    /// "Settings reset": a section's Reset on the Settings page. The toast's button undoes it
+    /// (audit 4 M7).
+    SettingsReset,
     /// "Board saved": the board editor.
     BoardSaved,
     /// "Removed from Recent".

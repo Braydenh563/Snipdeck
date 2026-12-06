@@ -1116,7 +1116,14 @@ impl Settings {
     /// every other setting alone. Left out on purpose: "Start with Windows" (it registers with the system)
     /// and "Unlock with Windows Hello" (a security choice), which keep their own switches.
     pub fn reset_section(&mut self, section: i32) {
-        let d = Self::new_install();
+        self.restore_section(section, Self::new_install());
+    }
+
+    /// Copies what section `section` shows from `from` and leaves every other setting alone: a
+    /// reset takes the new-install values, and the Undo of a reset takes the values it replaced
+    /// (audit 4 M7).
+    pub fn restore_section(&mut self, section: i32, from: Self) {
+        let d = from;
         match section {
             0 => self.hotkeys = d.hotkeys,
             1 => {

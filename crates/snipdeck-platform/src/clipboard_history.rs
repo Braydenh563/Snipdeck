@@ -41,7 +41,7 @@ pub enum HistoryRead {
 
 /// Reads the text entries of the current session's clipboard history.
 ///
-/// Blocks until Windows answers, so call it off the UI thread.
+/// Waits up to two seconds for Windows to answer (then fails with [`Error::Unavailable`]), so call it off the UI thread.
 ///
 /// # Errors
 ///
@@ -49,7 +49,34 @@ pub enum HistoryRead {
 /// access denied.
 #[cfg(windows)]
 pub fn read_current_session() -> Result<HistoryRead, Error> {
-    crate::windows::clipboard_history::read_current_session()
+    run_bounded(
+        HISTORY_TIMEOUT,
+        crate::windows::clipboard_history::read_current_session,
+    )
+    .unwrap_or(Err(Error::Unavailable(
+        "the clipboard history did not answer",
+    )))
+}
+
+/// How long the `WinRT` history waits may take before the read gives up (audit 4 M9).
+#[cfg(any(windows, test))]
+const HISTORY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(2);
+
+/// Runs `f` on a helper thread and waits at most `limit` for its result. `None` means it did not
+/// finish in time; the thread is left to finish on its own and its result is dropped.
+#[cfg(any(windows, test))]
+fn run_bounded<T: Send + 'static>(
+    limit: std::time::Duration,
+    f: impl FnOnce() -> T + Send + 'static,
+) -> Option<T> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::Builder::new()
+        .name("clipboard-history".into())
+        .spawn(move || {
+            let _ = tx.send(f());
+        })
+        .ok()?;
+    rx.recv_timeout(limit).ok()
 }
 
 /// Reads the text entries of the current session's clipboard history.
@@ -168,6 +195,20 @@ mod tests {
             Some(HistoryRead::Unsupported)
         );
         assert_eq!(read_failure(0x8000_4005_u32.cast_signed()), None);
+    }
+
+    #[test]
+    fn a_stuck_read_gives_up_instead_of_hanging() {
+        use std::time::Duration;
+        let started = std::time::Instant::now();
+        let stuck = run_bounded(Duration::from_millis(50), || {
+            std::thread::sleep(Duration::from_secs(5));
+            1
+        });
+        assert_eq!(stuck, None);
+        assert!(started.elapsed() < Duration::from_secs(2));
+        assert_eq!(run_bounded(Duration::from_secs(2), || 7), Some(7));
+        assert_eq!(HISTORY_TIMEOUT, Duration::from_secs(2));
     }
 
     #[cfg(not(windows))]

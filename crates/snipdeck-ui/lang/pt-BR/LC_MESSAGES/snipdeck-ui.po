@@ -3708,6 +3708,9 @@ msgstr "Definir senha…"
 msgid "Settings"
 msgstr "Configurações"
 
+msgid "Settings reset"
+msgstr "Configurações redefinidas"
+
 msgid "Settings…"
 msgstr "Configurações…"
 
@@ -4918,14 +4921,17 @@ msgstr "Gravável, com bastante espaço."
 msgid "Yes"
 msgstr "Sim"
 
+msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "A pasta de dados do Snipdeck está em uma pasta que o {} sincroniza. Um cliente de sincronização pode copiar a biblioteca pela metade ou abri-la em dois computadores ao mesmo tempo, o que pode danificá-la. Mantenha a biblioteca em um disco local e guarde os backups lá."
+
+msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
+msgstr "A pasta de dados do Snipdeck está em uma unidade de rede. Um compartilhamento pode copiar a biblioteca pela metade ou abri-la em dois computadores ao mesmo tempo, o que pode danificá-la. Mantenha a biblioteca em um disco local e guarde os backups lá."
+
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "O PIN, o rosto ou a impressão digital do Windows Hello mudou. Desbloqueie uma vez com sua senha para configurar o Windows Hello novamente."
 
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "Sua biblioteca atual é posta de lado, não excluída. Trechos adicionados após este backup são recuperados onde podem ser lidos."
-
-msgid "Your data folder is in a network or synced folder, which can damage the library. Keep it on a local disk and put backups in the synced folder."
-msgstr "Sua pasta de dados está em um local de rede ou sincronizado, o que pode danificar a biblioteca. Mantenha-a em um disco local e coloque os backups na pasta sincronizada."
 
 msgid "Your first item"
 msgstr "Seu primeiro trecho"

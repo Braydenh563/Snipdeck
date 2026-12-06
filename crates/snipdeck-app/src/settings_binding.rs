@@ -1738,12 +1738,27 @@ where
     /// "Reset" on a section: stores the defaults and also applies the ones that need the host
     /// (shortcuts, the taskbar button, the text size).
     fn section_reset(self: &Rc<Self>, section: i32) {
-        let defaults = Settings::new_install();
+        self.apply_section_to_host(section, &Settings::new_install());
+        self.act(|ctl| ctl.reset_settings_section(section));
+    }
+
+    /// The toast's Undo: a reset's Undo restores the section and re-applies what needs the host;
+    /// any other toast keeps its usual action.
+    fn toast_undo(self: &Rc<Self>) {
+        match self.act(Controller::undo_settings_reset) {
+            Some((section, before)) => self.apply_section_to_host(section, &before),
+            None => self.act(Controller::toast_action),
+        }
+    }
+
+    /// Applies what section `section` of `values` needs from the host (shortcuts, the text size, the
+    /// taskbar button); the stored settings are set by the caller.
+    fn apply_section_to_host(self: &Rc<Self>, section: i32, values: &Settings) {
         if section == 0 && !self.controller.borrow().hotkeys_paused() {
             for index in 0..HotkeyAction::ALL.len() {
                 self.set_conflict(index, String::new());
             }
-            let problems = self.host.apply_hotkeys(&defaults.hotkeys);
+            let problems = self.host.apply_hotkeys(&values.hotkeys);
             for p in &problems {
                 if let Some(index) = HotkeyAction::ALL.iter().position(|a| *a == p.action) {
                     self.refuse_hotkey(index, HotkeyRefusal::Refused(p.failure), &p.chord);
@@ -1758,12 +1773,11 @@ where
             });
         }
         if section == 1 {
-            crate::text_scale::configure(defaults.text_size);
+            crate::text_scale::configure(values.text_size);
         }
         if section == 3 {
-            self.host.set_panel_in_taskbar(defaults.panel_in_taskbar);
+            self.host.set_panel_in_taskbar(values.panel_in_taskbar);
         }
-        self.act(|ctl| ctl.update_settings(|s| s.reset_section(section)));
     }
 
     // ---- Text size -----------------------------------------------------------------------------
@@ -2623,7 +2637,7 @@ where
         }
         wire!(on_toast_dismissed, |core| core
             .act(Controller::toast_dismiss));
-        wire!(on_toast_undo, |core| core.act(Controller::toast_action));
+        wire!(on_toast_undo, |core| core.toast_undo());
         wire!(on_toast_hover_changed, |core, on| core
             .act(|ctl| ctl.toast_hover(on)));
         wire!(on_master_unlock_requested, |core| core

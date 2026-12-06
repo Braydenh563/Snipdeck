@@ -333,6 +333,12 @@ injects faults to walk the fallback paths (names are listed at the top of the mo
 - The Start menu / Search flyout shows up as the foreground window of `StartMenuExperienceHost` / `SearchHost`.
 - Loader error dialogs are titled `<exe>.exe - ...` (or contain "Entry Point Not Found").
 - WinRT clipboard history (`Clipboard.GetHistoryItemsAsync`) is allowed for a desktop PowerShell process.
+- Audit 4 M9 (unverified): the app's clipboard-history read (`{clipboard:2}`, Windows history import) gives up
+  after 2 s with "history unavailable" instead of hanging; check by importing with history on (works), off
+  (history-off message) and, if a stall can be provoked, that the app stays responsive.
+- Audit 4 M10 (unverified): the paste restores the earlier clipboard 250 ms after the target's first read (was
+  50 ms); paste into a slow Target (an Electron app such as VS Code or Teams) and check the pasted text is the
+  snippet, not the earlier clipboard, and that the earlier clipboard is back afterwards.
 - Screen capture (`CopyFromScreen`) returns the DWM-composed image including Mica; Mica over a colourful
   wallpaper differs from `bg.app` by more than 3 RGB units and has a colour tint (a grey wallpaper gives *unsure*).
 - The S4 app notices registry + `WM_SETTINGCHANGE` changes; `UISettings` (which it reads first for

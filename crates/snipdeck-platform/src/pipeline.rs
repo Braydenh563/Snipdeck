@@ -24,8 +24,9 @@ pub const RENDER_WAIT_CAP: Duration = Duration::from_secs(2);
 pub const RELEASE_WAIT_CAP: Duration = Duration::from_secs(1);
 /// How often to check whether the Target has asked (and whether `Alt` is still held).
 pub const POLL_INTERVAL: Duration = Duration::from_millis(10);
-/// After the first request, time for the Target to read its remaining formats before restore.
-pub const SETTLE: Duration = Duration::from_millis(50);
+/// After the first request, time for the Target to read its remaining formats before restore
+/// (audit 4 M10: 250 ms, so a slow Target such as an Electron app has read before the restore).
+pub const SETTLE: Duration = Duration::from_millis(250);
 
 /// How often to check that our write is on the clipboard before the paste key goes out.
 pub const CONFIRM_ATTEMPTS: u32 = 10;
@@ -587,6 +588,7 @@ mod tests {
 
     #[test]
     fn polling_restores_only_after_the_target_asked_and_had_the_settle_time() {
+        assert_eq!(SETTLE, Duration::from_millis(250), "audit 4 M10");
         let mut w = World::new();
         w.clipboard.asks_after_polls = Some(1);
         let mut tail = waiting(&mut w);
@@ -594,7 +596,7 @@ mod tests {
         assert_eq!(tail.poll(&mut w.clipboard, &mut w.timing), None);
         // Asked at this look: the settle time starts now.
         assert_eq!(tail.poll(&mut w.clipboard, &mut w.timing), None);
-        w.timing.now += Duration::from_millis(49);
+        w.timing.now += SETTLE.saturating_sub(Duration::from_millis(1));
         assert_eq!(
             tail.poll(&mut w.clipboard, &mut w.timing),
             None,
