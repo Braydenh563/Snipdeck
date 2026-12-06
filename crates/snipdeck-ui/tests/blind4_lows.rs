@@ -75,9 +75,11 @@ fn focus_label(window: &slint::Window) -> String {
     String::new()
 }
 
-/// L11: choosing a section in "Jump to a section" leaves the keyboard in that field, never on a Reset button.
+/// L11: choosing a section in "Jump to a section" shows that section and puts the keyboard on its first control,
+/// never on a Reset button (the finding) and not back in the field (which scrolled the page back to it).
 #[test]
-fn l11_jump_to_a_section_keeps_the_focus_in_the_field() {
+fn l11_jump_to_a_section_puts_the_focus_on_its_first_control() {
+    use i_slint_backend_testing::ElementHandle;
     use snipdeck_ui::{SettingsPage, testing::Harness};
     let h = Harness::new(SettingsPage::new, 640, 700);
     fixture::settings(&h.component);
@@ -87,11 +89,20 @@ fn l11_jump_to_a_section_keeps_the_focus_in_the_field() {
     press(w, &key(Key::Tab));
     h.settle();
     assert_eq!(focus_label(w), "Jump to a section");
+    // The third row is "Panel layout"; its first control is "Panel width".
     for k in [Key::DownArrow, Key::DownArrow, Key::DownArrow, Key::Return] {
         press(w, &key(k));
         h.settle();
     }
-    assert_eq!(focus_label(w), "Jump to a section", "after the jump");
+    h.settle();
+    assert_eq!(focus_label(w), "Panel width", "after the jump");
+    let y = ElementHandle::find_by_accessible_label(&h.component, "Panel width")
+        .next()
+        .map(|e| e.absolute_position().y);
+    assert!(
+        y.is_some_and(|y| (0.0..260.0).contains(&y)),
+        "Panel layout is at the top of the page after the jump: {y:?}"
+    );
 }
 
 /// L11 follow-up: the jump stays where it went. The window is short, so "Privacy" (a middle section) is far below
@@ -123,7 +134,7 @@ fn l11_a_jump_is_not_scrolled_back_to_the_field() {
     row.invoke_accessible_default_action();
     h.settle();
     h.settle();
-    assert_eq!(focus_label(w), "Jump to a section", "after the jump");
+    assert_eq!(focus_label(w), "Keep what you copy in Recent", "after the jump");
     let after = section_y();
     assert!(
         after.is_some_and(|y| (0.0..260.0).contains(&y)),

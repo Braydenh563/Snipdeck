@@ -724,7 +724,8 @@ export component SettingsPage inherits Window {
                         // A pick scrolls the page to its section. The closing list hands the keyboard back to this
                         // field first, and a Flickable scrolls to the item that takes the focus: a jump made before
                         // that was pulled back to the field (blind test 4, L11 follow-up). So the jump waits for the
-                        // focus, and that focus does not reveal the field.
+                        // focus, and that focus does not reveal the field. The jump then moves the focus to the
+                        // section's first control, which keeps the page there.
                         property <int> pending: -1;
                         chosen(i) => {
                             if (self.has-focus) {

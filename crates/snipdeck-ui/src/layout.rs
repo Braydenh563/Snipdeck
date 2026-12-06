@@ -16,3 +16,11 @@ pub fn force_layout(window: &slint::Window) {
     let root = ItemRc::new_root(WindowInner::from_pub(window).component());
     let _: Option<()> = root.visit_descendants(|_| ControlFlow::Continue(()));
 }
+
+/// Moves the keyboard focus of `window` to the next stop, as Tab does.
+///
+/// The Settings page calls this (`SettingsFilter.land`) after a jump to a section: the focus is on the section's
+/// hidden mark, and the next stop is the section's first control.
+pub fn focus_next(window: &slint::Window) {
+    WindowInner::from_pub(window).focus_next_item();
+}

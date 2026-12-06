@@ -3,7 +3,7 @@
 #![allow(dead_code, reason = "each test binary uses a subset of the fixtures")]
 
 use slint::{
-    Color, Global, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel,
+    Color, ComponentHandle, Global, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel,
 };
 use snipdeck_ui::{
     BackupRow, BoardEntry, BoardManager, ChoiceEntry, HelpCheck, HelpWindow, HotkeySetting,
@@ -97,6 +97,13 @@ pub fn hotkeys() -> Vec<HotkeySetting> {
 }
 
 pub fn settings(ui: &SettingsPage) {
+    // The host's part of a section jump: step from the section's mark to its first control.
+    let weak = ui.as_weak();
+    snipdeck_ui::SettingsFilter::get(ui).on_land(move || {
+        if let Some(ui) = weak.upgrade() {
+            snipdeck_ui::layout::focus_next(ui.window());
+        }
+    });
     // The Typing switches are stops only where typing works (Windows): walk them.
     ui.set_typing_available(true);
     ui.set_hotkeys(ModelRc::new(VecModel::from(hotkeys())));

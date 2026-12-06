@@ -418,7 +418,7 @@ fn the_form_exposes_roles_and_labels_to_assistive_technology() {
 
 /// The invoice template, rewritten to ask for one of each richer kind: a multi-line body, a
 /// date and a tick box.
-fn rich_form() -> (Rig, PickerWindow, TemplateFillWindow) {
+fn rich_rig() -> Rig {
     let mut store = demo::store(now()).expect("demo store");
     let mut template = store
         .all_items()
@@ -433,7 +433,11 @@ fn rich_form() -> (Rig, PickerWindow, TemplateFillWindow) {
     store
         .update_item(&template, Some(&formats))
         .expect("rewrite");
-    let r = rig_on(store);
+    rig_on(store)
+}
+
+fn rich_form() -> (Rig, PickerWindow, TemplateFillWindow) {
+    let r = rich_rig();
     let (picker, form) = r.open_form(false);
     (r, picker, form)
 }
@@ -450,16 +454,27 @@ fn the_form_gives_the_height_back_when_the_month_grid_closes() {
                 .to_logical(form.window().scale_factor())
                 .height
         };
+        // No frame is drawn here, and Slint runs `changed` handlers (the form's "my height changed") with a frame.
+        let settle = || {
+            slint::platform::update_timers_and_animations();
+            i_slint_core::properties::ChangeTracker::run_change_handlers();
+        };
+        settle();
         let before = height();
+        assert!(
+            before + 0.5 >= form.get_content_height(),
+            "the form opens at its content's height: {before} of {}",
+            form.get_content_height()
+        );
         element(&form, "Pick a date", AccessibleRole::Button).invoke_accessible_default_action();
-        slint::platform::update_timers_and_animations();
+        settle();
         let open = height();
         assert!(
             open > before + 100.0,
             "the month grid makes the form taller: {before} -> {open}"
         );
         press(form.window(), &key(Key::Escape)); // closes the grid, not the form
-        slint::platform::update_timers_and_animations();
+        settle();
         assert!(form.window().is_visible());
         assert!(
             (height() - before).abs() < 0.5,
@@ -490,8 +505,7 @@ fn multiline_enter_adds_a_line() {
 fn toggle_field_shows_a_check_box() {
     on_ui_thread(|| {
         let (_r, _p, form) = rich_form();
-        // The window is cut to a small work area here, so the fields scroll: focus brings the
-        // toggle into view before it can be found.
+        // Focus brings the toggle into view if the fields scroll.
         form.invoke_focus_field(2);
         slint::platform::update_timers_and_animations();
         let tick = element(&form, "PS", AccessibleRole::Checkbox);

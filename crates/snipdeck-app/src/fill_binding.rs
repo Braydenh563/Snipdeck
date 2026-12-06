@@ -150,6 +150,10 @@ where
             window.invoke_focus_field(0);
         }
         self.size.set(size);
+        // The content wraps to the window's width, so its height is only right once the window has the form's
+        // width: a window shown for the first time was measured at the default size, and a form with long rows
+        // opened too short. Measure again now that it is placed.
+        self.refit();
     }
 
     /// The height the form's window takes. An open form only grows: a preview line or an error row that comes and

@@ -2374,6 +2374,15 @@ where
         set_language_list(window);
         // The search field: Slint cannot test "contains", so the page asks here.
         ui::SettingsFilter::get(window).on_matches(|text, query| settings_match(&text, &query));
+        // A jump to a section lands the keyboard on the section's first control.
+        ui::SettingsFilter::get(window).on_land({
+            let weak = window.as_weak();
+            move || {
+                if let Some(w) = weak.upgrade() {
+                    ui::layout::focus_next(w.window());
+                }
+            }
+        });
         window.set_import_history_available(core.host.clipboard_history_supported());
         window.set_typing_available(core.host.typing_supported());
         core.refresh_autostart();
