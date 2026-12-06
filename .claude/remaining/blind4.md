@@ -29,3 +29,10 @@ Branch `claude/blind4` off `claude/compassionate-pascal-pod8ux` (078657a). Repor
 - Low 1 open: Panel header shows "Def…" (label 40 px in a 76 px button) coord-panel-header-default.png.
 - Low 8 fixed: Code kind is monospace in the quick box; buttons move 1 px; kind labels whole (coord-quickbox-text-vs-code.png).
 - Seen, to confirm with testers: quick-box Kind radios and Sensitive toggle are not `focusable`; combo boxes expose no value; Panel right-click does not move the selection mark; Settings "Language" row sits half under the window bottom on open.
+
+## Update 3 (coordinator verification of tester findings)
+- Verified (P1): All lists pick does not reveal the picked tab (crop coord-tabstrip-pick-not-revealed); pinned Panel: click card 4 then Delete trashed card 1.
+- Verified (P3): Return on focused "Make it a template" saves as Code; "Paste as…" submenu opens on row 3 "lowercase", Escape closes whole menu; sidebar cursor ring on Trash while tree says focus Navigation / selected All items; Code "Tab indents…" hint not in tree.
+- Verified (P2): wizard Help buttons dead; Escape steps back; Trash opens with no row, first Down marks row 2; Code items read "Text" in Trash; Colours typed value prepended "#ff8800#2870d4"; Settings search "language" finds nothing after switching language.
+- Not reproduced: duplicate toast cut in Panel ("Duplicated" whole); sidebar click focusing splitter (only once, after a Tab walk).
+- Next: P2 #3,#5,#6,#10,#15,#16; P1 rest; P3 rest; P4 and P2 session 2 reports; write blind4.md.
