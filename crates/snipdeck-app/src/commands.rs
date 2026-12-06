@@ -155,11 +155,13 @@ pub enum Command {
     ManageLists,
     /// "Move to board…" for the open list (the window opens the chooser).
     MoveList,
+    /// Opens the tag manager on its New tag field.
+    NewTag,
 }
 
 impl Command {
     /// Every command, in the order of `CommandTexts.all`.
-    pub const ALL: [Self; 70] = [
+    pub const ALL: [Self; 71] = [
         Self::NewItem,
         Self::NewList,
         Self::Search,
@@ -230,6 +232,7 @@ impl Command {
         Self::ManageTags,
         Self::ManageLists,
         Self::MoveList,
+        Self::NewTag,
     ];
 
     /// The command with palette id `id`.
@@ -917,6 +920,7 @@ mod tests {
             (Command::ManageTags, "Manage tags…", "rename"),
             (Command::ManageLists, "Manage lists…", "rename"),
             (Command::MoveList, "Move list to board…", "send transfer"),
+            (Command::NewTag, "New tag…", "create label"),
         ];
         for (command, label, words) in newest {
             if let Some(slot) = all.get_mut(usize::try_from(command.id()).unwrap_or(0)) {
@@ -1443,6 +1447,7 @@ mod tests {
             Command::ManageTags,
             Command::ManageLists,
             Command::MoveList,
+            Command::NewTag,
         ];
         assert!(all.iter().all(|cmd| has(&c, *cmd)));
         assert!(Command::MoveItem.needs_item() && Command::TagItem.needs_item());

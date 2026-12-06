@@ -192,6 +192,7 @@ where
             | Command::MoveList
             | Command::TagItem
             | Command::ManageTags
+            | Command::NewTag
             | Command::UseItem
             | Command::CopyItem
             | Command::DuplicateItem
