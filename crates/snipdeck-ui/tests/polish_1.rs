@@ -175,7 +175,7 @@ fn three_pins_show_three_chips_when_they_fit() {
         assert_eq!(pair[0].1, pair[1].1, "one row: {boxes:?}");
     }
     assert!(boxes[2].0 + boxes[2].2 <= 320 - 4, "{boxes:?}");
-    assert!(boxes.iter().all(|b| b.2 >= 60), "readable chips: {boxes:?}");
+    assert!(boxes.iter().all(|b| b.2 >= 88), "readable chips: {boxes:?}");
 
     // Four pins: two chips and "+2 more", as before.
     h.component
