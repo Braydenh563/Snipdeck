@@ -638,7 +638,6 @@ where
         Some(w)
     }
 
-    /// Shows the Tag manager with the current tags, in front of the Main window.
     /// Opens the tag manager with the keyboard in its New tag field.
     fn open_tag_manager_on_new(self: &Rc<Self>) {
         self.open_tag_manager();
@@ -647,6 +646,7 @@ where
         }
     }
 
+    /// Shows the Tag manager with the current tags, in front of the Main window.
     fn open_tag_manager(self: &Rc<Self>) {
         let Some(window) = self.tag_manager_window() else {
             crate::trace!("cannot create the tag manager");
