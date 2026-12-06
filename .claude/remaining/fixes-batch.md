@@ -16,3 +16,6 @@
 - H2 follow-up: tab strip reveal test covers host set_current_tab (All lists pick and Recent are the same property path); no defect found.
 ## Next
 - batches 2+: audit4 Lows (data, library, perf, recent, platform, extras), audit3 M6 M23-M27
+## Review notes (batch 1)
+- Opus "blocking" (Move up/down collapses multi-select) not real: those menu rows are `disabled: root.multi`.
+- de at-risk toast "sie"->"ihn" fixed.
