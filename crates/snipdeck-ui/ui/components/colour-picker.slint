@@ -68,7 +68,17 @@ export component ColourPicker inherits Rectangle {
     in property <string> none-label;
     in property <[string]> names;
     callback chosen(accent: int);
+    // A click on the colour that is already chosen: nothing changes, but a popup can close.
+    callback kept();
     out property <bool> has-focus: scope.has-focus;
+
+    function pick(to: int) {
+        if (to == root.accent) {
+            root.kept();
+        } else {
+            root.move(to);
+        }
+    }
 
     function move(to: int) {
         if (to >= -1 && to < root.hues.length && to != root.accent) {
@@ -98,7 +108,7 @@ export component ColourPicker inherits Rectangle {
         label: root.none-label;
         selected: root.accent == -1;
         show-focus: scope.has-focus && root.accent == -1;
-        clicked => { root.move(-1); }
+        clicked => { root.pick(-1); }
     }
     for h[i] in root.hues: Swatch {
         x: mod(i + 1, root.columns) * (root.cell + root.gap);
@@ -109,7 +119,7 @@ export component ColourPicker inherits Rectangle {
         selected: i == root.accent;
         keyboard-focusable: false;
         show-focus: scope.has-focus && i == root.accent;
-        clicked => { root.move(i); }
+        clicked => { root.pick(i); }
     }
 
     scope := FocusScope {
