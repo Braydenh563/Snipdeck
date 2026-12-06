@@ -2040,3 +2040,19 @@ fn a_key_since_the_expansion_takes_the_undo_away() {
     assert!(!w.ctl.undo_expansion(&Typed::new(fired, false, || false)));
     assert_eq!(backspaces_sent(&mut w), Vec::<Vec<KeyEvent>>::new());
 }
+
+// audit 4 panel 1: a use refused with "Still pasting" must not close the Picker it came from.
+#[test]
+fn a_picker_pick_refused_while_a_paste_waits_leaves_the_picker_open() {
+    let mut w = world();
+    w.ctl.services.clipboard.asks_after_polls = None;
+    w.ctl.activate_row(0, UseMode::Paste);
+    assert!(w.ctl.paste_pending());
+    w.ctl.open_picker();
+    assert_eq!(w.ctl.picker_take(0), None, "turned away");
+    assert!(w.ctl.picker().is_some(), "the Picker is still there");
+    assert_eq!(w.ctl.picker_take_number(1), None);
+    assert!(w.ctl.picker().is_some());
+    w.ctl.drain_paste();
+    assert!(w.ctl.picker_take(0).is_some(), "after the paste ends the pick goes through");
+}

@@ -406,6 +406,15 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
                 message: snipdeck_app::toast::ToastMessage::ClipboardWatchFailed,
             });
         }
+        // A library on a network drive or in a synced folder can be copied half-way: say so at start, not only in Help.
+        if let Some(folder) = &settings_folder
+            && !snipdeck_portable::folder_risks(folder).is_empty()
+        {
+            controller.queue_toast(Toast {
+                kind: snipdeck_app::toast::ToastKind::Neutral,
+                message: snipdeck_app::toast::ToastMessage::DataFolderAtRisk,
+            });
+        }
         if let Some(saver) = saver {
             controller.set_settings_saver(saver);
         }

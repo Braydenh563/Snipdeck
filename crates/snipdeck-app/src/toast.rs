@@ -238,6 +238,8 @@ pub enum ToastMessage {
     },
     /// "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
     ClipboardWatchFailed,
+    /// "Your data folder is in a network or synced folder …": said once at start-up (audit 3 M6).
+    DataFolderAtRisk,
     /// "Moved 3 items to the Trash" (with Undo).
     ItemsTrashed {
         /// How many.

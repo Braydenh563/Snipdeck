@@ -176,6 +176,7 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::ListRestoredItems { .. } => 145,
         ToastMessage::SavedFromClipboard { .. } => 146,
         ToastMessage::BoardCleared { .. } => 147,
+        ToastMessage::DataFolderAtRisk => 148,
     }
 }
 
@@ -439,6 +440,7 @@ fn samples() -> Vec<ToastMessage> {
             has_backup: false,
         },
         M::ClipboardWatchFailed,
+        M::DataFolderAtRisk,
         M::AlreadySaved { list: s("Colours") },
         M::NoColourOnClipboard,
         M::EyedropHdrCopied { hex: s("#3a7bd5") },

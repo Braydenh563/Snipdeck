@@ -4924,6 +4924,9 @@ msgstr "O PIN, o rosto ou a impressão digital do Windows Hello mudou. Desbloque
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "Sua biblioteca atual é posta de lado, não excluída. Trechos adicionados após este backup são recuperados onde podem ser lidos."
 
+msgid "Your data folder is in a network or synced folder, which can damage the library. Keep it on a local disk and put backups in the synced folder."
+msgstr "Sua pasta de dados está em um local de rede ou sincronizado, o que pode danificar a biblioteca. Mantenha-a em um disco local e coloque os backups na pasta sincronizada."
+
 msgid "Your first item"
 msgstr "Seu primeiro trecho"
 

@@ -4903,6 +4903,9 @@ msgstr "你的 Windows Hello PIN、面部或指纹已更改。请先用密码解
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "你当前的资料库会被放在一旁，不会删除。此备份之后添加的片段会在可读取的范围内恢复。"
 
+msgid "Your data folder is in a network or synced folder, which can damage the library. Keep it on a local disk and put backups in the synced folder."
+msgstr "你的数据文件夹位于网络位置或同步文件夹中，可能损坏资料库。请把资料库放在本地磁盘上，把备份放进同步文件夹。"
+
 msgid "Your first item"
 msgstr "你的第一个片段"
 

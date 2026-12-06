@@ -4903,6 +4903,9 @@ msgstr "Windows Hello の PIN、顔、または指紋が変更されました。
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "現在のライブラリは削除されず、脇に置かれます。このバックアップ以降に追加したスニペットは、読める範囲で復元されます。"
 
+msgid "Your data folder is in a network or synced folder, which can damage the library. Keep it on a local disk and put backups in the synced folder."
+msgstr "データフォルダーがネットワーク上または同期フォルダー内にあり、ライブラリが壊れるおそれがあります。ライブラリはローカルディスクに置き、バックアップを同期フォルダーに置いてください。"
+
 msgid "Your first item"
 msgstr "最初のスニペット"
 

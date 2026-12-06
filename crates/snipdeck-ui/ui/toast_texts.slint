@@ -256,6 +256,9 @@ export global ToastTexts {
     pure public function clipboard-watch-failed() -> string {
         return @tr("Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again.");
     }
+    pure public function data-folder-at-risk() -> string {
+        return @tr("Your data folder is in a network or synced folder, which can damage the library. Keep it on a local disk and put backups in the synced folder.");
+    }
     pure public function items-trashed(count: int) -> string {
         return @tr("Moved {} item to the Trash" | "Moved {} items to the Trash" % count, count);
     }

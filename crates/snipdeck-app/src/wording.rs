@@ -371,6 +371,7 @@ where
             t.invoke_library_set_aside(folder.into(), *has_backup)
         }
         ToastMessage::ClipboardWatchFailed => t.invoke_clipboard_watch_failed(),
+        ToastMessage::DataFolderAtRisk => t.invoke_data_folder_at_risk(),
         ToastMessage::ItemsTrashed { count: n } => t.invoke_items_trashed(count(*n)),
         ToastMessage::ListTrashed { name } => t.invoke_list_trashed(name.into()),
         ToastMessage::BoardTrashed { name } => t.invoke_board_trashed(name.into()),

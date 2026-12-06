@@ -4924,6 +4924,9 @@ msgstr "Tu PIN, rostro o huella de Windows Hello ha cambiado. Desbloquea una vez
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "Tu biblioteca actual se aparta, no se borra. Los fragmentos añadidos después de esta copia se recuperan donde se pueden leer."
 
+msgid "Your data folder is in a network or synced folder, which can damage the library. Keep it on a local disk and put backups in the synced folder."
+msgstr "Tu carpeta de datos está en una ubicación de red o sincronizada, lo que puede dañar la biblioteca. Mantenla en un disco local y pon las copias de seguridad en la carpeta sincronizada."
+
 msgid "Your first item"
 msgstr "Tu primer fragmento"
 

@@ -4924,6 +4924,9 @@ msgstr "Deine Windows-Hello-PIN, dein Gesicht oder dein Fingerabdruck hat sich g
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "Deine aktuelle Bibliothek wird beiseitegelegt, nicht gelöscht. Nach diesem Backup hinzugefügte Textbausteine werden wiederhergestellt, soweit sie lesbar sind."
 
+msgid "Your data folder is in a network or synced folder, which can damage the library. Keep it on a local disk and put backups in the synced folder."
+msgstr "Dein Datenordner liegt an einem Netzwerkort oder in einem synchronisierten Ordner, was die Bibliothek beschädigen kann. Lege sie auf einen lokalen Datenträger und die Sicherungen in den synchronisierten Ordner."
+
 msgid "Your first item"
 msgstr "Dein erster Textbaustein"
 
