@@ -516,7 +516,10 @@ export component SelectField inherits Rectangle {
             scope.focus();
         }
     }
+    // Set by a pick or Esc: the closing list gives the keyboard back to this field (a click elsewhere does not).
+    property <bool> refocus: false;
     function pick(i: int) {
+        root.refocus = true;
         root.open = false;
         root.chosen(i);
     }
@@ -539,6 +542,12 @@ export component SelectField inherits Rectangle {
                 root.token = 0;
             }
             popup.close();
+            // Closing the list hands the keyboard back to the field, so a pick or Esc never leaves it elsewhere
+            // (blind test 4, L11: "Jump to a section" left it on a Reset button).
+            if (root.refocus) {
+                root.refocus = false;
+                scope.focus();
+            }
         }
     }
     // The host's answer for the list in its own window: closed, and maybe a choice.
@@ -547,6 +556,7 @@ export component SelectField inherits Rectangle {
         if (root.token != 0 && DropdownBridge.answer-token == root.token) {
             let i = DropdownBridge.answer-index;
             root.token = 0;
+            root.refocus = i >= 0;
             root.open = false;
             if (i >= 0) {
                 root.chosen(i);
@@ -680,6 +690,7 @@ export component SelectField inherits Rectangle {
                     init => { self.focus(); }
                     key-pressed(event) => {
                         if (event.text == Key.Escape) {
+                            root.refocus = true;
                             root.open = false;
                             return accept;
                         }

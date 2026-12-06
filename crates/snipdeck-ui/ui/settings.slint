@@ -791,6 +791,8 @@ export component SettingsPage inherits Window {
                         Segmented {
                             width: 260px * SystemLook.text-scale;
                             label: @tr("Theme");
+                            // Drawn disabled while Windows high contrast is on: the choice has no effect then.
+                            enabled: !SystemLook.high-contrast;
                             options: [@tr("Windows"), @tr("Light"), @tr("Dark")];
                             current: SystemLook.high-contrast ? -1 : root.theme-index;
                             chosen(i) => { root.theme-chosen(i); }
