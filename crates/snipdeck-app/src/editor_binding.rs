@@ -311,6 +311,7 @@ where
             return Some(w.clone_strong());
         }
         let w = create_window(ui::ItemEditor::new).ok()?;
+        crate::dropdown_window::serve_regular(&w);
         // The window's preferred size (editors.slint), cut to the screen before the first show.
         crate::native_window::size_before_show(w.window(), (EDITOR_WIDTH, 700.0));
         self.wire(&w);

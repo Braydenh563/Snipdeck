@@ -155,6 +155,61 @@ pub fn follow(
         Action::Request => window.request_redraw(),
         Action::DamageWhole => snipdeck_ui::damage::mark_whole(window),
     }
+    tell_observer(window, event);
+}
+
+/// Called with each winit event of a window that has an observer.
+pub type Observer = std::rc::Rc<dyn Fn(&slint::winit_030::winit::event::WindowEvent)>;
+
+thread_local! {
+    static OBSERVERS: std::cell::RefCell<Vec<(slint::winit_030::winit::window::WindowId, Observer)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+fn winit_id(window: &slint::Window) -> Option<slint::winit_030::winit::window::WindowId> {
+    use slint::winit_030::WinitWindowAccessor;
+    window.with_winit_window(|w| w.id())
+}
+
+/// Lets `observer` see every event of `window` that [`follow`] sees (a window has one winit hook,
+/// so a second reader cannot install its own): the open drop-down list watches the window under
+/// it. One observer per window; a second replaces the first. `None` when the window has no native
+/// window (the test backend), and nothing is registered.
+pub fn observe(
+    window: &slint::Window,
+    observer: Observer,
+) -> Option<slint::winit_030::winit::window::WindowId> {
+    let id = winit_id(window)?;
+    OBSERVERS.with(|o| {
+        let mut o = o.borrow_mut();
+        o.retain(|(i, _)| *i != id);
+        o.push((id, observer));
+    });
+    Some(id)
+}
+
+/// Stops the observer registered for `id`.
+pub fn unobserve(id: slint::winit_030::winit::window::WindowId) {
+    OBSERVERS.with(|o| o.borrow_mut().retain(|(i, _)| *i != id));
+}
+
+fn tell_observer(window: &slint::Window, event: &slint::winit_030::winit::event::WindowEvent) {
+    if OBSERVERS.with(|o| o.borrow().is_empty()) {
+        return;
+    }
+    let Some(id) = winit_id(window) else {
+        return;
+    };
+    // Cloned out first: the observer may register or remove observers.
+    let found = OBSERVERS.with(|o| {
+        o.borrow()
+            .iter()
+            .find(|(i, _)| *i == id)
+            .map(|(_, f)| std::rc::Rc::clone(f))
+    });
+    if let Some(observer) = found {
+        observer(event);
+    }
 }
 
 /// Gives `window` a hook that only [`follow`]s its events: for the popup windows (the Picker, a

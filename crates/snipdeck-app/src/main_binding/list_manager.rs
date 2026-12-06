@@ -136,6 +136,7 @@ where
             return Some(w.clone_strong());
         }
         let w = create_window(ui::ListManager::new).ok()?;
+        crate::dropdown_window::serve_regular(&w);
         // A callback names a list by its row; the rows the window was last given say which list.
         let id_of = |core: &Rc<Self>, i: i32| core.shown_list_rows().get(index(i)).map(|r| r.id);
         let core = Rc::clone(self);

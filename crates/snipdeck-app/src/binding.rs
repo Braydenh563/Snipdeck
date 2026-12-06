@@ -643,6 +643,8 @@ where
                 }
                 Effect::HideColours => window.invoke_close_colours(),
                 Effect::HidePanel => {
+                    // A list open over the Panel goes with it.
+                    self.dropdown.dismiss();
                     // Back to the Target first, while the Panel still holds the foreground:
                     // hiding it first would leave the choice of the next window to Windows.
                     self.host.release();
@@ -676,12 +678,14 @@ where
                 Effect::MoveWindow(x, y) => {
                     let position = slint::PhysicalPosition::new(*x, *y);
                     if window.window().position() != position {
+                        self.dropdown.dismiss();
                         window.window().set_position(position);
                         // Drawn whole after every move: no see-through gaps while it travels.
                         repaint_whole(&window);
                     }
                 }
                 Effect::PlaceWindow(frame) => {
+                    self.dropdown.dismiss();
                     place(&window, *frame);
                     if window.get_dock_collapsed() {
                         // The window's minimum size is lifted by the redraw that follows, so
@@ -1050,12 +1054,14 @@ where
         let core = Core::new(this, window, host, Box::new(on_effect));
         core.act(|ctl| ctl.set_group_name(&window.invoke_group_default_name()));
         core.wire_colours(window);
-        // Spike: the Colours scheme list opens in its own window on Windows, where the host can
-        // place it; elsewhere (and in the goldens) the field keeps its in-window list.
-        if cfg!(windows) {
-            core.dropdown
-                .bind(window, crate::dropdown_window::Restore::Target);
-        }
+        // The Colours lists open in a window of their own on Windows, where the host can place
+        // them past the Panel's edge; elsewhere (and in the goldens) the fields keep their
+        // in-window list. The search box's keyboard goes back to it when a list closes.
+        core.dropdown.bind_on_windows(
+            window,
+            crate::dropdown_window::Restore::Target,
+            ui::PanelWindow::get_search_focused,
+        );
         core.sync();
         {
             // Where the other windows open over the Panel, while it is shown.

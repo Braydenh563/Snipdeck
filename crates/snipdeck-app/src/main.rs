@@ -315,6 +315,9 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         clipboard_watch_failed,
         keep_alive: _keep_alive,
     } = host;
+    // The windows with drop-down fields (Settings, the editors, the managers) show their lists
+    // through the same machine as the Panel's.
+    snipdeck_app::dropdown_window::set_shared_host(Rc::clone(&popups));
     for warning in &warnings {
         snipdeck_app::warn!("{warning}");
     }
