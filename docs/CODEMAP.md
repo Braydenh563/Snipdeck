@@ -3600,21 +3600,22 @@ a_header_is_never_an_action_target_and_select_all_skips_it | crates/snipdeck-app
 group_at_and_group_of_find_the_group_by_row_and_by_item | crates/snipdeck-app/src/main_window.rs:2209
 a_tag_shows_the_items_that_carry_it | crates/snipdeck-app/src/main_window.rs:2219
 the_trash_lists_entries_with_a_note_for_lists_and_boards | crates/snipdeck-app/src/main_window.rs:2239
-searching_covers_every_board_and_ends_when_a_section_opens | crates/snipdeck-app/src/main_window.rs:2259
-a_hit_on_another_board_names_its_board | crates/snipdeck-app/src/main_window.rs:2274
-a_search_that_fills_its_limit_says_so | crates/snipdeck-app/src/main_window.rs:2284
-searching_the_trash_filters_its_entries_by_label | crates/snipdeck-app/src/main_window.rs:2304
-a_hostile_query_is_a_search_not_an_error | crates/snipdeck-app/src/main_window.rs:2316
-the_selection_says_whether_none_some_or_all_of_it_is_pinned | crates/snipdeck-app/src/main_window.rs:2323
-replace_toggle_and_extend_build_the_selection | crates/snipdeck-app/src/main_window.rs:2358
-an_action_applies_to_the_selection_when_it_is_larger_than_one | crates/snipdeck-app/src/main_window.rs:2382
-a_reload_drops_selected_rows_that_are_gone_and_clamps_the_cursor | crates/snipdeck-app/src/main_window.rs:2397
-a_list_that_disappears_falls_back_to_all_items | crates/snipdeck-app/src/main_window.rs:2414
-opening_a_board_shows_its_lists | crates/snipdeck-app/src/main_window.rs:2424
-a_pinned_flag_and_a_blank_title_show_in_the_row | crates/snipdeck-app/src/main_window.rs:2435
-apply_many | crates/snipdeck-app/src/main_window.rs:2456
-reorder_many_places_the_block_where_a_single_row_would_land | crates/snipdeck-app/src/main_window.rs:2471
-reorder_computes_the_placement_for_a_step_up_or_down | crates/snipdeck-app/src/main_window.rs:2515
+a_trashed_code_item_keeps_its_kind_in_the_trash | crates/snipdeck-app/src/main_window.rs:2259
+searching_covers_every_board_and_ends_when_a_section_opens | crates/snipdeck-app/src/main_window.rs:2278
+a_hit_on_another_board_names_its_board | crates/snipdeck-app/src/main_window.rs:2293
+a_search_that_fills_its_limit_says_so | crates/snipdeck-app/src/main_window.rs:2303
+searching_the_trash_filters_its_entries_by_label | crates/snipdeck-app/src/main_window.rs:2323
+a_hostile_query_is_a_search_not_an_error | crates/snipdeck-app/src/main_window.rs:2335
+the_selection_says_whether_none_some_or_all_of_it_is_pinned | crates/snipdeck-app/src/main_window.rs:2342
+replace_toggle_and_extend_build_the_selection | crates/snipdeck-app/src/main_window.rs:2377
+an_action_applies_to_the_selection_when_it_is_larger_than_one | crates/snipdeck-app/src/main_window.rs:2401
+a_reload_drops_selected_rows_that_are_gone_and_clamps_the_cursor | crates/snipdeck-app/src/main_window.rs:2416
+a_list_that_disappears_falls_back_to_all_items | crates/snipdeck-app/src/main_window.rs:2433
+opening_a_board_shows_its_lists | crates/snipdeck-app/src/main_window.rs:2443
+a_pinned_flag_and_a_blank_title_show_in_the_row | crates/snipdeck-app/src/main_window.rs:2454
+apply_many | crates/snipdeck-app/src/main_window.rs:2475
+reorder_many_places_the_block_where_a_single_row_would_land | crates/snipdeck-app/src/main_window.rs:2490
+reorder_computes_the_placement_for_a_step_up_or_down | crates/snipdeck-app/src/main_window.rs:2534
 
 ### crates/snipdeck-app/src/maintenance.rs
 
@@ -10528,15 +10529,15 @@ link_tag | crates/snipdeck-store/src/repo.rs:267
 unlink_tag | crates/snipdeck-store/src/repo.rs:272
 Trashable | crates/snipdeck-store/src/repo.rs:277
 TrashEntry | crates/snipdeck-store/src/repo.rs:288
-TrashRepo | crates/snipdeck-store/src/repo.rs:301
-trash | crates/snipdeck-store/src/repo.rs:303
-restore | crates/snipdeck-store/src/repo.rs:310
-trashed | crates/snipdeck-store/src/repo.rs:314
-purge | crates/snipdeck-store/src/repo.rs:318
-purge_entry | crates/snipdeck-store/src/repo.rs:328
-is_stored | crates/snipdeck-store/src/repo.rs:331
-keep_list_items | crates/snipdeck-store/src/repo.rs:336
-list_kept_items | crates/snipdeck-store/src/repo.rs:342
+TrashRepo | crates/snipdeck-store/src/repo.rs:303
+trash | crates/snipdeck-store/src/repo.rs:305
+restore | crates/snipdeck-store/src/repo.rs:312
+trashed | crates/snipdeck-store/src/repo.rs:316
+purge | crates/snipdeck-store/src/repo.rs:320
+purge_entry | crates/snipdeck-store/src/repo.rs:330
+is_stored | crates/snipdeck-store/src/repo.rs:333
+keep_list_items | crates/snipdeck-store/src/repo.rs:338
+list_kept_items | crates/snipdeck-store/src/repo.rs:344
 
 ### crates/snipdeck-store/src/schema.rs
 
@@ -10671,13 +10672,13 @@ rekeying_keeps_tags_that_now_clash_and_parks_no_duplicate | crates/snipdeck-stor
 ENTRIES | crates/snipdeck-store/src/trash.rs:29
 trash | crates/snipdeck-store/src/trash.rs:42
 trashed | crates/snipdeck-store/src/trash.rs:74
-purge | crates/snipdeck-store/src/trash.rs:102
-purge_entry | crates/snipdeck-store/src/trash.rs:143
-is_stored | crates/snipdeck-store/src/trash.rs:198
-keep_list_items | crates/snipdeck-store/src/trash.rs:207
-list_kept_items | crates/snipdeck-store/src/trash.rs:233
-restore_reporting | crates/snipdeck-store/src/trash.rs:248
-list_and_board | crates/snipdeck-store/src/trash.rs:305
+purge | crates/snipdeck-store/src/trash.rs:104
+purge_entry | crates/snipdeck-store/src/trash.rs:145
+is_stored | crates/snipdeck-store/src/trash.rs:200
+keep_list_items | crates/snipdeck-store/src/trash.rs:209
+list_kept_items | crates/snipdeck-store/src/trash.rs:235
+restore_reporting | crates/snipdeck-store/src/trash.rs:250
+list_and_board | crates/snipdeck-store/src/trash.rs:307
 
 ### crates/snipdeck-store/src/triggers.rs
 
@@ -11622,7 +11623,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/long_text.rs` (inline) | 8 |
 | `crates/snipdeck-app/src/main_binding.rs` (inline) | 9 |
 | `crates/snipdeck-app/src/main_binding/list_manager.rs` (inline) | 4 |
-| `crates/snipdeck-app/src/main_window.rs` (inline) | 33 |
+| `crates/snipdeck-app/src/main_window.rs` (inline) | 34 |
 | `crates/snipdeck-app/src/maintenance.rs` (inline) | 21 |
 | `crates/snipdeck-app/src/master_job.rs` (inline) | 1 |
 | `crates/snipdeck-app/src/master_password.rs` (inline) | 5 |
@@ -11862,6 +11863,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/blind3_manage_size.rs` | 1 |
 | `crates/snipdeck-ui/tests/blind3_tag_chip.rs` | 1 |
 | `crates/snipdeck-ui/tests/blind3_template_scroll.rs` | 1 |
+| `crates/snipdeck-ui/tests/blind4_lows.rs` | 4 |
 | `crates/snipdeck-ui/tests/button_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/buttons.rs` | 4 |
 | `crates/snipdeck-ui/tests/colour_reselect.rs` | 2 |

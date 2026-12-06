@@ -94,7 +94,11 @@ pub(crate) fn trashed(conn: &Connection) -> Result<Vec<TrashEntry>> {
             target,
             label,
             preview,
-            kind: if kind == 2 { Some(item_kind.parse()?) } else { None },
+            kind: if kind == 2 {
+                Some(item_kind.parse()?)
+            } else {
+                None
+            },
             deleted_at: from_nanos(deleted_at)?,
         })
     })
