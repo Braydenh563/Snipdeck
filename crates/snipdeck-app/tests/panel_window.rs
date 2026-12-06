@@ -2291,7 +2291,10 @@ fn styles_keeps_its_text_across_a_tab_switch() {
         slint::platform::update_timers_and_animations();
         assert_eq!(r.ui.get_symbol_query().as_str(), "hello");
         let list = r.ui.get_tabs().row_data(0).expect("a list tab").text;
-        click(r.window(), &element(&r.ui, list.as_str(), AccessibleRole::Tab));
+        click(
+            r.window(),
+            &element(&r.ui, list.as_str(), AccessibleRole::Tab),
+        );
         assert!(!r.ui.get_symbols_open());
         click(r.window(), &element(&r.ui, "Symbols", AccessibleRole::Tab));
         slint::platform::update_timers_and_animations();

@@ -134,7 +134,11 @@ fn a_click_selects_the_row_in_the_model_so_delete_hits_it() {
     set(&mut w, PanelClick::Double);
     w.ctl.model.select_row(0);
     w.ctl.click_row(1, ClickKind::Click);
-    assert_eq!(w.ctl.model.selected_position(), Some(1), "select-only click");
+    assert_eq!(
+        w.ctl.model.selected_position(),
+        Some(1),
+        "select-only click"
+    );
 }
 
 #[test]
@@ -153,5 +157,9 @@ fn undo_of_a_delete_puts_the_selection_on_the_restored_row() {
     w.ctl.delete_row(0);
     w.ctl.model.select_row(1);
     w.ctl.undo();
-    assert_eq!(w.ctl.model.selected(), Some(first), "the restored item is the selected one");
+    assert_eq!(
+        w.ctl.model.selected(),
+        Some(first),
+        "the restored item is the selected one"
+    );
 }
