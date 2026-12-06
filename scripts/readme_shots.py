@@ -91,10 +91,43 @@ def store_shot(framed_im: Image.Image, theme: str) -> Image.Image:
 
 
 def trim_settings(im: Image.Image) -> Image.Image:
-    # The Settings render is tall; show the top, which holds the everyday options. The cut
-    # (1300px at 2x) sits in the gap between the Panel width row and Window behaviour, so no
-    # row is clipped.
-    return im.crop((0, 0, im.width, min(im.height, 1300)))
+    # The Settings render is tall; show the top, which holds the everyday options. The cut aims
+    # at 1300 px (2x) and moves to the middle of the nearest gap between two rows (a run of
+    # one-colour rows, scrollbar excluded), so no row is clipped when the page above changes.
+    target = 1300
+    rgb = im.convert("RGB")
+    best = None
+    start = None
+    for y in range(max(0, target - 160), min(rgb.height, target + 160) + 1):
+        blank = y < rgb.height and len(rgb.crop((0, y, rgb.width - 40, y + 1)).getcolors(maxcolors=2) or ()) == 1
+        if blank and start is None:
+            start = y
+        elif not blank and start is not None:
+            if y - start >= 8 and (best is None or abs((y + start) // 2 - target) < abs(best - target)):
+                best = (y + start) // 2
+            start = None
+    cut = best if best is not None else target
+    return im.crop((0, 0, im.width, min(im.height, cut)))
+
+
+def squeeze_blank(im: Image.Image, keep: int = 48) -> Image.Image:
+    """Shortens the longest run of one-colour rows to `keep` px (2x), for a tall render with a blank middle."""
+    rgb = im.convert("RGB")
+    best, start = (0, 0), None
+    for y in range(rgb.height + 1):
+        blank = y < rgb.height and len(rgb.crop((0, y, rgb.width, y + 1)).getcolors(maxcolors=2) or ()) == 1
+        if blank and start is None:
+            start = y
+        elif not blank and start is not None:
+            best = max(best, (y - start, start))
+            start = None
+    run, at = best
+    if run <= keep * 2:
+        return im
+    out = Image.new(im.mode, (im.width, im.height - run + keep))
+    out.paste(im.crop((0, 0, im.width, at + keep // 2)), (0, 0))
+    out.paste(im.crop((0, at + run - keep // 2, im.width, im.height)), (0, at + keep // 2))
+    return out
 
 
 def hero(src: Path, theme: str) -> Image.Image | None:
@@ -115,7 +148,18 @@ def hero(src: Path, theme: str) -> Image.Image | None:
     return out
 
 
+def same_pixels(im: Image.Image, path: Path) -> bool:
+    if not path.exists():
+        return False
+    old = Image.open(path).convert("RGBA")
+    return old.size == im.size and ImageChops.difference(old, im.convert("RGBA")).getbbox() is None
+
+
 def save(im: Image.Image, path: Path) -> None:
+    # An unchanged picture is left alone, so a rerun does not churn the repo with recompressed bytes.
+    if same_pixels(im, path):
+        print(f"{path.relative_to(OUT.parent.parent)}  unchanged")
+        return
     # Lossless: a 256-colour palette flattens the light theme's selection tint into the page.
     buf = io.BytesIO()
     im.save(buf, "PNG")
@@ -139,6 +183,8 @@ def main() -> int:
             im = Image.open(f)
             if name == "settings":
                 im = trim_settings(im)
+            elif name == "editor-tools":
+                im = squeeze_blank(im)
             shot = framed(im, theme == "dark")
             save(shot, OUT / f"{name}-{theme}.png")
             if name in STORE_SHOTS:
