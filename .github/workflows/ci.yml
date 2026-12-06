@@ -79,7 +79,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
       - uses: taiki-e/install-action@328a871ad8f62ecac78390391f463ccabc974b72 # v2.69.9
         with:
-          tool: nextest
+          tool: nextest@0.9.132
       - run: cargo nextest run --workspace --locked --no-fail-fast --partition count:${{ matrix.shard }}/3
       - run: cargo test --workspace --doc --locked
         if: matrix.shard == 2 && !cancelled()
