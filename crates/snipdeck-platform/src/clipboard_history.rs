@@ -85,9 +85,15 @@ fn run_bounded<T: Send + 'static>(
     let spawned = std::thread::Builder::new()
         .name("clipboard-history".into())
         .spawn(move || {
-            let result = f();
-            busy.store(false, Ordering::SeqCst);
-            let _ = tx.send(result);
+            // Cleared even if `f` panics, or the flag would stay set until the app restarts.
+            struct Clear(&'static std::sync::atomic::AtomicBool);
+            impl Drop for Clear {
+                fn drop(&mut self) {
+                    self.0.store(false, Ordering::SeqCst);
+                }
+            }
+            let _clear = Clear(busy);
+            let _ = tx.send(f());
         });
     if spawned.is_err() {
         busy.store(false, Ordering::SeqCst);
@@ -233,6 +239,22 @@ mod tests {
         }
         assert_eq!(run_bounded(&BUSY, Duration::from_secs(2), || 7), Some(7));
         assert_eq!(HISTORY_TIMEOUT, Duration::from_secs(2));
+    }
+
+    #[test]
+    fn a_panicking_read_does_not_leave_the_gate_shut() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::time::Duration;
+        static BUSY: AtomicBool = AtomicBool::new(false);
+        let failed: Option<i32> = run_bounded(&BUSY, Duration::from_millis(500), || {
+            panic!("the history read blew up")
+        });
+        assert_eq!(failed, None);
+        let until = std::time::Instant::now() + Duration::from_secs(10);
+        while BUSY.load(Ordering::SeqCst) && std::time::Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(run_bounded(&BUSY, Duration::from_secs(2), || 5), Some(5));
     }
 
     #[test]

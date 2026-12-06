@@ -630,6 +630,12 @@ where
         } else {
             undo_changes_for(&step, &targets)
         };
+        // Counted before the trash: a trashed list or board no longer answers for its items.
+        let trashed_items = if to_trash {
+            item_count(&self.store, &live)
+        } else {
+            0
+        };
         let done = self.store.atomically(|b| {
             for change in &changes {
                 apply(b, change, now)?;
@@ -640,7 +646,7 @@ where
             Ok(()) => {
                 let message = if to_trash {
                     ToastMessage::ItemsTrashed {
-                        count: item_count(&self.store, &live),
+                        count: trashed_items,
                     }
                 } else {
                     restored_count(&step).map_or(

@@ -1046,17 +1046,17 @@ clear_history | crates/snipdeck-app/src/controller/history_ctl.rs:545
 undo | crates/snipdeck-app/src/controller/history_ctl.rs:550
 redo | crates/snipdeck-app/src/controller/history_ctl.rs:555
 undo_step | crates/snipdeck-app/src/controller/history_ctl.rs:592
-prune_history | crates/snipdeck-app/src/controller/history_ctl.rs:677
-creation_targets | crates/snipdeck-app/src/controller/history_ctl.rs:691
-undo_targets | crates/snipdeck-app/src/controller/history_ctl.rs:705
-item_count | crates/snipdeck-app/src/controller/history_ctl.rs:783
-undo_changes_for | crates/snipdeck-app/src/controller/history_ctl.rs:801
-restored_count | crates/snipdeck-app/src/controller/history_ctl.rs:810
-item_targets | crates/snipdeck-app/src/controller/history_ctl.rs:826
-tests | crates/snipdeck-app/src/controller/history_ctl.rs:831
-a_delete_step_counts_its_trash_entries | crates/snipdeck-app/src/controller/history_ctl.rs:835
-an_imports_undo_leaves_what_was_added_to_its_lists_afterwards | crates/snipdeck-app/src/controller/history_ctl.rs:855
-an_empty_list_the_person_made_keeps_the_imported_board | crates/snipdeck-app/src/controller/history_ctl.rs:911
+prune_history | crates/snipdeck-app/src/controller/history_ctl.rs:683
+creation_targets | crates/snipdeck-app/src/controller/history_ctl.rs:697
+undo_targets | crates/snipdeck-app/src/controller/history_ctl.rs:711
+item_count | crates/snipdeck-app/src/controller/history_ctl.rs:789
+undo_changes_for | crates/snipdeck-app/src/controller/history_ctl.rs:807
+restored_count | crates/snipdeck-app/src/controller/history_ctl.rs:816
+item_targets | crates/snipdeck-app/src/controller/history_ctl.rs:832
+tests | crates/snipdeck-app/src/controller/history_ctl.rs:837
+a_delete_step_counts_its_trash_entries | crates/snipdeck-app/src/controller/history_ctl.rs:841
+an_imports_undo_leaves_what_was_added_to_its_lists_afterwards | crates/snipdeck-app/src/controller/history_ctl.rs:861
+an_empty_list_the_person_made_keeps_the_imported_board | crates/snipdeck-app/src/controller/history_ctl.rs:917
 
 ### crates/snipdeck-app/src/controller/item_menu.rs
 
@@ -6887,23 +6887,24 @@ read_current_session | crates/snipdeck-platform/src/clipboard_history.rs:51
 HISTORY_TIMEOUT | crates/snipdeck-platform/src/clipboard_history.rs:64
 HISTORY_BUSY | crates/snipdeck-platform/src/clipboard_history.rs:68
 run_bounded | crates/snipdeck-platform/src/clipboard_history.rs:75
-read_current_session | crates/snipdeck-platform/src/clipboard_history.rs:111
-TICKS_AT_UNIX_EPOCH | crates/snipdeck-platform/src/clipboard_history.rs:116
-TICKS_PER_SECOND | crates/snipdeck-platform/src/clipboard_history.rs:117
-timestamp_from_ticks | crates/snipdeck-platform/src/clipboard_history.rs:122
-entry_from | crates/snipdeck-platform/src/clipboard_history.rs:135
-E_ACCESSDENIED | crates/snipdeck-platform/src/clipboard_history.rs:144
-REGDB_E_CLASSNOTREG | crates/snipdeck-platform/src/clipboard_history.rs:147
-read_failure | crates/snipdeck-platform/src/clipboard_history.rs:153
-tests | crates/snipdeck-platform/src/clipboard_history.rs:162
-ticks_convert_to_unix_seconds | crates/snipdeck-platform/src/clipboard_history.rs:166
-times_before_1970_round_down | crates/snipdeck-platform/src/clipboard_history.rs:180
-unset_and_out_of_range_ticks_give_none | crates/snipdeck-platform/src/clipboard_history.rs:189
-blank_text_is_kept_for_the_importer_to_warn_about | crates/snipdeck-platform/src/clipboard_history.rs:196
-known_failures_map_to_a_read_outcome | crates/snipdeck-platform/src/clipboard_history.rs:205
-a_stuck_read_gives_up_instead_of_hanging | crates/snipdeck-platform/src/clipboard_history.rs:218
-a_stuck_read_is_not_piled_on | crates/snipdeck-platform/src/clipboard_history.rs:239
-off_windows_the_history_is_unsupported | crates/snipdeck-platform/src/clipboard_history.rs:268
+read_current_session | crates/snipdeck-platform/src/clipboard_history.rs:117
+TICKS_AT_UNIX_EPOCH | crates/snipdeck-platform/src/clipboard_history.rs:122
+TICKS_PER_SECOND | crates/snipdeck-platform/src/clipboard_history.rs:123
+timestamp_from_ticks | crates/snipdeck-platform/src/clipboard_history.rs:128
+entry_from | crates/snipdeck-platform/src/clipboard_history.rs:141
+E_ACCESSDENIED | crates/snipdeck-platform/src/clipboard_history.rs:150
+REGDB_E_CLASSNOTREG | crates/snipdeck-platform/src/clipboard_history.rs:153
+read_failure | crates/snipdeck-platform/src/clipboard_history.rs:159
+tests | crates/snipdeck-platform/src/clipboard_history.rs:168
+ticks_convert_to_unix_seconds | crates/snipdeck-platform/src/clipboard_history.rs:172
+times_before_1970_round_down | crates/snipdeck-platform/src/clipboard_history.rs:186
+unset_and_out_of_range_ticks_give_none | crates/snipdeck-platform/src/clipboard_history.rs:195
+blank_text_is_kept_for_the_importer_to_warn_about | crates/snipdeck-platform/src/clipboard_history.rs:202
+known_failures_map_to_a_read_outcome | crates/snipdeck-platform/src/clipboard_history.rs:211
+a_stuck_read_gives_up_instead_of_hanging | crates/snipdeck-platform/src/clipboard_history.rs:224
+a_panicking_read_does_not_leave_the_gate_shut | crates/snipdeck-platform/src/clipboard_history.rs:245
+a_stuck_read_is_not_piled_on | crates/snipdeck-platform/src/clipboard_history.rs:261
+off_windows_the_history_is_unsupported | crates/snipdeck-platform/src/clipboard_history.rs:290
 
 ### crates/snipdeck-platform/src/clipboard_watch.rs
 
@@ -11688,7 +11689,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-platform/src/associations.rs` (inline) | 2 |
 | `crates/snipdeck-platform/src/cf_html.rs` (inline) | 9 |
 | `crates/snipdeck-platform/src/chord.rs` (inline) | 26 |
-| `crates/snipdeck-platform/src/clipboard_history.rs` (inline) | 8 |
+| `crates/snipdeck-platform/src/clipboard_history.rs` (inline) | 9 |
 | `crates/snipdeck-platform/src/clipboard_watch.rs` (inline) | 5 |
 | `crates/snipdeck-platform/src/command_line.rs` (inline) | 8 |
 | `crates/snipdeck-platform/src/data_record.rs` (inline) | 12 |
