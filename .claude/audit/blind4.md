@@ -207,6 +207,14 @@ colour", "Jump to a section", "List": no value, no expanded state.
 Fix: set `accessible-value` to the current choice and `accessible-expanded` while open.
 Area: `crates/snipdeck-ui/ui/components/` (combo box).
 
+**M12. At 225 % scale the Edit window shrinks when "More options" is pressed.**
+Repro: `start sample --scale 2.25`, Panel, Ctrl+E, press "More options" [684,911].
+Measured: window "Edit item" 1260x1121 before, 945x855 after; "Save" at [1437,782 119x63]; the
+"List" dropdown and the new options are no longer in the visible tree.
+Fix: never size the window below its current size when a section opens; grow to the screen's
+work area and scroll the rest.
+Area: `crates/snipdeck-ui/ui/editors.slint`, editor window sizing in `controller/editor_ctl/open.rs`.
+
 ### Low
 
 - **L1. Board button reads "Def…"** in the Panel header although the label needs 40 of 76 px.
@@ -239,12 +247,22 @@ Area: `crates/snipdeck-ui/ui/components/` (combo box).
   layout" [1843,247 48x24]`), not on the section heading or its first setting, so Enter there acts on Reset. Area:
   `settings.slint`.
 - **L12. Symbols kind row: "Styles" [336,496 52x32] ends at x=388, past the Panel's right edge
-  (364),** with no scroll cue. Area: `symbols.slint`.
+  (364),** with no scroll cue. At 225 % "Characters" [472,306 180x72] ends at x=652 in a 639 px Panel,
+  and the list tab "Email replies" [171,144 209x72] runs under "Scroll left" [378,153]. Area: `symbols.slint`, `panel.slint`.
 - **L13. After Undo of a delete the selection is on row 2,** not on the restored row 1. Area:
   `controller/history_ctl.rs`.
 - **L14. Nothing in the Main window shows how to get the Panel back** while the sidebar is
   expanded (only Commands > "Show Panel" and the Settings shortcut row). On Windows the tray and
   hotkey exist; unverified there. Area: `main_window.slint` toolbar.
+
+- **L15. High contrast: Settings > Theme shows nothing selected and no reason.** Radios
+  "Windows", "Light", "Dark" are `{checkable}` only (not checked, not focusable) and drawn like
+  enabled ones. Fix: show them disabled with the line "Windows high contrast is on". Area:
+  `settings.slint`.
+  ![theme](blind4/coord-hc-theme-none-selected.png)
+- **L16. Colours at 225 %: the hint overlaps the "Values as" dropdown.** `combo box "Values as"
+  [18,891 270x63]` and `label "Click makes a swatch current · Shift+click copies it"
+  [18,918 603x90]`: 36 px overlap. Area: `colours.slint`.
 
 ## Worked well
 
@@ -255,7 +273,7 @@ list's focus ring (2 px, 4.62:1) is distinct from selection.
 
 ## Tester findings left out
 
-Not repeated by the coordinator or not reproduced: duplicate message cut mid-word (P1; a second save of the same text gave no message here); typo
+Not repeated by the coordinator or not reproduced: P4's Windows-text-size 225 % findings (editor stays 608x700, icon sizes, header truncation, toast covering 61 % of the list), no highlight in high-contrast dropdowns, paste toast lasting about 3 s, Panel dark-theme selection 1.09:1, search highlighting only the first term (all P4); duplicate message cut mid-word (P1; a second save of the same text gave no message here); typo
 search offering "Create" (P1); first click on "+" only showing a tooltip (P1); paste toasts in
 two places (P1); two focus rings in Styles, no ring after the editor closes (P2); focus lost
 after Ctrl+Right in Symbols (P2); "Sensitive" save failing with "Couldn't open the encryption

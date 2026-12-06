@@ -36,3 +36,7 @@ Branch `claude/blind4` off `claude/compassionate-pascal-pod8ux` (078657a). Repor
 - Verified (P2): wizard Help buttons dead; Escape steps back; Trash opens with no row, first Down marks row 2; Code items read "Text" in Trash; Colours typed value prepended "#ff8800#2870d4"; Settings search "language" finds nothing after switching language.
 - Not reproduced: duplicate toast cut in Panel ("Duplicated" whole); sidebar click focusing splitter (only once, after a Tab walk).
 - Next: P2 #3,#5,#6,#10,#15,#16; P1 rest; P3 rest; P4 and P2 session 2 reports; write blind4.md.
+
+## Update 4
+- done: all four testers in; report `.claude/audit/blind4.md` (0 critical, 4 high, 12 medium, 16 low); gate ok.
+- next: PR, hub message. blocked: none.
