@@ -104,15 +104,15 @@ fn item_editor_preview_of_a_template() {
     let h = item_fit(560, false, |c| {
         c.set_kind_index(3);
         c.set_item_title("Invoice reminder".into());
-        c.set_content("A gentle reminder that invoice {field:Number} is due on {date}.".into());
+        c.set_content("Hi {field:Name|Ada},\n\nA gentle reminder that invoice {field:Number} is due on {pickdate:Due date}.\n\n{multiline:Notes}\n\n{choice:Sign-off|*Thanks|Regards|Cheers},".into());
         c.set_label_index(3);
         c.set_preview_on(true);
         c.set_preview_title("Invoice reminder".into());
         c.set_preview_excerpt(
-            "A gentle reminder that invoice {field:Number} is due on {date}.".into(),
+            "Hi {field:Name|Ada},\n\nA gentle reminder that invoice {field:Number} is due on {pickdate:Due date}.\n\n{multiline:Notes}\n\n{choice:Sign-off|*Thanks|Regards|Cheers},".into(),
         );
         c.set_preview_expanded(
-            "A gentle reminder that invoice ‹Number› is due on 2026-03-04.".into(),
+            "Hi Ada,\n\nA gentle reminder that invoice ‹Number› is due on ‹Due date›.\n\n‹Notes›\n\nThanks,".into(),
         );
     });
     assert_golden("item-editor-preview-template-light", &render(&h));
@@ -177,10 +177,12 @@ fn item_editor_preview_at_225_percent_text_size() {
     h.component.set_item_title("Invoice reminder".into());
     h.component.set_preview_on(true);
     h.component.set_preview_title("Invoice reminder".into());
-    h.component
-        .set_preview_excerpt("Invoice {field:Number} is due on {date}.".into());
-    h.component
-        .set_preview_expanded("Invoice ‹Number› is due on 2026-03-04.".into());
+    h.component.set_preview_excerpt(
+        "A gentle reminder that invoice {field:Number} is due on {pickdate:Due date}.".into(),
+    );
+    h.component.set_preview_expanded(
+        "A gentle reminder that invoice ‹Number› is due on ‹Due date›.".into(),
+    );
     assert_golden("item-editor-preview-scale-light", &render(&h));
 }
 
@@ -209,7 +211,7 @@ fn item_editor_each_kind() {
     let h = item_fit(560, false, |c| {
         c.set_kind_index(3);
         c.set_item_title("Invoice reminder".into());
-        c.set_content("A gentle reminder that invoice {field:Number} is due on {date}.".into());
+        c.set_content("Hi {field:Name|Ada},\n\nA gentle reminder that invoice {field:Number} is due on {pickdate:Due date}.\n\n{multiline:Notes}\n\n{choice:Sign-off|*Thanks|Regards|Cheers},".into());
     });
     assert_golden("item-editor-template-light", &render(&h));
     drop(h);
@@ -323,8 +325,14 @@ fn item_editor_more_options_shows_the_trigger() {
 fn item_editor_text_tools_open_with_line_numbers() {
     let h = item((420, 1250), false);
     h.component.set_kind_index(1);
+    h.component.set_item_title("Retry helper".into());
+    // Retry helper carries the tag sql, not billing.
+    let mut tags = fixture::tag_entries();
+    tags[0].checked = false;
+    tags[2].checked = true;
+    h.component.set_tags(fixture::tag_model(tags));
     h.component.set_content(
-        "fn main() {\n    let greeting = \"hello\";\n    println!(\"{greeting}\");\n}\n".into(),
+        "async fn retry<T>(f: impl Fn() -> T, n: usize) -> T {\n    let mut last = f();\n    for _ in 1..n {\n        last = f();\n    }\n    last\n}\n".into(),
     );
     h.component.on_numbered(|text, first| {
         (first..=first + i32::try_from(text.matches('\n').count()).unwrap())
@@ -338,8 +346,8 @@ fn item_editor_text_tools_open_with_line_numbers() {
     });
     h.component.set_tools_open(true);
     h.component.set_line_numbers(true);
-    h.component.set_find_text("greeting".into());
-    h.component.set_replace_text("message".into());
+    h.component.set_find_text("last".into());
+    h.component.set_replace_text("result".into());
     h.component.set_has_backup(true);
     assert_golden("item-editor-text-tools-light", &render(&h));
 }
@@ -467,7 +475,7 @@ fn list_editor_new_existing_error_and_confirmation() {
     h.component.set_dark(true);
     fixture::list_editor_existing(&h.component);
     h.component
-        .set_name_error("A list named Email replies already exists.".into());
+        .set_name_error("A list named Everyday already exists.".into());
     h.component.set_sort_index(1);
     assert_golden("list-editor-existing-dark", &render(&h));
     drop(h);

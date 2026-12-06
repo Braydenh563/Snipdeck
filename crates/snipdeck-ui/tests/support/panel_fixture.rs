@@ -19,7 +19,8 @@ pub fn row(kind: ItemKind, title: &str, preview: &str) -> PanelRow {
     }
 }
 
-/// Six rows covering the common kinds, the first nine of which carry gutter numbers.
+/// Six rows covering the common kinds, the first nine of which carry gutter numbers: the list "Everyday" of
+/// the board "Work" (see `main_fixture` for the whole sample library).
 pub fn sample_rows() -> Vec<PanelRow> {
     vec![
         row(
@@ -30,7 +31,7 @@ pub fn sample_rows() -> Vec<PanelRow> {
         row(
             ItemKind::Template,
             "Invoice reminder",
-            "A gentle reminder that invoice {Number} is due on {Date}.",
+            "Hi {Name}, a gentle reminder that invoice {Number} is due on {Due date}.",
         ),
         row(
             ItemKind::Code,
@@ -121,17 +122,17 @@ pub fn cjk_rows() -> Vec<PanelRow> {
 pub fn tabs() -> Vec<TabItem> {
     vec![
         TabItem {
-            text: "Email replies".into(),
+            text: "Everyday".into(),
             accent: TEAL_600,
             icon: slint::Image::default(),
         },
         TabItem {
-            text: "Addresses".into(),
+            text: "Auto-replies".into(),
             accent: AMBER_600,
             icon: slint::Image::default(),
         },
         TabItem {
-            text: "Code".into(),
+            text: "Screenshots".into(),
             accent: VIOLET_600,
             icon: slint::Image::default(),
         },
@@ -139,12 +140,16 @@ pub fn tabs() -> Vec<TabItem> {
 }
 
 pub fn pinned() -> Vec<PinnedItem> {
-    ["Thanks, received", "Home address", "Retry helper"]
-        .map(|title| PinnedItem {
-            title: title.into(),
-            kind: ItemKind::Text,
-        })
-        .to_vec()
+    [
+        ("Thanks, received", ItemKind::Text),
+        ("Design spec", ItemKind::Link),
+        ("Retry helper", ItemKind::Code),
+    ]
+    .map(|(title, kind)| PinnedItem {
+        title: title.into(),
+        kind,
+    })
+    .to_vec()
 }
 
 /// `n` pinned chips titled "Pinned 01", "Pinned 02", ...

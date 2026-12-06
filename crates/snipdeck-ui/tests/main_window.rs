@@ -962,7 +962,7 @@ fn detail_sample() -> snipdeck_ui::DetailData {
         created: "2026-09-01 08:00".into(),
         updated: "2026-10-01 17:45".into(),
         source_app: "Outlook".into(),
-        list_name: "Email replies".into(),
+        list_name: "Auto-replies".into(),
         tags: "work, mail".into(),
     }
 }
@@ -1009,7 +1009,7 @@ fn the_detail_pane_is_labelled_and_names_its_fields_for_assistive_technology() {
         "Title: Out of office",
         "Preview",
         "Formats: Text, HTML",
-        "List: Email replies",
+        "List: Auto-replies",
         "Source: Outlook",
         "Created: 2026-09-01 08:00",
     ] {

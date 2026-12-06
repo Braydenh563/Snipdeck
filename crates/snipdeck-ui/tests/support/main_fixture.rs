@@ -1,5 +1,12 @@
 //! Sample Main window data shared by `tests/main_window.rs` (goldens) and `tests/main_window_logic.rs`
 //! (behaviour); `#[path]`-included, so each test binary compiles its own copy.
+//!
+//! One sample library tells the same story in every fixture (Main, Panel, Picker, the editors, the fill
+//! form), because the README, Store and promo pictures are rendered from them. Board "Work" holds eight items
+//! in three lists: "Everyday" (teal) has six (Thanks, received; Invoice reminder; Retry helper; Design spec;
+//! Q3 report; Server password), "Auto-replies" (amber) has Out of office and "Screenshots" (violet) has
+//! Screenshot 14:02. Pinned: Thanks, received; Retry helper; Design spec. Board "Personal" has "Home address"
+//! in "Addresses". Invoice reminder is a template of Name, Number, Due date, Notes and Sign-off.
 #![allow(dead_code, reason = "each test binary uses a subset of the fixtures")]
 
 use std::rc::Rc;
@@ -21,24 +28,30 @@ pub fn row(kind: ItemKind, title: &str, preview: &str) -> MainRow {
     }
 }
 
-/// Eight rows covering every kind.
+/// Eight rows covering every kind: the whole of the board "Work" (see `lists`), three of them pinned.
 pub fn sample_rows() -> Vec<MainRow> {
     vec![
-        row(
-            ItemKind::Text,
-            "Thanks, received",
-            "Thanks for sending this over. I'll review it today and get back to you.",
-        ),
+        MainRow {
+            pinned: true,
+            ..row(
+                ItemKind::Text,
+                "Thanks, received",
+                "Thanks for sending this over. I'll review it today and get back to you.",
+            )
+        },
         row(
             ItemKind::Template,
             "Invoice reminder",
-            "A gentle reminder that invoice {Number} is due on {Date}.",
+            "Hi {Name}, a gentle reminder that invoice {Number} is due on {Due date}.",
         ),
-        row(
-            ItemKind::Code,
-            "Retry helper",
-            "async fn retry<T>(f: impl Fn() -> T, n: usize) -> T",
-        ),
+        MainRow {
+            pinned: true,
+            ..row(
+                ItemKind::Code,
+                "Retry helper",
+                "async fn retry<T>(f: impl Fn() -> T, n: usize) -> T",
+            )
+        },
         MainRow {
             pinned: true,
             ..row(
@@ -117,12 +130,13 @@ pub fn awkward_rows() -> Vec<MainRow> {
 }
 
 /// A search for "re" across lists: marks in a title, in a preview and a tag hit, the list each lives in, a secret.
+/// All four are items of `sample_rows`.
 pub fn search_rows() -> Vec<MainRow> {
     vec![
         MainRow {
             mark_before: "Thanks, ".into(),
             mark_text: "re".into(),
-            list_name: "Email replies".into(),
+            list_name: "Everyday".into(),
             list_color: TEAL_600,
             ..row(
                 ItemKind::Text,
@@ -131,28 +145,29 @@ pub fn search_rows() -> Vec<MainRow> {
             )
         },
         MainRow {
-            preview: "A gentle reminder that invoice {Number} is due on {Date}.".into(),
-            preview_before: "A gentle ".into(),
+            preview: "Hi {Name}, a gentle reminder that invoice {Number} is due on {Due date}."
+                .into(),
+            preview_before: "Hi {Name}, a gentle ".into(),
             preview_match: "re".into(),
-            list_name: "Email replies".into(),
+            list_name: "Everyday".into(),
             list_color: TEAL_600,
             selected: true,
             ..row(ItemKind::Template, "Invoice reminder", "")
         },
         MainRow {
-            tag_hit: "retry".into(),
-            list_name: "Code".into(),
-            list_color: VIOLET_600,
+            tag_hit: "reply".into(),
+            list_name: "Auto-replies".into(),
+            list_color: AMBER_600,
             ..row(
-                ItemKind::Code,
-                "Backoff helper",
-                "async fn backoff<T>(f: impl Fn() -> T) -> T",
+                ItemKind::Text,
+                "Out of office",
+                "I'm out until Monday with limited access to email.",
             )
         },
         MainRow {
             masked_preview: "•••• 7f3a".into(),
-            list_name: "Addresses".into(),
-            list_color: AMBER_600,
+            list_name: "Everyday".into(),
+            list_color: TEAL_600,
             ..row(ItemKind::Sensitive, "Server password", "")
         },
     ]
@@ -172,9 +187,9 @@ pub fn cjk_rows() -> Vec<MainRow> {
 
 pub fn lists() -> Vec<ChoiceEntry> {
     [
-        ("Email replies", 24, TEAL_600),
-        ("Addresses", 6, AMBER_600),
-        ("Code", 12, VIOLET_600),
+        ("Everyday", 24, TEAL_600),
+        ("Auto-replies", 6, AMBER_600),
+        ("Screenshots", 12, VIOLET_600),
     ]
     .map(|(label, count, color)| ChoiceEntry {
         mixed: false,
@@ -188,7 +203,7 @@ pub fn lists() -> Vec<ChoiceEntry> {
 }
 
 pub fn tags() -> Vec<ChoiceEntry> {
-    [("billing", 9), ("meeting", 4), ("sql", 3)]
+    [("billing", 2), ("meeting", 1), ("sql", 1)]
         .map(|(label, count)| ChoiceEntry {
             mixed: false,
             label: label.into(),
@@ -222,9 +237,9 @@ pub fn populate(ui: &MainWindow) -> Rc<VecModel<MainRow>> {
     ui.set_move_choices(ModelRc::new(VecModel::from(lists())));
     ui.set_tags(ModelRc::new(VecModel::from(tags())));
     ui.set_board_menu_entries(ModelRc::new(VecModel::from(board_menu())));
-    ui.set_count_all(42);
+    ui.set_count_all(8);
     ui.set_count_pinned(3);
-    ui.set_count_recent(0);
+    ui.set_count_recent(2);
     ui.set_count_trash(2);
     set_rows(ui, sample_rows())
 }

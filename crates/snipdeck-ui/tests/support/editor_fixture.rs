@@ -21,15 +21,15 @@ pub fn strings(items: &[&str]) -> ModelRc<SharedString> {
 }
 
 pub fn list_names() -> ModelRc<SharedString> {
-    strings(&["Email replies", "Addresses", "Code"])
+    strings(&["Everyday", "Auto-replies", "Screenshots"])
 }
 
 /// Tags with `billing` ticked.
 pub fn tag_entries() -> Vec<ChoiceEntry> {
     [
-        ("billing", 9, true),
-        ("meeting", 4, false),
-        ("sql", 3, false),
+        ("billing", 2, true),
+        ("meeting", 1, false),
+        ("sql", 1, false),
     ]
     .map(|(label, count, checked)| ChoiceEntry {
         mixed: false,
@@ -63,7 +63,7 @@ pub fn gradient() -> Image {
     Image::from_rgba8(buffer)
 }
 
-/// The editor of an existing text item: title, body, list "Email replies", tag billing.
+/// The editor of an existing text item: title, body, list "Everyday", tag billing.
 pub fn text_item(ui: &ItemEditor) {
     ui.set_is_new(false);
     ui.set_kind_index(0);
@@ -264,7 +264,7 @@ pub fn tag_manager(ui: &TagManager) {
 
 pub fn list_editor_existing(ui: &ListEditor) {
     ui.set_is_new(false);
-    ui.set_name("Email replies".into());
+    ui.set_name("Everyday".into());
     ui.set_accent(1);
     ui.set_sort_index(0);
     ui.invoke_mark_clean();

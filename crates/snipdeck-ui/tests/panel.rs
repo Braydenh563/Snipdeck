@@ -378,14 +378,14 @@ fn panel_empty_list_and_no_results_and_no_lists() {
     fixture::set_rows(&h.component, Vec::new());
     assert_golden("panel-empty-light", &render(&h));
 
-    h.component.set_add_list_name("Email replies".into());
+    h.component.set_add_list_name("Everyday".into());
     h.component.set_query("zzz".into());
     assert_golden("panel-no-results-light", &render(&h));
     drop(h);
 
     let dark = panel(SIZE, true);
     fixture::set_rows(&dark.component, Vec::new());
-    dark.component.set_add_list_name("Email replies".into());
+    dark.component.set_add_list_name("Everyday".into());
     dark.component.set_query("zzz".into());
     assert_golden("panel-no-results-dark", &render(&dark));
     drop(dark);
@@ -621,9 +621,9 @@ fn search_rows() -> Vec<snipdeck_ui::PanelRow> {
     let mut rows = fixture::sample_rows();
     rows.truncate(3);
     for (row, (before, found, list)) in rows.iter_mut().zip([
-        ("Thanks, ", "re", "Work · Email replies"),
-        ("Invoice ", "re", "Work · Email replies"),
-        ("Retry helper", "", "Home · Code"),
+        ("Thanks, ", "re", "Work · Everyday"),
+        ("Invoice ", "re", "Work · Everyday"),
+        ("Retry helper", "", "Work · Everyday"),
     ]) {
         row.mark_before = before.into();
         row.mark_text = found.into();
@@ -1587,7 +1587,7 @@ fn the_selected_cards_number_is_text_primary() {
 fn the_no_results_footer_has_an_enter_keycap() {
     let h = panel(SIZE, false);
     fixture::set_rows(&h.component, Vec::new());
-    h.component.set_add_list_name("Email replies".into());
+    h.component.set_add_list_name("Everyday".into());
     h.component.set_query("zzz".into());
     let f = render(&h);
     let y0 = SIZE.1 - 32;

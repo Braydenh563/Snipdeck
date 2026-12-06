@@ -27,6 +27,9 @@ use snipdeck_ui::{
     testing::{Frame, Harness, assert_golden},
 };
 
+#[path = "support/panel_fixture.rs"]
+mod fixture;
+
 const HEIGHT: u32 = 560;
 
 fn header(text: &str, y: f32, link: &str) -> SymbolRow {
@@ -210,6 +213,9 @@ fn open(
     let h = Harness::new(PanelWindow::new, width, HEIGHT);
     let ui = &h.component;
     ui.set_dark(dark);
+    // The sample library's Panel: the header names the board and the tab row shows its lists.
+    ui.set_board_name("Work".into());
+    ui.set_tabs(ModelRc::new(VecModel::from(fixture::tabs())));
     ui.set_symbols_available(true);
     ui.set_target_name("Outlook".into());
     ui.set_recent_available(true);
