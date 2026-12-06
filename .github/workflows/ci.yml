@@ -82,7 +82,7 @@ jobs:
           tool: nextest
       - run: cargo nextest run --workspace --locked --no-fail-fast --partition count:${{ matrix.shard }}/3
       - run: cargo test --workspace --doc --locked
-        if: matrix.shard == 2
+        if: matrix.shard == 2 && !cancelled()
       # A moved golden writes the actual image here; keep it so it can be viewed and blessed.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
@@ -97,6 +97,8 @@ jobs:
     name: Linux (test)
     runs-on: ubuntu-latest
     needs: linux-test-shard
+    timeout-minutes: 5
+    # Keep `always()`: `!cancelled()` would let a skipped shard pass this required check.
     if: always()
     steps:
       - run: test "${{ needs.linux-test-shard.result }}" = success
