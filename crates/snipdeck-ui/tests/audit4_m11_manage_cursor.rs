@@ -12,7 +12,7 @@
 
 use std::{cell::Cell, rc::Rc};
 
-use slint::{ModelRc, VecModel};
+use slint::{ComponentHandle, ModelRc, VecModel};
 use snipdeck_ui::{BoardEntry, BoardManager, ListEntry, ListManager, testing::Harness};
 
 #[path = "support/mod.rs"]
