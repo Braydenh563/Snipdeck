@@ -168,7 +168,7 @@ thread_local! {
 
 fn winit_id(window: &slint::Window) -> Option<slint::winit_030::winit::window::WindowId> {
     use slint::winit_030::WinitWindowAccessor;
-    window.with_winit_window(|w| w.id())
+    window.with_winit_window(slint::winit_030::winit::window::Window::id)
 }
 
 /// Lets `observer` see every event of `window` that [`follow`] sees (a window has one winit hook,

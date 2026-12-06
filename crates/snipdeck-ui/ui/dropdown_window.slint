@@ -22,13 +22,13 @@ export component DropdownWindow inherits Window {
     out property <length> row-h: max(Space.s8, Type.line-base + Space.s2);
     out property <length> content-height: root.options.length * root.row-h + 2 * Space.s1 + 2px;
     // How far the rows are scrolled (0 or negative), for the host's tests.
-    out property <length> scroll-y: flick.viewport-y;
+    out property <length> scroll-y: flick.content-y;
     callback chosen(index: int);
     callback dismissed();
 
     // A fresh list: unscrolled, with the row `i` highlighted and in view.
     public function start-at(i: int) {
-        flick.viewport-y = 0px;
+        flick.content-y = 0px;
         root.go(i);
     }
 
@@ -36,10 +36,10 @@ export component DropdownWindow inherits Window {
     public function go(to: int) {
         root.hl = max(0, min(root.options.length - 1, to));
         let top = Space.s1 + root.hl * root.row-h;
-        if (top - Space.s1 < -flick.viewport-y) {
-            flick.viewport-y = -(top - Space.s1);
-        } else if (top + root.row-h + Space.s1 > -flick.viewport-y + flick.height) {
-            flick.viewport-y = -(top + root.row-h + Space.s1 - flick.height);
+        if (top - Space.s1 < -flick.content-y) {
+            flick.content-y = -(top - Space.s1);
+        } else if (top + root.row-h + Space.s1 > -flick.content-y + flick.height) {
+            flick.content-y = -(top + root.row-h + Space.s1 - flick.height);
         }
     }
 
@@ -92,7 +92,7 @@ export component DropdownWindow inherits Window {
         }
 
         flick := Flickable {
-            viewport-height: root.options.length * root.row-h + 2 * Space.s1;
+            content-height: root.options.length * root.row-h + 2 * Space.s1;
             VerticalLayout {
                 padding: Space.s1;
                 alignment: start;

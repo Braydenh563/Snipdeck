@@ -154,6 +154,10 @@ struct Request {
 
 /// The parent's look, copied to the list's window (a global is per window): dark or light, high
 /// contrast, the accent, the text size and the CJK font.
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "a copy of the parent's look flags, each set on its own global"
+)]
 struct Look {
     dark: bool,
     high_contrast: bool,
@@ -598,6 +602,7 @@ impl DetachedDropdown {
     }
 
     fn wire(self: &Rc<Self>, window: &ui::DropdownWindow) {
+        use slint::winit_030::{EventResult, WinitWindowAccessor, winit::event::WindowEvent};
         let me = Rc::downgrade(self);
         window.on_chosen(move |i| {
             if let Some(me) = me.upgrade() {
@@ -612,7 +617,6 @@ impl DetachedDropdown {
         });
         // A click outside takes the focus from the list (it was given the keyboard): close it. The
         // window has one hook, so this one also does the repaint work `Shell::ensure` installed.
-        use slint::winit_030::{EventResult, WinitWindowAccessor, winit::event::WindowEvent};
         let me = Rc::downgrade(self);
         let mut watch = crate::repaint::Watch::new();
         // Losing a focus it never had (the window's first events) is not a click outside.
