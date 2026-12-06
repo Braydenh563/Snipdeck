@@ -5261,33 +5261,33 @@ select | crates/snipdeck-app/src/symbols_binding.rs:127
 group | crates/snipdeck-app/src/symbols_binding.rs:137
 id_at | crates/snipdeck-app/src/symbols_binding.rs:158
 style_selection | crates/snipdeck-app/src/symbols_binding.rs:167
-style_apply | crates/snipdeck-app/src/symbols_binding.rs:183
-style_undo | crates/snipdeck-app/src/symbols_binding.rs:197
-find_step | crates/snipdeck-app/src/symbols_binding.rs:205
-replace_one | crates/snipdeck-app/src/symbols_binding.rs:217
-replace_all | crates/snipdeck-app/src/symbols_binding.rs:230
-text | crates/snipdeck-app/src/symbols_binding.rs:244
-can_undo | crates/snipdeck-app/src/symbols_binding.rs:250
-lang | crates/snipdeck-app/src/symbols_binding.rs:254
-put_back | crates/snipdeck-app/src/symbols_binding.rs:259
-put_selection | crates/snipdeck-app/src/symbols_binding.rs:271
-styled_at | crates/snipdeck-app/src/symbols_binding.rs:285
-art | crates/snipdeck-app/src/symbols_binding.rs:295
-rebuild | crates/snipdeck-app/src/symbols_binding.rs:311
-push_selection | crates/snipdeck-app/src/symbols_binding.rs:370
-push_selection_with | crates/snipdeck-app/src/symbols_binding.rs:375
-style_rows | crates/snipdeck-app/src/symbols_binding.rs:419
-style_name | crates/snipdeck-app/src/symbols_binding.rs:441
-style_cell | crates/snipdeck-app/src/symbols_binding.rs:446
-rows_of | crates/snipdeck-app/src/symbols_binding.rs:460
-cell_of | crates/snipdeck-app/src/symbols_binding.rs:503
-Step | crates/snipdeck-app/src/symbols_binding.rs:547
-title_text | crates/snipdeck-app/src/symbols_binding.rs:549
-capitalise | crates/snipdeck-app/src/symbols_binding.rs:573
-label_of | crates/snipdeck-app/src/symbols_binding.rs:583
-kaomoji_place | crates/snipdeck-app/src/symbols_binding.rs:603
-load_art | crates/snipdeck-app/src/symbols_binding.rs:630
-index | crates/snipdeck-app/src/symbols_binding.rs:652
+style_apply | crates/snipdeck-app/src/symbols_binding.rs:185
+style_undo | crates/snipdeck-app/src/symbols_binding.rs:199
+find_step | crates/snipdeck-app/src/symbols_binding.rs:207
+replace_one | crates/snipdeck-app/src/symbols_binding.rs:219
+replace_all | crates/snipdeck-app/src/symbols_binding.rs:232
+text | crates/snipdeck-app/src/symbols_binding.rs:246
+can_undo | crates/snipdeck-app/src/symbols_binding.rs:252
+lang | crates/snipdeck-app/src/symbols_binding.rs:256
+put_back | crates/snipdeck-app/src/symbols_binding.rs:261
+put_selection | crates/snipdeck-app/src/symbols_binding.rs:273
+styled_at | crates/snipdeck-app/src/symbols_binding.rs:287
+art | crates/snipdeck-app/src/symbols_binding.rs:297
+rebuild | crates/snipdeck-app/src/symbols_binding.rs:313
+push_selection | crates/snipdeck-app/src/symbols_binding.rs:372
+push_selection_with | crates/snipdeck-app/src/symbols_binding.rs:377
+style_rows | crates/snipdeck-app/src/symbols_binding.rs:421
+style_name | crates/snipdeck-app/src/symbols_binding.rs:443
+style_cell | crates/snipdeck-app/src/symbols_binding.rs:448
+rows_of | crates/snipdeck-app/src/symbols_binding.rs:462
+cell_of | crates/snipdeck-app/src/symbols_binding.rs:505
+Step | crates/snipdeck-app/src/symbols_binding.rs:549
+title_text | crates/snipdeck-app/src/symbols_binding.rs:551
+capitalise | crates/snipdeck-app/src/symbols_binding.rs:575
+label_of | crates/snipdeck-app/src/symbols_binding.rs:585
+kaomoji_place | crates/snipdeck-app/src/symbols_binding.rs:605
+load_art | crates/snipdeck-app/src/symbols_binding.rs:632
+index | crates/snipdeck-app/src/symbols_binding.rs:654
 
 ### crates/snipdeck-app/src/symbols_panel.rs
 
@@ -11705,7 +11705,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/master_password.rs` | 93 |
 | `crates/snipdeck-app/tests/menu_form_texts.rs` | 3 |
 | `crates/snipdeck-app/tests/name_texts.rs` | 4 |
-| `crates/snipdeck-app/tests/panel_window.rs` | 99 |
+| `crates/snipdeck-app/tests/panel_window.rs` | 100 |
 | `crates/snipdeck-app/tests/picker_window.rs` | 21 |
 | `crates/snipdeck-app/tests/rebuild.rs` | 8 |
 | `crates/snipdeck-app/tests/recent_at_rest.rs` | 5 |
@@ -11867,7 +11867,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/audit_final1_tree.rs` | 1 |
 | `crates/snipdeck-ui/tests/blind1_a11y.rs` | 16 |
 | `crates/snipdeck-ui/tests/blind1_pixels.rs` | 8 |
-| `crates/snipdeck-ui/tests/blind2_a11y.rs` | 8 |
+| `crates/snipdeck-ui/tests/blind2_a11y.rs` | 9 |
 | `crates/snipdeck-ui/tests/blind2_bulk_bar.rs` | 4 |
 | `crates/snipdeck-ui/tests/blind2_capture.rs` | 6 |
 | `crates/snipdeck-ui/tests/blind2_layout.rs` | 2 |
@@ -11915,6 +11915,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/picker.rs` | 16 |
 | `crates/snipdeck-ui/tests/picker_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/placeholder_align_logic.rs` | 1 |
+| `crates/snipdeck-ui/tests/polish_1.rs` | 4 |
 | `crates/snipdeck-ui/tests/primitives.rs` | 6 |
 | `crates/snipdeck-ui/tests/primitives_logic.rs` | 23 |
 | `crates/snipdeck-ui/tests/primitives_pixels.rs` | 13 |

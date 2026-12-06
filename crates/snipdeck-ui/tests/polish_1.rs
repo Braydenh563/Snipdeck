@@ -183,7 +183,6 @@ fn three_pins_show_three_chips_when_they_fit() {
     let _ = settle(&h);
     assert_eq!(chip_titles(&h), ["Pinned 01", "Pinned 02"]);
     assert_eq!(more_buttons(&h), ["+2 more"]);
-
 }
 
 /// L2 at 225 % text in the same 320 px: three chips would keep three letters each, so the menu stays.

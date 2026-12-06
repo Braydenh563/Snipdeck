@@ -240,6 +240,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - The "Commands (Ctrl+K)" tooltip no longer covers the Filter and Sort buttons under the toolbar: it slides sideways along the toolbar instead (blind test 2).
 - Screen readers (blind test 2): a Panel or Main row's description now starts with its kind ("Template", "Code") and ends with its tags ("tags: billing, sql"); the row's name is unchanged.
 - The library syncs every commit to disk, so a power cut cannot roll back an edit or a Trash purge.
+- Polish pass 1 (Panel): three pinned items show as three chips when each keeps a readable width ("+1 more" hid one and took its room); the board name stays whole before the "New" button keeps its label; with Windows high contrast on, the keyboard row among marked rows shows its focus ring; moving the caret in the Styles field no longer rebuilds the style rows; the Styles clear button says "Clear text" and the Settings one "Clear search".
 
 ### Security
 - No network access. The Support Snipdeck link only opens your browser when you press it.
