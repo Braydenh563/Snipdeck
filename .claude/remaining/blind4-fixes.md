@@ -16,6 +16,14 @@ M11: SelectField already sets accessible-value/expanded; no change.
 - Before a push: cargo fmt --all, python3 scripts/codemap.py, python3 scripts/i18n.py check. Base merges conflict only in docs/CODEMAP.md: `git checkout --theirs` it and regenerate.
 - Each PR needs a `## Review` filled by an Opus reviewer; message the hub when 5/5 green.
 
-## PR blind4-fixes-2 (branch claude/blind4-fixes-2, base claude/compassionate-pascal-pod8ux)
-Written, untested until the build finishes: H4 rest (toast mirrored into Manage boards, focus to list after editor delete), M4 (TipLayer in onboarding.slint), M7 (sidebar count as words in accessible-value; cursor part left, needs H5), M9 (welcome opened after Main so it is raised last; scroll of the 225 % page not verified), M12 (frame::refit_size ignores a window that reports no size; cause is a guess, unverified).
-Next: M1, M2, M6 (menu.slint, theme.slint, panel.slint tab order), then H3 repro.
+## blind4-fixes-2 (WIP branch, NO PR yet; base claude/compassionate-pascal-pod8ux)
+Done and committed (tests that ran green: audit4_m11_manage_cursor, onboarding_fit, main_window_logic, deck, colours a_printable_key):
+- H4 rest: BoardManager mirrors the host toast (board_manager.slint props, main_binding sync_board_manager_toast + callbacks); focus to the list after an editor delete.
+- M4: TipLayer in onboarding.slint (test a_welcome_help_button_shows_its_tip; not checked that it fails without the fix).
+- M7 (part): sidebar count as words in accessible-value. The cursor row is still invisible to a reader (needs the H5 work).
+- M9 (part): welcome opens after Main in main.rs. 225 % scroll of the page not verified.
+- M12: frame::refit_size ignores a window that reports no size; cause is a guess.
+- M1: Menu focuses row 1 on open, `nested` + back() (Left/Esc), Right opens expandable rows; controller back_item_menu + menu_parent; test back_from_a_second_level_returns_to_the_item_menu.
+- M2: selected row bar 4 px (item-card.slint); HC cursor border not changed.
+NOT yet run after the last edits: cargo clippy -p snipdeck-app -p snipdeck-ui --all-targets, `cargo test -p snipdeck-app --lib frame` and `--test main_controller back_from`, the whole snipdeck-ui suite (goldens for M2/Menu focus may change), `cargo test -p snipdeck-app` generally. Then: merge base, fmt, codemap, i18n check, open PR, Opus Review section, message hub.
+Next: M6 (Symbols/Colours in the tab strip arrow order, never focus the strip container, kind row one Tab stop), H3 (needs a repro: real width / text scale), M10 "Language" row stays visible.
