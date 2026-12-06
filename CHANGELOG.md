@@ -11,7 +11,15 @@ All notable changes to Snipdeck are recorded here. The format follows
 First release. Windows 10 (1903 or newer) and 11, 64-bit. Not code-signed, so Windows SmartScreen asks you to confirm the
 first start.
 
+**In short.** A snippet deck for Windows: a Panel at the screen edge that pastes without taking focus, a Picker
+search box at your caret, and a Main window for boards, lists, tags and the Trash. Six kinds of item, templates
+with fields, Sensitive items encrypted on disk, Recent copies (opt in), emoji, kaomoji, fancy text and symbols, a
+colour tool, imports from other tools, daily backups, seven languages and no network use. See
+[Known limits](README.md#known-limits).
+
 ### Added
+- **Data-folder warning.** At start-up Snipdeck warns when the library is on a network drive (a share can copy it
+  half-way or open it on two computers at once) or in a folder synced by a service (a synced copy is still a copy).
 - HSL and HSB copies keep one decimal (`hsl(214.8, 64.9%, 53.1%)`) so a copied colour pastes back unchanged. Copying the Name of a colour no CSS keyword equals now says why it copied nothing.
 - **The Panel**: a strip at the screen edge that never takes the focus from the app you are typing in. List
   tabs, a pinned strip, search, a row menu (Use, Copy, Edit, Pin, Move, Colour, Sensitive, Delete), and a menu
@@ -165,6 +173,15 @@ first start.
 - Settings, Privacy: a switch "Keep copies from unidentified programs" for Recent, off by default.
 
 ### Fixed
+- **Undo and Trash (audit 4).** A section's **Reset** in Settings has an Undo toast and a stale reset no longer
+  undoes newer changes. Undo works from any window. Undoing the creation of a Sensitive item goes to the Trash, undoing an import removes only
+  what that import added, and a redone import stays an import. The Trash toast counts items, and Restore finds a list
+  that moved.
+- **Drafts and imports.** A kept draft survives **More options**. An import's own lists are named, so an empty list you made keeps its board.
+- **Clipboard history.** Reading Windows clipboard history is bounded to 2 seconds, one helper runs at a time, and the
+  earlier clipboard is restored shortly after the target first reads the paste. Unverified on Windows.
+- **Tips and messages.** A row tip skips whitespace-only first lines, a template problem names its line, plural minutes
+  and the German data-folder notice read correctly, and the ten English-only character groups are named in all six other languages.
 - Keyboard and screen readers (blind test 1): the Panel list is a named list that says the current row and shows the focus ring on keyboard moves; Home/End move in it; Tab goes tabs, list, footer; the tab row's arrows reach Symbols and Colours; Escape takes one step per press; Enter on the quick box's More options and Cancel presses them; radio groups and menus report the chosen row; shortcut recorders say their chord and clear with Backspace; Undo/Redo keep their names; shortcut hints (Ctrl+Enter, Ctrl+Tab, Ctrl+,) are read out; a fresh Main window takes its shortcuts at once.
 - Screen readers (blind test 1, round 2): a closed Welcome tour, editor, list or board editor, tag or board manager, Settings, Help or Unlock window leaves the accessibility tree (it is dropped and rebuilt on the next open); text fields report single or multi line before they take focus; icons, the quick box, tooltips and the calendar grid no longer add unnamed `unknown` nodes. Closing the Unlock prompt with the title bar's X no longer keeps the typed password. Unverified with Windows Narrator.
 - **The command palette scrolls with the wheel and a two-finger touchpad swipe.** Each scroll used to snap back: the

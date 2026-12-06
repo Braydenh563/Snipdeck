@@ -16,8 +16,9 @@ Please give a fix reasonable time before you publish details.
 
 ## Supported versions
 
-Snipdeck has not had a release. Only the `main` branch is supported; fixes land there. When releases
-exist, this section will list which are supported.
+Snipdeck 1.0.0 is the first release. Only the latest release (and the `main` branch it comes from) is
+supported; fixes ship in a new release and are listed in the changelog. When there is more than one release
+line, this section will say which are supported.
 
 ## Scope
 
@@ -40,17 +41,16 @@ Out of scope:
   folder is protected by your operating system account and, for sensitive items, by
   encryption (below); that is the whole model.
 - Findings that need a modified build, a debugger, or administrator rights on the same machine.
-- Features that do not exist yet (see the README status section).
+- Features that do not exist yet (see "Coming next" in the README).
 - Denial of service from a library you created yourself.
 
 ## Design summary
 
 - **Local only.** No account, no telemetry, no listening network port. Nothing is sent unless you ask
-  (the site-icon setting is off by default). The planned crash log stays on disk.
+  (the site-icon setting is off by default). The crash log stays on disk.
 - **Storage:** SQLite with `secure_delete`, plus a blob folder; a single writer holds a lock file
   ([`docs/store.md`](docs/store.md)).
-- **Sensitive items:** masked in the UI and excluded from history; the clipboard is cleared after use (the
-  masking and clearing are specified in SPEC §5.7 and not all built yet). Item payloads are encrypted with XChaCha20-Poly1305 under a
+- **Sensitive items:** masked in the UI and excluded from history; the clipboard is cleared after use (specified in SPEC §5.7). Item payloads are encrypted with XChaCha20-Poly1305 under a
   random data key, wrapped by the Windows account (DPAPI) and optionally sealed by a master password (Argon2id). The envelope is bound to the item and format. Titles, tags and search text are not
   encrypted.
 - **Untrusted input** (archives, importers) is read with hard size and count limits, never extracted to
@@ -63,8 +63,8 @@ plaintext can remain in process memory while an item is shown, and in disk block
 SSDs do not overwrite (use BitLocker); a program running as you can read what you can read.
 
 Status: the crypto and parsers are covered by automated tests and written reviews
-([`docs/reviews/`](docs/reviews/)). The Windows-specific parts (DPAPI, clipboard handling, paste) have
-not been tested on Windows, and nothing has had an external audit.
+([`docs/reviews/`](docs/reviews/)). The Windows-specific parts (DPAPI, clipboard handling, paste) were
+built on Linux and checked on a real Windows PC only in part, and nothing has had an external audit.
 
 ## Single instance and the raise signal
 
