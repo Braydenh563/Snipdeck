@@ -14,8 +14,10 @@
 - blind3 M14 selection contrast (palette token change, moves many goldens; design call): to Fable blind round.
 - blind3 M6 list jumps to top after save: controller keeps the selection (test exists); scroll offset needs a running Panel: to Fable blind round.
 - H2 follow-up: tab strip reveal test covers host set_current_tab (All lists pick and Recent are the same property path); no defect found.
-## Next
-- batches 2+: audit4 Lows (data, library, perf, recent, platform, extras), audit3 M6 M23-M27
-## Review notes (batch 1)
-- Opus "blocking" (Move up/down collapses multi-select) not real: those menu rows are `disabled: root.multi`.
-- de at-risk toast "sie"->"ihn" fixed.
+## Batch 2 triage (no code change; #127 merged)
+- audit3 M6: base already had DataFolderAtRisk (paths.rs); my duplicate dropped in the merge.
+- audit4 data 9 (missing-db check) and M22 (minimised windows): already handled in base.
+- audit4 panel 30 (6 px collapsed tab): DESIGN.md §5 specifies 6 px; a design call for the owner.
+- Fable blind round / UI-coupled: recent 4 (Styles text kept across tab), recent 5 (14 styled copies per caret move), recent 10 (click settings on Recent rows), bindings 7 (Rust-worded text after language change), main-19 key names.
+- Windows-only, owner: platform 3 (clipboard-restore copy to Recent), platform 4 (undo expansion loses earlier clipboard), platform 36/39, recent 13, extras 12, extras 2/3, M23.
+- Perf, needs measurement: perf 3, audit3 M25-M27. Data: data 8, audit3 M24 (English symbol names).
