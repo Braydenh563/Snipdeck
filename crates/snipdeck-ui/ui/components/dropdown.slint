@@ -47,3 +47,21 @@ export global Dropdown {
             : win-h - (top + trigger-h) - Dropdown.gap - Dropdown.margin;
     }
 }
+
+// Spike (claude/spike-dropdown): a drop-down list in its own top-level window, so it may pass the edge of the window
+// that opened it (Slint 1.18.1's winit backend draws every `PopupWindow` inside its parent window: it never makes a
+// child window adapter). A global is one per window: the host sets `detached` on the windows it serves, and a
+// `SelectField` with `may-detach` then asks the host for the list instead of showing its `PopupWindow`. Each open
+// takes a new `token`; the host answers through `answer-*` (index -1 = closed with nothing chosen) and bumps
+// `answer-serial`, and only the field holding that token acts on it.
+export global DropdownBridge {
+    in property <bool> detached: false;
+    in-out property <int> next-token: 0;
+    in property <int> answer-token: 0;
+    in property <int> answer-index: -1;
+    in property <int> answer-serial: 0;
+    // The trigger's rectangle in window coordinates (logical), its label, the options and the current one.
+    callback open(token: int, label: string, options: [string], current: int, x: length, y: length, w: length, h: length);
+    // The field closed its list itself (a second click, Esc while the keyboard stayed in the field).
+    callback close(token: int);
+}

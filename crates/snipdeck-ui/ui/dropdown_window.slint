@@ -1,0 +1,88 @@
+// Spike (claude/spike-dropdown): the list of a `SelectField` shown in its own borderless top-level window, so it is
+// not clipped by the window that opened it. Same surface, rows and keys as the in-window list (components/form.slint):
+// Up / Down / Home / End move the highlight, Enter or Space chooses, Esc or Tab closes. The host places it at the
+// trigger, gives it the keyboard and closes it when it loses the focus (a click outside).
+import { Theme, Type, Radius, Space, Palette } from "theme.slint";
+import { MenuItem } from "components/menu.slint";
+
+export component DropdownWindow inherits Window {
+    title: root.label;
+    no-frame: true;
+    always-on-top: true;
+    background: Theme.bg-overlay;
+    forward-focus: scope;
+
+    in property <bool> dark: false;
+    in property <string> label;
+    in property <[string]> options;
+    in property <int> current: 0;
+    in-out property <int> hl: 0;
+    // The rows as in the in-window list: 32px, 4px padding, 1px border.
+    out property <length> row-h: max(Space.s8, Type.line-base + Space.s2);
+    out property <length> content-height: root.options.length * root.row-h + 2 * Space.s1 + 2px;
+    callback chosen(index: int);
+    callback dismissed();
+
+    init => {
+        Palette.dark = root.dark;
+    }
+    changed dark => {
+        Palette.dark = root.dark;
+    }
+
+    Rectangle {
+        background: Theme.bg-overlay;
+        border-radius: Radius.lg;
+        border-width: 1px;
+        border-color: Theme.border-subtle;
+        accessible-role: list;
+        accessible-label: root.label;
+        accessible-delegate-focus: root.hl;
+        clip: true;
+
+        scope := FocusScope {
+            focus-on-click: false;
+            key-pressed(event) => {
+                if (event.text == Key.Escape || event.text == Key.Tab || event.text == Key.Backtab) {
+                    root.dismissed();
+                    return accept;
+                }
+                if (event.text == Key.DownArrow) {
+                    root.hl = min(root.options.length - 1, root.hl + 1);
+                    return accept;
+                }
+                if (event.text == Key.UpArrow) {
+                    root.hl = max(0, root.hl - 1);
+                    return accept;
+                }
+                if (event.text == Key.Home) {
+                    root.hl = 0;
+                    return accept;
+                }
+                if (event.text == Key.End) {
+                    root.hl = root.options.length - 1;
+                    return accept;
+                }
+                if (event.text == "\n" || event.text == " ") {
+                    root.chosen(root.hl);
+                    return accept;
+                }
+                return reject;
+            }
+        }
+
+        VerticalLayout {
+            padding: Space.s1;
+            alignment: start;
+            for option[i] in root.options: MenuItem {
+                text: option;
+                checked: i == root.current;
+                current: i == root.hl;
+                index: i;
+                count: root.options.length;
+                pointer-entered => { root.hl = i; }
+                activated => { root.chosen(i); }
+            }
+        }
+    }
+}

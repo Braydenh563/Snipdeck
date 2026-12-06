@@ -8,7 +8,7 @@ import { MenuItem } from "menu.slint";
 import { TipHost } from "tip-host.slint";
 import { IconButton, IconButtonSize } from "icon-button.slint";
 import { Button, ButtonSize, ButtonVariant } from "button.slint";
-import { Dropdown } from "dropdown.slint";
+import { Dropdown, DropdownBridge } from "dropdown.slint";
 
 // Form building blocks for the editors and the settings page (DESIGN.md §4). Every control here is one tab stop
 // with arrow keys inside it, has a hover, pressed, disabled and keyboard-focus state, an accessible role and label,
@@ -488,8 +488,12 @@ export component SelectField inherits Rectangle {
     in property <string> placeholder;
     in property <bool> enabled: true;
     in-out property <bool> open: false;
+    // Spike: the list may open in its own window (`DropdownBridge`) when the window's host offers that.
+    in property <bool> may-detach: false;
     out property <bool> has-focus: scope.has-focus;
     callback chosen(index: int);
+    // The open list's token with the host, 0 while none is open in its own window.
+    property <int> token: 0;
 
     property <int> hl: 0;
     property <string> value: (root.current >= 0 && root.current < root.options.length)
@@ -523,9 +527,31 @@ export component SelectField inherits Rectangle {
         if (root.open) {
             TipHost.held = true;
             TipHost.held-answered = true;
-            popup.show();
+            if (root.may-detach && DropdownBridge.detached) {
+                DropdownBridge.next-token += 1;
+                root.token = DropdownBridge.next-token;
+                DropdownBridge.open(root.token, root.label, root.options, max(0, root.current), box.absolute-position.x, box.absolute-position.y, box.width, box.height);
+            } else {
+                popup.show();
+            }
         } else {
+            if (root.token != 0) {
+                DropdownBridge.close(root.token);
+                root.token = 0;
+            }
             popup.close();
+        }
+    }
+    // The host's answer for the list in its own window: closed, and maybe a choice.
+    property <int> answer-serial: DropdownBridge.answer-serial;
+    changed answer-serial => {
+        if (root.token != 0 && DropdownBridge.answer-token == root.token) {
+            let i = DropdownBridge.answer-index;
+            root.token = 0;
+            root.open = false;
+            if (i >= 0) {
+                root.chosen(i);
+            }
         }
     }
     // Any close of the popup (a click outside included) closes the field's `open`.
@@ -606,6 +632,11 @@ export component SelectField inherits Rectangle {
             focus-on-click: false;
             // Closed: Down, Up, Enter and Space open the list. Open, the popup has the keyboard (below).
             key-pressed(event) => {
+                // The list is in its own window but the keyboard stayed here (Windows refused the activation).
+                if (root.open && root.token != 0 && event.text == Key.Escape) {
+                    root.open = false;
+                    return accept;
+                }
                 if (!root.open && (event.text == Key.DownArrow || event.text == Key.UpArrow || event.text == "\n" || event.text == " ")) {
                     root.toggle();
                     return accept;
