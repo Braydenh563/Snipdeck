@@ -128,6 +128,20 @@ fn the_panel_delete_buttons_stay_left_of_the_scrollbar_well() {
         .match_accessible_role(AccessibleRole::List)
         .find_all();
     let list_right = right(lists.first().expect("the item list"));
+    let deletes = ElementQuery::from_root(&h.component)
+        .match_accessible_role(AccessibleRole::Button)
+        .find_all()
+        .into_iter()
+        .filter(|e| {
+            e.accessible_label()
+                .is_some_and(|l| l.starts_with("Delete"))
+        })
+        .map(|e| right(&e))
+        .fold(0.0, f32::max);
+    assert!(
+        deletes > list_right - 40.0,
+        "delete buttons sit at the row's right end (rightmost {deletes}, list {list_right})"
+    );
     let bad: Vec<_> = content_in_well(&h.component, list_right)
         .into_iter()
         .filter(|l| l.contains("Delete"))

@@ -148,7 +148,7 @@ export component Dialog inherits Rectangle {
                                 width: body.width - (root.body-max > 0px ? Space.scroll-gutter - Space.s1 : 0px);
                                 init => { root.text-w = self.width; }
                                 changed width => { root.text-w = self.width; }
-                                changed preferred-height => { root.body-max = max(0px, self.preferred-height - body.height); }
+                                changed preferred-height => { root.body-max = max(0px, self.preferred-height - body.height); root.body-y = max(-root.body-max, root.body-y); }
                                 text: root.body;
                                 color: Theme.text-secondary;
                                 font-family: Fonts.sans;
