@@ -123,6 +123,10 @@ pub fn capture_text<L: Library>(
 /// # Errors
 ///
 /// Any store error; nothing is saved then.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "one save with its list, text, name, kind, sealing, place and clock"
+)]
 pub fn capture_as<L: Library>(
     library: &mut L,
     list: &Destination,

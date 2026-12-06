@@ -1288,7 +1288,10 @@ fn every_backup_row_says_why_it_is_kept_and_the_rows_match_the_policy() {
 #[test]
 fn another_librarys_backups_are_listed_marked_and_can_be_restored() {
     on_ui_thread(|| {
-        let r = rig();
+        // A store on a folder has a library id; the in-memory demo one has none.
+        let dir = tempfile::tempdir().expect("dir");
+        let store = Store::open(dir.path()).expect("store");
+        let r = rig_on(store, dir, true);
         let folder = r.dir.path().join("backups");
         std::fs::create_dir_all(&folder).unwrap();
         // A backup an earlier install wrote: it carries that install's library id, not this one's.

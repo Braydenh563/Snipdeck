@@ -579,10 +579,10 @@ pub fn with_program(apps: &[String], typed: &str) -> Result<Vec<String>, Program
     Ok(next)
 }
 
-/// A backup row's tag as the page takes it: 0 none, 1 daily, 2 weekly, 3 monthly, 4 manual.
 /// A backup row's `kind` for a file another library wrote (listed so it can be restored).
 const KIND_OTHER_LIBRARY: i32 = 5;
 
+/// A backup row's tag as the page takes it: 0 none, 1 daily, 2 weekly, 3 monthly, 4 manual.
 fn kind_code(kind: Option<backup::Kind>) -> i32 {
     match kind {
         None => 0,
