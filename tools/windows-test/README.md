@@ -351,6 +351,9 @@ injects faults to walk the fallback paths (names are listed at the top of the mo
 - Audit 4 M10 (unverified): the paste restores the earlier clipboard 250 ms after the target's first read (was
   50 ms); paste into a slow Target (an Electron app such as VS Code or Teams) and check the pasted text is the
   snippet, not the earlier clipboard, and that the earlier clipboard is back afterwards.
+- Audit 4 M17 (unverified): the Colours eyedropper hides Main, Settings and Help (not only Main) while it runs and
+  shows them again on the page/tab they were on; open Settings and Help, start a pick from the Panel, and check
+  neither window sits under the overlay or is lost afterwards.
 - Screen capture (`CopyFromScreen`) returns the DWM-composed image including Mica; Mica over a colourful
   wallpaper differs from `bg.app` by more than 3 RGB units and has a colour tint (a grey wallpaper gives *unsure*).
 - The S4 app notices registry + `WM_SETTINGCHANGE` changes; `UISettings` (which it reads first for
