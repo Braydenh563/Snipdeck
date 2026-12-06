@@ -1216,7 +1216,10 @@ fn a_reset_can_be_undone_from_its_toast() {
     on_ui_thread(|| {
         let r = rig();
         r.ctl.borrow_mut().update_settings(|s| {
-            s.no_paste_apps = vec!["x.exe".into()];
+            s.programs.push(snipdeck_app::settings::ProgramRule {
+                exe: "x.exe".into(),
+                paste: snipdeck_app::settings::ProgramPaste::Never,
+            });
             s.theme = snipdeck_app::settings::Theme::Dark;
         });
         r.ui.invoke_section_reset_requested(1);
