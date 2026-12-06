@@ -11,7 +11,7 @@ mod common;
 use std::io::Cursor;
 
 use common::*;
-use snipdeck_core::Trigger;
+use snipdeck_core::{Item, Trigger};
 use snipdeck_portable::{
     BoardLayout, ExportOptions, ImportOptions, MergeStrategy, export_to_writer, import_archive,
 };
@@ -245,4 +245,23 @@ fn an_item_renamed_and_moved_since_the_backup_is_not_added_again() {
     assert_eq!(report.items_added, 0);
     assert_eq!(live_items(&s), 1);
     assert_eq!(board_names(&s), vec!["Job".to_owned()]);
+}
+
+/// Audit 4 M3: an item whose text was overwritten since the backup is the same id but not the same
+/// content, so the restore brings the backup's text back as a copy instead of calling it "already there".
+#[test]
+fn an_item_whose_text_changed_since_the_backup_comes_back_as_a_copy() {
+    let mut s = store();
+    let b = board(&mut s, "Work");
+    let a = list(&mut s, b.id, "A");
+    let it = text_item(&mut s, a.id, "Signature", "Best regards");
+    let bytes = backup_of(&s);
+
+    let mut edited = s.item(it.id).unwrap();
+    edited.preview = Item::preview_of("Cheers", false);
+    s.update_item(&edited, Some(&text_formats("Cheers"))).unwrap();
+
+    let report = restore(&mut s, &bytes);
+    assert_eq!(report.items_added, 1, "the old text is added back");
+    assert_eq!(live_items(&s), 2);
 }
