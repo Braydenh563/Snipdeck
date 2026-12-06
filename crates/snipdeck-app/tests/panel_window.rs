@@ -1198,18 +1198,30 @@ fn the_paste_as_row_has_its_name_and_the_second_level_takes_arrows_enter_and_esc
             ]
         );
         let _ = element(&r.ui, "UPPERCASE", AccessibleRole::ListItem);
-        // Esc closes the level and pastes nothing.
+        // Esc goes back one level (blind test 4, M1) and pastes nothing; a second Esc closes the menu.
         press(r.window(), &key(Key::Escape));
         r.binding.redraw();
-        assert!(!r.ui.get_item_menu_open(), "Esc closes the menu");
+        assert!(
+            r.ui.get_item_menu_open(),
+            "Esc goes back to the first level"
+        );
+        assert!(
+            r.ui.get_item_menu_entries()
+                .iter()
+                .any(|e| e.text == "Paste as…"),
+            "the first level is back"
+        );
+        press(r.window(), &key(Key::Escape));
+        r.binding.redraw();
+        assert!(!r.ui.get_item_menu_open(), "a second Esc closes the menu");
         assert_eq!(r.ctl.borrow().services().clipboard.written.len(), 0);
 
-        // Down moves the ring and Enter chooses: the second row is UPPERCASE.
+        // The level starts on its first row (blind test 4, M1); Down moves the ring and Enter chooses: the second row is
+        // UPPERCASE.
         r.ui.invoke_context_menu_requested(0, 10.0, 10.0);
         r.binding.redraw();
         r.ui.invoke_item_menu_activated(i32::try_from(at).expect("index"));
         r.binding.redraw();
-        press(r.window(), &key(Key::DownArrow));
         press(r.window(), &key(Key::DownArrow));
         press(r.window(), &key(Key::Return));
         r.binding.redraw();
