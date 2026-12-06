@@ -2213,31 +2213,31 @@ fmt | crates/snipdeck-app/src/dropdown_window.rs:72
 trigger_screen_rect | crates/snipdeck-app/src/dropdown_window.rs:80
 place_dropdown | crates/snipdeck-app/src/dropdown_window.rs:107
 Request | crates/snipdeck-app/src/dropdown_window.rs:136
-Look | crates/snipdeck-app/src/dropdown_window.rs:157
-impl Look | crates/snipdeck-app/src/dropdown_window.rs:169
-of | crates/snipdeck-app/src/dropdown_window.rs:170
-apply | crates/snipdeck-app/src/dropdown_window.rs:197
-press_is_outside | crates/snipdeck-app/src/dropdown_window.rs:221
-moves_the_field | crates/snipdeck-app/src/dropdown_window.rs:227
-set_shared_host | crates/snipdeck-app/src/dropdown_window.rs:249
-serve_regular | crates/snipdeck-app/src/dropdown_window.rs:256
-impl DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:270
-new | crates/snipdeck-app/src/dropdown_window.rs:273
-bind_on_windows | crates/snipdeck-app/src/dropdown_window.rs:285
-bind | crates/snipdeck-app/src/dropdown_window.rs:305
-open | crates/snipdeck-app/src/dropdown_window.rs:385
-parent_observer | crates/snipdeck-app/src/dropdown_window.rs:474
-stop_watching | crates/snipdeck-app/src/dropdown_window.rs:497
-close_token | crates/snipdeck-app/src/dropdown_window.rs:504
-dismiss | crates/snipdeck-app/src/dropdown_window.rs:517
-dismiss_later | crates/snipdeck-app/src/dropdown_window.rs:524
-parent_pressed | crates/snipdeck-app/src/dropdown_window.rs:551
-is_open | crates/snipdeck-app/src/dropdown_window.rs:565
-placed | crates/snipdeck-app/src/dropdown_window.rs:571
-window | crates/snipdeck-app/src/dropdown_window.rs:577
-finish | crates/snipdeck-app/src/dropdown_window.rs:584
-wire | crates/snipdeck-app/src/dropdown_window.rs:600
-client_origin | crates/snipdeck-app/src/dropdown_window.rs:643
+Look | crates/snipdeck-app/src/dropdown_window.rs:161
+impl Look | crates/snipdeck-app/src/dropdown_window.rs:173
+of | crates/snipdeck-app/src/dropdown_window.rs:174
+apply | crates/snipdeck-app/src/dropdown_window.rs:201
+press_is_outside | crates/snipdeck-app/src/dropdown_window.rs:225
+moves_the_field | crates/snipdeck-app/src/dropdown_window.rs:231
+set_shared_host | crates/snipdeck-app/src/dropdown_window.rs:253
+serve_regular | crates/snipdeck-app/src/dropdown_window.rs:260
+impl DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:274
+new | crates/snipdeck-app/src/dropdown_window.rs:277
+bind_on_windows | crates/snipdeck-app/src/dropdown_window.rs:289
+bind | crates/snipdeck-app/src/dropdown_window.rs:309
+open | crates/snipdeck-app/src/dropdown_window.rs:389
+parent_observer | crates/snipdeck-app/src/dropdown_window.rs:478
+stop_watching | crates/snipdeck-app/src/dropdown_window.rs:501
+close_token | crates/snipdeck-app/src/dropdown_window.rs:508
+dismiss | crates/snipdeck-app/src/dropdown_window.rs:521
+dismiss_later | crates/snipdeck-app/src/dropdown_window.rs:528
+parent_pressed | crates/snipdeck-app/src/dropdown_window.rs:555
+is_open | crates/snipdeck-app/src/dropdown_window.rs:569
+placed | crates/snipdeck-app/src/dropdown_window.rs:575
+window | crates/snipdeck-app/src/dropdown_window.rs:581
+finish | crates/snipdeck-app/src/dropdown_window.rs:588
+wire | crates/snipdeck-app/src/dropdown_window.rs:604
+client_origin | crates/snipdeck-app/src/dropdown_window.rs:647
 
 ### crates/snipdeck-app/src/duplicate.rs
 
