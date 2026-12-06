@@ -2305,6 +2305,32 @@ fn a_caret_move_in_styles_builds_no_new_rows() {
 }
 
 #[test]
+fn styles_keeps_its_text_across_a_tab_switch() {
+    on_ui_thread(|| {
+        let r = rig();
+        click(r.window(), &element(&r.ui, "Symbols", AccessibleRole::Tab));
+        r.ui.invoke_symbol_kind_changed(5);
+        slint::platform::update_timers_and_animations();
+        type_text(r.window(), "hello");
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_symbol_query().as_str(), "hello");
+        let list = r.ui.get_tabs().row_data(0).expect("a list tab").text;
+        click(
+            r.window(),
+            &element(&r.ui, list.as_str(), AccessibleRole::Tab),
+        );
+        assert!(!r.ui.get_symbols_open());
+        click(r.window(), &element(&r.ui, "Symbols", AccessibleRole::Tab));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(
+            r.ui.get_symbol_query().as_str(),
+            "hello",
+            "the Styles text is still there"
+        );
+    });
+}
+
+#[test]
 fn the_palette_symbols_command_opens_the_panel_on_the_symbols_tab() {
     on_ui_thread(|| {
         let r = rig();

@@ -468,15 +468,17 @@ where
 
     /// Enter or a click on row `index`: uses it with `mode`.
     pub fn activate_row(&mut self, index: usize, mode: UseMode) -> UseResult {
+        self.select_live_row(index);
         let Some(id) = self.live_row(index).map(|r| r.id) else {
             return UseResult::Failed;
         };
         self.use_item(id, mode)
     }
 
-    /// A pointer gesture or Enter on row `index`, as the click settings read it. The view has
-    /// already selected the row; a gesture the settings do not act on returns no effects.
+    /// A pointer gesture or Enter on row `index`, as the click settings read it. The row becomes
+    /// the model's selection first; a gesture the settings do not act on returns no effects.
     pub fn click_row(&mut self, index: usize, kind: ClickKind) -> Vec<Effect> {
+        self.select_live_row(index);
         match click_action(
             &self.settings,
             kind,

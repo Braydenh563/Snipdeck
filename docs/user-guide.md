@@ -766,10 +766,12 @@ This needs the tray icon's window, so it applies while Snipdeck is running with 
 
 - **Menus are clipped at the window edge.** A menu cannot draw outside its window (Slint 1.18.1). Near the edge of
   the Panel or a dialog it can be cut off: move the window away from the edge or scroll the menu.
-- **Dropdowns open past the window edge, on Windows only.** A dropdown near the bottom or right of a window may
-  extend beyond it.
+- **Dropdown lists are clipped at the window edge, except on Windows.** Slint 1.18.1 draws a list inside its own
+  window. On Windows every dropdown opens its list in a window of its own, so it can pass the edge (unverified on a
+  real PC). Elsewhere, move or enlarge the window.
 - **A screen reader lands on the list, not on its current row.** The reader's focus stays on the list, which reads the current row's title as its value; the row itself
   does not get reader focus, so its other details are not read (Slint 1.18.1 cannot hand focus to a row of a long list).
+  A dropdown's list is a second window that a reader may not tie to its field.
 - **No dialog role, and tooltips.** Editors, managers and the welcome tour are announced as windows, not dialogs.
   A tooltip is announced only when its help popup was opened by click or key.
 - **Windows 10 is untested**, and on Windows 11 only parts were run: paste into other programs, hotkeys, the tray, IME

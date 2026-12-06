@@ -3269,6 +3269,30 @@ ui_tests! {
         );
     }
 
+    // Blind 4, H3: a list picked from "All lists" brings its own tab into view, clear of the scroll buttons.
+    fn a_list_picked_from_all_lists_has_its_tab_fully_inside_the_strip() {
+        let (ui, log) = start();
+        set_long_lists(&ui);
+        take(&log);
+        find(&ui, "All lists", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        find(&ui, LONG_LISTS[2], AccessibleRole::ListItem).invoke_accessible_default_action();
+        wait(400);
+        // The strip ends where the first scroll button starts.
+        let strip_right = all(&ui, "Scroll left", AccessibleRole::Button)
+            .iter()
+            .chain(all(&ui, "Scroll right", AccessibleRole::Button).iter())
+            .map(|b| b.absolute_position().x)
+            .fold(ui.get_tabs_right(), f32::min);
+        let tab = find(&ui, LONG_LISTS[2], AccessibleRole::Tab);
+        let x = tab.absolute_position().x;
+        assert!(
+            x + tab.size().width <= strip_right + 0.5,
+            "the picked tab ends at {} but the strip ends at {strip_right}",
+            x + tab.size().width
+        );
+    }
+
     // Review of blind test 2 M7: tabs scrolled to the left stayed off-screen, with no buttons, after the window widened.
     fn widening_the_window_until_every_tab_fits_brings_back_the_tabs_scrolled_off_to_the_left() {
         let (ui, _log) = start();

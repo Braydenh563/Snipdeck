@@ -2188,9 +2188,10 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if differs(&|p| p.history == screen.history) {
         window.set_can_undo(screen.history.undo.is_some());
         window.set_can_redo(screen.history.redo.is_some());
-        window.set_undo_tip(wording::undo_tip(window, screen.history.undo).into());
-        window.set_redo_tip(wording::redo_tip(window, screen.history.redo).into());
     }
+    // Not behind `differs`: the words follow the language, which is not part of the screen.
+    window.set_undo_tip(wording::undo_tip(window, screen.history.undo).into());
+    window.set_redo_tip(wording::redo_tip(window, screen.history.redo).into());
     if differs(&|p| p.toast == screen.toast) {
         if let Some(toast) = &screen.toast {
             window.set_toast_kind(match toast.kind {

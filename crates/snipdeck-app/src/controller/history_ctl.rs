@@ -587,6 +587,19 @@ where
         }
     }
 
+    /// Puts the Panel's selection and the Main window's cursor on the restored item, when it is shown.
+    fn select_restored(&mut self, id: ItemId) {
+        self.model.select_item(id);
+        let at = self
+            .main
+            .rows()
+            .iter()
+            .position(|r| r.key == crate::main_window::Key::Item(id));
+        if let Some(at) = at {
+            self.main.set_cursor(at);
+        }
+    }
+
     /// Takes back step `id` (the latest when `None`). The step leaves the stack only when it was
     /// taken back, or can never be (what it needs is gone); a failure that may pass keeps it.
     pub(super) fn undo_step(&mut self, id: Option<u64>) {
@@ -662,6 +675,9 @@ where
                     message,
                 });
                 self.library_changed();
+                if !to_trash && let Some(id) = first_restored_item(&step) {
+                    self.select_restored(id);
+                }
             }
             Err(e) => {
                 if permanent(&e) {
@@ -826,6 +842,20 @@ fn restored_count(step: &Step) -> Option<usize> {
             })
             .sum(),
     )
+}
+
+/// The first item an undone Delete brought back (blind 4, L13).
+fn first_restored_item(step: &Step) -> Option<ItemId> {
+    if step.action != Action::Delete {
+        return None;
+    }
+    step.changes.iter().find_map(|c| match c {
+        Change::Trash(targets) => targets.iter().find_map(|t| match t {
+            Trashable::Item(id) => Some(*id),
+            _ => None,
+        }),
+        _ => None,
+    })
 }
 
 /// The trash targets of items.

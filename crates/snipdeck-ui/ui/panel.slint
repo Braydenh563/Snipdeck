@@ -380,6 +380,15 @@ export component PanelWindow inherits Window {
     property <int> toast-focus-ticks: 0;
     property <bool> toast-keys: false;
     changed toast-text => { if (root.toast-text == "") { root.toast-keys = false; } }
+    // The toast lies over the foot of the deck: while it shows, the last row gets this much room below it, and a
+    // selected last row (the item just added) is scrolled clear of it (blind test 4, L10).
+    // Only a selection in the last row group needs the room, so a toast over another selection leaves the scroll alone.
+    property <length> toast-reserve: root.toast-text != "" && root.sel >= 0 && root.sel >= (root.row-groups - 1) * root.cols ? 56px * SystemLook.text-scale : 0px;
+    changed toast-reserve => {
+        if (root.toast-reserve > 0px && root.follow-sel && list.content-height > list.height) {
+            list.content-y = list.height - list.content-height;
+        }
+    }
 
     // The edge dock (SPEC 5.1): while `dock-collapsed` the whole window is a `DockHandle`, whose grip is the colour
     // of the list on show (`dock-list-color`, when it has an accent) and runs along the edge it is on.
@@ -2448,7 +2457,7 @@ export component PanelWindow inherits Window {
                         for g in root.row-groups: Rectangle {
                             property <int> first: g * root.cols;
                             property <bool> has-sel: root.sel >= self.first && root.sel < self.first + root.cols;
-                            height: grp.preferred-height + root.row-gap + (g == root.row-groups - 1 ? 2 * Space.s1 : 0px);
+                            height: grp.preferred-height + root.row-gap + (g == root.row-groups - 1 ? 2 * Space.s1 + root.toast-reserve : 0px);
 
                             init => {
                                 if (self.has-sel && root.follow-sel) { root.reveal(self.y, self.height); }
