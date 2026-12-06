@@ -111,16 +111,19 @@ fn l10_panel(
     h
 }
 
-/// Bottom edge of the lowest ItemCard, and of the list viewport.
+/// Bottom edge of the lowest `ItemCard`, and of the list viewport.
 fn l10_edges(ui: &snipdeck_ui::PanelWindow) -> (f32, f32) {
     use i_slint_backend_testing::ElementHandle;
     let last = ElementHandle::find_by_element_type_name(ui, "ItemCard")
         .map(|e| e.absolute_position().y + e.size().height)
         .fold(0.0_f32, f32::max);
-    let list = ElementHandle::find_by_accessible_label(ui, "Items")
+    let viewport = ElementHandle::find_by_accessible_label(ui, "Items")
         .next()
         .expect("list");
-    (last, list.absolute_position().y + list.size().height)
+    (
+        last,
+        viewport.absolute_position().y + viewport.size().height,
+    )
 }
 
 fn l10_toast_top(ui: &snipdeck_ui::PanelWindow) -> f32 {
