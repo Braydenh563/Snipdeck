@@ -6,12 +6,12 @@ none of these were re-measured in a running app.
 | # | Low | Status | Evidence |
 |---|-----|--------|----------|
 | 1 | Board name cut in Panel header ("Def…") | Open | dae2fd5f made the name fit more; not re-measured |
-| 2 | Help > Tips shows Ctrl+Alt+V, not the chosen key | Open | not checked |
-| 3 | Paste toast shows raw template text for an untitled template | Open | not checked |
+| 2 | Help > Tips shows Ctrl+Alt+V, not the chosen key | Fixed already | tip_texts.slint:19 now says "your Panel shortcut"; no literal chord in the tips |
+| 3 | Paste toast shows raw template text for an untitled template | Fixed already | toast.rs:740 test "an untitled template never shows its raw placeholders"; toast_texts.slint:548 general wording |
 | 4 | Trash "Select an item" vs "1 selected"; unlabelled Restore icon | Open | not checked |
 | 5 | Third pinned item hidden behind "+1 more" | Open | by design (cap), not checked |
 | 6 | Welcome: focus on Next; question below the fold at 225 % | Open | blind2 H10 work covers the radio group only |
-| 7 | Settings "Jump to a section" > Support focuses Typing | Open | not checked |
+| 7 | Settings "Jump to a section" > Support focuses Typing | Open (code OK) | option 8 = FormSection index 8 (Support), Typing is 6; mapping is right, so any wrong focus is a on-screen scroll/focus effect: left for the Fable round |
 | 8 | Quick box: code in proportional font; buttons shift 24 px | Open | not checked |
 | 9 | New items land in different places | Open | not checked |
 | 10 | Row tooltip drops first indent of code | Open | not checked |
