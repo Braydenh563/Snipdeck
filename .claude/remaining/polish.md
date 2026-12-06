@@ -13,8 +13,8 @@ Owner, 2026-12-06: "Be insanely thorough, the ultimate polish".
 - recent 4 is PR #134's M5: not done here.
 
 ## Next
-- polish-1: bless goldens, gate, Opus review, push, PR.
-- polish-2 (worktree /tmp/.../scratchpad/p2, branch claude/polish-2, stacked on polish-1; not built yet): recent 10 and bindings 7 written with tests. Still: right-click selects the row in the Panel; M6; M11 keys; L14; lows #11, #12, #17.
+- polish-1: full UI suite green, goldens blessed, Opus review done (tile ring fixed). Left: clippy + gate, push once, PR, CI.
+- polish-2 (worktree scratchpad/p2, branch claude/polish-2, stacked on an early polish-1 commit; NOT built yet): recent 10, bindings 7, right-click moves the Panel cursor, M6 (row-pointed), M11 Left/Right with a test. To do: merge polish-1 in, build, run panel_logic, panel_window, controller recent tests; then low #12, an L14 measurement, an HC tile ring test in Main.
 - Then a sweep of every window: empty/error states, wording, dark/HC, 225 %.
 
 ## Blocked
