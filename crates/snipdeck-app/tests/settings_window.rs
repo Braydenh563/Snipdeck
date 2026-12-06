@@ -1286,6 +1286,31 @@ fn every_backup_row_says_why_it_is_kept_and_the_rows_match_the_policy() {
 }
 
 #[test]
+fn another_librarys_backups_are_listed_marked_and_can_be_restored() {
+    on_ui_thread(|| {
+        let r = rig();
+        let folder = r.dir.path().join("backups");
+        std::fs::create_dir_all(&folder).unwrap();
+        // A backup an earlier install wrote: it carries that install's library id, not this one's.
+        std::fs::write(
+            folder.join("snipdeck-backup-20261010_0123456789abcdef.snipdeck"),
+            b"x",
+        )
+        .unwrap();
+        r.ui.invoke_backups_keep_chosen(3);
+        let rows: Vec<i32> = (0..r.ui.get_backups().row_count())
+            .map(|i| r.ui.get_backups().row_data(i).unwrap().kind)
+            .collect();
+        assert_eq!(rows, vec![5], "listed, marked \"from another library\"");
+        assert_eq!(r.ui.get_last_backup_items(), -1, "it is not this library's last backup");
+        assert!(
+            folder.join("snipdeck-backup-20261010_0123456789abcdef.snipdeck").exists(),
+            "and the retention never deletes it"
+        );
+    });
+}
+
+#[test]
 fn the_reduce_motion_switch_turns_animation_off_in_the_page_itself() {
     on_ui_thread(|| {
         let r = rig();

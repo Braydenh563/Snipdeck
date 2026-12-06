@@ -417,6 +417,9 @@ msgstr[1] "Gesichert, aber {} Textbausteine konnten nicht aufgenommen werden, et
 msgid "Backup folder"
 msgstr "Sicherungsordner"
 
+msgid "Backup from another library of {}, {}"
+msgstr "Sicherung aus einer anderen Bibliothek vom {}, {}"
+
 msgid "Backup of {}, {}"
 msgstr "Sicherung vom {}, {}"
 
@@ -1540,6 +1543,9 @@ msgstr "Formatiert"
 
 msgid "Fraktur"
 msgstr "Frakturschrift"
+
+msgid "From another library"
+msgstr "Aus einer anderen Bibliothek"
 
 msgid "From {} to {}"
 msgstr "Von {} bis {}"

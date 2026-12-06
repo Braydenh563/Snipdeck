@@ -417,6 +417,9 @@ msgstr[1] "Sauvegarde faite, mais {} extraits n’ont pas pu être inclus, par e
 msgid "Backup folder"
 msgstr "Dossier des sauvegardes"
 
+msgid "Backup from another library of {}, {}"
+msgstr "Sauvegarde d'une autre bibliothèque du {}, {}"
+
 msgid "Backup of {}, {}"
 msgstr "Sauvegarde du {}, {}"
 
@@ -1540,6 +1543,9 @@ msgstr "Mis en forme"
 
 msgid "Fraktur"
 msgstr "Gothique"
+
+msgid "From another library"
+msgstr "D'une autre bibliothèque"
 
 msgid "From {} to {}"
 msgstr "De {} à {}"

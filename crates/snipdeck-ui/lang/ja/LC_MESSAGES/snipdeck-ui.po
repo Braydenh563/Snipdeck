@@ -416,6 +416,9 @@ msgstr[0] "バックアップしましたが、{} 個のスニペット「{}」�
 msgid "Backup folder"
 msgstr "バックアップフォルダー"
 
+msgid "Backup from another library of {}, {}"
+msgstr "別のライブラリのバックアップ（{}、{}）"
+
 msgid "Backup of {}, {}"
 msgstr "{} のバックアップ（{}）"
 
@@ -1538,6 +1541,9 @@ msgstr "書式あり"
 
 msgid "Fraktur"
 msgstr "フラクトゥール"
+
+msgid "From another library"
+msgstr "別のライブラリから"
 
 msgid "From {} to {}"
 msgstr "{} から {}"

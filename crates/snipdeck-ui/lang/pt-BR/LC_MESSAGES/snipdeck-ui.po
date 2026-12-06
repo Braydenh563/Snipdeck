@@ -417,6 +417,9 @@ msgstr[1] "Backup feito, mas {} trechos não puderam ser incluídos, como “{}�
 msgid "Backup folder"
 msgstr "Pasta de backups"
 
+msgid "Backup from another library of {}, {}"
+msgstr "Backup de outra biblioteca de {}, {}"
+
 msgid "Backup of {}, {}"
 msgstr "Backup de {}, {}"
 
@@ -1540,6 +1543,9 @@ msgstr "Formatado"
 
 msgid "Fraktur"
 msgstr "Gótica"
+
+msgid "From another library"
+msgstr "De outra biblioteca"
 
 msgid "From {} to {}"
 msgstr "De {} a {}"

@@ -44,7 +44,7 @@ export struct HotkeySetting {
 export struct BackupRow {
     date: string,
     size: string,
-    // Why it is kept: 0 none, 1 Daily, 2 Weekly, 3 Monthly, 4 Manual.
+    // Why it is kept: 0 none, 1 Daily, 2 Weekly, 3 Monthly, 4 Manual; 5 is another library's backup (restorable, never pruned).
     kind: int,
 }
 
@@ -345,7 +345,7 @@ export component SettingsPage inherits Window {
     // How many older backups the last change of "Backups to keep" deleted (0: none, nothing shown).
     in property <int> backups-removed: 0;
     pure function kind-name(kind: int) -> string {
-        return kind == 1 ? @tr("Daily") : kind == 2 ? @tr("Weekly") : kind == 3 ? @tr("Monthly") : kind == 4 ? @tr("Manual") : "";
+        return kind == 1 ? @tr("Daily") : kind == 2 ? @tr("Weekly") : kind == 3 ? @tr("Monthly") : kind == 4 ? @tr("Manual") : kind == 5 ? @tr("From another library") : "";
     }
     // "Reset" on a section's heading: puts that section's settings back to their defaults.
     callback section-reset-requested(index: int);
@@ -1772,6 +1772,7 @@ export component SettingsPage inherits Window {
                             : backup.kind == 2 ? @tr("Weekly backup of {}, {}", backup.date, backup.size)
                             : backup.kind == 3 ? @tr("Monthly backup of {}, {}", backup.date, backup.size)
                             : backup.kind == 4 ? @tr("Manual backup of {}, {}", backup.date, backup.size)
+                            : backup.kind == 5 ? @tr("Backup from another library of {}, {}", backup.date, backup.size)
                             : @tr("Backup of {}, {}", backup.date, backup.size);
                         Rectangle {
                             y: parent.height - 1px;
