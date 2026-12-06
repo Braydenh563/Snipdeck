@@ -3671,6 +3671,37 @@ ui_tests! {
         assert!(y >= row_top - 1.0 && y <= row_bottom + 40.0, "the menu top {y} sits at the cursor row {row_top}..{row_bottom}");
     }
 
+    // Audit 4 M11: End and Page Down in the Recent list scroll the active row into view, even when it was not built yet.
+    fn end_and_page_keys_scroll_the_recent_cursor_row_into_view() {
+        let (ui, _log) = start();
+        let entry = |id: i32| snipdeck_ui::RecentRow { id, preview: format!("row {id}").into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() };
+        ui.set_recent_on(true);
+        ui.set_recent_rows(ModelRc::new(VecModel::from((1..=60).map(entry).collect::<Vec<_>>())));
+        ui.set_section(MainSection::Recent);
+        ui.invoke_focus_items();
+        settle();
+        let in_view = |label: &str| {
+            let list = ElementHandle::find_by_accessible_label(&ui, "Recent")
+                .find(|e| e.accessible_role() == Some(AccessibleRole::List))
+                .expect("the Recent list");
+            let Some(row) = ElementHandle::find_by_accessible_label(&ui, label).next() else { return false };
+            let top = row.absolute_position().y;
+            top >= list.absolute_position().y - 1.0 && top + row.size().height <= list.absolute_position().y + list.size().height + 1.0
+        };
+        press_key(&ui, Key::End);
+        settle();
+        assert!(in_view("row 60"), "End shows the last row");
+        press_key(&ui, Key::Home);
+        settle();
+        assert!(in_view("row 1"), "Home shows the first row");
+        press_key(&ui, Key::PageDown);
+        press_key(&ui, Key::PageDown);
+        press_key(&ui, Key::PageDown);
+        settle();
+        assert!(!in_view("row 1"), "three pages down leave the first row behind");
+        assert!((2..=60).any(|n| in_view(&format!("row {n}"))), "Page Down keeps the cursor row in view");
+    }
+
     fn the_recent_rows_stop_short_of_the_scrollbar() {
         let (ui, _log) = start();
         let entry = |id: i32| snipdeck_ui::RecentRow { id, preview: format!("row {id}").into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() };

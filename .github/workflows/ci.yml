@@ -54,28 +54,54 @@ jobs:
           persist-credentials: false
       - run: bash scripts/checks.sh
 
-  linux-test:
-    name: Linux (test)
+  # The test run is sharded: cargo test runs one test binary after another (about 24 of the ~32
+  # minutes), nextest runs tests in parallel across binaries and splits them over the shards.
+  # Every test runs in exactly one shard; doc-tests (which nextest does not run, ~5 min) go in shard 2, the lightest.
+  linux-test-shard:
+    name: Linux (test shard ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          shared-key: linux-test
+          save-if: ${{ matrix.shard == 1 }}
       # The UI tests render CJK rows through a real system font, as the app does on Windows
       # (Microsoft YaHei, Meiryo); the runner image ships none.
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
-      - run: cargo test --workspace --locked --no-fail-fast
+      - uses: taiki-e/install-action@328a871ad8f62ecac78390391f463ccabc974b72 # v2.69.9
+        with:
+          tool: nextest@0.9.132
+      - run: cargo nextest run --workspace --locked --no-fail-fast --partition count:${{ matrix.shard }}/3
+      - run: cargo test --workspace --doc --locked
+        if: matrix.shard == 2 && !cancelled()
       # A moved golden writes the actual image here; keep it so it can be viewed and blessed.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
-          name: screenshot-diff
+          name: screenshot-diff-${{ matrix.shard }}
           path: target/screenshot-diff/
           if-no-files-found: ignore
           retention-days: 7
+
+  # The required check keeps its name: green only when every shard is.
+  linux-test:
+    name: Linux (test)
+    runs-on: ubuntu-latest
+    needs: linux-test-shard
+    timeout-minutes: 5
+    # Keep `always()`: `!cancelled()` would let a skipped shard pass this required check.
+    if: always()
+    steps:
+      - run: test "${{ needs.linux-test-shard.result }}" = success
 
   windows-check:
     name: Windows (check)

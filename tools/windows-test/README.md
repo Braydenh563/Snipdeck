@@ -86,6 +86,7 @@ Every drop-down field (22: the Panel's Colours lists, Settings, the item, list a
 2. **Past the edge.** Drag the Panel so the Scheme field is near the bottom of the screen, then open it: the list passes the Panel's edge, and flips above the field if there is no room below. Open a long list (Settings, language) with the window near the bottom: the list scrolls with the wheel and the arrow keys keep the highlighted row in view.
 3. **Mixed DPI and negative coordinates.** With a second monitor LEFT of or ABOVE the primary (negative coordinates) and at 100/150/200 % (also mixed: 100 % beside 150 %), open a list from a window on each monitor, and from a window straddling the two. The list sits 4 px under the field (or over it), the same width as the field, and is not cut off or doubled in size for a frame.
 4. **Click outside.** Open a list, then click: the Panel's title area, another part of the same window, another app, the desktop. Each closes the list with nothing chosen. Clicking the field itself closes it and does not open it again. Alt+Tab to another app, or minimise the window, with a list open: the list closes and the other app (or the minimised window) is left alone, not pulled back in front.
+4b. **Tab.** With a list open, press Tab: the list closes and the focus moves to the next control after the field (Shift+Tab: the one before). Esc closes it and the focus stays on the field.
 5. **The parent moves.** Open a list, then drag the window, let the Panel auto-hide or tuck, scroll the window with the wheel: the list closes each time.
 6. **Screen reader.** With Narrator on, open a list from Settings: Narrator announces the list (named as the field), reads the options as you move with Up/Down, and says the field is expanded. Known: Slint 1.18.1 has no "controls" relation, so the combobox and the list are two windows that Narrator may not tie together; note what it says. Also known (H5): Narrator lands on the list, not on the current row.
 7. **Closed lists leave the window list.** After closing a list, check Alt+Tab and Narrator's window list: no leftover drop-down window.
@@ -351,6 +352,9 @@ injects faults to walk the fallback paths (names are listed at the top of the mo
 - Audit 4 M10 (unverified): the paste restores the earlier clipboard 250 ms after the target's first read (was
   50 ms); paste into a slow Target (an Electron app such as VS Code or Teams) and check the pasted text is the
   snippet, not the earlier clipboard, and that the earlier clipboard is back afterwards.
+- Audit 4 M17 (unverified): the Colours eyedropper hides Main, Settings and Help (not only Main) while it runs and
+  shows them again on the page/tab they were on; open Settings and Help, start a pick from the Panel, and check
+  neither window sits under the overlay or is lost afterwards.
 - Screen capture (`CopyFromScreen`) returns the DWM-composed image including Mica; Mica over a colourful
   wallpaper differs from `bg.app` by more than 3 RGB units and has a colour tint (a grey wallpaper gives *unsure*).
 - The S4 app notices registry + `WM_SETTINGCHANGE` changes; `UISettings` (which it reads first for

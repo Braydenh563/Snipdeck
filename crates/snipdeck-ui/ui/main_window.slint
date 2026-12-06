@@ -2660,7 +2660,7 @@ export component MainWindow inherits Window {
                                     root.recent-copied(root.recent-rows[root.rcur].id);
                                     return accept;
                                 }
-                                if (event.text == Key.Delete) {
+                                if (event.text == Key.Delete && items-scope.has-focus) {
                                     root.recent-deleted(root.recent-rows[root.rcur].id);
                                     return accept;
                                 }
@@ -2791,11 +2791,11 @@ export component MainWindow inherits Window {
                                 }
                                 return accept;
                             }
-                            if (event.text == Key.F2 && !root.in-trash) {
+                            if (event.text == Key.F2 && !root.in-trash && items-scope.has-focus) {
                                 root.act(ItemAction.edit, root.cur);
                                 return accept;
                             }
-                            if (event.text == Key.Delete) {
+                            if (event.text == Key.Delete && items-scope.has-focus) {
                                 root.act(root.in-trash ? ItemAction.delete-forever : ItemAction.delete, root.cur);
                                 return accept;
                             }
@@ -3190,6 +3190,22 @@ export component MainWindow inherits Window {
                         Rectangle {
                             vertical-stretch: 1;
                             // As cursor-menu-y does for the item list: the row's top from the average row height, kept in the list.
+                            // A jump of more than one row (End, Page Down) lands on a row the ListView has not built yet: estimate its
+                            // place from the average row height; once the row exists `reveal` places it exactly (audit 4 M11, as
+                            // `changed cur` does for the items).
+                            property <int> cursor-row: root.rcur;
+                            property <int> last-rcur: 0;
+                            changed cursor-row => {
+                                let avg = max(Space.hit, rlist.content-height / max(1, root.recent-rows.length));
+                                let jump = abs(root.rcur - self.last-rcur) > 1;
+                                self.last-rcur = root.rcur;
+                                if (root.rcur == 0) {
+                                    rlist.content-y = 0px;
+                                } else if (root.rcur > 0 && jump) {
+                                    let centred = root.rcur * avg - (rlist.height - avg) / 2;
+                                    rlist.content-y = min(0px, max(rlist.height - rlist.content-height, -centred));
+                                }
+                            }
                             property <int> menu-key: root.recent-menu-key;
                             changed menu-key => {
                                 let row-h = max(Space.hit, rlist.content-height / max(1, root.recent-rows.length));

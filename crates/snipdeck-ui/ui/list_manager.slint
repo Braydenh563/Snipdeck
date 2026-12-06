@@ -60,7 +60,7 @@ export component ListManager inherits Window {
     callback help-requested();
     callback close-requested();
 
-    property <length> row-h: max(Space.hit * SystemLook.text-scale + Space.s3, Type.line-base * 2 + Space.s3);
+    out property <length> row-h: max(Space.hit * SystemLook.text-scale + Space.s3, Type.line-base * 2 + Space.s3);
     // The row the keyboard is on.
     in-out property <int> cursor: 0;
 
@@ -84,6 +84,19 @@ export component ListManager inherits Window {
 
     // The rows shrank (a delete, a board switch): the cursor stays on a row.
     changed lists => { root.cursor = max(0, min(root.cursor, root.lists.length - 1)); }
+
+    // Where the rows are scrolled to and how tall the window onto them is (read by the tests).
+    out property <length> scroll-y: list-view.content-y;
+    out property <length> view-h: list-view.height;
+    // The keyboard cursor stays in view after any move (audit 4 M11).
+    changed cursor => {
+        let top = root.cursor * root.row-h;
+        if (top + list-view.content-y < 0px) {
+            list-view.content-y = -top;
+        } else if (top + root.row-h + list-view.content-y > list-view.height) {
+            list-view.content-y = min(0px, list-view.height - top - root.row-h);
+        }
+    }
 
     init => {
         Palette.dark = root.dark;
@@ -128,11 +141,17 @@ export component ListManager inherits Window {
                 }
                 return accept;
             }
-            if (event.text == Key.F2 && root.cursor < root.lists.length) {
+            if (event.text == Key.Home || event.text == Key.End || event.text == Key.PageUp || event.text == Key.PageDown) {
+                let page = max(1, floor(list-view.height / root.row-h) - 1);
+                let to = event.text == Key.Home ? 0 : event.text == Key.End ? root.lists.length - 1 : event.text == Key.PageUp ? root.cursor - page : root.cursor + page;
+                root.cursor = max(0, min(root.lists.length - 1, to));
+                return accept;
+            }
+            if (event.text == Key.F2 && scope.has-focus && root.cursor < root.lists.length) {
                 root.edit-requested(root.cursor);
                 return accept;
             }
-            if (event.text == Key.Delete && root.cursor < root.lists.length) {
+            if (event.text == Key.Delete && scope.has-focus && root.cursor < root.lists.length) {
                 root.ask-delete(root.cursor);
                 return accept;
             }
