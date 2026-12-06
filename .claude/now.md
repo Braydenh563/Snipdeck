@@ -120,6 +120,9 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 - 2026-11-12: Colour tool UI and the editor preview toggle are built by cloud worker sessions (branches claude/colour-tool, claude/editor-preview), merged into PR #5 by the coordinator. Reason: this machine fits one snipdeck_ui compile at a time, so local parallel builds OOM; the local colour workflow wf_8676d216-bbf is superseded and not resumed.
 - 2026-11-21: Data merge: "Back up now" keeps the data branch's manual backup (a file of its own) and drops PR #5's `replace` (overwrite today's). A separate file never destroys an earlier copy. Both folder features stay (the user-chosen backup folder and the Store copy-out).
+- 2026-12-06 owner: audit 4 — "Fix all now": all 45 lows plus the 6 audit-3 mediums still open (M6, M23-M27). Sonnet fixes with Opus review; on-screen-only items go to the Fable blind round, Windows-only items to the owner's Windows list. Reason: nothing missed before release.
+- 2026-12-06 owner: audit 4 owner calls, "Accept all defaults": M4 import undo removes only what that import added; M5 undoing a new secret item moves it to Trash with a toast; M7 Reset gets an Undo toast; M13 translate the 10 symbol group names; M14 rest unchanged; M15 ship as is.
+- 2026-12-06 owner: M9 (2 s timeout) and M10 (restore the clipboard 250 ms after the target's first read): "Build now, I test later"; both go on the Windows checklist as unverified.
 
 ## Inbox
 - (2026-12-05, owner, verbatim) "make sure you dont miss anything either! gn!" -> before the Fable round: reconcile every open item in .claude/work-order.md, the Inbox and docs/HANDOVER.md against merged PRs; anything open goes to a worker or the owner-only list. Keep: push notification to owner if a Fable session is refused or falls back.
