@@ -4,7 +4,7 @@
 // (start with Windows, keep running in the tray). Taskbar, hide-on-blur and the other edges are in Settings.
 //
 // Like Settings, every choice applies at once: the page reports it as a callback and the host stores it. The host owns
-// `step`; Back, Next and Skip are callbacks. Skip is on every step; Esc is Back, and Skip on the first step. Closing the window skips too.
+// `step`; Back, Next and Skip are callbacks. Skip is on every step; Esc is Skip on the first step and does nothing after it. Closing the window skips too.
 // Keyboard: Tab / Shift+Tab move between the controls of the step; a shortcut recorder starts on Enter or Space.
 import { Theme, Type, Space, Radius, Fonts, Palette, SystemLook } from "theme.slint";
 import { Icons } from "icons.slint";
@@ -324,10 +324,9 @@ export component OnboardingWindow inherits Window {
         focus-on-tab-navigation: false;
         key-pressed(event) => {
             if (event.text == Key.Escape) {
-                // Esc backs out one step; only the first step has nothing before it, so there it skips.
-                if (root.step > 0) {
-                    root.back-requested();
-                } else {
+                // Esc skips on the first step only; later it does nothing (Back is a button), so one stray press never
+                // undoes a step the person just finished.
+                if (root.step == 0) {
                     root.skip-requested();
                 }
                 return accept;

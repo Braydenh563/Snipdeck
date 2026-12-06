@@ -259,7 +259,7 @@ export component SymbolsView inherits Rectangle {
     // Scrolls the kind row no further than needed: the chosen tab's right edge in view, then its left edge.
     function reveal-kind() {
         kinds-flick.content-x = max(kinds-flick.width - kinds-flick.content-width, min(0px,
-            max(Space.s2 - root.kind-x, min(kinds-flick.content-x, kinds-flick.width - root.kind-x - root.kind-w - Space.s2))));
+            max(Space.s6 - root.kind-x, min(kinds-flick.content-x, kinds-flick.width - root.kind-x - root.kind-w - Space.s6))));
     }
     function reveal(y: length, h: length) {
         if (y == 0px) {
@@ -430,6 +430,20 @@ export component SymbolsView inherits Rectangle {
                         changed width => { root.track-kind(self.selected, self.x, self.width); }
                     }
                 }
+            }
+            // A fade at each edge the row runs on past, so cut-off tabs read as "scroll", not as a clipped label (blind
+            // test 4, L12). The fades take no clicks.
+            if kinds-flick.content-x < -1px: Rectangle {
+                x: 0px;
+                width: Space.s6;
+                height: parent.height - 1px;
+                background: @linear-gradient(90deg, Theme.bg-surface 0%, Theme.bg-surface.with-alpha(0) 100%);
+            }
+            if kinds-flick.content-x + kinds-flick.content-width > kinds-flick.width + 1px: Rectangle {
+                x: parent.width - Space.s6;
+                width: Space.s6;
+                height: parent.height - 1px;
+                background: @linear-gradient(90deg, Theme.bg-surface.with-alpha(0) 0%, Theme.bg-surface 100%);
             }
         }
 

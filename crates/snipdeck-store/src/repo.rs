@@ -23,8 +23,8 @@
 
 use snipdeck_core::search::{BodyMatches, Query};
 use snipdeck_core::{
-    Board, BoardId, Format, Formats, Group, GroupId, Item, ItemId, List, ListId, Name, Placement,
-    Tag, TagId, Timestamp, Trigger,
+    Board, BoardId, Format, Formats, Group, GroupId, Item, ItemId, ItemKind, List, ListId, Name,
+    Placement, Tag, TagId, Timestamp, Trigger,
 };
 
 use crate::Result;
@@ -293,6 +293,8 @@ pub struct TrashEntry {
     /// An item's preview (empty for a list or board, and for a sensitive item, which keeps none),
     /// so the Trash can be searched by it.
     pub preview: String,
+    /// An item's kind (`None` for a list or board), so the Trash can show its icon and name.
+    pub kind: Option<ItemKind>,
     /// When it was trashed.
     pub deleted_at: Timestamp,
 }

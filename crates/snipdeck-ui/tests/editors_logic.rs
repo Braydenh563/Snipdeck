@@ -2859,12 +2859,13 @@ ui_tests! {
         }
     }
 
-    fn escape_goes_back_a_step_and_skips_only_on_the_first() {
+    fn escape_skips_on_the_first_step_and_does_nothing_after() {
         for step in 0..5 {
             let (ui, log) = onboarding(step);
             press_key(&ui, Key::Escape);
-            let expected = if step == 0 { "skip" } else { "back" };
-            assert_eq!(take(&log), [expected], "step {step}");
+            // Blind test 4, L6: Esc on a later step neither goes back nor skips.
+            let expected: &[&str] = if step == 0 { &["skip"] } else { &[] };
+            assert_eq!(take(&log), expected, "step {step}");
         }
     }
 
