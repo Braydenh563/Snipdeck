@@ -732,7 +732,20 @@ export component PanelWindow inherits Window {
     // The header's width without its padding and divider: the board picker's floor, the icon buttons and the gaps.
     property <length> header-need: 69px * SystemLook.text-scale + Space.s8 * root.chrome-k * (root.pin-in-menu ? 4 : 5) + Space.s0-5 * (root.pin-in-menu ? 6 : 7) + Space.s6;
     property <length> header-need-base: 69px + Space.s8 * 5 + Space.s0-5 * 7;
-    property <bool> new-icon-only: root.narrow || root.lists-in-menu;
+    // The board's name outranks the "New" label: the label goes when the header cannot show the whole name beside it
+    // ("Def…" at 320 with 40px of name, blind test 4 L1). The sum is the header's row: both paddings, the gaps, the icon
+    // boxes (search, Keep on top unless it is in the menu, More, close), the divider, the New arrow, the labelled New and
+    // the picker.
+    property <length> header-fixed: Space.s2 + Space.s1 + Space.s0-5 * (root.pin-in-menu ? 6 : 7)
+        + Space.s8 * root.chrome-k * (root.pin-in-menu ? 3 : 4) + Space.s2 + 1px + Space.s6;
+    property <length> new-labelled-w: Space.s1 + Space.s0-5 + Space.s4 * root.glyph-k + Space.s1 + new-measure.preferred-width + Space.s1;
+    property <length> name-need: root.header-fixed + root.new-labelled-w + switcher.preferred-width;
+    // Set from `update-narrow`, like `narrow`: a binding on the width would loop through the header's own layout.
+    property <bool> name-squeezed: false;
+    changed name-need => {
+        root.update-narrow();
+    }
+    property <bool> new-icon-only: root.narrow || root.lists-in-menu || root.name-squeezed;
     property <string> switcher-list: !root.lists-in-menu ? "" : root.recent-open ? @tr("Recent") : root.symbols-open ? @tr("Symbols") : root.colours-open ? @tr("Colours") : root.tabs[root.current-tab].text;
 
     property <int> sel: root.rows.length == 0 ? -1 : min(max(root.selected-index, 0), root.rows.length - 1);
@@ -906,6 +919,7 @@ export component PanelWindow inherits Window {
     property <float> text-scale: SystemLook.text-scale;
     function update-narrow() {
         root.narrow = root.width < 300px * root.text-scale;
+        root.name-squeezed = root.width < root.name-need;
         root.update-cols();
         root.update-pins();
     }
@@ -1898,6 +1912,15 @@ export component PanelWindow inherits Window {
                             width: new-main.width + new-arrow.width;
                             height: Space.s8 * root.chrome-k;
                             y: (parent.height - self.height) / 2;
+                            // The label's width whether or not it is drawn (`name-squeezed`).
+                            new-measure := Text {
+                                visible: false;
+                                text: @tr("New");
+                                font-family: Fonts.sans;
+                                font-size: Type.base;
+                                font-weight: Type.medium;
+                                accessible-role: none;
+                            }
                             new-main := Rectangle {
                                 property <bool> tip-on: new-touch.has-hover || new-scope.has-focus;
                                 out property <bool> has-focus: new-scope.has-focus;

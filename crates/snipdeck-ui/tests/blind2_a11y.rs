@@ -176,9 +176,34 @@ fn pinned_strip_hands_the_reader_to_the_chip() {
     press(w, &key(Key::RightArrow));
     let r = reader_focus(w).expect("a reader focus");
     assert_eq!(r.label, "Home address", "{r:?}");
+    // Three pins are three chips (polish 1, blind test 4 L2): the third stop is the third chip, and the last.
     press(w, &key(Key::RightArrow));
     let r = reader_focus(w).expect("a reader focus");
-    assert!(r.label.contains("more"), "{r:?}");
+    assert_eq!(r.label, "Retry helper", "{r:?}");
+    press(w, &key(Key::RightArrow));
+    let r = reader_focus(w).expect("a reader focus");
+    assert_eq!(
+        r.label, "Retry helper",
+        "no stop after the last chip: {r:?}"
+    );
+}
+
+// H8 with more pins than chips: the third stop is "+N more".
+#[test]
+fn pinned_strip_hands_the_reader_to_the_more_button() {
+    let h = panel();
+    h.component
+        .set_pinned(slint::ModelRc::new(slint::VecModel::from(
+            panel_fx::pinned_n(4),
+        )));
+    let w = h.component.window();
+    tab_to(w, 30, |n| n.label == "Pinned items").expect("the strip is a Tab stop");
+    press(w, &key(Key::RightArrow));
+    let r = reader_focus(w).expect("a reader focus");
+    assert_eq!(r.label, "Pinned 02", "{r:?}");
+    press(w, &key(Key::RightArrow));
+    let r = reader_focus(w).expect("a reader focus");
+    assert_eq!(r.label, "+2 more", "{r:?}");
 }
 
 // L12: the template placeholder help has no node without a role.
