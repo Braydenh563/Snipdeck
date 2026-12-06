@@ -141,9 +141,9 @@ pub fn tabs() -> Vec<TabItem> {
 
 pub fn pinned() -> Vec<PinnedItem> {
     [
-        ("Thanks, received", ItemKind::Text),
-        ("Design spec", ItemKind::Link),
+        ("Invoice reminder", ItemKind::Template),
         ("Retry helper", ItemKind::Code),
+        ("Design spec", ItemKind::Link),
     ]
     .map(|(title, kind)| PinnedItem {
         title: title.into(),

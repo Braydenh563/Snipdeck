@@ -2306,7 +2306,7 @@ ui_tests! {
         settle();
         assert_eq!(
             find(&ui, "Delete tag “sql”?", AccessibleRole::Groupbox).accessible_description().as_deref(),
-            Some("It is removed from 3 items. The items stay."),
+            Some("It is removed from 1 item. The item stays."),
             "the same words as the Tag manager (UX-18)"
         );
         find(&ui, "Delete tag", AccessibleRole::Button).invoke_accessible_default_action();

@@ -172,10 +172,10 @@ fn pinned_strip_hands_the_reader_to_the_chip() {
     tab_to(w, 30, |n| n.label == "Pinned items").expect("the strip is a Tab stop");
     let r = reader_focus(w).expect("a reader focus");
     assert_eq!(r.role, "Button", "{r:?}");
-    assert_eq!(r.label, "Thanks, received", "{r:?}");
+    assert_eq!(r.label, "Invoice reminder", "{r:?}");
     press(w, &key(Key::RightArrow));
     let r = reader_focus(w).expect("a reader focus");
-    assert_eq!(r.label, "Home address", "{r:?}");
+    assert_eq!(r.label, "Retry helper", "{r:?}");
     // Three pins are three chips (polish 1, blind test 4 L2): the third stop is the third chip, and the last.
     press(w, &key(Key::RightArrow));
     let r = reader_focus(w).expect("a reader focus");

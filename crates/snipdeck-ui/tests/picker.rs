@@ -200,17 +200,18 @@ fn rows_are_36px_and_the_selected_row_is_a_fill_without_a_ring() {
     h.component.set_selected_index(1);
     let f = render(&h);
     let (top, bottom) = (LIST_TOP + ROW_H, LIST_TOP + 2 * ROW_H - 1);
-    // Clear of the 2px accent bar at the left edge and of the glyphs: the right half of the row.
+    // Clear of the 2px accent bar at the left edge and of the glyphs (the Template preview is long): the far right.
+    const X: u32 = WIDTH - 24;
     for y in [top, top + 18, bottom] {
-        assert_eq!(f.pixel(300, y), SELECTED_LIGHT, "selected fill at y {y}");
+        assert_eq!(f.pixel(X, y), SELECTED_LIGHT, "selected fill at y {y}");
     }
     assert_ne!(
-        f.pixel(300, top - 1),
+        f.pixel(X, top - 1),
         SELECTED_LIGHT,
         "fill starts at the row top"
     );
     assert_ne!(
-        f.pixel(300, bottom + 1),
+        f.pixel(X, bottom + 1),
         SELECTED_LIGHT,
         "fill ends at the row bottom"
     );

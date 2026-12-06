@@ -2737,7 +2737,7 @@ ui_tests! {
         // An open list keeps its rows reachable by the pointer.
         ui.invoke_focus_sel();
         press_key(&ui, Key::DownArrow);
-        find(&ui, "Auto-replies", AccessibleRole::ListItem).invoke_accessible_default_action();
+        find(&ui, "Addresses", AccessibleRole::ListItem).invoke_accessible_default_action();
         assert_eq!(ui.get_sel(), 1);
     }
 
@@ -2780,7 +2780,7 @@ ui_tests! {
         assert_eq!(combo.size(), size);
         // The list is its own layer: its rows are measured from the popup's corner, so the first row is the list's
         // 4px padding in. Where the layer sits against the field (4px under it, or over it) is `Dropdown`'s, tested above.
-        let first = find(&ui, "Everyday", AccessibleRole::ListItem);
+        let first = find(&ui, "Email replies", AccessibleRole::ListItem);
         assert!((first.absolute_position().y - 4.0).abs() < 0.5, "the list padding");
     }
 

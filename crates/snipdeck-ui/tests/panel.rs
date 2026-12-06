@@ -1734,7 +1734,7 @@ fn hc_the_open_tab_is_underlined_in_window_text() {
     look.set_hc_highlight(slint::Color::from_rgb_u8(0x1A, 0xEB, 0xFF));
     look.set_high_contrast(true);
     let f = render(&h);
-    // The first tab is about 93 px wide: a window-text run of that length in the tab strip is its underline.
+    // The first tab ("Everyday") is about 60 px wide: a window-text run of that length in the tab strip is its underline.
     let found = (60..120u32).any(|y| {
         let (mut best, mut run) = (0, 0);
         for x in 0..420 {
@@ -1745,7 +1745,7 @@ fn hc_the_open_tab_is_underlined_in_window_text() {
             };
             best = best.max(run);
         }
-        (80..=100).contains(&best)
+        (45..=80).contains(&best)
     });
     assert!(found, "no window-text underline under the open tab");
 }

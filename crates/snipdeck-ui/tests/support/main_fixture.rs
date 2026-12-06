@@ -5,7 +5,7 @@
 //! form), because the README, Store and promo pictures are rendered from them. Board "Work" holds eight items
 //! in three lists: "Everyday" (teal) has six (Thanks, received; Invoice reminder; Retry helper; Design spec;
 //! Q3 report; Server password), "Auto-replies" (amber) has Out of office and "Screenshots" (violet) has
-//! Screenshot 14:02. Pinned: Thanks, received; Retry helper; Design spec. Board "Personal" has "Home address"
+//! Screenshot 14:02. Pinned: Invoice reminder; Retry helper; Design spec. Board "Personal" has "Home address"
 //! in "Addresses". Invoice reminder is a template of Name, Number, Due date, Notes and Sign-off.
 #![allow(dead_code, reason = "each test binary uses a subset of the fixtures")]
 
@@ -31,19 +31,19 @@ pub fn row(kind: ItemKind, title: &str, preview: &str) -> MainRow {
 /// Eight rows covering every kind: the whole of the board "Work" (see `lists`), three of them pinned.
 pub fn sample_rows() -> Vec<MainRow> {
     vec![
+        row(
+            ItemKind::Text,
+            "Thanks, received",
+            "Thanks for sending this over. I'll review it today and get back to you.",
+        ),
         MainRow {
             pinned: true,
             ..row(
-                ItemKind::Text,
-                "Thanks, received",
-                "Thanks for sending this over. I'll review it today and get back to you.",
+                ItemKind::Template,
+                "Invoice reminder",
+                "Hi {Name}, a gentle reminder that invoice {Number} is due on {Due date}.",
             )
         },
-        row(
-            ItemKind::Template,
-            "Invoice reminder",
-            "Hi {Name}, a gentle reminder that invoice {Number} is due on {Due date}.",
-        ),
         MainRow {
             pinned: true,
             ..row(
