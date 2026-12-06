@@ -1166,6 +1166,14 @@ where
             let used = ctl.recent_use(i64::from(id), UseMode::Paste);
             ctl.after_use(&used)
         });
+        wire_effects!(on_recent_clicked, |ctl, id, kind| ctl.recent_click(
+            i64::from(id),
+            match kind {
+                1 => ClickKind::DoubleClick,
+                2 => ClickKind::Enter,
+                _ => ClickKind::Click,
+            }
+        ));
         wire_effects!(on_recent_plain, |ctl, id| {
             let used = ctl.recent_use(i64::from(id), UseMode::PastePlain);
             ctl.after_use(&used)

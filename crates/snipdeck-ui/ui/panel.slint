@@ -477,6 +477,8 @@ export component PanelWindow inherits Window {
     // Enter or a click on entry `index`: copies its text. Remove: Delete or the menu. Saved: entry, then target.
     // A click or Enter on a Recent entry: paste it into the Target (or copy it when there is none).
     callback recent-used(int);
+    // A click (0), a double click (1) or Enter (2) on Recent entry `id`: the host applies the click settings.
+    callback recent-clicked(int, int);
     // Shift+click, Shift+Enter or the menu's Copy: copy only.
     callback recent-copied(int);
     // Alt+Enter or Alt+click on a Recent row: paste it as plain text.
@@ -1673,7 +1675,7 @@ export component PanelWindow inherits Window {
                         if (event.modifiers.shift) {
                             root.recent-copied(root.recent-rows[root.rsel].id);
                         } else {
-                            root.recent-used(root.recent-rows[root.rsel].id);
+                            root.recent-clicked(root.recent-rows[root.rsel].id, 2);
                         }
                         return accept;
                     }
@@ -2852,8 +2854,22 @@ export component PanelWindow inherits Window {
                                         root.recent-selected = i;
                                         root.recent-plain(entry.id);
                                     }
+                                    // The click settings apply here as on an item row (audit-4 recent 10).
+                                    route-clicks: true;
+                                    pull-on-click: root.click-mode != 1;
+                                    pull-on-double: root.click-mode == 1;
+                                    clicked => {
+                                        root.recent-selected = i;
+                                        root.recent-clicked(entry.id, 0);
+                                    }
+                                    // "Double click uses": the double click is the use. Otherwise it opens "Save to".
                                     double-clicked => {
-                                        root.recent-save-at(i, self.absolute-position.x + Space.s6, self.absolute-position.y + self.height);
+                                        if (root.click-mode == 1) {
+                                            root.recent-selected = i;
+                                            root.recent-clicked(entry.id, 1);
+                                        } else {
+                                            root.recent-save-at(i, self.absolute-position.x + Space.s6, self.absolute-position.y + self.height);
+                                        }
                                     }
                                     context-menu-requested(x, y) => {
                                         root.recent-menu-at(i, self.absolute-position.x + x, self.absolute-position.y + y);

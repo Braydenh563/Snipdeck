@@ -488,6 +488,22 @@ where
         }
     }
 
+    /// A click, a double click or Enter on the Recent entry `id`: the same settings as an item
+    /// row. A middle click pins or opens an item, which a clipboard entry cannot be: nothing.
+    pub fn recent_click(&mut self, id: i64, kind: ClickKind) -> Vec<Effect> {
+        match click_action(
+            &self.settings,
+            kind,
+            self.model.use_label() == UseLabel::Paste,
+        ) {
+            ClickAction::Use(mode) => {
+                let used = self.recent_use(id, mode);
+                self.after_use(&used)
+            }
+            ClickAction::Nothing | ClickAction::Pin | ClickAction::Edit => Vec::new(),
+        }
+    }
+
     /// A digit 1 to 9 on an empty search.
     pub fn quick_use(&mut self, n: u8) -> UseResult {
         match self.model.quick_use(n) {

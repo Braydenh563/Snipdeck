@@ -4107,6 +4107,8 @@ ui_tests! {
         ui.on_recent_deleted(move |i| removed.borrow_mut().push(format!("rdel:{i}")));
         let used = log.clone();
         ui.on_recent_used(move |i| used.borrow_mut().push(format!("ruse:{i}")));
+        let clicked = log.clone();
+        ui.on_recent_clicked(move |i, kind| clicked.borrow_mut().push(format!("rclick:{i}:{kind}")));
         let plain = log.clone();
         ui.on_recent_plain(move |i| plain.borrow_mut().push(format!("rplain:{i}")));
         ui.set_target_name("Outlook".into());
@@ -4143,7 +4145,8 @@ ui_tests! {
         settle();
         // The digit is search text only with a query; here it must not use an item either.
         let seen = take(&log);
-        assert!(seen.contains(&"ruse:2".to_string()), "Enter pastes: {seen:?}");
+        assert!(seen.contains(&"rclick:2:2".to_string()), "Enter goes to the host's Enter setting: {seen:?}");
+        assert!(!seen.contains(&"ruse:2".to_string()), "{seen:?}");
         assert!(seen.contains(&"rcopy:2".to_string()), "Shift+Enter copies: {seen:?}");
         assert!(seen.contains(&"rplain:2".to_string()), "Alt+Enter pastes as plain text: {seen:?}");
         assert!(seen.contains(&"rdel:2".to_string()), "{seen:?}");
@@ -4153,6 +4156,46 @@ ui_tests! {
                 "an item shortcut fired in the Recent list: {line}"
             );
         }
+    }
+
+    /// audit-4 recent 10: a click on a Recent row goes to the host with its kind, so the click settings apply.
+    fn a_click_on_a_recent_row_is_routed_like_an_item_row() {
+        let (ui, log) = start();
+        let (clicked, used) = (log.clone(), log.clone());
+        ui.on_recent_clicked(move |i, kind| clicked.borrow_mut().push(format!("rclick:{i}:{kind}")));
+        ui.on_recent_used(move |i| used.borrow_mut().push(format!("ruse:{i}")));
+        ui.set_recent_available(true);
+        ui.set_recent_rows(ModelRc::new(VecModel::from(vec![
+            RecentRow { id: 7, preview: "one".into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() },
+            RecentRow { id: 8, preview: "two".into(), app: "".into(), age_minutes: 2, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() },
+        ])));
+        press_at(&ui, centre(&find(&ui, "Recent", AccessibleRole::Tab)));
+        settle();
+        take(&log);
+        let row = |ui: &PanelWindow| {
+            by_role(ui, AccessibleRole::ListItem)
+                .into_iter()
+                .find(|e| e.accessible_label().is_some_and(|l| l.starts_with("two")))
+                .expect("the second entry")
+        };
+        let at = centre(&row(&ui));
+        press_at(&ui, at);
+        settle();
+        assert_eq!(take(&log), ["rclick:8:0"]);
+        assert_eq!(ui.get_recent_selected(), 1, "the click moved the cursor");
+
+        // "Double click uses": the second press reports a double click and "Save to" stays shut.
+        ui.set_click_mode(1);
+        settle();
+        let at = centre(&row(&ui));
+        move_to(&ui, at);
+        for _ in 0..2 {
+            ui.window().dispatch_event(WindowEvent::PointerPressed { position: at, button: PointerEventButton::Left });
+            ui.window().dispatch_event(WindowEvent::PointerReleased { position: at, button: PointerEventButton::Left });
+        }
+        settle();
+        assert_eq!(take(&log), ["rclick:8:0", "rclick:8:1"]);
+        assert_eq!(ElementHandle::find_by_accessible_label(&ui, "Save to…").count(), 0);
     }
 
     fn ctrl_home_ctrl_end_and_alt_digits_work_on_the_panel_list_and_on_recent() {
