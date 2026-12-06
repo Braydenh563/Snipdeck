@@ -108,8 +108,23 @@ pub struct EditorInput {
 pub enum TemplateProblem {
     /// The template is sensitive, so the parser's explanation (which quotes the text) is not given.
     Sensitive,
-    /// The parser's finding.
+    /// The parser's finding, with no place in the text (one line long, or inside a snippet).
     Parse(TemplateErrorKind),
+    /// The parser's finding in a template of several lines: `line` is 1-based.
+    ParseAt(TemplateErrorKind, usize),
+}
+
+impl TemplateProblem {
+    /// `error` found in `text`: it names its line when the text has more than one.
+    #[must_use]
+    pub fn located(text: &str, error: TemplateError) -> Self {
+        if text.contains('\n') {
+            let before = text.get(..error.span.start.min(text.len())).unwrap_or(text);
+            Self::ParseAt(error.kind, 1 + before.matches('\n').count())
+        } else {
+            Self::Parse(error.kind)
+        }
+    }
 }
 
 /// Why the editor refuses something. The words are `wording::editor_problem_text`.
@@ -615,7 +630,7 @@ pub fn check_template(
 ) -> Result<(), EditorProblem> {
     Template::parse_with(text, snippets)
         .map(drop)
-        .map_err(|e: TemplateError| EditorProblem::Template(TemplateProblem::Parse(e.kind)))
+        .map_err(|e: TemplateError| EditorProblem::Template(TemplateProblem::located(text, e)))
 }
 
 /// `text` for a text kind: not blank and within [`MAX_TEXT_BYTES`].
