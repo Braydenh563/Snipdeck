@@ -3122,6 +3122,31 @@ fn an_image_row_gets_its_thumbnail_once_and_only_when_asked() {
     assert!(screen.rows[row_of(&screen, "Shot 1")].thumb.is_none());
 }
 
+/// Polish 2 (blind test 4, L8 follow-up): a trashed picture shows its thumbnail in the Trash, not a bare stamp.
+#[test]
+fn a_trashed_image_row_gets_its_thumbnail() {
+    let mut store = store_with_pictures(2);
+    let shot = store
+        .all_items()
+        .expect("items")
+        .into_iter()
+        .find(|i| i.title == "Shot 0")
+        .expect("item");
+    store
+        .trash(Trashable::Item(shot.id), now())
+        .expect("trash");
+    let (mut ctl, _) = rig_on(store);
+    ctl.main_open(Section::Trash);
+    let screen = ctl.main_screen();
+    let row = row_of(&screen, "Shot 0");
+    assert_eq!(screen.rows[row].kind, ItemKind::Image);
+    assert!(screen.rows[row].image_stamp.is_some(), "the row can ask");
+    assert!(ctl.main_thumbnail(row));
+    let screen = ctl.main_screen();
+    let thumb = screen.rows[row].thumb.as_ref().expect("thumbnail");
+    assert_eq!((thumb.pixels().width, thumb.pixels().height), (4, 2));
+}
+
 #[test]
 fn the_thumbnail_cache_never_grows_past_its_bound() {
     let bound = snipdeck_app::thumb_cache::ROW_CAPACITY;

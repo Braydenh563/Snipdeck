@@ -438,6 +438,37 @@ fn rich_form() -> (Rig, PickerWindow, TemplateFillWindow) {
     (r, picker, form)
 }
 
+/// Blind test 3, low #12: the form kept the month grid's height after the grid closed. A closed grid gives its room
+/// back; the rule that error rows never shrink the form (H4) stays.
+#[test]
+fn the_form_gives_the_height_back_when_the_month_grid_closes() {
+    on_ui_thread(|| {
+        let (_r, _picker, form) = rich_form();
+        let height = || {
+            form.window()
+                .size()
+                .to_logical(form.window().scale_factor())
+                .height
+        };
+        let before = height();
+        element(&form, "Pick a date", AccessibleRole::Button).invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        let open = height();
+        assert!(
+            open > before + 100.0,
+            "the month grid makes the form taller: {before} -> {open}"
+        );
+        press(form.window(), &key(Key::Escape)); // closes the grid, not the form
+        slint::platform::update_timers_and_animations();
+        assert!(form.window().is_visible());
+        assert!(
+            (height() - before).abs() < 0.5,
+            "the form is {} px after the grid closed (was {before}, {open} with the grid)",
+            height()
+        );
+    });
+}
+
 #[test]
 fn multiline_enter_adds_a_line() {
     on_ui_thread(|| {

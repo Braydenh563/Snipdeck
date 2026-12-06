@@ -106,6 +106,7 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
                 label: "Replies".to_owned(),
                 preview: String::new(),
                 kind: None,
+                sensitive: false,
                 deleted_at: at(20)
             },
             TrashEntry {
@@ -113,6 +114,7 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
                 label: "one".to_owned(),
                 preview: "one".to_owned(),
                 kind: Some(ItemKind::Text),
+                sensitive: false,
                 deleted_at: at(10)
             }
         ]
@@ -131,6 +133,7 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
             label: "one".to_owned(),
             preview: "one".to_owned(),
             kind: Some(ItemKind::Text),
+            sensitive: false,
             deleted_at: at(10)
         }]
     );

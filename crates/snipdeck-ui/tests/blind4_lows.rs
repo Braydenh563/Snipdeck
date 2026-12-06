@@ -94,6 +94,47 @@ fn l11_jump_to_a_section_keeps_the_focus_in_the_field() {
     assert_eq!(focus_label(w), "Jump to a section", "after the jump");
 }
 
+/// L11 follow-up: the jump stays where it went. The window is short, so "Privacy" (a middle section) is far below
+/// the fold and the page has room to scroll past it: a scroll back to the field would be seen as the section far down.
+#[test]
+fn l11_a_jump_is_not_scrolled_back_to_the_field() {
+    use i_slint_backend_testing::ElementHandle;
+    use snipdeck_ui::{SettingsPage, testing::Harness};
+    let h = Harness::new(SettingsPage::new, 640, 420);
+    fixture::settings(&h.component);
+    h.settle();
+    let w = h.component.window();
+    let section_y = |n: usize| {
+        ElementHandle::find_by_element_type_name(&h.component, "FormSection")
+            .nth(n)
+            .expect("section")
+            .absolute_position()
+            .y
+    };
+    let before = section_y(4);
+    assert!(before > 420.0, "Privacy starts below the fold: {before}");
+    press(w, &key(Key::Tab));
+    h.settle();
+    assert_eq!(focus_label(w), "Jump to a section");
+    for k in [
+        Key::DownArrow,
+        Key::DownArrow,
+        Key::DownArrow,
+        Key::DownArrow,
+        Key::DownArrow,
+        Key::Return,
+    ] {
+        press(w, &key(k));
+        h.settle();
+    }
+    h.settle();
+    let after = section_y(4);
+    assert!(
+        (0.0..200.0).contains(&after),
+        "Privacy is at the top of the page after the jump: {after} (was {before})"
+    );
+}
+
 /// L10 helpers: the Panel with 20 numbered rows, `sel` selected, in the given layout.
 fn l10_panel(
     layout: snipdeck_ui::PanelLayout,

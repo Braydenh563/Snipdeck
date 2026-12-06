@@ -295,6 +295,8 @@ pub struct TrashEntry {
     pub preview: String,
     /// An item's kind (`None` for a list or board), so the Trash can show its icon and name.
     pub kind: Option<ItemKind>,
+    /// Whether an item is sensitive (`false` for a list or board): the Trash shows no picture of such an item.
+    pub sensitive: bool,
     /// When it was trashed.
     pub deleted_at: Timestamp,
 }

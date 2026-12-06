@@ -27,13 +27,13 @@ use crate::{Error, Result, TrashEntry, Trashable};
 /// One row per trash entry: kind (0 board, 1 list, 2 item), id, label, `deleted_at`, preview
 /// (an item's own preview; empty for a list or board), kind key (an item's; empty otherwise).
 const ENTRIES: &str = "
-    SELECT 0 AS kind, id, name AS label, deleted_at, '' AS preview, '' AS item_kind FROM boards WHERE deleted_at IS NOT NULL
+    SELECT 0 AS kind, id, name AS label, deleted_at, '' AS preview, '' AS item_kind, 0 AS sensitive FROM boards WHERE deleted_at IS NOT NULL
     UNION ALL
-    SELECT 1, l.id, l.name, l.deleted_at, '', ''
+    SELECT 1, l.id, l.name, l.deleted_at, '', '', 0
       FROM lists l JOIN boards b ON b.id = l.board_id
      WHERE l.deleted_at IS NOT NULL AND (b.deleted_at IS NULL OR l.deleted_at < b.deleted_at)
     UNION ALL
-    SELECT 2, i.id, CASE WHEN i.title <> '' THEN i.title ELSE i.preview END, i.deleted_at, i.preview, i.kind
+    SELECT 2, i.id, CASE WHEN i.title <> '' THEN i.title ELSE i.preview END, i.deleted_at, i.preview, i.kind, i.sensitive
       FROM items i JOIN lists l ON l.id = i.list_id JOIN boards b ON b.id = l.board_id
      WHERE i.deleted_at IS NOT NULL
        AND (l.deleted_at IS NULL OR i.deleted_at < l.deleted_at)
@@ -81,10 +81,11 @@ pub(crate) fn trashed(conn: &Connection) -> Result<Vec<TrashEntry>> {
             r.get::<_, i64>(3)?,
             r.get::<_, String>(4)?,
             r.get::<_, String>(5)?,
+            r.get::<_, bool>(6)?,
         ))
     })?;
     rows.map(|row| {
-        let (kind, id, label, deleted_at, preview, item_kind) = row?;
+        let (kind, id, label, deleted_at, preview, item_kind, sensitive) = row?;
         let target = match kind {
             0 => Trashable::Board(id_from::<BoardId>(&id)?),
             1 => Trashable::List(id_from::<ListId>(&id)?),
@@ -100,6 +101,7 @@ pub(crate) fn trashed(conn: &Connection) -> Result<Vec<TrashEntry>> {
             } else {
                 None
             },
+            sensitive,
             deleted_at: from_nanos(deleted_at)?,
         })
     })
