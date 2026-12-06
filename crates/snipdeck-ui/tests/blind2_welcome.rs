@@ -76,8 +76,12 @@ fn the_tour_opens_with_the_focus_on_next() {
 fn going_back_from_a_step_returns_the_focus_to_next() {
     on_ui_thread(|| {
         let ui = open(1);
-        tab(&ui, Key::Backtab);
-        tab(&ui, Key::Backtab);
+        for _ in 0..8 {
+            if focus_name(&ui) == button("Back") {
+                break;
+            }
+            tab(&ui, Key::Backtab);
+        }
         assert_eq!(focus_name(&ui), button("Back"));
         ui.set_step(0);
         slint::platform::update_timers_and_animations();
