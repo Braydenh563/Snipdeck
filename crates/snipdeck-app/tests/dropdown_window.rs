@@ -325,6 +325,48 @@ fn a_click_in_the_parent_closes_the_list_but_not_a_click_on_the_field() {
 }
 
 #[test]
+fn tab_closes_the_list_and_moves_on_from_the_field() {
+    on_ui_thread(|| {
+        let (parent, dropdown) = served(&popups(1.0));
+        let moved = Rc::new(RefCell::new(Vec::new()));
+        let seen = Rc::clone(&moved);
+        dropdown.on_tab(move |back| seen.borrow_mut().push(back));
+        for (token, tab) in [
+            (1, slint::platform::Key::Tab),
+            (2, slint::platform::Key::Backtab),
+        ] {
+            open(&parent, token);
+            tick(10);
+            let window = dropdown.window().expect("window");
+            activated(&window);
+            press(window.window(), &key(tab));
+            assert!(!dropdown.is_open(), "Tab closes the list");
+            assert_eq!(answer(&parent).0, token);
+            assert_eq!(answer(&parent).1, -1, "nothing chosen");
+            tick(300);
+        }
+        assert_eq!(*moved.borrow(), [false, true], "Tab on, Shift+Tab back");
+    });
+}
+
+#[test]
+fn escape_does_not_move_on() {
+    on_ui_thread(|| {
+        let (parent, dropdown) = served(&popups(1.0));
+        let moved = Rc::new(Cell::new(false));
+        let seen = Rc::clone(&moved);
+        dropdown.on_tab(move |_| seen.set(true));
+        open(&parent, 1);
+        tick(10);
+        let window = dropdown.window().expect("window");
+        activated(&window);
+        press(window.window(), &key(slint::platform::Key::Escape));
+        assert!(!dropdown.is_open());
+        assert!(!moved.get());
+    });
+}
+
+#[test]
 fn the_click_that_closed_a_list_does_not_open_it_again() {
     on_ui_thread(|| {
         let (parent, dropdown) = served(&popups(1.0));
