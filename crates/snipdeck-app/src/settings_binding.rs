@@ -1733,6 +1733,39 @@ where
         )
     }
 
+    // ---- Reset a section -----------------------------------------------------------------------
+
+    /// "Reset" on a section: stores the defaults and also applies the ones that need the host
+    /// (shortcuts, the taskbar button, the text size).
+    fn section_reset(self: &Rc<Self>, section: i32) {
+        let defaults = Settings::new_install();
+        if section == 0 && !self.controller.borrow().hotkeys_paused() {
+            for index in 0..HotkeyAction::ALL.len() {
+                self.set_conflict(index, String::new());
+            }
+            let problems = self.host.apply_hotkeys(&defaults.hotkeys);
+            for p in &problems {
+                if let Some(index) = HotkeyAction::ALL.iter().position(|a| *a == p.action) {
+                    self.refuse_hotkey(index, HotkeyRefusal::Refused(p.failure), &p.chord);
+                }
+            }
+            self.act(|ctl| {
+                for action in HotkeyAction::ALL {
+                    if !problems.iter().any(|p| p.action == action) {
+                        ctl.clear_hotkey_problem(action);
+                    }
+                }
+            });
+        }
+        if section == 1 {
+            crate::text_scale::configure(defaults.text_size);
+        }
+        if section == 3 {
+            self.host.set_panel_in_taskbar(defaults.panel_in_taskbar);
+        }
+        self.act(|ctl| ctl.update_settings(|s| s.reset_section(section)));
+    }
+
     // ---- Text size -----------------------------------------------------------------------------
 
     fn text_size_chosen(self: &Rc<Self>, index: i32) {
@@ -2523,8 +2556,7 @@ where
         wire!(on_picker_recents_cleared, |core| {
             core.act(Controller::picker_recents_clear);
         });
-        wire!(on_section_reset_requested, |core, i| core
-            .act(|ctl| ctl.update_settings(|s| s.reset_section(i))));
+        wire!(on_section_reset_requested, |core, i| core.section_reset(i));
         wire!(on_reduce_motion_toggled, |core, on| core
             .act(|ctl| ctl.update_settings(|s| s.reduce_motion = on)));
         wire!(on_panel_width_chosen, |core, width| core

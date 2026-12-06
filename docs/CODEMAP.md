@@ -4858,77 +4858,78 @@ hotkey_recorded | crates/snipdeck-app/src/settings_binding.rs:1665
 hotkey_test | crates/snipdeck-app/src/settings_binding.rs:1691
 hotkey_cleared | crates/snipdeck-app/src/settings_binding.rs:1704
 try_register | crates/snipdeck-app/src/settings_binding.rs:1720
-text_size_chosen | crates/snipdeck-app/src/settings_binding.rs:1738
-paste_rule_added | crates/snipdeck-app/src/settings_binding.rs:1751
-paste_rule_chosen | crates/snipdeck-app/src/settings_binding.rs:1765
-paste_rule_removed | crates/snipdeck-app/src/settings_binding.rs:1778
-no_history_added | crates/snipdeck-app/src/settings_binding.rs:1791
-no_history_removed | crates/snipdeck-app/src/settings_binding.rs:1805
-panel_start_visible_chosen | crates/snipdeck-app/src/settings_binding.rs:1822
-autostart_toggled | crates/snipdeck-app/src/settings_binding.rs:1855
-master_submitted | crates/snipdeck-app/src/settings_binding.rs:1888
-master_finished | crates/snipdeck-app/src/settings_binding.rs:1925
-backup_now | crates/snipdeck-app/src/settings_binding.rs:1958
-show_busy | crates/snipdeck-app/src/settings_binding.rs:1973
-restore | crates/snipdeck-app/src/settings_binding.rs:1985
-delete_backup | crates/snipdeck-app/src/settings_binding.rs:1998
-import_chosen | crates/snipdeck-app/src/settings_binding.rs:2008
-import_clipboard_history | crates/snipdeck-app/src/settings_binding.rs:2044
-preview | crates/snipdeck-app/src/settings_binding.rs:2081
-import_confirmed | crates/snipdeck-app/src/settings_binding.rs:2107
-backups_keep_chosen | crates/snipdeck-app/src/settings_binding.rs:2132
-backup_folder_choose | crates/snipdeck-app/src/settings_binding.rs:2147
-backup_folder_chosen | crates/snipdeck-app/src/settings_binding.rs:2163
-import_triggers_toggled | crates/snipdeck-app/src/settings_binding.rs:2170
-reset_install_triggers | crates/snipdeck-app/src/settings_binding.rs:2175
-import_cancelled | crates/snipdeck-app/src/settings_binding.rs:2182
-open_data_folder | crates/snipdeck-app/src/settings_binding.rs:2188
-open_backups_folder | crates/snipdeck-app/src/settings_binding.rs:2196
-open_support | crates/snipdeck-app/src/settings_binding.rs:2206
-open_folder | crates/snipdeck-app/src/settings_binding.rs:2214
-export | crates/snipdeck-app/src/settings_binding.rs:2222
-export_to | crates/snipdeck-app/src/settings_binding.rs:2248
-erase | crates/snipdeck-app/src/settings_binding.rs:2266
-impl Controller<Store, C, K, T> | crates/snipdeck-app/src/settings_binding.rs:2280
-bind_settings | crates/snipdeck-app/src/settings_binding.rs:2292
-set_language_list | crates/snipdeck-app/src/settings_binding.rs:2668
-render_import | crates/snipdeck-app/src/settings_binding.rs:2675
-show_hotkeys | crates/snipdeck-app/src/settings_binding.rs:2698
-render | crates/snipdeck-app/src/settings_binding.rs:2708
-ImportOpener | crates/snipdeck-app/src/settings_binding.rs:2983
-request_import_file | crates/snipdeck-app/src/settings_binding.rs:2992
-request_open | crates/snipdeck-app/src/settings_binding.rs:2999
-SECTION_PRIVACY | crates/snipdeck-app/src/settings_binding.rs:3013
-request_open_section | crates/snipdeck-app/src/settings_binding.rs:3017
-SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3024
-impl std::fmt::Debug for SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3029
-fmt | crates/snipdeck-app/src/settings_binding.rs:3030
-impl SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3035
-new | crates/snipdeck-app/src/settings_binding.rs:3038
-open | crates/snipdeck-app/src/settings_binding.rs:3159
-window | crates/snipdeck-app/src/settings_binding.rs:3165
-tests | crates/snipdeck-app/src/settings_binding.rs:3171
-autostart_errors_pick_their_toast | crates/snipdeck-app/src/settings_binding.rs:3173
-a_backup_row_names_its_time_when_it_has_one | crates/snipdeck-app/src/settings_binding.rs:3185
-a_hotkey_change_updates_the_rows_in_place | crates/snipdeck-app/src/settings_binding.rs:3200
-the_refusal_sentences_read_in_english | crates/snipdeck-app/src/settings_binding.rs:3221
-only_the_exact_word_confirms_the_erase | crates/snipdeck-app/src/settings_binding.rs:3243
-the_settings_search_ignores_case_and_wants_every_word | crates/snipdeck-app/src/settings_binding.rs:3261
-a_new_shortcut_replaces_only_its_own_action | crates/snipdeck-app/src/settings_binding.rs:3269
-a_shortcut_another_action_has_is_refused_and_names_that_action | crates/snipdeck-app/src/settings_binding.rs:3278
-text_that_is_not_a_shortcut_is_refused | crates/snipdeck-app/src/settings_binding.rs:3290
-applying_the_hotkeys_removes_the_ones_that_are_off | crates/snipdeck-app/src/settings_binding.rs:3301
-a_reserved_chord_is_refused_with_its_reason_not_as_nonsense | crates/snipdeck-app/src/settings_binding.rs:3319
-a_failed_hotkey_with_a_windows_code_or_an_own_conflict_is_kept_for_its_row | crates/snipdeck-app/src/settings_binding.rs:3336
-two_shortcuts_can_swap_chords_in_one_apply | crates/snipdeck-app/src/settings_binding.rs:3350
-a_shortcut_another_program_owns_is_reported_for_its_action | crates/snipdeck-app/src/settings_binding.rs:3380
-program_names_are_trimmed_lower_cased_and_not_repeated | crates/snipdeck-app/src/settings_binding.rs:3394
-a_program_list_has_a_sane_name_length_and_count | crates/snipdeck-app/src/settings_binding.rs:3414
-sizes_read_in_the_unit_a_person_would_use | crates/snipdeck-app/src/settings_binding.rs:3435
-the_dock_to_choice_maps_to_an_edge_and_back | crates/snipdeck-app/src/settings_binding.rs:3446
-the_trigger_segments_map_to_a_trigger_and_back | crates/snipdeck-app/src/settings_binding.rs:3459
-a_shortcut_splits_into_one_chip_per_key | crates/snipdeck-app/src/settings_binding.rs:3469
-every_language_has_a_name_and_a_tag | crates/snipdeck-app/src/settings_binding.rs:3476
+section_reset | crates/snipdeck-app/src/settings_binding.rs:1740
+text_size_chosen | crates/snipdeck-app/src/settings_binding.rs:1771
+paste_rule_added | crates/snipdeck-app/src/settings_binding.rs:1784
+paste_rule_chosen | crates/snipdeck-app/src/settings_binding.rs:1798
+paste_rule_removed | crates/snipdeck-app/src/settings_binding.rs:1811
+no_history_added | crates/snipdeck-app/src/settings_binding.rs:1824
+no_history_removed | crates/snipdeck-app/src/settings_binding.rs:1838
+panel_start_visible_chosen | crates/snipdeck-app/src/settings_binding.rs:1855
+autostart_toggled | crates/snipdeck-app/src/settings_binding.rs:1888
+master_submitted | crates/snipdeck-app/src/settings_binding.rs:1921
+master_finished | crates/snipdeck-app/src/settings_binding.rs:1958
+backup_now | crates/snipdeck-app/src/settings_binding.rs:1991
+show_busy | crates/snipdeck-app/src/settings_binding.rs:2006
+restore | crates/snipdeck-app/src/settings_binding.rs:2018
+delete_backup | crates/snipdeck-app/src/settings_binding.rs:2031
+import_chosen | crates/snipdeck-app/src/settings_binding.rs:2041
+import_clipboard_history | crates/snipdeck-app/src/settings_binding.rs:2077
+preview | crates/snipdeck-app/src/settings_binding.rs:2114
+import_confirmed | crates/snipdeck-app/src/settings_binding.rs:2140
+backups_keep_chosen | crates/snipdeck-app/src/settings_binding.rs:2165
+backup_folder_choose | crates/snipdeck-app/src/settings_binding.rs:2180
+backup_folder_chosen | crates/snipdeck-app/src/settings_binding.rs:2196
+import_triggers_toggled | crates/snipdeck-app/src/settings_binding.rs:2203
+reset_install_triggers | crates/snipdeck-app/src/settings_binding.rs:2208
+import_cancelled | crates/snipdeck-app/src/settings_binding.rs:2215
+open_data_folder | crates/snipdeck-app/src/settings_binding.rs:2221
+open_backups_folder | crates/snipdeck-app/src/settings_binding.rs:2229
+open_support | crates/snipdeck-app/src/settings_binding.rs:2239
+open_folder | crates/snipdeck-app/src/settings_binding.rs:2247
+export | crates/snipdeck-app/src/settings_binding.rs:2255
+export_to | crates/snipdeck-app/src/settings_binding.rs:2281
+erase | crates/snipdeck-app/src/settings_binding.rs:2299
+impl Controller<Store, C, K, T> | crates/snipdeck-app/src/settings_binding.rs:2313
+bind_settings | crates/snipdeck-app/src/settings_binding.rs:2325
+set_language_list | crates/snipdeck-app/src/settings_binding.rs:2700
+render_import | crates/snipdeck-app/src/settings_binding.rs:2707
+show_hotkeys | crates/snipdeck-app/src/settings_binding.rs:2730
+render | crates/snipdeck-app/src/settings_binding.rs:2740
+ImportOpener | crates/snipdeck-app/src/settings_binding.rs:3015
+request_import_file | crates/snipdeck-app/src/settings_binding.rs:3024
+request_open | crates/snipdeck-app/src/settings_binding.rs:3031
+SECTION_PRIVACY | crates/snipdeck-app/src/settings_binding.rs:3045
+request_open_section | crates/snipdeck-app/src/settings_binding.rs:3049
+SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3056
+impl std::fmt::Debug for SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3061
+fmt | crates/snipdeck-app/src/settings_binding.rs:3062
+impl SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3067
+new | crates/snipdeck-app/src/settings_binding.rs:3070
+open | crates/snipdeck-app/src/settings_binding.rs:3191
+window | crates/snipdeck-app/src/settings_binding.rs:3197
+tests | crates/snipdeck-app/src/settings_binding.rs:3203
+autostart_errors_pick_their_toast | crates/snipdeck-app/src/settings_binding.rs:3205
+a_backup_row_names_its_time_when_it_has_one | crates/snipdeck-app/src/settings_binding.rs:3217
+a_hotkey_change_updates_the_rows_in_place | crates/snipdeck-app/src/settings_binding.rs:3232
+the_refusal_sentences_read_in_english | crates/snipdeck-app/src/settings_binding.rs:3253
+only_the_exact_word_confirms_the_erase | crates/snipdeck-app/src/settings_binding.rs:3275
+the_settings_search_ignores_case_and_wants_every_word | crates/snipdeck-app/src/settings_binding.rs:3293
+a_new_shortcut_replaces_only_its_own_action | crates/snipdeck-app/src/settings_binding.rs:3301
+a_shortcut_another_action_has_is_refused_and_names_that_action | crates/snipdeck-app/src/settings_binding.rs:3310
+text_that_is_not_a_shortcut_is_refused | crates/snipdeck-app/src/settings_binding.rs:3322
+applying_the_hotkeys_removes_the_ones_that_are_off | crates/snipdeck-app/src/settings_binding.rs:3333
+a_reserved_chord_is_refused_with_its_reason_not_as_nonsense | crates/snipdeck-app/src/settings_binding.rs:3351
+a_failed_hotkey_with_a_windows_code_or_an_own_conflict_is_kept_for_its_row | crates/snipdeck-app/src/settings_binding.rs:3368
+two_shortcuts_can_swap_chords_in_one_apply | crates/snipdeck-app/src/settings_binding.rs:3382
+a_shortcut_another_program_owns_is_reported_for_its_action | crates/snipdeck-app/src/settings_binding.rs:3412
+program_names_are_trimmed_lower_cased_and_not_repeated | crates/snipdeck-app/src/settings_binding.rs:3426
+a_program_list_has_a_sane_name_length_and_count | crates/snipdeck-app/src/settings_binding.rs:3446
+sizes_read_in_the_unit_a_person_would_use | crates/snipdeck-app/src/settings_binding.rs:3467
+the_dock_to_choice_maps_to_an_edge_and_back | crates/snipdeck-app/src/settings_binding.rs:3478
+the_trigger_segments_map_to_a_trigger_and_back | crates/snipdeck-app/src/settings_binding.rs:3491
+a_shortcut_splits_into_one_chip_per_key | crates/snipdeck-app/src/settings_binding.rs:3501
+every_language_has_a_name_and_a_tag | crates/snipdeck-app/src/settings_binding.rs:3508
 
 ### crates/snipdeck-app/src/settings_store.rs
 
@@ -9186,22 +9187,22 @@ check_archive_path | crates/snipdeck-portable/src/check.rs:53
 
 Placed | crates/snipdeck-portable/src/decoded.rs:23
 Known | crates/snipdeck-portable/src/decoded.rs:29
-impl Known | crates/snipdeck-portable/src/decoded.rs:40
-from_hashes | crates/snipdeck-portable/src/decoded.rs:42
-of | crates/snipdeck-portable/src/decoded.rs:51
-Fetch | crates/snipdeck-portable/src/decoded.rs:80
-Decoded | crates/snipdeck-portable/src/decoded.rs:84
-impl std::fmt::Debug for Decoded<'_> | crates/snipdeck-portable/src/decoded.rs:91
-fmt | crates/snipdeck-portable/src/decoded.rs:92
-impl Decoded<'a> | crates/snipdeck-portable/src/decoded.rs:100
-new | crates/snipdeck-portable/src/decoded.rs:102
-with_assets | crates/snipdeck-portable/src/decoded.rs:112
-vet_triggers | crates/snipdeck-portable/src/decoded.rs:133
-leave_triggers | crates/snipdeck-portable/src/decoded.rs:157
-keep_flags | crates/snipdeck-portable/src/decoded.rs:171
-known_for | crates/snipdeck-portable/src/decoded.rs:221
-preview | crates/snipdeck-portable/src/decoded.rs:235
-apply | crates/snipdeck-portable/src/decoded.rs:344
+impl Known | crates/snipdeck-portable/src/decoded.rs:42
+from_hashes | crates/snipdeck-portable/src/decoded.rs:44
+of | crates/snipdeck-portable/src/decoded.rs:53
+Fetch | crates/snipdeck-portable/src/decoded.rs:82
+Decoded | crates/snipdeck-portable/src/decoded.rs:86
+impl std::fmt::Debug for Decoded<'_> | crates/snipdeck-portable/src/decoded.rs:93
+fmt | crates/snipdeck-portable/src/decoded.rs:94
+impl Decoded<'a> | crates/snipdeck-portable/src/decoded.rs:102
+new | crates/snipdeck-portable/src/decoded.rs:104
+with_assets | crates/snipdeck-portable/src/decoded.rs:114
+vet_triggers | crates/snipdeck-portable/src/decoded.rs:135
+leave_triggers | crates/snipdeck-portable/src/decoded.rs:159
+keep_flags | crates/snipdeck-portable/src/decoded.rs:173
+known_for | crates/snipdeck-portable/src/decoded.rs:229
+preview | crates/snipdeck-portable/src/decoded.rs:243
+apply | crates/snipdeck-portable/src/decoded.rs:352
 
 ### crates/snipdeck-portable/src/dto.rs
 
@@ -10735,9 +10736,10 @@ SMALL_CAPS | crates/snipdeck-symbols/src/fancy.rs:123
 offset | crates/snipdeck-symbols/src/fancy.rs:125
 convert_char | crates/snipdeck-symbols/src/fancy.rs:129
 fancy | crates/snipdeck-symbols/src/fancy.rs:168
-plain_map | crates/snipdeck-symbols/src/fancy.rs:176
-plain | crates/snipdeck-symbols/src/fancy.rs:196
-fancy_range | crates/snipdeck-symbols/src/fancy.rs:207
+plain_maps | crates/snipdeck-symbols/src/fancy.rs:177
+unstyled | crates/snipdeck-symbols/src/fancy.rs:199
+plain | crates/snipdeck-symbols/src/fancy.rs:207
+fancy_range | crates/snipdeck-symbols/src/fancy.rs:215
 
 ### crates/snipdeck-symbols/src/fold.rs
 
@@ -11723,7 +11725,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/tests/groups.rs` | 11 |
 | `crates/snipdeck-portable/tests/hostile.rs` | 22 |
 | `crates/snipdeck-portable/tests/importers.rs` | 42 |
-| `crates/snipdeck-portable/tests/restore_identity.rs` | 8 |
+| `crates/snipdeck-portable/tests/restore_identity.rs` | 9 |
 | `crates/snipdeck-portable/tests/sensitive.rs` | 21 |
 | `crates/snipdeck-portable/tests/triggers.rs` | 4 |
 | `crates/snipdeck-portable/tests/two_phase.rs` | 6 |
@@ -11768,7 +11770,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-symbols/tests/art.rs` | 5 |
 | `crates/snipdeck-symbols/tests/audit_symbols.rs` | 13 |
 | `crates/snipdeck-symbols/tests/catalog.rs` | 7 |
-| `crates/snipdeck-symbols/tests/fancy.rs` | 15 |
+| `crates/snipdeck-symbols/tests/fancy.rs` | 16 |
 | `crates/snipdeck-symbols/tests/glyphs.rs` | 2 |
 | `crates/snipdeck-symbols/tests/icon.rs` | 3 |
 | `crates/snipdeck-symbols/tests/lazy.rs` | 1 |
