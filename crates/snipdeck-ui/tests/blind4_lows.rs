@@ -116,7 +116,6 @@ fn l10_the_toast_does_not_cover_the_row_just_added() {
     let last = ElementHandle::find_by_element_type_name(&h.component, "ItemCard")
         .map(|e| e.absolute_position().y + e.size().height)
         .fold(0.0_f32, f32::max);
-    println!("toast top {toast_top}, last card bottom {last}");
     assert!(
         last <= toast_top,
         "the toast covers the row: {last} > {toast_top}"
