@@ -79,8 +79,9 @@ msgstr "本文中で波かっこをそのまま書きます。"
 msgid "A master password is on and your sensitive items are locked."
 msgstr "マスターパスワードが有効で、機密スニペットはロックされています。"
 
-msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
-msgstr "マスターパスワードが有効です。機密スニペットを初めて使うときと、{}分間使わなかった後に Snipdeck が入力を求めます。"
+msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use."
+msgid_plural "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
+msgstr[0] "マスターパスワードが有効です。機密スニペットを初めて使うときと、{}分間使わなかった後に Snipdeck が入力を求めます。"
 
 msgid "A master password locks your sensitive items."
 msgstr "マスターパスワードで機密のスニペットをロックします。"
@@ -223,8 +224,9 @@ msgstr "{} に追加しました"
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "{} に追加しました。フォルダー、および空・大きすぎる・読み取れないファイルはスキップしました。"
 
-msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
-msgstr "機密スニペットを、Windows 標準の保護に加えてパスワードで守ります。機密スニペットを初めて使うときと、使わずに {} 分たったときに入力を求められます。Windows では、そのあと Windows Hello でもロック解除できます。"
+msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
+msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
+msgstr[0] "機密スニペットを、Windows 標準の保護に加えてパスワードで守ります。機密スニペットを初めて使うときと、使わずに {} 分たったときに入力を求められます。Windows では、そのあと Windows Hello でもロック解除できます。"
 
 msgid "Adds a text item to {}"
 msgstr "{} にテキストのスニペットを追加します"
@@ -4916,8 +4918,8 @@ msgstr "現在のライブラリは削除されず、脇に置かれます。こ
 msgid "Your first item"
 msgstr "最初のスニペット"
 
-msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
-msgstr "ライブラリを開けなかったため、Snipdeck のデータフォルダー内の {} に移動しました。ヘルプ > バックアップから再構築 で最新のバックアップを復元できます。"
+msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
+msgstr "ライブラリを開けなかったため、Snipdeck のデータフォルダー内の {} に移動しました。設定 > バックアップとデータ > 復元 でバックアップを戻せます。"
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "ライブラリを開けなかったため、Snipdeck のデータフォルダー内の {} に移動しました。復元できるバックアップはまだありません。"

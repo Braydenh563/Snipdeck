@@ -79,8 +79,9 @@ msgstr "在文本中写出原样的花括号。"
 msgid "A master password is on and your sensitive items are locked."
 msgstr "已开启主密码，敏感片段已锁定。"
 
-msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
-msgstr "已开启主密码。首次使用敏感片段时，Snipdeck 会要求输入，此后若 {} 分钟未使用，再次使用时也会要求输入。"
+msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use."
+msgid_plural "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
+msgstr[0] "已开启主密码。首次使用敏感片段时，Snipdeck 会要求输入，此后若 {} 分钟未使用，再次使用时也会要求输入。"
 
 msgid "A master password locks your sensitive items."
 msgstr "主密码可锁定你的敏感片段。"
@@ -223,8 +224,9 @@ msgstr "已添加到 {}"
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "已添加到 {}。部分内容已跳过：文件夹，以及为空、太大或无法读取的文件。"
 
-msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
-msgstr "在 Windows 自带保护之外，为你的敏感片段再加一道密码。首次使用敏感片段时会要求输入，闲置 {} 分钟后会再次要求。在 Windows 上，之后也可以用 Windows Hello 解锁。"
+msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
+msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
+msgstr[0] "在 Windows 自带保护之外，为你的敏感片段再加一道密码。首次使用敏感片段时会要求输入，闲置 {} 分钟后会再次要求。在 Windows 上，之后也可以用 Windows Hello 解锁。"
 
 msgid "Adds a text item to {}"
 msgstr "向 {} 添加文本片段"
@@ -4916,8 +4918,8 @@ msgstr "你当前的资料库会被放在一旁，不会删除。此备份之后
 msgid "Your first item"
 msgstr "你的第一个片段"
 
-msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Help > Rebuild from backup restores your newest backup."
-msgstr "无法打开你的资料库，已将其移至 Snipdeck 数据文件夹中的 {}。在 帮助 > 从备份重建 中可恢复最新的备份。"
+msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
+msgstr "无法打开你的资料库，已将其移至 Snipdeck 数据文件夹中的 {}。在 设置 > 备份与你的数据 > 还原 中可恢复备份。"
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. There is no backup to restore from yet."
 msgstr "无法打开你的资料库，已将其移至 Snipdeck 数据文件夹中的 {}。目前还没有可供恢复的备份。"
