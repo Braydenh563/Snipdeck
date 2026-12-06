@@ -308,5 +308,8 @@ fn measure_one_character_cjk_search() {
     }
     let start = std::time::Instant::now();
     let hits = found(&s, "の").len();
-    println!("20000 items, 1 CJK char: {hits} hits in {:?}", start.elapsed());
+    println!(
+        "20000 items, 1 CJK char: {hits} hits in {:?}",
+        start.elapsed()
+    );
 }
