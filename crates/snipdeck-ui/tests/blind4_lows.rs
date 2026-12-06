@@ -176,3 +176,30 @@ fn l10_cards_the_toast_clears_the_last_group() {
     let top = l10_toast_top(&h.component);
     assert!(last <= top, "the toast covers the row: {last} > {top}");
 }
+
+/// L11: the focus handed back to the field does not scroll the page back up to it, undoing the jump.
+#[test]
+fn l11_the_jump_stays_where_it_went() {
+    use i_slint_backend_testing::ElementHandle;
+    use snipdeck_ui::{SettingsPage, testing::Harness};
+    let h = Harness::new(SettingsPage::new, 640, 700);
+    fixture::settings(&h.component);
+    h.settle();
+    let w = h.component.window();
+    press(w, &key(Key::Tab));
+    h.settle();
+    // "Support" is the last of nine sections.
+    for k in std::iter::repeat_n(Key::DownArrow, 9).chain([Key::Return]) {
+        press(w, &key(k));
+        h.settle();
+    }
+    h.settle();
+    let field = ElementHandle::find_by_accessible_label(&h.component, "Jump to a section")
+        .next()
+        .expect("field");
+    assert!(
+        field.absolute_position().y + field.size().height <= 0.0,
+        "the page scrolled back to the field (y = {})",
+        field.absolute_position().y
+    );
+}
