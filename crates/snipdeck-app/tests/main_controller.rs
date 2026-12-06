@@ -3133,13 +3133,13 @@ fn a_trashed_image_row_gets_its_thumbnail() {
         .find(|i| i.title == "Shot 0")
         .expect("item");
     store
-        .trash(Trashable::Item(shot.id), now())
+        .trash(snipdeck_store::Trashable::Item(shot.id), now())
         .expect("trash");
     let (mut ctl, _) = rig_on(store);
     ctl.main_open(Section::Trash);
     let screen = ctl.main_screen();
     let row = row_of(&screen, "Shot 0");
-    assert_eq!(screen.rows[row].kind, ItemKind::Image);
+    assert_eq!(screen.rows[row].kind, snipdeck_core::ItemKind::Image);
     assert!(screen.rows[row].image_stamp.is_some(), "the row can ask");
     assert!(ctl.main_thumbnail(row));
     let screen = ctl.main_screen();
