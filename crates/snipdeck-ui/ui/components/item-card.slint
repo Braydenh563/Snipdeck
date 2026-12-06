@@ -668,13 +668,14 @@ export component ItemCard inherits Rectangle {
             background: Theme.hc-border != transparent ? Theme.text-primary : ListAccent.color(root.label-hues[root.label]);
         }
 
-        // The selected or cursor row (the Enter target): a 2px accent bar on the left edge; its fill alone is faint.
+        // The selected or cursor row (the Enter target): an accent bar on the left edge; its fill alone is faint (1.16:1
+        // against the page), so a selected row's bar is twice as wide as a cursor-only row's (blind test 4, M2).
         if root.selected || root.cursor: Rectangle {
             x: 0px;
             y: Space.s1;
-            width: 2px;
+            width: root.selected ? 4px : 2px;
             height: parent.height - 2 * Space.s1;
-            border-radius: 1px;
+            border-radius: root.selected ? 2px : 1px;
             background: root.bar-tint.alpha == 0 || Theme.hc-border != transparent ? Theme.accent : root.bar-tint;
         }
 

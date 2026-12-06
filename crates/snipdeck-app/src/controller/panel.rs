@@ -451,6 +451,7 @@ where
             } else {
                 self.model.targets(index)
             };
+            self.menu_parent = None;
             self.menu = PanelMenu::Item(row.id);
         }
     }
@@ -468,6 +469,15 @@ where
         ) {
             self.menu = PanelMenu::None;
             self.symbol_menu = None;
+        }
+    }
+
+    /// Left or Esc in a second level of the item menu: back to the item menu it came from; a menu that
+    /// was opened directly (no parent) closes.
+    pub fn back_item_menu(&mut self) {
+        match self.menu_parent.take() {
+            Some((level, id)) if level == self.menu => self.menu = PanelMenu::Item(id),
+            _ => self.close_item_menu(),
         }
     }
 
@@ -516,6 +526,7 @@ where
                 ItemMenuEntry::Tags => PanelMenu::Tags(id),
                 _ => PanelMenu::Colour,
             };
+            self.menu_parent = Some((self.menu, id));
             return Vec::new();
         }
         self.menu = PanelMenu::None;

@@ -246,6 +246,7 @@ where
             return;
         }
         self.menu_targets = ids;
+        self.menu_parent = None;
         self.menu = menu;
     }
 

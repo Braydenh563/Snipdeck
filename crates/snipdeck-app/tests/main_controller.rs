@@ -1729,6 +1729,19 @@ fn open_move(ctl: &mut Ctl, index: usize) -> Vec<ChooseLabel> {
 const UP: usize = 0;
 const DOWN: usize = 1;
 
+/// Blind 4 M1: Left or Esc in a second level goes back to the item menu; a second one closes it.
+#[test]
+fn back_from_a_second_level_returns_to_the_item_menu() {
+    let mut ctl = seeded();
+    let _ = open_move(&mut ctl, 0);
+    assert!(ctl.view().choose_menu.is_some());
+    ctl.back_item_menu();
+    assert!(ctl.view().choose_menu.is_none(), "the level closes");
+    assert!(ctl.view().item_menu.is_some(), "the item menu is back");
+    ctl.back_item_menu();
+    assert!(ctl.view().item_menu.is_none(), "a menu with no parent closes");
+}
+
 #[test]
 fn the_panels_move_to_choice_moves_the_row_and_disables_the_ends() {
     let mut ctl = seeded();
