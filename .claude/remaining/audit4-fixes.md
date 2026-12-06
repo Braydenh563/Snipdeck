@@ -16,7 +16,8 @@ Unverified: no local cargo run; CI is the check.
 
 ## Not-reached mediums, triaged (no change made; each needs a running app or Windows to verify)
 - M11/M12 Slint list cursor/scroll: need a measurement from the running app (ListView virtualisation); default: scroll the list to the cursor row after Page/End and F2/Delete only when the list owns focus.
-- M16 start-up warning for synced/network data folder: needs a new toast text + once-per-folder flag + i18n; default: show once at start, reuse `data_folder_risk_sentence`.
+- M16 DONE in #124: start-up toast `DataFolderAtRisk` (every start while at risk), translated, unit-tested.
 - M17 eyedropper: hide Settings/Help/Symbols too (main.rs:1070); Windows-only, verify there.
 - M18 names: data work (names-*.tsv.z), own PR.
-- M19/M20/M21 perf: need a profile first; default for M21: run the 1–2 char LIKE scan off the UI thread or debounce 120 ms.
+- M21 only fires for 1–2 CJK/Thai characters (fts.rs `searches_body`); a fix is a debounce or off-thread search, which needs a profile and a running UI → owner call.
+- M19/M20 perf: need a profile first; default for M21: run the 1–2 char LIKE scan off the UI thread or debounce 120 ms.
