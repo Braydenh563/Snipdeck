@@ -2553,7 +2553,16 @@ pub(crate) fn row_tip(kind: ItemKind, sensitive: bool, title: &str, preview: &st
     }
     let title = title.trim();
     // Only blank lines around the text go: the first line's indent is part of code.
-    let body = preview.trim_start_matches(['\n', '\r']).trim_end();
+    let first = preview
+        .split_inclusive('\n')
+        .scan(0, |at, line| {
+            let start = *at;
+            *at += line.len();
+            Some((start, line))
+        })
+        .find(|(_, line)| !line.trim().is_empty())
+        .map_or(preview.len(), |(start, _)| start);
+    let body = preview[first..].trim_end();
     let whole = if matches!(kind, ItemKind::Image | ItemKind::File) || body.trim().is_empty() {
         title.to_owned()
     } else if title.is_empty() || body.lines().next().map(str::trim) == Some(title) {
@@ -3012,6 +3021,15 @@ mod tests {
         assert_eq!(
             row_tip(ItemKind::Text, false, "", "\n\n  a\nb\n\n"),
             "  a\nb"
+        );
+        assert_eq!(
+            row_tip(
+                ItemKind::Text,
+                false,
+                "$ cargo build",
+                "\r\n   \r\n  $ cargo build\r\n"
+            ),
+            "  $ cargo build"
         );
     }
 

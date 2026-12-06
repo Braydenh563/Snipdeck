@@ -119,7 +119,7 @@ impl TemplateProblem {
     #[must_use]
     pub fn located(text: &str, error: TemplateError) -> Self {
         if text.contains('\n') {
-            let before = text.get(..error.span.start).unwrap_or(text);
+            let before = text.get(..error.span.start.min(text.len())).unwrap_or(text);
             Self::ParseAt(error.kind, 1 + before.matches('\n').count())
         } else {
             Self::Parse(error.kind)
