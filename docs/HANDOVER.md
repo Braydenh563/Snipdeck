@@ -155,7 +155,15 @@ quick check in `tools/windows-test/tests/quick-check.json`):
 
 A claim about how a UI looks needs a measurement from a running app; say what was not verified.
 
+### Dropdown windows (Windows only, unverified on Windows)
+
+Every `SelectField` list (22 fields in 7 windows) opens in its own borderless top-level window (`dropdown_window.rs`, `ui/dropdown_window.slint`, the `DropdownBridge` global), because Slint 1.18.1 draws a `PopupWindow` inside its window. `cfg!(windows)` only: Linux and the goldens keep the in-window list. Checks: `tools/windows-test/README.md` ("Drop-down lists"). Spike write-up: `.claude/remaining/spike-dropdown.md`.
+
 ### Known limits (upstream, Slint 1.18.1 / AccessKit 0.24)
+
+- Menus (the Panel's More, New and list switcher; the Main window's Sort, Filter and Tag) are still `PopupWindow`s and clip at the window edge. Only the `SelectField` lists are in their own window. A menu window is a larger second step (submenus, icons, shortcuts).
+- H5 (blind test 3): a screen reader lands on a list but not on its current row. `accessible-delegate-focus` indexes the instantiated accessible rows of a virtualised `ListView`, and the first instantiated row's model index cannot be read in `.slint`. A conditional-row workaround (only the current row is accessible) is plausible and unproven (`.claude/remaining/spike-dropdown.md`, Goal 2). The drop-down list's rows are not virtualised, so it delegates focus to the highlighted row, but Narrator on Windows is unverified.
+- A drop-down list's combobox and its list are two windows: Slint 1.18.1 has no `controls` relation, so a reader may not tie them together.
 
 - No dialog role: Slint's `AccessibleRole` has no dialog or alert-dialog value, and every window maps to AccessKit
   `Role::Window` (an AT-SPI `frame`, a UIA `Window`). The editors, managers and the Welcome tour are announced as
