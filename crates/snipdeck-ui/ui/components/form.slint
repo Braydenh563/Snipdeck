@@ -636,6 +636,10 @@ export component SelectField inherits Rectangle {
                     root.open = false;
                     return accept;
                 }
+                // Tab moves on and closes the list with it, as the in-window list does (the key is not accepted).
+                if (root.open && root.token != 0 && (event.text == Key.Tab || event.text == Key.Backtab)) {
+                    root.open = false;
+                }
                 if (!root.open && (event.text == Key.DownArrow || event.text == Key.UpArrow || event.text == "\n" || event.text == " ")) {
                     root.toggle();
                     return accept;

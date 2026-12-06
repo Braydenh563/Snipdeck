@@ -1,6 +1,6 @@
 // The list of a `SelectField` shown in its own borderless top-level window, so it is not clipped by the window that
 // opened it. Same surface, rows and keys as the in-window list (components/form.slint): Up / Down / Home / End move the
-// highlight, Enter or Space chooses, Esc or Tab closes. The host places it at the trigger (cut to the room on its side
+// highlight, Enter or Space chooses, Esc closes, Tab closes and moves on. The host places it at the trigger (cut to the room on its side
 // of the screen: a taller list scrolls, by wheel and by the highlight), gives it the keyboard and closes it when it
 // loses the focus (a click outside).
 import { Theme, Type, Radius, Space, Palette } from "theme.slint";
@@ -25,6 +25,8 @@ export component DropdownWindow inherits Window {
     out property <length> scroll-y: flick.content-y;
     callback chosen(index: int);
     callback dismissed();
+    // Tab (`back` false) or Shift+Tab closes the list and moves on from the field, as in the in-window list.
+    callback tabbed(back: bool);
 
     // A fresh list: unscrolled, with the row `i` highlighted and in view.
     public function start-at(i: int) {
@@ -63,8 +65,12 @@ export component DropdownWindow inherits Window {
         scope := FocusScope {
             focus-on-click: false;
             key-pressed(event) => {
-                if (event.text == Key.Escape || event.text == Key.Tab || event.text == Key.Backtab) {
+                if (event.text == Key.Escape) {
                     root.dismissed();
+                    return accept;
+                }
+                if (event.text == Key.Tab || event.text == Key.Backtab) {
+                    root.tabbed(event.text == Key.Backtab);
                     return accept;
                 }
                 if (event.text == Key.DownArrow) {

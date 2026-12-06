@@ -15,6 +15,7 @@
 
 use std::{
     cell::{Cell, RefCell},
+    collections::VecDeque,
     rc::Rc,
     time::Duration,
 };
@@ -58,8 +59,56 @@ struct Opened {
     _poll: slint::Timer,
 }
 
+/// Lets answers to the fields reach them one to a turn of the event loop. A field acts on the
+/// bridge's last answer when its change handler runs, so two answers set in one turn would lose
+/// the first: the old field would stay open with a stale token.
+#[derive(Default)]
+struct Turn {
+    /// Nothing was said yet in this turn.
+    fresh: Cell<bool>,
+    waiting: RefCell<VecDeque<Box<dyn FnOnce()>>>,
+}
+
+impl Turn {
+    fn new() -> Rc<Self> {
+        Rc::new(Self {
+            fresh: Cell::new(true),
+            waiting: RefCell::default(),
+        })
+    }
+
+    /// Says `what` now if nothing else was said this turn, else on a later turn.
+    fn say(self: &Rc<Self>, what: Box<dyn FnOnce()>) {
+        if self.fresh.replace(false) {
+            what();
+            self.next_turn();
+        } else {
+            self.waiting.borrow_mut().push_back(what);
+        }
+    }
+
+    fn next_turn(self: &Rc<Self>) {
+        let me = Rc::clone(self);
+        slint::Timer::single_shot(Duration::ZERO, move || {
+            let next = me.waiting.borrow_mut().pop_front();
+            if let Some(next) = next {
+                next();
+                me.next_turn();
+            } else {
+                me.fresh.set(true);
+            }
+        });
+    }
+}
+
+/// What the parent does when Tab leaves a list (`true`: backwards).
+type Advance = Rc<dyn Fn(bool)>;
+
 /// One window's drop-down host: at most one list is open at a time.
 pub struct DetachedDropdown {
+    turn: Rc<Turn>,
+    /// What Tab in the list does once it has closed: the parent moves its focus on (`true`: back).
+    advance: RefCell<Option<Advance>>,
     host: Rc<dyn PopupHost>,
     shell: Rc<Shell<ui::DropdownWindow>>,
     opened: RefCell<Option<Opened>>,
@@ -277,6 +326,8 @@ impl DetachedDropdown {
     pub fn new(host: Rc<dyn PopupHost>) -> Rc<Self> {
         let shell = Shell::new(Rc::clone(&host), true);
         Rc::new(Self {
+            turn: Turn::new(),
+            advance: RefCell::new(None),
             host,
             shell,
             opened: RefCell::new(None),
@@ -316,6 +367,26 @@ impl DetachedDropdown {
     {
         let bridge = parent.global::<ui::DropdownBridge<'_>>();
         bridge.set_detached(true);
+        // Tab in the list: the keyboard is back in the field, and the field's window takes the
+        // key, so its focus moves to the next control (the in-window list passes Tab on the same way).
+        let tab_parent = parent.as_weak();
+        self.on_tab(move |back| {
+            let tab_parent = tab_parent.clone();
+            slint::Timer::single_shot(Duration::ZERO, move || {
+                let Some(parent) = tab_parent.upgrade() else {
+                    return;
+                };
+                let text: SharedString = if back {
+                    slint::platform::Key::Backtab
+                } else {
+                    slint::platform::Key::Tab
+                }
+                .into();
+                let window = parent.window();
+                // The press moves the focus; the key's own release arrives from the keyboard.
+                window.dispatch_event(slint::platform::WindowEvent::KeyPressed { text });
+            });
+        });
         // Strong: the host lives as long as the window whose global holds this callback (it owns
         // the list's window, not the parent, so there is no cycle).
         let me = Rc::clone(self);
@@ -400,17 +471,19 @@ impl DetachedDropdown {
             observe,
         } = request;
         if self.just_closed.get() == Some(trigger_local) {
-            answer(token, -1);
+            self.turn.say(Box::new(move || answer(token, -1)));
             return;
         }
         let old = self.opened.borrow_mut().take();
         if let Some(old) = old {
             Self::stop_watching(&old);
-            (old.answer)(old.token, -1);
+            let told = Rc::clone(&old.answer);
+            let stale = old.token;
+            self.turn.say(Box::new(move || told(stale, -1)));
         }
         let Ok((window, made)) = self.shell.ensure(ui::DropdownWindow::new) else {
             crate::trace!("cannot make the drop-down window");
-            answer(token, -1);
+            self.turn.say(Box::new(move || answer(token, -1)));
             return;
         };
         if made {
@@ -467,7 +540,13 @@ impl DetachedDropdown {
         });
         if let Err(e) = self.shell.show(&window, frame, logical) {
             crate::trace!("cannot show the drop-down: {e}");
-            self.finish(-1, false);
+            let shown = self.opened.borrow_mut().take();
+            if let Some(opened) = shown {
+                Self::stop_watching(&opened);
+                self.shell.release();
+                let (answer, token) = (opened.answer, opened.token);
+                self.turn.say(Box::new(move || answer(token, -1)));
+            }
             return;
         }
         window.invoke_start_at(start);
@@ -496,6 +575,11 @@ impl DetachedDropdown {
             }
             _ => {}
         })
+    }
+
+    /// Sets what happens after a Tab in the list closed it: `f(back)`.
+    pub fn on_tab(&self, f: impl Fn(bool) + 'static) {
+        *self.advance.borrow_mut() = Some(Rc::new(f));
     }
 
     fn stop_watching(opened: &Opened) {
@@ -610,6 +694,16 @@ impl DetachedDropdown {
             }
         });
         let me = Rc::downgrade(self);
+        window.on_tabbed(move |back| {
+            if let Some(me) = me.upgrade() {
+                me.finish(-1, true);
+                let advance = me.advance.borrow().clone();
+                if let Some(advance) = advance {
+                    advance(back);
+                }
+            }
+        });
+        let me = Rc::downgrade(self);
         window.on_dismissed(move || {
             if let Some(me) = me.upgrade() {
                 me.finish(-1, true);
@@ -653,4 +747,29 @@ fn client_origin(window: &slint::Window) -> (i32, i32) {
             let p = window.position();
             (p.x, p.y)
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn answers_set_in_one_turn_reach_the_fields_one_to_a_turn() {
+        i_slint_backend_testing::init_no_event_loop();
+        let said = Rc::new(RefCell::new(Vec::new()));
+        let turn = Turn::new();
+        for n in 1..=3 {
+            let said = Rc::clone(&said);
+            turn.say(Box::new(move || said.borrow_mut().push(n)));
+        }
+        assert_eq!(*said.borrow(), [1], "the first at once");
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
+        assert_eq!(*said.borrow(), [1, 2], "the next one turn later");
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
+        assert_eq!(*said.borrow(), [1, 2, 3]);
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
+        let again = Rc::clone(&said);
+        turn.say(Box::new(move || again.borrow_mut().push(4)));
+        assert_eq!(*said.borrow(), [1, 2, 3, 4], "a quiet turn says at once");
+    }
 }
