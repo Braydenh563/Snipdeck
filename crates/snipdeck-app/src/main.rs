@@ -938,6 +938,7 @@ fn open_settings(
     clippy::too_many_arguments,
     reason = "the host's handles, each used by one effect; wired once in main"
 )]
+#[allow(clippy::too_many_lines, reason = "one arm per Effect")]
 fn effect_handler(
     hotkeys: Hotkeys,
     chords_now: impl Fn() -> snipdeck_app::settings::Hotkeys + 'static,
@@ -1053,7 +1054,7 @@ fn effect_handler(
         // The binding has already acted: placed the window, or opened the item editor.
         Effect::HideMainForEyedropper => hide_for_eyedropper(&main_ui, &settings_ui, &help_ui),
         Effect::RestoreMainAfterEyedropper => {
-            show_after_eyedropper(&main_ui, &settings_ui, &help_ui)
+            show_after_eyedropper(&main_ui, &settings_ui, &help_ui);
         }
         Effect::HidePanel
         | Effect::ShowSymbols
