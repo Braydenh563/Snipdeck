@@ -1087,7 +1087,31 @@ where
             }};
         }
 
-        wire!(on_query_changed, |ctl, q| ctl.main_set_query(q.as_str()));
+        // A one- or two-character CJK/Thai word scans every item's text: wait 120 ms for the next key
+        // before it runs (audit 4 M21); any other query runs at once and cancels a waiting one.
+        {
+            let core = Rc::clone(&core);
+            let timer = Rc::new(slint::Timer::default());
+            let weak = window.as_weak();
+            window.on_query_changed(move |q| {
+                crate::trace!("callback main on_query_changed ({q})");
+                crate::native_window::note_opener(crate::native_window::Surface::Main);
+                let query = q.to_string();
+                if is_slow_query(&query) {
+                    let core = Rc::clone(&core);
+                    let weak = weak.clone();
+                    timer.start(slint::TimerMode::SingleShot, QUERY_DEBOUNCE, move || {
+                        // The field moved on (a section switch or a close cleared it): the query is stale.
+                        if weak.upgrade().is_some_and(|w| w.get_query() == query) {
+                            core.act(|ctl| ctl.main_set_query(&query));
+                        }
+                    });
+                } else {
+                    timer.stop();
+                    core.act(|ctl| ctl.main_set_query(&query));
+                }
+            });
+        }
         crate::wire_suggestions!(window, core.controller, main_suggestions);
         {
             let core2 = Rc::clone(&core);
@@ -3003,5 +3027,34 @@ mod tests {
         assert_eq!(main_row(&row, false, &|_| String::new()).trash_note, 2);
         row.key = Key::Item(snipdeck_core::ItemId::generate());
         assert_eq!(main_row(&row, false, &|_| String::new()).trash_note, 0);
+    }
+}
+
+/// How long a slow query waits for the next key.
+const QUERY_DEBOUNCE: std::time::Duration = std::time::Duration::from_millis(120);
+
+/// Whether `query` has a word of one or two characters that is searched in the item text (an
+/// unspaced script such as CJK): the store answers it with a scan of every item.
+fn is_slow_query(query: &str) -> bool {
+    snipdeck_core::search::Query::parse(query)
+        .terms
+        .iter()
+        .any(|t| t.searches_body() && t.text.chars().count() < 3)
+}
+
+#[cfg(test)]
+mod query_debounce_tests {
+    use super::is_slow_query;
+
+    #[test]
+    fn only_a_short_unspaced_script_word_is_slow() {
+        assert!(is_slow_query("の"));
+        assert!(is_slow_query("日本"));
+        assert!(is_slow_query("invoice 日"));
+        assert!(!is_slow_query("a"));
+        assert!(!is_slow_query("ab"));
+        assert!(!is_slow_query("invoice"));
+        assert!(!is_slow_query("日本語"));
+        assert!(!is_slow_query(""));
     }
 }
