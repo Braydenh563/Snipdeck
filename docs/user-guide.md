@@ -375,7 +375,7 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   **Accent colour** is Blue (the default), Teal, Green, Amber, Rose, Violet or Windows accent, which follows your
   Windows colour and is adjusted so text stays readable. **Text size** is Windows (the default, it follows
   Settings > Accessibility > Text size in Windows) or a fixed 100, 125, 150 or 175 %. **Reduce motion** turns off
-  sliding and fading. It is also off when Windows has **Animation effects** off. **Panel width** is 260 to 480
+  sliding and fading. It is also off when Windows has **Animation effects** off. **Panel width** is 284 to 480
   pixels. You can also drag the Panel's edges.
 - **Panel layout.** **Layout** is List, Cards (two per row) or Compact. **Search field** is Appears when you type
   or Always shown. **Lists** are Tabs or a Menu in the board picker. **Quick-use numbers** numbers the first nine
