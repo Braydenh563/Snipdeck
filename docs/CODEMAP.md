@@ -1511,7 +1511,7 @@ panel_delete_mode | crates/snipdeck-app/src/controller/panel_select.rs:87
 end_delete_mode | crates/snipdeck-app/src/controller/panel_select.rs:98
 guard_modes | crates/snipdeck-app/src/controller/panel_select.rs:106
 panel_end_modes | crates/snipdeck-app/src/controller/panel_select.rs:113
-select_live_row | crates/snipdeck-app/src/controller/panel_select.rs:122
+select_live_row | crates/snipdeck-app/src/controller/panel_select.rs:120
 live_row | crates/snipdeck-app/src/controller/panel_select.rs:128
 panel_delete_row | crates/snipdeck-app/src/controller/panel_select.rs:139
 panel_undo_row | crates/snipdeck-app/src/controller/panel_select.rs:183
