@@ -34,7 +34,9 @@ pub struct Known {
     /// before it looks at names, so a renamed or moved item is not added again.
     board_ids: HashSet<snipdeck_core::BoardId>,
     list_ids: HashSet<snipdeck_core::ListId>,
-    item_ids: HashSet<snipdeck_core::ItemId>,
+    /// With each item's content hash (`None`: it has no text hash): an id match counts only while
+    /// the content is the same, so an item overwritten since the backup comes back as a copy.
+    item_ids: HashMap<snipdeck_core::ItemId, Option<[u8; 32]>>,
 }
 
 impl Known {
@@ -63,7 +65,9 @@ impl Known {
                 let list_key = name_key(list.name.as_str());
                 lists.insert(list_key.clone());
                 for item in lib.items(list.id)? {
-                    known.item_ids.insert(item.id);
+                    known
+                        .item_ids
+                        .insert(item.id, by_item.get(&item.id).copied());
                     if let Some(hash) = by_item.get(&item.id) {
                         *known
                             .placed
@@ -208,7 +212,12 @@ impl<'a> Decoded<'a> {
                                 *n = n.saturating_sub(1);
                                 found
                             });
-                            let by_id = item.origin.is_some_and(|id| known.item_ids.contains(&id));
+                            let by_id =
+                                item.origin.is_some_and(|id| match known.item_ids.get(&id) {
+                                    Some(Some(hash)) => *hash == item.content_hash,
+                                    Some(None) => true,
+                                    None => false,
+                                });
                             flags.push(!(at_place || by_id));
                         }
                     }

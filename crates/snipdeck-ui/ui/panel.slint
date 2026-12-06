@@ -529,6 +529,8 @@ export component PanelWindow inherits Window {
     // the New menu's "New item" keep the quick-add box.
     callback new-text-item-requested();
     callback quick-add-full(string, string, int, bool);
+    // Goes up when the host did not take what the quick box sent (see QuickAdd.keep-ticks).
+    in-out property <int> quick-keep-ticks: 0;
     callback pinned-used(int);
     callback pinned-copied(int);
     callback pinned-context-menu-requested(int, length, length);
@@ -2745,6 +2747,7 @@ export component PanelWindow inherits Window {
                         tab-stop: false;
                         release-on-blur: true;
                         open-request: root.quick-add-request;
+                        keep-ticks: root.quick-keep-ticks;
                         detect-kind(t) => { root.detect-kind(t) }
                         is-multi-line(t) => { root.is-multi-line(t) }
                         create(t, n, k, s) => { root.quick-add-requested(t, n, k, s); }

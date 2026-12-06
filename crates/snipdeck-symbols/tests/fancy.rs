@@ -127,3 +127,16 @@ fn a_range_that_cuts_a_character_takes_the_whole_character() {
         "an end past the text is clamped"
     );
 }
+
+/// Audit 4, tools 2: applying a style leaves fullwidth punctuation and the ideographic space alone;
+/// clearing the style still gives back what a style made.
+#[test]
+fn applying_a_style_leaves_cjk_punctuation_and_spaces_alone() {
+    let text = "你好，Tom！（Hi）\u{3000}ok";
+    assert_eq!(
+        fancy_range(text, 0..text.len(), Some(FancyStyle::Bold)),
+        "你好，𝐓𝐨𝐦！（𝐇𝐢）\u{3000}𝐨𝐤"
+    );
+    let wide = fancy("Hi, you!", FancyStyle::Fullwidth);
+    assert_eq!(fancy_range(&wide, 0..wide.len(), None), "Hi, you!");
+}

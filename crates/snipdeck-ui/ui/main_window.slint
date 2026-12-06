@@ -457,6 +457,8 @@ export component MainWindow inherits Window {
     // and "More options" (the full editor, prefilled with the text).
     callback quick-add-requested(string, string, int, bool);
     callback quick-add-full(string, string, int, bool);
+    // Goes up when the host did not take what the quick box sent (see QuickAdd.keep-ticks).
+    in-out property <int> quick-keep-ticks: 0;
     // What a text looks like (0 Text, 1 Link, 2 Template), for the box's preselected kind.
     pure callback detect-kind(string) -> int;
     pure callback is-multi-line(string) -> bool;
@@ -2569,6 +2571,7 @@ export component MainWindow inherits Window {
                         list-name: root.section-name();
                         show-more: true;
                         open-request: root.quick-add-request;
+                        keep-ticks: root.quick-keep-ticks;
                         detect-kind(t) => { root.detect-kind(t) }
                         is-multi-line(t) => { root.is-multi-line(t) }
                         create(t, n, k, s) => { root.quick-add-requested(t, n, k, s); }

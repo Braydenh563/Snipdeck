@@ -417,6 +417,9 @@ msgstr[1] "Copia hecha, pero no se pudieron incluir {} fragmentos, como «{}». 
 msgid "Backup folder"
 msgstr "Carpeta de copias"
 
+msgid "Backup from another library of {}, {}"
+msgstr "Copia de otra biblioteca del {}, {}"
+
 msgid "Backup of {}, {}"
 msgstr "Copia del {}, {}"
 
@@ -1540,6 +1543,9 @@ msgstr "Con formato"
 
 msgid "Fraktur"
 msgstr "Gótica"
+
+msgid "From another library"
+msgstr "De otra biblioteca"
 
 msgid "From {} to {}"
 msgstr "De {} a {}"

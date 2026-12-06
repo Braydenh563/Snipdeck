@@ -416,6 +416,9 @@ msgstr[0] "已备份，但有 {} 个片段（如“{}”）未能包含，其附
 msgid "Backup folder"
 msgstr "备份文件夹"
 
+msgid "Backup from another library of {}, {}"
+msgstr "来自其他资料库的备份，{}，{}"
+
 msgid "Backup of {}, {}"
 msgstr "{} 的备份（{}）"
 
@@ -1538,6 +1541,9 @@ msgstr "带格式"
 
 msgid "Fraktur"
 msgstr "哥特体"
+
+msgid "From another library"
+msgstr "来自其他资料库"
 
 msgid "From {} to {}"
 msgstr "{} 至 {}"

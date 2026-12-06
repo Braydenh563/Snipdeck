@@ -1413,24 +1413,44 @@ where
         }
         wire_title_bar(window);
         wire!(on_new_item_requested, |ctl| ctl.open_new_item(Origin::Main));
-        wire!(
-            on_quick_add_requested,
-            |ctl, text, title, kind, sensitive| ctl.quick_add(
-                text.as_str(),
-                title.as_str(),
-                Some(crate::binding::kind_of_index(kind)),
-                sensitive,
-                Origin::Main
-            )
-        );
-        wire!(on_quick_add_full, |ctl, text, title, kind, sensitive| ctl
-            .open_new_item_with(
-                Origin::Main,
-                text.as_str(),
-                title.as_str(),
-                Some(crate::binding::kind_of_index(kind)),
-                sensitive
-            ));
+        // The box keeps its text when the host did not take it (a failed save, an editor already open):
+        // `quick-keep-ticks` goes up before the callback returns and the box compares it.
+        {
+            let core = Rc::clone(&core);
+            window.on_quick_add_requested(move |text, title, kind, sensitive| {
+                crate::native_window::note_opener(crate::native_window::Surface::Main);
+                let taken = core.act(|ctl| {
+                    ctl.quick_add_taken(
+                        text.as_str(),
+                        title.as_str(),
+                        Some(crate::binding::kind_of_index(kind)),
+                        sensitive,
+                        Origin::Main,
+                    )
+                });
+                if !taken && let Some(w) = core.window.upgrade() {
+                    w.set_quick_keep_ticks(w.get_quick_keep_ticks().wrapping_add(1));
+                }
+            });
+        }
+        {
+            let core = Rc::clone(&core);
+            window.on_quick_add_full(move |text, title, kind, sensitive| {
+                crate::native_window::note_opener(crate::native_window::Surface::Main);
+                let taken = core.act(|ctl| {
+                    ctl.open_new_item_with_taken(
+                        Origin::Main,
+                        text.as_str(),
+                        title.as_str(),
+                        Some(crate::binding::kind_of_index(kind)),
+                        sensitive,
+                    )
+                });
+                if !taken && let Some(w) = core.window.upgrade() {
+                    w.set_quick_keep_ticks(w.get_quick_keep_ticks().wrapping_add(1));
+                }
+            });
+        }
         window.on_detect_kind(|text| crate::binding::detect_kind_index(text.as_str()));
         window.on_is_multi_line(|text| text.contains('\n'));
         wire!(on_add_from_clipboard, |ctl| ctl.quick_capture_main());

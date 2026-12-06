@@ -953,9 +953,16 @@ export component ItemEditor inherits Window {
         root.touch();
         root.content-edited();
     }
+    // The match the host last selected for Find. While the selection is still exactly it, Enter in the text steps to the
+    // next match (the key the user used in the Find field) instead of typing a line break over the match.
+    property <int> armed-from: -1;
+    property <int> armed-to: -1;
+    property <bool> find-armed: root.find-open && root.armed-to > root.armed-from && min(content-field.anchor, content-field.caret) == root.armed-from && max(content-field.anchor, content-field.caret) == root.armed-to;
     public function place-selection(anchor: int, caret: int) {
         content-field.focus();
         content-field.set-selection(anchor, caret);
+        root.armed-from = min(anchor, caret);
+        root.armed-to = max(anchor, caret);
     }
     public function place-caret(offset: int) {
         content-field.focus();
@@ -1368,6 +1375,10 @@ export component ItemEditor inherits Window {
                                     if (root.ac-rows.length > 0) { root.ac-refresh(); }
                                 }
                                 key-intercept(event) => {
+                                    if (event.text == Key.Return && !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && root.find-armed) {
+                                        root.step(!event.modifiers.shift);
+                                        return true;
+                                    }
                                     if (event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && event.text == "f" && root.kind-index != 2) {
                                         root.open-find();
                                         return true;
