@@ -408,6 +408,8 @@ pub struct EditorView {
 #[derive(Debug)]
 pub struct MainModel {
     stale: bool,
+    /// How many times [`MainModel::rows`] built the rows (for tests).
+    rows_built: std::cell::Cell<usize>,
     board_menu: bool,
     /// The board to open first (set by the controller from the settings).
     start_board: Option<BoardId>,
@@ -597,6 +599,7 @@ impl MainModel {
         Self {
             cache,
             stale: true,
+            rows_built: std::cell::Cell::new(0),
             board_menu: false,
             start_board: None,
             boards: Vec::new(),
@@ -1437,9 +1440,16 @@ impl MainModel {
             .collect()
     }
 
+    /// How many times [`MainModel::rows`] built the rows (for tests).
+    #[must_use]
+    pub fn rows_built(&self) -> usize {
+        self.rows_built.get()
+    }
+
     /// The rows of the open section (or of the search).
     #[must_use]
     pub fn rows(&self) -> Vec<Row> {
+        self.rows_built.set(self.rows_built.get() + 1);
         let mixed = self.searching() || !matches!(self.section, Section::List(_));
         let hit_tags: HashMap<ItemId, &str> = self
             .hits

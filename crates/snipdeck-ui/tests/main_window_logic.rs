@@ -3684,7 +3684,7 @@ ui_tests! {
             let list = ElementHandle::find_by_accessible_label(&ui, "Recent")
                 .find(|e| e.accessible_role() == Some(AccessibleRole::List))
                 .expect("the Recent list");
-            let row = ElementHandle::find_by_accessible_label(&ui, label).next().unwrap_or_else(|| panic!("{label} is not built: the list did not scroll to it"));
+            let Some(row) = ElementHandle::find_by_accessible_label(&ui, label).next() else { return false };
             let top = row.absolute_position().y;
             top >= list.absolute_position().y - 1.0 && top + row.size().height <= list.absolute_position().y + list.size().height + 1.0
         };
@@ -3698,8 +3698,8 @@ ui_tests! {
         press_key(&ui, Key::PageDown);
         press_key(&ui, Key::PageDown);
         settle();
-        let focused = (1..=60).find(|n| in_view(&format!("row {n}"))).is_some();
-        assert!(focused, "Page Down keeps some row in view");
+        assert!(!in_view("row 1"), "three pages down leave the first row behind");
+        assert!((2..=60).any(|n| in_view(&format!("row {n}"))), "Page Down keeps the cursor row in view");
     }
 
     fn the_recent_rows_stop_short_of_the_scrollbar() {
