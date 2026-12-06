@@ -2552,10 +2552,20 @@ pub(crate) fn row_tip(kind: ItemKind, sensitive: bool, title: &str, preview: &st
         return String::new();
     }
     let title = title.trim();
-    let body = preview.trim();
-    let whole = if matches!(kind, ItemKind::Image | ItemKind::File) || body.is_empty() {
+    // Only blank lines around the text go: the first line's indent is part of code.
+    let first = preview
+        .split_inclusive('\n')
+        .scan(0, |at, line| {
+            let start = *at;
+            *at += line.len();
+            Some((start, line))
+        })
+        .find(|(_, line)| !line.trim().is_empty())
+        .map_or(preview.len(), |(start, _)| start);
+    let body = preview[first..].trim_end();
+    let whole = if matches!(kind, ItemKind::Image | ItemKind::File) || body.trim().is_empty() {
         title.to_owned()
-    } else if title.is_empty() || body.lines().next() == Some(title) {
+    } else if title.is_empty() || body.lines().next().map(str::trim) == Some(title) {
         // An untitled item's title is the first line of its text: say it once.
         body.to_owned()
     } else {
@@ -2993,6 +3003,33 @@ mod tests {
         assert_eq!(
             panel_row(&bare, false, &|_| String::new()).tip.as_str(),
             "Screenshot.png"
+        );
+    }
+
+    /// Low #10: the first line of a code snippet keeps its indent in the tooltip.
+    #[test]
+    fn a_row_tip_keeps_the_indent_of_the_first_line_of_code() {
+        let code = "    if x {\n        y();\n    }\n";
+        assert_eq!(
+            row_tip(ItemKind::Text, false, "", code),
+            "    if x {\n        y();\n    }"
+        );
+        assert_eq!(
+            row_tip(ItemKind::Text, false, "Snippet", code),
+            "Snippet\n    if x {\n        y();\n    }"
+        );
+        assert_eq!(
+            row_tip(ItemKind::Text, false, "", "\n\n  a\nb\n\n"),
+            "  a\nb"
+        );
+        assert_eq!(
+            row_tip(
+                ItemKind::Text,
+                false,
+                "$ cargo build",
+                "\r\n   \r\n  $ cargo build\r\n"
+            ),
+            "  $ cargo build"
         );
     }
 

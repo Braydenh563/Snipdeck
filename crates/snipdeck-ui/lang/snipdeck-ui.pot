@@ -398,7 +398,7 @@ msgstr ""
 msgid "Amber"
 msgstr ""
 
-#: ui/form_texts.slint:148
+#: ui/form_texts.slint:151
 msgid "An Image item holds a PNG picture. Choose a PNG file, or add this one as a File."
 msgstr ""
 
@@ -418,7 +418,7 @@ msgstr ""
 msgid "Animals & Nature"
 msgstr ""
 
-#: ui/form_texts.slint:207
+#: ui/form_texts.slint:210
 msgid "Another Snipdeck shortcut already uses {}."
 msgstr ""
 
@@ -442,7 +442,7 @@ msgstr ""
 msgid "Another list on this board already has this name."
 msgstr ""
 
-#: ui/form_texts.slint:198
+#: ui/form_texts.slint:201
 msgid "Another program already uses {}."
 msgstr ""
 
@@ -776,7 +776,7 @@ msgstr ""
 msgid "Choose a change"
 msgstr ""
 
-#: ui/editors.slint:1050 ui/form_texts.slint:130
+#: ui/editors.slint:1050 ui/form_texts.slint:133
 msgid "Choose a file, or cancel."
 msgstr ""
 
@@ -3674,7 +3674,7 @@ msgstr ""
 msgid "Open the Panel from anywhere"
 msgstr ""
 
-#: ui/form_texts.slint:183
+#: ui/form_texts.slint:186
 msgid "Open the Picker"
 msgstr ""
 
@@ -3854,7 +3854,7 @@ msgstr ""
 msgid "Paste key for {}"
 msgstr ""
 
-#: ui/form_texts.slint:189 ui/onboarding.slint:301 ui/settings.slint:536 ui/shortcut_texts.slint:24
+#: ui/form_texts.slint:192 ui/onboarding.slint:301 ui/settings.slint:536 ui/shortcut_texts.slint:24
 msgid "Paste next"
 msgstr ""
 
@@ -4234,7 +4234,7 @@ msgstr ""
 msgid "Problem"
 msgstr ""
 
-#: ui/form_texts.slint:233
+#: ui/form_texts.slint:236
 msgid "Program names are at most {} characters."
 msgstr ""
 
@@ -4258,7 +4258,7 @@ msgstr ""
 msgid "Puts the Panel at one edge of the screen, on the monitor it is on. Dragging it to an edge and holding it there does the same. Floating lets it sit anywhere."
 msgstr ""
 
-#: ui/command_texts.slint:25 ui/form_texts.slint:186 ui/onboarding.slint:300 ui/settings.slint:535 ui/shortcut_texts.slint:23
+#: ui/command_texts.slint:25 ui/form_texts.slint:189 ui/onboarding.slint:300 ui/settings.slint:535 ui/shortcut_texts.slint:23
 msgid "Quick capture"
 msgstr ""
 
@@ -4978,7 +4978,7 @@ msgstr ""
 msgid "Shortcuts"
 msgstr ""
 
-#: ui/form_texts.slint:204
+#: ui/form_texts.slint:207
 msgid "Shortcuts are not available right now. Try again in a moment."
 msgstr ""
 
@@ -5034,7 +5034,7 @@ msgstr ""
 msgid "Show or hide sidebar"
 msgstr ""
 
-#: ui/form_texts.slint:180 ui/shortcut_texts.slint:21
+#: ui/form_texts.slint:183 ui/shortcut_texts.slint:21
 msgid "Show or hide the Panel"
 msgstr ""
 
@@ -5118,7 +5118,7 @@ msgstr ""
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr ""
 
-#: ui/form_texts.slint:151
+#: ui/form_texts.slint:154
 msgid "Snipdeck can’t keep a file with that name. Rename the file and try again."
 msgstr ""
 
@@ -5126,7 +5126,7 @@ msgstr ""
 msgid "Snipdeck can’t protect a key on this PC, so a master password is not available."
 msgstr ""
 
-#: ui/form_texts.slint:139
+#: ui/form_texts.slint:142
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr ""
 
@@ -5138,7 +5138,7 @@ msgstr ""
 msgid "Snipdeck couldn’t open that. Check that it still exists."
 msgstr ""
 
-#: ui/form_texts.slint:157
+#: ui/form_texts.slint:160
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr ""
 
@@ -5150,11 +5150,11 @@ msgstr ""
 msgid "Snipdeck couldn’t read your encryption key, so the master password can’t be set or changed right now. Restart Snipdeck to try again."
 msgstr ""
 
-#: ui/form_texts.slint:172
+#: ui/form_texts.slint:175
 msgid "Snipdeck couldn’t save a draft of what you typed."
 msgstr ""
 
-#: ui/form_texts.slint:169
+#: ui/form_texts.slint:172
 msgid "Snipdeck couldn’t save this item. Nothing was changed."
 msgstr ""
 
@@ -5162,7 +5162,7 @@ msgstr ""
 msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your Snipdeck folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your Snipdeck folder."
 msgstr ""
 
-#: ui/form_texts.slint:166
+#: ui/form_texts.slint:169
 msgid "Snipdeck couldn’t write to your library. Check that the disk has room."
 msgstr ""
 
@@ -5518,7 +5518,7 @@ msgstr ""
 msgid "That app"
 msgstr ""
 
-#: ui/form_texts.slint:192
+#: ui/form_texts.slint:195
 msgid "That combination can’t be used as a shortcut."
 msgstr ""
 
@@ -5526,7 +5526,7 @@ msgstr ""
 msgid "That edit of a sensitive item cannot be undone: its text is not kept"
 msgstr ""
 
-#: ui/form_texts.slint:145
+#: ui/form_texts.slint:148
 msgid "That file is empty."
 msgstr ""
 
@@ -5534,7 +5534,7 @@ msgstr ""
 msgid "That file is from a newer Snipdeck. Update Snipdeck to import it."
 msgstr ""
 
-#: ui/form_texts.slint:142
+#: ui/form_texts.slint:145
 msgid "That file is over {} MB, the most an item can hold."
 msgstr ""
 
@@ -5570,7 +5570,7 @@ msgstr ""
 msgid "That isn’t an Espanso configuration."
 msgstr ""
 
-#: ui/form_texts.slint:163 ui/toast_texts.slint:563
+#: ui/form_texts.slint:166 ui/toast_texts.slint:563
 msgid "That list was deleted. Choose another list."
 msgstr ""
 
@@ -5578,7 +5578,7 @@ msgstr ""
 msgid "That password is not right. Try again."
 msgstr ""
 
-#: ui/form_texts.slint:136
+#: ui/form_texts.slint:139
 msgid "That path is a folder, not a file."
 msgstr ""
 
@@ -5622,7 +5622,7 @@ msgstr ""
 msgid "The colour pick timed out"
 msgstr ""
 
-#: ui/form_texts.slint:175
+#: ui/form_texts.slint:178
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr ""
 
@@ -5682,7 +5682,7 @@ msgstr ""
 msgid "The licences of the libraries Snipdeck is built from."
 msgstr ""
 
-#: ui/form_texts.slint:236
+#: ui/form_texts.slint:239
 msgid "The list holds at most {} programs."
 msgstr ""
 
@@ -5782,7 +5782,7 @@ msgstr ""
 msgid "Then type it in any app. Turn this on in Settings, under Typing."
 msgstr ""
 
-#: ui/form_texts.slint:133
+#: ui/form_texts.slint:136
 msgid "There is no file at that path."
 msgstr ""
 
@@ -5844,7 +5844,7 @@ msgstr ""
 msgid "This is your only board. Add another before deleting it."
 msgstr ""
 
-#: ui/form_texts.slint:160
+#: ui/form_texts.slint:163
 msgid "This item was deleted, so nothing was saved."
 msgstr ""
 
@@ -5870,6 +5870,10 @@ msgstr ""
 
 #: ui/colours.slint:115
 msgid "This screen could not be captured"
+msgstr ""
+
+#: ui/form_texts.slint:130
+msgid "This template can’t be read (line {}): {}."
 msgstr ""
 
 #: ui/toast_texts.slint:43
@@ -6180,7 +6184,7 @@ msgstr ""
 msgid "Unlock your library first, so your sensitive items are included. Nothing was done."
 msgstr ""
 
-#: ui/form_texts.slint:154
+#: ui/form_texts.slint:157
 msgid "Unlock your library to save this item."
 msgstr ""
 
@@ -6240,7 +6244,7 @@ msgstr ""
 msgid "Use at least {} characters."
 msgstr ""
 
-#: ui/form_texts.slint:227
+#: ui/form_texts.slint:230
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr ""
 
@@ -6484,7 +6488,7 @@ msgstr ""
 msgid "Windows did not let Snipdeck read Windows clipboard history on this PC."
 msgstr ""
 
-#: ui/form_texts.slint:201
+#: ui/form_texts.slint:204
 msgid "Windows doesn’t allow {} as a shortcut."
 msgstr ""
 
@@ -6500,11 +6504,11 @@ msgstr ""
 msgid "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
 msgstr ""
 
-#: ui/form_texts.slint:222
+#: ui/form_texts.slint:225
 msgid "Windows keeps {} for itself. Choose another."
 msgstr ""
 
-#: ui/form_texts.slint:210
+#: ui/form_texts.slint:213
 msgid "Windows refused {} (Windows error {})."
 msgstr ""
 
@@ -7360,7 +7364,7 @@ msgstr ""
 msgid "{} has no text a template can use (a picture, files or a Sensitive item)"
 msgstr ""
 
-#: ui/form_texts.slint:213
+#: ui/form_texts.slint:216
 msgid "{} is a copy or paste shortcut that every program uses. Choose another."
 msgstr ""
 
@@ -7372,7 +7376,7 @@ msgstr ""
 msgid "{} is a sum of numbers and number names; the part after the bar is the decimals, 0 to 10"
 msgstr ""
 
-#: ui/form_texts.slint:230
+#: ui/form_texts.slint:233
 msgid "{} is already in the list."
 msgstr ""
 
@@ -7380,7 +7384,7 @@ msgstr ""
 msgid "{} is already used by another Snipdeck shortcut. Choose another in Settings."
 msgstr ""
 
-#: ui/form_texts.slint:195
+#: ui/form_texts.slint:198
 msgid "{} is already used for “{}”."
 msgstr ""
 
@@ -7498,11 +7502,11 @@ msgid_plural "{} older backups were deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/form_texts.slint:216
+#: ui/form_texts.slint:219
 msgid "{} on its own is used by every program. Add Ctrl, Alt or Win."
 msgstr ""
 
-#: ui/form_texts.slint:219
+#: ui/form_texts.slint:222
 msgid "{} opens menus and moves windows in other programs. Choose another."
 msgstr ""
 

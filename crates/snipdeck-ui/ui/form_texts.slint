@@ -126,6 +126,9 @@ export global FormTexts {
     pure public function template-unreadable(why: string) -> string {
         return @tr("This template can’t be read: {}.", why);
     }
+    pure public function template-unreadable-at(line: int, why: string) -> string {
+        return @tr("This template can’t be read (line {}): {}.", line, why);
+    }
     pure public function source-empty() -> string {
         return @tr("Choose a file, or cancel.");
     }
