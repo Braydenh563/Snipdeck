@@ -380,10 +380,8 @@ impl DetachedDropdown {
                 }
                 .into();
                 let window = parent.window();
-                window.dispatch_event(slint::platform::WindowEvent::KeyPressed {
-                    text: text.clone(),
-                });
-                window.dispatch_event(slint::platform::WindowEvent::KeyReleased { text });
+                // The press moves the focus; the key's own release arrives from the keyboard.
+                window.dispatch_event(slint::platform::WindowEvent::KeyPressed { text });
             });
         });
         // Strong: the host lives as long as the window whose global holds this callback (it owns

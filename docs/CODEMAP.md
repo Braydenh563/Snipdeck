@@ -2231,22 +2231,22 @@ impl DetachedDropdown | crates/snipdeck-app/src/dropdown_window.rs:320
 new | crates/snipdeck-app/src/dropdown_window.rs:323
 bind_on_windows | crates/snipdeck-app/src/dropdown_window.rs:337
 bind | crates/snipdeck-app/src/dropdown_window.rs:357
-open | crates/snipdeck-app/src/dropdown_window.rs:459
-parent_observer | crates/snipdeck-app/src/dropdown_window.rs:556
-on_tab | crates/snipdeck-app/src/dropdown_window.rs:580
-stop_watching | crates/snipdeck-app/src/dropdown_window.rs:584
-close_token | crates/snipdeck-app/src/dropdown_window.rs:591
-dismiss | crates/snipdeck-app/src/dropdown_window.rs:604
-dismiss_later | crates/snipdeck-app/src/dropdown_window.rs:611
-parent_pressed | crates/snipdeck-app/src/dropdown_window.rs:638
-is_open | crates/snipdeck-app/src/dropdown_window.rs:652
-placed | crates/snipdeck-app/src/dropdown_window.rs:658
-window | crates/snipdeck-app/src/dropdown_window.rs:664
-finish | crates/snipdeck-app/src/dropdown_window.rs:671
-wire | crates/snipdeck-app/src/dropdown_window.rs:687
-client_origin | crates/snipdeck-app/src/dropdown_window.rs:740
-tests | crates/snipdeck-app/src/dropdown_window.rs:752
-answers_set_in_one_turn_reach_the_fields_one_to_a_turn | crates/snipdeck-app/src/dropdown_window.rs:756
+open | crates/snipdeck-app/src/dropdown_window.rs:457
+parent_observer | crates/snipdeck-app/src/dropdown_window.rs:554
+on_tab | crates/snipdeck-app/src/dropdown_window.rs:578
+stop_watching | crates/snipdeck-app/src/dropdown_window.rs:582
+close_token | crates/snipdeck-app/src/dropdown_window.rs:589
+dismiss | crates/snipdeck-app/src/dropdown_window.rs:602
+dismiss_later | crates/snipdeck-app/src/dropdown_window.rs:609
+parent_pressed | crates/snipdeck-app/src/dropdown_window.rs:636
+is_open | crates/snipdeck-app/src/dropdown_window.rs:650
+placed | crates/snipdeck-app/src/dropdown_window.rs:656
+window | crates/snipdeck-app/src/dropdown_window.rs:662
+finish | crates/snipdeck-app/src/dropdown_window.rs:669
+wire | crates/snipdeck-app/src/dropdown_window.rs:685
+client_origin | crates/snipdeck-app/src/dropdown_window.rs:738
+tests | crates/snipdeck-app/src/dropdown_window.rs:750
+answers_set_in_one_turn_reach_the_fields_one_to_a_turn | crates/snipdeck-app/src/dropdown_window.rs:754
 
 ### crates/snipdeck-app/src/duplicate.rs
 
