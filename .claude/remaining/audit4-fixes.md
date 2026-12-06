@@ -1,3 +1,6 @@
 # audit4-fixes
-Done: H2, H1, M1 (quick box seals in one step), M2 (+recent-b 3: keep-ticks, box keeps text when host did not take it).
-Next: M8, M3.., M4.. (M15 skipped: Windows look).
+Done: H2, H1, M1, M2, M8, M3, M6, M14 (fullwidth punctuation/U+3000 only).
+Next: reviewer pass, PR body, hub report.
+Not done (owner call/design): M4 (import undo needs item ids), M5 (secret undo toast), M7 (Reset in Privacy/Programs confirm/Undo), M14 rest (circled digits, Letterlike, small caps), M13 (i18n data), M11, M12, M16-M21.
+Windows-only/skipped: M9, M10, M15.
+Unverified: no local cargo run; CI is the check.
