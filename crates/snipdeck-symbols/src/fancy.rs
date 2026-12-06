@@ -172,32 +172,40 @@ pub fn fancy(text: &str, style: FancyStyle) -> String {
         .collect()
 }
 
-/// Every styled character back to the plain one it was made from (`𝐇` → `H`, `Ａ` → `A`, `①` → `1`).
-fn plain_map() -> &'static std::collections::HashMap<char, char> {
-    static MAP: std::sync::OnceLock<std::collections::HashMap<char, char>> =
+/// Every styled character back to the plain one it was made from (`𝐇` → `H`, `Ａ` → `A`, `①` → `1`), and the
+/// same without the styled forms of the space and of punctuation (fullwidth `，` `！` `（`, U+3000).
+fn plain_maps() -> &'static [std::collections::HashMap<char, char>; 2] {
+    static MAP: std::sync::OnceLock<[std::collections::HashMap<char, char>; 2]> =
         std::sync::OnceLock::new();
     MAP.get_or_init(|| {
-        let mut map = std::collections::HashMap::new();
+        let mut all = std::collections::HashMap::new();
+        let mut letters = std::collections::HashMap::new();
         for style in FancyStyle::ALL {
             let math = math_of(style);
             for c in ' '..='~' {
                 let styled = convert_char(c, style, math.as_ref());
                 if styled != c {
-                    map.insert(styled, c);
+                    all.insert(styled, c);
+                    if c.is_ascii_alphanumeric() {
+                        letters.insert(styled, c);
+                    }
                 }
             }
         }
-        map
+        [all, letters]
     })
+}
+
+fn unstyled(text: &str, map: &std::collections::HashMap<char, char>) -> String {
+    text.chars()
+        .map(|c| map.get(&c).copied().unwrap_or(c))
+        .collect()
 }
 
 /// `text` with every styled letter, digit and fullwidth character mapped back to plain ASCII; all else stays.
 #[must_use]
 pub fn plain(text: &str) -> String {
-    let map = plain_map();
-    text.chars()
-        .map(|c| map.get(&c).copied().unwrap_or(c))
-        .collect()
+    unstyled(text, &plain_maps()[0])
 }
 
 /// `text` with `style` applied to the byte `range` only (`None` clears the style there). The range is first
@@ -218,7 +226,11 @@ pub fn fancy_range(text: &str, range: std::ops::Range<usize>, style: Option<Fanc
     while !text.is_char_boundary(end) {
         end += 1;
     }
-    let part = plain(&text[start..end]);
-    let part = style.map_or(part.clone(), |s| fancy(&part, s));
+    // Clearing the style gives back everything a style made. Applying one converts only letters and
+    // digits: fullwidth punctuation and U+3000 are ordinary Japanese and Chinese text (audit 4, tools 2).
+    let part = match style {
+        None => plain(&text[start..end]),
+        Some(s) => fancy(&unstyled(&text[start..end], &plain_maps()[1]), s),
+    };
     format!("{}{}{}", &text[..start], part, &text[end..])
 }
