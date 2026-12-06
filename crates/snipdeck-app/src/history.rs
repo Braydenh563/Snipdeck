@@ -233,7 +233,10 @@ fn created_again(changes: &[Change]) -> Vec<Change> {
             match m {
                 Made::Item(i) => items.push(Trashable::Item(i.item.id)),
                 Made::List(l) => list_items(l, &mut items),
-                Made::Board { lists, .. } => lists.iter().for_each(|l| list_items(l, &mut items)),
+                Made::Board { lists, .. } => lists.iter().for_each(|l| {
+                    items.push(Trashable::List(l.list.id));
+                    list_items(l, &mut items);
+                }),
             }
         }
     }

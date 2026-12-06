@@ -876,9 +876,9 @@ where
                 {
                     let made = after.made_since(&before);
                     if !made.is_empty() {
-                        // The ids of every item the import added go in the step too, so Undo
-                        // removes only those and not what was put in the new lists since (M4).
-                        let items = after.new_items(&before);
+                        // The ids of every list and item the import added go in the step too, so
+                        // Undo removes only those and not what was put in the new lists since (M4).
+                        let items = after.new_parts(&before);
                         self.record_step(
                             Action::Restore,
                             vec![Change::Create(made), Change::Create(items)],
@@ -1053,14 +1053,22 @@ fn live_things<S: BoardRepo + ListRepo + ItemRepo>(
 }
 
 impl LiveThings {
-    /// Every item here that `before` did not have, wherever it sits.
-    fn new_items(&self, before: &Self) -> Vec<Trashable> {
+    /// Every list and item here that `before` did not have, wherever it sits.
+    fn new_parts(&self, before: &Self) -> Vec<Trashable> {
         let old: HashSet<ItemId> = before.items.iter().map(|(i, _)| *i).collect();
-        self.items
-            .iter()
-            .filter(|(i, _)| !old.contains(i))
-            .map(|(i, _)| Trashable::Item(*i))
-            .collect()
+        let mut parts: Vec<Trashable> = self
+            .lists
+            .keys()
+            .filter(|l| !before.lists.contains_key(l))
+            .map(|l| Trashable::List(*l))
+            .collect();
+        parts.extend(
+            self.items
+                .iter()
+                .filter(|(i, _)| !old.contains(i))
+                .map(|(i, _)| Trashable::Item(*i)),
+        );
+        parts
     }
 
     /// What is here and not in `before`, each at its top level: a new board (its lists and
