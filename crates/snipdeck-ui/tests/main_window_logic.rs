@@ -2153,6 +2153,12 @@ ui_tests! {
         settle();
         assert_eq!(find(&ui, "Trash", AccessibleRole::ListItem).accessible_item_selected(), Some(true));
         assert_eq!(find(&ui, "All items", AccessibleRole::ListItem).accessible_item_selected(), Some(false));
+        // Blind 4 M7: the count is said as words ("0 items"), not a bare number.
+        ui.set_count_trash(0);
+        ui.set_count_pinned(1);
+        settle();
+        assert_eq!(find(&ui, "Trash", AccessibleRole::ListItem).accessible_value().as_deref(), Some("0 items"));
+        assert_eq!(find(&ui, "Pinned", AccessibleRole::ListItem).accessible_value().as_deref(), Some("1 item"));
     }
 
     // MAIN-15: F2 edits and Delete asks to delete the list under the sidebar cursor, no menu needed.

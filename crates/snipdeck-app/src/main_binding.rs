@@ -612,6 +612,15 @@ where
             crate::trace!("callback tags nest_chosen ({i}, {under})");
             core.act(|ctl| ctl.main_nest_tag(index(i), usize::try_from(under).ok()));
         });
+        let core = Rc::clone(self);
+        w.on_toast_undo(move || {
+            core.board_manager_acted.set(true);
+            core.act(|ctl| ctl.toast_action());
+        });
+        let core = Rc::clone(self);
+        w.on_toast_dismissed(move || core.act(|ctl| ctl.toast_dismiss()));
+        let core = Rc::clone(self);
+        w.on_toast_hover_changed(move |on| core.controller.borrow_mut().toast_hover(on));
         let help = Rc::clone(self);
         w.on_help_requested(move || help.act(|ctl| ctl.main_open_help(HelpTopic::Guide)));
         let core = Rc::clone(self);
@@ -677,6 +686,7 @@ where
         };
         let opening = !window.window().is_visible();
         let acted = self.board_manager_acted.take();
+        self.sync_board_manager_toast(&window, screen, opening);
         let changed = opening
             || self
                 .shown
@@ -715,6 +725,42 @@ where
             crate::ownership::opened(crate::ownership::Win::BoardManager);
             fit_when_settled(&window);
             crate::native_window::activate_regular(&window);
+        }
+    }
+
+    /// Mirrors the host's toast into the Manage boards window, as the Help window does.
+    fn sync_board_manager_toast(
+        &self,
+        window: &ui::BoardManager,
+        screen: &MainScreen,
+        opening: bool,
+    ) {
+        let unchanged = !opening
+            && self
+                .shown
+                .borrow()
+                .as_ref()
+                .is_some_and(|p| p.toast == screen.toast);
+        if unchanged {
+            return;
+        }
+        if let Some(toast) = &screen.toast {
+            window.set_toast_kind(match toast.kind {
+                crate::toast::ToastKind::Neutral => ui::ToastKind::Neutral,
+                crate::toast::ToastKind::Success => ui::ToastKind::Success,
+                crate::toast::ToastKind::Danger => ui::ToastKind::Danger,
+            });
+            window.set_toast_phase(match toast.phase {
+                ToastPhase::Enter => ui::ToastPhase::Enter,
+                ToastPhase::Hold => ui::ToastPhase::Hold,
+                ToastPhase::Exit => ui::ToastPhase::Exit,
+            });
+            window.set_toast_undo_label(wording::toast_button_text(window, toast).into());
+            window.set_toast_text(wording::toast_text(window, &toast.message).into());
+        } else {
+            window.set_toast_text(SharedString::new());
+            window.set_toast_undo_label(SharedString::new());
+            window.set_toast_phase(ui::ToastPhase::Exit);
         }
     }
 
@@ -1015,6 +1061,8 @@ where
         let core = Rc::clone(self);
         delete(Box::new(move || {
             crate::trace!("callback editor delete-confirmed");
+            // A board deleted from the manager's own editor: the keyboard goes back to its list.
+            core.board_manager_acted.set(true);
             core.act(Controller::main_editor_delete);
         }));
         let core = Rc::clone(self);

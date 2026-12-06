@@ -49,7 +49,7 @@ export component SidebarItem inherits Rectangle {
     forward-focus: scope;
     accessible-role: list-item;
     accessible-label: root.label;
-    accessible-value: root.count >= 0 ? "\{root.count}" : "";
+    accessible-value: root.count >= 0 ? @tr("{} item" | "{} items" % root.count, root.count) : "";
     accessible-item-selectable: true;
     accessible-item-selected: root.selected;
     accessible-action-default => {

@@ -97,3 +97,21 @@ fn f2_edits_only_when_the_list_has_focus() {
     press(h.component.window(), &key(Key::F2));
     assert_eq!(edits.get(), 1, "F2 on a button edits nothing");
 }
+
+/// Blind 4 H4: the toast of a board deleted elsewhere (the board editor) shows in Manage boards too.
+#[test]
+fn boards_window_shows_the_hosts_toast() {
+    let h = Harness::new(BoardManager::new, 560, 480);
+    let m = &h.component;
+    m.set_boards(ModelRc::new(VecModel::from(vec![BoardEntry::default(); 2])));
+    h.settle();
+    let before = h.render_settled();
+    m.set_toast_text("Deleted board “Work”".into());
+    m.set_toast_undo_label("Undo".into());
+    let after = h.render_settled();
+    let (w, hgt) = (560_u32, 480_u32);
+    let differs = (hgt - 70..hgt - 10)
+        .flat_map(|y| (150..w - 150).map(move |x| (x, y)))
+        .any(|(x, y)| before.pixel(x, y) != after.pixel(x, y));
+    assert!(differs, "no toast was drawn in the Manage boards window");
+}
