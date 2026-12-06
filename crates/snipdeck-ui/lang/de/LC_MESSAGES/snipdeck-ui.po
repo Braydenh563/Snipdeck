@@ -643,6 +643,9 @@ msgstr "Suche löschen"
 msgid "Clear selection"
 msgstr "Auswahl aufheben"
 
+msgid "Clear text"
+msgstr "Text löschen"
+
 msgid "Clear the clipboard after copying a sensitive item"
 msgstr "Zwischenablage nach dem Kopieren eines vertraulichen Textbausteins leeren"
 
@@ -654,9 +657,6 @@ msgstr "Zwischenablage früher leeren"
 
 msgid "Clear the colour filter to group items"
 msgstr "Farbfilter aufheben, um Textbausteine zu gruppieren"
-
-msgid "Clear the search"
-msgstr "Suche leeren"
 
 msgid "Clear the search, then close"
 msgstr "Suche leeren, dann schließen"

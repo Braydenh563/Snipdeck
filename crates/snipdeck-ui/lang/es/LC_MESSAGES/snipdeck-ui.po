@@ -643,6 +643,9 @@ msgstr "Borrar búsqueda"
 msgid "Clear selection"
 msgstr "Borrar selección"
 
+msgid "Clear text"
+msgstr "Borrar texto"
+
 msgid "Clear the clipboard after copying a sensitive item"
 msgstr "Vaciar el portapapeles tras copiar un fragmento sensible"
 
@@ -654,9 +657,6 @@ msgstr "Vaciar el portapapeles antes"
 
 msgid "Clear the colour filter to group items"
 msgstr "Quita el filtro de color para agrupar fragmentos"
-
-msgid "Clear the search"
-msgstr "Borrar la búsqueda"
 
 msgid "Clear the search, then close"
 msgstr "Borra la búsqueda y luego cierra"
