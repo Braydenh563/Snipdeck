@@ -98,16 +98,6 @@ component EditorFooter inherits Rectangle {
         height: 1px;
         background: Theme.border-subtle;
     }
-    del := Button {
-        visible: root.show-delete;
-        x: root.pad-x;
-        y: root.pad-top;
-        width: self.preferred-width;
-        text: root.delete-label;
-        icon: Icons.trash;
-        variant: ButtonVariant.ghost;
-        clicked => { root.delete(); }
-    }
     cancel := Button {
         x: save.x - Space.s2 - self.width;
         y: root.pad-top + root.top-row;
@@ -123,6 +113,18 @@ component EditorFooter inherits Rectangle {
         tooltip: root.save-tooltip;
         variant: ButtonVariant.primary;
         clicked => { root.save(); }
+    }
+    // Declared last, so Tab reaches Cancel and Save first: a destructive button is not the first stop (blind 4, H4).
+    // It sits at the left, so the order of the declarations does not change the picture.
+    del := Button {
+        visible: root.show-delete;
+        x: root.pad-x;
+        y: root.pad-top;
+        width: self.preferred-width;
+        text: root.delete-label;
+        icon: Icons.trash;
+        variant: ButtonVariant.ghost;
+        clicked => { root.delete(); }
     }
 }
 
@@ -1353,6 +1355,8 @@ export component ItemEditor inherits Window {
                                 enabled: root.text-kind;
                                 placeholder: root.kind-index == 2 ? @tr("https://example.com") : "";
                                 single-line: root.kind-index == 2;
+                                // The way out of the Tab trap is also in the field's accessible description (blind 4, M8).
+                                description: (root.kind-index == 1 || root.kind-index == 3) ? @tr("Tab indents. Press Esc, then Tab, to leave the field.") : "";
                                 min-lines: 6;
                                 max-lines: 14;
                                 monospace: (root.kind-index == 1) != root.mono-flip;

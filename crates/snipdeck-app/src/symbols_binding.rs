@@ -63,8 +63,11 @@ impl Glue {
         Catalog::get().prepare(lang);
         {
             let mut s = self.inner.borrow_mut();
-            s.query.clear();
-            s.editor = StylesEditor::default();
+            // Text typed in Styles survives a switch to another tab and back (blind 4, M5).
+            if s.tab != symbols_panel::STYLES_TAB {
+                s.query.clear();
+                s.editor = StylesEditor::default();
+            }
             s.selected = 0;
         }
         self.rebuild(w, recents, lang);

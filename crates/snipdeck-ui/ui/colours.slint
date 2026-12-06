@@ -1271,6 +1271,8 @@ export component ColoursView inherits Rectangle {
                     changed has-focus => {
                         if (self.has-focus) {
                             root.last-stop = 0;
+                            // Typing replaces the old value instead of joining it (blind 4, L9).
+                            self.select-all();
                         } else if (root.input-dirty) {
                             root.input-dirty = false;
                             ColourState.settled();

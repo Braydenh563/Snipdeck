@@ -408,6 +408,27 @@ fn panel_quick_box_buttons_take_enter() {
     }
 }
 
+// Blind 4, M3: Enter on "Make it a template" presses it; it does not save the item.
+#[test]
+fn panel_quick_box_make_it_a_template_takes_enter() {
+    let h = panel();
+    let w = h.component.window();
+    let (saved, s) = counter();
+    h.component.on_quick_add_requested(move |_, _, _, _| s());
+    h.component
+        .on_detect_kind(|t| if t.contains("{field:") { 2 } else { 0 });
+    h.component
+        .set_quick_add_request(h.component.get_quick_add_request() + 1);
+    h.settle();
+    support::type_text(w, "Hi {field:Name}");
+    h.settle();
+    let label = "Make it a template";
+    tab_to(w, 14, |n| n.label == label).unwrap_or_else(|| panic!("{label} is a Tab stop"));
+    press(w, &key(Key::Return));
+    h.settle();
+    assert_eq!(saved.get(), 0, "Enter did not save");
+}
+
 // M2: the list is the Tab stop before the footer's Open Main window, both ways.
 #[test]
 fn panel_tab_reaches_the_list_before_the_footer() {
