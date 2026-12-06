@@ -19,3 +19,9 @@ Owner, 2026-12-06: "Be insanely thorough, the ultimate polish".
 
 ## Blocked
 - none
+
+## Handover (2026-12-06, context ceiling)
+- polish-1: PR open against claude/compassionate-pascal-pod8ux once pushed. Evidence: full snipdeck-ui suite ran (77 of 78 binaries green, then 45 Panel goldens blessed for the third chip and `panel` + `polish_1` green); app test `a_caret_move_in_styles_builds_no_new_rows` green; targeted clippy clean. Not measured: the HC ring on a Main tile (restored to the highlight colour by reading the code); RTL chip order; anything on Windows.
+- polish-2: branch `claude/polish-2` is pushed as a backup only (no PR). It has NEVER been built. Steps: check it out, `git merge claude/polish-1`, build with `CARGO_TARGET_DIR=/tmp/target-main CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0`, then run `cargo test -p snipdeck-ui --test panel_logic`, `-p snipdeck-app --test panel_window`, and the controller `recent` tests. Contents: M6 (`row-pointed` -> `PanelCtl::point_row`), recent 10 (`recent-clicked(id, kind)` -> `recent_click`), bindings 7 (`language::changes()` clears `shown`), right-click moves the Panel cursor, M11 Left/Right on menu groups (`menu.slint` `open-head`; test `left_and_right_fold_and_open_a_menu_group`).
+- Not started: low #12 (fill dialog), an L14 measurement, focus back to the opener when a Panel menu closes by Escape (the Panel calls `focus-typing()` on every close), an HC tile ring test in Main, the wide sweep (each window, empty and error states, dark, HC, 225 %).
+- Harness notes: `render_settled()` panics if nothing redrew (request a redraw first); a second Harness in one test must not advance less mock time than the first; a full snipdeck-ui run needs a 2 h timeout; bless with `UPDATE_GOLDEN=1 cargo test -p snipdeck-ui --test panel`.
