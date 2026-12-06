@@ -300,6 +300,10 @@ fn an_empty_query_finds_nothing() {
 /// (audit 3 M27). Run with `cargo test -p snipdeck-store --test search -- --ignored --nocapture`.
 #[test]
 #[ignore = "timing measurement; prints the numbers"]
+#[allow(
+    clippy::print_stdout,
+    reason = "a measurement that exists to print its numbers"
+)]
 fn measure_one_character_cjk_search() {
     let (mut s, l) = setup();
     let body = "これは日本語の長い文章です。".repeat(40);
