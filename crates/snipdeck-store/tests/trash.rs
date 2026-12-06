@@ -105,12 +105,14 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
                 target: Trashable::List(l.id),
                 label: "Replies".to_owned(),
                 preview: String::new(),
+                kind: None,
                 deleted_at: at(20)
             },
             TrashEntry {
                 target: Trashable::Item(it[0].id),
                 label: "one".to_owned(),
                 preview: "one".to_owned(),
+                kind: Some(ItemKind::Text),
                 deleted_at: at(10)
             }
         ]
@@ -128,6 +130,7 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
             target: Trashable::Item(it[0].id),
             label: "one".to_owned(),
             preview: "one".to_owned(),
+            kind: Some(ItemKind::Text),
             deleted_at: at(10)
         }]
     );

@@ -1513,7 +1513,7 @@ impl MainModel {
                     };
                     Row {
                         key,
-                        kind: ItemKind::Text,
+                        kind: entry.kind.unwrap_or(ItemKind::Text),
                         sensitive: false,
                         title: entry.label.clone(),
                         preview,
@@ -2253,6 +2253,25 @@ mod tests {
         assert!(matches!(code_row.key, Key::List(_)));
         // The sidebar no longer offers the trashed list.
         assert_eq!(model.side_lists().len(), 2);
+    }
+
+    #[test]
+    fn a_trashed_code_item_keeps_its_kind_in_the_trash() {
+        // Blind-4 L8: the Trash read every item as Text.
+        let (mut store, mut model) = loaded();
+        let code = store
+            .all_items()
+            .expect("items")
+            .into_iter()
+            .find(|i| i.title == "Retry helper")
+            .expect("item");
+        store.trash(Trashable::Item(code.id), now()).expect("trash");
+        model.reload(&store).expect("reload");
+        model.open(Section::Trash);
+        let row = &model.rows()[0];
+        assert_eq!(row.title, "Retry helper");
+        assert_eq!(row.kind, code.kind);
+        assert_ne!(row.kind, ItemKind::Text);
     }
 
     #[test]
