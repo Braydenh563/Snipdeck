@@ -57,14 +57,17 @@ struct Inner {
 }
 
 impl Glue {
-    /// The tab was opened: a clean query, the first cell selected.
+    /// The tab was opened: a clean query (the Styles text is kept), the first cell selected.
     pub fn opened(&self, w: &ui::PanelWindow, recents: &[SymbolId], lang: Lang) {
         // The folded names of the UI language are built now, not on the first key (TOOLS-61).
         Catalog::get().prepare(lang);
         {
             let mut s = self.inner.borrow_mut();
-            s.query.clear();
-            s.editor = StylesEditor::default();
+            // Text typed in Styles survives a switch to another tab and back (blind 4, M5).
+            if s.tab != symbols_panel::STYLES_TAB {
+                s.query.clear();
+                s.editor = StylesEditor::default();
+            }
             s.selected = 0;
         }
         self.rebuild(w, recents, lang);

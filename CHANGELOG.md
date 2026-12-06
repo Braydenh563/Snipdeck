@@ -239,6 +239,19 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - Screen readers and keyboard (blind test 2, Welcome): the two picture cards of the Panel step are one radio group like the Yes / No choice on the first step: one Tab stop, the arrow keys move between the cards and choose, and each card says whether it is checked.
 - The "Commands (Ctrl+K)" tooltip no longer covers the Filter and Sort buttons under the toolbar: it slides sideways along the toolbar instead (blind test 2).
 - Screen readers (blind test 2): a Panel or Main row's description now starts with its kind ("Template", "Code") and ends with its tags ("tags: billing, sql"); the row's name is unchanged.
+- **Blind test 4, Panel and Main.** The row you act on becomes the selected one: click a card in a pinned Panel, or edit
+  or use a row, and Delete and the arrow keys then work on that row, not on an older one. After **Undo** of a delete the
+  restored row is the selected one. In the Trash the first Down marks the first row.
+- **Blind test 4, editors and tools.** In an editor **Delete** comes after Cancel and Save in the Tab order. In the Panel's new-item box, Enter on the **Make it a template** button presses it instead of saving the
+  item. **Symbols > Styles** keeps the text you typed when you switch tabs and back. A Code item's way out of the Tab
+  field (Esc, then Tab) is also given to screen readers. In **Colours**, the value field selects its old text when
+  you enter it, so typing replaces it. The Undo and Redo tooltips follow the language you chose.
+- **Settings search** also finds the Language setting by its English name, so typing "language" still shows it after you
+  switch to another language.
+- **The Recent list** scrolls to the row you reach with End and Page Down even if it was not drawn yet. F2 and Delete act
+  on the Recent list only while it has the keyboard, so F2 in the group-name field no longer opens the editor.
+- **Drop-down lists** (Windows): Tab or Shift+Tab with a list open closes it and moves to the next or previous control,
+  like the in-window list does. Esc closes it and the focus stays on the field. Unverified on Windows.
 - The library syncs every commit to disk, so a power cut cannot roll back an edit or a Trash purge.
 - Polish pass 1 (Panel): three pinned items show as three chips when each keeps a readable width ("+1 more" hid one and took its room); the board name stays whole before the "New" button keeps its label; with Windows high contrast on, the keyboard row among marked rows shows its focus ring; moving the caret in the Styles field no longer rebuilds the style rows; the Styles clear button says "Clear text" and the Settings one "Clear search".
 

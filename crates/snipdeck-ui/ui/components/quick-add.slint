@@ -60,6 +60,7 @@ export component QuickAdd inherits Rectangle {
         title-field.text = "";
         root.kind-touched = false;
         root.sensitive = false;
+        root.template-focused = false;
     }
     function more() {
         let kept = root.keep-ticks;
@@ -71,7 +72,8 @@ export component QuickAdd inherits Rectangle {
         }
     }
     property <bool> more-focused: false;
-    property <bool> button-focused: root.more-focused || cancel-button.has-focus;
+    property <bool> template-focused: false;
+    property <bool> button-focused: root.more-focused || root.template-focused || cancel-button.has-focus;
     function submit() {
         if (field.text != "") {
             let kept = root.keep-ticks;
@@ -214,9 +216,12 @@ export component QuickAdd inherits Rectangle {
                     accessible-role: AccessibleRole.text;
                 }
                 Button {
+                    changed has-focus => { root.template-focused = self.has-focus; }
                     text: @tr("Make it a template");
                     variant: ButtonVariant.ghost;
                     clicked => {
+                        // The button leaves with the click, so its focus-lost handler never runs.
+                        root.template-focused = false;
                         root.kind-touched = true;
                         root.chosen-kind = 2;
                     }

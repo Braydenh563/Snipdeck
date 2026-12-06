@@ -697,6 +697,7 @@ where
 
     /// Ctrl+E or a double-click on row `index`: the quick editor on that item.
     pub fn edit_row(&mut self, index: usize) -> Vec<Effect> {
+        self.select_live_row(index);
         self.row_id(index)
             .map(Effect::EditItem)
             .into_iter()

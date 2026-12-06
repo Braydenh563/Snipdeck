@@ -70,9 +70,10 @@ component Notice inherits Rectangle {
     }
 }
 
-// The button row at the bottom of an editor: Delete at the left (when the thing exists), Cancel and Save at the right.
-// When the three do not fit side by side (a narrow window or a large text size), Delete moves to its own row above
-// Cancel and Save, so no label is ever clipped or overlaps another button.
+// The button row at the bottom of an editor: Cancel, Save and then Delete (when the thing exists) at the right, in the
+// order Tab visits them (blind 4, H4: a destructive button is not the first stop, and the focus order matches the
+// picture). When the three do not fit side by side (a narrow window or a large text size), Delete moves to its own
+// row above Cancel and Save, so no label is ever clipped or overlaps another button.
 component EditorFooter inherits Rectangle {
     in property <bool> show-delete: false;
     in property <string> delete-label;
@@ -88,9 +89,9 @@ component EditorFooter inherits Rectangle {
     property <length> pad-bottom: Space.s3;
     property <bool> stacked: root.show-delete
         && del.preferred-width + cancel.preferred-width + save.preferred-width + 3 * Space.s2 + 2 * root.pad-x > root.width;
-    property <length> top-row: root.stacked ? del.height + Space.s2 : 0px;
+    property <length> extra-row: root.stacked ? del.height + Space.s2 : 0px;
 
-    height: root.pad-top + root.top-row + save.height + root.pad-bottom + 1px;
+    height: root.pad-top + root.extra-row + save.height + root.pad-bottom + 1px;
     background: Theme.bg-surface;
 
     Rectangle {
@@ -98,31 +99,32 @@ component EditorFooter inherits Rectangle {
         height: 1px;
         background: Theme.border-subtle;
     }
+    cancel := Button {
+        x: save.x - Space.s2 - self.width;
+        y: root.pad-top + root.extra-row;
+        width: self.preferred-width;
+        text: root.cancel-label;
+        clicked => { root.cancel(); }
+    }
+    save := Button {
+        x: root.show-delete && !root.stacked ? del.x - Space.s2 - self.width : root.width - root.pad-x - self.width;
+        y: root.pad-top + root.extra-row;
+        width: self.preferred-width;
+        text: root.save-label;
+        tooltip: root.save-tooltip;
+        variant: ButtonVariant.primary;
+        clicked => { root.save(); }
+    }
+    // Declared last, so Tab reaches Cancel and Save first: a destructive button is not the first stop (blind 4, H4).
     del := Button {
         visible: root.show-delete;
-        x: root.pad-x;
+        x: root.width - root.pad-x - self.width;
         y: root.pad-top;
         width: self.preferred-width;
         text: root.delete-label;
         icon: Icons.trash;
         variant: ButtonVariant.ghost;
         clicked => { root.delete(); }
-    }
-    cancel := Button {
-        x: save.x - Space.s2 - self.width;
-        y: root.pad-top + root.top-row;
-        width: self.preferred-width;
-        text: root.cancel-label;
-        clicked => { root.cancel(); }
-    }
-    save := Button {
-        x: root.width - root.pad-x - self.width;
-        y: root.pad-top + root.top-row;
-        width: self.preferred-width;
-        text: root.save-label;
-        tooltip: root.save-tooltip;
-        variant: ButtonVariant.primary;
-        clicked => { root.save(); }
     }
 }
 
@@ -1353,6 +1355,8 @@ export component ItemEditor inherits Window {
                                 enabled: root.text-kind;
                                 placeholder: root.kind-index == 2 ? @tr("https://example.com") : "";
                                 single-line: root.kind-index == 2;
+                                // The way out of the Tab trap is also in the field's accessible description (blind 4, M8).
+                                description: (root.kind-index == 1 || root.kind-index == 3) ? @tr("Tab indents. Press Esc, then Tab, to leave the field.") : "";
                                 min-lines: 6;
                                 max-lines: 14;
                                 monospace: (root.kind-index == 1) != root.mono-flip;
