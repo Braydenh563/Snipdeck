@@ -1280,9 +1280,6 @@ msgstr "Duplicar o trecho"
 msgid "Duplicated"
 msgstr "Duplicado"
 
-msgid "Each style shows below; click one to paste it."
-msgstr "Cada estilo aparece abaixo; um clique cola."
-
 msgid "Edit"
 msgstr "Editar"
 
@@ -2876,6 +2873,9 @@ msgstr "Parte {} de {}"
 msgid "Paste"
 msgstr "Colar"
 
+msgid "Paste all"
+msgstr "Colar tudo"
+
 msgid "Paste as plain text"
 msgstr "Colar como texto simples"
 
@@ -3109,6 +3109,9 @@ msgstr "Espaços reservados"
 
 msgid "Placeholders are {}. To write a literal brace, double it: {} or {}"
 msgstr "Os marcadores ficam entre {}. Para escrever uma chave literal, dobre-a: {} ou {}"
+
+msgid "Plain"
+msgstr "Normal"
 
 msgid "Plain text"
 msgstr "Texto simples"
@@ -3652,6 +3655,9 @@ msgstr "Selecionar trechos"
 
 msgid "Select or unselect the row"
 msgstr "Selecionar ou desmarcar a linha"
+
+msgid "Select part of it, then click a style to rewrite that part."
+msgstr "Selecione uma parte e clique em um estilo para reescrevê-la."
 
 msgid "Select several items"
 msgstr "Selecionar vários trechos"

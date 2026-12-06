@@ -1280,9 +1280,6 @@ msgstr "Dupliquer l’extrait"
 msgid "Duplicated"
 msgstr "Dupliqué"
 
-msgid "Each style shows below; click one to paste it."
-msgstr "Chaque style s’affiche ci-dessous ; un clic le colle."
-
 msgid "Edit"
 msgstr "Modifier"
 
@@ -2876,6 +2873,9 @@ msgstr "Partie {} sur {}"
 msgid "Paste"
 msgstr "Coller"
 
+msgid "Paste all"
+msgstr "Tout coller"
+
 msgid "Paste as plain text"
 msgstr "Coller en texte brut"
 
@@ -3109,6 +3109,9 @@ msgstr "Espaces réservés"
 
 msgid "Placeholders are {}. To write a literal brace, double it: {} or {}"
 msgstr "Les espaces réservés s'écrivent entre {}. Pour écrire une accolade littérale, doublez-la : {} ou {}"
+
+msgid "Plain"
+msgstr "Normal"
 
 msgid "Plain text"
 msgstr "Texte brut"
@@ -3652,6 +3655,9 @@ msgstr "Sélectionner des extraits"
 
 msgid "Select or unselect the row"
 msgstr "Sélectionner ou désélectionner la ligne"
+
+msgid "Select part of it, then click a style to rewrite that part."
+msgstr "Sélectionnez une partie, puis cliquez sur un style pour la réécrire."
 
 msgid "Select several items"
 msgstr "Sélectionner plusieurs extraits"

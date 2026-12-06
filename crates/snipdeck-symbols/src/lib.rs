@@ -30,7 +30,7 @@ pub use catalog::{
     catalog_init_count,
 };
 pub use data::DataError;
-pub use fancy::{FancyStyle, fancy};
+pub use fancy::{FancyStyle, fancy, fancy_range, plain};
 pub use fold::fold;
 pub use recents::{RECENTS_MAX, RecentEntry, Recents};
 pub use search::{Hit, Rank, search};

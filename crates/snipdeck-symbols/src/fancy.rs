@@ -171,3 +171,54 @@ pub fn fancy(text: &str, style: FancyStyle) -> String {
         .map(|c| convert_char(c, style, math.as_ref()))
         .collect()
 }
+
+/// Every styled character back to the plain one it was made from (`𝐇` → `H`, `Ａ` → `A`, `①` → `1`).
+fn plain_map() -> &'static std::collections::HashMap<char, char> {
+    static MAP: std::sync::OnceLock<std::collections::HashMap<char, char>> =
+        std::sync::OnceLock::new();
+    MAP.get_or_init(|| {
+        let mut map = std::collections::HashMap::new();
+        for style in FancyStyle::ALL {
+            let math = math_of(style);
+            for c in ' '..='~' {
+                let styled = convert_char(c, style, math.as_ref());
+                if styled != c {
+                    map.insert(styled, c);
+                }
+            }
+        }
+        map
+    })
+}
+
+/// `text` with every styled letter, digit and fullwidth character mapped back to plain ASCII; all else stays.
+#[must_use]
+pub fn plain(text: &str) -> String {
+    let map = plain_map();
+    text.chars()
+        .map(|c| map.get(&c).copied().unwrap_or(c))
+        .collect()
+}
+
+/// `text` with `style` applied to the byte `range` only (`None` clears the style there). The range is first
+/// mapped back to plain, so re-styling converts instead of stacking. An empty range means all of the text,
+/// and a range that cuts a character moves out to its edges.
+#[must_use]
+pub fn fancy_range(text: &str, range: std::ops::Range<usize>, style: Option<FancyStyle>) -> String {
+    let (mut start, mut end) = (
+        range.start.min(range.end).min(text.len()),
+        range.end.max(range.start).min(text.len()),
+    );
+    if start == end {
+        (start, end) = (0, text.len());
+    }
+    while !text.is_char_boundary(start) {
+        start -= 1;
+    }
+    while !text.is_char_boundary(end) {
+        end += 1;
+    }
+    let part = plain(&text[start..end]);
+    let part = style.map_or(part.clone(), |s| fancy(&part, s));
+    format!("{}{}{}", &text[..start], part, &text[end..])
+}
