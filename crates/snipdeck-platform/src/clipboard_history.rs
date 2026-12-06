@@ -50,6 +50,7 @@ pub enum HistoryRead {
 #[cfg(windows)]
 pub fn read_current_session() -> Result<HistoryRead, Error> {
     run_bounded(
+        &HISTORY_BUSY,
         HISTORY_TIMEOUT,
         crate::windows::clipboard_history::read_current_session,
     )
@@ -62,20 +63,36 @@ pub fn read_current_session() -> Result<HistoryRead, Error> {
 #[cfg(any(windows, test))]
 const HISTORY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(2);
 
+/// Set while a history read is running on its helper thread.
+#[cfg(windows)]
+static HISTORY_BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 /// Runs `f` on a helper thread and waits at most `limit` for its result. `None` means it did not
-/// finish in time; the thread is left to finish on its own and its result is dropped.
+/// finish in time (the thread is left to finish on its own and its result is dropped) or that
+/// an earlier call is still stuck: `busy` allows one helper at a time, so a wedged service
+/// costs one thread, not one per try.
 #[cfg(any(windows, test))]
 fn run_bounded<T: Send + 'static>(
+    busy: &'static std::sync::atomic::AtomicBool,
     limit: std::time::Duration,
     f: impl FnOnce() -> T + Send + 'static,
 ) -> Option<T> {
+    use std::sync::atomic::Ordering;
+    if busy.swap(true, Ordering::SeqCst) {
+        return None;
+    }
     let (tx, rx) = std::sync::mpsc::channel();
-    std::thread::Builder::new()
+    let spawned = std::thread::Builder::new()
         .name("clipboard-history".into())
         .spawn(move || {
-            let _ = tx.send(f());
-        })
-        .ok()?;
+            let result = f();
+            busy.store(false, Ordering::SeqCst);
+            let _ = tx.send(result);
+        });
+    if spawned.is_err() {
+        busy.store(false, Ordering::SeqCst);
+        return None;
+    }
     rx.recv_timeout(limit).ok()
 }
 
@@ -199,16 +216,51 @@ mod tests {
 
     #[test]
     fn a_stuck_read_gives_up_instead_of_hanging() {
+        use std::sync::atomic::AtomicBool;
         use std::time::Duration;
+        static BUSY: AtomicBool = AtomicBool::new(false);
         let started = std::time::Instant::now();
-        let stuck = run_bounded(Duration::from_millis(50), || {
-            std::thread::sleep(Duration::from_secs(5));
+        let stuck = run_bounded(&BUSY, Duration::from_millis(50), || {
+            std::thread::sleep(Duration::from_millis(600));
             1
         });
         assert_eq!(stuck, None);
-        assert!(started.elapsed() < Duration::from_secs(2));
-        assert_eq!(run_bounded(Duration::from_secs(2), || 7), Some(7));
+        assert!(started.elapsed() < Duration::from_millis(500));
+        // Once the stuck read ends, the next one runs.
+        let until = std::time::Instant::now() + Duration::from_secs(10);
+        while BUSY.load(std::sync::atomic::Ordering::SeqCst) && std::time::Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(run_bounded(&BUSY, Duration::from_secs(2), || 7), Some(7));
         assert_eq!(HISTORY_TIMEOUT, Duration::from_secs(2));
+    }
+
+    #[test]
+    fn a_stuck_read_is_not_piled_on() {
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+        use std::sync::{Arc, mpsc};
+        use std::time::Duration;
+        static BUSY: AtomicBool = AtomicBool::new(false);
+        let (release, held) = mpsc::channel::<()>();
+        let first = run_bounded(&BUSY, Duration::from_millis(50), move || {
+            let _ = held.recv();
+            1
+        });
+        assert_eq!(first, None);
+        let spawned = Arc::new(AtomicUsize::new(0));
+        let again = Arc::clone(&spawned);
+        let second = run_bounded(&BUSY, Duration::from_millis(50), move || {
+            again.fetch_add(1, Ordering::SeqCst);
+            2
+        });
+        assert_eq!(second, None, "a read while one is stuck fails at once");
+        assert_eq!(spawned.load(Ordering::SeqCst), 0, "and starts no thread");
+        release.send(()).unwrap();
+        let until = std::time::Instant::now() + Duration::from_secs(10);
+        while BUSY.load(Ordering::SeqCst) && std::time::Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(run_bounded(&BUSY, Duration::from_secs(2), || 3), Some(3));
     }
 
     #[cfg(not(windows))]

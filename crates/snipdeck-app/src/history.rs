@@ -216,6 +216,34 @@ impl Made {
     }
 }
 
+/// The [`Change::Create`] steps that stand for `Recreate` changes once they are redone: what was
+/// made, then every item in it.
+fn created_again(changes: &[Change]) -> Vec<Change> {
+    let mut tops = Vec::new();
+    let mut items = Vec::new();
+    let list_items = |l: &MadeList, items: &mut Vec<Trashable>| {
+        items.extend(l.items.iter().map(|i| Trashable::Item(i.item.id)));
+    };
+    for change in changes {
+        let Change::Recreate(made) = change else {
+            continue;
+        };
+        for m in made {
+            tops.push(m.target());
+            match m {
+                Made::Item(i) => items.push(Trashable::Item(i.item.id)),
+                Made::List(l) => list_items(l, &mut items),
+                Made::Board { lists, .. } => lists.iter().for_each(|l| list_items(l, &mut items)),
+            }
+        }
+    }
+    let mut out = vec![Change::Create(tops)];
+    if !items.is_empty() {
+        out.push(Change::Create(items));
+    }
+    out
+}
+
 /// One reversible change to the library.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Change {
@@ -821,7 +849,18 @@ impl History {
 
     /// The step on top of the redo stack was redone: Undo can take it back again.
     pub fn redone(&mut self) {
-        if let Some(step) = self.redo.pop() {
+        if let Some(mut step) = self.redo.pop() {
+            // An import is a creation again, naming its items, so a second Undo still leaves
+            // what the person added to its lists afterwards (audit 4 M4).
+            if step.action == Action::Restore
+                && !step.changes.is_empty()
+                && step
+                    .changes
+                    .iter()
+                    .all(|c| matches!(c, Change::Recreate(_)))
+            {
+                step.changes = created_again(&step.changes);
+            }
             self.undo.push_back(step);
             while self.undo.len() > HISTORY_LIMIT {
                 self.undo.pop_front();
@@ -878,6 +917,52 @@ mod tests {
         h.redone();
         assert_eq!(h.next_undo(), Some(Action::Delete));
         assert_eq!(h.next_redo(), None);
+    }
+
+    #[test]
+    fn a_redone_import_is_a_creation_naming_its_items_again() {
+        use snipdeck_core::{BoardId, Item, ItemKind, List, Name, Placement, Timestamp};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let list = List::new(BoardId::generate(), Name::new("L").unwrap(), now);
+        let item = Item::new(list.id, "a".to_owned(), ItemKind::Text, now);
+        let made = MadeList {
+            list: list.clone(),
+            at: Placement::Last,
+            items: vec![MadeItem {
+                item: item.clone(),
+                formats: snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(
+                    snipdeck_core::Content::Inline(
+                        snipdeck_core::Inline::new(b"x".to_vec()).unwrap(),
+                    ),
+                )])
+                .unwrap(),
+                blobs: Vec::new(),
+                trigger: None,
+                at: Placement::Last,
+                group: None,
+            }],
+        };
+        let mut h = History::new();
+        h.record(
+            Action::Restore,
+            vec![
+                Change::Create(vec![Trashable::List(list.id)]),
+                Change::Create(vec![Trashable::Item(item.id)]),
+            ],
+        );
+        let id = h.peek_undo(None).unwrap().id;
+        h.undone(id, Some(vec![Made::List(Box::new(made))]));
+        assert!(!h.peek_redo().unwrap().is_creation());
+        h.redone();
+        let step = h.peek_undo(None).unwrap();
+        assert!(step.is_creation(), "a second Undo treats it as an import");
+        assert_eq!(
+            step.changes,
+            [
+                Change::Create(vec![Trashable::List(list.id)]),
+                Change::Create(vec![Trashable::Item(item.id)]),
+            ]
+        );
     }
 
     #[test]

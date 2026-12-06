@@ -756,6 +756,24 @@ fn undo_targets<S: Library>(store: &S, step: &Step) -> Vec<Trashable> {
     targets
 }
 
+/// How many items `targets` hold (a list or board counts the items in it, not itself).
+fn item_count<S: Library>(store: &S, targets: &[Trashable]) -> usize {
+    let in_list = |list: ListId| store.items(list).map_or(0, |items| items.len());
+    targets
+        .iter()
+        .map(|t| match *t {
+            Trashable::Item(_) => 1,
+            Trashable::List(id) => in_list(id),
+            Trashable::Board(id) => store
+                .lists(id)
+                .unwrap_or_default()
+                .iter()
+                .map(|l| in_list(l.id))
+                .sum(),
+        })
+        .sum()
+}
+
 /// The changes that undo `step`: its own inverse, or for a creation the removal of `targets`.
 fn undo_changes_for(step: &Step, targets: &[Trashable]) -> Vec<Change> {
     if step.is_creation() {
@@ -851,5 +869,16 @@ mod tests {
             [Trashable::Item(imported.id)],
             "the person's item keeps the list; only the imported item goes"
         );
+        assert_eq!(
+            item_count(&store, &[Trashable::List(list.id)]),
+            2,
+            "a list counts its items"
+        );
+        assert_eq!(
+            item_count(&store, &[Trashable::Board(board.id)]),
+            2,
+            "a board counts the items of its lists"
+        );
+        assert_eq!(item_count(&store, &[Trashable::Item(mine.id)]), 1);
     }
 }
