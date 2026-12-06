@@ -341,8 +341,8 @@ fn tab_closes_the_list_and_moves_on_from_the_field() {
             activated(&window);
             press(window.window(), &key(tab));
             assert!(!dropdown.is_open(), "Tab closes the list");
-            assert_eq!(answer(&parent).0, token);
-            assert_eq!(answer(&parent).1, -1, "nothing chosen");
+            assert_eq!(answer(&parent).1, token);
+            assert_eq!(answer(&parent).2, -1, "nothing chosen");
             tick(300);
         }
         assert_eq!(*moved.borrow(), [false, true], "Tab on, Shift+Tab back");
