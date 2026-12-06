@@ -70,7 +70,7 @@ export component BoardManager inherits Window {
     // Gives the keyboard back to the rows: a change replaces the rows, and the button that was clicked is gone with them.
     public function focus-list() { scope.focus(); }
 
-    property <length> row-h: max(Space.hit * SystemLook.text-scale + Space.s3, Type.line-base * 2 + Space.s3);
+    out property <length> row-h: max(Space.hit * SystemLook.text-scale + Space.s3, Type.line-base * 2 + Space.s3);
     // The row the keyboard is on.
     in-out property <int> cursor: 0;
 
@@ -95,6 +95,19 @@ export component BoardManager inherits Window {
 
     // The rows shrank (a delete): the cursor stays on a row.
     changed boards => { root.cursor = max(0, min(root.cursor, root.boards.length - 1)); }
+
+    // Where the rows are scrolled to and how tall the window onto them is (read by the tests).
+    out property <length> scroll-y: board-list.content-y;
+    out property <length> view-h: board-list.height;
+    // The keyboard cursor stays in view after any move (audit 4 M11).
+    changed cursor => {
+        let top = root.cursor * root.row-h;
+        if (top + board-list.content-y < 0px) {
+            board-list.content-y = -top;
+        } else if (top + root.row-h + board-list.content-y > board-list.height) {
+            board-list.content-y = min(0px, board-list.height - top - root.row-h);
+        }
+    }
 
     init => {
         Palette.dark = root.dark;
@@ -144,15 +157,21 @@ export component BoardManager inherits Window {
                 }
                 return accept;
             }
-            if (event.text == Key.F2 && root.cursor < root.boards.length) {
+            if (event.text == Key.Home || event.text == Key.End || event.text == Key.PageUp || event.text == Key.PageDown) {
+                let page = max(1, floor(board-list.height / root.row-h) - 1);
+                let to = event.text == Key.Home ? 0 : event.text == Key.End ? root.boards.length - 1 : event.text == Key.PageUp ? root.cursor - page : root.cursor + page;
+                root.cursor = max(0, min(root.boards.length - 1, to));
+                return accept;
+            }
+            if (event.text == Key.F2 && scope.has-focus && root.cursor < root.boards.length) {
                 root.edit-requested(root.cursor);
                 return accept;
             }
-            if (event.text == Key.Return && root.cursor < root.boards.length) {
+            if (event.text == Key.Return && scope.has-focus && root.cursor < root.boards.length) {
                 root.open-requested(root.cursor);
                 return accept;
             }
-            if (event.text == Key.Delete && root.cursor < root.boards.length) {
+            if (event.text == Key.Delete && scope.has-focus && root.cursor < root.boards.length) {
                 root.ask-delete(root.cursor);
                 return accept;
             }
