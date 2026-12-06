@@ -227,13 +227,13 @@ a_rows_tags_reach_the_window_as_one_comma_joined_string | crates/snipdeck-app/sr
 a_sensitive_row_is_masked_and_never_carries_a_preview_kind | crates/snipdeck-app/src/binding.rs:2967
 a_row_tip_carries_the_title_then_the_full_text | crates/snipdeck-app/src/binding.rs:2977
 a_row_tip_keeps_the_indent_of_the_first_line_of_code | crates/snipdeck-app/src/binding.rs:3002
-a_row_tip_never_carries_a_sensitive_text_or_its_title_and_is_cut_when_long | crates/snipdeck-app/src/binding.rs:3016
-a_group_header_carries_its_colour_and_every_row_its_nesting_depth | crates/snipdeck-app/src/binding.rs:3030
-a_sensitive_row_never_carries_a_preview_mark_or_a_tag_hit | crates/snipdeck-app/src/binding.rs:3057
-kinds_map_one_to_one | crates/snipdeck-app/src/binding.rs:3085
-a_mixed_view_row_carries_its_list_name_and_colour | crates/snipdeck-app/src/binding.rs:3102
-indexes_never_wrap | crates/snipdeck-app/src/binding.rs:3122
-models_keep_their_order | crates/snipdeck-app/src/binding.rs:3129
+a_row_tip_never_carries_a_sensitive_text_or_its_title_and_is_cut_when_long | crates/snipdeck-app/src/binding.rs:3019
+a_group_header_carries_its_colour_and_every_row_its_nesting_depth | crates/snipdeck-app/src/binding.rs:3033
+a_sensitive_row_never_carries_a_preview_mark_or_a_tag_hit | crates/snipdeck-app/src/binding.rs:3060
+kinds_map_one_to_one | crates/snipdeck-app/src/binding.rs:3088
+a_mixed_view_row_carries_its_list_name_and_colour | crates/snipdeck-app/src/binding.rs:3105
+indexes_never_wrap | crates/snipdeck-app/src/binding.rs:3125
+models_keep_their_order | crates/snipdeck-app/src/binding.rs:3132
 
 ### crates/snipdeck-app/src/binding/colours.rs
 
