@@ -56,7 +56,7 @@ jobs:
 
   # The test run is sharded: cargo test runs one test binary after another (about 24 of the ~32
   # minutes), nextest runs tests in parallel across binaries and splits them over the shards.
-  # Every test runs in exactly one shard; doc-tests (which nextest does not run) go in shard 1.
+  # Every test runs in exactly one shard; doc-tests (which nextest does not run, ~5 min) go in shard 2, the lightest.
   linux-test-shard:
     name: Linux (test shard ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
@@ -82,7 +82,7 @@ jobs:
           tool: nextest
       - run: cargo nextest run --workspace --locked --no-fail-fast --partition count:${{ matrix.shard }}/3
       - run: cargo test --workspace --doc --locked
-        if: matrix.shard == 1
+        if: matrix.shard == 2
       # A moved golden writes the actual image here; keep it so it can be viewed and blessed.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
