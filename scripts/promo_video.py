@@ -40,7 +40,7 @@ INK = {"light": (28, 33, 43), "dark": (240, 243, 248)}
 
 # (caption, seconds, [(golden name, theme)]): seconds are split evenly over the stills.
 BEATS = [
-    ("Everything you retype, one click away.", 5, [("main-empty-all", "light"), ("main", "light")]),
+    ("Everything you retype, one click away.", 5, [("main", "light"), ("main-tile", "light")]),
     ("Copy it once. Snipdeck keeps it.", 9, [("panel-recent-rows", "light"), ("main", "light")]),
     ("Open the Panel anywhere, pick, and it pastes.", 9, [("panel", "light"), ("panel-suggest", "light")]),
     ("Templates ask for the blanks, then fill them in.", 8, [("item-editor-template", "light"), ("fill", "light")]),
@@ -55,8 +55,12 @@ CROP_TOP = {"symbols-emoji-420": 128, "symbols-characters-320": 128}
 END_CARD = ("Snipdeck", "Your snippets, on a sticky note.", 4)
 
 
+FONTS = ROOT / "crates" / "snipdeck-ui" / "fonts"
+
+
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
-    names = ["Inter-Bold.ttf", "Inter.ttf"] if bold else ["Inter.ttf"]
+    """The app's own IBM Plex Sans, so the captions match the UI; system fonts only if the files are gone."""
+    names = [str(FONTS / ("IBMPlexSans-SemiBold.ttf" if bold else "IBMPlexSans-Regular.ttf"))]
     names += ["DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", "NotoSans-Regular.ttf"]
     for n in names:
         try:

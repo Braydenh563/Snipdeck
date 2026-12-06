@@ -1,4 +1,4 @@
-# Snipdeck promo storyboard (about 54 s, 1920x1080, 30 fps, no audio)
+# Snipdeck promo storyboard (about 58 s, 1920x1080, 30 fps, no audio)
 
 Regenerate: `scripts/promo_video.py` (see its docstring). Each beat lists the renders it uses (golden names from
 `crates/snipdeck-ui/tests/golden`, rendered at 2x) and one caption line. Edit `BEATS` in the script to match.
@@ -8,7 +8,7 @@ name, logo or UI appears; all pictures are Snipdeck's own renders.
 
 | # | Beat | Time | Renders | Caption |
 |---|------|------|---------|---------|
-| 0 | Hook | 0-5 s | `main-empty-all`, `main` | Everything you retype, one click away. |
+| 0 | Hook | 0-5 s | `main`, `main-tile` | Everything you retype, one click away. |
 | 1 | Save from clipboard | 5-14 s | `panel-recent-rows`, `main` | Copy it once. Snipdeck keeps it. |
 | 2 | Panel paste | 14-23 s | `panel`, `panel-suggest` | Open the Panel anywhere, pick, and it pastes. |
 | 3 | Templates | 23-31 s | `item-editor-template`, `fill` | Templates ask for the blanks, then fill them in. |

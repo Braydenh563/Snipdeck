@@ -8,9 +8,15 @@ After a rerun: check by eye (1x crops) the changed images; update README caption
 ## Done
 - All README/Store shots regenerated from current goldens. Only the item editor shots changed (polish-1: Text tools / More options). Fixed: Settings cut now lands in a row gap (was clipping the Accent colour row); editor-tools blank middle squeezed (was 540 px empty); README item-editor caption (Image/File only on a new item; sensitive switch is under More options).
 - Promo: beat 1 used a "Deleted 2 items" toast under the caption "Copy it once": now `panel-recent-rows`. Beat 4 used the snippet Picker, not symbols: now `symbols-*` renders, cropped below a blank Panel header (CROP_TOP).
+- Promo captions now use the app's IBM Plex Sans; beat 0 opens on the populated Main (not the empty state). README captions for hero, tile and Settings reworded to match the pictures.
 - Video 58 s, mp4 ~10 MB, gif ~4.4 MB, both gitignored (docs/promo/.gitignore); no GIF is tracked, so none is committed.
 ## Next
 - After polish-2: rerun the command above, view the changed images, adjust.
 - Fixture gap (not fixed, would touch ~10 goldens): crates/snipdeck-ui/tests/symbols.rs builds the Panel without a board name, so the Symbols goldens show a blank board title. When the fixture sets one, drop CROP_TOP in promo_video.py and its note in docs/promo/script.md.
+## Review findings left as fixture issues (not fixed here; they touch goldens and polish-2 may change them)
+- Sample data: Panel tab "Email replies" lists code, link, password and PDF items; picker labels (Personal · Logins, Work · Links) disagree with Main; sidebar "All items 42" vs footer "8 items", Recent 0.
+- Fill golden: template is `invoice {Number} ... {Date}` but the form asks Name/Company/Tone/Due date/Notes; the preview drops the number and signs "Snipdeck".
+- editor-tools golden: a code item sits in List "Email replies". Item editor header is an empty bar with only Preview.
+- Natural scroll clips (Panel row 6, template placeholder list, emoji grid) were judged acceptable.
 ## Blocked
 - none
