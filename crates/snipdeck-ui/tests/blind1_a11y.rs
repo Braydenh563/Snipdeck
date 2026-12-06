@@ -428,8 +428,17 @@ fn panel_quick_box_make_it_a_template_takes_enter() {
         press(w, &key(Key::LeftArrow));
     }
     h.settle();
+    // The offer sits above the kind row: Shift+Tab reaches it.
     let label = "Make it a template";
-    tab_to(w, 14, |n| n.label == label).unwrap_or_else(|| panic!("{label} is a Tab stop"));
+    let mut found = false;
+    for _ in 0..4 {
+        press(w, &key(Key::Backtab));
+        if focused(w).is_some_and(|n| n.label == label) {
+            found = true;
+            break;
+        }
+    }
+    assert!(found, "{label} is a Tab stop");
     press(w, &key(Key::Return));
     h.settle();
     assert_eq!(saved.get(), 0, "Enter did not save");
