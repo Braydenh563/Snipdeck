@@ -630,6 +630,12 @@ where
         } else {
             undo_changes_for(&step, &targets)
         };
+        // Counted before the trash: a trashed list or board no longer answers for its items.
+        let trashed_items = if to_trash {
+            item_count(&self.store, &live)
+        } else {
+            0
+        };
         let done = self.store.atomically(|b| {
             for change in &changes {
                 apply(b, change, now)?;
@@ -639,7 +645,9 @@ where
         match done {
             Ok(()) => {
                 let message = if to_trash {
-                    ToastMessage::ItemsTrashed { count: live.len() }
+                    ToastMessage::ItemsTrashed {
+                        count: trashed_items,
+                    }
                 } else {
                     restored_count(&step).map_or(
                         ToastMessage::Undone {
@@ -712,10 +720,27 @@ fn undo_targets<S: Library>(store: &S, step: &Step) -> Vec<Trashable> {
             _ => None,
         })
         .collect();
+    // The lists the import made (named by the step): an empty one the person made in an
+    // imported board is not among them.
+    let made_lists: std::collections::HashSet<ListId> = all
+        .iter()
+        .filter_map(|t| match t {
+            Trashable::List(id) => Some(*id),
+            _ => None,
+        })
+        .collect();
+    let boards: std::collections::HashSet<_> = all
+        .iter()
+        .filter_map(|t| match t {
+            Trashable::Board(id) => Some(*id),
+            _ => None,
+        })
+        .collect();
     let all_imported = |list: ListId| {
-        store
-            .items(list)
-            .is_ok_and(|items| items.iter().all(|i| imported.contains(&i.id)))
+        made_lists.contains(&list)
+            && store
+                .items(list)
+                .is_ok_and(|items| items.iter().all(|i| imported.contains(&i.id)))
     };
     let mut targets = Vec::new();
     let mut covered = std::collections::HashSet::new();
@@ -740,7 +765,11 @@ fn undo_targets<S: Library>(store: &S, step: &Step) -> Vec<Trashable> {
                     }
                 }
             }
-            Trashable::List(id) if all_imported(id) => {
+            // A list of an imported board was handled with its board.
+            Trashable::List(id)
+                if all_imported(id)
+                    && !store.list(id).is_ok_and(|l| boards.contains(&l.board_id)) =>
+            {
                 targets.push(Trashable::List(id));
                 cover(id, &mut covered);
             }
@@ -754,6 +783,24 @@ fn undo_targets<S: Library>(store: &S, step: &Step) -> Vec<Trashable> {
             .map(|id| Trashable::Item(*id)),
     );
     targets
+}
+
+/// How many items `targets` hold (a list or board counts the items in it, not itself).
+fn item_count<S: Library>(store: &S, targets: &[Trashable]) -> usize {
+    let in_list = |list: ListId| store.items(list).map_or(0, |items| items.len());
+    targets
+        .iter()
+        .map(|t| match *t {
+            Trashable::Item(_) => 1,
+            Trashable::List(id) => in_list(id),
+            Trashable::Board(id) => store
+                .lists(id)
+                .unwrap_or_default()
+                .iter()
+                .map(|l| in_list(l.id))
+                .sum(),
+        })
+        .sum()
 }
 
 /// The changes that undo `step`: its own inverse, or for a creation the removal of `targets`.
@@ -850,6 +897,58 @@ mod tests {
             undo_targets(&store, &step),
             [Trashable::Item(imported.id)],
             "the person's item keeps the list; only the imported item goes"
+        );
+        assert_eq!(
+            item_count(&store, &[Trashable::List(list.id)]),
+            2,
+            "a list counts its items"
+        );
+        assert_eq!(
+            item_count(&store, &[Trashable::Board(board.id)]),
+            2,
+            "a board counts the items of its lists"
+        );
+        assert_eq!(item_count(&store, &[Trashable::Item(mine.id)]), 1);
+    }
+
+    /// An empty list the person made in an imported board is not the import's: the board stays
+    /// and only the imported list goes (audit 4 M4).
+    #[test]
+    fn an_empty_list_the_person_made_keeps_the_imported_board() {
+        use snipdeck_core::{Board, Item, ItemKind, List, Name, Placement, Timestamp};
+        use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let name = |s: &str| Name::new(s).unwrap();
+        let mut store = Store::open_in_memory().unwrap();
+        let board = Board::new(name("B"), now);
+        store.insert_board(&board, Placement::Last).unwrap();
+        let list = List::new(board.id, name("L"), now);
+        store.insert_list(&list, Placement::Last).unwrap();
+        let item = Item::new(list.id, "imported".to_owned(), ItemKind::Text, now);
+        let content =
+            snipdeck_core::Content::Inline(snipdeck_core::Inline::new(b"x".to_vec()).unwrap());
+        let formats =
+            snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(content)]).unwrap();
+        store.insert_item(&item, &formats, Placement::Last).unwrap();
+        let step = Step {
+            id: 1,
+            action: Action::Restore,
+            changes: vec![
+                Change::Create(vec![Trashable::Board(board.id)]),
+                Change::Create(vec![Trashable::List(list.id), Trashable::Item(item.id)]),
+            ],
+        };
+        assert_eq!(
+            undo_targets(&store, &step),
+            [Trashable::Board(board.id)],
+            "all of it is the import's: the board goes whole"
+        );
+        let mine = List::new(board.id, name("Mine"), now);
+        store.insert_list(&mine, Placement::Last).unwrap();
+        assert_eq!(
+            undo_targets(&store, &step),
+            [Trashable::List(list.id)],
+            "the person's empty list keeps the board"
         );
     }
 }
