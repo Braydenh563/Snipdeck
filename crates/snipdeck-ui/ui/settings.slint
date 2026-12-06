@@ -721,18 +721,9 @@ export component SettingsPage inherits Window {
                         placeholder: @tr("Jump to a section");
                         options: [@tr("Shortcuts"), @tr("Appearance"), @tr("Panel layout"), @tr("Opening the Panel"), @tr("Privacy"), @tr("Programs"), @tr("Typing"), @tr("Backups and your data"), @tr("Support")];
                         current: -1;
-                        // A pick hands the keyboard back to this field; that must not scroll the page back up to it, undoing
-                        // the jump (`just-jumped` is spent by that one focus gain or by the next focus loss).
-                        property <bool> just-jumped: false;
-                        chosen(i) => { self.just-jumped = true; SettingsFilter.jump-target = i; SettingsFilter.jump-seq += 1; }
+                        chosen(i) => { SettingsFilter.jump-target = i; SettingsFilter.jump-seq += 1; }
                         changed has-focus => {
-                            if (!self.has-focus) {
-                                self.just-jumped = false;
-                            } else if (self.just-jumped) {
-                                self.just-jumped = false;
-                            } else {
-                                root.reveal-field(self.absolute-position.y, self.height);
-                            }
+                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                         }
                     }
                     if SettingsFilter.query != "" && !SettingsFilter.matches(root.keys-all, SettingsFilter.query): Text {
