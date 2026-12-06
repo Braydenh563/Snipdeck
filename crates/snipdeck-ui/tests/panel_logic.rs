@@ -2292,7 +2292,7 @@ ui_tests! {
         assert!(board.size().width >= 20.0, "the board keeps about three characters beside the list: {}", board.size().width);
         ui.set_current_tab(1);
         settle();
-        assert!(!missing(&ui, "Board: Work, list: Addresses", AccessibleRole::Button), "the picker follows the current list");
+        assert!(!missing(&ui, "Board: Work, list: Auto-replies", AccessibleRole::Button), "the picker follows the current list");
         ui.set_lists_in_menu(false);
         settle();
         assert!(!missing(&ui, "Lists", AccessibleRole::TabList), "back to tabs");

@@ -723,7 +723,7 @@ ui_tests! {
         take(&log);
         press_key(&ui, Key::Menu);
         assert!(ui.get_menu_open());
-        for label in ["Use", "Copy", "Edit…", "Duplicate", "Pin", "Move to list…", "Tags…", "Move to Trash"] {
+        for label in ["Use", "Copy", "Edit…", "Duplicate", "Unpin", "Move to list…", "Tags…", "Move to Trash"] {
             let _ = find(&ui, label, AccessibleRole::ListItem);
         }
         find(&ui, "Duplicate", AccessibleRole::ListItem).invoke_accessible_default_action();
