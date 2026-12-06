@@ -4180,6 +4180,56 @@ ui_tests! {
         assert_eq!(ui.get_selected_index(), 2);
     }
 
+    /// Blind test 3, M11: Right opens the group the highlight is on; Left folds the open group from its head or from
+    /// a row inside it and puts the highlight back on the head. Neither key does anything on a plain row.
+    fn left_and_right_fold_and_open_a_menu_group() {
+        let (ui, log) = start();
+        let entry = |text: &str| snipdeck_ui::MenuEntry { text: text.into(), ..Default::default() };
+        let menu = |open: bool| {
+            vec![
+                entry("Plain"),
+                snipdeck_ui::MenuEntry { expandable: true, expanded: open, ..entry("More") },
+                snipdeck_ui::MenuEntry { hidden: !open, ..entry("Inner one") },
+                snipdeck_ui::MenuEntry { hidden: !open, ..entry("Inner two") },
+                snipdeck_ui::MenuEntry { separator: true, ..Default::default() },
+                entry("Last"),
+            ]
+        };
+        ui.set_app_menu_entries(ModelRc::new(VecModel::from(menu(false))));
+        ui.set_app_menu_open(true);
+        settle();
+        press(ui.window(), &key(Key::DownArrow));
+        press(ui.window(), &key(Key::RightArrow));
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), Vec::<String>::new(), "a plain row: Left and Right do nothing");
+        press(ui.window(), &key(Key::DownArrow));
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), Vec::<String>::new(), "a folded head: Left does nothing");
+        press(ui.window(), &key(Key::RightArrow));
+        assert_eq!(take(&log), ["app:1"], "Right opens the folded group");
+
+        // The host opens it; Right on the open head does nothing, Left folds it.
+        ui.set_app_menu_entries(ModelRc::new(VecModel::from(menu(true))));
+        settle();
+        press(ui.window(), &key(Key::RightArrow));
+        assert_eq!(take(&log), Vec::<String>::new(), "an open head: Right does nothing");
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), ["app:1"], "Left folds the open group from its head");
+
+        // From a row inside the group, Left asks for the head; Enter then acts on the head, so the highlight is there.
+        press(ui.window(), &key(Key::DownArrow));
+        press(ui.window(), &key(Key::DownArrow));
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), ["app:1"], "Left inside the group folds it");
+        press(ui.window(), &key(Key::Return));
+        assert_eq!(take(&log), ["app:1"], "the highlight went back to the head");
+
+        // Below the line the walk up stops: "Last" is in no group.
+        press(ui.window(), &key(Key::End));
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), Vec::<String>::new(), "a row after the line is in no group");
+    }
+
     /// audit-4 recent 10: a click on a Recent row goes to the host with its kind, so the click settings apply.
     fn a_click_on_a_recent_row_is_routed_like_an_item_row() {
         let (ui, log) = start();
