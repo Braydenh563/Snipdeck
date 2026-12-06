@@ -65,3 +65,32 @@ fn a_view_with_nothing_changed_builds_no_rows() {
     }
     assert_eq!(w.ctl.model.rows_built(), built, "redraws reuse the rows");
 }
+
+/// Audit 4 M19/M20/M25: what one Main sync costs on a big library. Wall time is the only way to see rows and keys
+/// built more than once per sync, so the bound is far above the expected cost (it only catches a regression of an
+/// order of magnitude); the measured figure is in the failure message.
+#[test]
+fn a_main_sync_of_a_big_library_stays_fast() {
+    let mut w = world();
+    let list = w.links_list;
+    for n in 0..5_000 {
+        add(
+            &mut w.ctl.store,
+            list,
+            ItemKind::Text,
+            &format!("item {n}"),
+            &format!("body of item {n} with some words to search"),
+        );
+    }
+    w.ctl.main_open(crate::main_window::Section::All);
+    let _ = w.ctl.main_screen();
+    let started = std::time::Instant::now();
+    for _ in 0..10 {
+        let _ = w.ctl.main_screen();
+    }
+    let per_sync = started.elapsed() / 10;
+    assert!(
+        per_sync < std::time::Duration::from_millis(250),
+        "one Main sync of 5,000 items takes {per_sync:?}"
+    );
+}
