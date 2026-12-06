@@ -18,7 +18,7 @@ Tier: `max` (set `pro` on the Pro plan). Fast checks: `cargo fmt --all --check`,
   Every agent call names its model.
 - Fable is opt-in only: nothing starts it unless the user names it for a
   task, and only for that task.
-- `max`: up to three agents at once, one Opus. `pro`: one agent, no Opus.
+- `max`: up to four agents at once, one Opus. `pro`: one agent, no Opus.
 - One retry per new hypothesis; the same call three times is a stop.
 - Risky or UI changes get an independent check: `reviewer`, `ux-auditor`,
   `blind-tester`. The builder does not grade its own work.
