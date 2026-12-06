@@ -10686,13 +10686,13 @@ rekeying_keeps_tags_that_now_clash_and_parks_no_duplicate | crates/snipdeck-stor
 ENTRIES | crates/snipdeck-store/src/trash.rs:29
 trash | crates/snipdeck-store/src/trash.rs:42
 trashed | crates/snipdeck-store/src/trash.rs:74
-purge | crates/snipdeck-store/src/trash.rs:108
-purge_entry | crates/snipdeck-store/src/trash.rs:149
-is_stored | crates/snipdeck-store/src/trash.rs:204
-keep_list_items | crates/snipdeck-store/src/trash.rs:213
-list_kept_items | crates/snipdeck-store/src/trash.rs:239
-restore_reporting | crates/snipdeck-store/src/trash.rs:254
-list_and_board | crates/snipdeck-store/src/trash.rs:311
+purge | crates/snipdeck-store/src/trash.rs:109
+purge_entry | crates/snipdeck-store/src/trash.rs:150
+is_stored | crates/snipdeck-store/src/trash.rs:205
+keep_list_items | crates/snipdeck-store/src/trash.rs:214
+list_kept_items | crates/snipdeck-store/src/trash.rs:240
+restore_reporting | crates/snipdeck-store/src/trash.rs:255
+list_and_board | crates/snipdeck-store/src/trash.rs:312
 
 ### crates/snipdeck-store/src/triggers.rs
 
@@ -11850,7 +11850,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/tests/skipped_triggers.rs` | 1 |
 | `crates/snipdeck-store/tests/tag_merge.rs` | 3 |
 | `crates/snipdeck-store/tests/tags.rs` | 15 |
-| `crates/snipdeck-store/tests/trash.rs` | 27 |
+| `crates/snipdeck-store/tests/trash.rs` | 28 |
 | `crates/snipdeck-store/tests/triggers.rs` | 11 |
 | `crates/snipdeck-symbols/src/blank.rs` (inline) | 3 |
 | `crates/snipdeck-symbols/tests/art.rs` | 5 |

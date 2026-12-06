@@ -638,6 +638,9 @@ fn an_unknown_item_kind_does_not_fail_the_trash_read() {
         s.trash(Trashable::Item(odd.id), at(2)).unwrap();
     }
     let raw = rusqlite::Connection::open(dir.path().join("snipdeck.db")).unwrap();
+    // The schema's CHECK keeps this build from writing one; a newer build's file could hold it.
+    raw.pragma_update(None, "ignore_check_constraints", true)
+        .unwrap();
     raw.execute("UPDATE items SET kind = 'hologram' WHERE title = 'odd'", [])
         .unwrap();
     drop(raw);
