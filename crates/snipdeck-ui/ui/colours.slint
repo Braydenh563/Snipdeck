@@ -1163,8 +1163,11 @@ export component ColoursView inherits Rectangle {
             ColourState.settled();
         }
     }
+    // The input line was started by a typed key: its text is the key, so the focus that follows must not select it.
+    property <bool> typing-start: false;
     // A printable key with no field focused starts the input line.
     changed type-now => {
+        root.typing-start = true;
         input.focus();
         ColourState.input-text = ColourState.typed;
         input.set-cursor(ColourState.typed.character-count);
@@ -1271,6 +1274,12 @@ export component ColoursView inherits Rectangle {
                     changed has-focus => {
                         if (self.has-focus) {
                             root.last-stop = 0;
+                            // Typing replaces the old value instead of joining it (blind 4, L9).
+                            if (root.typing-start) {
+                                root.typing-start = false;
+                            } else {
+                                self.select-all();
+                            }
                         } else if (root.input-dirty) {
                             root.input-dirty = false;
                             ColourState.settled();

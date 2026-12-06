@@ -1163,7 +1163,10 @@ export component MainWindow inherits Window {
 
     function move-cursor(delta: int, extend: bool) {
         if (root.rows.length > 0) {
-            let next = min(max(root.cur + delta, 0), root.rows.length - 1);
+            // With nothing marked (the Trash opens so), the first arrow marks the row the cursor is on instead of
+            // stepping past it (blind 4, L7).
+            let first = root.in-trash && root.selected-count == 0 && !extend && delta > 0 && delta <= (root.tile ? root.cols : 1);
+            let next = first ? root.cur : min(max(root.cur + delta, 0), root.rows.length - 1);
             root.cursor = next;
             root.select-requested(next, extend ? SelectMode.extend : SelectMode.replace);
         }

@@ -124,3 +124,42 @@ fn the_plain_activation_still_uses_in_every_mode() {
         assert_eq!(used(&w), 1, "{click:?}");
     }
 }
+
+#[test]
+fn a_click_selects_the_row_in_the_model_so_delete_hits_it() {
+    let mut w = world();
+    w.ctl.model.select_row(0);
+    w.ctl.click_row(1, ClickKind::Click);
+    assert_eq!(w.ctl.model.selected_position(), Some(1));
+    set(&mut w, PanelClick::Double);
+    w.ctl.model.select_row(0);
+    w.ctl.click_row(1, ClickKind::Click);
+    assert_eq!(
+        w.ctl.model.selected_position(),
+        Some(1),
+        "select-only click"
+    );
+}
+
+#[test]
+fn hover_edit_selects_the_row_it_edits() {
+    let mut w = world();
+    w.ctl.model.select_row(0);
+    w.ctl.edit_row(1);
+    assert_eq!(w.ctl.model.selected_position(), Some(1));
+}
+
+#[test]
+fn undo_of_a_delete_puts_the_selection_on_the_restored_row() {
+    let mut w = world();
+    let first = w.ctl.model.rows()[0].id;
+    w.ctl.model.select_row(0);
+    w.ctl.delete_row(0);
+    w.ctl.model.select_row(1);
+    w.ctl.undo();
+    assert_eq!(
+        w.ctl.model.selected(),
+        Some(first),
+        "the restored item is the selected one"
+    );
+}
