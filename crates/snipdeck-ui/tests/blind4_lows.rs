@@ -188,6 +188,7 @@ fn l11_the_jump_stays_where_it_went() {
     let w = h.component.window();
     press(w, &key(Key::Tab));
     h.settle();
+    eprintln!("DBG before {}", ElementHandle::find_by_accessible_label(&h.component, "Jump to a section").next().unwrap().absolute_position().y);
     // "Support" is the last of nine sections.
     for k in std::iter::repeat_n(Key::DownArrow, 9).chain([Key::Return]) {
         press(w, &key(k));
