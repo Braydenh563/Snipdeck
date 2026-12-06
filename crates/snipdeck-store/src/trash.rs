@@ -94,8 +94,9 @@ pub(crate) fn trashed(conn: &Connection) -> Result<Vec<TrashEntry>> {
             target,
             label,
             preview,
+            // A kind this build does not know (a newer version's item) reads as unknown; it must not fail the list.
             kind: if kind == 2 {
-                Some(item_kind.parse()?)
+                item_kind.parse().ok()
             } else {
                 None
             },

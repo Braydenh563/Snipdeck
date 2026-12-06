@@ -622,3 +622,31 @@ fn the_only_live_board_cannot_be_trashed() {
         Err(Error::LastBoard)
     ));
 }
+
+/// A kind string this build does not know (a newer version's item) must not fail the whole Trash read.
+#[test]
+fn an_unknown_item_kind_does_not_fail_the_trash_read() {
+    let dir = tempfile::tempdir().unwrap();
+    let (kept, odd);
+    {
+        let mut s = Store::open(dir.path()).unwrap();
+        let b = board(&mut s, "Work");
+        let l = list(&mut s, b.id, "Replies");
+        kept = item(&mut s, l.id, "known", "a");
+        odd = item(&mut s, l.id, "odd", "b");
+        s.trash(Trashable::Item(kept.id), at(1)).unwrap();
+        s.trash(Trashable::Item(odd.id), at(2)).unwrap();
+    }
+    let raw = rusqlite::Connection::open(dir.path().join("snipdeck.db")).unwrap();
+    raw.execute("UPDATE items SET kind = 'hologram' WHERE title = 'odd'", [])
+        .unwrap();
+    drop(raw);
+    let s = Store::open(dir.path()).unwrap();
+    let entries = s.trashed().unwrap();
+    assert_eq!(entries.len(), 2, "both rows are listed");
+    let odd_entry = entries
+        .iter()
+        .find(|e| e.target == Trashable::Item(odd.id))
+        .unwrap();
+    assert_eq!(odd_entry.kind, None, "an unknown kind reads as unknown");
+}

@@ -20,3 +20,5 @@
 - L12: reveal margin widened to Space.s6 to match the fade. Unmeasured, no test.
 - L15 red on base (assertion hc true), green with the fix.
 - CI: bless golden diffs from artifacts if they fail (Symbols fades, Settings Theme disabled, Panel bottom padding).
+- Review follow-ups (round 2): L11 jump scroll-back fixed in settings.slint (`just-jumped`), test l11_the_jump_stays_where_it_went (red: field y 0, expected off-screen). Unknown Trash kind now reads as None (test an_unknown_item_kind_does_not_fail_the_trash_read).
+- For the Fable polish: (a) a multi-line toast (320 px, Undo + Edit) is taller than the fixed 56 px*scale reserve in panel.slint `toast-reserve`; measure the Toast height instead. (b) Trash rows of kind Image have no thumb/stamp (main_window.rs trash rows): not cheap, needs the thumb cache for trashed items. (c) Reserve toggles with selection while a toast shows (cosmetic).
