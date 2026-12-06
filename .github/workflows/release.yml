@@ -152,6 +152,21 @@ jobs:
           fi
           DELIM="notes_$(date +%s%N)"
           { echo "notes<<$DELIM"; echo "$NOTES"; echo "$DELIM"; } >> "$GITHUB_OUTPUT"
+      # A run that failed after this job left its draft behind. The action finds a draft by its tag name and keeps the
+      # OLDEST one, so a second run would publish that stale draft (old tag commit, old notes) with the new files.
+      # Only drafts go: a published release for the tag is refused by resolve-version before this job.
+      - name: Remove a draft left by an earlier failed run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve-version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq ".[] | select(.draft == true and .tag_name == \"${TAG}\") | .id" |
+            while read -r id; do
+              echo "Deleting stale draft ${id} for ${TAG}"
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/${id}"
+            done
       - name: Create the release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
