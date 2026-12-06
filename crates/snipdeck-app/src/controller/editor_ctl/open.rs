@@ -129,6 +129,21 @@ where
         }
     }
 
+    /// [`Self::open_new_item_with`], answering whether the editor now holds the text: false when an
+    /// editor was already open (it is raised, the text is not taken) or none could be opened.
+    pub fn open_new_item_with_taken(
+        &mut self,
+        origin: Origin,
+        text: &str,
+        title: &str,
+        kind: Option<ItemKind>,
+        sensitive: bool,
+    ) -> bool {
+        let was_open = self.item_editor.is_some();
+        self.open_new_item_with(origin, text, title, kind, sensitive);
+        !was_open && self.item_editor.is_some()
+    }
+
     /// Ctrl+V with a secret on the clipboard: the editor on a new item in `list` holding `text`,
     /// Sensitive on, and a toast that says why nothing was saved. The editor starts clean (no
     /// draft is read) and leaves any draft of a half-typed new item alone. An editor that is

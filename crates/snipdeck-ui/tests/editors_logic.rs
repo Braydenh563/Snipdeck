@@ -559,6 +559,32 @@ ui_tests! {
         assert!(!missing(&ui, "Find", AccessibleRole::TextInput));
     }
 
+    fn enter_after_a_find_step_goes_to_the_next_match_and_never_edits_the_text() {
+        let (ui, log) = item_editor();
+        ui.set_content("cat cat cat".into());
+        ui.on_match_count(|_, _, _, _, _| 3);
+        {
+            let log = log.clone();
+            let weak = ui.as_weak();
+            ui.on_find_step(move |_, _, _, _, to| {
+                // The host: the first "cat" that starts at or after the end of the selection.
+                let at = [0, 4, 8].into_iter().find(|s| *s >= to).unwrap_or(0);
+                log.borrow_mut().push(format!("step:{at}"));
+                weak.unwrap().invoke_place_selection(at, at + 3);
+            });
+        }
+        ui.invoke_open_find();
+        settle();
+        ui.set_find_text("cat".into());
+        settle();
+        take(&log);
+        for want in ["step:0", "step:4", "step:8"] {
+            press_key(&ui, Key::Return);
+            assert_eq!(take(&log), vec![want.to_owned()], "Enter steps to the next match");
+            assert_eq!(ui.get_content().as_str(), "cat cat cat", "and does not edit the text");
+        }
+    }
+
     fn the_toggles_pass_their_bits_to_the_host_and_say_whether_they_are_on() {
         let (ui, log) = item_editor();
         ui.set_content("Cat cat\ndog CAT".into());

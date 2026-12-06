@@ -327,6 +327,14 @@ export component SymbolsView inherits Rectangle {
                 changed anchor => { if (root.kind == 5) { root.selection-changed(min(self.anchor, self.caret), max(self.anchor, self.caret)); } }
                 changed has-focus => { root.focus-changed(self.has-focus); }
                 changed composing => { root.composing-changed(self.composing); }
+                // While the selection is still the match Find put there, Enter steps on instead of typing over it.
+                key-intercept(event) => {
+                    if (root.kind == 5 && root.find-open && event.text == Key.Return && !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && root.select-from < root.select-to && min(self.anchor, self.caret) == root.select-from && max(self.anchor, self.caret) == root.select-to) {
+                        root.find-step(root.find-text, root.find-flags, !event.modifiers.shift);
+                        return true;
+                    }
+                    return false;
+                }
             }
         }
 

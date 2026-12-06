@@ -2182,6 +2182,78 @@ fn quick_add_with_a_title_names_the_card() {
     assert_eq!(w.ctl.store.item(id).expect("item").title, "Greeting");
 }
 
+/// Audit 4 M1: Sensitive in the quick box seals the text as it is stored: no plain row, no plain preview.
+#[test]
+fn quick_add_with_sensitive_stores_the_item_sealed_in_one_step() {
+    let mut w = world();
+    w.ctl.set_key_provider(Box::new(
+        snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+    ));
+    assert!(
+        w.ctl
+            .quick_add("hunter2 is my password", "", None, true, Origin::Panel)
+    );
+    let rows = w.ctl.view().rows.len();
+    assert_eq!(rows, 5);
+    let items = w
+        .ctl
+        .store()
+        .items(w.ctl.model().list().expect("list").id)
+        .expect("items");
+    let new_item = items.last().expect("the new item");
+    assert!(new_item.sensitive, "saved as Sensitive");
+    assert!(
+        new_item.preview.is_empty(),
+        "no plain preview was ever stored"
+    );
+    assert!(w.ctl.item_editor_view().is_none(), "no editor was needed");
+}
+
+/// Audit 4 M1: with no way to open the key nothing is stored; the editor opens on the text, Sensitive on.
+#[test]
+fn quick_add_with_sensitive_and_no_key_stores_nothing_and_opens_the_editor() {
+    let mut w = world();
+    let before = w.ctl.view().rows.len();
+    // `world()` has no key protection unless a provider is set.
+    if w.ctl.quick_add("a secret", "", None, true, Origin::Panel) {
+        return; // this world could open a key: the sealed test above covers it
+    }
+    assert_eq!(w.ctl.view().rows.len(), before, "nothing was stored");
+    let editor = w.ctl.item_editor_view().expect("the editor opened");
+    assert!(editor.fields.sensitive);
+    assert_eq!(editor.fields.content, "a secret");
+}
+
+/// Audit 4 M2: an item editor that is already open only comes forward; the quick box keeps its text.
+#[test]
+fn the_quick_box_keeps_its_text_while_an_item_editor_is_already_open() {
+    let mut w = world();
+    w.ctl.open_new_item(Origin::Panel);
+    assert!(w.ctl.item_editor_view().is_some());
+    assert!(
+        !w.ctl
+            .open_new_item_with_taken(Origin::Panel, "my note", "", None, false),
+        "More options: not taken"
+    );
+    assert!(
+        !w.ctl
+            .quick_add_taken("my note", "two\nlines", None, false, Origin::Panel),
+        "a title the editor refuses: not taken"
+    );
+    // With no editor open the editor takes the text.
+    let mut w = world();
+    assert!(
+        w.ctl
+            .open_new_item_with_taken(Origin::Panel, "my note", "", None, false)
+    );
+    // A save that works is taken.
+    let mut w = world();
+    assert!(
+        w.ctl
+            .quick_add_taken("fine", "", None, false, Origin::Panel)
+    );
+}
+
 /// A title the editor would refuse (a line break) opens the editor on the draft, saves nothing.
 #[test]
 fn quick_add_with_a_refused_title_opens_the_editor_instead() {

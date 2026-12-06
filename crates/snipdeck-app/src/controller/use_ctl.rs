@@ -545,6 +545,22 @@ where
         self.save_text(Some(text));
     }
 
+    /// [`Self::quick_add`], answering whether the box may let go of its text: the item was added,
+    /// or the editor opened on the text. Not when the save failed or an editor was already open
+    /// (it only came to the front: the text is still in the box).
+    pub fn quick_add_taken(
+        &mut self,
+        text: &str,
+        title: &str,
+        kind: Option<snipdeck_core::ItemKind>,
+        sensitive: bool,
+        origin: crate::item_editor::Origin,
+    ) -> bool {
+        let editor_was_open = self.item_editor.is_some();
+        let added = self.quick_add(text, title, kind, sensitive, origin);
+        added || text.trim().is_empty() || (!editor_was_open && self.item_editor.is_some())
+    }
+
     /// The quick-add box's Create (Enter): saves `text` at the end of the list the Panel shows (or
     /// of the Main window's open list when `main`), named `title` (empty: from its first line), as
     /// `kind` (`None` picks it from the text), and turns Sensitive on when asked. A title the
@@ -580,6 +596,14 @@ where
                 return false;
             }
         };
+        // A Sensitive item is sealed as it is stored, never saved plain first. When the library key
+        // cannot be opened (a master password is set and the library is locked, or the machine has
+        // no key protection) nothing is stored: the editor opens on the text with Sensitive on and
+        // says why.
+        if sensitive && self.ensure_key(true).is_err() {
+            self.open_new_item_with(origin, text, &title, kind, true);
+            return false;
+        }
         let kind = kind.unwrap_or_else(|| capture::detect_kind(text));
         // A template that cannot be read is not stored: the editor opens on it with the reason (H7).
         if kind == snipdeck_core::ItemKind::Template
@@ -595,6 +619,7 @@ where
             Some(text),
             &title,
             kind,
+            sensitive,
             snipdeck_core::Placement::Last,
             self.clock.now(),
         );
@@ -624,9 +649,6 @@ where
                     },
                     item,
                 );
-                if sensitive {
-                    self.toggle_item_sensitive(item);
-                }
                 true
             }
             Ok(Captured::Empty) => false,

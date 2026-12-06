@@ -1384,26 +1384,46 @@ where
         wire!(on_bulk_colour_requested, |ctl| ctl.bulk_open_colour());
         wire!(on_bulk_delete_requested, |ctl| ctl.bulk_delete());
         wire!(on_bulk_copy_requested, |ctl| ctl.bulk_copy());
-        wire!(
-            on_quick_add_requested,
-            |ctl, text, title, kind, sensitive| ctl.quick_add(
-                text.as_str(),
-                title.as_str(),
-                Some(kind_of_index(kind)),
-                sensitive,
-                crate::item_editor::Origin::Panel
-            )
-        );
+        // The box keeps its text when the host did not take it (a failed save, an editor already open):
+        // `quick-keep-ticks` goes up before the callback returns and the box compares it.
+        {
+            let core = Rc::clone(&core);
+            window.on_quick_add_requested(move |text, title, kind, sensitive| {
+                crate::native_window::note_opener(crate::native_window::Surface::Panel);
+                let taken = core.act(|ctl| {
+                    ctl.quick_add_taken(
+                        text.as_str(),
+                        title.as_str(),
+                        Some(kind_of_index(kind)),
+                        sensitive,
+                        crate::item_editor::Origin::Panel,
+                    )
+                });
+                if !taken && let Some(w) = core.window.upgrade() {
+                    w.set_quick_keep_ticks(w.get_quick_keep_ticks().wrapping_add(1));
+                }
+            });
+        }
         wire!(on_new_text_item_requested, |ctl| ctl
             .open_new_item(crate::item_editor::Origin::Panel));
-        wire!(on_quick_add_full, |ctl, text, title, kind, sensitive| ctl
-            .open_new_item_with(
-                crate::item_editor::Origin::Panel,
-                text.as_str(),
-                title.as_str(),
-                Some(kind_of_index(kind)),
-                sensitive
-            ));
+        {
+            let core = Rc::clone(&core);
+            window.on_quick_add_full(move |text, title, kind, sensitive| {
+                crate::native_window::note_opener(crate::native_window::Surface::Panel);
+                let taken = core.act(|ctl| {
+                    ctl.open_new_item_with_taken(
+                        crate::item_editor::Origin::Panel,
+                        text.as_str(),
+                        title.as_str(),
+                        Some(kind_of_index(kind)),
+                        sensitive,
+                    )
+                });
+                if !taken && let Some(w) = core.window.upgrade() {
+                    w.set_quick_keep_ticks(w.get_quick_keep_ticks().wrapping_add(1));
+                }
+            });
+        }
         window.on_detect_kind(|text| detect_kind_index(text.as_str()));
         window.on_is_multi_line(|text| text.contains('\n'));
         window.on_payload_text(|data| {

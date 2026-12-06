@@ -381,6 +381,17 @@ pub fn newest_readable(folder: &Path, mine: Option<&str>) -> Option<(BackupFile,
         })
 }
 
+/// The newest readable backup of this library; with none, the newest readable one of any library.
+/// A new install has a new library id, so its own backups are none and the kept backup folder's
+/// files are all "another library's": a rebuild must still find them.
+#[must_use]
+pub fn newest_readable_or_other(
+    folder: &Path,
+    mine: Option<&str>,
+) -> Option<(BackupFile, ArchiveSummary)> {
+    newest_readable(folder, mine).or_else(|| newest_readable(folder, None))
+}
+
 /// The backups in `folder`, newest first. A missing folder is an empty list.
 ///
 /// # Errors

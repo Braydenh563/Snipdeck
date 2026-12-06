@@ -579,6 +579,9 @@ pub fn with_program(apps: &[String], typed: &str) -> Result<Vec<String>, Program
     Ok(next)
 }
 
+/// A backup row's `kind` for a file another library wrote (listed so it can be restored).
+const KIND_OTHER_LIBRARY: i32 = 5;
+
 /// A backup row's tag as the page takes it: 0 none, 1 daily, 2 weekly, 3 monthly, 4 manual.
 fn kind_code(kind: Option<backup::Kind>) -> i32 {
     match kind {
@@ -978,7 +981,11 @@ pub fn archive_checks() -> usize {
 
 /// What a scan of the backup folder found (built on a worker).
 struct BackupScan {
+    /// This library's backups, newest first.
     found: Vec<BackupFile>,
+    /// Another library's (a new install has a new id, so a kept folder's files are all "foreign"):
+    /// listed after `found` so they can be restored, but never counted, kept or pruned with it.
+    foreign: Vec<BackupFile>,
     kinds: Vec<Option<backup::Kind>>,
     last: Option<(BackupFile, usize)>,
     checked: Vec<(BackupFile, Option<usize>)>,
@@ -996,13 +1003,13 @@ fn scan_backups(
     keep: usize,
     today: jiff::civil::Date,
 ) -> BackupScan {
-    let found = if listed {
-        // Another library's backups in a shared folder are not this library's to list.
-        let mut all = backup::list_backups(folder).unwrap_or_default();
-        all.retain(|f| !f.is_foreign_to(library));
-        all
+    let (found, foreign) = if listed {
+        // Another library's backups in a shared folder are not this library's: they are set apart
+        // (retention, the last-backup line and the policy rows never see them), but still listed.
+        let all = backup::list_backups(folder).unwrap_or_default();
+        all.into_iter().partition(|f| !f.is_foreign_to(library))
     } else {
-        Vec::new()
+        (Vec::new(), Vec::new())
     };
     // The newest file that opens: its size and item count are the "last backup" line's, and a
     // cut-off newest file never stands for a good one.
@@ -1029,6 +1036,7 @@ fn scan_backups(
     BackupScan {
         kinds: backup::kinds(&found, keep, today),
         found,
+        foreign,
         last,
         checked,
         opened,
@@ -1041,7 +1049,9 @@ struct PageState {
     hotkey_conflicts: [String; 4],
     paste_rule_error: String,
     no_history_error: String,
+    /// This library's backups, then another library's (from `own_backups` on).
     backups: Vec<BackupFile>,
+    own_backups: usize,
     /// Why each of `backups` is kept (same order).
     backup_kinds: Vec<Option<backup::Kind>>,
     /// The newest readable backup and its item count (read from its manifest), when there is one:
@@ -1342,7 +1352,11 @@ where
             .map(|(i, b)| BackupLine {
                 date: backup_label(b.date, b.time),
                 size: human_size(b.bytes),
-                kind: kind_code(state.backup_kinds.get(i).copied().flatten()),
+                kind: if i >= state.own_backups {
+                    KIND_OTHER_LIBRARY
+                } else {
+                    kind_code(state.backup_kinds.get(i).copied().flatten())
+                },
             })
             .collect(),
         // Date, size and count all come from the newest file that opens (recent 8).
@@ -1350,14 +1364,20 @@ where
             .last_backup
             .as_ref()
             .map(|(b, _)| b)
-            .or_else(|| state.backups.first())
+            .or_else(|| state.backups.get(..state.own_backups)?.first())
             .map(|b| b.date.to_string())
             .unwrap_or_default(),
         last_backup_size: state
             .last_backup
             .as_ref()
             .map(|(b, _)| human_size(b.bytes))
-            .or_else(|| state.backups.first().map(|b| human_size(b.bytes)))
+            .or_else(|| {
+                state
+                    .backups
+                    .get(..state.own_backups)?
+                    .first()
+                    .map(|b| human_size(b.bytes))
+            })
             .unwrap_or_default(),
         last_backup_items: state
             .last_backup
@@ -1538,7 +1558,9 @@ where
                 {
                     let mut state = this.state.borrow_mut();
                     state.backup_kinds = scan.kinds;
+                    state.own_backups = scan.found.len();
                     state.backups = scan.found;
+                    state.backups.extend(scan.foreign);
                     state.last_backup = scan.last;
                     state.checked = scan.checked;
                 }
@@ -1709,6 +1731,39 @@ where
             current,
             next,
         )
+    }
+
+    // ---- Reset a section -----------------------------------------------------------------------
+
+    /// "Reset" on a section: stores the defaults and also applies the ones that need the host
+    /// (shortcuts, the taskbar button, the text size).
+    fn section_reset(self: &Rc<Self>, section: i32) {
+        let defaults = Settings::new_install();
+        if section == 0 && !self.controller.borrow().hotkeys_paused() {
+            for index in 0..HotkeyAction::ALL.len() {
+                self.set_conflict(index, String::new());
+            }
+            let problems = self.host.apply_hotkeys(&defaults.hotkeys);
+            for p in &problems {
+                if let Some(index) = HotkeyAction::ALL.iter().position(|a| *a == p.action) {
+                    self.refuse_hotkey(index, HotkeyRefusal::Refused(p.failure), &p.chord);
+                }
+            }
+            self.act(|ctl| {
+                for action in HotkeyAction::ALL {
+                    if !problems.iter().any(|p| p.action == action) {
+                        ctl.clear_hotkey_problem(action);
+                    }
+                }
+            });
+        }
+        if section == 1 {
+            crate::text_scale::configure(defaults.text_size);
+        }
+        if section == 3 {
+            self.host.set_panel_in_taskbar(defaults.panel_in_taskbar);
+        }
+        self.act(|ctl| ctl.update_settings(|s| s.reset_section(section)));
     }
 
     // ---- Text size -----------------------------------------------------------------------------
@@ -2501,8 +2556,7 @@ where
         wire!(on_picker_recents_cleared, |core| {
             core.act(Controller::picker_recents_clear);
         });
-        wire!(on_section_reset_requested, |core, i| core
-            .act(|ctl| ctl.update_settings(|s| s.reset_section(i))));
+        wire!(on_section_reset_requested, |core, i| core.section_reset(i));
         wire!(on_reduce_motion_toggled, |core, on| core
             .act(|ctl| ctl.update_settings(|s| s.reduce_motion = on)));
         wire!(on_panel_width_chosen, |core, width| core
