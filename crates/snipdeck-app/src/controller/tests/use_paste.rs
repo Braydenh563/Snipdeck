@@ -2054,5 +2054,8 @@ fn a_picker_pick_refused_while_a_paste_waits_leaves_the_picker_open() {
     assert_eq!(w.ctl.picker_take_number(1), None);
     assert!(w.ctl.picker().is_some());
     w.ctl.drain_paste();
-    assert!(w.ctl.picker_take(0).is_some(), "after the paste ends the pick goes through");
+    assert!(
+        w.ctl.picker_take(0).is_some(),
+        "after the paste ends the pick goes through"
+    );
 }

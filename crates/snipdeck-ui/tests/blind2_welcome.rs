@@ -81,7 +81,11 @@ fn going_back_from_a_step_returns_the_focus_to_next() {
         assert_eq!(focus_name(&ui), button("Back"));
         ui.set_step(0);
         slint::platform::update_timers_and_animations();
-        assert_eq!(focus_name(&ui), button("Next"), "Back is gone, the focus is not");
+        assert_eq!(
+            focus_name(&ui),
+            button("Next"),
+            "Back is gone, the focus is not"
+        );
     });
 }
 

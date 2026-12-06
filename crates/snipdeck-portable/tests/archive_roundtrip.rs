@@ -436,7 +436,11 @@ fn a_restore_finds_a_list_that_moved_to_another_board() {
     let at = snipdeck_core::Placement::Last;
     lib.move_list(moved.id, to, at).unwrap();
     let count = |s: &snipdeck_store::Store| {
-        s.boards().unwrap().iter().map(|b| s.lists(b.id).unwrap().len()).sum::<usize>()
+        s.boards()
+            .unwrap()
+            .iter()
+            .map(|b| s.lists(b.id).unwrap().len())
+            .sum::<usize>()
     };
     let before = count(&lib);
     let report = import(&mut lib, &bytes, &restore_boards());
