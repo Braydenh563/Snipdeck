@@ -5069,6 +5069,9 @@ msgstr "cor colour ponto tom matiz destaque seção grupo"
 msgid "copy clone twice"
 msgstr "copiar clonar duplicar"
 
+msgid "create tags label add"
+msgstr "criar tags etiqueta adicionar"
+
 msgid "creates “{}”"
 msgstr "cria “{}”"
 
