@@ -98,3 +98,10 @@ index 0; a current row scrolled out of view has no node (reader falls back to th
 attempt (e3255264) failed because rows stayed accessible too (double reading) — this variant removes that. Tree-walking
 tests in `panel_logic`/`main_window_logic` need updating. Not prototyped in this box. Next step: a one-list spike
 with a test asserting the list's only accessible descendant is the current row, then Narrator on Windows.
+
+## Build status (not verified locally)
+This container could not compile `snipdeck-ui`: rustc was SIGKILLed at ~13 GB RSS with `CARGO_BUILD_JOBS=1` (15 GB
+box, nothing else running), twice. Not checked whether the base branch hits the same wall here. The prototype is
+therefore unbuilt and untested locally; CI was dispatched on this branch (`workflow_dispatch` of ci.yml) to
+compile and run `tests/dropdown_window.rs`. Expect small compile fixes (Slint `let` in a `changed` handler, the
+`for<'a> Global` bound in `DetachedDropdown::bind`, `inner_position` on the winit window).
