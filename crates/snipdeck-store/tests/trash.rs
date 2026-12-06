@@ -44,11 +44,11 @@ fn a_trashed_item_disappears_everywhere_and_comes_back_in_place() {
         Err(Error::NotFound { entity: "item", .. })
     ));
     assert!(matches!(s.formats(it[1].id), Err(Error::NotFound { .. })));
-    assert!(s.search("two", 10).unwrap().is_empty());
+    assert_eq!(found(&s, "two").len(), 0);
 
     s.restore(Trashable::Item(it[1].id)).unwrap();
     assert_eq!(titles(&s, l.id), ["one", "two", "three"]);
-    assert_eq!(s.search("two", 10).unwrap(), [it[1].id]);
+    assert_eq!(found(&s, "two"), [it[1].id]);
     assert_healthy(&s);
 }
 
@@ -88,21 +88,34 @@ fn trashed_things_cannot_be_changed_or_used_as_targets() {
     assert!(matches!(s.list(other.id), Err(Error::NotFound { .. })));
 }
 
+/// Blind-1 M18: an item trashed on its own before its list keeps its own Trash entry; the
+/// list's other items are inside the list's entry.
 #[test]
-fn trashing_a_list_hides_its_items_and_is_one_trash_entry() {
+fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
     let (mut s, b, l, it) = tree();
     s.trash(Trashable::Item(it[0].id), at(10)).unwrap(); // trashed earlier, on its own
     s.trash(Trashable::List(l.id), at(20)).unwrap();
-    assert!(s.lists(b.id).unwrap().is_empty());
-    assert!(s.all_items().unwrap().is_empty());
+    assert_eq!(s.lists(b.id).unwrap().len(), 0);
+    assert_eq!(s.all_items().unwrap().len(), 0);
     assert!(matches!(s.item(it[1].id), Err(Error::NotFound { .. })));
     assert_eq!(
         s.trashed().unwrap(),
-        [TrashEntry {
-            target: Trashable::List(l.id),
-            label: "Replies".to_owned(),
-            deleted_at: at(20)
-        }]
+        [
+            TrashEntry {
+                target: Trashable::List(l.id),
+                label: "Replies".to_owned(),
+                preview: String::new(),
+                kind: None,
+                deleted_at: at(20)
+            },
+            TrashEntry {
+                target: Trashable::Item(it[0].id),
+                label: "one".to_owned(),
+                preview: "one".to_owned(),
+                kind: Some(ItemKind::Text),
+                deleted_at: at(10)
+            }
+        ]
     );
 
     s.restore(Trashable::List(l.id)).unwrap();
@@ -116,6 +129,8 @@ fn trashing_a_list_hides_its_items_and_is_one_trash_entry() {
         [TrashEntry {
             target: Trashable::Item(it[0].id),
             label: "one".to_owned(),
+            preview: "one".to_owned(),
+            kind: Some(ItemKind::Text),
             deleted_at: at(10)
         }]
     );
@@ -124,8 +139,9 @@ fn trashing_a_list_hides_its_items_and_is_one_trash_entry() {
 #[test]
 fn trashing_a_board_hides_lists_and_items() {
     let (mut s, b, l, _) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     s.trash(Trashable::Board(b.id), at(5)).unwrap();
-    assert!(s.boards().unwrap().is_empty());
+    assert_eq!(s.boards().unwrap().len(), 1);
     assert!(matches!(
         s.lists(b.id),
         Err(Error::NotFound {
@@ -134,10 +150,10 @@ fn trashing_a_board_hides_lists_and_items() {
         })
     ));
     assert!(matches!(s.list(l.id), Err(Error::NotFound { .. })));
-    assert!(s.all_items().unwrap().is_empty());
+    assert_eq!(s.all_items().unwrap().len(), 0);
     assert_eq!(s.trashed().unwrap().len(), 1);
     s.restore(Trashable::Board(b.id)).unwrap();
-    assert_eq!(board_names(&s), ["Work"]);
+    assert_eq!(board_names(&s), ["Work", "spare"]);
     assert_eq!(titles(&s, l.id).len(), 3);
 }
 
@@ -162,27 +178,53 @@ fn restoring_an_item_whose_list_is_trashed_restores_the_list_too() {
 #[test]
 fn restoring_through_a_trashed_board_restores_the_whole_chain() {
     let (mut s, b, l, it) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     s.trash(Trashable::Board(b.id), at(20)).unwrap();
     s.restore(Trashable::Item(it[2].id)).unwrap();
-    assert_eq!(board_names(&s), ["Work"]);
+    assert_eq!(board_names(&s), ["Work", "spare"]);
     assert_eq!(list_names(&s, b.id), ["Replies"]);
     assert_eq!(titles(&s, l.id).len(), 3);
-    assert!(s.trashed().unwrap().is_empty());
+    assert_eq!(s.trashed().unwrap().len(), 0);
 }
 
 #[test]
 fn restoring_a_list_whose_board_is_trashed_restores_the_board() {
     let (mut s, b, l, _) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     s.trash(Trashable::List(l.id), at(10)).unwrap();
     s.trash(Trashable::Board(b.id), at(20)).unwrap();
     s.restore(Trashable::List(l.id)).unwrap();
-    assert_eq!(board_names(&s), ["Work"]);
+    assert_eq!(board_names(&s), ["Work", "spare"]);
     assert_eq!(list_names(&s, b.id), ["Replies"]);
+}
+
+/// Blind-1 M18 for boards: a list or item trashed before its board stays listed; one trashed
+/// at the same moment as the board (deleted with it) is inside the board's entry.
+#[test]
+fn trashing_a_board_keeps_what_was_trashed_before_it_listed() {
+    let (mut s, b, l, it) = tree();
+    board(&mut s, "spare"); // a library keeps one board
+    let other = list(&mut s, b.id, "Other");
+    s.trash(Trashable::Item(it[0].id), at(10)).unwrap();
+    s.trash(Trashable::List(other.id), at(15)).unwrap();
+    s.trash(Trashable::Item(it[1].id), at(20)).unwrap();
+    s.trash(Trashable::Board(b.id), at(20)).unwrap();
+    let targets: Vec<Trashable> = s.trashed().unwrap().into_iter().map(|e| e.target).collect();
+    assert_eq!(
+        targets,
+        [
+            Trashable::Board(b.id),
+            Trashable::List(other.id),
+            Trashable::Item(it[0].id)
+        ]
+    );
+    let _ = l;
 }
 
 #[test]
 fn a_restored_board_keeps_its_lists_that_were_trashed_on_their_own_in_the_trash() {
     let (mut s, b, l, _) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     let keep = list(&mut s, b.id, "Keep");
     s.trash(Trashable::List(l.id), at(10)).unwrap();
     s.trash(Trashable::Board(b.id), at(20)).unwrap();
@@ -270,9 +312,9 @@ fn purge_deletes_only_what_was_trashed_before_the_cutoff() {
     let left: Vec<_> = s.trashed().unwrap().into_iter().map(|e| e.label).collect();
     assert_eq!(left, ["three", "two"]);
     assert_eq!(s.purge(at(1000)).unwrap(), 2);
-    assert!(s.trashed().unwrap().is_empty());
+    assert_eq!(s.trashed().unwrap().len(), 0);
     assert_eq!(s.purge(at(1000)).unwrap(), 0);
-    assert!(titles(&s, l.id).is_empty());
+    assert_eq!(titles(&s, l.id).len(), 0);
     assert_eq!(list_names(&s, b.id), ["Replies"]);
     assert_healthy(&s);
 }
@@ -280,18 +322,19 @@ fn purge_deletes_only_what_was_trashed_before_the_cutoff() {
 #[test]
 fn purging_a_list_or_board_deletes_everything_inside_and_its_index_entries() {
     let (mut s, b, l, _) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     let extra = list(&mut s, b.id, "Other");
     item(&mut s, extra.id, "survivor", "survivor");
     s.trash(Trashable::List(l.id), at(10)).unwrap();
     assert_eq!(s.purge(at(11)).unwrap(), 1);
     assert_eq!(s.all_items().unwrap().len(), 1);
-    assert!(s.search("one", 10).unwrap().is_empty());
-    assert_eq!(s.search("survivor", 10).unwrap().len(), 1);
+    assert_eq!(found(&s, "one").len(), 0);
+    assert_eq!(found(&s, "survivor").len(), 1);
 
     s.trash(Trashable::Board(b.id), at(20)).unwrap();
     assert_eq!(s.purge(at(21)).unwrap(), 1);
-    assert!(s.boards().unwrap().is_empty());
-    assert!(s.trashed().unwrap().is_empty());
+    assert_eq!(s.boards().unwrap().len(), 1);
+    assert_eq!(s.trashed().unwrap().len(), 0);
     assert_healthy(&s);
 }
 
@@ -302,8 +345,8 @@ fn purge_counts_entries_not_hidden_children() {
     s.trash(Trashable::List(l.id), at(2)).unwrap();
     assert_eq!(
         s.purge(at(100)).unwrap(),
-        1,
-        "the list is the one entry the trash view showed"
+        2,
+        "the list and the item trashed before it are the entries the trash view showed"
     );
     assert_healthy(&s);
 }
@@ -346,6 +389,85 @@ fn purge_deletes_blob_files_that_nothing_else_uses() {
 }
 
 #[test]
+fn purge_entry_deletes_one_trashed_item_and_leaves_the_rest() {
+    let (mut s, _b, l, it) = tree();
+    s.trash(Trashable::Item(it[0].id), at(10)).unwrap();
+    s.trash(Trashable::Item(it[1].id), at(20)).unwrap();
+    s.purge_entry(Trashable::Item(it[0].id)).unwrap();
+    let left: Vec<_> = s.trashed().unwrap().into_iter().map(|e| e.label).collect();
+    assert_eq!(left, ["two"], "the other trash entry stays");
+    assert_eq!(found(&s, "one").len(), 0, "its search row is gone");
+    assert_eq!(titles(&s, l.id), ["three"]);
+    assert!(matches!(
+        s.restore(Trashable::Item(it[0].id)),
+        Err(Error::NotFound { .. })
+    ));
+    assert_healthy(&s);
+}
+
+#[test]
+fn purge_entry_takes_a_trashed_list_or_board_with_everything_inside() {
+    let (mut s, b, l, _) = tree();
+    board(&mut s, "spare"); // a library keeps one board
+    let other = list(&mut s, b.id, "Other");
+    item(&mut s, other.id, "survivor", "survivor");
+    s.trash(Trashable::List(l.id), at(10)).unwrap();
+    s.purge_entry(Trashable::List(l.id)).unwrap();
+    assert_eq!(s.trashed().unwrap().len(), 0);
+    assert_eq!(s.all_items().unwrap().len(), 1);
+    assert_eq!(found(&s, "two").len(), 0);
+
+    s.trash(Trashable::Board(b.id), at(20)).unwrap();
+    s.purge_entry(Trashable::Board(b.id)).unwrap();
+    assert_eq!(s.boards().unwrap().len(), 1);
+    assert_eq!(s.trashed().unwrap().len(), 0);
+    assert_healthy(&s);
+}
+
+#[test]
+fn purge_entry_refuses_what_the_trash_does_not_list() {
+    let (mut s, _b, l, it) = tree();
+    // A live item.
+    assert!(matches!(
+        s.purge_entry(Trashable::Item(it[0].id)),
+        Err(Error::NotFound { .. })
+    ));
+    // An item inside a trashed list is part of the list's entry, not an entry.
+    s.trash(Trashable::List(l.id), at(10)).unwrap();
+    assert!(matches!(
+        s.purge_entry(Trashable::Item(it[1].id)),
+        Err(Error::NotFound { .. })
+    ));
+    assert_eq!(s.trashed().unwrap().len(), 1);
+    s.restore(Trashable::List(l.id)).unwrap();
+    assert_eq!(titles(&s, l.id).len(), 3, "nothing was deleted");
+}
+
+#[test]
+fn purge_entry_deletes_blob_files_that_nothing_else_uses() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = Store::open(dir.path()).unwrap();
+    let b = board(&mut s, "b");
+    let l = list(&mut s, b.id, "l");
+    let own = s.put(vec![2; INLINE_LIMIT + 1]).unwrap();
+    let gone = Item::new(l.id, "gone".to_owned(), ItemKind::Image, at(0));
+    s.insert_item(
+        &gone,
+        &Formats::new(vec![Format::Rtf(own.clone())]).unwrap(),
+        Placement::Last,
+    )
+    .unwrap();
+    s.trash(Trashable::Item(gone.id), at(5)).unwrap();
+    assert!(s.read(&own).is_ok(), "still there for the 30 days");
+    s.purge_entry(Trashable::Item(gone.id)).unwrap();
+    assert!(matches!(
+        s.read(&own),
+        Err(Error::NotFound { entity: "blob", .. })
+    ));
+    assert_healthy(&s);
+}
+
+#[test]
 fn purging_leaves_tags_alone() {
     use snipdeck_core::Tag;
     use snipdeck_store::TagRepo;
@@ -360,59 +482,31 @@ fn purging_leaves_tags_alone() {
     assert_healthy(&s);
 }
 
-/// Review M1: a Free user with 3 boards trashes one, creates another (2 live, so allowed) and
-/// restores the first: that must not give 4 live boards.
+/// There is no board limit: restoring a board with five others live gives six.
 #[test]
-fn restore_cannot_revive_a_board_past_the_callers_limit() {
-    use snipdeck_core::{Entitlements, Feature, Tier};
-    let free = Entitlements::new(Tier::Free);
-    let limit = Some(Entitlements::FREE_BOARD_LIMIT);
+fn restore_can_revive_a_board_past_five_live_boards() {
     let mut s = store();
     let a = board(&mut s, "A");
     let a_list = list(&mut s, a.id, "inbox");
     let a_item = item(&mut s, a_list.id, "note", "note");
-    board(&mut s, "B");
-    board(&mut s, "C");
-    s.trash(Trashable::Board(a.id), at(1)).unwrap();
-    assert!(free.can_create_board(s.boards().unwrap().len()));
-    board(&mut s, "D");
-
-    for target in [
-        Trashable::Board(a.id),
-        Trashable::List(a_list.id),
-        Trashable::Item(a_item.id),
-    ] {
-        let err = s.restore_with(target, limit).unwrap_err();
-        assert!(
-            matches!(
-                err,
-                Error::Core(snipdeck_core::Error::ProRequired(Feature::UnlimitedBoards))
-            ),
-            "{target:?}: {err:?}"
-        );
-        assert_eq!(
-            board_names(&s),
-            ["B", "C", "D"],
-            "{target:?}: nothing revived"
-        );
+    for name in ["B", "C", "D", "E", "F"] {
+        board(&mut s, name);
     }
-    assert_eq!(s.trashed().unwrap().len(), 1);
-
-    // Under the limit it works, and says what came back.
-    s.trash(Trashable::Board(s.boards().unwrap()[0].id), at(2))
-        .unwrap();
-    let revived = s.restore_with(Trashable::Item(a_item.id), limit).unwrap();
+    s.trash(Trashable::Board(a.id), at(1)).unwrap();
+    assert_eq!(board_names(&s), ["B", "C", "D", "E", "F"]);
+    let revived = s.restore_reporting(Trashable::Item(a_item.id)).unwrap();
     assert_eq!(revived, [Trashable::Board(a.id)]);
-    assert_eq!(board_names(&s), ["A", "C", "D"]);
+    assert_eq!(board_names(&s), ["A", "B", "C", "D", "E", "F"]);
 }
 
 #[test]
-fn restore_with_reports_every_record_it_brought_back() {
+fn restore_reporting_reports_every_record_it_brought_back() {
     let (mut s, b, l, it) = tree();
+    board(&mut s, "spare"); // a library keeps one board
     s.trash(Trashable::Item(it[0].id), at(1)).unwrap();
     s.trash(Trashable::List(l.id), at(2)).unwrap();
     s.trash(Trashable::Board(b.id), at(3)).unwrap();
-    let revived = s.restore_with(Trashable::Item(it[0].id), None).unwrap();
+    let revived = s.restore_reporting(Trashable::Item(it[0].id)).unwrap();
     assert_eq!(
         revived,
         [
@@ -423,8 +517,139 @@ fn restore_with_reports_every_record_it_brought_back() {
     );
     // Restoring something live revives nothing.
     assert!(
-        s.restore_with(Trashable::Item(it[1].id), Some(0))
+        s.restore_reporting(Trashable::Item(it[1].id))
             .unwrap()
             .is_empty()
     );
+}
+
+#[test]
+fn a_record_is_stored_until_it_is_purged() {
+    let (mut s, b, l, it) = tree();
+    let item = Trashable::Item(it[0].id);
+    assert!(snipdeck_store::TrashRepo::is_stored(&s, item).unwrap());
+    s.trash(item, at(100)).unwrap();
+    assert!(
+        snipdeck_store::TrashRepo::is_stored(&s, item).unwrap(),
+        "the Trash still holds it"
+    );
+    s.purge_entry(item).unwrap();
+    assert!(!snipdeck_store::TrashRepo::is_stored(&s, item).unwrap());
+    s.trash(Trashable::List(l.id), at(200)).unwrap();
+    s.purge_entry(Trashable::List(l.id)).unwrap();
+    assert!(
+        !snipdeck_store::TrashRepo::is_stored(&s, Trashable::Item(it[1].id)).unwrap(),
+        "inside it"
+    );
+    assert!(!snipdeck_store::TrashRepo::is_stored(&s, Trashable::List(l.id)).unwrap());
+    assert!(snipdeck_store::TrashRepo::is_stored(&s, Trashable::Board(b.id)).unwrap());
+}
+
+#[test]
+fn a_trash_entry_carries_the_items_preview_so_the_trash_can_be_searched() {
+    let (mut s, _b, l, it) = tree();
+    let untitled = item(&mut s, l.id, "", "the quarterly figures");
+    s.trash(Trashable::Item(it[0].id), at(10)).unwrap();
+    s.trash(Trashable::Item(untitled.id), at(20)).unwrap();
+    let previews: Vec<(String, String)> = s
+        .trashed()
+        .unwrap()
+        .into_iter()
+        .map(|e| (e.label, e.preview))
+        .collect();
+    assert_eq!(
+        previews,
+        [
+            (
+                "the quarterly figures".to_owned(),
+                "the quarterly figures".to_owned()
+            ),
+            ("one".to_owned(), "one".to_owned()),
+        ]
+    );
+    s.trash(Trashable::List(l.id), at(30)).unwrap();
+    let list_entry = s.trashed().unwrap().remove(0);
+    assert_eq!(list_entry.preview, "", "a list has no preview");
+}
+
+#[test]
+fn a_deleted_lists_kept_items_are_recorded_in_order_with_the_list_that_took_them() {
+    let (mut s, b, l, it) = tree();
+    let other = list(&mut s, b.id, "Errands");
+    let ids: Vec<ItemId> = it.iter().map(|i| i.id).collect();
+    assert_eq!(s.list_kept_items(l.id).unwrap().len(), 0, "nothing yet");
+    for id in &ids {
+        s.move_item(*id, other.id, Placement::Last).unwrap();
+    }
+    s.keep_list_items(l.id, other.id, &ids).unwrap();
+    s.trash(Trashable::List(l.id), at(5)).unwrap();
+    let kept = s.list_kept_items(l.id).unwrap();
+    assert_eq!(
+        kept,
+        ids.iter().map(|i| (*i, other.id)).collect::<Vec<_>>(),
+        "in the order they had"
+    );
+    // The record outlives the restore (the move back checks each item itself) ...
+    s.restore(Trashable::List(l.id)).unwrap();
+    assert_eq!(s.list_kept_items(l.id).unwrap().len(), 3);
+    // ... a second delete replaces it ...
+    s.keep_list_items(l.id, other.id, &ids[..1]).unwrap();
+    assert_eq!(s.list_kept_items(l.id).unwrap().len(), 1);
+    // ... a purged item drops out of it, and a purged list takes the record with it.
+    s.trash(Trashable::Item(ids[0]), at(6)).unwrap();
+    s.purge_entry(Trashable::Item(ids[0])).unwrap();
+    assert_eq!(s.list_kept_items(l.id).unwrap().len(), 0);
+    s.keep_list_items(l.id, other.id, &ids[1..]).unwrap();
+    s.trash(Trashable::List(l.id), at(7)).unwrap();
+    s.purge_entry(Trashable::List(l.id)).unwrap();
+    assert_eq!(s.list_kept_items(l.id).unwrap().len(), 0);
+    assert_healthy(&s);
+}
+
+#[test]
+fn the_only_live_board_cannot_be_trashed() {
+    let mut s = store();
+    let b = board(&mut s, "only");
+    assert!(matches!(
+        s.trash(Trashable::Board(b.id), at(1)),
+        Err(Error::LastBoard)
+    ));
+    assert_eq!(s.boards().unwrap().len(), 1, "the board is still there");
+    let second = board(&mut s, "second");
+    s.trash(Trashable::Board(b.id), at(2)).unwrap();
+    assert!(matches!(
+        s.trash(Trashable::Board(second.id), at(3)),
+        Err(Error::LastBoard)
+    ));
+}
+
+/// A kind string this build does not know (a newer version's item) must not fail the whole Trash read.
+#[test]
+fn an_unknown_item_kind_does_not_fail_the_trash_read() {
+    let dir = tempfile::tempdir().unwrap();
+    let (kept, odd);
+    {
+        let mut s = Store::open(dir.path()).unwrap();
+        let b = board(&mut s, "Work");
+        let l = list(&mut s, b.id, "Replies");
+        kept = item(&mut s, l.id, "known", "a");
+        odd = item(&mut s, l.id, "odd", "b");
+        s.trash(Trashable::Item(kept.id), at(1)).unwrap();
+        s.trash(Trashable::Item(odd.id), at(2)).unwrap();
+    }
+    let raw = rusqlite::Connection::open(dir.path().join("snipdeck.db")).unwrap();
+    // The schema's CHECK keeps this build from writing one; a newer build's file could hold it.
+    raw.pragma_update(None, "ignore_check_constraints", true)
+        .unwrap();
+    raw.execute("UPDATE items SET kind = 'hologram' WHERE title = 'odd'", [])
+        .unwrap();
+    drop(raw);
+    let s = Store::open(dir.path()).unwrap();
+    let entries = s.trashed().unwrap();
+    assert_eq!(entries.len(), 2, "both rows are listed");
+    let odd_entry = entries
+        .iter()
+        .find(|e| e.target == Trashable::Item(odd.id))
+        .unwrap();
+    assert_eq!(odd_entry.kind, None, "an unknown kind reads as unknown");
 }

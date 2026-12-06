@@ -1,0 +1,52 @@
+import { Theme, Radius, Space, SystemLook, Type, Fonts } from "../theme.slint";
+
+// One colour of a palette.
+export struct PaletteSwatch {
+    color: color,
+}
+
+// A palette list's colours as a strip of squares above its rows. Read only, and silent to a screen
+// reader: the rows below name every colour and hold the actions. When the width holds fewer squares
+// than there are colours, the strip shows the ones that fit whole, then the count left ("+3 more").
+export component PaletteStrip inherits Rectangle {
+    in property <[PaletteSwatch]> swatches;
+    // "+{} more" in the app's words, for the colours that do not fit.
+    in property <string> more-label;
+    out property <length> strip-h: Space.s6 * SystemLook.text-scale + Space.s2;
+
+    property <length> cell: Space.s6 * SystemLook.text-scale;
+    property <length> gap: Space.s0-5;
+    property <int> fit: max(1, floor((root.width - 2 * Space.s2) / (root.cell + root.gap)));
+    // Whole squares only; when some do not fit, one place goes to the "+N more" text.
+    out property <int> shown: root.swatches.length <= root.fit ? root.swatches.length : max(1, root.fit - 2);
+
+    height: root.strip-h;
+    clip: true;
+    accessible-role: none;
+
+    // Placed by hand, not in a layout: the width the squares fit in comes from the strip's own
+    // width, and a layout would feed the squares back into it (a binding loop).
+    for sw[i] in root.swatches: Rectangle {
+        visible: i < root.shown;
+        x: Space.s2 + i * (root.cell + root.gap);
+        y: Space.s1;
+        width: root.cell;
+        height: root.cell;
+        background: sw.color;
+        border-radius: Radius.sm;
+        border-width: 1px;
+        border-color: Theme.border-default;
+        accessible-role: none;
+    }
+    if root.more-label != "" && root.swatches.length > root.shown: Text {
+        x: Space.s2 + root.shown * (root.cell + root.gap);
+        y: Space.s1;
+        height: root.cell;
+        text: root.more-label;
+        color: Theme.text-secondary;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+}

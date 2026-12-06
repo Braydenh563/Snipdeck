@@ -1,0 +1,421 @@
+// The Manage boards window: every board with its icon, colour and counts; rename / recolour / change icon (the board editor,
+// opened by the host), reorder, set the start board and delete. A board that holds lists asks what becomes of them: they
+// move to another board, or go to the Trash with it. Opened from the board picker's last entry. Like the tag manager it is
+// its own window and talks to the host only through callbacks.
+import { Theme, Type, Space, Radius, Fonts, Palette, SystemLook } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Icon } from "components/icon.slint";
+import { Button, ButtonVariant } from "components/button.slint";
+import { IconButton } from "components/icon-button.slint";
+import { Toggle } from "components/choice.slint";
+import { Dialog, DialogVariant } from "components/dialog.slint";
+import { SelectField } from "components/form.slint";
+import { OverlayScrollbar } from "components/scrollbar.slint";
+import { TipHost, TipLayer } from "components/tip-host.slint";
+import { ListView } from "std-widgets.slint";
+
+export struct BoardEntry {
+    name: string,
+    lists: int,
+    items: int,
+    icon: image,
+    color: color,
+    // The board has its own colour (else the icon takes the text colour).
+    tinted: bool,
+    // Snipdeck opens on it.
+    start: bool,
+    // It is open in the Main window.
+    open: bool,
+}
+
+export component BoardManager inherits Window {
+    title: @tr("Manage boards");
+    background: Theme.bg-app;
+    out property <length> min-window-width: max(420px, 2 * Space.s4 + 7 * Space.hit * SystemLook.text-scale);
+    out property <length> min-window-height: 2 * Space.s4 + 3 * Space.s3 + intro.preferred-height + 2 * root.row-h + close-row.preferred-height;
+    min-width: root.min-window-width;
+    min-height: root.min-window-height;
+    preferred-width: max(560px, root.min-window-width);
+    // Sized to its rows (no taller than 640px, then the list scrolls), not a fixed tall window.
+    out property <length> fit-height: max(root.min-window-height, min(640px, max(420px, 2 * Space.s4 + 3 * Space.s3 + intro.preferred-height + root.boards.length * root.row-h + close-row.preferred-height)));
+    preferred-height: root.fit-height;
+
+    in property <bool> dark: false;
+    in property <[BoardEntry]> boards;
+    // The board the delete dialog is for, or -1 (closed).
+    in-out property <int> delete-index: -1;
+    // The dialog's choice: delete the lists and their items too (else they move to the board picked below).
+    in-out property <bool> delete-contents: false;
+    in-out property <int> move-target: 0;
+
+    // Open board `index` in the Main window.
+    callback open-requested(index: int);
+    // Open the board editor (name, colour, icon) for board `index`.
+    callback edit-requested(index: int);
+    // Move board `index` one place up (-1) or down (+1).
+    callback move-requested(index: int, delta: int);
+    callback start-requested(index: int);
+    // Move every item of board `index` to the Trash (one Undo step); the board and its lists stay.
+    callback clear-requested(index: int);
+    // Delete board `index`; `target` is the row of the board its lists move to, or -1 to delete them with it.
+    callback delete-requested(index: int, target: int);
+    // Fill `choices` for the delete dialog of board `index` (the host answers by setting them before the dialog shows).
+    callback choices-requested(index: int);
+    callback help-requested();
+    callback close-requested();
+    // Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z): the host undoes or redoes the last library change, as in the Main window.
+    callback undo-requested();
+    callback redo-requested();
+
+    // Gives the keyboard back to the rows: a change replaces the rows, and the button that was clicked is gone with them.
+    public function focus-list() { scope.focus(); }
+
+    out property <length> row-h: max(Space.hit * SystemLook.text-scale + Space.s3, Type.line-base * 2 + Space.s3);
+    // The row the keyboard is on.
+    in-out property <int> cursor: 0;
+
+    // The boards the delete dialog may move lists to (the host fills these when `delete-index` is set: every board but that one).
+    // `choices` are their names, `choice-boards` their rows in `boards`.
+    in property <[string]> choices;
+    in property <[int]> choice-boards;
+
+    function ask-delete(i: int) {
+        if (root.boards.length < 2) {
+            return;
+        }
+        if (root.boards[i].lists == 0) {
+            root.delete-requested(i, -1);
+            return;
+        }
+        root.delete-contents = false;
+        root.move-target = 0;
+        root.choices-requested(i);
+        root.delete-index = i;
+    }
+
+    // The rows shrank (a delete): the cursor stays on a row.
+    changed boards => { root.cursor = max(0, min(root.cursor, root.boards.length - 1)); }
+
+    // Where the rows are scrolled to and how tall the window onto them is (read by the tests).
+    out property <length> scroll-y: board-list.content-y;
+    out property <length> view-h: board-list.height;
+    // The keyboard cursor stays in view after any move (audit 4 M11).
+    changed cursor => {
+        let top = root.cursor * root.row-h;
+        if (top + board-list.content-y < 0px) {
+            board-list.content-y = -top;
+        } else if (top + root.row-h + board-list.content-y > board-list.height) {
+            board-list.content-y = min(0px, board-list.height - top - root.row-h);
+        }
+    }
+
+    init => {
+        Palette.dark = root.dark;
+        scope.focus();
+    }
+    changed dark => { Palette.dark = root.dark; }
+
+    scope := FocusScope {
+        focus-on-tab-navigation: false;
+        capture-key-pressed(event) => {
+            if (event.text == Key.Escape && TipHost.dismiss()) {
+                return accept;
+            }
+            return reject;
+        }
+        key-pressed(event) => {
+            if (root.delete-index >= 0) {
+                return reject;
+            }
+            if (event.text == Key.F1) {
+                root.help-requested();
+                return accept;
+            }
+            if ((event.text == "z" || event.text == "Z" || event.text == "\u{1a}") && event.modifiers.control && !event.modifiers.alt) {
+                if (event.modifiers.shift) { root.redo-requested(); } else { root.undo-requested(); }
+                return accept;
+            }
+            if ((event.text == "y" || event.text == "Y" || event.text == "\u{19}") && event.modifiers.control && !event.modifiers.alt) {
+                root.redo-requested();
+                return accept;
+            }
+            if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt) {
+                root.close-requested();
+                return accept;
+            }
+            if (event.text == Key.Escape) {
+                root.close-requested();
+                return accept;
+            }
+            if (event.text == Key.UpArrow || event.text == Key.DownArrow) {
+                let d = event.text == Key.UpArrow ? -1 : 1;
+                if (event.modifiers.alt) {
+                    root.move-requested(root.cursor, d);
+                    root.cursor = max(0, min(root.boards.length - 1, root.cursor + d));
+                } else {
+                    root.cursor = max(0, min(root.boards.length - 1, root.cursor + d));
+                }
+                return accept;
+            }
+            if (event.text == Key.Home || event.text == Key.End || event.text == Key.PageUp || event.text == Key.PageDown) {
+                let page = max(1, floor(board-list.height / root.row-h) - 1);
+                let to = event.text == Key.Home ? 0 : event.text == Key.End ? root.boards.length - 1 : event.text == Key.PageUp ? root.cursor - page : root.cursor + page;
+                root.cursor = max(0, min(root.boards.length - 1, to));
+                return accept;
+            }
+            if (event.text == Key.F2 && scope.has-focus && root.cursor < root.boards.length) {
+                root.edit-requested(root.cursor);
+                return accept;
+            }
+            if (event.text == Key.Return && scope.has-focus && root.cursor < root.boards.length) {
+                root.open-requested(root.cursor);
+                return accept;
+            }
+            if (event.text == Key.Delete && scope.has-focus && root.cursor < root.boards.length) {
+                root.ask-delete(root.cursor);
+                return accept;
+            }
+            return reject;
+        }
+
+        VerticalLayout {
+            padding: Space.s4;
+            spacing: Space.s3;
+
+            intro := Text {
+                text: @tr("Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it.");
+                color: Theme.text-secondary;
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                wrap: word-wrap;
+                accessible-role: none;
+            }
+
+            Rectangle {
+                vertical-stretch: 1;
+                min-height: 2 * root.row-h;
+                background: Theme.bg-surface;
+                border-radius: Radius.md;
+                border-width: 1px;
+                border-color: Theme.border-default;
+                clip: true;
+
+                board-list := ListView {
+                    vertical-scrollbar-policy: ScrollBarPolicy.always-off;
+                    horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                    accessible-role: list;
+                    accessible-label: @tr("Boards");
+                    for board[i] in root.boards: Rectangle {
+                        height: root.row-h;
+                        background: root.cursor == i ? Theme.bg-hover : transparent;
+                        accessible-role: list-item;
+                        accessible-label: board.name;
+                        accessible-description: @tr("{n} list" | "{n} lists" % board.lists) + ", " + @tr("{n} item" | "{n} items" % board.items);
+
+                        // Dragging the row moves it by the rows the pointer passes (the buttons and keys do the same one step at a time).
+                        property <int> drop-to: i;
+                        property <bool> dragging: false;
+                        TouchArea {
+                            clicked => { if (!dragging) { root.cursor = i; scope.focus(); } }
+                            double-clicked => { root.open-requested(i); }
+                            pointer-event(e) => {
+                                if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                                    dragging = false;
+                                    drop-to = i;
+                                } else if (e.kind == PointerEventKind.up && dragging) {
+                                    if (drop-to != i) {
+                                        root.cursor = drop-to;
+                                        root.move-requested(i, drop-to - i);
+                                    }
+                                    drop-to = i;
+                                }
+                            }
+                            moved => {
+                                if (self.pressed && (dragging || abs(self.mouse-y - self.pressed-y) > 6px)) {
+                                    dragging = true;
+                                    drop-to = max(0, min(root.boards.length - 1, i + round((self.mouse-y - self.pressed-y) / root.row-h)));
+                                }
+                            }
+                        }
+                        // Where the dragged row would land: a 2px accent line on the row it is over.
+                        if dragging && drop-to != i: Rectangle {
+                            x: 0px;
+                            y: (drop-to - i) * root.row-h + (drop-to > i ? root.row-h - 2px : 0px);
+                            width: parent.width;
+                            height: 2px;
+                            background: Theme.accent;
+                        }
+                        Rectangle {
+                            y: parent.height - 1px;
+                            height: 1px;
+                            background: Theme.border-subtle;
+                        }
+                        HorizontalLayout {
+                            padding-left: Space.s3;
+                            padding-right: Space.scroll-gutter;
+                            spacing: Space.s2;
+                            VerticalLayout {
+                                alignment: center;
+                                Icon {
+                                    source: board.icon;
+                                    tint: board.tinted ? board.color : Theme.text-secondary;
+                                }
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                min-width: 0px;
+                                alignment: center;
+                                Text {
+                                    text: board.name;
+                                    color: Theme.text-primary;
+                                    font-family: Fonts.sans;
+                                    font-size: Type.base;
+                                    overflow: elide;
+                                    accessible-role: none;
+                                }
+                                Text {
+                                    // The counts come first: a long "Start board · Open" tail is what elides, never the numbers.
+                                    text: @tr("{n} list" | "{n} lists" % board.lists) + " · " + @tr("{n} item" | "{n} items" % board.items) + (board.start ? " · " + @tr("Start board") : "") + (board.open ? " · " + @tr("Open") : "");
+                                    color: Theme.text-secondary;
+                                    font-family: Fonts.sans;
+                                    font-size: Type.sm;
+                                    overflow: elide;
+                                    accessible-role: none;
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                // The start board shows a filled home and is a checked toggle; the others offer to
+                                // become it. (It was a star, which read as "favourite".)
+                                IconButton {
+                                    icon: board.start ? Icons.house-fill : Icons.house;
+                                    tooltip: board.start ? @tr("Start board") : @tr("Make start board");
+                                    a11y-name: board.start ? @tr("Start board: {}", board.name) : @tr("Make {} the start board", board.name);
+                                    own-tooltip: true;
+                                    toggle: true;
+                                    active: board.start;
+                                    clicked => { if (!board.start) { root.start-requested(i); } }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                IconButton {
+                                    icon: Icons.pencil-simple;
+                                    tooltip: @tr("Edit board {}", board.name);
+                                    own-tooltip: true;
+                                    clicked => { root.edit-requested(i); }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                IconButton {
+                                    icon: Icons.caret-up;
+                                    tooltip: @tr("Move board {} up", board.name);
+                                    own-tooltip: true;
+                                    enabled: i > 0;
+                                    clicked => { root.cursor = i - 1; root.move-requested(i, -1); }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                IconButton {
+                                    icon: Icons.caret-down;
+                                    tooltip: @tr("Move board {} down", board.name);
+                                    own-tooltip: true;
+                                    enabled: i + 1 < root.boards.length;
+                                    clicked => { root.cursor = i + 1; root.move-requested(i, 1); }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                IconButton {
+                                    icon: Icons.tray;
+                                    tooltip: @tr("Clear board");
+                                    a11y-name: @tr("Clear board {}", board.name);
+                                    a11y-description: board.items == 0 ? @tr("The board has no items") : "";
+                                    own-tooltip: true;
+                                    enabled: board.items > 0;
+                                    clicked => { root.clear-requested(i); }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                IconButton {
+                                    icon: Icons.trash;
+                                    tooltip: root.boards.length < 2 ? @tr("The only board can't be deleted") : @tr("Delete board {}", board.name);
+                                    a11y-name: @tr("Delete board {}", board.name);
+                                    a11y-description: root.boards.length < 2 ? @tr("The only board can't be deleted") : "";
+                                    own-tooltip: true;
+                                    enabled: root.boards.length > 1;
+                                    clicked => { root.ask-delete(i); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                board-list-bar := OverlayScrollbar {
+                    content-y: board-list.content-y;
+                    content-height: board-list.content-height;
+                    visible-height: board-list.height;
+                    enabled: true;
+                    scroll-to(y) => { board-list.content-y = y; }
+                }
+            }
+
+            close-row := HorizontalLayout {
+                alignment: end;
+                Button {
+                    text: @tr("Close");
+                    variant: ButtonVariant.primary;
+                    clicked => { root.close-requested(); }
+                }
+            }
+        }
+    }
+
+    // What becomes of the board's lists. Reversible, so the choice is made here and the act then happens at once with an Undo.
+    del-dlg := Dialog {
+        open: root.delete-index >= 0;
+        variant: DialogVariant.destructive;
+        title: @tr("Delete board {}?", root.delete-index >= 0 && root.delete-index < root.boards.length ? root.boards[root.delete-index].name : "");
+        body: root.delete-contents ? @tr("Its lists and their items go to the Trash with it. You can undo it.") : @tr("Its lists and items move to the board below. You can undo it.");
+        fill: true;
+        dismissed => { root.delete-index = -1; }
+        closed => { scope.focus(); }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Space.s3;
+            if !root.delete-contents: SelectField {
+                label: @tr("Move its lists to");
+                options: root.choices;
+                current: root.move-target;
+                chosen(i) => { root.move-target = i; }
+            }
+            Toggle {
+                text: @tr("Also delete its lists and items");
+                checked <=> root.delete-contents;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: Space.s2;
+                Button {
+                    focus-request: del-dlg.cancel-focus;
+                    text: @tr("Cancel");
+                    clicked => { root.delete-index = -1; }
+                }
+                Button {
+                    text: @tr("Delete board");
+                    variant: ButtonVariant.danger;
+                    clicked => {
+                        let i = root.delete-index;
+                        root.delete-index = -1;
+                        root.delete-requested(i, root.delete-contents ? -1 : (root.move-target < root.choice-boards.length ? root.choice-boards[root.move-target] : -1));
+                    }
+                }
+            }
+        }
+    }
+
+    TipLayer { suppressed: root.delete-index >= 0; }
+}

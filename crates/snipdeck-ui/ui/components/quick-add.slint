@@ -1,0 +1,280 @@
+// The quick-add row shared by the Panel and the Main window (O45): a text-labelled "+ New item" row that
+// opens an inline multi-line box. Paste or type, then Enter (or [Create]) saves and folds the box back; Shift+Enter is a newline,
+// Esc cancels. Below the box sit optional choices: the kind (auto-detected and preselected until the user
+// picks one) and a Sensitive switch. Nothing is asked of the user: untouched, the item is simply created.
+import { Theme, Type, Space, Radius, Fonts, SystemLook } from "../theme.slint";
+import { Icons } from "../icons.slint";
+import { TextField } from "text_field.slint";
+import { Segmented } from "form.slint";
+import { Toggle } from "choice.slint";
+import { Button, ButtonVariant, ButtonSize } from "button.slint";
+
+export component QuickAdd inherits Rectangle {
+    // The box is open.
+    in-out property <bool> expanded: false;
+    // Counts up to open the box and focus it (Ctrl+N).
+    in property <int> open-request: 0;
+    // The list the item goes to, for the row's spoken label.
+    in property <string> list-name;
+    // The collapsed row is a Tab stop. The Panel's order (spec 2.11) has none: Ctrl+N opens the box there.
+    in property <bool> tab-stop: true;
+    // 0 = Text, 1 = Link, 2 = Template, 3 = Code: what the text looks like. The host implements it (`capture::detect_kind`).
+    pure callback detect-kind(string) -> int;
+    // Whether the text has more than one line: Enter then makes a new line, and Ctrl+Enter saves (blind test 2, H6).
+    pure callback is-multi-line(string) -> bool;
+    // Enter or [Add]: text, title (empty: named from the first line), kind (0 Text, 1 Link, 2 Template, 3 Code), sensitive.
+    callback create(string, string, int, bool);
+    // Ctrl+Shift+Enter or the "More options" button: the full editor, prefilled with the text, kind (as `create`) and Sensitive.
+    // The box folds back to the row: the editor has the draft now.
+    callback full-editor(string, string, int, bool);
+    // The box folded back to the row (Esc, or after Create): the host puts the keyboard back on its list.
+    callback closed();
+    // The host puts this up (before the callback returns) when it did not take the text: a failed save, or an item
+    // editor that was already open and only came to the front. The box then keeps its text and stays open.
+    in property <int> keep-ticks: 0;
+    // Shows a "More options" button (the full editor) beside Cancel, (Ctrl+Shift+N is New list in both windows).
+    in property <bool> show-more: false;
+
+    // The box drops its Slint focus when the window loses the foreground (see `TextField.release-on-blur`).
+    in property <bool> release-on-blur: false;
+    out property <string> text: field.text;
+    // The caret is in the box.
+    out property <bool> field-focused: field.has-focus;
+    out property <length> row-h: max(Space.hit, Type.line-base + Space.s2);
+    out property <length> box-h: root.expanded ? col.preferred-height + 2 * Space.s1 : root.row-h;
+    property <bool> kind-touched: false;
+    property <int> chosen-kind: 0;
+    property <int> auto-kind: root.detect-kind(field.text);
+    property <int> kind: root.kind-touched ? root.chosen-kind : root.auto-kind;
+    property <bool> sensitive: false;
+    property <int> local-n: 0;
+    function open() {
+        root.expanded = true;
+        root.local-n += 1;
+    }
+
+    height: root.box-h;
+
+    public function reset() {
+        field.text = "";
+        title-field.text = "";
+        root.kind-touched = false;
+        root.sensitive = false;
+        root.template-focused = false;
+    }
+    function more() {
+        let kept = root.keep-ticks;
+        root.full-editor(field.text, title-field.text, root.kind, root.sensitive);
+        if (root.keep-ticks == kept) {
+            root.reset();
+            root.expanded = false;
+            root.closed();
+        }
+    }
+    property <bool> more-focused: false;
+    property <bool> template-focused: false;
+    property <bool> button-focused: root.more-focused || root.template-focused || cancel-button.has-focus;
+    function submit() {
+        if (field.text != "") {
+            let kept = root.keep-ticks;
+            root.create(field.text, title-field.text, root.kind, root.sensitive);
+            if (root.keep-ticks == kept) {
+                root.reset();
+                // One-shot capture: the box folds back to the row once the item is made.
+                root.expanded = false;
+                root.closed();
+            }
+        }
+    }
+    changed open-request => {
+        if (root.open-request > 0) {
+            root.expanded = true;
+        }
+    }
+
+    // ---- Collapsed: the "+ New item" row ----------------------------------------------------------
+    if !root.expanded: add-row := Rectangle {
+        height: root.row-h;
+        border-radius: Radius.md;
+        background: add-touch.has-hover ? Theme.bg-hover : transparent;
+        border-width: add-scope.has-focus ? 2px : 0px;
+        border-color: Theme.focus-ring;
+        accessible-role: button;
+        accessible-label: @tr("New item in {}", root.list-name);
+        accessible-action-default => { root.open(); }
+
+        add-scope := FocusScope {
+            enabled: root.tab-stop;
+            key-pressed(event) => {
+                if (event.text == Key.Return || event.text == " ") {
+                    root.open();
+                    return accept;
+                }
+                return reject;
+            }
+            add-touch := TouchArea {
+                clicked => { root.open(); }
+                mouse-cursor: pointer;
+            }
+        }
+        HorizontalLayout {
+            padding-left: Space.s2 - 1px;
+            padding-right: Space.s3;
+            spacing: Space.s2;
+            alignment: start;
+            Text {
+                text: "+";
+                font-family: Fonts.sans;
+                font-size: Type.lg;
+                color: Theme.accent-text;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+            Text {
+                text: @tr("New item");
+                font-family: Fonts.sans;
+                font-size: Type.base;
+                font-weight: Type.medium;
+                color: Theme.accent-text;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+        }
+    }
+
+    // ---- Expanded: the box, the choices, Create ---------------------------------------------------
+    composer := FocusScope {
+        visible: root.expanded;
+        enabled: root.expanded;
+        capture-key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.reset();
+                root.expanded = false;
+                root.closed();
+                return accept;
+            }
+            if (event.text == Key.Return && event.modifiers.control && event.modifiers.shift) {
+                root.more();
+                return accept;
+            }
+            // Enter on a focused button presses that button (blind test 1, M1); anywhere else it saves, unless the text
+            // already has several lines: then Enter is a new line and Ctrl+Enter saves (as in the full editor).
+            if (event.text == Key.Return && !event.modifiers.shift && !root.button-focused
+                && (event.modifiers.control || !root.is-multi-line(field.text))) {
+                root.submit();
+                return accept;
+            }
+            return reject;
+        }
+        col := VerticalLayout {
+            spacing: Space.s2;
+            padding: Space.s1;
+            field := TextField {
+                single-line: false;
+                min-lines: 3;
+                max-lines: 6;
+                monospace: root.kind == 3;
+                placeholder: @tr("Add an item… (Enter to save, Shift+Enter for a new line)");
+                label: @tr("New item");
+                focus-request: root.open-request + root.local-n;
+                release-on-blur: root.release-on-blur;
+            }
+            // The name the card shows and the search finds (blind test 3, H7); left empty it comes from the text.
+            title-field := TextField {
+                single-line: true;
+                placeholder: @tr("Title (optional)");
+                label: @tr("Title (optional)");
+                release-on-blur: root.release-on-blur;
+            }
+            if root.is-multi-line(field.text): Text {
+                text: @tr("Enter adds a line. Ctrl+Enter saves.");
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                color: Theme.text-secondary;
+                wrap: word-wrap;
+                accessible-role: AccessibleRole.text;
+            }
+            // The syntax of a blank, shown once Template is the kind (blind test 2, M6).
+            if root.kind == 2: Text {
+                text: @tr("Use {} for a blank to fill in each time.", "{field:Name}");
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                color: Theme.text-secondary;
+                wrap: word-wrap;
+                accessible-role: AccessibleRole.text;
+            }
+            // The text has a blank but Text was chosen: offer the switch (blind test 2, M6).
+            if root.auto-kind == 2 && root.kind != 2: HorizontalLayout {
+                spacing: Space.s2;
+                alignment: start;
+                Text {
+                    text: @tr("This has a blank to fill in.");
+                    font-family: Fonts.sans;
+                    font-size: Type.sm;
+                    color: Theme.text-secondary;
+                    vertical-alignment: center;
+                    accessible-role: AccessibleRole.text;
+                }
+                Button {
+                    changed has-focus => { root.template-focused = self.has-focus; }
+                    text: @tr("Make it a template");
+                    variant: ButtonVariant.ghost;
+                    clicked => {
+                        // The button leaves with the click, so its focus-lost handler never runs.
+                        root.template-focused = false;
+                        root.kind-touched = true;
+                        root.chosen-kind = 2;
+                    }
+                }
+            }
+            // The kinds get the full width and Sensitive sits under them: side by side the row was cut
+            // ("Sensitive" 16 px past the Panel's edge, kind names elided; blind test 3 H8).
+            VerticalLayout {
+                spacing: Space.s2;
+                Segmented {
+                    options: [@tr("Text"), @tr("Link"), @tr("Template"), @tr("Code")];
+                    current: root.kind;
+                    label: @tr("Kind");
+                    chosen(index) => {
+                        root.kind-touched = true;
+                        root.chosen-kind = index;
+                    }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    Toggle {
+                        text: @tr("Sensitive");
+                        checked <=> root.sensitive;
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: Space.s2;
+                alignment: end;
+                if root.show-more: Button {
+                    changed has-focus => { root.more-focused = self.has-focus; }
+                    text: @tr("More options");
+                    variant: ButtonVariant.ghost;
+                    a11y-label: @tr("More options: open the full editor");
+                    clicked => { root.more(); }
+                }
+                cancel-button := Button {
+                    text: @tr("Cancel");
+                    variant: ButtonVariant.ghost;
+                    clicked => {
+                        root.reset();
+                        root.expanded = false;
+                        root.closed();
+                    }
+                }
+                Button {
+                    text: @tr("Add");
+                    variant: ButtonVariant.primary;
+                    a11y-label: @tr("Add item");
+                    tooltip: root.is-multi-line(field.text) ? @tr("Add (Ctrl+Enter)") : @tr("Add (Enter)");
+                    clicked => { root.submit(); }
+                }
+            }
+        }
+    }
+}

@@ -380,6 +380,14 @@ fn apply(store: &mut Store, m: &mut Model, op: &Op) {
                         .filter(|&i| live_board(&m.boards[i]))
                         .collect();
                     let Some(bi) = pick(&live, *i) else { return };
+                    if live.len() < 2 {
+                        // A library keeps one board: the store refuses, and nothing changes.
+                        assert!(matches!(
+                            store.trash(Trashable::Board(m.boards[bi].id), at(t)),
+                            Err(snipdeck_store::Error::LastBoard)
+                        ));
+                        return;
+                    }
                     store
                         .trash(Trashable::Board(m.boards[bi].id), at(t))
                         .unwrap();
@@ -465,29 +473,38 @@ fn apply(store: &mut Store, m: &mut Model, op: &Op) {
 fn expected_trash(m: &Model) -> Vec<TrashEntry> {
     let mut out = Vec::new();
     let label = |s: &str| s.to_owned();
+    // A record is an entry when it is trashed and every trashed parent went later (blind-1 M18).
+    let before = |t: i64, parents: &[Option<i64>]| parents.iter().flatten().all(|p| t < *p);
     for b in &m.boards {
         if let Some(t) = b.trashed {
             out.push(TrashEntry {
                 target: Trashable::Board(b.id),
                 label: label("B"),
+                preview: String::new(),
+                kind: None,
                 deleted_at: at(t),
             });
-            continue;
         }
         for l in &b.lists {
-            if let Some(t) = l.trashed {
+            if let Some(t) = l.trashed.filter(|t| before(*t, &[b.trashed])) {
                 out.push(TrashEntry {
                     target: Trashable::List(l.id),
                     label: label("L"),
+                    preview: String::new(),
+                    kind: None,
                     deleted_at: at(t),
                 });
-                continue;
             }
             for i in &l.items {
-                if let Some(t) = i.trashed {
+                if let Some(t) = i.trashed.filter(|t| before(*t, &[b.trashed, l.trashed])) {
                     out.push(TrashEntry {
                         target: Trashable::Item(i.id),
                         label: format!("q{}q", i.n),
+                        preview: Item::preview_of(
+                            &format!("b{}b common words", i.n),
+                            i.spec.sensitive,
+                        ),
+                        kind: Some(ItemKind::Text),
                         deleted_at: at(t),
                     });
                 }
@@ -560,8 +577,8 @@ fn check(store: &Store, m: &Model) {
         .map(|i| (i.id, i))
         .collect();
     for created in &m.created {
-        let by_title = store.search(&format!("q{}q", created.n), 5).unwrap();
-        let by_body = store.search(&format!("b{}b", created.n), 5).unwrap();
+        let by_title = found(store, &format!("q{}q", created.n));
+        let by_body = found(store, &format!("b{}b", created.n));
         match live.get(&created.id) {
             None => assert!(by_title.is_empty() && by_body.is_empty(), "dead item found"),
             Some(entry) => {

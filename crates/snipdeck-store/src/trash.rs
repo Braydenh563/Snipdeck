@@ -6,34 +6,38 @@
 //!   (usually none).
 //! - `restore` clears the record's flag and those of its ancestors, so restoring an item inside
 //!   a trashed list brings the list (and board) back. Records inside that were trashed on
-//!   their own stay in the trash. [`Store::restore_with`] also enforces a live-board limit
-//!   and reports what it revived.
-//! - `trashed` lists the records whose parent is not itself trashed: one entry per deletion
-//!   the user made.
+//!   their own stay in the trash. [`Store::restore_reporting`] also reports what it
+//!   revived.
+//! - `trashed` lists one entry per deletion the user made: a record whose parents are live, or
+//!   that was trashed on its own before a parent was (blind-1 M18: deleting a list must not hide
+//!   the items already in the Trash). What a parent's deletion hid is inside the parent's entry.
 //! - `purge` permanently deletes records trashed before the cutoff; for a list or board that
 //!   includes everything inside it, whatever the inner records' own timestamps.
 
 use rusqlite::{Connection, OptionalExtension, params};
-use snipdeck_core::{BlobRef, BoardId, Feature, ItemId, ListId, Timestamp};
+use snipdeck_core::{BoardId, ItemId, ListId, Timestamp};
 
 use crate::batch::Ctx;
 use crate::codec::{
-    exists, from_nanos, id_bytes, id_from, nanos, not_found, require_board, require_item,
-    require_list,
+    blob_refs, exists, from_nanos, id_bytes, id_from, nanos, not_found, require_board,
+    require_item, require_list,
 };
 use crate::{Error, Result, TrashEntry, Trashable};
 
-/// One row per trash entry: kind (0 board, 1 list, 2 item), id, label, `deleted_at`.
+/// One row per trash entry: kind (0 board, 1 list, 2 item), id, label, `deleted_at`, preview
+/// (an item's own preview; empty for a list or board), kind key (an item's; empty otherwise).
 const ENTRIES: &str = "
-    SELECT 0 AS kind, id, name AS label, deleted_at FROM boards WHERE deleted_at IS NOT NULL
+    SELECT 0 AS kind, id, name AS label, deleted_at, '' AS preview, '' AS item_kind FROM boards WHERE deleted_at IS NOT NULL
     UNION ALL
-    SELECT 1, l.id, l.name, l.deleted_at
+    SELECT 1, l.id, l.name, l.deleted_at, '', ''
       FROM lists l JOIN boards b ON b.id = l.board_id
-     WHERE l.deleted_at IS NOT NULL AND b.deleted_at IS NULL
+     WHERE l.deleted_at IS NOT NULL AND (b.deleted_at IS NULL OR l.deleted_at < b.deleted_at)
     UNION ALL
-    SELECT 2, i.id, CASE WHEN i.title <> '' THEN i.title ELSE i.preview END, i.deleted_at
+    SELECT 2, i.id, CASE WHEN i.title <> '' THEN i.title ELSE i.preview END, i.deleted_at, i.preview, i.kind
       FROM items i JOIN lists l ON l.id = i.list_id JOIN boards b ON b.id = l.board_id
-     WHERE i.deleted_at IS NOT NULL AND l.deleted_at IS NULL AND b.deleted_at IS NULL";
+     WHERE i.deleted_at IS NOT NULL
+       AND (l.deleted_at IS NULL OR i.deleted_at < l.deleted_at)
+       AND (b.deleted_at IS NULL OR i.deleted_at < b.deleted_at)";
 
 pub(crate) fn trash(cx: &mut Ctx<'_>, target: Trashable, at: Timestamp) -> Result<()> {
     let at = nanos(at)?;
@@ -41,6 +45,14 @@ pub(crate) fn trash(cx: &mut Ctx<'_>, target: Trashable, at: Timestamp) -> Resul
     let (table, id) = match target {
         Trashable::Board(id) => {
             require_board(conn, id)?;
+            let live: i64 = conn.query_row(
+                "SELECT COUNT(*) FROM boards WHERE deleted_at IS NULL",
+                [],
+                |r| r.get(0),
+            )?;
+            if live < 2 {
+                return Err(Error::LastBoard);
+            }
             ("boards", id_bytes(id))
         }
         Trashable::List(id) => {
@@ -67,10 +79,12 @@ pub(crate) fn trashed(conn: &Connection) -> Result<Vec<TrashEntry>> {
             r.get::<_, Vec<u8>>(1)?,
             r.get::<_, String>(2)?,
             r.get::<_, i64>(3)?,
+            r.get::<_, String>(4)?,
+            r.get::<_, String>(5)?,
         ))
     })?;
     rows.map(|row| {
-        let (kind, id, label, deleted_at) = row?;
+        let (kind, id, label, deleted_at, preview, item_kind) = row?;
         let target = match kind {
             0 => Trashable::Board(id_from::<BoardId>(&id)?),
             1 => Trashable::List(id_from::<ListId>(&id)?),
@@ -79,6 +93,13 @@ pub(crate) fn trashed(conn: &Connection) -> Result<Vec<TrashEntry>> {
         Ok(TrashEntry {
             target,
             label,
+            preview,
+            // A kind this build does not know (a newer version's item) reads as unknown; it must not fail the list.
+            kind: if kind == 2 {
+                item_kind.parse().ok()
+            } else {
+                None
+            },
             deleted_at: from_nanos(deleted_at)?,
         })
     })
@@ -100,24 +121,21 @@ pub(crate) fn purge(cx: &mut Ctx<'_>, cutoff: Timestamp) -> Result<usize> {
     let doomed = "SELECT id FROM items WHERE deleted_at < ?1 OR list_id IN
                     (SELECT id FROM lists WHERE deleted_at < ?1 OR board_id IN
                       (SELECT id FROM boards WHERE deleted_at < ?1))";
-    let mut candidates = Vec::new();
-    {
-        let mut stmt = conn.prepare(&format!(
+    let candidates = blob_refs(
+        conn,
+        &format!(
             "SELECT blob_hash FROM item_formats WHERE blob_hash IS NOT NULL AND item_id IN ({doomed})
              UNION SELECT blob_hash FROM item_files WHERE blob_hash IS NOT NULL AND item_id IN ({doomed})"
-        ))?;
-        for hash in stmt.query_map([cutoff], |r| r.get::<_, Vec<u8>>(0))? {
-            let hash = <[u8; 32]>::try_from(hash?)
-                .map_err(|_| Error::Corrupt("a blob hash is not 32 bytes".to_owned()))?;
-            candidates.push(BlobRef::from_bytes(hash));
-        }
-    }
+        ),
+        [cutoff],
+    )?;
 
     // Foreign keys cascade from boards to lists to items to their content, and the
     // `items_fts_delete` trigger drops the search rows.
     conn.execute("DELETE FROM items WHERE deleted_at < ?1", [cutoff])?;
     conn.execute("DELETE FROM lists WHERE deleted_at < ?1", [cutoff])?;
     conn.execute("DELETE FROM boards WHERE deleted_at < ?1", [cutoff])?;
+    crate::groups::prune(conn)?;
     // Purged items may have held plaintext of sensitive items: after the commit, scrub their
     // blobs, then fold the WAL so their page images do not outlive them (review H1). Both are
     // best effort once the change is committed (review M4).
@@ -128,12 +146,113 @@ pub(crate) fn purge(cx: &mut Ctx<'_>, cutoff: Timestamp) -> Result<usize> {
     usize::try_from(entries).map_err(|_| Error::Corrupt("negative count".to_owned()))
 }
 
-/// [`Store::restore_with`](crate::Store::restore_with).
-pub(crate) fn restore_with(
+/// [`TrashRepo::purge_entry`](crate::TrashRepo::purge_entry).
+pub(crate) fn purge_entry(cx: &mut Ctx<'_>, target: Trashable) -> Result<()> {
+    let conn = cx.conn;
+    // The table, the id, the entry kind of `ENTRIES`, and the items that go with the record.
+    let (table, id, kind, doomed) = match target {
+        Trashable::Board(id) => (
+            "boards",
+            id_bytes(id),
+            0_i64,
+            "SELECT i.id FROM items i JOIN lists l ON l.id = i.list_id WHERE l.board_id = ?1",
+        ),
+        Trashable::List(id) => (
+            "lists",
+            id_bytes(id),
+            1,
+            "SELECT id FROM items WHERE list_id = ?1",
+        ),
+        Trashable::Item(id) => (
+            "items",
+            id_bytes(id),
+            2,
+            "SELECT id FROM items WHERE id = ?1",
+        ),
+    };
+    // Only what the Trash lists: a live record, or one inside a trashed parent, is not
+    // deletable here.
+    let listed: i64 = conn.query_row(
+        &format!("SELECT count(*) FROM ({ENTRIES}) WHERE kind = ?2 AND id = ?1"),
+        params![id, kind],
+        |r| r.get(0),
+    )?;
+    if listed == 0 {
+        return Err(match target {
+            Trashable::Board(id) => not_found(id),
+            Trashable::List(id) => not_found(id),
+            Trashable::Item(id) => not_found(id),
+        });
+    }
+    let candidates = blob_refs(
+        conn,
+        &format!(
+            "SELECT blob_hash FROM item_formats WHERE blob_hash IS NOT NULL AND item_id IN ({doomed})
+             UNION SELECT blob_hash FROM item_files WHERE blob_hash IS NOT NULL AND item_id IN ({doomed})"
+        ),
+        [&id],
+    )?;
+    // Foreign keys cascade down to the content; the `items_fts_delete` trigger drops the
+    // search rows.
+    conn.execute(&format!("DELETE FROM {table} WHERE id = ?1"), [&id])?;
+    crate::groups::prune(conn)?;
+    cx.post.release_scrubbed(candidates);
+    cx.post.checkpoint();
+    Ok(())
+}
+
+/// [`TrashRepo::is_stored`](crate::TrashRepo::is_stored).
+pub(crate) fn is_stored(conn: &rusqlite::Connection, target: Trashable) -> Result<bool> {
+    match target {
+        Trashable::Item(id) => exists(conn, "items", id_bytes(id)),
+        Trashable::List(id) => exists(conn, "lists", id_bytes(id)),
+        Trashable::Board(id) => exists(conn, "boards", id_bytes(id)),
+    }
+}
+
+/// [`TrashRepo::keep_list_items`](crate::TrashRepo::keep_list_items).
+pub(crate) fn keep_list_items(
     cx: &mut Ctx<'_>,
-    target: Trashable,
-    max_live_boards: Option<usize>,
-) -> Result<Vec<Trashable>> {
+    list: ListId,
+    kept_in: ListId,
+    items: &[ItemId],
+) -> Result<()> {
+    let conn = cx.conn;
+    conn.execute(
+        "DELETE FROM list_kept_items WHERE list_id = ?1",
+        [id_bytes(list)],
+    )?;
+    for (position, item) in items.iter().enumerate() {
+        conn.execute(
+            "INSERT INTO list_kept_items (list_id, item_id, kept_in, position) VALUES (?1, ?2, ?3, ?4)",
+            params![
+                id_bytes(list),
+                id_bytes(*item),
+                id_bytes(kept_in),
+                i64::try_from(position).map_err(|_| Error::Corrupt("position".to_owned()))?
+            ],
+        )?;
+    }
+    Ok(())
+}
+
+/// [`TrashRepo::list_kept_items`](crate::TrashRepo::list_kept_items).
+pub(crate) fn list_kept_items(conn: &Connection, list: ListId) -> Result<Vec<(ItemId, ListId)>> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT item_id, kept_in FROM list_kept_items WHERE list_id = ?1 ORDER BY position",
+    )?;
+    let rows = stmt.query_map([id_bytes(list)], |r| {
+        Ok((r.get::<_, Vec<u8>>(0)?, r.get::<_, Vec<u8>>(1)?))
+    })?;
+    rows.map(|row| {
+        let (item, kept_in) = row?;
+        Ok((id_from::<ItemId>(&item)?, id_from::<ListId>(&kept_in)?))
+    })
+    .collect()
+}
+
+/// [`Store::restore_reporting`](crate::Store::restore_reporting).
+pub(crate) fn restore_reporting(cx: &mut Ctx<'_>, target: Trashable) -> Result<Vec<Trashable>> {
     let tx = cx.conn;
     let mut revived = Vec::new();
     let board = match target {
@@ -170,16 +289,6 @@ pub(crate) fn restore_with(
         |r| r.get(0),
     )?;
     if board_trashed {
-        if let Some(max) = max_live_boards {
-            let live: i64 = tx.query_row(
-                "SELECT count(*) FROM boards WHERE deleted_at IS NULL",
-                [],
-                |r| r.get(0),
-            )?;
-            if usize::try_from(live).unwrap_or(usize::MAX) >= max {
-                return Err(snipdeck_core::Error::ProRequired(Feature::UnlimitedBoards).into());
-            }
-        }
         revived.push(Trashable::Board(board));
     }
     for record in &revived {
@@ -192,6 +301,9 @@ pub(crate) fn restore_with(
             &format!("UPDATE {table} SET deleted_at = NULL WHERE id = ?1"),
             [id],
         )?;
+        if let Trashable::Item(_) = record {
+            crate::groups::heal_restored(tx, id)?;
+        }
     }
     Ok(revived)
 }
