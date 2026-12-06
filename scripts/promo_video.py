@@ -14,7 +14,7 @@ docs/promo/snipdeck-promo.mp4 (H.264, yuv420p, 30 fps) and a short GIF.
 Needs: python3 with pillow, ffmpeg on PATH (`apt-get install -y ffmpeg`; Windows: `winget install ffmpeg`).
 Output over 5 MB is gitignored (docs/promo/.gitignore); commit only the script and storyboard.
 No audio. Add music only if licence-free, and credit it in docs/promo/script.md.
-Env: CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=2.
+Env: CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=1.
 """
 
 import argparse
@@ -120,7 +120,7 @@ def end_card(t: float) -> Image.Image:
 def render_shots(shots: Path) -> None:
     env = dict(os.environ, SNIPDECK_SHOT_SCALE="2", SNIPDECK_SHOTS_DIR=str(shots))
     for k, v in (("CARGO_PROFILE_DEV_DEBUG", "0"), ("CARGO_PROFILE_TEST_DEBUG", "0"),
-                 ("CARGO_INCREMENTAL", "0"), ("CARGO_BUILD_JOBS", "2")):
+                 ("CARGO_INCREMENTAL", "0"), ("CARGO_BUILD_JOBS", "1")):
         env.setdefault(k, v)
     shots.mkdir(parents=True, exist_ok=True)
     # Failures at 2x are expected (goldens are 1x); the renders are written before the compare.
