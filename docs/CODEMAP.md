@@ -3311,7 +3311,7 @@ is_unused | crates/snipdeck-app/src/main_binding.rs:429
 anything_visible | crates/snipdeck-app/src/main_binding.rs:456
 sync_tag_manager | crates/snipdeck-app/src/main_binding.rs:493
 tag_manager_window | crates/snipdeck-app/src/main_binding.rs:532
-open_tag_manager_on_new | crates/snipdeck-app/src/main_binding.rs:643
+open_tag_manager_on_new | crates/snipdeck-app/src/main_binding.rs:642
 open_tag_manager | crates/snipdeck-app/src/main_binding.rs:650
 sync_board_manager | crates/snipdeck-app/src/main_binding.rs:669
 other_boards | crates/snipdeck-app/src/main_binding.rs:722
