@@ -204,7 +204,10 @@ fn a_welcome_help_button_shows_its_tip() {
             continue;
         };
         tried += 1;
-        let before = h.render_settled();
+        // An untouched window of the same step is the reference (`h` has drawn already).
+        let reference = Harness::new(OnboardingWindow::new, 900, 900);
+        editor::onboarding(&reference.component, step);
+        let before = reference.render_settled();
         let position = slint::LogicalPosition::new(b.1 + b.3 / 2.0, b.2 + b.4 / 2.0);
         let w = h.component.window();
         w.dispatch_event(WindowEvent::PointerMoved { position });
