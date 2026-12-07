@@ -36,3 +36,11 @@ UPDATE_GOLDEN=1 rewrites goldens (see `crates/snipdeck-ui/src/testing.rs`).
 - Windows only (unverified until the owner runs it): the section jump with the dropdown in its own window; the fill form following a frame late.
 - Build: `polish-2.md` / `polish-4.md` notes: swap 24G first; run ONE cargo invocation per package, not one per test file (each `--test` run recompiles snipdeck-ui, about 6 min).
 - #146 is open into the base; blind-3 #12 is not on the base until it merges.
+
+## Status (claude/carry-lows PR)
+- DONE: blind-3 #11 (symbol paste toast quotes the glyph; copy stays plain "Copied", like an item's), blind-4 L1 test
+  (`panel_logic::the_new_label_goes_before_the_board_name_is_cut`), "sensitive" lowercase as an adjective in running prose
+  (kind names stay "Sensitive"), `report.rs` plural-aware counts.
+- FINDING (not changed): at 225 % text on the narrowest window a seven-letter board name is 155.25 px of its 157 px natural width
+  (the floor is sized for the 69 px picker). Owner call whether the floor should follow the name.
+- NOT DONE (optional): the walk-every-Settings-section test for `layout::land_on_first_control`.
