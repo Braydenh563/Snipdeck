@@ -8,6 +8,7 @@ import { Icon } from "components/icon.slint";
 import { Button, ButtonVariant } from "components/button.slint";
 import { IconButton } from "components/icon-button.slint";
 import { Toggle } from "components/choice.slint";
+import { Toast, ToastKind, ToastPhase } from "components/feedback.slint";
 import { Dialog, DialogVariant } from "components/dialog.slint";
 import { SelectField } from "components/form.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
@@ -66,6 +67,16 @@ export component BoardManager inherits Window {
     // Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z): the host undoes or redoes the last library change, as in the Main window.
     callback undo-requested();
     callback redo-requested();
+
+    // The host's one toast, shown here too while this window has the keyboard (an Undo for a board deleted from the
+    // board editor or from the rows would otherwise only show in the Main window and the Panel).
+    in property <string> toast-text;
+    in property <ToastKind> toast-kind: ToastKind.neutral;
+    in property <ToastPhase> toast-phase: ToastPhase.hold;
+    in property <string> toast-undo-label;
+    callback toast-undo();
+    callback toast-dismissed();
+    callback toast-hover-changed(hovered: bool);
 
     // Gives the keyboard back to the rows: a change replaces the rows, and the button that was clicked is gone with them.
     public function focus-list() { scope.focus(); }
@@ -415,6 +426,20 @@ export component BoardManager inherits Window {
                 }
             }
         }
+    }
+
+    if root.toast-text != "": Toast {
+        text: root.toast-text;
+        kind: root.toast-kind;
+        phase: root.toast-phase;
+        undo-label: root.toast-undo-label;
+        undo => { root.toast-undo(); scope.focus(); }
+        hover-changed(h) => { root.toast-hover-changed(h); }
+        dismissed => { root.toast-dismissed(); }
+        width: min(self.preferred-width, 480px * SystemLook.text-scale, root.width - 2 * Space.s4);
+        height: self.preferred-height;
+        x: (root.width - self.width) / 2;
+        y: root.height - self.height - Space.s4;
     }
 
     TipLayer { suppressed: root.delete-index >= 0; }
