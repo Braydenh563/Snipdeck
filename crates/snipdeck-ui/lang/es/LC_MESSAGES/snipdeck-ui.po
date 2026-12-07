@@ -5809,6 +5809,9 @@ msgstr "{}: {} no se conservó como activador porque un fragmento solo tiene un 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}: {} no se conservó como activador porque se activa tras un separador y un activador de Snipdeck no espera uno."
 
+msgid "{}; {}"
+msgstr "{}; {}"
+
 msgid "“d” for days"
 msgstr "“d” para días"
 

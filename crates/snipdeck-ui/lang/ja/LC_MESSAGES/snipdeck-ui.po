@@ -5743,6 +5743,9 @@ msgstr "{}：{} は、1 つのスニペットにトリガーは 1 つだけな�
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}：{} は区切り文字の後で動作するもので、Snipdeck のトリガーは区切りを待たないため、トリガーとして残しませんでした。"
 
+msgid "{}; {}"
+msgstr "{}、{}"
+
 msgid "“d” for days"
 msgstr "“d” は日"
 

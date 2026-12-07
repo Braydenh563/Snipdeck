@@ -5809,6 +5809,9 @@ msgstr "{}: {} wurde nicht als Kürzel übernommen, weil ein Textbaustein nur ei
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}: {} wurde nicht als Kürzel übernommen, weil es nach einem Trennzeichen ausgelöst wird und ein Snipdeck-Kürzel nicht darauf wartet."
 
+msgid "{}; {}"
+msgstr "{}; {}"
+
 msgid "“d” for days"
 msgstr "“d” für Tage"
 

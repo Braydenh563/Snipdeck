@@ -19,6 +19,8 @@
 - 7: DetailPane `selected-count`: with items selected and no cursor item it says "Click one item to see its details."; test in main_window_logic.rs; 6 locales.
 - i18n check --strict passes.
 
+- M19 (follow-up PR, branch claude/leftovers-wording-2): ImportReport.in_trash; toast + preview line; 6 locales; reviewer findings 1,2,3,6 fixed, 4 (Trash read cost) noted, 5 and 7 intended.
+
 ## Next
 Run targeted tests (main_window_logic, i18n, wording_lint, editors_logic, app cli + settings_window, goldens for onboarding/settings/panel Recent text), reviewer subagent, commit, push, PR, subscribe, message hub.
 

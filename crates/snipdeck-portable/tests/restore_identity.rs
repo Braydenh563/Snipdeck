@@ -197,6 +197,43 @@ fn a_restored_item_that_is_also_in_the_trash_is_counted() {
     assert_eq!((again.items_added, again.in_trash), (0, 0));
 }
 
+/// An import that skips duplicates names only the items it adds: one whose text is both live
+/// and in the Trash is skipped, so it is not a twin worth naming.
+#[test]
+fn a_skipped_duplicate_is_not_counted_as_a_trash_twin() {
+    let mut src = store();
+    let sb = board(&mut src, "From");
+    let sl = list(&mut src, sb.id, "L");
+    text_item(&mut src, sl.id, "Live and trashed", "same as live");
+    text_item(&mut src, sl.id, "Only trashed", "same as trashed");
+    text_item(&mut src, sl.id, "Brand new", "nothing like it");
+    let bytes = backup_of(&src);
+
+    let mut s = store();
+    let b = board(&mut s, "Mine");
+    let l = list(&mut s, b.id, "L");
+    text_item(&mut s, l.id, "Kept", "same as live");
+    let copy = text_item(&mut s, l.id, "Copy", "same as live");
+    let gone = text_item(&mut s, l.id, "Gone", "same as trashed");
+    s.trash(Trashable::Item(copy.id), at(100)).unwrap();
+    s.trash(Trashable::Item(gone.id), at(100)).unwrap();
+
+    let options = ImportOptions {
+        merge: MergeStrategy::SkipDuplicates,
+        ..ImportOptions::default()
+    };
+    let report = import_archive(&mut s, Cursor::new(bytes), "x", at(60), &options).unwrap();
+    assert_eq!(
+        (
+            report.items_added,
+            report.duplicates_skipped,
+            report.in_trash
+        ),
+        (2, 1, 1),
+        "{report:?}"
+    );
+}
+
 #[test]
 fn a_restore_into_a_library_with_an_empty_trash_says_nothing_about_it() {
     let s = sample_store();

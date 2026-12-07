@@ -5809,6 +5809,9 @@ msgstr "{}: {} não foi mantido como gatilho, porque um trecho tem só um gatilh
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}: {} não foi mantido como gatilho, porque dispara depois de um separador e um gatilho do Snipdeck não espera por um."
 
+msgid "{}; {}"
+msgstr "{}; {}"
+
 msgid "“d” for days"
 msgstr "“d” para dias"
 

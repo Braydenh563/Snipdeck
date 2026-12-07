@@ -9291,20 +9291,21 @@ Known | crates/snipdeck-portable/src/decoded.rs:29
 impl Known | crates/snipdeck-portable/src/decoded.rs:45
 from_hashes | crates/snipdeck-portable/src/decoded.rs:47
 of | crates/snipdeck-portable/src/decoded.rs:56
-Fetch | crates/snipdeck-portable/src/decoded.rs:102
-Decoded | crates/snipdeck-portable/src/decoded.rs:106
-impl std::fmt::Debug for Decoded<'_> | crates/snipdeck-portable/src/decoded.rs:113
-fmt | crates/snipdeck-portable/src/decoded.rs:114
-impl Decoded<'a> | crates/snipdeck-portable/src/decoded.rs:122
-new | crates/snipdeck-portable/src/decoded.rs:124
-with_assets | crates/snipdeck-portable/src/decoded.rs:134
-vet_triggers | crates/snipdeck-portable/src/decoded.rs:155
-leave_triggers | crates/snipdeck-portable/src/decoded.rs:179
-keep_flags | crates/snipdeck-portable/src/decoded.rs:193
-twins_in_trash | crates/snipdeck-portable/src/decoded.rs:249
-known_for | crates/snipdeck-portable/src/decoded.rs:263
-preview | crates/snipdeck-portable/src/decoded.rs:277
-apply | crates/snipdeck-portable/src/decoded.rs:387
+trashed_hashes | crates/snipdeck-portable/src/decoded.rs:91
+Fetch | crates/snipdeck-portable/src/decoded.rs:107
+Decoded | crates/snipdeck-portable/src/decoded.rs:111
+impl std::fmt::Debug for Decoded<'_> | crates/snipdeck-portable/src/decoded.rs:118
+fmt | crates/snipdeck-portable/src/decoded.rs:119
+impl Decoded<'a> | crates/snipdeck-portable/src/decoded.rs:127
+new | crates/snipdeck-portable/src/decoded.rs:129
+with_assets | crates/snipdeck-portable/src/decoded.rs:139
+vet_triggers | crates/snipdeck-portable/src/decoded.rs:160
+leave_triggers | crates/snipdeck-portable/src/decoded.rs:184
+keep_flags | crates/snipdeck-portable/src/decoded.rs:198
+twins_in_trash | crates/snipdeck-portable/src/decoded.rs:254
+known_for | crates/snipdeck-portable/src/decoded.rs:268
+preview | crates/snipdeck-portable/src/decoded.rs:282
+apply | crates/snipdeck-portable/src/decoded.rs:392
 
 ### crates/snipdeck-portable/src/dto.rs
 
@@ -11844,7 +11845,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/tests/groups.rs` | 11 |
 | `crates/snipdeck-portable/tests/hostile.rs` | 22 |
 | `crates/snipdeck-portable/tests/importers.rs` | 42 |
-| `crates/snipdeck-portable/tests/restore_identity.rs` | 11 |
+| `crates/snipdeck-portable/tests/restore_identity.rs` | 12 |
 | `crates/snipdeck-portable/tests/sensitive.rs` | 21 |
 | `crates/snipdeck-portable/tests/triggers.rs` | 4 |
 | `crates/snipdeck-portable/tests/two_phase.rs` | 6 |

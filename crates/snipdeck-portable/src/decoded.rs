@@ -59,21 +59,7 @@ impl Known {
             hashes: by_item.values().copied().collect(),
             ..Self::default()
         };
-        for entry in lib.trashed()? {
-            if let (Trashable::Item(id), false) = (entry.target, entry.sensitive) {
-                match lib.trashed_formats(id) {
-                    Ok(formats) => {
-                        known.trashed.insert(hash_formats(&formats));
-                    }
-                    // Gone since the listing, or locked: not a twin worth naming.
-                    Err(
-                        snipdeck_store::Error::NotFound { .. }
-                        | snipdeck_store::Error::EncryptionLocked,
-                    ) => {}
-                    Err(e) => return Err(e.into()),
-                }
-            }
-        }
+        known.trashed = trashed_hashes(lib);
         for board in lib.boards()? {
             let board_key = name_key(board.name.as_str());
             known.board_ids.insert(board.id);
@@ -97,6 +83,25 @@ impl Known {
         }
         Ok(known)
     }
+}
+
+/// The content hashes of the items in the Trash of `lib` (not sensitive ones, whose content is
+/// never read). Best effort: the count it feeds is advice, so a Trash that cannot be read, or an
+/// item that vanished meanwhile, only means no twin is named; it must not stop a restore.
+fn trashed_hashes<L: Library>(lib: &L) -> HashSet<[u8; 32]> {
+    let Ok(entries) = lib.trashed() else {
+        return HashSet::new();
+    };
+    entries
+        .into_iter()
+        .filter_map(|entry| match (entry.target, entry.sensitive) {
+            (Trashable::Item(id), false) => lib
+                .trashed_formats(id)
+                .ok()
+                .map(|formats| hash_formats(&formats)),
+            _ => None,
+        })
+        .collect()
 }
 
 type Fetch<'a> = Box<dyn FnMut(&AssetRef) -> Result<Vec<u8>> + Send + 'a>;

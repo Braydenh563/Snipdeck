@@ -5743,6 +5743,9 @@ msgstr "{}：{} 未保留为触发词，因为一个片段只有一个触发词�
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}：{} 未保留为触发词，因为它在分隔符之后触发，而 Snipdeck 的触发词不会等待分隔符。"
 
+msgid "{}; {}"
+msgstr "{}；{}"
+
 msgid "“d” for days"
 msgstr "“d” 表示天"
 

@@ -5809,6 +5809,9 @@ msgstr "{} : {} n’a pas été conservé comme déclencheur, car un extrait n�
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{} : {} n’a pas été conservé comme déclencheur, car il se déclenche après un séparateur et un déclencheur Snipdeck n’en attend pas."
 
+msgid "{}; {}"
+msgstr "{} ; {}"
+
 msgid "“d” for days"
 msgstr "“d” pour les jours"
 

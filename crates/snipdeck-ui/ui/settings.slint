@@ -2046,6 +2046,15 @@ export component SettingsPage inherits Window {
                             accessible-role: text;
                             accessible-label: self.text;
                         }
+                        if root.import-problem == "" && root.import-in-trash > 0: Text {
+                            text: @tr("{} of them is also in the Trash" | "{} of them are also in the Trash" % root.import-in-trash, root.import-in-trash);
+                            color: Theme.text-secondary;
+                            font-family: Fonts.sans;
+                            font-size: Type.sm;
+                            wrap: word-wrap;
+                            accessible-role: text;
+                            accessible-label: self.text;
+                        }
                         if root.import-problem == "" && root.import-boards > 0: Text {
                             text: @tr("{} new board will be made" | "{} new boards will be made" % root.import-boards, root.import-boards);
                             color: Theme.text-secondary;
@@ -2057,15 +2066,6 @@ export component SettingsPage inherits Window {
                         }
                         if root.import-problem == "" && root.import-duplicates > 0: Text {
                             text: @tr("{} already in your library, skipped" | "{} already in your library, skipped" % root.import-duplicates, root.import-duplicates);
-                            color: Theme.text-secondary;
-                            font-family: Fonts.sans;
-                            font-size: Type.sm;
-                            wrap: word-wrap;
-                            accessible-role: text;
-                            accessible-label: self.text;
-                        }
-                        if root.import-problem == "" && root.import-in-trash > 0: Text {
-                            text: @tr("{} of them is also in the Trash" | "{} of them are also in the Trash" % root.import-in-trash, root.import-in-trash);
                             color: Theme.text-secondary;
                             font-family: Fonts.sans;
                             font-size: Type.sm;
