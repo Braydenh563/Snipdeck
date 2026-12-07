@@ -4292,7 +4292,9 @@ ui_tests! {
             ui.window().dispatch_event(WindowEvent::PointerReleased { position: at, button: PointerEventButton::Left });
         }
         settle();
-        assert_eq!(take(&log), ["rclick:8:0", "rclick:8:1"]);
+        // As on an item row: the first press is a click, the second a double click, and the second release is a
+        // click again. The host decides what each does (`click_action`: a click does nothing in "Double click uses").
+        assert_eq!(take(&log), ["rclick:8:0", "rclick:8:1", "rclick:8:0"]);
         assert_eq!(ElementHandle::find_by_accessible_label(&ui, "Save to…").count(), 0);
     }
 
