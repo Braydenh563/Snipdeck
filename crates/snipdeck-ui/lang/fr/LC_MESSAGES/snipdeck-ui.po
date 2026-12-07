@@ -4240,8 +4240,10 @@ msgstr "La vérification d’intégrité n’a pas pu s’exécuter : {}"
 msgid "The integrity check found no problems."
 msgstr "La vérification d’intégrité n’a trouvé aucun problème."
 
-msgid "The integrity check found {} problem(s); the first: {}"
-msgstr "La vérification d’intégrité a trouvé {} problème(s) ; le premier : {}"
+msgid "The integrity check found {} problem: {}"
+msgid_plural "The integrity check found {} problems; the first: {}"
+msgstr[0] "La vérification d’intégrité a trouvé {} problème : {}"
+msgstr[1] "La vérification d’intégrité a trouvé {} problèmes ; le premier : {}"
 
 msgid "The items cannot be read: {}"
 msgstr "Les extraits ne peuvent pas être lus : {}"
@@ -4728,6 +4730,12 @@ msgstr "Utiliser {} pour respecter AA"
 
 msgid "Used"
 msgstr "Utilisé"
+
+msgid "Used only when the Panel opens from its tab. Set Open a docked Panel by to Hover, Click or both."
+msgstr "Utilisé seulement quand le Panneau s’ouvre depuis son onglet. Réglez Ouvrir un panneau ancré par sur Survol, Clic ou les deux."
+
+msgid "Used only when the tab opens on hover. Set Open a docked Panel by to Hover or Hover and click."
+msgstr "Utilisé seulement quand l’onglet s’ouvre au survol. Réglez Ouvrir un panneau ancré par sur Survol ou Survol et clic."
 
 msgid "User guide"
 msgstr "Guide de l’utilisateur"
@@ -5671,6 +5679,11 @@ msgid_plural "{} sensitive items are encrypted with a key this library does not 
 msgstr[0] "{} extrait sensible est chiffré avec une clé que cette bibliothèque ne possède pas et a été ignoré."
 msgstr[1] "{} extraits sensibles sont chiffrés avec une clé que cette bibliothèque ne possède pas et ont été ignorés."
 
+msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
+msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
+msgstr[0] "{} extrait sensible est stocké en clair (pas encore de clé de chiffrement) : masqué et lisible, mais non chiffré."
+msgstr[1] "{} extraits sensibles sont stockés en clair (pas encore de clé de chiffrement) : masqués et lisibles, mais non chiffrés."
+
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "{} extrait sensible a été laissé de côté à la création de ce fichier."
@@ -5681,11 +5694,10 @@ msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "{} extrait sensible ne figurait pas dans la sauvegarde."
 msgstr[1] "{} extraits sensibles ne figuraient pas dans la sauvegarde."
 
-msgid "{} sensitive item(s) are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
-msgstr "{} extrait(s) sensible(s) sont stockés en clair (pas encore de clé de chiffrement) : masqués et lisibles, mais non chiffrés."
-
-msgid "{} sensitive item(s), the key is present."
-msgstr "{} extrait(s) sensible(s), la clé est présente."
+msgid "{} sensitive item, the key is present."
+msgid_plural "{} sensitive items, the key is present."
+msgstr[0] "{} extrait sensible, la clé est présente."
+msgstr[1] "{} extraits sensibles, la clé est présente."
 
 msgid "{} takes a whole number from 1 to {}; 1 is the clipboard now"
 msgstr "{} prend un nombre entier de 1 à {} ; 1 est le presse-papiers actuel"

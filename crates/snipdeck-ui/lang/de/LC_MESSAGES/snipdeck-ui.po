@@ -4240,8 +4240,10 @@ msgstr "Die Integritätsprüfung konnte nicht ausgeführt werden: {}"
 msgid "The integrity check found no problems."
 msgstr "Die Integritätsprüfung hat keine Probleme gefunden."
 
-msgid "The integrity check found {} problem(s); the first: {}"
-msgstr "Die Integritätsprüfung hat {} Problem(e) gefunden; das erste: {}"
+msgid "The integrity check found {} problem: {}"
+msgid_plural "The integrity check found {} problems; the first: {}"
+msgstr[0] "Die Integritätsprüfung hat {} Problem gefunden: {}"
+msgstr[1] "Die Integritätsprüfung hat {} Probleme gefunden; das erste: {}"
 
 msgid "The items cannot be read: {}"
 msgstr "Die Textbausteine können nicht gelesen werden: {}"
@@ -4728,6 +4730,12 @@ msgstr "{} verwenden, um AA zu erfüllen"
 
 msgid "Used"
 msgstr "Verwendet"
+
+msgid "Used only when the Panel opens from its tab. Set Open a docked Panel by to Hover, Click or both."
+msgstr "Wird nur verwendet, wenn sich das Panel über seinen Reiter öffnet. Stelle „Angedocktes Panel öffnen durch“ auf Darüberfahren, Klick oder beides."
+
+msgid "Used only when the tab opens on hover. Set Open a docked Panel by to Hover or Hover and click."
+msgstr "Wird nur verwendet, wenn sich der Reiter beim Darüberfahren öffnet. Stelle „Angedocktes Panel öffnen durch“ auf Darüberfahren oder Darüberfahren und Klick."
 
 msgid "User guide"
 msgstr "Benutzerhandbuch"
@@ -5671,6 +5679,11 @@ msgid_plural "{} sensitive items are encrypted with a key this library does not 
 msgstr[0] "{} vertraulicher Textbaustein ist mit einem Schlüssel verschlüsselt, den diese Bibliothek nicht hat, und wurde übersprungen."
 msgstr[1] "{} vertrauliche Textbausteine sind mit einem Schlüssel verschlüsselt, den diese Bibliothek nicht hat, und wurden übersprungen."
 
+msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
+msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
+msgstr[0] "{} vertraulicher Textbaustein liegt als Klartext vor (noch kein Verschlüsselungsschlüssel): maskiert und lesbar, aber nicht verschlüsselt."
+msgstr[1] "{} vertrauliche Textbausteine liegen als Klartext vor (noch kein Verschlüsselungsschlüssel): maskiert und lesbar, aber nicht verschlüsselt."
+
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "{} vertraulicher Textbaustein wurde beim Erstellen dieser Datei weggelassen."
@@ -5681,11 +5694,10 @@ msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "{} vertraulicher Textbaustein war nicht in der Sicherung."
 msgstr[1] "{} vertrauliche Textbausteine waren nicht in der Sicherung."
 
-msgid "{} sensitive item(s) are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
-msgstr "{} vertrauliche Textbausteine liegen als Klartext vor (noch kein Verschlüsselungsschlüssel): maskiert und lesbar, aber nicht verschlüsselt."
-
-msgid "{} sensitive item(s), the key is present."
-msgstr "{} vertrauliche Textbausteine, der Schlüssel ist vorhanden."
+msgid "{} sensitive item, the key is present."
+msgid_plural "{} sensitive items, the key is present."
+msgstr[0] "{} vertraulicher Textbaustein, der Schlüssel ist vorhanden."
+msgstr[1] "{} vertrauliche Textbausteine, der Schlüssel ist vorhanden."
 
 msgid "{} takes a whole number from 1 to {}; 1 is the clipboard now"
 msgstr "{} nimmt eine ganze Zahl von 1 bis {}; 1 ist die aktuelle Zwischenablage"

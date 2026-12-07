@@ -1191,9 +1191,13 @@ export component SettingsPage inherits Window {
                     }
                     SettingRow {
                         title: @tr("Hover delay");
-                        description: @tr("How long the pointer rests on the tab before the Panel opens, from 0 to {} milliseconds.", root.dock-hover-delay-max);
+                        description: root.dock-trigger-index == 1 || root.dock-trigger-index == 3
+                            ? @tr("How long the pointer rests on the tab before the Panel opens, from 0 to {} milliseconds.", root.dock-hover-delay-max)
+                            : @tr("Used only when the tab opens on hover. Set Open a docked Panel by to Hover or Hover and click.");
                         NumberStepper {
                             label: @tr("Hover delay");
+                            // Read only when the tab opens on hover.
+                            enabled: root.dock-trigger-index == 1 || root.dock-trigger-index == 3;
                             decrease-label: @tr("Shorten the hover delay");
                             increase-label: @tr("Lengthen the hover delay");
                             unit: @tr("ms");
@@ -1209,9 +1213,13 @@ export component SettingsPage inherits Window {
                     }
                     SettingRow {
                         title: @tr("Leave delay");
-                        description: @tr("How long the pointer stays off the open Panel before it tucks away, from 0 to {} milliseconds.", root.dock-leave-delay-max);
+                        description: root.dock-trigger-index != 0
+                            ? @tr("How long the pointer stays off the open Panel before it tucks away, from 0 to {} milliseconds.", root.dock-leave-delay-max)
+                            : @tr("Used only when the Panel opens from its tab. Set Open a docked Panel by to Hover, Click or both.");
                         NumberStepper {
                             label: @tr("Leave delay");
+                            // Read only when a docked Panel tucks away.
+                            enabled: root.dock-trigger-index != 0;
                             decrease-label: @tr("Shorten the leave delay");
                             increase-label: @tr("Lengthen the leave delay");
                             unit: @tr("ms");
@@ -1859,6 +1867,8 @@ export component SettingsPage inherits Window {
                         spacing: Space.s2;
                         alignment: start;
                         padding-top: Space.s3;
+                        // Clear of the Export row: without it the two rows of buttons sat 8 px apart.
+                        padding-bottom: Space.s2;
                         Button {
                             text: @tr("Back up now");
                             enabled: root.has-data-folder && (!root.backup-busy || root.backup-busy-op == 1);
