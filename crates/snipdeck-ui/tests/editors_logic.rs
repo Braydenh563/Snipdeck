@@ -2586,6 +2586,28 @@ ui_tests! {
         }
     }
 
+    // Blind 4, M10: a person who landed in a language they cannot read types the English word and still finds the row.
+    fn the_language_row_is_found_by_its_english_name_in_another_language() {
+        struct English;
+        impl Drop for English {
+            fn drop(&mut self) {
+                let _ = slint::select_bundled_translation("");
+            }
+        }
+        let (ui, _log) = settings();
+        let _english = English;
+        slint::select_bundled_translation("de").expect("de is bundled");
+        settle();
+        let filter = SettingsFilter::get(&ui);
+        filter.set_query("zzzz".into());
+        settle();
+        assert!(missing(&ui, "Sprache", AccessibleRole::Combobox), "a query that matches nothing hides the row");
+        filter.set_query("language".into());
+        settle();
+        let _ = find(&ui, "Sprache", AccessibleRole::Combobox);
+        filter.set_query(String::new().into());
+    }
+
     fn a_backup_row_deletes_on_the_second_press_and_the_first_only_asks() {
         let (ui, log) = settings();
         take(&log);

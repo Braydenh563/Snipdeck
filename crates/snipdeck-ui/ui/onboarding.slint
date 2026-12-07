@@ -14,6 +14,7 @@ import { Toggle } from "components/choice.slint";
 import { HotkeyRecorder } from "components/hotkey_recorder.slint";
 import { HotkeyHealthLine } from "components/hotkey_health.slint";
 import { FieldError } from "components/text_field.slint";
+import { TipLayer } from "components/tip-host.slint";
 import { FormSection, FormScroll, SettingRow, Segmented } from "components/form.slint";
 import { HotkeySetting } from "settings.slint";
 
@@ -566,4 +567,6 @@ export component OnboardingWindow inherits Window {
             }
         }
     }
+
+    TipLayer { }
 }
