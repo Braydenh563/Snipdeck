@@ -1790,6 +1790,21 @@ ui_tests! {
         assert!(find(&ui, "Commands (Ctrl+K)", AccessibleRole::Button).size().width > keys + 40.0, "the keys go at the list's 854, not the window's");
     }
 
+    // Leftovers: with items checked and the cursor on none, the empty pane must not say "Select an item" beside "1 selected".
+    fn the_empty_detail_pane_does_not_ask_to_select_when_items_are_selected() {
+        let (ui, _log) = start();
+        ui.set_detail_open(true);
+        ui.window().set_size(slint::LogicalSize::new(232.0 + 360.0 + 854.0, 640.0));
+        ui.set_detail(snipdeck_ui::DetailData::default());
+        ui.set_selected_count(0);
+        settle();
+        assert!(ui.get_detail_shown());
+        let _ = find(&ui, "Select an item to see its details.", AccessibleRole::Text);
+        ui.set_selected_count(1);
+        settle();
+        let _ = find(&ui, "Click one item to see its details.", AccessibleRole::Text);
+    }
+
     // Item 6: the Detail pane has its own splitter (drag, Left / Right, Home / End) and a toggle that gives the room back.
     fn the_detail_splitter_drags_the_pane_within_its_bounds() {
         use slint::platform::{PointerEventButton, WindowEvent};

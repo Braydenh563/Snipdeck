@@ -677,6 +677,9 @@ msgstr "クリックで現在の色にする · Shift+クリックでコピー"
 msgid "Click me to paste"
 msgstr "クリックして貼り付け"
 
+msgid "Click one item to see its details."
+msgstr "詳細を見るには、スニペットを1つクリックします。"
+
 msgid "Click or Enter pastes. Shift+click or Shift+Enter copies."
 msgstr "クリックまたは Enter で貼り付け。Shift+クリックまたは Shift+Enter でコピー。"
 
@@ -869,7 +872,7 @@ msgstr "{} {} をコピー"
 msgid "CopyQ export"
 msgstr "CopyQ エクスポート"
 
-msgid "Couldn’t change the Windows start-up entry"
+msgid "Couldn’t change the Windows startup entry"
 msgstr "Windows のスタートアップ項目を変更できませんでした"
 
 msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
@@ -2816,7 +2819,7 @@ msgstr "オレンジ"
 msgid "Other colour"
 msgstr "別の色"
 
-msgid "Outside that folder Snipdeck writes only the Windows start-up entry (if you turn it on) and the clipboard when you use an item."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on) and the clipboard when you use an item."
 msgstr "このフォルダーの外にSnipdeckが書き込むのは、Windowsのスタートアップスニペット（オンにした場合）と、スニペットを使うときのクリップボードだけです。"
 
 msgid "PNG ink: dark (click for theme colour)"
@@ -3963,7 +3966,7 @@ msgstr "パネルやメインウィンドウで入力すると、すべてのリ
 msgid "Start with Windows"
 msgstr "Windows の起動時に開始"
 
-msgid "Start-up"
+msgid "Startup"
 msgstr "起動"
 
 msgid "Stay in the tray"
