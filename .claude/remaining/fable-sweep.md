@@ -9,13 +9,12 @@ Cold build of the targeted UI tests took about 35 min here; run only the test fi
 ## Done
 - PR 1 (Fill preview edge, detail pane gap, "Tags…", Help notices row): goldens blessed (13, each diff checked: the nine Fill shots differ only in x 406-424, the preview's right edge), catalogue and code map regenerated, targeted tests green (18 test files), reviewed by a Sonnet reviewer (approve).
 
-## In work (PR 2, not pushed until PR 1 CI is done)
-- Troubleshoot plural wording: `doctor.rs` Display (done, test `a_count_of_one_is_worded_as_one`), `headless.rs` (done), `ui/doctor_texts.slint` kinds 5, 12, 13 as `@tr` plurals, six locales, fixture text in `tests/support/editor_fixture.rs:158`, help-troubleshoot goldens.
-- Settings: Hover delay enabled only when "Open a docked Panel by" is Hover or Hover and click; Leave delay only when it is not Off (`ui/settings.slint:1192-1228`; `dock.rs:124-150` shows where each is read).
+## In work
+- PR 2 (branch `claude/fable-polish-sweep-2`, stacked on PR 1): Troubleshoot wording says "1 problem" / "1 sensitive item" (Rust Display, headless, `ui/doctor_texts.slint` plurals, six locales); Hover delay is enabled only for Hover / Hover and click, Leave delay only when the trigger is not Off (test `the_dock_delays_are_enabled_only_when_they_are_read`); 8 px more under the backups button row; new golden `settings-lower-light` (Typing to Support, which no golden showed). Goldens blessed (11 + 1 new), each diff measured: two Troubleshoot shots differ in the one sentence; five Settings shots in the two delay steppers plus the scrollbar thumb; four in the scrollbar thumb only (5 px, the page is 8 px taller).
 
 ## Findings not fixed (candidates)
 - Caret: the 2 px text caret (`components/text_field.slint:168` `caret-w: Space.s0-5`) covers the left edge of the first letter (measured in symbols-characters-320-light: caret x 22-23, the "S" starts at x 23; in item-editor-text-tools-light "fn" reads as one glyph). 1 px would match Windows; changes every golden with a focused field (check each diff is a 1 px column).
-- Settings: `tests/editors.rs:598` says "Tall enough for every section" but 2400 px ends in Privacy: no golden shows Backups and your data, Export, Import, Erase (`ui/settings.slint:1671-2112`). Not yet looked at.
+- (fixed in PR 2) Settings: `tests/editors.rs:598` says "Tall enough for every section" but 2400 px ends in Privacy: no golden shows Backups and your data, Export, Import, Erase (`ui/settings.slint:1671-2112`). Not yet looked at.
 - Item editor: the header bar holds only the Preview button (`ui/editors.slint`, ItemEditor ~696).
 - Panel Cards: on hover the row actions squeeze the card's preview text to a narrow column ("A / gentl…" in panel-cards-light, card 2).
 - `snipdeck-portable/src/report.rs:311-369`: "item(s)" in the English Display of import warnings; the UI wording (`import_texts.slint`) is already plural, so this is log text only. Left.

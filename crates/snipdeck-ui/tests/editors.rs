@@ -619,6 +619,23 @@ fn settings_page_support_backups_data_and_privacy() {
     assert_golden("settings-demo-light", &render(&h));
 }
 
+/// The sections under Privacy (backups, export, import, erase): the 2400 px shots above end before them.
+const LOWER_GROUPS: (u32, u32) = (2300, 1800);
+
+#[test]
+fn settings_page_lower_sections() {
+    let h = Harness::new(
+        SettingsPage::new,
+        SETTINGS.0,
+        LOWER_GROUPS.0 + LOWER_GROUPS.1,
+    );
+    fixture::settings(&h.component);
+    assert_golden(
+        "settings-lower-light",
+        &rows(&render(&h), LOWER_GROUPS.0, LOWER_GROUPS.1),
+    );
+}
+
 #[test]
 fn settings_page_conflict_empty_and_narrow() {
     let h = Harness::new(SettingsPage::new, 420, 900);
