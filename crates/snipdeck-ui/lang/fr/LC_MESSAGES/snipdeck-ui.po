@@ -877,7 +877,7 @@ msgid "CopyQ export"
 msgstr "Export CopyQ"
 
 msgid "Couldn’t change the Windows startup entry"
-msgstr "Impossible de modifier l'entrée de démarrage de Windows"
+msgstr "Impossible de modifier l’entrée de démarrage de Windows"
 
 msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
 msgstr "Impossible de vider les anciens extraits de la Corbeille. Redémarrez Snipdeck pour réessayer ; si cela échoue encore, vérifiez que le dossier de données est accessible en écriture."

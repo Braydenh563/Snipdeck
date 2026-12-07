@@ -2820,7 +2820,7 @@ msgid "Other colour"
 msgstr "別の色"
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on) and the clipboard when you use an item."
-msgstr "このフォルダーの外にSnipdeckが書き込むのは、Windowsのスタートアップスニペット（オンにした場合）と、スニペットを使うときのクリップボードだけです。"
+msgstr "このフォルダーの外にSnipdeckが書き込むのは、Windowsのスタートアップ登録（オンにした場合）と、スニペットを使うときのクリップボードだけです。"
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "PNGの色：濃色（クリックでテーマ色）"

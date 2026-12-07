@@ -455,7 +455,7 @@ pub enum ToastMessage {
     FolderNotOpened,
     /// "Couldn’t open the link" (a web page that did not open)
     LinkNotOpened,
-    /// "Couldn’t change the Windows start-up entry"
+    /// "Couldn’t change the Windows startup entry"
     AutostartFailed,
     /// "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
     /// (the Store build; only the user can switch the startup task back on)
