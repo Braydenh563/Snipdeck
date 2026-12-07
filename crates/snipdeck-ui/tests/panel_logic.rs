@@ -2292,7 +2292,7 @@ ui_tests! {
         assert!(board.size().width >= 20.0, "the board keeps about three characters beside the list: {}", board.size().width);
         ui.set_current_tab(1);
         settle();
-        assert!(!missing(&ui, "Board: Work, list: Addresses", AccessibleRole::Button), "the picker follows the current list");
+        assert!(!missing(&ui, "Board: Work, list: Auto-replies", AccessibleRole::Button), "the picker follows the current list");
         ui.set_lists_in_menu(false);
         settle();
         assert!(!missing(&ui, "Lists", AccessibleRole::TabList), "back to tabs");
@@ -2358,7 +2358,7 @@ ui_tests! {
         ui.set_board_menu_open(true);
         settle();
         take(&log);
-        // The current list (Everyday) is highlighted; Down moves to Addresses and Enter picks it.
+        // The current list (Everyday) is highlighted; Down moves to Auto-replies and Enter picks it.
         press(ui.window(), &key(Key::DownArrow));
         press(ui.window(), &key(Key::Return));
         assert_eq!(take(&log), ["board-dismissed", "tab:1"]);

@@ -11129,8 +11129,8 @@ trim_settings | scripts/readme_shots.py:93
 squeeze_blank | scripts/readme_shots.py:113
 hero | scripts/readme_shots.py:133
 same_pixels | scripts/readme_shots.py:151
-save | scripts/readme_shots.py:158
-main | scripts/readme_shots.py:170
+save | scripts/readme_shots.py:159
+main | scripts/readme_shots.py:171
 
 ### scripts/symbols.py
 

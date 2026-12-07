@@ -196,12 +196,12 @@ fn the_footer_is_32px_with_a_subtle_hairline_on_top() {
 
 #[test]
 fn rows_are_36px_and_the_selected_row_is_a_fill_without_a_ring() {
+    // Clear of the 2px accent bar at the left edge and of the glyphs (the Template preview is long): the far right.
+    const X: u32 = WIDTH - 24;
     let h = picker(false);
     h.component.set_selected_index(1);
     let f = render(&h);
     let (top, bottom) = (LIST_TOP + ROW_H, LIST_TOP + 2 * ROW_H - 1);
-    // Clear of the 2px accent bar at the left edge and of the glyphs (the Template preview is long): the far right.
-    const X: u32 = WIDTH - 24;
     for y in [top, top + 18, bottom] {
         assert_eq!(f.pixel(X, y), SELECTED_LIGHT, "selected fill at y {y}");
     }

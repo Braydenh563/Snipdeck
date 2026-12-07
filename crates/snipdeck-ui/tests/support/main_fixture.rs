@@ -187,9 +187,9 @@ pub fn cjk_rows() -> Vec<MainRow> {
 
 pub fn lists() -> Vec<ChoiceEntry> {
     [
-        ("Everyday", 24, TEAL_600),
-        ("Auto-replies", 6, AMBER_600),
-        ("Screenshots", 12, VIOLET_600),
+        ("Everyday", 6, TEAL_600),
+        ("Auto-replies", 1, AMBER_600),
+        ("Screenshots", 1, VIOLET_600),
     ]
     .map(|(label, count, color)| ChoiceEntry {
         mixed: false,
