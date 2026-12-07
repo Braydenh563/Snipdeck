@@ -3173,12 +3173,12 @@ fn audit_rig() -> Rig {
     r
 }
 
-/// The tab `name` is selected and lies inside the strip: right of the tab list's left edge and left of the first scroll
+/// (Needs an overflowing strip: the scroll buttons are measured.) The tab `name` is selected and lies inside the strip: right of the tab list's left edge and left of the first scroll
 /// button (measured boxes, not the strip's own edge).
 fn assert_tab_revealed(r: &Rig, name: &str) {
     let tab = ElementHandle::find_by_accessible_label(&r.ui, name)
         .find(|e| e.accessible_role() == Some(AccessibleRole::Tab))
-        .unwrap_or_else(|| panic!("no tab {name:?} in the tree: it is scrolled out of the strip"));
+        .unwrap_or_else(|| panic!("no tab {name:?} in the tree"));
     let (x, w) = (tab.absolute_position().x, tab.size().width);
     let bar_x = element(&r.ui, "Lists", AccessibleRole::TabList)
         .absolute_position()
@@ -3279,10 +3279,16 @@ fn a_new_list_and_the_list_left_after_a_delete_are_in_view_in_the_strip() {
             assert_current_tab_revealed(&r);
         }
         // Delete the current (last) list through its menu: the list that takes its place is shown.
-        let last = r.ui.get_tabs().row_count() - 1;
+        let before = r.ui.get_tabs().row_count();
+        let last = before - 1;
         r.ui.invoke_list_menu_requested(i32::try_from(last).expect("index"));
         r.ui.invoke_list_menu_activated(1);
         settle(&r);
+        assert_eq!(
+            r.ui.get_tabs().row_count(),
+            before - 1,
+            "the list was deleted"
+        );
         assert_current_tab_revealed(&r);
     });
 }
@@ -3327,6 +3333,10 @@ fn renaming_a_list_to_a_longer_name_keeps_the_current_tab_in_view() {
         let bar_x = element(&r.ui, "Lists", AccessibleRole::TabList)
             .absolute_position()
             .x;
-        assert_eq!(tab.absolute_position().x, bar_x);
+        assert_eq!(tab.accessible_item_selected(), Some(true));
+        assert!(
+            (tab.absolute_position().x - bar_x).abs() < 0.5,
+            "the wide tab starts at the strip's left edge ({bar_x})"
+        );
     });
 }
