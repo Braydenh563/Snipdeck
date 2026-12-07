@@ -5233,28 +5233,30 @@ selection | crates/snipdeck-app/src/styles_editor.rs:33
 typed | crates/snipdeck-app/src/styles_editor.rs:38
 select | crates/snipdeck-app/src/styles_editor.rs:47
 preview | crates/snipdeck-app/src/styles_editor.rs:53
-apply | crates/snipdeck-app/src/styles_editor.rs:64
-undo | crates/snipdeck-app/src/styles_editor.rs:85
-can_undo | crates/snipdeck-app/src/styles_editor.rs:94
-count | crates/snipdeck-app/src/styles_editor.rs:100
-position | crates/snipdeck-app/src/styles_editor.rs:106
-step | crates/snipdeck-app/src/styles_editor.rs:114
-replace_one | crates/snipdeck-app/src/styles_editor.rs:134
-replace_all | crates/snipdeck-app/src/styles_editor.rs:149
-plain_text | crates/snipdeck-app/src/styles_editor.rs:161
-set | crates/snipdeck-app/src/styles_editor.rs:165
-clamp | crates/snipdeck-app/src/styles_editor.rs:175
-tests | crates/snipdeck-app/src/styles_editor.rs:192
-editor | crates/snipdeck-app/src/styles_editor.rs:201
-a_style_changes_only_the_selected_part_and_keeps_it_selected | crates/snipdeck-app/src/styles_editor.rs:209
-no_selection_styles_all_the_text_and_selects_it | crates/snipdeck-app/src/styles_editor.rs:218
-restyling_converts_instead_of_stacking_and_plain_round_trips | crates/snipdeck-app/src/styles_editor.rs:226
-the_preview_is_the_selection_or_all | crates/snipdeck-app/src/styles_editor.rs:241
-undo_steps_back_through_every_application_and_typing_forgets_it | crates/snipdeck-app/src/styles_editor.rs:250
-a_row_that_is_not_one_or_changes_nothing_is_ignored | crates/snipdeck-app/src/styles_editor.rs:267
-find_steps_wrap_and_replace_one_goes_on_down_the_text | crates/snipdeck-app/src/styles_editor.rs:275
-replace_all_changes_every_match_once_and_can_be_undone | crates/snipdeck-app/src/styles_editor.rs:292
-finding_works_on_styled_text_too | crates/snipdeck-app/src/styles_editor.rs:302
+target | crates/snipdeck-app/src/styles_editor.rs:59
+apply | crates/snipdeck-app/src/styles_editor.rs:70
+undo | crates/snipdeck-app/src/styles_editor.rs:87
+can_undo | crates/snipdeck-app/src/styles_editor.rs:96
+count | crates/snipdeck-app/src/styles_editor.rs:102
+position | crates/snipdeck-app/src/styles_editor.rs:108
+step | crates/snipdeck-app/src/styles_editor.rs:116
+replace_one | crates/snipdeck-app/src/styles_editor.rs:136
+replace_all | crates/snipdeck-app/src/styles_editor.rs:151
+plain_text | crates/snipdeck-app/src/styles_editor.rs:163
+set | crates/snipdeck-app/src/styles_editor.rs:167
+clamp | crates/snipdeck-app/src/styles_editor.rs:177
+tests | crates/snipdeck-app/src/styles_editor.rs:194
+editor | crates/snipdeck-app/src/styles_editor.rs:203
+a_style_changes_only_the_selected_part_and_keeps_it_selected | crates/snipdeck-app/src/styles_editor.rs:211
+no_selection_styles_all_the_text_and_selects_it | crates/snipdeck-app/src/styles_editor.rs:220
+restyling_converts_instead_of_stacking_and_plain_round_trips | crates/snipdeck-app/src/styles_editor.rs:228
+the_preview_is_the_selection_or_all | crates/snipdeck-app/src/styles_editor.rs:243
+undo_steps_back_through_every_application_and_typing_forgets_it | crates/snipdeck-app/src/styles_editor.rs:252
+a_row_that_is_not_one_or_changes_nothing_is_ignored | crates/snipdeck-app/src/styles_editor.rs:269
+find_steps_wrap_and_replace_one_goes_on_down_the_text | crates/snipdeck-app/src/styles_editor.rs:277
+replace_all_changes_every_match_once_and_can_be_undone | crates/snipdeck-app/src/styles_editor.rs:294
+finding_works_on_styled_text_too | crates/snipdeck-app/src/styles_editor.rs:304
+a_selection_of_only_blanks_previews_and_styles_all_the_text | crates/snipdeck-app/src/styles_editor.rs:313
 
 ### crates/snipdeck-app/src/suggest_hint.rs
 
@@ -5280,41 +5282,41 @@ Glue | crates/snipdeck-app/src/symbols_binding.rs:36
 Inner | crates/snipdeck-app/src/symbols_binding.rs:42
 impl Glue | crates/snipdeck-app/src/symbols_binding.rs:59
 opened | crates/snipdeck-app/src/symbols_binding.rs:61
-query | crates/snipdeck-app/src/symbols_binding.rs:77
-kind | crates/snipdeck-app/src/symbols_binding.rs:92
-columns | crates/snipdeck-app/src/symbols_binding.rs:107
-mv | crates/snipdeck-app/src/symbols_binding.rs:122
-select | crates/snipdeck-app/src/symbols_binding.rs:139
-group | crates/snipdeck-app/src/symbols_binding.rs:149
-id_at | crates/snipdeck-app/src/symbols_binding.rs:170
-style_selection | crates/snipdeck-app/src/symbols_binding.rs:179
-style_apply | crates/snipdeck-app/src/symbols_binding.rs:197
-style_undo | crates/snipdeck-app/src/symbols_binding.rs:211
-find_step | crates/snipdeck-app/src/symbols_binding.rs:219
-replace_one | crates/snipdeck-app/src/symbols_binding.rs:231
-replace_all | crates/snipdeck-app/src/symbols_binding.rs:244
-text | crates/snipdeck-app/src/symbols_binding.rs:258
-can_undo | crates/snipdeck-app/src/symbols_binding.rs:264
-lang | crates/snipdeck-app/src/symbols_binding.rs:268
-put_back | crates/snipdeck-app/src/symbols_binding.rs:273
-put_selection | crates/snipdeck-app/src/symbols_binding.rs:280
-styled_at | crates/snipdeck-app/src/symbols_binding.rs:294
-art | crates/snipdeck-app/src/symbols_binding.rs:304
-rebuild | crates/snipdeck-app/src/symbols_binding.rs:320
-push_selection | crates/snipdeck-app/src/symbols_binding.rs:388
-push_selection_with | crates/snipdeck-app/src/symbols_binding.rs:393
-style_rows | crates/snipdeck-app/src/symbols_binding.rs:437
-style_name | crates/snipdeck-app/src/symbols_binding.rs:459
-style_cell | crates/snipdeck-app/src/symbols_binding.rs:464
-rows_of | crates/snipdeck-app/src/symbols_binding.rs:478
-cell_of | crates/snipdeck-app/src/symbols_binding.rs:521
-Step | crates/snipdeck-app/src/symbols_binding.rs:565
-title_text | crates/snipdeck-app/src/symbols_binding.rs:567
-capitalise | crates/snipdeck-app/src/symbols_binding.rs:591
-label_of | crates/snipdeck-app/src/symbols_binding.rs:601
-kaomoji_place | crates/snipdeck-app/src/symbols_binding.rs:621
-load_art | crates/snipdeck-app/src/symbols_binding.rs:648
-index | crates/snipdeck-app/src/symbols_binding.rs:670
+query | crates/snipdeck-app/src/symbols_binding.rs:75
+kind | crates/snipdeck-app/src/symbols_binding.rs:90
+columns | crates/snipdeck-app/src/symbols_binding.rs:105
+mv | crates/snipdeck-app/src/symbols_binding.rs:120
+select | crates/snipdeck-app/src/symbols_binding.rs:137
+group | crates/snipdeck-app/src/symbols_binding.rs:147
+id_at | crates/snipdeck-app/src/symbols_binding.rs:168
+style_selection | crates/snipdeck-app/src/symbols_binding.rs:177
+style_apply | crates/snipdeck-app/src/symbols_binding.rs:195
+style_undo | crates/snipdeck-app/src/symbols_binding.rs:209
+find_step | crates/snipdeck-app/src/symbols_binding.rs:217
+replace_one | crates/snipdeck-app/src/symbols_binding.rs:229
+replace_all | crates/snipdeck-app/src/symbols_binding.rs:242
+text | crates/snipdeck-app/src/symbols_binding.rs:256
+can_undo | crates/snipdeck-app/src/symbols_binding.rs:262
+lang | crates/snipdeck-app/src/symbols_binding.rs:266
+put_back | crates/snipdeck-app/src/symbols_binding.rs:271
+put_selection | crates/snipdeck-app/src/symbols_binding.rs:278
+styled_at | crates/snipdeck-app/src/symbols_binding.rs:292
+art | crates/snipdeck-app/src/symbols_binding.rs:302
+rebuild | crates/snipdeck-app/src/symbols_binding.rs:318
+push_selection | crates/snipdeck-app/src/symbols_binding.rs:386
+push_selection_with | crates/snipdeck-app/src/symbols_binding.rs:391
+style_rows | crates/snipdeck-app/src/symbols_binding.rs:435
+style_name | crates/snipdeck-app/src/symbols_binding.rs:457
+style_cell | crates/snipdeck-app/src/symbols_binding.rs:462
+rows_of | crates/snipdeck-app/src/symbols_binding.rs:476
+cell_of | crates/snipdeck-app/src/symbols_binding.rs:519
+Step | crates/snipdeck-app/src/symbols_binding.rs:563
+title_text | crates/snipdeck-app/src/symbols_binding.rs:565
+capitalise | crates/snipdeck-app/src/symbols_binding.rs:589
+label_of | crates/snipdeck-app/src/symbols_binding.rs:599
+kaomoji_place | crates/snipdeck-app/src/symbols_binding.rs:619
+load_art | crates/snipdeck-app/src/symbols_binding.rs:646
+index | crates/snipdeck-app/src/symbols_binding.rs:668
 
 ### crates/snipdeck-app/src/symbols_panel.rs
 
@@ -11815,7 +11817,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/starter.rs` (inline) | 12 |
 | `crates/snipdeck-app/src/startup.rs` (inline) | 5 |
 | `crates/snipdeck-app/src/store_data.rs` (inline) | 10 |
-| `crates/snipdeck-app/src/styles_editor.rs` (inline) | 9 |
+| `crates/snipdeck-app/src/styles_editor.rs` (inline) | 10 |
 | `crates/snipdeck-app/src/symbols_panel.rs` (inline) | 15 |
 | `crates/snipdeck-app/src/template_help.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/text_scale.rs` (inline) | 1 |
@@ -11866,7 +11868,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/suggest_hint.rs` | 7 |
 | `crates/snipdeck-app/tests/support/mod.rs` | 0 |
 | `crates/snipdeck-app/tests/symbol_labels.rs` | 2 |
-| `crates/snipdeck-app/tests/symbols_glue.rs` | 6 |
+| `crates/snipdeck-app/tests/symbols_glue.rs` | 8 |
 | `crates/snipdeck-app/tests/template_texts.rs` | 2 |
 | `crates/snipdeck-app/tests/toast_texts.rs` | 8 |
 | `crates/snipdeck-app/tests/undo_steps.rs` | 21 |
