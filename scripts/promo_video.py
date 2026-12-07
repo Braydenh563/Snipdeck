@@ -18,6 +18,8 @@ frame, in parallel segments; (3) ffmpeg encodes each cut. Written to docs/promo/
     snipdeck-promo-vertical.mp4  1080x1920 short of the best moments
     snipdeck-promo.gif           teaser of the master (under 8 MB)
     snipdeck-promo-poster.png    poster frame
+    posters/                     the poster set: Store art and screenshots, GitHub social preview, README banners
+                                 (scripts/promo_posters.py; `--posters` builds just these; see docs/promo/README.md)
 
 Everything on screen is a real Snipdeck render. The overlays (cursor, click ripples, rings, spotlights, callout
 labels, split-screen divider) are drawn on top and are meant to read as overlays; no UI is mocked.
@@ -1174,6 +1176,7 @@ def main() -> int:
     ap.add_argument("--music", type=Path, help="a licensed track to use instead of the generated bed (the sfx stay)")
     ap.add_argument("--audio-only", action="store_true", help="rebuild only the soundtrack of films already in --out")
     ap.add_argument("--no-audio", action="store_true", help="write silent films")
+    ap.add_argument("--posters", action="store_true", help="build only the poster set (Store art and screenshots, social preview, banners) in OUT/posters")
     args = ap.parse_args()
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg not found: apt-get install -y ffmpeg")
@@ -1183,6 +1186,10 @@ def main() -> int:
         render_shots(shots)
     shots = shots or Path("/nonexistent")
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.posters:
+        import promo_posters  # noqa: E402  (imports this module back, so it loads after the definitions)
+        promo_posters.build(shots, args.out / "posters")
+        return 0
     for name in [args.only] if args.only else list(FORMATS):
         fmt = FORMATS[name]
         if args.list:
@@ -1208,6 +1215,10 @@ def main() -> int:
             make_gif(mp4, gif, windows)
             print(f"gif: {sum(b - a for a, b in windows):.1f} s  {gif.stat().st_size / 1e6:.1f} MB")
             poster(shots, args.out / "snipdeck-promo-poster.png")
+    if not (args.list or args.only or args.stills_only or args.audio_only):
+        import promo_posters  # noqa: E402
+
+        promo_posters.build(shots, args.out / "posters")
     return 0
 
 
