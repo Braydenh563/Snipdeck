@@ -44,3 +44,13 @@ UPDATE_GOLDEN=1 rewrites goldens (see `crates/snipdeck-ui/src/testing.rs`).
 - FINDING (not changed): at 225 % text on the narrowest window a seven-letter board name is 155.25 px of its 157 px natural width
   (the floor is sized for the 69 px picker). Owner call whether the floor should follow the name.
 - NOT DONE (optional): the walk-every-Settings-section test for `layout::land_on_first_control`.
+
+## Hand-over state (worker at 150k context)
+- Branch `claude/carry-lows` (pushed, base 4731d70 merged). Commits: symbol toast + test, sensitive casing, report.rs plurals + test, L1 test, reviewer fixes (settings.slint casing, title-cut plural tail).
+- Reviewer (Sonnet, read-only): done; its two real findings are fixed. Left on purpose: log-only `trigger(s)` in `index_cache.rs:53`.
+- NEXT: `CARGO_BUILD_JOBS=1 GATE_BASE=origin/claude/compassionate-pascal-pod8ux bash scripts/gate.sh --changed` was re-running after a disk-full failure
+  (the first gate run died on "No space left on device", not on a check). Confirm it ends green, then open the PR into
+  `claude/compassionate-pascal-pod8ux` with a filled `## Review` (say: test written with the code, never seen failing first for the symbol toast;
+  225 % finding above; goldens not touched). Local runs that passed: `snipdeck-app --lib symbols` (50), `snipdeck-portable`+`snipdeck-core` suites,
+  `panel_logic the_new_label_goes`, `scripts/i18n.py check`, fmt. Clippy workspace and doc NOT yet confirmed on this tree.
+- BLOCKED: nothing. Disk: prune `target/debug/deps` test binaries when full; a 16 GB `/swapfile` exists (removal was blocked by the safety check; owner can `swapoff /swapfile; rm /swapfile`).
