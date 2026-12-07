@@ -1292,17 +1292,17 @@ fn the_styles_focus_ring_keeps_clear_space_above_the_buttons() {
                 .global::<SystemLook<'_>>()
                 .set_text_scale(scale);
             let frame = render(&s);
-            let (x, y, w, h) = field_box(&s, "Text to restyle");
-            let ring_bottom = y + h + RING_OUTSET;
+            let (left, top, width, height) = field_box(&s, "Text to restyle");
+            let ring_bottom = top + height + RING_OUTSET;
             let gap = undo_top(&s) - ring_bottom;
             assert!(
                 gap >= RING_GAP_MIN - 0.5,
                 "dark={dark} scale={scale}: {gap}px between the ring and the buttons"
             );
             // The rendered column in the middle of the box: ring, then plain window, then the button row.
-            let col = (x + w / 2.0) as u32;
+            let col = (left + width / 2.0) as u32;
             let ring = if dark { RING_DARK } else { RING_LIGHT };
-            let first_ring_row = (y + h) as u32;
+            let first_ring_row = (top + height) as u32;
             let rows: Vec<u32> = (first_ring_row..first_ring_row + 8)
                 .filter(|&r| frame.pixel(col, r) == ring)
                 .collect();
@@ -1362,7 +1362,7 @@ fn the_placeholder_starts_where_the_typed_text_starts() {
                     .match_id("TextField::viewport")
                     .find_all()
                     .iter()
-                    .map(|e| e.absolute_position())
+                    .map(i_slint_backend_testing::ElementHandle::absolute_position)
                     .find(|p| p.x >= x && p.y >= y && p.y < y + h)
                     .expect("the field's text area")
                     .x;
