@@ -3676,7 +3676,7 @@ fn restoring_names_the_items_that_are_also_in_the_trash() {
         b.ui.invoke_import_confirmed();
         assert_eq!(
             b.ui.get_toast_text(),
-            "Restored 1 item from the backup. 1 of them is also in the Trash"
+            "Restored 1 item from the backup; 1 of them is also in the Trash"
         );
     });
 }

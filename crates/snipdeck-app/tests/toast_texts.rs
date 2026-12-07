@@ -715,12 +715,12 @@ fn what_a_toast_carries_reaches_its_sentence() {
             (
                 1,
                 1,
-                "Restored 1 item from the backup. 1 of them is also in the Trash",
+                "Restored 1 item from the backup; 1 of them is also in the Trash",
             ),
             (
                 5,
                 2,
-                "Restored 5 items from the backup. 2 of them are also in the Trash",
+                "Restored 5 items from the backup; 2 of them are also in the Trash",
             ),
         ] {
             assert_eq!(said(ToastMessage::BackupRestored { items, in_trash }), text);

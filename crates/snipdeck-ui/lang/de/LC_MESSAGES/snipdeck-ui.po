@@ -5644,6 +5644,11 @@ msgid_plural "{} new boards will be made"
 msgstr[0] "{} neues Board wird erstellt"
 msgstr[1] "{} neue Boards werden erstellt"
 
+msgid "{} of them is also in the Trash"
+msgid_plural "{} of them are also in the Trash"
+msgstr[0] "{} davon ist auch im Papierkorb"
+msgstr[1] "{} davon sind auch im Papierkorb"
+
 msgid "{} of {} characters"
 msgstr "{} von {} Zeichen"
 

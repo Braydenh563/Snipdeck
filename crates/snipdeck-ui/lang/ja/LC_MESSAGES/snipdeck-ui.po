@@ -5587,6 +5587,10 @@ msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] "新しいボードを {} 個作成します"
 
+msgid "{} of them is also in the Trash"
+msgid_plural "{} of them are also in the Trash"
+msgstr[0] "そのうち {} 件はごみ箱にもあります"
+
 msgid "{} of {} characters"
 msgstr "{}/{}文字"
 

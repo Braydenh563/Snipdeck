@@ -5587,6 +5587,10 @@ msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] "将新建 {} 个看板"
 
+msgid "{} of them is also in the Trash"
+msgid_plural "{} of them are also in the Trash"
+msgstr[0] "其中 {} 个也在回收站中"
+
 msgid "{} of {} characters"
 msgstr "{} / {} 个字符"
 
