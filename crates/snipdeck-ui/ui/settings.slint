@@ -20,6 +20,7 @@ import { HotkeyRecorder } from "components/hotkey_recorder.slint";
 import { HotkeyHealthLine } from "components/hotkey_health.slint";
 import { Dialog } from "components/dialog.slint";
 import { ImportTexts } from "import_texts.slint";
+import { RecentTexts } from "recent_texts.slint";
 import { MasterPasswordForm, MasterMode, MasterProblem } from "master_password.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 import { FormField, FormScroll, FormSection, SectionHelp, SettingRow, SettingsFilter, HelpReveal, Segmented, SelectField, NumberStepper } from "components/form.slint";
@@ -1331,7 +1332,7 @@ export component SettingsPage inherits Window {
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
                     SettingRow {
                         title: @tr("Keep what you copy in Recent");
-                        description: @tr("Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept.", root.recent-max-entries, root.recent-max-days);
+                        description: @tr("Keeps the text you copy, so you can find it again or save it to a list.") + " " + RecentTexts.limits(root.recent-max-entries, root.recent-max-days) + " " + @tr("Sensitive items, password managers and the apps you exclude are never kept.");
                         Toggle {
                             a11y-label: @tr("Keep what you copy in Recent");
                             checked <=> root.recent-history;
@@ -1501,7 +1502,7 @@ export component SettingsPage inherits Window {
                         }
                         SectionHelp {
                             title: @tr("Never keep copies from these programs");
-                            text: @tr("Nothing you copy in these programs is kept in Recent. Use the program's file name, for example keepass.exe.");
+                            text: @tr("Nothing you copy in these programs is kept in Recent. Use the program’s file name, for example keepass.exe.");
                         }
                     }
                     ProgramList {
@@ -1627,7 +1628,7 @@ export component SettingsPage inherits Window {
                         @tr("Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."),
                         @tr("Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."),
                         @tr("Snipdeck never connects to the internet: every icon and font it shows is packaged with it."),
-                        @tr("Outside that folder Snipdeck writes only the Windows start-up entry (if you turn it on) and the clipboard when you use an item."),
+                        @tr("Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on) and the clipboard when you use an item."),
                         @tr("To remove everything, use Erase library under Backups and your data, then delete the folder."),
                     ]: Text {
                         text: line;

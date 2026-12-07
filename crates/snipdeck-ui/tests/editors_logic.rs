@@ -1816,7 +1816,7 @@ ui_tests! {
         assert_eq!(only.accessible_enabled(), Some(false));
         assert_eq!(
             only.accessible_description().as_deref(),
-            Some("The only board can't be deleted")
+            Some("The only board can’t be deleted")
         );
     }
 

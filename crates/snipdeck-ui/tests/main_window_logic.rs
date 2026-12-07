@@ -681,7 +681,7 @@ ui_tests! {
         let dialog = find(&ui, "Delete for good?", AccessibleRole::Groupbox);
         assert_eq!(
             dialog.accessible_description().as_deref(),
-            Some("The selected item is deleted for good. This can't be undone.")
+            Some("The selected item is deleted for good. This can’t be undone.")
         );
         // MAIN-44: the focus starts on Cancel, so Enter is the safe answer, never the destructive one.
         press_key(&ui, Key::Return);
@@ -1788,6 +1788,34 @@ ui_tests! {
         ui.window().set_size(slint::LogicalSize::new(232.0 + 360.0 + 854.0, 640.0));
         settle();
         assert!(find(&ui, "Commands (Ctrl+K)", AccessibleRole::Button).size().width > keys + 40.0, "the keys go at the list's 854, not the window's");
+    }
+
+    // Leftovers: Recent's two limits are two sentences, so each count has its own plural ("1 day" beside "200 copies").
+    fn the_recent_limits_pluralise_each_count_on_its_own() {
+        let (ui, _log) = start();
+        let t = snipdeck_ui::RecentTexts::get(&ui);
+        assert_eq!(t.invoke_limits(200, 7).as_str(), "The last 200 copies are kept. Nothing is kept longer than 7 days.");
+        assert_eq!(t.invoke_limits(1, 1).as_str(), "The last 1 copy is kept. Nothing is kept longer than 1 day.");
+        assert_eq!(t.invoke_limits(200, 1).as_str(), "The last 200 copies are kept. Nothing is kept longer than 1 day.");
+        assert_eq!(t.invoke_limits(1, 7).as_str(), "The last 1 copy is kept. Nothing is kept longer than 7 days.");
+    }
+
+    // Leftovers: with items checked and the cursor on none, the empty pane must not say "Select an item" beside "1 selected".
+    fn the_empty_detail_pane_does_not_ask_to_select_when_items_are_selected() {
+        let (ui, _log) = start();
+        ui.set_detail_open(true);
+        ui.window().set_size(slint::LogicalSize::new(232.0 + 360.0 + 854.0, 640.0));
+        ui.set_detail(snipdeck_ui::DetailData::default());
+        ui.set_selected_count(0);
+        settle();
+        assert!(ui.get_detail_shown());
+        let _ = find(&ui, "Select an item to see its details.", AccessibleRole::Text);
+        ui.set_selected_count(1);
+        settle();
+        let _ = find(&ui, "Click one item to see its details.", AccessibleRole::Text);
+        assert!(
+            ElementQuery::from_root(&ui).match_accessible_role(AccessibleRole::Text).find_all().iter().all(|e| e.accessible_label().as_deref() != Some("Select an item to see its details."))
+        );
     }
 
     // Item 6: the Detail pane has its own splitter (drag, Left / Right, Home / End) and a toggle that gives the room back.
@@ -4035,7 +4063,7 @@ ui_tests! {
         let dialog = find(&ui, "Delete for good?", AccessibleRole::Groupbox);
         assert_eq!(
             dialog.accessible_description().as_deref(),
-            Some("The selected items are deleted for good. This can't be undone.")
+            Some("The selected items are deleted for good. This can’t be undone.")
         );
         press_key(&ui, Key::Escape);
     }

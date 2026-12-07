@@ -353,9 +353,9 @@ export component BoardManager inherits Window {
                                 alignment: center;
                                 IconButton {
                                     icon: Icons.trash;
-                                    tooltip: root.boards.length < 2 ? @tr("The only board can't be deleted") : @tr("Delete board {}", board.name);
+                                    tooltip: root.boards.length < 2 ? @tr("The only board can’t be deleted") : @tr("Delete board {}", board.name);
                                     a11y-name: @tr("Delete board {}", board.name);
-                                    a11y-description: root.boards.length < 2 ? @tr("The only board can't be deleted") : "";
+                                    a11y-description: root.boards.length < 2 ? @tr("The only board can’t be deleted") : "";
                                     own-tooltip: true;
                                     enabled: root.boards.length > 1;
                                     clicked => { root.ask-delete(i); }

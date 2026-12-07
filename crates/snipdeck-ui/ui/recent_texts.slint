@@ -1,0 +1,8 @@
+// How long Recent keeps what you copy. There are two limits, a count and an age, and one `@tr` takes one plural
+// count, so each limit is its own sentence: "The last 1 copy is kept" and "7 days" each follow their own plural.
+export global RecentTexts {
+    pure public function limits(copies: int, days: int) -> string {
+        return @tr("The last {} copy is kept." | "The last {} copies are kept." % copies, copies)
+            + " " + @tr("Nothing is kept longer than {} day." | "Nothing is kept longer than {} days." % days, days);
+    }
+}

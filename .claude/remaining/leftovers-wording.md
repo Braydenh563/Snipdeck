@@ -12,11 +12,16 @@
 9. Tag chips show the bare tag name: not a defect. Tag names are unique ignoring case (tag.rs:7), so the bare name is unambiguous.
 10. Recent empty-state "Open Settings": already done in Main (`privacy-settings-requested`, wired in main_binding.rs:1367). The Panel has no Recent-off state.
 
-## Done
-(none yet)
+## Done (uncommitted until tests pass)
+- 1: cli.rs help + docs/troubleshooting.md: "exit code 0: healthy, 1: problems found, 2: the check could not run"; test in cli.rs.
+- 2: new `recent_texts.slint` (`RecentTexts.limits`, one sentence per count); settings, onboarding, panel use it; test `the_recent_limits_pluralise_each_count_on_its_own`.
+- 3: "UPPERCASE"/"lowercase" in editors.slint (old msgids dropped).
+- 4: 21 straight-apostrophe @tr strings made curly (msgids renamed in the .po files, translations kept); "Start-up"/"start-up" -> "Startup"/"startup" (3 strings). Tests that quoted them updated.
+- 7: DetailPane `selected-count`: with items selected and no cursor item it says "Click one item to see its details."; test in main_window_logic.rs.
+- i18n: 9 new msgids in 6 locales, `i18n.py check --strict` passes.
 
 ## Next
-Fix 1, 2, 3, 4, 7 with tests; i18n extract + 6 locales; codemap; fmt; targeted tests; reviewer subagent; PR.
+Run targeted tests (main_window_logic, i18n, wording_lint, editors_logic, app cli + settings_window, goldens for onboarding/settings/panel Recent text), reviewer subagent, commit, push, PR, subscribe, message hub.
 
 ## Blocked
 none
