@@ -41,6 +41,8 @@ Either way the workflow first requires a green CI run on the commit it starts fr
 of `main` for a manual run) and waits up to 45 minutes for one that is still going (`scripts/check_ci_green.py`).
 A tag push also gets the `## [1.1.0] - <date>` heading in its release notes and in the zip's `CHANGELOG.md`: the
 workflow rolls `## [Unreleased]` in the build, since a tag cannot be moved to a commit that did it.
+The zip's `tools/launcher` is the launcher minus what `tools/launcher/zip-exclude.txt` lists (the launcher's test fixtures and the two
+developer commands). `scripts/copy-launcher.ps1` applies the list in both zip workflows; `scripts/test_launcher_zip.py` pins what ships.
 
 ## Installer (Setup .exe)
 
