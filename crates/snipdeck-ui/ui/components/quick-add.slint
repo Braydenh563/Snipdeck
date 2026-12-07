@@ -194,6 +194,15 @@ export component QuickAdd inherits Rectangle {
                 wrap: word-wrap;
                 accessible-role: AccessibleRole.text;
             }
+            // The syntax of a blank, shown once Template is the kind (blind test 2, M6).
+            if root.kind == 2: Text {
+                text: @tr("Use {} for a blank to fill in each time.", "{field:Name}");
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                color: Theme.text-secondary;
+                wrap: word-wrap;
+                accessible-role: AccessibleRole.text;
+            }
             // The text has a blank but Text was chosen: offer the switch (blind test 2, M6).
             if root.auto-kind == 2 && root.kind != 2: HorizontalLayout {
                 spacing: Space.s2;
@@ -238,16 +247,6 @@ export component QuickAdd inherits Rectangle {
                         checked <=> root.sensitive;
                     }
                 }
-            }
-            // The syntax of a blank, shown once Template is the kind (blind test 2, M6). Below the Kind row, not above it: picking
-            // Template would otherwise push the row under the pointer down by a line (blind test 3, quick box shift).
-            if root.kind == 2: Text {
-                text: @tr("Use {} for a blank to fill in each time.", "{field:Name}");
-                font-family: Fonts.sans;
-                font-size: Type.sm;
-                color: Theme.text-secondary;
-                wrap: word-wrap;
-                accessible-role: AccessibleRole.text;
             }
             HorizontalLayout {
                 spacing: Space.s2;

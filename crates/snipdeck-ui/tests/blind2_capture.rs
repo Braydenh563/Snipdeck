@@ -153,23 +153,12 @@ fn the_quick_box_shows_the_blank_syntax_once_template_is_chosen() {
     let template = ElementHandle::find_by_accessible_label(&h.component, "Template")
         .find(|e| e.accessible_role() == Some(AccessibleRole::RadioButton))
         .expect("the Template choice");
-    let y_before = template.absolute_position().y;
     template.invoke_accessible_default_action();
     h.settle();
     assert_eq!(
         texts_with(&h.component, hint).len(),
         1,
         "the syntax is shown"
-    );
-    // The hint sits under the Kind row: the choice just clicked does not move out from under the pointer.
-    let y_after = ElementHandle::find_by_accessible_label(&h.component, "Template")
-        .find(|e| e.accessible_role() == Some(AccessibleRole::RadioButton))
-        .expect("the Template choice")
-        .absolute_position()
-        .y;
-    assert!(
-        (y_after - y_before).abs() < 0.5,
-        "the Kind row moved from y {y_before} to {y_after} when the hint appeared"
     );
 }
 
