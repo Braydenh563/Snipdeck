@@ -22,8 +22,6 @@ Notes
 - Beats 1 and 3 are stills of the states (the Panel's Recent list of what was copied; template then fill form), not live
   capture; the harness renders states, not real clipboard activity.
 - Windows-only behaviour (global hotkey, paste into another app) is shown only as the app's own UI renders.
-- The two Symbols renders are cropped below the Panel header (`CROP_TOP`): their test fixture has no board name, so
-  the header title is blank. Drop the crop once the fixture sets one.
 - Re-render after UI changes: the pipeline re-renders the goldens at 2x each run, so the video follows the app.
 
 ## Tooling

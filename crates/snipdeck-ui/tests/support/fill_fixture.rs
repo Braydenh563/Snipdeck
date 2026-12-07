@@ -69,15 +69,40 @@ pub fn fields() -> Vec<FormField> {
 pub const PREVIEW: &str =
     "Hello Ada,\n\nA gentle reminder that the invoice is due.\n\nThanks,\nSnipdeck";
 
+/// The form of the sample library's template "Invoice reminder" (see `main_fixture`), which the goldens show:
+/// `Hi {field:Name|Ada}, ... invoice {field:Number} is due on {pickdate:Due date}. {multiline:Notes}
+/// {choice:Sign-off|*Thanks|Regards|Cheers},`.
+pub fn invoice_fields() -> Vec<FormField> {
+    vec![
+        text("Name", "Ada", true),
+        FormField {
+            placeholder: "For example 1042".into(),
+            ..text("Number", "1042", true)
+        },
+        FormField {
+            value: "2026-11-02".into(),
+            ..date("Due date")
+        },
+        FormField {
+            value: "The payment link is in the footer.".into(),
+            ..multiline("Notes")
+        },
+        choice("Sign-off", &["Thanks", "Regards", "Cheers"], 0),
+    ]
+}
+
+/// The preview of `invoice_fields` as filled in.
+pub const INVOICE_PREVIEW: &str = "Hi Ada,\n\nA gentle reminder that invoice 1042 is due on 2026-11-02.\n\nThe payment link is in the footer.\n\nThanks,";
+
 pub fn set_fields(ui: &TemplateFillWindow, fields: Vec<FormField>) {
     ui.set_fields(ModelRc::new(VecModel::from(fields)));
 }
 
-/// The usual populated form.
+/// The usual populated form: the "Invoice reminder" template, filled in.
 pub fn populate(ui: &TemplateFillWindow) {
     ui.set_template_title("Invoice reminder".into());
-    set_fields(ui, fields());
-    ui.set_preview(PREVIEW.into());
+    set_fields(ui, invoice_fields());
+    ui.set_preview(INVOICE_PREVIEW.into());
     set_calendar(ui);
 }
 

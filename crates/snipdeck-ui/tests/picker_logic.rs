@@ -306,7 +306,7 @@ ui_tests! {
             .expect("Design spec row");
         assert_eq!(
             design.accessible_description().map(|d| d.to_string()).as_deref(),
-            Some("Work \u{b7} Links")
+            Some("Work \u{b7} Everyday")
         );
     }
 
