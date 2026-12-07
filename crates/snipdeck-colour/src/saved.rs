@@ -41,17 +41,15 @@ fn slug(text: &str) -> String {
     out.trim_end_matches('-').to_owned()
 }
 
-/// `:root {` custom properties `}` for `(title, stored text)` pairs in order. The name is the slug of
-/// the title (lower-case letters and digits, other runs become `-`), else the colour's hex digits
-/// (`3a7bd5`), else `colour`; a repeated name gets `-2`, `-3`, and so on.
-pub fn css_variables(items: &[(&str, &str)]) -> String {
+/// One unique, lower-case name per `(title, colour text)` pair, in order: the slug of the title
+/// (letters and digits, other runs become `-`), else the colour's hex digits (`3a7bd5`), else
+/// `colour`; a repeated name gets `-2`, `-3`, and so on.
+pub(crate) fn unique_names(items: &[(&str, &str)]) -> Vec<String> {
     let mut used: Vec<String> = Vec::new();
-    let mut out = String::from(":root {\n");
     for (title, value) in items {
-        let value = value.trim();
         let mut base = slug(title);
         if base.is_empty() {
-            base = parse(value)
+            base = parse(value.trim())
                 .map(|c| c.to_hex().trim_start_matches('#').to_owned())
                 .unwrap_or_default();
         }
@@ -64,8 +62,17 @@ pub fn css_variables(items: &[(&str, &str)]) -> String {
             name = format!("{base}-{n}");
             n += 1;
         }
-        let _ = writeln!(out, "  --{name}: {value};");
         used.push(name);
+    }
+    used
+}
+
+/// `:root {` custom properties `}` for `(title, stored text)` pairs in order, named by
+/// [`unique_names`].
+pub fn css_variables(items: &[(&str, &str)]) -> String {
+    let mut out = String::from(":root {\n");
+    for (name, (_, value)) in unique_names(items).iter().zip(items) {
+        let _ = writeln!(out, "  --{name}: {};", value.trim());
     }
     out.push('}');
     out

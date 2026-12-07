@@ -4548,6 +4548,7 @@ dependencies = [
 name = "snipdeck-colour"
 version = "1.0.0"
 dependencies = [
+ "png",
  "proptest",
  "serde",
  "serde_json",

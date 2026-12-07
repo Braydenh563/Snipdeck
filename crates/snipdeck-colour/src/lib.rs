@@ -39,6 +39,7 @@ mod css4;
 mod format;
 mod model;
 mod names;
+mod palette;
 mod parse;
 mod picker;
 mod recents;
@@ -56,6 +57,10 @@ pub use model::{
     to_hsv, to_oklch,
 };
 pub use names::{Named, named, nearest_name};
+pub use palette::{
+    PaletteColour, PaletteCopy, palette_gpl, palette_png, palette_text, palette_txt, png_size,
+    words,
+};
 pub use parse::{ParseError, decimal, extract, literal, parse, parse_live};
 pub use picker::{
     InputModel, PickerStyle, render_square, render_wheel, square_at, square_point, wheel_at,
