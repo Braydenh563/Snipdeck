@@ -27,7 +27,7 @@ mod fixture;
 mod support;
 use support::{key, press, type_text};
 
-const LABELS: [&str; 4] = ["Move to list…", "Tag", "Pin", "Move to Trash"];
+const LABELS: [&str; 4] = ["Move to list…", "Tags…", "Pin", "Move to Trash"];
 
 fn bulk_window(width: u32, scale: f32) -> Harness<MainWindow> {
     let h = Harness::new(MainWindow::new, width, 640);
@@ -112,7 +112,7 @@ fn button(h: &Harness<MainWindow>, name: &str) -> ElementHandle {
 
 /// H9: Tag > "New tag…" > a name > Enter left the popup open with the focus nowhere (the field that held it was gone):
 /// Escape, Delete and Ctrl+Z reached nothing. The focus stays in the popup, Escape closes it and puts the focus back on
-/// the Tag button.
+/// the Tags… button.
 #[test]
 fn creating_a_tag_in_the_bulk_popup_keeps_the_focus_and_escape_closes_it() {
     let h = bulk_window(1040, 1.0);
@@ -120,9 +120,9 @@ fn creating_a_tag_in_the_bulk_popup_keeps_the_focus_and_escape_closes_it() {
     let tags = fixture::tags();
     h.component
         .set_tag_choices(ModelRc::new(VecModel::from(tags.clone())));
-    button(&h, "Tag").invoke_accessible_default_action();
+    button(&h, "Tags…").invoke_accessible_default_action();
     h.settle();
-    assert!(h.component.get_menu_open(), "the Tag popup is open");
+    assert!(h.component.get_menu_open(), "the Tags popup is open");
     button(&h, "New tag…").invoke_accessible_default_action();
     h.settle();
     type_text(w, "urgent");
@@ -144,8 +144,8 @@ fn creating_a_tag_in_the_bulk_popup_keeps_the_focus_and_escape_closes_it() {
     assert!(!h.component.get_menu_open(), "Escape closes the popup");
     assert_eq!(
         focus_name(&h),
-        ("Button".to_string(), "Tag".to_string()),
-        "the focus is back on the Tag button"
+        ("Button".to_string(), "Tags…".to_string()),
+        "the focus is back on the Tags… button"
     );
 }
 

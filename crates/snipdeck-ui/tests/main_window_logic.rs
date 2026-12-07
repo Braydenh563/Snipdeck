@@ -2029,7 +2029,7 @@ ui_tests! {
         let flags: Vec<bool> = (0..rows.row_count()).map(|i| rows.row_data(i).unwrap().selected).collect();
         assert_eq!(flags, [false, true, true, true, false, false, false, false]);
         let _ = find(&ui, "3 selected", AccessibleRole::Groupbox);
-        for label in ["Move to list…", "Tag", "Pin", "Move to Trash", "Clear selection"] {
+        for label in ["Move to list…", "Tags…", "Pin", "Move to Trash", "Clear selection"] {
             let b = find(&ui, label, AccessibleRole::Button);
             assert!(b.size().height >= MIN_HIT && b.size().width >= MIN_HIT, "{label}");
         }

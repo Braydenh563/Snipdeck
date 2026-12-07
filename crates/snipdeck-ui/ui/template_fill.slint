@@ -298,7 +298,8 @@ export component TemplateFillWindow inherits Window {
             // ---- Live preview ---------------------------------------------------------------------------
             VerticalLayout {
                 padding-left: Space.s4;
-                padding-right: Space.s4;
+                // The fields stop short of the scrollbar gutter; the preview ends on the same line.
+                padding-right: Space.s4 + fields-scroll.gutter;
                 padding-bottom: Space.s4;
                 spacing: Space.s1;
                 Text {
