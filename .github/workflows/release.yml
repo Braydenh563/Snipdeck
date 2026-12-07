@@ -96,8 +96,9 @@ jobs:
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
   # A release needs a green CI run on the commit it starts from: the tagged commit on a tag push, the head of
-  # main on a manual run (the "Release vX" commit the bump job adds changes only the version and the changelog,
-  # and a push made with the workflow token starts no CI of its own). Waits for a run that is still going.
+  # main on a manual run. The workflow's own "Release vX" and "Pin vX" commits start no CI (a push made with the
+  # workflow token does not), so a re-run after them checks the last commit before them. Waits for a run that is
+  # still going, and a few minutes for one that has not been listed yet.
   require-ci:
     name: Require green CI
     needs: resolve-version
@@ -109,6 +110,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          # A little history: the check walks back past the workflow's own "Release vX" / "Pin vX" commits.
+          fetch-depth: 10
           persist-credentials: false
       - name: Check the CI run for this commit
         env:
@@ -508,6 +511,6 @@ jobs:
           # Main may have moved since the checkout: rebase the one-line commit and try again.
           for attempt in 1 2 3; do
             if git push origin "HEAD:$BRANCH"; then exit 0; fi
-            git pull --rebase origin "$BRANCH"
+            if [ "$attempt" -lt 3 ]; then git pull --rebase origin "$BRANCH"; fi
           done
           echo "::error::could not push the pin for $TAG to $BRANCH; run the steps in docs/packaging.md"; exit 1
