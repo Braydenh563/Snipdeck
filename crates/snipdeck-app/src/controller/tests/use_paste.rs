@@ -1101,13 +1101,13 @@ fn sensitive_item_never_expands() {
 fn no_expansion_without_a_paste_target_or_while_snipdeck_is_in_front() {
     let mut w = typing_world(1, ";two");
     let fired = typed(&w, ";two");
-    w.ctl.set_own_window_active(true);
+    w.ctl.set_own_focus(OwnFocus::Other);
     assert_eq!(
         w.ctl
             .expand_typed(&Typed::new(fired.clone(), false, || true)),
         TypedOutcome::Skipped
     );
-    w.ctl.set_own_window_active(false);
+    w.ctl.set_own_focus(OwnFocus::Elsewhere);
     w.targets.set(None);
     assert_eq!(
         w.ctl
@@ -1332,7 +1332,7 @@ fn an_unpinned_panel_that_is_shown_does_not_stop_an_expansion_in_another_app() {
     let fired = typed(&w, ";two");
     w.ctl.on_top = false;
     w.ctl.show();
-    assert!(!w.ctl.own_window_active);
+    assert_eq!(w.ctl.own_focus, OwnFocus::Elsewhere);
     let out = w.ctl.expand_typed(&Typed::new(fired, false, || true));
     assert_eq!(
         out,
@@ -1476,9 +1476,9 @@ fn no_hint_in_a_password_box_when_off_or_with_snipdeck_in_front() {
         w.ctl.suggest_typed(&suggestion(&w, ";two", 2, true)),
         HintOutcome::Hide
     );
-    w.ctl.set_own_window_active(true);
+    w.ctl.set_own_focus(OwnFocus::Other);
     assert_eq!(w.ctl.suggest_typed(&typed), HintOutcome::Hide);
-    w.ctl.set_own_window_active(false);
+    w.ctl.set_own_focus(OwnFocus::Elsewhere);
     let mut elevated = outlook();
     elevated.elevated = true;
     w.targets.set(Some(elevated));
@@ -1525,14 +1525,14 @@ fn a_skipped_expansion_is_reported_back_so_the_next_trigger_gets_its_boundary() 
     w.ctl.set_typing(Box::new(typing.clone()));
     let fired = typed(&w, ";two");
     // A Snipdeck window is in use: nothing is typed.
-    w.ctl.set_own_window_active(true);
+    w.ctl.set_own_focus(OwnFocus::Other);
     let out = w
         .ctl
         .expand_typed(&Typed::new(fired.clone(), false, || true));
     assert_eq!(out, TypedOutcome::Skipped);
     assert_eq!(typing.not_expanded_history(), vec![fired.clone()]);
     // An expansion that goes out is not reported.
-    w.ctl.set_own_window_active(false);
+    w.ctl.set_own_focus(OwnFocus::Elsewhere);
     let out = w.ctl.expand_typed(&Typed::new(fired, false, || true));
     assert!(matches!(out, TypedOutcome::Expanded(_)));
     assert_eq!(typing.not_expanded_history().len(), 1);
@@ -1576,7 +1576,7 @@ fn a_swallowed_tab_that_cannot_insert_is_given_back_exactly_once() {
     w.ctl.update_settings(|s| s.suggest_triggers = true);
     let typed = suggestion(&w, ";two", 2, false);
     // A Snipdeck window is in use: the insertion is skipped, the Tab must not be lost.
-    w.ctl.set_own_window_active(true);
+    w.ctl.set_own_focus(OwnFocus::Other);
     assert_eq!(w.ctl.accept_hinted(&typed, true), TypedOutcome::Skipped);
     assert_eq!(backspaces_sent(&mut w), vec![tab_batch()]);
 }
@@ -1904,14 +1904,14 @@ fn a_skipped_trigger_records_its_reason_for_troubleshoot() {
         w.ctl.last_skipped_trigger(),
         Some(SkipReason::PasswordField)
     );
-    w.ctl.set_own_window_active(true);
+    w.ctl.set_own_focus(OwnFocus::Other);
     w.ctl
         .expand_typed(&Typed::new(fired.clone(), false, || true));
     assert_eq!(
         w.ctl.last_skipped_trigger(),
         Some(SkipReason::SnipdeckWindow)
     );
-    w.ctl.set_own_window_active(false);
+    w.ctl.set_own_focus(OwnFocus::Elsewhere);
     w.ctl
         .expand_typed(&Typed::new(fired.clone(), false, || false));
     assert_eq!(w.ctl.last_skipped_trigger(), Some(SkipReason::KeyTyped));

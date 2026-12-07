@@ -24,7 +24,7 @@ use snipdeck_ui as ui;
 use crate::{
     controller::{
         AppMenuEntry, BoardMenuEntry, ClickKind, Controller, Effect, HelpTopic, ItemMenuEntry,
-        Library, ToastPhase, View,
+        Library, OwnFocus, ToastPhase, View,
     },
     dock::DockEvent,
     frame::{Edge, Monitor, Rect},
@@ -230,7 +230,7 @@ pub struct Binding {
     show: Rc<dyn Fn()>,
     target_changed: Rc<dyn Fn()>,
     hotkey_problems: Rc<ProblemsFn>,
-    own_window_active: Rc<dyn Fn(bool)>,
+    own_focus: Rc<dyn Fn(OwnFocus)>,
     tray: Rc<dyn Fn(TrayEvent)>,
     system_look: Rc<dyn Fn(SystemLook)>,
     session_locked: Rc<dyn Fn()>,
@@ -274,10 +274,10 @@ impl Binding {
         (self.hotkey_problems)(problems);
     }
 
-    /// A regular Snipdeck window gained or lost the focus: while one has it the Panel is not
-    /// topmost (see `Controller::set_own_window_active`).
-    pub fn own_window_active(&self, active: bool) {
-        (self.own_window_active)(active);
+    /// The focus moved to the Main window, another regular Snipdeck window, or away from them
+    /// all: the Panel is restacked (see `Controller::set_own_focus`).
+    pub fn own_focus(&self, focus: OwnFocus) {
+        (self.own_focus)(focus);
     }
 
     /// Draws every bound window again from the controller. For a change made on the
@@ -636,6 +636,8 @@ where
                     self.activate_soon();
                     self.repaint_once_mapped();
                 }
+                // Main took the focus and came in front of an unpinned Panel: back over it.
+                Effect::RaisePanel => crate::native_window::raise(&window),
                 Effect::ShowSymbols => window.invoke_open_symbols(),
                 Effect::ShowColours => {
                     window.invoke_open_colours();
@@ -1650,11 +1652,11 @@ where
                     core.act(|ctl| ctl.report_hotkey_problems(problems));
                 })
             },
-            own_window_active: {
+            own_focus: {
                 let core = Rc::clone(&core);
-                Rc::new(move |active: bool| {
-                    crate::trace!("own window active {active}");
-                    core.act(|ctl| ctl.set_own_window_active(active));
+                Rc::new(move |focus: OwnFocus| {
+                    crate::trace!("own window focus {focus:?}");
+                    core.act_effects(|ctl| ctl.set_own_focus(focus));
                 })
             },
             tray: {
@@ -2182,8 +2184,14 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     if window.get_topmost() != view.topmost {
         window.set_topmost(view.topmost);
         if !view.topmost {
-            // winit's step-down also raises the Panel above Main: put it back behind it.
-            crate::native_window::settle_behind_active(window);
+            if view.own_focus == OwnFocus::Main {
+                // Unpinned while Main is active: the Panel stays above Main.
+                crate::native_window::raise(window);
+            } else {
+                // winit's step-down raises the Panel above every regular window: put it back
+                // behind the active one (an editor, Settings, or another app).
+                crate::native_window::settle_behind_active(window);
+            }
         }
     }
     if differs(&|p| p.footer == view.footer) {

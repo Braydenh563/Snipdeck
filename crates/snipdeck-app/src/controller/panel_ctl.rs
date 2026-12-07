@@ -6,7 +6,8 @@ use snipdeck_core::{BoardId, ItemId, Placement, UseMode};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 
 use super::{
-    BoardMenuEntry, Controller, Effect, Library, PanelMenu, UseResult, failed, neutral, policy_of,
+    BoardMenuEntry, Controller, Effect, Library, OwnFocus, PanelMenu, UseResult, failed, neutral,
+    policy_of,
 };
 use crate::{
     host::ClipboardText,
@@ -201,15 +202,22 @@ where
         format.clone_into(&mut self.copy_title);
     }
 
-    /// A regular Snipdeck window (Main, Settings, an editor, Help) gained or lost the focus
-    /// (`active`: one of them has it now). While one has it a pinned Panel is not topmost, so
-    /// that window can cover it; once the focus is in another app the Panel is topmost again.
-    pub fn set_own_window_active(&mut self, active: bool) {
-        self.own_window_active = active;
-        if active {
+    /// The focus moved among the regular Snipdeck windows (Main, Settings, an editor, Help) or
+    /// left them all. While one other than Main has it a pinned Panel is not topmost, so that
+    /// window can cover it. Main never covers a shown Panel: a pinned one stays topmost, and an
+    /// unpinned one is raised above Main as Main takes the focus ([`Effect::RaisePanel`]).
+    pub fn set_own_focus(&mut self, focus: OwnFocus) -> Vec<Effect> {
+        let was = self.own_focus;
+        self.own_focus = focus;
+        if focus != OwnFocus::Elsewhere {
             // The Panel lost the focus to a Snipdeck window: no key release will reach it.
             self.panel_revealed = None;
             self.panel_viewer = None;
+        }
+        if focus == OwnFocus::Main && was != OwnFocus::Main && self.visible && !self.topmost() {
+            vec![Effect::RaisePanel]
+        } else {
+            Vec::new()
         }
     }
 
