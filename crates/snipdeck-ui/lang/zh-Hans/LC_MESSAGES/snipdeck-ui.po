@@ -2580,7 +2580,7 @@ msgstr "尚未复制任何内容"
 msgid "Nothing has this label"
 msgstr "没有项目带此标签"
 
-msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
+msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr "除非你选择“是”，否则不会保存任何内容，你也可以随时在设置中更改。“最近”只在此电脑上保存你复制的文本，保留最近 {} 次复制或 {} 天，以先到者为准。密码管理器中的密码和敏感片段绝不会保存。"
 
 msgid "Nothing matches the filter"
@@ -3235,7 +3235,7 @@ msgstr[0] "“最近”中有 {n} 个副本。关闭后会将其删除，除非�
 msgid "Recent is locked"
 msgstr "“最近”已锁定"
 
-msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
+msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings."
 msgstr "“最近”会保留你复制的文本，仅保存在这台电脑上，最多保留最近 {} 次复制或 {} 天，以先到者为准。密码管理器中的密码和敏感片段不会被保留。你可以随时在设置中更改。"
 
 msgid "Recent messages"
@@ -5500,7 +5500,7 @@ msgstr "找到 {} 个"
 msgid "{} h ago"
 msgstr "{} 小时前"
 
-msgid "{} has no text a template can use (a picture, files or a Sensitive item)"
+msgid "{} has no text a template can use (a picture, files or a sensitive item)"
 msgstr "{} 没有模板可用的文本（图片、文件或敏感片段）"
 
 msgid "{} is a copy or paste shortcut that every program uses. Choose another."

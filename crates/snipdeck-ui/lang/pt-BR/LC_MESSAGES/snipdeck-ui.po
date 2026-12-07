@@ -2594,7 +2594,7 @@ msgstr "Nada copiado ainda"
 msgid "Nothing has this label"
 msgstr "Nada tem este rótulo"
 
-msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
+msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr "Nada é guardado se você não disser Sim, e você pode mudar isso quando quiser em Configurações. Recente guarda o texto que você copia, somente neste computador, pelas últimas {} cópias ou {} dias, o que vier primeiro. Senhas de gerenciadores de senhas e trechos Sensíveis nunca são guardados."
 
 msgid "Nothing matches the filter"
@@ -3250,7 +3250,7 @@ msgstr[1] "Recentes guarda {n} cópias. Desligar apaga as cópias, a menos que v
 msgid "Recent is locked"
 msgstr "Recentes está bloqueado"
 
-msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
+msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings."
 msgstr "Recentes guarda o texto que você copia, somente neste computador, pelas últimas {} cópias ou {} dias, o que ocorrer primeiro. Senhas de gerenciadores de senhas e trechos sensíveis nunca são guardados. Você pode alterar isso quando quiser em Configurações."
 
 msgid "Recent messages"
@@ -5545,7 +5545,7 @@ msgstr "{} encontrados"
 msgid "{} h ago"
 msgstr "há {} h"
 
-msgid "{} has no text a template can use (a picture, files or a Sensitive item)"
+msgid "{} has no text a template can use (a picture, files or a sensitive item)"
 msgstr "{} não tem texto que um modelo possa usar (uma imagem, arquivos ou um trecho sensível)"
 
 msgid "{} is a copy or paste shortcut that every program uses. Choose another."

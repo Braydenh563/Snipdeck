@@ -884,7 +884,7 @@ impl fmt::Display for TemplateErrorKind {
                 }
                 SnippetProblem::Unusable => write!(
                     f,
-                    "`{name}` has no text a template can use (a picture, files or a Sensitive item)"
+                    "`{name}` has no text a template can use (a picture, files or a sensitive item)"
                 ),
                 SnippetProblem::Cycle => write!(f, "`{name}` contains itself"),
                 SnippetProblem::TooMuch => write!(

@@ -3447,7 +3447,7 @@ msgid "Nothing has this label"
 msgstr ""
 
 #: ui/panel.slint:3667
-msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
+msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr ""
 
 #: ui/main_window.slint:3302
@@ -4321,7 +4321,7 @@ msgid "Recent is locked"
 msgstr ""
 
 #: ui/onboarding.slint:417
-msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
+msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings."
 msgstr ""
 
 #: ui/main_window.slint:3893 ui/main_window.slint:4129
@@ -7361,7 +7361,7 @@ msgid "{} h ago"
 msgstr ""
 
 #: ui/template_texts.slint:141
-msgid "{} has no text a template can use (a picture, files or a Sensitive item)"
+msgid "{} has no text a template can use (a picture, files or a sensitive item)"
 msgstr ""
 
 #: ui/form_texts.slint:216
