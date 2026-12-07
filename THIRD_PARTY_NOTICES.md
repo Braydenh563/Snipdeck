@@ -246,12 +246,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## SIL OFL 1.1: Noto (Snipdeck Symbols)
 
-The font of the symbol grids (Snipdeck Symbols, `crates/snipdeck-ui/fonts/noto/`) is a subset
-and merge of Noto fonts, built by `scripts/symbols_font.py` and compiled into the program. It is
+The font of the symbol grids (Snipdeck Symbols) and the fallback font of styled text (Snipdeck
+Styles, mostly Noto Sans Math), both in `crates/snipdeck-ui/fonts/noto/`, are subsets and merges of
+Noto fonts, built by `scripts/symbols_font.py` and compiled into the program. They are
 licensed under the SIL Open Font License 1.1, whose copyright notices and licence follow.
 
 ```text
-Snipdeck Symbols (SnipdeckSymbols-Regular.ttf) is a subset and merge of these fonts, each
+Snipdeck Symbols (SnipdeckSymbols-Regular.ttf) and Snipdeck Styles (SnipdeckStyles-Regular.ttf) are
+subsets and merges of these fonts, each
 licensed under the SIL Open Font License, Version 1.1 (built by scripts/symbols_font.py):
 
 Noto Sans, Noto Sans Mono: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
