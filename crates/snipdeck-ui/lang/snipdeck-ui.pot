@@ -696,7 +696,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:404 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:262 ui/editors.slint:2066 ui/editors.slint:2532 ui/editors.slint:3063 ui/editors.slint:3082 ui/help.slint:554 ui/list_manager.slint:354 ui/main_window.slint:4185 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1405 ui/settings.slint:1439 ui/settings.slint:2094 ui/settings.slint:2174 ui/template_fill.slint:368
+#: ui/board_manager.slint:404 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:262 ui/editors.slint:2066 ui/editors.slint:2532 ui/editors.slint:3063 ui/editors.slint:3082 ui/help.slint:552 ui/list_manager.slint:354 ui/main_window.slint:4185 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1405 ui/settings.slint:1439 ui/settings.slint:2094 ui/settings.slint:2174 ui/template_fill.slint:369
 msgid "Cancel"
 msgstr ""
 
@@ -732,7 +732,7 @@ msgstr ""
 msgid "Change these in Settings."
 msgstr ""
 
-#: ui/components/detail-pane.slint:238
+#: ui/components/detail-pane.slint:241
 msgid "Changed"
 msgstr ""
 
@@ -1042,7 +1042,7 @@ msgstr ""
 msgid "Control"
 msgstr ""
 
-#: ui/template_fill.slint:354
+#: ui/template_fill.slint:355
 msgid "Control Enter"
 msgstr ""
 
@@ -1418,7 +1418,7 @@ msgstr ""
 msgid "Create “{}”"
 msgstr ""
 
-#: ui/components/detail-pane.slint:234 ui/editors.slint:2512 ui/main_window.slint:1577 ui/main_window.slint:3979
+#: ui/components/detail-pane.slint:237 ui/editors.slint:2512 ui/main_window.slint:1577 ui/main_window.slint:3979
 msgid "Created"
 msgstr ""
 
@@ -1766,10 +1766,6 @@ msgstr ""
 msgid "Emoji"
 msgstr ""
 
-#: ui/help.slint:528
-msgid "Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
-msgstr ""
-
 #: ui/tip_texts.slint:25
 msgid "Emoji, kaomoji and icons live in the Panel’s Symbols tab."
 msgstr ""
@@ -2046,7 +2042,7 @@ msgstr ""
 msgid "Format"
 msgstr ""
 
-#: ui/colours.slint:502 ui/colours.slint:1618 ui/components/detail-pane.slint:214
+#: ui/colours.slint:502 ui/colours.slint:1618 ui/components/detail-pane.slint:217
 msgid "Formats"
 msgstr ""
 
@@ -2424,7 +2420,7 @@ msgstr ""
 msgid "Invalid pattern"
 msgstr ""
 
-#: ui/help.slint:549
+#: ui/help.slint:547
 msgid "It holds {n} item."
 msgid_plural "It holds {n} items."
 msgstr[0] ""
@@ -2622,7 +2618,7 @@ msgid_plural "Last backup: {}, {}, {} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/components/detail-pane.slint:230
+#: ui/components/detail-pane.slint:233
 msgid "Last used"
 msgstr ""
 
@@ -2710,7 +2706,7 @@ msgstr ""
 msgid "Links"
 msgstr ""
 
-#: ui/components/detail-pane.slint:218 ui/editors.slint:1776 ui/editors.slint:1778 ui/main_window.slint:256 ui/settings.slint:923
+#: ui/components/detail-pane.slint:221 ui/editors.slint:1776 ui/editors.slint:1778 ui/main_window.slint:256 ui/settings.slint:923
 msgid "List"
 msgstr ""
 
@@ -3150,7 +3146,7 @@ msgstr ""
 msgid "Nest under…"
 msgstr ""
 
-#: ui/components/detail-pane.slint:227
+#: ui/components/detail-pane.slint:230
 msgid "Never"
 msgstr ""
 
@@ -3474,7 +3470,7 @@ msgstr ""
 msgid "Nothing to paste next. Pin an item, or add one to this list."
 msgstr ""
 
-#: ui/components/detail-pane.slint:178
+#: ui/components/detail-pane.slint:181
 msgid "Nothing to preview."
 msgstr ""
 
@@ -3566,7 +3562,7 @@ msgstr ""
 msgid "Only text, code, link and template items can be sensitive."
 msgstr ""
 
-#: ui/components/detail-pane.slint:184
+#: ui/components/detail-pane.slint:187
 msgid "Only the start is shown."
 msgstr ""
 
@@ -3630,11 +3626,11 @@ msgstr ""
 msgid "Open in browser"
 msgstr ""
 
-#: ui/components/detail-pane.slint:201
+#: ui/components/detail-pane.slint:204
 msgid "Open in viewer"
 msgstr ""
 
-#: ui/components/detail-pane.slint:202
+#: ui/components/detail-pane.slint:205
 msgid "Open in viewer (Space)"
 msgstr ""
 
@@ -3654,7 +3650,7 @@ msgstr ""
 msgid "Open logs folder"
 msgstr ""
 
-#: ui/help.slint:535
+#: ui/help.slint:533
 msgid "Open notices"
 msgstr ""
 
@@ -3714,7 +3710,7 @@ msgstr ""
 msgid "Open the source code"
 msgstr ""
 
-#: ui/help.slint:536
+#: ui/help.slint:534
 msgid "Open the third-party notices"
 msgstr ""
 
@@ -4090,7 +4086,7 @@ msgstr ""
 msgid "Picker style"
 msgstr ""
 
-#: ui/components/detail-pane.slint:150 ui/components/item-viewer.slint:210 ui/form_texts.slint:68
+#: ui/components/detail-pane.slint:153 ui/components/item-viewer.slint:210 ui/form_texts.slint:68
 msgid "Picture"
 msgstr ""
 
@@ -4198,7 +4194,7 @@ msgstr ""
 msgid "Presses Tab here, to move between the fields of a form"
 msgstr ""
 
-#: ui/components/detail-pane.slint:149 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2428 ui/picker.slint:765 ui/picker.slint:812 ui/shortcut_texts.slint:123 ui/template_fill.slint:303 ui/template_fill.slint:320
+#: ui/components/detail-pane.slint:152 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2428 ui/picker.slint:765 ui/picker.slint:812 ui/shortcut_texts.slint:123 ui/template_fill.slint:304 ui/template_fill.slint:321
 msgid "Preview"
 msgstr ""
 
@@ -4294,7 +4290,7 @@ msgstr ""
 msgid "Ready. Press Test to check it."
 msgstr ""
 
-#: ui/help.slint:559
+#: ui/help.slint:557
 msgid "Rebuild"
 msgstr ""
 
@@ -4302,7 +4298,7 @@ msgstr ""
 msgid "Rebuild from backup…"
 msgstr ""
 
-#: ui/help.slint:548
+#: ui/help.slint:546
 msgid "Rebuild from the newest backup?"
 msgstr ""
 
@@ -5018,7 +5014,7 @@ msgstr ""
 msgid "Show Symbols tab"
 msgstr ""
 
-#: ui/components/detail-pane.slint:195 ui/symbols.slint:97
+#: ui/components/detail-pane.slint:198 ui/symbols.slint:97
 msgid "Show all"
 msgstr ""
 
@@ -5026,7 +5022,7 @@ msgstr ""
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr ""
 
-#: ui/components/detail-pane.slint:195
+#: ui/components/detail-pane.slint:198
 msgid "Show less"
 msgstr ""
 
@@ -5258,7 +5254,7 @@ msgstr ""
 msgid "Sort lines A to Z"
 msgstr ""
 
-#: ui/components/detail-pane.slint:242
+#: ui/components/detail-pane.slint:245
 msgid "Source"
 msgstr ""
 
@@ -5370,10 +5366,6 @@ msgstr ""
 msgid "Symbols at your fingertips"
 msgstr ""
 
-#: ui/help.slint:527
-msgid "Symbols data"
-msgstr ""
-
 #: ui/picker.slint:816
 msgid "Tab"
 msgstr ""
@@ -5398,7 +5390,7 @@ msgstr ""
 msgid "Tabs put each list of the board in a row under the header. Menu moves them into the board picker and gives the space back to your items."
 msgstr ""
 
-#: ui/main_window.slint:3430 ui/main_window.slint:3491 ui/picker.slint:602
+#: ui/picker.slint:602
 msgid "Tag"
 msgstr ""
 
@@ -5434,11 +5426,11 @@ msgstr ""
 msgid "Tag: {}"
 msgstr ""
 
-#: ui/components/detail-pane.slint:222 ui/editors.slint:1852 ui/editors.slint:1922 ui/editors.slint:2696 ui/editors.slint:2881 ui/editors.slint:3039 ui/main_window.slint:2014 ui/main_window.slint:4019 ui/main_window.slint:4066 ui/onboarding.slint:516
+#: ui/components/detail-pane.slint:225 ui/editors.slint:1852 ui/editors.slint:1922 ui/editors.slint:2696 ui/editors.slint:2881 ui/editors.slint:3039 ui/main_window.slint:2014 ui/main_window.slint:4019 ui/main_window.slint:4066 ui/onboarding.slint:516
 msgid "Tags"
 msgstr ""
 
-#: ui/main_window.slint:4020 ui/menu_texts.slint:124
+#: ui/main_window.slint:3430 ui/main_window.slint:3491 ui/main_window.slint:4020 ui/menu_texts.slint:124
 msgid "Tags…"
 msgstr ""
 
@@ -5678,8 +5670,8 @@ msgstr ""
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr ""
 
-#: ui/help.slint:532
-msgid "The licences of the libraries Snipdeck is built from."
+#: ui/help.slint:530
+msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr ""
 
 #: ui/form_texts.slint:239
@@ -5690,7 +5682,7 @@ msgstr ""
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr ""
 
-#: ui/help.slint:549
+#: ui/help.slint:547
 msgid "The newest backup is from {}."
 msgstr ""
 
@@ -5794,7 +5786,7 @@ msgstr ""
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr ""
 
-#: ui/help.slint:531
+#: ui/help.slint:529
 msgid "Third-party notices"
 msgstr ""
 
@@ -5936,7 +5928,7 @@ msgstr ""
 msgid "Title, colour, tags, trigger, privacy"
 msgstr ""
 
-#: ui/components/detail-pane.slint:139
+#: ui/components/detail-pane.slint:142
 msgid "Title: {}"
 msgstr ""
 
@@ -6292,7 +6284,7 @@ msgstr ""
 msgid "Use {} to pass AA"
 msgstr ""
 
-#: ui/components/detail-pane.slint:226
+#: ui/components/detail-pane.slint:229
 msgid "Used"
 msgstr ""
 
@@ -6560,7 +6552,7 @@ msgstr ""
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr ""
 
-#: ui/help.slint:549
+#: ui/help.slint:547
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr ""
 
@@ -7214,7 +7206,7 @@ msgstr ""
 msgid "window geometry default restore move resize cut off"
 msgstr ""
 
-#: ui/help.slint:549
+#: ui/help.slint:547
 msgid "{n} board is in use."
 msgid_plural "{n} boards are in use."
 msgstr[0] ""
@@ -7256,7 +7248,7 @@ msgid_plural "{n} matches"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/components/detail-pane.slint:227
+#: ui/components/detail-pane.slint:230
 msgid "{n} time"
 msgid_plural "{n} times"
 msgstr[0] ""
