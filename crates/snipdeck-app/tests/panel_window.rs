@@ -3254,6 +3254,35 @@ fn cycling_the_tabs_with_ctrl_tab_and_back_keeps_each_current_list_in_view_also_
     });
 }
 
+/// The Left arrow in the tab strip, from the first tab: it goes past the start to the pages before the lists (or wraps
+/// to the last list) and every list it lands on is in view. Same cycle as Ctrl+Shift+Tab, but through the strip's own
+/// key handler (`step-past`).
+#[test]
+fn the_left_arrow_from_the_first_tab_wraps_to_the_last_list_in_view() {
+    on_ui_thread(|| {
+        let r = audit_rig();
+        click(
+            r.window(),
+            &ElementHandle::find_by_accessible_label(&r.ui, AUDIT_LISTS[0])
+                .find(|e| e.accessible_role() == Some(AccessibleRole::Tab))
+                .expect("the first tab"),
+        );
+        assert_eq!(r.ui.get_current_tab(), 0);
+        let mut last_seen = false;
+        // More presses than stops: the first Left leaves the strip's start, the cycle then crosses the wrap.
+        for _ in 0..8 {
+            press(r.window(), &key(Key::LeftArrow));
+            slint::platform::update_timers_and_animations();
+            if !r.ui.get_symbols_open() && !r.ui.get_colours_open() && !r.ui.get_recent_open() {
+                let name = AUDIT_LISTS[usize::try_from(r.ui.get_current_tab()).expect("tab")];
+                assert_tab_revealed(&r, name);
+                last_seen |= name == AUDIT_LISTS[2];
+            }
+        }
+        assert!(last_seen, "the Left arrow reached the last list across the wrap");
+    });
+}
+
 fn assert_current_tab_revealed(r: &Rig) {
     let tabs = r.ui.get_tabs();
     let current = usize::try_from(r.ui.get_current_tab()).expect("current tab");
