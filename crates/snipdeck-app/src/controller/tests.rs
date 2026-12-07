@@ -47,6 +47,7 @@ mod look_settings;
 mod main_groups;
 mod menus_frame;
 mod onboarding;
+mod palette;
 mod panel_select;
 mod perf;
 mod picker;
