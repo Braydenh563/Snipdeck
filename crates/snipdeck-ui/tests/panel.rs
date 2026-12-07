@@ -378,14 +378,14 @@ fn panel_empty_list_and_no_results_and_no_lists() {
     fixture::set_rows(&h.component, Vec::new());
     assert_golden("panel-empty-light", &render(&h));
 
-    h.component.set_add_list_name("Email replies".into());
+    h.component.set_add_list_name("Everyday".into());
     h.component.set_query("zzz".into());
     assert_golden("panel-no-results-light", &render(&h));
     drop(h);
 
     let dark = panel(SIZE, true);
     fixture::set_rows(&dark.component, Vec::new());
-    dark.component.set_add_list_name("Email replies".into());
+    dark.component.set_add_list_name("Everyday".into());
     dark.component.set_query("zzz".into());
     assert_golden("panel-no-results-dark", &render(&dark));
     drop(dark);
@@ -621,9 +621,9 @@ fn search_rows() -> Vec<snipdeck_ui::PanelRow> {
     let mut rows = fixture::sample_rows();
     rows.truncate(3);
     for (row, (before, found, list)) in rows.iter_mut().zip([
-        ("Thanks, ", "re", "Work · Email replies"),
-        ("Invoice ", "re", "Work · Email replies"),
-        ("Retry helper", "", "Home · Code"),
+        ("Thanks, ", "re", "Work · Everyday"),
+        ("Invoice ", "re", "Work · Everyday"),
+        ("Retry helper", "", "Work · Everyday"),
     ]) {
         row.mark_before = before.into();
         row.mark_text = found.into();
@@ -1587,7 +1587,7 @@ fn the_selected_cards_number_is_text_primary() {
 fn the_no_results_footer_has_an_enter_keycap() {
     let h = panel(SIZE, false);
     fixture::set_rows(&h.component, Vec::new());
-    h.component.set_add_list_name("Email replies".into());
+    h.component.set_add_list_name("Everyday".into());
     h.component.set_query("zzz".into());
     let f = render(&h);
     let y0 = SIZE.1 - 32;
@@ -1734,7 +1734,7 @@ fn hc_the_open_tab_is_underlined_in_window_text() {
     look.set_hc_highlight(slint::Color::from_rgb_u8(0x1A, 0xEB, 0xFF));
     look.set_high_contrast(true);
     let f = render(&h);
-    // The first tab is about 93 px wide: a window-text run of that length in the tab strip is its underline.
+    // The first tab ("Everyday") is about 60 px wide: a window-text run of that length in the tab strip is its underline.
     let found = (60..120u32).any(|y| {
         let (mut best, mut run) = (0, 0);
         for x in 0..420 {
@@ -1745,7 +1745,7 @@ fn hc_the_open_tab_is_underlined_in_window_text() {
             };
             best = best.max(run);
         }
-        (80..=100).contains(&best)
+        (45..=80).contains(&best)
     });
     assert!(found, "no window-text underline under the open tab");
 }

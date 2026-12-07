@@ -173,7 +173,7 @@ Rendered from the app's own interface, in light or dark to match your GitHub the
 </p>
 
 <p align="center">
-  <img src="docs/images/editor-tools-light.png" alt="The item editor with Text tools open: monospace font, line numbers, find and replace" width="380">
+  <img src="docs/images/editor-tools-light.png" alt="The item editor with Text tools open: monospace font, line numbers, find and replace, undo last change" width="380">
   <br><sub><b>Text tools</b>: find and replace, case changes, trim and sort, on texts of any length.</sub>
 </p>
 

@@ -210,6 +210,9 @@ fn open(
     let h = Harness::new(PanelWindow::new, width, HEIGHT);
     let ui = &h.component;
     ui.set_dark(dark);
+    // The sample library's board, so the header has its title. The list tabs stay out: with them the tab row
+    // overflows at 320 px and draws its own scroll arrows, which `the_group_strip_has_arrows_that_scroll_it` looks for.
+    ui.set_board_name("Work".into());
     ui.set_symbols_available(true);
     ui.set_target_name("Outlook".into());
     ui.set_recent_available(true);

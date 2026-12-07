@@ -723,7 +723,7 @@ ui_tests! {
         take(&log);
         press_key(&ui, Key::Menu);
         assert!(ui.get_menu_open());
-        for label in ["Use", "Copy", "Edit…", "Duplicate", "Pin", "Move to list…", "Tags…", "Move to Trash"] {
+        for label in ["Use", "Copy", "Edit…", "Duplicate", "Unpin", "Move to list…", "Tags…", "Move to Trash"] {
             let _ = find(&ui, label, AccessibleRole::ListItem);
         }
         find(&ui, "Duplicate", AccessibleRole::ListItem).invoke_accessible_default_action();
@@ -740,7 +740,7 @@ ui_tests! {
         assert_eq!(take(&log), ["action:Move:1"]);
         assert!(ui.get_menu_open(), "the chooser is open");
         let _ = find(&ui, "Move to list", AccessibleRole::List);
-        find_top(&ui, "Addresses", AccessibleRole::ListItem).invoke_accessible_default_action();
+        find_top(&ui, "Auto-replies", AccessibleRole::ListItem).invoke_accessible_default_action();
         settle();
         assert_eq!(take(&log), ["move:1"]);
         assert!(!ui.get_menu_open(), "choosing a list closes it");
@@ -979,7 +979,7 @@ ui_tests! {
         drag(row0, row2);
         assert_eq!(take(&log), ["row-dropped:0:2"], "row onto row");
 
-        let code = centre_of(&find(&ui, "Code", AccessibleRole::ListItem));
+        let code = centre_of(&find(&ui, "Screenshots", AccessibleRole::ListItem));
         drag(row0, code);
         assert_eq!(take(&log), ["row-on-list:0:2"], "row onto a sidebar list");
 
@@ -994,7 +994,7 @@ ui_tests! {
         drag(code, trash);
         assert_eq!(take(&log), Vec::<String>::new(), "a list is not dropped on the Trash");
 
-        let email = centre_of(&find(&ui, "Email replies", AccessibleRole::ListItem));
+        let email = centre_of(&find(&ui, "Everyday", AccessibleRole::ListItem));
         drag(code, email);
         assert_eq!(take(&log), ["list-dropped:2:0"], "list onto list");
 
@@ -1025,9 +1025,9 @@ ui_tests! {
             found
         };
         assert!(lines().is_empty(), "no line when nothing is dragged");
-        let email_item = find(&ui, "Email replies", AccessibleRole::ListItem);
-        let code_item = find(&ui, "Code", AccessibleRole::ListItem);
-        // Code is below Email replies: dragging it up puts the line above Email replies.
+        let email_item = find(&ui, "Everyday", AccessibleRole::ListItem);
+        let code_item = find(&ui, "Screenshots", AccessibleRole::ListItem);
+        // Screenshots is below Everyday: dragging it up puts the line above Everyday.
         let found = hover(centre_of(&code_item), centre_of(&email_item), true);
         assert_eq!(found.len(), 1, "one line while a list is over another");
         let (line, target) = (&found[0], &email_item);
@@ -1040,7 +1040,7 @@ ui_tests! {
         );
         let _ = take(&log);
         assert!(lines().is_empty(), "the line goes with the drop");
-        // And from above: Email replies dragged onto Code puts it below Code.
+        // And from above: Everyday dragged onto Screenshots puts it below Screenshots.
         let found = hover(centre_of(&email_item), centre_of(&code_item), true);
         assert_eq!(found.len(), 1);
         let bottom = code_item.absolute_position().y + code_item.size().height;
@@ -1090,7 +1090,7 @@ ui_tests! {
         drag(tile0, tile2);
         assert_eq!(take(&log), ["row-dropped:0:2"], "tile onto tile");
 
-        let code = centre_of(&find(&ui, "Code", AccessibleRole::ListItem));
+        let code = centre_of(&find(&ui, "Screenshots", AccessibleRole::ListItem));
         drag(tile0, code);
         assert_eq!(take(&log), ["row-on-list:0:2"], "tile onto a sidebar list");
 
@@ -2152,11 +2152,11 @@ ui_tests! {
         for label in ["All items", "Pinned", "Recent", "Trash"] {
             let _ = find(&ui, label, AccessibleRole::ListItem);
         }
-        for label in ["Email replies", "Addresses", "Code", "billing", "meeting", "sql"] {
+        for label in ["Everyday", "Auto-replies", "Screenshots", "billing", "meeting", "sql"] {
             let _ = find(&ui, label, AccessibleRole::ListItem);
         }
         // Every entry sits below the board switcher, one under the other, none scrolled out of the pane.
-        let ys: Vec<f32> = ["All items", "Pinned", "Recent", "Trash", "Email replies", "billing"]
+        let ys: Vec<f32> = ["All items", "Pinned", "Recent", "Trash", "Everyday", "billing"]
             .iter()
             .map(|l| find(&ui, l, AccessibleRole::ListItem).absolute_position().y)
             .collect();
@@ -2312,7 +2312,7 @@ ui_tests! {
         settle();
         assert_eq!(
             find(&ui, "Delete tag “sql”?", AccessibleRole::Groupbox).accessible_description().as_deref(),
-            Some("It is removed from 3 items. The items stay."),
+            Some("It is removed from 1 item. The item stays."),
             "the same words as the Tag manager (UX-18)"
         );
         find(&ui, "Delete tag", AccessibleRole::Button).invoke_accessible_default_action();
@@ -2506,7 +2506,7 @@ ui_tests! {
         ui.set_section(MainSection::List);
         ui.set_section_index(0);
         settle();
-        find(&ui, "New item in Email replies", AccessibleRole::Button);
+        find(&ui, "New item in Everyday", AccessibleRole::Button);
         take(&log);
         chord(ui.window(), &[Key::Control], "n");
         settle();
@@ -2516,16 +2516,16 @@ ui_tests! {
         press(ui.window(), &key(Key::Return));
         assert_eq!(take(&log), ["quick-add:a/b::0:false"], "typing a / does not jump to the search");
         settle();
-        find(&ui, "New item in Email replies", AccessibleRole::Button);
+        find(&ui, "New item in Everyday", AccessibleRole::Button);
         assert!(ui.get_items_focused(), "creating folds the box and the focus goes back to the items");
         chord(ui.window(), &[Key::Control], "n");
         settle();
         find(&ui, "More options: open the full editor", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(take(&log), ["quick-add-full:::0:false"]);
         settle();
-        assert!(!missing(&ui, "New item in Email replies", AccessibleRole::Button), "the editor has the draft: the box folds back");
+        assert!(!missing(&ui, "New item in Everyday", AccessibleRole::Button), "the editor has the draft: the box folds back");
         // The kind and Sensitive the box had go along (H12).
-        find(&ui, "New item in Email replies", AccessibleRole::Button).invoke_accessible_default_action();
+        find(&ui, "New item in Everyday", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         type_text(ui.window(), "plain words");
         find(&ui, "Template", AccessibleRole::RadioButton).invoke_accessible_default_action();
@@ -2534,7 +2534,7 @@ ui_tests! {
         find(&ui, "More options: open the full editor", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(take(&log), ["quick-add-full:plain words::2:true"]);
         settle();
-        assert!(!missing(&ui, "New item in Email replies", AccessibleRole::Button), "folded after More options");
+        assert!(!missing(&ui, "New item in Everyday", AccessibleRole::Button), "folded after More options");
         ui.set_section(MainSection::Pinned);
         settle();
         chord(ui.window(), &[Key::Control], "n");
@@ -2558,7 +2558,7 @@ ui_tests! {
         // Coming back to the list shows the folded row, not a stale open box.
         ui.set_section(MainSection::List);
         settle();
-        find(&ui, "New item in Email replies", AccessibleRole::Button);
+        find(&ui, "New item in Everyday", AccessibleRole::Button);
     }
 
     fn an_empty_list_shows_no_collapsed_row_and_ctrl_n_opens_the_box() {
@@ -2567,7 +2567,7 @@ ui_tests! {
         ui.set_section(MainSection::List);
         ui.set_section_index(0);
         settle();
-        assert!(missing(&ui, "New item in Email replies", AccessibleRole::Button), "no third New item");
+        assert!(missing(&ui, "New item in Everyday", AccessibleRole::Button), "no third New item");
         take(&log);
         chord(ui.window(), &[Key::Control], "n");
         settle();
@@ -3173,7 +3173,7 @@ ui_tests! {
         ui.window().set_size(slint::LogicalSize::new(640.0, 520.0));
         settle();
         assert!(ui.get_rail());
-        for label in ["All items", "Pinned", "Email replies", "billing"] {
+        for label in ["All items", "Pinned", "Everyday", "billing"] {
             let e = find(&ui, label, AccessibleRole::ListItem);
             assert!(e.size().width >= MIN_HIT && e.size().height >= MIN_HIT, "{label}");
         }

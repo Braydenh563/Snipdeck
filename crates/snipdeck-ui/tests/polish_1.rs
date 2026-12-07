@@ -164,11 +164,11 @@ fn three_pins_show_three_chips_when_they_fit() {
     let _ = settle(&h);
     assert_eq!(
         chip_titles(&h),
-        ["Thanks, received", "Home address", "Retry helper"]
+        ["Invoice reminder", "Retry helper", "Design spec"]
     );
     assert!(more_buttons(&h).is_empty(), "{:?}", more_buttons(&h));
     // The chips sit left to right inside the strip, a gap apart, none past the right edge.
-    let boxes: Vec<_> = ["Thanks, received", "Home address", "Retry helper"]
+    let boxes: Vec<_> = ["Invoice reminder", "Retry helper", "Design spec"]
         .into_iter()
         .map(|t| bounds(&one(&h, AccessibleRole::Button, t)))
         .collect();

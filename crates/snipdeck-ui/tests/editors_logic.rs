@@ -926,16 +926,16 @@ ui_tests! {
     fn the_list_select_opens_in_place_chooses_and_closes_with_escape() {
         let (ui, log) = item_editor();
         let combo = find(&ui, "List", AccessibleRole::Combobox);
-        assert_eq!(combo.accessible_value().as_deref(), Some("Email replies"));
+        assert_eq!(combo.accessible_value().as_deref(), Some("Everyday"));
         assert_eq!(combo.accessible_expanded(), Some(false));
         combo.invoke_accessible_default_action();
         settle();
         assert_eq!(combo.accessible_expanded(), Some(true));
-        for name in ["Email replies", "Addresses", "Code"] {
+        for name in ["Everyday", "Auto-replies", "Screenshots"] {
             let item = find(&ui, name, AccessibleRole::ListItem);
             assert!(item.size().height >= MIN_HIT, "{name}");
         }
-        assert_eq!(find(&ui, "Email replies", AccessibleRole::ListItem).accessible_checked(), Some(true));
+        assert_eq!(find(&ui, "Everyday", AccessibleRole::ListItem).accessible_checked(), Some(true));
 
         // Esc closes the list and leaves the editor open.
         press_key(&ui, Key::Escape);
@@ -945,10 +945,10 @@ ui_tests! {
 
         combo.invoke_accessible_default_action();
         settle();
-        find(&ui, "Code", AccessibleRole::ListItem).invoke_accessible_default_action();
+        find(&ui, "Screenshots", AccessibleRole::ListItem).invoke_accessible_default_action();
         settle();
         assert_eq!(ui.get_list_index(), 2);
-        assert_eq!(combo.accessible_value().as_deref(), Some("Code"));
+        assert_eq!(combo.accessible_value().as_deref(), Some("Screenshots"));
         assert_eq!(combo.accessible_expanded(), Some(false));
         assert!(ui.get_dirty());
     }
