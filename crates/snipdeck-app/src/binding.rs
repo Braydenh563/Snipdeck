@@ -226,7 +226,7 @@ fn repaint_whole(window: &ui::PanelWindow) {
 /// events over with `slint::invoke_from_event_loop`.
 #[derive(Clone)]
 pub struct Binding {
-    hotkey: Rc<dyn Fn(HotkeyAction)>,
+    hotkey: Rc<dyn Fn(HotkeyAction, u32)>,
     show: Rc<dyn Fn()>,
     target_changed: Rc<dyn Fn()>,
     hotkey_problems: Rc<ProblemsFn>,
@@ -256,7 +256,13 @@ impl std::fmt::Debug for Binding {
 impl Binding {
     /// A global hotkey fired.
     pub fn hotkey(&self, action: HotkeyAction) {
-        (self.hotkey)(action);
+        (self.hotkey)(action, 1);
+    }
+
+    /// `presses` presses of a global hotkey that queued while the UI thread was busy
+    /// ([`PressQueue`](crate::presses::PressQueue)), settled at once.
+    pub fn hotkey_presses(&self, action: HotkeyAction, presses: u32) {
+        (self.hotkey)(action, presses);
     }
 
     /// A second launch asked for the app: shows the Panel, or opens the Main window if the
@@ -1621,8 +1627,8 @@ where
         Binding {
             hotkey: {
                 let core = Rc::clone(&core);
-                Rc::new(move |action| {
-                    crate::trace!("hotkey {action:?}");
+                Rc::new(move |action, presses| {
+                    crate::trace!("hotkey {action:?} x{presses}");
                     if action == HotkeyAction::TogglePanel
                         && let Some(window) = core.window.upgrade()
                         && (!window.window().is_visible() || window.window().is_minimized())
@@ -1631,7 +1637,7 @@ where
                         // its taskbar button): the press must show it, not hide it.
                         core.controller.borrow_mut().panel_window_gone();
                     }
-                    core.act_effects(|ctl| ctl.on_hotkey(action));
+                    core.act_effects(|ctl| ctl.on_hotkey_presses(action, presses));
                 })
             },
             show: {

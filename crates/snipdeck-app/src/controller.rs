@@ -433,6 +433,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     drag_button_seen: bool,
     /// The Panel's window has the keyboard: a docked Panel then stays out.
     panel_focused: bool,
+    /// The Panel hotkey showed the Panel and Windows has not said yet whether it has the
+    /// keyboard: the next press puts it away. Cleared by any focus report, a hide and a tuck.
+    keys_asked: bool,
     /// An OS resize of the Panel was started and is not known to be over: a docked Panel
     /// stays out meanwhile, wherever the pointer goes.
     resizing: bool,
@@ -710,6 +713,7 @@ where
             drag: None,
             drag_button_seen: false,
             panel_focused: false,
+            keys_asked: false,
             resizing: false,
             unplaced: true,
             resize_button_seen: false,
@@ -1105,7 +1109,15 @@ where
 
     /// A global hotkey fired.
     pub fn on_hotkey(&mut self, action: HotkeyAction) -> Vec<Effect> {
-        if self.session.hotkeys_paused {
+        self.on_hotkey_presses(action, 1)
+    }
+
+    /// `presses` presses of a global hotkey reached the UI thread together: the ones that
+    /// queued while it was busy ([`PressQueue`](crate::presses::PressQueue)). The Panel hotkey
+    /// settles the whole run at once, as if each press had flipped the Panel in turn, so a
+    /// spammed chord costs one show or hide, not a backlog of them. Any other hotkey acts once.
+    pub fn on_hotkey_presses(&mut self, action: HotkeyAction, presses: u32) -> Vec<Effect> {
+        if presses == 0 || self.session.hotkeys_paused {
             // A press that was already queued when the hotkeys were switched off.
             return Vec::new();
         }
@@ -1118,17 +1130,7 @@ where
             return Vec::new();
         }
         match action {
-            // With the dock on, the Panel hotkey opens and tucks the Panel instead of hiding
-            // the window: the tab is what keeps the Panel reachable. Opened by the hotkey it
-            // takes the keyboard like any shown Panel; tucked, it gives it back. A Panel that
-            // only slid out under the pointer has not the keyboard yet: the hotkey gives it
-            // that, and tucks the Panel the next time.
-            HotkeyAction::TogglePanel
-                if self.dock_live() && (self.dock_collapsed() || !self.panel_focused) =>
-            {
-                self.show()
-            }
-            HotkeyAction::TogglePanel => self.toggle(),
+            HotkeyAction::TogglePanel => self.toggle_presses(presses),
             HotkeyAction::Picker if self.picker.is_some() => {
                 self.close_picker();
                 Vec::new()
@@ -1166,7 +1168,7 @@ where
     }
 
     /// Shows a Panel that is hidden or tucked, and puts an open one away: a docked Panel that
-    /// tucks goes to its tab (the tab is the way back), any other hides.
+    /// tucks goes to its tab (the tab is the way back), any other hides. The tray's toggle.
     fn toggle(&mut self) -> Vec<Effect> {
         if self.dock_live() && !self.dock_collapsed() {
             self.dock_tuck()
@@ -1174,6 +1176,46 @@ where
             self.hide()
         } else {
             self.show()
+        }
+    }
+
+    /// `presses` Panel hotkey presses: each one opens a Panel that is not open and puts an open
+    /// one away, the first from what is on screen now. Only where the run ends is acted on.
+    ///
+    /// With the dock on, the hotkey opens and tucks the Panel instead of hiding the window: the
+    /// tab is what keeps the Panel reachable. Opened by the hotkey it takes the keyboard like any
+    /// shown Panel; tucked, it gives it back. A Panel that only slid out under the pointer has
+    /// not the keyboard yet: the hotkey gives it that, and tucks the Panel the next time.
+    fn toggle_presses(&mut self, presses: u32) -> Vec<Effect> {
+        let open = self.open_for_toggle();
+        // Every press flips it: an odd run ends the other way round.
+        let open_after = open != (presses % 2 == 1);
+        if open_after {
+            if open {
+                return Vec::new();
+            }
+            let effects = self.show();
+            self.keys_asked = true;
+            effects
+        } else if self.dock_live() {
+            // Already a tab: nothing to do.
+            self.dock_tuck()
+        } else if self.visible {
+            self.hide()
+        } else {
+            Vec::new()
+        }
+    }
+
+    /// Whether the Panel hotkey would put the Panel away now. A docked Panel is open when it is
+    /// out and has the keyboard, or the hotkey just asked for it (Windows reports the focus a
+    /// moment later, and a quick second press means "away", not "open again"); any other Panel
+    /// when it is shown.
+    fn open_for_toggle(&self) -> bool {
+        if self.dock_live() {
+            !self.dock_collapsed() && (self.panel_focused || self.keys_asked)
+        } else {
+            self.visible
         }
     }
 
@@ -1253,6 +1295,7 @@ where
         self.drag = None;
         self.frame_keys = None;
         self.panel_focused = false;
+        self.keys_asked = false;
         self.panel_end_modes();
         self.blur_hide = false;
         self.panel_revealed = None;

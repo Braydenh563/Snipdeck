@@ -327,6 +327,7 @@ where
     /// The Panel's window gained or lost the keyboard. A docked Panel that has it stays out.
     pub fn set_panel_focused(&mut self, focused: bool) {
         self.panel_focused = focused;
+        self.keys_asked = false;
     }
 
     /// Time passed (the host calls this every [`dock::TICK`] while
@@ -392,6 +393,7 @@ where
             return Vec::new();
         }
         self.drag = None;
+        self.keys_asked = false;
         self.dock_fresh = false;
         self.dock = DockState::Parked;
         self.panel_end_modes();

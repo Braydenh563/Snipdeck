@@ -234,7 +234,19 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     // Events from service threads become calls on this thread, through the binding.
     let look = platform::system_look();
     let callbacks = Callbacks {
-        on_hotkey: Box::new(|action| on_ui_thread(move |b| b.hotkey(action))),
+        // Panel presses are counted on the way: a run that queues while the UI thread is busy
+        // (the chord spammed) arrives as one delivery and is settled at once.
+        on_hotkey: Box::new({
+            let panel = std::sync::Arc::new(snipdeck_app::presses::PressQueue::default());
+            move |action| {
+                if action != snipdeck_app::settings::HotkeyAction::TogglePanel {
+                    on_ui_thread(move |b| b.hotkey(action));
+                } else if panel.push() {
+                    let panel = std::sync::Arc::clone(&panel);
+                    on_ui_thread(move |b| b.hotkey_presses(action, panel.take()));
+                }
+            }
+        }),
         // A later launch's request: acted on here, then acknowledged (the launch waits for that).
         on_request: Box::new(|request, ack| {
             if slint::invoke_from_event_loop(move || deliver_request(request, ack)).is_err() {
