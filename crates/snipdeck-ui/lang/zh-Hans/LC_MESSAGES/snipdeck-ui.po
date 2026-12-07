@@ -734,6 +734,12 @@ msgstr "折叠侧边栏 (Ctrl+B)"
 msgid "Colour"
 msgstr "颜色"
 
+msgid "Colour and place of the new tag"
+msgstr "新标签的颜色和位置"
+
+msgid "Colour and place…"
+msgstr "颜色和位置…"
+
 msgid "Colour label"
 msgstr "颜色标签"
 
@@ -742,6 +748,9 @@ msgstr "分组“{}”的颜色"
 
 msgid "Colour of tag {}"
 msgstr "标签 {} 的颜色"
+
+msgid "Colour of the new tag"
+msgstr "新标签的颜色"
 
 msgid "Colours"
 msgstr "颜色"
@@ -2365,6 +2374,9 @@ msgstr "将标签 {} 嵌套到"
 msgid "Nest tag {} under another"
 msgstr "将标签 {} 嵌套到另一个标签下"
 
+msgid "Nest under"
+msgstr "嵌套到"
+
 msgid "Nest under…"
 msgstr "嵌套到…"
 
@@ -3025,6 +3037,9 @@ msgstr "PhraseExpress 导出文件（CSV）"
 
 msgid "Pick"
 msgstr "选取"
+
+msgid "Pick a colour and the tag it goes under. Esc closes."
+msgstr "选择颜色和新标签所属的上级标签。按 Esc 关闭。"
 
 msgid "Pick a colour from the screen"
 msgstr "从屏幕上取色"
@@ -4575,6 +4590,9 @@ msgstr "大写"
 msgid "URL-encoded"
 msgstr "URL 编码"
 
+msgid "Under {}"
+msgstr "位于 {} 下"
+
 msgid "Undid {}"
 msgstr "已撤销：{}"
 
@@ -5667,6 +5685,9 @@ msgstr "{}，留空表示今天"
 
 msgid "{}, match {}"
 msgstr "{}，第 {} 项"
+
+msgid "{}, under {}"
+msgstr "{}，位于 {} 下"
 
 msgid "{}, {}"
 msgstr "{}，{}"

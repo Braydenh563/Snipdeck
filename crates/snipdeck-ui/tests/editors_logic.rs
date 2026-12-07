@@ -2052,6 +2052,79 @@ ui_tests! {
         assert!(checked >= 8, "{checked}");
     }
 
+    // The New tag form takes its colour and its place with its name, and Add makes all three in one request.
+    fn a_new_tag_takes_its_colour_and_its_parent_with_its_name() {
+        let ui = TagManager::new().expect("tag manager");
+        fixture::tag_manager(&ui);
+        ui.set_paths(ModelRc::new(VecModel::from(
+            ["billing", "meeting", "sql", "long", "unused"].map(slint::SharedString::from).to_vec(),
+        )));
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_create_requested(move |n, a, p| log.borrow_mut().push(format!("create:{n}:{a}:{p}")));
+        }
+        // Just a name: a top-level tag with no colour, as before.
+        ui.invoke_focus_new();
+        type_text(ui.window(), "plain");
+        press(ui.window(), "\n");
+        settle();
+        assert_eq!(take(&log), ["create:plain:-1:-1"]);
+        ui.invoke_finish_create();
+        settle();
+        assert_eq!((ui.get_new_colour(), ui.get_new_parent()), (-1, -1));
+
+        // A colour and a place: the form shows both, and the request carries them.
+        ui.invoke_focus_new();
+        type_text(ui.window(), "ledger");
+        find(&ui, "Colour and place…", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert!(ui.get_options_open());
+        find(&ui, "Teal", AccessibleRole::RadioButton).invoke_accessible_default_action();
+        settle();
+        assert_eq!(ui.get_new_colour(), 1);
+        assert!(ui.get_options_open(), "a colour keeps the dialog open for the place");
+        assert!(ui.get_options_open(), "the dialog is open");
+        find(&ui, "sql", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert!(!ui.get_options_open());
+        assert_eq!(ui.get_new_parent(), 2);
+        assert_eq!(ui.get_new_summary(), "Teal, under sql");
+        find(&ui, "Add tag", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["create:ledger:1:2"]);
+        // The form says what Add will make, and is empty again once the host accepted it.
+        ui.invoke_finish_create();
+        settle();
+        assert_eq!((ui.get_new_colour(), ui.get_new_parent()), (-1, -1));
+        assert_eq!(ui.get_new_text(), "");
+
+        // Esc closes the dialog and keeps what was chosen; the keyboard goes back to the name field.
+        find(&ui, "Colour and place…", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        find(&ui, "Teal", AccessibleRole::RadioButton).invoke_accessible_default_action();
+        find(&ui, "sql", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        find(&ui, "Colour and place…", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        press_key(&ui, Key::Escape);
+        settle();
+        assert!(!ui.get_options_open());
+        assert_eq!((ui.get_new_colour(), ui.get_new_parent()), (1, 2));
+        assert!(ui.get_new_focused(), "the keyboard is back in the New tag field");
+        assert_eq!(take(&log), Vec::<String>::new());
+
+        // The list changing under the chosen parent (an undo, a delete) must not nest under another tag.
+        ui.set_paths(ModelRc::new(VecModel::from(
+            ["meeting", "sql", "billing", "long", "unused"].map(slint::SharedString::from).to_vec(),
+        )));
+        settle();
+        assert_eq!(ui.get_new_parent(), -1);
+        assert_eq!(ui.get_new_colour(), 1, "the colour stays");
+    }
+
     // ---- Settings -------------------------------------------------------------------------------
 
     fn shortcut_rows_record_clear_and_show_a_conflict() {

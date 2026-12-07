@@ -900,20 +900,47 @@ fn a_new_tag_is_added_from_the_manager_and_a_taken_name_says_so() {
         r.ui.invoke_manage_tags_requested();
         let manager = r.binding.tag_manager().unwrap();
         manager.set_new_text("Fresh".into());
-        manager.invoke_create_requested("Fresh".into());
+        manager.invoke_create_requested("Fresh".into(), -1, -1);
         assert_eq!(manager.get_new_error(), "");
         assert_eq!(manager.get_new_text(), "", "the field is cleared");
         assert_eq!(tag_labels(&r).len(), before.len() + 1);
         assert_eq!(manager.get_tags().row_count(), before.len() + 1);
 
         manager.set_new_text("fresh".into());
-        manager.invoke_create_requested("fresh".into());
+        manager.invoke_create_requested("fresh".into(), -1, -1);
         assert_eq!(
             manager.get_new_error(),
             "A tag with that name already exists."
         );
         assert_eq!(manager.get_new_text(), "fresh", "kept for correcting");
         assert_eq!(tag_labels(&r).len(), before.len() + 1);
+
+        // With a colour and a place: made under the tag in row 0, coloured, and the form is reset.
+        manager.set_new_text("Nested".into());
+        manager.set_new_colour(1);
+        manager.set_new_parent(0);
+        manager.invoke_create_requested("Nested".into(), 1, 0);
+        assert_eq!(manager.get_new_text(), "");
+        assert_eq!(
+            (manager.get_new_colour(), manager.get_new_parent()),
+            (-1, -1)
+        );
+        let at = tag_labels(&r)
+            .iter()
+            .position(|t| t == "Nested")
+            .expect("the new tag is listed");
+        assert_eq!(manager.get_colours().row_data(at), Some(1), "Teal");
+        assert_eq!(
+            manager.get_depths().row_data(at),
+            Some(1),
+            "nested one level"
+        );
+        let parent = manager.get_paths().row_data(0).expect("row 0 path");
+        assert_eq!(
+            manager.get_paths().row_data(at).expect("path").as_str(),
+            format!("{parent}/Nested"),
+            "under the tag in row 0"
+        );
     });
 }
 

@@ -566,12 +566,18 @@ where
             }
         });
         let (core, weak) = (Rc::clone(self), w.as_weak());
-        w.on_create_requested(move |name| {
+        w.on_create_requested(move |name, accent, under| {
             crate::trace!(
-                "callback tags create_requested (<{} chars>)",
+                "callback tags create_requested (<{} chars>, {accent}, {under})",
                 name.chars().count()
             );
-            let result = core.act(|ctl| ctl.main_new_tag(name.as_str()));
+            let result = core.act(|ctl| {
+                ctl.main_new_tag_with(
+                    name.as_str(),
+                    crate::binding::label_of(accent),
+                    usize::try_from(under).ok(),
+                )
+            });
             if let Some(w) = weak.upgrade() {
                 match result {
                     Ok(()) => {

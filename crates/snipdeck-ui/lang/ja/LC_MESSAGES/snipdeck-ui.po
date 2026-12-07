@@ -734,6 +734,12 @@ msgstr "サイドバーを折りたたむ (Ctrl+B)"
 msgid "Colour"
 msgstr "色"
 
+msgid "Colour and place of the new tag"
+msgstr "新しいタグの色と配置"
+
+msgid "Colour and place…"
+msgstr "色と配置…"
+
 msgid "Colour label"
 msgstr "カラーラベル"
 
@@ -742,6 +748,9 @@ msgstr "グループ「{}」の色"
 
 msgid "Colour of tag {}"
 msgstr "タグ {} の色"
+
+msgid "Colour of the new tag"
+msgstr "新しいタグの色"
 
 msgid "Colours"
 msgstr "カラー"
@@ -2365,6 +2374,9 @@ msgstr "タグ {} の移動先"
 msgid "Nest tag {} under another"
 msgstr "タグ {} を別のタグの下に入れる"
 
+msgid "Nest under"
+msgstr "入れ子にする先"
+
 msgid "Nest under…"
 msgstr "入れ子にする先…"
 
@@ -3025,6 +3037,9 @@ msgstr "PhraseExpress のエクスポート（CSV）"
 
 msgid "Pick"
 msgstr "選ぶ"
+
+msgid "Pick a colour and the tag it goes under. Esc closes."
+msgstr "色と、入れ子にする親のタグを選びます。Esc で閉じます。"
 
 msgid "Pick a colour from the screen"
 msgstr "画面から色を選ぶ"
@@ -4575,6 +4590,9 @@ msgstr "大文字"
 msgid "URL-encoded"
 msgstr "URLエンコード"
 
+msgid "Under {}"
+msgstr "{} の下"
+
 msgid "Undid {}"
 msgstr "元に戻しました：{}"
 
@@ -5667,6 +5685,9 @@ msgstr "{}（空のままにすると今日）"
 
 msgid "{}, match {}"
 msgstr "{}、{} 番目のエントリ"
+
+msgid "{}, under {}"
+msgstr "{}、{} の下"
 
 msgid "{}, {}"
 msgstr "{}、{}"
