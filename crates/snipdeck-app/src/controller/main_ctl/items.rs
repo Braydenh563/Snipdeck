@@ -616,6 +616,7 @@ where
         let name = Name::new(name).map_err(|error| {
             NameError::of(&error).map_or(TagRenameError::Failed, TagRenameError::Name)
         })?;
+        self.main_fresh();
         let parent = under.and_then(|i| self.main.tags().get(i).map(|t| t.id));
         let tag = Tag {
             colour,
