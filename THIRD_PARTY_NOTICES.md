@@ -556,7 +556,7 @@ Snipdeck links the 340 crates below (Windows build). Slint is used under GPL-3.0
 | pico-args 0.5.0 | MIT |
 | pin-project 1.1.13 | Apache-2.0 OR MIT |
 | pin-project-internal 1.1.13 | Apache-2.0 OR MIT |
-| pin-project-lite 0.2.17 | Apache-2.0 OR MIT |
+| pin-project-lite 0.2.19 | Apache-2.0 OR MIT |
 | pin-utils 0.1.1 | MIT OR Apache-2.0 |
 | pin-weak 1.1.0 | MIT |
 | png 0.18.1 | MIT OR Apache-2.0 |
@@ -596,7 +596,7 @@ Snipdeck links the 340 crates below (Windows build). Slint is used under GPL-3.0
 | serde-saphyr 2.1.1 | MIT OR Apache-2.0 |
 | serde_core 1.0.229 | MIT OR Apache-2.0 |
 | serde_derive 1.0.229 | MIT OR Apache-2.0 |
-| serde_json 1.0.154 | MIT OR Apache-2.0 |
+| serde_json 1.0.157 | MIT OR Apache-2.0 |
 | sha2 0.11.1 | MIT OR Apache-2.0 |
 | simd-adler32 0.3.10 | MIT |
 | simdutf8 0.1.5 | MIT OR Apache-2.0 |
@@ -933,7 +933,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-### adler2 2.0.1, allocator-api2 0.2.21, borsh 1.8.1, borsh-derive 1.8.1, countme 3.0.1, displaydoc 0.2.7, glow 0.18.0, itoa 1.0.18, lazy_static 1.5.1, num_enum 0.7.6, num_enum_derive 0.7.6, once_cell 1.21.4, pin-project 1.1.13, pin-project-internal 1.1.13, pin-project-lite 0.2.17, portable-atomic 1.15.0, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47, rowan 0.17.0, rustc-hash 1.1.0, rustversion 1.0.23, serde 1.0.229, serde-saphyr 2.1.1, serde_core 1.0.229, serde_derive 1.0.229, serde_json 1.0.154, smol_str 0.2.2, smol_str 0.3.6, spin_on 0.1.1, syn 2.0.119, syn 3.0.9, text-size 1.1.1, thiserror 2.0.21, thiserror-impl 2.0.21, typed-path 0.13.0, unicode-ident 1.0.27, zmij 1.0.23
+### adler2 2.0.1, allocator-api2 0.2.21, borsh 1.8.1, borsh-derive 1.8.1, countme 3.0.1, displaydoc 0.2.7, glow 0.18.0, itoa 1.0.18, lazy_static 1.5.1, num_enum 0.7.6, num_enum_derive 0.7.6, once_cell 1.21.4, pin-project 1.1.13, pin-project-internal 1.1.13, pin-project-lite 0.2.19, portable-atomic 1.15.0, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47, rowan 0.17.0, rustc-hash 1.1.0, rustversion 1.0.23, serde 1.0.229, serde-saphyr 2.1.1, serde_core 1.0.229, serde_derive 1.0.229, serde_json 1.0.157, smol_str 0.2.2, smol_str 0.3.6, spin_on 0.1.1, syn 2.0.119, syn 3.0.9, text-size 1.1.1, thiserror 2.0.21, thiserror-impl 2.0.21, typed-path 0.13.0, unicode-ident 1.0.27, zmij 1.0.23
 
 ```text
 Permission is hereby granted, free of charge, to any
@@ -1261,7 +1261,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <http://unlicense.org/>
 ```
 
-### allocator-api2 0.2.21, constant_time_eq 0.4.2, constant_time_eq 0.6.1, itoa 1.0.18, litrs 1.0.1, num_enum 0.7.6, num_enum_derive 0.7.6, proc-macro2 1.0.107, quote 1.0.47, rustversion 1.0.23, serde 1.0.229, serde-saphyr 2.1.1, serde_core 1.0.229, serde_derive 1.0.229, serde_json 1.0.154, syn 2.0.119, syn 3.0.9, thiserror 2.0.21, thiserror-impl 2.0.21, typed-index-collections 3.5.0, typed-path 0.13.0, unicode-ident 1.0.27
+### allocator-api2 0.2.21, constant_time_eq 0.4.2, constant_time_eq 0.6.1, itoa 1.0.18, litrs 1.0.1, num_enum 0.7.6, num_enum_derive 0.7.6, proc-macro2 1.0.107, quote 1.0.47, rustversion 1.0.23, serde 1.0.229, serde-saphyr 2.1.1, serde_core 1.0.229, serde_derive 1.0.229, serde_json 1.0.157, syn 2.0.119, syn 3.0.9, thiserror 2.0.21, thiserror-impl 2.0.21, typed-index-collections 3.5.0, typed-path 0.13.0, unicode-ident 1.0.27
 
 ```text
 Apache License
@@ -1672,7 +1672,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### arboard 3.7.0, fdeflate 0.3.7, field-offset 0.3.6, half 2.7.1, image 0.25.10, image-webp 0.2.4, linebender_resource_handle 0.1.1, miniz_oxide 0.8.9, miniz_oxide 0.9.1, naga 30.0.1, naga-types 30.0.1, pin-project 1.1.13, pin-project-internal 1.1.13, pin-project-lite 0.2.17, portable-atomic 1.15.0, range-alloc 0.1.5, raw-window-handle 0.6.2, resvg 0.48.1, simdutf8 0.1.5, usvg 0.48.1, wgpu 30.0.1, wgpu-core 30.0.1, wgpu-core-deps-windows-linux-android 30.0.1, wgpu-hal 30.0.1, wgpu-naga-bridge 30.0.1, wgpu-types 30.0.1
+### arboard 3.7.0, fdeflate 0.3.7, field-offset 0.3.6, half 2.7.1, image 0.25.10, image-webp 0.2.4, linebender_resource_handle 0.1.1, miniz_oxide 0.8.9, miniz_oxide 0.9.1, naga 30.0.1, naga-types 30.0.1, pin-project 1.1.13, pin-project-internal 1.1.13, pin-project-lite 0.2.19, portable-atomic 1.15.0, range-alloc 0.1.5, raw-window-handle 0.6.2, resvg 0.48.1, simdutf8 0.1.5, usvg 0.48.1, wgpu 30.0.1, wgpu-core 30.0.1, wgpu-core-deps-windows-linux-android 30.0.1, wgpu-hal 30.0.1, wgpu-naga-bridge 30.0.1, wgpu-types 30.0.1
 
 ```text
 Apache License
