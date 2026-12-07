@@ -3149,3 +3149,133 @@ fn the_list_keeps_its_scroll_offset_after_a_save_and_after_a_move() {
         );
     });
 }
+
+/// Blind test 4, H3: the three lists of the audit, in the real controller. The names are short, so at 320px the strip
+/// overflows by a little and its scroll buttons show.
+const AUDIT_LISTS: [&str; 3] = ["Getting started", "Snippets", "Customer replies"];
+
+fn audit_rig() -> Rig {
+    use snipdeck_store::{BoardRepo, ListRepo};
+    let mut store = demo::store(now()).expect("demo store");
+    let board = store.boards().expect("boards").remove(0);
+    for (mut list, name) in store
+        .lists(board.id)
+        .expect("lists")
+        .into_iter()
+        .zip(AUDIT_LISTS)
+    {
+        list.name = snipdeck_core::Name::new(name).expect("name");
+        store.update_list(&list).expect("rename");
+    }
+    let r = rig_on(store, true, Vec::new());
+    r.window().set_size(slint::LogicalSize::new(320.0, 480.0));
+    slint::platform::update_timers_and_animations();
+    r
+}
+
+/// The tab `name` is selected and lies inside the strip: right of the tab list's left edge and left of the first scroll
+/// button (measured boxes, not the strip's own edge).
+fn assert_tab_revealed(r: &Rig, name: &str) {
+    let tab = ElementHandle::find_by_accessible_label(&r.ui, name)
+        .find(|e| e.accessible_role() == Some(AccessibleRole::Tab))
+        .unwrap_or_else(|| panic!("no tab {name:?} in the tree: it is scrolled out of the strip"));
+    let (x, w) = (tab.absolute_position().x, tab.size().width);
+    let bar_x = element(&r.ui, "Lists", AccessibleRole::TabList)
+        .absolute_position()
+        .x;
+    let first_button = ["Scroll left", "Scroll right", "All lists"]
+        .map(|b| {
+            element(&r.ui, b, AccessibleRole::Button)
+                .absolute_position()
+                .x
+        })
+        .into_iter()
+        .fold(f32::MAX, f32::min);
+    assert_eq!(
+        tab.accessible_item_selected(),
+        Some(true),
+        "{name:?} is the selected tab"
+    );
+    assert!(
+        x >= bar_x,
+        "{name:?} [{x}, {}] starts left of the tab list at {bar_x}",
+        x + w
+    );
+    assert!(
+        x + w <= first_button,
+        "{name:?} [{x}, {}] runs under the first scroll button at {first_button}",
+        x + w
+    );
+}
+
+#[test]
+fn a_list_picked_from_all_lists_has_its_tab_selected_and_clear_of_the_scroll_buttons() {
+    on_ui_thread(|| {
+        let r = audit_rig();
+        for name in [
+            AUDIT_LISTS[2],
+            AUDIT_LISTS[1],
+            AUDIT_LISTS[0],
+            AUDIT_LISTS[2],
+        ] {
+            click(
+                r.window(),
+                &element(&r.ui, "All lists", AccessibleRole::Button),
+            );
+            click(r.window(), &element(&r.ui, name, AccessibleRole::ListItem));
+            assert_tab_revealed(&r, name);
+        }
+    });
+}
+
+#[test]
+fn cycling_the_tabs_with_ctrl_tab_and_back_keeps_each_current_list_in_view_also_across_the_wrap() {
+    on_ui_thread(|| {
+        let r = audit_rig();
+        let mut seen = 0;
+        // Both directions, more steps than stops: the wrap from the last stop to the first and back is crossed.
+        for shift in [false, true] {
+            let mods: &[Key] = if shift {
+                &[Key::Control, Key::Shift]
+            } else {
+                &[Key::Control]
+            };
+            for _ in 0..8 {
+                chord(r.window(), mods, &key(Key::Tab));
+                slint::platform::update_timers_and_animations();
+                if !r.ui.get_symbols_open() && !r.ui.get_colours_open() && !r.ui.get_recent_open() {
+                    let name = AUDIT_LISTS[usize::try_from(r.ui.get_current_tab()).expect("tab")];
+                    assert_tab_revealed(&r, name);
+                    seen += 1;
+                }
+            }
+        }
+        assert!(seen >= 6, "the cycle reached the lists ({seen} times)");
+    });
+}
+
+fn assert_current_tab_revealed(r: &Rig) {
+    let tabs = r.ui.get_tabs();
+    let current = usize::try_from(r.ui.get_current_tab()).expect("current tab");
+    let name = tabs.row_data(current).expect("current tab row").text;
+    assert_tab_revealed(r, name.as_str());
+}
+
+#[test]
+#[ignore = "open: the third added list is not revealed (blind4-h3 handover)"]
+fn a_new_list_and_the_list_left_after_a_delete_are_in_view_in_the_strip() {
+    on_ui_thread(|| {
+        let r = audit_rig();
+        for _ in 0..3 {
+            r.ctl.borrow_mut().add_list();
+            slint::platform::update_timers_and_animations();
+            assert_current_tab_revealed(&r);
+        }
+        // Delete the current (last) list through its menu: the list that takes its place is shown.
+        let last = r.ui.get_tabs().row_count() - 1;
+        r.ui.invoke_list_menu_requested(i32::try_from(last).expect("index"));
+        r.ui.invoke_list_menu_activated(1);
+        slint::platform::update_timers_and_animations();
+        assert_current_tab_revealed(&r);
+    });
+}

@@ -313,7 +313,8 @@ export component ListTabBar inherits Rectangle {
         if (x + flick.content-x < 0px) {
             flick.content-x = min(0px, -x);
         } else if (x + w + flick.content-x > flick.width) {
-            flick.content-x = min(0px, max(flick.width - flick.content-width, flick.width - x - w));
+            // Not clamped to `content-width`: a tab just added is placed before the content has grown to hold it.
+            flick.content-x = min(0px, flick.width - x - w);
         }
     }
 
@@ -416,6 +417,11 @@ export component ListTabBar inherits Rectangle {
                         if (root.menu-hint != "") {
                             root.edit-requested(i);
                         }
+                    }
+                    // The host rebuilds the tab model on every list switch: a tab made already selected and already placed
+                    // gets no change event, so it reveals itself when it is made.
+                    init => {
+                        if (self.selected) { root.reveal(self.x, self.width); }
                     }
                     // Also on layout: at start-up the selected tab is placed after `selected` is set.
                     changed selected => {
