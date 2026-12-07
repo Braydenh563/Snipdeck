@@ -2295,7 +2295,7 @@ ui_tests! {
         }
     }
 
-    /// Recent can be kept for one day; the row then says "1 day", not "1 days".
+    // Recent can be kept for one day; the row then says "1 day", not "1 days".
     fn the_recent_row_words_one_day_as_one() {
         let (ui, _log) = settings();
         for (days, said) in [(1, "200 copies or 1 day,"), (7, "200 copies or 7 days,")] {
