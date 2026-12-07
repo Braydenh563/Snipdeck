@@ -799,3 +799,36 @@ fn a_recent_text_can_be_saved_as_a_sensitive_item_sealed_and_without_a_preview()
     w.ctl.recent_promote(id, w.links_list);
     assert!(!w.ctl.store().items(w.links_list).expect("items")[0].sensitive);
 }
+
+/// audit-4 recent 10: a Recent row follows the Panel's click settings like an item row does.
+#[test]
+fn a_recent_row_follows_the_click_settings() {
+    use crate::controller::ClickKind;
+    use crate::settings::{PanelClick, PanelEnter};
+    let mut w = recent_world_at_outlook();
+    w.ctl.on_clipboard_change(&copied("paste me"));
+    let id = w.ctl.recent_entries()[0].id;
+    let counts = |w: &World| {
+        let s = w.ctl.services();
+        (s.clipboard.written.len(), s.keyboard.sent.len())
+    };
+    // The default: one click pastes; the second press of a double click is not a second use.
+    w.ctl.recent_click(id, ClickKind::Click);
+    assert_eq!(counts(&w), (1, 1));
+    w.ctl.recent_click(id, ClickKind::DoubleClick);
+    assert_eq!(counts(&w), (1, 1));
+    // "Double click uses": one click only selects.
+    w.ctl
+        .update_settings(|s| s.panel_click = PanelClick::Double);
+    assert_eq!(w.ctl.recent_click(id, ClickKind::Click), Vec::new());
+    assert_eq!(counts(&w), (1, 1));
+    w.ctl.recent_click(id, ClickKind::DoubleClick);
+    assert_eq!(counts(&w), (2, 2));
+    // Enter set to copy: copies, sends no key.
+    w.ctl.update_settings(|s| s.panel_enter = PanelEnter::Copy);
+    w.ctl.recent_click(id, ClickKind::Enter);
+    assert_eq!(counts(&w), (3, 2));
+    // A middle click pins or opens an item; a clipboard entry is neither, so nothing happens.
+    assert_eq!(w.ctl.recent_click(id, ClickKind::Middle), Vec::new());
+    assert_eq!(counts(&w), (3, 2));
+}

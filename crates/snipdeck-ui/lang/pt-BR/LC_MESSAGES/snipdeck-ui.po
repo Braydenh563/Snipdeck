@@ -356,10 +356,10 @@ msgstr "Aplicar o novo nome"
 msgid "Arrow keys change it, Shift for bigger steps. Enter keeps it, Esc puts it back."
 msgstr "As setas alteram; Shift para passos maiores. Enter mantém; Esc desfaz."
 
-msgid "Arrow keys move the panel"
+msgid "Arrow keys move the Panel"
 msgstr "As setas movem o painel"
 
-msgid "Arrow keys resize the panel"
+msgid "Arrow keys resize the Panel"
 msgstr "As setas redimensionam o painel"
 
 msgid "As soon as it is typed"
@@ -496,17 +496,17 @@ msgstr "Brilho"
 msgid "Bring in items from a Snipdeck file or another clipboard manager. You see what will be added before anything is written."
 msgstr "Traga trechos de um arquivo do Snipdeck ou de outro gerenciador de área de transferência. Você vê o que será adicionado antes de qualquer coisa ser gravada."
 
-msgid "Bring up the panel, open the picker, save the clipboard or paste the next item from any app."
+msgid "Bring up the Panel, open the Picker, save the clipboard or paste the next item from any app."
 msgstr "Abra o painel, abra o seletor, salve a área de transferência ou cole o próximo trecho em qualquer app."
 
 msgid "Bring your items"
 msgstr "Traga seus trechos"
 
+msgid "Brings the Panel up beside the app you are in, or hides it."
+msgstr "Mostra o painel ao lado do app atual ou o oculta."
+
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "Traz o painel ao lado do aplicativo em que você está trabalhando."
-
-msgid "Brings the panel up beside the app you are in, or hides it."
-msgstr "Mostra o painel ao lado do app atual ou o oculta."
 
 msgid "Browse for a file"
 msgstr "Procurar um arquivo"
@@ -616,7 +616,7 @@ msgstr "Limpar Recentes"
 msgid "Clear Recent?"
 msgstr "Limpar Recentes?"
 
-msgid "Clear a recorded hotkey"
+msgid "Clear a recorded shortcut"
 msgstr "Limpar um atalho gravado"
 
 msgid "Clear board"
@@ -705,14 +705,14 @@ msgstr "Tempo para limpar a área de transferência"
 msgid "Close"
 msgstr "Fechar"
 
-msgid "Close find and replace"
-msgstr "Fechar localizar e substituir"
-
-msgid "Close panel"
+msgid "Close Panel"
 msgstr "Fechar painel"
 
-msgid "Close panel (Esc)"
+msgid "Close Panel (Esc)"
 msgstr "Fechar painel (Esc)"
+
+msgid "Close find and replace"
+msgstr "Fechar localizar e substituir"
 
 msgid "Close search"
 msgstr "Fechar a pesquisa"
@@ -1080,6 +1080,9 @@ msgstr "Ctrl+C na aba Cores"
 msgid "Ctrl+Enter or Ctrl+S"
 msgstr "Ctrl+Enter ou Ctrl+S"
 
+msgid "Ctrl+K in the Main window finds any action by name."
+msgstr "Pressione Ctrl+K na janela principal para achar qualquer ação pelo nome."
+
 msgid "Ctrl+Shift+V"
 msgstr "Ctrl+Shift+V"
 
@@ -1194,8 +1197,10 @@ msgstr "Excluído definitivamente"
 msgid "Deleted items can be restored until then, and are removed after."
 msgstr "Os trechos excluídos podem ser restaurados até lá e são removidos depois."
 
-msgid "Deleted items stay here for {} days before they are removed."
-msgstr "Os trechos excluídos ficam aqui por {} dias antes de serem removidos."
+msgid "Deleted items stay here for {} day before they are removed."
+msgid_plural "Deleted items stay here for {} days before they are removed."
+msgstr[0] "Os trechos excluídos ficam aqui por {} dia antes de serem removidos."
+msgstr[1] "Os trechos excluídos ficam aqui por {} dias antes de serem removidos."
 
 msgid "Deleted list “{}”"
 msgstr "Lista “{}” excluída"
@@ -1842,8 +1847,10 @@ msgstr "Lista de trechos"
 msgid "Items"
 msgstr "Trechos"
 
-msgid "Items are removed after {} days."
-msgstr "Os trechos são removidos após {} dias."
+msgid "Items are removed after {} day."
+msgid_plural "Items are removed after {} days."
+msgstr[0] "Os trechos são removidos após {} dia."
+msgstr[1] "Os trechos são removidos após {} dias."
 
 msgid "Items need every chosen tag"
 msgstr "Os trechos precisam de todas as etiquetas escolhidas"
@@ -2006,11 +2013,15 @@ msgstr "Aumentar o atraso ao sair"
 msgid "Library"
 msgstr "Biblioteca"
 
-msgid "Library rebuilt: {} items restored, {} recovered."
-msgstr "Biblioteca reconstruído: {} trechos restaurados, {} recuperados."
+msgid "Library rebuilt: {} item restored, {} recovered."
+msgid_plural "Library rebuilt: {} items restored, {} recovered."
+msgstr[0] "Biblioteca reconstruída: {} trecho restaurado, {} recuperados."
+msgstr[1] "Biblioteca reconstruída: {} trechos restaurados, {} recuperados."
 
-msgid "Library rebuilt: {} items restored. Newer items could not be read."
-msgstr "Biblioteca reconstruído: {} trechos restaurados. Não foi possível ler os trechos mais recentes."
+msgid "Library rebuilt: {} item restored. Newer items could not be read."
+msgid_plural "Library rebuilt: {} items restored. Newer items could not be read."
+msgstr[0] "Biblioteca reconstruída: {} trecho restaurado. Não foi possível ler os trechos mais recentes."
+msgstr[1] "Biblioteca reconstruída: {} trechos restaurados. Não foi possível ler os trechos mais recentes."
 
 msgid "Library unlocked"
 msgstr "Biblioteca desbloqueada"
@@ -2240,6 +2251,12 @@ msgstr "Máximo de cópias em Recentes"
 msgid "Most used"
 msgstr "Mais usados"
 
+msgid "Move Panel"
+msgstr "Mover painel"
+
+msgid "Move Panel (arrow keys)"
+msgstr "Mover painel (setas)"
+
 msgid "Move a page at a time"
 msgstr "Mover uma página por vez"
 
@@ -2269,12 +2286,6 @@ msgstr "Mover a lista {} para baixo"
 
 msgid "Move list {} up"
 msgstr "Mover a lista {} para cima"
-
-msgid "Move panel"
-msgstr "Mover painel"
-
-msgid "Move panel (arrow keys)"
-msgstr "Mover painel (setas)"
 
 msgid "Move selected item to Trash"
 msgstr "Mover trecho selecionado para a Lixeira"
@@ -2475,7 +2486,7 @@ msgstr "Nenhum matiz para girar. Cinzas, branco e preto não têm."
 msgid "No icon"
 msgstr "Sem ícone"
 
-msgid "No icon in the notification area; closing the panel quits Snipdeck."
+msgid "No icon in the notification area; closing the Panel quits Snipdeck."
 msgstr "Sem ícone na área de notificação; fechar o painel encerra o Snipdeck."
 
 msgid "No item in this view carries the chosen colour label."
@@ -2775,14 +2786,8 @@ msgstr "Abrir a cor na aba Cores"
 msgid "Open the full editor from quick add"
 msgstr "Abrir o editor completo a partir da adição rápida"
 
-msgid "Open the item's menu"
-msgstr "Abrir o menu do trecho"
-
 msgid "Open the item’s menu"
 msgstr "Abrir o menu do trecho"
-
-msgid "Open the picker"
-msgstr "Abrir o seletor"
 
 msgid "Open the releases page"
 msgstr "Abrir a página de versões"
@@ -3009,9 +3014,6 @@ msgstr "Caminho do arquivo"
 msgid "Pause Recent"
 msgstr "Pausar Recentes"
 
-msgid "Pause hotkeys"
-msgstr "Pausar atalhos"
-
 msgid "Pause shortcuts"
 msgstr "Pausar atalhos"
 
@@ -3051,7 +3053,7 @@ msgstr "Escolha uma cor: ela aparece como um ponto ao lado da etiqueta. Esc fech
 msgid "Pick a date"
 msgstr "Escolher uma data"
 
-msgid "Pick how the panel sits. You can change this any time in Settings, along with the other edges, hiding when you switch apps and the taskbar button."
+msgid "Pick how the Panel sits. You can change this any time in Settings, along with the other edges, hiding when you switch apps and the taskbar button."
 msgstr "Escolha como o painel fica posicionado. Você pode alterar isso quando quiser em Configurações, junto com as outras bordas, a ocultação ao trocar de app e o botão da barra de tarefas."
 
 msgid "Pick one and it pastes where you were typing."
@@ -3128,9 +3130,6 @@ msgstr "Mais"
 
 msgid "Press"
 msgstr "Pressione"
-
-msgid "Press Ctrl+K in Main to find any action by name."
-msgstr "Pressione Ctrl+K na janela principal para achar qualquer ação pelo nome."
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Pressione Ctrl+N na janela principal, ou escolha Novo trecho no menu do painel, e digite ou cole seu texto."
@@ -3380,14 +3379,14 @@ msgstr "Redefinir tamanho e posição"
 msgid "Reset {}"
 msgstr "Redefinir {}"
 
-msgid "Resize detail pane"
-msgstr "Redimensionar o painel de detalhes"
-
-msgid "Resize panel"
+msgid "Resize Panel"
 msgstr "Redimensionar painel"
 
-msgid "Resize panel (arrow keys)"
+msgid "Resize Panel (arrow keys)"
 msgstr "Redimensionar painel (setas)"
+
+msgid "Resize detail pane"
+msgstr "Redimensionar o painel de detalhes"
 
 msgid "Restore"
 msgstr "Restaurar"
@@ -3789,9 +3788,6 @@ msgstr "Mostrar ou ocultar o painel"
 msgid "Show or hide the detail pane"
 msgstr "Mostrar ou ocultar o painel de detalhes"
 
-msgid "Show or hide the panel"
-msgstr "Mostrar ou ocultar o painel"
-
 msgid "Show or hide the sidebar"
 msgstr "Mostrar ou ocultar a barra lateral"
 
@@ -3840,7 +3836,7 @@ msgstr "Carinhas e emoções"
 msgid "Snipdeck"
 msgstr "Snipdeck"
 
-msgid "Snipdeck (hotkeys paused)"
+msgid "Snipdeck (shortcuts paused)"
 msgstr "Snipdeck (atalhos pausados)"
 
 msgid "Snipdeck cannot write to its data folder: {}"
@@ -4132,11 +4128,15 @@ msgstr "Texto a converter"
 msgid "Text tools"
 msgstr "Ferramentas de texto"
 
-msgid "Text you copy appears here, newest first, until you clear it or it is older than {} days."
-msgstr "O texto que você copia aparece aqui, do mais novo para o mais antigo, até você limpar ou até ter mais de {} dias."
+msgid "Text you copy appears here, newest first, until you clear it or it is older than {} day."
+msgid_plural "Text you copy appears here, newest first, until you clear it or it is older than {} days."
+msgstr[0] "O texto que você copia aparece aqui, do mais novo para o mais antigo, até você limpar ou até ter mais de {} dia."
+msgstr[1] "O texto que você copia aparece aqui, do mais novo para o mais antigo, até você limpar ou até ter mais de {} dias."
 
-msgid "Text you copy shows up here for {} days. Save the useful ones to a list."
-msgstr "O texto que você copia fica aqui por {} dias. Salve os úteis em uma lista."
+msgid "Text you copy shows up here for {} day. Save the useful ones to a list."
+msgid_plural "Text you copy shows up here for {} days. Save the useful ones to a list."
+msgstr[0] "O texto que você copia fica aqui por {} dia. Salve os úteis em uma lista."
+msgstr[1] "O texto que você copia fica aqui por {} dias. Salve os úteis em uma lista."
 
 msgid "TextExpander export (CSV)"
 msgstr "Exportação do TextExpander (CSV)"
@@ -4200,6 +4200,12 @@ msgstr "Esse texto é grande demais para salvar"
 
 msgid "That was the last one. Paste next starts again from the first."
 msgstr "Esse era o último. Colar em seguida recomeça pelo primeiro."
+
+msgid "The Panel"
+msgstr "O painel"
+
+msgid "The Picker"
+msgstr "O seletor"
 
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "A versão da Store guarda sua biblioteca dentro do app, então desinstalar a remove. \"Fazer backup agora\" também salva uma cópia em Documentos > Snipdeck backups."
@@ -4284,12 +4290,6 @@ msgstr "O relatório de falha mais recente é {}."
 msgid "The only board can't be deleted"
 msgstr "O único quadro não pode ser excluído"
 
-msgid "The panel"
-msgstr "O painel"
-
-msgid "The picker"
-msgstr "O seletor"
-
 msgid "The report holds versions and settings switches, never your items."
 msgstr "O relatório contém versões e opções de configuração, nunca os seus trechos."
 
@@ -4357,8 +4357,10 @@ msgstr "Estes atalhos não estão funcionando: {}. Configurações > Atalhos mos
 msgid "Third-party notices"
 msgstr "Avisos de terceiros"
 
-msgid "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
-msgstr "Este backup tem {} trechos; o anterior tinha {}. Os backups mais antigos foram mantidos. Verifique se nada foi apagado por engano."
+msgid "This backup holds {} item; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
+msgid_plural "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
+msgstr[0] "Este backup tem {} trecho; o anterior tinha {}. Os backups mais antigos foram mantidos. Verifique se nada foi apagado por engano."
+msgstr[1] "Este backup tem {} trechos; o anterior tinha {}. Os backups mais antigos foram mantidos. Verifique se nada foi apagado por engano."
 
 msgid "This board"
 msgstr "Este quadro"
@@ -4821,7 +4823,7 @@ msgstr "Quando você digita o gatilho de um trecho em outro programa, o Snipdeck
 msgid "Where the Panel appears when a shortcut or the tray shows it. At the text cursor falls back to the mouse when the app has none."
 msgstr "Onde o Painel aparece quando um atalho ou a bandeja o mostra. No cursor de texto usa o mouse quando o app não tem cursor."
 
-msgid "Where the panel sits"
+msgid "Where the Panel sits"
 msgstr "Onde o painel fica"
 
 msgid "Where the text cursor lands after pasting"

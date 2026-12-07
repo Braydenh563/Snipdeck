@@ -360,7 +360,7 @@ impl std::fmt::Display for Detail {
             }
             Self::TrayPresent => f.write_str("The icon is in the notification area."),
             Self::TrayMissing => {
-                f.write_str("No icon in the notification area; closing the panel quits Snipdeck.")
+                f.write_str("No icon in the notification area; closing the Panel quits Snipdeck.")
             }
             Self::NoCrash => f.write_str("No crash report."),
             Self::NewestCrash(name) => write!(f, "The newest crash report is {name}."),

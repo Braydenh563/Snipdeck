@@ -230,7 +230,7 @@ fn the_board_name_is_whole_before_the_new_label_is_shown() {
                 assert!(sw >= full, "at {w}: {sw} of {full}");
             }
             // The header's last button stays inside the Panel.
-            let close = bounds(&one(&h, AccessibleRole::Button, "Close panel"));
+            let close = bounds(&one(&h, AccessibleRole::Button, "Close Panel"));
             assert!(close.0 + close.2 <= w, "at {w}: close {close:?}");
         }
         // The label is not given up for good: it is back within 40 px of where the name first fits beside it.

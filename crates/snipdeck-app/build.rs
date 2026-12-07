@@ -2,8 +2,8 @@
 //! executable.
 //!
 //! The manifest (`snipdeck.manifest`, PLATFORM-15) asks for Common Controls v6, long paths,
-//! Windows 10/11 compatibility, per-monitor v2 DPI awareness, `asInvoker` and the UTF-8 code
-//! page. Unverified on Windows.
+//! Windows 10/11 compatibility, per-monitor v2 DPI awareness and `asInvoker` (no `activeCodePage`:
+//! `scripts/installer_check.py` forbids it). Unverified on Windows.
 //!
 //! The icon is resource id 1 (`IDI_APP`): Explorer and the taskbar show it for the exe, and the
 //! tray loads the same resource (`snipdeck-platform`'s `windows/tray.rs`). Only a Windows

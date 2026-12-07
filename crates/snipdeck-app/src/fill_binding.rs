@@ -57,6 +57,8 @@ struct FillCore<S, C: Clipboard, K, T> {
     shell: Rc<Shell<ui::TemplateFillWindow>>,
     shown: RefCell<Option<Shown>>,
     size: Cell<(f32, f32)>,
+    /// The tallest the open form's content has been with no month grid open.
+    floor: Cell<f32>,
     redraw: Rc<dyn Fn()>,
 }
 
@@ -120,14 +122,10 @@ where
             masked: fill.masked,
             copies,
         });
-        // An open form only grows: a preview line that comes and goes while typing made it jump and moved Paste
-        // (blind test 2, H4).
-        let content = window.get_content_height();
-        let size = if new_form || !self.shell.is_open() {
-            (FILL_WIDTH, content)
-        } else {
-            (FILL_WIDTH, content.max(self.size.get().1))
-        };
+        if new_form || !self.shell.is_open() {
+            self.floor.set(0.0);
+        }
+        let size = (FILL_WIDTH, self.height(&window));
         let pick = self.controller.borrow().settings().picker_side;
         if self.shell.is_open() {
             self.place(&window, size);
@@ -152,6 +150,22 @@ where
             window.invoke_focus_field(0);
         }
         self.size.set(size);
+        // The content wraps to the window's width, so its height is only right once the window has the form's
+        // width: a window shown for the first time was measured at the default size, and a form with long rows
+        // opened too short. Measure again now that it is placed.
+        self.refit();
+    }
+
+    /// The height the form's window takes. An open form only grows: a preview line or an error row that comes and
+    /// goes while typing made it jump and moved Paste (blind test 2, H4). An open month grid is the exception: its
+    /// room is lent, and given back when it closes.
+    fn height(&self, window: &ui::TemplateFillWindow) -> f32 {
+        let content = window.get_content_height();
+        if window.get_calendar_open() {
+            return content.max(self.floor.get());
+        }
+        self.floor.set(content.max(self.floor.get()));
+        self.floor.get()
     }
 
     /// The form's content grew or shrank (a month grid): the open window follows to the new height.
@@ -159,11 +173,7 @@ where
         let Some(window) = self.shell.window() else {
             return;
         };
-        // While open the form only grows, so Paste does not jump as error rows clear (blind test 2, H4).
-        let size = (
-            FILL_WIDTH,
-            window.get_content_height().max(self.size.get().1),
-        );
+        let size = (FILL_WIDTH, self.height(&window));
         if !self.shell.is_open() || size == self.size.get() {
             return;
         }
@@ -333,6 +343,7 @@ impl FillUi {
                 shell: Rc::clone(&shell),
                 shown: RefCell::new(None),
                 size: Cell::new((0.0, 0.0)),
+                floor: Cell::new(0.0),
                 redraw: Rc::new(move || {
                     if let Some(core) = weak.upgrade() {
                         core.sync();

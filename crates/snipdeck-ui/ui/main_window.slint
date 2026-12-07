@@ -3312,8 +3312,8 @@ export component MainWindow inherits Window {
                             : root.label-filter >= 0 ? @tr("No item in this view carries the chosen colour label.")
                             : root.section == MainSection.all ? @tr("Save what you paste often.")
                             : root.section == MainSection.pinned ? @tr("Pin the items you use most to keep them one click away.")
-                            : root.section == MainSection.recent ? (root.recent-locked ? @tr("Unlock your library to see Recent. Nothing is collected while it is locked.") : root.recent-on ? @tr("Text you copy appears here, newest first, until you clear it or it is older than {} days.", root.recent-days) : @tr("Turn on “Keep what you copy in Recent” in Settings."))
-                            : root.in-trash ? @tr("Deleted items stay here for {} days before they are removed.", root.trash-days)
+                            : root.section == MainSection.recent ? (root.recent-locked ? @tr("Unlock your library to see Recent. Nothing is collected while it is locked.") : root.recent-on ? @tr("Text you copy appears here, newest first, until you clear it or it is older than {} day." | "Text you copy appears here, newest first, until you clear it or it is older than {} days." % root.recent-days, root.recent-days) : @tr("Turn on “Keep what you copy in Recent” in Settings."))
+                            : root.in-trash ? @tr("Deleted items stay here for {} day before they are removed." | "Deleted items stay here for {} days before they are removed." % root.trash-days, root.trash-days)
                             : root.section == MainSection.list ? @tr("Add an item, or move items here from another list.")
                             : @tr("Tag an item to see it here.");
                         hint-keys: !root.searching && root.filter-count() == 0 && (root.section == MainSection.all || root.section == MainSection.list) ? ["Ctrl", "N"] : [];
@@ -3579,7 +3579,7 @@ export component MainWindow inherits Window {
                         }
                         if root.in-trash: Text {
                             horizontal-stretch: 0;
-                            text: @tr("Items are removed after {} days.", root.trash-days);
+                            text: @tr("Items are removed after {} day." | "Items are removed after {} days." % root.trash-days, root.trash-days);
                             font-family: Fonts.sans;
                             font-size: Type.sm;
                             color: Theme.text-secondary;

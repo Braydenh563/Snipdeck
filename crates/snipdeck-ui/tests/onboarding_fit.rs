@@ -171,7 +171,7 @@ fn the_welcome_window_asks_for_no_more_height_than_its_content() {
     assert_eq!(problems.len(), 0, "{}", problems.join("\n"));
 }
 
-/// Blind test 2, L3: the two choices of "Where the panel sits" were 119 and 368 px wide (each as wide as its hint).
+/// Blind test 2, L3: the two choices of "Where the Panel sits" were 119 and 368 px wide (each as wide as its hint).
 /// They share the row equally at every text scale.
 #[test]
 fn the_panel_choices_are_equally_wide() {

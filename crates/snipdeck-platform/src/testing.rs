@@ -270,7 +270,7 @@ impl FakeTray {
         lock(&self.state).model.tooltip().to_owned()
     }
 
-    /// Whether "Pause hotkeys" is checked.
+    /// Whether "Pause shortcuts" is checked.
     #[must_use]
     pub fn hotkeys_paused(&self) -> bool {
         lock(&self.state).model.hotkeys_paused()

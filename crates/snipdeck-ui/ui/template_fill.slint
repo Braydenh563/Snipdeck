@@ -124,6 +124,8 @@ export component TemplateFillWindow inherits Window {
     property <int> focus-seq: 1;
     // The date field whose month grid is open (-1 = none), and a counter that tells the open grids to close.
     property <int> open-calendar: -1;
+    // A month grid is open: the room it takes is given back when it closes (the host's window follows).
+    out property <bool> calendar-open: root.open-calendar >= 0;
     property <int> close-calendars: 0;
 
     // A required field that is on and empty.

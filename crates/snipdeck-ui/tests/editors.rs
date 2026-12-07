@@ -736,7 +736,7 @@ fn settings_page_recording_a_shortcut() {
     let _ = render(&h);
     // The page opens with the focus in "Search settings" and the Shortcuts section's Reset button comes before the
     // first recorder: Tab on to the recorder rather than counting stops, then start recording with Enter.
-    let first = "Show or hide the panel";
+    let first = "Show or hide the Panel";
     for _ in 0..12 {
         if focus_label_and_description(&h).0 == first {
             break;

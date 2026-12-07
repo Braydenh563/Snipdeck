@@ -244,7 +244,7 @@ fn pointer_clicks_on_every_header_control_reach_the_controller() {
             "no click on a control starts a window drag"
         );
 
-        click(r.window(), &r.button("Close panel"));
+        click(r.window(), &r.button("Close Panel"));
         assert!(!r.window().is_visible());
     });
 }
@@ -832,7 +832,7 @@ fn the_close_button_hides_and_the_pin_button_reaches_the_controller() {
             .invoke_accessible_default_action();
         assert!(!r.ctl.borrow().view().on_top);
         assert!(!r.ui.get_on_top());
-        r.button("Close panel").invoke_accessible_default_action();
+        r.button("Close Panel").invoke_accessible_default_action();
         assert!(!r.window().is_visible());
     });
 }
@@ -1052,7 +1052,7 @@ fn the_tray_icon_toggles_the_panel_opens_the_menu_actions_and_quits() {
 fn open_panel_in_the_tray_menu_brings_back_a_panel_closed_with_its_button() {
     on_ui_thread(|| {
         let r = rig();
-        r.button("Close panel").invoke_accessible_default_action();
+        r.button("Close Panel").invoke_accessible_default_action();
         assert!(!r.window().is_visible(), "closed to the tray");
         r.binding.tray(TrayEvent::OpenPanel);
         assert!(r.window().is_visible(), "Open Panel shows it again");
@@ -1065,7 +1065,7 @@ fn open_panel_in_the_tray_menu_brings_back_a_panel_closed_with_its_button() {
         r.binding.tray(TrayEvent::OpenPanel);
         assert!(r.window().is_visible());
         // The tray's left click brings it back from hidden in the same way.
-        r.button("Close panel").invoke_accessible_default_action();
+        r.button("Close Panel").invoke_accessible_default_action();
         r.binding.tray(TrayEvent::TogglePanel);
         assert!(r.window().is_visible());
         assert_eq!(
@@ -1085,7 +1085,7 @@ fn open_panel_in_the_tray_menu_brings_back_a_panel_closed_with_its_button() {
 fn without_a_tray_icon_the_close_button_quits_instead_of_hiding() {
     on_ui_thread(|| {
         let r = rig_with_tray(false);
-        r.button("Close panel").invoke_accessible_default_action();
+        r.button("Close Panel").invoke_accessible_default_action();
         assert!(
             r.window().is_visible(),
             "the host quits; the window is not hidden first"
@@ -3338,5 +3338,43 @@ fn renaming_a_list_to_a_longer_name_keeps_the_current_tab_in_view() {
             (tab.absolute_position().x - bar_x).abs() < 0.5,
             "the wide tab starts at the strip's left edge ({bar_x})"
         );
+    });
+}
+
+/// audit-4 bindings 7: text the Panel words in Rust (here the toast) follows a language change at the next draw, not
+/// only when its own value changes.
+#[test]
+fn a_language_change_rewords_what_the_panel_already_shows() {
+    on_ui_thread(|| {
+        let r = rig();
+        chord(r.window(), &[Key::Alt], "1");
+        r.finish_paste();
+        let english = r.ui.get_toast_text();
+        assert_eq!(english, "Pasted “Thanks, received” into Mail");
+        snipdeck_app::language::apply("de").expect("de is bundled");
+        // Any draw: the view itself is unchanged.
+        r.ui.invoke_query_changed("".into());
+        let german = r.ui.get_toast_text();
+        slint::select_bundled_translation("").unwrap();
+        assert_ne!(german, english, "the toast is worded again");
+        assert!(german.contains("Thanks, received"), "{german}");
+    });
+}
+
+/// Blind test 3, M6: the cursor a pointer put on a low row stays there when the list is drawn again (it went back to
+/// the first row, and the list to its top, after each saved edit).
+#[test]
+fn a_pointed_row_keeps_the_cursor_when_the_list_changes() {
+    on_ui_thread(|| {
+        let r = rig();
+        // What a press on the fifth row's pin button does: the cursor, then the action.
+        r.ui.set_selected_index(4);
+        r.ui.invoke_row_pointed(4);
+        r.ui.invoke_pin_requested(4);
+        assert_eq!(r.ui.get_selected_index(), 4);
+        assert_eq!(r.ctl.borrow().view().selected, 4);
+        // A row that is not there moves nothing.
+        r.ui.invoke_row_pointed(99);
+        assert_eq!(r.ctl.borrow().view().selected, 4);
     });
 }

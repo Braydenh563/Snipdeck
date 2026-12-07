@@ -237,6 +237,13 @@ where
         self.model.move_selection(delta);
     }
 
+    /// The pointer put the cursor on shown row `index`. A row that is not there is ignored.
+    pub fn point_row(&mut self, index: usize) {
+        if index < self.model.rows().len() {
+            self.model.select_row(index);
+        }
+    }
+
     /// The user picked tab `index`: shows that list and ends the search.
     pub fn select_tab(&mut self, index: usize) {
         let Some(tab) = self.model.tabs().into_iter().nth(index) else {
@@ -487,6 +494,22 @@ where
                 Vec::new()
             }
             ClickAction::Edit => self.edit_row(index),
+        }
+    }
+
+    /// A click, a double click or Enter on the Recent entry `id`: the same settings as an item
+    /// row. A middle click pins or opens an item, which a clipboard entry cannot be: nothing.
+    pub fn recent_click(&mut self, id: i64, kind: ClickKind) -> Vec<Effect> {
+        match click_action(
+            &self.settings,
+            kind,
+            self.model.use_label() == UseLabel::Paste,
+        ) {
+            ClickAction::Use(mode) => {
+                let used = self.recent_use(id, mode);
+                self.after_use(&used)
+            }
+            ClickAction::Nothing | ClickAction::Pin | ClickAction::Edit => Vec::new(),
         }
     }
 
