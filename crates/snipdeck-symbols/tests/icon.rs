@@ -87,3 +87,27 @@ fn icon_png_honours_alpha_and_rejects_bad_requests() {
             .is_none()
     );
 }
+
+/// The grid takes raw pixels: the same picture as the PNG, without the encode and decode.
+#[test]
+fn icon_rgba_is_the_png_without_the_encoding() {
+    let c = Catalog::get();
+    for (px, ink) in [
+        (24u32, [0x1f, 0x6f, 0xeb, 255]),
+        (72, [255; 4]),
+        (64, [255, 0, 0, 128]),
+    ] {
+        let rgba = c.icon_rgba(&trash(), px, ink).unwrap();
+        assert_eq!(rgba.len(), (px * px * 4) as usize, "{px} x {px} RGBA");
+        assert_eq!(
+            decode(&c.icon_png(&trash(), px, ink).unwrap()),
+            (px, px, rgba)
+        );
+    }
+    assert!(c.icon_rgba(&trash(), 0, [0, 0, 0, 255]).is_none());
+    assert!(c.icon_rgba(&trash(), 5000, [0, 0, 0, 255]).is_none());
+    assert!(
+        c.icon_rgba(&SymbolId::Emoji("1f600".into()), 64, [0, 0, 0, 255])
+            .is_none()
+    );
+}
