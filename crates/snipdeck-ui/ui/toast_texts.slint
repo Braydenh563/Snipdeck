@@ -8,7 +8,7 @@ export global ToastTexts {
         return app == "" ? @tr("That app") : app;
     }
 
-    // `item` names what went in (blind test 2 M14); empty for a symbol or a colour.
+    // `item` names what went in (blind test 2 M14; a symbol quotes its glyph); empty for a colour.
     pure public function pasted(item: string, app: string) -> string {
         if (item == "") {
             return app == "" ? @tr("Pasted") : @tr("Pasted into {}", app);

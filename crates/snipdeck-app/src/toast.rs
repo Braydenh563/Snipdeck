@@ -25,7 +25,7 @@ pub enum ToastKind {
 /// The message, before translation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ToastMessage {
-    /// "Pasted “{item}” into {app}" ("Pasted into {app}" with no item name: a symbol, a colour).
+    /// "Pasted “{item}” into {app}" ("Pasted into {app}" with no item name: a colour or styled text).
     Pasted {
         /// The item's name as the toast shows it ([`item_name`]); empty when there is none.
         item: String,
