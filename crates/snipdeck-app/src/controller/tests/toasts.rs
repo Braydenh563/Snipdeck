@@ -756,7 +756,7 @@ fn pausing_the_hotkeys_ends_a_running_test_so_a_press_after_resume_is_not_swallo
             w.ctl.on_tray(TrayEvent::HotkeysPaused(on));
         },
         |w: &mut World, _on: bool| {
-            // The Panel menu's "Pause hotkeys" toggles.
+            // The Panel menu's "Pause shortcuts" toggles.
             let at = crate::controller::APP_MENU
                 .iter()
                 .position(|e| *e == crate::controller::AppMenuEntry::PauseHotkeys)

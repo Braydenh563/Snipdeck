@@ -549,7 +549,7 @@ struct Session {
     /// Where the next `restore_frame` opens the Panel ("Panel opens": at the mouse or the text
     /// cursor), read by [`show`](Self::show) and used once.
     open_anchor: Option<crate::placement::Anchor>,
-    /// "Pause hotkeys" is on.
+    /// "Pause shortcuts" is on.
     hotkeys_paused: bool,
     /// The shortcut the user was asked to press ("press it now"); its next press is swallowed and
     /// counted as heard instead of doing its job.
@@ -1034,7 +1034,7 @@ where
         self.session.hotkey_test = None;
     }
 
-    /// Switches "Pause hotkeys". A test still waiting for its press ends: its press would
+    /// Switches "Pause shortcuts". A test still waiting for its press ends: its press would
     /// arrive after the resume with nobody looking, and be swallowed.
     pub(crate) fn set_hotkeys_paused(&mut self, paused: bool) {
         self.session.hotkeys_paused = paused;
@@ -1047,7 +1047,7 @@ where
         self.session.hotkey_test
     }
 
-    /// Whether "Pause hotkeys" is on.
+    /// Whether "Pause shortcuts" is on.
     #[must_use]
     pub fn hotkeys_paused(&self) -> bool {
         self.session.hotkeys_paused

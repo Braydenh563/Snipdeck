@@ -1416,7 +1416,7 @@ ui_tests! {
             ],
             "arrows and Shift+arrows step, Enter keeps, Esc cancels, other keys do nothing"
         );
-        let hint = find(&ui, "Move panel", AccessibleRole::Groupbox);
+        let hint = find(&ui, "Move Panel", AccessibleRole::Groupbox);
         assert!(hint.size().height > 0.0, "a strip says what the arrows do");
         ui.set_frame_mode(0);
     }
@@ -1550,7 +1550,7 @@ ui_tests! {
         w.dispatch_event(WindowEvent::PointerReleased { position: at, button: PointerEventButton::Left });
         assert_eq!(take(&log), ["drag", "drop"], "the press starts the drag and the release ends it");
 
-        find(&ui, "Close panel", AccessibleRole::Button).mock_single_click(PointerEventButton::Left);
+        find(&ui, "Close Panel", AccessibleRole::Button).mock_single_click(PointerEventButton::Left);
         assert_eq!(take(&log), ["close"], "the close button is not a drag handle");
     }
 
@@ -2691,7 +2691,7 @@ ui_tests! {
 
     fn every_control_has_a_role_and_a_label() {
         let (ui, _log) = start();
-        let _ = find(&ui, "Close panel", AccessibleRole::Button);
+        let _ = find(&ui, "Close Panel", AccessibleRole::Button);
         let _ = find(&ui, "Keep Panel open", AccessibleRole::Button);
         let _ = find(&ui, "Board: Work", AccessibleRole::Button);
         let _ = find(&ui, "Search (Ctrl+F)", AccessibleRole::Button);
@@ -3341,7 +3341,7 @@ ui_tests! {
         assert!(kebab.size().width >= MIN_HIT && kebab.size().height >= MIN_HIT);
         // Between the pin and the close button.
         let pin = find(&ui, "Keep Panel open", AccessibleRole::Button).absolute_position().x;
-        let close = find(&ui, "Close panel", AccessibleRole::Button).absolute_position().x;
+        let close = find(&ui, "Close Panel", AccessibleRole::Button).absolute_position().x;
         assert!(pin < kebab.absolute_position().x && kebab.absolute_position().x < close);
 
         assert!(missing(&ui, "Panel menu", AccessibleRole::List), "closed by default");
@@ -3459,7 +3459,7 @@ ui_tests! {
         let (ui, _log) = start();
         let kebab = find(&ui, "More", AccessibleRole::Button);
         let pin = find(&ui, "Keep Panel open", AccessibleRole::Button);
-        let close = find(&ui, "Close panel", AccessibleRole::Button);
+        let close = find(&ui, "Close Panel", AccessibleRole::Button);
         move_to(&ui, centre(&kebab));
         wait(600);
         assert_eq!(ui.get_tooltip_shown(), "More");
@@ -3468,7 +3468,7 @@ ui_tests! {
         assert_eq!(ui.get_tooltip_shown(), "Keep Panel open: on", "no second 500ms wait");
         move_to(&ui, centre(&close));
         settle();
-        assert_eq!(ui.get_tooltip_shown(), "Close panel (Esc)");
+        assert_eq!(ui.get_tooltip_shown(), "Close Panel (Esc)");
         // After a rest the next one waits again.
         move_to(&ui, away(&ui));
         wait(1000);
@@ -3582,7 +3582,7 @@ ui_tests! {
         settle();
         ui.set_app_menu_open(true);
         settle();
-        move_to(&ui, centre(&find(&ui, "Close panel", AccessibleRole::Button)));
+        move_to(&ui, centre(&find(&ui, "Close Panel", AccessibleRole::Button)));
         settle();
         assert_eq!(ui.get_tooltip_shown(), "");
         take(&log);
@@ -3605,7 +3605,7 @@ ui_tests! {
         for (label, tip) in [
             ("More", "More"),
             ("Keep Panel open", "Keep Panel open: on"),
-            ("Close panel", "Close panel (Esc)"),
+            ("Close Panel", "Close Panel (Esc)"),
             ("Add list", "Add list"),
             ("Search (Ctrl+F)", "Search (Ctrl+F)"),
         ] {
@@ -3922,7 +3922,7 @@ ui_tests! {
         press_at(&ui, LogicalPosition::new(w - 10.0, y));
         assert_eq!(take(&log), ["use:0"], "and on the right side");
         // The header buttons next to the top-right corner still work.
-        find(&ui, "Close panel", AccessibleRole::Button).mock_single_click(PointerEventButton::Left);
+        find(&ui, "Close Panel", AccessibleRole::Button).mock_single_click(PointerEventButton::Left);
         assert_eq!(take(&log), ["close"]);
         // A press on the top edge over the header is a resize, not a drag.
         press_at(&ui, LogicalPosition::new(120.0, 1.0));
