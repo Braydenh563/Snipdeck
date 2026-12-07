@@ -1679,7 +1679,7 @@ export component SettingsPage inherits Window {
                     SettingRow {
                         title: @tr("Expand triggers as I type");
                         keep-visible: true;
-                        description: @tr("When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items.") + "\n" + @tr("Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text.");
+                        description: @tr("When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for sensitive items.") + "\n" + @tr("Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text.");
                         Toggle {
                             a11y-label: @tr("Expand triggers as I type");
                             a11y-description: root.typing-available ? "" : @tr("Typing triggers work on Windows only.");

@@ -308,8 +308,9 @@ impl fmt::Display for Note {
                 source_chars,
             } => write!(
                 f,
-                "{count} {} had a title or source app longer than {title_chars} or {source_chars} characters; it was cut",
-                plural(*count, "item", "items")
+                "{count} {} had a title or source app longer than {title_chars} or {source_chars} characters; {} cut",
+                plural(*count, "item", "items"),
+                plural(*count, "it was", "they were")
             ),
         }
     }
@@ -479,6 +480,16 @@ mod tests {
             Warning::DeeperFoldersSkipped { count: 1 }.to_string(),
             "1 folder inside subfolders was not read"
         );
+        let cut = |count| {
+            Warning::TitleCut {
+                count,
+                title_chars: 10,
+                source_chars: 20,
+            }
+            .to_string()
+        };
+        assert!(cut(1).starts_with("1 item had") && cut(1).ends_with("it was cut"));
+        assert!(cut(2).starts_with("2 items had") && cut(2).ends_with("they were cut"));
         assert_eq!(
             Warning::NonTextSkipped { count: 3 }.to_string(),
             "3 entries without text (images, files) were skipped"
