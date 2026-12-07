@@ -1255,3 +1255,164 @@ fn the_find_bar_keeps_its_typing_and_escape_does_not_wipe_the_editor() {
         "Esc in the find bar leaves the text"
     );
 }
+
+// ---- The Styles box: the gap under its focus ring, and the placeholder against the caret and the text ------------
+
+/// `focus.ring` in both looks (DESIGN.md §2).
+const RING_LIGHT: [u8; 3] = [0x28, 0x70, 0xD4];
+const RING_DARK: [u8; 3] = [0x74, 0xAC, 0xFF];
+/// The ring sits 2px off the box and is 2px wide: it ends 4px outside the box (`TextField`'s focus ring).
+const RING_OUTSET: f32 = 4.0;
+/// `Space.s2`: the least clear space between the ring's outer edge and the buttons under the box.
+const RING_GAP_MIN: f32 = 8.0;
+
+fn field_box(s: &Shown, label: &str) -> (f32, f32, f32, f32) {
+    let e = i_slint_backend_testing::ElementHandle::find_by_accessible_label(&s.h.component, label)
+        .next()
+        .expect("the field");
+    let (at, size) = (e.absolute_position(), e.size());
+    (at.x, at.y, size.width, size.height)
+}
+
+/// Top and left of the Undo button's slot (the outermost element carrying its name).
+fn undo_top(s: &Shown) -> f32 {
+    i_slint_backend_testing::ElementHandle::find_by_accessible_label(&s.h.component, "Undo")
+        .map(|e| e.absolute_position().y)
+        .fold(f32::MAX, f32::min)
+}
+
+/// The focus ring under the Styles box stays clear of the Undo / Find / Copy all / Paste all row in both looks and at
+/// the three text scales: measured from the layout and from the rendered column under the box.
+#[test]
+fn the_styles_focus_ring_keeps_clear_space_above_the_buttons() {
+    for dark in [false, true] {
+        for scale in [1.0_f32, 1.5, 2.25] {
+            let s = open(320, dark, 5, |_| Vec::new());
+            s.h.component
+                .global::<SystemLook<'_>>()
+                .set_text_scale(scale);
+            let frame = render(&s);
+            let (x, y, w, h) = field_box(&s, "Text to restyle");
+            let ring_bottom = y + h + RING_OUTSET;
+            let gap = undo_top(&s) - ring_bottom;
+            assert!(
+                gap >= RING_GAP_MIN - 0.5,
+                "dark={dark} scale={scale}: {gap}px between the ring and the buttons"
+            );
+            // The rendered column in the middle of the box: ring, then plain window, then the button row.
+            let col = (x + w / 2.0) as u32;
+            let ring = if dark { RING_DARK } else { RING_LIGHT };
+            let first_ring_row = (y + h) as u32;
+            let rows: Vec<u32> = (first_ring_row..first_ring_row + 8)
+                .filter(|&r| frame.pixel(col, r) == ring)
+                .collect();
+            assert!(!rows.is_empty(), "dark={dark} scale={scale}: the focused field draws its ring");
+            let last = *rows.last().unwrap();
+            assert!(
+                (last as f32 + 1.0 - ring_bottom).abs() <= 1.0,
+                "dark={dark} scale={scale}: ring ends at row {last}, expected {ring_bottom}"
+            );
+        }
+    }
+}
+
+/// Ink of the first glyph of the field's text: (leftmost column, topmost row, bottom row), counting only the columns
+/// within 4px of the leftmost (the caret after a typed glyph and the clear button stay out of it); `not` is a colour
+/// that is no ink (the caret's, while the ghost text is measured: the caret is drawn on its first column).
+fn first_glyph(frame: &Frame, x0: u32, y0: u32, h: u32, bg: [u8; 3], not: [u8; 3]) -> (u32, u32, u32) {
+    // `x0` is where the text area starts (after any leading icon).
+    let ink = |x: u32, y: u32| frame.pixel(x, y) != bg && frame.pixel(x, y) != not;
+    let (xs, ys) = (x0..(x0 + 60), (y0 + 3)..(y0 + h - 3));
+    let left = xs
+        .clone()
+        .find(|&x| ys.clone().any(|y| ink(x, y)))
+        .expect("some ink");
+    let rows: Vec<u32> = ys
+        .filter(|&y| (left..left + 4).any(|x| ink(x, y)))
+        .collect();
+    (left, rows[0], *rows.last().unwrap())
+}
+
+/// The ghost text of the Styles box and of a search box starts where the first typed character is drawn: same column,
+/// same rows, in both looks and at the three text scales. The caret, drawn at the text origin, is on the ghost text's
+/// first column, not inside the word.
+#[test]
+fn the_placeholder_starts_where_the_typed_text_starts() {
+    for (kind, label, first) in [(5, "Text to restyle", "T"), (1, "Search symbols", "S")] {
+        for dark in [false, true] {
+            for scale in [1.0_f32, 1.5, 2.25] {
+                let s = open(320, dark, kind, emoji_rows);
+                s.h.component
+                    .global::<SystemLook<'_>>()
+                    .set_text_scale(scale);
+                let ghost_frame = render(&s);
+                let (x, y, _, h) = field_box(&s, label);
+                // The text area starts at the viewport, right of any leading icon.
+                let text_x = ElementQuery::from_root(&s.h.component)
+                    .match_id("TextField::viewport")
+                    .find_all()
+                    .iter()
+                    .map(|e| e.absolute_position())
+                    .find(|p| p.x >= x && p.y >= y && p.y < y + h)
+                    .expect("the field's text area")
+                    .x;
+                let (x0, y0, h) = (text_x as u32, y as u32, h as u32);
+                let bg = ghost_frame.pixel(x0 + 3, y0 + 3 + h / 2);
+                // The caret is `text.primary`, solid and 2px wide, the whole line tall; the ghost text is `text.secondary`.
+                let caret = if dark { [0xEB, 0xE9, 0xE7] } else { [0x17, 0x16, 0x13] };
+                let ghost = first_glyph(&ghost_frame, x0, y0, h, bg, caret);
+                let caret_left = (x0..(x0 + 60))
+                    .find(|&cx| {
+                        ((y0 + 3)..(y0 + h - 3))
+                            .filter(|&cy| ghost_frame.pixel(cx, cy) == caret)
+                            .count()
+                            >= 10
+                    })
+                    .expect("the caret is drawn");
+                assert!(
+                    caret_left.abs_diff(ghost.0) <= 1,
+                    "kind={kind} dark={dark} scale={scale}: caret at {caret_left}, ghost text starts at {}",
+                    ghost.0
+                );
+                key(&s, first);
+                let typed = first_glyph(&render(&s), x0, y0, h, bg, [0; 3]);
+                assert_eq!(
+                    ghost, typed,
+                    "kind={kind} dark={dark} scale={scale}: (left, top, bottom) of the ghost text vs the typed {first}"
+                );
+            }
+        }
+    }
+}
+
+/// Every text field draws its input from the left edge of the viewport, where the placeholder starts (a multi-line
+/// field's Flickable is narrower than the viewport and used to be centred in it): checked on the Styles box, a search
+/// box and the gallery's single-line, multi-line, search and template fields.
+#[test]
+fn every_text_input_starts_at_the_placeholders_left_edge() {
+    fn check(root: &impl ComponentHandle, what: &str) {
+        let find = |id: &str| {
+            let mut v: Vec<_> = ElementQuery::from_root(root)
+                .match_id(id)
+                .find_all();
+            v.sort_by(|a, b| {
+                let (a, b) = (a.absolute_position(), b.absolute_position());
+                a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x))
+            });
+            v
+        };
+        let (flicks, views) = (find("TextField::flick"), find("TextField::viewport"));
+        assert!(!flicks.is_empty(), "{what}: has text fields");
+        assert_eq!(flicks.len(), views.len(), "{what}");
+        for (f, v) in flicks.iter().zip(&views) {
+            let (f, v) = (f.absolute_position(), v.absolute_position());
+            assert!((f.x - v.x).abs() < 0.5 && (f.y - v.y).abs() < 0.5, "{what}: input at {f:?}, placeholder at {v:?}");
+        }
+    }
+    for kind in [1, 5] {
+        check(&open(320, false, kind, emoji_rows).h.component, "Symbols");
+    }
+    let g = Harness::new(snipdeck_ui::InputsGallery::new, 700, 640);
+    let _ = g.render_settled();
+    check(&g.component, "InputsGallery");
+}
