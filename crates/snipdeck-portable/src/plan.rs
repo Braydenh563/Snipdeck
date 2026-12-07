@@ -316,7 +316,7 @@ pub(crate) fn existing_hashes<L: ItemRepo>(lib: &L) -> Result<HashMap<ItemId, [u
     Ok(known)
 }
 
-fn hash_formats(formats: &Formats) -> [u8; 32] {
+pub(crate) fn hash_formats(formats: &Formats) -> [u8; 32] {
     let mut hasher = ContentHasher::new();
     for format in formats {
         match format {

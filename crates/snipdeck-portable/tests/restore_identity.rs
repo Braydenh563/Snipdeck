@@ -13,7 +13,8 @@ use std::io::Cursor;
 use common::*;
 use snipdeck_core::{Item, Trigger};
 use snipdeck_portable::{
-    BoardLayout, ExportOptions, ImportOptions, MergeStrategy, export_to_writer, import_archive,
+    BoardLayout, ExportOptions, ImportOptions, MergeStrategy, decode_archive, export_to_writer,
+    import_archive,
 };
 use snipdeck_store::{
     BoardRepo, ItemRepo, ListRepo, Store, TagRepo, TrashRepo, Trashable, TriggerRepo,
@@ -169,6 +170,41 @@ fn a_foreign_import_still_skips_content_duplicates() {
     };
     let report = import_archive(&mut s, Cursor::new(bytes), "x", at(60), &options).unwrap();
     assert_eq!((report.items_added, report.duplicates_skipped), (0, 1));
+}
+
+/// M19: a restore ignores the Trash, so an item trashed since the backup comes back as a copy
+/// and the Trash still holds the original. The report says how many of those there are.
+#[test]
+fn a_restored_item_that_is_also_in_the_trash_is_counted() {
+    let mut s = sample_store();
+    let bytes = backup_of(&s);
+    let wifi = first_by_title(&s, "Wifi");
+    s.trash(Trashable::Item(wifi), at(100)).unwrap();
+
+    let options = ImportOptions {
+        layout: BoardLayout::KeepBoards,
+        merge: MergeStrategy::Restore,
+        ..ImportOptions::default()
+    };
+    let decoded = decode_archive(Cursor::new(bytes.clone()), "backup", at(50), &options).unwrap();
+    let previewed = decoded.preview(&s, None).unwrap();
+    assert_eq!((previewed.items_added, previewed.in_trash), (1, 1));
+
+    let report = restore(&mut s, &bytes);
+    assert_eq!((report.items_added, report.in_trash), (1, 1), "{report:?}");
+    // Nothing is left to add the second time, so there is nothing to say about the Trash.
+    let again = restore(&mut s, &bytes);
+    assert_eq!((again.items_added, again.in_trash), (0, 0));
+}
+
+#[test]
+fn a_restore_into_a_library_with_an_empty_trash_says_nothing_about_it() {
+    let s = sample_store();
+    let bytes = backup_of(&s);
+    let mut fresh = store();
+    let report = restore(&mut fresh, &bytes);
+    assert!(report.items_added > 0);
+    assert_eq!(report.in_trash, 0);
 }
 
 fn first_by_title(s: &Store, title: &str) -> snipdeck_core::ItemId {

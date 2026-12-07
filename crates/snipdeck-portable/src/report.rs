@@ -387,6 +387,10 @@ pub struct ImportReport {
     pub items_skipped: usize,
     /// How many of `items_skipped` were already in the library (content-identical).
     pub duplicates_skipped: usize,
+    /// How many of `items_added` have a content-identical twin in the library's Trash (a
+    /// duplicate check looks at live items only, so such an item comes back as a copy). Twins
+    /// inside a trashed list or board are not counted, and neither are sensitive ones.
+    pub in_trash: usize,
     /// Tags created (existing tags with the same name are reused).
     pub tags_added: usize,
     /// The boards created, in order, so the UI can open the first one.
