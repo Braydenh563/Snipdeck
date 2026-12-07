@@ -1101,12 +1101,15 @@ fn sensitive_item_never_expands() {
 fn no_expansion_without_a_paste_target_or_while_snipdeck_is_in_front() {
     let mut w = typing_world(1, ";two");
     let fired = typed(&w, ";two");
-    w.ctl.set_own_focus(OwnFocus::Other);
-    assert_eq!(
-        w.ctl
-            .expand_typed(&Typed::new(fired.clone(), false, || true)),
-        TypedOutcome::Skipped
-    );
+    for focus in [OwnFocus::Main, OwnFocus::Other] {
+        w.ctl.set_own_focus(focus);
+        assert_eq!(
+            w.ctl
+                .expand_typed(&Typed::new(fired.clone(), false, || true)),
+            TypedOutcome::Skipped,
+            "{focus:?} has the focus"
+        );
+    }
     w.ctl.set_own_focus(OwnFocus::Elsewhere);
     w.targets.set(None);
     assert_eq!(

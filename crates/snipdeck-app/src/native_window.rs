@@ -78,9 +78,10 @@ pub fn raise_window(window: &slint::Window) {
     }
 }
 
-/// After the Panel stepped down from topmost (a regular Snipdeck window took the focus), puts it
-/// back just behind that window. winit's step-down raises the Panel above every non-topmost
-/// window, so without this it would land on top of Main a moment after Main was activated. Runs
+/// After the Panel stepped down from topmost (a Snipdeck window other than Main took the focus,
+/// or the pin went off while another app is in front), puts it back just behind the active
+/// window. winit's step-down raises the Panel above every non-topmost window, so without this it
+/// would land on top of an editor or Settings a moment after it was activated. Runs
 /// a little later, once winit has applied the step-down; does nothing if the Panel is topmost
 /// again by then. Windows only, and not verified on Windows yet.
 #[cfg(windows)]
@@ -804,6 +805,13 @@ mod tests {
         assert_eq!(tracker.take_change(), None);
         tracker.set(2, false, false);
         assert_eq!(tracker.take_change(), Some(OwnFocus::Elsewhere));
+    }
+
+    #[test]
+    fn the_main_window_is_tracked_under_its_type_name() {
+        // `create_window` names a window by its type: a renamed Main would read as "Other".
+        let name = std::any::type_name::<snipdeck_ui::MainWindow>();
+        assert_eq!(name.rsplit("::").next(), Some(MAIN_WINDOW));
     }
 
     #[test]
