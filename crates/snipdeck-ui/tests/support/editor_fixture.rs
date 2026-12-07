@@ -101,7 +101,8 @@ pub fn settings(ui: &SettingsPage) {
     let weak = ui.as_weak();
     snipdeck_ui::SettingsFilter::get(ui).on_land(move || {
         if let Some(ui) = weak.upgrade() {
-            snipdeck_ui::layout::focus_next(ui.window());
+            let prefix = snipdeck_ui::SettingsFilter::get(&ui).get_help_prefix();
+            snipdeck_ui::layout::land_on_first_control(ui.window(), &prefix);
         }
     });
     // The Typing switches are stops only where typing works (Windows): walk them.

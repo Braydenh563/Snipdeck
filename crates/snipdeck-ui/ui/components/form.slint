@@ -119,6 +119,8 @@ export global SettingsFilter {
     // After a jump the keyboard goes to the section's first control: the section takes the focus on a hidden
     // mark above its rows, then asks the host to step to the next stop (Slint has no "focus the next item").
     callback land();
+    // How the name of a row's "?" button starts ("Help: "); `land` steps past such a button to the row's control.
+    out property <string> help-prefix: @tr("Help: {}", "");
     pure callback matches(text: string, query: string) -> bool;
     pure public function shows(text: string) -> bool {
         return root.query == "" || root.matches(text, root.query);

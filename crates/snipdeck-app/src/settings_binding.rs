@@ -2379,7 +2379,8 @@ where
             let weak = window.as_weak();
             move || {
                 if let Some(w) = weak.upgrade() {
-                    ui::layout::focus_next(w.window());
+                    let prefix = ui::SettingsFilter::get(&w).get_help_prefix();
+                    ui::layout::land_on_first_control(w.window(), &prefix);
                 }
             }
         });

@@ -55,25 +55,7 @@ fn l15_theme_options_are_disabled_in_high_contrast() {
     }
 }
 
-/// The accessible label of what holds the keyboard focus.
-fn focus_label(window: &slint::Window) -> String {
-    use i_slint_core::{
-        accessibility::AccessibleStringProperty,
-        item_tree::{ItemRc, ParentItemTraversalMode},
-        window::WindowInner,
-    };
-    let mut cur: Option<ItemRc> = WindowInner::from_pub(window).focus_item.borrow().upgrade();
-    while let Some(i) = cur {
-        if i.is_accessible() {
-            return i
-                .accessible_string_property(AccessibleStringProperty::Label)
-                .unwrap_or_default()
-                .to_string();
-        }
-        cur = i.parent_item(ParentItemTraversalMode::FindAllParents);
-    }
-    String::new()
-}
+use snipdeck_ui::layout::focus_label;
 
 /// L11: choosing a section in "Jump to a section" shows that section and puts the keyboard on its first control,
 /// never on a Reset button (the finding) and not back in the field (which scrolled the page back to it).
