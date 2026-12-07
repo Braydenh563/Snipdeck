@@ -24,7 +24,9 @@ fn focus_next(window: &slint::Window) {
 
 /// The spoken name of the item that holds the keyboard focus ("" when there is none or it has no name).
 pub fn focus_label(window: &slint::Window) -> String {
-    use i_slint_core::{accessibility::AccessibleStringProperty, item_tree::ParentItemTraversalMode};
+    use i_slint_core::{
+        accessibility::AccessibleStringProperty, item_tree::ParentItemTraversalMode,
+    };
     let mut cur = WindowInner::from_pub(window).focus_item.borrow().upgrade();
     while let Some(i) = cur {
         if i.is_accessible() {

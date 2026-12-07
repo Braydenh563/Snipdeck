@@ -773,7 +773,9 @@ where
             crate::text_scale::apply(&window.global::<ui::SystemLook<'_>>());
         }
         // A new language: everything worded here is worded again, changed or not.
-        if visible && self.language.replace(crate::language::changes()) != crate::language::changes() {
+        if visible
+            && self.language.replace(crate::language::changes()) != crate::language::changes()
+        {
             *self.shown.borrow_mut() = None;
         }
         // A view equal to the one shown draws nothing (one comparison instead of one per field).

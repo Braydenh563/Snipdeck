@@ -3,7 +3,8 @@
 #![allow(dead_code, reason = "each test binary uses a subset of the fixtures")]
 
 use slint::{
-    Color, ComponentHandle, Global, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel,
+    Color, ComponentHandle, Global, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer,
+    SharedString, VecModel,
 };
 use snipdeck_ui::{
     BackupRow, BoardEntry, BoardManager, ChoiceEntry, HelpCheck, HelpWindow, HotkeySetting,

@@ -460,7 +460,8 @@ fn the_form_gives_the_height_back_when_the_month_grid_closes() {
         let settle = || {
             for _ in 0..2 {
                 slint::platform::update_timers_and_animations();
-                let _ = i_slint_backend_testing::ElementHandle::find_by_accessible_label(&form, "").count();
+                let _ = i_slint_backend_testing::ElementHandle::find_by_accessible_label(&form, "")
+                    .count();
                 i_slint_core::properties::ChangeTracker::run_change_handlers();
             }
         };

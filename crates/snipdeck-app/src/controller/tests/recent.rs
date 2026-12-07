@@ -818,7 +818,8 @@ fn a_recent_row_follows_the_click_settings() {
     w.ctl.recent_click(id, ClickKind::DoubleClick);
     assert_eq!(counts(&w), (1, 1));
     // "Double click uses": one click only selects.
-    w.ctl.update_settings(|s| s.panel_click = PanelClick::Double);
+    w.ctl
+        .update_settings(|s| s.panel_click = PanelClick::Double);
     assert_eq!(w.ctl.recent_click(id, ClickKind::Click), Vec::new());
     assert_eq!(counts(&w), (1, 1));
     w.ctl.recent_click(id, ClickKind::DoubleClick);

@@ -116,7 +116,11 @@ fn l11_a_jump_is_not_scrolled_back_to_the_field() {
     row.invoke_accessible_default_action();
     h.settle();
     h.settle();
-    assert_eq!(focus_label(w), "Keep what you copy in Recent", "after the jump");
+    assert_eq!(
+        focus_label(w),
+        "Keep what you copy in Recent",
+        "after the jump"
+    );
     let after = section_y();
     assert!(
         after.is_some_and(|y| (0.0..260.0).contains(&y)),
@@ -174,7 +178,10 @@ fn l10_the_toast_does_not_cover_the_row_just_added() {
     h.settle();
     let (last, vb) = l10_edges(&h.component);
     let top = l10_toast_top(&h.component);
-    assert!(last <= top, "the toast covers the row: {last} > {top}; list bottom {vb}");
+    assert!(
+        last <= top,
+        "the toast covers the row: {last} > {top}; list bottom {vb}"
+    );
 }
 
 /// L10: once the toast is gone the list does not keep a blank band under the last row.
