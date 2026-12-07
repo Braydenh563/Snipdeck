@@ -455,9 +455,14 @@ fn the_form_gives_the_height_back_when_the_month_grid_closes() {
                 .height
         };
         // No frame is drawn here, and Slint runs `changed` handlers (the form's "my height changed") with a frame.
+        // A frame also visits the element tree, and that is what makes a conditional element (the month grid): until
+        // then the content's height does not know about it (measured: 410 before the visit, 650 after).
         let settle = || {
-            slint::platform::update_timers_and_animations();
-            i_slint_core::properties::ChangeTracker::run_change_handlers();
+            for _ in 0..2 {
+                slint::platform::update_timers_and_animations();
+                let _ = i_slint_backend_testing::ElementHandle::find_by_accessible_label(&form, "").count();
+                i_slint_core::properties::ChangeTracker::run_change_handlers();
+            }
         };
         settle();
         let before = height();
