@@ -12,6 +12,7 @@ shadow. Written to docs/promo/posters/ (see docs/promo/README.md for where each 
     readme-banner-{light,dark}.png     1280x400   top of the README
 """
 
+import hashlib
 import json
 import math
 import random
@@ -50,9 +51,17 @@ def neutral(step: int) -> tuple:
     return hue("neutral", step)
 
 
+USED: dict[str, str] = {}  # render file -> sha256, for the manifest
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def load(shots: Path, name: str, theme: str) -> Image.Image:
     for p in (shots / f"{name}-{theme}.png", shots / f"{name}.png"):
         if p.exists():
+            USED[p.name] = sha(p)
             return Image.open(p).convert("RGBA")
     sys.exit(f"missing render {name}-{theme}.png in {shots}")
 
@@ -257,8 +266,23 @@ def banner(shots: Path, theme: str) -> Image.Image:
     return im
 
 
+def write_manifest(out: Path, manifest: Path) -> None:
+    """What went in and what came out, so a later run can be compared byte for byte. No dates, no paths: the same
+    renders and tool versions give the same file."""
+    data = {
+        "tool": "scripts/promo_posters.py (run through scripts/promo_video.py --posters)",
+        "pillow": Image.__version__ if hasattr(Image, "__version__") else __import__("PIL").__version__,
+        "fonts": "crates/snipdeck-ui/fonts/IBMPlexSans-{Regular,Medium,SemiBold}.ttf",
+        "inputs": dict(sorted(USED.items())),
+        "outputs": {p.name: {"sha256": sha(p), "bytes": p.stat().st_size} for p in sorted(out.glob("*.png"))},
+    }
+    manifest.write_text(json.dumps(data, indent=2) + "\n")
+    print(f"  manifest -> {manifest.relative_to(ROOT) if manifest.is_relative_to(ROOT) else manifest}")
+
+
 def build(shots: Path, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
+    USED.clear()
     print("posters ->", out)
     for theme in ("dark", "light"):
         save(hero(theme), out / f"store-hero-{theme}.png", (3840, 2160))
@@ -269,3 +293,4 @@ def build(shots: Path, out: Path) -> None:
     save(social(shots), out / "github-social-preview.png", (1280, 640), SOCIAL_MAX)
     for theme in ("light", "dark"):
         save(banner(shots, theme), out / f"readme-banner-{theme}.png", (1280, 400))
+    write_manifest(out, ROOT / "docs" / "promo" / "posters.manifest.json")
