@@ -4221,7 +4221,7 @@ ui_tests! {
         ui.set_app_menu_entries(ModelRc::new(VecModel::from(menu(false))));
         ui.set_app_menu_open(true);
         settle();
-        press(ui.window(), &key(Key::DownArrow));
+        // The menu opens with the highlight on its first row (blind test 4, M1), so the plain row needs no Down.
         press(ui.window(), &key(Key::RightArrow));
         press(ui.window(), &key(Key::LeftArrow));
         assert_eq!(take(&log), Vec::<String>::new(), "a plain row: Left and Right do nothing");
