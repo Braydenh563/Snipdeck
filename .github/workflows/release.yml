@@ -2,18 +2,24 @@
 #
 # The usual route: push everything to main, then Actions -> Release -> Run workflow (on main) and type the
 # version without the v, e.g. 1.1.0. The workflow then:
+#   0. requires a green CI run on the commit the workflow started from (scripts/check_ci_green.py; a run
+#      that is still going is waited for), so a broken main is never released;
 #   1. sets that version in Cargo.toml and Cargo.lock and renames CHANGELOG.md's "## [Unreleased]" section
 #      to "## [1.1.0] - <today>" (scripts/bump_version.py), commits "Release v1.1.0" to main and pushes it
 #      (skipped when there is nothing to change);
 #   2. creates a DRAFT GitHub Release on that commit, with the changelog section as the notes (a draft has
 #      no public tag and is not "latest", so a failed build leaves nothing public);
 #   3. builds that commit, smoke-tests it, attaches the Setup .exe and the portable zip (+ SHA-256 and
-#      attestation) and only then publishes the release, which creates the tag.
+#      attestation) and only then publishes the release, which creates the tag;
+#   4. pins the published zip's SHA-256 in tools/launcher/release-sha256.txt and commits it to main
+#      ("Pin v1.1.0"), so `Snipdeck.bat update` can verify the download (docs/packaging.md).
 # A version lower than the one in Cargo.toml is refused. If main is protected against direct pushes, allow
 # github-actions to push or bump the version in a PR first (then step 1 has nothing to change).
 #
 # The other route still works: set the version yourself, then git tag v1.1.0 && git push origin v1.1.0
-# (the tag must match [workspace.package] version, so a v1.1.0 never calls itself 1.0.0).
+# (the tag must match [workspace.package] version, so a v1.1.0 never calls itself 1.0.0). It needs the same
+# green CI run on the tagged commit, and its release notes and the zip's CHANGELOG.md get the "## [1.1.0] - <date>"
+# heading too: the changelog is rolled in the build, not committed (a tag cannot be moved to a new commit).
 #
 # Needs no repository secrets: Snipdeck is free and embeds no licence key.
 #
@@ -89,12 +95,35 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
+  # A release needs a green CI run on the commit it starts from: the tagged commit on a tag push, the head of
+  # main on a manual run. The workflow's own "Release vX" and "Pin vX" commits start no CI (a push made with the
+  # workflow token does not), so a re-run after them checks the last commit before them. Waits for a run that is
+  # still going, and a few minutes for one that has not been listed yet.
+  require-ci:
+    name: Require green CI
+    needs: resolve-version
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # A little history: the check walks back past the workflow's own "Release vX" / "Pin vX" commits.
+          fetch-depth: 10
+          persist-credentials: false
+      - name: Check the CI run for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/check_ci_green.py --repo "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" --wait-minutes 45
+
   # The manual route: write the typed version into the code and commit it to main. Always runs (a skipped
   # job would skip everything after it); on a tag push it only reports the tagged commit. It runs no build
   # and no dependency code: only scripts/bump_version.py (standard library) and git.
   bump:
     name: Set the version on main
-    needs: resolve-version
+    needs: [resolve-version, require-ci]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -122,6 +151,20 @@ jobs:
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "Release commit: \`$(git rev-parse --short HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
+      # A tag push starts from a commit that cannot change, whose changelog still says "## [Unreleased]". Roll the
+      # heading here, uncommitted, and hand the file to the jobs that read it: the release notes and the zip.
+      - name: Roll the changelog heading for a tag push
+        if: ${{ github.event_name == 'push' }}
+        env:
+          VERSION: ${{ needs.resolve-version.outputs.version }}
+        run: python3 -I scripts/bump_version.py "$VERSION" --date "$(git log -1 --format=%cs)"
+      - name: Keep the rolled changelog
+        if: ${{ github.event_name == 'push' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: changelog-rolled
+          path: CHANGELOG.md
+          retention-days: 1
 
   github-release:
     name: Create GitHub Release
@@ -136,6 +179,12 @@ jobs:
           # The release commit, so the notes come from the renamed changelog section.
           ref: ${{ needs.bump.outputs.sha }}
           persist-credentials: false
+      - name: Use the rolled changelog (tag push)
+        if: ${{ github.event_name == 'push' }}
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: changelog-rolled
+          path: .
       - name: Extract the changelog entry for this version
         id: changelog
         env:
@@ -227,6 +276,12 @@ jobs:
           # The release commit: a draft release has no tag yet.
           ref: ${{ needs.bump.outputs.sha }}
           persist-credentials: false
+      - name: Use the rolled changelog (tag push)
+        if: ${{ github.event_name == 'push' }}
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: changelog-rolled
+          path: .
       - run: rustup toolchain install stable --profile minimal
       - name: Build (release profile)
         shell: pwsh
@@ -419,3 +474,43 @@ jobs:
             dist/*.exe
             dist/*.sha256
           fail_on_unmatched_files: true
+
+  # The launcher trusts only a hash pinned in tools/launcher/release-sha256.txt (docs/packaging.md, "Pin the
+  # release"). Once the release is public, pin the zip that was just uploaded and commit it to the default
+  # branch. If this job fails the release stands: run the three steps in docs/packaging.md by hand.
+  pin-launcher:
+    name: Pin the launcher to this release
+    needs: [resolve-version, windows-publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          # The push below needs the token.
+          persist-credentials: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: windows-portable
+          path: dist
+      - name: Pin the zip and commit the pin
+        env:
+          TAG: ${{ needs.resolve-version.outputs.tag }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          ZIP="dist/snipdeck-$TAG-windows-x64.zip"
+          python3 -I scripts/check_release_pin.py add --tag "$TAG" --zip "$ZIP"
+          python3 -I scripts/check_release_pin.py check --tag "$TAG" --zip "$ZIP"
+          if git diff --quiet; then echo "Already pinned"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Pin $TAG"
+          # Main may have moved since the checkout: rebase the one-line commit and try again.
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:$BRANCH"; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then git pull --rebase origin "$BRANCH"; fi
+          done
+          echo "::error::could not push the pin for $TAG to $BRANCH; run the steps in docs/packaging.md"; exit 1

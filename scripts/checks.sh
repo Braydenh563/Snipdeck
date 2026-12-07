@@ -22,6 +22,7 @@ run msix-tests python3 -I scripts/test_msix_manifest.py
 run bump-tests python3 -I scripts/test_bump_version.py
 run pin-tests python3 -I scripts/test_check_release_pin.py
 run launcher-zip-tests python3 -I scripts/test_launcher_zip.py
+run ci-green-tests python3 -I scripts/test_check_ci_green.py
 run notices python3 scripts/third_party_notices.py --check
 run halfbuilt python3 scripts/halfbuilt.py --check
 run palette python3 -I design/tools/palette.py --check
