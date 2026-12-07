@@ -1147,7 +1147,11 @@ fn the_detail_preview_sits_12_px_under_its_title() {
     let gap = preview.absolute_position().y - (title.absolute_position().y + title.size().height);
     assert!((gap - 12.0).abs() < 0.5, "title to preview: {gap} px");
     // One line of the 16 px title, not a stretched box.
-    assert!(title.size().height <= 24.5, "title box: {} px", title.size().height);
+    assert!(
+        title.size().height <= 24.5,
+        "title box: {} px",
+        title.size().height
+    );
 }
 
 #[test]
