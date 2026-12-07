@@ -47,7 +47,7 @@ folder, wait and run the command again.
 **I cannot see the Panel.** It is probably hidden, not gone. Closing the Panel (or `Esc` with an empty
 search) hides it to the tray. Press `Ctrl+Shift+Y`, left-click the Snipdeck icon in the notification area
 (it may be under the `^` arrow), or right-click it and choose **Open Panel**. If none of that works, the
-hotkeys may be paused: choose **Pause hotkeys** in the tray menu to switch them back on. If there is no tray
+hotkeys may be paused: choose **Pause shortcuts** in the tray menu to switch them back on. If there is no tray
 icon, closing the Panel quits Snipdeck, so start it again with `Snipdeck.bat`. Starting a second copy also
 brings the running one forward.
 
@@ -75,7 +75,7 @@ Snipdeck could not register it. The other hotkeys still work. Open Settings, **S
 and press a different combination. Settings also refuses a combination that two Snipdeck actions would
 share, and one that Windows does not allow as a shortcut.
 
-**A hotkey does nothing.** Check that the hotkeys are not paused (tray menu, **Pause hotkeys**). Then check
+**A hotkey does nothing.** Check that the hotkeys are not paused (tray menu, **Pause shortcuts**). Then check
 Settings, **Shortcuts**: an empty field means the hotkey is off.
 
 **A click copies instead of pasting.** Snipdeck copies when it does not know a text box to paste into, when the

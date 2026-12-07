@@ -14,7 +14,7 @@ use crate::{
 pub enum HotkeyHealth {
     /// No chord is set for it.
     Off,
-    /// "Pause hotkeys" is on: nothing is registered.
+    /// "Pause shortcuts" is on: nothing is registered.
     Paused,
     /// Registering the chord failed (taken by another program, unusable, or the service is down).
     Failed(HotkeyFailure),

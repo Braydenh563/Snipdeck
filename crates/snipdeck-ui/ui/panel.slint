@@ -2087,8 +2087,8 @@ export component PanelWindow inherits Window {
                             size: IconButtonSize.sm;
                             side-override: Space.s8 * root.chrome-k;
                             glyph-scale: root.glyph-k;
-                            tooltip: @tr("Close panel (Esc)");
-                            a11y-name: @tr("Close panel");
+                            tooltip: @tr("Close Panel (Esc)");
+                            a11y-name: @tr("Close Panel");
                             a11y-description: @tr("Escape");
                             y: (parent.height - self.height) / 2;
                             clicked => { root.close-requested(); }
@@ -2145,7 +2145,7 @@ export component PanelWindow inherits Window {
                 if root.frame-mode != 0: Rectangle {
                     height: root.strip-h;
                     accessible-role: AccessibleRole.groupbox;
-                    accessible-label: root.frame-mode == 1 ? @tr("Move panel") : @tr("Resize panel");
+                    accessible-label: root.frame-mode == 1 ? @tr("Move Panel") : @tr("Resize Panel");
                     accessible-description: @tr("Arrow keys change it, Shift for bigger steps. Enter keeps it, Esc puts it back.");
                     HorizontalLayout {
                         padding-left: Space.s2;
@@ -2155,7 +2155,7 @@ export component PanelWindow inherits Window {
                         spacing: Space.s1;
                         Text {
                             horizontal-stretch: 1;
-                            text: root.frame-mode == 1 ? @tr("Arrow keys move the panel") : @tr("Arrow keys resize the panel");
+                            text: root.frame-mode == 1 ? @tr("Arrow keys move the Panel") : @tr("Arrow keys resize the Panel");
                             font-family: Fonts.sans;
                             font-size: Type.sm;
                             color: Theme.text-secondary;
@@ -2890,7 +2890,7 @@ export component PanelWindow inherits Window {
                                 : root.recent-paused ? @tr("History is paused") : @tr("Nothing copied yet");
                             body: root.recent-locked ? @tr("Unlock your library to see Recent. Nothing is collected while it is locked.")
                                 : root.recent-paused ? @tr("Resume it from the tray icon, then copy some text.")
-                                : @tr("Text you copy shows up here for {} days. Save the useful ones to a list.", root.recent-days);
+                                : @tr("Text you copy shows up here for {} day. Save the useful ones to a list." | "Text you copy shows up here for {} days. Save the useful ones to a list." % root.recent-days, root.recent-days);
                             action-text: root.recent-locked ? @tr("Unlock") : "";
                             action => { root.recent-unlock-requested(); }
                         }

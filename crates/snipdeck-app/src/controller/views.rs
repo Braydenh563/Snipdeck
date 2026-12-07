@@ -395,7 +395,7 @@ pub struct View {
     pub list_menu_css: bool,
     /// The shown list sorts itself and no search runs: moves are refused but offer manual order.
     pub reorder_offer: bool,
-    /// "Pause hotkeys" is on (its menu row is checked).
+    /// "Pause shortcuts" is on (its menu row is checked).
     pub hotkeys_paused: bool,
     /// The Picker, while it is open.
     pub picker: Option<PickerView>,

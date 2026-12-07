@@ -165,14 +165,14 @@ fn the_panel_step_is_one_radio_group_with_one_stop_and_arrows() {
             l.borrow_mut().push(i);
             w.upgrade().expect("window").set_dock_edge_index(i);
         });
-        walk_back_to_the_group(&ui, "Where the panel sits");
+        walk_back_to_the_group(&ui, "Where the Panel sits");
         // The two choices are not stops of their own: one Tab leaves the group, one Shift+Tab comes back.
         tab(&ui, Key::Tab);
         assert_eq!(focus_name(&ui), button("Back"), "Tab leaves the group once");
         tab(&ui, Key::Backtab);
         assert_eq!(
             focus_name(&ui),
-            ("RadioGroup".to_string(), "Where the panel sits".to_string())
+            ("RadioGroup".to_string(), "Where the Panel sits".to_string())
         );
         tab(&ui, Key::RightArrow);
         assert_eq!(

@@ -24,7 +24,7 @@ part. This guide says what the app is built to do; [Known limits](#known-limits)
 - The **Panel** is the small window on your board. It can dock to a screen edge (see [Settings](#settings)).
   The **Picker** searches every board at your caret. The **Main window** is where you organise everything.
 - The **tray icon** keeps Snipdeck running. A left click shows or hides the Panel. A double-click opens the
-  Main window. The right-click menu has Open Panel, Open Main window, Pause hotkeys and Quit.
+  Main window. The right-click menu has Open Panel, Open Main window, Pause shortcuts and Quit.
 - The **target** is the app you were typing in. When you click an item, Snipdeck pastes into the target. A
   click on an item never takes the focus away from it. When you open the Panel with its hotkey, the tray icon or
   by starting Snipdeck again, it takes the keyboard so you can type to search, and gives it back to the target
@@ -338,7 +338,7 @@ The Recent inbox keeps the text you copy in other programs, so you can find it a
 The Panel's **Symbols** tab (the smiley next to Recent) holds emoji, kaomoji, icons, characters and fancy text. Type in **Search emoji,
 kaomoji, icons, characters** or pick **Emoji**, **Kaomoji**, **Icons** or **Characters** and a group. Characters has punctuation, arrows,
 maths, currency, letters and numbers, super and subscripts, technical and box-drawing signs, shapes, runes, accented
-Latin letters, Cyrillic, Braille, games (chess, cards, dice), zodiac and music. Kaomoji has about 1,000 faces and the classic text
+Latin letters, Cyrillic, Braille, games (chess, cards, dice), zodiac and music. Kaomoji has about 650 faces and the classic text
 emoticons. **Styles** turns your words into fancy text: type a word or line in the box (it says **Type text to restyle**) and the tab shows it in 13 styles, such as bold, italic, script, fraktur, double-struck, monospace, circled, fullwidth and small caps. Click a style to paste it; `Shift`+click copies it. These are Unicode characters, not formatting, so they paste into any app, but a screen reader or a search may not read them as normal letters. Click a symbol to paste it into the app you were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
 the tab and its `Ctrl+K` command, turn off **Show Symbols tab** in Settings.
 

@@ -354,10 +354,10 @@ msgstr "应用新名称"
 msgid "Arrow keys change it, Shift for bigger steps. Enter keeps it, Esc puts it back."
 msgstr "方向键调整，Shift 加大步长。Enter 保留，Esc 还原。"
 
-msgid "Arrow keys move the panel"
+msgid "Arrow keys move the Panel"
 msgstr "方向键移动面板"
 
-msgid "Arrow keys resize the panel"
+msgid "Arrow keys resize the Panel"
 msgstr "方向键调整面板大小"
 
 msgid "As soon as it is typed"
@@ -493,17 +493,17 @@ msgstr "亮度"
 msgid "Bring in items from a Snipdeck file or another clipboard manager. You see what will be added before anything is written."
 msgstr "从 Snipdeck 文件或其他剪贴板管理器导入片段。写入前可先查看将要添加的内容。"
 
-msgid "Bring up the panel, open the picker, save the clipboard or paste the next item from any app."
+msgid "Bring up the Panel, open the Picker, save the clipboard or paste the next item from any app."
 msgstr "在任何应用中呼出面板、打开选择器、保存剪贴板或粘贴下一个片段。"
 
 msgid "Bring your items"
 msgstr "导入你的片段"
 
+msgid "Brings the Panel up beside the app you are in, or hides it."
+msgstr "在当前应用旁显示面板，或将其隐藏。"
+
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "在你正在使用的应用旁边显示面板。"
-
-msgid "Brings the panel up beside the app you are in, or hides it."
-msgstr "在当前应用旁显示面板，或将其隐藏。"
 
 msgid "Browse for a file"
 msgstr "浏览文件"
@@ -613,7 +613,7 @@ msgstr "清除“最近”"
 msgid "Clear Recent?"
 msgstr "要清除“最近”吗？"
 
-msgid "Clear a recorded hotkey"
+msgid "Clear a recorded shortcut"
 msgstr "清除已录制的快捷键"
 
 msgid "Clear board"
@@ -701,14 +701,14 @@ msgstr "剪贴板清除时间"
 msgid "Close"
 msgstr "关闭"
 
-msgid "Close find and replace"
-msgstr "关闭查找和替换"
-
-msgid "Close panel"
+msgid "Close Panel"
 msgstr "关闭面板"
 
-msgid "Close panel (Esc)"
+msgid "Close Panel (Esc)"
 msgstr "关闭面板 (Esc)"
+
+msgid "Close find and replace"
+msgstr "关闭查找和替换"
 
 msgid "Close search"
 msgstr "关闭搜索"
@@ -1190,8 +1190,9 @@ msgstr "已永久删除"
 msgid "Deleted items can be restored until then, and are removed after."
 msgstr "在此天数内可以恢复已删除的片段，之后会被移除。"
 
-msgid "Deleted items stay here for {} days before they are removed."
-msgstr "已删除的片段会在这里保留 {} 天，之后才会被移除。"
+msgid "Deleted items stay here for {} day before they are removed."
+msgid_plural "Deleted items stay here for {} days before they are removed."
+msgstr[0] "已删除的片段会在这里保留 {} 天，之后才会被移除。"
 
 msgid "Deleted list “{}”"
 msgstr "已删除列表“{}”"
@@ -1835,8 +1836,9 @@ msgstr "片段列表"
 msgid "Items"
 msgstr "片段"
 
-msgid "Items are removed after {} days."
-msgstr "片段将在 {} 天后移除。"
+msgid "Items are removed after {} day."
+msgid_plural "Items are removed after {} days."
+msgstr[0] "片段将在 {} 天后移除。"
 
 msgid "Items need every chosen tag"
 msgstr "片段须带有所选的全部标签"
@@ -1998,11 +2000,13 @@ msgstr "延长离开延迟"
 msgid "Library"
 msgstr "资料库"
 
-msgid "Library rebuilt: {} items restored, {} recovered."
-msgstr "资料库已重建：已恢复 {} 个片段，找回 {} 个。"
+msgid "Library rebuilt: {} item restored, {} recovered."
+msgid_plural "Library rebuilt: {} items restored, {} recovered."
+msgstr[0] "资料库已重建：已恢复 {} 个片段，找回 {} 个。"
 
-msgid "Library rebuilt: {} items restored. Newer items could not be read."
-msgstr "资料库已重建：已恢复 {} 个片段。较新的片段无法读取。"
+msgid "Library rebuilt: {} item restored. Newer items could not be read."
+msgid_plural "Library rebuilt: {} items restored. Newer items could not be read."
+msgstr[0] "资料库已重建：已恢复 {} 个片段。较新的片段无法读取。"
 
 msgid "Library unlocked"
 msgstr "资料库已解锁"
@@ -2232,6 +2236,12 @@ msgstr "“最近”中保留的最大副本数"
 msgid "Most used"
 msgstr "最常用"
 
+msgid "Move Panel"
+msgstr "移动面板"
+
+msgid "Move Panel (arrow keys)"
+msgstr "移动面板（方向键）"
+
 msgid "Move a page at a time"
 msgstr "按页移动"
 
@@ -2261,12 +2271,6 @@ msgstr "将列表 {} 下移"
 
 msgid "Move list {} up"
 msgstr "将列表 {} 上移"
-
-msgid "Move panel"
-msgstr "移动面板"
-
-msgid "Move panel (arrow keys)"
-msgstr "移动面板（方向键）"
 
 msgid "Move selected item to Trash"
 msgstr "将所选片段移到回收站"
@@ -2465,7 +2469,7 @@ msgstr "没有可旋转的色相。灰色、白色和黑色没有色相。"
 msgid "No icon"
 msgstr "无图标"
 
-msgid "No icon in the notification area; closing the panel quits Snipdeck."
+msgid "No icon in the notification area; closing the Panel quits Snipdeck."
 msgstr "通知区域中没有图标；关闭面板会退出 Snipdeck。"
 
 msgid "No item in this view carries the chosen colour label."
@@ -2765,14 +2769,8 @@ msgstr "在“颜色”标签页中打开该颜色"
 msgid "Open the full editor from quick add"
 msgstr "从快速添加打开完整编辑器"
 
-msgid "Open the item's menu"
-msgstr "打开片段菜单"
-
 msgid "Open the item’s menu"
 msgstr "打开片段菜单"
-
-msgid "Open the picker"
-msgstr "打开选择器"
 
 msgid "Open the releases page"
 msgstr "打开发布页面"
@@ -2999,9 +2997,6 @@ msgstr "文件路径"
 msgid "Pause Recent"
 msgstr "暂停“最近”"
 
-msgid "Pause hotkeys"
-msgstr "暂停热键"
-
 msgid "Pause shortcuts"
 msgstr "暂停快捷键"
 
@@ -3041,7 +3036,7 @@ msgstr "选择颜色：它会作为圆点显示在标签旁。按 Esc 关闭。"
 msgid "Pick a date"
 msgstr "选择日期"
 
-msgid "Pick how the panel sits. You can change this any time in Settings, along with the other edges, hiding when you switch apps and the taskbar button."
+msgid "Pick how the Panel sits. You can change this any time in Settings, along with the other edges, hiding when you switch apps and the taskbar button."
 msgstr "选择面板的位置。你可以随时在设置中更改，还可设置其他边缘、切换应用时隐藏以及任务栏按钮。"
 
 msgid "Pick one and it pastes where you were typing."
@@ -3119,7 +3114,7 @@ msgstr "加号"
 msgid "Press"
 msgstr "随时按"
 
-msgid "Press Ctrl+K in Main to find any action by name."
+msgid "Press Ctrl+K in the Main window to find any action by name."
 msgstr "在主窗口按 Ctrl+K，可按名称查找任何操作。"
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
@@ -3369,14 +3364,14 @@ msgstr "重置大小和位置"
 msgid "Reset {}"
 msgstr "重置{}"
 
-msgid "Resize detail pane"
-msgstr "调整详情窗格大小"
-
-msgid "Resize panel"
+msgid "Resize Panel"
 msgstr "调整面板大小"
 
-msgid "Resize panel (arrow keys)"
+msgid "Resize Panel (arrow keys)"
 msgstr "调整面板大小（方向键）"
+
+msgid "Resize detail pane"
+msgstr "调整详情窗格大小"
 
 msgid "Restore"
 msgstr "还原"
@@ -3773,9 +3768,6 @@ msgstr "显示或隐藏面板"
 msgid "Show or hide the detail pane"
 msgstr "显示或隐藏详情窗格"
 
-msgid "Show or hide the panel"
-msgstr "显示或隐藏面板"
-
 msgid "Show or hide the sidebar"
 msgstr "显示或隐藏侧边栏"
 
@@ -3824,8 +3816,8 @@ msgstr "笑脸与情绪"
 msgid "Snipdeck"
 msgstr "Snipdeck"
 
-msgid "Snipdeck (hotkeys paused)"
-msgstr "Snipdeck（热键已暂停）"
+msgid "Snipdeck (shortcuts paused)"
+msgstr "Snipdeck（快捷键已暂停）"
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck 无法写入其数据文件夹：{}"
@@ -4114,11 +4106,13 @@ msgstr "要转换的文字"
 msgid "Text tools"
 msgstr "文本工具"
 
-msgid "Text you copy appears here, newest first, until you clear it or it is older than {} days."
-msgstr "你复制的文本会按最新优先显示在这里，直到你清除或超过 {} 天。"
+msgid "Text you copy appears here, newest first, until you clear it or it is older than {} day."
+msgid_plural "Text you copy appears here, newest first, until you clear it or it is older than {} days."
+msgstr[0] "你复制的文本会按最新优先显示在这里，直到你清除或超过 {} 天。"
 
-msgid "Text you copy shows up here for {} days. Save the useful ones to a list."
-msgstr "你复制的文本会在这里保留 {} 天。把有用的保存到列表中。"
+msgid "Text you copy shows up here for {} day. Save the useful ones to a list."
+msgid_plural "Text you copy shows up here for {} days. Save the useful ones to a list."
+msgstr[0] "你复制的文本会在这里保留 {} 天。把有用的保存到列表中。"
 
 msgid "TextExpander export (CSV)"
 msgstr "TextExpander 导出文件（CSV）"
@@ -4182,6 +4176,12 @@ msgstr "该文本太大，无法保存"
 
 msgid "That was the last one. Paste next starts again from the first."
 msgstr "这是最后一项。再次粘贴将从第一项重新开始。"
+
+msgid "The Panel"
+msgstr "面板"
+
+msgid "The Picker"
+msgstr "选择器"
 
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "应用商店版将资源库保存在应用内，卸载时会一并删除。“立即备份”还会在 文档 > Snipdeck backups 中保存一份副本。"
@@ -4265,12 +4265,6 @@ msgstr "最新的崩溃报告是 {}。"
 msgid "The only board can't be deleted"
 msgstr "唯一的看板无法删除"
 
-msgid "The panel"
-msgstr "面板"
-
-msgid "The picker"
-msgstr "选择器"
-
 msgid "The report holds versions and settings switches, never your items."
 msgstr "报告只包含版本和设置开关，绝不包含你的片段。"
 
@@ -4336,8 +4330,9 @@ msgstr "以下快捷键无法使用：{}。原因见 设置 > 快捷键。"
 msgid "Third-party notices"
 msgstr "第三方声明"
 
-msgid "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
-msgstr "此备份包含 {} 个片段，上一次备份包含 {} 个。较旧的备份已保留。请检查是否误删了内容。"
+msgid "This backup holds {} item; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
+msgid_plural "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
+msgstr[0] "此备份包含 {} 个片段，上一次备份包含 {} 个。较旧的备份已保留。请检查是否误删了内容。"
 
 msgid "This board"
 msgstr "此看板"
@@ -4799,7 +4794,7 @@ msgstr "在其他程序中输入片段的触发词时，Snipdeck 会将其替换
 msgid "Where the Panel appears when a shortcut or the tray shows it. At the text cursor falls back to the mouse when the app has none."
 msgstr "通过快捷键或托盘显示面板时，面板出现的位置。应用没有文本光标时，“文本光标处”会改用鼠标位置。"
 
-msgid "Where the panel sits"
+msgid "Where the Panel sits"
 msgstr "面板的位置"
 
 msgid "Where the text cursor lands after pasting"
