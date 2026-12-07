@@ -402,6 +402,28 @@ export component SymbolsView inherits Rectangle {
                 height: 1px;
                 background: Theme.border-subtle;
             }
+            // One Tab stop for the row, after the search field. Left / Right move between the kinds and wrap, Home / End
+            // jump to the first / last; the chosen kind follows the focus (as in the Panel's list tabs), so Enter and
+            // Space have nothing more to do. The ring is drawn by the chosen tab.
+            kinds-scope := FocusScope {
+                focus-on-click: false;
+                key-pressed(event) => {
+                    if (event.text == Key.LeftArrow) {
+                        root.kind-picked(mod(root.kind + 5, 6));
+                        return accept;
+                    } else if (event.text == Key.RightArrow) {
+                        root.kind-picked(mod(root.kind + 1, 6));
+                        return accept;
+                    } else if (event.text == Key.Home) {
+                        root.kind-picked(0);
+                        return accept;
+                    } else if (event.text == Key.End) {
+                        root.kind-picked(5);
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
             // The tabs keep their whole names; when they do not fit (a narrow Panel at a large text size) the row scrolls
             // and keeps the chosen tab in view (blind test 1, M11: squeezed, they read "E…", "Kao…", "Ic…").
             kinds-flick := Flickable {
@@ -422,6 +444,7 @@ export component SymbolsView inherits Rectangle {
                         selected: root.kind == i;
                         index: i;
                         count: 6;
+                        focus-visible: kinds-scope.has-focus && root.kind == i;
                         clicked => { root.kind-picked(i); }
                         // The chosen tab is kept in view when it is chosen, laid out again (text size) or shown at start.
                         init => { root.track-kind(self.selected, self.x, self.width); }
