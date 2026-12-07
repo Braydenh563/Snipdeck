@@ -254,6 +254,8 @@ class Stage:
         fy0, fy1 = wy0 + focus[1] * (wy1 - wy0), wy0 + focus[3] * (wy1 - wy0)
         need_w = max((fx1 - fx0) * 1.1, (fy1 - fy0) * 1.1 * f.w / (f.h * self.usable))
         width = min(max(need_w, f.w / f.max_zoom), f.w)
+        if width >= f.w and not self.side:
+            return self.wide_cam()  # the whole window: it already sits in the usable area, so no extra shift
         vh = width * f.h / f.w
         shift = 0.2 * width if self.side else 0.0  # keep a side-placed window right of the captions
         return ((fx0 + fx1) / 2 - shift, (fy0 + fy1) / 2 + (0.5 - self.usable / 2) * vh, width)
@@ -836,7 +838,7 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     add(WS, S(one("item-editor-text"), 3.6, (0.0, 0.0, 1.0, 0.8), caption=Caption("CAPTURE", "Or write one yourself, in seconds.")))
     # --- 02 find and paste ---
     add(WS, card("02  FIND AND PASTE", "A few letters.", "Then it is in."))
-    add(ALL, S(seq("promo-search-main", 4), 5.4, (0.0, 0.0, 1.0, 0.8), trans="push", gif=True, times=(1.3, 0.5, 0.5, 3.1), keys=(1.3, 1.8, 2.3),
+    add(ALL, S(seq("promo-search-main", 4), 5.4, (0.17, 0.0, 0.62, 0.55) if fmt.name == "tall" else (0.0, 0.0, 1.0, 0.8), trans="push", gif=True, times=(1.3, 0.5, 0.5, 3.1), keys=(1.3, 1.8, 2.3),
                caption=Caption("SEARCH", "Type a few letters. The list narrows."),
                overlays=(Cursor(((0.0, 0.92, 0.6), (1.0, 0.34, 0.036)), clicks=(1.05,)),)))
     add(ALL, S(seq("promo-search-panel", 4), 5.4, (0.0, 0.0, 1.0, 0.7), trans="zoom", gif=True, times=(1.2, 0.55, 0.55, 3.1), keys=(1.2, 1.75, 2.3),
@@ -853,11 +855,10 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     add(ALL, S(seq("promo-fill", 5), 7.0, FULL, trans="zoom", gif=True, times=(1.0, 1.1, 1.1, 1.3, 2.5), keys=(0.7, 0.85, 1.0, 1.65, 1.8, 1.95, 2.1, 2.7, 2.85, 3.0, 3.2, 4.0, 4.12, 4.24, 4.36, 4.5),
                caption=Caption("TEMPLATES", "Templates ask for the blanks, then fill them in."),
                overlays=(Cursor(((4.7, 0.5, 0.7), (6.0, 0.87, 0.962)), clicks=(6.15,)),)))
-    # --- 05 symbols and styles ---
-    add(WS, card("05  SYMBOLS AND STYLES", "Symbols, kaomoji,", "characters and fancy text."))
+    # --- 05 symbols ---
+    add(WS, card("05  SYMBOLS", "Symbols, kaomoji,", "characters and icons."))
     add(WS, S(one("symbols-emoji-420"), 3.4, (0.0, 0.0, 1.0, 0.8), trans="wipe", caption=Caption("SYMBOLS", "Emoji and symbols, searchable.")))
     add(WS, S(one("symbols-kaomoji-320"), 3.2, (0.0, 0.0, 1.0, 0.75), trans="push", caption=Caption("SYMBOLS", "Kaomoji for every mood.")))
-    add(WS, S(one("symbols-styles-320"), 3.4, (0.0, 0.0, 1.0, 0.75), trans="push", caption=Caption("STYLES", "Bold, script, small caps: styled text anywhere.")))
     # --- 06 private ---
     add(WS, card("06  PRIVATE", "Passwords stay hidden.", "Locked behind your own password."))
     add(WS, S(one("item-editor-sensitive-locked"), 3.8, (0.0, 0.0, 1.0, 0.9), trans="push", caption=Caption("PRIVACY", "Sensitive items are masked and locked.")))
@@ -901,7 +902,7 @@ def place(clips: list[Clip], fmt: Fmt) -> tuple[list[Placed], list[LowerThird], 
     placed: list[Placed] = []
     t = 0.0
     for c in clips:
-        p = Placed(c, aud.snap(t - c.over) if placed else 0.0)  # every cut lands on a beat
+        p = Placed(c, aud.snap_down(t - c.over) if placed else 0.0)  # every cut lands on a beat, never later than asked
         placed.append(p)
         t = p.end
     thirds = []
@@ -949,7 +950,7 @@ def frame_at(placed: list[Placed], thirds: list[LowerThird], fmt: Fmt, t: float)
         im = live[0].clip.frame(t - live[0].start)
     else:
         a, b = live[0], live[-1]
-        pr = clamp01((t - b.start) / max(1e-6, b.clip.over))
+        pr = clamp01((t - b.start) / max(1e-6, a.end - b.start))  # the whole overlap: no jump when a ends
         im = transition(b.clip.trans, a.clip.frame(t - a.start), b.clip.frame(t - b.start), pr, fmt)
     for lt in thirds:
         im = lt.draw(im, t)
@@ -967,7 +968,7 @@ def events(placed: list[Placed]) -> "aud.Events":
     for i, p in enumerate(placed):
         c = p.clip
         if i and c.trans in ("push", "zoom", "wipe"):
-            ev.whooshes.append(p.start + c.over / 2)
+            ev.whooshes.append(p.start + (placed[i - 1].end - p.start) / 2)
         for o in getattr(c, "overlays", ()):
             if isinstance(o, Cursor):
                 ev.clicks += [p.start + t for t in o.clicks]

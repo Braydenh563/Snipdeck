@@ -12,6 +12,7 @@ original work of the Snipdeck project, owned by the project and released with it
 `--music PATH` (promo_video.py) swaps only the bed for a licensed track; the sfx and the ducking stay.
 """
 
+import math
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
@@ -34,6 +35,11 @@ CHORDS = (  # Am, F, C, G as (root, tones) in Hz
 def snap(t: float) -> float:
     """Nearest beat on the grid; chapter cuts are placed with this."""
     return round(t / BEAT) * BEAT
+
+
+def snap_down(t: float) -> float:
+    """The last beat at or before t, so a transition never gets shorter than asked."""
+    return math.floor(t / BEAT + 1e-6) * BEAT
 
 
 @dataclass
@@ -203,43 +209,41 @@ def bed(ev: Events, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
     mus = np.zeros((n, 2))
     pump = np.zeros(n)
     k = kick()
+    eps = 1e-6
     nbars = int(ev.total / BAR) + 2
-    for bar in range(nbars):
-        t0 = bar * BAR
-        root, tones = CHORDS[bar % 4]
-        in_intro = t0 < ev.build - 1e-6
-        in_build = ev.build - 1e-6 <= t0 < ev.drop - 1e-6
-        in_break = ev.breakdown - 1e-6 <= t0 < ev.montage - 1e-6
-        in_main = ev.drop - 1e-6 <= t0 < ev.breakdown - 1e-6 or ev.montage - 1e-6 <= t0 < ev.end - 1e-6
-        in_out = t0 >= ev.end - 1e-6
-        _add(mus, pad_bar(tones, BAR), t0, 0.0, 0.5 if in_main else 0.62)
-        if in_out:
-            continue
-        if not in_intro or t0 + BAR > ev.build:
-            for i in range(8):  # eighth-note arpeggio with a gentle stereo sway
-                tt = t0 + i * BEAT / 2
-                if tt < ev.build - 1e-6 and not in_main:
-                    continue
-                f = (tones + (tones[0] * 2,))[(0, 1, 2, 3, 2, 1, 2, 3)[i]] * 2
+    for bar in range(nbars):  # pad: one chord per bar
+        in_main_bar = ev.drop - eps <= bar * BAR < ev.breakdown - eps or ev.montage - eps <= bar * BAR < ev.end - eps
+        _add(mus, pad_bar(CHORDS[bar % 4][1], BAR), bar * BAR, 0.0, 0.5 if in_main_bar else 0.62)
+    # Everything else runs on the beat grid, so a section change lands on its marker, not on the next bar line.
+    for beat in range(int((ev.total + 2 * BAR) / BEAT)):
+        tt = beat * BEAT
+        if tt >= ev.end - eps:
+            break
+        root, tones = CHORDS[int((tt + eps) / BAR) % 4]
+        in_build = ev.build - eps <= tt < ev.drop - eps
+        in_break = ev.breakdown - eps <= tt < ev.montage - eps
+        in_main = ev.drop - eps <= tt < ev.breakdown - eps or ev.montage - eps <= tt < ev.end - eps
+        if tt >= ev.build - eps:
+            for i in range(2):  # eighth-note arpeggio with a gentle stereo sway
+                te = tt + i * BEAT / 2
+                step = (beat * 2 + i) % 8
+                f = (tones + (tones[0] * 2,))[(0, 1, 2, 3, 2, 1, 2, 3)[step]] * 2
                 p = pluck(f)
-                _add(mus, p, tt, 0.45 * np.sin(i * 1.3 + bar), 0.55 if in_main else 0.4)
-                _add(mus, p, tt + BEAT * 0.75, -0.5 * np.sin(i * 1.3 + bar), 0.2)  # dotted echo
+                _add(mus, p, te, 0.45 * np.sin(step * 1.3 + beat // 4), 0.55 if in_main else 0.4)
+                _add(mus, p, te + BEAT * 0.75, -0.5 * np.sin(step * 1.3 + beat // 4), 0.2)  # dotted echo
         if in_build or in_main:
-            for i in range(4):
-                tt = t0 + i * BEAT
-                _add(mus, hat(rng), tt + BEAT / 2, 0.25, 0.8)
-                if in_build:
-                    _add(mus, hat(rng), tt, -0.2, 0.35)
+            _add(mus, hat(rng), tt + BEAT / 2, 0.25, 0.8)
+            if in_build:
+                _add(mus, hat(rng), tt, -0.2, 0.35)
         if in_main:
-            for i in range(4):
-                tt = t0 + i * BEAT
-                _add(mus, k, tt, 0.0, 0.9)
-                j = round(tt * SR)
-                pump[j:j + int(0.26 * SR)] = np.maximum(pump[j:j + int(0.26 * SR)], np.exp(-_t(min(int(0.26 * SR), n - j)) * 10))
-                _add(mus, bass_note(root * 2, BEAT * 0.45), tt + BEAT / 2, 0.0, 0.9)
-            _add(mus, hat(rng, True), t0 + 3.5 * BEAT, 0.3, 0.7)
-        if in_break:
-            _add(mus, bass_note(root * 2, BEAT * 1.8), t0, 0.0, 0.6)
+            _add(mus, k, tt, 0.0, 0.9)
+            j = round(tt * SR)
+            pump[j:j + int(0.26 * SR)] = np.maximum(pump[j:j + int(0.26 * SR)], np.exp(-_t(min(int(0.26 * SR), n - j)) * 10))
+            _add(mus, bass_note(root * 2, BEAT * 0.45), tt + BEAT / 2, 0.0, 0.9)
+            if beat % 4 == 3:
+                _add(mus, hat(rng, True), tt + BEAT / 2, 0.3, 0.7)
+        if in_break and round((tt - ev.breakdown) / BEAT) % 4 == 0:
+            _add(mus, bass_note(root * 2, BEAT * 1.8), tt, 0.0, 0.6)
     return mus[:n], pump[:n]
 
 

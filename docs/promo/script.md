@@ -22,7 +22,8 @@ Outputs over 5 MB are gitignored (`docs/promo/.gitignore`); commit only the scri
 - Overlays are drawn on top of the frames and read as overlays: the cursor with click ripples, the highlight ring with a
   callout, the light/dark divider, the language badges, the lower thirds. No UI is mocked.
 - Not shown, because the harness renders states and cannot show it honestly: the global hotkey, pasting into another
-  app, real clipboard capture, Windows Hello. The film says what the app does; it does not stage another program.
+  app, real clipboard capture, Windows Hello, and the Styles tab (the golden fixture fills its rows with placeholder
+  symbols, not styled letters, so a clip of it would claim something the frame does not show). The film says what the app does; it does not stage another program.
 - No other brand's name, logo or UI. The closing card names no store (there is no Store listing yet) and shows the
   GitHub link from the README; it says "Free and open source", matching the GPL-3.0 licence.
 - Motion language: easeInOutCubic camera moves (zoom and pan onto the control in play, never snapping), easeOutCubic for
@@ -47,10 +48,9 @@ Outputs over 5 MB are gitignored (`docs/promo/.gitignore`); commit only the scri
 | 44.6-47.4 | 04 Templates | dissolve | card |
 | 46.9-51.3 | Template editor | push | Mark a blank with braces. |
 | 50.9-57.9 | Fill form | zoom | five real states of the form being filled; cursor ends on Paste |
-| 57.7-60.5 | 05 Symbols and styles | dissolve | card |
+| 57.7-60.5 | 05 Symbols | dissolve | card |
 | 60.0-63.4 | Emoji | wipe | |
 | 62.9-66.1 | Kaomoji | push | |
-| 65.7-69.1 | Styles | push | |
 | 68.6-71.4 | 06 Private | dissolve | card |
 | 70.9-74.7 | Locked item | push | Sensitive items are masked and locked. |
 | 74.3-79.3 | Unlock | zoom | password typed (dots), cursor clicks Unlock |
