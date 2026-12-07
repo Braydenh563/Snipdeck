@@ -3324,35 +3324,35 @@ report_startup_failure | crates/snipdeck-app/src/main.rs:183
 headless | crates/snipdeck-app/src/main.rs:195
 take_screenshot | crates/snipdeck-app/src/main.rs:222
 run | crates/snipdeck-app/src/main.rs:233
-flush_now | crates/snipdeck-app/src/main.rs:778
-SESSION_FLUSH_WAIT | crates/snipdeck-app/src/main.rs:787
-flush_for_session_end | crates/snipdeck-app/src/main.rs:792
-EarlyRequest | crates/snipdeck-app/src/main.rs:803
-deliver_request | crates/snipdeck-app/src/main.rs:807
-take_early_requests | crates/snipdeck-app/src/main.rs:817
-apply_request | crates/snipdeck-app/src/main.rs:823
-report_not_answering | crates/snipdeck-app/src/main.rs:839
-SharedTray | crates/snipdeck-app/src/main.rs:848
-start_maintenance | crates/snipdeck-app/src/main.rs:852
-show_tray | crates/snipdeck-app/src/main.rs:909
-Hotkeys | crates/snipdeck-app/src/main.rs:921
-open_settings | crates/snipdeck-app/src/main.rs:924
-effect_handler | crates/snipdeck-app/src/main.rs:949
-hide_for_eyedropper | crates/snipdeck-app/src/main.rs:1082
-show_after_eyedropper | crates/snipdeck-app/src/main.rs:1100
-resize_direction | crates/snipdeck-app/src/main.rs:1119
-restore_frame | crates/snipdeck-app/src/main.rs:1135
-watch_window_events | crates/snipdeck-app/src/main.rs:1154
-retry_hotkeys | crates/snipdeck-app/src/main.rs:1237
-report_hotkey_problems | crates/snipdeck-app/src/main.rs:1262
-Library | crates/snipdeck-app/src/main.rs:1283
-data_folder | crates/snipdeck-app/src/main.rs:1292
-open_library | crates/snipdeck-app/src/main.rs:1306
-select_backend | crates/snipdeck-app/src/main.rs:1388
-with_app_icon | crates/snipdeck-app/src/main.rs:1421
-attach_when_created | crates/snipdeck-app/src/main.rs:1441
-with_binding | crates/snipdeck-app/src/main.rs:1454
-on_ui_thread | crates/snipdeck-app/src/main.rs:1465
+flush_now | crates/snipdeck-app/src/main.rs:779
+SESSION_FLUSH_WAIT | crates/snipdeck-app/src/main.rs:788
+flush_for_session_end | crates/snipdeck-app/src/main.rs:793
+EarlyRequest | crates/snipdeck-app/src/main.rs:804
+deliver_request | crates/snipdeck-app/src/main.rs:808
+take_early_requests | crates/snipdeck-app/src/main.rs:818
+apply_request | crates/snipdeck-app/src/main.rs:824
+report_not_answering | crates/snipdeck-app/src/main.rs:840
+SharedTray | crates/snipdeck-app/src/main.rs:849
+start_maintenance | crates/snipdeck-app/src/main.rs:853
+show_tray | crates/snipdeck-app/src/main.rs:910
+Hotkeys | crates/snipdeck-app/src/main.rs:922
+open_settings | crates/snipdeck-app/src/main.rs:925
+effect_handler | crates/snipdeck-app/src/main.rs:950
+hide_for_eyedropper | crates/snipdeck-app/src/main.rs:1083
+show_after_eyedropper | crates/snipdeck-app/src/main.rs:1101
+resize_direction | crates/snipdeck-app/src/main.rs:1120
+restore_frame | crates/snipdeck-app/src/main.rs:1136
+watch_window_events | crates/snipdeck-app/src/main.rs:1155
+retry_hotkeys | crates/snipdeck-app/src/main.rs:1238
+report_hotkey_problems | crates/snipdeck-app/src/main.rs:1263
+Library | crates/snipdeck-app/src/main.rs:1284
+data_folder | crates/snipdeck-app/src/main.rs:1293
+open_library | crates/snipdeck-app/src/main.rs:1307
+select_backend | crates/snipdeck-app/src/main.rs:1389
+with_app_icon | crates/snipdeck-app/src/main.rs:1422
+attach_when_created | crates/snipdeck-app/src/main.rs:1442
+with_binding | crates/snipdeck-app/src/main.rs:1455
+on_ui_thread | crates/snipdeck-app/src/main.rs:1466
 
 ### crates/snipdeck-app/src/main_binding.rs
 
@@ -10939,6 +10939,9 @@ marked_whole | crates/snipdeck-ui/src/damage.rs:47
 
 cjk_font_candidates | crates/snipdeck-ui/src/fonts.rs:10
 cjk_font_family | crates/snipdeck-ui/src/fonts.rs:38
+STYLES_FONT | crates/snipdeck-ui/src/fonts.rs:48
+STYLES_SCRIPTS | crates/snipdeck-ui/src/fonts.rs:53
+register_styles_fallback | crates/snipdeck-ui/src/fonts.rs:59
 
 ### crates/snipdeck-ui/src/layout.rs
 
@@ -10997,19 +11000,19 @@ pixel | crates/snipdeck-ui/src/testing.rs:73
 Harness | crates/snipdeck-ui/src/testing.rs:87
 impl Harness<C> | crates/snipdeck-ui/src/testing.rs:94
 new | crates/snipdeck-ui/src/testing.rs:99
-advance | crates/snipdeck-ui/src/testing.rs:126
-render | crates/snipdeck-ui/src/testing.rs:136
-settle | crates/snipdeck-ui/src/testing.rs:142
-render_settled | crates/snipdeck-ui/src/testing.rs:158
-damaged_area | crates/snipdeck-ui/src/testing.rs:175
-try_render | crates/snipdeck-ui/src/testing.rs:198
-shot_scale | crates/snipdeck-ui/src/testing.rs:220
-scaled | crates/snipdeck-ui/src/testing.rs:234
-golden_dir | crates/snipdeck-ui/src/testing.rs:238
-diff_dir | crates/snipdeck-ui/src/testing.rs:244
-write_png | crates/snipdeck-ui/src/testing.rs:248
-read_png | crates/snipdeck-ui/src/testing.rs:261
-assert_golden | crates/snipdeck-ui/src/testing.rs:285
+advance | crates/snipdeck-ui/src/testing.rs:127
+render | crates/snipdeck-ui/src/testing.rs:137
+settle | crates/snipdeck-ui/src/testing.rs:143
+render_settled | crates/snipdeck-ui/src/testing.rs:159
+damaged_area | crates/snipdeck-ui/src/testing.rs:176
+try_render | crates/snipdeck-ui/src/testing.rs:199
+shot_scale | crates/snipdeck-ui/src/testing.rs:221
+scaled | crates/snipdeck-ui/src/testing.rs:235
+golden_dir | crates/snipdeck-ui/src/testing.rs:239
+diff_dir | crates/snipdeck-ui/src/testing.rs:245
+write_png | crates/snipdeck-ui/src/testing.rs:249
+read_png | crates/snipdeck-ui/src/testing.rs:262
+assert_golden | crates/snipdeck-ui/src/testing.rs:286
 
 ### design/tools/palette.py
 
@@ -11318,14 +11321,15 @@ main | scripts/symbols.py:1045
 
 ### scripts/symbols_font.py
 
-inflate | scripts/symbols_font.py:59
-needed | scripts/symbols_font.py:63
-fetch | scripts/symbols_font.py:80
-regular | scripts/symbols_font.py:93
-subset | scripts/symbols_font.py:108
-plan | scripts/symbols_font.py:126
-rename | scripts/symbols_font.py:142
-main | scripts/symbols_font.py:166
+inflate | scripts/symbols_font.py:68
+needed | scripts/symbols_font.py:72
+styles_needed | scripts/symbols_font.py:89
+fetch | scripts/symbols_font.py:116
+regular | scripts/symbols_font.py:129
+subset | scripts/symbols_font.py:144
+plan | scripts/symbols_font.py:162
+rename | scripts/symbols_font.py:178
+main | scripts/symbols_font.py:202
 
 ### scripts/third_party_notices.py
 
@@ -12010,6 +12014,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-symbols/tests/lazy.rs` | 1 |
 | `crates/snipdeck-symbols/tests/recents.rs` | 4 |
 | `crates/snipdeck-symbols/tests/search.rs` | 10 |
+| `crates/snipdeck-symbols/tests/styles_glyphs.rs` | 2 |
 | `crates/snipdeck-ui/tests/audit4_m11_manage_cursor.rs` | 4 |
 | `crates/snipdeck-ui/tests/audit_final1.rs` | 7 |
 | `crates/snipdeck-ui/tests/audit_final1_keys.rs` | 9 |
