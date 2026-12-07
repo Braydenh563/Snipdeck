@@ -1325,9 +1325,6 @@ msgstr "编辑…"
 msgid "Emoji"
 msgstr "表情符号"
 
-msgid "Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
-msgstr "表情符号图片：Microsoft Fluent Emoji (MIT)。图标：Phosphor (MIT)。表情符号名称和关键词：Unicode CLDR (Unicode-3.0)。"
-
 msgid "Emoji, kaomoji and icons live in the Panel’s Symbols tab."
 msgstr "表情符号、颜文字和图标都在面板的“符号”标签页中。"
 
@@ -4022,9 +4019,6 @@ msgstr "符号"
 msgid "Symbols at your fingertips"
 msgstr "符号触手可及"
 
-msgid "Symbols data"
-msgstr "符号数据"
-
 msgid "Tab"
 msgstr "Tab"
 
@@ -4252,8 +4246,8 @@ msgstr "上一次粘贴尚未完成。请稍后再试。"
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "无法解锁或更改资料库。未做任何更改。"
 
-msgid "The licences of the libraries Snipdeck is built from."
-msgstr "构成 Snipdeck 的库的许可证。"
+msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
+msgstr "构成 Snipdeck 的库的许可证。表情符号图片：Microsoft Fluent Emoji (MIT)。图标：Phosphor (MIT)。表情符号名称和关键词：Unicode CLDR (Unicode-3.0)。"
 
 msgid "The list holds at most {} programs."
 msgstr "列表最多可包含 {} 个程序。"

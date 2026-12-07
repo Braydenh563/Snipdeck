@@ -523,13 +523,11 @@ export component HelpWindow inherits Window {
                                 clicked => { root.support-requested(); }
                             }
                         }
-                        SettingRow {
-                            title: @tr("Symbols data");
-                            description: @tr("Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0).");
-                        }
+                        // The symbol credits are part of this row's help: a row of their own had a title and
+                        // nothing beside it.
                         SettingRow {
                             title: @tr("Third-party notices");
-                            description: @tr("The licences of the libraries Snipdeck is built from.");
+                            description: @tr("The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0).");
                             Button {
                                 min-width: 160px * SystemLook.text-scale;
                                 text: @tr("Open notices");

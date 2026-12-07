@@ -127,6 +127,9 @@ export component DetailPane inherits Rectangle {
             y: Space.s4;
             width: parent.width - 2 * Space.s4;
             spacing: Space.s3;
+            // Packed at the top: the Flickable makes this layout as tall as its content plus the padding, and
+            // without this the spare 32 px went into the title, leaving a 44 px hole above the preview.
+            alignment: start;
 
             Text {
                 text: root.data.title;

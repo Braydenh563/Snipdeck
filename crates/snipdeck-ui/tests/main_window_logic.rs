@@ -2029,7 +2029,7 @@ ui_tests! {
         let flags: Vec<bool> = (0..rows.row_count()).map(|i| rows.row_data(i).unwrap().selected).collect();
         assert_eq!(flags, [false, true, true, true, false, false, false, false]);
         let _ = find(&ui, "3 selected", AccessibleRole::Groupbox);
-        for label in ["Move to list…", "Tag", "Pin", "Move to Trash", "Clear selection"] {
+        for label in ["Move to list…", "Tags…", "Pin", "Move to Trash", "Clear selection"] {
             let b = find(&ui, label, AccessibleRole::Button);
             assert!(b.size().height >= MIN_HIT && b.size().width >= MIN_HIT, "{label}");
         }
@@ -2167,6 +2167,12 @@ ui_tests! {
         settle();
         assert_eq!(find(&ui, "Trash", AccessibleRole::ListItem).accessible_item_selected(), Some(true));
         assert_eq!(find(&ui, "All items", AccessibleRole::ListItem).accessible_item_selected(), Some(false));
+        // Blind 4 M7: the count is said as words ("0 items"), not a bare number.
+        ui.set_count_trash(0);
+        ui.set_count_pinned(1);
+        settle();
+        assert_eq!(find(&ui, "Trash", AccessibleRole::ListItem).accessible_value().as_deref(), Some("0 items"));
+        assert_eq!(find(&ui, "Pinned", AccessibleRole::ListItem).accessible_value().as_deref(), Some("1 item"));
     }
 
     // MAIN-15: F2 edits and Delete asks to delete the list under the sidebar cursor, no menu needed.

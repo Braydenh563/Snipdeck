@@ -1329,9 +1329,6 @@ msgstr "Editar…"
 msgid "Emoji"
 msgstr "Emoji"
 
-msgid "Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
-msgstr "Arte dos emoji: Microsoft Fluent Emoji (MIT). Ícones: Phosphor (MIT). Nomes e palavras-chave dos emoji: Unicode CLDR (Unicode-3.0)."
-
 msgid "Emoji, kaomoji and icons live in the Panel’s Symbols tab."
 msgstr "Emojis, kaomojis e ícones ficam na aba Símbolos do painel."
 
@@ -4038,9 +4035,6 @@ msgstr "Símbolos"
 msgid "Symbols at your fingertips"
 msgstr "Símbolos na ponta dos dedos"
 
-msgid "Symbols data"
-msgstr "Dados dos símbolos"
-
 msgid "Tab"
 msgstr "Tab"
 
@@ -4270,8 +4264,8 @@ msgstr "A última colagem ainda não terminou. Tente de novo em um instante."
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "A biblioteca não pôde ser desbloqueada nem alterada. Nada foi alterado."
 
-msgid "The licences of the libraries Snipdeck is built from."
-msgstr "As licenças das bibliotecas com as quais o Snipdeck é feito."
+msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
+msgstr "As licenças das bibliotecas com as quais o Snipdeck é feito. Arte dos emoji: Microsoft Fluent Emoji (MIT). Ícones: Phosphor (MIT). Nomes e palavras-chave dos emoji: Unicode CLDR (Unicode-3.0)."
 
 msgid "The list holds at most {} programs."
 msgstr "A lista comporta no máximo {} programas."

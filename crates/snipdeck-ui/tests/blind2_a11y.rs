@@ -179,13 +179,10 @@ fn pinned_strip_hands_the_reader_to_the_chip() {
     // Three pins are three chips (polish 1, blind test 4 L2): the third stop is the third chip, and the last.
     press(w, &key(Key::RightArrow));
     let r = reader_focus(w).expect("a reader focus");
-    assert_eq!(r.label, "Retry helper", "{r:?}");
+    assert_eq!(r.label, "Design spec", "{r:?}");
     press(w, &key(Key::RightArrow));
     let r = reader_focus(w).expect("a reader focus");
-    assert_eq!(
-        r.label, "Retry helper",
-        "no stop after the last chip: {r:?}"
-    );
+    assert_eq!(r.label, "Design spec", "no stop after the last chip: {r:?}");
 }
 
 // H8 with more pins than chips: the third stop is "+N more".
