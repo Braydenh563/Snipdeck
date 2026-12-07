@@ -1027,7 +1027,7 @@ ui_tests! {
         assert!(lines().is_empty(), "no line when nothing is dragged");
         let email_item = find(&ui, "Everyday", AccessibleRole::ListItem);
         let code_item = find(&ui, "Screenshots", AccessibleRole::ListItem);
-        // Code is below Everyday: dragging it up puts the line above Everyday.
+        // Screenshots is below Everyday: dragging it up puts the line above Everyday.
         let found = hover(centre_of(&code_item), centre_of(&email_item), true);
         assert_eq!(found.len(), 1, "one line while a list is over another");
         let (line, target) = (&found[0], &email_item);
@@ -1040,7 +1040,7 @@ ui_tests! {
         );
         let _ = take(&log);
         assert!(lines().is_empty(), "the line goes with the drop");
-        // And from above: Everyday dragged onto Code puts it below Code.
+        // And from above: Everyday dragged onto Screenshots puts it below Screenshots.
         let found = hover(centre_of(&email_item), centre_of(&code_item), true);
         assert_eq!(found.len(), 1);
         let bottom = code_item.absolute_position().y + code_item.size().height;

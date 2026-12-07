@@ -332,7 +332,7 @@ fn item_editor_text_tools_open_with_line_numbers() {
     tags[2].checked = true;
     h.component.set_tags(fixture::tag_model(tags));
     h.component.set_content(
-        "async fn retry<T>(f: impl Fn() -> T, n: usize) -> T {\n    let mut last = f();\n    for _ in 1..n {\n        last = f();\n    }\n    last\n}\n".into(),
+        "fn retry<T>(f: impl Fn() -> T) -> T {\n    let mut last = f();\n    for _ in 1..3 {\n        last = f();\n    }\n    last\n}\n".into(),
     );
     h.component.on_numbered(|text, first| {
         (first..=first + i32::try_from(text.matches('\n').count()).unwrap())

@@ -2358,7 +2358,7 @@ ui_tests! {
         ui.set_board_menu_open(true);
         settle();
         take(&log);
-        // The current list (Everyday) is highlighted; Down moves to Addresses and Enter picks it.
+        // The current list (Everyday) is highlighted; Down moves to Auto-replies and Enter picks it.
         press(ui.window(), &key(Key::DownArrow));
         press(ui.window(), &key(Key::Return));
         assert_eq!(take(&log), ["board-dismissed", "tab:1"]);
