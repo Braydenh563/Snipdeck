@@ -839,7 +839,7 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     add(WS, S(one("item-editor-text"), 3.6, (0.0, 0.0, 1.0, 0.8), caption=Caption("CAPTURE", "Or write one yourself, in seconds.")))
     # --- 02 find and paste ---
     add(WS, card("02  FIND AND PASTE", "A few letters.", "Then it is in."))
-    add(ALL, S(seq("promo-search-main", 4), 5.4, (0.2, 0.0, 0.75, 0.5) if fmt.name == "tall" else (0.0, 0.0, 1.0, 0.8), trans="push", gif=True, times=(1.3, 0.5, 0.5, 3.1), keys=(1.3, 1.8, 2.3),
+    add(ALL, S(seq("promo-search-main", 4), 5.4, (0.25, 0.0, 0.78, 0.5) if fmt.name == "tall" else (0.0, 0.0, 1.0, 0.8), trans="push", gif=True, times=(1.3, 0.5, 0.5, 3.1), keys=(1.3, 1.8, 2.3),
                caption=Caption("SEARCH", "Type a few letters. The list narrows."),
                overlays=(Cursor(((0.0, 0.92, 0.6), (1.0, 0.34, 0.036)), clicks=(1.05,)),)))
     add(ALL, S(seq("promo-search-panel", 4), 5.4, (0.0, 0.0, 1.0, 0.7), trans="zoom", gif=True, times=(1.2, 0.55, 0.55, 3.1), keys=(1.2, 1.75, 2.3),
