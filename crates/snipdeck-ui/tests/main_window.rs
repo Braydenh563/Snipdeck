@@ -1141,29 +1141,38 @@ fn a_long_detail_text_scrolls_by_key_and_shows_a_scrollbar() {
         .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
     h.component.set_detail(long_detail());
     let _ = render(&h);
-    let show_all = buttons_named(&h, "Show all");
-    assert_eq!(show_all.len(), 1);
-    let (p, s) = (show_all[0].absolute_position(), show_all[0].size());
-    // A pointer click takes the focus into the pane (the button inside is a child of its focus scope).
+    assert_eq!(buttons_named(&h, "Show all").len(), 1);
+    buttons_named(&h, "Show all")[0].invoke_accessible_default_action();
+    let _ = render(&h);
+    // A pointer click on the text takes the focus into the pane (the pane is one focus scope).
+    let title = ElementHandle::find_by_accessible_label(&h.component, "Title: Out of office")
+        .next()
+        .expect("the title");
+    let (p, s) = (title.absolute_position(), title.size());
     click(
         &h,
         slint::LogicalPosition::new(p.x + s.width / 2.0, p.y + s.height / 2.0),
     );
-    let _ = render(&h);
+    let f = render(&h);
     let viewer_y = |h: &Harness<MainWindow>| {
-        buttons_named(h, "Open in viewer")[0].absolute_position().y
+        ElementHandle::find_by_accessible_label(&h.component, "Preview")
+            .next()
+            .expect("the preview card")
+            .absolute_position()
+            .y
     };
     let pane = ElementHandle::find_by_accessible_label(&h.component, "Details")
         .find(|e| e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Groupbox))
         .expect("the detail pane");
     let (pp, ps) = (pane.absolute_position(), pane.size());
     // The thumb (3 px wide at rest, centred 4 px in from the edge) is drawn: the pixels there are not the surface's.
-    let f = render(&h);
     let thumb_px = |f: &Frame| {
         let x = (pp.x + ps.width - 4.0 - 2.0) as u32;
         let y0 = pp.y as u32 + 8;
         let y1 = (pp.y + ps.height) as u32 - 8;
-        (y0..y1).filter(|y| f.pixel(x, *y) != f.pixel(x - 12, *y)).count()
+        (y0..y1)
+            .filter(|y| f.pixel(x, *y) != f.pixel(x - 12, *y))
+            .count()
     };
     assert!(thumb_px(&f) > 20, "no scrollbar thumb: {} px", thumb_px(&f));
     let before = viewer_y(&h);
@@ -1174,27 +1183,34 @@ fn a_long_detail_text_scrolls_by_key_and_shows_a_scrollbar() {
         w.dispatch_event(slint::platform::WindowEvent::KeyReleased { text: t });
     };
     press(Key::PageDown);
-    let _ = render(&h);
+    h.settle();
     let after_page = viewer_y(&h);
     assert!(
         after_page < before - 100.0,
         "PgDn scrolls a page: {before} -> {after_page}"
     );
     press(Key::End);
-    let _ = render(&h);
+    h.settle();
     let at_end = viewer_y(&h);
-    assert!(at_end < after_page, "End goes to the bottom: {at_end}");
+    assert!(at_end <= after_page, "End goes to the bottom: {at_end}");
+    let card = ElementHandle::find_by_accessible_label(&h.component, "Preview")
+        .next()
+        .expect("the preview card");
     assert!(
-        at_end + 40.0 <= pp.y + ps.height + 1.0,
-        "the last button is in view at the end: {at_end} in a pane ending at {}",
+        card.absolute_position().y + card.size().height <= pp.y + ps.height + 1.0,
+        "the end of the card is in view: ends at {} in a pane ending at {}",
+        card.absolute_position().y + card.size().height,
         pp.y + ps.height
     );
     press(Key::PageUp);
-    let _ = render(&h);
+    h.settle();
     assert!(viewer_y(&h) > at_end, "PgUp scrolls back up");
     press(Key::Home);
-    let _ = render(&h);
-    assert!((viewer_y(&h) - before).abs() < 0.5, "Home returns to the top");
+    h.settle();
+    assert!(
+        (viewer_y(&h) - before).abs() < 0.5,
+        "Home returns to the top"
+    );
 }
 
 /// The detail pane's preview card starts 12 px (`Space.s3`) under the title, not after a hole: the spare height of

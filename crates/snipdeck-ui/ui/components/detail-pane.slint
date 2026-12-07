@@ -123,7 +123,7 @@ export component DetailPane inherits Rectangle {
 
     // A focus stop for the whole pane: Tab reaches it, a click on the text focuses it, and a key a button inside does not use
     // (PgUp, PgDn, Home, End, the arrows) scrolls the preview, so a long text can be read without the wheel.
-    if root.data.has-item: FocusScope {
+    if root.data.has-item: scope := FocusScope {
         x: 1px;
         width: parent.width - 1px;
         height: parent.height;
@@ -152,6 +152,20 @@ export component DetailPane inherits Rectangle {
             width: parent.width;
             height: parent.height;
             content-height: content.preferred-height + 2 * Space.s4;
+
+            // The Flickable keeps a press no child takes (it may be a drag), so the scope never sees a click on the
+            // text: this one, under the content, hands the focus to the pane.
+            TouchArea {
+                x: 0px;
+                y: 0px;
+                width: flick.width;
+                height: max(flick.height, flick.content-height);
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.down) {
+                        scope.focus();
+                    }
+                }
+            }
 
             content := VerticalLayout {
                 x: Space.s4;
