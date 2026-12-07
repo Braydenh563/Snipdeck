@@ -25,6 +25,17 @@ use snipdeck_store::{BoardRepo, GroupRepo, GroupRun, ItemRepo, ListRepo, TagRepo
 /// How many search results the Panel shows.
 const SEARCH_LIMIT: usize = 50;
 
+/// One colour of a palette list: its item, the title the item shows and its colour.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PaletteItem {
+    /// The item.
+    pub id: ItemId,
+    /// The title the row shows (the item's title, or its first line when it has none).
+    pub title: String,
+    /// The colour.
+    pub colour: snipdeck_colour::Rgba8,
+}
+
 /// One row of the item list.
 #[allow(
     clippy::struct_excessive_bools,
@@ -44,6 +55,9 @@ pub struct Row {
     pub title: String,
     /// The text preview; empty for sensitive items.
     pub preview: String,
+    /// In a palette list, for a colour item: its RGB and HSL in words, shown under the title in
+    /// place of the hex (the title and the swatch already say it). The preview stays the hex.
+    pub subtitle: Option<String>,
     /// In mixed views (search): the list the item lives in.
     pub list: Option<ListLabel>,
     /// In a search: the first match of the query in the title, as the text before it and the match.
@@ -809,11 +823,11 @@ impl PanelModel {
         self.list_items().iter().map(|i| i.id).collect()
     }
 
-    /// The colours of the shown list's items as red, green, blue, alpha, in its sort order, when
-    /// the list is a palette (none otherwise). Built from the list's items, not its rows, so a
+    /// The colour items of the shown list as `(id, title, colour)`, in its sort order, when the
+    /// list is a palette (none otherwise). Built from the list's items, not its rows, so a
     /// collapsed group and a search leave it whole. Sensitive and non-colour items add none.
     #[must_use]
-    pub fn palette_colours(&self) -> Vec<[u8; 4]> {
+    pub fn palette_items(&self) -> Vec<PaletteItem> {
         if !self
             .list()
             .is_some_and(|l| l.view == snipdeck_core::ListView::Palette)
@@ -823,9 +837,37 @@ impl PanelModel {
         self.list_items()
             .into_iter()
             .filter(|i| !i.sensitive && matches!(i.kind, ItemKind::Text | ItemKind::Code))
-            .filter_map(|i| snipdeck_colour::literal(&i.preview))
-            .map(|c| [c.r, c.g, c.b, c.a])
+            .filter_map(|i| {
+                let colour = snipdeck_colour::literal(&i.preview)?;
+                Some(PaletteItem {
+                    id: i.id,
+                    title: card_texts(&i).0,
+                    colour,
+                })
+            })
             .collect()
+    }
+
+    /// The colours of [`palette_items`](Self::palette_items) as red, green, blue, alpha.
+    #[must_use]
+    pub fn palette_colours(&self) -> Vec<[u8; 4]> {
+        self.palette_items()
+            .into_iter()
+            .map(|p| [p.colour.r, p.colour.g, p.colour.b, p.colour.a])
+            .collect()
+    }
+
+    /// The words under a colour item's title in a palette list (none elsewhere).
+    fn palette_subtitle(&self, item: &Item) -> Option<String> {
+        if item.sensitive
+            || !matches!(item.kind, ItemKind::Text | ItemKind::Code)
+            || !self
+                .list()
+                .is_some_and(|l| l.view == snipdeck_core::ListView::Palette)
+        {
+            return None;
+        }
+        snipdeck_colour::literal(&item.preview).map(snipdeck_colour::words)
     }
 
     fn row(&self, item: &Item, position: usize, mixed: bool, hit_tag: Option<&str>) -> Row {
@@ -844,6 +886,7 @@ impl PanelModel {
             kind: item.kind,
             sensitive: item.sensitive,
             title,
+            subtitle: self.palette_subtitle(item),
             preview,
             title_mark: marks.title,
             preview_mark: marks.preview,

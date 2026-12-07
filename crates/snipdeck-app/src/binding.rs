@@ -610,6 +610,28 @@ where
         }
     }
 
+    /// "Export …" of a palette: the Save dialog runs here, between two short borrows of the
+    /// controller, as for an icon ("Save as" of a symbol).
+    fn save_palette(self: &Rc<Self>, file: snipdeck_colour::PaletteFile) {
+        let prepared = self.act(|ctl| ctl.prepare_palette_save(file));
+        let Ok(prepared) = prepared else {
+            return;
+        };
+        let owner = self
+            .window
+            .upgrade()
+            .and_then(|w| crate::native_window::handle_of(w.window()));
+        let prepared = Rc::new(prepared);
+        let prepared_for_finish = Rc::clone(&prepared);
+        let this = Rc::clone(self);
+        let back = crate::ui_thread::back_on_ui(
+            move |answer: snipdeck_platform::file_dialog::Answer| {
+                this.act(|ctl| ctl.finish_icon_save(&prepared_for_finish, answer));
+            },
+        );
+        prepared.ask(owner, Box::new(back));
+    }
+
     /// Runs `f` and applies the effects it returns.
     fn act_effects(self: &Rc<Self>, f: impl FnOnce(&mut Controller<S, C, K, T>) -> Vec<Effect>) {
         let effects = self.act(f);
@@ -654,6 +676,7 @@ where
                     repaint_whole(&window);
                 }
                 Effect::HideColours => window.invoke_close_colours(),
+                Effect::SavePalette(file) => self.save_palette(*file),
                 Effect::HidePanel => {
                     // A list open over the Panel goes with it.
                     self.dropdown.dismiss();
@@ -1147,6 +1170,9 @@ where
             .open_item_menu(index(i), false));
         wire!(on_pinned_context_menu_requested, |ctl, i, _x, _y| ctl
             .open_item_menu(index(i), true));
+        wire_effects!(on_palette_used, |ctl, i, copy| ctl
+            .use_palette_swatch(index(i), copy));
+        wire!(on_palette_menu_requested, |ctl| ctl.open_palette_menu());
         {
             let core = Rc::clone(&core);
             window.on_item_menu_activated(move |i| {
@@ -2289,6 +2315,12 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                     crate::controller::ChooseLabel::Transform(t) => {
                         wording::transform_name(window, *t).into()
                     }
+                    crate::controller::ChooseLabel::PaletteCopy(c) => {
+                        wording::palette_choice(window, wording::PaletteChoice::Copy(*c)).into()
+                    }
+                    crate::controller::ChooseLabel::PaletteFile(f) => {
+                        wording::palette_choice(window, wording::PaletteChoice::Export(*f)).into()
+                    }
                 },
                 checked: e.checked,
                 shortcut: match e.label {
@@ -2321,6 +2353,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                         | ItemMenuEntry::Colour
                         | ItemMenuEntry::Tags
                         | ItemMenuEntry::PasteAs
+                        | ItemMenuEntry::Palette
                 ),
                 destructive: matches!(entry, ItemMenuEntry::Trash | ItemMenuEntry::DeleteGroup),
                 ..Default::default()
@@ -2562,11 +2595,17 @@ pub(crate) fn swatch_fields(preview: &str, sensitive: bool) -> (slint::Color, bo
 }
 
 /// The palette strip's swatches for the colours the Panel view holds (red, green, blue, alpha).
-pub(crate) fn palette_swatches(colours: &[[u8; 4]]) -> Vec<ui::PaletteSwatch> {
-    colours
+pub(crate) fn palette_swatches(
+    swatches: &[crate::controller::PaletteSwatchView],
+) -> Vec<ui::PaletteSwatch> {
+    swatches
         .iter()
-        .map(|&[r, g, b, a]| ui::PaletteSwatch {
-            color: slint::Color::from_argb_u8(a, r, g, b),
+        .map(|s| {
+            let [r, g, b, a] = s.colour;
+            ui::PaletteSwatch {
+                color: slint::Color::from_argb_u8(a, r, g, b),
+                tip: s.tip.as_str().into(),
+            }
         })
         .collect()
 }
@@ -2675,6 +2714,8 @@ pub fn panel_row(row: &Row, dark: bool, label_name: &dyn Fn(ItemLabel) -> String
             SharedString::new()
         } else if let Some((before, found, after)) = marked {
             format!("{before}{found}{after}").into()
+        } else if let Some(words) = &row.subtitle {
+            words.as_str().into()
         } else {
             row.preview.as_str().into()
         },
@@ -2795,6 +2836,7 @@ fn choose_menu_parent(choose: &crate::controller::ChooseMenu) -> Option<ItemMenu
         ChooseLabel::Colour(_) => Some(ItemMenuEntry::Colour),
         ChooseLabel::Transform(_) | ChooseLabel::ColourFormat(..) => Some(ItemMenuEntry::PasteAs),
         ChooseLabel::Tag(_) | ChooseLabel::NewTag => Some(ItemMenuEntry::Tags),
+        ChooseLabel::PaletteCopy(_) | ChooseLabel::PaletteFile(_) => Some(ItemMenuEntry::Palette),
     }
 }
 
@@ -2994,8 +3036,13 @@ mod tests {
     #[test]
     fn palette_swatches_are_the_colours_in_order_and_none_for_none() {
         assert_eq!(palette_swatches(&[]).len(), 0);
-        let s = palette_swatches(&[[255, 0, 0, 255], [1, 2, 3, 128]]);
+        let view = |colour: [u8; 4], tip: &str| crate::controller::PaletteSwatchView {
+            colour,
+            tip: tip.to_owned(),
+        };
+        let s = palette_swatches(&[view([255, 0, 0, 255], "red  #ff0000"), view([1, 2, 3, 128], "x")]);
         assert_eq!(s.len(), 2);
+        assert_eq!(s[0].tip, "red  #ff0000");
         assert_eq!(s[0].color, slint::Color::from_argb_u8(255, 255, 0, 0));
         assert_eq!(s[1].color, slint::Color::from_argb_u8(128, 1, 2, 3));
     }

@@ -553,6 +553,11 @@ export component PanelWindow inherits Window {
     callback pinned-used(int);
     callback pinned-copied(int);
     callback pinned-context-menu-requested(int, length, length);
+    // A swatch of a palette's strip was clicked: item `index` of the palette (as its colours are listed) is used, or copied
+    // when Shift was held.
+    callback palette-used(int, bool);
+    // A right click on the palette strip: the host opens the palette menu at `item-menu-x`, `item-menu-y`.
+    callback palette-menu-requested();
     callback board-menu-requested();
     callback board-menu-activated(int);
     callback board-menu-dismissed();
@@ -2422,6 +2427,14 @@ export component PanelWindow inherits Window {
                 if root.palette.length > 0 && !root.searching && !root.list-hidden: PaletteStrip {
                     swatches: root.palette;
                     more-label: self.shown < root.palette.length ? @tr("+{} more", root.palette.length - self.shown) : "";
+                    use(i, copy) => { root.palette-used(i, copy); }
+                    // Under the strip's left end, as the pinned strip's menu.
+                    menu-requested => {
+                        root.item-menu-x = self.absolute-position.x + Space.s2;
+                        root.item-menu-y = self.absolute-position.y + self.height;
+                        root.palette-menu-requested();
+                    }
+                    tip(text, left, top, w, h, on) => { root.tip-set(text, left, top, w, h, on); }
                 }
 
                 // ---- The deck ---------------------------------------------------------------------------

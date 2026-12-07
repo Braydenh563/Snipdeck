@@ -846,6 +846,24 @@ msgstr "Copier une couleur choisie à l'écran"
 msgid "Copy all"
 msgstr "Tout copier"
 
+msgid "Copy all as CSS variables"
+msgstr "Tout copier en variables CSS"
+
+msgid "Copy all as HEX"
+msgstr "Tout copier en HEX"
+
+msgid "Copy all as JSON"
+msgstr "Tout copier en JSON"
+
+msgid "Copy all as SCSS"
+msgstr "Tout copier en SCSS"
+
+msgid "Copy all as Tailwind"
+msgstr "Tout copier en Tailwind"
+
+msgid "Copy all comma-separated"
+msgstr "Tout copier séparé par des virgules"
+
 msgid "Copy as"
 msgstr "Copier en tant que"
 
@@ -1442,8 +1460,17 @@ msgstr "Développer la barre latérale (Ctrl+B)"
 msgid "Expand triggers as I type"
 msgstr "Développer les déclencheurs à la frappe"
 
+msgid "Export as GIMP palette (.gpl)…"
+msgstr "Exporter en palette GIMP (.gpl)…"
+
+msgid "Export as PNG picture…"
+msgstr "Exporter en image PNG…"
+
 msgid "Export as text"
 msgstr "Exporter en texte"
+
+msgid "Export as text file (.txt)…"
+msgstr "Exporter en fichier texte (.txt)…"
 
 msgid "Export library"
 msgstr "Exporter la bibliothèque"
@@ -2867,6 +2894,9 @@ msgstr "PNG, {} × {}, {}"
 
 msgid "PageUp or PageDown"
 msgstr "Page précédente ou Page suivante"
+
+msgid "Palette"
+msgstr "Palette"
 
 msgid "Panel"
 msgstr "Panneau"

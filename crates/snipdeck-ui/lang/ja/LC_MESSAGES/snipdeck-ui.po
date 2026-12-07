@@ -842,6 +842,24 @@ msgstr "画面から選んだ色をコピー"
 msgid "Copy all"
 msgstr "すべてコピー"
 
+msgid "Copy all as CSS variables"
+msgstr "すべて CSS 変数としてコピー"
+
+msgid "Copy all as HEX"
+msgstr "すべて HEX でコピー"
+
+msgid "Copy all as JSON"
+msgstr "すべて JSON でコピー"
+
+msgid "Copy all as SCSS"
+msgstr "すべて SCSS でコピー"
+
+msgid "Copy all as Tailwind"
+msgstr "すべて Tailwind でコピー"
+
+msgid "Copy all comma-separated"
+msgstr "すべてカンマ区切りでコピー"
+
 msgid "Copy as"
 msgstr "コピー形式"
 
@@ -1437,8 +1455,17 @@ msgstr "サイドバーを展開 (Ctrl+B)"
 msgid "Expand triggers as I type"
 msgstr "入力中にトリガーを展開する"
 
+msgid "Export as GIMP palette (.gpl)…"
+msgstr "GIMP パレット (.gpl) として書き出す…"
+
+msgid "Export as PNG picture…"
+msgstr "PNG 画像として書き出す…"
+
 msgid "Export as text"
 msgstr "テキストとしてエクスポート"
+
+msgid "Export as text file (.txt)…"
+msgstr "テキストファイル (.txt) として書き出す…"
 
 msgid "Export library"
 msgstr "ライブラリをエクスポート"
@@ -2851,6 +2878,9 @@ msgstr "PNG、{} × {}、{}"
 
 msgid "PageUp or PageDown"
 msgstr "Page UpまたはPage Down"
+
+msgid "Palette"
+msgstr "パレット"
 
 msgid "Panel"
 msgstr "パネル"

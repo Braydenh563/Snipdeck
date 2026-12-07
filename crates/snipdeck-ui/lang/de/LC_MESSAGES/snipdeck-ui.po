@@ -846,6 +846,24 @@ msgstr "Eine vom Bildschirm gewählte Farbe kopieren"
 msgid "Copy all"
 msgstr "Alle kopieren"
 
+msgid "Copy all as CSS variables"
+msgstr "Alle als CSS-Variablen kopieren"
+
+msgid "Copy all as HEX"
+msgstr "Alle als HEX kopieren"
+
+msgid "Copy all as JSON"
+msgstr "Alle als JSON kopieren"
+
+msgid "Copy all as SCSS"
+msgstr "Alle als SCSS kopieren"
+
+msgid "Copy all as Tailwind"
+msgstr "Alle als Tailwind kopieren"
+
+msgid "Copy all comma-separated"
+msgstr "Alle kommagetrennt kopieren"
+
 msgid "Copy as"
 msgstr "Kopieren als"
 
@@ -1442,8 +1460,17 @@ msgstr "Seitenleiste ausklappen (Ctrl+B)"
 msgid "Expand triggers as I type"
 msgstr "Kürzel beim Tippen erweitern"
 
+msgid "Export as GIMP palette (.gpl)…"
+msgstr "Als GIMP-Palette (.gpl) exportieren…"
+
+msgid "Export as PNG picture…"
+msgstr "Als PNG-Bild exportieren…"
+
 msgid "Export as text"
 msgstr "Als Text exportieren"
+
+msgid "Export as text file (.txt)…"
+msgstr "Als Textdatei (.txt) exportieren…"
 
 msgid "Export library"
 msgstr "Bibliothek exportieren"
@@ -2867,6 +2894,9 @@ msgstr "PNG, {} × {}, {}"
 
 msgid "PageUp or PageDown"
 msgstr "Bild auf oder Bild ab"
+
+msgid "Palette"
+msgstr "Palette"
 
 msgid "Panel"
 msgstr "Panel"

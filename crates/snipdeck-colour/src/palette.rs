@@ -129,6 +129,61 @@ fn escape(name: &str) -> String {
         .replace('\'', "\\'")
 }
 
+/// A file the palette can be exported as.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PaletteFile {
+    /// A picture of the colours (`.png`).
+    Png,
+    /// A GIMP/Inkscape/Krita palette (`.gpl`).
+    Gpl,
+    /// A plain text list (`.txt`).
+    Txt,
+}
+
+impl PaletteFile {
+    /// Every kind, in menu order.
+    pub const ALL: [Self; 3] = [Self::Png, Self::Gpl, Self::Txt];
+
+    /// The file name's extension without the dot.
+    #[must_use]
+    pub const fn extension(self) -> &'static str {
+        match self {
+            Self::Png => "png",
+            Self::Gpl => "gpl",
+            Self::Txt => "txt",
+        }
+    }
+}
+
+/// The bytes of `file` for the palette called `name`; `None` when there is nothing to write (no
+/// colours, or the PNG encoder failed).
+#[must_use]
+pub fn palette_file(file: PaletteFile, name: &str, colours: &[PaletteColour]) -> Option<Vec<u8>> {
+    if colours.is_empty() {
+        return None;
+    }
+    match file {
+        PaletteFile::Png => palette_png(colours),
+        PaletteFile::Gpl => Some(palette_gpl(name, colours).into_bytes()),
+        PaletteFile::Txt => Some(palette_txt(colours).into_bytes()),
+    }
+}
+
+/// What hovering a swatch says: the item's title and the colour's hex (the title alone when it
+/// already holds the hex, as the default title `#3a7bd5 ≈ steelblue` does).
+#[must_use]
+pub fn swatch_tip(title: &str, c: Rgba8) -> String {
+    let hex = c.to_hex();
+    let title = title.trim();
+    if title.is_empty() {
+        hex
+    } else if title.to_lowercase().contains(&hex) {
+        title.to_owned()
+    } else {
+        format!("{title}  {hex}")
+    }
+}
+
 /// A GIMP/Inkscape/Krita palette file (`.gpl`): the name, then `R G B title` per colour. The
 /// format has no alpha, so a translucent colour is written as its colour with the alpha dropped.
 /// A line break in a title becomes a space; a name or title may be empty.
@@ -247,6 +302,29 @@ mod tests {
             pc("", "#00ff00"),
             pc("Brand blue", "#11223380"),
         ]
+    }
+
+    #[test]
+    fn files_have_bytes_only_for_a_palette_with_colours() {
+        assert!(palette_file(PaletteFile::Gpl, "x", &[]).is_none());
+        assert!(palette_file(PaletteFile::Png, "x", &[]).is_none());
+        let s = sample();
+        let gpl = palette_file(PaletteFile::Gpl, "x", &s).unwrap();
+        assert!(gpl.starts_with(b"GIMP Palette\nName: x\n"));
+        assert!(palette_file(PaletteFile::Txt, "x", &s).unwrap().starts_with(b"#3a7bd5  "));
+        assert!(palette_file(PaletteFile::Png, "x", &s).unwrap().starts_with(b"\x89PNG"));
+        assert_eq!(
+            PaletteFile::ALL.map(PaletteFile::extension),
+            ["png", "gpl", "txt"]
+        );
+    }
+
+    #[test]
+    fn a_swatch_tip_names_the_colour_once() {
+        let c = Rgba8::rgb(58, 123, 213);
+        assert_eq!(swatch_tip("Brand blue", c), "Brand blue  #3a7bd5");
+        assert_eq!(swatch_tip("#3A7BD5 ≈ steelblue", c), "#3A7BD5 ≈ steelblue");
+        assert_eq!(swatch_tip("  ", c), "#3a7bd5");
     }
 
     #[test]

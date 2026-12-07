@@ -47,6 +47,9 @@ pub enum Effect {
     ShowColours,
     /// The Colours tab steps aside so the list under it shows.
     HideColours,
+    /// "Export" in the palette menu: the host asks where to save this file of the shown palette
+    /// (with no borrow of the controller held), then calls `finish_icon_save`.
+    SavePalette(snipdeck_colour::PaletteFile),
     /// The eyedropper starts: the Main window, when it is on screen, steps aside too (it would
     /// be in the screenshot) and is remembered.
     HideMainForEyedropper,
@@ -378,8 +381,8 @@ pub struct View {
     pub choose_menu: Option<ChooseMenu>,
     /// How many rows the multi-selection holds (the bulk bar shows from one).
     pub marked_count: usize,
-    /// The shown list's colours as red, green, blue, alpha when it is a palette (the swatch strip).
-    pub palette: Vec<[u8; 4]>,
+    /// The shown list's colours when it is a palette (the swatch strip), in the list's order.
+    pub palette: Vec<PaletteSwatchView>,
     /// After a delete in Delete mode: the shown row whose delete button takes the keyboard focus
     /// (`None`: the list), and a count that goes up with each delete.
     pub focus_row: Option<usize>,
@@ -432,6 +435,15 @@ pub struct View {
     pub recent_days: u32,
 }
 
+/// One square of a palette's swatch strip.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PaletteSwatchView {
+    /// The colour as red, green, blue, alpha.
+    pub colour: [u8; 4],
+    /// What resting on the square says: the item's title and the colour's hex.
+    pub tip: String,
+}
+
 /// What a row of the Move or Colour choice says, before wording.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChooseLabel {
@@ -457,6 +469,10 @@ pub enum ChooseLabel {
     Tag(String),
     /// The Tags choice's last row: "New tag…".
     NewTag,
+    /// The palette menu's "Copy all as …" rows.
+    PaletteCopy(snipdeck_colour::PaletteCopy),
+    /// The palette menu's "Export …" rows.
+    PaletteFile(snipdeck_colour::PaletteFile),
 }
 
 /// One row of the Move or Colour choice.

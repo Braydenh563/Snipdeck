@@ -409,7 +409,7 @@ where
             return Err(SaveOutcome::Failed);
         };
         Ok(IconSave {
-            id: id.clone(),
+            id: Some(id.clone()),
             name: name.clone(),
             kind,
             bytes,
@@ -446,7 +446,9 @@ where
             kind: ToastKind::Success,
             message: ToastMessage::IconSaved { name: file },
         });
-        self.remember_symbol(&save.id);
+        if let Some(id) = &save.id {
+            self.remember_symbol(id);
+        }
         SaveOutcome::Saved(path)
     }
 
@@ -488,10 +490,11 @@ where
     }
 }
 
-/// An icon the user is saving: rendered, with the dialog that will ask where. Holds no borrow
+/// A file the user is saving (an icon, or a palette): rendered, with the dialog that will ask where. Holds no borrow
 /// of the controller.
 pub struct IconSave {
-    id: SymbolId,
+    /// The icon to remember once saved; none for a palette file.
+    id: Option<SymbolId>,
     name: String,
     kind: SaveKind,
     bytes: Vec<u8>,
@@ -499,6 +502,22 @@ pub struct IconSave {
 }
 
 impl IconSave {
+    /// A palette file to save as `name` (its extension is the dialog's), already rendered.
+    pub(super) fn for_file(
+        kind: SaveKind,
+        name: &str,
+        bytes: Vec<u8>,
+        picker: Rc<dyn FilePicker>,
+    ) -> Self {
+        Self {
+            id: None,
+            name: name.to_owned(),
+            kind,
+            bytes,
+            picker,
+        }
+    }
+
     /// Shows the Save dialog (the icon's name filled in) without blocking and gives the answer
     /// to `done`, from the dialog's thread (the caller hops back to the UI thread). `owner` is the
     /// native window handle the dialog belongs to. Call it with no borrow of the controller held.
