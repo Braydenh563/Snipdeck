@@ -1,3 +1,4 @@
 # Large outputs stay local; commit only the script and storyboard.
 *.mp4
 *.gif
+snipdeck-promo-poster.png
