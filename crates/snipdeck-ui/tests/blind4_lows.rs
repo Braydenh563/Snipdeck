@@ -128,6 +128,57 @@ fn l11_a_jump_is_not_scrolled_back_to_the_field() {
     );
 }
 
+/// Carry-lows: every row of "Jump to a section" lands the keyboard on a real control of that section: not in the
+/// field, not on a Reset button, not on nothing (`layout::land_on_first_control` walks on from a mark, so a section
+/// whose first row had no control would land in the next one).
+#[test]
+fn every_settings_section_jump_lands_on_a_control() {
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+    use snipdeck_ui::{SettingsPage, testing::Harness};
+    let open_list = |h: &Harness<SettingsPage>| {
+        let w = h.component.window();
+        press(w, &key(Key::Tab));
+        h.settle();
+        assert_eq!(focus_label(w), "Jump to a section");
+        press(w, &key(Key::Return));
+        h.settle();
+    };
+    // The options of the "Jump to a section" select in settings.slint, in order.
+    let sections = [
+        "Shortcuts",
+        "Appearance",
+        "Panel layout",
+        "Opening the Panel",
+        "Privacy",
+        "Programs",
+        "Typing",
+        "Backups and your data",
+        "Support",
+    ];
+    for name in sections {
+        let h = Harness::new(SettingsPage::new, 640, 420);
+        fixture::settings(&h.component);
+        h.settle();
+        open_list(&h);
+        let row = ElementHandle::find_by_accessible_label(&h.component, name)
+            .find(|e| e.accessible_role() == Some(AccessibleRole::ListItem))
+            .unwrap_or_else(|| panic!("no {name:?} row"));
+        row.invoke_accessible_default_action();
+        h.settle();
+        h.settle();
+        let landed = focus_label(h.component.window());
+        assert!(
+            !landed.is_empty()
+                && landed != "Jump to a section"
+                && landed != "Search settings"
+                && landed != name
+                && !landed.starts_with("Help: ")
+                && !landed.starts_with("Reset"),
+            "{name}: the jump landed on {landed:?}"
+        );
+    }
+}
+
 /// L10 helpers: the Panel with 20 numbered rows, `sel` selected, in the given layout.
 fn l10_panel(
     layout: snipdeck_ui::PanelLayout,
