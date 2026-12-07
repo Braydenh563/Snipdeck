@@ -312,6 +312,11 @@ export component TextField inherits VerticalLayout {
                             }
                         }
                         flick := Flickable {
+                            // Pinned: a child without x and y is centred in its parent, and a multi-line field's
+                            // Flickable is narrower than the viewport (the scrollbar gutter), so it sat half the
+                            // gutter right of the placeholder and the caret looked to be inside the ghost text.
+                            x: 0px;
+                            y: 0px;
                             // A multi-line field's text ends left of the scrollbar's hovered well (its bar is the parent's width).
                             width: parent.width - (root.single-line ? 0px : Space.scroll-gutter - Space.s1);
                             height: parent.height;
@@ -416,13 +421,18 @@ export component TextField inherits VerticalLayout {
                         wrap: no-wrap;
                     }
 
-                    Text {
+                    // Starts where the input draws its first glyph (the viewport's left edge, as the Flickable does) and
+                    // uses the input's font, so the caret and the typed text begin exactly where the ghost text did.
+                    placeholder-text := Text {
+                        x: 0px;
+                        y: 0px;
                         width: parent.width;
                         height: parent.height;
                         text: (input.text == "" && input.preedit-text == "") ? root.placeholder : "";
                         color: Theme.text-secondary;
-                        font-family: Fonts.sans;
+                        font-family: root.monospace ? Fonts.mono : Fonts.sans;
                         font-size: Type.base;
+                        font-weight: Type.regular;
                         vertical-alignment: root.single-line ? TextVerticalAlignment.center : TextVerticalAlignment.top;
                         overflow: elide;
                         // The input already exposes the placeholder.
