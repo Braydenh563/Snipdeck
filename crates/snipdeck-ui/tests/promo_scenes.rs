@@ -11,6 +11,7 @@
     reason = "test code: a failure is a failed test"
 )]
 
+use slint::platform::WindowEvent;
 use slint::{ComponentHandle, LogicalSize};
 use snipdeck_ui::{
     MainRow, MainWindow, PanelRow, PanelWindow, TemplateFillWindow, UnlockWindow,
@@ -128,7 +129,6 @@ fn promo_search_panel() {
     if !collecting() {
         return;
     }
-    use slint::platform::WindowEvent;
     let h = Harness::new(PanelWindow::new, 320, 560);
     h.component.set_dark(false);
     panel_fx::populate(&h.component);
@@ -225,8 +225,10 @@ fn promo_unlock() {
     }
     let h = Harness::new(UnlockWindow::new, 440, 400);
     h.component.set_dark(false);
-    let mut n = 0;
-    for (typed, hello) in [("", true), ("hunter2", true), ("hunter2-correct", false)] {
+    for (n, (typed, hello)) in [("", true), ("hunter2", true), ("hunter2-correct", false)]
+        .into_iter()
+        .enumerate()
+    {
         h.component.set_password(typed.into());
         h.component.set_hello_available(hello);
         h.component.window().request_redraw();
@@ -243,7 +245,6 @@ fn promo_unlock() {
             .set_size(LogicalSize::new(width, height));
         h.component.window().request_redraw();
         emit("unlock", n, &h.render_settled());
-        n += 1;
     }
 }
 
