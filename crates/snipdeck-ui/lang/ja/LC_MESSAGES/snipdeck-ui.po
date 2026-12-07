@@ -1325,9 +1325,6 @@ msgstr "編集…"
 msgid "Emoji"
 msgstr "絵文字"
 
-msgid "Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
-msgstr "絵文字の画像：Microsoft Fluent Emoji (MIT)。アイコン：Phosphor (MIT)。絵文字の名前とキーワード：Unicode CLDR (Unicode-3.0)。"
-
 msgid "Emoji, kaomoji and icons live in the Panel’s Symbols tab."
 msgstr "絵文字、顔文字、アイコンはパネルの「記号」タブにあります。"
 
@@ -4022,9 +4019,6 @@ msgstr "記号"
 msgid "Symbols at your fingertips"
 msgstr "記号がすぐ手元に"
 
-msgid "Symbols data"
-msgstr "記号のデータ"
-
 msgid "Tab"
 msgstr "Tab"
 
@@ -4228,8 +4222,9 @@ msgstr "整合性チェックを実行できませんでした：{}"
 msgid "The integrity check found no problems."
 msgstr "整合性チェックで問題は見つかりませんでした。"
 
-msgid "The integrity check found {} problem(s); the first: {}"
-msgstr "整合性チェックで {} 件の問題が見つかりました。最初の問題：{}"
+msgid "The integrity check found {} problem: {}"
+msgid_plural "The integrity check found {} problems; the first: {}"
+msgstr[0] "整合性チェックで {} 件の問題が見つかりました。最初の問題：{}"
 
 msgid "The items cannot be read: {}"
 msgstr "スニペットを読み取れません：{}"
@@ -4252,8 +4247,8 @@ msgstr "前回の貼り付けがまだ終わっていません。少し待って
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "ライブラリのロックを解除または変更できませんでした。何も変更されていません。"
 
-msgid "The licences of the libraries Snipdeck is built from."
-msgstr "Snipdeck のビルドに使われているライブラリのライセンスです。"
+msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
+msgstr "Snipdeck のビルドに使われているライブラリのライセンスです。絵文字の画像：Microsoft Fluent Emoji (MIT)。アイコン：Phosphor (MIT)。絵文字の名前とキーワード：Unicode CLDR (Unicode-3.0)。"
 
 msgid "The list holds at most {} programs."
 msgstr "リストには最大 {} 個のプログラムを登録できます。"
@@ -4713,6 +4708,12 @@ msgstr "{} を使って AA を満たす"
 
 msgid "Used"
 msgstr "使用回数"
+
+msgid "Used only when the Panel opens from its tab. Set Open a docked Panel by to Hover, Click or both."
+msgstr "パネルをタブから開くときだけ使われます。「固定したパネルを開く操作」を「ポイント」、「クリック」、またはその両方にします。"
+
+msgid "Used only when the tab opens on hover. Set Open a docked Panel by to Hover or Hover and click."
+msgstr "タブをポイントで開くときだけ使われます。「固定したパネルを開く操作」を「ポイント」または「ポイントとクリック」にします。"
 
 msgid "User guide"
 msgstr "ユーザーガイド"
@@ -5629,6 +5630,10 @@ msgid "{} sensitive item is encrypted with a key this library does not have and 
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "このライブラリにないキーで暗号化された機密スニペット {} 件は、スキップされました。"
 
+msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
+msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
+msgstr[0] "機密スニペット {} 件が平文で保存されています（暗号化キーがまだありません）：マスクされ読み取れますが、暗号化はされていません。"
+
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "このファイルの作成時に、機密スニペット {} 件は除外されました。"
@@ -5637,11 +5642,9 @@ msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "機密スニペット {} 件がバックアップに含まれていませんでした。"
 
-msgid "{} sensitive item(s) are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
-msgstr "機密スニペット {} 件が平文で保存されています（暗号化キーがまだありません）：マスクされ読み取れますが、暗号化はされていません。"
-
-msgid "{} sensitive item(s), the key is present."
-msgstr "機密スニペット {} 件、キーがあります。"
+msgid "{} sensitive item, the key is present."
+msgid_plural "{} sensitive items, the key is present."
+msgstr[0] "機密スニペット {} 件、キーがあります。"
 
 msgid "{} takes a whole number from 1 to {}; 1 is the clipboard now"
 msgstr "{} には 1 から {} までの整数を指定します。1 は現在のクリップボードです"

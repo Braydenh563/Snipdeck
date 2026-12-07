@@ -1329,9 +1329,6 @@ msgstr "Editar…"
 msgid "Emoji"
 msgstr "Emoji"
 
-msgid "Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
-msgstr "Arte dos emoji: Microsoft Fluent Emoji (MIT). Ícones: Phosphor (MIT). Nomes e palavras-chave dos emoji: Unicode CLDR (Unicode-3.0)."
-
 msgid "Emoji, kaomoji and icons live in the Panel’s Symbols tab."
 msgstr "Emojis, kaomojis e ícones ficam na aba Símbolos do painel."
 
@@ -4038,9 +4035,6 @@ msgstr "Símbolos"
 msgid "Symbols at your fingertips"
 msgstr "Símbolos na ponta dos dedos"
 
-msgid "Symbols data"
-msgstr "Dados dos símbolos"
-
 msgid "Tab"
 msgstr "Tab"
 
@@ -4246,8 +4240,10 @@ msgstr "A verificação de integridade não pôde ser executada: {}"
 msgid "The integrity check found no problems."
 msgstr "A verificação de integridade não encontrou problemas."
 
-msgid "The integrity check found {} problem(s); the first: {}"
-msgstr "A verificação de integridade encontrou {} problema(s); o primeiro: {}"
+msgid "The integrity check found {} problem: {}"
+msgid_plural "The integrity check found {} problems; the first: {}"
+msgstr[0] "A verificação de integridade encontrou {} problema: {}"
+msgstr[1] "A verificação de integridade encontrou {} problemas; o primeiro: {}"
 
 msgid "The items cannot be read: {}"
 msgstr "Não foi possível ler os trechos: {}"
@@ -4270,8 +4266,8 @@ msgstr "A última colagem ainda não terminou. Tente de novo em um instante."
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "A biblioteca não pôde ser desbloqueada nem alterada. Nada foi alterado."
 
-msgid "The licences of the libraries Snipdeck is built from."
-msgstr "As licenças das bibliotecas com as quais o Snipdeck é feito."
+msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
+msgstr "As licenças das bibliotecas com as quais o Snipdeck é feito. Arte dos emoji: Microsoft Fluent Emoji (MIT). Ícones: Phosphor (MIT). Nomes e palavras-chave dos emoji: Unicode CLDR (Unicode-3.0)."
 
 msgid "The list holds at most {} programs."
 msgstr "A lista comporta no máximo {} programas."
@@ -4734,6 +4730,12 @@ msgstr "Usar {} para atender ao AA"
 
 msgid "Used"
 msgstr "Usado"
+
+msgid "Used only when the Panel opens from its tab. Set Open a docked Panel by to Hover, Click or both."
+msgstr "Usado só quando o Painel abre pela aba. Defina Abrir um painel acoplado por como Passar o mouse, Clique ou ambos."
+
+msgid "Used only when the tab opens on hover. Set Open a docked Panel by to Hover or Hover and click."
+msgstr "Usado só quando a aba abre ao passar o mouse. Defina Abrir um painel acoplado por como Passar o mouse ou Passar o mouse e clicar."
 
 msgid "User guide"
 msgstr "Guia do usuário"
@@ -5677,6 +5679,11 @@ msgid_plural "{} sensitive items are encrypted with a key this library does not 
 msgstr[0] "{} trecho sensível está criptografado com uma chave que esta biblioteca não tem e foi ignorado."
 msgstr[1] "{} trechos sensíveis estão criptografados com uma chave que esta biblioteca não tem e foram ignorados."
 
+msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
+msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
+msgstr[0] "{} trecho sensível está guardado como texto simples (ainda sem chave de criptografia): mascarado e legível, mas não criptografado."
+msgstr[1] "{} trechos sensíveis estão guardados como texto simples (ainda sem chave de criptografia): mascarados e legíveis, mas não criptografados."
+
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "{} trecho sensível foi deixado de fora quando este arquivo foi criado."
@@ -5687,11 +5694,10 @@ msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "{} trecho sensível não estava no backup."
 msgstr[1] "{} trechos sensíveis não estavam no backup."
 
-msgid "{} sensitive item(s) are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
-msgstr "{} trecho(s) sensível(is) estão guardados como texto simples (ainda sem chave de criptografia): mascarados e legíveis, mas não criptografados."
-
-msgid "{} sensitive item(s), the key is present."
-msgstr "{} trecho(s) sensível(is), a chave está presente."
+msgid "{} sensitive item, the key is present."
+msgid_plural "{} sensitive items, the key is present."
+msgstr[0] "{} trecho sensível, a chave está presente."
+msgstr[1] "{} trechos sensíveis, a chave está presente."
 
 msgid "{} takes a whole number from 1 to {}; 1 is the clipboard now"
 msgstr "{} aceita um número inteiro de 1 a {}; 1 é a área de transferência atual"

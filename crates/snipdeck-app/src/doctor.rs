@@ -321,9 +321,12 @@ impl std::fmt::Display for Detail {
             Self::Writable => f.write_str("Writable, with room to spare."),
             Self::IntegrityFailed(e) => write!(f, "The integrity check could not run: {e}"),
             Self::IntegrityOk => f.write_str("The integrity check found no problems."),
+            Self::IntegrityProblems(1, first) => {
+                write!(f, "The integrity check found 1 problem: {first}")
+            }
             Self::IntegrityProblems(n, first) => write!(
                 f,
-                "The integrity check found {n} problem(s); the first: {first}"
+                "The integrity check found {n} problems; the first: {first}"
             ),
             Self::BackupsUnreadable(e) => write!(f, "The backups cannot be read: {e}"),
             Self::NoBackup => f.write_str("No backup has been made yet."),
@@ -334,10 +337,15 @@ impl std::fmt::Display for Detail {
             Self::BackupFresh(date, kept) => write!(f, "Newest backup {date}, {kept} kept."),
             Self::ItemsUnreadable(e) => write!(f, "The items cannot be read: {e}"),
             Self::NoSensitive => f.write_str("No item is marked sensitive."),
-            Self::KeyPresent(n) => write!(f, "{n} sensitive item(s), the key is present."),
+            Self::KeyPresent(1) => f.write_str("1 sensitive item, the key is present."),
+            Self::KeyPresent(n) => write!(f, "{n} sensitive items, the key is present."),
+            Self::PlainSensitive(1) => f.write_str(
+                "1 sensitive item is stored as plain text (no encryption key yet): \
+                 masked and readable, but not encrypted.",
+            ),
             Self::PlainSensitive(n) => write!(
                 f,
-                "{n} sensitive item(s) are stored as plain text (no encryption key yet): \
+                "{n} sensitive items are stored as plain text (no encryption key yet): \
                  masked and readable, but not encrypted."
             ),
             Self::KeyUnchecked(e) => write!(f, "The key cannot be checked: {e}"),
@@ -855,6 +863,32 @@ mod tests {
         assert_eq!(damaged(Ok(Vec::new())).fix, Some(Fix::OpenDataFolder));
         assert_eq!(damaged(Err("x".into())).fix, Some(Fix::OpenDataFolder));
         assert_eq!(only(&Fake::default(), "Library").fix, None);
+    }
+
+    #[test]
+    fn a_count_of_one_is_worded_as_one() {
+        let one = [
+            Detail::IntegrityProblems(1, "row 3 missing".into()).to_string(),
+            Detail::KeyPresent(1).to_string(),
+            Detail::PlainSensitive(1).to_string(),
+        ];
+        assert_eq!(one[0], "The integrity check found 1 problem: row 3 missing");
+        assert_eq!(one[1], "1 sensitive item, the key is present.");
+        assert!(one[2].starts_with("1 sensitive item is stored as plain text"));
+        let many = [
+            Detail::IntegrityProblems(2, "x".into()).to_string(),
+            Detail::KeyPresent(2).to_string(),
+            Detail::PlainSensitive(2).to_string(),
+        ];
+        assert_eq!(
+            many[0],
+            "The integrity check found 2 problems; the first: x"
+        );
+        assert_eq!(many[1], "2 sensitive items, the key is present.");
+        assert!(many[2].starts_with("2 sensitive items are stored as plain text"));
+        for text in one.iter().chain(&many) {
+            assert!(!text.contains("(s)"), "{text}");
+        }
     }
 
     #[test]
