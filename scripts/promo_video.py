@@ -83,8 +83,8 @@ class Fmt:
     usable: float  # share of the frame height above the lower third; a zoomed focus is framed inside it
 
 
-WIDE = Fmt("wide", 1920, 1080, pad=90, top=0, band=240, cap=50, kick=24, mx=84, mb=84, max_zoom=2.4, head=132, usable=0.79)
-SQUARE = Fmt("square", 1080, 1080, pad=44, top=0, band=290, cap=44, kick=22, mx=48, mb=56, max_zoom=2.8, head=104, usable=0.74)
+WIDE = Fmt("wide", 1920, 1080, pad=90, top=0, band=262, cap=50, kick=24, mx=84, mb=76, max_zoom=2.4, head=132, usable=0.757)
+SQUARE = Fmt("square", 1080, 1080, pad=44, top=0, band=322, cap=44, kick=22, mx=48, mb=56, max_zoom=2.8, head=104, usable=0.70)
 TALL = Fmt("tall", 1080, 1920, pad=36, top=170, band=620, cap=46, kick=23, mx=48, mb=300, max_zoom=3.0, head=112, usable=0.7)
 FORMATS = {f.name: f for f in (WIDE, SQUARE, TALL)}
 OUTFILE = {"wide": "snipdeck-promo.mp4", "square": "snipdeck-promo-square.mp4", "tall": "snipdeck-promo-vertical.mp4"}
@@ -882,7 +882,7 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     add(WS, card("01  CAPTURE", "Copy it once.", "Snipdeck keeps it."))
     add(WS, S(one("panel-recent-rows"), 4.6, (0.0, 0.0, 1.0, 0.62), trans="push",
               caption=Caption("CAPTURE", "Copy it once. Snipdeck keeps it."),
-              overlays=(Ring((0.02, 0.15, 0.98, 0.56), 1.3, 4.3, "Recent: what you just copied", "right"),)))
+              overlays=(Ring((0.02, 0.15, 0.98, 0.56), 1.3, 4.3, "Recent: what you just copied", "right" if fmt.name == "wide" else "below"),)))
     add(WS, S(one("item-editor-text"), 3.6, FULL, caption=Caption("CAPTURE", "Or write one yourself, in seconds.")))
     # --- 02 find and paste ---
     add(WS, card("02  FIND AND PASTE", "A few letters.", "Then it is in."))
@@ -923,7 +923,7 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     for i, (tag, label) in enumerate(langs):
         add(ALL if i == 0 else WS, S(((f"promo-lang-{tag}-00", "light"),), (3.0 if fmt.name == "tall" else 1.9) if i == 0 else 1.5, (look[:2] + (0.50,) + look[3:] if look != FULL else FULL) if i == 0 else FULL, gif=i < 3, drift=0.0 if fmt.name == "tall" else 0.03,
                                      trans="push" if i == 0 else "dissolve", over=0.5 if i == 0 else 0.2, hold=i > 0,
-                                     caption=Caption("LANGUAGES", "Six languages. Switch any time.") if i == 0 else None,
+                                     caption=Caption("LANGUAGES", "Switch language any time." if fmt.name == "tall" else "Six languages. Switch any time.") if i == 0 else None,
                                      overlays=(Badge(label, 0.2, (2.8 if fmt.name == "tall" else 1.7) if i == 0 else 1.4),)))
     # --- the close ---
     add(WS, MontageClip(secs=6.4, fmt=fmt, shots=shots, over=0.6, cols=3 if fmt.name == "wide" else 2, tiles=(
