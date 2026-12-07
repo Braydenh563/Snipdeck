@@ -2118,7 +2118,7 @@ ui_tests! {
 
         // The list changing under the chosen parent (an undo, a delete) must not nest under another tag.
         ui.set_paths(ModelRc::new(VecModel::from(
-            ["meeting", "billing", "sql", "long", "unused"].map(slint::SharedString::from).to_vec(),
+            ["meeting", "sql", "billing", "long", "unused"].map(slint::SharedString::from).to_vec(),
         )));
         settle();
         assert_eq!(ui.get_new_parent(), -1);
