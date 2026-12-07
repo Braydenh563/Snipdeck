@@ -65,7 +65,7 @@ pub use settings_ctl::{ImportKind, ImportPreview, ImportProblem, ImportSource};
 pub use symbol_ctl::{IconExport, IconSave, SaveOutcome, SymbolChoice, SymbolMenuEntry};
 pub use trigger_ctl::{HintOutcome, SkipReason, TypedOutcome};
 pub use views::{
-    CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Effect, FillSubmission, FillView,
+    CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Effect, FillSubmission, FillView, OwnFocus,
     PickerDetail, PickerView, SettingsAction, SideView, StackView, ToastPhase, ToastView,
     UseResult, View,
 };
@@ -277,8 +277,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// When the Panel was last shown (or created): the start of [`BLUR_GRACE`].
     shown_at: Timestamp,
     on_top: bool,
-    /// A regular Snipdeck window (not the Panel) holds the focus.
-    own_window_active: bool,
+    /// Which regular Snipdeck window (not the Panel) holds the focus, if any.
+    own_focus: OwnFocus,
     /// The last hide of the Panel was a blur-hide (focus went elsewhere), not a gesture to close it.
     blur_hide: bool,
     toast: Option<ActiveToast>,
@@ -633,7 +633,7 @@ where
             visible: true,
             shown_at,
             on_top: pinned,
-            own_window_active: false,
+            own_focus: OwnFocus::Elsewhere,
             blur_hide: false,
             toast: None,
             toast_seq: 0,
@@ -868,6 +868,7 @@ where
             // A docked Panel that tucks is topmost like a pinned one: its tab must stay
             // reachable over the other windows.
             topmost: self.topmost(),
+            own_focus: self.own_focus,
             dock_collapsed: self.dock.is_collapsed(),
             dock_vertical: self.shown_edge().is_none_or(DockEdge::vertical),
             dock_edge: self.shown_edge(),
@@ -1148,7 +1149,8 @@ where
     }
 
     /// Whether the Panel's window is kept above the others: pinned, or docked with a tab that
-    /// must stay reachable. It steps down while one of the app's own windows has the focus, and
+    /// must stay reachable. It steps down while one of the app's own windows other than Main
+    /// has the focus (Main never covers a shown Panel), and
     /// a docked one while a full-screen app covers its monitor (unless it has the keyboard: the
     /// hotkey still opens it there).
     #[must_use]
@@ -1160,7 +1162,7 @@ where
         } else {
             self.on_top
         };
-        above && !self.own_window_active
+        above && self.own_focus != OwnFocus::Other
     }
 
     /// Shows a Panel that is hidden or tucked, and puts an open one away: a docked Panel that
