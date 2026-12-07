@@ -16,14 +16,19 @@ Copy-only PR, committed and pushed but NOT yet built, tested, reviewed or opened
   `ui_tests!`; changed to `//`, not rerun.
 - `scripts/i18n.py check --strict` passes; code map regenerated before the base merge.
 
+- Session 2: "Recent: days kept" stepper unit is a plural ("1 day"; `ui/settings.slint`, 6 `.po`, `.pot`), asserted in
+  `the_recent_row_words_one_day_as_one`; remaining straight apostrophes in quoted-string doc comments curled.
+- Ran here: fmt, `i18n.py check --strict`, `scripts/checks.sh`, code map (fresh), `snipdeck-platform` startup_task tests
+  + clippy; the Slint compile (build.rs) accepted the new plurals. Sonnet review: approve, nits only.
+
 ## Next
-1. `CARGO_BUILD_JOBS=1 cargo test -p snipdeck-ui --locked --test editors_logic --test main_window_logic --test i18n --test locale_fit --test wording_lint --test editors`
-   then the full `-p snipdeck-ui` once (goldens: expect ’ glyph changes in toasts/dialogs, “ ” in the search help and
-   backup toasts, UPPERCASE in the Text tools menu if captured; look at each diff, revert zero-diff rewrites by full path).
-2. `cargo test -p snipdeck-platform --locked startup_task`; `-p snipdeck-app --locked --test settings_window`; grep app/ui tests
-   for any remaining straight-quote expectation (`Couldn't`, `can't be undone`, `isn't a Ditto`).
-3. `python3 scripts/codemap.py`, fmt, clippy (app, ui, platform), Sonnet reviewer, ready PR into
-   `claude/compassionate-pascal-pod8ux` with "## Review".
+1. The snipdeck-ui lib rustc is OOM-killed here at 1 job (13.8 GB, also with incremental off and debug 0) and
+   `swapon` is refused by the permission classifier, so NO UI or app test ran locally. CI stands in (hub agreed).
+2. If CI fails or goldens drift: fix from the CI logs/artifacts; bless only intended copy changes
+   (’ glyphs in toasts/dialogs, “ ” in search help, UPPERCASE in the Text tools menu). The new test's stepper
+   line assumes the value Text is in the accessibility tree as `AccessibleRole::Text` "1 day"; if CI says it is
+   not found, assert another way, do not drop it.
+3. Not a bug (checked): doctor "… {} days ago" shows only past 3 days (`STALE_BACKUP_DAYS`).
 
 ## Still open (see fable-sweep.md "Findings not fixed")
 Raw Windows error code in "Windows refused {} (Windows error {})" (kept: useful for support); Sensitive/sensitive
