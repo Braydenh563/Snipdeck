@@ -4253,6 +4253,30 @@ ui_tests! {
         assert_eq!(take(&log), Vec::<String>::new(), "a row after the line is in no group");
     }
 
+    // Blind test 4, M1: in a second-level menu (the item menu opened from a row's "Move to" and the like) Left and
+    // Escape both return to the first level; at the first level Left does nothing.
+    fn left_goes_back_from_a_second_level_menu() {
+        let (ui, log) = start();
+        ui.on_item_menu_back({
+            let log = log.clone();
+            move || log.borrow_mut().push("item-back".to_string())
+        });
+        let entry = |text: &str| snipdeck_ui::MenuEntry { text: text.into(), ..Default::default() };
+        ui.set_item_menu_entries(ModelRc::new(VecModel::from(vec![entry("Work"), entry("Personal")])));
+        ui.set_item_menu_label("Move to".into());
+        ui.set_item_menu_open(true);
+        settle();
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), ["item-back"], "Left returns to the first level");
+        press(ui.window(), &key(Key::Escape));
+        assert_eq!(take(&log), ["item-back"], "Escape does the same");
+        // A first-level menu has no label: Left does nothing there.
+        ui.set_item_menu_label("".into());
+        settle();
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), Vec::<String>::new(), "no level to go back to");
+    }
+
     // audit-4 recent 10: a click on a Recent row goes to the host with its kind, so the click settings apply.
     fn a_click_on_a_recent_row_is_routed_like_an_item_row() {
         let (ui, log) = start();
