@@ -129,6 +129,8 @@ struct MainCore<S, C: Clipboard, K, T> {
     window: slint::Weak<ui::MainWindow>,
     /// What the window shows now, so a redraw sets only what changed.
     shown: RefCell<Option<MainScreen>>,
+    /// [`crate::language::changes`] when the window was last drawn.
+    language: Cell<u64>,
     editors: RefCell<Editors>,
     /// The Tag manager window, made the first time it is asked for.
     tag_manager: RefCell<Option<ui::TagManager>>,
@@ -380,6 +382,10 @@ where
         // Nothing is drawn for a window nobody can see: the show path draws once it is visible.
         if !self.anything_visible(&window) {
             return;
+        }
+        // A new language: everything worded here is worded again, changed or not.
+        if self.language.replace(crate::language::changes()) != crate::language::changes() {
+            *self.shown.borrow_mut() = None;
         }
         let screen = self.controller.borrow_mut().main_screen();
         render(&window, self.shown.borrow().as_ref(), &screen);
@@ -1097,6 +1103,7 @@ where
                 controller: Rc::clone(this),
                 window: window.as_weak(),
                 shown: RefCell::new(None),
+                language: Cell::new(crate::language::changes()),
                 editors: RefCell::new(Editors::default()),
                 tag_manager: RefCell::new(None),
                 board_manager: RefCell::new(None),

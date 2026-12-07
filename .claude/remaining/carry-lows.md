@@ -27,3 +27,12 @@ read-only brief), PR body with filled `## Review`; owner decisions go in the PR 
 `CARGO_BUILD_JOBS=1`; enable swap first (`fallocate -l 8G /swapfile; chmod 600; mkswap; swapon`); snipdeck-ui compile is about 8-10 min
 and a foreground cargo call dies at 600 s, so run the whole-package test or clippy with `run_in_background` and read the log.
 UPDATE_GOLDEN=1 rewrites goldens (see `crates/snipdeck-ui/src/testing.rs`).
+
+## Also open (from the polish-4 handover; merged in from the base branch's copy)
+- blind-4 L14 (way back to the Panel from Main): no change; optional: measure at narrow width.
+- A section whose first row has no focusable control would land the section jump in the next section
+  (`layout::land_on_first_control`); none does today. The walk-every-section test above pins it.
+- Not run locally: clippy 1.99.1 and 1.100; the merged tree is checked by CI only.
+- Windows only (unverified until the owner runs it): the section jump with the dropdown in its own window; the fill form following a frame late.
+- Build: `polish-2.md` / `polish-4.md` notes: swap 24G first; run ONE cargo invocation per package, not one per test file (each `--test` run recompiles snipdeck-ui, about 6 min).
+- #146 is open into the base; blind-3 #12 is not on the base until it merges.

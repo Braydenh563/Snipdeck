@@ -213,6 +213,27 @@ export component Menu inherits Rectangle {
         return -1;
     }
 
+    // One step of the walk up from a row to the open group it lies in: the row itself when it is an open head, -1
+    // when the walk ends without one (the top, a separator, a folded head), -2 to look one row higher.
+    pure function head-step(i: int) -> int {
+        if (i < 0 || i >= root.entries.length || root.entries[i].separator) { return -1; }
+        if (root.entries[i].expandable) { return root.entries[i].expanded ? i : -1; }
+        return -2;
+    }
+    // The open group head at or above row `from` (a group holds at most 8 rows), or -1.
+    pure function open-head(from: int) -> int {
+        if (root.head-step(from) != -2) { return root.head-step(from); }
+        if (root.head-step(from - 1) != -2) { return root.head-step(from - 1); }
+        if (root.head-step(from - 2) != -2) { return root.head-step(from - 2); }
+        if (root.head-step(from - 3) != -2) { return root.head-step(from - 3); }
+        if (root.head-step(from - 4) != -2) { return root.head-step(from - 4); }
+        if (root.head-step(from - 5) != -2) { return root.head-step(from - 5); }
+        if (root.head-step(from - 6) != -2) { return root.head-step(from - 6); }
+        if (root.head-step(from - 7) != -2) { return root.head-step(from - 7); }
+        if (root.head-step(from - 8) != -2) { return root.head-step(from - 8); }
+        return -1;
+    }
+
     function move(dir: int) {
         root.by-key = true;
         let ahead = root.find(root.current, dir);
@@ -408,6 +429,23 @@ export component Menu inherits Rectangle {
             }
             if (event.text == Key.UpArrow) {
                 root.move(-1);
+                return accept;
+            }
+            // Right opens the group the highlight is on; Left folds the open group it is on or in and returns to its
+            // head (blind test 3, M11: Left and Right did nothing).
+            if (event.text == Key.RightArrow) {
+                if (root.selectable(root.current) && root.entries[root.current].expandable && !root.entries[root.current].expanded) {
+                    root.by-key = true;
+                    root.activate(root.current);
+                }
+                return accept;
+            }
+            if (event.text == Key.LeftArrow) {
+                if (root.open-head(root.current) >= 0) {
+                    root.by-key = true;
+                    root.current = root.open-head(root.current);
+                    root.activate(root.current);
+                }
                 return accept;
             }
             if (event.text == Key.Home) {
