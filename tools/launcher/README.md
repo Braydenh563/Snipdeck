@@ -34,7 +34,7 @@ If no release exists (HTTP 404) and the folder is a source checkout (`Cargo.toml
 - Logs: `%LOCALAPPDATA%\Snipdeck\logs` (newest 10). Backups: `Documents\Snipdeck-backups` (newest 10 per kind).
 - Debug build only. Known cargo failures and their fixes are in `lib.ps1` (`Get-FailureTable`); sample logs and expected matches are in `tests/`.
 - Files: `lib.ps1` pure helpers, `cli.ps1` arguments, `core.ps1` console/logging/processes/checks, `release.ps1` download/verify/unpack/run/update, `build.ps1` stamp/build/cache/launch, `data.ps1` backup/restore/uninstall/doctor, `selftest.ps1` (`snipdeck.ps1 selftest`).
-- The portable zip leaves out `tests/` and the two developer commands (`Build from source`, `Start without rebuilding`), listed in `zip-exclude.txt` and copied by `scripts/copy-launcher.ps1`. The `.ps1` files all stay (`snipdeck.ps1` loads each one), so `selftest` and `build` are still commands in the zip, but `selftest` needs the fixtures in `tests/` and runs from a checkout.
+- The portable zip leaves out `tests/` and the two developer commands (`Build from source`, `Start without rebuilding`), listed in `zip-exclude.txt` and copied by `scripts/copy-launcher.ps1`. The `.ps1` files all stay (`snipdeck.ps1` loads each one), so `selftest` and `build` are still commands in the zip, but `selftest` needs the fixtures in `tests/`: in the zip it says so and stops (exit 1); run it from a checkout.
 - Tests without a network: `tests/release.json` (a saved GitHub "latest release" response) feeds the asset-name resolver check; the pin-file parser and the SHA-256 compare run on text and a temp file.
 
 ## Status: written, never run

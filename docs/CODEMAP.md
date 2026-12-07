@@ -11974,7 +11974,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `scripts/test_check_release_pin.py` | 11 |
 | `scripts/test_i18n.py` | 31 |
 | `scripts/test_installer_check.py` | 32 |
-| `scripts/test_launcher_zip.py` | 6 |
+| `scripts/test_launcher_zip.py` | 7 |
 | `scripts/test_msix_manifest.py` | 13 |
 | `scripts/test_symbols.py` | 33 |
 | `scripts/test_ui_icons.py` | 2 |

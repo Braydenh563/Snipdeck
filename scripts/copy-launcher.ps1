@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 $src = (Resolve-Path 'tools\launcher').Path
 $skip = @(Get-Content -LiteralPath (Join-Path $src 'zip-exclude.txt') | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') })
 $copied = 0
-foreach ($file in Get-ChildItem -LiteralPath $src -Recurse -File) {
+foreach ($file in Get-ChildItem -LiteralPath $src -Recurse -File -Force) {
     $rel = $file.FullName.Substring($src.Length + 1).Replace('\', '/')
     $left = $false
     foreach ($pattern in $skip) { if ($rel -like $pattern) { $left = $true; break } }
@@ -17,4 +17,5 @@ foreach ($file in Get-ChildItem -LiteralPath $src -Recurse -File) {
     $copied++
 }
 if ($copied -eq 0) { throw 'no launcher files were copied' }
+if (-not (Test-Path -LiteralPath (Join-Path $Dest 'snipdeck.ps1'))) { throw 'snipdeck.ps1 is missing from the copied launcher' }
 if (Test-Path -LiteralPath (Join-Path $Dest 'tests')) { throw 'the launcher tests folder must not be in the zip' }

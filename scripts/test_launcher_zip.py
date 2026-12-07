@@ -83,15 +83,20 @@ class ZipContents(unittest.TestCase):
         for name in loaded:
             self.assertIn(name, have, f"snipdeck.ps1 loads {name}, so it must be in the zip")
 
+    def test_the_shipped_set_is_a_snapshot(self):
+        # A new launcher file ships by default: adding one means choosing here (and in zip-exclude.txt) whether
+        # the zip carries it.
+        self.assertEqual(sorted(shipped()), sorted(MUST_SHIP))
+
     def test_no_stale_pattern(self):
         files = tracked()
         for pat in patterns():
             self.assertTrue(any(fnmatch.fnmatchcase(rel, pat) for rel in files), f"{pat!r} matches no launcher file")
 
     def test_patterns_are_plain_enough_for_powershell_like(self):
-        # The workflows apply them with PowerShell -like: no [ ] sets, no backslashes (paths are matched with /).
+        # The workflows apply them with PowerShell -like: no [ ] sets, no backticks (its escape), no backslashes (paths are matched with /).
         for pat in patterns():
-            self.assertNotRegex(pat, r"[\[\]\\]", pat)
+            self.assertNotRegex(pat, r"[\[\]\\`]", pat)
 
     def test_both_zip_builds_use_the_list(self):
         script = (ROOT / "scripts" / "copy-launcher.ps1").read_text(encoding="utf-8")
@@ -99,7 +104,8 @@ class ZipContents(unittest.TestCase):
         for wf in WORKFLOWS:
             text = wf.read_text(encoding="utf-8")
             self.assertIn("scripts\\copy-launcher.ps1", text, f"{wf.name} must copy the launcher with copy-launcher.ps1")
-            self.assertNotRegex(text, r"Copy-Item tools\\launcher ", f"{wf.name} copies the whole launcher")
+            lines = [l for l in text.splitlines() if re.search(r"tools[\\/]launcher", l) and "copy-launcher.ps1" not in l and not l.lstrip().startswith("#")]
+            self.assertEqual(lines, [], f"{wf.name} touches tools\\launcher outside copy-launcher.ps1")
 
 
 if __name__ == "__main__":

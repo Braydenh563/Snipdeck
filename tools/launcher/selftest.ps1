@@ -13,6 +13,11 @@ function Test-Case([string]$Name, [scriptblock]$Body) {
 }
 
 function Invoke-SelfTest {
+    # The portable zip leaves tests\ out (zip-exclude.txt): say so instead of failing on the first missing fixture.
+    if (-not (Test-Path -LiteralPath ([System.IO.Path]::Combine($script:LauncherDir, 'tests', 'expect.txt')))) {
+        Say 'selftest needs a source checkout: tools\launcher\tests is not in the portable zip.' 'Yellow'
+        return 1
+    }
     $script:StPass = 0
     $script:StFail = 0
     $dir = $script:LauncherDir
