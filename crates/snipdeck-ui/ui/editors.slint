@@ -2768,6 +2768,15 @@ export component TagManager inherits Window {
         root.new-text = "";
         root.new-colour = -1;
         root.new-parent = -1;
+        root.options-open = false;
+    }
+    // The chosen parent is a row of `paths`; if the list changes under it (an undo, a delete, a re-sort) the row may
+    // name another tag, so the choice goes back to the top level instead of nesting under the wrong one.
+    property <string> new-parent-path;
+    changed paths => {
+        if (root.new-parent >= 0 && (root.new-parent >= root.paths.length || root.paths[root.new-parent] != root.new-parent-path)) {
+            root.new-parent = -1;
+        }
     }
     // The sidebar's "New tag" (+): the typing goes to the New tag field.
     public function focus-new() { new-field.focus(); }
@@ -2817,11 +2826,11 @@ export component TagManager inherits Window {
                 root.help-requested();
                 return accept;
             }
-            if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && root.delete-index < 0 && root.editing < 0 && root.colour-index < 0 && root.nest-index < 0 && root.merge-into == "") {
+            if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && root.delete-index < 0 && root.editing < 0 && root.colour-index < 0 && root.nest-index < 0 && !root.options-open && root.merge-into == "") {
                 root.close-requested();
                 return accept;
             }
-            if (event.text == Key.Escape && root.delete-index < 0 && root.colour-index < 0 && root.nest-index < 0 && root.merge-into == "") {
+            if (event.text == Key.Escape && root.delete-index < 0 && root.colour-index < 0 && root.nest-index < 0 && !root.options-open && root.merge-into == "") {
                 if (root.editing >= 0) {
                     root.editing = -1;
                     // The field is gone: keep the keys (a second Esc closes the page).
@@ -2876,7 +2885,7 @@ export component TagManager inherits Window {
                     }
                 }
                 // What the dialog chose, so the form says what Add will make.
-                if root.new-colour >= 0 || root.new-parent >= 0: Text {
+                if root.new-summary != "": Text {
                     text: root.new-summary;
                     color: Theme.text-secondary;
                     font-family: Fonts.sans;
@@ -3093,8 +3102,9 @@ export component TagManager inherits Window {
         body: @tr("Pick a colour and the tag it goes under. Esc closes.");
         fill: true;
         dismissed => { root.options-open = false; }
-        closed => { scope.focus(); }
+        closed => { new-field.focus(); }
         VerticalLayout {
+            horizontal-stretch: 1;
             spacing: Space.s2;
             ColourPicker {
                 hues: root.hues;
@@ -3116,6 +3126,7 @@ export component TagManager inherits Window {
                         text: k == 0 ? @tr("Top level (not nested)") : root.paths[k - 1];
                         clicked => {
                             root.new-parent = k - 1;
+                            root.new-parent-path = k == 0 ? "" : root.paths[k - 1];
                             root.options-open = false;
                         }
                     }
@@ -3166,5 +3177,5 @@ export component TagManager inherits Window {
     }
 
     // The window's tooltip layer: last, so no sibling paints over a tooltip and no container clips it.
-    TipLayer { suppressed: root.delete-index >= 0 || root.colour-index >= 0 || root.nest-index >= 0 || root.merge-into != ""; }
+    TipLayer { suppressed: root.delete-index >= 0 || root.colour-index >= 0 || root.nest-index >= 0 || root.options-open || root.merge-into != ""; }
 }

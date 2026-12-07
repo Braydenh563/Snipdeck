@@ -2101,12 +2101,28 @@ ui_tests! {
         assert_eq!((ui.get_new_colour(), ui.get_new_parent()), (-1, -1));
         assert_eq!(ui.get_new_text(), "");
 
-        // Esc closes the dialog first and keeps what was chosen.
+        // Esc closes the dialog and keeps what was chosen; the keyboard goes back to the name field.
+        find(&ui, "Colour and place…", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        find(&ui, "Teal", AccessibleRole::RadioButton).invoke_accessible_default_action();
+        find(&ui, "sql", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
         find(&ui, "Colour and place…", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         press_key(&ui, Key::Escape);
+        settle();
         assert!(!ui.get_options_open());
+        assert_eq!((ui.get_new_colour(), ui.get_new_parent()), (1, 2));
+        assert!(ui.get_new_focused(), "the keyboard is back in the New tag field");
         assert_eq!(take(&log), Vec::<String>::new());
+
+        // The list changing under the chosen parent (an undo, a delete) must not nest under another tag.
+        ui.set_paths(ModelRc::new(VecModel::from(
+            ["meeting", "billing", "sql", "long", "unused"].map(slint::SharedString::from).to_vec(),
+        )));
+        settle();
+        assert_eq!(ui.get_new_parent(), -1);
+        assert_eq!(ui.get_new_colour(), 1, "the colour stays");
     }
 
     // ---- Settings -------------------------------------------------------------------------------

@@ -935,6 +935,12 @@ fn a_new_tag_is_added_from_the_manager_and_a_taken_name_says_so() {
             Some(1),
             "nested one level"
         );
+        let parent = manager.get_paths().row_data(0).expect("row 0 path");
+        assert_eq!(
+            manager.get_paths().row_data(at).expect("path").as_str(),
+            format!("{parent}/Nested"),
+            "under the tag in row 0"
+        );
     });
 }
 
