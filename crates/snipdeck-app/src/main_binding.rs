@@ -69,7 +69,7 @@ impl RegularWindow {
 }
 
 /// Makes a regular window with `make` (see [`RegularWindow::create`]) and starts following its
-/// focus, so the Panel can step aside for it (`Controller::set_own_window_active`).
+/// focus, so the Panel can step aside for it (`Controller::set_own_focus`).
 ///
 /// # Errors
 ///
@@ -1616,7 +1616,11 @@ fn watch_place<S, C, K, T>(
     window
         .window()
         .on_winit_window_event(move |slint_window, event| {
-            crate::native_window::note_window_event("MainWindow", slint_window, event);
+            crate::native_window::note_window_event(
+                crate::native_window::MAIN_WINDOW,
+                slint_window,
+                event,
+            );
             // The native window exists by its first size; installing again only refreshes it.
             if matches!(event, winit::event::WindowEvent::Resized(_)) {
                 crate::native_window::reset_width_on_border_double_click(

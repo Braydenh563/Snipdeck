@@ -647,10 +647,11 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     {
         snipdeck_app::trace!("start-up requests dropped");
     }
-    // The Panel steps down from topmost while one of the app's regular windows has the focus.
-    snipdeck_app::native_window::on_own_window_active(|active| {
-        with_binding(|b| b.own_window_active(active));
+    // The Panel is restacked as the focus moves among the regular windows (Main never covers it).
+    snipdeck_app::native_window::on_own_focus(|focus| {
+        with_binding(|b| b.own_focus(focus));
     });
+    snipdeck_app::native_window::on_main_raised(|| with_binding(Binding::main_raised));
     // The item editor opens from the Panel, the Main window and the Picker; one binding draws it.
     let item_editor = Rc::new(Controller::bind_item_editor(&controller));
     // What a clean end saves, run after the event loop and when Windows ends the session.
@@ -1063,6 +1064,7 @@ fn effect_handler(
             show_after_eyedropper(&main_ui, &settings_ui, &help_ui);
         }
         Effect::HidePanel
+        | Effect::RaisePanel
         | Effect::ShowSymbols
         | Effect::ShowColours
         | Effect::HideColours

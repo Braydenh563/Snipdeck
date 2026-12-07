@@ -18,12 +18,29 @@ use crate::{
 
 use super::{AppMenuEntry, HelpTopic, ItemMenuEntry, ListMenuEntry};
 
+/// Which of Snipdeck's regular windows has the keyboard focus, as the Panel's stacking needs it.
+/// The rule (owner report 2026-12-07): a shown Panel is never under the Main window; the
+/// windows opened for a task (Settings, an editor, Help, a dialog) may cover it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum OwnFocus {
+    /// None of them: another app, or the Panel itself, has the focus.
+    #[default]
+    Elsewhere,
+    /// The Main window. The Panel stays above it.
+    Main,
+    /// Another regular Snipdeck window. It may cover the Panel.
+    Other,
+}
+
 /// Something the host (the window and the process) must do. The controller decides, the host
 /// acts: nothing here touches a window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Effect {
     /// Show the Panel without taking focus.
     ShowPanel,
+    /// Put the shown Panel in front of the Main window, which just took the focus, without
+    /// activating it (an unpinned Panel; a pinned one is topmost already).
+    RaisePanel,
     /// Open the Panel's Symbols tab (after a `ShowPanel`; the palette's "Symbols").
     ShowSymbols,
     /// Open the Panel's Colours tab (after a `ShowPanel`; "Open in Colours", a colour picked from the screen).
@@ -308,10 +325,13 @@ pub struct View {
     pub rows_reorderable: bool,
     /// Keep on top (the pin button's state).
     pub on_top: bool,
-    /// Whether the window is topmost now: pinned, and no Snipdeck window of the regular kind
-    /// (Main, Settings, an editor, Help) is the active one. Such a window is allowed to cover the
-    /// Panel; the Panel goes back to the top when focus moves to another app.
+    /// Whether the window is topmost now: pinned (or docked), and no Snipdeck window other than
+    /// Main (Settings, an editor, Help, a dialog) is the active one. Such a window may cover the
+    /// Panel; the Panel goes back to the top when the focus returns to Main or another app.
     pub topmost: bool,
+    /// Which Snipdeck window has the focus: the host puts a Panel that steps down from topmost
+    /// above Main, or behind any other active window.
+    pub own_focus: OwnFocus,
     /// Only the dock's handle shows (the window is a thin strip, see [`crate::dock`]).
     pub dock_collapsed: bool,
     /// The handle runs up and down (the Panel is docked to the left or right edge).
