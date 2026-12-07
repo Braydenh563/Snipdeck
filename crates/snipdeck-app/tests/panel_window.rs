@@ -3279,7 +3279,10 @@ fn the_left_arrow_from_the_first_tab_wraps_to_the_last_list_in_view() {
                 last_seen |= name == AUDIT_LISTS[2];
             }
         }
-        assert!(last_seen, "the Left arrow reached the last list across the wrap");
+        assert!(
+            last_seen,
+            "the Left arrow reached the last list across the wrap"
+        );
     });
 }
 
