@@ -4709,6 +4709,12 @@ msgstr "使用 {} 以达到 AA"
 msgid "Used"
 msgstr "使用次数"
 
+msgid "Used only when the Panel opens from its tab. Set Open a docked Panel by to Hover, Click or both."
+msgstr "仅在通过标签展开面板时使用。将“展开已停靠面板的方式”设为“悬停”、“点击”或两者。"
+
+msgid "Used only when the tab opens on hover. Set Open a docked Panel by to Hover or Hover and click."
+msgstr "仅在悬停展开标签时使用。将“展开已停靠面板的方式”设为“悬停”或“悬停和点击”。"
+
 msgid "User guide"
 msgstr "用户指南"
 

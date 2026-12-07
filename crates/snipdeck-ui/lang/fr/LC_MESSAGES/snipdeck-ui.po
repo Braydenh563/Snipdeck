@@ -4731,6 +4731,12 @@ msgstr "Utiliser {} pour respecter AA"
 msgid "Used"
 msgstr "Utilisé"
 
+msgid "Used only when the Panel opens from its tab. Set Open a docked Panel by to Hover, Click or both."
+msgstr "Utilisé seulement quand le Panneau s’ouvre depuis son onglet. Réglez Ouvrir un panneau ancré par sur Survol, Clic ou les deux."
+
+msgid "Used only when the tab opens on hover. Set Open a docked Panel by to Hover or Hover and click."
+msgstr "Utilisé seulement quand l’onglet s’ouvre au survol. Réglez Ouvrir un panneau ancré par sur Survol ou Survol et clic."
+
 msgid "User guide"
 msgstr "Guide de l’utilisateur"
 

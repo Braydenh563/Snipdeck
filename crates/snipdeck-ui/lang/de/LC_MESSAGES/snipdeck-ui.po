@@ -4731,6 +4731,12 @@ msgstr "{} verwenden, um AA zu erfüllen"
 msgid "Used"
 msgstr "Verwendet"
 
+msgid "Used only when the Panel opens from its tab. Set Open a docked Panel by to Hover, Click or both."
+msgstr "Wird nur verwendet, wenn sich das Panel über seinen Reiter öffnet. Stelle „Angedocktes Panel öffnen durch“ auf Darüberfahren, Klick oder beides."
+
+msgid "Used only when the tab opens on hover. Set Open a docked Panel by to Hover or Hover and click."
+msgstr "Wird nur verwendet, wenn sich der Reiter beim Darüberfahren öffnet. Stelle „Angedocktes Panel öffnen durch“ auf Darüberfahren oder Darüberfahren und Klick."
+
 msgid "User guide"
 msgstr "Benutzerhandbuch"
 

@@ -4709,6 +4709,12 @@ msgstr "{} を使って AA を満たす"
 msgid "Used"
 msgstr "使用回数"
 
+msgid "Used only when the Panel opens from its tab. Set Open a docked Panel by to Hover, Click or both."
+msgstr "パネルをタブから開くときだけ使われます。「固定したパネルを開く操作」を「ポイント」、「クリック」、またはその両方にします。"
+
+msgid "Used only when the tab opens on hover. Set Open a docked Panel by to Hover or Hover and click."
+msgstr "タブをポイントで開くときだけ使われます。「固定したパネルを開く操作」を「ポイント」または「ポイントとクリック」にします。"
+
 msgid "User guide"
 msgstr "ユーザーガイド"
 

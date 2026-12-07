@@ -2287,6 +2287,11 @@ ui_tests! {
                 Some(leave),
                 "leave delay, trigger {trigger}"
             );
+            // A disabled delay says why, to the eye (the row's help) and to a screen reader.
+            for (row, on) in [("Hover delay", hover), ("Leave delay", leave)] {
+                let said = find(&ui, row, AccessibleRole::Groupbox).accessible_description().unwrap_or_default();
+                assert_eq!(said.starts_with("Used only when"), !on, "{row}, trigger {trigger}: {said}");
+            }
         }
     }
 

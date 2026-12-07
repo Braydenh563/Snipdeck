@@ -4731,6 +4731,12 @@ msgstr "Usar {} para cumplir AA"
 msgid "Used"
 msgstr "Usado"
 
+msgid "Used only when the Panel opens from its tab. Set Open a docked Panel by to Hover, Click or both."
+msgstr "Solo se usa cuando el panel se abre desde su pestaña. Pon Abrir un panel acoplado con en Pasar el puntero, Clic o ambos."
+
+msgid "Used only when the tab opens on hover. Set Open a docked Panel by to Hover or Hover and click."
+msgstr "Solo se usa cuando la pestaña se abre al pasar el puntero. Pon Abrir un panel acoplado con en Pasar el puntero o Pasar el puntero y clic."
+
 msgid "User guide"
 msgstr "Guía del usuario"
 
