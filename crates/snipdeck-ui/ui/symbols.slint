@@ -342,6 +342,8 @@ export component SymbolsView inherits Rectangle {
         if root.kind == 5: HorizontalLayout {
             padding-left: Space.s2;
             padding-right: Space.s2;
+            // The field's focus ring reaches 4px below the box (2px offset, 2px ring): this leaves a clear gap under it.
+            padding-top: Space.s2;
             padding-bottom: Space.s1;
             spacing: Space.s1;
             alignment: start;
