@@ -121,10 +121,6 @@ export component DetailPane inherits Rectangle {
         wrap: word-wrap;
     }
 
-    // The page the Flickable shows now (0 or negative) and how far it can go: the tests read these.
-    out property <length> scroll-y: flick.content-y;
-    out property <length> scroll-end: min(0px, flick.height - flick.content-height);
-
     // A focus stop for the whole pane: Tab reaches it, a click on the text focuses it, and a key a button inside does not use
     // (PgUp, PgDn, Home, End, the arrows) scrolls the preview, so a long text can be read without the wheel.
     if root.data.has-item: FocusScope {
@@ -138,7 +134,7 @@ export component DetailPane inherits Rectangle {
             let step = event.text == Key.UpArrow ? Type.line-base : event.text == Key.DownArrow ? -Type.line-base
                 : event.text == Key.PageUp ? page : event.text == Key.PageDown ? -page : 0px;
             if (step != 0px) {
-                flick.content-y = max(root.scroll-end, min(0px, flick.content-y + step));
+                flick.content-y = max(min(0px, flick.height - flick.content-height), min(0px, flick.content-y + step));
                 return accept;
             }
             if (event.text == Key.Home) {
@@ -146,7 +142,7 @@ export component DetailPane inherits Rectangle {
                 return accept;
             }
             if (event.text == Key.End) {
-                flick.content-y = root.scroll-end;
+                flick.content-y = min(0px, flick.height - flick.content-height);
                 return accept;
             }
             return reject;
