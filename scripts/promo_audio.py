@@ -7,7 +7,7 @@ original work of the Snipdeck project, owned by the project and released with it
           (Am - F - C - G), in sections that follow the film: intro, build, drop, breakdown + riser, montage, outro
     sfx   click (cursor), whoosh (push / zoom / wipe), pop (callout), key ticks (typing), riser, end-card resolve
     mix   the bed ducks under the sfx and pumps lightly under the kick; fades; two-pass loudnorm to -14 LUFS,
-          true peak at most -2 dBTP; AAC 192k, 48 kHz stereo (done by promo_video.py)
+          true peak under -1 dBTP after AAC (limiter ceiling -3 dBFS); AAC 192k, 48 kHz stereo (done by promo_video.py)
 
 `--music PATH` (promo_video.py) swaps only the bed for a licensed track; the sfx and the ducking stay.
 """
@@ -104,7 +104,7 @@ def kick() -> np.ndarray:
 
 def hat(rng: np.random.Generator, open_: bool = False) -> np.ndarray:
     n = int((0.22 if open_ else 0.06) * SR)
-    x = np.diff(_noise(rng, n + 1))  # highpassed
+    x = _fft_band(_noise(rng, n), 5000, 14000)  # band-limited: AAC rings on broadband spikes
     return x * np.exp(-_t(n) / (0.07 if open_ else 0.014)) * 0.22
 
 
@@ -137,7 +137,7 @@ def bass_note(freq: float, dur: float) -> np.ndarray:
 def click_sfx(rng: np.random.Generator) -> np.ndarray:
     n = int(0.09 * SR)
     t = _t(n)
-    tick = np.diff(_noise(rng, n + 1)) * np.exp(-t * 400) * 0.5
+    tick = _fft_band(_noise(rng, n), 1500, 12000) * np.exp(-t * 400) * 0.35
     body = np.sin(2 * np.pi * 1700 * t) * np.exp(-t * 90) * 0.55
     thud = np.sin(2 * np.pi * 260 * t) * np.exp(-t * 60) * 0.35
     return tick + body + thud
@@ -147,7 +147,7 @@ def key_sfx(rng: np.random.Generator) -> np.ndarray:
     n = int(0.05 * SR)
     t = _t(n)
     f = 1100 + 500 * rng.random()
-    return (np.diff(_noise(rng, n + 1)) * np.exp(-t * 600) * 0.35 + np.sin(2 * np.pi * f * t) * np.exp(-t * 140) * 0.3) * 0.8
+    return (_fft_band(_noise(rng, n), 1500, 12000) * np.exp(-t * 600) * 0.25 + np.sin(2 * np.pi * f * t) * np.exp(-t * 140) * 0.3) * 0.8
 
 
 def pop_sfx() -> np.ndarray:
@@ -316,7 +316,9 @@ def loudnorm_wav(src: Path, dst: Path, target: float = -14.0, tp: float = -2.0) 
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(src), "-af", af, "-f", "null", "-"], capture_output=True, text=True, check=True)
     j = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
     af2 = (f"loudnorm=I={target}:TP={tp}:LRA=11:measured_I={j['input_i']}:measured_LRA={j['input_lra']}:"
-           f"measured_TP={j['input_tp']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true,aresample={SR}")
+           f"measured_TP={j['input_tp']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true,"
+           # a -3 dBFS ceiling: AAC overshoots by up to about 1.5 dB, which keeps the true peak under -1 dBTP
+           f"lowpass=f=15000,alimiter=limit=0.708:level=disabled:attack=2:release=60,aresample={SR}")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", af2, "-ar", str(SR), "-ac", "2", str(dst)], check=True)
 
 

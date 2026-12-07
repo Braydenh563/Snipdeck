@@ -1025,8 +1025,17 @@ def _segment(args: tuple) -> str:
 
 
 def render(fmt: Fmt, shots: Path, out: Path, stills: Path | None, jobs: int, music: Path | None = None,
-           audio: bool = True, stills_only: bool = False) -> tuple[float, list[Placed]]:
+           audio: bool = True, stills_only: bool = False, audio_only: bool = False) -> tuple[float, list[Placed]]:
     placed, thirds, total = place(timeline(fmt, shots), fmt)
+    if audio_only:  # new soundtrack on the video already written: no frames are redrawn
+        with tempfile.TemporaryDirectory(prefix="snipdeck-aud-") as tmp:
+            wav, new = Path(tmp) / "mix.wav", Path(tmp) / "out.mp4"
+            aud.build(events(placed), wav, music)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(out), "-i", str(wav), "-map", "0:v", "-map", "1:a",
+                            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-t", f"{total:.3f}",
+                            "-movflags", "+faststart", str(new)], check=True)
+            shutil.copyfile(new, out)
+        return total, placed
     n = round(total * FPS)
     _CTX.update(fmt=fmt, placed=placed, thirds=thirds)
     if stills:
@@ -1097,6 +1106,7 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1), help="parallel segments")
     ap.add_argument("--list", action="store_true", help="print the shot list with timings and the audio sync points, then exit")
     ap.add_argument("--music", type=Path, help="a licensed track to use instead of the generated bed (the sfx stay)")
+    ap.add_argument("--audio-only", action="store_true", help="rebuild only the soundtrack of films already in --out")
     ap.add_argument("--no-audio", action="store_true", help="write silent films")
     args = ap.parse_args()
     if not shutil.which("ffmpeg"):
@@ -1120,13 +1130,13 @@ def main() -> int:
             print("-- audio sync points (s)\n" + events(placed).table())
             continue
         mp4 = args.out / OUTFILE[name]
-        total, placed = render(fmt, shots, mp4, args.stills, args.jobs, args.music, not args.no_audio, args.stills_only)
+        total, placed = render(fmt, shots, mp4, args.stills, args.jobs, args.music, not args.no_audio, args.stills_only, args.audio_only)
         if args.stills_only:
             continue
         print(f"{name}: {total:.1f} s  {mp4.name}  {mp4.stat().st_size / 1e6:.1f} MB")
         if not args.no_audio:
             print("  audio: " + aud.measure(mp4))
-        if name == "wide":
+        if name == "wide" and not args.audio_only:
             windows = [(p.start + p.clip.over * 0.5, p.end - 0.1) for p in placed if p.clip.gif]
             gif = args.out / "snipdeck-promo.gif"
             make_gif(mp4, gif, windows)

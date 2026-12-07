@@ -10,7 +10,7 @@ screenshots. Deterministic: the same renders give the same frames and the same a
 | `snipdeck-promo.mp4` | 1920x1080 | 107.9 s | the story below; H.264 high, yuv420p, 30 fps, +faststart, AAC 192k 48 kHz stereo |
 | `snipdeck-promo-square.mp4` | 1080x1080 | 105.0 s | same story, re-framed for a feed |
 | `snipdeck-promo-vertical.mp4` | 1080x1920 | 40.4 s | best moments only: search, panel, fill, unlock, light/dark, languages |
-| `snipdeck-promo.gif` | 720 px wide | about 25 s | teaser of the clips marked `gif`; under 8 MB |
+| `snipdeck-promo.gif` | 640 px wide (fitted to stay under 8 MB) | about 32 s | teaser of the clips marked `gif`; under 8 MB |
 | `snipdeck-promo-poster.png` | 1920x1080 | | the library window with the tagline |
 
 Outputs over 5 MB are gitignored (`docs/promo/.gitignore`); commit only the script and this file.
@@ -79,10 +79,11 @@ promo or store use.)
   when a callout or language badge appears, key ticks on typed text, a riser into the montage, a resolve chord on the
   end card.
 - Mix: the bed ducks under the effects and pumps lightly with the kick; 1.2 s fade in, 2.2 s fade out; two-pass
-  `loudnorm` to -14 LUFS with true peak at most -2 dBTP; AAC 192k, 48 kHz stereo. The square and vertical cuts get their
+  `loudnorm` to -14 LUFS with a 15 kHz low-pass and a -3 dBFS limiter before AAC, so the decoded true peak stays under -1 dBTP; AAC 192k, 48 kHz stereo. The square and vertical cuts get their
   own mix built from the same generator and their own timelines, so every cut has its own sync points.
 - Check it: `python3 scripts/promo_video.py --list` prints the sync points (seconds) for each cut; the script prints
-  the ebur128 summary (integrated loudness, range, true peak) after each render.
+  the ebur128 summary (integrated loudness, range, true peak) after each render. `--audio-only` re-mixes and re-muxes
+  the soundtrack onto existing renders without redrawing frames; `--music PATH` replaces only the bed.
 
 ## Tooling
 - Needs ffmpeg (6.1 here; `apt-get install -y ffmpeg`), Pillow and numpy.
