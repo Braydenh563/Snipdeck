@@ -397,6 +397,7 @@ export component SymbolsView inherits Rectangle {
             height: max(Space.s8, Type.line-base + Space.s3);
             accessible-role: tab-list;
             accessible-label: @tr("Kinds of symbols");
+            accessible-delegate-focus: root.kind;
             Rectangle {
                 y: parent.height - 1px;
                 height: 1px;
@@ -408,6 +409,10 @@ export component SymbolsView inherits Rectangle {
             kinds-scope := FocusScope {
                 focus-on-click: false;
                 key-pressed(event) => {
+                    // Ctrl, Alt, Meta and Shift chords are the window's (Ctrl+Home, Alt+Left, ...).
+                    if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta || event.modifiers.shift) {
+                        return reject;
+                    }
                     if (event.text == Key.LeftArrow) {
                         root.kind-picked(mod(root.kind + 5, 6));
                         return accept;
