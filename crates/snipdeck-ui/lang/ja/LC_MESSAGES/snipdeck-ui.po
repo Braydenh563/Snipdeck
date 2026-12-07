@@ -5074,8 +5074,9 @@ msgstr "「{}」を作成"
 msgid "creates “{}” in {}"
 msgstr "「{}」を {} に作成"
 
-msgid "days"
-msgstr "日"
+msgid "day"
+msgid_plural "days"
+msgstr[0] "日"
 
 msgid "default"
 msgstr "既定"

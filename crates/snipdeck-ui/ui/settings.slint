@@ -1403,7 +1403,7 @@ export component SettingsPage inherits Window {
                             label: @tr("Days a copy stays in Recent");
                             decrease-label: @tr("Keep copies for fewer days");
                             increase-label: @tr("Keep copies for more days");
-                            unit: @tr("days");
+                            unit: @tr("day" | "days" % root.recent-max-days);
                             min: 1;
                             max: 30;
                             step: 1;

@@ -1,6 +1,6 @@
 //! Shows the toast while the Panel is hidden. The Panel and the Main window draw the toast
 //! inside themselves; but a paste from the Picker, the capture hotkey and "paste next" all end
-//! with the Panel out of sight, and their "Pasted into Outlook" or "Couldn't reach the
+//! with the Panel out of sight, and their "Pasted into Outlook" or "Couldn’t reach the
 //! clipboard" would never be seen. This follows the controller's toast and shows it in a small
 //! window at the bottom of the screen, only while nothing else of Snipdeck shows toasts.
 

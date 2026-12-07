@@ -5107,8 +5107,10 @@ msgstr "crea «{}»"
 msgid "creates “{}” in {}"
 msgstr "crea «{}» en {}"
 
-msgid "days"
-msgstr "días"
+msgid "day"
+msgid_plural "days"
+msgstr[0] "día"
+msgstr[1] "días"
 
 msgid "default"
 msgstr "predeterminado"

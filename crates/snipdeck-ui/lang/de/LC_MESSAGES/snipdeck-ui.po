@@ -5107,8 +5107,10 @@ msgstr "legt „{}“ an"
 msgid "creates “{}” in {}"
 msgstr "legt „{}“ in {} an"
 
-msgid "days"
-msgstr "Tage"
+msgid "day"
+msgid_plural "days"
+msgstr[0] "Tag"
+msgstr[1] "Tage"
 
 msgid "default"
 msgstr "Standard"
