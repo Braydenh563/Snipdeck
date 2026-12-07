@@ -64,8 +64,8 @@ impl Glue {
         {
             let mut s = self.inner.borrow_mut();
             // Text typed in Styles survives a switch to another tab and back (blind 4, M5).
+            s.query.clear();
             if s.tab != symbols_panel::STYLES_TAB {
-                s.query.clear();
                 s.editor = StylesEditor::default();
             }
             s.selected = 0;
@@ -77,8 +77,12 @@ impl Glue {
     pub fn query(&self, w: &ui::PanelWindow, query: &str, recents: &[SymbolId], lang: Lang) {
         {
             let mut s = self.inner.borrow_mut();
-            query.clone_into(&mut s.query);
-            s.editor.typed(query);
+            // Two fields, two states: the box on Styles is the text to restyle, on the other tabs a filter.
+            if s.tab == symbols_panel::STYLES_TAB {
+                s.editor.typed(query);
+            } else {
+                query.clone_into(&mut s.query);
+            }
             s.selected = 0;
         }
         self.rebuild(w, recents, lang);
@@ -264,9 +268,7 @@ impl Glue {
     fn put_back(&self, w: &ui::PanelWindow, sel: std::ops::Range<usize>) {
         let text = {
             let mut s = self.inner.borrow_mut();
-            let text = s.editor.text().to_owned();
-            s.query.clone_from(&text);
-            text
+            s.editor.text().to_owned()
         };
         w.set_symbol_query(text.as_str().into());
         self.put_selection(w, &sel);
@@ -336,8 +338,17 @@ impl Glue {
                 rows_of(&s.grid, &t, lang)
             }
         };
-        let query = self.inner.borrow().query.clone();
         let tab = self.inner.borrow().tab;
+        // The box shows the Styles text on Styles, the search word on the other tabs; `query` is the filter only.
+        let shown = {
+            let s = self.inner.borrow();
+            if tab == symbols_panel::STYLES_TAB {
+                s.editor.text().to_owned()
+            } else {
+                s.query.clone()
+            }
+        };
+        let query = self.inner.borrow().query.clone();
         let t = ui::SymbolTexts::get(w);
         let empty = self.inner.borrow().grid.items.is_empty();
         let groups: Vec<ui::SymbolGroup> = rows
@@ -351,8 +362,8 @@ impl Glue {
         w.set_symbol_groups(ModelRc::new(VecModel::from(groups)));
         w.set_symbol_rows(ModelRc::new(VecModel::from(rows)));
         w.set_symbol_kind(tab);
-        if w.get_symbol_query() != query.as_str() {
-            w.set_symbol_query(query.as_str().into());
+        if w.get_symbol_query() != shown.as_str() {
+            w.set_symbol_query(shown.as_str().into());
         }
         let styles = tab == symbols_panel::STYLES_TAB;
         w.set_symbol_empty_heading(if styles && empty {
