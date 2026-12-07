@@ -735,10 +735,10 @@ msgid "Colour"
 msgstr "色"
 
 msgid "Colour and place of the new tag"
-msgstr ""
+msgstr "新しいタグの色と配置"
 
 msgid "Colour and place…"
-msgstr ""
+msgstr "色と配置…"
 
 msgid "Colour label"
 msgstr "カラーラベル"
@@ -750,7 +750,7 @@ msgid "Colour of tag {}"
 msgstr "タグ {} の色"
 
 msgid "Colour of the new tag"
-msgstr ""
+msgstr "新しいタグの色"
 
 msgid "Colours"
 msgstr "カラー"
@@ -2375,7 +2375,7 @@ msgid "Nest tag {} under another"
 msgstr "タグ {} を別のタグの下に入れる"
 
 msgid "Nest under"
-msgstr ""
+msgstr "入れ子にする先"
 
 msgid "Nest under…"
 msgstr "入れ子にする先…"
@@ -3039,7 +3039,7 @@ msgid "Pick"
 msgstr "選ぶ"
 
 msgid "Pick a colour and the tag it goes under. Esc closes."
-msgstr ""
+msgstr "色と、入れ子にする親のタグを選びます。Esc で閉じます。"
 
 msgid "Pick a colour from the screen"
 msgstr "画面から色を選ぶ"
@@ -4591,7 +4591,7 @@ msgid "URL-encoded"
 msgstr "URLエンコード"
 
 msgid "Under {}"
-msgstr ""
+msgstr "{} の下"
 
 msgid "Undid {}"
 msgstr "元に戻しました：{}"
@@ -5683,7 +5683,7 @@ msgid "{}, match {}"
 msgstr "{}、{} 番目のエントリ"
 
 msgid "{}, under {}"
-msgstr ""
+msgstr "{}、{} の下"
 
 msgid "{}, {}"
 msgstr "{}、{}"

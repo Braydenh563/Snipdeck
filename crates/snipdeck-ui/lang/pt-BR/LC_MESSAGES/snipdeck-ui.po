@@ -739,10 +739,10 @@ msgid "Colour"
 msgstr "Cor"
 
 msgid "Colour and place of the new tag"
-msgstr ""
+msgstr "Cor e lugar da nova etiqueta"
 
 msgid "Colour and place…"
-msgstr ""
+msgstr "Cor e lugar…"
 
 msgid "Colour label"
 msgstr "Rótulo de cor"
@@ -754,7 +754,7 @@ msgid "Colour of tag {}"
 msgstr "Cor da etiqueta {}"
 
 msgid "Colour of the new tag"
-msgstr ""
+msgstr "Cor da nova etiqueta"
 
 msgid "Colours"
 msgstr "Cores"
@@ -2390,7 +2390,7 @@ msgid "Nest tag {} under another"
 msgstr "Aninhar a etiqueta {} em outra"
 
 msgid "Nest under"
-msgstr ""
+msgstr "Aninhar em"
 
 msgid "Nest under…"
 msgstr "Aninhar em…"
@@ -3055,7 +3055,7 @@ msgid "Pick"
 msgstr "Escolher"
 
 msgid "Pick a colour and the tag it goes under. Esc closes."
-msgstr ""
+msgstr "Escolha uma cor e a etiqueta em que ela ficará. Esc fecha."
 
 msgid "Pick a colour from the screen"
 msgstr "Escolher uma cor da tela"
@@ -4623,7 +4623,7 @@ msgid "URL-encoded"
 msgstr "Codificado para URL"
 
 msgid "Under {}"
-msgstr ""
+msgstr "Em {}"
 
 msgid "Undid {}"
 msgstr "Desfeito: {}"
@@ -5748,7 +5748,7 @@ msgid "{}, match {}"
 msgstr "{}, correspondência {}"
 
 msgid "{}, under {}"
-msgstr ""
+msgstr "{}, em {}"
 
 msgid "{}, {}"
 msgstr "{}, {}"
