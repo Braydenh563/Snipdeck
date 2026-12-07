@@ -224,8 +224,13 @@ pub fn size_before_show(window: &slint::Window, wanted: (f32, f32)) {
 /// width. For a window whose content grows or shrinks (the item editor's More options).
 pub fn set_height_fitted(window: &slint::Window, wanted_h: f32) {
     let now = window.size().to_logical(window.scale_factor());
-    let h = frame::refit_height(now.height, wanted_h, monitor_near_cursor().as_ref());
-    window.set_size(slint::LogicalSize::new(now.width, h));
+    if let Some((w, h)) = frame::refit_size(
+        (now.width, now.height),
+        wanted_h,
+        monitor_near_cursor().as_ref(),
+    ) {
+        window.set_size(slint::LogicalSize::new(w, h));
+    }
 }
 
 /// Keeps a shown regular window (Main, Settings, an editor) inside its monitor's work area:

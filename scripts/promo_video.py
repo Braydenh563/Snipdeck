@@ -14,7 +14,7 @@ docs/promo/snipdeck-promo.mp4 (H.264, yuv420p, 30 fps) and a short GIF.
 Needs: python3 with pillow, ffmpeg on PATH (`apt-get install -y ffmpeg`; Windows: `winget install ffmpeg`).
 Output over 5 MB is gitignored (docs/promo/.gitignore); commit only the script and storyboard.
 No audio. Add music only if licence-free, and credit it in docs/promo/script.md.
-Env: CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=2.
+Env: CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=1.
 """
 
 import argparse
@@ -40,20 +40,27 @@ INK = {"light": (28, 33, 43), "dark": (240, 243, 248)}
 
 # (caption, seconds, [(golden name, theme)]): seconds are split evenly over the stills.
 BEATS = [
-    ("Everything you retype, one click away.", 5, [("main-empty-all", "light"), ("main", "light")]),
-    ("Copy it once. Snipdeck keeps it.", 9, [("main-toast", "dark"), ("main", "light")]),
+    ("Everything you retype, one click away.", 5, [("main", "light"), ("main-tile", "light")]),
+    ("Copy it once. Snipdeck keeps it.", 9, [("panel-recent-rows", "light"), ("main", "light")]),
     ("Open the Panel anywhere, pick, and it pastes.", 9, [("panel", "light"), ("panel-suggest", "light")]),
     ("Templates ask for the blanks, then fill them in.", 8, [("item-editor-template", "light"), ("fill", "light")]),
-    ("Symbols, kaomoji and characters, searchable.", 6, [("picker", "light"), ("picker-scrolled", "light")]),
+    ("Symbols, kaomoji and characters, searchable.", 6, [("symbols-emoji-420", "light"), ("symbols-characters-320", "light")]),
     ("Boards and lists keep it all in order.", 7, [("main-group", "light"), ("main-nested-groups", "light")]),
     ("Every action has a key. Mouse optional.", 5, [("palette", "light"), ("panel-cards", "light")]),
     ("Light, dark and high contrast.", 5, [("main", "dark"), ("main-nested-groups-high-contrast", "light")]),
 ]
+# Rows (2x px) cut off the top of a render. The Symbols goldens are built without a board name, so their
+# Panel header shows a blank title; the video starts below the header instead.
+CROP_TOP = {"symbols-emoji-420": 128, "symbols-characters-320": 128}
 END_CARD = ("Snipdeck", "Your snippets, on a sticky note.", 4)
 
 
+FONTS = ROOT / "crates" / "snipdeck-ui" / "fonts"
+
+
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
-    names = ["Inter-Bold.ttf", "Inter.ttf"] if bold else ["Inter.ttf"]
+    """The app's own IBM Plex Sans, so the captions match the UI; system fonts only if the files are gone."""
+    names = [str(FONTS / ("IBMPlexSans-SemiBold.ttf" if bold else "IBMPlexSans-Regular.ttf"))]
     names += ["DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", "NotoSans-Regular.ttf"]
     for n in names:
         try:
@@ -120,7 +127,7 @@ def end_card(t: float) -> Image.Image:
 def render_shots(shots: Path) -> None:
     env = dict(os.environ, SNIPDECK_SHOT_SCALE="2", SNIPDECK_SHOTS_DIR=str(shots))
     for k, v in (("CARGO_PROFILE_DEV_DEBUG", "0"), ("CARGO_PROFILE_TEST_DEBUG", "0"),
-                 ("CARGO_INCREMENTAL", "0"), ("CARGO_BUILD_JOBS", "2")):
+                 ("CARGO_INCREMENTAL", "0"), ("CARGO_BUILD_JOBS", "1")):
         env.setdefault(k, v)
     shots.mkdir(parents=True, exist_ok=True)
     # Failures at 2x are expected (goldens are 1x); the renders are written before the compare.
@@ -134,7 +141,9 @@ def load(shots: Path, name: str, theme: str) -> Image.Image:
         f = shots / f"{name}.png"  # themeless renders (high contrast)
     if not f.exists():
         sys.exit(f"missing render {f.name}: re-run without --shots, or fix BEATS")
-    return shadowed(fit(Image.open(f).convert("RGB")), theme)
+    im = Image.open(f).convert("RGB")
+    top = CROP_TOP.get(name, 0)
+    return shadowed(fit(im.crop((0, top, im.width, im.height))), theme)
 
 
 def encode(frames: Path, out: Path) -> None:

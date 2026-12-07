@@ -1148,6 +1148,7 @@ where
             });
         }
         wire!(on_item_menu_dismissed, |ctl| ctl.close_item_menu());
+        wire!(on_item_menu_back, |ctl| ctl.back_item_menu());
         wire!(on_stack_started, |ctl| ctl.start_stack());
         wire!(on_stack_ended, |ctl| ctl.end_stack());
         wire_effects!(on_frame_key, |ctl, dx, dy, coarse| ctl
@@ -2291,6 +2292,14 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                         | ItemMenuEntry::GroupDown { enabled: false }
                 ),
                 separator: entry == ItemMenuEntry::Separator,
+                // The rows that open a second level: a caret, and Right opens them.
+                expandable: matches!(
+                    entry,
+                    ItemMenuEntry::MoveTo
+                        | ItemMenuEntry::Colour
+                        | ItemMenuEntry::Tags
+                        | ItemMenuEntry::PasteAs
+                ),
                 destructive: matches!(entry, ItemMenuEntry::Trash | ItemMenuEntry::DeleteGroup),
                 ..Default::default()
             });

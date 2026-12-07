@@ -683,6 +683,7 @@ where
         };
         let opening = !window.window().is_visible();
         let acted = self.board_manager_acted.take();
+        self.sync_board_manager_toast(&window, screen, opening);
         let changed = opening
             || self
                 .shown
@@ -724,6 +725,42 @@ where
         }
     }
 
+    /// Mirrors the host's toast into the Manage boards window, as the Help window does.
+    fn sync_board_manager_toast(
+        &self,
+        window: &ui::BoardManager,
+        screen: &MainScreen,
+        opening: bool,
+    ) {
+        let unchanged = !opening
+            && self
+                .shown
+                .borrow()
+                .as_ref()
+                .is_some_and(|p| p.toast == screen.toast);
+        if unchanged {
+            return;
+        }
+        if let Some(toast) = &screen.toast {
+            window.set_toast_kind(match toast.kind {
+                crate::toast::ToastKind::Neutral => ui::ToastKind::Neutral,
+                crate::toast::ToastKind::Success => ui::ToastKind::Success,
+                crate::toast::ToastKind::Danger => ui::ToastKind::Danger,
+            });
+            window.set_toast_phase(match toast.phase {
+                ToastPhase::Enter => ui::ToastPhase::Enter,
+                ToastPhase::Hold => ui::ToastPhase::Hold,
+                ToastPhase::Exit => ui::ToastPhase::Exit,
+            });
+            window.set_toast_undo_label(wording::toast_button_text(window, toast).into());
+            window.set_toast_text(wording::toast_text(window, &toast.message).into());
+        } else {
+            window.set_toast_text(SharedString::new());
+            window.set_toast_undo_label(SharedString::new());
+            window.set_toast_phase(ui::ToastPhase::Exit);
+        }
+    }
+
     /// The board rows other than row `i` as (row, name): where a deleted board's contents can go.
     fn other_boards(&self, i: i32) -> Vec<(i32, String)> {
         let shown = self.shown.borrow();
@@ -739,6 +776,7 @@ where
     }
 
     /// The Manage boards window, made on first use (`None` if the windowing system cannot).
+    #[allow(clippy::too_many_lines, reason = "one flat list of window callbacks")]
     fn board_manager_window(self: &Rc<Self>) -> Option<ui::BoardManager> {
         if let Some(w) = self.board_manager.borrow().as_ref() {
             return Some(w.clone_strong());
@@ -812,6 +850,15 @@ where
             core.board_manager_acted.set(true);
             core.act(|ctl| ctl.main_delete_board(id, contents));
         });
+        let core = Rc::clone(self);
+        w.on_toast_undo(move || {
+            core.board_manager_acted.set(true);
+            core.act(super::controller::Controller::toast_action);
+        });
+        let core = Rc::clone(self);
+        w.on_toast_dismissed(move || core.act(super::controller::Controller::toast_dismiss));
+        let core = Rc::clone(self);
+        w.on_toast_hover_changed(move |on| core.controller.borrow_mut().toast_hover(on));
         let help = Rc::clone(self);
         w.on_help_requested(move || help.act(|ctl| ctl.main_open_help(HelpTopic::Guide)));
         let core = Rc::clone(self);
@@ -1021,6 +1068,8 @@ where
         let core = Rc::clone(self);
         delete(Box::new(move || {
             crate::trace!("callback editor delete-confirmed");
+            // A board deleted from the manager's own editor: the keyboard goes back to its list.
+            core.board_manager_acted.set(true);
             core.act(Controller::main_editor_delete);
         }));
         let core = Rc::clone(self);
