@@ -37,6 +37,9 @@ If `main` is protected against direct pushes, let `github-actions` bypass the ru
 in a PR first (the workflow then has nothing to commit). Pushing a tag `v1.1.0` yourself still works when
 `Cargo.toml` already says `1.1.0`.
 
+The zip's `tools/launcher` is the launcher minus what `tools/launcher/zip-exclude.txt` lists (the launcher's test fixtures and the two
+developer commands). `scripts/copy-launcher.ps1` applies the list in both zip workflows; `scripts/test_launcher_zip.py` pins what ships.
+
 ## Installer (Setup .exe)
 
 The normal download for a home user is `Snipdeck-Setup-<version>.exe`, built with Inno Setup 6 from
