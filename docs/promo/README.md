@@ -22,9 +22,9 @@ build them, then upload.
 | `store-box-dark.png`, `store-box-light.png` | 2160x2160 | Store > **Box art** (1:1). Same rule |
 | `store-screenshot-01-main.png` ... `-07-lists.png` | 3840x2160 | Store > **Screenshots** (5-8; upload in order, mixed light and dark). Real windows, captions in the top two-thirds, bottom quarter empty. Use the file names as a guide for the caption text field |
 | `github-social-preview.png` | 1280x640, under 1 MB | GitHub > repo **Settings > General > Social preview** |
-| `readme-banner-light.png`, `readme-banner-dark.png` | 1280x400 | top of `README.md`: `<picture>` with a `prefers-color-scheme: dark` source (see below) |
+| `readme-banner-light.png`, `readme-banner-dark.png` | 1280x400 | optional, in addition to the README hero (`docs/images/hero-*.png`, which stays as is); not added to `README.md` yet |
 
-README banner markup (once the files are committed, for instance under `docs/images/`):
+README banner markup, if wanted (commit the two files first, for instance under `docs/images/`; keep the hero where it is):
 
 ```html
 <picture>
