@@ -96,6 +96,11 @@ impl Glue {
             s.selected = 0;
         }
         self.rebuild(w, recents, lang);
+        // The box now holds the Styles text again: put back the selection it had, which the swap of text clamped.
+        if self.inner.borrow().tab == symbols_panel::STYLES_TAB {
+            let sel = self.inner.borrow().editor.selection();
+            self.put_selection(w, &sel);
+        }
     }
 
     /// The window now fits `columns` cells across.

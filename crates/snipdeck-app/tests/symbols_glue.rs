@@ -35,14 +35,22 @@ fn the_styles_text_and_the_search_query_stay_apart_across_tab_switches() {
 
         // To Styles: the box is Styles' own (empty), not the search word.
         g.kind(&w, STYLES_TAB, &[], Lang::En);
-        assert_eq!(w.get_symbol_query(), "", "search text must not reach Styles");
+        assert_eq!(
+            w.get_symbol_query(),
+            "",
+            "search text must not reach Styles"
+        );
         assert_eq!(g.text(), "");
         g.query(&w, "Hello", &[], Lang::En);
         assert_eq!(g.text(), "Hello");
 
         // Back: the search word is back, Styles' text did not leak in.
         g.kind(&w, EMOJI, &[], Lang::En);
-        assert_eq!(w.get_symbol_query(), "cat", "Styles text must not reach search");
+        assert_eq!(
+            w.get_symbol_query(),
+            "cat",
+            "Styles text must not reach search"
+        );
         // And Styles still has its own text.
         g.kind(&w, STYLES_TAB, &[], Lang::En);
         assert_eq!(w.get_symbol_query(), "Hello");
@@ -80,7 +88,62 @@ fn leaving_styles_with_text_does_not_blank_the_other_tabs() {
         g.kind(&w, STYLES_TAB, &[], Lang::En);
         g.query(&w, "Hello world", &[], Lang::En);
         g.kind(&w, EMOJI, &[], Lang::En);
-        assert!(rows(&w) > 0, "Emoji list is blank after leaving Styles with text");
+        assert!(
+            rows(&w) > 0,
+            "Emoji list is blank after leaving Styles with text"
+        );
         assert_eq!(w.get_symbol_empty_heading(), "");
+    });
+}
+
+#[test]
+fn the_styles_selection_comes_back_with_its_text() {
+    on_ui_thread(|| {
+        let w = PanelWindow::new().unwrap();
+        let g = Glue::default();
+        g.opened(&w, &[], Lang::En);
+        g.kind(&w, STYLES_TAB, &[], Lang::En);
+        g.query(&w, "hello world", &[], Lang::En);
+        g.style_selection(&w, 6, 11);
+        g.kind(&w, EMOJI, &[], Lang::En);
+        g.kind(&w, STYLES_TAB, &[], Lang::En);
+        assert_eq!(w.get_symbol_query(), "hello world");
+        assert_eq!(
+            (w.get_symbol_select_from(), w.get_symbol_select_to()),
+            (6, 11)
+        );
+    });
+}
+
+#[test]
+fn a_style_applied_in_styles_never_reaches_the_search_box() {
+    on_ui_thread(|| {
+        let w = PanelWindow::new().unwrap();
+        let g = Glue::default();
+        g.opened(&w, &[], Lang::En);
+        g.kind(&w, STYLES_TAB, &[], Lang::En);
+        g.query(&w, "Hello", &[], Lang::En);
+        assert!(g.style_apply(&w, 1));
+        let styled = g.text();
+        assert_ne!(styled, "Hello");
+        g.kind(&w, EMOJI, &[], Lang::En);
+        assert_eq!(w.get_symbol_query(), "");
+        g.kind(&w, STYLES_TAB, &[], Lang::En);
+        assert_eq!(w.get_symbol_query(), styled.as_str());
+    });
+}
+
+#[test]
+fn the_no_match_message_goes_when_the_search_is_cleared() {
+    on_ui_thread(|| {
+        let w = PanelWindow::new().unwrap();
+        let g = Glue::default();
+        g.opened(&w, &[], Lang::En);
+        g.kind(&w, EMOJI, &[], Lang::En);
+        g.query(&w, "zzzqqqxxx", &[], Lang::En);
+        assert!(!w.get_symbol_empty_heading().is_empty());
+        g.query(&w, "", &[], Lang::En);
+        assert_eq!(w.get_symbol_empty_heading(), "");
+        assert_eq!(w.get_symbol_empty_body(), "");
     });
 }
