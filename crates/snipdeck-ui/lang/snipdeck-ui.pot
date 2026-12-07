@@ -1434,6 +1434,10 @@ msgstr ""
 msgid "Ctrl+Enter or Ctrl+S"
 msgstr ""
 
+#: ui/tip_texts.slint:26
+msgid "Ctrl+K in the Main window finds any action by name."
+msgstr ""
+
 #: ui/settings.slint:159
 msgid "Ctrl+Shift+V"
 msgstr ""
@@ -4156,10 +4160,6 @@ msgstr ""
 
 #: ui/components/empty_state.slint:165
 msgid "Press"
-msgstr ""
-
-#: ui/tip_texts.slint:26
-msgid "Press Ctrl+K in the Main window to find any action by name."
 msgstr ""
 
 #: ui/onboarding.slint:523

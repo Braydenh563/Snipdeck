@@ -1076,6 +1076,9 @@ msgstr "Ctrl+C（“颜色”选项卡）"
 msgid "Ctrl+Enter or Ctrl+S"
 msgstr "Ctrl+Enter 或 Ctrl+S"
 
+msgid "Ctrl+K in the Main window finds any action by name."
+msgstr "在主窗口按 Ctrl+K，可按名称查找任何操作。"
+
 msgid "Ctrl+Shift+V"
 msgstr "Ctrl+Shift+V"
 
@@ -3113,9 +3116,6 @@ msgstr "加号"
 
 msgid "Press"
 msgstr "随时按"
-
-msgid "Press Ctrl+K in the Main window to find any action by name."
-msgstr "在主窗口按 Ctrl+K，可按名称查找任何操作。"
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "在主窗口中按 Ctrl+N，或在面板菜单中选择“新建片段”，然后输入或粘贴文本。"

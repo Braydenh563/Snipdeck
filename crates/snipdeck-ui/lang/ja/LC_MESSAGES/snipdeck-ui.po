@@ -1076,6 +1076,9 @@ msgstr "Ctrl+C（「カラー」タブ）"
 msgid "Ctrl+Enter or Ctrl+S"
 msgstr "Ctrl+Enter または Ctrl+S"
 
+msgid "Ctrl+K in the Main window finds any action by name."
+msgstr "メインウィンドウで Ctrl+K を押すと、名前で操作を探せます。"
+
 msgid "Ctrl+Shift+V"
 msgstr "Ctrl+Shift+V"
 
@@ -3113,9 +3116,6 @@ msgstr "プラス"
 
 msgid "Press"
 msgstr "いつでも"
-
-msgid "Press Ctrl+K in the Main window to find any action by name."
-msgstr "メインウィンドウで Ctrl+K を押すと、名前で操作を探せます。"
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "メインウィンドウで Ctrl+N を押すか、パネルのメニューで「新しいスニペット」を選び、テキストを入力または貼り付けます。"

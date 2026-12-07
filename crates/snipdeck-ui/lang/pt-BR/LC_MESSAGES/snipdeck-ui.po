@@ -1080,6 +1080,9 @@ msgstr "Ctrl+C na aba Cores"
 msgid "Ctrl+Enter or Ctrl+S"
 msgstr "Ctrl+Enter ou Ctrl+S"
 
+msgid "Ctrl+K in the Main window finds any action by name."
+msgstr "Pressione Ctrl+K na janela principal para achar qualquer ação pelo nome."
+
 msgid "Ctrl+Shift+V"
 msgstr "Ctrl+Shift+V"
 
@@ -3127,9 +3130,6 @@ msgstr "Mais"
 
 msgid "Press"
 msgstr "Pressione"
-
-msgid "Press Ctrl+K in the Main window to find any action by name."
-msgstr "Pressione Ctrl+K na janela principal para achar qualquer ação pelo nome."
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Pressione Ctrl+N na janela principal, ou escolha Novo trecho no menu do painel, e digite ou cole seu texto."
