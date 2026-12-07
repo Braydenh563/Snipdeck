@@ -231,6 +231,7 @@ mod tests {
             list: None,
             title_mark: None,
             preview_mark: None,
+            subtitle: None,
             tag_hit: None,
             pinned: false,
             tags: Vec::new(),

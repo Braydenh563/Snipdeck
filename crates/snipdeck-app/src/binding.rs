@@ -624,17 +624,21 @@ where
         let prepared = Rc::new(prepared);
         let prepared_for_finish = Rc::clone(&prepared);
         let this = Rc::clone(self);
-        let back = crate::ui_thread::back_on_ui(
-            move |answer: snipdeck_platform::file_dialog::Answer| {
+        let back =
+            crate::ui_thread::back_on_ui(move |answer: snipdeck_platform::file_dialog::Answer| {
                 this.act(|ctl| ctl.finish_icon_save(&prepared_for_finish, answer));
-            },
-        );
+            });
         prepared.ask(owner, Box::new(back));
     }
 
     /// Runs `f` and applies the effects it returns.
     fn act_effects(self: &Rc<Self>, f: impl FnOnce(&mut Controller<S, C, K, T>) -> Vec<Effect>) {
         let effects = self.act(f);
+        for effect in &effects {
+            if let Effect::SavePalette(file) = effect {
+                self.save_palette(*file);
+            }
+        }
         self.apply(&effects);
     }
 
@@ -676,7 +680,8 @@ where
                     repaint_whole(&window);
                 }
                 Effect::HideColours => window.invoke_close_colours(),
-                Effect::SavePalette(file) => self.save_palette(*file),
+                // Asked by `act_effects` (the dialog needs the shared handle, not `&self`).
+                Effect::SavePalette(_) => {}
                 Effect::HidePanel => {
                     // A list open over the Panel goes with it.
                     self.dropdown.dismiss();
@@ -3040,7 +3045,10 @@ mod tests {
             colour,
             tip: tip.to_owned(),
         };
-        let s = palette_swatches(&[view([255, 0, 0, 255], "red  #ff0000"), view([1, 2, 3, 128], "x")]);
+        let s = palette_swatches(&[
+            view([255, 0, 0, 255], "red  #ff0000"),
+            view([1, 2, 3, 128], "x"),
+        ]);
         assert_eq!(s.len(), 2);
         assert_eq!(s[0].tip, "red  #ff0000");
         assert_eq!(s[0].color, slint::Color::from_argb_u8(255, 255, 0, 0));
@@ -3060,6 +3068,7 @@ mod tests {
             list: None,
             title_mark: None,
             preview_mark: None,
+            subtitle: None,
             tag_hit: None,
             pinned: false,
             tags: Vec::new(),

@@ -68,8 +68,7 @@ pub use trigger_ctl::{HintOutcome, SkipReason, TypedOutcome};
 pub use views::{
     CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Effect, FillSubmission, FillView, OwnFocus,
     PaletteSwatchView, PickerDetail, PickerView, SettingsAction, SideView, StackView, ToastPhase,
-    ToastView,
-    UseResult, View,
+    ToastView, UseResult, View,
 };
 
 /// The board and list the Panel opens on: the list saved in the settings (`saved`, an id text)

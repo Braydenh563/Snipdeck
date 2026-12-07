@@ -7,11 +7,7 @@ use snipdeck_colour::{PaletteCopy, PaletteFile, Rgba8, palette_text};
 use snipdeck_platform::file_dialog::{FakeFilePicker, SaveKind};
 
 use super::*;
-use crate::controller::{
-    ChooseLabel,
-    colour_ctl::SaveTarget,
-    symbol_ctl::SaveOutcome,
-};
+use crate::controller::{ChooseLabel, colour_ctl::SaveTarget, symbol_ctl::SaveOutcome};
 
 const BLUE: Rgba8 = Rgba8::rgb(58, 123, 213);
 const GREEN: Rgba8 = Rgba8::rgb(0, 255, 0);
@@ -30,12 +26,24 @@ fn palette_world() -> World {
         .position(|t| t.palette)
         .expect("the palette's tab");
     w.ctl.select_tab(index);
-    assert_eq!(w.ctl.view().palette.len(), 2, "both colours are in the strip");
+    assert_eq!(
+        w.ctl.view().palette.len(),
+        2,
+        "both colours are in the strip"
+    );
     w
 }
 
 fn last_written(w: &World) -> String {
-    match &w.ctl.services().clipboard.written.last().expect("a write").data()[0] {
+    match &w
+        .ctl
+        .services()
+        .clipboard
+        .written
+        .last()
+        .expect("a write")
+        .data()[0]
+    {
         Data::Text(t) => t.clone(),
         other => panic!("not text: {other:?}"),
     }
@@ -53,8 +61,15 @@ fn a_swatch_shows_its_title_and_hex_and_the_row_shows_rgb_and_hsl() {
     let w = palette_world();
     let view = w.ctl.view();
     assert_eq!(view.palette[0].colour, [58, 123, 213, 255]);
-    assert!(view.palette[0].tip.contains("#3a7bd5"), "{}", view.palette[0].tip);
-    let subtitle = view.rows[0].subtitle.as_deref().expect("words under the row");
+    assert!(
+        view.palette[0].tip.contains("#3a7bd5"),
+        "{}",
+        view.palette[0].tip
+    );
+    let subtitle = view.rows[0]
+        .subtitle
+        .as_deref()
+        .expect("words under the row");
     assert!(subtitle.starts_with("rgb(58, 123, 213)"), "{subtitle}");
     assert!(subtitle.contains("hsl("), "{subtitle}");
 }
@@ -116,7 +131,10 @@ fn copy_all_as_hex_lists_both_colours() {
     let mut w = palette_world();
     assert!(w.ctl.copy_palette(PaletteCopy::Hex));
     let text = last_written(&w);
-    assert!(text.contains("#3a7bd5") && text.contains("#00ff00"), "{text}");
+    assert!(
+        text.contains("#3a7bd5") && text.contains("#00ff00"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -141,7 +159,10 @@ fn a_right_click_on_the_strip_opens_the_palette_menu_with_every_row() {
         .iter()
         .filter(|e| matches!(e.label, ChooseLabel::PaletteFile(_)))
         .count();
-    assert_eq!((copies, files), (PaletteCopy::ALL.len(), PaletteFile::ALL.len()));
+    assert_eq!(
+        (copies, files),
+        (PaletteCopy::ALL.len(), PaletteFile::ALL.len())
+    );
     assert_eq!(menu.entries.len(), 9);
 }
 
@@ -230,7 +251,15 @@ fn export_writes_each_file_the_picker_returns_and_suggests_the_list_name() {
         let mut w = palette_world();
         let target = dir.path().join(name);
         let picker = with_picker(&mut w, Some(target.clone()));
-        let list_name = w.ctl.view().tabs.iter().find(|t| t.palette).expect("tab").name.clone();
+        let list_name = w
+            .ctl
+            .view()
+            .tabs
+            .iter()
+            .find(|t| t.palette)
+            .expect("tab")
+            .name
+            .clone();
         assert_eq!(save(&mut w, file), SaveOutcome::Saved(target.clone()));
         let bytes = std::fs::read(&target).expect("file");
         match file {

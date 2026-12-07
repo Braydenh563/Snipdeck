@@ -311,8 +311,16 @@ mod tests {
         let s = sample();
         let gpl = palette_file(PaletteFile::Gpl, "x", &s).unwrap();
         assert!(gpl.starts_with(b"GIMP Palette\nName: x\n"));
-        assert!(palette_file(PaletteFile::Txt, "x", &s).unwrap().starts_with(b"#3a7bd5  "));
-        assert!(palette_file(PaletteFile::Png, "x", &s).unwrap().starts_with(b"\x89PNG"));
+        assert!(
+            palette_file(PaletteFile::Txt, "x", &s)
+                .unwrap()
+                .starts_with(b"#3a7bd5  ")
+        );
+        assert!(
+            palette_file(PaletteFile::Png, "x", &s)
+                .unwrap()
+                .starts_with(b"\x89PNG")
+        );
         assert_eq!(
             PaletteFile::ALL.map(PaletteFile::extension),
             ["png", "gpl", "txt"]

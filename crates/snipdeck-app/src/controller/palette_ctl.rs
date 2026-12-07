@@ -69,7 +69,10 @@ where
             self.copy_palette(how);
             return Vec::new();
         }
-        match PaletteFile::ALL.get(index - PaletteCopy::ALL.len()).copied() {
+        match PaletteFile::ALL
+            .get(index - PaletteCopy::ALL.len())
+            .copied()
+        {
             Some(file) => vec![Effect::SavePalette(file)],
             None => Vec::new(),
         }
@@ -121,7 +124,11 @@ where
             PaletteFile::Gpl => SaveKind::Gpl,
             PaletteFile::Txt => SaveKind::Txt,
         };
-        let suggested = if name.trim().is_empty() { "palette" } else { name.trim() };
+        let suggested = if name.trim().is_empty() {
+            "palette"
+        } else {
+            name.trim()
+        };
         Ok(IconSave::for_file(kind, suggested, bytes, picker))
     }
 }
