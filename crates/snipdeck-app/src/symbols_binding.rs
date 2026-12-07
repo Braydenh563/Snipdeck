@@ -637,16 +637,7 @@ fn load_art(index: usize) -> Option<slint::Image> {
     let sym = catalog.symbol(index)?;
     let (rgba, px) = match sym.id.kind() {
         Kind::Emoji => (catalog.art(&sym.id, ART_PX)?, ART_PX),
-        Kind::Icon => {
-            let png = catalog.icon_png(&sym.id, ART_PX, ICON_INK)?;
-            let mut reader = png::Decoder::new(std::io::Cursor::new(png.as_slice()))
-                .read_info()
-                .ok()?;
-            let mut buf = vec![0; reader.output_buffer_size()?];
-            let info = reader.next_frame(&mut buf).ok()?;
-            buf.truncate(info.buffer_size());
-            (buf, ART_PX)
-        }
+        Kind::Icon => (catalog.icon_rgba(&sym.id, ART_PX, ICON_INK)?, ART_PX),
         Kind::Kaomoji | Kind::Character => return None,
     };
     let buffer = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(&rgba, px, px);
