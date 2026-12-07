@@ -34,3 +34,27 @@ README banner markup, if wanted (commit the two files first, for instance under 
 ```
 
 Store 1:1 (300x300 app tile) is `docs/images/store-logo-300.png`; the 1920x1080 Store screenshots in `docs/images/store/` are a plain-backdrop alternative.
+
+## Reproduce and improve (nothing here needs starting over)
+
+Everything that makes the images is in the repo; only the 2x renders and the PNGs are not committed.
+
+1. **Renders** (the only slow step, ~40 min at one cargo job): `scripts/release_shots.sh` or, by hand,
+   `SNIPDECK_SHOT_SCALE=2 SNIPDECK_SHOTS_DIR=/tmp/snipdeck-shots CARGO_BUILD_JOBS=1 cargo test -p snipdeck-ui --no-fail-fast --locked -- --test-threads=4`
+   (golden-compare failures at 2x are expected; the renders are written first).
+   In a memory-limited container (~14 GB), rustc is OOM-killed on `snipdeck-ui`; add
+   `--config 'profile.dev.package.snipdeck-ui.codegen-units=1' --config 'profile.test.package.snipdeck-ui.codegen-units=1'`
+   and `CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0`.
+2. **Posters**: `python3 scripts/promo_video.py --shots /tmp/snipdeck-shots --posters` (10 s; needs python3 with pillow only).
+   A full `scripts/promo_video.py` run builds them too. The result is deterministic.
+3. **Check**: `python3 scripts/promo_posters_check.py docs/promo/posters` measures every file against the Store rules
+   (pixel size, file size, bottom-third / bottom-quarter emptiness, text contrast) and exits non-zero on a failure.
+4. **Compare**: `docs/promo/posters.manifest.json` (tracked) lists the render files used (sha256) and each output's sha256, so a
+   rebuild shows exactly what changed.
+
+Where to change things in `scripts/promo_posters.py`: `SCREENSHOTS` (which windows, theme, caption), `hero()` / `fan()` /
+`note_card()` (the abstract card art), `poster()` / `box()` / `social()` / `banner()` (layouts), `backdrop()` (gradient and
+glow). Colours, fonts, the tagline and the window look come from `scripts/promo_video.py` and `design/tokens/palette.json`, so
+the stills follow the films. Store rules used (Microsoft Learn, checked 2026-12): super hero art 3840x2160 with no title text and
+nothing key in the bottom third; poster 1440x2160 and box 2160x2160 with the title in the upper two-thirds and none in the lower
+third; screenshots 3840x2160 PNG, 1-8 of them, key content in the top three quarters, no extra logos or marketing text.
