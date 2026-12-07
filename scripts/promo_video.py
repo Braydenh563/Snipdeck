@@ -204,12 +204,13 @@ class Stage:
         w, h = fmt.w, fmt.h
         self.side = is_portrait(im.size) and fmt.name == "wide"  # tall window on a wide frame: right of the captions
         self.usable = 1.0 if self.side else fmt.usable
-        area_w, area_h = (w * 0.5, h - 80) if self.side else (w - 2 * fmt.pad, h - fmt.top - fmt.band)
+        top = max(fmt.top, 36)  # never flush with the frame's top edge
+        area_w, area_h = (w * 0.5, h - 80) if self.side else (w - 2 * fmt.pad, h - top - fmt.band)
         k = min(area_w / im.width, area_h / im.height, 1.3)
         ww, wh = round(im.width * k), round(im.height * k)
         self.m = (round(w * 0.25), round(h * 0.25))  # canvas margin on every side
         wx = self.m[0] + (round(w * 0.70 - ww / 2) if self.side else (w - ww) // 2)
-        wy = self.m[1] + (40 + (area_h - wh) // 2 if self.side else fmt.top + (area_h - wh) // 2)
+        wy = self.m[1] + (40 + (area_h - wh) // 2 if self.side else top + (area_h - wh) // 2)
         self.win = (wx, wy, wx + ww, wy + wh)
         cw, ch = w + 2 * self.m[0], h + 2 * self.m[1]
         canvas = gradient(theme, (cw * SS, ch * SS)).convert("RGBA")
@@ -838,7 +839,7 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     add(WS, S(one("item-editor-text"), 3.6, (0.0, 0.0, 1.0, 0.8), caption=Caption("CAPTURE", "Or write one yourself, in seconds.")))
     # --- 02 find and paste ---
     add(WS, card("02  FIND AND PASTE", "A few letters.", "Then it is in."))
-    add(ALL, S(seq("promo-search-main", 4), 5.4, (0.17, 0.0, 0.62, 0.55) if fmt.name == "tall" else (0.0, 0.0, 1.0, 0.8), trans="push", gif=True, times=(1.3, 0.5, 0.5, 3.1), keys=(1.3, 1.8, 2.3),
+    add(ALL, S(seq("promo-search-main", 4), 5.4, (0.2, 0.0, 0.75, 0.5) if fmt.name == "tall" else (0.0, 0.0, 1.0, 0.8), trans="push", gif=True, times=(1.3, 0.5, 0.5, 3.1), keys=(1.3, 1.8, 2.3),
                caption=Caption("SEARCH", "Type a few letters. The list narrows."),
                overlays=(Cursor(((0.0, 0.92, 0.6), (1.0, 0.34, 0.036)), clicks=(1.05,)),)))
     add(ALL, S(seq("promo-search-panel", 4), 5.4, (0.0, 0.0, 1.0, 0.7), trans="zoom", gif=True, times=(1.2, 0.55, 0.55, 3.1), keys=(1.2, 1.75, 2.3),
