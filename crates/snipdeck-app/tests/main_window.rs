@@ -1581,6 +1581,21 @@ fn the_palette_does_not_open_over_a_menu() {
 }
 
 #[test]
+fn ctrl_shift_r_opens_the_recent_section_from_the_list_or_the_search_box() {
+    on_ui_thread(|| {
+        let r = rig();
+        assert_eq!(r.ui.get_section(), MainSection::All);
+        r.ui.invoke_focus_items();
+        chord(r.window(), &[Key::Control, Key::Shift], "R");
+        assert_eq!(r.ui.get_section(), MainSection::Recent, "from the list");
+        r.ui.invoke_focus_search();
+        r.ui.set_section(MainSection::All);
+        chord(r.window(), &[Key::Control, Key::Shift], "R");
+        assert_eq!(r.ui.get_section(), MainSection::Recent, "from the search box");
+    });
+}
+
+#[test]
 fn the_recent_section_lists_what_was_copied_and_its_buttons_reach_the_controller() {
     on_ui_thread(|| {
         let r = rig();
