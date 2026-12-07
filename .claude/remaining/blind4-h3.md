@@ -6,6 +6,9 @@
 - Base b4fa2f8 merged; CODEMAP regenerated; panel_logic, panel, inputs_logic, panel_tab_arrows_measure green.
 - Opus review: no needs-fix; nits 2, 3, 5 fixed.
 
+## State (PR #152)
+- Merged base 2bbfc34f (conflicts in panel_window.rs: kept both sides; CODEMAP regenerated twice, tree clean). Four H3 tests green after the merge. CI on the new head is untested; fix any red per the hub.
+
 ## Open
 - Clippy ui+app could not finish locally (`Compiling snipdeck-ui` passes the 10-minute foreground limit); CI runs it.
 - No test for the Left-arrow wrap from the first tab (uses the same cycle path as Ctrl+Tab).
