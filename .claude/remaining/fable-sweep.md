@@ -10,7 +10,7 @@ Cold build of the targeted UI tests took about 35 min here; run only the test fi
 - PR 1 (Fill preview edge, detail pane gap, "Tags…", Help notices row): goldens blessed (13, each diff checked: the nine Fill shots differ only in x 406-424, the preview's right edge), catalogue and code map regenerated, targeted tests green (18 test files), reviewed by a Sonnet reviewer (approve).
 
 ## In work
-- PR #147 (sweep 2, open): Troubleshoot plurals, dock delay enabled rules with reasons, backups row spacing, `settings-lower-light`. Sonnet review: approve.
+- PR #145, #147, #149 merged. PR 4 handed over: see `fable-polish-4.md`.
 - PR 3 (branch `claude/fable-polish-sweep-3`, on top of sweep 2), from a Sonnet copy audit and a Sonnet release audit:
   - Seven count strings are plural ("1 day", "1 item"): Trash and Recent empty states (`main_window.slint`, `panel.slint`), Trash header, `backup-shrunk`, `database-rebuilt` (two). Six locales (pt-BR "Biblioteca reconstruída" gender fixed on the way).
   - "panel"/"picker" in 17 strings are now "Panel"/"Picker" (onboarding, Settings shortcut names, Panel header tips, doctor); "Show or hide the Panel", "Open the Picker", "Open the item’s menu" each merged with their existing twin msgid.

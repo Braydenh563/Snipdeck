@@ -189,7 +189,7 @@ where
     /// "Add to list": saves an emoji or kaomoji as a Text item at the end of the list `origin`
     /// shows (the same path as the quick-add box, so its toast with Undo and Edit appears, and
     /// "no list" says so). Returns whether an item was added. Icons are not text: they get the
-    /// "Icons can't be added to a list yet" toast and `false`.
+    /// "Icons can’t be added to a list yet" toast and `false`.
     pub fn add_symbol_to_list(&mut self, id: &SymbolId, origin: Origin) -> bool {
         let tone = self.settings.symbol_tone;
         let Some(text) = Self::symbol_text(id, tone) else {

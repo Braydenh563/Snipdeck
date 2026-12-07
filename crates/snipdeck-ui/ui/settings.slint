@@ -316,6 +316,8 @@ export component SettingsPage inherits Window {
     // How many copies and how many days the history keeps (the description names them).
     in property <int> recent-max-entries: 200;
     in property <int> recent-max-days: 7;
+    // The unit after the days stepper's number: "1 day", "7 days". Out so a test can read it (the stepper's text is not in the accessibility tree).
+    out property <string> recent-days-unit: @tr("day" | "days" % root.recent-max-days);
     // How many entries Recent holds now: switching it off asks about them when there are some.
     in property <int> recent-count: 0;
     in-out property <bool> reduce-motion: false;
@@ -1331,7 +1333,7 @@ export component SettingsPage inherits Window {
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
                     SettingRow {
                         title: @tr("Keep what you copy in Recent");
-                        description: @tr("Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept.", root.recent-max-entries, root.recent-max-days);
+                        description: @tr("Keeps the text you copy, for the last {} copies or {} day, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept." | "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept." % root.recent-max-days, root.recent-max-entries, root.recent-max-days);
                         Toggle {
                             a11y-label: @tr("Keep what you copy in Recent");
                             checked <=> root.recent-history;
@@ -1403,7 +1405,7 @@ export component SettingsPage inherits Window {
                             label: @tr("Days a copy stays in Recent");
                             decrease-label: @tr("Keep copies for fewer days");
                             increase-label: @tr("Keep copies for more days");
-                            unit: @tr("days");
+                            unit: root.recent-days-unit;
                             min: 1;
                             max: 30;
                             step: 1;
@@ -1501,7 +1503,7 @@ export component SettingsPage inherits Window {
                         }
                         SectionHelp {
                             title: @tr("Never keep copies from these programs");
-                            text: @tr("Nothing you copy in these programs is kept in Recent. Use the program's file name, for example keepass.exe.");
+                            text: @tr("Nothing you copy in these programs is kept in Recent. Use the program’s file name, for example keepass.exe.");
                         }
                     }
                     ProgramList {

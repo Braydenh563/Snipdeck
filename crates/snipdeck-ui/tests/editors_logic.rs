@@ -1816,7 +1816,7 @@ ui_tests! {
         assert_eq!(only.accessible_enabled(), Some(false));
         assert_eq!(
             only.accessible_description().as_deref(),
-            Some("The only board can't be deleted")
+            Some("The only board can’t be deleted")
         );
     }
 
@@ -2292,6 +2292,20 @@ ui_tests! {
                 let said = find(&ui, row, AccessibleRole::Groupbox).accessible_description().unwrap_or_default();
                 assert_eq!(said.starts_with("Used only when"), !on, "{row}, trigger {trigger}: {said}");
             }
+        }
+    }
+
+    // Recent can be kept for one day; the row then says "1 day", not "1 days".
+    fn the_recent_row_words_one_day_as_one() {
+        let (ui, _log) = settings();
+        for (days, said) in [(1, "200 copies or 1 day,"), (7, "200 copies or 7 days,")] {
+            ui.set_recent_max_days(days);
+            settle();
+            let row = find(&ui, "Keep what you copy in Recent", AccessibleRole::Groupbox);
+            let text = row.accessible_description().unwrap_or_default();
+            assert!(text.contains(said), "{days}: {text}");
+            // The stepper under it reads the same way: its unit follows the number.
+            assert_eq!(ui.get_recent_days_unit(), if days == 1 { "day" } else { "days" });
         }
     }
 

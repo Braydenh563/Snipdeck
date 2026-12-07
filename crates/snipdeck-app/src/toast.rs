@@ -39,7 +39,7 @@ pub enum ToastMessage {
     },
     /// "Copied".
     Copied,
-    /// "Copied. {app} runs as administrator, so Snipdeck can't paste into it."
+    /// "Copied. {app} runs as administrator, so Snipdeck can’t paste into it."
     CopiedElevated {
         /// A readable app name.
         app: String,
@@ -72,15 +72,15 @@ pub enum ToastMessage {
     MasterPasswordChanged,
     /// "Master password removed"
     MasterPasswordRemoved,
-    /// "Master password changed. Snipdeck couldn't open the library with it just now; ..."
+    /// "Master password changed. Snipdeck couldn’t open the library with it just now; ..."
     MasterPasswordChangedNotOpen,
-    /// "Master password removed. Snipdeck couldn't open the library just now; ..."
+    /// "Master password removed. Snipdeck couldn’t open the library just now; ..."
     MasterPasswordRemovedNotOpen,
     /// "Windows Hello didn’t work, so it was turned off. You can turn it on again in Settings."
     HelloTurnedOff,
     /// "Windows Hello was not turned on" (the user cancelled the prompt that turns it on)
     HelloNotTurnedOn,
-    /// "Windows Hello didn't work, so it was not turned on" (the prompt that turns it on failed)
+    /// "Windows Hello didn’t work, so it was not turned on" (the prompt that turns it on failed)
     HelloEnrolFailed,
     /// "Unlock your library first, so a copy includes your sensitive items."
     UnlockFirst,
@@ -155,7 +155,7 @@ pub enum ToastMessage {
     TooLargeToSave,
     /// "There is no list to save into. Add a list first."
     NoListToSave,
-    /// "Saved from clipboard": the Main window's Save from clipboard. Its button is Show.
+    /// "Saved from clipboard": the Main window’s Save from clipboard. Its button is Show.
     SavedFromClipboard {
         /// The list it went into.
         list: String,
@@ -178,7 +178,7 @@ pub enum ToastMessage {
         /// The chord as typed in Settings, for example `Ctrl+Alt+Space`.
         chord: String,
     },
-    /// "{chord} can't be used as a shortcut. Choose another in Settings."
+    /// "{chord} can’t be used as a shortcut. Choose another in Settings."
     HotkeyInvalid {
         /// The chord as typed in Settings.
         chord: String,
@@ -215,20 +215,20 @@ pub enum ToastMessage {
     /// "Couldn’t use this item. Try again, or restart Snipdeck if it keeps happening." (the
     /// cause is not known)
     Failed,
-    /// A use that failed for a cause the error names: "Couldn't use this item: the disk is full.
+    /// A use that failed for a cause the error names: "Couldn’t use this item: the disk is full.
     /// Free up some space, then try again."
     UseFailed(Cause),
-    /// "Couldn't open that window" (the Picker or the fill form could not be shown)
+    /// "Couldn’t open that window" (the Picker or the fill form could not be shown)
     WindowNotShown,
     /// "Couldn’t save your settings. Snipdeck will try again."
     SettingsNotSaved,
     /// "Your settings file was damaged. Snipdeck kept what it could read; the original is saved
     /// as settings.json.bad."
     SettingsDamaged,
-    /// "Couldn't read your settings file, so Snipdeck started with the defaults. Changes to
+    /// "Couldn’t read your settings file, so Snipdeck started with the defaults. Changes to
     /// settings won't be saved until you fix or remove the file."
     SettingsUnreadable,
-    /// "Your library couldn't be opened, so it was moved aside to {folder}." With a backup in
+    /// "Your library couldn’t be opened, so it was moved aside to {folder}." With a backup in
     /// the folder it adds that Settings > Rebuild from backup restores the newest one.
     LibrarySetAside {
         /// The folder the library was moved into (a name inside the data folder).
@@ -374,19 +374,19 @@ pub enum ToastMessage {
         /// The sync service's name, or empty for a network location.
         service: String,
     },
-    /// "Couldn't make a backup: the disk is full. ..." (a backup the user asked for)
+    /// "Couldn’t make a backup: the disk is full. ..." (a backup the user asked for)
     BackupFailed(Cause),
-    /// "Couldn't make today's backup. Use Back up now in Settings to try again; ..." (the daily
+    /// "Couldn’t make today’s backup. Use Back up now in Settings to try again; ..." (the daily
     /// run)
     DailyBackupFailed(Cause),
-    /// "Couldn't clear old items out of the Trash. ..." (the daily run)
+    /// "Couldn’t clear old items out of the Trash. ..." (the daily run)
     TrashPurgeFailed,
     /// "Restored 5 items from the backup" (or: nothing was missing).
     BackupRestored {
         /// Items added back.
         items: usize,
     },
-    /// "Couldn't restore that backup: ..."
+    /// "Couldn’t restore that backup: ..."
     RestoreFailed(Cause),
     /// "Database rebuilt: 5 items restored, 2 recovered. Your old database is kept in the folder ...".
     DatabaseRebuilt {
@@ -401,7 +401,7 @@ pub enum ToastMessage {
         /// Sensitive items the old library held that the new one does not.
         missing_sensitive: usize,
     },
-    /// "Couldn't reopen your library. Restart Snipdeck; your files are untouched."
+    /// "Couldn’t reopen your library. Restart Snipdeck; your files are untouched."
     RebuildNeedsRestart,
     /// "Your library was rebuilt, but the cleanup failed. Snipdeck will finish it the next time it starts."
     RebuildUnfinished,
@@ -413,7 +413,7 @@ pub enum ToastMessage {
         /// Items added.
         items: usize,
     },
-    /// "Couldn't import that: ..."
+    /// "Couldn’t import that: ..."
     ImportFailed(Cause),
     /// "Saved {file} in {folder}": an export.
     Exported {
@@ -445,24 +445,24 @@ pub enum ToastMessage {
         /// Whether the tag was added (otherwise removed).
         added: bool,
     },
-    /// "Couldn't export your library: ..."
+    /// "Couldn’t export your library: ..."
     ExportFailed(Cause),
     /// "Your library was erased"
     LibraryErased,
     /// "Couldn’t erase everything. Quit Snipdeck and try again."
     EraseFailed,
-    /// "Couldn't open the folder"
+    /// "Couldn’t open the folder"
     FolderNotOpened,
-    /// "Couldn't open the link" (a web page that did not open)
+    /// "Couldn’t open the link" (a web page that did not open)
     LinkNotOpened,
-    /// "Couldn't change the Windows start-up entry"
+    /// "Couldn’t change the Windows start-up entry"
     AutostartFailed,
     /// "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
     /// (the Store build; only the user can switch the startup task back on)
     AutostartSwitchedOff,
-    /// "Your organisation's policy keeps Snipdeck from starting with Windows"
+    /// "Your organisation’s policy keeps Snipdeck from starting with Windows"
     AutostartPolicy,
-    /// "Couldn't open the log folder"
+    /// "Couldn’t open the log folder"
     CannotOpenLog,
     /// "Saved. This trigger overlaps the trigger of “{other}”, so one of them may never fire."
     TriggerOverlaps {
@@ -471,7 +471,7 @@ pub enum ToastMessage {
     },
     /// "Couldn’t start typing triggers. Nothing will be expanded or suggested."
     TypingUnavailable,
-    /// "Couldn't unlock the encryption key. Nothing was saved."
+    /// "Couldn’t unlock the encryption key. Nothing was saved."
     KeyUnavailable,
     /// "This item was deleted. Nothing was saved."
     ItemGone,
@@ -481,18 +481,18 @@ pub enum ToastMessage {
     StorageFailed,
     /// "Couldn’t save this item. Nothing was changed."
     NotSaved,
-    /// "Couldn't open this item"
+    /// "Couldn’t open this item"
     NotOpened,
-    /// "Couldn't save a draft of what you typed"
+    /// "Couldn’t save a draft of what you typed"
     DraftNotSaved,
     /// A move, reorder or other change to the library that the store refused, for a cause the
-    /// error names: "Couldn't make that change: the disk is full. ..."
+    /// error names: "Couldn’t make that change: the disk is full. ..."
     ChangeFailed(Cause),
-    /// "Couldn't start the screenshot tool" (Take screenshot)
+    /// "Couldn’t start the screenshot tool" (Take screenshot)
     ScreenshotFailed,
     /// "Theme: Dark": the theme was switched from a menu, the palette or Settings.
     ThemeSet(Theme),
-    /// "Keep Panel open: on" (`true`: on top) or "Keep Panel open: off": the Panel's pin
+    /// "Keep Panel open: on" (`true`: on top) or "Keep Panel open: off": the Panel’s pin
     /// was switched from its button or the palette.
     PanelOnTop(bool),
     /// "Pinned" (`on`) or "Unpinned": the pin of `count` items, in the Panel or the Main window.
@@ -504,7 +504,7 @@ pub enum ToastMessage {
     },
     /// "Duplicated".
     Duplicated,
-    /// "List added": the Panel's `+` tab.
+    /// "List added": the Panel’s `+` tab.
     ListAdded,
     /// "List saved": the list editor.
     ListSaved,
@@ -514,7 +514,7 @@ pub enum ToastMessage {
         /// The list that was dragged in.
         list: snipdeck_core::ListId,
     },
-    /// "Settings reset": a section's Reset on the Settings page. The toast's button undoes it
+    /// "Settings reset": a section’s Reset on the Settings page. The toast’s button undoes it
     /// (audit 4 M7).
     SettingsReset,
     /// "Board saved": the board editor.
@@ -525,7 +525,7 @@ pub enum ToastMessage {
     RecentCleared,
     /// "Recently used emoji and colours cleared".
     PickerRecentsCleared,
-    /// "File moved or deleted": a Recent entry's files are gone from where they were copied.
+    /// "File moved or deleted": a Recent entry’s files are gone from where they were copied.
     FileMoved,
     /// "Some files were left out: together they are over 64 MB": a files entry passes the total cap.
     FilesTooLarge,
@@ -536,17 +536,17 @@ pub enum ToastMessage {
     },
     /// "Panel docked to the left edge" (and the others), or `None`: "Panel floats again".
     DockSet(Option<DockEdge>),
-    /// "Couldn't refresh the view": the change worked, but the list on screen could not be read
+    /// "Couldn’t refresh the view": the change worked, but the list on screen could not be read
     /// again and may be out of date.
     NotRefreshed,
-    /// "Icons can't be added to a list yet" (Symbols: Add to list on an icon)
+    /// "Icons can’t be added to a list yet" (Symbols: Add to list on an icon)
     IconNotAddable,
     /// "Saved {name}." (Symbols: Save as... wrote the file)
     IconSaved {
         /// The file name written, without its folder.
         name: String,
     },
-    /// "Couldn't pick a colour from the screen" (the eyedropper failed)
+    /// "Couldn’t pick a colour from the screen" (the eyedropper failed)
     EyedropFailed,
     /// "HDR is on for this screen: {hex} is approximate." (a colour picked on an HDR monitor)
     EyedropHdr {
@@ -559,9 +559,9 @@ pub enum ToastMessage {
         /// The picked colour, `#rrggbb`.
         hex: String,
     },
-    /// "Windows won't let Snipdeck read this screen." (the capture was refused)
+    /// "Windows won’t let Snipdeck read this screen." (the capture was refused)
     EyedropRefused,
-    /// "The screen changed, so the pick ended." / "The pick timed out." (not the user's doing)
+    /// "The screen changed, so the pick ended." / "The pick timed out." (not the user’s doing)
     EyedropEnded {
         /// Whether it was the time limit (else the display changed).
         timed_out: bool,

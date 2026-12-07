@@ -411,8 +411,8 @@ msgstr "背景：白"
 msgid "Backed up"
 msgstr "バックアップ済み"
 
-msgid "Backed up, but {} item could not be included: \"{}\". Its attachment could not be read."
-msgid_plural "Backed up, but {} items could not be included, such as \"{}\". Their attachments could not be read."
+msgid "Backed up, but {} item could not be included: “{}”. Its attachment could not be read."
+msgid_plural "Backed up, but {} items could not be included, such as “{}”. Their attachments could not be read."
 msgstr[0] "バックアップしましたが、{} 個のスニペット「{}」など、添付ファイルを読み取れず含められなかったものがあります。"
 
 msgid "Backup folder"
@@ -433,7 +433,7 @@ msgstr "バックアップとデータ"
 msgid "Beeftext export"
 msgstr "Beeftext のエクスポート"
 
-msgid "Before a choice option, it is the one to start on. An empty option is the \"none\" choice."
+msgid "Before a choice option, it is the one to start on. An empty option is the “none” choice."
 msgstr "選択肢の前に付けると、最初に選ばれる選択肢になります。空の選択肢は「なし」の選択です。"
 
 msgid "Below"
@@ -869,32 +869,8 @@ msgstr "{} {} をコピー"
 msgid "CopyQ export"
 msgstr "CopyQ エクスポート"
 
-msgid "Couldn't change the Windows start-up entry"
+msgid "Couldn’t change the Windows start-up entry"
 msgstr "Windows のスタートアップ項目を変更できませんでした"
-
-msgid "Couldn't open that window"
-msgstr "そのウィンドウを開けませんでした"
-
-msgid "Couldn't open the folder"
-msgstr "フォルダーを開けませんでした"
-
-msgid "Couldn't open the link"
-msgstr "リンクを開けませんでした"
-
-msgid "Couldn't open the log folder"
-msgstr "ログフォルダーを開けませんでした"
-
-msgid "Couldn't open this item"
-msgstr "このスニペットを開けませんでした"
-
-msgid "Couldn't pick a colour from the screen"
-msgstr "画面から色を選べませんでした"
-
-msgid "Couldn't save a draft of what you typed"
-msgstr "入力中の内容の下書きを保存できませんでした"
-
-msgid "Couldn't start the screenshot tool"
-msgstr "スクリーンショットのツールを起動できませんでした"
 
 msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
 msgstr "ごみ箱の古いスニペットを削除できませんでした。Snipdeck を再起動して再試行してください。失敗が続く場合は、データフォルダーに書き込めるか確認してください。"
@@ -992,8 +968,26 @@ msgstr "今日のバックアップを作成できませんでした。バック
 msgid "Couldn’t make today’s backup: the disk is full. Free up some space, then use Back up now in Settings."
 msgstr "今日のバックアップを作成できませんでした。ディスクがいっぱいです。空き容量を確保し、設定の「今すぐバックアップ」をお使いください。"
 
+msgid "Couldn’t open that window"
+msgstr "そのウィンドウを開けませんでした"
+
 msgid "Couldn’t open the encryption key. Nothing was saved."
 msgstr "暗号化キーを開けませんでした。何も保存されていません。"
+
+msgid "Couldn’t open the folder"
+msgstr "フォルダーを開けませんでした"
+
+msgid "Couldn’t open the link"
+msgstr "リンクを開けませんでした"
+
+msgid "Couldn’t open the log folder"
+msgstr "ログフォルダーを開けませんでした"
+
+msgid "Couldn’t open this item"
+msgstr "このスニペットを開けませんでした"
+
+msgid "Couldn’t pick a colour from the screen"
+msgstr "画面から色を選べませんでした"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "クリップボードにアクセスできませんでした。別のアプリが使用中の可能性があります。"
@@ -1031,11 +1025,17 @@ msgstr "バックアップを復元できませんでした。ディスクがい
 msgid "Couldn’t restore that backup: your library is locked. Unlock it, then try again."
 msgstr "バックアップを復元できませんでした。ライブラリがロックされています。ロックを解除して、もう一度お試しください。"
 
+msgid "Couldn’t save a draft of what you typed"
+msgstr "入力中の内容の下書きを保存できませんでした"
+
 msgid "Couldn’t save this item. Nothing was changed."
 msgstr "このスニペットを保存できませんでした。何も変更されていません。"
 
 msgid "Couldn’t save your settings. Snipdeck will try again."
 msgstr "設定を保存できませんでした。Snipdeck が再試行します。"
+
+msgid "Couldn’t start the screenshot tool"
+msgstr "スクリーンショットのツールを起動できませんでした"
 
 msgid "Couldn’t start typing triggers. Nothing will be expanded or suggested."
 msgstr "入力トリガーを開始できませんでした。展開も提案も行われません。"
@@ -1407,7 +1407,7 @@ msgstr "すべてのリストとそのスニペット。「編集」で名前、
 msgid "Everything checks out."
 msgstr "問題ありません。"
 
-msgid "Everything in the Trash is deleted for good. This can't be undone."
+msgid "Everything in the Trash is deleted for good. This can’t be undone."
 msgstr "ごみ箱の中身はすべて完全に削除されます。この操作は元に戻せません。"
 
 msgid "Everything in your library goes: boards, lists, items, images, drafts and backups. Export first if you want a copy. Your settings stay. Deleted files may still be recoverable with disk tools unless your disk is encrypted."
@@ -1758,7 +1758,7 @@ msgstr "アイコン"
 msgid "Icons"
 msgstr "アイコン"
 
-msgid "Icons can't be added to a list yet"
+msgid "Icons can’t be added to a list yet"
 msgstr "アイコンはまだリストに追加できません"
 
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
@@ -1945,8 +1945,9 @@ msgstr "コピーした内容を「最近」に残す"
 msgid "Keep what you copy in Recent?"
 msgstr "コピーした内容を「最近」に残しますか？"
 
-msgid "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
-msgstr "コピーしたテキストを、直近 {} 回のコピーまたは {} 日間のどちらか早い方まで保持します。あとで見つけたり、リストに保存したりできます。機密スニペット、パスワードマネージャー、除外したアプリのテキストは保持されません。"
+msgid "Keeps the text you copy, for the last {} copies or {} day, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
+msgid_plural "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
+msgstr[0] "コピーしたテキストを、直近 {} 回のコピーまたは {} 日間のどちらか早い方まで保持します。あとで見つけたり、リストに保存したりできます。機密スニペット、パスワードマネージャー、除外したアプリのテキストは保持されません。"
 
 msgid "Keyboard shortcuts"
 msgstr "キーボードショートカット"
@@ -2580,8 +2581,9 @@ msgstr "まだコピーされたものはありません"
 msgid "Nothing has this label"
 msgstr "このラベルのものはありません"
 
-msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
-msgstr "「はい」を選ぶまで何も保存されず、設定でいつでも変更できます。「最近」は、コピーしたテキストを、直近 {} 件または {} 日間のどちらか先に達した分だけ、このコンピューターにのみ保存します。パスワード管理ツールからのパスワードや機密スニペットは保存されません。"
+msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
+msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
+msgstr[0] "「はい」を選ぶまで何も保存されず、設定でいつでも変更できます。「最近」は、コピーしたテキストを、直近 {} 件または {} 日間のどちらか先に達した分だけ、このコンピューターにのみ保存します。パスワード管理ツールからのパスワードや機密スニペットは保存されません。"
 
 msgid "Nothing matches the filter"
 msgstr "絞り込みに一致するものはありません"
@@ -2634,7 +2636,7 @@ msgstr "何も追加されませんでした。フォルダー、および空・
 msgid "Nothing with this tag matches “{}”."
 msgstr "このタグの項目に「{}」に一致するものはありません。"
 
-msgid "Nothing you copy in these programs is kept in Recent. Use the program's file name, for example keepass.exe."
+msgid "Nothing you copy in these programs is kept in Recent. Use the program’s file name, for example keepass.exe."
 msgstr "これらのプログラムでコピーした内容は「最近」に保存されません。プログラムのファイル名を使ってください（例：keepass.exe）。"
 
 msgid "Numbers the first nine rows so pressing Alt+1 to 9 uses that item."
@@ -3204,7 +3206,7 @@ msgstr "RGB"
 msgid "RTF"
 msgstr "RTF"
 
-msgid "Reach the notification's buttons"
+msgid "Reach the notification’s buttons"
 msgstr "通知のボタンへ移動"
 
 msgid "Ready. Press Test to check it."
@@ -3235,8 +3237,9 @@ msgstr[0] "「最近」には{n}件のコピーがあります。オフにする
 msgid "Recent is locked"
 msgstr "「最近」はロックされています"
 
-msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings."
-msgstr "「最近」は、コピーしたテキストをこのコンピューターにのみ、直近 {} 回のコピーまたは {} 日間のどちらか早い方まで保持します。パスワードマネージャーのパスワードと機密スニペットは保持されません。設定でいつでも変更できます。"
+msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings."
+msgid_plural "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings."
+msgstr[0] "「最近」は、コピーしたテキストをこのコンピューターにのみ、直近 {} 回のコピーまたは {} 日間のどちらか早い方まで保持します。パスワードマネージャーのパスワードと機密スニペットは保持されません。設定でいつでも変更できます。"
 
 msgid "Recent messages"
 msgstr "最近のメッセージ"
@@ -3518,8 +3521,8 @@ msgstr "{} に保存しました。同じテキストはすでに {} にあり�
 msgid "Saved {}"
 msgstr "{} を保存しました"
 
-msgid "Saved {}, but {} item could not be included: \"{}\". Its attachment could not be read."
-msgid_plural "Saved {}, but {} items could not be included, such as \"{}\". Their attachments could not be read."
+msgid "Saved {}, but {} item could not be included: “{}”. Its attachment could not be read."
+msgid_plural "Saved {}, but {} items could not be included, such as “{}”. Their attachments could not be read."
 msgstr[0] "{} を保存しましたが、{} 個のスニペット「{}」など、添付ファイルを読み取れず含められなかったものがあります。"
 
 msgid "Saved {}: {} of {} items. Sensitive items and items with no text are left out."
@@ -4138,14 +4141,14 @@ msgstr "そのファイルは {} MB を超えています。スニペットに�
 msgid "That is too many files to add at once"
 msgstr "一度に追加するファイルが多すぎます"
 
-msgid "That isn't a Ditto file."
-msgstr "Ditto のファイルではありません。"
-
 msgid "That isn’t a Beeftext export."
 msgstr "これは Beeftext のエクスポートではありません。"
 
 msgid "That isn’t a CopyQ export."
 msgstr "CopyQ のエクスポートファイルではありません。"
+
+msgid "That isn’t a Ditto file."
+msgstr "Ditto のファイルではありません。"
 
 msgid "That isn’t a PhraseExpress CSV export."
 msgstr "これは PhraseExpress の CSV エクスポートではありません。"
@@ -4262,7 +4265,7 @@ msgstr "最新のバックアップは {} のものです。"
 msgid "The newest crash report is {}."
 msgstr "最新のクラッシュレポートは {} です。"
 
-msgid "The only board can't be deleted"
+msgid "The only board can’t be deleted"
 msgstr "唯一のボードは削除できません"
 
 msgid "The report holds versions and settings switches, never your items."
@@ -4271,11 +4274,11 @@ msgstr "レポートにはバージョンと設定のスイッチが含まれ、
 msgid "The screen changed, so the colour pick ended"
 msgstr "画面が変わったため、色の選択を終了しました"
 
-msgid "The selected item is deleted for good. This can't be undone."
-msgid_plural "The selected items are deleted for good. This can't be undone."
+msgid "The selected item is deleted for good. This can’t be undone."
+msgid_plural "The selected items are deleted for good. This can’t be undone."
 msgstr[0] "選択したスニペットを完全に削除します。この操作は元に戻せません。"
 
-msgid "The sensitive item \"{}\" cannot be unlocked with this computer’s key and was skipped."
+msgid "The sensitive item “{}” cannot be unlocked with this computer’s key and was skipped."
 msgstr "機密スニペット「{}」は、このコンピューターのキーではロックを解除できないため、スキップされました。"
 
 msgid "The shortcut for each is shown beside it."
@@ -4299,8 +4302,8 @@ msgstr "{}のトリガーがこれと同じ文字で始まるため、これは�
 msgid "The two passwords are not the same."
 msgstr "2つのパスワードが一致しません。"
 
-msgid "The {n} entry in Recent is removed. This can't be undone."
-msgid_plural "All {n} entries in Recent are removed. This can't be undone."
+msgid "The {n} entry in Recent is removed. This can’t be undone."
+msgid_plural "All {n} entries in Recent are removed. This can’t be undone."
 msgstr[0] "「最近」の {n} 件を削除します。この操作は元に戻せません。"
 
 msgid "Theme"
@@ -4563,9 +4566,6 @@ msgstr "入力によるトリガーは Windows でのみ動作します。"
 msgid "UI 3"
 msgstr "UI 3"
 
-msgid "UPPER CASE"
-msgstr "大文字"
-
 msgid "UPPERCASE"
 msgstr "大文字"
 
@@ -4827,7 +4827,7 @@ msgstr "Windows"
 msgid "Windows Hello did not unlock Snipdeck. Use your master password."
 msgstr "Windows Hello では Snipdeck のロックを解除できませんでした。マスターパスワードを使ってください。"
 
-msgid "Windows Hello didn't work, so it was not turned on"
+msgid "Windows Hello didn’t work, so it was not turned on"
 msgstr "Windows Hello が動作しなかったため、オンにしませんでした"
 
 msgid "Windows Hello didn’t work, so it was turned off. You can turn it on again in Settings."
@@ -4881,7 +4881,7 @@ msgstr "Windows が Snipdeck によるこの画面の読み取りを許可して
 msgid "With Recent turned on, it keeps what you copy in other programs."
 msgstr "「最近」をオンにすると、他のプログラムでコピーした内容が残ります。"
 
-msgid "Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
+msgid "Words match anywhere in a title or body. “Quotes” match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
 msgstr "語はタイトルや本文のどこにでも一致します。\"引用符\" で語句を、-語 で除外を、tag:、list:、kind:、is:pinned（ピン留め） で絞り込みを指定します。"
 
 msgid "Wrap"
@@ -4941,7 +4941,7 @@ msgstr "ライブラリを再構築しましたが、後片付けに失敗しま
 msgid "Your old library is kept in the folder {}."
 msgstr "以前のライブラリはフォルダー {} に残してあります。"
 
-msgid "Your organisation's policy keeps Snipdeck from starting with Windows"
+msgid "Your organisation’s policy keeps Snipdeck from starting with Windows"
 msgstr "組織のポリシーにより、Snipdeck は Windows と同時に起動できません"
 
 msgid "Your sensitive items will be protected by Windows alone."
@@ -5074,8 +5074,9 @@ msgstr "「{}」を作成"
 msgid "creates “{}” in {}"
 msgstr "「{}」を {} に作成"
 
-msgid "days"
-msgstr "日"
+msgid "day"
+msgid_plural "days"
+msgstr[0] "日"
 
 msgid "default"
 msgstr "既定"
@@ -5192,9 +5193,6 @@ msgstr "リストの変更"
 
 msgid "lists rename delete reorder move"
 msgstr "リスト 名前変更 削除 並べ替え 移動"
-
-msgid "lower case"
-msgstr "小文字"
 
 msgid "lowercase"
 msgstr "小文字"
