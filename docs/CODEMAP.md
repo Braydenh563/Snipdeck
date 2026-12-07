@@ -11737,7 +11737,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/master_password.rs` | 93 |
 | `crates/snipdeck-app/tests/menu_form_texts.rs` | 3 |
 | `crates/snipdeck-app/tests/name_texts.rs` | 4 |
-| `crates/snipdeck-app/tests/panel_window.rs` | 109 |
+| `crates/snipdeck-app/tests/panel_window.rs` | 110 |
 | `crates/snipdeck-app/tests/picker_window.rs` | 21 |
 | `crates/snipdeck-app/tests/rebuild.rs` | 8 |
 | `crates/snipdeck-app/tests/recent_at_rest.rs` | 5 |
@@ -11910,7 +11910,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/blind3_manage_size.rs` | 1 |
 | `crates/snipdeck-ui/tests/blind3_tag_chip.rs` | 1 |
 | `crates/snipdeck-ui/tests/blind3_template_scroll.rs` | 1 |
-| `crates/snipdeck-ui/tests/blind4_lows.rs` | 7 |
+| `crates/snipdeck-ui/tests/blind4_lows.rs` | 8 |
 | `crates/snipdeck-ui/tests/button_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/buttons.rs` | 4 |
 | `crates/snipdeck-ui/tests/colour_reselect.rs` | 2 |
