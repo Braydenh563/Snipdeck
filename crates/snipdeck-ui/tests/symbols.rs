@@ -1306,7 +1306,10 @@ fn the_styles_focus_ring_keeps_clear_space_above_the_buttons() {
             let rows: Vec<u32> = (first_ring_row..first_ring_row + 8)
                 .filter(|&r| frame.pixel(col, r) == ring)
                 .collect();
-            assert!(!rows.is_empty(), "dark={dark} scale={scale}: the focused field draws its ring");
+            assert!(
+                !rows.is_empty(),
+                "dark={dark} scale={scale}: the focused field draws its ring"
+            );
             let last = *rows.last().unwrap();
             assert!(
                 (last as f32 + 1.0 - ring_bottom).abs() <= 1.0,
@@ -1319,7 +1322,14 @@ fn the_styles_focus_ring_keeps_clear_space_above_the_buttons() {
 /// Ink of the first glyph of the field's text: (leftmost column, topmost row, bottom row), counting only the columns
 /// within 4px of the leftmost (the caret after a typed glyph and the clear button stay out of it); `not` is a colour
 /// that is no ink (the caret's, while the ghost text is measured: the caret is drawn on its first column).
-fn first_glyph(frame: &Frame, x0: u32, y0: u32, h: u32, bg: [u8; 3], not: [u8; 3]) -> (u32, u32, u32) {
+fn first_glyph(
+    frame: &Frame,
+    x0: u32,
+    y0: u32,
+    h: u32,
+    bg: [u8; 3],
+    not: [u8; 3],
+) -> (u32, u32, u32) {
     // `x0` is where the text area starts (after any leading icon).
     let ink = |x: u32, y: u32| frame.pixel(x, y) != bg && frame.pixel(x, y) != not;
     let (xs, ys) = (x0..(x0 + 60), (y0 + 3)..(y0 + h - 3));
@@ -1359,7 +1369,11 @@ fn the_placeholder_starts_where_the_typed_text_starts() {
                 let (x0, y0, h) = (text_x as u32, y as u32, h as u32);
                 let bg = ghost_frame.pixel(x0 + 3, y0 + 3 + h / 2);
                 // The caret is `text.primary`, solid and 2px wide, the whole line tall; the ghost text is `text.secondary`.
-                let caret = if dark { [0xEB, 0xE9, 0xE7] } else { [0x17, 0x16, 0x13] };
+                let caret = if dark {
+                    [0xEB, 0xE9, 0xE7]
+                } else {
+                    [0x17, 0x16, 0x13]
+                };
                 let ghost = first_glyph(&ghost_frame, x0, y0, h, bg, caret);
                 let caret_left = (x0..(x0 + 60))
                     .find(|&cx| {
@@ -1392,9 +1406,7 @@ fn the_placeholder_starts_where_the_typed_text_starts() {
 fn every_text_input_starts_at_the_placeholders_left_edge() {
     fn check(root: &impl ComponentHandle, what: &str) {
         let find = |id: &str| {
-            let mut v: Vec<_> = ElementQuery::from_root(root)
-                .match_id(id)
-                .find_all();
+            let mut v: Vec<_> = ElementQuery::from_root(root).match_id(id).find_all();
             v.sort_by(|a, b| {
                 let (a, b) = (a.absolute_position(), b.absolute_position());
                 a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x))
@@ -1406,7 +1418,10 @@ fn every_text_input_starts_at_the_placeholders_left_edge() {
         assert_eq!(flicks.len(), views.len(), "{what}");
         for (f, v) in flicks.iter().zip(&views) {
             let (f, v) = (f.absolute_position(), v.absolute_position());
-            assert!((f.x - v.x).abs() < 0.5 && (f.y - v.y).abs() < 0.5, "{what}: input at {f:?}, placeholder at {v:?}");
+            assert!(
+                (f.x - v.x).abs() < 0.5 && (f.y - v.y).abs() < 0.5,
+                "{what}: input at {f:?}, placeholder at {v:?}"
+            );
         }
     }
     for kind in [1, 5] {
