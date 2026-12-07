@@ -735,6 +735,12 @@ msgstr "Réduire la barre latérale (Ctrl+B)"
 msgid "Colour"
 msgstr "Couleur"
 
+msgid "Colour and place of the new tag"
+msgstr ""
+
+msgid "Colour and place…"
+msgstr ""
+
 msgid "Colour label"
 msgstr "Libellé de couleur"
 
@@ -743,6 +749,9 @@ msgstr "Couleur du groupe « {} »"
 
 msgid "Colour of tag {}"
 msgstr "Couleur de l’étiquette {}"
+
+msgid "Colour of the new tag"
+msgstr ""
 
 msgid "Colours"
 msgstr "Couleurs"
@@ -2377,6 +2386,9 @@ msgstr "Imbriquer l’étiquette {} sous"
 msgid "Nest tag {} under another"
 msgstr "Imbriquer l’étiquette {} sous une autre"
 
+msgid "Nest under"
+msgstr ""
+
 msgid "Nest under…"
 msgstr "Imbriquer dans…"
 
@@ -3038,6 +3050,9 @@ msgstr "Export PhraseExpress (CSV)"
 
 msgid "Pick"
 msgstr "Choisir"
+
+msgid "Pick a colour and the tag it goes under. Esc closes."
+msgstr ""
 
 msgid "Pick a colour from the screen"
 msgstr "Choisir une couleur à l'écran"
@@ -4604,6 +4619,9 @@ msgstr "MAJUSCULES"
 msgid "URL-encoded"
 msgstr "Encodé pour URL"
 
+msgid "Under {}"
+msgstr ""
+
 msgid "Undid {}"
 msgstr "Annulé : {}"
 
@@ -5725,6 +5743,9 @@ msgstr "{}, vide pour aujourd'hui"
 
 msgid "{}, match {}"
 msgstr "{}, correspondance {}"
+
+msgid "{}, under {}"
+msgstr ""
 
 msgid "{}, {}"
 msgstr "{}, {}"

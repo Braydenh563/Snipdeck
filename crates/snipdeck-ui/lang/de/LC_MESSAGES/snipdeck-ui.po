@@ -735,6 +735,12 @@ msgstr "Seitenleiste einklappen (Ctrl+B)"
 msgid "Colour"
 msgstr "Farbe"
 
+msgid "Colour and place of the new tag"
+msgstr ""
+
+msgid "Colour and place…"
+msgstr ""
+
 msgid "Colour label"
 msgstr "Farbmarkierung"
 
@@ -743,6 +749,9 @@ msgstr "Farbe der Gruppe „{}“"
 
 msgid "Colour of tag {}"
 msgstr "Farbe der Markierung {}"
+
+msgid "Colour of the new tag"
+msgstr ""
 
 msgid "Colours"
 msgstr "Farben"
@@ -2377,6 +2386,9 @@ msgstr "Tag {} einordnen unter"
 msgid "Nest tag {} under another"
 msgstr "Tag {} unter einen anderen einordnen"
 
+msgid "Nest under"
+msgstr ""
+
 msgid "Nest under…"
 msgstr "Verschachteln in …"
 
@@ -3038,6 +3050,9 @@ msgstr "PhraseExpress-Export (CSV)"
 
 msgid "Pick"
 msgstr "Wählen"
+
+msgid "Pick a colour and the tag it goes under. Esc closes."
+msgstr ""
 
 msgid "Pick a colour from the screen"
 msgstr "Farbe vom Bildschirm wählen"
@@ -4604,6 +4619,9 @@ msgstr "GROSSBUCHSTABEN"
 msgid "URL-encoded"
 msgstr "URL-codiert"
 
+msgid "Under {}"
+msgstr ""
+
 msgid "Undid {}"
 msgstr "Rückgängig: {}"
 
@@ -5725,6 +5743,9 @@ msgstr "{}, leer lassen für heute"
 
 msgid "{}, match {}"
 msgstr "{}, Textbaustein {}"
+
+msgid "{}, under {}"
+msgstr ""
 
 msgid "{}, {}"
 msgstr "{}, {}"
