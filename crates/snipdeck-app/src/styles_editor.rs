@@ -48,13 +48,19 @@ impl StylesEditor {
         self.sel = self.clamp(from.min(to)..from.max(to));
     }
 
-    /// The text the style rows show: the selection, or all of it while nothing is selected.
+    /// The text the style rows show: the selection, or all of it while nothing (or only blanks) is selected.
     #[must_use]
     pub fn preview(&self) -> &str {
-        if self.sel.is_empty() {
-            &self.text
+        &self.text[self.target()]
+    }
+
+    /// What a style is written in: the selection, or all the text while nothing, or only blanks, is selected
+    /// (a lone space selected is no part to restyle; the rows would have nothing to show).
+    fn target(&self) -> Range<usize> {
+        if self.text[self.sel.clone()].trim().is_empty() {
+            0..self.text.len()
         } else {
-            &self.text[self.sel.clone()]
+            self.sel.clone()
         }
     }
 
@@ -67,11 +73,7 @@ impl StylesEditor {
         } else {
             Some(*FancyStyle::ALL.get(row)?)
         };
-        let range = if self.sel.is_empty() {
-            0..self.text.len()
-        } else {
-            self.sel.clone()
-        };
+        let range = self.target();
         let next = fancy_range(&self.text, range.clone(), style);
         if next == self.text {
             return None;
@@ -305,5 +307,13 @@ mod tests {
         assert_eq!(e.count("𝐡", CASE), 1);
         assert!(e.replace_all("𝐡", "H", CASE));
         assert_eq!(e.text(), "H𝐢");
+    }
+
+    #[test]
+    fn a_selection_of_only_blanks_previews_and_styles_all_the_text() {
+        let mut e = editor("hello world", 5, 6);
+        assert_eq!(e.preview(), "hello world");
+        e.apply(0).expect("bold");
+        assert_eq!(e.text(), "𝐡𝐞𝐥𝐥𝐨 𝐰𝐨𝐫𝐥𝐝");
     }
 }

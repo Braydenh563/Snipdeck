@@ -147,3 +147,44 @@ fn the_no_match_message_goes_when_the_search_is_cleared() {
         assert_eq!(w.get_symbol_empty_body(), "");
     });
 }
+
+#[test]
+fn the_styles_text_survives_closing_and_reopening_on_any_tab() {
+    on_ui_thread(|| {
+        for last_tab in [STYLES_TAB, EMOJI] {
+            let w = PanelWindow::new().unwrap();
+            let g = Glue::default();
+            g.opened(&w, &[], Lang::En);
+            g.kind(&w, STYLES_TAB, &[], Lang::En);
+            g.query(&w, "keep me", &[], Lang::En);
+            g.kind(&w, EMOJI, &[], Lang::En);
+            g.query(&w, "cat", &[], Lang::En);
+            g.kind(&w, last_tab, &[], Lang::En);
+            // Symbols is closed and opened again.
+            g.opened(&w, &[], Lang::En);
+            g.kind(&w, EMOJI, &[], Lang::En);
+            assert_eq!(
+                w.get_symbol_query(),
+                "",
+                "the search starts clean (last tab {last_tab})"
+            );
+            g.kind(&w, STYLES_TAB, &[], Lang::En);
+            assert_eq!(w.get_symbol_query(), "keep me", "last tab {last_tab}");
+            assert_eq!(g.text(), "keep me");
+        }
+    });
+}
+
+#[test]
+fn a_blank_selection_in_styles_still_lists_the_styles() {
+    on_ui_thread(|| {
+        let w = PanelWindow::new().unwrap();
+        let g = Glue::default();
+        g.opened(&w, &[], Lang::En);
+        g.kind(&w, STYLES_TAB, &[], Lang::En);
+        g.query(&w, "hello world", &[], Lang::En);
+        g.style_selection(&w, 5, 6);
+        assert!(rows(&w) > 0);
+        assert_eq!(w.get_symbol_empty_heading(), "");
+    });
+}
