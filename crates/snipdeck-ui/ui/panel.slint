@@ -571,6 +571,8 @@ export component PanelWindow inherits Window {
     in-out property <bool> item-menu-shift: false;
     callback item-menu-activated(int);
     callback item-menu-dismissed();
+    // Left or Esc in a second level of the item menu.
+    callback item-menu-back();
     callback list-menu-requested(int);
     callback list-menu-activated(int);
     callback list-menu-dismissed();
@@ -3522,11 +3524,13 @@ export component PanelWindow inherits Window {
             entries: root.item-menu-entries;
             label: root.item-menu-label != "" ? root.item-menu-label : @tr("Item actions");
             icons: false;
+            nested: root.item-menu-label != "";
             init => { self.focus-menu(); }
             activated(i) => {
                 root.item-menu-shift = self.shift;
                 root.item-menu-activated(i);
             }
+            back => { root.item-menu-back(); }
             dismissed => { root.item-menu-dismissed(); }
         }
 

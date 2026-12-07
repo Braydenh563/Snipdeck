@@ -662,6 +662,24 @@ pub fn refit_height(current: f32, wanted: f32, monitor: Option<&Monitor>) -> f32
     }
 }
 
+/// The logical size a shown window takes when its content now wants `wanted_h`: the width it has, the height of
+/// [`refit_height`]. `None` when the window does not report a real size yet (a pending resize reads 0 wide): sizing
+/// from that would drop the window to its minimum (blind test 4, M12: "Edit item" 560x498 became 420x380 at 225 %).
+#[must_use]
+pub fn refit_size(
+    current: (f32, f32),
+    wanted_h: f32,
+    monitor: Option<&Monitor>,
+) -> Option<(f32, f32)> {
+    if current.0 < MIN_REAL_SIDE || current.1 < MIN_REAL_SIDE {
+        return None;
+    }
+    Some((current.0, refit_height(current.1, wanted_h, monitor)))
+}
+
+/// A window side below this is a size the host has not applied yet, not a real window.
+const MIN_REAL_SIDE: f32 = 100.0;
+
 /// The air between a secondary window and the one it opens beside, in logical pixels.
 pub const WINDOW_GAP: f32 = 8.0;
 
@@ -825,6 +843,17 @@ mod tests {
         assert!((w - 640.0).abs() < 0.01, "{w}");
         assert!((h - (1040.0 / 1.5 - WINDOW_CHROME)).abs() < 0.01, "{h}");
         assert!(h < 760.0);
+    }
+
+    #[test]
+    fn a_window_that_reports_no_size_is_left_alone_when_more_options_opens() {
+        let m = monitor(2.25);
+        assert_eq!(refit_size((0.0, 0.0), 700.0, Some(&m)), None);
+        assert_eq!(refit_size((560.0, 0.0), 700.0, None), None);
+        assert_eq!(
+            refit_size((560.0, 498.0), 700.0, None),
+            Some((560.0, 700.0))
+        );
     }
 
     #[test]
