@@ -184,16 +184,7 @@ fn art(i: i32) -> slint::Image {
             Some(rgba) => (rgba, 72),
             None => return slint::Image::default(),
         },
-        Kind::Icon => {
-            let png = catalog.icon_png(&sym.id, 72, [255; 4]).expect("icon");
-            let mut reader = png::Decoder::new(std::io::Cursor::new(png.as_slice()))
-                .read_info()
-                .expect("png");
-            let mut buf = vec![0; reader.output_buffer_size().expect("size")];
-            let info = reader.next_frame(&mut buf).expect("frame");
-            buf.truncate(info.buffer_size());
-            (buf, 72)
-        }
+        Kind::Icon => (catalog.icon_rgba(&sym.id, 72, [255; 4]).expect("icon"), 72),
         Kind::Kaomoji | Kind::Character => return slint::Image::default(),
     };
     slint::Image::from_rgba8(
