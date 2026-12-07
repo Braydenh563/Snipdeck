@@ -933,10 +933,10 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     add(WS, S(one("main-nested-groups-high-contrast"), 3.0, FULL, trans="wipe", caption=Caption("LOOKS", "High contrast for every window.")))
     langs = (("de", "Deutsch"), ("fr", "Français"), ("es", "Español"), ("pt-BR", "Português"), ("ja", "日本語"), ("zh-Hans", "简体中文"))
     for i, (tag, label) in enumerate(langs):
-        add(ALL if i == 0 else WS, S(((f"promo-lang-{tag}-00", "light"),), (4.0 if fmt.name == "tall" else 1.9) if i == 0 else 1.5, (look[:2] + (0.50,) + look[3:] if look != FULL else FULL) if i == 0 else FULL, gif=i < 3, drift=0.0 if fmt.name == "tall" else 0.03,
+        add(ALL if i == 0 else WS, S(((f"promo-lang-{tag}-00", "light"),), (4.4 if fmt.name == "tall" else 1.9) if i == 0 else 1.5, (look[:2] + (0.50,) + look[3:] if look != FULL else FULL) if i == 0 else FULL, gif=i < 3, drift=0.0 if fmt.name == "tall" else 0.03,
                                      trans="push" if i == 0 else "dissolve", over=0.5 if i == 0 else 0.2, hold=i > 0,
                                      caption=Caption("LANGUAGES", "Switch language any time." if fmt.name == "tall" else "Six languages. Switch any time.") if i == 0 else None,
-                                     overlays=(Badge(label, 0.2, (3.8 if fmt.name == "tall" else 1.7) if i == 0 else 1.4),)))
+                                     overlays=(Badge(label, 0.2, (4.2 if fmt.name == "tall" else 1.7) if i == 0 else 1.4),)))
     # --- the close ---
     add(WS, MontageClip(secs=6.4, fmt=fmt, shots=shots, over=0.6, cols=3 if fmt.name == "wide" else 2, tiles=(
         ("main", "light", (0, 0, 1, 1), "Your library"), ("panel", "light", (0, 0, 1, 0.7), "The Panel"),
