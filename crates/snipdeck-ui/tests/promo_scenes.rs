@@ -165,7 +165,12 @@ fn promo_fill() {
         ("Ada", "", "", ""),
         ("Ada", "1042", "", ""),
         ("Ada", "1042", "2026-11-02", ""),
-        ("Ada", "1042", "2026-11-02", "The payment link is in the footer."),
+        (
+            "Ada",
+            "1042",
+            "2026-11-02",
+            "The payment link is in the footer.",
+        ),
     ];
     for (n, (name, number, due, notes)) in steps.into_iter().enumerate() {
         let mut fields = fill_fx::invoice_fields();
@@ -173,8 +178,18 @@ fn promo_fill() {
             f.value = v.into();
         }
         fill_fx::set_fields(&h.component, fields);
-        let pick = |s: &str, blank: &str| if s.is_empty() { blank.to_owned() } else { s.to_owned() };
-        let note = if notes.is_empty() { String::new() } else { format!("\n\n{notes}") };
+        let pick = |s: &str, blank: &str| {
+            if s.is_empty() {
+                blank.to_owned()
+            } else {
+                s.to_owned()
+            }
+        };
+        let note = if notes.is_empty() {
+            String::new()
+        } else {
+            format!("\n\n{notes}")
+        };
         h.component.set_preview(
             format!(
                 "Hi {}, a gentle reminder that invoice {} is due on {}.{}\n\nThanks,",
@@ -188,8 +203,15 @@ fn promo_fill() {
         h.component.window().request_redraw();
         let _ = h.render_settled();
         let height = h.component.get_content_height();
-        let width = h.component.window().size().to_logical(h.component.window().scale_factor()).width;
-        h.component.window().set_size(LogicalSize::new(width, height));
+        let width = h
+            .component
+            .window()
+            .size()
+            .to_logical(h.component.window().scale_factor())
+            .width;
+        h.component
+            .window()
+            .set_size(LogicalSize::new(width, height));
         h.component.window().request_redraw();
         emit("fill", n, &h.render_settled());
     }
@@ -210,8 +232,15 @@ fn promo_unlock() {
         h.component.window().request_redraw();
         let _ = h.render_settled();
         let height = h.component.get_wanted_height();
-        let width = h.component.window().size().to_logical(h.component.window().scale_factor()).width;
-        h.component.window().set_size(LogicalSize::new(width, height));
+        let width = h
+            .component
+            .window()
+            .size()
+            .to_logical(h.component.window().scale_factor())
+            .width;
+        h.component
+            .window()
+            .set_size(LogicalSize::new(width, height));
         h.component.window().request_redraw();
         emit("unlock", n, &h.render_settled());
         n += 1;
