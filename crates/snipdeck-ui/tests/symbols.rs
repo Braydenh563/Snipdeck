@@ -1270,6 +1270,10 @@ fn wheel(s: &Shown, steps: usize) {
     s.h.component
         .window()
         .dispatch_event(WindowEvent::PointerMoved { position: at });
+    slint::platform::update_timers_and_animations();
+    while s.h.damaged_area().is_some() {
+        slint::platform::update_timers_and_animations();
+    }
     for _ in 0..steps {
         s.h.component
             .window()
