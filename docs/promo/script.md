@@ -7,9 +7,9 @@ screenshots. Deterministic: the same renders give the same frames and the same a
 
 | Output | Size | Length | Notes |
 |---|---|---|---|
-| `snipdeck-promo.mp4` | 1920x1080 | 107.9 s | the story below; H.264 high, yuv420p, 30 fps, +faststart, AAC 192k 48 kHz stereo |
-| `snipdeck-promo-square.mp4` | 1080x1080 | 105.0 s | same story, re-framed for a feed |
-| `snipdeck-promo-vertical.mp4` | 1080x1920 | 40.4 s | best moments only: search, panel, fill, unlock, light/dark, languages |
+| `snipdeck-promo.mp4` | 1920x1080 | 97.6 s | the story below; H.264 high, yuv420p, 30 fps, +faststart, AAC 192k 48 kHz stereo |
+| `snipdeck-promo-square.mp4` | 1080x1080 | 94.7 s | same story, re-framed for a feed |
+| `snipdeck-promo-vertical.mp4` | 1080x1920 | 38.1 s | best moments only: search, panel, fill, unlock, light/dark, languages |
 | `snipdeck-promo.gif` | 640 px wide (fitted to stay under 8 MB) | about 32 s | teaser of the clips marked `gif`; under 8 MB |
 | `snipdeck-promo-poster.png` | 1920x1080 | | the library window with the tagline |
 
@@ -35,31 +35,31 @@ Outputs over 5 MB are gitignored (`docs/promo/.gitignore`); commit only the scri
 |---|---|---|---|
 | 0.0-3.6 | Title | cut | icon, "Snipdeck", "Your snippets, one click from any app" |
 | 2.9-9.9 | Problem | dissolve | kinetic type: Same address. Same reply. Same link, again. There is a better way. |
-| 9.7-12.5 | 01 Capture | dissolve | card: Copy it once. Snipdeck keeps it. |
-| 12.0-16.6 | Panel, Recent | push | ring and callout on "what you just copied" |
-| 16.0-19.6 | Item editor | dissolve | Or write one yourself, in seconds. |
-| 19.4-22.2 | 02 Find and paste | dissolve | card |
-| 21.7-27.1 | Library search | push | cursor clicks the search box, then "inv" is typed (key ticks); the list narrows |
-| 26.9-32.3 | Panel search | zoom | same, in the Panel |
-| 32.0-34.8 | 03 Organise | dissolve | card |
-| 34.3-38.7 | Lists | wipe | Lists keep every kind of snippet in order. |
-| 38.3-41.9 | Nested lists | push | Nest them as deep as you like. |
-| 41.1-44.9 | Tags | push | the tag manager: tags cut across lists |
-| 44.6-47.4 | 04 Templates | dissolve | card |
-| 46.9-51.3 | Template editor | push | Mark a blank with braces. |
-| 50.9-57.9 | Fill form | zoom | five real states of the form being filled; cursor ends on Paste |
-| 57.7-60.5 | 05 Symbols | dissolve | card |
-| 60.0-63.4 | Emoji | wipe | |
-| 62.9-66.1 | Kaomoji | push | |
-| 68.6-71.4 | 06 Private | dissolve | card |
-| 70.9-74.7 | Locked item | push | Sensitive items are masked and locked. |
-| 74.3-79.3 | Unlock | zoom | password typed (dots), cursor clicks Unlock |
-| 78.9-81.7 | 07 Your way | dissolve | card |
-| 81.1-87.7 | Light / dark | push | split screen, divider sweeps across the same window |
-| 87.4-90.4 | High contrast | wipe | |
-| 89.7-97.5 | Languages | push, dissolve | Deutsch, Francais, Espanol, Portugues, Japanese, Chinese: the real translated window, badges name each |
-| 97.1-103.5 | Montage | dissolve | six tiles rise in: library, Panel, templates, symbols, dark, lists and tags |
-| 102.9-107.9 | End card | dissolve | icon, tagline, "Download for Windows", Free and open source, repo link |
+| 9.1-11.9 | 01 Capture | dissolve | card: Copy it once. Snipdeck keeps it. |
+| 11.4-16.0 | Panel, Recent | push | ring and callout on "what you just copied" |
+| 15.4-19.0 | Item editor | dissolve | Or write one yourself, in seconds. |
+| 18.3-21.1 | 02 Find and paste | dissolve | card |
+| 20.6-26.0 | Library search | push | cursor clicks the search box, then "inv" is typed (key ticks); the list narrows |
+| 25.1-30.5 | Panel search | zoom | same, in the Panel |
+| 29.7-32.5 | 03 Organise | dissolve | card |
+| 32.0-36.4 | Lists | wipe | Lists keep every kind of snippet in order. |
+| 35.4-39.0 | Nested lists | push | Nest them as deep as you like. |
+| 38.3-42.1 | Tags | push | the tag manager: tags cut across lists |
+| 41.1-43.9 | 04 Templates | dissolve | card |
+| 43.4-47.8 | Template editor | push | Mark a blank with braces. |
+| 46.9-53.9 | Fill form | zoom | five real states of the form being filled; cursor ends on Paste |
+| 53.1-55.9 | 05 Symbols | dissolve | card |
+| 55.4-58.8 | Emoji | wipe | |
+| 58.3-61.5 | Kaomoji | push | |
+| 60.6-63.4 | 06 Private | dissolve | card |
+| 62.9-66.7 | Locked item | push | Sensitive items are masked and locked. |
+| 65.7-70.7 | Unlock | zoom | password typed (dots), cursor clicks Unlock |
+| 70.3-73.1 | 07 Your way | dissolve | card |
+| 72.6-79.2 | Light / dark | push | split screen, divider sweeps across the same window |
+| 78.3-81.3 | High contrast | wipe | |
+| 80.6-87.8 | Languages | push, dissolve | Deutsch, Francais, Espanol, Portugues, Japanese, Chinese: the real translated window, badges name each |
+| 86.9-93.3 | Montage | dissolve | six tiles rise in: library, Panel, templates, symbols, dark, lists and tags |
+| 92.6-97.6 | End card | dissolve | icon, tagline, "Download for Windows", Free and open source, repo link |
 
 Timings are generated: `python3 scripts/promo_video.py --list` is authoritative. The square cut drops the tags clip
 and re-frames each clip; the vertical cut is the title, a short problem card, the four sequences (search, panel, fill,
