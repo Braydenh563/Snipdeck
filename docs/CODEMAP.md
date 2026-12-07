@@ -11142,18 +11142,118 @@ attr | scripts/msix_manifest.py:35
 fill | scripts/msix_manifest.py:40
 main | scripts/msix_manifest.py:72
 
+### scripts/promo_audio.py
+
+snap | scripts/promo_audio.py:35
+snap_down | scripts/promo_audio.py:40
+Events | scripts/promo_audio.py:46
+Events.table | scripts/promo_audio.py:60
+_t | scripts/promo_audio.py:68
+_env | scripts/promo_audio.py:72
+_fft_band | scripts/promo_audio.py:77
+_add | scripts/promo_audio.py:84
+_noise | scripts/promo_audio.py:97
+kick | scripts/promo_audio.py:102
+hat | scripts/promo_audio.py:111
+pluck | scripts/promo_audio.py:117
+pad_bar | scripts/promo_audio.py:124
+bass_note | scripts/promo_audio.py:136
+click_sfx | scripts/promo_audio.py:143
+key_sfx | scripts/promo_audio.py:152
+pop_sfx | scripts/promo_audio.py:159
+whoosh_sfx | scripts/promo_audio.py:166
+riser_sfx | scripts/promo_audio.py:181
+resolve_sfx | scripts/promo_audio.py:194
+bed | scripts/promo_audio.py:206
+_decode | scripts/promo_audio.py:250
+mix | scripts/promo_audio.py:258
+write_wav | scripts/promo_audio.py:304
+loudnorm_wav | scripts/promo_audio.py:315
+build | scripts/promo_audio.py:329
+measure | scripts/promo_audio.py:336
+
 ### scripts/promo_video.py
 
-font | scripts/promo_video.py:58
-background | scripts/promo_video.py:70
-shadowed | scripts/promo_video.py:76
-fit | scripts/promo_video.py:92
-still_frame | scripts/promo_video.py:98
-end_card | scripts/promo_video.py:114
-render_shots | scripts/promo_video.py:124
-load | scripts/promo_video.py:135
-encode | scripts/promo_video.py:145
-main | scripts/promo_video.py:158
+Fmt | scripts/promo_video.py:68
+clamp01 | scripts/promo_video.py:94
+ease_io | scripts/promo_video.py:98
+ease_out | scripts/promo_video.py:103
+ease_in | scripts/promo_video.py:107
+lerp | scripts/promo_video.py:111
+font | scripts/promo_video.py:115
+cjk_font | scripts/promo_video.py:125
+gradient | scripts/promo_video.py:136
+text_layer | scripts/promo_video.py:142
+with_alpha | scripts/promo_video.py:158
+paste | scripts/promo_video.py:166
+wrap | scripts/promo_video.py:172
+pill | scripts/promo_video.py:198
+is_portrait | scripts/promo_video.py:210
+pill_room | scripts/promo_video.py:214
+Stage | scripts/promo_video.py:222
+Stage.__init__ | scripts/promo_video.py:223
+Stage.view | scripts/promo_video.py:253
+Stage.fade_foot | scripts/promo_video.py:265
+Stage.wide_cam | scripts/promo_video.py:296
+Stage.focus_cam | scripts/promo_video.py:299
+Stage.to_screen | scripts/promo_video.py:318
+Ring | scripts/promo_video.py:327
+Spot | scripts/promo_video.py:338
+Cursor | scripts/promo_video.py:347
+Badge | scripts/promo_video.py:355
+_a_window | scripts/promo_video.py:364
+_live | scripts/promo_video.py:370
+_cursor_pos | scripts/promo_video.py:379
+_draw_cursor | scripts/promo_video.py:392
+draw_overlays | scripts/promo_video.py:415
+Clip | scripts/promo_video.py:470
+Clip.free | scripts/promo_video.py:479
+ShotClip | scripts/promo_video.py:484
+ShotClip._path | scripts/promo_video.py:500
+ShotClip.first_size | scripts/promo_video.py:508
+ShotClip._badged | scripts/promo_video.py:511
+ShotClip.stage | scripts/promo_video.py:514
+ShotClip._uniform | scripts/promo_video.py:523
+ShotClip.free | scripts/promo_video.py:534
+ShotClip.index_at | scripts/promo_video.py:537
+ShotClip.frame | scripts/promo_video.py:545
+SplitClip | scripts/promo_video.py:558
+SplitClip.free | scripts/promo_video.py:570
+SplitClip._load | scripts/promo_video.py:573
+SplitClip.frame | scripts/promo_video.py:584
+KineticCard | scripts/promo_video.py:619
+KineticCard._layout | scripts/promo_video.py:629
+KineticCard.frame | scripts/promo_video.py:660
+_icon | scripts/promo_video.py:678
+TitleClip | scripts/promo_video.py:685
+TitleClip.__post_init__ | scripts/promo_video.py:688
+TitleClip.frame | scripts/promo_video.py:696
+EndClip | scripts/promo_video.py:709
+EndClip.__post_init__ | scripts/promo_video.py:712
+EndClip.frame | scripts/promo_video.py:732
+MontageClip | scripts/promo_video.py:747
+MontageClip.free | scripts/promo_video.py:757
+MontageClip._build | scripts/promo_video.py:760
+MontageClip.frame | scripts/promo_video.py:787
+Caption | scripts/promo_video.py:811
+LowerThird | scripts/promo_video.py:816
+LowerThird.__init__ | scripts/promo_video.py:821
+LowerThird.draw | scripts/promo_video.py:848
+timeline | scripts/promo_video.py:866
+Placed | scripts/promo_video.py:953
+Placed.end | scripts/promo_video.py:958
+place | scripts/promo_video.py:962
+wipe_mask | scripts/promo_video.py:983
+transition | scripts/promo_video.py:994
+frame_at | scripts/promo_video.py:1012
+events | scripts/promo_video.py:1029
+encoder | scripts/promo_video.py:1068
+_segment | scripts/promo_video.py:1079
+render | scripts/promo_video.py:1093
+make_gif | scripts/promo_video.py:1135
+poster | scripts/promo_video.py:1147
+render_shots | scripts/promo_video.py:1154
+main | scripts/promo_video.py:1165
 
 ### scripts/readme_shots.py
 
@@ -11970,6 +12070,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/primitives.rs` | 6 |
 | `crates/snipdeck-ui/tests/primitives_logic.rs` | 23 |
 | `crates/snipdeck-ui/tests/primitives_pixels.rs` | 13 |
+| `crates/snipdeck-ui/tests/promo_scenes.rs` | 5 |
 | `crates/snipdeck-ui/tests/quiet_card.rs` | 2 |
 | `crates/snipdeck-ui/tests/quiet_card_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/repaint.rs` | 6 |
