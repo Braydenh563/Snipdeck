@@ -344,25 +344,26 @@ any_file_type_is_saved_and_only_a_png_becomes_an_image_item | crates/snipdeck-ap
 Args | crates/snipdeck-app/src/cli.rs:13
 ArgError | crates/snipdeck-app/src/cli.rs:43
 USAGE | crates/snipdeck-app/src/cli.rs:59
-value | crates/snipdeck-app/src/cli.rs:89
-parse | crates/snipdeck-app/src/cli.rs:104
-open_request | crates/snipdeck-app/src/cli.rs:146
-tests | crates/snipdeck-app/src/cli.rs:164
-parse_all | crates/snipdeck-app/src/cli.rs:167
-no_arguments_is_the_normal_start | crates/snipdeck-app/src/cli.rs:172
-flags_and_values_are_read | crates/snipdeck-app/src/cli.rs:177
-a_data_dir_that_is_not_utf8_is_kept_not_a_panic | crates/snipdeck-app/src/cli.rs:186
-the_check_flags_are_read | crates/snipdeck-app/src/cli.rs:194
-a_snipdeck_file_or_address_becomes_a_request | crates/snipdeck-app/src/cli.rs:201
-a_request_refuses_every_other_argument | crates/snipdeck-app/src/cli.rs:213
-a_relative_file_is_made_absolute_here | crates/snipdeck-app/src/cli.rs:235
-anything_else_is_refused_by_name | crates/snipdeck-app/src/cli.rs:245
-the_help_says_how_to_wait_for_the_output_and_the_exit_code | crates/snipdeck-app/src/cli.rs:266
-quit_is_a_flag_on_its_own | crates/snipdeck-app/src/cli.rs:272
-a_value_that_is_another_option_is_a_missing_value | crates/snipdeck-app/src/cli.rs:279
-version_and_backup_are_read_and_the_usage_names_the_installed_program | crates/snipdeck-app/src/cli.rs:291
-a_screenshot_implies_the_demo | crates/snipdeck-app/src/cli.rs:300
-mistakes_are_named | crates/snipdeck-app/src/cli.rs:307
+value | crates/snipdeck-app/src/cli.rs:90
+parse | crates/snipdeck-app/src/cli.rs:105
+open_request | crates/snipdeck-app/src/cli.rs:147
+tests | crates/snipdeck-app/src/cli.rs:165
+parse_all | crates/snipdeck-app/src/cli.rs:168
+no_arguments_is_the_normal_start | crates/snipdeck-app/src/cli.rs:173
+flags_and_values_are_read | crates/snipdeck-app/src/cli.rs:178
+a_data_dir_that_is_not_utf8_is_kept_not_a_panic | crates/snipdeck-app/src/cli.rs:187
+the_check_flags_are_read | crates/snipdeck-app/src/cli.rs:195
+a_snipdeck_file_or_address_becomes_a_request | crates/snipdeck-app/src/cli.rs:202
+a_request_refuses_every_other_argument | crates/snipdeck-app/src/cli.rs:214
+a_relative_file_is_made_absolute_here | crates/snipdeck-app/src/cli.rs:236
+anything_else_is_refused_by_name | crates/snipdeck-app/src/cli.rs:246
+the_help_says_how_to_wait_for_the_output_and_the_exit_code | crates/snipdeck-app/src/cli.rs:267
+the_help_names_the_check_db_exit_codes_as_codes_not_counts | crates/snipdeck-app/src/cli.rs:273
+quit_is_a_flag_on_its_own | crates/snipdeck-app/src/cli.rs:287
+a_value_that_is_another_option_is_a_missing_value | crates/snipdeck-app/src/cli.rs:294
+version_and_backup_are_read_and_the_usage_names_the_installed_program | crates/snipdeck-app/src/cli.rs:306
+a_screenshot_implies_the_demo | crates/snipdeck-app/src/cli.rs:315
+mistakes_are_named | crates/snipdeck-app/src/cli.rs:322
 
 ### crates/snipdeck-app/src/closed_window.rs
 
@@ -11611,7 +11612,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/binding/colours.rs` (inline) | 1 |
 | `crates/snipdeck-app/src/binding/lazy_rows.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/capture.rs` (inline) | 8 |
-| `crates/snipdeck-app/src/cli.rs` (inline) | 14 |
+| `crates/snipdeck-app/src/cli.rs` (inline) | 15 |
 | `crates/snipdeck-app/src/colour_words.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/colours_panel.rs` (inline) | 22 |
 | `crates/snipdeck-app/src/commands.rs` (inline) | 26 |
@@ -11734,11 +11735,11 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/list_manage.rs` | 13 |
 | `crates/snipdeck-app/tests/main_controller.rs` | 148 |
 | `crates/snipdeck-app/tests/main_views.rs` | 15 |
-| `crates/snipdeck-app/tests/main_window.rs` | 64 |
+| `crates/snipdeck-app/tests/main_window.rs` | 65 |
 | `crates/snipdeck-app/tests/master_password.rs` | 93 |
 | `crates/snipdeck-app/tests/menu_form_texts.rs` | 3 |
 | `crates/snipdeck-app/tests/name_texts.rs` | 4 |
-| `crates/snipdeck-app/tests/panel_window.rs` | 108 |
+| `crates/snipdeck-app/tests/panel_window.rs` | 110 |
 | `crates/snipdeck-app/tests/picker_window.rs` | 21 |
 | `crates/snipdeck-app/tests/rebuild.rs` | 8 |
 | `crates/snipdeck-app/tests/recent_at_rest.rs` | 5 |

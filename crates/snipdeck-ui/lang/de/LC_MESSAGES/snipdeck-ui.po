@@ -681,6 +681,9 @@ msgstr "Klick macht das Farbfeld aktuell · Shift+Klick kopiert es"
 msgid "Click me to paste"
 msgstr "Klick mich zum Einfügen"
 
+msgid "Click one item to see its details."
+msgstr "Klicke auf einen Textbaustein, um seine Details zu sehen."
+
 msgid "Click or Enter pastes. Shift+click or Shift+Enter copies."
 msgstr "Klick oder Enter fügt ein. Shift+Klick oder Shift+Enter kopiert."
 
@@ -873,7 +876,7 @@ msgstr "{} {} kopieren"
 msgid "CopyQ export"
 msgstr "CopyQ-Export"
 
-msgid "Couldn’t change the Windows start-up entry"
+msgid "Couldn’t change the Windows startup entry"
 msgstr "Der Windows-Starteintrag konnte nicht geändert werden"
 
 msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
@@ -2832,7 +2835,7 @@ msgstr "Orange"
 msgid "Other colour"
 msgstr "Andere Farbe"
 
-msgid "Outside that folder Snipdeck writes only the Windows start-up entry (if you turn it on) and the clipboard when you use an item."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on) and the clipboard when you use an item."
 msgstr "Außerhalb dieses Ordners schreibt Snipdeck nur den Windows-Autostart (wenn du ihn einschaltest) und die Zwischenablage, wenn du einen Textbaustein verwendest."
 
 msgid "PNG ink: dark (click for theme colour)"
@@ -3986,7 +3989,7 @@ msgstr "Tippe im Panel oder im Hauptfenster los, um alle Listen auf einmal zu fi
 msgid "Start with Windows"
 msgstr "Mit Windows starten"
 
-msgid "Start-up"
+msgid "Startup"
 msgstr "Start"
 
 msgid "Stay in the tray"
