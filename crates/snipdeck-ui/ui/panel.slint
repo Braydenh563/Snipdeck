@@ -2209,7 +2209,7 @@ export component PanelWindow inherits Window {
                         clearable: root.search-always;
                         placeholder: @tr("Search items");
                         label: @tr("Search items");
-                        description: @tr("Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter.");
+                        description: @tr("Words match anywhere in a title or body. “Quotes” match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter.");
                         clear-label: @tr("Clear search");
                         release-on-blur: true;
                         edited(text) => {
@@ -3664,7 +3664,7 @@ export component PanelWindow inherits Window {
         Dialog {
             open: root.recent-question-open;
             title: @tr("Keep what you copy in Recent?");
-            body: @tr("Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept.", root.recent-max-entries, root.recent-days);
+            body: @tr("Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and Sensitive items are never kept." | "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept." % root.recent-days, root.recent-max-entries, root.recent-days);
             dismissed => { root.recent-question-answered(false); }
             Button {
                 text: @tr("No");
