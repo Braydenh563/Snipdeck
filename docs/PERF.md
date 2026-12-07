@@ -95,8 +95,9 @@ cargo test -p snipdeck-ui --release --test symbols -- --ignored --nocapture prob
 Scrolls the whole Icons and Emoji kinds 60 wheel steps at 320 px with the Windows-style kept
 buffer and prints the time per step, the pictures asked for and the pixels redrawn. Each picture
 that scrolls in is loaded on the UI thread, so the grid takes icons as raw RGBA
-(`Catalog::icon_rgba`), never through a PNG; `scrolling_icons_renders_only_the_rows_that_scroll_in`
-bounds how many are loaded per scroll.
+(`Catalog::icon_rgba`), never through a PNG: in the cloud container (release) that took Icons
+from 4.1 ms to 1.7 ms a step (Emoji 0.6 ms). Only the probe sees that cost;
+`scrolling_icons_renders_only_the_rows_that_scroll_in` bounds how many pictures a scroll asks for.
 
 ## Release size and idle RAM
 

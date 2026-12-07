@@ -1289,8 +1289,9 @@ fn wheel(s: &Shown, steps: usize) {
     }
 }
 
-/// Scrolling the Icons grid only renders the icons that scroll in: a row of cells at a time, not
-/// the kind. Each icon is a vector render on the UI thread, so this is what keeps a scroll smooth.
+/// Scrolling the Icons grid only asks for the icons that scroll in: a row of cells at a time, not
+/// the kind. This guards the virtualisation; the cost of each icon is measured by
+/// `probe_scroll_cost` (a timing cannot be asserted).
 #[test]
 fn scrolling_icons_renders_only_the_rows_that_scroll_in() {
     let total = Catalog::get().range(Kind::Icon).len();
@@ -1306,7 +1307,8 @@ fn scrolling_icons_renders_only_the_rows_that_scroll_in() {
     ART_CALLS.with(|c| c.set(0));
     wheel(&s, 10);
     let scrolled = ART_CALLS.with(std::cell::Cell::get);
-    // 600 px is 15 rows of 40 px; three more for the partly shown rows at each edge.
+    // 600 px is 15 rows of 40 px (the row height `section` sets; change both together); three
+    // more for the partly shown rows at each edge.
     assert!(
         scrolled > 0 && scrolled <= 18 * cols,
         "{scrolled} icons rendered for 600 px of scroll at {cols} columns"
@@ -1317,59 +1319,38 @@ fn scrolling_icons_renders_only_the_rows_that_scroll_in() {
 #[test]
 #[ignore = "a timing probe, not a check"]
 fn probe_scroll_cost() {
-    for (name, kind, k) in [("icons", 3, Kind::Icon), ("emoji", 1, Kind::Emoji)] {
-        let s = open(320, true, kind, move |cols| {
-            let r = Catalog::get().range(k);
-            let cells: Vec<usize> = if k == Kind::Icon {
-                r.collect()
-            } else {
-                arted(r)
-            };
-            let (mut rows, mut y, mut flat) = (Vec::new(), 0.0, 0);
-            section(
-                &mut rows,
-                &mut y,
-                &mut flat,
-                "ALL",
-                cells,
-                cols,
-                usize::MAX,
-                false,
-            );
-            rows
-        });
-        slint::platform::update_timers_and_animations();
-        while s.h.damaged_area().is_some() {
-            slint::platform::update_timers_and_animations();
-        }
+    fn all_emoji(cols: usize) -> Vec<SymbolRow> {
+        let (mut rows, mut y, mut flat) = (Vec::new(), 0.0, 0);
+        let all = arted(Catalog::get().range(Kind::Emoji));
+        section(
+            &mut rows,
+            &mut y,
+            &mut flat,
+            "ALL",
+            all,
+            cols,
+            usize::MAX,
+            false,
+        );
+        rows
+    }
+    let kinds: [(&str, i32, fn(usize) -> Vec<SymbolRow>); 2] =
+        [("icons", 3, all_icons), ("emoji", 1, all_emoji)];
+    for (name, kind, rows) in kinds {
+        let s = open(320, true, kind, rows);
+        wheel(&s, 0);
         ART_CALLS.with(|c| c.set(0));
-        let at = slint::LogicalPosition::new(150.0, 300.0);
-        s.h.component
-            .window()
-            .dispatch_event(WindowEvent::PointerMoved { position: at });
-        while s.h.damaged_area().is_some() {}
-        let (mut times, mut drawn, mut area) = (Vec::new(), 0, 0);
-        for _ in 0..60 {
-            s.h.component
-                .window()
-                .dispatch_event(WindowEvent::PointerScrolled {
-                    position: at,
-                    delta_x: 0.0,
-                    delta_y: -60.0,
-                });
-            let t = std::time::Instant::now();
-            slint::platform::update_timers_and_animations();
-            while let Some(a) = s.h.damaged_area() {
-                drawn += 1;
-                area += a;
-                slint::platform::update_timers_and_animations();
-            }
-            times.push(t.elapsed());
-        }
+        let mut times: Vec<_> = (0..60)
+            .map(|_| {
+                let t = std::time::Instant::now();
+                wheel(&s, 1);
+                t.elapsed()
+            })
+            .collect();
         times.sort();
         let calls = ART_CALLS.with(std::cell::Cell::get);
         println!(
-            "{name}: median {:?} p90 {:?} max {:?}, {calls} pictures, {drawn} frames, {area} px over 60 steps",
+            "{name}: median {:?} p90 {:?} max {:?}, {calls} pictures over 60 steps",
             times[30], times[54], times[59]
         );
     }
