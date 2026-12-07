@@ -2079,30 +2079,33 @@ ui_tests! {
         // A colour and a place: the form shows both, and the request carries them.
         ui.invoke_focus_new();
         type_text(ui.window(), "ledger");
+        find(&ui, "Colour and place…", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert!(ui.get_options_open());
         find(&ui, "Teal", AccessibleRole::RadioButton).invoke_accessible_default_action();
         settle();
         assert_eq!(ui.get_new_colour(), 1);
-        find(&ui, "Nest under: Top level", AccessibleRole::Button).invoke_accessible_default_action();
-        settle();
-        assert!(ui.get_parent_open(), "the places dialog is open");
+        assert!(ui.get_options_open(), "a colour keeps the dialog open for the place");
+        assert!(ui.get_options_open(), "the dialog is open");
         find(&ui, "sql", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
-        assert!(!ui.get_parent_open());
+        assert!(!ui.get_options_open());
         assert_eq!(ui.get_new_parent(), 2);
+        assert_eq!(ui.get_new_summary(), "Teal, under sql");
         find(&ui, "Add tag", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         assert_eq!(take(&log), ["create:ledger:1:2"]);
-        // The host accepted it: the form is empty again, for the next tag.
+        // The form says what Add will make, and is empty again once the host accepted it.
         ui.invoke_finish_create();
         settle();
         assert_eq!((ui.get_new_colour(), ui.get_new_parent()), (-1, -1));
         assert_eq!(ui.get_new_text(), "");
 
-        // Esc closes the places dialog first and keeps the place unchanged.
-        find(&ui, "Nest under: Top level", AccessibleRole::Button).invoke_accessible_default_action();
+        // Esc closes the dialog first and keeps what was chosen.
+        find(&ui, "Colour and place…", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         press_key(&ui, Key::Escape);
-        assert!(!ui.get_parent_open());
+        assert!(!ui.get_options_open());
         assert_eq!(take(&log), Vec::<String>::new());
     }
 

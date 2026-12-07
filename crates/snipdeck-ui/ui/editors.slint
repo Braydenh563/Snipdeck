@@ -2739,10 +2739,10 @@ export component TagManager inherits Window {
     in-out property <string> new-text;
     in property <string> new-error;
     // What the New tag form gives the tag with its name: a colour (-1 none, else the index into the eight item colours)
-    // and the row it is nested under (-1: the top level). `parent-open` is its places dialog.
+    // and the row it is nested under (-1: the top level). `options-open` is the dialog that sets them.
     in-out property <int> new-colour: -1;
     in-out property <int> new-parent: -1;
-    in-out property <bool> parent-open: false;
+    in-out property <bool> options-open: false;
 
     callback rename-requested(index: int, name: string);
     // Add a tag with its colour (accent -1: none) and the row it goes under (-1: the top level).
@@ -2772,6 +2772,11 @@ export component TagManager inherits Window {
     // The sidebar's "New tag" (+): the typing goes to the New tag field.
     public function focus-new() { new-field.focus(); }
     out property <bool> new-focused: new-field.has-focus;
+    // "Teal, under billing": what the form will give the new tag.
+    out property <string> new-summary: root.new-colour >= 0 && root.new-parent >= 0 && root.new-parent < root.paths.length
+        ? @tr("{}, under {}", root.colour-names[root.new-colour], root.paths[root.new-parent])
+        : root.new-colour >= 0 ? root.colour-names[root.new-colour]
+        : root.new-parent >= 0 && root.new-parent < root.paths.length ? @tr("Under {}", root.paths[root.new-parent]) : "";
 
     property <length> row-h: max(Space.hit * SystemLook.text-scale + Space.s2, Type.line-base + Space.s3);
     property <[ListHue]> hues: [ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.violet, ListHue.slate];
@@ -2843,7 +2848,7 @@ export component TagManager inherits Window {
             }
 
             new-row := VerticalLayout {
-                spacing: Space.s2;
+                spacing: Space.s1;
                 HorizontalLayout {
                     spacing: Space.s2;
                     new-field := TextField {
@@ -2857,26 +2862,27 @@ export component TagManager inherits Window {
                     VerticalLayout {
                         alignment: start;
                         Button {
+                            text: @tr("Colour and place…");
+                            clicked => { root.options-open = true; }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: start;
+                        Button {
                             text: @tr("Add tag");
                             enabled: root.new-text != "";
                             clicked => { root.apply-create(); }
                         }
                     }
                 }
-                ColourPicker {
-                    hues: root.hues;
-                    label: @tr("Colour of the new tag");
-                    none-label: @tr("No colour");
-                    names: root.colour-names;
-                    accent: root.new-colour;
-                    chosen(a) => { root.new-colour = a; }
-                }
-                if root.tags.length > 0: HorizontalLayout {
-                    alignment: start;
-                    Button {
-                        text: @tr("Nest under: {}", root.new-parent >= 0 && root.new-parent < root.paths.length ? root.paths[root.new-parent] : @tr("Top level"));
-                        clicked => { root.parent-open = true; }
-                    }
+                // What the dialog chose, so the form says what Add will make.
+                if root.new-colour >= 0 || root.new-parent >= 0: Text {
+                    text: root.new-summary;
+                    color: Theme.text-secondary;
+                    font-family: Fonts.sans;
+                    font-size: Type.sm;
+                    wrap: word-wrap;
+                    accessible-role: AccessibleRole.text;
                 }
             }
 
@@ -3080,27 +3086,38 @@ export component TagManager inherits Window {
         }
     }
 
-    // Where the new tag goes: under one of the tags, or at the top level.
+    // The colour and the place of the tag the New tag field is about to make.
     Dialog {
-        open: root.parent-open;
-        title: @tr("Nest the new tag under");
-        body: @tr("Pick the tag it goes under. Esc closes.");
+        open: root.options-open;
+        title: @tr("Colour and place of the new tag");
+        body: @tr("Pick a colour and the tag it goes under. Esc closes.");
         fill: true;
-        dismissed => { root.parent-open = false; }
+        dismissed => { root.options-open = false; }
         closed => { scope.focus(); }
-        ListView {
-            horizontal-stretch: 1;
-            height: min(root.paths.length + 1, 6) * root.row-h;
-            accessible-role: list;
-            accessible-label: @tr("Tags");
-            for k in root.paths.length + 1: Rectangle {
-                height: root.row-h;
-                Button {
-                    width: parent.width;
-                    text: k == 0 ? @tr("Top level (not nested)") : root.paths[k - 1];
-                    clicked => {
-                        root.new-parent = k - 1;
-                        root.parent-open = false;
+        VerticalLayout {
+            spacing: Space.s2;
+            ColourPicker {
+                hues: root.hues;
+                label: @tr("Colour of the new tag");
+                none-label: @tr("No colour");
+                names: root.colour-names;
+                accent: root.new-colour;
+                chosen(a) => { root.new-colour = a; }
+            }
+            ListView {
+                horizontal-stretch: 1;
+                height: min(root.paths.length + 1, 4) * root.row-h;
+                accessible-role: list;
+                accessible-label: @tr("Nest under");
+                for k in root.paths.length + 1: Rectangle {
+                    height: root.row-h;
+                    Button {
+                        width: parent.width;
+                        text: k == 0 ? @tr("Top level (not nested)") : root.paths[k - 1];
+                        clicked => {
+                            root.new-parent = k - 1;
+                            root.options-open = false;
+                        }
                     }
                 }
             }
