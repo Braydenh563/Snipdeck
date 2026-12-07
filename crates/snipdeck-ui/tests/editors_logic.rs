@@ -2304,9 +2304,8 @@ ui_tests! {
             let row = find(&ui, "Keep what you copy in Recent", AccessibleRole::Groupbox);
             let text = row.accessible_description().unwrap_or_default();
             assert!(text.contains(said), "{days}: {text}");
-            // The stepper under it reads the same way.
-            let unit = if days == 1 { "1 day" } else { "7 days" };
-            assert!(!missing(&ui, unit, AccessibleRole::Text), "{days}: no {unit:?}");
+            // The stepper under it reads the same way: its unit follows the number.
+            assert_eq!(ui.get_recent_days_unit(), if days == 1 { "day" } else { "days" });
         }
     }
 
