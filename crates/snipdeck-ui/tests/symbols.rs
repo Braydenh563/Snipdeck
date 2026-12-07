@@ -1318,6 +1318,7 @@ fn scrolling_icons_renders_only_the_rows_that_scroll_in() {
 /// Scrolls a whole kind and reports the frame times and pictures asked for. A probe, not a check.
 #[test]
 #[ignore = "a timing probe, not a check"]
+#[expect(clippy::print_stdout, reason = "the probe prints its numbers")]
 fn probe_scroll_cost() {
     fn all_emoji(cols: usize) -> Vec<SymbolRow> {
         let (mut rows, mut y, mut flat) = (Vec::new(), 0.0, 0);
@@ -1334,8 +1335,8 @@ fn probe_scroll_cost() {
         );
         rows
     }
-    let kinds: [(&str, i32, fn(usize) -> Vec<SymbolRow>); 2] =
-        [("icons", 3, all_icons), ("emoji", 1, all_emoji)];
+    type Rows = fn(usize) -> Vec<SymbolRow>;
+    let kinds: [(&str, i32, Rows); 2] = [("icons", 3, all_icons), ("emoji", 1, all_emoji)];
     for (name, kind, rows) in kinds {
         let s = open(320, true, kind, rows);
         wheel(&s, 0);
