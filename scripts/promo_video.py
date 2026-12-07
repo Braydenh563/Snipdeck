@@ -83,8 +83,8 @@ class Fmt:
     usable: float  # share of the frame height above the lower third; a zoomed focus is framed inside it
 
 
-WIDE = Fmt("wide", 1920, 1080, pad=90, top=0, band=190, cap=50, kick=24, mx=84, mb=84, max_zoom=2.4, head=132, usable=0.79)
-SQUARE = Fmt("square", 1080, 1080, pad=44, top=0, band=250, cap=44, kick=22, mx=48, mb=56, max_zoom=2.8, head=104, usable=0.74)
+WIDE = Fmt("wide", 1920, 1080, pad=90, top=0, band=240, cap=50, kick=24, mx=84, mb=84, max_zoom=2.4, head=132, usable=0.79)
+SQUARE = Fmt("square", 1080, 1080, pad=44, top=0, band=290, cap=44, kick=22, mx=48, mb=56, max_zoom=2.8, head=104, usable=0.74)
 TALL = Fmt("tall", 1080, 1920, pad=36, top=170, band=620, cap=46, kick=23, mx=48, mb=300, max_zoom=3.0, head=112, usable=0.7)
 FORMATS = {f.name: f for f in (WIDE, SQUARE, TALL)}
 OUTFILE = {"wide": "snipdeck-promo.mp4", "square": "snipdeck-promo-square.mp4", "tall": "snipdeck-promo-vertical.mp4"}
@@ -248,12 +248,15 @@ class Stage:
         if focus is None:
             return self.wide_cam()
         wx0, wy0, wx1, wy1 = self.win
+        if self.side:
+            focus = (0.0, 0.0, 1.0, 1.0)  # a tall window is always shown whole
         fx0, fx1 = wx0 + focus[0] * (wx1 - wx0), wx0 + focus[2] * (wx1 - wx0)
         fy0, fy1 = wy0 + focus[1] * (wy1 - wy0), wy0 + focus[3] * (wy1 - wy0)
         need_w = max((fx1 - fx0) * 1.1, (fy1 - fy0) * 1.1 * f.w / (f.h * self.usable))
         width = min(max(need_w, f.w / f.max_zoom), f.w)
         vh = width * f.h / f.w
-        return ((fx0 + fx1) / 2, (fy0 + fy1) / 2 + (0.5 - self.usable / 2) * vh, width)
+        shift = 0.2 * width if self.side else 0.0  # keep a side-placed window right of the captions
+        return ((fx0 + fx1) / 2 - shift, (fy0 + fy1) / 2 + (0.5 - self.usable / 2) * vh, width)
 
     def to_screen(self, p: tuple[float, float], vp: tuple[float, float, float]) -> tuple[float, float]:
         """Window-fraction point -> output pixel under the viewport `vp`."""
