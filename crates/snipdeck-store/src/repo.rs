@@ -295,6 +295,8 @@ pub struct TrashEntry {
     pub preview: String,
     /// An item's kind (`None` for a list or board), so the Trash can show its icon and name.
     pub kind: Option<ItemKind>,
+    /// Whether an item is sensitive (`false` for a list or board): the Trash shows no picture of such an item.
+    pub sensitive: bool,
     /// When it was trashed.
     pub deleted_at: Timestamp,
 }
@@ -314,6 +316,14 @@ pub trait TrashRepo {
     /// Everything in the trash, most recently trashed first. Records trashed together with
     /// their parent are not listed separately.
     fn trashed(&self) -> Result<Vec<TrashEntry>>;
+
+    /// The stored formats of a trashed item, so the Trash can show a picture's thumbnail.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotFound`](crate::Error::NotFound) if `item` is not trashed, or is sensitive (its
+    /// content is never read for a list).
+    fn trashed_formats(&self, item: ItemId) -> Result<Formats>;
 
     /// Permanently deletes everything trashed before `cutoff`, and blobs no longer referenced.
     /// Returns how many trash entries were deleted.

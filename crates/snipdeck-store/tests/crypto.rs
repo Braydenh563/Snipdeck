@@ -1018,3 +1018,29 @@ fn rich_item_ids_finds_the_html_and_rtf_items_without_reading_content() {
         "once each, live, unencrypted only"
     );
 }
+
+/// The Trash reads a picture's formats for its thumbnail: only of an item that is trashed, and never of a
+/// sensitive one (its content is not read for a list).
+#[test]
+fn trashed_formats_are_for_a_trashed_item_that_is_not_sensitive() {
+    let p = provider();
+    let (_dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), Some(common::pw("pw")))
+        .unwrap();
+    let plain = item(&mut s, l.id, "plain", "body");
+    let secret = secret_item(l.id, "secret");
+    s.insert_item(&secret, &text_formats("hidden"), Placement::Last)
+        .unwrap();
+
+    assert!(
+        matches!(s.trashed_formats(plain.id), Err(Error::NotFound { .. })),
+        "a live item is not the Trash's to read"
+    );
+    s.trash(Trashable::Item(plain.id), at(10)).unwrap();
+    s.trash(Trashable::Item(secret.id), at(10)).unwrap();
+    assert_eq!(s.trashed_formats(plain.id).unwrap(), text_formats("body"));
+    assert!(
+        matches!(s.trashed_formats(secret.id), Err(Error::NotFound { .. })),
+        "a sensitive item's content is not read"
+    );
+}
