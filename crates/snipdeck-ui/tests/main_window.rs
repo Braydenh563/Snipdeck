@@ -1129,6 +1129,74 @@ fn show_all_again(h: &Harness<MainWindow>) {
     );
 }
 
+/// Owner report: a long text shown whole ("Show all") in the detail pane had no scrollbar and no keys. The pane now
+/// draws the overlay scrollbar's thumb at its right edge and PgDn / PgUp / End / Home scroll it.
+#[test]
+fn a_long_detail_text_scrolls_by_key_and_shows_a_scrollbar() {
+    use i_slint_backend_testing::ElementHandle;
+    use slint::platform::Key;
+    let h = window((1280, 720), false);
+    h.component
+        .window()
+        .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+    h.component.set_detail(long_detail());
+    let _ = render(&h);
+    let show_all = buttons_named(&h, "Show all");
+    assert_eq!(show_all.len(), 1);
+    let (p, s) = (show_all[0].absolute_position(), show_all[0].size());
+    // A pointer click takes the focus into the pane (the button inside is a child of its focus scope).
+    click(
+        &h,
+        slint::LogicalPosition::new(p.x + s.width / 2.0, p.y + s.height / 2.0),
+    );
+    let _ = render(&h);
+    let viewer_y = |h: &Harness<MainWindow>| {
+        buttons_named(h, "Open in viewer")[0].absolute_position().y
+    };
+    let pane = ElementHandle::find_by_accessible_label(&h.component, "Details")
+        .find(|e| e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Groupbox))
+        .expect("the detail pane");
+    let (pp, ps) = (pane.absolute_position(), pane.size());
+    // The thumb (3 px wide at rest, centred 4 px in from the edge) is drawn: the pixels there are not the surface's.
+    let f = render(&h);
+    let thumb_px = |f: &Frame| {
+        let x = (pp.x + ps.width - 4.0 - 2.0) as u32;
+        let y0 = pp.y as u32 + 8;
+        let y1 = (pp.y + ps.height) as u32 - 8;
+        (y0..y1).filter(|y| f.pixel(x, *y) != f.pixel(x - 12, *y)).count()
+    };
+    assert!(thumb_px(&f) > 20, "no scrollbar thumb: {} px", thumb_px(&f));
+    let before = viewer_y(&h);
+    let press = |k: Key| {
+        let w = h.component.window();
+        let t: slint::SharedString = k.into();
+        w.dispatch_event(slint::platform::WindowEvent::KeyPressed { text: t.clone() });
+        w.dispatch_event(slint::platform::WindowEvent::KeyReleased { text: t });
+    };
+    press(Key::PageDown);
+    let _ = render(&h);
+    let after_page = viewer_y(&h);
+    assert!(
+        after_page < before - 100.0,
+        "PgDn scrolls a page: {before} -> {after_page}"
+    );
+    press(Key::End);
+    let _ = render(&h);
+    let at_end = viewer_y(&h);
+    assert!(at_end < after_page, "End goes to the bottom: {at_end}");
+    assert!(
+        at_end + 40.0 <= pp.y + ps.height + 1.0,
+        "the last button is in view at the end: {at_end} in a pane ending at {}",
+        pp.y + ps.height
+    );
+    press(Key::PageUp);
+    let _ = render(&h);
+    assert!(viewer_y(&h) > at_end, "PgUp scrolls back up");
+    press(Key::Home);
+    let _ = render(&h);
+    assert!((viewer_y(&h) - before).abs() < 0.5, "Home returns to the top");
+}
+
 /// The detail pane's preview card starts 12 px (`Space.s3`) under the title, not after a hole: the spare height of
 /// the scrolled layout used to stretch the title's box by 32 px.
 #[test]
