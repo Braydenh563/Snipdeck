@@ -10,7 +10,8 @@
 //! - [`ArtCache`] and [`Catalog::art`]: emoji art decoded and resampled to device pixels.
 //! - [`fancy`]: the fancy-text converter (maths bold, script, circled, fullwidth, small caps).
 //! - [`blank_label`]: the stand-in a cell draws for a character that is blank by nature (a space).
-//! - [`Catalog::icon_svg`] and [`Catalog::icon_png`]: Phosphor icons as SVG text or a PNG render.
+//! - [`Catalog::icon_svg`], [`Catalog::icon_rgba`] and [`Catalog::icon_png`]: Phosphor icons as SVG
+//!   text, raw pixels (the grid) or a PNG (copy and export).
 #![forbid(unsafe_code)]
 
 mod art;

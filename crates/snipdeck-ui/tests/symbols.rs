@@ -184,16 +184,7 @@ fn art(i: i32) -> slint::Image {
             Some(rgba) => (rgba, 72),
             None => return slint::Image::default(),
         },
-        Kind::Icon => {
-            let png = catalog.icon_png(&sym.id, 72, [255; 4]).expect("icon");
-            let mut reader = png::Decoder::new(std::io::Cursor::new(png.as_slice()))
-                .read_info()
-                .expect("png");
-            let mut buf = vec![0; reader.output_buffer_size().expect("size")];
-            let info = reader.next_frame(&mut buf).expect("frame");
-            buf.truncate(info.buffer_size());
-            (buf, 72)
-        }
+        Kind::Icon => (catalog.icon_rgba(&sym.id, 72, [255; 4]).expect("icon"), 72),
         Kind::Kaomoji | Kind::Character => return slint::Image::default(),
     };
     slint::Image::from_rgba8(
@@ -1254,4 +1245,128 @@ fn the_find_bar_keeps_its_typing_and_escape_does_not_wipe_the_editor() {
         "ab",
         "Esc in the find bar leaves the text"
     );
+}
+
+/// A full Icons grid, with every icon in one section.
+fn all_icons(cols: usize) -> Vec<SymbolRow> {
+    let (mut rows, mut y, mut flat) = (Vec::new(), 0.0, 0);
+    let all: Vec<usize> = Catalog::get().range(Kind::Icon).collect();
+    section(
+        &mut rows,
+        &mut y,
+        &mut flat,
+        "ALL",
+        all,
+        cols,
+        usize::MAX,
+        false,
+    );
+    rows
+}
+
+/// Scrolls the grid by `steps` wheel notches of 60 px, drawing the way the Windows backend does.
+fn wheel(s: &Shown, steps: usize) {
+    let at = slint::LogicalPosition::new(150.0, 300.0);
+    s.h.component
+        .window()
+        .dispatch_event(WindowEvent::PointerMoved { position: at });
+    for _ in 0..steps {
+        s.h.component
+            .window()
+            .dispatch_event(WindowEvent::PointerScrolled {
+                position: at,
+                delta_x: 0.0,
+                delta_y: -60.0,
+            });
+        slint::platform::update_timers_and_animations();
+        while s.h.damaged_area().is_some() {
+            slint::platform::update_timers_and_animations();
+        }
+    }
+}
+
+/// Scrolling the Icons grid only renders the icons that scroll in: a row of cells at a time, not
+/// the kind. Each icon is a vector render on the UI thread, so this is what keeps a scroll smooth.
+#[test]
+fn scrolling_icons_renders_only_the_rows_that_scroll_in() {
+    let total = Catalog::get().range(Kind::Icon).len();
+    let s = open(320, true, 3, all_icons);
+    ART_CALLS.with(|c| c.set(0));
+    wheel(&s, 0);
+    let cols = usize::try_from(*s.columns.borrow()).unwrap();
+    let first = ART_CALLS.with(std::cell::Cell::get);
+    assert!(
+        first > 0 && first < 400,
+        "{first} icons rendered to open, {total} in the grid"
+    );
+    ART_CALLS.with(|c| c.set(0));
+    wheel(&s, 10);
+    let scrolled = ART_CALLS.with(std::cell::Cell::get);
+    // 600 px is 15 rows of 40 px; three more for the partly shown rows at each edge.
+    assert!(
+        scrolled > 0 && scrolled <= 18 * cols,
+        "{scrolled} icons rendered for 600 px of scroll at {cols} columns"
+    );
+}
+
+/// Scrolls a whole kind and reports the frame times and pictures asked for. A probe, not a check.
+#[test]
+#[ignore = "a timing probe, not a check"]
+fn probe_scroll_cost() {
+    for (name, kind, k) in [("icons", 3, Kind::Icon), ("emoji", 1, Kind::Emoji)] {
+        let s = open(320, true, kind, move |cols| {
+            let r = Catalog::get().range(k);
+            let cells: Vec<usize> = if k == Kind::Icon {
+                r.collect()
+            } else {
+                arted(r)
+            };
+            let (mut rows, mut y, mut flat) = (Vec::new(), 0.0, 0);
+            section(
+                &mut rows,
+                &mut y,
+                &mut flat,
+                "ALL",
+                cells,
+                cols,
+                usize::MAX,
+                false,
+            );
+            rows
+        });
+        slint::platform::update_timers_and_animations();
+        while s.h.damaged_area().is_some() {
+            slint::platform::update_timers_and_animations();
+        }
+        ART_CALLS.with(|c| c.set(0));
+        let at = slint::LogicalPosition::new(150.0, 300.0);
+        s.h.component
+            .window()
+            .dispatch_event(WindowEvent::PointerMoved { position: at });
+        while s.h.damaged_area().is_some() {}
+        let (mut times, mut drawn, mut area) = (Vec::new(), 0, 0);
+        for _ in 0..60 {
+            s.h.component
+                .window()
+                .dispatch_event(WindowEvent::PointerScrolled {
+                    position: at,
+                    delta_x: 0.0,
+                    delta_y: -60.0,
+                });
+            let t = std::time::Instant::now();
+            slint::platform::update_timers_and_animations();
+            while let Some(a) = s.h.damaged_area() {
+                drawn += 1;
+                area += a;
+                slint::platform::update_timers_and_animations();
+            }
+            times.push(t.elapsed());
+        }
+        times.sort();
+        let calls = ART_CALLS.with(std::cell::Cell::get);
+        println!(
+            "{name}: median {:?} p90 {:?} max {:?}, {calls} pictures, {drawn} frames, {area} px over 60 steps",
+            times[30], times[54], times[59]
+        );
+    }
 }
