@@ -317,7 +317,7 @@ pub trait TrashRepo {
     /// their parent are not listed separately.
     fn trashed(&self) -> Result<Vec<TrashEntry>>;
 
-    /// The stored formats of an item trashed on its own, so the Trash can show a picture's thumbnail.
+    /// The stored formats of a trashed item, so the Trash can show a picture's thumbnail.
     ///
     /// # Errors
     ///

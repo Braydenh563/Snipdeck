@@ -727,19 +727,30 @@ export component SettingsPage inherits Window {
                         // focus, and that focus does not reveal the field. The jump then moves the focus to the
                         // section's first control, which keeps the page there.
                         property <int> pending: -1;
-                        chosen(i) => {
-                            if (self.has-focus) {
-                                SettingsFilter.jump-target = i;
-                                SettingsFilter.jump-seq += 1;
-                            } else {
-                                self.pending = i;
-                            }
-                        }
-                        changed has-focus => {
-                            if (self.has-focus && self.pending >= 0) {
+                        function jump-now() {
+                            if (self.pending >= 0) {
                                 SettingsFilter.jump-target = self.pending;
                                 SettingsFilter.jump-seq += 1;
                                 self.pending = -1;
+                            }
+                        }
+                        chosen(i) => {
+                            self.pending = i;
+                            // Already holding the focus with nothing on its way back: no later change will come.
+                            if (self.has-focus && !self.returning) {
+                                self.jump-now();
+                            }
+                        }
+                        // The list's window (Windows) can hand the focus back before the answer arrives, so the jump
+                        // also waits for the field to finish taking it back.
+                        changed returning => {
+                            if (!self.returning && self.has-focus) {
+                                self.jump-now();
+                            }
+                        }
+                        changed has-focus => {
+                            if (self.has-focus && self.pending >= 0 && !self.returning) {
+                                self.jump-now();
                             } else if (self.has-focus) {
                                 root.reveal-field(self.absolute-position.y, self.height);
                             }

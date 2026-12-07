@@ -531,6 +531,9 @@ export component SelectField inherits Rectangle {
     }
     // Set by a pick or Esc: the closing list gives the keyboard back to this field (a click elsewhere does not).
     property <bool> refocus: false;
+    // True from a pick or Esc until the closing list has handed the keyboard back; a host waiting for the focus (the
+    // section jump) waits for this too, since the field can already hold the focus when the answer arrives.
+    out property <bool> returning: root.refocus;
     function pick(i: int) {
         root.refocus = true;
         root.open = false;
