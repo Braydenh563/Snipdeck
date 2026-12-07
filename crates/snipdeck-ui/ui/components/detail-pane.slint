@@ -97,6 +97,9 @@ export component DetailPane inherits Rectangle {
         return (at > 0 ? ", " : "") + (formats[at] == 0 ? @tr("Text") : formats[at] == 1 ? @tr("HTML") : formats[at] == 2 ? @tr("RTF") : formats[at] == 3 ? @tr("Image") : @tr("Files"));
     }
 
+    // How many items are selected; the empty pane says so differently when some are.
+    in property <int> selected-count: 0;
+
     // The edge toward the list.
     Rectangle {
         x: 0px;
@@ -109,7 +112,8 @@ export component DetailPane inherits Rectangle {
         x: Space.s4;
         y: Space.s4;
         width: parent.width - 2 * Space.s4;
-        text: @tr("Select an item to see its details.");
+        // Items can be checked while the cursor is on none (a group header): "Select" would read as if nothing were.
+        text: root.selected-count > 0 ? @tr("Click one item to see its details.") : @tr("Select an item to see its details.");
         font-family: Fonts.sans;
         font-size: Type.base;
         color: Theme.text-secondary;
