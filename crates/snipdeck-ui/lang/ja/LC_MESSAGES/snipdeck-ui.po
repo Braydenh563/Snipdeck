@@ -1325,9 +1325,6 @@ msgstr "編集…"
 msgid "Emoji"
 msgstr "絵文字"
 
-msgid "Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
-msgstr "絵文字の画像：Microsoft Fluent Emoji (MIT)。アイコン：Phosphor (MIT)。絵文字の名前とキーワード：Unicode CLDR (Unicode-3.0)。"
-
 msgid "Emoji, kaomoji and icons live in the Panel’s Symbols tab."
 msgstr "絵文字、顔文字、アイコンはパネルの「記号」タブにあります。"
 
@@ -4022,9 +4019,6 @@ msgstr "記号"
 msgid "Symbols at your fingertips"
 msgstr "記号がすぐ手元に"
 
-msgid "Symbols data"
-msgstr "記号のデータ"
-
 msgid "Tab"
 msgstr "Tab"
 
@@ -4252,8 +4246,8 @@ msgstr "前回の貼り付けがまだ終わっていません。少し待って
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "ライブラリのロックを解除または変更できませんでした。何も変更されていません。"
 
-msgid "The licences of the libraries Snipdeck is built from."
-msgstr "Snipdeck のビルドに使われているライブラリのライセンスです。"
+msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
+msgstr "Snipdeck のビルドに使われているライブラリのライセンスです。絵文字の画像：Microsoft Fluent Emoji (MIT)。アイコン：Phosphor (MIT)。絵文字の名前とキーワード：Unicode CLDR (Unicode-3.0)。"
 
 msgid "The list holds at most {} programs."
 msgstr "リストには最大 {} 個のプログラムを登録できます。"

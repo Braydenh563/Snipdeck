@@ -3427,7 +3427,7 @@ export component MainWindow inherits Window {
                     }
                     tag-measure := Text {
                         visible: false;
-                        text: root.in-trash ? @tr("Delete for good…") : @tr("Tag");
+                        text: root.in-trash ? @tr("Delete for good…") : @tr("Tags…");
                         font-family: Fonts.sans;
                         font-size: Type.base;
                         font-weight: Type.medium;
@@ -3488,7 +3488,7 @@ export component MainWindow inherits Window {
                         if !root.in-trash: Button {
                             horizontal-stretch: 0;
                             icon: Icons.tag;
-                            text: @tr("Tag");
+                            text: @tr("Tags…");
                             icon-only: bulk.compact;
                             tooltip: bulk.compact ? self.text : "";
                             focus-request: root.bulk-tag-focus;

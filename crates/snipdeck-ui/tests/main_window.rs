@@ -1129,6 +1129,31 @@ fn show_all_again(h: &Harness<MainWindow>) {
     );
 }
 
+/// The detail pane's preview card starts 12 px (`Space.s3`) under the title, not after a hole: the spare height of
+/// the scrolled layout used to stretch the title's box by 32 px.
+#[test]
+fn the_detail_preview_sits_12_px_under_its_title() {
+    use i_slint_backend_testing::ElementHandle;
+    let h = window((1280, 720), false);
+    h.component.set_detail(detail_sample());
+    let _ = render(&h);
+    let one = |label: &str| {
+        ElementHandle::find_by_accessible_label(&h.component, label)
+            .next()
+            .unwrap_or_else(|| panic!("no {label}"))
+    };
+    let title = one("Title: Out of office");
+    let preview = one("Preview");
+    let gap = preview.absolute_position().y - (title.absolute_position().y + title.size().height);
+    assert!((gap - 12.0).abs() < 0.5, "title to preview: {gap} px");
+    // One line of the 16 px title, not a stretched box.
+    assert!(
+        title.size().height <= 24.5,
+        "title box: {} px",
+        title.size().height
+    );
+}
+
 #[test]
 fn main_window_with_the_detail_pane() {
     let h = window((1280, 720), false);
@@ -1166,7 +1191,7 @@ fn bulk_bar_popups_open_against_their_button() {
         slint::Model::set_row_data(&*rows, i, row);
     }
     h.component.set_selected_count(3);
-    for (button, popup) in [("Tag", "Tags"), ("Move to list…", "Move to list")] {
+    for (button, popup) in [("Tags…", "Tags"), ("Move to list…", "Move to list")] {
         for n in [0_usize, 2, 12] {
             let names: Vec<_> = (0..n).map(|i| entry(&format!("entry {i}"))).collect();
             h.component
