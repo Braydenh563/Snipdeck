@@ -26,11 +26,9 @@ Copy-only PR, committed and pushed but NOT yet built, tested, reviewed or opened
   "day" / "days" (87e40c4). PR #151 is open into `claude/compassionate-pascal-pod8ux`; the hub owns it from here.
 
 ## Next
-1. Read CI on 87e40c4 (or the head after this note). Run on a5c8465: shard 1 green, shard 3 1699/1700 (only the
-   stepper lookup, goldens passed with no drift), Windows check, scripts, gitleaks green, fmt/clippy/doc green.
-   Shard 2 has not finished on any head yet (the push cancelled it).
-2. If a test or golden fails: fix from the CI log; bless only intended copy changes. Update the PR body's
-   "Checks" / "Not verified" once CI is green (they still say tests were not run).
+1. CI on 87e40c4: all three test shards (the new test included, goldens with no drift), Windows check, scripts and
+   gitleaks green; fmt, clippy, doc green. Only the cargo-deny step is red (serde_json advisories, see Blocked).
+2. Nothing left for this PR but the deny fix landing on the base and a merge of the base into the branch.
 
 ## Blocked
 - Local UI/app tests: the snipdeck-ui lib rustc is OOM-killed here at 1 job (13.8 GB, also with incremental off and
