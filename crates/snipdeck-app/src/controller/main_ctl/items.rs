@@ -596,10 +596,32 @@ where
     /// [`TagRenameError::Name`] for a bad name, [`TagRenameError::Exists`] when a tag has the name
     /// (ignoring case), [`TagRenameError::Failed`] when the library could not be written.
     pub fn main_new_tag(&mut self, name: &str) -> Result<(), TagRenameError> {
+        self.main_new_tag_with(name, None, None)
+    }
+
+    /// Adds a tag with its colour and its place in one step (the New tag form): `colour` is
+    /// one of the eight item colours, `under` the row of the tag it is nested under (in the order of
+    /// [`MainScreen::tags`](crate::controller::MainScreen::tags); a row that is gone makes a
+    /// top-level tag).
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`Controller::main_new_tag`].
+    pub fn main_new_tag_with(
+        &mut self,
+        name: &str,
+        colour: Option<snipdeck_core::ItemLabel>,
+        under: Option<usize>,
+    ) -> Result<(), TagRenameError> {
         let name = Name::new(name).map_err(|error| {
             NameError::of(&error).map_or(TagRenameError::Failed, TagRenameError::Name)
         })?;
-        let tag = Tag::new(name);
+        let parent = under.and_then(|i| self.main.tags().get(i).map(|t| t.id));
+        let tag = Tag {
+            colour,
+            parent,
+            ..Tag::new(name)
+        };
         match self.store.insert_tag(&tag) {
             Ok(()) => {
                 self.record_step(

@@ -2738,9 +2738,15 @@ export component TagManager inherits Window {
     // The "New tag" field and the reason the host refused its text.
     in-out property <string> new-text;
     in property <string> new-error;
+    // What the New tag form gives the tag with its name: a colour (-1 none, else the index into the eight item colours)
+    // and the row it is nested under (-1: the top level). `parent-open` is its places dialog.
+    in-out property <int> new-colour: -1;
+    in-out property <int> new-parent: -1;
+    in-out property <bool> parent-open: false;
 
     callback rename-requested(index: int, name: string);
-    callback create-requested(name: string);
+    // Add a tag with its colour (accent -1: none) and the row it goes under (-1: the top level).
+    callback create-requested(name: string, accent: int, under: int);
     callback delete-confirmed(index: int);
     // The person asked to nest tag `index`: the host fills `nest-labels` and `nest-targets`, then sets `nest-index`.
     callback nest-requested(index: int);
@@ -2758,7 +2764,11 @@ export component TagManager inherits Window {
         root.editing = -1;
         root.merge-into = "";
     }
-    public function finish-create() { root.new-text = ""; }
+    public function finish-create() {
+        root.new-text = "";
+        root.new-colour = -1;
+        root.new-parent = -1;
+    }
     // The sidebar's "New tag" (+): the typing goes to the New tag field.
     public function focus-new() { new-field.focus(); }
     out property <bool> new-focused: new-field.has-focus;
@@ -2772,7 +2782,7 @@ export component TagManager inherits Window {
     }
     function apply-create() {
         if (root.new-text != "") {
-            root.create-requested(root.new-text);
+            root.create-requested(root.new-text, root.new-colour, root.new-parent < root.tags.length ? root.new-parent : -1);
         }
     }
     function apply-rename() {
@@ -2832,22 +2842,40 @@ export component TagManager inherits Window {
                 accessible-role: none;
             }
 
-            new-row := HorizontalLayout {
+            new-row := VerticalLayout {
                 spacing: Space.s2;
-                new-field := TextField {
-                    horizontal-stretch: 1;
-                    label: @tr("New tag");
-                    placeholder: @tr("New tag");
-                    error: root.new-error;
-                    text <=> root.new-text;
-                    accepted(t) => { root.apply-create(); }
+                HorizontalLayout {
+                    spacing: Space.s2;
+                    new-field := TextField {
+                        horizontal-stretch: 1;
+                        label: @tr("New tag");
+                        placeholder: @tr("New tag");
+                        error: root.new-error;
+                        text <=> root.new-text;
+                        accepted(t) => { root.apply-create(); }
+                    }
+                    VerticalLayout {
+                        alignment: start;
+                        Button {
+                            text: @tr("Add tag");
+                            enabled: root.new-text != "";
+                            clicked => { root.apply-create(); }
+                        }
+                    }
                 }
-                VerticalLayout {
+                ColourPicker {
+                    hues: root.hues;
+                    label: @tr("Colour of the new tag");
+                    none-label: @tr("No colour");
+                    names: root.colour-names;
+                    accent: root.new-colour;
+                    chosen(a) => { root.new-colour = a; }
+                }
+                if root.tags.length > 0: HorizontalLayout {
                     alignment: start;
                     Button {
-                        text: @tr("Add tag");
-                        enabled: root.new-text != "";
-                        clicked => { root.apply-create(); }
+                        text: @tr("Nest under: {}", root.new-parent >= 0 && root.new-parent < root.paths.length ? root.paths[root.new-parent] : @tr("Top level"));
+                        clicked => { root.parent-open = true; }
                     }
                 }
             }
@@ -3046,6 +3074,33 @@ export component TagManager inherits Window {
                         let i = root.nest-index;
                         root.nest-index = -1;
                         root.nest-chosen(i, k < root.nest-targets.length ? root.nest-targets[k] : -1);
+                    }
+                }
+            }
+        }
+    }
+
+    // Where the new tag goes: under one of the tags, or at the top level.
+    Dialog {
+        open: root.parent-open;
+        title: @tr("Nest the new tag under");
+        body: @tr("Pick the tag it goes under. Esc closes.");
+        fill: true;
+        dismissed => { root.parent-open = false; }
+        closed => { scope.focus(); }
+        ListView {
+            horizontal-stretch: 1;
+            height: min(root.paths.length + 1, 6) * root.row-h;
+            accessible-role: list;
+            accessible-label: @tr("Tags");
+            for k in root.paths.length + 1: Rectangle {
+                height: root.row-h;
+                Button {
+                    width: parent.width;
+                    text: k == 0 ? @tr("Top level (not nested)") : root.paths[k - 1];
+                    clicked => {
+                        root.new-parent = k - 1;
+                        root.parent-open = false;
                     }
                 }
             }
