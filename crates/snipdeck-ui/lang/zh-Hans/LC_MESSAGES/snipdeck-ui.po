@@ -4222,8 +4222,9 @@ msgstr "无法运行完整性检查：{}"
 msgid "The integrity check found no problems."
 msgstr "完整性检查未发现问题。"
 
-msgid "The integrity check found {} problem(s); the first: {}"
-msgstr "完整性检查发现 {} 个问题；第一个：{}"
+msgid "The integrity check found {} problem: {}"
+msgid_plural "The integrity check found {} problems; the first: {}"
+msgstr[0] "完整性检查发现 {} 个问题；第一个：{}"
 
 msgid "The items cannot be read: {}"
 msgstr "无法读取片段：{}"
@@ -5623,6 +5624,10 @@ msgid "{} sensitive item is encrypted with a key this library does not have and 
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "{} 个敏感片段使用本资料库没有的密钥加密，已跳过。"
 
+msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
+msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
+msgstr[0] "{} 个敏感片段以纯文本存储（尚无加密密钥）：已遮盖且可读，但未加密。"
+
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "创建此文件时，已省略 {} 个敏感片段。"
@@ -5631,11 +5636,9 @@ msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "备份中不包含 {} 项敏感片段。"
 
-msgid "{} sensitive item(s) are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
-msgstr "{} 个敏感片段以纯文本存储（尚无加密密钥）：已遮盖且可读，但未加密。"
-
-msgid "{} sensitive item(s), the key is present."
-msgstr "{} 个敏感片段，密钥存在。"
+msgid "{} sensitive item, the key is present."
+msgid_plural "{} sensitive items, the key is present."
+msgstr[0] "{} 个敏感片段，密钥存在。"
 
 msgid "{} takes a whole number from 1 to {}; 1 is the clipboard now"
 msgstr "{} 接受 1 到 {} 的整数；1 表示当前剪贴板"

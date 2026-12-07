@@ -59,8 +59,12 @@ pub fn check_db(folder: &Path) -> Outcome {
         },
         Ok(problems) => Outcome {
             text: format!(
-                "{} problem(s) found:\n{}",
-                problems.len(),
+                "{} found:\n{}",
+                if problems.len() == 1 {
+                    "1 problem".to_owned()
+                } else {
+                    format!("{} problems", problems.len())
+                },
                 problems
                     .iter()
                     .map(|p| format!("  {p}"))

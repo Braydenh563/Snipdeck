@@ -2271,6 +2271,25 @@ ui_tests! {
         assert_eq!(find(&ui, "Make the Panel narrower", AccessibleRole::Button).accessible_enabled(), Some(false));
     }
 
+    fn the_dock_delays_are_enabled_only_when_they_are_read() {
+        let (ui, _log) = settings();
+        // Off, Hover, Click, Hover and click: the hover wait is read on hover, the leave wait whenever the tab opens.
+        for (trigger, hover, leave) in [(0, false, false), (1, true, true), (2, false, true), (3, true, true)] {
+            ui.set_dock_trigger_index(trigger);
+            settle();
+            assert_eq!(
+                find(&ui, "Hover delay", AccessibleRole::Spinbox).accessible_enabled(),
+                Some(hover),
+                "hover delay, trigger {trigger}"
+            );
+            assert_eq!(
+                find(&ui, "Leave delay", AccessibleRole::Spinbox).accessible_enabled(),
+                Some(leave),
+                "leave delay, trigger {trigger}"
+            );
+        }
+    }
+
     fn backups_to_keep_steps_by_one_between_one_and_sixty() {
         let (ui, log) = settings();
         let spin = find(&ui, "Daily backups to keep", AccessibleRole::Spinbox);
