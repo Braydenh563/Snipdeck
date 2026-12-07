@@ -61,7 +61,7 @@ Panel with its keep-on-top button, or turn the setting off.
 Settings, **Panel**. With it off, closing the Panel or the Main window quits.
 
 **The Panel is a thin strip on the screen edge.** It is docked and folded. Hover over the strip or click it
-(depending on **Open a docked panel by**), or press the Panel shortcut. To undock, set **Dock to** to Floating
+(depending on **Open a docked Panel by**), or press the Panel shortcut. To undock, set **Dock to** to Floating
 under Settings, **Panel dock**.
 
 **A sensitive item shows no text.** Lists hide it. Hold `Space` on its row in the Main window to reveal it.

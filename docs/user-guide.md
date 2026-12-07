@@ -147,7 +147,7 @@ sensitive. A sensitive item:
 After a paste, Snipdeck puts your earlier clipboard back. If it cannot paste into the target (a password
 box, a program running as administrator, a program in your "never paste into" list), it copies instead and
 a message tells you why. The Panel footer always says where a click will go: "Pastes into Outlook" or
-"Copies to clipboard". A "Copied" or "Pasted" message confirms every use, in the Panel and in the main window.
+"Copies to clipboard". A "Copied" or "Pasted" message confirms every use, in the Panel and in the Main window.
 
 ### The Picker
 
