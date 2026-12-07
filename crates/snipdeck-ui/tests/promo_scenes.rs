@@ -224,11 +224,12 @@ fn promo_languages() {
     if !collecting() {
         return;
     }
+    // The bundled catalogue is registered when the first component is created, so build the window first.
+    let h = main_window(false);
     for tag in ["de", "fr", "es", "pt-BR", "ja", "zh-Hans"] {
         slint::select_bundled_translation(tag).expect("bundled language");
-        let h = main_window(false);
+        h.component.window().request_redraw();
         emit(&format!("lang-{tag}"), 0, &h.render_settled());
-        drop(h);
     }
     slint::select_bundled_translation("").expect("back to the source language");
 }

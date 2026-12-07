@@ -80,11 +80,12 @@ class Fmt:
     mb: int  # lower-third inset from the bottom edge
     max_zoom: float
     head: int  # headline type size on chapter cards
+    usable: float  # share of the frame height above the lower third; a zoomed focus is framed inside it
 
 
-WIDE = Fmt("wide", 1920, 1080, pad=90, top=0, band=190, cap=50, kick=24, mx=84, mb=84, max_zoom=2.4, head=132)
-SQUARE = Fmt("square", 1080, 1080, pad=44, top=0, band=250, cap=44, kick=22, mx=48, mb=56, max_zoom=2.8, head=104)
-TALL = Fmt("tall", 1080, 1920, pad=36, top=170, band=620, cap=46, kick=23, mx=48, mb=300, max_zoom=3.0, head=112)
+WIDE = Fmt("wide", 1920, 1080, pad=90, top=0, band=190, cap=50, kick=24, mx=84, mb=84, max_zoom=2.4, head=132, usable=0.79)
+SQUARE = Fmt("square", 1080, 1080, pad=44, top=0, band=250, cap=44, kick=22, mx=48, mb=56, max_zoom=2.8, head=104, usable=0.74)
+TALL = Fmt("tall", 1080, 1920, pad=36, top=170, band=620, cap=46, kick=23, mx=48, mb=300, max_zoom=3.0, head=112, usable=0.7)
 FORMATS = {f.name: f for f in (WIDE, SQUARE, TALL)}
 OUTFILE = {"wide": "snipdeck-promo.mp4", "square": "snipdeck-promo-square.mp4", "tall": "snipdeck-promo-vertical.mp4"}
 
@@ -123,7 +124,7 @@ def font(size: float, weight: str = "Regular") -> ImageFont.FreeTypeFont:
 
 def cjk_font(size: float) -> ImageFont.FreeTypeFont:
     """A system face with Japanese and Chinese glyphs for the language badges (Plex has none)."""
-    for n in ("/usr/share/fonts/truetype/fonts-japanese-gothic.ttf", "NotoSansCJK-Regular.ttc", "msgothic.ttc", "YuGothM.ttc",
+    for n in ("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", "NotoSansCJK-Regular.ttc", "/usr/share/fonts/truetype/fonts-japanese-gothic.ttf", "msgothic.ttc", "YuGothM.ttc",
               "msyh.ttc", "wqy-zenhei.ttc", "DejaVuSans.ttf"):
         try:
             return ImageFont.truetype(n, round(size))
@@ -192,17 +193,23 @@ def pill(text: str, f: ImageFont.FreeTypeFont, fill: tuple, ink: tuple, px: int,
     return out
 
 
+def is_portrait(size: tuple[int, int]) -> bool:
+    return size[0] / size[1] < 1.2
+
+
 # ---- stage: one real render on its themed backdrop, drawn at SS x with room for the camera ---------------------
 class Stage:
     def __init__(self, im: Image.Image, theme: str, fmt: Fmt):
         self.fmt, self.theme = fmt, theme
         w, h = fmt.w, fmt.h
-        area_w, area_h = w - 2 * fmt.pad, h - fmt.top - fmt.band
+        self.side = is_portrait(im.size) and fmt.name == "wide"  # tall window on a wide frame: right of the captions
+        self.usable = 1.0 if self.side else fmt.usable
+        area_w, area_h = (w * 0.5, h - 80) if self.side else (w - 2 * fmt.pad, h - fmt.top - fmt.band)
         k = min(area_w / im.width, area_h / im.height, 1.3)
         ww, wh = round(im.width * k), round(im.height * k)
         self.m = (round(w * 0.25), round(h * 0.25))  # canvas margin on every side
-        wx = self.m[0] + (w - ww) // 2
-        wy = self.m[1] + fmt.top + (area_h - wh) // 2
+        wx = self.m[0] + (round(w * 0.70 - ww / 2) if self.side else (w - ww) // 2)
+        wy = self.m[1] + (40 + (area_h - wh) // 2 if self.side else fmt.top + (area_h - wh) // 2)
         self.win = (wx, wy, wx + ww, wy + wh)
         cw, ch = w + 2 * self.m[0], h + 2 * self.m[1]
         canvas = gradient(theme, (cw * SS, ch * SS)).convert("RGBA")
@@ -243,11 +250,10 @@ class Stage:
         wx0, wy0, wx1, wy1 = self.win
         fx0, fx1 = wx0 + focus[0] * (wx1 - wx0), wx0 + focus[2] * (wx1 - wx0)
         fy0, fy1 = wy0 + focus[1] * (wy1 - wy0), wy0 + focus[3] * (wy1 - wy0)
-        need_w = max((fx1 - fx0) * 1.1, (fy1 - fy0) * 1.18 * f.w / f.h)
+        need_w = max((fx1 - fx0) * 1.1, (fy1 - fy0) * 1.1 * f.w / (f.h * self.usable))
         width = min(max(need_w, f.w / f.max_zoom), f.w)
         vh = width * f.h / f.w
-        lift = 0.16 if f.name == "tall" else 0.08  # the lower third covers the bottom of the frame
-        return ((fx0 + fx1) / 2, (fy0 + fy1) / 2 + lift * vh, width)
+        return ((fx0 + fx1) / 2, (fy0 + fy1) / 2 + (0.5 - self.usable / 2) * vh, width)
 
     def to_screen(self, p: tuple[float, float], vp: tuple[float, float, float]) -> tuple[float, float]:
         """Window-fraction point -> output pixel under the viewport `vp`."""
@@ -437,6 +443,9 @@ class ShotClip(Clip):
         if not f.exists():
             sys.exit(f"missing render {f.name}: re-run without --shots, or fix the timeline")
         return f
+
+    def first_size(self) -> tuple[int, int]:
+        return Image.open(self._path(*self.frames[0])).size
 
     def stage(self, i: int) -> Stage:
         if i not in self._stages:
@@ -744,10 +753,11 @@ class LowerThird:
 
     IN, OUT = 0.5, 0.3
 
-    def __init__(self, cap: Caption, fmt: Fmt, t_in: float, t_out: float):
+    def __init__(self, cap: Caption, fmt: Fmt, t_in: float, t_out: float, narrow: bool = False):
         self.t_in, self.t_out, self.fmt = t_in, t_out, fmt
         fc, fk = font(fmt.cap, "SemiBold"), font(fmt.kick, "Medium")
-        lines = wrap(cap.text, fc, fmt.w - 2 * fmt.mx - 2 * 40 - 16 - 30)
+        room = (fmt.w * 0.44 if narrow else fmt.w - 2 * fmt.mx) - 2 * 40 - 16 - 30  # beside a tall window: leave it clear
+        lines = wrap(cap.text, fc, room)
         kick = text_layer(cap.kicker, fk, ACCENT_SOFT + (255,), tracking=fmt.kick * 0.16)
         rows = [text_layer(ln, fc, (251, 250, 247, 255)) for ln in lines]
         gap = round(fmt.cap * 0.1)
@@ -819,26 +829,27 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     add(WS, card("01  CAPTURE", "Copy it once.", "Snipdeck keeps it."))
     add(WS, S(one("panel-recent-rows"), 4.6, (0.0, 0.0, 1.0, 0.62), trans="push",
               caption=Caption("CAPTURE", "Copy it once. Snipdeck keeps it."),
-              overlays=(Ring((0.03, 0.12, 0.97, 0.46), 1.3, 4.3, "Recent: what you just copied", "below"),)))
+              overlays=(Ring((0.02, 0.15, 0.98, 0.56), 1.3, 4.3, "Recent: what you just copied", "right"),)))
     add(WS, S(one("item-editor-text"), 3.6, (0.0, 0.0, 1.0, 0.8), caption=Caption("CAPTURE", "Or write one yourself, in seconds.")))
     # --- 02 find and paste ---
     add(WS, card("02  FIND AND PASTE", "A few letters.", "Then it is in."))
     add(ALL, S(seq("promo-search-main", 4), 5.4, (0.0, 0.0, 1.0, 0.8), trans="push", gif=True, times=(1.3, 0.5, 0.5, 3.1), keys=(1.3, 1.8, 2.3),
                caption=Caption("SEARCH", "Type a few letters. The list narrows."),
-               overlays=(Cursor(((0.0, 0.9, 0.55), (1.0, 0.45, 0.06)), clicks=(1.05,)),)))
+               overlays=(Cursor(((0.0, 0.92, 0.6), (1.0, 0.34, 0.036)), clicks=(1.05,)),)))
     add(ALL, S(seq("promo-search-panel", 4), 5.4, (0.0, 0.0, 1.0, 0.7), trans="zoom", gif=True, times=(1.2, 0.55, 0.55, 3.1), keys=(1.2, 1.75, 2.3),
                caption=Caption("THE PANEL", "Open it anywhere, pick, and it pastes.")))
     # --- 03 organise ---
     add(WS, card("03  ORGANISE", "Lists, boards and tags.", "Everything has its place."))
     add(WS, S(one("main-group"), 4.4, (0.0, 0.0, 0.62, 1.0), trans="wipe", caption=Caption("LISTS", "Lists keep every kind of snippet in order.")))
     add(WS, S(one("main-nested-groups"), 3.6, (0.0, 0.0, 0.62, 1.0), trans="push", caption=Caption("LISTS", "Nest them as deep as you like.")))
-    add("wide", S(one("main-sidebar-nested-tags"), 3.8, (0.0, 0.0, 0.5, 0.9), trans="push",
+    add("wide", S(one("tag-manager"), 3.8, (0.0, 0.0, 0.5, 0.9), trans="push",
                   caption=Caption("TAGS", "Tags cut across lists, in a tree of their own.")))
     # --- 04 templates ---
     add(WS, card("04  TEMPLATES", "Fill in the blanks.", "Then it pastes the finished text."))
     add(WS, S(one("item-editor-template"), 4.4, (0.0, 0.1, 1.0, 0.85), trans="push", caption=Caption("TEMPLATES", "Mark a blank with braces. That is all.")))
-    add(ALL, S(seq("promo-fill", 5), 7.0, FULL, trans="zoom", gif=True, times=(1.0, 1.1, 1.1, 1.3, 2.5), keys=(1.0, 1.15, 1.3, 2.1, 2.25, 2.4, 3.2, 3.35),
-               caption=Caption("TEMPLATES", "Templates ask for the blanks, then fill them in.")))
+    add(ALL, S(seq("promo-fill", 5), 7.0, FULL, trans="zoom", gif=True, times=(1.0, 1.1, 1.1, 1.3, 2.5), keys=(0.7, 0.85, 1.0, 1.65, 1.8, 1.95, 2.1, 2.7, 2.85, 3.0, 3.2, 4.0, 4.12, 4.24, 4.36, 4.5),
+               caption=Caption("TEMPLATES", "Templates ask for the blanks, then fill them in."),
+               overlays=(Cursor(((4.7, 0.5, 0.7), (6.0, 0.87, 0.962)), clicks=(6.15,)),)))
     # --- 05 symbols and styles ---
     add(WS, card("05  SYMBOLS AND STYLES", "Symbols, kaomoji,", "characters and fancy text."))
     add(WS, S(one("symbols-emoji-420"), 3.4, (0.0, 0.0, 1.0, 0.8), trans="wipe", caption=Caption("SYMBOLS", "Emoji and symbols, searchable.")))
@@ -847,8 +858,9 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     # --- 06 private ---
     add(WS, card("06  PRIVATE", "Passwords stay hidden.", "Locked behind your own password."))
     add(WS, S(one("item-editor-sensitive-locked"), 3.8, (0.0, 0.0, 1.0, 0.9), trans="push", caption=Caption("PRIVACY", "Sensitive items are masked and locked.")))
-    add(ALL, S(seq("promo-unlock", 3), 5.0, FULL, trans="zoom", gif=True, times=(1.4, 1.6, 2.0), keys=(0.2, 0.35, 0.5, 0.65, 0.8, 0.95, 1.1),
-               caption=Caption("PRIVACY", "Unlock with a password, or Windows Hello.")))
+    add(ALL, S(seq("promo-unlock", 3), 5.0, FULL, trans="zoom", gif=True, times=(1.4, 1.6, 2.0), keys=(0.5, 0.65, 0.8, 0.95, 1.1, 1.25, 1.4, 1.6, 1.8, 2.0, 2.2, 2.4, 2.6, 2.8, 3.0),
+               caption=Caption("PRIVACY", "Unlock with a password, or Windows Hello."),
+               overlays=(Cursor(((3.1, 0.5, 0.45), (4.0, 0.88, 0.72)), clicks=(4.15,)),)))
     # --- 07 looks and languages ---
     add(WS, card("07  YOUR WAY", "Your look. Your language."))
     add(ALL, SplitClip(secs=6.6, a=("main", "light"), b=("main", "dark"), focus=FULL, labels=("Light", "Dark"), shots=shots, fmt=fmt,
@@ -893,7 +905,8 @@ def place(clips: list[Clip], fmt: Fmt) -> tuple[list[Placed], list[LowerThird], 
     for i, p in enumerate(placed):
         if p.clip.caption:
             nxt = placed[i + 1].start if i + 1 < len(placed) else p.end
-            thirds.append(LowerThird(p.clip.caption, fmt, p.start + p.clip.over + 0.15, nxt - 0.45))
+            narrow = fmt.name == "wide" and isinstance(p.clip, ShotClip) and is_portrait(p.clip.first_size())
+            thirds.append(LowerThird(p.clip.caption, fmt, p.start + p.clip.over + 0.15, nxt - 0.45, narrow))
     return placed, thirds, placed[-1].end
 
 
@@ -1009,7 +1022,7 @@ def _segment(args: tuple) -> str:
 
 
 def render(fmt: Fmt, shots: Path, out: Path, stills: Path | None, jobs: int, music: Path | None = None,
-           audio: bool = True) -> tuple[float, list[Placed]]:
+           audio: bool = True, stills_only: bool = False) -> tuple[float, list[Placed]]:
     placed, thirds, total = place(timeline(fmt, shots), fmt)
     n = round(total * FPS)
     _CTX.update(fmt=fmt, placed=placed, thirds=thirds)
@@ -1020,6 +1033,8 @@ def render(fmt: Fmt, shots: Path, out: Path, stills: Path | None, jobs: int, mus
             frame_at(placed, thirds, fmt, t).save(stills / f"{fmt.name}-{t:06.2f}s.png")
             for q in placed:
                 q.clip.free()
+    if stills_only:
+        return total, placed
     with tempfile.TemporaryDirectory(prefix="snipdeck-seg-") as tmp:
         cuts = [round(n * k / jobs) for k in range(jobs + 1)]
         # each segment starts on a key frame (closed GOP), so they join without a re-encode
@@ -1073,6 +1088,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--shots", type=Path, help="directory of 2x renders to reuse (skips cargo)")
     ap.add_argument("--stills", type=Path, help="also write one review frame per clip here")
+    ap.add_argument("--stills-only", action="store_true", help="with --stills: write the review frames and stop (no video)")
     ap.add_argument("--only", choices=tuple(FORMATS), help="render just one cut")
     ap.add_argument("--out", type=Path, default=OUT, help="output directory (default docs/promo)")
     ap.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1), help="parallel segments")
@@ -1101,7 +1117,9 @@ def main() -> int:
             print("-- audio sync points (s)\n" + events(placed).table())
             continue
         mp4 = args.out / OUTFILE[name]
-        total, placed = render(fmt, shots, mp4, args.stills, args.jobs, args.music, not args.no_audio)
+        total, placed = render(fmt, shots, mp4, args.stills, args.jobs, args.music, not args.no_audio, args.stills_only)
+        if args.stills_only:
+            continue
         print(f"{name}: {total:.1f} s  {mp4.name}  {mp4.stat().st_size / 1e6:.1f} MB")
         if not args.no_audio:
             print("  audio: " + aud.measure(mp4))
