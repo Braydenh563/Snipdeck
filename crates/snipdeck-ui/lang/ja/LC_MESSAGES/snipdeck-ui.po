@@ -5608,6 +5608,10 @@ msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] "新しいボードを {} 個作成します"
 
+msgid "{} of them is also in the Trash"
+msgid_plural "{} of them are also in the Trash"
+msgstr[0] "そのうち {} 件はごみ箱にもあります"
+
 msgid "{} of {} characters"
 msgstr "{}/{}文字"
 
@@ -5759,6 +5763,9 @@ msgstr "{}：{} は、1 つのスニペットにトリガーは 1 つだけな�
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}：{} は区切り文字の後で動作するもので、Snipdeck のトリガーは区切りを待たないため、トリガーとして残しませんでした。"
+
+msgid "{}; {}"
+msgstr "{}、{}"
 
 msgid "“d” for days"
 msgstr "“d” は日"

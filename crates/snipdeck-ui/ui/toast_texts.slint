@@ -412,8 +412,10 @@ export global ToastTexts {
     pure public function trash-purge-failed() -> string {
         return @tr("Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to.");
     }
-    pure public function backup-restored(items: int) -> string {
-        return items == 0 ? @tr("Nothing to restore: your library already has everything in that backup") : @tr("Restored {} item from the backup" | "Restored {} items from the backup" % items, items);
+    pure public function backup-restored(items: int, in-trash: int) -> string {
+        return items == 0 ? @tr("Nothing to restore: your library already has everything in that backup")
+            : in-trash == 0 ? @tr("Restored {} item from the backup" | "Restored {} items from the backup" % items, items)
+            : @tr("{}; {}", @tr("Restored {} item from the backup" | "Restored {} items from the backup" % items, items), @tr("{} of them is also in the Trash" | "{} of them are also in the Trash" % in-trash, in-trash));
     }
     pure public function database-rebuilt(restored: int, recovered: int, kept: string, unreadable: bool, missing-sensitive: int) -> string {
         return (unreadable ? @tr("Library rebuilt: {} item restored. Newer items could not be read." | "Library rebuilt: {} items restored. Newer items could not be read." % restored, restored) : @tr("Library rebuilt: {} item restored, {} recovered." | "Library rebuilt: {} items restored, {} recovered." % restored, restored, recovered))

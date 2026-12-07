@@ -5665,6 +5665,11 @@ msgid_plural "{} new boards will be made"
 msgstr[0] "{} novo quadro será criado"
 msgstr[1] "{} novos quadros serão criados"
 
+msgid "{} of them is also in the Trash"
+msgid_plural "{} of them are also in the Trash"
+msgstr[0] "{} deles também está na Lixeira"
+msgstr[1] "{} deles também estão na Lixeira"
+
 msgid "{} of {} characters"
 msgstr "{} de {} caracteres"
 
@@ -5824,6 +5829,9 @@ msgstr "{}: {} não foi mantido como gatilho, porque um trecho tem só um gatilh
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}: {} não foi mantido como gatilho, porque dispara depois de um separador e um gatilho do Snipdeck não espera por um."
+
+msgid "{}; {}"
+msgstr "{}; {}"
 
 msgid "“d” for days"
 msgstr "“d” para dias"

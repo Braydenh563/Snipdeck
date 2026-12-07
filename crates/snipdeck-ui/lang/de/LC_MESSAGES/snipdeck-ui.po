@@ -5665,6 +5665,11 @@ msgid_plural "{} new boards will be made"
 msgstr[0] "{} neues Board wird erstellt"
 msgstr[1] "{} neue Boards werden erstellt"
 
+msgid "{} of them is also in the Trash"
+msgid_plural "{} of them are also in the Trash"
+msgstr[0] "{} davon ist auch im Papierkorb"
+msgstr[1] "{} davon sind auch im Papierkorb"
+
 msgid "{} of {} characters"
 msgstr "{} von {} Zeichen"
 
@@ -5824,6 +5829,9 @@ msgstr "{}: {} wurde nicht als Kürzel übernommen, weil ein Textbaustein nur ei
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}: {} wurde nicht als Kürzel übernommen, weil es nach einem Trennzeichen ausgelöst wird und ein Snipdeck-Kürzel nicht darauf wartet."
+
+msgid "{}; {}"
+msgstr "{}; {}"
 
 msgid "“d” for days"
 msgstr "“d” für Tage"

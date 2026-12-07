@@ -385,6 +385,8 @@ pub enum ToastMessage {
     BackupRestored {
         /// Items added back.
         items: usize,
+        /// How many of them have a twin in the Trash (said after the count when not zero).
+        in_trash: usize,
     },
     /// "Couldn’t restore that backup: ..."
     RestoreFailed(Cause),

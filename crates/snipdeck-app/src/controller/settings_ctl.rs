@@ -130,6 +130,8 @@ pub struct ImportPreview {
     pub items: usize,
     /// Items already in the library (same content), which are skipped.
     pub duplicates: usize,
+    /// How many of `items` also have a twin in the Trash (a duplicate check ignores it).
+    pub in_trash: usize,
     /// Tags that would be created.
     pub tags: usize,
     /// What will not be imported or needs a look (worded by `wording::import_warning_text`).
@@ -850,6 +852,7 @@ where
                         lists: report.lists_added,
                         items: report.items_added,
                         duplicates: report.duplicates_skipped,
+                        in_trash: report.in_trash,
                         tags: report.tags_added,
                         warnings: report.warnings,
                         warnings_dropped: report.warnings_dropped,
@@ -893,6 +896,7 @@ where
                             message: if restoring {
                                 ToastMessage::BackupRestored {
                                     items: report.items_added,
+                                    in_trash: report.in_trash,
                                 }
                             } else {
                                 ToastMessage::Imported {

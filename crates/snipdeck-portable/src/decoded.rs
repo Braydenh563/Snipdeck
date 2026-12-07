@@ -9,12 +9,12 @@
 
 use std::collections::{HashMap, HashSet};
 
-use snipdeck_store::name_key;
+use snipdeck_store::{Trashable, name_key};
 
 use crate::{
     error::{Error, Result},
     import::{ImportOptions, MergeStrategy, Triggers},
-    plan::{AssetRef, Library, Plan, apply, existing_hashes},
+    plan::{AssetRef, Library, Plan, apply, existing_hashes, hash_formats},
     report::{ImportReport, MAX_TRIGGERS_LISTED, Note, Warning},
 };
 
@@ -28,6 +28,9 @@ type Placed = (String, String, String, [u8; 32]);
 #[derive(Debug, Clone, Default)]
 pub struct Known {
     hashes: HashSet<[u8; 32]>,
+    /// The content hashes of the items in the Trash, so an import can say it is adding a copy
+    /// of one.
+    trashed: HashSet<[u8; 32]>,
     placed: HashMap<Placed, usize>,
     boards: HashMap<String, HashSet<String>>,
     /// The ids of the library's boards, lists and items: a restore recognises its own by id
@@ -56,6 +59,7 @@ impl Known {
             hashes: by_item.values().copied().collect(),
             ..Self::default()
         };
+        known.trashed = trashed_hashes(lib);
         for board in lib.boards()? {
             let board_key = name_key(board.name.as_str());
             known.board_ids.insert(board.id);
@@ -79,6 +83,25 @@ impl Known {
         }
         Ok(known)
     }
+}
+
+/// The content hashes of the items in the Trash of `lib` (not sensitive ones, whose content is
+/// never read). Best effort: the count it feeds is advice, so a Trash that cannot be read, or an
+/// item that vanished meanwhile, only means no twin is named; it must not stop a restore.
+fn trashed_hashes<L: Library>(lib: &L) -> HashSet<[u8; 32]> {
+    let Ok(entries) = lib.trashed() else {
+        return HashSet::new();
+    };
+    entries
+        .into_iter()
+        .filter_map(|entry| match (entry.target, entry.sensitive) {
+            (Trashable::Item(id), false) => lib
+                .trashed_formats(id)
+                .ok()
+                .map(|formats| hash_formats(&formats)),
+            _ => None,
+        })
+        .collect()
 }
 
 type Fetch<'a> = Box<dyn FnMut(&AssetRef) -> Result<Vec<u8>> + Send + 'a>;
@@ -227,6 +250,21 @@ impl<'a> Decoded<'a> {
         }
     }
 
+    /// How many of the items that `flags` keep have a twin in the Trash of `known`.
+    fn twins_in_trash(&self, known: &Known, flags: &[bool]) -> usize {
+        if known.trashed.is_empty() {
+            return 0;
+        }
+        self.plan
+            .boards
+            .iter()
+            .flat_map(|b| &b.lists)
+            .flat_map(|l| &l.items)
+            .zip(flags)
+            .filter(|(item, kept)| **kept && known.trashed.contains(&item.content_hash))
+            .count()
+    }
+
     fn known_for<L: Library>(&self, lib: &L, known: Option<&Known>) -> Result<Known> {
         match known {
             Some(k) => Ok(k.clone()),
@@ -245,6 +283,7 @@ impl<'a> Decoded<'a> {
         let known_set = self.known_for(lib, known)?;
         let flags = self.keep_flags(&known_set);
         let mut report = self.report.clone();
+        report.in_trash = self.twins_in_trash(&known_set, &flags);
         let mut kept = flags.iter().copied();
         let mut dropped = 0;
 
@@ -352,7 +391,10 @@ impl<'a> Decoded<'a> {
     /// A storage error, or a payload that changed since it was checked; `lib` is unchanged.
     pub fn apply<L: Library>(mut self, lib: &mut L, known: Option<&Known>) -> Result<ImportReport> {
         self.plan.reuse_existing = self.merge == MergeStrategy::Restore;
-        let mut flags = self.keep_flags(&self.known_for(lib, known)?).into_iter();
+        let known_set = self.known_for(lib, known)?;
+        let flag_list = self.keep_flags(&known_set);
+        self.report.in_trash = self.twins_in_trash(&known_set, &flag_list);
+        let mut flags = flag_list.into_iter();
         let mut dropped = 0;
         for list in self.plan.boards.iter_mut().flat_map(|b| &mut b.lists) {
             list.items.retain(|_| {

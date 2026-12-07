@@ -5608,6 +5608,10 @@ msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] "将新建 {} 个看板"
 
+msgid "{} of them is also in the Trash"
+msgid_plural "{} of them are also in the Trash"
+msgstr[0] "其中 {} 个也在回收站中"
+
 msgid "{} of {} characters"
 msgstr "{} / {} 个字符"
 
@@ -5759,6 +5763,9 @@ msgstr "{}：{} 未保留为触发词，因为一个片段只有一个触发词�
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}：{} 未保留为触发词，因为它在分隔符之后触发，而 Snipdeck 的触发词不会等待分隔符。"
+
+msgid "{}; {}"
+msgstr "{}；{}"
 
 msgid "“d” for days"
 msgstr "“d” 表示天"

@@ -5665,6 +5665,11 @@ msgid_plural "{} new boards will be made"
 msgstr[0] "Se creará {} tablero nuevo"
 msgstr[1] "Se crearán {} tableros nuevos"
 
+msgid "{} of them is also in the Trash"
+msgid_plural "{} of them are also in the Trash"
+msgstr[0] "{} de ellos también está en la Papelera"
+msgstr[1] "{} de ellos también están en la Papelera"
+
 msgid "{} of {} characters"
 msgstr "{} de {} caracteres"
 
@@ -5824,6 +5829,9 @@ msgstr "{}: {} no se conservó como activador porque un fragmento solo tiene un 
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{}: {} no se conservó como activador porque se activa tras un separador y un activador de Snipdeck no espera uno."
+
+msgid "{}; {}"
+msgstr "{}; {}"
 
 msgid "“d” for days"
 msgstr "“d” para días"
