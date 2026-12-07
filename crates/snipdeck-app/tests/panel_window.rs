@@ -1168,6 +1168,16 @@ fn the_paste_as_row_has_its_name_and_the_second_level_takes_arrows_enter_and_esc
                 .iter()
                 .position(|e| e.text == "Paste as…")
                 .expect("a Paste as row");
+        // Walk the ring down to the row (the menu opens on its first row), as a keyboard user would.
+        let downs =
+            r.ui.get_item_menu_entries()
+                .iter()
+                .take(at)
+                .filter(|e| !e.separator && !e.hidden && !e.disabled)
+                .count();
+        for _ in 0..downs {
+            press(r.window(), &key(Key::DownArrow));
+        }
         r.ui.invoke_item_menu_activated(i32::try_from(at).expect("index"));
         r.binding.redraw();
         // The second level replaces the first, with the nine choices as rows.
