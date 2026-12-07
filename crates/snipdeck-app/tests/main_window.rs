@@ -1912,3 +1912,72 @@ fn save_from_clipboard_toasts_with_show_and_show_selects_the_item() {
         assert_eq!(r.ui.get_cursor(), at, "Show revealed and selected the item");
     });
 }
+
+/// A list scrolled down the Recent section keeps its place when a new copy arrives (the Panel's Recent tab has a guard
+/// for this; the Main window's list must not jump to its top, which would pull the row being read out of view).
+#[test]
+fn the_recent_section_keeps_its_scroll_position_when_a_copy_arrives() {
+    on_ui_thread(|| {
+        let r = rig();
+        let copy = |r: &Rig, n: usize| {
+            r.ctl
+                .borrow_mut()
+                .on_clipboard_change(&snipdeck_app::recent::ClipboardObservation {
+                    text: Some(format!("copy number {n:02}")),
+                    source_app: Some("notepad.exe".to_owned()),
+                    ..Default::default()
+                });
+        };
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_key_provider(Box::new(
+                snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+            ));
+            ctl.update_settings(|s| s.recent_history = true);
+        }
+        for n in 0..30 {
+            copy(&r, n);
+        }
+        r.binding.redraw();
+        r.ui.invoke_section_selected(MainSection::Recent, 0);
+        slint::platform::update_timers_and_animations();
+        let rows = r.ui.get_recent_rows().row_count();
+        assert!(rows >= 20, "enough rows to scroll ({rows})");
+        // The wheel takes the list well away from its top (the newest copy, "number 29", is the first row).
+        for _ in 0..3 {
+            r.window()
+                .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+                    position: slint::LogicalPosition::new(600.0, 360.0),
+                    delta_x: 0.0,
+                    delta_y: -500.0,
+                });
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(300));
+            slint::platform::update_timers_and_animations();
+        }
+        let shown = |r: &Rig, n: usize| {
+            ElementHandle::find_by_accessible_label(&r.ui, &format!("copy number {n:02}"))
+                .next()
+                .is_some()
+        };
+        assert!(!shown(&r, 29), "scrolled away from the newest copy");
+        let watched: Vec<usize> = (0..30).filter(|n| shown(&r, *n)).collect();
+        assert!(!watched.is_empty(), "some rows are in view");
+
+        copy(&r, 30);
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        assert_eq!(
+            r.ui.get_recent_rows().row_count(),
+            rows + 1,
+            "the copy arrived"
+        );
+        assert!(
+            !shown(&r, 30) && !shown(&r, 29),
+            "the list stayed down (rows in view were {watched:?}); the new copy is not shown"
+        );
+        assert!(
+            watched.iter().any(|n| shown(&r, *n)),
+            "and the rows that were in view still are (were {watched:?})"
+        );
+    });
+}
