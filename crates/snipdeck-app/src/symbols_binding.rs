@@ -266,10 +266,7 @@ impl Glue {
 
     /// The editor's text changed here: the field shows it, `sel` is selected, the rows follow.
     fn put_back(&self, w: &ui::PanelWindow, sel: std::ops::Range<usize>) {
-        let text = {
-            let mut s = self.inner.borrow_mut();
-            s.editor.text().to_owned()
-        };
+        let text = self.inner.borrow().editor.text().to_owned();
         w.set_symbol_query(text.as_str().into());
         self.put_selection(w, &sel);
         self.rebuild(w, &[], self.lang());
