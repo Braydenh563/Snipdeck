@@ -19,23 +19,28 @@ Store MSIX is kept as a workflow artifact when the MSIX variables are set (secti
 
 `Snipdeck.bat update` checks a downloaded zip against a hash pinned in
 [`tools/launcher/release-sha256.txt`](../tools/launcher/release-sha256.txt). With no pin it can only compare with
-the `.sha256` file from the same release, and asks the user to accept that. So committing the pin is a step of
-every release, not an afterthought:
+the `.sha256` file from the same release, and asks the user to accept that.
 
-1. After the release is published, download the zips (`snipdeck-v<version>-windows-x64.zip`, and `-arm64` once
-   that build ships) and run
+The release workflow does the pin itself: its last job (`pin-launcher`) takes the zip it just uploaded, runs
+`scripts/check_release_pin.py add` and `check`, and commits `Pin v<version>` to the default branch. If that job
+fails (for example main refuses the push) the release is already public and stays so; do it by hand:
+
+1. Download the zips (`snipdeck-v<version>-windows-x64.zip`, and `-arm64` once that build ships) and run
    `python3 scripts/check_release_pin.py add --tag v<version> --zip <zip> [--zip <zip>]`.
    It appends `<sha256>  <zip name>` lines. Use the zip that was **signed**, if signing is on (section 2).
 2. Commit `tools/launcher/release-sha256.txt` to `main` (`Pin v<version>`).
 3. Check: `python3 scripts/check_release_pin.py check --tag v<version> [--arch arm64] --zip <zip>` exits 0.
-   It fails when a pin is missing or differs from the zip. The exact workflow job that does steps 1 to 3
-   after the upload is in `.claude/remaining/fix-packaging.md` (the file under `.github/workflows` is the
-   owner's to change).
+   It fails when a pin is missing or differs from the zip.
 
 It refuses a version lower than the current one, an existing tag, and a run from any branch but `main`.
 If `main` is protected against direct pushes, let `github-actions` bypass the rule, or bump the version
 in a PR first (the workflow then has nothing to commit). Pushing a tag `v1.1.0` yourself still works when
 `Cargo.toml` already says `1.1.0`.
+
+Either way the workflow first requires a green CI run on the commit it starts from (the tagged commit, or the head
+of `main` for a manual run) and waits up to 45 minutes for one that is still going (`scripts/check_ci_green.py`).
+A tag push also gets the `## [1.1.0] - <date>` heading in its release notes and in the zip's `CHANGELOG.md`: the
+workflow rolls `## [Unreleased]` in the build, since a tag cannot be moved to a commit that did it.
 
 ## Installer (Setup .exe)
 

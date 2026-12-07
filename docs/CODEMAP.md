@@ -11015,6 +11015,14 @@ members | scripts/bump_version.py:77
 bump | scripts/bump_version.py:86
 main | scripts/bump_version.py:108
 
+### scripts/check_ci_green.py
+
+verdict | scripts/check_ci_green.py:29
+ci_commit | scripts/check_ci_green.py:42
+resolve_sha | scripts/check_ci_green.py:57
+fetch_runs | scripts/check_ci_green.py:65
+main | scripts/check_ci_green.py:73
+
 ### scripts/check_release_pin.py
 
 PinError | scripts/check_release_pin.py:25
@@ -11971,6 +11979,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/ux_matrix.rs` | 2 |
 | `crates/snipdeck-ui/tests/wording_lint.rs` | 4 |
 | `scripts/test_bump_version.py` | 6 |
+| `scripts/test_check_ci_green.py` | 13 |
 | `scripts/test_check_release_pin.py` | 11 |
 | `scripts/test_i18n.py` | 31 |
 | `scripts/test_installer_check.py` | 32 |

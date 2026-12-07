@@ -77,7 +77,8 @@ public repository (`docs/packaging.md`, section 2, SignPath steps).
     `## [1.0.0] - <today>` (this fixes the date, `docs/HANDOVER.md` owner step 8), commits `Release v1.0.0` to `main`, tags
     it, and publishes the GitHub Release with the Setup `.exe`, the portable zip, `.sha256` files and build attestations
     (`.github/workflows/release.yml`, header; `docs/packaging.md`, "Releasing a version").
-19. Pin the release for the launcher: download the zip(s), run
+19. Pin the release for the launcher. The workflow's `pin-launcher` job does this and commits `Pin v1.0.0`; check that
+    it did, and only if it failed do it by hand (do not pin twice): download the zip(s), run
     `python3 scripts/check_release_pin.py add --tag v1.0.0 --zip <zip>`, commit `tools/launcher/release-sha256.txt` to
     `main` (`Pin v1.0.0`), then run its `check` form. Use the signed zip when signing is on
     (`docs/packaging.md`, "Pin the release"; `docs/HANDOVER.md`, owner step 3). Add the new hash if the launcher needs one,
