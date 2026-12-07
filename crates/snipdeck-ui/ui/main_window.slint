@@ -3595,6 +3595,7 @@ export component MainWindow inherits Window {
                 horizontal-stretch: 0;
                 width: root.detail-w;
                 data: root.detail;
+                selected-count: root.selected-count;
                 viewer-requested => { root.viewer-requested(root.cur); }
             }
         }

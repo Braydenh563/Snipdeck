@@ -681,6 +681,9 @@ msgstr "Clique torna a amostra atual · Shift+clique a copia"
 msgid "Click me to paste"
 msgstr "Clique para colar"
 
+msgid "Click one item to see its details."
+msgstr "Clique em um trecho para ver os detalhes."
+
 msgid "Click or Enter pastes. Shift+click or Shift+Enter copies."
 msgstr "Clique ou Enter cola. Shift+clique ou Shift+Enter copia."
 
@@ -873,7 +876,7 @@ msgstr "Copiar {} {}"
 msgid "CopyQ export"
 msgstr "Exportação do CopyQ"
 
-msgid "Couldn’t change the Windows start-up entry"
+msgid "Couldn’t change the Windows startup entry"
 msgstr "Não foi possível alterar a entrada de inicialização do Windows"
 
 msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
@@ -2832,7 +2835,7 @@ msgstr "Laranja"
 msgid "Other colour"
 msgstr "Outra cor"
 
-msgid "Outside that folder Snipdeck writes only the Windows start-up entry (if you turn it on) and the clipboard when you use an item."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on) and the clipboard when you use an item."
 msgstr "Fora dessa pasta, o Snipdeck só grava a entrada de inicialização do Windows (se você ativá-la) e a área de transferência quando você usa um trecho."
 
 msgid "PNG ink: dark (click for theme colour)"
@@ -3986,7 +3989,7 @@ msgstr "Comece a digitar no painel ou na janela principal para filtrar todas as 
 msgid "Start with Windows"
 msgstr "Iniciar com o Windows"
 
-msgid "Start-up"
+msgid "Startup"
 msgstr "Inicialização"
 
 msgid "Stay in the tray"

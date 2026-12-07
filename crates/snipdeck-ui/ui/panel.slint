@@ -1241,21 +1241,26 @@ export component PanelWindow inherits Window {
         root.tab-selected(index);
     }
 
-    // Ctrl+Tab: the lists in turn, then the Symbols tab (when it is offered), then round again.
+    // Ctrl+Tab and the tab row's arrows: the tabs in the order they are drawn (Recent, Symbols, Colours, then the lists),
+    // and round again.
     function cycle-tab(dir: int) {
-        let lists = root.tabs.length;
-        let stops = lists + (root.symbols-available ? 1 : 0) + (root.colours-available ? 1 : 0);
+        let lead = (root.recent-available ? 1 : 0) + (root.symbols-available ? 1 : 0) + (root.colours-available ? 1 : 0);
+        let stops = root.tabs.length + lead;
         if (stops <= 1) {
             return;
         }
-        let here = root.colours-open ? stops - 1 : root.symbols-open ? lists : root.current-tab;
+        let sym-at = root.recent-available ? 1 : 0;
+        let col-at = sym-at + (root.symbols-available ? 1 : 0);
+        let here = root.recent-open ? 0 : root.symbols-open ? sym-at : root.colours-open ? col-at : lead + root.current-tab;
         let next = mod(here + dir + stops, stops);
-        if (next == stops - 1 && root.colours-available) {
-            root.open-colours();
-        } else if (next == lists) {
+        if (next >= lead) {
+            root.pick-tab(next - lead);
+        } else if (root.recent-available && next == 0) {
+            root.open-recent();
+        } else if (root.symbols-available && next == sym-at) {
             root.open-symbols();
         } else {
-            root.pick-tab(next);
+            root.open-colours();
         }
     }
 
@@ -2317,6 +2322,7 @@ export component PanelWindow inherits Window {
                     if root.recent-available: clock-tab := ClockTab {
                         label: @tr("Recent");
                         selected: root.recent-open;
+                        focus-visible: tab-bar.has-focus && root.recent-open;
                         clicked => {
                             if (root.recent-open) {
                                 root.close-recent();
@@ -2329,6 +2335,7 @@ export component PanelWindow inherits Window {
                         label: @tr("Symbols");
                         glyph: Icons.smiley;
                         selected: root.symbols-open;
+                        focus-visible: tab-bar.has-focus && root.symbols-open;
                         clicked => {
                             if (root.symbols-open) {
                                 root.close-symbols();
@@ -2341,6 +2348,7 @@ export component PanelWindow inherits Window {
                         label: @tr("Colours");
                         glyph: Icons.palette;
                         selected: root.colours-open;
+                        focus-visible: tab-bar.has-focus && root.colours-open;
                         clicked => {
                             if (root.colours-open) {
                                 root.close-colours();

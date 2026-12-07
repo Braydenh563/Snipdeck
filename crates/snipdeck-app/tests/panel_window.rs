@@ -3254,6 +3254,41 @@ fn cycling_the_tabs_with_ctrl_tab_and_back_keeps_each_current_list_in_view_also_
     });
 }
 
+/// The Left arrow in the tab strip, from the first tab: it goes past the start to the pages before the lists (or wraps
+/// to the last list) and every list it lands on is in view. Same cycle as Ctrl+Shift+Tab, but through the strip's own
+/// key handler (`step-past`).
+#[test]
+fn the_left_arrow_from_the_first_tab_wraps_to_the_last_list_in_view() {
+    on_ui_thread(|| {
+        let r = audit_rig();
+        // Put the keyboard in the strip with Tab (a click on the current tab does not focus it).
+        for _ in 0..12 {
+            if snipdeck_ui::layout::focus_label(r.window()) == "Lists" {
+                break;
+            }
+            press(r.window(), &key(Key::Tab));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_eq!(snipdeck_ui::layout::focus_label(r.window()), "Lists");
+        assert_eq!(r.ui.get_current_tab(), 0);
+        let mut last_seen = false;
+        // More presses than stops: the first Left leaves the strip's start, the cycle then crosses the wrap.
+        for _ in 0..8 {
+            press(r.window(), &key(Key::LeftArrow));
+            slint::platform::update_timers_and_animations();
+            if !r.ui.get_symbols_open() && !r.ui.get_colours_open() && !r.ui.get_recent_open() {
+                let name = AUDIT_LISTS[usize::try_from(r.ui.get_current_tab()).expect("tab")];
+                assert_tab_revealed(&r, name);
+                last_seen |= name == AUDIT_LISTS[2];
+            }
+        }
+        assert!(
+            last_seen,
+            "the Left arrow reached the last list across the wrap"
+        );
+    });
+}
+
 fn assert_current_tab_revealed(r: &Rig) {
     let tabs = r.ui.get_tabs();
     let current = usize::try_from(r.ui.get_current_tab()).expect("current tab");
@@ -3376,5 +3411,137 @@ fn a_pointed_row_keeps_the_cursor_when_the_list_changes() {
         // A row that is not there moves nothing.
         r.ui.invoke_row_pointed(99);
         assert_eq!(r.ctl.borrow().view().selected, 4);
+    });
+}
+
+// ---- M6: Tab reaches the tab strip and the Symbols kind row; the arrows move inside each ----------
+
+/// The spoken name of whatever holds the keyboard (the nearest accessible item up the tree).
+fn focus_label(window: &slint::Window) -> Option<String> {
+    use i_slint_core::{
+        accessibility::AccessibleStringProperty, item_tree::ParentItemTraversalMode,
+        window::WindowInner,
+    };
+    let mut cur = WindowInner::from_pub(window).focus_item.borrow().upgrade();
+    while let Some(i) = cur {
+        if i.is_accessible() {
+            return Some(
+                i.accessible_string_property(AccessibleStringProperty::Label)
+                    .unwrap_or_default()
+                    .to_string(),
+            );
+        }
+        cur = i.parent_item(ParentItemTraversalMode::FindAllParents);
+    }
+    None
+}
+
+/// Presses Tab until the keyboard is on the control named `label`; the names passed on the way are the failure message.
+fn tab_to(r: &Rig, label: &str) {
+    let mut seen = Vec::new();
+    for _ in 0..24 {
+        if focus_label(r.window()).as_deref() == Some(label) {
+            return;
+        }
+        press(r.window(), &key(Key::Tab));
+        slint::platform::update_timers_and_animations();
+        seen.push(focus_label(r.window()));
+    }
+    panic!("Tab never reached {label:?}; it visited {seen:?}");
+}
+
+/// Which of the leading pages is open: 0 none, 1 Recent, 2 Symbols, 3 Colours.
+fn page(r: &Rig) -> u8 {
+    if r.ui.get_recent_open() {
+        1
+    } else if r.ui.get_symbols_open() {
+        2
+    } else if r.ui.get_colours_open() {
+        3
+    } else {
+        0
+    }
+}
+
+#[test]
+fn tab_reaches_the_tab_strip_and_the_arrows_walk_the_pages_and_the_lists_with_a_wrap() {
+    on_ui_thread(|| {
+        let r = rig();
+        assert!(r.ui.get_symbols_available() && r.ui.get_colours_available());
+        tab_to(&r, "Lists");
+        assert_eq!(page(&r), 0, "arriving by Tab opens nothing");
+        let first_list = r.ui.get_current_tab();
+        assert_eq!(first_list, 0);
+        // Left from the first list: the tab drawn to its left, Colours; then Symbols.
+        press(r.window(), &key(Key::LeftArrow));
+        assert_eq!(page(&r), 3, "Left from the first list is Colours");
+        assert_eq!(
+            focus_label(r.window()).as_deref(),
+            Some("Lists"),
+            "and the keyboard stays on the strip"
+        );
+        press(r.window(), &key(Key::LeftArrow));
+        assert_eq!(page(&r), 2, "then Symbols");
+        // Right goes back through them to the first list, then along the lists.
+        press(r.window(), &key(Key::RightArrow));
+        assert_eq!(page(&r), 3);
+        press(r.window(), &key(Key::RightArrow));
+        assert_eq!((page(&r), r.ui.get_current_tab()), (0, 0));
+        press(r.window(), &key(Key::RightArrow));
+        assert_eq!(r.ui.get_current_tab(), 1);
+        // Left from the first leading tab wraps to the last list.
+        press(r.window(), &key(Key::LeftArrow));
+        assert_eq!(r.ui.get_current_tab(), 0);
+        for _ in 0..2 {
+            press(r.window(), &key(Key::LeftArrow));
+        }
+        assert_eq!(page(&r), 2, "Left twice from the first list is Symbols");
+        press(r.window(), &key(Key::LeftArrow));
+        let last = i32::try_from(r.ui.get_tabs().row_count()).expect("count") - 1;
+        assert_eq!(
+            (page(&r), r.ui.get_current_tab()),
+            (0, last),
+            "Left from the first drawn tab wraps to the last list"
+        );
+        // Ctrl+Tab takes the same walk.
+        chord(r.window(), &[Key::Control], &key(Key::Tab));
+        let after = (page(&r), r.ui.get_current_tab());
+        chord(r.window(), &[Key::Control, Key::Shift], &key(Key::Tab));
+        assert_ne!(
+            after,
+            (page(&r), r.ui.get_current_tab()),
+            "Ctrl+Tab and back are two different tabs"
+        );
+    });
+}
+
+#[test]
+fn tab_reaches_the_symbols_kind_row_and_the_arrows_move_the_kind_with_a_wrap() {
+    on_ui_thread(|| {
+        let r = rig();
+        click(r.window(), &element(&r.ui, "Symbols", AccessibleRole::Tab));
+        assert!(r.ui.get_symbols_open());
+        assert_eq!(r.ui.get_symbol_kind(), 0);
+        tab_to(&r, "Kinds of symbols");
+        press(r.window(), &key(Key::RightArrow));
+        assert_eq!(r.ui.get_symbol_kind(), 1, "Right is the next kind");
+        press(r.window(), &key(Key::RightArrow));
+        assert_eq!(r.ui.get_symbol_kind(), 2);
+        press(r.window(), &key(Key::LeftArrow));
+        press(r.window(), &key(Key::LeftArrow));
+        assert_eq!(r.ui.get_symbol_kind(), 0);
+        press(r.window(), &key(Key::LeftArrow));
+        assert_eq!(r.ui.get_symbol_kind(), 5, "Left from All wraps to Styles");
+        press(r.window(), &key(Key::RightArrow));
+        assert_eq!(r.ui.get_symbol_kind(), 0, "and Right from Styles to All");
+        press(r.window(), &key(Key::End));
+        assert_eq!(r.ui.get_symbol_kind(), 5);
+        press(r.window(), &key(Key::Home));
+        assert_eq!(r.ui.get_symbol_kind(), 0);
+        assert_eq!(
+            focus_label(r.window()).as_deref(),
+            Some("Kinds of symbols"),
+            "the keyboard stayed on the row"
+        );
     });
 }
