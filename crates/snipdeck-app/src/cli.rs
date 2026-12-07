@@ -272,13 +272,14 @@ mod tests {
     #[test]
     fn the_help_names_the_check_db_exit_codes_as_codes_not_counts() {
         // "1 problems" read as a count; each code is now named as a code.
-        assert!(!USAGE.contains("1 problems"));
+        let help = USAGE.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(!help.contains("1 problems"));
         for code in [
             "0: healthy",
             "1: problems found",
             "2: the check could not run",
         ] {
-            assert!(USAGE.contains(code), "{code}");
+            assert!(help.contains(code), "{code}");
         }
     }
 
