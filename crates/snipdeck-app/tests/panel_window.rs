@@ -3454,15 +3454,19 @@ fn tab_reaches_the_tab_strip_and_the_arrows_walk_the_pages_and_the_lists_with_a_
         assert_eq!((page(&r), r.ui.get_current_tab()), (0, 0));
         press(r.window(), &key(Key::RightArrow));
         assert_eq!(r.ui.get_current_tab(), 1);
-        // Left past the first leading tab wraps to the last list.
-        let lists = i32::try_from(r.ui.get_tabs().row_count()).expect("count");
+        // Left from the first leading tab wraps to the last list.
         press(r.window(), &key(Key::LeftArrow));
-        for _ in 0..4 {
+        assert_eq!(r.ui.get_current_tab(), 0);
+        for _ in 0..2 {
             press(r.window(), &key(Key::LeftArrow));
         }
-        assert!(
-            page(&r) != 0 || r.ui.get_current_tab() < lists,
-            "still on a real tab"
+        assert_eq!(page(&r), 2, "Left twice from the first list is Symbols");
+        press(r.window(), &key(Key::LeftArrow));
+        let last = i32::try_from(r.ui.get_tabs().row_count()).expect("count") - 1;
+        assert_eq!(
+            (page(&r), r.ui.get_current_tab()),
+            (0, last),
+            "Left from the first drawn tab wraps to the last list"
         );
         // Ctrl+Tab takes the same walk.
         chord(r.window(), &[Key::Control], &key(Key::Tab));
