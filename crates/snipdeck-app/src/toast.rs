@@ -80,7 +80,7 @@ pub enum ToastMessage {
     HelloTurnedOff,
     /// "Windows Hello was not turned on" (the user cancelled the prompt that turns it on)
     HelloNotTurnedOn,
-    /// "Windows Hello didn't work, so it was not turned on" (the prompt that turns it on failed)
+    /// "Windows Hello didn’t work, so it was not turned on" (the prompt that turns it on failed)
     HelloEnrolFailed,
     /// "Unlock your library first, so a copy includes your sensitive items."
     UnlockFirst,
@@ -218,7 +218,7 @@ pub enum ToastMessage {
     /// A use that failed for a cause the error names: "Couldn't use this item: the disk is full.
     /// Free up some space, then try again."
     UseFailed(Cause),
-    /// "Couldn't open that window" (the Picker or the fill form could not be shown)
+    /// "Couldn’t open that window" (the Picker or the fill form could not be shown)
     WindowNotShown,
     /// "Couldn’t save your settings. Snipdeck will try again."
     SettingsNotSaved,
@@ -451,18 +451,18 @@ pub enum ToastMessage {
     LibraryErased,
     /// "Couldn’t erase everything. Quit Snipdeck and try again."
     EraseFailed,
-    /// "Couldn't open the folder"
+    /// "Couldn’t open the folder"
     FolderNotOpened,
-    /// "Couldn't open the link" (a web page that did not open)
+    /// "Couldn’t open the link" (a web page that did not open)
     LinkNotOpened,
-    /// "Couldn't change the Windows start-up entry"
+    /// "Couldn’t change the Windows start-up entry"
     AutostartFailed,
     /// "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
     /// (the Store build; only the user can switch the startup task back on)
     AutostartSwitchedOff,
-    /// "Your organisation's policy keeps Snipdeck from starting with Windows"
+    /// "Your organisation’s policy keeps Snipdeck from starting with Windows"
     AutostartPolicy,
-    /// "Couldn't open the log folder"
+    /// "Couldn’t open the log folder"
     CannotOpenLog,
     /// "Saved. This trigger overlaps the trigger of “{other}”, so one of them may never fire."
     TriggerOverlaps {
@@ -481,14 +481,14 @@ pub enum ToastMessage {
     StorageFailed,
     /// "Couldn’t save this item. Nothing was changed."
     NotSaved,
-    /// "Couldn't open this item"
+    /// "Couldn’t open this item"
     NotOpened,
-    /// "Couldn't save a draft of what you typed"
+    /// "Couldn’t save a draft of what you typed"
     DraftNotSaved,
     /// A move, reorder or other change to the library that the store refused, for a cause the
     /// error names: "Couldn't make that change: the disk is full. ..."
     ChangeFailed(Cause),
-    /// "Couldn't start the screenshot tool" (Take screenshot)
+    /// "Couldn’t start the screenshot tool" (Take screenshot)
     ScreenshotFailed,
     /// "Theme: Dark": the theme was switched from a menu, the palette or Settings.
     ThemeSet(Theme),
@@ -539,14 +539,14 @@ pub enum ToastMessage {
     /// "Couldn't refresh the view": the change worked, but the list on screen could not be read
     /// again and may be out of date.
     NotRefreshed,
-    /// "Icons can't be added to a list yet" (Symbols: Add to list on an icon)
+    /// "Icons can’t be added to a list yet" (Symbols: Add to list on an icon)
     IconNotAddable,
     /// "Saved {name}." (Symbols: Save as... wrote the file)
     IconSaved {
         /// The file name written, without its folder.
         name: String,
     },
-    /// "Couldn't pick a colour from the screen" (the eyedropper failed)
+    /// "Couldn’t pick a colour from the screen" (the eyedropper failed)
     EyedropFailed,
     /// "HDR is on for this screen: {hex} is approximate." (a colour picked on an HDR monitor)
     EyedropHdr {

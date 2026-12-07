@@ -47,7 +47,7 @@ goes into the list you were looking at.
 
 The editor shows a banner if it restored changes you had not saved. A text over 16 KB opens in full and you can edit it, one part at a time: **Previous part** and **Next part** move between parts ("Part 2 of 5"). Parts break at line ends. Tags, template chips, Save and the Text tools work on the whole text. A text over 16 KB keeps no draft. The limit is 5 MB.
 
-**Text tools.** The **Text tools** row has find and replace (match count, **Match case**, **Replace all**, **Previous match** and **Next match**), UPPER CASE, lower case, Title Case, trim, remove repeated lines and sort lines A to Z. A **Monospace font** switch (on for Code items) and **Line numbers** are there too. Each change is one step: **Undo last change** brings the text back until your next keystroke. On a long text the tools work on every part, not only the one on screen, and matches in other parts are found.
+**Text tools.** The **Text tools** row has find and replace (match count, **Match case**, **Replace all**, **Previous match** and **Next match**), UPPERCASE, lowercase, Title Case, trim, remove repeated lines and sort lines A to Z. A **Monospace font** switch (on for Code items) and **Line numbers** are there too. Each change is one step: **Undo last change** brings the text back until your next keystroke. On a long text the tools work on every part, not only the one on screen, and matches in other parts are found.
 
 **Preview.** Press **Preview** (or `Alt+P`) to see the item as the Panel and the Main list will draw it, with the colour, the
 kind and your layout. A template also shows its result with sample values (dates are today's; a field you fill in when you use
@@ -636,7 +636,7 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 | Panel | `Shift+Up`, `Shift+Down` | Extend the selection |
 | Panel, Main window | `Ctrl+C`, `Ctrl+V` | Copy the item; paste the clipboard as a new item |
 | Panel, Main window | `Ctrl+Y`, `Ctrl+Shift+Z` | Redo what `Ctrl+Z` undid |
-| Panel, Main window | `F6` | Reach the notification's buttons |
+| Panel, Main window | `F6` | Reach the notification’s buttons |
 | Panel | `Ctrl+S`, `Ctrl+Shift+S`, `Ctrl+I` | Colours and Symbols tabs: save the symbol or colour, save the colour to a list, pick a colour from the screen |
 | Picker | `Up`, `Down` | Move through the results |
 | Picker | `Tab`, `Shift+Tab` | Change scope |

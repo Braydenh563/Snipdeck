@@ -20,7 +20,7 @@ export global ImportTexts {
         return @tr("{} sensitive item is encrypted with a key this library does not have and was skipped." | "{} sensitive items are encrypted with a key this library does not have and were skipped." % count, count);
     }
     pure public function cannot-decrypt(title: string) -> string {
-        return @tr("The sensitive item \"{}\" cannot be unlocked with this computer’s key and was skipped.", title);
+        return @tr("The sensitive item “{}” cannot be unlocked with this computer’s key and was skipped.", title);
     }
     pure public function sensitive-omitted-by-export(count: int) -> string {
         return @tr("{} sensitive item was left out when this file was made." | "{} sensitive items were left out when this file was made." % count, count);
@@ -125,7 +125,7 @@ export global ImportTexts {
         return @tr("That isn’t a Snipdeck file, or it is damaged.");
     }
     pure public function problem-not-ditto() -> string {
-        return @tr("That isn't a Ditto file.");
+        return @tr("That isn’t a Ditto file.");
     }
     pure public function problem-not-copyq() -> string {
         return @tr("That isn’t a CopyQ export.");

@@ -930,7 +930,7 @@ export component ItemEditor inherits Window {
     // "3/12" while a match is selected (a large text only says how many: the position would read every part).
     property <int> found-at: (root.found == 0 || root.content-large) ? 0 : root.match-position(root.content, root.find-text, root.find-flags, root.part-index, min(content-field.anchor, content-field.caret), root.parts-rev);
     property <string> find-count: root.find-text == "" ? "" : root.find-invalid ? @tr("Invalid pattern") : root.found == 0 ? @tr("No matches") : root.found-at > 0 ? @tr("{}/{}", root.found-at, root.found) : @tr("{n} match" | "{n} matches" % root.found);
-    property <[string]> transform-options: [@tr("UPPER CASE"), @tr("lower case"), @tr("Title Case"), @tr("Trim spaces and blank lines"), @tr("Remove repeated lines"), @tr("Sort lines A to Z")];
+    property <[string]> transform-options: [@tr("UPPERCASE"), @tr("lowercase"), @tr("Title Case"), @tr("Trim spaces and blank lines"), @tr("Remove repeated lines"), @tr("Sort lines A to Z")];
     // The suggestions of the open `{word` (indexes into `placeholders`), the highlighted one, and whether the next Tab
     // leaves the field (after Esc, so the keyboard is never trapped).
     property <[int]> ac-rows: [];

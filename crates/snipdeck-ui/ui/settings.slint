@@ -1331,7 +1331,7 @@ export component SettingsPage inherits Window {
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
                     SettingRow {
                         title: @tr("Keep what you copy in Recent");
-                        description: @tr("Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept.", root.recent-max-entries, root.recent-max-days);
+                        description: @tr("Keeps the text you copy, for the last {} copies or {} day, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept." | "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept." % root.recent-max-days, root.recent-max-entries, root.recent-max-days);
                         Toggle {
                             a11y-label: @tr("Keep what you copy in Recent");
                             checked <=> root.recent-history;
@@ -1501,7 +1501,7 @@ export component SettingsPage inherits Window {
                         }
                         SectionHelp {
                             title: @tr("Never keep copies from these programs");
-                            text: @tr("Nothing you copy in these programs is kept in Recent. Use the program's file name, for example keepass.exe.");
+                            text: @tr("Nothing you copy in these programs is kept in Recent. Use the program’s file name, for example keepass.exe.");
                         }
                     }
                     ProgramList {

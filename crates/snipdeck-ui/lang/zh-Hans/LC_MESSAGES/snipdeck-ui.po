@@ -411,8 +411,8 @@ msgstr "背景：白色"
 msgid "Backed up"
 msgstr "已备份"
 
-msgid "Backed up, but {} item could not be included: \"{}\". Its attachment could not be read."
-msgid_plural "Backed up, but {} items could not be included, such as \"{}\". Their attachments could not be read."
+msgid "Backed up, but {} item could not be included: “{}”. Its attachment could not be read."
+msgid_plural "Backed up, but {} items could not be included, such as “{}”. Their attachments could not be read."
 msgstr[0] "已备份，但有 {} 个片段（如“{}”）未能包含，其附件无法读取。"
 
 msgid "Backup folder"
@@ -433,7 +433,7 @@ msgstr "备份与你的数据"
 msgid "Beeftext export"
 msgstr "Beeftext 导出文件"
 
-msgid "Before a choice option, it is the one to start on. An empty option is the \"none\" choice."
+msgid "Before a choice option, it is the one to start on. An empty option is the “none” choice."
 msgstr "放在选项前，表示默认选中它。空选项即“无”。"
 
 msgid "Below"
@@ -869,32 +869,8 @@ msgstr "复制{} {}"
 msgid "CopyQ export"
 msgstr "CopyQ 导出"
 
-msgid "Couldn't change the Windows start-up entry"
+msgid "Couldn’t change the Windows start-up entry"
 msgstr "无法更改 Windows 开机启动项"
-
-msgid "Couldn't open that window"
-msgstr "无法打开该窗口"
-
-msgid "Couldn't open the folder"
-msgstr "无法打开文件夹"
-
-msgid "Couldn't open the link"
-msgstr "无法打开该链接"
-
-msgid "Couldn't open the log folder"
-msgstr "无法打开日志文件夹"
-
-msgid "Couldn't open this item"
-msgstr "无法打开此片段"
-
-msgid "Couldn't pick a colour from the screen"
-msgstr "无法从屏幕上取色"
-
-msgid "Couldn't save a draft of what you typed"
-msgstr "无法保存你输入内容的草稿"
-
-msgid "Couldn't start the screenshot tool"
-msgstr "无法启动截图工具"
 
 msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
 msgstr "无法清理回收站中的旧片段。请重启 Snipdeck 重试；如果仍然失败，请检查数据文件夹是否可写入。"
@@ -992,8 +968,26 @@ msgstr "无法创建今天的备份：备份文件正被占用或无法写入。
 msgid "Couldn’t make today’s backup: the disk is full. Free up some space, then use Back up now in Settings."
 msgstr "无法创建今天的备份：磁盘已满。请释放一些空间，然后使用“设置”中的“立即备份”。"
 
+msgid "Couldn’t open that window"
+msgstr "无法打开该窗口"
+
 msgid "Couldn’t open the encryption key. Nothing was saved."
 msgstr "无法打开加密密钥。未保存任何内容。"
+
+msgid "Couldn’t open the folder"
+msgstr "无法打开文件夹"
+
+msgid "Couldn’t open the link"
+msgstr "无法打开该链接"
+
+msgid "Couldn’t open the log folder"
+msgstr "无法打开日志文件夹"
+
+msgid "Couldn’t open this item"
+msgstr "无法打开此片段"
+
+msgid "Couldn’t pick a colour from the screen"
+msgstr "无法从屏幕上取色"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "无法访问剪贴板。可能有其他应用正在使用它。"
@@ -1031,11 +1025,17 @@ msgstr "无法还原该备份：磁盘已满。请释放一些空间，然后重
 msgid "Couldn’t restore that backup: your library is locked. Unlock it, then try again."
 msgstr "无法还原该备份：你的资料库已锁定。请先解锁，然后重试。"
 
+msgid "Couldn’t save a draft of what you typed"
+msgstr "无法保存你输入内容的草稿"
+
 msgid "Couldn’t save this item. Nothing was changed."
 msgstr "无法保存此片段。未做任何更改。"
 
 msgid "Couldn’t save your settings. Snipdeck will try again."
 msgstr "无法保存你的设置。Snipdeck 将再次尝试。"
+
+msgid "Couldn’t start the screenshot tool"
+msgstr "无法启动截图工具"
 
 msgid "Couldn’t start typing triggers. Nothing will be expanded or suggested."
 msgstr "无法启动键入触发词。不会展开或推荐任何内容。"
@@ -1407,7 +1407,7 @@ msgstr "所有列表及其片段。“编辑”可更改名称、颜色、图标
 msgid "Everything checks out."
 msgstr "一切正常。"
 
-msgid "Everything in the Trash is deleted for good. This can't be undone."
+msgid "Everything in the Trash is deleted for good. This can’t be undone."
 msgstr "回收站中的所有内容都将被永久删除，此操作无法撤销。"
 
 msgid "Everything in your library goes: boards, lists, items, images, drafts and backups. Export first if you want a copy. Your settings stay. Deleted files may still be recoverable with disk tools unless your disk is encrypted."
@@ -1758,7 +1758,7 @@ msgstr "图标"
 msgid "Icons"
 msgstr "图标"
 
-msgid "Icons can't be added to a list yet"
+msgid "Icons can’t be added to a list yet"
 msgstr "暂时无法将图标添加到列表"
 
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
@@ -1945,8 +1945,9 @@ msgstr "把你复制的内容保留在“最近”中"
 msgid "Keep what you copy in Recent?"
 msgstr "要把你复制的内容保留在“最近”中吗？"
 
-msgid "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
-msgstr "保留你复制的文本，最多保留最近 {} 次复制或 {} 天，以先到者为准，方便你再次找到或保存到列表。敏感片段、密码管理器以及你排除的应用的内容不会被保留。"
+msgid "Keeps the text you copy, for the last {} copies or {} day, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
+msgid_plural "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
+msgstr[0] "保留你复制的文本，最多保留最近 {} 次复制或 {} 天，以先到者为准，方便你再次找到或保存到列表。敏感片段、密码管理器以及你排除的应用的内容不会被保留。"
 
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
@@ -2580,8 +2581,9 @@ msgstr "尚未复制任何内容"
 msgid "Nothing has this label"
 msgstr "没有项目带此标签"
 
-msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
-msgstr "除非你选择“是”，否则不会保存任何内容，你也可以随时在设置中更改。“最近”只在此电脑上保存你复制的文本，保留最近 {} 次复制或 {} 天，以先到者为准。密码管理器中的密码和敏感片段绝不会保存。"
+msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and Sensitive items are never kept."
+msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
+msgstr[0] "除非你选择“是”，否则不会保存任何内容，你也可以随时在设置中更改。“最近”只在此电脑上保存你复制的文本，保留最近 {} 次复制或 {} 天，以先到者为准。密码管理器中的密码和敏感片段绝不会保存。"
 
 msgid "Nothing matches the filter"
 msgstr "没有与筛选条件匹配的内容"
@@ -2634,7 +2636,7 @@ msgstr "未添加任何内容。文件夹，以及为空、太大或无法读取
 msgid "Nothing with this tag matches “{}”."
 msgstr "带此标签的内容中没有与“{}”匹配的项。"
 
-msgid "Nothing you copy in these programs is kept in Recent. Use the program's file name, for example keepass.exe."
+msgid "Nothing you copy in these programs is kept in Recent. Use the program’s file name, for example keepass.exe."
 msgstr "在这些程序中复制的内容不会保留在“最近”中。请使用程序的文件名，例如 keepass.exe。"
 
 msgid "Numbers the first nine rows so pressing Alt+1 to 9 uses that item."
@@ -3204,7 +3206,7 @@ msgstr "RGB"
 msgid "RTF"
 msgstr "RTF"
 
-msgid "Reach the notification's buttons"
+msgid "Reach the notification’s buttons"
 msgstr "跳到通知的按钮"
 
 msgid "Ready. Press Test to check it."
@@ -3235,8 +3237,9 @@ msgstr[0] "“最近”中有 {n} 个副本。关闭后会将其删除，除非�
 msgid "Recent is locked"
 msgstr "“最近”已锁定"
 
-msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
-msgstr "“最近”会保留你复制的文本，仅保存在这台电脑上，最多保留最近 {} 次复制或 {} 天，以先到者为准。密码管理器中的密码和敏感片段不会被保留。你可以随时在设置中更改。"
+msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
+msgid_plural "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
+msgstr[0] "“最近”会保留你复制的文本，仅保存在这台电脑上，最多保留最近 {} 次复制或 {} 天，以先到者为准。密码管理器中的密码和敏感片段不会被保留。你可以随时在设置中更改。"
 
 msgid "Recent messages"
 msgstr "最近的消息"
@@ -3518,8 +3521,8 @@ msgstr "已保存到 {}。相同的文本已在 {} 中。"
 msgid "Saved {}"
 msgstr "已保存 {}"
 
-msgid "Saved {}, but {} item could not be included: \"{}\". Its attachment could not be read."
-msgid_plural "Saved {}, but {} items could not be included, such as \"{}\". Their attachments could not be read."
+msgid "Saved {}, but {} item could not be included: “{}”. Its attachment could not be read."
+msgid_plural "Saved {}, but {} items could not be included, such as “{}”. Their attachments could not be read."
 msgstr[0] "已保存 {}，但有 {} 个片段（如“{}”）未能包含，其附件无法读取。"
 
 msgid "Saved {}: {} of {} items. Sensitive items and items with no text are left out."
@@ -4138,14 +4141,14 @@ msgstr "该文件超过 {} MB，即单个片段可容纳的上限。"
 msgid "That is too many files to add at once"
 msgstr "一次添加的文件太多"
 
-msgid "That isn't a Ditto file."
-msgstr "这不是 Ditto 文件。"
-
 msgid "That isn’t a Beeftext export."
 msgstr "这不是 Beeftext 导出文件。"
 
 msgid "That isn’t a CopyQ export."
 msgstr "这不是 CopyQ 导出文件。"
+
+msgid "That isn’t a Ditto file."
+msgstr "这不是 Ditto 文件。"
 
 msgid "That isn’t a PhraseExpress CSV export."
 msgstr "这不是 PhraseExpress 的 CSV 导出文件。"
@@ -4262,7 +4265,7 @@ msgstr "最新的备份来自 {}。"
 msgid "The newest crash report is {}."
 msgstr "最新的崩溃报告是 {}。"
 
-msgid "The only board can't be deleted"
+msgid "The only board can’t be deleted"
 msgstr "唯一的看板无法删除"
 
 msgid "The report holds versions and settings switches, never your items."
@@ -4271,11 +4274,11 @@ msgstr "报告只包含版本和设置开关，绝不包含你的片段。"
 msgid "The screen changed, so the colour pick ended"
 msgstr "屏幕已变化，取色已结束"
 
-msgid "The selected item is deleted for good. This can't be undone."
-msgid_plural "The selected items are deleted for good. This can't be undone."
+msgid "The selected item is deleted for good. This can’t be undone."
+msgid_plural "The selected items are deleted for good. This can’t be undone."
 msgstr[0] "所选片段将被永久删除。此操作无法撤销。"
 
-msgid "The sensitive item \"{}\" cannot be unlocked with this computer’s key and was skipped."
+msgid "The sensitive item “{}” cannot be unlocked with this computer’s key and was skipped."
 msgstr "无法使用本电脑的密钥打开敏感片段“{}”，已跳过。"
 
 msgid "The shortcut for each is shown beside it."
@@ -4299,8 +4302,8 @@ msgstr "{} 的触发词与此触发词开头相同，因此此触发词永远不
 msgid "The two passwords are not the same."
 msgstr "两次输入的密码不一致。"
 
-msgid "The {n} entry in Recent is removed. This can't be undone."
-msgid_plural "All {n} entries in Recent are removed. This can't be undone."
+msgid "The {n} entry in Recent is removed. This can’t be undone."
+msgid_plural "All {n} entries in Recent are removed. This can’t be undone."
 msgstr[0] "将删除“最近”中的 {n} 条内容。此操作无法撤销。"
 
 msgid "Theme"
@@ -4563,9 +4566,6 @@ msgstr "键入触发词仅适用于 Windows。"
 msgid "UI 3"
 msgstr "UI 3"
 
-msgid "UPPER CASE"
-msgstr "大写"
-
 msgid "UPPERCASE"
 msgstr "大写"
 
@@ -4827,7 +4827,7 @@ msgstr "Windows"
 msgid "Windows Hello did not unlock Snipdeck. Use your master password."
 msgstr "Windows Hello 未能解锁 Snipdeck。请使用主密码。"
 
-msgid "Windows Hello didn't work, so it was not turned on"
+msgid "Windows Hello didn’t work, so it was not turned on"
 msgstr "Windows Hello 无法使用，因此未开启"
 
 msgid "Windows Hello didn’t work, so it was turned off. You can turn it on again in Settings."
@@ -4881,7 +4881,7 @@ msgstr "Windows 不允许 Snipdeck 读取此屏幕"
 msgid "With Recent turned on, it keeps what you copy in other programs."
 msgstr "开启“最近”后，它会保存你在其他程序中复制的内容。"
 
-msgid "Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
+msgid "Words match anywhere in a title or body. “Quotes” match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
 msgstr "词语可匹配标题或正文中的任意位置。\"引号\" 匹配短语，-词 排除，tag:、list:、kind: 或 is:pinned（置顶） 用于筛选。"
 
 msgid "Wrap"
@@ -4941,7 +4941,7 @@ msgstr "库已重建，但清理失败。Snipdeck 会在下次启动时完成。
 msgid "Your old library is kept in the folder {}."
 msgstr "旧资料库已保留在文件夹 {} 中。"
 
-msgid "Your organisation's policy keeps Snipdeck from starting with Windows"
+msgid "Your organisation’s policy keeps Snipdeck from starting with Windows"
 msgstr "你所在组织的策略不允许 Snipdeck 随 Windows 启动"
 
 msgid "Your sensitive items will be protected by Windows alone."
@@ -5192,9 +5192,6 @@ msgstr "列表更改"
 
 msgid "lists rename delete reorder move"
 msgstr "列表 重命名 删除 排序 移动"
-
-msgid "lower case"
-msgstr "小写"
 
 msgid "lowercase"
 msgstr "小写"

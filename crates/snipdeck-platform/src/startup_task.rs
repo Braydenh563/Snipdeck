@@ -46,7 +46,7 @@ impl Blocked {
                 "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
             }
             Self::ByPolicy => {
-                "Your organisation's policy keeps Snipdeck from starting with Windows."
+                "Your organisation’s policy keeps Snipdeck from starting with Windows."
             }
         }
     }
@@ -138,7 +138,7 @@ mod tests {
         );
         assert_eq!(
             Blocked::ByPolicy.to_string(),
-            "Your organisation's policy keeps Snipdeck from starting with Windows."
+            "Your organisation’s policy keeps Snipdeck from starting with Windows."
         );
     }
 

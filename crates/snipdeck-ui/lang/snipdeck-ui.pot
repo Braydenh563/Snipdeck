@@ -547,8 +547,8 @@ msgid "Backed up"
 msgstr ""
 
 #: ui/toast_texts.slint:373
-msgid "Backed up, but {} item could not be included: \"{}\". Its attachment could not be read."
-msgid_plural "Backed up, but {} items could not be included, such as \"{}\". Their attachments could not be read."
+msgid "Backed up, but {} item could not be included: “{}”. Its attachment could not be read."
+msgid_plural "Backed up, but {} items could not be included, such as “{}”. Their attachments could not be read."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -577,7 +577,7 @@ msgid "Beeftext export"
 msgstr ""
 
 #: ui/template_texts.slint:167
-msgid "Before a choice option, it is the one to start on. An empty option is the \"none\" choice."
+msgid "Before a choice option, it is the one to start on. An empty option is the “none” choice."
 msgstr ""
 
 #: ui/settings.slint:1272
@@ -1159,39 +1159,7 @@ msgid "CopyQ export"
 msgstr ""
 
 #: ui/toast_texts.slint:527
-msgid "Couldn't change the Windows start-up entry"
-msgstr ""
-
-#: ui/toast_texts.slint:239
-msgid "Couldn't open that window"
-msgstr ""
-
-#: ui/toast_texts.slint:521
-msgid "Couldn't open the folder"
-msgstr ""
-
-#: ui/toast_texts.slint:524
-msgid "Couldn't open the link"
-msgstr ""
-
-#: ui/toast_texts.slint:545
-msgid "Couldn't open the log folder"
-msgstr ""
-
-#: ui/toast_texts.slint:588
-msgid "Couldn't open this item"
-msgstr ""
-
-#: ui/toast_texts.slint:644
-msgid "Couldn't pick a colour from the screen"
-msgstr ""
-
-#: ui/toast_texts.slint:591
-msgid "Couldn't save a draft of what you typed"
-msgstr ""
-
-#: ui/toast_texts.slint:594
-msgid "Couldn't start the screenshot tool"
+msgid "Couldn’t change the Windows start-up entry"
 msgstr ""
 
 #: ui/toast_texts.slint:413
@@ -1322,8 +1290,32 @@ msgstr ""
 msgid "Couldn’t make today’s backup: the disk is full. Free up some space, then use Back up now in Settings."
 msgstr ""
 
+#: ui/toast_texts.slint:239
+msgid "Couldn’t open that window"
+msgstr ""
+
 #: ui/toast_texts.slint:557
 msgid "Couldn’t open the encryption key. Nothing was saved."
+msgstr ""
+
+#: ui/toast_texts.slint:521
+msgid "Couldn’t open the folder"
+msgstr ""
+
+#: ui/toast_texts.slint:524
+msgid "Couldn’t open the link"
+msgstr ""
+
+#: ui/toast_texts.slint:545
+msgid "Couldn’t open the log folder"
+msgstr ""
+
+#: ui/toast_texts.slint:588
+msgid "Couldn’t open this item"
+msgstr ""
+
+#: ui/toast_texts.slint:644
+msgid "Couldn’t pick a colour from the screen"
 msgstr ""
 
 #: ui/toast_texts.slint:40
@@ -1374,12 +1366,20 @@ msgstr ""
 msgid "Couldn’t restore that backup: your library is locked. Unlock it, then try again."
 msgstr ""
 
+#: ui/toast_texts.slint:591
+msgid "Couldn’t save a draft of what you typed"
+msgstr ""
+
 #: ui/toast_texts.slint:569
 msgid "Couldn’t save this item. Nothing was changed."
 msgstr ""
 
 #: ui/toast_texts.slint:242
 msgid "Couldn’t save your settings. Snipdeck will try again."
+msgstr ""
+
+#: ui/toast_texts.slint:594
+msgid "Couldn’t start the screenshot tool"
 msgstr ""
 
 #: ui/toast_texts.slint:554
@@ -1877,7 +1877,7 @@ msgid "Everything checks out."
 msgstr ""
 
 #: ui/main_window.slint:1126
-msgid "Everything in the Trash is deleted for good. This can't be undone."
+msgid "Everything in the Trash is deleted for good. This can’t be undone."
 msgstr ""
 
 #: ui/settings.slint:2171
@@ -2345,7 +2345,7 @@ msgid "Icons"
 msgstr ""
 
 #: ui/toast_texts.slint:675
-msgid "Icons can't be added to a list yet"
+msgid "Icons can’t be added to a list yet"
 msgstr ""
 
 #: ui/master_password.slint:155
@@ -2597,8 +2597,10 @@ msgid "Keep what you copy in Recent?"
 msgstr ""
 
 #: ui/settings.slint:1334
-msgid "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
-msgstr ""
+msgid "Keeps the text you copy, for the last {} copies or {} day, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
+msgid_plural "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/command_texts.slint:31 ui/main_window.slint:3889 ui/menu_texts.slint:142 ui/shortcut_texts.slint:34 ui/shortcut_texts.slint:93
 msgid "Keyboard shortcuts"
@@ -3447,8 +3449,10 @@ msgid "Nothing has this label"
 msgstr ""
 
 #: ui/panel.slint:3667
-msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
-msgstr ""
+msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and Sensitive items are never kept."
+msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/main_window.slint:3302
 msgid "Nothing matches the filter"
@@ -3519,7 +3523,7 @@ msgid "Nothing with this tag matches “{}”."
 msgstr ""
 
 #: ui/settings.slint:1504
-msgid "Nothing you copy in these programs is kept in Recent. Use the program's file name, for example keepass.exe."
+msgid "Nothing you copy in these programs is kept in Recent. Use the program’s file name, for example keepass.exe."
 msgstr ""
 
 #: ui/settings.slint:991
@@ -4279,7 +4283,7 @@ msgid "RTF"
 msgstr ""
 
 #: ui/shortcut_texts.slint:57 ui/shortcut_texts.slint:98
-msgid "Reach the notification's buttons"
+msgid "Reach the notification’s buttons"
 msgstr ""
 
 #: ui/components/hotkey_health.slint:26
@@ -4321,8 +4325,10 @@ msgid "Recent is locked"
 msgstr ""
 
 #: ui/onboarding.slint:417
-msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
-msgstr ""
+msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
+msgid_plural "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/main_window.slint:3893 ui/main_window.slint:4129
 msgid "Recent messages"
@@ -4701,8 +4707,8 @@ msgid "Saved {}"
 msgstr ""
 
 #: ui/toast_texts.slint:481
-msgid "Saved {}, but {} item could not be included: \"{}\". Its attachment could not be read."
-msgid_plural "Saved {}, but {} items could not be included, such as \"{}\". Their attachments could not be read."
+msgid "Saved {}, but {} item could not be included: “{}”. Its attachment could not be read."
+msgid_plural "Saved {}, but {} items could not be included, such as “{}”. Their attachments could not be read."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -5530,16 +5536,16 @@ msgstr ""
 msgid "That is too many files to add at once"
 msgstr ""
 
-#: ui/import_texts.slint:128
-msgid "That isn't a Ditto file."
-msgstr ""
-
 #: ui/import_texts.slint:140
 msgid "That isn’t a Beeftext export."
 msgstr ""
 
 #: ui/import_texts.slint:131
 msgid "That isn’t a CopyQ export."
+msgstr ""
+
+#: ui/import_texts.slint:128
+msgid "That isn’t a Ditto file."
 msgstr ""
 
 #: ui/import_texts.slint:146
@@ -5697,7 +5703,7 @@ msgid "The newest crash report is {}."
 msgstr ""
 
 #: ui/board_manager.slint:356 ui/board_manager.slint:358
-msgid "The only board can't be deleted"
+msgid "The only board can’t be deleted"
 msgstr ""
 
 #: ui/help.slint:292
@@ -5709,13 +5715,13 @@ msgid "The screen changed, so the colour pick ended"
 msgstr ""
 
 #: ui/main_window.slint:1128
-msgid "The selected item is deleted for good. This can't be undone."
-msgid_plural "The selected items are deleted for good. This can't be undone."
+msgid "The selected item is deleted for good. This can’t be undone."
+msgid_plural "The selected items are deleted for good. This can’t be undone."
 msgstr[0] ""
 msgstr[1] ""
 
 #: ui/import_texts.slint:23
-msgid "The sensitive item \"{}\" cannot be unlocked with this computer’s key and was skipped."
+msgid "The sensitive item “{}” cannot be unlocked with this computer’s key and was skipped."
 msgstr ""
 
 #: ui/tip_texts.slint:39
@@ -5747,8 +5753,8 @@ msgid "The two passwords are not the same."
 msgstr ""
 
 #: ui/main_window.slint:1127
-msgid "The {n} entry in Recent is removed. This can't be undone."
-msgid_plural "All {n} entries in Recent are removed. This can't be undone."
+msgid "The {n} entry in Recent is removed. This can’t be undone."
+msgid_plural "All {n} entries in Recent are removed. This can’t be undone."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -6100,11 +6106,7 @@ msgstr ""
 msgid "UI 3"
 msgstr ""
 
-#: ui/editors.slint:933
-msgid "UPPER CASE"
-msgstr ""
-
-#: ui/menu_texts.slint:76
+#: ui/editors.slint:933 ui/menu_texts.slint:76
 msgid "UPPERCASE"
 msgstr ""
 
@@ -6453,7 +6455,7 @@ msgid "Windows Hello did not unlock Snipdeck. Use your master password."
 msgstr ""
 
 #: ui/toast_texts.slint:73
-msgid "Windows Hello didn't work, so it was not turned on"
+msgid "Windows Hello didn’t work, so it was not turned on"
 msgstr ""
 
 #: ui/master_password.slint:121 ui/toast_texts.slint:67
@@ -6525,7 +6527,7 @@ msgid "With Recent turned on, it keeps what you copy in other programs."
 msgstr ""
 
 #: ui/main_window.slint:2229 ui/panel.slint:2212 ui/picker.slint:554
-msgid "Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
+msgid "Words match anywhere in a title or body. “Quotes” match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
 msgstr ""
 
 #: ui/components/item-viewer.slint:140
@@ -6605,7 +6607,7 @@ msgid "Your old library is kept in the folder {}."
 msgstr ""
 
 #: ui/toast_texts.slint:542
-msgid "Your organisation's policy keeps Snipdeck from starting with Windows"
+msgid "Your organisation’s policy keeps Snipdeck from starting with Windows"
 msgstr ""
 
 #: ui/master_password.slint:159
@@ -6942,11 +6944,7 @@ msgstr ""
 msgid "lists rename delete reorder move"
 msgstr ""
 
-#: ui/editors.slint:933
-msgid "lower case"
-msgstr ""
-
-#: ui/menu_texts.slint:79
+#: ui/editors.slint:933 ui/menu_texts.slint:79
 msgid "lowercase"
 msgstr ""
 
