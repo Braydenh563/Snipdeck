@@ -211,6 +211,13 @@ def is_portrait(size: tuple[int, int]) -> bool:
     return size[0] / size[1] < 1.2
 
 
+def pill_room(fmt: Fmt, labelled: bool) -> tuple[int, int]:
+    """(Stage top_min, focus_cam head) when pill labels sit over the window: they end at y=113, so keep it clear."""
+    if not labelled:
+        return 36, 0
+    return (104, 0) if fmt.name == "tall" else (128, 125)
+
+
 # ---- stage: one real render on its themed backdrop, drawn at SS x with room for the camera ---------------------
 class Stage:
     def __init__(self, im: Image.Image, theme: str, fmt: Fmt, top_min: int = 36):
@@ -289,8 +296,9 @@ class Stage:
     def wide_cam(self) -> tuple[float, float, float]:
         return (self.m[0] + self.fmt.w / 2, self.m[1] + self.fmt.h / 2, float(self.fmt.w))
 
-    def focus_cam(self, focus: tuple[float, float, float, float] | None) -> tuple[float, float, float]:
-        """Camera that frames `focus` (fractions of the window), keeping it above the lower third."""
+    def focus_cam(self, focus: tuple[float, float, float, float] | None, head: int = 0) -> tuple[float, float, float]:
+        """Camera that frames `focus` (fractions of the window), keeping it above the lower third.
+        `head` keeps that many canvas pixels above the window in frame (room for a pill label)."""
         f = self.fmt
         if focus is None:
             return self.wide_cam()
@@ -298,7 +306,7 @@ class Stage:
         if self.side:
             focus = (0.0, 0.0, 1.0, 1.0)  # a tall window is always shown whole
         fx0, fx1 = wx0 + focus[0] * (wx1 - wx0), wx0 + focus[2] * (wx1 - wx0)
-        fy0, fy1 = wy0 + focus[1] * (wy1 - wy0), wy0 + focus[3] * (wy1 - wy0)
+        fy0, fy1 = wy0 + focus[1] * (wy1 - wy0) - head, wy0 + focus[3] * (wy1 - wy0)
         need_w = max((fx1 - fx0) * 1.1, (fy1 - fy0) * 1.1 * f.w / (f.h * self.usable))
         width = min(max(need_w, f.w / f.max_zoom), f.w)
         if width >= f.w and not self.side:
@@ -500,13 +508,16 @@ class ShotClip(Clip):
     def first_size(self) -> tuple[int, int]:
         return Image.open(self._path(*self.frames[0])).size
 
+    def _badged(self) -> bool:
+        return any(isinstance(o, Badge) for o in self.overlays)
+
     def stage(self, i: int) -> Stage:
         if i not in self._stages:
             name, theme = self.frames[i]
             im = Image.open(self._path(name, theme)).convert("RGB")
             if len(self.frames) > 1:
                 im = self._uniform(im)
-            self._stages[i] = Stage(im, theme, self.fmt, 104 if any(isinstance(o, Badge) for o in self.overlays) else 36)
+            self._stages[i] = Stage(im, theme, self.fmt, pill_room(self.fmt, self._badged())[0])
         return self._stages[i]
 
     def _uniform(self, im: Image.Image) -> Image.Image:
@@ -533,8 +544,9 @@ class ShotClip(Clip):
 
     def frame(self, t: float) -> Image.Image:
         st = self.stage(self.index_at(t) if len(self.frames) > 1 else 0)
-        goal = st.focus_cam(self.focus)
-        start = goal if self.hold else st.focus_cam(self.start_focus)
+        head = pill_room(self.fmt, self._badged())[1]
+        goal = st.focus_cam(self.focus, head)
+        start = goal if self.hold else st.focus_cam(self.start_focus, head)
         u = ease_io((t - 0.12) / max(0.1, min(1.6, self.secs * 0.55)))
         cam = (lerp(start[0], goal[0], u), lerp(start[1], goal[1], u),
                math.exp(lerp(math.log(start[2]), math.log(goal[2]), u)) * (1 - self.drift * ease_io(t / self.secs)))  # slow push
@@ -567,13 +579,13 @@ class SplitClip(Clip):
                 f = self.shots / f"{name}.png"
             if not f.exists():
                 sys.exit(f"missing render {f.name}")
-            self._stages.append(Stage(Image.open(f).convert("RGB"), theme, self.fmt, 104 if any(self.labels) else 36))
+            self._stages.append(Stage(Image.open(f).convert("RGB"), theme, self.fmt, pill_room(self.fmt, any(self.labels))[0]))
 
     def frame(self, t: float) -> Image.Image:
         self._load()
         f = self.fmt
         sa, sb = self._stages
-        goal, start = sa.focus_cam(self.focus), sa.wide_cam()
+        goal, start = sa.focus_cam(self.focus, pill_room(self.fmt, any(self.labels))[1]), sa.wide_cam()
         u = ease_io((t - 0.1) / max(0.1, self.secs * 0.45))
         cam = (lerp(start[0], goal[0], u), lerp(start[1], goal[1], u), math.exp(lerp(math.log(start[2]), math.log(goal[2]), u)))
         ia, _ = sa.view(cam)
@@ -809,7 +821,7 @@ class LowerThird:
     def __init__(self, cap: Caption, fmt: Fmt, t_in: float, t_out: float, narrow: bool = False):
         self.t_in, self.t_out, self.fmt = t_in, t_out, fmt
         fc, fk = font(fmt.cap, "SemiBold"), font(fmt.kick, "Medium")
-        room = (fmt.w * 0.44 if narrow else fmt.w - 2 * fmt.mx) - 2 * 40 - 16 - 30  # beside a tall window: leave it clear
+        room = (fmt.w * 0.36 if narrow else fmt.w - 2 * fmt.mx) - 2 * 40 - 16 - 30  # beside a tall window: leave it clear
         lines = wrap(cap.text, fc, room)
         kick = text_layer(cap.kicker, fk, ACCENT_SOFT + (255,), tracking=fmt.kick * 0.16)
         rows = [text_layer(ln, fc, (251, 250, 247, 255)) for ln in lines]
@@ -917,14 +929,14 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     add(WS, card("07  YOUR WAY", "Your look. Your language."))
     look = (0.0, 0.0, 0.552, 0.82) if fmt.name == "tall" else FULL  # a wide window in 9:16: zoom to the sidebar and list
     add(ALL, SplitClip(secs=6.6, a=("main", "light"), b=("main", "dark"), focus=look, labels=("Light", "Dark"), shots=shots, fmt=fmt,
-                       trans="push", gif=True, caption=Caption("LOOKS", "Light, dark, and high contrast.")))
+                       trans="push", gif=True, caption=Caption("LOOKS", "Light and dark, your choice." if fmt.name == "tall" else "Light, dark, and high contrast.")))
     add(WS, S(one("main-nested-groups-high-contrast"), 3.0, FULL, trans="wipe", caption=Caption("LOOKS", "High contrast for every window.")))
     langs = (("de", "Deutsch"), ("fr", "Français"), ("es", "Español"), ("pt-BR", "Português"), ("ja", "日本語"), ("zh-Hans", "简体中文"))
     for i, (tag, label) in enumerate(langs):
-        add(ALL if i == 0 else WS, S(((f"promo-lang-{tag}-00", "light"),), (3.0 if fmt.name == "tall" else 1.9) if i == 0 else 1.5, (look[:2] + (0.50,) + look[3:] if look != FULL else FULL) if i == 0 else FULL, gif=i < 3, drift=0.0 if fmt.name == "tall" else 0.03,
+        add(ALL if i == 0 else WS, S(((f"promo-lang-{tag}-00", "light"),), (3.6 if fmt.name == "tall" else 1.9) if i == 0 else 1.5, (look[:2] + (0.50,) + look[3:] if look != FULL else FULL) if i == 0 else FULL, gif=i < 3, drift=0.0 if fmt.name == "tall" else 0.03,
                                      trans="push" if i == 0 else "dissolve", over=0.5 if i == 0 else 0.2, hold=i > 0,
                                      caption=Caption("LANGUAGES", "Switch language any time." if fmt.name == "tall" else "Six languages. Switch any time.") if i == 0 else None,
-                                     overlays=(Badge(label, 0.2, (2.8 if fmt.name == "tall" else 1.7) if i == 0 else 1.4),)))
+                                     overlays=(Badge(label, 0.2, (3.4 if fmt.name == "tall" else 1.7) if i == 0 else 1.4),)))
     # --- the close ---
     add(WS, MontageClip(secs=6.4, fmt=fmt, shots=shots, over=0.6, cols=3 if fmt.name == "wide" else 2, tiles=(
         ("main", "light", (0, 0, 1, 1), "Your library"), ("panel", "light", (0, 0, 1, 0.7), "The Panel"),
