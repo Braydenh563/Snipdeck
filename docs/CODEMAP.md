@@ -359,11 +359,11 @@ a_relative_file_is_made_absolute_here | crates/snipdeck-app/src/cli.rs:236
 anything_else_is_refused_by_name | crates/snipdeck-app/src/cli.rs:246
 the_help_says_how_to_wait_for_the_output_and_the_exit_code | crates/snipdeck-app/src/cli.rs:267
 the_help_names_the_check_db_exit_codes_as_codes_not_counts | crates/snipdeck-app/src/cli.rs:273
-quit_is_a_flag_on_its_own | crates/snipdeck-app/src/cli.rs:286
-a_value_that_is_another_option_is_a_missing_value | crates/snipdeck-app/src/cli.rs:293
-version_and_backup_are_read_and_the_usage_names_the_installed_program | crates/snipdeck-app/src/cli.rs:305
-a_screenshot_implies_the_demo | crates/snipdeck-app/src/cli.rs:314
-mistakes_are_named | crates/snipdeck-app/src/cli.rs:321
+quit_is_a_flag_on_its_own | crates/snipdeck-app/src/cli.rs:287
+a_value_that_is_another_option_is_a_missing_value | crates/snipdeck-app/src/cli.rs:294
+version_and_backup_are_read_and_the_usage_names_the_installed_program | crates/snipdeck-app/src/cli.rs:306
+a_screenshot_implies_the_demo | crates/snipdeck-app/src/cli.rs:315
+mistakes_are_named | crates/snipdeck-app/src/cli.rs:322
 
 ### crates/snipdeck-app/src/closed_window.rs
 
