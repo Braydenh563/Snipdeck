@@ -171,6 +171,8 @@ fn every_settings_section_jump_lands_on_a_control() {
             !landed.is_empty()
                 && landed != "Jump to a section"
                 && landed != "Search settings"
+                && landed != name
+                && !landed.starts_with("Help: ")
                 && !landed.starts_with("Reset"),
             "{name}: the jump landed on {landed:?}"
         );

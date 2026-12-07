@@ -3261,12 +3261,15 @@ fn cycling_the_tabs_with_ctrl_tab_and_back_keeps_each_current_list_in_view_also_
 fn the_left_arrow_from_the_first_tab_wraps_to_the_last_list_in_view() {
     on_ui_thread(|| {
         let r = audit_rig();
-        click(
-            r.window(),
-            &ElementHandle::find_by_accessible_label(&r.ui, AUDIT_LISTS[0])
-                .find(|e| e.accessible_role() == Some(AccessibleRole::Tab))
-                .expect("the first tab"),
-        );
+        // Put the keyboard in the strip with Tab (a click on the current tab does not focus it).
+        for _ in 0..12 {
+            if snipdeck_ui::layout::focus_label(r.window()) == "Lists" {
+                break;
+            }
+            press(r.window(), &key(Key::Tab));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_eq!(snipdeck_ui::layout::focus_label(r.window()), "Lists");
         assert_eq!(r.ui.get_current_tab(), 0);
         let mut last_seen = false;
         // More presses than stops: the first Left leaves the strip's start, the cycle then crosses the wrap.
