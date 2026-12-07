@@ -50,7 +50,7 @@ static STYLES_FONT: &[u8] = include_bytes!("../fonts/noto/SnipdeckStyles-Regular
 /// Scripts the Styles tab's output is shaped under: the styled letters are script Common (maths, circled,
 /// fullwidth punctuation) or Latin (small capitals, fullwidth letters), and the renderer picks a fallback per
 /// script, never per character.
-const STYLES_SCRIPTS: [&str; 3] = ["Latn", "Zyyy", "Zinh"];
+const STYLES_SCRIPTS: [[u8; 4]; 3] = [*b"Latn", *b"Zyyy", *b"Zinh"];
 
 /// Registers the styles font on Slint's shared font collection and puts it first in the fallback list of the
 /// scripts styled text is shaped under, so a styled letter Plex lacks draws from it on every machine instead of
@@ -74,7 +74,7 @@ pub fn register_styles_fallback() {
         .map(|(family, _)| family)
         .collect();
     for script in STYLES_SCRIPTS {
-        let key = FallbackKey::new(Script::from_str_unchecked(script), None);
+        let key = FallbackKey::new(Script::from_bytes(script), None);
         let rest: Vec<_> = collection
             .fallback_families(key.clone())
             .filter(|f| !ours.contains(f))
