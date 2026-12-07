@@ -9,7 +9,7 @@ screenshots. Deterministic: the same renders give the same frames and the same a
 |---|---|---|---|
 | `snipdeck-promo.mp4` | 1920x1080 | 97.6 s | the story below; H.264 high, yuv420p, 30 fps, +faststart, AAC 192k 48 kHz stereo |
 | `snipdeck-promo-square.mp4` | 1080x1080 | 94.7 s | same story, re-framed for a feed |
-| `snipdeck-promo-vertical.mp4` | 1080x1920 | 38.1 s | best moments only: search, panel, fill, unlock, light/dark, languages |
+| `snipdeck-promo-vertical.mp4` | 1080x1920 | 39.3 s | best moments only: search, panel, fill, unlock, light/dark, languages |
 | `snipdeck-promo.gif` | 640 px wide (fitted to stay under 8 MB) | about 32 s | teaser of the clips marked `gif`; under 8 MB |
 | `snipdeck-promo-poster.png` | 1920x1080 | | the library window with the tagline |
 
@@ -63,7 +63,8 @@ Outputs over 5 MB are gitignored (`docs/promo/.gitignore`); commit only the scri
 
 Timings are generated: `python3 scripts/promo_video.py --list` is authoritative. The square cut drops the tags clip
 and re-frames each clip; the vertical cut is the title, a short problem card, the four sequences (search, panel, fill,
-unlock), light/dark, the first language and the end card, with the window kept whole beside or above the captions.
+unlock), light/dark, the first language and the end card. In 9:16 the wide main window is zoomed to its sidebar and list, cropped
+between toolbar buttons; in every cut a window that runs on under the lower third dissolves into the backdrop, so no footer is half-hidden by a caption.
 
 ## Audio
 Original, synthesised by `scripts/promo_audio.py` (numpy only), deterministic and seeded. No third-party track is used or
