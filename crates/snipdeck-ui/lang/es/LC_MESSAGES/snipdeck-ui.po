@@ -738,6 +738,12 @@ msgstr "Contraer la barra lateral (Ctrl+B)"
 msgid "Colour"
 msgstr "Color"
 
+msgid "Colour and place of the new tag"
+msgstr "Color y lugar de la nueva etiqueta"
+
+msgid "Colour and place…"
+msgstr "Color y lugar…"
+
 msgid "Colour label"
 msgstr "Etiqueta de color"
 
@@ -746,6 +752,9 @@ msgstr "Color del grupo “{}”"
 
 msgid "Colour of tag {}"
 msgstr "Color de la etiqueta {}"
+
+msgid "Colour of the new tag"
+msgstr "Color de la nueva etiqueta"
 
 msgid "Colours"
 msgstr "Colores"
@@ -2380,6 +2389,9 @@ msgstr "Anidar la etiqueta {} bajo"
 msgid "Nest tag {} under another"
 msgstr "Anidar la etiqueta {} bajo otra"
 
+msgid "Nest under"
+msgstr "Anidar bajo"
+
 msgid "Nest under…"
 msgstr "Anidar en…"
 
@@ -3041,6 +3053,9 @@ msgstr "Exportación de PhraseExpress (CSV)"
 
 msgid "Pick"
 msgstr "Elegir"
+
+msgid "Pick a colour and the tag it goes under. Esc closes."
+msgstr "Elige un color y la etiqueta bajo la que irá. Esc cierra."
 
 msgid "Pick a colour from the screen"
 msgstr "Elegir un color de la pantalla"
@@ -4607,6 +4622,9 @@ msgstr "MAYÚSCULAS"
 msgid "URL-encoded"
 msgstr "Codificado para URL"
 
+msgid "Under {}"
+msgstr "Bajo {}"
+
 msgid "Undid {}"
 msgstr "Se deshizo: {}"
 
@@ -5728,6 +5746,9 @@ msgstr "{}, vacío para hoy"
 
 msgid "{}, match {}"
 msgstr "{}, coincidencia {}"
+
+msgid "{}, under {}"
+msgstr "{}, bajo {}"
 
 msgid "{}, {}"
 msgstr "{}, {}"
