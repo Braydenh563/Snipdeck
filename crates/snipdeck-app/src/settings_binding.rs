@@ -638,7 +638,7 @@ pub fn key_chips(value: &str) -> Vec<String> {
     chips
 }
 
-/// Registers `next` with the system (unless "Pause hotkeys" is on, `paused`, when the chords in
+/// Registers `next` with the system (unless "Pause shortcuts" is on, `paused`, when the chords in
 /// force are registered at resume). If `action`'s shortcut is refused the old ones are put back
 /// and the reason is returned. Shared by Settings and the welcome tour.
 pub(crate) fn try_register(

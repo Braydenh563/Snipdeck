@@ -753,7 +753,7 @@ impl RetryGate {
     }
 }
 
-/// Switches every global hotkey off ("Pause hotkeys"); returns how many could not be removed.
+/// Switches every global hotkey off ("Pause shortcuts"); returns how many could not be removed.
 /// The settings are untouched: [`register_all`] switches them back on.
 pub fn unregister_all(backend: &mut (impl HotkeyBackend + ?Sized)) -> usize {
     HotkeyAction::ALL
@@ -771,7 +771,7 @@ pub struct PauseReport {
     pub not_removed: usize,
 }
 
-/// "Pause hotkeys" changed: switches every hotkey off, or registers the chords in `current`
+/// "Pause shortcuts" changed: switches every hotkey off, or registers the chords in `current`
 /// again. `current` must be the chords in force *now* (the settings may have changed since
 /// start-up), not the ones read at launch.
 pub fn set_paused(

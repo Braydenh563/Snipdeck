@@ -2370,7 +2370,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     }
 }
 
-/// The kebab menu's rows and whether it is open. "Pause hotkeys" carries a check mark while
+/// The kebab menu's rows and whether it is open. "Pause shortcuts" carries a check mark while
 /// the hotkeys are paused.
 fn render_app_menu(window: &ui::PanelWindow, view: &View) {
     let pin_in_menu = window.get_pin_in_menu();

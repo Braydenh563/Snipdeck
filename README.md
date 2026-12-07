@@ -116,7 +116,7 @@ More in [`tools/launcher/README.md`](tools/launcher/README.md).
 - **Six kinds of item.** Text, code, link, template, image and file.
 - **Long text and text tools.** The editor opens a text over 16 KB a part at a time (up to 5 MB) with find and
   replace, case changes, trim, remove repeated lines and sort lines that work on the whole text, and Undo last change.
-- **Symbols tab.** Emoji, about 1,000 kaomoji, icons and characters (arrows, maths, accented letters, Cyrillic,
+- **Symbols tab.** Emoji, about 650 kaomoji, icons and characters (arrows, maths, accented letters, Cyrillic,
   Braille, runes, games, zodiac, music) and a **Styles** tab that turns your text into bold, script, fraktur,
   circled and other fancy text. Click one to paste it; search finds them by name.
 - **Templates.** Insert `{date}`, `{time}` or your own date format. Fields and choices ask you

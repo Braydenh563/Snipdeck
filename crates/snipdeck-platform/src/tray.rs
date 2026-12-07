@@ -2,7 +2,7 @@
 //!
 //! Everything decidable without Windows lives here and is tested on Linux:
 //!
-//! - [`Tray`]: the interface the app uses (show, hide, tooltip, the "Pause hotkeys" check).
+//! - [`Tray`]: the interface the app uses (show, hide, tooltip, the "Pause shortcuts" check).
 //! - [`TrayEvent`]: what the app hears back (toggle the Panel, a menu entry, quit).
 //! - [`TrayModel`]: the state behind an icon (wanted visible, tooltip, hotkeys paused) and the
 //!   decisions: a left click toggles the Panel, a right click opens the menu, a picked entry
@@ -71,7 +71,7 @@ impl TrayEntry {
             Self::Settings => "Settings…",
             Self::Help => "Troubleshoot…",
             Self::TakeScreenshot => "Take screenshot",
-            Self::PauseHotkeys => "Pause hotkeys",
+            Self::PauseHotkeys => "Pause shortcuts",
             Self::PauseHistory => "Pause Recent",
             Self::Quit => "Quit",
         }
@@ -144,7 +144,7 @@ impl Default for TrayLabels {
             pause_hotkeys: english(TrayEntry::PauseHotkeys),
             pause_history: english(TrayEntry::PauseHistory),
             quit: english(TrayEntry::Quit),
-            tooltip_paused: "Snipdeck (hotkeys paused)".to_owned(),
+            tooltip_paused: "Snipdeck (shortcuts paused)".to_owned(),
         }
     }
 }
@@ -187,7 +187,7 @@ pub enum TrayEvent {
     Help,
     /// "Take screenshot".
     TakeScreenshot,
-    /// "Pause hotkeys" was toggled; `true` = the hotkeys should now be off.
+    /// "Pause shortcuts" was toggled; `true` = the hotkeys should now be off.
     HotkeysPaused(bool),
     /// "Pause Recent" was toggled; `true` = collecting should now be paused.
     HistoryPaused(bool),
@@ -371,7 +371,7 @@ pub trait Tray {
     /// The backend could not update the icon or is not running.
     fn set_tooltip(&mut self, text: &str) -> Result<(), Error>;
 
-    /// Sets the check mark of "Pause hotkeys" (the app changed the state itself).
+    /// Sets the check mark of "Pause shortcuts" (the app changed the state itself).
     ///
     /// # Errors
     ///
@@ -495,7 +495,7 @@ impl TrayModel {
         units
     }
 
-    /// Whether "Pause hotkeys" is checked.
+    /// Whether "Pause shortcuts" is checked.
     #[must_use]
     pub fn hotkeys_paused(&self) -> bool {
         self.hotkeys_paused
@@ -738,7 +738,7 @@ mod tests {
                 "Troubleshoot…",
                 "Tips",
                 "Take screenshot",
-                "Pause hotkeys",
+                "Pause shortcuts",
                 "-",
                 "Quit"
             ]
@@ -771,7 +771,7 @@ mod tests {
         m.set_history(true, false);
         let labels = menu_labels(&mut m);
         let at = labels.iter().position(|(l, _)| l == "Pause Recent");
-        // Right after "Pause hotkeys", before "Quit".
+        // Right after "Pause shortcuts", before "Quit".
         assert_eq!(at, Some(8));
         assert_eq!(labels.last().map(|(l, _)| l.as_str()), Some("Quit"));
         assert!(labels.iter().all(|(_, checked)| !checked));
@@ -796,7 +796,7 @@ mod tests {
         let labels = menu_labels(&mut m);
         assert!(labels.contains(&("Pause Recent".to_owned(), true)));
         // The hotkeys check mark is a separate one.
-        assert!(labels.contains(&("Pause hotkeys".to_owned(), false)));
+        assert!(labels.contains(&("Pause shortcuts".to_owned(), false)));
         assert_eq!(
             m.pick(TrayEntry::PauseHistory),
             TrayEvent::HistoryPaused(false)
@@ -821,10 +821,10 @@ mod tests {
         let mut m = model();
         let usual = m.tooltip().to_owned();
         m.set_hotkeys_paused(true);
-        assert_eq!(m.tooltip(), "Snipdeck (hotkeys paused)");
+        assert_eq!(m.tooltip(), "Snipdeck (shortcuts paused)");
         assert_eq!(
             String::from_utf16(&m.tooltip_utf16()).ok().as_deref(),
-            Some("Snipdeck (hotkeys paused)")
+            Some("Snipdeck (shortcuts paused)")
         );
         m.set_hotkeys_paused(false);
         assert_eq!(m.tooltip(), usual);

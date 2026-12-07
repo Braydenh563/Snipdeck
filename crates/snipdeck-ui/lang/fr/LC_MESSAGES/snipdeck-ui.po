@@ -356,10 +356,10 @@ msgstr "Appliquer le nouveau nom"
 msgid "Arrow keys change it, Shift for bigger steps. Enter keeps it, Esc puts it back."
 msgstr "Les flèches le modifient, Shift pour des pas plus grands. Enter le garde, Esc le remet."
 
-msgid "Arrow keys move the panel"
+msgid "Arrow keys move the Panel"
 msgstr "Les flèches déplacent le panneau"
 
-msgid "Arrow keys resize the panel"
+msgid "Arrow keys resize the Panel"
 msgstr "Les flèches redimensionnent le panneau"
 
 msgid "As soon as it is typed"
@@ -496,17 +496,17 @@ msgstr "Luminosité"
 msgid "Bring in items from a Snipdeck file or another clipboard manager. You see what will be added before anything is written."
 msgstr "Importez des extraits depuis un fichier Snipdeck ou un autre gestionnaire de presse-papiers. Vous voyez ce qui sera ajouté avant toute écriture."
 
-msgid "Bring up the panel, open the picker, save the clipboard or paste the next item from any app."
+msgid "Bring up the Panel, open the Picker, save the clipboard or paste the next item from any app."
 msgstr "Affichez le panneau, ouvrez le sélecteur, enregistrez le presse-papiers ou collez l’extrait suivant depuis n’importe quelle appli."
 
 msgid "Bring your items"
 msgstr "Apportez vos extraits"
 
+msgid "Brings the Panel up beside the app you are in, or hides it."
+msgstr "Affiche le panneau à côté de l’appli active, ou le masque."
+
 msgid "Brings the Panel up beside the app you are working in."
 msgstr "Affiche le panneau à côté de l’application que vous utilisez."
-
-msgid "Brings the panel up beside the app you are in, or hides it."
-msgstr "Affiche le panneau à côté de l’appli active, ou le masque."
 
 msgid "Browse for a file"
 msgstr "Parcourir pour choisir un fichier"
@@ -616,7 +616,7 @@ msgstr "Vider Récents"
 msgid "Clear Recent?"
 msgstr "Vider Récents ?"
 
-msgid "Clear a recorded hotkey"
+msgid "Clear a recorded shortcut"
 msgstr "Effacer un raccourci enregistré"
 
 msgid "Clear board"
@@ -705,14 +705,14 @@ msgstr "Délai de vidage du presse-papiers"
 msgid "Close"
 msgstr "Fermer"
 
-msgid "Close find and replace"
-msgstr "Fermer rechercher et remplacer"
-
-msgid "Close panel"
+msgid "Close Panel"
 msgstr "Fermer le panneau"
 
-msgid "Close panel (Esc)"
+msgid "Close Panel (Esc)"
 msgstr "Fermer le panneau (Esc)"
+
+msgid "Close find and replace"
+msgstr "Fermer rechercher et remplacer"
 
 msgid "Close search"
 msgstr "Fermer la recherche"
@@ -1080,6 +1080,9 @@ msgstr "Ctrl+C dans l’onglet Couleurs"
 msgid "Ctrl+Enter or Ctrl+S"
 msgstr "Ctrl+Enter ou Ctrl+S"
 
+msgid "Ctrl+K in the Main window finds any action by name."
+msgstr "Appuyez sur Ctrl+K dans la fenêtre principale pour trouver une action par son nom."
+
 msgid "Ctrl+Shift+V"
 msgstr "Ctrl+Shift+V"
 
@@ -1194,8 +1197,10 @@ msgstr "Supprimé définitivement"
 msgid "Deleted items can be restored until then, and are removed after."
 msgstr "Les extraits supprimés peuvent être restaurés jusque-là, puis ils sont retirés."
 
-msgid "Deleted items stay here for {} days before they are removed."
-msgstr "Les extraits supprimés restent ici {} jours avant d'être retirés."
+msgid "Deleted items stay here for {} day before they are removed."
+msgid_plural "Deleted items stay here for {} days before they are removed."
+msgstr[0] "Les extraits supprimés restent ici {} jour avant d’être retirés."
+msgstr[1] "Les extraits supprimés restent ici {} jours avant d’être retirés."
 
 msgid "Deleted list “{}”"
 msgstr "Liste « {} » supprimée"
@@ -1842,8 +1847,10 @@ msgstr "Liste des extraits"
 msgid "Items"
 msgstr "Extraits"
 
-msgid "Items are removed after {} days."
-msgstr "Les extraits sont supprimés après {} jours."
+msgid "Items are removed after {} day."
+msgid_plural "Items are removed after {} days."
+msgstr[0] "Les extraits sont supprimés après {} jour."
+msgstr[1] "Les extraits sont supprimés après {} jours."
 
 msgid "Items need every chosen tag"
 msgstr "Les extraits doivent avoir toutes les étiquettes choisies"
@@ -2006,11 +2013,15 @@ msgstr "Allonger le délai de sortie"
 msgid "Library"
 msgstr "Bibliothèque"
 
-msgid "Library rebuilt: {} items restored, {} recovered."
-msgstr "Bibliothèque reconstruite : {} extraits restaurés, {} récupérés."
+msgid "Library rebuilt: {} item restored, {} recovered."
+msgid_plural "Library rebuilt: {} items restored, {} recovered."
+msgstr[0] "Bibliothèque reconstruite : {} extrait restauré, {} récupérés."
+msgstr[1] "Bibliothèque reconstruite : {} extraits restaurés, {} récupérés."
 
-msgid "Library rebuilt: {} items restored. Newer items could not be read."
-msgstr "Bibliothèque reconstruite : {} extraits restaurés. Les extraits plus récents n'ont pas pu être lus."
+msgid "Library rebuilt: {} item restored. Newer items could not be read."
+msgid_plural "Library rebuilt: {} items restored. Newer items could not be read."
+msgstr[0] "Bibliothèque reconstruite : {} extrait restauré. Les extraits plus récents n’ont pas pu être lus."
+msgstr[1] "Bibliothèque reconstruite : {} extraits restaurés. Les extraits plus récents n’ont pas pu être lus."
 
 msgid "Library unlocked"
 msgstr "Bibliothèque déverrouillée"
@@ -2240,6 +2251,12 @@ msgstr "Nombre maximal de copies dans Récent"
 msgid "Most used"
 msgstr "Les plus utilisés"
 
+msgid "Move Panel"
+msgstr "Déplacer le panneau"
+
+msgid "Move Panel (arrow keys)"
+msgstr "Déplacer le panneau (flèches)"
+
 msgid "Move a page at a time"
 msgstr "Se déplacer d’une page à la fois"
 
@@ -2269,12 +2286,6 @@ msgstr "Descendre la liste {}"
 
 msgid "Move list {} up"
 msgstr "Monter la liste {}"
-
-msgid "Move panel"
-msgstr "Déplacer le panneau"
-
-msgid "Move panel (arrow keys)"
-msgstr "Déplacer le panneau (flèches)"
 
 msgid "Move selected item to Trash"
 msgstr "Mettre l’extrait sélectionné à la corbeille"
@@ -2475,7 +2486,7 @@ msgstr "Aucune teinte à faire pivoter. Les gris, le blanc et le noir n’en ont
 msgid "No icon"
 msgstr "Aucune icône"
 
-msgid "No icon in the notification area; closing the panel quits Snipdeck."
+msgid "No icon in the notification area; closing the Panel quits Snipdeck."
 msgstr "Pas d’icône dans la zone de notification ; fermer le panneau quitte Snipdeck."
 
 msgid "No item in this view carries the chosen colour label."
@@ -2775,14 +2786,8 @@ msgstr "Ouvrir la couleur dans l'onglet Couleurs"
 msgid "Open the full editor from quick add"
 msgstr "Ouvrir l'éditeur complet depuis l'ajout rapide"
 
-msgid "Open the item's menu"
-msgstr "Ouvrir le menu de l’extrait"
-
 msgid "Open the item’s menu"
 msgstr "Ouvrir le menu de l’extrait"
-
-msgid "Open the picker"
-msgstr "Ouvrir le sélecteur"
 
 msgid "Open the releases page"
 msgstr "Ouvrir la page des versions"
@@ -3009,9 +3014,6 @@ msgstr "Chemin du fichier"
 msgid "Pause Recent"
 msgstr "Suspendre Récents"
 
-msgid "Pause hotkeys"
-msgstr "Suspendre les raccourcis"
-
 msgid "Pause shortcuts"
 msgstr "Suspendre les raccourcis"
 
@@ -3051,7 +3053,7 @@ msgstr "Choisissez une couleur : elle apparaît en pastille à côté de l’ét
 msgid "Pick a date"
 msgstr "Choisir une date"
 
-msgid "Pick how the panel sits. You can change this any time in Settings, along with the other edges, hiding when you switch apps and the taskbar button."
+msgid "Pick how the Panel sits. You can change this any time in Settings, along with the other edges, hiding when you switch apps and the taskbar button."
 msgstr "Choisissez la position du panneau. Vous pouvez la modifier à tout moment dans les paramètres, avec les autres bords, le masquage au changement d'application et le bouton de la barre des tâches."
 
 msgid "Pick one and it pastes where you were typing."
@@ -3128,9 +3130,6 @@ msgstr "Signe plus"
 
 msgid "Press"
 msgstr "Appuyez sur"
-
-msgid "Press Ctrl+K in Main to find any action by name."
-msgstr "Appuyez sur Ctrl+K dans la fenêtre principale pour trouver une action par son nom."
 
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Appuyez sur Ctrl+N dans la fenêtre principale, ou choisissez Nouvel extrait dans le menu du panneau, puis tapez ou collez votre texte."
@@ -3380,14 +3379,14 @@ msgstr "Réinitialiser la taille et la position"
 msgid "Reset {}"
 msgstr "Réinitialiser {}"
 
-msgid "Resize detail pane"
-msgstr "Redimensionner le volet de détails"
-
-msgid "Resize panel"
+msgid "Resize Panel"
 msgstr "Redimensionner le panneau"
 
-msgid "Resize panel (arrow keys)"
+msgid "Resize Panel (arrow keys)"
 msgstr "Redimensionner le panneau (flèches)"
+
+msgid "Resize detail pane"
+msgstr "Redimensionner le volet de détails"
 
 msgid "Restore"
 msgstr "Restaurer"
@@ -3789,9 +3788,6 @@ msgstr "Afficher ou masquer le panneau"
 msgid "Show or hide the detail pane"
 msgstr "Afficher ou masquer le volet de détails"
 
-msgid "Show or hide the panel"
-msgstr "Afficher ou masquer le panneau"
-
 msgid "Show or hide the sidebar"
 msgstr "Afficher ou masquer la barre latérale"
 
@@ -3840,7 +3836,7 @@ msgstr "Smileys et émotions"
 msgid "Snipdeck"
 msgstr "Snipdeck"
 
-msgid "Snipdeck (hotkeys paused)"
+msgid "Snipdeck (shortcuts paused)"
 msgstr "Snipdeck (raccourcis en pause)"
 
 msgid "Snipdeck cannot write to its data folder: {}"
@@ -4132,11 +4128,15 @@ msgstr "Texte à convertir"
 msgid "Text tools"
 msgstr "Outils de texte"
 
-msgid "Text you copy appears here, newest first, until you clear it or it is older than {} days."
-msgstr "Le texte que vous copiez apparaît ici, le plus récent en premier, jusqu'à ce que vous l’effaciez ou qu’il ait plus de {} jours."
+msgid "Text you copy appears here, newest first, until you clear it or it is older than {} day."
+msgid_plural "Text you copy appears here, newest first, until you clear it or it is older than {} days."
+msgstr[0] "Le texte que vous copiez apparaît ici, le plus récent en premier, jusqu’à ce que vous l’effaciez ou qu’il ait plus de {} jour."
+msgstr[1] "Le texte que vous copiez apparaît ici, le plus récent en premier, jusqu’à ce que vous l’effaciez ou qu’il ait plus de {} jours."
 
-msgid "Text you copy shows up here for {} days. Save the useful ones to a list."
-msgstr "Le texte que vous copiez reste ici pendant {} jours. Enregistrez les utiles dans une liste."
+msgid "Text you copy shows up here for {} day. Save the useful ones to a list."
+msgid_plural "Text you copy shows up here for {} days. Save the useful ones to a list."
+msgstr[0] "Le texte que vous copiez reste ici pendant {} jour. Enregistrez les utiles dans une liste."
+msgstr[1] "Le texte que vous copiez reste ici pendant {} jours. Enregistrez les utiles dans une liste."
 
 msgid "TextExpander export (CSV)"
 msgstr "Export TextExpander (CSV)"
@@ -4200,6 +4200,12 @@ msgstr "Ce texte est trop volumineux pour être enregistré"
 
 msgid "That was the last one. Paste next starts again from the first."
 msgstr "C'était le dernier. Coller ensuite recommence depuis le premier."
+
+msgid "The Panel"
+msgstr "Le panneau"
+
+msgid "The Picker"
+msgstr "Le sélecteur"
 
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "La version du Store garde ta bibliothèque dans l’application : la désinstaller la supprime. « Sauvegarder maintenant » enregistre aussi une copie dans Documents > Snipdeck backups."
@@ -4284,12 +4290,6 @@ msgstr "Le rapport de plantage le plus récent est {}."
 msgid "The only board can't be deleted"
 msgstr "Le seul tableau ne peut pas être supprimé"
 
-msgid "The panel"
-msgstr "Le panneau"
-
-msgid "The picker"
-msgstr "Le sélecteur"
-
 msgid "The report holds versions and settings switches, never your items."
 msgstr "Le rapport contient des versions et des paramètres, jamais vos extraits."
 
@@ -4357,8 +4357,10 @@ msgstr "Ces raccourcis ne fonctionnent pas : {}. Paramètres > Raccourcis indiqu
 msgid "Third-party notices"
 msgstr "Mentions des tiers"
 
-msgid "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
-msgstr "Cette sauvegarde contient {} extraits ; la précédente en contenait {}. Les sauvegardes plus anciennes ont été conservées. Vérifiez que rien n’a été supprimé par erreur."
+msgid "This backup holds {} item; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
+msgid_plural "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
+msgstr[0] "Cette sauvegarde contient {} extrait ; la précédente en contenait {}. Les sauvegardes plus anciennes ont été conservées. Vérifiez que rien n’a été supprimé par erreur."
+msgstr[1] "Cette sauvegarde contient {} extraits ; la précédente en contenait {}. Les sauvegardes plus anciennes ont été conservées. Vérifiez que rien n’a été supprimé par erreur."
 
 msgid "This board"
 msgstr "Ce tableau"
@@ -4821,7 +4823,7 @@ msgstr "Quand vous tapez le déclencheur d’un extrait dans un autre programme,
 msgid "Where the Panel appears when a shortcut or the tray shows it. At the text cursor falls back to the mouse when the app has none."
 msgstr "Où le Panneau apparaît quand un raccourci ou la zone de notification l’affiche. Au curseur de texte se rabat sur la souris quand l’application n’en a pas."
 
-msgid "Where the panel sits"
+msgid "Where the Panel sits"
 msgstr "Où se place le panneau"
 
 msgid "Where the text cursor lands after pasting"

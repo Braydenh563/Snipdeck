@@ -471,11 +471,11 @@ msgid "Arrow keys change it, Shift for bigger steps. Enter keeps it, Esc puts it
 msgstr ""
 
 #: ui/panel.slint:2173
-msgid "Arrow keys move the panel"
+msgid "Arrow keys move the Panel"
 msgstr ""
 
 #: ui/panel.slint:2173
-msgid "Arrow keys resize the panel"
+msgid "Arrow keys resize the Panel"
 msgstr ""
 
 #: ui/editors.slint:2019
@@ -657,19 +657,19 @@ msgid "Bring in items from a Snipdeck file or another clipboard manager. You see
 msgstr ""
 
 #: ui/onboarding.slint:407
-msgid "Bring up the panel, open the picker, save the clipboard or paste the next item from any app."
+msgid "Bring up the Panel, open the Picker, save the clipboard or paste the next item from any app."
 msgstr ""
 
 #: ui/onboarding.slint:411
 msgid "Bring your items"
 msgstr ""
 
-#: ui/settings.slint:539
-msgid "Brings the Panel up beside the app you are working in."
+#: ui/onboarding.slint:306
+msgid "Brings the Panel up beside the app you are in, or hides it."
 msgstr ""
 
-#: ui/onboarding.slint:306
-msgid "Brings the panel up beside the app you are in, or hides it."
+#: ui/settings.slint:539
+msgid "Brings the Panel up beside the app you are working in."
 msgstr ""
 
 #: ui/editors.slint:1595
@@ -817,7 +817,7 @@ msgid "Clear Recent?"
 msgstr ""
 
 #: ui/shortcut_texts.slint:127
-msgid "Clear a recorded hotkey"
+msgid "Clear a recorded shortcut"
 msgstr ""
 
 #: ui/board_manager.slint:344 ui/menu_texts.slint:276
@@ -934,16 +934,16 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: ui/components/find-bar.slint:149
-msgid "Close find and replace"
-msgstr ""
-
 #: ui/panel.slint:2106
-msgid "Close panel"
+msgid "Close Panel"
 msgstr ""
 
 #: ui/panel.slint:2105
-msgid "Close panel (Esc)"
+msgid "Close Panel (Esc)"
+msgstr ""
+
+#: ui/components/find-bar.slint:149
+msgid "Close find and replace"
 msgstr ""
 
 #: ui/panel.slint:2236
@@ -1434,6 +1434,10 @@ msgstr ""
 msgid "Ctrl+Enter or Ctrl+S"
 msgstr ""
 
+#: ui/tip_texts.slint:26
+msgid "Ctrl+K in the Main window finds any action by name."
+msgstr ""
+
 #: ui/settings.slint:159
 msgid "Ctrl+Shift+V"
 msgstr ""
@@ -1587,8 +1591,10 @@ msgid "Deleted items can be restored until then, and are removed after."
 msgstr ""
 
 #: ui/main_window.slint:3316
-msgid "Deleted items stay here for {} days before they are removed."
-msgstr ""
+msgid "Deleted items stay here for {} day before they are removed."
+msgid_plural "Deleted items stay here for {} days before they are removed."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/toast_texts.slint:275
 msgid "Deleted list “{}”"
@@ -2449,8 +2455,10 @@ msgid "Items"
 msgstr ""
 
 #: ui/main_window.slint:3582
-msgid "Items are removed after {} days."
-msgstr ""
+msgid "Items are removed after {} day."
+msgid_plural "Items are removed after {} days."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/main_window.slint:4021
 msgid "Items need every chosen tag"
@@ -2667,12 +2675,16 @@ msgid "Library"
 msgstr ""
 
 #: ui/toast_texts.slint:419
-msgid "Library rebuilt: {} items restored, {} recovered."
-msgstr ""
+msgid "Library rebuilt: {} item restored, {} recovered."
+msgid_plural "Library rebuilt: {} items restored, {} recovered."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/toast_texts.slint:419
-msgid "Library rebuilt: {} items restored. Newer items could not be read."
-msgstr ""
+msgid "Library rebuilt: {} item restored. Newer items could not be read."
+msgid_plural "Library rebuilt: {} items restored. Newer items could not be read."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/toast_texts.slint:49
 msgid "Library unlocked"
@@ -2978,6 +2990,14 @@ msgstr ""
 msgid "Most used"
 msgstr ""
 
+#: ui/panel.slint:2163
+msgid "Move Panel"
+msgstr ""
+
+#: ui/menu_texts.slint:57
+msgid "Move Panel (arrow keys)"
+msgstr ""
+
 #: ui/shortcut_texts.slint:67
 msgid "Move a page at a time"
 msgstr ""
@@ -3016,14 +3036,6 @@ msgstr ""
 
 #: ui/list_manager.slint:278
 msgid "Move list {} up"
-msgstr ""
-
-#: ui/panel.slint:2163
-msgid "Move panel"
-msgstr ""
-
-#: ui/menu_texts.slint:57
-msgid "Move panel (arrow keys)"
 msgstr ""
 
 #: ui/command_texts.slint:48
@@ -3291,7 +3303,7 @@ msgid "No icon"
 msgstr ""
 
 #: ui/doctor_texts.slint:43
-msgid "No icon in the notification area; closing the panel quits Snipdeck."
+msgid "No icon in the notification area; closing the Panel quits Snipdeck."
 msgstr ""
 
 #: ui/main_window.slint:3312
@@ -3670,7 +3682,7 @@ msgstr ""
 msgid "Open the Panel from anywhere"
 msgstr ""
 
-#: ui/form_texts.slint:186
+#: ui/form_texts.slint:186 ui/onboarding.slint:300 ui/settings.slint:534
 msgid "Open the Picker"
 msgstr ""
 
@@ -3690,16 +3702,8 @@ msgstr ""
 msgid "Open the full editor from quick add"
 msgstr ""
 
-#: ui/shortcut_texts.slint:56
-msgid "Open the item's menu"
-msgstr ""
-
-#: ui/shortcut_texts.slint:79
+#: ui/shortcut_texts.slint:56 ui/shortcut_texts.slint:79
 msgid "Open the item’s menu"
-msgstr ""
-
-#: ui/onboarding.slint:300 ui/settings.slint:534
-msgid "Open the picker"
 msgstr ""
 
 #: ui/help.slint:512
@@ -4002,11 +4006,7 @@ msgstr ""
 msgid "Pause Recent"
 msgstr ""
 
-#: ui/tray_texts.slint:12
-msgid "Pause hotkeys"
-msgstr ""
-
-#: ui/menu_texts.slint:48
+#: ui/menu_texts.slint:48 ui/tray_texts.slint:12
 msgid "Pause shortcuts"
 msgstr ""
 
@@ -4059,7 +4059,7 @@ msgid "Pick a date"
 msgstr ""
 
 #: ui/onboarding.slint:462
-msgid "Pick how the panel sits. You can change this any time in Settings, along with the other edges, hiding when you switch apps and the taskbar button."
+msgid "Pick how the Panel sits. You can change this any time in Settings, along with the other edges, hiding when you switch apps and the taskbar button."
 msgstr ""
 
 #: ui/tip_texts.slint:32
@@ -4160,10 +4160,6 @@ msgstr ""
 
 #: ui/components/empty_state.slint:165
 msgid "Press"
-msgstr ""
-
-#: ui/tip_texts.slint:26
-msgid "Press Ctrl+K in Main to find any action by name."
 msgstr ""
 
 #: ui/onboarding.slint:523
@@ -4496,16 +4492,16 @@ msgstr ""
 msgid "Reset {}"
 msgstr ""
 
-#: ui/main_window.slint:3659
-msgid "Resize detail pane"
-msgstr ""
-
 #: ui/panel.slint:2163
-msgid "Resize panel"
+msgid "Resize Panel"
 msgstr ""
 
 #: ui/menu_texts.slint:60
-msgid "Resize panel (arrow keys)"
+msgid "Resize Panel (arrow keys)"
+msgstr ""
+
+#: ui/main_window.slint:3659
+msgid "Resize detail pane"
 msgstr ""
 
 #: ui/main_window.slint:1384 ui/main_window.slint:2936 ui/main_window.slint:3101 ui/main_window.slint:3423 ui/main_window.slint:3526 ui/settings.slint:390 ui/settings.slint:1863
@@ -5030,16 +5026,12 @@ msgstr ""
 msgid "Show or hide sidebar"
 msgstr ""
 
-#: ui/form_texts.slint:183 ui/shortcut_texts.slint:21
+#: ui/form_texts.slint:183 ui/onboarding.slint:299 ui/settings.slint:533 ui/shortcut_texts.slint:21
 msgid "Show or hide the Panel"
 msgstr ""
 
 #: ui/shortcut_texts.slint:50
 msgid "Show or hide the detail pane"
-msgstr ""
-
-#: ui/onboarding.slint:299 ui/settings.slint:533
-msgid "Show or hide the panel"
 msgstr ""
 
 #: ui/shortcut_texts.slint:49
@@ -5107,7 +5099,7 @@ msgid "Snipdeck"
 msgstr ""
 
 #: ui/tray_texts.slint:15
-msgid "Snipdeck (hotkeys paused)"
+msgid "Snipdeck (shortcuts paused)"
 msgstr ""
 
 #: ui/doctor_texts.slint:24
@@ -5495,12 +5487,16 @@ msgid "Text tools"
 msgstr ""
 
 #: ui/main_window.slint:3315
-msgid "Text you copy appears here, newest first, until you clear it or it is older than {} days."
-msgstr ""
+msgid "Text you copy appears here, newest first, until you clear it or it is older than {} day."
+msgid_plural "Text you copy appears here, newest first, until you clear it or it is older than {} days."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/panel.slint:2927
-msgid "Text you copy shows up here for {} days. Save the useful ones to a list."
-msgstr ""
+msgid "Text you copy shows up here for {} day. Save the useful ones to a list."
+msgid_plural "Text you copy shows up here for {} days. Save the useful ones to a list."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/settings.slint:1969
 msgid "TextExpander export (CSV)"
@@ -5584,6 +5580,14 @@ msgstr ""
 
 #: ui/toast_texts.slint:177
 msgid "That was the last one. Paste next starts again from the first."
+msgstr ""
+
+#: ui/onboarding.slint:396
+msgid "The Panel"
+msgstr ""
+
+#: ui/onboarding.slint:401
+msgid "The Picker"
 msgstr ""
 
 #: ui/toast_texts.slint:533
@@ -5696,14 +5700,6 @@ msgstr ""
 msgid "The only board can't be deleted"
 msgstr ""
 
-#: ui/onboarding.slint:396
-msgid "The panel"
-msgstr ""
-
-#: ui/onboarding.slint:401
-msgid "The picker"
-msgstr ""
-
 #: ui/help.slint:292
 msgid "The report holds versions and settings switches, never your items."
 msgstr ""
@@ -5793,8 +5789,10 @@ msgid "Third-party notices"
 msgstr ""
 
 #: ui/toast_texts.slint:376
-msgid "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
-msgstr ""
+msgid "This backup holds {} item; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
+msgid_plural "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/picker.slint:582
 msgid "This board"
@@ -6411,7 +6409,7 @@ msgid "Where the Panel appears when a shortcut or the tray shows it. At the text
 msgstr ""
 
 #: ui/onboarding.slint:201 ui/onboarding.slint:356
-msgid "Where the panel sits"
+msgid "Where the Panel sits"
 msgstr ""
 
 #: ui/editors.slint:1068

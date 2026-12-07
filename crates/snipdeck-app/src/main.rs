@@ -485,7 +485,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     );
 
     let hotkeys = Rc::new(RefCell::new(hotkeys));
-    // Resuming after "Pause hotkeys" registers the chords in force then, not the launch ones.
+    // Resuming after "Pause shortcuts" registers the chords in force then, not the launch ones.
     let chords_now = {
         let controller = Rc::downgrade(&controller);
         let fallback = startup_chords.clone();

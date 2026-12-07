@@ -45,7 +45,7 @@
       "gate": true,
       "title": "Right click menu",
       "do": "Right-click the tray icon. Look at the menu, then click on the desktop to dismiss it. Open it again and press Esc. Open it a third time and click 'Open Panel'.",
-      "expect": "Menu items in this order: Open Panel, Open Snipdeck, Pause hotkeys, a separator line, Quit. The menu opens at the icon (above the taskbar, not off screen). Clicking elsewhere closes it at once (it must not stay open), and so does Esc. 'Open Panel' shows the Panel if hidden. The menu is light even in dark mode: that is known, record it only if it looks wrong otherwise. After the menu closes by a click elsewhere or Esc, the app restores the window that was in front when the menu opened (the taskbar after a tray click, so keys may still need a click back into Notepad): record if keys go nowhere at all, for instance a letter typed after dismissing the menu does nothing even after clicking Notepad."
+      "expect": "Menu items in this order: Open Panel, Open Snipdeck, Pause shortcuts, a separator line, Quit. The menu opens at the icon (above the taskbar, not off screen). Clicking elsewhere closes it at once (it must not stay open), and so does Esc. 'Open Panel' shows the Panel if hidden. The menu is light even in dark mode: that is known, record it only if it looks wrong otherwise. After the menu closes by a click elsewhere or Esc, the app restores the window that was in front when the menu opened (the taskbar after a tray click, so keys may still need a click back into Notepad): record if keys go nowhere at all, for instance a letter typed after dismissing the menu does nothing even after clicking Notepad."
     },
     {
       "id": "4",
@@ -58,9 +58,9 @@
       "id": "5",
       "v1": true,
       "gate": true,
-      "title": "Pause hotkeys",
-      "do": "With the Panel shown, press Ctrl+Shift+Y (it should hide the Panel; press it again to show). Right-click the tray icon and choose 'Pause hotkeys'. Press Ctrl+Shift+Y. Open the menu again and look at 'Pause hotkeys'. Choose it again. Press Ctrl+Shift+Y.",
-      "expect": "While paused: Ctrl+Shift+Y does nothing, and 'Pause hotkeys' shows a check mark in the menu. After choosing it again: the check is gone and Ctrl+Shift+Y toggles the Panel again. The tray left click works the whole time. The log shows no 'cannot register' line after resuming (if it does, another app took the chord while paused: record it)."
+      "title": "Pause shortcuts",
+      "do": "With the Panel shown, press Ctrl+Shift+Y (it should hide the Panel; press it again to show). Right-click the tray icon and choose 'Pause shortcuts'. Press Ctrl+Shift+Y. Open the menu again and look at 'Pause shortcuts'. Choose it again. Press Ctrl+Shift+Y.",
+      "expect": "While paused: Ctrl+Shift+Y does nothing, and 'Pause shortcuts' shows a check mark in the menu. After choosing it again: the check is gone and Ctrl+Shift+Y toggles the Panel again. The tray left click works the whole time. The log shows no 'cannot register' line after resuming (if it does, another app took the chord while paused: record it)."
     },
     {
       "id": "6",
