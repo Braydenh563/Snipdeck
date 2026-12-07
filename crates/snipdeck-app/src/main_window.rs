@@ -1535,13 +1535,26 @@ impl MainModel {
                         marks,
                         header: None,
                         depth: 0,
-                        image_stamp: None,
+                        // A trashed picture never changes: the time it was trashed stamps its thumbnail.
+                        image_stamp: (entry.kind == Some(ItemKind::Image) && !entry.sensitive)
+                            .then_some(entry.deleted_at),
                         thumb: None,
                     }
                 }
                 Entry::Header(run, depth) => header_row(run, depth),
             })
             .collect()
+    }
+
+    /// The stamp a trashed picture's thumbnail is kept under: `None` unless `id` is in the Trash, an image and not
+    /// sensitive.
+    #[must_use]
+    pub fn trashed_image_stamp(&self, id: ItemId) -> Option<snipdeck_core::Timestamp> {
+        self.trash
+            .iter()
+            .find(|t| t.target == Trashable::Item(id))
+            .filter(|t| t.kind == Some(ItemKind::Image) && !t.sensitive)
+            .map(|t| t.deleted_at)
     }
 
     /// The item for `id`, from the loaded library.

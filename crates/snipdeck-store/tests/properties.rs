@@ -482,6 +482,7 @@ fn expected_trash(m: &Model) -> Vec<TrashEntry> {
                 label: label("B"),
                 preview: String::new(),
                 kind: None,
+                sensitive: false,
                 deleted_at: at(t),
             });
         }
@@ -492,6 +493,7 @@ fn expected_trash(m: &Model) -> Vec<TrashEntry> {
                     label: label("L"),
                     preview: String::new(),
                     kind: None,
+                    sensitive: false,
                     deleted_at: at(t),
                 });
             }
@@ -505,6 +507,7 @@ fn expected_trash(m: &Model) -> Vec<TrashEntry> {
                             i.spec.sensitive,
                         ),
                         kind: Some(ItemKind::Text),
+                        sensitive: i.spec.sensitive,
                         deleted_at: at(t),
                     });
                 }

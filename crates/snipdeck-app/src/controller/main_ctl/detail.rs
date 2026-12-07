@@ -75,17 +75,26 @@ where
         let Some(Key::Item(id)) = self.main.keys().get(index).copied() else {
             return false;
         };
-        let Some(item) = self.main.item(id) else {
-            return false;
+        // A live picture is stamped by its last change, a trashed one by when it was trashed.
+        let (stamp, trashed) = match self.main.item(id) {
+            Some(item) if item.kind == ItemKind::Image && !item.sensitive => {
+                (item.updated_at, false)
+            }
+            Some(_) => return false,
+            None => match self.main.trashed_image_stamp(id) {
+                Some(stamp) => (stamp, true),
+                None => return false,
+            },
         };
-        if item.kind != ItemKind::Image || item.sensitive {
-            return false;
-        }
-        let stamp = item.updated_at;
         if self.thumbs.get(id, stamp).is_some() {
             return false;
         }
-        let thumb = usecase::item_png(&self.store, id)
+        let png = if trashed {
+            usecase::trashed_png(&self.store, id)
+        } else {
+            usecase::item_png(&self.store, id)
+        };
+        let thumb = png
             .ok()
             .flatten()
             .and_then(|png| crate::item_editor::decode_preview(&png))

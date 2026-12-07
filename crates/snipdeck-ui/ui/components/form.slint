@@ -116,6 +116,11 @@ export global SettingsFilter {
     in-out property <string> query;
     in-out property <int> jump-target;
     in-out property <int> jump-seq;
+    // After a jump the keyboard goes to the section's first control: the section takes the focus on a hidden
+    // mark above its rows, then asks the host to step to the next stop (Slint has no "focus the next item").
+    callback land();
+    // How the name of a row's "?" button starts ("Help: "); `land` steps past such a button to the row's control.
+    out property <string> help-prefix: @tr("Help: {}", "");
     pure callback matches(text: string, query: string) -> bool;
     pure public function shows(text: string) -> bool {
         return root.query == "" || root.matches(text, root.query);
@@ -170,6 +175,8 @@ export component FormSection inherits VerticalLayout {
     changed jump => {
         if (root.index >= 0 && SettingsFilter.jump-target == root.index && root.shown) {
             root.located(root.absolute-position.y + root.gap);
+            landing.focus();
+            SettingsFilter.land();
         }
     }
 
@@ -241,6 +248,12 @@ export component FormSection inherits VerticalLayout {
         min-height: root.shown ? self.preferred-height : 0px;
         max-height: root.shown ? 100000px : 0px;
         spacing: 0px;
+        // Where a jump puts the focus before it steps to the first control below; never a stop of its own.
+        landing := FocusScope {
+            height: 0px;
+            focus-on-click: false;
+            focus-on-tab-navigation: false;
+        }
         @children
     }
 }
@@ -518,6 +531,9 @@ export component SelectField inherits Rectangle {
     }
     // Set by a pick or Esc: the closing list gives the keyboard back to this field (a click elsewhere does not).
     property <bool> refocus: false;
+    // True from a pick or Esc until the closing list has handed the keyboard back; a host waiting for the focus (the
+    // section jump) waits for this too, since the field can already hold the focus when the answer arrives.
+    out property <bool> returning: root.refocus;
     function pick(i: int) {
         root.refocus = true;
         root.open = false;

@@ -3149,3 +3149,41 @@ fn the_list_keeps_its_scroll_offset_after_a_save_and_after_a_move() {
         );
     });
 }
+
+/// audit-4 bindings 7: text the Panel words in Rust (here the toast) follows a language change at the next draw, not
+/// only when its own value changes.
+#[test]
+fn a_language_change_rewords_what_the_panel_already_shows() {
+    on_ui_thread(|| {
+        let r = rig();
+        chord(r.window(), &[Key::Alt], "1");
+        r.finish_paste();
+        let english = r.ui.get_toast_text();
+        assert_eq!(english, "Pasted “Thanks, received” into Mail");
+        snipdeck_app::language::apply("de").expect("de is bundled");
+        // Any draw: the view itself is unchanged.
+        r.ui.invoke_query_changed("".into());
+        let german = r.ui.get_toast_text();
+        slint::select_bundled_translation("").unwrap();
+        assert_ne!(german, english, "the toast is worded again");
+        assert!(german.contains("Thanks, received"), "{german}");
+    });
+}
+
+/// Blind test 3, M6: the cursor a pointer put on a low row stays there when the list is drawn again (it went back to
+/// the first row, and the list to its top, after each saved edit).
+#[test]
+fn a_pointed_row_keeps_the_cursor_when_the_list_changes() {
+    on_ui_thread(|| {
+        let r = rig();
+        // What a press on the fifth row's pin button does: the cursor, then the action.
+        r.ui.set_selected_index(4);
+        r.ui.invoke_row_pointed(4);
+        r.ui.invoke_pin_requested(4);
+        assert_eq!(r.ui.get_selected_index(), 4);
+        assert_eq!(r.ctl.borrow().view().selected, 4);
+        // A row that is not there moves nothing.
+        r.ui.invoke_row_pointed(99);
+        assert_eq!(r.ctl.borrow().view().selected, 4);
+    });
+}

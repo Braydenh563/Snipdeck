@@ -4130,6 +4130,8 @@ ui_tests! {
         ui.on_recent_deleted(move |i| removed.borrow_mut().push(format!("rdel:{i}")));
         let used = log.clone();
         ui.on_recent_used(move |i| used.borrow_mut().push(format!("ruse:{i}")));
+        let clicked = log.clone();
+        ui.on_recent_clicked(move |i, kind| clicked.borrow_mut().push(format!("rclick:{i}:{kind}")));
         let plain = log.clone();
         ui.on_recent_plain(move |i| plain.borrow_mut().push(format!("rplain:{i}")));
         ui.set_target_name("Outlook".into());
@@ -4166,7 +4168,8 @@ ui_tests! {
         settle();
         // The digit is search text only with a query; here it must not use an item either.
         let seen = take(&log);
-        assert!(seen.contains(&"ruse:2".to_string()), "Enter pastes: {seen:?}");
+        assert!(seen.contains(&"rclick:2:2".to_string()), "Enter goes to the host's Enter setting: {seen:?}");
+        assert!(!seen.contains(&"ruse:2".to_string()), "{seen:?}");
         assert!(seen.contains(&"rcopy:2".to_string()), "Shift+Enter copies: {seen:?}");
         assert!(seen.contains(&"rplain:2".to_string()), "Alt+Enter pastes as plain text: {seen:?}");
         assert!(seen.contains(&"rdel:2".to_string()), "{seen:?}");
@@ -4176,6 +4179,122 @@ ui_tests! {
                 "an item shortcut fired in the Recent list: {line}"
             );
         }
+    }
+
+    // Blind test 3, M6: the host hears where the pointer put the cursor before it hears what to do there.
+    fn a_click_reports_the_cursor_row_before_the_action() {
+        let (ui, log) = start();
+        let pointed = log.clone();
+        ui.on_row_pointed(move |i| pointed.borrow_mut().push(format!("point:{i}")));
+        press_at(&ui, centre(&rows(&ui)[3]));
+        settle();
+        assert_eq!(take(&log), ["point:3", "use:3"]);
+        right_click_at(&ui, centre(&rows(&ui)[2]));
+        settle();
+        assert_eq!(take(&log)[0], "point:2");
+    }
+
+    // Blind test 4, L3: a right click moves the cursor to the row its menu is for, as the Main window does.
+    fn a_right_click_moves_the_cursor_to_the_row() {
+        let (ui, _log) = start();
+        assert_eq!(ui.get_selected_index(), 0);
+        right_click_at(&ui, centre(&rows(&ui)[2]));
+        settle();
+        assert_eq!(ui.get_selected_index(), 2);
+    }
+
+    // Blind test 3, M11: Right opens the group the highlight is on; Left folds the open group from its head or from
+    // a row inside it and puts the highlight back on the head. Neither key does anything on a plain row.
+    fn left_and_right_fold_and_open_a_menu_group() {
+        let (ui, log) = start();
+        let entry = |text: &str| snipdeck_ui::MenuEntry { text: text.into(), ..Default::default() };
+        let menu = |open: bool| {
+            vec![
+                entry("Plain"),
+                snipdeck_ui::MenuEntry { expandable: true, expanded: open, ..entry("More") },
+                snipdeck_ui::MenuEntry { hidden: !open, ..entry("Inner one") },
+                snipdeck_ui::MenuEntry { hidden: !open, ..entry("Inner two") },
+                snipdeck_ui::MenuEntry { separator: true, ..Default::default() },
+                entry("Last"),
+            ]
+        };
+        ui.set_app_menu_entries(ModelRc::new(VecModel::from(menu(false))));
+        ui.set_app_menu_open(true);
+        settle();
+        // The menu opens with the highlight on its first row (blind test 4, M1), so the plain row needs no Down.
+        press(ui.window(), &key(Key::RightArrow));
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), Vec::<String>::new(), "a plain row: Left and Right do nothing");
+        press(ui.window(), &key(Key::DownArrow));
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), Vec::<String>::new(), "a folded head: Left does nothing");
+        press(ui.window(), &key(Key::RightArrow));
+        assert_eq!(take(&log), ["app:1"], "Right opens the folded group");
+
+        // The host opens it; Right on the open head does nothing, Left folds it.
+        ui.set_app_menu_entries(ModelRc::new(VecModel::from(menu(true))));
+        settle();
+        press(ui.window(), &key(Key::RightArrow));
+        assert_eq!(take(&log), Vec::<String>::new(), "an open head: Right does nothing");
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), ["app:1"], "Left folds the open group from its head");
+
+        // From a row inside the group, Left asks for the head; Enter then acts on the head, so the highlight is there.
+        press(ui.window(), &key(Key::DownArrow));
+        press(ui.window(), &key(Key::DownArrow));
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), ["app:1"], "Left inside the group folds it");
+        press(ui.window(), &key(Key::Return));
+        assert_eq!(take(&log), ["app:1"], "the highlight went back to the head");
+
+        // Below the line the walk up stops: "Last" is in no group.
+        press(ui.window(), &key(Key::End));
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), Vec::<String>::new(), "a row after the line is in no group");
+    }
+
+    // audit-4 recent 10: a click on a Recent row goes to the host with its kind, so the click settings apply.
+    fn a_click_on_a_recent_row_is_routed_like_an_item_row() {
+        let (ui, log) = start();
+        let (clicked, used) = (log.clone(), log.clone());
+        ui.on_recent_clicked(move |i, kind| clicked.borrow_mut().push(format!("rclick:{i}:{kind}")));
+        ui.on_recent_used(move |i| used.borrow_mut().push(format!("ruse:{i}")));
+        ui.set_recent_available(true);
+        ui.set_recent_rows(ModelRc::new(VecModel::from(vec![
+            RecentRow { id: 7, preview: "one".into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() },
+            RecentRow { id: 8, preview: "two".into(), app: "".into(), age_minutes: 2, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() },
+        ])));
+        press_at(&ui, centre(&find(&ui, "Recent", AccessibleRole::Tab)));
+        settle();
+        take(&log);
+        let row = |ui: &PanelWindow| {
+            by_role(ui, AccessibleRole::ListItem)
+                .into_iter()
+                .find(|e| e.accessible_label().is_some_and(|l| l.starts_with("two")))
+                .expect("the second entry")
+        };
+        let at = centre(&row(&ui));
+        press_at(&ui, at);
+        settle();
+        assert_eq!(take(&log), ["rclick:8:0"]);
+        assert_eq!(ui.get_recent_selected(), 1, "the click moved the cursor");
+
+        // "Double click uses": the second press reports a double click and "Save to" stays shut.
+        ui.set_click_mode(1);
+        // Past the double-click time: the click above is not the first half of this double click.
+        mock_elapsed_time(Duration::from_secs(2));
+        settle();
+        let at = centre(&row(&ui));
+        move_to(&ui, at);
+        for _ in 0..2 {
+            ui.window().dispatch_event(WindowEvent::PointerPressed { position: at, button: PointerEventButton::Left });
+            ui.window().dispatch_event(WindowEvent::PointerReleased { position: at, button: PointerEventButton::Left });
+        }
+        settle();
+        // As on an item row: the first press is a click, the second a double click, and the second release is a
+        // click again. The host decides what each does (`click_action`: a click does nothing in "Double click uses").
+        assert_eq!(take(&log), ["rclick:8:0", "rclick:8:1", "rclick:8:0"]);
+        assert_eq!(ElementHandle::find_by_accessible_label(&ui, "Save to…").count(), 0);
     }
 
     fn ctrl_home_ctrl_end_and_alt_digits_work_on_the_panel_list_and_on_recent() {

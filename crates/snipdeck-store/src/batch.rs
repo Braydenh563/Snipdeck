@@ -617,6 +617,10 @@ macro_rules! repo_impls {
                 trash::trashed(self.reader().conn)
             }
 
+            fn trashed_formats(&self, item: ItemId) -> Result<Formats> {
+                trash::trashed_formats(self.reader().conn, item)
+            }
+
             fn purge(&mut self, cutoff: Timestamp) -> Result<usize> {
                 self.writer(|cx| trash::purge(cx, cutoff))
             }
