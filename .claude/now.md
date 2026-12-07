@@ -2,6 +2,8 @@
 Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
+
+- 2026-12-07: Fable does fresh whole-app polish only, never carry-list leftovers. Sonnet workers finish those. Reason: the owner said "fable should be polishing not doing previous left work".
 - Decision (2026-12-05, owner verbatim): "dont do anything unecessary, no point in doing excessive ci tests and loading the machine if youre going to do it anyway later". Overrides the full local gate before each push: run fmt, regenerate CODEMAP/.pot and the targeted tests, then let CI run the rest. Refined (owner verbatim): "only do prepush checks if the github ci is overloaded and slow" -> default push with only CODEMAP/.pot regenerated; local cargo checks only when the hub reports CI backed up.
 - Decision (2026-12-05, owner verbatim): "accept dropdown clipping and H5, keep going". Dropdowns clipped at the window edge and blind-3 H5 reader focus stay as known Slint 1.18.1 limits; list them under Known limits in the release docs. Then (same night): "or find a way around it" -> one Opus design spike looks for workarounds (separate top-level popup window for dropdowns; H5 focus); if none is sound, the accepted limit stands.
 - Decision (2026-12-05, owner verbatim): "yes set CARGO_BUILD_JOBS=2 for the lint job".
@@ -298,7 +300,7 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 - 2026-11-25 owner (verbatim): "there's a little gap under the side arros on the lists line in the panel". Panel tab strip: the scroll arrow buttons (< >) stop short of the strip's bottom divider, leaving a gap where the divider/underline shows through; and the selected-tab underline runs under the arrow. Fix: arrows span the full strip height with the strip background, divider drawn across under them; golden with overflow arrows shown.
 - 2026-11-25 owner (verbatim): "Im wondering, is it possible for you to generate a promo video of the app like later for the release and that I can upload to the store?? before I release I want to update the screenshots and the hero shot for sure but I thought a promo video would be pretty neat. idk if you need a plugin for it?? people ahve said liek higsfield but idk it costs money right?? can you do it by yourself?? are there any other ways??". Plan (release prep, after the fixes): no paid tool. Storyboard + captions by Claude; footage of the real app recorded on the owner's PC by a scripted run (PowerShell drives the app, ffmpeg gdigrab records each scene); Claude cuts it with ffmpeg (title and end cards, captions, zoom on actions, optional royalty-free music) to the Store's trailer spec (check current Partner Center limits first). Same script re-shoots Store screenshots and the hero image so they match the final build. No AI-generated footage: it would invent UI the app does not have.
 
-## Carry to Fable polish (from batch-4 worker, 2026-12-06 13:00)
+## Carry list (Sonnet, not Fable) (from batch-4 worker, 2026-12-06 13:00)
 - blind-3 M11, M14, M6; recent 4/5/10; bindings 7; main-19; blind-3 lows #9, #11, #12, #17.
 - blind-4 lows not done in #138: L1 header floor (design), L2 spec 2.4, L3 by design (confirm), L5 glossary keycaps English, L14 not reproduced, L16 at 225% (running app).
 - Owner/Windows: M25 on running Main with big library, M19/M20 Settings perf, perf 3, data 8.
