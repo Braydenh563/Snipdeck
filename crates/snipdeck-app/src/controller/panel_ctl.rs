@@ -221,6 +221,16 @@ where
         }
     }
 
+    /// The Main window was raised without getting the focus (Windows refused it the foreground):
+    /// a shown Panel that is not topmost goes back over it, as when Main takes the focus.
+    pub fn main_raised(&self) -> Vec<Effect> {
+        if self.visible && !self.topmost() {
+            vec![Effect::RaisePanel]
+        } else {
+            Vec::new()
+        }
+    }
+
     // ---- Gestures ----------------------------------------------------------------------------
 
     /// The suggestions for the word at `caret` in the Panel's search `query`.

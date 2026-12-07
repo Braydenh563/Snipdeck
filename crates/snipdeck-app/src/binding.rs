@@ -231,6 +231,7 @@ pub struct Binding {
     target_changed: Rc<dyn Fn()>,
     hotkey_problems: Rc<ProblemsFn>,
     own_focus: Rc<dyn Fn(OwnFocus)>,
+    main_raised: Rc<dyn Fn()>,
     tray: Rc<dyn Fn(TrayEvent)>,
     system_look: Rc<dyn Fn(SystemLook)>,
     session_locked: Rc<dyn Fn()>,
@@ -278,6 +279,12 @@ impl Binding {
     /// all: the Panel is restacked (see `Controller::set_own_focus`).
     pub fn own_focus(&self, focus: OwnFocus) {
         (self.own_focus)(focus);
+    }
+
+    /// Main was raised without the focus: a shown Panel goes back over it
+    /// (see `Controller::main_raised`).
+    pub fn main_raised(&self) {
+        (self.main_raised)();
     }
 
     /// Draws every bound window again from the controller. For a change made on the
@@ -1657,6 +1664,13 @@ where
                 Rc::new(move |focus: OwnFocus| {
                     crate::trace!("own window focus {focus:?}");
                     core.act_effects(|ctl| ctl.set_own_focus(focus));
+                })
+            },
+            main_raised: {
+                let core = Rc::clone(&core);
+                Rc::new(move || {
+                    crate::trace!("main raised without the focus");
+                    core.act_effects(|ctl| ctl.main_raised());
                 })
             },
             tray: {

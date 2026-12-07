@@ -491,6 +491,30 @@ thread_local! {
         const { std::cell::RefCell::new(None) };
 }
 
+thread_local! {
+    static ON_MAIN_RAISED: std::cell::RefCell<Option<std::rc::Rc<dyn Fn()>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Who hears when the Main window was raised without getting the focus (Windows refused it the
+/// foreground): the controller, which puts a shown Panel back over it.
+pub fn on_main_raised(report: impl Fn() + 'static) {
+    ON_MAIN_RAISED.with(|f| *f.borrow_mut() = Some(std::rc::Rc::new(report)));
+}
+
+#[cfg(windows)]
+fn report_main_raised() {
+    if let Some(report) = ON_MAIN_RAISED.with(|f| f.borrow().clone()) {
+        report();
+    }
+}
+
+/// Whether the window type `C` is the Main window (named by its type, as `create_window` does).
+#[cfg(any(windows, test))]
+fn is_main<C>() -> bool {
+    std::any::type_name::<C>().rsplit("::").next() == Some(MAIN_WINDOW)
+}
+
 /// Who hears when the focus moves to the Main window, to another regular Snipdeck window, or
 /// leaves them all: the controller, which then restacks the Panel.
 pub fn on_own_focus(report: impl Fn(OwnFocus) + 'static) {
@@ -708,6 +732,11 @@ fn drive_activation<C: slint::ComponentHandle + 'static>(
     let outcome = wait.step(handle_of(window.window()), |hwnd| {
         let accepted = snipdeck_platform::windows::window_style::bring_to_foreground(hwnd);
         crate::trace!("foreground for window {hwnd:#x}: {accepted}");
+        if !accepted && is_main::<C>() {
+            // Windows refused the foreground and only raised Main: no focus event comes, so
+            // the Panel is put back over Main here.
+            report_main_raised();
+        }
         accepted
     });
     if let Activation::Again(after) = outcome {
@@ -812,6 +841,8 @@ mod tests {
         // `create_window` names a window by its type: a renamed Main would read as "Other".
         let name = std::any::type_name::<snipdeck_ui::MainWindow>();
         assert_eq!(name.rsplit("::").next(), Some(MAIN_WINDOW));
+        assert!(is_main::<snipdeck_ui::MainWindow>());
+        assert!(!is_main::<snipdeck_ui::SettingsPage>());
     }
 
     #[test]

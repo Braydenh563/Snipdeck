@@ -214,6 +214,17 @@ fn main_taking_the_focus_raises_a_shown_unpinned_panel_above_it() {
 }
 
 #[test]
+fn main_raised_without_the_focus_puts_a_shown_unpinned_panel_over_it() {
+    let mut w = unpinned_world(Settings::default());
+    assert_eq!(w.ctl.main_raised(), [Effect::RaisePanel]);
+    w.ctl.set_on_top(true);
+    assert_eq!(w.ctl.main_raised(), [], "pinned: topmost already");
+    w.ctl.set_on_top(false);
+    w.ctl.hide();
+    assert_eq!(w.ctl.main_raised(), [], "hidden: stays hidden");
+}
+
+#[test]
 fn main_taking_the_focus_raises_no_hidden_panel() {
     let mut w = unpinned_world(Settings::default());
     w.ctl.hide();

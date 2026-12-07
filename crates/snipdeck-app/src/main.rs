@@ -651,6 +651,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     snipdeck_app::native_window::on_own_focus(|focus| {
         with_binding(|b| b.own_focus(focus));
     });
+    snipdeck_app::native_window::on_main_raised(|| with_binding(|b| b.main_raised()));
     // The item editor opens from the Panel, the Main window and the Picker; one binding draws it.
     let item_editor = Rc::new(Controller::bind_item_editor(&controller));
     // What a clean end saves, run after the event loop and when Windows ends the session.
