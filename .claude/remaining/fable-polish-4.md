@@ -21,14 +21,21 @@ Copy-only PR, committed and pushed but NOT yet built, tested, reviewed or opened
 - Ran here: fmt, `i18n.py check --strict`, `scripts/checks.sh`, code map (fresh), `snipdeck-platform` startup_task tests
   + clippy; the Slint compile (build.rs) accepted the new plurals. Sonnet review: approve, nits only.
 
+- Session 2, after CI: the stepper's value Text is `accessible-role: none`, so the a11y lookup failed in shard 3.
+  The unit is now `out property recent-days-unit` on `SettingsPage`, bound to the stepper; the test asserts
+  "day" / "days" (87e40c4). PR #151 is open into `claude/compassionate-pascal-pod8ux`; the hub owns it from here.
+
 ## Next
-1. The snipdeck-ui lib rustc is OOM-killed here at 1 job (13.8 GB, also with incremental off and debug 0) and
-   `swapon` is refused by the permission classifier, so NO UI or app test ran locally. CI stands in (hub agreed).
-2. If CI fails or goldens drift: fix from the CI logs/artifacts; bless only intended copy changes
-   (’ glyphs in toasts/dialogs, “ ” in search help, UPPERCASE in the Text tools menu). The new test's stepper
-   line assumes the value Text is in the accessibility tree as `AccessibleRole::Text` "1 day"; if CI says it is
-   not found, assert another way, do not drop it.
-3. Not a bug (checked): doctor "… {} days ago" shows only past 3 days (`STALE_BACKUP_DAYS`).
+1. Read CI on 87e40c4 (or the head after this note). Run on a5c8465: shard 1 green, shard 3 1699/1700 (only the
+   stepper lookup, goldens passed with no drift), Windows check, scripts, gitleaks green, fmt/clippy/doc green.
+   Shard 2 has not finished on any head yet (the push cancelled it).
+2. If a test or golden fails: fix from the CI log; bless only intended copy changes. Update the PR body's
+   "Checks" / "Not verified" once CI is green (they still say tests were not run).
+
+## Blocked
+- Local UI/app tests: the snipdeck-ui lib rustc is OOM-killed here at 1 job (13.8 GB, also with incremental off and
+  debug 0); `swapon` is refused by the permission classifier. CI stands in.
+- `cargo deny` is red repo-wide (RUSTSEC-2026-0649/0650, serde_json); another worker's PR bumps it. Not #151's.
 
 ## Still open (see fable-sweep.md "Findings not fixed")
 Raw Windows error code in "Windows refused {} (Windows error {})" (kept: useful for support); Sensitive/sensitive
