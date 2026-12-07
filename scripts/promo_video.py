@@ -170,15 +170,29 @@ def paste(canvas: Image.Image, layer: Image.Image, xy: tuple[float, float], a: f
 
 
 def wrap(text: str, f: ImageFont.FreeTypeFont, max_w: float) -> list[str]:
-    lines, cur = [], ""
-    for word in text.split():
-        trial = f"{cur} {word}".strip()
-        if cur and f.getlength(trial) > max_w:
-            lines.append(cur)
-            cur = word
-        else:
-            cur = trial
-    return lines + [cur]
+    """Greedy wrap, then narrow the measure while the line count holds: no one-word last line."""
+    def greedy(width: float) -> list[str]:
+        lines, cur = [], ""
+        for word in text.split():
+            trial = f"{cur} {word}".strip()
+            if cur and f.getlength(trial) > width:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = trial
+        return lines + [cur]
+
+    lines = greedy(max_w)
+    if len(lines) > 1:
+        lo, hi = max_w * 0.5, max_w
+        for _ in range(12):  # the narrowest measure that still gives the same number of lines
+            mid = (lo + hi) / 2
+            if len(greedy(mid)) == len(lines):
+                hi = mid
+            else:
+                lo = mid
+        lines = greedy(hi)
+    return lines
 
 
 def pill(text: str, f: ImageFont.FreeTypeFont, fill: tuple, ink: tuple, px: int, py: int, outline: tuple | None = None) -> Image.Image:
@@ -199,12 +213,12 @@ def is_portrait(size: tuple[int, int]) -> bool:
 
 # ---- stage: one real render on its themed backdrop, drawn at SS x with room for the camera ---------------------
 class Stage:
-    def __init__(self, im: Image.Image, theme: str, fmt: Fmt):
+    def __init__(self, im: Image.Image, theme: str, fmt: Fmt, top_min: int = 36):
         self.fmt, self.theme = fmt, theme
         w, h = fmt.w, fmt.h
         self.side = is_portrait(im.size) and fmt.name == "wide"  # tall window on a wide frame: right of the captions
         self.usable = 1.0 if self.side else fmt.usable
-        top = max(fmt.top, 36)  # never flush with the frame's top edge
+        top = max(fmt.top, top_min)  # never flush with the frame's top edge; more room under a pill label
         area_w, area_h = (w * 0.5, h - 80) if self.side else (w - 2 * fmt.pad, h - top - fmt.band)
         k = min(area_w / im.width, area_h / im.height, 1.3)
         ww, wh = round(im.width * k), round(im.height * k)
@@ -468,6 +482,7 @@ class ShotClip(Clip):
     start_focus: tuple | None = None  # where the camera starts; None = the wide view
     overlays: tuple = ()
     hold: bool = False  # keep the previous framing (start on `focus`)
+    drift: float = 0.03  # the slow push over the clip (0 keeps a tight crop where it is)
     keys: tuple = ()  # clip-local seconds with a keyboard tick (typed text)
     shots: Path = Path()
     fmt: Fmt = WIDE
@@ -491,7 +506,7 @@ class ShotClip(Clip):
             im = Image.open(self._path(name, theme)).convert("RGB")
             if len(self.frames) > 1:
                 im = self._uniform(im)
-            self._stages[i] = Stage(im, theme, self.fmt)
+            self._stages[i] = Stage(im, theme, self.fmt, 104 if any(isinstance(o, Badge) for o in self.overlays) else 36)
         return self._stages[i]
 
     def _uniform(self, im: Image.Image) -> Image.Image:
@@ -522,7 +537,7 @@ class ShotClip(Clip):
         start = goal if self.hold else st.focus_cam(self.start_focus)
         u = ease_io((t - 0.12) / max(0.1, min(1.6, self.secs * 0.55)))
         cam = (lerp(start[0], goal[0], u), lerp(start[1], goal[1], u),
-               math.exp(lerp(math.log(start[2]), math.log(goal[2]), u)) * (1 - 0.03 * ease_io(t / self.secs)))  # slow push
+               math.exp(lerp(math.log(start[2]), math.log(goal[2]), u)) * (1 - self.drift * ease_io(t / self.secs)))  # slow push
         im, vp = st.view(cam)
         return draw_overlays(im, st, vp, self.overlays, t)
 
@@ -552,7 +567,7 @@ class SplitClip(Clip):
                 f = self.shots / f"{name}.png"
             if not f.exists():
                 sys.exit(f"missing render {f.name}")
-            self._stages.append(Stage(Image.open(f).convert("RGB"), theme, self.fmt))
+            self._stages.append(Stage(Image.open(f).convert("RGB"), theme, self.fmt, 104 if any(self.labels) else 36))
 
     def frame(self, t: float) -> Image.Image:
         self._load()
@@ -868,7 +883,7 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     add(WS, S(one("panel-recent-rows"), 4.6, (0.0, 0.0, 1.0, 0.62), trans="push",
               caption=Caption("CAPTURE", "Copy it once. Snipdeck keeps it."),
               overlays=(Ring((0.02, 0.15, 0.98, 0.56), 1.3, 4.3, "Recent: what you just copied", "right"),)))
-    add(WS, S(one("item-editor-text"), 3.6, (0.0, 0.0, 1.0, 0.8), caption=Caption("CAPTURE", "Or write one yourself, in seconds.")))
+    add(WS, S(one("item-editor-text"), 3.6, FULL, caption=Caption("CAPTURE", "Or write one yourself, in seconds.")))
     # --- 02 find and paste ---
     add(WS, card("02  FIND AND PASTE", "A few letters.", "Then it is in."))
     add(ALL, S(seq("promo-search-main", 4), 5.4, (0.24, 0.0, 0.725, 0.5) if fmt.name == "tall" else (0.0, 0.0, 1.0, 0.8), trans="push", gif=True, times=(1.3, 0.5, 0.5, 3.1), keys=(1.3, 1.8, 2.3),
@@ -879,12 +894,12 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     # --- 03 organise ---
     add(WS, card("03  ORGANISE", "Lists, boards and tags.", "Everything has its place."))
     add(WS, S(one("main-group"), 4.4, (0.0, 0.0, 0.715, 0.8), trans="wipe", caption=Caption("LISTS", "Lists keep every kind of snippet in order.")))
-    add(WS, S(one("main-nested-groups"), 3.6, (0.0, 0.0, 0.715, 0.8), trans="push", caption=Caption("LISTS", "Nest them as deep as you like.")))
+    add(WS, S(one("main-nested-groups"), 3.6, (0.0, 0.0, 0.715, 0.45), trans="push", caption=Caption("LISTS", "Nest them as deep as you like.")))
     add("wide", S(one("tag-manager"), 3.8, (0.0, 0.0, 0.5, 0.9), trans="push",
                   caption=Caption("TAGS", "Tags cut across lists, in a tree of their own.")))
     # --- 04 templates ---
     add(WS, card("04  TEMPLATES", "Fill in the blanks.", "Then it pastes the finished text."))
-    add(WS, S(one("item-editor-template"), 4.4, (0.0, 0.1, 1.0, 0.85), trans="push", caption=Caption("TEMPLATES", "Mark a blank with braces. That is all.")))
+    add(WS, S(one("item-editor-template"), 4.4, (0.0, 0.08, 1.0, 0.8), hold=True, trans="push", caption=Caption("TEMPLATES", "Mark a blank with braces. That is all.")))
     add(ALL, S(seq("promo-fill", 5), 7.0, FULL, trans="zoom", gif=True, times=(1.0, 1.1, 1.1, 1.3, 2.5), keys=(0.7, 0.85, 1.0, 1.65, 1.8, 1.95, 2.1, 2.7, 2.85, 3.0, 3.2, 4.0, 4.12, 4.24, 4.36, 4.5),
                caption=Caption("TEMPLATES", "Templates ask for the blanks, then fill them in."),
                overlays=(Cursor(((4.7, 0.5, 0.7), (6.0, 0.87, 0.962)), clicks=(6.15,)),)))
@@ -894,7 +909,7 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     add(WS, S(one("symbols-kaomoji-320"), 3.2, (0.0, 0.0, 1.0, 0.75), trans="push", caption=Caption("SYMBOLS", "Kaomoji for every mood.")))
     # --- 06 private ---
     add(WS, card("06  PRIVATE", "Passwords stay hidden.", "Locked behind your own password."))
-    add(WS, S(one("item-editor-sensitive-locked"), 3.8, (0.0, 0.0, 1.0, 0.9), trans="push", caption=Caption("PRIVACY", "Sensitive items are masked and locked.")))
+    add(WS, S(one("item-editor-sensitive-locked"), 3.8, (0.0, 0.0, 1.0, 0.78), hold=True, trans="push", caption=Caption("PRIVACY", "Sensitive items are masked and locked.")))
     add(ALL, S(seq("promo-unlock", 3), 5.0, FULL, trans="zoom", gif=True, times=(1.4, 1.6, 2.0), keys=(0.5, 0.65, 0.8, 0.95, 1.1, 1.25, 1.4, 1.6, 1.8, 2.0, 2.2, 2.4, 2.6, 2.8, 3.0),
                caption=Caption("PRIVACY", "Unlock with a password, or Windows Hello."),
                overlays=(Cursor(((3.1, 0.5, 0.45), (4.0, 0.88, 0.72)), clicks=(4.15,)),)))
@@ -906,10 +921,10 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     add(WS, S(one("main-nested-groups-high-contrast"), 3.0, FULL, trans="wipe", caption=Caption("LOOKS", "High contrast for every window.")))
     langs = (("de", "Deutsch"), ("fr", "Français"), ("es", "Español"), ("pt-BR", "Português"), ("ja", "日本語"), ("zh-Hans", "简体中文"))
     for i, (tag, label) in enumerate(langs):
-        add(ALL if i == 0 else WS, S(((f"promo-lang-{tag}-00", "light"),), 1.9 if i == 0 else 1.5, (look[:2] + (0.52,) + look[3:] if look != FULL else FULL) if i == 0 else FULL, gif=i < 3,
+        add(ALL if i == 0 else WS, S(((f"promo-lang-{tag}-00", "light"),), (3.0 if fmt.name == "tall" else 1.9) if i == 0 else 1.5, (look[:2] + (0.50,) + look[3:] if look != FULL else FULL) if i == 0 else FULL, gif=i < 3, drift=0.0 if fmt.name == "tall" else 0.03,
                                      trans="push" if i == 0 else "dissolve", over=0.5 if i == 0 else 0.2, hold=i > 0,
                                      caption=Caption("LANGUAGES", "Six languages. Switch any time.") if i == 0 else None,
-                                     overlays=(Badge(label, 0.2, 1.7 if i == 0 else 1.4),)))
+                                     overlays=(Badge(label, 0.2, (2.8 if fmt.name == "tall" else 1.7) if i == 0 else 1.4),)))
     # --- the close ---
     add(WS, MontageClip(secs=6.4, fmt=fmt, shots=shots, over=0.6, cols=3 if fmt.name == "wide" else 2, tiles=(
         ("main", "light", (0, 0, 1, 1), "Your library"), ("panel", "light", (0, 0, 1, 0.7), "The Panel"),
@@ -942,9 +957,13 @@ def place(clips: list[Clip], fmt: Fmt) -> tuple[list[Placed], list[LowerThird], 
     thirds = []
     for i, p in enumerate(placed):
         if p.clip.caption:
-            nxt = placed[i + 1].start if i + 1 < len(placed) else p.end
+            j = i + 1  # a caption stays up over the held follow-on shots of its run (the language swaps)
+            while j < len(placed) and isinstance(placed[j].clip, ShotClip) and placed[j].clip.hold and not placed[j].clip.caption:
+                j += 1
+            nxt = placed[j].start if j < len(placed) else p.end
             narrow = fmt.name == "wide" and isinstance(p.clip, ShotClip) and is_portrait(p.clip.first_size())
-            thirds.append(LowerThird(p.clip.caption, fmt, p.start + p.clip.over + 0.15, nxt - 0.45, narrow))
+            t_in = p.start + p.clip.over + 0.15
+            thirds.append(LowerThird(p.clip.caption, fmt, t_in, max(nxt - 0.45, t_in + LowerThird.IN + 0.8), narrow))
     return placed, thirds, placed[-1].end
 
 
