@@ -481,7 +481,7 @@ mod tests {
             "1 folder inside subfolders was not read"
         );
         let cut = |count| {
-            Warning::TitleCut {
+            Note::TitleCut {
                 count,
                 title_chars: 10,
                 source_chars: 20,
