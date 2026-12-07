@@ -174,6 +174,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - Settings, Privacy: a switch "Keep copies from unidentified programs" for Recent, off by default.
 
 ### Fixed
+- The Panel no longer disappears behind the Main window while Main says it is shown: a pinned Panel stays on top of Main, and an unpinned one comes back over Main whenever Main is brought forward. Settings, editors and Help can still cover it (unverified on Windows).
 - **Undo and Trash (audit 4).** A section's **Reset** in Settings has an Undo toast and a stale reset no longer
   undoes newer changes. Undo works from any window. Undoing the creation of a Sensitive item goes to the Trash, undoing an import removes only
   what that import added, and a redone import stays an import. The Trash toast counts items, and Restore finds a list

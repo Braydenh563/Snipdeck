@@ -10,6 +10,7 @@
 use slint::winit_030::{WinitWindowAccessor, winit};
 use snipdeck_ui::PanelWindow;
 
+use crate::controller::OwnFocus;
 use crate::frame::{self, Monitor, Rect};
 
 /// The Win32 window handle of a winit window; none off Windows or without a handle.
@@ -77,9 +78,10 @@ pub fn raise_window(window: &slint::Window) {
     }
 }
 
-/// After the Panel stepped down from topmost (a regular Snipdeck window took the focus), puts it
-/// back just behind that window. winit's step-down raises the Panel above every non-topmost
-/// window, so without this it would land on top of Main a moment after Main was activated. Runs
+/// After the Panel stepped down from topmost (a Snipdeck window other than Main took the focus,
+/// or the pin went off while another app is in front), puts it back just behind the active
+/// window. winit's step-down raises the Panel above every non-topmost window, so without this it
+/// would land on top of an editor or Settings a moment after it was activated. Runs
 /// a little later, once winit has applied the step-down; does nothing if the Panel is topmost
 /// again by then. Windows only, and not verified on Windows yet.
 #[cfg(windows)]
@@ -426,13 +428,16 @@ pub fn place_over_owner(window: &slint::Window) {
 
 // ---- Which Snipdeck window has the focus -----------------------------------------------------------
 
-/// The regular windows that have the focus. Focus passes from one window to the next as a loss
-/// then a gain (or the other way), so the change is reported only once it has settled
-/// ([`ActiveWindows::take_change`]).
+/// The name the Main window's focus is tracked under (its type name, see `create_window`).
+pub const MAIN_WINDOW: &str = "MainWindow";
+
+/// The regular windows that have the focus, each with whether it is the Main window. Focus
+/// passes from one window to the next as a loss then a gain (or the other way), so the change
+/// is reported only once it has settled ([`ActiveWindows::take_change`]).
 #[derive(Debug)]
 pub struct ActiveWindows<Id> {
-    focused: Vec<Id>,
-    reported: bool,
+    focused: Vec<(Id, bool)>,
+    reported: OwnFocus,
 }
 
 impl<Id: PartialEq> ActiveWindows<Id> {
@@ -441,22 +446,26 @@ impl<Id: PartialEq> ActiveWindows<Id> {
     pub const fn new() -> Self {
         Self {
             focused: Vec::new(),
-            reported: false,
+            reported: OwnFocus::Elsewhere,
         }
     }
 
-    /// `id` gained (`true`) or lost the focus.
-    pub fn set(&mut self, id: Id, focused: bool) {
-        self.focused.retain(|f| *f != id);
+    /// `id` (the Main window when `main`) gained (`focused`) or lost the focus.
+    pub fn set(&mut self, id: Id, main: bool, focused: bool) {
+        self.focused.retain(|(f, _)| *f != id);
         if focused {
-            self.focused.push(id);
+            self.focused.push((id, main));
         }
     }
 
-    /// The new answer to "does a Snipdeck window have the focus", when it differs from the one
-    /// last handed out.
-    pub fn take_change(&mut self) -> Option<bool> {
-        let now = !self.focused.is_empty();
+    /// The new answer to "which Snipdeck window has the focus", when it differs from the one
+    /// last handed out. The latest gain wins (only one window has the focus once it settled).
+    pub fn take_change(&mut self) -> Option<OwnFocus> {
+        let now = match self.focused.last() {
+            None => OwnFocus::Elsewhere,
+            Some((_, true)) => OwnFocus::Main,
+            Some((_, false)) => OwnFocus::Other,
+        };
         (now != self.reported).then(|| {
             self.reported = now;
             now
@@ -473,7 +482,7 @@ impl<Id: PartialEq> Default for ActiveWindows<Id> {
 /// How long a focus change waits for the next window's gain before it is reported.
 const FOCUS_SETTLE: std::time::Duration = std::time::Duration::from_millis(60);
 
-type ActiveFn = dyn Fn(bool);
+type ActiveFn = dyn Fn(OwnFocus);
 
 thread_local! {
     static FOCUSED: std::cell::RefCell<ActiveWindows<winit::window::WindowId>> =
@@ -482,9 +491,33 @@ thread_local! {
         const { std::cell::RefCell::new(None) };
 }
 
-/// Who hears when a regular Snipdeck window gains the focus (`true`) or the focus leaves them
-/// all (`false`): the controller, which then drops the Panel from topmost or restores it.
-pub fn on_own_window_active(report: impl Fn(bool) + 'static) {
+thread_local! {
+    static ON_MAIN_RAISED: std::cell::RefCell<Option<std::rc::Rc<dyn Fn()>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Who hears when the Main window was raised without getting the focus (Windows refused it the
+/// foreground): the controller, which puts a shown Panel back over it.
+pub fn on_main_raised(report: impl Fn() + 'static) {
+    ON_MAIN_RAISED.with(|f| *f.borrow_mut() = Some(std::rc::Rc::new(report)));
+}
+
+#[cfg(windows)]
+fn report_main_raised() {
+    if let Some(report) = ON_MAIN_RAISED.with(|f| f.borrow().clone()) {
+        report();
+    }
+}
+
+/// Whether the window type `C` is the Main window (named by its type, as `create_window` does).
+#[cfg(any(windows, test))]
+fn is_main<C>() -> bool {
+    std::any::type_name::<C>().rsplit("::").next() == Some(MAIN_WINDOW)
+}
+
+/// Who hears when the focus moves to the Main window, to another regular Snipdeck window, or
+/// leaves them all: the controller, which then restacks the Panel.
+pub fn on_own_focus(report: impl Fn(OwnFocus) + 'static) {
     ON_ACTIVE.with(|f| *f.borrow_mut() = Some(std::rc::Rc::new(report)));
 }
 
@@ -510,7 +543,7 @@ pub fn note_window_event(name: &str, window: &slint::Window, event: &winit::even
     let Some(id) = window.with_winit_window(slint::winit_030::winit::window::Window::id) else {
         return;
     };
-    FOCUSED.with(|set| set.borrow_mut().set(id, *focused));
+    FOCUSED.with(|set| set.borrow_mut().set(id, name == MAIN_WINDOW, *focused));
     report_focus_later();
 }
 
@@ -520,7 +553,7 @@ pub fn forget_focus(window: &slint::Window) {
     let Some(id) = window.with_winit_window(slint::winit_030::winit::window::Window::id) else {
         return;
     };
-    FOCUSED.with(|set| set.borrow_mut().set(id, false));
+    FOCUSED.with(|set| set.borrow_mut().set(id, false, false));
     report_focus_later();
 }
 
@@ -699,6 +732,11 @@ fn drive_activation<C: slint::ComponentHandle + 'static>(
     let outcome = wait.step(handle_of(window.window()), |hwnd| {
         let accepted = snipdeck_platform::windows::window_style::bring_to_foreground(hwnd);
         crate::trace!("foreground for window {hwnd:#x}: {accepted}");
+        if !accepted && is_main::<C>() {
+            // Windows refused the foreground and only raised Main: no focus event comes, so
+            // the Panel is put back over Main here.
+            report_main_raised();
+        }
         accepted
     });
     if let Activation::Again(after) = outcome {
@@ -778,24 +816,47 @@ mod tests {
     fn a_window_gaining_the_focus_is_reported_once() {
         let mut tracker = ActiveWindows::new();
         assert_eq!(tracker.take_change(), None);
-        tracker.set(1, true);
-        assert_eq!(tracker.take_change(), Some(true));
+        tracker.set(1, false, true);
+        assert_eq!(tracker.take_change(), Some(OwnFocus::Other));
         assert_eq!(tracker.take_change(), None);
-        tracker.set(1, false);
-        assert_eq!(tracker.take_change(), Some(false));
+        tracker.set(1, false, false);
+        assert_eq!(tracker.take_change(), Some(OwnFocus::Elsewhere));
     }
 
     #[test]
     fn focus_passing_between_two_windows_is_no_change() {
         let mut tracker = ActiveWindows::new();
-        tracker.set(1, true);
-        assert_eq!(tracker.take_change(), Some(true));
+        tracker.set(1, false, true);
+        assert_eq!(tracker.take_change(), Some(OwnFocus::Other));
         // Lost, then gained, before anyone asked: the loss never shows.
-        tracker.set(1, false);
-        tracker.set(2, true);
+        tracker.set(1, false, false);
+        tracker.set(2, false, true);
         assert_eq!(tracker.take_change(), None);
-        tracker.set(2, false);
-        assert_eq!(tracker.take_change(), Some(false));
+        tracker.set(2, false, false);
+        assert_eq!(tracker.take_change(), Some(OwnFocus::Elsewhere));
+    }
+
+    #[test]
+    fn the_main_window_is_tracked_under_its_type_name() {
+        // `create_window` names a window by its type: a renamed Main would read as "Other".
+        let name = std::any::type_name::<snipdeck_ui::MainWindow>();
+        assert_eq!(name.rsplit("::").next(), Some(MAIN_WINDOW));
+        assert!(is_main::<snipdeck_ui::MainWindow>());
+        assert!(!is_main::<snipdeck_ui::SettingsPage>());
+    }
+
+    #[test]
+    fn focus_passing_between_main_and_an_editor_is_reported() {
+        let mut tracker = ActiveWindows::new();
+        tracker.set(1, true, true);
+        assert_eq!(tracker.take_change(), Some(OwnFocus::Main));
+        tracker.set(1, true, false);
+        tracker.set(2, false, true);
+        assert_eq!(tracker.take_change(), Some(OwnFocus::Other));
+        // The editor closes and the focus goes back to Main.
+        tracker.set(2, false, false);
+        tracker.set(1, true, true);
+        assert_eq!(tracker.take_change(), Some(OwnFocus::Main));
     }
 }
 

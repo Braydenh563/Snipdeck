@@ -154,23 +154,82 @@ fn an_unpinned_panel_hides_when_another_app_takes_the_foreground() {
 }
 
 #[test]
-fn a_pinned_panel_is_topmost_unless_a_snipdeck_window_is_active() {
+fn a_pinned_panel_is_topmost_unless_a_snipdeck_window_other_than_main_is_active() {
     let mut w = unpinned_world(Settings::default());
     assert!(!w.ctl.view().topmost, "unpinned: never topmost");
     w.ctl.set_on_top(true);
     assert!(w.ctl.view().topmost);
-    w.ctl.set_own_window_active(true);
-    assert!(!w.ctl.view().topmost, "Main can cover the Panel");
+    w.ctl.set_own_focus(OwnFocus::Other);
+    assert!(
+        !w.ctl.view().topmost,
+        "an editor or Settings can cover the Panel"
+    );
     assert!(w.ctl.view().on_top, "the pin button stays pressed");
-    w.ctl.set_own_window_active(false);
+    w.ctl.set_own_focus(OwnFocus::Elsewhere);
     assert!(
         w.ctl.view().topmost,
         "back on top once focus is in another app"
     );
     w.ctl.set_on_top(false);
-    w.ctl.set_own_window_active(true);
-    w.ctl.set_own_window_active(false);
+    w.ctl.set_own_focus(OwnFocus::Other);
+    w.ctl.set_own_focus(OwnFocus::Elsewhere);
     assert!(!w.ctl.view().topmost);
+}
+
+#[test]
+fn main_never_covers_a_shown_pinned_panel() {
+    // Owner 2026-12-07: the Panel vanished behind Main while Main's Panel button read "shown".
+    let mut w = unpinned_world(Settings::default());
+    w.ctl.set_on_top(true);
+    assert_eq!(w.ctl.set_own_focus(OwnFocus::Main), []);
+    assert!(
+        w.ctl.view().topmost,
+        "a pinned Panel stays topmost over Main"
+    );
+    assert_eq!(w.ctl.view().own_focus, OwnFocus::Main);
+    // Main opens an editor: that window may cover the Panel; back to Main, the Panel is on top.
+    w.ctl.set_own_focus(OwnFocus::Other);
+    assert!(!w.ctl.view().topmost);
+    assert_eq!(w.ctl.set_own_focus(OwnFocus::Main), []);
+    assert!(w.ctl.view().topmost);
+}
+
+#[test]
+fn main_taking_the_focus_raises_a_shown_unpinned_panel_above_it() {
+    let mut w = unpinned_world(Settings::default());
+    assert!(w.ctl.visible());
+    assert_eq!(w.ctl.set_own_focus(OwnFocus::Main), [Effect::RaisePanel]);
+    assert!(
+        !w.ctl.view().topmost,
+        "unpinned: above Main, not above every app"
+    );
+    // Main again (focus passed within it): nothing new to raise.
+    assert_eq!(w.ctl.set_own_focus(OwnFocus::Main), []);
+    // From an editor back to Main: the Panel comes over Main again.
+    w.ctl.set_own_focus(OwnFocus::Other);
+    assert_eq!(w.ctl.set_own_focus(OwnFocus::Main), [Effect::RaisePanel]);
+    // Another Snipdeck window or another app raises nothing.
+    assert_eq!(w.ctl.set_own_focus(OwnFocus::Other), []);
+    assert_eq!(w.ctl.set_own_focus(OwnFocus::Elsewhere), []);
+}
+
+#[test]
+fn main_raised_without_the_focus_puts_a_shown_unpinned_panel_over_it() {
+    let mut w = unpinned_world(Settings::default());
+    assert_eq!(w.ctl.main_raised(), [Effect::RaisePanel]);
+    w.ctl.set_on_top(true);
+    assert_eq!(w.ctl.main_raised(), [], "pinned: topmost already");
+    w.ctl.set_on_top(false);
+    w.ctl.hide();
+    assert_eq!(w.ctl.main_raised(), [], "hidden: stays hidden");
+}
+
+#[test]
+fn main_taking_the_focus_raises_no_hidden_panel() {
+    let mut w = unpinned_world(Settings::default());
+    w.ctl.hide();
+    assert_eq!(w.ctl.set_own_focus(OwnFocus::Main), []);
+    assert!(!w.ctl.visible(), "the Panel button's state stays honest");
 }
 
 fn reveal_first_row(w: &mut World) {
@@ -197,7 +256,7 @@ fn a_held_reveal_ends_when_a_snipdeck_window_takes_the_focus() {
     let mut w = unpinned_world(Settings::default());
     w.ctl.set_on_top(true);
     reveal_first_row(&mut w);
-    w.ctl.set_own_window_active(true);
+    w.ctl.set_own_focus(OwnFocus::Other);
     assert_eq!(w.ctl.view().revealed, None);
 }
 

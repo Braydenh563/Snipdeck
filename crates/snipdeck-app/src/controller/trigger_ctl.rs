@@ -17,7 +17,9 @@ use snipdeck_platform::{
     route::{CopyReason, Route, ScreenRect},
 };
 
-use super::{Controller, Library, Toast, ToastKind, ToastMessage, UseResult, use_ctl::Erasing};
+use super::{
+    Controller, Library, OwnFocus, Toast, ToastKind, ToastMessage, UseResult, use_ctl::Erasing,
+};
 use crate::{
     host::{ClipboardText, TypingControl},
     typing_worker::Typed,
@@ -289,7 +291,7 @@ where
         if !typed.same_window() {
             return Err(Some(SkipReason::FocusMoved));
         }
-        if self.own_window_active {
+        if self.own_focus != OwnFocus::Elsewhere {
             return Err(Some(SkipReason::SnipdeckWindow));
         }
         if self.picker.is_some() || self.fill.is_some() {
@@ -415,7 +417,7 @@ where
             || typed.in_password_box
             || !typed.same_window()
             || !typed.still_current()
-            || self.own_window_active
+            || self.own_focus != OwnFocus::Elsewhere
         {
             return false;
         }
