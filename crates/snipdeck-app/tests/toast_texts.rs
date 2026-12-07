@@ -267,7 +267,10 @@ fn samples() -> Vec<ToastMessage> {
         M::CrashedLastTime,
         M::BackupMade,
         M::BackupFailed(Cause::Other),
-        M::BackupRestored { items: 5 },
+        M::BackupRestored {
+            items: 5,
+            in_trash: 2,
+        },
         M::RestoreFailed(Cause::NotArchive),
         M::DatabaseRebuilt {
             restored: 5,
@@ -365,8 +368,14 @@ fn samples() -> Vec<ToastMessage> {
         M::DailyBackupFailed(Cause::InUse),
         M::TrashPurgeFailed,
         M::ChangeFailed(Cause::Other),
-        M::BackupRestored { items: 0 },
-        M::BackupRestored { items: 1 },
+        M::BackupRestored {
+            items: 0,
+            in_trash: 0,
+        },
+        M::BackupRestored {
+            items: 1,
+            in_trash: 1,
+        },
         M::Imported { items: 0 },
         M::Imported { items: 1 },
         M::TaskbarEdge,
@@ -695,9 +704,27 @@ fn what_a_toast_carries_reaches_its_sentence() {
             "Deleted list \u{201c}Code\u{201d}"
         );
         assert_eq!(
-            said(ToastMessage::BackupRestored { items: 0 }),
+            said(ToastMessage::BackupRestored {
+                items: 0,
+                in_trash: 0
+            }),
             "Nothing to restore: your library already has everything in that backup"
         );
+        for (items, in_trash, text) in [
+            (5, 0, "Restored 5 items from the backup"),
+            (
+                1,
+                1,
+                "Restored 1 item from the backup. 1 of them is also in the Trash",
+            ),
+            (
+                5,
+                2,
+                "Restored 5 items from the backup. 2 of them are also in the Trash",
+            ),
+        ] {
+            assert_eq!(said(ToastMessage::BackupRestored { items, in_trash }), text);
+        }
         assert_eq!(said(ToastMessage::Imported { items: 1 }), "Imported 1 item");
         assert_eq!(said(ToastMessage::ThemeSet(Theme::System)), "Theme: System");
         assert_eq!(said(ToastMessage::ThemeSet(Theme::Light)), "Theme: Light");

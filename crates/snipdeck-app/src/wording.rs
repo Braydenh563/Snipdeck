@@ -423,7 +423,9 @@ where
         ToastMessage::BackupFailed(cause) => t.invoke_backup_failed(cause.code()),
         ToastMessage::DailyBackupFailed(cause) => t.invoke_daily_backup_failed(cause.code()),
         ToastMessage::TrashPurgeFailed => t.invoke_trash_purge_failed(),
-        ToastMessage::BackupRestored { items } => t.invoke_backup_restored(count(*items)),
+        ToastMessage::BackupRestored { items, in_trash } => {
+            t.invoke_backup_restored(count(*items), count(*in_trash))
+        }
         ToastMessage::RestoreFailed(cause) => t.invoke_restore_failed(cause.code()),
         ToastMessage::DatabaseRebuilt {
             restored,
