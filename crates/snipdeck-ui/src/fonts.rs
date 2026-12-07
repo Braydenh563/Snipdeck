@@ -44,18 +44,16 @@ pub fn cjk_font_family(language: &str, installed: impl Fn(&str) -> bool) -> Stri
 }
 
 /// The fallback for styled text (`scripts/symbols_font.py --styles`): Mathematical Alphanumeric Symbols,
-/// Letterlike Symbols, circled and fullwidth forms and small capitals, which IBM Plex Sans lacks. 107 KB.
+/// Letterlike Symbols, circled and fullwidth forms and small capitals, which IBM Plex Sans lacks, plus printable
+/// ASCII.
 static STYLES_FONT: &[u8] = include_bytes!("../fonts/noto/SnipdeckStyles-Regular.ttf");
 
-/// Scripts the Styles tab's output is shaped under: the styled letters are script Common (maths, circled,
-/// fullwidth punctuation) or Latin (small capitals, fullwidth letters), and the renderer picks a fallback per
-/// script, never per character.
-const STYLES_SCRIPTS: [[u8; 4]; 3] = [*b"Latn", *b"Zyyy", *b"Zinh"];
-
-/// Registers the styles font on Slint's shared font collection and puts it first in the fallback list of the
-/// scripts styled text is shaped under, so a styled letter Plex lacks draws from it on every machine instead of
-/// from whatever system font the renderer happens to pick (or from none: invisible). Once per UI thread; call
-/// it after the backend or platform exists and before the first window is shown.
+/// Registers the styles font on Slint's shared font collection and puts it first in the fallback list of every
+/// script, so a styled letter Plex lacks draws from it instead of from whatever system font the renderer
+/// happens to pick (or from none: invisible). Every script, not only Latin and Common: parley shapes a run under
+/// the first real script of its text, so styled letters beside Cyrillic or Japanese are shaped under that script.
+/// (The Styles tab's rows name the font outright, `Fonts.styles`, so they never depend on this.) Once per UI
+/// thread; call it after the backend or platform exists and before the first window is shown.
 pub fn register_styles_fallback() {
     use slint::fontique_011::{
         fontique::{Blob, FallbackKey, Script},
@@ -73,8 +71,8 @@ pub fn register_styles_fallback() {
         .into_iter()
         .map(|(family, _)| family)
         .collect();
-    for script in STYLES_SCRIPTS {
-        let key = FallbackKey::new(Script::from_bytes(script), None);
+    for script in Script::all_samples().iter().map(|(script, _)| *script) {
+        let key = FallbackKey::new(script, None);
         let rest: Vec<_> = collection
             .fallback_families(key.clone())
             .filter(|f| !ours.contains(f))

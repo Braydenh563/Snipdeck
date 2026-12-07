@@ -244,7 +244,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-## SIL OFL 1.1: Noto (Snipdeck Symbols)
+## SIL OFL 1.1: Noto (Snipdeck Symbols and Snipdeck Styles)
 
 The font of the symbol grids (Snipdeck Symbols) and the fallback font of styled text (Snipdeck
 Styles, mostly Noto Sans Math), both in `crates/snipdeck-ui/fonts/noto/`, are subsets and merges of

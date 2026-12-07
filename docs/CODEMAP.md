@@ -10940,9 +10940,8 @@ marked_whole | crates/snipdeck-ui/src/damage.rs:47
 
 cjk_font_candidates | crates/snipdeck-ui/src/fonts.rs:10
 cjk_font_family | crates/snipdeck-ui/src/fonts.rs:38
-STYLES_FONT | crates/snipdeck-ui/src/fonts.rs:48
-STYLES_SCRIPTS | crates/snipdeck-ui/src/fonts.rs:53
-register_styles_fallback | crates/snipdeck-ui/src/fonts.rs:59
+STYLES_FONT | crates/snipdeck-ui/src/fonts.rs:49
+register_styles_fallback | crates/snipdeck-ui/src/fonts.rs:57
 
 ### crates/snipdeck-ui/src/layout.rs
 
@@ -11325,12 +11324,12 @@ main | scripts/symbols.py:1045
 inflate | scripts/symbols_font.py:68
 needed | scripts/symbols_font.py:72
 styles_needed | scripts/symbols_font.py:89
-fetch | scripts/symbols_font.py:116
-regular | scripts/symbols_font.py:129
-subset | scripts/symbols_font.py:144
-plan | scripts/symbols_font.py:162
-rename | scripts/symbols_font.py:178
-main | scripts/symbols_font.py:202
+fetch | scripts/symbols_font.py:118
+regular | scripts/symbols_font.py:131
+subset | scripts/symbols_font.py:146
+plan | scripts/symbols_font.py:164
+rename | scripts/symbols_font.py:180
+main | scripts/symbols_font.py:204
 
 ### scripts/third_party_notices.py
 

@@ -56,7 +56,7 @@ SOURCES = [
     ("NotoSansOriya", "notosansoriya/NotoSansOriya%5Bwdth,wght%5D.ttf", "910342275d619081b896b4ed25fd9ad6ff320c25591b810de1fcc4beb153ba82"),
 ]
 # The styled-text font: Noto Sans Math first (the maths alphanumerics and letterlike symbols), then the sources of
-# the rest (small capitals: Noto Sans; circled and fullwidth forms: whichever of these has them).
+# the rest (ASCII and small capitals: Noto Sans; circled and fullwidth forms: whichever of these has them).
 STYLES_SOURCES = [src for src in SOURCES if src[0] in ("NotoSansMath", "NotoSans", "NotoSansSymbols", "NotoSansSymbols2", "NotoSansJP")]
 STYLES_SOURCES.sort(key=lambda src: src[0] != "NotoSansMath")
 # Box drawing and block elements come from the monospaced font, so the lines meet across cells.
@@ -91,7 +91,9 @@ def styles_needed():
     the Mathematical Alphanumeric Symbols of the ten maths styles and the Letterlike Symbols that fill their
     holes, circled letters and digits, fullwidth forms with the ideographic space, and the small capitals.
     IBM Plex Sans has none of them. The Rust test `styles_glyphs` fails if this list drifts from fancy.rs."""
-    cps = set()
+    # Printable ASCII too: the Styles tab draws its rows in this font alone, so a row's plain letters, digits
+    # and spaces never come from whichever system font the machine happens to have.
+    cps = set(range(0x20, 0x7F))
     # (capitals, small letters, digits) of Bold, Italic, Bold Italic, Script, Bold Script, Fraktur, Bold Fraktur,
     # Double-struck, Sans-serif, Monospace. The holes (h, B, C...) are Letterlike Symbols, listed below.
     for upper, lower, digit in [
