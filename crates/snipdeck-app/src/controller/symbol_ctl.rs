@@ -174,7 +174,7 @@ where
                 self.note_activity();
                 let mut shown = toast::after_use(outcome, &route, pasted_into.as_deref());
                 if let toast::ToastMessage::Pasted { item, .. } = &mut shown.message {
-                    *item = name.to_owned();
+                    name.clone_into(item);
                 }
                 self.show_toast(shown);
                 UseResult::Done(outcome)
