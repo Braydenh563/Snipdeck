@@ -1629,7 +1629,7 @@ export component SettingsPage inherits Window {
                         @tr("Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."),
                         @tr("Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."),
                         @tr("Snipdeck never connects to the internet: every icon and font it shows is packaged with it."),
-                        @tr("Outside that folder Snipdeck writes only the Windows start-up entry (if you turn it on) and the clipboard when you use an item."),
+                        @tr("Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on) and the clipboard when you use an item."),
                         @tr("To remove everything, use Erase library under Backups and your data, then delete the folder."),
                     ]: Text {
                         text: line;
@@ -1679,7 +1679,7 @@ export component SettingsPage inherits Window {
                     SettingRow {
                         title: @tr("Expand triggers as I type");
                         keep-visible: true;
-                        description: @tr("When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items.") + "\n" + @tr("Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text.");
+                        description: @tr("When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for sensitive items.") + "\n" + @tr("Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text.");
                         Toggle {
                             a11y-label: @tr("Expand triggers as I type");
                             a11y-description: root.typing-available ? "" : @tr("Typing triggers work on Windows only.");

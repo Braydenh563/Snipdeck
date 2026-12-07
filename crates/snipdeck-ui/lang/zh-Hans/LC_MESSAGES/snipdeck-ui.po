@@ -677,6 +677,9 @@ msgstr "单击设为当前色 · Shift+单击复制"
 msgid "Click me to paste"
 msgstr "点我粘贴"
 
+msgid "Click one item to see its details."
+msgstr "点击一个片段以查看详情。"
+
 msgid "Click or Enter pastes. Shift+click or Shift+Enter copies."
 msgstr "点击或按 Enter 粘贴。Shift+点击或 Shift+Enter 为复制。"
 
@@ -878,7 +881,7 @@ msgstr "复制{} {}"
 msgid "CopyQ export"
 msgstr "CopyQ 导出"
 
-msgid "Couldn’t change the Windows start-up entry"
+msgid "Couldn’t change the Windows startup entry"
 msgstr "无法更改 Windows 开机启动项"
 
 msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
@@ -2593,8 +2596,8 @@ msgstr "尚未复制任何内容"
 msgid "Nothing has this label"
 msgstr "没有项目带此标签"
 
-msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and Sensitive items are never kept."
-msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
+msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
+msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr[0] "除非你选择“是”，否则不会保存任何内容，你也可以随时在设置中更改。“最近”只在此电脑上保存你复制的文本，保留最近 {} 次复制或 {} 天，以先到者为准。密码管理器中的密码和敏感片段绝不会保存。"
 
 msgid "Nothing matches the filter"
@@ -2828,7 +2831,7 @@ msgstr "橙色"
 msgid "Other colour"
 msgstr "其他颜色"
 
-msgid "Outside that folder Snipdeck writes only the Windows start-up entry (if you turn it on) and the clipboard when you use an item."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on) and the clipboard when you use an item."
 msgstr "在该文件夹之外，Snipdeck 只会写入 Windows 开机启动项（如果你开启了它），以及在你使用片段时写入剪贴板。"
 
 msgid "PNG ink: dark (click for theme colour)"
@@ -3252,8 +3255,8 @@ msgstr[0] "“最近”中有 {n} 个副本。关闭后会将其删除，除非�
 msgid "Recent is locked"
 msgstr "“最近”已锁定"
 
-msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
-msgid_plural "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
+msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings."
+msgid_plural "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings."
 msgstr[0] "“最近”会保留你复制的文本，仅保存在这台电脑上，最多保留最近 {} 次复制或 {} 天，以先到者为准。密码管理器中的密码和敏感片段不会被保留。你可以随时在设置中更改。"
 
 msgid "Recent messages"
@@ -3978,7 +3981,7 @@ msgstr "在面板或主窗口中开始输入，即可同时筛选所有列表。
 msgid "Start with Windows"
 msgstr "随 Windows 启动"
 
-msgid "Start-up"
+msgid "Startup"
 msgstr "启动"
 
 msgid "Stay in the tray"
@@ -4806,7 +4809,7 @@ msgstr "Windows 启动时"
 msgid "When a space or punctuation follows"
 msgstr "后面跟空格或标点时"
 
-msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items."
+msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for sensitive items."
 msgstr "在其他程序中输入片段的触发词时，Snipdeck 会将其替换为该片段的文本。为此 Snipdeck 会监视你按下的按键，只在内存中保留最后几个字符，绝不写入磁盘。\n在密码框、设为“从不粘贴”的程序、以管理员身份运行的程序、Snipdeck 位于前台时以及敏感片段中不会展开。"
 
 msgid "Where the Panel appears when a shortcut or the tray shows it. At the text cursor falls back to the mouse when the app has none."
@@ -5516,7 +5519,7 @@ msgstr "找到 {} 个"
 msgid "{} h ago"
 msgstr "{} 小时前"
 
-msgid "{} has no text a template can use (a picture, files or a Sensitive item)"
+msgid "{} has no text a template can use (a picture, files or a sensitive item)"
 msgstr "{} 没有模板可用的文本（图片、文件或敏感片段）"
 
 msgid "{} is a copy or paste shortcut that every program uses. Choose another."
