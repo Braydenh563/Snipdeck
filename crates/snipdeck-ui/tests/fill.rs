@@ -46,6 +46,36 @@ fn render(h: &Harness<TemplateFillWindow>) -> Frame {
     h.render_settled()
 }
 
+/// The last column of row `y` that is not the window fill, the window's own 1 px border aside.
+#[allow(clippy::expect_used, clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "test code: a failure is a failed test; pixel rows are small")]
+fn right_edge(f: &Frame, y: u32, bg: [u8; 3]) -> u32 {
+    (0..WIDTH - 1)
+        .rev()
+        .find(|&x| f.pixel(x, y) != bg)
+        .expect("something is drawn on the row")
+}
+
+/// The preview box ends on the same column as the fields above it, not 12 px further right in the scrollbar gutter.
+#[allow(clippy::expect_used, clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "test code: a failure is a failed test; pixel rows are small")]
+#[test]
+fn the_preview_ends_where_the_fields_end() {
+    use i_slint_backend_testing::{AccessibleRole, ElementQuery};
+    let h = form(WIDTH, false);
+    let f = render(&h);
+    let middle = |role: AccessibleRole, label: &'static str| {
+        let e = ElementQuery::from_root(&h.component)
+            .match_accessible_role(role)
+            .match_predicate(move |e| e.accessible_label().as_deref() == Some(label))
+            .find_first()
+            .unwrap_or_else(|| panic!("no {label}"));
+        (e.absolute_position().y + e.size().height / 2.0) as u32
+    };
+    let field = right_edge(&f, middle(AccessibleRole::TextInput, "Company"), OVERLAY_LIGHT);
+    let preview = right_edge(&f, middle(AccessibleRole::Groupbox, "Preview"), OVERLAY_LIGHT);
+    assert_eq!(preview, field, "the preview's right edge against the Company field's");
+    assert_eq!(WIDTH - 1 - field, 16 + 12, "the fields keep the 16 px padding and the 12 px gutter");
+}
+
 #[test]
 fn fill_light() {
     assert_golden("fill-light", &render(&form(WIDTH, false)));
