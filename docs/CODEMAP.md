@@ -1651,29 +1651,29 @@ impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/symbol_ctl.rs:1
 use_symbol | crates/snipdeck-app/src/controller/symbol_ctl.rs:119
 symbol_text | crates/snipdeck-app/src/controller/symbol_ctl.rs:126
 use_symbol_toned | crates/snipdeck-app/src/controller/symbol_ctl.rs:138
-use_styled_text | crates/snipdeck-app/src/controller/symbol_ctl.rs:151
-use_text | crates/snipdeck-app/src/controller/symbol_ctl.rs:157
-add_symbol_to_list | crates/snipdeck-app/src/controller/symbol_ctl.rs:186
-activate_symbol | crates/snipdeck-app/src/controller/symbol_ctl.rs:206
-open_symbol_menu | crates/snipdeck-app/src/controller/symbol_ctl.rs:219
-symbol_menu_open | crates/snipdeck-app/src/controller/symbol_ctl.rs:226
-symbol_menu_entries | crates/snipdeck-app/src/controller/symbol_ctl.rs:232
-symbol_menu_view | crates/snipdeck-app/src/controller/symbol_ctl.rs:275
-choose_symbol_menu | crates/snipdeck-app/src/controller/symbol_ctl.rs:286
-copy_icon_svg | crates/snipdeck-app/src/controller/symbol_ctl.rs:348
-icon_ink | crates/snipdeck-app/src/controller/symbol_ctl.rs:357
-copy_icon_png | crates/snipdeck-app/src/controller/symbol_ctl.rs:368
-prepare_icon_save | crates/snipdeck-app/src/controller/symbol_ctl.rs:385
-finish_icon_save | crates/snipdeck-app/src/controller/symbol_ctl.rs:416
-symbol_recents | crates/snipdeck-app/src/controller/symbol_ctl.rs:449
-copy_symbol_data | crates/snipdeck-app/src/controller/symbol_ctl.rs:456
-remember_symbol | crates/snipdeck-app/src/controller/symbol_ctl.rs:475
-IconSave | crates/snipdeck-app/src/controller/symbol_ctl.rs:486
-impl IconSave | crates/snipdeck-app/src/controller/symbol_ctl.rs:494
-ask | crates/snipdeck-app/src/controller/symbol_ctl.rs:498
-with_extension_if_missing | crates/snipdeck-app/src/controller/symbol_ctl.rs:505
-without_clobbering | crates/snipdeck-app/src/controller/symbol_ctl.rs:521
-write_new_file | crates/snipdeck-app/src/controller/symbol_ctl.rs:538
+use_styled_text | crates/snipdeck-app/src/controller/symbol_ctl.rs:153
+use_text | crates/snipdeck-app/src/controller/symbol_ctl.rs:160
+add_symbol_to_list | crates/snipdeck-app/src/controller/symbol_ctl.rs:193
+activate_symbol | crates/snipdeck-app/src/controller/symbol_ctl.rs:213
+open_symbol_menu | crates/snipdeck-app/src/controller/symbol_ctl.rs:226
+symbol_menu_open | crates/snipdeck-app/src/controller/symbol_ctl.rs:233
+symbol_menu_entries | crates/snipdeck-app/src/controller/symbol_ctl.rs:239
+symbol_menu_view | crates/snipdeck-app/src/controller/symbol_ctl.rs:282
+choose_symbol_menu | crates/snipdeck-app/src/controller/symbol_ctl.rs:293
+copy_icon_svg | crates/snipdeck-app/src/controller/symbol_ctl.rs:355
+icon_ink | crates/snipdeck-app/src/controller/symbol_ctl.rs:364
+copy_icon_png | crates/snipdeck-app/src/controller/symbol_ctl.rs:375
+prepare_icon_save | crates/snipdeck-app/src/controller/symbol_ctl.rs:392
+finish_icon_save | crates/snipdeck-app/src/controller/symbol_ctl.rs:423
+symbol_recents | crates/snipdeck-app/src/controller/symbol_ctl.rs:456
+copy_symbol_data | crates/snipdeck-app/src/controller/symbol_ctl.rs:463
+remember_symbol | crates/snipdeck-app/src/controller/symbol_ctl.rs:482
+IconSave | crates/snipdeck-app/src/controller/symbol_ctl.rs:493
+impl IconSave | crates/snipdeck-app/src/controller/symbol_ctl.rs:501
+ask | crates/snipdeck-app/src/controller/symbol_ctl.rs:505
+with_extension_if_missing | crates/snipdeck-app/src/controller/symbol_ctl.rs:512
+without_clobbering | crates/snipdeck-app/src/controller/symbol_ctl.rs:528
+write_new_file | crates/snipdeck-app/src/controller/symbol_ctl.rs:545
 
 ### crates/snipdeck-app/src/controller/tests.rs
 
@@ -9756,12 +9756,15 @@ Warning | crates/snipdeck-portable/src/report.rs:17
 Note | crates/snipdeck-portable/src/report.rs:106
 impl fmt::Display for Note | crates/snipdeck-portable/src/report.rs:232
 fmt | crates/snipdeck-portable/src/report.rs:233
-impl fmt::Display for Warning | crates/snipdeck-portable/src/report.rs:317
-fmt | crates/snipdeck-portable/src/report.rs:318
-ImportReport | crates/snipdeck-portable/src/report.rs:379
-impl ImportReport | crates/snipdeck-portable/src/report.rs:405
-warn | crates/snipdeck-portable/src/report.rs:407
-has_warnings | crates/snipdeck-portable/src/report.rs:416
+plural | crates/snipdeck-portable/src/report.rs:320
+impl fmt::Display for Warning | crates/snipdeck-portable/src/report.rs:328
+fmt | crates/snipdeck-portable/src/report.rs:329
+ImportReport | crates/snipdeck-portable/src/report.rs:414
+impl ImportReport | crates/snipdeck-portable/src/report.rs:440
+warn | crates/snipdeck-portable/src/report.rs:442
+has_warnings | crates/snipdeck-portable/src/report.rs:451
+tests | crates/snipdeck-portable/src/report.rs:457
+counts_read_as_one_item_was_and_two_items_were | crates/snipdeck-portable/src/report.rs:461
 
 ### crates/snipdeck-store/src/aside.rs
 
@@ -11637,7 +11640,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/predictable.rs` | 8 |
 | `crates/snipdeck-app/src/controller/tests/recent.rs` | 41 |
 | `crates/snipdeck-app/src/controller/tests/screen_clip.rs` | 10 |
-| `crates/snipdeck-app/src/controller/tests/symbols.rs` | 33 |
+| `crates/snipdeck-app/src/controller/tests/symbols.rs` | 34 |
 | `crates/snipdeck-app/src/controller/tests/toasts.rs` | 61 |
 | `crates/snipdeck-app/src/controller/tests/tray.rs` | 31 |
 | `crates/snipdeck-app/src/controller/tests/use_paste.rs` | 99 |
@@ -11831,6 +11834,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/src/importers/folder.rs` (inline) | 4 |
 | `crates/snipdeck-portable/src/limits.rs` (inline) | 4 |
 | `crates/snipdeck-portable/src/plan.rs` (inline) | 8 |
+| `crates/snipdeck-portable/src/report.rs` (inline) | 1 |
 | `crates/snipdeck-portable/tests/archive_roundtrip.rs` | 17 |
 | `crates/snipdeck-portable/tests/backup.rs` | 15 |
 | `crates/snipdeck-portable/tests/backup_owner.rs` | 6 |

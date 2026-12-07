@@ -2599,8 +2599,8 @@ msgstr "Todavía no se ha copiado nada"
 msgid "Nothing has this label"
 msgstr "Nada tiene esta etiqueta"
 
-msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and Sensitive items are never kept."
-msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
+msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
+msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr[0] "No se guarda nada si no dices que Sí, y puedes cambiarlo cuando quieras en Configuración. Reciente guarda el texto que copias, solo en este equipo, de las últimas {} copias o {} día, lo que ocurra primero. Las contraseñas de los gestores de contraseñas y los fragmentos Sensibles nunca se guardan."
 msgstr[1] "No se guarda nada si no dices que Sí, y puedes cambiarlo cuando quieras en Configuración. Reciente guarda el texto que copias, solo en este equipo, de las últimas {} copias o {} días, lo que ocurra primero. Las contraseñas de los gestores de contraseñas y los fragmentos Sensibles nunca se guardan."
 
@@ -3257,8 +3257,8 @@ msgstr[1] "Recientes guarda {n} copias. Al apagarlo se eliminan, salvo que elija
 msgid "Recent is locked"
 msgstr "Recientes está bloqueado"
 
-msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
-msgid_plural "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
+msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings."
+msgid_plural "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings."
 msgstr[0] "Recientes guarda el texto que copias, solo en este equipo, durante las últimas {} copias o {} día, lo que ocurra primero. Las contraseñas de los gestores de contraseñas y los fragmentos sensibles nunca se guardan. Puedes cambiarlo cuando quieras en Configuración."
 msgstr[1] "Recientes guarda el texto que copias, solo en este equipo, durante las últimas {} copias o {} días, lo que ocurra primero. Las contraseñas de los gestores de contraseñas y los fragmentos sensibles nunca se guardan. Puedes cambiarlo cuando quieras en Configuración."
 
@@ -4823,7 +4823,7 @@ msgstr "Al iniciar Windows"
 msgid "When a space or punctuation follows"
 msgstr "Cuando sigue un espacio o un signo de puntuación"
 
-msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items."
+msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for sensitive items."
 msgstr "Cuando escribes el activador de un fragmento en otro programa, Snipdeck lo sustituye por el texto del fragmento. Para ello Snipdeck observa las teclas que pulsas y guarda solo los últimos caracteres en memoria, nunca en disco.\nNo se expande nada en cuadros de contraseña, en programas configurados como «Nunca pegar», en programas que se ejecutan como administrador, mientras Snipdeck está en primer plano ni en fragmentos sensibles."
 
 msgid "Where the Panel appears when a shortcut or the tray shows it. At the text cursor falls back to the mouse when the app has none."
@@ -5550,7 +5550,7 @@ msgstr "{} encontrados"
 msgid "{} h ago"
 msgstr "hace {} h"
 
-msgid "{} has no text a template can use (a picture, files or a Sensitive item)"
+msgid "{} has no text a template can use (a picture, files or a sensitive item)"
 msgstr "{} no tiene texto que una plantilla pueda usar (una imagen, archivos o un fragmento sensible)"
 
 msgid "{} is a copy or paste shortcut that every program uses. Choose another."

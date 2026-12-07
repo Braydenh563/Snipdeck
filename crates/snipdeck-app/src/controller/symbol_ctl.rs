@@ -139,7 +139,9 @@ where
         let Some(text) = Self::symbol_text(id, tone) else {
             return UseResult::Failed;
         };
-        let result = self.use_text(text, mode);
+        // The toast quotes the glyph: it names the symbol and needs no translation.
+        let name = toast::item_name(&text, "");
+        let result = self.use_text(text, mode, &name);
         if matches!(result, UseResult::Done(_)) {
             self.remember_symbol(id);
         }
@@ -149,12 +151,13 @@ where
     /// A click or Enter on a row of the Styles tab: pastes or copies the styled `text` (nothing is
     /// remembered: it is typed text, not a catalog symbol).
     pub fn use_styled_text(&mut self, text: String, mode: UseMode) -> UseResult {
-        self.use_text(text, mode)
+        self.use_text(text, mode, "")
     }
 
     /// Pastes `text` into the Target, or copies it (`mode` Copy, or no Target), and raises the
-    /// usual toast. Shared by the Symbols and Colours tabs; remembering the use is the caller's.
-    pub(super) fn use_text(&mut self, text: String, mode: UseMode) -> UseResult {
+    /// usual toast, which quotes `name` after a paste (empty: no name). Shared by the Symbols and
+    /// Colours tabs; remembering the use is the caller's.
+    pub(super) fn use_text(&mut self, text: String, mode: UseMode, name: &str) -> UseResult {
         let Some(payload) = Payload::new(vec![Data::Text(text)]) else {
             return UseResult::Failed;
         };
@@ -169,7 +172,11 @@ where
         match pipeline::use_item(&mut env, &payload, mode, &route) {
             Ok(outcome) => {
                 self.note_activity();
-                self.show_toast(toast::after_use(outcome, &route, pasted_into.as_deref()));
+                let mut shown = toast::after_use(outcome, &route, pasted_into.as_deref());
+                if let toast::ToastMessage::Pasted { item, .. } = &mut shown.message {
+                    name.clone_into(item);
+                }
+                self.show_toast(shown);
                 UseResult::Done(outcome)
             }
             Err(error) => {

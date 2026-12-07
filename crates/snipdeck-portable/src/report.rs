@@ -308,10 +308,21 @@ impl fmt::Display for Note {
                 source_chars,
             } => write!(
                 f,
-                "{count} item(s) had a title or source app longer than {title_chars} or {source_chars} characters; it was cut"
+                "{count} {} had a title or source app longer than {title_chars} or {source_chars} characters; {} cut",
+                plural(count, "item", "items"),
+                plural(count, "it was", "they were")
             ),
         }
     }
+}
+
+/// `one` when `count` is 1, else `many`: the report words read "1 item was", "2 items were".
+fn plural<N: PartialEq + From<u8>>(
+    count: &N,
+    one: &'static str,
+    many: &'static str,
+) -> &'static str {
+    if *count == N::from(1) { one } else { many }
 }
 
 impl fmt::Display for Warning {
@@ -323,14 +334,27 @@ impl fmt::Display for Warning {
                  unknown fields were ignored"
             ),
             Self::UnknownEntries { count } => {
-                write!(f, "{count} unknown file(s) in the archive were ignored")
+                write!(
+                    f,
+                    "{count} unknown {} in the archive {} ignored",
+                    plural(count, "file", "files"),
+                    plural(count, "was", "were")
+                )
             }
             Self::UnreferencedAssets { count } => {
-                write!(f, "{count} asset(s) no item refers to were ignored")
+                write!(
+                    f,
+                    "{count} {} no item refers to {} ignored",
+                    plural(count, "asset", "assets"),
+                    plural(count, "was", "were")
+                )
             }
             Self::SensitiveNeedKey { count } => write!(
                 f,
-                "{count} sensitive item(s) are encrypted and were skipped because no key is available"
+                "{count} sensitive {} {} encrypted and {} skipped because no key is available",
+                plural(count, "item", "items"),
+                plural(count, "is", "are"),
+                plural(count, "was", "were")
             ),
             Self::CannotDecrypt { title } => write!(
                 f,
@@ -338,11 +362,15 @@ impl fmt::Display for Warning {
             ),
             Self::SensitiveOmittedByExport { count } => write!(
                 f,
-                "{count} sensitive item(s) were left out when this file was exported"
+                "{count} sensitive {} {} left out when this file was exported",
+                plural(count, "item", "items"),
+                plural(count, "was", "were")
             ),
             Self::SkippedByExport { count } => write!(
                 f,
-                "{count} item(s) with an unreadable attachment were left out when this file was exported"
+                "{count} {} with an unreadable attachment {} left out when this file was exported",
+                plural(count, "item", "items"),
+                plural(count, "was", "were")
             ),
             Self::LossyText { name } => write!(
                 f,
@@ -362,11 +390,18 @@ impl fmt::Display for Warning {
             Self::NonTextSkipped { count } => {
                 write!(
                     f,
-                    "{count} entry(ies) without text (images, files) were skipped"
+                    "{count} {} without text (images, files) {} skipped",
+                    plural(count, "entry", "entries"),
+                    plural(count, "was", "were")
                 )
             }
             Self::DeeperFoldersSkipped { count } => {
-                write!(f, "{count} folder(s) inside subfolders were not read")
+                write!(
+                    f,
+                    "{count} {} inside subfolders {} not read",
+                    plural(count, "folder", "folders"),
+                    plural(count, "was", "were")
+                )
             }
             Self::Truncated { reason } => write!(f, "the import stopped early: {reason}"),
             Self::Note(note) => note.fmt(f),
@@ -415,5 +450,49 @@ impl ImportReport {
     /// Whether anything was left out or changed that the user should hear about.
     pub fn has_warnings(&self) -> bool {
         !self.warnings.is_empty() || self.warnings_dropped > 0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_read_as_one_item_was_and_two_items_were() {
+        let said = |count| Warning::SensitiveOmittedByExport { count }.to_string();
+        assert_eq!(
+            said(1),
+            "1 sensitive item was left out when this file was exported"
+        );
+        assert_eq!(
+            said(2),
+            "2 sensitive items were left out when this file was exported"
+        );
+        assert_eq!(
+            Warning::SensitiveNeedKey { count: 1 }.to_string(),
+            "1 sensitive item is encrypted and was skipped because no key is available"
+        );
+        assert_eq!(
+            Warning::UnknownEntries { count: 0 }.to_string(),
+            "0 unknown files in the archive were ignored"
+        );
+        assert_eq!(
+            Warning::DeeperFoldersSkipped { count: 1 }.to_string(),
+            "1 folder inside subfolders was not read"
+        );
+        let cut = |count| {
+            Note::TitleCut {
+                count,
+                title_chars: 10,
+                source_chars: 20,
+            }
+            .to_string()
+        };
+        assert!(cut(1).starts_with("1 item had") && cut(1).ends_with("it was cut"));
+        assert!(cut(2).starts_with("2 items had") && cut(2).ends_with("they were cut"));
+        assert_eq!(
+            Warning::NonTextSkipped { count: 3 }.to_string(),
+            "3 entries without text (images, files) were skipped"
+        );
     }
 }

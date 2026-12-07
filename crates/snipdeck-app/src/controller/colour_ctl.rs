@@ -231,7 +231,7 @@ where
             });
             return UseResult::Failed;
         };
-        let result = self.use_text(text, mode);
+        let result = self.use_text(text, mode, "");
         if matches!(result, UseResult::Done(_)) {
             self.remember_colour(c);
         }
@@ -244,7 +244,7 @@ where
             return UseResult::Failed;
         };
         let c = self.colour;
-        let result = self.use_text(snipdeck_colour::extra_text(c, *f), UseMode::Copy);
+        let result = self.use_text(snipdeck_colour::extra_text(c, *f), UseMode::Copy, "");
         if matches!(result, UseResult::Done(_)) {
             self.remember_colour(c);
         }
@@ -307,7 +307,7 @@ where
         if self.settings.colour_copy_on_pick {
             let f = self.settings.colour_format;
             let text = snipdeck_colour::copy_text(c, f).unwrap_or_else(|| c.to_hex());
-            copied = matches!(self.use_text(text, UseMode::Copy), UseResult::Done(_));
+            copied = matches!(self.use_text(text, UseMode::Copy, ""), UseResult::Done(_));
         }
         if hdr {
             let hex = c.to_hex();

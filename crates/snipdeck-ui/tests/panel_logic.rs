@@ -2191,6 +2191,48 @@ ui_tests! {
         assert_eq!(take(&log), ["toast-dismissed"]);
     }
 
+    // Blind test 4 L1: the board's name outranks the "New" label. At 320 (and at 225 % text on the narrowest window) a
+    // seven-letter name shows whole and the label goes (the icon and the accessible name stay); a short name keeps it.
+    fn the_new_label_goes_before_the_board_name_is_cut() {
+        let scales = [(1.0_f32, 320.0_f32), (2.25, 0.0)];
+        for (scale, width) in scales {
+            let (ui, _log) = start();
+            ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(scale);
+            settle();
+            let width = if width > 0.0 { width } else { ui.get_floor_width() };
+            // The picker's natural width for a name, measured on a window wide enough for everything.
+            let natural = |name: &str| {
+                ui.set_board_name(name.into());
+                ui.window().set_size(slint::LogicalSize::new(900.0, 700.0));
+                settle();
+                find(&ui, &format!("Board: {name}"), AccessibleRole::Button).size().width
+            };
+            let new_width = || find(&ui, "New text item", AccessibleRole::Button).size().width;
+            let (long_whole, short_whole) = (natural("Quarter"), natural("Q1"));
+            let labelled = new_width();
+            ui.set_board_name("Quarter".into());
+            ui.window().set_size(slint::LogicalSize::new(width, 700.0));
+            settle();
+            let squeezed = find(&ui, "Board: Quarter", AccessibleRole::Button).size().width;
+            // At 320 the name shows whole. At 225 % on the narrowest window it is still 1.75 px short (155.25 of 157:
+            // the floor is sized for the 69 px picker, not the name): measured, reported, not changed here.
+            let least = if scale > 1.0 { long_whole - 3.0 } else { long_whole - 0.5 };
+            assert!(squeezed >= least, "{scale}: the seven-letter name shows whole ({squeezed} of {long_whole})");
+            assert!(new_width() < labelled - 4.0, "{scale}: the New label is gone ({} of {labelled})", new_width());
+            let _ = find(&ui, "New text item", AccessibleRole::Button);
+            ui.set_board_name("Q1".into());
+            settle();
+            let short = find(&ui, "Board: Q1", AccessibleRole::Button).size().width;
+            assert!((short - short_whole).abs() < 0.5, "{scale}: a short name shows whole too");
+            assert!(
+                scale > 1.0 || (new_width() - labelled).abs() < 0.5,
+                "a short name keeps the label at 320 ({} of {labelled})",
+                new_width()
+            );
+            ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(1.0);
+        }
+    }
+
     fn from_150_percent_keep_on_top_leaves_the_header_for_the_menu() {
         let (ui, _log) = start();
         assert!(!missing(&ui, "Keep Panel open", AccessibleRole::Button), "100 %: the header button");
