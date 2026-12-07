@@ -699,8 +699,8 @@ fn the_swatch_menu_has_copy_as_all_formats_save_to_and_remove_and_delete_removes
     );
     r.chord(&[Key::Shift], &key(Key::F10));
     assert_eq!(r.state().get_popup(), 1);
-    // Make current, Copy as…, Save to Colours, Save to…, Remove from recents.
-    r.press(&key(Key::DownArrow));
+    // Make current, Copy as…, Save to Colours, Save to…, Remove from recents: the menu opens on the first row
+    // (blind test 4, M1), so one Down reaches Copy as….
     r.press(&key(Key::DownArrow));
     r.press(&key(Key::Return));
     assert_eq!(r.state().get_popup(), 4, "Copy as… opens the formats");
@@ -1242,7 +1242,7 @@ fn removing_the_last_recent_from_its_menu_keeps_the_keyboard_alive_too() {
     r.tab_to("Recently used");
     r.chord(&[Key::Shift], &key(Key::F10));
     assert_eq!(r.state().get_popup(), 1);
-    for _ in 0..5 {
+    for _ in 0..4 {
         r.press(&key(Key::DownArrow));
     }
     r.press(&key(Key::Return)); // Remove from recents

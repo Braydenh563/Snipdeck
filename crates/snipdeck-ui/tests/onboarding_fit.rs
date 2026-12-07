@@ -191,3 +191,42 @@ fn the_panel_choices_are_equally_wide() {
         );
     }
 }
+
+/// Blind 4 M4: a "?" Help button in the welcome window shows its tip (the window had no tooltip layer).
+#[test]
+fn a_welcome_help_button_shows_its_tip() {
+    use slint::platform::{PointerEventButton, WindowEvent};
+    let mut tried = 0;
+    let mut shown = 0;
+    for step in 0..4 {
+        let h = window((900, 900), 1.0, step);
+        let Some(b) = boxes(&h).into_iter().find(|b| b.0.starts_with("Help:")) else {
+            continue;
+        };
+        tried += 1;
+        let position = slint::LogicalPosition::new(b.1 + b.3 / 2.0, b.2 + b.4 / 2.0);
+        let w = h.component.window();
+        w.dispatch_event(WindowEvent::PointerMoved { position });
+        w.dispatch_event(WindowEvent::PointerPressed {
+            position,
+            button: PointerEventButton::Left,
+        });
+        w.dispatch_event(WindowEvent::PointerReleased {
+            position,
+            button: PointerEventButton::Left,
+        });
+        h.advance(std::time::Duration::from_millis(800));
+        let _ = h.render_settled();
+        h.advance(std::time::Duration::from_millis(200));
+        let _ = h.render_settled();
+        if !ElementQuery::from_root(&h.component)
+            .match_inherits("Tooltip")
+            .find_all()
+            .is_empty()
+        {
+            shown += 1;
+        }
+    }
+    assert!(tried > 0, "no Help button found on any step");
+    assert_eq!(tried, shown, "a Help button showed no tip");
+}

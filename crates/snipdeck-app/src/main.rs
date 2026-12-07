@@ -704,13 +704,10 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         restore_frame(&window);
         frames_armed.set(true);
         attach_now();
-        // A first run (nothing in the library, tour not seen) opens the welcome tour.
-        let tour_due = controller.borrow().tour_due();
-        if tour_due && let Err(e) = onboarding_ui.open() {
-            snipdeck_app::warn!("cannot open the welcome tour: {e}");
-        }
+        // A first run (nothing in the library, tour not seen) opens the welcome tour, after the Main
+        // window below so that it is raised last and never starts behind it (blind test 4, M9).
         // The Store build says once that uninstalling removes the library; the tour comes first.
-        if !tour_due {
+        if !controller.borrow().tour_due() {
             controller
                 .borrow_mut()
                 .remind_store_data(snipdeck_app::platform::is_packaged());
@@ -735,6 +732,12 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     {
         snipdeck_app::warn!("cannot open the main window: {e}");
         report_startup_failure(&format!("opening the Main window: {e}"));
+    }
+    if plan.show_panel
+        && controller.borrow().tour_due()
+        && let Err(e) = onboarding_ui.open()
+    {
+        snipdeck_app::warn!("cannot open the welcome tour: {e}");
     }
     if plan.running_notice {
         // Said once; a failure to save the flag only means it is said again next time.

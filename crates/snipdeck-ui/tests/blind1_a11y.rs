@@ -238,10 +238,9 @@ fn panel_menu_hands_the_focus_to_the_highlighted_row() {
     let m = focused(w).expect("the menu holds the focus");
     assert_eq!(m.role, "List", "{m:?}");
     assert_eq!(m.label, "Panel menu", "{m:?}");
-    press(w, &key(Key::DownArrow));
-    h.settle();
+    // The menu opens on its first row (blind test 4, M1): the reader is already there.
     let r = reader_focus(w).expect("a reader focus");
-    assert_eq!(r.role, "ListItem", "Down: the reader is on the row: {r:?}");
+    assert_eq!(r.role, "ListItem", "open: the reader is on the row: {r:?}");
     let first = panel_fx::app_menu()
         .into_iter()
         .find(|e| !e.separator && !e.hidden && !e.disabled)
