@@ -238,7 +238,39 @@ class Stage:
         x0 = min(max(cx - width / 2, 0), cw - width)
         y0 = min(max(cy - vh / 2, 0), ch - vh)
         box = (x0 * SS, y0 * SS, (x0 + width) * SS, (y0 + vh) * SS)
-        return self.img.resize((f.w, f.h), Image.LANCZOS, box=box), (x0, y0, width)
+        im = self.img.resize((f.w, f.h), Image.LANCZOS, box=box)
+        return self.fade_foot(im, (x0, y0, width)), (x0, y0, width)
+
+    def fade_foot(self, im: Image.Image, vp: tuple[float, float, float]) -> Image.Image:
+        """Where a zoomed window runs on under the lower-third zone, dissolve it into the backdrop: no clipped footer
+        (buttons, status text) peeks out above the caption card. A window that fits the usable area is untouched."""
+        f = self.fmt
+        if self.side:
+            return im
+        y_start = round(self.usable * f.h)
+        y_end = y_start + round(0.055 * f.h)
+        bottom = self.to_screen((0, 1), vp)[1]  # the window's lower edge on screen
+        if bottom <= y_start:
+            return im
+        ch = f.h + 2 * self.m[1]
+        top_c, bot_c = BG[self.theme]
+        rows, mask = [], []
+        for y in range(y_start, f.h):
+            u = min(1.0, (y - y_start) / (y_end - y_start))
+            a = ease_io(u)
+            ty = clamp01((vp[1] + y * vp[2] / f.w) / ch)
+            rows.append(tuple(round(top_c[i] + (bot_c[i] - top_c[i]) * ty) for i in range(3)))
+            mask.append(round(255 * a))
+        n = f.h - y_start
+        col = Image.new("RGB", (1, n))
+        col.putdata(rows)
+        m = Image.new("L", (1, n))
+        m.putdata(mask)
+        strip = im.crop((0, y_start, f.w, f.h))
+        strip = Image.composite(col.resize((f.w, n)), strip, m.resize((f.w, n)))
+        out = im.copy()
+        out.paste(strip, (0, y_start))
+        return out
 
     def wide_cam(self) -> tuple[float, float, float]:
         return (self.m[0] + self.fmt.w / 2, self.m[1] + self.fmt.h / 2, float(self.fmt.w))
@@ -839,15 +871,15 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
     add(WS, S(one("item-editor-text"), 3.6, (0.0, 0.0, 1.0, 0.8), caption=Caption("CAPTURE", "Or write one yourself, in seconds.")))
     # --- 02 find and paste ---
     add(WS, card("02  FIND AND PASTE", "A few letters.", "Then it is in."))
-    add(ALL, S(seq("promo-search-main", 4), 5.4, (0.25, 0.0, 0.78, 0.5) if fmt.name == "tall" else (0.0, 0.0, 1.0, 0.8), trans="push", gif=True, times=(1.3, 0.5, 0.5, 3.1), keys=(1.3, 1.8, 2.3),
+    add(ALL, S(seq("promo-search-main", 4), 5.4, (0.24, 0.0, 0.725, 0.5) if fmt.name == "tall" else (0.0, 0.0, 1.0, 0.8), trans="push", gif=True, times=(1.3, 0.5, 0.5, 3.1), keys=(1.3, 1.8, 2.3),
                caption=Caption("SEARCH", "Type a few letters. The list narrows."),
                overlays=(Cursor(((0.0, 0.92, 0.6), (1.0, 0.34, 0.036)), clicks=(1.05,)),)))
     add(ALL, S(seq("promo-search-panel", 4), 5.4, (0.0, 0.0, 1.0, 0.7), trans="zoom", gif=True, times=(1.2, 0.55, 0.55, 3.1), keys=(1.2, 1.75, 2.3),
                caption=Caption("THE PANEL", "Open it anywhere, pick, and it pastes.")))
     # --- 03 organise ---
     add(WS, card("03  ORGANISE", "Lists, boards and tags.", "Everything has its place."))
-    add(WS, S(one("main-group"), 4.4, (0.0, 0.0, 0.62, 1.0), trans="wipe", caption=Caption("LISTS", "Lists keep every kind of snippet in order.")))
-    add(WS, S(one("main-nested-groups"), 3.6, (0.0, 0.0, 0.62, 1.0), trans="push", caption=Caption("LISTS", "Nest them as deep as you like.")))
+    add(WS, S(one("main-group"), 4.4, (0.0, 0.0, 0.715, 0.8), trans="wipe", caption=Caption("LISTS", "Lists keep every kind of snippet in order.")))
+    add(WS, S(one("main-nested-groups"), 3.6, (0.0, 0.0, 0.715, 0.8), trans="push", caption=Caption("LISTS", "Nest them as deep as you like.")))
     add("wide", S(one("tag-manager"), 3.8, (0.0, 0.0, 0.5, 0.9), trans="push",
                   caption=Caption("TAGS", "Tags cut across lists, in a tree of their own.")))
     # --- 04 templates ---
@@ -868,12 +900,13 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
                overlays=(Cursor(((3.1, 0.5, 0.45), (4.0, 0.88, 0.72)), clicks=(4.15,)),)))
     # --- 07 looks and languages ---
     add(WS, card("07  YOUR WAY", "Your look. Your language."))
-    add(ALL, SplitClip(secs=6.6, a=("main", "light"), b=("main", "dark"), focus=FULL, labels=("Light", "Dark"), shots=shots, fmt=fmt,
+    look = (0.0, 0.0, 0.552, 0.82) if fmt.name == "tall" else FULL  # a wide window in 9:16: zoom to the sidebar and list
+    add(ALL, SplitClip(secs=6.6, a=("main", "light"), b=("main", "dark"), focus=look, labels=("Light", "Dark"), shots=shots, fmt=fmt,
                        trans="push", gif=True, caption=Caption("LOOKS", "Light, dark, and high contrast.")))
     add(WS, S(one("main-nested-groups-high-contrast"), 3.0, FULL, trans="wipe", caption=Caption("LOOKS", "High contrast for every window.")))
     langs = (("de", "Deutsch"), ("fr", "Français"), ("es", "Español"), ("pt-BR", "Português"), ("ja", "日本語"), ("zh-Hans", "简体中文"))
     for i, (tag, label) in enumerate(langs):
-        add(ALL if i == 0 else WS, S(((f"promo-lang-{tag}-00", "light"),), 1.9 if i == 0 else 1.5, FULL, gif=i < 3,
+        add(ALL if i == 0 else WS, S(((f"promo-lang-{tag}-00", "light"),), 1.9 if i == 0 else 1.5, (look[:2] + (0.52,) + look[3:] if look != FULL else FULL) if i == 0 else FULL, gif=i < 3,
                                      trans="push" if i == 0 else "dissolve", over=0.5 if i == 0 else 0.2, hold=i > 0,
                                      caption=Caption("LANGUAGES", "Six languages. Switch any time.") if i == 0 else None,
                                      overlays=(Badge(label, 0.2, 1.7 if i == 0 else 1.4),)))
