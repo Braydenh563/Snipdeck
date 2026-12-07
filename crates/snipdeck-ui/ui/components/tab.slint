@@ -313,8 +313,9 @@ export component ListTabBar inherits Rectangle {
         if (x + flick.content-x < 0px) {
             flick.content-x = min(0px, -x);
         } else if (x + w + flick.content-x > flick.width) {
-            // Not clamped to `content-width`: a tab just added is placed before the content has grown to hold it.
-            flick.content-x = min(0px, flick.width - x - w);
+            // Not clamped to `content-width`: a tab just added is placed before the content has grown to hold it. A tab
+            // wider than the strip shows its start (never scrolled past the left edge).
+            flick.content-x = min(0px, max(flick.width - x - w, -x));
         }
     }
 

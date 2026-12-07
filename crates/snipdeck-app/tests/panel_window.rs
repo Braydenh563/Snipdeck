@@ -3261,21 +3261,72 @@ fn assert_current_tab_revealed(r: &Rig) {
     assert_tab_revealed(r, name.as_str());
 }
 
+/// Lets the strip settle after a change: the window's timers and its next frame (the strip reveals its current tab
+/// when the layout has placed it, which is a frame after the change).
+fn settle(r: &Rig) {
+    r.binding.redraw();
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
+    slint::platform::update_timers_and_animations();
+}
+
 #[test]
-#[ignore = "open: the third added list is not revealed (blind4-h3 handover)"]
 fn a_new_list_and_the_list_left_after_a_delete_are_in_view_in_the_strip() {
     on_ui_thread(|| {
         let r = audit_rig();
         for _ in 0..3 {
             r.ctl.borrow_mut().add_list();
-            slint::platform::update_timers_and_animations();
+            settle(&r);
             assert_current_tab_revealed(&r);
         }
         // Delete the current (last) list through its menu: the list that takes its place is shown.
         let last = r.ui.get_tabs().row_count() - 1;
         r.ui.invoke_list_menu_requested(i32::try_from(last).expect("index"));
         r.ui.invoke_list_menu_activated(1);
-        slint::platform::update_timers_and_animations();
+        settle(&r);
         assert_current_tab_revealed(&r);
+    });
+}
+
+#[test]
+fn renaming_a_list_to_a_longer_name_keeps_the_current_tab_in_view() {
+    on_ui_thread(|| {
+        let r = audit_rig();
+        r.ctl.borrow_mut().add_list();
+        settle(&r);
+        assert_current_tab_revealed(&r);
+        // The current tab itself, then the first tab left of it: both change what lies before or under the current tab.
+        for index in [r.ui.get_current_tab(), 0] {
+            r.ui.invoke_list_menu_requested(index);
+            r.ui.invoke_list_menu_activated(0);
+            r.ctl.borrow_mut().main_editor_save(
+                &format!("Longer name {index}"),
+                None,
+                None,
+                snipdeck_core::Sort::MANUAL,
+            );
+            settle(&r);
+            assert_current_tab_revealed(&r);
+        }
+        // A name wider than the strip: the tab starts at the strip's left edge, never scrolled past it.
+        let current = r.ui.get_current_tab();
+        r.ui.invoke_list_menu_requested(current);
+        r.ui.invoke_list_menu_activated(0);
+        r.ctl.borrow_mut().main_editor_save(
+            "A list whose name is far too long to fit the strip at all",
+            None,
+            None,
+            snipdeck_core::Sort::MANUAL,
+        );
+        settle(&r);
+        let tab = ElementHandle::find_by_accessible_label(
+            &r.ui,
+            "A list whose name is far too long to fit the strip at all",
+        )
+        .find(|e| e.accessible_role() == Some(AccessibleRole::Tab))
+        .expect("the current tab is in the tree");
+        let bar_x = element(&r.ui, "Lists", AccessibleRole::TabList)
+            .absolute_position()
+            .x;
+        assert_eq!(tab.absolute_position().x, bar_x);
     });
 }
