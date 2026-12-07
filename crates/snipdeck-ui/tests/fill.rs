@@ -82,7 +82,7 @@ fn the_preview_ends_where_the_fields_end() {
     };
     let field = right_edge(
         &f,
-        middle(AccessibleRole::TextInput, "Company"),
+        middle(AccessibleRole::TextInput, "Number, Required"),
         OVERLAY_LIGHT,
     );
     let preview = right_edge(
@@ -92,7 +92,7 @@ fn the_preview_ends_where_the_fields_end() {
     );
     assert_eq!(
         preview, field,
-        "the preview's right edge against the Company field's"
+        "the preview's right edge against the Number field's"
     );
     assert_eq!(
         WIDTH - 1 - field,

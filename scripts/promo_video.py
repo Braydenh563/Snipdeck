@@ -49,9 +49,6 @@ BEATS = [
     ("Every action has a key. Mouse optional.", 5, [("palette", "light"), ("panel-cards", "light")]),
     ("Light, dark and high contrast.", 5, [("main", "dark"), ("main-nested-groups-high-contrast", "light")]),
 ]
-# Rows (2x px) cut off the top of a render. The Symbols goldens are built without a board name, so their
-# Panel header shows a blank title; the video starts below the header instead.
-CROP_TOP = {"symbols-emoji-420": 128, "symbols-characters-320": 128}
 END_CARD = ("Snipdeck", "Your snippets, on a sticky note.", 4)
 
 
@@ -142,8 +139,7 @@ def load(shots: Path, name: str, theme: str) -> Image.Image:
     if not f.exists():
         sys.exit(f"missing render {f.name}: re-run without --shots, or fix BEATS")
     im = Image.open(f).convert("RGB")
-    top = CROP_TOP.get(name, 0)
-    return shadowed(fit(im.crop((0, top, im.width, im.height))), theme)
+    return shadowed(fit(im), theme)
 
 
 def encode(frames: Path, out: Path) -> None:

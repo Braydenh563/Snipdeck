@@ -11128,16 +11128,16 @@ main | scripts/msix_manifest.py:72
 
 ### scripts/promo_video.py
 
-font | scripts/promo_video.py:61
-background | scripts/promo_video.py:73
-shadowed | scripts/promo_video.py:79
-fit | scripts/promo_video.py:95
-still_frame | scripts/promo_video.py:101
-end_card | scripts/promo_video.py:117
-render_shots | scripts/promo_video.py:127
-load | scripts/promo_video.py:138
-encode | scripts/promo_video.py:149
-main | scripts/promo_video.py:162
+font | scripts/promo_video.py:58
+background | scripts/promo_video.py:70
+shadowed | scripts/promo_video.py:76
+fit | scripts/promo_video.py:92
+still_frame | scripts/promo_video.py:98
+end_card | scripts/promo_video.py:114
+render_shots | scripts/promo_video.py:124
+load | scripts/promo_video.py:135
+encode | scripts/promo_video.py:145
+main | scripts/promo_video.py:158
 
 ### scripts/readme_shots.py
 
@@ -11149,8 +11149,8 @@ trim_settings | scripts/readme_shots.py:93
 squeeze_blank | scripts/readme_shots.py:113
 hero | scripts/readme_shots.py:133
 same_pixels | scripts/readme_shots.py:151
-save | scripts/readme_shots.py:158
-main | scripts/readme_shots.py:170
+save | scripts/readme_shots.py:159
+main | scripts/readme_shots.py:171
 
 ### scripts/symbols.py
 

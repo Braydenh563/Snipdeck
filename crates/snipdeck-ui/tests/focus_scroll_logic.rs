@@ -195,7 +195,7 @@ ui_tests! {
         // the sort order, the buttons), none of which is a text field.
         type_text(ui.window(), "~");
         settle();
-        assert_eq!(ui.get_name(), "~Email replies", "the name field has the focus at the start");
+        assert_eq!(ui.get_name(), "~Everyday", "the name field has the focus at the start");
         let w = walk(&ui, &help, Key::Tab, 30, 200.0);
         assert!(w.lost.is_empty(), "list editor: the focus was lost at Tab stop(s) {:?}", w.lost);
         assert!(w.hidden.is_empty(), "list editor: focused field not scrolled into view: {:?}", w.hidden);
