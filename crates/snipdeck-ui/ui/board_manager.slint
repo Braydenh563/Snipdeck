@@ -68,7 +68,7 @@ export component BoardManager inherits Window {
     callback undo-requested();
     callback redo-requested();
 
-    // The host's one toast, shown here too while this window has the keyboard (an Undo for a board deleted from the
+    // The host's one toast, shown here too while this window is open (an Undo for a board deleted from the
     // board editor or from the rows would otherwise only show in the Main window and the Panel).
     in property <string> toast-text;
     in property <ToastKind> toast-kind: ToastKind.neutral;
