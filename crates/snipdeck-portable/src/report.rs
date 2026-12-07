@@ -309,8 +309,8 @@ impl fmt::Display for Note {
             } => write!(
                 f,
                 "{count} {} had a title or source app longer than {title_chars} or {source_chars} characters; {} cut",
-                plural(*count, "item", "items"),
-                plural(*count, "it was", "they were")
+                plural(count, "item", "items"),
+                plural(count, "it was", "they were")
             ),
         }
     }
@@ -318,11 +318,11 @@ impl fmt::Display for Note {
 
 /// `one` when `count` is 1, else `many`: the report words read "1 item was", "2 items were".
 fn plural<N: PartialEq + From<u8>>(
-    count: N,
+    count: &N,
     one: &'static str,
     many: &'static str,
 ) -> &'static str {
-    if count == N::from(1) { one } else { many }
+    if *count == N::from(1) { one } else { many }
 }
 
 impl fmt::Display for Warning {
@@ -337,24 +337,24 @@ impl fmt::Display for Warning {
                 write!(
                     f,
                     "{count} unknown {} in the archive {} ignored",
-                    plural(*count, "file", "files"),
-                    plural(*count, "was", "were")
+                    plural(count, "file", "files"),
+                    plural(count, "was", "were")
                 )
             }
             Self::UnreferencedAssets { count } => {
                 write!(
                     f,
                     "{count} {} no item refers to {} ignored",
-                    plural(*count, "asset", "assets"),
-                    plural(*count, "was", "were")
+                    plural(count, "asset", "assets"),
+                    plural(count, "was", "were")
                 )
             }
             Self::SensitiveNeedKey { count } => write!(
                 f,
                 "{count} sensitive {} {} encrypted and {} skipped because no key is available",
-                plural(*count, "item", "items"),
-                plural(*count, "is", "are"),
-                plural(*count, "was", "were")
+                plural(count, "item", "items"),
+                plural(count, "is", "are"),
+                plural(count, "was", "were")
             ),
             Self::CannotDecrypt { title } => write!(
                 f,
@@ -363,14 +363,14 @@ impl fmt::Display for Warning {
             Self::SensitiveOmittedByExport { count } => write!(
                 f,
                 "{count} sensitive {} {} left out when this file was exported",
-                plural(*count, "item", "items"),
-                plural(*count, "was", "were")
+                plural(count, "item", "items"),
+                plural(count, "was", "were")
             ),
             Self::SkippedByExport { count } => write!(
                 f,
                 "{count} {} with an unreadable attachment {} left out when this file was exported",
-                plural(*count, "item", "items"),
-                plural(*count, "was", "were")
+                plural(count, "item", "items"),
+                plural(count, "was", "were")
             ),
             Self::LossyText { name } => write!(
                 f,
@@ -391,16 +391,16 @@ impl fmt::Display for Warning {
                 write!(
                     f,
                     "{count} {} without text (images, files) {} skipped",
-                    plural(*count, "entry", "entries"),
-                    plural(*count, "was", "were")
+                    plural(count, "entry", "entries"),
+                    plural(count, "was", "were")
                 )
             }
             Self::DeeperFoldersSkipped { count } => {
                 write!(
                     f,
                     "{count} {} inside subfolders {} not read",
-                    plural(*count, "folder", "folders"),
-                    plural(*count, "was", "were")
+                    plural(count, "folder", "folders"),
+                    plural(count, "was", "were")
                 )
             }
             Self::Truncated { reason } => write!(f, "the import stopped early: {reason}"),
