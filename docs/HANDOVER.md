@@ -1,52 +1,23 @@
-## Start here (next session, written 2026-11-25)
+## Start here (next session, written 2026-12-07)
 
-How to work with the owner and this repo, learned over the 1.0 sessions:
+**State: 1.0 feature-complete.** Every audit, blind-test and owner-queue item is merged into `claude/compassionate-pascal-pod8ux` (PR #5), or recorded below as a decision. What remains is owner-only: see "Owner-only release steps".
 
-- **PR #5 is the 1.0.0 release.** Branch `claude/compassionate-pascal-pod8ux`. Never merge, tag or release it until the owner says so.
-- **Queue:** the Inbox in `.claude/now.md`, which holds the owner's words verbatim with a plan each. Order: (1) M2 paste into Windows 11 Notepad fails (Alt KeyTips; works in OneNote); (2) floating-toast at start-up (stored geometry vs actual); (3) dropdowns on their own layer (PopupWindow, 4px gap, flip up, bulk Tag menu); (4) blank characters (font fallback) and scroll lag (measure first); (5) empty-state redesign (`docs/design/empty-state-redesign.html`); (6) Recent row overflow and blank titles, tab-strip arrow gap; then the rest of the Inbox: previews/expand, board and list management, editor Tab and autocomplete, template examples, bulk Pin label, click-behaviour settings, backups labels, double-click edge reset, list-colour drag line, wizard wording; release prep last (screenshots, hero, promo video).
-- **The owner** tests on Windows and sends screenshots. Each new request: record it verbatim in the Inbox, then answer in a few lines with a plan or the fix; plain words, no jargon. They prefer short answers. Mark Windows-only behaviour unverified until they run it.
-- **Usage:** they watch the weekly limit closely (stop line given in chat, last 98%). No needless CI, gate or clippy runs: one gate per push. Start fresh sessions at milestones; say when the context is past 150k.
-- **Build env:** `export CARGO_TARGET_DIR=/tmp/target-main CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0`; cargo under `flock /tmp/target-panel/.audit.lock`; long runs in the background with a 2 h timeout. Gate: `scripts/gate.sh --changed`, push only on `failed: none`; never chain a push after the gate without checking its result. CI uses the newest stable Rust (1.100 as of Nov 24).
-- **Goldens:** a UI change breaks many. Loop `cargo test -p snipdeck-ui --no-fail-fast` once before the gate, view each diff in `target/screenshot-diff/`, bless only what you viewed.
-- **Agents:** at 94%+ weekly, one Sonnet agent, no Opus unless the owner asks; Fable only when the owner names it.
-- **Hub role:** the new session is the coordinator (hub): it keeps the queue, briefs agents, runs the one gate per push, answers the owner. Keep it lean: grep CODEMAP then read line ranges, no full-file dumps, start a fresh hub at each milestone or past 150k context.
-- **"Fable deep audit"** = the full-app audit run before (reports in `.claude/audit/`: one file per area; `final.md`, `final2.md` and `final3.md` the merged reports, `final3.md` at 9168f077 the latest). Rerun it the same way: one auditor per area (bindings, data, extras, library, main, panel, perf, platform, plus the recent changes), each told to read the earlier report and check its findings are fixed, findings verified, merged into `.claude/audit/final3.md` ranked by severity. Model Fable only because the owner names it for that task.
-- **Commits** end with the session's Co-Authored-By and Claude-Session lines; GitHub comments end with the Claude Code footer; never a model name in commits or code.
-
-## Hub state (2026-11-29 14:46 UTC, hub session_01NKjURsNvjGZ5K9vunoYxkz; base claude/compassionate-pascal-pod8ux; never merge PR #5 into main)
-- Owner rules: merge green worker PRs into the base; gates only when needed (no cargo for docs/yaml diffs; `gate.sh --changed` once per push for Rust/Slint; no full local suite). Goldens: owner sees before/after before blessing.
-- PR #38 claude/ci-split (Linux test job split, 75-min limits): merge when green, then update-branch #34, #36, #37 (all cancelled at 45 min) and merge each when green.
-- #36 merged -> open PR claude/boards-drag (boards worker's GitHub tools are down) and tell session_01NKjURrxNc8zL3tDX9iwfjS.
-- Workers: template-help session_01NKjURtaJN5zkQrRsMEdSmB (next batch, branch off #34); boards session_01NKjURrxNc8zL3tDX9iwfjS (All boards start, Lists +/Tags gear, edit preview, Filter labels); edge session_01NKjURt6p8qPsAjziaTTRgz (claude/edge-polish batch); perf-lag session_01NKjURsMRSJHnqLs6q8zEQL; symbols math+runes session_01NKjURuAZPpsrd8ztFzPPwA; Fable audit 3 session_01NKjURsKkyird23BX3SFPGd (-> .claude/audit/final3.md, PR claude/audit-3; then assign fixes).
-- Empty-state redesign: local worktree /home/user/es-wt branch claude/empty-state (not pushed); refresh crops (scratchpad/es/mk.py), send owner before/after, bless on OK, gate, PR.
-- Owner 2026-11-29 15:16: after Fable deep audit 3, run a Fable blind user test (usability, learnability, accessibility, UX/UI; testers get only the running app) -> .claude/audit/blind1.md. Then work through EVERY finding from both (assign to workers by area, merge green PRs into the base).
-- 15:22: Fable audit 3 DONE (branch claude/audit-3, .claude/audit/final3.md: 0 critical, 4 high, 27 medium, 79 low, 13 info). Fix workers: data/store/release/platform/CI session_01NKjURuxQRNst12RuqkWGDa (claude/audit3-data); UI/a11y/keyboard session_01NKjURtQNpPC39BLbhwsKD3 (claude/audit3-ui); symbols+perf findings -> symbols worker session_01NKjURuAZPpsrd8ztFzPPwA (claude/audit3-symbols, after #39). Fable blind user test 1 session_01NKjURvyM1RGmZapzAJa6z5 -> .claude/audit/blind1.md; then assign every blind finding. Promo video session_01NKjURvpa9uM37KBp11P3Ya (claude/promo-video). Overnight hourly check-in trig_01PzANZuNhotQCiMjXnJmUuZ (disable when done).
-- Later: release prep (screenshots, README, guide, changelog via scripts/readme_shots.py) then promo video; Store submission needs the owner.
-
-## Morning summary
-
-2026-11-23 (third update). Fixed and pushed (gate green): Main header row room for the focus ring (9a18360a), one
-centred empty-state action group (e7861b11), Symbols freeze and the group strip (afe7ea01: the preview built an
-element per cell and decoded every picture of the kind on each tab switch; the strip looped over grid rows).
-Not verified in a running app on Windows: frame time while scrolling the grids (icons still rasterise per visible
-cell, cached), the look of the header gap and empty state. Next, in order: board delete Undo toast, per-board
-Edit/Delete and board-named menu labels; Panel "All" tab and the delete-list "also delete its items" toggle;
-high-contrast sidebar focus ring and Panel cursor marker (.claude/audit/final2.md items 2 and 3). Weekly usage 95%.
-
-2026-11-23 (second update). PR #5 is still held by the owner as 1.0.0: never merge, tag or release unasked.
-- Done since: the final audit's 4 findings (Picker reveal of sensitive rows, chosen backup folder, group-delete docs,
-  4 unused controller commands); the Windows test wizard builds again; owner findings fixed: sidebar focus ring inside
-  the row, "New note" is "New item", Kaomoji/Characters group buttons meant to fill the strip with a gap (audit final2 #1: hidden grid rows still take a gap, open), the Panel cursor row
-  is a faint fill (not the selection), Recent stays at the top for new copies (Slint-side, not measured in a running app).
-- Owner's queue (verbatim in `.claude/now.md` Inbox, 2026-11-23): dropdowns as top-level popup windows; Symbols
-  freeze/slow scroll/blank cells; collapsed dock outline; Main detail pane hide + resize; Main header gap; one centred
-  empty state; boards (All boards view, "Default" first board, icon/colour shown, Manage boards, edit/delete per row,
-  delete Undo); lists ("All" tab, delete with "also delete its items" toggle, Manage lists, Tags +); Settings "?" help
-  tooltips, delete a backup, backups-to-keep near the list; symbol additions (fancy text converter, accented and
-  Cyrillic letters, chess/cards/dice/zodiac/Braille/music, ~1,000 kaomoji, text emoticons).
-- Decision: the stored thing stays "item", not "snippet" (owner left it to Claude).
-- Blind usability tests (Sonnet/Opus) are still owed; the owner plans a Fable audit after the weekly reset (2026-11-28).
-- Weekly usage 94% at the end (owner's line 98%).
+- **PR #5 is the 1.0.0 release.** The owner merges it into `main` after the Windows checks. Never merge, tag or release it unasked.
+- **Last hub run (2026-12-07):** merged #134-#160 into PR #5's branch, each at 8/8 CI green with an independent review in the PR body. Goldens were blessed under the owner's standing "auto bless all goldens", and each diff was viewed.
+- **Decisions this run** (also in `.claude/now.md` Decisions):
+  - Symbols: the fancy-text converter (Styles tab) and the Characters groups ship in 1.0 (owner).
+  - M19: a backup restore and the import preview name how many restored items also have a twin in the Trash ("…; 2 of them are also in the Trash"), plural-aware, in all locales (#160).
+  - Tags "+": one New tag form with colour and parent, made as one undo step (#159).
+  - Quick box: the template-hint row is not reserved. Reserving it costs a permanent ~27 px blank row (Kind row 426 to 399 px, measured), and the small shift when a hint appears was judged the lesser cost (#159 Review).
+  - Picker colour chooser: no change, by design. The Picker is its own window, the chooser caps at 8 rows, and the colour menu has 7 formats, so the window grows exactly (#158 Review).
+  - Board name floor at 225 % text on the narrowest window: kept. A seven-letter name measures 155.25 of 157 px, and the L1 test allows 3 px and says why (#157 Review).
+- **Unverified until the owner runs it on Windows:** the wizard and checklist below, the X11/Windows window stacking, the 225 % window, Narrator on the Symbols kind row and the new Tags dialog, and the focus ring on a real display.
+- **Not testable:** the "tour after Main" order lives in the binary's start-up path, which has no test.
+- **Working style:** the owner tests on Windows and sends screenshots, wants short plain answers, and watches weekly usage. Record each new request verbatim in the `.claude/now.md` Inbox, then plan or fix it. Commits end with the session's Co-Authored-By and Claude-Session lines; never a model name in commits or code.
+- **Build env:** `CARGO_BUILD_JOBS=1` (snipdeck-ui is OOM-killed at 2 jobs). A 16 GB swapfile helps cold builds (`fallocate -l 16G /swapfile; chmod 600 /swapfile; mkswap /swapfile; swapon /swapfile`). Prune `target/debug/deps` when the disk fills. CI runs on the newest stable Rust; recent new clippy lints were `needless_pass_by_value` and `assigning_clones`.
+- **Goldens:** a text change in `.slint` moves goldens; bless them and list them in the PR's Review. When two PRs move the same goldens, the second to merge merges the base and re-blesses. The `Scripts` CI job fails on a stale `docs/CODEMAP.md` (`python3 scripts/codemap.py`) and on untranslated msgids (`scripts/i18n.py todo LOCALE`, then `apply`).
+- **Hub pattern that worked:** one coordinator, up to 4 workers (one Opus at most), each with its own branch and PR into PR #5's branch. The hub merges at 8/8 green with a filled `## Review` and no open "needs a check before merge" item, then sends every worker the new base sha.
+- **"Fable deep audit"**: reports are in `.claude/audit/` (`final3.md` is the latest merged audit; blind tests 1-4 are in `blind*.md`). Rerun it only when the owner names Fable for it.
 
 # Snipdeck handover
 
