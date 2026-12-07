@@ -164,8 +164,8 @@ export component Menu inherits Rectangle {
     in property <bool> nested: false;
     callback back();
     property <int> parent-row: -1;
-    changed label => {
-        if (root.label != "") {
+    changed nested => {
+        if (root.nested) {
             root.parent-row = root.current;
             root.current = root.find(-1, 1);
         } else if (root.parent-row >= 0) {

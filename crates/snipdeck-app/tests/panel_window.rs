@@ -1211,6 +1211,22 @@ fn the_paste_as_row_has_its_name_and_the_second_level_takes_arrows_enter_and_esc
                 .any(|e| e.text == "Paste as…"),
             "the first level is back"
         );
+        // Going back puts the cursor on the row that opened the level, not on the first row (review of M1): Enter
+        // opens "Paste as…" again.
+        assert!(
+            at > 0,
+            "Paste as… is not the first row, so this tells them apart"
+        );
+        press(r.window(), &key(Key::Return));
+        r.binding.redraw();
+        assert!(
+            r.ui.get_item_menu_entries()
+                .iter()
+                .any(|e| e.text == "UPPERCASE"),
+            "Enter on the restored cursor reopens the second level"
+        );
+        press(r.window(), &key(Key::Escape));
+        r.binding.redraw();
         press(r.window(), &key(Key::Escape));
         r.binding.redraw();
         assert!(!r.ui.get_item_menu_open(), "a second Esc closes the menu");

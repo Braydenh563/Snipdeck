@@ -659,8 +659,9 @@ export component ItemCard inherits Rectangle {
 
         // The colour label: a 4px rounded bar inside the left edge, never a fill. In high contrast it takes the
         // text colour (the label's name is in the description and the editor).
+        // A selected row's 4px accent bar owns the left edge, so the label bar sits just right of it (it would be hidden).
         if root.has-label: Rectangle {
-            x: 0px;
+            x: root.selected ? Space.s1 : 0px;
             y: Space.s2;
             width: Space.s1;
             height: parent.height - 2 * Space.s2;
