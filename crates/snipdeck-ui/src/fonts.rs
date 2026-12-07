@@ -56,7 +56,7 @@ static STYLES_FONT: &[u8] = include_bytes!("../fonts/noto/SnipdeckStyles-Regular
 /// thread; call it after the backend or platform exists and before the first window is shown.
 pub fn register_styles_fallback() {
     use slint::fontique_011::{
-        fontique::{Blob, FallbackKey, Script},
+        fontique::{Blob, FallbackKey, Script, ScriptExt},
         shared_collection,
     };
     thread_local! {

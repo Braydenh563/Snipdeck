@@ -45,9 +45,12 @@ fn every_character_a_style_produces_has_a_glyph_in_the_styles_font() {
 fn the_styles_font_holds_nothing_a_style_cannot_produce() {
     // Keeps the subset small: a code point no style makes does not belong in the bundle.
     let styles = Face::parse(STYLES, 0).unwrap();
+    // The plain ASCII stays in: a row keeps what a style leaves alone (spaces, punctuation, capitals of small caps)
+    // and the rows are drawn in this font alone.
     let produced: std::collections::HashSet<char> = FancyStyle::ALL
         .into_iter()
         .flat_map(|s| fancy(&sample(), s).chars().collect::<Vec<_>>())
+        .chain(sample().chars())
         .collect();
     let mut extra = Vec::new();
     for sub in styles.tables().cmap.unwrap().subtables {
