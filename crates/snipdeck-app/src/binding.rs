@@ -2315,9 +2315,8 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                 // The shades list is a level below the palette menu: named after its own row.
                 wording::palette_choice(window, wording::PaletteChoice::Shades)
             } else {
-                choose_menu_parent(choose).map_or_else(String::new, |entry| {
-                    wording::item_menu_label(window, entry).to_string()
-                })
+                choose_menu_parent(choose)
+                    .map_or_else(String::new, |entry| wording::item_menu_label(window, entry))
             };
             let parent: SharedString = parent.trim_end_matches(['…', '.']).into();
             window.set_item_menu_label(parent);

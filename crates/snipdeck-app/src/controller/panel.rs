@@ -500,6 +500,7 @@ where
 
     /// [`choose_item_menu`](Self::choose_item_menu) with Shift: a colour's "Paste as" copies the
     /// format to the clipboard instead of pasting it.
+    #[allow(clippy::too_many_lines, reason = "one arm per second-level menu")]
     pub fn choose_item_menu_as(&mut self, index: usize, copy: bool) -> Vec<Effect> {
         if let PanelMenu::PasteAs(id) = self.menu {
             return self.choose_paste_as(id, index, copy);
