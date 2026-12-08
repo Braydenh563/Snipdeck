@@ -71,6 +71,8 @@ export component DetailPane inherits Rectangle {
     property <length> text-h: 0px;
     // "Open in viewer": the host opens the large read-only view of the item.
     callback viewer-requested();
+    // Esc in the pane: the host takes the focus back to the item list.
+    callback release-focus();
 
     // The most the preview shows before "Show all" (about twelve lines).
     property <length> clip-h: 12 * Type.line-base;
@@ -129,7 +131,23 @@ export component DetailPane inherits Rectangle {
         height: parent.height;
         accessible-role: groupbox;
         accessible-label: @tr("Details");
+        // A new item starts at its top; a shorter text pulls the view back inside it.
+        property <string> shown: root.item-key;
+        changed shown => { flick.content-y = 0px; }
         key-pressed(event) => {
+            // The list's chords (Ctrl+V, Alt+Up, ...) are not this pane's: leave them alone.
+            if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta) {
+                return reject;
+            }
+            // The two list keys that make sense here: Space opens the viewer, Esc goes back to the list.
+            if (event.text == Key.Space) {
+                root.viewer-requested();
+                return accept;
+            }
+            if (event.text == Key.Escape) {
+                root.release-focus();
+                return accept;
+            }
             let page = flick.height - Type.line-base;
             let step = event.text == Key.UpArrow ? Type.line-base : event.text == Key.DownArrow ? -Type.line-base
                 : event.text == Key.PageUp ? page : event.text == Key.PageDown ? -page : 0px;
@@ -152,6 +170,9 @@ export component DetailPane inherits Rectangle {
             width: parent.width;
             height: parent.height;
             content-height: content.preferred-height + 2 * Space.s4;
+            changed content-height => {
+                flick.content-y = max(min(0px, flick.height - flick.content-height), flick.content-y);
+            }
 
             // The Flickable keeps a press no child takes (it may be a drag), so the scope never sees a click on the
             // text: this one, under the content, hands the focus to the pane.

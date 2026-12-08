@@ -1170,12 +1170,20 @@ fn a_long_detail_text_scrolls_by_key_and_shows_a_scrollbar() {
         .expect("the detail pane");
     let (pp, ps) = (pane.absolute_position(), pane.size());
     // The thumb (3 px wide at rest, centred 4 px in from the edge) is drawn: the pixels there are not the surface's.
+    // The reference is the same pane with a short text: no thumb, the same background.
+    let short = window((1280, 720), false);
+    short
+        .component
+        .window()
+        .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+    short.component.set_detail(detail_sample());
+    let short_frame = render(&short);
     let thumb_px = |f: &Frame| {
         let x = (pp.x + ps.width - 4.0 - 2.0) as u32;
         let y0 = pp.y as u32 + 8;
         let y1 = (pp.y + ps.height) as u32 - 8;
         (y0..y1)
-            .filter(|y| f.pixel(x, *y) != f.pixel(x - 12, *y))
+            .filter(|y| f.pixel(x, *y) != short_frame.pixel(x, *y))
             .count()
     };
     assert!(thumb_px(&f) > 20, "no scrollbar thumb: {} px", thumb_px(&f));
@@ -1215,6 +1223,51 @@ fn a_long_detail_text_scrolls_by_key_and_shows_a_scrollbar() {
         (viewer_y(&h) - before).abs() < 0.5,
         "Home returns to the top"
     );
+    // Space opens the viewer (the pane has the focus, so the list's own Space does not run).
+    let opened = std::rc::Rc::new(std::cell::Cell::new(0_u32));
+    {
+        let opened = opened.clone();
+        h.component
+            .on_viewer_requested(move |_| opened.set(opened.get() + 1));
+    }
+    press(Key::Space);
+    assert_eq!(opened.get(), 1, "Space in the pane opens the viewer");
+    // A chord is not the pane's: Ctrl+End does not scroll.
+    {
+        let w = h.component.window();
+        let end: slint::SharedString = Key::End.into();
+        w.dispatch_event(slint::platform::WindowEvent::KeyPressed {
+            text: Key::Control.into(),
+        });
+        w.dispatch_event(slint::platform::WindowEvent::KeyPressed { text: end.clone() });
+        w.dispatch_event(slint::platform::WindowEvent::KeyReleased { text: end });
+        w.dispatch_event(slint::platform::WindowEvent::KeyReleased {
+            text: Key::Control.into(),
+        });
+    }
+    h.settle();
+    assert!(
+        (viewer_y(&h) - before).abs() < 0.5,
+        "Ctrl+End is left to the host"
+    );
+    // A new item opens at its top, even after the last one was scrolled to its end.
+    press(Key::End);
+    h.settle();
+    assert!(viewer_y(&h) < before - 100.0, "scrolled to the end first");
+    let mut other = long_detail();
+    other.title = "Another item".into();
+    h.component.set_detail(other);
+    h.settle();
+    assert!(
+        (viewer_y(&h) - before).abs() < 0.5,
+        "a new item starts at the top: {} vs {before}",
+        viewer_y(&h)
+    );
+    // Esc hands the focus back to the item list.
+    assert!(!h.component.get_items_focused());
+    press(Key::Escape);
+    h.settle();
+    assert!(h.component.get_items_focused(), "Esc returns to the list");
 }
 
 /// The detail pane's preview card starts 12 px (`Space.s3`) under the title, not after a hole: the spare height of
