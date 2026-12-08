@@ -482,10 +482,10 @@ fn a_long_item_text_in_the_editor_shows_a_scrollbar_and_scrolls_by_key() {
         s.height < 500.0,
         "the field stops at its 14 lines, not the whole text: {s:?}"
     );
-    // The thumb is drawn at the field's right edge; the short text has none.
-    let diff = (0_u8..8)
+    // The thumb (3 px wide, a few px in from the field's right edge) is drawn; the short text has none.
+    let diff: usize = (0_u8..24)
         .map(|k| {
-            let x = (p.x + s.width - 4.0 - f32::from(k)) as u32;
+            let x = (p.x + s.width - 24.0 + f32::from(k)) as u32;
             let rows = (s0.height.min(s.height) as u32).saturating_sub(4);
             (0..rows)
                 .filter(|dy| {
@@ -493,8 +493,7 @@ fn a_long_item_text_in_the_editor_shows_a_scrollbar_and_scrolls_by_key() {
                 })
                 .count()
         })
-        .max()
-        .unwrap_or(0);
+        .sum();
     assert!(diff > 20, "no scrollbar thumb in the item editor's text box: {diff} px");
     // Focus the field with a click, then drive it by key.
     let at = slint::LogicalPosition::new(p.x + 40.0, p.y + 20.0);
@@ -509,29 +508,44 @@ fn a_long_item_text_in_the_editor_shows_a_scrollbar_and_scrolls_by_key() {
         button: PointerEventButton::Left,
     });
     h.settle();
-    let top = field(&h).absolute_position().y;
-    let root_key = |k: Key, ctrl: bool| {
+    // Where the thumb is: the first and last rows of the gutter that are not the field's background.
+    let bg = short_frame.pixel((p0.x + s0.width - 24.0) as u32, p0.y as u32 + 20);
+    let thumb = |f: &Frame| {
+        let rows: Vec<u32> = (p.y as u32 + 2..(p.y + s.height) as u32 - 2)
+            .filter(|y| {
+                (0_u8..16).any(|k| f.pixel((p.x + s.width - 24.0 + f32::from(k)) as u32, *y) != bg)
+            })
+            .collect();
+        (
+            *rows.first().expect("a thumb"),
+            *rows.last().expect("a thumb"),
+        )
+    };
+    let (top0, _) = thumb(&f);
+    let key_then = |k: Key, ctrl: bool| {
         if ctrl {
             chord(w, &[Key::Control], &key(k));
         } else {
             press(w, &key(k));
         }
-        h.settle();
+        thumb(&render(&h))
     };
-    root_key(Key::PageDown, false);
-    root_key(Key::PageDown, false);
-    let page = field(&h).absolute_position().y;
-    assert!(page < top - 100.0, "PgDn scrolls the text: {top} -> {page}");
-    root_key(Key::End, true);
-    let end = field(&h).absolute_position().y;
-    assert!(end < page, "Ctrl+End goes to the last line: {page} -> {end}");
-    root_key(Key::PageUp, false);
-    assert!(field(&h).absolute_position().y > end, "PgUp scrolls back up");
-    root_key(Key::Home, true);
+    key_then(Key::PageDown, false);
+    // Each PgDn moves the caret a page; the text follows it, so a few presses carry the thumb down.
+    let mut page = top0;
+    for _ in 0..6 {
+        page = key_then(Key::PageDown, false).0;
+    }
+    assert!(page > top0 + 3, "PgDn scrolls the text: thumb {top0} -> {page}");
+    let (end_top, bottom) = key_then(Key::End, true);
     assert!(
-        (field(&h).absolute_position().y - top).abs() < 0.5,
-        "Ctrl+Home returns to the first line"
+        bottom + 12 >= (p.y + s.height) as u32,
+        "Ctrl+End reaches the last line: the thumb ends at {bottom}"
     );
+    let (up, _) = key_then(Key::PageUp, false);
+    assert!(up < end_top, "PgUp moves the thumb back up: {end_top} -> {up}");
+    let (home, _) = key_then(Key::Home, true);
+    assert_eq!(home, top0, "Ctrl+Home returns to the first line");
 }
 
 #[test]

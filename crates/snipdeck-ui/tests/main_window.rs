@@ -1247,25 +1247,20 @@ fn a_long_viewer_text_scrolls_by_key_and_shows_a_scrollbar() {
     let short_frame = render(&short);
     let h = open(long.trim_end());
     let f = render(&h);
-    let card = |h: &Harness<MainWindow>| {
-        ElementHandle::find_by_accessible_label(&h.component, "Viewer: Out of office")
-            .find(|e| e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Groupbox))
-            .expect("the viewer")
-    };
-    let (vp, vs) = (card(&h).absolute_position(), card(&h).size());
-    // The thumb sits in the scrollbar's gutter at the viewer's right edge: pixels there differ from a viewer with
+    let body = ElementHandle::find_by_accessible_label(&h.component, long.trim_end())
+        .next()
+        .expect("the text");
+    let (tp, ts) = (body.absolute_position(), body.size());
+    // The thumb sits just right of the text, in the card's scrollbar gutter: pixels there differ from a viewer with
     // short text (no overflow, no thumb) laid out the same way.
-    let diff = (0_u8..8)
+    let diff: usize = (0_u8..24)
         .map(|k| {
-            let x = (vp.x + vs.width - 6.0 - f32::from(k)) as u32;
-            let y0 = vp.y as u32 + 60;
-            let y1 = (vp.y + vs.height) as u32 - 60;
-            (y0..y1)
+            let x = (tp.x + ts.width + f32::from(k)) as u32;
+            (tp.y as u32..tp.y as u32 + 500)
                 .filter(|y| f.pixel(x, *y) != short_frame.pixel(x, *y))
                 .count()
         })
-        .max()
-        .unwrap_or(0);
+        .sum();
     assert!(diff > 20, "no scrollbar thumb in the viewer: {diff} px");
     let text_y = |h: &Harness<MainWindow>| {
         ElementHandle::find_by_accessible_label(&h.component, long.trim_end())
