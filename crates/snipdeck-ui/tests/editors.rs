@@ -376,19 +376,63 @@ fn item_editor_template_placeholders_at_420px_and_225_percent_text_size() {
 fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
     use i_slint_backend_testing::{AccessibleRole, ElementQuery};
     const ROWS: usize = 7;
-    // (overlay, overlay-hover) from design/tokens/palette.json.
+    // (dark, high contrast, text scale, overlay, overlay-hover): the colours from design/tokens/palette.json; in high
+    // contrast both are the system window colour, read back from `SystemLook`. Goldens only for the plain looks.
     let looks = [
-        (false, [0xFB, 0xFA, 0xF7], [0xEB, 0xE9, 0xE7]),
-        (true, [0x20, 0x1E, 0x1B], [0x2D, 0x2B, 0x28]),
+        (
+            false,
+            false,
+            1.0,
+            Some([0xFB, 0xFA, 0xF7]),
+            Some([0xEB, 0xE9, 0xE7]),
+        ),
+        (
+            true,
+            false,
+            1.0,
+            Some([0x20, 0x1E, 0x1B]),
+            Some([0x2D, 0x2B, 0x28]),
+        ),
+        (
+            false,
+            false,
+            2.25,
+            Some([0xFB, 0xFA, 0xF7]),
+            Some([0xEB, 0xE9, 0xE7]),
+        ),
+        (
+            true,
+            false,
+            2.25,
+            Some([0x20, 0x1E, 0x1B]),
+            Some([0x2D, 0x2B, 0x28]),
+        ),
+        (false, true, 1.0, None, None),
+        (false, true, 2.25, None, None),
     ];
-    for (dark, overlay, hover) in looks {
+    for (dark, hc, scale, overlay, hover) in looks {
         let h = item_fit(ITEM.0, dark, |c| {
+            let look = c.global::<SystemLook<'_>>();
+            look.set_text_scale(scale);
+            look.set_high_contrast(hc);
             c.set_kind_index(3);
             c.set_content("Hi ".into());
             c.on_autocomplete_query(|_, _| {
                 ModelRc::new(VecModel::from((0..ROWS as i32).collect::<Vec<_>>()))
             });
         });
+        let window_colour = h.component.global::<SystemLook<'_>>().get_hc_window();
+        let (overlay, hover) = match (overlay, hover) {
+            (Some(o), Some(h)) => (o, h),
+            _ => {
+                let c = [
+                    window_colour.red(),
+                    window_colour.green(),
+                    window_colour.blue(),
+                ];
+                (c, c)
+            }
+        };
         let _ = render(&h);
         h.component.invoke_place_caret(3);
         type_text(h.component.window(), "{");
@@ -401,17 +445,19 @@ fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
             .expect("the suggestion list is open");
         let (pos, size) = (popup.absolute_position(), popup.size());
         let row_h = (size.height - 10.0) / ROWS as f32;
-        let name = if dark { "dark" } else { "light" };
-        assert_golden(
-            &format!("item-editor-placeholder-suggestions-{name}"),
-            &frame,
+        let name = format!(
+            "{}{}{}",
+            if dark { "dark" } else { "light" },
+            if hc { "-hc" } else { "" },
+            if scale > 1.0 { "-scaled" } else { "" }
         );
-        // Along the right of every row nothing is drawn but the row itself: the help text under the popup would show
+        // Along the right quarter of every row (past the longest label) nothing is drawn but the row itself: the help text under the popup would show
         // here if the popup let it through, or were painted over by it.
         for i in 0..ROWS {
             let cy = pos.y + 5.0 + row_h * (i as f32 + 0.5);
             for y in (cy as u32 - 2)..=(cy as u32 + 2) {
-                for x in ((pos.x + size.width * 0.6) as u32)..((pos.x + size.width - 14.0) as u32) {
+                for x in ((pos.x + size.width * 0.75) as u32)..((pos.x + size.width - 14.0) as u32)
+                {
                     let p = frame.pixel(x, y);
                     assert!(
                         p == overlay || p == hover,
@@ -419,6 +465,12 @@ fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
                     );
                 }
             }
+        }
+        if !hc && scale == 1.0 {
+            assert_golden(
+                &format!("item-editor-placeholder-suggestions-{name}"),
+                &frame,
+            );
         }
     }
 }
