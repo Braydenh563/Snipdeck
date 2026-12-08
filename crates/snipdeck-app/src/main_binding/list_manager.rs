@@ -96,14 +96,17 @@ where
             items: to_i32(r.items),
             icon: crate::binding::list_glyph(
                 &icons,
-                r.icon.or_else(|| (!r.palette).then_some(snipdeck_core::ListIcon::Folder)),
+                r.icon
+                    .or_else(|| (!r.palette).then_some(snipdeck_core::ListIcon::Folder)),
                 r.palette,
                 &palette_glyph,
             ),
             palette: r.palette,
-            swatches: model(r.swatches.iter().map(|[r, g, b, a]| {
-                slint::Color::from_argb_u8(*a, *r, *g, *b)
-            })),
+            swatches: model(
+                r.swatches
+                    .iter()
+                    .map(|[r, g, b, a]| slint::Color::from_argb_u8(*a, *r, *g, *b)),
+            ),
             color: crate::palette::list_icon_tint(r.accent, screen.dark),
             tinted: r.accent.is_some(),
             can_up: r.can_up,

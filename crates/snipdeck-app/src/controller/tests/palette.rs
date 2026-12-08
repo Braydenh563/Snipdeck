@@ -464,7 +464,13 @@ fn a_palette_row_keeps_at_most_six_colours() {
 #[test]
 fn the_list_menu_of_the_shown_palette_opens_the_palette_menu_from_the_keyboard() {
     let mut w = palette_world();
-    let index = w.ctl.view().tabs.iter().position(|t| t.active).expect("tab");
+    let index = w
+        .ctl
+        .view()
+        .tabs
+        .iter()
+        .position(|t| t.active)
+        .expect("tab");
     // Menu key or Shift+F10 on the tab opens the list menu, whose last row is the palette's.
     w.ctl.open_list_menu(index);
     assert!(w.ctl.view().list_menu_palette);

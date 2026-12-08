@@ -68,16 +68,17 @@ fn count(frame: &Frame, colour: [u8; 3]) -> usize {
 fn a_palette_row_shows_its_colours_and_a_plain_list_row_shows_none() {
     let plain = manager(false, vec![entry("Brand", false)]).render_settled();
     let palette = manager(false, vec![entry("Brand", true)]).render_settled();
-    assert_eq!(count(&plain, [0xFF, 0x00, 0xFF]), 0, "a list has no swatches");
+    assert_eq!(
+        count(&plain, [0xFF, 0x00, 0xFF]),
+        0,
+        "a list has no swatches"
+    );
     assert_eq!(count(&plain, [0x00, 0xFF, 0x00]), 0);
     assert!(
         count(&palette, [0xFF, 0x00, 0xFF]) > 20,
         "the palette's first colour is drawn"
     );
-    assert!(
-        count(&palette, [0x00, 0xFF, 0x00]) > 20,
-        "and its second"
-    );
+    assert!(count(&palette, [0x00, 0xFF, 0x00]) > 20, "and its second");
     assert_ne!(plain.rgb, palette.rgb, "the two rows differ");
 }
 
@@ -93,7 +94,11 @@ fn a_palette_row_says_palette_to_a_screen_reader() {
             .map(|d| d.to_string())
             .unwrap_or_default()
     };
-    assert!(described("Brand").starts_with("Palette"), "{}", described("Brand"));
+    assert!(
+        described("Brand").starts_with("Palette"),
+        "{}",
+        described("Brand")
+    );
     assert!(!described("Notes").contains("Palette"));
 }
 
@@ -163,12 +168,17 @@ fn a_swatch_tip_says_what_the_clicks_do() {
         .expect("the strip");
     let at = strip.absolute_position();
     // Inside the first square (8 px in, 4 px down, a square is at least 16 px).
-    h.component.window().dispatch_event(WindowEvent::PointerMoved {
-        position: LogicalPosition::new(at.x + 14.0, at.y + 10.0),
-    });
+    h.component
+        .window()
+        .dispatch_event(WindowEvent::PointerMoved {
+            position: LogicalPosition::new(at.x + 14.0, at.y + 10.0),
+        });
     h.advance(std::time::Duration::from_millis(900));
     let tip = h.component.get_tooltip_shown().to_string();
-    assert!(tip.starts_with("Pink"), "the colour's own words come first: {tip:?}");
+    assert!(
+        tip.starts_with("Pink"),
+        "the colour's own words come first: {tip:?}"
+    );
     assert!(tip.contains("Click to use"), "{tip:?}");
     assert!(tip.contains("Shift+click to copy"), "{tip:?}");
     assert!(tip.contains("Right-click for more"), "{tip:?}");
