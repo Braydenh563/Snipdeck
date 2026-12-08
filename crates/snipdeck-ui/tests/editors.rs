@@ -444,7 +444,20 @@ fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
             .find(|e| e.accessible_label().as_deref() == Some("Placeholders"))
             .expect("the suggestion list is open");
         let (pos, size) = (popup.absolute_position(), popup.size());
-        let row_h = (size.height - 10.0) / ROWS as f32;
+        // The rows themselves (not a guess from the popup's height: the padding and row height scale with the text).
+        let mut rows: Vec<_> = ElementQuery::from_root(&h.component)
+            .match_accessible_role(AccessibleRole::ListItem)
+            .find_all()
+            .into_iter()
+            .map(|e| (e.absolute_position(), e.size()))
+            .filter(|(p, _)| p.y >= pos.y && p.y < pos.y + size.height)
+            .collect();
+        rows.sort_by(|a, b| a.0.y.total_cmp(&b.0.y));
+        assert_eq!(
+            rows.len(),
+            ROWS,
+            "every suggestion is a row of the open list"
+        );
         let name = format!(
             "{}{}{}",
             if dark { "dark" } else { "light" },
@@ -453,8 +466,8 @@ fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
         );
         // Along the right quarter of every row (past the longest label) nothing is drawn but the row itself: the help text under the popup would show
         // here if the popup let it through, or were painted over by it.
-        for i in 0..ROWS {
-            let cy = pos.y + 5.0 + row_h * (i as f32 + 0.5);
+        for (i, (row_pos, row_size)) in rows.iter().enumerate() {
+            let cy = row_pos.y + row_size.height / 2.0;
             for y in (cy as u32 - 2)..=(cy as u32 + 2) {
                 for x in ((pos.x + size.width * 0.75) as u32)..((pos.x + size.width - 14.0) as u32)
                 {
