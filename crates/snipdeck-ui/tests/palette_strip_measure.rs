@@ -22,6 +22,9 @@ use snipdeck_ui::{
 mod fixture;
 
 const MAGENTA: [u8; 3] = [0xFF, 0x00, 0xFF];
+/// The palette-actions button kept at the strip's right end (Space.hit-min wide): the squares and
+/// the "+N more" text share the rest.
+const BUTTON: u32 = 24;
 
 fn panel(width: u32, swatches: usize) -> Harness<PanelWindow> {
     let h = Harness::new(PanelWindow::new, width, 900);
@@ -58,7 +61,7 @@ fn strip(h: &Harness<PanelWindow>) -> Option<(f32, f32, f32, f32)> {
 fn squares(frame: &Frame, (left, top, width, height): (f32, f32, f32, f32)) -> (usize, bool) {
     let line = (top + height / 2.0).round() as u32;
     // The Panel draws a 1 px border on its right edge (x = 319 at 320 px): not the strip's.
-    let right = (left + width).round() as u32 - 1;
+    let right = (left + width).round() as u32 - 1 - BUTTON;
     let is_swatch = |px: [u8; 3]| px.iter().zip(MAGENTA).all(|(a, b)| a.abs_diff(b) <= 6);
     let mut runs = 0;
     let mut prev = false;
@@ -129,8 +132,9 @@ fn a_long_palette_shows_the_squares_that_fit_whole_then_the_count_left() {
     let f = h.render_settled();
     let r = strip(&h).expect("strip");
     let (runs, text) = squares(&f, r);
-    // 304 px inside the padding holds 11 squares of 24 px and a 2 px gap; two places go to the text.
-    assert_eq!(runs, 9, "strip {r:?}");
+    // 280 px inside the padding and the button holds 10 squares of 24 px and a 2 px gap; two
+    // places go to the text.
+    assert_eq!(runs, 8, "strip {r:?}");
     assert!(text, "the \"+31 more\" text is drawn after the squares");
     assert!(r.0 + r.2 <= 320.0);
 }
@@ -140,7 +144,11 @@ fn a_narrower_panel_shows_fewer_squares() {
     let h = panel(200, 10);
     let f = h.render_settled();
     let r = strip(&h).expect("strip");
-    assert_eq!(squares(&f, r).0, 5, "184 px holds 7, two go to the text");
+    assert_eq!(
+        squares(&f, r).0,
+        4,
+        "160 px beside the button holds 6, two go to the text"
+    );
     assert!(squares(&f, r).1);
 }
 
