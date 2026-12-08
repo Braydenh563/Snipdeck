@@ -30,14 +30,16 @@ impl Catalog {
         ))
     }
 
-    /// The icon rendered to a `px` x `px` PNG in the colour `rgba` (straight alpha), transparent
-    /// background. `None` for unknown ids and sizes outside 1..=2048.
+    /// The icon rendered to `px` x `px` straight-alpha RGBA pixels (row-major, 4 bytes each) in
+    /// the colour `rgba`, transparent background. `None` for unknown ids and sizes outside
+    /// 1..=2048. Raw pixels, not a PNG: an encode and decode cost seven times the render, on the
+    /// UI thread, for each icon scrolled into view.
     #[must_use]
     #[allow(
         clippy::many_single_char_names,
         reason = "r, g, b, a and w are the usual names"
     )]
-    pub fn icon_png(&self, id: &SymbolId, px: u32, rgba: [u8; 4]) -> Option<Vec<u8>> {
+    pub fn icon_rgba(&self, id: &SymbolId, px: u32, rgba: [u8; 4]) -> Option<Vec<u8>> {
         if px == 0 || px > 2048 {
             return None;
         }
@@ -56,7 +58,14 @@ impl Catalog {
             resvg::tiny_skia::Transform::from_scale(scale, scale),
             &mut pixmap.as_mut(),
         );
-        let straight = pixmap.take_demultiplied();
+        Some(pixmap.take_demultiplied())
+    }
+
+    /// [`Catalog::icon_rgba`] encoded as a PNG, for the clipboard and for export. `None` in the same
+    /// cases.
+    #[must_use]
+    pub fn icon_png(&self, id: &SymbolId, px: u32, rgba: [u8; 4]) -> Option<Vec<u8>> {
+        let straight = self.icon_rgba(id, px, rgba)?;
         let mut out = Vec::new();
         let mut enc = png::Encoder::new(&mut out, px, px);
         enc.set_color(png::ColorType::Rgba);

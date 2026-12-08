@@ -184,16 +184,7 @@ fn art(i: i32) -> slint::Image {
             Some(rgba) => (rgba, 72),
             None => return slint::Image::default(),
         },
-        Kind::Icon => {
-            let png = catalog.icon_png(&sym.id, 72, [255; 4]).expect("icon");
-            let mut reader = png::Decoder::new(std::io::Cursor::new(png.as_slice()))
-                .read_info()
-                .expect("png");
-            let mut buf = vec![0; reader.output_buffer_size().expect("size")];
-            let info = reader.next_frame(&mut buf).expect("frame");
-            buf.truncate(info.buffer_size());
-            (buf, 72)
-        }
+        Kind::Icon => (catalog.icon_rgba(&sym.id, 72, [255; 4]).expect("icon"), 72),
         Kind::Kaomoji | Kind::Character => return slint::Image::default(),
     };
     slint::Image::from_rgba8(
@@ -1430,4 +1421,114 @@ fn every_text_input_starts_at_the_placeholders_left_edge() {
     let g = Harness::new(snipdeck_ui::InputsGallery::new, 700, 640);
     let _ = g.render_settled();
     check(&g.component, "InputsGallery");
+}
+
+/// A full Icons grid, with every icon in one section.
+fn all_icons(cols: usize) -> Vec<SymbolRow> {
+    let (mut rows, mut y, mut flat) = (Vec::new(), 0.0, 0);
+    let all: Vec<usize> = Catalog::get().range(Kind::Icon).collect();
+    section(
+        &mut rows,
+        &mut y,
+        &mut flat,
+        "ALL",
+        all,
+        cols,
+        usize::MAX,
+        false,
+    );
+    rows
+}
+
+/// Scrolls the grid by `steps` wheel notches of 60 px, drawing the way the Windows backend does.
+fn wheel(s: &Shown, steps: usize) {
+    let at = slint::LogicalPosition::new(150.0, 300.0);
+    s.h.component
+        .window()
+        .dispatch_event(WindowEvent::PointerMoved { position: at });
+    slint::platform::update_timers_and_animations();
+    while s.h.damaged_area().is_some() {
+        slint::platform::update_timers_and_animations();
+    }
+    for _ in 0..steps {
+        s.h.component
+            .window()
+            .dispatch_event(WindowEvent::PointerScrolled {
+                position: at,
+                delta_x: 0.0,
+                delta_y: -60.0,
+            });
+        slint::platform::update_timers_and_animations();
+        while s.h.damaged_area().is_some() {
+            slint::platform::update_timers_and_animations();
+        }
+    }
+}
+
+/// Scrolling the Icons grid only asks for the icons that scroll in: a row of cells at a time, not
+/// the kind. This guards the virtualisation; the cost of each icon is measured by
+/// `probe_scroll_cost` (a timing cannot be asserted).
+#[test]
+fn scrolling_icons_renders_only_the_rows_that_scroll_in() {
+    let total = Catalog::get().range(Kind::Icon).len();
+    let s = open(320, true, 3, all_icons);
+    ART_CALLS.with(|c| c.set(0));
+    wheel(&s, 0);
+    let cols = usize::try_from(*s.columns.borrow()).unwrap();
+    let first = ART_CALLS.with(std::cell::Cell::get);
+    assert!(
+        first > 0 && first < 400,
+        "{first} icons rendered to open, {total} in the grid"
+    );
+    ART_CALLS.with(|c| c.set(0));
+    wheel(&s, 10);
+    let scrolled = ART_CALLS.with(std::cell::Cell::get);
+    // 600 px is 15 rows of 40 px (the row height `section` sets; change both together); three
+    // more for the partly shown rows at each edge.
+    assert!(
+        scrolled > 0 && scrolled <= 18 * cols,
+        "{scrolled} icons rendered for 600 px of scroll at {cols} columns"
+    );
+}
+
+/// Scrolls a whole kind and reports the frame times and pictures asked for. A probe, not a check.
+#[test]
+#[ignore = "a timing probe, not a check"]
+#[expect(clippy::print_stdout, reason = "the probe prints its numbers")]
+fn probe_scroll_cost() {
+    fn all_emoji(cols: usize) -> Vec<SymbolRow> {
+        let (mut rows, mut y, mut flat) = (Vec::new(), 0.0, 0);
+        let all = arted(Catalog::get().range(Kind::Emoji));
+        section(
+            &mut rows,
+            &mut y,
+            &mut flat,
+            "ALL",
+            all,
+            cols,
+            usize::MAX,
+            false,
+        );
+        rows
+    }
+    type Rows = fn(usize) -> Vec<SymbolRow>;
+    let kinds: [(&str, i32, Rows); 2] = [("icons", 3, all_icons), ("emoji", 1, all_emoji)];
+    for (name, kind, rows) in kinds {
+        let s = open(320, true, kind, rows);
+        wheel(&s, 0);
+        ART_CALLS.with(|c| c.set(0));
+        let mut times: Vec<_> = (0..60)
+            .map(|_| {
+                let t = std::time::Instant::now();
+                wheel(&s, 1);
+                t.elapsed()
+            })
+            .collect();
+        times.sort();
+        let calls = ART_CALLS.with(std::cell::Cell::get);
+        println!(
+            "{name}: median {:?} p90 {:?} max {:?}, {calls} pictures over 60 steps",
+            times[30], times[54], times[59]
+        );
+    }
 }
