@@ -411,7 +411,9 @@ fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
         (false, true, 2.25, None, None),
     ];
     for (dark, hc, scale, overlay, hover) in looks {
-        let h = item_fit(ITEM.0, dark, |c| {
+        // Large text is given a tall window, as in the other 225% tests: the list is clipped by the scroll area, not
+        // see-through, where the window has no room for it.
+        let setup = |c: &ItemEditor| {
             let look = c.global::<SystemLook<'_>>();
             look.set_text_scale(scale);
             look.set_high_contrast(hc);
@@ -420,7 +422,14 @@ fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
             c.on_autocomplete_query(|_, _| {
                 ModelRc::new(VecModel::from((0..ROWS as i32).collect::<Vec<_>>()))
             });
-        });
+        };
+        let h = if scale > 1.0 {
+            let h = item((1100, 1500), dark);
+            setup(&h.component);
+            h
+        } else {
+            item_fit(ITEM.0, dark, setup)
+        };
         let window_colour = h.component.global::<SystemLook<'_>>().get_hc_window();
         let (overlay, hover) = match (overlay, hover) {
             (Some(o), Some(h)) => (o, h),
