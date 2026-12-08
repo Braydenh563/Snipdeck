@@ -1644,7 +1644,9 @@ export component ItemEditor inherits Window {
                         // window of its own.
                         if root.ac-open: Rectangle {
                             width: min(320px, content-slot.width);
-                            height: root.ac-rows.length * Space.s8 + 2 * Space.s1 + 2px;
+                            // A `MenuRow` is `max(32px, line + 8px)`: the surface grows with the text size, or the lower rows
+                            // would be drawn past it, over the help text.
+                            height: root.ac-rows.length * max(Space.s8, Type.line-base + Space.s2) + 2 * Space.s1 + 2px;
                             x: max(0px, min(content-field.absolute-position.x - content-slot.absolute-position.x + content-field.caret-x, content-slot.width - self.width));
                             // Under the caret line, or over it when the scroll area has no room below.
                             property <length> below: flick.absolute-position.y + flick.height - (content-field.absolute-position.y + content-field.caret-bottom);
