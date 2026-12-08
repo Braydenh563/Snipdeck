@@ -23,7 +23,7 @@ SPEC = {
     "store-poster-*.png": ((1440, 2160), 50 * MB, 2 / 3, [("name", (500, 100, 1340, 330)), ("tagline", (100, 345, 1340, 520))]),
     "store-box-*.png": ((2160, 2160), 50 * MB, 2 / 3, [("name", (1000, 120, 2100, 390)), ("tagline", (100, 440, 2060, 570))]),
     # every screenshot shares one left text column (promo_posters.SHOT_TEXT_X, centred on SHOT_CY): headline, then caption
-    "store-screenshot-*.png": ((3840, 2160), 50 * MB, 3 / 4, [("headline", (240, 470, 1400, 1000)), ("caption", (240, 1060, 1400, 1310))]),
+    "store-screenshot-*.png": ((3840, 2160), 50 * MB, 3 / 4, [("headline", (240, 490, 1400, 1020)), ("caption", (240, 1080, 1400, 1330))]),
     "github-social-preview.png": ((1280, 640), 1 * MB, None, [("name", (205, 200, 590, 310)), ("tagline", (72, 330, 560, 450))]),
     "readme-banner-*.png": ((1280, 400), 50 * MB, None, [("name", (185, 100, 560, 185)), ("tagline", (72, 205, 560, 310))]),
 }

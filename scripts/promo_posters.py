@@ -257,7 +257,8 @@ def box(shots: Path, theme: str) -> Image.Image:
 # Store screenshot layout (3840x2160), shared by all seven: a text column on the left, the window on the right, both
 # centred on SHOT_CY. The bottom quarter stays empty (the window ends by y=1560, the check's limit is 1620).
 SHOT_TEXT_X, SHOT_TEXT_W = 240, 1120
-SHOT_WIN = (1580, 130, 3660, 1540)  # the window's box, left aligned so it sits beside the text; tall windows fill its height
+SHOT_WIN = (1580, 130, 3680, 1580)  # the window's box (top 6% to just above the free quarter), left aligned beside the text
+# A wide window too big for the box at full height (the Main window) keeps the full height and bleeds off the right edge.
 SHOT_CY = (SHOT_WIN[1] + SHOT_WIN[3]) // 2
 SHOT_KICK = {"light": hue("blue", 700), "dark": hue("blue", 300)}
 SHOT_CAP = {"light": neutral(700), "dark": neutral(200)}
@@ -287,8 +288,13 @@ def screenshot(shots: Path, render: str, theme: str, kicker: str, headline: tupl
     behind it, the text column on the left; both centred on the same line."""
     size = (3840, 2160)
     dark = theme == "dark"
-    win, (_, y) = fit(load(shots, render, theme), SHOT_WIN, 2.0)
-    xy = (SHOT_WIN[0], y)
+    shot = load(shots, render, theme)
+    full_h = SHOT_WIN[3] - SHOT_WIN[1]
+    if SHOT_WIN[0] + shot.width * full_h / shot.height > size[0]:
+        win, xy = window_layer(shot, round(shot.width * full_h / shot.height)), (SHOT_WIN[0], SHOT_WIN[1])
+    else:
+        win, (_, y) = fit(shot, SHOT_WIN, 2.0)
+        xy = (SHOT_WIN[0], y)
     im = mid_backdrop(theme, size, SHOT_PAGE)
     cx, cy = xy[0] + win.width / 2, xy[1] + win.height / 2
     glow = Image.new("RGBA", (size[0] // 4, size[1] // 4), (0, 0, 0, 0))
