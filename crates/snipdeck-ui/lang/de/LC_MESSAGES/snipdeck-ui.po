@@ -96,6 +96,9 @@ msgstr "Jedes Mal eine neue zufällige ID"
 msgid "A one-character trigger fires every time you type it, even inside words. Two or more characters are safer."
 msgstr "Ein Kürzel aus einem Zeichen löst jedes Mal aus, wenn du es tippst, auch mitten in Wörtern. Zwei oder mehr Zeichen sind sicherer."
 
+msgid "A palette is a list of colours: its row shows a strip of swatches instead of a plain list icon."
+msgstr "Eine Palette ist eine Liste von Farben: Ihre Zeile zeigt einen Streifen aus Farbfeldern statt eines gewöhnlichen Listensymbols."
+
 msgid "A palette tab with a colour picker, every colour format, contrast checks and saved colours. Turn it off to hide the tab and its Ctrl+K commands."
 msgstr "Ein Paletten-Tab mit Farbauswahl, allen Farbformaten, Kontrastprüfungen und gespeicherten Farben. Ausschalten blendet den Tab und seine Ctrl+K-Befehle aus."
 
@@ -675,6 +678,9 @@ msgstr[1] "{} Textbausteine aus „{}“ entfernt"
 msgid "Click"
 msgstr "Klick"
 
+msgid "Click a swatch to use it, Shift+click to copy it. The … button, or Palette actions in the list's menu, copies, exports, shades and checks contrast."
+msgstr "Klick auf ein Farbfeld verwendet es, Shift+Klick kopiert es. Die Schaltfläche … oder „Palettenaktionen“ im Menü der Liste kopiert, exportiert, erzeugt Abstufungen und prüft Kontraste."
+
 msgid "Click copies"
 msgstr "Klick kopiert"
 
@@ -695,6 +701,9 @@ msgstr "Klick oder Enter wählt aus · Esc bricht ab · Pfeiltasten bewegen"
 
 msgid "Click pastes into {} · Shift+click copies"
 msgstr "Klick fügt in {} ein · Shift+Klick kopiert"
+
+msgid "Click to use · Shift+click to copy · Right-click for more"
+msgstr "Klicken zum Verwenden · Shift+Klick zum Kopieren · Rechtsklick für mehr"
 
 msgid "Clicking an item"
 msgstr "Klick auf einen Textbaustein"
@@ -2909,6 +2918,15 @@ msgstr "Bild auf oder Bild ab"
 
 msgid "Palette"
 msgstr "Palette"
+
+msgid "Palette actions"
+msgstr "Palettenaktionen"
+
+msgid "Palette actions…"
+msgstr "Palettenaktionen…"
+
+msgid "Palettes keep your colours"
+msgstr "Paletten bewahren Ihre Farben"
 
 msgid "Panel"
 msgstr "Panel"

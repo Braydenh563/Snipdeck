@@ -2140,8 +2140,11 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     }
     if differs(&|p| p.tabs == view.tabs && p.dark == view.dark) {
         let icons = ui::ListIcons::get(window).get_all();
+        let palette_glyph = ui::Icons::get(window).get_palette();
         window.set_tabs(model(
-            view.tabs.iter().map(|t| tab_item(t, view.dark, &icons)),
+            view.tabs
+                .iter()
+                .map(|t| tab_item(t, view.dark, &icons, &palette_glyph)),
         ));
         // The dock's handle wears the colour of the list on show.
         let accent = view.tabs.iter().find(|t| t.active).and_then(|t| t.accent);
@@ -2427,6 +2430,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     }
     window.set_list_menu_sort(crate::main_binding::sort_index(view.list_menu_sort));
     window.set_list_menu_css(view.list_menu_css);
+    window.set_list_menu_palette(view.list_menu_palette);
     if differs(&|p| p.toast == view.toast) {
         if let Some(toast) = &view.toast {
             {
@@ -2563,11 +2567,30 @@ pub(crate) fn to_i32(n: usize) -> i32 {
     i32::try_from(n).unwrap_or(i32::MAX)
 }
 
-fn tab_item(tab: &Tab, dark: bool, icons: &ModelRc<slint::Image>) -> ui::TabItem {
+fn tab_item(
+    tab: &Tab,
+    dark: bool,
+    icons: &ModelRc<slint::Image>,
+    palette_glyph: &slint::Image,
+) -> ui::TabItem {
     ui::TabItem {
         text: tab.name.as_str().into(),
         accent: list_color(tab.accent, dark),
-        icon: list_icon_image(icons, tab.icon),
+        icon: list_glyph(icons, tab.icon, tab.palette, palette_glyph),
+    }
+}
+
+/// The glyph a list wears: its own icon, else the palette icon when it is a palette (so a palette
+/// never looks like a plain list), else none.
+pub(crate) fn list_glyph(
+    icons: &ModelRc<slint::Image>,
+    icon: Option<ListIcon>,
+    palette: bool,
+    palette_glyph: &slint::Image,
+) -> slint::Image {
+    match icon {
+        None if palette => palette_glyph.clone(),
+        icon => list_icon_image(icons, icon),
     }
 }
 

@@ -18,6 +18,9 @@ export struct ListEntry {
     // The name, with its board in front while "All boards" is open.
     name: string,
     items: int,
+    // A palette (a list of colours): its words say so and `swatches` (its first colours) follow them.
+    palette: bool,
+    swatches: [color],
     icon: image,
     color: color,
     // The list has its own colour (else the icon takes the text colour).
@@ -190,7 +193,7 @@ export component ListManager inherits Window {
                         background: root.cursor == i ? Theme.bg-hover : transparent;
                         accessible-role: list-item;
                         accessible-label: list.name;
-                        accessible-description: @tr("{n} item" | "{n} items" % list.items);
+                        accessible-description: list.palette ? @tr("Palette") + " · " + @tr("{n} item" | "{n} items" % list.items) : @tr("{n} item" | "{n} items" % list.items);
 
                         // Dragging the row moves it by the rows the pointer passes (the buttons and keys do the same one step at a time).
                         property <int> drop-to: i;
@@ -253,13 +256,30 @@ export component ListManager inherits Window {
                                     overflow: elide;
                                     accessible-role: none;
                                 }
-                                Text {
-                                    text: @tr("{n} item" | "{n} items" % list.items);
-                                    color: Theme.text-secondary;
-                                    font-family: Fonts.sans;
-                                    font-size: Type.sm;
-                                    overflow: elide;
-                                    accessible-role: none;
+                                HorizontalLayout {
+                                    spacing: Space.s1;
+                                    Text {
+                                        text: list.palette ? @tr("Palette") + " · " + @tr("{n} item" | "{n} items" % list.items) : @tr("{n} item" | "{n} items" % list.items);
+                                        color: Theme.text-secondary;
+                                        font-family: Fonts.sans;
+                                        font-size: Type.sm;
+                                        overflow: elide;
+                                        accessible-role: none;
+                                    }
+                                    // A palette's own colours: tiny squares, so it reads as a palette and not as a list.
+                                    for c in list.swatches: VerticalLayout {
+                                        alignment: center;
+                                        Rectangle {
+                                            width: Space.s3;
+                                            height: Space.s3;
+                                            background: c;
+                                            border-radius: Radius.sm;
+                                            border-width: 1px;
+                                            border-color: Theme.border-default;
+                                            accessible-role: none;
+                                        }
+                                    }
+                                    Rectangle { horizontal-stretch: 1; }
                                 }
                             }
                             VerticalLayout {

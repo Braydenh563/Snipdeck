@@ -29,6 +29,8 @@ pub enum TipAction {
     ViewTile,
     /// Settings.
     Settings,
+    /// The Panel's Colours tab (palettes are saved from there).
+    Colours,
 }
 
 impl TipAction {
@@ -46,6 +48,7 @@ impl TipAction {
             Self::Shortcuts => Command::Shortcuts,
             Self::ViewTile => Command::ViewTile,
             Self::Settings => Command::Settings,
+            Self::Colours => Command::Colours,
         }
     }
 
@@ -65,7 +68,7 @@ pub struct Tip {
 }
 
 /// The cards, in the order a new user meets the features (the order of `TipTexts`).
-pub const TIPS: [Tip; 11] = [
+pub const TIPS: [Tip; 12] = [
     Tip {
         action: TipAction::ShowPanel,
     },
@@ -98,6 +101,9 @@ pub const TIPS: [Tip; 11] = [
     },
     Tip {
         action: TipAction::Settings,
+    },
+    Tip {
+        action: TipAction::Colours,
     },
 ];
 

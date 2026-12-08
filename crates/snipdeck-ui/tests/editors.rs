@@ -1082,7 +1082,7 @@ fn help_about_light_and_dark() {
     assert_golden("help-about-dark", &render(&h));
 }
 
-/// The Tips tab: eleven cards (title, two lines, a picture, "Try it") in a scrolling list. The first
+/// The Tips tab: twelve cards (title, two lines, a picture, "Try it") in a scrolling list. The first
 /// four show at the Help window's opening size.
 #[test]
 fn help_tips_light_and_dark() {
@@ -1101,7 +1101,7 @@ fn help_tips_light_and_dark() {
     assert_golden("help-tips-dark", &render(&h));
 }
 
-/// Every tip picture (`TipArt`, one per card), on a window tall enough to show all eleven cards.
+/// Every tip picture (`TipArt`, one per card), on a window tall enough to show all twelve cards.
 #[test]
 fn help_tips_show_every_picture() {
     let h = Harness::new(HelpWindow::new, 420, 3600);

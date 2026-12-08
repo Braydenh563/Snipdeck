@@ -225,6 +225,11 @@ pub struct SideList {
     pub icon: Option<ListIcon>,
     /// How many items it holds.
     pub count: usize,
+    /// The list is a palette: it wears the palette icon (unless it has its own) and its colours.
+    pub palette: bool,
+    /// A palette's first colours as red, green, blue, alpha (at most [`LIST_SWATCHES`]); none
+    /// for any other list.
+    pub swatches: Vec<[u8; 4]>,
     /// The list that keeps this list's items when it is deleted without them (the first other
     /// list of its board), or `None` when it is the board's only list and a new one takes them.
     pub kept_by: Option<String>,
@@ -423,6 +428,7 @@ pub struct MainModel {
     /// every list with "All boards" (blind-1 H9).
     scope: HashSet<ListId>,
     list_counts: HashMap<ListId, usize>,
+    list_swatches: HashMap<ListId, Vec<[u8; 4]>>,
     /// The tags in sidebar order (each with the tags nested under it right after it).
     tags: Vec<Tag>,
     tree: TagTree,
@@ -558,6 +564,38 @@ fn list_labels_of(boards: &[(Board, Vec<List>)]) -> HashMap<ListId, ListLabel> {
         .collect()
 }
 
+/// How many colours a palette list shows in a row (the sidebar, the Manage lists window).
+pub const LIST_SWATCHES: usize = 6;
+
+/// Each palette list's first [`LIST_SWATCHES`] colours (a plain, not sensitive, text or code item
+/// holding one colour), in the items' order. Other lists have no entry.
+fn palette_swatches(
+    boards: &[(snipdeck_core::Board, Vec<List>)],
+    items: &[std::rc::Rc<Item>],
+) -> HashMap<ListId, Vec<[u8; 4]>> {
+    let mut out: HashMap<ListId, Vec<[u8; 4]>> = boards
+        .iter()
+        .flat_map(|(_, lists)| lists)
+        .filter(|l| l.view == snipdeck_core::ListView::Palette)
+        .map(|l| (l.id, Vec::new()))
+        .collect();
+    for item in items {
+        let Some(colours) = out.get_mut(&item.list_id) else {
+            continue;
+        };
+        if colours.len() >= LIST_SWATCHES
+            || item.sensitive
+            || !matches!(item.kind, ItemKind::Text | ItemKind::Code)
+        {
+            continue;
+        }
+        if let Some(c) = snipdeck_colour::literal(&item.preview) {
+            colours.push([c.r, c.g, c.b, c.a]);
+        }
+    }
+    out
+}
+
 /// How many items are in each list, carry each tag or any tag under it (each item once), and
 /// carry each tag itself.
 fn counts(
@@ -608,6 +646,7 @@ impl MainModel {
             lists: Vec::new(),
             scope: HashSet::new(),
             list_counts: HashMap::new(),
+            list_swatches: HashMap::new(),
             tags: Vec::new(),
             tree: TagTree::default(),
             tag_counts: HashMap::new(),
@@ -723,6 +762,7 @@ impl MainModel {
             Vec::new()
         };
         let (list_counts, _, _) = counts(&items, &tree);
+        let list_swatches = palette_swatches(&snapshot.boards, &items);
         let scoped: Vec<std::rc::Rc<Item>> = items
             .iter()
             .filter(|i| scope.contains(&i.list_id))
@@ -734,6 +774,7 @@ impl MainModel {
         self.lists = lists;
         self.scope = scope;
         self.list_counts = list_counts;
+        self.list_swatches = list_swatches;
         self.tags = tags;
         self.tree = tree;
         self.tag_counts = tag_counts;
@@ -899,6 +940,8 @@ impl MainModel {
                 accent: l.accent,
                 icon: l.icon,
                 count: self.list_counts.get(&l.id).copied().unwrap_or(0),
+                palette: l.view == snipdeck_core::ListView::Palette,
+                swatches: self.list_swatches.get(&l.id).cloned().unwrap_or_default(),
                 kept_by: self
                     .board_lists
                     .iter()
