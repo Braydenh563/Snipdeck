@@ -30,9 +30,8 @@ SPEC = {
     "store-screenshot-*-main.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (300, 100, 3540, 270))]),
     "store-screenshot-*-picker.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (300, 100, 3540, 270))]),
     "store-screenshot-*-editor.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (300, 100, 3540, 270))]),
-    "store-screenshot-*-lists.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (300, 100, 3540, 270))]),
-    "github-social-preview.png": ((1280, 640), 1 * MB, None, [("name", (180, 80, 590, 190)), ("tagline", (72, 200, 560, 340))]),
-    "readme-banner-*.png": ((1280, 400), 50 * MB, None, [("name", (160, 60, 560, 160)), ("tagline", (72, 165, 560, 290))]),
+    "github-social-preview.png": ((1280, 640), 1 * MB, None, [("name", (205, 200, 590, 310)), ("tagline", (72, 330, 560, 450))]),
+    "readme-banner-*.png": ((1280, 400), 50 * MB, None, [("name", (185, 100, 560, 185)), ("tagline", (72, 205, 560, 310))]),
 }
 
 
@@ -80,7 +79,13 @@ def main() -> int:
             if p.stat().st_size >= cap:
                 notes.append(f"{p.stat().st_size} bytes >= {cap}")
             px = np.asarray(im.convert("RGB"))
+            if "screenshot" in p.name:  # the Store: no extremely light or dark colours (backdrop, read at the corners)
+                y = lum(px[5, 5].astype(float)) ** 0.5 * 255
+                if not 40 <= y <= 215:
+                    notes.append(f"backdrop too {'dark' if y < 40 else 'light'} ({y:.0f})")
             line = f"{p.name:44} {im.size[0]}x{im.size[1]} {p.stat().st_size / 1e3:7.0f} KB"
+            if "screenshot" in p.name:
+                line += f"  bg {lum(px[5, 5].astype(float)) ** 0.5 * 255:.0f}"
             if free is not None:
                 n = edges_in(px, round(im.height * free))
                 line += f"  free-zone edges {n}"

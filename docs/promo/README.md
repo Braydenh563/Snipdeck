@@ -2,7 +2,7 @@
 
 Everything here is built from the app's own 2x test renders by `python3 scripts/promo_video.py`
 (`--posters` builds only the images, without cargo if you pass `--shots DIR`). The films are not committed (build,
-then upload); the poster set is committed in `docs/promo/posters/`, with the nine renders it was built from in
+then upload); the poster set is committed in `docs/promo/posters/`, with the eight renders it was built from in
 `docs/promo/posters-src/`, so it can be rebuilt and improved without the 40-minute cargo render.
 
 ## Films (`docs/promo/`)
@@ -21,7 +21,7 @@ then upload); the poster set is committed in `docs/promo/posters/`, with the nin
 | `store-hero-dark.png`, `store-hero-light.png` | 3840x2160 | Store listing > Store logos and art > **Super hero art** (16:9). No text or UI; nothing key in the bottom third |
 | `store-poster-dark.png`, `store-poster-light.png` | 1440x2160 | Store > **Poster art** (2:3). Name in the upper two-thirds, lower third empty |
 | `store-box-dark.png`, `store-box-light.png` | 2160x2160 | Store > **Box art** (1:1). Same rule |
-| `store-screenshot-01-main.png` ... `-07-lists.png` | 3840x2160 | Store > **Screenshots** (5-8; upload in order, mixed light and dark). Real windows, captions in the top two-thirds, bottom quarter empty. Use the file names as a guide for the caption text field |
+| `store-screenshot-01-main.png` ... `-07-settings.png` | 3840x2160 | Store > **Screenshots** (5-8; upload in order, mixed light and dark). Real windows on a mid-tone backdrop (the Store asks for no extreme light or dark), plain captions, windows end above y=1560 (bottom quarter empty). Use the file names as a guide for the caption text field |
 | `github-social-preview.png` | 1280x640, under 1 MB | GitHub > repo **Settings > General > Social preview** |
 | `readme-banner-light.png`, `readme-banner-dark.png` | 1280x400 | optional, in addition to the README hero (`docs/images/hero-*.png`, which stays as is); not added to `README.md` yet |
 
@@ -38,7 +38,7 @@ Store 1:1 (300x300 app tile) is `docs/images/store-logo-300.png`; the 1920x1080 
 
 ## Reproduce and improve (nothing here needs starting over)
 
-Everything that makes the images is in the repo: the scripts, the nine 2x renders they use (`posters-src/`), the
+Everything that makes the images is in the repo: the scripts, the eight 2x renders they use (`posters-src/`), the
 resulting PNGs and a manifest.
 
 0. **Quick rebuild** (10 s, python3 + pillow only): `python3 scripts/promo_video.py --shots docs/promo/posters-src --posters`.

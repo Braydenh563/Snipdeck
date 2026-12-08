@@ -31,14 +31,13 @@ SOCIAL_MAX = 1_000_000  # GitHub: social preview under 1 MB
 
 # (output stem, render name, theme, caption). Captions are plain descriptions: no claims, no logos (Store rules).
 SCREENSHOTS = (
-    ("main", "main", "light", "The main window: every list and snippet in one place"),
-    ("panel", "panel", "dark", "The Panel: a small window to search and paste"),
-    ("picker", "picker", "light", "The Picker: find a snippet and paste it"),
-    ("editor", "item-editor-text", "dark", "The snippet editor"),
-    ("fill", "fill", "light", "Fill in a template's placeholders before pasting"),
-    ("symbols", "symbols-emoji-320", "dark", "Symbols and emoji, one click from the Panel"),
+    ("main", "main", "light", "Main window"),
+    ("panel", "panel", "dark", "Panel"),
+    ("picker", "picker", "light", "Picker"),
+    ("editor", "item-editor-text", "dark", "Snippet editor"),
+    ("fill", "fill", "light", "Template fill-in"),
+    ("symbols", "symbols-emoji-320", "dark", "Symbols and emoji"),
     ("settings", "settings", "light", "Settings"),
-    ("lists", "main-nested-groups", "dark", "Lists and groups in the sidebar"),
 )
 
 
@@ -90,6 +89,15 @@ def backdrop(theme: str, size: tuple[int, int], glow: float = 0.0, at: tuple[flo
     return im
 
 
+SHOT_BG = {"light": ((204, 212, 227), (188, 198, 216)), "dark": ((52, 62, 80), (38, 46, 62))}  # mid-tones: the Store asks for no extreme light or dark
+
+
+def mid_backdrop(theme: str, size: tuple[int, int]) -> Image.Image:
+    top, bot = SHOT_BG[theme]
+    ramp = Image.linear_gradient("L").resize(size)
+    return Image.composite(Image.new("RGB", size, bot), Image.new("RGB", size, top), ramp).convert("RGBA")
+
+
 def rounded_mask(size: tuple[int, int], r: float) -> Image.Image:
     k = 3
     m = Image.new("L", (size[0] * k, size[1] * k), 0)
@@ -110,7 +118,11 @@ def window_layer(im: Image.Image, width: int) -> Image.Image:
     """A real render at `width`, with the stage's rounded corners (14 px per 1920 of frame, scaled with the window)."""
     h = round(im.height * width / im.width)
     w = im.resize((width, h), Image.LANCZOS)
-    w.putalpha(rounded_mask(w.size, max(8, width * 0.0075)))
+    r = max(8, width * 0.0075)
+    w.putalpha(rounded_mask(w.size, r))
+    edge = Image.new("RGBA", w.size, (0, 0, 0, 0))  # a hairline so a dark window still reads on a dark page
+    ImageDraw.Draw(edge).rounded_rectangle((0, 0, w.width - 1, w.height - 1), r, outline=(255, 255, 255, 46), width=max(1, round(width / 1400)))
+    w.alpha_composite(edge)
     return w
 
 
@@ -178,9 +190,9 @@ def hero(theme: str) -> Image.Image:
     size = (3840, 2160)
     dark = theme == "dark"
     im = backdrop(theme, size, 0.2 if dark else 0.1, (0.5, 0.33))
-    fan(im, (1920, 640), (1040, 700), 1300, 13, dark, n=9)
+    fan(im, (1920, 540), (1040, 700), 1240, 13, dark, n=9)
     icon = pv._icon(660)
-    drop(im, icon, (1920 - 330, 660 - 330), 44, 26, 130)
+    drop(im, icon, (1920 - 330, 560 - 330), 44, 26, 130)
     return im
 
 
@@ -224,40 +236,54 @@ def box(shots: Path, theme: str) -> Image.Image:
 
 
 def screenshot(shots: Path, render: str, theme: str, caption: str) -> Image.Image:
-    """Store screenshot 3840x2160: one real window and a short caption, the bottom quarter left empty (the window ends
-    at 1610 of 2160). A tall narrow window sits right with the caption beside it; a wide one has the caption above."""
+    """Store screenshot 3840x2160: one real window and a short caption, the bottom quarter left empty (windows end at
+    1560 of 2160, the limit is 1620). A tall narrow window sits right with the caption beside it; a wide one has the
+    caption above."""
     size = (3840, 2160)
-    im = backdrop(theme, size)
+    im = mid_backdrop(theme, size)
     shot = load(shots, render, theme)
     ink = pv.INK[theme]
     if shot.height / shot.width > 1.3:
-        win, xy = fit(shot, (1700, 200, 3540, 1610), 1.25)
+        win, xy = fit(shot, (1700, 200, 3540, 1560), 1.5)
         cf = pv.font(112, "Medium")
         lines = [pv.text_layer(t, cf, ink + (255,)) for t in pv.wrap(caption, cf, 1150)]
-        y = 780 - sum(x.height + 16 for x in lines) / 2
+        y = xy[1] + win.height / 2 - sum(x.height + 16 for x in lines) / 2  # centred on the window
         for lay in lines:  # left aligned
             im.alpha_composite(lay, (297, round(y)))
             y += lay.height + 16
     else:
-        centred(im, pv.text_layer(caption, pv.font(84, "Medium"), ink + (255,)), 130)
-        win, xy = fit(shot, (200, 330, 3640, 1610), 1.25)
+        centred(im, pv.text_layer(caption, pv.font(96, "Medium"), ink + (255,)), 120)
+        win, xy = fit(shot, (200, 330, 3640, 1560), 1.5)
     drop(im, win, xy, 56, 28, 170 if theme == "dark" else 80)
     return im
 
 
-def lockup(im: Image.Image, theme: str, x: int, y: int, icon: int, name: int, tag: int, max_w: int) -> int:
-    """Icon, name and wrapped tagline, left aligned from (x, y); returns the y below it."""
+def tag_lines(f, max_w: float) -> list[str]:
+    """The tagline on one line if it fits, else broken after the comma: 'Your snippets,' / 'one click from any app'."""
+    if f.getlength(pv.TAGLINE) <= max_w:
+        return [pv.TAGLINE]
+    head, tail = pv.TAGLINE.split(", ", 1)
+    return [head + ",", tail]
+
+
+def lockup(im: Image.Image, theme: str, x: int, y: int | None, icon: int, name: int, tag: int, max_w: int) -> int:
+    """Icon, name and tagline, left aligned from x; y=None centres the block vertically. Returns the y below it."""
     ink, grey = pv.INK[theme], pv.GREY[theme]
+    tf = pv.font(tag)
+    lines = [pv.text_layer(t, tf, grey + (255,)) for t in tag_lines(tf, max_w)]
+    lead = round(tag * 1.3)
+    gap = round(icon * 0.3)
+    if y is None:
+        block = icon + gap + lead * (len(lines) - 1) + lines[-1].height
+        y = (im.height - block) // 2
     ic = pv._icon(icon)
     im.alpha_composite(ic, (x, y))
     word = pv.text_layer("Snipdeck", pv.font(name, "SemiBold"), ink + (255,))
     im.alpha_composite(word, (x + icon + round(icon * 0.22), y + (icon - word.height) // 2))
-    ty = y + icon + round(icon * 0.3)
-    tf = pv.font(tag)
-    for line in pv.wrap(pv.TAGLINE, tf, max_w):
-        lay = pv.text_layer(line, tf, grey + (255,))
+    ty = y + icon + gap
+    for lay in lines:
         im.alpha_composite(lay, (x - 3, ty))
-        ty += lay.height + round(tag * 0.12)
+        ty += lead
     return ty
 
 
@@ -265,7 +291,7 @@ def social(shots: Path) -> Image.Image:
     """GitHub social preview 1280x640: name, tagline and the main window."""
     size = (1280, 640)
     im = backdrop("dark", size, 0.2, (0.78, 0.5))
-    lockup(im, "dark", 72, 84, 92, 78, 38, 470)
+    lockup(im, "dark", 72, None, 100, 84, 40, 470)
     win, xy = fit(load(shots, "main", "dark"), (590, 70, 1230, 570), 1.0)
     drop(im, win, xy, 22, 12, 190)
     return im
@@ -275,7 +301,7 @@ def banner(shots: Path, theme: str) -> Image.Image:
     """README banner 1280x400: name and tagline left, the main window bleeding off the bottom right."""
     size = (1280, 400)
     im = backdrop(theme, size, 0.18 if theme == "dark" else 0.08, (0.8, 0.5))
-    lockup(im, theme, 72, 70, 84, 70, 34, 470)
+    lockup(im, theme, 72, None, 84, 70, 34, 470)
     win = window_layer(load(shots, "main", theme), 680)
     drop(im, win, (560, 64), 22, 12, 170 if theme == "dark" else 70)
     return im
