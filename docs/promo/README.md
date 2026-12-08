@@ -1,8 +1,9 @@
 # Promo files: what goes where
 
 Everything here is built from the app's own 2x test renders by `python3 scripts/promo_video.py`
-(`--posters` builds only the images, without cargo if you pass `--shots DIR`). Outputs are not committed;
-build them, then upload.
+(`--posters` builds only the images, without cargo if you pass `--shots DIR`). The films are not committed (build,
+then upload); the poster set is committed in `docs/promo/posters/`, with the nine renders it was built from in
+`docs/promo/posters-src/`, so it can be rebuilt and improved without the 40-minute cargo render.
 
 ## Films (`docs/promo/`)
 
@@ -37,15 +38,19 @@ Store 1:1 (300x300 app tile) is `docs/images/store-logo-300.png`; the 1920x1080 
 
 ## Reproduce and improve (nothing here needs starting over)
 
-Everything that makes the images is in the repo; only the 2x renders and the PNGs are not committed.
+Everything that makes the images is in the repo: the scripts, the nine 2x renders they use (`posters-src/`), the
+resulting PNGs and a manifest.
 
+0. **Quick rebuild** (10 s, python3 + pillow only): `python3 scripts/promo_video.py --shots docs/promo/posters-src --posters`.
+   Needed only when the app's look changes:
 1. **Renders** (the only slow step, ~40 min at one cargo job): `scripts/release_shots.sh` or, by hand,
    `SNIPDECK_SHOT_SCALE=2 SNIPDECK_SHOTS_DIR=/tmp/snipdeck-shots CARGO_BUILD_JOBS=1 cargo test -p snipdeck-ui --no-fail-fast --locked -- --test-threads=4`
    (golden-compare failures at 2x are expected; the renders are written first).
-   In a memory-limited container (~14 GB), rustc is OOM-killed on `snipdeck-ui`; add
-   `--config 'profile.dev.package.snipdeck-ui.codegen-units=1' --config 'profile.test.package.snipdeck-ui.codegen-units=1'`
-   and `CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0`.
-2. **Posters**: `python3 scripts/promo_video.py --shots /tmp/snipdeck-shots --posters` (10 s; needs python3 with pillow only).
+   In a ~16 GB container rustc is OOM-killed on `snipdeck-ui` (it peaks near 14 GB, with or without codegen-units=1):
+   add swap first (`fallocate -l 16G /swapfile; chmod 600 /swapfile; mkswap /swapfile; swapon /swapfile`) and set
+   `CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0`. That built it.
+2. **Posters**: `python3 scripts/promo_video.py --shots /tmp/snipdeck-shots --posters`, then copy the renders named in the
+   manifest's `inputs` into `docs/promo/posters-src/` (a new window needs a line in `SCREENSHOTS`).
    A full `scripts/promo_video.py` run builds them too. The result is deterministic.
 3. **Check**: `python3 scripts/promo_posters_check.py docs/promo/posters` measures every file against the Store rules
    (pixel size, file size, bottom-third / bottom-quarter emptiness, text contrast) and exits non-zero on a failure.

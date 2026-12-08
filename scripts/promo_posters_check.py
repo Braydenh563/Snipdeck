@@ -20,9 +20,17 @@ MB = 1_000_000
 # glob -> (size, max bytes, free zone starts at this fraction of the height or None, [(label, text rectangle x0,y0,x1,y1)])
 SPEC = {
     "store-hero-*.png": ((3840, 2160), 50 * MB, 2 / 3, []),
-    "store-poster-*.png": ((1440, 2160), 50 * MB, 2 / 3, [("name", (100, 330, 1340, 580)), ("tagline", (100, 590, 1340, 790))]),
+    "store-poster-*.png": ((1440, 2160), 50 * MB, 2 / 3, [("name", (500, 100, 1340, 330)), ("tagline", (100, 345, 1340, 520))]),
     "store-box-*.png": ((2160, 2160), 50 * MB, 2 / 3, [("name", (1000, 120, 2100, 390)), ("tagline", (100, 440, 2060, 570))]),
-    "store-screenshot-*.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (300, 100, 3540, 270))]),
+    # tall narrow windows (panel, fill, symbols, settings) have the caption beside them, the rest above
+    "store-screenshot-*-panel.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (290, 500, 1450, 1100))]),
+    "store-screenshot-*-fill.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (290, 500, 1450, 1100))]),
+    "store-screenshot-*-symbols.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (290, 500, 1450, 1100))]),
+    "store-screenshot-*-settings.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (290, 500, 1450, 1100))]),
+    "store-screenshot-*-main.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (300, 100, 3540, 270))]),
+    "store-screenshot-*-picker.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (300, 100, 3540, 270))]),
+    "store-screenshot-*-editor.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (300, 100, 3540, 270))]),
+    "store-screenshot-*-lists.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (300, 100, 3540, 270))]),
     "github-social-preview.png": ((1280, 640), 1 * MB, None, [("name", (180, 80, 590, 190)), ("tagline", (72, 200, 560, 340))]),
     "readme-banner-*.png": ((1280, 400), 50 * MB, None, [("name", (160, 60, 560, 160)), ("tagline", (72, 165, 560, 290))]),
 }

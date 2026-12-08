@@ -1,4 +1,4 @@
 # promo posters (branch claude/promo-posters, PR into claude/compassionate-pascal-pod8ux)
-- done: scripts/promo_posters.py (hero, poster, box x light/dark; 7 Store screenshots; social preview; 2 banners), `--posters` flag + run on full render, docs/promo/README.md, posters/ gitignored; layout checked on stand-in renders.
-- next: real 2x renders (background cargo -> /tmp/snipdeck-shots) -> build, check names exist, view; reviewer (sonnet) measures sizes/contrast/bottom third; gate --changed; PR + hub message.
-- blocked: none. Renders not committed (gitignored); hub fetches from the output dir.
+- done: scripts/promo_posters.py + promo_posters_check.py, `--posters` (and on the full render); outputs committed in docs/promo/posters/, inputs in docs/promo/posters-src/ (rebuild in 10 s), manifest, docs/promo/README.md (file -> Store/GitHub/README, reproduce, OOM swap recipe). Checker: 17 files, 0 failing. Base fe5d295 merged.
+- next: independent reviewer (sonnet), fix findings, gate --changed, push, PR with ## Review, message hub.
+- blocked: none. README.md untouched (owner keeps the hero).

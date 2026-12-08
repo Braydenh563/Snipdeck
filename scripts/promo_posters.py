@@ -36,7 +36,8 @@ SCREENSHOTS = (
     ("picker", "picker", "light", "The Picker: find a snippet and paste it"),
     ("editor", "item-editor-text", "dark", "The snippet editor"),
     ("fill", "fill", "light", "Fill in a template's placeholders before pasting"),
-    ("settings", "settings", "dark", "Settings"),
+    ("symbols", "symbols-emoji-320", "dark", "Symbols and emoji, one click from the Panel"),
+    ("settings", "settings", "light", "Settings"),
     ("lists", "main-nested-groups", "dark", "Lists and groups in the sidebar"),
 )
 
@@ -184,16 +185,20 @@ def hero(theme: str) -> Image.Image:
 
 
 def poster(shots: Path, theme: str) -> Image.Image:
-    """Store poster art 1440x2160: icon, name and tagline, then the main window; everything above y=1440."""
+    """Store poster art 1440x2160: icon and name on one row, the tagline, then the main window; all above y=1440."""
     size = (1440, 2160)
     dark = theme == "dark"
     im = backdrop(theme, size, 0.18 if dark else 0.08, (0.5, 0.3))
     ink, grey = pv.INK[theme], pv.GREY[theme]
-    y = centred(im, pv._icon(190), 120) + 30
-    y = centred(im, pv.text_layer("Snipdeck", pv.font(176, "SemiBold"), ink + (255,)), y) + 8
+    icon = pv._icon(150)
+    word = pv.text_layer("Snipdeck", pv.font(150, "SemiBold"), ink + (255,))
+    gap = 28
+    x0 = (1440 - (icon.width + gap + word.width)) // 2
+    im.alpha_composite(icon, (x0, 120))
+    im.alpha_composite(word, (x0 + icon.width + gap, 120 + (icon.height - word.height) // 2))
     tf = pv.font(58)
-    y = centred(im, text_block(pv.wrap(pv.TAGLINE, tf, 980), tf, grey, 8), y) + 70
-    win, xy = fit(load(shots, "main", theme), (120, round(y), 1320, 1400), 1.0)
+    y = centred(im, text_block(pv.wrap(pv.TAGLINE, tf, 1000), tf, grey, 8), 120 + icon.height + 50) + 70
+    win, xy = fit(load(shots, "main", theme), (110, round(y), 1330, 1400), 1.0)
     drop(im, win, xy, 36, 18, 150 if dark else 70)
     return im
 
@@ -219,13 +224,23 @@ def box(shots: Path, theme: str) -> Image.Image:
 
 
 def screenshot(shots: Path, render: str, theme: str, caption: str) -> Image.Image:
-    """Store screenshot 3840x2160: one real window, a short caption above it, the bottom quarter left empty."""
+    """Store screenshot 3840x2160: one real window and a short caption, the bottom quarter left empty (the window ends
+    at 1610 of 2160). A tall narrow window sits right with the caption beside it; a wide one has the caption above."""
     size = (3840, 2160)
     im = backdrop(theme, size)
     shot = load(shots, render, theme)
-    cap = pv.text_layer(caption, pv.font(84, "Medium"), pv.INK[theme] + (255,))
-    centred(im, cap, 130)
-    win, xy = fit(shot, (200, 330, 3640, 1610), 1.25)  # the window ends at 1610 of 2160: the bottom quarter stays free
+    ink = pv.INK[theme]
+    if shot.height / shot.width > 1.3:
+        win, xy = fit(shot, (1700, 200, 3540, 1610), 1.25)
+        cf = pv.font(112, "Medium")
+        lines = [pv.text_layer(t, cf, ink + (255,)) for t in pv.wrap(caption, cf, 1150)]
+        y = 780 - sum(x.height + 16 for x in lines) / 2
+        for lay in lines:  # left aligned
+            im.alpha_composite(lay, (297, round(y)))
+            y += lay.height + 16
+    else:
+        centred(im, pv.text_layer(caption, pv.font(84, "Medium"), ink + (255,)), 130)
+        win, xy = fit(shot, (200, 330, 3640, 1610), 1.25)
     drop(im, win, xy, 56, 28, 170 if theme == "dark" else 80)
     return im
 
