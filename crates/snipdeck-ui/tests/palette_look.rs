@@ -155,7 +155,7 @@ fn the_strip_has_a_visible_button_that_opens_the_palette_menu() {
 
 #[test]
 fn a_swatch_tip_says_what_the_clicks_do() {
-    use slint::{LogicalPosition, platform::WindowEvent};
+    use slint::{ComponentHandle, LogicalPosition, platform::WindowEvent};
     let h = panel_with_strip();
     h.render_settled();
     let strip = ElementHandle::find_by_element_type_name(&h.component, "PaletteStrip")
