@@ -19,6 +19,11 @@
 <!-- screenshot: hero -->
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png"><img src="docs/images/hero-light.png" alt="The Main window, with the Panel beside it and the Picker open in front" width="900"></picture>
 
+<br><br>
+<img src="docs/promo/video/snipdeck-promo.gif" alt="An animated tour of Snipdeck" width="720">
+
+[Watch the full 97-second tour (MP4)](docs/promo/video/snipdeck-promo.mp4)
+
 </div>
 
 ---
