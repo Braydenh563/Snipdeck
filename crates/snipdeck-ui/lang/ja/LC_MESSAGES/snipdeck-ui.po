@@ -146,6 +146,9 @@ msgstr "AAA 7"
 msgid "AAA large 4.5"
 msgstr "AAA（大きい文字）4.5"
 
+msgid "AAA: 7 or more. AA: 4.5 or more. L: large text only, 3 or more. -: below 3."
+msgstr "AAA：7以上。AA：4.5以上。L：大きな文字のみ、3以上。-：3未満。"
+
 msgid "APCA Lc {}"
 msgstr "APCA Lc {}"
 
@@ -790,6 +793,9 @@ msgstr "内容"
 
 msgid "Contrast"
 msgstr "コントラスト"
+
+msgid "Contrast grid"
+msgstr "コントラスト表"
 
 msgid "Control"
 msgstr "コントロール"
@@ -3750,6 +3756,9 @@ msgstr "設定をリセットしました"
 msgid "Settings…"
 msgstr "設定…"
 
+msgid "Shades of a colour…"
+msgstr "色の濃淡…"
+
 msgid "Shift Enter"
 msgstr "Shift Enter"
 
@@ -4266,6 +4275,9 @@ msgstr "色の選択がタイムアウトしました"
 
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr "ファイルダイアログを開けませんでした。代わりにパスを入力してください。"
+
+msgid "The first {} of {} colours."
+msgstr "{}色目まで（全{}色）。"
 
 msgid "The form was closed without pasting"
 msgstr "貼り付けずにフォームを閉じました"
@@ -4790,6 +4802,9 @@ msgstr "ビューアー：{}"
 
 msgid "Violet"
 msgstr "バイオレット"
+
+msgid "WCAG contrast ratio: the text colour down the side, the background across the top."
+msgstr "WCAGコントラスト比：左が文字色、上が背景色。"
 
 msgid "Walk through the basics again."
 msgstr "基本操作をもう一度確認します。"
@@ -5667,6 +5682,18 @@ msgstr[0] "古いバックアップを {} 件削除しました。"
 msgid "{} on its own is used by every program. Add Ctrl, Alt or Win."
 msgstr "{} だけではすべてのプログラムが使っています。Ctrl、Alt、Win のいずれかを加えてください。"
 
+msgid "{} on {}: {} to 1, fails"
+msgstr "{}を{}の上に：{}対1、不合格"
+
+msgid "{} on {}: {} to 1, passes AA"
+msgstr "{}を{}の上に：{}対1、AA合格"
+
+msgid "{} on {}: {} to 1, passes AAA"
+msgstr "{}を{}の上に：{}対1、AAA合格"
+
+msgid "{} on {}: {} to 1, passes for large text only"
+msgstr "{}を{}の上に：{}対1、大きな文字のみ合格"
+
 msgid "{} opens menus and moves windows in other programs. Choose another."
 msgstr "{} は他のプログラムでメニューを開いたりウィンドウを動かしたりします。別のものを選んでください。"
 
@@ -5745,6 +5772,9 @@ msgstr "{}/{}"
 
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck は日付の形式 {} を認識しないため、そのままにしました。"
+
+msgid "{}: contrast"
+msgstr "{}：コントラスト"
 
 msgid "{}: it has no text (a picture or other content) and was skipped."
 msgstr "{}：テキストがない（画像などの内容）ため、スキップしました。"

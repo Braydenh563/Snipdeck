@@ -473,6 +473,12 @@ pub enum ChooseLabel {
     PaletteCopy(snipdeck_colour::PaletteCopy),
     /// The palette menu's "Export …" rows.
     PaletteFile(snipdeck_colour::PaletteFile),
+    /// The palette menu's "Contrast grid" row.
+    PaletteGrid,
+    /// The palette menu's "Shades of a colour…" row (opens the list of its colours).
+    PaletteShades,
+    /// A colour of the "Shades of a colour…" list: its title and hex, as the strip's tip says them.
+    PaletteColour(String),
 }
 
 /// One row of the Move or Colour choice.

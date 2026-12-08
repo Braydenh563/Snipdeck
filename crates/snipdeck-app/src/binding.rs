@@ -1980,7 +1980,19 @@ fn render_recent(window: &ui::PanelWindow, previous: Option<&View>, view: &View)
         window.set_recent_paused(paused);
     }
     if differs(&|p| p.viewer == view.viewer && p.dark == view.dark) {
-        window.set_viewer(crate::main_binding::viewer_data(view.viewer.as_ref()));
+        let mut data = crate::main_binding::viewer_data(view.viewer.as_ref());
+        if let Some((v, grid)) = view
+            .viewer
+            .as_ref()
+            .and_then(|v| v.grid.as_ref().map(|g| (v, g)))
+        {
+            let words = wording::palette_grid_words(window, &v.title, grid);
+            data.title = words.title.into();
+            data.note = words.note.into();
+            data.grid_n = i32::try_from(grid.colours.len()).unwrap_or(0);
+            data.grid = slint::ModelRc::new(slint::VecModel::from(words.cells));
+        }
+        window.set_viewer(data);
     }
     if differs(&|p| p.recent == view.recent && p.dark == view.dark) {
         let (rows, targets) = view.recent.as_ref().map_or((&[][..], &[][..]), |r| {
@@ -2295,11 +2307,18 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
             window.set_item_menu_open(true);
         } else if let Some(choose) = &view.choose_menu {
             // The second level is named after the row that opened it (blind test 1 H10), not "Item actions" again.
-            let parent = choose_menu_parent(choose).map_or_else(SharedString::new, |entry| {
-                wording::item_menu_label(window, entry)
-                    .trim_end_matches(['…', '.'])
-                    .into()
-            });
+            let shades = matches!(
+                choose.entries.first().map(|e| &e.label),
+                Some(crate::controller::ChooseLabel::PaletteColour(_))
+            );
+            let parent = if shades {
+                // The shades list is a level below the palette menu: named after its own row.
+                wording::palette_choice(window, wording::PaletteChoice::Shades)
+            } else {
+                choose_menu_parent(choose)
+                    .map_or_else(String::new, |entry| wording::item_menu_label(window, entry))
+            };
+            let parent: SharedString = parent.trim_end_matches(['…', '.']).into();
             window.set_item_menu_label(parent);
             // The second level (Move to… / Colour): one row per list or colour, checked when every
             // target already has it.
@@ -2339,6 +2358,13 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                     crate::controller::ChooseLabel::PaletteFile(f) => {
                         wording::palette_choice(window, wording::PaletteChoice::Export(*f)).into()
                     }
+                    crate::controller::ChooseLabel::PaletteGrid => {
+                        wording::palette_choice(window, wording::PaletteChoice::Grid).into()
+                    }
+                    crate::controller::ChooseLabel::PaletteShades => {
+                        wording::palette_choice(window, wording::PaletteChoice::Shades).into()
+                    }
+                    crate::controller::ChooseLabel::PaletteColour(tip) => tip.as_str().into(),
                 },
                 checked: e.checked,
                 shortcut: match e.label {
@@ -2854,7 +2880,11 @@ fn choose_menu_parent(choose: &crate::controller::ChooseMenu) -> Option<ItemMenu
         ChooseLabel::Colour(_) => Some(ItemMenuEntry::Colour),
         ChooseLabel::Transform(_) | ChooseLabel::ColourFormat(..) => Some(ItemMenuEntry::PasteAs),
         ChooseLabel::Tag(_) | ChooseLabel::NewTag => Some(ItemMenuEntry::Tags),
-        ChooseLabel::PaletteCopy(_) | ChooseLabel::PaletteFile(_) => Some(ItemMenuEntry::Palette),
+        ChooseLabel::PaletteCopy(_)
+        | ChooseLabel::PaletteFile(_)
+        | ChooseLabel::PaletteGrid
+        | ChooseLabel::PaletteShades
+        | ChooseLabel::PaletteColour(_) => Some(ItemMenuEntry::Palette),
     }
 }
 

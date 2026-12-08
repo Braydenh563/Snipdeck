@@ -40,6 +40,7 @@ mod format;
 mod model;
 mod names;
 mod palette;
+mod palette_grid;
 mod parse;
 mod picker;
 mod recents;
@@ -61,6 +62,7 @@ pub use palette::{
     PaletteColour, PaletteCopy, PaletteFile, file_stem, palette_file, palette_gpl, palette_png,
     palette_text, palette_txt, png_size, swatch_tip, words,
 };
+pub use palette_grid::{ContrastGrid, GRID_MAX, Level, contrast_grid};
 pub use parse::{ParseError, decimal, extract, literal, parse, parse_live};
 pub use picker::{
     InputModel, PickerStyle, render_square, render_wheel, square_at, square_point, wheel_at,

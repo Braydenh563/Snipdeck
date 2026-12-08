@@ -398,6 +398,7 @@ where
         self.panel_end_modes();
         self.panel_revealed = None;
         self.panel_viewer = None;
+        self.panel_grid = false;
         // A Panel the hotkey just opened may be taking the keyboard as it tucks: the Target
         // gets it back either way.
         let asked = self.keys_asked.is_some();

@@ -645,6 +645,10 @@ export component PanelWindow inherits Window {
     // that is collapsed away is "not visible" to Slint and would lose the keys, so the focus waits in `rest` and the
     // first character opens the search and moves into it).
     function focus-typing() {
+        // A viewer that is open (the contrast grid chosen from the palette menu) keeps the keys it took.
+        if (root.viewer.open) {
+            return;
+        }
         // The keys go back to the Panel: no header rename holds them any more.
         root.header-renaming-row = -1;
         if (root.search-shown) {
