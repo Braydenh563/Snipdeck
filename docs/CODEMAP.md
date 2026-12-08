@@ -11298,40 +11298,41 @@ measure | scripts/promo_audio.py:336
 
 ### scripts/promo_posters.py
 
-hue | scripts/promo_posters.py:45
-neutral | scripts/promo_posters.py:51
-sha | scripts/promo_posters.py:58
-load | scripts/promo_posters.py:62
-save | scripts/promo_posters.py:70
-dither | scripts/promo_posters.py:79
-backdrop | scripts/promo_posters.py:86
-mid_backdrop | scripts/promo_posters.py:103
-rounded_mask | scripts/promo_posters.py:109
-drop | scripts/promo_posters.py:116
-window_layer | scripts/promo_posters.py:125
-fit | scripts/promo_posters.py:137
-centred | scripts/promo_posters.py:145
-text_block | scripts/promo_posters.py:150
-note_card | scripts/promo_posters.py:160
-fan | scripts/promo_posters.py:180
-hero | scripts/promo_posters.py:196
-poster | scripts/promo_posters.py:207
-box | scripts/promo_posters.py:226
-screenshot | scripts/promo_posters.py:246
-tag_lines | scripts/promo_posters.py:269
-lockup | scripts/promo_posters.py:277
-social | scripts/promo_posters.py:298
-banner | scripts/promo_posters.py:308
-write_manifest | scripts/promo_posters.py:318
-build | scripts/promo_posters.py:332
+hue | scripts/promo_posters.py:53
+neutral | scripts/promo_posters.py:59
+sha | scripts/promo_posters.py:66
+load | scripts/promo_posters.py:70
+save | scripts/promo_posters.py:78
+dither | scripts/promo_posters.py:87
+backdrop | scripts/promo_posters.py:94
+mid_backdrop | scripts/promo_posters.py:114
+rounded_mask | scripts/promo_posters.py:120
+drop | scripts/promo_posters.py:127
+window_layer | scripts/promo_posters.py:136
+fit | scripts/promo_posters.py:148
+centred | scripts/promo_posters.py:156
+text_block | scripts/promo_posters.py:161
+note_card | scripts/promo_posters.py:171
+fan | scripts/promo_posters.py:191
+hero | scripts/promo_posters.py:207
+poster | scripts/promo_posters.py:218
+box | scripts/promo_posters.py:237
+shot_text | scripts/promo_posters.py:266
+screenshot | scripts/promo_posters.py:285
+tag_lines | scripts/promo_posters.py:305
+lockup | scripts/promo_posters.py:313
+social | scripts/promo_posters.py:334
+banner | scripts/promo_posters.py:344
+write_manifest | scripts/promo_posters.py:354
+build | scripts/promo_posters.py:368
 
 ### scripts/promo_posters_check.py
 
-lum | scripts/promo_posters_check.py:38
-contrast | scripts/promo_posters_check.py:44
-text_contrast | scripts/promo_posters_check.py:49
-edges_in | scripts/promo_posters_check.py:59
-main | scripts/promo_posters_check.py:66
+lum | scripts/promo_posters_check.py:32
+contrast | scripts/promo_posters_check.py:38
+text_contrast | scripts/promo_posters_check.py:43
+edges_in | scripts/promo_posters_check.py:53
+main | scripts/promo_posters_check.py:60
 
 ### scripts/promo_video.py
 
