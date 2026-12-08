@@ -65,6 +65,45 @@ export global MenuTexts {
     pure public function item-open-in-colours() -> string {
         return @tr("Open in Colours");
     }
+    // The Panel's "Palette" row of a palette list's colour (its second level holds the rows below).
+    pure public function item-palette() -> string {
+        return @tr("Palette");
+    }
+    // The palette menu's rows, by position: copy every colour of the palette as text, then save it as a file.
+    pure public function palette-choice(index: int) -> string {
+        return index == 0 ? @tr("Copy all as HEX")
+            : index == 1 ? @tr("Copy all as CSS variables")
+            : index == 2 ? @tr("Copy all as SCSS")
+            : index == 3 ? @tr("Copy all as JSON")
+            : index == 4 ? @tr("Copy all as Tailwind")
+            : index == 5 ? @tr("Copy all comma-separated")
+            : index == 6 ? @tr("Export as PNG picture…")
+            : index == 7 ? @tr("Export as GIMP palette (.gpl)…")
+            : index == 8 ? @tr("Export as text file (.txt)…")
+            : index == 9 ? @tr("Contrast grid")
+            : @tr("Shades of a colour…");
+    }
+    // The contrast grid in the Panel's viewer: its title (the palette's name), the two lines that say what the table
+    // is and what its codes mean, and the note for a palette of more colours than the grid takes.
+    pure public function palette-grid-title(name: string) -> string {
+        return @tr("{}: contrast", name);
+    }
+    pure public function palette-grid-heading() -> string {
+        return @tr("WCAG contrast ratio: the text colour down the side, the background across the top.");
+    }
+    pure public function palette-grid-legend() -> string {
+        return @tr("AAA: 7 or more. AA: 4.5 or more. L: large text only, 3 or more. -: below 3.");
+    }
+    // What a screen reader says for one cell: the text colour, the background, the ratio and how it rates.
+    pure public function palette-grid-speak(text: string, background: string, ratio: string, level: int) -> string {
+        return level == 0 ? @tr("{} on {}: {} to 1, passes AAA", text, background, ratio)
+            : level == 1 ? @tr("{} on {}: {} to 1, passes AA", text, background, ratio)
+            : level == 2 ? @tr("{} on {}: {} to 1, passes for large text only", text, background, ratio)
+            : @tr("{} on {}: {} to 1, fails", text, background, ratio);
+    }
+    pure public function palette-grid-cut(shown: int, total: int) -> string {
+        return @tr("The first {} of {} colours.", shown, total);
+    }
     // "Paste as…" and its choices (the item menu's second level).
     pure public function item-paste-as() -> string {
         return @tr("Paste as…");

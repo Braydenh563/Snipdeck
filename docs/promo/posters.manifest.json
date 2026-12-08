@@ -50,32 +50,32 @@
       "bytes": 1136716
     },
     "store-screenshot-01-main.png": {
-      "sha256": "9c38adbe04f80557abd8fdeca13d2edd23871a8f45200cd4d6c484206c570f85",
-      "bytes": 2844346
+      "sha256": "0e15db192eed14c1bf29a0b13cc74cc36c64865a08195e4db0c97d2b30407e7e",
+      "bytes": 3965865
     },
     "store-screenshot-02-panel.png": {
-      "sha256": "0791d26624768dc864a2d3f1b82531f9a6bd448c66aa52f5ff4eb5034edc94e2",
-      "bytes": 3310514
+      "sha256": "50ead612b5206db75f16a89c81af262995f24459ece113dadf4f62d61816f826",
+      "bytes": 4843007
     },
     "store-screenshot-03-picker.png": {
-      "sha256": "78d77f41f56f60b65e0d25925d378276405e07e9cadf7afedd2a6f700acc1ab2",
-      "bytes": 3144354
+      "sha256": "ea1945ed5a219741d1638f63aadf0b9b0bc12823179996f2811b4b6d95beb1f6",
+      "bytes": 4228173
     },
     "store-screenshot-04-editor.png": {
-      "sha256": "d14d95e6a4234dda5498da01c7cb17cce2ce0762d2dc67fea7b8ef330b984633",
-      "bytes": 3038264
+      "sha256": "04634348fb9c7306bf44d995ad94e2840ae551cfd9f584ed5df11500b10c92ee",
+      "bytes": 4207089
     },
     "store-screenshot-05-fill.png": {
-      "sha256": "e0b18477fcc70730b9c24a0ee95407e53873e4e33c1249cd3612b4597675672e",
-      "bytes": 3112705
+      "sha256": "277fadb7f2bec5a55dc0a7c7ff86e122d64d7e66eadc6b40ff4c921b2f59326b",
+      "bytes": 4436948
     },
     "store-screenshot-06-symbols.png": {
-      "sha256": "3fd800600d3f08154c3702854257d750dc1b2c0b070335de4a1212cbfbd99fca",
-      "bytes": 3363503
+      "sha256": "867e92efdf5fdfa07f5bff0114cd7e4d1caa39b478026bc9945708c1bd701a8e",
+      "bytes": 4885375
     },
     "store-screenshot-07-settings.png": {
-      "sha256": "9a90b5e8fcf63b22a41b10d375d1db1ce1e80dab8249ebe510064b8391272664",
-      "bytes": 3159231
+      "sha256": "956bdd74fd26c759d23d7e0f341481f97bef107904bf43bfb85f99132361b813",
+      "bytes": 4493734
     }
   }
 }

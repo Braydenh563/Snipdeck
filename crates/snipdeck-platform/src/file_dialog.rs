@@ -66,6 +66,10 @@ pub enum SaveKind {
     Svg,
     /// A PNG picture (`.png`).
     Png,
+    /// A GIMP palette (`.gpl`).
+    Gpl,
+    /// A plain text file (`.txt`).
+    Txt,
 }
 
 impl SaveKind {
@@ -75,6 +79,8 @@ impl SaveKind {
         match self {
             Self::Svg => "svg",
             Self::Png => "png",
+            Self::Gpl => "gpl",
+            Self::Txt => "txt",
         }
     }
 
@@ -86,6 +92,8 @@ impl SaveKind {
         match self {
             Self::Svg => &[("SVG drawings", "*.svg"), ALL],
             Self::Png => &[("PNG pictures", "*.png"), ALL],
+            Self::Gpl => &[("GIMP palettes", "*.gpl"), ALL],
+            Self::Txt => &[("Text files", "*.txt"), ALL],
         }
     }
 }
@@ -360,6 +368,8 @@ mod tests {
         };
         assert_eq!(patterns(SaveKind::Svg), ["*.svg", "*.*"]);
         assert_eq!(patterns(SaveKind::Png), ["*.png", "*.*"]);
+        assert_eq!(patterns(SaveKind::Gpl), ["*.gpl", "*.*"]);
+        assert_eq!(patterns(SaveKind::Txt), ["*.txt", "*.*"]);
         assert_eq!(
             (SaveKind::Svg.extension(), SaveKind::Png.extension()),
             ("svg", "png")

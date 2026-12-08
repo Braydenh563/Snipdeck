@@ -1090,6 +1090,7 @@ fn effect_handler(
         | Effect::ShowSymbols
         | Effect::ShowColours
         | Effect::HideColours
+        | Effect::SavePalette(_)
         | Effect::MoveWindow(..)
         | Effect::PlaceWindow(_)
         | Effect::NewItem

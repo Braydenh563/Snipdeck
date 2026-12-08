@@ -30,6 +30,7 @@ mod library;
 mod lock_ctl;
 mod main_ctl;
 mod onboarding_ctl;
+mod palette_ctl;
 mod panel;
 mod panel_ctl;
 mod panel_select;
@@ -66,8 +67,8 @@ pub use symbol_ctl::{IconExport, IconSave, SaveOutcome, SymbolChoice, SymbolMenu
 pub use trigger_ctl::{HintOutcome, SkipReason, TypedOutcome};
 pub use views::{
     CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Effect, FillSubmission, FillView, OwnFocus,
-    PickerDetail, PickerView, SettingsAction, SideView, StackView, ToastPhase, ToastView,
-    UseResult, View,
+    PaletteSwatchView, PickerDetail, PickerView, SettingsAction, SideView, StackView, ToastPhase,
+    ToastView, UseResult, View,
 };
 
 /// The board and list the Panel opens on: the list saved in the settings (`saved`, an id text)
@@ -119,7 +120,7 @@ pub const BLUR_GRACE: Duration = Duration::from_millis(400);
 /// How long a docked Panel the hotkey opened counts as having the keyboard before Windows says
 /// so: a second press this soon puts it away. Longer than an activation takes, short enough that
 /// a refused one does not turn the next press around.
-pub const KEYS_GRACE: Duration = Duration::from_millis(1000);
+pub const KEYS_GRACE: Duration = Duration::from_secs(1);
 /// A toast fades in for this long (`Motion.quick`) before it counts as settled.
 pub const TOAST_ENTER: Duration = Duration::from_millis(120);
 /// A settled toast stays this long (`Toast.hold-duration`, DESIGN.md §4).
@@ -373,6 +374,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     viewer_pics: std::cell::RefCell<Vec<(ItemId, Timestamp, Option<crate::thumb_cache::Thumb>)>>,
     /// The item the Panel's preview shows, while it is open.
     panel_viewer: Option<ItemId>,
+    /// The shown palette's contrast grid is open in the Panel's viewer.
+    panel_grid: bool,
     /// The item editor, while one is open.
     item_editor: Option<editor_ctl::ItemEditorSlot>,
     /// A sensitive editor the lock took off the screen, sealed, until the unlock.
@@ -545,6 +548,11 @@ enum PanelMenu {
     PasteAs(ItemId),
     /// The context menu of a list tab.
     List(ListId),
+    /// The palette menu: Copy all as …, Export … (from the item menu's "Palette" row, or a right
+    /// click on the swatch strip).
+    Palette,
+    /// The palette menu's "Shades of a colour…": the palette's colours, to open one's shades.
+    PaletteShades,
 }
 
 /// Facts about the running app that are not settings and not on screen.
@@ -685,6 +693,7 @@ where
             detail_body: None,
             viewer: None,
             panel_viewer: None,
+            panel_grid: false,
             viewer_pics: std::cell::RefCell::new(Vec::new()),
             item_editor: None,
             parked_editor: None,
@@ -903,7 +912,7 @@ where
             symbol_menu: self.symbol_menu_view(),
             choose_menu: self.choose_menu_view(),
             marked_count: self.model.marked_count(),
-            palette: self.model.palette_colours(),
+            palette: self.palette_swatches(),
             focus_row: self.focus_row,
             focus_seq: self.focus_seq,
             rename_row,
@@ -1286,6 +1295,7 @@ where
             self.blur_hide = false;
             self.panel_revealed = None;
             self.panel_viewer = None;
+            self.panel_grid = false;
             self.menu = PanelMenu::None;
         }
     }
@@ -1311,6 +1321,7 @@ where
         self.blur_hide = false;
         self.panel_revealed = None;
         self.panel_viewer = None;
+        self.panel_grid = false;
         self.menu = PanelMenu::None;
         vec![Effect::HidePanel]
     }
@@ -1440,6 +1451,7 @@ where
         // focus now (Alt+Tab away from the Panel), so it never arrives here.
         self.panel_revealed = None;
         self.panel_viewer = None;
+        self.panel_grid = false;
         // The user went to another app while the Picker or the fill form was open: they are
         // dismissed like any popup, without taking the focus back from where the user went (U6).
         // One probe for the whole event: the three decisions below all read it.

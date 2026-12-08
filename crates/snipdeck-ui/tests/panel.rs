@@ -1851,3 +1851,168 @@ fn the_create_button_of_a_long_query_stays_inside_the_panel() {
         );
     }
 }
+
+/// A palette list's Panel: the swatch strip, and (second golden) the palette menu opened from the
+/// row's "Palette" entry or a right click on the strip.
+fn palette_panel(dark: bool) -> Harness<PanelWindow> {
+    let h = panel(SIZE, dark);
+    fixture::set_rows(&h.component, fixture::sample_rows());
+    let colours: [(u8, u8, u8); 6] = [
+        (0x3A, 0x7B, 0xD5),
+        (0xD5, 0x3A, 0x3A),
+        (0x3A, 0xD5, 0x7B),
+        (0xF2, 0xC9, 0x4C),
+        (0x8E, 0x44, 0xAD),
+        (0x22, 0x22, 0x22),
+    ];
+    let swatches: Vec<snipdeck_ui::PaletteSwatch> = colours
+        .iter()
+        .map(|&(r, g, b)| snipdeck_ui::PaletteSwatch {
+            color: slint::Color::from_rgb_u8(r, g, b),
+            tip: format!("Colour #{r:02x}{g:02x}{b:02x}").into(),
+        })
+        .collect();
+    h.component
+        .set_palette(ModelRc::new(VecModel::from(swatches)));
+    h
+}
+
+#[test]
+fn panel_palette_strip_golden_light_and_dark() {
+    for (name, dark) in [
+        ("panel-palette-strip-light", false),
+        ("panel-palette-strip-dark", true),
+    ] {
+        let h = palette_panel(dark);
+        assert_golden(name, &render(&h));
+    }
+}
+
+#[test]
+fn panel_palette_menu_golden_light_and_dark() {
+    let labels = [
+        "Copy all as HEX",
+        "Copy all as CSS variables",
+        "Copy all as SCSS",
+        "Copy all as JSON",
+        "Copy all as Tailwind",
+        "Copy all comma-separated",
+        "Export as PNG picture…",
+        "Export as GIMP palette (.gpl)…",
+        "Export as text file (.txt)…",
+        "Contrast grid",
+        "Shades of a colour…",
+    ];
+    for (name, dark) in [
+        ("panel-palette-menu-light", false),
+        ("panel-palette-menu-dark", true),
+    ] {
+        let h = palette_panel(dark);
+        let entries: Vec<snipdeck_ui::MenuEntry> = labels
+            .iter()
+            .map(|t| snipdeck_ui::MenuEntry {
+                text: (*t).into(),
+                ..Default::default()
+            })
+            .collect();
+        h.component
+            .set_item_menu_entries(ModelRc::new(VecModel::from(entries)));
+        h.component.set_item_menu_label("Palette".into());
+        h.component.set_item_menu_open(true);
+        assert_golden(name, &render(&h));
+    }
+}
+
+/// The contrast grid of a four-colour palette in the Panel's viewer (the ratios are the real WCAG ones).
+#[test]
+fn panel_palette_contrast_grid_golden_light_and_dark() {
+    const COLOURS: [(u8, u8, u8); 4] = [
+        (0xFF, 0xFF, 0xFF),
+        (0x00, 0x00, 0x00),
+        (0x3A, 0x7B, 0xD5),
+        (0xF2, 0xC9, 0x4C),
+    ];
+    const RATIOS: [[(&str, &str); 4]; 4] = [
+        [("", ""), ("21.00", "AAA"), ("4.22", "L"), ("1.58", "-")],
+        [("21.00", "AAA"), ("", ""), ("4.97", "AA"), ("13.23", "AAA")],
+        [("4.22", "L"), ("4.97", "AA"), ("", ""), ("2.66", "-")],
+        [("1.58", "-"), ("13.23", "AAA"), ("2.66", "-"), ("", "")],
+    ];
+    for (name, dark) in [
+        ("panel-palette-grid-light", false),
+        ("panel-palette-grid-dark", true),
+    ] {
+        let h = palette_panel(dark);
+        let colour = |i: usize| {
+            let (r, g, b) = COLOURS[i];
+            slint::Color::from_rgb_u8(r, g, b)
+        };
+        let cells: Vec<snipdeck_ui::GridCell> = (0..4)
+            .flat_map(|fg| (0..4).map(move |bg| (fg, bg)))
+            .map(|(fg, bg)| {
+                let (ratio, code) = RATIOS[fg][bg];
+                snipdeck_ui::GridCell {
+                    fg: colour(fg),
+                    bg: colour(bg),
+                    ratio: ratio.into(),
+                    code: code.into(),
+                    speak: format!("{fg} on {bg}: {ratio}").into(),
+                }
+            })
+            .collect();
+        h.component.set_viewer(snipdeck_ui::ViewerData {
+            open: true,
+            title: "Brand colours: contrast".into(),
+            note: "WCAG contrast ratio: the text colour down the side, the background across the top.\nAAA: 7 or more. AA: 4.5 or more. L: large text only, 3 or more. -: below 3.".into(),
+            grid_n: 4,
+            grid: ModelRc::new(VecModel::from(cells)),
+            ..snipdeck_ui::ViewerData::default()
+        });
+        assert_golden(name, &render(&h));
+    }
+}
+
+/// Six colours (the grid's most) at the narrowest Panel: the cells keep their width (the figures stay whole) and the
+/// grid scrolls sideways past the viewer's edge.
+#[test]
+fn panel_palette_contrast_grid_of_six_fits_the_narrowest_panel() {
+    for (name, dark) in [
+        ("panel-palette-grid6-light", false),
+        ("panel-palette-grid6-dark", true),
+    ] {
+        let h = panel((260, 560), dark);
+        let colours = [
+            (0xFF, 0xFF, 0xFF),
+            (0x00, 0x00, 0x00),
+            (0x3A, 0x7B, 0xD5),
+            (0xF2, 0xC9, 0x4C),
+            (0x8E, 0x44, 0xAD),
+            (0x22, 0x22, 0x22),
+        ];
+        let colour = |i: usize| {
+            let (r, g, b) = colours[i];
+            slint::Color::from_rgb_u8(r, g, b)
+        };
+        let cells: Vec<snipdeck_ui::GridCell> = (0..6)
+            .flat_map(|fg| (0..6).map(move |bg| (fg, bg)))
+            .map(|(fg, bg)| snipdeck_ui::GridCell {
+                fg: colour(fg),
+                bg: colour(bg),
+                ratio: "12.34".into(),
+                code: "AAA".into(),
+                speak: format!("{fg} on {bg}").into(),
+            })
+            .collect();
+        h.component.set_viewer(snipdeck_ui::ViewerData {
+            open: true,
+            title: "Six colours: contrast".into(),
+            note:
+                "WCAG contrast ratio: the text colour down the side, the background across the top."
+                    .into(),
+            grid_n: 6,
+            grid: ModelRc::new(VecModel::from(cells)),
+            ..snipdeck_ui::ViewerData::default()
+        });
+        assert_golden(name, &render(&h));
+    }
+}

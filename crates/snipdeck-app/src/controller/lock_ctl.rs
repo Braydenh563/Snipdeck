@@ -697,6 +697,7 @@ where
         self.revealed = None;
         self.panel_revealed = None;
         self.panel_viewer = None;
+        self.panel_grid = false;
         self.picker_revealed = None;
         self.sync_recent_gate();
         // The editor's window closes with the lock; what was typed waits sealed for the unlock.

@@ -35,6 +35,7 @@ fn set_swatches(h: &Harness<PanelWindow>, n: usize) {
     let swatches: Vec<PaletteSwatch> = (0..n)
         .map(|_| PaletteSwatch {
             color: slint::Color::from_rgb_u8(0xFF, 0x00, 0xFF),
+            tip: "".into(),
         })
         .collect();
     h.component
