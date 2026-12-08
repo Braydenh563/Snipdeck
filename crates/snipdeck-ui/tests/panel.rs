@@ -670,6 +670,75 @@ fn panel_search_suggestions_drop_under_the_field_with_the_key_row_ringed() {
     assert_golden("panel-suggest-light", &f);
 }
 
+/// The search suggestions are a solid surface at every text size: each row (`max(32px, line + 8px)`) lies inside the
+/// `bg.overlay` surface, whatever is under the list (the result rows), so no row is drawn past it onto the page.
+#[test]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "pixel positions inside a window of a few hundred pixels"
+)]
+fn panel_search_suggestions_are_a_solid_surface_at_every_text_size() {
+    use i_slint_backend_testing::{AccessibleRole, ElementQuery};
+    const OVERLAY: [[u8; 3]; 2] = [[0xFB, 0xFA, 0xF7], [0x20, 0x1E, 0x1B]];
+    const HOVER: [[u8; 3]; 2] = [[0xEB, 0xE9, 0xE7], [0x2D, 0x2B, 0x28]];
+    let words = ["regex", "Reference", "reply", "retry"];
+    for (dark, scale) in [(false, 1.0), (true, 1.0), (false, 2.25), (true, 2.25)] {
+        let h = panel((SIZE.0, 900), dark);
+        h.component.global::<SystemLook<'_>>().set_text_scale(scale);
+        activate(&h);
+        fixture::set_rows(&h.component, search_rows());
+        type_keys(&h, &["r".into(), "e".into()]);
+        let rows: Vec<snipdeck_ui::SuggestRow> = words
+            .iter()
+            .map(|text| snipdeck_ui::SuggestRow {
+                text: (*text).into(),
+                kind: 2,
+            })
+            .collect();
+        h.component.set_suggest_query("re".into());
+        h.component
+            .set_suggestions(slint::ModelRc::new(slint::VecModel::from(rows)));
+        let f = render(&h);
+        let mut items: Vec<_> = ElementQuery::from_root(&h.component)
+            .match_accessible_role(AccessibleRole::ListItem)
+            .find_all()
+            .into_iter()
+            .filter(|e| {
+                e.accessible_label()
+                    .is_some_and(|l| words.contains(&l.as_str()))
+            })
+            .map(|e| (e.absolute_position(), e.size()))
+            .collect();
+        items.sort_by(|a, b| a.0.y.total_cmp(&b.0.y));
+        assert_eq!(items.len(), words.len(), "dark {dark}, scale {scale}: rows");
+        let i = usize::from(dark);
+        for (n, (pos, size)) in items.iter().enumerate() {
+            let cy = (pos.y + size.height / 2.0) as u32;
+            for y in (cy - 2)..=(cy + 2) {
+                // The right third of the row: past the label, before the edge.
+                for x in ((pos.x + size.width * 0.66) as u32)..((pos.x + size.width - 6.0) as u32) {
+                    let p = f.pixel(x, y);
+                    assert!(
+                        p == OVERLAY[i] || p == HOVER[i],
+                        "dark {dark}, scale {scale}: row {n} at ({x}, {y}) is {p:?}, not the popup surface"
+                    );
+                }
+            }
+        }
+        // The surface reaches past the last row (its 4px padding), not just up to it.
+        let (pos, size) = items[items.len() - 1];
+        let below = f.pixel(
+            (pos.x + size.width / 2.0) as u32,
+            (pos.y + size.height + 2.0) as u32,
+        );
+        assert_eq!(
+            below, OVERLAY[i],
+            "dark {dark}, scale {scale}: surface under the last row"
+        );
+    }
+}
+
 #[test]
 fn panel_search_expanded_replaces_the_tabs_and_pins_and_marks_matches() {
     for (dark, name) in [(false, "panel-search-light"), (true, "panel-search-dark")] {

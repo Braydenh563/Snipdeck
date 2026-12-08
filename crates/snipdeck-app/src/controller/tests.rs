@@ -56,6 +56,7 @@ mod recent;
 mod screen_clip;
 mod symbols;
 mod toasts;
+mod toggle_spam;
 mod tray;
 mod use_paste;
 

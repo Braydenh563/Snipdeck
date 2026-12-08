@@ -369,6 +369,139 @@ fn item_editor_template_placeholders_at_420px_and_225_percent_text_size() {
     assert_golden("item-editor-template-narrow-scale-light", &render(&h));
 }
 
+/// Owner: "are the template fill ins meant to be semi transparent? theyre a little hard to read when there's text
+/// behind". Typing `{` in the template text opens the placeholder suggestions over the help list below the field: the
+/// popup is a solid surface (`bg.overlay`, the highlighted row `bg.overlay-hover`), whatever is behind it.
+#[test]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::too_many_lines,
+    reason = "pixel positions inside a window of a few hundred pixels; one case table, one loop"
+)]
+fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
+    use i_slint_backend_testing::{AccessibleRole, ElementQuery};
+    const ROWS: usize = 7;
+    // (dark, high contrast, text scale, overlay, overlay-hover): the colours from design/tokens/palette.json; in high
+    // contrast both are the system window colour, read back from `SystemLook`. Goldens only for the plain looks.
+    let looks = [
+        (
+            false,
+            false,
+            1.0,
+            Some([0xFB, 0xFA, 0xF7]),
+            Some([0xEB, 0xE9, 0xE7]),
+        ),
+        (
+            true,
+            false,
+            1.0,
+            Some([0x20, 0x1E, 0x1B]),
+            Some([0x2D, 0x2B, 0x28]),
+        ),
+        (
+            false,
+            false,
+            2.25,
+            Some([0xFB, 0xFA, 0xF7]),
+            Some([0xEB, 0xE9, 0xE7]),
+        ),
+        (
+            true,
+            false,
+            2.25,
+            Some([0x20, 0x1E, 0x1B]),
+            Some([0x2D, 0x2B, 0x28]),
+        ),
+        (false, true, 1.0, None, None),
+        (false, true, 2.25, None, None),
+    ];
+    for (dark, hc, scale, overlay, hover) in looks {
+        // Large text is given a tall window, as in the other 225% tests: the list is clipped by the scroll area, not
+        // see-through, where the window has no room for it.
+        let setup = |c: &ItemEditor| {
+            let look = c.global::<SystemLook<'_>>();
+            look.set_text_scale(scale);
+            look.set_high_contrast(hc);
+            c.set_kind_index(3);
+            c.set_content("Hi ".into());
+            c.on_autocomplete_query(|_, _| {
+                ModelRc::new(VecModel::from((0..).take(ROWS).collect::<Vec<i32>>()))
+            });
+        };
+        let h = if scale > 1.0 {
+            let h = item((1100, 1500), dark);
+            setup(&h.component);
+            h
+        } else {
+            item_fit(ITEM.0, dark, setup)
+        };
+        let window_colour = h.component.global::<SystemLook<'_>>().get_hc_window();
+        let (overlay, hover) = if let (Some(o), Some(h)) = (overlay, hover) {
+            (o, h)
+        } else {
+            let c = [
+                window_colour.red(),
+                window_colour.green(),
+                window_colour.blue(),
+            ];
+            (c, c)
+        };
+        let _ = render(&h);
+        h.component.invoke_place_caret(3);
+        type_text(h.component.window(), "{");
+        let frame = render(&h);
+        let popup = ElementQuery::from_root(&h.component)
+            .match_accessible_role(AccessibleRole::List)
+            .find_all()
+            .into_iter()
+            .find(|e| e.accessible_label().as_deref() == Some("Placeholders"))
+            .expect("the suggestion list is open");
+        let (pos, size) = (popup.absolute_position(), popup.size());
+        // The rows themselves (not a guess from the popup's height: the padding and row height scale with the text).
+        let mut rows: Vec<_> = ElementQuery::from_root(&h.component)
+            .match_accessible_role(AccessibleRole::ListItem)
+            .find_all()
+            .into_iter()
+            .map(|e| (e.absolute_position(), e.size()))
+            .filter(|(p, _)| p.y >= pos.y && p.y < pos.y + size.height)
+            .collect();
+        rows.sort_by(|a, b| a.0.y.total_cmp(&b.0.y));
+        assert_eq!(
+            rows.len(),
+            ROWS,
+            "every suggestion is a row of the open list"
+        );
+        let name = format!(
+            "{}{}{}",
+            if dark { "dark" } else { "light" },
+            if hc { "-hc" } else { "" },
+            if scale > 1.0 { "-scaled" } else { "" }
+        );
+        // The strip at the right end of every row (past the label, inside the 8px row padding, clear of the 2px ring)
+        // over the row's whole height: nothing is drawn there but the row itself, so the help text under the popup would
+        // show here if the popup let it through, or were painted over by it.
+        for (i, (row_pos, row_size)) in rows.iter().enumerate() {
+            let right = row_pos.x + row_size.width;
+            for y in ((row_pos.y + 3.0) as u32)..((row_pos.y + row_size.height - 3.0) as u32) {
+                for x in ((right - 8.0) as u32)..((right - 3.0) as u32) {
+                    let p = frame.pixel(x, y);
+                    assert!(
+                        p == overlay || p == hover,
+                        "{name}: row {i} at ({x}, {y}) is {p:?}, not the popup surface {overlay:?}/{hover:?}"
+                    );
+                }
+            }
+        }
+        if !hc && scale <= 1.0 {
+            assert_golden(
+                &format!("item-editor-placeholder-suggestions-{name}"),
+                &frame,
+            );
+        }
+    }
+}
+
 /// The footer buttons (by their accessible label) as (left, top, right, bottom) in window pixels.
 fn footer_buttons(
     h: &Harness<ItemEditor>,
