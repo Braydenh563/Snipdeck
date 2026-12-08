@@ -642,6 +642,7 @@ where
         self.apply(&effects);
     }
 
+    /// (`Effect::SavePalette` is asked by `act_effects`: its dialog needs the shared handle.)
     fn apply(&self, effects: &[Effect]) {
         let Some(window) = self.window.upgrade() else {
             return;
@@ -680,8 +681,6 @@ where
                     repaint_whole(&window);
                 }
                 Effect::HideColours => window.invoke_close_colours(),
-                // Asked by `act_effects` (the dialog needs the shared handle, not `&self`).
-                Effect::SavePalette(_) => {}
                 Effect::HidePanel => {
                     // A list open over the Panel goes with it.
                     self.dropdown.dismiss();

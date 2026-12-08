@@ -842,7 +842,7 @@ impl PanelModel {
                 let colour = snipdeck_colour::literal(&i.preview)?;
                 Some(PaletteItem {
                     id: i.id,
-                    title: card_texts(&i).0,
+                    title: card_texts(i).0,
                     colour,
                 })
             })

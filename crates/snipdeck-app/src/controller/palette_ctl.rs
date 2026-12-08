@@ -11,7 +11,7 @@ use snipdeck_platform::{
 };
 
 use super::symbol_ctl::{IconSave, SaveOutcome};
-use super::{Controller, Effect, Library, PanelMenu, failed};
+use super::{Controller, Effect, Library, PaletteSwatchView, PanelMenu, failed};
 use crate::{
     host::ClipboardText,
     toast::{self, Toast, ToastKind, ToastMessage},
@@ -34,6 +34,18 @@ where
             .map(|p| PaletteColour {
                 title: p.title,
                 colour: p.colour,
+            })
+            .collect()
+    }
+
+    /// The strip's squares: each colour with the tip resting on it says (title and hex).
+    pub(super) fn palette_swatches(&self) -> Vec<PaletteSwatchView> {
+        self.model
+            .palette_items()
+            .into_iter()
+            .map(|p| PaletteSwatchView {
+                colour: [p.colour.r, p.colour.g, p.colour.b, p.colour.a],
+                tip: snipdeck_colour::swatch_tip(&p.title, p.colour),
             })
             .collect()
     }

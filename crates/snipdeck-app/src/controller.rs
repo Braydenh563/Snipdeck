@@ -898,15 +898,7 @@ where
             symbol_menu: self.symbol_menu_view(),
             choose_menu: self.choose_menu_view(),
             marked_count: self.model.marked_count(),
-            palette: self
-                .model
-                .palette_items()
-                .into_iter()
-                .map(|p| PaletteSwatchView {
-                    colour: [p.colour.r, p.colour.g, p.colour.b, p.colour.a],
-                    tip: snipdeck_colour::swatch_tip(&p.title, p.colour),
-                })
-                .collect(),
+            palette: self.palette_swatches(),
             focus_row: self.focus_row,
             focus_seq: self.focus_seq,
             rename_row,
