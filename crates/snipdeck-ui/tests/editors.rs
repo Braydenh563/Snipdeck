@@ -369,6 +369,60 @@ fn item_editor_template_placeholders_at_420px_and_225_percent_text_size() {
     assert_golden("item-editor-template-narrow-scale-light", &render(&h));
 }
 
+/// Owner: "are the template fill ins meant to be semi transparent? theyre a little hard to read when there's text
+/// behind". Typing `{` in the template text opens the placeholder suggestions over the help list below the field: the
+/// popup is a solid surface (`bg.overlay`, the highlighted row `bg.overlay-hover`), whatever is behind it.
+#[test]
+fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
+    use i_slint_backend_testing::{AccessibleRole, ElementQuery};
+    const ROWS: usize = 7;
+    // (overlay, overlay-hover) from design/tokens/palette.json.
+    let looks = [
+        (false, [0xFB, 0xFA, 0xF7], [0xEB, 0xE9, 0xE7]),
+        (true, [0x20, 0x1E, 0x1B], [0x2D, 0x2B, 0x28]),
+    ];
+    for (dark, overlay, hover) in looks {
+        let h = item_fit(ITEM.0, dark, |c| {
+            c.set_kind_index(3);
+            c.set_content("Hi ".into());
+            c.on_autocomplete_query(|_, _| {
+                ModelRc::new(VecModel::from((0..ROWS as i32).collect::<Vec<_>>()))
+            });
+        });
+        let _ = render(&h);
+        h.component.invoke_place_caret(3);
+        type_text(h.component.window(), "{");
+        let frame = render(&h);
+        let popup = ElementQuery::from_root(&h.component)
+            .match_accessible_role(AccessibleRole::List)
+            .find_all()
+            .into_iter()
+            .find(|e| e.accessible_label().as_deref() == Some("Placeholders"))
+            .expect("the suggestion list is open");
+        let (pos, size) = (popup.absolute_position(), popup.size());
+        let row_h = (size.height - 10.0) / ROWS as f32;
+        let name = if dark { "dark" } else { "light" };
+        assert_golden(
+            &format!("item-editor-placeholder-suggestions-{name}"),
+            &frame,
+        );
+        // Along the right of every row nothing is drawn but the row itself: the help text under the popup would show
+        // here if the popup let it through, or were painted over by it.
+        for i in 0..ROWS {
+            let cy = pos.y + 5.0 + row_h * (i as f32 + 0.5);
+            for y in (cy as u32 - 2)..=(cy as u32 + 2) {
+                for x in ((pos.x + size.width * 0.6) as u32)..((pos.x + size.width - 14.0) as u32) {
+                    let p = frame.pixel(x, y);
+                    assert!(
+                        p == overlay || p == hover,
+                        "{name}: row {i} at ({x}, {y}) is {p:?}, not the popup surface {overlay:?}/{hover:?}"
+                    );
+                }
+            }
+        }
+    }
+}
+
 /// The footer buttons (by their accessible label) as (left, top, right, bottom) in window pixels.
 fn footer_buttons(
     h: &Harness<ItemEditor>,
