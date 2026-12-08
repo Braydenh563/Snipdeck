@@ -375,7 +375,7 @@ export component MainWindow inherits Window {
     in property <int> count-all: -1;
     in property <int> count-pinned: -1;
     in property <int> count-recent: -1;
-    // Clipboard history is on: the Recent entries are listed in the Panel's clock tab, so this section points there.
+    // Clipboard history is on: the Recent section lists the entries (the Panel's clock tab lists the same ones).
     in property <bool> recent-on: false;
     // The library is locked behind a master password: Recent shows nothing (and collects nothing) until it is unlocked.
     in property <bool> recent-locked: false;
@@ -1663,6 +1663,10 @@ export component MainWindow inherits Window {
                 }
                 if ((event.text == "b" || event.text == "B") && event.modifiers.shift) {
                     root.toggle-detail();
+                    return accept;
+                }
+                if ((event.text == "r" || event.text == "R") && event.modifiers.shift) {
+                    root.open-section(2);
                     return accept;
                 }
                 if (event.text == "k" || event.text == "K" || (event.modifiers.shift && (event.text == "p" || event.text == "P"))) {

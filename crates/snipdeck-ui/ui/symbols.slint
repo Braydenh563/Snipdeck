@@ -173,6 +173,13 @@ export component SymbolsView inherits Rectangle {
         search.focus();
         search.set-selection(root.select-from, root.select-to);
     }
+    // Back on Styles the host has put the Styles text in the field again: its selection comes back with it (no
+    // focus taken: the keyboard may be on the kind row).
+    changed kind => {
+        if (root.kind == 5) {
+            search.set-selection(root.select-from, root.select-to);
+        }
+    }
     // The field's selection changed (the style rows preview the selected part, or all the text).
     callback selection-changed(int, int);
     in property <bool> can-undo: false;
@@ -808,7 +815,7 @@ export component SymbolsView inherits Rectangle {
                                 }
                                 Text {
                                     text: cell.text;
-                                    font-family: Fonts.symbols;
+                                    font-family: Fonts.styles;
                                     font-size: Type.base;
                                     color: cbox.chosen ? Theme.text-on-selected : Theme.text-primary;
                                     vertical-alignment: center;
@@ -919,7 +926,7 @@ export component SymbolsView inherits Rectangle {
                     width: parent.width - 2 * Space.s2;
                     height: parent.height;
                     text: pbox.pcell.stand-in != "" && pbox.pcell.kind != 4 ? pbox.pcell.stand-in : pbox.pcell.text;
-                    font-family: pbox.pcell.kind == 0 ? Fonts.sans : Fonts.symbols;
+                    font-family: pbox.pcell.kind == 0 ? Fonts.sans : pbox.pcell.kind == 4 ? Fonts.styles : Fonts.symbols;
                     font-size: pbox.pcell.kind == 1 || pbox.pcell.kind == 4 || pbox.pcell.stand-in != "" ? Type.lg : Type.xl * 1.5;
                     color: Theme.text-primary;
                     vertical-alignment: center;

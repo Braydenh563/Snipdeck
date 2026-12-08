@@ -2374,6 +2374,36 @@ fn styles_keeps_its_text_across_a_tab_switch() {
     });
 }
 
+/// Leaving Styles and coming back puts the field's selection back with its text, and the keyboard stays where it was.
+#[test]
+fn styles_selection_survives_a_tab_round_trip() {
+    on_ui_thread(|| {
+        let r = rig();
+        click(r.window(), &element(&r.ui, "Symbols", AccessibleRole::Tab));
+        r.ui.set_symbol_kind(5);
+        r.ui.invoke_symbol_kind_changed(5);
+        slint::platform::update_timers_and_animations();
+        type_text(r.window(), "hello");
+        chord(r.window(), &[Key::Shift], &key(Key::LeftArrow));
+        chord(r.window(), &[Key::Shift], &key(Key::LeftArrow));
+        slint::platform::update_timers_and_animations();
+        r.ui.set_symbol_kind(1);
+        r.ui.invoke_symbol_kind_changed(1);
+        slint::platform::update_timers_and_animations();
+        r.ui.set_symbol_kind(5);
+        r.ui.invoke_symbol_kind_changed(5);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_symbol_query().as_str(), "hello");
+        press(r.window(), &key(Key::Backspace));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(
+            r.ui.get_symbol_query().as_str(),
+            "hel",
+            "the two letters selected before the switch are still selected"
+        );
+    });
+}
+
 #[test]
 fn the_palette_symbols_command_opens_the_panel_on_the_symbols_tab() {
     on_ui_thread(|| {

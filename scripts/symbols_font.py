@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Builds crates/snipdeck-ui/fonts/noto/SnipdeckSymbols-Regular.ttf, the font of the symbol cells.
+"""Builds crates/snipdeck-ui/fonts/noto/SnipdeckSymbols-Regular.ttf, the font of the symbol cells, and with
+--styles SnipdeckStyles-Regular.ttf, the fallback that draws styled text.
 
   python3 scripts/symbols_font.py            download (cached), subset, merge, write the font
   python3 scripts/symbols_font.py --list     print which source font draws each code point
+  python3 scripts/symbols_font.py --styles   the same for the Styles tab's output (see styles_needed)
 
 Why: the software renderer shapes text with parley. A cell's font stack is the named family, then
 Arial and Segoe UI (fontique's SansSerif and SystemUi on Windows), then one system fallback chosen
@@ -28,8 +30,11 @@ import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "crates" / "snipdeck-symbols" / "data"
-OUT = ROOT / "crates" / "snipdeck-ui" / "fonts" / "noto" / "SnipdeckSymbols-Regular.ttf"
+FONTS = ROOT / "crates" / "snipdeck-ui" / "fonts" / "noto"
+OUT = FONTS / "SnipdeckSymbols-Regular.ttf"
 FAMILY = "Snipdeck Symbols"
+STYLES_OUT = FONTS / "SnipdeckStyles-Regular.ttf"
+STYLES_FAMILY = "Snipdeck Styles"
 BASE = "https://raw.githubusercontent.com/google/fonts/main/ofl/"
 # (file, path under BASE, sha256). Order is priority: the first source with a glyph supplies it.
 SOURCES = [
@@ -50,6 +55,10 @@ SOURCES = [
     ("NotoSansGujarati", "notosansgujarati/NotoSansGujarati%5Bwdth,wght%5D.ttf", "9901d8552f1dd5d2c50dbd4caa6f6e174e74e8264f06594ab259ae6e7b1ac428"),
     ("NotoSansOriya", "notosansoriya/NotoSansOriya%5Bwdth,wght%5D.ttf", "910342275d619081b896b4ed25fd9ad6ff320c25591b810de1fcc4beb153ba82"),
 ]
+# The styled-text font: Noto Sans Math first (the maths alphanumerics and letterlike symbols), then the sources of
+# the rest (ASCII and small capitals: Noto Sans; circled and fullwidth forms: whichever of these has them).
+STYLES_SOURCES = [src for src in SOURCES if src[0] in ("NotoSansMath", "NotoSans", "NotoSansSymbols", "NotoSansSymbols2", "NotoSansJP")]
+STYLES_SOURCES.sort(key=lambda src: src[0] != "NotoSansMath")
 # Box drawing and block elements come from the monospaced font, so the lines meet across cells.
 PREFER = {cp: "NotoSansMono" for cp in range(0x2500, 0x25A0)}
 # Blank by nature: the cell shows a label instead (snipdeck_symbols::blank_label), no glyph needed.
@@ -74,6 +83,35 @@ def needed():
             for ch in line.split("\t")[1]:
                 if unicodedata.category(ch) not in ("Cc", "Cf"):
                     cps.add(ord(ch))
+    return cps
+
+
+def styles_needed():
+    """Every code point the Styles tab can make from printable ASCII (`crates/snipdeck-symbols/src/fancy.rs`):
+    the Mathematical Alphanumeric Symbols of the ten maths styles and the Letterlike Symbols that fill their
+    holes, circled letters and digits, fullwidth forms with the ideographic space, and the small capitals.
+    IBM Plex Sans has none of them. The Rust test `styles_glyphs` fails if this list drifts from fancy.rs."""
+    # Printable ASCII too: the Styles tab draws its rows in this font alone, so a row's plain letters, digits
+    # and spaces never come from whichever system font the machine happens to have.
+    cps = set(range(0x20, 0x7F))
+    # (capitals, small letters, digits) of Bold, Italic, Bold Italic, Script, Bold Script, Fraktur, Bold Fraktur,
+    # Double-struck, Sans-serif, Monospace. The holes (h, B, C...) are Letterlike Symbols, listed below.
+    for upper, lower, digit in [
+        (0x1D400, 0x1D41A, 0x1D7CE), (0x1D434, 0x1D44E, None), (0x1D468, 0x1D482, None),
+        (0x1D49C, 0x1D4B6, None), (0x1D4D0, 0x1D4EA, None), (0x1D504, 0x1D51E, None),
+        (0x1D56C, 0x1D586, None), (0x1D538, 0x1D552, 0x1D7D8), (0x1D5A0, 0x1D5BA, 0x1D7E2),
+        (0x1D670, 0x1D68A, 0x1D7F6),
+    ]:
+        cps |= set(range(upper, upper + 26)) | set(range(lower, lower + 26))
+        if digit:
+            cps |= set(range(digit, digit + 10))
+    # The block leaves a hole where a letter lives in Letterlike Symbols instead (reserved, Cn): not made.
+    cps = {cp for cp in cps if unicodedata.category(chr(cp)) != "Cn"}
+    cps |= {ord(c) for c in "\u210e\u212c\u2130\u2131\u210b\u2110\u2112\u2133\u211b\u212f\u210a\u2134"
+            "\u212d\u210c\u2111\u211c\u2128\u2102\u210d\u2115\u2119\u211a\u211d\u2124"}
+    cps |= set(range(0x24B6, 0x24B6 + 26)) | set(range(0x24D0, 0x24D0 + 26)) | {0x24EA} | set(range(0x2460, 0x2469))
+    cps |= set(range(0xFF01, 0xFF5F)) | {0x3000}
+    cps |= {ord(c) for c in "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ"}
     return cps
 
 
@@ -139,18 +177,18 @@ def plan(fonts, cps):
     return take, missing
 
 
-def rename(font):
+def rename(font, family=FAMILY):
     names = font["name"]
     names.names = []
     for nid, text in [
         (0, "Copyright 2022 The Noto Project Authors; Copyright 2013 Google LLC; Copyright 2014-2021 Adobe,"
             " with Reserved Font Name 'Source'. Subset and merged for Snipdeck: see OFL.txt beside this file."),
-        (1, FAMILY),
+        (1, family),
         (2, "Regular"),
-        (3, f"{FAMILY} Regular"),
-        (4, f"{FAMILY} Regular"),
+        (3, f"{family} Regular"),
+        (4, f"{family} Regular"),
         (5, "Version 1.000"),
-        (6, "SnipdeckSymbols-Regular"),
+        (6, family.replace(" ", "") + "-Regular"),
         (13, "This Font Software is licensed under the SIL Open Font License, Version 1.1."),
         (14, "https://openfontlicense.org"),
     ]:
@@ -166,13 +204,16 @@ def rename(font):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--styles", action="store_true", help="build SnipdeckStyles-Regular.ttf instead")
     ap.add_argument("--cache", type=pathlib.Path, default=pathlib.Path.home() / ".cache" / "snipdeck-symbols-font")
     a = ap.parse_args()
     from fontTools.merge import Merger
     from fontTools.ttLib import TTFont
 
-    cps = needed()
-    fonts = [(name, regular(fetch(a.cache, name, path, sha))) for name, path, sha in SOURCES]
+    cps = styles_needed() if a.styles else needed()
+    out, family = (STYLES_OUT, STYLES_FAMILY) if a.styles else (OUT, FAMILY)
+    sources = STYLES_SOURCES if a.styles else SOURCES
+    fonts = [(name, regular(fetch(a.cache, name, path, sha))) for name, path, sha in sources]
     take, missing = plan(fonts, cps)
     if a.list:
         for name, got in take.items():
@@ -181,14 +222,14 @@ def main():
         print(f"no source draws U+{cp:04X} {unicodedata.name(chr(cp), '?')}")
     parts = [subset(font, take[name]) for name, font in fonts if take[name]]
     merged = Merger().merge(parts)
-    rename(merged)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    merged.save(OUT)
-    have = set(TTFont(OUT).getBestCmap())
+    rename(merged, family)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    merged.save(out)
+    have = set(TTFont(out).getBestCmap())
     lost = sorted(cps - have - set(missing))
     if lost:
         sys.exit("the merge lost " + " ".join(f"U+{c:04X}" for c in lost))
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(have)} code points, {OUT.stat().st_size} bytes")
+    print(f"wrote {out.relative_to(ROOT)}: {len(have)} code points, {out.stat().st_size} bytes")
     return 1 if missing else 0
 
 

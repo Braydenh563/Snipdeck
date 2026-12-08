@@ -1176,6 +1176,9 @@ msgstr "Supprimer la liste {}"
 msgid "Delete list {}?"
 msgstr "Supprimer la liste {} ?"
 
+msgid "Delete newest for good"
+msgstr "Supprimer la plus récente définitivement"
+
 msgid "Delete selected item for good"
 msgstr "Supprimer définitivement l’extrait sélectionné"
 
@@ -1193,6 +1196,9 @@ msgstr "Supprimer l'étiquette…"
 
 msgid "Delete the backup of {}"
 msgstr "Supprimer la sauvegarde du {}"
+
+msgid "Delete the newest backup, {}"
+msgstr "Supprimer la sauvegarde la plus récente, {}"
 
 msgid "Delete what Recent has kept?"
 msgstr "Supprimer ce que Récent a conservé ?"
@@ -3158,6 +3164,9 @@ msgstr "Appuyez sur Ctrl+N dans la fenêtre principale, ou choisissez Nouvel ext
 
 msgid "Press again to delete the backup of {} for good"
 msgstr "Appuyez de nouveau pour supprimer définitivement la sauvegarde du {}"
+
+msgid "Press again to delete the newest backup, {}, for good"
+msgstr "Appuyez à nouveau pour supprimer définitivement la sauvegarde la plus récente, {}"
 
 msgid "Press the new shortcut"
 msgstr "Appuyez sur le nouveau raccourci"
