@@ -180,7 +180,6 @@ fn build(opts: Opts) -> World {
     let targets = FakeTargets::new(target);
     let clock = FixedClock::new(at("2026-10-17T10:30:00Z"));
     let mut clipboard_fake = FakeClipboard {
-        asks_after_polls: Some(1),
         fail_write: clipboard_busy,
         ..FakeClipboard::default()
     };

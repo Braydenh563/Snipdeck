@@ -19,7 +19,7 @@ If anything looks wrong: take a screenshot and send it with the item number. Ski
 ## Paste and Recent
 9. [ ] In Notepad put the cursor on an empty line. Open the Panel, click an item once. → The text is typed into Notepad and the Panel hides.
 10. [ ] Hold Shift and click an item, then paste in Notepad with Ctrl+V. → It was copied only, and Ctrl+V pastes it.
-11. [ ] Paste an item into Word or a browser box too. → It pastes there as well.
+11. [ ] Paste an item into Word, VS Code, and a Chrome or Edge text box (and any app built on a web view). → It pastes in each. Ctrl+V after about half a second gives back what you had copied before.
 12. [ ] Panel > Recent (the clock tab). If asked "Keep a Recent list of what you copy?", choose Yes. Copy some text in Notepad. → The copy appears in Recent.
 13. [ ] Copy a password from a password manager (optional). → It does NOT show in Recent.
 

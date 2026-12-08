@@ -525,10 +525,7 @@ mod imp {
         );
         Ok(Start::Run(Box::new(Host {
             services: Services {
-                clipboard: FakeClipboard {
-                    asks_after_polls: Some(1),
-                    ..FakeClipboard::default()
-                },
+                clipboard: FakeClipboard::default(),
                 keyboard: FakeKeyboard::default(),
                 timing: FakeTiming::default(),
             },

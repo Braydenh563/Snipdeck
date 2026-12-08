@@ -91,7 +91,6 @@ fn rig_at(scale: f32) -> Rig {
     }));
     let services = Services {
         clipboard: FakeClipboard {
-            asks_after_polls: Some(1),
             written: vec![
                 snipdeck_platform::payload::Payload::new(vec![Data::Text(
                     "Remember the milk".into(),

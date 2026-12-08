@@ -1,10 +1,14 @@
 //! The paste sequence of SPEC §5.1a, written against traits so it runs under test.
 //!
-//! Paste = snapshot the clipboard, put the item on it with delayed rendering, inject the paste
-//! key, wait until the Target has asked for the data, restore the snapshot. A fixed delay is not
-//! used as the signal because slow Targets (Remote Desktop) would otherwise paste the restored,
-//! old content (M0 S1). The wait is capped; a Target that never asks is reported as a failed paste
-//! and the item stays on the clipboard.
+//! Paste = snapshot the clipboard, put the item on it with every format rendered, inject the paste
+//! key, wait [`RESTORE_DELAY`], restore the snapshot.
+//!
+//! The item is never offered for delayed rendering, although that would tell us when the Target
+//! has read it: answering a render request changes the clipboard sequence number in the middle of
+//! the Target's read, and Chromium (Chrome, Edge, Electron apps such as VS Code, `WebView2`)
+//! reads the sequence number before it reads the data and drops the paste when it has changed
+//! (Blink `ClipboardCommands::Paste` and `DataObjectItem::GetAsString`). Nothing was pasted there
+//! (owner, 2026-12-08). Without a read signal the restore waits a fixed time.
 
 use std::time::Duration;
 
@@ -14,19 +18,18 @@ use crate::keys::{KeyEvent, Modifiers, PasteKey, paste_sequence};
 use crate::payload::Payload;
 use crate::route::{CopyReason, Route};
 
-/// How long to wait for the Target to ask for the clipboard data.
-pub const RENDER_WAIT_CAP: Duration = Duration::from_secs(2);
 /// How long a paste waits for the user to let go of `Alt` and `Win` (still held from a global
 /// shortcut or an `Alt+click`) before it releases them itself. An injected `Alt` release puts
 /// Windows 11 Notepad and other `WinUI` apps into access-key mode, where the `V` of `Ctrl+V` is
 /// taken as a `KeyTip` and nothing is pasted; the user's own release, after the shortcut's other
 /// key, opens nothing.
 pub const RELEASE_WAIT_CAP: Duration = Duration::from_secs(1);
-/// How often to check whether the Target has asked (and whether `Alt` is still held).
+/// How often to look at a waiting paste (and whether `Alt` is still held).
 pub const POLL_INTERVAL: Duration = Duration::from_millis(10);
-/// After the first request, time for the Target to read its remaining formats before restore
-/// (audit 4 M10: 250 ms, so a slow Target such as an Electron app has read before the restore).
-pub const SETTLE: Duration = Duration::from_millis(250);
+/// How long after the paste key the user's clipboard is put back: the Target's time to read the
+/// item. A Target slower than this (a busy Electron app, Remote Desktop over a slow link) pastes
+/// the restored, old content. **Unverified** on Windows until the owner's playtest.
+pub const RESTORE_DELAY: Duration = Duration::from_millis(500);
 
 /// How often to check that our write is on the clipboard before the paste key goes out.
 pub const CONFIRM_ATTEMPTS: u32 = 10;
@@ -45,7 +48,8 @@ pub trait Clipboard {
     ///
     /// [`Error::Clipboard`] if the clipboard cannot be opened or read.
     fn snapshot(&mut self) -> Result<Self::Snapshot, Error>;
-    /// Writes `payload` with delayed rendering and the markers that keep the content out of
+    /// Writes `payload` with every format rendered now (never delayed: see the module
+    /// documentation) and the markers that keep the content out of
     /// clipboard history, clipboard managers and cloud sync.
     ///
     /// # Errors
@@ -62,8 +66,6 @@ pub trait Clipboard {
     /// own the clipboard. The paste key is sent only once this is true, so a Target that reads
     /// early never gets the previous content.
     fn write_confirmed(&mut self, written: &Self::Written) -> bool;
-    /// Whether the Target has asked for the data written as `written`.
-    fn render_requested(&mut self, written: &Self::Written) -> bool;
     /// Whether `snapshot` holds everything that was on the clipboard. A snapshot that had to
     /// leave a format out (one too big to keep, or a metafile) is not put back: that would
     /// replace the user's clipboard with part of itself, unannounced.
@@ -227,37 +229,19 @@ pub enum Began<C: Clipboard> {
 }
 
 /// The tail of a paste: the Target has been told to paste and the clipboard still holds the
-/// item. It is polled until the Target has asked for the data and had [`SETTLE`] to read it,
-/// then the user's clipboard is put back (SPEC §5.1a).
+/// item. It is polled until [`RESTORE_DELAY`] has passed since the keys went out, then the user's
+/// clipboard is put back (SPEC §5.1a).
 pub struct Waiting<C: Clipboard> {
     written: Option<C::Written>,
     snapshot: Option<C::Snapshot>,
-    started: Duration,
-    requested: Option<Duration>,
+    restore_at: Duration,
 }
 
 impl<C: Clipboard> Waiting<C> {
-    /// One look, without waiting: `None` while the Target has not asked yet (up to
-    /// [`RENDER_WAIT_CAP`] after the keys went out) or is still reading; the outcome when the
-    /// paste is over. Call it about every [`POLL_INTERVAL`] until it answers.
+    /// One look, without waiting: `None` until [`RESTORE_DELAY`] after the keys went out; the
+    /// outcome when the paste is over. Call it about every [`POLL_INTERVAL`] until it answers.
     pub fn poll<T: Timing>(&mut self, clipboard: &mut C, timing: &mut T) -> Option<UseOutcome> {
-        let now = timing.now();
-        let written = self.written.as_ref()?;
-        let requested = match self.requested {
-            Some(at) => at,
-            None if clipboard.render_requested(written) => {
-                self.requested = Some(now);
-                now
-            }
-            None if now.saturating_sub(self.started) >= RENDER_WAIT_CAP => {
-                // The Target never asked: nothing was pasted. The item stays on the clipboard
-                // from the transient write for the user to paste by hand (it is not rewritten:
-                // that would overwrite anything copied meanwhile and drop the privacy markers).
-                return Some(UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable));
-            }
-            None => return None,
-        };
-        if now.saturating_sub(requested) < SETTLE {
+        if timing.now() < self.restore_at {
             return None;
         }
         let written = self.written.take()?;
@@ -375,8 +359,7 @@ fn paste_begin<C: Clipboard, K: Keyboard, T: Timing>(
     Ok(Began::Waiting(Waiting {
         written: Some(written),
         snapshot,
-        started: env.timing.now(),
-        requested: None,
+        restore_at: env.timing.now().saturating_add(RESTORE_DELAY),
     }))
 }
 
@@ -421,10 +404,7 @@ mod tests {
     impl World {
         fn new() -> Self {
             Self {
-                clipboard: FakeClipboard {
-                    asks_after_polls: Some(3),
-                    ..FakeClipboard::default()
-                },
+                clipboard: FakeClipboard::default(),
                 keyboard: FakeKeyboard::default(),
                 timing: FakeTiming::default(),
             }
@@ -544,8 +524,8 @@ mod tests {
         assert_eq!(w.keyboard.sent.len(), 1);
         let waited: Duration = w.timing.slept.iter().sum();
         assert!(
-            waited >= SETTLE,
-            "the Target gets {SETTLE:?} to read before the restore"
+            waited >= RESTORE_DELAY,
+            "the Target gets {RESTORE_DELAY:?} to read before the restore"
         );
     }
 
@@ -587,16 +567,13 @@ mod tests {
     }
 
     #[test]
-    fn polling_restores_only_after_the_target_asked_and_had_the_settle_time() {
-        assert_eq!(SETTLE, Duration::from_millis(250), "audit 4 M10");
+    fn polling_restores_only_once_the_restore_delay_has_passed_since_the_key() {
+        assert_eq!(RESTORE_DELAY, Duration::from_millis(500));
         let mut w = World::new();
-        w.clipboard.asks_after_polls = Some(1);
+        w.timing.now = Duration::from_secs(7);
         let mut tail = waiting(&mut w);
-        // Not asked yet (the first look counts a poll, the second answers yes).
         assert_eq!(tail.poll(&mut w.clipboard, &mut w.timing), None);
-        // Asked at this look: the settle time starts now.
-        assert_eq!(tail.poll(&mut w.clipboard, &mut w.timing), None);
-        w.timing.now += SETTLE.saturating_sub(Duration::from_millis(1));
+        w.timing.now += RESTORE_DELAY.saturating_sub(Duration::from_millis(1));
         assert_eq!(
             tail.poll(&mut w.clipboard, &mut w.timing),
             None,
@@ -613,21 +590,15 @@ mod tests {
     }
 
     #[test]
-    fn polling_gives_up_when_the_target_never_asks_and_leaves_the_item() {
+    fn the_clipboard_does_not_change_between_the_key_and_the_restore() {
+        // Chromium drops a paste whose clipboard sequence number moved while it read: nothing
+        // but the restore may touch the clipboard after the key (no delayed rendering).
         let mut w = World::new();
-        w.clipboard.asks_after_polls = None;
         let mut tail = waiting(&mut w);
+        let at_key = w.clipboard.sequence;
+        w.timing.now += RESTORE_DELAY.saturating_sub(Duration::from_millis(1));
         assert_eq!(tail.poll(&mut w.clipboard, &mut w.timing), None);
-        w.timing.now += RENDER_WAIT_CAP;
-        assert_eq!(
-            tail.poll(&mut w.clipboard, &mut w.timing),
-            Some(UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable))
-        );
-        assert_eq!(
-            w.clipboard.log,
-            ["snapshot", "transient:2"],
-            "the item stays for a hand paste"
-        );
+        assert_eq!(w.clipboard.sequence, at_key);
     }
 
     #[test]
@@ -658,30 +629,6 @@ mod tests {
         ));
         assert!(lost.keyboard.sent.is_empty(), "no stale paste");
         assert!(!lost.clipboard.log.iter().any(|l| l == "restore"));
-    }
-
-    #[test]
-    fn restore_waits_for_the_target_not_for_a_fixed_delay() {
-        let mut slow = World::new();
-        slow.clipboard.asks_after_polls = Some(100);
-        slow.run(UseMode::Paste, &PASTE).unwrap();
-        let mut fast = World::new();
-        fast.clipboard.asks_after_polls = Some(0);
-        fast.run(UseMode::Paste, &PASTE).unwrap();
-        assert!(slow.timing.now > fast.timing.now);
-    }
-
-    #[test]
-    fn a_target_that_never_asks_gets_the_item_kept_and_a_failure() {
-        let mut w = World::new();
-        w.clipboard.asks_after_polls = None;
-        assert_eq!(
-            w.run(UseMode::Paste, &PASTE),
-            Ok(UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable))
-        );
-        // The transient write stays: rewriting could clobber newer content and drop the markers.
-        assert_eq!(w.clipboard.log, ["snapshot", "transient:2"]);
-        assert!(w.timing.now >= RENDER_WAIT_CAP && w.timing.now < RENDER_WAIT_CAP + SETTLE);
     }
 
     #[test]

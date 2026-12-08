@@ -1772,7 +1772,7 @@ fn a_paste_that_restores_a_sensitive_clipboard_keeps_its_clear_armed() {
 
 #[test]
 fn a_paste_returns_at_once_and_its_tail_finishes_on_the_tick() {
-    use snipdeck_platform::pipeline::SETTLE;
+    use snipdeck_platform::pipeline::RESTORE_DELAY;
     let mut w = world();
     let result = w.ctl.activate_row(1, UseMode::Paste);
     assert_eq!(result, UseResult::Done(UseOutcome::Pasted));
@@ -1790,11 +1790,12 @@ fn a_paste_returns_at_once_and_its_tail_finishes_on_the_tick() {
     w.ctl.paste_tick();
     assert!(w.ctl.paste_pending());
     assert_eq!(w.ctl.services().timing.slept, slept, "a tick never sleeps");
-    // The Target asks for the data (this fake after one more look), then has the settle time
-    // to read it; only then does a tick restore the clipboard and finish.
+    // The Target has the restore delay to read the item; only then does a tick restore the
+    // clipboard and finish.
+    w.ctl.services.timing.now += RESTORE_DELAY.saturating_sub(std::time::Duration::from_millis(1));
     w.ctl.paste_tick();
-    assert!(w.ctl.paste_pending(), "asked, but still reading");
-    w.ctl.services.timing.now += SETTLE;
+    assert!(w.ctl.paste_pending(), "still reading");
+    w.ctl.services.timing.now += std::time::Duration::from_millis(1);
     w.ctl.paste_tick();
     assert!(!w.ctl.paste_pending());
     assert_eq!(uses(&w, w.ids[1]), 1);
@@ -1827,18 +1828,19 @@ fn the_next_use_finishes_an_earlier_tail_first() {
     assert!(!w.ctl.paste_pending());
 }
 
-// audit 3 panel 5: a Target that never asks for the data (an Explorer file list) kept the paste waiting for 2 s,
-// and a second click slept on the UI thread for all of it. It waits a moment, then is turned away with a toast.
+// A second use right after a paste waits out the first one's restore delay on the UI thread,
+// then goes ahead: it is never turned away.
 #[test]
-fn a_use_while_a_stuck_paste_waits_is_turned_away_without_freezing() {
+fn a_use_right_after_a_paste_waits_out_its_restore_and_goes_ahead() {
     use crate::controller::NEXT_USE_WAIT;
     let mut w = world();
-    w.ctl.services.clipboard.asks_after_polls = None;
     w.ctl.activate_row(0, UseMode::Paste);
     assert!(w.ctl.paste_pending());
     let before: std::time::Duration = w.ctl.services().timing.slept.iter().sum();
-    let writes = w.ctl.services().clipboard.log.len();
-    assert_eq!(w.ctl.activate_row(1, UseMode::Paste), UseResult::Failed);
+    assert_eq!(
+        w.ctl.activate_row(1, UseMode::Paste),
+        UseResult::Done(UseOutcome::Pasted)
+    );
     let slept: std::time::Duration = w
         .ctl
         .services()
@@ -1848,19 +1850,7 @@ fn a_use_while_a_stuck_paste_waits_is_turned_away_without_freezing() {
         .sum::<std::time::Duration>()
         .saturating_sub(before);
     assert!(slept <= NEXT_USE_WAIT, "slept {slept:?}");
-    assert_eq!(
-        w.ctl.view().toast.expect("toast").message,
-        ToastMessage::StillPasting
-    );
-    assert!(w.ctl.paste_pending(), "the first paste still waits");
-    assert!(
-        !w.ctl.services().clipboard.log[writes..]
-            .iter()
-            .any(|l| l.starts_with("transient")),
-        "nothing of the second use was written"
-    );
-    w.ctl.drain_paste();
-    assert_eq!(uses(&w, w.ids[1]), 0);
+    assert_eq!(uses(&w, w.ids[0]), 1);
 }
 
 // Blind test 3 H1: the toast named the previous paste, and the first paste got none, because it
@@ -1868,9 +1858,11 @@ fn a_use_while_a_stuck_paste_waits_is_turned_away_without_freezing() {
 #[test]
 fn the_toast_names_the_paste_that_just_went_out_not_the_one_before() {
     let mut w = world();
-    w.ctl.services.clipboard.asks_after_polls = None;
     w.ctl.activate_row(0, UseMode::Paste);
-    assert!(w.ctl.paste_pending(), "the Target has not asked yet");
+    assert!(
+        w.ctl.paste_pending(),
+        "the restore delay has not passed yet"
+    );
     let first = w.ctl.view().toast.expect("a toast for the first paste");
     let ToastMessage::Pasted { item, .. } = first.message else {
         panic!("{:?}", first.message)
@@ -2042,23 +2034,4 @@ fn a_key_since_the_expansion_takes_the_undo_away() {
     w.ctl.services_mut().keyboard.sent.clear();
     assert!(!w.ctl.undo_expansion(&Typed::new(fired, false, || false)));
     assert_eq!(backspaces_sent(&mut w), Vec::<Vec<KeyEvent>>::new());
-}
-
-// audit 4 panel 1: a use refused with "Still pasting" must not close the Picker it came from.
-#[test]
-fn a_picker_pick_refused_while_a_paste_waits_leaves_the_picker_open() {
-    let mut w = world();
-    w.ctl.services.clipboard.asks_after_polls = None;
-    w.ctl.activate_row(0, UseMode::Paste);
-    assert!(w.ctl.paste_pending());
-    w.ctl.open_picker();
-    assert_eq!(w.ctl.picker_take(0), None, "turned away");
-    assert!(w.ctl.picker().is_some(), "the Picker is still there");
-    assert_eq!(w.ctl.picker_take_number(1), None);
-    assert!(w.ctl.picker().is_some());
-    w.ctl.drain_paste();
-    assert!(
-        w.ctl.picker_take(0).is_some(),
-        "after the paste ends the pick goes through"
-    );
 }

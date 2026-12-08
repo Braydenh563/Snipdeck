@@ -112,7 +112,6 @@ fn rig_settings(
     let targets = FakeTargets::new(Some(demo::target()));
     let services = Services {
         clipboard: FakeClipboard {
-            asks_after_polls: Some(1),
             written: clipboard,
             ..FakeClipboard::default()
         },
