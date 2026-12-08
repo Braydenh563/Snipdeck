@@ -109,11 +109,10 @@ pub fn palette_text(colours: &[PaletteColour], how: PaletteCopy) -> String {
             format!("{{\n{body}\n}}")
         }
         PaletteCopy::Tailwind => {
-            let body = names
-                .iter()
-                .zip(colours)
-                .map(|(n, c)| format!("        '{}': '{}',\n", escape(n), c.colour.to_hex()))
-                .collect::<String>();
+            let mut body = String::new();
+            for (n, c) in names.iter().zip(colours) {
+                let _ = writeln!(body, "        '{}': '{}',", escape(n), c.colour.to_hex());
+            }
             format!(
                 "module.exports = {{\n  theme: {{\n    extend: {{\n      colors: {{\n{body}      }},\n    }},\n  }},\n}};"
             )
