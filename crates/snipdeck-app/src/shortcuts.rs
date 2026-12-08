@@ -9,6 +9,7 @@
 use crate::{
     commands::{KeyWords, caps, spoken},
     settings::{HotkeyAction, Hotkeys},
+    toast::ShortcutState,
 };
 
 /// Where a shortcut works. The order of [`Scope::ALL`] is the order of `ShortcutTexts.scopes`.
@@ -271,6 +272,21 @@ pub struct Line {
     pub spoken: String,
     /// A word rather than keys: drawn as plain text.
     pub plain: bool,
+    /// Whether the chord works: [`Line::OK`], or why it does not ([`Line::NOT_SET`], [`Line::TAKEN`],
+    /// [`Line::NOT_WORKING`]). The window words each ("Not set", "Another app uses this shortcut").
+    pub state: i32,
+}
+
+impl Line {
+    /// The chord is set and, as far as is known, works (and every line that is not a global hotkey).
+    pub const OK: i32 = 0;
+    /// A global hotkey with no chord.
+    pub const NOT_SET: i32 = 1;
+    /// A global hotkey whose chord another app holds.
+    pub const TAKEN: i32 = 2;
+    /// A global hotkey whose chord could not be registered (another Snipdeck shortcut has it, or
+    /// Windows refused it).
+    pub const NOT_WORKING: i32 = 3;
 }
 
 /// The lines of one scope.
@@ -346,6 +362,20 @@ pub fn groups_of(
     hotkeys: &Hotkeys,
     query: &str,
 ) -> Vec<Group> {
+    groups_with(catalogue, titles, key_words, hotkeys, &[], query)
+}
+
+/// [`groups_of`] that also knows which global hotkeys do not work: `states` is the
+/// [`ShortcutState`] of each global action (an action it does not list is taken as working).
+#[must_use]
+pub fn groups_with(
+    catalogue: &[Shortcut],
+    titles: &[String],
+    key_words: &KeyWords,
+    hotkeys: &Hotkeys,
+    states: &[(HotkeyAction, ShortcutState)],
+    query: &str,
+) -> Vec<Group> {
     let words = words(query);
     let mut out: Vec<Group> = Vec::new();
     for scope in Scope::ALL {
@@ -355,11 +385,21 @@ pub fn groups_of(
             .filter(|(shortcut, _)| shortcut.scope == scope)
             .map(|(shortcut, title)| {
                 let (keys, spoken) = shortcut.keys.resolve(hotkeys, key_words);
+                let state = match shortcut.keys {
+                    Keys::Global(_) if keys.is_empty() => Line::NOT_SET,
+                    Keys::Global(action) => match states.iter().find(|(a, _)| *a == action) {
+                        Some((_, ShortcutState::Taken(_))) => Line::TAKEN,
+                        Some((_, ShortcutState::NotWorking(_))) => Line::NOT_WORKING,
+                        _ => Line::OK,
+                    },
+                    _ => Line::OK,
+                };
                 Line {
                     title: title.clone(),
                     keys,
                     spoken,
                     plain: matches!(shortcut.keys, Keys::Plain { .. }),
+                    state,
                 }
             })
             .filter(|line| matches(line, &words))
@@ -371,15 +411,17 @@ pub fn groups_of(
     out
 }
 
-/// The groups of the real list for `query`.
+/// The groups of the real list for `query`, with the state of each global hotkey (see
+/// [`groups_with`]).
 #[must_use]
 pub fn groups(
     titles: &[String],
     key_words: &KeyWords,
     hotkeys: &Hotkeys,
+    states: &[(HotkeyAction, ShortcutState)],
     query: &str,
 ) -> Vec<Group> {
-    groups_of(&CATALOGUE, titles, key_words, hotkeys, query)
+    groups_with(&CATALOGUE, titles, key_words, hotkeys, states, query)
 }
 
 #[cfg(test)]
@@ -491,6 +533,110 @@ mod tests {
         let by_chord = groups_of(&catalogue, &titles, &KeyWords::english(), &hotkeys, "space");
         assert_eq!(by_chord[0].lines[0].title, "Show or hide the Panel");
         assert_eq!(by_chord.len(), 1);
+    }
+
+    /// The Help list of the real catalogue for `hotkeys`, as the window would be given it.
+    fn help_lines(
+        hotkeys: &Hotkeys,
+        states: &[(HotkeyAction, ShortcutState)],
+    ) -> Vec<(String, Line)> {
+        let titles: Vec<String> = (0..CATALOGUE.len()).map(|i| format!("row {i}")).collect();
+        groups(&titles, &KeyWords::english(), hotkeys, states, "")
+            .into_iter()
+            .next()
+            .expect("the Anywhere group")
+            .lines
+            .into_iter()
+            .map(|l| (l.title.clone(), l))
+            .collect()
+    }
+
+    /// The Help line of the global hotkey `action`: the Anywhere group lists them in `ALL` order.
+    fn help_line(
+        hotkeys: &Hotkeys,
+        states: &[(HotkeyAction, ShortcutState)],
+        action: HotkeyAction,
+    ) -> Line {
+        let index = HotkeyAction::ALL
+            .iter()
+            .position(|a| *a == action)
+            .expect("an action");
+        help_lines(hotkeys, states).remove(index).1
+    }
+
+    #[test]
+    fn help_shows_the_custom_chord_not_the_default() {
+        let hotkeys = Hotkeys {
+            paste_next: "Ctrl+Alt+V".into(),
+            ..Hotkeys::new_install()
+        };
+        let line = help_line(&hotkeys, &[], HotkeyAction::PasteNext);
+        assert_eq!(line.keys, ["Ctrl", "Alt", "V"]);
+        assert_eq!(line.state, Line::OK);
+        assert_ne!(
+            line.keys,
+            caps(HotkeyAction::PasteNext.default_chord()),
+            "not the default"
+        );
+    }
+
+    #[test]
+    fn help_says_not_set_for_a_hotkey_with_no_chord() {
+        let hotkeys = Hotkeys {
+            picker: String::new(),
+            ..Hotkeys::new_install()
+        };
+        let line = help_line(&hotkeys, &[], HotkeyAction::Picker);
+        assert!(line.keys.is_empty() && line.spoken.is_empty());
+        assert_eq!(line.state, Line::NOT_SET);
+        // Capture has no default chord at all: a new install shows it as not set too.
+        let capture = help_line(&Hotkeys::new_install(), &[], HotkeyAction::Capture);
+        assert_eq!(capture.state, Line::NOT_SET);
+    }
+
+    #[test]
+    fn help_shows_the_chord_another_app_holds_and_says_so() {
+        let hotkeys = Hotkeys::new_install();
+        let chord = hotkeys.toggle_panel.clone();
+        let states = [
+            (HotkeyAction::TogglePanel, ShortcutState::Taken(chord.clone())),
+            (HotkeyAction::PasteNext, ShortcutState::NotWorking("x".into())),
+        ];
+        let line = help_line(&hotkeys, &states, HotkeyAction::TogglePanel);
+        assert_eq!(line.keys, caps(&chord), "the chord is still shown");
+        assert_eq!(line.state, Line::TAKEN);
+        assert_eq!(
+            help_line(&hotkeys, &states, HotkeyAction::PasteNext).state,
+            Line::NOT_WORKING
+        );
+        assert_eq!(
+            help_line(&hotkeys, &states, HotkeyAction::Picker).state,
+            Line::OK,
+            "an action the list does not name is fine"
+        );
+    }
+
+    #[test]
+    fn an_old_settings_file_keeps_its_chords_and_help_shows_them() {
+        // What an install from before the new defaults saved: no `shortcut_tips_shown`, old chords.
+        let old = crate::settings::Settings::from_json(
+            r#"{"hotkeys":{"toggle_panel":"Ctrl+Alt+Space","paste_next":"Ctrl+Alt+V"}}"#,
+        );
+        assert_eq!(
+            help_line(&old.hotkeys, &[], HotkeyAction::TogglePanel).keys,
+            ["Ctrl", "Alt", "Space"]
+        );
+        assert_eq!(
+            help_line(&old.hotkeys, &[], HotkeyAction::PasteNext).keys,
+            ["Ctrl", "Alt", "V"]
+        );
+        // A file that says nothing about hotkeys gets the chords such an install had, not the new ones.
+        let silent = crate::settings::Settings::from_json("{}");
+        assert_eq!(
+            help_line(&silent.hotkeys, &[], HotkeyAction::PasteNext).keys,
+            ["Ctrl", "Alt", "V"]
+        );
+        assert!(old.shortcut_tips_shown.is_empty());
     }
 
     #[test]

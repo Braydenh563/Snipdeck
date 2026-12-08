@@ -216,6 +216,7 @@ fn wrapped_shortcut_titles_are_not_clipped() {
         )),
         spoken: keys.join(" ").into(),
         plain: false,
+        state: 0,
     };
     h.component
         .set_shortcut_groups(slint::ModelRc::new(slint::VecModel::from(vec![
@@ -271,6 +272,7 @@ fn shortcut_alternatives_say_or_and_words_are_not_caps() {
         keys: keys(k),
         spoken: title.into(),
         plain,
+        state: 0,
     };
     h.component
         .set_shortcut_groups(slint::ModelRc::new(slint::VecModel::from(vec![

@@ -330,6 +330,17 @@ impl HotkeyAction {
         Self::PasteNext,
     ];
 
+    /// The name this action goes by in the settings file's `shortcut_tips_shown`.
+    #[must_use]
+    pub const fn tip_key(self) -> &'static str {
+        match self {
+            Self::TogglePanel => "panel",
+            Self::Picker => "picker",
+            Self::Capture => "capture",
+            Self::PasteNext => "paste-next",
+        }
+    }
+
     /// The chord of a new install (SPEC §5; `docs/reviews/default-chords.md` says why
     /// none uses Ctrl+Alt, which is `AltGr` on many layouts). Empty means off: Capture saves the
     /// clipboard text without asking, so it only works once the user has chosen a chord
@@ -949,6 +960,9 @@ pub struct Settings {
     pub onboarded: bool,
     /// The one-time "Snipdeck is running" notice of a hidden start has been shown.
     pub running_notice_seen: bool,
+    /// The global shortcuts the one-time "Tip: <action> is <chord>" toast has been shown for, by
+    /// [`HotkeyAction::tip_key`]. Absent (empty) in older files.
+    pub shortcut_tips_shown: Vec<String>,
     /// The item editor's "More options" (Kind, Title, Colour, Tags, Privacy) is open.
     pub editor_more_open: bool,
     /// The Panel's rows show their 1 to 9 quick-use numbers (the keys work either way).
@@ -1072,6 +1086,7 @@ impl Default for Settings {
             dock: DockSettings::default(),
             onboarded: false,
             running_notice_seen: false,
+            shortcut_tips_shown: Vec::new(),
             editor_more_open: false,
             show_numbers: true,
             show_symbols_tab: true,
@@ -1353,6 +1368,7 @@ impl Settings {
         field!(dock);
         field!(onboarded);
         field!(running_notice_seen);
+        field!(shortcut_tips_shown);
         field!(editor_more_open);
         field!(show_numbers);
         field!(show_symbols_tab);

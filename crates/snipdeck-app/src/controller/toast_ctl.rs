@@ -106,6 +106,49 @@ where
         }
     }
 
+    /// The first time a feature with a global shortcut is used some other way (the tray, a button,
+    /// the command palette), says what the shortcut is, so the user learns the chord they have: the
+    /// one in the settings, "not set" when there is none, or that another app holds it. Once per
+    /// action, remembered in the settings; the hotkey itself never calls this. It waits behind the
+    /// toast on screen (the result of what was just done) rather than replacing it.
+    pub fn teach_shortcut(&mut self, action: crate::settings::HotkeyAction) {
+        let key = action.tip_key();
+        if self.settings.shortcut_tips_shown.iter().any(|k| k == key) {
+            return;
+        }
+        let state = self.shortcut_state(action);
+        self.update_settings(|s| s.shortcut_tips_shown.push(key.to_owned()));
+        self.queue_toast(Toast {
+            kind: ToastKind::Neutral,
+            message: ToastMessage::ShortcutTip { action, state },
+        });
+    }
+
+    /// What the settings and the last registration say about the global shortcut `action`: its
+    /// chord, none, or a chord that does nothing because another app holds it or it could not be
+    /// registered. Read live, so a chord changed in Settings is what shows.
+    #[must_use]
+    pub fn shortcut_state(
+        &self,
+        action: crate::settings::HotkeyAction,
+    ) -> crate::toast::ShortcutState {
+        use crate::{host::HotkeyFailure, toast::ShortcutState};
+        let Some(chord) = crate::commands::chord_text(&self.settings.hotkeys, action) else {
+            return ShortcutState::NotSet;
+        };
+        match self.hotkey_problem(action).filter(|p| p.chord == chord) {
+            Some(p) if p.failure == HotkeyFailure::InUse => ShortcutState::Taken(chord),
+            Some(_) => ShortcutState::NotWorking(chord),
+            None => ShortcutState::Set(chord),
+        }
+    }
+
+    /// The Panel's "add from clipboard" button: the capture hotkey's job, done with the mouse.
+    pub fn quick_capture_clicked(&mut self) {
+        self.quick_capture();
+        self.teach_shortcut(crate::settings::HotkeyAction::Capture);
+    }
+
     /// The toast on screen has gone (dismissed or timed out): the next waiting one shows.
     fn show_next_queued(&mut self) {
         if let Some(next) = self.toast_queue.pop_front() {

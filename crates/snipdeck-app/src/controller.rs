@@ -1386,10 +1386,19 @@ where
             }
             // The click on the tray took the keyboard from the Panel, so unlike the hotkey it
             // cannot go by that: an open dock tucks, a tucked one opens.
-            TrayEvent::TogglePanel => self.toggle(),
-            TrayEvent::OpenPanel => self.show(),
+            TrayEvent::TogglePanel => {
+                let effects = self.toggle();
+                self.teach_shortcut(HotkeyAction::TogglePanel);
+                effects
+            }
+            TrayEvent::OpenPanel => {
+                let effects = self.show();
+                self.teach_shortcut(HotkeyAction::TogglePanel);
+                effects
+            }
             TrayEvent::OpenPicker => {
                 self.open_picker();
+                self.teach_shortcut(HotkeyAction::Picker);
                 Vec::new()
             }
             TrayEvent::OpenSnipdeck => vec![Effect::OpenMainWindow],

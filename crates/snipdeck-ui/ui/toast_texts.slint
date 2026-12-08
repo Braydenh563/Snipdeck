@@ -192,6 +192,28 @@ export global ToastTexts {
     pure public function hotkeys-failed(chords: string) -> string {
         return @tr("These shortcuts are not working: {}. Settings > Shortcuts says why.", chords);
     }
+    // The one-time tip the first time a feature with a global shortcut is used with the mouse. `action`: 0 show or
+    // hide the Panel, 1 open the Picker, 2 quick capture, 3 paste next (the names Settings uses). `state`: 0 the
+    // shortcut is `chord`, 1 it has none, 2 another app holds `chord`, 3 `chord` is set but not working (Windows
+    // refused it, or another Snipdeck shortcut has it). `chord` is the one in the settings, never the default.
+    pure function shortcut-action(action: int) -> string {
+        return action == 0 ? @tr("Show or hide the Panel")
+            : action == 1 ? @tr("Open the Picker")
+            : action == 2 ? @tr("Quick capture")
+            : @tr("Paste next");
+    }
+    pure public function shortcut-tip(action: int, state: int, chord: string) -> string {
+        if (state == 1) {
+            return @tr("Tip: {} has no shortcut yet. Set one in Settings > Shortcuts.", shortcut-action(action));
+        }
+        if (state == 2) {
+            return @tr("Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts.", shortcut-action(action), chord);
+        }
+        if (state == 3) {
+            return @tr("Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts.", shortcut-action(action), chord);
+        }
+        return @tr("Tip: {} is {}.", shortcut-action(action), chord);
+    }
     // `chord` is empty when the Panel hotkey is switched off.
     pure public function panel-hidden(chord: string) -> string {
         return chord == "" ? @tr("Snipdeck is still running. Click the tray icon to bring the Panel back.") : @tr("Snipdeck is still running. Press {} or click the tray icon to bring the Panel back.", chord);

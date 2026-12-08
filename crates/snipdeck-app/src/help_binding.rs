@@ -33,7 +33,7 @@ use crate::{
     settings::{HotkeyAction, Hotkeys},
     shortcuts::{self, Scope},
     tips,
-    toast::{ToastKind, ToastMessage},
+    toast::{ShortcutState, ToastKind, ToastMessage},
     wording,
 };
 
@@ -502,8 +502,13 @@ where
 
     /// Draws the Shortcuts tab: the groups of lines that answer the search box, the four global
     /// hotkeys as the settings have them.
-    fn sync_shortcuts(&self, window: &ui::HelpWindow, hotkeys: &Hotkeys) {
-        let groups = shortcut_groups(window, hotkeys, &self.shortcut_query.borrow());
+    fn sync_shortcuts(
+        &self,
+        window: &ui::HelpWindow,
+        hotkeys: &Hotkeys,
+        states: &[(HotkeyAction, ShortcutState)],
+    ) {
+        let groups = shortcut_groups(window, hotkeys, states, &self.shortcut_query.borrow());
         if *self.shortcuts_shown.borrow() == groups {
             return;
         }
@@ -556,7 +561,11 @@ where
             let controller = self.controller.borrow();
             window.set_archive_busy(controller.archive_busy());
             window.set_archive_busy_op(controller.archive_busy_op());
-            self.sync_shortcuts(&window, &controller.settings().hotkeys);
+            let states: Vec<_> = HotkeyAction::ALL
+                .into_iter()
+                .map(|action| (action, controller.shortcut_state(action)))
+                .collect();
+            self.sync_shortcuts(&window, &controller.settings().hotkeys, &states);
             (
                 controller.settings_look(),
                 controller.accent(),
@@ -944,6 +953,7 @@ where
 pub fn shortcut_groups(
     window: &ui::HelpWindow,
     hotkeys: &Hotkeys,
+    states: &[(HotkeyAction, ShortcutState)],
     query: &str,
 ) -> Vec<shortcuts::Group> {
     let titles: Vec<String> = ui::ShortcutTexts::get(window)
@@ -951,7 +961,13 @@ pub fn shortcut_groups(
         .iter()
         .map(|t| t.to_string())
         .collect();
-    shortcuts::groups(&titles, &crate::wording::key_words(window), hotkeys, query)
+    shortcuts::groups(
+        &titles,
+        &crate::wording::key_words(window),
+        hotkeys,
+        states,
+        query,
+    )
 }
 
 /// One group as the window draws it: the scope's name, and the note under the global hotkeys.
@@ -974,6 +990,7 @@ fn ui_group(window: &ui::HelpWindow, group: &shortcuts::Group) -> ui::ShortcutGr
             keys: model(line.keys.iter().map(|k| k.as_str().into())),
             spoken: line.spoken.as_str().into(),
             plain: line.plain,
+            state: line.state,
         })),
     }
 }

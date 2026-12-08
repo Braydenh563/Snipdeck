@@ -3,18 +3,24 @@ import { KeyCombo } from "keycap.slint";
 import { FormSection } from "form.slint";
 
 // One line of the sheet: what it does on the left, the key caps on the right, a hairline below.
-// `keys` empty reads "Off" (a global hotkey with no chord). `spoken` is what assistive technology reads.
+// `keys` empty reads "Not set" (a global hotkey with no chord). `spoken` is what assistive technology reads.
+// `state`: 0 fine, 1 not set, 2 another app holds the chord, 3 the chord is set but not working; 2 and 3 say so
+// under the keys.
 component ShortcutLine inherits Rectangle {
     in property <string> title;
     in property <[string]> keys;
     in property <string> spoken;
     in property <bool> plain;
+    in property <int> state;
+    property <string> problem: root.state == 2 ? @tr("Another app uses this shortcut. Choose another in Settings.")
+        : root.state == 3 ? @tr("This shortcut is not working. Settings > Shortcuts says why.") : "";
 
     // A Rectangle does not take its height from the layout inside it: wrapped titles make the line taller.
     min-height: max(Space.hit * SystemLook.text-scale + Space.s1, Type.line-base + Space.s2, row.preferred-height);
     accessible-role: groupbox;
     accessible-label: root.title;
-    accessible-description: root.keys.length > 0 ? root.spoken : @tr("Off");
+    accessible-description: root.keys.length == 0 ? @tr("Not set. Choose one in Settings > Shortcuts.")
+        : root.problem != "" ? root.spoken + ". " + root.problem : root.spoken;
 
     row := HorizontalLayout {
         padding-top: Space.s1;
@@ -38,6 +44,15 @@ component ShortcutLine inherits Rectangle {
                 keys: root.keys;
                 label: root.spoken;
             }
+            if root.problem != "": Text {
+                text: root.problem;
+                color: Theme.danger-fg;
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                wrap: word-wrap;
+                horizontal-alignment: right;
+                accessible-role: none;
+            }
             if root.keys.length > 0 && root.plain: Text {
                 text: root.keys[0];
                 color: Theme.text-secondary;
@@ -46,7 +61,7 @@ component ShortcutLine inherits Rectangle {
                 accessible-role: none;
             }
             if root.keys.length == 0: Text {
-                text: @tr("Off");
+                text: @tr("Not set");
                 color: Theme.text-secondary;
                 font-family: Fonts.sans;
                 font-size: Type.sm;
@@ -67,6 +82,7 @@ export struct ShortcutLineData {
     keys: [string],
     spoken: string,
     plain: bool,
+    state: int,
 }
 
 // One group (Anywhere in Windows, Main window, Panel, Picker, Editors) with the lines that match the search.
@@ -93,6 +109,7 @@ export component ShortcutsSheet inherits VerticalLayout {
             keys: line.keys;
             spoken: line.spoken;
             plain: line.plain;
+            state: line.state;
         }
         if group.note != "": Text {
             text: group.note;

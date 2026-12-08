@@ -89,6 +89,7 @@ fn fill_shortcuts(c: &HelpWindow) {
             keys: slint::ModelRc::default(),
             spoken: names.invoke_phrase(i),
             plain: false,
+            state: 0,
         })
         .collect();
     let group = ShortcutGroup {

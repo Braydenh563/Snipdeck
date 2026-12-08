@@ -37,6 +37,7 @@ fn line(title: &str, keys: &[&str]) -> ShortcutLineData {
         )),
         spoken: keys.join(" ").into(),
         plain: false,
+        state: 0,
     }
 }
 
