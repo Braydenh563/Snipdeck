@@ -4341,9 +4341,6 @@ msgstr "Não foi possível verificar a chave: {}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "A chave abre os trechos criptografados em exportações que você salvou antes. Se você a esquecer, esses trechos nunca mais poderão ser abertos."
 
-msgid "The last paste has not finished. Try again in a moment."
-msgstr "A última colagem ainda não terminou. Tente de novo em um instante."
-
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "A biblioteca não pôde ser desbloqueada nem alterada. Nada foi alterado."
 

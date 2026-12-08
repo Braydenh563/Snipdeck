@@ -311,11 +311,7 @@ where
         let item = self.picker.as_ref()?.item_at(index);
         // A row that is not there leaves the Picker open.
         if item.is_some() {
-            // A paste still waiting for its Target refuses the use: the Picker stays open (with the toast) rather than
-            // closing on nothing (panel 1).
-            if !self.begin_use() {
-                return None;
-            }
+            self.begin_use();
             self.picker = None;
         }
         item
@@ -331,9 +327,7 @@ where
     /// [`picker_take`](Self::picker_take) for quick-use number `n`.
     pub fn picker_take_number(&mut self, n: u8) -> Option<ItemId> {
         let item = self.picker.as_ref()?.quick_use(n)?;
-        if !self.begin_use() {
-            return None;
-        }
+        self.begin_use();
         self.picker = None;
         Some(item)
     }
@@ -424,10 +418,7 @@ where
         if fill.first_missing().is_some() {
             return None;
         }
-        // A paste still waiting refuses the use: the form keeps its answers (with the toast), it is not closed empty.
-        if !self.begin_use() {
-            return None;
-        }
+        self.begin_use();
         let fill = self.fill.as_mut()?;
         let submission = FillSubmission {
             item: fill.item(),
@@ -879,25 +870,13 @@ where
         }
     }
 
-    /// Starts a use: gives a waiting paste up to [`NEXT_USE_WAIT`](super::NEXT_USE_WAIT) to end and
-    /// whether it has. A new use must not start over it (two pastes would share one clipboard), and
-    /// must not hold the UI thread for a Target that never asks for the data: then a toast says so
-    /// and the use does not start. A use that starts forgets the last one's length.
-    fn begin_use(&mut self) -> bool {
-        let mut waited = std::time::Duration::ZERO;
-        loop {
-            self.paste_tick();
-            if self.paste.is_none() {
-                self.last_use_chars = None;
-                return true;
-            }
-            if waited >= super::NEXT_USE_WAIT {
-                self.show_toast(neutral(ToastMessage::StillPasting));
-                return false;
-            }
-            self.services.timing.sleep(super::PASTE_TICK);
-            waited += super::PASTE_TICK;
-        }
+    /// Starts a use: a waiting paste is run to its end first (two pastes would share one
+    /// clipboard). That ends at most [`RESTORE_DELAY`](snipdeck_platform::pipeline::RESTORE_DELAY)
+    /// after its key, so a quick second click waits briefly and is never turned away. A use that
+    /// starts forgets the last one's length.
+    fn begin_use(&mut self) {
+        self.drain_paste();
+        self.last_use_chars = None;
     }
 
     /// Runs a waiting paste to its end now (a new use must not start over it: two pastes would
@@ -1050,9 +1029,7 @@ where
         transform: Option<Transform>,
         erase: Option<Erasing<'_>>,
     ) -> UseResult {
-        if !self.begin_use() {
-            return UseResult::Failed;
-        }
+        self.begin_use();
         let chars = erase.as_ref().map_or(0, |e| e.chars);
         let route = self.model.route();
         let pasted_into = self.model.target().map(|t| t.app.clone());
