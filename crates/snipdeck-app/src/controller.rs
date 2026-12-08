@@ -116,6 +116,10 @@ pub const NEXT_USE_WAIT: Duration =
 /// A foreground change this soon after the Panel was shown does not hide it: showing the Panel
 /// (a hotkey, the tray) can itself move the foreground around while Windows settles.
 pub const BLUR_GRACE: Duration = Duration::from_millis(400);
+/// How long a docked Panel the hotkey opened counts as having the keyboard before Windows says
+/// so: a second press this soon puts it away. Longer than an activation takes, short enough that
+/// a refused one does not turn the next press around.
+pub const KEYS_GRACE: Duration = Duration::from_millis(1000);
 /// A toast fades in for this long (`Motion.quick`) before it counts as settled.
 pub const TOAST_ENTER: Duration = Duration::from_millis(120);
 /// A settled toast stays this long (`Toast.hold-duration`, DESIGN.md §4).
@@ -433,6 +437,10 @@ pub struct Controller<S, C: Clipboard, K, T> {
     drag_button_seen: bool,
     /// The Panel's window has the keyboard: a docked Panel then stays out.
     panel_focused: bool,
+    /// When the Panel hotkey opened a docked Panel that Windows has not yet said has the
+    /// keyboard: a press within [`KEYS_GRACE`] puts it away. Cleared by any focus report, a
+    /// hide and a tuck.
+    keys_asked: Option<Timestamp>,
     /// An OS resize of the Panel was started and is not known to be over: a docked Panel
     /// stays out meanwhile, wherever the pointer goes.
     resizing: bool,
@@ -710,6 +718,7 @@ where
             drag: None,
             drag_button_seen: false,
             panel_focused: false,
+            keys_asked: None,
             resizing: false,
             unplaced: true,
             resize_button_seen: false,
@@ -1105,7 +1114,15 @@ where
 
     /// A global hotkey fired.
     pub fn on_hotkey(&mut self, action: HotkeyAction) -> Vec<Effect> {
-        if self.session.hotkeys_paused {
+        self.on_hotkey_presses(action, 1)
+    }
+
+    /// `presses` presses of a global hotkey reached the UI thread together: the ones that
+    /// queued while it was busy ([`PressQueue`](crate::presses::PressQueue)). The Panel hotkey
+    /// settles the whole run at once, as if each press had flipped the Panel in turn, so a
+    /// spammed chord costs one show or hide, not a backlog of them. Any other hotkey acts once.
+    pub fn on_hotkey_presses(&mut self, action: HotkeyAction, presses: u32) -> Vec<Effect> {
+        if presses == 0 || self.session.hotkeys_paused {
             // A press that was already queued when the hotkeys were switched off.
             return Vec::new();
         }
@@ -1118,17 +1135,7 @@ where
             return Vec::new();
         }
         match action {
-            // With the dock on, the Panel hotkey opens and tucks the Panel instead of hiding
-            // the window: the tab is what keeps the Panel reachable. Opened by the hotkey it
-            // takes the keyboard like any shown Panel; tucked, it gives it back. A Panel that
-            // only slid out under the pointer has not the keyboard yet: the hotkey gives it
-            // that, and tucks the Panel the next time.
-            HotkeyAction::TogglePanel
-                if self.dock_live() && (self.dock_collapsed() || !self.panel_focused) =>
-            {
-                self.show()
-            }
-            HotkeyAction::TogglePanel => self.toggle(),
+            HotkeyAction::TogglePanel => self.toggle_presses(presses),
             HotkeyAction::Picker if self.picker.is_some() => {
                 self.close_picker();
                 Vec::new()
@@ -1166,7 +1173,7 @@ where
     }
 
     /// Shows a Panel that is hidden or tucked, and puts an open one away: a docked Panel that
-    /// tucks goes to its tab (the tab is the way back), any other hides.
+    /// tucks goes to its tab (the tab is the way back), any other hides. The tray's toggle.
     fn toggle(&mut self) -> Vec<Effect> {
         if self.dock_live() && !self.dock_collapsed() {
             self.dock_tuck()
@@ -1174,6 +1181,52 @@ where
             self.hide()
         } else {
             self.show()
+        }
+    }
+
+    /// `presses` Panel hotkey presses: each one opens a Panel that is not open and puts an open
+    /// one away, the first from what is on screen now. Only where the run ends is acted on.
+    ///
+    /// With the dock on, the hotkey opens and tucks the Panel instead of hiding the window: the
+    /// tab is what keeps the Panel reachable. Opened by the hotkey it takes the keyboard like any
+    /// shown Panel; tucked, it gives it back. A Panel that only slid out under the pointer has
+    /// not the keyboard yet: the hotkey gives it that, and tucks the Panel the next time.
+    fn toggle_presses(&mut self, presses: u32) -> Vec<Effect> {
+        let open = self.open_for_toggle();
+        // Every press flips it: an odd run ends the other way round.
+        let open_after = open != (presses % 2 == 1);
+        if open_after {
+            if open {
+                return Vec::new();
+            }
+            let effects = self.show();
+            if self.dock_live() {
+                self.keys_asked = Some(self.clock.now());
+            }
+            effects
+        } else if self.dock_live() {
+            // Out (even under the pointer only): tucked. Already a tab: nothing to do.
+            self.dock_tuck()
+        } else if self.visible {
+            self.hide()
+        } else {
+            Vec::new()
+        }
+    }
+
+    /// Whether the Panel hotkey would put the Panel away now. A docked Panel is open when it is
+    /// out and has the keyboard, or the hotkey just asked for it (Windows reports the focus a
+    /// moment later, and a quick second press means "away", not "open again"); any other Panel
+    /// when it is shown.
+    fn open_for_toggle(&self) -> bool {
+        if self.dock_live() {
+            let asked = self.keys_asked.is_some_and(|at| {
+                Duration::try_from(self.clock.now().duration_since(at))
+                    .is_ok_and(|since| since < KEYS_GRACE)
+            });
+            !self.dock_collapsed() && (self.panel_focused || asked)
+        } else {
+            self.visible
         }
     }
 
@@ -1253,6 +1306,7 @@ where
         self.drag = None;
         self.frame_keys = None;
         self.panel_focused = false;
+        self.keys_asked = None;
         self.panel_end_modes();
         self.blur_hide = false;
         self.panel_revealed = None;

@@ -98,6 +98,7 @@ impl<C: ComponentHandle> Harness<C> {
     /// If the component cannot be created.
     pub fn new(create: impl FnOnce() -> Result<C, PlatformError>, width: u32, height: u32) -> Self {
         init();
+        crate::fonts::register_styles_fallback();
         NOW.with(|n| n.set(Duration::ZERO));
         let component = create().expect("creating the component");
         let window = WINDOW

@@ -21,7 +21,7 @@ use std::time::Duration;
 
 use i_slint_backend_testing::ElementQuery;
 use slint::{ComponentHandle, LogicalPosition, Model, ModelRc, VecModel, platform::WindowEvent};
-use snipdeck_symbols::{Catalog, Kind, SymbolId};
+use snipdeck_symbols::{Catalog, FancyStyle, Kind, SymbolId, fancy};
 use snipdeck_ui::{
     PanelWindow, SymbolCell, SymbolRow, SystemLook,
     testing::{Frame, Harness, assert_golden},
@@ -1023,17 +1023,21 @@ fn tabbing_to_a_group_button_beyond_the_strip_scrolls_it_into_view() {
 
 /// The Styles tab's rows as the host builds them: one single-chip row per style (name, then the converted text).
 fn style_rows(_cols: usize) -> Vec<SymbolRow> {
-    // The converted letters (maths alphanumerics, circled, fullwidth) come from whichever system font the machine
-    // falls back to, so a golden of them differs between machines. The rows carry characters of the bundled
-    // Snipdeck Symbols font instead: the golden pins the layout, not the glyph shapes.
-    let styled = [
-        ("Bold", "⇄ ∮ ⊕ ☂ ✅"),
-        ("Italic", "⊕ ☂ ✅ ⇄ ∮"),
-        ("Script", "∮ ⊕ ☂ ✅ ⇄"),
-        ("Fraktur", "☂ ✅ ⇄ ∮ ⊕"),
-        ("Circled", "✅ ⇄ ∮ ⊕ ☂"),
-        ("Fullwidth", "⇄ ✅ ☂ ⊕ ∮"),
-    ];
+    // The real converter output. Plex has none of these letters; the bundled Snipdeck Styles font draws them
+    // (`fonts::register_styles_fallback`), so the golden is the same on every machine.
+    let styled: Vec<(String, String)> = [
+        ("Bold", FancyStyle::Bold),
+        ("Italic", FancyStyle::Italic),
+        ("Script", FancyStyle::Script),
+        ("Fraktur", FancyStyle::Fraktur),
+        ("Double-struck", FancyStyle::DoubleStruck),
+        ("Circled", FancyStyle::Circled),
+        ("Fullwidth", FancyStyle::Fullwidth),
+        ("Small caps", FancyStyle::SmallCaps),
+    ]
+    .into_iter()
+    .map(|(name, style)| (name.to_owned(), fancy("Hello World 123", style)))
+    .collect();
     styled
         .iter()
         .enumerate()
@@ -1044,8 +1048,8 @@ fn style_rows(_cols: usize) -> Vec<SymbolRow> {
             group: -1,
             cells: ModelRc::new(VecModel::from(vec![SymbolCell {
                 art: -1,
-                text: (*text).into(),
-                stand_in: (*name).into(),
+                text: text.into(),
+                stand_in: name.into(),
                 label: format!("{name}: {text}").into(),
                 kind: 4,
                 wide: true,
@@ -1081,7 +1085,7 @@ fn the_styles_tab_names_its_rows_and_enter_uses_them() {
     assert!(
         items.iter().any(|i| i
             .accessible_label()
-            .is_some_and(|l| l == "Bold: ⇄ ∮ ⊕ ☂ ✅")),
+            .is_some_and(|l| l == format!("Bold: {}", fancy("Hello World 123", FancyStyle::Bold)))),
         "a row is named for its style and text"
     );
     s.h.component.set_symbol_selected(2);
