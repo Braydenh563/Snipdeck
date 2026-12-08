@@ -1318,6 +1318,60 @@ fn backups_to_keep_is_what_the_prune_keeps() {
 }
 
 #[test]
+fn the_weekly_count_is_saved_clamped_and_shown_in_the_total() {
+    on_ui_thread(|| {
+        let r = rig();
+        assert_eq!(r.ctl.borrow().settings().backups_weekly_keep, 4);
+        r.ui.invoke_backups_weekly_keep_chosen(9);
+        assert_eq!(r.ctl.borrow().settings().backups_weekly_keep, 9);
+        assert_eq!(r.ui.get_backups_weekly_keep(), 9);
+        r.ui.invoke_backups_weekly_keep_chosen(900);
+        assert_eq!(r.ctl.borrow().settings().backups_weekly_keep, 52);
+        r.ui.invoke_backups_weekly_keep_chosen(0);
+        assert_eq!(r.ctl.borrow().settings().backups_weekly_keep, 1);
+    });
+}
+
+#[test]
+fn keeping_fewer_backups_asks_first_and_cancel_deletes_nothing() {
+    on_ui_thread(|| {
+        let r = rig();
+        let folder = r.dir.path().join("backups");
+        std::fs::create_dir_all(&folder).unwrap();
+        let mut day = jiff::civil::date(2026, 9, 1);
+        while day <= jiff::civil::date(2026, 10, 16) {
+            std::fs::write(folder.join(snipdeck_portable::backup::file_name(day)), b"x").unwrap();
+            day = day.tomorrow().unwrap();
+        }
+        let files = || std::fs::read_dir(&folder).unwrap().count();
+        let before = files();
+        // Raising a count never asks.
+        r.ui.invoke_backups_weekly_keep_chosen(8);
+        assert_eq!(r.ui.get_backups_prune_count(), 0);
+        assert_eq!(files(), before, "more weeks delete nothing");
+        // Lowering one that would delete waits for the answer; nothing changes yet.
+        r.ui.invoke_backups_keep_chosen(2);
+        let would = r.ui.get_backups_prune_count();
+        assert!(would > 0, "the question names how many go");
+        assert_eq!(files(), before);
+        assert_eq!(r.ctl.borrow().settings().backups_keep, 7, "not saved yet");
+        assert_eq!(r.ui.get_backups_keep(), 2, "the stepper shows the asked-for number");
+        // Cancel: the old number comes back and no file is touched.
+        r.ui.invoke_backups_prune_cancelled();
+        assert_eq!(r.ui.get_backups_prune_count(), 0);
+        assert_eq!(r.ui.get_backups_keep(), 7);
+        assert_eq!(files(), before);
+        // Ask again and confirm: both counts are saved and exactly the counted copies go.
+        r.ui.invoke_backups_keep_chosen(2);
+        assert_eq!(r.ui.get_backups_prune_count(), would);
+        r.ui.invoke_backups_prune_confirmed();
+        assert_eq!(r.ui.get_backups_prune_count(), 0);
+        assert_eq!(r.ctl.borrow().settings().backups_keep, 2);
+        assert_eq!(files(), before - usize::try_from(would).unwrap());
+    });
+}
+
+#[test]
 fn every_backup_row_says_why_it_is_kept_and_the_rows_match_the_policy() {
     on_ui_thread(|| {
         let r = rig();
@@ -1330,6 +1384,8 @@ fn every_backup_row_says_why_it_is_kept_and_the_rows_match_the_policy() {
             day = day.tomorrow().unwrap();
         }
         r.ui.invoke_backups_keep_chosen(3);
+        // Fewer would delete copies, so the page asks first; the answer is yes.
+        r.ui.invoke_backups_prune_confirmed();
         let kinds: Vec<i32> = (0..r.ui.get_backups().row_count())
             .map(|i| r.ui.get_backups().row_data(i).unwrap().kind)
             .collect();
@@ -3607,7 +3663,7 @@ fn restoring_shows_the_busy_state_while_the_backup_is_read_and_then_the_preview(
             &store,
             &snipdeck_portable::backup::backups_dir(dir.path()),
             &now().to_zoned(jiff::tz::TimeZone::UTC),
-            7,
+            7, 4,
             None,
         )
         .unwrap();

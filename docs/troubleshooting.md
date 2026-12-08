@@ -109,7 +109,7 @@ It sets the old database file aside (it stays in the data folder) and recovers t
 `app\snipdeck.exe --check-db` first if you want to see the result without changing anything.
 
 **Restore a backup.** In Settings, **Backups**, press **Restore** next to a date. This adds back what is
-missing and never removes anything, so it is safe. Snipdeck keeps the newest 7 daily backups in the
+missing and never removes anything, so it is safe. Snipdeck keeps the newest 7 daily and 4 weekly backups (both set in Settings) in the
 `backups` folder of the data folder.
 
 **Restore everything as it was.** Quit Snipdeck, then run `Snipdeck.bat restore` and choose a backup from

@@ -422,7 +422,9 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   Programs not listed get Ctrl+V. The list starts with the terminals known to need another key (PuTTY, mintty,
   KiTTY, Alacritty, WezTerm); type a file name and press **Add** to add a program, and the cross removes it.
 - **Backups and your data.** Snipdeck backs up once a day and keeps the newest ones: set **Daily backups to keep** from
-  1 to 60 (default 7). The line above the list says when the last backup was made. **Restore** adds back what is
+  1 to 60 (default 7) and **Weekly backups to keep** from 1 to 52 (default 4); the line under them says how many
+  backups that keeps in all. Keeping fewer than are there asks first, with the number that would be deleted. Six
+  monthly copies are kept as well. The line above the list says when the last backup was made. **Restore** adds back what is
   missing and never removes anything. **Back up now** makes one on demand. **Open data folder** and **Open backups
   folder** open them. **Export library** asks for a folder and saves one `.snipdeck` file there, named like
   `Snipdeck-library-20261018.snipdeck`. **Erase library** deletes every board, list, item and backup after

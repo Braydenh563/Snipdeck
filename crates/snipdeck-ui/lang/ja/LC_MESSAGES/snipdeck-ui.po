@@ -1142,6 +1142,9 @@ msgstr "削除"
 msgid "Delete a group and its items"
 msgstr "グループとそのスニペットを削除"
 
+msgid "Delete backups"
+msgstr "バックアップを削除"
+
 msgid "Delete board"
 msgstr "ボードを削除"
 
@@ -1171,6 +1174,9 @@ msgstr "リスト「{}」を削除"
 
 msgid "Delete list {}?"
 msgstr "リスト「{}」を削除しますか？"
+
+msgid "Delete older backups?"
+msgstr "古いバックアップを削除しますか？"
 
 msgid "Delete selected item for good"
 msgstr "選択したスニペットを完全に削除"
@@ -1936,11 +1942,17 @@ msgstr "バックアップを減らす"
 msgid "Keep fewer copies"
 msgstr "保持するコピーを減らす"
 
+msgid "Keep fewer weekly backups"
+msgstr "週ごとのバックアップを減らす"
+
 msgid "Keep more backups"
 msgstr "バックアップを増やす"
 
 msgid "Keep more copies"
 msgstr "保持するコピーを増やす"
+
+msgid "Keep more weekly backups"
+msgstr "週ごとのバックアップを増やす"
 
 msgid "Keep running in the tray when the window closes"
 msgstr "ウィンドウを閉じても通知領域で実行を続ける"
@@ -1957,9 +1969,16 @@ msgstr "コピーした内容を「最近」に残す"
 msgid "Keep what you copy in Recent?"
 msgstr "コピーした内容を「最近」に残しますか？"
 
+msgid "Keeping fewer backups deletes {} older backup now. This cannot be undone."
+msgid_plural "Keeping fewer backups deletes {} older backups now. This cannot be undone."
+msgstr[0] "保持するバックアップを減らすと、古いバックアップ {} 件がただちに削除されます。この操作は元に戻せません。"
+
 msgid "Keeps the text you copy, for the last {} copies or {} day, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
 msgid_plural "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
 msgstr[0] "コピーしたテキストを、直近 {} 回のコピーまたは {} 日間のどちらか早い方まで保持します。あとで見つけたり、リストに保存したりできます。機密スニペット、パスワードマネージャー、除外したアプリのテキストは保持されません。"
+
+msgid "Keeps up to {} backups ({} daily + {} weekly)"
+msgstr "最大 {} 件のバックアップを保持（日ごと {} 件 + 週ごと {} 件）"
 
 msgid "Keyboard shortcuts"
 msgstr "キーボードショートカット"
@@ -3915,8 +3934,8 @@ msgstr "Snipdeck はインターネットに接続しません。表示するア
 msgid "Snipdeck ran into a problem. Open the log?"
 msgstr "Snipdeck で問題が発生しました。ログを開きますか？"
 
-msgid "Snipdeck saves a copy of your library once a day and keeps the newest {}, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything."
-msgstr "Snipdeck は 1 日に 1 回ライブラリのコピーを保存し、最新の {} 件に加えて、過去 4 週間と過去 6 か月それぞれの最後のコピーを保持します。バックアップにはすべてのボード、リスト、スニペット、タグが含まれますが、ごみ箱は含まれません。復元は足りないものを追加するだけで、何も削除しません。"
+msgid "Snipdeck saves a copy of your library once a day and keeps the newest daily copies, the last copy of each of the past weeks and the last copy of each of the past six months, as many as you set below. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything."
+msgstr "Snipdeck はライブラリのコピーを 1 日 1 回保存し、最新の日ごとのコピー、過去の各週の最後のコピー、過去 6 か月の各月の最後のコピーを、下で設定した数だけ保持します。バックアップにはすべてのボード、リスト、スニペット、タグが含まれますが、ごみ箱は含まれません。復元では足りないものが追加され、何も削除されません。"
 
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck はサインイン後にショートカットが使えるよう、通知領域で待機します。"
@@ -4279,6 +4298,12 @@ msgstr "最新のバックアップは {}（{} 日前）です（{} 件を保管
 
 msgid "The newest backup is from {}."
 msgstr "最新のバックアップは {} のものです。"
+
+msgid "The newest copy of each day."
+msgstr "最近の各日の最新のコピー。"
+
+msgid "The newest copy of each week. Six monthly copies are kept as well."
+msgstr "最近の各週の最新のコピー。月ごとのコピーも 6 件保持されます。"
 
 msgid "The newest crash report is {}."
 msgstr "最新のクラッシュレポートは {} です。"
@@ -4761,11 +4786,11 @@ msgstr "警告"
 msgid "Weekly"
 msgstr "毎週"
 
-msgid "Weekly and monthly copies are kept as well."
-msgstr "毎週と毎月のコピーも保持されます。"
-
 msgid "Weekly backup of {}, {}"
 msgstr "毎週のバックアップ（{}、{}）"
+
+msgid "Weekly backups to keep"
+msgstr "保持する週ごとのバックアップ数"
 
 msgid "Welcome to Snipdeck"
 msgstr "Snipdeck へようこそ"

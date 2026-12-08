@@ -39,6 +39,8 @@ pub(crate) enum Work {
         folder: PathBuf,
         now: Zoned,
         keep: usize,
+        /// How many full past weeks keep their newest copy.
+        weeks: usize,
         /// "Back up now": a file of its own instead of today's.
         manual: bool,
         /// Also copy the file written into this folder, pruned to `keep` (the Store build's
@@ -262,13 +264,14 @@ impl ArchiveJob {
                 folder,
                 now,
                 keep,
+                weeks,
                 manual,
                 copy_to,
             } => {
                 let outcome = if *manual {
                     backup::run_manual(lib, folder, now, lib.data_key())
                 } else {
-                    backup::run_if_due(lib, folder, now, *keep, lib.data_key())
+                    backup::run_if_due(lib, folder, now, *keep, *weeks, lib.data_key())
                 }
                 .map_err(|e| failure(&e))?;
                 // The file to copy out of the package: only one that this run wrote. A failed

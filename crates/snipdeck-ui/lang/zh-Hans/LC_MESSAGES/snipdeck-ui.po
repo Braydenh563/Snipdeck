@@ -1142,6 +1142,9 @@ msgstr "删除"
 msgid "Delete a group and its items"
 msgstr "删除分组及其中的片段"
 
+msgid "Delete backups"
+msgstr "删除备份"
+
 msgid "Delete board"
 msgstr "删除看板"
 
@@ -1171,6 +1174,9 @@ msgstr "删除列表 {}"
 
 msgid "Delete list {}?"
 msgstr "删除列表 {}？"
+
+msgid "Delete older backups?"
+msgstr "删除较旧的备份？"
 
 msgid "Delete selected item for good"
 msgstr "永久删除所选片段"
@@ -1936,11 +1942,17 @@ msgstr "减少保留的备份"
 msgid "Keep fewer copies"
 msgstr "保留更少副本"
 
+msgid "Keep fewer weekly backups"
+msgstr "减少保留的每周备份"
+
 msgid "Keep more backups"
 msgstr "增加保留的备份"
 
 msgid "Keep more copies"
 msgstr "保留更多副本"
+
+msgid "Keep more weekly backups"
+msgstr "增加保留的每周备份"
 
 msgid "Keep running in the tray when the window closes"
 msgstr "关闭窗口时继续在通知区域运行"
@@ -1957,9 +1969,16 @@ msgstr "把你复制的内容保留在“最近”中"
 msgid "Keep what you copy in Recent?"
 msgstr "要把你复制的内容保留在“最近”中吗？"
 
+msgid "Keeping fewer backups deletes {} older backup now. This cannot be undone."
+msgid_plural "Keeping fewer backups deletes {} older backups now. This cannot be undone."
+msgstr[0] "保留更少备份将立即删除 {} 个较旧的备份。此操作无法撤销。"
+
 msgid "Keeps the text you copy, for the last {} copies or {} day, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
 msgid_plural "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
 msgstr[0] "保留你复制的文本，最多保留最近 {} 次复制或 {} 天，以先到者为准，方便你再次找到或保存到列表。敏感片段、密码管理器以及你排除的应用的内容不会被保留。"
+
+msgid "Keeps up to {} backups ({} daily + {} weekly)"
+msgstr "最多保留 {} 个备份（{} 个每日 + {} 个每周）"
 
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
@@ -3915,8 +3934,8 @@ msgstr "Snipdeck 从不连接互联网：它显示的每个图标和字体都已
 msgid "Snipdeck ran into a problem. Open the log?"
 msgstr "Snipdeck 遇到了问题。要打开日志吗？"
 
-msgid "Snipdeck saves a copy of your library once a day and keeps the newest {}, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything."
-msgstr "Snipdeck 每天保存一份资料库副本，保留最新的 {} 份，另外保留过去四周和过去六个月中每一段的最后一份。备份包含所有看板、列表、片段和标签；回收站不在其中。还原只会补回缺少的内容，绝不会删除任何东西。"
+msgid "Snipdeck saves a copy of your library once a day and keeps the newest daily copies, the last copy of each of the past weeks and the last copy of each of the past six months, as many as you set below. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything."
+msgstr "Snipdeck 每天保存一份资料库副本，保留最新的每日副本、过去每一周的最后一份副本，以及过去六个月中每个月的最后一份副本，数量按你在下方的设置为准。备份包含所有看板、列表、片段和标签；回收站不包含在内。恢复只会补回缺少的内容，不会删除任何内容。"
 
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck 会待在系统托盘中，以便登录后快捷键仍可使用。"
@@ -4279,6 +4298,12 @@ msgstr "最新备份是 {} 的，{} 天前（保留 {} 份）。"
 
 msgid "The newest backup is from {}."
 msgstr "最新的备份来自 {}。"
+
+msgid "The newest copy of each day."
+msgstr "最近每一天的最新副本。"
+
+msgid "The newest copy of each week. Six monthly copies are kept as well."
+msgstr "最近每一周的最新副本。同时保留六份每月副本。"
 
 msgid "The newest crash report is {}."
 msgstr "最新的崩溃报告是 {}。"
@@ -4761,11 +4786,11 @@ msgstr "警告"
 msgid "Weekly"
 msgstr "每周"
 
-msgid "Weekly and monthly copies are kept as well."
-msgstr "每周和每月的副本也会保留。"
-
 msgid "Weekly backup of {}, {}"
 msgstr "每周备份：{}，{}"
+
+msgid "Weekly backups to keep"
+msgstr "保留的每周备份数"
 
 msgid "Welcome to Snipdeck"
 msgstr "欢迎使用 Snipdeck"

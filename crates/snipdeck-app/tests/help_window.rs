@@ -599,7 +599,7 @@ fn rebuild_shows_the_busy_state_while_the_backup_is_read_and_then_the_confirmati
             &store,
             &snipdeck_portable::backup::backups_dir(dir.path()),
             &now().to_zoned(jiff::tz::TimeZone::UTC),
-            7,
+            7, 4,
             None,
         )
         .expect("backup");

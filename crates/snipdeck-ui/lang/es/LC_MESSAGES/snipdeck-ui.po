@@ -1146,6 +1146,9 @@ msgstr "Eliminar"
 msgid "Delete a group and its items"
 msgstr "Eliminar un grupo y sus fragmentos"
 
+msgid "Delete backups"
+msgstr "Eliminar copias"
+
 msgid "Delete board"
 msgstr "Eliminar tablero"
 
@@ -1175,6 +1178,9 @@ msgstr "Eliminar la lista {}"
 
 msgid "Delete list {}?"
 msgstr "¿Eliminar la lista {}?"
+
+msgid "Delete older backups?"
+msgstr "¿Eliminar copias antiguas?"
 
 msgid "Delete selected item for good"
 msgstr "Eliminar el fragmento seleccionado definitivamente"
@@ -1945,11 +1951,17 @@ msgstr "Conservar menos copias"
 msgid "Keep fewer copies"
 msgstr "Conservar menos copias"
 
+msgid "Keep fewer weekly backups"
+msgstr "Conservar menos copias semanales"
+
 msgid "Keep more backups"
 msgstr "Conservar más copias"
 
 msgid "Keep more copies"
 msgstr "Conservar más copias"
+
+msgid "Keep more weekly backups"
+msgstr "Conservar más copias semanales"
 
 msgid "Keep running in the tray when the window closes"
 msgstr "Seguir ejecutándose en la bandeja al cerrar la ventana"
@@ -1966,10 +1978,18 @@ msgstr "Guardar en Recientes lo que copias"
 msgid "Keep what you copy in Recent?"
 msgstr "¿Guardar en Recientes lo que copias?"
 
+msgid "Keeping fewer backups deletes {} older backup now. This cannot be undone."
+msgid_plural "Keeping fewer backups deletes {} older backups now. This cannot be undone."
+msgstr[0] "Conservar menos copias elimina ahora {} copia antigua. No se puede deshacer."
+msgstr[1] "Conservar menos copias elimina ahora {} copias antiguas. No se puede deshacer."
+
 msgid "Keeps the text you copy, for the last {} copies or {} day, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
 msgid_plural "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
 msgstr[0] "Guarda el texto que copias durante las últimas {} copias o {} día, lo que ocurra primero, para que puedas encontrarlo de nuevo o guardarlo en una lista. Los fragmentos sensibles, los gestores de contraseñas y las aplicaciones que excluyas nunca se guardan."
 msgstr[1] "Guarda el texto que copias durante las últimas {} copias o {} días, lo que ocurra primero, para que puedas encontrarlo de nuevo o guardarlo en una lista. Los fragmentos sensibles, los gestores de contraseñas y las aplicaciones que excluyas nunca se guardan."
+
+msgid "Keeps up to {} backups ({} daily + {} weekly)"
+msgstr "Conserva hasta {} copias ({} diarias + {} semanales)"
 
 msgid "Keyboard shortcuts"
 msgstr "Atajos de teclado"
@@ -3938,8 +3958,8 @@ msgstr "Snipdeck nunca se conecta a internet: todos los iconos y fuentes que mue
 msgid "Snipdeck ran into a problem. Open the log?"
 msgstr "Snipdeck tuvo un problema. ¿Abrir el registro?"
 
-msgid "Snipdeck saves a copy of your library once a day and keeps the newest {}, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything."
-msgstr "Snipdeck guarda una copia de tu biblioteca una vez al día y conserva las {} más recientes, además de la última copia de cada una de las últimas cuatro semanas y seis meses. Una copia contiene todos los tableros, listas, fragmentos y etiquetas; la Papelera no está incluida. Restaurar añade lo que falta y nunca elimina nada."
+msgid "Snipdeck saves a copy of your library once a day and keeps the newest daily copies, the last copy of each of the past weeks and the last copy of each of the past six months, as many as you set below. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything."
+msgstr "Snipdeck guarda una copia de tu biblioteca una vez al día y conserva las copias diarias más recientes, la última copia de cada una de las últimas semanas y la última copia de cada uno de los últimos seis meses, tantas como indiques abajo. Una copia incluye todos los tableros, listas, fragmentos y etiquetas; la papelera no está incluida. Al restaurar se añade lo que falta y nunca se elimina nada."
 
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck espera en la bandeja para que los atajos funcionen tras iniciar sesión."
@@ -4307,6 +4327,12 @@ msgstr "La última copia de seguridad es del {}, hace {} días ({} guardadas)."
 
 msgid "The newest backup is from {}."
 msgstr "La copia de seguridad más reciente es del {}."
+
+msgid "The newest copy of each day."
+msgstr "La copia más reciente de cada uno de los últimos días."
+
+msgid "The newest copy of each week. Six monthly copies are kept as well."
+msgstr "La copia más reciente de cada una de las últimas semanas. También se conservan seis copias mensuales."
 
 msgid "The newest crash report is {}."
 msgstr "El informe de fallos más reciente es {}."
@@ -4793,11 +4819,11 @@ msgstr "Advertencia"
 msgid "Weekly"
 msgstr "Semanal"
 
-msgid "Weekly and monthly copies are kept as well."
-msgstr "También se conservan las copias semanales y mensuales."
-
 msgid "Weekly backup of {}, {}"
 msgstr "Copia semanal del {}, {}"
+
+msgid "Weekly backups to keep"
+msgstr "Copias semanales que se conservan"
 
 msgid "Welcome to Snipdeck"
 msgstr "Te damos la bienvenida a Snipdeck"

@@ -362,19 +362,52 @@ where
         self.store.library_id()
     }
 
-    /// Sets "Backups to keep" and applies it now: copies outside the new rule are deleted in the
-    /// backups folder at once, not at the next backup (DATA-17). Returns what was deleted.
-    pub fn set_backups_keep(
+    /// Sets "Daily backups to keep" and "Weekly backups to keep" and applies them now: copies outside the
+    /// new rule are deleted in the backups folder at once, not at the next backup (DATA-17). Both are set
+    /// before the rule runs, so raising one while lowering the other never deletes what the new rule keeps.
+    /// Returns what was deleted.
+    pub fn set_backup_counts(
         &mut self,
         keep: u32,
+        weeks: u32,
         data_dir: &std::path::Path,
     ) -> snipdeck_portable::backup::Retained {
-        self.update_settings(|s| s.backups_keep = keep);
+        self.update_settings(|s| {
+            s.backups_keep = keep;
+            s.backups_weekly_keep = weeks;
+        });
+        self.apply_backup_retention(data_dir)
+    }
+
+    /// How many of this library's backups setting the two counts to `keep` and `weeks` would delete
+    /// now; nothing is changed or deleted. The "keep fewer" confirmation names this number.
+    #[must_use]
+    pub fn backups_that_would_go(&self, keep: u32, weeks: u32, data_dir: &std::path::Path) -> usize {
+        let id = self.library_id();
+        let clamp = |n: u32, range: &std::ops::RangeInclusive<u32>| {
+            usize::try_from(n.clamp(*range.start(), *range.end())).unwrap_or(usize::MAX)
+        };
+        backup::would_remove(
+            &self.settings.backup_folder(data_dir),
+            clamp(keep, &crate::settings::BACKUPS_KEEP),
+            clamp(weeks, &crate::settings::BACKUPS_WEEKLY_KEEP),
+            self.today(),
+            id.as_deref(),
+        )
+    }
+
+    fn apply_backup_retention(
+        &self,
+        data_dir: &std::path::Path,
+    ) -> snipdeck_portable::backup::Retained {
         let keep = usize::try_from(self.settings.backups_keep).unwrap_or(backup::DEFAULT_KEEP);
+        let weeks =
+            usize::try_from(self.settings.backups_weekly_keep).unwrap_or(backup::WEEKS_KEPT);
         let id = self.library_id();
         backup::apply_retention(
             &self.settings.backup_folder(data_dir),
             keep,
+            weeks,
             self.today(),
             id.as_deref(),
         )

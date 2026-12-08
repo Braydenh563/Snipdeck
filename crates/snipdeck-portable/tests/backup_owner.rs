@@ -61,7 +61,7 @@ fn a_new_backup_records_the_library_id_in_its_name_and_manifest() {
     let (_keep, s) = library(1);
     let id = s.library_id().unwrap();
     let backups = tempfile::tempdir().unwrap();
-    let path = created(run_if_due(&s, backups.path(), &day(10), 7, None).unwrap());
+    let path = created(run_if_due(&s, backups.path(), &day(10), 7, 4, None).unwrap());
     assert!(
         path.ends_with(format!("snipdeck-backup-20261110_{id}.snipdeck")),
         "{path:?}"
@@ -91,17 +91,17 @@ fn the_second_library_of_the_day_still_gets_its_backup() {
     let (_a_dir, a) = library(1);
     let (_b_dir, b) = library(2);
     let shared = tempfile::tempdir().unwrap();
-    created(run_if_due(&a, shared.path(), &day(10), 7, None).unwrap());
+    created(run_if_due(&a, shared.path(), &day(10), 7, 4, None).unwrap());
     // The other PC's file is valid and from today, and is not this library's backup.
-    created(run_if_due(&b, shared.path(), &day(10), 7, None).unwrap());
+    created(run_if_due(&b, shared.path(), &day(10), 7, 4, None).unwrap());
     assert_eq!(names(shared.path()).len(), 2);
     // Each now finds its own.
     assert!(matches!(
-        run_if_due(&a, shared.path(), &day(10), 7, None).unwrap(),
+        run_if_due(&a, shared.path(), &day(10), 7, 4, None).unwrap(),
         BackupOutcome::NotDue { .. }
     ));
     assert!(matches!(
-        run_if_due(&b, shared.path(), &day(10), 7, None).unwrap(),
+        run_if_due(&b, shared.path(), &day(10), 7, 4, None).unwrap(),
         BackupOutcome::NotDue { .. }
     ));
 }
@@ -112,10 +112,10 @@ fn retention_and_the_shrink_check_leave_the_other_librarys_files_alone() {
     let (_b_dir, b) = library(1);
     let shared = tempfile::tempdir().unwrap();
     for d in 1..=3 {
-        created(run_if_due(&a, shared.path(), &day(d), 7, None).unwrap());
+        created(run_if_due(&a, shared.path(), &day(d), 7, 4, None).unwrap());
     }
     // B keeps one daily backup: A's three are not B's to delete, nor to compare with.
-    let first = run_if_due(&b, shared.path(), &day(4), 1, None).unwrap();
+    let first = run_if_due(&b, shared.path(), &day(4), 1, 4, None).unwrap();
     let BackupOutcome::Created {
         suspect, pruned, ..
     } = first
@@ -127,7 +127,7 @@ fn retention_and_the_shrink_check_leave_the_other_librarys_files_alone() {
     assert_eq!(names(shared.path()).len(), 4);
     let removed = apply_retention(
         shared.path(),
-        1,
+        1, 4,
         day(10).date(),
         Some(b.library_id().unwrap().as_str()),
     );
@@ -140,7 +140,7 @@ fn a_backup_from_before_the_id_counts_as_the_librarys_own() {
     let shared = tempfile::tempdir().unwrap();
     // An in-memory library has no id: its backup has the old, plain name and no id in it.
     let old = sample_store();
-    let legacy = created(run_if_due(&old, shared.path(), &day(10), 7, None).unwrap());
+    let legacy = created(run_if_due(&old, shared.path(), &day(10), 7, 4, None).unwrap());
     assert!(
         legacy.ends_with("snipdeck-backup-20261110.snipdeck"),
         "{legacy:?}"
@@ -151,7 +151,7 @@ fn a_backup_from_before_the_id_counts_as_the_librarys_own() {
     // The same library after an upgrade finds today's old file and does not write a second.
     let (_dir, upgraded) = library(1);
     assert!(matches!(
-        run_if_due(&upgraded, shared.path(), &day(10), 7, None).unwrap(),
+        run_if_due(&upgraded, shared.path(), &day(10), 7, 4, None).unwrap(),
         BackupOutcome::NotDue { .. }
     ));
 }

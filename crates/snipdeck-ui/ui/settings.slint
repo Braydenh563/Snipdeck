@@ -335,6 +335,12 @@ export component SettingsPage inherits Window {
     in property <int> backups-keep: 7;
     in property <int> backups-keep-min: 1;
     in property <int> backups-keep-max: 60;
+    // "Weekly backups to keep": the newest copy of each of this many past weeks.
+    in property <int> backups-weekly-keep: 4;
+    in property <int> backups-weekly-keep-min: 1;
+    in property <int> backups-weekly-keep-max: 52;
+    // Lowering a count would delete this many backups (0: no question is open); the steppers show the number asked for.
+    in property <int> backups-prune-count: 0;
     // Where backups go: the folder in words, whether it is the default one, and what is risky about it
     // (a network share, a sync service's folder).
     in property <string> backup-folder;
@@ -497,6 +503,9 @@ export component SettingsPage inherits Window {
     callback dock-hover-delay-chosen(ms: int);
     callback dock-leave-delay-chosen(ms: int);
     callback backups-keep-chosen(count: int);
+    callback backups-weekly-keep-chosen(count: int);
+    callback backups-prune-confirmed();
+    callback backups-prune-cancelled();
     callback trash-days-chosen(days: int);
     callback clipboard-clear-secs-chosen(secs: int);
     callback paste-rule-added(name: string);
@@ -561,7 +570,7 @@ export component SettingsPage inherits Window {
     // Titles of section 6 (Typing), for the search. A test checks that every row title is in here.
     property <string> keys-6: @tr("Typing") + " " + @tr("Expand triggers as I type") + " " + @tr("Suggest items as I type") + " " + @tr("trigger triggers text expansion autocomplete shortcode abbreviation");
     // Titles of section 7 (Backups and your data), for the search. A test checks that every row title is in here.
-    property <string> keys-7: @tr("Backups and your data") + " " + @tr("Daily backups to keep") + " " + @tr("Days in the Trash") + " " + @tr("Backup folder") + " " + @tr("Export library") + " " + @tr("Import") + " " + @tr("Erase library") + " " + @tr("Also forget the encryption key");
+    property <string> keys-7: @tr("Backups and your data") + " " + @tr("Daily backups to keep") + " " + @tr("Weekly backups to keep") + " " + @tr("Days in the Trash") + " " + @tr("Backup folder") + " " + @tr("Export library") + " " + @tr("Import") + " " + @tr("Erase library") + " " + @tr("Also forget the encryption key");
     // Titles of section 8 (Support), for the search. A test checks that every row title is in here.
     property <string> keys-8: @tr("Support") + " " + @tr("Support Snipdeck") + " " + @tr("donate donation coffee tip");
     property <string> keys-all: root.keys-0 + " " + root.keys-1 + " " + root.keys-2 + " " + root.keys-3 + " " + root.keys-4 + " " + root.keys-5 + " " + root.keys-6 + " " + root.keys-7 + " " + root.keys-8;
@@ -1710,14 +1719,14 @@ export component SettingsPage inherits Window {
 
                 FormSection {
                     title: @tr("Backups and your data");
-                    help: @tr("Snipdeck saves a copy of your library once a day and keeps the newest {}, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything.", root.backups-keep) + "\n\n" + @tr("Sensitive items in a backup or export can only be restored by this Windows account on this PC. On another PC, or after Windows is reinstalled, they are skipped. Keep your own copy of anything sensitive you cannot lose.");
+                    help: @tr("Snipdeck saves a copy of your library once a day and keeps the newest daily copies, the last copy of each of the past weeks and the last copy of each of the past six months, as many as you set below. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything.") + "\n\n" + @tr("Sensitive items in a backup or export can only be restored by this Windows account on this PC. On another PC, or after Windows is reinstalled, they are skipped. Keep your own copy of anything sensitive you cannot lose.");
                     index: 7;
                     gap: Space.s6;
                     search-text: root.keys-7;
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
                     SettingRow {
                         title: @tr("Daily backups to keep");
-                        description: @tr("Weekly and monthly copies are kept as well.");
+                        description: @tr("The newest copy of each day.");
                         NumberStepper {
                             label: @tr("Daily backups to keep");
                             decrease-label: @tr("Keep fewer backups");
@@ -1730,6 +1739,66 @@ export component SettingsPage inherits Window {
                             stepped(v) => { root.backups-keep-chosen(v); }
                             changed has-focus => {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
+                    }
+                    SettingRow {
+                        title: @tr("Weekly backups to keep");
+                        description: @tr("The newest copy of each week. Six monthly copies are kept as well.");
+                        NumberStepper {
+                            label: @tr("Weekly backups to keep");
+                            decrease-label: @tr("Keep fewer weekly backups");
+                            increase-label: @tr("Keep more weekly backups");
+                            min: root.backups-weekly-keep-min;
+                            max: root.backups-weekly-keep-max;
+                            step: 1;
+                            single-steps: true;
+                            value: root.backups-weekly-keep;
+                            stepped(v) => { root.backups-weekly-keep-chosen(v); }
+                            changed has-focus => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
+                    }
+                    Text {
+                        text: @tr("Keeps up to {} backups ({} daily + {} weekly)", root.backups-keep + root.backups-weekly-keep, root.backups-keep, root.backups-weekly-keep);
+                        color: Theme.text-secondary;
+                        font-family: Fonts.sans;
+                        font-size: Type.sm;
+                        wrap: word-wrap;
+                        accessible-role: text;
+                        accessible-label: self.text;
+                    }
+                    if root.backups-prune-count > 0: VerticalLayout {
+                        spacing: Space.s2;
+                        accessible-role: groupbox;
+                        accessible-label: @tr("Delete older backups?");
+                        Text {
+                            text: @tr("Keeping fewer backups deletes {} older backup now. This cannot be undone." | "Keeping fewer backups deletes {} older backups now. This cannot be undone." % root.backups-prune-count, root.backups-prune-count);
+                            color: Theme.text-primary;
+                            font-family: Fonts.sans;
+                            font-size: Type.base;
+                            wrap: word-wrap;
+                            accessible-role: text;
+                            accessible-label: self.text;
+                        }
+                        HorizontalLayout {
+                            spacing: Space.s2;
+                            alignment: end;
+                            Button {
+                                text: @tr("Cancel");
+                                clicked => { root.backups-prune-cancelled(); }
+                                changed has-focus => {
+                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                }
+                            }
+                            Button {
+                                text: @tr("Delete backups");
+                                variant: ButtonVariant.primary;
+                                clicked => { root.backups-prune-confirmed(); }
+                                changed has-focus => {
+                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                }
                             }
                         }
                     }

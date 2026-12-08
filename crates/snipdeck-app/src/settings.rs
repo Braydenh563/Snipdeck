@@ -29,6 +29,10 @@ pub const MAIN_DETAIL_WIDTH_DEFAULT: u32 = 360;
 pub const BACKUPS_KEEP: std::ops::RangeInclusive<u32> = 1..=60;
 /// The default number of backups kept (SPEC 5.7a).
 pub const BACKUPS_KEEP_DEFAULT: u32 = 7;
+/// How many full past weeks may keep their newest backup (Settings > Backups).
+pub const BACKUPS_WEEKLY_KEEP: std::ops::RangeInclusive<u32> = 1..=52;
+/// The default number of weekly backups kept: what the app kept before it was a setting.
+pub const BACKUPS_WEEKLY_KEEP_DEFAULT: u32 = 4;
 /// How many days the Trash keeps deleted things (Settings > Backups; SPEC 5.7a).
 pub const TRASH_DAYS: std::ops::RangeInclusive<u32> = 1..=365;
 /// The default number of days the Trash keeps things.
@@ -868,6 +872,8 @@ pub struct Settings {
     pub panel_width: u32,
     /// How many daily backups to keep (1 to 60).
     pub backups_keep: u32,
+    /// How many weekly backups to keep, the newest copy of each of that many past weeks (1 to 52).
+    pub backups_weekly_keep: u32,
     /// The folder backups are written to; empty is `<data folder>/backups`. A second disk or a
     /// synced folder keeps them when the library's disk is lost (a backup is one finished file
     /// written by rename, so a sync client never sees half of one).
@@ -1045,6 +1051,7 @@ impl Default for Settings {
             store_data_reminded: false,
             panel_width: PANEL_WIDTH_DEFAULT,
             backups_keep: BACKUPS_KEEP_DEFAULT,
+            backups_weekly_keep: BACKUPS_WEEKLY_KEEP_DEFAULT,
             backup_folder: String::new(),
             trash_days: TRASH_DAYS_DEFAULT,
             reduce_motion: false,
@@ -1313,6 +1320,7 @@ impl Settings {
         field!(store_data_reminded);
         field!(panel_width);
         field!(backups_keep);
+        field!(backups_weekly_keep);
         field!(backup_folder);
         field!(trash_days);
         field!(reduce_motion);
@@ -1487,6 +1495,9 @@ impl Settings {
         self.backups_keep = self
             .backups_keep
             .clamp(*BACKUPS_KEEP.start(), *BACKUPS_KEEP.end());
+        self.backups_weekly_keep = self
+            .backups_weekly_keep
+            .clamp(*BACKUPS_WEEKLY_KEEP.start(), *BACKUPS_WEEKLY_KEEP.end());
         if self.trash_days == 0 {
             self.trash_days = TRASH_DAYS_DEFAULT;
         }
@@ -2465,6 +2476,21 @@ mod tests {
         assert_eq!((bad.backups_keep, bad.theme), (7, Theme::Dark));
         let kept = Settings {
             backups_keep: 30,
+            ..Settings::default()
+        };
+        assert_eq!(Settings::from_json(&kept.to_json()), kept);
+    }
+
+    #[test]
+    fn weekly_backups_default_to_four_and_are_held_between_one_and_fifty_two() {
+        let weeks = |json: &str| Settings::from_json(json).backups_weekly_keep;
+        assert_eq!(weeks("{}"), 4, "the number that was built in before it was a setting");
+        assert_eq!(weeks(r#"{"backups_weekly_keep":0}"#), 1);
+        assert_eq!(weeks(r#"{"backups_weekly_keep":900}"#), 52);
+        assert_eq!(weeks(r#"{"backups_weekly_keep":9}"#), 9);
+        assert_eq!(weeks(r#"{"backups_weekly_keep":"many"}"#), 4);
+        let kept = Settings {
+            backups_weekly_keep: 12,
             ..Settings::default()
         };
         assert_eq!(Settings::from_json(&kept.to_json()), kept);

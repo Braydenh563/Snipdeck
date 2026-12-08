@@ -63,7 +63,7 @@ fn lowering_keep_removes_the_extra_copies_at_once_in_the_chosen_folder() {
     plant(&chosen, 1..=10);
     assert_eq!(ctl.settings().backup_folder(data.path()), chosen);
 
-    let retained = ctl.set_backups_keep(3, data.path());
+    let retained = ctl.set_backup_counts(3, 4, data.path());
     assert_eq!(retained.removed.len(), 7, "{retained:?}");
     assert_eq!(count(&chosen), 3);
     // The default folder was never touched.

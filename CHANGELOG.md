@@ -18,6 +18,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Added
+- Settings > Backups: **Weekly backups to keep** (1 to 52, default 4) under the daily stepper, a line saying how many backups that keeps in all, and a question ("Delete older backups?") before keeping fewer deletes any.
 - On Windows the list of every drop-down field opens in a window of its own, so it passes the window's edge (menus still clip). Unverified on Windows.
 - **Data-folder warning.** At start-up Snipdeck warns when the library is on a network drive (a share can copy it
   half-way or open it on two computers at once) or in a folder synced by a service (a synced copy is still a copy).

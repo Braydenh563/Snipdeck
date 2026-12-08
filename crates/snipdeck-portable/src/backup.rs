@@ -15,7 +15,7 @@
 //!   has to open (counts and manifest agree) to count as "already done": an empty or cut-off
 //!   file with today's name is written again.
 //! * **Keeping**: the newest `keep` daily files, the newest file of each of the last
-//!   [`WEEKS_KEPT`] full weeks, the newest of each of the last [`MONTHS_KEPT`] full months, and
+//!   `weeks` full weeks ([`WEEKS_KEPT`] unless the user changed it), the newest of each of the last [`MONTHS_KEPT`] full months, and
 //!   the newest [`MANUAL_KEPT`] manual files. A backup that holds under half the items of the
 //!   previous one (or none) prunes nothing that day ([`Shrunk`]).
 //! * **Pruning** deletes only regular files whose names match the patterns above exactly
@@ -247,7 +247,8 @@ fn parse_owned(name: &str) -> Option<(Date, Option<TimeOfDay>, Option<String>)> 
 /// Writes today's backup unless a readable one exists, then prunes old ones.
 ///
 /// "Today" is the date of `now` in its own time zone. `keep` is how many daily backups to
-/// retain, counting the new one (at least 1; [`DEFAULT_KEEP`] is the product default). `key`
+/// retain, counting the new one (at least 1; [`DEFAULT_KEEP`] is the product default) and `weeks`
+/// how many full past weeks keep their newest copy ([`WEEKS_KEPT`] is the default). `key`
 /// encrypts sensitive items; without it they are left out. An item whose attachment cannot be
 /// read is left out and named in the report; everything else is written.
 ///
@@ -262,6 +263,7 @@ pub fn run_if_due<L: Library>(
     folder: &Path,
     now: &Zoned,
     keep: usize,
+    weeks: usize,
     key: Option<&DataKey>,
 ) -> Result<BackupOutcome> {
     let id = lib.library_id();
@@ -281,7 +283,13 @@ pub fn run_if_due<L: Library>(
     let (pruned, prune_failed) = if suspect.is_some() {
         (Vec::new(), Vec::new())
     } else {
-        let kept = apply_retention_except(folder, keep.max(1), now.date(), Some(&name), mine);
+        let kept = apply_retention_except(
+            folder,
+            Retention { keep: keep.max(1), weeks },
+            now.date(),
+            Some(&name),
+            mine,
+        );
         (kept.removed, kept.failed)
     };
     Ok(BackupOutcome::Created {
@@ -311,7 +319,16 @@ pub fn run_manual<L: Library>(
     let name = manual_name_for(now, id.as_deref());
     let path = folder.join(&name);
     let (report, checked) = write_checked(lib, folder, now, key, &path)?;
-    let kept = apply_retention_except(folder, usize::MAX, now.date(), Some(&name), id.as_deref());
+    let kept = apply_retention_except(
+        folder,
+        Retention {
+            keep: usize::MAX,
+            weeks: WEEKS_KEPT,
+        },
+        now.date(),
+        Some(&name),
+        id.as_deref(),
+    );
     Ok(BackupOutcome::Created {
         path,
         report,
@@ -499,8 +516,45 @@ fn is_stale_part(name: &str, mine: Option<&str>) -> bool {
 ///
 /// Only this library's backups count (`mine` is its id): another library's files in the same
 /// folder are neither ranked nor deleted. Backups from before the id count as this library's.
-pub fn apply_retention(folder: &Path, keep: usize, today: Date, mine: Option<&str>) -> Retained {
-    apply_retention_except(folder, keep, today, None, mine)
+pub fn apply_retention(
+    folder: &Path,
+    keep: usize,
+    weeks: usize,
+    today: Date,
+    mine: Option<&str>,
+) -> Retained {
+    apply_retention_except(folder, Retention { keep, weeks }, today, None, mine)
+}
+
+/// How many of this library's backups in `folder` [`apply_retention`] with these counts would delete now
+/// (the number the "keep fewer" confirmation names); nothing is deleted. Another library's files and
+/// partial files are not counted.
+#[must_use]
+pub fn would_remove(
+    folder: &Path,
+    keep: usize,
+    weeks: usize,
+    today: Date,
+    mine: Option<&str>,
+) -> usize {
+    let own: Vec<BackupFile> = list_backups(folder)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|f| !f.is_foreign_to(mine))
+        .collect();
+    // A daily file dated after today is not ranked and is never deleted.
+    kinds(&own, keep, weeks, today)
+        .iter()
+        .zip(&own)
+        .filter(|(kind, file)| kind.is_none() && (file.manual || file.date <= today))
+        .count()
+}
+
+/// How many daily copies and how many full past weeks the keeping rules hold on to.
+#[derive(Debug, Clone, Copy)]
+struct Retention {
+    keep: usize,
+    weeks: usize,
 }
 
 /// The keeping rules; `current` (the file just written) is never deleted. A daily file dated
@@ -508,7 +562,7 @@ pub fn apply_retention(folder: &Path, keep: usize, today: Date, mine: Option<&st
 /// otherwise hold a slot for ever. It is not deleted either.
 fn apply_retention_except(
     folder: &Path,
-    keep: usize,
+    rules: Retention,
     today: Date,
     current: Option<&str>,
     mine: Option<&str>,
@@ -544,10 +598,10 @@ fn apply_retention_except(
 
     // The file just written is one of the daily slots (when it is a daily file).
     let current_is_daily = current.is_some_and(|c| parse_file_name(c).is_some());
-    let daily_slots = keep.saturating_sub(usize::from(current_is_daily));
+    let daily_slots = rules.keep.saturating_sub(usize::from(current_is_daily));
     let mut doomed: Vec<PathBuf> = Vec::new();
     for (index, file) in daily.iter().enumerate() {
-        if index < daily_slots || tier_pick(&daily, file, today, current).is_some() {
+        if index < daily_slots || tier_pick(&daily, file, rules.weeks, today, current).is_some() {
             continue;
         }
         doomed.push(file.path.clone());
@@ -572,7 +626,7 @@ fn apply_retention_except(
 pub enum Kind {
     /// One of the newest "Backups to keep" daily copies.
     Daily,
-    /// The newest copy of one of the last [`WEEKS_KEPT`] full weeks.
+    /// The newest copy of one of the last "Weekly backups to keep" full weeks.
     Weekly,
     /// The newest copy of one of the last [`MONTHS_KEPT`] full months.
     Monthly,
@@ -581,9 +635,9 @@ pub enum Kind {
 }
 
 /// Why each of `files` (as [`list_backups`] returns them, newest first) is kept under the rules
-/// of [`apply_retention`] with `keep` and `today`; `None` for a file the rules would delete.
+/// of [`apply_retention`] with `keep`, `weeks` and `today`; `None` for a file the rules would delete.
 #[must_use]
-pub fn kinds(files: &[BackupFile], keep: usize, today: Date) -> Vec<Option<Kind>> {
+pub fn kinds(files: &[BackupFile], keep: usize, weeks: usize, today: Date) -> Vec<Option<Kind>> {
     let daily: Vec<BackupFile> = files
         .iter()
         .filter(|f| !f.manual && f.date <= today)
@@ -598,16 +652,17 @@ pub fn kinds(files: &[BackupFile], keep: usize, today: Date) -> Vec<Option<Kind>
             if daily.iter().take(keep).any(|d| d.path == file.path) {
                 return Some(Kind::Daily);
             }
-            tier_pick(&daily, file, today, None)
+            tier_pick(&daily, file, weeks, today, None)
         })
         .collect()
 }
 
-/// Whether `file` is the newest daily backup of one of the last [`WEEKS_KEPT`] full weeks or
+/// Whether `file` is the newest daily backup of one of the last `weeks` full weeks or
 /// [`MONTHS_KEPT`] full months before `today` (counting the file just written as present).
 fn tier_pick(
     daily: &[BackupFile],
     file: &BackupFile,
+    weeks: usize,
     today: Date,
     current: Option<&str>,
 ) -> Option<Kind> {
@@ -625,7 +680,7 @@ fn tier_pick(
         (w.year(), w.week())
     };
     let this_week = today.iso_week_date();
-    for back in 1..=WEEKS_KEPT {
+    for back in 1..=weeks {
         let Some(monday) = today
             .checked_sub(
                 jiff::Span::new().days(i64::from(this_week.weekday().to_monday_zero_offset())),

@@ -106,7 +106,7 @@ fn the_first_run_writes_todays_backup_and_the_second_does_nothing() {
     let s = sample_store();
     let now = local(2026, 10, 17, 9, 0, 0);
 
-    let first = run_if_due(&s, &dir.path().join("backups"), &now, DEFAULT_KEEP, None).unwrap();
+    let first = run_if_due(&s, &dir.path().join("backups"), &now, DEFAULT_KEEP, 4, None).unwrap();
     let path = created(&first).to_owned();
     assert_eq!(
         path,
@@ -115,7 +115,7 @@ fn the_first_run_writes_todays_backup_and_the_second_does_nothing() {
     let bytes = fs::read(&path).unwrap();
 
     let later = local(2026, 10, 17, 23, 59, 0);
-    let second = run_if_due(&s, &dir.path().join("backups"), &later, DEFAULT_KEEP, None).unwrap();
+    let second = run_if_due(&s, &dir.path().join("backups"), &later, DEFAULT_KEEP, 4, None).unwrap();
     assert_eq!(
         second,
         BackupOutcome::NotDue {
@@ -138,7 +138,7 @@ fn a_new_local_day_means_a_new_backup() {
         &s,
         &dir.path().join("backups"),
         &local(2026, 10, 17, 23, 59, 0),
-        7,
+        7, 4,
         None,
     )
     .unwrap();
@@ -146,7 +146,7 @@ fn a_new_local_day_means_a_new_backup() {
         &s,
         &dir.path().join("backups"),
         &local(2026, 10, 18, 0, 0, 0),
-        7,
+        7, 4,
         None,
     )
     .unwrap();
@@ -165,9 +165,9 @@ fn the_day_is_the_local_day_not_the_utc_day() {
         .unwrap();
     let west = instant.with_time_zone(zone(-5));
     let east = instant.with_time_zone(zone(9));
-    let a = run_if_due(&s, &dir.path().join("backups"), &west, 7, None).unwrap();
+    let a = run_if_due(&s, &dir.path().join("backups"), &west, 7, 4, None).unwrap();
     assert!(created(&a).ends_with("snipdeck-backup-20261017.snipdeck"));
-    let b = run_if_due(&s, &dir.path().join("backups"), &east, 7, None).unwrap();
+    let b = run_if_due(&s, &dir.path().join("backups"), &east, 7, 4, None).unwrap();
     assert!(created(&b).ends_with("snipdeck-backup-20261018.snipdeck"));
 }
 
@@ -180,7 +180,7 @@ fn only_the_newest_keep_daily_backups_survive_besides_the_week_and_month_copies(
             &s,
             &dir.path().join("backups"),
             &local(2026, 10, day, 12, 0, 0),
-            3,
+            3, 4,
             None,
         )
         .unwrap();
@@ -225,7 +225,7 @@ fn a_future_dated_file_does_not_hold_a_keep_slot() {
         &s,
         &dir.path().join("backups"),
         &local(2026, 10, 3, 12, 0, 0),
-        2,
+        2, 4,
         None,
     )
     .unwrap();
@@ -248,7 +248,7 @@ fn keep_is_at_least_one_and_the_new_backup_is_never_pruned() {
         &s,
         &dir.path().join("backups"),
         &local(2026, 10, 20, 12, 0, 0),
-        7,
+        7, 4,
         None,
     )
     .unwrap();
@@ -257,7 +257,7 @@ fn keep_is_at_least_one_and_the_new_backup_is_never_pruned() {
         &s,
         &dir.path().join("backups"),
         &local(2026, 10, 10, 12, 0, 0),
-        0,
+        0, 4,
         None,
     )
     .unwrap();
@@ -305,7 +305,7 @@ fn files_it_did_not_create_are_never_deleted() {
             &s,
             &dir.path().join("backups"),
             &local(2026, 9, day, 12, 0, 0),
-            7,
+            7, 4,
             None,
         )
         .unwrap();
@@ -315,7 +315,7 @@ fn files_it_did_not_create_are_never_deleted() {
         &s,
         &dir.path().join("backups"),
         &local(2026, 10, 1, 12, 0, 0),
-        2,
+        2, 4,
         None,
     )
     .unwrap();
@@ -370,7 +370,7 @@ fn stale_partial_files_are_cleaned_but_only_exact_ones() {
         &s,
         &dir.path().join("backups"),
         &local(2026, 10, 2, 12, 0, 0),
-        7,
+        7, 4,
         None,
     )
     .unwrap();
@@ -392,7 +392,7 @@ fn a_failed_backup_leaves_no_partial_file_and_does_not_prune() {
         &s,
         &dir.path().join("backups"),
         &local(2026, 10, 1, 12, 0, 0),
-        1,
+        1, 4,
         None,
     )
     .unwrap();
@@ -420,7 +420,7 @@ fn a_failed_backup_leaves_no_partial_file_and_does_not_prune() {
         &s,
         &blocked.path().join("backups"),
         &local(2026, 10, 3, 12, 0, 0),
-        7,
+        7, 4,
         None,
     )
     .unwrap_err();
@@ -464,7 +464,7 @@ fn sensitive_items_are_encrypted_in_backups_or_left_out() {
         &s,
         &with_key.path().join("backups"),
         &local(2026, 10, 1, 1, 0, 0),
-        7,
+        7, 4,
         Some(&key),
     )
     .unwrap();
@@ -480,7 +480,7 @@ fn sensitive_items_are_encrypted_in_backups_or_left_out() {
         &s,
         &without.path().join("backups"),
         &local(2026, 10, 1, 1, 0, 0),
-        7,
+        7, 4,
         None,
     )
     .unwrap();
@@ -501,7 +501,7 @@ fn restore_is_an_import_that_recreates_boards_and_skips_what_exists() {
         &original,
         &dir.path().join("backups"),
         &local(2026, 10, 1, 1, 0, 0),
-        7,
+        7, 4,
         Some(&key),
     )
     .unwrap();
@@ -543,7 +543,7 @@ fn restore_adds_the_backups_board_to_a_library_that_already_has_one() {
         &vault(),
         &dir.path().join("backups"),
         &local(2026, 10, 1, 1, 0, 0),
-        7,
+        7, 4,
         Some(&key),
     )
     .unwrap();
@@ -566,7 +566,7 @@ fn listing_backups_is_newest_first_and_empty_without_a_folder() {
             &s,
             &dir.path().join("backups"),
             &local(2026, 10, day, 12, 0, 0),
-            7,
+            7, 4,
             None,
         )
         .unwrap();

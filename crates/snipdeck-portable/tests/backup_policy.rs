@@ -17,7 +17,7 @@ use jiff::Zoned;
 use jiff::civil::date;
 use jiff::tz::{Offset, TimeZone};
 use snipdeck_portable::backup::{
-    BackupOutcome, Kind, apply_retention, kinds, list_backups, run_if_due, run_manual,
+    BackupOutcome, Kind, apply_retention, kinds, list_backups, run_if_due, run_manual, would_remove,
 };
 use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, TrashRepo, Trashable};
 
@@ -41,7 +41,7 @@ fn names(dir: &Path) -> Vec<String> {
 fn a_manual_backup_is_its_own_file_and_leaves_the_daily_one_alone() {
     let s = sample_store();
     let dir = tempfile::tempdir().unwrap();
-    let first = run_if_due(&s, dir.path(), &local(2026, 11, 16, 8, 0), 7, None).unwrap();
+    let first = run_if_due(&s, dir.path(), &local(2026, 11, 16, 8, 0), 7, 4, None).unwrap();
     let BackupOutcome::Created { path: daily, .. } = first else {
         panic!("a backup is made")
     };
@@ -116,7 +116,7 @@ fn two_manual_backups_in_the_same_minute_are_two_files() {
 fn manual_backups_are_kept_ten_deep_and_never_count_against_the_daily_ones() {
     let s = sample_store();
     let dir = tempfile::tempdir().unwrap();
-    run_if_due(&s, dir.path(), &local(2026, 11, 1, 8, 0), 1, None).unwrap();
+    run_if_due(&s, dir.path(), &local(2026, 11, 1, 8, 0), 1, 4, None).unwrap();
     for minute in 0..12 {
         run_manual(&s, dir.path(), &local(2026, 11, 1, 9, minute), None).unwrap();
     }
@@ -131,11 +131,11 @@ fn an_empty_or_cut_off_file_with_todays_name_does_not_block_todays_backup() {
     let dir = tempfile::tempdir().unwrap();
     let today = dir.path().join("snipdeck-backup-20261116.snipdeck");
     fs::write(&today, b"").unwrap();
-    let out = run_if_due(&s, dir.path(), &local(2026, 11, 16, 10, 0), 7, None).unwrap();
+    let out = run_if_due(&s, dir.path(), &local(2026, 11, 16, 10, 0), 7, 4, None).unwrap();
     assert!(matches!(out, BackupOutcome::Created { .. }), "{out:?}");
     assert!(fs::metadata(&today).unwrap().len() > 100);
     // A good file is left alone.
-    let again = run_if_due(&s, dir.path(), &local(2026, 11, 16, 11, 0), 7, None).unwrap();
+    let again = run_if_due(&s, dir.path(), &local(2026, 11, 16, 11, 0), 7, 4, None).unwrap();
     assert!(matches!(again, BackupOutcome::NotDue { .. }));
 }
 
@@ -143,7 +143,7 @@ fn an_empty_or_cut_off_file_with_todays_name_does_not_block_todays_backup() {
 fn every_new_backup_is_read_back_and_the_summary_says_what_it_holds() {
     let s = sample_store();
     let dir = tempfile::tempdir().unwrap();
-    let out = run_if_due(&s, dir.path(), &local(2026, 11, 16, 10, 0), 7, None).unwrap();
+    let out = run_if_due(&s, dir.path(), &local(2026, 11, 16, 10, 0), 7, 4, None).unwrap();
     let BackupOutcome::Created {
         report, checked, ..
     } = out
@@ -171,7 +171,7 @@ fn daily_weekly_and_monthly_copies_are_kept() {
     fs::write(dir.path().join("snipdeck-backup-20271231.snipdeck"), b"x").unwrap();
     fs::write(dir.path().join("notes.txt"), b"mine").unwrap();
 
-    let removed = apply_retention(dir.path(), 7, date(2026, 11, 16), None);
+    let removed = apply_retention(dir.path(), 7, 4, date(2026, 11, 16), None);
     assert_eq!(removed.failed, Vec::<PathBuf>::new());
     let kept: Vec<String> = names(dir.path())
         .into_iter()
@@ -196,6 +196,64 @@ fn daily_weekly_and_monthly_copies_are_kept() {
     assert!(names(dir.path()).contains(&"notes.txt".to_owned()));
 }
 
+/// "Weekly backups to keep": the number of full past weeks that keep their newest copy is the setting, not four.
+#[test]
+fn the_weekly_count_is_the_setting() {
+    let make = || {
+        let dir = tempfile::tempdir().unwrap();
+        let mut day = date(2026, 1, 1);
+        while day <= date(2026, 11, 16) {
+            let name = snipdeck_portable::backup::file_name(day);
+            fs::write(dir.path().join(name), b"x").unwrap();
+            day = day.tomorrow().unwrap();
+        }
+        dir
+    };
+    let today = date(2026, 11, 16);
+    // Week 46's newest copy (Nov 15) is already a daily one, so N weeks add N - 1 weekly copies here.
+    for (weeks, weekly) in [(0, 0), (1, 0), (2, 1), (4, 3), (8, 7)] {
+        let dir = make();
+        let before = list_backups(dir.path()).unwrap();
+        let tagged = kinds(&before, 7, weeks, today);
+        let count = |k: Kind| tagged.iter().filter(|t| **t == Some(k)).count();
+        assert_eq!(count(Kind::Weekly), weekly, "{weeks} weeks");
+        assert_eq!(count(Kind::Daily), 7);
+        assert_eq!(count(Kind::Monthly), 6);
+        apply_retention(dir.path(), 7, weeks, today, None);
+        // What the page would tag is what the policy leaves on disk, for every count.
+        assert_eq!(
+            list_backups(dir.path()).unwrap().len(),
+            tagged.iter().flatten().count(),
+            "{weeks} weeks"
+        );
+    }
+}
+
+/// The count the "keep fewer" confirmation names is what applying the rule then deletes, for either count.
+#[test]
+fn would_remove_counts_what_apply_retention_deletes() {
+    let today = date(2026, 11, 16);
+    for (keep, weeks) in [(7, 4), (7, 2), (3, 4), (3, 1), (30, 8), (1, 52)] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut day = date(2026, 1, 1);
+        while day <= date(2026, 11, 16) {
+            let name = snipdeck_portable::backup::file_name(day);
+            fs::write(dir.path().join(name), b"x").unwrap();
+            day = day.tomorrow().unwrap();
+        }
+        // A future-dated file is never ranked and never deleted.
+        fs::write(dir.path().join("snipdeck-backup-20271231.snipdeck"), b"x").unwrap();
+        let predicted = would_remove(dir.path(), keep, weeks, today, None);
+        assert_eq!(
+            list_backups(dir.path()).unwrap().len(),
+            ((today - date(2026, 1, 1)).get_days() + 2) as usize,
+            "nothing deleted by asking"
+        );
+        let removed = apply_retention(dir.path(), keep, weeks, today, None);
+        assert_eq!(predicted, removed.removed.len(), "keep {keep}, weeks {weeks}");
+    }
+}
+
 #[test]
 fn lowering_the_number_kept_removes_files_at_once() {
     let dir = tempfile::tempdir().unwrap();
@@ -203,7 +261,7 @@ fn lowering_the_number_kept_removes_files_at_once() {
         let name = snipdeck_portable::backup::file_name(date(2026, 11, d));
         fs::write(dir.path().join(name), b"x").unwrap();
     }
-    let removed = apply_retention(dir.path(), 2, date(2026, 11, 16), None);
+    let removed = apply_retention(dir.path(), 2, 4, date(2026, 11, 16), None);
     // 2 daily, week 46 (Nov 9..15) is the week before this Monday: its newest is Nov 15, which
     // is already a daily. Nothing older exists.
     assert_eq!(removed.removed.len(), 5);
@@ -214,7 +272,7 @@ fn lowering_the_number_kept_removes_files_at_once() {
 fn a_backup_that_lost_most_of_the_library_does_not_push_a_good_one_out() {
     let mut s = sample_store();
     let dir = tempfile::tempdir().unwrap();
-    let first = run_if_due(&s, dir.path(), &local(2026, 11, 15, 8, 0), 1, None).unwrap();
+    let first = run_if_due(&s, dir.path(), &local(2026, 11, 15, 8, 0), 1, 4, None).unwrap();
     let BackupOutcome::Created {
         path: good, report, ..
     } = first
@@ -230,7 +288,7 @@ fn a_backup_that_lost_most_of_the_library_does_not_push_a_good_one_out() {
             }
         }
     }
-    let second = run_if_due(&s, dir.path(), &local(2026, 11, 16, 8, 0), 1, None).unwrap();
+    let second = run_if_due(&s, dir.path(), &local(2026, 11, 16, 8, 0), 1, 4, None).unwrap();
     let BackupOutcome::Created {
         suspect, pruned, ..
     } = second
@@ -255,9 +313,9 @@ fn the_tags_shown_match_what_the_retention_policy_keeps() {
     }
     let today = date(2026, 11, 16);
     let before = list_backups(dir.path()).unwrap();
-    let tagged = kinds(&before, 7, today);
+    let tagged = kinds(&before, 7, 4, today);
 
-    apply_retention(dir.path(), 7, today, None);
+    apply_retention(dir.path(), 7, 4, today, None);
     let after = list_backups(dir.path()).unwrap();
 
     // The files the page would tag are exactly the files the policy leaves on disk.

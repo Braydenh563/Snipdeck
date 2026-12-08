@@ -231,6 +231,7 @@ where
                 folder: self.settings.backup_folder(data_dir),
                 now: self.clock.now().to_zoned(TimeZone::system()),
                 keep: self.backup_keep(),
+                weeks: self.backup_weeks(),
                 manual: true,
                 copy_to: self.backup_copy_to.clone(),
             },
@@ -265,6 +266,7 @@ where
                 folder: self.settings.backup_folder(data_dir),
                 now: now.clone(),
                 keep: self.backup_keep(),
+                weeks: self.backup_weeks(),
                 manual: false,
                 copy_to: self.backup_copy_to.clone(),
             },
@@ -286,6 +288,10 @@ where
 
     fn backup_keep(&self) -> usize {
         usize::try_from(self.settings.backups_keep).unwrap_or(backup::DEFAULT_KEEP)
+    }
+
+    fn backup_weeks(&self) -> usize {
+        usize::try_from(self.settings.backups_weekly_keep).unwrap_or(backup::WEEKS_KEPT)
     }
 
     /// Exports the whole library as one `.snipdeck` file in `folder`, under a name that does not

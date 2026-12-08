@@ -213,6 +213,9 @@ fn settings() -> (SettingsPage, Log) {
     hook!(on_panel_hide_on_blur_toggled, |on| format!("blur:{on}"));
     hook!(on_panel_width_chosen, |w| format!("width:{w}"));
     hook!(on_backups_keep_chosen, |n| format!("keep:{n}"));
+    hook!(on_backups_weekly_keep_chosen, |n| format!("weekly:{n}"));
+    hook!(on_backups_prune_confirmed, || "prune:yes".to_string());
+    hook!(on_backups_prune_cancelled, || "prune:no".to_string());
     hook!(on_paste_rule_added, |n| format!("app+:{n}"));
     hook!(on_paste_rule_removed, |i| format!("app-:{i}"));
     hook!(on_paste_rule_chosen, |i, c| format!("paste:{i}:{c}"));
@@ -2394,13 +2397,58 @@ ui_tests! {
         settle();
         spin.invoke_accessible_decrement_action();
         assert!(take(&log).is_empty(), "no step below one");
-        // The sentence above says the number in force.
+        // The line under the steppers says what is kept, from both numbers in force.
         ui.set_backups_keep(12);
+        ui.set_backups_weekly_keep(5);
         settle();
-        let section = find(&ui, "Backups and your data", AccessibleRole::Groupbox);
-        let help = section.accessible_description().unwrap_or_default();
-        assert!(help.contains(
-            "Snipdeck saves a copy of your library once a day and keeps the newest 12, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything."), "{help}");
+        find(
+            &ui,
+            "Keeps up to 17 backups (12 daily + 5 weekly)",
+            AccessibleRole::Text,
+        );
+    }
+
+    fn weekly_backups_to_keep_steps_by_one_between_one_and_fifty_two() {
+        let (ui, log) = settings();
+        let spin = find(&ui, "Weekly backups to keep", AccessibleRole::Spinbox);
+        assert_eq!(spin.accessible_value().as_deref(), Some("4"));
+        assert_eq!(spin.accessible_value_minimum(), Some(1.0));
+        assert_eq!(spin.accessible_value_maximum(), Some(52.0));
+        spin.invoke_accessible_increment_action();
+        assert_eq!(take(&log), ["weekly:5"]);
+        ui.set_backups_weekly_keep(1);
+        settle();
+        spin.invoke_accessible_decrement_action();
+        assert!(take(&log).is_empty(), "no step below one");
+    }
+
+    fn lowering_a_count_that_would_delete_backups_asks_first() {
+        let (ui, log) = settings();
+        assert!(
+            ElementQuery::from_root(&ui)
+                .match_accessible_label("Delete older backups?")
+                .find_all()
+                .is_empty(),
+            "no question while nothing waits"
+        );
+        ui.set_backups_prune_count(3);
+        settle();
+        find(
+            &ui,
+            "Keeping fewer backups deletes 3 older backups now. This cannot be undone.",
+            AccessibleRole::Text,
+        );
+        find(&ui, "Delete backups", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["prune:yes"]);
+        find(&ui, "Cancel", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["prune:no"]);
+        ui.set_backups_prune_count(1);
+        settle();
+        find(
+            &ui,
+            "Keeping fewer backups deletes 1 older backup now. This cannot be undone.",
+            AccessibleRole::Text,
+        );
     }
 
     fn home_and_page_keys_do_not_change_the_daily_backups_to_keep() {
