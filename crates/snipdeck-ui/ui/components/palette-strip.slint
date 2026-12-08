@@ -1,5 +1,5 @@
 import { Theme, Radius, Space, SystemLook, Type, Fonts } from "../theme.slint";
-import { IconButton, IconButtonSize } from "icon-button.slint";
+import { IconButton, IconButtonSize, IconButtonVariant } from "icon-button.slint";
 import { Icons } from "../icons.slint";
 
 // One colour of a palette, with the words its tooltip says (its title and HEX).
@@ -87,6 +87,7 @@ export component PaletteStrip inherits Rectangle {
         tooltip: root.menu-label;
         own-tooltip: true;
         has-menu: true;
+        variant: IconButtonVariant.subtle;
         size: IconButtonSize.sm;
         x: root.width - self.width - Space.s1;
         y: (root.height - self.height) / 2;

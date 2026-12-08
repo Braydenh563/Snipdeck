@@ -42,6 +42,19 @@ fn entry(name: &str, palette: bool) -> ListEntry {
 fn manager(dark: bool, rows: Vec<ListEntry>) -> Harness<ListManager> {
     let h = Harness::new(ListManager::new, 560, 360);
     h.component.set_dark(dark);
+    // The app hands each row its glyph: the palette's own, else the folder.
+    let icons = snipdeck_ui::Icons::get(&h.component);
+    let rows: Vec<ListEntry> = rows
+        .into_iter()
+        .map(|mut r| {
+            r.icon = if r.palette {
+                icons.get_palette()
+            } else {
+                icons.get_folder()
+            };
+            r
+        })
+        .collect();
     h.component.set_lists(ModelRc::new(VecModel::from(rows)));
     h
 }
@@ -108,11 +121,21 @@ fn list_manager_palette_row_golden_light_and_dark() {
         ("list-manager-palette-light", false),
         ("list-manager-palette-dark", true),
     ] {
-        let rows = vec![
-            entry("Notes", false),
-            entry("Brand", true),
-            entry("Email", false),
-        ];
+        let mut brand = entry("Brand", true);
+        // A real palette: up to six colours beside the count.
+        brand.swatches = ModelRc::new(VecModel::from(
+            [
+                (0x3A, 0x7B, 0xD5),
+                (0xD5, 0x3A, 0x3A),
+                (0x3A, 0xD5, 0x7B),
+                (0xF2, 0xC9, 0x4C),
+                (0x8E, 0x44, 0xAD),
+                (0x22, 0x22, 0x22),
+            ]
+            .map(|(r, g, b)| Color::from_rgb_u8(r, g, b))
+            .to_vec(),
+        ));
+        let rows = vec![entry("Notes", false), brand, entry("Email", false)];
         assert_golden(name, &manager(dark, rows).render_settled());
     }
 }

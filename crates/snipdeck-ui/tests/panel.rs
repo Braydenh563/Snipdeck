@@ -1857,6 +1857,10 @@ fn the_create_button_of_a_long_query_stays_inside_the_panel() {
 fn palette_panel(dark: bool) -> Harness<PanelWindow> {
     let h = panel(SIZE, dark);
     fixture::set_rows(&h.component, fixture::sample_rows());
+    // The shown list is a palette: its tab carries the palette glyph, as the app sets it.
+    let mut tabs = fixture::tabs();
+    tabs[0].icon = snipdeck_ui::Icons::get(&h.component).get_palette();
+    h.component.set_tabs(ModelRc::new(VecModel::from(tabs)));
     let colours: [(u8, u8, u8); 6] = [
         (0x3A, 0x7B, 0xD5),
         (0xD5, 0x3A, 0x3A),
