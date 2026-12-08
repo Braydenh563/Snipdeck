@@ -106,6 +106,8 @@ pub enum ItemMenuEntry {
     PasteAs,
     /// Show the item's colour in the Colours tab (a colour item only).
     OpenInColours,
+    /// Open the palette menu (Copy all as …, Export …); only on a colour of a palette list.
+    Palette,
     /// Edit the item in the item editor.
     Edit,
     /// Name the card: the item editor opens on its Title field.
@@ -412,6 +414,9 @@ where
         if self.settings.show_colours_tab && self.colour_of_item(id).is_some() {
             entries.push(ItemMenuEntry::OpenInColours);
         }
+        if row.as_ref().is_some_and(|r| r.subtitle.is_some()) {
+            entries.push(ItemMenuEntry::Palette);
+        }
         entries.extend([
             ItemMenuEntry::Separator,
             ItemMenuEntry::Edit,
@@ -465,6 +470,7 @@ where
                 | PanelMenu::Colour
                 | PanelMenu::Tags(_)
                 | PanelMenu::PasteAs(_)
+                | PanelMenu::Palette
                 | PanelMenu::Symbol
         ) {
             self.menu = PanelMenu::None;
@@ -496,6 +502,9 @@ where
         if let PanelMenu::Tags(id) = self.menu {
             return self.choose_tag(id, index);
         }
+        if self.menu == PanelMenu::Palette {
+            return self.choose_palette(index);
+        }
         if matches!(self.menu, PanelMenu::Move | PanelMenu::Colour) {
             self.choose_second_level(index);
             return Vec::new();
@@ -519,8 +528,10 @@ where
                 | ItemMenuEntry::Colour
                 | ItemMenuEntry::Tags
                 | ItemMenuEntry::PasteAs
+                | ItemMenuEntry::Palette
         ) {
             self.menu = match entry {
+                ItemMenuEntry::Palette => PanelMenu::Palette,
                 ItemMenuEntry::MoveTo => PanelMenu::Move,
                 ItemMenuEntry::PasteAs => PanelMenu::PasteAs(id),
                 ItemMenuEntry::Tags => PanelMenu::Tags(id),
@@ -583,6 +594,7 @@ where
             | ItemMenuEntry::Colour
             | ItemMenuEntry::Tags
             | ItemMenuEntry::PasteAs
+            | ItemMenuEntry::Palette
             | ItemMenuEntry::Separator => Vec::new(),
         }
     }

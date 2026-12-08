@@ -30,6 +30,7 @@ mod library;
 mod lock_ctl;
 mod main_ctl;
 mod onboarding_ctl;
+mod palette_ctl;
 mod panel;
 mod panel_ctl;
 mod panel_select;
@@ -66,8 +67,8 @@ pub use symbol_ctl::{IconExport, IconSave, SaveOutcome, SymbolChoice, SymbolMenu
 pub use trigger_ctl::{HintOutcome, SkipReason, TypedOutcome};
 pub use views::{
     CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Effect, FillSubmission, FillView, OwnFocus,
-    PickerDetail, PickerView, SettingsAction, SideView, StackView, ToastPhase, ToastView,
-    UseResult, View,
+    PaletteSwatchView, PickerDetail, PickerView, SettingsAction, SideView, StackView, ToastPhase,
+    ToastView, UseResult, View,
 };
 
 /// The board and list the Panel opens on: the list saved in the settings (`saved`, an id text)
@@ -119,7 +120,7 @@ pub const BLUR_GRACE: Duration = Duration::from_millis(400);
 /// How long a docked Panel the hotkey opened counts as having the keyboard before Windows says
 /// so: a second press this soon puts it away. Longer than an activation takes, short enough that
 /// a refused one does not turn the next press around.
-pub const KEYS_GRACE: Duration = Duration::from_millis(1000);
+pub const KEYS_GRACE: Duration = Duration::from_secs(1);
 /// A toast fades in for this long (`Motion.quick`) before it counts as settled.
 pub const TOAST_ENTER: Duration = Duration::from_millis(120);
 /// A settled toast stays this long (`Toast.hold-duration`, DESIGN.md §4).
@@ -545,6 +546,9 @@ enum PanelMenu {
     PasteAs(ItemId),
     /// The context menu of a list tab.
     List(ListId),
+    /// The palette menu: Copy all as …, Export … (from the item menu's "Palette" row, or a right
+    /// click on the swatch strip).
+    Palette,
 }
 
 /// Facts about the running app that are not settings and not on screen.
@@ -903,7 +907,7 @@ where
             symbol_menu: self.symbol_menu_view(),
             choose_menu: self.choose_menu_view(),
             marked_count: self.model.marked_count(),
-            palette: self.model.palette_colours(),
+            palette: self.palette_swatches(),
             focus_row: self.focus_row,
             focus_seq: self.focus_seq,
             rename_row,

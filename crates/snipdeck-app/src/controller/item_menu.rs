@@ -116,6 +116,10 @@ pub const PANEL_ONLY: &[(&str, &str)] = &[
     ),
     ("Sensitive", "Main sets the flag in the item editor"),
     (
+        "Palette",
+        "the swatch strip and its copy and export are the Panel's; Main has no palette strip",
+    ),
+    (
         "Stack",
         "the paste stack is the Panel's staging area; Main has no stack",
     ),

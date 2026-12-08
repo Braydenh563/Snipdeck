@@ -842,6 +842,24 @@ msgstr "复制从屏幕上取到的颜色"
 msgid "Copy all"
 msgstr "全部复制"
 
+msgid "Copy all as CSS variables"
+msgstr "全部复制为 CSS 变量"
+
+msgid "Copy all as HEX"
+msgstr "全部复制为 HEX"
+
+msgid "Copy all as JSON"
+msgstr "全部复制为 JSON"
+
+msgid "Copy all as SCSS"
+msgstr "全部复制为 SCSS"
+
+msgid "Copy all as Tailwind"
+msgstr "全部复制为 Tailwind"
+
+msgid "Copy all comma-separated"
+msgstr "全部以逗号分隔复制"
+
 msgid "Copy as"
 msgstr "复制为"
 
@@ -1443,8 +1461,17 @@ msgstr "展开侧边栏 (Ctrl+B)"
 msgid "Expand triggers as I type"
 msgstr "输入时展开触发词"
 
+msgid "Export as GIMP palette (.gpl)…"
+msgstr "导出为 GIMP 调色板 (.gpl)…"
+
+msgid "Export as PNG picture…"
+msgstr "导出为 PNG 图片…"
+
 msgid "Export as text"
 msgstr "导出为文本"
+
+msgid "Export as text file (.txt)…"
+msgstr "导出为文本文件 (.txt)…"
 
 msgid "Export library"
 msgstr "导出资料库"
@@ -2857,6 +2884,9 @@ msgstr "PNG，{} × {}，{}"
 
 msgid "PageUp or PageDown"
 msgstr "Page Up 或 Page Down"
+
+msgid "Palette"
+msgstr "调色板"
 
 msgid "Panel"
 msgstr "面板"

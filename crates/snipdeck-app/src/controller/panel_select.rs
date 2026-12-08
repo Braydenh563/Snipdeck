@@ -471,6 +471,21 @@ where
                 }
                 Some(ChooseMenu { entries })
             }
+            PanelMenu::Palette => Some(ChooseMenu {
+                entries: snipdeck_colour::PaletteCopy::ALL
+                    .iter()
+                    .map(|c| ChooseLabel::PaletteCopy(*c))
+                    .chain(
+                        snipdeck_colour::PaletteFile::ALL
+                            .iter()
+                            .map(|f| ChooseLabel::PaletteFile(*f)),
+                    )
+                    .map(|label| ChooseEntry {
+                        label,
+                        checked: false,
+                    })
+                    .collect(),
+            }),
             PanelMenu::PasteAs(id) if let Some(c) = self.colour_of_item(id) => Some(ChooseMenu {
                 entries: snipdeck_colour::Format::ALL
                     .iter()

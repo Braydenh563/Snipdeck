@@ -1,17 +1,26 @@
 import { Theme, Radius, Space, SystemLook, Type, Fonts } from "../theme.slint";
 
-// One colour of a palette.
+// One colour of a palette, with the words its tooltip says (its title and HEX).
 export struct PaletteSwatch {
     color: color,
+    tip: string,
 }
 
-// A palette list's colours as a strip of squares above its rows. Read only, and silent to a screen
-// reader: the rows below name every colour and hold the actions. When the width holds fewer squares
-// than there are colours, the strip shows the ones that fit whole, then the count left ("+3 more").
+// A palette list's colours as a strip of squares above its rows. A click on a square uses its colour (as a click on
+// its row does) and Shift+click copies it; a right click anywhere on the strip asks for the palette menu; resting on a
+// square names it. Silent to a screen reader and out of the Tab order: the rows below name every colour and hold the
+// same actions, so the strip is a pointer shortcut. When the width holds fewer squares than there are colours, the
+// strip shows the ones that fit whole, then the count left ("+3 more").
 export component PaletteStrip inherits Rectangle {
     in property <[PaletteSwatch]> swatches;
     // "+{} more" in the app's words, for the colours that do not fit.
     in property <string> more-label;
+    // Square `index` was clicked: its colour is used, or copied with Shift held.
+    callback use(index: int, copy: bool);
+    // A right click on the strip: the palette menu.
+    callback menu-requested();
+    // The pointer came to or left a square: its words and box (window coordinates), for the window's tooltip.
+    callback tip(text: string, left: length, top: length, box-width: length, box-height: length, on: bool);
     out property <length> strip-h: Space.s6 * SystemLook.text-scale + Space.s2;
 
     property <length> cell: Space.s6 * SystemLook.text-scale;
@@ -23,6 +32,14 @@ export component PaletteStrip inherits Rectangle {
     height: root.strip-h;
     clip: true;
     accessible-role: none;
+
+    TouchArea {
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.up && event.button == PointerEventButton.right) {
+                root.menu-requested();
+            }
+        }
+    }
 
     // Placed by hand, not in a layout: the width the squares fit in comes from the strip's own
     // width, and a layout would feed the squares back into it (a binding loop).
@@ -37,6 +54,23 @@ export component PaletteStrip inherits Rectangle {
         border-width: 1px;
         border-color: Theme.border-default;
         accessible-role: none;
+
+        touch := TouchArea {
+            mouse-cursor: MouseCursor.pointer;
+            pointer-event(event) => {
+                if (event.kind != PointerEventKind.up) {
+                    return;
+                }
+                if (event.button == PointerEventButton.right) {
+                    root.menu-requested();
+                } else if (event.button == PointerEventButton.left && touch.mouse-x >= 0 && touch.mouse-x <= touch.width && touch.mouse-y >= 0 && touch.mouse-y <= touch.height) {
+                    root.use(i, event.modifiers.shift);
+                }
+            }
+            changed has-hover => {
+                root.tip(sw.tip, parent.absolute-position.x, parent.absolute-position.y, parent.width, parent.height, self.has-hover);
+            }
+        }
     }
     if root.more-label != "" && root.swatches.length > root.shown: Text {
         x: Space.s2 + root.shown * (root.cell + root.gap);

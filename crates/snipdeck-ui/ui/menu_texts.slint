@@ -65,6 +65,22 @@ export global MenuTexts {
     pure public function item-open-in-colours() -> string {
         return @tr("Open in Colours");
     }
+    // The Panel's "Palette" row of a palette list's colour (its second level holds the rows below).
+    pure public function item-palette() -> string {
+        return @tr("Palette");
+    }
+    // The palette menu's rows, by position: copy every colour of the palette as text, then save it as a file.
+    pure public function palette-choice(index: int) -> string {
+        return index == 0 ? @tr("Copy all as HEX")
+            : index == 1 ? @tr("Copy all as CSS variables")
+            : index == 2 ? @tr("Copy all as SCSS")
+            : index == 3 ? @tr("Copy all as JSON")
+            : index == 4 ? @tr("Copy all as Tailwind")
+            : index == 5 ? @tr("Copy all comma-separated")
+            : index == 6 ? @tr("Export as PNG picture…")
+            : index == 7 ? @tr("Export as GIMP palette (.gpl)…")
+            : @tr("Export as text file (.txt)…");
+    }
     // "Paste as…" and its choices (the item menu's second level).
     pure public function item-paste-as() -> string {
         return @tr("Paste as…");

@@ -1851,3 +1851,72 @@ fn the_create_button_of_a_long_query_stays_inside_the_panel() {
         );
     }
 }
+
+/// A palette list's Panel: the swatch strip, and (second golden) the palette menu opened from the
+/// row's "Palette" entry or a right click on the strip.
+fn palette_panel(dark: bool) -> Harness<PanelWindow> {
+    let h = panel(SIZE, dark);
+    fixture::set_rows(&h.component, fixture::sample_rows());
+    let colours: [(u8, u8, u8); 6] = [
+        (0x3A, 0x7B, 0xD5),
+        (0xD5, 0x3A, 0x3A),
+        (0x3A, 0xD5, 0x7B),
+        (0xF2, 0xC9, 0x4C),
+        (0x8E, 0x44, 0xAD),
+        (0x22, 0x22, 0x22),
+    ];
+    let swatches: Vec<snipdeck_ui::PaletteSwatch> = colours
+        .iter()
+        .map(|&(r, g, b)| snipdeck_ui::PaletteSwatch {
+            color: slint::Color::from_rgb_u8(r, g, b),
+            tip: format!("Colour #{r:02x}{g:02x}{b:02x}").into(),
+        })
+        .collect();
+    h.component
+        .set_palette(ModelRc::new(VecModel::from(swatches)));
+    h
+}
+
+#[test]
+fn panel_palette_strip_golden_light_and_dark() {
+    for (name, dark) in [
+        ("panel-palette-strip-light", false),
+        ("panel-palette-strip-dark", true),
+    ] {
+        let h = palette_panel(dark);
+        assert_golden(name, &render(&h));
+    }
+}
+
+#[test]
+fn panel_palette_menu_golden_light_and_dark() {
+    let labels = [
+        "Copy all as HEX",
+        "Copy all as CSS variables",
+        "Copy all as SCSS",
+        "Copy all as JSON",
+        "Copy all as Tailwind",
+        "Copy all comma-separated",
+        "Export as PNG picture…",
+        "Export as GIMP palette (.gpl)…",
+        "Export as text file (.txt)…",
+    ];
+    for (name, dark) in [
+        ("panel-palette-menu-light", false),
+        ("panel-palette-menu-dark", true),
+    ] {
+        let h = palette_panel(dark);
+        let entries: Vec<snipdeck_ui::MenuEntry> = labels
+            .iter()
+            .map(|t| snipdeck_ui::MenuEntry {
+                text: (*t).into(),
+                ..Default::default()
+            })
+            .collect();
+        h.component
+            .set_item_menu_entries(ModelRc::new(VecModel::from(entries)));
+        h.component.set_item_menu_label("Palette".into());
+        h.component.set_item_menu_open(true);
+        assert_golden(name, &render(&h));
+    }
+}

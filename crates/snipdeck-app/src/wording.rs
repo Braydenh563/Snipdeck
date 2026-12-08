@@ -748,6 +748,7 @@ pub const fn item_menu_shortcut(entry: crate::controller::ItemMenuEntry) -> &'st
         | ItemMenuEntry::Stack { .. }
         | ItemMenuEntry::PasteAs
         | ItemMenuEntry::OpenInColours
+        | ItemMenuEntry::Palette
         | ItemMenuEntry::MoveTo
         | ItemMenuEntry::Colour
         | ItemMenuEntry::Tags
@@ -767,6 +768,7 @@ pub fn item_menu_label(window: &PanelWindow, entry: crate::controller::ItemMenuE
         ItemMenuEntry::Copy => t.invoke_item_copy(),
         ItemMenuEntry::PasteAs => t.invoke_item_paste_as(),
         ItemMenuEntry::OpenInColours => t.invoke_item_open_in_colours(),
+        ItemMenuEntry::Palette => t.invoke_item_palette(),
         ItemMenuEntry::Edit => t.invoke_item_edit(),
         ItemMenuEntry::Rename => t.invoke_item_rename(),
         ItemMenuEntry::Duplicate => t.invoke_item_duplicate(),
@@ -790,6 +792,34 @@ pub fn item_menu_label(window: &PanelWindow, entry: crate::controller::ItemMenuE
         ItemMenuEntry::Separator => return String::new(),
     }
     .into()
+}
+
+/// A row of the palette menu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PaletteChoice {
+    /// "Copy all as …".
+    Copy(snipdeck_colour::PaletteCopy),
+    /// "Export …".
+    Export(snipdeck_colour::PaletteFile),
+}
+
+/// The words of a row of the palette menu.
+#[must_use]
+pub fn palette_choice(window: &PanelWindow, choice: PaletteChoice) -> String {
+    use snipdeck_colour::{PaletteCopy, PaletteFile};
+    let t = MenuTexts::get(window);
+    let index = match choice {
+        PaletteChoice::Copy(PaletteCopy::Hex) => 0,
+        PaletteChoice::Copy(PaletteCopy::Css) => 1,
+        PaletteChoice::Copy(PaletteCopy::Scss) => 2,
+        PaletteChoice::Copy(PaletteCopy::Json) => 3,
+        PaletteChoice::Copy(PaletteCopy::Tailwind) => 4,
+        PaletteChoice::Copy(PaletteCopy::Comma) => 5,
+        PaletteChoice::Export(PaletteFile::Png) => 6,
+        PaletteChoice::Export(PaletteFile::Gpl) => 7,
+        PaletteChoice::Export(PaletteFile::Txt) => 8,
+    };
+    t.invoke_palette_choice(index).into()
 }
 
 /// The words of a "Paste as..." choice.
