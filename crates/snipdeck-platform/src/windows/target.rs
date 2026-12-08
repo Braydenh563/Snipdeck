@@ -336,7 +336,10 @@ impl TargetTracker {
             return memo;
         }
         let probed = self.probe(hwnd);
-        if let Ok(mut memo) = inner.memo.try_borrow_mut() {
+        // No text field found is not kept: the user may be clicking into one right now, and a
+        // paste decided on the stale answer would copy instead.
+        let found = probed.as_ref().is_some_and(|t| t.focus != Focus::None);
+        if found && let Ok(mut memo) = inner.memo.try_borrow_mut() {
             memo.put(key, now, probed.clone());
         }
         probed

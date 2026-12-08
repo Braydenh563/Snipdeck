@@ -116,6 +116,10 @@ pub const NEXT_USE_WAIT: Duration =
 /// A foreground change this soon after the Panel was shown does not hide it: showing the Panel
 /// (a hotkey, the tray) can itself move the foreground around while Windows settles.
 pub const BLUR_GRACE: Duration = Duration::from_millis(400);
+/// How long a docked Panel the hotkey opened counts as having the keyboard before Windows says
+/// so: a second press this soon puts it away. Longer than an activation takes, short enough that
+/// a refused one does not turn the next press around.
+pub const KEYS_GRACE: Duration = Duration::from_millis(1000);
 /// A toast fades in for this long (`Motion.quick`) before it counts as settled.
 pub const TOAST_ENTER: Duration = Duration::from_millis(120);
 /// A settled toast stays this long (`Toast.hold-duration`, DESIGN.md §4).
@@ -433,9 +437,10 @@ pub struct Controller<S, C: Clipboard, K, T> {
     drag_button_seen: bool,
     /// The Panel's window has the keyboard: a docked Panel then stays out.
     panel_focused: bool,
-    /// The Panel hotkey showed the Panel and Windows has not said yet whether it has the
-    /// keyboard: the next press puts it away. Cleared by any focus report, a hide and a tuck.
-    keys_asked: bool,
+    /// When the Panel hotkey opened a docked Panel that Windows has not yet said has the
+    /// keyboard: a press within [`KEYS_GRACE`] puts it away. Cleared by any focus report, a
+    /// hide and a tuck.
+    keys_asked: Option<Timestamp>,
     /// An OS resize of the Panel was started and is not known to be over: a docked Panel
     /// stays out meanwhile, wherever the pointer goes.
     resizing: bool,
@@ -713,7 +718,7 @@ where
             drag: None,
             drag_button_seen: false,
             panel_focused: false,
-            keys_asked: false,
+            keys_asked: None,
             resizing: false,
             unplaced: true,
             resize_button_seen: false,
@@ -1195,10 +1200,12 @@ where
                 return Vec::new();
             }
             let effects = self.show();
-            self.keys_asked = true;
+            if self.dock_live() {
+                self.keys_asked = Some(self.clock.now());
+            }
             effects
         } else if self.dock_live() {
-            // Already a tab: nothing to do.
+            // Out (even under the pointer only): tucked. Already a tab: nothing to do.
             self.dock_tuck()
         } else if self.visible {
             self.hide()
@@ -1213,7 +1220,11 @@ where
     /// when it is shown.
     fn open_for_toggle(&self) -> bool {
         if self.dock_live() {
-            !self.dock_collapsed() && (self.panel_focused || self.keys_asked)
+            let asked = self.keys_asked.is_some_and(|at| {
+                Duration::try_from(self.clock.now().duration_since(at))
+                    .is_ok_and(|since| since < KEYS_GRACE)
+            });
+            !self.dock_collapsed() && (self.panel_focused || asked)
         } else {
             self.visible
         }
@@ -1295,7 +1306,7 @@ where
         self.drag = None;
         self.frame_keys = None;
         self.panel_focused = false;
-        self.keys_asked = false;
+        self.keys_asked = None;
         self.panel_end_modes();
         self.blur_hide = false;
         self.panel_revealed = None;

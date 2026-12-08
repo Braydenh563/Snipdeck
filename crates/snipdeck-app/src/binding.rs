@@ -730,8 +730,16 @@ where
     /// so the Panel itself is never the Target.
     fn activate_soon(&self) {
         let (weak, host) = (self.window.clone(), Rc::clone(&self.host));
+        let controller = Rc::downgrade(&self.controller);
         slint::Timer::single_shot(std::time::Duration::ZERO, move || {
-            if let Some(window) = weak.upgrade()
+            // Still open: a press that came before this turn may have hidden or tucked the
+            // Panel (a spammed hotkey), and a 6 px tab must not take the keyboard.
+            let open = controller.upgrade().is_some_and(|c| {
+                c.try_borrow()
+                    .is_ok_and(|c| c.visible() && !c.dock_collapsed())
+            });
+            if open
+                && let Some(window) = weak.upgrade()
                 && window.window().is_visible()
             {
                 let taken = host.activate(window.window());

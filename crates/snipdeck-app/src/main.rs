@@ -242,8 +242,17 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
                 if action != snipdeck_app::settings::HotkeyAction::TogglePanel {
                     on_ui_thread(move |b| b.hotkey(action));
                 } else if panel.push() {
-                    let panel = std::sync::Arc::clone(&panel);
-                    on_ui_thread(move |b| b.hotkey_presses(action, panel.take()));
+                    // Taken first thing on the UI thread, whatever happens next: a count left
+                    // standing would stop every later press from posting.
+                    let queued = std::sync::Arc::clone(&panel);
+                    let posted = slint::invoke_from_event_loop(move || {
+                        let presses = queued.take();
+                        with_binding(|b| b.hotkey_presses(action, presses));
+                    });
+                    if posted.is_err() {
+                        panel.take();
+                        snipdeck_app::trace!("hotkey for the UI thread dropped");
+                    }
                 }
             }
         }),

@@ -2915,12 +2915,15 @@ fn a_second_hotkey_press_tucks_a_dock_the_first_opened_before_it_has_the_keyboar
         ]
     );
     // Windows has not reported the keyboard focus yet (spamming the hotkey outruns it): the
-    // press still means "put it away", not "open it again".
+    // press still means "put it away", not "open it again", and the keyboard the Panel may be
+    // taking goes back to the Target.
+    let refocused = w.targets.refocus_count();
     assert_eq!(
         w.ctl.on_hotkey(HotkeyAction::TogglePanel),
         place(handle(DockEdge::Left))
     );
     assert!(w.ctl.view().dock_collapsed);
+    assert_eq!(w.targets.refocus_count(), refocused + 1);
     // Opened again, then the user clicks into another app: the Panel lost the keyboard, so the
     // hotkey gives it back instead of tucking.
     let _ = w.ctl.on_hotkey(HotkeyAction::TogglePanel);
@@ -2954,5 +2957,22 @@ fn a_run_of_presses_on_a_dock_that_slid_out_ends_as_the_last_press_left_it() {
             Effect::PlaceWindow(open_rect(DockEdge::Left)),
             Effect::ShowPanel
         ]
+    );
+}
+
+#[test]
+fn a_hotkey_open_whose_focus_never_came_counts_as_open_only_for_a_moment() {
+    let mut w = docked(DockTrigger::Click, DockEdge::Left);
+    w.ctl.set_panel_focused(true);
+    let _ = w.ctl.on_hotkey(HotkeyAction::TogglePanel);
+    w.ctl.set_panel_focused(false);
+    advance(&w, 1_000);
+    let _ = w.ctl.on_hotkey(HotkeyAction::TogglePanel);
+    // Windows refused the activation: no focus report ever comes. Past the grace, a press
+    // gives the Panel the keyboard again instead of tucking it.
+    advance(&w, 1_000 + 1_000);
+    assert_eq!(
+        w.ctl.on_hotkey(HotkeyAction::TogglePanel),
+        [Effect::ShowPanel]
     );
 }
