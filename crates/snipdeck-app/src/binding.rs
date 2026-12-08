@@ -669,8 +669,10 @@ where
                     // use; and one that is "shown" already (a second Open Panel) may be buried.
                     crate::native_window::raise(&window);
                     redraw_all();
-                    // The first frames after a show may reach a window Windows has not put on
-                    // screen yet; the window's hook draws the next few whole, whenever it is.
+                    // This frame whole now; the first frames after may reach a window Windows has
+                    // not put on screen yet, so the window's hook draws the next few whole too,
+                    // whenever it is.
+                    repaint_whole(&window);
                     crate::repaint::owe_after_show(window.window());
                     // Shown on purpose (the hotkey, the tray, a second launch): the user types
                     // next, so the Panel takes the keyboard. A dock-hover reveal never comes
