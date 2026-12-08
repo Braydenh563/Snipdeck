@@ -464,13 +464,13 @@ fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
             if hc { "-hc" } else { "" },
             if scale > 1.0 { "-scaled" } else { "" }
         );
-        // Along the right quarter of every row (past the longest label) nothing is drawn but the row itself: the help text under the popup would show
-        // here if the popup let it through, or were painted over by it.
+        // The strip at the right end of every row (past the label, inside the 8px row padding, clear of the 2px ring)
+        // over the row's whole height: nothing is drawn there but the row itself, so the help text under the popup would
+        // show here if the popup let it through, or were painted over by it.
         for (i, (row_pos, row_size)) in rows.iter().enumerate() {
-            let cy = row_pos.y + row_size.height / 2.0;
-            for y in (cy as u32 - 2)..=(cy as u32 + 2) {
-                for x in ((pos.x + size.width * 0.75) as u32)..((pos.x + size.width - 14.0) as u32)
-                {
+            let right = row_pos.x + row_size.width;
+            for y in ((row_pos.y + 3.0) as u32)..((row_pos.y + row_size.height - 3.0) as u32) {
+                for x in ((right - 8.0) as u32)..((right - 3.0) as u32) {
                     let p = frame.pixel(x, y);
                     assert!(
                         p == overlay || p == hover,
