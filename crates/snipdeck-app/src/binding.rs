@@ -669,12 +669,15 @@ where
                     // use; and one that is "shown" already (a second Open Panel) may be buried.
                     crate::native_window::raise(&window);
                     redraw_all();
+                    // This frame whole now; the first frames after may reach a window Windows has
+                    // not put on screen yet, so the window's hook draws the next few whole too,
+                    // whenever it is.
                     repaint_whole(&window);
+                    crate::repaint::owe_after_show(window.window());
                     // Shown on purpose (the hotkey, the tray, a second launch): the user types
                     // next, so the Panel takes the keyboard. A dock-hover reveal never comes
                     // here, so the pointer passing over the edge steals nothing.
                     self.activate_soon();
-                    self.repaint_once_mapped();
                 }
                 // Main took the focus and came in front of an unpinned Panel: back over it.
                 Effect::RaisePanel => crate::native_window::raise(&window),
@@ -771,21 +774,6 @@ where
             {
                 let taken = host.activate(window.window());
                 crate::trace!("panel takes the keyboard: {taken}");
-            }
-        });
-    }
-
-    /// Draws the Panel whole once the event loop has mapped it: a frame drawn in the same turn as
-    /// the show (the Panel brought forward from the Main window) can reach a window that is not
-    /// yet on screen, and the blank it leaves stays until something damages the window, such as
-    /// a click (owner report, blind test 3: "Open in Colours" showed a blank Panel).
-    fn repaint_once_mapped(&self) {
-        let weak = self.window.clone();
-        slint::Timer::single_shot(std::time::Duration::from_millis(50), move || {
-            if let Some(window) = weak.upgrade()
-                && window.window().is_visible()
-            {
-                repaint_whole(&window);
             }
         });
     }

@@ -30,6 +30,10 @@ pub enum Signal {
     ScaleFactorChanged,
     /// The system light or dark theme changed.
     ThemeChanged,
+    /// The app showed the window (`Window::show` on a hidden one, a Panel brought forward from the
+    /// Main window). Its first frames may be drawn before Windows has put the window on screen and
+    /// are then thrown away, so the first [`SHOWN_FRAMES`] are drawn whole.
+    Shown,
     /// A frame is about to be drawn (`RedrawRequested`). `os_update` says whether Windows holds
     /// an area of the window it invalidated itself (`GetUpdateRect`): pixels it dropped or will
     /// erase, which the frame must cover although nothing in the scene changed.
@@ -41,6 +45,11 @@ pub enum Signal {
     Other,
 }
 
+/// How many frames after a show are drawn whole. A show is the one change whose first frame can be
+/// lost without any later event repairing it: the Panel opened from the Main window ("Open in
+/// Colours") stayed blank, with only the text caret blinking, until a click (owner, 2026-12-08).
+pub const SHOWN_FRAMES: u8 = 3;
+
 /// What the hook does for a [`Signal`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
@@ -50,6 +59,8 @@ pub enum Action {
     Request,
     /// Damage the whole window now: the frame being drawn covers all of it.
     DamageWhole,
+    /// Damage the whole window now and ask for the next frame, which is owed too.
+    DamageWholeAndRequest,
 }
 
 /// Remembers whether the window was minimised (a restore is told from a resize) and whether the
@@ -57,7 +68,8 @@ pub enum Action {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Watch {
     minimised: bool,
-    owed: bool,
+    /// Whole frames still owed.
+    owed: u8,
 }
 
 impl Watch {
@@ -66,14 +78,14 @@ impl Watch {
     pub const fn new() -> Self {
         Self {
             minimised: false,
-            owed: false,
+            owed: 0,
         }
     }
 
     /// Whether the next frame will be drawn whole.
     #[must_use]
     pub const fn owes_whole_frame(&self) -> bool {
-        self.owed
+        self.owed > 0
     }
 
     /// What to do after `signal`.
@@ -83,7 +95,9 @@ impl Watch {
     /// at the frame itself, not at the event: a `Resized` reaches this hook before Slint knows
     /// the new size, so damage laid then would cover the old size only. A frame is drawn whole
     /// when one is owed or when Windows invalidated part of the window; it pays what is owed.
-    /// Losing the focus, being hidden, going minimised and moves change nothing.
+    /// Losing the focus, being hidden, going minimised and moves change nothing. A show owes
+    /// [`SHOWN_FRAMES`] frames, each asking for the next, so the frames that follow the show are
+    /// drawn whole whenever Windows maps the window.
     pub fn on_signal(&mut self, signal: Signal) -> Action {
         let owe = match signal {
             Signal::Focused(gained) => gained,
@@ -94,19 +108,23 @@ impl Watch {
                 !empty
             }
             Signal::ScaleFactorChanged | Signal::ThemeChanged => true,
+            Signal::Shown => {
+                self.owed = self.owed.max(SHOWN_FRAMES);
+                return Action::Request;
+            }
             Signal::Redraw { os_update } => {
-                let whole = os_update || self.owed;
-                self.owed = false;
-                return if whole {
-                    Action::DamageWhole
-                } else {
-                    Action::None
+                let whole = os_update || self.owed > 0;
+                self.owed = self.owed.saturating_sub(1);
+                return match (whole, self.owed > 0) {
+                    (false, _) => Action::None,
+                    (true, false) => Action::DamageWhole,
+                    (true, true) => Action::DamageWholeAndRequest,
                 };
             }
             Signal::Other => false,
         };
         if owe {
-            self.owed = true;
+            self.owed = self.owed.max(1);
             Action::Request
         } else {
             Action::None
@@ -146,6 +164,11 @@ pub fn follow(
     window: &slint::Window,
     event: &slint::winit_030::winit::event::WindowEvent,
 ) {
+    // A show the app made since the last event is told first, so the frame this event brings is
+    // already owed.
+    if take_shown(window) {
+        watch.on_signal(Signal::Shown);
+    }
     let signal = signal_of(event, || os_update(window));
     if matches!(signal, Signal::Redraw { .. }) {
         keep_frame_from_erase(window);
@@ -154,6 +177,10 @@ pub fn follow(
         Action::None => {}
         Action::Request => window.request_redraw(),
         Action::DamageWhole => snipdeck_ui::damage::mark_whole(window),
+        Action::DamageWholeAndRequest => {
+            snipdeck_ui::damage::mark_whole(window);
+            window.request_redraw();
+        }
     }
     tell_observer(window, event);
 }
@@ -162,6 +189,9 @@ pub fn follow(
 pub type Observer = std::rc::Rc<dyn Fn(&slint::winit_030::winit::event::WindowEvent)>;
 
 thread_local! {
+    /// Windows the app has shown and whose hook has not heard of it yet.
+    static SHOWN: std::cell::RefCell<Vec<slint::winit_030::winit::window::WindowId>> =
+        const { std::cell::RefCell::new(Vec::new()) };
     static OBSERVERS: std::cell::RefCell<Vec<(slint::winit_030::winit::window::WindowId, Observer)>> =
         const { std::cell::RefCell::new(Vec::new()) };
 }
@@ -169,6 +199,33 @@ thread_local! {
 fn winit_id(window: &slint::Window) -> Option<slint::winit_030::winit::window::WindowId> {
     use slint::winit_030::WinitWindowAccessor;
     window.with_winit_window(slint::winit_030::winit::window::Window::id)
+}
+
+/// Tells `window`'s hook that the app has just shown it: the hook owes the next [`SHOWN_FRAMES`]
+/// frames drawn whole (see [`Signal::Shown`]) and asks for the first. A window that has no native
+/// window yet (its first show) is covered by the resize and focus events its creation brings.
+pub fn owe_after_show(window: &slint::Window) {
+    if let Some(id) = winit_id(window) {
+        SHOWN.with(|s| {
+            let mut s = s.borrow_mut();
+            if !s.contains(&id) {
+                s.push(id);
+            }
+        });
+    }
+    window.request_redraw();
+}
+
+fn take_shown(window: &slint::Window) -> bool {
+    let Some(id) = winit_id(window) else {
+        return false;
+    };
+    SHOWN.with(|s| {
+        let mut s = s.borrow_mut();
+        let before = s.len();
+        s.retain(|i| *i != id);
+        s.len() != before
+    })
 }
 
 /// Lets `observer` see every event of `window` that [`follow`] sees (a window has one winit hook,
@@ -334,6 +391,40 @@ mod tests {
         for _ in 0..3 {
             assert_eq!(w.on_signal(PLAIN), Action::None);
         }
+    }
+
+    #[test]
+    fn a_show_owes_the_first_frames_whole_each_asking_for_the_next() {
+        // Open in Colours from the Main window: the frame drawn in the show's own turn can be
+        // lost, and no focus or resize event follows to repair it (owner, 2026-12-08).
+        let mut w = Watch::new();
+        assert_eq!(w.on_signal(Signal::Shown), Action::Request);
+        assert!(w.owes_whole_frame());
+        for _ in 1..SHOWN_FRAMES {
+            assert_eq!(w.on_signal(PLAIN), Action::DamageWholeAndRequest);
+        }
+        assert_eq!(
+            w.on_signal(PLAIN),
+            Action::DamageWhole,
+            "the last owed frame"
+        );
+        assert!(!w.owes_whole_frame());
+        assert_eq!(
+            w.on_signal(PLAIN),
+            Action::None,
+            "then partial frames again"
+        );
+    }
+
+    #[test]
+    fn a_focus_gain_during_a_show_does_not_shorten_what_the_show_owes() {
+        let mut w = Watch::new();
+        w.on_signal(Signal::Shown);
+        assert_eq!(w.on_signal(Signal::Focused(true)), Action::Request);
+        let frames = (0..10)
+            .filter(|_| w.on_signal(PLAIN) != Action::None)
+            .count();
+        assert_eq!(frames, usize::from(SHOWN_FRAMES));
     }
 
     #[test]
