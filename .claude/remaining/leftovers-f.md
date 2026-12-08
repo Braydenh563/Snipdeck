@@ -1,14 +1,11 @@
 # leftovers-f (palette worker)
-Branch claude/palette-copy-export (PR 1: copy/export), then PR 2 (shades + contrast grid).
 ## Done
-- core: crates/snipdeck-colour/src/palette.rs (formats, gpl, txt, png, words, swatch_tip) + tests
-- UI wiring: strip click/shift+click/hover tip/right-click, palette menu, row subtitle, translations (i18n check --strict ok)
-- controller tests (controller/tests/palette.rs) pass; full `cargo test --workspace` passed except wording_lint + item_menu_parity, both fixed
-- goldens: panel-palette-strip/menu light+dark (looked at)
-- fast checks (fmt/clippy/doc) pass in gate.sh; branch pushed, base 45c7cad merged (hub: do NOT merge newer bases / restart gate unless GitHub shows a conflict)
+- PR 1 (copy/export) open: #171 into claude/compassionate-pascal-pod8ux, gate green, reviewer fixes done.
+- PR 2 branch claude/palette-shades-contrast (stacked on PR 1): core palette_grid.rs + tests, controller (grid in Panel viewer, shades list -> Colours tab TintsShades), Slint contrast-grid.slint, translations (6 locales), goldens panel-palette-grid-*/menu (viewed), CODEMAP.
 ## Next
-- PR 1 open into claude/compassionate-pascal-pod8ux (reviewer fixes done, gate green); watch CI, message hub when green
-- PR 2: shades of a colour + contrast grid (core fns+tests, UI, translations, goldens, reviewer)
+- gate.sh --changed on PR 2 (running), Opus reviewer (running) -> fix findings
+- open PR 2 with base claude/palette-copy-export (stacked; retarget to compassionate-pascal once #171 merges), filled ## Review
+- watch #171 CI; message hub (session_01NKjURvsEA3dFnaaLRKtoag) when green
 - at end run `retro`
 ## Blocked
 - none
