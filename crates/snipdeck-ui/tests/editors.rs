@@ -583,6 +583,115 @@ fn item_editor_asks_before_discarding_and_scrolls_to_the_focus() {
     }
 }
 
+/// The item editor's text box is the third surface that holds an item's whole text: past its 14 lines it draws the
+/// overlay scrollbar's thumb, and `PgDn` / `PgUp` / `Ctrl+End` / `Ctrl+Home` move the caret and scroll the text with it.
+#[allow(
+    clippy::many_single_char_names,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "pixel arithmetic: the field's position and size, the frame and a pixel column read best short; positions are small and non-negative"
+)]
+#[test]
+fn a_long_item_text_in_the_editor_shows_a_scrollbar_and_scrolls_by_key() {
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+    use slint::platform::{PointerEventButton, WindowEvent};
+    let lines = "Line number\n".repeat(200);
+    let short = item(ITEM, false);
+    let short_frame = render(&short);
+    let h = item(ITEM, false);
+    h.component.set_content(lines.trim_end().into());
+    h.component.invoke_mark_clean();
+    let f = render(&h);
+    let field = |h: &Harness<ItemEditor>| {
+        ElementHandle::find_by_accessible_label(&h.component, "Content")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::TextInput))
+            .expect("the content field")
+    };
+    let field_of = |h: &Harness<ItemEditor>| {
+        let e = field(h);
+        (e.absolute_position(), e.size())
+    };
+    let (p0, s0) = field_of(&short);
+    let (p, s) = field_of(&h);
+    assert!(
+        s.height < 500.0,
+        "the field stops at its 14 lines, not the whole text: {s:?}"
+    );
+    // The thumb (3 px wide, a few px in from the field's right edge) is drawn; the short text has none.
+    let diff: usize = (0_u8..24)
+        .map(|k| {
+            let x = (p.x + s.width - 24.0 + f32::from(k)) as u32;
+            let rows = (s0.height.min(s.height) as u32).saturating_sub(4);
+            (0..rows)
+                .filter(|dy| {
+                    f.pixel(x, p.y as u32 + 2 + dy) != short_frame.pixel(x, p0.y as u32 + 2 + dy)
+                })
+                .count()
+        })
+        .sum();
+    assert!(
+        diff > 20,
+        "no scrollbar thumb in the item editor's text box: {diff} px"
+    );
+    // Focus the field with a click, then drive it by key.
+    let at = slint::LogicalPosition::new(p.x + 40.0, p.y + 20.0);
+    let w = h.component.window();
+    w.dispatch_event(WindowEvent::PointerMoved { position: at });
+    w.dispatch_event(WindowEvent::PointerPressed {
+        position: at,
+        button: PointerEventButton::Left,
+    });
+    w.dispatch_event(WindowEvent::PointerReleased {
+        position: at,
+        button: PointerEventButton::Left,
+    });
+    h.settle();
+    // Where the thumb is: the first and last rows of the gutter that are not the field's background.
+    let bg = short_frame.pixel((p0.x + s0.width - 24.0) as u32, p0.y as u32 + 20);
+    let thumb = |f: &Frame| {
+        let rows: Vec<u32> = (p.y as u32 + 2..(p.y + s.height) as u32 - 2)
+            .filter(|y| {
+                (0_u8..16).any(|k| f.pixel((p.x + s.width - 24.0 + f32::from(k)) as u32, *y) != bg)
+            })
+            .collect();
+        (
+            *rows.first().expect("a thumb"),
+            *rows.last().expect("a thumb"),
+        )
+    };
+    let (top0, _) = thumb(&f);
+    let key_then = |k: Key, ctrl: bool| {
+        if ctrl {
+            chord(w, &[Key::Control], &key(k));
+        } else {
+            press(w, &key(k));
+        }
+        thumb(&render(&h))
+    };
+    key_then(Key::PageDown, false);
+    // Each PgDn moves the caret a page; the text follows it, so a few presses carry the thumb down.
+    let mut page = top0;
+    for _ in 0..6 {
+        page = key_then(Key::PageDown, false).0;
+    }
+    assert!(
+        page > top0 + 3,
+        "PgDn scrolls the text: thumb {top0} -> {page}"
+    );
+    let (end_top, bottom) = key_then(Key::End, true);
+    assert!(
+        bottom + 12 >= (p.y + s.height) as u32,
+        "Ctrl+End reaches the last line: the thumb ends at {bottom}"
+    );
+    let (up, _) = key_then(Key::PageUp, false);
+    assert!(
+        up < end_top,
+        "PgUp moves the thumb back up: {end_top} -> {up}"
+    );
+    let (home, _) = key_then(Key::Home, true);
+    assert_eq!(home, top0, "Ctrl+Home returns to the first line");
+}
+
 #[test]
 fn item_editor_footer_is_a_surface_below_the_page() {
     let h = item(ITEM, false);
