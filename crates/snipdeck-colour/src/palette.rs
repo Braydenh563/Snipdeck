@@ -508,12 +508,12 @@ mod tests {
 
     #[test]
     fn scss_names_stay_unique_after_the_digit_prefix() {
-        let c = |t: &str, hex: u32| PaletteColour {
+        let c = |t: &str, rgb: (u8, u8, u8)| PaletteColour {
             title: t.to_owned(),
-            colour: Rgba8::rgb((hex >> 16) as u8, (hex >> 8) as u8, hex as u8),
+            colour: Rgba8::rgb(rgb.0, rgb.1, rgb.2),
         };
         let text = palette_text(
-            &[c("", 0x00ff00), c("Colour 00ff00", 0x112233)],
+            &[c("", (0, 255, 0)), c("Colour 00ff00", (0x11, 0x22, 0x33))],
             PaletteCopy::Scss,
         );
         assert_eq!(text, "$colour-00ff00: #00ff00;\n$colour-00ff00-2: #112233;");
