@@ -21,7 +21,9 @@ impl PressQueue {
     /// thread, which [`take`](Self::take)s this press and any that follow before it runs.
     pub fn push(&self) -> bool {
         self.0
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| Some(n.saturating_add(1)))
+            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| {
+                Some(n.saturating_add(1))
+            })
             .is_ok_and(|before| before == 0)
     }
 
@@ -43,7 +45,10 @@ mod tests {
         assert_eq!(posted, 0, "the rest ride on the delivery already posted");
         assert_eq!(q.take(), 20);
         assert_eq!(q.take(), 0);
-        assert!(q.push(), "after the delivery ran, the next press posts again");
+        assert!(
+            q.push(),
+            "after the delivery ran, the next press posts again"
+        );
         assert_eq!(q.take(), 1);
     }
 }

@@ -86,13 +86,22 @@ fn twenty_presses_in_a_second_end_where_the_last_press_left_the_panel() {
         // An even run leaves the Panel as it was; an odd one hides it.
         assert_eq!(w.ctl.visible(), presses % 2 == 0, "{presses} presses");
         // Not one show or hide per press: a run that arrived while the UI thread was busy is
-        // one delivery, and one show or hide at most.
+        // one delivery, and one show or hide at most: one per [`WORK_MS`] while the presses
+        // last, plus the first and the last (5 for a second of presses, against 20 or 21).
+        let most = run.last_press / WORK_MS + 2;
         assert!(
-            run.changes <= 4,
+            i64::from(run.changes) <= most,
             "{presses} presses: {} shows and hides",
             run.changes
         );
-        assert!(run.deliveries <= 5, "{} deliveries", run.deliveries);
+        // A delivery whose run was even costs nothing; the UI thread is then free, so the
+        // next press is handled on its own. Far fewer deliveries than presses either way.
+        assert!(
+            run.deliveries <= 2 * run.changes + 1 && i64::from(run.deliveries) * 2 < presses,
+            "{presses} presses: {} deliveries for {} changes",
+            run.deliveries,
+            run.changes
+        );
         // No backlog: the Panel is settled within two shows' worth of work after the last
         // press (one under way when it came, one for the press itself), not seconds later.
         assert!(

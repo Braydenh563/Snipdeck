@@ -600,7 +600,10 @@ mod tests {
         assert_eq!(memo.get(7, t0), None, "nothing probed yet");
         memo.put(7, t0, "outlook");
         assert_eq!(memo.get(7, t0), Some("outlook"));
-        assert_eq!(memo.get(7, t0 + Duration::from_millis(249)), Some("outlook"));
+        assert_eq!(
+            memo.get(7, t0 + Duration::from_millis(249)),
+            Some("outlook")
+        );
         assert_eq!(memo.get(7, t0 + PROBE_MEMO), None, "stale: probe again");
         assert_eq!(memo.get(9, t0), None, "another window");
         memo.put(9, t0, "word");
