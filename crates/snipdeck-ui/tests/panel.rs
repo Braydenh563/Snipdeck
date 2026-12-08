@@ -673,6 +673,11 @@ fn panel_search_suggestions_drop_under_the_field_with_the_key_row_ringed() {
 /// The search suggestions are a solid surface at every text size: each row (`max(32px, line + 8px)`) lies inside the
 /// `bg.overlay` surface, whatever is under the list (the result rows), so no row is drawn past it onto the page.
 #[test]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "pixel positions inside a window of a few hundred pixels"
+)]
 fn panel_search_suggestions_are_a_solid_surface_at_every_text_size() {
     use i_slint_backend_testing::{AccessibleRole, ElementQuery};
     const OVERLAY: [[u8; 3]; 2] = [[0xFB, 0xFA, 0xF7], [0x20, 0x1E, 0x1B]];

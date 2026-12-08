@@ -1315,10 +1315,6 @@ export component ItemEditor inherits Window {
                     // text field exists whatever the kind (a field inside an `if` cannot be focused from here).
                     content-slot := Rectangle {
                         height: root.text-kind ? text-col.preferred-height : attachment.preferred-height;
-                        // Above what follows (the placeholder help, the examples): the suggestion list below is drawn
-                        // inside this slot, and a later sibling would paint over its bottom rows (owner: "semi
-                        // transparent ... hard to read when there's text behind").
-                        z: 1;
                         // No `clip` here: a clipping Rectangle between the field and the scroll view makes Slint skip the
                         // field when Tab-ing while it is scrolled out of view (see focus_traversal_repro.rs).
 
@@ -1640,49 +1636,6 @@ export component ItemEditor inherits Window {
                             }
                         }
 
-                        // Placeholder autocomplete: under the caret, over what follows. Own rows, so it needs no
-                        // window of its own.
-                        if root.ac-open: Rectangle {
-                            width: min(320px, content-slot.width);
-                            // A `MenuRow` is `max(32px, line + 8px)`: the surface grows with the text size, or the lower rows
-                            // would be drawn past it, over the help text.
-                            height: root.ac-rows.length * max(Space.s8, Type.line-base + Space.s2) + 2 * Space.s1 + 2px;
-                            x: max(0px, min(content-field.absolute-position.x - content-slot.absolute-position.x + content-field.caret-x, content-slot.width - self.width));
-                            // Under the caret line, or over it when the scroll area has no room below.
-                            property <length> below: flick.absolute-position.y + flick.height - (content-field.absolute-position.y + content-field.caret-bottom);
-                            property <length> above: content-field.absolute-position.y + content-field.caret-top - flick.absolute-position.y;
-                            property <bool> flip: root.popup-flips(self.below, self.above, self.height + Space.s0-5);
-                            y: content-field.absolute-position.y - content-slot.absolute-position.y + (self.flip ? content-field.caret-top - self.height - Space.s0-5 : content-field.caret-bottom + Space.s0-5);
-                            background: Theme.bg-overlay;
-                            border-radius: Radius.lg;
-                            border-width: 1px;
-                            border-color: Theme.border-subtle;
-                            accessible-role: list;
-                            accessible-label: @tr("Placeholders");
-                            Text {
-                                width: 0px;
-                                height: 0px;
-                                text: root.placeholders[root.ac-rows[root.ac-current]].token + ", " + root.placeholders[root.ac-rows[root.ac-current]].help;
-                                accessible-role: text;
-                                accessible-label: self.text;
-                                accessible-live-region: polite;
-                            }
-                            VerticalLayout {
-                                padding: Space.s1;
-                                alignment: start;
-                                for r[i] in root.ac-rows: MenuRow {
-                                    text: root.placeholders[r].token;
-                                    shortcut: "";
-                                    icon: Icons.brackets-curly;
-                                    current: root.ac-current == i;
-                                    ring: true;
-                                    index: i;
-                                    count: root.ac-rows.length;
-                                    pointer-entered => { root.ac-current = i; }
-                                    activated => { root.ac-accept(i); }
-                                }
-                            }
-                        }
                     }
 
                     // Placeholder help for templates.
@@ -2050,6 +2003,52 @@ export component ItemEditor inherits Window {
                     }
                         }
                     }
+                    }
+                }
+                // Placeholder autocomplete: under the caret, over what follows. Own rows, so it needs no
+                // window of its own. A sibling of the form, after it, not a child of the content slot: a later sibling
+                // of the slot (the placeholder help) would otherwise paint over its lower rows (owner: "semi
+                // transparent ... hard to read when there's text behind"), and raising the slot with `z` would move
+                // the field to the end of the Tab order. Placed in the form's own coordinates (both scroll together).
+                if root.ac-open: Rectangle {
+                    width: min(320px, content-slot.width);
+                    // A `MenuRow` is `max(32px, line + 8px)`: the surface grows with the text size, or the lower rows
+                    // would be drawn past it, over the help text.
+                    height: root.ac-rows.length * max(Space.s8, Type.line-base + Space.s2) + 2 * Space.s1 + 2px;
+                    x: content-slot.absolute-position.x - form.absolute-position.x + max(0px, min(content-field.absolute-position.x - content-slot.absolute-position.x + content-field.caret-x, content-slot.width - self.width));
+                    // Under the caret line, or over it when the scroll area has no room below.
+                    property <length> below: flick.absolute-position.y + flick.height - (content-field.absolute-position.y + content-field.caret-bottom);
+                    property <length> above: content-field.absolute-position.y + content-field.caret-top - flick.absolute-position.y;
+                    property <bool> flip: root.popup-flips(self.below, self.above, self.height + Space.s0-5);
+                    y: content-field.absolute-position.y - form.absolute-position.y + (self.flip ? content-field.caret-top - self.height - Space.s0-5 : content-field.caret-bottom + Space.s0-5);
+                    background: Theme.bg-overlay;
+                    border-radius: Radius.lg;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    accessible-role: list;
+                    accessible-label: @tr("Placeholders");
+                    Text {
+                        width: 0px;
+                        height: 0px;
+                        text: root.placeholders[root.ac-rows[root.ac-current]].token + ", " + root.placeholders[root.ac-rows[root.ac-current]].help;
+                        accessible-role: text;
+                        accessible-label: self.text;
+                        accessible-live-region: polite;
+                    }
+                    VerticalLayout {
+                        padding: Space.s1;
+                        alignment: start;
+                        for r[i] in root.ac-rows: MenuRow {
+                            text: root.placeholders[r].token;
+                            shortcut: "";
+                            icon: Icons.brackets-curly;
+                            current: root.ac-current == i;
+                            ring: true;
+                            index: i;
+                            count: root.ac-rows.length;
+                            pointer-entered => { root.ac-current = i; }
+                            activated => { root.ac-accept(i); }
+                        }
                     }
                 }
             }

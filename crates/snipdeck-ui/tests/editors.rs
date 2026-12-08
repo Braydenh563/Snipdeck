@@ -373,6 +373,12 @@ fn item_editor_template_placeholders_at_420px_and_225_percent_text_size() {
 /// behind". Typing `{` in the template text opens the placeholder suggestions over the help list below the field: the
 /// popup is a solid surface (`bg.overlay`, the highlighted row `bg.overlay-hover`), whatever is behind it.
 #[test]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::too_many_lines,
+    reason = "pixel positions inside a window of a few hundred pixels; one case table, one loop"
+)]
 fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
     use i_slint_backend_testing::{AccessibleRole, ElementQuery};
     const ROWS: usize = 7;
@@ -420,7 +426,7 @@ fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
             c.set_kind_index(3);
             c.set_content("Hi ".into());
             c.on_autocomplete_query(|_, _| {
-                ModelRc::new(VecModel::from((0..ROWS as i32).collect::<Vec<_>>()))
+                ModelRc::new(VecModel::from((0..).take(ROWS).collect::<Vec<i32>>()))
             });
         };
         let h = if scale > 1.0 {
@@ -431,16 +437,15 @@ fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
             item_fit(ITEM.0, dark, setup)
         };
         let window_colour = h.component.global::<SystemLook<'_>>().get_hc_window();
-        let (overlay, hover) = match (overlay, hover) {
-            (Some(o), Some(h)) => (o, h),
-            _ => {
-                let c = [
-                    window_colour.red(),
-                    window_colour.green(),
-                    window_colour.blue(),
-                ];
-                (c, c)
-            }
+        let (overlay, hover) = if let (Some(o), Some(h)) = (overlay, hover) {
+            (o, h)
+        } else {
+            let c = [
+                window_colour.red(),
+                window_colour.green(),
+                window_colour.blue(),
+            ];
+            (c, c)
         };
         let _ = render(&h);
         h.component.invoke_place_caret(3);
@@ -488,7 +493,7 @@ fn the_placeholder_suggestions_are_a_solid_surface_over_the_help_text() {
                 }
             }
         }
-        if !hc && scale == 1.0 {
+        if !hc && scale <= 1.0 {
             assert_golden(
                 &format!("item-editor-placeholder-suggestions-{name}"),
                 &frame,
