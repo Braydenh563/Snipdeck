@@ -1133,7 +1133,8 @@ fn show_all_again(h: &Harness<MainWindow>) {
 /// draws the overlay scrollbar's thumb at its right edge and `PgDn` / `PgUp` / `End` / `Home` scroll it.
 #[allow(
     clippy::many_single_char_names,
-    reason = "pixel arithmetic: pane and title positions, sizes and the frame read best short"
+    clippy::too_many_lines,
+    reason = "one walk through the pane: pixel arithmetic reads best short, and the keys follow one another on one window"
 )]
 #[test]
 fn a_long_detail_text_scrolls_by_key_and_shows_a_scrollbar() {
