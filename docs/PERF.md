@@ -86,6 +86,19 @@ suggestion pays the 25 ms build, once per snapshot.
 The Picker's worst key was noisy while other builds ran on the same container (9 to 45 ms). On a quiet
 machine, five runs: 7.2, 7.3, 7.8, 7.9, 8.1 ms, median 7.8 ms (budget 16 ms).
 
+### Symbols grid scroll
+
+```sh
+cargo test -p snipdeck-ui --release --test symbols -- --ignored --nocapture probe_scroll_cost
+```
+
+Scrolls the whole Icons and Emoji kinds 60 wheel steps at 320 px with the Windows-style kept
+buffer and prints the time per step, the pictures asked for and the pixels redrawn. Each picture
+that scrolls in is loaded on the UI thread, so the grid takes icons as raw RGBA
+(`Catalog::icon_rgba`), never through a PNG: in the cloud container (release) that took Icons
+from 4.1 ms to 1.7 ms a step (Emoji 0.6 ms). Only the probe sees that cost;
+`scrolling_icons_renders_only_the_rows_that_scroll_in` bounds how many pictures a scroll asks for.
+
 ## Release size and idle RAM
 
 * **Size:** `cargo build --release --locked -p snipdeck-app`, then the size of
