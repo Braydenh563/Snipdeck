@@ -2,7 +2,9 @@
 //! palette menu (Copy all as …, Export …) and the file a palette is saved as. The text and the
 //! files come from `snipdeck_colour`; this wires them to the clipboard and the Save dialog.
 
-use snipdeck_colour::{PaletteColour, PaletteCopy, PaletteFile, palette_file, palette_text};
+use snipdeck_colour::{
+    PaletteColour, PaletteCopy, PaletteFile, Scheme, palette_file, palette_text,
+};
 use snipdeck_core::UseMode;
 use snipdeck_platform::{
     file_dialog::SaveKind,
@@ -11,7 +13,7 @@ use snipdeck_platform::{
 };
 
 use super::symbol_ctl::{IconSave, SaveOutcome};
-use super::{Controller, Effect, Library, PaletteSwatchView, PanelMenu, failed};
+use super::{Controller, Effect, Library, PaletteSwatchView, PanelMenu, ViewerView, failed};
 use crate::{
     host::ClipboardText,
     toast::{self, Toast, ToastKind, ToastMessage},
@@ -82,13 +84,59 @@ where
             self.copy_palette(how);
             return Vec::new();
         }
-        match PaletteFile::ALL
-            .get(index - PaletteCopy::ALL.len())
-            .copied()
+        let files = PaletteCopy::ALL.len();
+        if let Some(file) = index
+            .checked_sub(files)
+            .and_then(|n| PaletteFile::ALL.get(n))
         {
-            Some(file) => vec![Effect::SavePalette(file)],
-            None => Vec::new(),
+            return vec![Effect::SavePalette(*file)];
         }
+        match index - files - PaletteFile::ALL.len() {
+            0 => self.open_palette_grid(),
+            1 => self.menu = PanelMenu::PaletteShades,
+            _ => {}
+        }
+        Vec::new()
+    }
+
+    /// "Contrast grid": the palette's colours on each other, in the Panel's viewer.
+    pub fn open_palette_grid(&mut self) {
+        if self.model.palette_items().is_empty() {
+            return;
+        }
+        self.panel_grid = true;
+    }
+
+    /// The viewer's contrast grid; `None` when it is not open or the palette is gone.
+    pub(super) fn palette_grid_view(&self) -> Option<ViewerView> {
+        let colours = self.palette_colours();
+        let first = self.model.palette_items().into_iter().next()?;
+        let title = self
+            .model
+            .list()
+            .map_or_else(String::new, |l| l.name.as_str().to_owned());
+        Some(ViewerView {
+            item: first.id,
+            title,
+            text: String::new(),
+            text_cut: false,
+            code: true,
+            masked: false,
+            image: None,
+            grid: Some(snipdeck_colour::contrast_grid(&colours)),
+        })
+    }
+
+    /// A row of the "Shades of a colour…" list: that colour becomes the Colours tab's colour,
+    /// which shows its tints and shades, and the Panel goes there.
+    pub(super) fn choose_palette_shades(&mut self, index: usize) -> Vec<Effect> {
+        self.menu = PanelMenu::None;
+        let Some(item) = self.model.palette_items().into_iter().nth(index) else {
+            return Vec::new();
+        };
+        self.set_colour(item.colour);
+        self.set_colour_scheme(Scheme::TintsShades);
+        vec![Effect::ShowPanel, Effect::ShowColours]
     }
 
     /// "Copy all as …": the shown palette written as `how`, on the clipboard. False when the

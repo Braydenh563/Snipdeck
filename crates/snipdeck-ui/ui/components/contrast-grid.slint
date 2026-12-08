@@ -1,0 +1,95 @@
+import { Theme, Type, Radius, Space, Fonts } from "../theme.slint";
+
+// One pair of a palette's contrast grid: the text colour on the background colour, with its ratio and its WCAG code
+// (the same in every language) and what a screen reader says.
+export struct GridCell {
+    fg: color,
+    bg: color,
+    ratio: string,
+    code: string,
+    speak: string,
+}
+
+// A palette's colours on each other: a square grid, the text colour down the side and the background across the top.
+// `cells` holds `n` * `n` pairs row by row. Each cell is the background colour with "Aa" in the text colour, then the
+// ratio and the code; a colour on itself is left blank. The squares share the width, so the grid takes the viewer's
+// width and grows in height with `n`.
+export component ContrastGridView inherits Rectangle {
+    in property <int> n;
+    in property <[GridCell]> cells;
+
+    property <length> head: Space.s6;
+    property <length> cell-w: max(Space.s6, (root.width - root.head) / max(1, root.n));
+    property <length> cell-h: root.cell-w * 1.15;
+
+    height: root.head + root.n * root.cell-h;
+    accessible-role: groupbox;
+
+    // The text colours down the side and the backgrounds across the top: the first cell of each row and the first row.
+    for c[i] in root.cells: Rectangle {
+        visible: i < root.n || mod(i, root.n) == 0;
+        x: i < root.n ? root.head + i * root.cell-w + Space.s1 : Space.s1;
+        y: i < root.n ? Space.s1 : root.head + floor(i / root.n) * root.cell-h + Space.s1;
+        width: i < root.n ? root.cell-w - 2 * Space.s1 : root.head - 2 * Space.s1;
+        height: i < root.n ? root.head - 2 * Space.s1 : root.cell-h - 2 * Space.s1;
+        background: i < root.n ? c.bg : c.fg;
+        border-radius: Radius.sm;
+        border-width: 1px;
+        border-color: Theme.border-default;
+        accessible-role: none;
+    }
+    // A colour on itself: just the colour.
+    for c[i] in root.cells: Rectangle {
+        visible: floor(i / root.n) == mod(i, root.n);
+        x: root.head + mod(i, root.n) * root.cell-w;
+        y: root.head + floor(i / root.n) * root.cell-h;
+        width: root.cell-w;
+        height: root.cell-h;
+        background: c.bg;
+        border-width: 1px;
+        border-color: Theme.border-subtle;
+        accessible-role: none;
+    }
+    for c[i] in root.cells: Rectangle {
+        visible: floor(i / root.n) != mod(i, root.n);
+        x: root.head + mod(i, root.n) * root.cell-w;
+        y: root.head + floor(i / root.n) * root.cell-h;
+        width: root.cell-w;
+        height: root.cell-h;
+        background: c.bg;
+        border-width: 1px;
+        border-color: Theme.border-subtle;
+        accessible-role: text;
+        accessible-label: c.speak;
+
+        VerticalLayout {
+            alignment: center;
+            Text {
+                text: "Aa";
+                color: c.fg;
+                font-family: Fonts.sans;
+                font-size: Type.base;
+                font-weight: Type.semibold;
+                horizontal-alignment: center;
+                accessible-role: none;
+            }
+            Text {
+                text: c.ratio;
+                color: c.fg;
+                font-family: Fonts.sans;
+                font-size: Type.xs;
+                horizontal-alignment: center;
+                accessible-role: none;
+            }
+            Text {
+                text: c.code;
+                color: c.fg;
+                font-family: Fonts.sans;
+                font-size: Type.xs;
+                font-weight: Type.semibold;
+                horizontal-alignment: center;
+                accessible-role: none;
+            }
+        }
+    }
+}

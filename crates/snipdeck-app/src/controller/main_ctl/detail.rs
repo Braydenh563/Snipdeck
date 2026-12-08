@@ -24,7 +24,7 @@ pub(crate) const VIEWER_TEXT_CHARS: usize = 200_000;
 pub(crate) const VIEWER_SIDE: u32 = 2048;
 
 /// What the large read-only viewer shows (Space on a row, "Open in viewer" in the Detail pane).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct ViewerView {
     /// The item.
     pub item: ItemId,
@@ -40,6 +40,8 @@ pub struct ViewerView {
     pub masked: bool,
     /// A picture item's picture, at most `VIEWER_SIDE` pixels on a side.
     pub image: Option<Thumb>,
+    /// A palette's contrast grid: the window words the table (`text` is empty then).
+    pub grid: Option<snipdeck_colour::ContrastGrid>,
 }
 
 /// The slow part of a [`DetailView`] (the store reads and the picture decode), kept for the
@@ -268,6 +270,7 @@ where
             code: item.kind == ItemKind::Code,
             masked,
             image: None,
+            grid: None,
         };
         if masked {
             MASKED_PREVIEW.clone_into(&mut view.text);

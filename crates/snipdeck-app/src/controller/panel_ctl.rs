@@ -213,6 +213,7 @@ where
             // The Panel lost the focus to a Snipdeck window: no key release will reach it.
             self.panel_revealed = None;
             self.panel_viewer = None;
+            self.panel_grid = false;
         }
         if focus == OwnFocus::Main && was != OwnFocus::Main && self.visible && !self.topmost() {
             vec![Effect::RaisePanel]

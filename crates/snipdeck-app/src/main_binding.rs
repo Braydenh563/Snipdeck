@@ -2678,6 +2678,7 @@ pub(crate) fn viewer_data(view: Option<&crate::controller::ViewerView>) -> ui::V
         code: v.code,
         masked: v.masked,
         image: crate::binding::thumb_image(v.image.as_ref().map(crate::thumb_cache::Thumb::pixels)),
+        ..ui::ViewerData::default()
     }
 }
 

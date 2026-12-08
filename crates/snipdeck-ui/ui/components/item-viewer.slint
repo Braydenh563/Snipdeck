@@ -1,6 +1,7 @@
 import { Theme, Type, Radius, Space, Fonts } from "../theme.slint";
 import { Button, ButtonVariant } from "button.slint";
 import { OverlayScrollbar } from "scrollbar.slint";
+import { ContrastGridView, GridCell } from "contrast-grid.slint";
 
 // What the viewer shows. The host fills it; `open` false hides the viewer.
 export struct ViewerData {
@@ -16,6 +17,11 @@ export struct ViewerData {
     masked: bool,
     // A picture item's picture (an empty image when the item has none).
     image: image,
+    // A palette's contrast grid (the Panel): `grid-n` colours on each other, `grid` their `grid-n` squared pairs, and
+    // `note` the words above it. `grid-n` 0 means there is none.
+    grid-n: int,
+    grid: [GridCell],
+    note: string,
 }
 
 // The large read-only view of one item (Space on a row, "Open in viewer" in the Detail pane): a scrim, a card with
@@ -136,7 +142,7 @@ export component ItemViewer inherits Rectangle {
                             vertical-alignment: center;
                             accessible-role: none;
                         }
-                        if !root.is-image: Button {
+                        if !root.is-image && root.data.grid-n == 0: Button {
                             text: @tr("Wrap");
                             checkable: true;
                             checked: root.wrap;
@@ -181,11 +187,11 @@ export component ItemViewer inherits Rectangle {
                             // Right edge: clear of the scrollbar's hovered well (14px), not only the card's padding.
                             width: parent.width - Space.s3 - (Space.scroll-gutter - Space.s1);
                             height: parent.height - 2 * Space.s3;
-                            content-width: root.is-image ? (root.fit ? self.width : im.width) : (root.wrap ? self.width : max(self.width, body.preferred-width));
-                            content-height: root.is-image ? (root.fit ? self.height : im.height) : body.preferred-height;
+                            content-width: root.is-image ? (root.fit ? self.width : im.width) : (root.data.grid-n > 0 || root.wrap ? self.width : max(self.width, body.preferred-width));
+                            content-height: root.is-image ? (root.fit ? self.height : im.height) : (root.data.grid-n > 0 ? grid-view.y + grid-view.height : body.preferred-height);
 
                             body := Text {
-                                visible: !root.is-image;
+                                visible: !root.is-image && root.data.grid-n == 0;
                                 x: 0px;
                                 y: 0px;
                                 width: root.wrap ? flick.width : self.preferred-width;
@@ -197,6 +203,26 @@ export component ItemViewer inherits Rectangle {
                                 wrap: root.wrap ? TextWrap.word-wrap : TextWrap.no-wrap;
                                 // No label of its own: a Text's label is its text, which is what a screen reader must read.
                                 accessible-role: text;
+                            }
+                            note := Text {
+                                visible: root.data.grid-n > 0;
+                                x: 0px;
+                                y: 0px;
+                                width: flick.width;
+                                text: root.data.note;
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                color: Theme.text-secondary;
+                                wrap: word-wrap;
+                                accessible-role: text;
+                            }
+                            grid-view := ContrastGridView {
+                                visible: root.data.grid-n > 0;
+                                x: 0px;
+                                y: note.height + Space.s3;
+                                width: flick.width;
+                                n: root.data.grid-n;
+                                cells: root.data.grid;
                             }
                             im := Image {
                                 visible: root.is-image;

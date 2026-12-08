@@ -801,6 +801,10 @@ pub enum PaletteChoice {
     Copy(snipdeck_colour::PaletteCopy),
     /// "Export …".
     Export(snipdeck_colour::PaletteFile),
+    /// "Contrast grid".
+    Grid,
+    /// "Shades of a colour…".
+    Shades,
 }
 
 /// The words of a row of the palette menu.
@@ -818,8 +822,75 @@ pub fn palette_choice(window: &PanelWindow, choice: PaletteChoice) -> String {
         PaletteChoice::Export(PaletteFile::Png) => 6,
         PaletteChoice::Export(PaletteFile::Gpl) => 7,
         PaletteChoice::Export(PaletteFile::Txt) => 8,
+        PaletteChoice::Grid => 9,
+        PaletteChoice::Shades => 10,
     };
     t.invoke_palette_choice(index).into()
+}
+
+/// What the Panel viewer shows of a palette's contrast grid, in the window's words.
+pub struct GridWords {
+    /// The viewer's title.
+    pub title: String,
+    /// The lines above the grid.
+    pub note: String,
+    /// Each pair of the grid, row by row.
+    pub cells: Vec<snipdeck_ui::GridCell>,
+}
+
+/// The title, note and cells of the contrast grid of the palette named `name`.
+#[must_use]
+pub fn palette_grid_words(
+    window: &PanelWindow,
+    name: &str,
+    grid: &snipdeck_colour::ContrastGrid,
+) -> GridWords {
+    use snipdeck_colour::{Level, ratio_text};
+    let t = MenuTexts::get(window);
+    let n = grid.colours.len();
+    let mut note = vec![
+        t.invoke_palette_grid_heading().to_string(),
+        t.invoke_palette_grid_legend().to_string(),
+    ];
+    if grid.total > n {
+        let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
+        note.push(
+            t.invoke_palette_grid_cut(count(n), count(grid.total))
+                .to_string(),
+        );
+    }
+    let colour = |c: snipdeck_colour::Rgba8| slint::Color::from_argb_u8(c.a, c.r, c.g, c.b);
+    let cells = (0..n)
+        .flat_map(|fg| (0..n).map(move |bg| (fg, bg)))
+        .map(|(fg, bg)| {
+            let ratio = grid.ratio(fg, bg).unwrap_or(1.0);
+            let level = Level::of(ratio);
+            let ratio = ratio_text(ratio);
+            let speak = t.invoke_palette_grid_speak(
+                grid.colours[fg].to_hex().into(),
+                grid.colours[bg].to_hex().into(),
+                ratio.as_str().into(),
+                match level {
+                    Level::Aaa => 0,
+                    Level::Aa => 1,
+                    Level::Large => 2,
+                    Level::Fail => 3,
+                },
+            );
+            snipdeck_ui::GridCell {
+                fg: colour(grid.colours[fg]),
+                bg: colour(grid.colours[bg]),
+                ratio: ratio.into(),
+                code: level.code().into(),
+                speak,
+            }
+        })
+        .collect();
+    GridWords {
+        title: t.invoke_palette_grid_title(name.into()).into(),
+        note: note.join("\n"),
+        cells,
+    }
 }
 
 /// The words of a "Paste as..." choice.

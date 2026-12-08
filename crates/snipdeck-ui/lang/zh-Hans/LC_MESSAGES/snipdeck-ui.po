@@ -146,6 +146,9 @@ msgstr "AAA 7"
 msgid "AAA large 4.5"
 msgstr "AAA 大字 4.5"
 
+msgid "AAA: 7 or more. AA: 4.5 or more. L: large text only, 3 or more. -: below 3."
+msgstr "AAA：7 及以上。AA：4.5 及以上。L：仅适用于大号文字，3 及以上。-：低于 3。"
+
 msgid "APCA Lc {}"
 msgstr "APCA Lc {}"
 
@@ -790,6 +793,9 @@ msgstr "内容"
 
 msgid "Contrast"
 msgstr "对比度"
+
+msgid "Contrast grid"
+msgstr "对比度表"
 
 msgid "Control"
 msgstr "控制键"
@@ -3741,6 +3747,9 @@ msgstr "设置已重置"
 msgid "Settings…"
 msgstr "设置…"
 
+msgid "Shades of a colour…"
+msgstr "颜色的深浅…"
+
 msgid "Shift Enter"
 msgstr "Shift Enter"
 
@@ -4257,6 +4266,9 @@ msgstr "取色已超时"
 
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr "无法打开文件对话框。请改为输入路径。"
+
+msgid "The first {} of {} colours."
+msgstr "显示前 {} 种颜色，共 {} 种。"
 
 msgid "The form was closed without pasting"
 msgstr "表单已关闭，未粘贴"
@@ -4781,6 +4793,9 @@ msgstr "查看器：{}"
 
 msgid "Violet"
 msgstr "紫罗兰色"
+
+msgid "WCAG contrast ratio: the text colour down the side, the background across the top."
+msgstr "WCAG 对比度：左侧为文字颜色，上方为背景颜色。"
 
 msgid "Walk through the basics again."
 msgstr "重新了解基本用法。"
@@ -5658,6 +5673,18 @@ msgstr[0] "已删除 {} 份较旧的备份。"
 msgid "{} on its own is used by every program. Add Ctrl, Alt or Win."
 msgstr "单独的 {} 会被所有程序使用。请加上 Ctrl、Alt 或 Win。"
 
+msgid "{} on {}: {} to 1, fails"
+msgstr "{}在{}上：{} 比 1，不达标"
+
+msgid "{} on {}: {} to 1, passes AA"
+msgstr "{}在{}上：{} 比 1，达到 AA"
+
+msgid "{} on {}: {} to 1, passes AAA"
+msgstr "{}在{}上：{} 比 1，达到 AAA"
+
+msgid "{} on {}: {} to 1, passes for large text only"
+msgstr "{}在{}上：{} 比 1，仅大号文字达标"
+
 msgid "{} opens menus and moves windows in other programs. Choose another."
 msgstr "{} 会在其他程序中打开菜单或移动窗口。请另选一个。"
 
@@ -5736,6 +5763,9 @@ msgstr "{}/{}"
 
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck 不认识日期格式 {}，已保持原样。"
+
+msgid "{}: contrast"
+msgstr "{}：对比度"
 
 msgid "{}: it has no text (a picture or other content) and was skipped."
 msgstr "{}：没有文本（图片或其他内容），已跳过。"

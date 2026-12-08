@@ -147,6 +147,9 @@ msgstr "AAA 7"
 msgid "AAA large 4.5"
 msgstr "AAA grande 4,5"
 
+msgid "AAA: 7 or more. AA: 4.5 or more. L: large text only, 3 or more. -: below 3."
+msgstr "AAA: 7 o más. AA: 4,5 o más. L: solo texto grande, 3 o más. -: menos de 3."
+
 msgid "APCA Lc {}"
 msgstr "APCA Lc {}"
 
@@ -794,6 +797,9 @@ msgstr "Contenido"
 
 msgid "Contrast"
 msgstr "Contraste"
+
+msgid "Contrast grid"
+msgstr "Cuadrícula de contraste"
 
 msgid "Control"
 msgstr "Control"
@@ -3764,6 +3770,9 @@ msgstr "Configuración restablecida"
 msgid "Settings…"
 msgstr "Configuración…"
 
+msgid "Shades of a colour…"
+msgstr "Sombras de un color…"
+
 msgid "Shift Enter"
 msgstr "Shift Enter"
 
@@ -4284,6 +4293,9 @@ msgstr "Se agotó el tiempo de la selección de color"
 
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr "No se pudo abrir el diálogo de archivos. Escribe la ruta en su lugar."
+
+msgid "The first {} of {} colours."
+msgstr "Los primeros {} de {} colores."
 
 msgid "The form was closed without pasting"
 msgstr "El formulario se cerró sin pegar"
@@ -4813,6 +4825,9 @@ msgstr "Visor: {}"
 
 msgid "Violet"
 msgstr "Violeta"
+
+msgid "WCAG contrast ratio: the text colour down the side, the background across the top."
+msgstr "Relación de contraste WCAG: el color del texto a la izquierda, el fondo arriba."
 
 msgid "Walk through the basics again."
 msgstr "Repasa lo básico de nuevo."
@@ -5717,6 +5732,18 @@ msgstr[1] "Se eliminaron {} copias más antiguas."
 msgid "{} on its own is used by every program. Add Ctrl, Alt or Win."
 msgstr "{} sin otras teclas lo usan todos los programas. Añade Ctrl, Alt o Win."
 
+msgid "{} on {}: {} to 1, fails"
+msgstr "{} sobre {}: {} a 1, no cumple"
+
+msgid "{} on {}: {} to 1, passes AA"
+msgstr "{} sobre {}: {} a 1, cumple AA"
+
+msgid "{} on {}: {} to 1, passes AAA"
+msgstr "{} sobre {}: {} a 1, cumple AAA"
+
+msgid "{} on {}: {} to 1, passes for large text only"
+msgstr "{} sobre {}: {} a 1, cumple solo para texto grande"
+
 msgid "{} opens menus and moves windows in other programs. Choose another."
 msgstr "{} abre menús y mueve ventanas en otros programas. Elige otro."
 
@@ -5802,6 +5829,9 @@ msgstr "{}/{}"
 
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}: Snipdeck no conoce el formato de fecha {}, así que se dejó tal cual."
+
+msgid "{}: contrast"
+msgstr "{}: contraste"
 
 msgid "{}: it has no text (a picture or other content) and was skipped."
 msgstr "{}: no tiene texto (una imagen u otro contenido) y se omitió."

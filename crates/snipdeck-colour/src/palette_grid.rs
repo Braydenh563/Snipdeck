@@ -1,15 +1,12 @@
-//! A palette's contrast grid: the WCAG ratio of every colour on every other, as a text table the
-//! Panel's viewer shows in a monospace face.
+//! A palette's contrast grid: the WCAG ratio of every colour on every other, for the Panel's viewer.
 
-use std::fmt::Write as _;
-
-use crate::contrast::{composite, contrast_ratio, marks, ratio_text};
+use crate::contrast::{composite, contrast_ratio, marks};
 use crate::model::Rgba8;
 use crate::palette::PaletteColour;
 
-/// The most colours the grid takes (the first ones, in list order): ten make a hundred cells, which
-/// the viewer still shows whole.
-pub const GRID_MAX: usize = 10;
+/// The most colours the grid takes (the first ones, in list order): eight make sixty-four cells,
+/// which the Panel's width still holds.
+pub const GRID_MAX: usize = 8;
 
 /// How a ratio reads against WCAG 2: the code a cell shows after its ratio.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -88,71 +85,12 @@ pub fn contrast_grid(colours: &[PaletteColour]) -> ContrastGrid {
     }
 }
 
-/// The words around the table, in the app's language (the table's own cells need none).
-#[derive(Debug, Clone, Copy)]
-pub struct GridWords<'a> {
-    /// What the rows and columns are ("Text colour down, background across. WCAG contrast ratio.").
-    pub heading: &'a str,
-    /// What the codes mean ("AAA 7 or more · AA 4.5 or more · L large text, 3 or more · - below 3").
-    pub legend: &'a str,
-    /// Said when the palette was cut at [`GRID_MAX`] colours; empty when it was not.
-    pub cut: &'a str,
-}
-
 impl ContrastGrid {
     /// The ratio of colour `fg` on colour `bg`, or `None` outside the grid.
     #[must_use]
     pub fn ratio(&self, fg: usize, bg: usize) -> Option<f64> {
         let n = self.colours.len();
         (fg < n && bg < n).then(|| self.ratios[fg * n + bg])
-    }
-
-    /// The table as text: the words, then the hex of each colour across and down, and a cell per
-    /// pair (`4.52 AA`; a colour on itself is `.`). Columns are padded to line up in a monospace
-    /// face. Empty for an empty palette.
-    #[must_use]
-    pub fn text(&self, words: GridWords<'_>) -> String {
-        let n = self.colours.len();
-        if n == 0 {
-            return String::new();
-        }
-        let hexes: Vec<String> = self.colours.iter().map(|c| c.to_hex()).collect();
-        let cell = |fg: usize, bg: usize| -> String {
-            if fg == bg {
-                return ".".to_owned();
-            }
-            let r = self.ratios[fg * n + bg];
-            format!("{} {}", ratio_text(r), Level::of(r).code())
-        };
-        let wide = (0..n)
-            .flat_map(|fg| (0..n).map(move |bg| (fg, bg)))
-            .map(|(fg, bg)| cell(fg, bg).len())
-            .chain(hexes.iter().map(String::len))
-            .max()
-            .unwrap_or(0);
-        let label = hexes.iter().map(String::len).max().unwrap_or(0);
-
-        let mut out = String::new();
-        for line in [words.heading, words.legend, words.cut] {
-            if !line.is_empty() {
-                out.push_str(line);
-                out.push('\n');
-            }
-        }
-        out.push('\n');
-        let _ = write!(out, "{:label$}", "");
-        for h in &hexes {
-            let _ = write!(out, "  {h:wide$}");
-        }
-        out.push('\n');
-        for (fg, h) in hexes.iter().enumerate() {
-            let _ = write!(out, "{h:label$}");
-            for bg in 0..n {
-                let _ = write!(out, "  {:wide$}", cell(fg, bg));
-            }
-            out.push('\n');
-        }
-        out
     }
 }
 
@@ -174,16 +112,10 @@ mod tests {
             .collect()
     }
 
-    const WORDS: GridWords<'static> = GridWords {
-        heading: "H",
-        legend: "L",
-        cut: "",
-    };
-
     #[test]
     fn black_on_white_is_21_and_triple_a_either_way_round() {
         let g = contrast_grid(&pal(&[rgb(255, 255, 255), rgb(0, 0, 0)]));
-        assert_eq!(g.ratio(0, 1).map(ratio_text).as_deref(), Some("21.00"));
+        assert_eq!(g.ratio(0, 1).map(|r| r.round()), Some(21.0));
         assert_eq!(g.ratio(1, 0), g.ratio(0, 1));
         assert_eq!(g.ratio(0, 0), Some(1.0));
         assert_eq!(g.ratio(2, 0), None);
@@ -234,51 +166,17 @@ mod tests {
     }
 
     #[test]
-    fn the_table_lines_up_and_names_each_colour_across_and_down() {
-        let g = contrast_grid(&pal(&[rgb(255, 255, 255), rgb(0, 0, 0), rgb(59, 130, 246)]));
-        let t = g.text(WORDS);
-        let lines: Vec<&str> = t.lines().collect();
-        assert_eq!(&lines[..3], ["H", "L", ""]);
-        let table = &lines[3..];
-        assert_eq!(table.len(), 4);
-        assert!(table[0].trim_start().starts_with("#ffffff"));
-        assert!(table[0].contains("#000000") && table[0].contains("#3b82f6"));
-        assert!(table[1].starts_with("#ffffff  ."));
-        assert!(table[1].contains("21.00 AAA"));
-        assert!(table[2].starts_with("#000000  21.00 AAA"));
-        // Every line is as wide as the first, so the columns line up.
-        assert!(table.iter().all(|l| l.len() == table[0].len()));
-    }
-
-    #[test]
-    fn a_cut_palette_says_so_and_an_empty_one_is_empty() {
-        let words = GridWords {
-            cut: "First 10 of 25",
-            ..WORDS
-        };
-        let many: Vec<Rgba8> = (0..25).map(|i| rgb(i * 10, 0, 0)).collect();
-        assert!(
-            contrast_grid(&pal(&many))
-                .text(words)
-                .lines()
-                .any(|l| l == "First 10 of 25")
-        );
-        assert_eq!(contrast_grid(&[]).text(words), "");
-    }
-
-    #[test]
-    fn a_failing_pair_shows_the_dash_and_a_large_text_pair_shows_l() {
-        // #767676 on white is 4.54 (AA); #949494 on white is 3.03 (large only); #bbbbbb is 1.91 (fail).
+    fn known_greys_on_white_land_on_the_right_level() {
+        // #767676 on white is 4.54, #949494 is 3.03, #bbbbbb is 1.91.
         let g = contrast_grid(&pal(&[
             rgb(255, 255, 255),
             rgb(0x76, 0x76, 0x76),
             rgb(0x94, 0x94, 0x94),
             rgb(0xbb, 0xbb, 0xbb),
         ]));
-        let t = g.text(WORDS);
-        let row = t.lines().nth(4).unwrap_or_default();
-        assert!(row.contains("4.54 AA"), "{row}");
-        assert!(row.contains("3.03 L"), "{row}");
-        assert!(row.contains("1.91 -"), "{row}");
+        let levels: Vec<Level> = (1..4)
+            .map(|i| Level::of(g.ratio(i, 0).unwrap_or_default()))
+            .collect();
+        assert_eq!(levels, [Level::Aa, Level::Large, Level::Fail]);
     }
 }

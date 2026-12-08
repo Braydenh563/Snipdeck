@@ -471,6 +471,7 @@ where
                 | PanelMenu::Tags(_)
                 | PanelMenu::PasteAs(_)
                 | PanelMenu::Palette
+                | PanelMenu::PaletteShades
                 | PanelMenu::Symbol
         ) {
             self.menu = PanelMenu::None;
@@ -504,6 +505,9 @@ where
         }
         if self.menu == PanelMenu::Palette {
             return self.choose_palette(index);
+        }
+        if self.menu == PanelMenu::PaletteShades {
+            return self.choose_palette_shades(index);
         }
         if matches!(self.menu, PanelMenu::Move | PanelMenu::Colour) {
             self.choose_second_level(index);
@@ -785,15 +789,20 @@ where
     /// nothing.
     pub fn open_panel_viewer(&mut self, index: usize) {
         self.panel_viewer = self.row_id(index);
+        self.panel_grid = false;
     }
 
     /// Closes the Panel's preview.
     pub fn close_panel_viewer(&mut self) {
         self.panel_viewer = None;
+        self.panel_grid = false;
     }
 
     /// The Panel's preview, `None` while it is closed or its item is gone.
     pub(super) fn panel_viewer_view(&self) -> Option<crate::controller::ViewerView> {
+        if self.panel_grid {
+            return self.palette_grid_view();
+        }
         let id = self.panel_viewer?;
         let item = self.store.item(id).ok()?;
         Some(self.viewer_content(&item, self.panel_revealed == Some(id)))

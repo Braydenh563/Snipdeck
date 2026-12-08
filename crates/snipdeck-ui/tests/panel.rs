@@ -1831,6 +1831,8 @@ fn panel_palette_menu_golden_light_and_dark() {
         "Export as PNG picture…",
         "Export as GIMP palette (.gpl)…",
         "Export as text file (.txt)…",
+        "Contrast grid",
+        "Shades of a colour…",
     ];
     for (name, dark) in [
         ("panel-palette-menu-light", false),
@@ -1848,6 +1850,55 @@ fn panel_palette_menu_golden_light_and_dark() {
             .set_item_menu_entries(ModelRc::new(VecModel::from(entries)));
         h.component.set_item_menu_label("Palette".into());
         h.component.set_item_menu_open(true);
+        assert_golden(name, &render(&h));
+    }
+}
+
+/// The contrast grid of a four-colour palette in the Panel's viewer (the ratios are the real WCAG ones).
+#[test]
+fn panel_palette_contrast_grid_golden_light_and_dark() {
+    const COLOURS: [(u8, u8, u8); 4] = [
+        (0xFF, 0xFF, 0xFF),
+        (0x00, 0x00, 0x00),
+        (0x3A, 0x7B, 0xD5),
+        (0xF2, 0xC9, 0x4C),
+    ];
+    const RATIOS: [[(&str, &str); 4]; 4] = [
+        [("", ""), ("21.00", "AAA"), ("4.22", "L"), ("1.58", "-")],
+        [("21.00", "AAA"), ("", ""), ("4.97", "AA"), ("13.23", "AAA")],
+        [("4.22", "L"), ("4.97", "AA"), ("", ""), ("2.66", "-")],
+        [("1.58", "-"), ("13.23", "AAA"), ("2.66", "-"), ("", "")],
+    ];
+    for (name, dark) in [
+        ("panel-palette-grid-light", false),
+        ("panel-palette-grid-dark", true),
+    ] {
+        let h = palette_panel(dark);
+        let colour = |i: usize| {
+            let (r, g, b) = COLOURS[i];
+            slint::Color::from_rgb_u8(r, g, b)
+        };
+        let cells: Vec<snipdeck_ui::GridCell> = (0..4)
+            .flat_map(|fg| (0..4).map(move |bg| (fg, bg)))
+            .map(|(fg, bg)| {
+                let (ratio, code) = RATIOS[fg][bg];
+                snipdeck_ui::GridCell {
+                    fg: colour(fg),
+                    bg: colour(bg),
+                    ratio: ratio.into(),
+                    code: code.into(),
+                    speak: format!("{fg} on {bg}: {ratio}").into(),
+                }
+            })
+            .collect();
+        h.component.set_viewer(snipdeck_ui::ViewerData {
+            open: true,
+            title: "Brand colours: contrast".into(),
+            note: "WCAG contrast ratio: the text colour down the side, the background across the top.\nAAA: 7 or more. AA: 4.5 or more. L: large text only, 3 or more. -: below 3.".into(),
+            grid_n: 4,
+            grid: ModelRc::new(VecModel::from(cells)),
+            ..snipdeck_ui::ViewerData::default()
+        });
         assert_golden(name, &render(&h));
     }
 }

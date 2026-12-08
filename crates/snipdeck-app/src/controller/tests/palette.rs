@@ -163,7 +163,9 @@ fn a_right_click_on_the_strip_opens_the_palette_menu_with_every_row() {
         (copies, files),
         (PaletteCopy::ALL.len(), PaletteFile::ALL.len())
     );
-    assert_eq!(menu.entries.len(), 9);
+    assert_eq!(menu.entries.len(), 11);
+    assert!(matches!(menu.entries[9].label, ChooseLabel::PaletteGrid));
+    assert!(matches!(menu.entries[10].label, ChooseLabel::PaletteShades));
 }
 
 #[test]
@@ -211,7 +213,7 @@ fn a_colour_rows_item_menu_has_a_palette_row_that_opens_the_same_menu() {
         .expect("a Palette row");
     w.ctl.choose_item_menu(at);
     let menu = w.ctl.view().choose_menu.expect("the palette menu opens");
-    assert_eq!(menu.entries.len(), 9);
+    assert_eq!(menu.entries.len(), 11);
 }
 
 #[test]
@@ -314,4 +316,74 @@ fn a_search_hit_from_another_list_has_no_palette_words_or_palette_row() {
     w.ctl.open_item_menu(0, false);
     let entries = w.ctl.view().item_menu.expect("item menu");
     assert!(!entries.contains(&ItemMenuEntry::Palette));
+}
+
+#[test]
+fn the_contrast_grid_opens_in_the_viewer_with_each_colour_on_each_other() {
+    let mut w = palette_world();
+    w.ctl.open_palette_menu();
+    assert!(w.ctl.choose_item_menu(9).is_empty());
+    assert!(w.ctl.view().choose_menu.is_none(), "the menu closed");
+    let viewer = w.ctl.view().viewer.expect("the viewer is open");
+    assert_eq!(viewer.title, "New palette 1");
+    let grid = viewer.grid.expect("the grid");
+    assert_eq!(grid.colours, [BLUE, GREEN]);
+    assert_eq!(grid.total, 2);
+    assert_eq!(grid.ratios.len(), 4);
+    assert_eq!(grid.ratio(0, 1), grid.ratio(1, 0));
+}
+
+#[test]
+fn the_contrast_grid_closes_with_the_viewer_and_with_the_panel() {
+    let mut w = palette_world();
+    w.ctl.open_palette_grid();
+    assert!(w.ctl.view().viewer.is_some());
+    w.ctl.close_panel_viewer();
+    assert!(w.ctl.view().viewer.is_none());
+    w.ctl.open_palette_grid();
+    w.ctl.hide();
+    w.ctl.show();
+    assert!(w.ctl.view().viewer.is_none());
+}
+
+#[test]
+fn a_plain_list_has_no_contrast_grid() {
+    let mut w = world();
+    w.ctl.open_palette_grid();
+    assert!(w.ctl.view().viewer.is_none());
+}
+
+#[test]
+fn shades_of_a_colour_lists_the_colours_and_opens_the_one_chosen_in_the_colours_tab() {
+    let mut w = palette_world();
+    w.ctl.open_palette_menu();
+    assert!(w.ctl.choose_item_menu(10).is_empty());
+    let menu = w.ctl.view().choose_menu.expect("the colour list");
+    let tips: Vec<&str> = menu
+        .entries
+        .iter()
+        .map(|e| match &e.label {
+            ChooseLabel::PaletteColour(t) => t.as_str(),
+            other => panic!("not a colour row: {other:?}"),
+        })
+        .collect();
+    assert_eq!(tips.len(), 2);
+    assert!(tips[1].contains("#00ff00"), "{tips:?}");
+    let effects = w.ctl.choose_item_menu(1);
+    assert_eq!(effects, [Effect::ShowPanel, Effect::ShowColours]);
+    assert_eq!(w.ctl.colour_view().current, GREEN);
+    assert_eq!(
+        w.ctl.settings().colour_scheme,
+        snipdeck_colour::Scheme::TintsShades
+    );
+    assert!(w.ctl.view().choose_menu.is_none());
+}
+
+#[test]
+fn escape_closes_the_shades_list() {
+    let mut w = palette_world();
+    w.ctl.open_palette_menu();
+    w.ctl.choose_item_menu(10);
+    w.ctl.close_item_menu();
+    assert!(w.ctl.view().choose_menu.is_none());
 }

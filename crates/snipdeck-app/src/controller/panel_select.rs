@@ -480,8 +480,22 @@ where
                             .iter()
                             .map(|f| ChooseLabel::PaletteFile(*f)),
                     )
+                    .chain([ChooseLabel::PaletteGrid, ChooseLabel::PaletteShades])
                     .map(|label| ChooseEntry {
                         label,
+                        checked: false,
+                    })
+                    .collect(),
+            }),
+            PanelMenu::PaletteShades => Some(ChooseMenu {
+                entries: self
+                    .model
+                    .palette_items()
+                    .into_iter()
+                    .map(|p| ChooseEntry {
+                        label: ChooseLabel::PaletteColour(snipdeck_colour::swatch_tip(
+                            &p.title, p.colour,
+                        )),
                         checked: false,
                     })
                     .collect(),
