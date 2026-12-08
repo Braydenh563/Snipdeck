@@ -3502,15 +3502,15 @@ move_choices | crates/snipdeck-app/src/main_binding/list_manager.rs:23
 board_runs | crates/snipdeck-app/src/main_binding/list_manager.rs:44
 impl MainCore<S, C, K, T> | crates/snipdeck-app/src/main_binding/list_manager.rs:55
 sync_list_manager | crates/snipdeck-app/src/main_binding/list_manager.rs:63
-shown_list_rows | crates/snipdeck-app/src/main_binding/list_manager.rs:132
-list_manager_window | crates/snipdeck-app/src/main_binding/list_manager.rs:141
-tests | crates/snipdeck-app/src/main_binding/list_manager.rs:210
-row | crates/snipdeck-app/src/main_binding/list_manager.rs:214
-names | crates/snipdeck-app/src/main_binding/list_manager.rs:229
-a_list_offers_its_boards_lists_first_and_never_itself | crates/snipdeck-app/src/main_binding/list_manager.rs:234
-the_only_list_of_a_board_offers_a_new_list_first | crates/snipdeck-app/src/main_binding/list_manager.rs:244
-a_list_with_no_other_list_offers_nothing | crates/snipdeck-app/src/main_binding/list_manager.rs:254
-board_runs_span_each_boards_rows | crates/snipdeck-app/src/main_binding/list_manager.rs:261
+shown_list_rows | crates/snipdeck-app/src/main_binding/list_manager.rs:135
+list_manager_window | crates/snipdeck-app/src/main_binding/list_manager.rs:144
+tests | crates/snipdeck-app/src/main_binding/list_manager.rs:213
+row | crates/snipdeck-app/src/main_binding/list_manager.rs:217
+names | crates/snipdeck-app/src/main_binding/list_manager.rs:232
+a_list_offers_its_boards_lists_first_and_never_itself | crates/snipdeck-app/src/main_binding/list_manager.rs:237
+the_only_list_of_a_board_offers_a_new_list_first | crates/snipdeck-app/src/main_binding/list_manager.rs:247
+a_list_with_no_other_list_offers_nothing | crates/snipdeck-app/src/main_binding/list_manager.rs:257
+board_runs_span_each_boards_rows | crates/snipdeck-app/src/main_binding/list_manager.rs:264
 
 ### crates/snipdeck-app/src/main_window.rs
 
