@@ -4359,9 +4359,6 @@ msgstr "La clé ne peut pas être vérifiée : {}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "La clé ouvre les extraits chiffrés des exports enregistrés plus tôt. Si vous l’oubliez, ces extraits ne pourront plus jamais être ouverts."
 
-msgid "The last paste has not finished. Try again in a moment."
-msgstr "Le dernier collage n’est pas terminé. Réessayez dans un instant."
-
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "La bibliothèque n’a pas pu être déverrouillée ni modifiée. Rien n’a été modifié."
 

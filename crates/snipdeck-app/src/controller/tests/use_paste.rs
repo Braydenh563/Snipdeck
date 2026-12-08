@@ -1832,7 +1832,7 @@ fn the_next_use_finishes_an_earlier_tail_first() {
 // then goes ahead: it is never turned away.
 #[test]
 fn a_use_right_after_a_paste_waits_out_its_restore_and_goes_ahead() {
-    use crate::controller::NEXT_USE_WAIT;
+    use snipdeck_platform::pipeline::RESTORE_DELAY;
     let mut w = world();
     w.ctl.activate_row(0, UseMode::Paste);
     assert!(w.ctl.paste_pending());
@@ -1849,8 +1849,14 @@ fn a_use_right_after_a_paste_waits_out_its_restore_and_goes_ahead() {
         .iter()
         .sum::<std::time::Duration>()
         .saturating_sub(before);
-    assert!(slept <= NEXT_USE_WAIT, "slept {slept:?}");
+    // The wait for the first paste, plus the second paste's own refocus wait.
+    assert!(
+        slept <= RESTORE_DELAY + crate::controller::REFOCUS_WAIT,
+        "slept {slept:?}"
+    );
     assert_eq!(uses(&w, w.ids[0]), 1);
+    w.ctl.drain_paste();
+    assert_eq!(uses(&w, w.ids[1]), 1);
 }
 
 // Blind test 3 H1: the toast named the previous paste, and the first paste got none, because it

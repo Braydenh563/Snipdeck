@@ -105,11 +105,6 @@ use crate::{
 pub const REFOCUS_WAIT: Duration = Duration::from_millis(50);
 /// How often [`Controller::paste_tick`] looks at a paste that is waiting for its target.
 pub const PASTE_TICK: Duration = snipdeck_platform::pipeline::POLL_INTERVAL;
-/// How long a new use waits for an earlier paste to end before it is turned away: a paste is over
-/// [`RESTORE_DELAY`](snipdeck_platform::pipeline::RESTORE_DELAY) after its key, so this is that
-/// plus slack, and a second use that follows a paste at once is never turned away.
-pub const NEXT_USE_WAIT: Duration =
-    snipdeck_platform::pipeline::RESTORE_DELAY.saturating_add(Duration::from_millis(150));
 /// A foreground change this soon after the Panel was shown does not hide it: showing the Panel
 /// (a hotkey, the tray) can itself move the foreground around while Windows settles.
 pub const BLUR_GRACE: Duration = Duration::from_millis(400);

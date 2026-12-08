@@ -171,17 +171,16 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::StackRunning => 140,
         ToastMessage::FormClosed => 141,
         ToastMessage::NameTooLong { .. } => 142,
-        ToastMessage::StillPasting => 143,
-        ToastMessage::ListRestored { .. } => 144,
-        ToastMessage::ListRestoredItems { .. } => 145,
-        ToastMessage::SavedFromClipboard { .. } => 146,
-        ToastMessage::BoardCleared { .. } => 147,
-        ToastMessage::DataFolderAtRisk { .. } => 148,
-        ToastMessage::SettingsReset => 149,
+        ToastMessage::ListRestored { .. } => 143,
+        ToastMessage::ListRestoredItems { .. } => 144,
+        ToastMessage::SavedFromClipboard { .. } => 145,
+        ToastMessage::BoardCleared { .. } => 146,
+        ToastMessage::DataFolderAtRisk { .. } => 147,
+        ToastMessage::SettingsReset => 148,
     }
 }
 
-const VARIANTS: usize = 150;
+const VARIANTS: usize = 149;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -229,7 +228,6 @@ fn samples() -> Vec<ToastMessage> {
         M::NothingToPasteNext,
         M::StackRunning,
         M::FormClosed,
-        M::StillPasting,
         M::PasteNextFinished,
         M::HotkeyInUse {
             chord: s("Ctrl+Alt+Space"),
