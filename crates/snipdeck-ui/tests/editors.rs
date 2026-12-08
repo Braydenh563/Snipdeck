@@ -483,9 +483,9 @@ fn a_long_item_text_in_the_editor_shows_a_scrollbar_and_scrolls_by_key() {
         "the field stops at its 14 lines, not the whole text: {s:?}"
     );
     // The thumb is drawn at the field's right edge; the short text has none.
-    let diff = (0..8)
+    let diff = (0_u8..8)
         .map(|k| {
-            let x = (p.x + s.width - 4.0 - f64::from(k)) as u32;
+            let x = (p.x + s.width - 4.0 - f32::from(k)) as u32;
             let rows = (s0.height.min(s.height) as u32).saturating_sub(4);
             (0..rows)
                 .filter(|dy| {

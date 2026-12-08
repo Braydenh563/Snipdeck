@@ -1255,9 +1255,9 @@ fn a_long_viewer_text_scrolls_by_key_and_shows_a_scrollbar() {
     let (vp, vs) = (card(&h).absolute_position(), card(&h).size());
     // The thumb sits in the scrollbar's gutter at the viewer's right edge: pixels there differ from a viewer with
     // short text (no overflow, no thumb) laid out the same way.
-    let diff = (0..8)
+    let diff = (0_u8..8)
         .map(|k| {
-            let x = (vp.x + vs.width - 6.0 - f64::from(k)) as u32;
+            let x = (vp.x + vs.width - 6.0 - f32::from(k)) as u32;
             let y0 = vp.y as u32 + 60;
             let y1 = (vp.y + vs.height) as u32 - 60;
             (y0..y1)
