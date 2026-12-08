@@ -1591,7 +1591,11 @@ fn ctrl_shift_r_opens_the_recent_section_from_the_list_or_the_search_box() {
         r.ui.invoke_focus_search();
         r.ui.set_section(MainSection::All);
         chord(r.window(), &[Key::Control, Key::Shift], "R");
-        assert_eq!(r.ui.get_section(), MainSection::Recent, "from the search box");
+        assert_eq!(
+            r.ui.get_section(),
+            MainSection::Recent,
+            "from the search box"
+        );
     });
 }
 
