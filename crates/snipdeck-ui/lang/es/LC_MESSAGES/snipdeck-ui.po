@@ -1176,6 +1176,9 @@ msgstr "Eliminar la lista {}"
 msgid "Delete list {}?"
 msgstr "¿Eliminar la lista {}?"
 
+msgid "Delete newest for good"
+msgstr "Eliminar la más reciente"
+
 msgid "Delete selected item for good"
 msgstr "Eliminar el fragmento seleccionado definitivamente"
 

@@ -1172,6 +1172,9 @@ msgstr "リスト「{}」を削除"
 msgid "Delete list {}?"
 msgstr "リスト「{}」を削除しますか？"
 
+msgid "Delete newest for good"
+msgstr "最新を完全に削除"
+
 msgid "Delete selected item for good"
 msgstr "選択したスニペットを完全に削除"
 

@@ -2726,6 +2726,20 @@ ui_tests! {
         assert_eq!(take(&log), ["delete-backup:0"]);
     }
 
+    fn a_first_row_from_another_library_is_not_called_the_newest() {
+        let (ui, _log) = settings();
+        ui.set_backups(ModelRc::new(VecModel::from(vec![BackupRow {
+            date: "2026-10-18".into(),
+            size: "34 KB".into(),
+            kind: 5,
+        }])));
+        settle();
+        find(&ui, "Delete the backup of 2026-10-18", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        let _ = find(&ui, "Delete for good", AccessibleRole::Button);
+        assert!(missing(&ui, "Delete newest for good", AccessibleRole::Button));
+    }
+
     fn the_support_backup_and_data_sections_report_their_gestures() {
         let (ui, log) = settings();
         // The Support row asks the host to open the donation page.

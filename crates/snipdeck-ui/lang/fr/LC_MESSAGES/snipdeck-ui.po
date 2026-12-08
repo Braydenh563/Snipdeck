@@ -1176,6 +1176,9 @@ msgstr "Supprimer la liste {}"
 msgid "Delete list {}?"
 msgstr "Supprimer la liste {} ?"
 
+msgid "Delete newest for good"
+msgstr "Supprimer la plus récente définitivement"
+
 msgid "Delete selected item for good"
 msgstr "Supprimer définitivement l’extrait sélectionné"
 

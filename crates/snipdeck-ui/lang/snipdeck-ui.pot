@@ -1562,6 +1562,10 @@ msgstr ""
 msgid "Delete list {}?"
 msgstr ""
 
+#: ui/settings.slint:1878
+msgid "Delete newest for good"
+msgstr ""
+
 #: ui/command_texts.slint:75
 msgid "Delete selected item for good"
 msgstr ""

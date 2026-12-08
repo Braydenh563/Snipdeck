@@ -1176,6 +1176,9 @@ msgstr "Excluir a lista {}"
 msgid "Delete list {}?"
 msgstr "Excluir a lista {}?"
 
+msgid "Delete newest for good"
+msgstr "Excluir a mais recente de vez"
+
 msgid "Delete selected item for good"
 msgstr "Excluir definitivamente o trecho selecionado"
 

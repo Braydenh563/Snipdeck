@@ -1176,6 +1176,9 @@ msgstr "Liste {} löschen"
 msgid "Delete list {}?"
 msgstr "Liste {} löschen?"
 
+msgid "Delete newest for good"
+msgstr "Neueste endgültig löschen"
+
 msgid "Delete selected item for good"
 msgstr "Ausgewählten Textbaustein endgültig löschen"
 
