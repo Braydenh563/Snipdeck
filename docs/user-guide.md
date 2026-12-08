@@ -57,8 +57,8 @@ are taken back to the field to fix.
 
 **Save text from the clipboard.** Copy something, then use **Save from clipboard** in an empty Panel. The text
 becomes a new item at the top of the current list. Text over 5 MB is refused. The Capture shortcut does the same
-from anywhere, saving whatever text is on the clipboard when you press it; it is off until you set a shortcut in
-Settings, **Shortcuts**.
+from anywhere, saving whatever text is on the clipboard when you press it. New installs start with `Ctrl+Alt+C`; an
+install that had no Capture shortcut keeps none until you set one (or press **Reset** in Settings, **Shortcuts**).
 
 **Formatting.** Pasting into the Panel or the Main window (`Ctrl+V`), **Save from clipboard** and the Capture
 shortcut keep the formatting (HTML and RTF) beside the text. Such an item pastes formatted into Word or Outlook and as
@@ -606,7 +606,7 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 |---|---|---|
 | Anywhere | `Ctrl+Shift+Y` (default for new installs) | Show or hide the Panel |
 | Anywhere | `Ctrl+Shift+Space` (default for new installs) | Open the Picker |
-| Anywhere | none until you set one | Save the clipboard text as a new item (Capture) |
+| Anywhere | `Ctrl+Alt+C` (default for new installs and Reset; none on an install that never had one) | Save the clipboard text as a new item (Capture) |
 | Anywhere | `Ctrl+Shift+U` (default for new installs) | Paste next, or the next item of a paste stack |
 | Panel | `Up`, `Down`, `PageUp`, `PageDown` | Move the selection |
 | Panel | `Enter`, `Shift+Enter` | Use, or copy only |

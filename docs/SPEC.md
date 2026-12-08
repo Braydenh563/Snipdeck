@@ -124,7 +124,7 @@ A template is an Item whose text has placeholders, resolved at use time by the p
 - **Languages:** month and weekday names exist for the seven launch locales; any other language tag uses English names.
 
 ### 5.5 Capture & OCR
-- Hotkey (off until the user sets a chord; no default) → Snipdeck's own region-select overlay (multi-monitor, DPI-aware). **Not built yet:** v1.0's capture hotkey saves the text on the clipboard as a new item in the list the Panel shows (off until a chord is set), and Settings says so.
+- Hotkey (default for new installs and for Settings > Shortcuts Reset: `Ctrl+Alt+C`; an existing install that has none keeps none) → Snipdeck's own region-select overlay (multi-monitor, DPI-aware). **Not built yet:** v1.0's capture hotkey saves the text on the clipboard as a new item in the list the Panel shows (it does nothing while no chord is set), and Settings says so.
 - After selection an **action bar** appears at the selection: **Copy text** (one-off OCR, nothing stored) · **Save text** · **Save image** · **Save both**, plus a list picker (default: active list).
 - Text actions open a small **review popover** with the OCR result, editable before copying/saving.
 - OCR engine: **Windows.Media.Ocr** by default (zero bundle cost); optional **RapidOCR pack**

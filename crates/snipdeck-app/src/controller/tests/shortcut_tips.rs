@@ -2,7 +2,9 @@
 //! default), says so when there is none or another app holds it, and comes once per action.
 
 use super::*;
+use crate::commands::Command;
 use crate::host::{HotkeyFailure, HotkeyProblem};
+use crate::settings::Hotkeys;
 use crate::toast::ShortcutState;
 
 fn tip(w: &World) -> Option<ToastMessage> {

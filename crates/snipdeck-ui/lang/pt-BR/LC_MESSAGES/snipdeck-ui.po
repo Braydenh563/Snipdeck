@@ -254,9 +254,6 @@ msgstr "Todos"
 msgid "All boards"
 msgstr "Todos os quadros"
 
-msgid "All global shortcuts are set."
-msgstr "Todos os atalhos globais estão definidos."
-
 msgid "All items"
 msgstr "Todos os trechos"
 
@@ -328,6 +325,9 @@ msgstr "Outro atalho do Snipdeck já usa {}."
 
 msgid "Another app has {}: use the mouse for those"
 msgstr "Outro app usa {}: use o mouse para essas"
+
+msgid "Another app uses this shortcut. Choose another in Settings."
+msgstr "Outro app usa este atalho. Escolha outro em Configurações."
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Outro backup ou exportação ainda está em andamento. Tente novamente quando terminar."
@@ -1460,6 +1460,9 @@ msgstr "Todos os trechos com “{}” passam a ter “{}” e “{}” é exclu�
 msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
 msgstr "Todas as listas com seus trechos. Editar muda o nome, a cor, o ícone, a ordenação e o quadro. Ao excluir uma lista, você escolhe o que acontece com os trechos; dá para desfazer."
 
+msgid "Every shortcut you set is registered."
+msgstr "Todos os atalhos definidos estão registrados."
+
 msgid "Everything checks out."
 msgstr "Está tudo certo."
 
@@ -1747,6 +1750,9 @@ msgstr "Oculto. Segure a barra de espaço para revelar."
 
 msgid "Hide Panel"
 msgstr "Ocultar painel"
+
+msgid "Hide Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Ocultar painel (sem atalho: Configurações > Atalhos)"
 
 msgid "Hide Panel ({})"
 msgstr "Ocultar painel ({})"
@@ -2647,11 +2653,14 @@ msgstr "Não verificado pela linha de comando."
 msgid "Not set"
 msgstr "Não definido"
 
-msgid "Not set: {}."
-msgstr "Não definido: {}."
+msgid "Not set. Choose one in Settings > Shortcuts."
+msgstr "Não definido. Escolha um em Configurações > Atalhos."
 
 msgid "Not working"
 msgstr "Não funciona"
+
+msgid "Not working: {}."
+msgstr "Não funciona: {}."
 
 msgid "Nothing copied yet"
 msgstr "Nada copiado ainda"
@@ -3851,6 +3860,9 @@ msgstr "Mostrar a aba Cores"
 msgid "Show Panel"
 msgstr "Mostrar painel"
 
+msgid "Show Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Mostrar painel (sem atalho: Configurações > Atalhos)"
+
 msgid "Show Panel ({})"
 msgstr "Mostrar painel ({})"
 
@@ -4505,6 +4517,9 @@ msgstr "Parece uma senha ou chave, então não foi salvo. Confira e depois salve
 msgid "This screen could not be captured"
 msgstr "Não foi possível capturar esta tela"
 
+msgid "This shortcut is not working. Settings > Shortcuts says why."
+msgstr "Este atalho não funciona. Configurações > Atalhos explica o motivo."
+
 msgid "This template can’t be read (line {}): {}."
 msgstr "Não é possível ler este modelo (linha {}): {}."
 
@@ -4537,6 +4552,18 @@ msgstr "A visão em blocos não está disponível enquanto a lista tem grupos"
 
 msgid "Tints & shades"
 msgstr "Tons claros e escuros"
+
+msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
+msgstr "Dica: {} ainda não tem atalho. Defina um em Configurações > Atalhos."
+
+msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
+msgstr "Dica: {} é {}, mas outro app já o usa. Escolha outro em Configurações > Atalhos."
+
+msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
+msgstr "Dica: {} é {}, mas não funciona. Escolha outro em Configurações > Atalhos."
+
+msgid "Tip: {} is {}."
+msgstr "Dica: {} é {}."
 
 msgid "Tips"
 msgstr "Dicas"
@@ -5572,6 +5599,9 @@ msgstr "{} - Snipdeck"
 
 msgid "{} - {} - Snipdeck"
 msgstr "{} - {} - Snipdeck"
+
+msgid "{} Default: {}"
+msgstr "{} Padrão: {}"
 
 msgid "{} KB"
 msgstr "{} KB"

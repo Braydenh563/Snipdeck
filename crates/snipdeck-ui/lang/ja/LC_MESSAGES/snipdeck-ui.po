@@ -252,9 +252,6 @@ msgstr "すべて"
 msgid "All boards"
 msgstr "すべてのボード"
 
-msgid "All global shortcuts are set."
-msgstr "すべてのグローバルショートカットが設定されています。"
-
 msgid "All items"
 msgstr "すべてのスニペット"
 
@@ -326,6 +323,9 @@ msgstr "{} はすでに別の Snipdeck のショートカットで使われて�
 
 msgid "Another app has {}: use the mouse for those"
 msgstr "別のアプリが {} を使用しています。それらはマウスで操作してください"
+
+msgid "Another app uses this shortcut. Choose another in Settings."
+msgstr "別のアプリがこのショートカットを使っています。設定で別のものを選んでください。"
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "別のバックアップまたはエクスポートがまだ実行中です。完了してからもう一度お試しください。"
@@ -1455,6 +1455,9 @@ msgstr "「{}」が付いたスニペットすべてに「{}」が付き、「{}
 msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
 msgstr "すべてのリストとそのスニペット。「編集」で名前、色、アイコン、並び順、ボードを変更できます。リストを削除すると、スニペットの扱いを確認します。元に戻せます。"
 
+msgid "Every shortcut you set is registered."
+msgstr "設定したショートカットはすべて登録されています。"
+
 msgid "Everything checks out."
 msgstr "問題ありません。"
 
@@ -1742,6 +1745,9 @@ msgstr "非表示。スペースキーを押し続けると表示されます。
 
 msgid "Hide Panel"
 msgstr "パネルを隠す"
+
+msgid "Hide Panel (no shortcut: Settings > Shortcuts)"
+msgstr "パネルを隠す (ショートカットなし：設定 > ショートカット)"
 
 msgid "Hide Panel ({})"
 msgstr "パネルを隠す ({})"
@@ -2632,11 +2638,14 @@ msgstr "コマンドラインからは確認しません。"
 msgid "Not set"
 msgstr "未設定"
 
-msgid "Not set: {}."
-msgstr "未設定：{}。"
+msgid "Not set. Choose one in Settings > Shortcuts."
+msgstr "未設定です。設定 > ショートカットで選んでください。"
 
 msgid "Not working"
 msgstr "動作しません"
+
+msgid "Not working: {}."
+msgstr "動作しません：{}。"
 
 msgid "Nothing copied yet"
 msgstr "まだコピーされたものはありません"
@@ -3828,6 +3837,9 @@ msgstr "「カラー」タブを表示"
 msgid "Show Panel"
 msgstr "パネルを表示"
 
+msgid "Show Panel (no shortcut: Settings > Shortcuts)"
+msgstr "パネルを表示 (ショートカットなし：設定 > ショートカット)"
+
 msgid "Show Panel ({})"
 msgstr "パネルを表示 ({})"
 
@@ -4473,6 +4485,9 @@ msgstr "パスワードまたはキーのようなので保存しませんでし
 msgid "This screen could not be captured"
 msgstr "この画面はキャプチャできませんでした"
 
+msgid "This shortcut is not working. Settings > Shortcuts says why."
+msgstr "このショートカットは動作しません。理由は設定 > ショートカットで確認できます。"
+
 msgid "This template can’t be read (line {}): {}."
 msgstr "このテンプレートを読めません（{}行目）：{}。"
 
@@ -4505,6 +4520,18 @@ msgstr "リストにグループがある間は、タイル表示は使えませ
 
 msgid "Tints & shades"
 msgstr "ティント＆シェード"
+
+msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
+msgstr "ヒント：{}にはまだショートカットがありません。設定 > ショートカットで設定してください。"
+
+msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
+msgstr "ヒント：{}は{}ですが、別のアプリがすでに使っています。設定 > ショートカットで別のものを選んでください。"
+
+msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
+msgstr "ヒント：{}は{}ですが、動作していません。設定 > ショートカットで別のものを選んでください。"
+
+msgid "Tip: {} is {}."
+msgstr "ヒント：{}は{}です。"
 
 msgid "Tips"
 msgstr "ヒント"
@@ -5528,6 +5555,9 @@ msgstr "{} - Snipdeck"
 
 msgid "{} - {} - Snipdeck"
 msgstr "{} - {} - Snipdeck"
+
+msgid "{} Default: {}"
+msgstr "{} デフォルト：{}"
 
 msgid "{} KB"
 msgstr "{} KB"

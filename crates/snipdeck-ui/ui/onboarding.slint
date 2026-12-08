@@ -308,6 +308,9 @@ export component OnboardingWindow inherits Window {
         @tr("Saves what you copied last as a new item, from any app."),
         @tr("Pastes the next item of the paste stack into the app you are in."),
     ];
+    // The chord of a new install and of Reset; `HotkeyAction::default_chord` is the source (a test in snipdeck-app checks
+    // that this list matches it).
+    property <[string]> hotkey-defaults: ["Ctrl+Shift+Y", "Ctrl+Shift+Space", "Ctrl+Alt+C", "Ctrl+Shift+U"];
     property <bool> last: root.step >= root.step-count - 1;
 
     // The window opens with the focus on the button that goes on, so Enter starts the tour and Esc (which reaches the key
@@ -428,7 +431,7 @@ export component OnboardingWindow inherits Window {
                         title: @tr("Shortcuts");
                         for hk[i] in root.hotkeys: SettingRow {
                             title: root.hotkey-names[i];
-                            description: root.hotkey-help[i];
+                            description: @tr("{} Default: {}", root.hotkey-help[i], root.hotkey-defaults[i]);
                             keep-visible: true;
                             VerticalLayout {
                                 spacing: Space.s1;

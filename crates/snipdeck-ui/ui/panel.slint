@@ -57,6 +57,8 @@ import { QuickAdd } from "components/quick-add.slint";
 import { EdgeScroll } from "components/edge-scroll.slint";
 import { SymbolsView, SymbolRow, SymbolCell, SymbolGroup } from "symbols.slint";
 import { ColoursView, ColourState } from "colours.slint";
+import { ShortcutsSheet, ShortcutGroup } from "components/shortcuts-sheet.slint";
+import { FormScroll } from "components/form.slint";
 
 // One row of the list, as `snipdeck-app`'s `Row`. The quick-use number is the row's position
 // (1-9 for the first nine, used with Alt+N); `masked-preview` stands in for a sensitive item's preview.
@@ -572,6 +574,10 @@ export component PanelWindow inherits Window {
     callback commands-requested();
     // Ctrl+/: the keyboard shortcuts.
     callback shortcuts-requested();
+    // The quick sheet of the user's shortcuts (`?` opens it, Esc closes it). The host fills `shortcut-groups` with the chords
+    // the settings hold now while it is open.
+    in-out property <bool> shortcuts-open: false;
+    in property <[ShortcutGroup]> shortcut-groups;
     callback app-menu-activated(int);
     callback app-menu-dismissed();
     // The paste stack (SPEC 5.1): items marked from the item menu, then "Start stack" makes Paste next walk them.
@@ -1387,6 +1393,13 @@ export component PanelWindow inherits Window {
                 if (event.text == Key.Escape && TipHost.dismiss()) {
                     return accept;
                 }
+                // The quick shortcut sheet owns the keyboard while it is open: Esc (or ? again) closes it.
+                if (root.shortcuts-open) {
+                    if (event.text == Key.Escape || event.text == "?") {
+                        root.shortcuts-open = false;
+                    }
+                    return accept;
+                }
                 // Keyboard move and size: the arrows are the frame's; every other key waits for the mode to end.
                 if (root.frame-mode != 0) {
                     if (event.text == Key.LeftArrow) { root.frame-key(-1, 0, event.modifiers.shift); }
@@ -1611,6 +1624,11 @@ export component PanelWindow inherits Window {
                 }
                 if (event.text == Key.F1) {
                     root.help-requested();
+                    return accept;
+                }
+                // ? lists the user's shortcuts over the Panel, unless a text field would take the character.
+                if (event.text == "?" && !search.has-focus && !ColourState.text-focused && !root.field-owns-edit-keys) {
+                    root.shortcuts-open = true;
                     return accept;
                 }
                 // F6 and Esc: the toast's actions are reachable from the keyboard, and Esc on one drops the toast.
@@ -3841,6 +3859,50 @@ export component PanelWindow inherits Window {
         label: @tr("Open Snipdeck Panel");
         hovered(on) => { root.handle-hovered(on); }
         clicked => { root.handle-clicked(); }
+    }
+
+    // The quick sheet of shortcuts: the user's own chords (global and the Panel's keys), over the whole Panel.
+    if root.shortcuts-open: Rectangle {
+        width: root.width;
+        height: root.height;
+        background: Theme.bg-surface;
+        accessible-role: groupbox;
+        accessible-label: @tr("Keyboard shortcuts");
+        // Nothing behind the sheet takes a click.
+        TouchArea { }
+        VerticalLayout {
+            padding: Space.s3;
+            spacing: Space.s2;
+            HorizontalLayout {
+                spacing: Space.s2;
+                Text {
+                    text: @tr("Keyboard shortcuts");
+                    color: Theme.text-primary;
+                    font-family: Fonts.sans;
+                    font-size: Type.base;
+                    font-weight: Type.semibold;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                    accessible-role: text;
+                }
+                Button {
+                    text: @tr("Close");
+                    size: ButtonSize.sm;
+                    clicked => { root.shortcuts-open = false; }
+                }
+            }
+            FormScroll {
+                vertical-stretch: 1;
+                content-height: sheet.preferred-height;
+                content-width: self.viewport-width;
+                sheet := ShortcutsSheet {
+                    x: 0px;
+                    width: parent.viewport-width;
+                    groups: root.shortcut-groups;
+                }
+            }
+        }
     }
 
     // The window's tooltip layer: last, so no sibling paints over a tooltip and no container clips it.

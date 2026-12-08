@@ -181,6 +181,11 @@ impl DoctorHost for FolderDoctor<'_> {
             .collect()
     }
 
+    fn shortcuts_failed(&self) -> Vec<HotkeyAction> {
+        // Nothing is registered from the command line, so nothing can have failed to register.
+        Vec::new()
+    }
+
     fn shortcuts_total(&self) -> usize {
         HotkeyAction::ALL.len()
     }

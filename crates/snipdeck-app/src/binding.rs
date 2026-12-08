@@ -414,6 +414,8 @@ struct Core<S, C: Clipboard, K, T> {
     dock_pace: Cell<std::time::Duration>,
     /// Set once the Panel has been shown: from then on a hidden Panel is not drawn.
     been_shown: std::cell::Cell<bool>,
+    /// The groups the Panel's quick shortcut sheet shows now (drawn only while it is open).
+    sheet_shown: RefCell<Vec<crate::shortcuts::Group>>,
     drag_timer: slint::Timer,
     /// Looks at the clipboard while "Take screenshot" waits for its picture.
     screen_clip_timer: slint::Timer,
@@ -465,6 +467,7 @@ where
                 dock_timer: slint::Timer::default(),
                 dock_pace: Cell::new(crate::dock::TICK),
                 been_shown: std::cell::Cell::new(false),
+                sheet_shown: RefCell::new(Vec::new()),
                 drag_timer: slint::Timer::default(),
                 screen_clip_timer: slint::Timer::default(),
                 colours: colours::Glue::default(),
@@ -791,6 +794,24 @@ where
         }
     }
 
+    /// Draws the quick shortcut sheet (`?`, F1, Ctrl+/) while it is open: the chords the settings
+    /// hold now, so a chord changed in Settings shows at once.
+    fn sync_shortcut_sheet(&self, window: &ui::PanelWindow) {
+        if !window.get_shortcuts_open() {
+            return;
+        }
+        let groups = crate::help_binding::panel_sheet_groups(window, &self.controller.borrow());
+        if *self.sheet_shown.borrow() == groups {
+            return;
+        }
+        window.set_shortcut_groups(model(
+            groups
+                .iter()
+                .map(|g| crate::help_binding::ui_group(window, g)),
+        ));
+        *self.sheet_shown.borrow_mut() = groups;
+    }
+
     /// Copies the controller's view into the window and keeps the toast timer running.
     fn sync(self: &Rc<Self>) {
         let Some(window) = self.window.upgrade() else {
@@ -819,6 +840,9 @@ where
         // A view equal to the one shown draws nothing (one comparison instead of one per field).
         if visible && self.shown.borrow().as_ref() != Some(&view) {
             render(&window, self.shown.borrow().as_ref(), &view);
+        }
+        if visible {
+            self.sync_shortcut_sheet(&window);
         }
         // A new group's name follows the language the window is in now.
         self.controller

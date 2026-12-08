@@ -341,16 +341,16 @@ impl HotkeyAction {
         }
     }
 
-    /// The chord of a new install (SPEC §5; `docs/reviews/default-chords.md` says why
-    /// none uses Ctrl+Alt, which is `AltGr` on many layouts). Empty means off: Capture saves the
-    /// clipboard text without asking, so it only works once the user has chosen a chord
-    /// (SPEC 5.5).
+    /// The chord of a new install and of "Reset" (SPEC §5; `docs/reviews/default-chords.md` says why
+    /// the others avoid Ctrl+Alt, which is `AltGr` on many layouts). Capture gets one too, because an
+    /// action with no chord and no suggestion stalls users (hub decision 2026-12-08); an install that
+    /// has none keeps none (`legacy_chord`).
     #[must_use]
     pub const fn default_chord(self) -> &'static str {
         match self {
             Self::TogglePanel => "Ctrl+Shift+Y",
             Self::Picker => "Ctrl+Shift+Space",
-            Self::Capture => "",
+            Self::Capture => "Ctrl+Alt+C",
             Self::PasteNext => "Ctrl+Shift+U",
         }
     }
@@ -362,7 +362,8 @@ impl HotkeyAction {
         match self {
             Self::TogglePanel => "Ctrl+Alt+Space",
             Self::PasteNext => "Ctrl+Alt+V",
-            Self::Picker | Self::Capture => self.default_chord(),
+            Self::Picker => self.default_chord(),
+            Self::Capture => "",
         }
     }
 }
@@ -2653,9 +2654,15 @@ mod tests {
     }
 
     #[test]
-    fn capture_is_off_until_the_user_picks_a_chord() {
-        assert_eq!(HotkeyAction::Capture.default_chord(), "");
-        assert_eq!(Settings::new_install().hotkeys.capture, "");
+    fn capture_defaults_for_new_installs_and_reset_but_an_old_file_keeps_none() {
+        assert_eq!(HotkeyAction::Capture.default_chord(), "Ctrl+Alt+C");
+        assert_eq!(Settings::new_install().hotkeys.capture, "Ctrl+Alt+C");
+        // Reset takes the new-install chords, including Capture's.
+        let mut s = Settings::default();
+        s.hotkeys.capture.clear();
+        s.reset_section(0);
+        assert_eq!(s.hotkeys, Hotkeys::new_install());
+        assert_eq!(s.hotkeys.capture, "Ctrl+Alt+C");
         // A chord chosen earlier stays.
         let old = Settings::from_json(r#"{"hotkeys":{"capture":"Ctrl+Shift+2"}}"#);
         assert_eq!(old.hotkeys.capture, "Ctrl+Shift+2");

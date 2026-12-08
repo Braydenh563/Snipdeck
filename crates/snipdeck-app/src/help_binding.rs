@@ -178,6 +178,8 @@ struct WorkerDoctor {
     store: Result<Store, String>,
     today: Date,
     shortcuts_unset: Vec<HotkeyAction>,
+    /// Set, but the system or another app did not let them register.
+    shortcuts_failed: Vec<HotkeyAction>,
     tray_present: bool,
     /// Why the last typed trigger was not expanded, if one was not.
     skipped_trigger: Option<&'static str>,
@@ -189,6 +191,7 @@ impl WorkerDoctor {
         backup_dir: PathBuf,
         today: Date,
         hotkeys: &Hotkeys,
+        failed: Vec<HotkeyAction>,
         tray_present: bool,
         skipped_trigger: Option<&'static str>,
     ) -> Self {
@@ -199,6 +202,7 @@ impl WorkerDoctor {
             store,
             today,
             shortcuts_unset: unset_actions(hotkeys),
+            shortcuts_failed: failed,
             tray_present,
             skipped_trigger,
         }
@@ -282,6 +286,10 @@ impl DoctorHost for WorkerDoctor {
     /// the app starts; the Help window cannot ask the keyboard service again.
     fn shortcuts_unset(&self) -> Vec<HotkeyAction> {
         self.shortcuts_unset.clone()
+    }
+
+    fn shortcuts_failed(&self) -> Vec<HotkeyAction> {
+        self.shortcuts_failed.clone()
     }
 
     fn shortcuts_total(&self) -> usize {
@@ -466,11 +474,21 @@ where
             self.checking.set(false);
             return;
         };
-        let (today, hotkeys, tray, backup_dir, skipped) = {
+        let (today, hotkeys, failed, tray, backup_dir, skipped) = {
             let controller = self.controller.borrow();
+            let failed: Vec<HotkeyAction> = HotkeyAction::ALL
+                .into_iter()
+                .filter(|a| {
+                    matches!(
+                        controller.shortcut_state(*a),
+                        ShortcutState::Taken(_) | ShortcutState::NotWorking(_)
+                    )
+                })
+                .collect();
             (
                 controller.today(),
                 controller.settings().hotkeys.clone(),
+                failed,
                 controller.tray_icon_present(),
                 controller.settings().backup_folder(&dir),
                 controller
@@ -485,7 +503,7 @@ where
         offload.run(
             Box::new(move || {
                 doctor::run(&WorkerDoctor::new(
-                    dir, backup_dir, today, &hotkeys, tray, skipped,
+                    dir, backup_dir, today, &hotkeys, failed, tray, skipped,
                 ))
             }),
             Box::new(move |found| {
@@ -561,10 +579,7 @@ where
             let controller = self.controller.borrow();
             window.set_archive_busy(controller.archive_busy());
             window.set_archive_busy_op(controller.archive_busy_op());
-            let states: Vec<_> = HotkeyAction::ALL
-                .into_iter()
-                .map(|action| (action, controller.shortcut_state(action)))
-                .collect();
+            let states = shortcut_states(&controller);
             self.sync_shortcuts(&window, &controller.settings().hotkeys, &states);
             (
                 controller.settings_look(),
@@ -950,12 +965,16 @@ where
 
 /// The shortcuts list for `query` with the words of the language selected for the UI now.
 #[must_use]
-pub fn shortcut_groups(
-    window: &ui::HelpWindow,
+pub fn shortcut_groups<C>(
+    window: &C,
     hotkeys: &Hotkeys,
     states: &[(HotkeyAction, ShortcutState)],
     query: &str,
-) -> Vec<shortcuts::Group> {
+) -> Vec<shortcuts::Group>
+where
+    for<'a> ui::ShortcutTexts<'a>: Global<'a, C>,
+    for<'a> ui::NameTexts<'a>: Global<'a, C>,
+{
     let titles: Vec<String> = ui::ShortcutTexts::get(window)
         .get_titles()
         .iter()
@@ -971,7 +990,10 @@ pub fn shortcut_groups(
 }
 
 /// One group as the window draws it: the scope's name, and the note under the global hotkeys.
-fn ui_group(window: &ui::HelpWindow, group: &shortcuts::Group) -> ui::ShortcutGroup {
+pub(crate) fn ui_group<C>(window: &C, group: &shortcuts::Group) -> ui::ShortcutGroup
+where
+    for<'a> ui::ShortcutTexts<'a>: Global<'a, C>,
+{
     let words = ui::ShortcutTexts::get(window);
     let title = Scope::ALL
         .iter()
@@ -993,6 +1015,28 @@ fn ui_group(window: &ui::HelpWindow, group: &shortcuts::Group) -> ui::ShortcutGr
             state: line.state,
         })),
     }
+}
+
+/// The live state of each global hotkey: set, not set, taken or not working.
+pub(crate) fn shortcut_states(controller: &Controller) -> Vec<(HotkeyAction, ShortcutState)> {
+    HotkeyAction::ALL
+        .into_iter()
+        .map(|action| (action, controller.shortcut_state(action)))
+        .collect()
+}
+
+/// What the Panel's quick sheet lists: the global shortcuts and the Panel's own keys, with the
+/// chords the settings hold now (the Help window lists every scope).
+pub(crate) fn panel_sheet_groups<C>(window: &C, controller: &Controller) -> Vec<shortcuts::Group>
+where
+    for<'a> ui::ShortcutTexts<'a>: Global<'a, C>,
+    for<'a> ui::NameTexts<'a>: Global<'a, C>,
+{
+    let states = shortcut_states(controller);
+    shortcut_groups(window, &controller.settings().hotkeys, &states, "")
+        .into_iter()
+        .filter(|g| matches!(g.scope, Scope::Anywhere | Scope::Panel))
+        .collect()
 }
 
 /// The tab of the Help window that shows `topic`: 0 Troubleshoot, 1 About, 2 Shortcuts, 3 Tips.

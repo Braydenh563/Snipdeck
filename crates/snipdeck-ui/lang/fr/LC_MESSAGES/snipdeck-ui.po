@@ -254,9 +254,6 @@ msgstr "Tous"
 msgid "All boards"
 msgstr "Tous les tableaux"
 
-msgid "All global shortcuts are set."
-msgstr "Tous les raccourcis globaux sont définis."
-
 msgid "All items"
 msgstr "Tous les extraits"
 
@@ -328,6 +325,9 @@ msgstr "Un autre raccourci Snipdeck utilise déjà {}."
 
 msgid "Another app has {}: use the mouse for those"
 msgstr "Une autre application utilise {} : utilisez la souris pour ceux-là"
+
+msgid "Another app uses this shortcut. Choose another in Settings."
+msgstr "Une autre application utilise ce raccourci. Choisissez-en un autre dans Paramètres."
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Une autre sauvegarde ou un autre export est encore en cours. Réessayez une fois terminé."
@@ -1460,6 +1460,9 @@ msgstr "Chaque extrait marqué « {} » reçoit « {} » et « {} » est supprim
 msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
 msgstr "Toutes les listes avec leurs extraits. Modifier change le nom, la couleur, l'icône, le tri et le tableau. La suppression d'une liste demande ce que deviennent ses extraits ; vous pouvez l'annuler."
 
+msgid "Every shortcut you set is registered."
+msgstr "Chaque raccourci défini est enregistré."
+
 msgid "Everything checks out."
 msgstr "Tout est en ordre."
 
@@ -1747,6 +1750,9 @@ msgstr "Masqué. Maintenez la touche Espace pour afficher."
 
 msgid "Hide Panel"
 msgstr "Masquer le panneau"
+
+msgid "Hide Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Masquer le panneau (aucun raccourci : Paramètres > Raccourcis)"
 
 msgid "Hide Panel ({})"
 msgstr "Masquer le panneau ({})"
@@ -2647,11 +2653,14 @@ msgstr "Non vérifié depuis la ligne de commande."
 msgid "Not set"
 msgstr "Non défini"
 
-msgid "Not set: {}."
-msgstr "Non défini : {}."
+msgid "Not set. Choose one in Settings > Shortcuts."
+msgstr "Non défini. Choisissez-en un dans Paramètres > Raccourcis."
 
 msgid "Not working"
 msgstr "Ne fonctionne pas"
+
+msgid "Not working: {}."
+msgstr "Ne fonctionne pas : {}."
 
 msgid "Nothing copied yet"
 msgstr "Rien n’a encore été copié"
@@ -3851,6 +3860,9 @@ msgstr "Afficher l’onglet Couleurs"
 msgid "Show Panel"
 msgstr "Afficher le panneau"
 
+msgid "Show Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Afficher le panneau (aucun raccourci : Paramètres > Raccourcis)"
+
 msgid "Show Panel ({})"
 msgstr "Afficher le panneau ({})"
 
@@ -4505,6 +4517,9 @@ msgstr "Cela ressemble à un mot de passe ou à une clé, donc rien n’a été 
 msgid "This screen could not be captured"
 msgstr "Cet écran n’a pas pu être capturé"
 
+msgid "This shortcut is not working. Settings > Shortcuts says why."
+msgstr "Ce raccourci ne fonctionne pas. Paramètres > Raccourcis en donne la raison."
+
 msgid "This template can’t be read (line {}): {}."
 msgstr "Ce modèle ne peut pas être lu (ligne {}) : {}."
 
@@ -4537,6 +4552,18 @@ msgstr "La vue en tuiles n’est pas disponible tant que la liste a des groupes"
 
 msgid "Tints & shades"
 msgstr "Teintes et ombres"
+
+msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
+msgstr "Astuce : {} n’a pas encore de raccourci. Définissez-en un dans Paramètres > Raccourcis."
+
+msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
+msgstr "Astuce : {} est {}, mais une autre application l’utilise déjà. Choisissez-en un autre dans Paramètres > Raccourcis."
+
+msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
+msgstr "Astuce : {} est {}, mais il ne fonctionne pas. Choisissez-en un autre dans Paramètres > Raccourcis."
+
+msgid "Tip: {} is {}."
+msgstr "Astuce : {} est {}."
 
 msgid "Tips"
 msgstr "Astuces"
@@ -5572,6 +5599,9 @@ msgstr "{} - Snipdeck"
 
 msgid "{} - {} - Snipdeck"
 msgstr "{} - {} - Snipdeck"
+
+msgid "{} Default: {}"
+msgstr "{} Par défaut : {}"
 
 msgid "{} KB"
 msgstr "{} Ko"

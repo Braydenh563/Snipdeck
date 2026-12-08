@@ -252,9 +252,6 @@ msgstr "全部"
 msgid "All boards"
 msgstr "所有看板"
 
-msgid "All global shortcuts are set."
-msgstr "所有全局快捷键均已设置。"
-
 msgid "All items"
 msgstr "所有片段"
 
@@ -326,6 +323,9 @@ msgstr "另一个 Snipdeck 快捷键已在使用 {}。"
 
 msgid "Another app has {}: use the mouse for those"
 msgstr "其他应用占用了 {}：请改用鼠标操作"
+
+msgid "Another app uses this shortcut. Choose another in Settings."
+msgstr "其他应用正在使用此快捷键。请在设置中选择其他快捷键。"
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "另一个备份或导出仍在进行。请在完成后再试。"
@@ -1455,6 +1455,9 @@ msgstr "所有带“{}”的片段都会改为“{}”，并删除“{}”。可
 msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
 msgstr "所有列表及其片段。“编辑”可更改名称、颜色、图标、排序和看板。删除列表时会询问如何处理其片段；可以撤销。"
 
+msgid "Every shortcut you set is registered."
+msgstr "你设置的所有快捷键都已注册。"
+
 msgid "Everything checks out."
 msgstr "一切正常。"
 
@@ -1742,6 +1745,9 @@ msgstr "已隐藏。按住空格键即可显示。"
 
 msgid "Hide Panel"
 msgstr "隐藏面板"
+
+msgid "Hide Panel (no shortcut: Settings > Shortcuts)"
+msgstr "隐藏面板 (无快捷键：设置 > 快捷键)"
 
 msgid "Hide Panel ({})"
 msgstr "隐藏面板 ({})"
@@ -2632,11 +2638,14 @@ msgstr "命令行下不检查。"
 msgid "Not set"
 msgstr "未设置"
 
-msgid "Not set: {}."
-msgstr "未设置：{}。"
+msgid "Not set. Choose one in Settings > Shortcuts."
+msgstr "未设置。请在设置 > 快捷键中选择一个。"
 
 msgid "Not working"
 msgstr "无法使用"
+
+msgid "Not working: {}."
+msgstr "无法使用：{}。"
 
 msgid "Nothing copied yet"
 msgstr "尚未复制任何内容"
@@ -3828,6 +3837,9 @@ msgstr "显示“颜色”标签页"
 msgid "Show Panel"
 msgstr "显示面板"
 
+msgid "Show Panel (no shortcut: Settings > Shortcuts)"
+msgstr "显示面板 (无快捷键：设置 > 快捷键)"
+
 msgid "Show Panel ({})"
 msgstr "显示面板（{}）"
 
@@ -4473,6 +4485,9 @@ msgstr "这看起来像密码或密钥，所以没有保存。请检查后再保
 msgid "This screen could not be captured"
 msgstr "无法捕获此屏幕"
 
+msgid "This shortcut is not working. Settings > Shortcuts says why."
+msgstr "此快捷键无法使用。原因见设置 > 快捷键。"
+
 msgid "This template can’t be read (line {}): {}."
 msgstr "无法读取此模板（第 {} 行）：{}。"
 
@@ -4505,6 +4520,18 @@ msgstr "列表有分组时，平铺视图不可用"
 
 msgid "Tints & shades"
 msgstr "明暗层次"
+
+msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
+msgstr "提示：{}还没有快捷键。请在设置 > 快捷键中设置一个。"
+
+msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
+msgstr "提示：{}是{}，但其他应用已在使用它。请在设置 > 快捷键中选择其他快捷键。"
+
+msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
+msgstr "提示：{}是{}，但无法使用。请在设置 > 快捷键中选择其他快捷键。"
+
+msgid "Tip: {} is {}."
+msgstr "提示：{}是{}。"
 
 msgid "Tips"
 msgstr "提示"
@@ -5528,6 +5555,9 @@ msgstr "{} - Snipdeck"
 
 msgid "{} - {} - Snipdeck"
 msgstr "{} - {} - Snipdeck"
+
+msgid "{} Default: {}"
+msgstr "{} 默认：{}"
 
 msgid "{} KB"
 msgstr "{} KB"

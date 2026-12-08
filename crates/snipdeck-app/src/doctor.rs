@@ -158,8 +158,11 @@ pub trait DoctorHost {
     ///
     /// The library could not be read.
     fn key_ring_exists(&self) -> Result<bool, String>;
-    /// The names of the global shortcuts that are not set.
+    /// The global shortcuts the user left unset (on purpose: not a problem).
     fn shortcuts_unset(&self) -> Vec<HotkeyAction>;
+    /// The global shortcuts that are set but did not register (another app or shortcut holds the
+    /// chord, or the system refused it).
+    fn shortcuts_failed(&self) -> Vec<HotkeyAction>;
     /// How many global shortcuts there are in all.
     fn shortcuts_total(&self) -> usize;
     /// Whether the tray icon is in the notification area.
@@ -213,12 +216,12 @@ pub enum Detail {
     PlainSensitive(usize),
     /// The key ring cannot be checked (why).
     KeyUnchecked(String),
-    /// Every global shortcut is set.
+    /// Every shortcut that is set is registered.
     ShortcutsAllSet,
-    /// None is set.
+    /// None is set (on purpose).
     ShortcutsNoneSet,
-    /// These are not set.
-    ShortcutsUnset(Vec<HotkeyAction>),
+    /// These are set but did not register.
+    ShortcutsFailed(Vec<HotkeyAction>),
     /// The tray icon is there.
     TrayPresent,
     /// The tray icon is missing.
@@ -263,7 +266,7 @@ impl Detail {
             Self::KeyUnchecked(_) => 14,
             Self::ShortcutsAllSet => 15,
             Self::ShortcutsNoneSet => 16,
-            Self::ShortcutsUnset(_) => 17,
+            Self::ShortcutsFailed(_) => 17,
             Self::TrayPresent => 18,
             Self::TrayMissing => 19,
             Self::NoCrash => 20,
@@ -296,7 +299,7 @@ impl Detail {
             Self::IntegrityProblems(n, first) => [n.to_string(), first.clone(), none()],
             Self::BackupStale(date, age, kept) => [date.clone(), age.to_string(), kept.to_string()],
             Self::BackupFresh(date, kept) => [date.clone(), kept.to_string(), none()],
-            Self::ShortcutsUnset(unset) => [
+            Self::ShortcutsFailed(unset) => [
                 unset
                     .iter()
                     .map(|a| names(*a))
@@ -349,12 +352,12 @@ impl std::fmt::Display for Detail {
                  masked and readable, but not encrypted."
             ),
             Self::KeyUnchecked(e) => write!(f, "The key cannot be checked: {e}"),
-            Self::ShortcutsAllSet => f.write_str("All global shortcuts are set."),
+            Self::ShortcutsAllSet => f.write_str("Every shortcut you set is registered."),
             Self::ShortcutsNoneSet => f.write_str("No global shortcut is set."),
-            Self::ShortcutsUnset(_) => {
+            Self::ShortcutsFailed(_) => {
                 write!(
                     f,
-                    "Not set: {}.",
+                    "Not working: {}.",
                     self.args(|a| action_name(a).to_owned())[0]
                 )
             }
@@ -541,23 +544,21 @@ fn encryption(host: &dyn DoctorHost) -> Check {
 
 fn shortcuts(host: &dyn DoctorHost) -> Check {
     let label = LABELS[4];
-    let unset = host.shortcuts_unset();
-    if unset.is_empty() {
-        check(label, Status::Ok, Detail::ShortcutsAllSet, None)
-    } else if unset.len() >= host.shortcuts_total() {
-        check(
+    // A shortcut left unset is the user's choice, so it is not a warning; one that is set but did
+    // not register is.
+    let failed = host.shortcuts_failed();
+    if !failed.is_empty() {
+        return check(
             label,
             Status::Warn,
-            Detail::ShortcutsNoneSet,
+            Detail::ShortcutsFailed(failed),
             Some(Fix::OpenSettings),
-        )
+        );
+    }
+    if host.shortcuts_unset().len() >= host.shortcuts_total() {
+        check(label, Status::Ok, Detail::ShortcutsNoneSet, None)
     } else {
-        check(
-            label,
-            Status::Warn,
-            Detail::ShortcutsUnset(unset),
-            Some(Fix::OpenSettings),
-        )
+        check(label, Status::Ok, Detail::ShortcutsAllSet, None)
     }
 }
 
@@ -654,6 +655,7 @@ mod tests {
         sensitive: Result<usize, String>,
         key: Result<bool, String>,
         unset: Vec<HotkeyAction>,
+        failed: Vec<HotkeyAction>,
         tray: bool,
         crash: Option<String>,
         skipped: Option<&'static str>,
@@ -674,6 +676,7 @@ mod tests {
                 sensitive: Ok(0),
                 key: Ok(true),
                 unset: Vec::new(),
+                failed: Vec::new(),
                 tray: true,
                 crash: None,
                 skipped: None,
@@ -713,6 +716,9 @@ mod tests {
         }
         fn shortcuts_unset(&self) -> Vec<HotkeyAction> {
             self.unset.clone()
+        }
+        fn shortcuts_failed(&self) -> Vec<HotkeyAction> {
+            self.failed.clone()
         }
         fn shortcuts_total(&self) -> usize {
             4
@@ -990,19 +996,30 @@ mod tests {
     }
 
     #[test]
-    fn unset_shortcuts_warn_and_open_settings() {
-        let some = only(
+    fn a_shortcut_that_fails_to_register_warns_and_one_left_unset_does_not() {
+        // A conflict or a refused chord warns and points to Settings.
+        let failed = only(
             &Fake {
-                unset: vec![HotkeyAction::Picker],
+                failed: vec![HotkeyAction::Picker],
                 ..Fake::default()
             },
             "Shortcuts",
         );
         assert_eq!(
-            (some.status, some.fix),
+            (failed.status, failed.fix),
             (Status::Warn, Some(Fix::OpenSettings))
         );
-        assert!(some.detail.to_string().contains("Open the Picker"));
+        assert!(failed.detail.to_string().contains("Open the Picker"));
+        // Left unset on purpose: no warning, no fix.
+        let some = only(
+            &Fake {
+                unset: vec![HotkeyAction::Capture],
+                ..Fake::default()
+            },
+            "Shortcuts",
+        );
+        assert_eq!((some.status, some.fix), (Status::Ok, None));
+        assert_eq!(some.detail, Detail::ShortcutsAllSet);
         let all = only(
             &Fake {
                 unset: HotkeyAction::ALL.to_vec(),
@@ -1010,7 +1027,7 @@ mod tests {
             },
             "Shortcuts",
         );
-        assert_eq!(all.detail, Detail::ShortcutsNoneSet);
+        assert_eq!((all.status, all.detail), (Status::Ok, Detail::ShortcutsNoneSet));
     }
 
     #[test]

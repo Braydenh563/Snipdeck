@@ -254,9 +254,6 @@ msgstr "Alle"
 msgid "All boards"
 msgstr "Alle Boards"
 
-msgid "All global shortcuts are set."
-msgstr "Alle globalen Tastenkürzel sind festgelegt."
-
 msgid "All items"
 msgstr "Alle Textbausteine"
 
@@ -328,6 +325,9 @@ msgstr "Ein anderes Snipdeck-Kürzel verwendet {} bereits."
 
 msgid "Another app has {}: use the mouse for those"
 msgstr "Eine andere App belegt {}: Nutze dafür die Maus"
+
+msgid "Another app uses this shortcut. Choose another in Settings."
+msgstr "Eine andere App nutzt dieses Tastenkürzel. Wähle in den Einstellungen ein anderes."
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Eine andere Sicherung oder ein anderer Export läuft noch. Versuche es erneut, wenn er beendet ist."
@@ -1460,6 +1460,9 @@ msgstr "Jeder Textbaustein mit „{}“ erhält „{}“, und „{}“ wird gel�
 msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
 msgstr "Alle Listen mit ihren Textbausteinen. Bearbeiten ändert Name, Farbe, Symbol, Sortierung und Board. Beim Löschen einer Liste wirst du gefragt, was mit ihren Textbausteinen geschieht; du kannst es rückgängig machen."
 
+msgid "Every shortcut you set is registered."
+msgstr "Jedes festgelegte Tastenkürzel ist registriert."
+
 msgid "Everything checks out."
 msgstr "Alles in Ordnung."
 
@@ -1747,6 +1750,9 @@ msgstr "Verborgen. Halte die Leertaste gedrückt, um es anzuzeigen."
 
 msgid "Hide Panel"
 msgstr "Panel ausblenden"
+
+msgid "Hide Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Panel ausblenden (kein Tastenkürzel: Einstellungen > Tastenkürzel)"
 
 msgid "Hide Panel ({})"
 msgstr "Panel ausblenden ({})"
@@ -2647,11 +2653,14 @@ msgstr "Wird über die Befehlszeile nicht geprüft."
 msgid "Not set"
 msgstr "Nicht festgelegt"
 
-msgid "Not set: {}."
-msgstr "Nicht festgelegt: {}."
+msgid "Not set. Choose one in Settings > Shortcuts."
+msgstr "Nicht festgelegt. Wähle eines unter Einstellungen > Tastenkürzel."
 
 msgid "Not working"
 msgstr "Funktioniert nicht"
+
+msgid "Not working: {}."
+msgstr "Funktioniert nicht: {}."
 
 msgid "Nothing copied yet"
 msgstr "Noch nichts kopiert"
@@ -3851,6 +3860,9 @@ msgstr "Tab „Farben“ anzeigen"
 msgid "Show Panel"
 msgstr "Panel anzeigen"
 
+msgid "Show Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Panel anzeigen (kein Tastenkürzel: Einstellungen > Tastenkürzel)"
+
 msgid "Show Panel ({})"
 msgstr "Panel anzeigen ({})"
 
@@ -4505,6 +4517,9 @@ msgstr "Das sieht nach einem Passwort oder Schlüssel aus und wurde deshalb nich
 msgid "This screen could not be captured"
 msgstr "Dieser Bildschirm konnte nicht erfasst werden"
 
+msgid "This shortcut is not working. Settings > Shortcuts says why."
+msgstr "Dieses Tastenkürzel funktioniert nicht. Unter Einstellungen > Tastenkürzel steht der Grund."
+
 msgid "This template can’t be read (line {}): {}."
 msgstr "Diese Vorlage kann nicht gelesen werden (Zeile {}): {}."
 
@@ -4537,6 +4552,18 @@ msgstr "Kachelansicht ist nicht verfügbar, solange die Liste Gruppen hat"
 
 msgid "Tints & shades"
 msgstr "Tönungen & Schattierungen"
+
+msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
+msgstr "Tipp: {} hat noch kein Tastenkürzel. Lege unter Einstellungen > Tastenkürzel eines fest."
+
+msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
+msgstr "Tipp: {} ist {}, aber eine andere App nutzt es bereits. Wähle unter Einstellungen > Tastenkürzel ein anderes."
+
+msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
+msgstr "Tipp: {} ist {}, funktioniert aber nicht. Wähle unter Einstellungen > Tastenkürzel ein anderes."
+
+msgid "Tip: {} is {}."
+msgstr "Tipp: {} ist {}."
 
 msgid "Tips"
 msgstr "Tipps"
@@ -5572,6 +5599,9 @@ msgstr "{} - Snipdeck"
 
 msgid "{} - {} - Snipdeck"
 msgstr "{} - {} - Snipdeck"
+
+msgid "{} Default: {}"
+msgstr "{} Standard: {}"
 
 msgid "{} KB"
 msgstr "{} KB"
