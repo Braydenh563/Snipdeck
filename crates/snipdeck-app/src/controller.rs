@@ -924,9 +924,7 @@ where
             list_menu: matches!(self.menu, PanelMenu::List(_)).then(|| LIST_MENU.to_vec()),
             list_menu_sort: self.list_menu_sort(),
             list_menu_css: matches!(self.menu, PanelMenu::List(id) if self.list_has_colours(id)),
-            list_menu_palette: matches!(self.menu, PanelMenu::List(id)
-                if self.model.list().is_some_and(|l| l.id == id)
-                    && !self.model.palette_items().is_empty()),
+            list_menu_palette: self.list_menu_palette(),
             hotkeys_paused: self.session.hotkeys_paused,
             picker: self.picker.as_ref().map(|p| self.picker_view(p)),
             fill: self.fill_view(),
@@ -935,6 +933,14 @@ where
             recent_max_entries: self.settings.recent_max_entries,
             recent_days: self.settings.recent_max_days,
         }
+    }
+
+    /// Whether the open list menu is on the shown list and that list is a palette with colours: its
+    /// menu then carries "Palette actions…".
+    fn list_menu_palette(&self) -> bool {
+        matches!(self.menu, PanelMenu::List(id)
+            if self.model.list().is_some_and(|l| l.id == id)
+                && !self.model.palette_items().is_empty())
     }
 
     /// The sort of the list the list menu is open on (manual while it is closed).
