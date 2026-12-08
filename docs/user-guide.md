@@ -318,7 +318,7 @@ The Recent inbox keeps the text you copy in other programs, so you can find it a
 
 - **Turn it off (or on).** Settings ▸ **Recent** ▸ **Keep a Recent inbox of what you copy**, or the **Clipboard
   history** step of the welcome tour. Nothing is collected while it is off.
-- **Where it shows.** A **Recent** entry in the Main window's sidebar, and a clock tab in the Panel. The newest
+- **Where it shows.** A **Recent** entry in the Main window's sidebar (or `Ctrl+Shift+R`, or "Go to Recent" in the commands), and a clock tab in the Panel. The newest
   copy is first, with the program it came from. Click a row to copy it. The menu (right-click, `Menu` or
   `Shift+F10`) has **Copy**, **Save to…** (put it in a list as a normal item) and **Remove from Recent**.
 - **How much it keeps.** The last 200 copies, for 7 days at most. Older ones are removed. A copy of the same
@@ -654,6 +654,7 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 | Main window | `Ctrl+W` | Close the window |
 | Main window | `Ctrl+B` | Show or hide the sidebar |
 | Main window | `Ctrl+Shift+B` | Show or hide the Detail pane (also the toolbar button and View > Detail pane) |
+| Main window | `Ctrl+Shift+R` | Go to Recent (what you copied; also the sidebar and the command palette) |
 | Main window | `Ctrl+Z` | Undo the delete (not while typing in the search box) |
 | Main window | `Ctrl+F`, `/` | Search |
 | Main window | `Enter`, `Shift+Enter` | Use, or copy only |
