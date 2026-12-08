@@ -1,4 +1,5 @@
 # promo posters (branch claude/promo-posters, PR into claude/compassionate-pascal-pod8ux)
 - done: scripts/promo_posters.py + promo_posters_check.py, `--posters` (and on the full render); outputs committed in docs/promo/posters/, inputs in docs/promo/posters-src/ (rebuild in 10 s), manifest, docs/promo/README.md (file -> Store/GitHub/README, reproduce, OOM swap recipe). Checker: 17 files, 0 failing. Base fe5d295 merged.
-- next: independent reviewer (sonnet), fix findings, gate --changed, push, PR with ## Review, message hub.
+- done: reviewer rounds 1+2 fixed (F1 lifted dark social/banner backdrop, F2 hero margins 282px, F3 +-1 dither, F4 social re-centred). Checker 16 files 0 failing.
+- next: gate --changed result, push, PR with ## Review, message hub.
 - blocked: none. README.md untouched (owner keeps the hero).

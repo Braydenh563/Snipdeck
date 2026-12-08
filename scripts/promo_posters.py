@@ -19,6 +19,7 @@ import random
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import promo_video as pv
@@ -75,6 +76,13 @@ def save(im: Image.Image, path: Path, size: tuple[int, int], limit: int | None =
 
 
 # ---- building blocks -------------------------------------------------------------------------------------------
+def dither(im: Image.Image, seed: int = 1) -> Image.Image:
+    """Break the 8-bit gradient steps (banding) with +-1 level of fixed-seed noise; the same pixels every run."""
+    a = np.asarray(im.convert("RGB")).astype(np.int16)
+    n = np.random.default_rng(seed).integers(-1, 2, a.shape[:2], dtype=np.int16)[..., None]
+    return Image.fromarray(np.clip(a + n, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
 def backdrop(theme: str, size: tuple[int, int], glow: float = 0.0, at: tuple[float, float] = (0.5, 0.35)) -> Image.Image:
     """The promo gradient, with an optional soft blue light behind the subject."""
     im = pv.gradient(theme, size).convert("RGBA")
@@ -86,7 +94,7 @@ def backdrop(theme: str, size: tuple[int, int], glow: float = 0.0, at: tuple[flo
         ImageDraw.Draw(layer).ellipse((cx - r, cy - r, cx + r, cy + r), fill=pv.ACCENT + (round(255 * glow),))
         layer = layer.filter(ImageFilter.GaussianBlur(r / 2.2)).resize(size, Image.BICUBIC)
         im.alpha_composite(layer)
-    return im
+    return dither(im)
 
 
 SHOT_BG = {"light": ((204, 212, 227), (188, 198, 216)), "dark": ((52, 62, 80), (38, 46, 62))}  # mid-tones: the Store asks for no extreme light or dark
@@ -95,7 +103,7 @@ SHOT_BG = {"light": ((204, 212, 227), (188, 198, 216)), "dark": ((52, 62, 80), (
 def mid_backdrop(theme: str, size: tuple[int, int]) -> Image.Image:
     top, bot = SHOT_BG[theme]
     ramp = Image.linear_gradient("L").resize(size)
-    return Image.composite(Image.new("RGB", size, bot), Image.new("RGB", size, top), ramp).convert("RGBA")
+    return dither(Image.composite(Image.new("RGB", size, bot), Image.new("RGB", size, top), ramp))
 
 
 def rounded_mask(size: tuple[int, int], r: float) -> Image.Image:
@@ -190,7 +198,7 @@ def hero(theme: str) -> Image.Image:
     size = (3840, 2160)
     dark = theme == "dark"
     im = backdrop(theme, size, 0.2 if dark else 0.1, (0.5, 0.33))
-    fan(im, (1920, 540), (1040, 700), 1240, 13, dark, n=9)
+    fan(im, (1920, 540), (936, 630), 1116, 13, dark, n=9)  # outer cards stay 190+ px (5%) from the sides
     icon = pv._icon(660)
     drop(im, icon, (1920 - 330, 560 - 330), 44, 26, 130)
     return im
@@ -290,9 +298,9 @@ def lockup(im: Image.Image, theme: str, x: int, y: int | None, icon: int, name: 
 def social(shots: Path) -> Image.Image:
     """GitHub social preview 1280x640: name, tagline and the main window."""
     size = (1280, 640)
-    im = backdrop("dark", size, 0.2, (0.78, 0.5))
+    im = mid_backdrop("dark", size)  # lifted, so the dark window does not melt into the page
     lockup(im, "dark", 72, None, 100, 84, 40, 470)
-    win, xy = fit(load(shots, "main", "dark"), (590, 70, 1230, 570), 1.0)
+    win, xy = fit(load(shots, "main", "dark"), (620, 90, 1210, 550), 1.0)  # text and window centred as a pair
     drop(im, win, xy, 22, 12, 190)
     return im
 
@@ -300,7 +308,7 @@ def social(shots: Path) -> Image.Image:
 def banner(shots: Path, theme: str) -> Image.Image:
     """README banner 1280x400: name and tagline left, the main window bleeding off the bottom right."""
     size = (1280, 400)
-    im = backdrop(theme, size, 0.18 if theme == "dark" else 0.08, (0.8, 0.5))
+    im = mid_backdrop("dark", size) if theme == "dark" else backdrop(theme, size, 0.08, (0.8, 0.5))
     lockup(im, theme, 72, None, 84, 70, 34, 470)
     win = window_layer(load(shots, "main", theme), 680)
     drop(im, win, (560, 64), 22, 12, 170 if theme == "dark" else 70)
