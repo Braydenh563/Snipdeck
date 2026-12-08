@@ -5315,7 +5315,7 @@ capitalise | crates/snipdeck-app/src/symbols_binding.rs:578
 label_of | crates/snipdeck-app/src/symbols_binding.rs:588
 kaomoji_place | crates/snipdeck-app/src/symbols_binding.rs:608
 load_art | crates/snipdeck-app/src/symbols_binding.rs:635
-index | crates/snipdeck-app/src/symbols_binding.rs:657
+index | crates/snipdeck-app/src/symbols_binding.rs:648
 
 ### crates/snipdeck-app/src/symbols_panel.rs
 
@@ -10880,19 +10880,20 @@ body | crates/snipdeck-symbols/src/icon.rs:8
 impl Catalog | crates/snipdeck-symbols/src/icon.rs:16
 markup | crates/snipdeck-symbols/src/icon.rs:17
 icon_svg | crates/snipdeck-symbols/src/icon.rs:26
-icon_png | crates/snipdeck-symbols/src/icon.rs:40
+icon_rgba | crates/snipdeck-symbols/src/icon.rs:42
+icon_png | crates/snipdeck-symbols/src/icon.rs:67
 
 ### crates/snipdeck-symbols/src/lib.rs
 
-art | crates/snipdeck-symbols/src/lib.rs:16
-blank | crates/snipdeck-symbols/src/lib.rs:17
-catalog | crates/snipdeck-symbols/src/lib.rs:18
-data | crates/snipdeck-symbols/src/lib.rs:19
-fancy | crates/snipdeck-symbols/src/lib.rs:20
-fold | crates/snipdeck-symbols/src/lib.rs:21
-icon | crates/snipdeck-symbols/src/lib.rs:22
-recents | crates/snipdeck-symbols/src/lib.rs:23
-search | crates/snipdeck-symbols/src/lib.rs:24
+art | crates/snipdeck-symbols/src/lib.rs:17
+blank | crates/snipdeck-symbols/src/lib.rs:18
+catalog | crates/snipdeck-symbols/src/lib.rs:19
+data | crates/snipdeck-symbols/src/lib.rs:20
+fancy | crates/snipdeck-symbols/src/lib.rs:21
+fold | crates/snipdeck-symbols/src/lib.rs:22
+icon | crates/snipdeck-symbols/src/lib.rs:23
+recents | crates/snipdeck-symbols/src/lib.rs:24
+search | crates/snipdeck-symbols/src/lib.rs:25
 
 ### crates/snipdeck-symbols/src/recents.rs
 
@@ -12007,7 +12008,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-symbols/tests/catalog.rs` | 7 |
 | `crates/snipdeck-symbols/tests/fancy.rs` | 16 |
 | `crates/snipdeck-symbols/tests/glyphs.rs` | 2 |
-| `crates/snipdeck-symbols/tests/icon.rs` | 3 |
+| `crates/snipdeck-symbols/tests/icon.rs` | 4 |
 | `crates/snipdeck-symbols/tests/lazy.rs` | 1 |
 | `crates/snipdeck-symbols/tests/recents.rs` | 4 |
 | `crates/snipdeck-symbols/tests/search.rs` | 10 |
@@ -12088,7 +12089,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/support/panel_fixture.rs` | 0 |
 | `crates/snipdeck-ui/tests/support/picker_fixture.rs` | 0 |
 | `crates/snipdeck-ui/tests/symbol_nav.rs` | 5 |
-| `crates/snipdeck-ui/tests/symbols.rs` | 37 |
+| `crates/snipdeck-ui/tests/symbols.rs` | 39 |
 | `crates/snipdeck-ui/tests/token_lint.rs` | 2 |
 | `crates/snipdeck-ui/tests/tooltips.rs` | 5 |
 | `crates/snipdeck-ui/tests/tray_texts.rs` | 1 |
