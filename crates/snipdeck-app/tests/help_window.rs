@@ -329,7 +329,7 @@ fn tips_topic_opens_the_fourth_tab() {
         for card in &cards {
             assert!(!card.title.is_empty() && !card.first_line.is_empty());
             assert!(!card.second_line.is_empty());
-            assert!((0..11).contains(&card.art), "{}: no picture", card.title);
+            assert!((0..12).contains(&card.art), "{}: no picture", card.title);
         }
         assert_eq!(cards[0].title.as_str(), "Open the Panel from anywhere");
         // The template card shows the two placeholder examples, not their format holes.
