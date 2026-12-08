@@ -3601,6 +3601,7 @@ export component MainWindow inherits Window {
                 data: root.detail;
                 selected-count: root.selected-count;
                 viewer-requested => { root.viewer-requested(root.cur); }
+                release-focus => { items-scope.focus(); }
             }
         }
 

@@ -103,7 +103,7 @@ fn clicking_a_swatch_pastes_its_colour_into_the_target() {
 fn a_swatch_past_the_end_does_nothing() {
     let mut w = palette_world();
     let before = w.ctl.services().clipboard.written.len();
-    assert!(w.ctl.use_palette_swatch(9, false).is_empty());
+    assert_eq!(w.ctl.use_palette_swatch(9, false), Vec::new());
     assert_eq!(w.ctl.services().clipboard.written.len(), before);
 }
 
@@ -180,7 +180,7 @@ fn choosing_a_copy_row_copies_and_closes_the_menu() {
     let mut w = palette_world();
     w.ctl.open_palette_menu();
     let effects = w.ctl.choose_item_menu(1);
-    assert!(effects.is_empty());
+    assert_eq!(effects, Vec::new());
     assert_eq!(
         last_written(&w),
         palette_text(&w.ctl.palette_colours(), PaletteCopy::ALL[1])
@@ -322,7 +322,7 @@ fn a_search_hit_from_another_list_has_no_palette_words_or_palette_row() {
 fn the_contrast_grid_opens_in_the_viewer_with_each_colour_on_each_other() {
     let mut w = palette_world();
     w.ctl.open_palette_menu();
-    assert!(w.ctl.choose_item_menu(9).is_empty());
+    assert_eq!(w.ctl.choose_item_menu(9), Vec::new());
     assert!(w.ctl.view().choose_menu.is_none(), "the menu closed");
     let viewer = w.ctl.view().viewer.expect("the viewer is open");
     assert_eq!(viewer.title, "New palette 1");
@@ -357,7 +357,7 @@ fn a_plain_list_has_no_contrast_grid() {
 fn shades_of_a_colour_lists_the_colours_and_opens_the_one_chosen_in_the_colours_tab() {
     let mut w = palette_world();
     w.ctl.open_palette_menu();
-    assert!(w.ctl.choose_item_menu(10).is_empty());
+    assert_eq!(w.ctl.choose_item_menu(10), Vec::new());
     let menu = w.ctl.view().choose_menu.expect("the colour list");
     let tips: Vec<&str> = menu
         .entries

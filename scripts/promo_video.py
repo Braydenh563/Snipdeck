@@ -918,9 +918,10 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
                caption=Caption("TEMPLATES", "Templates ask for the blanks, then fill them in."),
                overlays=(Cursor(((4.7, 0.5, 0.7), (6.0, 0.87, 0.962)), clicks=(6.15,)),)))
     # --- 05 symbols ---
-    add(WS, card("05  SYMBOLS", "Symbols, kaomoji,", "characters and icons."))
+    add(WS, card("05  SYMBOLS AND STYLES", "Symbols, kaomoji,", "characters and fancy text."))
     add(WS, S(one("symbols-emoji-420"), 3.4, (0.0, 0.0, 1.0, 0.8), trans="wipe", caption=Caption("SYMBOLS", "Emoji and symbols, searchable.")))
     add(WS, S(one("symbols-kaomoji-320"), 3.2, (0.0, 0.0, 1.0, 0.75), trans="push", caption=Caption("SYMBOLS", "Kaomoji for every mood.")))
+    add(WS, S(one("symbols-styles-320"), 3.4, (0.0, 0.0, 1.0, 0.75), trans="push", caption=Caption("STYLES", "Bold, script, fraktur: styled text anywhere.")))
     # --- 06 private ---
     add(WS, card("06  PRIVATE", "Passwords stay hidden.", "Locked behind your own password."))
     add(WS, S(one("item-editor-sensitive-locked"), 3.8, (0.0, 0.0, 1.0, 0.78), hold=True, trans="push", caption=Caption("PRIVACY", "Sensitive items are masked and locked.")))
@@ -1210,7 +1211,13 @@ def main() -> int:
         if not args.no_audio:
             print("  audio: " + aud.measure(mp4))
         if name == "wide" and not args.audio_only:
-            windows = [(p.start + p.clip.over * 0.5, p.end - 0.1) for p in placed if p.clip.gif]
+            windows = []
+            for i, p in enumerate(placed):
+                if p.clip.gif:
+                    a, b = p.start + p.clip.over * 0.5, p.end - 0.1
+                    if i + 1 < len(placed) and placed[i + 1].start - a >= 0.8:  # stop where the next clip starts to fade in
+                        b = placed[i + 1].start
+                    windows.append((a, b))
             gif = args.out / "snipdeck-promo.gif"
             make_gif(mp4, gif, windows)
             print(f"gif: {sum(b - a for a, b in windows):.1f} s  {gif.stat().st_size / 1e6:.1f} MB")
