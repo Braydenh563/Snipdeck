@@ -11,6 +11,9 @@
   - Quick box: the template-hint row is not reserved. Reserving it costs a permanent ~27 px blank row (Kind row 426 to 399 px, measured), and the small shift when a hint appears was judged the lesser cost (#159 Review).
   - Picker colour chooser: no change, by design. The Picker is its own window, the chooser caps at 8 rows, and the colour menu has 7 formats, so the window grows exactly (#158 Review).
   - Board name floor at 225 % text on the narrowest window: kept. A seven-letter name measures 155.25 of 157 px, and the L1 test allows 3 px and says why (#157 Review).
+- **Hub run 2026-12-08:** merged #162-#176 and the colour-palette PRs: Panel above Main, hotkey-spam coalescing, Styles fallback font, separate fields and spacing, icons rendered straight to RGBA, Ctrl+Shift+R Recent, opaque popups, backup deletion wording, Help tooltips, View-all scroll, promo posters and video (`docs/promo/`); same rules (8/8 green, filled `## Review`).
+- **Owner's Windows check:** `docs/windows-playtest.md` (28 plain steps, about 15 minutes, no scripts). The owner prefers it to the scripted harness; send fixes per item number they report.
+- **Known limitation:** copying text with images (for example from a web page or Word) saves the text plus its HTML/RTF only; the pictures are dropped.
 - **Unverified until the owner runs it on Windows:** the wizard and checklist below, the X11/Windows window stacking, the 225 % window, Narrator on the Symbols kind row and the new Tags dialog, and the focus ring on a real display.
 - **Not testable:** the "tour after Main" order lives in the binary's start-up path, which has no test.
 - **Working style:** the owner tests on Windows and sends screenshots, wants short plain answers, and watches weekly usage. Record each new request verbatim in the `.claude/now.md` Inbox, then plan or fix it. Commits end with the session's Co-Authored-By and Claude-Session lines; never a model name in commits or code.
