@@ -930,7 +930,7 @@ export component ItemEditor inherits Window {
     // "3/12" while a match is selected (a large text only says how many: the position would read every part).
     property <int> found-at: (root.found == 0 || root.content-large) ? 0 : root.match-position(root.content, root.find-text, root.find-flags, root.part-index, min(content-field.anchor, content-field.caret), root.parts-rev);
     property <string> find-count: root.find-text == "" ? "" : root.find-invalid ? @tr("Invalid pattern") : root.found == 0 ? @tr("No matches") : root.found-at > 0 ? @tr("{}/{}", root.found-at, root.found) : @tr("{n} match" | "{n} matches" % root.found);
-    property <[string]> transform-options: [@tr("UPPER CASE"), @tr("lower case"), @tr("Title Case"), @tr("Trim spaces and blank lines"), @tr("Remove repeated lines"), @tr("Sort lines A to Z")];
+    property <[string]> transform-options: [@tr("UPPERCASE"), @tr("lowercase"), @tr("Title Case"), @tr("Trim spaces and blank lines"), @tr("Remove repeated lines"), @tr("Sort lines A to Z")];
     // The suggestions of the open `{word` (indexes into `placeholders`), the highlighted one, and whether the next Tab
     // leaves the field (after Esc, so the keyboard is never trapped).
     property <[int]> ac-rows: [];
@@ -1636,47 +1636,6 @@ export component ItemEditor inherits Window {
                             }
                         }
 
-                        // Placeholder autocomplete: under the caret, over what follows. Own rows, so it needs no
-                        // window of its own.
-                        if root.ac-open: Rectangle {
-                            width: min(320px, content-slot.width);
-                            height: root.ac-rows.length * Space.s8 + 2 * Space.s1 + 2px;
-                            x: max(0px, min(content-field.absolute-position.x - content-slot.absolute-position.x + content-field.caret-x, content-slot.width - self.width));
-                            // Under the caret line, or over it when the scroll area has no room below.
-                            property <length> below: flick.absolute-position.y + flick.height - (content-field.absolute-position.y + content-field.caret-bottom);
-                            property <length> above: content-field.absolute-position.y + content-field.caret-top - flick.absolute-position.y;
-                            property <bool> flip: root.popup-flips(self.below, self.above, self.height + Space.s0-5);
-                            y: content-field.absolute-position.y - content-slot.absolute-position.y + (self.flip ? content-field.caret-top - self.height - Space.s0-5 : content-field.caret-bottom + Space.s0-5);
-                            background: Theme.bg-overlay;
-                            border-radius: Radius.lg;
-                            border-width: 1px;
-                            border-color: Theme.border-subtle;
-                            accessible-role: list;
-                            accessible-label: @tr("Placeholders");
-                            Text {
-                                width: 0px;
-                                height: 0px;
-                                text: root.placeholders[root.ac-rows[root.ac-current]].token + ", " + root.placeholders[root.ac-rows[root.ac-current]].help;
-                                accessible-role: text;
-                                accessible-label: self.text;
-                                accessible-live-region: polite;
-                            }
-                            VerticalLayout {
-                                padding: Space.s1;
-                                alignment: start;
-                                for r[i] in root.ac-rows: MenuRow {
-                                    text: root.placeholders[r].token;
-                                    shortcut: "";
-                                    icon: Icons.brackets-curly;
-                                    current: root.ac-current == i;
-                                    ring: true;
-                                    index: i;
-                                    count: root.ac-rows.length;
-                                    pointer-entered => { root.ac-current = i; }
-                                    activated => { root.ac-accept(i); }
-                                }
-                            }
-                        }
                     }
 
                     // Placeholder help for templates.
@@ -2044,6 +2003,52 @@ export component ItemEditor inherits Window {
                     }
                         }
                     }
+                    }
+                }
+                // Placeholder autocomplete: under the caret, over what follows. Own rows, so it needs no
+                // window of its own. A sibling of the form, after it, not a child of the content slot: a later sibling
+                // of the slot (the placeholder help) would otherwise paint over its lower rows (owner: "semi
+                // transparent ... hard to read when there's text behind"), and raising the slot with `z` would move
+                // the field to the end of the Tab order. Placed in the form's own coordinates (both scroll together).
+                if root.ac-open: Rectangle {
+                    width: min(320px, content-slot.width);
+                    // A `MenuRow` is `max(32px, line + 8px)`: the surface grows with the text size, or the lower rows
+                    // would be drawn past it, over the help text.
+                    height: root.ac-rows.length * max(Space.s8, Type.line-base + Space.s2) + 2 * Space.s1 + 2px;
+                    x: content-slot.absolute-position.x - form.absolute-position.x + max(0px, min(content-field.absolute-position.x - content-slot.absolute-position.x + content-field.caret-x, content-slot.width - self.width));
+                    // Under the caret line, or over it when the scroll area has no room below.
+                    property <length> below: flick.absolute-position.y + flick.height - (content-field.absolute-position.y + content-field.caret-bottom);
+                    property <length> above: content-field.absolute-position.y + content-field.caret-top - flick.absolute-position.y;
+                    property <bool> flip: root.popup-flips(self.below, self.above, self.height + Space.s0-5);
+                    y: content-field.absolute-position.y - form.absolute-position.y + (self.flip ? content-field.caret-top - self.height - Space.s0-5 : content-field.caret-bottom + Space.s0-5);
+                    background: Theme.bg-overlay;
+                    border-radius: Radius.lg;
+                    border-width: 1px;
+                    border-color: Theme.border-subtle;
+                    accessible-role: list;
+                    accessible-label: @tr("Placeholders");
+                    Text {
+                        width: 0px;
+                        height: 0px;
+                        text: root.placeholders[root.ac-rows[root.ac-current]].token + ", " + root.placeholders[root.ac-rows[root.ac-current]].help;
+                        accessible-role: text;
+                        accessible-label: self.text;
+                        accessible-live-region: polite;
+                    }
+                    VerticalLayout {
+                        padding: Space.s1;
+                        alignment: start;
+                        for r[i] in root.ac-rows: MenuRow {
+                            text: root.placeholders[r].token;
+                            shortcut: "";
+                            icon: Icons.brackets-curly;
+                            current: root.ac-current == i;
+                            ring: true;
+                            index: i;
+                            count: root.ac-rows.length;
+                            pointer-entered => { root.ac-current = i; }
+                            activated => { root.ac-accept(i); }
+                        }
                     }
                 }
             }
@@ -2738,9 +2743,15 @@ export component TagManager inherits Window {
     // The "New tag" field and the reason the host refused its text.
     in-out property <string> new-text;
     in property <string> new-error;
+    // What the New tag form gives the tag with its name: a colour (-1 none, else the index into the eight item colours)
+    // and the row it is nested under (-1: the top level). `options-open` is the dialog that sets them.
+    in-out property <int> new-colour: -1;
+    in-out property <int> new-parent: -1;
+    in-out property <bool> options-open: false;
 
     callback rename-requested(index: int, name: string);
-    callback create-requested(name: string);
+    // Add a tag with its colour (accent -1: none) and the row it goes under (-1: the top level).
+    callback create-requested(name: string, accent: int, under: int);
     callback delete-confirmed(index: int);
     // The person asked to nest tag `index`: the host fills `nest-labels` and `nest-targets`, then sets `nest-index`.
     callback nest-requested(index: int);
@@ -2758,10 +2769,28 @@ export component TagManager inherits Window {
         root.editing = -1;
         root.merge-into = "";
     }
-    public function finish-create() { root.new-text = ""; }
+    public function finish-create() {
+        root.new-text = "";
+        root.new-colour = -1;
+        root.new-parent = -1;
+        root.options-open = false;
+    }
+    // The chosen parent is a row of `paths`; if the list changes under it (an undo, a delete, a re-sort) the row may
+    // name another tag, so the choice goes back to the top level instead of nesting under the wrong one.
+    property <string> new-parent-path;
+    changed paths => {
+        if (root.new-parent >= 0 && (root.new-parent >= root.paths.length || root.paths[root.new-parent] != root.new-parent-path)) {
+            root.new-parent = -1;
+        }
+    }
     // The sidebar's "New tag" (+): the typing goes to the New tag field.
     public function focus-new() { new-field.focus(); }
     out property <bool> new-focused: new-field.has-focus;
+    // "Teal, under billing": what the form will give the new tag.
+    out property <string> new-summary: root.new-colour >= 0 && root.new-parent >= 0 && root.new-parent < root.paths.length
+        ? @tr("{}, under {}", root.colour-names[root.new-colour], root.paths[root.new-parent])
+        : root.new-colour >= 0 ? root.colour-names[root.new-colour]
+        : root.new-parent >= 0 && root.new-parent < root.paths.length ? @tr("Under {}", root.paths[root.new-parent]) : "";
 
     property <length> row-h: max(Space.hit * SystemLook.text-scale + Space.s2, Type.line-base + Space.s3);
     property <[ListHue]> hues: [ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.violet, ListHue.slate];
@@ -2772,7 +2801,7 @@ export component TagManager inherits Window {
     }
     function apply-create() {
         if (root.new-text != "") {
-            root.create-requested(root.new-text);
+            root.create-requested(root.new-text, root.new-colour, root.new-parent < root.tags.length ? root.new-parent : -1);
         }
     }
     function apply-rename() {
@@ -2802,11 +2831,11 @@ export component TagManager inherits Window {
                 root.help-requested();
                 return accept;
             }
-            if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && root.delete-index < 0 && root.editing < 0 && root.colour-index < 0 && root.nest-index < 0 && root.merge-into == "") {
+            if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && root.delete-index < 0 && root.editing < 0 && root.colour-index < 0 && root.nest-index < 0 && !root.options-open && root.merge-into == "") {
                 root.close-requested();
                 return accept;
             }
-            if (event.text == Key.Escape && root.delete-index < 0 && root.colour-index < 0 && root.nest-index < 0 && root.merge-into == "") {
+            if (event.text == Key.Escape && root.delete-index < 0 && root.colour-index < 0 && root.nest-index < 0 && !root.options-open && root.merge-into == "") {
                 if (root.editing >= 0) {
                     root.editing = -1;
                     // The field is gone: keep the keys (a second Esc closes the page).
@@ -2832,23 +2861,42 @@ export component TagManager inherits Window {
                 accessible-role: none;
             }
 
-            new-row := HorizontalLayout {
-                spacing: Space.s2;
-                new-field := TextField {
-                    horizontal-stretch: 1;
-                    label: @tr("New tag");
-                    placeholder: @tr("New tag");
-                    error: root.new-error;
-                    text <=> root.new-text;
-                    accepted(t) => { root.apply-create(); }
-                }
-                VerticalLayout {
-                    alignment: start;
-                    Button {
-                        text: @tr("Add tag");
-                        enabled: root.new-text != "";
-                        clicked => { root.apply-create(); }
+            new-row := VerticalLayout {
+                spacing: Space.s1;
+                HorizontalLayout {
+                    spacing: Space.s2;
+                    new-field := TextField {
+                        horizontal-stretch: 1;
+                        label: @tr("New tag");
+                        placeholder: @tr("New tag");
+                        error: root.new-error;
+                        text <=> root.new-text;
+                        accepted(t) => { root.apply-create(); }
                     }
+                    VerticalLayout {
+                        alignment: start;
+                        Button {
+                            text: @tr("Colour and place…");
+                            clicked => { root.options-open = true; }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: start;
+                        Button {
+                            text: @tr("Add tag");
+                            enabled: root.new-text != "";
+                            clicked => { root.apply-create(); }
+                        }
+                    }
+                }
+                // What the dialog chose, so the form says what Add will make.
+                if root.new-summary != "": Text {
+                    text: root.new-summary;
+                    color: Theme.text-secondary;
+                    font-family: Fonts.sans;
+                    font-size: Type.sm;
+                    wrap: word-wrap;
+                    accessible-role: AccessibleRole.text;
                 }
             }
 
@@ -3052,6 +3100,46 @@ export component TagManager inherits Window {
         }
     }
 
+    // The colour and the place of the tag the New tag field is about to make.
+    Dialog {
+        open: root.options-open;
+        title: @tr("Colour and place of the new tag");
+        body: @tr("Pick a colour and the tag it goes under. Esc closes.");
+        fill: true;
+        dismissed => { root.options-open = false; }
+        closed => { new-field.focus(); }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Space.s2;
+            ColourPicker {
+                hues: root.hues;
+                label: @tr("Colour of the new tag");
+                none-label: @tr("No colour");
+                names: root.colour-names;
+                accent: root.new-colour;
+                chosen(a) => { root.new-colour = a; }
+            }
+            ListView {
+                horizontal-stretch: 1;
+                height: min(root.paths.length + 1, 4) * root.row-h;
+                accessible-role: list;
+                accessible-label: @tr("Nest under");
+                for k in root.paths.length + 1: Rectangle {
+                    height: root.row-h;
+                    Button {
+                        width: parent.width;
+                        text: k == 0 ? @tr("Top level (not nested)") : root.paths[k - 1];
+                        clicked => {
+                            root.new-parent = k - 1;
+                            root.new-parent-path = k == 0 ? "" : root.paths[k - 1];
+                            root.options-open = false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // A rename that met an existing name: merge instead.
     Dialog {
         open: root.merge-into != "" && root.editing >= 0;
@@ -3094,5 +3182,5 @@ export component TagManager inherits Window {
     }
 
     // The window's tooltip layer: last, so no sibling paints over a tooltip and no container clips it.
-    TipLayer { suppressed: root.delete-index >= 0 || root.colour-index >= 0 || root.nest-index >= 0 || root.merge-into != ""; }
+    TipLayer { suppressed: root.delete-index >= 0 || root.colour-index >= 0 || root.nest-index >= 0 || root.options-open || root.merge-into != ""; }
 }

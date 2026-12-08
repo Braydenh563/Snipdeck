@@ -900,20 +900,47 @@ fn a_new_tag_is_added_from_the_manager_and_a_taken_name_says_so() {
         r.ui.invoke_manage_tags_requested();
         let manager = r.binding.tag_manager().unwrap();
         manager.set_new_text("Fresh".into());
-        manager.invoke_create_requested("Fresh".into());
+        manager.invoke_create_requested("Fresh".into(), -1, -1);
         assert_eq!(manager.get_new_error(), "");
         assert_eq!(manager.get_new_text(), "", "the field is cleared");
         assert_eq!(tag_labels(&r).len(), before.len() + 1);
         assert_eq!(manager.get_tags().row_count(), before.len() + 1);
 
         manager.set_new_text("fresh".into());
-        manager.invoke_create_requested("fresh".into());
+        manager.invoke_create_requested("fresh".into(), -1, -1);
         assert_eq!(
             manager.get_new_error(),
             "A tag with that name already exists."
         );
         assert_eq!(manager.get_new_text(), "fresh", "kept for correcting");
         assert_eq!(tag_labels(&r).len(), before.len() + 1);
+
+        // With a colour and a place: made under the tag in row 0, coloured, and the form is reset.
+        manager.set_new_text("Nested".into());
+        manager.set_new_colour(1);
+        manager.set_new_parent(0);
+        manager.invoke_create_requested("Nested".into(), 1, 0);
+        assert_eq!(manager.get_new_text(), "");
+        assert_eq!(
+            (manager.get_new_colour(), manager.get_new_parent()),
+            (-1, -1)
+        );
+        let at = tag_labels(&r)
+            .iter()
+            .position(|t| t == "Nested")
+            .expect("the new tag is listed");
+        assert_eq!(manager.get_colours().row_data(at), Some(1), "Teal");
+        assert_eq!(
+            manager.get_depths().row_data(at),
+            Some(1),
+            "nested one level"
+        );
+        let parent = manager.get_paths().row_data(0).expect("row 0 path");
+        assert_eq!(
+            manager.get_paths().row_data(at).expect("path").as_str(),
+            format!("{parent}/Nested"),
+            "under the tag in row 0"
+        );
     });
 }
 
@@ -1554,6 +1581,25 @@ fn the_palette_does_not_open_over_a_menu() {
 }
 
 #[test]
+fn ctrl_shift_r_opens_the_recent_section_from_the_list_or_the_search_box() {
+    on_ui_thread(|| {
+        let r = rig();
+        assert_eq!(r.ui.get_section(), MainSection::All);
+        r.ui.invoke_focus_items();
+        chord(r.window(), &[Key::Control, Key::Shift], "R");
+        assert_eq!(r.ui.get_section(), MainSection::Recent, "from the list");
+        r.ui.invoke_focus_search();
+        r.ui.set_section(MainSection::All);
+        chord(r.window(), &[Key::Control, Key::Shift], "R");
+        assert_eq!(
+            r.ui.get_section(),
+            MainSection::Recent,
+            "from the search box"
+        );
+    });
+}
+
+#[test]
 fn the_recent_section_lists_what_was_copied_and_its_buttons_reach_the_controller() {
     on_ui_thread(|| {
         let r = rig();
@@ -1889,5 +1935,74 @@ fn save_from_clipboard_toasts_with_show_and_show_selects_the_item() {
         click(r.window(), &r.button("Show"));
         let at = r.row("saved from the clipboard");
         assert_eq!(r.ui.get_cursor(), at, "Show revealed and selected the item");
+    });
+}
+
+/// A list scrolled down the Recent section keeps its place when a new copy arrives (the Panel's Recent tab has a guard
+/// for this; the Main window's list must not jump to its top, which would pull the row being read out of view).
+#[test]
+fn the_recent_section_keeps_its_scroll_position_when_a_copy_arrives() {
+    on_ui_thread(|| {
+        let r = rig();
+        let copy = |r: &Rig, n: usize| {
+            r.ctl
+                .borrow_mut()
+                .on_clipboard_change(&snipdeck_app::recent::ClipboardObservation {
+                    text: Some(format!("copy number {n:02}")),
+                    source_app: Some("notepad.exe".to_owned()),
+                    ..Default::default()
+                });
+        };
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_key_provider(Box::new(
+                snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+            ));
+            ctl.update_settings(|s| s.recent_history = true);
+        }
+        for n in 0..30 {
+            copy(&r, n);
+        }
+        r.binding.redraw();
+        r.ui.invoke_section_selected(MainSection::Recent, 0);
+        slint::platform::update_timers_and_animations();
+        let rows = r.ui.get_recent_rows().row_count();
+        assert!(rows >= 20, "enough rows to scroll ({rows})");
+        // The wheel takes the list well away from its top (the newest copy, "number 29", is the first row).
+        for _ in 0..3 {
+            r.window()
+                .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+                    position: slint::LogicalPosition::new(600.0, 360.0),
+                    delta_x: 0.0,
+                    delta_y: -500.0,
+                });
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(300));
+            slint::platform::update_timers_and_animations();
+        }
+        let shown = |r: &Rig, n: usize| {
+            ElementHandle::find_by_accessible_label(&r.ui, &format!("copy number {n:02}"))
+                .next()
+                .is_some()
+        };
+        assert!(!shown(&r, 29), "scrolled away from the newest copy");
+        let watched: Vec<usize> = (0..30).filter(|n| shown(&r, *n)).collect();
+        assert!(!watched.is_empty(), "some rows are in view");
+
+        copy(&r, 30);
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        assert_eq!(
+            r.ui.get_recent_rows().row_count(),
+            rows + 1,
+            "the copy arrived"
+        );
+        assert!(
+            !shown(&r, 30) && !shown(&r, 29),
+            "the list stayed down (rows in view were {watched:?}); the new copy is not shown"
+        );
+        assert!(
+            watched.iter().any(|n| shown(&r, *n)),
+            "and the rows that were in view still are (were {watched:?})"
+        );
     });
 }

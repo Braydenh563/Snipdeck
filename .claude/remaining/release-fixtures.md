@@ -1,0 +1,9 @@
+# release-fixtures (branch claude/release-fixtures, PR targets claude/compassionate-pascal-pod8ux, NOT main)
+Task from hub session_01NKjURvsEA3dFnaaLRKtoag: one consistent sample library across every shot; fixtures/goldens only.
+Story (doc comment atop crates/snipdeck-ui/tests/support/main_fixture.rs): board Work = Everyday 6 (teal), Auto-replies 1 (amber), Screenshots 1 (violet) = 8 items, All items 8, Recent 2; pinned = Invoice reminder, Retry helper, Design spec (Main flags + Panel strip); Personal·Addresses has Home address; Invoice reminder form = Name, Number, Due date, Notes, Sign-off (`fill_fixture::invoice_fields`, used by `populate`; `fields()` kept for logic tests); Symbols tests set board name "Work" (no tabs: they overflow the 320 px strip); CROP_TOP removed from scripts/promo_video.py and docs/promo/script.md.
+## Done
+- Fixtures (main, panel, picker, editor, fill, symbols), list renames in logic tests, tag counts (billing 2, meeting 1, sql 1), editor-tools golden now a Retry helper code item with sql tag, template editor content, logic-test fixes (blind2_a11y, polish_1, panel_logic chips, picker_logic breadcrumb, main_window_logic tag-delete text, fill_logic preview, panel.rs hc tab run 45..=80, picker.rs X column). Gallery lines in editors_logic (2740/2783) deliberately keep "Addresses"/"Email replies".
+- Build warm in /tmp/target-shots (needs 12G swap: fallocate -l 12G /tmp/swapf; chmod 600; mkswap; swapon).
+## Status
+- Done: goldens re-blessed, full snipdeck-ui suite passes, shots regenerated, review done, PR #144 open (base claude/compassionate-pascal-pod8ux). Left: CI green, then message hub (session_01NKjURvsEA3dFnaaLRKtoag) the PR number.
+- Kept on purpose (see PR "## Review"): tag_manager 9/4/3 stress data, Everyday row order, fill-errors old fields.

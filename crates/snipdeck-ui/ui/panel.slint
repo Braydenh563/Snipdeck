@@ -553,6 +553,11 @@ export component PanelWindow inherits Window {
     callback pinned-used(int);
     callback pinned-copied(int);
     callback pinned-context-menu-requested(int, length, length);
+    // A swatch of a palette's strip was clicked: item `index` of the palette (as its colours are listed) is used, or copied
+    // when Shift was held.
+    callback palette-used(int, bool);
+    // A right click on the palette strip: the host opens the palette menu at `item-menu-x`, `item-menu-y`.
+    callback palette-menu-requested();
     callback board-menu-requested();
     callback board-menu-activated(int);
     callback board-menu-dismissed();
@@ -640,6 +645,10 @@ export component PanelWindow inherits Window {
     // that is collapsed away is "not visible" to Slint and would lose the keys, so the focus waits in `rest` and the
     // first character opens the search and moves into it).
     function focus-typing() {
+        // A viewer that is open (the contrast grid chosen from the palette menu) keeps the keys it took.
+        if (root.viewer.open) {
+            return;
+        }
         // The keys go back to the Panel: no header rename holds them any more.
         root.header-renaming-row = -1;
         if (root.search-shown) {
@@ -871,6 +880,12 @@ export component PanelWindow inherits Window {
             root.tip-id = passive ? TipHost.show-passive(text, left, top, box-width, box-height) : TipHost.show(text, left, top, box-width, box-height);
         } else if (text == root.tip || (left == root.tip-left && top == root.tip-top && box-width > 0px)) {
             TipHost.hide(root.tip-id);
+        }
+    }
+    // The palette strip goes while a search runs: a tooltip resting on one of its squares goes with it.
+    changed searching => {
+        if (root.searching) {
+            root.tip-set(root.tip, 0px, 0px, 0px, 0px, false);
         }
     }
     // A tooltip does not ride along with a dragged Panel, and is not back when the drag ends.
@@ -1241,21 +1256,26 @@ export component PanelWindow inherits Window {
         root.tab-selected(index);
     }
 
-    // Ctrl+Tab: the lists in turn, then the Symbols tab (when it is offered), then round again.
+    // Ctrl+Tab and the tab row's arrows: the tabs in the order they are drawn (Recent, Symbols, Colours, then the lists),
+    // and round again.
     function cycle-tab(dir: int) {
-        let lists = root.tabs.length;
-        let stops = lists + (root.symbols-available ? 1 : 0) + (root.colours-available ? 1 : 0);
+        let lead = (root.recent-available ? 1 : 0) + (root.symbols-available ? 1 : 0) + (root.colours-available ? 1 : 0);
+        let stops = root.tabs.length + lead;
         if (stops <= 1) {
             return;
         }
-        let here = root.colours-open ? stops - 1 : root.symbols-open ? lists : root.current-tab;
+        let sym-at = root.recent-available ? 1 : 0;
+        let col-at = sym-at + (root.symbols-available ? 1 : 0);
+        let here = root.recent-open ? 0 : root.symbols-open ? sym-at : root.colours-open ? col-at : lead + root.current-tab;
         let next = mod(here + dir + stops, stops);
-        if (next == stops - 1 && root.colours-available) {
-            root.open-colours();
-        } else if (next == lists) {
+        if (next >= lead) {
+            root.pick-tab(next - lead);
+        } else if (root.recent-available && next == 0) {
+            root.open-recent();
+        } else if (root.symbols-available && next == sym-at) {
             root.open-symbols();
         } else {
-            root.pick-tab(next);
+            root.open-colours();
         }
     }
 
@@ -2209,7 +2229,7 @@ export component PanelWindow inherits Window {
                         clearable: root.search-always;
                         placeholder: @tr("Search items");
                         label: @tr("Search items");
-                        description: @tr("Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter.");
+                        description: @tr("Words match anywhere in a title or body. “Quotes” match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter.");
                         clear-label: @tr("Clear search");
                         release-on-blur: true;
                         edited(text) => {
@@ -2317,6 +2337,7 @@ export component PanelWindow inherits Window {
                     if root.recent-available: clock-tab := ClockTab {
                         label: @tr("Recent");
                         selected: root.recent-open;
+                        focus-visible: tab-bar.has-focus && root.recent-open;
                         clicked => {
                             if (root.recent-open) {
                                 root.close-recent();
@@ -2329,6 +2350,7 @@ export component PanelWindow inherits Window {
                         label: @tr("Symbols");
                         glyph: Icons.smiley;
                         selected: root.symbols-open;
+                        focus-visible: tab-bar.has-focus && root.symbols-open;
                         clicked => {
                             if (root.symbols-open) {
                                 root.close-symbols();
@@ -2341,6 +2363,7 @@ export component PanelWindow inherits Window {
                         label: @tr("Colours");
                         glyph: Icons.palette;
                         selected: root.colours-open;
+                        focus-visible: tab-bar.has-focus && root.colours-open;
                         clicked => {
                             if (root.colours-open) {
                                 root.close-colours();
@@ -2414,6 +2437,14 @@ export component PanelWindow inherits Window {
                 if root.palette.length > 0 && !root.searching && !root.list-hidden: PaletteStrip {
                     swatches: root.palette;
                     more-label: self.shown < root.palette.length ? @tr("+{} more", root.palette.length - self.shown) : "";
+                    use(i, copy) => { root.palette-used(i, copy); }
+                    // Under the strip's left end, as the pinned strip's menu.
+                    menu-requested => {
+                        root.item-menu-x = self.absolute-position.x + Space.s2;
+                        root.item-menu-y = self.absolute-position.y + self.height;
+                        root.palette-menu-requested();
+                    }
+                    tip(text, left, top, w, h, on) => { root.tip-set(text, left, top, w, h, on); }
                 }
 
                 // ---- The deck ---------------------------------------------------------------------------
@@ -3664,7 +3695,7 @@ export component PanelWindow inherits Window {
         Dialog {
             open: root.recent-question-open;
             title: @tr("Keep what you copy in Recent?");
-            body: @tr("Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept.", root.recent-max-entries, root.recent-days);
+            body: @tr("Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept." | "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept." % root.recent-days, root.recent-max-entries, root.recent-days);
             dismissed => { root.recent-question-answered(false); }
             Button {
                 text: @tr("No");

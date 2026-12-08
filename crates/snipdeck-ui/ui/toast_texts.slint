@@ -8,7 +8,7 @@ export global ToastTexts {
         return app == "" ? @tr("That app") : app;
     }
 
-    // `item` names what went in (blind test 2 M14); empty for a symbol or a colour.
+    // `item` names what went in (blind test 2 M14; a symbol quotes its glyph); empty for a colour.
     pure public function pasted(item: string, app: string) -> string {
         if (item == "") {
             return app == "" ? @tr("Pasted") : @tr("Pasted into {}", app);
@@ -70,7 +70,7 @@ export global ToastTexts {
         return @tr("Windows Hello was not turned on");
     }
     pure public function hello-enrol-failed() -> string {
-        return @tr("Windows Hello didn't work, so it was not turned on");
+        return @tr("Windows Hello didn’t work, so it was not turned on");
     }
     pure public function locked-editor-closed() -> string {
         return @tr("Your library locked after a while. The sensitive item you were editing was closed without saving.");
@@ -236,7 +236,7 @@ export global ToastTexts {
         return @tr("Snipdeck is running. Use the tray icon to open it.");
     }
     pure public function window-not-shown() -> string {
-        return @tr("Couldn't open that window");
+        return @tr("Couldn’t open that window");
     }
     pure public function settings-not-saved() -> string {
         return @tr("Couldn’t save your settings. Snipdeck will try again.");
@@ -370,7 +370,7 @@ export global ToastTexts {
         return @tr("Backed up");
     }
     pure public function backup-made-skipping(count: int, first: string) -> string {
-        return @tr("Backed up, but {} item could not be included: \"{}\". Its attachment could not be read." | "Backed up, but {} items could not be included, such as \"{}\". Their attachments could not be read." % count, count, first);
+        return @tr("Backed up, but {} item could not be included: “{}”. Its attachment could not be read." | "Backed up, but {} items could not be included, such as “{}”. Their attachments could not be read." % count, count, first);
     }
     pure public function backup-shrunk(was: int, now: int) -> string {
         return @tr("This backup holds {} item; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake." | "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake." % now, now, was);
@@ -412,8 +412,10 @@ export global ToastTexts {
     pure public function trash-purge-failed() -> string {
         return @tr("Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to.");
     }
-    pure public function backup-restored(items: int) -> string {
-        return items == 0 ? @tr("Nothing to restore: your library already has everything in that backup") : @tr("Restored {} item from the backup" | "Restored {} items from the backup" % items, items);
+    pure public function backup-restored(items: int, in-trash: int) -> string {
+        return items == 0 ? @tr("Nothing to restore: your library already has everything in that backup")
+            : in-trash == 0 ? @tr("Restored {} item from the backup" | "Restored {} items from the backup" % items, items)
+            : @tr("{}; {}", @tr("Restored {} item from the backup" | "Restored {} items from the backup" % items, items), @tr("{} of them is also in the Trash" | "{} of them are also in the Trash" % in-trash, in-trash));
     }
     pure public function database-rebuilt(restored: int, recovered: int, kept: string, unreadable: bool, missing-sensitive: int) -> string {
         return (unreadable ? @tr("Library rebuilt: {} item restored. Newer items could not be read." | "Library rebuilt: {} items restored. Newer items could not be read." % restored, restored) : @tr("Library rebuilt: {} item restored, {} recovered." | "Library rebuilt: {} items restored, {} recovered." % restored, restored, recovered))
@@ -478,7 +480,7 @@ export global ToastTexts {
         return @tr("Saved {}", file);
     }
     pure public function exported-skipping(file: string, count: int, first: string) -> string {
-        return @tr("Saved {}, but {} item could not be included: \"{}\". Its attachment could not be read." | "Saved {}, but {} items could not be included, such as \"{}\". Their attachments could not be read." % count, file, count, first);
+        return @tr("Saved {}, but {} item could not be included: “{}”. Its attachment could not be read." | "Saved {}, but {} items could not be included, such as “{}”. Their attachments could not be read." % count, file, count, first);
     }
     pure public function exported-some(file: string, written: int, total: int) -> string {
         return @tr("Saved {}: {} of {} items. Sensitive items and items with no text are left out.", file, written, total);
@@ -518,13 +520,13 @@ export global ToastTexts {
         return @tr("Couldn’t erase everything. Quit Snipdeck and try again.");
     }
     pure public function folder-not-opened() -> string {
-        return @tr("Couldn't open the folder");
+        return @tr("Couldn’t open the folder");
     }
     pure public function link-not-opened() -> string {
-        return @tr("Couldn't open the link");
+        return @tr("Couldn’t open the link");
     }
     pure public function autostart-failed() -> string {
-        return @tr("Couldn't change the Windows start-up entry");
+        return @tr("Couldn’t change the Windows startup entry");
     }
     pure public function autostart-switched-off() -> string {
         return @tr("Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there.");
@@ -539,10 +541,10 @@ export global ToastTexts {
         return @tr("Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead.", service);
     }
     pure public function autostart-policy() -> string {
-        return @tr("Your organisation's policy keeps Snipdeck from starting with Windows");
+        return @tr("Your organisation’s policy keeps Snipdeck from starting with Windows");
     }
     pure public function cannot-open-log() -> string {
-        return @tr("Couldn't open the log folder");
+        return @tr("Couldn’t open the log folder");
     }
     pure public function trigger-overlaps(other: string) -> string {
         // An untitled item (or one gone meanwhile) has no name to show: the general wording.
@@ -585,13 +587,13 @@ export global ToastTexts {
         return @tr("Couldn’t make that change. Try again, or restart Snipdeck if it keeps happening.");
     }
     pure public function not-opened() -> string {
-        return @tr("Couldn't open this item");
+        return @tr("Couldn’t open this item");
     }
     pure public function draft-not-saved() -> string {
-        return @tr("Couldn't save a draft of what you typed");
+        return @tr("Couldn’t save a draft of what you typed");
     }
     pure public function screenshot-failed() -> string {
-        return @tr("Couldn't start the screenshot tool");
+        return @tr("Couldn’t start the screenshot tool");
     }
     // The theme was switched (0 System, 1 Light, 2 Dark): the same words as the View menu and the palette.
     pure public function theme-set(theme: int) -> string {
@@ -641,7 +643,7 @@ export global ToastTexts {
     // Symbols tab: Add to list on an icon, and Save as... done.
     // Colours tab: the screen eyedropper failed, or picked on an HDR monitor.
     pure public function eyedrop-failed() -> string {
-        return @tr("Couldn't pick a colour from the screen");
+        return @tr("Couldn’t pick a colour from the screen");
     }
     pure public function eyedrop-hdr(hex: string) -> string {
         return @tr("HDR is on for this screen: {} is approximate", hex);
@@ -672,7 +674,7 @@ export global ToastTexts {
         return @tr("Another app has {}: use the mouse for those", keys);
     }
     pure public function icon-not-addable() -> string {
-        return @tr("Icons can't be added to a list yet");
+        return @tr("Icons can’t be added to a list yet");
     }
     pure public function icon-saved(name: string) -> string {
         return @tr("Saved {}", name);

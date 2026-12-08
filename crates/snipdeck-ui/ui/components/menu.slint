@@ -174,6 +174,13 @@ export component Menu inherits Rectangle {
         }
     }
 
+    // One second level swapped for another (the palette menu's shades list): the cursor starts on its first row.
+    changed label => {
+        if (root.nested && root.parent-row >= 0) {
+            root.current = root.find(-1, 1);
+        }
+    }
+
     // The keyboard opens on the first row: Down and Enter then act on something visible.
     public function focus-menu() {
         scope.focus();
@@ -445,6 +452,9 @@ export component Menu inherits Rectangle {
                     root.by-key = true;
                     root.current = root.open-head(root.current);
                     root.activate(root.current);
+                } else if (root.nested) {
+                    // A second-level menu: Left returns to the row that opened it (blind test 4, M1).
+                    root.back();
                 }
                 return accept;
             }
@@ -474,14 +484,6 @@ export component Menu inherits Rectangle {
             }
             if (event.text == Key.Escape) {
                 if (root.nested) { root.back(); } else { root.dismissed(); }
-                return accept;
-            }
-            if (event.text == Key.LeftArrow && root.nested) {
-                root.back();
-                return accept;
-            }
-            if (event.text == Key.RightArrow && root.current >= 0 && root.current < root.entries.length && root.entries[root.current].expandable) {
-                root.activate(root.current);
                 return accept;
             }
             if (ListNav.typed-char(event.text) && !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta) {

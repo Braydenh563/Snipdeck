@@ -139,7 +139,9 @@ where
         let Some(text) = Self::symbol_text(id, tone) else {
             return UseResult::Failed;
         };
-        let result = self.use_text(text, mode);
+        // The toast quotes the glyph: it names the symbol and needs no translation.
+        let name = toast::item_name(&text, "");
+        let result = self.use_text(text, mode, &name);
         if matches!(result, UseResult::Done(_)) {
             self.remember_symbol(id);
         }
@@ -149,12 +151,13 @@ where
     /// A click or Enter on a row of the Styles tab: pastes or copies the styled `text` (nothing is
     /// remembered: it is typed text, not a catalog symbol).
     pub fn use_styled_text(&mut self, text: String, mode: UseMode) -> UseResult {
-        self.use_text(text, mode)
+        self.use_text(text, mode, "")
     }
 
     /// Pastes `text` into the Target, or copies it (`mode` Copy, or no Target), and raises the
-    /// usual toast. Shared by the Symbols and Colours tabs; remembering the use is the caller's.
-    pub(super) fn use_text(&mut self, text: String, mode: UseMode) -> UseResult {
+    /// usual toast, which quotes `name` after a paste (empty: no name). Shared by the Symbols and
+    /// Colours tabs; remembering the use is the caller's.
+    pub(super) fn use_text(&mut self, text: String, mode: UseMode, name: &str) -> UseResult {
         let Some(payload) = Payload::new(vec![Data::Text(text)]) else {
             return UseResult::Failed;
         };
@@ -169,7 +172,11 @@ where
         match pipeline::use_item(&mut env, &payload, mode, &route) {
             Ok(outcome) => {
                 self.note_activity();
-                self.show_toast(toast::after_use(outcome, &route, pasted_into.as_deref()));
+                let mut shown = toast::after_use(outcome, &route, pasted_into.as_deref());
+                if let toast::ToastMessage::Pasted { item, .. } = &mut shown.message {
+                    name.clone_into(item);
+                }
+                self.show_toast(shown);
                 UseResult::Done(outcome)
             }
             Err(error) => {
@@ -182,7 +189,7 @@ where
     /// "Add to list": saves an emoji or kaomoji as a Text item at the end of the list `origin`
     /// shows (the same path as the quick-add box, so its toast with Undo and Edit appears, and
     /// "no list" says so). Returns whether an item was added. Icons are not text: they get the
-    /// "Icons can't be added to a list yet" toast and `false`.
+    /// "Icons can’t be added to a list yet" toast and `false`.
     pub fn add_symbol_to_list(&mut self, id: &SymbolId, origin: Origin) -> bool {
         let tone = self.settings.symbol_tone;
         let Some(text) = Self::symbol_text(id, tone) else {
@@ -402,7 +409,7 @@ where
             return Err(SaveOutcome::Failed);
         };
         Ok(IconSave {
-            id: id.clone(),
+            id: Some(id.clone()),
             name: name.clone(),
             kind,
             bytes,
@@ -439,7 +446,9 @@ where
             kind: ToastKind::Success,
             message: ToastMessage::IconSaved { name: file },
         });
-        self.remember_symbol(&save.id);
+        if let Some(id) = &save.id {
+            self.remember_symbol(id);
+        }
         SaveOutcome::Saved(path)
     }
 
@@ -481,10 +490,11 @@ where
     }
 }
 
-/// An icon the user is saving: rendered, with the dialog that will ask where. Holds no borrow
+/// A file the user is saving (an icon, or a palette): rendered, with the dialog that will ask where. Holds no borrow
 /// of the controller.
 pub struct IconSave {
-    id: SymbolId,
+    /// The icon to remember once saved; none for a palette file.
+    id: Option<SymbolId>,
     name: String,
     kind: SaveKind,
     bytes: Vec<u8>,
@@ -492,6 +502,22 @@ pub struct IconSave {
 }
 
 impl IconSave {
+    /// A palette file to save as `name` (its extension is the dialog's), already rendered.
+    pub(super) fn for_file(
+        kind: SaveKind,
+        name: &str,
+        bytes: Vec<u8>,
+        picker: Rc<dyn FilePicker>,
+    ) -> Self {
+        Self {
+            id: None,
+            name: name.to_owned(),
+            kind,
+            bytes,
+            picker,
+        }
+    }
+
     /// Shows the Save dialog (the icon's name filled in) without blocking and gives the answer
     /// to `done`, from the dialog's thread (the caller hops back to the UI thread). `owner` is the
     /// native window handle the dialog belongs to. Call it with no borrow of the controller held.

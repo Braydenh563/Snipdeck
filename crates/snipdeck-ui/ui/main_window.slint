@@ -375,7 +375,7 @@ export component MainWindow inherits Window {
     in property <int> count-all: -1;
     in property <int> count-pinned: -1;
     in property <int> count-recent: -1;
-    // Clipboard history is on: the Recent entries are listed in the Panel's clock tab, so this section points there.
+    // Clipboard history is on: the Recent section lists the entries (the Panel's clock tab lists the same ones).
     in property <bool> recent-on: false;
     // The library is locked behind a master password: Recent shows nothing (and collects nothing) until it is unlocked.
     in property <bool> recent-locked: false;
@@ -1123,9 +1123,9 @@ export component MainWindow inherits Window {
         : @tr("Delete for good?");
     property <string> confirm-body: root.confirm-kind == 1 ? (root.list-delete-items ? @tr("Its items go to the Trash with it. You can undo it.") : (root.list-kept-by[root.confirm-target] != "" ? @tr("Its items move to {} on this board. You can undo it.", root.list-kept-by[root.confirm-target]) : @tr("Its items move to a new list on this board. You can undo it.")))
         : root.confirm-kind == 2 ? DialogTexts.tag-delete-body(root.tags[root.confirm-target].count)
-        : root.confirm-kind == 3 ? @tr("Everything in the Trash is deleted for good. This can't be undone.")
-        : root.confirm-kind == 5 ? @tr("The {n} entry in Recent is removed. This can't be undone." | "All {n} entries in Recent are removed. This can't be undone." % root.count-recent)
-        : @tr("The selected item is deleted for good. This can't be undone." | "The selected items are deleted for good. This can't be undone." % (root.multi ? root.selected-count : 1));
+        : root.confirm-kind == 3 ? @tr("Everything in the Trash is deleted for good. This can’t be undone.")
+        : root.confirm-kind == 5 ? @tr("The {n} entry in Recent is removed. This can’t be undone." | "All {n} entries in Recent are removed. This can’t be undone." % root.count-recent)
+        : @tr("The selected item is deleted for good. This can’t be undone." | "The selected items are deleted for good. This can’t be undone." % (root.multi ? root.selected-count : 1));
     property <string> confirm-ok: root.confirm-kind == 1 ? @tr("Delete list")
         : root.confirm-kind == 2 ? DialogTexts.tag-delete-ok()
         : root.confirm-kind == 3 ? @tr("Empty Trash")
@@ -1663,6 +1663,10 @@ export component MainWindow inherits Window {
                 }
                 if ((event.text == "b" || event.text == "B") && event.modifiers.shift) {
                     root.toggle-detail();
+                    return accept;
+                }
+                if ((event.text == "r" || event.text == "R") && event.modifiers.shift) {
+                    root.open-section(2);
                     return accept;
                 }
                 if (event.text == "k" || event.text == "K" || (event.modifiers.shift && (event.text == "p" || event.text == "P"))) {
@@ -2226,7 +2230,7 @@ export component MainWindow inherits Window {
                                     expanded: suggest.open;
                                     placeholder: @tr("Search items");
                                     label: @tr("Search items");
-                                    description: @tr("Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter.");
+                                    description: @tr("Words match anywhere in a title or body. “Quotes” match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter.");
                                     clear-label: @tr("Clear search");
                                     edited(text) => {
                                         root.cursor = 0;
@@ -3595,7 +3599,9 @@ export component MainWindow inherits Window {
                 horizontal-stretch: 0;
                 width: root.detail-w;
                 data: root.detail;
+                selected-count: root.selected-count;
                 viewer-requested => { root.viewer-requested(root.cur); }
+                release-focus => { items-scope.focus(); }
             }
         }
 

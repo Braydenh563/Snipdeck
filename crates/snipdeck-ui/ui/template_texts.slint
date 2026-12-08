@@ -1,6 +1,6 @@
 // What is wrong with a template, as the editor's save error and the preview card say it. Rust finds the
 // fault (`snipdeck_core::template::TemplateErrorKind`) and calls these functions
-// (`snipdeck_app::wording::template_problem_text`); each result completes "This template can't be read: ...".
+// (`snipdeck_app::wording::template_problem_text`); each result completes "This template can’t be read: ...".
 // The placeholder syntax (`{field:Name}`, `%%`) is code, not words, so Rust passes it in as an argument and it is
 // never translated. A result has no final full stop: the sentence around it adds one.
 export global TemplateTexts {
@@ -138,7 +138,7 @@ export global TemplateTexts {
         return @tr("more than one item is titled {}; rename one", name);
     }
     pure public function snippet-unusable(name: string) -> string {
-        return @tr("{} has no text a template can use (a picture, files or a Sensitive item)", name);
+        return @tr("{} has no text a template can use (a picture, files or a sensitive item)", name);
     }
     pure public function snippet-cycle(name: string) -> string {
         return @tr("{} contains itself", name);
@@ -164,6 +164,6 @@ export global TemplateTexts {
         return @tr("A literal bar or brace inside a placeholder.");
     }
     pure public function choice-help() -> string {
-        return @tr("Before a choice option, it is the one to start on. An empty option is the \"none\" choice.");
+        return @tr("Before a choice option, it is the one to start on. An empty option is the “none” choice.");
     }
 }

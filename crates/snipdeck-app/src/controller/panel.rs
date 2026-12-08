@@ -106,6 +106,8 @@ pub enum ItemMenuEntry {
     PasteAs,
     /// Show the item's colour in the Colours tab (a colour item only).
     OpenInColours,
+    /// Open the palette menu (Copy all as …, Export …); only on a colour of a palette list.
+    Palette,
     /// Edit the item in the item editor.
     Edit,
     /// Name the card: the item editor opens on its Title field.
@@ -412,6 +414,9 @@ where
         if self.settings.show_colours_tab && self.colour_of_item(id).is_some() {
             entries.push(ItemMenuEntry::OpenInColours);
         }
+        if row.as_ref().is_some_and(|r| r.subtitle.is_some()) {
+            entries.push(ItemMenuEntry::Palette);
+        }
         entries.extend([
             ItemMenuEntry::Separator,
             ItemMenuEntry::Edit,
@@ -465,6 +470,8 @@ where
                 | PanelMenu::Colour
                 | PanelMenu::Tags(_)
                 | PanelMenu::PasteAs(_)
+                | PanelMenu::Palette
+                | PanelMenu::PaletteShades
                 | PanelMenu::Symbol
         ) {
             self.menu = PanelMenu::None;
@@ -475,6 +482,10 @@ where
     /// Left or Esc in a second level of the item menu: back to the item menu it came from; a menu that
     /// was opened directly (no parent) closes.
     pub fn back_item_menu(&mut self) {
+        if self.menu == PanelMenu::PaletteShades {
+            self.menu = PanelMenu::Palette;
+            return;
+        }
         match self.menu_parent.take() {
             Some((level, id)) if level == self.menu => self.menu = PanelMenu::Item(id),
             _ => self.close_item_menu(),
@@ -489,12 +500,19 @@ where
 
     /// [`choose_item_menu`](Self::choose_item_menu) with Shift: a colour's "Paste as" copies the
     /// format to the clipboard instead of pasting it.
+    #[allow(clippy::too_many_lines, reason = "one arm per second-level menu")]
     pub fn choose_item_menu_as(&mut self, index: usize, copy: bool) -> Vec<Effect> {
         if let PanelMenu::PasteAs(id) = self.menu {
             return self.choose_paste_as(id, index, copy);
         }
         if let PanelMenu::Tags(id) = self.menu {
             return self.choose_tag(id, index);
+        }
+        if self.menu == PanelMenu::Palette {
+            return self.choose_palette(index);
+        }
+        if self.menu == PanelMenu::PaletteShades {
+            return self.choose_palette_shades(index);
         }
         if matches!(self.menu, PanelMenu::Move | PanelMenu::Colour) {
             self.choose_second_level(index);
@@ -519,8 +537,10 @@ where
                 | ItemMenuEntry::Colour
                 | ItemMenuEntry::Tags
                 | ItemMenuEntry::PasteAs
+                | ItemMenuEntry::Palette
         ) {
             self.menu = match entry {
+                ItemMenuEntry::Palette => PanelMenu::Palette,
                 ItemMenuEntry::MoveTo => PanelMenu::Move,
                 ItemMenuEntry::PasteAs => PanelMenu::PasteAs(id),
                 ItemMenuEntry::Tags => PanelMenu::Tags(id),
@@ -583,6 +603,7 @@ where
             | ItemMenuEntry::Colour
             | ItemMenuEntry::Tags
             | ItemMenuEntry::PasteAs
+            | ItemMenuEntry::Palette
             | ItemMenuEntry::Separator => Vec::new(),
         }
     }
@@ -773,15 +794,20 @@ where
     /// nothing.
     pub fn open_panel_viewer(&mut self, index: usize) {
         self.panel_viewer = self.row_id(index);
+        self.panel_grid = false;
     }
 
     /// Closes the Panel's preview.
     pub fn close_panel_viewer(&mut self) {
         self.panel_viewer = None;
+        self.panel_grid = false;
     }
 
     /// The Panel's preview, `None` while it is closed or its item is gone.
     pub(super) fn panel_viewer_view(&self) -> Option<crate::controller::ViewerView> {
+        if self.panel_grid {
+            return self.palette_grid_view();
+        }
         let id = self.panel_viewer?;
         let item = self.store.item(id).ok()?;
         Some(self.viewer_content(&item, self.panel_revealed == Some(id)))

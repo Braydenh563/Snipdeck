@@ -78,6 +78,18 @@ always ends the drag (it should: a polled "button is up" backs up the window's o
 
 ---
 
+## Panel hotkey spam (by hand, about 3 minutes)
+
+Rapid Panel hotkey presses are counted on their way to the UI thread and a run that queued while it was busy is settled at once; a Target probe is reused for the same window for 250 ms (owner report: "if I spam ctrl alt space, the panel stops responding for a little in showing and hiding after a little"). Tested on Linux with a simulated slow UI thread only; unverified on Windows until you run it.
+
+1. **Spam, floating Panel.** Put the caret in Notepad. Press Ctrl+Alt+Space as fast as you can for about 2 seconds, then stop. Right after the last press (at most the time of one show and one hide, well under a second) the Panel stops changing: shown after an odd number of presses, hidden after an even one (if you lost count, one more press must flip it at once). It does not keep flickering after you stop, and the next single press responds at once.
+2. **Spam over a slow app.** Repeat with the caret in a browser address bar and in Word (apps that need UI Automation to read the caret). Same result: no lag after the last press.
+3. **Hold the chord.** Hold Ctrl+Alt+Space for 2 seconds (key repeat sends a stream of presses), release. The Panel settles at once; the next press works.
+4. **Docked.** Dock the Panel (tuck on click). Press the hotkey twice quickly: it opens, then tucks (it does not stay open because the focus had not arrived yet). Spam it: it ends open or tucked by the last press, with no lag.
+5. **Typing after spam.** After a run that leaves the Panel shown, type: the letters go into the Panel's search box. After one that leaves it hidden, type: they go to Notepad.
+
+---
+
 ## Drop-down lists (by hand, about 8 minutes)
 
 Every drop-down field (22: the Panel's Colours lists, Settings, the item, list and board editors, the list and board managers) shows its list in a window of its own on Windows (`docs/HANDOVER.md`, "Dropdown windows"). Linux and the goldens keep the in-window list, so none of this can be judged from Linux. Unverified until you run it.
@@ -108,6 +120,7 @@ Each line is one check the owner runs on Windows before 1.0.0 ships. Note P / F 
 9. **Perf 3: the weekly integrity check.** On the big library from step 8, quit and start Snipdeck. About 2 seconds after start the weekly check runs on the window's own thread: note whether the window stops answering and for how long. Nothing on screen says the check ran and it runs once a week, so a start with no stall proves nothing: press **S** unless you saw a stall.
 10. **Data 8: a backup that is too big.** In Settings, under **Backups and your data**, choose **Back up now** on the big library from step 8, then with large attached files added (a few hundred megabytes). Note the message when it fails, or its size when it works. The Help window warns at 80,000 items only; no warning exists for the attachment or `items.json` limits, so say what you see.
 11. **Dropdown windows.** Run the seven steps of "Drop-down lists" above (including 4b).
+12. **The Panel over Main (owner report 2026-12-07).** With the Panel pinned (pin button pressed) and shown, open Main and click in it several times, maximise it, minimise and restore it, use Alt+Tab between Main and Notepad: the Panel stays in front of Main every time, and Main's Panel button still says it is shown. Open an item editor or Settings from Main: that window may cover the Panel; close it: the Panel is over Main again. Unpin the Panel and repeat the Main clicks: the Panel comes back over Main a moment after each activation (a short flash is expected), but Notepad in front covers it as before. Unverified until you run it.
 
 ## Full test
 

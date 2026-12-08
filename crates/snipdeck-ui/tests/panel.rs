@@ -378,14 +378,14 @@ fn panel_empty_list_and_no_results_and_no_lists() {
     fixture::set_rows(&h.component, Vec::new());
     assert_golden("panel-empty-light", &render(&h));
 
-    h.component.set_add_list_name("Email replies".into());
+    h.component.set_add_list_name("Everyday".into());
     h.component.set_query("zzz".into());
     assert_golden("panel-no-results-light", &render(&h));
     drop(h);
 
     let dark = panel(SIZE, true);
     fixture::set_rows(&dark.component, Vec::new());
-    dark.component.set_add_list_name("Email replies".into());
+    dark.component.set_add_list_name("Everyday".into());
     dark.component.set_query("zzz".into());
     assert_golden("panel-no-results-dark", &render(&dark));
     drop(dark);
@@ -621,9 +621,9 @@ fn search_rows() -> Vec<snipdeck_ui::PanelRow> {
     let mut rows = fixture::sample_rows();
     rows.truncate(3);
     for (row, (before, found, list)) in rows.iter_mut().zip([
-        ("Thanks, ", "re", "Work · Email replies"),
-        ("Invoice ", "re", "Work · Email replies"),
-        ("Retry helper", "", "Home · Code"),
+        ("Thanks, ", "re", "Work · Everyday"),
+        ("Invoice ", "re", "Work · Everyday"),
+        ("Retry helper", "", "Work · Everyday"),
     ]) {
         row.mark_before = before.into();
         row.mark_text = found.into();
@@ -668,6 +668,75 @@ fn panel_search_suggestions_drop_under_the_field_with_the_key_row_ringed() {
         "the key-highlighted suggestion wears the ring: {ring}"
     );
     assert_golden("panel-suggest-light", &f);
+}
+
+/// The search suggestions are a solid surface at every text size: each row (`max(32px, line + 8px)`) lies inside the
+/// `bg.overlay` surface, whatever is under the list (the result rows), so no row is drawn past it onto the page.
+#[test]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "pixel positions inside a window of a few hundred pixels"
+)]
+fn panel_search_suggestions_are_a_solid_surface_at_every_text_size() {
+    use i_slint_backend_testing::{AccessibleRole, ElementQuery};
+    const OVERLAY: [[u8; 3]; 2] = [[0xFB, 0xFA, 0xF7], [0x20, 0x1E, 0x1B]];
+    const HOVER: [[u8; 3]; 2] = [[0xEB, 0xE9, 0xE7], [0x2D, 0x2B, 0x28]];
+    let words = ["regex", "Reference", "reply", "retry"];
+    for (dark, scale) in [(false, 1.0), (true, 1.0), (false, 2.25), (true, 2.25)] {
+        let h = panel((SIZE.0, 900), dark);
+        h.component.global::<SystemLook<'_>>().set_text_scale(scale);
+        activate(&h);
+        fixture::set_rows(&h.component, search_rows());
+        type_keys(&h, &["r".into(), "e".into()]);
+        let rows: Vec<snipdeck_ui::SuggestRow> = words
+            .iter()
+            .map(|text| snipdeck_ui::SuggestRow {
+                text: (*text).into(),
+                kind: 2,
+            })
+            .collect();
+        h.component.set_suggest_query("re".into());
+        h.component
+            .set_suggestions(slint::ModelRc::new(slint::VecModel::from(rows)));
+        let f = render(&h);
+        let mut items: Vec<_> = ElementQuery::from_root(&h.component)
+            .match_accessible_role(AccessibleRole::ListItem)
+            .find_all()
+            .into_iter()
+            .filter(|e| {
+                e.accessible_label()
+                    .is_some_and(|l| words.contains(&l.as_str()))
+            })
+            .map(|e| (e.absolute_position(), e.size()))
+            .collect();
+        items.sort_by(|a, b| a.0.y.total_cmp(&b.0.y));
+        assert_eq!(items.len(), words.len(), "dark {dark}, scale {scale}: rows");
+        let i = usize::from(dark);
+        for (n, (pos, size)) in items.iter().enumerate() {
+            let cy = (pos.y + size.height / 2.0) as u32;
+            for y in (cy - 2)..=(cy + 2) {
+                // The right third of the row: past the label, before the edge.
+                for x in ((pos.x + size.width * 0.66) as u32)..((pos.x + size.width - 6.0) as u32) {
+                    let p = f.pixel(x, y);
+                    assert!(
+                        p == OVERLAY[i] || p == HOVER[i],
+                        "dark {dark}, scale {scale}: row {n} at ({x}, {y}) is {p:?}, not the popup surface"
+                    );
+                }
+            }
+        }
+        // The surface reaches past the last row (its 4px padding), not just up to it.
+        let (pos, size) = items[items.len() - 1];
+        let below = f.pixel(
+            (pos.x + size.width / 2.0) as u32,
+            (pos.y + size.height + 2.0) as u32,
+        );
+        assert_eq!(
+            below, OVERLAY[i],
+            "dark {dark}, scale {scale}: surface under the last row"
+        );
+    }
 }
 
 #[test]
@@ -1587,7 +1656,7 @@ fn the_selected_cards_number_is_text_primary() {
 fn the_no_results_footer_has_an_enter_keycap() {
     let h = panel(SIZE, false);
     fixture::set_rows(&h.component, Vec::new());
-    h.component.set_add_list_name("Email replies".into());
+    h.component.set_add_list_name("Everyday".into());
     h.component.set_query("zzz".into());
     let f = render(&h);
     let y0 = SIZE.1 - 32;
@@ -1734,7 +1803,7 @@ fn hc_the_open_tab_is_underlined_in_window_text() {
     look.set_hc_highlight(slint::Color::from_rgb_u8(0x1A, 0xEB, 0xFF));
     look.set_high_contrast(true);
     let f = render(&h);
-    // The first tab is about 93 px wide: a window-text run of that length in the tab strip is its underline.
+    // The first tab ("Everyday") is about 60 px wide: a window-text run of that length in the tab strip is its underline.
     let found = (60..120u32).any(|y| {
         let (mut best, mut run) = (0, 0);
         for x in 0..420 {
@@ -1745,7 +1814,7 @@ fn hc_the_open_tab_is_underlined_in_window_text() {
             };
             best = best.max(run);
         }
-        (80..=100).contains(&best)
+        (45..=80).contains(&best)
     });
     assert!(found, "no window-text underline under the open tab");
 }
@@ -1780,5 +1849,170 @@ fn the_create_button_of_a_long_query_stays_inside_the_panel() {
             x + w,
             SIZE.0
         );
+    }
+}
+
+/// A palette list's Panel: the swatch strip, and (second golden) the palette menu opened from the
+/// row's "Palette" entry or a right click on the strip.
+fn palette_panel(dark: bool) -> Harness<PanelWindow> {
+    let h = panel(SIZE, dark);
+    fixture::set_rows(&h.component, fixture::sample_rows());
+    let colours: [(u8, u8, u8); 6] = [
+        (0x3A, 0x7B, 0xD5),
+        (0xD5, 0x3A, 0x3A),
+        (0x3A, 0xD5, 0x7B),
+        (0xF2, 0xC9, 0x4C),
+        (0x8E, 0x44, 0xAD),
+        (0x22, 0x22, 0x22),
+    ];
+    let swatches: Vec<snipdeck_ui::PaletteSwatch> = colours
+        .iter()
+        .map(|&(r, g, b)| snipdeck_ui::PaletteSwatch {
+            color: slint::Color::from_rgb_u8(r, g, b),
+            tip: format!("Colour #{r:02x}{g:02x}{b:02x}").into(),
+        })
+        .collect();
+    h.component
+        .set_palette(ModelRc::new(VecModel::from(swatches)));
+    h
+}
+
+#[test]
+fn panel_palette_strip_golden_light_and_dark() {
+    for (name, dark) in [
+        ("panel-palette-strip-light", false),
+        ("panel-palette-strip-dark", true),
+    ] {
+        let h = palette_panel(dark);
+        assert_golden(name, &render(&h));
+    }
+}
+
+#[test]
+fn panel_palette_menu_golden_light_and_dark() {
+    let labels = [
+        "Copy all as HEX",
+        "Copy all as CSS variables",
+        "Copy all as SCSS",
+        "Copy all as JSON",
+        "Copy all as Tailwind",
+        "Copy all comma-separated",
+        "Export as PNG picture…",
+        "Export as GIMP palette (.gpl)…",
+        "Export as text file (.txt)…",
+        "Contrast grid",
+        "Shades of a colour…",
+    ];
+    for (name, dark) in [
+        ("panel-palette-menu-light", false),
+        ("panel-palette-menu-dark", true),
+    ] {
+        let h = palette_panel(dark);
+        let entries: Vec<snipdeck_ui::MenuEntry> = labels
+            .iter()
+            .map(|t| snipdeck_ui::MenuEntry {
+                text: (*t).into(),
+                ..Default::default()
+            })
+            .collect();
+        h.component
+            .set_item_menu_entries(ModelRc::new(VecModel::from(entries)));
+        h.component.set_item_menu_label("Palette".into());
+        h.component.set_item_menu_open(true);
+        assert_golden(name, &render(&h));
+    }
+}
+
+/// The contrast grid of a four-colour palette in the Panel's viewer (the ratios are the real WCAG ones).
+#[test]
+fn panel_palette_contrast_grid_golden_light_and_dark() {
+    const COLOURS: [(u8, u8, u8); 4] = [
+        (0xFF, 0xFF, 0xFF),
+        (0x00, 0x00, 0x00),
+        (0x3A, 0x7B, 0xD5),
+        (0xF2, 0xC9, 0x4C),
+    ];
+    const RATIOS: [[(&str, &str); 4]; 4] = [
+        [("", ""), ("21.00", "AAA"), ("4.22", "L"), ("1.58", "-")],
+        [("21.00", "AAA"), ("", ""), ("4.97", "AA"), ("13.23", "AAA")],
+        [("4.22", "L"), ("4.97", "AA"), ("", ""), ("2.66", "-")],
+        [("1.58", "-"), ("13.23", "AAA"), ("2.66", "-"), ("", "")],
+    ];
+    for (name, dark) in [
+        ("panel-palette-grid-light", false),
+        ("panel-palette-grid-dark", true),
+    ] {
+        let h = palette_panel(dark);
+        let colour = |i: usize| {
+            let (r, g, b) = COLOURS[i];
+            slint::Color::from_rgb_u8(r, g, b)
+        };
+        let cells: Vec<snipdeck_ui::GridCell> = (0..4)
+            .flat_map(|fg| (0..4).map(move |bg| (fg, bg)))
+            .map(|(fg, bg)| {
+                let (ratio, code) = RATIOS[fg][bg];
+                snipdeck_ui::GridCell {
+                    fg: colour(fg),
+                    bg: colour(bg),
+                    ratio: ratio.into(),
+                    code: code.into(),
+                    speak: format!("{fg} on {bg}: {ratio}").into(),
+                }
+            })
+            .collect();
+        h.component.set_viewer(snipdeck_ui::ViewerData {
+            open: true,
+            title: "Brand colours: contrast".into(),
+            note: "WCAG contrast ratio: the text colour down the side, the background across the top.\nAAA: 7 or more. AA: 4.5 or more. L: large text only, 3 or more. -: below 3.".into(),
+            grid_n: 4,
+            grid: ModelRc::new(VecModel::from(cells)),
+            ..snipdeck_ui::ViewerData::default()
+        });
+        assert_golden(name, &render(&h));
+    }
+}
+
+/// Six colours (the grid's most) at the narrowest Panel: the cells keep their width (the figures stay whole) and the
+/// grid scrolls sideways past the viewer's edge.
+#[test]
+fn panel_palette_contrast_grid_of_six_fits_the_narrowest_panel() {
+    for (name, dark) in [
+        ("panel-palette-grid6-light", false),
+        ("panel-palette-grid6-dark", true),
+    ] {
+        let h = panel((260, 560), dark);
+        let colours = [
+            (0xFF, 0xFF, 0xFF),
+            (0x00, 0x00, 0x00),
+            (0x3A, 0x7B, 0xD5),
+            (0xF2, 0xC9, 0x4C),
+            (0x8E, 0x44, 0xAD),
+            (0x22, 0x22, 0x22),
+        ];
+        let colour = |i: usize| {
+            let (r, g, b) = colours[i];
+            slint::Color::from_rgb_u8(r, g, b)
+        };
+        let cells: Vec<snipdeck_ui::GridCell> = (0..6)
+            .flat_map(|fg| (0..6).map(move |bg| (fg, bg)))
+            .map(|(fg, bg)| snipdeck_ui::GridCell {
+                fg: colour(fg),
+                bg: colour(bg),
+                ratio: "12.34".into(),
+                code: "AAA".into(),
+                speak: format!("{fg} on {bg}").into(),
+            })
+            .collect();
+        h.component.set_viewer(snipdeck_ui::ViewerData {
+            open: true,
+            title: "Six colours: contrast".into(),
+            note:
+                "WCAG contrast ratio: the text colour down the side, the background across the top."
+                    .into(),
+            grid_n: 6,
+            grid: ModelRc::new(VecModel::from(cells)),
+            ..snipdeck_ui::ViewerData::default()
+        });
+        assert_golden(name, &render(&h));
     }
 }

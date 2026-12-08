@@ -24,7 +24,7 @@ use snipdeck_ui as ui;
 use crate::{
     controller::{
         AppMenuEntry, BoardMenuEntry, ClickKind, Controller, Effect, HelpTopic, ItemMenuEntry,
-        Library, ToastPhase, View,
+        Library, OwnFocus, ToastPhase, View,
     },
     dock::DockEvent,
     frame::{Edge, Monitor, Rect},
@@ -226,11 +226,12 @@ fn repaint_whole(window: &ui::PanelWindow) {
 /// events over with `slint::invoke_from_event_loop`.
 #[derive(Clone)]
 pub struct Binding {
-    hotkey: Rc<dyn Fn(HotkeyAction)>,
+    hotkey: Rc<dyn Fn(HotkeyAction, u32)>,
     show: Rc<dyn Fn()>,
     target_changed: Rc<dyn Fn()>,
     hotkey_problems: Rc<ProblemsFn>,
-    own_window_active: Rc<dyn Fn(bool)>,
+    own_focus: Rc<dyn Fn(OwnFocus)>,
+    main_raised: Rc<dyn Fn()>,
     tray: Rc<dyn Fn(TrayEvent)>,
     system_look: Rc<dyn Fn(SystemLook)>,
     session_locked: Rc<dyn Fn()>,
@@ -255,7 +256,13 @@ impl std::fmt::Debug for Binding {
 impl Binding {
     /// A global hotkey fired.
     pub fn hotkey(&self, action: HotkeyAction) {
-        (self.hotkey)(action);
+        (self.hotkey)(action, 1);
+    }
+
+    /// `presses` presses of a global hotkey that queued while the UI thread was busy
+    /// ([`PressQueue`](crate::presses::PressQueue)), settled at once.
+    pub fn hotkey_presses(&self, action: HotkeyAction, presses: u32) {
+        (self.hotkey)(action, presses);
     }
 
     /// A second launch asked for the app: shows the Panel, or opens the Main window if the
@@ -274,10 +281,16 @@ impl Binding {
         (self.hotkey_problems)(problems);
     }
 
-    /// A regular Snipdeck window gained or lost the focus: while one has it the Panel is not
-    /// topmost (see `Controller::set_own_window_active`).
-    pub fn own_window_active(&self, active: bool) {
-        (self.own_window_active)(active);
+    /// The focus moved to the Main window, another regular Snipdeck window, or away from them
+    /// all: the Panel is restacked (see `Controller::set_own_focus`).
+    pub fn own_focus(&self, focus: OwnFocus) {
+        (self.own_focus)(focus);
+    }
+
+    /// Main was raised without the focus: a shown Panel goes back over it
+    /// (see `Controller::main_raised`).
+    pub fn main_raised(&self) {
+        (self.main_raised)();
     }
 
     /// Draws every bound window again from the controller. For a change made on the
@@ -603,12 +616,39 @@ where
         }
     }
 
+    /// "Export …" of a palette: the Save dialog runs here, between two short borrows of the
+    /// controller, as for an icon ("Save as" of a symbol).
+    fn save_palette(self: &Rc<Self>, file: snipdeck_colour::PaletteFile) {
+        let prepared = self.act(|ctl| ctl.prepare_palette_save(file));
+        let Ok(prepared) = prepared else {
+            return;
+        };
+        let owner = self
+            .window
+            .upgrade()
+            .and_then(|w| crate::native_window::handle_of(w.window()));
+        let prepared = Rc::new(prepared);
+        let prepared_for_finish = Rc::clone(&prepared);
+        let this = Rc::clone(self);
+        let back =
+            crate::ui_thread::back_on_ui(move |answer: snipdeck_platform::file_dialog::Answer| {
+                this.act(|ctl| ctl.finish_icon_save(&prepared_for_finish, answer));
+            });
+        prepared.ask(owner, Box::new(back));
+    }
+
     /// Runs `f` and applies the effects it returns.
     fn act_effects(self: &Rc<Self>, f: impl FnOnce(&mut Controller<S, C, K, T>) -> Vec<Effect>) {
         let effects = self.act(f);
+        for effect in &effects {
+            if let Effect::SavePalette(file) = effect {
+                self.save_palette(*file);
+            }
+        }
         self.apply(&effects);
     }
 
+    /// (`Effect::SavePalette` is asked by `act_effects`: its dialog needs the shared handle.)
     fn apply(&self, effects: &[Effect]) {
         let Some(window) = self.window.upgrade() else {
             return;
@@ -637,6 +677,8 @@ where
                     // here, so the pointer passing over the edge steals nothing.
                     self.activate_soon();
                 }
+                // Main took the focus and came in front of an unpinned Panel: back over it.
+                Effect::RaisePanel => crate::native_window::raise(&window),
                 Effect::ShowSymbols => window.invoke_open_symbols(),
                 Effect::ShowColours => {
                     window.invoke_open_colours();
@@ -716,8 +758,16 @@ where
     /// so the Panel itself is never the Target.
     fn activate_soon(&self) {
         let (weak, host) = (self.window.clone(), Rc::clone(&self.host));
+        let controller = Rc::downgrade(&self.controller);
         slint::Timer::single_shot(std::time::Duration::ZERO, move || {
-            if let Some(window) = weak.upgrade()
+            // Still open: a press that came before this turn may have hidden or tucked the
+            // Panel (a spammed hotkey), and a 6 px tab must not take the keyboard.
+            let open = controller.upgrade().is_some_and(|c| {
+                c.try_borrow()
+                    .is_ok_and(|c| c.visible() && !c.dock_collapsed())
+            });
+            if open
+                && let Some(window) = weak.upgrade()
                 && window.window().is_visible()
             {
                 let taken = host.activate(window.window());
@@ -1124,6 +1174,9 @@ where
             .open_item_menu(index(i), false));
         wire!(on_pinned_context_menu_requested, |ctl, i, _x, _y| ctl
             .open_item_menu(index(i), true));
+        wire_effects!(on_palette_used, |ctl, i, copy| ctl
+            .use_palette_swatch(index(i), copy));
+        wire!(on_palette_menu_requested, |ctl| ctl.open_palette_menu());
         {
             let core = Rc::clone(&core);
             window.on_item_menu_activated(move |i| {
@@ -1598,8 +1651,8 @@ where
         Binding {
             hotkey: {
                 let core = Rc::clone(&core);
-                Rc::new(move |action| {
-                    crate::trace!("hotkey {action:?}");
+                Rc::new(move |action, presses| {
+                    crate::trace!("hotkey {action:?} x{presses}");
                     if action == HotkeyAction::TogglePanel
                         && let Some(window) = core.window.upgrade()
                         && (!window.window().is_visible() || window.window().is_minimized())
@@ -1608,7 +1661,7 @@ where
                         // its taskbar button): the press must show it, not hide it.
                         core.controller.borrow_mut().panel_window_gone();
                     }
-                    core.act_effects(|ctl| ctl.on_hotkey(action));
+                    core.act_effects(|ctl| ctl.on_hotkey_presses(action, presses));
                 })
             },
             show: {
@@ -1636,11 +1689,18 @@ where
                     core.act(|ctl| ctl.report_hotkey_problems(problems));
                 })
             },
-            own_window_active: {
+            own_focus: {
                 let core = Rc::clone(&core);
-                Rc::new(move |active: bool| {
-                    crate::trace!("own window active {active}");
-                    core.act(|ctl| ctl.set_own_window_active(active));
+                Rc::new(move |focus: OwnFocus| {
+                    crate::trace!("own window focus {focus:?}");
+                    core.act_effects(|ctl| ctl.set_own_focus(focus));
+                })
+            },
+            main_raised: {
+                let core = Rc::clone(&core);
+                Rc::new(move || {
+                    crate::trace!("main raised without the focus");
+                    core.act_effects(|ctl| ctl.main_raised());
                 })
             },
             tray: {
@@ -1906,7 +1966,19 @@ fn render_recent(window: &ui::PanelWindow, previous: Option<&View>, view: &View)
         window.set_recent_paused(paused);
     }
     if differs(&|p| p.viewer == view.viewer && p.dark == view.dark) {
-        window.set_viewer(crate::main_binding::viewer_data(view.viewer.as_ref()));
+        let mut data = crate::main_binding::viewer_data(view.viewer.as_ref());
+        if let Some((v, grid)) = view
+            .viewer
+            .as_ref()
+            .and_then(|v| v.grid.as_ref().map(|g| (v, g)))
+        {
+            let words = wording::palette_grid_words(window, &v.title, grid);
+            data.title = words.title.into();
+            data.note = words.note.into();
+            data.grid_n = i32::try_from(grid.colours.len()).unwrap_or(0);
+            data.grid = slint::ModelRc::new(slint::VecModel::from(words.cells));
+        }
+        window.set_viewer(data);
     }
     if differs(&|p| p.recent == view.recent && p.dark == view.dark) {
         let (rows, targets) = view.recent.as_ref().map_or((&[][..], &[][..]), |r| {
@@ -2168,8 +2240,14 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     if window.get_topmost() != view.topmost {
         window.set_topmost(view.topmost);
         if !view.topmost {
-            // winit's step-down also raises the Panel above Main: put it back behind it.
-            crate::native_window::settle_behind_active(window);
+            if view.own_focus == OwnFocus::Main {
+                // Unpinned while Main is active: the Panel stays above Main.
+                crate::native_window::raise(window);
+            } else {
+                // winit's step-down raises the Panel above every regular window: put it back
+                // behind the active one (an editor, Settings, or another app).
+                crate::native_window::settle_behind_active(window);
+            }
         }
     }
     if differs(&|p| p.footer == view.footer) {
@@ -2215,11 +2293,18 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
             window.set_item_menu_open(true);
         } else if let Some(choose) = &view.choose_menu {
             // The second level is named after the row that opened it (blind test 1 H10), not "Item actions" again.
-            let parent = choose_menu_parent(choose).map_or_else(SharedString::new, |entry| {
-                wording::item_menu_label(window, entry)
-                    .trim_end_matches(['…', '.'])
-                    .into()
-            });
+            let shades = matches!(
+                choose.entries.first().map(|e| &e.label),
+                Some(crate::controller::ChooseLabel::PaletteColour(_))
+            );
+            let parent = if shades {
+                // The shades list is a level below the palette menu: named after its own row.
+                wording::palette_choice(window, wording::PaletteChoice::Shades)
+            } else {
+                choose_menu_parent(choose)
+                    .map_or_else(String::new, |entry| wording::item_menu_label(window, entry))
+            };
+            let parent: SharedString = parent.trim_end_matches(['…', '.']).into();
             window.set_item_menu_label(parent);
             // The second level (Move to… / Colour): one row per list or colour, checked when every
             // target already has it.
@@ -2253,6 +2338,19 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                     crate::controller::ChooseLabel::Transform(t) => {
                         wording::transform_name(window, *t).into()
                     }
+                    crate::controller::ChooseLabel::PaletteCopy(c) => {
+                        wording::palette_choice(window, wording::PaletteChoice::Copy(*c)).into()
+                    }
+                    crate::controller::ChooseLabel::PaletteFile(f) => {
+                        wording::palette_choice(window, wording::PaletteChoice::Export(*f)).into()
+                    }
+                    crate::controller::ChooseLabel::PaletteGrid => {
+                        wording::palette_choice(window, wording::PaletteChoice::Grid).into()
+                    }
+                    crate::controller::ChooseLabel::PaletteShades => {
+                        wording::palette_choice(window, wording::PaletteChoice::Shades).into()
+                    }
+                    crate::controller::ChooseLabel::PaletteColour(tip) => tip.as_str().into(),
                 },
                 checked: e.checked,
                 shortcut: match e.label {
@@ -2285,6 +2383,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
                         | ItemMenuEntry::Colour
                         | ItemMenuEntry::Tags
                         | ItemMenuEntry::PasteAs
+                        | ItemMenuEntry::Palette
                 ),
                 destructive: matches!(entry, ItemMenuEntry::Trash | ItemMenuEntry::DeleteGroup),
                 ..Default::default()
@@ -2526,11 +2625,17 @@ pub(crate) fn swatch_fields(preview: &str, sensitive: bool) -> (slint::Color, bo
 }
 
 /// The palette strip's swatches for the colours the Panel view holds (red, green, blue, alpha).
-pub(crate) fn palette_swatches(colours: &[[u8; 4]]) -> Vec<ui::PaletteSwatch> {
-    colours
+pub(crate) fn palette_swatches(
+    swatches: &[crate::controller::PaletteSwatchView],
+) -> Vec<ui::PaletteSwatch> {
+    swatches
         .iter()
-        .map(|&[r, g, b, a]| ui::PaletteSwatch {
-            color: slint::Color::from_argb_u8(a, r, g, b),
+        .map(|s| {
+            let [r, g, b, a] = s.colour;
+            ui::PaletteSwatch {
+                color: slint::Color::from_argb_u8(a, r, g, b),
+                tip: s.tip.as_str().into(),
+            }
         })
         .collect()
 }
@@ -2639,6 +2744,8 @@ pub fn panel_row(row: &Row, dark: bool, label_name: &dyn Fn(ItemLabel) -> String
             SharedString::new()
         } else if let Some((before, found, after)) = marked {
             format!("{before}{found}{after}").into()
+        } else if let Some(words) = &row.subtitle {
+            words.as_str().into()
         } else {
             row.preview.as_str().into()
         },
@@ -2759,6 +2866,11 @@ fn choose_menu_parent(choose: &crate::controller::ChooseMenu) -> Option<ItemMenu
         ChooseLabel::Colour(_) => Some(ItemMenuEntry::Colour),
         ChooseLabel::Transform(_) | ChooseLabel::ColourFormat(..) => Some(ItemMenuEntry::PasteAs),
         ChooseLabel::Tag(_) | ChooseLabel::NewTag => Some(ItemMenuEntry::Tags),
+        ChooseLabel::PaletteCopy(_)
+        | ChooseLabel::PaletteFile(_)
+        | ChooseLabel::PaletteGrid
+        | ChooseLabel::PaletteShades
+        | ChooseLabel::PaletteColour(_) => Some(ItemMenuEntry::Palette),
     }
 }
 
@@ -2958,8 +3070,16 @@ mod tests {
     #[test]
     fn palette_swatches_are_the_colours_in_order_and_none_for_none() {
         assert_eq!(palette_swatches(&[]).len(), 0);
-        let s = palette_swatches(&[[255, 0, 0, 255], [1, 2, 3, 128]]);
+        let view = |colour: [u8; 4], tip: &str| crate::controller::PaletteSwatchView {
+            colour,
+            tip: tip.to_owned(),
+        };
+        let s = palette_swatches(&[
+            view([255, 0, 0, 255], "red  #ff0000"),
+            view([1, 2, 3, 128], "x"),
+        ]);
         assert_eq!(s.len(), 2);
+        assert_eq!(s[0].tip, "red  #ff0000");
         assert_eq!(s[0].color, slint::Color::from_argb_u8(255, 255, 0, 0));
         assert_eq!(s[1].color, slint::Color::from_argb_u8(128, 1, 2, 3));
     }
@@ -2977,6 +3097,7 @@ mod tests {
             list: None,
             title_mark: None,
             preview_mark: None,
+            subtitle: None,
             tag_hit: None,
             pinned: false,
             tags: Vec::new(),

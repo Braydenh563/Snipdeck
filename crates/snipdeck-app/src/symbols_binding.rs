@@ -57,17 +57,15 @@ struct Inner {
 }
 
 impl Glue {
-    /// The tab was opened: a clean query (the Styles text is kept), the first cell selected.
+    /// The tab was opened: a clean search query (the Styles text is kept), the first cell selected.
     pub fn opened(&self, w: &ui::PanelWindow, recents: &[SymbolId], lang: Lang) {
         // The folded names of the UI language are built now, not on the first key (TOOLS-61).
         Catalog::get().prepare(lang);
         {
             let mut s = self.inner.borrow_mut();
             // Text typed in Styles survives a switch to another tab and back (blind 4, M5).
-            if s.tab != symbols_panel::STYLES_TAB {
-                s.query.clear();
-                s.editor = StylesEditor::default();
-            }
+            // The Styles text is its own state: it survives a close and reopen on any tab, and a tab switch.
+            s.query.clear();
             s.selected = 0;
         }
         self.rebuild(w, recents, lang);
@@ -77,8 +75,12 @@ impl Glue {
     pub fn query(&self, w: &ui::PanelWindow, query: &str, recents: &[SymbolId], lang: Lang) {
         {
             let mut s = self.inner.borrow_mut();
-            query.clone_into(&mut s.query);
-            s.editor.typed(query);
+            // Two fields, two states: the box on Styles is the text to restyle, on the other tabs a filter.
+            if s.tab == symbols_panel::STYLES_TAB {
+                s.editor.typed(query);
+            } else {
+                query.clone_into(&mut s.query);
+            }
             s.selected = 0;
         }
         self.rebuild(w, recents, lang);
@@ -92,6 +94,14 @@ impl Glue {
             s.selected = 0;
         }
         self.rebuild(w, recents, lang);
+        // The box now holds the Styles text again: the view puts back the selection it had (the swap of text clamped
+        // it) when the kind changes, without taking the keyboard from the kind row.
+        let s = self.inner.borrow();
+        if s.tab == symbols_panel::STYLES_TAB {
+            let sel = s.editor.selection();
+            w.set_symbol_select_from(i32::try_from(sel.start).unwrap_or(0));
+            w.set_symbol_select_to(i32::try_from(sel.end).unwrap_or(0));
+        }
     }
 
     /// The window now fits `columns` cells across.
@@ -262,12 +272,7 @@ impl Glue {
 
     /// The editor's text changed here: the field shows it, `sel` is selected, the rows follow.
     fn put_back(&self, w: &ui::PanelWindow, sel: std::ops::Range<usize>) {
-        let text = {
-            let mut s = self.inner.borrow_mut();
-            let text = s.editor.text().to_owned();
-            s.query.clone_from(&text);
-            text
-        };
+        let text = self.inner.borrow().editor.text().to_owned();
         w.set_symbol_query(text.as_str().into());
         self.put_selection(w, &sel);
         self.rebuild(w, &[], self.lang());
@@ -336,8 +341,17 @@ impl Glue {
                 rows_of(&s.grid, &t, lang)
             }
         };
-        let query = self.inner.borrow().query.clone();
         let tab = self.inner.borrow().tab;
+        // The box shows the Styles text on Styles, the search word on the other tabs; `query` is the filter only.
+        let shown = {
+            let s = self.inner.borrow();
+            if tab == symbols_panel::STYLES_TAB {
+                s.editor.text().to_owned()
+            } else {
+                s.query.clone()
+            }
+        };
+        let query = self.inner.borrow().query.clone();
         let t = ui::SymbolTexts::get(w);
         let empty = self.inner.borrow().grid.items.is_empty();
         let groups: Vec<ui::SymbolGroup> = rows
@@ -351,8 +365,8 @@ impl Glue {
         w.set_symbol_groups(ModelRc::new(VecModel::from(groups)));
         w.set_symbol_rows(ModelRc::new(VecModel::from(rows)));
         w.set_symbol_kind(tab);
-        if w.get_symbol_query() != query.as_str() {
-            w.set_symbol_query(query.as_str().into());
+        if w.get_symbol_query() != shown.as_str() {
+            w.set_symbol_query(shown.as_str().into());
         }
         let styles = tab == symbols_panel::STYLES_TAB;
         w.set_symbol_empty_heading(if styles && empty {
@@ -637,16 +651,7 @@ fn load_art(index: usize) -> Option<slint::Image> {
     let sym = catalog.symbol(index)?;
     let (rgba, px) = match sym.id.kind() {
         Kind::Emoji => (catalog.art(&sym.id, ART_PX)?, ART_PX),
-        Kind::Icon => {
-            let png = catalog.icon_png(&sym.id, ART_PX, ICON_INK)?;
-            let mut reader = png::Decoder::new(std::io::Cursor::new(png.as_slice()))
-                .read_info()
-                .ok()?;
-            let mut buf = vec![0; reader.output_buffer_size()?];
-            let info = reader.next_frame(&mut buf).ok()?;
-            buf.truncate(info.buffer_size());
-            (buf, ART_PX)
-        }
+        Kind::Icon => (catalog.icon_rgba(&sym.id, ART_PX, ICON_INK)?, ART_PX),
         Kind::Kaomoji | Kind::Character => return None,
     };
     let buffer = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(&rgba, px, px);

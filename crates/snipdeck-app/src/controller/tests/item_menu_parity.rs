@@ -73,7 +73,12 @@ fn the_panel_item_menu_has_the_shared_rows_in_the_shared_order() {
         .into_iter()
         .filter(|e| shared_of(*e).is_none() && *e != ItemMenuEntry::Separator)
         .count();
-    assert_eq!(panel_only, PANEL_ONLY.len(), "{PANEL_ONLY:?}");
+    // "Palette" shows only on a colour row of a palette list (tests/palette.rs), not on this one.
+    let expected = PANEL_ONLY
+        .iter()
+        .filter(|(row, _)| *row != "Palette")
+        .count();
+    assert_eq!(panel_only, expected, "{PANEL_ONLY:?}");
 }
 
 #[test]

@@ -48,7 +48,7 @@ use snipdeck_platform::{
     tray::TrayEvent,
 };
 use snipdeck_store::{
-    BoardRepo, ItemRepo, Store,
+    BoardRepo, ItemRepo, Store, TrashRepo, Trashable,
     crypto::{KeyRing, MemoryKeyProvider},
 };
 use snipdeck_ui::{SettingsFilter, SettingsPage, ToastKind};
@@ -1096,7 +1096,7 @@ fn start_with_windows_that_cannot_be_changed_says_so_and_keeps_the_old_value() {
         assert!(!r.ui.get_autostart(), "the switch went back");
         assert_eq!(
             r.ui.get_toast_text(),
-            "Couldn't change the Windows start-up entry"
+            "Couldn’t change the Windows startup entry"
         );
         assert_eq!(r.ui.get_toast_kind(), ToastKind::Danger);
         r.host.autostart_fails.set(false);
@@ -1984,7 +1984,7 @@ fn a_file_that_cannot_be_imported_shows_a_problem_and_nothing_to_confirm() {
         *r.host.import_pick.borrow_mut() = Some(junk);
         r.ui.invoke_import_source_chosen(1);
         assert!(r.ui.get_import_open());
-        assert_eq!(r.ui.get_import_problem(), "That isn't a Ditto file.");
+        assert_eq!(r.ui.get_import_problem(), "That isn’t a Ditto file.");
         // Confirming a problem writes nothing.
         r.ui.invoke_import_confirmed();
         assert!(!r.ui.get_import_open());
@@ -3238,7 +3238,7 @@ fn a_browser_that_will_not_open_says_so_in_a_toast() {
         let r = rig();
         r.host.url_fails.set(true);
         r.ui.invoke_support_requested();
-        assert_eq!(r.ui.get_toast_text(), "Couldn't open the link");
+        assert_eq!(r.ui.get_toast_text(), "Couldn’t open the link");
         assert_eq!(r.ui.get_toast_kind(), ToastKind::Danger);
     });
 }
@@ -3646,5 +3646,37 @@ fn the_tray_double_click_choice_starts_on_and_is_stored() {
         assert!(!r.ui.get_tray_double_click_opens());
         r.ui.invoke_tray_double_click_opens_toggled(true);
         assert!(r.ctl.borrow().settings().tray_double_click_opens);
+    });
+}
+
+/// M19: a restore ignores the Trash, so an item trashed since the backup comes back as a copy;
+/// the preview and the toast say so.
+#[test]
+fn restoring_names_the_items_that_are_also_in_the_trash() {
+    on_ui_thread(|| {
+        let a = rig_on(
+            demo::store(now()).unwrap(),
+            tempfile::tempdir().unwrap(),
+            true,
+        );
+        a.ui.invoke_backup_now_requested();
+        let mut store = demo::store(now()).unwrap();
+        let gone = store
+            .all_items()
+            .unwrap()
+            .into_iter()
+            .find(|i| !i.sensitive)
+            .unwrap();
+        store.trash(Trashable::Item(gone.id), now()).unwrap();
+        let b = rig_on(store, a.dir, true);
+        b.ui.invoke_backup_restore_requested(0);
+        assert!(b.ui.get_import_open());
+        assert_eq!(b.ui.get_import_items(), 1);
+        assert_eq!(b.ui.get_import_in_trash(), 1);
+        b.ui.invoke_import_confirmed();
+        assert_eq!(
+            b.ui.get_toast_text(),
+            "Restored 1 item from the backup; 1 of them is also in the Trash"
+        );
     });
 }

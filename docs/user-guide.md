@@ -47,7 +47,7 @@ goes into the list you were looking at.
 
 The editor shows a banner if it restored changes you had not saved. A text over 16 KB opens in full and you can edit it, one part at a time: **Previous part** and **Next part** move between parts ("Part 2 of 5"). Parts break at line ends. Tags, template chips, Save and the Text tools work on the whole text. A text over 16 KB keeps no draft. The limit is 5 MB.
 
-**Text tools.** The **Text tools** row has find and replace (match count, **Match case**, **Replace all**, **Previous match** and **Next match**), UPPER CASE, lower case, Title Case, trim, remove repeated lines and sort lines A to Z. A **Monospace font** switch (on for Code items) and **Line numbers** are there too. Each change is one step: **Undo last change** brings the text back until your next keystroke. On a long text the tools work on every part, not only the one on screen, and matches in other parts are found.
+**Text tools.** The **Text tools** row has find and replace (match count, **Match case**, **Replace all**, **Previous match** and **Next match**), UPPERCASE, lowercase, Title Case, trim, remove repeated lines and sort lines A to Z. A **Monospace font** switch (on for Code items) and **Line numbers** are there too. Each change is one step: **Undo last change** brings the text back until your next keystroke. On a long text the tools work on every part, not only the one on screen, and matches in other parts are found.
 
 **Preview.** Press **Preview** (or `Alt+P`) to see the item as the Panel and the Main list will draw it, with the colour, the
 kind and your layout. A template also shows its result with sample values (dates are today's; a field you fill in when you use
@@ -318,7 +318,7 @@ The Recent inbox keeps the text you copy in other programs, so you can find it a
 
 - **Turn it off (or on).** Settings ▸ **Recent** ▸ **Keep a Recent inbox of what you copy**, or the **Clipboard
   history** step of the welcome tour. Nothing is collected while it is off.
-- **Where it shows.** A **Recent** entry in the Main window's sidebar, and a clock tab in the Panel. The newest
+- **Where it shows.** A **Recent** entry in the Main window's sidebar (or `Ctrl+Shift+R`, or "Go to Recent" in the commands), and a clock tab in the Panel. The newest
   copy is first, with the program it came from. Click a row to copy it. The menu (right-click, `Menu` or
   `Shift+F10`) has **Copy**, **Save to…** (put it in a list as a normal item) and **Remove from Recent**.
 - **How much it keeps.** The last 200 copies, for 7 days at most. Older ones are removed. A copy of the same
@@ -636,7 +636,7 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 | Panel | `Shift+Up`, `Shift+Down` | Extend the selection |
 | Panel, Main window | `Ctrl+C`, `Ctrl+V` | Copy the item; paste the clipboard as a new item |
 | Panel, Main window | `Ctrl+Y`, `Ctrl+Shift+Z` | Redo what `Ctrl+Z` undid |
-| Panel, Main window | `F6` | Reach the notification's buttons |
+| Panel, Main window | `F6` | Reach the notification’s buttons |
 | Panel | `Ctrl+S`, `Ctrl+Shift+S`, `Ctrl+I` | Colours and Symbols tabs: save the symbol or colour, save the colour to a list, pick a colour from the screen |
 | Picker | `Up`, `Down` | Move through the results |
 | Picker | `Tab`, `Shift+Tab` | Change scope |
@@ -654,6 +654,7 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 | Main window | `Ctrl+W` | Close the window |
 | Main window | `Ctrl+B` | Show or hide the sidebar |
 | Main window | `Ctrl+Shift+B` | Show or hide the Detail pane (also the toolbar button and View > Detail pane) |
+| Main window | `Ctrl+Shift+R` | Go to Recent (what you copied; also the sidebar and the command palette) |
 | Main window | `Ctrl+Z` | Undo the delete (not while typing in the search box) |
 | Main window | `Ctrl+F`, `/` | Search |
 | Main window | `Enter`, `Shift+Enter` | Use, or copy only |

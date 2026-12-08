@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 import oxipng  # pip install pyoxipng
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "images"
 STORE_OUT = OUT / "store"
@@ -152,7 +152,8 @@ def same_pixels(im: Image.Image, path: Path) -> bool:
     if not path.exists():
         return False
     old = Image.open(path).convert("RGBA")
-    return old.size == im.size and ImageChops.difference(old, im.convert("RGBA")).getbbox() is None
+    # tobytes, not getbbox(): on RGBA, getbbox() looks at alpha only and calls any opaque change "unchanged".
+    return old.size == im.size and old.tobytes() == im.convert("RGBA").tobytes()
 
 
 def save(im: Image.Image, path: Path) -> None:

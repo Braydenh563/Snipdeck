@@ -42,3 +42,41 @@ pub fn cjk_font_family(language: &str, installed: impl Fn(&str) -> bool) -> Stri
         .map(|family| (*family).to_owned())
         .unwrap_or_default()
 }
+
+/// The fallback for styled text (`scripts/symbols_font.py --styles`): Mathematical Alphanumeric Symbols,
+/// Letterlike Symbols, circled and fullwidth forms and small capitals, which IBM Plex Sans lacks, plus printable
+/// ASCII.
+static STYLES_FONT: &[u8] = include_bytes!("../fonts/noto/SnipdeckStyles-Regular.ttf");
+
+/// Registers the styles font on Slint's shared font collection and puts it first in the fallback list of every
+/// script, so a styled letter Plex lacks draws from it instead of from whatever system font the renderer
+/// happens to pick (or from none: invisible). Every script, not only Latin and Common: parley shapes a run under
+/// the first real script of its text, so styled letters beside Cyrillic or Japanese are shaped under that script.
+/// (The Styles tab's rows name the font outright, `Fonts.styles`, so they never depend on this.) Once per UI
+/// thread; call it after the backend or platform exists and before the first window is shown.
+pub fn register_styles_fallback() {
+    use slint::fontique_011::{
+        fontique::{Blob, FallbackKey, Script, ScriptExt},
+        shared_collection,
+    };
+    thread_local! {
+        static DONE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    }
+    if DONE.with(|d| d.replace(true)) {
+        return;
+    }
+    let mut collection = shared_collection();
+    let ours: Vec<_> = collection
+        .register_fonts(Blob::new(std::sync::Arc::new(STYLES_FONT)), None)
+        .into_iter()
+        .map(|(family, _)| family)
+        .collect();
+    for script in Script::all_samples().iter().map(|(script, _)| *script) {
+        let key = FallbackKey::new(script, None);
+        let rest: Vec<_> = collection
+            .fallback_families(key)
+            .filter(|f| !ours.contains(f))
+            .collect();
+        collection.set_fallbacks(key, ours.iter().copied().chain(rest));
+    }
+}

@@ -19,6 +19,11 @@
 <!-- screenshot: hero -->
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png"><img src="docs/images/hero-light.png" alt="The Main window, with the Panel beside it and the Picker open in front" width="900"></picture>
 
+<br><br>
+<img src="docs/promo/video/snipdeck-promo.gif" alt="An animated tour of Snipdeck" width="720">
+
+[Watch the full 97-second tour (MP4)](docs/promo/video/snipdeck-promo.mp4)
+
 </div>
 
 ---
@@ -173,7 +178,7 @@ Rendered from the app's own interface, in light or dark to match your GitHub the
 </p>
 
 <p align="center">
-  <img src="docs/images/editor-tools-light.png" alt="The item editor with Text tools open: monospace font, line numbers, find and replace" width="380">
+  <img src="docs/images/editor-tools-light.png" alt="The item editor with Text tools open: monospace font, line numbers, find and replace, undo last change" width="380">
   <br><sub><b>Text tools</b>: find and replace, case changes, trim and sort, on texts of any length.</sub>
 </p>
 

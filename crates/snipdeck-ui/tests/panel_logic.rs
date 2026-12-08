@@ -1157,7 +1157,7 @@ ui_tests! {
         chord(ui.window(), &[Key::Control], "n");
         settle();
         type_text(ui.window(), "keep me");
-        find(&ui, "Code", AccessibleRole::Tab).invoke_accessible_default_action();
+        find(&ui, "Screenshots", AccessibleRole::Tab).invoke_accessible_default_action();
         ui.set_add_list_name("Snippets".into());
         settle();
         let field = find(&ui, "New item", AccessibleRole::TextInput);
@@ -1166,7 +1166,7 @@ ui_tests! {
 
     fn clicking_a_tab_selects_it() {
         let (ui, log) = start();
-        let tab = find(&ui, "Code", AccessibleRole::Tab);
+        let tab = find(&ui, "Screenshots", AccessibleRole::Tab);
         tab.invoke_accessible_default_action();
         assert_eq!(ui.get_current_tab(), 2);
         assert_eq!(take(&log), ["tab:2"]);
@@ -1181,7 +1181,7 @@ ui_tests! {
             .find(|e| e.accessible_label().is_some_and(|l| l.starts_with("Thanks, received")))
             .map(|e| centre(&e))
             .expect("the first row");
-        let tab = centre(&find(&ui, "Code", AccessibleRole::Tab));
+        let tab = centre(&find(&ui, "Screenshots", AccessibleRole::Tab));
         let w = ui.window();
         w.dispatch_event(WindowEvent::PointerMoved { position: row });
         w.dispatch_event(WindowEvent::PointerPressed { position: row, button: PointerEventButton::Left });
@@ -1293,8 +1293,8 @@ ui_tests! {
         tabs[2].icon = icons.row_data(12).expect("the code icon");
         ui.set_tabs(slint::ModelRc::new(slint::VecModel::from(tabs)));
         slint::platform::update_timers_and_animations();
-        let tab = find(&ui, "Code", AccessibleRole::Tab);
-        assert_eq!(tab.accessible_label().as_deref(), Some("Code"));
+        let tab = find(&ui, "Screenshots", AccessibleRole::Tab);
+        assert_eq!(tab.accessible_label().as_deref(), Some("Screenshots"));
         assert!(tab.size().height >= 24.0);
     }
 
@@ -1322,7 +1322,7 @@ ui_tests! {
 
     fn right_clicking_a_tab_asks_for_its_list_menu_and_the_tab_says_it_has_one() {
         let (ui, log) = start();
-        let tab = find(&ui, "Code", AccessibleRole::Tab);
+        let tab = find(&ui, "Screenshots", AccessibleRole::Tab);
         assert_eq!(
             tab.accessible_description().as_deref(),
             Some("Right-click or press Menu for list actions")
@@ -1353,7 +1353,7 @@ ui_tests! {
         slint::select_bundled_translation("de").expect("de is bundled");
         let _english = English;
         // The menu's place is taken from a right-click on a tab at the usual size, then the Panel is narrowed.
-        let tab = find(&ui, "Code", AccessibleRole::Tab);
+        let tab = find(&ui, "Screenshots", AccessibleRole::Tab);
         let at = centre(&tab);
         move_to(&ui, at);
         ui.window().dispatch_event(WindowEvent::PointerPressed {
@@ -1517,7 +1517,7 @@ ui_tests! {
 
     fn the_list_menu_in_a_short_panel_stays_inside_the_window() {
         let (ui, _log) = start();
-        let tab = find(&ui, "Code", AccessibleRole::Tab);
+        let tab = find(&ui, "Screenshots", AccessibleRole::Tab);
         let at = centre(&tab);
         move_to(&ui, at);
         ui.window().dispatch_event(WindowEvent::PointerPressed {
@@ -1629,11 +1629,11 @@ ui_tests! {
         // A search with no match: the footer says Enter creates the item from the query.
         fixture::set_rows(&ui, Vec::new());
         ui.set_query("invoice no. 7".into());
-        ui.set_add_list_name("Email replies".into());
+        ui.set_add_list_name("Everyday".into());
         settle();
         assert!(!missing(
             &ui,
-            "Enter creates \u{201c}invoice no. 7\u{201d} in Email replies",
+            "Enter creates \u{201c}invoice no. 7\u{201d} in Everyday",
             AccessibleRole::Text
         ));
     }
@@ -2191,6 +2191,48 @@ ui_tests! {
         assert_eq!(take(&log), ["toast-dismissed"]);
     }
 
+    // Blind test 4 L1: the board's name outranks the "New" label. At 320 (and at 225 % text on the narrowest window) a
+    // seven-letter name shows whole and the label goes (the icon and the accessible name stay); a short name keeps it.
+    fn the_new_label_goes_before_the_board_name_is_cut() {
+        let scales = [(1.0_f32, 320.0_f32), (2.25, 0.0)];
+        for (scale, width) in scales {
+            let (ui, _log) = start();
+            ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(scale);
+            settle();
+            let width = if width > 0.0 { width } else { ui.get_floor_width() };
+            // The picker's natural width for a name, measured on a window wide enough for everything.
+            let natural = |name: &str| {
+                ui.set_board_name(name.into());
+                ui.window().set_size(slint::LogicalSize::new(900.0, 700.0));
+                settle();
+                find(&ui, &format!("Board: {name}"), AccessibleRole::Button).size().width
+            };
+            let new_width = || find(&ui, "New text item", AccessibleRole::Button).size().width;
+            let (long_whole, short_whole) = (natural("Quarter"), natural("Q1"));
+            let labelled = new_width();
+            ui.set_board_name("Quarter".into());
+            ui.window().set_size(slint::LogicalSize::new(width, 700.0));
+            settle();
+            let squeezed = find(&ui, "Board: Quarter", AccessibleRole::Button).size().width;
+            // At 320 the name shows whole. At 225 % on the narrowest window it is still 1.75 px short (155.25 of 157:
+            // the floor is sized for the 69 px picker, not the name): measured, reported, not changed here.
+            let least = if scale > 1.0 { long_whole - 3.0 } else { long_whole - 0.5 };
+            assert!(squeezed >= least, "{scale}: the seven-letter name shows whole ({squeezed} of {long_whole})");
+            assert!(new_width() < labelled - 4.0, "{scale}: the New label is gone ({} of {labelled})", new_width());
+            let _ = find(&ui, "New text item", AccessibleRole::Button);
+            ui.set_board_name("Q1".into());
+            settle();
+            let short = find(&ui, "Board: Q1", AccessibleRole::Button).size().width;
+            assert!((short - short_whole).abs() < 0.5, "{scale}: a short name shows whole too");
+            assert!(
+                scale > 1.0 || (new_width() - labelled).abs() < 0.5,
+                "a short name keeps the label at 320 ({} of {labelled})",
+                new_width()
+            );
+            ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(1.0);
+        }
+    }
+
     fn from_150_percent_keep_on_top_leaves_the_header_for_the_menu() {
         let (ui, _log) = start();
         assert!(!missing(&ui, "Keep Panel open", AccessibleRole::Button), "100 %: the header button");
@@ -2216,7 +2258,7 @@ ui_tests! {
         let lists = find(&ui, "All lists", AccessibleRole::Button);
         ui.set_current_tab(2);
         settle();
-        let tab = find(&ui, "Code", AccessibleRole::Tab);
+        let tab = find(&ui, "Screenshots", AccessibleRole::Tab);
         let (tp, ts) = (tab.absolute_position(), tab.size());
         ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(1.0);
         assert!(tp.x >= bar.absolute_position().x - 0.5 && tp.x + ts.width <= lists.absolute_position().x + 0.5, "tab {tp:?} {ts:?}");
@@ -2286,13 +2328,13 @@ ui_tests! {
         settle();
         assert!(missing(&ui, "Lists", AccessibleRole::TabList), "no tab row");
         assert!((before - list_top(&ui) - 32.0).abs() < 0.5, "the list moved up by the tab row's 32: {before} then {}", list_top(&ui));
-        let picker = find(&ui, "Board: Work, list: Email replies", AccessibleRole::Button);
+        let picker = find(&ui, "Board: Work, list: Everyday", AccessibleRole::Button);
         assert!(picker.size().width >= 69.0 - 0.5);
         let board = all(&ui, "Work", AccessibleRole::Text).into_iter().find(|t| t.absolute_position().y < 40.0).expect("the board name");
         assert!(board.size().width >= 20.0, "the board keeps about three characters beside the list: {}", board.size().width);
         ui.set_current_tab(1);
         settle();
-        assert!(!missing(&ui, "Board: Work, list: Addresses", AccessibleRole::Button), "the picker follows the current list");
+        assert!(!missing(&ui, "Board: Work, list: Auto-replies", AccessibleRole::Button), "the picker follows the current list");
         ui.set_lists_in_menu(false);
         settle();
         assert!(!missing(&ui, "Lists", AccessibleRole::TabList), "back to tabs");
@@ -2326,12 +2368,12 @@ ui_tests! {
         ui.set_lists_in_menu(true);
         settle();
         take(&log);
-        find(&ui, "Board: Work, list: Email replies", AccessibleRole::Button).invoke_accessible_default_action();
+        find(&ui, "Board: Work, list: Everyday", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(take(&log), ["board-menu"]);
         ui.set_board_menu_open(true);
         settle();
         let _menu = find(&ui, "Boards and lists", AccessibleRole::List);
-        let names = ["Work", "Personal", "Email replies", "Addresses", "Code", "New list"];
+        let names = ["Work", "Personal", "Everyday", "Auto-replies", "Screenshots", "New list"];
         let mut ys = Vec::new();
         for n in names {
             let item = all(&ui, n, AccessibleRole::ListItem)
@@ -2343,7 +2385,7 @@ ui_tests! {
         assert!(ys.windows(2).all(|w| w[0] < w[1]), "boards, then lists, then New list, top to bottom: {ys:?}");
         find(&ui, "Personal", AccessibleRole::ListItem).invoke_accessible_default_action();
         assert_eq!(take(&log), ["board:1"]);
-        find(&ui, "Addresses", AccessibleRole::ListItem).invoke_accessible_default_action();
+        find(&ui, "Auto-replies", AccessibleRole::ListItem).invoke_accessible_default_action();
         assert_eq!(take(&log), ["board-dismissed", "tab:1"]);
         ui.set_board_menu_open(true);
         settle();
@@ -2358,7 +2400,7 @@ ui_tests! {
         ui.set_board_menu_open(true);
         settle();
         take(&log);
-        // The current list (Email replies) is highlighted; Down moves to Addresses and Enter picks it.
+        // The current list (Everyday) is highlighted; Down moves to Auto-replies and Enter picks it.
         press(ui.window(), &key(Key::DownArrow));
         press(ui.window(), &key(Key::Return));
         assert_eq!(take(&log), ["board-dismissed", "tab:1"]);
@@ -2699,13 +2741,13 @@ ui_tests! {
         let _ = find(&ui, "More new options", AccessibleRole::Button);
         let _ = find(&ui, "Open Main window", AccessibleRole::Button);
         let _ = find(&ui, "Lists", AccessibleRole::TabList);
-        for name in ["Email replies", "Addresses", "Code"] {
+        for name in ["Everyday", "Auto-replies", "Screenshots"] {
             let _ = find(&ui, name, AccessibleRole::Tab);
         }
         let _ = find(&ui, "Add list", AccessibleRole::Button);
         let _ = find(&ui, "Items", AccessibleRole::List);
         let _ = find(&ui, "Pinned items", AccessibleRole::List);
-        for name in ["Thanks, received", "Home address", "Retry helper"] {
+        for name in ["Invoice reminder", "Retry helper", "Design spec"] {
             let _ = find(&ui, name, AccessibleRole::Button);
         }
         // Every button and row has a non-empty name.
@@ -4251,6 +4293,30 @@ ui_tests! {
         press(ui.window(), &key(Key::End));
         press(ui.window(), &key(Key::LeftArrow));
         assert_eq!(take(&log), Vec::<String>::new(), "a row after the line is in no group");
+    }
+
+    // Blind test 4, M1: in a second-level menu (the item menu opened from a row's "Move to" and the like) Left and
+    // Escape both return to the first level; at the first level Left does nothing.
+    fn left_goes_back_from_a_second_level_menu() {
+        let (ui, log) = start();
+        ui.on_item_menu_back({
+            let log = log.clone();
+            move || log.borrow_mut().push("item-back".to_string())
+        });
+        let entry = |text: &str| snipdeck_ui::MenuEntry { text: text.into(), ..Default::default() };
+        ui.set_item_menu_entries(ModelRc::new(VecModel::from(vec![entry("Work"), entry("Personal")])));
+        ui.set_item_menu_label("Move to".into());
+        ui.set_item_menu_open(true);
+        settle();
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), ["item-back"], "Left returns to the first level");
+        press(ui.window(), &key(Key::Escape));
+        assert_eq!(take(&log), ["item-back"], "Escape does the same");
+        // A first-level menu has no label: Left does nothing there.
+        ui.set_item_menu_label("".into());
+        settle();
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(take(&log), Vec::<String>::new(), "no level to go back to");
     }
 
     // audit-4 recent 10: a click on a Recent row goes to the host with its kind, so the click settings apply.

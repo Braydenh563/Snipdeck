@@ -327,6 +327,7 @@ where
     /// The Panel's window gained or lost the keyboard. A docked Panel that has it stays out.
     pub fn set_panel_focused(&mut self, focused: bool) {
         self.panel_focused = focused;
+        self.keys_asked = None;
     }
 
     /// Time passed (the host calls this every [`dock::TICK`] while
@@ -397,7 +398,11 @@ where
         self.panel_end_modes();
         self.panel_revealed = None;
         self.panel_viewer = None;
-        if std::mem::take(&mut self.panel_focused) {
+        self.panel_grid = false;
+        // A Panel the hotkey just opened may be taking the keyboard as it tucks: the Target
+        // gets it back either way.
+        let asked = self.keys_asked.is_some();
+        if std::mem::take(&mut self.panel_focused) | asked {
             self.target.refocus();
         }
         self.dock_act(DockAction::Collapse)
@@ -442,6 +447,7 @@ where
             DockAction::Collapse => {
                 // A menu cannot stay open on a strip six pixels wide.
                 self.menu = PanelMenu::None;
+                self.keys_asked = None;
                 self.dock_fresh = false;
                 if self.target.cursor().is_none() {
                     // Nothing will say that the pointer is off the tab: the window reports only

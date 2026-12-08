@@ -234,7 +234,28 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     // Events from service threads become calls on this thread, through the binding.
     let look = platform::system_look();
     let callbacks = Callbacks {
-        on_hotkey: Box::new(|action| on_ui_thread(move |b| b.hotkey(action))),
+        // Panel presses are counted on the way: a run that queues while the UI thread is busy
+        // (the chord spammed) arrives as one delivery and is settled at once.
+        on_hotkey: Box::new({
+            let panel = std::sync::Arc::new(snipdeck_app::presses::PressQueue::default());
+            move |action| {
+                if action != snipdeck_app::settings::HotkeyAction::TogglePanel {
+                    on_ui_thread(move |b| b.hotkey(action));
+                } else if panel.push() {
+                    // Taken first thing on the UI thread, whatever happens next: a count left
+                    // standing would stop every later press from posting.
+                    let queued = std::sync::Arc::clone(&panel);
+                    let posted = slint::invoke_from_event_loop(move || {
+                        let presses = queued.take();
+                        with_binding(|b| b.hotkey_presses(action, presses));
+                    });
+                    if posted.is_err() {
+                        panel.take();
+                        snipdeck_app::trace!("hotkey for the UI thread dropped");
+                    }
+                }
+            }
+        }),
         // A later launch's request: acted on here, then acknowledged (the launch waits for that).
         on_request: Box::new(|request, ack| {
             if slint::invoke_from_event_loop(move || deliver_request(request, ack)).is_err() {
@@ -278,6 +299,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     // (without one `invoke_from_event_loop` fails and the event, e.g. a second launch's show
     // request, would be lost).
     select_backend()?;
+    snipdeck_ui::fonts::register_styles_fallback();
     // `SNIPDECK_DIAG=render`: the paint hooks go on this (the UI) thread before any window.
     snipdeck_app::diag::start();
     let instance_id = if args.demo {
@@ -647,10 +669,11 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     {
         snipdeck_app::trace!("start-up requests dropped");
     }
-    // The Panel steps down from topmost while one of the app's regular windows has the focus.
-    snipdeck_app::native_window::on_own_window_active(|active| {
-        with_binding(|b| b.own_window_active(active));
+    // The Panel is restacked as the focus moves among the regular windows (Main never covers it).
+    snipdeck_app::native_window::on_own_focus(|focus| {
+        with_binding(|b| b.own_focus(focus));
     });
+    snipdeck_app::native_window::on_main_raised(|| with_binding(Binding::main_raised));
     // The item editor opens from the Panel, the Main window and the Picker; one binding draws it.
     let item_editor = Rc::new(Controller::bind_item_editor(&controller));
     // What a clean end saves, run after the event loop and when Windows ends the session.
@@ -1063,9 +1086,11 @@ fn effect_handler(
             show_after_eyedropper(&main_ui, &settings_ui, &help_ui);
         }
         Effect::HidePanel
+        | Effect::RaisePanel
         | Effect::ShowSymbols
         | Effect::ShowColours
         | Effect::HideColours
+        | Effect::SavePalette(_)
         | Effect::MoveWindow(..)
         | Effect::PlaceWindow(_)
         | Effect::NewItem

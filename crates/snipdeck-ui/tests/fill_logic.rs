@@ -475,7 +475,7 @@ ui_tests! {
     fn the_preview_text_follows_the_host() {
         let (ui, _log) = start();
         settle();
-        let first_line = "Hello Ada,\n\nA gentle reminder that the invoice is due.\n\nThanks,\nSnipdeck";
+        let first_line = fixture::INVOICE_PREVIEW;
         assert!(!all(&ui, first_line, AccessibleRole::Text).is_empty());
         ui.set_preview("Hello Grace".into());
         settle();

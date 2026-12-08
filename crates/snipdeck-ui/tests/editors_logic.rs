@@ -926,16 +926,16 @@ ui_tests! {
     fn the_list_select_opens_in_place_chooses_and_closes_with_escape() {
         let (ui, log) = item_editor();
         let combo = find(&ui, "List", AccessibleRole::Combobox);
-        assert_eq!(combo.accessible_value().as_deref(), Some("Email replies"));
+        assert_eq!(combo.accessible_value().as_deref(), Some("Everyday"));
         assert_eq!(combo.accessible_expanded(), Some(false));
         combo.invoke_accessible_default_action();
         settle();
         assert_eq!(combo.accessible_expanded(), Some(true));
-        for name in ["Email replies", "Addresses", "Code"] {
+        for name in ["Everyday", "Auto-replies", "Screenshots"] {
             let item = find(&ui, name, AccessibleRole::ListItem);
             assert!(item.size().height >= MIN_HIT, "{name}");
         }
-        assert_eq!(find(&ui, "Email replies", AccessibleRole::ListItem).accessible_checked(), Some(true));
+        assert_eq!(find(&ui, "Everyday", AccessibleRole::ListItem).accessible_checked(), Some(true));
 
         // Esc closes the list and leaves the editor open.
         press_key(&ui, Key::Escape);
@@ -945,10 +945,10 @@ ui_tests! {
 
         combo.invoke_accessible_default_action();
         settle();
-        find(&ui, "Code", AccessibleRole::ListItem).invoke_accessible_default_action();
+        find(&ui, "Screenshots", AccessibleRole::ListItem).invoke_accessible_default_action();
         settle();
         assert_eq!(ui.get_list_index(), 2);
-        assert_eq!(combo.accessible_value().as_deref(), Some("Code"));
+        assert_eq!(combo.accessible_value().as_deref(), Some("Screenshots"));
         assert_eq!(combo.accessible_expanded(), Some(false));
         assert!(ui.get_dirty());
     }
@@ -1816,7 +1816,7 @@ ui_tests! {
         assert_eq!(only.accessible_enabled(), Some(false));
         assert_eq!(
             only.accessible_description().as_deref(),
-            Some("The only board can't be deleted")
+            Some("The only board can’t be deleted")
         );
     }
 
@@ -2050,6 +2050,79 @@ ui_tests! {
             }
         }
         assert!(checked >= 8, "{checked}");
+    }
+
+    // The New tag form takes its colour and its place with its name, and Add makes all three in one request.
+    fn a_new_tag_takes_its_colour_and_its_parent_with_its_name() {
+        let ui = TagManager::new().expect("tag manager");
+        fixture::tag_manager(&ui);
+        ui.set_paths(ModelRc::new(VecModel::from(
+            ["billing", "meeting", "sql", "long", "unused"].map(slint::SharedString::from).to_vec(),
+        )));
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_create_requested(move |n, a, p| log.borrow_mut().push(format!("create:{n}:{a}:{p}")));
+        }
+        // Just a name: a top-level tag with no colour, as before.
+        ui.invoke_focus_new();
+        type_text(ui.window(), "plain");
+        press(ui.window(), "\n");
+        settle();
+        assert_eq!(take(&log), ["create:plain:-1:-1"]);
+        ui.invoke_finish_create();
+        settle();
+        assert_eq!((ui.get_new_colour(), ui.get_new_parent()), (-1, -1));
+
+        // A colour and a place: the form shows both, and the request carries them.
+        ui.invoke_focus_new();
+        type_text(ui.window(), "ledger");
+        find(&ui, "Colour and place…", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert!(ui.get_options_open());
+        find(&ui, "Teal", AccessibleRole::RadioButton).invoke_accessible_default_action();
+        settle();
+        assert_eq!(ui.get_new_colour(), 1);
+        assert!(ui.get_options_open(), "a colour keeps the dialog open for the place");
+        assert!(ui.get_options_open(), "the dialog is open");
+        find(&ui, "sql", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert!(!ui.get_options_open());
+        assert_eq!(ui.get_new_parent(), 2);
+        assert_eq!(ui.get_new_summary(), "Teal, under sql");
+        find(&ui, "Add tag", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["create:ledger:1:2"]);
+        // The form says what Add will make, and is empty again once the host accepted it.
+        ui.invoke_finish_create();
+        settle();
+        assert_eq!((ui.get_new_colour(), ui.get_new_parent()), (-1, -1));
+        assert_eq!(ui.get_new_text(), "");
+
+        // Esc closes the dialog and keeps what was chosen; the keyboard goes back to the name field.
+        find(&ui, "Colour and place…", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        find(&ui, "Teal", AccessibleRole::RadioButton).invoke_accessible_default_action();
+        find(&ui, "sql", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        find(&ui, "Colour and place…", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        press_key(&ui, Key::Escape);
+        settle();
+        assert!(!ui.get_options_open());
+        assert_eq!((ui.get_new_colour(), ui.get_new_parent()), (1, 2));
+        assert!(ui.get_new_focused(), "the keyboard is back in the New tag field");
+        assert_eq!(take(&log), Vec::<String>::new());
+
+        // The list changing under the chosen parent (an undo, a delete) must not nest under another tag.
+        ui.set_paths(ModelRc::new(VecModel::from(
+            ["meeting", "sql", "billing", "long", "unused"].map(slint::SharedString::from).to_vec(),
+        )));
+        settle();
+        assert_eq!(ui.get_new_parent(), -1);
+        assert_eq!(ui.get_new_colour(), 1, "the colour stays");
     }
 
     // ---- Settings -------------------------------------------------------------------------------
@@ -2292,6 +2365,20 @@ ui_tests! {
                 let said = find(&ui, row, AccessibleRole::Groupbox).accessible_description().unwrap_or_default();
                 assert_eq!(said.starts_with("Used only when"), !on, "{row}, trigger {trigger}: {said}");
             }
+        }
+    }
+
+    // Recent can be kept for one day; the row then says "1 day", not "1 days".
+    fn the_recent_row_words_one_day_as_one() {
+        let (ui, _log) = settings();
+        for (days, said) in [(1, "200 copies or 1 day,"), (7, "200 copies or 7 days,")] {
+            ui.set_recent_max_days(days);
+            settle();
+            let row = find(&ui, "Keep what you copy in Recent", AccessibleRole::Groupbox);
+            let text = row.accessible_description().unwrap_or_default();
+            assert!(text.contains(said), "{days}: {text}");
+            // The stepper under it reads the same way: its unit follows the number.
+            assert_eq!(ui.get_recent_days_unit(), if days == 1 { "day" } else { "days" });
         }
     }
 
@@ -2625,6 +2712,32 @@ ui_tests! {
         settle();
         assert_eq!(take(&log), ["delete-backup:1"]);
         assert!(!missing(&ui, "Delete the backup of 2026-10-17", AccessibleRole::Button), "asking again from the start");
+    }
+
+    fn deleting_the_newest_backup_says_it_is_the_newest() {
+        let (ui, log) = settings();
+        take(&log);
+        find(&ui, "Delete the newest backup, 2026-10-18", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), Vec::<String>::new(), "one press only asks");
+        find(&ui, "Press again to delete the newest backup, 2026-10-18, for good", AccessibleRole::Button)
+            .invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["delete-backup:0"]);
+    }
+
+    fn a_first_row_from_another_library_is_not_called_the_newest() {
+        let (ui, _log) = settings();
+        ui.set_backups(ModelRc::new(VecModel::from(vec![BackupRow {
+            date: "2026-10-18".into(),
+            size: "34 KB".into(),
+            kind: 5,
+        }])));
+        settle();
+        find(&ui, "Delete the backup of 2026-10-18", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        let _ = find(&ui, "Press again to delete the backup of 2026-10-18 for good", AccessibleRole::Button);
+        assert!(missing(&ui, "Press again to delete the newest backup, 2026-10-18, for good", AccessibleRole::Button));
     }
 
     fn the_support_backup_and_data_sections_report_their_gestures() {

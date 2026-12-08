@@ -61,6 +61,24 @@ fn with_picker(w: &mut World, answer: Option<PathBuf>) -> FakeFilePicker {
 }
 
 #[test]
+fn a_symbol_paste_toast_names_the_symbol_and_a_copy_stays_plain() {
+    // blind test 3 #11: "Pasted" alone does not say which of two near-identical faces went in.
+    let mut w = world();
+    w.ctl.use_symbol(&emoji(), UseMode::Paste);
+    let toast = w.ctl.view().toast.expect("toast").message;
+    assert!(
+        matches!(&toast, ToastMessage::Pasted { item, .. } if item == "\u{1F600}"),
+        "the toast quotes the glyph itself, which needs no translation: {toast:?}"
+    );
+    w.ctl.use_symbol(&emoji(), UseMode::Copy);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::Copied,
+        "a copy is as plain as an item's copy"
+    );
+}
+
+#[test]
 fn a_click_with_a_target_pastes_the_emoji_text_and_remembers_it() {
     let mut w = world();
     let result = w.ctl.use_symbol(&emoji(), UseMode::Paste);

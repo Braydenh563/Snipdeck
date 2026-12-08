@@ -147,6 +147,9 @@ msgstr "AAA 7"
 msgid "AAA large 4.5"
 msgstr "AAA grand 4,5"
 
+msgid "AAA: 7 or more. AA: 4.5 or more. L: large text only, 3 or more. -: below 3."
+msgstr "AAA : 7 ou plus. AA : 4,5 ou plus. L : texte large seulement, 3 ou plus. - : moins de 3."
+
 msgid "APCA Lc {}"
 msgstr "APCA Lc {}"
 
@@ -413,8 +416,8 @@ msgstr "Fond : blanc"
 msgid "Backed up"
 msgstr "Sauvegardé"
 
-msgid "Backed up, but {} item could not be included: \"{}\". Its attachment could not be read."
-msgid_plural "Backed up, but {} items could not be included, such as \"{}\". Their attachments could not be read."
+msgid "Backed up, but {} item could not be included: “{}”. Its attachment could not be read."
+msgid_plural "Backed up, but {} items could not be included, such as “{}”. Their attachments could not be read."
 msgstr[0] "Sauvegarde faite, mais {} extrait n’a pas pu être inclus : « {} ». Sa pièce jointe est illisible."
 msgstr[1] "Sauvegarde faite, mais {} extraits n’ont pas pu être inclus, par exemple « {} ». Leurs pièces jointes sont illisibles."
 
@@ -436,7 +439,7 @@ msgstr "Sauvegardes et vos données"
 msgid "Beeftext export"
 msgstr "Export Beeftext"
 
-msgid "Before a choice option, it is the one to start on. An empty option is the \"none\" choice."
+msgid "Before a choice option, it is the one to start on. An empty option is the “none” choice."
 msgstr "Devant une option, il marque celle qui est choisie au départ. Une option vide est le choix « aucun »."
 
 msgid "Below"
@@ -681,6 +684,9 @@ msgstr "Un clic rend l’échantillon actuel · Shift+clic le copie"
 msgid "Click me to paste"
 msgstr "Cliquez pour coller"
 
+msgid "Click one item to see its details."
+msgstr "Cliquez sur un extrait pour voir ses détails."
+
 msgid "Click or Enter pastes. Shift+click or Shift+Enter copies."
 msgstr "Clic ou Enter colle. Shift+clic ou Shift+Enter copie."
 
@@ -735,6 +741,12 @@ msgstr "Réduire la barre latérale (Ctrl+B)"
 msgid "Colour"
 msgstr "Couleur"
 
+msgid "Colour and place of the new tag"
+msgstr "Couleur et emplacement de la nouvelle étiquette"
+
+msgid "Colour and place…"
+msgstr "Couleur et emplacement…"
+
 msgid "Colour label"
 msgstr "Libellé de couleur"
 
@@ -743,6 +755,9 @@ msgstr "Couleur du groupe « {} »"
 
 msgid "Colour of tag {}"
 msgstr "Couleur de l’étiquette {}"
+
+msgid "Colour of the new tag"
+msgstr "Couleur de la nouvelle étiquette"
 
 msgid "Colours"
 msgstr "Couleurs"
@@ -782,6 +797,9 @@ msgstr "Contenu"
 
 msgid "Contrast"
 msgstr "Contraste"
+
+msgid "Contrast grid"
+msgstr "Grille de contraste"
 
 msgid "Control"
 msgstr "Contrôle"
@@ -834,6 +852,24 @@ msgstr "Copier une couleur choisie à l'écran"
 msgid "Copy all"
 msgstr "Tout copier"
 
+msgid "Copy all as CSS variables"
+msgstr "Tout copier en variables CSS"
+
+msgid "Copy all as HEX"
+msgstr "Tout copier en HEX"
+
+msgid "Copy all as JSON"
+msgstr "Tout copier en JSON"
+
+msgid "Copy all as SCSS"
+msgstr "Tout copier en SCSS"
+
+msgid "Copy all as Tailwind"
+msgstr "Tout copier en Tailwind"
+
+msgid "Copy all comma-separated"
+msgstr "Tout copier séparé par des virgules"
+
 msgid "Copy as"
 msgstr "Copier en tant que"
 
@@ -873,32 +909,8 @@ msgstr "Copier {} {}"
 msgid "CopyQ export"
 msgstr "Export CopyQ"
 
-msgid "Couldn't change the Windows start-up entry"
-msgstr "Impossible de modifier l'entrée de démarrage de Windows"
-
-msgid "Couldn't open that window"
-msgstr "Impossible d'ouvrir cette fenêtre"
-
-msgid "Couldn't open the folder"
-msgstr "Impossible d'ouvrir le dossier"
-
-msgid "Couldn't open the link"
-msgstr "Impossible d'ouvrir le lien"
-
-msgid "Couldn't open the log folder"
-msgstr "Impossible d'ouvrir le dossier des journaux"
-
-msgid "Couldn't open this item"
-msgstr "Impossible d'ouvrir cet extrait"
-
-msgid "Couldn't pick a colour from the screen"
-msgstr "Impossible de choisir une couleur à l'écran"
-
-msgid "Couldn't save a draft of what you typed"
-msgstr "Impossible d'enregistrer un brouillon de ce que vous avez tapé"
-
-msgid "Couldn't start the screenshot tool"
-msgstr "Impossible de lancer l'outil de capture d'écran"
+msgid "Couldn’t change the Windows startup entry"
+msgstr "Impossible de modifier l’entrée de démarrage de Windows"
 
 msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
 msgstr "Impossible de vider les anciens extraits de la Corbeille. Redémarrez Snipdeck pour réessayer ; si cela échoue encore, vérifiez que le dossier de données est accessible en écriture."
@@ -996,8 +1008,26 @@ msgstr "Impossible de créer la sauvegarde du jour : le fichier est utilisé ou 
 msgid "Couldn’t make today’s backup: the disk is full. Free up some space, then use Back up now in Settings."
 msgstr "Impossible de créer la sauvegarde du jour : le disque est plein. Libérez de l’espace, puis utilisez Sauvegarder maintenant dans les paramètres."
 
+msgid "Couldn’t open that window"
+msgstr "Impossible d'ouvrir cette fenêtre"
+
 msgid "Couldn’t open the encryption key. Nothing was saved."
 msgstr "Impossible d’ouvrir la clé de chiffrement. Rien n’a été enregistré."
+
+msgid "Couldn’t open the folder"
+msgstr "Impossible d'ouvrir le dossier"
+
+msgid "Couldn’t open the link"
+msgstr "Impossible d'ouvrir le lien"
+
+msgid "Couldn’t open the log folder"
+msgstr "Impossible d'ouvrir le dossier des journaux"
+
+msgid "Couldn’t open this item"
+msgstr "Impossible d'ouvrir cet extrait"
+
+msgid "Couldn’t pick a colour from the screen"
+msgstr "Impossible de choisir une couleur à l'écran"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "Impossible d’accéder au presse-papiers. Une autre application l’utilise peut-être."
@@ -1035,11 +1065,17 @@ msgstr "Impossible de restaurer cette sauvegarde : le disque est plein. Libérez
 msgid "Couldn’t restore that backup: your library is locked. Unlock it, then try again."
 msgstr "Impossible de restaurer cette sauvegarde : votre bibliothèque est verrouillée. Déverrouillez-la, puis réessayez."
 
+msgid "Couldn’t save a draft of what you typed"
+msgstr "Impossible d'enregistrer un brouillon de ce que vous avez tapé"
+
 msgid "Couldn’t save this item. Nothing was changed."
 msgstr "Impossible d’enregistrer cet extrait. Rien n’a été modifié."
 
 msgid "Couldn’t save your settings. Snipdeck will try again."
 msgstr "Impossible d’enregistrer vos paramètres. Snipdeck va réessayer."
+
+msgid "Couldn’t start the screenshot tool"
+msgstr "Impossible de lancer l'outil de capture d'écran"
 
 msgid "Couldn’t start typing triggers. Nothing will be expanded or suggested."
 msgstr "Impossible de démarrer les déclencheurs à la frappe. Rien ne sera développé ni proposé."
@@ -1164,6 +1200,9 @@ msgstr "Supprimer la liste {}"
 msgid "Delete list {}?"
 msgstr "Supprimer la liste {} ?"
 
+msgid "Delete newest for good"
+msgstr "Supprimer la plus récente définitivement"
+
 msgid "Delete selected item for good"
 msgstr "Supprimer définitivement l’extrait sélectionné"
 
@@ -1181,6 +1220,9 @@ msgstr "Supprimer l'étiquette…"
 
 msgid "Delete the backup of {}"
 msgstr "Supprimer la sauvegarde du {}"
+
+msgid "Delete the newest backup, {}"
+msgstr "Supprimer la sauvegarde la plus récente, {}"
 
 msgid "Delete what Recent has kept?"
 msgstr "Supprimer ce que Récent a conservé ?"
@@ -1412,7 +1454,7 @@ msgstr "Toutes les listes avec leurs extraits. Modifier change le nom, la couleu
 msgid "Everything checks out."
 msgstr "Tout est en ordre."
 
-msgid "Everything in the Trash is deleted for good. This can't be undone."
+msgid "Everything in the Trash is deleted for good. This can’t be undone."
 msgstr "Tout ce qui se trouve dans la corbeille sera supprimé définitivement. Cette action est irréversible."
 
 msgid "Everything in your library goes: boards, lists, items, images, drafts and backups. Export first if you want a copy. Your settings stay. Deleted files may still be recoverable with disk tools unless your disk is encrypted."
@@ -1430,8 +1472,17 @@ msgstr "Développer la barre latérale (Ctrl+B)"
 msgid "Expand triggers as I type"
 msgstr "Développer les déclencheurs à la frappe"
 
+msgid "Export as GIMP palette (.gpl)…"
+msgstr "Exporter en palette GIMP (.gpl)…"
+
+msgid "Export as PNG picture…"
+msgstr "Exporter en image PNG…"
+
 msgid "Export as text"
 msgstr "Exporter en texte"
+
+msgid "Export as text file (.txt)…"
+msgstr "Exporter en fichier texte (.txt)…"
 
 msgid "Export library"
 msgstr "Exporter la bibliothèque"
@@ -1763,7 +1814,7 @@ msgstr "Icône"
 msgid "Icons"
 msgstr "Icônes"
 
-msgid "Icons can't be added to a list yet"
+msgid "Icons can’t be added to a list yet"
 msgstr "Les icônes ne peuvent pas encore être ajoutées à une liste"
 
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
@@ -1954,8 +2005,10 @@ msgstr "Garder dans Récents ce que vous copiez"
 msgid "Keep what you copy in Recent?"
 msgstr "Garder dans Récents ce que vous copiez ?"
 
-msgid "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
-msgstr "Conserve le texte que vous copiez pour les {} dernières copies ou les {} derniers jours, selon la première limite atteinte, afin que vous puissiez le retrouver ou l’enregistrer dans une liste. Les extraits sensibles, les gestionnaires de mots de passe et les applications que vous excluez ne sont jamais conservés."
+msgid "Keeps the text you copy, for the last {} copies or {} day, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
+msgid_plural "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept."
+msgstr[0] "Conserve le texte que vous copiez pour les {} dernières copies ou {} jour, selon la première limite atteinte, afin que vous puissiez le retrouver ou l’enregistrer dans une liste. Les extraits sensibles, les gestionnaires de mots de passe et les applications que vous excluez ne sont jamais conservés."
+msgstr[1] "Conserve le texte que vous copiez pour les {} dernières copies ou les {} derniers jours, selon la première limite atteinte, afin que vous puissiez le retrouver ou l’enregistrer dans une liste. Les extraits sensibles, les gestionnaires de mots de passe et les applications que vous excluez ne sont jamais conservés."
 
 msgid "Keyboard shortcuts"
 msgstr "Raccourcis clavier"
@@ -2375,6 +2428,9 @@ msgstr "Imbriquer l’étiquette {} sous"
 msgid "Nest tag {} under another"
 msgstr "Imbriquer l’étiquette {} sous une autre"
 
+msgid "Nest under"
+msgstr "Imbriquer sous"
+
 msgid "Nest under…"
 msgstr "Imbriquer dans…"
 
@@ -2594,8 +2650,10 @@ msgstr "Rien n’a encore été copié"
 msgid "Nothing has this label"
 msgstr "Rien n’a cette étiquette"
 
-msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept."
-msgstr "Rien n’est conservé tant que vous ne répondez pas Oui, et vous pouvez le modifier à tout moment dans les Paramètres. Récent conserve le texte que vous copiez, uniquement sur cet ordinateur, pour les {} dernières copies ou les {} derniers jours, selon la première limite atteinte. Les mots de passe des gestionnaires de mots de passe et les extraits Sensibles ne sont jamais conservés."
+msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
+msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
+msgstr[0] "Rien n’est conservé tant que vous ne répondez pas Oui, et vous pouvez le modifier à tout moment dans les Paramètres. Récent conserve le texte que vous copiez, uniquement sur cet ordinateur, pour les {} dernières copies ou {} jour, selon la première limite atteinte. Les mots de passe des gestionnaires de mots de passe et les extraits Sensibles ne sont jamais conservés."
+msgstr[1] "Rien n’est conservé tant que vous ne répondez pas Oui, et vous pouvez le modifier à tout moment dans les Paramètres. Récent conserve le texte que vous copiez, uniquement sur cet ordinateur, pour les {} dernières copies ou les {} derniers jours, selon la première limite atteinte. Les mots de passe des gestionnaires de mots de passe et les extraits Sensibles ne sont jamais conservés."
 
 msgid "Nothing matches the filter"
 msgstr "Rien ne correspond au filtre"
@@ -2648,7 +2706,7 @@ msgstr "Rien n’a été ajouté. Les dossiers, et les fichiers ou images vides,
 msgid "Nothing with this tag matches “{}”."
 msgstr "Aucun extrait de cette étiquette ne correspond à « {} »."
 
-msgid "Nothing you copy in these programs is kept in Recent. Use the program's file name, for example keepass.exe."
+msgid "Nothing you copy in these programs is kept in Recent. Use the program’s file name, for example keepass.exe."
 msgstr "Rien de ce que vous copiez dans ces programmes n'est gardé dans Récents. Utilisez le nom de fichier du programme, par exemple keepass.exe."
 
 msgid "Numbers the first nine rows so pressing Alt+1 to 9 uses that item."
@@ -2828,7 +2886,7 @@ msgstr "Orange"
 msgid "Other colour"
 msgstr "Autre couleur"
 
-msgid "Outside that folder Snipdeck writes only the Windows start-up entry (if you turn it on) and the clipboard when you use an item."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on) and the clipboard when you use an item."
 msgstr "En dehors de ce dossier, Snipdeck n’écrit que l’entrée de démarrage de Windows (si vous l’activez) et le presse-papiers quand vous utilisez un extrait."
 
 msgid "PNG ink: dark (click for theme colour)"
@@ -2848,6 +2906,9 @@ msgstr "PNG, {} × {}, {}"
 
 msgid "PageUp or PageDown"
 msgstr "Page précédente ou Page suivante"
+
+msgid "Palette"
+msgstr "Palette"
 
 msgid "Panel"
 msgstr "Panneau"
@@ -3035,6 +3096,9 @@ msgstr "Export PhraseExpress (CSV)"
 msgid "Pick"
 msgstr "Choisir"
 
+msgid "Pick a colour and the tag it goes under. Esc closes."
+msgstr "Choisissez une couleur et l’étiquette sous laquelle elle ira. Esc ferme."
+
 msgid "Pick a colour from the screen"
 msgstr "Choisir une couleur à l'écran"
 
@@ -3137,6 +3201,9 @@ msgstr "Appuyez sur Ctrl+N dans la fenêtre principale, ou choisissez Nouvel ext
 msgid "Press again to delete the backup of {} for good"
 msgstr "Appuyez de nouveau pour supprimer définitivement la sauvegarde du {}"
 
+msgid "Press again to delete the newest backup, {}, for good"
+msgstr "Appuyez à nouveau pour supprimer définitivement la sauvegarde la plus récente, {}"
+
 msgid "Press the new shortcut"
 msgstr "Appuyez sur le nouveau raccourci"
 
@@ -3218,7 +3285,7 @@ msgstr "RGB"
 msgid "RTF"
 msgstr "RTF"
 
-msgid "Reach the notification's buttons"
+msgid "Reach the notification’s buttons"
 msgstr "Aller aux boutons de la notification"
 
 msgid "Ready. Press Test to check it."
@@ -3250,8 +3317,10 @@ msgstr[1] "Récent contient {n} copies. Le désactiver les supprime, sauf si vou
 msgid "Recent is locked"
 msgstr "Récents est verrouillé"
 
-msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and Sensitive items are never kept. You can change this any time in Settings."
-msgstr "Récents conserve le texte que vous copiez, sur cet ordinateur uniquement, pour les {} dernières copies ou les {} derniers jours, selon la première limite atteinte. Les mots de passe des gestionnaires de mots de passe et les extraits sensibles ne sont jamais conservés. Vous pouvez le modifier à tout moment dans les paramètres."
+msgid "Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings."
+msgid_plural "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings."
+msgstr[0] "Récents conserve le texte que vous copiez, sur cet ordinateur uniquement, pour les {} dernières copies ou {} jour, selon la première limite atteinte. Les mots de passe des gestionnaires de mots de passe et les extraits sensibles ne sont jamais conservés. Vous pouvez le modifier à tout moment dans les paramètres."
+msgstr[1] "Récents conserve le texte que vous copiez, sur cet ordinateur uniquement, pour les {} dernières copies ou les {} derniers jours, selon la première limite atteinte. Les mots de passe des gestionnaires de mots de passe et les extraits sensibles ne sont jamais conservés. Vous pouvez le modifier à tout moment dans les paramètres."
 
 msgid "Recent messages"
 msgstr "Messages récents"
@@ -3537,8 +3606,8 @@ msgstr "Enregistré dans {}. Le même texte était déjà dans {}."
 msgid "Saved {}"
 msgstr "Enregistré {}"
 
-msgid "Saved {}, but {} item could not be included: \"{}\". Its attachment could not be read."
-msgid_plural "Saved {}, but {} items could not be included, such as \"{}\". Their attachments could not be read."
+msgid "Saved {}, but {} item could not be included: “{}”. Its attachment could not be read."
+msgid_plural "Saved {}, but {} items could not be included, such as “{}”. Their attachments could not be read."
 msgstr[0] "{} enregistré, mais {} extrait n’a pas pu être inclus : « {} ». Sa pièce jointe est illisible."
 msgstr[1] "{} enregistré, mais {} extraits n’ont pas pu être inclus, par exemple « {} ». Leurs pièces jointes sont illisibles."
 
@@ -3709,6 +3778,9 @@ msgstr "Paramètres réinitialisés"
 
 msgid "Settings…"
 msgstr "Paramètres…"
+
+msgid "Shades of a colour…"
+msgstr "Ombres d’une couleur…"
 
 msgid "Shift Enter"
 msgstr "Shift Enter"
@@ -3980,7 +4052,7 @@ msgstr "Commencez à taper dans le panneau ou la fenêtre principale pour filtre
 msgid "Start with Windows"
 msgstr "Démarrer avec Windows"
 
-msgid "Start-up"
+msgid "Startup"
 msgstr "Démarrage"
 
 msgid "Stay in the tray"
@@ -4162,14 +4234,14 @@ msgstr "Ce fichier dépasse {} Mo, la taille maximale d’un extrait."
 msgid "That is too many files to add at once"
 msgstr "Il y a trop de fichiers à ajouter en une fois"
 
-msgid "That isn't a Ditto file."
-msgstr "Ce n'est pas un fichier Ditto."
-
 msgid "That isn’t a Beeftext export."
 msgstr "Ce n’est pas un export Beeftext."
 
 msgid "That isn’t a CopyQ export."
 msgstr "Ce n’est pas un export CopyQ."
+
+msgid "That isn’t a Ditto file."
+msgstr "Ce n'est pas un fichier Ditto."
 
 msgid "That isn’t a PhraseExpress CSV export."
 msgstr "Ce n’est pas un export CSV PhraseExpress."
@@ -4231,6 +4303,9 @@ msgstr "La sélection de couleur a expiré"
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr "La boîte de dialogue de fichiers n’a pas pu s’ouvrir. Saisissez plutôt le chemin."
 
+msgid "The first {} of {} colours."
+msgstr "Les {} premières couleurs sur {}."
+
 msgid "The form was closed without pasting"
 msgstr "Le formulaire a été fermé sans coller"
 
@@ -4287,7 +4362,7 @@ msgstr "La sauvegarde la plus récente date du {}."
 msgid "The newest crash report is {}."
 msgstr "Le rapport de plantage le plus récent est {}."
 
-msgid "The only board can't be deleted"
+msgid "The only board can’t be deleted"
 msgstr "Le seul tableau ne peut pas être supprimé"
 
 msgid "The report holds versions and settings switches, never your items."
@@ -4296,12 +4371,12 @@ msgstr "Le rapport contient des versions et des paramètres, jamais vos extraits
 msgid "The screen changed, so the colour pick ended"
 msgstr "L’écran a changé, la sélection de couleur est terminée"
 
-msgid "The selected item is deleted for good. This can't be undone."
-msgid_plural "The selected items are deleted for good. This can't be undone."
+msgid "The selected item is deleted for good. This can’t be undone."
+msgid_plural "The selected items are deleted for good. This can’t be undone."
 msgstr[0] "L’extrait sélectionné est supprimé définitivement. Cette action est irréversible."
 msgstr[1] "Les extraits sélectionnés sont supprimés définitivement. Cette action est irréversible."
 
-msgid "The sensitive item \"{}\" cannot be unlocked with this computer’s key and was skipped."
+msgid "The sensitive item “{}” cannot be unlocked with this computer’s key and was skipped."
 msgstr "L’extrait sensible « {} » ne peut pas être déverrouillé avec la clé de cet ordinateur et a été ignoré."
 
 msgid "The shortcut for each is shown beside it."
@@ -4325,8 +4400,8 @@ msgstr "Le déclencheur de {} commence comme celui-ci, donc celui-ci ne se décl
 msgid "The two passwords are not the same."
 msgstr "Les deux mots de passe ne sont pas identiques."
 
-msgid "The {n} entry in Recent is removed. This can't be undone."
-msgid_plural "All {n} entries in Recent are removed. This can't be undone."
+msgid "The {n} entry in Recent is removed. This can’t be undone."
+msgid_plural "All {n} entries in Recent are removed. This can’t be undone."
 msgstr[0] "L’{n} entrée de Récents est retirée. Cette action est irréversible."
 msgstr[1] "Les {n} entrées de Récents sont toutes retirées. Cette action est irréversible."
 
@@ -4592,14 +4667,14 @@ msgstr "Les déclencheurs à la frappe ne fonctionnent que sous Windows."
 msgid "UI 3"
 msgstr "UI 3"
 
-msgid "UPPER CASE"
-msgstr "MAJUSCULES"
-
 msgid "UPPERCASE"
 msgstr "MAJUSCULES"
 
 msgid "URL-encoded"
 msgstr "Encodé pour URL"
+
+msgid "Under {}"
+msgstr "Sous {}"
 
 msgid "Undid {}"
 msgstr "Annulé : {}"
@@ -4760,6 +4835,9 @@ msgstr "Visionneuse : {}"
 msgid "Violet"
 msgstr "Violet"
 
+msgid "WCAG contrast ratio: the text colour down the side, the background across the top."
+msgstr "Rapport de contraste WCAG : la couleur du texte sur le côté, le fond en haut."
+
 msgid "Walk through the basics again."
 msgstr "Revoir les bases."
 
@@ -4817,7 +4895,7 @@ msgstr "Au démarrage de Windows"
 msgid "When a space or punctuation follows"
 msgstr "Quand une espace ou une ponctuation suit"
 
-msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for Sensitive items."
+msgid "When you type an item’s trigger in another program, Snipdeck replaces it with the item’s text. Snipdeck watches the keys you press to do this and keeps only the last few characters in memory, never on disk.\nNothing is expanded in password boxes, in programs you set to Never paste, in programs running as administrator, while Snipdeck is in front, or for sensitive items."
 msgstr "Quand vous tapez le déclencheur d’un extrait dans un autre programme, Snipdeck le remplace par le texte de l’extrait. Pour cela, Snipdeck surveille les touches pressées et ne garde que les derniers caractères en mémoire, jamais sur le disque.\nRien n’est développé dans les champs de mot de passe, dans les programmes réglés sur « Ne jamais coller », dans les programmes exécutés en administrateur, quand Snipdeck est au premier plan ni pour les extraits sensibles."
 
 msgid "Where the Panel appears when a shortcut or the tray shows it. At the text cursor falls back to the mouse when the app has none."
@@ -4856,7 +4934,7 @@ msgstr "Windows"
 msgid "Windows Hello did not unlock Snipdeck. Use your master password."
 msgstr "Windows Hello n’a pas déverrouillé Snipdeck. Utilisez votre mot de passe principal."
 
-msgid "Windows Hello didn't work, so it was not turned on"
+msgid "Windows Hello didn’t work, so it was not turned on"
 msgstr "Windows Hello n'a pas fonctionné et n'a donc pas été activé"
 
 msgid "Windows Hello didn’t work, so it was turned off. You can turn it on again in Settings."
@@ -4910,7 +4988,7 @@ msgstr "Windows ne permet pas à Snipdeck de lire cet écran"
 msgid "With Recent turned on, it keeps what you copy in other programs."
 msgstr "Quand Récents est activé, il garde ce que vous copiez dans d’autres programmes."
 
-msgid "Words match anywhere in a title or body. \"Quotes\" match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
+msgid "Words match anywhere in a title or body. “Quotes” match a phrase, -word excludes, and tag:, list:, kind: or is:pinned filter."
 msgstr "Les mots correspondent n’importe où dans le titre ou le corps. Les \"guillemets\" cherchent une expression, -mot exclut, et tag:, list:, kind: ou is:pinned (épinglé) filtrent."
 
 msgid "Wrap"
@@ -4970,7 +5048,7 @@ msgstr "Votre bibliothèque a été reconstruite, mais le nettoyage a échoué. 
 msgid "Your old library is kept in the folder {}."
 msgstr "Votre ancienne bibliothèque est conservée dans le dossier {}."
 
-msgid "Your organisation's policy keeps Snipdeck from starting with Windows"
+msgid "Your organisation’s policy keeps Snipdeck from starting with Windows"
 msgstr "La stratégie de votre organisation empêche Snipdeck de démarrer avec Windows"
 
 msgid "Your sensitive items will be protected by Windows alone."
@@ -5104,8 +5182,10 @@ msgstr "crée « {} »"
 msgid "creates “{}” in {}"
 msgstr "crée « {} » dans {}"
 
-msgid "days"
-msgstr "jours"
+msgid "day"
+msgid_plural "days"
+msgstr[0] "jour"
+msgstr[1] "jours"
 
 msgid "default"
 msgstr "par défaut"
@@ -5224,9 +5304,6 @@ msgstr "modification de la liste"
 
 msgid "lists rename delete reorder move"
 msgstr "listes renommer supprimer réordonner déplacer"
-
-msgid "lower case"
-msgstr "minuscules"
 
 msgid "lowercase"
 msgstr "minuscules"
@@ -5545,7 +5622,7 @@ msgstr "{} trouvé(s)"
 msgid "{} h ago"
 msgstr "il y a {} h"
 
-msgid "{} has no text a template can use (a picture, files or a Sensitive item)"
+msgid "{} has no text a template can use (a picture, files or a sensitive item)"
 msgstr "{} n'a pas de texte utilisable par un modèle (une image, des fichiers ou un extrait sensible)"
 
 msgid "{} is a copy or paste shortcut that every program uses. Choose another."
@@ -5642,6 +5719,11 @@ msgid_plural "{} new boards will be made"
 msgstr[0] "{} nouveau tableau sera créé"
 msgstr[1] "{} nouveaux tableaux seront créés"
 
+msgid "{} of them is also in the Trash"
+msgid_plural "{} of them are also in the Trash"
+msgstr[0] "{} d’entre eux est aussi dans la Corbeille"
+msgstr[1] "{} d’entre eux sont aussi dans la Corbeille"
+
 msgid "{} of {} characters"
 msgstr "{} sur {} caractères"
 
@@ -5658,6 +5740,18 @@ msgstr[1] "{} anciennes sauvegardes ont été supprimées."
 
 msgid "{} on its own is used by every program. Add Ctrl, Alt or Win."
 msgstr "{} seul est utilisé par tous les programmes. Ajoutez Ctrl, Alt ou Win."
+
+msgid "{} on {}: {} to 1, fails"
+msgstr "{} sur {} : {} pour 1, échoue"
+
+msgid "{} on {}: {} to 1, passes AA"
+msgstr "{} sur {} : {} pour 1, réussit AA"
+
+msgid "{} on {}: {} to 1, passes AAA"
+msgstr "{} sur {} : {} pour 1, réussit AAA"
+
+msgid "{} on {}: {} to 1, passes for large text only"
+msgstr "{} sur {} : {} pour 1, réussit pour le texte large seulement"
 
 msgid "{} opens menus and moves windows in other programs. Choose another."
 msgstr "{} ouvre des menus et déplace des fenêtres dans d’autres programmes. Choisissez-en un autre."
@@ -5724,6 +5818,9 @@ msgstr "{}, vide pour aujourd'hui"
 msgid "{}, match {}"
 msgstr "{}, correspondance {}"
 
+msgid "{}, under {}"
+msgstr "{}, sous {}"
+
 msgid "{}, {}"
 msgstr "{}, {}"
 
@@ -5741,6 +5838,9 @@ msgstr "{}/{}"
 
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{} : Snipdeck ne connaît pas le format de date {} ; il a été laissé tel quel."
+
+msgid "{}: contrast"
+msgstr "{} : contraste"
 
 msgid "{}: it has no text (a picture or other content) and was skipped."
 msgstr "{} : il n’a pas de texte (une image ou un autre contenu) et a été ignoré."
@@ -5788,7 +5888,7 @@ msgid "{}: {} has no Snipdeck equivalent and was left as written."
 msgstr "{} : {} n’a pas d’équivalent dans Snipdeck et a été laissé tel quel."
 
 msgid "{}: {} to 1. AA text {}. AA large text {}. AAA text {}. AAA large text {}. Interface parts {}."
-msgstr "{} : {} sur 1. Texte AA {}. Grand texte AA {}. Texte AAA {}. Grand texte AAA {}. Éléments d’interface {}."
+msgstr "{} : {} pour 1. Texte AA {}. Texte large AA {}. Texte AAA {}. Texte large AAA {}. Éléments d’interface {}."
 
 msgid "{}: {} was not kept as a trigger, because a trigger has no spaces and at most 32 characters."
 msgstr "{} : {} n’a pas été conservé comme déclencheur, car un déclencheur n’a pas d’espaces et fait au plus 32 caractères."
@@ -5798,6 +5898,9 @@ msgstr "{} : {} n’a pas été conservé comme déclencheur, car un extrait n�
 
 msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
 msgstr "{} : {} n’a pas été conservé comme déclencheur, car il se déclenche après un séparateur et un déclencheur Snipdeck n’en attend pas."
+
+msgid "{}; {}"
+msgstr "{} ; {}"
 
 msgid "“d” for days"
 msgstr "“d” pour les jours"

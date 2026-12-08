@@ -64,7 +64,8 @@ Usage: snipdeck [options]
   --dark                 use the dark theme for this run (the saved theme is not changed)
   --hidden               start with the Panel hidden
   --data-dir <folder>    keep the library in <folder>
-  --check-db             check the library for damage and exit (0 healthy, 1 problems, 2 not run)
+  --check-db             check the library for damage and exit (exit code 0: healthy, 1: problems
+                         found, 2: the check could not run)
   --troubleshoot         print the Troubleshoot report and exit (close Snipdeck first)
   --backup <file>        write a backup of the library to <file> and exit (sensitive items are
                          left out; close Snipdeck first or not, it only reads)
@@ -266,6 +267,20 @@ mod tests {
     fn the_help_says_how_to_wait_for_the_output_and_the_exit_code() {
         assert!(USAGE.contains("start /wait snipdeck.exe --check-db"));
         assert!(USAGE.contains("Start-Process -Wait"));
+    }
+
+    #[test]
+    fn the_help_names_the_check_db_exit_codes_as_codes_not_counts() {
+        // "1 problems" read as a count; each code is now named as a code.
+        let help = USAGE.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(!help.contains("1 problems"));
+        for code in [
+            "0: healthy",
+            "1: problems found",
+            "2: the check could not run",
+        ] {
+            assert!(help.contains(code), "{code}");
+        }
     }
 
     #[test]

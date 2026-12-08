@@ -2374,6 +2374,36 @@ fn styles_keeps_its_text_across_a_tab_switch() {
     });
 }
 
+/// Leaving Styles and coming back puts the field's selection back with its text, and the keyboard stays where it was.
+#[test]
+fn styles_selection_survives_a_tab_round_trip() {
+    on_ui_thread(|| {
+        let r = rig();
+        click(r.window(), &element(&r.ui, "Symbols", AccessibleRole::Tab));
+        r.ui.set_symbol_kind(5);
+        r.ui.invoke_symbol_kind_changed(5);
+        slint::platform::update_timers_and_animations();
+        type_text(r.window(), "hello");
+        chord(r.window(), &[Key::Shift], &key(Key::LeftArrow));
+        chord(r.window(), &[Key::Shift], &key(Key::LeftArrow));
+        slint::platform::update_timers_and_animations();
+        r.ui.set_symbol_kind(1);
+        r.ui.invoke_symbol_kind_changed(1);
+        slint::platform::update_timers_and_animations();
+        r.ui.set_symbol_kind(5);
+        r.ui.invoke_symbol_kind_changed(5);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_symbol_query().as_str(), "hello");
+        press(r.window(), &key(Key::Backspace));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(
+            r.ui.get_symbol_query().as_str(),
+            "hel",
+            "the two letters selected before the switch are still selected"
+        );
+    });
+}
+
 #[test]
 fn the_palette_symbols_command_opens_the_panel_on_the_symbols_tab() {
     on_ui_thread(|| {
@@ -3150,6 +3180,232 @@ fn the_list_keeps_its_scroll_offset_after_a_save_and_after_a_move() {
     });
 }
 
+/// Blind test 4, H3: the three lists of the audit, in the real controller. The names are short, so at 320px the strip
+/// overflows by a little and its scroll buttons show.
+const AUDIT_LISTS: [&str; 3] = ["Getting started", "Snippets", "Customer replies"];
+
+fn audit_rig() -> Rig {
+    use snipdeck_store::{BoardRepo, ListRepo};
+    let mut store = demo::store(now()).expect("demo store");
+    let board = store.boards().expect("boards").remove(0);
+    for (mut list, name) in store
+        .lists(board.id)
+        .expect("lists")
+        .into_iter()
+        .zip(AUDIT_LISTS)
+    {
+        list.name = snipdeck_core::Name::new(name).expect("name");
+        store.update_list(&list).expect("rename");
+    }
+    let r = rig_on(store, true, Vec::new());
+    r.window().set_size(slint::LogicalSize::new(320.0, 480.0));
+    slint::platform::update_timers_and_animations();
+    r
+}
+
+/// (Needs an overflowing strip: the scroll buttons are measured.) The tab `name` is selected and lies inside the strip: right of the tab list's left edge and left of the first scroll
+/// button (measured boxes, not the strip's own edge).
+fn assert_tab_revealed(r: &Rig, name: &str) {
+    let tab = ElementHandle::find_by_accessible_label(&r.ui, name)
+        .find(|e| e.accessible_role() == Some(AccessibleRole::Tab))
+        .unwrap_or_else(|| panic!("no tab {name:?} in the tree"));
+    let (x, w) = (tab.absolute_position().x, tab.size().width);
+    let bar_x = element(&r.ui, "Lists", AccessibleRole::TabList)
+        .absolute_position()
+        .x;
+    let first_button = ["Scroll left", "Scroll right", "All lists"]
+        .map(|b| {
+            element(&r.ui, b, AccessibleRole::Button)
+                .absolute_position()
+                .x
+        })
+        .into_iter()
+        .fold(f32::MAX, f32::min);
+    assert_eq!(
+        tab.accessible_item_selected(),
+        Some(true),
+        "{name:?} is the selected tab"
+    );
+    assert!(
+        x >= bar_x,
+        "{name:?} [{x}, {}] starts left of the tab list at {bar_x}",
+        x + w
+    );
+    assert!(
+        x + w <= first_button,
+        "{name:?} [{x}, {}] runs under the first scroll button at {first_button}",
+        x + w
+    );
+}
+
+#[test]
+fn a_list_picked_from_all_lists_has_its_tab_selected_and_clear_of_the_scroll_buttons() {
+    on_ui_thread(|| {
+        let r = audit_rig();
+        for name in [
+            AUDIT_LISTS[2],
+            AUDIT_LISTS[1],
+            AUDIT_LISTS[0],
+            AUDIT_LISTS[2],
+        ] {
+            click(
+                r.window(),
+                &element(&r.ui, "All lists", AccessibleRole::Button),
+            );
+            click(r.window(), &element(&r.ui, name, AccessibleRole::ListItem));
+            assert_tab_revealed(&r, name);
+        }
+    });
+}
+
+#[test]
+fn cycling_the_tabs_with_ctrl_tab_and_back_keeps_each_current_list_in_view_also_across_the_wrap() {
+    on_ui_thread(|| {
+        let r = audit_rig();
+        let mut seen = 0;
+        // Both directions, more steps than stops: the wrap from the last stop to the first and back is crossed.
+        for shift in [false, true] {
+            let mods: &[Key] = if shift {
+                &[Key::Control, Key::Shift]
+            } else {
+                &[Key::Control]
+            };
+            for _ in 0..8 {
+                chord(r.window(), mods, &key(Key::Tab));
+                slint::platform::update_timers_and_animations();
+                if !r.ui.get_symbols_open() && !r.ui.get_colours_open() && !r.ui.get_recent_open() {
+                    let name = AUDIT_LISTS[usize::try_from(r.ui.get_current_tab()).expect("tab")];
+                    assert_tab_revealed(&r, name);
+                    seen += 1;
+                }
+            }
+        }
+        assert!(seen >= 6, "the cycle reached the lists ({seen} times)");
+    });
+}
+
+/// The Left arrow in the tab strip, from the first tab: it goes past the start to the pages before the lists (or wraps
+/// to the last list) and every list it lands on is in view. Same cycle as Ctrl+Shift+Tab, but through the strip's own
+/// key handler (`step-past`).
+#[test]
+fn the_left_arrow_from_the_first_tab_wraps_to_the_last_list_in_view() {
+    on_ui_thread(|| {
+        let r = audit_rig();
+        // Put the keyboard in the strip with Tab (a click on the current tab does not focus it).
+        for _ in 0..12 {
+            if snipdeck_ui::layout::focus_label(r.window()) == "Lists" {
+                break;
+            }
+            press(r.window(), &key(Key::Tab));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_eq!(snipdeck_ui::layout::focus_label(r.window()), "Lists");
+        assert_eq!(r.ui.get_current_tab(), 0);
+        let mut last_seen = false;
+        // More presses than stops: the first Left leaves the strip's start, the cycle then crosses the wrap.
+        for _ in 0..8 {
+            press(r.window(), &key(Key::LeftArrow));
+            slint::platform::update_timers_and_animations();
+            if !r.ui.get_symbols_open() && !r.ui.get_colours_open() && !r.ui.get_recent_open() {
+                let name = AUDIT_LISTS[usize::try_from(r.ui.get_current_tab()).expect("tab")];
+                assert_tab_revealed(&r, name);
+                last_seen |= name == AUDIT_LISTS[2];
+            }
+        }
+        assert!(
+            last_seen,
+            "the Left arrow reached the last list across the wrap"
+        );
+    });
+}
+
+fn assert_current_tab_revealed(r: &Rig) {
+    let tabs = r.ui.get_tabs();
+    let current = usize::try_from(r.ui.get_current_tab()).expect("current tab");
+    let name = tabs.row_data(current).expect("current tab row").text;
+    assert_tab_revealed(r, name.as_str());
+}
+
+/// Lets the strip settle after a change: the window's timers and its next frame (the strip reveals its current tab
+/// when the layout has placed it, which is a frame after the change).
+fn settle(r: &Rig) {
+    r.binding.redraw();
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
+    slint::platform::update_timers_and_animations();
+}
+
+#[test]
+fn a_new_list_and_the_list_left_after_a_delete_are_in_view_in_the_strip() {
+    on_ui_thread(|| {
+        let r = audit_rig();
+        for _ in 0..3 {
+            r.ctl.borrow_mut().add_list();
+            settle(&r);
+            assert_current_tab_revealed(&r);
+        }
+        // Delete the current (last) list through its menu: the list that takes its place is shown.
+        let before = r.ui.get_tabs().row_count();
+        let last = before - 1;
+        r.ui.invoke_list_menu_requested(i32::try_from(last).expect("index"));
+        r.ui.invoke_list_menu_activated(1);
+        settle(&r);
+        assert_eq!(
+            r.ui.get_tabs().row_count(),
+            before - 1,
+            "the list was deleted"
+        );
+        assert_current_tab_revealed(&r);
+    });
+}
+
+#[test]
+fn renaming_a_list_to_a_longer_name_keeps_the_current_tab_in_view() {
+    on_ui_thread(|| {
+        let r = audit_rig();
+        r.ctl.borrow_mut().add_list();
+        settle(&r);
+        assert_current_tab_revealed(&r);
+        // The current tab itself, then the first tab left of it: both change what lies before or under the current tab.
+        for index in [r.ui.get_current_tab(), 0] {
+            r.ui.invoke_list_menu_requested(index);
+            r.ui.invoke_list_menu_activated(0);
+            r.ctl.borrow_mut().main_editor_save(
+                &format!("Longer name {index}"),
+                None,
+                None,
+                snipdeck_core::Sort::MANUAL,
+            );
+            settle(&r);
+            assert_current_tab_revealed(&r);
+        }
+        // A name wider than the strip: the tab starts at the strip's left edge, never scrolled past it.
+        let current = r.ui.get_current_tab();
+        r.ui.invoke_list_menu_requested(current);
+        r.ui.invoke_list_menu_activated(0);
+        r.ctl.borrow_mut().main_editor_save(
+            "A list whose name is far too long to fit the strip at all",
+            None,
+            None,
+            snipdeck_core::Sort::MANUAL,
+        );
+        settle(&r);
+        let tab = ElementHandle::find_by_accessible_label(
+            &r.ui,
+            "A list whose name is far too long to fit the strip at all",
+        )
+        .find(|e| e.accessible_role() == Some(AccessibleRole::Tab))
+        .expect("the current tab is in the tree");
+        let bar_x = element(&r.ui, "Lists", AccessibleRole::TabList)
+            .absolute_position()
+            .x;
+        assert_eq!(tab.accessible_item_selected(), Some(true));
+        assert!(
+            (tab.absolute_position().x - bar_x).abs() < 0.5,
+            "the wide tab starts at the strip's left edge ({bar_x})"
+        );
+    });
+}
+
 /// audit-4 bindings 7: text the Panel words in Rust (here the toast) follows a language change at the next draw, not
 /// only when its own value changes.
 #[test]
@@ -3185,5 +3441,137 @@ fn a_pointed_row_keeps_the_cursor_when_the_list_changes() {
         // A row that is not there moves nothing.
         r.ui.invoke_row_pointed(99);
         assert_eq!(r.ctl.borrow().view().selected, 4);
+    });
+}
+
+// ---- M6: Tab reaches the tab strip and the Symbols kind row; the arrows move inside each ----------
+
+/// The spoken name of whatever holds the keyboard (the nearest accessible item up the tree).
+fn focus_label(window: &slint::Window) -> Option<String> {
+    use i_slint_core::{
+        accessibility::AccessibleStringProperty, item_tree::ParentItemTraversalMode,
+        window::WindowInner,
+    };
+    let mut cur = WindowInner::from_pub(window).focus_item.borrow().upgrade();
+    while let Some(i) = cur {
+        if i.is_accessible() {
+            return Some(
+                i.accessible_string_property(AccessibleStringProperty::Label)
+                    .unwrap_or_default()
+                    .to_string(),
+            );
+        }
+        cur = i.parent_item(ParentItemTraversalMode::FindAllParents);
+    }
+    None
+}
+
+/// Presses Tab until the keyboard is on the control named `label`; the names passed on the way are the failure message.
+fn tab_to(r: &Rig, label: &str) {
+    let mut seen = Vec::new();
+    for _ in 0..24 {
+        if focus_label(r.window()).as_deref() == Some(label) {
+            return;
+        }
+        press(r.window(), &key(Key::Tab));
+        slint::platform::update_timers_and_animations();
+        seen.push(focus_label(r.window()));
+    }
+    panic!("Tab never reached {label:?}; it visited {seen:?}");
+}
+
+/// Which of the leading pages is open: 0 none, 1 Recent, 2 Symbols, 3 Colours.
+fn page(r: &Rig) -> u8 {
+    if r.ui.get_recent_open() {
+        1
+    } else if r.ui.get_symbols_open() {
+        2
+    } else if r.ui.get_colours_open() {
+        3
+    } else {
+        0
+    }
+}
+
+#[test]
+fn tab_reaches_the_tab_strip_and_the_arrows_walk_the_pages_and_the_lists_with_a_wrap() {
+    on_ui_thread(|| {
+        let r = rig();
+        assert!(r.ui.get_symbols_available() && r.ui.get_colours_available());
+        tab_to(&r, "Lists");
+        assert_eq!(page(&r), 0, "arriving by Tab opens nothing");
+        let first_list = r.ui.get_current_tab();
+        assert_eq!(first_list, 0);
+        // Left from the first list: the tab drawn to its left, Colours; then Symbols.
+        press(r.window(), &key(Key::LeftArrow));
+        assert_eq!(page(&r), 3, "Left from the first list is Colours");
+        assert_eq!(
+            focus_label(r.window()).as_deref(),
+            Some("Lists"),
+            "and the keyboard stays on the strip"
+        );
+        press(r.window(), &key(Key::LeftArrow));
+        assert_eq!(page(&r), 2, "then Symbols");
+        // Right goes back through them to the first list, then along the lists.
+        press(r.window(), &key(Key::RightArrow));
+        assert_eq!(page(&r), 3);
+        press(r.window(), &key(Key::RightArrow));
+        assert_eq!((page(&r), r.ui.get_current_tab()), (0, 0));
+        press(r.window(), &key(Key::RightArrow));
+        assert_eq!(r.ui.get_current_tab(), 1);
+        // Left from the first leading tab wraps to the last list.
+        press(r.window(), &key(Key::LeftArrow));
+        assert_eq!(r.ui.get_current_tab(), 0);
+        for _ in 0..2 {
+            press(r.window(), &key(Key::LeftArrow));
+        }
+        assert_eq!(page(&r), 2, "Left twice from the first list is Symbols");
+        press(r.window(), &key(Key::LeftArrow));
+        let last = i32::try_from(r.ui.get_tabs().row_count()).expect("count") - 1;
+        assert_eq!(
+            (page(&r), r.ui.get_current_tab()),
+            (0, last),
+            "Left from the first drawn tab wraps to the last list"
+        );
+        // Ctrl+Tab takes the same walk.
+        chord(r.window(), &[Key::Control], &key(Key::Tab));
+        let after = (page(&r), r.ui.get_current_tab());
+        chord(r.window(), &[Key::Control, Key::Shift], &key(Key::Tab));
+        assert_ne!(
+            after,
+            (page(&r), r.ui.get_current_tab()),
+            "Ctrl+Tab and back are two different tabs"
+        );
+    });
+}
+
+#[test]
+fn tab_reaches_the_symbols_kind_row_and_the_arrows_move_the_kind_with_a_wrap() {
+    on_ui_thread(|| {
+        let r = rig();
+        click(r.window(), &element(&r.ui, "Symbols", AccessibleRole::Tab));
+        assert!(r.ui.get_symbols_open());
+        assert_eq!(r.ui.get_symbol_kind(), 0);
+        tab_to(&r, "Kinds of symbols");
+        press(r.window(), &key(Key::RightArrow));
+        assert_eq!(r.ui.get_symbol_kind(), 1, "Right is the next kind");
+        press(r.window(), &key(Key::RightArrow));
+        assert_eq!(r.ui.get_symbol_kind(), 2);
+        press(r.window(), &key(Key::LeftArrow));
+        press(r.window(), &key(Key::LeftArrow));
+        assert_eq!(r.ui.get_symbol_kind(), 0);
+        press(r.window(), &key(Key::LeftArrow));
+        assert_eq!(r.ui.get_symbol_kind(), 5, "Left from All wraps to Styles");
+        press(r.window(), &key(Key::RightArrow));
+        assert_eq!(r.ui.get_symbol_kind(), 0, "and Right from Styles to All");
+        press(r.window(), &key(Key::End));
+        assert_eq!(r.ui.get_symbol_kind(), 5);
+        press(r.window(), &key(Key::Home));
+        assert_eq!(r.ui.get_symbol_kind(), 0);
+        assert_eq!(
+            focus_label(r.window()).as_deref(),
+            Some("Kinds of symbols"),
+            "the keyboard stayed on the row"
+        );
     });
 }

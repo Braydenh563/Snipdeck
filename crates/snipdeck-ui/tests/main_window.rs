@@ -962,7 +962,7 @@ fn detail_sample() -> snipdeck_ui::DetailData {
         created: "2026-09-01 08:00".into(),
         updated: "2026-10-01 17:45".into(),
         source_app: "Outlook".into(),
-        list_name: "Email replies".into(),
+        list_name: "Auto-replies".into(),
         tags: "work, mail".into(),
     }
 }
@@ -1009,7 +1009,7 @@ fn the_detail_pane_is_labelled_and_names_its_fields_for_assistive_technology() {
         "Title: Out of office",
         "Preview",
         "Formats: Text, HTML",
-        "List: Email replies",
+        "List: Auto-replies",
         "Source: Outlook",
         "Created: 2026-09-01 08:00",
     ] {
@@ -1129,8 +1129,223 @@ fn show_all_again(h: &Harness<MainWindow>) {
     );
 }
 
+/// Owner report: a long text shown whole ("Show all") in the detail pane had no scrollbar and no keys. The pane now
+/// draws the overlay scrollbar's thumb at its right edge and `PgDn` / `PgUp` / `End` / `Home` scroll it.
+#[allow(
+    clippy::many_single_char_names,
+    clippy::too_many_lines,
+    reason = "one walk through the pane: pixel arithmetic reads best short, and the keys follow one another on one window"
+)]
+#[test]
+fn a_long_detail_text_scrolls_by_key_and_shows_a_scrollbar() {
+    use i_slint_backend_testing::ElementHandle;
+    use slint::platform::Key;
+    let h = window((1280, 720), false);
+    h.component
+        .window()
+        .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+    h.component.set_detail(long_detail());
+    let _ = render(&h);
+    assert_eq!(buttons_named(&h, "Show all").len(), 1);
+    buttons_named(&h, "Show all")[0].invoke_accessible_default_action();
+    let _ = render(&h);
+    // A pointer click on the text takes the focus into the pane (the pane is one focus scope).
+    let title = ElementHandle::find_by_accessible_label(&h.component, "Title: Out of office")
+        .next()
+        .expect("the title");
+    let (p, s) = (title.absolute_position(), title.size());
+    click(
+        &h,
+        slint::LogicalPosition::new(p.x + s.width / 2.0, p.y + s.height / 2.0),
+    );
+    let f = render(&h);
+    let viewer_y = |h: &Harness<MainWindow>| {
+        ElementHandle::find_by_accessible_label(&h.component, "Preview")
+            .next()
+            .expect("the preview card")
+            .absolute_position()
+            .y
+    };
+    let pane = ElementHandle::find_by_accessible_label(&h.component, "Details")
+        .find(|e| e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Groupbox))
+        .expect("the detail pane");
+    let (pp, ps) = (pane.absolute_position(), pane.size());
+    // The thumb (3 px wide at rest, centred 4 px in from the edge) is drawn: the pixels there are not the surface's.
+    // The reference is the same pane with a short text: no thumb, the same background.
+    let short = window((1280, 720), false);
+    short
+        .component
+        .window()
+        .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+    short.component.set_detail(detail_sample());
+    let short_frame = render(&short);
+    let thumb_px = |f: &Frame| {
+        let x = (pp.x + ps.width - 4.0 - 2.0) as u32;
+        let y0 = pp.y as u32 + 8;
+        let y1 = (pp.y + ps.height) as u32 - 8;
+        (y0..y1)
+            .filter(|y| f.pixel(x, *y) != short_frame.pixel(x, *y))
+            .count()
+    };
+    assert!(thumb_px(&f) > 20, "no scrollbar thumb: {} px", thumb_px(&f));
+    let before = viewer_y(&h);
+    let press = |k: Key| {
+        let w = h.component.window();
+        let t: slint::SharedString = k.into();
+        w.dispatch_event(slint::platform::WindowEvent::KeyPressed { text: t.clone() });
+        w.dispatch_event(slint::platform::WindowEvent::KeyReleased { text: t });
+    };
+    press(Key::PageDown);
+    h.settle();
+    let after_page = viewer_y(&h);
+    assert!(
+        after_page < before - 100.0,
+        "PgDn scrolls a page: {before} -> {after_page}"
+    );
+    press(Key::End);
+    h.settle();
+    let at_end = viewer_y(&h);
+    assert!(at_end <= after_page, "End goes to the bottom: {at_end}");
+    let card = ElementHandle::find_by_accessible_label(&h.component, "Preview")
+        .next()
+        .expect("the preview card");
+    assert!(
+        card.absolute_position().y + card.size().height <= pp.y + ps.height + 1.0,
+        "the end of the card is in view: ends at {} in a pane ending at {}",
+        card.absolute_position().y + card.size().height,
+        pp.y + ps.height
+    );
+    press(Key::PageUp);
+    h.settle();
+    assert!(viewer_y(&h) > at_end, "PgUp scrolls back up");
+    press(Key::Home);
+    h.settle();
+    assert!(
+        (viewer_y(&h) - before).abs() < 0.5,
+        "Home returns to the top"
+    );
+    // Space opens the viewer (the pane has the focus, so the list's own Space does not run).
+    let opened = std::rc::Rc::new(std::cell::Cell::new(0_u32));
+    {
+        let opened = opened.clone();
+        h.component
+            .on_viewer_requested(move |_| opened.set(opened.get() + 1));
+    }
+    press(Key::Space);
+    assert_eq!(opened.get(), 1, "Space in the pane opens the viewer");
+    // A chord is not the pane's: Ctrl+End does not scroll.
+    {
+        let w = h.component.window();
+        let end: slint::SharedString = Key::End.into();
+        w.dispatch_event(slint::platform::WindowEvent::KeyPressed {
+            text: Key::Control.into(),
+        });
+        w.dispatch_event(slint::platform::WindowEvent::KeyPressed { text: end.clone() });
+        w.dispatch_event(slint::platform::WindowEvent::KeyReleased { text: end });
+        w.dispatch_event(slint::platform::WindowEvent::KeyReleased {
+            text: Key::Control.into(),
+        });
+    }
+    h.settle();
+    assert!(
+        (viewer_y(&h) - before).abs() < 0.5,
+        "Ctrl+End is left to the host"
+    );
+    // A new item opens at its top, even after the last one was scrolled to its end.
+    press(Key::End);
+    h.settle();
+    assert!(viewer_y(&h) < before - 100.0, "scrolled to the end first");
+    let mut other = long_detail();
+    other.title = "Another item".into();
+    h.component.set_detail(other);
+    h.settle();
+    assert!(
+        (viewer_y(&h) - before).abs() < 0.5,
+        "a new item starts at the top: {} vs {before}",
+        viewer_y(&h)
+    );
+    // Esc hands the focus back to the item list.
+    assert!(!h.component.get_items_focused());
+    press(Key::Escape);
+    h.settle();
+    assert!(h.component.get_items_focused(), "Esc returns to the list");
+}
+
 /// The detail pane's preview card starts 12 px (`Space.s3`) under the title, not after a hole: the spare height of
 /// the scrolled layout used to stretch the title's box by 32 px.
+/// The item viewer ("Open in viewer", and Space on a Panel row) is the other surface that shows an item's whole text: it
+/// draws the overlay scrollbar's thumb when the text overflows, and `PgDn` / `PgUp` / `End` / `Home` scroll it.
+#[allow(
+    clippy::many_single_char_names,
+    reason = "pixel arithmetic: the card's position and size, the frame and a pixel column read best short"
+)]
+#[test]
+fn a_long_viewer_text_scrolls_by_key_and_shows_a_scrollbar() {
+    use i_slint_backend_testing::ElementHandle;
+    use slint::platform::Key;
+    let open = |text: &str| {
+        let h = window((1280, 720), false);
+        h.component
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+        h.component.set_viewer(snipdeck_ui::ViewerData {
+            open: true,
+            title: "Out of office".into(),
+            text: text.into(),
+            ..snipdeck_ui::ViewerData::default()
+        });
+        h
+    };
+    let long = "A line of a long note that goes on and on. ".repeat(400);
+    let short = open("Short.");
+    let short_frame = render(&short);
+    let h = open(long.trim_end());
+    let f = render(&h);
+    let body = ElementHandle::find_by_accessible_label(&h.component, long.trim_end())
+        .next()
+        .expect("the text");
+    let (tp, ts) = (body.absolute_position(), body.size());
+    // The thumb sits just right of the text, in the card's scrollbar gutter: pixels there differ from a viewer with
+    // short text (no overflow, no thumb) laid out the same way.
+    let diff: usize = (0_u8..24)
+        .map(|k| {
+            let x = (tp.x + ts.width + f32::from(k)) as u32;
+            (tp.y as u32..tp.y as u32 + 500)
+                .filter(|y| f.pixel(x, *y) != short_frame.pixel(x, *y))
+                .count()
+        })
+        .sum();
+    assert!(diff > 20, "no scrollbar thumb in the viewer: {diff} px");
+    let text_y = |h: &Harness<MainWindow>| {
+        ElementHandle::find_by_accessible_label(&h.component, long.trim_end())
+            .next()
+            .expect("the text")
+            .absolute_position()
+            .y
+    };
+    let top = text_y(&h);
+    let press = |k: Key| {
+        let w = h.component.window();
+        let t: slint::SharedString = k.into();
+        w.dispatch_event(slint::platform::WindowEvent::KeyPressed { text: t.clone() });
+        w.dispatch_event(slint::platform::WindowEvent::KeyReleased { text: t });
+    };
+    press(Key::PageDown);
+    h.settle();
+    let page = text_y(&h);
+    assert!(page < top - 100.0, "PgDn scrolls a page: {top} -> {page}");
+    press(Key::End);
+    h.settle();
+    let end = text_y(&h);
+    assert!(end <= page, "End goes to the bottom: {end}");
+    press(Key::PageUp);
+    h.settle();
+    assert!(text_y(&h) > end, "PgUp scrolls back up");
+    press(Key::Home);
+    h.settle();
+    assert!((text_y(&h) - top).abs() < 0.5, "Home returns to the top");
+}
+
 #[test]
 fn the_detail_preview_sits_12_px_under_its_title() {
     use i_slint_backend_testing::ElementHandle;

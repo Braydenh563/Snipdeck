@@ -69,7 +69,7 @@ impl RegularWindow {
 }
 
 /// Makes a regular window with `make` (see [`RegularWindow::create`]) and starts following its
-/// focus, so the Panel can step aside for it (`Controller::set_own_window_active`).
+/// focus, so the Panel can step aside for it (`Controller::set_own_focus`).
 ///
 /// # Errors
 ///
@@ -566,12 +566,18 @@ where
             }
         });
         let (core, weak) = (Rc::clone(self), w.as_weak());
-        w.on_create_requested(move |name| {
+        w.on_create_requested(move |name, accent, under| {
             crate::trace!(
-                "callback tags create_requested (<{} chars>)",
+                "callback tags create_requested (<{} chars>, {accent}, {under})",
                 name.chars().count()
             );
-            let result = core.act(|ctl| ctl.main_new_tag(name.as_str()));
+            let result = core.act(|ctl| {
+                ctl.main_new_tag_with(
+                    name.as_str(),
+                    crate::binding::label_of(accent),
+                    usize::try_from(under).ok(),
+                )
+            });
             if let Some(w) = weak.upgrade() {
                 match result {
                     Ok(()) => {
@@ -1610,7 +1616,11 @@ fn watch_place<S, C, K, T>(
     window
         .window()
         .on_winit_window_event(move |slint_window, event| {
-            crate::native_window::note_window_event("MainWindow", slint_window, event);
+            crate::native_window::note_window_event(
+                crate::native_window::MAIN_WINDOW,
+                slint_window,
+                event,
+            );
             // The native window exists by its first size; installing again only refreshes it.
             if matches!(event, winit::event::WindowEvent::Resized(_)) {
                 crate::native_window::reset_width_on_border_double_click(
@@ -2668,6 +2678,7 @@ pub(crate) fn viewer_data(view: Option<&crate::controller::ViewerView>) -> ui::V
         code: v.code,
         masked: v.masked,
         image: crate::binding::thumb_image(v.image.as_ref().map(crate::thumb_cache::Thumb::pixels)),
+        ..ui::ViewerData::default()
     }
 }
 

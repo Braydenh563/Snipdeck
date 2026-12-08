@@ -18,18 +18,38 @@ use crate::{
 
 use super::{AppMenuEntry, HelpTopic, ItemMenuEntry, ListMenuEntry};
 
+/// Which of Snipdeck's regular windows has the keyboard focus, as the Panel's stacking needs it.
+/// The rule (owner report 2026-12-07): a shown Panel is never under the Main window; the
+/// windows opened for a task (Settings, an editor, Help, a dialog) may cover it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum OwnFocus {
+    /// None of them: another app, or the Panel itself, has the focus.
+    #[default]
+    Elsewhere,
+    /// The Main window. The Panel stays above it.
+    Main,
+    /// Another regular Snipdeck window. It may cover the Panel.
+    Other,
+}
+
 /// Something the host (the window and the process) must do. The controller decides, the host
 /// acts: nothing here touches a window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Effect {
     /// Show the Panel without taking focus.
     ShowPanel,
+    /// Put the shown Panel in front of the Main window, which just took the focus, without
+    /// activating it (an unpinned Panel; a pinned one is topmost already).
+    RaisePanel,
     /// Open the Panel's Symbols tab (after a `ShowPanel`; the palette's "Symbols").
     ShowSymbols,
     /// Open the Panel's Colours tab (after a `ShowPanel`; "Open in Colours", a colour picked from the screen).
     ShowColours,
     /// The Colours tab steps aside so the list under it shows.
     HideColours,
+    /// "Export" in the palette menu: the host asks where to save this file of the shown palette
+    /// (with no borrow of the controller held), then calls `finish_icon_save`.
+    SavePalette(snipdeck_colour::PaletteFile),
     /// The eyedropper starts: the Main window, when it is on screen, steps aside too (it would
     /// be in the screenshot) and is remembered.
     HideMainForEyedropper,
@@ -308,10 +328,13 @@ pub struct View {
     pub rows_reorderable: bool,
     /// Keep on top (the pin button's state).
     pub on_top: bool,
-    /// Whether the window is topmost now: pinned, and no Snipdeck window of the regular kind
-    /// (Main, Settings, an editor, Help) is the active one. Such a window is allowed to cover the
-    /// Panel; the Panel goes back to the top when focus moves to another app.
+    /// Whether the window is topmost now: pinned (or docked), and no Snipdeck window other than
+    /// Main (Settings, an editor, Help, a dialog) is the active one. Such a window may cover the
+    /// Panel; the Panel goes back to the top when the focus returns to Main or another app.
     pub topmost: bool,
+    /// Which Snipdeck window has the focus: the host puts a Panel that steps down from topmost
+    /// above Main, or behind any other active window.
+    pub own_focus: OwnFocus,
     /// Only the dock's handle shows (the window is a thin strip, see [`crate::dock`]).
     pub dock_collapsed: bool,
     /// The handle runs up and down (the Panel is docked to the left or right edge).
@@ -358,8 +381,8 @@ pub struct View {
     pub choose_menu: Option<ChooseMenu>,
     /// How many rows the multi-selection holds (the bulk bar shows from one).
     pub marked_count: usize,
-    /// The shown list's colours as red, green, blue, alpha when it is a palette (the swatch strip).
-    pub palette: Vec<[u8; 4]>,
+    /// The shown list's colours when it is a palette (the swatch strip), in the list's order.
+    pub palette: Vec<PaletteSwatchView>,
     /// After a delete in Delete mode: the shown row whose delete button takes the keyboard focus
     /// (`None`: the list), and a count that goes up with each delete.
     pub focus_row: Option<usize>,
@@ -412,6 +435,15 @@ pub struct View {
     pub recent_days: u32,
 }
 
+/// One square of a palette's swatch strip.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PaletteSwatchView {
+    /// The colour as red, green, blue, alpha.
+    pub colour: [u8; 4],
+    /// What resting on the square says: the item's title and the colour's hex.
+    pub tip: String,
+}
+
 /// What a row of the Move or Colour choice says, before wording.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChooseLabel {
@@ -437,6 +469,16 @@ pub enum ChooseLabel {
     Tag(String),
     /// The Tags choice's last row: "New tag…".
     NewTag,
+    /// The palette menu's "Copy all as …" rows.
+    PaletteCopy(snipdeck_colour::PaletteCopy),
+    /// The palette menu's "Export …" rows.
+    PaletteFile(snipdeck_colour::PaletteFile),
+    /// The palette menu's "Contrast grid" row.
+    PaletteGrid,
+    /// The palette menu's "Shades of a colour…" row (opens the list of its colours).
+    PaletteShades,
+    /// A colour of the "Shades of a colour…" list: its title and hex, as the strip's tip says them.
+    PaletteColour(String),
 }
 
 /// One row of the Move or Colour choice.
