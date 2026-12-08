@@ -4,9 +4,9 @@ use crate::contrast::{composite, contrast_ratio, marks};
 use crate::model::Rgba8;
 use crate::palette::PaletteColour;
 
-/// The most colours the grid takes (the first ones, in list order): eight make sixty-four cells,
-/// which the Panel's width still holds.
-pub const GRID_MAX: usize = 8;
+/// The most colours the grid takes (the first ones, in list order): six make thirty-six cells,
+/// which the narrowest Panel's width still holds with the ratio and the code readable.
+pub const GRID_MAX: usize = 6;
 
 /// How a ratio reads against WCAG 2: the code a cell shows after its ratio.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

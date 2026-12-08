@@ -2307,11 +2307,19 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
             window.set_item_menu_open(true);
         } else if let Some(choose) = &view.choose_menu {
             // The second level is named after the row that opened it (blind test 1 H10), not "Item actions" again.
-            let parent = choose_menu_parent(choose).map_or_else(SharedString::new, |entry| {
-                wording::item_menu_label(window, entry)
-                    .trim_end_matches(['…', '.'])
-                    .into()
-            });
+            let shades = matches!(
+                choose.entries.first().map(|e| &e.label),
+                Some(crate::controller::ChooseLabel::PaletteColour(_))
+            );
+            let parent = if shades {
+                // The shades list is a level below the palette menu: named after its own row.
+                wording::palette_choice(window, wording::PaletteChoice::Shades)
+            } else {
+                choose_menu_parent(choose).map_or_else(String::new, |entry| {
+                    wording::item_menu_label(window, entry).to_string()
+                })
+            };
+            let parent: SharedString = parent.trim_end_matches(['…', '.']).into();
             window.set_item_menu_label(parent);
             // The second level (Move to… / Colour): one row per list or colour, checked when every
             // target already has it.

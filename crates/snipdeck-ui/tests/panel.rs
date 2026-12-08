@@ -1971,3 +1971,47 @@ fn panel_palette_contrast_grid_golden_light_and_dark() {
         assert_golden(name, &render(&h));
     }
 }
+
+/// Six colours (the grid's most) at the narrowest Panel: the widest ratio and code in every cell must stay inside it.
+#[test]
+fn panel_palette_contrast_grid_of_six_fits_the_narrowest_panel() {
+    for (name, dark) in [
+        ("panel-palette-grid6-light", false),
+        ("panel-palette-grid6-dark", true),
+    ] {
+        let h = panel((260, 560), dark);
+        let colours = [
+            (0xFF, 0xFF, 0xFF),
+            (0x00, 0x00, 0x00),
+            (0x3A, 0x7B, 0xD5),
+            (0xF2, 0xC9, 0x4C),
+            (0x8E, 0x44, 0xAD),
+            (0x22, 0x22, 0x22),
+        ];
+        let colour = |i: usize| {
+            let (r, g, b) = colours[i];
+            slint::Color::from_rgb_u8(r, g, b)
+        };
+        let cells: Vec<snipdeck_ui::GridCell> = (0..6)
+            .flat_map(|fg| (0..6).map(move |bg| (fg, bg)))
+            .map(|(fg, bg)| snipdeck_ui::GridCell {
+                fg: colour(fg),
+                bg: colour(bg),
+                ratio: "12.34".into(),
+                code: "AAA".into(),
+                speak: format!("{fg} on {bg}").into(),
+            })
+            .collect();
+        h.component.set_viewer(snipdeck_ui::ViewerData {
+            open: true,
+            title: "Six colours: contrast".into(),
+            note:
+                "WCAG contrast ratio: the text colour down the side, the background across the top."
+                    .into(),
+            grid_n: 6,
+            grid: ModelRc::new(VecModel::from(cells)),
+            ..snipdeck_ui::ViewerData::default()
+        });
+        assert_golden(name, &render(&h));
+    }
+}

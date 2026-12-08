@@ -187,7 +187,7 @@ export component ItemViewer inherits Rectangle {
                             // Right edge: clear of the scrollbar's hovered well (14px), not only the card's padding.
                             width: parent.width - Space.s3 - (Space.scroll-gutter - Space.s1);
                             height: parent.height - 2 * Space.s3;
-                            content-width: root.is-image ? (root.fit ? self.width : im.width) : (root.data.grid-n > 0 || root.wrap ? self.width : max(self.width, body.preferred-width));
+                            content-width: root.is-image ? (root.fit ? self.width : im.width) : (root.data.grid-n > 0 ? max(self.width, grid-view.need) : root.wrap ? self.width : max(self.width, body.preferred-width));
                             content-height: root.is-image ? (root.fit ? self.height : im.height) : (root.data.grid-n > 0 ? grid-view.y + grid-view.height : body.preferred-height);
 
                             body := Text {
@@ -220,7 +220,7 @@ export component ItemViewer inherits Rectangle {
                                 visible: root.data.grid-n > 0;
                                 x: 0px;
                                 y: note.height + Space.s3;
-                                width: flick.width;
+                                width: max(flick.width, self.need);
                                 n: root.data.grid-n;
                                 cells: root.data.grid;
                             }

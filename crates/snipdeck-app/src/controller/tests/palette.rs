@@ -387,3 +387,31 @@ fn escape_closes_the_shades_list() {
     w.ctl.close_item_menu();
     assert!(w.ctl.view().choose_menu.is_none());
 }
+
+#[test]
+fn back_from_the_shades_list_returns_to_the_palette_menu() {
+    let mut w = palette_world();
+    w.ctl.open_palette_menu();
+    w.ctl.choose_item_menu(10);
+    assert!(matches!(
+        w.ctl.view().choose_menu.expect("shades").entries[0].label,
+        ChooseLabel::PaletteColour(_)
+    ));
+    w.ctl.back_item_menu();
+    let menu = w.ctl.view().choose_menu.expect("the palette menu");
+    assert!(matches!(menu.entries[10].label, ChooseLabel::PaletteShades));
+    w.ctl.back_item_menu();
+    assert!(w.ctl.view().choose_menu.is_none());
+}
+
+#[test]
+fn a_tuck_or_a_lock_drops_the_contrast_grid() {
+    let mut w = palette_world();
+    w.ctl.open_palette_grid();
+    assert!(w.ctl.panel_grid);
+    let _ = w.ctl.dock_tuck();
+    assert!(!w.ctl.panel_grid);
+    w.ctl.open_palette_grid();
+    w.ctl.lock_now();
+    assert!(!w.ctl.panel_grid);
+}

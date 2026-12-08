@@ -482,6 +482,10 @@ where
     /// Left or Esc in a second level of the item menu: back to the item menu it came from; a menu that
     /// was opened directly (no parent) closes.
     pub fn back_item_menu(&mut self) {
+        if self.menu == PanelMenu::PaletteShades {
+            self.menu = PanelMenu::Palette;
+            return;
+        }
         match self.menu_parent.take() {
             Some((level, id)) if level == self.menu => self.menu = PanelMenu::Item(id),
             _ => self.close_item_menu(),

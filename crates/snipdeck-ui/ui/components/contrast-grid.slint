@@ -19,20 +19,39 @@ export component ContrastGridView inherits Rectangle {
     in property <[GridCell]> cells;
 
     property <length> head: Space.s6;
-    property <length> cell-w: max(Space.s6, (root.width - root.head) / max(1, root.n));
-    property <length> cell-h: root.cell-w * 1.15;
+    // The narrowest a cell goes: "12.34" at the small size. A grid wider than the viewer scrolls sideways (the arrow
+    // keys do) instead of cutting the figures.
+    property <length> min-cell: Type.xs * 3.6;
+    // The width the grid needs, for the viewer to size what it scrolls.
+    out property <length> need: root.head + root.n * root.min-cell;
+    property <length> cell-w: max(root.min-cell, (root.width - root.head) / max(1, root.n));
+    // Tall enough for the three lines ("Aa", the ratio, the code) at any width.
+    property <length> cell-h: max(root.cell-w * 1.15, (Type.base + 2 * Type.xs) * 1.35 + Space.s2);
 
     height: root.head + root.n * root.cell-h;
     accessible-role: groupbox;
 
-    // The text colours down the side and the backgrounds across the top: the first cell of each row and the first row.
+    // The backgrounds across the top: the first row's cells.
     for c[i] in root.cells: Rectangle {
-        visible: i < root.n || mod(i, root.n) == 0;
-        x: i < root.n ? root.head + i * root.cell-w + Space.s1 : Space.s1;
-        y: i < root.n ? Space.s1 : root.head + floor(i / root.n) * root.cell-h + Space.s1;
-        width: i < root.n ? root.cell-w - 2 * Space.s1 : root.head - 2 * Space.s1;
-        height: i < root.n ? root.head - 2 * Space.s1 : root.cell-h - 2 * Space.s1;
-        background: i < root.n ? c.bg : c.fg;
+        visible: i < root.n;
+        x: root.head + i * root.cell-w + Space.s1;
+        y: Space.s1;
+        width: root.cell-w - 2 * Space.s1;
+        height: root.head - 2 * Space.s1;
+        background: c.bg;
+        border-radius: Radius.sm;
+        border-width: 1px;
+        border-color: Theme.border-default;
+        accessible-role: none;
+    }
+    // The text colours down the side: the first cell of each row.
+    for c[i] in root.cells: Rectangle {
+        visible: mod(i, root.n) == 0;
+        x: Space.s1;
+        y: root.head + floor(i / root.n) * root.cell-h + Space.s1;
+        width: root.head - 2 * Space.s1;
+        height: root.cell-h - 2 * Space.s1;
+        background: c.fg;
         border-radius: Radius.sm;
         border-width: 1px;
         border-color: Theme.border-default;
