@@ -1176,6 +1176,9 @@ msgstr "Excluir a lista {}"
 msgid "Delete list {}?"
 msgstr "Excluir a lista {}?"
 
+msgid "Delete newest for good"
+msgstr "Excluir a mais recente de vez"
+
 msgid "Delete selected item for good"
 msgstr "Excluir definitivamente o trecho selecionado"
 
@@ -1193,6 +1196,9 @@ msgstr "Excluir etiqueta…"
 
 msgid "Delete the backup of {}"
 msgstr "Excluir o backup de {}"
+
+msgid "Delete the newest backup, {}"
+msgstr "Excluir o backup mais recente, {}"
 
 msgid "Delete what Recent has kept?"
 msgstr "Apagar o que Recentes guardou?"
@@ -3158,6 +3164,9 @@ msgstr "Pressione Ctrl+N na janela principal, ou escolha Novo trecho no menu do 
 
 msgid "Press again to delete the backup of {} for good"
 msgstr "Pressione novamente para excluir o backup de {} para sempre"
+
+msgid "Press again to delete the newest backup, {}, for good"
+msgstr "Pressione novamente para excluir de vez o backup mais recente, {}"
 
 msgid "Press the new shortcut"
 msgstr "Pressione o novo atalho"
