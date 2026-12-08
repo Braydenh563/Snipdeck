@@ -97,7 +97,7 @@ msgid "A one-character trigger fires every time you type it, even inside words. 
 msgstr "Un activador de un solo carácter se activa cada vez que lo escribes, incluso dentro de las palabras. Dos o más caracteres son más seguros."
 
 msgid "A palette is a list of colours: its row shows a strip of swatches instead of a plain list icon."
-msgstr ""
+msgstr "Una paleta es una lista de colores: su fila muestra una franja de muestras en lugar del icono de lista normal."
 
 msgid "A palette tab with a colour picker, every colour format, contrast checks and saved colours. Turn it off to hide the tab and its Ctrl+K commands."
 msgstr "Una pestaña de paleta con selector de color, todos los formatos de color, comprobaciones de contraste y colores guardados. Desactívala para ocultar la pestaña y sus comandos de Ctrl+K."
@@ -679,7 +679,7 @@ msgid "Click"
 msgstr "Clic"
 
 msgid "Click a swatch to use it, Shift+click to copy it. The … button, or Palette actions in the list's menu, copies, exports, shades and checks contrast."
-msgstr ""
+msgstr "Haz clic en una muestra para usarla, Shift+clic para copiarla. El botón … o «Acciones de paleta» en el menú de la lista copia, exporta, genera tonos y comprueba el contraste."
 
 msgid "Click copies"
 msgstr "Clic copia"
@@ -703,7 +703,7 @@ msgid "Click pastes into {} · Shift+click copies"
 msgstr "Clic pega en {} · Shift+clic copia"
 
 msgid "Click to use · Shift+click to copy · Right-click for more"
-msgstr ""
+msgstr "Clic para usar · Shift+clic para copiar · Clic derecho para más"
 
 msgid "Clicking an item"
 msgstr "Clic en un fragmento"
@@ -2920,13 +2920,13 @@ msgid "Palette"
 msgstr "Paleta"
 
 msgid "Palette actions"
-msgstr ""
+msgstr "Acciones de paleta"
 
 msgid "Palette actions…"
-msgstr ""
+msgstr "Acciones de paleta…"
 
 msgid "Palettes keep your colours"
-msgstr ""
+msgstr "Las paletas guardan tus colores"
 
 msgid "Panel"
 msgstr "Panel"

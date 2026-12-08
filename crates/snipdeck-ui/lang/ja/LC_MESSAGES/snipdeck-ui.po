@@ -96,7 +96,7 @@ msgid "A one-character trigger fires every time you type it, even inside words. 
 msgstr "1文字のトリガーは、単語の途中でも入力するたびに実行されます。2文字以上のほうが安全です。"
 
 msgid "A palette is a list of colours: its row shows a strip of swatches instead of a plain list icon."
-msgstr ""
+msgstr "パレットは色のリストです。行には通常のリストアイコンの代わりに色見本の帯が表示されます。"
 
 msgid "A palette tab with a colour picker, every colour format, contrast checks and saved colours. Turn it off to hide the tab and its Ctrl+K commands."
 msgstr "カラーピッカー、すべての色形式、コントラストチェック、保存した色をまとめたパレットのタブです。オフにするとタブと Ctrl+K のコマンドが非表示になります。"
@@ -675,7 +675,7 @@ msgid "Click"
 msgstr "クリック"
 
 msgid "Click a swatch to use it, Shift+click to copy it. The … button, or Palette actions in the list's menu, copies, exports, shades and checks contrast."
-msgstr ""
+msgstr "色見本をクリックすると使用し、Shift+クリックでコピーします。… ボタン、またはリストのメニューの「パレット操作」で、コピー、書き出し、濃淡の生成、コントラストの確認ができます。"
 
 msgid "Click copies"
 msgstr "クリックでコピー"
@@ -699,7 +699,7 @@ msgid "Click pastes into {} · Shift+click copies"
 msgstr "クリックで {} に貼り付け · Shift+クリックでコピー"
 
 msgid "Click to use · Shift+click to copy · Right-click for more"
-msgstr ""
+msgstr "クリックで使用 · Shift+クリックでコピー · 右クリックでその他"
 
 msgid "Clicking an item"
 msgstr "スニペットのクリック"
@@ -2904,13 +2904,13 @@ msgid "Palette"
 msgstr "パレット"
 
 msgid "Palette actions"
-msgstr ""
+msgstr "パレット操作"
 
 msgid "Palette actions…"
-msgstr ""
+msgstr "パレット操作…"
 
 msgid "Palettes keep your colours"
-msgstr ""
+msgstr "パレットで色を保管"
 
 msgid "Panel"
 msgstr "パネル"
