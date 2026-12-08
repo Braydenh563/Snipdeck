@@ -494,7 +494,10 @@ fn a_long_item_text_in_the_editor_shows_a_scrollbar_and_scrolls_by_key() {
                 .count()
         })
         .sum();
-    assert!(diff > 20, "no scrollbar thumb in the item editor's text box: {diff} px");
+    assert!(
+        diff > 20,
+        "no scrollbar thumb in the item editor's text box: {diff} px"
+    );
     // Focus the field with a click, then drive it by key.
     let at = slint::LogicalPosition::new(p.x + 40.0, p.y + 20.0);
     let w = h.component.window();
@@ -536,14 +539,20 @@ fn a_long_item_text_in_the_editor_shows_a_scrollbar_and_scrolls_by_key() {
     for _ in 0..6 {
         page = key_then(Key::PageDown, false).0;
     }
-    assert!(page > top0 + 3, "PgDn scrolls the text: thumb {top0} -> {page}");
+    assert!(
+        page > top0 + 3,
+        "PgDn scrolls the text: thumb {top0} -> {page}"
+    );
     let (end_top, bottom) = key_then(Key::End, true);
     assert!(
         bottom + 12 >= (p.y + s.height) as u32,
         "Ctrl+End reaches the last line: the thumb ends at {bottom}"
     );
     let (up, _) = key_then(Key::PageUp, false);
-    assert!(up < end_top, "PgUp moves the thumb back up: {end_top} -> {up}");
+    assert!(
+        up < end_top,
+        "PgUp moves the thumb back up: {end_top} -> {up}"
+    );
     let (home, _) = key_then(Key::Home, true);
     assert_eq!(home, top0, "Ctrl+Home returns to the first line");
 }
