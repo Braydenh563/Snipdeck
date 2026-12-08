@@ -272,6 +272,7 @@ impl Command {
             Self::TrashItem | Self::DeleteGroup | Self::DeleteForever => "Del",
             Self::SelectAll => "Ctrl+A",
             Self::ToggleSidebar => "Ctrl+B",
+            Self::GoRecent => "Ctrl+Shift+R",
             Self::GroupItems => "Ctrl+G",
             Self::RenameGroup => "F2",
             Self::MoveGroupUp => "Alt+Up",
@@ -1270,6 +1271,20 @@ mod tests {
             Command::NewList.shortcut(&hotkeys).as_deref(),
             Some("Ctrl+Shift+N")
         );
+    }
+
+    #[test]
+    fn go_to_recent_has_a_shortcut_that_no_other_command_uses() {
+        let hotkeys = Hotkeys::new_install();
+        assert_eq!(
+            Command::GoRecent.shortcut(&hotkeys).as_deref(),
+            Some("Ctrl+Shift+R")
+        );
+        let same = Command::ALL
+            .iter()
+            .filter(|c| c.shortcut(&hotkeys).as_deref() == Some("Ctrl+Shift+R"))
+            .count();
+        assert_eq!(same, 1, "Ctrl+Shift+R is Go to Recent only");
     }
 
     #[test]
