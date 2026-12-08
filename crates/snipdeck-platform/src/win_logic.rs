@@ -555,9 +555,61 @@ pub const fn exception_name(code: u32) -> &'static str {
     }
 }
 
+/// How long a probe of the Target answers for the same window. One show of the Panel asks twice
+/// (the controller reads the Target, then the activation captures it) and a spammed Panel hotkey
+/// asks on every show and every foreground change; each probe may wait on UI Automation. Short
+/// enough that a focus moved inside the window by the user is read afresh.
+pub const PROBE_MEMO: std::time::Duration = std::time::Duration::from_millis(250);
+
+/// The last Target probe and the window it was for, kept for [`PROBE_MEMO`].
+#[derive(Debug)]
+pub struct ProbeMemo<T> {
+    last: Option<(isize, std::time::Instant, T)>,
+}
+
+impl<T> Default for ProbeMemo<T> {
+    fn default() -> Self {
+        Self { last: None }
+    }
+}
+
+impl<T: Clone> ProbeMemo<T> {
+    /// The probe of `hwnd` made less than [`PROBE_MEMO`] before `now`, if there is one.
+    #[must_use]
+    pub fn get(&self, hwnd: isize, now: std::time::Instant) -> Option<T> {
+        let (window, at, value) = self.last.as_ref()?;
+        (*window == hwnd && now.saturating_duration_since(*at) < PROBE_MEMO).then(|| value.clone())
+    }
+
+    /// Keeps the probe of `hwnd` made at `now`.
+    pub fn put(&mut self, hwnd: isize, now: std::time::Instant, value: T) {
+        self.last = Some((hwnd, now, value));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_target_probe_answers_for_the_same_window_for_a_moment() {
+        use std::time::{Duration, Instant};
+        // A fixed origin: only the offsets from it matter.
+        let t0 = Instant::now();
+        let mut memo = ProbeMemo::default();
+        assert_eq!(memo.get(7, t0), None, "nothing probed yet");
+        memo.put(7, t0, "outlook");
+        assert_eq!(memo.get(7, t0), Some("outlook"));
+        assert_eq!(
+            memo.get(7, t0 + Duration::from_millis(249)),
+            Some("outlook")
+        );
+        assert_eq!(memo.get(7, t0 + PROBE_MEMO), None, "stale: probe again");
+        assert_eq!(memo.get(9, t0), None, "another window");
+        memo.put(9, t0, "word");
+        assert_eq!(memo.get(7, t0), None, "the newer probe replaced it");
+        assert_eq!(memo.get(9, t0), Some("word"));
+    }
 
     #[test]
     fn a_size_loop_counts_only_on_the_panel_window() {
