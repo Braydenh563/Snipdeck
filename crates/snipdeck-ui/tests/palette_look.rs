@@ -162,7 +162,7 @@ fn panel_with_strip() -> Harness<PanelWindow> {
 #[test]
 fn the_strip_has_a_visible_button_that_opens_the_palette_menu() {
     let h = panel_with_strip();
-    h.render_settled();
+    let _ = h.render_settled();
     let asked = Rc::new(Cell::new(0));
     let seen = Rc::clone(&asked);
     h.component
@@ -185,7 +185,7 @@ fn the_strip_has_a_visible_button_that_opens_the_palette_menu() {
 fn a_swatch_tip_says_what_the_clicks_do() {
     use slint::{ComponentHandle, LogicalPosition, platform::WindowEvent};
     let h = panel_with_strip();
-    h.render_settled();
+    let _ = h.render_settled();
     let strip = ElementHandle::find_by_element_type_name(&h.component, "PaletteStrip")
         .next()
         .expect("the strip");
