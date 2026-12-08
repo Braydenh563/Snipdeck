@@ -15,6 +15,7 @@ import { Dialog, DialogVariant } from "components/dialog.slint";
 import { FormScroll, FormSection, SettingRow, Segmented } from "components/form.slint";
 import { ShortcutsSheet, ShortcutGroup, ShortcutLineData } from "components/shortcuts-sheet.slint";
 import { SearchField } from "components/text_field.slint";
+import { TipLayer } from "components/tip-host.slint";
 import { ShortcutTexts } from "shortcut_texts.slint";
 
 export { ShortcutGroup, ShortcutLineData }
@@ -572,4 +573,8 @@ export component HelpWindow inherits Window {
         x: (root.width - self.width) / 2;
         y: root.height - self.height - Space.s4;
     }
+
+    // The window's tooltip layer: last, so no sibling paints over a tooltip and no container clips it (the "?" buttons
+    // and icon buttons report to it; a window without one never shows them).
+    TipLayer { suppressed: root.rebuild-open; }
 }
