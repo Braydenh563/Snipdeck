@@ -33,11 +33,11 @@ SOCIAL_MAX = 1_000_000  # GitHub: social preview under 1 MB
 # (output stem, render name, theme, kicker, headline lines, caption). Each headline says what the window does for you,
 # in words the user guide backs (docs/user-guide.md); three lines each, so all seven share one text column.
 SCREENSHOTS = (
-    ("main", "main", "light", "Main window", ("Organise", "everything in", "one place"),
+    ("main", "main", "light", "Main window", ("Organise", "everything", "in one place"),
      "Boards, lists, tags and colour labels in one window."),
     ("panel", "panel", "dark", "Panel", ("Your snippets,", "one click from", "any app"),
      "Click an item to paste it into the app you were in."),
-    ("picker", "picker", "light", "Picker", ("Search every", "board at", "your caret"),
+    ("picker", "picker", "light", "Picker", ("Search", "every board", "at your caret"),
      "Press Ctrl+Shift+Space, type, then Enter to paste."),
     ("editor", "item-editor-text", "dark", "Snippet editor", ("Save text, code,", "links, images", "and files"),
      "Pick a kind, fill in the fields, press Ctrl+S."),
@@ -108,8 +108,11 @@ def backdrop(theme: str, size: tuple[int, int], glow: float = 0.0, at: tuple[flo
 SHOT_BG = {"light": ((204, 212, 227), (188, 198, 216)), "dark": ((52, 62, 80), (38, 46, 62))}  # mid-tones: the Store asks for no extreme light or dark
 
 
-def mid_backdrop(theme: str, size: tuple[int, int]) -> Image.Image:
-    top, bot = SHOT_BG[theme]
+SHOT_PAGE = {"light": SHOT_BG["light"], "dark": ((74, 86, 108), (58, 68, 88))}  # screenshots: dark lifted so dark windows separate
+
+
+def mid_backdrop(theme: str, size: tuple[int, int], bg: dict = SHOT_BG) -> Image.Image:
+    top, bot = bg[theme]
     ramp = Image.linear_gradient("L").resize(size)
     return dither(Image.composite(Image.new("RGB", size, bot), Image.new("RGB", size, top), ramp))
 
@@ -254,7 +257,7 @@ def box(shots: Path, theme: str) -> Image.Image:
 # Store screenshot layout (3840x2160), shared by all seven: a text column on the left, the window on the right, both
 # centred on SHOT_CY. The bottom quarter stays empty (the window ends by y=1560, the check's limit is 1620).
 SHOT_TEXT_X, SHOT_TEXT_W = 240, 1120
-SHOT_WIN = (1480, 140, 3640, 1560)  # the window's box; tall windows fill its height, wide ones its width
+SHOT_WIN = (1580, 130, 3660, 1540)  # the window's box, left aligned so it sits beside the text; tall windows fill its height
 SHOT_CY = (SHOT_WIN[1] + SHOT_WIN[3]) // 2
 SHOT_KICK = {"light": hue("blue", 700), "dark": hue("blue", 300)}
 SHOT_CAP = {"light": neutral(700), "dark": neutral(200)}
@@ -262,14 +265,14 @@ SHOT_CAP = {"light": neutral(700), "dark": neutral(200)}
 
 def shot_text(theme: str, kicker: str, headline: tuple[str, ...], caption: str) -> Image.Image:
     """Kicker (the window's name, small caps in the accent), a three-line headline and a two-line caption, left aligned."""
-    kf, hf, cf = pv.font(58, "SemiBold"), pv.font(150, "SemiBold"), pv.font(70)
+    kf, hf, cf = pv.font(72, "SemiBold"), pv.font(150, "SemiBold"), pv.font(88)
     cap = pv.wrap(caption, cf, SHOT_TEXT_W)
     assert len(headline) == 3 and len(cap) == 2, (headline, cap)
     assert all(hf.getlength(t) <= SHOT_TEXT_W for t in headline), headline
-    rows = [(pv.text_layer(kicker.upper(), kf, SHOT_KICK[theme] + (255,), tracking=7), 70)]
+    rows = [(pv.text_layer(kicker.upper(), kf, SHOT_KICK[theme] + (255,), tracking=8), 92)]
     rows += [(pv.text_layer(t, hf, pv.INK[theme] + (255,)), 172) for t in headline]
-    rows[-1] = (rows[-1][0], 214)
-    rows += [(pv.text_layer(t, cf, SHOT_CAP[theme] + (255,)), 98) for t in cap]
+    rows[-1] = (rows[-1][0], 250)
+    rows += [(pv.text_layer(t, cf, SHOT_CAP[theme] + (255,)), 120) for t in cap]
     h = sum(lead for _, lead in rows[:-1]) + rows[-1][0].height
     out = Image.new("RGBA", (SHOT_TEXT_W + 40, h), (0, 0, 0, 0))
     y = 0
@@ -280,12 +283,13 @@ def shot_text(theme: str, kicker: str, headline: tuple[str, ...], caption: str) 
 
 
 def screenshot(shots: Path, render: str, theme: str, kicker: str, headline: tuple[str, ...], caption: str) -> Image.Image:
-    """Store screenshot 3840x2160: the real window large on the right (up to 2x the 2x render) with a soft accent light
+    """Store screenshot 3840x2160: the real window large on the right (up to 2x the 2x render, left aligned to the text) with a soft accent light
     behind it, the text column on the left; both centred on the same line."""
     size = (3840, 2160)
     dark = theme == "dark"
-    win, xy = fit(load(shots, render, theme), SHOT_WIN, 2.0)
-    im = mid_backdrop(theme, size)
+    win, (_, y) = fit(load(shots, render, theme), SHOT_WIN, 2.0)
+    xy = (SHOT_WIN[0], y)
+    im = mid_backdrop(theme, size, SHOT_PAGE)
     cx, cy = xy[0] + win.width / 2, xy[1] + win.height / 2
     glow = Image.new("RGBA", (size[0] // 4, size[1] // 4), (0, 0, 0, 0))
     r = max(win.width, win.height) / 4 * 0.62

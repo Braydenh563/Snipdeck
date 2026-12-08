@@ -1,4 +1,4 @@
 # promo-store-screenshots
-Done: -
-Next: new screenshot() layout in scripts/promo_posters.py; check rects; manifest; ux audit; gate; PR; ping hub.
-Blocked: -
+Done: new screenshot layout, auditor fixes, manifest, check rects. Others byte-identical.
+Next: PR, ping hub.
+Blocked: settings/fill render small UI text at thumbnail size; needs larger renders (cargo, out of scope).
