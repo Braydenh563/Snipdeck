@@ -41,13 +41,16 @@ pub enum TrayEntry {
     /// Stop or resume collecting the Recent inbox (a check mark shows while it is paused). Only
     /// in the menu while clipboard history is on.
     PauseHistory,
+    /// Lock the library now. Only in the menu while a master password is set and the library
+    /// is unlocked.
+    LockNow,
     /// Exit Snipdeck.
     Quit,
 }
 
 impl TrayEntry {
     /// Every entry, in menu order.
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::OpenPanel,
         Self::OpenPicker,
         Self::OpenSnipdeck,
@@ -57,6 +60,7 @@ impl TrayEntry {
         Self::TakeScreenshot,
         Self::PauseHotkeys,
         Self::PauseHistory,
+        Self::LockNow,
         Self::Quit,
     ];
 
@@ -73,6 +77,7 @@ impl TrayEntry {
             Self::TakeScreenshot => "Take screenshot",
             Self::PauseHotkeys => "Pause shortcuts",
             Self::PauseHistory => "Pause Recent",
+            Self::LockNow => "Lock now",
             Self::Quit => "Quit",
         }
     }
@@ -91,6 +96,7 @@ impl TrayEntry {
             Self::Tips => 8,
             Self::Settings => 9,
             Self::Help => 10,
+            Self::LockNow => 11,
         }
     }
 
@@ -124,6 +130,8 @@ pub struct TrayLabels {
     pub pause_hotkeys: String,
     /// [`TrayEntry::PauseHistory`].
     pub pause_history: String,
+    /// [`TrayEntry::LockNow`].
+    pub lock_now: String,
     /// [`TrayEntry::Quit`].
     pub quit: String,
     /// The hover text while the hotkeys are paused (instead of the tooltip).
@@ -143,6 +151,7 @@ impl Default for TrayLabels {
             take_screenshot: english(TrayEntry::TakeScreenshot),
             pause_hotkeys: english(TrayEntry::PauseHotkeys),
             pause_history: english(TrayEntry::PauseHistory),
+            lock_now: english(TrayEntry::LockNow),
             quit: english(TrayEntry::Quit),
             tooltip_paused: "Snipdeck (shortcuts paused)".to_owned(),
         }
@@ -163,6 +172,7 @@ impl TrayLabels {
             TrayEntry::TakeScreenshot => &self.take_screenshot,
             TrayEntry::PauseHotkeys => &self.pause_hotkeys,
             TrayEntry::PauseHistory => &self.pause_history,
+            TrayEntry::LockNow => &self.lock_now,
             TrayEntry::Quit => &self.quit,
         }
     }
@@ -191,6 +201,8 @@ pub enum TrayEvent {
     HotkeysPaused(bool),
     /// "Pause Recent" was toggled; `true` = collecting should now be paused.
     HistoryPaused(bool),
+    /// "Lock now".
+    Lock,
     /// "Quit".
     Quit,
     /// The icon is now in the notification area (`true`) or no longer is (`false`): added, taken
@@ -386,6 +398,14 @@ pub trait Tray {
     /// The backend is not running.
     fn set_history(&mut self, available: bool, paused: bool) -> Result<(), Error>;
 
+    /// Tells the tray whether "Lock now" is offered (`available`: a master password is set and
+    /// the library is unlocked).
+    ///
+    /// # Errors
+    ///
+    /// The backend is not running.
+    fn set_lock_available(&mut self, available: bool) -> Result<(), Error>;
+
     /// Sets the menu texts; the next menu shown uses them.
     ///
     /// # Errors
@@ -409,6 +429,7 @@ pub struct TrayModel {
     tooltip: String,
     hotkeys_paused: bool,
     history: History,
+    lock_available: bool,
     labels: TrayLabels,
     double_click_opens: bool,
 }
@@ -431,6 +452,7 @@ impl TrayModel {
             tooltip: tooltip.to_owned(),
             hotkeys_paused: false,
             history: History::Off,
+            lock_available: false,
             labels: TrayLabels::default(),
             double_click_opens: true,
         }
@@ -528,6 +550,18 @@ impl TrayModel {
         };
     }
 
+    /// Whether the menu offers "Lock now".
+    #[must_use]
+    pub fn lock_available(&self) -> bool {
+        self.lock_available
+    }
+
+    /// The app changed whether "Lock now" is offered (a master password is set and the library
+    /// is unlocked).
+    pub fn set_lock_available(&mut self, available: bool) {
+        self.lock_available = available;
+    }
+
     /// Replaces the menu texts.
     pub fn set_labels(&mut self, labels: TrayLabels) {
         self.labels = labels;
@@ -539,6 +573,9 @@ impl TrayModel {
         let mut lines = Vec::new();
         for entry in TrayEntry::ALL {
             if entry == TrayEntry::PauseHistory && self.history == History::Off {
+                continue;
+            }
+            if entry == TrayEntry::LockNow && !self.lock_available {
                 continue;
             }
             if entry == TrayEntry::Quit {
@@ -590,6 +627,7 @@ impl TrayModel {
                 // controller may decline, and then the menu must not claim otherwise.
                 TrayEvent::HistoryPaused(self.history != History::Paused)
             }
+            TrayEntry::LockNow => TrayEvent::Lock,
             TrayEntry::Quit => TrayEvent::Quit,
         }
     }
@@ -804,6 +842,35 @@ mod tests {
     }
 
     #[test]
+    fn lock_now_is_in_the_menu_only_while_it_is_available_and_sits_above_quit() {
+        let mut m = model();
+        assert!(!m.lock_available());
+        assert!(!menu_labels(&mut m).iter().any(|(l, _)| l == "Lock now"));
+        m.set_lock_available(true);
+        let labels = menu_labels(&mut m);
+        let n = labels.len();
+        assert_eq!(labels[n - 2].0, "Lock now");
+        assert_eq!(labels[n - 1].0, "Quit");
+        m.set_lock_available(false);
+        assert!(!menu_labels(&mut m).iter().any(|(l, _)| l == "Lock now"));
+    }
+
+    #[test]
+    fn picking_lock_now_asks_the_app_to_lock() {
+        let mut m = model();
+        assert_eq!(m.pick(TrayEntry::LockNow), TrayEvent::Lock);
+    }
+
+    #[test]
+    fn lock_now_has_its_own_command_id_and_the_old_ones_keep_theirs() {
+        let id = TrayEntry::LockNow.command_id();
+        assert_eq!(TrayEntry::from_command_id(id), Some(TrayEntry::LockNow));
+        assert_eq!(TrayEntry::Quit.command_id(), 4);
+        assert_eq!(TrayEntry::PauseHistory.command_id(), 5);
+        assert_eq!(TrayEntry::Help.command_id(), 10);
+    }
+
+    #[test]
     fn the_new_entry_has_its_own_command_id() {
         assert_eq!(
             TrayEntry::from_command_id(TrayEntry::PauseHistory.command_id()),
@@ -843,6 +910,7 @@ mod tests {
             take_screenshot: "Bildschirmfoto aufnehmen".into(),
             pause_hotkeys: "Tastenkürzel pausieren".into(),
             pause_history: "Verlauf pausieren".into(),
+            lock_now: "Jetzt sperren".into(),
             quit: "Beenden".into(),
             tooltip_paused: "Snipdeck (Tastenkürzel pausiert)".into(),
         });

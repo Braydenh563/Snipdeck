@@ -4542,6 +4542,7 @@ dependencies = [
  "unicode-segmentation",
  "uuid",
  "winresource",
+ "zeroize",
 ]
 
 [[package]]

@@ -620,6 +620,10 @@ export component PanelWindow inherits Window {
     callback redo-requested();
     // The footer's "Open Snipdeck" button.
     callback open-requested();
+    // The master password lock (SPEC 5.7): 0 = no password, 1 = sensitive items unlocked, 2 = locked. The footer
+    // shows a small lock mark while a password is set; clicking it while unlocked locks at once (`lock-requested`).
+    in property <int> library-lock: 0;
+    callback lock-requested();
     callback close-requested();
     // The header's drag: pointer down at (x, y) in the window, each move while it is held, and the release. The
     // host moves the window itself from these (and from the cursor on screen, where it can read it).
@@ -3285,6 +3289,37 @@ export component PanelWindow inherits Window {
                                     vertical-alignment: center;
                                     overflow: elide;
                                     accessible-role: AccessibleRole.none;
+                                }
+                            }
+                        }
+                        // The lock mark (SPEC 5.7), only while a master password is set: open while the sensitive items are
+                        // unlocked (a click locks them now), closed while they are locked. Not a Tab stop: "Lock now" is in the
+                        // kebab menu and the command palette for the keyboard.
+                        if root.library-lock != 0: lock-mark := Rectangle {
+                            property <bool> unlocked: root.library-lock == 1;
+                            property <string> words: self.unlocked
+                                ? @tr("Sensitive items are unlocked. Click to lock them now.")
+                                : @tr("Sensitive items are locked.");
+                            width: Space.hit;
+                            height: Space.hit;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: Radius.md;
+                            background: self.unlocked && lock-touch.pressed ? Theme.bg-sunken
+                                : self.unlocked && lock-touch.has-hover ? Theme.bg-hover : transparent;
+                            accessible-role: AccessibleRole.button;
+                            accessible-label: self.words;
+                            accessible-action-default => { if (self.unlocked) { root.lock-requested(); } }
+                            Icon {
+                                source: lock-mark.unlocked ? Icons.lock-open : Icons.lock;
+                                tint: Theme.text-secondary;
+                                size: Space.s4 * SystemLook.text-scale;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                            }
+                            lock-touch := TouchArea {
+                                clicked => { if (lock-mark.unlocked) { root.lock-requested(); } }
+                                changed has-hover => {
+                                    root.tip-set(lock-mark.words, lock-mark.absolute-position.x, lock-mark.absolute-position.y, lock-mark.width, lock-mark.height, self.has-hover);
                                 }
                             }
                         }

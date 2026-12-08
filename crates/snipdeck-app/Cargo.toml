@@ -34,6 +34,7 @@ serde_json.workspace = true
 thiserror.workspace = true
 unicode-segmentation.workspace = true
 uuid.workspace = true
+zeroize.workspace = true
 
 [dev-dependencies]
 # `testing`: the in-memory key provider, to give a library an encryption key.

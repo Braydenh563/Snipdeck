@@ -420,6 +420,9 @@ pub struct View {
     pub reorder_offer: bool,
     /// "Pause shortcuts" is on (its menu row is checked).
     pub hotkeys_paused: bool,
+    /// The master password lock: `None` without a password, else whether sensitive items are
+    /// locked now. Drives the kebab's "Lock now" row and the header's lock mark.
+    pub library_lock: Option<bool>,
     /// The Picker, while it is open.
     pub picker: Option<PickerView>,
     /// The template fill form, while it is open.

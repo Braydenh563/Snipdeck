@@ -79,6 +79,7 @@ where
         take_screenshot: texts.get_take_screenshot().into(),
         pause_hotkeys: texts.get_pause_hotkeys().into(),
         pause_history: texts.get_pause_history().into(),
+        lock_now: texts.get_lock_now().into(),
         quit: texts.get_quit().into(),
         tooltip_paused: texts.get_tooltip_paused().into(),
     }
@@ -696,6 +697,7 @@ pub fn app_menu_text(
             None => t.invoke_app_dock(),
         },
         AppMenuEntry::PauseHotkeys => t.invoke_app_pause_hotkeys(),
+        AppMenuEntry::LockNow => t.invoke_app_lock_now(),
         AppMenuEntry::KeepOnTop => t.invoke_app_keep_on_top(),
         AppMenuEntry::SelectOrDelete => t.invoke_app_select_or_delete(),
         AppMenuEntry::MoveFrame => t.invoke_app_move_frame(),

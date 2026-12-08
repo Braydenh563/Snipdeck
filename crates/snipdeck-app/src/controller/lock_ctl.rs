@@ -480,6 +480,7 @@ where
                     .install_key_ring(key, &record)
                     .map_err(|_| MasterProblem::Failed)?;
                 self.lock.set = true;
+                self.sync_recent_gate();
                 self.forget_hello();
                 self.note_activity();
                 self.show_toast(neutral(ToastMessage::MasterPasswordSet));
@@ -493,6 +494,7 @@ where
                     .rotate_key_ring(rotation)
                     .map_err(|_| MasterProblem::Failed)?;
                 self.lock.set = true;
+                self.sync_recent_gate();
                 self.lock.prompt = false;
                 self.forget_hello();
                 self.note_activity();
@@ -519,6 +521,7 @@ where
                     .map_err(|_| MasterProblem::Failed)?;
                 // The record is OS-only from here, so there is no password to ask for.
                 self.lock.set = false;
+                self.sync_recent_gate();
                 self.lock.prompt = false;
                 self.forget_hello();
                 self.note_activity();

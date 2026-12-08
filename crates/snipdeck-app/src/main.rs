@@ -103,6 +103,22 @@ fn apply_tray_history(tray: &TrayCell, latest: &Rc<Cell<(bool, bool)>>) {
     }
 }
 
+/// Applies the newest "Lock now" availability to the tray, like [`apply_tray_history`].
+fn apply_tray_lock(tray: &TrayCell, latest: &Rc<Cell<bool>>) {
+    if let Ok(mut guard) = tray.try_borrow_mut() {
+        if let Some(tray) = guard.as_mut()
+            && let Err(e) = tray.set_lock_available(latest.get())
+        {
+            snipdeck_app::warn!("cannot update the tray's lock entry: {e}");
+        }
+    } else {
+        let (tray, latest) = (Rc::clone(tray), Rc::clone(latest));
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            apply_tray_lock(&tray, &latest);
+        });
+    }
+}
+
 /// The tray the host shares (none off Windows or when it failed to start).
 type TrayCell = Rc<RefCell<Option<Box<dyn snipdeck_platform::tray::Tray>>>>;
 
@@ -486,6 +502,16 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         move |available, paused| {
             latest.set((available, paused));
             apply_tray_history(&tray, &latest);
+        }
+    });
+
+    // "Lock now" is in the tray menu while a master password is set and the library is open.
+    controller.borrow_mut().set_tray_lock_sink({
+        let tray = Rc::clone(&tray);
+        let latest = Rc::new(Cell::new(false));
+        move |available| {
+            latest.set(available);
+            apply_tray_lock(&tray, &latest);
         }
     });
 

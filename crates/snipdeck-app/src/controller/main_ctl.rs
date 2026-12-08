@@ -630,6 +630,8 @@ where
     /// hides it again.
     pub fn main_reveal(&mut self, index: usize, on: bool) {
         self.main_fresh();
+        // A trashed item is not revealed: restore it to see it.
+        let on = on && self.main.section() != Section::Trash;
         let id = on
             .then(|| {
                 self.main

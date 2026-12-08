@@ -29,7 +29,7 @@ use crate::{
 /// What the controller knows about Hello. No secret is shown by `Debug`.
 #[derive(Default)]
 pub(super) struct HelloState {
-    /// The user just turned Hello on: the next seal also checks the signature repeats.
+    /// The user just turned Hello on: the next seal makes the credential first.
     enrol: bool,
     /// Tells a running job to stop (the library was locked, or the step was given up on).
     cancel: Arc<AtomicBool>,
@@ -262,7 +262,7 @@ where
         Some(HelloJob::seal(
             hello,
             key,
-            self.lock.hello.enrol || self.lock.hello.recheck,
+            (self.lock.hello.enrol, self.lock.hello.recheck),
             since_epoch(at),
             self.lock.hello.token(),
         ))

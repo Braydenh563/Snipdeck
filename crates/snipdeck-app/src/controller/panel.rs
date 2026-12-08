@@ -67,6 +67,9 @@ pub enum AppMenuEntry {
     Dock,
     /// Switch the global hotkeys off and on (checked while they are off).
     PauseHotkeys,
+    /// Lock the sensitive items now (shown only while a master password is set and they are
+    /// unlocked; the same path as the Lock command).
+    LockNow,
     /// Keep the Panel on top of other windows (checked while it is). The header button does the same;
     /// at large text sizes the button leaves the header and this row is the only way (audit 2, item 1).
     KeepOnTop,
@@ -218,7 +221,7 @@ const FRAME_STEP: u32 = 16;
 
 /// The kebab menu's rows. Help is a group of three rows under a line, because the Panel's
 /// `Menu` has no sub-menus.
-pub const APP_MENU: [AppMenuEntry; 27] = [
+pub const APP_MENU: [AppMenuEntry; 28] = [
     AppMenuEntry::Undo,
     AppMenuEntry::Redo,
     AppMenuEntry::Separator,
@@ -230,6 +233,7 @@ pub const APP_MENU: [AppMenuEntry; 27] = [
     AppMenuEntry::NewSnippet,
     AppMenuEntry::Screenshot,
     AppMenuEntry::PauseHotkeys,
+    AppMenuEntry::LockNow,
     AppMenuEntry::SelectOrDelete,
     AppMenuEntry::Separator,
     AppMenuEntry::Group(AppGroup::Window),
@@ -341,6 +345,10 @@ where
             AppMenuEntry::PauseHotkeys => {
                 self.set_hotkeys_paused(!self.session.hotkeys_paused);
                 vec![Effect::SetHotkeysPaused(self.session.hotkeys_paused)]
+            }
+            AppMenuEntry::LockNow => {
+                self.lock_now();
+                Vec::new()
             }
             AppMenuEntry::KeepOnTop => {
                 self.choose_on_top(!self.on_top);

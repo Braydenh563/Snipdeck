@@ -52,4 +52,10 @@ If anything looks wrong: take a screenshot and send it with the item number. Ski
 29. [ ] Open the Main window and pick an item that is a colour; use **Open in Colours** (item menu). Try it with the Panel hidden, docked and tucked, and on a second monitor with another display scale. → The Panel appears with the Colours tab drawn at once, with no click. Failure: a dark rectangle with only a blinking text caret until you click it.
 30. [ ] Main > Trash with several items, one selected; click, scroll and hover over rows. → Each row shows its title above its preview, nothing drawn over anything. Tell me the Windows display scale, and whether a bad frame fixes itself on hover or scroll.
 
+## Lock state and Hello prompts (unverified, claude/security-clarity)
+31. [ ] Settings > Privacy with a master password set: turn on **Unlock with Windows Hello**. → Windows asks for Hello exactly twice (once to make the key, once to use it), not three times.
+32. [ ] Quit and restart Snipdeck, then reveal a sensitive item. → Hello asks once and the item unlocks.
+33. [ ] While unlocked: the Panel footer shows an open lock and the Privacy row says "Sensitive items are unlocked now…". Right-click the tray icon. → **Lock now** is there; choosing it locks (the footer lock closes). Unlock again, then try the footer lock, the Panel's ⋯ menu > **Lock now** and Settings > **Lock now**. → Each locks.
+34. [ ] Unlock, then press Win+L and sign back in. → The footer lock is closed and using a sensitive item asks again.
+
 Done. Send me anything odd with its number.

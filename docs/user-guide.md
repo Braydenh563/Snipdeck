@@ -476,6 +476,11 @@ Sensitive items are encrypted with a key that Windows protects. A master passwor
 Set it under **Privacy** in Settings with **Set password…**. It needs at least 8 characters, and Snipdeck
 shows how strong it looks.
 
+- **What you see.** While sensitive items are unlocked, a small open lock sits in the Panel's footer and the
+  Privacy row says so. Click the lock, choose **Lock now** in the Panel's menu or the tray menu, or press Win+L, to
+  lock them at once. A closed lock means they are locked. Unlocked does not mean shown: a sensitive item's text
+  stays hidden as `••••` everywhere (lists, tiles, Recent, search) until you press and hold on it; in Trash it is never shown. The
+  Picker's preview only says it is hidden. Editing works while unlocked.
 - **Unlock when needed.** With a password set, the library starts locked, but Snipdeck does not ask at
   start-up. It asks the first time you need a sensitive item. Other items always work.
 - **Lock after 15 minutes.** After 15 minutes without use the library locks again. An open sensitive item
@@ -499,7 +504,7 @@ otherwise. If you do not see it, check those two things (a master password, Hell
 Windows). The Master password row mentions Hello too, and searching Settings for "Hello" finds that row.
 
 - **Turn it on.** Settings, under **Privacy**, below **Master password**: switch on **Unlock with Windows
-  Hello**. Windows asks for Hello twice, one after the other, to check it repeats (the row's description says so). If you cancel or it fails,
+  Hello**. Windows asks for Hello twice, one after the other: once to make the key and once to use it (the row's description says so). Unlocking later asks once. If you cancel or it fails,
   the switch goes back off and a message says "Windows Hello was not turned on." (or "didn't work, so it was
   not turned on."). The same happens if the library locks, or the plan changes, before it finishes. You can
   turn it off the same way. Settings search finds it too.

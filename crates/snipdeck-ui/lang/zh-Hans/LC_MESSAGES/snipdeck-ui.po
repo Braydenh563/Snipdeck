@@ -76,15 +76,8 @@ msgstr "在占位符内写出原样的竖线或花括号。"
 msgid "A literal brace in the text."
 msgstr "在文本中写出原样的花括号。"
 
-msgid "A master password is on and your sensitive items are locked."
-msgstr "已开启主密码，敏感片段已锁定。"
-
-msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use."
-msgid_plural "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
-msgstr[0] "已开启主密码。首次使用敏感片段时，Snipdeck 会要求输入，此后若 {} 分钟未使用，再次使用时也会要求输入。"
-
-msgid "A master password locks your sensitive items."
-msgstr "主密码可锁定你的敏感片段。"
+msgid "A master password locks them: using one then asks for it or Windows Hello, and Lock now locks them again."
+msgstr ""
 
 msgid "A new list on this board"
 msgstr "此看板中的新列表"
@@ -2120,6 +2113,9 @@ msgstr "锁定时间"
 msgid "Lock later"
 msgstr "延后锁定"
 
+msgid "Lock now"
+msgstr ""
+
 msgid "Lock sooner"
 msgstr "提前锁定"
 
@@ -2192,8 +2188,8 @@ msgstr "手动"
 msgid "Manual backup of {}, {}"
 msgstr "手动备份：{}，{}"
 
-msgid "Mark an item Sensitive to hide it until you reveal it."
-msgstr "将片段标记为敏感，在你显示之前它会保持隐藏。"
+msgid "Mark an item Sensitive: its text stays hidden until you press and hold on it."
+msgstr ""
 
 msgid "Markdown code block"
 msgstr "Markdown 代码块"
@@ -3725,6 +3721,19 @@ msgstr "敏感"
 
 msgid "Sensitive item"
 msgstr "敏感片段"
+
+msgid "Sensitive items are locked."
+msgstr ""
+
+msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
+msgstr ""
+
+msgid "Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+msgid_plural "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+msgstr[0] ""
+
+msgid "Sensitive items are unlocked. Click to lock them now."
+msgstr ""
 
 msgid "Sensitive items can’t be typed in, so they have no trigger."
 msgstr "敏感片段无法通过键入插入，因此没有触发词。"

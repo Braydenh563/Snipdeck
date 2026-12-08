@@ -1679,17 +1679,26 @@ mod hello {
         r.ctl.unlock_with_password(password()).expect("password");
     }
 
+    /// Turning Hello on signs once (Windows signs deterministically), so a Hello that is not
+    /// repeatable is found at its first unlock: the copy does not open, the password is asked, and
+    /// the next seal runs the repeat check, which turns Hello off. It never opens the library.
     #[test]
-    fn a_hello_that_is_not_repeatable_is_not_used() {
+    fn a_hello_that_is_not_repeatable_never_unlocks_and_ends_up_off() {
         let hello = fake();
         hello.set_non_deterministic(true);
         let mut r = with_password();
         attach(&mut r.ctl, &hello);
         let job = r.ctl.set_hello_unlock(true).expect("a step");
+        r.ctl.finish_hello(job.run()).expect("one signature seals");
+        r.ctl.lock_now();
+        assert_eq!(open_by_hello(&mut r), Err(HelloFailure::Mismatch));
+        assert!(r.ctl.library_locked(), "the copy never opened");
         assert_eq!(
-            r.ctl.finish_hello(job.run()),
-            Err(HelloFailure::NotRepeatable)
+            password_then_seal(&mut r),
+            Some(Err(HelloFailure::NotRepeatable))
         );
+        assert!(!r.ctl.settings().hello_unlock);
+        assert_eq!(r.toast(), Some(ToastMessage::HelloTurnedOff));
         r.ctl.lock_now();
         assert!(!r.ctl.hello_unlock_available());
     }
@@ -1740,21 +1749,6 @@ mod hello {
         let job = r.ctl.set_hello_unlock(true).expect("a step");
         r.ctl.finish_hello(job.run()).expect("sealed");
         assert!(r.ctl.settings().hello_unlock);
-    }
-
-    #[test]
-    fn a_hello_that_is_not_repeatable_does_not_get_turned_on_and_says_so() {
-        let hello = fake();
-        hello.set_non_deterministic(true);
-        let mut r = with_password();
-        attach(&mut r.ctl, &hello);
-        let job = r.ctl.set_hello_unlock(true).expect("a step");
-        assert_eq!(
-            r.ctl.finish_hello(job.run()),
-            Err(HelloFailure::NotRepeatable)
-        );
-        assert!(!r.ctl.settings().hello_unlock);
-        assert_eq!(r.toast(), Some(ToastMessage::HelloEnrolFailed));
     }
 
     #[test]
@@ -2139,21 +2133,56 @@ mod hello {
         assert!(!r.ctl.settings().hello_unlock, "off by default");
     }
 
+    /// Owner report 2026-12-08: turning Hello on showed three Windows prompts (make the credential,
+    /// then two signatures for a repeat check). The fewest the cryptography needs: one to make the
+    /// credential and one signature to seal; one to unlock; none to turn it off.
     #[test]
-    fn turning_it_on_asks_twice_and_each_later_seal_asks_once() {
+    fn hello_prompts_are_the_fewest_for_enable_unlock_reseal_and_disable() {
         let hello = fake();
         let mut r = with_password();
         attach(&mut r.ctl, &hello);
-        assert_eq!(hello.prompts(), 0, "asking if it is ready is not a prompt");
+        assert_eq!(hello.os_prompts(), 0, "asking if it is ready is not a prompt");
+
+        // Enable: one create, one signature.
         let job = r.ctl.set_hello_unlock(true).expect("step");
         r.ctl.finish_hello(job.run()).expect("sealed");
-        assert_eq!(hello.prompts(), 2, "enrolment checks the signature repeats");
+        assert_eq!((hello.creates(), hello.prompts()), (1, 1), "enable");
+
+        // Unlock: one signature, no create.
+        r.ctl.lock_now();
+        let job = r.ctl.begin_hello_unlock().expect("unlock");
+        r.ctl.finish_hello(job.run()).expect("opened");
+        assert!(!r.ctl.library_locked());
+        assert_eq!((hello.creates(), hello.prompts()), (1, 2), "unlock");
+
+        // A seal after a password unlock: one signature, no create.
         r.ctl.lock_now();
         r.ctl.unlock_with_password(password()).expect("password");
-        let before = hello.prompts();
         let job = r.ctl.begin_hello_seal().expect("re-seal");
         r.ctl.finish_hello(job.run()).expect("sealed");
-        assert_eq!(hello.prompts(), before + 1, "one prompt per later seal");
+        assert_eq!((hello.creates(), hello.prompts()), (1, 3), "re-seal");
+
+        // Disable: no prompt; the credential is deleted.
+        assert!(r.ctl.set_hello_unlock(false).is_none());
+        assert_eq!(hello.os_prompts(), 4, "disable asks nothing");
+        assert!(!hello.credential_exists());
+    }
+
+    #[test]
+    fn a_seal_after_windows_lost_the_credential_makes_it_again() {
+        let hello = fake();
+        let mut r = with_password();
+        attach(&mut r.ctl, &hello);
+        let job = r.ctl.set_hello_unlock(true).expect("step");
+        r.ctl.finish_hello(job.run()).expect("sealed");
+        // Windows dropped the credential behind the app's back (a PIN reset, for example).
+        hello.delete_credential().expect("deleted");
+        r.ctl.lock_now();
+        r.ctl.unlock_with_password(password()).expect("password");
+        let job = r.ctl.begin_hello_seal().expect("re-seal");
+        r.ctl.finish_hello(job.run()).expect("sealed again");
+        assert_eq!((hello.creates(), hello.prompts()), (2, 2));
+        assert!(r.ctl.settings().hello_unlock, "Hello stays on");
     }
 
     #[test]

@@ -40,7 +40,7 @@ use snipdeck_ui::PanelWindow;
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{chord, key, on_ui_thread, press, type_text};
+use support::{MasterSteps, chord, key, on_ui_thread, press, type_text};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 
@@ -1726,6 +1726,73 @@ fn pause_hotkeys_is_checked_while_paused() {
         assert_eq!(r.effects.borrow()[1], Effect::SetHotkeysPaused(false));
         click(r.window(), &r.button("More"));
         assert!(!checked(&r), "resumed: unchecked again");
+    });
+}
+
+/// The footer's lock mark: none without a password, open while unlocked (a click locks), closed
+/// while locked. The menu offers "Lock now" only while unlocked.
+#[test]
+fn the_lock_mark_and_lock_now_show_the_lock_state_and_lock() {
+    on_ui_thread(|| {
+        let r = rig();
+        let mark = |r: &Rig| {
+            ElementHandle::find_by_accessible_label(&r.ui, "Sensitive items are unlocked. Click to lock them now.")
+                .next()
+                .is_some()
+        };
+        let closed = |r: &Rig| {
+            ElementHandle::find_by_accessible_label(&r.ui, "Sensitive items are locked.")
+                .next()
+                .is_some()
+        };
+        let lock_row = snipdeck_app::controller::APP_MENU
+            .iter()
+            .position(|e| *e == snipdeck_app::controller::AppMenuEntry::LockNow)
+            .expect("Lock now is in the menu");
+        let offered = |r: &Rig| {
+            !r.ui
+                .get_app_menu_entries()
+                .row_data(lock_row)
+                .expect("the Lock now row")
+                .hidden
+        };
+        assert!(!mark(&r) && !closed(&r), "no password: no mark");
+        open_menu(&r);
+        assert!(!offered(&r), "no password: nothing to lock");
+        press(r.window(), &key(Key::Escape));
+
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_key_provider(Box::new(
+                snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+            ));
+            ctl.set_kdf_params(
+                snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("params"),
+            );
+            ctl.set_master_password(support::pw("main"), support::pw("main"))
+                .expect("set");
+        }
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        assert!(mark(&r), "unlocked: the open lock");
+        click(r.window(), &r.button("Sensitive items are unlocked. Click to lock them now."));
+        assert!(r.ctl.borrow().library_locked(), "the mark locked them");
+        assert!(closed(&r) && !mark(&r), "locked: the closed lock");
+        open_menu(&r);
+        assert!(!offered(&r), "locked: nothing to lock");
+        press(r.window(), &key(Key::Escape));
+
+        r.ctl
+            .borrow_mut()
+            .unlock_with_password(support::pw("main"))
+            .expect("unlock");
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        assert!(!r.ctl.borrow().library_locked());
+        open_menu(&r);
+        assert!(offered(&r), "unlocked: Lock now is offered");
+        click(r.window(), &menu_row(&r, "Lock now"));
+        assert!(r.ctl.borrow().library_locked(), "the menu locked them");
     });
 }
 

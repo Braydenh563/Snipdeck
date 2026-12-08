@@ -23,9 +23,15 @@ use snipdeck_store::crypto::{DataKey, HelloSealError, SealedKey};
 
 /// What a job does.
 enum Work {
-    /// Seals `key` under Hello (after a password unlock). `enrol`: this is the first seal after the
-    /// user turned Hello on, so two signatures are compared; later seals sign once.
-    Seal { key: DataKey, enrol: bool },
+    /// Seals `key` under Hello. `enrol`: the user just turned Hello on, so the credential is made
+    /// first (one prompt) and then one signature seals (one prompt). `recheck`: Hello changed under
+    /// an older copy, so two signatures of one challenge are compared (two prompts). Otherwise one
+    /// signature with the existing credential (one prompt); a credential Windows lost is made again.
+    Seal {
+        key: DataKey,
+        enrol: bool,
+        recheck: bool,
+    },
     /// Asks Hello whether it can be used.
     Availability,
     /// Opens `sealed` with Hello.
@@ -75,6 +81,48 @@ fn failure(error: HelloSealError<HelloError>) -> HelloFailure {
     }
 }
 
+/// The fewest Hello prompts that seal `key`: turning Hello on is one prompt to make the credential
+/// and one to sign (Windows signs with RSA PKCS#1 v1.5, which is deterministic, so the repeat check
+/// is left to a copy that later fails to open: the unlock then reports a change and the next seal
+/// rechecks). A later seal signs once; only when Windows lost the credential is it made again.
+fn seal(
+    hello: &dyn HelloAuthenticator,
+    cancel: &AtomicBool,
+    key: &DataKey,
+    now: Duration,
+    (enrol, recheck): (bool, bool),
+    mut sign: impl FnMut(&[u8]) -> Result<zeroize::Zeroizing<Vec<u8>>, HelloError>,
+) -> Result<Product, HelloFailure> {
+    let create = || {
+        if cancel.load(Ordering::SeqCst) {
+            Err(failure(HelloSealError::Sign(HelloError::Cancelled)))
+        } else {
+            hello
+                .ensure_credential()
+                .map_err(|e| failure(HelloSealError::Sign(e)))
+        }
+    };
+    if enrol {
+        create()?;
+    }
+    type Signer<'a> = dyn FnMut(&[u8]) -> Result<zeroize::Zeroizing<Vec<u8>>, HelloError> + 'a;
+    let once = |sign: &mut Signer<'_>| {
+        if recheck {
+            SealedKey::seal(key, now, sign)
+        } else {
+            SealedKey::seal_once(key, now, sign)
+        }
+    };
+    let sealed = match once(&mut sign) {
+        Err(HelloSealError::Sign(HelloError::Removed)) if !enrol => {
+            create()?;
+            once(&mut sign)
+        }
+        other => other,
+    };
+    sealed.map(Product::Sealed).map_err(failure)
+}
+
 /// What a finished job hands back.
 pub(crate) enum Product {
     /// A new sealed copy.
@@ -114,14 +162,18 @@ impl HelloJob {
     pub(crate) fn seal(
         hello: Arc<dyn HelloAuthenticator>,
         key: DataKey,
-        enrol: bool,
+        (enrol, recheck): (bool, bool),
         now: Duration,
         (generation, cancel): (u64, Arc<AtomicBool>),
     ) -> Self {
         Self {
             hello,
             now,
-            work: Work::Seal { key, enrol },
+            work: Work::Seal {
+                key,
+                enrol,
+                recheck,
+            },
             generation,
             cancel,
         }
@@ -168,20 +220,11 @@ impl HelloJob {
         };
         let outcome = match self.work {
             Work::Availability => Ok(Product::Availability(hello.availability())),
-            Work::Seal { key, enrol } => if cancel.load(Ordering::SeqCst) {
-                Err(HelloError::Cancelled)
-            } else {
-                hello.ensure_credential()
-            }
-            .map_err(|e| failure(HelloSealError::Sign(e)))
-            .and_then(|()| {
-                let sealed = if enrol {
-                    SealedKey::seal(&key, self.now, sign)
-                } else {
-                    SealedKey::seal_once(&key, self.now, sign)
-                };
-                sealed.map(Product::Sealed).map_err(failure)
-            }),
+            Work::Seal {
+                key,
+                enrol,
+                recheck,
+            } => seal(&*hello, &cancel, &key, self.now, (enrol, recheck), sign),
             Work::Open { sealed } => {
                 sealed
                     .open(self.now, sign)

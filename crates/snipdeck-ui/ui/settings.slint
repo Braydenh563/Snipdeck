@@ -509,6 +509,8 @@ export component SettingsPage inherits Window {
     // The form's action. The passwords exist only in this call; the host never stores them.
     callback master-submitted(mode: MasterMode, current: string, new: string, again: string);
     callback master-unlock-requested();
+    // "Lock now": locks the sensitive items at once (the same path as the Lock command).
+    callback master-lock-requested();
     // "Support Snipdeck": the host opens the optional donation page in the browser.
     callback support-requested();
     callback backup-now-requested();
@@ -1562,8 +1564,8 @@ export component SettingsPage inherits Window {
                             ? @tr("Snipdeck couldn’t read your encryption key, so the master password can’t be set or changed right now. Restart Snipdeck to try again.")
                             : root.master-state == 2
                             ? (root.master-locked
-                                ? @tr("A master password is on and your sensitive items are locked.")
-                                : @tr("A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use." | "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use." % root.master-idle-minutes, root.master-idle-minutes))
+                                ? @tr("Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello.")
+                                : @tr("Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello." | "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello." % root.master-idle-minutes, root.master-idle-minutes))
                             : @tr("Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello." | "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello." % root.master-idle-minutes, root.master-idle-minutes);
                         HorizontalLayout {
                             spacing: Space.s2;
@@ -1572,6 +1574,14 @@ export component SettingsPage inherits Window {
                                 focus-request: root.master-focus;
                                 enabled: root.master-state == 1 && root.master-mode == MasterMode.closed;
                                 clicked => { root.open-master(MasterMode.set); }
+                                changed has-focus => {
+                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                }
+                            }
+                            if root.master-state == 2 && !root.master-locked: Button {
+                                text: @tr("Lock now");
+                                enabled: root.master-mode == MasterMode.closed;
+                                clicked => { root.master-lock-requested(); }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                 }

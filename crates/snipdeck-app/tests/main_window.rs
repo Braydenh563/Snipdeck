@@ -510,6 +510,31 @@ fn holding_a_sensitive_row_reveals_its_text_and_releasing_hides_it() {
 
 // ---- Delete, Trash, Undo ---------------------------------------------------------------------
 
+/// Owner report 2026-12-08 (masking audit): a trashed sensitive item is masked like everywhere
+/// else, is not revealed in the Trash (restore it to see it), and its text is never searched.
+#[test]
+fn a_trashed_sensitive_item_shows_the_mask_and_never_its_text() {
+    on_ui_thread(|| {
+        let r = rig();
+        let at = r.row("Server password");
+        r.ui.invoke_select_requested(at, SelectMode::Replace);
+        r.ui.invoke_focus_items();
+        press(r.window(), &key(Key::Delete));
+        r.open(MainSection::Trash);
+        let at = r.row("Server password");
+        let row = r.ui.get_rows().row_data(ix(at)).unwrap();
+        assert_eq!(row.preview, "");
+        assert_eq!(row.masked_preview, snipdeck_app::binding::MASKED_PREVIEW);
+        assert_eq!(row.tip, "");
+        r.ui.invoke_reveal_requested(at, true);
+        assert_eq!(r.ui.get_revealed_index(), -1, "no reveal in the Trash");
+        let row = r.ui.get_rows().row_data(ix(at)).unwrap();
+        assert!(!row.preview.contains("hunter2"));
+        r.ui.invoke_reveal_requested(at, false);
+    });
+}
+
+
 #[test]
 fn delete_trashes_at_once_and_the_toasts_undo_button_brings_the_item_back() {
     on_ui_thread(|| {

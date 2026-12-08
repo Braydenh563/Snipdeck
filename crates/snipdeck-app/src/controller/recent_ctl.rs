@@ -101,10 +101,20 @@ where
         self.sync_recent_gate();
     }
 
+    /// Where the tray menu hears whether "Lock now" is offered. Told at once, then after every
+    /// change of the lock state.
+    pub fn set_tray_lock_sink(&mut self, sink: impl Fn(bool) + 'static) {
+        self.tray_lock = Some(Box::new(sink));
+        self.sync_recent_gate();
+    }
+
     /// Opens the gate only for an opted-in, unpaused inbox.
     pub(super) fn sync_recent_gate(&self) {
         if let Some(sink) = &self.tray_history {
             sink(self.settings.recent_history, self.settings.recent_paused);
+        }
+        if let Some(sink) = &self.tray_lock {
+            sink(self.master_password_set() && !self.library_locked());
         }
         if let Some(gate) = &self.recent_gate {
             gate.set(self.recent_settings().collecting() && !self.library_locked());

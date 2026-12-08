@@ -2654,6 +2654,7 @@ where
             .act(|ctl| ctl.toast_hover(on)));
         wire!(on_master_unlock_requested, |core| core
             .act(Controller::request_unlock));
+        wire!(on_master_lock_requested, |core| core.act(Controller::lock_now));
         window.on_master_strength(|password| crate::master_password::strength(&password).level());
         window.set_master_min_length(to_i32(crate::master_password::MIN_LEN));
         {
