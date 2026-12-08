@@ -2714,6 +2714,18 @@ ui_tests! {
         assert!(!missing(&ui, "Delete the backup of 2026-10-17", AccessibleRole::Button), "asking again from the start");
     }
 
+    fn deleting_the_newest_backup_says_it_is_the_newest() {
+        let (ui, log) = settings();
+        take(&log);
+        find(&ui, "Delete the newest backup, 2026-10-18", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), Vec::<String>::new(), "one press only asks");
+        find(&ui, "Press again to delete the newest backup, 2026-10-18, for good", AccessibleRole::Button)
+            .invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["delete-backup:0"]);
+    }
+
     fn the_support_backup_and_data_sections_report_their_gestures() {
         let (ui, log) = settings();
         // The Support row asks the host to open the donation page.

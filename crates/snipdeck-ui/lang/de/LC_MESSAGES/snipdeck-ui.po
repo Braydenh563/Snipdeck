@@ -1194,6 +1194,9 @@ msgstr "Schlagwort löschen…"
 msgid "Delete the backup of {}"
 msgstr "Sicherung vom {} löschen"
 
+msgid "Delete the newest backup, {}"
+msgstr "Neueste Sicherung löschen, {}"
+
 msgid "Delete what Recent has kept?"
 msgstr "Das von Zuletzt verwendet Gespeicherte löschen?"
 
@@ -3158,6 +3161,9 @@ msgstr "Drücke Ctrl+N im Hauptfenster oder wähle im Panel-Menü „Neuer Textb
 
 msgid "Press again to delete the backup of {} for good"
 msgstr "Erneut drücken, um die Sicherung vom {} endgültig zu löschen"
+
+msgid "Press again to delete the newest backup, {}, for good"
+msgstr "Erneut drücken, um die neueste Sicherung, {}, endgültig zu löschen"
 
 msgid "Press the new shortcut"
 msgstr "Neues Tastenkürzel drücken"

@@ -1190,6 +1190,9 @@ msgstr "タグを削除…"
 msgid "Delete the backup of {}"
 msgstr "{}のバックアップを削除"
 
+msgid "Delete the newest backup, {}"
+msgstr "最新のバックアップ（{}）を削除"
+
 msgid "Delete what Recent has kept?"
 msgstr "「最近」に残っているものを削除しますか？"
 
@@ -3142,6 +3145,9 @@ msgstr "メインウィンドウで Ctrl+N を押すか、パネルのメニュ�
 
 msgid "Press again to delete the backup of {} for good"
 msgstr "もう一度押すと{}のバックアップを完全に削除します"
+
+msgid "Press again to delete the newest backup, {}, for good"
+msgstr "もう一度押すと、最新のバックアップ（{}）を完全に削除します"
 
 msgid "Press the new shortcut"
 msgstr "新しいショートカットを押してください"

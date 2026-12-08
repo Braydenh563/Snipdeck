@@ -1194,6 +1194,9 @@ msgstr "Eliminar etiqueta…"
 msgid "Delete the backup of {}"
 msgstr "Eliminar la copia de seguridad del {}"
 
+msgid "Delete the newest backup, {}"
+msgstr "Eliminar la copia más reciente, {}"
+
 msgid "Delete what Recent has kept?"
 msgstr "¿Eliminar lo que guardó Recientes?"
 
@@ -3158,6 +3161,9 @@ msgstr "Pulsa Ctrl+N en la ventana principal, o elige Nuevo fragmento en el men�
 
 msgid "Press again to delete the backup of {} for good"
 msgstr "Pulsa de nuevo para eliminar definitivamente la copia de seguridad del {}"
+
+msgid "Press again to delete the newest backup, {}, for good"
+msgstr "Pulsa de nuevo para eliminar definitivamente la copia más reciente, {}"
 
 msgid "Press the new shortcut"
 msgstr "Pulsa el nuevo atajo"
