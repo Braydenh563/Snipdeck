@@ -1,4 +1,5 @@
-Snipdeck Symbols (SnipdeckSymbols-Regular.ttf) is a subset and merge of these fonts, each
+Snipdeck Symbols (SnipdeckSymbols-Regular.ttf) and Snipdeck Styles (SnipdeckStyles-Regular.ttf) are
+subsets and merges of these fonts, each
 licensed under the SIL Open Font License, Version 1.1 (built by scripts/symbols_font.py):
 
 Noto Sans, Noto Sans Mono: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)

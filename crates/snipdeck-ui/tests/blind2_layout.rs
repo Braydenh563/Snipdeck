@@ -67,11 +67,14 @@ fn backup_rows_buttons_never_overlap() {
         h.component.window().request_redraw();
         let _ = h.render_settled();
         let mut all = Vec::new();
-        for (date, _) in rows {
-            for label in [
-                format!("Restore the backup of {date}"),
-                format!("Delete the backup of {date}"),
-            ] {
+        for (n, (date, _)) in rows.into_iter().enumerate() {
+            // The newest row's Delete button says so.
+            let delete = if n == 0 {
+                format!("Delete the newest backup, {date}")
+            } else {
+                format!("Delete the backup of {date}")
+            };
+            for label in [format!("Restore the backup of {date}"), delete] {
                 let found = boxes(&h.component, &label);
                 assert_eq!(
                     found.len(),

@@ -19,7 +19,9 @@ png.workspace = true
 i-slint-core = { version = "=1.18.1", default-features = false, features = ["image-decoders", "svg"] }
 # Load fontconfig at run time: no libfontconfig-dev needed to build (CI, Windows cross-checks).
 i-slint-common = { version = "=1.18.1", default-features = false, features = ["fontconfig-dlopen"] }
-slint.workspace = true
+# `unstable-fontique-011`: the styled-text fallback font is registered on Slint's shared font collection
+# (`fonts::register_styles_fallback`); Slint's own font stack has no way to name a fallback family.
+slint = { workspace = true, features = ["unstable-fontique-011"] }
 
 [build-dependencies]
 serde_json.workspace = true

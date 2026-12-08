@@ -7,10 +7,10 @@ screenshots. Deterministic: the same renders give the same frames and the same a
 
 | Output | Size | Length | Notes |
 |---|---|---|---|
-| `snipdeck-promo.mp4` | 1920x1080 | 97.6 s | the story below; H.264 high, yuv420p, 30 fps, +faststart, AAC 192k 48 kHz stereo |
-| `snipdeck-promo-square.mp4` | 1080x1080 | 94.7 s | same story, re-framed for a feed |
+| `snipdeck-promo.mp4` | 1920x1080 | 100.4 s | the story below; H.264 high, yuv420p, 30 fps, +faststart, AAC 192k 48 kHz stereo |
+| `snipdeck-promo-square.mp4` | 1080x1080 | 97.6 s | same story, re-framed for a feed |
 | `snipdeck-promo-vertical.mp4` | 1080x1920 | 40.4 s | best moments only: search, panel, fill, unlock, light/dark, languages |
-| `snipdeck-promo.gif` | 640 px wide (fitted to stay under 8 MB) | about 32 s | teaser of the clips marked `gif`; under 8 MB |
+| `snipdeck-promo.gif` | 720 px wide (fitted to stay under 8 MB) | about 27 s | teaser of the clips marked `gif`; under 8 MB |
 | `snipdeck-promo-poster.png` | 1920x1080 | | the library window with the tagline |
 
 Outputs over 5 MB are gitignored (`docs/promo/.gitignore`); commit only the script and this file.
@@ -22,8 +22,9 @@ Outputs over 5 MB are gitignored (`docs/promo/.gitignore`); commit only the scri
 - Overlays are drawn on top of the frames and read as overlays: the cursor with click ripples, the highlight ring with a
   callout, the light/dark divider, the language badges, the lower thirds. No UI is mocked.
 - Not shown, because the harness renders states and cannot show it honestly: the global hotkey, pasting into another
-  app, real clipboard capture, Windows Hello, and the Styles tab (the golden fixture fills its rows with placeholder
-  symbols, not styled letters, so a clip of it would claim something the frame does not show). The film says what the app does; it does not stage another program.
+  app, real clipboard capture, Windows Hello. The film says what the app does; it does not stage another program.
+- The Styles clip shows the golden render of the Styles tab, whose rows use the bundled fallback font (`fonts::register_styles_fallback`), so
+  the styled letters are real glyphs on every machine; check that they are visible in the re-render before it ships.
 - No other brand's name, logo or UI. The closing card names no store (there is no Store listing yet) and shows the
   GitHub link from the README; it says "Free and open source", matching the GPL-3.0 licence.
 - Motion language: easeInOutCubic camera moves (zoom and pan onto the control in play, never snapping), easeOutCubic for
@@ -51,15 +52,16 @@ Outputs over 5 MB are gitignored (`docs/promo/.gitignore`); commit only the scri
 | 53.1-55.9 | 05 Symbols | dissolve | card |
 | 55.4-58.8 | Emoji | wipe | |
 | 58.3-61.5 | Kaomoji | push | |
-| 60.6-63.4 | 06 Private | dissolve | card |
-| 62.9-66.7 | Locked item | push | Sensitive items are masked and locked. |
-| 65.7-70.7 | Unlock | zoom | password typed (dots), cursor clicks Unlock |
-| 70.3-73.1 | 07 Your way | dissolve | card |
-| 72.6-79.2 | Light / dark | push | split screen, divider sweeps across the same window |
-| 78.3-81.3 | High contrast | wipe | |
-| 80.6-87.8 | Languages | push, dissolve | Deutsch, Francais, Espanol, Portugues, Japanese, Chinese: the real translated window, badges name each |
-| 86.9-93.3 | Montage | dissolve | six tiles rise in: library, Panel, templates, symbols, dark, lists and tags |
-| 92.6-97.6 | End card | dissolve | icon, tagline, "Download for Windows", Free and open source, repo link |
+| 60.6-64.0 | Styles | push | Bold, script, fraktur: styled text anywhere. |
+| 63.4-66.2 | 06 Private | dissolve | card |
+| 65.7-69.5 | Locked item | push | Sensitive items are masked and locked. |
+| 68.6-73.6 | Unlock | zoom | password typed (dots), cursor clicks Unlock |
+| 73.1-75.9 | 07 Your way | dissolve | card |
+| 75.4-82.0 | Light / dark | push | split screen, divider sweeps across the same window |
+| 81.1-84.1 | High contrast | wipe | |
+| 83.4-90.6 | Languages | push, dissolve | Deutsch, Francais, Espanol, Portugues, Japanese, Chinese: the real translated window, badges name each |
+| 89.7-96.1 | Montage | dissolve | six tiles rise in: library, Panel, templates, symbols, dark, lists and tags |
+| 95.4-100.4 | End card | dissolve | icon, tagline, "Download for Windows", Free and open source, repo link |
 
 Timings are generated: `python3 scripts/promo_video.py --list` is authoritative. The square cut drops the tags clip
 and re-frames each clip; the vertical cut is the title, a short problem card, the four sequences (search, panel, fill,

@@ -183,3 +183,33 @@ fn the_commands_tooltip_does_not_cover_the_filter_or_sort_buttons() {
     assert!(tip.0 >= 8.0 && tip.0 + tip.2 <= size.0 as f32 - 8.0);
     assert_whole(&f, tip, "commands tip");
 }
+
+/// The Help window opened alone (no Main, no Panel): hovering an About row's "?" shows its tip. Owner report: the
+/// tip never showed there because `HelpWindow` had no `TipLayer` to draw it.
+#[test]
+fn the_help_windows_question_mark_tooltip_shows_on_hover() {
+    let h = Harness::new(snipdeck_ui::HelpWindow::new, 600, 640);
+    h.component.set_dark(true);
+    h.component.set_tab(1);
+    let _ = h.render_settled();
+    let control = ElementHandle::find_by_accessible_label(&h.component, "Help: User guide")
+        .find(|e| e.accessible_role() == Some(AccessibleRole::Button))
+        .expect("the About tab's User guide row has a ? button");
+    let (at, size) = (control.absolute_position(), control.size());
+    h.component
+        .window()
+        .dispatch_event(WindowEvent::PointerMoved {
+            position: LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0),
+        });
+    h.advance(Duration::from_millis(600));
+    let _ = h.render_settled();
+    h.advance(Duration::from_millis(200));
+    let _ = h.render_settled();
+    let tips = ElementQuery::from_root(&h.component)
+        .match_inherits("Tooltip")
+        .find_all();
+    assert!(
+        !tips.is_empty(),
+        "a tooltip is on screen in the Help window"
+    );
+}

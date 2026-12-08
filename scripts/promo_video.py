@@ -18,6 +18,8 @@ frame, in parallel segments; (3) ffmpeg encodes each cut. Written to docs/promo/
     snipdeck-promo-vertical.mp4  1080x1920 short of the best moments
     snipdeck-promo.gif           teaser of the master (under 8 MB)
     snipdeck-promo-poster.png    poster frame
+    posters/                     the poster set: Store art and screenshots, GitHub social preview, README banners
+                                 (scripts/promo_posters.py; `--posters` builds just these; see docs/promo/README.md)
 
 Everything on screen is a real Snipdeck render. The overlays (cursor, click ripples, rings, spotlights, callout
 labels, split-screen divider) are drawn on top and are meant to read as overlays; no UI is mocked.
@@ -916,9 +918,10 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
                caption=Caption("TEMPLATES", "Templates ask for the blanks, then fill them in."),
                overlays=(Cursor(((4.7, 0.5, 0.7), (6.0, 0.87, 0.962)), clicks=(6.15,)),)))
     # --- 05 symbols ---
-    add(WS, card("05  SYMBOLS", "Symbols, kaomoji,", "characters and icons."))
+    add(WS, card("05  SYMBOLS AND STYLES", "Symbols, kaomoji,", "characters and fancy text."))
     add(WS, S(one("symbols-emoji-420"), 3.4, (0.0, 0.0, 1.0, 0.8), trans="wipe", caption=Caption("SYMBOLS", "Emoji and symbols, searchable.")))
     add(WS, S(one("symbols-kaomoji-320"), 3.2, (0.0, 0.0, 1.0, 0.75), trans="push", caption=Caption("SYMBOLS", "Kaomoji for every mood.")))
+    add(WS, S(one("symbols-styles-320"), 3.4, (0.0, 0.0, 1.0, 0.75), trans="push", caption=Caption("STYLES", "Bold, script, fraktur: styled text anywhere.")))
     # --- 06 private ---
     add(WS, card("06  PRIVATE", "Passwords stay hidden.", "Locked behind your own password."))
     add(WS, S(one("item-editor-sensitive-locked"), 3.8, (0.0, 0.0, 1.0, 0.78), hold=True, trans="push", caption=Caption("PRIVACY", "Sensitive items are masked and locked.")))
@@ -1174,6 +1177,7 @@ def main() -> int:
     ap.add_argument("--music", type=Path, help="a licensed track to use instead of the generated bed (the sfx stay)")
     ap.add_argument("--audio-only", action="store_true", help="rebuild only the soundtrack of films already in --out")
     ap.add_argument("--no-audio", action="store_true", help="write silent films")
+    ap.add_argument("--posters", action="store_true", help="build only the poster set (Store art and screenshots, social preview, banners) in OUT/posters")
     args = ap.parse_args()
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg not found: apt-get install -y ffmpeg")
@@ -1183,6 +1187,10 @@ def main() -> int:
         render_shots(shots)
     shots = shots or Path("/nonexistent")
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.posters:
+        import promo_posters  # noqa: E402  (imports this module back, so it loads after the definitions)
+        promo_posters.build(shots, args.out / "posters")
+        return 0
     for name in [args.only] if args.only else list(FORMATS):
         fmt = FORMATS[name]
         if args.list:
@@ -1203,11 +1211,21 @@ def main() -> int:
         if not args.no_audio:
             print("  audio: " + aud.measure(mp4))
         if name == "wide" and not args.audio_only:
-            windows = [(p.start + p.clip.over * 0.5, p.end - 0.1) for p in placed if p.clip.gif]
+            windows = []
+            for i, p in enumerate(placed):
+                if p.clip.gif:
+                    a, b = p.start + p.clip.over * 0.5, p.end - 0.1
+                    if i + 1 < len(placed) and placed[i + 1].start - a >= 0.8:  # stop where the next clip starts to fade in
+                        b = placed[i + 1].start
+                    windows.append((a, b))
             gif = args.out / "snipdeck-promo.gif"
             make_gif(mp4, gif, windows)
             print(f"gif: {sum(b - a for a, b in windows):.1f} s  {gif.stat().st_size / 1e6:.1f} MB")
             poster(shots, args.out / "snipdeck-promo-poster.png")
+    if not (args.list or args.only or args.stills_only or args.audio_only):
+        import promo_posters  # noqa: E402
+
+        promo_posters.build(shots, args.out / "posters")
     return 0
 
 
