@@ -4313,9 +4313,6 @@ msgstr "无法检查密钥：{}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "该密钥用于打开你之前保存的导出文件中的加密片段。如果忘记它，这些片段将永远无法再打开。"
 
-msgid "The last paste has not finished. Try again in a moment."
-msgstr "上一次粘贴尚未完成。请稍后再试。"
-
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "无法解锁或更改资料库。未做任何更改。"
 
