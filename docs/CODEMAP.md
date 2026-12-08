@@ -5890,33 +5890,33 @@ PaletteCopy | crates/snipdeck-colour/src/palette.rs:21
 impl PaletteCopy | crates/snipdeck-colour/src/palette.rs:36
 names | crates/snipdeck-colour/src/palette.rs:48
 palette_text | crates/snipdeck-colour/src/palette.rs:61
-escape | crates/snipdeck-colour/src/palette.rs:126
-PaletteFile | crates/snipdeck-colour/src/palette.rs:134
-impl PaletteFile | crates/snipdeck-colour/src/palette.rs:143
-extension | crates/snipdeck-colour/src/palette.rs:149
-palette_file | crates/snipdeck-colour/src/palette.rs:161
-swatch_tip | crates/snipdeck-colour/src/palette.rs:175
-palette_gpl | crates/snipdeck-colour/src/palette.rs:191
-palette_txt | crates/snipdeck-colour/src/palette.rs:211
-words | crates/snipdeck-colour/src/palette.rs:230
-PNG_COLUMNS | crates/snipdeck-colour/src/palette.rs:243
-PNG_CELL | crates/snipdeck-colour/src/palette.rs:245
-png_size | crates/snipdeck-colour/src/palette.rs:250
-palette_png | crates/snipdeck-colour/src/palette.rs:260
-tests | crates/snipdeck-colour/src/palette.rs:289
-pc | crates/snipdeck-colour/src/palette.rs:292
-sample | crates/snipdeck-colour/src/palette.rs:299
-files_have_bytes_only_for_a_palette_with_colours | crates/snipdeck-colour/src/palette.rs:308
-a_swatch_tip_names_the_colour_once | crates/snipdeck-colour/src/palette.rs:331
-plain_lists | crates/snipdeck-colour/src/palette.rs:339
-css_and_scss_name_each_colour_once | crates/snipdeck-colour/src/palette.rs:354
-json_is_valid_and_keeps_order | crates/snipdeck-colour/src/palette.rs:369
-tailwind_is_a_colours_block | crates/snipdeck-colour/src/palette.rs:382
-gpl_has_the_header_and_integers_and_drops_alpha | crates/snipdeck-colour/src/palette.rs:391
-txt_has_hex_words_and_title | crates/snipdeck-colour/src/palette.rs:400
-words_say_rgb_and_hsl_with_alpha | crates/snipdeck-colour/src/palette.rs:409
-png_size_wraps_at_eight | crates/snipdeck-colour/src/palette.rs:418
-png_holds_each_colour_in_its_square | crates/snipdeck-colour/src/palette.rs:426
+escape | crates/snipdeck-colour/src/palette.rs:125
+PaletteFile | crates/snipdeck-colour/src/palette.rs:133
+impl PaletteFile | crates/snipdeck-colour/src/palette.rs:142
+extension | crates/snipdeck-colour/src/palette.rs:148
+palette_file | crates/snipdeck-colour/src/palette.rs:160
+swatch_tip | crates/snipdeck-colour/src/palette.rs:174
+palette_gpl | crates/snipdeck-colour/src/palette.rs:190
+palette_txt | crates/snipdeck-colour/src/palette.rs:210
+words | crates/snipdeck-colour/src/palette.rs:229
+PNG_COLUMNS | crates/snipdeck-colour/src/palette.rs:242
+PNG_CELL | crates/snipdeck-colour/src/palette.rs:244
+png_size | crates/snipdeck-colour/src/palette.rs:249
+palette_png | crates/snipdeck-colour/src/palette.rs:259
+tests | crates/snipdeck-colour/src/palette.rs:288
+pc | crates/snipdeck-colour/src/palette.rs:291
+sample | crates/snipdeck-colour/src/palette.rs:298
+files_have_bytes_only_for_a_palette_with_colours | crates/snipdeck-colour/src/palette.rs:307
+a_swatch_tip_names_the_colour_once | crates/snipdeck-colour/src/palette.rs:330
+plain_lists | crates/snipdeck-colour/src/palette.rs:338
+css_and_scss_name_each_colour_once | crates/snipdeck-colour/src/palette.rs:353
+json_is_valid_and_keeps_order | crates/snipdeck-colour/src/palette.rs:368
+tailwind_is_a_colours_block | crates/snipdeck-colour/src/palette.rs:381
+gpl_has_the_header_and_integers_and_drops_alpha | crates/snipdeck-colour/src/palette.rs:390
+txt_has_hex_words_and_title | crates/snipdeck-colour/src/palette.rs:399
+words_say_rgb_and_hsl_with_alpha | crates/snipdeck-colour/src/palette.rs:408
+png_size_wraps_at_eight | crates/snipdeck-colour/src/palette.rs:417
+png_holds_each_colour_in_its_square | crates/snipdeck-colour/src/palette.rs:425
 
 ### crates/snipdeck-colour/src/parse.rs
 
