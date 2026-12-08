@@ -933,6 +933,9 @@ where
             list_menu: matches!(self.menu, PanelMenu::List(_)).then(|| LIST_MENU.to_vec()),
             list_menu_sort: self.list_menu_sort(),
             list_menu_css: matches!(self.menu, PanelMenu::List(id) if self.list_has_colours(id)),
+            list_menu_palette: matches!(self.menu, PanelMenu::List(id)
+                if self.model.list().is_some_and(|l| l.id == id)
+                    && !self.model.palette_items().is_empty()),
             hotkeys_paused: self.session.hotkeys_paused,
             picker: self.picker.as_ref().map(|p| self.picker_view(p)),
             fill: self.fill_view(),

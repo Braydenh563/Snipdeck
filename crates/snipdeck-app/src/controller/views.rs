@@ -416,6 +416,8 @@ pub struct View {
     pub list_menu_sort: snipdeck_core::Sort,
     /// The list the list menu is open on holds a colour (its "Copy as CSS variables" row is on).
     pub list_menu_css: bool,
+    /// The list menu is of the shown palette: its "Palette actions…" row is on.
+    pub list_menu_palette: bool,
     /// The shown list sorts itself and no search runs: moves are refused but offer manual order.
     pub reorder_offer: bool,
     /// "Pause shortcuts" is on (its menu row is checked).

@@ -1,7 +1,7 @@
 // The pictures of the Tips tab: small drawings made of rectangles, icons and key names, so they follow the theme and the
 // accent and carry no sentence that would stay English. What a card says is said by its words (`tip_texts.slint`); the
 // drawing is decoration (hidden from accessibility). One `art` index per card, in the order of `snipdeck-app`'s `TIPS`.
-import { Theme, Type, Radius, Fonts } from "theme.slint";
+import { Theme, Type, Radius, Fonts, ListAccent, ListHue } from "theme.slint";
 import { Icons } from "icons.slint";
 import { Icon } from "components/icon.slint";
 
@@ -227,6 +227,23 @@ export component TipArt inherits Rectangle {
         Icon { x: 152px; y: 62px; size: 24px; source: Icons.caret-right; tint: Theme.accent-text; }
         Frame { x: 186px; y: 24px; width: 110px; height: 100px;
             VerticalLayout { padding: 10px; spacing: 8px; Bar { strong: true; } Bar { width: 70%; } Bar { width: 50%; } }
+        }
+    }
+    // 11: a palette: a strip of colour squares over its rows, with the "more" button at the end.
+    if root.art == 11: Frame { x: 40px; y: 14px; width: 240px; height: 122px;
+        VerticalLayout { padding: 10px; spacing: 8px;
+            HorizontalLayout { spacing: 4px; alignment: start;
+                Rectangle { width: 20px; height: 20px; border-radius: Radius.sm; background: ListAccent.color(ListHue.blue); }
+                Rectangle { width: 20px; height: 20px; border-radius: Radius.sm; background: ListAccent.color(ListHue.teal); }
+                Rectangle { width: 20px; height: 20px; border-radius: Radius.sm; background: ListAccent.color(ListHue.amber); }
+                Rectangle { width: 20px; height: 20px; border-radius: Radius.sm; background: ListAccent.color(ListHue.rose); }
+                Rectangle { width: 20px; height: 20px; border-radius: Radius.sm; background: ListAccent.color(ListHue.violet); }
+                Rectangle { horizontal-stretch: 1; }
+                Glyph { size: 16px; source: Icons.dots-three; tint: Theme.text-secondary; }
+            }
+            Bar { strong: true; }
+            Bar { width: 70%; }
+            Bar { width: 50%; }
         }
     }
 }

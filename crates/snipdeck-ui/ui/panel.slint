@@ -354,6 +354,8 @@ export component PanelWindow inherits Window {
     in property <int> list-menu-sort: 0;
     // The open list holds a colour: its "Copy as CSS variables" row is on.
     in property <bool> list-menu-css: false;
+    // The open list is the palette on show: its "Palette actions…" row opens the palette menu (as a right click on the strip does).
+    in property <bool> list-menu-palette: false;
     property <image> list-menu-no-icon;
     property <[MenuEntry]> list-menu-entries: [
         { text: @tr("Edit list…"), icon: Icons.pencil-simple },
@@ -364,6 +366,8 @@ export component PanelWindow inherits Window {
         { text: @tr("Sort by recently used"), icon: root.list-menu-sort == 2 ? Icons.check : root.list-menu-no-icon },
         { separator: true, hidden: !root.list-menu-css },
         { text: @tr("Copy as CSS variables"), icon: Icons.copy, hidden: !root.list-menu-css },
+        { separator: true, hidden: !root.list-menu-palette },
+        { text: @tr("Palette actions…"), icon: Icons.palette, hidden: !root.list-menu-palette },
     ];
     // The one-time first-run question "Keep a Recent list of what you copy?" (Store policy 10.5: nothing is kept
     // until Yes). The host sets it while the answer is unknown and the welcome tour is not on screen.
@@ -2437,6 +2441,8 @@ export component PanelWindow inherits Window {
                 if root.palette.length > 0 && !root.searching && !root.list-hidden: PaletteStrip {
                     swatches: root.palette;
                     more-label: self.shown < root.palette.length ? @tr("+{} more", root.palette.length - self.shown) : "";
+                    hint: @tr("Click to use · Shift+click to copy · Right-click for more");
+                    menu-label: @tr("Palette actions");
                     use(i, copy) => { root.palette-used(i, copy); }
                     // Under the strip's left end, as the pinned strip's menu.
                     menu-requested => {
@@ -3613,7 +3619,12 @@ export component PanelWindow inherits Window {
             max-w: root.width - 2 * Space.s2;
             label: @tr("List actions");
             init => { self.focus-menu(); }
-            activated(i) => { root.list-menu-activated(i); }
+            activated(i) => {
+                // The palette menu opens where this one was.
+                root.item-menu-x = root.list-menu-x;
+                root.item-menu-y = root.list-menu-y;
+                root.list-menu-activated(i);
+            }
             dismissed => { root.list-menu-dismissed(); }
         }
 
