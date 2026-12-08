@@ -68,7 +68,7 @@ pub(crate) fn unique_names(items: &[(&str, &str)]) -> Vec<String> {
 }
 
 /// `:root {` custom properties `}` for `(title, stored text)` pairs in order, named by
-/// [`unique_names`].
+/// `unique_names`.
 pub fn css_variables(items: &[(&str, &str)]) -> String {
     let mut out = String::from(":root {\n");
     for (name, (_, value)) in unique_names(items).iter().zip(items) {
