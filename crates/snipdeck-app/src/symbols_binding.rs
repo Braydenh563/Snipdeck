@@ -94,10 +94,13 @@ impl Glue {
             s.selected = 0;
         }
         self.rebuild(w, recents, lang);
-        // The box now holds the Styles text again: put back the selection it had, which the swap of text clamped.
-        if self.inner.borrow().tab == symbols_panel::STYLES_TAB {
-            let sel = self.inner.borrow().editor.selection();
-            self.put_selection(w, &sel);
+        // The box now holds the Styles text again: the view puts back the selection it had (the swap of text clamped
+        // it) when the kind changes, without taking the keyboard from the kind row.
+        let s = self.inner.borrow();
+        if s.tab == symbols_panel::STYLES_TAB {
+            let sel = s.editor.selection();
+            w.set_symbol_select_from(i32::try_from(sel.start).unwrap_or(0));
+            w.set_symbol_select_to(i32::try_from(sel.end).unwrap_or(0));
         }
     }
 
