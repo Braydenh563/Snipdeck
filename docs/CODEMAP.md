@@ -11307,20 +11307,20 @@ LowerThird | scripts/promo_video.py:818
 LowerThird.__init__ | scripts/promo_video.py:823
 LowerThird.draw | scripts/promo_video.py:850
 timeline | scripts/promo_video.py:868
-Placed | scripts/promo_video.py:955
-Placed.end | scripts/promo_video.py:960
-place | scripts/promo_video.py:964
-wipe_mask | scripts/promo_video.py:985
-transition | scripts/promo_video.py:996
-frame_at | scripts/promo_video.py:1014
-events | scripts/promo_video.py:1031
-encoder | scripts/promo_video.py:1070
-_segment | scripts/promo_video.py:1081
-render | scripts/promo_video.py:1095
-make_gif | scripts/promo_video.py:1137
-poster | scripts/promo_video.py:1149
-render_shots | scripts/promo_video.py:1156
-main | scripts/promo_video.py:1167
+Placed | scripts/promo_video.py:956
+Placed.end | scripts/promo_video.py:961
+place | scripts/promo_video.py:965
+wipe_mask | scripts/promo_video.py:986
+transition | scripts/promo_video.py:997
+frame_at | scripts/promo_video.py:1015
+events | scripts/promo_video.py:1032
+encoder | scripts/promo_video.py:1071
+_segment | scripts/promo_video.py:1082
+render | scripts/promo_video.py:1096
+make_gif | scripts/promo_video.py:1138
+poster | scripts/promo_video.py:1150
+render_shots | scripts/promo_video.py:1157
+main | scripts/promo_video.py:1168
 
 ### scripts/readme_shots.py
 
