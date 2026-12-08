@@ -136,6 +136,9 @@ fn only_commands_that_ask_a_further_question_end_in_an_ellipsis() {
     const ASKS: &[&str] = &[
         "Commands…",
         "Edit…",
+        "Export as GIMP palette (.gpl)…",
+        "Export as PNG picture…",
+        "Export as text file (.txt)…",
         "Group colour…",
         "Group…",
         "Manage boards…",
