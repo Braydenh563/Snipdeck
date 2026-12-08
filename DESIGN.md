@@ -147,6 +147,10 @@ count; single select; choosing it again or "Clear filter" clears it).
 - **Snipdeck Symbols** (400): the kaomoji and character cells of the Symbols grid, nothing else. A Noto subset
   (`scripts/symbols_font.py`) holding every glyph of those catalogues, because the renderer falls back per script,
   not per character, and would leave lone symbols blank. A space in that grid shows its short name in a box.
+- **Snipdeck Styles** (400): fallback after Plex for styled text only (Symbols > Styles: maths bold, script,
+  fraktur, circled, fullwidth, small caps), which Plex has no glyphs for. A 107 KB Noto subset
+  (`scripts/symbols_font.py --styles`, mostly Noto Sans Math) of exactly the code points the style tables produce,
+  registered as the first fallback for the Latin and Common scripts (`fonts::register_styles_fallback`).
 - **CJK fallback (system):** `Yu Gothic UI` (ja), `Microsoft YaHei UI` (zh-Hans). On macOS v1.1: Hiragino Sans, PingFang SC.
 
 **Scale:** ~1.125 ratio, base 13px (dense desktop UI). Sizes are scaled by the Windows text-scale and DPI factors, never hard-locked.

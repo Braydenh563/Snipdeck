@@ -299,6 +299,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     // (without one `invoke_from_event_loop` fails and the event, e.g. a second launch's show
     // request, would be lost).
     select_backend()?;
+    snipdeck_ui::fonts::register_styles_fallback();
     // `SNIPDECK_DIAG=render`: the paint hooks go on this (the UI) thread before any window.
     snipdeck_app::diag::start();
     let instance_id = if args.demo {
