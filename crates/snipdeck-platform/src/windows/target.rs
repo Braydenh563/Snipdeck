@@ -105,6 +105,9 @@ struct Inner {
     change_pending: Cell<bool>,
     /// Integrity level of this process, read once.
     own_integrity: Option<u32>,
+    /// The last probe, answered again for the same window for a moment (see
+    /// [`win_logic::PROBE_MEMO`]).
+    memo: RefCell<win_logic::ProbeMemo<Option<Target>>>,
     on_change: Box<dyn Fn()>,
 }
 
@@ -241,6 +244,7 @@ impl TargetTracker {
             probing: Cell::new(false),
             change_pending: Cell::new(false),
             own_integrity,
+            memo: RefCell::new(win_logic::ProbeMemo::default()),
             on_change: Box::new(on_change),
         });
         // SAFETY: no arguments, no preconditions.
@@ -324,7 +328,21 @@ impl TargetTracker {
         if hwnd.is_invalid() || !unsafe { IsWindow(Some(hwnd)) }.as_bool() {
             return None;
         }
-        self.probe(hwnd)
+        // One show of the Panel asks twice and a spammed hotkey asks on every press; each probe
+        // may wait on UI Automation, so a fresh answer for the same window is reused.
+        let now = std::time::Instant::now();
+        let key = hwnd.0 as isize;
+        if let Some(memo) = inner.memo.try_borrow().ok().and_then(|m| m.get(key, now)) {
+            return memo;
+        }
+        let probed = self.probe(hwnd);
+        // No text field found is not kept: the user may be clicking into one right now, and a
+        // paste decided on the stale answer would copy instead.
+        let found = probed.as_ref().is_some_and(|t| t.focus != Focus::None);
+        if found && let Ok(mut memo) = inner.memo.try_borrow_mut() {
+            memo.put(key, now, probed.clone());
+        }
+        probed
     }
 
     /// The panel activates itself so its search box receives keystrokes.

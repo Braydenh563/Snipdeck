@@ -56,6 +56,9 @@ export global Fonts {
     // every glyph of those catalogues. The renderer falls back per script, not per character, so a lone arrow or
     // box-drawing character would otherwise draw blank wherever Plex, Arial and Segoe UI lack it.
     out property <string> symbols: "Snipdeck Symbols";
+    // The Styles tab's rows (scripts/symbols_font.py --styles): ASCII plus every styled letter the converter makes,
+    // so a row draws from this one font on every machine, whatever the system has (Plex has no styled glyphs).
+    out property <string> styles: "Snipdeck Styles";
 }
 
 // DESIGN.md §3, multiplied by the Windows text-scale factor.
