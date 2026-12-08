@@ -79,7 +79,6 @@ fn controller_with(
             store,
             Services {
                 clipboard: FakeClipboard {
-                    asks_after_polls: Some(1),
                     written: clipboard,
                     ..FakeClipboard::default()
                 },

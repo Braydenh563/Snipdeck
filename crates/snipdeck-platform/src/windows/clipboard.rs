@@ -1,14 +1,11 @@
-//! `WinClipboard`: [`crate::pipeline::Clipboard`] on the Win32 clipboard, with delayed rendering.
+//! `WinClipboard`: [`crate::pipeline::Clipboard`] on the Win32 clipboard.
 //!
 //! # Thread model
 //!
-//! [`crate::pipeline::use_item`] blocks its thread while it polls
-//! [`Clipboard::render_requested`], so the clipboard owner cannot live on that thread: a Target's
-//! `GetClipboardData` sends `WM_RENDERFORMAT` to the owner window and waits for it. `WinClipboard`
-//! therefore starts one thread with a hidden message-only window that pumps messages. That window
-//! is the clipboard owner, and **every** clipboard call runs on its thread: the public methods
-//! post a job and wait for its reply (capped at [`REPLY_TIMEOUT`]). A job the caller gave up on
-//! before it started is never run. One thread means the window's state needs no lock and the
+//! The clipboard owner window needs a thread that pumps messages and is never blocked by the
+//! caller, so `WinClipboard` starts one thread with a hidden message-only window. That window is
+//! the clipboard owner, and **every** clipboard call runs on its thread: the public methods post
+//! a job and wait for its reply (capped at [`REPLY_TIMEOUT`]). A job the caller gave up on before it started is never run. One thread means the window's state needs no lock and the
 //! order of our own calls and the notifications they cause (our `EmptyClipboard` sends us
 //! `WM_DESTROYCLIPBOARD` synchronously) is plain program order.
 //!
@@ -20,23 +17,19 @@
 //! without a restore) when the current owner is a hung window, whose renders would wedge the
 //! thread.
 //!
-//! # Delayed rendering and the restore signal
+//! # No delayed rendering
 //!
-//! A transient write offers every representation with `SetClipboardData(format, NULL)` and sets
-//! the three privacy markers with real data. The first `WM_RENDERFORMAT` stores the write's
-//! generation in an atomic that [`Clipboard::render_requested`] reads. The rendered bytes are
-//! prepared before the write, so rendering only copies them into an `HGLOBAL` (the `CF_DIB` made
-//! from a PNG is decoded on demand, within [`crate::win_formats::DIB_DECODE_LIMIT`]).
-//!
-//! **Limitation:** any reader's request counts, not only the Target's. Windows does not say who
-//! asked (`GetOpenClipboardWindow` names a window, but the Target's process is not known here),
-//! so a clipboard monitor that ignores `ExcludeClipboardContentFromMonitorProcessing` and reads
-//! the item first ends the wait early, and the restore may then beat the Target's own read.
+//! A transient write (a paste) puts every representation on the clipboard at once, with the three
+//! privacy markers. Delayed rendering would tell us when the Target has read the item, but each
+//! answer to `WM_RENDERFORMAT` changes the clipboard sequence number in the middle of the
+//! Target's read, and Chromium drops a paste when it has changed (see [`crate::pipeline`]). The
+//! restore therefore waits a fixed [`crate::pipeline::RESTORE_DELAY`]. A `CF_DIB` made from a PNG
+//! is decoded at the write, within [`crate::win_formats::DIB_DECODE_LIMIT`].
 //!
 //! # Privacy
 //!
 //! Snipdeck's own copies of content are zeroed before they are freed: the bytes prepared for
-//! rendering (as soon as ownership is lost, on `WM_DESTROYCLIPBOARD`), snapshots, decoded images,
+//! a write (once Windows has its copy), snapshots, decoded images,
 //! text read back, and `HGLOBAL`s that Windows refused. Not covered: the caller's
 //! [`crate::payload::Payload`] (the pipeline clones it; its owner drops it), memory handed to
 //! Windows, and pasted files on disk (a random folder per paste under `%TEMP%\\Snipdeck`; the previous one is kept for the
@@ -45,13 +38,9 @@
 //!
 //! # When a restore is allowed (sequence numbers)
 //!
-//! `GetClipboardSequenceNumber` is documented to increase whenever the contents change, and "if
-//! clipboard rendering is delayed, the sequence number is not incremented until the changes are
-//! rendered". So answering `WM_RENDERFORMAT` with `SetClipboardData` **does** bump it: the
-//! spike's check (sequence number unchanged since the write) would refuse every restore after a
-//! delayed render. Instead [`crate::win_formats::OwnerLedger`] records the numbers caused by our
-//! own changes (the write, each render, and one possible bump when the requester closes the
-//! clipboard, which the documentation neither states nor rules out). A restore opens the
+//! `GetClipboardSequenceNumber` is documented to increase whenever the contents change.
+//! [`crate::win_formats::OwnerLedger`] records the numbers caused by our own changes (the write;
+//! every format is rendered then, so reading the item changes nothing). A restore opens the
 //! clipboard, handles pending `WM_CLIPBOARDUPDATE`s, and puts the snapshot back only if it is
 //! still the latest write, nobody emptied the clipboard (no `WM_DESTROYCLIPBOARD`), the window
 //! is still the owner, and the sequence number is the last one recorded as ours. Replacing
@@ -73,15 +62,14 @@ use std::io::Write as _;
 use std::os::windows::ffi::OsStrExt as _;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering, compiler_fence};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering, compiler_fence};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Weak};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{
-    ERROR_CLASS_ALREADY_EXISTS, GlobalFree, HANDLE, HGLOBAL, HWND, LPARAM, LRESULT, SetLastError,
-    WIN32_ERROR, WPARAM,
+    ERROR_CLASS_ALREADY_EXISTS, GlobalFree, HANDLE, HGLOBAL, HWND, LPARAM, LRESULT, WPARAM,
 };
 use windows::Win32::System::DataExchange::{
     AddClipboardFormatListener, CloseClipboard, EmptyClipboard, EnumClipboardFormats,
@@ -97,7 +85,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW, HWND_MESSAGE, IsHungAppWindow,
     MSG, PM_NOREMOVE, PM_QS_SENDMESSAGE, PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage,
     RegisterClassExW, WINDOW_EX_STYLE, WINDOW_STYLE, WM_APP, WM_CLIPBOARDUPDATE, WM_CLOSE,
-    WM_DESTROY, WM_DESTROYCLIPBOARD, WM_RENDERALLFORMATS, WM_RENDERFORMAT, WNDCLASSEXW,
+    WM_DESTROY, WM_DESTROYCLIPBOARD, WNDCLASSEXW,
 };
 use windows::core::{HRESULT, PCWSTR, w};
 
@@ -147,8 +135,6 @@ pub struct WinClipboard {
     window: usize,
     formats: Formats,
     jobs: Sender<Job>,
-    /// The generation of the latest write a render was requested for.
-    rendered: Arc<AtomicU64>,
     /// The latest snapshot, while its holder keeps it: the fallback for a refused write.
     latest_snapshot: Weak<SnapshotData>,
     /// The clipboard sequence number read on the clipboard thread right after the latest write.
@@ -228,14 +214,12 @@ impl WinClipboard {
         let (jobs, job_queue) = mpsc::channel::<Job>();
         let (ready_tx, ready) = mpsc::channel();
         let (exited_tx, exited) = mpsc::channel();
-        let rendered = Arc::new(AtomicU64::new(0));
-        let thread_rendered = Arc::clone(&rendered);
         let listening = Arc::new(AtomicBool::new(false));
         let thread_listening = Arc::clone(&listening);
         let thread = std::thread::Builder::new()
             .name("snipdeck-clipboard".into())
             .spawn(move || {
-                owner_thread(thread_rendered, &thread_listening, &job_queue, &ready_tx);
+                owner_thread(&thread_listening, &job_queue, &ready_tx);
                 let _ = exited_tx.send(());
             })
             .map_err(|_| ServiceError::Unavailable("could not start the clipboard thread"))?;
@@ -244,7 +228,6 @@ impl WinClipboard {
                 window,
                 formats,
                 jobs,
-                rendered,
                 latest_snapshot: Weak::new(),
                 written_sequence: None,
                 thread: Some(thread),
@@ -424,10 +407,7 @@ impl WinClipboard {
         let entries = prepare(payload, &self.formats)?;
         let formats = self.formats;
         // Only a paste has a snapshot taken just before its write.
-        let fallback = mode
-            .delayed
-            .then(|| self.latest_snapshot.upgrade())
-            .flatten();
+        let fallback = mode.paste.then(|| self.latest_snapshot.upgrade()).flatten();
         let (generation, sequence) = self.call(move || {
             write_job(entries, mode, formats, fallback).map(|generation| {
                 // SAFETY: no preconditions. Read here, on the clipboard thread and straight
@@ -449,8 +429,9 @@ impl WinClipboard {
 /// How a write places its formats.
 #[derive(Debug, Clone, Copy)]
 struct WriteMode {
-    /// Offered for delayed rendering (a paste) rather than rendered now (a kept copy).
-    delayed: bool,
+    /// A paste's transient write (not a kept copy): the snapshot taken just before is its
+    /// fallback. Every write renders all its formats now (no delayed rendering: module docs).
+    paste: bool,
     /// Carries the history, monitor and cloud markers.
     markers: bool,
 }
@@ -467,7 +448,7 @@ impl Clipboard for WinClipboard {
 
     fn write_transient(&mut self, payload: &Payload) -> Result<Written, Error> {
         let mode = WriteMode {
-            delayed: true,
+            paste: true,
             markers: true,
         };
         self.write(payload, mode)
@@ -477,7 +458,7 @@ impl Clipboard for WinClipboard {
     fn write_persistent(&mut self, payload: &Payload) -> Result<(), Error> {
         // A sensitive item stays out of history even when the user keeps it (SPEC §5.7).
         let mode = WriteMode {
-            delayed: false,
+            paste: false,
             markers: payload.is_private(),
         };
         self.write(payload, mode).map(|_| ())
@@ -498,12 +479,6 @@ impl Clipboard for WinClipboard {
         .unwrap_or(false)
     }
 
-    /// Whether anyone asked for a format of `written`. Any reader counts, not only the Target:
-    /// see the limitation in the module documentation.
-    fn render_requested(&mut self, written: &Written) -> bool {
-        self.rendered.load(Ordering::Acquire) == written.generation
-    }
-
     fn is_complete(&self, snapshot: &Snapshot) -> bool {
         !snapshot.is_incomplete()
     }
@@ -521,8 +496,8 @@ impl Clipboard for WinClipboard {
 
 impl Drop for WinClipboard {
     fn drop(&mut self) {
-        // WM_CLOSE -> DestroyWindow, which sends WM_RENDERALLFORMATS (outstanding formats stay
-        // available after we exit) and WM_DESTROY, which ends the message loop.
+        // WM_CLOSE -> DestroyWindow, which sends WM_DESTROY, which ends the message loop. The
+        // formats were rendered at the write, so they stay available after we exit.
         // SAFETY: as in `call`.
         let _ = unsafe { PostMessageW(Some(self.hwnd()), WM_CLOSE, WPARAM(0), LPARAM(0)) };
         // The paste folders stay: a persistent CF_HDROP on the clipboard may point into one. The
@@ -604,12 +579,12 @@ impl Formats {
 /// Bytes of one format, prepared before the write.
 enum Source {
     Bytes(Vec<u8>),
-    /// `CF_DIB` decoded from these PNG bytes when asked for.
+    /// `CF_DIB` decoded from these PNG bytes at the write.
     DibOf(Vec<u8>),
 }
 
 impl Source {
-    /// Calls `f` with the rendered bytes; `None` if they cannot be produced (a bad PNG).
+    /// Calls `f` with the bytes to place; `None` if they cannot be produced (a bad PNG).
     fn with_bytes<R>(&self, f: impl FnOnce(&[u8]) -> R) -> Option<R> {
         match self {
             Self::Bytes(bytes) => Some(f(bytes)),
@@ -790,10 +765,7 @@ fn wipe(bytes: &mut [u8]) {
 /// The owner window's state; only touched on the clipboard thread.
 struct Owner {
     hwnd: HWND,
-    rendered: Arc<AtomicU64>,
     ledger: OwnerLedger,
-    /// Formats of the latest transient write still to render; empty once ownership is lost.
-    delayed: Vec<Entry>,
     /// The Recent inbox's listener, once installed with [`WinClipboard::watch`].
     watch: Option<Watch>,
 }
@@ -818,7 +790,6 @@ fn with_owner<R>(f: impl FnOnce(&mut Owner) -> R) -> Option<R> {
 }
 
 fn owner_thread(
-    rendered: Arc<AtomicU64>,
     listening: &AtomicBool,
     jobs: &Receiver<Job>,
     ready: &Sender<Result<usize, ServiceError>>,
@@ -833,9 +804,7 @@ fn owner_thread(
     OWNER.with(|cell| {
         *cell.borrow_mut() = Some(Owner {
             hwnd,
-            rendered,
             ledger: OwnerLedger::default(),
-            delayed: Vec::new(),
             watch: None,
         });
     });
@@ -917,24 +886,12 @@ unsafe extern "system" fn owner_wndproc(
     lparam: LPARAM,
 ) -> LRESULT {
     let handled = catch_unwind(AssertUnwindSafe(|| match msg {
-        WM_RENDERFORMAT => {
-            // Never OpenClipboard here: the requester holds it open.
-            render_format(u32::try_from(wparam.0).unwrap_or(0));
-            true
-        }
-        WM_RENDERALLFORMATS => {
-            render_all_formats(hwnd);
-            true
-        }
         WM_DESTROYCLIPBOARD => {
-            with_owner(|owner| {
-                owner.ledger.destroyed();
-                owner.delayed.clear(); // Source::drop zeroes the bytes.
-            });
+            with_owner(|owner| owner.ledger.destroyed());
             true
         }
         WM_CLIPBOARDUPDATE => {
-            clipboard_updated(hwnd);
+            report_change(hwnd);
             true
         }
         WM_DESTROY => {
@@ -954,61 +911,6 @@ unsafe extern "system" fn owner_wndproc(
         // SAFETY: forwarding the unmodified message to the default procedure.
         unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) }
     }
-}
-
-/// Answers a request for one delayed `format` of the latest transient write.
-fn render_format(format: u32) {
-    let global = with_owner(|owner| {
-        let entry = owner.delayed.iter().find(|entry| entry.format == format)?;
-        // Someone has asked: this is the signal the pipeline waits for.
-        owner
-            .rendered
-            .store(owner.ledger.generation(), Ordering::Release);
-        entry.source.with_bytes(Global::copy_of).flatten()
-    })
-    .flatten();
-    let Some(global) = global else {
-        return;
-    };
-    if global.into_clipboard(format) {
-        // SAFETY: no preconditions.
-        let sequence = unsafe { GetClipboardSequenceNumber() };
-        with_owner(|owner| owner.ledger.rendered(sequence));
-    }
-}
-
-/// Renders every outstanding format before the owner window goes away.
-fn render_all_formats(hwnd: HWND) {
-    let Some(_open) = OpenGuard::open(hwnd, WRITE_OPEN_BUDGET) else {
-        return;
-    };
-    // SAFETY: no preconditions; we hold the clipboard open.
-    if unsafe { GetClipboardOwner() }.ok() != Some(hwnd) {
-        return;
-    }
-    let formats: Vec<u32> =
-        with_owner(|owner| owner.delayed.iter().map(|e| e.format).collect()).unwrap_or_default();
-    for format in formats {
-        render_format(format);
-    }
-}
-
-/// `WM_CLIPBOARDUPDATE`: lets the ledger take a requester's bump on close as ours.
-fn clipboard_updated(hwnd: HWND) {
-    report_change(hwnd);
-    note_update_in_ledger(hwnd);
-}
-
-/// Tells the ledger a clipboard update happened, without opening the clipboard.
-fn note_update_in_ledger(hwnd: HWND) {
-    if with_owner(|owner| owner.ledger.wants_update()) != Some(true) {
-        return;
-    }
-    // SAFETY: no preconditions.
-    let still_owner = unsafe { GetClipboardOwner() }.ok() == Some(hwnd);
-    // SAFETY: no preconditions.
-    let sequence = unsafe { GetClipboardSequenceNumber() };
-    with_owner(|owner| owner.ledger.clipboard_updated(still_owner, sequence));
 }
 
 /// Hands the change to the Recent inbox's listener, if one is installed and switched on.
@@ -1152,21 +1054,13 @@ fn write_job(
     let generation = with_owner(|owner| owner.ledger.begin_write()).ok_or_else(stopped)?;
 
     let mut placed = 0usize;
-    if mode.delayed {
-        for entry in &entries {
-            if set_delayed(entry.format) {
-                placed += 1;
-            }
-        }
-    } else {
-        for entry in &entries {
-            if entry
-                .source
-                .with_bytes(|bytes| set_now(entry.format, bytes))
-                == Some(true)
-            {
-                placed += 1;
-            }
+    for entry in &entries {
+        if entry
+            .source
+            .with_bytes(|bytes| set_now(entry.format, bytes))
+            == Some(true)
+        {
+            placed += 1;
         }
     }
     if placed == 0 {
@@ -1182,12 +1076,7 @@ fn write_job(
     if mode.markers {
         set_markers(formats);
     }
-    if mode.delayed {
-        // Rendering happens later, from the window procedure.
-        with_owner(|owner| owner.delayed = entries);
-    } else {
-        drop(entries);
-    }
+    drop(entries); // Source::drop zeroes the bytes: Windows has its own copy.
     drop(open);
     // Read after CloseClipboard, so a bump on close counts as ours. If another app changed the
     // clipboard in between, it emptied it first and we have lost ownership, which the restore
@@ -1262,8 +1151,7 @@ fn snapshot_job() -> Result<Snapshot, Error> {
 fn restore_job(snapshot: &Snapshot, written: Written, formats: Formats) -> Result<bool, Error> {
     let hwnd = owner_hwnd().ok_or_else(stopped)?;
     let open = OpenGuard::open(hwnd, RESTORE_OPEN_BUDGET).ok_or_else(busy)?;
-    // While we hold the clipboard nobody can change it; first take in the updates already posted
-    // for earlier closes (see `OwnerLedger::clipboard_updated`).
+    // While we hold the clipboard nobody can change it.
     drain_clipboard_updates(hwnd);
     // SAFETY: no preconditions; the clipboard is open by this thread.
     let still_owner = unsafe { GetClipboardOwner() }.ok() == Some(hwnd);
@@ -1479,12 +1367,13 @@ fn clear_if_sequence_job(sequence: u32) -> bool {
     true
 }
 
-/// Takes the `WM_CLIPBOARDUPDATE`s already queued for our window out of the queue and tells the
-/// ledger of them (not the Recent listener).
+/// Takes the `WM_CLIPBOARDUPDATE`s already queued for our window out of the queue (the Recent
+/// listener does not hear of them). A foreign change among them is still caught: the ledger
+/// compares sequence numbers, not messages.
 fn drain_clipboard_updates(hwnd: HWND) {
     let mut msg = MSG::default();
     // SAFETY: `msg` is a valid MSG to write into; the filter only removes WM_CLIPBOARDUPDATE
-    // for our window, and dispatching it runs `owner_wndproc`, which borrows no state we hold.
+    // for our window.
     while unsafe {
         PeekMessageW(
             &raw mut msg,
@@ -1496,9 +1385,8 @@ fn drain_clipboard_updates(hwnd: HWND) {
     }
     .as_bool()
     {
-        // Only the ledger hears of it: the caller holds the clipboard open, and the listener's
-        // own open would close it under the caller (the clipboard has no open count).
-        note_update_in_ledger(hwnd);
+        // Dropped: the caller holds the clipboard open, and the listener's own open would close
+        // it under the caller (the clipboard has no open count).
     }
 }
 
@@ -1540,19 +1428,6 @@ impl Drop for OpenGuard {
     }
 }
 
-/// Offers `format` for delayed rendering. The clipboard must be open by this thread.
-fn set_delayed(format: u32) -> bool {
-    // SAFETY: SetLastError only writes this thread's last-error value.
-    unsafe { SetLastError(WIN32_ERROR(0)) };
-    // SAFETY: the clipboard is open by this thread and our window is the owner; a NULL handle
-    // transfers nothing.
-    match unsafe { SetClipboardData(format, None) } {
-        Ok(_) => true,
-        // For delayed rendering NULL is also the success value; only a last error is a failure.
-        Err(error) => error.code().is_ok(),
-    }
-}
-
 /// Places a copy of `bytes` as `format` now. The clipboard must be open by this thread.
 fn set_now(format: u32, bytes: &[u8]) -> bool {
     Global::copy_of(bytes).is_some_and(|global| global.into_clipboard(format))
@@ -1589,8 +1464,7 @@ impl Global {
     /// Hands the block to the clipboard as `format`. On success the system owns it and we must
     /// not touch or free it; on failure it is still ours and is zeroed and freed here.
     fn into_clipboard(self, format: u32) -> bool {
-        // SAFETY: the clipboard is open by this thread, or we are answering WM_RENDERFORMAT for
-        // it; the block is movable, unlocked and ours.
+        // SAFETY: the clipboard is open by this thread; the block is movable, unlocked and ours.
         let placed = unsafe { SetClipboardData(format, Some(HANDLE(self.0.0))) }.is_ok();
         if placed {
             std::mem::forget(self);
@@ -1731,20 +1605,31 @@ mod tests {
         assert!(has_format(&clipboard, clipboard.formats.viewer_ignore));
     }
 
+    /// The owner's bug of 2026-12-08: Chromium drops a paste whose clipboard sequence number
+    /// changes while it reads. Reading the item must not change it (no delayed rendering).
     #[test]
     #[ignore = "uses the real Windows clipboard"]
-    fn a_read_of_transient_text_is_a_render_request() {
+    fn reading_a_transient_write_leaves_the_sequence_number_alone() {
         let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
         let mut clipboard = WinClipboard::new().unwrap();
-        let written = clipboard.write_transient(&text("item")).unwrap();
-        assert!(!clipboard.render_requested(&written));
-        assert_eq!(clipboard.read_text().as_deref(), Some("item"));
-        assert!(clipboard.render_requested(&written));
+        let mut reader = WinClipboard::new().unwrap();
+        let _written = clipboard
+            .write_transient(
+                &Payload::new(vec![
+                    Data::Html("<b>item</b>".into()),
+                    Data::Text("item".into()),
+                ])
+                .unwrap(),
+            )
+            .unwrap();
+        let before = reader.sequence_number();
+        assert_eq!(reader.read_text().as_deref(), Some("item"));
+        assert_eq!(reader.sequence_number(), before);
     }
 
     #[test]
     #[ignore = "uses the real Windows clipboard"]
-    fn restore_after_a_render_puts_the_old_content_back() {
+    fn restore_after_a_read_puts_the_old_content_back() {
         let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
         let mut clipboard = WinClipboard::new().unwrap();
         clipboard.write_persistent(&text("before")).unwrap();
@@ -1771,7 +1656,7 @@ mod tests {
 
     #[test]
     #[ignore = "uses the real Windows clipboard"]
-    fn dropping_the_owner_renders_outstanding_formats() {
+    fn the_item_outlives_its_owner() {
         let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
         let mut clipboard = WinClipboard::new().unwrap();
         clipboard.write_transient(&text("kept")).unwrap();

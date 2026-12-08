@@ -30,10 +30,7 @@ pub fn controller(settings: Settings, now: Timestamp) -> snipdeck_store::Result<
     Controller::new(
         store(now)?,
         Services {
-            clipboard: FakeClipboard {
-                asks_after_polls: Some(1),
-                ..FakeClipboard::default()
-            },
+            clipboard: FakeClipboard::default(),
             keyboard: FakeKeyboard::default(),
             timing: FakeTiming::default(),
         },

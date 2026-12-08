@@ -770,10 +770,7 @@ mod tests {
             store.insert_list(&list, Placement::Last).expect("list");
             Self {
                 store,
-                clipboard: FakeClipboard {
-                    asks_after_polls: Some(1),
-                    ..FakeClipboard::default()
-                },
+                clipboard: FakeClipboard::default(),
                 keyboard: FakeKeyboard::default(),
                 timing: FakeTiming::default(),
                 list: list.id,

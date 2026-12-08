@@ -45,10 +45,7 @@ fn rig_on(store: Store) -> (Ctl, FixedClock) {
     let ctl = Controller::new(
         store,
         Services {
-            clipboard: FakeClipboard {
-                asks_after_polls: Some(1),
-                ..FakeClipboard::default()
-            },
+            clipboard: FakeClipboard::default(),
             keyboard: FakeKeyboard::default(),
             timing: FakeTiming::default(),
         },

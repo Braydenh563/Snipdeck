@@ -74,10 +74,7 @@ fn rig_on(store: Store) -> Rig {
         h: 20,
     }));
     let services = Services {
-        clipboard: FakeClipboard {
-            asks_after_polls: Some(1),
-            ..FakeClipboard::default()
-        },
+        clipboard: FakeClipboard::default(),
         keyboard: FakeKeyboard::default(),
         timing: FakeTiming::default(),
     };
