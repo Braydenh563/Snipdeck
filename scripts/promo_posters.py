@@ -7,7 +7,7 @@ shadow. Written to docs/promo/posters/ (see docs/promo/README.md for where each 
     store-hero-{dark,light}.png        3840x2160  Store "Super hero art": no text, no UI, nothing key in the bottom third
     store-poster-{dark,light}.png      1440x2160  Store "Poster art": name in the upper two-thirds, lower third empty
     store-box-{dark,light}.png         2160x2160  Store "Box art": same rule
-    store-screenshot-NN-<name>.png     3840x2160  Store screenshots: a real window, optional caption, bottom quarter free
+    store-screenshot-NN-<name>.png     3840x2160  Store screenshots: the window large, a benefit headline, bottom quarter free
     github-social-preview.png          1280x640   repository Settings > Social preview (under 1 MB)
     readme-banner-{light,dark}.png     1280x400   top of the README
 """
@@ -30,15 +30,23 @@ HUES = ("blue", "teal", "green", "amber", "orange", "rose", "violet")  # the lis
 PAPER = (251, 250, 247)  # neutral-0
 SOCIAL_MAX = 1_000_000  # GitHub: social preview under 1 MB
 
-# (output stem, render name, theme, caption). Captions are plain descriptions: no claims, no logos (Store rules).
+# (output stem, render name, theme, kicker, headline lines, caption). Each headline says what the window does for you,
+# in words the user guide backs (docs/user-guide.md); three lines each, so all seven share one text column.
 SCREENSHOTS = (
-    ("main", "main", "light", "Main window"),
-    ("panel", "panel", "dark", "Panel"),
-    ("picker", "picker", "light", "Picker"),
-    ("editor", "item-editor-text", "dark", "Snippet editor"),
-    ("fill", "fill", "light", "Template fill-in"),
-    ("symbols", "symbols-emoji-320", "dark", "Symbols and emoji"),
-    ("settings", "settings", "light", "Settings"),
+    ("main", "main", "light", "Main window", ("Organise", "everything in", "one place"),
+     "Boards, lists, tags and colour labels in one window."),
+    ("panel", "panel", "dark", "Panel", ("Your snippets,", "one click from", "any app"),
+     "Click an item to paste it into the app you were in."),
+    ("picker", "picker", "light", "Picker", ("Search every", "board at", "your caret"),
+     "Press Ctrl+Shift+Space, type, then Enter to paste."),
+    ("editor", "item-editor-text", "dark", "Snippet editor", ("Save text, code,", "links, images", "and files"),
+     "Pick a kind, fill in the fields, press Ctrl+S."),
+    ("fill", "fill", "light", "Templates", ("Templates", "that ask for", "the details"),
+     "Names, dates and choices, with a live preview."),
+    ("symbols", "symbols-emoji-320", "dark", "Symbols", ("Emoji, kaomoji", "and symbols", "built in"),
+     "Search, then click one to paste it into any app."),
+    ("settings", "settings", "light", "Settings", ("Your shortcuts,", "theme and", "language"),
+     "Light or dark, seven languages, accent colours."),
 )
 
 
@@ -243,26 +251,50 @@ def box(shots: Path, theme: str) -> Image.Image:
     return im
 
 
-def screenshot(shots: Path, render: str, theme: str, caption: str) -> Image.Image:
-    """Store screenshot 3840x2160: one real window and a short caption, the bottom quarter left empty (windows end at
-    1560 of 2160, the limit is 1620). A tall narrow window sits right with the caption beside it; a wide one has the
-    caption above."""
+# Store screenshot layout (3840x2160), shared by all seven: a text column on the left, the window on the right, both
+# centred on SHOT_CY. The bottom quarter stays empty (the window ends by y=1560, the check's limit is 1620).
+SHOT_TEXT_X, SHOT_TEXT_W = 240, 1120
+SHOT_WIN = (1480, 140, 3640, 1560)  # the window's box; tall windows fill its height, wide ones its width
+SHOT_CY = (SHOT_WIN[1] + SHOT_WIN[3]) // 2
+SHOT_KICK = {"light": hue("blue", 700), "dark": hue("blue", 300)}
+SHOT_CAP = {"light": neutral(700), "dark": neutral(200)}
+
+
+def shot_text(theme: str, kicker: str, headline: tuple[str, ...], caption: str) -> Image.Image:
+    """Kicker (the window's name, small caps in the accent), a three-line headline and a two-line caption, left aligned."""
+    kf, hf, cf = pv.font(58, "SemiBold"), pv.font(150, "SemiBold"), pv.font(70)
+    cap = pv.wrap(caption, cf, SHOT_TEXT_W)
+    assert len(headline) == 3 and len(cap) == 2, (headline, cap)
+    assert all(hf.getlength(t) <= SHOT_TEXT_W for t in headline), headline
+    rows = [(pv.text_layer(kicker.upper(), kf, SHOT_KICK[theme] + (255,), tracking=7), 70)]
+    rows += [(pv.text_layer(t, hf, pv.INK[theme] + (255,)), 172) for t in headline]
+    rows[-1] = (rows[-1][0], 214)
+    rows += [(pv.text_layer(t, cf, SHOT_CAP[theme] + (255,)), 98) for t in cap]
+    h = sum(lead for _, lead in rows[:-1]) + rows[-1][0].height
+    out = Image.new("RGBA", (SHOT_TEXT_W + 40, h), (0, 0, 0, 0))
+    y = 0
+    for lay, lead in rows:
+        out.alpha_composite(lay, (0, y))
+        y += lead
+    return out
+
+
+def screenshot(shots: Path, render: str, theme: str, kicker: str, headline: tuple[str, ...], caption: str) -> Image.Image:
+    """Store screenshot 3840x2160: the real window large on the right (up to 2x the 2x render) with a soft accent light
+    behind it, the text column on the left; both centred on the same line."""
     size = (3840, 2160)
+    dark = theme == "dark"
+    win, xy = fit(load(shots, render, theme), SHOT_WIN, 2.0)
     im = mid_backdrop(theme, size)
-    shot = load(shots, render, theme)
-    ink = pv.INK[theme]
-    if shot.height / shot.width > 1.3:
-        win, xy = fit(shot, (1700, 200, 3540, 1560), 1.5)
-        cf = pv.font(112, "Medium")
-        lines = [pv.text_layer(t, cf, ink + (255,)) for t in pv.wrap(caption, cf, 1150)]
-        y = xy[1] + win.height / 2 - sum(x.height + 16 for x in lines) / 2  # centred on the window
-        for lay in lines:  # left aligned
-            im.alpha_composite(lay, (297, round(y)))
-            y += lay.height + 16
-    else:
-        centred(im, pv.text_layer(caption, pv.font(96, "Medium"), ink + (255,)), 120)
-        win, xy = fit(shot, (200, 330, 3640, 1560), 1.5)
-    drop(im, win, xy, 56, 28, 170 if theme == "dark" else 80)
+    cx, cy = xy[0] + win.width / 2, xy[1] + win.height / 2
+    glow = Image.new("RGBA", (size[0] // 4, size[1] // 4), (0, 0, 0, 0))
+    r = max(win.width, win.height) / 4 * 0.62
+    ImageDraw.Draw(glow).ellipse((cx / 4 - r, cy / 4 - r, cx / 4 + r, cy / 4 + r), fill=pv.ACCENT + (64 if dark else 46,))
+    im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(r / 2)).resize(size, Image.BICUBIC))
+    im = dither(im, 2)  # the glow adds its own banding
+    txt = shot_text(theme, kicker, headline, caption)
+    im.alpha_composite(txt, (SHOT_TEXT_X, SHOT_CY - txt.height // 2))
+    drop(im, win, xy, 60, 34, 170 if dark else 90)
     return im
 
 
@@ -337,8 +369,8 @@ def build(shots: Path, out: Path) -> None:
         save(hero(theme), out / f"store-hero-{theme}.png", (3840, 2160))
         save(poster(shots, theme), out / f"store-poster-{theme}.png", (1440, 2160))
         save(box(shots, theme), out / f"store-box-{theme}.png", (2160, 2160))
-    for i, (stem, render, theme, caption) in enumerate(SCREENSHOTS, 1):
-        save(screenshot(shots, render, theme, caption), out / f"store-screenshot-{i:02d}-{stem}.png", (3840, 2160))
+    for i, (stem, render, theme, *words) in enumerate(SCREENSHOTS, 1):
+        save(screenshot(shots, render, theme, *words), out / f"store-screenshot-{i:02d}-{stem}.png", (3840, 2160))
     save(social(shots), out / "github-social-preview.png", (1280, 640), SOCIAL_MAX)
     for theme in ("light", "dark"):
         save(banner(shots, theme), out / f"readme-banner-{theme}.png", (1280, 400))

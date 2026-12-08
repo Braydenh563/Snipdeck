@@ -22,7 +22,7 @@ and stays ignored); the poster set is committed in `docs/promo/posters/`, with t
 | `store-hero-dark.png`, `store-hero-light.png` | 3840x2160 | Store listing > Store logos and art > **Super hero art** (16:9). No text or UI; nothing key in the bottom third |
 | `store-poster-dark.png`, `store-poster-light.png` | 1440x2160 | Store > **Poster art** (2:3). Name in the upper two-thirds, lower third empty |
 | `store-box-dark.png`, `store-box-light.png` | 2160x2160 | Store > **Box art** (1:1). Same rule |
-| `store-screenshot-01-main.png` ... `-07-settings.png` | 3840x2160 | Store > **Screenshots** (5-8; upload in order, mixed light and dark). Real windows on a mid-tone backdrop (the Store asks for no extreme light or dark), plain captions, windows end above y=1560 (bottom quarter empty). Use the file names as a guide for the caption text field |
+| `store-screenshot-01-main.png` ... `-07-settings.png` | 3840x2160 | Store > **Screenshots** (5-8; upload in order, mixed light and dark). The real window large on the right of a mid-tone backdrop (the Store asks for no extreme light or dark) with a soft accent light; a shared left text column (window name, three-line benefit headline, one-line caption) centred on the window; windows end above y=1560 (bottom quarter empty). Headlines are in `SCREENSHOTS`; reuse them in the caption text field |
 | `github-social-preview.png` | 1280x640, under 1 MB | GitHub > repo **Settings > General > Social preview** |
 | `readme-banner-light.png`, `readme-banner-dark.png` | 1280x400 | optional, in addition to the README hero (`docs/images/hero-*.png`, which stays as is); not added to `README.md` yet |
 
@@ -58,7 +58,7 @@ resulting PNGs and a manifest.
 4. **Compare**: `docs/promo/posters.manifest.json` (tracked) lists the render files used (sha256) and each output's sha256, so a
    rebuild shows exactly what changed.
 
-Where to change things in `scripts/promo_posters.py`: `SCREENSHOTS` (which windows, theme, caption), `hero()` / `fan()` /
+Where to change things in `scripts/promo_posters.py`: `SCREENSHOTS` (which windows, theme, headline, caption), `screenshot()` / `shot_text()` and the `SHOT_*` layout constants, `hero()` / `fan()` /
 `note_card()` (the abstract card art), `poster()` / `box()` / `social()` / `banner()` (layouts), `backdrop()` (gradient and
 glow). Colours, fonts, the tagline and the window look come from `scripts/promo_video.py` and `design/tokens/palette.json`, so
 the stills follow the films. Store rules used (Microsoft Learn, checked 2026-12): super hero art 3840x2160 with no title text and

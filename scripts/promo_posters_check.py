@@ -22,14 +22,8 @@ SPEC = {
     "store-hero-*.png": ((3840, 2160), 50 * MB, 2 / 3, []),
     "store-poster-*.png": ((1440, 2160), 50 * MB, 2 / 3, [("name", (500, 100, 1340, 330)), ("tagline", (100, 345, 1340, 520))]),
     "store-box-*.png": ((2160, 2160), 50 * MB, 2 / 3, [("name", (1000, 120, 2100, 390)), ("tagline", (100, 440, 2060, 570))]),
-    # tall narrow windows (panel, fill, symbols, settings) have the caption beside them, the rest above
-    "store-screenshot-*-panel.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (290, 500, 1450, 1100))]),
-    "store-screenshot-*-fill.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (290, 500, 1450, 1100))]),
-    "store-screenshot-*-symbols.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (290, 500, 1450, 1100))]),
-    "store-screenshot-*-settings.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (290, 500, 1450, 1100))]),
-    "store-screenshot-*-main.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (300, 100, 3540, 270))]),
-    "store-screenshot-*-picker.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (300, 100, 3540, 270))]),
-    "store-screenshot-*-editor.png": ((3840, 2160), 50 * MB, 3 / 4, [("caption", (300, 100, 3540, 270))]),
+    # every screenshot shares one left text column (promo_posters.SHOT_TEXT_X, centred on SHOT_CY): headline, then caption
+    "store-screenshot-*.png": ((3840, 2160), 50 * MB, 3 / 4, [("headline", (240, 500, 1400, 1010)), ("caption", (240, 1065, 1400, 1250))]),
     "github-social-preview.png": ((1280, 640), 1 * MB, None, [("name", (205, 200, 590, 310)), ("tagline", (72, 330, 560, 450))]),
     "readme-banner-*.png": ((1280, 400), 50 * MB, None, [("name", (185, 100, 560, 185)), ("tagline", (72, 205, 560, 310))]),
 }
