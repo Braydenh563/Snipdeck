@@ -112,7 +112,6 @@ fn rig_settings(
     let targets = FakeTargets::new(Some(demo::target()));
     let services = Services {
         clipboard: FakeClipboard {
-            asks_after_polls: Some(1),
             written: clipboard,
             ..FakeClipboard::default()
         },
@@ -3032,13 +3031,8 @@ fn open_in_colours_from_the_main_window_draws_the_shown_panel_whole() {
             "{effects:?}"
         );
         assert!(whole, "the Panel with the Colours tab is drawn whole");
-        // The frame after the window is mapped.
-        let before = snipdeck_ui::damage::marked_whole();
-        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(80));
-        assert!(
-            snipdeck_ui::damage::marked_whole() > before,
-            "a second whole frame follows the show"
-        );
+        // The frames after the window is mapped are owed by the window's hook (`repaint::owe_after_show`,
+        // tested in `repaint.rs`); the testing backend has no native window to run it.
     });
 }
 

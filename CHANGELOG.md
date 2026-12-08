@@ -17,6 +17,9 @@ with fields, Sensitive items encrypted on disk, Recent copies (opt in), emoji, k
 colour tool, imports from other tools, daily backups, seven languages and no network use. See
 [Known limits](README.md#known-limits).
 
+### Fixed
+- Pasting into VS Code, Chrome, Edge and other apps built on Chromium or a web view gave nothing. Snipdeck now puts every format on the clipboard at once and restores your previous clipboard half a second after the paste. Unverified on Windows.
+
 ### Added
 - On Windows the list of every drop-down field opens in a window of its own, so it passes the window's edge (menus still clip). Unverified on Windows.
 - **Data-folder warning.** At start-up Snipdeck warns when the library is on a network drive (a share can copy it

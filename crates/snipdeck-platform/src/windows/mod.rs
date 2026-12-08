@@ -2,7 +2,7 @@
 //!
 //! | Module | Provides |
 //! |---|---|
-//! | [`clipboard`] | `WinClipboard`: [`crate::pipeline::Clipboard`] with delayed rendering |
+//! | [`clipboard`] | `WinClipboard`: [`crate::pipeline::Clipboard`] (every format rendered at the write) |
 //! | [`clipboard_history`] | Text entries of the Win+V clipboard history (`WinRT`) |
 //! | [`keyboard`] | `WinKeyboard`: [`crate::pipeline::Keyboard`] via `SendInput` |
 //! | [`target`] | Foreground tracking, UIPI check, caret / UI Automation focus probe |

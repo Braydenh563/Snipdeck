@@ -223,7 +223,7 @@ without Windows are listed at the end of this file.
 
 ## M2: the Windows platform backend
 
-`tests\m2-platform.json` checks `crates/snipdeck-platform` (clipboard with delayed rendering, `SendInput`,
+`tests\m2-platform.json` checks `crates/snipdeck-platform` (clipboard, `SendInput`,
 Target tracking, global hotkeys, single instance, autostart, DPAPI) on a real PC. It is not a spike: the wizard
 builds `tools\windows-test\m2-harness` (a console app, no window) and the steps drive it with global hotkeys.
 Quick mode runs steps 1-6 (start-up report, Notepad paste and restore, Alt/Win held, HTML, plain paste, Copy); the v1 check adds 15-18.

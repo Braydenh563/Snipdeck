@@ -451,8 +451,7 @@ fn row_stride(width: usize) -> Option<usize> {
 ///
 /// `None` if the PNG cannot be decoded, or if its decoded pixels or the DIB would need more than
 /// [`DIB_DECODE_LIMIT`] bytes. The size is checked from the header before anything is allocated,
-/// and the buffers are reserved fallibly: this runs inside `WM_RENDERFORMAT`, where an
-/// allocation failure would abort the process.
+/// and the buffers are reserved fallibly: an allocation failure would abort the process.
 pub fn png_to_dib(png_bytes: &[u8]) -> Option<Vec<u8>> {
     png_to_dib_within(png_bytes, DIB_DECODE_LIMIT)
 }
@@ -715,19 +714,13 @@ impl RestoreCheck {
 /// clipboard since, and which sequence number is Snipdeck's own. The Windows backend feeds it
 /// the events in the order they happen on its single thread.
 ///
-/// Sequence numbers recorded as ours: after a write (read after `CloseClipboard`), after each
-/// delayed render (read inside `WM_RENDERFORMAT`, while the requester holds the clipboard open),
-/// and once after a render, at the first `WM_CLIPBOARDUPDATE` showing exactly one more, in case
-/// the requester's `CloseClipboard` also bumps the number (undocumented either way). An update
-/// showing the same number (a stale notification, or Windows does not bump on close) keeps
-/// waiting; one showing a bigger jump means someone else changed the clipboard, and is never
-/// taken as ours.
+/// The sequence number recorded as ours is the one read after a write's `CloseClipboard`. Every
+/// format is rendered at the write (no delayed rendering), so a reader never changes it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct OwnerLedger {
     generation: u64,
     emptied: bool,
     own_sequence: u32,
-    awaiting_close_bump: bool,
 }
 
 impl OwnerLedger {
@@ -736,7 +729,6 @@ impl OwnerLedger {
     pub fn begin_write(&mut self) -> u64 {
         self.generation += 1;
         self.emptied = false;
-        self.awaiting_close_bump = false;
         self.generation
     }
 
@@ -745,34 +737,9 @@ impl OwnerLedger {
         self.own_sequence = sequence;
     }
 
-    /// We answered `WM_RENDERFORMAT`; the clipboard is now at `sequence`.
-    pub fn rendered(&mut self, sequence: u32) {
-        if !self.emptied {
-            self.own_sequence = sequence;
-            self.awaiting_close_bump = true;
-        }
-    }
-
     /// `WM_DESTROYCLIPBOARD`: someone (possibly we) emptied the clipboard.
     pub fn destroyed(&mut self) {
         self.emptied = true;
-        self.awaiting_close_bump = false;
-    }
-
-    /// Whether a `WM_CLIPBOARDUPDATE` is worth reading the owner and sequence number for.
-    pub fn wants_update(&self) -> bool {
-        self.awaiting_close_bump && !self.emptied
-    }
-
-    /// `WM_CLIPBOARDUPDATE`, with whether we are still the owner and the sequence number now.
-    pub fn clipboard_updated(&mut self, still_owner: bool, sequence: u32) {
-        if !self.wants_update() || sequence == self.own_sequence {
-            return;
-        }
-        if still_owner && sequence == self.own_sequence.wrapping_add(1) {
-            self.own_sequence = sequence;
-        }
-        self.awaiting_close_bump = false;
     }
 
     /// The generation of the latest write.
@@ -1567,61 +1534,19 @@ mod tests {
     }
 
     #[test]
-    fn a_render_and_a_bump_on_close_are_both_ours() {
+    fn any_change_of_the_sequence_number_after_the_write_is_someone_elses() {
         let mut ledger = OwnerLedger::default();
         let generation = written(&mut ledger, 10);
-        ledger.rendered(11);
-        assert!(ledger.check(generation, true, 11).unchanged());
-        assert!(ledger.wants_update());
-        ledger.clipboard_updated(true, 12);
-        assert!(ledger.check(generation, true, 12).unchanged());
-        // Taken once: a further bump is someone else's.
-        ledger.clipboard_updated(true, 13);
-        assert!(!ledger.check(generation, true, 13).unchanged());
-    }
-
-    #[test]
-    fn a_stale_update_after_a_render_keeps_waiting_for_the_close() {
-        let mut ledger = OwnerLedger::default();
-        let generation = written(&mut ledger, 10);
-        ledger.rendered(11);
-        // The update posted for our own write's close arrives late and shows the render's number.
-        ledger.clipboard_updated(true, 11);
-        assert!(ledger.wants_update());
-        ledger.clipboard_updated(true, 12);
-        assert!(ledger.check(generation, true, 12).unchanged());
-    }
-
-    #[test]
-    fn a_jump_after_a_render_is_not_taken_as_ours() {
-        let mut ledger = OwnerLedger::default();
-        let generation = written(&mut ledger, 10);
-        ledger.rendered(11);
-        ledger.clipboard_updated(true, 14);
-        assert!(!ledger.wants_update());
-        assert!(!ledger.check(generation, true, 14).unchanged());
+        assert!(!ledger.check(generation, true, 11).unchanged());
     }
 
     #[test]
     fn a_foreign_empty_clipboard_refuses_the_restore() {
         let mut ledger = OwnerLedger::default();
         let generation = written(&mut ledger, 10);
-        ledger.rendered(11);
         ledger.destroyed();
-        assert!(!ledger.wants_update());
-        ledger.clipboard_updated(false, 12);
-        ledger.rendered(13); // cannot happen without ownership, but must not re-arm
-        assert!(!ledger.check(generation, false, 12).unchanged());
-        assert!(!ledger.check(generation, true, 11).unchanged());
-    }
-
-    #[test]
-    fn an_update_without_ownership_is_not_ours() {
-        let mut ledger = OwnerLedger::default();
-        let generation = written(&mut ledger, 10);
-        ledger.rendered(11);
-        ledger.clipboard_updated(false, 12);
-        assert!(!ledger.check(generation, true, 12).unchanged());
+        assert!(!ledger.check(generation, false, 11).unchanged());
+        assert!(!ledger.check(generation, true, 10).unchanged());
     }
 
     #[test]
