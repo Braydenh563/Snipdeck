@@ -34,7 +34,7 @@ SOCIAL_MAX = 1_000_000  # GitHub: social preview under 1 MB
 # in words the user guide backs (docs/user-guide.md); three lines each, so all seven share one text column.
 SCREENSHOTS = (
     ("main", "main", "light", "Main window", ("Organise", "everything", "in one place"),
-     "Boards, lists, tags and colour labels in one window."),
+     "Boards, lists, tags and colour labels."),
     ("panel", "panel", "dark", "Panel", ("Your snippets,", "one click from", "any app"),
      "Click an item to paste it into the app you were in."),
     ("picker", "picker", "light", "Picker", ("Search", "every board", "at your caret"),
@@ -257,8 +257,7 @@ def box(shots: Path, theme: str) -> Image.Image:
 # Store screenshot layout (3840x2160), shared by all seven: a text column on the left, the window on the right, both
 # centred on SHOT_CY. The bottom quarter stays empty (the window ends by y=1560, the check's limit is 1620).
 SHOT_TEXT_X, SHOT_TEXT_W = 240, 1120
-SHOT_WIN = (1580, 130, 3680, 1580)  # the window's box (top 6% to just above the free quarter), left aligned beside the text
-# A wide window too big for the box at full height (the Main window) keeps the full height and bleeds off the right edge.
+SHOT_WIN = (1540, 130, 3780, 1560)  # the window's box (top 6% to above the free quarter), left aligned beside the text
 SHOT_CY = (SHOT_WIN[1] + SHOT_WIN[3]) // 2
 SHOT_KICK = {"light": hue("blue", 700), "dark": hue("blue", 300)}
 SHOT_CAP = {"light": neutral(700), "dark": neutral(200)}
@@ -266,14 +265,14 @@ SHOT_CAP = {"light": neutral(700), "dark": neutral(200)}
 
 def shot_text(theme: str, kicker: str, headline: tuple[str, ...], caption: str) -> Image.Image:
     """Kicker (the window's name, small caps in the accent), a three-line headline and a two-line caption, left aligned."""
-    kf, hf, cf = pv.font(72, "SemiBold"), pv.font(150, "SemiBold"), pv.font(88)
+    kf, hf, cf = pv.font(72, "SemiBold"), pv.font(150, "SemiBold"), pv.font(92)
     cap = pv.wrap(caption, cf, SHOT_TEXT_W)
     assert len(headline) == 3 and len(cap) == 2, (headline, cap)
     assert all(hf.getlength(t) <= SHOT_TEXT_W for t in headline), headline
     rows = [(pv.text_layer(kicker.upper(), kf, SHOT_KICK[theme] + (255,), tracking=8), 92)]
     rows += [(pv.text_layer(t, hf, pv.INK[theme] + (255,)), 172) for t in headline]
     rows[-1] = (rows[-1][0], 250)
-    rows += [(pv.text_layer(t, cf, SHOT_CAP[theme] + (255,)), 120) for t in cap]
+    rows += [(pv.text_layer(t, cf, SHOT_CAP[theme] + (255,)), 128) for t in cap]
     h = sum(lead for _, lead in rows[:-1]) + rows[-1][0].height
     out = Image.new("RGBA", (SHOT_TEXT_W + 40, h), (0, 0, 0, 0))
     y = 0
@@ -288,13 +287,8 @@ def screenshot(shots: Path, render: str, theme: str, kicker: str, headline: tupl
     behind it, the text column on the left; both centred on the same line."""
     size = (3840, 2160)
     dark = theme == "dark"
-    shot = load(shots, render, theme)
-    full_h = SHOT_WIN[3] - SHOT_WIN[1]
-    if SHOT_WIN[0] + shot.width * full_h / shot.height > size[0]:
-        win, xy = window_layer(shot, round(shot.width * full_h / shot.height)), (SHOT_WIN[0], SHOT_WIN[1])
-    else:
-        win, (_, y) = fit(shot, SHOT_WIN, 2.0)
-        xy = (SHOT_WIN[0], y)
+    win, (_, y) = fit(load(shots, render, theme), SHOT_WIN, 2.0)
+    xy = (SHOT_WIN[0], y)
     im = mid_backdrop(theme, size, SHOT_PAGE)
     cx, cy = xy[0] + win.width / 2, xy[1] + win.height / 2
     glow = Image.new("RGBA", (size[0] // 4, size[1] // 4), (0, 0, 0, 0))
@@ -304,7 +298,7 @@ def screenshot(shots: Path, render: str, theme: str, kicker: str, headline: tupl
     im = dither(im, 2)  # the glow adds its own banding
     txt = shot_text(theme, kicker, headline, caption)
     im.alpha_composite(txt, (SHOT_TEXT_X, SHOT_CY - txt.height // 2))
-    drop(im, win, xy, 60, 34, 170 if dark else 90)
+    drop(im, win, xy, 40, 18, 170 if dark else 90)  # tight, so it fades out by the free quarter
     return im
 
 
