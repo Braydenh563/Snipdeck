@@ -96,6 +96,9 @@ msgstr "Un ID aleatorio nuevo cada vez"
 msgid "A one-character trigger fires every time you type it, even inside words. Two or more characters are safer."
 msgstr "Un activador de un solo carácter se activa cada vez que lo escribes, incluso dentro de las palabras. Dos o más caracteres son más seguros."
 
+msgid "A palette is a list of colours: its row shows a strip of swatches instead of a plain list icon."
+msgstr ""
+
 msgid "A palette tab with a colour picker, every colour format, contrast checks and saved colours. Turn it off to hide the tab and its Ctrl+K commands."
 msgstr "Una pestaña de paleta con selector de color, todos los formatos de color, comprobaciones de contraste y colores guardados. Desactívala para ocultar la pestaña y sus comandos de Ctrl+K."
 
@@ -675,6 +678,9 @@ msgstr[1] "Se quitaron {} fragmentos de «{}»"
 msgid "Click"
 msgstr "Clic"
 
+msgid "Click a swatch to use it, Shift+click to copy it. The … button, or Palette actions in the list's menu, copies, exports, shades and checks contrast."
+msgstr ""
+
 msgid "Click copies"
 msgstr "Clic copia"
 
@@ -695,6 +701,9 @@ msgstr "Clic o Enter selecciona · Esc cancela · las flechas mueven"
 
 msgid "Click pastes into {} · Shift+click copies"
 msgstr "Clic pega en {} · Shift+clic copia"
+
+msgid "Click to use · Shift+click to copy · Right-click for more"
+msgstr ""
 
 msgid "Clicking an item"
 msgstr "Clic en un fragmento"
@@ -2909,6 +2918,15 @@ msgstr "Re Pág o Av Pág"
 
 msgid "Palette"
 msgstr "Paleta"
+
+msgid "Palette actions"
+msgstr ""
+
+msgid "Palette actions…"
+msgstr ""
+
+msgid "Palettes keep your colours"
+msgstr ""
 
 msgid "Panel"
 msgstr "Panel"

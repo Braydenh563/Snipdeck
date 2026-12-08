@@ -95,6 +95,9 @@ msgstr "每次生成新的随机ID"
 msgid "A one-character trigger fires every time you type it, even inside words. Two or more characters are safer."
 msgstr "单个字符的触发词每次输入都会触发，连单词中间也不例外。使用两个或更多字符更安全。"
 
+msgid "A palette is a list of colours: its row shows a strip of swatches instead of a plain list icon."
+msgstr ""
+
 msgid "A palette tab with a colour picker, every colour format, contrast checks and saved colours. Turn it off to hide the tab and its Ctrl+K commands."
 msgstr "包含取色器、所有颜色格式、对比度检查和已保存颜色的调色板标签页。关闭后将隐藏该标签页及其 Ctrl+K 命令。"
 
@@ -671,6 +674,9 @@ msgstr[0] "已从“{1}”清除 {0} 个片段"
 msgid "Click"
 msgstr "点击"
 
+msgid "Click a swatch to use it, Shift+click to copy it. The … button, or Palette actions in the list's menu, copies, exports, shades and checks contrast."
+msgstr ""
+
 msgid "Click copies"
 msgstr "点击为复制"
 
@@ -691,6 +697,9 @@ msgstr "点击或按 Enter 取色 · Esc 取消 · 方向键移动"
 
 msgid "Click pastes into {} · Shift+click copies"
 msgstr "点击粘贴到 {} · Shift+点击为复制"
+
+msgid "Click to use · Shift+click to copy · Right-click for more"
+msgstr ""
 
 msgid "Clicking an item"
 msgstr "单击片段"
@@ -2893,6 +2902,15 @@ msgstr "Page Up 或 Page Down"
 
 msgid "Palette"
 msgstr "调色板"
+
+msgid "Palette actions"
+msgstr ""
+
+msgid "Palette actions…"
+msgstr ""
+
+msgid "Palettes keep your colours"
+msgstr ""
 
 msgid "Panel"
 msgstr "面板"
