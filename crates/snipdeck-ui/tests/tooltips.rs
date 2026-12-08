@@ -208,5 +208,8 @@ fn the_help_windows_question_mark_tooltip_shows_on_hover() {
     let tips = ElementQuery::from_root(&h.component)
         .match_inherits("Tooltip")
         .find_all();
-    assert!(!tips.is_empty(), "a tooltip is on screen in the Help window");
+    assert!(
+        !tips.is_empty(),
+        "a tooltip is on screen in the Help window"
+    );
 }
