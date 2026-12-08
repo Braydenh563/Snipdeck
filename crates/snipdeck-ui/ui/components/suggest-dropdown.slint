@@ -1,4 +1,4 @@
-import { Theme, Space, Radius } from "../theme.slint";
+import { Theme, Space, Radius, Type } from "../theme.slint";
 import { Icons } from "../icons.slint";
 import { MenuItem } from "menu.slint";
 
@@ -72,7 +72,9 @@ export component SuggestDropdown inherits Rectangle {
         return false;
     }
 
-    height: root.open ? root.rows.length * Space.s8 + 2 * Space.s1 + 2px : 0px;
+    // As tall as its rows: a `MenuItem` is `max(32px, line + 8px)`, so a row grows with the text size and the list's
+    // surface must grow with it (a fixed 32px left the lower rows drawn past the surface, over what is behind).
+    height: root.open ? root.rows.length * max(Space.s8, Type.line-base + Space.s2) + 2 * Space.s1 + 2px : 0px;
     visible: root.open;
     background: Theme.bg-overlay;
     border-radius: Radius.lg;
