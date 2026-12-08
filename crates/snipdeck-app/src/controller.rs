@@ -120,7 +120,7 @@ pub const BLUR_GRACE: Duration = Duration::from_millis(400);
 /// How long a docked Panel the hotkey opened counts as having the keyboard before Windows says
 /// so: a second press this soon puts it away. Longer than an activation takes, short enough that
 /// a refused one does not turn the next press around.
-pub const KEYS_GRACE: Duration = Duration::from_millis(1000);
+pub const KEYS_GRACE: Duration = Duration::from_secs(1);
 /// A toast fades in for this long (`Motion.quick`) before it counts as settled.
 pub const TOAST_ENTER: Duration = Duration::from_millis(120);
 /// A settled toast stays this long (`Toast.hold-duration`, DESIGN.md §4).
