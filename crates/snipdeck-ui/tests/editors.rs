@@ -450,6 +450,86 @@ fn item_editor_asks_before_discarding_and_scrolls_to_the_focus() {
     }
 }
 
+/// The item editor's text box is the third surface that holds an item's whole text: past its 14 lines it draws the
+/// overlay scrollbar's thumb, and PgDn / PgUp / Ctrl+End / Ctrl+Home move the caret and scroll the text with it.
+#[test]
+fn a_long_item_text_in_the_editor_shows_a_scrollbar_and_scrolls_by_key() {
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+    use slint::platform::{PointerEventButton, WindowEvent};
+    let lines: String = (1..=200).map(|n| format!("Line number {n}\n")).collect();
+    let short = item(ITEM, false);
+    let short_frame = render(&short);
+    let h = item(ITEM, false);
+    h.component.set_content(lines.trim_end().into());
+    h.component.invoke_mark_clean();
+    let f = render(&h);
+    let field = |h: &Harness<ItemEditor>| {
+        ElementHandle::find_by_accessible_label(&h.component, "Content")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::TextInput))
+            .expect("the content field")
+    };
+    let field_of = |h: &Harness<ItemEditor>| {
+        let e = field(h);
+        (e.absolute_position(), e.size())
+    };
+    let (p0, s0) = field_of(&short);
+    let (p, s) = field_of(&h);
+    assert!(
+        s.height < 500.0,
+        "the field stops at its 14 lines, not the whole text: {s:?}"
+    );
+    // The thumb is drawn at the field's right edge; the short text has none.
+    let diff = (0..8)
+        .map(|k| {
+            let x = (p.x + s.width - 4.0 - f64::from(k)) as u32;
+            let rows = (s0.height.min(s.height) as u32).saturating_sub(4);
+            (0..rows)
+                .filter(|dy| {
+                    f.pixel(x, p.y as u32 + 2 + dy) != short_frame.pixel(x, p0.y as u32 + 2 + dy)
+                })
+                .count()
+        })
+        .max()
+        .unwrap_or(0);
+    assert!(diff > 20, "no scrollbar thumb in the item editor's text box: {diff} px");
+    // Focus the field with a click, then drive it by key.
+    let at = slint::LogicalPosition::new(p.x + 40.0, p.y + 20.0);
+    let w = h.component.window();
+    w.dispatch_event(WindowEvent::PointerMoved { position: at });
+    w.dispatch_event(WindowEvent::PointerPressed {
+        position: at,
+        button: PointerEventButton::Left,
+    });
+    w.dispatch_event(WindowEvent::PointerReleased {
+        position: at,
+        button: PointerEventButton::Left,
+    });
+    h.settle();
+    let top = field(&h).absolute_position().y;
+    let root_key = |k: Key, ctrl: bool| {
+        if ctrl {
+            chord(w, &[Key::Control], &key(k));
+        } else {
+            press(w, &key(k));
+        }
+        h.settle();
+    };
+    root_key(Key::PageDown, false);
+    root_key(Key::PageDown, false);
+    let page = field(&h).absolute_position().y;
+    assert!(page < top - 100.0, "PgDn scrolls the text: {top} -> {page}");
+    root_key(Key::End, true);
+    let end = field(&h).absolute_position().y;
+    assert!(end < page, "Ctrl+End goes to the last line: {page} -> {end}");
+    root_key(Key::PageUp, false);
+    assert!(field(&h).absolute_position().y > end, "PgUp scrolls back up");
+    root_key(Key::Home, true);
+    assert!(
+        (field(&h).absolute_position().y - top).abs() < 0.5,
+        "Ctrl+Home returns to the first line"
+    );
+}
+
 #[test]
 fn item_editor_footer_is_a_surface_below_the_page() {
     let h = item(ITEM, false);
