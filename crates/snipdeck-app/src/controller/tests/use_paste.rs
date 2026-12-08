@@ -1849,8 +1849,9 @@ fn a_use_right_after_a_paste_waits_out_its_restore_and_goes_ahead() {
         .iter()
         .sum::<std::time::Duration>()
         .saturating_sub(before);
+    // The wait for the first paste, plus the second paste's own refocus wait.
     assert!(
-        slept <= RESTORE_DELAY + crate::controller::PASTE_TICK,
+        slept <= RESTORE_DELAY + crate::controller::REFOCUS_WAIT,
         "slept {slept:?}"
     );
     assert_eq!(uses(&w, w.ids[0]), 1);
