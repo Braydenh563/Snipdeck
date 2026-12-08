@@ -1972,7 +1972,8 @@ fn panel_palette_contrast_grid_golden_light_and_dark() {
     }
 }
 
-/// Six colours (the grid's most) at the narrowest Panel: the widest ratio and code in every cell must stay inside it.
+/// Six colours (the grid's most) at the narrowest Panel: the cells keep their width (the figures stay whole) and the
+/// grid scrolls sideways past the viewer's edge.
 #[test]
 fn panel_palette_contrast_grid_of_six_fits_the_narrowest_panel() {
     for (name, dark) in [

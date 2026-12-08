@@ -5,7 +5,7 @@ use crate::model::Rgba8;
 use crate::palette::PaletteColour;
 
 /// The most colours the grid takes (the first ones, in list order): six make thirty-six cells,
-/// which the narrowest Panel's width still holds with the ratio and the code readable.
+/// which the Panel's width holds at its usual size (the narrowest Panel scrolls it sideways).
 pub const GRID_MAX: usize = 6;
 
 /// How a ratio reads against WCAG 2: the code a cell shows after its ratio.
@@ -115,7 +115,7 @@ mod tests {
     #[test]
     fn black_on_white_is_21_and_triple_a_either_way_round() {
         let g = contrast_grid(&pal(&[rgb(255, 255, 255), rgb(0, 0, 0)]));
-        assert_eq!(g.ratio(0, 1).map(|r| r.round()), Some(21.0));
+        assert_eq!(g.ratio(0, 1).map(f64::round), Some(21.0));
         assert_eq!(g.ratio(1, 0), g.ratio(0, 1));
         assert_eq!(g.ratio(0, 0), Some(1.0));
         assert_eq!(g.ratio(2, 0), None);

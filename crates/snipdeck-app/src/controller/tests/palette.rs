@@ -412,6 +412,7 @@ fn a_tuck_or_a_lock_drops_the_contrast_grid() {
     let _ = w.ctl.dock_tuck();
     assert!(!w.ctl.panel_grid);
     w.ctl.open_palette_grid();
+    w.ctl.lock.set = true;
     w.ctl.lock_now();
     assert!(!w.ctl.panel_grid);
 }

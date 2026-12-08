@@ -84,7 +84,7 @@ export component ItemViewer inherits Rectangle {
                 flick.content-y = max(min(0px, flick.height - flick.content-height), min(0px, flick.content-y + step));
                 return accept;
             }
-            // Sideways: a long line with Wrap off, or a picture at actual size wider than the card.
+            // Sideways: a long line with Wrap off, a picture at actual size or a contrast grid wider than the card.
             let side = event.text == Key.LeftArrow ? Type.line-base * 2 : event.text == Key.RightArrow ? -Type.line-base * 2 : 0px;
             if (side != 0px) {
                 flick.content-x = max(min(0px, flick.width - flick.content-width), min(0px, flick.content-x + side));
