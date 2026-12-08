@@ -13,7 +13,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use i_slint_backend_testing::ElementHandle;
-use slint::{Color, ModelRc, VecModel};
+use slint::{Color, Global, ModelRc, VecModel};
 use snipdeck_ui::{
     ListEntry, ListManager, PaletteSwatch, PanelWindow,
     testing::{Frame, Harness, assert_golden},

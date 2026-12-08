@@ -6,7 +6,7 @@
 //! Goldens use only glyphs IBM Plex has (no CJK, no U+21B5: system fallback fonts differ per machine); the pixel
 //! assertions below do not depend on glyph shapes.
 
-use slint::{ComponentHandle, ModelRc, VecModel};
+use slint::{ComponentHandle, Global, ModelRc, VecModel};
 use snipdeck_ui::{
     PanelLayout, PanelWindow, SystemLook, ToastKind,
     testing::{Frame, Harness, assert_golden},
