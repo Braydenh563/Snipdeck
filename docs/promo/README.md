@@ -12,7 +12,7 @@ and stays ignored); the poster set is committed in `docs/promo/posters/`, with t
 |---|---|
 | `snipdeck-promo.mp4` (1920x1080) | Store trailer; GitHub release / README (drag into an issue or release to host it) |
 | `snipdeck-promo-square.mp4`, `snipdeck-promo-vertical.mp4` | social feeds and shorts |
-| `snipdeck-promo.gif` (640 px, under 8 MB) | README |
+| `snipdeck-promo.gif` (fitted to stay under 8 MB) | README |
 | `snipdeck-promo-poster.png` (1920x1080) | Store trailer thumbnail / video poster |
 
 ## Images (`docs/promo/posters/`)

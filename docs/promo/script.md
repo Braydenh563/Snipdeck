@@ -10,7 +10,7 @@ screenshots. Deterministic: the same renders give the same frames and the same a
 | `snipdeck-promo.mp4` | 1920x1080 | 100.4 s | the story below; H.264 high, yuv420p, 30 fps, +faststart, AAC 192k 48 kHz stereo |
 | `snipdeck-promo-square.mp4` | 1080x1080 | 97.6 s | same story, re-framed for a feed |
 | `snipdeck-promo-vertical.mp4` | 1080x1920 | 40.4 s | best moments only: search, panel, fill, unlock, light/dark, languages |
-| `snipdeck-promo.gif` | 640 px wide (fitted to stay under 8 MB) | about 32 s | teaser of the clips marked `gif`; under 8 MB |
+| `snipdeck-promo.gif` | 720 px wide (fitted to stay under 8 MB) | about 27 s | teaser of the clips marked `gif`; under 8 MB |
 | `snipdeck-promo-poster.png` | 1920x1080 | | the library window with the tagline |
 
 Outputs over 5 MB are gitignored (`docs/promo/.gitignore`); commit only the script and this file.

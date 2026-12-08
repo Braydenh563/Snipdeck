@@ -1211,7 +1211,13 @@ def main() -> int:
         if not args.no_audio:
             print("  audio: " + aud.measure(mp4))
         if name == "wide" and not args.audio_only:
-            windows = [(p.start + p.clip.over * 0.5, p.end - 0.1) for p in placed if p.clip.gif]
+            windows = []
+            for i, p in enumerate(placed):
+                if p.clip.gif:
+                    a, b = p.start + p.clip.over * 0.5, p.end - 0.1
+                    if i + 1 < len(placed) and placed[i + 1].start - a >= 0.8:  # stop where the next clip starts to fade in
+                        b = placed[i + 1].start
+                    windows.append((a, b))
             gif = args.out / "snipdeck-promo.gif"
             make_gif(mp4, gif, windows)
             print(f"gif: {sum(b - a for a, b in windows):.1f} s  {gif.stat().st_size / 1e6:.1f} MB")
