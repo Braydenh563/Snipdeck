@@ -77,7 +77,7 @@ msgid "A literal brace in the text."
 msgstr "Une accolade littérale dans le texte."
 
 msgid "A master password locks them: using one then asks for it or Windows Hello, and Lock now locks them again."
-msgstr ""
+msgstr "Un mot de passe principal les verrouille : en utiliser un demande alors ce mot de passe ou Windows Hello, et Verrouiller maintenant les verrouille de nouveau."
 
 msgid "A new list on this board"
 msgstr "Une nouvelle liste dans ce tableau"
@@ -2126,7 +2126,7 @@ msgid "Lock later"
 msgstr "Verrouiller plus tard"
 
 msgid "Lock now"
-msgstr ""
+msgstr "Verrouiller maintenant"
 
 msgid "Lock sooner"
 msgstr "Verrouiller plus tôt"
@@ -2201,7 +2201,7 @@ msgid "Manual backup of {}, {}"
 msgstr "Sauvegarde manuelle du {}, {}"
 
 msgid "Mark an item Sensitive: its text stays hidden until you press and hold on it."
-msgstr ""
+msgstr "Marquez un extrait comme sensible : son texte reste masqué tant que vous n’appuyez pas dessus en maintenant le clic."
 
 msgid "Markdown code block"
 msgstr "Bloc de code Markdown"
@@ -3745,18 +3745,18 @@ msgid "Sensitive item"
 msgstr "Extrait sensible"
 
 msgid "Sensitive items are locked."
-msgstr ""
+msgstr "Les extraits sensibles sont verrouillés."
 
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
-msgstr ""
+msgstr "Les extraits sensibles sont verrouillés. Pour en utiliser, afficher ou modifier un, votre mot de passe ou Windows Hello est demandé."
 
 msgid "Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
 msgid_plural "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Les extraits sensibles sont déverrouillés. Ils se verrouillent après {} minute sans utilisation, quand vous verrouillez Windows ou redémarrez Snipdeck. Ensuite, votre mot de passe ou Windows Hello est demandé."
+msgstr[1] "Les extraits sensibles sont déverrouillés. Ils se verrouillent après {} minutes sans utilisation, quand vous verrouillez Windows ou redémarrez Snipdeck. Ensuite, votre mot de passe ou Windows Hello est demandé."
 
 msgid "Sensitive items are unlocked. Click to lock them now."
-msgstr ""
+msgstr "Les extraits sensibles sont déverrouillés. Cliquez pour les verrouiller maintenant."
 
 msgid "Sensitive items can’t be typed in, so they have no trigger."
 msgstr "Les extraits sensibles ne peuvent pas être saisis, ils n’ont donc pas de déclencheur."

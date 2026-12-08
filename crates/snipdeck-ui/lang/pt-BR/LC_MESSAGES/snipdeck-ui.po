@@ -77,7 +77,7 @@ msgid "A literal brace in the text."
 msgstr "Uma chave literal no texto."
 
 msgid "A master password locks them: using one then asks for it or Windows Hello, and Lock now locks them again."
-msgstr ""
+msgstr "Uma senha mestra os bloqueia: usar um trecho pede a senha ou o Windows Hello, e Bloquear agora os bloqueia de novo."
 
 msgid "A new list on this board"
 msgstr "Uma lista nova neste quadro"
@@ -2126,7 +2126,7 @@ msgid "Lock later"
 msgstr "Bloquear mais tarde"
 
 msgid "Lock now"
-msgstr ""
+msgstr "Bloquear agora"
 
 msgid "Lock sooner"
 msgstr "Bloquear mais cedo"
@@ -2201,7 +2201,7 @@ msgid "Manual backup of {}, {}"
 msgstr "Backup manual de {}, {}"
 
 msgid "Mark an item Sensitive: its text stays hidden until you press and hold on it."
-msgstr ""
+msgstr "Marque um trecho como sensível: o texto dele fica oculto até você clicar nele e manter o botão do mouse pressionado."
 
 msgid "Markdown code block"
 msgstr "Bloco de código Markdown"
@@ -3745,18 +3745,18 @@ msgid "Sensitive item"
 msgstr "Trecho sensível"
 
 msgid "Sensitive items are locked."
-msgstr ""
+msgstr "Os trechos sensíveis estão bloqueados."
 
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
-msgstr ""
+msgstr "Os trechos sensíveis estão bloqueados. Para usar, mostrar ou editar um, é pedida sua senha ou o Windows Hello."
 
 msgid "Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
 msgid_plural "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Os trechos sensíveis estão desbloqueados. Eles são bloqueados após {} minuto sem uso, quando você bloqueia o Windows ou reinicia o Snipdeck. Depois, pedem sua senha ou o Windows Hello."
+msgstr[1] "Os trechos sensíveis estão desbloqueados. Eles são bloqueados após {} minutos sem uso, quando você bloqueia o Windows ou reinicia o Snipdeck. Depois, pedem sua senha ou o Windows Hello."
 
 msgid "Sensitive items are unlocked. Click to lock them now."
-msgstr ""
+msgstr "Os trechos sensíveis estão desbloqueados. Clique para bloqueá‑los agora."
 
 msgid "Sensitive items can’t be typed in, so they have no trigger."
 msgstr "Trechos sensíveis não podem ser digitados, então não têm gatilho."

@@ -77,7 +77,7 @@ msgid "A literal brace in the text."
 msgstr "Una llave literal en el texto."
 
 msgid "A master password locks them: using one then asks for it or Windows Hello, and Lock now locks them again."
-msgstr ""
+msgstr "Una contraseña maestra los bloquea: al usar uno se pide la contraseña o Windows Hello, y Bloquear ahora los vuelve a bloquear."
 
 msgid "A new list on this board"
 msgstr "Una lista nueva en este tablero"
@@ -2126,7 +2126,7 @@ msgid "Lock later"
 msgstr "Bloquear más tarde"
 
 msgid "Lock now"
-msgstr ""
+msgstr "Bloquear ahora"
 
 msgid "Lock sooner"
 msgstr "Bloquear antes"
@@ -2201,7 +2201,7 @@ msgid "Manual backup of {}, {}"
 msgstr "Copia manual del {}, {}"
 
 msgid "Mark an item Sensitive: its text stays hidden until you press and hold on it."
-msgstr ""
+msgstr "Marca un fragmento como sensible: su texto permanece oculto hasta que mantengas pulsado el botón del ratón sobre él."
 
 msgid "Markdown code block"
 msgstr "Bloque de código Markdown"
@@ -3745,18 +3745,18 @@ msgid "Sensitive item"
 msgstr "Fragmento sensible"
 
 msgid "Sensitive items are locked."
-msgstr ""
+msgstr "Los fragmentos sensibles están bloqueados."
 
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
-msgstr ""
+msgstr "Los fragmentos sensibles están bloqueados. Para usar, mostrar o editar uno se pide tu contraseña o Windows Hello."
 
 msgid "Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
 msgid_plural "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Los fragmentos sensibles están desbloqueados. Se bloquean tras {} minuto sin usarlos, al bloquear Windows o al reiniciar Snipdeck. Después piden tu contraseña o Windows Hello."
+msgstr[1] "Los fragmentos sensibles están desbloqueados. Se bloquean tras {} minutos sin usarlos, al bloquear Windows o al reiniciar Snipdeck. Después piden tu contraseña o Windows Hello."
 
 msgid "Sensitive items are unlocked. Click to lock them now."
-msgstr ""
+msgstr "Los fragmentos sensibles están desbloqueados. Haz clic para bloquearlos ahora."
 
 msgid "Sensitive items can’t be typed in, so they have no trigger."
 msgstr "Los fragmentos sensibles no se pueden escribir, así que no tienen activador."

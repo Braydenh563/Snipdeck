@@ -77,7 +77,7 @@ msgid "A literal brace in the text."
 msgstr "在文本中写出原样的花括号。"
 
 msgid "A master password locks them: using one then asks for it or Windows Hello, and Lock now locks them again."
-msgstr ""
+msgstr "设置主密码后即可锁定它们：之后使用时会要求输入主密码或 Windows Hello，点击“立即锁定”可再次锁定。"
 
 msgid "A new list on this board"
 msgstr "此看板中的新列表"
@@ -2114,7 +2114,7 @@ msgid "Lock later"
 msgstr "延后锁定"
 
 msgid "Lock now"
-msgstr ""
+msgstr "立即锁定"
 
 msgid "Lock sooner"
 msgstr "提前锁定"
@@ -2189,7 +2189,7 @@ msgid "Manual backup of {}, {}"
 msgstr "手动备份：{}，{}"
 
 msgid "Mark an item Sensitive: its text stays hidden until you press and hold on it."
-msgstr ""
+msgstr "将片段标记为敏感：其文本会保持隐藏，直到你在其上按住鼠标。"
 
 msgid "Markdown code block"
 msgstr "Markdown 代码块"
@@ -3723,17 +3723,17 @@ msgid "Sensitive item"
 msgstr "敏感片段"
 
 msgid "Sensitive items are locked."
-msgstr ""
+msgstr "敏感片段已锁定。"
 
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
-msgstr ""
+msgstr "敏感片段已锁定。使用、显示或编辑时会要求输入密码或 Windows Hello。"
 
 msgid "Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
 msgid_plural "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
-msgstr[0] ""
+msgstr[0] "敏感片段当前已解锁。闲置 {} 分钟后、锁定 Windows 或重启 Snipdeck 时会重新锁定，之后会要求输入密码或 Windows Hello。"
 
 msgid "Sensitive items are unlocked. Click to lock them now."
-msgstr ""
+msgstr "敏感片段已解锁。点击可立即锁定。"
 
 msgid "Sensitive items can’t be typed in, so they have no trigger."
 msgstr "敏感片段无法通过键入插入，因此没有触发词。"

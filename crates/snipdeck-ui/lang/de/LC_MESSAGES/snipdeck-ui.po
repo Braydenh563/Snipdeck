@@ -77,7 +77,7 @@ msgid "A literal brace in the text."
 msgstr "Eine wörtliche geschweifte Klammer im Text."
 
 msgid "A master password locks them: using one then asks for it or Windows Hello, and Lock now locks them again."
-msgstr ""
+msgstr "Ein Hauptpasswort sperrt sie: Beim Verwenden wird es oder Windows Hello verlangt, und mit „Jetzt sperren“ sperrst du sie wieder."
 
 msgid "A new list on this board"
 msgstr "Eine neue Liste in diesem Board"
@@ -2126,7 +2126,7 @@ msgid "Lock later"
 msgstr "Später sperren"
 
 msgid "Lock now"
-msgstr ""
+msgstr "Jetzt sperren"
 
 msgid "Lock sooner"
 msgstr "Früher sperren"
@@ -2201,7 +2201,7 @@ msgid "Manual backup of {}, {}"
 msgstr "Manuelle Sicherung vom {}, {}"
 
 msgid "Mark an item Sensitive: its text stays hidden until you press and hold on it."
-msgstr ""
+msgstr "Markiere einen Textbaustein als vertraulich: Sein Text bleibt verborgen, bis du die Maustaste darauf gedrückt hältst."
 
 msgid "Markdown code block"
 msgstr "Markdown-Codeblock"
@@ -3745,18 +3745,18 @@ msgid "Sensitive item"
 msgstr "Vertraulicher Textbaustein"
 
 msgid "Sensitive items are locked."
-msgstr ""
+msgstr "Vertrauliche Textbausteine sind gesperrt."
 
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
-msgstr ""
+msgstr "Vertrauliche Textbausteine sind gesperrt. Zum Verwenden, Anzeigen oder Bearbeiten wird dein Passwort oder Windows Hello verlangt."
 
 msgid "Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
 msgid_plural "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Vertrauliche Textbausteine sind jetzt entsperrt. Sie werden nach {} Minute ohne Verwendung gesperrt, ebenso wenn du Windows sperrst oder Snipdeck neu startest. Danach wird dein Passwort oder Windows Hello verlangt."
+msgstr[1] "Vertrauliche Textbausteine sind jetzt entsperrt. Sie werden nach {} Minuten ohne Verwendung gesperrt, ebenso wenn du Windows sperrst oder Snipdeck neu startest. Danach wird dein Passwort oder Windows Hello verlangt."
 
 msgid "Sensitive items are unlocked. Click to lock them now."
-msgstr ""
+msgstr "Vertrauliche Textbausteine sind entsperrt. Klicke, um sie jetzt zu sperren."
 
 msgid "Sensitive items can’t be typed in, so they have no trigger."
 msgstr "Vertrauliche Textbausteine lassen sich nicht eintippen, deshalb haben sie kein Kürzel."
