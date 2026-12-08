@@ -22,8 +22,9 @@ Outputs over 5 MB are gitignored (`docs/promo/.gitignore`); commit only the scri
 - Overlays are drawn on top of the frames and read as overlays: the cursor with click ripples, the highlight ring with a
   callout, the light/dark divider, the language badges, the lower thirds. No UI is mocked.
 - Not shown, because the harness renders states and cannot show it honestly: the global hotkey, pasting into another
-  app, real clipboard capture, Windows Hello, and the Styles tab (the golden fixture fills its rows with placeholder
-  symbols, not styled letters, so a clip of it would claim something the frame does not show). The film says what the app does; it does not stage another program.
+  app, real clipboard capture, Windows Hello. The film says what the app does; it does not stage another program.
+- The Styles clip shows the golden render of the Styles tab, whose rows use the bundled fallback font (`fonts::register_styles_fallback`), so
+  the styled letters are real glyphs on every machine; check that they are visible in the re-render before it ships.
 - No other brand's name, logo or UI. The closing card names no store (there is no Store listing yet) and shows the
   GitHub link from the README; it says "Free and open source", matching the GPL-3.0 licence.
 - Motion language: easeInOutCubic camera moves (zoom and pan onto the control in play, never snapping), easeOutCubic for

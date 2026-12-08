@@ -918,9 +918,10 @@ def timeline(fmt: Fmt, shots: Path) -> list[Clip]:
                caption=Caption("TEMPLATES", "Templates ask for the blanks, then fill them in."),
                overlays=(Cursor(((4.7, 0.5, 0.7), (6.0, 0.87, 0.962)), clicks=(6.15,)),)))
     # --- 05 symbols ---
-    add(WS, card("05  SYMBOLS", "Symbols, kaomoji,", "characters and icons."))
+    add(WS, card("05  SYMBOLS AND STYLES", "Symbols, kaomoji,", "characters and fancy text."))
     add(WS, S(one("symbols-emoji-420"), 3.4, (0.0, 0.0, 1.0, 0.8), trans="wipe", caption=Caption("SYMBOLS", "Emoji and symbols, searchable.")))
     add(WS, S(one("symbols-kaomoji-320"), 3.2, (0.0, 0.0, 1.0, 0.75), trans="push", caption=Caption("SYMBOLS", "Kaomoji for every mood.")))
+    add(WS, S(one("symbols-styles-320"), 3.4, (0.0, 0.0, 1.0, 0.75), trans="push", caption=Caption("STYLES", "Bold, script, small caps: styled text anywhere.")))
     # --- 06 private ---
     add(WS, card("06  PRIVATE", "Passwords stay hidden.", "Locked behind your own password."))
     add(WS, S(one("item-editor-sensitive-locked"), 3.8, (0.0, 0.0, 1.0, 0.78), hold=True, trans="push", caption=Caption("PRIVACY", "Sensitive items are masked and locked.")))
