@@ -20,11 +20,7 @@ impl PressQueue {
     /// Counts a press. True when nothing was waiting: the caller posts one delivery to the UI
     /// thread, which [`take`](Self::take)s this press and any that follow before it runs.
     pub fn push(&self) -> bool {
-        self.0
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| {
-                Some(n.saturating_add(1))
-            })
-            .is_ok_and(|before| before == 0)
+        self.0.fetch_add(1, Ordering::AcqRel) == 0
     }
 
     /// Takes every press waiting (0 if another delivery already took them).

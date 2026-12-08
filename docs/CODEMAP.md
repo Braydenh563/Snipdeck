@@ -4399,9 +4399,9 @@ set_look_globals | crates/snipdeck-app/src/popup_window.rs:175
 PressQueue | crates/snipdeck-app/src/presses.rs:17
 impl PressQueue | crates/snipdeck-app/src/presses.rs:19
 push | crates/snipdeck-app/src/presses.rs:22
-take | crates/snipdeck-app/src/presses.rs:31
-tests | crates/snipdeck-app/src/presses.rs:37
-a_run_of_presses_posts_one_delivery_that_takes_them_all | crates/snipdeck-app/src/presses.rs:41
+take | crates/snipdeck-app/src/presses.rs:27
+tests | crates/snipdeck-app/src/presses.rs:33
+a_run_of_presses_posts_one_delivery_that_takes_them_all | crates/snipdeck-app/src/presses.rs:37
 
 ### crates/snipdeck-app/src/recent.rs
 
