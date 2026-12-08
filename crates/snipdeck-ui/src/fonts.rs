@@ -74,7 +74,7 @@ pub fn register_styles_fallback() {
     for script in Script::all_samples().iter().map(|(script, _)| *script) {
         let key = FallbackKey::new(script, None);
         let rest: Vec<_> = collection
-            .fallback_families(key.clone())
+            .fallback_families(key)
             .filter(|f| !ours.contains(f))
             .collect();
         collection.set_fallbacks(key, ours.iter().copied().chain(rest));
