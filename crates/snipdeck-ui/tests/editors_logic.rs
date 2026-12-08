@@ -2736,8 +2736,8 @@ ui_tests! {
         settle();
         find(&ui, "Delete the backup of 2026-10-18", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
-        let _ = find(&ui, "Delete for good", AccessibleRole::Button);
-        assert!(missing(&ui, "Delete newest for good", AccessibleRole::Button));
+        let _ = find(&ui, "Press again to delete the backup of 2026-10-18 for good", AccessibleRole::Button);
+        assert!(missing(&ui, "Press again to delete the newest backup, 2026-10-18, for good", AccessibleRole::Button));
     }
 
     fn the_support_backup_and_data_sections_report_their_gestures() {
