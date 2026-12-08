@@ -219,6 +219,8 @@ mod tests {
             accent: None,
             icon: None,
             items: 0,
+            palette: false,
+            swatches: Vec::new(),
             can_up: false,
             can_down: false,
         }
