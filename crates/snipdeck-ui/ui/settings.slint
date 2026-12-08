@@ -1875,10 +1875,12 @@ export component SettingsPage inherits Window {
                                     }
                                     Button {
                                         icon: Icons.trash;
-                                        text: root.backup-delete-pending == i ? @tr("Delete for good") : @tr("Delete");
+                                        text: root.backup-delete-pending == i ? (i == 0 && backup.kind != 5 ? @tr("Delete newest for good") : @tr("Delete for good")) : @tr("Delete");
                                         variant: root.backup-delete-pending == i ? ButtonVariant.danger : ButtonVariant.ghost;
                                         enabled: !root.backup-busy;
-                                        a11y-label: root.backup-delete-pending == i ? @tr("Press again to delete the backup of {} for good", backup.date) : @tr("Delete the backup of {}", backup.date);
+                                        a11y-label: root.backup-delete-pending == i
+                                            ? (i == 0 && backup.kind != 5 ? @tr("Press again to delete the newest backup, {}, for good", backup.date) : @tr("Press again to delete the backup of {} for good", backup.date))
+                                            : (i == 0 && backup.kind != 5 ? @tr("Delete the newest backup, {}", backup.date) : @tr("Delete the backup of {}", backup.date));
                                         clicked => {
                                             if (root.backup-delete-pending == i) {
                                                 root.backup-delete-pending = -1;

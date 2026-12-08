@@ -103,7 +103,7 @@ fn clicking_a_swatch_pastes_its_colour_into_the_target() {
 fn a_swatch_past_the_end_does_nothing() {
     let mut w = palette_world();
     let before = w.ctl.services().clipboard.written.len();
-    assert!(w.ctl.use_palette_swatch(9, false).is_empty());
+    assert_eq!(w.ctl.use_palette_swatch(9, false), Vec::new());
     assert_eq!(w.ctl.services().clipboard.written.len(), before);
 }
 
@@ -178,7 +178,7 @@ fn choosing_a_copy_row_copies_and_closes_the_menu() {
     let mut w = palette_world();
     w.ctl.open_palette_menu();
     let effects = w.ctl.choose_item_menu(1);
-    assert!(effects.is_empty());
+    assert_eq!(effects, Vec::new());
     assert_eq!(
         last_written(&w),
         palette_text(&w.ctl.palette_colours(), PaletteCopy::ALL[1])

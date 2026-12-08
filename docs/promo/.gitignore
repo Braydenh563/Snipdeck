@@ -2,3 +2,8 @@
 *.mp4
 *.gif
 snipdeck-promo-poster.png
+# The final cuts the owner keeps in the repo (each under 25 MB): see video/README in docs/promo/README.md
+!video/
+!video/*.mp4
+!video/*.gif
+!video/*.png

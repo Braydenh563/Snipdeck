@@ -1,17 +1,18 @@
 # Promo files: what goes where
 
 Everything here is built from the app's own 2x test renders by `python3 scripts/promo_video.py`
-(`--posters` builds only the images, without cargo if you pass `--shots DIR`). The films are not committed (build,
-then upload); the poster set is committed in `docs/promo/posters/`, with the eight renders it was built from in
+(`--posters` builds only the images, without cargo if you pass `--shots DIR`). The final films are committed in
+`docs/promo/video/` (each under 25 MB; `docs/promo/.gitignore` has the exception; a local build writes to `docs/promo/`
+and stays ignored); the poster set is committed in `docs/promo/posters/`, with the eight renders it was built from in
 `docs/promo/posters-src/`, so it can be rebuilt and improved without the 40-minute cargo render.
 
-## Films (`docs/promo/`)
+## Films (`docs/promo/video/`)
 
 | File | Goes to |
 |---|---|
 | `snipdeck-promo.mp4` (1920x1080) | Store trailer; GitHub release / README (drag into an issue or release to host it) |
 | `snipdeck-promo-square.mp4`, `snipdeck-promo-vertical.mp4` | social feeds and shorts |
-| `snipdeck-promo.gif` (under 8 MB) | README |
+| `snipdeck-promo.gif` (fitted to stay under 8 MB) | README |
 | `snipdeck-promo-poster.png` (1920x1080) | Store trailer thumbnail / video poster |
 
 ## Images (`docs/promo/posters/`)

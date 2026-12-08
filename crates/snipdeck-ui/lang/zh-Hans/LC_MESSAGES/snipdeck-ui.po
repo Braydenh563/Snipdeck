@@ -1190,6 +1190,9 @@ msgstr "删除列表 {}"
 msgid "Delete list {}?"
 msgstr "删除列表 {}？"
 
+msgid "Delete newest for good"
+msgstr "永久删除最新的"
+
 msgid "Delete selected item for good"
 msgstr "永久删除所选片段"
 
@@ -1207,6 +1210,9 @@ msgstr "删除标签…"
 
 msgid "Delete the backup of {}"
 msgstr "删除{}的备份"
+
+msgid "Delete the newest backup, {}"
+msgstr "删除最新的备份（{}）"
 
 msgid "Delete what Recent has kept?"
 msgstr "要删除“最近”保留的内容吗？"
@@ -3172,6 +3178,9 @@ msgstr "在主窗口中按 Ctrl+N，或在面板菜单中选择“新建片段�
 
 msgid "Press again to delete the backup of {} for good"
 msgstr "再按一次，永久删除{}的备份"
+
+msgid "Press again to delete the newest backup, {}, for good"
+msgstr "再按一次，永久删除最新的备份（{}）"
 
 msgid "Press the new shortcut"
 msgstr "按下新的快捷键"
