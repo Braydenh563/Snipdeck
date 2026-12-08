@@ -860,11 +860,13 @@ impl PanelModel {
 
     /// The words under a colour item's title in a palette list (none elsewhere).
     fn palette_subtitle(&self, item: &Item) -> Option<String> {
+        // Only the shown palette's own colours: a pinned chip or a search hit from another list is
+        // not in the strip, so the Palette menu (which acts on the shown list) is not its menu.
         if item.sensitive
             || !matches!(item.kind, ItemKind::Text | ItemKind::Code)
             || !self
                 .list()
-                .is_some_and(|l| l.view == snipdeck_core::ListView::Palette)
+                .is_some_and(|l| l.view == snipdeck_core::ListView::Palette && l.id == item.list_id)
         {
             return None;
         }

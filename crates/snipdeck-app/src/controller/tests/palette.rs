@@ -298,3 +298,20 @@ fn export_of_an_empty_palette_fails_with_a_toast() {
     assert_eq!(save(&mut w, PaletteFile::Gpl), SaveOutcome::Failed);
     assert!(w.ctl.view().toast.is_some());
 }
+
+#[test]
+fn a_search_hit_from_another_list_has_no_palette_words_or_palette_row() {
+    use crate::controller::ItemMenuEntry;
+    let mut w = palette_world();
+    // "first" is the text of an item in the Replies list, which is not the shown palette.
+    w.ctl.set_query("One");
+    let view = w.ctl.view();
+    assert!(
+        !view.rows.is_empty(),
+        "the search finds the item of another list"
+    );
+    assert!(view.rows.iter().all(|r| r.subtitle.is_none()));
+    w.ctl.open_item_menu(0, false);
+    let entries = w.ctl.view().item_menu.expect("item menu");
+    assert!(!entries.contains(&ItemMenuEntry::Palette));
+}

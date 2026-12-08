@@ -878,6 +878,12 @@ export component PanelWindow inherits Window {
             TipHost.hide(root.tip-id);
         }
     }
+    // The palette strip goes while a search runs: a tooltip resting on one of its squares goes with it.
+    changed searching => {
+        if (root.searching) {
+            root.tip-set(root.tip, 0px, 0px, 0px, 0px, false);
+        }
+    }
     // A tooltip does not ride along with a dragged Panel, and is not back when the drag ends.
     changed dragging => {
         if (root.dragging) {

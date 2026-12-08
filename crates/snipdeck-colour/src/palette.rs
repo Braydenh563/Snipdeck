@@ -87,15 +87,31 @@ pub fn palette_text(colours: &[PaletteColour], how: PaletteCopy) -> String {
                 format!(":root {{\n{body}\n}}")
             }
         }
-        // A Sass variable cannot start with a digit: `3a7bd5` becomes `colour-3a7bd5`.
-        PaletteCopy::Scss => lines(&|n, h| {
-            let lead = if n.starts_with(|ch: char| ch.is_ascii_digit()) {
-                "colour-"
-            } else {
-                ""
-            };
-            format!("${lead}{n}: {h};")
-        }),
+        // A Sass variable cannot start with a digit: `3a7bd5` becomes `colour-3a7bd5`. The prefix
+        // can make two names equal (`colour-00ff00` and a colour titled that), so uniqueness is
+        // checked on the final names.
+        PaletteCopy::Scss => {
+            let mut used: Vec<String> = Vec::new();
+            for n in &names {
+                let base = if n.starts_with(|ch: char| ch.is_ascii_digit()) {
+                    format!("colour-{n}")
+                } else {
+                    n.clone()
+                };
+                let mut name = base.clone();
+                let mut k = 2;
+                while used.contains(&name) {
+                    name = format!("{base}-{k}");
+                    k += 1;
+                }
+                used.push(name);
+            }
+            used.iter()
+                .zip(colours)
+                .map(|(n, c)| format!("${n}: {};", c.colour.to_hex()))
+                .collect::<Vec<_>>()
+                .join("\n")
+        }
         PaletteCopy::Json => {
             if colours.is_empty() {
                 return "{}".to_owned();
@@ -103,7 +119,7 @@ pub fn palette_text(colours: &[PaletteColour], how: PaletteCopy) -> String {
             let body = names
                 .iter()
                 .zip(colours)
-                .map(|(n, c)| format!("  \"{}\": \"{}\"", escape(n), c.colour.to_hex()))
+                .map(|(n, c)| format!("  \"{}\": \"{}\"", escape(n, '"'), c.colour.to_hex()))
                 .collect::<Vec<_>>()
                 .join(",\n");
             format!("{{\n{body}\n}}")
@@ -111,7 +127,12 @@ pub fn palette_text(colours: &[PaletteColour], how: PaletteCopy) -> String {
         PaletteCopy::Tailwind => {
             let mut body = String::new();
             for (n, c) in names.iter().zip(colours) {
-                let _ = writeln!(body, "        '{}': '{}',", escape(n), c.colour.to_hex());
+                let _ = writeln!(
+                    body,
+                    "        '{}': '{}',",
+                    escape(n, '\''),
+                    c.colour.to_hex()
+                );
             }
             format!(
                 "module.exports = {{\n  theme: {{\n    extend: {{\n      colors: {{\n{body}      }},\n    }},\n  }},\n}};"
@@ -121,11 +142,33 @@ pub fn palette_text(colours: &[PaletteColour], how: PaletteCopy) -> String {
 }
 
 /// Names are slugs of letters, digits and `-`; this keeps a stray quote or backslash from
-/// breaking the JSON or JS string anyway.
-fn escape(name: &str) -> String {
+/// breaking the JSON or JS string (quoted with `quote`) anyway.
+fn escape(name: &str, quote: char) -> String {
     name.replace('\\', "\\\\")
-        .replace('"', "\\\"")
-        .replace('\'', "\\'")
+        .replace(quote, &format!("\\{quote}"))
+}
+
+/// A file name (without extension) to suggest for the palette named `name`: the characters
+/// Windows refuses in a file name (`<>:"/\\|?*`, controls) become `-`, trailing dots and spaces go,
+/// and nothing left gives `palette`.
+#[must_use]
+pub fn file_stem(name: &str) -> String {
+    let cleaned: String = name
+        .chars()
+        .map(|c| {
+            if c.is_control() || "<>:\"/\\|?*".contains(c) {
+                '-'
+            } else {
+                c
+            }
+        })
+        .collect();
+    let trimmed = cleaned.trim_matches(|c: char| c == '.' || c.is_whitespace());
+    if trimmed.chars().all(|c| c == '-') {
+        "palette".to_owned()
+    } else {
+        trimmed.to_owned()
+    }
 }
 
 /// A file the palette can be exported as.
@@ -228,7 +271,11 @@ pub fn palette_txt(colours: &[PaletteColour]) -> String {
 #[must_use]
 pub fn words(c: Rgba8) -> String {
     let h = to_hsl(c);
-    let (hue, sat, light) = (h.h.round(), (h.s * 100.0).round(), (h.l * 100.0).round());
+    let (hue, sat, light) = (
+        h.h.round() % 360.0,
+        (h.s * 100.0).round(),
+        (h.l * 100.0).round(),
+    );
     let hsl = if c.a == 255 {
         format!("hsl({hue}, {sat}%, {light}%)")
     } else {
@@ -238,18 +285,35 @@ pub fn words(c: Rgba8) -> String {
     format!("{} · {hsl}", format(c, Format::Rgb))
 }
 
-/// Columns at most in the exported picture.
+/// Columns at most in the exported picture of a small palette.
 const PNG_COLUMNS: usize = 8;
-/// Side of one square in the exported picture, in pixels.
+/// Side of one square in the exported picture, in pixels (smaller for a huge palette).
 const PNG_CELL: usize = 64;
+/// The longest side of the picture a huge palette shrinks its squares to fit, in pixels.
+const PNG_MAX_SIDE: usize = 2048;
 
-/// The size of the exported picture for `count` colours, in pixels: squares left to right, eight to
-/// a row, then down.
+/// Columns, square side and rows of the picture for `count` colours: up to 64 colours eight to
+/// a row in 64-pixel squares; more make a near-square grid whose squares shrink (to 1 pixel) so
+/// the picture stays about 2048 pixels a side however long the palette is.
+fn png_layout(count: usize) -> (usize, usize, usize) {
+    let count = count.max(1);
+    if count <= PNG_COLUMNS * PNG_COLUMNS {
+        let cols = count.min(PNG_COLUMNS);
+        return (cols, PNG_CELL, count.div_ceil(PNG_COLUMNS));
+    }
+    let mut cols = 1;
+    while cols * cols < count {
+        cols += 1;
+    }
+    let cell = (PNG_MAX_SIDE / cols).clamp(1, PNG_CELL);
+    (cols, cell, count.div_ceil(cols))
+}
+
+/// The size of the exported picture for `count` colours, in pixels.
 #[must_use]
 pub fn png_size(count: usize) -> (u32, u32) {
-    let cols = count.clamp(1, PNG_COLUMNS);
-    let rows = count.div_ceil(PNG_COLUMNS).max(1);
-    let px = |n: usize| u32::try_from(n * PNG_CELL).unwrap_or(u32::MAX);
+    let (cols, cell, rows) = png_layout(count);
+    let px = |n: usize| u32::try_from(n * cell).unwrap_or(u32::MAX);
     (px(cols), px(rows))
 }
 
@@ -260,13 +324,14 @@ pub fn palette_png(colours: &[PaletteColour]) -> Option<Vec<u8>> {
     if colours.is_empty() {
         return None;
     }
+    let (cols, cell, rows) = png_layout(colours.len());
+    let (wu, hu) = (cols * cell, rows * cell);
     let (w, h) = png_size(colours.len());
-    let (wu, hu) = (w as usize, h as usize);
     let mut rgba = vec![0u8; wu * hu * 4];
     for (i, c) in colours.iter().enumerate() {
-        let (x0, y0) = ((i % PNG_COLUMNS) * PNG_CELL, (i / PNG_COLUMNS) * PNG_CELL);
-        for y in y0..y0 + PNG_CELL {
-            for x in x0..x0 + PNG_CELL {
+        let (x0, y0) = ((i % cols) * cell, (i / cols) * cell);
+        for y in y0..y0 + cell {
+            for x in x0..x0 + cell {
                 let at = (y * wu + x) * 4;
                 rgba[at..at + 4].copy_from_slice(&[c.colour.r, c.colour.g, c.colour.b, c.colour.a]);
             }
@@ -439,5 +504,83 @@ mod tests {
         assert_eq!(at(63, 63), [58, 123, 213, 255]);
         assert_eq!(at(64, 0), [0, 255, 0, 255]);
         assert_eq!(at(150, 30), [17, 34, 51, 128]);
+    }
+
+    #[test]
+    fn scss_names_stay_unique_after_the_digit_prefix() {
+        let c = |t: &str, hex: u32| PaletteColour {
+            title: t.to_owned(),
+            colour: Rgba8::rgb((hex >> 16) as u8, (hex >> 8) as u8, hex as u8),
+        };
+        let text = palette_text(
+            &[c("", 0x00ff00), c("Colour 00ff00", 0x112233)],
+            PaletteCopy::Scss,
+        );
+        assert_eq!(text, "$colour-00ff00: #00ff00;\n$colour-00ff00-2: #112233;");
+    }
+
+    #[test]
+    fn the_hue_never_reads_360() {
+        assert_eq!(
+            words(Rgba8::rgb(255, 0, 1)),
+            "rgb(255, 0, 1) · hsl(0, 100%, 50%)"
+        );
+    }
+
+    #[test]
+    fn escape_leaves_the_other_quote_alone() {
+        assert_eq!(escape("a'b\"c\\d", '"'), "a'b\\\"c\\\\d");
+        assert_eq!(escape("a'b\"c", '\''), "a\\'b\"c");
+    }
+
+    #[test]
+    fn a_huge_palette_keeps_the_picture_small() {
+        assert_eq!(png_size(64), (512, 512));
+        for count in [65, 1000, 10_000, 50_000, 1_000_000] {
+            let (w, h) = png_size(count);
+            assert!(w <= 2100 && h <= 2100, "{count}: {w}x{h}");
+            let (cols, cell, rows) = png_layout(count);
+            assert!(cols * rows >= count && cell >= 1, "{count}");
+        }
+    }
+
+    #[test]
+    fn a_big_palette_png_has_every_colour_in_its_square() {
+        let colours: Vec<PaletteColour> = (0..100u8)
+            .map(|i| PaletteColour {
+                title: String::new(),
+                colour: Rgba8::rgb(i, 255 - i, 7),
+            })
+            .collect();
+        let (cols, cell, _) = png_layout(colours.len());
+        assert_eq!((cols, cell), (10, 64));
+        let bytes = palette_png(&colours).expect("png");
+        let mut reader = png::Decoder::new(std::io::Cursor::new(bytes.as_slice()))
+            .read_info()
+            .expect("info");
+        let mut buf = vec![0; reader.output_buffer_size().expect("size")];
+        let frame = reader.next_frame(&mut buf).expect("frame");
+        assert_eq!((frame.width as usize, frame.height as usize), (640, 640));
+        for (i, c) in colours.iter().enumerate() {
+            let (x, y) = ((i % cols) * cell + 1, (i / cols) * cell + 1);
+            let at = (y * 640 + x) * 4;
+            assert_eq!(
+                &buf[at..at + 4],
+                &[c.colour.r, c.colour.g, c.colour.b, 255],
+                "{i}"
+            );
+        }
+    }
+
+    #[test]
+    fn file_stems_are_names_windows_accepts() {
+        assert_eq!(file_stem("Brand colours"), "Brand colours");
+        assert_eq!(file_stem("UI/Brand"), "UI-Brand");
+        assert_eq!(file_stem("Q1: blues"), "Q1- blues");
+        assert_eq!(file_stem("a|b?"), "a-b-");
+        assert_eq!(file_stem("Colours. "), "Colours");
+        assert_eq!(file_stem("   "), "palette");
+        assert_eq!(file_stem("///"), "palette");
+        assert_eq!(file_stem(""), "palette");
     }
 }

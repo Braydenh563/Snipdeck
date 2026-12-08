@@ -58,8 +58,8 @@ pub use model::{
 };
 pub use names::{Named, named, nearest_name};
 pub use palette::{
-    PaletteColour, PaletteCopy, PaletteFile, palette_file, palette_gpl, palette_png, palette_text,
-    palette_txt, png_size, swatch_tip, words,
+    PaletteColour, PaletteCopy, PaletteFile, file_stem, palette_file, palette_gpl, palette_png,
+    palette_text, palette_txt, png_size, swatch_tip, words,
 };
 pub use parse::{ParseError, decimal, extract, literal, parse, parse_live};
 pub use picker::{

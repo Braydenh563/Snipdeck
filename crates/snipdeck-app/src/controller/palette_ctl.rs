@@ -50,8 +50,9 @@ where
             .collect()
     }
 
-    /// A click on swatch `index` of the strip: the colour's item is used like a click on its row
-    /// (pasted into the Target), or copied when `copy` (Shift held).
+    /// A click on swatch `index` of the strip: the colour's item is pasted into the Target (as a
+    /// click on a pinned chip does, whatever the Panel's click setting), or copied when `copy`
+    /// (Shift held).
     pub fn use_palette_swatch(&mut self, index: usize, copy: bool) -> Vec<Effect> {
         let Some(item) = self.model.palette_items().into_iter().nth(index) else {
             return Vec::new();
@@ -136,11 +137,7 @@ where
             PaletteFile::Gpl => SaveKind::Gpl,
             PaletteFile::Txt => SaveKind::Txt,
         };
-        let suggested = if name.trim().is_empty() {
-            "palette"
-        } else {
-            name.trim()
-        };
-        Ok(IconSave::for_file(kind, suggested, bytes, picker))
+        let suggested = snipdeck_colour::file_stem(&name);
+        Ok(IconSave::for_file(kind, &suggested, bytes, picker))
     }
 }
