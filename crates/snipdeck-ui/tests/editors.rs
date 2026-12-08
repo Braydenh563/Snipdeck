@@ -454,13 +454,15 @@ fn item_editor_asks_before_discarding_and_scrolls_to_the_focus() {
 /// overlay scrollbar's thumb, and `PgDn` / `PgUp` / `Ctrl+End` / `Ctrl+Home` move the caret and scroll the text with it.
 #[allow(
     clippy::many_single_char_names,
-    reason = "pixel arithmetic: the field's position and size, the frame and a pixel column read best short"
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "pixel arithmetic: the field's position and size, the frame and a pixel column read best short; positions are small and non-negative"
 )]
 #[test]
 fn a_long_item_text_in_the_editor_shows_a_scrollbar_and_scrolls_by_key() {
     use i_slint_backend_testing::{AccessibleRole, ElementHandle};
     use slint::platform::{PointerEventButton, WindowEvent};
-    let lines: String = (1..=200).map(|n| format!("Line number {n}\n")).collect();
+    let lines = "Line number\n".repeat(200);
     let short = item(ITEM, false);
     let short_frame = render(&short);
     let h = item(ITEM, false);
