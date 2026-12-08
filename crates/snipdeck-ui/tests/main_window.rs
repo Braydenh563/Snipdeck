@@ -1130,7 +1130,11 @@ fn show_all_again(h: &Harness<MainWindow>) {
 }
 
 /// Owner report: a long text shown whole ("Show all") in the detail pane had no scrollbar and no keys. The pane now
-/// draws the overlay scrollbar's thumb at its right edge and PgDn / PgUp / End / Home scroll it.
+/// draws the overlay scrollbar's thumb at its right edge and `PgDn` / `PgUp` / `End` / `Home` scroll it.
+#[allow(
+    clippy::many_single_char_names,
+    reason = "pixel arithmetic: pane and title positions, sizes and the frame read best short"
+)]
 #[test]
 fn a_long_detail_text_scrolls_by_key_and_shows_a_scrollbar() {
     use i_slint_backend_testing::ElementHandle;
@@ -1216,7 +1220,11 @@ fn a_long_detail_text_scrolls_by_key_and_shows_a_scrollbar() {
 /// The detail pane's preview card starts 12 px (`Space.s3`) under the title, not after a hole: the spare height of
 /// the scrolled layout used to stretch the title's box by 32 px.
 /// The item viewer ("Open in viewer", and Space on a Panel row) is the other surface that shows an item's whole text: it
-/// draws the overlay scrollbar's thumb when the text overflows, and PgDn / PgUp / End / Home scroll it.
+/// draws the overlay scrollbar's thumb when the text overflows, and `PgDn` / `PgUp` / `End` / `Home` scroll it.
+#[allow(
+    clippy::many_single_char_names,
+    reason = "pixel arithmetic: the card's position and size, the frame and a pixel column read best short"
+)]
 #[test]
 fn a_long_viewer_text_scrolls_by_key_and_shows_a_scrollbar() {
     use i_slint_backend_testing::ElementHandle;

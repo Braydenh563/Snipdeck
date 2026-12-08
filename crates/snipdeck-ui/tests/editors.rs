@@ -451,7 +451,11 @@ fn item_editor_asks_before_discarding_and_scrolls_to_the_focus() {
 }
 
 /// The item editor's text box is the third surface that holds an item's whole text: past its 14 lines it draws the
-/// overlay scrollbar's thumb, and PgDn / PgUp / Ctrl+End / Ctrl+Home move the caret and scroll the text with it.
+/// overlay scrollbar's thumb, and `PgDn` / `PgUp` / `Ctrl+End` / `Ctrl+Home` move the caret and scroll the text with it.
+#[allow(
+    clippy::many_single_char_names,
+    reason = "pixel arithmetic: the field's position and size, the frame and a pixel column read best short"
+)]
 #[test]
 fn a_long_item_text_in_the_editor_shows_a_scrollbar_and_scrolls_by_key() {
     use i_slint_backend_testing::{AccessibleRole, ElementHandle};
