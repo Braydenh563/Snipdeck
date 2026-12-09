@@ -1018,7 +1018,15 @@ where
 }
 
 /// The live state of each global hotkey: set, not set, taken or not working.
-pub(crate) fn shortcut_states(controller: &Controller) -> Vec<(HotkeyAction, ShortcutState)> {
+pub(crate) fn shortcut_states<S, C, K, T>(
+    controller: &Controller<S, C, K, T>,
+) -> Vec<(HotkeyAction, ShortcutState)>
+where
+    S: crate::controller::Library,
+    C: Clipboard + ClipboardText,
+    K: Keyboard,
+    T: Timing,
+{
     HotkeyAction::ALL
         .into_iter()
         .map(|action| (action, controller.shortcut_state(action)))
@@ -1027,10 +1035,17 @@ pub(crate) fn shortcut_states(controller: &Controller) -> Vec<(HotkeyAction, Sho
 
 /// What the Panel's quick sheet lists: the global shortcuts and the Panel's own keys, with the
 /// chords the settings hold now (the Help window lists every scope).
-pub(crate) fn panel_sheet_groups<C>(window: &C, controller: &Controller) -> Vec<shortcuts::Group>
+pub(crate) fn panel_sheet_groups<W, S, C, K, T>(
+    window: &W,
+    controller: &Controller<S, C, K, T>,
+) -> Vec<shortcuts::Group>
 where
-    for<'a> ui::ShortcutTexts<'a>: Global<'a, C>,
-    for<'a> ui::NameTexts<'a>: Global<'a, C>,
+    S: crate::controller::Library,
+    C: Clipboard + ClipboardText,
+    K: Keyboard,
+    T: Timing,
+    for<'a> ui::ShortcutTexts<'a>: Global<'a, W>,
+    for<'a> ui::NameTexts<'a>: Global<'a, W>,
 {
     let states = shortcut_states(controller);
     shortcut_groups(window, &controller.settings().hotkeys, &states, "")
