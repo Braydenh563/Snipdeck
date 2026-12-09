@@ -1382,11 +1382,12 @@ fn click_at(window: &slint::Window, position: slint::LogicalPosition) {
 
 /// The rows that show while both groups are folded (audit item 31: Dock, Keep on top and Reset sit
 /// under "Window"; Shortcuts, Troubleshoot, the guide and About under "Help").
-const MENU_ROWS: [&str; 13] = [
+const MENU_ROWS: [&str; 14] = [
     "Nothing to undo",
     "Nothing to redo",
     "Paste stack (mark items)",
     "Commands\u{2026}",
+    "Keyboard shortcuts",
     "Settings\u{2026}",
     "Open Main window",
     "New item",
