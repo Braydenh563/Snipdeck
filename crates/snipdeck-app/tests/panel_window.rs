@@ -1740,13 +1740,11 @@ fn the_lock_mark_and_lock_now_show_the_lock_state_and_lock() {
                 &r.ui,
                 "Sensitive items are unlocked. Click to lock them now.",
             )
-            .next()
-            .is_some()
+            .any(|e| e.accessible_role() == Some(AccessibleRole::Button))
         };
         let closed = |r: &Rig| {
             ElementHandle::find_by_accessible_label(&r.ui, "Sensitive items are locked.")
-                .next()
-                .is_some()
+                .any(|e| e.accessible_role() == Some(AccessibleRole::Button))
         };
         let lock_row = snipdeck_app::controller::APP_MENU
             .iter()
@@ -1783,7 +1781,8 @@ fn the_lock_mark_and_lock_now_show_the_lock_state_and_lock() {
             &r.button("Sensitive items are unlocked. Click to lock them now."),
         );
         assert!(r.ctl.borrow().library_locked(), "the mark locked them");
-        assert!(closed(&r) && !mark(&r), "locked: the closed lock");
+        assert!(!mark(&r), "locked: no open lock");
+        assert!(closed(&r), "locked: the closed lock");
         open_menu(&r);
         assert!(!offered(&r), "locked: nothing to lock");
         press(r.window(), &key(Key::Escape));

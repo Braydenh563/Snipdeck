@@ -2276,6 +2276,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
             && p.hotkeys_paused == view.hotkeys_paused
             && p.stack == view.stack
             && p.history == view.history
+            && p.library_lock == view.library_lock
     }) || window.get_app_menu_open() != view.app_menu.is_some()
     {
         render_app_menu(window, view);

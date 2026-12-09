@@ -3309,6 +3309,12 @@ export component PanelWindow inherits Window {
                             accessible-role: AccessibleRole.button;
                             accessible-label: self.words;
                             accessible-action-default => { if (self.unlocked) { root.lock-requested(); } }
+                            // A tip shown under the pointer follows the state (a click locks, the words change).
+                            changed words => {
+                                if (lock-touch.has-hover) {
+                                    root.tip-set(self.words, self.absolute-position.x, self.absolute-position.y, self.width, self.height, true);
+                                }
+                            }
                             Icon {
                                 source: lock-mark.unlocked ? Icons.lock-open : Icons.lock;
                                 tint: Theme.text-secondary;
