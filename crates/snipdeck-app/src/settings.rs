@@ -1883,8 +1883,10 @@ mod tests {
         let fresh = Hotkeys::new_install();
         for action in HotkeyAction::ALL {
             let chord = action.default_chord();
+            // Capture is the one default with Alt: the owner chose Ctrl+Alt+C for it (AltGr risk
+            // accepted, see .claude/now.md).
             assert!(
-                !chord.contains("Alt"),
+                action == HotkeyAction::Capture || !chord.contains("Alt"),
                 "{action:?} default {chord} must not use Alt (Ctrl+Alt is AltGr)"
             );
             assert!(

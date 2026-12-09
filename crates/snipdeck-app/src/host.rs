@@ -908,7 +908,8 @@ mod tests {
         assert_eq!(action_of(99), None);
     }
 
-    /// Every action has a chord (Capture is off by default, see `HotkeyAction::default_chord`).
+    /// Every action has a chord (a new install has one for each, see `HotkeyAction::default_chord`;
+    /// Capture gets another here so a test can tell it from the default).
     fn all_on() -> Hotkeys {
         Hotkeys {
             capture: "Ctrl+Shift+2".into(),
@@ -917,10 +918,23 @@ mod tests {
     }
 
     #[test]
-    fn every_default_hotkey_is_registered_and_capture_stays_off_until_set() {
+    fn every_default_hotkey_is_registered_and_a_capture_left_unset_is_not() {
         let mut backend = FakeHotkeys::default();
         let problems = register_all(&mut backend, &Hotkeys::new_install());
         assert_eq!(problems, Vec::new());
+        assert_eq!(backend.registered.len(), 4);
+        assert!(
+            backend
+                .registered
+                .iter()
+                .any(|(id, _)| *id == id_of(HotkeyAction::Capture))
+        );
+        let mut backend = FakeHotkeys::default();
+        let unset = Hotkeys {
+            capture: String::new(),
+            ..Hotkeys::new_install()
+        };
+        assert_eq!(register_all(&mut backend, &unset), Vec::new());
         assert_eq!(backend.registered.len(), 3);
         assert!(
             backend

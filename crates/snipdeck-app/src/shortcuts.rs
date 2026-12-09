@@ -589,9 +589,18 @@ mod tests {
         let line = help_line(&hotkeys, &[], HotkeyAction::Picker);
         assert!(line.keys.is_empty() && line.spoken.is_empty());
         assert_eq!(line.state, Line::NOT_SET);
-        // Capture has no default chord at all: a new install shows it as not set too.
+        // Capture has a default chord now: a new install shows it, and an old file with none says so.
         let capture = help_line(&Hotkeys::new_install(), &[], HotkeyAction::Capture);
-        assert_eq!(capture.state, Line::NOT_SET);
+        assert_eq!(capture.state, Line::OK);
+        assert_eq!(capture.keys, caps(HotkeyAction::Capture.default_chord()));
+        let old = Hotkeys {
+            capture: String::new(),
+            ..Hotkeys::new_install()
+        };
+        assert_eq!(
+            help_line(&old, &[], HotkeyAction::Capture).state,
+            Line::NOT_SET
+        );
     }
 
     #[test]
