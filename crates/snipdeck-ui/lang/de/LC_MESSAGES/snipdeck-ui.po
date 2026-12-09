@@ -1436,6 +1436,9 @@ msgstr "Bibliothek löschen"
 msgid "Erase library…"
 msgstr "Bibliothek löschen…"
 
+msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
+msgstr "Esc im Panel oder Stapel beenden hält ihn an. Auch das Einfügen des letzten Textbausteins beendet ihn."
+
 msgid "Esc or Ctrl+W"
 msgstr "Esc oder Ctrl+W"
 
@@ -2217,6 +2220,12 @@ msgstr "Manuelle Sicherung vom {}, {}"
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "Markiere einen Textbaustein als vertraulich, um ihn bis zum Einblenden zu verbergen."
 
+msgid "Mark items (item menu › Add to paste stack), choose Start stack, switch to your app, then press your Paste next shortcut once per item. Set one in Settings first."
+msgstr "Markiere Textbausteine (Menü des Textbausteins › Zum Einfügestapel hinzufügen), wähle Stapel starten, wechsle zu deiner App und drücke dein Tastenkürzel für Nächsten einfügen einmal pro Textbaustein. Lege es zuerst in den Einstellungen fest."
+
+msgid "Mark items (item menu › Add to paste stack), choose Start stack, switch to your app, then press {} once per item."
+msgstr "Markiere Textbausteine (Menü des Textbausteins › Zum Einfügestapel hinzufügen), wähle Stapel starten, wechsle zu deiner App und drücke {} einmal pro Textbaustein."
+
 msgid "Markdown code block"
 msgstr "Markdown-Codeblock"
 
@@ -2964,6 +2973,9 @@ msgstr "Teil {} von {}"
 msgid "Paste"
 msgstr "Einfügen"
 
+msgid "Paste a stack in order"
+msgstr "Einen Stapel der Reihe nach einfügen"
+
 msgid "Paste all"
 msgstr "Alles einfügen"
 
@@ -3216,6 +3228,9 @@ msgstr "Jederzeit"
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Drücke Ctrl+N im Hauptfenster oder wähle im Panel-Menü „Neuer Textbaustein“, und tippe oder füge deinen Text ein."
 
+msgid "Press Start stack, then {} in any app to paste them in order"
+msgstr "Drücke Stapel starten und dann {} in einer beliebigen App, um sie der Reihe nach einzufügen"
+
 msgid "Press again to delete the backup of {} for good"
 msgstr "Erneut drücken, um die Sicherung vom {} endgültig zu löschen"
 
@@ -3230,6 +3245,15 @@ msgstr "Drücke jetzt das Tastenkürzel"
 
 msgid "Press your Panel shortcut in any app to bring up your items."
 msgstr "Drücke dein Panel-Tastenkürzel in einer beliebigen App, um deine Textbausteine aufzurufen."
+
+msgid "Press {} after Start"
+msgstr "Nach dem Start {} drücken"
+
+msgid "Press {} for the next"
+msgstr "{} drücken für den nächsten"
+
+msgid "Press {} in your app to paste the next item"
+msgstr "Drücke {} in deiner App, um den nächsten Textbaustein einzufügen"
 
 msgid "Presses Enter here"
 msgstr "Drückt hier Enter"
@@ -3779,6 +3803,12 @@ msgstr "Vertraulich: Der Text wird hier nicht angezeigt"
 msgid "Sentence case"
 msgstr "Satzanfang groß"
 
+msgid "Set a Paste next shortcut in Settings"
+msgstr "Lege in den Einstellungen ein Tastenkürzel für Nächsten einfügen fest"
+
+msgid "Set a Paste next shortcut…"
+msgstr "Tastenkürzel für Nächsten einfügen festlegen…"
+
 msgid "Set master password"
 msgstr "Hauptpasswort festlegen"
 
@@ -4051,6 +4081,12 @@ msgstr "Geteilt komplementär"
 
 msgid "Square"
 msgstr "Quadrat"
+
+msgid "Stack started. Press {} in your app to paste the next item."
+msgstr "Stapel gestartet. Drücke {} in deiner App, um den nächsten Textbaustein einzufügen."
+
+msgid "Stack started. Set a Paste next shortcut in Settings to paste the next item."
+msgstr "Stapel gestartet. Lege in den Einstellungen ein Tastenkürzel für Nächsten einfügen fest, um den nächsten Textbaustein einzufügen."
 
 msgid "Star"
 msgstr "Stern"

@@ -569,6 +569,8 @@ struct Session {
     recent_open: bool,
     /// The last settings save failed and the user was told.
     save_failed: bool,
+    /// The first-start paste stack hint was shown: it comes once per session.
+    stack_hint_shown: bool,
     /// The welcome tour's step while it is open.
     tour: Option<crate::tour::TourStep>,
 }

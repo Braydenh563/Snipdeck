@@ -68,7 +68,11 @@ pub struct Tip {
 }
 
 /// The cards, in the order a new user meets the features (the order of `TipTexts`).
-pub const TIPS: [Tip; 12] = [
+/// The index of the paste stack card: its words name the user's Paste next chord, so the Help window
+/// words it through `TipTexts::paste_stack_steps`, and it borrows the picture of the Paste next card.
+pub const PASTE_STACK: usize = 12;
+
+pub const TIPS: [Tip; 13] = [
     Tip {
         action: TipAction::ShowPanel,
     },
@@ -104,6 +108,9 @@ pub const TIPS: [Tip; 12] = [
     },
     Tip {
         action: TipAction::Colours,
+    },
+    Tip {
+        action: TipAction::ShowPanel,
     },
 ];
 

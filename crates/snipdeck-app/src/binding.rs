@@ -2124,6 +2124,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
         window.set_stack_count(to_i32(stack.count));
         window.set_stack_position(to_i32(stack.position));
         window.set_stack_next_title(stack.next_title.as_str().into());
+        window.set_stack_chord(stack.chord.as_str().into());
     }
     if differs(&|p| p.board_name == view.board_name) {
         window.set_board_name(view.board_name.as_str().into());

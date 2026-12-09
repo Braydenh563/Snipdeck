@@ -308,11 +308,96 @@ fn marking_while_a_stack_runs_says_why_it_is_ignored() {
     let mut w = world();
     w.ctl.toggle_stack_mark(w.ids[0]);
     w.ctl.start_stack();
-    assert!(w.ctl.view().toast.is_none());
+    assert!(
+        matches!(
+            w.ctl.view().toast.map(|t| t.message),
+            Some(ToastMessage::StackStarted { .. })
+        ),
+        "only the first-start hint is on screen"
+    );
     w.ctl.toggle_stack_mark(w.ids[1]);
     assert_eq!(
         w.ctl.view().toast.map(|t| t.message),
         Some(ToastMessage::StackRunning)
     );
     assert_eq!(w.ctl.view().stack.expect("running").count, 1);
+}
+
+fn stack_world(chord: &str) -> World {
+    let mut settings = Settings {
+        panel_pinned: true,
+        ..Settings::new_install()
+    };
+    settings.hotkeys.paste_next = chord.into();
+    world_with(Some(outlook()), settings)
+}
+
+#[test]
+fn the_stack_bar_carries_the_paste_next_chord_the_user_set() {
+    let mut w = stack_world("Ctrl+Shift+U");
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    assert_eq!(w.ctl.view().stack.expect("marked").chord, "Ctrl+Shift+U");
+    let mut w = stack_world("  Ctrl+Alt+J ");
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.start_stack();
+    assert_eq!(
+        w.ctl.view().stack.expect("running").chord,
+        "Ctrl+Alt+J",
+        "the configured chord, trimmed, before and while the stack runs"
+    );
+}
+
+#[test]
+fn a_switched_off_paste_next_leaves_the_bar_chord_empty() {
+    let mut w = stack_world("");
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    assert_eq!(w.ctl.view().stack.expect("marked").chord, "");
+}
+
+#[test]
+fn the_first_stack_of_a_session_says_which_key_pastes_the_next_item() {
+    let mut w = stack_world("Ctrl+Alt+J");
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    assert!(w.ctl.view().toast.is_none(), "marking says nothing");
+    w.ctl.start_stack();
+    let toast = w.ctl.view().toast.expect("the hint");
+    assert_eq!(
+        (toast.kind, toast.message),
+        (
+            ToastKind::Neutral,
+            ToastMessage::StackStarted {
+                chord: Some("Ctrl+Alt+J".into())
+            }
+        )
+    );
+    let seq = toast.seq;
+    w.ctl.end_stack();
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.start_stack();
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.seq),
+        Some(seq),
+        "the second stack of the session starts quietly"
+    );
+}
+
+#[test]
+fn the_first_stack_toast_without_a_chord_points_at_settings() {
+    let mut w = stack_world("");
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.start_stack();
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::StackStarted { chord: None })
+    );
+}
+
+#[test]
+fn starting_with_nothing_marked_shows_no_hint_and_keeps_it_for_the_real_start() {
+    let mut w = stack_world("Ctrl+Shift+U");
+    w.ctl.start_stack();
+    assert!(w.ctl.view().toast.is_none());
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.start_stack();
+    assert!(w.ctl.view().toast.is_some());
 }

@@ -177,10 +177,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::BoardCleared { .. } => 146,
         ToastMessage::DataFolderAtRisk { .. } => 147,
         ToastMessage::SettingsReset => 148,
+        ToastMessage::StackStarted { .. } => 149,
     }
 }
 
-const VARIANTS: usize = 149;
+const VARIANTS: usize = 150;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -227,6 +228,10 @@ fn samples() -> Vec<ToastMessage> {
         M::SavedFromClipboard { list: s("Notes") },
         M::NothingToPasteNext,
         M::StackRunning,
+        M::StackStarted {
+            chord: Some(s("Ctrl+Shift+U")),
+        },
+        M::StackStarted { chord: None },
         M::FormClosed,
         M::PasteNextFinished,
         M::HotkeyInUse {
@@ -860,6 +865,16 @@ fn what_a_toast_carries_reaches_its_sentence() {
             "{panel}"
         );
         assert!(!said(ToastMessage::PanelHidden { chord: None }).contains("Press"));
+        assert_eq!(
+            said(ToastMessage::StackStarted {
+                chord: Some(s("Ctrl+Shift+U"))
+            }),
+            "Stack started. Press Ctrl+Shift+U in your app to paste the next item."
+        );
+        assert_eq!(
+            said(ToastMessage::StackStarted { chord: None }),
+            "Stack started. Set a Paste next shortcut in Settings to paste the next item."
+        );
         assert!(
             said(ToastMessage::HotkeyInUse {
                 chord: s("Ctrl+Alt+Space")

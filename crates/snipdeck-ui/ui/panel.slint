@@ -584,6 +584,8 @@ export component PanelWindow inherits Window {
     in property <int> stack-count: 0;
     in property <int> stack-position: 0;
     in property <string> stack-next-title: "";
+    // The Paste next chord as the user set it: what pastes the next item into the app in use. Empty when it is off.
+    in property <string> stack-chord: "";
     callback stack-started();
     callback stack-ended();
     // Shift was held when the item menu's row was chosen (a colour's Paste as then copies).
@@ -3139,29 +3141,63 @@ export component PanelWindow inherits Window {
 
                 // ---- Paste stack: the marked items, and Start / End ---------------------------------------
                 if root.stack-visible: Rectangle {
-                    height: max(Space.s8 + Space.s2, Type.line-sm + Space.s3);
+                    // Two lines (where the bar stands, then what the Paste next chord does): the same 40 px as the one
+                    // line it was, taller only with the text size.
+                    height: max(Space.s8 + Space.s2, Type.line-sm * 2 + Space.s2);
                     background: Theme.accent-subtle;
                     // A group of controls (Start, End, Clear), not one text: a screen reader must reach the buttons.
                     accessible-role: AccessibleRole.groupbox;
-                    accessible-label: root.stack-running
+                    accessible-label: (root.stack-running
                         ? (root.pastes ? @tr("Paste stack, item {} of {}, next: {}, into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("Paste stack, item {} of {}, next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title))
-                        : (root.pastes ? @tr("Paste stack, {} marked, into {}", root.stack-count, root.target-name) : @tr("Paste stack, {} marked", root.stack-count));
+                        : (root.pastes ? @tr("Paste stack, {} marked, into {}", root.stack-count, root.target-name) : @tr("Paste stack, {} marked", root.stack-count)))
+                        + ". "
+                        + (root.stack-chord == ""
+                            ? @tr("Set a Paste next shortcut in Settings")
+                            : (root.stack-running ? @tr("Press {} in your app to paste the next item", root.stack-chord) : @tr("Press Start stack, then {} in any app to paste them in order", root.stack-chord)));
                     HorizontalLayout {
                         padding-left: Space.s3;
                         padding-right: Space.s2;
                         spacing: Space.s2;
-                        Text {
+                        VerticalLayout {
                             horizontal-stretch: 1;
-                            // The Target stays on the bar: during a stack it matters most where the next paste goes.
-                            text: root.stack-running
-                                ? (root.pastes ? @tr("{} of {} · next: {} · into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("{} of {} · next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title))
-                                : (root.pastes ? @tr("Paste stack: {} marked · into {}", root.stack-count, root.target-name) : @tr("Paste stack: {} marked", root.stack-count));
-                            font-family: Fonts.sans;
-                            font-size: Type.sm;
-                            color: Theme.accent-text;
-                            vertical-alignment: center;
-                            overflow: elide;
-                            accessible-role: AccessibleRole.none;
+                            alignment: center;
+                            Text {
+                                // The Target stays on the bar: during a stack it matters most where the next paste goes.
+                                text: root.stack-running
+                                    ? (root.pastes ? @tr("{} of {} · next: {} · into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("{} of {} · next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title))
+                                    : (root.pastes ? @tr("Paste stack: {} marked · into {}", root.stack-count, root.target-name) : @tr("Paste stack: {} marked", root.stack-count));
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                color: Theme.accent-text;
+                                overflow: elide;
+                                accessible-role: AccessibleRole.none;
+                            }
+                            // What makes the stack paste: the global Paste next chord, in the user's own words (SPEC 5.1).
+                            // With no chord the line is the way to set one: it opens Settings.
+                            Rectangle {
+                                height: Type.line-sm;
+                                Text {
+                                    width: 100%;
+                                    height: 100%;
+                                    text: root.stack-chord == ""
+                                        ? @tr("Set a Paste next shortcut…")
+                                        : (root.stack-running ? @tr("Press {} for the next", root.stack-chord) : @tr("Press {} after Start", root.stack-chord));
+                                    font-family: Fonts.sans;
+                                    font-size: Type.sm;
+                                    font-weight: root.stack-chord == "" ? Type.medium : Type.regular;
+                                    color: Theme.accent-text;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    accessible-role: AccessibleRole.none;
+                                }
+                                if root.stack-chord == "": TouchArea {
+                                    mouse-cursor: MouseCursor.pointer;
+                                    accessible-role: AccessibleRole.button;
+                                    accessible-label: @tr("Set a Paste next shortcut in Settings");
+                                    accessible-action-default => { root.settings-requested(); }
+                                    clicked => { root.settings-requested(); }
+                                }
+                            }
                         }
                         if !root.stack-running: Button {
                             text: @tr("Start stack");

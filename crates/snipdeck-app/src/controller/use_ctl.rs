@@ -738,6 +738,7 @@ where
             position,
             next_title,
             items: self.stack.clone(),
+            chord: self.settings.hotkeys.paste_next.trim().to_owned(),
         })
     }
 
@@ -761,6 +762,12 @@ where
         }
         self.queue.reset();
         self.stack_running = true;
+        // Once a session: the bar says it too, but a first-time user is looking at the Panel, not the bar.
+        if !std::mem::replace(&mut self.session.stack_hint_shown, true) {
+            let chord = self.settings.hotkeys.paste_next.trim();
+            let chord = (!chord.is_empty()).then(|| chord.to_owned());
+            self.show_toast(neutral(ToastMessage::StackStarted { chord }));
+        }
     }
 
     /// Drops the marks and ends a running stack (Esc in the Panel, "End stack", or the last paste).

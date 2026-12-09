@@ -1436,6 +1436,9 @@ msgstr "Apagar a biblioteca"
 msgid "Erase library…"
 msgstr "Apagar a biblioteca…"
 
+msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
+msgstr "Esc no painel, ou Encerrar pilha, a interrompe. Colar o último trecho também a encerra."
+
 msgid "Esc or Ctrl+W"
 msgstr "Esc ou Ctrl+W"
 
@@ -2217,6 +2220,12 @@ msgstr "Backup manual de {}, {}"
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "Marque um trecho como sensível para ocultá-lo até você revelá-lo."
 
+msgid "Mark items (item menu › Add to paste stack), choose Start stack, switch to your app, then press your Paste next shortcut once per item. Set one in Settings first."
+msgstr "Marque trechos (menu do trecho › Adicionar à pilha de colagem), escolha Iniciar pilha, mude para o seu aplicativo e pressione seu atalho de Colar o próximo uma vez por trecho. Defina um antes em Configurações."
+
+msgid "Mark items (item menu › Add to paste stack), choose Start stack, switch to your app, then press {} once per item."
+msgstr "Marque trechos (menu do trecho › Adicionar à pilha de colagem), escolha Iniciar pilha, mude para o seu aplicativo e pressione {} uma vez por trecho."
+
 msgid "Markdown code block"
 msgstr "Bloco de código Markdown"
 
@@ -2964,6 +2973,9 @@ msgstr "Parte {} de {}"
 msgid "Paste"
 msgstr "Colar"
 
+msgid "Paste a stack in order"
+msgstr "Cole uma pilha em ordem"
+
 msgid "Paste all"
 msgstr "Colar tudo"
 
@@ -3216,6 +3228,9 @@ msgstr "Pressione"
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "Pressione Ctrl+N na janela principal, ou escolha Novo trecho no menu do painel, e digite ou cole seu texto."
 
+msgid "Press Start stack, then {} in any app to paste them in order"
+msgstr "Pressione Iniciar pilha e depois {} em qualquer aplicativo para colá-los em ordem"
+
 msgid "Press again to delete the backup of {} for good"
 msgstr "Pressione novamente para excluir o backup de {} para sempre"
 
@@ -3230,6 +3245,15 @@ msgstr "Pressione o atalho agora"
 
 msgid "Press your Panel shortcut in any app to bring up your items."
 msgstr "Pressione o atalho do painel em qualquer app para exibir seus trechos."
+
+msgid "Press {} after Start"
+msgstr "Pressione {} após Iniciar"
+
+msgid "Press {} for the next"
+msgstr "Pressione {} para o próximo"
+
+msgid "Press {} in your app to paste the next item"
+msgstr "Pressione {} no seu aplicativo para colar o próximo trecho"
 
 msgid "Presses Enter here"
 msgstr "Pressiona Enter aqui"
@@ -3779,6 +3803,12 @@ msgstr "Sensível: o texto não é exibido aqui"
 msgid "Sentence case"
 msgstr "Maiúscula de frase"
 
+msgid "Set a Paste next shortcut in Settings"
+msgstr "Defina um atalho de Colar o próximo em Configurações"
+
+msgid "Set a Paste next shortcut…"
+msgstr "Definir um atalho de Colar o próximo…"
+
 msgid "Set master password"
 msgstr "Definir senha mestra"
 
@@ -4051,6 +4081,12 @@ msgstr "Complementar dividida"
 
 msgid "Square"
 msgstr "Quadrado"
+
+msgid "Stack started. Press {} in your app to paste the next item."
+msgstr "Pilha iniciada. Pressione {} no seu aplicativo para colar o próximo trecho."
+
+msgid "Stack started. Set a Paste next shortcut in Settings to paste the next item."
+msgstr "Pilha iniciada. Defina um atalho de Colar o próximo em Configurações para colar o próximo trecho."
 
 msgid "Star"
 msgstr "Estrela"

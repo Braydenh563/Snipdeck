@@ -15,6 +15,7 @@ export global TipTexts {
         @tr("Keep secrets secret"),
         @tr("Type a trigger, get an item"),
         @tr("Palettes keep your colours"),
+        @tr("Paste a stack in order"),
     ];
     out property <[string]> first-lines: [
         @tr("Press your Panel shortcut in any app to bring up your items."),
@@ -29,6 +30,7 @@ export global TipTexts {
         @tr("Mark an item Sensitive to hide it until you reveal it."),
         @tr("Give an item a trigger, such as ;sig, under More options in its editor."),
         @tr("A palette is a list of colours: its row shows a strip of swatches instead of a plain list icon."),
+        paste-stack-steps(""),
     ];
     out property <[string]> second-lines: [
         @tr("Pick one and it pastes where you were typing."),
@@ -43,5 +45,12 @@ export global TipTexts {
         @tr("A master password locks your sensitive items."),
         @tr("Then type it in any app. Turn this on in Settings, under Typing."),
         @tr("Click a swatch to use it, Shift+click to copy it. The … button, or Palette actions in the list's menu, copies, exports, shades and checks contrast."),
+        @tr("Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."),
     ];
+    // The paste stack card (SPEC 5.1). The host passes the user's Paste next chord (empty when it is off).
+    pure public function paste-stack-steps(chord: string) -> string {
+        return chord == ""
+            ? @tr("Mark items (item menu › Add to paste stack), choose Start stack, switch to your app, then press your Paste next shortcut once per item. Set one in Settings first.")
+            : @tr("Mark items (item menu › Add to paste stack), choose Start stack, switch to your app, then press {} once per item.", chord);
+    }
 }

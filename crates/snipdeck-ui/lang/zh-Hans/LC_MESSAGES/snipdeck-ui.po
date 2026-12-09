@@ -1431,6 +1431,9 @@ msgstr "删除资料库"
 msgid "Erase library…"
 msgstr "删除资料库…"
 
+msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
+msgstr "在面板中按 Esc 或单击结束堆栈即可停止。粘贴完最后一个片段也会结束。"
+
 msgid "Esc or Ctrl+W"
 msgstr "Esc 或 Ctrl+W"
 
@@ -2204,6 +2207,12 @@ msgstr "手动备份：{}，{}"
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "将片段标记为敏感，在你显示之前它会保持隐藏。"
 
+msgid "Mark items (item menu › Add to paste stack), choose Start stack, switch to your app, then press your Paste next shortcut once per item. Set one in Settings first."
+msgstr "标记片段（片段菜单 › 添加到粘贴堆栈），选择开始堆栈，切换到你的应用，然后每个片段按一次“粘贴下一个”快捷键。请先在设置中指定快捷键。"
+
+msgid "Mark items (item menu › Add to paste stack), choose Start stack, switch to your app, then press {} once per item."
+msgstr "标记片段（片段菜单 › 添加到粘贴堆栈），选择开始堆栈，切换到你的应用，然后每个片段按一次 {}。"
+
 msgid "Markdown code block"
 msgstr "Markdown 代码块"
 
@@ -2948,6 +2957,9 @@ msgstr "第 {} 部分，共 {} 部分"
 msgid "Paste"
 msgstr "粘贴"
 
+msgid "Paste a stack in order"
+msgstr "按顺序粘贴一个堆栈"
+
 msgid "Paste all"
 msgstr "全部粘贴"
 
@@ -3200,6 +3212,9 @@ msgstr "随时按"
 msgid "Press Ctrl+N in the Main window, or choose New item in the Panel menu, then type or paste your text."
 msgstr "在主窗口中按 Ctrl+N，或在面板菜单中选择“新建片段”，然后输入或粘贴文本。"
 
+msgid "Press Start stack, then {} in any app to paste them in order"
+msgstr "点击开始堆栈，然后在任意应用中按 {}，即可按顺序粘贴"
+
 msgid "Press again to delete the backup of {} for good"
 msgstr "再按一次，永久删除{}的备份"
 
@@ -3214,6 +3229,15 @@ msgstr "现在按下快捷键"
 
 msgid "Press your Panel shortcut in any app to bring up your items."
 msgstr "在任何应用中按面板快捷键，即可调出你的片段。"
+
+msgid "Press {} after Start"
+msgstr "开始后按 {}"
+
+msgid "Press {} for the next"
+msgstr "按 {} 粘贴下一个"
+
+msgid "Press {} in your app to paste the next item"
+msgstr "在你的应用中按 {} 粘贴下一个片段"
 
 msgid "Presses Enter here"
 msgstr "在此按 Enter"
@@ -3756,6 +3780,12 @@ msgstr "敏感：此处不显示文本"
 msgid "Sentence case"
 msgstr "句首大写"
 
+msgid "Set a Paste next shortcut in Settings"
+msgstr "在设置中指定“粘贴下一个”快捷键"
+
+msgid "Set a Paste next shortcut…"
+msgstr "指定“粘贴下一个”快捷键…"
+
 msgid "Set master password"
 msgstr "设置主密码"
 
@@ -4028,6 +4058,12 @@ msgstr "分裂互补色"
 
 msgid "Square"
 msgstr "方形"
+
+msgid "Stack started. Press {} in your app to paste the next item."
+msgstr "堆栈已开始。在你的应用中按 {} 粘贴下一个片段。"
+
+msgid "Stack started. Set a Paste next shortcut in Settings to paste the next item."
+msgstr "堆栈已开始。在设置中指定“粘贴下一个”快捷键，即可粘贴下一个片段。"
 
 msgid "Star"
 msgstr "星形"

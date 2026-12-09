@@ -134,6 +134,9 @@ pub struct StackView {
     pub next_title: String,
     /// The marked items, in the order they will be pasted.
     pub items: Vec<ItemId>,
+    /// The Paste next chord as the user set it (trimmed), which pastes the next item into the app
+    /// in use; empty when that shortcut is switched off.
+    pub chord: String,
 }
 
 /// The toast on screen.
