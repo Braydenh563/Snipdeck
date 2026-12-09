@@ -684,6 +684,10 @@ where
                 }
                 // Main took the focus and came in front of an unpinned Panel: back over it.
                 Effect::RaisePanel => crate::native_window::raise(&window),
+                Effect::ShowShortcutSheet => {
+                    window.set_shortcuts_open(true);
+                    self.sync_shortcut_sheet(&window);
+                }
                 Effect::ShowSymbols => window.invoke_open_symbols(),
                 Effect::ShowColours => {
                     window.invoke_open_colours();
@@ -1566,8 +1570,7 @@ where
         wire_effects!(on_app_menu_activated, |ctl, i| ctl
             .choose_app_menu(index(i)));
         wire_effects!(on_help_requested, |ctl| ctl.open_help(HelpTopic::Guide));
-        wire_effects!(on_shortcuts_requested, |ctl| ctl
-            .open_help(HelpTopic::Shortcuts));
+        wire_effects!(on_shortcuts_requested, |_ctl| vec![Effect::ShowShortcutSheet]);
         wire_effects!(on_commands_requested, |ctl| ctl.ask_commands());
         wire!(on_app_menu_dismissed, |ctl| ctl.close_app_menu());
         wire_effects!(on_edit_requested, |ctl, i| ctl.edit_row(index(i)));

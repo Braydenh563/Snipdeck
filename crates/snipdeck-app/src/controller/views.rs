@@ -38,6 +38,8 @@ pub enum OwnFocus {
 pub enum Effect {
     /// Show the Panel without taking focus.
     ShowPanel,
+    /// Open the Panel's quick shortcut sheet (the Panel menu's Keyboard shortcuts, Ctrl+/).
+    ShowShortcutSheet,
     /// Put the shown Panel in front of the Main window, which just took the focus, without
     /// activating it (an unpinned Panel; a pinned one is topmost already).
     RaisePanel,

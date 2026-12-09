@@ -84,7 +84,7 @@ pub enum AppMenuEntry {
     Troubleshoot,
     /// Help: the user guide.
     UserGuide,
-    /// Help: the keyboard shortcuts (Ctrl+/).
+    /// The quick shortcut sheet over the Panel (Ctrl+/), just after Commands.
     Shortcuts,
     /// Help: the Tips tab.
     Tips,
@@ -229,6 +229,7 @@ pub const APP_MENU: [AppMenuEntry; 27] = [
     AppMenuEntry::Separator,
     AppMenuEntry::PasteStack,
     AppMenuEntry::Commands,
+    AppMenuEntry::Shortcuts,
     AppMenuEntry::Settings,
     AppMenuEntry::Separator,
     AppMenuEntry::Open,
@@ -244,7 +245,6 @@ pub const APP_MENU: [AppMenuEntry; 27] = [
     AppMenuEntry::SizeFrame,
     AppMenuEntry::ResetGeometry,
     AppMenuEntry::Group(AppGroup::Help),
-    AppMenuEntry::Shortcuts,
     AppMenuEntry::Tips,
     AppMenuEntry::Troubleshoot,
     AppMenuEntry::UserGuide,
@@ -266,7 +266,7 @@ impl AppMenuEntry {
             | Self::MoveFrame
             | Self::SizeFrame
             | Self::ResetGeometry => Some(AppGroup::Window),
-            Self::Shortcuts | Self::Tips | Self::Troubleshoot | Self::UserGuide | Self::About => {
+            Self::Tips | Self::Troubleshoot | Self::UserGuide | Self::About => {
                 Some(AppGroup::Help)
             }
             _ => None,
@@ -360,7 +360,7 @@ where
             AppMenuEntry::ResetGeometry => self.reset_panel_geometry(),
             AppMenuEntry::Troubleshoot => vec![Effect::OpenHelp(HelpTopic::Troubleshoot)],
             AppMenuEntry::UserGuide => vec![Effect::OpenHelp(HelpTopic::Guide)],
-            AppMenuEntry::Shortcuts => vec![Effect::OpenHelp(HelpTopic::Shortcuts)],
+            AppMenuEntry::Shortcuts => vec![Effect::ShowShortcutSheet],
             AppMenuEntry::Tips => vec![Effect::OpenHelp(HelpTopic::Tips)],
             AppMenuEntry::About => vec![Effect::OpenHelp(HelpTopic::About)],
             AppMenuEntry::Quit => vec![Effect::Quit],

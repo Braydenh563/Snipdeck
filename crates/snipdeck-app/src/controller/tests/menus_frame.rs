@@ -61,7 +61,7 @@ fn each_app_menu_entry_asks_the_host_for_its_thing_and_closes_the_menu() {
         (AppMenuEntry::UserGuide, Effect::OpenHelp(HelpTopic::Guide)),
         (
             AppMenuEntry::Shortcuts,
-            Effect::OpenHelp(HelpTopic::Shortcuts),
+            Effect::ShowShortcutSheet,
         ),
         (AppMenuEntry::Tips, Effect::OpenHelp(HelpTopic::Tips)),
         (AppMenuEntry::About, Effect::OpenHelp(HelpTopic::About)),
@@ -428,19 +428,20 @@ fn the_panel_menu_opens_with_the_spec_group_in_the_spec_order() {
     // Panel v2 spec 2.1: Undo, Redo, Paste stack, All commands, Settings; Dock to edge and Keyboard
     // shortcuts moved into the Window group (audit item 31). The other rows follow under their own lines.
     assert_eq!(
-        APP_MENU[..8],
+        APP_MENU[..9],
         [
             AppMenuEntry::Undo,
             AppMenuEntry::Redo,
             AppMenuEntry::Separator,
             AppMenuEntry::PasteStack,
             AppMenuEntry::Commands,
+            AppMenuEntry::Shortcuts,
             AppMenuEntry::Settings,
             AppMenuEntry::Separator,
             AppMenuEntry::Open,
         ]
     );
-    assert_eq!(APP_MENU[8], AppMenuEntry::NewSnippet);
+    assert_eq!(APP_MENU[9], AppMenuEntry::NewSnippet);
 }
 
 #[test]
@@ -477,8 +478,8 @@ fn the_rows_of_a_group_know_their_group_and_the_rest_have_none() {
     let grouped: Vec<_> = APP_MENU.iter().filter_map(|e| e.group()).collect();
     assert_eq!(
         grouped.len(),
-        10,
-        "Dock, Keep on top, Reset, Move, Resize; five Help rows (Tips joined them, blind test 2 M5)"
+        9,
+        "Dock, Keep on top, Reset, Move, Resize; four Help rows (Keyboard shortcuts left them for the top group)"
     );
     assert!(
         APP_MENU

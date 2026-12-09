@@ -1140,9 +1140,10 @@ mod tests {
     #[test]
     fn global_hotkeys_show_the_configured_chords() {
         let hotkeys = Hotkeys {
+            toggle_panel: "Ctrl+Alt+J".into(),
             picker: "Ctrl+Alt+K".into(),
             capture: String::new(),
-            ..Hotkeys::new_install()
+            paste_next: "Ctrl+Alt+L".into(),
         };
         let found = entries(&texts(), &KeyWords::english(), &ctx(&hotkeys), "");
         let find = |label: &str| found.iter().find(|e| e.label == label).cloned();
@@ -1153,7 +1154,12 @@ mod tests {
         assert_eq!(find("Quick capture").map(|e| e.keys), Some(Vec::new()));
         assert_eq!(
             find("Show Panel").map(|e| e.keys.join("+")),
-            Some(HotkeyAction::TogglePanel.default_chord().to_owned())
+            Some("Ctrl+Alt+J".to_owned()),
+            "the chord set in Settings, not the default"
+        );
+        assert_eq!(
+            find("Paste next item").map(|e| e.keys.join("+")),
+            Some("Ctrl+Alt+L".to_owned())
         );
     }
 
