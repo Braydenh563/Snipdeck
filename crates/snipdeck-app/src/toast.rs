@@ -165,6 +165,9 @@ pub enum ToastMessage {
     PasteNotAddedEditorOpen,
     /// "Nothing to save. Copy some text first." (quick capture with no text on the clipboard)
     NothingToSave,
+    /// "Nothing to capture: select or copy text first" (the capture hotkey with no selection and
+    /// no text on the clipboard)
+    NothingToCapture,
     /// "That text is too large to save" (quick capture over 5 MB)
     TooLargeToSave,
     /// "There is no list to save into. Add a list first."

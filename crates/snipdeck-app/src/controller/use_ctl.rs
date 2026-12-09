@@ -463,13 +463,31 @@ where
 
     // ---- Quick capture and paste next --------------------------------------------------------
 
-    /// The capture hotkey: saves the text on the clipboard as a new item at the top of the
-    /// default list (the list the Panel shows), and says so in a toast.
+    /// The capture hotkey: saves the text selected in the app the user is in, or else the text on
+    /// the clipboard, as a new item at the top of the default list (the list the Panel shows), and
+    /// says so in a toast with Undo. With neither, the toast says what to do.
     pub fn quick_capture(&mut self) {
+        // Read before the selection copy borrows the clipboard, so the fallback is what the user
+        // had copied, never the copy of the selection.
         let clip = self.services.clipboard.read_rich();
-        if clip.excluded {
-            // The source asked to be left out (a password manager): nothing is saved.
-            self.show_toast(neutral(ToastMessage::NothingToSave));
+        if let Some(text) = self.grab_selection() {
+            self.save_rich(Some(&text), None, None);
+            return;
+        }
+        self.save_clip(&clip);
+    }
+
+    /// The Panel's add-from-clipboard button and the Quick capture command: the clipboard text
+    /// only. The Panel has the focus then, so a copy would not reach the app the selection is in.
+    pub fn capture_clipboard(&mut self) {
+        let clip = self.services.clipboard.read_rich();
+        self.save_clip(&clip);
+    }
+
+    fn save_clip(&mut self, clip: &snipdeck_platform::clipboard_watch::RichClip) {
+        // A source that asked to be left out (a password manager) is not saved.
+        if clip.excluded || clip.text.as_deref().is_none_or(|t| t.trim().is_empty()) {
+            self.show_toast(neutral(ToastMessage::NothingToCapture));
             return;
         }
         self.save_rich(
@@ -477,6 +495,30 @@ where
             clip.html.as_deref(),
             clip.rtf.as_deref(),
         );
+    }
+
+    /// The text selected in the Target, copied with Ctrl+C and read back, with the clipboard put
+    /// back as it was (as `{selection}` does). `None` when nothing is selected, the Target does
+    /// not answer, or a copy would be unsafe there (a console, or a Target that is not pasted
+    /// into with Ctrl+V).
+    fn grab_selection(&mut self) -> Option<String> {
+        let route = self.model.route();
+        let app = self.model.target().map(|t| t.app.clone());
+        if !crate::selection::copy_is_safe(&route, app.as_deref()) {
+            return None;
+        }
+        let mut env = Env {
+            clipboard: &mut self.services.clipboard,
+            keyboard: &mut self.services.keyboard,
+            timing: &mut self.services.timing,
+        };
+        // The copy of the selection is the app's own: the Recent listener must not store it.
+        if let Some(gate) = &self.recent_gate {
+            gate.set(false);
+        }
+        let text = crate::selection::capture(&mut env).filter(|t| !t.trim().is_empty());
+        self.sync_recent_gate();
+        text
     }
 
     /// The Main window's Save from clipboard: saves the clipboard text at the top of the list the
@@ -692,10 +734,10 @@ where
                     self.clock.now(),
                 );
                 match saved {
-                    Ok(Captured::Saved { list, .. }) => {
+                    Ok(Captured::Saved { item, list }) => {
                         // Saved is saved: a refresh that fails is only logged.
                         self.refresh_logged("a quick save");
-                        Toast {
+                        let toast = Toast {
                             kind: ToastKind::Success,
                             message: match twin {
                                 Some(twin) => ToastMessage::SavedAgain {
@@ -704,7 +746,9 @@ where
                                 },
                                 None => ToastMessage::Saved { list },
                             },
-                        }
+                        };
+                        self.show_saved_toast(toast, item);
+                        return;
                     }
                     Ok(Captured::Empty) => neutral(ToastMessage::NothingToSave),
                     Ok(Captured::TooLarge) => neutral(ToastMessage::TooLargeToSave),

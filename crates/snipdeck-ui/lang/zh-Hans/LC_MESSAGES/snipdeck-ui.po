@@ -2678,6 +2678,9 @@ msgstr "没有与“{}”匹配的置顶项目。"
 msgid "Nothing pinned yet"
 msgstr "还没有置顶内容"
 
+msgid "Nothing to capture: select or copy text first"
+msgstr "没有可捕获的内容：请先选中或复制文本"
+
 msgid "Nothing to paste next. Pin an item, or add one to this list."
 msgstr "没有可接着粘贴的内容。请置顶一个片段，或将其添加到此列表。"
 
@@ -3627,11 +3630,11 @@ msgstr "已保存。此触发词与“{}”的触发词重叠，其中一个可�
 msgid "Saves every board, list and item as one .snipdeck file in a folder you choose."
 msgstr "将所有看板、列表和片段保存为一个 .snipdeck 文件，存放在你选择的文件夹中。"
 
-msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
-msgstr "将你按下时剪贴板中的文本，作为新片段保存到面板当前显示的列表中。"
+msgid "Saves the text you have selected, or else the text on the clipboard, as a new item in the list the Panel shows."
+msgstr "将选中的文本（没有则用剪贴板中的文本）保存为面板所显示列表中的新片段。"
 
-msgid "Saves what you copied last as a new item, from any app."
-msgstr "把你最后复制的内容保存为新片段，在任何应用中都可以。"
+msgid "Saves the text you selected, or else what you copied last, as a new item, from any app."
+msgstr "将选中的文本（没有则用最近复制的内容）保存为新片段，可在任何应用中使用。"
 
 msgid "Saving changed text removes the formatting."
 msgstr "保存修改后的文本会清除格式。"

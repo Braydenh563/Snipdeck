@@ -2694,6 +2694,9 @@ msgstr "Kein angehefteter Textbaustein passt zu „{}“."
 msgid "Nothing pinned yet"
 msgstr "Noch nichts angeheftet"
 
+msgid "Nothing to capture: select or copy text first"
+msgstr "Nichts zu speichern: Text markieren oder kopieren"
+
 msgid "Nothing to paste next. Pin an item, or add one to this list."
 msgstr "Nichts zum Einfügen als Nächstes. Heft einen Textbaustein an oder füge ihn dieser Liste hinzu."
 
@@ -3650,11 +3653,11 @@ msgstr "Gespeichert. Dieses Kürzel überschneidet sich mit dem von „{}“; ei
 msgid "Saves every board, list and item as one .snipdeck file in a folder you choose."
 msgstr "Speichert alle Boards, Listen und Textbausteine als eine .snipdeck-Datei in einem Ordner deiner Wahl."
 
-msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
-msgstr "Speichert den Text, der beim Drücken in der Zwischenablage liegt, als neuen Textbaustein in der Liste, die das Panel zeigt."
+msgid "Saves the text you have selected, or else the text on the clipboard, as a new item in the list the Panel shows."
+msgstr "Speichert den markierten Text, sonst den Text in der Zwischenablage, als neuen Textbaustein in der Liste, die das Panel zeigt."
 
-msgid "Saves what you copied last as a new item, from any app."
-msgstr "Speichert das zuletzt Kopierte aus jeder App als neuen Textbaustein."
+msgid "Saves the text you selected, or else what you copied last, as a new item, from any app."
+msgstr "Speichert den markierten Text, sonst das zuletzt Kopierte, als neuen Textbaustein, aus jeder App."
 
 msgid "Saving changed text removes the formatting."
 msgstr "Beim Speichern geänderten Texts wird die Formatierung entfernt."

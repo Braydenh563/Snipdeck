@@ -143,9 +143,9 @@ where
         }
     }
 
-    /// The Panel's "add from clipboard" button: the capture hotkey's job, done with the mouse.
+    /// The Panel's "add from clipboard" button: the capture hotkey's job on the clipboard text, done with the mouse.
     pub fn quick_capture_clicked(&mut self) {
-        self.quick_capture();
+        self.capture_clipboard();
         self.teach_shortcut(crate::settings::HotkeyAction::Capture);
     }
 

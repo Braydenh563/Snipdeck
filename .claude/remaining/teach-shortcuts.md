@@ -1,7 +1,8 @@
 # teach-shortcuts
 ## Done
-- settings.shortcut_tips_shown, ShortcutTip toast, teach_shortcut/shortcut_state, Help states, Main tooltip unset, docs wording, tests written
+- shortcut tips, Help states, Main tooltip, Doctor warn-on-failure only, Capture default Ctrl+Alt+C, Panel quick sheet (?), docs, i18n
+- Quick capture grabs the selection (tests written, code in use_ctl.rs, NothingToCapture toast, i18n, SPEC/user-guide)
 ## Next
-- compile + tests, i18n (scripts/i18n.py), bless goldens, codemap, gate --changed, review agents, PR, message hub
+- compile + run tests (lib, toast_texts, shortcut_defaults, panel_window, help_window, ui), bless goldens, codemap, gate --changed, one Sonnet-low reviewer, PR, message hub once
 ## Blocked
 - none

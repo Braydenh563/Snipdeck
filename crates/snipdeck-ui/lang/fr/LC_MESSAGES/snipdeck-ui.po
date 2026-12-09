@@ -2694,6 +2694,9 @@ msgstr "Aucun extrait épinglé ne correspond à « {} »."
 msgid "Nothing pinned yet"
 msgstr "Rien d'épinglé pour le moment"
 
+msgid "Nothing to capture: select or copy text first"
+msgstr "Rien à capturer : sélectionnez ou copiez du texte d’abord"
+
 msgid "Nothing to paste next. Pin an item, or add one to this list."
 msgstr "Rien à coller ensuite. Épinglez un extrait ou ajoutez-en un à cette liste."
 
@@ -3650,11 +3653,11 @@ msgstr "Enregistré. Ce déclencheur chevauche celui de « {} » : l’un des de
 msgid "Saves every board, list and item as one .snipdeck file in a folder you choose."
 msgstr "Enregistre tous les tableaux, listes et extraits dans un seul fichier .snipdeck, dans le dossier de votre choix."
 
-msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
-msgstr "Enregistre le texte présent dans le presse-papiers au moment où vous appuyez, comme nouvel extrait dans la liste affichée par le panneau."
+msgid "Saves the text you have selected, or else the text on the clipboard, as a new item in the list the Panel shows."
+msgstr "Enregistre le texte sélectionné, sinon celui du presse-papiers, comme nouvel extrait dans la liste affichée par le Panneau."
 
-msgid "Saves what you copied last as a new item, from any app."
-msgstr "Enregistre ce que vous avez copié en dernier comme nouvel extrait, depuis n’importe quelle appli."
+msgid "Saves the text you selected, or else what you copied last, as a new item, from any app."
+msgstr "Enregistre le texte sélectionné, sinon ce que vous avez copié en dernier, comme nouvel extrait, depuis n’importe quelle app."
 
 msgid "Saving changed text removes the formatting."
 msgstr "Enregistrer un texte modifié supprime la mise en forme."

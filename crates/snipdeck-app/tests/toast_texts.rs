@@ -178,10 +178,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::DataFolderAtRisk { .. } => 147,
         ToastMessage::SettingsReset => 148,
         ToastMessage::ShortcutTip { .. } => 149,
+        ToastMessage::NothingToCapture => 150,
     }
 }
 
-const VARIANTS: usize = 150;
+const VARIANTS: usize = 151;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -223,6 +224,7 @@ fn samples() -> Vec<ToastMessage> {
             was_in: s("Snippets"),
         },
         M::NothingToSave,
+        M::NothingToCapture,
         M::TooLargeToSave,
         M::NoListToSave,
         M::SavedFromClipboard { list: s("Notes") },
