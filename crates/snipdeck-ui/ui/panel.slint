@@ -3181,7 +3181,7 @@ export component PanelWindow inherits Window {
                                     height: 100%;
                                     text: root.stack-chord == ""
                                         ? @tr("Set a Paste next shortcut…")
-                                        : (root.stack-chord-failed ? @tr("{} isn't available. Pick another…", root.stack-chord) : @tr("Press {} for the next", root.stack-chord));
+                                        : (root.stack-chord-failed ? @tr("{} isn't available…", root.stack-chord) : @tr("{} pastes next", root.stack-chord));
                                     font-family: Fonts.sans;
                                     font-size: Type.sm;
                                     font-weight: root.stack-chord == "" || root.stack-chord-failed ? Type.medium : Type.regular;

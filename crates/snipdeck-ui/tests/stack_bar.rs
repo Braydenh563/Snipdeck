@@ -38,6 +38,7 @@ fn panel(dark: bool) -> Harness<PanelWindow> {
     h.component.set_target_name("Outlook".into());
     h.component.set_stack_visible(true);
     h.component.set_stack_count(3);
+    h.component.set_stack_next_title("Thanks, received".into());
     h
 }
 
