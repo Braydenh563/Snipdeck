@@ -1626,9 +1626,9 @@ export component PanelWindow inherits Window {
                     root.help-requested();
                     return accept;
                 }
-                // ? lists the user's shortcuts over the Panel, unless a text field would take the character.
+                // ? lists the user's shortcuts over the Panel (Rust fills the sheet and opens it), unless a text field would take the character.
                 if (event.text == "?" && !search.has-focus && !ColourState.text-focused && !root.field-owns-edit-keys) {
-                    root.shortcuts-open = true;
+                    root.shortcuts-requested();
                     return accept;
                 }
                 // F6 and Esc: the toast's actions are reachable from the keyboard, and Esc on one drops the toast.
