@@ -346,8 +346,8 @@ where
         ToastMessage::NoListToSave => t.invoke_no_list_to_save(),
         ToastMessage::NothingToPasteNext => t.invoke_nothing_to_paste_next(),
         ToastMessage::StackRunning => t.invoke_stack_running(),
-        ToastMessage::StackStarted { chord } => {
-            t.invoke_stack_started(chord.as_deref().unwrap_or_default().into())
+        ToastMessage::StackMarked { chord } => {
+            t.invoke_stack_marked(chord.as_deref().unwrap_or_default().into())
         }
         ToastMessage::FormClosed => t.invoke_form_closed(),
         ToastMessage::TaskbarEdge => t.invoke_taskbar_edge(),

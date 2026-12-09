@@ -305,8 +305,6 @@ pub struct Controller<S, C: Clipboard, K, T> {
     queue: PasteQueue,
     /// The items marked for a paste stack, in marking order.
     stack: Vec<ItemId>,
-    /// The marked items are being pasted one by one ("Start stack" was chosen).
-    stack_running: bool,
     /// The arrow keys move or size the floating Panel (the Window menu's Move and Size).
     frame_keys: Option<panel::FrameKeys>,
     /// Which of the Panel's two menus is open (never both).
@@ -569,7 +567,7 @@ struct Session {
     recent_open: bool,
     /// The last settings save failed and the user was told.
     save_failed: bool,
-    /// The first-start paste stack hint was shown: it comes once per session.
+    /// The first-mark paste stack hint was shown: it comes once per session.
     stack_hint_shown: bool,
     /// The welcome tour's step while it is open.
     tour: Option<crate::tour::TourStep>,
@@ -659,7 +657,6 @@ where
             fill_seq: 0,
             queue: PasteQueue::default(),
             stack: Vec::new(),
-            stack_running: false,
             frame_keys: None,
             menu: PanelMenu::None,
             symbol_menu: None,
@@ -1133,6 +1130,14 @@ where
     /// settles the whole run at once, as if each press had flipped the Panel in turn, so a
     /// spammed chord costs one show or hide, not a backlog of them. Any other hotkey acts once.
     pub fn on_hotkey_presses(&mut self, action: HotkeyAction, presses: u32) -> Vec<Effect> {
+        crate::trace!(
+            "hotkey {action:?} x{presses}{}",
+            if self.session.hotkeys_paused {
+                " (paused)"
+            } else {
+                ""
+            }
+        );
         if presses == 0 || self.session.hotkeys_paused {
             // A press that was already queued when the hotkeys were switched off.
             return Vec::new();

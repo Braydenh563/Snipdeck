@@ -162,8 +162,8 @@ export global ToastTexts {
         return @tr("Nothing to paste next. Pin an item, or add one to this list.");
     }
     // `chord` is empty when the Paste next shortcut is switched off.
-    pure public function stack-started(chord: string) -> string {
-        return chord == "" ? @tr("Stack started. Set a Paste next shortcut in Settings to paste the next item.") : @tr("Stack started. Press {} in your app to paste the next item.", chord);
+    pure public function stack-marked(chord: string) -> string {
+        return chord == "" ? @tr("Marked for the paste stack. Set a Paste next shortcut in Settings to paste the next item.") : @tr("Marked for the paste stack. Press {} in your app to paste the next item.", chord);
     }
     pure public function stack-running() -> string {
         return @tr("A stack is running. End it before you mark more items.");

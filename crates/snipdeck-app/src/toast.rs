@@ -164,9 +164,9 @@ pub enum ToastMessage {
     NothingToPasteNext,
     /// "A stack is running. End it before you mark more items."
     StackRunning,
-    /// "Stack started. Press {chord} in your app to paste the next item." (the first start of a
-    /// session; without a chord it points at Settings)
-    StackStarted {
+    /// "Marked for the paste stack. Press {chord} in your app to paste the next item." (the first
+    /// mark of a session; without a chord it points at Settings)
+    StackMarked {
         /// The Paste next chord, or `None` when it is switched off.
         chord: Option<String>,
     },

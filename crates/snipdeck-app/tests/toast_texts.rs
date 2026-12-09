@@ -177,7 +177,7 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::BoardCleared { .. } => 146,
         ToastMessage::DataFolderAtRisk { .. } => 147,
         ToastMessage::SettingsReset => 148,
-        ToastMessage::StackStarted { .. } => 149,
+        ToastMessage::StackMarked { .. } => 149,
     }
 }
 
@@ -228,10 +228,10 @@ fn samples() -> Vec<ToastMessage> {
         M::SavedFromClipboard { list: s("Notes") },
         M::NothingToPasteNext,
         M::StackRunning,
-        M::StackStarted {
+        M::StackMarked {
             chord: Some(s("Ctrl+Shift+U")),
         },
-        M::StackStarted { chord: None },
+        M::StackMarked { chord: None },
         M::FormClosed,
         M::PasteNextFinished,
         M::HotkeyInUse {
@@ -866,14 +866,14 @@ fn what_a_toast_carries_reaches_its_sentence() {
         );
         assert!(!said(ToastMessage::PanelHidden { chord: None }).contains("Press"));
         assert_eq!(
-            said(ToastMessage::StackStarted {
+            said(ToastMessage::StackMarked {
                 chord: Some(s("Ctrl+Shift+U"))
             }),
-            "Stack started. Press Ctrl+Shift+U in your app to paste the next item."
+            "Marked for the paste stack. Press Ctrl+Shift+U in your app to paste the next item."
         );
         assert_eq!(
-            said(ToastMessage::StackStarted { chord: None }),
-            "Stack started. Set a Paste next shortcut in Settings to paste the next item."
+            said(ToastMessage::StackMarked { chord: None }),
+            "Marked for the paste stack. Set a Paste next shortcut in Settings to paste the next item."
         );
         assert!(
             said(ToastMessage::HotkeyInUse {

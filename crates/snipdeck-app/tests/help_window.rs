@@ -349,7 +349,7 @@ fn the_paste_stack_card_names_the_users_paste_next_chord() {
         assert_eq!(card.title.as_str(), "Paste a stack in order");
         assert_eq!(
             card.first_line.as_str(),
-            "Mark items (item menu › Add to paste stack), choose Start stack, switch to your app, \
+            "Mark items (item menu › Add to paste stack), switch to your app, \
              then press Ctrl+Alt+J once per item."
         );
         assert!(card.second_line.contains("Esc") && card.second_line.contains("End stack"));

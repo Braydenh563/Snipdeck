@@ -50,7 +50,7 @@ export global TipTexts {
     // The paste stack card (SPEC 5.1). The host passes the user's Paste next chord (empty when it is off).
     pure public function paste-stack-steps(chord: string) -> string {
         return chord == ""
-            ? @tr("Mark items (item menu › Add to paste stack), choose Start stack, switch to your app, then press your Paste next shortcut once per item. Set one in Settings first.")
-            : @tr("Mark items (item menu › Add to paste stack), choose Start stack, switch to your app, then press {} once per item.", chord);
+            ? @tr("Mark items (item menu › Add to paste stack), switch to your app, then press your Paste next shortcut once per item. Set one in Settings first.")
+            : @tr("Mark items (item menu › Add to paste stack), switch to your app, then press {} once per item.", chord);
     }
 }

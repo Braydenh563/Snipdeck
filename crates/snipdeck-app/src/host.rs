@@ -685,6 +685,8 @@ pub fn register_all(
                 chord: shown,
                 failure,
             });
+        } else {
+            crate::trace!("hotkey {action:?} ({shown}) registered");
         }
     }
     problems
