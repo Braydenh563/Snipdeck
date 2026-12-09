@@ -2141,7 +2141,11 @@ mod hello {
         let hello = fake();
         let mut r = with_password();
         attach(&mut r.ctl, &hello);
-        assert_eq!(hello.os_prompts(), 0, "asking if it is ready is not a prompt");
+        assert_eq!(
+            hello.os_prompts(),
+            0,
+            "asking if it is ready is not a prompt"
+        );
 
         // Enable: one create, one signature.
         let job = r.ctl.set_hello_unlock(true).expect("step");
@@ -2176,7 +2180,7 @@ mod hello {
         let job = r.ctl.set_hello_unlock(true).expect("step");
         r.ctl.finish_hello(job.run()).expect("sealed");
         // Windows dropped the credential behind the app's back (a PIN reset, for example).
-        hello.delete_credential().expect("deleted");
+        snipdeck_platform::hello::HelloAuthenticator::delete_credential(&*hello).expect("deleted");
         r.ctl.lock_now();
         r.ctl.unlock_with_password(password()).expect("password");
         let job = r.ctl.begin_hello_seal().expect("re-seal");

@@ -534,7 +534,6 @@ fn a_trashed_sensitive_item_shows_the_mask_and_never_its_text() {
     });
 }
 
-
 #[test]
 fn delete_trashes_at_once_and_the_toasts_undo_button_brings_the_item_back() {
     on_ui_thread(|| {

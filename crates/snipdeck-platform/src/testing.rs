@@ -788,7 +788,10 @@ mod hello_tests {
         assert!(hello.credential_exists());
         hello.delete_credential().unwrap();
         assert_eq!(hello.sign_challenge(b"c"), Err(HelloError::Removed));
-        assert_eq!((hello.creates(), hello.prompts(), hello.os_prompts()), (1, 0, 1));
+        assert_eq!(
+            (hello.creates(), hello.prompts(), hello.os_prompts()),
+            (1, 0, 1)
+        );
     }
 
     #[test]

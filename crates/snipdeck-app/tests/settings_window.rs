@@ -2621,7 +2621,9 @@ fn the_privacy_row_says_the_items_are_unlocked_and_lock_now_locks_them() {
             1
         );
         assert!(
-            ElementHandle::find_by_accessible_label(&r.ui, "Lock now").next().is_none(),
+            ElementHandle::find_by_accessible_label(&r.ui, "Lock now")
+                .next()
+                .is_none(),
             "nothing to lock"
         );
     });

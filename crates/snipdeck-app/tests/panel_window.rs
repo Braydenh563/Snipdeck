@@ -1736,9 +1736,12 @@ fn the_lock_mark_and_lock_now_show_the_lock_state_and_lock() {
     on_ui_thread(|| {
         let r = rig();
         let mark = |r: &Rig| {
-            ElementHandle::find_by_accessible_label(&r.ui, "Sensitive items are unlocked. Click to lock them now.")
-                .next()
-                .is_some()
+            ElementHandle::find_by_accessible_label(
+                &r.ui,
+                "Sensitive items are unlocked. Click to lock them now.",
+            )
+            .next()
+            .is_some()
         };
         let closed = |r: &Rig| {
             ElementHandle::find_by_accessible_label(&r.ui, "Sensitive items are locked.")
@@ -1775,7 +1778,10 @@ fn the_lock_mark_and_lock_now_show_the_lock_state_and_lock() {
         r.binding.redraw();
         slint::platform::update_timers_and_animations();
         assert!(mark(&r), "unlocked: the open lock");
-        click(r.window(), &r.button("Sensitive items are unlocked. Click to lock them now."));
+        click(
+            r.window(),
+            &r.button("Sensitive items are unlocked. Click to lock them now."),
+        );
         assert!(r.ctl.borrow().library_locked(), "the mark locked them");
         assert!(closed(&r) && !mark(&r), "locked: the closed lock");
         open_menu(&r);

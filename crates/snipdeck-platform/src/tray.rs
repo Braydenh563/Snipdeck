@@ -424,6 +424,10 @@ pub trait Tray {
 
 /// The state behind a tray icon and the decisions about it. Pure; see the module docs.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "independent menu and icon switches, not a state machine"
+)]
 pub struct TrayModel {
     wanted: bool,
     tooltip: String,

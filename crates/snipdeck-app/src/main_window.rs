@@ -61,9 +61,9 @@ fn trash_matches(entry: &TrashEntry, query: &Query) -> bool {
         !snipdeck_core::search::find(&entry.label, term, true).is_empty()
             || !entry.sensitive
                 && entry
-                .preview
-                .lines()
-                .any(|line| !snipdeck_core::search::find(line, term, false).is_empty())
+                    .preview
+                    .lines()
+                    .any(|line| !snipdeck_core::search::find(line, term, false).is_empty())
     };
     query.terms.iter().all(|t| found(t) != t.negated)
 }
