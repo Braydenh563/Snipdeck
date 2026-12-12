@@ -1027,7 +1027,10 @@ mod tests {
             },
             "Shortcuts",
         );
-        assert_eq!((all.status, all.detail), (Status::Ok, Detail::ShortcutsNoneSet));
+        assert_eq!(
+            (all.status, all.detail),
+            (Status::Ok, Detail::ShortcutsNoneSet)
+        );
     }
 
     #[test]

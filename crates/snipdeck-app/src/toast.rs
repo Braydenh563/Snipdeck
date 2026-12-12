@@ -226,7 +226,7 @@ pub enum ToastMessage {
         /// The chords, joined with ", ".
         chords: String,
     },
-    /// "Tip: {action} is {chord}." (the first time a feature with a global shortcut is used with the
+    /// "Tip: {action} is {chord}" (one clause, so no full stop; the first time a feature with a global shortcut is used with the
     /// mouse; once per action). The chord is the one in the settings, never the default.
     ShortcutTip {
         /// The feature.

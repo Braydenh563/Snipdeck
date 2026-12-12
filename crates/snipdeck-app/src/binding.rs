@@ -1573,7 +1573,9 @@ where
         wire_effects!(on_app_menu_activated, |ctl, i| ctl
             .choose_app_menu(index(i)));
         wire_effects!(on_help_requested, |ctl| ctl.open_help(HelpTopic::Guide));
-        wire_effects!(on_shortcuts_requested, |_ctl| vec![Effect::ShowShortcutSheet]);
+        wire_effects!(on_shortcuts_requested, |_ctl| vec![
+            Effect::ShowShortcutSheet
+        ]);
         wire_effects!(on_commands_requested, |ctl| ctl.ask_commands());
         wire!(on_app_menu_dismissed, |ctl| ctl.close_app_menu());
         wire_effects!(on_edit_requested, |ctl, i| ctl.edit_row(index(i)));

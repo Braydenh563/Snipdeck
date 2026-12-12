@@ -478,7 +478,10 @@ fn quick_capture_saves_the_selection_and_puts_the_clipboard_back() {
     w.ctl.services.clipboard.copy_arrives = Some((2, "chosen words".into()));
     w.ctl.on_hotkey(HotkeyAction::Capture);
     let view = w.ctl.view();
-    assert_eq!(view.rows[0].title, "chosen words", "the selection, not the clipboard");
+    assert_eq!(
+        view.rows[0].title, "chosen words",
+        "the selection, not the clipboard"
+    );
     let toast = view.toast.expect("toast");
     assert_eq!(
         (toast.kind, toast.message.clone()),

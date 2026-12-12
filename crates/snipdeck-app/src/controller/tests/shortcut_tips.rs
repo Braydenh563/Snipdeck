@@ -23,6 +23,12 @@ fn tip_of(action: HotkeyAction, state: ShortcutState) -> Option<ToastMessage> {
     Some(ToastMessage::ShortcutTip { action, state })
 }
 
+fn put_on_clipboard(w: &mut World, text: &str) {
+    w.ctl.services.clipboard.written.push(
+        snipdeck_platform::payload::Payload::new(vec![Data::Text(text.into())]).expect("payload"),
+    );
+}
+
 /// Ends the toast on screen, as its timeline would; one that was waiting behind it then shows.
 fn let_toast_end(w: &mut World) {
     let Some(seq) = w.ctl.view().toast.map(|t| t.seq) else {
@@ -80,7 +86,12 @@ fn the_tip_comes_once_per_action_and_then_never_again() {
     let mut w = world();
     let _ = w.ctl.on_tray(TrayEvent::OpenPanel);
     assert!(tip(&w).is_some());
-    assert!(w.ctl.settings().shortcut_tips_shown.contains(&"panel".to_owned()));
+    assert!(
+        w.ctl
+            .settings()
+            .shortcut_tips_shown
+            .contains(&"panel".to_owned())
+    );
     let_toast_end(&mut w);
     let _ = w.ctl.on_tray(TrayEvent::OpenPanel);
     assert_eq!(tip(&w), None, "not a second time");
@@ -121,10 +132,7 @@ fn an_action_with_no_chord_says_so_and_points_to_settings() {
         ..Hotkeys::new_install()
     });
     let _ = w.ctl.on_tray(TrayEvent::OpenPicker);
-    assert_eq!(
-        tip(&w),
-        tip_of(HotkeyAction::Picker, ShortcutState::NotSet)
-    );
+    assert_eq!(tip(&w), tip_of(HotkeyAction::Picker, ShortcutState::NotSet));
 }
 
 #[test]
@@ -161,7 +169,8 @@ fn the_palette_and_the_capture_button_teach_too() {
         )
     );
     let_toast_end(&mut w);
-    // Quick capture has a toast of its own ("Nothing to save" here); the tip waits for it.
+    // Quick capture has a toast of its own ("Saved to ..." here); the tip waits for it.
+    put_on_clipboard(&mut w, "something to keep");
     w.ctl.quick_capture_clicked();
     assert_eq!(tip(&w), None, "the result of the capture comes first");
     let_toast_end(&mut w);
@@ -213,9 +222,36 @@ fn a_chord_that_could_not_be_registered_is_not_working_and_one_the_user_changed_
         ShortcutState::NotWorking("Ctrl+Alt+V".into())
     );
     // The problem was for the chord that was set then; a new chord is not blamed for it.
-    w.ctl.update_settings(|s| s.hotkeys.paste_next = "Ctrl+Shift+U".into());
+    w.ctl
+        .update_settings(|s| s.hotkeys.paste_next = "Ctrl+Shift+U".into());
     assert_eq!(
         w.ctl.shortcut_state(HotkeyAction::PasteNext),
         ShortcutState::Set("Ctrl+Shift+U".into())
+    );
+}
+
+#[test]
+fn a_capture_click_with_nothing_to_capture_keeps_the_tip_for_later() {
+    let mut w = world_with_hotkeys(Hotkeys {
+        capture: "Ctrl+Shift+K".into(),
+        ..Hotkeys::new_install()
+    });
+    w.ctl.quick_capture_clicked();
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::NothingToCapture)
+    );
+    let_toast_end(&mut w);
+    assert_eq!(tip(&w), None, "nothing was captured, so nothing is taught");
+    put_on_clipboard(&mut w, "now there is text");
+    w.ctl.quick_capture_clicked();
+    let_toast_end(&mut w);
+    assert_eq!(
+        tip(&w),
+        tip_of(
+            HotkeyAction::Capture,
+            ShortcutState::Set("Ctrl+Shift+K".into())
+        ),
+        "the tip comes with the first capture that saves"
     );
 }

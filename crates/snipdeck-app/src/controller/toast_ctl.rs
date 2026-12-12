@@ -145,8 +145,10 @@ where
 
     /// The Panel's "add from clipboard" button: the capture hotkey's job on the clipboard text, done with the mouse.
     pub fn quick_capture_clicked(&mut self) {
-        self.capture_clipboard();
-        self.teach_shortcut(crate::settings::HotkeyAction::Capture);
+        // The tip is for someone who just used the feature: an empty clipboard teaches nothing yet.
+        if self.capture_clipboard() {
+            self.teach_shortcut(crate::settings::HotkeyAction::Capture);
+        }
     }
 
     /// The toast on screen has gone (dismissed or timed out): the next waiting one shows.

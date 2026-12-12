@@ -59,10 +59,7 @@ fn each_app_menu_entry_asks_the_host_for_its_thing_and_closes_the_menu() {
             Effect::OpenHelp(HelpTopic::Troubleshoot),
         ),
         (AppMenuEntry::UserGuide, Effect::OpenHelp(HelpTopic::Guide)),
-        (
-            AppMenuEntry::Shortcuts,
-            Effect::ShowShortcutSheet,
-        ),
+        (AppMenuEntry::Shortcuts, Effect::ShowShortcutSheet),
         (AppMenuEntry::Tips, Effect::OpenHelp(HelpTopic::Tips)),
         (AppMenuEntry::About, Effect::OpenHelp(HelpTopic::About)),
         (AppMenuEntry::Quit, Effect::Quit),

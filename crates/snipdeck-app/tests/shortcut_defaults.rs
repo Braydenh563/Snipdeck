@@ -23,11 +23,7 @@ fn defaults_line(source: &str) -> &str {
 fn the_default_text_of_every_shortcut_row_is_the_default_chord() {
     for (name, source) in [("settings", SETTINGS), ("onboarding", ONBOARDING)] {
         let line = defaults_line(source);
-        let listed: Vec<&str> = line
-            .split('"')
-            .skip(1)
-            .step_by(2)
-            .collect();
+        let listed: Vec<&str> = line.split('"').skip(1).step_by(2).collect();
         let expected: Vec<&str> = HotkeyAction::ALL
             .into_iter()
             .map(HotkeyAction::default_chord)

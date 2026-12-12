@@ -3620,11 +3620,20 @@ fn the_quick_sheet_lists_the_chords_the_settings_hold_not_the_defaults() {
         slint::platform::update_timers_and_animations();
         let chords = sheet_chords(&r);
         let has = |want: &[&str]| chords.iter().any(|c| c == want);
-        assert!(has(&["Ctrl", "Shift", "F7"]), "the set Paste next chord shows: {chords:?}");
-        assert!(!has(&["Ctrl", "Shift", "U"]), "the default does not: {chords:?}");
+        assert!(
+            has(&["Ctrl", "Shift", "F7"]),
+            "the set Paste next chord shows: {chords:?}"
+        );
+        assert!(
+            !has(&["Ctrl", "Shift", "U"]),
+            "the default does not: {chords:?}"
+        );
         assert!(has(&["Ctrl", "Shift", "Y"]), "an unchanged chord shows");
         // The unset Quick capture has no keys: the line says "Not set" instead.
-        assert!(chords.iter().any(Vec::is_empty), "an unset chord shows no keys");
+        assert!(
+            chords.iter().any(Vec::is_empty),
+            "an unset chord shows no keys"
+        );
     });
 }
 
@@ -3640,6 +3649,9 @@ fn a_chord_changed_while_the_sheet_is_open_shows_at_once() {
         r.binding.redraw();
         slint::platform::update_timers_and_animations();
         let chords = sheet_chords(&r);
-        assert!(chords.iter().any(|c| c == &["Ctrl", "Shift", "F8"]), "{chords:?}");
+        assert!(
+            chords.iter().any(|c| c == &["Ctrl", "Shift", "F8"]),
+            "{chords:?}"
+        );
     });
 }

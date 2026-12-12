@@ -608,8 +608,14 @@ mod tests {
         let hotkeys = Hotkeys::new_install();
         let chord = hotkeys.toggle_panel.clone();
         let states = [
-            (HotkeyAction::TogglePanel, ShortcutState::Taken(chord.clone())),
-            (HotkeyAction::PasteNext, ShortcutState::NotWorking("x".into())),
+            (
+                HotkeyAction::TogglePanel,
+                ShortcutState::Taken(chord.clone()),
+            ),
+            (
+                HotkeyAction::PasteNext,
+                ShortcutState::NotWorking("x".into()),
+            ),
         ];
         let line = help_line(&hotkeys, &states, HotkeyAction::TogglePanel);
         assert_eq!(line.keys, caps(&chord), "the chord is still shown");

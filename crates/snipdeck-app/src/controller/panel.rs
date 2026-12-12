@@ -266,9 +266,7 @@ impl AppMenuEntry {
             | Self::MoveFrame
             | Self::SizeFrame
             | Self::ResetGeometry => Some(AppGroup::Window),
-            Self::Tips | Self::Troubleshoot | Self::UserGuide | Self::About => {
-                Some(AppGroup::Help)
-            }
+            Self::Tips | Self::Troubleshoot | Self::UserGuide | Self::About => Some(AppGroup::Help),
             _ => None,
         }
     }

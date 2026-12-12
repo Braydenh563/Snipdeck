@@ -481,22 +481,24 @@ where
 
     /// The Panel's add-from-clipboard button and the Quick capture command: the clipboard text
     /// only. The Panel has the focus then, so a copy would not reach the app the selection is in.
-    pub fn capture_clipboard(&mut self) {
+    /// `false` when there was nothing to capture (the toast says so).
+    pub fn capture_clipboard(&mut self) -> bool {
         let clip = self.services.clipboard.read_rich();
-        self.save_clip(&clip);
+        self.save_clip(&clip)
     }
 
-    fn save_clip(&mut self, clip: &snipdeck_platform::clipboard_watch::RichClip) {
+    fn save_clip(&mut self, clip: &snipdeck_platform::clipboard_watch::RichClip) -> bool {
         // A source that asked to be left out (a password manager) is not saved.
         if clip.excluded || clip.text.as_deref().is_none_or(|t| t.trim().is_empty()) {
             self.show_toast(neutral(ToastMessage::NothingToCapture));
-            return;
+            return false;
         }
         self.save_rich(
             clip.text.as_deref(),
             clip.html.as_deref(),
             clip.rtf.as_deref(),
         );
+        true
     }
 
     /// The text selected in the Target, copied with Ctrl+C and read back, with the clipboard put
