@@ -700,6 +700,9 @@ msgstr "クリックで {} に貼り付け · Shift+クリックでコピー"
 msgid "Click to use · Shift+click to copy · Right-click for more"
 msgstr "クリックで使用 · Shift+クリックでコピー · 右クリックでその他"
 
+msgid "Click turns the text back into plain letters."
+msgstr "クリックすると、テキストが通常の文字に戻ります。"
+
 msgid "Clicking an item"
 msgstr "スニペットのクリック"
 
@@ -1604,11 +1607,29 @@ msgstr "最近使った絵文字、記号、色を忘れます。検索語は保
 msgid "Format"
 msgstr "形式"
 
+msgid "Format: bold"
+msgstr "書式：太字"
+
+msgid "Format: bold italic"
+msgstr "書式：太字イタリック"
+
+msgid "Format: italic"
+msgstr "書式：イタリック"
+
+msgid "Format: strike"
+msgstr "書式：取り消し線"
+
+msgid "Format: underline"
+msgstr "書式：下線"
+
 msgid "Formats"
 msgstr "形式"
 
 msgid "Formatted"
 msgstr "書式あり"
+
+msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook. Click pastes it · Shift+click copies it."
+msgstr "書式付き（アプリのフォントを維持）：Word、OneNote、Outlook で本物の書式になります。クリックで貼り付け · Shift+クリックでコピー。"
 
 msgid "Fraktur"
 msgstr "フラクトゥール"
@@ -4781,6 +4802,9 @@ msgstr "グループ解除"
 
 msgid "Ungroup (the group’s menu)"
 msgstr "グループ解除（グループのメニュー）"
+
+msgid "Unicode letters: they paste into any app, but apps do not see them as formatted. Click rewrites the text above."
+msgstr "Unicode 文字：どのアプリにも貼り付けられますが、アプリは書式として認識しません。クリックで上のテキストを書き換えます。"
 
 msgid "Unlock"
 msgstr "ロック解除"

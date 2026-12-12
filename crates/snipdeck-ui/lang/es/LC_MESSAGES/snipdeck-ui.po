@@ -703,6 +703,9 @@ msgstr "Clic pega en {} · Shift+clic copia"
 msgid "Click to use · Shift+click to copy · Right-click for more"
 msgstr "Clic para usar · Shift+clic para copiar · Clic derecho para más"
 
+msgid "Click turns the text back into plain letters."
+msgstr "Un clic devuelve el texto a letras normales."
+
 msgid "Clicking an item"
 msgstr "Clic en un fragmento"
 
@@ -1608,11 +1611,29 @@ msgstr "Olvida los emojis, símbolos y colores que usaste hace poco. Las búsque
 msgid "Format"
 msgstr "Formato"
 
+msgid "Format: bold"
+msgstr "Formato: negrita"
+
+msgid "Format: bold italic"
+msgstr "Formato: negrita cursiva"
+
+msgid "Format: italic"
+msgstr "Formato: cursiva"
+
+msgid "Format: strike"
+msgstr "Formato: tachado"
+
+msgid "Format: underline"
+msgstr "Formato: subrayado"
+
 msgid "Formats"
 msgstr "Formatos"
 
 msgid "Formatted"
 msgstr "Con formato"
+
+msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook. Click pastes it · Shift+click copies it."
+msgstr "Con formato (conserva la fuente de la app): formato real para Word, OneNote y Outlook. Clic lo pega · Shift+clic lo copia."
 
 msgid "Fraktur"
 msgstr "Gótica"
@@ -4813,6 +4834,9 @@ msgstr "Desagrupar"
 
 msgid "Ungroup (the group’s menu)"
 msgstr "Desagrupar (menú del grupo)"
+
+msgid "Unicode letters: they paste into any app, but apps do not see them as formatted. Click rewrites the text above."
+msgstr "Letras Unicode: se pegan en cualquier app, pero las apps no las ven como formato. Un clic reescribe el texto de arriba."
 
 msgid "Unlock"
 msgstr "Desbloquear"

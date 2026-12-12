@@ -700,6 +700,9 @@ msgstr "点击粘贴到 {} · Shift+点击为复制"
 msgid "Click to use · Shift+click to copy · Right-click for more"
 msgstr "单击使用 · Shift+单击复制 · 右键查看更多"
 
+msgid "Click turns the text back into plain letters."
+msgstr "点击后文字会恢复为普通字母。"
+
 msgid "Clicking an item"
 msgstr "单击片段"
 
@@ -1604,11 +1607,29 @@ msgstr "忘记最近使用的表情符号、符号和颜色。搜索内容从不
 msgid "Format"
 msgstr "格式"
 
+msgid "Format: bold"
+msgstr "格式：粗体"
+
+msgid "Format: bold italic"
+msgstr "格式：粗斜体"
+
+msgid "Format: italic"
+msgstr "格式：斜体"
+
+msgid "Format: strike"
+msgstr "格式：删除线"
+
+msgid "Format: underline"
+msgstr "格式：下划线"
+
 msgid "Formats"
 msgstr "格式"
 
 msgid "Formatted"
 msgstr "带格式"
+
+msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook. Click pastes it · Shift+click copies it."
+msgstr "带格式（保留应用的字体）：在 Word、OneNote 和 Outlook 中是真正的格式。点击为粘贴 · Shift+点击为复制。"
 
 msgid "Fraktur"
 msgstr "哥特体"
@@ -4781,6 +4802,9 @@ msgstr "取消分组"
 
 msgid "Ungroup (the group’s menu)"
 msgstr "取消分组（分组菜单）"
+
+msgid "Unicode letters: they paste into any app, but apps do not see them as formatted. Click rewrites the text above."
+msgstr "Unicode 字母：可粘贴到任何应用，但应用不会把它们当作格式。点击后会改写上方的文字。"
 
 msgid "Unlock"
 msgstr "解锁"
