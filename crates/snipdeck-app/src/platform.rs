@@ -702,6 +702,65 @@ pub fn sync_autostart(setting_on: bool, starts_visible: bool) {
     }
 }
 
+/// Adds Snipdeck's entries to Explorer's right-click menu (`on`) or removes them. Failures are
+/// only logged. The Store build has none to write: its menu comes from the package manifest, and
+/// the switch and the words go to the handler DLL ([`snipdeck_platform::explorer_menu::STATE_KEY`]).
+/// Unverified on Windows.
+pub fn set_explorer_menu(on: bool, labels: &snipdeck_platform::explorer_menu::Labels) {
+    #[cfg(windows)]
+    {
+        if snipdeck_platform::windows::package::is_packaged() {
+            if let Err(error) = snipdeck_platform::windows::explorer_menu::set_state(on, labels) {
+                crate::warn!("Explorer menu: {error}");
+            }
+            return;
+        }
+        match std::env::current_exe() {
+            Ok(exe) => {
+                if let Err(error) = snipdeck_platform::windows::explorer_menu::set(on, &exe, labels)
+                {
+                    crate::warn!("Explorer menu: {error}");
+                }
+            }
+            Err(error) => crate::warn!("Explorer menu: {error}"),
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (on, labels);
+    }
+}
+
+/// At start-up with the Explorer menu on: writes the entries when they are missing or point at
+/// another copy of Snipdeck (a moved or reinstalled one), or carry another language's words. This
+/// is also how a new install gets them, so an entry removed by hand comes back at the next start;
+/// the Settings switch is how to remove it for good.
+pub fn sync_explorer_menu(setting_on: bool, labels: &snipdeck_platform::explorer_menu::Labels) {
+    #[cfg(windows)]
+    {
+        if snipdeck_platform::windows::package::is_packaged() {
+            // The manifest shows the entry; this is the switch and the words the handler reads.
+            set_explorer_menu(setting_on, labels);
+            return;
+        }
+        if !setting_on {
+            return;
+        }
+        match std::env::current_exe() {
+            Ok(exe) => {
+                if !snipdeck_platform::windows::explorer_menu::is_current(&exe, labels) {
+                    set_explorer_menu(true, labels);
+                }
+            }
+            Err(error) => crate::trace!("Explorer menu sync: {error}"),
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (setting_on, labels);
+    }
+}
+
 /// Windows Hello on this machine; none elsewhere.
 #[must_use]
 pub fn hello() -> Option<std::sync::Arc<dyn snipdeck_platform::hello::HelloAuthenticator>> {

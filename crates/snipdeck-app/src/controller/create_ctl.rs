@@ -8,6 +8,7 @@ use std::path::PathBuf;
 
 use snipdeck_core::{FileEntry, Format, Formats, Item, ItemId, ItemKind, ListId, Placement};
 use snipdeck_platform::{
+    handover::SaveBatch,
     pipeline::{Clipboard, Keyboard, Timing},
     win_formats::{ClipFiles, MAX_DROP_FILES},
 };
@@ -19,6 +20,7 @@ use super::{Controller, Library, Toast, ToastKind, ToastMessage, Undo, failed, n
 use crate::{
     capture::{self, Captured},
     drop_read::{ReadDone, ReadJob},
+    explorer_save::{self, Loaded},
     history::{Action, Change},
     host::ClipboardText,
     item_editor::{self, Origin},
@@ -310,6 +312,64 @@ where
             Ok(Captured::TooLarge) => self.show_toast(neutral(ToastMessage::TooLargeToSave)),
             Err(_) => self.show_toast(failed()),
         }
+    }
+
+    /// "Save to Snipdeck" / "Save path to Snipdeck" from Explorer's menu: one item per selected
+    /// file, at the top of the list the Panel shows, as one history step with the usual toast.
+    /// Text that looks like a secret is saved with Sensitive on: nothing opens, because the
+    /// request can arrive while Snipdeck is hidden. Files read on the calling thread, which the
+    /// size cap and the file count keep short.
+    pub fn explorer_save(&mut self, batch: &SaveBatch) {
+        self.main_fresh();
+        let (loaded, unreadable) = explorer_save::load(batch);
+        let skipped = unreadable + batch.left_out;
+        if loaded.is_empty() {
+            self.show_toast(neutral(ToastMessage::FilesNotAdded));
+            return;
+        }
+        let Some(list) = self.new_item_list(Origin::Panel) else {
+            self.show_toast(neutral(ToastMessage::NoListToSave));
+            return;
+        };
+        let Ok(Some(destination)) = capture::default_list(&self.store, Some(list)) else {
+            self.show_toast(failed());
+            return;
+        };
+        let now = self.clock.now();
+        let mut made = Vec::new();
+        // Last first, so the first file ends on top, as the selection reads.
+        for one in loaded.iter().rev() {
+            let saved = match one {
+                Loaded::Text { title, text } => capture::capture_as(
+                    &mut self.store,
+                    &destination,
+                    Some(text),
+                    title,
+                    ItemKind::Text,
+                    looks_secret(text).is_some(),
+                    Placement::First,
+                    now,
+                ),
+                Loaded::Image { title, png } => {
+                    capture::capture_image(&mut self.store, &destination, png.clone(), title, now)
+                }
+            };
+            match saved {
+                Ok(Captured::Saved { item, .. }) => made.push(item),
+                Ok(Captured::Empty | Captured::TooLarge) => {}
+                Err(_) => {
+                    self.show_toast(failed());
+                    return;
+                }
+            }
+        }
+        made.reverse();
+        if made.is_empty() {
+            self.show_toast(neutral(ToastMessage::FilesNotAdded));
+            return;
+        }
+        let skipped = skipped + loaded.len() - made.len();
+        self.finish_create(list, &made, skipped, Action::Drop, None);
     }
 
     /// The history step and the toast for the items just made (`made` is top first).

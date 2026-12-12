@@ -26,6 +26,7 @@ pub mod drop_read;
 pub mod dropdown_window;
 pub mod duplicate;
 pub mod editor_binding;
+pub mod explorer_save;
 pub mod failure;
 pub mod fill;
 pub mod fill_binding;

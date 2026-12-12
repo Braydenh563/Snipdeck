@@ -27,6 +27,7 @@ pub mod data_record;
 pub mod dwm_look;
 pub mod edge_reset;
 pub mod error;
+pub mod explorer_menu;
 pub mod eyedrop;
 pub mod file_dialog;
 pub mod handover;

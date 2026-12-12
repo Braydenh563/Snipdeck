@@ -731,10 +731,30 @@ Every drag has a keyboard or menu way to do the same thing.
 
 A drag inside Snipdeck never offers anything to other apps.
 
+## Right-click a file in Explorer
+
+With **Show Snipdeck in the Explorer right-click menu** on (Settings ▸ **Opening the Panel**, on by
+default), right-clicking a file in File Explorer offers two entries, whether or not Snipdeck is already
+running (it starts if it is not):
+
+- **Save to Snipdeck** saves the file's content as a new item at the top of the list the Panel shows: a text
+  file becomes a Text item, a PNG picture an Image item. Anything else (a folder, a program, a JPEG, a file
+  that is empty, not text or over **2 MB**) is skipped and the toast says so. Text that looks like a secret is
+  saved as Sensitive.
+- **Save path to Snipdeck** saves the file's full path as a Text item, for any kind of file.
+
+A toast with **Undo** and **Edit** confirms. Select several files to save one item each, up to **20** at a
+time. The Microsoft Store version puts both in Windows 11's main right-click menu; the Setup and portable
+versions put them under **Show more options** (`Shift+F10` opens that menu at once). Windows 10 has a single
+menu. There, and with Setup or the portable zip, the entries are hidden when more than 15 files are
+selected. Files on a network share are saved only through a mapped drive letter. Turn the setting off to remove them.
+
 ## Command line
 
 `Snipdeck.bat` passes extra options to the app: `--hidden` starts with the Panel hidden, `--dark` forces the
-dark theme for this run, and `--data-dir <folder>` uses another library folder. `Snipdeck.bat demo` opens a
+dark theme for this run, and `--data-dir <folder>` uses another library folder. `--save-files <file>...` and
+`--save-paths <file>...` are what the Explorer entries run: they save the files like **Save to Snipdeck** and
+**Save path to Snipdeck**, in the running Snipdeck or in a new one. `Snipdeck.bat demo` opens a
 sample library that is kept in memory and saves nothing.
 
 Two options print a report and exit, without opening a window. Close Snipdeck first. Run them from a

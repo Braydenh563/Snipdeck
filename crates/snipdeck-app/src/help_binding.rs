@@ -412,6 +412,10 @@ pub(crate) fn report_flags(settings: &crate::settings::Settings) -> Vec<(String,
             "Keep running in the tray".into(),
             on(settings.close_to_tray),
         ),
+        (
+            "Explorer right-click menu".into(),
+            on(settings.explorer_menu),
+        ),
         ("Panel in the taskbar".into(), on(settings.panel_in_taskbar)),
         (
             "Hide the Panel on blur".into(),

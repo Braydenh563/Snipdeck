@@ -392,6 +392,10 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
             settings.starts_visible(),
         );
     platform::sync_autostart(settings.autostart, settings.panel_start_visible);
+    platform::sync_explorer_menu(
+        settings.explorer_menu,
+        &snipdeck_app::wording::explorer_labels(&window),
+    );
     // The text size, before any window draws: the setting over Windows' own.
     snipdeck_app::text_scale::configure(settings.text_size);
     snipdeck_app::text_scale::set_system(look.text_scale());
@@ -879,6 +883,7 @@ fn apply_request(binding: &Binding, request: Request) {
         Request::Url(UrlAction::Open) => binding.tray(TrayEvent::OpenSnipdeck),
         Request::Url(UrlAction::Panel) => binding.tray(TrayEvent::OpenPanel),
         Request::Url(UrlAction::Settings) => settings_binding::request_open(),
+        Request::Save(batch) => binding.explorer_save(&batch),
     }
 }
 
