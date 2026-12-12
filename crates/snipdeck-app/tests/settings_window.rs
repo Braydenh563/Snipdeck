@@ -988,9 +988,9 @@ fn the_test_button_listens_for_the_press_and_a_failed_chord_offers_one_click_alt
     on_ui_thread(|| {
         let r = rig();
         let row = |i: usize| r.ui.get_hotkeys().row_data(i).unwrap();
-        // Registered, not yet proven (3); Capture has no chord (0).
+        // Registered, not yet proven (3), Capture included: a new install has its default.
         assert_eq!(row(0).state, 3);
-        assert_eq!(row(2).state, 0);
+        assert_eq!(row(2).state, 3);
         assert_eq!(row(0).alternatives.row_count(), 0);
 
         r.ui.invoke_hotkey_test_requested(0);
