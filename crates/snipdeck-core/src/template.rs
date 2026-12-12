@@ -116,6 +116,8 @@ use transform::Transform;
 #[cfg(test)]
 mod findings;
 #[cfg(test)]
+mod moment_formats;
+#[cfg(test)]
 mod tests;
 
 /// What the placeholder help writes where a date format goes (`{datetime:FORMAT}`): as a format it means none.
@@ -471,6 +473,8 @@ pub struct RenderContext<'a> {
     pub tz: TimeZone,
     /// How dates, times and numbers are written. Defaults to ISO, 24-hour, English.
     pub locale: Locale,
+    /// The format a bare `{date}`, `{time}` and `{datetime}` use instead of the locale's.
+    pub moment_formats: MomentFormats,
     /// The clipboard text for `{clipboard}`; `None` renders as nothing.
     pub clipboard: Option<&'a str>,
     /// The copies before the clipboard, newest first, for `{clipboard:2}` (element 0) and on.
@@ -492,6 +496,7 @@ impl<'a> RenderContext<'a> {
             now,
             tz: TimeZone::UTC,
             locale: Locale::default(),
+            moment_formats: MomentFormats::default(),
             clipboard: None,
             clipboard_history: &[],
             selection: None,
@@ -521,6 +526,13 @@ impl<'a> RenderContext<'a> {
         self
     }
 
+    /// Writes a bare `{date}`, `{time}` and `{datetime}` by `formats` where they set one.
+    #[must_use]
+    pub fn with_moment_formats(mut self, formats: MomentFormats) -> Self {
+        self.moment_formats = formats;
+        self
+    }
+
     /// Supplies the text for `{clipboard}`.
     #[must_use]
     pub fn with_clipboard(mut self, clipboard: &'a str) -> Self {
@@ -540,6 +552,72 @@ impl<'a> RenderContext<'a> {
     pub fn with_selection(mut self, selection: &'a str) -> Self {
         self.selection = Some(selection);
         self
+    }
+}
+
+/// The longest pattern a user may set as a default date or time format, in characters.
+pub const MAX_FORMAT_CHARS: usize = 80;
+
+/// Why a pattern cannot be a default date or time format.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FormatProblem {
+    /// Nothing, or only spaces.
+    Empty,
+    /// Longer than [`MAX_FORMAT_CHARS`].
+    TooLong,
+    /// A `%` at the end.
+    TrailingPercent,
+    /// `%` followed by a letter that is not a specifier.
+    UnknownSpecifier(char),
+}
+
+/// Checks `pattern` as a default date or time format: the specifiers of the placeholder
+/// formats (see the module docs), not empty and at most [`MAX_FORMAT_CHARS`] long.
+///
+/// # Errors
+///
+/// What is wrong with it.
+pub fn check_format(pattern: &str) -> Result<(), FormatProblem> {
+    if pattern.trim().is_empty() {
+        return Err(FormatProblem::Empty);
+    }
+    if pattern.chars().count() > MAX_FORMAT_CHARS {
+        return Err(FormatProblem::TooLong);
+    }
+    match parse_format(pattern, 0) {
+        Ok(_) => Ok(()),
+        Err(TemplateError {
+            kind: TemplateErrorKind::UnknownFormatSpecifier { specifier },
+            ..
+        }) => Err(FormatProblem::UnknownSpecifier(specifier)),
+        Err(_) => Err(FormatProblem::TrailingPercent),
+    }
+}
+
+/// The format a bare `{date}`, `{time}` and `{datetime}` use. A part that is not set (or a
+/// pattern that [`check_format`] refuses) leaves the locale's short pattern in charge; an
+/// explicit `{date:FORMAT}` always wins over these.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MomentFormats {
+    date: Option<Vec<DtPart>>,
+    time: Option<Vec<DtPart>>,
+    datetime: Option<Vec<DtPart>>,
+}
+
+impl MomentFormats {
+    /// The formats for `{date}`, `{time}` and `{datetime}`; `None` or an invalid pattern keeps the locale's.
+    #[must_use]
+    pub fn new(date: Option<&str>, time: Option<&str>, datetime: Option<&str>) -> Self {
+        let parse = |pattern: Option<&str>| {
+            let pattern = pattern?;
+            check_format(pattern).ok()?;
+            parse_format(pattern, 0).ok()
+        };
+        Self {
+            date: parse(date),
+            time: parse(time),
+            datetime: parse(datetime),
+        }
     }
 }
 
@@ -1195,13 +1273,22 @@ impl Template {
                     let at = shifted(when, offsets);
                     match (format, kind) {
                         (Some(parts), _) => write_parts(out, &at, parts, ctx.locale),
-                        (None, Moment::Date) => out.push_str(&date_string(&at, ctx.locale.date)),
-                        (None, Moment::Time) => out.push_str(&time_string(&at, ctx.locale)),
-                        (None, Moment::DateTime) => {
-                            out.push_str(&date_string(&at, ctx.locale.date));
-                            out.push_str(" ");
-                            out.push_str(&time_string(&at, ctx.locale));
-                        }
+                        (None, Moment::Date) => match &ctx.moment_formats.date {
+                            Some(parts) => write_parts(out, &at, parts, ctx.locale),
+                            None => out.push_str(&date_string(&at, ctx.locale.date)),
+                        },
+                        (None, Moment::Time) => match &ctx.moment_formats.time {
+                            Some(parts) => write_parts(out, &at, parts, ctx.locale),
+                            None => out.push_str(&time_string(&at, ctx.locale)),
+                        },
+                        (None, Moment::DateTime) => match &ctx.moment_formats.datetime {
+                            Some(parts) => write_parts(out, &at, parts, ctx.locale),
+                            None => {
+                                out.push_str(&date_string(&at, ctx.locale.date));
+                                out.push_str(" ");
+                                out.push_str(&time_string(&at, ctx.locale));
+                            }
+                        },
                     }
                 }
                 Part::Uuid => {

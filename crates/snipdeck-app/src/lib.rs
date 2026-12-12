@@ -51,6 +51,7 @@ pub mod main_window;
 pub mod maintenance;
 pub mod master_job;
 pub mod master_password;
+pub mod moment_format;
 pub mod native_window;
 pub mod notices;
 pub mod onboarding_binding;

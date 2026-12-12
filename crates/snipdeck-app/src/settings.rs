@@ -3,6 +3,7 @@
 //! their defaults (`docs/format.md` has no say here; this file is not part of a `.snipdeck`
 //! export).
 
+use crate::moment_format::{MomentFormat, MomentKind};
 use serde::{Deserialize, Serialize};
 use snipdeck_platform::chord::{Chord, Conflict, conflicts};
 use snipdeck_platform::keys::{BUILTIN_PASTE_KEYS, PasteKey};
@@ -919,6 +920,13 @@ pub struct Settings {
     /// A hint at the caret offers a snippet after two characters that start a trigger. Off until
     /// the user asks; it uses the same keyboard hook as `expand_triggers`.
     pub suggest_triggers: bool,
+    /// How a bare `{date}` is written (Settings > Typing). Windows regional until the user picks
+    /// another; a file from before the setting has none and reads as that.
+    pub date_format: MomentFormat,
+    /// How a bare `{time}` is written.
+    pub time_format: MomentFormat,
+    /// How a bare `{datetime}` is written.
+    pub datetime_format: MomentFormat,
     /// Where the Panel sat on each monitor it was moved or resized on; wins over `panel_width`
     /// there. Absent in older files.
     pub panel_geometry: Vec<PanelGeometry>,
@@ -1085,6 +1093,9 @@ impl Default for Settings {
             clipboard_clear_secs: CLIPBOARD_CLEAR_SECS_DEFAULT,
             expand_triggers: false,
             suggest_triggers: false,
+            date_format: MomentFormat::default(),
+            time_format: MomentFormat::default(),
+            datetime_format: MomentFormat::default(),
             panel_geometry: Vec::new(),
             main_window: None,
             main_sidebar_width: MAIN_SIDEBAR_WIDTH_DEFAULT,
@@ -1209,6 +1220,9 @@ impl Settings {
             6 => {
                 self.expand_triggers = d.expand_triggers;
                 self.suggest_triggers = d.suggest_triggers;
+                self.date_format = d.date_format;
+                self.time_format = d.time_format;
+                self.datetime_format = d.datetime_format;
             }
             _ => {}
         }
@@ -1353,6 +1367,9 @@ impl Settings {
         field!(clipboard_clear_secs);
         field!(expand_triggers);
         field!(suggest_triggers);
+        field!(date_format);
+        field!(time_format);
+        field!(datetime_format);
         field!(panel_geometry);
         field!(main_window);
         field!(main_sidebar_width);
@@ -1508,6 +1525,9 @@ impl Settings {
     /// later action loses).
     pub fn sanitize(&mut self) {
         self.version = VERSION;
+        self.date_format.sanitize(MomentKind::Date);
+        self.time_format.sanitize(MomentKind::Time);
+        self.datetime_format.sanitize(MomentKind::DateTime);
         self.panel_width = self
             .panel_width
             .clamp(*PANEL_WIDTH.start(), *PANEL_WIDTH.end());
@@ -1803,8 +1823,10 @@ mod tests {
         );
         s.reset_section(5);
         assert_eq!(s.no_paste_apps, fresh.no_paste_apps);
+        s.date_format = MomentFormat::default().with_custom("%d.%m.%Y").unwrap();
         s.reset_section(6);
         assert_eq!(s.expand_triggers, fresh.expand_triggers);
+        assert_eq!(s.date_format, fresh.date_format, "Typing holds the formats");
         s.reset_section(7);
         s.reset_section(8);
         assert_eq!(
@@ -2844,6 +2866,68 @@ mod tests {
         };
         let back = Settings::from_json(&serde_json::to_string(&compact).unwrap());
         assert_eq!(back.row_density, RowDensity::Compact);
+    }
+
+    /// The date, time and date-time formats of a bare placeholder: an older file has none and
+    /// reads as Windows regional; a hand-edited bad value is repaired, never fatal.
+    #[test]
+    fn the_date_formats_are_windows_regional_for_an_older_file() {
+        use crate::moment_format::MomentChoice;
+        let old = Settings::from_json(r#"{"theme":"dark","row_density":"compact"}"#);
+        for format in [&old.date_format, &old.time_format, &old.datetime_format] {
+            assert_eq!(format, &MomentFormat::default());
+            assert_eq!(format.choice, MomentChoice::Regional);
+        }
+        assert_eq!(old.theme, Theme::Dark);
+        assert_eq!(
+            Settings::from_json("{}").date_format,
+            MomentFormat::default()
+        );
+        assert_eq!(Settings::new_install().time_format, MomentFormat::default());
+    }
+
+    #[test]
+    fn the_date_formats_round_trip_through_the_file() {
+        let mut s = Settings::default();
+        s.date_format = MomentFormat::default().with_custom("%A %-d %B").unwrap();
+        s.time_format = MomentFormat::default().choose(
+            MomentKind::Time,
+            crate::moment_format::MomentChoice::TwelveHour,
+        );
+        s.datetime_format = MomentFormat::default().choose(
+            MomentKind::DateTime,
+            crate::moment_format::MomentChoice::Long,
+        );
+        let back = Settings::from_json(&serde_json::to_string(&s).unwrap());
+        assert_eq!(back, s);
+        // The saved word is a plain kebab-case string a person can edit.
+        let json = serde_json::to_value(&s).unwrap();
+        assert_eq!(json["date_format"]["choice"], "custom");
+        assert_eq!(json["time_format"]["choice"], "twelve-hour");
+    }
+
+    #[test]
+    fn a_bad_date_format_is_repaired_and_leaves_the_other_settings_alone() {
+        use crate::moment_format::MomentChoice;
+        let bad = Settings::from_json(
+            r#"{"theme":"dark","date_format":{"choice":"weird"},
+                "time_format":{"choice":"long"},
+                "datetime_format":{"choice":"custom","custom":"%Q"}}"#,
+        );
+        assert_eq!(bad.theme, Theme::Dark);
+        assert_eq!(
+            bad.date_format.choice,
+            MomentChoice::Regional,
+            "unknown word"
+        );
+        assert_eq!(
+            bad.time_format.choice,
+            MomentChoice::Regional,
+            "not a time choice"
+        );
+        assert_eq!(bad.datetime_format, MomentFormat::default(), "bad pattern");
+        let kept = Settings::from_json(r#"{"date_format":{"choice":"iso"}}"#);
+        assert_eq!(kept.date_format.choice, MomentChoice::Iso);
     }
 
     #[test]
