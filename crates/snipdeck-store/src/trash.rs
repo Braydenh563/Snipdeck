@@ -53,6 +53,16 @@ pub(crate) fn trash(cx: &mut Ctx<'_>, target: Trashable, at: Timestamp) -> Resul
             if live < 2 {
                 return Err(Error::LastBoard);
             }
+            // The home board: the oldest live one (ties by id). It holds the snippets the other
+            // boards group, so no path (palette, import, a future command) may trash it.
+            let home: Vec<u8> = conn.query_row(
+                "SELECT id FROM boards WHERE deleted_at IS NULL ORDER BY created_at, id LIMIT 1",
+                [],
+                |r| r.get(0),
+            )?;
+            if home == id_bytes(id) {
+                return Err(Error::HomeBoard);
+            }
             ("boards", id_bytes(id))
         }
         Trashable::List(id) => {

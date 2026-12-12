@@ -1820,29 +1820,34 @@ ui_tests! {
         );
     }
 
-    fn the_board_delete_dialog_moves_the_lists_to_the_board_picked_in_the_field() {
+    fn the_board_delete_dialog_deletes_the_board_with_its_lists_and_the_home_board_is_refused() {
         let ui = BoardManager::new().expect("board manager");
         fixture::board_manager(&ui);
-        ui.set_choices(ModelRc::new(VecModel::from(vec![
-            "Personal".into(),
-            "Archive".into(),
-        ])));
-        ui.set_choice_boards(ModelRc::new(VecModel::from(vec![1, 2])));
         ui.show().expect("show");
         settle();
         let log: Log = Rc::default();
         {
             let log = log.clone();
-            ui.on_delete_requested(move |i, t| log.borrow_mut().push(format!("delete:{i}:{t}")));
+            ui.on_delete_requested(move |i| log.borrow_mut().push(format!("delete:{i}")));
         }
         press_key(&ui, Key::Delete);
         assert_eq!(ui.get_delete_index(), 0);
-        find(&ui, "Move its lists to", AccessibleRole::Combobox).invoke_accessible_default_action();
-        press_key(&ui, Key::DownArrow);
-        press_key(&ui, Key::Return);
+        assert!(missing(&ui, "Move its lists to", AccessibleRole::Combobox), "no chooser");
         find(&ui, "Delete board", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
-        assert_eq!(take(&log), ["delete:0:2"], "the picked board, not the first");
+        assert_eq!(take(&log), ["delete:0"]);
+
+        // The home board (the fixture's second row) has its Delete disabled and the key does nothing.
+        let home = find(&ui, "Delete board Personal", AccessibleRole::Button);
+        assert_eq!(home.accessible_enabled(), Some(false));
+        assert_eq!(
+            home.accessible_description().as_deref(),
+            Some("Snipdeck always keeps the default board")
+        );
+        ui.set_cursor(1);
+        press_key(&ui, Key::Delete);
+        assert_eq!(ui.get_delete_index(), -1);
+        assert_eq!(take(&log), Vec::<String>::new());
     }
 
     fn the_start_board_shows_a_checked_home_and_the_others_ask_to_become_it() {

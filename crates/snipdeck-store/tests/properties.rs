@@ -388,6 +388,16 @@ fn apply(store: &mut Store, m: &mut Model, op: &Op) {
                         ));
                         return;
                     }
+                    // The home board is the oldest live one; every board here has the same
+                    // `created_at`, so the lowest id (ids are time-ordered) is the oldest.
+                    let home = live.iter().copied().min_by_key(|&i| m.boards[i].id);
+                    if home == Some(bi) {
+                        assert!(matches!(
+                            store.trash(Trashable::Board(m.boards[bi].id), at(t)),
+                            Err(snipdeck_store::Error::HomeBoard)
+                        ));
+                        return;
+                    }
                     store
                         .trash(Trashable::Board(m.boards[bi].id), at(t))
                         .unwrap();

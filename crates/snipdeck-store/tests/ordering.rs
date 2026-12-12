@@ -310,6 +310,7 @@ fn moving_an_item_repeatedly_into_the_same_gap_keeps_the_order() {
 fn listing_lists_of_a_missing_or_trashed_board_is_not_found() {
     use snipdeck_store::{TrashRepo, Trashable};
     let mut s = store();
+    board(&mut s, "home"); // the oldest board is never trashed
     let b = board(&mut s, "b");
     assert!(s.lists(b.id).unwrap().is_empty(), "a live empty board");
     assert!(matches!(
@@ -319,8 +320,6 @@ fn listing_lists_of_a_missing_or_trashed_board_is_not_found() {
             ..
         })
     ));
-    // A library keeps one board, so a second one stays when `b` goes.
-    board(&mut s, "other");
     s.trash(Trashable::Board(b.id), at(1)).unwrap();
     assert!(matches!(
         s.lists(b.id),

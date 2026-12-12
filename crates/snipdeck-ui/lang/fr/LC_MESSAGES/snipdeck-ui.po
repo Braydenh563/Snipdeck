@@ -270,9 +270,6 @@ msgstr "Déjà enregistré dans {}"
 msgid "Also delete its items"
 msgstr "Supprimer aussi ses extraits"
 
-msgid "Also delete its lists and items"
-msgstr "Supprimer aussi ses listes et extraits"
-
 msgid "Also forget the encryption key"
 msgstr "Oublier aussi la clé de chiffrement"
 
@@ -457,6 +454,9 @@ msgstr "Nom du tableau"
 
 msgid "Board saved"
 msgstr "Tableau enregistré"
+
+msgid "Board. Restoring it brings back its lists and items."
+msgstr "Tableau. Le restaurer ramène ses listes et ses extraits."
 
 msgid "Board: {}"
 msgstr "Tableau : {}"
@@ -1455,8 +1455,8 @@ msgstr "Espanso (dossier)"
 msgid "Espanso (single .yml file)"
 msgstr "Espanso (un seul fichier .yml)"
 
-msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
-msgstr "Tous les tableaux avec leurs listes et extraits. Modifier change le nom, la couleur et l'icône. La suppression d'un tableau demande ce que deviennent ses listes ; vous pouvez l'annuler."
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board sends it, its lists and their items to the Trash; you can undo it."
+msgstr "Tous les tableaux avec leurs listes et extraits. Modifier change le nom, la couleur et l’icône. Supprimer un tableau l’envoie à la corbeille avec ses listes et leurs extraits ; vous pouvez annuler."
 
 msgid "Every command, one search away"
 msgstr "Chaque commande, à une recherche près"
@@ -1964,12 +1964,6 @@ msgstr "Ses extraits passent dans la liste ci-dessous. Vous pouvez l'annuler."
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "Ses extraits passent dans {} sur ce tableau. Vous pouvez l'annuler."
 
-msgid "Its lists and items move to the board below. You can undo it."
-msgstr "Ses listes et extraits passent dans le tableau choisi ci-dessous. Vous pouvez l'annuler."
-
-msgid "Its lists and their items go to the Trash with it. You can undo it."
-msgstr "Ses listes et leurs extraits vont à la corbeille avec lui. Vous pouvez l'annuler."
-
 msgid "JSON string"
 msgstr "Chaîne JSON"
 
@@ -2154,6 +2148,9 @@ msgstr "Nom de la liste"
 
 msgid "List saved"
 msgstr "Liste enregistrée"
+
+msgid "List. Restoring it brings back its items."
+msgstr "Liste. La restaurer ramène ses extraits."
 
 msgid "Lists"
 msgstr "Listes"
@@ -2382,9 +2379,6 @@ msgstr "Déplacer le groupe vers la liste…"
 
 msgid "Move its items to"
 msgstr "Déplacer ses extraits vers"
-
-msgid "Move its lists to"
-msgstr "Déplacer ses listes vers"
 
 msgid "Move list to board…"
 msgstr "Déplacer la liste vers un tableau…"
@@ -4016,6 +4010,9 @@ msgstr "Snipdeck"
 msgid "Snipdeck (shortcuts paused)"
 msgstr "Snipdeck (raccourcis en pause)"
 
+msgid "Snipdeck always keeps the default board"
+msgstr "Snipdeck conserve toujours le tableau par défaut"
+
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck ne peut pas écrire dans son dossier de données : {}"
 
@@ -4411,6 +4408,9 @@ msgstr "Les sauvegardes ne peuvent pas être lues : {}"
 msgid "The board has no items"
 msgstr "Le tableau ne contient aucun extrait"
 
+msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
+msgstr "Le tableau, ses listes et leurs extraits vont ensemble à la corbeille. Restaurez le tableau depuis la corbeille, ou annulez, pour tout récupérer."
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "Le presse-papiers avant la dernière copie (2 à 25)"
 
@@ -4579,6 +4579,9 @@ msgstr "Ce dossier est synchronisé par {}. Chaque sauvegarde est envoyée, et l
 
 msgid "This has a blank to fill in."
 msgstr "Il y a un blanc à remplir."
+
+msgid "This is your default board, so it can’t be deleted. Make other boards to group things."
+msgstr "Voici votre tableau par défaut : il ne peut pas être supprimé. Créez d’autres tableaux pour regrouper vos affaires."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "C’est votre seul tableau. Ajoutez-en un autre avant de le supprimer."
@@ -5686,6 +5689,9 @@ msgstr "{}"
 
 msgid "{} (Enter)"
 msgstr "{} (Enter)"
+
+msgid "{} (default)"
+msgstr "{} (par défaut)"
 
 msgid "{} - Snipdeck"
 msgstr "{} - Snipdeck"
