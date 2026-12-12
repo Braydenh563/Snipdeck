@@ -131,7 +131,7 @@ A claim about how a UI looks needs a measurement from a running app; say what wa
 
 ### Dropdown windows (Windows only, unverified on Windows)
 
-Every `SelectField` list (22 fields in 7 windows) opens in its own borderless top-level window (`dropdown_window.rs`, `ui/dropdown_window.slint`, the `DropdownBridge` global), because Slint 1.18.1 draws a `PopupWindow` inside its window. `cfg!(windows)` only: Linux and the goldens keep the in-window list. Checks: `tools/windows-test/README.md` ("Drop-down lists"). Spike write-up: `.claude/remaining/spike-dropdown.md`.
+Every `SelectField` list (21 fields in 6 windows) opens in its own borderless top-level window (`dropdown_window.rs`, `ui/dropdown_window.slint`, the `DropdownBridge` global), because Slint 1.18.1 draws a `PopupWindow` inside its window. `cfg!(windows)` only: Linux and the goldens keep the in-window list. Checks: `tools/windows-test/README.md` ("Drop-down lists"). Spike write-up: `.claude/remaining/spike-dropdown.md`.
 
 ### Known limits (upstream, Slint 1.18.1 / AccessKit 0.24)
 

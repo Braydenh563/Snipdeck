@@ -281,7 +281,7 @@ pub fn list_editor_existing(ui: &ListEditor) {
 }
 
 pub fn board_manager(ui: &BoardManager) {
-    let row = |name: &str, lists, items, tinted, start, open| BoardEntry {
+    let row = |name: &str, lists, items, tinted, start, open, home| BoardEntry {
         name: name.into(),
         lists,
         items,
@@ -289,16 +289,18 @@ pub fn board_manager(ui: &BoardManager) {
         color: Color::from_rgb_u8(0x3b, 0x82, 0xf6),
         tinted,
         start,
+        home,
         open,
     };
     ui.set_boards(ModelRc::new(VecModel::from(vec![
-        row("Work", 4, 38, true, true, true),
-        row("Personal", 2, 7, false, false, false),
+        row("Work", 4, 38, true, true, true, false),
+        row("Personal", 2, 7, false, false, false, true),
         row(
             "A rather long board name that has to be elided somewhere",
             1,
             0,
             true,
+            false,
             false,
             false,
         ),

@@ -1069,6 +1069,9 @@ where
         crate::main_window::DeleteHint::LastBoard => {
             FormTexts::get(window).invoke_last_board().into()
         }
+        crate::main_window::DeleteHint::HomeBoard => {
+            FormTexts::get(window).invoke_home_board().into()
+        }
     }
 }
 

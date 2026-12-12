@@ -272,9 +272,6 @@ msgstr "已保存在 {} 中"
 msgid "Also delete its items"
 msgstr "同时删除其片段"
 
-msgid "Also delete its lists and items"
-msgstr "同时删除其列表和片段"
-
 msgid "Also forget the encryption key"
 msgstr "同时忘记加密密钥"
 
@@ -458,6 +455,9 @@ msgstr "看板名称"
 
 msgid "Board saved"
 msgstr "看板已保存"
+
+msgid "Board. Restoring it brings back its lists and items."
+msgstr "看板。还原后，其列表和片段也会回来。"
 
 msgid "Board: {}"
 msgstr "看板：{}"
@@ -1454,8 +1454,8 @@ msgstr "Espanso（文件夹）"
 msgid "Espanso (single .yml file)"
 msgstr "Espanso（单个 .yml 文件）"
 
-msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
-msgstr "所有看板及其列表和片段。“编辑”可修改名称、颜色和图标。删除看板时会询问其列表如何处理；可以撤销。"
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board sends it, its lists and their items to the Trash; you can undo it."
+msgstr "所有看板及其列表和片段。“编辑”可更改名称、颜色和图标。删除看板会将它连同列表和片段一起放入回收站；可以撤销。"
 
 msgid "Every command, one search away"
 msgstr "每个命令，一搜即得"
@@ -1959,12 +1959,6 @@ msgstr "其片段将移到下方的列表。可以撤销。"
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "其片段将移到此看板上的{}。可以撤销。"
 
-msgid "Its lists and items move to the board below. You can undo it."
-msgstr "其列表和片段将移到下方的看板。可以撤销。"
-
-msgid "Its lists and their items go to the Trash with it. You can undo it."
-msgstr "其列表及片段将随看板一起移入回收站。可以撤销。"
-
 msgid "JSON string"
 msgstr "JSON 字符串"
 
@@ -2145,6 +2139,9 @@ msgstr "列表名称"
 
 msgid "List saved"
 msgstr "列表已保存"
+
+msgid "List. Restoring it brings back its items."
+msgstr "列表。还原后，其片段也会回来。"
 
 msgid "Lists"
 msgstr "列表"
@@ -2373,9 +2370,6 @@ msgstr "将分组移到列表…"
 
 msgid "Move its items to"
 msgstr "将其片段移到"
-
-msgid "Move its lists to"
-msgstr "将其列表移到"
 
 msgid "Move list to board…"
 msgstr "将列表移动到看板…"
@@ -4005,6 +3999,9 @@ msgstr "Snipdeck"
 msgid "Snipdeck (shortcuts paused)"
 msgstr "Snipdeck（快捷键已暂停）"
 
+msgid "Snipdeck always keeps the default board"
+msgstr "Snipdeck 始终保留默认看板"
+
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck 无法写入其数据文件夹：{}"
 
@@ -4396,6 +4393,9 @@ msgstr "无法读取备份：{}"
 msgid "The board has no items"
 msgstr "该看板没有片段"
 
+msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
+msgstr "看板及其列表和片段将一起移入回收站。从回收站还原看板或撤销，即可全部找回。"
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "最近一次复制之前的剪贴板内容（2 到 25）"
 
@@ -4559,6 +4559,9 @@ msgstr "此文件夹由 {} 同步。每次备份都会上传，服务可能会�
 
 msgid "This has a blank to fill in."
 msgstr "这里有一处需要填写的空白。"
+
+msgid "This is your default board, so it can’t be deleted. Make other boards to group things."
+msgstr "这是默认看板，无法删除。可以新建其他看板来分组。"
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "这是你唯一的看板。请先添加另一个再删除它。"
@@ -5654,6 +5657,9 @@ msgstr "{}"
 
 msgid "{} (Enter)"
 msgstr "{}（Enter）"
+
+msgid "{} (default)"
+msgstr "{}（默认）"
 
 msgid "{} - Snipdeck"
 msgstr "{} - Snipdeck"

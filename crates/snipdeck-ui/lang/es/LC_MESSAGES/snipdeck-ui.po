@@ -273,9 +273,6 @@ msgstr "Ya guardado en {}"
 msgid "Also delete its items"
 msgstr "También eliminar sus fragmentos"
 
-msgid "Also delete its lists and items"
-msgstr "También eliminar sus listas y fragmentos"
-
 msgid "Also forget the encryption key"
 msgstr "Olvidar también la clave de cifrado"
 
@@ -460,6 +457,9 @@ msgstr "Nombre del tablero"
 
 msgid "Board saved"
 msgstr "Tablero guardado"
+
+msgid "Board. Restoring it brings back its lists and items."
+msgstr "Tablero. Al restaurarlo vuelven sus listas y sus fragmentos."
 
 msgid "Board: {}"
 msgstr "Tablero: {}"
@@ -1458,8 +1458,8 @@ msgstr "Espanso (carpeta)"
 msgid "Espanso (single .yml file)"
 msgstr "Espanso (un solo archivo .yml)"
 
-msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
-msgstr "Todos los tableros con sus listas y fragmentos. Editar cambia el nombre, el color o el icono. Al eliminar un tablero se pregunta qué pasa con sus listas; puedes deshacerlo."
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board sends it, its lists and their items to the Trash; you can undo it."
+msgstr "Todos los tableros con sus listas y fragmentos. Editar cambia el nombre, el color y el icono. Al eliminar un tablero, él, sus listas y sus fragmentos van a la papelera; puedes deshacerlo."
 
 msgid "Every command, one search away"
 msgstr "Cada comando, a una búsqueda de distancia"
@@ -1967,12 +1967,6 @@ msgstr "Sus fragmentos pasan a la lista de abajo. Puedes deshacerlo."
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "Sus fragmentos pasan a {} en este tablero. Puedes deshacerlo."
 
-msgid "Its lists and items move to the board below. You can undo it."
-msgstr "Sus listas y fragmentos pasan al tablero indicado. Puedes deshacerlo."
-
-msgid "Its lists and their items go to the Trash with it. You can undo it."
-msgstr "Sus listas y sus fragmentos van a la Papelera con él. Puedes deshacerlo."
-
 msgid "JSON string"
 msgstr "Cadena JSON"
 
@@ -2157,6 +2151,9 @@ msgstr "Nombre de la lista"
 
 msgid "List saved"
 msgstr "Lista guardada"
+
+msgid "List. Restoring it brings back its items."
+msgstr "Lista. Al restaurarla vuelven sus fragmentos."
 
 msgid "Lists"
 msgstr "Listas"
@@ -2385,9 +2382,6 @@ msgstr "Mover el grupo a otra lista…"
 
 msgid "Move its items to"
 msgstr "Mover sus fragmentos a"
-
-msgid "Move its lists to"
-msgstr "Mover sus listas a"
 
 msgid "Move list to board…"
 msgstr "Mover la lista a un tablero…"
@@ -4028,6 +4022,9 @@ msgstr "Snipdeck"
 msgid "Snipdeck (shortcuts paused)"
 msgstr "Snipdeck (atajos en pausa)"
 
+msgid "Snipdeck always keeps the default board"
+msgstr "Snipdeck siempre conserva el tablero predeterminado"
+
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck no puede escribir en su carpeta de datos: {}"
 
@@ -4423,6 +4420,9 @@ msgstr "No se pueden leer las copias de seguridad: {}"
 msgid "The board has no items"
 msgstr "El tablero no tiene fragmentos"
 
+msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
+msgstr "El tablero, sus listas y sus fragmentos van juntos a la Papelera. Restaura el tablero desde la Papelera, o deshaz la acción, para recuperarlo todo."
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "El portapapeles antes de la última copia (2 a 25)"
 
@@ -4591,6 +4591,9 @@ msgstr "Esta carpeta está sincronizada por {}. Cada copia se sube, y el servici
 
 msgid "This has a blank to fill in."
 msgstr "Esto tiene un hueco que rellenar."
+
+msgid "This is your default board, so it can’t be deleted. Make other boards to group things."
+msgstr "Este es tu tablero predeterminado, así que no se puede eliminar. Crea otros tableros para agrupar cosas."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este es tu único tablero. Añade otro antes de eliminarlo."
@@ -5698,6 +5701,9 @@ msgstr "{}"
 
 msgid "{} (Enter)"
 msgstr "{} (Enter)"
+
+msgid "{} (default)"
+msgstr "{} (predeterminado)"
 
 msgid "{} - Snipdeck"
 msgstr "{} - Snipdeck"

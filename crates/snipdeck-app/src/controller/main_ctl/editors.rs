@@ -158,7 +158,9 @@ where
             self.show_toast(failed());
             return;
         };
-        let can_delete = self.main.boards().len() > 1;
+        let only = self.main.boards().len() < 2;
+        let home = self.home_board() == Some(id);
+        let can_delete = !only && !home;
         let view = EditorView {
             seq: 0,
             kind: EditorKind::Board,
@@ -170,7 +172,11 @@ where
             boards: Vec::new(),
             board_index: 0,
             can_delete,
-            delete_hint: (!can_delete).then_some(DeleteHint::LastBoard),
+            delete_hint: if only {
+                Some(DeleteHint::LastBoard)
+            } else {
+                home.then_some(DeleteHint::HomeBoard)
+            },
             name_error: None,
             restored: false,
         };
@@ -463,7 +469,9 @@ where
             EditorTarget::List(id) => {
                 self.main_delete_list(id, super::boards::ListContents::Delete);
             }
-            EditorTarget::Board(id) if self.main.boards().len() > 1 => {
+            EditorTarget::Board(id)
+                if self.main.boards().len() > 1 && self.home_board() != Some(id) =>
+            {
                 self.trash_board(id, slot.view.name);
             }
             _ => {}
