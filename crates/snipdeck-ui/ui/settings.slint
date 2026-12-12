@@ -509,6 +509,8 @@ export component SettingsPage inherits Window {
     // The form's action. The passwords exist only in this call; the host never stores them.
     callback master-submitted(mode: MasterMode, current: string, new: string, again: string);
     callback master-unlock-requested();
+    // "Lock now": locks the sensitive items at once (the same path as the Lock command).
+    callback master-lock-requested();
     // "Support Snipdeck": the host opens the optional donation page in the browser.
     callback support-requested();
     callback backup-now-requested();
@@ -543,11 +545,14 @@ export component SettingsPage inherits Window {
     property <[string]> hotkey-help: [
         @tr("Brings the Panel up beside the app you are working in."),
         @tr("Search every board and paste without opening the window."),
-        @tr("Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."),
+        @tr("Saves the text you have selected, or else the text on the clipboard, as a new item in the list the Panel shows."),
         @tr("Pastes the next item of the list in order."),
         @tr("Steps the paste stack back one item, so Paste next pastes it again. Off until you choose one."),
         @tr("Starts the paste stack over from its first item. Off until you choose one."),
     ];
+    // The chord of a new install and of Reset; `HotkeyAction::default_chord` is the source (a test in snipdeck-app checks
+    // that this list matches it). Empty = off by default: the row's help text says so, so no "Default:" is added.
+    property <[string]> hotkey-defaults: ["Ctrl+Shift+Y", "Ctrl+Shift+Space", "Ctrl+Alt+C", "Ctrl+Shift+U", "", ""];
 
     property <string> hotkey-names-text: root.hotkey-names[0] + " " + root.hotkey-names[1] + " " + root.hotkey-names[2] + " " + root.hotkey-names[3] + " " + root.hotkey-names[4] + " " + root.hotkey-names[5];
     // Titles of section 0 (Shortcuts), for the search. A test checks that every row title is in here.
@@ -782,7 +787,7 @@ export component SettingsPage inherits Window {
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
                     for hk[i] in root.hotkeys: SettingRow {
                         title: root.hotkey-names[i];
-                        description: root.hotkey-help[i];
+                        description: root.hotkey-defaults[i] == "" ? root.hotkey-help[i] : @tr("{} Default: {}", root.hotkey-help[i], root.hotkey-defaults[i]);
                         VerticalLayout {
                             spacing: Space.s1;
                             HotkeyRecorder {
@@ -1566,8 +1571,8 @@ export component SettingsPage inherits Window {
                             ? @tr("Snipdeck couldn’t read your encryption key, so the master password can’t be set or changed right now. Restart Snipdeck to try again.")
                             : root.master-state == 2
                             ? (root.master-locked
-                                ? @tr("A master password is on and your sensitive items are locked.")
-                                : @tr("A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use." | "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use." % root.master-idle-minutes, root.master-idle-minutes))
+                                ? @tr("Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello.")
+                                : @tr("Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello." | "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello." % root.master-idle-minutes, root.master-idle-minutes))
                             : @tr("Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello." | "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello." % root.master-idle-minutes, root.master-idle-minutes);
                         HorizontalLayout {
                             spacing: Space.s2;
@@ -1576,6 +1581,14 @@ export component SettingsPage inherits Window {
                                 focus-request: root.master-focus;
                                 enabled: root.master-state == 1 && root.master-mode == MasterMode.closed;
                                 clicked => { root.open-master(MasterMode.set); }
+                                changed has-focus => {
+                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                }
+                            }
+                            if root.master-state == 2 && !root.master-locked: Button {
+                                text: @tr("Lock now");
+                                enabled: root.master-mode == MasterMode.closed;
+                                clicked => { root.master-lock-requested(); }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                 }

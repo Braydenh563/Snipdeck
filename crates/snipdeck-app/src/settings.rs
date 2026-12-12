@@ -346,17 +346,31 @@ impl HotkeyAction {
         Self::PasteNext,
     ];
 
-    /// The chord of a new install (SPEC §5; `docs/reviews/default-chords.md` says why
-    /// none uses Ctrl+Alt, which is `AltGr` on many layouts). Empty means off: Capture saves the
-    /// clipboard text without asking, so it only works once the user has chosen a chord
-    /// (SPEC 5.5). Paste back and Paste restart are off too: the Panel's buttons do the same, and
-    /// two more chords nobody asked for would only take keys from other programs.
+    /// The name this action goes by in the settings file's `shortcut_tips_shown`.
+    #[must_use]
+    pub const fn tip_key(self) -> &'static str {
+        match self {
+            Self::TogglePanel => "panel",
+            Self::Picker => "picker",
+            Self::Capture => "capture",
+            Self::PasteNext => "paste-next",
+            Self::PasteBack => "paste-back",
+            Self::PasteRestart => "paste-restart",
+        }
+    }
+
+    /// The chord of a new install and of "Reset" (SPEC §5; `docs/reviews/default-chords.md` says why
+    /// the others avoid Ctrl+Alt, which is `AltGr` on many layouts). Capture gets one too, because an
+    /// action with no chord and no suggestion stalls users (hub decision 2026-12-08); an install that
+    /// has none keeps none (`legacy_chord`). Paste back and Paste restart are off: the Panel's
+    /// buttons do the same, and two more chords nobody asked for would only take keys from other programs.
     #[must_use]
     pub const fn default_chord(self) -> &'static str {
         match self {
             Self::TogglePanel => "Ctrl+Shift+Y",
             Self::Picker => "Ctrl+Shift+Space",
-            Self::Capture | Self::PasteBack | Self::PasteRestart => "",
+            Self::Capture => "Ctrl+Alt+C",
+            Self::PasteBack | Self::PasteRestart => "",
             Self::PasteNext => "Ctrl+Shift+U",
         }
     }
@@ -368,9 +382,8 @@ impl HotkeyAction {
         match self {
             Self::TogglePanel => "Ctrl+Alt+Space",
             Self::PasteNext => "Ctrl+Alt+V",
-            Self::Picker | Self::Capture | Self::PasteBack | Self::PasteRestart => {
-                self.default_chord()
-            }
+            Self::Picker | Self::PasteBack | Self::PasteRestart => self.default_chord(),
+            Self::Capture => "",
         }
     }
 }
@@ -985,6 +998,9 @@ pub struct Settings {
     /// The ids of the one-time hints already shown (`hints::Hint::id`): a hint is written here the moment it shows and
     /// never shows again. Unknown ids are kept, so a newer version's hints stay seen after a downgrade.
     pub hints_seen: Vec<String>,
+    /// The global shortcuts the one-time "Tip: {action} is {chord}" toast has been shown for, by
+    /// [`HotkeyAction::tip_key`]. Absent (empty) in older files.
+    pub shortcut_tips_shown: Vec<String>,
     /// The item editor's "More options" (Kind, Title, Colour, Tags, Privacy) is open.
     pub editor_more_open: bool,
     /// The Panel's rows show their 1 to 9 quick-use numbers (the keys work either way).
@@ -1109,6 +1125,7 @@ impl Default for Settings {
             onboarded: false,
             running_notice_seen: false,
             hints_seen: Vec::new(),
+            shortcut_tips_shown: Vec::new(),
             editor_more_open: false,
             show_numbers: true,
             show_symbols_tab: true,
@@ -1391,6 +1408,7 @@ impl Settings {
         field!(onboarded);
         field!(running_notice_seen);
         field!(hints_seen);
+        field!(shortcut_tips_shown);
         field!(editor_more_open);
         field!(show_numbers);
         field!(show_symbols_tab);
@@ -1914,8 +1932,10 @@ mod tests {
         let fresh = Hotkeys::new_install();
         for action in HotkeyAction::ALL {
             let chord = action.default_chord();
+            // Capture is the one default with Alt: the owner chose Ctrl+Alt+C for it (AltGr risk
+            // accepted, see .claude/now.md).
             assert!(
-                !chord.contains("Alt"),
+                action == HotkeyAction::Capture || !chord.contains("Alt"),
                 "{action:?} default {chord} must not use Alt (Ctrl+Alt is AltGr)"
             );
             assert!(
@@ -2685,6 +2705,23 @@ mod tests {
     }
 
     #[test]
+    fn capture_defaults_for_new_installs_and_reset_but_an_old_file_keeps_none() {
+        assert_eq!(HotkeyAction::Capture.default_chord(), "Ctrl+Alt+C");
+        assert_eq!(Settings::new_install().hotkeys.capture, "Ctrl+Alt+C");
+        // Reset takes the new-install chords, including Capture's.
+        let mut s = Settings::default();
+        s.hotkeys.capture.clear();
+        s.reset_section(0);
+        assert_eq!(s.hotkeys, Hotkeys::new_install());
+        assert_eq!(s.hotkeys.capture, "Ctrl+Alt+C");
+        // A chord chosen earlier stays.
+        let old = Settings::from_json(r#"{"hotkeys":{"capture":"Ctrl+Shift+2"}}"#);
+        assert_eq!(old.hotkeys.capture, "Ctrl+Shift+2");
+        // A missing one is off, not the new default.
+        assert_eq!(Settings::from_json("{}").hotkeys.capture, "");
+    }
+
+    #[test]
     fn paste_back_and_restart_are_off_until_the_user_picks_a_chord() {
         for hotkeys in [Settings::new_install().hotkeys, Hotkeys::default()] {
             assert_eq!(hotkeys.chord(HotkeyAction::PasteBack), None);
@@ -2701,17 +2738,6 @@ mod tests {
             read.paste_next, "Ctrl+Alt+V",
             "an old file keeps its legacy Paste next"
         );
-    }
-
-    #[test]
-    fn capture_is_off_until_the_user_picks_a_chord() {
-        assert_eq!(HotkeyAction::Capture.default_chord(), "");
-        assert_eq!(Settings::new_install().hotkeys.capture, "");
-        // A chord chosen earlier stays.
-        let old = Settings::from_json(r#"{"hotkeys":{"capture":"Ctrl+Shift+2"}}"#);
-        assert_eq!(old.hotkeys.capture, "Ctrl+Shift+2");
-        // A missing one is off, not the old default.
-        assert_eq!(Settings::from_json("{}").hotkeys.capture, "");
     }
 
     #[test]

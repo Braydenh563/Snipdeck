@@ -59,6 +59,8 @@ import { QuickAdd } from "components/quick-add.slint";
 import { EdgeScroll } from "components/edge-scroll.slint";
 import { SymbolsView, SymbolRow, SymbolCell, SymbolGroup } from "symbols.slint";
 import { ColoursView, ColourState } from "colours.slint";
+import { ShortcutsSheet, ShortcutGroup } from "components/shortcuts-sheet.slint";
+import { FormScroll } from "components/form.slint";
 
 // One row of the list, as `snipdeck-app`'s `Row`. The quick-use number is the row's position
 // (1-9 for the first nine, used with Alt+N); `masked-preview` stands in for a sensitive item's preview.
@@ -577,6 +579,10 @@ export component PanelWindow inherits Window {
     callback commands-requested();
     // Ctrl+/: the keyboard shortcuts.
     callback shortcuts-requested();
+    // The quick sheet of the user's shortcuts (`?` opens it, Esc closes it). The host fills `shortcut-groups` with the chords
+    // the settings hold now while it is open.
+    in-out property <bool> shortcuts-open: false;
+    in property <[ShortcutGroup]> shortcut-groups;
     callback app-menu-activated(int);
     callback app-menu-dismissed();
     // The paste stack (SPEC 5.1): the items marked from the item menu ARE the stack; Paste next (the hotkey or the bar's
@@ -640,6 +646,10 @@ export component PanelWindow inherits Window {
     callback redo-requested();
     // The footer's "Open Snipdeck" button.
     callback open-requested();
+    // The master password lock (SPEC 5.7): 0 = no password, 1 = sensitive items unlocked, 2 = locked. The footer
+    // shows a small lock mark while a password is set; clicking it while unlocked locks at once (`lock-requested`).
+    in property <int> library-lock: 0;
+    callback lock-requested();
     callback close-requested();
     // The header's drag: pointer down at (x, y) in the window, each move while it is held, and the release. The
     // host moves the window itself from these (and from the cursor on screen, where it can read it).
@@ -1403,6 +1413,13 @@ export component PanelWindow inherits Window {
                 if (event.text == Key.Escape && TipHost.dismiss()) {
                     return accept;
                 }
+                // The quick shortcut sheet owns the keyboard while it is open: Esc (or ? again) closes it.
+                if (root.shortcuts-open) {
+                    if (event.text == Key.Escape || event.text == "?") {
+                        root.shortcuts-open = false;
+                    }
+                    return accept;
+                }
                 // Keyboard move and size: the arrows are the frame's; every other key waits for the mode to end.
                 if (root.frame-mode != 0) {
                     if (event.text == Key.LeftArrow) { root.frame-key(-1, 0, event.modifiers.shift); }
@@ -1627,6 +1644,11 @@ export component PanelWindow inherits Window {
                 }
                 if (event.text == Key.F1) {
                     root.help-requested();
+                    return accept;
+                }
+                // ? lists the user's shortcuts over the Panel (Rust fills the sheet and opens it), unless a text field would take the character.
+                if (event.text == "?" && !search.has-focus && !ColourState.text-focused && !root.field-owns-edit-keys) {
+                    root.shortcuts-requested();
                     return accept;
                 }
                 // F6 and Esc: the toast's actions are reachable from the keyboard, and Esc on one drops the toast.
@@ -3242,7 +3264,7 @@ export component PanelWindow inherits Window {
                                 size: ButtonSize.sm;
                                 enabled: root.stack-position > 0;
                                 disabled-reason: @tr("You are at the first item");
-                                tooltip: root.stack-back-chord == "" ? @tr("Paste the previous item again") : @tr("Paste the previous item again ({})", root.stack-back-chord);
+                                tooltip: root.stack-back-chord == "" ? @tr("Paste the previous item again (no shortcut: Settings > Shortcuts)") : @tr("Paste the previous item again ({})", root.stack-back-chord);
                                 clicked => { root.stack-back(); }
                             }
                         }
@@ -3266,7 +3288,7 @@ export component PanelWindow inherits Window {
                                 size: ButtonSize.sm;
                                 enabled: root.stack-position > 0;
                                 disabled-reason: @tr("You are at the first item");
-                                tooltip: root.stack-restart-chord == "" ? @tr("Start again from the first item") : @tr("Start again from the first item ({})", root.stack-restart-chord);
+                                tooltip: root.stack-restart-chord == "" ? @tr("Start again from the first item (no shortcut: Settings > Shortcuts)") : @tr("Start again from the first item ({})", root.stack-restart-chord);
                                 clicked => { root.stack-restart(); }
                             }
                         }
@@ -3386,6 +3408,43 @@ export component PanelWindow inherits Window {
                                     vertical-alignment: center;
                                     overflow: elide;
                                     accessible-role: AccessibleRole.none;
+                                }
+                            }
+                        }
+                        // The lock mark (SPEC 5.7), only while a master password is set: open while the sensitive items are
+                        // unlocked (a click locks them now), closed while they are locked. Not a Tab stop: "Lock now" is in the
+                        // kebab menu and the command palette for the keyboard.
+                        if root.library-lock != 0: lock-mark := Rectangle {
+                            property <bool> unlocked: root.library-lock == 1;
+                            property <string> words: self.unlocked
+                                ? @tr("Sensitive items are unlocked. Click to lock them now.")
+                                : @tr("Sensitive items are locked.");
+                            width: Space.hit;
+                            height: Space.hit;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: Radius.md;
+                            background: self.unlocked && lock-touch.pressed ? Theme.bg-sunken
+                                : self.unlocked && lock-touch.has-hover ? Theme.bg-hover : transparent;
+                            accessible-role: AccessibleRole.button;
+                            accessible-label: self.words;
+                            accessible-action-default => { if (self.unlocked) { root.lock-requested(); } }
+                            // A tip shown under the pointer follows the state (a click locks, the words change).
+                            changed words => {
+                                if (lock-touch.has-hover) {
+                                    root.tip-set(self.words, self.absolute-position.x, self.absolute-position.y, self.width, self.height, true);
+                                }
+                            }
+                            Icon {
+                                source: lock-mark.unlocked ? Icons.lock-open : Icons.lock;
+                                tint: Theme.text-secondary;
+                                size: Space.s4 * SystemLook.text-scale;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                            }
+                            lock-touch := TouchArea {
+                                clicked => { if (lock-mark.unlocked) { root.lock-requested(); } }
+                                changed has-hover => {
+                                    root.tip-set(lock-mark.words, lock-mark.absolute-position.x, lock-mark.absolute-position.y, lock-mark.width, lock-mark.height, self.has-hover);
                                 }
                             }
                         }
@@ -3936,6 +3995,50 @@ export component PanelWindow inherits Window {
         label: @tr("Open Snipdeck Panel");
         hovered(on) => { root.handle-hovered(on); }
         clicked => { root.handle-clicked(); }
+    }
+
+    // The quick sheet of shortcuts: the user's own chords (global and the Panel's keys), over the whole Panel.
+    if root.shortcuts-open: Rectangle {
+        width: root.width;
+        height: root.height;
+        background: Theme.bg-surface;
+        accessible-role: groupbox;
+        accessible-label: @tr("Keyboard shortcuts");
+        // Nothing behind the sheet takes a click.
+        TouchArea { }
+        VerticalLayout {
+            padding: Space.s3;
+            spacing: Space.s2;
+            HorizontalLayout {
+                spacing: Space.s2;
+                Text {
+                    text: @tr("Keyboard shortcuts");
+                    color: Theme.text-primary;
+                    font-family: Fonts.sans;
+                    font-size: Type.base;
+                    font-weight: Type.semibold;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                    accessible-role: text;
+                }
+                Button {
+                    text: @tr("Close");
+                    size: ButtonSize.sm;
+                    clicked => { root.shortcuts-open = false; }
+                }
+            }
+            FormScroll {
+                vertical-stretch: 1;
+                content-height: sheet.preferred-height;
+                content-width: self.viewport-width;
+                sheet := ShortcutsSheet {
+                    x: 0px;
+                    width: parent.viewport-width;
+                    groups: root.shortcut-groups;
+                }
+            }
+        }
     }
 
     // The window's tooltip layer: last, so no sibling paints over a tooltip and no container clips it.

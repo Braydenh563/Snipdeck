@@ -76,16 +76,8 @@ msgstr "Ein wörtlicher senkrechter Strich oder eine wörtliche Klammer in einem
 msgid "A literal brace in the text."
 msgstr "Eine wörtliche geschweifte Klammer im Text."
 
-msgid "A master password is on and your sensitive items are locked."
-msgstr "Ein Hauptpasswort ist aktiv und deine vertraulichen Textbausteine sind gesperrt."
-
-msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use."
-msgid_plural "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
-msgstr[0] "Ein Hauptpasswort ist aktiv. Snipdeck fragt es beim ersten Verwenden eines vertraulichen Textbausteins und erneut nach {} Minute ohne Nutzung ab."
-msgstr[1] "Ein Hauptpasswort ist aktiv. Snipdeck fragt es beim ersten Verwenden eines vertraulichen Textbausteins und erneut nach {} Minuten ohne Nutzung ab."
-
-msgid "A master password locks your sensitive items."
-msgstr "Ein Master-Passwort sperrt Ihre vertraulichen Textbausteine."
+msgid "A master password locks them: using one then asks for it or Windows Hello, and Lock now locks them again."
+msgstr "Ein Hauptpasswort sperrt sie: Beim Verwenden wird es oder Windows Hello verlangt, und mit „Jetzt sperren“ sperrst du sie wieder."
 
 msgid "A new list on this board"
 msgstr "Eine neue Liste in diesem Board"
@@ -263,9 +255,6 @@ msgstr "Alle"
 msgid "All boards"
 msgstr "Alle Boards"
 
-msgid "All global shortcuts are set."
-msgstr "Alle globalen Tastenkürzel sind festgelegt."
-
 msgid "All items"
 msgstr "Alle Textbausteine"
 
@@ -343,6 +332,9 @@ msgstr "Ein anderes Snipdeck-Kürzel verwendet {} bereits."
 
 msgid "Another app has {}: use the mouse for those"
 msgstr "Eine andere App belegt {}: Nutze dafür die Maus"
+
+msgid "Another app uses this shortcut. Choose another in Settings."
+msgstr "Eine andere App nutzt dieses Tastenkürzel. Wähle in den Einstellungen ein anderes."
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Eine andere Sicherung oder ein anderer Export läuft noch. Versuche es erneut, wenn er beendet ist."
@@ -722,6 +714,9 @@ msgstr "Klick fügt in {} ein · Shift+Klick kopiert"
 
 msgid "Click to use · Shift+click to copy · Right-click for more"
 msgstr "Klicken zum Verwenden · Shift+Klick zum Kopieren · Rechtsklick für mehr"
+
+msgid "Click turns the text back into plain letters."
+msgstr "Ein Klick macht den Text wieder zu normalen Buchstaben."
 
 msgid "Clicking an item"
 msgstr "Klick auf einen Textbaustein"
@@ -1487,6 +1482,9 @@ msgstr "Jeder Textbaustein mit „{}“ erhält „{}“, und „{}“ wird gel�
 msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
 msgstr "Alle Listen mit ihren Textbausteinen. Bearbeiten ändert Name, Farbe, Symbol, Sortierung und Board. Beim Löschen einer Liste wirst du gefragt, was mit ihren Textbausteinen geschieht; du kannst es rückgängig machen."
 
+msgid "Every shortcut you set is registered."
+msgstr "Jedes festgelegte Tastenkürzel ist registriert."
+
 msgid "Everything checks out."
 msgstr "Alles in Ordnung."
 
@@ -1628,11 +1626,29 @@ msgstr "Vergisst die Emojis, Symbole und Farben, die du zuletzt benutzt hast. Su
 msgid "Format"
 msgstr "Format"
 
+msgid "Format: bold"
+msgstr "Format: fett"
+
+msgid "Format: bold italic"
+msgstr "Format: fett kursiv"
+
+msgid "Format: italic"
+msgstr "Format: kursiv"
+
+msgid "Format: strike"
+msgstr "Format: durchgestrichen"
+
+msgid "Format: underline"
+msgstr "Format: unterstrichen"
+
 msgid "Formats"
 msgstr "Formate"
 
 msgid "Formatted"
 msgstr "Formatiert"
+
+msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook. Click pastes it · Shift+click copies it."
+msgstr "Formatiert (behält die Schrift der App): echte Formatierung für Word, OneNote und Outlook. Klick fügt ein · Shift+Klick kopiert."
 
 msgid "Fraktur"
 msgstr "Frakturschrift"
@@ -1777,6 +1793,9 @@ msgstr "Verborgen. Halte die Leertaste gedrückt, um es anzuzeigen."
 
 msgid "Hide Panel"
 msgstr "Panel ausblenden"
+
+msgid "Hide Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Panel ausblenden (kein Tastenkürzel: Einstellungen > Tastenkürzel)"
 
 msgid "Hide Panel ({})"
 msgstr "Panel ausblenden ({})"
@@ -2175,6 +2194,9 @@ msgstr "Sperren nach"
 msgid "Lock later"
 msgstr "Später sperren"
 
+msgid "Lock now"
+msgstr "Jetzt sperren"
+
 msgid "Lock sooner"
 msgstr "Früher sperren"
 
@@ -2247,8 +2269,8 @@ msgstr "Manuell"
 msgid "Manual backup of {}, {}"
 msgstr "Manuelle Sicherung vom {}, {}"
 
-msgid "Mark an item Sensitive to hide it until you reveal it."
-msgstr "Markiere einen Textbaustein als vertraulich, um ihn bis zum Einblenden zu verbergen."
+msgid "Mark an item Sensitive: its text stays hidden until you press and hold on it."
+msgstr "Markiere einen Textbaustein als vertraulich: Sein Text bleibt verborgen, bis du die Maustaste darauf gedrückt hältst."
 
 msgid "Mark items (item menu › Add to paste stack), switch to your app, then press your Paste next shortcut once per item. Set one in Settings first."
 msgstr "Markiere Textbausteine (Menü des Textbausteins › Zum Einfügestapel hinzufügen), wechsle zu deiner App und drücke dein Tastenkürzel für Nächsten einfügen einmal pro Textbaustein. Lege es zuerst in den Einstellungen fest."
@@ -2692,11 +2714,14 @@ msgstr "Wird über die Befehlszeile nicht geprüft."
 msgid "Not set"
 msgstr "Nicht festgelegt"
 
-msgid "Not set: {}."
-msgstr "Nicht festgelegt: {}."
+msgid "Not set. Choose one in Settings > Shortcuts."
+msgstr "Nicht festgelegt. Wähle eines unter Einstellungen > Tastenkürzel."
 
 msgid "Not working"
 msgstr "Funktioniert nicht"
+
+msgid "Not working: {}."
+msgstr "Funktioniert nicht: {}."
 
 msgid "Nothing copied yet"
 msgstr "Noch nichts kopiert"
@@ -2729,6 +2754,9 @@ msgstr "Kein angehefteter Textbaustein passt zu „{}“."
 
 msgid "Nothing pinned yet"
 msgstr "Noch nichts angeheftet"
+
+msgid "Nothing to capture: select or copy text first"
+msgstr "Nichts zu speichern: Text markieren oder kopieren"
 
 msgid "Nothing to paste next. Pin an item, or add one to this list."
 msgstr "Nichts zum Einfügen als Nächstes. Heft einen Textbaustein an oder füge ihn dieser Liste hinzu."
@@ -3075,8 +3103,8 @@ msgstr "Nächsten Textbaustein einfügen"
 msgid "Paste the next item ({})"
 msgstr "Nächsten Textbaustein einfügen ({})"
 
-msgid "Paste the previous item again"
-msgstr "Den vorherigen Textbaustein erneut einfügen"
+msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
+msgstr "Den vorherigen Textbaustein erneut einfügen (kein Tastenkürzel: Einstellungen > Tastenkürzel)"
 
 msgid "Paste the previous item again ({})"
 msgstr "Den vorherigen Textbaustein erneut einfügen ({})"
@@ -3698,11 +3726,11 @@ msgstr "Gespeichert. Dieses Kürzel überschneidet sich mit dem von „{}“; ei
 msgid "Saves every board, list and item as one .snipdeck file in a folder you choose."
 msgstr "Speichert alle Boards, Listen und Textbausteine als eine .snipdeck-Datei in einem Ordner deiner Wahl."
 
-msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
-msgstr "Speichert den Text, der beim Drücken in der Zwischenablage liegt, als neuen Textbaustein in der Liste, die das Panel zeigt."
+msgid "Saves the text you have selected, or else the text on the clipboard, as a new item in the list the Panel shows."
+msgstr "Speichert den markierten Text, sonst den Text in der Zwischenablage, als neuen Textbaustein in der Liste, die das Panel zeigt."
 
-msgid "Saves what you copied last as a new item, from any app."
-msgstr "Speichert das zuletzt Kopierte aus jeder App als neuen Textbaustein."
+msgid "Saves the text you selected, or else what you copied last, as a new item, from any app."
+msgstr "Speichert den markierten Text, sonst das zuletzt Kopierte, als neuen Textbaustein, aus jeder App."
 
 msgid "Saving changed text removes the formatting."
 msgstr "Beim Speichern geänderten Texts wird die Formatierung entfernt."
@@ -3824,6 +3852,20 @@ msgstr "Vertraulich"
 msgid "Sensitive item"
 msgstr "Vertraulicher Textbaustein"
 
+msgid "Sensitive items are locked."
+msgstr "Vertrauliche Textbausteine sind gesperrt."
+
+msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
+msgstr "Vertrauliche Textbausteine sind gesperrt. Zum Verwenden, Anzeigen oder Bearbeiten wird dein Passwort oder Windows Hello verlangt."
+
+msgid "Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+msgid_plural "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+msgstr[0] "Vertrauliche Textbausteine sind jetzt entsperrt. Sie werden nach {} Minute ohne Verwendung gesperrt, ebenso wenn du Windows sperrst oder Snipdeck neu startest. Danach wird dein Passwort oder Windows Hello verlangt."
+msgstr[1] "Vertrauliche Textbausteine sind jetzt entsperrt. Sie werden nach {} Minuten ohne Verwendung gesperrt, ebenso wenn du Windows sperrst oder Snipdeck neu startest. Danach wird dein Passwort oder Windows Hello verlangt."
+
+msgid "Sensitive items are unlocked. Click to lock them now."
+msgstr "Vertrauliche Textbausteine sind entsperrt. Klicke, um sie jetzt zu sperren."
+
 msgid "Sensitive items can’t be typed in, so they have no trigger."
 msgstr "Vertrauliche Textbausteine lassen sich nicht eintippen, deshalb haben sie kein Kürzel."
 
@@ -3916,6 +3958,9 @@ msgstr "Tab „Farben“ anzeigen"
 
 msgid "Show Panel"
 msgstr "Panel anzeigen"
+
+msgid "Show Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Panel anzeigen (kein Tastenkürzel: Einstellungen > Tastenkürzel)"
 
 msgid "Show Panel ({})"
 msgstr "Panel anzeigen ({})"
@@ -4124,8 +4169,8 @@ msgstr "Quadrat"
 msgid "Star"
 msgstr "Stern"
 
-msgid "Start again from the first item"
-msgstr "Wieder beim ersten Textbaustein beginnen"
+msgid "Start again from the first item (no shortcut: Settings > Shortcuts)"
+msgstr "Wieder beim ersten Textbaustein beginnen (kein Tastenkürzel: Einstellungen > Tastenkürzel)"
 
 msgid "Start again from the first item ({})"
 msgstr "Wieder beim ersten Textbaustein beginnen ({})"
@@ -4586,6 +4631,9 @@ msgstr "Das sieht nach einem Passwort oder Schlüssel aus und wurde deshalb nich
 msgid "This screen could not be captured"
 msgstr "Dieser Bildschirm konnte nicht erfasst werden"
 
+msgid "This shortcut is not working. Settings > Shortcuts says why."
+msgstr "Dieses Tastenkürzel funktioniert nicht. Unter Einstellungen > Tastenkürzel steht der Grund."
+
 msgid "This template can’t be read (line {}): {}."
 msgstr "Diese Vorlage kann nicht gelesen werden (Zeile {}): {}."
 
@@ -4618,6 +4666,18 @@ msgstr "Kachelansicht ist nicht verfügbar, solange die Liste Gruppen hat"
 
 msgid "Tints & shades"
 msgstr "Tönungen & Schattierungen"
+
+msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
+msgstr "Tipp: {} hat noch kein Tastenkürzel. Lege unter Einstellungen > Tastenkürzel eines fest."
+
+msgid "Tip: {} is {}"
+msgstr "Tipp: {} ist {}"
+
+msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
+msgstr "Tipp: {} ist {}, aber eine andere App nutzt es bereits. Wähle unter Einstellungen > Tastenkürzel ein anderes."
+
+msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
+msgstr "Tipp: {} ist {}, funktioniert aber nicht. Wähle unter Einstellungen > Tastenkürzel ein anderes."
 
 msgid "Tips"
 msgstr "Tipps"
@@ -4804,6 +4864,9 @@ msgstr "Gruppierung aufheben"
 
 msgid "Ungroup (the group’s menu)"
 msgstr "Gruppierung aufheben (Menü der Gruppe)"
+
+msgid "Unicode letters: they paste into any app, but apps do not see them as formatted. Click rewrites the text above."
+msgstr "Unicode-Buchstaben: Sie lassen sich in jede App einfügen, gelten dort aber nicht als formatiert. Ein Klick schreibt den Text oben um."
 
 msgid "Unlock"
 msgstr "Entsperren"
@@ -5659,6 +5722,9 @@ msgstr "{} - Snipdeck"
 
 msgid "{} - {} - Snipdeck"
 msgstr "{} - {} - Snipdeck"
+
+msgid "{} Default: {}"
+msgstr "{} Standard: {}"
 
 msgid "{} KB"
 msgstr "{} KB"

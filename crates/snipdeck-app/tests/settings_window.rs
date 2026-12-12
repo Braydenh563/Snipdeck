@@ -841,6 +841,7 @@ fn a_shortcut_that_clashes_is_refused_and_says_which_action_has_it() {
     on_ui_thread(|| {
         let r = rig();
         let picker = r.ctl.borrow().settings().hotkeys.picker.clone();
+        let capture_before = r.ctl.borrow().settings().hotkeys.capture.clone();
         r.ui.invoke_hotkey_recorded(2, picker.as_str().into());
         let rows = r.ui.get_hotkeys();
         assert!(
@@ -853,8 +854,8 @@ fn a_shortcut_that_clashes_is_refused_and_says_which_action_has_it() {
         );
         assert_eq!(
             r.ctl.borrow().settings().hotkeys.capture,
-            "",
-            "unchanged: Capture is off until a shortcut is set"
+            capture_before,
+            "unchanged: the refused shortcut was not stored"
         );
         assert_eq!(r.ctl.borrow().settings_wait(), None, "nothing to write");
         // A good one afterwards clears the message.
@@ -987,9 +988,9 @@ fn the_test_button_listens_for_the_press_and_a_failed_chord_offers_one_click_alt
     on_ui_thread(|| {
         let r = rig();
         let row = |i: usize| r.ui.get_hotkeys().row_data(i).unwrap();
-        // Registered, not yet proven (3); Capture has no chord (0).
+        // Registered, not yet proven (3), Capture included: a new install has its default.
         assert_eq!(row(0).state, 3);
-        assert_eq!(row(2).state, 0);
+        assert_eq!(row(2).state, 3);
         assert_eq!(row(0).alternatives.row_count(), 0);
 
         r.ui.invoke_hotkey_test_requested(0);
@@ -2589,6 +2590,44 @@ fn texts(r: &Rig, text: &str) -> usize {
         .count()
 }
 
+/// Owner report 2026-12-08: "I havent been asked for a password". Setting the password leaves this
+/// session unlocked; the row says so in plain words and offers "Lock now".
+#[test]
+fn the_privacy_row_says_the_items_are_unlocked_and_lock_now_locks_them() {
+    on_ui_thread(|| {
+        let r = master_rig();
+        r.ctl
+            .borrow_mut()
+            .set_master_password(password(), password())
+            .expect("set");
+        r.binding.redraw();
+        assert!(!r.ctl.borrow().library_locked(), "set leaves it unlocked");
+        assert_eq!(
+            master_row(&r).accessible_description().as_deref(),
+            Some(
+                "Sensitive items are unlocked now. They lock after 15 minutes without use, when you \
+                 lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+            )
+        );
+        click(&r, "Lock now");
+        assert!(r.ctl.borrow().library_locked());
+        r.binding.redraw();
+        assert_eq!(
+            master_row(&r).accessible_description().as_deref(),
+            Some(
+                "Sensitive items are locked. Using, showing or editing one asks for your password or \
+                 Windows Hello."
+            )
+        );
+        assert!(
+            ElementHandle::find_by_accessible_label(&r.ui, "Lock now")
+                .next()
+                .is_none(),
+            "nothing to lock"
+        );
+    });
+}
+
 #[test]
 fn a_machine_without_key_protection_says_so_and_offers_nothing() {
     on_ui_thread(|| {
@@ -3443,12 +3482,13 @@ fn the_hello_row_appears_with_a_password_and_a_ready_hello_and_the_switch_seals(
         assert!(!r.ui.get_hello_unlock(), "off by default");
         assert_eq!(hello.prompts(), 0);
 
-        // The switch turns it on: two prompts for the first seal, the setting is saved on.
+        // The switch turns it on: two Windows prompts in all (make the credential, one signature),
+        // the setting is saved on.
         r.ui.invoke_hello_unlock_toggled(true);
         slint::platform::update_timers_and_animations();
         assert!(r.ui.get_hello_unlock());
         assert!(r.ctl.borrow().settings().hello_unlock);
-        assert_eq!(hello.prompts(), 2);
+        assert_eq!((hello.creates(), hello.prompts()), (1, 1));
 
         // A failing Hello puts the switch back off.
         r.ui.invoke_hello_unlock_toggled(false);

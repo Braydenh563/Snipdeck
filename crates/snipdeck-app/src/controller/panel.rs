@@ -67,6 +67,9 @@ pub enum AppMenuEntry {
     Dock,
     /// Switch the global hotkeys off and on (checked while they are off).
     PauseHotkeys,
+    /// Lock the sensitive items now (shown only while a master password is set and they are
+    /// unlocked; the same path as the Lock command).
+    LockNow,
     /// Keep the Panel on top of other windows (checked while it is). The header button does the same;
     /// at large text sizes the button leaves the header and this row is the only way (audit 2, item 1).
     KeepOnTop,
@@ -84,7 +87,7 @@ pub enum AppMenuEntry {
     Troubleshoot,
     /// Help: the user guide.
     UserGuide,
-    /// Help: the keyboard shortcuts (Ctrl+/).
+    /// The quick shortcut sheet over the Panel (Ctrl+/), just after Commands.
     Shortcuts,
     /// Help: the Tips tab.
     Tips,
@@ -223,18 +226,20 @@ const FRAME_STEP: u32 = 16;
 
 /// The kebab menu's rows. Help is a group of three rows under a line, because the Panel's
 /// `Menu` has no sub-menus.
-pub const APP_MENU: [AppMenuEntry; 27] = [
+pub const APP_MENU: [AppMenuEntry; 28] = [
     AppMenuEntry::Undo,
     AppMenuEntry::Redo,
     AppMenuEntry::Separator,
     AppMenuEntry::PasteStack,
     AppMenuEntry::Commands,
+    AppMenuEntry::Shortcuts,
     AppMenuEntry::Settings,
     AppMenuEntry::Separator,
     AppMenuEntry::Open,
     AppMenuEntry::NewSnippet,
     AppMenuEntry::Screenshot,
     AppMenuEntry::PauseHotkeys,
+    AppMenuEntry::LockNow,
     AppMenuEntry::SelectOrDelete,
     AppMenuEntry::Separator,
     AppMenuEntry::Group(AppGroup::Window),
@@ -244,7 +249,6 @@ pub const APP_MENU: [AppMenuEntry; 27] = [
     AppMenuEntry::SizeFrame,
     AppMenuEntry::ResetGeometry,
     AppMenuEntry::Group(AppGroup::Help),
-    AppMenuEntry::Shortcuts,
     AppMenuEntry::Tips,
     AppMenuEntry::Troubleshoot,
     AppMenuEntry::UserGuide,
@@ -266,9 +270,7 @@ impl AppMenuEntry {
             | Self::MoveFrame
             | Self::SizeFrame
             | Self::ResetGeometry => Some(AppGroup::Window),
-            Self::Shortcuts | Self::Tips | Self::Troubleshoot | Self::UserGuide | Self::About => {
-                Some(AppGroup::Help)
-            }
+            Self::Tips | Self::Troubleshoot | Self::UserGuide | Self::About => Some(AppGroup::Help),
             _ => None,
         }
     }
@@ -343,6 +345,10 @@ where
                 self.set_hotkeys_paused(!self.session.hotkeys_paused);
                 vec![Effect::SetHotkeysPaused(self.session.hotkeys_paused)]
             }
+            AppMenuEntry::LockNow => {
+                self.lock_now();
+                Vec::new()
+            }
             AppMenuEntry::KeepOnTop => {
                 self.choose_on_top(!self.on_top);
                 Vec::new()
@@ -356,7 +362,7 @@ where
             AppMenuEntry::ResetGeometry => self.reset_panel_geometry(),
             AppMenuEntry::Troubleshoot => vec![Effect::OpenHelp(HelpTopic::Troubleshoot)],
             AppMenuEntry::UserGuide => vec![Effect::OpenHelp(HelpTopic::Guide)],
-            AppMenuEntry::Shortcuts => vec![Effect::OpenHelp(HelpTopic::Shortcuts)],
+            AppMenuEntry::Shortcuts => vec![Effect::ShowShortcutSheet],
             AppMenuEntry::Tips => vec![Effect::OpenHelp(HelpTopic::Tips)],
             AppMenuEntry::About => vec![Effect::OpenHelp(HelpTopic::About)],
             AppMenuEntry::Quit => vec![Effect::Quit],

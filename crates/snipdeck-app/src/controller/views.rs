@@ -38,6 +38,8 @@ pub enum OwnFocus {
 pub enum Effect {
     /// Show the Panel without taking focus.
     ShowPanel,
+    /// Open the Panel's quick shortcut sheet (the Panel menu's Keyboard shortcuts, Ctrl+/).
+    ShowShortcutSheet,
     /// Put the shown Panel in front of the Main window, which just took the focus, without
     /// activating it (an unpinned Panel; a pinned one is topmost already).
     RaisePanel,
@@ -436,6 +438,9 @@ pub struct View {
     pub reorder_offer: bool,
     /// "Pause shortcuts" is on (its menu row is checked).
     pub hotkeys_paused: bool,
+    /// The master password lock: `None` without a password, else whether sensitive items are
+    /// locked now. Drives the kebab's "Lock now" row and the header's lock mark.
+    pub library_lock: Option<bool>,
     /// The Picker, while it is open.
     pub picker: Option<PickerView>,
     /// The template fill form, while it is open.

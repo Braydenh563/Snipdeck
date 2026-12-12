@@ -103,6 +103,7 @@ impl Command {
             | Self::Paused(_, r)
             | Self::DoubleClickOpens(_, r)
             | Self::History(_, _, r)
+            | Self::LockAvailable(_, r)
             | Self::Labels(_, r) => r,
         }
     }
@@ -117,6 +118,7 @@ enum Command {
     Tooltip(String, Reply),
     Paused(bool, Reply),
     History(bool, bool, Reply),
+    LockAvailable(bool, Reply),
     Labels(Box<TrayLabels>, Reply),
     DoubleClickOpens(bool, Reply),
 }
@@ -193,6 +195,10 @@ impl Tray for WinTray {
 
     fn set_history(&mut self, available: bool, paused: bool) -> Result<(), Error> {
         self.call(|reply| Command::History(available, paused, reply))
+    }
+
+    fn set_lock_available(&mut self, available: bool) -> Result<(), Error> {
+        self.call(|reply| Command::LockAvailable(available, reply))
     }
 
     fn set_labels(&mut self, labels: TrayLabels) -> Result<(), Error> {
@@ -449,6 +455,11 @@ impl TrayHandler {
             Command::History(available, paused, reply) => {
                 // The menu is built from the model on every right click: nothing to redraw.
                 self.model.borrow_mut().set_history(available, paused);
+                let _ = reply.send(Ok(()));
+            }
+            Command::LockAvailable(available, reply) => {
+                // The menu is built from the model on every right click: nothing to redraw.
+                self.model.borrow_mut().set_lock_available(available);
                 let _ = reply.send(Ok(()));
             }
             Command::Labels(labels, reply) => {

@@ -11,7 +11,7 @@ use crate::{
     host::ClipboardText,
     item_editor::Origin,
     main_window::{Section, ViewMode},
-    settings::{RowDensity, Theme},
+    settings::{HotkeyAction, RowDensity, Theme},
 };
 
 /// The item action a command stands for (the commands that act on the row under the cursor).
@@ -206,7 +206,10 @@ where
             Command::ImportLibrary => self.settings_action(SettingsAction::Import),
             Command::ExportLibrary => self.settings_action(SettingsAction::Export),
             Command::BackUpNow => self.settings_action(SettingsAction::BackUp),
-            Command::ShowPanel | Command::HidePanel => self.main_toggle_panel(),
+            Command::ShowPanel | Command::HidePanel => {
+                self.main_toggle_panel();
+                self.teach_shortcut(HotkeyAction::TogglePanel);
+            }
             Command::Undo => self.undo(),
             Command::Redo => self.redo(),
             Command::NewBoard => self.main_new_board(),
@@ -217,10 +220,14 @@ where
             Command::Symbols | Command::Colours | Command::PickColour | Command::SavedColours => {
                 self.run_tab_command(command);
             }
-            Command::OpenPicker => self.open_picker(),
-            Command::QuickCapture => self.quick_capture(),
+            Command::OpenPicker => {
+                self.open_picker();
+                self.teach_shortcut(HotkeyAction::Picker);
+            }
+            Command::QuickCapture => self.quick_capture_clicked(),
             Command::PasteNext => {
                 self.paste_next();
+                self.teach_shortcut(HotkeyAction::PasteNext);
             }
             Command::GroupItems => self.main_group_marked(cursor),
             Command::FoldGroup => self.main_group_collapse(cursor, None),
