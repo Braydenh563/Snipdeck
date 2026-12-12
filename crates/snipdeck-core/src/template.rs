@@ -1281,14 +1281,15 @@ impl Template {
                             Some(parts) => write_parts(out, &at, parts, ctx.locale),
                             None => out.push_str(&time_string(&at, ctx.locale)),
                         },
-                        (None, Moment::DateTime) => match &ctx.moment_formats.datetime {
-                            Some(parts) => write_parts(out, &at, parts, ctx.locale),
-                            None => {
+                        (None, Moment::DateTime) => {
+                            if let Some(parts) = &ctx.moment_formats.datetime {
+                                write_parts(out, &at, parts, ctx.locale);
+                            } else {
                                 out.push_str(&date_string(&at, ctx.locale.date));
                                 out.push_str(" ");
                                 out.push_str(&time_string(&at, ctx.locale));
                             }
-                        },
+                        }
                     }
                 }
                 Part::Uuid => {
