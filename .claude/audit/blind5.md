@@ -56,7 +56,7 @@ Base `claude/compassionate-pascal-pod8ux` at dfa50fd. Report only; no code chang
 | L13 selection after Undo | Fixed | Delete row 1, Ctrl+Z: restored row 1 is `selected`. |
 | L14 no way back to the Panel from Main | **Still open, re-verified** (L4 below) | Main toolbar: Board, Collapse sidebar, Undo, Redo, Commands, View, Detail pane, New item. |
 | L15 high contrast Theme radios | Fixed | Panel desc "High contrast (from Windows)", radios read only. |
-| L16 Colours hint overlap at 225 % | P3_L16 |
+| L16 Colours hint overlap at 225 % | Fixed | The tab scrolls: `combo box "Values as" [18,855 270x63]` ends at y=918, where the hint [18,918 603x90] starts. |
 
 ## Findings
 
@@ -175,7 +175,7 @@ Area: `crates/snipdeck-ui/ui/board_manager.slint`, `controller/main_ctl/boards.r
 Repro: New item, paste 36,000 characters.
 Measured: `label "This text is 35 KB. It opens a part at a time, so typing stays fast; all the
 parts are saved together." [1125,456 516x48]` lies under the button bar (Cancel at y=477) and is
-not drawn. A long item's details title is cut mid-word with no ellipsis.
+not drawn.
 Fix: lay the note out above the buttons.
 Area: `crates/snipdeck-ui/ui/editors.slint`.
 ![hidden note](blind5/coord-longtext-note-hidden.png)
@@ -195,10 +195,9 @@ Area: `panel.slint` (stack bar), `controller/commands_ctl.rs`, `controller/item_
 **M12. Palettes: created without a name, and the result is hard to read.**
 Measured: Colours > "Save to…" > "New palette…" makes "New palette 1" at once (toast "Saved to
 New palette 1"); no name is asked. In the palette view the swatch strip is `unknown ""
-[44,492 320x32]`: no name, no colour count. "Copy all as HEX" answers only "Copied". "Export as
-text" on the Colours list gives no toast or dialog.
+[44,492 320x32]`: no name, no colour count. "Copy all as HEX" answers only "Copied".
 Fix: ask for the name (or put the new tab into rename); name the strip "Palette, N colours";
-toast "Copied 5 colours as HEX"; confirm the export.
+toast "Copied 5 colours as HEX".
 Area: `colours.slint`, `controller/palette_ctl.rs`, `toast_texts.slint`.
 ![strip](blind5/coord-palette-strip.png)
 
@@ -282,6 +281,9 @@ folder); clipboard capture into Recent; the eyedropper; Windows UIA and Narrator
 - P1: Fill in template window far from both windows: it is [0,844 440x356], directly under the
   Panel [44,360 320x480], as in round 4.
 - P1: no F6 pane switching in the Main window: a wish, not repeated as a defect.
+- P1: "Export as text" on the Colours list gives no feedback: repeated (no window, no toast,
+  clipboard unchanged), but it most likely opens a file dialog, which cannot show here.
+- P1: a long item's details title is cut mid-word without an ellipsis: not repeated for time.
 - P2: Colours tab missing from the tree after a paste; focus lost after Ctrl+S in the Colour
   field: not reproduced.
 P34_LEFT
