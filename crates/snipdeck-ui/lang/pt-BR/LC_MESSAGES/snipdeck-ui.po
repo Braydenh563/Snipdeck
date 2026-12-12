@@ -263,6 +263,9 @@ msgstr "Todos os trechos"
 msgid "All lists"
 msgstr "Todas as listas"
 
+msgid "All {} pasted"
+msgstr "Todos os {} colados"
+
 msgid "Alpha"
 msgstr "Alfa"
 

@@ -263,6 +263,9 @@ msgstr "Tous les extraits"
 msgid "All lists"
 msgstr "Toutes les listes"
 
+msgid "All {} pasted"
+msgstr "Les {} collés"
+
 msgid "Alpha"
 msgstr "Alpha"
 

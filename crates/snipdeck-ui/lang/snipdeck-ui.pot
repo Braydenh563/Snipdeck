@@ -346,6 +346,10 @@ msgstr ""
 msgid "All lists"
 msgstr ""
 
+#: ui/panel.slint:3154 ui/panel.slint:3168
+msgid "All {} pasted"
+msgstr ""
+
 #: ui/colours.slint:1468
 msgid "Alpha"
 msgstr ""

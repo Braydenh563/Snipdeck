@@ -261,6 +261,9 @@ msgstr "すべてのスニペット"
 msgid "All lists"
 msgstr "すべてのリスト"
 
+msgid "All {} pasted"
+msgstr "{} 件すべて貼り付け済み"
+
 msgid "Alpha"
 msgstr "アルファ"
 

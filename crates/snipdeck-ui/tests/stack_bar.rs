@@ -63,6 +63,17 @@ fn the_bar_names_the_chord_before_and_while_a_stack_runs() {
     assert_golden("panel-stack-running-long-light", &render(&h));
 }
 
+/// After the last marked item is pasted the bar says so, not "4 of 3" with an empty title.
+#[test]
+fn the_bar_after_the_last_item_says_all_pasted() {
+    let h = panel(false);
+    h.component.set_stack_chord("Ctrl+Shift+U".into());
+    h.component.set_stack_running(true);
+    h.component.set_stack_position(3);
+    h.component.set_stack_next_title("".into());
+    assert_golden("panel-stack-done-light", &render(&h));
+}
+
 #[test]
 fn the_bar_without_a_chord_offers_settings() {
     let h = panel(false);

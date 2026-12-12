@@ -3151,7 +3151,7 @@ export component PanelWindow inherits Window {
                     background: Theme.accent-subtle;
                     // A group of controls (Paste next, End), not one text: a screen reader must reach the buttons.
                     accessible-role: AccessibleRole.groupbox;
-                    accessible-label: (root.pastes ? @tr("Paste stack, item {} of {}, next: {}, into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("Paste stack, item {} of {}, next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title))
+                    accessible-label: (root.stack-position >= root.stack-count ? @tr("All {} pasted", root.stack-count) : root.pastes ? @tr("Paste stack, item {} of {}, next: {}, into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("Paste stack, item {} of {}, next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title))
                         + ". "
                         + (root.stack-chord == ""
                             ? @tr("Set a Paste next shortcut in Settings")
@@ -3165,7 +3165,7 @@ export component PanelWindow inherits Window {
                             alignment: center;
                             Text {
                                 // The Target stays on the bar: during a stack it matters most where the next paste goes.
-                                text: root.pastes ? @tr("{} of {} · next: {} · into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("{} of {} · next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title);
+                                text: root.stack-position >= root.stack-count ? @tr("All {} pasted", root.stack-count) : root.pastes ? @tr("{} of {} · next: {} · into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("{} of {} · next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title);
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 color: Theme.accent-text;

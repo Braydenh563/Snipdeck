@@ -263,6 +263,9 @@ msgstr "Alle Textbausteine"
 msgid "All lists"
 msgstr "Alle Listen"
 
+msgid "All {} pasted"
+msgstr "Alle {} eingefügt"
+
 msgid "Alpha"
 msgstr "Alpha"
 

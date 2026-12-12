@@ -263,6 +263,9 @@ msgstr "Todos los fragmentos"
 msgid "All lists"
 msgstr "Todas las listas"
 
+msgid "All {} pasted"
+msgstr "Los {} pegados"
+
 msgid "Alpha"
 msgstr "Alfa"
 
