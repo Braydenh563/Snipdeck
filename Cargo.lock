@@ -4602,6 +4602,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "snipdeck-shell"
+version = "1.0.0"
+dependencies = [
+ "snipdeck-platform",
+ "windows",
+]
+
+[[package]]
 name = "snipdeck-store"
 version = "1.0.0"
 dependencies = [
