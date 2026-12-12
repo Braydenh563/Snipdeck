@@ -35,7 +35,7 @@ fn app_exe() -> Option<PathBuf> {
     unsafe {
         GetModuleHandleExW(
             GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-            PCWSTR(app_exe as *const () as *const u16),
+            PCWSTR((app_exe as *const ()).cast::<u16>()),
             &raw mut module,
         )
         .ok()?;
@@ -113,7 +113,8 @@ impl IExplorerCommand_Impl for Command_Impl {
     fn GetState(&self, _items: Ref<'_, IShellItemArray>, _ok_to_be_slow: BOOL) -> Result<u32> {
         // Quick: two registry reads and a file check.
         let shown = registry::state().enabled && app_exe().is_some();
-        Ok(if shown { ECS_ENABLED.0 } else { ECS_HIDDEN.0 } as u32)
+        let state = if shown { ECS_ENABLED } else { ECS_HIDDEN };
+        Ok(state.0.cast_unsigned())
     }
 
     fn Invoke(&self, items: Ref<'_, IShellItemArray>, _context: Ref<'_, IBindCtx>) -> Result<()> {

@@ -16,7 +16,15 @@
 
 #![cfg(windows)]
 // COM exports and vtable callbacks are unsafe by nature; this crate has no other `unsafe`.
-#![allow(unsafe_code)]
+#![allow(
+    unsafe_code,
+    reason = "COM exports and vtable callbacks are unsafe by nature"
+)]
+#![allow(
+    clippy::inline_always,
+    clippy::ref_as_ptr,
+    reason = "the code `#[implement]` generates"
+)]
 
 mod command;
 mod server;
