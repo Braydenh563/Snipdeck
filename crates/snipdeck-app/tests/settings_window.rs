@@ -971,6 +971,60 @@ fn a_shortcut_that_clashes_is_refused_and_says_which_action_has_it() {
 }
 
 #[test]
+fn recording_one_shortcut_reports_what_registering_all_of_them_found() {
+    on_ui_thread(|| {
+        let r = rig();
+        let initial = Hotkeys::new_install();
+        r.ctl
+            .borrow_mut()
+            .update_settings(|s| s.hotkeys = initial.clone());
+        // The capture shortcut was taken by another program at start.
+        r.host
+            .hotkeys
+            .borrow_mut()
+            .taken
+            .push(initial.capture.clone());
+        let problems = settings_binding::apply_hotkeys(&mut *r.host.hotkeys.borrow_mut(), &initial);
+        assert_eq!(problems.len(), 1);
+        r.ctl.borrow_mut().report_hotkey_problems(&problems);
+        assert!(
+            r.ctl
+                .borrow()
+                .hotkey_problem(HotkeyAction::Capture)
+                .is_some()
+        );
+
+        // The other program let go; recording another shortcut registers every chord again, and
+        // the capture row works now (audit 5 bindings 5).
+        r.host.hotkeys.borrow_mut().taken.clear();
+        r.ui.invoke_hotkey_recorded(0, "Ctrl+Alt+Y".into());
+        assert_eq!(r.ctl.borrow().settings().hotkeys.toggle_panel, "Ctrl+Alt+Y");
+        assert!(
+            r.ctl
+                .borrow()
+                .hotkey_problem(HotkeyAction::Capture)
+                .is_none(),
+            "a shortcut that registers now is not still reported as failing"
+        );
+
+        // Another program takes the paste next chord; recording a third one reports it.
+        r.host
+            .hotkeys
+            .borrow_mut()
+            .taken
+            .push(initial.paste_next.clone());
+        r.ui.invoke_hotkey_recorded(0, "Ctrl+Alt+Z".into());
+        assert!(
+            r.ctl
+                .borrow()
+                .hotkey_problem(HotkeyAction::PasteNext)
+                .is_some(),
+            "a shortcut that newly fails is reported, not dropped"
+        );
+    });
+}
+
+#[test]
 fn a_shortcut_another_program_owns_is_refused_and_the_old_ones_stay_registered() {
     on_ui_thread(|| {
         let r = rig();

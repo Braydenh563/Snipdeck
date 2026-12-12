@@ -78,6 +78,10 @@ mod imp {
             self.0.refocus_target()
         }
 
+        fn own_foreground(&self) -> bool {
+            self.0.own_foreground()
+        }
+
         fn caret(&self) -> Option<snipdeck_platform::route::ScreenRect> {
             self.0.caret()
         }

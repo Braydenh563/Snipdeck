@@ -11,9 +11,10 @@
 use std::time::Duration;
 
 use snipdeck_platform::{
+    clipboard_watch::RichClip,
     keys::copy_sequence,
     payload::{Data, Payload},
-    pipeline::{Clipboard, Env, Keyboard, Timing, held_after_release},
+    pipeline::{Clipboard, Env, Keyboard, POLL_INTERVAL, RELEASE_WAIT_CAP, Timing},
     route::Route,
 };
 
@@ -49,47 +50,157 @@ pub fn copy_is_safe(route: &Route, app: Option<&str>) -> bool {
     ) && !app.is_some_and(|a| CONSOLES.iter().any(|c| a.eq_ignore_ascii_case(c)))
 }
 
+/// How a selection grab ended.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Grab {
+    /// The Target copied its selection: the clipboard as the copy left it (text, and the
+    /// formatted flavours that came with it).
+    Selection(RichClip),
+    /// The Target's copy carries a "keep me out" mark (a password manager): nothing is read.
+    Excluded,
+    /// The Target was asked to copy and did not answer in time: nothing was selected, or it is
+    /// slow. A late copy may still land on the clipboard.
+    NoAnswer,
+    /// The copy could not be asked for (the key did not go out, or the clipboard would not take
+    /// the probe), or the clipboard could not be put back whole: nothing is used.
+    Unavailable,
+}
+
+/// A selection grab in progress: the probe is on the clipboard and the Target is being asked to
+/// copy. It never sleeps: [`poll`](Self::poll) is called about every
+/// [`POLL_INTERVAL`](snipdeck_platform::pipeline::POLL_INTERVAL) and answers `None` until the
+/// grab is over, with the user's clipboard put back whatever happened.
+pub struct PendingCapture<C: Clipboard> {
+    snapshot: Option<C::Snapshot>,
+    written: C::Written,
+    stage: Stage,
+    next_look: Duration,
+}
+
+/// Where a grab is.
+#[derive(Debug, Clone, Copy)]
+enum Stage {
+    /// Waiting for the probe to be the clipboard's content (this many looks so far).
+    Confirming(u32),
+    /// Waiting for the user to let go of `Alt` or `Win` (since when), as a paste does.
+    Releasing(Duration),
+    /// `Ctrl+C` is out; waiting for the clipboard to stop being the probe (looks so far).
+    Answering(u32),
+}
+
+impl<C: Clipboard + ClipboardText> PendingCapture<C> {
+    /// Saves the user's clipboard and puts the probe on it. `None` when the clipboard could not
+    /// be kept whole or the probe could not be written (then nothing is touched).
+    pub fn begin<K: Keyboard, T: Timing>(env: &mut Env<'_, C, K, T>) -> Option<Self> {
+        let snapshot = env.clipboard.snapshot().ok()?;
+        if !env.clipboard.is_complete(&snapshot) {
+            return None;
+        }
+        let probe = Payload::new(vec![Data::Text(PROBE.to_owned())])?;
+        let written = env.clipboard.write_transient(&probe).ok()?;
+        Some(Self {
+            snapshot: Some(snapshot),
+            written,
+            stage: Stage::Confirming(0),
+            next_look: env.timing.now(),
+        })
+    }
+
+    /// One look, without waiting: `None` while the grab goes on, the answer when it is over.
+    pub fn poll<K: Keyboard, T: Timing>(&mut self, env: &mut Env<'_, C, K, T>) -> Option<Grab> {
+        let now = env.timing.now();
+        if now < self.next_look {
+            return None;
+        }
+        loop {
+            match self.stage {
+                Stage::Confirming(looks) => {
+                    if env.clipboard.write_confirmed(&self.written) {
+                        self.stage = Stage::Releasing(now);
+                    } else if looks + 1 >= POLLS {
+                        return Some(self.finish(env, Grab::Unavailable));
+                    } else {
+                        self.stage = Stage::Confirming(looks + 1);
+                        self.next_look = now + POLL;
+                        return None;
+                    }
+                }
+                Stage::Releasing(since) => {
+                    let held = env.keyboard.held_modifiers();
+                    if (held.alt || held.win) && now.saturating_sub(since) < RELEASE_WAIT_CAP {
+                        self.next_look = now + POLL_INTERVAL;
+                        return None;
+                    }
+                    if env.keyboard.send(&copy_sequence(held)).is_err() {
+                        return Some(self.finish(env, Grab::Unavailable));
+                    }
+                    self.stage = Stage::Answering(0);
+                    self.next_look = now + POLL;
+                    return None;
+                }
+                Stage::Answering(looks) => {
+                    if let Some(text) = env.clipboard.read_text()
+                        && text != PROBE
+                    {
+                        let rich = env.clipboard.read_rich();
+                        let grab = if rich.excluded {
+                            Grab::Excluded
+                        } else if text.trim().is_empty() {
+                            Grab::NoAnswer
+                        } else {
+                            // The text read first is the one to keep when the second read
+                            // raced a newer copy and found none.
+                            Grab::Selection(RichClip {
+                                text: rich.text.or(Some(text)),
+                                ..rich
+                            })
+                        };
+                        return Some(self.finish(env, grab));
+                    }
+                    if looks + 1 >= POLLS {
+                        return Some(self.finish(env, Grab::NoAnswer));
+                    }
+                    self.stage = Stage::Answering(looks + 1);
+                    self.next_look = now + POLL;
+                    return None;
+                }
+            }
+        }
+    }
+
+    /// Puts the user's clipboard back whatever happened. A failure to put it back is the
+    /// clipboard's own error: there is nothing better to do than not use the text.
+    fn finish<K: Keyboard, T: Timing>(&mut self, env: &mut Env<'_, C, K, T>, grab: Grab) -> Grab {
+        let Some(snapshot) = self.snapshot.take() else {
+            return Grab::Unavailable;
+        };
+        if env.clipboard.restore_forced(snapshot).is_err() {
+            return Grab::Unavailable;
+        }
+        grab
+    }
+}
+
 /// The text selected in the Target, or `None` when nothing is selected, the Target does not
-/// answer, or the clipboard could not be kept whole (then nothing is touched).
+/// answer, or the clipboard could not be kept whole (then nothing is touched). Waits for the
+/// answer: for a caller that needs the text before it goes on (`{selection}`); the capture
+/// hotkey polls a [`PendingCapture`] instead.
 pub fn capture<C, K, T>(env: &mut Env<'_, C, K, T>) -> Option<String>
 where
     C: Clipboard + ClipboardText,
     K: Keyboard,
     T: Timing,
 {
-    let snapshot = env.clipboard.snapshot().ok()?;
-    if !env.clipboard.is_complete(&snapshot) {
-        return None;
-    }
-    let probe = Payload::new(vec![Data::Text(PROBE.to_owned())])?;
-    let written = env.clipboard.write_transient(&probe).ok()?;
-    let mut ready = false;
-    for _ in 0..POLLS {
-        if env.clipboard.write_confirmed(&written) {
-            ready = true;
-            break;
+    let mut pending = PendingCapture::begin(env)?;
+    loop {
+        if let Some(grab) = pending.poll(env) {
+            return match grab {
+                Grab::Selection(clip) => clip.text.filter(|t| !t.is_empty()),
+                _ => None,
+            };
         }
-        env.timing.sleep(POLL);
+        env.timing.sleep(POLL_INTERVAL);
     }
-    let mut answer = None;
-    let held = held_after_release(env.keyboard, env.timing);
-    if ready && env.keyboard.send(&copy_sequence(held)).is_ok() {
-        for _ in 0..POLLS {
-            match env.clipboard.read_text() {
-                Some(text) if text != PROBE => {
-                    answer = Some(text);
-                    break;
-                }
-                _ => env.timing.sleep(POLL),
-            }
-        }
-    }
-    // The user's clipboard comes back whatever happened. A failure to put it back is the
-    // clipboard's own error: there is nothing better to do than not use the text.
-    if env.clipboard.restore_forced(snapshot).is_err() {
-        return None;
-    }
-    answer.filter(|t| !t.is_empty())
 }
 
 #[cfg(test)]

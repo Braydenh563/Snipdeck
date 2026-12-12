@@ -69,6 +69,7 @@ pub mod placement;
 pub mod platform;
 pub(crate) mod popup_window;
 pub mod presses;
+pub(crate) mod query_wait;
 pub mod recent;
 pub mod repaint;
 pub mod screen_clip;

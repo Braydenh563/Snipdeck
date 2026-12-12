@@ -1480,10 +1480,6 @@ impl Settings {
         field!(symbol_tone);
         field!(symbol_icon_px);
         field!(symbol_icon_dark_ink);
-        settings.symbol_tone = settings.symbol_tone.min(5);
-        if !ICON_PNG_SIZES.contains(&settings.symbol_icon_px) {
-            settings.symbol_icon_px = 64;
-        }
         settings.colour_fields(map);
         field!(panel_hide_after_use);
         field!(panel_start_visible);
@@ -1503,30 +1499,18 @@ impl Settings {
             };
         }
         colour_field!(show_colours_tab);
-        // One bad recent must not drop the rest; one whose hex is not a colour goes too.
+        // One bad recent must not drop the rest (`sanitize` drops the one whose hex is no colour).
         if let Some(serde_json::Value::Array(items)) = map.get("colours_recent") {
             self.colours_recent = items
                 .iter()
                 .filter_map(|v| {
                     serde_json::from_value::<snipdeck_colour::RecentColour>(v.clone()).ok()
                 })
-                .filter(|r| snipdeck_colour::Rgba8::from_hex(&r.hex).is_some())
                 .collect();
         }
         colour_field!(colour_format);
-        if !self.colour_format.can_be_default() {
-            self.colour_format = snipdeck_colour::Format::Hex;
-        }
-        for (key, slot) in [
-            ("colour_current", &mut self.colour_current),
-            ("colour_contrast_with", &mut self.colour_contrast_with),
-        ] {
-            if let Some(text) = map.get(key).and_then(serde_json::Value::as_str)
-                && snipdeck_colour::Rgba8::from_hex(text).is_some()
-            {
-                text.clone_into(slot);
-            }
-        }
+        colour_field!(colour_current);
+        colour_field!(colour_contrast_with);
         colour_field!(colour_scheme);
         colour_field!(colour_adjust_open);
         colour_field!(colour_picker_style);
@@ -1591,7 +1575,13 @@ impl Settings {
             self.hints_seen
                 .retain(|h| !h.is_empty() && h.len() <= 32 && once.insert(h.clone()));
             self.hints_seen.truncate(64);
+            // The same bound for the shortcut tips: an id is shown once (audit 5 bindings 6).
+            let mut once = std::collections::BTreeSet::new();
+            self.shortcut_tips_shown
+                .retain(|h| !h.is_empty() && h.len() <= 32 && once.insert(h.clone()));
+            self.shortcut_tips_shown.truncate(64);
         }
+        self.sanitize_symbols_and_colours();
         self.panel_width = self
             .panel_width
             .clamp(*PANEL_WIDTH.start(), *PANEL_WIDTH.end());
@@ -1664,6 +1654,27 @@ impl Settings {
 
     /// One rule per program: names trimmed and lower-cased, blanks dropped, and a program named
     /// twice keeps its first place, with "never paste" winning (it is the safe choice).
+    /// The Symbols and Colours settings in range, whichever way the file was read (a file that is
+    /// valid JSON never goes through `from_fields`, audit 5 bindings 6).
+    fn sanitize_symbols_and_colours(&mut self) {
+        use snipdeck_colour::{Format, Rgba8};
+        self.symbol_tone = self.symbol_tone.min(5);
+        if !ICON_PNG_SIZES.contains(&self.symbol_icon_px) {
+            self.symbol_icon_px = 64;
+        }
+        self.colours_recent
+            .retain(|r| Rgba8::from_hex(&r.hex).is_some());
+        if !self.colour_format.can_be_default() {
+            self.colour_format = Format::Hex;
+        }
+        if Rgba8::from_hex(&self.colour_current).is_none() {
+            DEFAULT_COLOUR.clone_into(&mut self.colour_current);
+        }
+        if Rgba8::from_hex(&self.colour_contrast_with).is_none() {
+            "#ffffff".clone_into(&mut self.colour_contrast_with);
+        }
+    }
+
     fn sanitize_programs(&mut self) {
         let mut kept: Vec<ProgramRule> = Vec::new();
         for rule in std::mem::take(&mut self.programs) {
@@ -3209,6 +3220,34 @@ mod tests {
         assert_eq!(odd.colour_current, d.colour_current);
         assert_eq!(odd.colour_contrast_with, "#000000");
         assert_eq!(odd.colours_recent.len(), 1);
+    }
+
+    #[test]
+    fn each_out_of_range_symbol_or_colour_value_is_repaired_alone_in_a_valid_file() {
+        use snipdeck_colour::Format;
+        let d = Settings::default();
+        // Valid JSON with well-typed values: `from_fields` never runs, `sanitize` must repair them.
+        let tone = Settings::from_json(r#"{"symbol_tone":99}"#);
+        assert_eq!(tone.symbol_tone, 5);
+        let px = Settings::from_json(r#"{"symbol_icon_px":5000}"#);
+        assert_eq!(px.symbol_icon_px, 64);
+        let current = Settings::from_json(r#"{"colour_current":"blurple"}"#);
+        assert_eq!(current.colour_current, d.colour_current);
+        let with = Settings::from_json(r#"{"colour_contrast_with":"nope"}"#);
+        assert_eq!(with.colour_contrast_with, d.colour_contrast_with);
+        let format = Settings::from_json(r#"{"colour_format":"name"}"#);
+        assert_eq!(format.colour_format, Format::Hex);
+        let recent = Settings::from_json(
+            r##"{"colours_recent":[{"hex":"#112233","used_at":5},{"hex":"zzz","used_at":6}]}"##,
+        );
+        assert_eq!(recent.colours_recent.len(), 1);
+        // The tips list is bounded like the hints list.
+        let tips: Vec<String> = (0..200).map(|i| format!("tip-{i}")).collect();
+        let many = Settings::from_json(&format!(
+            r#"{{"shortcut_tips_shown":{}}}"#,
+            serde_json::to_string(&tips).unwrap_or_default()
+        ));
+        assert_eq!(many.shortcut_tips_shown.len(), 64);
     }
 
     #[test]

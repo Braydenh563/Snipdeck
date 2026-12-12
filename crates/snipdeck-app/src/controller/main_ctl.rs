@@ -608,6 +608,8 @@ where
     /// The row density was chosen (Settings > Appearance, the View menu, the command palette): it
     /// is saved, and the Main window shows the list at that density, leaving tiles if they were on.
     pub fn set_row_density(&mut self, density: RowDensity) {
+        // `update_settings` sets the view mode when the density changed; tiles are left only then,
+        // so a density chosen again while tiles are on still leaves them.
         self.update_settings(|s| s.row_density = density);
         self.main.set_view_mode(ViewMode::from(density));
     }

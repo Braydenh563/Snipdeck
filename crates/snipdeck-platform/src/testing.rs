@@ -57,6 +57,15 @@ pub struct FakeClipboard {
     /// The copy carries a "keep me out" marker (a password manager's copy): `read_rich` then
     /// returns no text and sets `excluded`.
     pub held_excluded: bool,
+    /// The copy a Target makes when it answers Ctrl+C (`copy_arrives`) carries that marker.
+    pub arrival_excluded: bool,
+    /// Whether the content `snapshot` found was excluded, kept for the restore.
+    pub snapshot_excluded: bool,
+    /// After a restore: whether the content put back is itself excluded. The real restore
+    /// stamps its own privacy markers on whatever it puts back, and tells them from a source's
+    /// own (a password manager's) when the clipboard is read again; `None` while the latest
+    /// content is not a restore.
+    pub restored: Option<bool>,
     /// Files copied in Explorer (`ClipboardText::read_files`).
     pub held_files: Vec<String>,
     /// The Explorer copy holds more files than a paste takes (`ClipFiles::TooMany`).
@@ -77,6 +86,22 @@ pub struct FakeClipboard {
 }
 
 impl FakeClipboard {
+    /// Whether the content on the clipboard now is excluded by a marker that is not our own
+    /// restore's: a source's (`held_excluded`), a private write of ours, or a restored snapshot
+    /// that was excluded itself.
+    #[must_use]
+    pub fn content_excluded(&self) -> bool {
+        self.restored.unwrap_or_else(|| {
+            self.held_excluded || self.written.last().is_some_and(Payload::is_private)
+        })
+    }
+
+    /// The clipboard is put back to what `snapshot` held.
+    fn put_back(&mut self) {
+        self.written.truncate(self.snapshot_len);
+        self.restored = Some(self.snapshot_excluded);
+    }
+
     /// Whether this clear attempt finds the clipboard busy (uses up one of `clear_busy`).
     pub fn busy_for_clear(&mut self) -> bool {
         if self.clear_busy == 0 {
@@ -96,6 +121,7 @@ impl Clipboard for FakeClipboard {
             Err(Error::Clipboard("busy".into()))
         } else {
             self.snapshot_len = self.written.len();
+            self.snapshot_excluded = self.content_excluded();
             Ok(())
         }
     }
@@ -104,6 +130,7 @@ impl Clipboard for FakeClipboard {
             return Err(Error::Clipboard("busy".into()));
         }
         self.written.push(payload.clone());
+        self.restored = None;
         self.sequence += 1;
         self.write_sequence = Some(self.sequence);
         self.log.push(format!("transient:{}", payload.data().len()));
@@ -114,6 +141,7 @@ impl Clipboard for FakeClipboard {
             return Err(Error::Clipboard("busy".into()));
         }
         self.written.push(payload.clone());
+        self.restored = None;
         self.sequence += 1;
         self.write_sequence = Some(self.sequence);
         self.log
@@ -135,13 +163,17 @@ impl Clipboard for FakeClipboard {
     }
     fn restore(&mut self, (): (), (): ()) -> Result<bool, Error> {
         self.log.push("restore".into());
-        self.restore_result.clone().unwrap_or(Ok(true))
+        let result = self.restore_result.clone().unwrap_or(Ok(true));
+        if matches!(result, Ok(true)) {
+            self.put_back();
+        }
+        result
     }
     fn restore_forced(&mut self, (): ()) -> Result<(), Error> {
         self.log.push("restore_forced".into());
         let result = self.restore_forced_result.clone().unwrap_or(Ok(()));
         if result.is_ok() {
-            self.written.truncate(self.snapshot_len);
+            self.put_back();
         }
         result
     }

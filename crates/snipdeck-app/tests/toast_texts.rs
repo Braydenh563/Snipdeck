@@ -181,10 +181,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::PasteNextAtStart => 150,
         ToastMessage::ShortcutTip { .. } => 151,
         ToastMessage::NothingToCapture => 152,
+        ToastMessage::MasterNotChanged => 153,
     }
 }
 
-const VARIANTS: usize = 153;
+const VARIANTS: usize = 154;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -227,6 +228,7 @@ fn samples() -> Vec<ToastMessage> {
         },
         M::NothingToSave,
         M::NothingToCapture,
+        M::MasterNotChanged,
         M::TooLargeToSave,
         M::NoListToSave,
         M::SavedFromClipboard { list: s("Notes") },

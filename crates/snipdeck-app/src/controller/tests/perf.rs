@@ -66,6 +66,25 @@ fn a_view_with_nothing_changed_builds_no_rows() {
     assert_eq!(w.ctl.model.rows_built(), built, "redraws reuse the rows");
 }
 
+/// Audit 5 perf 6: the hint pass and the view share the cached rows, so the Panel builds them once
+/// per change whether or not a hint is still to come.
+#[test]
+fn the_panels_hint_pass_and_its_view_build_the_rows_once() {
+    let mut w = world();
+    w.ctl.offer_panel_hints(false);
+    let _ = w.ctl.view();
+    let built = w.ctl.model.rows_built();
+    for _ in 0..5 {
+        w.ctl.offer_panel_hints(false);
+        let _ = w.ctl.view();
+    }
+    assert_eq!(
+        w.ctl.model.rows_built(),
+        built,
+        "no second build per redraw"
+    );
+}
+
 /// Audit 4 M19/M20/M25: one Main sync of a big library builds the rows once, not once per consumer.
 #[test]
 fn a_main_sync_of_a_big_library_builds_the_rows_once() {

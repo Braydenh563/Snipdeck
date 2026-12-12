@@ -179,6 +179,66 @@ fn a_marked_stack_is_pasted_in_the_order_it_was_marked_and_then_ends() {
 }
 
 #[test]
+fn an_item_trashed_from_the_stack_is_skipped_not_offered_for_ever() {
+    let mut w = world();
+    for n in 0..3 {
+        w.ctl.toggle_stack_mark(w.ids[n]);
+    }
+    w.ctl.trash_items(&[w.ids[1]]);
+    assert_eq!(
+        w.ctl.view().stack.expect("stack").count,
+        2,
+        "the trashed mark leaves the stack"
+    );
+    w.ctl.paste_next();
+    w.ctl.paste_next();
+    w.ctl.drain_paste();
+    assert_eq!(pasted(&w), ["first", "third"]);
+    assert_eq!(w.ctl.paste_next(), None);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::PasteNextFinished
+    );
+}
+
+#[test]
+fn an_item_trashed_while_the_stack_runs_keeps_the_position() {
+    let mut w = world();
+    for n in 0..3 {
+        w.ctl.toggle_stack_mark(w.ids[n]);
+    }
+    w.ctl.paste_next();
+    w.ctl.drain_paste();
+    // The one pasted and the one next both go.
+    w.ctl.trash_items(&[w.ids[0], w.ids[1]]);
+    let stack = w.ctl.view().stack.expect("stack");
+    assert_eq!((stack.count, stack.position), (1, 0));
+    w.ctl.paste_next();
+    w.ctl.drain_paste();
+    assert_eq!(pasted(&w), ["first", "third"]);
+}
+
+#[test]
+fn a_stack_whose_every_item_is_gone_ends() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.trash_items(&[w.ids[0]]);
+    assert_eq!(w.ctl.view().stack, None);
+}
+
+#[test]
+fn an_item_deleted_for_good_is_skipped_by_the_walk_of_a_list() {
+    let mut w = world();
+    w.ctl.paste_next();
+    w.ctl.drain_paste();
+    // The next one of the list's run is purged behind the queue's back.
+    w.ctl.trash_items(&[w.ids[1]]);
+    w.ctl.paste_next();
+    w.ctl.drain_paste();
+    assert_eq!(pasted(&w), ["first", "third"]);
+}
+
+#[test]
 fn ending_a_stack_forgets_the_marks_and_paste_next_goes_back_to_the_list() {
     let mut w = world();
     w.ctl.toggle_stack_mark(w.ids[2]);
@@ -675,5 +735,29 @@ fn the_bar_carries_the_back_and_restart_chords_when_they_are_set() {
     assert_eq!(
         (stack.back_chord.as_str(), stack.restart_chord.as_str()),
         ("Ctrl+Shift+B", "Ctrl+Shift+R")
+    );
+}
+
+/// Audit 5 M13: the bar's "Paste next" button hid the Panel after every item on a new install.
+#[test]
+fn the_stack_bars_paste_next_hides_the_panel_only_when_the_walk_is_over() {
+    let mut w = world_with(Some(outlook()), Settings::new_install());
+    w.ctl.visible = true;
+    for id in [w.ids[0], w.ids[1], w.ids[2]] {
+        w.ctl.toggle_stack_mark(id);
+    }
+    for _ in 0..2 {
+        assert_eq!(
+            w.ctl.stack_next_clicked(),
+            Vec::new(),
+            "the Panel stays while items are left"
+        );
+        w.ctl.drain_paste();
+    }
+    let effects = w.ctl.stack_next_clicked();
+    w.ctl.drain_paste();
+    assert!(
+        !effects.is_empty(),
+        "the last item of the walk gets the Panel out of the way: {effects:?}"
     );
 }

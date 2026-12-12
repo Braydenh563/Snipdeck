@@ -281,6 +281,8 @@ where
                 return UseResult::Failed;
             }
         };
+        // A paste still putting the user's clipboard back would be snapshotted as theirs.
+        self.begin_use();
         let route = self.model.route();
         let pasted_into = self.model.target().map(|t| t.app.clone());
         self.refocus_for_paste(mode, &route);

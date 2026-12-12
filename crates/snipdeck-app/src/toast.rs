@@ -168,6 +168,9 @@ pub enum ToastMessage {
     /// "Nothing to capture: select or copy text first" (the capture hotkey with no selection and
     /// no text on the clipboard)
     NothingToCapture,
+    /// "The library could not be unlocked or changed. Nothing was changed." (a master password step
+    /// failed after Settings was closed, so the form could not say so)
+    MasterNotChanged,
     /// "That text is too large to save" (quick capture over 5 MB)
     TooLargeToSave,
     /// "There is no list to save into. Add a list first."

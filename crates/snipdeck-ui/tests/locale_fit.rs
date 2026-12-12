@@ -80,6 +80,64 @@ fn fit<C: ComponentHandle>(
     outside(&h, width as f32)
 }
 
+/// The Panel's paste stack bar at the Panel's own smallest width for the text size and language:
+/// everything inside it ends within the window, and the three buttons of its second row (Back,
+/// Paste next, Restart) do not touch (audit 5 M14).
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
+    reason = "pixel sizes of test windows are small positive numbers"
+)]
+fn stack_bar_fit(scale: f32) -> Vec<String> {
+    let set_up = |c: &PanelWindow| {
+        c.global::<SystemLook<'_>>().set_text_scale(scale);
+        c.set_target_name("Outlook".into());
+        c.set_stack_visible(true);
+        c.set_stack_count(3);
+        c.set_stack_running(true);
+        c.set_stack_position(1);
+        c.set_stack_next_title("Thanks, received".into());
+        c.set_stack_chord("Ctrl+Shift+U".into());
+        c.set_stack_back_chord("Ctrl+Shift+Y".into());
+        c.set_stack_restart_chord("Ctrl+Shift+R".into());
+    };
+    // The Panel's own floor: it never gets narrower than that.
+    let probe = Harness::new(PanelWindow::new, 600, 560);
+    set_up(&probe.component);
+    let _ = probe.render_settled();
+    let width = (probe.component.get_floor_width().ceil() as u32).max(260);
+    let h = Harness::new(PanelWindow::new, width, 560);
+    set_up(&h.component);
+    let _ = h.render_settled();
+    let mut found: Vec<String> = outside(&h, width as f32);
+    let buttons: Vec<(f32, f32, String)> = ElementQuery::from_root(&h.component)
+        .match_descendants()
+        .match_accessible_role(i_slint_backend_testing::AccessibleRole::Button)
+        .find_all()
+        .iter()
+        .filter(|e| {
+            // The bar is the strip at the foot of the Panel: below the list.
+            e.absolute_position().y > 400.0 && e.size().height > 0.5
+        })
+        .map(|e| {
+            (
+                e.absolute_position().x,
+                e.absolute_position().x + e.size().width,
+                e.accessible_label().unwrap_or_default().to_string(),
+            )
+        })
+        .collect();
+    for (i, (_, end, label)) in buttons.iter().enumerate() {
+        for (start, _, other) in &buttons[i + 1..] {
+            if start < end {
+                found.push(format!("{label} runs into {other}"));
+            }
+        }
+    }
+    found
+}
+
 /// A row on the Help window's Shortcuts tab for each spoken phrase the app can show.
 fn fill_shortcuts(c: &HelpWindow) {
     let names = c.global::<NameTexts<'_>>();
@@ -117,6 +175,7 @@ fn surfaces() -> Vec<(&'static str, Run)> {
                 )
             }),
         ),
+        ("Panel stack bar", Box::new(stack_bar_fit)),
         (
             "Settings",
             Box::new(|v| {
@@ -213,7 +272,7 @@ fn a_language_does_not_push_more_past_the_window_edge_than_english_does() {
                 if lang.is_empty() {
                     // The Main window's toolbar fits at every text size in English: its minimum width
                     // grows with the text size (`min-window-width`), so a language starts from zero.
-                    if *name == "Main window" {
+                    if matches!(*name, "Main window" | "Panel stack bar") {
                         assert_eq!(found, Vec::<String>::new(), "English, {scale}x");
                     }
                     baseline.insert((si, ci), found.len());

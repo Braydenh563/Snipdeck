@@ -3250,7 +3250,9 @@ export component PanelWindow inherits Window {
                         }
                     }
                     // The way through the stack: back one, paste the next, start over. Under the text, because beside it the
-                    // 320 px Panel has no room for the text and four buttons (the Panel's narrowest width).
+                    // 320 px Panel has no room for the text and four buttons (the Panel's narrowest width). The three share
+                    // the row: each is as wide as its label when there is room and gives way together when there is not (a
+                    // longer language or a larger text size), the label ending in "…" inside its border (audit 5 M14).
                     HorizontalLayout {
                         padding-left: Space.s3;
                         padding-right: Space.s2;
@@ -3258,8 +3260,11 @@ export component PanelWindow inherits Window {
                         spacing: Space.s2;
                         alignment: start;
                         Rectangle {
-                            width: stack-back-button.preferred-width;
+                            preferred-width: stack-back-button.preferred-width;
+                            min-width: 40px * SystemLook.text-scale;
+                            horizontal-stretch: 0;
                             stack-back-button := Button {
+                                width: parent.width;
                                 text: @tr("Back");
                                 size: ButtonSize.sm;
                                 enabled: root.stack-position > 0;
@@ -3269,8 +3274,11 @@ export component PanelWindow inherits Window {
                             }
                         }
                         Rectangle {
-                            width: stack-next-button.preferred-width;
+                            preferred-width: stack-next-button.preferred-width;
+                            min-width: 40px * SystemLook.text-scale;
+                            horizontal-stretch: 0;
                             stack-next-button := Button {
+                                width: parent.width;
                                 text: @tr("Paste next");
                                 size: ButtonSize.sm;
                                 enabled: root.pastes;
@@ -3282,8 +3290,11 @@ export component PanelWindow inherits Window {
                             }
                         }
                         Rectangle {
-                            width: stack-restart-button.preferred-width;
+                            preferred-width: stack-restart-button.preferred-width;
+                            min-width: 40px * SystemLook.text-scale;
+                            horizontal-stretch: 0;
                             stack-restart-button := Button {
+                                width: parent.width;
                                 text: @tr("Restart");
                                 size: ButtonSize.sm;
                                 enabled: root.stack-position > 0;
