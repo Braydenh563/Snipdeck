@@ -100,11 +100,17 @@ msgstr "单个字符的触发词每次输入都会触发，连单词中间也不
 msgid "A palette is a list of colours: its row shows a strip of swatches instead of a plain list icon."
 msgstr "调色板是颜色列表：它的行会显示一条色板，而不是普通的列表图标。"
 
+msgid "A palette is a saved set of colours. Save colours into one to use or export them later."
+msgstr "调色板是一组已保存的颜色。把颜色存进去，以后可以使用或导出。"
+
 msgid "A palette tab with a colour picker, every colour format, contrast checks and saved colours. Turn it off to hide the tab and its Ctrl+K commands."
 msgstr "包含取色器、所有颜色格式、对比度检查和已保存颜色的调色板标签页。关闭后将隐藏该标签页及其 Ctrl+K 命令。"
 
 msgid "A paste leaves out the formatting and sends only the text. Alt+Enter or Alt+click does this for one paste."
 msgstr "粘贴时会去掉格式，只发送文本。按 Alt+Enter 或 Alt+点击，可对单次粘贴这样做。"
+
+msgid "A placeholder like {} asks for a value each time the item is used."
+msgstr "像 {} 这样的占位符会在每次使用该片段时要求你输入一个值。"
 
 msgid "A small window you can drag anywhere."
 msgstr "可以拖到任意位置的小窗口。"
@@ -210,6 +216,9 @@ msgstr "添加一些文本，或取消。"
 
 msgid "Add tag"
 msgstr "添加标签"
+
+msgid "Add this tag to an item and it appears here."
+msgstr "把这个标签添加到某个片段，它就会出现在这里。"
 
 msgid "Add to list"
 msgstr "添加到列表"
@@ -479,6 +488,9 @@ msgstr "看板"
 
 msgid "Boards and lists"
 msgstr "看板和列表"
+
+msgid "Boards keep separate sets of lists. Tags label items across every list and board."
+msgstr "看板把列表分成相互独立的几组。标签可标记所有列表和看板中的片段。"
 
 msgid "Bold"
 msgstr "粗体"
@@ -1301,6 +1313,9 @@ msgstr "要放弃更改吗？"
 msgid "Dismiss"
 msgstr "关闭"
 
+msgid "Dismiss this hint"
+msgstr "关闭此提示"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -1739,6 +1754,9 @@ msgstr "将所选的行分组"
 msgid "Groups nest three levels deep at most"
 msgstr "分组最多嵌套三层"
 
+msgid "Groups split a list into sections. Click a group’s header to fold it."
+msgstr "分组把列表分成几个部分。点击分组的标题即可折叠它。"
+
 msgid "Group…"
 msgstr "分组…"
 
@@ -1966,6 +1984,9 @@ msgstr "片段列表"
 
 msgid "Items"
 msgstr "片段"
+
+msgid "Items are added in a list, not in the Trash"
+msgstr "片段要添加到列表中，而不是回收站"
 
 msgid "Items are removed after {} day."
 msgid_plural "Items are removed after {} days."
@@ -2860,6 +2881,9 @@ msgstr "展开已停靠面板的方式"
 msgid "Open a list to group its items"
 msgstr "打开一个列表后才能为其中的片段分组"
 
+msgid "Open an item’s menu and choose Pin to keep it here, one click away."
+msgstr "打开片段的菜单并选择“置顶”，即可把它留在这里，一点就能用。"
+
 msgid "Open backups folder"
 msgstr "打开备份文件夹"
 
@@ -3261,9 +3285,6 @@ msgstr "置顶或取消置顶该片段"
 
 msgid "Pin selected item"
 msgstr "置顶所选片段"
-
-msgid "Pin the items you use most to keep them one click away."
-msgstr "将常用的片段置顶，即可一键直达。"
 
 msgid "Pin the items you use most; they stay at the top of the Panel."
 msgstr "置顶最常用的片段，它们会保留在面板顶部。"
@@ -3873,6 +3894,9 @@ msgstr "敏感片段无法通过键入插入，因此没有触发词。"
 msgid "Sensitive items in a backup or export can only be restored by this Windows account on this PC. On another PC, or after Windows is reinstalled, they are skipped. Keep your own copy of anything sensitive you cannot lose."
 msgstr "备份或导出中的敏感片段只能由此电脑上的这个 Windows 账户恢复。在另一台电脑上，或重新安装 Windows 后，这些片段会被跳过。请自行保留无法丢失的敏感内容的副本。"
 
+msgid "Sensitive items stay hidden until you reveal them, and are encrypted on disk."
+msgstr "敏感片段在你显示之前保持隐藏，并在磁盘上加密存储。"
+
 msgid "Sensitive: the text is not shown here"
 msgstr "敏感：此处不显示文本"
 
@@ -3974,6 +3998,9 @@ msgstr "显示“符号”标签页"
 
 msgid "Show all"
 msgstr "显示全部"
+
+msgid "Show all items"
+msgstr "显示所有片段"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr "显示详情窗格（Ctrl+Shift+B）"
@@ -4276,9 +4303,6 @@ msgstr[0] "已为 {} 个片段添加标签"
 msgid "Tag an item to find it from any list. Manage tags in the Main window."
 msgstr "为片段添加标签，即可从任何列表中找到它。标签在主窗口中管理。"
 
-msgid "Tag an item to see it here."
-msgstr "为片段添加标签后，即可在这里看到。"
-
 msgid "Tag colour"
 msgstr "标签颜色"
 
@@ -4558,6 +4582,9 @@ msgstr "主题：跟随系统"
 msgid "Then type it in any app. Turn this on in Settings, under Typing."
 msgstr "然后在任何应用中输入它。请在设置的“输入”中开启。"
 
+msgid "There is no data folder in this session"
+msgstr "本次会话没有数据文件夹"
+
 msgid "There is no file at that path."
 msgstr "该路径下没有文件。"
 
@@ -4700,6 +4727,9 @@ msgstr "标题：{}"
 
 msgid "Titles, text and labels all count."
 msgstr "标题、文本和标签都会被搜索。"
+
+msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
+msgstr "要按顺序粘贴多个片段，请打开片段的菜单并选择“添加到粘贴堆栈”。"
 
 msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
 msgstr "要删除全部内容，请使用“备份与你的数据”下的“删除资料库”，然后删除该文件夹。"

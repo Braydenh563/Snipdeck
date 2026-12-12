@@ -25,6 +25,11 @@ export component Button inherits Rectangle {
     in property <bool> icon-only: false;
     // Shown below the button after 500ms of hover or keyboard focus (DESIGN.md §4); empty = none.
     in property <string> tooltip;
+    // Why the button is off ("Mark items to start a stack"). While it is disabled and this is set, the reason is the
+    // tooltip (a disabled button gets no hover of its own: `reason-touch` catches it) and part of the accessible name.
+    in property <string> disabled-reason;
+    // The reason is the accessible description, not part of the name: for a button whose name other things rely on.
+    in property <bool> reason-in-description: false;
     // Each time this goes up the button takes the keyboard focus (to hand it back after a dialog closed).
     in property <int> focus-request: 0;
     out property <bool> has-focus: scope.has-focus;
@@ -37,9 +42,10 @@ export component Button inherits Rectangle {
     property <bool> active: root.enabled && !root.loading;
     out property <bool> has-hover: touch.has-hover && root.active;
     // The window's tooltip layer draws it (`TipLayer`, last in the window), so it is never under a later sibling or clipped.
+    property <bool> reason-shown: !root.enabled && root.disabled-reason != "";
     tip := TipSource {
-        text: root.tooltip;
-        wanted: root.tooltip != "" && (root.has-hover || root.has-focus);
+        text: root.reason-shown ? root.disabled-reason : root.tooltip;
+        wanted: (root.reason-shown ? reason-touch.has-hover : root.tooltip != "" && (root.has-hover || root.has-focus));
         left: root.absolute-position.x;
         top: root.absolute-position.y;
         box-width: root.width;
@@ -80,9 +86,10 @@ export component Button inherits Rectangle {
     // Puts keyboard focus on the button.
     public function take-focus() { scope.focus(); }
     accessible-role: button;
-    accessible-label: root.a11y-label != "" ? root.a11y-label : root.text;
+    accessible-label: (root.a11y-label != "" ? root.a11y-label : root.text) + (root.reason-shown && !root.reason-in-description ? ": " + root.disabled-reason : "");
     // The tooltip carries the shortcut ("Save (Ctrl+Enter)"): readers get it too (blind test 1, L10).
-    accessible-description: root.tooltip != root.text && root.tooltip != root.a11y-label ? root.tooltip : "";
+    accessible-description: root.reason-shown && root.reason-in-description ? root.disabled-reason
+        : root.tooltip != root.text && root.tooltip != root.a11y-label ? root.tooltip : "";
     accessible-enabled: root.enabled;
     accessible-checkable: root.checkable;
     accessible-checked: root.checked;
@@ -132,6 +139,11 @@ export component Button inherits Rectangle {
             tip.close();
             root.clicked();
         }
+    }
+
+    // Hover over a disabled button that says why: only the tooltip, never a click.
+    reason-touch := TouchArea {
+        enabled: root.reason-shown;
     }
 
     // A busy button (`loading`) keeps the keyboard focus, so the user is not thrown out of the form when a job starts and

@@ -823,6 +823,20 @@ fn salvage_array(text: &str, key: &str) -> Vec<serde_json::Value> {
     values
 }
 
+/// The `no_paste_apps` entry: a list read element by element, or one bare name; `None` when it is absent or odd.
+fn no_paste_names(map: &serde_json::Map<String, serde_json::Value>) -> Option<Vec<String>> {
+    match map.get("no_paste_apps")? {
+        serde_json::Value::Array(items) => Some(
+            items
+                .iter()
+                .filter_map(|v| v.as_str().map(str::to_owned))
+                .collect(),
+        ),
+        serde_json::Value::String(one) => Some(vec![one.clone()]),
+        _ => None,
+    }
+}
+
 /// The "never paste" programs of a settings file that is not valid JSON: both the current
 /// `programs` rules and the `no_paste_apps` names an older version wrote.
 fn salvage_no_paste(text: &str) -> (Vec<ProgramRule>, Vec<String>) {
@@ -1006,6 +1020,9 @@ pub struct Settings {
     pub onboarded: bool,
     /// The one-time "Snipdeck is running" notice of a hidden start has been shown.
     pub running_notice_seen: bool,
+    /// The ids of the one-time hints already shown (`hints::Hint::id`): a hint is written here the moment it shows and
+    /// never shows again. Unknown ids are kept, so a newer version's hints stay seen after a downgrade.
+    pub hints_seen: Vec<String>,
     /// The global shortcuts the one-time "Tip: {action} is {chord}" toast has been shown for, by
     /// [`HotkeyAction::tip_key`]. Absent (empty) in older files.
     pub shortcut_tips_shown: Vec<String>,
@@ -1136,6 +1153,7 @@ impl Default for Settings {
             dock: DockSettings::default(),
             onboarded: false,
             running_notice_seen: false,
+            hints_seen: Vec::new(),
             shortcut_tips_shown: Vec::new(),
             editor_more_open: false,
             show_numbers: true,
@@ -1427,15 +1445,8 @@ impl Settings {
         }
         // Element by element: one bad entry must not drop the whole list, or auto-paste would
         // go into the apps the user excluded.
-        match map.get("no_paste_apps") {
-            Some(serde_json::Value::Array(items)) => {
-                settings.no_paste_apps = items
-                    .iter()
-                    .filter_map(|v| v.as_str().map(str::to_owned))
-                    .collect();
-            }
-            Some(serde_json::Value::String(one)) => settings.no_paste_apps = vec![one.clone()],
-            _ => {}
+        if let Some(names) = no_paste_names(map) {
+            settings.no_paste_apps = names;
         }
         field!(recent_history);
         field!(recent_history_asked);
@@ -1448,6 +1459,7 @@ impl Settings {
         field!(dock);
         field!(onboarded);
         field!(running_notice_seen);
+        field!(hints_seen);
         field!(shortcut_tips_shown);
         field!(editor_more_open);
         field!(show_numbers);
@@ -1574,6 +1586,12 @@ impl Settings {
         self.date_format.sanitize(MomentKind::Date);
         self.time_format.sanitize(MomentKind::Time);
         self.datetime_format.sanitize(MomentKind::DateTime);
+        {
+            let mut once = std::collections::BTreeSet::new();
+            self.hints_seen
+                .retain(|h| !h.is_empty() && h.len() <= 32 && once.insert(h.clone()));
+            self.hints_seen.truncate(64);
+        }
         self.panel_width = self
             .panel_width
             .clamp(*PANEL_WIDTH.start(), *PANEL_WIDTH.end());

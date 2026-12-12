@@ -43,6 +43,7 @@ mod colours;
 mod dock;
 mod explorer_save;
 mod group_nesting;
+mod hints;
 mod item_menu_parity;
 mod look_settings;
 mod main_groups;
