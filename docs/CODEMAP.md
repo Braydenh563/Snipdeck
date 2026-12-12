@@ -4445,21 +4445,20 @@ canonical_for_key | crates/snipdeck-app/src/platform.rs:630
 is_packaged | crates/snipdeck-app/src/platform.rs:651
 launched_by_startup_task | crates/snipdeck-app/src/platform.rs:666
 sync_autostart | crates/snipdeck-app/src/platform.rs:681
-set_explorer_menu | crates/snipdeck-app/src/platform.rs:709
-sync_explorer_menu | crates/snipdeck-app/src/platform.rs:738
-hello | crates/snipdeck-app/src/platform.rs:766
-file_picker | crates/snipdeck-app/src/platform.rs:782
-Instance | crates/snipdeck-app/src/platform.rs:797
-Ack | crates/snipdeck-app/src/platform.rs:805
-Callbacks | crates/snipdeck-app/src/platform.rs:809
-Host | crates/snipdeck-app/src/platform.rs:839
-impl std::fmt::Debug for Host | crates/snipdeck-app/src/platform.rs:869
-fmt | crates/snipdeck-app/src/platform.rs:870
-Start | crates/snipdeck-app/src/platform.rs:877
-connect | crates/snipdeck-app/src/platform.rs:892
-tests | crates/snipdeck-app/src/platform.rs:897
-the_instance_follows_the_data_folder_however_it_is_spelled | crates/snipdeck-app/src/platform.rs:901
-off_windows_the_dev_host_pastes_into_the_demo_target | crates/snipdeck-app/src/platform.rs:920
+set_explorer_menu | crates/snipdeck-app/src/platform.rs:714
+hello | crates/snipdeck-app/src/platform.rs:746
+file_picker | crates/snipdeck-app/src/platform.rs:762
+Instance | crates/snipdeck-app/src/platform.rs:777
+Ack | crates/snipdeck-app/src/platform.rs:785
+Callbacks | crates/snipdeck-app/src/platform.rs:789
+Host | crates/snipdeck-app/src/platform.rs:819
+impl std::fmt::Debug for Host | crates/snipdeck-app/src/platform.rs:849
+fmt | crates/snipdeck-app/src/platform.rs:850
+Start | crates/snipdeck-app/src/platform.rs:857
+connect | crates/snipdeck-app/src/platform.rs:872
+tests | crates/snipdeck-app/src/platform.rs:877
+the_instance_follows_the_data_folder_however_it_is_spelled | crates/snipdeck-app/src/platform.rs:881
+off_windows_the_dev_host_pastes_into_the_demo_target | crates/snipdeck-app/src/platform.rs:900
 
 ### crates/snipdeck-app/src/popup_window.rs
 
@@ -7354,16 +7353,24 @@ VERBS | crates/snipdeck-platform/src/explorer_menu.rs:95
 command | crates/snipdeck-platform/src/explorer_menu.rs:105
 values | crates/snipdeck-platform/src/explorer_menu.rs:121
 keys | crates/snipdeck-platform/src/explorer_menu.rs:159
-is_current | crates/snipdeck-platform/src/explorer_menu.rs:170
-tests | crates/snipdeck-platform/src/explorer_menu.rs:182
-labels | crates/snipdeck-platform/src/explorer_menu.rs:187
-a_verb_runs_the_program_with_its_flag_and_the_quoted_file | crates/snipdeck-platform/src/explorer_menu.rs:195
-a_bad_executable_or_text_is_refused | crates/snipdeck-platform/src/explorer_menu.rs:207
-two_verbs_with_text_icon_selection_model_and_command | crates/snipdeck-platform/src/explorer_menu.rs:220
-removal_names_exactly_the_two_verb_keys | crates/snipdeck-platform/src/explorer_menu.rs:247
-entries_are_current_only_when_every_value_matches | crates/snipdeck-platform/src/explorer_menu.rs:265
-the_handler_hands_over_the_flag_and_the_usable_paths_only | crates/snipdeck-platform/src/explorer_menu.rs:282
-a_big_selection_hands_over_one_more_than_is_saved | crates/snipdeck-platform/src/explorer_menu.rs:306
+Edit | crates/snipdeck-platform/src/explorer_menu.rs:168
+plan | crates/snipdeck-platform/src/explorer_menu.rs:186
+contained | crates/snipdeck-platform/src/explorer_menu.rs:217
+tests | crates/snipdeck-platform/src/explorer_menu.rs:225
+labels | crates/snipdeck-platform/src/explorer_menu.rs:230
+a_verb_runs_the_program_with_its_flag_and_the_quoted_file | crates/snipdeck-platform/src/explorer_menu.rs:238
+a_bad_executable_or_text_is_refused | crates/snipdeck-platform/src/explorer_menu.rs:250
+two_verbs_with_text_icon_selection_model_and_command | crates/snipdeck-platform/src/explorer_menu.rs:263
+removal_names_exactly_the_two_verb_keys | crates/snipdeck-platform/src/explorer_menu.rs:290
+registry | crates/snipdeck-platform/src/explorer_menu.rs:308
+turning_on_writes_everything_to_an_empty_registry_and_nothing_to_a_current_one | crates/snipdeck-platform/src/explorer_menu.rs:317
+turning_on_rewrites_only_what_a_move_or_another_language_left_stale | crates/snipdeck-platform/src/explorer_menu.rs:329
+turning_off_deletes_the_verbs_that_are_there_and_nothing_when_none_is | crates/snipdeck-platform/src/explorer_menu.rs:360
+turning_off_deletes_a_half_written_verb_and_leaves_other_keys_alone | crates/snipdeck-platform/src/explorer_menu.rs:370
+a_bad_executable_or_text_blocks_turning_on_only | crates/snipdeck-platform/src/explorer_menu.rs:391
+a_panic_in_a_handler_becomes_its_error_and_never_unwinds | crates/snipdeck-platform/src/explorer_menu.rs:405
+the_handler_hands_over_the_flag_and_the_usable_paths_only | crates/snipdeck-platform/src/explorer_menu.rs:421
+a_big_selection_hands_over_one_more_than_is_saved | crates/snipdeck-platform/src/explorer_menu.rs:445
 
 ### crates/snipdeck-platform/src/eyedrop.rs
 
@@ -8877,14 +8884,13 @@ os_error | crates/snipdeck-platform/src/windows/explorer_menu.rs:35
 check | crates/snipdeck-platform/src/windows/explorer_menu.rs:39
 invalid | crates/snipdeck-platform/src/windows/explorer_menu.rs:47
 exe_text | crates/snipdeck-platform/src/windows/explorer_menu.rs:51
-set | crates/snipdeck-platform/src/windows/explorer_menu.rs:66
-State | crates/snipdeck-platform/src/windows/explorer_menu.rs:81
-set_state | crates/snipdeck-platform/src/windows/explorer_menu.rs:93
-state | crates/snipdeck-platform/src/windows/explorer_menu.rs:113
-is_current | crates/snipdeck-platform/src/windows/explorer_menu.rs:129
-write | crates/snipdeck-platform/src/windows/explorer_menu.rs:134
-delete_tree | crates/snipdeck-platform/src/windows/explorer_menu.rs:171
-read | crates/snipdeck-platform/src/windows/explorer_menu.rs:183
+set | crates/snipdeck-platform/src/windows/explorer_menu.rs:68
+State | crates/snipdeck-platform/src/windows/explorer_menu.rs:83
+set_state | crates/snipdeck-platform/src/windows/explorer_menu.rs:95
+state | crates/snipdeck-platform/src/windows/explorer_menu.rs:115
+write | crates/snipdeck-platform/src/windows/explorer_menu.rs:128
+delete_tree | crates/snipdeck-platform/src/windows/explorer_menu.rs:165
+read | crates/snipdeck-platform/src/windows/explorer_menu.rs:177
 
 ### crates/snipdeck-platform/src/windows/eyedrop.rs
 
@@ -10064,33 +10070,35 @@ counts_read_as_one_item_was_and_two_items_were | crates/snipdeck-portable/src/re
 
 ### crates/snipdeck-shell/src/command.rs
 
-default_title | crates/snipdeck-shell/src/command.rs:23
-app_exe | crates/snipdeck-shell/src/command.rs:31
-paths_of | crates/snipdeck-shell/src/command.rs:55
-Command | crates/snipdeck-shell/src/command.rs:76
-impl IExplorerCommand_Impl for Command_Impl | crates/snipdeck-shell/src/command.rs:83
-GetTitle | crates/snipdeck-shell/src/command.rs:84
-GetIcon | crates/snipdeck-shell/src/command.rs:96
-GetToolTip | crates/snipdeck-shell/src/command.rs:105
-GetCanonicalName | crates/snipdeck-shell/src/command.rs:109
-GetState | crates/snipdeck-shell/src/command.rs:113
-Invoke | crates/snipdeck-shell/src/command.rs:120
-GetFlags | crates/snipdeck-shell/src/command.rs:142
-EnumSubCommands | crates/snipdeck-shell/src/command.rs:146
+default_title | crates/snipdeck-shell/src/command.rs:25
+app_exe | crates/snipdeck-shell/src/command.rs:33
+paths_of | crates/snipdeck-shell/src/command.rs:57
+Command | crates/snipdeck-shell/src/command.rs:78
+impl IExplorerCommand_Impl for Command_Impl | crates/snipdeck-shell/src/command.rs:85
+GetTitle | crates/snipdeck-shell/src/command.rs:86
+GetIcon | crates/snipdeck-shell/src/command.rs:100
+GetToolTip | crates/snipdeck-shell/src/command.rs:111
+GetCanonicalName | crates/snipdeck-shell/src/command.rs:115
+GetState | crates/snipdeck-shell/src/command.rs:119
+Invoke | crates/snipdeck-shell/src/command.rs:128
+GetFlags | crates/snipdeck-shell/src/command.rs:152
+EnumSubCommands | crates/snipdeck-shell/src/command.rs:156
 
 ### crates/snipdeck-shell/src/lib.rs
 
 command | crates/snipdeck-shell/src/lib.rs:29
 server | crates/snipdeck-shell/src/lib.rs:30
+guarded | crates/snipdeck-shell/src/lib.rs:43
+guarded_hresult | crates/snipdeck-shell/src/lib.rs:48
 
 ### crates/snipdeck-shell/src/server.rs
 
-SAVE_FILES | crates/snipdeck-shell/src/server.rs:16
-SAVE_PATH | crates/snipdeck-shell/src/server.rs:18
-Factory | crates/snipdeck-shell/src/server.rs:22
-impl IClassFactory_Impl for Factory_Impl | crates/snipdeck-shell/src/server.rs:27
-CreateInstance | crates/snipdeck-shell/src/server.rs:28
-LockServer | crates/snipdeck-shell/src/server.rs:49
+SAVE_FILES | crates/snipdeck-shell/src/server.rs:17
+SAVE_PATH | crates/snipdeck-shell/src/server.rs:19
+Factory | crates/snipdeck-shell/src/server.rs:23
+impl IClassFactory_Impl for Factory_Impl | crates/snipdeck-shell/src/server.rs:28
+CreateInstance | crates/snipdeck-shell/src/server.rs:29
+LockServer | crates/snipdeck-shell/src/server.rs:52
 
 ### crates/snipdeck-store/src/aside.rs
 
@@ -12285,7 +12293,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-platform/src/dwm_look.rs` (inline) | 7 |
 | `crates/snipdeck-platform/src/edge_reset.rs` (inline) | 6 |
 | `crates/snipdeck-platform/src/error.rs` (inline) | 3 |
-| `crates/snipdeck-platform/src/explorer_menu.rs` (inline) | 7 |
+| `crates/snipdeck-platform/src/explorer_menu.rs` (inline) | 12 |
 | `crates/snipdeck-platform/src/eyedrop.rs` (inline) | 68 |
 | `crates/snipdeck-platform/src/file_dialog.rs` (inline) | 8 |
 | `crates/snipdeck-platform/src/handover.rs` (inline) | 18 |

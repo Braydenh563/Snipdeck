@@ -18,6 +18,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- Explorer right-click menu: a bug in the Store build's handler can no longer end File Explorer (every handler method answers an error instead), and with the setting off, start-up removes entries an earlier install left behind. Unverified on Windows.
 - **Boards in the Trash.** A deleted board and a deleted list now show their own icon and a note ("Board. Restoring it brings back its lists and items."), so they no longer look like snippets. The default board (your first one, marked "(default)" in Manage boards) can no longer be deleted, in the app or the store, and deleting any other board no longer moves its lists to another board first: the board goes to the Trash with its lists and items, and Restore or Undo brings them all back (before, restoring a board whose lists had been moved left it empty).
 - Pasting into VS Code, Chrome, Edge and other apps built on Chromium or a web view gave nothing. Snipdeck now puts every format on the clipboard at once and restores your previous clipboard half a second after the paste. Unverified on Windows.
 
