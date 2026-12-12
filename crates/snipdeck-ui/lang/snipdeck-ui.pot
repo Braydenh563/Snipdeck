@@ -326,7 +326,7 @@ msgstr ""
 msgid "After you type the first two characters of a trigger, a small hint at the text cursor offers the item. Press Tab to insert it; any other key carries on as usual. Tab is taken only while the hint shows."
 msgstr ""
 
-#: ui/components/find-bar.slint:184 ui/picker.slint:577 ui/symbols.slint:455
+#: ui/components/find-bar.slint:184 ui/picker.slint:577 ui/symbols.slint:464
 msgid "All"
 msgstr ""
 
@@ -760,11 +760,11 @@ msgstr ""
 msgid "Change…"
 msgstr ""
 
-#: ui/symbols.slint:765
+#: ui/symbols.slint:774
 msgid "Character"
 msgstr ""
 
-#: ui/symbols.slint:99 ui/symbols.slint:455
+#: ui/symbols.slint:99 ui/symbols.slint:464
 msgid "Characters"
 msgstr ""
 
@@ -860,7 +860,7 @@ msgstr ""
 msgid "Clear recent emoji and colours"
 msgstr ""
 
-#: ui/components/command-palette.slint:257 ui/help.slint:308 ui/main_window.slint:2234 ui/main_window.slint:3325 ui/panel.slint:2248 ui/panel.slint:3070 ui/picker.slint:555 ui/settings.slint:722 ui/symbols.slint:331
+#: ui/components/command-palette.slint:257 ui/help.slint:308 ui/main_window.slint:2234 ui/main_window.slint:3325 ui/panel.slint:2248 ui/panel.slint:3070 ui/picker.slint:555 ui/settings.slint:722 ui/symbols.slint:340
 msgid "Clear search"
 msgstr ""
 
@@ -868,7 +868,7 @@ msgstr ""
 msgid "Clear selection"
 msgstr ""
 
-#: ui/symbols.slint:331
+#: ui/symbols.slint:340
 msgid "Clear text"
 msgstr ""
 
@@ -940,6 +940,10 @@ msgstr ""
 
 #: ui/panel.slint:2455
 msgid "Click to use · Shift+click to copy · Right-click for more"
+msgstr ""
+
+#: ui/symbols.slint:127
+msgid "Click turns the text back into plain letters."
 msgstr ""
 
 #: ui/settings.slint:560 ui/settings.slint:1112 ui/settings.slint:1116
@@ -1146,7 +1150,7 @@ msgstr ""
 msgid "Copy a colour picked from the screen"
 msgstr ""
 
-#: ui/panel.slint:3129 ui/symbols.slint:369
+#: ui/panel.slint:3129 ui/symbols.slint:378
 msgid "Copy all"
 msgstr ""
 
@@ -1844,7 +1848,7 @@ msgstr ""
 msgid "Edit…"
 msgstr ""
 
-#: ui/symbols.slint:99 ui/symbols.slint:455 ui/symbols.slint:765
+#: ui/symbols.slint:99 ui/symbols.slint:464 ui/symbols.slint:774
 msgid "Emoji"
 msgstr ""
 
@@ -2060,7 +2064,7 @@ msgstr ""
 msgid "Filter the items"
 msgstr ""
 
-#: ui/components/find-bar.slint:45 ui/components/find-bar.slint:46 ui/symbols.slint:364
+#: ui/components/find-bar.slint:45 ui/components/find-bar.slint:46 ui/symbols.slint:373
 msgid "Find"
 msgstr ""
 
@@ -2144,12 +2148,36 @@ msgstr ""
 msgid "Format"
 msgstr ""
 
+#: ui/symbols.slint:120
+msgid "Format: bold"
+msgstr ""
+
+#: ui/symbols.slint:120
+msgid "Format: bold italic"
+msgstr ""
+
+#: ui/symbols.slint:120
+msgid "Format: italic"
+msgstr ""
+
+#: ui/symbols.slint:121
+msgid "Format: strike"
+msgstr ""
+
+#: ui/symbols.slint:121
+msgid "Format: underline"
+msgstr ""
+
 #: ui/colours.slint:502 ui/colours.slint:1618 ui/components/detail-pane.slint:283
 msgid "Formats"
 msgstr ""
 
 #: ui/components/item-card.slint:432 ui/components/item-card.slint:595 ui/components/item-card.slint:1125
 msgid "Formatted"
+msgstr ""
+
+#: ui/symbols.slint:128
+msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook. Click pastes it · Shift+click copies it."
 msgstr ""
 
 #: ui/symbols.slint:118
@@ -2432,11 +2460,11 @@ msgstr ""
 msgid "Hue {} degrees, saturation {} percent, brightness {} percent"
 msgstr ""
 
-#: ui/editors.slint:2498 ui/editors.slint:2500 ui/symbols.slint:765
+#: ui/editors.slint:2498 ui/editors.slint:2500 ui/symbols.slint:774
 msgid "Icon"
 msgstr ""
 
-#: ui/symbols.slint:99 ui/symbols.slint:455
+#: ui/symbols.slint:99 ui/symbols.slint:464
 msgid "Icons"
 msgstr ""
 
@@ -2518,7 +2546,7 @@ msgstr ""
 msgid "Install these triggers"
 msgstr ""
 
-#: ui/editors.slint:932 ui/symbols.slint:208
+#: ui/editors.slint:932 ui/symbols.slint:217
 msgid "Invalid pattern"
 msgstr ""
 
@@ -2604,7 +2632,7 @@ msgstr ""
 msgid "Just now"
 msgstr ""
 
-#: ui/symbols.slint:99 ui/symbols.slint:455 ui/symbols.slint:765
+#: ui/symbols.slint:99 ui/symbols.slint:464 ui/symbols.slint:774
 msgid "Kaomoji"
 msgstr ""
 
@@ -2706,7 +2734,7 @@ msgstr ""
 msgid "Kind"
 msgstr ""
 
-#: ui/symbols.slint:408
+#: ui/symbols.slint:417
 msgid "Kinds of symbols"
 msgstr ""
 
@@ -3456,7 +3484,7 @@ msgstr ""
 msgid "No lists yet"
 msgstr ""
 
-#: ui/editors.slint:932 ui/main_window.slint:3305 ui/picker.slint:713 ui/symbols.slint:208
+#: ui/editors.slint:932 ui/main_window.slint:3305 ui/picker.slint:713 ui/symbols.slint:217
 msgid "No matches"
 msgstr ""
 
@@ -3496,7 +3524,7 @@ msgstr ""
 msgid "No shortcut matches"
 msgstr ""
 
-#: ui/symbols.slint:126
+#: ui/symbols.slint:135
 msgid "No symbols match “{}”"
 msgstr ""
 
@@ -3974,7 +4002,7 @@ msgstr ""
 msgid "Paste a stack in order"
 msgstr ""
 
-#: ui/symbols.slint:375
+#: ui/symbols.slint:384
 msgid "Paste all"
 msgstr ""
 
@@ -4940,7 +4968,7 @@ msgstr ""
 msgid "Search all items"
 msgstr ""
 
-#: ui/symbols.slint:329
+#: ui/symbols.slint:338
 msgid "Search emoji, kaomoji, icons, characters"
 msgstr ""
 
@@ -4976,7 +5004,7 @@ msgstr ""
 msgid "Search suggestions"
 msgstr ""
 
-#: ui/symbols.slint:330
+#: ui/symbols.slint:339
 msgid "Search symbols"
 msgstr ""
 
@@ -5028,7 +5056,7 @@ msgstr ""
 msgid "Select or unselect the row"
 msgstr ""
 
-#: ui/symbols.slint:124
+#: ui/symbols.slint:133
 msgid "Select part of it, then click a style to rewrite that part."
 msgstr ""
 
@@ -5040,7 +5068,7 @@ msgstr ""
 msgid "Select the items to group first"
 msgstr ""
 
-#: ui/symbols.slint:125
+#: ui/symbols.slint:134
 msgid "Selected symbol"
 msgstr ""
 
@@ -5504,11 +5532,11 @@ msgstr ""
 msgid "Strength: weak"
 msgstr ""
 
-#: ui/symbols.slint:765
+#: ui/symbols.slint:774
 msgid "Style"
 msgstr ""
 
-#: ui/symbols.slint:455
+#: ui/symbols.slint:464
 msgid "Styles"
 msgstr ""
 
@@ -5540,7 +5568,7 @@ msgstr ""
 msgid "Switch to the app you want to paste into first"
 msgstr ""
 
-#: ui/command_texts.slint:20 ui/panel.slint:785 ui/panel.slint:2365 ui/panel.slint:2396 ui/panel.slint:2487 ui/panel.slint:3541 ui/symbols.slint:109 ui/symbols.slint:657
+#: ui/command_texts.slint:20 ui/panel.slint:785 ui/panel.slint:2365 ui/panel.slint:2396 ui/panel.slint:2487 ui/panel.slint:3541 ui/symbols.slint:109 ui/symbols.slint:666
 msgid "Symbols"
 msgstr ""
 
@@ -5668,7 +5696,7 @@ msgstr ""
 msgid "Text size"
 msgstr ""
 
-#: ui/symbols.slint:330
+#: ui/symbols.slint:339
 msgid "Text to restyle"
 msgstr ""
 
@@ -6210,7 +6238,7 @@ msgstr ""
 msgid "Try a template"
 msgstr ""
 
-#: ui/symbols.slint:127
+#: ui/symbols.slint:136
 msgid "Try another word, or a different kind."
 msgstr ""
 
@@ -6258,11 +6286,11 @@ msgstr ""
 msgid "Type a trigger, get an item"
 msgstr ""
 
-#: ui/symbols.slint:123
+#: ui/symbols.slint:132
 msgid "Type some text above"
 msgstr ""
 
-#: ui/symbols.slint:329
+#: ui/symbols.slint:338
 msgid "Type text to restyle"
 msgstr ""
 
@@ -6306,7 +6334,7 @@ msgstr ""
 msgid "Undid {}"
 msgstr ""
 
-#: ui/command_texts.slint:68 ui/main_window.slint:2280 ui/panel.slint:2800 ui/shortcut_texts.slint:48 ui/shortcut_texts.slint:93 ui/symbols.slint:358 ui/toast_texts.slint:136
+#: ui/command_texts.slint:68 ui/main_window.slint:2280 ui/panel.slint:2800 ui/shortcut_texts.slint:48 ui/shortcut_texts.slint:93 ui/symbols.slint:367 ui/toast_texts.slint:136
 msgid "Undo"
 msgstr ""
 
@@ -6340,6 +6368,10 @@ msgstr ""
 
 #: ui/shortcut_texts.slint:111
 msgid "Ungroup (the group’s menu)"
+msgstr ""
+
+#: ui/symbols.slint:126
+msgid "Unicode letters: they paste into any app, but apps do not see them as formatted. Click rewrites the text above."
 msgstr ""
 
 #: ui/main_window.slint:3328 ui/master_password.slint:495 ui/panel.slint:2976
@@ -7446,7 +7478,7 @@ msgid_plural "{n} lists are affected."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/editors.slint:932 ui/symbols.slint:208
+#: ui/editors.slint:932 ui/symbols.slint:217
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] ""
@@ -7838,7 +7870,7 @@ msgstr ""
 msgid "{}.{} MB"
 msgstr ""
 
-#: ui/editors.slint:932 ui/symbols.slint:208
+#: ui/editors.slint:932 ui/symbols.slint:217
 msgid "{}/{}"
 msgstr ""
 
@@ -7898,7 +7930,7 @@ msgstr ""
 msgid "{}: this entry is not a match and was skipped."
 msgstr ""
 
-#: ui/settings.slint:178 ui/symbols.slint:122
+#: ui/settings.slint:178 ui/symbols.slint:131
 msgid "{}: {}"
 msgstr ""
 

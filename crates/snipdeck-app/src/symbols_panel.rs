@@ -240,7 +240,9 @@ fn kinds_by_use(recents: &[SymbolId], only: Option<Kind>) -> Vec<Kind> {
 
 /// The Styles tab for the part `typed` of the editor's text (the selection, or all of it): one single-chip row per
 /// style, the cell's `index` being the style's place in [`FancyStyle::ALL`], then one row that writes it plain
-/// (the last, [`crate::styles_editor::PLAIN_ROW`]). No rows while the text is blank. Also returns each row's text.
+/// ([`crate::styles_editor::PLAIN_ROW`]) and the Formatted rows (from [`crate::styles_editor::FIRST_FORMAT_ROW`]).
+/// Every style row starts from `typed` taken back to its plain letters, so a text already in a style never feeds
+/// the others. No rows while the text is blank. Also returns each row's text.
 #[must_use]
 pub fn build_styles(typed: &str) -> (Grid, Vec<String>) {
     let mut grid = Grid::default();
@@ -248,8 +250,9 @@ pub fn build_styles(typed: &str) -> (Grid, Vec<String>) {
     if typed.trim().is_empty() {
         return (grid, texts);
     }
+    let letters = unstyle(typed);
     let mut y = 0.0;
-    for i in 0..=FancyStyle::ALL.len() {
+    for i in 0..crate::styles_editor::ROW_COUNT {
         grid.rows.push(Row {
             title: None,
             link: None,
@@ -265,11 +268,11 @@ pub fn build_styles(typed: &str) -> (Grid, Vec<String>) {
         y += CHIP_H;
         grid.items.push(i);
         grid.nav.push(NavRow::cells(i, 1));
-        texts.push(
-            FancyStyle::ALL
-                .get(i)
-                .map_or_else(|| plain(typed), |s| fancy(typed, *s)),
-        );
+        texts.push(match FancyStyle::ALL.get(i) {
+            Some(s) => fancy(&letters, *s),
+            None if i == crate::styles_editor::PLAIN_ROW => plain(typed),
+            None => letters.clone(),
+        });
     }
     (grid, texts)
 }
@@ -381,13 +384,14 @@ mod tests {
     #[test]
     fn the_styles_tab_has_a_row_per_style_and_none_without_text() {
         let (grid, texts) = super::build_styles("Hello");
-        // 13 styles and the Plain row.
-        assert_eq!(grid.rows.len(), 14);
-        assert_eq!(grid.items.len(), 14);
-        assert_eq!(texts.len(), 14);
+        // 13 styles, the Plain row and the five Formatted rows.
+        assert_eq!(grid.rows.len(), 19);
+        assert_eq!(grid.items.len(), 19);
+        assert_eq!(texts.len(), 19);
         assert_eq!(texts[13], "Hello");
         assert_eq!(texts[0], "𝐇𝐞𝐥𝐥𝐨");
-        assert_eq!(grid.row_of(12), Some(12));
+        assert!(texts[14..].iter().all(|t| t == "Hello"), "a formatted row shows the letters it will format");
+        assert_eq!(grid.row_of(18), Some(18));
         let (blank, none) = super::build_styles("  ");
         assert!(blank.rows.is_empty() && none.is_empty());
     }

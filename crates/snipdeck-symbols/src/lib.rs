@@ -20,6 +20,7 @@ mod catalog;
 mod data;
 mod fancy;
 mod fold;
+mod formatted;
 mod icon;
 mod recents;
 mod search;
@@ -31,7 +32,8 @@ pub use catalog::{
     catalog_init_count,
 };
 pub use data::DataError;
-pub use fancy::{FancyStyle, fancy, fancy_range, plain};
+pub use fancy::{FancyStyle, fancy, fancy_range, plain, unstyle};
+pub use formatted::{TextFormat, formatted_html, formatted_rtf};
 pub use fold::fold;
 pub use recents::{RECENTS_MAX, RecentEntry, Recents};
 pub use search::{Hit, Rank, search};

@@ -161,6 +161,33 @@ where
         let Some(payload) = Payload::new(vec![Data::Text(text)]) else {
             return UseResult::Failed;
         };
+        self.use_payload(&payload, mode, name)
+    }
+
+    /// A click or Enter on a Formatted row of the Styles tab: pastes or copies `text` as real formatting. The
+    /// clipboard gets the plain text, an HTML fragment (`<b>`, `<i>`, `<u>`, `<s>`) and an RTF document together,
+    /// every format rendered at the write as an item's paste is, so Word, OneNote and Outlook apply the format to
+    /// their own font and a plain-text field gets the letters. A blank text writes nothing.
+    pub fn use_formatted_text(
+        &mut self,
+        text: String,
+        format: snipdeck_symbols::TextFormat,
+        mode: UseMode,
+    ) -> UseResult {
+        if text.trim().is_empty() {
+            return UseResult::Failed;
+        }
+        let html = snipdeck_symbols::formatted_html(&text, format);
+        let rtf = snipdeck_symbols::formatted_rtf(&text, format);
+        let Some(payload) = Payload::new(vec![Data::Text(text), Data::Html(html), Data::Rtf(rtf)])
+        else {
+            return UseResult::Failed;
+        };
+        self.use_payload(&payload, mode, "")
+    }
+
+    /// Writes `payload` for a paste or a copy, with the toast and the paste-key steps of [`use_text`](Self::use_text).
+    fn use_payload(&mut self, payload: &Payload, mode: UseMode, name: &str) -> UseResult {
         let route = self.model.route();
         let pasted_into = self.model.target().map(|t| t.app.clone());
         self.refocus_for_paste(mode, &route);
@@ -169,7 +196,7 @@ where
             keyboard: &mut self.services.keyboard,
             timing: &mut self.services.timing,
         };
-        match pipeline::use_item(&mut env, &payload, mode, &route) {
+        match pipeline::use_item(&mut env, payload, mode, &route) {
             Ok(outcome) => {
                 self.note_activity();
                 let mut shown = toast::after_use(outcome, &route, pasted_into.as_deref());
