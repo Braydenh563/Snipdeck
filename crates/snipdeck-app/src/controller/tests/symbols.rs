@@ -843,5 +843,5 @@ fn a_blank_formatted_text_writes_nothing() {
         ),
         UseResult::Failed
     );
-    assert!(w.ctl.services().clipboard.written.is_empty());
+    assert_eq!(w.ctl.services().clipboard.written.len(), 0);
 }
