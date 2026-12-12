@@ -46,3 +46,8 @@ Branch `claude/blind5` off `claude/compassionate-pascal-pod8ux` (dfa50fd). Repor
 - Stack Clear by keyboard: bar gone, no toast, no focused element; Down nothing; Tab -> "Board: Work". VERIFIED.
 - Manage boards [1500,40 420x1175] (bottom at 1215 > 1200 screen): opens with no focus; Tab skips disabled "Delete board Work" (desc "Snipdeck always keeps the default board"); Delete empty board "Clients": no question, focus lost, toast Undo [1739,1145 48x28] not reached in 16 Tabs; Ctrl+Z -> "Restored 1 item". VERIFIED.
 - Main toast Undo IS reached by 1 Tab after Delete in Main list. L1: fresh Panel shows "Board: Default" [1428,388 83x32] whole. FIXED.
+
+## Update 4 (22:55) - done
+- P3, P4 reports copied; their findings verified (see blind5.md). Wrong-card delete (blind-4 H2) is timing dependent: only when the card click follows another click within ~0.3 s; now M14.
+- Report written: .claude/audit/blind5.md (2 high, 14 medium, 17 low). Gate --changed: checks ok.
+- Next: PR into claude/compassionate-pascal-pod8ux, message hub. Blocked: nothing.

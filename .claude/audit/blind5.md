@@ -26,7 +26,7 @@ Base `claude/compassionate-pascal-pod8ux` at dfa50fd. Report only; no code chang
 | Blind 4 | Result | Measurement |
 |---|---|---|
 | H1 Panel list jumps to top after edit | Fixed | Panel scrolled to the end, hover-Edit "Design spec" [52,648], save: rows unchanged, edited row `selected`, focus on Item list. |
-| H2 Delete removes another card in a pinned Panel | **Still open, re-verified** (H1 below) | Click row 4, Delete: row 1 goes. |
+| H2 Delete removes another card in a pinned Panel | **Still open, re-verified**, narrower (M14 below) | Click row 4 right after pressing "Keep Panel open", Delete: row 1 goes. |
 | H3 list tab not brought into view | Fixed | All lists > Code: `page tab "Code" [198,424 46x32] {selected}`, ends before "Scroll left" (x=248). |
 | H4 Delete board | Mostly fixed (M9 below) | Tab order is name, colour, icon, Cancel, Save, Delete board. A board with items asks "Delete board Personal?" with focus on Cancel; the board goes to Trash; toast with Undo. Left: focus is lost afterwards, an empty board is deleted without a question. |
 | M1 menus | Partly fixed; **rest still open, re-verified** (M1 below) | Item menu: Menu key focuses row 1 "Use"; Right opens "Paste as" on "Plain text"; Escape goes back one level, then to the Item list. Still open: Escape from the More and Board menus; More > Help / Window. |
@@ -60,20 +60,11 @@ Base `claude/compassionate-pascal-pod8ux` at dfa50fd. Report only; no code chang
 
 ## Findings
 
-No critical findings.
+No critical findings. 2 high, 14 medium, 17 low.
 
 ### High
 
-**H1. In a pinned Panel a click pastes a card without selecting it, so Delete removes a different card (blind-4 H2, still open, re-verified).**
-Repro: `start sample`, Panel, turn "Keep Panel open" on, click row 4 at (200,750), press Delete.
-Measured: row 1 "Thanks, received" is removed; row 4 stays. By keyboard alone (arrows, then
-Delete) the right card goes.
-Fix: a click sets the selection to the clicked card before it pastes; or Delete acts only on a
-card the user moved to with the keyboard or clicked.
-Area: `crates/snipdeck-ui/ui/panel.slint` (card click), `controller/panel_select.rs`.
-![wrong card](blind5/coord-h2-delete-wrong-card.png)
-
-**H2. Keyboard focus is dropped after several actions; arrows then do nothing and Tab starts again from the top.**
+**H1. Keyboard focus is dropped after several actions; arrows then do nothing and Tab starts again from the top.**
 Each case ends with AT-SPI "no focused element exposed":
 - Paste stack "Clear" (`start sample`, add an item to the stack, Tab to "Clear" [311,784 45x24],
   Enter): the bar goes, no toast, Down does nothing, next Tab = "Board: Work".
@@ -89,7 +80,7 @@ focus.
 Area: `panel.slint` (stack bar), `settings.slint` + `controller/settings_ctl.rs` (backups),
 `board_manager.slint` + `controller/main_ctl/boards.rs`.
 
-**H3. Windows Text size 225 %: the Panel shows no items until three hints are dismissed.**
+**H2. Windows Text size 225 %: the Panel shows no items until three hints are dismissed.**
 Repro: `start sample --wintext 225`.
 Measured: Panel 337x500; hint strip `panel "To paste several items in order…" [36,544 337x184]`;
 `list box "Item list" [36,728 337x74]` of which `list box "Items" [40,728 329x17]` (17 px) and the
@@ -100,8 +91,6 @@ Fix: cap the hint strip (one line with "more", or at most a quarter of the Panel
 per session; let the Panel grow with the text size.
 Area: `crates/snipdeck-ui/ui/panel.slint` (hint strip), `hint_texts.slint`, `controller/hint_ctl.rs`.
 ![no items](blind5/coord-textsize225-panel-no-items.png)
-
-P4_HIGH
 
 ### Medium
 
@@ -199,9 +188,12 @@ again or clear ("clear" = "No commands match"). "Clear" empties the stack with n
 Undo. An item without a title leaves the name blank: `panel "Paste stack, item 1 of 1, next: ,
 into Mail. …"` (the card reads "untitled body text"). "Back" and "Restart" are named "Back: You are at the first item" and "Restart: You are at
 the first item" while unusable but stay focusable and look enabled to a reader. Help > Shortcuts
-search "stack" finds nothing.
+search "stack" finds nothing. After the last item the bar reads "All 1 pasted. Press
+Ctrl+Shift+U in your app to paste the next item" and stays, while the tip says "Pasting the last
+item ends it too".
 Fix: add the stack commands to Ctrl+K and the Main menu; toast "Paste stack cleared" with Undo; use the first words of the body as the name;
 mark the two buttons disabled.
+![blank name](blind5/coord-stack-blank-name.png)
 Area: `panel.slint` (stack bar), `controller/commands_ctl.rs`, `controller/item_menu.rs`,
 `help.slint`.
 
@@ -225,7 +217,16 @@ Fix: keep the width; size the suggestions area to its rows.
 Area: `crates/snipdeck-ui/ui/picker.slint`.
 ![picker](blind5/coord-picker-225-gap.png)
 
-P4_MEDIUM
+**M14. In a pinned Panel a click can paste a card without selecting it, so Delete removes a different card (blind-4 H2, still open, re-verified, narrower).**
+Repro: `start sample`, Panel, press "Keep Panel open" [260,388 32x32], within about 0.3 s click
+row 4 at (200,750), press Delete.
+Measured: 3 of 3 runs: `selected` stays on row 1 "Thanks, received" and Delete removes it; row 4
+"Meeting follow-up" stays. With 1 to 3 s between the two clicks (3 runs) the clicked row is
+selected and Delete removes it; P4 also saw the right card go. So the first click that follows
+another click closely is not taken as a selection.
+Fix: every click on a card sets the selection before it pastes, whatever came before it.
+Area: `crates/snipdeck-ui/ui/panel.slint` (card click), `controller/panel_select.rs`.
+![wrong card](blind5/coord-h2-delete-wrong-card.png)
 
 ### Low
 
@@ -237,11 +238,13 @@ P4_MEDIUM
   "Seitenleiste einklappen (Ctrl+B)", "Befehle (Ctrl+K)" next to "Leertaste". Area:
   `shortcut_texts.slint`.
 - **L3. Symbols kind row runs past the Panel edge (blind-4 L12, still open, re-verified).**
-  `page tab "Styles" [336,536 52x32]` ends at x=388, Panel edge 364; at 225 % "Characters"
+  `page tab "Styles" [336,536 52x32]` ends at x=388, Panel edge 364 (P3 never found Styles, P4
+only by chance); at 225 % "Characters"
   [472,429 180x72] in a 639 px Panel. Area: `symbols.slint`.
 - **L4. Nothing in the Main window shows how to get the Panel back (blind-4 L14, still open,
   re-verified).** Toolbar: Board, Collapse sidebar, Undo, Redo, Commands, View, Detail pane, New
-  item. Only Ctrl+K "Show Panel". Unverified on Windows (tray, hotkey). Area: `main_window.slint`.
+  item. Only Ctrl+K "Show Panel". P4 lost the Panel after
+  "Paste next" hid it. Unverified on Windows (tray, hotkey). Area: `main_window.slint`.
 - **L5. Welcome: Tab starts on the buttons, and the Yes/No focus ring is cut.** Tab order on step
   1: Next, Skip, then the content. With radio "No" [958,813 244x24] focused the ring colour
   (40,112,212) is at y=807-808 only; nothing at the sides or below (group border at y=811 and
@@ -287,7 +290,12 @@ P4_MEDIUM
   [1,20 1260x1175]; "Also keep what I copy?" [55,940 1125x184], button row at y=1078, focus on
   "Next". It scrolls into view on Tab (rest of blind-4 M9). Area: `onboarding.slint`.
 
-P4_LOW
+- **L16. The Symbols and Colours icon tabs have no tooltip.** Pointer on `page tab "Symbols"
+  [52,424 32x32]` for 2.5 s: nothing drawn; "More" [294,388] shows "More" in the same time. Area:
+  `panel.slint` (tab strip).
+- **L17. Details say "Used: Never" right after a paste.** Main, row 1, Enter: toast "Pasted
+  “Thanks, received” into Mail"; details still `label "Used: Never" [1167,422 327x16]`. Area:
+  `controller/use_ctl.rs`, details pane in `main_window.slint`.
 
 ## Worked well
 
@@ -301,13 +309,15 @@ P4_LOW
 - 36,000 characters open and save without errors.
 - High contrast: 21:1 text, a clear cyan focus and selection mark; help tooltips whole and on
   screen at 225 %.
-P4_WELL
+- First-time user finished all 13 tasks: the five-step Welcome, the duplicate dialog ("Already
+  saved … Keep editing / Open it / Save anyway"), toasts that name the item, a `{date}` template
+  that follows the Date format setting and keeps it after a restart.
 
 ## Not testable here
 
 Explorer context menu; pasting into other apps (including what the "Format:" rows and the paste
 stack deliver); tray; global hotkeys and their Test buttons; file dialogs (export, import, choose
-folder); clipboard capture into Recent; the eyedropper; Windows UIA and Narrator.
+folder, palette PNG / .gpl / .txt); the F1 user guide link; clipboard capture into Recent; the eyedropper; Windows UIA and Narrator.
 
 ## Tester findings left out
 
@@ -328,4 +338,8 @@ folder); clipboard capture into Recent; the eyedropper; Windows UIA and Narrator
   Theme reason only behind "?": not repeated for time.
 - P3: Styles rows not found: P1 and P2 found them (Panel > Symbols > Styles); see L3 for why the
   tab is easy to miss.
-P4_LEFT
+- P4: a typed URL is saved as Text: not reproduced in the Panel's new-item box (`desc="Link"`).
+- P4: toast `Pasted “…” into Mail` for a `{date}`-only item; example row "{date+1d} → 2026-10-18";
+  hints vanish on a tab switch and never return; the Main list menu lacks the palette actions the
+  tip names; a second pick in "All lists" did not switch; new Panel items land after the selected
+  row: not repeated for time.
