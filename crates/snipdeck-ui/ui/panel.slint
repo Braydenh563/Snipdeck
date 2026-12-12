@@ -3160,7 +3160,8 @@ export component PanelWindow inherits Window {
                         + ". "
                         + (root.stack-chord == ""
                             ? @tr("Set a Paste next shortcut in Settings")
-                            : (root.stack-chord-failed ? @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord) : @tr("Press {} in your app to paste the next item", root.stack-chord)));
+                            : (root.stack-chord-failed ? @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord) : @tr("Press {} in your app to paste the next item", root.stack-chord)))
+                        + (root.pastes ? "" : ". " + @tr("Switch to the app you want to paste into first"));
                     stack-col := VerticalLayout {
                     HorizontalLayout {
                         padding-left: Space.s3;

@@ -269,8 +269,8 @@ msgstr "Todos os {} colados"
 msgid "Alpha"
 msgstr "Alfa"
 
-msgid "Already at the first item."
-msgstr "Você já está no primeiro trecho."
+msgid "Already at the first item"
+msgstr "Você já está no primeiro trecho"
 
 msgid "Already saved"
 msgstr "Já salvo"

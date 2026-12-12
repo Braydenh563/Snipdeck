@@ -269,8 +269,8 @@ msgstr "Alle {} eingefügt"
 msgid "Alpha"
 msgstr "Alpha"
 
-msgid "Already at the first item."
-msgstr "Schon beim ersten Textbaustein."
+msgid "Already at the first item"
+msgstr "Schon beim ersten Textbaustein"
 
 msgid "Already saved"
 msgstr "Bereits gespeichert"

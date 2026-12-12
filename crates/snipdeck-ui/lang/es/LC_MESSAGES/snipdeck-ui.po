@@ -269,8 +269,8 @@ msgstr "Los {} pegados"
 msgid "Alpha"
 msgstr "Alfa"
 
-msgid "Already at the first item."
-msgstr "Ya estás en el primer fragmento."
+msgid "Already at the first item"
+msgstr "Ya estás en el primer fragmento"
 
 msgid "Already saved"
 msgstr "Ya guardado"

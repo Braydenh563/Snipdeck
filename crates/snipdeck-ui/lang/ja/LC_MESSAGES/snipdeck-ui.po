@@ -267,8 +267,8 @@ msgstr "{} 件すべて貼り付け済み"
 msgid "Alpha"
 msgstr "アルファ"
 
-msgid "Already at the first item."
-msgstr "すでに最初のスニペットです。"
+msgid "Already at the first item"
+msgstr "すでに最初のスニペットです"
 
 msgid "Already saved"
 msgstr "保存済み"

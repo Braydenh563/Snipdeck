@@ -267,8 +267,8 @@ msgstr "已粘贴全部 {} 项"
 msgid "Alpha"
 msgstr "透明度"
 
-msgid "Already at the first item."
-msgstr "已在第一个片段。"
+msgid "Already at the first item"
+msgstr "已在第一个片段"
 
 msgid "Already saved"
 msgstr "已保存"

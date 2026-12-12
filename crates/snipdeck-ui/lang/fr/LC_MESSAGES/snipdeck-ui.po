@@ -269,8 +269,8 @@ msgstr "Les {} collés"
 msgid "Alpha"
 msgstr "Alpha"
 
-msgid "Already at the first item."
-msgstr "Déjà au premier extrait."
+msgid "Already at the first item"
+msgstr "Déjà au premier extrait"
 
 msgid "Already saved"
 msgstr "Déjà enregistré"

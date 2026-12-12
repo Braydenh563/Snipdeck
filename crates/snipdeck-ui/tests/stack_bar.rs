@@ -3,6 +3,7 @@
 
 use std::{cell::Cell, rc::Rc};
 
+use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::ComponentHandle;
 use snipdeck_ui::{
     PanelWindow,
@@ -185,4 +186,23 @@ fn the_bar_height_does_not_depend_on_the_chord() {
         "rows of tint above the window's 1 px bottom edge"
     );
     assert_eq!(bar_height(&with), bar_height(&without));
+}
+
+/// A screen reader hears why Paste next is off, not just that it is: the group's label carries the reason.
+#[test]
+fn the_group_label_says_why_paste_next_is_off() {
+    let group = |h: &Harness<PanelWindow>, label: &str| {
+        ElementHandle::find_by_accessible_label(&h.component, label)
+            .find(|e| e.accessible_role() == Some(AccessibleRole::Groupbox))
+            .is_some()
+    };
+    let with_target = "Paste stack, item 1 of 3, next: Thanks, received, into Outlook. Press Ctrl+Shift+U in your app to paste the next item";
+    let h = panel(false);
+    h.component.set_stack_chord("Ctrl+Shift+U".into());
+    let _ = render(&h);
+    assert!(group(&h, with_target), "with a Target there is no reason to give");
+    h.component.set_target_name("".into());
+    let _ = render(&h);
+    let without = "Paste stack, item 1 of 3, next: Thanks, received. Press Ctrl+Shift+U in your app to paste the next item. Switch to the app you want to paste into first";
+    assert!(group(&h, without), "without one the label says what to do");
 }
