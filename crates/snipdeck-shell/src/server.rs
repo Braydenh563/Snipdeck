@@ -11,6 +11,7 @@ use windows::Win32::UI::Shell::IExplorerCommand;
 use windows::core::{BOOL, GUID, HRESULT, IUnknown, Interface, Ref, Result, implement};
 
 use crate::command::Command;
+use crate::{guarded, guarded_hresult};
 
 /// "Save to Snipdeck". The manifest names the same id (`packaging/msix/AppxManifest.xml`).
 pub const SAVE_FILES: GUID = GUID::from_u128(0x6460_3790_d4e5_4503_bf37_1816_edc2_7c3c);
@@ -31,23 +32,25 @@ impl IClassFactory_Impl for Factory_Impl {
         iid: *const GUID,
         object: *mut *mut c_void,
     ) -> Result<()> {
-        if iid.is_null() || object.is_null() {
-            return Err(E_POINTER.into());
-        }
-        if !outer.is_null() {
-            return Err(CLASS_E_NOAGGREGATION.into());
-        }
-        let command: IExplorerCommand = Command {
-            mode: self.mode,
-            id: self.id,
-        }
-        .into();
-        // SAFETY: both pointers were checked; `query` writes an interface pointer or leaves null.
-        unsafe { command.query(iid, object).ok() }
+        guarded(|| {
+            if iid.is_null() || object.is_null() {
+                return Err(E_POINTER.into());
+            }
+            if !outer.is_null() {
+                return Err(CLASS_E_NOAGGREGATION.into());
+            }
+            let command: IExplorerCommand = Command {
+                mode: self.mode,
+                id: self.id,
+            }
+            .into();
+            // SAFETY: both pointers were checked; `query` writes an interface pointer or leaves null.
+            unsafe { command.query(iid, object).ok() }
+        })
     }
 
     fn LockServer(&self, _lock: BOOL) -> Result<()> {
-        Ok(())
+        guarded(|| Ok(()))
     }
 }
 
@@ -62,22 +65,24 @@ pub unsafe extern "system" fn DllGetClassObject(
     iid: *const GUID,
     object: *mut *mut c_void,
 ) -> HRESULT {
-    if class.is_null() || iid.is_null() || object.is_null() {
-        return E_POINTER;
-    }
-    // SAFETY: checked above; COM passes valid ids.
-    let (class, object_ref) = unsafe { (*class, &mut *object) };
-    *object_ref = std::ptr::null_mut();
-    let (mode, id) = if class == SAVE_FILES {
-        (SaveMode::Files, SAVE_FILES)
-    } else if class == SAVE_PATH {
-        (SaveMode::Paths, SAVE_PATH)
-    } else {
-        return CLASS_E_CLASSNOTAVAILABLE;
-    };
-    let factory: IClassFactory = Factory { mode, id }.into();
-    // SAFETY: `iid` and `object` were checked.
-    unsafe { factory.query(iid, object) }
+    guarded_hresult(|| {
+        if class.is_null() || iid.is_null() || object.is_null() {
+            return E_POINTER;
+        }
+        // SAFETY: checked above; COM passes valid ids.
+        let (class, object_ref) = unsafe { (*class, &mut *object) };
+        *object_ref = std::ptr::null_mut();
+        let (mode, id) = if class == SAVE_FILES {
+            (SaveMode::Files, SAVE_FILES)
+        } else if class == SAVE_PATH {
+            (SaveMode::Paths, SAVE_PATH)
+        } else {
+            return CLASS_E_CLASSNOTAVAILABLE;
+        };
+        let factory: IClassFactory = Factory { mode, id }.into();
+        // SAFETY: `iid` and `object` were checked.
+        unsafe { factory.query(iid, object) }
+    })
 }
 
 /// The surrogate process ends the DLL's life; it never asks to unload early.

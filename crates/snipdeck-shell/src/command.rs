@@ -19,6 +19,8 @@ use windows::Win32::UI::Shell::{
 };
 use windows::core::{BOOL, GUID, PCWSTR, PWSTR, Ref, Result, implement};
 
+use crate::guarded;
+
 /// The words used until the app has stored its own.
 fn default_title(mode: SaveMode) -> &'static str {
     match mode {
@@ -82,68 +84,76 @@ pub struct Command {
 
 impl IExplorerCommand_Impl for Command_Impl {
     fn GetTitle(&self, _items: Ref<'_, IShellItemArray>) -> Result<PWSTR> {
-        let stored = registry::state().labels;
-        let title = match (&stored, self.mode) {
-            (Some(labels), SaveMode::Files) => labels.save_files.as_str(),
-            (Some(labels), SaveMode::Paths) => labels.save_path.as_str(),
-            (None, mode) => default_title(mode),
-        };
-        let wide: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
-        // SAFETY: `wide` is NUL-terminated; the result is allocated for the caller to free.
-        unsafe { SHStrDupW(PCWSTR(wide.as_ptr())) }
+        guarded(|| {
+            let stored = registry::state().labels;
+            let title = match (&stored, self.mode) {
+                (Some(labels), SaveMode::Files) => labels.save_files.as_str(),
+                (Some(labels), SaveMode::Paths) => labels.save_path.as_str(),
+                (None, mode) => default_title(mode),
+            };
+            let wide: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
+            // SAFETY: `wide` is NUL-terminated; the result is allocated for the caller to free.
+            unsafe { SHStrDupW(PCWSTR(wide.as_ptr())) }
+        })
     }
 
     fn GetIcon(&self, _items: Ref<'_, IShellItemArray>) -> Result<PWSTR> {
-        // "<exe>,0": the application icon.
-        let exe = app_exe().ok_or_else(|| windows::core::Error::from(E_NOTIMPL))?;
-        let text = format!("{},0", exe.display());
-        let wide: Vec<u16> = text.encode_utf16().chain(Some(0)).collect();
-        // SAFETY: as in `GetTitle`.
-        unsafe { SHStrDupW(PCWSTR(wide.as_ptr())) }
+        guarded(|| {
+            // "<exe>,0": the application icon.
+            let exe = app_exe().ok_or_else(|| windows::core::Error::from(E_NOTIMPL))?;
+            let text = format!("{},0", exe.display());
+            let wide: Vec<u16> = text.encode_utf16().chain(Some(0)).collect();
+            // SAFETY: as in `GetTitle`.
+            unsafe { SHStrDupW(PCWSTR(wide.as_ptr())) }
+        })
     }
 
     fn GetToolTip(&self, _items: Ref<'_, IShellItemArray>) -> Result<PWSTR> {
-        Err(E_NOTIMPL.into())
+        guarded(|| Err(E_NOTIMPL.into()))
     }
 
     fn GetCanonicalName(&self) -> Result<GUID> {
-        Ok(self.id)
+        guarded(|| Ok(self.id))
     }
 
     fn GetState(&self, _items: Ref<'_, IShellItemArray>, _ok_to_be_slow: BOOL) -> Result<u32> {
-        // Quick: two registry reads and a file check.
-        let shown = registry::state().enabled && app_exe().is_some();
-        let state = if shown { ECS_ENABLED } else { ECS_HIDDEN };
-        Ok(state.0.cast_unsigned())
+        guarded(|| {
+            // Quick: two registry reads and a file check.
+            let shown = registry::state().enabled && app_exe().is_some();
+            let state = if shown { ECS_ENABLED } else { ECS_HIDDEN };
+            Ok(state.0.cast_unsigned())
+        })
     }
 
     fn Invoke(&self, items: Ref<'_, IShellItemArray>, _context: Ref<'_, IBindCtx>) -> Result<()> {
-        let items = items
-            .ok()
-            .map_err(|_| windows::core::Error::from(E_POINTER))?;
-        let paths = paths_of(items);
-        let args = explorer_menu::invocation(self.mode, &paths)
-            .ok_or_else(|| windows::core::Error::from(E_NOTIMPL))?;
-        let exe = app_exe().ok_or_else(|| windows::core::Error::from(E_NOTIMPL))?;
-        // Started and left: the app answers on its own (it may need a moment to start).
-        std::process::Command::new(exe)
-            .args(args)
-            .spawn()
-            .map(drop)
-            .map_err(|e| {
-                windows::core::Error::from_hresult(windows::core::HRESULT::from_win32(
-                    e.raw_os_error()
-                        .and_then(|c| u32::try_from(c).ok())
-                        .unwrap_or(0),
-                ))
-            })
+        guarded(|| {
+            let items = items
+                .ok()
+                .map_err(|_| windows::core::Error::from(E_POINTER))?;
+            let paths = paths_of(items);
+            let args = explorer_menu::invocation(self.mode, &paths)
+                .ok_or_else(|| windows::core::Error::from(E_NOTIMPL))?;
+            let exe = app_exe().ok_or_else(|| windows::core::Error::from(E_NOTIMPL))?;
+            // Started and left: the app answers on its own (it may need a moment to start).
+            std::process::Command::new(exe)
+                .args(args)
+                .spawn()
+                .map(drop)
+                .map_err(|e| {
+                    windows::core::Error::from_hresult(windows::core::HRESULT::from_win32(
+                        e.raw_os_error()
+                            .and_then(|c| u32::try_from(c).ok())
+                            .unwrap_or(0),
+                    ))
+                })
+        })
     }
 
     fn GetFlags(&self) -> Result<u32> {
-        Ok(0)
+        guarded(|| Ok(0))
     }
 
     fn EnumSubCommands(&self) -> Result<IEnumExplorerCommand> {
-        Err(E_NOTIMPL.into())
+        guarded(|| Err(E_NOTIMPL.into()))
     }
 }

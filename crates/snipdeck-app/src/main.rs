@@ -392,7 +392,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
             settings.starts_visible(),
         );
     platform::sync_autostart(settings.autostart, settings.panel_start_visible);
-    platform::sync_explorer_menu(
+    platform::set_explorer_menu(
         settings.explorer_menu,
         &snipdeck_app::wording::explorer_labels(&window),
     );
