@@ -215,7 +215,7 @@ impl WorkerDoctor {
 
 /// The global shortcuts the user left empty.
 pub(crate) fn unset_actions(hotkeys: &Hotkeys) -> Vec<HotkeyAction> {
-    HotkeyAction::ALL
+    HotkeyAction::CORE
         .into_iter()
         .filter(|action| {
             let chord = match action {
@@ -223,6 +223,8 @@ pub(crate) fn unset_actions(hotkeys: &Hotkeys) -> Vec<HotkeyAction> {
                 HotkeyAction::Picker => &hotkeys.picker,
                 HotkeyAction::Capture => &hotkeys.capture,
                 HotkeyAction::PasteNext => &hotkeys.paste_next,
+                HotkeyAction::PasteBack => &hotkeys.paste_back,
+                HotkeyAction::PasteRestart => &hotkeys.paste_restart,
             };
             chord.is_empty()
         })
@@ -293,7 +295,7 @@ impl DoctorHost for WorkerDoctor {
     }
 
     fn shortcuts_total(&self) -> usize {
-        HotkeyAction::ALL.len()
+        HotkeyAction::CORE.len()
     }
 
     fn tray_present(&self) -> bool {

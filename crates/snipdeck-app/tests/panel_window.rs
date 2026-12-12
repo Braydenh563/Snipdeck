@@ -3612,6 +3612,7 @@ fn the_quick_sheet_lists_the_chords_the_settings_hold_not_the_defaults() {
     on_ui_thread(|| {
         let custom = snipdeck_app::settings::Hotkeys {
             paste_next: "Ctrl+Shift+F7".into(),
+            paste_back: "Ctrl+Shift+B".into(),
             capture: String::new(),
             ..snipdeck_app::settings::Hotkeys::new_install()
         };
@@ -3629,6 +3630,10 @@ fn the_quick_sheet_lists_the_chords_the_settings_hold_not_the_defaults() {
             "the default does not: {chords:?}"
         );
         assert!(has(&["Ctrl", "Shift", "Y"]), "an unchanged chord shows");
+        assert!(
+            has(&["Ctrl", "Shift", "B"]),
+            "the Paste previous chord shows: {chords:?}"
+        );
         // The unset Quick capture has no keys: the line says "Not set" instead.
         assert!(
             chords.iter().any(Vec::is_empty),

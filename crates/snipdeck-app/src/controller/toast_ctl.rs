@@ -143,6 +143,18 @@ where
         }
     }
 
+    /// The stack bar's Back button: Paste previous, then the first-use tip for its shortcut.
+    pub fn stack_back_clicked(&mut self) {
+        self.paste_back();
+        self.teach_shortcut(crate::settings::HotkeyAction::PasteBack);
+    }
+
+    /// The stack bar's Restart button: Paste from the first, then the first-use tip for its shortcut.
+    pub fn stack_restart_clicked(&mut self) {
+        self.paste_restart();
+        self.teach_shortcut(crate::settings::HotkeyAction::PasteRestart);
+    }
+
     /// The Panel's "add from clipboard" button: the capture hotkey's job on the clipboard text, done with the mouse.
     pub fn quick_capture_clicked(&mut self) {
         // The tip is for someone who just used the feature: an empty clipboard teaches nothing yet.

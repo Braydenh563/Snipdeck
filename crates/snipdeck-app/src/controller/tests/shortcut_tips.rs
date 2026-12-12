@@ -255,3 +255,57 @@ fn a_capture_click_with_nothing_to_capture_keeps_the_tip_for_later() {
         "the tip comes with the first capture that saves"
     );
 }
+
+/// A stack with two items pasted, so Back and Restart have somewhere to go.
+fn two_pasted(w: &mut World) {
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.toggle_stack_mark(w.ids[2]);
+    w.ctl.paste_next();
+    let_toast_end(w);
+    w.ctl.paste_next();
+    let_toast_end(w);
+}
+
+#[test]
+fn the_stack_bars_back_and_restart_buttons_teach_their_own_chords() {
+    let mut w = world_with_hotkeys(Hotkeys {
+        paste_back: "Ctrl+Shift+B".into(),
+        ..Hotkeys::new_install()
+    });
+    two_pasted(&mut w);
+    // Back has a chord; Restart has none, and says so.
+    w.ctl.stack_back_clicked();
+    assert_eq!(
+        tip(&w),
+        tip_of(
+            HotkeyAction::PasteBack,
+            ShortcutState::Set("Ctrl+Shift+B".into())
+        )
+    );
+    let_toast_end(&mut w);
+    w.ctl.stack_restart_clicked();
+    assert_eq!(
+        tip(&w),
+        tip_of(HotkeyAction::PasteRestart, ShortcutState::NotSet)
+    );
+    // Once each: a second click teaches nothing.
+    let_toast_end(&mut w);
+    two_pasted(&mut w);
+    w.ctl.stack_back_clicked();
+    let_toast_end(&mut w);
+    assert_eq!(tip(&w), None);
+}
+
+#[test]
+fn the_back_hotkey_itself_teaches_nothing() {
+    let mut w = world_with_hotkeys(Hotkeys {
+        paste_back: "Ctrl+Shift+B".into(),
+        ..Hotkeys::new_install()
+    });
+    two_pasted(&mut w);
+    let _ = w.ctl.on_hotkey(HotkeyAction::PasteBack);
+    let_toast_end(&mut w);
+    assert_eq!(tip(&w), None);
+    assert_eq!(w.ctl.settings().shortcut_tips_shown, Vec::<String>::new());
+}

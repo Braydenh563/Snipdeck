@@ -352,6 +352,7 @@ where
         }
         ToastMessage::FormClosed => t.invoke_form_closed(),
         ToastMessage::TaskbarEdge => t.invoke_taskbar_edge(),
+        ToastMessage::PasteNextAtStart => t.invoke_paste_next_at_start(),
         ToastMessage::PasteNextFinished => t.invoke_paste_next_finished(),
         ToastMessage::HotkeyInUse { chord } => t.invoke_hotkey_in_use(chord.into()),
         ToastMessage::HotkeyInvalid { chord } => t.invoke_hotkey_invalid(chord.into()),
@@ -368,6 +369,8 @@ where
                 HotkeyAction::Picker => 1,
                 HotkeyAction::Capture => 2,
                 HotkeyAction::PasteNext => 3,
+                HotkeyAction::PasteBack => 4,
+                HotkeyAction::PasteRestart => 5,
             };
             let (state, chord) = match state {
                 ShortcutState::Set(chord) => (0, chord.as_str()),

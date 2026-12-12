@@ -171,6 +171,9 @@ export global ToastTexts {
     pure public function stack-running() -> string {
         return @tr("A stack is running. End it before you mark more items.");
     }
+    pure public function paste-next-at-start() -> string {
+        return @tr("Already at the first item");
+    }
     pure public function form-closed() -> string {
         return @tr("The form was closed without pasting");
     }
@@ -207,7 +210,9 @@ export global ToastTexts {
         return action == 0 ? @tr("Show or hide the Panel")
             : action == 1 ? @tr("Open the Picker")
             : action == 2 ? @tr("Quick capture")
-            : @tr("Paste next");
+            : action == 3 ? @tr("Paste next")
+            : action == 4 ? @tr("Paste previous")
+            : @tr("Paste from the first");
     }
     pure public function shortcut-tip(action: int, state: int, chord: string) -> string {
         if (state == 1) {

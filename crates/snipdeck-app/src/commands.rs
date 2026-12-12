@@ -1144,6 +1144,8 @@ mod tests {
             picker: "Ctrl+Alt+K".into(),
             capture: String::new(),
             paste_next: "Ctrl+Alt+L".into(),
+            paste_back: String::new(),
+            paste_restart: String::new(),
         };
         let found = entries(&texts(), &KeyWords::english(), &ctx(&hotkeys), "");
         let find = |label: &str| found.iter().find(|e| e.label == label).cloned();

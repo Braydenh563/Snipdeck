@@ -266,6 +266,9 @@ msgstr "Los {} pegados"
 msgid "Alpha"
 msgstr "Alfa"
 
+msgid "Already at the first item"
+msgstr "Ya estás en el primer fragmento"
+
 msgid "Already saved"
 msgstr "Ya guardado"
 
@@ -3009,6 +3012,9 @@ msgstr "Pegar como texto sin formato"
 msgid "Paste as…"
 msgstr "Pegar como…"
 
+msgid "Paste from the first"
+msgstr "Pegar desde el primero"
+
 msgid "Paste into {}"
 msgstr "Pegar en {}"
 
@@ -3023,6 +3029,9 @@ msgstr "Pegar el siguiente fragmento"
 
 msgid "Paste next pastes the next item each time you press it."
 msgstr "Pegar siguiente pega el siguiente fragmento cada vez que lo pulsas."
+
+msgid "Paste previous"
+msgstr "Pegar el anterior"
 
 msgid "Paste selected item as plain text"
 msgstr "Pegar el fragmento seleccionado como texto sin formato"
@@ -3053,6 +3062,12 @@ msgstr "Pegar el siguiente fragmento"
 
 msgid "Paste the next item ({})"
 msgstr "Pegar el siguiente fragmento ({})"
+
+msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
+msgstr "Pegar de nuevo el fragmento anterior (sin atajo: Configuración > Atajos)"
+
+msgid "Paste the previous item again ({})"
+msgstr "Pegar de nuevo el fragmento anterior ({})"
 
 msgid "Paste the result"
 msgstr "Pega el resultado"
@@ -3504,6 +3519,9 @@ msgstr "Cambiar el tamaño del panel (flechas)"
 
 msgid "Resize detail pane"
 msgstr "Cambiar el tamaño del panel de detalles"
+
+msgid "Restart"
+msgstr "Reiniciar"
 
 msgid "Restore"
 msgstr "Restaurar"
@@ -4094,6 +4112,12 @@ msgstr "Cuadrado"
 msgid "Star"
 msgstr "Estrella"
 
+msgid "Start again from the first item (no shortcut: Settings > Shortcuts)"
+msgstr "Empezar de nuevo desde el primer fragmento (sin atajo: Configuración > Atajos)"
+
+msgid "Start again from the first item ({})"
+msgstr "Empezar de nuevo desde el primer fragmento ({})"
+
 msgid "Start board"
 msgstr "Tablero de inicio"
 
@@ -4106,6 +4130,9 @@ msgstr "Empieza a escribir en el panel o en la ventana principal para filtrar to
 msgid "Start with Windows"
 msgstr "Iniciar con Windows"
 
+msgid "Starts the paste stack over from its first item. Off until you choose one."
+msgstr "Vuelve a empezar la pila de pegado desde el primer fragmento. Desactivado hasta que elijas un atajo."
+
 msgid "Startup"
 msgstr "Inicio"
 
@@ -4114,6 +4141,9 @@ msgstr "Permanecer en la bandeja"
 
 msgid "Step {} of {}"
 msgstr "Paso {} de {}"
+
+msgid "Steps the paste stack back one item, so Paste next pastes it again. Off until you choose one."
+msgstr "Retrocede un fragmento en la pila de pegado, de modo que «Pegar el siguiente» lo pega de nuevo. Desactivado hasta que elijas un atajo."
 
 msgid "Strength: fair"
 msgstr "Seguridad: aceptable"
@@ -5074,6 +5104,9 @@ msgstr "Se puede escribir, con espacio de sobra."
 
 msgid "Yes"
 msgstr "Sí"
+
+msgid "You are at the first item"
+msgstr "Estás en el primer fragmento"
 
 msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr "La carpeta de datos de Snipdeck está dentro de una carpeta que sincroniza {}. Un cliente de sincronización puede copiar la biblioteca a medias o abrirla en dos equipos a la vez, lo que puede dañarla. Mantén la biblioteca en un disco local y guarda ahí las copias de seguridad."
