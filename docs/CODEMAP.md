@@ -3358,11 +3358,11 @@ a_pattern_is_counted_over_the_whole_text_and_replaced_with_its_groups | crates/s
 next_and_previous_move_over_parts_and_wrap | crates/snipdeck-app/src/long_text.rs:347
 a_match_over_a_part_break_selects_its_start | crates/snipdeck-app/src/long_text.rs:363
 a_tool_changes_the_whole_text_and_cuts_it_again_or_changes_nothing | crates/snipdeck-app/src/long_text.rs:372
-corpus | crates/snipdeck-app/src/long_text.rs:402
-best_of | crates/snipdeck-app/src/long_text.rs:418
-grows_linearly | crates/snipdeck-app/src/long_text.rs:440
-the_growth_bound_passes_linear_steps_and_fails_quadratic_ones | crates/snipdeck-app/src/long_text.rs:445
-whole_text_steps_grow_in_proportion_to_the_text | crates/snipdeck-app/src/long_text.rs:466
+corpus | crates/snipdeck-app/src/long_text.rs:406
+best_of | crates/snipdeck-app/src/long_text.rs:422
+grows_linearly | crates/snipdeck-app/src/long_text.rs:444
+the_growth_bound_passes_linear_steps_and_fails_quadratic_ones | crates/snipdeck-app/src/long_text.rs:449
+whole_text_steps_grow_in_proportion_to_the_text | crates/snipdeck-app/src/long_text.rs:470
 
 ### crates/snipdeck-app/src/main.rs
 
