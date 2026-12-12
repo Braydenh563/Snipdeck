@@ -617,7 +617,7 @@ fn read_all(dir: &Path, out: &mut Vec<(String, String)>) {
 }
 
 #[test]
-fn all_21_select_fields_are_detachable_and_their_windows_are_wired() {
+fn all_22_select_fields_are_detachable_and_their_windows_are_wired() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let mut ui_files = Vec::new();
     read_all(&root.join("snipdeck-ui/ui"), &mut ui_files);
@@ -630,7 +630,7 @@ fn all_21_select_fields_are_detachable_and_their_windows_are_wired() {
     };
     // The windows the fields live in, each wired below. Gallery windows are not the app.
     let served = [
-        ("/settings.slint", 10),
+        ("/settings.slint", 11),
         ("/editors.slint", 6),
         ("/colours.slint", 2),
         ("/list_manager.slint", 1),
@@ -644,7 +644,7 @@ fn all_21_select_fields_are_detachable_and_their_windows_are_wired() {
         .map(|(_, t)| t.matches("SelectField {").count())
         .sum();
     assert_eq!(
-        total, 21,
+        total, 22,
         "a new SelectField: serve its window and update this list"
     );
     assert!(

@@ -9,7 +9,7 @@
 
 use snipdeck_core::{
     Item, ItemId, ItemKind, ItemLabel, Timestamp,
-    template::{Locale, SnippetSource, Template, TimeZone},
+    template::{Locale, MomentFormats, SnippetSource, Template, TimeZone},
 };
 
 use crate::{
@@ -74,6 +74,7 @@ pub fn card_of(
     now: Timestamp,
     tz: &TimeZone,
     locale: Locale,
+    formats: &MomentFormats,
     words: PreviewWords<'_>,
     snippets: &dyn SnippetSource,
 ) -> CardPreview {
@@ -113,7 +114,7 @@ pub fn card_of(
         ItemKind::Template if !text.trim().is_empty() => match Template::parse_with(text, snippets)
         {
             Ok(template) if !sensitive => {
-                card.expanded = Some(expand(&template, now, tz, locale, words));
+                card.expanded = Some(expand(&template, now, tz, locale, formats, words));
             }
             Ok(_) => {}
             // The parser's explanation quotes the text (`unknown placeholder {hunter2}`): a sensitive
@@ -136,6 +137,7 @@ fn expand(
     now: Timestamp,
     tz: &TimeZone,
     locale: Locale,
+    formats: &MomentFormats,
     words: PreviewWords<'_>,
 ) -> String {
     let mut form = FillModel::new(
@@ -144,7 +146,8 @@ fn expand(
         String::new(),
         template.clone(),
         locale,
-    );
+    )
+    .with_formats(formats.clone());
     let empty: Vec<usize> = form
         .fields()
         .iter()
@@ -219,6 +222,7 @@ mod tests {
             now(),
             &TimeZone::UTC,
             Locale::default(),
+            &MomentFormats::default(),
             WORDS,
             &NoSnippets,
         )
@@ -270,6 +274,24 @@ mod tests {
         assert!(c.problem.is_none());
         // The card itself still shows the source text.
         assert_eq!(c.excerpt, t);
+    }
+
+    #[test]
+    fn the_card_expands_a_bare_date_by_the_chosen_format() {
+        let formats = MomentFormats::new(Some("%d/%m/%Y"), Some("%I:%M %p"), None);
+        let c = card_of(
+            &input(ItemKind::Template, "", "{date} {time} {date:%Y} {datetime}"),
+            now(),
+            &TimeZone::UTC,
+            Locale::default(),
+            &formats,
+            WORDS,
+            &NoSnippets,
+        );
+        assert_eq!(
+            c.expanded.as_deref(),
+            Some("04/03/2026 05:06 AM 2026 2026-03-04 05:06")
+        );
     }
 
     #[test]
@@ -343,6 +365,7 @@ mod secret_tests {
             Timestamp::from_second(1_772_600_767).expect("a moment"),
             &TimeZone::UTC,
             Locale::default(),
+            &MomentFormats::default(),
             PreviewWords { new_id: "(new ID)" },
             &NoSnippets,
         )
