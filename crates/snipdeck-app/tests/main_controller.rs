@@ -1460,7 +1460,7 @@ fn renaming_the_open_board_uses_the_board_editor() {
     ctl.main_edit_board_by_id(work);
     let editor = ctl.main_screen().editor.unwrap();
     assert_eq!(editor.name, "Work");
-    assert!(editor.can_delete);
+    assert!(!editor.can_delete, "Work is the home board");
     ctl.main_editor_save("Office", None, None, Sort::MANUAL);
     assert_eq!(ctl.main_screen().board_name, "Office");
     assert_eq!(ctl.view().board_name, "Office");
@@ -1468,44 +1468,37 @@ fn renaming_the_open_board_uses_the_board_editor() {
 
 #[test]
 fn deleting_a_board_trashes_it_at_once_and_undo_restores_it() {
-    use snipdeck_app::controller::BoardContents;
     let mut ctl = seeded();
-    let work = board_id(&ctl, "Work");
-    ctl.main_delete_board(work, BoardContents::Delete);
+    let personal = board_id(&ctl, "Personal");
+    let all = ctl.main_screen().counts.all;
+    ctl.main_delete_board(personal);
     let screen = ctl.main_screen();
     assert!(
         screen.editor.is_none(),
         "O52: Delete never opens the board editor"
     );
-    assert_eq!(
-        screen.board_name, "Personal",
-        "falls back to the next board"
-    );
-    assert_eq!(screen.counts.all, 1);
+    assert_eq!(screen.board_name, "Work", "the open board stays open");
+    assert_eq!(screen.counts.all, all);
     assert_eq!(
         message(&screen),
         ToastMessage::BoardTrashed {
-            name: "Work".into()
+            name: "Personal".into()
         }
     );
     ctl.main_undo();
-    let screen = ctl.main_screen();
     assert_eq!(ctl.store().boards().unwrap().len(), 2);
-    assert_eq!(
-        screen.counts.all, 1,
-        "Personal stays open; Work is back in the menu"
-    );
+    assert_eq!(ctl.main_screen().board_name, "Work");
 }
 
 #[test]
-fn the_last_board_cannot_be_deleted() {
-    use snipdeck_app::controller::BoardContents;
+fn the_home_board_and_the_last_board_cannot_be_deleted() {
     let mut ctl = seeded();
-    // Delete Work, leaving Personal.
     let work = board_id(&ctl, "Work");
-    ctl.main_delete_board(work, BoardContents::Delete);
+    ctl.main_delete_board(work);
+    assert_eq!(ctl.store().boards().unwrap().len(), 2, "Work is the home board");
     let personal = board_id(&ctl, "Personal");
-    ctl.main_delete_board(personal, BoardContents::Delete);
+    ctl.main_delete_board(personal);
+    ctl.main_delete_board(work);
     let screen = ctl.main_screen();
     assert!(screen.editor.is_none());
     assert_eq!(ctl.store().boards().unwrap().len(), 1);
@@ -1524,7 +1517,7 @@ fn a_deleted_board_comes_back_from_the_trash_however_many_boards_there_are() {
     assert_eq!(many, 10);
     // Delete the open board, add another, then restore the first from the Trash.
     let open = board_id(&ctl, "Extra 7");
-    ctl.main_delete_board(open, snipdeck_app::controller::BoardContents::Delete);
+    ctl.main_delete_board(open);
     let gone = ctl.store().trashed().unwrap()[0].target;
     let new = menu_index(&mut ctl, &BoardMenuEntry::New);
     ctl.main_board_menu_activate(new);

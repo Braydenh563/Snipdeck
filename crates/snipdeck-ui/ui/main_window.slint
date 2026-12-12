@@ -250,10 +250,11 @@ component MainCard inherits ItemCard {
     numbered: false;
     keyboard-focusable: false;
     kind: root.data.kind;
+    container: root.data.trash-note;
     title: root.data.title;
     mark-before: root.data.mark-before;
     mark-text: root.data.mark-text;
-    preview: root.data.trash-note == 1 ? @tr("List") : root.data.trash-note == 2 ? @tr("Board") : root.data.preview;
+    preview: root.data.trash-note == 1 ? @tr("List. Restoring it brings back its items.") : root.data.trash-note == 2 ? @tr("Board. Restoring it brings back its lists and items.") : root.data.preview;
     preview-before: root.data.preview-before;
     preview-match: root.data.preview-match;
     swatch: root.data.swatch;

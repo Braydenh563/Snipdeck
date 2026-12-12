@@ -366,6 +366,8 @@ impl NameError {
 pub enum DeleteHint {
     /// A library keeps at least one board.
     LastBoard,
+    /// The home board holds the snippets the other boards group.
+    HomeBoard,
 }
 
 /// Which editor window.

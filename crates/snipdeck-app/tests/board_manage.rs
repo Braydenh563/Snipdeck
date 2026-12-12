@@ -9,7 +9,7 @@
 )]
 
 use snipdeck_app::{
-    controller::{BoardContents, Controller, ListContents, MainScreen, Services},
+    controller::{Controller, ListContents, MainScreen, Services},
     demo,
     host::{FakeTargets, FixedClock},
     main_window::Section,
@@ -100,30 +100,46 @@ fn the_start_board_is_remembered_and_marked() {
     assert_eq!(ctl.settings().start_board, personal.to_string());
 }
 
+/// The first board ever made is the library's home ("My Snippets" in a new one): the other boards
+/// group things, so it cannot be deleted.
 #[test]
-fn deleting_a_board_that_is_not_open_can_move_its_lists_to_another_board() {
+fn the_home_board_is_marked_and_cannot_be_deleted() {
+    let mut ctl = seeded();
+    let r = rows(&mut ctl);
+    assert!(r[0].home && !r[1].home, "the first board made is home");
+    ctl.main_delete_board(r[0].id);
+    assert_eq!(ctl.store().boards().unwrap().len(), 2, "still there");
+    assert!(ctl.main_screen().toast.is_none(), "and nothing was said");
+}
+
+/// Deleting a board takes its lists and items with it and never re-homes them on another board:
+/// restoring it from the Trash (or Undo) brings the whole board back, and the other board is
+/// untouched.
+#[test]
+fn a_deleted_board_takes_its_lists_with_it_and_restores_whole() {
     let mut ctl = seeded();
     let before = total_items(&ctl);
     let r = rows(&mut ctl);
     let (work, personal) = (r[0].id, r[1].id);
-    let personal_lists = r[1].lists;
-    ctl.main_delete_board(personal, BoardContents::MoveTo(work));
-    assert_eq!(ctl.store().boards().unwrap().len(), 1);
-    assert_eq!(total_items(&ctl), before, "nothing was trashed with it");
-    assert_eq!(
-        ctl.store().lists(work).unwrap().len(),
-        r[0].lists + personal_lists
+    let (work_lists, personal_lists) = (r[0].lists, r[1].lists);
+    ctl.main_delete_board(personal);
+    assert_eq!(ctl.store().lists(work).unwrap().len(), work_lists, "no lists moved");
+    assert_eq!(total_items(&ctl), before - r[1].items);
+    ctl.main_open(Section::Trash);
+    let screen = ctl.main_screen();
+    let at = screen
+        .rows
+        .iter()
+        .position(|row| row.title == "Personal")
+        .expect("the board's row");
+    assert!(
+        matches!(screen.rows[at].key, snipdeck_app::main_window::Key::Board(_)),
+        "a board row, not an item"
     );
-    assert_eq!(
-        message(&ctl.main_screen()),
-        ToastMessage::BoardTrashed {
-            name: "Personal".into()
-        }
-    );
-    ctl.main_undo();
+    ctl.main_action(snipdeck_app::controller::MainAction::Restore, at);
     assert_eq!(ctl.store().boards().unwrap().len(), 2);
     assert_eq!(ctl.store().lists(personal).unwrap().len(), personal_lists);
-    assert_eq!(ctl.store().lists(work).unwrap().len(), r[0].lists);
+    assert_eq!(ctl.store().lists(work).unwrap().len(), work_lists);
     assert_eq!(total_items(&ctl), before);
 }
 
@@ -132,20 +148,18 @@ fn deleting_a_board_with_its_contents_trashes_them_and_undo_brings_them_back() {
     let mut ctl = seeded();
     let before = total_items(&ctl);
     let r = rows(&mut ctl);
-    ctl.main_delete_board(r[1].id, BoardContents::Delete);
+    ctl.main_delete_board(r[1].id);
     assert_eq!(total_items(&ctl), before - r[1].items);
     ctl.main_undo();
     assert_eq!(total_items(&ctl), before);
 }
 
 #[test]
-fn the_last_board_and_a_move_onto_itself_are_refused() {
+fn the_only_board_left_is_never_deleted() {
     let mut ctl = seeded();
     let r = rows(&mut ctl);
-    ctl.main_delete_board(r[0].id, BoardContents::MoveTo(r[0].id));
-    assert_eq!(ctl.store().boards().unwrap().len(), 2);
-    ctl.main_delete_board(r[1].id, BoardContents::Delete);
-    ctl.main_delete_board(r[0].id, BoardContents::Delete);
+    ctl.main_delete_board(r[1].id);
+    ctl.main_delete_board(r[0].id);
     assert_eq!(ctl.store().boards().unwrap().len(), 1);
 }
 
@@ -278,12 +292,13 @@ fn clearing_an_empty_board_does_nothing() {
 }
 
 #[test]
-fn deleting_the_start_board_makes_the_other_one_the_start_board() {
+fn deleting_the_start_board_makes_the_home_board_the_start_board() {
     let mut ctl = seeded();
     let r = rows(&mut ctl);
-    assert!(r[0].start);
-    ctl.main_delete_board(r[0].id, BoardContents::Delete);
+    ctl.main_set_start_board(r[1].id);
+    assert!(rows(&mut ctl)[1].start);
+    ctl.main_delete_board(r[1].id);
     let rows = rows(&mut ctl);
     assert_eq!(rows.len(), 1);
-    assert!(rows[0].start);
+    assert!(rows[0].start && rows[0].home);
 }

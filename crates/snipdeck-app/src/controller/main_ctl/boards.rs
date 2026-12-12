@@ -1,7 +1,9 @@
 //! The Manage boards window's operations, and deleting a board or a list without being on it.
 //!
-//! A board or list delete asks what becomes of its contents (the owner's choice): they move to a
-//! board or list the person names, or go to the Trash with it. Either way it is one Undo step.
+//! A list delete asks what becomes of its items (the owner's choice): they move to a list the
+//! person names, or go to the Trash with it. A board delete takes its lists and items to the
+//! Trash with it, so restoring the board brings it back whole; the home board is never deleted.
+//! Either way it is one Undo step.
 
 use snipdeck_core::{
     BoardId, ItemId, List, ListAccent, ListIcon, ListId, Name, Placement, Timestamp,
@@ -32,17 +34,10 @@ pub struct BoardRow {
     pub items: usize,
     /// It is the board Snipdeck opens on.
     pub start: bool,
+    /// It is the library's home board (the first one made): it cannot be deleted.
+    pub home: bool,
     /// It is the board open in the Main window.
     pub open: bool,
-}
-
-/// What becomes of a board's lists (and their items) when the board is deleted.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BoardContents {
-    /// The lists move to the end of this board; only the board goes to the Trash.
-    MoveTo(BoardId),
-    /// The lists and their items go to the Trash with the board.
-    Delete,
 }
 
 /// What becomes of a list's items when the list is deleted.
@@ -82,6 +77,7 @@ where
             return None;
         }
         let start = self.start_board();
+        let home = self.home_board();
         let open = self.main.board();
         let rows = self
             .main
@@ -101,6 +97,7 @@ where
                     lists: lists.len(),
                     items,
                     start: Some(b.id) == start,
+                    home: Some(b.id) == home,
                     open: Some(b.id) == open,
                 }
             })
@@ -115,6 +112,17 @@ where
         chosen
             .filter(|id| self.main.boards().iter().any(|b| b.id == *id))
             .or_else(|| self.main.boards().first().map(|b| b.id))
+    }
+
+    /// The library's home board: the first one made ("My Snippets" in a new library). It holds
+    /// the snippets the others group, so it is never deleted.
+    #[must_use]
+    pub fn home_board(&self) -> Option<BoardId> {
+        self.main
+            .boards()
+            .iter()
+            .min_by_key(|b| b.created_at)
+            .map(|b| b.id)
     }
 
     /// Makes board `id` the one Snipdeck opens on.
@@ -189,64 +197,24 @@ where
         }
     }
 
-    /// Deletes board `id` (it need not be the open one) with `contents` choosing what becomes of
-    /// its lists. One Undo step: the toast's Undo brings back the board and the lists.
-    pub fn main_delete_board(&mut self, id: BoardId, contents: BoardContents) {
+    /// Deletes board `id` (it need not be the open one): the board, its lists and their items
+    /// go to the Trash together and one Undo, or a restore from the Trash, brings them all back.
+    /// The home board and the only board are refused.
+    pub fn main_delete_board(&mut self, id: BoardId) {
         self.main_fresh();
-        let boards = self.main.boards();
-        if boards.len() < 2 {
+        if self.main.boards().len() < 2 || self.home_board() == Some(id) {
             return;
         }
-        let Some(board) = boards.iter().find(|b| b.id == id) else {
+        let Some(name) = self
+            .main
+            .boards()
+            .iter()
+            .find(|b| b.id == id)
+            .map(|b| b.name.as_str().to_owned())
+        else {
             return;
         };
-        let name = board.name.as_str().to_owned();
-        if let BoardContents::MoveTo(target) = contents
-            && (target == id || !boards.iter().any(|b| b.id == target))
-        {
-            return;
-        }
-        let mut changes = Vec::new();
-        let mut done = Ok(());
-        if let BoardContents::MoveTo(target) = contents {
-            done = self.move_lists_to(id, target, &mut changes);
-        }
-        if done.is_ok() {
-            let now = self.clock.now();
-            done = self.store.trash(Trashable::Board(id), now);
-            if done.is_ok() {
-                changes.push(Change::Trash(vec![Trashable::Board(id)]));
-            }
-        }
-        let step = (!changes.is_empty()).then(|| self.record_step(Action::Delete, changes));
-        if let Ok(()) = done {
-            self.show_undo_toast(
-                neutral_toast(ToastMessage::BoardTrashed { name }),
-                step.flatten(),
-            );
-        } else {
-            self.show_toast(failed());
-        }
-        self.library_changed();
-    }
-
-    fn move_lists_to(
-        &mut self,
-        from: BoardId,
-        to: BoardId,
-        changes: &mut Vec<Change>,
-    ) -> snipdeck_store::Result<()> {
-        let mut order: Vec<ListId> = self.store.lists(from)?.iter().map(|l| l.id).collect();
-        while let Some(id) = order.first().copied() {
-            self.store.move_list(id, to, Placement::Last)?;
-            changes.push(Change::MoveList {
-                id,
-                from: (from, Placement::First),
-                to: (to, Placement::Last),
-            });
-            order.remove(0);
-        }
-        Ok(())
+        self.trash_board(id, name);
     }
 
     /// Deletes list `id` (it need not be the open one) with `contents` choosing what becomes of
