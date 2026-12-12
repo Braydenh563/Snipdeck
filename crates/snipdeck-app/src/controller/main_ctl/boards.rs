@@ -105,23 +105,24 @@ where
         Some(rows)
     }
 
-    /// The board Snipdeck opens on: the one chosen in the manager, else the first.
+    /// The board Snipdeck opens on: the one chosen in the manager, else the home board.
     #[must_use]
     pub fn start_board(&self) -> Option<BoardId> {
         let chosen = self.settings.start_board.parse::<BoardId>().ok();
         chosen
             .filter(|id| self.main.boards().iter().any(|b| b.id == *id))
-            .or_else(|| self.main.boards().first().map(|b| b.id))
+            .or_else(|| self.home_board())
     }
 
-    /// The library's home board: the first one made ("My Snippets" in a new library). It holds
-    /// the snippets the others group, so it is never deleted.
+    /// The library's home board: the first one made ("My Snippets" in a new library; a tie goes
+    /// to the lower id, so a reorder never moves it). It holds the snippets the others group, so
+    /// it is never deleted.
     #[must_use]
     pub fn home_board(&self) -> Option<BoardId> {
         self.main
             .boards()
             .iter()
-            .min_by_key(|b| b.created_at)
+            .min_by_key(|b| (b.created_at, b.id))
             .map(|b| b.id)
     }
 

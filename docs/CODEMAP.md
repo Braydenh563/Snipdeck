@@ -1257,20 +1257,20 @@ main_manage_boards_open | crates/snipdeck-app/src/controller/main_ctl/boards.rs:
 main_manage_boards_close | crates/snipdeck-app/src/controller/main_ctl/boards.rs:70
 board_rows | crates/snipdeck-app/src/controller/main_ctl/boards.rs:75
 start_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:110
-home_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:120
-main_set_start_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:129
-board_item_ids | crates/snipdeck-app/src/controller/main_ctl/boards.rs:137
-main_clear_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:151
-main_manage_boards_open_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:167
-main_move_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:174
-main_delete_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:203
-main_delete_list | crates/snipdeck-app/src/controller/main_ctl/boards.rs:223
-main_list_board_start | crates/snipdeck-app/src/controller/main_ctl/boards.rs:259
-list_board_choices | crates/snipdeck-app/src/controller/main_ctl/boards.rs:275
-main_list_board_chosen | crates/snipdeck-app/src/controller/main_ctl/boards.rs:288
-main_list_board_cancel | crates/snipdeck-app/src/controller/main_ctl/boards.rs:310
-main_edit_board_by_id | crates/snipdeck-app/src/controller/main_ctl/boards.rs:315
-delete_list_steps | crates/snipdeck-app/src/controller/main_ctl/boards.rs:324
+home_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:121
+main_set_start_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:130
+board_item_ids | crates/snipdeck-app/src/controller/main_ctl/boards.rs:138
+main_clear_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:152
+main_manage_boards_open_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:168
+main_move_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:175
+main_delete_board | crates/snipdeck-app/src/controller/main_ctl/boards.rs:204
+main_delete_list | crates/snipdeck-app/src/controller/main_ctl/boards.rs:224
+main_list_board_start | crates/snipdeck-app/src/controller/main_ctl/boards.rs:260
+list_board_choices | crates/snipdeck-app/src/controller/main_ctl/boards.rs:276
+main_list_board_chosen | crates/snipdeck-app/src/controller/main_ctl/boards.rs:289
+main_list_board_cancel | crates/snipdeck-app/src/controller/main_ctl/boards.rs:311
+main_edit_board_by_id | crates/snipdeck-app/src/controller/main_ctl/boards.rs:316
+delete_list_steps | crates/snipdeck-app/src/controller/main_ctl/boards.rs:325
 
 ### crates/snipdeck-app/src/controller/main_ctl/detail.rs
 
@@ -12057,7 +12057,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/app_icon.rs` | 2 |
 | `crates/snipdeck-app/tests/archive_jobs.rs` | 14 |
 | `crates/snipdeck-app/tests/backup_folder.rs` | 2 |
-| `crates/snipdeck-app/tests/board_manage.rs` | 14 |
+| `crates/snipdeck-app/tests/board_manage.rs` | 15 |
 | `crates/snipdeck-app/tests/budget.rs` | 7 |
 | `crates/snipdeck-app/tests/colours_window.rs` | 48 |
 | `crates/snipdeck-app/tests/crash_hook.rs` | 1 |

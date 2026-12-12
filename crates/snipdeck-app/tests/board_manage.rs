@@ -309,3 +309,19 @@ fn deleting_the_start_board_makes_the_home_board_the_start_board() {
     assert_eq!(rows.len(), 1);
     assert!(rows[0].start && rows[0].home);
 }
+
+#[test]
+fn the_home_board_stays_home_after_a_reorder_and_is_the_start_fallback() {
+    let mut ctl = seeded();
+    let r = rows(&mut ctl);
+    let home = r.iter().find(|b| b.home).expect("a home board").id;
+    ctl.main_move_board(home, 1);
+    let moved = rows(&mut ctl);
+    assert!(moved.iter().find(|b| b.id == home).unwrap().home);
+    assert!(!moved[0].home, "home is not first after the move");
+    let other = moved[0].id;
+    ctl.main_set_start_board(other);
+    ctl.main_delete_board(other);
+    let _ = rows(&mut ctl);
+    assert_eq!(ctl.start_board(), Some(home));
+}

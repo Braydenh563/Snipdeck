@@ -57,9 +57,8 @@ export component BoardManager inherits Window {
     callback start-requested(index: int);
     // Move every item of board `index` to the Trash (one Undo step); the board and its lists stay.
     callback clear-requested(index: int);
-    // Delete board `index`; `target` is the row of the board its lists move to, or -1 to delete them with it.
+    // Delete board `index` with its lists and items (to the Trash).
     callback delete-requested(index: int);
-    // Fill `choices` for the delete dialog of board `index` (the host answers by setting them before the dialog shows).
     callback help-requested();
     callback close-requested();
     // Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z): the host undoes or redoes the last library change, as in the Main window.
