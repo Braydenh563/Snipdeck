@@ -1842,7 +1842,7 @@ ui_tests! {
         assert_eq!(home.accessible_enabled(), Some(false));
         assert_eq!(
             home.accessible_description().as_deref(),
-            Some("The main board can’t be deleted")
+            Some("Snipdeck always keeps the default board")
         );
         ui.set_cursor(1);
         press_key(&ui, Key::Delete);

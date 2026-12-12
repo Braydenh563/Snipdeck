@@ -775,7 +775,6 @@ where
             return Some(w.clone_strong());
         }
         let w = create_window(ui::BoardManager::new).ok()?;
-        crate::dropdown_window::serve_regular(&w);
         // Rows are read from the screen the window was last given, so a callback names a board
         // by its row and the controller's current list says which one that is.
         let id_of = |core: &Rc<Self>, i: i32| -> Option<snipdeck_core::BoardId> {

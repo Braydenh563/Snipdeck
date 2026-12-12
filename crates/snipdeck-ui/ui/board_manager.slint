@@ -212,7 +212,7 @@ export component BoardManager inherits Window {
                         height: root.row-h;
                         background: root.cursor == i ? Theme.bg-hover : transparent;
                         accessible-role: list-item;
-                        accessible-label: board.name;
+                        accessible-label: board.home ? @tr("{} (default)", board.name) : board.name;
                         accessible-description: @tr("{n} list" | "{n} lists" % board.lists) + ", " + @tr("{n} item" | "{n} items" % board.items);
 
                         // Dragging the row moves it by the rows the pointer passes (the buttons and keys do the same one step at a time).
@@ -269,7 +269,7 @@ export component BoardManager inherits Window {
                                 min-width: 0px;
                                 alignment: center;
                                 Text {
-                                    text: board.name;
+                                    text: board.home ? @tr("{} (default)", board.name) : board.name;
                                     color: Theme.text-primary;
                                     font-family: Fonts.sans;
                                     font-size: Type.base;
@@ -345,9 +345,9 @@ export component BoardManager inherits Window {
                                 alignment: center;
                                 IconButton {
                                     icon: Icons.trash;
-                                    tooltip: root.boards.length < 2 ? @tr("The only board can’t be deleted") : board.home ? @tr("The main board can’t be deleted") : @tr("Delete board {}", board.name);
+                                    tooltip: root.boards.length < 2 ? @tr("The only board can’t be deleted") : board.home ? @tr("Snipdeck always keeps the default board") : @tr("Delete board {}", board.name);
                                     a11y-name: @tr("Delete board {}", board.name);
-                                    a11y-description: root.boards.length < 2 ? @tr("The only board can’t be deleted") : board.home ? @tr("The main board can’t be deleted") : "";
+                                    a11y-description: root.boards.length < 2 ? @tr("The only board can’t be deleted") : board.home ? @tr("Snipdeck always keeps the default board") : "";
                                     own-tooltip: true;
                                     enabled: root.boards.length > 1 && !board.home;
                                     clicked => { root.ask-delete(i); }

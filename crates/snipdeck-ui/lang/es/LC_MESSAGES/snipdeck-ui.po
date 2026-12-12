@@ -4010,6 +4010,9 @@ msgstr "Snipdeck"
 msgid "Snipdeck (shortcuts paused)"
 msgstr "Snipdeck (atajos en pausa)"
 
+msgid "Snipdeck always keeps the default board"
+msgstr "Snipdeck siempre conserva el tablero predeterminado"
+
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck no puede escribir en su carpeta de datos: {}"
 
@@ -4464,9 +4467,6 @@ msgstr "Las licencias de las bibliotecas con las que se crea Snipdeck. Imágenes
 msgid "The list holds at most {} programs."
 msgstr "La lista admite como máximo {} programas."
 
-msgid "The main board can’t be deleted"
-msgstr "No se puede eliminar el tablero principal"
-
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La última copia de seguridad es del {}, hace {} días ({} guardadas)."
 
@@ -4580,8 +4580,8 @@ msgstr "Esta carpeta está sincronizada por {}. Cada copia se sube, y el servici
 msgid "This has a blank to fill in."
 msgstr "Esto tiene un hueco que rellenar."
 
-msgid "This is your main board, so it can’t be deleted. Make other boards to group things."
-msgstr "Este es tu tablero principal, por lo que no se puede eliminar. Crea otros tableros para agrupar cosas."
+msgid "This is your default board, so it can’t be deleted. Make other boards to group things."
+msgstr "Este es tu tablero predeterminado, así que no se puede eliminar. Crea otros tableros para agrupar cosas."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este es tu único tablero. Añade otro antes de eliminarlo."
@@ -5689,6 +5689,9 @@ msgstr "{}"
 
 msgid "{} (Enter)"
 msgstr "{} (Enter)"
+
+msgid "{} (default)"
+msgstr "{} (predeterminado)"
 
 msgid "{} - Snipdeck"
 msgstr "{} - Snipdeck"

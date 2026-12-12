@@ -25,6 +25,7 @@ fn trig(text: &str) -> Trigger {
 }
 
 fn two(s: &mut Store) -> (snipdeck_core::ListId, ItemId, ItemId) {
+    board(s, "Home"); // the oldest board is the home board: never trashed
     let b = board(s, "Work");
     let l = list(s, b.id, "Replies");
     let a = item(s, l.id, "A", "aa").id;
@@ -109,8 +110,7 @@ fn undoing_a_trash_keeps_the_trigger() {
     );
     s.restore(Trashable::List(l)).unwrap();
     assert_eq!(s.triggers().unwrap().len(), 2);
-    board(&mut s, "spare"); // a library keeps one board
-    let board = s.boards().unwrap().first().unwrap().id;
+    let board = s.list(l).unwrap().board_id;
     s.trash(Trashable::Board(board), at(12)).unwrap();
     assert_eq!(
         s.triggers().unwrap(),

@@ -3987,6 +3987,9 @@ msgstr "Snipdeck"
 msgid "Snipdeck (shortcuts paused)"
 msgstr "Snipdeck（快捷键已暂停）"
 
+msgid "Snipdeck always keeps the default board"
+msgstr "Snipdeck 始终保留默认看板"
+
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck 无法写入其数据文件夹：{}"
 
@@ -4436,9 +4439,6 @@ msgstr "构成 Snipdeck 的库的许可证。表情符号图片：Microsoft Flue
 msgid "The list holds at most {} programs."
 msgstr "列表最多可包含 {} 个程序。"
 
-msgid "The main board can’t be deleted"
-msgstr "主看板无法删除"
-
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新备份是 {} 的，{} 天前（保留 {} 份）。"
 
@@ -4548,8 +4548,8 @@ msgstr "此文件夹由 {} 同步。每次备份都会上传，服务可能会�
 msgid "This has a blank to fill in."
 msgstr "这里有一处需要填写的空白。"
 
-msgid "This is your main board, so it can’t be deleted. Make other boards to group things."
-msgstr "这是你的主看板，无法删除。可以创建其他看板来整理内容。"
+msgid "This is your default board, so it can’t be deleted. Make other boards to group things."
+msgstr "这是默认看板，无法删除。可以新建其他看板来分组。"
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "这是你唯一的看板。请先添加另一个再删除它。"
@@ -5645,6 +5645,9 @@ msgstr "{}"
 
 msgid "{} (Enter)"
 msgstr "{}（Enter）"
+
+msgid "{} (default)"
+msgstr "{}（默认）"
 
 msgid "{} - Snipdeck"
 msgstr "{} - Snipdeck"

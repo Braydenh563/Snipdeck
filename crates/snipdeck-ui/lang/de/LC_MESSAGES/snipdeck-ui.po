@@ -4010,6 +4010,9 @@ msgstr "Snipdeck"
 msgid "Snipdeck (shortcuts paused)"
 msgstr "Snipdeck (Tastenkürzel pausiert)"
 
+msgid "Snipdeck always keeps the default board"
+msgstr "Snipdeck behält das Standard-Board immer"
+
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck kann nicht in den Datenordner schreiben: {}"
 
@@ -4464,9 +4467,6 @@ msgstr "Die Lizenzen der Bibliotheken, aus denen Snipdeck besteht. Emoji-Grafike
 msgid "The list holds at most {} programs."
 msgstr "Die Liste enthält höchstens {} Programme."
 
-msgid "The main board can’t be deleted"
-msgstr "Das Hauptboard kann nicht gelöscht werden"
-
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "Die neueste Sicherung stammt vom {}, vor {} Tagen ({} aufbewahrt)."
 
@@ -4580,8 +4580,8 @@ msgstr "Dieser Ordner wird von {} synchronisiert. Jede Sicherung wird hochgelade
 msgid "This has a blank to fill in."
 msgstr "Hier ist eine Lücke zum Ausfüllen."
 
-msgid "This is your main board, so it can’t be deleted. Make other boards to group things."
-msgstr "Das ist dein Hauptboard, es kann nicht gelöscht werden. Lege weitere Boards an, um Dinge zu gruppieren."
+msgid "This is your default board, so it can’t be deleted. Make other boards to group things."
+msgstr "Das ist dein Standard-Board und kann nicht gelöscht werden. Lege weitere Boards an, um Dinge zu gruppieren."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Dies ist dein einziges Board. Füge ein weiteres hinzu, bevor du es löschst."
@@ -5689,6 +5689,9 @@ msgstr "{}"
 
 msgid "{} (Enter)"
 msgstr "{} (Enter)"
+
+msgid "{} (default)"
+msgstr "{} (Standard)"
 
 msgid "{} - Snipdeck"
 msgstr "{} - Snipdeck"

@@ -3987,6 +3987,9 @@ msgstr "Snipdeck"
 msgid "Snipdeck (shortcuts paused)"
 msgstr "Snipdeck（ショートカットは一時停止中）"
 
+msgid "Snipdeck always keeps the default board"
+msgstr "デフォルトのボードは常に残ります"
+
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck はデータフォルダーに書き込めません：{}"
 
@@ -4436,9 +4439,6 @@ msgstr "Snipdeck のビルドに使われているライブラリのライセン
 msgid "The list holds at most {} programs."
 msgstr "リストには最大 {} 個のプログラムを登録できます。"
 
-msgid "The main board can’t be deleted"
-msgstr "メインのボードは削除できません"
-
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新のバックアップは {}（{} 日前）です（{} 件を保管）。"
 
@@ -4548,8 +4548,8 @@ msgstr "このフォルダーは {} によって同期されています。バ�
 msgid "This has a blank to fill in."
 msgstr "入力する空欄があります。"
 
-msgid "This is your main board, so it can’t be deleted. Make other boards to group things."
-msgstr "これはメインのボードなので削除できません。ほかのボードを作って分類できます。"
+msgid "This is your default board, so it can’t be deleted. Make other boards to group things."
+msgstr "これはデフォルトのボードなので削除できません。ほかのボードを作ってまとめましょう。"
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "ボードはこれだけです。削除する前に別のボードを追加してください。"
@@ -5645,6 +5645,9 @@ msgstr "{}"
 
 msgid "{} (Enter)"
 msgstr "{}（Enter）"
+
+msgid "{} (default)"
+msgstr "{}（デフォルト）"
 
 msgid "{} - Snipdeck"
 msgstr "{} - Snipdeck"

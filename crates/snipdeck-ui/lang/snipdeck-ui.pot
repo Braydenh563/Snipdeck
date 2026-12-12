@@ -614,7 +614,7 @@ msgstr ""
 msgid "Board: {}, list: {}"
 msgstr ""
 
-#: ui/board_manager.slint:211 ui/main_window.slint:3818 ui/panel.slint:3580 ui/panel.slint:3605
+#: ui/board_manager.slint:210 ui/main_window.slint:3818 ui/panel.slint:3580 ui/panel.slint:3605
 msgid "Boards"
 msgstr ""
 
@@ -702,7 +702,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:396 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:262 ui/editors.slint:2071 ui/editors.slint:2537 ui/editors.slint:3151 ui/editors.slint:3170 ui/help.slint:553 ui/list_manager.slint:374 ui/main_window.slint:4215 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1455 ui/settings.slint:1489 ui/settings.slint:2165 ui/settings.slint:2245 ui/template_fill.slint:371
+#: ui/board_manager.slint:395 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:262 ui/editors.slint:2071 ui/editors.slint:2537 ui/editors.slint:3151 ui/editors.slint:3170 ui/help.slint:553 ui/list_manager.slint:374 ui/main_window.slint:4215 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1455 ui/settings.slint:1489 ui/settings.slint:2165 ui/settings.slint:2245 ui/template_fill.slint:371
 msgid "Cancel"
 msgstr ""
 
@@ -826,11 +826,11 @@ msgstr ""
 msgid "Clear a recorded shortcut"
 msgstr ""
 
-#: ui/board_manager.slint:337 ui/menu_texts.slint:318
+#: ui/board_manager.slint:336 ui/menu_texts.slint:318
 msgid "Clear board"
 msgstr ""
 
-#: ui/board_manager.slint:338
+#: ui/board_manager.slint:337
 msgid "Clear board {}"
 msgstr ""
 
@@ -952,7 +952,7 @@ msgstr ""
 msgid "Clipboard clear time"
 msgstr ""
 
-#: ui/board_manager.slint:373 ui/components/item-viewer.slint:157 ui/editors.slint:3043 ui/list_manager.slint:339 ui/main_window.slint:4167 ui/panel.slint:2308 ui/panel.slint:4023 ui/picker.slint:822 ui/settings.slint:2165 ui/shortcut_texts.slint:123 ui/shortcut_texts.slint:128 ui/template_fill.slint:223
+#: ui/board_manager.slint:372 ui/components/item-viewer.slint:157 ui/editors.slint:3043 ui/list_manager.slint:339 ui/main_window.slint:4167 ui/panel.slint:2308 ui/panel.slint:4023 ui/picker.slint:822 ui/settings.slint:2165 ui/shortcut_texts.slint:123 ui/shortcut_texts.slint:128 ui/template_fill.slint:223
 msgid "Close"
 msgstr ""
 
@@ -1568,15 +1568,15 @@ msgstr ""
 msgid "Delete a group and its items"
 msgstr ""
 
-#: ui/board_manager.slint:400 ui/editors.slint:2683
+#: ui/board_manager.slint:399 ui/editors.slint:2683
 msgid "Delete board"
 msgstr ""
 
-#: ui/board_manager.slint:349 ui/board_manager.slint:350
+#: ui/board_manager.slint:348 ui/board_manager.slint:349
 msgid "Delete board {}"
 msgstr ""
 
-#: ui/board_manager.slint:385
+#: ui/board_manager.slint:384
 msgid "Delete board {}?"
 msgstr ""
 
@@ -1794,7 +1794,7 @@ msgstr ""
 msgid "Edit board"
 msgstr ""
 
-#: ui/board_manager.slint:308
+#: ui/board_manager.slint:307
 msgid "Edit board {}"
 msgstr ""
 
@@ -1934,7 +1934,7 @@ msgstr ""
 msgid "Espanso (single .yml file)"
 msgstr ""
 
-#: ui/board_manager.slint:190
+#: ui/board_manager.slint:189
 msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board sends it, its lists and their items to the Trash; you can undo it."
 msgstr ""
 
@@ -2934,7 +2934,7 @@ msgstr ""
 msgid "Make it fit your screen"
 msgstr ""
 
-#: ui/board_manager.slint:296
+#: ui/board_manager.slint:295
 msgid "Make start board"
 msgstr ""
 
@@ -2946,7 +2946,7 @@ msgstr ""
 msgid "Make the Panel wider"
 msgstr ""
 
-#: ui/board_manager.slint:297
+#: ui/board_manager.slint:296
 msgid "Make {} the start board"
 msgstr ""
 
@@ -3142,11 +3142,11 @@ msgstr ""
 msgid "Move a page at a time"
 msgstr ""
 
-#: ui/board_manager.slint:327
+#: ui/board_manager.slint:326
 msgid "Move board {} down"
 msgstr ""
 
-#: ui/board_manager.slint:317
+#: ui/board_manager.slint:316
 msgid "Move board {} up"
 msgstr ""
 
@@ -3732,7 +3732,7 @@ msgstr ""
 msgid "Only with Start with Windows: wait in the tray, or open the Panel as well."
 msgstr ""
 
-#: ui/board_manager.slint:282
+#: ui/board_manager.slint:281
 msgid "Open"
 msgstr ""
 
@@ -5328,6 +5328,10 @@ msgstr ""
 msgid "Snipdeck (shortcuts paused)"
 msgstr ""
 
+#: ui/board_manager.slint:348 ui/board_manager.slint:350
+msgid "Snipdeck always keeps the default board"
+msgstr ""
+
 #: ui/doctor_texts.slint:24
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr ""
@@ -5504,11 +5508,11 @@ msgstr ""
 msgid "Start again from the first item ({})"
 msgstr ""
 
-#: ui/board_manager.slint:282 ui/board_manager.slint:296
+#: ui/board_manager.slint:281 ui/board_manager.slint:295
 msgid "Start board"
 msgstr ""
 
-#: ui/board_manager.slint:297
+#: ui/board_manager.slint:296
 msgid "Start board: {}"
 msgstr ""
 
@@ -5848,11 +5852,11 @@ msgstr ""
 msgid "The backups cannot be read: {}"
 msgstr ""
 
-#: ui/board_manager.slint:339
+#: ui/board_manager.slint:338
 msgid "The board has no items"
 msgstr ""
 
-#: ui/board_manager.slint:386
+#: ui/board_manager.slint:385
 msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
 msgstr ""
 
@@ -5930,10 +5934,6 @@ msgstr ""
 msgid "The list holds at most {} programs."
 msgstr ""
 
-#: ui/board_manager.slint:349 ui/board_manager.slint:351
-msgid "The main board can’t be deleted"
-msgstr ""
-
 #: ui/doctor_texts.slint:32
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr ""
@@ -5946,7 +5946,7 @@ msgstr ""
 msgid "The newest crash report is {}."
 msgstr ""
 
-#: ui/board_manager.slint:349 ui/board_manager.slint:351
+#: ui/board_manager.slint:348 ui/board_manager.slint:350
 msgid "The only board can’t be deleted"
 msgstr ""
 
@@ -6083,7 +6083,7 @@ msgid "This has a blank to fill in."
 msgstr ""
 
 #: ui/form_texts.slint:32
-msgid "This is your main board, so it can’t be deleted. Make other boards to group things."
+msgid "This is your default board, so it can’t be deleted. Make other boards to group things."
 msgstr ""
 
 #: ui/form_texts.slint:29
@@ -7510,7 +7510,7 @@ msgid_plural "{n} checks need a look."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/board_manager.slint:217 ui/board_manager.slint:282 ui/editors.slint:2935 ui/editors.slint:2966 ui/list_manager.slint:196 ui/list_manager.slint:196 ui/list_manager.slint:262 ui/list_manager.slint:262 ui/main_window.slint:2596 ui/main_window.slint:3749
+#: ui/board_manager.slint:216 ui/board_manager.slint:281 ui/editors.slint:2935 ui/editors.slint:2966 ui/list_manager.slint:196 ui/list_manager.slint:196 ui/list_manager.slint:262 ui/list_manager.slint:262 ui/main_window.slint:2596 ui/main_window.slint:3749
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] ""
@@ -7522,7 +7522,7 @@ msgid_plural "{n} items will be added."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/board_manager.slint:217 ui/board_manager.slint:282
+#: ui/board_manager.slint:216 ui/board_manager.slint:281
 msgid "{n} list"
 msgid_plural "{n} lists"
 msgstr[0] ""
@@ -7552,6 +7552,10 @@ msgstr ""
 
 #: ui/main_window.slint:2955 ui/main_window.slint:3120
 msgid "{} (Enter)"
+msgstr ""
+
+#: ui/board_manager.slint:215 ui/board_manager.slint:272
+msgid "{} (default)"
 msgstr ""
 
 #: ui/main_window.slint:340

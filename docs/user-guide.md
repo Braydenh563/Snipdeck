@@ -214,8 +214,8 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
 
 - **Boards.** Open the board name at the top of the sidebar or the Panel. The menu lists your boards. In the
   Panel it has **New board**, **Rename board** and **Delete board** for the board you are on, so you can manage
-  boards without opening the Main window. The Main window can also move a board up or down. Your first board is the main
-  board and cannot be deleted; make other boards to group things. Deleting another board moves it, its lists and
+  boards without opening the Main window. The Main window can also move a board up or down. Your first board is the default
+  board (Manage boards writes "(default)" after its name) and cannot be deleted; make other boards to group things. Deleting another board moves it, its lists and
   its items to the Trash, and **Undo** or **Restore** brings them all back. In the Trash a board and a list have
   their own icon and a note, so they do not look like snippets.
 - **Lists.** Add a list with **Add list** in the sidebar, or the **+** tab in the Panel. **Edit list** sets the name, a colour, an icon and the sort (see *Sort and filter* below). Move a list with `Alt+Up` or `Alt+Down` while it is selected in the sidebar.
