@@ -54,6 +54,7 @@ mod picker;
 mod predictable;
 mod recent;
 mod screen_clip;
+mod shortcut_tips;
 mod symbols;
 mod toasts;
 mod toggle_spam;

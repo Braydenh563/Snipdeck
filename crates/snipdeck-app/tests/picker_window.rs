@@ -665,11 +665,18 @@ fn the_capture_and_paste_next_hotkeys_report_in_the_toast_window_while_the_panel
         );
         assert_eq!(t.get_kind(), snipdeck_ui::ToastKind::Success);
 
-        // Paste next pastes the first pinned item and says where it went.
+        // Paste next pastes the first pinned item and says where it went. Capture
+        // already sent its copy keystroke (it grabs the selection first), so count
+        // only what Paste next adds.
+        let before = r.ctl.borrow().services().keyboard.sent.len();
         r.binding.hotkey(HotkeyAction::PasteNext);
         r.finish_paste();
         assert_eq!(t.get_text(), "Pasted “Thanks, received” into Mail");
-        assert_eq!(r.ctl.borrow().services().keyboard.sent.len(), 1);
+        assert_eq!(
+            r.ctl.borrow().services().keyboard.sent.len(),
+            before + 1,
+            "Paste next sends one batch"
+        );
     });
 }
 
