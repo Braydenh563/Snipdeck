@@ -15,6 +15,10 @@ fn tip(w: &World) -> Option<ToastMessage> {
         .filter(|m| matches!(m, ToastMessage::ShortcutTip { .. }))
 }
 
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "compared against the Option the toast slot holds"
+)]
 fn tip_of(action: HotkeyAction, state: ShortcutState) -> Option<ToastMessage> {
     Some(ToastMessage::ShortcutTip { action, state })
 }
