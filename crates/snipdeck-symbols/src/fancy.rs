@@ -196,16 +196,38 @@ fn plain_maps() -> &'static [std::collections::HashMap<char, char>; 2] {
     })
 }
 
+/// The combining marks other generators put on every letter for "underline" and "strikethrough": low line,
+/// double low line, short and long stroke overlays. Not accents: those are text.
+fn is_decoration(c: char) -> bool {
+    matches!(c, '\u{0332}' | '\u{0333}' | '\u{0335}' | '\u{0336}')
+}
+
 fn unstyled(text: &str, map: &std::collections::HashMap<char, char>) -> String {
     text.chars()
+        .filter(|c| !is_decoration(*c))
         .map(|c| map.get(&c).copied().unwrap_or(c))
         .collect()
 }
 
-/// `text` with every styled letter, digit and fullwidth character mapped back to plain ASCII; all else stays.
+/// `text` with every styled letter, digit and fullwidth character mapped back to plain ASCII, and the combining
+/// underline and strike marks removed; all else stays.
 #[must_use]
 pub fn plain(text: &str) -> String {
     unstyled(text, &plain_maps()[0])
+}
+
+/// `text` as the letters and digits it was typed in: every styled letter and digit (maths alphabets, circled,
+/// fullwidth, small caps) back to plain and the combining underline and strike marks removed. Punctuation and
+/// the space stay as they are: fullwidth ones are ordinary Japanese and Chinese text (audit 4, tools 2), unless
+/// the text also has a fullwidth letter or digit, which only the Fullwidth style makes; then they came from it too.
+/// Every style and every preview starts from this, so a styled text never feeds another style (Bold of bold is
+/// bold, not a mix).
+#[must_use]
+pub fn unstyle(text: &str) -> String {
+    let fullwidth_letters = text
+        .chars()
+        .any(|c| matches!(c, '\u{FF10}'..='\u{FF19}' | '\u{FF21}'..='\u{FF3A}' | '\u{FF41}'..='\u{FF5A}'));
+    unstyled(text, &plain_maps()[usize::from(!fullwidth_letters)])
 }
 
 /// `text` with `style` applied to the byte `range` only (`None` clears the style there). The range is first
@@ -230,7 +252,7 @@ pub fn fancy_range(text: &str, range: std::ops::Range<usize>, style: Option<Fanc
     // digits: fullwidth punctuation and U+3000 are ordinary Japanese and Chinese text (audit 4, tools 2).
     let part = match style {
         None => plain(&text[start..end]),
-        Some(s) => fancy(&unstyled(&text[start..end], &plain_maps()[1]), s),
+        Some(s) => fancy(&unstyle(&text[start..end]), s),
     };
     format!("{}{}{}", &text[..start], part, &text[end..])
 }

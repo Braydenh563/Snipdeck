@@ -5,13 +5,28 @@
 use std::ops::Range;
 
 use snipdeck_core::text_tools::{self, FindOpts};
-use snipdeck_symbols::{FancyStyle, fancy_range, plain};
+use snipdeck_symbols::{FancyStyle, TextFormat, fancy_range, plain, unstyle};
 
 /// The most states Undo keeps.
 const UNDO_MAX: usize = 50;
 
 /// The row after the 13 styles that writes the selection back as plain letters.
 pub const PLAIN_ROW: usize = FancyStyle::ALL.len();
+
+/// The first of the Formatted rows: one per [`TextFormat`], after the Plain row. They do not rewrite the text; they
+/// paste or copy the selection (or all of it) as real formatting that keeps the receiving app's font.
+pub const FIRST_FORMAT_ROW: usize = PLAIN_ROW + 1;
+
+/// How many rows the Styles tab lists: the styles, Plain and the Formatted rows.
+pub const ROW_COUNT: usize = FIRST_FORMAT_ROW + TextFormat::ALL.len();
+
+/// The format Formatted row `row` writes; `None` for any other row.
+#[must_use]
+pub fn format_of_row(row: usize) -> Option<TextFormat> {
+    TextFormat::ALL
+        .get(row.checked_sub(FIRST_FORMAT_ROW)?)
+        .copied()
+}
 
 /// The editor's text, the field's selection and the states Undo brings back.
 #[derive(Debug, Default)]
@@ -52,6 +67,13 @@ impl StylesEditor {
     #[must_use]
     pub fn preview(&self) -> &str {
         &self.text[self.target()]
+    }
+
+    /// What a Formatted row formats: the selection (or all the text), as the letters it was typed in. Any style
+    /// the text has been given is taken off first, so bold text is not formatted bold on top of Unicode bold.
+    #[must_use]
+    pub fn format_text(&self) -> String {
+        unstyle(self.preview())
     }
 
     /// What a style is written in: the selection, or all the text while nothing, or only blanks, is selected
@@ -315,5 +337,73 @@ mod tests {
         assert_eq!(e.preview(), "hello world");
         e.apply(0).expect("bold");
         assert_eq!(e.text(), "𝐡𝐞𝐥𝐥𝐨 𝐰𝐨𝐫𝐥𝐝");
+    }
+
+    // ---- Fold: a styled text never feeds the other previews -------------------------------------------------------
+
+    #[test]
+    fn the_previews_are_the_same_from_a_styled_and_from_a_plain_text() {
+        let plain_rows = crate::symbols_panel::build_styles("Hello World 42").1;
+        for style in 0..FancyStyle::ALL.len() {
+            let mut e = editor("Hello World 42", 0, 0);
+            e.apply(style);
+            let rows = crate::symbols_panel::build_styles(e.preview()).1;
+            // Every row but the Plain one starts from the plain text, whatever the editor holds.
+            assert_eq!(
+                rows[..PLAIN_ROW],
+                plain_rows[..PLAIN_ROW],
+                "after style {style}"
+            );
+            assert_eq!(
+                rows[PLAIN_ROW..],
+                plain_rows[PLAIN_ROW..],
+                "after style {style}"
+            );
+        }
+    }
+
+    #[test]
+    fn bold_applied_to_bold_text_stays_bold() {
+        let mut e = editor("Hello", 0, 5);
+        e.apply(0);
+        let once = e.text().to_owned();
+        e.select(0, e.text().len());
+        assert_eq!(e.apply(0), None, "nothing changes");
+        assert_eq!(e.text(), once);
+    }
+
+    #[test]
+    fn a_decorated_text_is_restyled_without_its_marks() {
+        let mut e = editor("H\u{332}i\u{332}", 0, 0);
+        e.apply(0);
+        assert_eq!(e.text(), "𝐇𝐢");
+    }
+
+    // ---- The Formatted rows ---------------------------------------------------------------------------------------
+
+    #[test]
+    fn the_formatted_rows_follow_the_plain_row_in_the_formats_order() {
+        assert_eq!(FIRST_FORMAT_ROW, PLAIN_ROW + 1);
+        assert_eq!(format_of_row(PLAIN_ROW), None);
+        for (i, f) in TextFormat::ALL.into_iter().enumerate() {
+            assert_eq!(format_of_row(FIRST_FORMAT_ROW + i), Some(f));
+        }
+        assert_eq!(
+            format_of_row(FIRST_FORMAT_ROW + TextFormat::ALL.len()),
+            None
+        );
+        assert_eq!(ROW_COUNT, FIRST_FORMAT_ROW + TextFormat::ALL.len());
+    }
+
+    #[test]
+    fn a_formatted_row_takes_the_selection_as_plain_text_and_applying_it_changes_nothing() {
+        let mut e = editor("one two three", 4, 7);
+        e.apply(0);
+        let sel = e.selection();
+        assert_eq!(e.format_text(), "two", "the selection, unstyled");
+        assert_eq!(e.apply(FIRST_FORMAT_ROW), None);
+        assert_eq!(e.selection(), sel);
+        e.select(0, 0);
+        assert_eq!(e.format_text(), "one two three", "no selection: all of it");
     }
 }

@@ -116,7 +116,16 @@ export global SymbolTexts {
     pure public function style-name(i: int) -> string {
         return i == 0 ? @tr("Bold") : i == 1 ? @tr("Italic") : i == 2 ? @tr("Bold italic") : i == 3 ? @tr("Script")
             : i == 4 ? @tr("Bold script") : i == 5 ? @tr("Fraktur") : i == 6 ? @tr("Bold fraktur") : i == 7 ? @tr("Double-struck")
-            : i == 8 ? @tr("Sans-serif") : i == 9 ? @tr("Monospace") : i == 10 ? @tr("Circled") : i == 11 ? @tr("Fullwidth") : i == 12 ? @tr("Small caps") : @tr("Plain");
+            : i == 8 ? @tr("Sans-serif") : i == 9 ? @tr("Monospace") : i == 10 ? @tr("Circled") : i == 11 ? @tr("Fullwidth") : i == 12 ? @tr("Small caps") : i == 13 ? @tr("Plain")
+            : i == 14 ? @tr("Format: bold") : i == 15 ? @tr("Format: italic") : i == 16 ? @tr("Format: bold italic")
+            : i == 17 ? @tr("Format: underline") : @tr("Format: strike");
+    }
+    // A style row's tooltip: which rows are Unicode letters (they paste anywhere but no app reads them as bold or italic)
+    // and which are real formatting (Word, OneNote and Outlook apply it to their own font).
+    pure public function style-note(i: int) -> string {
+        return i < 13 ? @tr("Unicode letters: they paste into any app, but apps do not see them as formatted. Click rewrites the text above.")
+            : i == 13 ? @tr("Click turns the text back into plain letters.")
+            : @tr("Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook. Click pastes it · Shift+click copies it.");
     }
     // A style row's screen-reader name: the style and the converted text.
     pure public function style-label(name: string, text: string) -> string { return @tr("{}: {}", name, text); }
@@ -855,7 +864,7 @@ export component SymbolsView inherits Rectangle {
                                 mouse-cursor: pointer;
                                 changed has-hover => {
                                     root.hover-name(self.has-hover ? cell.label : "");
-                                    root.tip(cell.label + (root.use-hint != "" ? " · " + root.use-hint : ""), self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover);
+                                    root.tip(cell.label + (root.kind == 5 ? " · " + SymbolTexts.style-note(cell.flat) : root.use-hint != "" ? " · " + root.use-hint : ""), self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover);
                                 }
                                 pointer-event(event) => {
                                     if (event.button == PointerEventButton.left && event.kind == PointerEventKind.up

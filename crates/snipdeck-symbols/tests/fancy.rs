@@ -1,6 +1,6 @@
 //! The fancy-text converter: each style maps plain letters and digits to Unicode look-alikes.
 
-use snipdeck_symbols::{FancyStyle, fancy, fancy_range, plain};
+use snipdeck_symbols::{FancyStyle, fancy, fancy_range, plain, unstyle};
 
 #[test]
 fn bold_maps_letters_and_digits_and_keeps_the_rest() {
@@ -139,4 +139,70 @@ fn applying_a_style_leaves_cjk_punctuation_and_spaces_alone() {
     );
     let wide = fancy("Hi, you!", FancyStyle::Fullwidth);
     assert_eq!(fancy_range(&wide, 0..wide.len(), None), "Hi, you!");
+}
+
+// ---- Unstyle: every styled letter back to plain text, so a style never feeds another ----------------------
+
+#[test]
+fn unstyle_round_trips_every_style() {
+    // Letters, digits, the Letterlike holes (h, B, C...) and small caps' q and x.
+    let word = "HelloWorld0123456789qxzhHBCEFIJLMNPQRZegoy";
+    // A space and punctuation stay as typed in every style but Fullwidth (U+3000 and ！ are CJK text, kept).
+    let line = "Hello, World! 42 qx";
+    for style in FancyStyle::ALL {
+        assert_eq!(unstyle(&fancy(word, style)), word, "{style:?}");
+        if style != FancyStyle::Fullwidth {
+            assert_eq!(unstyle(&fancy(line, style)), line, "{style:?}");
+        }
+    }
+    // Fullwidth letters mark the text as made by Fullwidth: its space and punctuation come back too.
+    assert_eq!(unstyle(&fancy(line, FancyStyle::Fullwidth)), line);
+    // Without one they are Japanese or Chinese text and stay.
+    assert_eq!(unstyle("你好，Tom！\u{3000}ok"), "你好，Tom！\u{3000}ok");
+}
+
+#[test]
+fn unstyle_of_a_styled_text_equals_the_plain_text_for_every_style_pair() {
+    let text = "Snip Deck 42";
+    for a in FancyStyle::ALL {
+        assert_eq!(
+            unstyle(&fancy(&unstyle(&fancy(text, a)), a)),
+            unstyle(&fancy(text, a))
+        );
+        for b in FancyStyle::ALL {
+            assert_eq!(
+                fancy(&unstyle(&fancy(text, a)), b),
+                fancy(text, b),
+                "{a:?} then {b:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn unstyle_drops_the_combining_underline_and_strike_marks() {
+    assert_eq!(unstyle("H\u{332}i\u{332}"), "Hi");
+    assert_eq!(unstyle("H\u{333}i\u{333}"), "Hi");
+    assert_eq!(unstyle("H\u{335}i\u{336}"), "Hi");
+    assert_eq!(
+        unstyle(&fancy("Hi", FancyStyle::Bold).replace('\u{1D422}', "\u{1D422}\u{336}")),
+        "Hi"
+    );
+    // Accents are not styles.
+    assert_eq!(unstyle("e\u{301}"), "e\u{301}");
+}
+
+#[test]
+fn plain_drops_the_combining_marks_too() {
+    assert_eq!(plain("H\u{332}i\u{336}"), "Hi");
+}
+
+#[test]
+fn restyling_a_styled_text_never_stacks() {
+    let bold = fancy("Hi there", FancyStyle::Bold);
+    assert_eq!(fancy_range(&bold, 0..0, Some(FancyStyle::Bold)), bold);
+    assert_eq!(
+        fancy_range("H\u{332}i", 0..0, Some(FancyStyle::Bold)),
+        fancy("Hi", FancyStyle::Bold)
+    );
 }

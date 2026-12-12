@@ -242,8 +242,8 @@ component ToolbarButton inherits Rectangle {
 component MainCard inherits ItemCard {
     in property <MainRow> data;
 
-    // Clear of the hovered scrollbar well: list rows give up a step on the right, a tile only a small one.
-    reserve-r: self.variant == ItemCardVariant.tile ? Space.s1 : Space.scroll-gutter - Space.s2;
+    // Clear of the hovered scrollbar well: a list row ends short of it (the list's `bar-clear`), a tile only gives up a step.
+    reserve-r: self.variant == ItemCardVariant.tile ? Space.s1 : 0px;
     pick-mode: true;
     tips: true;
     row-tip: root.data.tip;
@@ -566,8 +566,12 @@ export component MainWindow inherits Window {
     in-out property <int> detail-width: 360;
     callback detail-width-changed(int);
     out property <bool> detail-splitter-focused: false;
+    // The splitters' blue line is for keyboard focus: a press focuses them (so the arrow keys work) but draws no ring.
+    property <bool> detail-mouse-focus: false;
+    // Where in its strip the pointer took the detail splitter, so the pane's edge does not jump to the pointer.
+    property <length> detail-grab: 0px;
+    out property <bool> detail-ring: root.detail-splitter-focused && !root.detail-mouse-focus;
     property <length> detail-w: root.detail-width * 1px * root.text-scale;
-    property <int> detail-grab: 0;
     function set-detail-width(px: int, commit: bool) {
         let room = ((root.width - root.sidebar-w - root.caption-inset) / root.text-scale / 1px).floor() - 480;
         root.detail-width = max(240, min(560, min(room, px)));
@@ -794,6 +798,8 @@ export component MainWindow inherits Window {
     property <length> splitter-w: 24px;
     property <length> splitter-grab: 0px;
     out property <bool> splitter-focused: false;
+    property <bool> splitter-mouse-focus: false;
+    out property <bool> splitter-ring: root.splitter-focused && !root.splitter-mouse-focus;
     property <int> splitter-focus-request: 0;
     property <length> pad: Space.s4;
     // The keyboard focus ring is drawn this far outside a card; the lists are inset by it so a scroll viewport never clips it.
@@ -1483,6 +1489,8 @@ export component MainWindow inherits Window {
     property <length> row-gap: root.view == MainView.comfortable ? Space.s1 : 0px;
     // The quiet rows sit 8px in from the item area's edge (the tiles, until they follow, keep `pad`).
     property <length> list-pad: Space.s2;
+    // The rows stop this far short of the right edge, so a card's highlight never runs under the scrollbar's hovered well (14px).
+    property <length> bar-clear: Space.s4;
     property <length> avg-row-h: root.rows.length == 0 ? Space.hit : max(Space.hit, list.content-height / root.rows.length);
     // A grid row's height (a tile is at least 96 px): the page step and the jump estimate in Tile view need it, since
     // the list model is empty there (audit 3 main 3).
@@ -2166,8 +2174,14 @@ export component MainWindow inherits Window {
                     accessible-value-step: 8;
                     accessible-action-increment => { root.set-sidebar-width(root.sidebar-width + 8, true); }
                     accessible-action-decrement => { root.set-sidebar-width(root.sidebar-width - 8, true); }
-                    changed has-focus => { root.splitter-focused = self.has-focus; }
+                    changed has-focus => {
+                        root.splitter-focused = self.has-focus;
+                        if (!self.has-focus) {
+                            root.splitter-mouse-focus = false;
+                        }
+                    }
                     key-pressed(event) => {
+                        root.splitter-mouse-focus = false;
                         if (event.text == Key.LeftArrow) {
                             root.set-sidebar-width(root.sidebar-width - 8, true);
                             return accept;
@@ -2853,7 +2867,7 @@ export component MainWindow inherits Window {
                         list := ListView {
                             x: root.list-pad - root.ring;
                             y: 0px;
-                            width: parent.width - 2 * root.list-pad + 2 * root.ring;
+                            width: parent.width - root.list-pad - root.bar-clear + 2 * root.ring;
                             height: parent.height;
                             vertical-scrollbar-policy: ScrollBarPolicy.always-off;
                             horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
@@ -3220,9 +3234,9 @@ export component MainWindow inherits Window {
                                 let y = min(max(top + rlist.content-y + root.rcur * row-h, top), top + max(0px, rlist.height - row-h)) + row-h / 2;
                                 root.open-recent-menu(root.rcur, root.sidebar-w + root.pad * 2, y);
                             }
-                            // The overlay bar below sits on the right edge; the rows stop a list-pad short of it, as the item list does.
+                            // The overlay bar below sits on the right edge; the rows stop a `bar-clear` short of it, as the item list does.
                             rlist := ListView {
-                                width: parent.width - root.list-pad - 2 * root.ring;
+                                width: parent.width - root.bar-clear - 2 * root.ring;
                                 height: parent.height;
                                 vertical-scrollbar-policy: ScrollBarPolicy.always-off;
                                 horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
@@ -3254,7 +3268,6 @@ export component MainWindow inherits Window {
                                         y: root.ring;
                                         width: parent.width - 2 * root.ring;
                                         height: self.preferred-height;
-                                        reserve-r: Space.scroll-gutter - Space.s2;
                                         keyboard-focusable: false;
                                         selected: i == root.rcur;
                                         show-focus: i == root.rcur && items-scope.has-focus;
@@ -3616,9 +3629,9 @@ export component MainWindow inherits Window {
             // The line that shows it can be grabbed (hover or drag) and, in the focus colour, that it has focus.
             Rectangle {
                 x: (parent.width - self.width) / 2;
-                width: root.splitter-focused ? 3px : 2px;
-                background: root.splitter-focused ? Theme.focus-ring : splitter-touch.pressed ? Theme.accent-text : Theme.border-strong;
-                opacity: (root.splitter-focused || splitter-touch.has-hover || splitter-touch.pressed) ? 1 : 0;
+                width: root.splitter-ring ? 3px : 2px;
+                background: root.splitter-ring ? Theme.focus-ring : splitter-touch.pressed ? Theme.accent-text : Theme.border-strong;
+                opacity: (root.splitter-ring || splitter-touch.has-hover || splitter-touch.pressed) ? 1 : 0;
                 animate opacity { duration: Motion.instant; easing: Motion.out; }
             }
             splitter-touch := TouchArea {
@@ -3630,6 +3643,7 @@ export component MainWindow inherits Window {
                     if (event.kind == PointerEventKind.down) {
                         // How far the pointer is from the sidebar's edge, so the edge does not jump to it.
                         root.splitter-grab = root.sidebar-w - (self.absolute-position.x + self.mouse-x);
+                        root.splitter-mouse-focus = true;
                         root.splitter-focus-request += 1;
                     } else if (event.kind == PointerEventKind.up) {
                         root.sidebar-width-changed(root.sidebar-width);
@@ -3646,18 +3660,19 @@ export component MainWindow inherits Window {
             }
         }
 
-        // The detail pane's splitter: a 24px strip straddling the pane's left edge. Drag it, or focus it and press Left / Right
-        // (8px a step; the pane grows leftward).
+        // The detail pane's splitter: a 24px strip along the pane's left edge, inside the pane: the list's scrollbar (its
+        // 24px strip ends at that edge) keeps the pointer. Drag it, or focus it and press Left / Right (8px a step; the
+        // pane grows leftward).
         if root.detail-shown: detail-splitter := Rectangle {
-            x: parent.width - root.detail-w - root.splitter-w / 2;
+            x: parent.width - root.detail-w;
             width: root.splitter-w;
             height: parent.height;
             background: transparent;
             Rectangle {
-                x: (parent.width - self.width) / 2;
-                width: root.detail-splitter-focused ? 3px : 2px;
-                background: root.detail-splitter-focused ? Theme.focus-ring : detail-touch.pressed ? Theme.accent-text : Theme.border-strong;
-                opacity: (root.detail-splitter-focused || detail-touch.has-hover || detail-touch.pressed) ? 1 : 0;
+                x: 0px;
+                width: root.detail-ring ? 3px : 2px;
+                background: root.detail-ring ? Theme.focus-ring : detail-touch.pressed ? Theme.accent-text : Theme.border-strong;
+                opacity: (root.detail-ring || detail-touch.has-hover || detail-touch.pressed) ? 1 : 0;
                 animate opacity { duration: Motion.instant; easing: Motion.out; }
             }
             detail-scope := FocusScope {
@@ -3669,8 +3684,14 @@ export component MainWindow inherits Window {
                 accessible-value-step: 8;
                 accessible-action-increment => { root.set-detail-width(root.detail-width + 8, true); }
                 accessible-action-decrement => { root.set-detail-width(root.detail-width - 8, true); }
-                changed has-focus => { root.detail-splitter-focused = self.has-focus; }
+                changed has-focus => {
+                    root.detail-splitter-focused = self.has-focus;
+                    if (!self.has-focus) {
+                        root.detail-mouse-focus = false;
+                    }
+                }
                 key-pressed(event) => {
+                    root.detail-mouse-focus = false;
                     if (event.text == Key.LeftArrow) {
                         root.set-detail-width(root.detail-width + 8, true);
                         return accept;
@@ -3697,6 +3718,8 @@ export component MainWindow inherits Window {
                         return;
                     }
                     if (event.kind == PointerEventKind.down) {
+                        root.detail-grab = self.mouse-x;
+                        root.detail-mouse-focus = true;
                         detail-scope.focus();
                     } else if (event.kind == PointerEventKind.up) {
                         root.detail-width-changed(root.detail-width);
@@ -3706,7 +3729,7 @@ export component MainWindow inherits Window {
                 moved => {
                     if (self.pressed) {
                         // The pane's left edge follows the pointer: its width is what is left of the window.
-                        let edge = self.absolute-position.x + self.mouse-x;
+                        let edge = self.absolute-position.x + self.mouse-x - root.detail-grab;
                         root.set-detail-width(((root.width - edge) / root.text-scale / 1px).round(), false);
                     }
                 }

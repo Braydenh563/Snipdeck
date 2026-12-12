@@ -1410,11 +1410,21 @@ where
             let (g, weak) = (Rc::clone(&symbols), window.as_weak());
             let core = Rc::clone(&core);
             let run = move |flat: i32| {
-                // On the Styles tab a row writes its style into the editor's selection (or all of its text).
+                // On the Styles tab a row writes its style into the editor's selection (or all of its text); a Formatted row
+                // pastes or copies it as real formatting instead.
                 if g.styled_at(flat).is_some() {
                     if let Some(w) = weak.upgrade() {
                         g.select(&w, flat);
-                        g.style_apply(&w, flat);
+                        // A Formatted row pastes (or copies) the selection as real formatting; the others rewrite it.
+                        if g.formatted_at(flat).is_none() {
+                            g.style_apply(&w, flat);
+                        }
+                    }
+                    if let Some((format, text)) = g.formatted_at(flat) {
+                        core.act_effects(|ctl| {
+                            let used = ctl.use_formatted_text(text, format, mode);
+                            ctl.after_use(&used)
+                        });
                     }
                     return;
                 }
