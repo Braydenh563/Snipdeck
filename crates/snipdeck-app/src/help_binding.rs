@@ -251,6 +251,10 @@ impl DoctorHost for WorkerDoctor {
         snipdeck_portable::folder_risks(&self.data_dir)
     }
 
+    fn attachment_bytes(&self) -> Option<u64> {
+        crate::doctor::folder_bytes(&self.data_dir.join("blobs"))
+    }
+
     fn item_count(&self) -> Option<usize> {
         use snipdeck_store::ItemRepo;
         Some(self.store().ok()?.all_items().ok()?.len())
