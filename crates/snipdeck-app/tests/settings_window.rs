@@ -2602,23 +2602,21 @@ fn the_privacy_row_says_the_items_are_unlocked_and_lock_now_locks_them() {
         r.binding.redraw();
         assert!(!r.ctl.borrow().library_locked(), "set leaves it unlocked");
         assert_eq!(
-            texts(
-                &r,
+            master_row(&r).accessible_description().as_deref(),
+            Some(
                 "Sensitive items are unlocked now. They lock after 15 minutes without use, when you \
                  lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
-            ),
-            1
+            )
         );
         click(&r, "Lock now");
         assert!(r.ctl.borrow().library_locked());
         r.binding.redraw();
         assert_eq!(
-            texts(
-                &r,
+            master_row(&r).accessible_description().as_deref(),
+            Some(
                 "Sensitive items are locked. Using, showing or editing one asks for your password or \
                  Windows Hello."
-            ),
-            1
+            )
         );
         assert!(
             ElementHandle::find_by_accessible_label(&r.ui, "Lock now")
