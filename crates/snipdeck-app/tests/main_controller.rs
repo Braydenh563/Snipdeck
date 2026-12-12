@@ -3495,7 +3495,7 @@ fn the_panels_capture_still_goes_to_the_panels_list() {
 
 /// Personal holds "Errands"; one of its items is deleted, then the whole board. The Trash shows
 /// the board and, as its own row, the item that went first. Returns the item's title.
-fn trashed_item_then_board(ctl: &mut Ctl) -> String {
+fn trashed_item_then_board(ctl: &mut Ctl, clock: &FixedClock) -> String {
     ctl.main_board_menu_open();
     ctl.main_board_menu_activate(1);
     let screen = ctl.main_screen();
@@ -3503,6 +3503,7 @@ fn trashed_item_then_board(ctl: &mut Ctl) -> String {
     let title = screen.rows[0].title.clone();
     ctl.main_select(0, SelectMode::Replace);
     ctl.main_action(MainAction::Delete, 0);
+    clock.set("2026-10-17T10:31:00Z".parse().unwrap()); // a minute later
     let personal = board_id(ctl, "Personal");
     ctl.main_delete_board(personal);
     title
@@ -3510,8 +3511,8 @@ fn trashed_item_then_board(ctl: &mut Ctl) -> String {
 
 #[test]
 fn deleting_a_board_and_an_item_of_it_for_good_removes_both() {
-    let mut ctl = seeded();
-    let title = trashed_item_then_board(&mut ctl);
+    let (mut ctl, clock) = rig();
+    let title = trashed_item_then_board(&mut ctl, &clock);
     ctl.main_open(Section::Trash);
     let screen = ctl.main_screen();
     assert_eq!(screen.rows.len(), 2, "the board and the item trashed first");
@@ -3527,8 +3528,8 @@ fn deleting_a_board_and_an_item_of_it_for_good_removes_both() {
 
 #[test]
 fn restoring_an_item_of_a_trashed_board_names_the_board_and_undo_puts_it_back() {
-    let mut ctl = seeded();
-    let title = trashed_item_then_board(&mut ctl);
+    let (mut ctl, clock) = rig();
+    let title = trashed_item_then_board(&mut ctl, &clock);
     ctl.main_open(Section::Trash);
     let at = row_of(&ctl.main_screen(), &title);
     ctl.main_action(MainAction::Restore, at);
