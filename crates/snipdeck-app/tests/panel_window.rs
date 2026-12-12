@@ -529,7 +529,7 @@ fn space_on_a_row_opens_the_preview_over_the_panel_and_keeps_a_secret_masked() {
 }
 
 #[test]
-fn the_stack_strip_shows_the_marks_and_its_buttons_start_and_end_the_stack() {
+fn the_stack_strip_shows_the_marks_and_its_end_button_ends_the_stack() {
     on_ui_thread(|| {
         let r = rig();
         assert!(!r.ui.get_stack_visible());
@@ -544,9 +544,7 @@ fn the_stack_strip_shows_the_marks_and_its_buttons_start_and_end_the_stack() {
             "the marked card wears its place in the stack"
         );
         assert_eq!(r.ui.get_rows().row_data(1).expect("row").stack_position, 0);
-        assert!(!r.ui.get_stack_running());
-        r.ui.invoke_stack_started();
-        assert!(r.ui.get_stack_running());
+        assert!(!r.ui.get_stack_running(), "nothing has been pasted yet");
         r.ui.invoke_stack_ended();
         assert!(!r.ui.get_stack_visible());
     });

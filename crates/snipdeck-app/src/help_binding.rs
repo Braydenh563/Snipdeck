@@ -513,22 +513,33 @@ where
 
     /// Draws the Tips tab: one card per [`tips::TIPS`] entry, with the words of the language
     /// selected for the UI now.
-    fn sync_tips(&self, window: &ui::HelpWindow) {
+    fn sync_tips(&self, window: &ui::HelpWindow, paste_next: &str) {
         let words = ui::TipTexts::get(window);
         let (titles, firsts, seconds) = (
             words.get_titles(),
             words.get_first_lines(),
             words.get_second_lines(),
         );
-        let shown: Vec<String> = titles.iter().map(|t| t.to_string()).collect();
+        let chord = paste_next.trim();
+        // The paste stack card names the chord, so a changed chord is a changed card.
+        let shown: Vec<String> = titles
+            .iter()
+            .map(|t| t.to_string())
+            .chain([chord.to_owned()])
+            .collect();
         if *self.tips_shown.borrow() == shown {
             return;
         }
         let cards = (0..tips::TIPS.len()).map(|i| ui::TipCard {
             title: titles.row_data(i).unwrap_or_default(),
-            first_line: firsts.row_data(i).unwrap_or_default(),
+            first_line: if i == tips::PASTE_STACK {
+                words.invoke_paste_stack_steps(chord.into())
+            } else {
+                firsts.row_data(i).unwrap_or_default()
+            },
             second_line: seconds.row_data(i).unwrap_or_default(),
-            art: i32::try_from(i).unwrap_or_default(),
+            // The paste stack card shows the Paste next picture.
+            art: i32::try_from(if i == tips::PASTE_STACK { 3 } else { i }).unwrap_or_default(),
         });
         window.set_tips(model(cards));
         *self.tips_shown.borrow_mut() = shown;
@@ -552,7 +563,7 @@ where
         if !window.window().is_visible() {
             return;
         }
-        let (look, accent, toast): (_, _, Option<ToastView>) = {
+        let (look, accent, toast, paste_next): (_, _, Option<ToastView>, String) = {
             let controller = self.controller.borrow();
             window.set_archive_busy(controller.archive_busy());
             window.set_archive_busy_op(controller.archive_busy_op());
@@ -561,9 +572,10 @@ where
                 controller.settings_look(),
                 controller.accent(),
                 controller.settings_toast(),
+                controller.settings().hotkeys.paste_next.clone(),
             )
         };
-        self.sync_tips(&window);
+        self.sync_tips(&window, &paste_next);
         window.set_dark(look.dark);
         set_look(
             &window,

@@ -82,6 +82,17 @@ impl PasteQueue {
         self.next
     }
 
+    /// How many items of the current run have been pasted, when that run walks `source`; 0 when
+    /// the run is another one (or none).
+    #[must_use]
+    pub fn position_in(&self, source: Source) -> usize {
+        if self.source == Some(source) {
+            self.next
+        } else {
+            0
+        }
+    }
+
     /// Forgets the run; the next press starts again from the first item.
     pub fn reset(&mut self) {
         *self = Self::default();

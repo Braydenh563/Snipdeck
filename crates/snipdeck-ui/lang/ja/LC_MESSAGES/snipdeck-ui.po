@@ -261,6 +261,9 @@ msgstr "すべてのスニペット"
 msgid "All lists"
 msgstr "すべてのリスト"
 
+msgid "All {} pasted"
+msgstr "{} 件すべて貼り付け済み"
+
 msgid "Alpha"
 msgstr "アルファ"
 
@@ -1395,6 +1398,9 @@ msgstr "ごみ箱を空にしますか？"
 msgid "Encryption key"
 msgstr "暗号化キー"
 
+msgid "End paste stack"
+msgstr "貼り付けスタックを終了"
+
 msgid "End stack"
 msgstr "スタックを終了"
 
@@ -1430,6 +1436,9 @@ msgstr "ライブラリを削除"
 
 msgid "Erase library…"
 msgstr "ライブラリを削除…"
+
+msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
+msgstr "パネルで Esc を押すか、スタックを終了を押すと止まります。最後のスニペットを貼り付けても終了します。"
 
 msgid "Esc or Ctrl+W"
 msgstr "Esc または Ctrl+W"
@@ -2204,11 +2213,23 @@ msgstr "手動バックアップ（{}、{}）"
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "スニペットを機密にすると、表示するまで隠せます。"
 
+msgid "Mark items (item menu › Add to paste stack), switch to your app, then press your Paste next shortcut once per item. Set one in Settings first."
+msgstr "スニペットを選択し（スニペットのメニュー › 貼り付けスタックに追加）、使うアプリに切り替え、次を貼り付けのショートカットをスニペットごとに 1 回押します。先に設定で割り当ててください。"
+
+msgid "Mark items (item menu › Add to paste stack), switch to your app, then press {} once per item."
+msgstr "スニペットを選択し（スニペットのメニュー › 貼り付けスタックに追加）、使うアプリに切り替え、スニペットごとに {} を 1 回押します。"
+
 msgid "Markdown code block"
 msgstr "Markdown のコードブロック"
 
 msgid "Markdown quote"
 msgstr "Markdown の引用"
+
+msgid "Marked for the paste stack. Press {} in your app to paste the next item."
+msgstr "貼り付けスタックに追加しました。アプリで {} を押すと次のスニペットを貼り付けます。"
+
+msgid "Marked for the paste stack. Set a Paste next shortcut in Settings to paste the next item."
+msgstr "貼り付けスタックに追加しました。設定で「次を貼り付け」のショートカットを割り当てると、次のスニペットを貼り付けられます。"
 
 msgid "Master password"
 msgstr "マスターパスワード"
@@ -2948,6 +2969,9 @@ msgstr "パート {} / {}"
 msgid "Paste"
 msgstr "貼り付け"
 
+msgid "Paste a stack in order"
+msgstr "スタックを順番に貼り付ける"
+
 msgid "Paste all"
 msgstr "すべて貼り付け"
 
@@ -2978,9 +3002,6 @@ msgstr "選択したスニペットをプレーンテキストで貼り付け"
 msgid "Paste several in order"
 msgstr "複数を順番に貼り付ける"
 
-msgid "Paste stack"
-msgstr "貼り付けスタック"
-
 msgid "Paste stack (mark items)"
 msgstr "スタック貼り付け(スニペットを選択)"
 
@@ -2990,18 +3011,6 @@ msgstr "貼り付けスタック、{} / {} 件目のスニペット、次：{}"
 msgid "Paste stack, item {} of {}, next: {}, into {}"
 msgstr "貼り付けスタック、スニペット {} / {}、次：{}、貼り付け先：{}"
 
-msgid "Paste stack, {} marked"
-msgstr "貼り付けスタック、{} 件選択中"
-
-msgid "Paste stack, {} marked, into {}"
-msgstr "貼り付けスタック、{} 件選択、貼り付け先：{}"
-
-msgid "Paste stack: {} marked"
-msgstr "貼り付けスタック：{} 件選択中"
-
-msgid "Paste stack: {} marked · into {}"
-msgstr "貼り付けスタック：{} 件選択 · 貼り付け先：{}"
-
 msgid "Paste the Nth result"
 msgstr "N番目の結果を貼り付け"
 
@@ -3010,6 +3019,12 @@ msgstr "クリップボードを新しいスニペットとして貼り付け"
 
 msgid "Paste the item as plain text"
 msgstr "スニペットをプレーンテキストで貼り付けます"
+
+msgid "Paste the next item"
+msgstr "次のスニペットを貼り付け"
+
+msgid "Paste the next item ({})"
+msgstr "次のスニペットを貼り付け ({})"
 
 msgid "Paste the result"
 msgstr "結果を貼り付け"
@@ -3214,6 +3229,9 @@ msgstr "今すぐショートカットを押してください"
 
 msgid "Press your Panel shortcut in any app to bring up your items."
 msgstr "どのアプリでもパネルのショートカットを押すと、スニペットが表示されます。"
+
+msgid "Press {} in your app to paste the next item"
+msgstr "アプリで {} を押すと次のスニペットを貼り付けます"
 
 msgid "Presses Enter here"
 msgstr "ここで Enter を押します"
@@ -3756,6 +3774,12 @@ msgstr "機密：テキストはここには表示されません"
 msgid "Sentence case"
 msgstr "文の先頭を大文字"
 
+msgid "Set a Paste next shortcut in Settings"
+msgstr "設定で「次を貼り付け」のショートカットを割り当てる"
+
+msgid "Set a Paste next shortcut…"
+msgstr "次を貼り付けのショートカットを設定…"
+
 msgid "Set master password"
 msgstr "マスターパスワードを設定"
 
@@ -4038,9 +4062,6 @@ msgstr "開始ボード"
 msgid "Start board: {}"
 msgstr "開始ボード：{}"
 
-msgid "Start stack"
-msgstr "スタックを開始"
-
 msgid "Start typing in the Panel or the Main window to filter every list at once."
 msgstr "パネルやメインウィンドウで入力すると、すべてのリストを一度に絞り込めます。"
 
@@ -4091,6 +4112,9 @@ msgstr "切り替える"
 
 msgid "Switch this list to Manual order?"
 msgstr "このリストを手動の並び順に切り替えますか？"
+
+msgid "Switch to the app you want to paste into first"
+msgstr "先に貼り付け先のアプリに切り替えてください"
 
 msgid "Symbols"
 msgstr "記号"
@@ -5633,6 +5657,12 @@ msgstr "{} が 2 つの異なるプロンプトに使われています。毎回
 msgid "{} is {}, over the 5 MB limit for text, and was skipped."
 msgstr "{} は {} で、テキストの上限 5 MB を超えるためスキップされました。"
 
+msgid "{} isn't available. Pick another Paste next shortcut in Settings"
+msgstr "{} は使用できません。設定で「次を貼り付け」の別のショートカットを選んでください"
+
+msgid "{} isn't available…"
+msgstr "{} は使用できません…"
+
 msgid "{} item"
 msgid_plural "{} items"
 msgstr[0] "スニペット {} 件"
@@ -5711,6 +5741,9 @@ msgstr "{}を{}の上に：{}対1、大きな文字のみ合格"
 
 msgid "{} opens menus and moves windows in other programs. Choose another."
 msgstr "{} は他のプログラムでメニューを開いたりウィンドウを動かしたりします。別のものを選んでください。"
+
+msgid "{} pastes next"
+msgstr "{} で次を貼り付け"
 
 msgid "{} percent"
 msgstr "{} パーセント"

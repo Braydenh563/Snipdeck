@@ -263,6 +263,9 @@ msgstr "Tous les extraits"
 msgid "All lists"
 msgstr "Toutes les listes"
 
+msgid "All {} pasted"
+msgstr "Les {} collés"
+
 msgid "Alpha"
 msgstr "Alpha"
 
@@ -1400,6 +1403,9 @@ msgstr "Vider la corbeille ?"
 msgid "Encryption key"
 msgstr "Clé de chiffrement"
 
+msgid "End paste stack"
+msgstr "Terminer la pile à coller"
+
 msgid "End stack"
 msgstr "Terminer la pile"
 
@@ -1435,6 +1441,9 @@ msgstr "Effacer la bibliothèque"
 
 msgid "Erase library…"
 msgstr "Effacer la bibliothèque…"
+
+msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
+msgstr "Esc dans le panneau, ou Terminer la pile, l’arrête. Coller le dernier extrait la termine aussi."
 
 msgid "Esc or Ctrl+W"
 msgstr "Esc ou Ctrl+W"
@@ -2217,11 +2226,23 @@ msgstr "Sauvegarde manuelle du {}, {}"
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "Marquez un extrait comme sensible pour le masquer jusqu'à ce que vous l’affichiez."
 
+msgid "Mark items (item menu › Add to paste stack), switch to your app, then press your Paste next shortcut once per item. Set one in Settings first."
+msgstr "Marquez des extraits (menu de l’extrait › Ajouter à la pile à coller), passez à votre application, puis appuyez sur votre raccourci Coller le suivant une fois par extrait. Définissez-le d’abord dans les Paramètres."
+
+msgid "Mark items (item menu › Add to paste stack), switch to your app, then press {} once per item."
+msgstr "Marquez des extraits (menu de l’extrait › Ajouter à la pile à coller), passez à votre application, puis appuyez sur {} une fois par extrait."
+
 msgid "Markdown code block"
 msgstr "Bloc de code Markdown"
 
 msgid "Markdown quote"
 msgstr "Citation Markdown"
+
+msgid "Marked for the paste stack. Press {} in your app to paste the next item."
+msgstr "Marqué pour la pile à coller. Appuyez sur {} dans votre application pour coller l’extrait suivant."
+
+msgid "Marked for the paste stack. Set a Paste next shortcut in Settings to paste the next item."
+msgstr "Marqué pour la pile à coller. Définissez un raccourci Coller le suivant dans les Paramètres pour coller l’extrait suivant."
 
 msgid "Master password"
 msgstr "Mot de passe principal"
@@ -2964,6 +2985,9 @@ msgstr "Partie {} sur {}"
 msgid "Paste"
 msgstr "Coller"
 
+msgid "Paste a stack in order"
+msgstr "Collez une pile dans l’ordre"
+
 msgid "Paste all"
 msgstr "Tout coller"
 
@@ -2994,9 +3018,6 @@ msgstr "Coller l’extrait sélectionné en texte brut"
 msgid "Paste several in order"
 msgstr "Collez-en plusieurs dans l’ordre"
 
-msgid "Paste stack"
-msgstr "Coller la pile"
-
 msgid "Paste stack (mark items)"
 msgstr "Coller la pile (marquez des extraits)"
 
@@ -3006,18 +3027,6 @@ msgstr "Coller la pile, extrait {} sur {}, suivant : {}"
 msgid "Paste stack, item {} of {}, next: {}, into {}"
 msgstr "Pile de collage, extrait {} sur {}, suivant : {}, dans {}"
 
-msgid "Paste stack, {} marked"
-msgstr "Coller la pile, {} marqué(s)"
-
-msgid "Paste stack, {} marked, into {}"
-msgstr "Pile de collage, {} marqués, dans {}"
-
-msgid "Paste stack: {} marked"
-msgstr "Coller la pile : {} marqué(s)"
-
-msgid "Paste stack: {} marked · into {}"
-msgstr "Pile de collage : {} marqués · dans {}"
-
 msgid "Paste the Nth result"
 msgstr "Coller le n-ième résultat"
 
@@ -3026,6 +3035,12 @@ msgstr "Coller le presse-papiers comme nouvel extrait"
 
 msgid "Paste the item as plain text"
 msgstr "Coller l’extrait en texte brut"
+
+msgid "Paste the next item"
+msgstr "Coller l’extrait suivant"
+
+msgid "Paste the next item ({})"
+msgstr "Coller l’extrait suivant ({})"
 
 msgid "Paste the result"
 msgstr "Coller le résultat"
@@ -3230,6 +3245,9 @@ msgstr "Appuyez maintenant sur le raccourci"
 
 msgid "Press your Panel shortcut in any app to bring up your items."
 msgstr "Appuyez sur votre raccourci du panneau dans n’importe quelle appli pour afficher vos extraits."
+
+msgid "Press {} in your app to paste the next item"
+msgstr "Appuyez sur {} dans votre application pour coller l’extrait suivant"
 
 msgid "Presses Enter here"
 msgstr "Appuie sur Enter ici"
@@ -3779,6 +3797,12 @@ msgstr "Sensible : le texte n’est pas affiché ici"
 msgid "Sentence case"
 msgstr "Majuscule de phrase"
 
+msgid "Set a Paste next shortcut in Settings"
+msgstr "Définissez un raccourci Coller le suivant dans les Paramètres"
+
+msgid "Set a Paste next shortcut…"
+msgstr "Définir un raccourci Coller le suivant…"
+
 msgid "Set master password"
 msgstr "Définir le mot de passe principal"
 
@@ -4061,9 +4085,6 @@ msgstr "Tableau de démarrage"
 msgid "Start board: {}"
 msgstr "Tableau de départ : {}"
 
-msgid "Start stack"
-msgstr "Démarrer la pile"
-
 msgid "Start typing in the Panel or the Main window to filter every list at once."
 msgstr "Commencez à taper dans le panneau ou la fenêtre principale pour filtrer toutes les listes à la fois."
 
@@ -4114,6 +4135,9 @@ msgstr "Passer"
 
 msgid "Switch this list to Manual order?"
 msgstr "Passer cette liste à l’ordre manuel ?"
+
+msgid "Switch to the app you want to paste into first"
+msgstr "Passez d’abord à l’application dans laquelle coller"
 
 msgid "Symbols"
 msgstr "Symboles"
@@ -5682,6 +5706,12 @@ msgstr "{} est utilisé pour deux invites différentes ; utilisez le même type 
 msgid "{} is {}, over the 5 MB limit for text, and was skipped."
 msgstr "{} fait {}, au-delà de la limite de 5 Mo pour le texte, et a été ignoré."
 
+msgid "{} isn't available. Pick another Paste next shortcut in Settings"
+msgstr "{} n’est pas disponible. Choisissez un autre raccourci Coller le suivant dans les Paramètres"
+
+msgid "{} isn't available…"
+msgstr "{} n’est pas disponible…"
+
 msgid "{} item"
 msgid_plural "{} items"
 msgstr[0] "{} extrait"
@@ -5770,6 +5800,9 @@ msgstr "{} sur {} : {} pour 1, réussit pour le texte large seulement"
 
 msgid "{} opens menus and moves windows in other programs. Choose another."
 msgstr "{} ouvre des menus et déplace des fenêtres dans d’autres programmes. Choisissez-en un autre."
+
+msgid "{} pastes next"
+msgstr "{} colle le suivant"
 
 msgid "{} percent"
 msgstr "{} pour cent"
