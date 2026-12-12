@@ -197,6 +197,27 @@ fn a_restored_item_that_is_also_in_the_trash_is_counted() {
     assert_eq!((again.items_added, again.in_trash), (0, 0));
 }
 
+/// An item inside a trashed list or board is in the Trash too, though the Trash lists only the
+/// container: the count counts it.
+#[test]
+fn a_restored_item_inside_a_trashed_list_is_counted_as_in_the_trash() {
+    let mut s = sample_store();
+    let bytes = backup_of(&s);
+    let wifi = first_by_title(&s, "Wifi");
+    let list = s.item(wifi).unwrap().list_id;
+    let inside = s.items(list).unwrap().len();
+    s.trash(Trashable::List(list), at(100)).unwrap();
+
+    let options = ImportOptions {
+        layout: BoardLayout::KeepBoards,
+        merge: MergeStrategy::Restore,
+        ..ImportOptions::default()
+    };
+    let decoded = decode_archive(Cursor::new(bytes), "backup", at(50), &options).unwrap();
+    let previewed = decoded.preview(&s, None).unwrap();
+    assert_eq!(previewed.in_trash, inside, "{previewed:?}");
+}
+
 /// An import that skips duplicates names only the items it adds: one whose text is both live
 /// and in the Trash is skipped, so it is not a twin worth naming.
 #[test]

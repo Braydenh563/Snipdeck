@@ -678,3 +678,20 @@ fn an_unknown_item_kind_does_not_fail_the_trash_read() {
         .unwrap();
     assert_eq!(odd_entry.kind, None, "an unknown kind reads as unknown");
 }
+
+#[test]
+fn trashed_items_includes_those_inside_a_trashed_list_or_board() {
+    let (mut s, b, l, it) = tree();
+    assert!(s.trashed_items().unwrap().is_empty());
+    s.trash(Trashable::Item(it[0].id), at(100)).unwrap();
+    assert_eq!(s.trashed_items().unwrap(), vec![it[0].id]);
+    s.trash(Trashable::List(l.id), at(200)).unwrap();
+    let mut all: Vec<ItemId> = it.iter().map(|i| i.id).collect();
+    all.sort();
+    assert_eq!(s.trashed_items().unwrap(), all);
+    // A board holding the list counts the same, and every one of them reads its formats.
+    s.restore(Trashable::List(l.id)).unwrap();
+    s.trash(Trashable::Board(b.id), at(300)).unwrap();
+    assert_eq!(s.trashed_items().unwrap().len(), 3);
+    assert!(s.trashed_formats(it[2].id).is_ok());
+}

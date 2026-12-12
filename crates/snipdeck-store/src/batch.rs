@@ -621,6 +621,10 @@ macro_rules! repo_impls {
                 trash::trashed_formats(self.reader().conn, item)
             }
 
+            fn trashed_items(&self) -> Result<Vec<ItemId>> {
+                trash::trashed_items(self.reader().conn)
+            }
+
             fn purge(&mut self, cutoff: Timestamp) -> Result<usize> {
                 self.writer(|cx| trash::purge(cx, cutoff))
             }

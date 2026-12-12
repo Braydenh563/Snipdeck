@@ -81,9 +81,16 @@ pub(crate) fn trash(cx: &mut Ctx<'_>, target: Trashable, at: Timestamp) -> Resul
     Ok(())
 }
 
+/// Items that are in the Trash, on their own or inside a trashed list or board (not sensitive
+/// ones, whose content is never read).
+const TRASHED_ITEMS: &str = "
+    FROM items i JOIN lists l ON l.id = i.list_id JOIN boards b ON b.id = l.board_id
+   WHERE i.sensitive = 0
+     AND (i.deleted_at IS NOT NULL OR l.deleted_at IS NOT NULL OR b.deleted_at IS NOT NULL)";
+
 pub(crate) fn trashed_formats(conn: &Connection, id: ItemId) -> Result<snipdeck_core::Formats> {
     let listed: bool = conn.query_row(
-        "SELECT EXISTS(SELECT 1 FROM items WHERE id = ?1 AND deleted_at IS NOT NULL AND sensitive = 0)",
+        &format!("SELECT EXISTS(SELECT 1 {TRASHED_ITEMS} AND i.id = ?1)"),
         [id_bytes(id)],
         |r| r.get(0),
     )?;
@@ -91,6 +98,12 @@ pub(crate) fn trashed_formats(conn: &Connection, id: ItemId) -> Result<snipdeck_
         return Err(not_found(id));
     }
     crate::items::load_formats(conn, id_bytes(id))
+}
+
+pub(crate) fn trashed_items(conn: &Connection) -> Result<Vec<ItemId>> {
+    let mut stmt = conn.prepare_cached(&format!("SELECT i.id {TRASHED_ITEMS} ORDER BY i.id"))?;
+    let ids = stmt.query_map([], |r| r.get::<_, Vec<u8>>(0))?;
+    ids.map(|id| id_from::<ItemId>(&id?)).collect()
 }
 
 pub(crate) fn trashed(conn: &Connection) -> Result<Vec<TrashEntry>> {
