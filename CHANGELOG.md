@@ -154,6 +154,10 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - A redesigned empty state with one centred set of actions, and an **All** tab in the Panel.
 
 ### Changed
+- Easier to learn without the manual. Pinned and tag pages that are empty say how to fill them and offer **Show all items**. 
+A one-line, dismissable hint shows once the first time boards, marking for a paste stack, groups, Sensitive items, 
+placeholders or palettes appear. A button that is off says why, in its tooltip and its name (for example **Back**: "You are at the first item"). 
+Help > Troubleshoot keeps a gap between **Open logs folder** and its caption. The launcher retries an out-of-memory build with one job and then names the Windows page-file setting (unverified on Windows).
 - The docked Panel's tab looks like the rest of the app: a raised strip with a thin border and rounded inner corners, and a short grip in the list's colour that grows under the mouse, instead of a full-length block of accent colour.
 - Long toasts wrap onto several lines instead of being cut off, and their icon grows with the text size; warnings
   are announced as warnings.

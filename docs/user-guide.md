@@ -368,6 +368,12 @@ use **Show the welcome tour again** in Help or the link in About.
 When the Panel hides for the first time, a message tells you Snipdeck is still running and how to bring it
 back.
 
+### One-time hints
+
+The first time a feature's surface appears, a one-line hint shows above the list, with a close button: boards
+and tags, marking items for the paste stack, groups, Sensitive items, template placeholders and colour palettes. Each shows
+once, never two at a time, and not while the welcome tour is open. Snipdeck remembers which you have seen.
+
 ### Tips
 
 The **Tips** tab of the Help window has eleven short cards on what Snipdeck can do. Each has a title, two lines, a
