@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 use snipdeck_core::{
     ItemId, Timestamp, UseMode,
     template::{
-        Locale, Prompt, PromptKind, RenderContext, TOGGLE_ON, Template, TimeZone, parse_number,
-        parse_pick_date, transform::Transform,
+        Locale, MomentFormats, Prompt, PromptKind, RenderContext, TOGGLE_ON, Template, TimeZone,
+        parse_number, parse_pick_date, transform::Transform,
     },
 };
 
@@ -71,6 +71,7 @@ pub struct FillModel {
     fields: Vec<Field>,
     transform: Option<Transform>,
     locale: Locale,
+    formats: MomentFormats,
     selection: Option<String>,
 }
 
@@ -94,10 +95,19 @@ impl FillModel {
             fields,
             transform: None,
             locale,
+            formats: MomentFormats::default(),
             selection: None,
         };
         model.refresh_enabled();
         model
+    }
+
+    /// The user's default format for a bare `{date}`, `{time}` and `{datetime}`, which the
+    /// preview writes like the paste does.
+    #[must_use]
+    pub fn with_formats(mut self, formats: MomentFormats) -> Self {
+        self.formats = formats;
+        self
     }
 
     /// The text that was selected in the Target when the use began, for `{selection}` in the
@@ -296,6 +306,7 @@ impl FillModel {
         let mut ctx = RenderContext::new(now, &answers)
             .with_tz(tz.clone())
             .with_locale(self.locale)
+            .with_moment_formats(self.formats.clone())
             .with_uuids(&uuids);
         if let Some(selection) = &self.selection {
             ctx = ctx.with_selection(selection);
@@ -385,6 +396,18 @@ mod tests {
 
     fn preview(m: &FillModel) -> String {
         m.preview(now(), &TimeZone::UTC)
+    }
+
+    #[test]
+    fn the_preview_writes_a_bare_date_by_the_chosen_format_and_an_explicit_one_wins() {
+        let m = form("{field:Who} {date} {datetime} {date+1d} {date:%A}")
+            .with_formats(MomentFormats::new(Some("%-d %B %Y"), None, Some("%F %R")));
+        assert_eq!(
+            preview(&m),
+            " 18 October 2026 2026-10-18 09:00 19 October 2026 Sunday"
+        );
+        // No setting: the locale writes it, as before.
+        assert_eq!(preview(&form("{date}")), "10/18/2026");
     }
 
     #[test]

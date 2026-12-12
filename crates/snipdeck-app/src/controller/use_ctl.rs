@@ -352,6 +352,7 @@ where
         self.fill_seq += 1;
         self.fill = Some(
             FillModel::new(item, mode, title, template, locale)
+                .with_formats(usecase::template_formats(&self.settings))
                 .with_transform(transform)
                 .with_selection(selection),
         );
@@ -1119,6 +1120,7 @@ where
             selection: selection.clone(),
             tz: self.tz.clone(),
             locale: usecase::template_locale(&self.settings.language),
+            formats: usecase::template_formats(&self.settings),
         };
         let mut env = Env {
             clipboard: &mut self.services.clipboard,
