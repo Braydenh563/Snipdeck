@@ -1243,6 +1243,25 @@ impl Settings {
         }
     }
 
+    /// The format a bare placeholder of `kind` is written with (Settings > Typing).
+    #[must_use]
+    pub const fn moment_format(&self, kind: MomentKind) -> &MomentFormat {
+        match kind {
+            MomentKind::Date => &self.date_format,
+            MomentKind::Time => &self.time_format,
+            MomentKind::DateTime => &self.datetime_format,
+        }
+    }
+
+    /// The same, to change.
+    pub const fn moment_format_mut(&mut self, kind: MomentKind) -> &mut MomentFormat {
+        match kind {
+            MomentKind::Date => &mut self.date_format,
+            MomentKind::Time => &mut self.time_format,
+            MomentKind::DateTime => &mut self.datetime_format,
+        }
+    }
+
     /// Whether the welcome tour opens by itself: it has not been seen and the library is empty.
     /// A settings file from before the tour has no `onboarded` field, so a library that already
     /// holds items counts as onboarded.

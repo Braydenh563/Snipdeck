@@ -657,6 +657,112 @@ fn the_row_density_row_sets_the_setting_and_shows_what_is_stored() {
 }
 
 #[test]
+fn the_date_format_rows_set_the_setting_and_show_each_choice_written_out() {
+    use snipdeck_app::moment_format::{MomentChoice, MomentKind};
+    on_ui_thread(|| {
+        let r = rig();
+        let preview = |kind: usize, choice: usize| {
+            r.ui.get_moment_previews()
+                .row_data(kind)
+                .unwrap()
+                .row_data(choice)
+                .unwrap()
+                .to_string()
+        };
+        // Older files and a fresh one: the Windows regional format, first row of each.
+        for kind in 0..3 {
+            assert_eq!(r.ui.get_moment_index().row_data(kind), Some(0));
+        }
+        // The previews come from the fixed clock (2026-10-17 10:30 UTC; the day may differ by zone).
+        assert!(preview(0, 1).starts_with("2026-10-"), "{}", preview(0, 1));
+        assert_eq!(preview(1, 1).len(), 5, "ISO time is HH:MM");
+        assert!(
+            preview(0, 4).ends_with(" October 2026"),
+            "{}",
+            preview(0, 4)
+        );
+        assert!(preview(2, 1).starts_with("2026-10-"), "{}", preview(2, 1));
+        // Choosing a row stores it and the page shows it.
+        r.ui.invoke_moment_chosen(0, 1);
+        assert_eq!(
+            r.ctl.borrow().settings().date_format.choice,
+            MomentChoice::Iso
+        );
+        assert_eq!(r.ui.get_moment_index().row_data(0), Some(1));
+        r.ui.invoke_moment_chosen(1, 2);
+        assert_eq!(
+            r.ctl.borrow().settings().time_format.choice,
+            MomentChoice::TwelveHour
+        );
+        r.ui.invoke_moment_chosen(2, 3);
+        assert_eq!(
+            r.ctl.borrow().settings().datetime_format.choice,
+            MomentChoice::MonthDayYear
+        );
+        // A row out of range, or a kind out of range, changes nothing.
+        r.ui.invoke_moment_chosen(0, 99);
+        r.ui.invoke_moment_chosen(7, 1);
+        assert_eq!(
+            r.ctl.borrow().settings().date_format.choice,
+            MomentChoice::Iso
+        );
+        let _ = MomentKind::ALL;
+    });
+}
+
+#[test]
+fn a_custom_date_pattern_is_kept_and_a_bad_one_says_why_and_keeps_the_old_one() {
+    use snipdeck_app::moment_format::MomentChoice;
+    on_ui_thread(|| {
+        let r = rig();
+        let custom = r.ui.get_moment_previews().row_data(0).unwrap().row_count() as i32 - 1;
+        r.ui.invoke_moment_chosen(0, custom);
+        assert_eq!(
+            r.ctl.borrow().settings().date_format.choice,
+            MomentChoice::Custom
+        );
+        r.ui.invoke_moment_custom_edited(0, "%d.%m.%Y".into());
+        assert_eq!(r.ctl.borrow().settings().date_format.custom, "%d.%m.%Y");
+        assert_eq!(r.ui.get_moment_error().row_data(0).unwrap(), "");
+        let shown = r.ui.get_moment_previews().row_data(0).unwrap();
+        assert!(
+            shown.row_data(custom as usize).unwrap().ends_with(".2026"),
+            "{:?}",
+            shown.row_data(custom as usize)
+        );
+        // A pattern with an unknown code: refused, the error is shown, the old pattern stays.
+        r.ui.invoke_moment_custom_edited(0, "%d.%K".into());
+        assert_eq!(r.ctl.borrow().settings().date_format.custom, "%d.%m.%Y");
+        assert!(r.ui.get_moment_error().row_data(0).unwrap().contains("%K"));
+        assert_eq!(r.ui.get_moment_custom().row_data(0).unwrap(), "%d.%K");
+        // Other rows are untouched, and a good pattern clears the error.
+        assert_eq!(r.ui.get_moment_error().row_data(1).unwrap(), "");
+        r.ui.invoke_moment_custom_edited(0, "%Y".into());
+        assert_eq!(r.ui.get_moment_error().row_data(0).unwrap(), "");
+        assert_eq!(r.ctl.borrow().settings().date_format.custom, "%Y");
+        // An empty one is refused too.
+        r.ui.invoke_moment_custom_edited(0, String::new().into());
+        assert_ne!(r.ui.get_moment_error().row_data(0).unwrap(), "");
+        assert_eq!(r.ctl.borrow().settings().date_format.custom, "%Y");
+    });
+}
+
+#[test]
+fn resetting_the_typing_section_restores_the_regional_date_formats() {
+    use snipdeck_app::moment_format::MomentChoice;
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_moment_chosen(0, 1);
+        r.ui.invoke_moment_chosen(2, 1);
+        r.ui.invoke_section_reset_requested(6);
+        let s = r.ctl.borrow().settings().clone();
+        assert_eq!(s.date_format.choice, MomentChoice::Regional);
+        assert_eq!(s.datetime_format.choice, MomentChoice::Regional);
+        assert_eq!(r.ui.get_moment_index().row_data(0), Some(0));
+    });
+}
+
+#[test]
 fn the_picker_side_row_sets_the_setting_and_shows_what_is_stored() {
     on_ui_thread(|| {
         let r = rig();

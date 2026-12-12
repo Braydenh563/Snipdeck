@@ -13,6 +13,9 @@ msgstr "#3a7bd5, rgb(58, 123, 213), royalblue"
 msgid "#ffffff"
 msgstr "#ffffff"
 
+msgid "%{} is not a date or time code."
+msgstr "%{} は日付や時刻のコードではありません。"
+
 msgid "(new ID)"
 msgstr "(新しいID)"
 
@@ -28,6 +31,9 @@ msgstr ".snipdeck ファイル"
 msgid "100 %"
 msgstr "100%"
 
+msgid "12-hour: {}"
+msgstr "12時間制：{}"
+
 msgid "125 %"
 msgstr "125%"
 
@@ -42,6 +48,9 @@ msgstr "200 %"
 
 msgid "225 %"
 msgstr "225 %"
+
+msgid "A % needs a letter after it. Type %% for a % sign."
+msgstr "% の後ろには文字が必要です。% 記号は %% と入力してください。"
 
 msgid "A PNG picture. Snipdeck keeps its own copy."
 msgstr "PNG画像。Snipdeckが独自のコピーを保存します。"
@@ -1142,6 +1151,9 @@ msgstr "Ctrl+Y または Ctrl+Shift+Z"
 msgid "Current password"
 msgstr "現在のパスワード"
 
+msgid "Custom pattern"
+msgstr "カスタムパターン"
+
 msgid "Cut"
 msgstr "切り取り"
 
@@ -1160,11 +1172,20 @@ msgstr "ダーク"
 msgid "Data folder"
 msgstr "データフォルダー"
 
+msgid "Date and time format"
+msgstr "日付と時刻の形式"
+
 msgid "Date and time in a format you choose"
 msgstr "任意の形式の日付と時刻"
 
+msgid "Date format"
+msgstr "日付の形式"
+
 msgid "Dates are today’s; a field you fill in when you use the item shows its name or default."
 msgstr "日付は今日のものです。スニペットの使用時に入力するフィールドには、名前または既定値が表示されます。"
+
+msgid "Day first: {}"
+msgstr "日が先：{}"
 
 msgid "Days a copy stays in Recent"
 msgstr "コピーが「最近」に残る日数"
@@ -1815,6 +1836,15 @@ msgstr "パネルがスニペットを並べる方法です。1 行に 1 つ、1
 msgid "How wide the Panel opens, from {} to {} pixels."
 msgstr "パネルを開く幅（{}〜{}ピクセル）。"
 
+msgid "How {} is written when you paste or expand an item. Patterns use %Y year, %m month, %d day, %H hour, %M minute; {} with a format in it always uses that format."
+msgstr "スニペットを貼り付けるときや展開するときの {} の書き方です。パターンでは %Y が年、%m が月、%d が日、%H が時、%M が分です。形式を指定した {} は常にその形式になります。"
+
+msgid "How {} is written when you paste or expand an item. {} with a format in it always uses that format."
+msgstr "スニペットを貼り付けるときや展開するときの {} の書き方です。形式を指定した {} は常にその形式になります。"
+
+msgid "How {} is written when you paste or expand an item. {} with a format in it, like {}, always uses that format."
+msgstr "スニペットを貼り付けるときや展開するときの {} の書き方です。形式を指定した {}（{} など）は常にその形式になります。"
+
 msgid "Hue"
 msgstr "色相"
 
@@ -1823,6 +1853,9 @@ msgstr "色相と彩度"
 
 msgid "Hue {} degrees, saturation {} percent, brightness {} percent"
 msgstr "色相 {} 度、彩度 {} パーセント、明度 {} パーセント"
+
+msgid "ISO: {}"
+msgstr "ISO 形式：{}"
 
 msgid "Icon"
 msgstr "アイコン"
@@ -2147,6 +2180,9 @@ msgstr "ロックを早くする"
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
 msgstr "ログは Snipdeck がクラッシュしたとき、またはご自身で診断をオンにしたときに書き込まれます。スニペットの内容は含まれず、どこにも送信されません。"
 
+msgid "Long: {}"
+msgstr "長い形式：{}"
+
 msgid "Lowest: {}"
 msgstr "最小：{}"
 
@@ -2287,6 +2323,9 @@ msgstr "等幅"
 
 msgid "Monospace font"
 msgstr "等幅フォント"
+
+msgid "Month first: {}"
+msgstr "月が先：{}"
 
 msgid "Monthly"
 msgstr "毎月"
@@ -3103,6 +3142,9 @@ msgstr "貼り付け中"
 
 msgid "Path to the file"
 msgstr "ファイルのパス"
+
+msgid "Pattern for {}"
+msgstr "{} のパターン"
 
 msgid "Pause Recent"
 msgstr "「最近」を一時停止"
@@ -4431,8 +4473,8 @@ msgstr "別のスニペットのテキスト"
 msgid "The text selected in the app you paste into"
 msgstr "貼り付け先のアプリで選択中のテキスト"
 
-msgid "The time now"
-msgstr "現在時刻"
+msgid "The time now, written as set in Settings"
+msgstr "設定で決めた書き方で表す現在の時刻"
 
 msgid "The trigger of {} starts like this one, so this one would never fire."
 msgstr "{}のトリガーがこれと同じ文字で始まるため、これは反応しません。"
@@ -4557,6 +4599,9 @@ msgstr "タイル表示"
 msgid "Tile view is not available while the list has groups"
 msgstr "リストにグループがある間は、タイル表示は使えません"
 
+msgid "Time format"
+msgstr "時刻の形式"
+
 msgid "Tints & shades"
 msgstr "ティント＆シェード"
 
@@ -4587,8 +4632,8 @@ msgstr "すべて削除するには、「バックアップとデータ」の「
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr "今日は{}で、時刻は{}です。波かっこ内のプレースホルダーは、カードを使うときに入力されます。"
 
-msgid "Today’s date, in your regional format"
-msgstr "今日の日付（地域の形式）"
+msgid "Today’s date, written as set in Settings"
+msgstr "設定で決めた書き方で表す今日の日付"
 
 msgid "Too many wrong passwords. Wait a few seconds and try again."
 msgstr "パスワードの誤りが続きました。数秒待ってからもう一度お試しください。"
@@ -4676,6 +4721,9 @@ msgstr "種類"
 
 msgid "Type a command"
 msgstr "コマンドを入力"
+
+msgid "Type a pattern, like %Y-%m-%d."
+msgstr "%Y-%m-%d のようにパターンを入力してください。"
 
 msgid "Type a trigger, get an item"
 msgstr "トリガーを入力してスニペットを挿入"
@@ -4805,6 +4853,9 @@ msgstr "もう一方の色として使う"
 
 msgid "Use at least {} characters."
 msgstr "{}文字以上にしてください。"
+
+msgid "Use at most {} characters."
+msgstr "{} 文字までです。"
 
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "notepad.exe のように、プログラムのファイル名だけを入力してください。"
@@ -5019,6 +5070,9 @@ msgstr "Windows が {} を受け付けませんでした (Windows エラー {})�
 msgid "Windows refused {} (Windows error {}). Choose another in Settings."
 msgstr "Windows が {} を受け付けませんでした (Windows エラー {})。設定で別のものを選んでください。"
 
+msgid "Windows regional: {}"
+msgstr "Windows の地域設定：{}"
+
 msgid "Windows won’t let Snipdeck read this screen"
 msgstr "Windows が Snipdeck によるこの画面の読み取りを許可していません"
 
@@ -5220,6 +5274,9 @@ msgstr "「{}」を作成"
 
 msgid "creates “{}” in {}"
 msgstr "「{}」を {} に作成"
+
+msgid "date time format pattern locale regional ISO"
+msgstr "日付 時刻 形式 パターン ロケール 地域 ISO"
 
 msgid "day"
 msgid_plural "days"

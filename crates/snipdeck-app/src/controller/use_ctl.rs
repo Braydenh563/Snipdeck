@@ -4,7 +4,7 @@ use std::{collections::BTreeMap, time::Duration};
 
 use snipdeck_core::{
     ItemId, UseMode, UseOutcome,
-    template::{Template, transform::Transform},
+    template::{FormatProblem, Template, transform::Transform},
 };
 use snipdeck_platform::{
     pipeline::{Clipboard, Env, Keyboard, Timing},
@@ -21,6 +21,7 @@ use crate::{
     fill::FillModel,
     host::ClipboardText,
     hotkey_health::HotkeyHealth,
+    moment_format::{self, MomentChoice, MomentFormat, MomentKind},
     paste_next::{self},
     picker::{PickerModel, Scope},
     settings::HotkeyAction,
@@ -356,6 +357,37 @@ where
                 .with_transform(transform)
                 .with_selection(selection),
         );
+        Ok(())
+    }
+
+    /// What a bare `{date}`, `{time}` or `{datetime}` (by `kind`) writes right now when `format`
+    /// is its setting: the live preview Settings > Typing shows beside each choice.
+    #[must_use]
+    pub fn moment_preview(&self, kind: MomentKind, format: &MomentFormat) -> String {
+        moment_format::preview(
+            kind,
+            format,
+            self.clock.now(),
+            &self.tz,
+            usecase::template_locale(&self.settings.language),
+        )
+    }
+
+    /// The user picked `choice` for the bare placeholder `kind` (Settings > Typing).
+    pub fn set_moment_choice(&mut self, kind: MomentKind, choice: MomentChoice) {
+        let next = self.settings.moment_format(kind).choose(kind, choice);
+        self.update_settings(|s| *s.moment_format_mut(kind) = next);
+    }
+
+    /// The user typed `text` as the pattern of the bare placeholder `kind`: saved and chosen
+    /// when it is valid.
+    ///
+    /// # Errors
+    ///
+    /// What is wrong with `text`; the setting is then left as it was.
+    pub fn set_moment_custom(&mut self, kind: MomentKind, text: &str) -> Result<(), FormatProblem> {
+        let next = self.settings.moment_format(kind).with_custom(text)?;
+        self.update_settings(|s| *s.moment_format_mut(kind) = next);
         Ok(())
     }
 

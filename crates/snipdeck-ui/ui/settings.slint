@@ -58,6 +58,43 @@ export struct PasteRuleRow {
 // A list of program file names with a remove button on each row and a field to add one (the programs Snipdeck never
 // pastes into, and the ones the Recent inbox never keeps copies from). The host trims, lower-cases and refuses
 // repeats; `error` says why an add was refused.
+// One of the three default date and time formats (Typing): a drop-down whose choices each show today's date or time
+// written that way, and, for the last choice (Custom), a pattern box that says why a pattern is refused.
+component MomentFormatRow inherits SettingRow {
+    in property <[string]> options;
+    in property <int> current: 0;
+    in property <string> custom;
+    in property <string> error;
+    callback chosen(index: int);
+    callback custom-edited(text: string);
+    callback reveal(y: length, h: length);
+    VerticalLayout {
+        spacing: Space.s2;
+        SelectField {
+            width: 320px * SystemLook.text-scale;
+            label: root.title;
+            options: root.options;
+            current: root.current;
+            chosen(i) => { root.chosen(i); }
+            changed has-focus => {
+                if (self.has-focus) { root.reveal(self.absolute-position.y, self.height); }
+            }
+        }
+        if root.current == root.options.length - 1: pattern := TextField {
+            width: 320px * SystemLook.text-scale;
+            monospace: true;
+            label: @tr("Pattern for {}", root.title);
+            placeholder: "%Y-%m-%d";
+            text: root.custom;
+            error: root.error;
+            edited(t) => { root.custom-edited(t); }
+            changed has-focus => {
+                if (self.has-focus) { root.reveal(self.absolute-position.y, self.height); }
+            }
+        }
+    }
+}
+
 component ProgramList inherits VerticalLayout {
     in property <[string]> apps;
     in property <string> error;
@@ -271,6 +308,12 @@ export component SettingsPage inherits Window {
     in property <int> row-density-index: 0;
     // 0 below, 1 above, 2 right, 3 left (the order of the Picker position segments).
     in property <int> picker-side-index: 0;
+    // The default {date}, {time} and {datetime} formats, in that order: the chosen row, the custom pattern, why it was
+    // refused, and today written each way (the drop-down's rows, last one the custom pattern).
+    in property <[int]> moment-index: [0, 0, 0];
+    in property <[string]> moment-custom: ["", "", ""];
+    in property <[string]> moment-error: ["", "", ""];
+    in property <[[string]]> moment-previews: [[], [], []];
     in property <int> accent-index: 0;
     // Panel layout: 0 list, 1 cards, 2 compact; 0 search appears when you type, 1 always shown; 0 list tabs, 1 menu.
     in property <int> panel-layout-index: 0;
@@ -448,6 +491,8 @@ export component SettingsPage inherits Window {
     callback hotkey-test-requested(index: int);
     callback theme-chosen(index: int);
     callback row-density-chosen(index: int);
+    callback moment-chosen(kind: int, index: int);
+    callback moment-custom-edited(kind: int, text: string);
     callback picker-side-chosen(index: int);
     callback accent-chosen(index: int);
     callback text-size-chosen(index: int);
@@ -563,7 +608,7 @@ export component SettingsPage inherits Window {
     // Titles of section 5 (Programs), for the search. A test checks that every row title is in here.
     property <string> keys-5: @tr("Programs") + " " + @tr("never paste excluded apps");
     // Titles of section 6 (Typing), for the search. A test checks that every row title is in here.
-    property <string> keys-6: @tr("Typing") + " " + @tr("Expand triggers as I type") + " " + @tr("Suggest items as I type") + " " + @tr("trigger triggers text expansion autocomplete shortcode abbreviation");
+    property <string> keys-6: @tr("Typing") + " " + @tr("Expand triggers as I type") + " " + @tr("Suggest items as I type") + " " + @tr("Date format") + " " + @tr("Time format") + " " + @tr("Date and time format") + " " + @tr("date time format pattern locale regional ISO") + " " + @tr("trigger triggers text expansion autocomplete shortcode abbreviation");
     // Titles of section 7 (Backups and your data), for the search. A test checks that every row title is in here.
     property <string> keys-7: @tr("Backups and your data") + " " + @tr("Daily backups to keep") + " " + @tr("Days in the Trash") + " " + @tr("Backup folder") + " " + @tr("Export library") + " " + @tr("Import") + " " + @tr("Erase library") + " " + @tr("Also forget the encryption key");
     // Titles of section 8 (Support), for the search. A test checks that every row title is in here.
@@ -1709,6 +1754,39 @@ export component SettingsPage inherits Window {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                             }
                         }
+                    }
+                    MomentFormatRow {
+                        title: @tr("Date format");
+                        description: @tr("How {} is written when you paste or expand an item. {} with a format in it, like {}, always uses that format.", "{date}", "{date}", "{date:%d %B}");
+                        options: [@tr("Windows regional: {}", root.moment-previews[0][0]), @tr("ISO: {}", root.moment-previews[0][1]), @tr("Day first: {}", root.moment-previews[0][2]), @tr("Month first: {}", root.moment-previews[0][3]), @tr("Long: {}", root.moment-previews[0][4]), @tr("Custom pattern")];
+                        current: root.moment-index[0];
+                        custom: root.moment-custom[0];
+                        error: root.moment-error[0];
+                        chosen(i) => { root.moment-chosen(0, i); }
+                        custom-edited(t) => { root.moment-custom-edited(0, t); }
+                        reveal(y, h) => { root.reveal-field(y, h); }
+                    }
+                    MomentFormatRow {
+                        title: @tr("Time format");
+                        description: @tr("How {} is written when you paste or expand an item. {} with a format in it always uses that format.", "{time}", "{time}");
+                        options: [@tr("Windows regional: {}", root.moment-previews[1][0]), @tr("ISO: {}", root.moment-previews[1][1]), @tr("12-hour: {}", root.moment-previews[1][2]), @tr("Custom pattern")];
+                        current: root.moment-index[1];
+                        custom: root.moment-custom[1];
+                        error: root.moment-error[1];
+                        chosen(i) => { root.moment-chosen(1, i); }
+                        custom-edited(t) => { root.moment-custom-edited(1, t); }
+                        reveal(y, h) => { root.reveal-field(y, h); }
+                    }
+                    MomentFormatRow {
+                        title: @tr("Date and time format");
+                        description: @tr("How {} is written when you paste or expand an item. Patterns use %Y year, %m month, %d day, %H hour, %M minute; {} with a format in it always uses that format.", "{datetime}", "{datetime}");
+                        options: [@tr("Windows regional: {}", root.moment-previews[2][0]), @tr("ISO: {}", root.moment-previews[2][1]), @tr("Day first: {}", root.moment-previews[2][2]), @tr("Month first: {}", root.moment-previews[2][3]), @tr("Long: {}", root.moment-previews[2][4]), @tr("Custom pattern")];
+                        current: root.moment-index[2];
+                        custom: root.moment-custom[2];
+                        error: root.moment-error[2];
+                        chosen(i) => { root.moment-chosen(2, i); }
+                        custom-edited(t) => { root.moment-custom-edited(2, t); }
+                        reveal(y, h) => { root.reveal-field(y, h); }
                     }
                 }
 

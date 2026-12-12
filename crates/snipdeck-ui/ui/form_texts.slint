@@ -232,6 +232,19 @@ export global FormTexts {
     }
 
     // The Settings page: programs lists.
+    // The Settings page: a custom date or time pattern.
+    pure public function moment-empty() -> string {
+        return @tr("Type a pattern, like %Y-%m-%d.");
+    }
+    pure public function moment-too-long(max: int) -> string {
+        return @tr("Use at most {} characters.", max);
+    }
+    pure public function moment-trailing-percent() -> string {
+        return @tr("A % needs a letter after it. Type %% for a % sign.");
+    }
+    pure public function moment-unknown(letter: string) -> string {
+        return @tr("%{} is not a date or time code.", letter);
+    }
     pure public function program-has-path() -> string {
         return @tr("Use just the program’s file name, like notepad.exe.");
     }

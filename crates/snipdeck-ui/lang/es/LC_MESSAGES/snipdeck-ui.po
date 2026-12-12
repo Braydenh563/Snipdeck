@@ -13,6 +13,9 @@ msgstr "#3a7bd5, rgb(58, 123, 213), royalblue"
 msgid "#ffffff"
 msgstr "#ffffff"
 
+msgid "%{} is not a date or time code."
+msgstr "%{} no es un código de fecha ni de hora."
+
 msgid "(new ID)"
 msgstr "(nuevo ID)"
 
@@ -28,6 +31,9 @@ msgstr "Archivo .snipdeck"
 msgid "100 %"
 msgstr "100 %"
 
+msgid "12-hour: {}"
+msgstr "12 horas: {}"
+
 msgid "125 %"
 msgstr "125 %"
 
@@ -42,6 +48,9 @@ msgstr "200 %"
 
 msgid "225 %"
 msgstr "225 %"
+
+msgid "A % needs a letter after it. Type %% for a % sign."
+msgstr "Un % necesita una letra detrás. Escribe %% para un signo %."
 
 msgid "A PNG picture. Snipdeck keeps its own copy."
 msgstr "Una imagen PNG. Snipdeck guarda su propia copia."
@@ -1146,6 +1155,9 @@ msgstr "Ctrl+Y o Ctrl+Shift+Z"
 msgid "Current password"
 msgstr "Contraseña actual"
 
+msgid "Custom pattern"
+msgstr "Patrón propio"
+
 msgid "Cut"
 msgstr "Cortar"
 
@@ -1164,11 +1176,20 @@ msgstr "Oscuro"
 msgid "Data folder"
 msgstr "Carpeta de datos"
 
+msgid "Date and time format"
+msgstr "Formato de fecha y hora"
+
 msgid "Date and time in a format you choose"
 msgstr "Fecha y hora en el formato que elijas"
 
+msgid "Date format"
+msgstr "Formato de fecha"
+
 msgid "Dates are today’s; a field you fill in when you use the item shows its name or default."
 msgstr "Las fechas son las de hoy; un campo que rellenas al usar el fragmento muestra su nombre o valor predeterminado."
+
+msgid "Day first: {}"
+msgstr "Día primero: {}"
 
 msgid "Days a copy stays in Recent"
 msgstr "Días que una copia permanece en Recientes"
@@ -1820,6 +1841,15 @@ msgstr "Cómo lista el Panel tus fragmentos: uno por fila, dos por fila como tar
 msgid "How wide the Panel opens, from {} to {} pixels."
 msgstr "Ancho con el que se abre el panel, de {} a {} píxeles."
 
+msgid "How {} is written when you paste or expand an item. Patterns use %Y year, %m month, %d day, %H hour, %M minute; {} with a format in it always uses that format."
+msgstr "Cómo se escribe {} al pegar o expandir un fragmento. Los patrones usan %Y año, %m mes, %d día, %H hora, %M minuto; {} con un formato dentro siempre usa ese formato."
+
+msgid "How {} is written when you paste or expand an item. {} with a format in it always uses that format."
+msgstr "Cómo se escribe {} al pegar o expandir un fragmento. {} con un formato dentro siempre usa ese formato."
+
+msgid "How {} is written when you paste or expand an item. {} with a format in it, like {}, always uses that format."
+msgstr "Cómo se escribe {} al pegar o expandir un fragmento. {} con un formato dentro, como {}, siempre usa ese formato."
+
 msgid "Hue"
 msgstr "Tono"
 
@@ -1828,6 +1858,9 @@ msgstr "Tono y saturación"
 
 msgid "Hue {} degrees, saturation {} percent, brightness {} percent"
 msgstr "Tono {} grados, saturación {} por ciento, brillo {} por ciento"
+
+msgid "ISO: {}"
+msgstr "Formato ISO: {}"
 
 msgid "Icon"
 msgstr "Icono"
@@ -2160,6 +2193,9 @@ msgstr "Bloquear antes"
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
 msgstr "Los registros se escriben cuando Snipdeck falla o cuando activas tú mismo el diagnóstico. No contienen el contenido de los fragmentos y no se envían a ningún sitio."
 
+msgid "Long: {}"
+msgstr "Largo: {}"
+
 msgid "Lowest: {}"
 msgstr "Mínimo: {}"
 
@@ -2300,6 +2336,9 @@ msgstr "Monoespaciada"
 
 msgid "Monospace font"
 msgstr "Fuente monoespaciada"
+
+msgid "Month first: {}"
+msgstr "Mes primero: {}"
 
 msgid "Monthly"
 msgstr "Mensual"
@@ -3119,6 +3158,9 @@ msgstr "Pegado"
 
 msgid "Path to the file"
 msgstr "Ruta del archivo"
+
+msgid "Pattern for {}"
+msgstr "Patrón para {}"
 
 msgid "Pause Recent"
 msgstr "Pausar Recientes"
@@ -4460,8 +4502,8 @@ msgstr "El texto de otro fragmento"
 msgid "The text selected in the app you paste into"
 msgstr "El texto seleccionado en la aplicación donde pegas"
 
-msgid "The time now"
-msgstr "La hora actual"
+msgid "The time now, written as set in Settings"
+msgstr "La hora actual, escrita como se indica en Configuración"
 
 msgid "The trigger of {} starts like this one, so this one would never fire."
 msgstr "El activador de {} empieza como este, así que este nunca se activaría."
@@ -4589,6 +4631,9 @@ msgstr "Vista de mosaico"
 msgid "Tile view is not available while the list has groups"
 msgstr "La vista de mosaico no está disponible mientras la lista tiene grupos"
 
+msgid "Time format"
+msgstr "Formato de hora"
+
 msgid "Tints & shades"
 msgstr "Tintes y sombras"
 
@@ -4619,8 +4664,8 @@ msgstr "Para eliminarlo todo, usa Borrar la biblioteca en Copias de seguridad y 
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr "Hoy es {} y son las {}. Los marcadores entre llaves se rellenan al usar la tarjeta."
 
-msgid "Today’s date, in your regional format"
-msgstr "La fecha de hoy, en tu formato regional"
+msgid "Today’s date, written as set in Settings"
+msgstr "La fecha de hoy, escrita como se indica en Configuración"
 
 msgid "Too many wrong passwords. Wait a few seconds and try again."
 msgstr "Demasiadas contraseñas incorrectas. Espera unos segundos e inténtalo de nuevo."
@@ -4708,6 +4753,9 @@ msgstr "Tipo"
 
 msgid "Type a command"
 msgstr "Escribe un comando"
+
+msgid "Type a pattern, like %Y-%m-%d."
+msgstr "Escribe un patrón, como %Y-%m-%d."
 
 msgid "Type a trigger, get an item"
 msgstr "Escribe un activador, obtén un fragmento"
@@ -4837,6 +4885,9 @@ msgstr "Usar como otro color"
 
 msgid "Use at least {} characters."
 msgstr "Usa al menos {} caracteres."
+
+msgid "Use at most {} characters."
+msgstr "Máximo {} caracteres."
 
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "Usa solo el nombre de archivo del programa, por ejemplo notepad.exe."
@@ -5051,6 +5102,9 @@ msgstr "Windows rechazó {} (error de Windows {})."
 msgid "Windows refused {} (Windows error {}). Choose another in Settings."
 msgstr "Windows rechazó {} (error de Windows {}). Elige otro en Configuración."
 
+msgid "Windows regional: {}"
+msgstr "Regional de Windows: {}"
+
 msgid "Windows won’t let Snipdeck read this screen"
 msgstr "Windows no permite que Snipdeck lea esta pantalla"
 
@@ -5253,6 +5307,9 @@ msgstr "crea «{}»"
 
 msgid "creates “{}” in {}"
 msgstr "crea «{}» en {}"
+
+msgid "date time format pattern locale regional ISO"
+msgstr "fecha hora formato patrón configuración regional ISO"
 
 msgid "day"
 msgid_plural "days"

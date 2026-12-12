@@ -13,6 +13,9 @@ msgstr "#3a7bd5, rgb(58, 123, 213), royalblue"
 msgid "#ffffff"
 msgstr "#ffffff"
 
+msgid "%{} is not a date or time code."
+msgstr "%{} 不是日期或时间代码。"
+
 msgid "(new ID)"
 msgstr "(新ID)"
 
@@ -28,6 +31,9 @@ msgstr ".snipdeck 文件"
 msgid "100 %"
 msgstr "100%"
 
+msgid "12-hour: {}"
+msgstr "12 小时制：{}"
+
 msgid "125 %"
 msgstr "125%"
 
@@ -42,6 +48,9 @@ msgstr "200 %"
 
 msgid "225 %"
 msgstr "225 %"
+
+msgid "A % needs a letter after it. Type %% for a % sign."
+msgstr "% 后面需要一个字母。输入 %% 表示一个 % 符号。"
 
 msgid "A PNG picture. Snipdeck keeps its own copy."
 msgstr "PNG 图片。Snipdeck 会保存自己的副本。"
@@ -1142,6 +1151,9 @@ msgstr "Ctrl+Y 或 Ctrl+Shift+Z"
 msgid "Current password"
 msgstr "当前密码"
 
+msgid "Custom pattern"
+msgstr "自定义模式"
+
 msgid "Cut"
 msgstr "剪切"
 
@@ -1160,11 +1172,20 @@ msgstr "深色"
 msgid "Data folder"
 msgstr "数据文件夹"
 
+msgid "Date and time format"
+msgstr "日期和时间格式"
+
 msgid "Date and time in a format you choose"
 msgstr "以你选择的格式显示日期和时间"
 
+msgid "Date format"
+msgstr "日期格式"
+
 msgid "Dates are today’s; a field you fill in when you use the item shows its name or default."
 msgstr "日期为今天的日期；使用该片段时才填写的字段会显示其名称或默认值。"
+
+msgid "Day first: {}"
+msgstr "日在前：{}"
 
 msgid "Days a copy stays in Recent"
 msgstr "副本在“最近”中保留的天数"
@@ -1815,6 +1836,15 @@ msgstr "面板列出片段的方式：每行一个、每行两个卡片，或紧
 msgid "How wide the Panel opens, from {} to {} pixels."
 msgstr "面板展开的宽度，范围为 {} 至 {} 像素。"
 
+msgid "How {} is written when you paste or expand an item. Patterns use %Y year, %m month, %d day, %H hour, %M minute; {} with a format in it always uses that format."
+msgstr "粘贴或展开片段时 {} 的写法。模式中 %Y 表示年，%m 表示月，%d 表示日，%H 表示时，%M 表示分；带格式的 {} 始终使用该格式。"
+
+msgid "How {} is written when you paste or expand an item. {} with a format in it always uses that format."
+msgstr "粘贴或展开片段时 {} 的写法。带格式的 {} 始终使用该格式。"
+
+msgid "How {} is written when you paste or expand an item. {} with a format in it, like {}, always uses that format."
+msgstr "粘贴或展开片段时 {} 的写法。带格式的 {}（如 {}）始终使用该格式。"
+
 msgid "Hue"
 msgstr "色相"
 
@@ -1823,6 +1853,9 @@ msgstr "色相和饱和度"
 
 msgid "Hue {} degrees, saturation {} percent, brightness {} percent"
 msgstr "色相 {} 度，饱和度 {}%，亮度 {}%"
+
+msgid "ISO: {}"
+msgstr "ISO 格式：{}"
 
 msgid "Icon"
 msgstr "图标"
@@ -2147,6 +2180,9 @@ msgstr "提前锁定"
 msgid "Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."
 msgstr "日志在 Snipdeck 崩溃时，或你自己开启诊断时写入。日志不含片段内容，也不会发送到任何地方。"
 
+msgid "Long: {}"
+msgstr "长格式：{}"
+
 msgid "Lowest: {}"
 msgstr "最小值：{}"
 
@@ -2287,6 +2323,9 @@ msgstr "等宽"
 
 msgid "Monospace font"
 msgstr "等宽字体"
+
+msgid "Month first: {}"
+msgstr "月在前：{}"
 
 msgid "Monthly"
 msgstr "每月"
@@ -3103,6 +3142,9 @@ msgstr "正在粘贴"
 
 msgid "Path to the file"
 msgstr "文件路径"
+
+msgid "Pattern for {}"
+msgstr "{} 的模式"
 
 msgid "Pause Recent"
 msgstr "暂停“最近”"
@@ -4431,8 +4473,8 @@ msgstr "另一个片段的文本"
 msgid "The text selected in the app you paste into"
 msgstr "粘贴目标应用中选中的文本"
 
-msgid "The time now"
-msgstr "当前时间"
+msgid "The time now, written as set in Settings"
+msgstr "当前时间，按设置中选择的格式书写"
 
 msgid "The trigger of {} starts like this one, so this one would never fire."
 msgstr "{} 的触发词与此触发词开头相同，因此此触发词永远不会触发。"
@@ -4557,6 +4599,9 @@ msgstr "平铺视图"
 msgid "Tile view is not available while the list has groups"
 msgstr "列表有分组时，平铺视图不可用"
 
+msgid "Time format"
+msgstr "时间格式"
+
 msgid "Tints & shades"
 msgstr "明暗层次"
 
@@ -4587,8 +4632,8 @@ msgstr "要删除全部内容，请使用“备份与你的数据”下的“删
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr "今天是 {}，现在是 {}。大括号中的占位符会在你使用卡片时填入。"
 
-msgid "Today’s date, in your regional format"
-msgstr "今天的日期，使用区域格式"
+msgid "Today’s date, written as set in Settings"
+msgstr "今天的日期，按设置中选择的格式书写"
 
 msgid "Too many wrong passwords. Wait a few seconds and try again."
 msgstr "错误密码次数过多。请稍等几秒后重试。"
@@ -4676,6 +4721,9 @@ msgstr "类型"
 
 msgid "Type a command"
 msgstr "输入命令"
+
+msgid "Type a pattern, like %Y-%m-%d."
+msgstr "输入一个模式，例如 %Y-%m-%d。"
 
 msgid "Type a trigger, get an item"
 msgstr "输入触发词，得到片段"
@@ -4805,6 +4853,9 @@ msgstr "用作另一种颜色"
 
 msgid "Use at least {} characters."
 msgstr "至少使用 {} 个字符。"
+
+msgid "Use at most {} characters."
+msgstr "最多 {} 个字符。"
 
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "只需填写程序的文件名，例如 notepad.exe。"
@@ -5019,6 +5070,9 @@ msgstr "Windows 拒绝了 {}（Windows 错误 {}）。"
 msgid "Windows refused {} (Windows error {}). Choose another in Settings."
 msgstr "Windows 拒绝了 {}（Windows 错误 {}）。请在设置中另选一个。"
 
+msgid "Windows regional: {}"
+msgstr "Windows 区域格式：{}"
+
 msgid "Windows won’t let Snipdeck read this screen"
 msgstr "Windows 不允许 Snipdeck 读取此屏幕"
 
@@ -5220,6 +5274,9 @@ msgstr "创建“{}”"
 
 msgid "creates “{}” in {}"
 msgstr "创建“{}”(在 {})"
+
+msgid "date time format pattern locale regional ISO"
+msgstr "日期 时间 格式 模式 区域 区域设置 ISO"
 
 msgid "day"
 msgid_plural "days"
