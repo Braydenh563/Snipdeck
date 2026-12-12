@@ -446,3 +446,23 @@ impl HeldArchive {
         finish(job.run());
     }
 }
+
+/// The spoken name of whatever holds the keyboard (the nearest accessible item up the tree).
+pub fn focus_label(window: &slint::Window) -> Option<String> {
+    use i_slint_core::{
+        accessibility::AccessibleStringProperty, item_tree::ParentItemTraversalMode,
+        window::WindowInner,
+    };
+    let mut cur = WindowInner::from_pub(window).focus_item.borrow().upgrade();
+    while let Some(i) = cur {
+        if i.is_accessible() {
+            return Some(
+                i.accessible_string_property(AccessibleStringProperty::Label)
+                    .unwrap_or_default()
+                    .to_string(),
+            );
+        }
+        cur = i.parent_item(ParentItemTraversalMode::FindAllParents);
+    }
+    None
+}

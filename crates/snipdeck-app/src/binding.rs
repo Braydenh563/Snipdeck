@@ -843,6 +843,8 @@ where
             self.controller.borrow_mut().offer_panel_hints(colours_open);
         } else {
             self.controller.borrow_mut().hide_panel_hint();
+            // The shortcut sheet is not kept across a hide: it would come back over the list, holding the keys.
+            window.set_shortcuts_open(false);
         }
         let view = self.controller.borrow().view();
         // The text size is not part of the view: a size chosen in Settings reaches the Panel with the next redraw, not

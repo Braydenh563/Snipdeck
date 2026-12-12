@@ -120,6 +120,11 @@ export component BoardManager inherits Window {
 
     scope := FocusScope {
         focus-on-tab-navigation: false;
+        // What a screen reader meets while the arrows move the cursor: the window's rows as one named stop, the row under
+        // the cursor as its value (the keyboard is never on nothing).
+        accessible-role: groupbox;
+        accessible-label: @tr("Manage boards");
+        accessible-value: root.cursor < root.boards.length ? root.boards[root.cursor].name : "";
         capture-key-pressed(event) => {
             if (event.text == Key.Escape && TipHost.dismiss()) {
                 return accept;
