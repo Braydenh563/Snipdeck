@@ -25,6 +25,8 @@ export struct BoardEntry {
     tinted: bool,
     // Snipdeck opens on it.
     start: bool,
+    // The first board made: it holds the snippets the others group, so it cannot be deleted.
+    home: bool,
     // It is open in the Main window.
     open: bool,
 }
@@ -45,9 +47,6 @@ export component BoardManager inherits Window {
     in property <[BoardEntry]> boards;
     // The board the delete dialog is for, or -1 (closed).
     in-out property <int> delete-index: -1;
-    // The dialog's choice: delete the lists and their items too (else they move to the board picked below).
-    in-out property <bool> delete-contents: false;
-    in-out property <int> move-target: 0;
 
     // Open board `index` in the Main window.
     callback open-requested(index: int);
@@ -58,10 +57,8 @@ export component BoardManager inherits Window {
     callback start-requested(index: int);
     // Move every item of board `index` to the Trash (one Undo step); the board and its lists stay.
     callback clear-requested(index: int);
-    // Delete board `index`; `target` is the row of the board its lists move to, or -1 to delete them with it.
-    callback delete-requested(index: int, target: int);
-    // Fill `choices` for the delete dialog of board `index` (the host answers by setting them before the dialog shows).
-    callback choices-requested(index: int);
+    // Delete board `index` with its lists and items (to the Trash).
+    callback delete-requested(index: int);
     callback help-requested();
     callback close-requested();
     // Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z): the host undoes or redoes the last library change, as in the Main window.
@@ -85,22 +82,17 @@ export component BoardManager inherits Window {
     // The row the keyboard is on.
     in-out property <int> cursor: 0;
 
-    // The boards the delete dialog may move lists to (the host fills these when `delete-index` is set: every board but that one).
-    // `choices` are their names, `choice-boards` their rows in `boards`.
-    in property <[string]> choices;
-    in property <[int]> choice-boards;
-
     function ask-delete(i: int) {
         if (root.boards.length < 2) {
             return;
         }
-        if (root.boards[i].lists == 0) {
-            root.delete-requested(i, -1);
+        if (root.boards[i].home) {
             return;
         }
-        root.delete-contents = false;
-        root.move-target = 0;
-        root.choices-requested(i);
+        if (root.boards[i].lists == 0) {
+            root.delete-requested(i);
+            return;
+        }
         root.delete-index = i;
     }
 
@@ -194,7 +186,7 @@ export component BoardManager inherits Window {
             spacing: Space.s3;
 
             intro := Text {
-                text: @tr("Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it.");
+                text: @tr("Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board sends it, its lists and their items to the Trash; you can undo it.");
                 color: Theme.text-secondary;
                 font-family: Fonts.sans;
                 font-size: Type.sm;
@@ -220,7 +212,7 @@ export component BoardManager inherits Window {
                         height: root.row-h;
                         background: root.cursor == i ? Theme.bg-hover : transparent;
                         accessible-role: list-item;
-                        accessible-label: board.name;
+                        accessible-label: board.home ? @tr("{} (default)", board.name) : board.name;
                         accessible-description: @tr("{n} list" | "{n} lists" % board.lists) + ", " + @tr("{n} item" | "{n} items" % board.items);
 
                         // Dragging the row moves it by the rows the pointer passes (the buttons and keys do the same one step at a time).
@@ -277,7 +269,7 @@ export component BoardManager inherits Window {
                                 min-width: 0px;
                                 alignment: center;
                                 Text {
-                                    text: board.name;
+                                    text: board.home ? @tr("{} (default)", board.name) : board.name;
                                     color: Theme.text-primary;
                                     font-family: Fonts.sans;
                                     font-size: Type.base;
@@ -353,11 +345,11 @@ export component BoardManager inherits Window {
                                 alignment: center;
                                 IconButton {
                                     icon: Icons.trash;
-                                    tooltip: root.boards.length < 2 ? @tr("The only board can’t be deleted") : @tr("Delete board {}", board.name);
+                                    tooltip: root.boards.length < 2 ? @tr("The only board can’t be deleted") : board.home ? @tr("Snipdeck always keeps the default board") : @tr("Delete board {}", board.name);
                                     a11y-name: @tr("Delete board {}", board.name);
-                                    a11y-description: root.boards.length < 2 ? @tr("The only board can’t be deleted") : "";
+                                    a11y-description: root.boards.length < 2 ? @tr("The only board can’t be deleted") : board.home ? @tr("Snipdeck always keeps the default board") : "";
                                     own-tooltip: true;
-                                    enabled: root.boards.length > 1;
+                                    enabled: root.boards.length > 1 && !board.home;
                                     clicked => { root.ask-delete(i); }
                                 }
                             }
@@ -385,44 +377,31 @@ export component BoardManager inherits Window {
         }
     }
 
-    // What becomes of the board's lists. Reversible, so the choice is made here and the act then happens at once with an Undo.
+    // Deleting a board takes its lists and items to the Trash with it: restoring the board from the Trash (or Undo) brings them all back.
     del-dlg := Dialog {
         open: root.delete-index >= 0;
         variant: DialogVariant.destructive;
         title: @tr("Delete board {}?", root.delete-index >= 0 && root.delete-index < root.boards.length ? root.boards[root.delete-index].name : "");
-        body: root.delete-contents ? @tr("Its lists and their items go to the Trash with it. You can undo it.") : @tr("Its lists and items move to the board below. You can undo it.");
+        body: @tr("The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back.");
         fill: true;
         dismissed => { root.delete-index = -1; }
         closed => { scope.focus(); }
-        VerticalLayout {
+        HorizontalLayout {
             horizontal-stretch: 1;
-            spacing: Space.s3;
-            if !root.delete-contents: SelectField {
-                label: @tr("Move its lists to");
-                options: root.choices;
-                current: root.move-target;
-                chosen(i) => { root.move-target = i; }
+            alignment: end;
+            spacing: Space.s2;
+            Button {
+                focus-request: del-dlg.cancel-focus;
+                text: @tr("Cancel");
+                clicked => { root.delete-index = -1; }
             }
-            Toggle {
-                text: @tr("Also delete its lists and items");
-                checked <=> root.delete-contents;
-            }
-            HorizontalLayout {
-                alignment: end;
-                spacing: Space.s2;
-                Button {
-                    focus-request: del-dlg.cancel-focus;
-                    text: @tr("Cancel");
-                    clicked => { root.delete-index = -1; }
-                }
-                Button {
-                    text: @tr("Delete board");
-                    variant: ButtonVariant.danger;
-                    clicked => {
-                        let i = root.delete-index;
-                        root.delete-index = -1;
-                        root.delete-requested(i, root.delete-contents ? -1 : (root.move-target < root.choice-boards.length ? root.choice-boards[root.move-target] : -1));
-                    }
+            Button {
+                text: @tr("Delete board");
+                variant: ButtonVariant.danger;
+                clicked => {
+                    let i = root.delete-index;
+                    root.delete-index = -1;
+                    root.delete-requested(i);
                 }
             }
         }

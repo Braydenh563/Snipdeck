@@ -278,9 +278,6 @@ msgstr "{} に保存済みです"
 msgid "Also delete its items"
 msgstr "スニペットも削除"
 
-msgid "Also delete its lists and items"
-msgstr "リストとスニペットも削除"
-
 msgid "Also forget the encryption key"
 msgstr "暗号化キーも削除する"
 
@@ -464,6 +461,9 @@ msgstr "ボード名"
 
 msgid "Board saved"
 msgstr "ボードを保存しました"
+
+msgid "Board. Restoring it brings back its lists and items."
+msgstr "ボード。復元すると、そのリストとスニペットも戻ります。"
 
 msgid "Board: {}"
 msgstr "ボード：{}"
@@ -1466,8 +1466,8 @@ msgstr "Espanso（フォルダー）"
 msgid "Espanso (single .yml file)"
 msgstr "Espanso（.yml ファイル1つ）"
 
-msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
-msgstr "すべてのボードとそのリスト、スニペット。「編集」で名前・色・アイコンを変更できます。ボードを削除すると、そのリストをどうするか尋ねます。元に戻せます。"
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board sends it, its lists and their items to the Trash; you can undo it."
+msgstr "すべてのボードとそのリスト、スニペット。編集で名前、色、アイコンを変更できます。ボードを削除すると、リストとスニペットごとごみ箱に移ります。元に戻せます。"
 
 msgid "Every command, one search away"
 msgstr "すべてのコマンドが検索ひとつで見つかる"
@@ -1977,12 +1977,6 @@ msgstr "スニペットは下のリストに移動します。元に戻せます
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "スニペットはこのボードの{}に移動します。元に戻せます。"
 
-msgid "Its lists and items move to the board below. You can undo it."
-msgstr "リストとスニペットは下のボードに移動します。元に戻せます。"
-
-msgid "Its lists and their items go to the Trash with it. You can undo it."
-msgstr "リストとそのスニペットもボードと一緒にごみ箱へ移動します。元に戻せます。"
-
 msgid "JSON string"
 msgstr "JSON 文字列"
 
@@ -2163,6 +2157,9 @@ msgstr "リスト名"
 
 msgid "List saved"
 msgstr "リストを保存しました"
+
+msgid "List. Restoring it brings back its items."
+msgstr "リスト。復元すると、そのスニペットも戻ります。"
 
 msgid "Lists"
 msgstr "リスト"
@@ -2391,9 +2388,6 @@ msgstr "グループをリストに移動…"
 
 msgid "Move its items to"
 msgstr "スニペットの移動先"
-
-msgid "Move its lists to"
-msgstr "リストの移動先"
 
 msgid "Move list to board…"
 msgstr "リストをボードに移動…"
@@ -4020,6 +4014,9 @@ msgstr "Snipdeck"
 msgid "Snipdeck (shortcuts paused)"
 msgstr "Snipdeck（ショートカットは一時停止中）"
 
+msgid "Snipdeck always keeps the default board"
+msgstr "デフォルトのボードは常に残ります"
+
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck はデータフォルダーに書き込めません：{}"
 
@@ -4408,6 +4405,9 @@ msgstr "バックアップを読み取れません：{}"
 msgid "The board has no items"
 msgstr "ボードにスニペットがありません"
 
+msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
+msgstr "ボードとそのリスト、スニペットはまとめてごみ箱へ移動します。ごみ箱から復元するか元に戻すと、すべて戻ります。"
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "直前のコピーより前のクリップボード（2〜25）"
 
@@ -4574,6 +4574,9 @@ msgstr "このフォルダーは {} によって同期されています。バ�
 
 msgid "This has a blank to fill in."
 msgstr "入力する空欄があります。"
+
+msgid "This is your default board, so it can’t be deleted. Make other boards to group things."
+msgstr "これはデフォルトのボードなので削除できません。ほかのボードを作ってまとめましょう。"
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "ボードはこれだけです。削除する前に別のボードを追加してください。"
@@ -5672,6 +5675,9 @@ msgstr "{}"
 
 msgid "{} (Enter)"
 msgstr "{}（Enter）"
+
+msgid "{} (default)"
+msgstr "{}（デフォルト）"
 
 msgid "{} - Snipdeck"
 msgstr "{} - Snipdeck"
