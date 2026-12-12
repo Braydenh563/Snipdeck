@@ -427,6 +427,16 @@ where
             count(total.saturating_sub(*back)),
         ),
         ToastMessage::Restored { count: n } => t.invoke_restored(count(*n)),
+        ToastMessage::RestoredWith {
+            count: n,
+            name,
+            board: true,
+        } => t.invoke_restored_with_board(count(*n), name.into()),
+        ToastMessage::RestoredWith {
+            count: n,
+            name,
+            board: false,
+        } => t.invoke_restored_with_list(count(*n), name.into()),
         ToastMessage::Undone { action } => t.invoke_undone(action_word(&t, *action)),
         ToastMessage::GroupNeedsList => t.invoke_group_needs_list(),
         ToastMessage::GroupColourFilter => t.invoke_group_colour_filter(),

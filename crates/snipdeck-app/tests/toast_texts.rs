@@ -181,10 +181,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::PasteNextAtStart => 150,
         ToastMessage::ShortcutTip { .. } => 151,
         ToastMessage::NothingToCapture => 152,
+        ToastMessage::RestoredWith { .. } => 153,
     }
 }
 
-const VARIANTS: usize = 153;
+const VARIANTS: usize = 154;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -227,6 +228,16 @@ fn samples() -> Vec<ToastMessage> {
         },
         M::NothingToSave,
         M::NothingToCapture,
+        M::RestoredWith {
+            count: 1,
+            name: s("Work"),
+            board: true,
+        },
+        M::RestoredWith {
+            count: 2,
+            name: s("Code"),
+            board: false,
+        },
         M::TooLargeToSave,
         M::NoListToSave,
         M::SavedFromClipboard { list: s("Notes") },
@@ -692,6 +703,22 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 kept_by: Some(s("Links"))
             }),
             "Restored list \u{201c}Code\u{201d}; its items stayed in \u{201c}Links\u{201d}"
+        );
+        assert_eq!(
+            said(ToastMessage::RestoredWith {
+                count: 1,
+                name: s("Work"),
+                board: true
+            }),
+            "Restored 1 item; the board \u{201c}Work\u{201d} came back with it"
+        );
+        assert_eq!(
+            said(ToastMessage::RestoredWith {
+                count: 2,
+                name: s("Code"),
+                board: false
+            }),
+            "Restored 2 items; the list \u{201c}Code\u{201d} came back with it"
         );
         assert_eq!(
             said(ToastMessage::ListRestored {

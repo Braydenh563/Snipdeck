@@ -475,6 +475,9 @@ fn permanent(error: &snipdeck_store::Error) -> bool {
             | E::Invalid(_)
             | E::Core(_)
             | E::BlobCorrupt { .. }
+            // The store will refuse the same board every time (M4): the step can never be undone.
+            | E::HomeBoard
+            | E::LastBoard
     )
 }
 
@@ -866,6 +869,16 @@ pub(super) fn item_targets(items: &[ItemId]) -> Vec<Trashable> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// M4: a step the store refuses for good (the home board, the last board) is dropped, so it
+    /// cannot sit on top of the history and fail every Ctrl+Z that follows.
+    #[test]
+    fn a_refusal_that_will_repeat_drops_the_step() {
+        use snipdeck_store::Error as E;
+        assert!(permanent(&E::HomeBoard));
+        assert!(permanent(&E::LastBoard));
+        assert!(!permanent(&E::Corrupt("busy".to_owned())));
+    }
 
     #[test]
     fn a_delete_step_counts_its_trash_entries() {

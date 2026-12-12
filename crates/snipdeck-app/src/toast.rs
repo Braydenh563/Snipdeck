@@ -295,6 +295,16 @@ pub enum ToastMessage {
         /// How many Trash entries came back.
         count: usize,
     },
+    /// "Restored 1 item; the board “Work” came back with it": a picked item sat in a trashed
+    /// board or list, which cannot stay in the Trash around a live item, so it came back too.
+    RestoredWith {
+        /// How many Trash entries were picked.
+        count: usize,
+        /// The name of the board or list that came back with them.
+        name: String,
+        /// Whether that is a board (else a list).
+        board: bool,
+    },
     /// "Restored list “Work”", with the list that kept its items when it was deleted ("Its items
     /// stayed in “Code”"); `None`: nothing is known to have been kept. Only for a list deleted
     /// before its items were recorded (see [`ToastMessage::ListRestoredItems`]).
