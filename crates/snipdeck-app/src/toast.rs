@@ -22,6 +22,20 @@ pub enum ToastKind {
     Danger,
 }
 
+/// What a global shortcut is, for the words that teach it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ShortcutState {
+    /// Set to this chord, and working as far as is known.
+    Set(String),
+    /// No chord: the shortcut is off.
+    NotSet,
+    /// Set to this chord, but another app owns it, so it does nothing.
+    Taken(String),
+    /// Set to this chord, but it could not be registered (another Snipdeck shortcut has it, or
+    /// Windows refused it), so it does nothing.
+    NotWorking(String),
+}
+
 /// The message, before translation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ToastMessage {
@@ -151,6 +165,9 @@ pub enum ToastMessage {
     PasteNotAddedEditorOpen,
     /// "Nothing to save. Copy some text first." (quick capture with no text on the clipboard)
     NothingToSave,
+    /// "Nothing to capture: select or copy text first" (the capture hotkey with no selection and
+    /// no text on the clipboard)
+    NothingToCapture,
     /// "That text is too large to save" (quick capture over 5 MB)
     TooLargeToSave,
     /// "There is no list to save into. Add a list first."
@@ -174,6 +191,8 @@ pub enum ToastMessage {
     FormClosed,
     /// "The taskbar is on that edge. Pick another edge, or move the taskbar."
     TaskbarEdge,
+    /// "Already at the first item." (Paste previous or Paste from the first with nothing pasted yet)
+    PasteNextAtStart,
     /// "That was the last one. Paste next starts again from the first."
     PasteNextFinished,
     /// "{chord} is used by another app. Choose another in Settings."
@@ -208,6 +227,14 @@ pub enum ToastMessage {
     HotkeysFailed {
         /// The chords, joined with ", ".
         chords: String,
+    },
+    /// "Tip: {action} is {chord}" (one clause, so no full stop; the first time a feature with a global shortcut is used with the
+    /// mouse; once per action). The chord is the one in the settings, never the default.
+    ShortcutTip {
+        /// The feature.
+        action: crate::settings::HotkeyAction,
+        /// What the settings and the last registration say about its chord.
+        state: ShortcutState,
     },
     /// "Snipdeck is still running. Press {chord} or click the tray icon to bring the panel back."
     /// (shown once, the first time the Panel hides itself)

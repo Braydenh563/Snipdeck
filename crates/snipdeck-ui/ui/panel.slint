@@ -57,6 +57,8 @@ import { QuickAdd } from "components/quick-add.slint";
 import { EdgeScroll } from "components/edge-scroll.slint";
 import { SymbolsView, SymbolRow, SymbolCell, SymbolGroup } from "symbols.slint";
 import { ColoursView, ColourState } from "colours.slint";
+import { ShortcutsSheet, ShortcutGroup } from "components/shortcuts-sheet.slint";
+import { FormScroll } from "components/form.slint";
 
 // One row of the list, as `snipdeck-app`'s `Row`. The quick-use number is the row's position
 // (1-9 for the first nine, used with Alt+N); `masked-preview` stands in for a sensitive item's preview.
@@ -572,6 +574,10 @@ export component PanelWindow inherits Window {
     callback commands-requested();
     // Ctrl+/: the keyboard shortcuts.
     callback shortcuts-requested();
+    // The quick sheet of the user's shortcuts (`?` opens it, Esc closes it). The host fills `shortcut-groups` with the chords
+    // the settings hold now while it is open.
+    in-out property <bool> shortcuts-open: false;
+    in property <[ShortcutGroup]> shortcut-groups;
     callback app-menu-activated(int);
     callback app-menu-dismissed();
     // The paste stack (SPEC 5.1): the items marked from the item menu ARE the stack; Paste next (the hotkey or the bar's
@@ -589,8 +595,13 @@ export component PanelWindow inherits Window {
     in property <string> stack-chord: "";
     // The Paste next chord is set but could not be registered.
     in property <bool> stack-chord-failed: false;
+    // The Paste previous / Paste from the first chords (empty = none), named in the buttons' tooltips.
+    in property <string> stack-back-chord: "";
+    in property <string> stack-restart-chord: "";
     // The bar's "Paste next" button: the same walk the hotkey takes.
     callback stack-pasted-next();
+    callback stack-back();
+    callback stack-restart();
     callback stack-ended();
     // Shift was held when the item menu's row was chosen (a colour's Paste as then copies).
     in-out property <bool> item-menu-shift: false;
@@ -1393,6 +1404,13 @@ export component PanelWindow inherits Window {
                 if (event.text == Key.Escape && TipHost.dismiss()) {
                     return accept;
                 }
+                // The quick shortcut sheet owns the keyboard while it is open: Esc (or ? again) closes it.
+                if (root.shortcuts-open) {
+                    if (event.text == Key.Escape || event.text == "?") {
+                        root.shortcuts-open = false;
+                    }
+                    return accept;
+                }
                 // Keyboard move and size: the arrows are the frame's; every other key waits for the mode to end.
                 if (root.frame-mode != 0) {
                     if (event.text == Key.LeftArrow) { root.frame-key(-1, 0, event.modifiers.shift); }
@@ -1617,6 +1635,11 @@ export component PanelWindow inherits Window {
                 }
                 if (event.text == Key.F1) {
                     root.help-requested();
+                    return accept;
+                }
+                // ? lists the user's shortcuts over the Panel (Rust fills the sheet and opens it), unless a text field would take the character.
+                if (event.text == "?" && !search.has-focus && !ColourState.text-focused && !root.field-owns-edit-keys) {
+                    root.shortcuts-requested();
                     return accept;
                 }
                 // F6 and Esc: the toast's actions are reachable from the keyboard, and Esc on one drops the toast.
@@ -3147,7 +3170,7 @@ export component PanelWindow inherits Window {
                 if root.stack-visible: Rectangle {
                     // Two lines (where the bar stands, then what the Paste next chord does): the same 40 px as the one
                     // line it was, taller only with the text size.
-                    height: max(Space.s8 + Space.s2, Type.line-sm * 2 + Space.s2);
+                    height: stack-col.preferred-height;
                     background: Theme.accent-subtle;
                     // A group of controls (Paste next, End), not one text: a screen reader must reach the buttons.
                     accessible-role: AccessibleRole.groupbox;
@@ -3155,11 +3178,14 @@ export component PanelWindow inherits Window {
                         + ". "
                         + (root.stack-chord == ""
                             ? @tr("Set a Paste next shortcut in Settings")
-                            : (root.stack-chord-failed ? @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord) : @tr("Press {} in your app to paste the next item", root.stack-chord)));
+                            : (root.stack-chord-failed ? @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord) : @tr("Press {} in your app to paste the next item", root.stack-chord)))
+                        + (root.pastes ? "" : ". " + @tr("Switch to the app you want to paste into first"));
+                    stack-col := VerticalLayout {
                     HorizontalLayout {
                         padding-left: Space.s3;
                         padding-right: Space.s2;
                         spacing: Space.s2;
+                        height: max(Space.s8 + Space.s2, Type.line-sm * 2 + Space.s2);
                         VerticalLayout {
                             horizontal-stretch: 1;
                             alignment: center;
@@ -3199,6 +3225,36 @@ export component PanelWindow inherits Window {
                                 }
                             }
                         }
+                        Button {
+                            text: root.stack-running ? @tr("End stack") : @tr("Clear");
+                            variant: ButtonVariant.ghost;
+                            size: ButtonSize.sm;
+                            y: (parent.height - self.height) / 2;
+                            clicked => { root.stack-ended(); }
+                        }
+                    }
+                    // The way through the stack: back one, paste the next, start over. Under the text, because beside it the
+                    // 320 px Panel has no room for the text and four buttons (the Panel's narrowest width).
+                    HorizontalLayout {
+                        padding-left: Space.s3;
+                        padding-right: Space.s2;
+                        padding-bottom: Space.s2;
+                        spacing: Space.s2;
+                        alignment: start;
+                        Rectangle {
+                            width: stack-back-button.preferred-width;
+                            stack-back-button := Button {
+                                text: @tr("Back");
+                                size: ButtonSize.sm;
+                                enabled: root.stack-position > 0;
+                                tooltip: root.stack-position == 0 ? @tr("You are at the first item")
+                                    : (root.stack-back-chord == "" ? @tr("Paste the previous item again (no shortcut: Settings > Shortcuts)") : @tr("Paste the previous item again ({})", root.stack-back-chord));
+                                clicked => { root.stack-back(); }
+                            }
+                            if root.stack-position == 0: TouchArea {
+                                changed has-hover => { root.tip-set(stack-back-button.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover); }
+                            }
+                        }
                         Rectangle {
                             width: stack-next-button.preferred-width;
                             stack-next-button := Button {
@@ -3215,13 +3271,21 @@ export component PanelWindow inherits Window {
                                 changed has-hover => { root.tip-set(stack-next-button.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover); }
                             }
                         }
-                        Button {
-                            text: root.stack-running ? @tr("End stack") : @tr("Clear");
-                            variant: ButtonVariant.ghost;
-                            size: ButtonSize.sm;
-                            y: (parent.height - self.height) / 2;
-                            clicked => { root.stack-ended(); }
+                        Rectangle {
+                            width: stack-restart-button.preferred-width;
+                            stack-restart-button := Button {
+                                text: @tr("Restart");
+                                size: ButtonSize.sm;
+                                enabled: root.stack-position > 0;
+                                tooltip: root.stack-position == 0 ? @tr("You are at the first item")
+                                    : (root.stack-restart-chord == "" ? @tr("Start again from the first item (no shortcut: Settings > Shortcuts)") : @tr("Start again from the first item ({})", root.stack-restart-chord));
+                                clicked => { root.stack-restart(); }
+                            }
+                            if root.stack-position == 0: TouchArea {
+                                changed has-hover => { root.tip-set(stack-restart-button.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover); }
+                            }
                         }
+                    }
                     }
                 }
 
@@ -3887,6 +3951,50 @@ export component PanelWindow inherits Window {
         label: @tr("Open Snipdeck Panel");
         hovered(on) => { root.handle-hovered(on); }
         clicked => { root.handle-clicked(); }
+    }
+
+    // The quick sheet of shortcuts: the user's own chords (global and the Panel's keys), over the whole Panel.
+    if root.shortcuts-open: Rectangle {
+        width: root.width;
+        height: root.height;
+        background: Theme.bg-surface;
+        accessible-role: groupbox;
+        accessible-label: @tr("Keyboard shortcuts");
+        // Nothing behind the sheet takes a click.
+        TouchArea { }
+        VerticalLayout {
+            padding: Space.s3;
+            spacing: Space.s2;
+            HorizontalLayout {
+                spacing: Space.s2;
+                Text {
+                    text: @tr("Keyboard shortcuts");
+                    color: Theme.text-primary;
+                    font-family: Fonts.sans;
+                    font-size: Type.base;
+                    font-weight: Type.semibold;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                    accessible-role: text;
+                }
+                Button {
+                    text: @tr("Close");
+                    size: ButtonSize.sm;
+                    clicked => { root.shortcuts-open = false; }
+                }
+            }
+            FormScroll {
+                vertical-stretch: 1;
+                content-height: sheet.preferred-height;
+                content-width: self.viewport-width;
+                sheet := ShortcutsSheet {
+                    x: 0px;
+                    width: parent.viewport-width;
+                    groups: root.shortcut-groups;
+                }
+            }
+        }
     }
 
     // The window's tooltip layer: last, so no sibling paints over a tooltip and no container clips it.

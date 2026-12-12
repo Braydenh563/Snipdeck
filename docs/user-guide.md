@@ -56,9 +56,10 @@ address. Nothing is saved and nothing you typed is lost; press **Preview** again
 are taken back to the field to fix.
 
 **Save text from the clipboard.** Copy something, then use **Save from clipboard** in an empty Panel. The text
-becomes a new item at the top of the current list. Text over 5 MB is refused. The Capture shortcut does the same
-from anywhere, saving whatever text is on the clipboard when you press it; it is off until you set a shortcut in
-Settings, **Shortcuts**.
+becomes a new item at the top of the current list. Text over 5 MB is refused. The Capture shortcut works
+from anywhere: it saves the text you have selected (no need to copy it first), or else the text on the clipboard, and a
+toast says "Saved to <list>" with Undo, or "Nothing to capture: select or copy text first". New installs start with `Ctrl+Alt+C`; an
+install that had no Capture shortcut keeps none until you set one (or press **Reset** in Settings, **Shortcuts**).
 
 **Formatting.** Pasting into the Panel or the Main window (`Ctrl+V`), **Save from clipboard** and the Capture
 shortcut keep the formatting (HTML and RTF) beside the text. Such an item pastes formatted into Word or Outlook and as
@@ -151,7 +152,7 @@ a message tells you why. The Panel footer always says where a click will go: "Pa
 
 ### The Picker
 
-Press `Ctrl+Shift+Space`. A small search window opens at your caret. Type to filter. It searches the way every
+Press your Picker chord (default for new installs `Ctrl+Shift+Space`). A small search window opens at your caret. Type to filter. It searches the way every
 search box does (see [Searching](#searching)). It opens one line below your caret, so it covers neither the
 line you are typing nor the next one. **Settings, Panel, Picker position** moves it above, to the right or to the left of the caret;
 it switches to the opposite side when there is no room. Where an app shows no caret it opens at the mouse.
@@ -184,7 +185,7 @@ when only a tag matched, the row shows that tag.
 
 ### Paste next
 
-`Ctrl+Shift+U` pastes the next item of the pinned strip (or, with nothing pinned, of the list you are looking
+Paste next (default for new installs `Ctrl+Shift+U`; yours may differ, see Help > Keyboard shortcuts or Settings > Shortcuts) pastes the next item of the pinned strip (or, with nothing pinned, of the list you are looking
 at), one per press. After the last one, a message says so and the next press starts again.
 
 ### Paste stack
@@ -193,10 +194,14 @@ A paste stack is a queue you choose yourself.
 
 1. In the Panel, open an item's menu and choose **Add to paste stack**. Do this for each item, in the order
    you want them pasted. A strip shows how many are marked. Choose **Remove from paste stack** to take one out.
-2. Switch to the app you want to paste into and press `Ctrl+Shift+U` once for each item, or press the
+2. Switch to the app you want to paste into and press your Paste next chord (`Ctrl+Shift+U` on a new install) once for each item, or press the
    strip's **Paste next** button. The strip shows "2 of 5 · next: Title" and, on its second line, the chord to
    press (yours, if you changed it in Settings; with none set, or one another app already uses, the line
    offers to open Settings). The first mark of a session also says so in a message.
+
+The strip's second row has **Back** (the next press pastes the item you pasted last once more) and **Restart**
+(start again from the first item, and mark more items), both off at the first item. In **Settings > Shortcuts**
+you can give them shortcuts too (**Paste previous** and **Paste from the first**); they have none until you do.
 
 `Esc` in the Panel, the **End stack** button, or pasting the last item ends the stack. **Clear** (before
 anything is pasted) drops the marks.
@@ -606,10 +611,10 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 
 | Where | Keys | Action |
 |---|---|---|
-| Anywhere | `Ctrl+Shift+Y` | Show or hide the Panel |
-| Anywhere | `Ctrl+Shift+Space` | Open the Picker |
-| Anywhere | none until you set one | Save the clipboard text as a new item (Capture) |
-| Anywhere | `Ctrl+Shift+U` | Paste next, or the next item of a paste stack |
+| Anywhere | `Ctrl+Shift+Y` (default for new installs) | Show or hide the Panel |
+| Anywhere | `Ctrl+Shift+Space` (default for new installs) | Open the Picker |
+| Anywhere | `Ctrl+Alt+C` (default for new installs and Reset; none on an install that never had one) | Save the selected text, or the clipboard text, as a new item (Capture) |
+| Anywhere | `Ctrl+Shift+U` (default for new installs) | Paste next, or the next item of a paste stack |
 | Panel | `Up`, `Down`, `PageUp`, `PageDown` | Move the selection |
 | Panel | `Enter`, `Shift+Enter` | Use, or copy only |
 | Panel | `Alt+Enter` | Paste as plain text (an item, or a Recent row) |

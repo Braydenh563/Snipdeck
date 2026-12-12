@@ -38,6 +38,8 @@ pub enum OwnFocus {
 pub enum Effect {
     /// Show the Panel without taking focus.
     ShowPanel,
+    /// Open the Panel's quick shortcut sheet (the Panel menu's Keyboard shortcuts, Ctrl+/).
+    ShowShortcutSheet,
     /// Put the shown Panel in front of the Main window, which just took the focus, without
     /// activating it (an unpinned Panel; a pinned one is topmost already).
     RaisePanel,
@@ -141,6 +143,11 @@ pub struct StackView {
     /// The chord is set but its registration failed (taken by another program, unusable): it does
     /// nothing until another one is chosen in Settings.
     pub chord_failed: bool,
+    /// The Paste previous and Paste from the first chords (trimmed; empty = none), for the
+    /// tooltips of the bar's Back and Restart.
+    pub back_chord: String,
+    /// See [`back_chord`](Self::back_chord).
+    pub restart_chord: String,
 }
 
 /// The toast on screen.

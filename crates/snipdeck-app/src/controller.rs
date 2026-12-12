@@ -562,7 +562,7 @@ struct Session {
     /// Which shortcuts were heard during a test, in the order of [`HotkeyAction::ALL`].
     /// A fingerprint of the chord each shortcut had when the "press it now" test heard it; a
     /// changed chord is untested again.
-    hotkeys_heard: [Option<u64>; 4],
+    hotkeys_heard: [Option<u64>; HotkeyAction::ALL.len()],
     /// The Panel's clock tab is the one selected.
     recent_open: bool,
     /// The last settings save failed and the user was told.
@@ -1168,6 +1168,14 @@ where
                 self.paste_next();
                 Vec::new()
             }
+            HotkeyAction::PasteBack => {
+                self.paste_back();
+                Vec::new()
+            }
+            HotkeyAction::PasteRestart => {
+                self.paste_restart();
+                Vec::new()
+            }
         }
     }
 
@@ -1393,10 +1401,19 @@ where
             }
             // The click on the tray took the keyboard from the Panel, so unlike the hotkey it
             // cannot go by that: an open dock tucks, a tucked one opens.
-            TrayEvent::TogglePanel => self.toggle(),
-            TrayEvent::OpenPanel => self.show(),
+            TrayEvent::TogglePanel => {
+                let effects = self.toggle();
+                self.teach_shortcut(HotkeyAction::TogglePanel);
+                effects
+            }
+            TrayEvent::OpenPanel => {
+                let effects = self.show();
+                self.teach_shortcut(HotkeyAction::TogglePanel);
+                effects
+            }
             TrayEvent::OpenPicker => {
                 self.open_picker();
+                self.teach_shortcut(HotkeyAction::Picker);
                 Vec::new()
             }
             TrayEvent::OpenSnipdeck => vec![Effect::OpenMainWindow],

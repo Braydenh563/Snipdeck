@@ -198,6 +198,7 @@ pub fn shortcut_group(title: &str, note: &str, lines: &[(&str, &[&str])]) -> Sho
                     keys: strings(keys),
                     spoken: keys.join("+").into(),
                     plain: false,
+                    state: 0,
                 })
                 .collect::<Vec<_>>(),
         )),

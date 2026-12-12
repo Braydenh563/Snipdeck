@@ -12,8 +12,8 @@
 use snipdeck_app::{
     failure::Cause,
     history::Action,
-    settings::{DockEdge, Theme},
-    toast::ToastMessage,
+    settings::{DockEdge, HotkeyAction, Theme},
+    toast::{ShortcutState, ToastMessage},
     wording::toast_text,
 };
 use snipdeck_platform::eyedrop::KeyName;
@@ -178,10 +178,13 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::DataFolderAtRisk { .. } => 147,
         ToastMessage::SettingsReset => 148,
         ToastMessage::StackMarked { .. } => 149,
+        ToastMessage::PasteNextAtStart => 150,
+        ToastMessage::ShortcutTip { .. } => 151,
+        ToastMessage::NothingToCapture => 152,
     }
 }
 
-const VARIANTS: usize = 150;
+const VARIANTS: usize = 153;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -223,11 +226,13 @@ fn samples() -> Vec<ToastMessage> {
             was_in: s("Snippets"),
         },
         M::NothingToSave,
+        M::NothingToCapture,
         M::TooLargeToSave,
         M::NoListToSave,
         M::SavedFromClipboard { list: s("Notes") },
         M::NothingToPasteNext,
         M::StackRunning,
+        M::PasteNextAtStart,
         M::StackMarked {
             chord: Some(s("Ctrl+Shift+U")),
         },
@@ -398,6 +403,22 @@ fn samples() -> Vec<ToastMessage> {
         M::ListSaved,
         M::BoardSaved,
         M::SettingsReset,
+        M::ShortcutTip {
+            action: HotkeyAction::PasteNext,
+            state: ShortcutState::Set(s("Ctrl+Alt+V")),
+        },
+        M::ShortcutTip {
+            action: HotkeyAction::Capture,
+            state: ShortcutState::NotSet,
+        },
+        M::ShortcutTip {
+            action: HotkeyAction::TogglePanel,
+            state: ShortcutState::Taken(s("Ctrl+Alt+Space")),
+        },
+        M::ShortcutTip {
+            action: HotkeyAction::Picker,
+            state: ShortcutState::NotWorking(s("Win+Space")),
+        },
         M::RecentDeleted,
         M::RecentCleared,
         M::PickerRecentsCleared,
@@ -880,6 +901,25 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 chord: s("Ctrl+Alt+Space")
             })
             .starts_with("Ctrl+Alt+Space")
+        );
+        let tip = |action, state| said(ToastMessage::ShortcutTip { action, state });
+        assert_eq!(
+            tip(HotkeyAction::PasteNext, ShortcutState::Set(s("Ctrl+Alt+V"))),
+            "Tip: Paste next is Ctrl+Alt+V"
+        );
+        let unset = tip(HotkeyAction::Capture, ShortcutState::NotSet);
+        assert!(
+            unset.contains("Quick capture") && unset.contains("no shortcut"),
+            "{unset}"
+        );
+        assert!(unset.contains("Settings > Shortcuts"), "{unset}");
+        let taken = tip(
+            HotkeyAction::TogglePanel,
+            ShortcutState::Taken(s("Ctrl+Alt+Space")),
+        );
+        assert!(
+            taken.contains("Ctrl+Alt+Space") && taken.contains("another app"),
+            "{taken}"
         );
         assert_eq!(
             said(ToastMessage::HotkeysFailed {
