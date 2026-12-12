@@ -313,6 +313,13 @@ Deleting an item, list or board moves it to the **Trash**. A message with an **U
 things are removed from the Trash after 30 days, and **Empty Trash** removes them at once. A board comes back
 like anything else.
 
+- **Restoring an item from a deleted board or list** brings that board or list back too, and the message names it.
+  **Undo** puts everything back into the Trash.
+- **Delete for good on a board or list** removes it with every list and item inside it, and the confirmation says how
+  many. It cannot be undone.
+- **A trigger code** an item had when it was deleted can be given to another item meanwhile. Undoing the delete then
+  brings the item back without that code.
+
 ## Commands and shortcuts
 
 - **Commands.** Press `Ctrl+K` (or `Ctrl+Shift+P`) in the Main window or the Panel, or choose **Commands…** in
