@@ -1170,9 +1170,7 @@ fn new_board_and_manage_boards_open_their_windows_and_delete_is_in_the_manager()
 
         // Delete from the manager: no longer needs to be open; Undo brings it back.
         let id = r.ctl.borrow_mut().main_screen().board_rows.unwrap()[2].id;
-        r.ctl
-            .borrow_mut()
-            .main_delete_board(id);
+        r.ctl.borrow_mut().main_delete_board(id);
         assert_eq!(r.ctl.borrow().store().boards().unwrap().len(), 2);
         r.ui.invoke_toast_undo();
         assert_eq!(r.ctl.borrow().store().boards().unwrap().len(), 3);

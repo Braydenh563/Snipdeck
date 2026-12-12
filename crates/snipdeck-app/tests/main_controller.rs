@@ -1495,7 +1495,11 @@ fn the_home_board_and_the_last_board_cannot_be_deleted() {
     let mut ctl = seeded();
     let work = board_id(&ctl, "Work");
     ctl.main_delete_board(work);
-    assert_eq!(ctl.store().boards().unwrap().len(), 2, "Work is the home board");
+    assert_eq!(
+        ctl.store().boards().unwrap().len(),
+        2,
+        "Work is the home board"
+    );
     let personal = board_id(&ctl, "Personal");
     ctl.main_delete_board(personal);
     ctl.main_delete_board(work);

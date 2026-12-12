@@ -276,9 +276,6 @@ msgstr "已保存在 {} 中"
 msgid "Also delete its items"
 msgstr "同时删除其片段"
 
-msgid "Also delete its lists and items"
-msgstr "同时删除其列表和片段"
-
 msgid "Also forget the encryption key"
 msgstr "同时忘记加密密钥"
 
@@ -462,6 +459,9 @@ msgstr "看板名称"
 
 msgid "Board saved"
 msgstr "看板已保存"
+
+msgid "Board. Restoring it brings back its lists and items."
+msgstr "看板。还原后，其列表和片段也会回来。"
 
 msgid "Board: {}"
 msgstr "看板：{}"
@@ -1942,12 +1942,6 @@ msgstr "其片段将移到下方的列表。可以撤销。"
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "其片段将移到此看板上的{}。可以撤销。"
 
-msgid "Its lists and items move to the board below. You can undo it."
-msgstr "其列表和片段将移到下方的看板。可以撤销。"
-
-msgid "Its lists and their items go to the Trash with it. You can undo it."
-msgstr "其列表及片段将随看板一起移入回收站。可以撤销。"
-
 msgid "JSON string"
 msgstr "JSON 字符串"
 
@@ -2128,6 +2122,9 @@ msgstr "列表名称"
 
 msgid "List saved"
 msgstr "列表已保存"
+
+msgid "List. Restoring it brings back its items."
+msgstr "列表。还原后，其片段也会回来。"
 
 msgid "Lists"
 msgstr "列表"
@@ -2353,9 +2350,6 @@ msgstr "将分组移到列表…"
 
 msgid "Move its items to"
 msgstr "将其片段移到"
-
-msgid "Move its lists to"
-msgstr "将其列表移到"
 
 msgid "Move list to board…"
 msgstr "将列表移动到看板…"
@@ -4354,6 +4348,9 @@ msgstr "无法读取备份：{}"
 msgid "The board has no items"
 msgstr "该看板没有片段"
 
+msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
+msgstr "看板及其列表和片段将一起移入回收站。从回收站还原看板或撤销，即可全部找回。"
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "最近一次复制之前的剪贴板内容（2 到 25）"
 
@@ -4408,6 +4405,9 @@ msgstr "构成 Snipdeck 的库的许可证。表情符号图片：Microsoft Flue
 
 msgid "The list holds at most {} programs."
 msgstr "列表最多可包含 {} 个程序。"
+
+msgid "The main board can’t be deleted"
+msgstr "主看板无法删除"
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新备份是 {} 的，{} 天前（保留 {} 份）。"
@@ -4517,6 +4517,9 @@ msgstr "此文件夹由 {} 同步。每次备份都会上传，服务可能会�
 
 msgid "This has a blank to fill in."
 msgstr "这里有一处需要填写的空白。"
+
+msgid "This is your main board, so it can’t be deleted. Make other boards to group things."
+msgstr "这是你的主看板，无法删除。可以创建其他看板来整理内容。"
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "这是你唯一的看板。请先添加另一个再删除它。"

@@ -123,7 +123,11 @@ fn a_deleted_board_takes_its_lists_with_it_and_restores_whole() {
     let (work, personal) = (r[0].id, r[1].id);
     let (work_lists, personal_lists) = (r[0].lists, r[1].lists);
     ctl.main_delete_board(personal);
-    assert_eq!(ctl.store().lists(work).unwrap().len(), work_lists, "no lists moved");
+    assert_eq!(
+        ctl.store().lists(work).unwrap().len(),
+        work_lists,
+        "no lists moved"
+    );
     assert_eq!(total_items(&ctl), before - r[1].items);
     ctl.main_open(Section::Trash);
     let screen = ctl.main_screen();
@@ -133,7 +137,10 @@ fn a_deleted_board_takes_its_lists_with_it_and_restores_whole() {
         .position(|row| row.title == "Personal")
         .expect("the board's row");
     assert!(
-        matches!(screen.rows[at].key, snipdeck_app::main_window::Key::Board(_)),
+        matches!(
+            screen.rows[at].key,
+            snipdeck_app::main_window::Key::Board(_)
+        ),
         "a board row, not an item"
     );
     ctl.main_action(snipdeck_app::controller::MainAction::Restore, at);

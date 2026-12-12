@@ -278,9 +278,6 @@ msgstr "Déjà enregistré dans {}"
 msgid "Also delete its items"
 msgstr "Supprimer aussi ses extraits"
 
-msgid "Also delete its lists and items"
-msgstr "Supprimer aussi ses listes et extraits"
-
 msgid "Also forget the encryption key"
 msgstr "Oublier aussi la clé de chiffrement"
 
@@ -465,6 +462,9 @@ msgstr "Nom du tableau"
 
 msgid "Board saved"
 msgstr "Tableau enregistré"
+
+msgid "Board. Restoring it brings back its lists and items."
+msgstr "Tableau. Le restaurer ramène ses listes et ses extraits."
 
 msgid "Board: {}"
 msgstr "Tableau : {}"
@@ -1951,12 +1951,6 @@ msgstr "Ses extraits passent dans la liste ci-dessous. Vous pouvez l'annuler."
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "Ses extraits passent dans {} sur ce tableau. Vous pouvez l'annuler."
 
-msgid "Its lists and items move to the board below. You can undo it."
-msgstr "Ses listes et extraits passent dans le tableau choisi ci-dessous. Vous pouvez l'annuler."
-
-msgid "Its lists and their items go to the Trash with it. You can undo it."
-msgstr "Ses listes et leurs extraits vont à la corbeille avec lui. Vous pouvez l'annuler."
-
 msgid "JSON string"
 msgstr "Chaîne JSON"
 
@@ -2141,6 +2135,9 @@ msgstr "Nom de la liste"
 
 msgid "List saved"
 msgstr "Liste enregistrée"
+
+msgid "List. Restoring it brings back its items."
+msgstr "Liste. La restaurer ramène ses extraits."
 
 msgid "Lists"
 msgstr "Listes"
@@ -2366,9 +2363,6 @@ msgstr "Déplacer le groupe vers la liste…"
 
 msgid "Move its items to"
 msgstr "Déplacer ses extraits vers"
-
-msgid "Move its lists to"
-msgstr "Déplacer ses listes vers"
 
 msgid "Move list to board…"
 msgstr "Déplacer la liste vers un tableau…"
@@ -4381,6 +4375,9 @@ msgstr "Les sauvegardes ne peuvent pas être lues : {}"
 msgid "The board has no items"
 msgstr "Le tableau ne contient aucun extrait"
 
+msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
+msgstr "Le tableau, ses listes et leurs extraits vont ensemble à la corbeille. Restaurez le tableau depuis la corbeille, ou annulez, pour tout récupérer."
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "Le presse-papiers avant la dernière copie (2 à 25)"
 
@@ -4436,6 +4433,9 @@ msgstr "Les licences des bibliothèques avec lesquelles Snipdeck est construit. 
 
 msgid "The list holds at most {} programs."
 msgstr "La liste contient au maximum {} programmes."
+
+msgid "The main board can’t be deleted"
+msgstr "Le tableau principal ne peut pas être supprimé"
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La dernière sauvegarde date du {}, il y a {} jours ({} conservées)."
@@ -4549,6 +4549,9 @@ msgstr "Ce dossier est synchronisé par {}. Chaque sauvegarde est envoyée, et l
 
 msgid "This has a blank to fill in."
 msgstr "Il y a un blanc à remplir."
+
+msgid "This is your main board, so it can’t be deleted. Make other boards to group things."
+msgstr "C'est votre tableau principal : il ne peut pas être supprimé. Créez d'autres tableaux pour regrouper vos éléments."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "C’est votre seul tableau. Ajoutez-en un autre avant de le supprimer."

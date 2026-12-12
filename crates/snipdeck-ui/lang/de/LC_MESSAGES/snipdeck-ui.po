@@ -278,9 +278,6 @@ msgstr "Bereits in {} gespeichert"
 msgid "Also delete its items"
 msgstr "Auch die Textbausteine löschen"
 
-msgid "Also delete its lists and items"
-msgstr "Auch die Listen und Textbausteine löschen"
-
 msgid "Also forget the encryption key"
 msgstr "Auch den Verschlüsselungsschlüssel vergessen"
 
@@ -465,6 +462,9 @@ msgstr "Name des Boards"
 
 msgid "Board saved"
 msgstr "Board gespeichert"
+
+msgid "Board. Restoring it brings back its lists and items."
+msgstr "Board. Beim Wiederherstellen kommen seine Listen und Textbausteine zurück."
 
 msgid "Board: {}"
 msgstr "Board: {}"
@@ -1951,12 +1951,6 @@ msgstr "Ihre Textbausteine wandern in die Liste darunter. Du kannst es rückgän
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "Ihre Textbausteine wandern nach {} in diesem Board. Du kannst es rückgängig machen."
 
-msgid "Its lists and items move to the board below. You can undo it."
-msgstr "Seine Listen und Textbausteine wandern in das unten gewählte Board. Du kannst es rückgängig machen."
-
-msgid "Its lists and their items go to the Trash with it. You can undo it."
-msgstr "Seine Listen und deren Textbausteine wandern mit ihm in den Papierkorb. Du kannst es rückgängig machen."
-
 msgid "JSON string"
 msgstr "JSON-Zeichenfolge"
 
@@ -2141,6 +2135,9 @@ msgstr "Listenname"
 
 msgid "List saved"
 msgstr "Liste gespeichert"
+
+msgid "List. Restoring it brings back its items."
+msgstr "Liste. Beim Wiederherstellen kommen ihre Textbausteine zurück."
 
 msgid "Lists"
 msgstr "Listen"
@@ -2366,9 +2363,6 @@ msgstr "Gruppe in Liste verschieben…"
 
 msgid "Move its items to"
 msgstr "Textbausteine verschieben nach"
-
-msgid "Move its lists to"
-msgstr "Listen verschieben nach"
 
 msgid "Move list to board…"
 msgstr "Liste in ein Board verschieben…"
@@ -4381,6 +4375,9 @@ msgstr "Die Sicherungen können nicht gelesen werden: {}"
 msgid "The board has no items"
 msgstr "Das Board enthält keine Textbausteine"
 
+msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
+msgstr "Das Board, seine Listen und deren Textbausteine wandern zusammen in den Papierkorb. Stelle das Board aus dem Papierkorb wieder her oder mache es rückgängig, um alles zurückzubekommen."
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "Die Zwischenablage vor dem letzten Kopieren (2 bis 25)"
 
@@ -4436,6 +4433,9 @@ msgstr "Die Lizenzen der Bibliotheken, aus denen Snipdeck besteht. Emoji-Grafike
 
 msgid "The list holds at most {} programs."
 msgstr "Die Liste enthält höchstens {} Programme."
+
+msgid "The main board can’t be deleted"
+msgstr "Das Hauptboard kann nicht gelöscht werden"
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "Die neueste Sicherung stammt vom {}, vor {} Tagen ({} aufbewahrt)."
@@ -4549,6 +4549,9 @@ msgstr "Dieser Ordner wird von {} synchronisiert. Jede Sicherung wird hochgelade
 
 msgid "This has a blank to fill in."
 msgstr "Hier ist eine Lücke zum Ausfüllen."
+
+msgid "This is your main board, so it can’t be deleted. Make other boards to group things."
+msgstr "Das ist dein Hauptboard, es kann nicht gelöscht werden. Lege weitere Boards an, um Dinge zu gruppieren."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Dies ist dein einziges Board. Füge ein weiteres hinzu, bevor du es löschst."

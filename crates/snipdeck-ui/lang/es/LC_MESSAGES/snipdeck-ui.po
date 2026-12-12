@@ -278,9 +278,6 @@ msgstr "Ya guardado en {}"
 msgid "Also delete its items"
 msgstr "También eliminar sus fragmentos"
 
-msgid "Also delete its lists and items"
-msgstr "También eliminar sus listas y fragmentos"
-
 msgid "Also forget the encryption key"
 msgstr "Olvidar también la clave de cifrado"
 
@@ -465,6 +462,9 @@ msgstr "Nombre del tablero"
 
 msgid "Board saved"
 msgstr "Tablero guardado"
+
+msgid "Board. Restoring it brings back its lists and items."
+msgstr "Tablero. Al restaurarlo vuelven sus listas y sus fragmentos."
 
 msgid "Board: {}"
 msgstr "Tablero: {}"
@@ -1951,12 +1951,6 @@ msgstr "Sus fragmentos pasan a la lista de abajo. Puedes deshacerlo."
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "Sus fragmentos pasan a {} en este tablero. Puedes deshacerlo."
 
-msgid "Its lists and items move to the board below. You can undo it."
-msgstr "Sus listas y fragmentos pasan al tablero indicado. Puedes deshacerlo."
-
-msgid "Its lists and their items go to the Trash with it. You can undo it."
-msgstr "Sus listas y sus fragmentos van a la Papelera con él. Puedes deshacerlo."
-
 msgid "JSON string"
 msgstr "Cadena JSON"
 
@@ -2141,6 +2135,9 @@ msgstr "Nombre de la lista"
 
 msgid "List saved"
 msgstr "Lista guardada"
+
+msgid "List. Restoring it brings back its items."
+msgstr "Lista. Al restaurarla vuelven sus fragmentos."
 
 msgid "Lists"
 msgstr "Listas"
@@ -2366,9 +2363,6 @@ msgstr "Mover el grupo a otra lista…"
 
 msgid "Move its items to"
 msgstr "Mover sus fragmentos a"
-
-msgid "Move its lists to"
-msgstr "Mover sus listas a"
 
 msgid "Move list to board…"
 msgstr "Mover la lista a un tablero…"
@@ -4381,6 +4375,9 @@ msgstr "No se pueden leer las copias de seguridad: {}"
 msgid "The board has no items"
 msgstr "El tablero no tiene fragmentos"
 
+msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
+msgstr "El tablero, sus listas y sus fragmentos van juntos a la Papelera. Restaura el tablero desde la Papelera, o deshaz la acción, para recuperarlo todo."
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "El portapapeles antes de la última copia (2 a 25)"
 
@@ -4436,6 +4433,9 @@ msgstr "Las licencias de las bibliotecas con las que se crea Snipdeck. Imágenes
 
 msgid "The list holds at most {} programs."
 msgstr "La lista admite como máximo {} programas."
+
+msgid "The main board can’t be deleted"
+msgstr "No se puede eliminar el tablero principal"
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La última copia de seguridad es del {}, hace {} días ({} guardadas)."
@@ -4549,6 +4549,9 @@ msgstr "Esta carpeta está sincronizada por {}. Cada copia se sube, y el servici
 
 msgid "This has a blank to fill in."
 msgstr "Esto tiene un hueco que rellenar."
+
+msgid "This is your main board, so it can’t be deleted. Make other boards to group things."
+msgstr "Este es tu tablero principal, por lo que no se puede eliminar. Crea otros tableros para agrupar cosas."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este es tu único tablero. Añade otro antes de eliminarlo."

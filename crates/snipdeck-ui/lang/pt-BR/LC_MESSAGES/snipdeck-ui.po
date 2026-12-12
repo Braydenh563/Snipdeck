@@ -278,9 +278,6 @@ msgstr "Já salvo em {}"
 msgid "Also delete its items"
 msgstr "Excluir também os trechos"
 
-msgid "Also delete its lists and items"
-msgstr "Excluir também as listas e os trechos"
-
 msgid "Also forget the encryption key"
 msgstr "Esquecer também a chave de criptografia"
 
@@ -465,6 +462,9 @@ msgstr "Nome do quadro"
 
 msgid "Board saved"
 msgstr "Quadro salvo"
+
+msgid "Board. Restoring it brings back its lists and items."
+msgstr "Quadro. Restaurá-lo traz de volta suas listas e trechos."
 
 msgid "Board: {}"
 msgstr "Quadro: {}"
@@ -1951,12 +1951,6 @@ msgstr "Os trechos passam para a lista abaixo. Você pode desfazer."
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "Os trechos passam para {} neste quadro. Você pode desfazer."
 
-msgid "Its lists and items move to the board below. You can undo it."
-msgstr "Suas listas e trechos passam para o quadro abaixo. Você pode desfazer."
-
-msgid "Its lists and their items go to the Trash with it. You can undo it."
-msgstr "Suas listas e trechos vão para a Lixeira com ele. Você pode desfazer."
-
 msgid "JSON string"
 msgstr "String JSON"
 
@@ -2141,6 +2135,9 @@ msgstr "Nome da lista"
 
 msgid "List saved"
 msgstr "Lista salva"
+
+msgid "List. Restoring it brings back its items."
+msgstr "Lista. Restaurá-la traz de volta seus trechos."
 
 msgid "Lists"
 msgstr "Listas"
@@ -2366,9 +2363,6 @@ msgstr "Mover o grupo para a lista…"
 
 msgid "Move its items to"
 msgstr "Mover seus trechos para"
-
-msgid "Move its lists to"
-msgstr "Mover suas listas para"
 
 msgid "Move list to board…"
 msgstr "Mover lista para um quadro…"
@@ -4381,6 +4375,9 @@ msgstr "Não foi possível ler os backups: {}"
 msgid "The board has no items"
 msgstr "O quadro não tem trechos"
 
+msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
+msgstr "O quadro, suas listas e seus trechos vão juntos para a Lixeira. Restaure o quadro pela Lixeira, ou desfaça, para recuperar tudo."
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "A área de transferência antes da última cópia (2 a 25)"
 
@@ -4436,6 +4433,9 @@ msgstr "As licenças das bibliotecas com as quais o Snipdeck é feito. Arte dos 
 
 msgid "The list holds at most {} programs."
 msgstr "A lista comporta no máximo {} programas."
+
+msgid "The main board can’t be deleted"
+msgstr "O quadro principal não pode ser excluído"
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "O backup mais recente é de {}, há {} dias ({} guardados)."
@@ -4549,6 +4549,9 @@ msgstr "Esta pasta é sincronizada por {}. Cada backup é enviado, e o serviço 
 
 msgid "This has a blank to fill in."
 msgstr "Há uma lacuna para preencher."
+
+msgid "This is your main board, so it can’t be deleted. Make other boards to group things."
+msgstr "Este é seu quadro principal e não pode ser excluído. Crie outros quadros para agrupar as coisas."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este é o seu único quadro. Adicione outro antes de excluí-lo."
