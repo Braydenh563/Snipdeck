@@ -11,7 +11,7 @@ mod common;
 use std::io::Cursor;
 
 use common::*;
-use snipdeck_core::{Item, Trigger};
+use snipdeck_core::{Board, Item, Placement, Trigger};
 use snipdeck_portable::{
     BoardLayout, ExportOptions, ImportOptions, MergeStrategy, decode_archive, export_to_writer,
     import_archive,
@@ -338,4 +338,62 @@ fn an_item_whose_text_changed_since_the_backup_comes_back_as_a_copy() {
     let report = restore(&mut s, &bytes);
     assert_eq!(report.items_added, 1, "the old text is added back");
     assert_eq!(live_items(&s), 2);
+}
+
+/// The oldest live board: the home board, the one the store refuses to trash (M4).
+fn home_of(s: &Store) -> snipdeck_core::Board {
+    s.boards()
+        .unwrap()
+        .into_iter()
+        .min_by_key(|b| (b.created_at, b.id))
+        .unwrap()
+}
+
+#[test]
+fn a_restored_older_board_does_not_become_the_home_board() {
+    // The backup comes from a library whose "Work" board is older than the new install's home.
+    let mut old = sample_store();
+    let work = old
+        .boards()
+        .unwrap()
+        .into_iter()
+        .find(|b| b.name.as_str() == "Work")
+        .unwrap();
+    let bytes = backup_of(&old);
+
+    let mut fresh = store();
+    let home = Board::new(name("Home"), at(10_000));
+    fresh.insert_board(&home, Placement::Last).unwrap();
+    assert!(work.created_at < home.created_at);
+
+    let report = restore(&mut fresh, &bytes);
+    assert_eq!(report.boards_added, 1, "{report:?}");
+    assert_eq!(home_of(&fresh).id, home.id, "the home board stays put");
+    // The store agrees: the restored board can be trashed (it is not home), the home one not.
+    let restored = fresh
+        .boards()
+        .unwrap()
+        .into_iter()
+        .find(|b| b.name.as_str() == "Work")
+        .unwrap();
+    assert!(restored.created_at > home.created_at);
+    assert!(restored.updated_at >= restored.created_at);
+    fresh.trash(Trashable::Board(restored.id), at(10_100)).unwrap();
+}
+
+#[test]
+fn a_restore_into_an_empty_library_keeps_the_archive_dates() {
+    let mut old = sample_store();
+    let bytes = backup_of(&old);
+    let work = old
+        .boards()
+        .unwrap()
+        .into_iter()
+        .find(|b| b.name.as_str() == "Work")
+        .unwrap();
+    let mut fresh = store();
+    restore(&mut fresh, &bytes);
+    let restored = fresh.boards().unwrap().into_iter().next().unwrap();
+    assert_eq!(restored.created_at, work.created_at);
+    let _ = &mut old;
 }

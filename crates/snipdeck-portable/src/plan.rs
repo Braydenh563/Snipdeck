@@ -439,6 +439,16 @@ fn write_tags(
     Ok(tag_ids)
 }
 
+/// `created`, or one nanosecond after `home` when it is not later than the oldest live board.
+fn after_home(created: Timestamp, home: Option<Timestamp>) -> Timestamp {
+    match home {
+        Some(home) if created <= home => home
+            .checked_add(jiff::SignedDuration::from_nanos(1))
+            .unwrap_or(created),
+        _ => created,
+    }
+}
+
 fn write(
     lib: &mut Batch<'_>,
     plan: &mut Plan,
@@ -446,6 +456,10 @@ fn write(
     report: &mut ImportReport,
 ) -> Result<()> {
     let tag_ids = write_tags(lib, plan, report)?;
+    // The home board is the oldest live one, so a board made here is never older than it: the
+    // restore of a backup into a younger library must not move "home" to a restored board (M4).
+    // An empty library keeps the archive's dates: its oldest board becomes home.
+    let home_created = lib.boards()?.iter().map(|b| b.created_at).min();
 
     for plan_board in &mut plan.boards {
         let existing_board = if plan.reuse_existing {
@@ -462,8 +476,9 @@ fn write(
         let board = if let Some(board) = existing_board {
             board
         } else {
-            let mut board = Board::new(plan_board.name.clone(), plan_board.created_at);
-            board.updated_at = plan_board.updated_at;
+            let created = after_home(plan_board.created_at, home_created);
+            let mut board = Board::new(plan_board.name.clone(), created);
+            board.updated_at = plan_board.updated_at.max(created);
             board.accent = plan_board.accent;
             board.icon = plan_board.icon;
             lib.insert_board(&board, Placement::Last)?;
