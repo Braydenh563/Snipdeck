@@ -737,6 +737,8 @@ where
             next_title,
             items: self.stack.clone(),
             chord: self.settings.hotkeys.paste_next.trim().to_owned(),
+            back_chord: self.settings.hotkeys.paste_back.trim().to_owned(),
+            restart_chord: self.settings.hotkeys.paste_restart.trim().to_owned(),
             chord_failed: matches!(
                 self.hotkey_health(HotkeyAction::PasteNext),
                 HotkeyHealth::Failed(_)
@@ -770,6 +772,42 @@ where
     pub fn end_stack(&mut self) {
         self.stack.clear();
         self.queue.reset();
+    }
+
+    /// Paste previous (the stack bar's Back, or its shortcut): the next Paste next pastes again
+    /// the item pasted last. At the first item it says so.
+    pub fn paste_back(&mut self) {
+        let went = self.queue.back();
+        crate::trace!(
+            "paste back: {}",
+            if went {
+                "stepped back"
+            } else {
+                "at the first item"
+            }
+        );
+        if !went {
+            self.show_toast(neutral(ToastMessage::PasteNextAtStart));
+        }
+    }
+
+    /// Paste from the first (the stack bar's Restart, or its shortcut): the run starts over, and
+    /// a stack that was running can be marked again. At the first item it says so.
+    pub fn paste_restart(&mut self) {
+        let at_start = self.queue.position() == 0;
+        crate::trace!(
+            "paste restart: {}",
+            if at_start {
+                "at the first item"
+            } else {
+                "restarted"
+            }
+        );
+        if at_start {
+            self.show_toast(neutral(ToastMessage::PasteNextAtStart));
+        } else {
+            self.queue.reset();
+        }
     }
 
     /// The paste-next hotkey: pastes the next item of the pinned strip (when the board has

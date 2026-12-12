@@ -178,10 +178,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::DataFolderAtRisk { .. } => 147,
         ToastMessage::SettingsReset => 148,
         ToastMessage::StackMarked { .. } => 149,
+        ToastMessage::PasteNextAtStart => 150,
     }
 }
 
-const VARIANTS: usize = 150;
+const VARIANTS: usize = 151;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -228,6 +229,7 @@ fn samples() -> Vec<ToastMessage> {
         M::SavedFromClipboard { list: s("Notes") },
         M::NothingToPasteNext,
         M::StackRunning,
+        M::PasteNextAtStart,
         M::StackMarked {
             chord: Some(s("Ctrl+Shift+U")),
         },
