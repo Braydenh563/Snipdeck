@@ -2,6 +2,7 @@
 
 use snipdeck_platform::handover::{SaveBatch, SaveMode};
 
+use super::panel_select::{files_in, tiny_png};
 use super::*;
 
 fn batch(mode: SaveMode, paths: &[String], left_out: usize) -> SaveBatch {
@@ -93,7 +94,11 @@ fn several_files_make_one_item_each_in_one_step_in_selection_order() {
     let dir = tempfile::tempdir().expect("dir");
     let paths = files_in(
         &dir,
-        &[("a.txt", b"one"), ("b.txt", b"two"), ("c.txt", b"three")],
+        &[
+            ("a.txt", &b"one"[..]),
+            ("b.txt", &b"two"[..]),
+            ("c.txt", &b"three"[..]),
+        ],
     );
     let mut w = world();
     w.ctl.explorer_save(&batch(SaveMode::Files, &paths, 0));
@@ -113,7 +118,10 @@ fn several_files_make_one_item_each_in_one_step_in_selection_order() {
 #[test]
 fn a_selection_with_unusable_files_or_files_left_out_says_some_were_skipped() {
     let dir = tempfile::tempdir().expect("dir");
-    let paths = files_in(&dir, &[("ok.txt", b"fine"), ("tool.exe", b"MZ\x00")]);
+    let paths = files_in(
+        &dir,
+        &[("ok.txt", &b"fine"[..]), ("tool.exe", &b"MZ\x00"[..])],
+    );
     let mut w = world();
     w.ctl.explorer_save(&batch(SaveMode::Files, &paths, 0));
     assert_eq!(w.ctl.view().rows.len(), 5);

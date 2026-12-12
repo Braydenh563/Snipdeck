@@ -91,9 +91,21 @@ pub struct State {
 ///
 /// The registry's OS error.
 pub fn set_state(on: bool, labels: &Labels) -> io::Result<()> {
-    write(explorer_menu::STATE_KEY, Some(explorer_menu::STATE_ENABLED), if on { "1" } else { "0" })?;
-    write(explorer_menu::STATE_KEY, Some(explorer_menu::STATE_SAVE_FILES), &labels.save_files)?;
-    write(explorer_menu::STATE_KEY, Some(explorer_menu::STATE_SAVE_PATH), &labels.save_path)
+    write(
+        explorer_menu::STATE_KEY,
+        Some(explorer_menu::STATE_ENABLED),
+        if on { "1" } else { "0" },
+    )?;
+    write(
+        explorer_menu::STATE_KEY,
+        Some(explorer_menu::STATE_SAVE_FILES),
+        &labels.save_files,
+    )?;
+    write(
+        explorer_menu::STATE_KEY,
+        Some(explorer_menu::STATE_SAVE_PATH),
+        &labels.save_path,
+    )
 }
 
 /// What [`set_state`] stored. Never fails: nothing stored reads as shown, with no words.

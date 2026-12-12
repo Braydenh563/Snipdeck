@@ -294,7 +294,10 @@ mod tests {
                 r"C:\a\two.txt".to_owned()
             ])
         );
-        assert_eq!(invocation(SaveMode::Paths, &paths).expect("some")[0], "--save-paths");
+        assert_eq!(
+            invocation(SaveMode::Paths, &paths).expect("some")[0],
+            "--save-paths"
+        );
         assert_eq!(invocation(SaveMode::Files, &paths[1..3]), None);
         assert_eq!(invocation(SaveMode::Files, &[]), None);
     }

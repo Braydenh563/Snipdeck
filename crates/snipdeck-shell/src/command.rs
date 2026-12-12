@@ -43,7 +43,9 @@ fn app_exe() -> Option<PathBuf> {
     let mut buffer = vec![0_u16; 32_768];
     // SAFETY: `module` is this DLL; the buffer is writable for its length.
     let len = unsafe { GetModuleFileNameW(Some(module), &mut buffer) };
-    let len = usize::try_from(len).ok().filter(|&n| n > 0 && n < buffer.len())?;
+    let len = usize::try_from(len)
+        .ok()
+        .filter(|&n| n > 0 && n < buffer.len())?;
     let dll = PathBuf::from(OsString::from_wide(&buffer[..len]));
     let exe = dll.parent()?.join("snipdeck.exe");
     exe.is_file().then_some(exe)
@@ -56,7 +58,11 @@ fn paths_of(items: &IShellItemArray) -> Vec<String> {
         let count = items.GetCount().unwrap_or(0);
         (0..count)
             .filter_map(|at| {
-                let name = items.GetItemAt(at).ok()?.GetDisplayName(SIGDN_FILESYSPATH).ok()?;
+                let name = items
+                    .GetItemAt(at)
+                    .ok()?
+                    .GetDisplayName(SIGDN_FILESYSPATH)
+                    .ok()?;
                 let text = name.to_string().ok();
                 CoTaskMemFree(Some(name.0.cast()));
                 text
@@ -111,7 +117,9 @@ impl IExplorerCommand_Impl for Command_Impl {
     }
 
     fn Invoke(&self, items: Ref<IShellItemArray>, _context: Ref<IBindCtx>) -> Result<()> {
-        let items = items.ok().map_err(|_| windows::core::Error::from(E_POINTER))?;
+        let items = items
+            .ok()
+            .map_err(|_| windows::core::Error::from(E_POINTER))?;
         let paths = paths_of(items);
         let args = explorer_menu::invocation(self.mode, &paths)
             .ok_or_else(|| windows::core::Error::from(E_NOTIMPL))?;
@@ -121,9 +129,13 @@ impl IExplorerCommand_Impl for Command_Impl {
             .args(args)
             .spawn()
             .map(drop)
-            .map_err(|e| windows::core::Error::from_hresult(windows::core::HRESULT::from_win32(
-                e.raw_os_error().and_then(|c| u32::try_from(c).ok()).unwrap_or(0),
-            )))
+            .map_err(|e| {
+                windows::core::Error::from_hresult(windows::core::HRESULT::from_win32(
+                    e.raw_os_error()
+                        .and_then(|c| u32::try_from(c).ok())
+                        .unwrap_or(0),
+                ))
+            })
     }
 
     fn GetFlags(&self) -> Result<u32> {
