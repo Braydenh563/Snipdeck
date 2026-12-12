@@ -1,5 +1,5 @@
 //! Real formatting for the Styles tab's Formatted rows: bold, italic, underline and strikethrough written as an
-//! HTML fragment and an RTF document that name the format and no font, so Word, OneNote and Outlook apply it
+//! HTML fragment and an RTF document that name the format and no font, so Word, `OneNote` and Outlook apply it
 //! to whatever font the text lands in. The Unicode styles of [`crate::fancy`] are other letters; these are the
 //! same letters, formatted.
 
