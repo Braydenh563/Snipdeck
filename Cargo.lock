@@ -4607,6 +4607,7 @@ version = "1.0.0"
 dependencies = [
  "snipdeck-platform",
  "windows",
+ "windows-core",
 ]
 
 [[package]]

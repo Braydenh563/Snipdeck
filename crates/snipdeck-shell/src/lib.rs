@@ -18,8 +18,5 @@
 // COM exports and vtable callbacks are unsafe by nature; this crate has no other `unsafe`.
 #![allow(unsafe_code)]
 
-// `#[implement]` names `windows_core` at the crate root; the `windows` crate re-exports it.
-use windows::core as windows_core;
-
 mod command;
 mod server;

@@ -16,6 +16,8 @@ crate-type = ["cdylib", "rlib"]
 [target.'cfg(windows)'.dependencies]
 snipdeck-platform.workspace = true
 windows = { workspace = true }
+# `#[implement]` expands to paths in `windows_core`, which must be a direct dependency.
+windows-core = "0.62.2"
 
 [lints]
 workspace = true
