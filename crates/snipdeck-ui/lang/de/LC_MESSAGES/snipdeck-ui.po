@@ -88,6 +88,9 @@ msgstr "Jedes Mal eine neue zufällige ID"
 msgid "A one-character trigger fires every time you type it, even inside words. Two or more characters are safer."
 msgstr "Ein Kürzel aus einem Zeichen löst jedes Mal aus, wenn du es tippst, auch mitten in Wörtern. Zwei oder mehr Zeichen sind sicherer."
 
+msgid "A palette is a list of colours: its row shows a strip of swatches instead of a plain list icon."
+msgstr "Eine Palette ist eine Liste von Farben: Ihre Zeile zeigt einen Streifen aus Farbfeldern statt eines gewöhnlichen Listensymbols."
+
 msgid "A palette tab with a colour picker, every colour format, contrast checks and saved colours. Turn it off to hide the tab and its Ctrl+K commands."
 msgstr "Ein Paletten-Tab mit Farbauswahl, allen Farbformaten, Kontrastprüfungen und gespeicherten Farben. Ausschalten blendet den Tab und seine Ctrl+K-Befehle aus."
 
@@ -251,6 +254,9 @@ msgstr "Alle Textbausteine"
 
 msgid "All lists"
 msgstr "Alle Listen"
+
+msgid "All {} pasted"
+msgstr "Alle {} eingefügt"
 
 msgid "Alpha"
 msgstr "Alpha"
@@ -667,6 +673,9 @@ msgstr[1] "{} Textbausteine aus „{}“ entfernt"
 msgid "Click"
 msgstr "Klick"
 
+msgid "Click a swatch to use it, Shift+click to copy it. The … button, or Palette actions in the list's menu, copies, exports, shades and checks contrast."
+msgstr "Klick auf ein Farbfeld verwendet es, Shift+Klick kopiert es. Die Schaltfläche … oder „Palettenaktionen“ im Menü der Liste kopiert, exportiert, erzeugt Abstufungen und prüft Kontraste."
+
 msgid "Click copies"
 msgstr "Klick kopiert"
 
@@ -687,6 +696,9 @@ msgstr "Klick oder Enter wählt aus · Esc bricht ab · Pfeiltasten bewegen"
 
 msgid "Click pastes into {} · Shift+click copies"
 msgstr "Klick fügt in {} ein · Shift+Klick kopiert"
+
+msgid "Click to use · Shift+click to copy · Right-click for more"
+msgstr "Klicken zum Verwenden · Shift+Klick zum Kopieren · Rechtsklick für mehr"
 
 msgid "Clicking an item"
 msgstr "Klick auf einen Textbaustein"
@@ -1383,6 +1395,9 @@ msgstr "Papierkorb leeren?"
 msgid "Encryption key"
 msgstr "Verschlüsselungsschlüssel"
 
+msgid "End paste stack"
+msgstr "Einfügestapel beenden"
+
 msgid "End stack"
 msgstr "Stapel beenden"
 
@@ -1418,6 +1433,9 @@ msgstr "Bibliothek löschen"
 
 msgid "Erase library…"
 msgstr "Bibliothek löschen…"
+
+msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
+msgstr "Esc im Panel oder Stapel beenden hält ihn an. Auch das Einfügen des letzten Textbausteins beendet ihn."
 
 msgid "Esc or Ctrl+W"
 msgstr "Esc oder Ctrl+W"
@@ -2203,11 +2221,23 @@ msgstr "Manuelle Sicherung vom {}, {}"
 msgid "Mark an item Sensitive: its text stays hidden until you press and hold on it."
 msgstr "Markiere einen Textbaustein als vertraulich: Sein Text bleibt verborgen, bis du die Maustaste darauf gedrückt hältst."
 
+msgid "Mark items (item menu › Add to paste stack), switch to your app, then press your Paste next shortcut once per item. Set one in Settings first."
+msgstr "Markiere Textbausteine (Menü des Textbausteins › Zum Einfügestapel hinzufügen), wechsle zu deiner App und drücke dein Tastenkürzel für Nächsten einfügen einmal pro Textbaustein. Lege es zuerst in den Einstellungen fest."
+
+msgid "Mark items (item menu › Add to paste stack), switch to your app, then press {} once per item."
+msgstr "Markiere Textbausteine (Menü des Textbausteins › Zum Einfügestapel hinzufügen), wechsle zu deiner App und drücke {} einmal pro Textbaustein."
+
 msgid "Markdown code block"
 msgstr "Markdown-Codeblock"
 
 msgid "Markdown quote"
 msgstr "Markdown-Zitat"
+
+msgid "Marked for the paste stack. Press {} in your app to paste the next item."
+msgstr "Für den Einfügestapel markiert. Drücke {} in deiner App, um den nächsten Textbaustein einzufügen."
+
+msgid "Marked for the paste stack. Set a Paste next shortcut in Settings to paste the next item."
+msgstr "Für den Einfügestapel markiert. Lege in den Einstellungen ein Tastenkürzel für Nächsten einfügen fest, um den nächsten Textbaustein einzufügen."
 
 msgid "Master password"
 msgstr "Hauptpasswort"
@@ -2905,6 +2935,15 @@ msgstr "Bild auf oder Bild ab"
 msgid "Palette"
 msgstr "Palette"
 
+msgid "Palette actions"
+msgstr "Palettenaktionen"
+
+msgid "Palette actions…"
+msgstr "Palettenaktionen…"
+
+msgid "Palettes keep your colours"
+msgstr "Paletten bewahren Ihre Farben"
+
 msgid "Panel"
 msgstr "Panel"
 
@@ -2941,6 +2980,9 @@ msgstr "Teil {} von {}"
 msgid "Paste"
 msgstr "Einfügen"
 
+msgid "Paste a stack in order"
+msgstr "Einen Stapel der Reihe nach einfügen"
+
 msgid "Paste all"
 msgstr "Alles einfügen"
 
@@ -2971,9 +3013,6 @@ msgstr "Ausgewählten Textbaustein als reinen Text einfügen"
 msgid "Paste several in order"
 msgstr "Mehrere der Reihe nach einfügen"
 
-msgid "Paste stack"
-msgstr "Einfügestapel"
-
 msgid "Paste stack (mark items)"
 msgstr "Stapel einfügen (Textbausteine markieren)"
 
@@ -2983,18 +3022,6 @@ msgstr "Einfügestapel, Textbaustein {} von {}, als Nächstes: {}"
 msgid "Paste stack, item {} of {}, next: {}, into {}"
 msgstr "Einfüge-Stapel, Textbaustein {} von {}, als Nächstes: {}, in {}"
 
-msgid "Paste stack, {} marked"
-msgstr "Einfügestapel, {} markiert"
-
-msgid "Paste stack, {} marked, into {}"
-msgstr "Einfüge-Stapel, {} markiert, in {}"
-
-msgid "Paste stack: {} marked"
-msgstr "Einfügestapel: {} markiert"
-
-msgid "Paste stack: {} marked · into {}"
-msgstr "Einfüge-Stapel: {} markiert · in {}"
-
 msgid "Paste the Nth result"
 msgstr "Das n-te Ergebnis einfügen"
 
@@ -3003,6 +3030,12 @@ msgstr "Zwischenablage als neuen Textbaustein einfügen"
 
 msgid "Paste the item as plain text"
 msgstr "Textbaustein als reinen Text einfügen"
+
+msgid "Paste the next item"
+msgstr "Nächsten Textbaustein einfügen"
+
+msgid "Paste the next item ({})"
+msgstr "Nächsten Textbaustein einfügen ({})"
 
 msgid "Paste the result"
 msgstr "Ergebnis einfügen"
@@ -3207,6 +3240,9 @@ msgstr "Drücke jetzt das Tastenkürzel"
 
 msgid "Press your Panel shortcut in any app to bring up your items."
 msgstr "Drücke dein Panel-Tastenkürzel in einer beliebigen App, um deine Textbausteine aufzurufen."
+
+msgid "Press {} in your app to paste the next item"
+msgstr "Drücke {} in deiner App, um den nächsten Textbaustein einzufügen"
 
 msgid "Presses Enter here"
 msgstr "Drückt hier Enter"
@@ -3770,6 +3806,12 @@ msgstr "Vertraulich: Der Text wird hier nicht angezeigt"
 msgid "Sentence case"
 msgstr "Satzanfang groß"
 
+msgid "Set a Paste next shortcut in Settings"
+msgstr "Lege in den Einstellungen ein Tastenkürzel für Nächsten einfügen fest"
+
+msgid "Set a Paste next shortcut…"
+msgstr "Tastenkürzel für Nächsten einfügen festlegen…"
+
 msgid "Set master password"
 msgstr "Hauptpasswort festlegen"
 
@@ -4052,9 +4094,6 @@ msgstr "Startboard"
 msgid "Start board: {}"
 msgstr "Startboard: {}"
 
-msgid "Start stack"
-msgstr "Stapel starten"
-
 msgid "Start typing in the Panel or the Main window to filter every list at once."
 msgstr "Tippe im Panel oder im Hauptfenster los, um alle Listen auf einmal zu filtern."
 
@@ -4105,6 +4144,9 @@ msgstr "Wechseln"
 
 msgid "Switch this list to Manual order?"
 msgstr "Diese Liste auf manuelle Reihenfolge umstellen?"
+
+msgid "Switch to the app you want to paste into first"
+msgstr "Wechsle zuerst zu der App, in die du einfügen willst"
 
 msgid "Symbols"
 msgstr "Symbole"
@@ -5673,6 +5715,12 @@ msgstr "{} wird für zwei verschiedene Abfragen verwendet; nutze jedes Mal diese
 msgid "{} is {}, over the 5 MB limit for text, and was skipped."
 msgstr "{} ist {} groß, über dem Limit von 5 MB für Text, und wurde übersprungen."
 
+msgid "{} isn't available. Pick another Paste next shortcut in Settings"
+msgstr "{} ist nicht verfügbar. Wähle in den Einstellungen ein anderes Tastenkürzel für Nächsten einfügen"
+
+msgid "{} isn't available…"
+msgstr "{} ist nicht verfügbar…"
+
 msgid "{} item"
 msgid_plural "{} items"
 msgstr[0] "{} Textbaustein"
@@ -5761,6 +5809,9 @@ msgstr "{} auf {}: {} zu 1, besteht nur für großen Text"
 
 msgid "{} opens menus and moves windows in other programs. Choose another."
 msgstr "{} öffnet in anderen Programmen Menüs und verschiebt Fenster. Wähle ein anderes."
+
+msgid "{} pastes next"
+msgstr "{} fügt den nächsten ein"
 
 msgid "{} percent"
 msgstr "{} Prozent"

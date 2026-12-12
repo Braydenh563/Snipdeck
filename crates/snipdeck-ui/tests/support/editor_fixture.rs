@@ -316,6 +316,8 @@ pub fn list_manager(ui: &ListManager) {
         can_down: can.1,
         run_start: run.0,
         run_end: run.1,
+        palette: false,
+        swatches: ModelRc::default(),
     };
     // Two lists of one board, then one of another.
     ui.set_lists(ModelRc::new(VecModel::from(vec![

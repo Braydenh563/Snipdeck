@@ -1190,7 +1190,10 @@ where
         }
         wire!(on_item_menu_dismissed, |ctl| ctl.close_item_menu());
         wire!(on_item_menu_back, |ctl| ctl.back_item_menu());
-        wire!(on_stack_started, |ctl| ctl.start_stack());
+        wire_effects!(on_stack_pasted_next, |ctl| {
+            let used = ctl.paste_next();
+            used.map_or_else(Vec::new, |used| ctl.after_use(&used))
+        });
         wire!(on_stack_ended, |ctl| ctl.end_stack());
         wire_effects!(on_frame_key, |ctl, dx, dy, coarse| ctl
             .frame_key(dx, dy, coarse));
@@ -2122,9 +2125,11 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
         window.set_stack_visible(view.stack.is_some());
         let stack = view.stack.clone().unwrap_or_default();
         window.set_stack_running(stack.running);
+        window.set_stack_chord_failed(stack.chord_failed);
         window.set_stack_count(to_i32(stack.count));
         window.set_stack_position(to_i32(stack.position));
         window.set_stack_next_title(stack.next_title.as_str().into());
+        window.set_stack_chord(stack.chord.as_str().into());
     }
     if differs(&|p| p.board_name == view.board_name) {
         window.set_board_name(view.board_name.as_str().into());
@@ -2141,8 +2146,11 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     }
     if differs(&|p| p.tabs == view.tabs && p.dark == view.dark) {
         let icons = ui::ListIcons::get(window).get_all();
+        let palette_glyph = ui::Icons::get(window).get_palette();
         window.set_tabs(model(
-            view.tabs.iter().map(|t| tab_item(t, view.dark, &icons)),
+            view.tabs
+                .iter()
+                .map(|t| tab_item(t, view.dark, &icons, &palette_glyph)),
         ));
         // The dock's handle wears the colour of the list on show.
         let accent = view.tabs.iter().find(|t| t.active).and_then(|t| t.accent);
@@ -2429,6 +2437,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     }
     window.set_list_menu_sort(crate::main_binding::sort_index(view.list_menu_sort));
     window.set_list_menu_css(view.list_menu_css);
+    window.set_list_menu_palette(view.list_menu_palette);
     if differs(&|p| p.toast == view.toast) {
         if let Some(toast) = &view.toast {
             {
@@ -2480,8 +2489,6 @@ fn render_app_menu(window: &ui::PanelWindow, view: &View) {
             || (matches!(entry, AppMenuEntry::MoveFrame | AppMenuEntry::SizeFrame)
                 && view.dock_edge.is_some()),
         checked: (entry == AppMenuEntry::PauseHotkeys && view.hotkeys_paused)
-            || (entry == AppMenuEntry::PasteStack
-                && view.stack.as_ref().is_some_and(|s| s.running))
             || (entry == AppMenuEntry::KeepOnTop && view.on_top),
         shortcut: wording::app_menu_shortcut(entry).into(),
         separator: entry == AppMenuEntry::Separator,
@@ -2572,11 +2579,30 @@ pub(crate) fn to_i32(n: usize) -> i32 {
     i32::try_from(n).unwrap_or(i32::MAX)
 }
 
-fn tab_item(tab: &Tab, dark: bool, icons: &ModelRc<slint::Image>) -> ui::TabItem {
+fn tab_item(
+    tab: &Tab,
+    dark: bool,
+    icons: &ModelRc<slint::Image>,
+    palette_glyph: &slint::Image,
+) -> ui::TabItem {
     ui::TabItem {
         text: tab.name.as_str().into(),
         accent: list_color(tab.accent, dark),
-        icon: list_icon_image(icons, tab.icon),
+        icon: list_glyph(icons, tab.icon, tab.palette, palette_glyph),
+    }
+}
+
+/// The glyph a list wears: its own icon, else the palette icon when it is a palette (so a palette
+/// never looks like a plain list), else none.
+pub(crate) fn list_glyph(
+    icons: &ModelRc<slint::Image>,
+    icon: Option<ListIcon>,
+    palette: bool,
+    palette_glyph: &slint::Image,
+) -> slint::Image {
+    match icon {
+        None if palette => palette_glyph.clone(),
+        icon => list_icon_image(icons, icon),
     }
 }
 

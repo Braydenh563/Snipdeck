@@ -1962,6 +1962,7 @@ fn set_colour_block(window: &ui::MainWindow, block: Option<&crate::controller::C
 /// colour would not read against the rows: the default icon colour then).
 fn set_side_lists(window: &ui::MainWindow, screen: &MainScreen) {
     let icons = ui::ListIcons::get(window).get_all();
+    let palette_glyph = ui::Icons::get(window).get_palette();
     window.set_list_kept_by(model(
         screen
             .lists
@@ -1973,7 +1974,7 @@ fn set_side_lists(window: &ui::MainWindow, screen: &MainScreen) {
         label: l.name.as_str().into(),
         count: to_i32(l.count),
         color: list_icon_tint(l.accent, screen.dark),
-        icon: crate::binding::list_icon_image(&icons, l.icon),
+        icon: crate::binding::list_glyph(&icons, l.icon, l.palette, &palette_glyph),
         checked: false,
     })));
 }

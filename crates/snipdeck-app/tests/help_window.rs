@@ -23,7 +23,7 @@ use snipdeck_app::{
     host::{FakeTargets, FixedClock},
     settings::{Hotkeys, Settings},
     shortcuts::CATALOGUE,
-    tips::TIPS,
+    tips::{self, TIPS},
 };
 use snipdeck_core::Timestamp;
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
@@ -329,11 +329,42 @@ fn tips_topic_opens_the_fourth_tab() {
         for card in &cards {
             assert!(!card.title.is_empty() && !card.first_line.is_empty());
             assert!(!card.second_line.is_empty());
-            assert!((0..11).contains(&card.art), "{}: no picture", card.title);
+            assert!((0..12).contains(&card.art), "{}: no picture", card.title);
         }
         assert_eq!(cards[0].title.as_str(), "Open the Panel from anywhere");
         // The template card shows the two placeholder examples, not their format holes.
         assert!(cards[4].second_line.contains("{field:Name}"));
+    });
+}
+
+#[test]
+fn the_paste_stack_card_names_the_users_paste_next_chord() {
+    on_ui_thread(|| {
+        let mut settings = Settings::new_install();
+        settings.hotkeys.paste_next = "Ctrl+Alt+J".into();
+        let r = rig(settings);
+        r.ui.set_tab(tab_of(HelpTopic::Tips));
+        r.binding.refresh();
+        let card = r.ui.get_tips().row_data(tips::PASTE_STACK).expect("card");
+        assert_eq!(card.title.as_str(), "Paste a stack in order");
+        assert_eq!(
+            card.first_line.as_str(),
+            "Mark items (item menu › Add to paste stack), switch to your app, \
+             then press Ctrl+Alt+J once per item."
+        );
+        assert!(card.second_line.contains("Esc") && card.second_line.contains("End stack"));
+        // Not the chord of the Paste next card: that one keeps its own words.
+        assert!(!card.first_line.contains("Ctrl+Shift+U"));
+
+        let r = rig({
+            let mut s = Settings::new_install();
+            s.hotkeys.paste_next = String::new();
+            s
+        });
+        r.ui.set_tab(tab_of(HelpTopic::Tips));
+        r.binding.refresh();
+        let card = r.ui.get_tips().row_data(tips::PASTE_STACK).expect("card");
+        assert!(card.first_line.contains("Set one in Settings"), "{card:?}");
     });
 }
 

@@ -305,8 +305,6 @@ pub struct Controller<S, C: Clipboard, K, T> {
     queue: PasteQueue,
     /// The items marked for a paste stack, in marking order.
     stack: Vec<ItemId>,
-    /// The marked items are being pasted one by one ("Start stack" was chosen).
-    stack_running: bool,
     /// The arrow keys move or size the floating Panel (the Window menu's Move and Size).
     frame_keys: Option<panel::FrameKeys>,
     /// Which of the Panel's two menus is open (never both).
@@ -571,6 +569,8 @@ struct Session {
     recent_open: bool,
     /// The last settings save failed and the user was told.
     save_failed: bool,
+    /// The first-mark paste stack hint was shown: it comes once per session.
+    stack_hint_shown: bool,
     /// The welcome tour's step while it is open.
     tour: Option<crate::tour::TourStep>,
 }
@@ -659,7 +659,6 @@ where
             fill_seq: 0,
             queue: PasteQueue::default(),
             stack: Vec::new(),
-            stack_running: false,
             frame_keys: None,
             menu: PanelMenu::None,
             symbol_menu: None,
@@ -927,6 +926,7 @@ where
             list_menu: matches!(self.menu, PanelMenu::List(_)).then(|| LIST_MENU.to_vec()),
             list_menu_sort: self.list_menu_sort(),
             list_menu_css: matches!(self.menu, PanelMenu::List(id) if self.list_has_colours(id)),
+            list_menu_palette: self.list_menu_palette(),
             hotkeys_paused: self.session.hotkeys_paused,
             library_lock: self.lock.set.then(|| self.library_locked()),
             picker: self.picker.as_ref().map(|p| self.picker_view(p)),
@@ -936,6 +936,14 @@ where
             recent_max_entries: self.settings.recent_max_entries,
             recent_days: self.settings.recent_max_days,
         }
+    }
+
+    /// Whether the open list menu is on the shown list and that list is a palette with colours: its
+    /// menu then carries "Palette actions…".
+    fn list_menu_palette(&self) -> bool {
+        matches!(self.menu, PanelMenu::List(id)
+            if self.model.list().is_some_and(|l| l.id == id)
+                && !self.model.palette_items().is_empty())
     }
 
     /// The sort of the list the list menu is open on (manual while it is closed).
@@ -1126,6 +1134,14 @@ where
     /// settles the whole run at once, as if each press had flipped the Panel in turn, so a
     /// spammed chord costs one show or hide, not a backlog of them. Any other hotkey acts once.
     pub fn on_hotkey_presses(&mut self, action: HotkeyAction, presses: u32) -> Vec<Effect> {
+        crate::trace!(
+            "hotkey {action:?} x{presses}{}",
+            if self.session.hotkeys_paused {
+                " (paused)"
+            } else {
+                ""
+            }
+        );
         if presses == 0 || self.session.hotkeys_paused {
             // A press that was already queued when the hotkeys were switched off.
             return Vec::new();

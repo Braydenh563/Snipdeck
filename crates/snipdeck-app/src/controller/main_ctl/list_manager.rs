@@ -25,6 +25,10 @@ pub struct ListRow {
     pub icon: Option<ListIcon>,
     /// How many items it holds.
     pub items: usize,
+    /// The list is a palette: it wears the palette icon (unless it has its own) and its colours.
+    pub palette: bool,
+    /// A palette's first colours (red, green, blue, alpha); none for any other list.
+    pub swatches: Vec<[u8; 4]>,
     /// The list above it is on the same board (Move up does something).
     pub can_up: bool,
     /// The list below it is on the same board (Move down does something).
@@ -74,6 +78,8 @@ where
                     accent: side.accent,
                     icon: side.icon,
                     items: side.count,
+                    palette: side.palette,
+                    swatches: side.swatches,
                     can_up: same(i.checked_sub(1)),
                     can_down: same(Some(i + 1)),
                 })

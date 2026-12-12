@@ -89,13 +89,23 @@ where
             return;
         }
         let icons = ui::ListIcons::get(&window).get_all();
+        let palette_glyph = ui::Icons::get(&window).get_palette();
         let runs = board_runs(rows);
         let entries = rows.iter().zip(runs).map(|(r, run)| ui::ListEntry {
             name: r.name.as_str().into(),
             items: to_i32(r.items),
-            icon: crate::binding::list_icon_image(
+            icon: crate::binding::list_glyph(
                 &icons,
-                r.icon.or(Some(snipdeck_core::ListIcon::Folder)),
+                r.icon
+                    .or_else(|| (!r.palette).then_some(snipdeck_core::ListIcon::Folder)),
+                r.palette,
+                &palette_glyph,
+            ),
+            palette: r.palette,
+            swatches: model(
+                r.swatches
+                    .iter()
+                    .map(|[r, g, b, a]| slint::Color::from_argb_u8(*a, *r, *g, *b)),
             ),
             color: crate::palette::list_icon_tint(r.accent, screen.dark),
             tinted: r.accent.is_some(),
@@ -212,6 +222,8 @@ mod tests {
             accent: None,
             icon: None,
             items: 0,
+            palette: false,
+            swatches: Vec::new(),
             can_up: false,
             can_down: false,
         }

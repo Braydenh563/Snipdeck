@@ -416,3 +416,78 @@ fn a_tuck_or_a_lock_drops_the_contrast_grid() {
     w.ctl.lock_now();
     assert!(!w.ctl.panel_grid);
 }
+
+#[test]
+fn a_palette_list_is_told_from_a_plain_list_by_its_colours_in_the_sidebar_and_the_manager() {
+    let mut w = palette_world();
+    // Plain lists carry no colours and are not palettes; the palette carries its colours in order.
+    let lists = w.ctl.main_screen().lists;
+    let palettes: Vec<_> = lists.iter().filter(|l| l.palette).collect();
+    assert_eq!(palettes.len(), 1, "one palette");
+    assert_eq!(
+        palettes[0].swatches,
+        vec![[58, 123, 213, 255], [0, 255, 0, 255]]
+    );
+    assert!(
+        lists
+            .iter()
+            .filter(|l| !l.palette)
+            .all(|l| l.swatches.is_empty())
+    );
+    // The Manage lists window gets the same facts.
+    w.ctl.main_manage_lists_open();
+    let rows = w.ctl.main_screen().list_rows.expect("the manager's rows");
+    assert_eq!(rows.iter().filter(|r| r.palette).count(), 1);
+    assert!(
+        rows.iter()
+            .filter(|r| r.palette)
+            .all(|r| r.swatches.len() == 2)
+    );
+}
+
+#[test]
+fn a_palette_row_keeps_at_most_six_colours() {
+    let mut w = world();
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::NewPalette));
+    let list = w.ctl.colour_save_targets().last().expect("palette").id;
+    for n in 0..8u8 {
+        assert!(
+            w.ctl
+                .save_colour(Rgba8::rgb(n * 10, 0, 0), SaveTarget::List(list))
+        );
+    }
+    let screen = w.ctl.main_screen();
+    let palette = screen.lists.iter().find(|l| l.palette).expect("palette");
+    assert_eq!(palette.swatches.len(), crate::main_window::LIST_SWATCHES);
+}
+
+#[test]
+fn the_list_menu_of_the_shown_palette_opens_the_palette_menu_from_the_keyboard() {
+    let mut w = palette_world();
+    let index = w
+        .ctl
+        .view()
+        .tabs
+        .iter()
+        .position(|t| t.active)
+        .expect("tab");
+    // Menu key or Shift+F10 on the tab opens the list menu, whose last row is the palette's.
+    w.ctl.open_list_menu(index);
+    assert!(w.ctl.view().list_menu_palette);
+    assert!(w.ctl.view().choose_menu.is_none());
+    let last = crate::controller::panel::LIST_MENU.len() - 1;
+    let _ = w.ctl.choose_list_menu(last);
+    let menu = w.ctl.view().choose_menu.expect("the palette menu");
+    assert_eq!(menu.entries.len(), 11, "the same menu as the right click");
+}
+
+#[test]
+fn the_list_menu_of_a_plain_list_has_no_palette_row() {
+    let mut w = world();
+    w.ctl.open_list_menu(0);
+    assert!(!w.ctl.view().list_menu_palette);
+    // The row is inert there: choosing it opens nothing.
+    let last = crate::controller::panel::LIST_MENU.len() - 1;
+    let _ = w.ctl.choose_list_menu(last);
+    assert!(w.ctl.view().choose_menu.is_none());
+}

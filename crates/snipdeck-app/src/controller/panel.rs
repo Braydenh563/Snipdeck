@@ -184,10 +184,13 @@ pub enum ListMenuEntry {
     SortBy(snipdeck_core::Sort),
     /// "Copy as CSS variables": the list's colours as a `:root` block (disabled while it holds none).
     CopyCss,
+    /// "Palette actions…": opens the palette menu (copy, export, shades, contrast) for the keyboard;
+    /// on only for the palette that is shown.
+    PaletteActions,
 }
 
 /// The list tab menu's rows.
-pub const LIST_MENU: [ListMenuEntry; 8] = [
+pub const LIST_MENU: [ListMenuEntry; 10] = [
     ListMenuEntry::Edit,
     ListMenuEntry::Delete,
     ListMenuEntry::Separator,
@@ -196,6 +199,8 @@ pub const LIST_MENU: [ListMenuEntry; 8] = [
     ListMenuEntry::SortBy(snipdeck_core::Sort::RECENTLY_USED),
     ListMenuEntry::Separator,
     ListMenuEntry::CopyCss,
+    ListMenuEntry::Separator,
+    ListMenuEntry::PaletteActions,
 ];
 
 /// What the arrow keys do to a floating Panel while the Window menu's Move or Size is on.
@@ -326,11 +331,7 @@ where
                 Vec::new()
             }
             AppMenuEntry::PasteStack => {
-                if self.stack_running {
-                    self.end_stack();
-                } else {
-                    self.start_stack();
-                }
+                self.end_stack();
                 Vec::new()
             }
             AppMenuEntry::Open => vec![Effect::OpenMainWindow],
@@ -686,6 +687,14 @@ where
             }
             Some(ListMenuEntry::CopyCss) => {
                 self.copy_list_as_css(id);
+                Vec::new()
+            }
+            Some(ListMenuEntry::PaletteActions) => {
+                // The same menu as a right click on the strip, for the keyboard (the list's menu
+                // offers it only on the palette that is shown).
+                if self.model.list().is_some_and(|l| l.id == id) {
+                    self.open_palette_menu();
+                }
                 Vec::new()
             }
             Some(ListMenuEntry::Separator) => {

@@ -1,0 +1,160 @@
+//! The Panel's paste stack bar (SPEC 5.1): what it says before and after the first paste, where the Paste next
+//! chord appears, and its Paste next button. Goldens: `UPDATE_GOLDEN=1 cargo test -p snipdeck-ui --test stack_bar`, then look at every PNG.
+
+use std::{cell::Cell, rc::Rc};
+
+use slint::ComponentHandle;
+use snipdeck_ui::{
+    PanelWindow,
+    testing::{Frame, Harness, assert_golden},
+};
+
+#[path = "support/panel_fixture.rs"]
+mod fixture;
+
+const SIZE: (u32, u32) = (320, 560);
+/// The Paste next button's middle, in the bar at the bottom of the 320 x 560 Panel.
+const BUTTON: (f32, f32) = (190.0, 540.0);
+
+fn click(h: &Harness<PanelWindow>, (x, y): (f32, f32)) {
+    use slint::{LogicalPosition, platform::PointerEventButton, platform::WindowEvent};
+    let position = LogicalPosition::new(x, y);
+    let window = h.component.window();
+    window.dispatch_event(WindowEvent::PointerMoved { position });
+    window.dispatch_event(WindowEvent::PointerPressed {
+        position,
+        button: PointerEventButton::Left,
+    });
+    window.dispatch_event(WindowEvent::PointerReleased {
+        position,
+        button: PointerEventButton::Left,
+    });
+}
+
+fn panel(dark: bool) -> Harness<PanelWindow> {
+    let h = Harness::new(PanelWindow::new, SIZE.0, SIZE.1);
+    h.component.set_dark(dark);
+    fixture::populate(&h.component);
+    h.component.set_target_name("Outlook".into());
+    h.component.set_stack_visible(true);
+    h.component.set_stack_count(3);
+    h.component.set_stack_next_title("Thanks, received".into());
+    h
+}
+
+fn render(h: &Harness<PanelWindow>) -> Frame {
+    h.render_settled()
+}
+
+/// The bar's states at the Panel's narrowest width: marked, pasting, long titles, no chord, a failed chord, no Target,
+/// a long chord, dark.
+/// Each golden is the whole Panel; the bar is the tinted strip at the bottom.
+#[test]
+fn the_bar_names_the_chord_before_and_while_a_stack_runs() {
+    let h = panel(false);
+    h.component.set_stack_chord("Ctrl+Shift+U".into());
+    assert_golden("panel-stack-ready-light", &render(&h));
+    h.component.set_stack_running(true);
+    h.component.set_stack_position(1);
+    h.component.set_stack_next_title("Thanks, received".into());
+    assert_golden("panel-stack-running-light", &render(&h));
+    h.component
+        .set_stack_next_title("A very long title that has to be cut short somewhere".into());
+    assert_golden("panel-stack-running-long-light", &render(&h));
+}
+
+/// After the last marked item is pasted the bar says so, not "4 of 3" with an empty title.
+#[test]
+fn the_bar_after_the_last_item_says_all_pasted() {
+    let h = panel(false);
+    h.component.set_stack_chord("Ctrl+Shift+U".into());
+    h.component.set_stack_running(true);
+    h.component.set_stack_position(3);
+    h.component.set_stack_next_title("".into());
+    assert_golden("panel-stack-done-light", &render(&h));
+}
+
+#[test]
+fn the_bar_without_a_chord_offers_settings() {
+    let h = panel(false);
+    assert_golden("panel-stack-nochord-light", &render(&h));
+    let opened = Rc::new(Cell::new(0));
+    let seen = opened.clone();
+    h.component
+        .on_settings_requested(move || seen.set(seen.get() + 1));
+    // The line is the second of the two; its middle is 8 px above the bar's bottom edge.
+    let at = (60.0, f32::from(u16::try_from(SIZE.1).unwrap_or(0)) - 12.0);
+    let click = |h: &Harness<PanelWindow>| click(h, at);
+    click(&h);
+    assert_eq!(opened.get(), 1, "the no-chord line opens Settings");
+    h.component.set_stack_chord("Ctrl+Shift+U".into());
+    let _ = render(&h);
+    click(&h);
+    assert_eq!(opened.get(), 1, "with a chord the line is only text");
+}
+
+#[test]
+fn a_chord_that_did_not_register_says_so_and_opens_settings() {
+    let h = panel(false);
+    h.component.set_stack_chord("Ctrl+Shift+U".into());
+    h.component.set_stack_chord_failed(true);
+    assert_golden("panel-stack-failed-light", &render(&h));
+}
+
+#[test]
+fn without_a_target_the_paste_next_button_is_off() {
+    let h = panel(false);
+    h.component.set_stack_chord("Ctrl+Shift+U".into());
+    h.component.set_target_name("".into());
+    assert_golden("panel-stack-notarget-light", &render(&h));
+}
+
+#[test]
+fn the_paste_next_button_fires_only_with_a_target() {
+    let h = panel(false);
+    h.component.set_stack_chord("Ctrl+Shift+U".into());
+    let fired = Rc::new(Cell::new(0));
+    let seen = fired.clone();
+    h.component
+        .on_stack_pasted_next(move || seen.set(seen.get() + 1));
+    let _ = render(&h);
+    click(&h, BUTTON);
+    assert_eq!(fired.get(), 1);
+    h.component.set_target_name("".into());
+    let _ = render(&h);
+    click(&h, BUTTON);
+    assert_eq!(fired.get(), 1, "disabled: no click gets through");
+}
+
+#[test]
+fn the_bar_with_a_long_chord_and_in_the_dark_theme() {
+    let h = panel(false);
+    h.component.set_stack_chord("Ctrl+Shift+Space".into());
+    assert_golden("panel-stack-longchord-light", &render(&h));
+    let h = panel(true);
+    h.component.set_stack_chord("Ctrl+Shift+U".into());
+    h.component.set_stack_running(true);
+    h.component.set_stack_next_title("Thanks, received".into());
+    assert_golden("panel-stack-running-dark", &render(&h));
+}
+
+/// The bar keeps the height it had with one line of text (`Space.s8 + Space.s2`, 40 px with the edge row).
+#[test]
+fn the_bar_keeps_its_height() {
+    let h = panel(false);
+    let without = render(&h);
+    h.component.set_stack_chord("Ctrl+Shift+U".into());
+    let with = render(&h);
+    let tint = |f: &Frame, y: u32| f.pixel(2, y);
+    // The strip is the run of rows above the bottom edge that wear the bar's tint at x = 2.
+    let bar_height = |f: &Frame| {
+        let bottom = tint(f, f.height - 2);
+        (0..f.height - 1)
+            .rev()
+            .take_while(|y| tint(f, *y) == bottom)
+            .count()
+    };
+    // 39 rows of tint above the window's 1 px bottom edge: the same as the one-line bar measured before.
+    assert_eq!(bar_height(&with), 39, "the bar keeps its height");
+    assert_eq!(bar_height(&with), bar_height(&without));
+}
