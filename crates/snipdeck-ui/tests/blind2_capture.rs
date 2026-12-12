@@ -133,7 +133,7 @@ fn the_welcome_tour_names_import_and_explains_the_shortcuts() {
     for part in [
         "Brings the Panel up",
         "finds an item and pastes it",
-        "Saves what you copied last",
+        "or else what you copied last",
         "Pastes the next item of the paste stack",
     ] {
         assert_eq!(texts_with(&h.component, part).len(), 1, "{part}");
