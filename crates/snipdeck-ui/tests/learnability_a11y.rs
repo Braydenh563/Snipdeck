@@ -485,3 +485,15 @@ fn the_folder_buttons_say_why_they_are_off() {
         assert!(found.is_some(), "{label}");
     }
 }
+
+#[test]
+fn new_item_in_the_trash_keeps_its_name_and_says_why_in_its_description() {
+    let h = empty_main(MainSection::Trash);
+    let b = ElementHandle::find_by_accessible_label(&h.component, "New item")
+        .find(|e| e.accessible_enabled() == Some(false))
+        .expect("the toolbar's New item is off in the Trash");
+    assert_eq!(
+        b.accessible_description().as_deref(),
+        Some("Items are added in a list, not in the Trash")
+    );
+}

@@ -28,6 +28,8 @@ export component Button inherits Rectangle {
     // Why the button is off ("Mark items to start a stack"). While it is disabled and this is set, the reason is the
     // tooltip (a disabled button gets no hover of its own: `reason-touch` catches it) and part of the accessible name.
     in property <string> disabled-reason;
+    // The reason is the accessible description, not part of the name: for a button whose name other things rely on.
+    in property <bool> reason-in-description: false;
     // Each time this goes up the button takes the keyboard focus (to hand it back after a dialog closed).
     in property <int> focus-request: 0;
     out property <bool> has-focus: scope.has-focus;
@@ -84,9 +86,10 @@ export component Button inherits Rectangle {
     // Puts keyboard focus on the button.
     public function take-focus() { scope.focus(); }
     accessible-role: button;
-    accessible-label: (root.a11y-label != "" ? root.a11y-label : root.text) + (root.reason-shown ? ": " + root.disabled-reason : "");
+    accessible-label: (root.a11y-label != "" ? root.a11y-label : root.text) + (root.reason-shown && !root.reason-in-description ? ": " + root.disabled-reason : "");
     // The tooltip carries the shortcut ("Save (Ctrl+Enter)"): readers get it too (blind test 1, L10).
-    accessible-description: root.tooltip != root.text && root.tooltip != root.a11y-label ? root.tooltip : "";
+    accessible-description: root.reason-shown && root.reason-in-description ? root.disabled-reason
+        : root.tooltip != root.text && root.tooltip != root.a11y-label ? root.tooltip : "";
     accessible-enabled: root.enabled;
     accessible-checkable: root.checkable;
     accessible-checked: root.checked;

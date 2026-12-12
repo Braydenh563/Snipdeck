@@ -1704,7 +1704,7 @@ msgstr ""
 msgid "Deletes everything in Recent now."
 msgstr ""
 
-#: ui/main_window.slint:2428 ui/main_window.slint:3966
+#: ui/main_window.slint:2427 ui/main_window.slint:3966
 msgid "Detail pane"
 msgstr ""
 
@@ -2368,7 +2368,7 @@ msgstr ""
 msgid "Hide Panel ({})"
 msgstr ""
 
-#: ui/main_window.slint:2427
+#: ui/main_window.slint:2426
 msgid "Hide detail pane (Ctrl+Shift+B)"
 msgstr ""
 
@@ -2574,7 +2574,7 @@ msgstr ""
 msgid "Items"
 msgstr ""
 
-#: ui/main_window.slint:2446
+#: ui/main_window.slint:2445
 msgid "Items are added in a list, not in the Trash"
 msgstr ""
 
@@ -3328,7 +3328,7 @@ msgstr ""
 msgid "New board…"
 msgstr ""
 
-#: ui/command_texts.slint:16 ui/components/quick-add.slint:134 ui/components/quick-add.slint:178 ui/editors.slint:697 ui/main_window.slint:2443 ui/main_window.slint:2444 ui/main_window.slint:2445 ui/main_window.slint:3340 ui/menu_texts.slint:14 ui/panel.slint:748 ui/panel.slint:3078 ui/shortcut_texts.slint:90
+#: ui/command_texts.slint:16 ui/components/quick-add.slint:134 ui/components/quick-add.slint:178 ui/editors.slint:697 ui/main_window.slint:2442 ui/main_window.slint:2443 ui/main_window.slint:2444 ui/main_window.slint:3340 ui/menu_texts.slint:14 ui/panel.slint:748 ui/panel.slint:3078 ui/shortcut_texts.slint:90
 msgid "New item"
 msgstr ""
 
@@ -5224,7 +5224,7 @@ msgstr ""
 msgid "Show all items"
 msgstr ""
 
-#: ui/main_window.slint:2427
+#: ui/main_window.slint:2426
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr ""
 
@@ -6126,7 +6126,7 @@ msgstr ""
 msgid "Tile view"
 msgstr ""
 
-#: ui/main_window.slint:2403
+#: ui/main_window.slint:2402
 msgid "Tile view is not available while the list has groups"
 msgstr ""
 

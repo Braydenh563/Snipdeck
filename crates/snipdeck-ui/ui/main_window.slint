@@ -2399,8 +2399,7 @@ export component MainWindow inherits Window {
                                     scaled: true;
                                     side-override: root.ctl-h - 2 * Space.s0-5;
                                     icon: Icons.squares-four;
-                                    tooltip: @tr("Tile view");
-                                    disabled-reason: @tr("Tile view is not available while the list has groups");
+                                    tooltip: root.has-groups ? @tr("Tile view is not available while the list has groups") : @tr("Tile view");
                                     own-tooltip: true;
                                     // Groups draw rows, never tiles: the button rests while they show.
                                     enabled: !root.has-groups;
@@ -2444,6 +2443,7 @@ export component MainWindow inherits Window {
                                 a11y-label: @tr("New item");
                                 tooltip: @tr("New item");
                                 disabled-reason: @tr("Items are added in a list, not in the Trash");
+                                reason-in-description: true;
                                 // One command with Ctrl+N (the quick-add row in an open list); nothing to add into in the Trash.
                                 enabled: !root.in-trash;
                                 clicked => { root.new-item(); }
