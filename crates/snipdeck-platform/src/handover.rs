@@ -514,7 +514,9 @@ impl<'a> Mailbox<'a> {
     fn pending(&self) -> Option<Request> {
         let len = usize::from(u16::from_le_bytes([self.0[LEN_AT], self.0[LEN_AT + 1]]));
         let end = (FRAME_AT + len).min(SECTION_BYTES);
-        (len != 0).then(|| decode(&self.0[FRAME_AT..end]).ok()).flatten()
+        (len != 0)
+            .then(|| decode(&self.0[FRAME_AT..end]).ok())
+            .flatten()
     }
 
     /// Takes the pending request out, leaving the box empty. `None` when nothing was pending; a
@@ -888,7 +890,10 @@ mod tests {
         let save = |mode, names: &[&str]| {
             Request::Save(SaveBatch {
                 mode,
-                paths: names.iter().map(|n| PathBuf::from(format!(r"C:\{n}"))).collect(),
+                paths: names
+                    .iter()
+                    .map(|n| PathBuf::from(format!(r"C:\{n}")))
+                    .collect(),
                 left_out: 0,
             })
         };
