@@ -150,3 +150,14 @@ fn the_main_window_and_the_panel_share_one_hint_at_a_time() {
     let screen = w.ctl.main_screen();
     assert_ne!(screen.hint, Some(Hint::Marking), "it was seen");
 }
+
+#[test]
+fn a_hint_goes_when_the_panel_hides_and_the_main_window_may_then_show_one() {
+    let mut w = world();
+    w.ctl.offer_panel_hints(false);
+    assert_eq!(showing(&w), Some(Hint::Marking));
+    w.ctl.hide_panel_hint();
+    assert_eq!(showing(&w), None);
+    let screen = w.ctl.main_screen();
+    assert_eq!(screen.hint, Some(Hint::Placeholders), "the next unseen one");
+}

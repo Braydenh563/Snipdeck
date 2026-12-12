@@ -827,11 +827,17 @@ where
         if !picked.is_empty() {
             self.apply(&picked);
         }
-        let colours_open = window.get_colours_open();
-        self.controller.borrow_mut().offer_panel_hints(colours_open);
-        let view = self.controller.borrow().view();
         // A hidden Panel is not drawn: showing it draws (see `Effect::ShowPanel`).
         let visible = window.window().is_visible() || !self.been_shown.get();
+        // A one-time hint is offered only to a Panel that can be seen, and goes when the Panel hides: a hint nobody saw
+        // would be marked seen all the same.
+        if visible {
+            let colours_open = window.get_colours_open();
+            self.controller.borrow_mut().offer_panel_hints(colours_open);
+        } else {
+            self.controller.borrow_mut().hide_panel_hint();
+        }
+        let view = self.controller.borrow().view();
         // The text size is not part of the view: a size chosen in Settings reaches the Panel with the next redraw, not
         // with its next change of view (blind test 2, H3: it waited for a restart).
         if visible {

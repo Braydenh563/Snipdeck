@@ -111,6 +111,15 @@ where
         self.offer_hints(HintWindow::Panel, &surfaces);
     }
 
+    /// The Panel is hidden: a hint it showed goes (it is already recorded as seen), so the Main window's can show.
+    pub fn hide_panel_hint(&mut self) {
+        if self.hints.showing(HintWindow::Panel).is_some() {
+            let _ = self
+                .hints
+                .offer(HintWindow::Panel, &[], &self.settings.hints_seen);
+        }
+    }
+
     /// Whether every hint is seen and none shows in `window`: nothing to compute.
     fn hints_done_for(&self, window: HintWindow) -> bool {
         self.hints.showing(window).is_none()
