@@ -832,6 +832,10 @@ where
 
     /// Everything the window shows now.
     #[must_use]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "one flat struct literal, a line per field of the view"
+    )]
     pub fn view(&self) -> View {
         let tabs = self.model.tabs();
         let board_name = self
