@@ -279,6 +279,7 @@ export component HelpWindow inherits Window {
                                 Button {
                                     text: @tr("Open data folder");
                                     enabled: root.has-data-folder;
+                                    disabled-reason: @tr("There is no data folder in this session");
                                     clicked => { root.open-data-folder-requested(); }
                                 }
                             }
@@ -287,11 +288,12 @@ export component HelpWindow inherits Window {
                                 Button {
                                     text: @tr("Open logs folder");
                                     enabled: root.has-data-folder;
+                                    disabled-reason: @tr("There is no data folder in this session");
                                     clicked => { root.open-logs-folder-requested(); }
                                 }
                             }
                         }
-                        Text {
+                        tools-caption := Text {
                             text: @tr("The report holds versions and settings switches, never your items.");
                             color: Theme.text-secondary;
                             font-family: Fonts.sans;

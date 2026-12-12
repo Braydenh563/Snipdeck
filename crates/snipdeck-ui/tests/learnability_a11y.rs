@@ -11,7 +11,6 @@
 )]
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
-use slint::ComponentHandle;
 use snipdeck_ui::{MainSection, MainWindow, PanelWindow, testing::Harness};
 
 #[path = "support/main_fixture.rs"]
@@ -203,4 +202,219 @@ fn a_disabled_button_says_why_in_its_name() {
     )
     .collect();
     assert_eq!(next.len(), 1, "Paste next with no Target names why");
+}
+
+// ---- Empty states: what to do next ------------------------------------------------------------------------------
+
+use std::{cell::RefCell, rc::Rc};
+
+fn labels(root: &impl ElementRoot, role: AccessibleRole) -> Vec<String> {
+    ElementQuery::from_root(root)
+        .match_descendants()
+        .match_accessible_role(role)
+        .find_all()
+        .into_iter()
+        .filter(|e| e.size().width > 0.5 && e.size().height > 0.5)
+        .filter_map(|e| e.accessible_label().map(|l| l.to_string()))
+        .collect()
+}
+
+fn has(root: &impl ElementRoot, role: AccessibleRole, label: &str) -> bool {
+    labels(root, role).iter().any(|l| l == label)
+}
+
+/// An empty Main window in `section`, with nothing typed.
+fn empty_main(section: MainSection) -> Harness<MainWindow> {
+    let h = main_window();
+    main_fx::set_rows(&h.component, Vec::new());
+    h.component.set_section(section);
+    h.settle();
+    h
+}
+
+#[test]
+fn the_library_with_no_items_offers_new_item_clipboard_and_import() {
+    let h = empty_main(MainSection::All);
+    assert!(has(&h.component, AccessibleRole::Text, "No items yet"));
+    assert!(has(&h.component, AccessibleRole::Text, "Save what you paste often."));
+    for b in ["Save from clipboard", "Import…"] {
+        assert!(has(&h.component, AccessibleRole::Button, b), "{b}");
+    }
+    assert!(has(&h.component, AccessibleRole::Button, "New item"));
+}
+
+#[test]
+fn an_empty_list_says_so_and_offers_new_item() {
+    let h = empty_main(MainSection::List);
+    assert!(has(&h.component, AccessibleRole::Text, "This list is empty"));
+    assert!(has(
+        &h.component,
+        AccessibleRole::Text,
+        "Add an item, or move items here from another list."
+    ));
+    assert!(has(&h.component, AccessibleRole::Button, "New item"));
+}
+
+#[test]
+fn nothing_pinned_says_how_to_pin_and_leads_back_to_all_items() {
+    let h = empty_main(MainSection::Pinned);
+    assert!(has(&h.component, AccessibleRole::Text, "Nothing pinned"));
+    assert!(has(
+        &h.component,
+        AccessibleRole::Text,
+        "Open an item’s menu and choose Pin to keep it here, one click away."
+    ));
+    let went = Rc::new(RefCell::new(Vec::new()));
+    let log = Rc::clone(&went);
+    h.component
+        .on_section_selected(move |s, i| log.borrow_mut().push((s, i)));
+    ElementHandle::find_by_accessible_label(&h.component, "Show all items")
+        .next()
+        .expect("the action")
+        .invoke_accessible_default_action();
+    h.settle();
+    assert_eq!(*went.borrow(), [(MainSection::All, 0)]);
+}
+
+#[test]
+fn an_empty_tag_says_how_to_fill_it_and_leads_back_to_all_items() {
+    let h = empty_main(MainSection::Tag);
+    assert!(has(&h.component, AccessibleRole::Text, "No items with this tag"));
+    assert!(has(
+        &h.component,
+        AccessibleRole::Text,
+        "Add this tag to an item and it appears here."
+    ));
+    assert!(has(&h.component, AccessibleRole::Button, "Show all items"));
+}
+
+#[test]
+fn an_empty_trash_says_how_long_deleted_items_stay() {
+    let h = empty_main(MainSection::Trash);
+    assert!(has(&h.component, AccessibleRole::Text, "The Trash is empty"));
+    assert!(
+        labels(&h.component, AccessibleRole::Text)
+            .iter()
+            .any(|l| l.starts_with("Deleted items stay here for")),
+        "{:?}",
+        labels(&h.component, AccessibleRole::Text)
+    );
+}
+
+#[test]
+fn an_empty_search_names_the_query_and_offers_to_clear_it() {
+    let h = empty_main(MainSection::All);
+    h.component.set_query("zzz".into());
+    h.settle();
+    assert!(has(&h.component, AccessibleRole::Text, "No matches"));
+    assert!(has(&h.component, AccessibleRole::Text, "Nothing matches “zzz”."));
+    assert!(has(&h.component, AccessibleRole::Button, "Clear search"));
+}
+
+#[test]
+fn the_recent_inbox_says_what_to_do_in_each_state() {
+    let h = empty_main(MainSection::Recent);
+    h.component.set_recent_on(false);
+    h.settle();
+    assert!(has(&h.component, AccessibleRole::Text, "No recent items"));
+    assert!(has(&h.component, AccessibleRole::Button, "Open Settings"));
+    h.component.set_recent_on(true);
+    h.settle();
+    assert!(has(&h.component, AccessibleRole::Text, "Nothing copied yet"));
+    h.component.set_recent_locked(true);
+    h.settle();
+    assert!(has(&h.component, AccessibleRole::Text, "Recent is locked"));
+    assert!(has(&h.component, AccessibleRole::Button, "Unlock"));
+}
+
+#[test]
+fn the_panel_with_no_items_says_what_to_do() {
+    let h = Harness::new(PanelWindow::new, 320, 560);
+    panel_fx::populate(&h.component);
+    panel_fx::set_rows(&h.component, Vec::new());
+    h.settle();
+    assert!(has(&h.component, AccessibleRole::Text, "This list is empty"));
+    assert!(has(&h.component, AccessibleRole::Text, "Copy something, then save it here."));
+    assert!(has(&h.component, AccessibleRole::Button, "New item"));
+    assert!(has(&h.component, AccessibleRole::Button, "Save from clipboard"));
+    h.component.set_query("zz".into());
+    h.settle();
+    assert!(has(&h.component, AccessibleRole::Button, "Clear search"));
+}
+
+// ---- One-time hints ---------------------------------------------------------------------------------------------
+
+#[test]
+fn a_hint_shows_its_words_and_a_named_dismiss_button() {
+    let h = main_window();
+    h.settle();
+    assert!(labels(&h.component, AccessibleRole::Groupbox).iter().all(|l| !l.starts_with("Boards keep")));
+    h.component.set_hint(0);
+    h.settle();
+    let text = "Boards keep separate sets of lists. Tags label items across every list and board.";
+    assert!(
+        labels(&h.component, AccessibleRole::Groupbox).iter().any(|l| l == text),
+        "{:?}",
+        labels(&h.component, AccessibleRole::Groupbox)
+    );
+    let dismissed = Rc::new(RefCell::new(0));
+    let n = Rc::clone(&dismissed);
+    h.component.on_hint_dismissed(move || *n.borrow_mut() += 1);
+    ElementHandle::find_by_accessible_label(&h.component, "Dismiss this hint")
+        .next()
+        .expect("a named dismiss button")
+        .invoke_accessible_default_action();
+    assert_eq!(*dismissed.borrow(), 1);
+    // The host takes the hint away: the row of words goes.
+    h.component.set_hint(-1);
+    h.settle();
+    assert!(ElementHandle::find_by_accessible_label(&h.component, "Dismiss this hint").next().is_none());
+}
+
+#[test]
+fn every_hint_has_words_in_the_panel_too() {
+    for index in 0..6 {
+        let h = Harness::new(PanelWindow::new, 320, 560);
+        panel_fx::populate(&h.component);
+        h.component.set_hint(index);
+        h.settle();
+        assert!(
+            ElementHandle::find_by_accessible_label(&h.component, "Dismiss this hint").next().is_some(),
+            "hint {index}"
+        );
+    }
+}
+
+// ---- Help › Troubleshoot ----------------------------------------------------------------------------------------
+
+#[test]
+fn the_logs_button_keeps_the_caption_gap_above_its_caption() {
+    use snipdeck_ui::HelpWindow;
+    let h = Harness::new(HelpWindow::new, 700, 700);
+    h.component.set_tab(0);
+    h.settle();
+    let logs = ElementHandle::find_by_accessible_label(&h.component, "Open logs folder")
+        .next()
+        .expect("the button");
+    let caption_top = ElementQuery::from_root(&h.component)
+        .match_id("HelpWindow::tools-caption")
+        .find_first()
+        .expect("the caption")
+        .absolute_position()
+        .y;
+    let gap = caption_top - (logs.absolute_position().y + logs.size().height);
+    assert!(gap >= 8.0 - 0.5, "the caption sits {gap}px under the button");
+}
+
+#[test]
+fn the_folder_buttons_say_why_they_are_off() {
+    use snipdeck_ui::HelpWindow;
+    let h = Harness::new(HelpWindow::new, 700, 700);
+    h.component.set_has_data_folder(false);
+    h.settle();
+    for b in ["Open data folder", "Open logs folder"] {
+        let label = format!("{b}: There is no data folder in this session");
+        let found = ElementHandle::find_by_accessible_label(&h.component, &label).next();
+        assert!(found.is_some(), "{label}");
+    }
 }
