@@ -130,3 +130,29 @@ fn help_keeps_the_keyboard_after_the_rebuild_dialog_is_cancelled() {
         );
     });
 }
+
+#[test]
+fn the_rebuild_dialog_says_when_the_backup_is_from_another_library() {
+    use i_slint_backend_testing::{AccessibleRole, ElementQuery};
+    on_ui_thread(|| {
+        let h = H::of(HelpWindow::new().unwrap());
+        editor::help(&h.component);
+        h.component.set_rebuild_date("2026-11-30".into());
+        h.component.set_rebuild_items(12);
+        h.component.set_rebuild_boards(2);
+        let body = |foreign: bool| {
+            h.component.set_rebuild_foreign(foreign);
+            h.component.set_rebuild_open(true);
+            let dialog = ElementQuery::from_root(&h.component)
+                .match_accessible_role(AccessibleRole::Groupbox)
+                .find_first()
+                .and_then(|e| e.accessible_description())
+                .map(|d| d.to_string())
+                .unwrap_or_default();
+            h.component.set_rebuild_open(false);
+            dialog
+        };
+        assert!(!body(false).contains("another library"), "{}", body(false));
+        assert!(body(true).contains("This backup is from another library."));
+    });
+}

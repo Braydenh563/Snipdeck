@@ -211,6 +211,9 @@ pub struct Row {
     pub image_stamp: Option<snipdeck_core::Timestamp>,
     /// An image item: its thumbnail, once decoded (MAIN-21).
     pub thumb: Option<crate::thumb_cache::Thumb>,
+    /// A trashed board or list: how many lists and items sit inside it (deleting it for good
+    /// removes them all). `(0, 0)` for anything else.
+    pub inside: (usize, usize),
 }
 
 /// A list in the sidebar.
@@ -528,6 +531,7 @@ fn header_row(run: &GroupRun, depth: usize) -> Row {
         depth: 0,
         image_stamp: None,
         thumb: None,
+        inside: (0, 0),
     }
 }
 
@@ -1541,6 +1545,7 @@ impl MainModel {
                         image_stamp: (item.kind == ItemKind::Image && !item.sensitive)
                             .then_some(item.updated_at),
                         thumb: None,
+                        inside: (0, 0),
                     }
                 }
                 Entry::Trashed(entry) => {
@@ -1589,6 +1594,7 @@ impl MainModel {
                         image_stamp: (entry.kind == Some(ItemKind::Image) && !entry.sensitive)
                             .then_some(entry.deleted_at),
                         thumb: None,
+                        inside: (entry.lists, entry.items),
                     }
                 }
                 Entry::Header(run, depth) => header_row(run, depth),

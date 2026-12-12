@@ -2152,6 +2152,15 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if window.get_selected_count() != to_i32(screen.selected_count) {
         window.set_selected_count(to_i32(screen.selected_count));
     }
+    // A selection that holds a board or list: "Delete for good" then removes what is inside it too.
+    let with_containers = screen.selected_count > 1
+        && screen
+            .rows
+            .iter()
+            .any(|r| r.selected && matches!(r.key, Key::List(_) | Key::Board(_)));
+    if window.get_selection_has_containers() != with_containers {
+        window.set_selection_has_containers(with_containers);
+    }
     if differs(&|p| p.use_label == screen.use_label) {
         window.set_use_label(wording::use_label_text(window, screen.use_label).into());
         window.set_use_copies(screen.use_label == crate::panel::UseLabel::Copy);
@@ -2417,6 +2426,8 @@ fn main_row(
             Key::Board(_) => 2,
             _ => 0,
         },
+        trash_lists: to_i32(row.inside.0),
+        trash_items: to_i32(row.inside.1),
         group_count: row
             .header
             .as_ref()
@@ -2900,6 +2911,7 @@ mod tests {
             depth,
             image_stamp: None,
             thumb: None,
+            inside: (0, 0),
         };
         let head = |count, collapsed, depth| {
             Some(GroupHeader {
@@ -2945,6 +2957,7 @@ mod tests {
             depth: 0,
             image_stamp: None,
             thumb: None,
+            inside: (0, 0),
         };
         let rows: Vec<Row> = ["a", "b", "c", "d"].iter().map(|t| plain(t)).collect();
         let mut converted = 0;
@@ -3026,6 +3039,7 @@ mod tests {
             depth: 0,
             image_stamp: None,
             thumb: None,
+            inside: (0, 0),
         };
         let mapped = main_row(&row, false, &|_| String::new());
         assert_eq!(mapped.tip.as_str(), "Q3 Report\nsee the report today");
@@ -3064,6 +3078,7 @@ mod tests {
             depth: 0,
             image_stamp: None,
             thumb: None,
+            inside: (0, 0),
         };
         assert_eq!(main_row(&row, false, &|_| String::new()).trash_note, 1);
         row.key = Key::Board(snipdeck_core::BoardId::generate());

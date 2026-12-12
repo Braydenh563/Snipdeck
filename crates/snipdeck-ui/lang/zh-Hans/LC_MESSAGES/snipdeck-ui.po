@@ -3616,6 +3616,14 @@ msgid "Restored {} item from the backup"
 msgid_plural "Restored {} items from the backup"
 msgstr[0] "已从备份还原 {} 个片段"
 
+msgid "Restored {} item; the board “{}” came back with it"
+msgid_plural "Restored {} items; the board “{}” came back with it"
+msgstr[0] "已还原 {} 个片段；看板“{}”也一并回来了"
+
+msgid "Restored {} item; the list “{}” came back with it"
+msgid_plural "Restored {} items; the list “{}” came back with it"
+msgstr[0] "已还原 {} 个片段；列表“{}”也一并回来了"
+
 msgid "Result with sample values"
 msgstr "使用示例值的结果"
 
@@ -4459,8 +4467,12 @@ msgstr "无法读取备份：{}"
 msgid "The board has no items"
 msgstr "该看板没有片段"
 
-msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
-msgstr "看板及其列表和片段将一起移入回收站。从回收站还原看板或撤销，即可全部找回。"
+msgid "The board “{}” is deleted for good, with {} and {}. This can’t be undone."
+msgstr "看板“{}”将被永久删除，包括 {} 和 {}。此操作无法撤销。"
+
+msgid "The board, with {} and {}, goes to the Trash. It stays there for {} day. Restore the board from the Trash, or Undo, to get everything back."
+msgid_plural "The board, with {} and {}, goes to the Trash. It stays there for {} days. Restore the board from the Trash, or Undo, to get everything back."
+msgstr[0] "该看板连同 {} 和 {} 将移入回收站，在其中保留 {} 天。从回收站还原该看板，或选择撤销，即可找回全部内容。"
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "最近一次复制之前的剪贴板内容（2 到 25）"
@@ -4517,6 +4529,9 @@ msgstr "构成 Snipdeck 的库的许可证。表情符号图片：Microsoft Flue
 msgid "The list holds at most {} programs."
 msgstr "列表最多可包含 {} 个程序。"
 
+msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
+msgstr "列表“{}”将被永久删除，包括 {}。此操作无法撤销。"
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新备份是 {} 的，{} 天前（保留 {} 份）。"
 
@@ -4567,6 +4582,9 @@ msgid "The {n} entry in Recent is removed. This can’t be undone."
 msgid_plural "All {n} entries in Recent are removed. This can’t be undone."
 msgstr[0] "将删除“最近”中的 {n} 条内容。此操作无法撤销。"
 
+msgid "The {} selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone."
+msgstr "所选的 {} 个条目将被永久删除，所选看板和列表中的所有列表和片段也会一并删除。此操作无法撤销。"
+
 msgid "Theme"
 msgstr "主题"
 
@@ -4600,6 +4618,9 @@ msgstr "第三方声明"
 msgid "This backup holds {} item; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
 msgid_plural "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
 msgstr[0] "此备份包含 {} 个片段，上一次备份包含 {} 个。较旧的备份已保留。请检查是否误删了内容。"
+
+msgid "This backup is from another library."
+msgstr "此备份来自另一个库。"
 
 msgid "This board"
 msgstr "此看板"

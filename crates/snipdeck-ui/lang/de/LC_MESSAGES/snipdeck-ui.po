@@ -3637,6 +3637,16 @@ msgid_plural "Restored {} items from the backup"
 msgstr[0] "{} Textbaustein aus der Sicherung wiederhergestellt"
 msgstr[1] "{} Textbausteine aus der Sicherung wiederhergestellt"
 
+msgid "Restored {} item; the board “{}” came back with it"
+msgid_plural "Restored {} items; the board “{}” came back with it"
+msgstr[0] "{} Textbaustein wiederhergestellt; das Board „{}“ ist wieder da"
+msgstr[1] "{} Textbausteine wiederhergestellt; das Board „{}“ ist wieder da"
+
+msgid "Restored {} item; the list “{}” came back with it"
+msgid_plural "Restored {} items; the list “{}” came back with it"
+msgstr[0] "{} Textbaustein wiederhergestellt; die Liste „{}“ ist wieder da"
+msgstr[1] "{} Textbausteine wiederhergestellt; die Liste „{}“ ist wieder da"
+
 msgid "Result with sample values"
 msgstr "Ergebnis mit Beispielwerten"
 
@@ -4486,8 +4496,13 @@ msgstr "Die Sicherungen können nicht gelesen werden: {}"
 msgid "The board has no items"
 msgstr "Das Board enthält keine Textbausteine"
 
-msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
-msgstr "Das Board, seine Listen und deren Textbausteine wandern zusammen in den Papierkorb. Stelle das Board aus dem Papierkorb wieder her oder mache es rückgängig, um alles zurückzubekommen."
+msgid "The board “{}” is deleted for good, with {} and {}. This can’t be undone."
+msgstr "Das Board „{}“ wird endgültig gelöscht, mit {} und {}. Das lässt sich nicht rückgängig machen."
+
+msgid "The board, with {} and {}, goes to the Trash. It stays there for {} day. Restore the board from the Trash, or Undo, to get everything back."
+msgid_plural "The board, with {} and {}, goes to the Trash. It stays there for {} days. Restore the board from the Trash, or Undo, to get everything back."
+msgstr[0] "Das Board mit {} und {} kommt in den Papierkorb. Es bleibt dort {} Tag. Stelle das Board aus dem Papierkorb wieder her oder wähle Rückgängig, um alles zurückzubekommen."
+msgstr[1] "Das Board mit {} und {} kommt in den Papierkorb. Es bleibt dort {} Tage. Stelle das Board aus dem Papierkorb wieder her oder wähle Rückgängig, um alles zurückzubekommen."
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "Die Zwischenablage vor dem letzten Kopieren (2 bis 25)"
@@ -4545,6 +4560,9 @@ msgstr "Die Lizenzen der Bibliotheken, aus denen Snipdeck besteht. Emoji-Grafike
 msgid "The list holds at most {} programs."
 msgstr "Die Liste enthält höchstens {} Programme."
 
+msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
+msgstr "Die Liste „{}“ wird endgültig gelöscht, mit {}. Das lässt sich nicht rückgängig machen."
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "Die neueste Sicherung stammt vom {}, vor {} Tagen ({} aufbewahrt)."
 
@@ -4597,6 +4615,9 @@ msgid_plural "All {n} entries in Recent are removed. This can’t be undone."
 msgstr[0] "Der {n} Eintrag in „Zuletzt verwendet“ wird entfernt. Das lässt sich nicht rückgängig machen."
 msgstr[1] "Alle {n} Einträge in „Zuletzt verwendet“ werden entfernt. Das lässt sich nicht rückgängig machen."
 
+msgid "The {} selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone."
+msgstr "Die {} ausgewählten Boards, Listen und Textbausteine werden endgültig gelöscht, samt allem darin. Das lässt sich nicht rückgängig machen."
+
 msgid "Theme"
 msgstr "Design"
 
@@ -4631,6 +4652,9 @@ msgid "This backup holds {} item; the one before held {}. The older backups were
 msgid_plural "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
 msgstr[0] "Diese Sicherung enthält {} Textbaustein, die vorherige enthielt {}. Die älteren Sicherungen wurden behalten. Prüfe, ob nicht versehentlich etwas gelöscht wurde."
 msgstr[1] "Diese Sicherung enthält {} Textbausteine, die vorherige enthielt {}. Die älteren Sicherungen wurden behalten. Prüfe, ob nicht versehentlich etwas gelöscht wurde."
+
+msgid "This backup is from another library."
+msgstr "Diese Sicherung stammt aus einer anderen Bibliothek."
 
 msgid "This board"
 msgstr "Dieses Board"

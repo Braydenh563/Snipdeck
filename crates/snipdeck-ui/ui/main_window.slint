@@ -97,6 +97,9 @@ export struct MainRow {
     depth: int,
     // A trashed list (1) or board (2): the card says which, in the window's language. 0 for anything else.
     trash-note: int,
+    // A trashed board or list: how many lists and items sit inside it, which "Delete for good" removes with it.
+    trash-lists: int,
+    trash-items: int,
 }
 
 // One chip of the colour-label filter row: `label` is 0 to 7 in the order blue, teal, green, amber, orange, red,
@@ -403,6 +406,8 @@ export component MainWindow inherits Window {
     in property <[LabelChipEntry]> label-chips;
     in property <int> label-filter: -1;
     in property <int> selected-count: 0;
+    // Some selected row is a trashed board or list (more than one row selected): the confirm says what goes inside them.
+    in property <bool> selection-has-containers: false;
     // Every selected item is pinned: the bulk bar offers Unpin (it pins them all otherwise).
     in property <bool> selection-all-pinned: false;
     // Some, not all, of the selected items are pinned: the bulk Pin button says it pins them all.
@@ -1137,6 +1142,9 @@ export component MainWindow inherits Window {
         : root.confirm-kind == 2 ? DialogTexts.tag-delete-body(root.tags[root.confirm-target].count)
         : root.confirm-kind == 3 ? @tr("Everything in the Trash is deleted for good. This can’t be undone.")
         : root.confirm-kind == 5 ? @tr("The {n} entry in Recent is removed. This can’t be undone." | "All {n} entries in Recent are removed. This can’t be undone." % root.count-recent)
+        : (!root.multi && root.rows[root.confirm-target].trash-note == 2) ? @tr("The board “{}” is deleted for good, with {} and {}. This can’t be undone.", root.rows[root.confirm-target].title, @tr("{n} list" | "{n} lists" % root.rows[root.confirm-target].trash-lists), @tr("{n} item" | "{n} items" % root.rows[root.confirm-target].trash-items))
+        : (!root.multi && root.rows[root.confirm-target].trash-note == 1) ? @tr("The list “{}” is deleted for good, with {}. This can’t be undone.", root.rows[root.confirm-target].title, @tr("{n} item" | "{n} items" % root.rows[root.confirm-target].trash-items))
+        : (root.multi && root.selection-has-containers) ? @tr("The {} selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone.", root.selected-count)
         : @tr("The selected item is deleted for good. This can’t be undone." | "The selected items are deleted for good. This can’t be undone." % (root.multi ? root.selected-count : 1));
     property <string> confirm-ok: root.confirm-kind == 1 ? @tr("Delete list")
         : root.confirm-kind == 2 ? DialogTexts.tag-delete-ok()
