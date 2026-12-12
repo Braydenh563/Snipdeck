@@ -61,6 +61,11 @@ fn rig(dark: bool, size: (u32, u32)) -> Rig {
         theme: if dark { Theme::Dark } else { Theme::Light },
         // Answered, so the first-run Recent question does not cover the Panel in tests of the Colours tab.
         recent_history_asked: true,
+        // Seen, so the one-time palettes hint does not take height from the Colours tab under test.
+        hints_seen: snipdeck_app::hints::Hint::ALL
+            .iter()
+            .map(|h| h.id().to_owned())
+            .collect(),
         ..Settings::new_install()
     };
     let ctl = Rc::new(RefCell::new(demo::controller(settings, now).expect("demo")));
