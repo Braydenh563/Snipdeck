@@ -67,6 +67,8 @@ export component BoardManager inherits Window {
 
     // The host's one toast, shown here too while this window is open (an Undo for a board deleted from the
     // board editor or from the rows would otherwise only show in the Main window and the Panel).
+    // How long the Trash keeps a deleted board; the host sets it from the settings.
+    in property <int> trash-days: 30;
     in property <string> toast-text;
     in property <ToastKind> toast-kind: ToastKind.neutral;
     in property <ToastPhase> toast-phase: ToastPhase.hold;
@@ -345,9 +347,10 @@ export component BoardManager inherits Window {
                                 alignment: center;
                                 IconButton {
                                     icon: Icons.trash;
-                                    tooltip: root.boards.length < 2 ? @tr("The only board can’t be deleted") : board.home ? @tr("Snipdeck always keeps the default board") : @tr("Delete board {}", board.name);
+                                    tooltip: @tr("Delete board {}", board.name);
+                                    // A disabled button shows no tooltip of its own, so the reason is the one it shows instead.
+                                    disabled-reason: root.boards.length < 2 ? @tr("The only board can’t be deleted") : board.home ? @tr("Snipdeck always keeps the default board") : "";
                                     a11y-name: @tr("Delete board {}", board.name);
-                                    a11y-description: root.boards.length < 2 ? @tr("The only board can’t be deleted") : board.home ? @tr("Snipdeck always keeps the default board") : "";
                                     own-tooltip: true;
                                     enabled: root.boards.length > 1 && !board.home;
                                     clicked => { root.ask-delete(i); }
@@ -382,7 +385,9 @@ export component BoardManager inherits Window {
         open: root.delete-index >= 0;
         variant: DialogVariant.destructive;
         title: @tr("Delete board {}?", root.delete-index >= 0 && root.delete-index < root.boards.length ? root.boards[root.delete-index].name : "");
-        body: @tr("The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back.");
+        body: root.delete-index >= 0 && root.delete-index < root.boards.length
+            ? @tr("The board, with {} and {}, goes to the Trash. It stays there for {} day. Restore the board from the Trash, or Undo, to get everything back." | "The board, with {} and {}, goes to the Trash. It stays there for {} days. Restore the board from the Trash, or Undo, to get everything back." % root.trash-days, @tr("{n} list" | "{n} lists" % root.boards[root.delete-index].lists), @tr("{n} item" | "{n} items" % root.boards[root.delete-index].items), root.trash-days)
+            : "";
         fill: true;
         dismissed => { root.delete-index = -1; }
         closed => { scope.focus(); }

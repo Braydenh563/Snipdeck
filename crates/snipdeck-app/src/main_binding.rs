@@ -715,6 +715,9 @@ where
             open: r.open,
         });
         window.set_boards(model(entries));
+        window.set_trash_days(crate::binding::limit(
+            self.controller.borrow().settings().trash_days,
+        ));
         window.set_dark(screen.dark);
         apply_look(&window, screen);
         if !opening && acted {

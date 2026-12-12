@@ -108,6 +108,8 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
                 preview: String::new(),
                 kind: None,
                 sensitive: false,
+                lists: 0,
+                items: 3,
                 deleted_at: at(20)
             },
             TrashEntry {
@@ -116,6 +118,8 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
                 preview: "one".to_owned(),
                 kind: Some(ItemKind::Text),
                 sensitive: false,
+                lists: 0,
+                items: 0,
                 deleted_at: at(10)
             }
         ]
@@ -135,6 +139,8 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
             preview: "one".to_owned(),
             kind: Some(ItemKind::Text),
             sensitive: false,
+            lists: 0,
+            items: 0,
             deleted_at: at(10)
         }]
     );
@@ -694,4 +700,18 @@ fn trashed_items_includes_those_inside_a_trashed_list_or_board() {
     s.trash(Trashable::Board(b.id), at(300)).unwrap();
     assert_eq!(s.trashed_items().unwrap().len(), 3);
     assert!(s.trashed_formats(it[2].id).is_ok());
+}
+
+#[test]
+fn a_trashed_board_entry_counts_its_lists_and_every_item_inside() {
+    let (mut s, b, _l, it) = tree();
+    list(&mut s, b.id, "Second");
+    s.trash(Trashable::Item(it[0].id), at(10)).unwrap(); // trashed earlier, still inside
+    s.trash(Trashable::Board(b.id), at(20)).unwrap();
+    let entries = s.trashed().unwrap();
+    let board = entries
+        .iter()
+        .find(|e| e.target == Trashable::Board(b.id))
+        .unwrap();
+    assert_eq!((board.lists, board.items), (2, 3));
 }

@@ -297,6 +297,11 @@ pub struct TrashEntry {
     pub kind: Option<ItemKind>,
     /// Whether an item is sensitive (`false` for a list or board): the Trash shows no picture of such an item.
     pub sensitive: bool,
+    /// How many lists a board holds (0 for a list or item), whether trashed or not: deleting
+    /// the entry for good removes them all.
+    pub lists: usize,
+    /// How many items a board or list holds (0 for an item), trashed or not, as `lists`.
+    pub items: usize,
     /// When it was trashed.
     pub deleted_at: Timestamp,
 }
