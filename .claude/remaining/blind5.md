@@ -31,3 +31,18 @@ Branch `claude/blind5` off `claude/compassionate-pascal-pod8ux` (dfa50fd). Repor
 - P2 verified: first run Main active over Welcome (100 %); Code kind one-line Enter saves (`"Add item" desc="Add (Enter)"`, row "aa" desc Code); "New palette…" makes "New palette 1" with no name asked; palette strip `unknown "" [44,492 320x32]`, no count; export toast "Copied"; stack Clear: bar gone, no toast; backup delete: two-step, then "no focused element exposed", no toast, next Tab = Search settings; spin 99 -> value 9.0 desc "Highest: 60"; custom date pattern shows "%Y-%m-%d" with no example (coord-custom-date-no-preview.png); 35 KB note label [1125,456 516x48] under the button bar (Cancel y=477) (coord-longtext-note-hidden.png).
 - P2 NOT reproduced: Colours tab leaving the tree after a paste (still `page tab "Colours" {selected}`); focus loss after Ctrl+S in Colour entry.
 - P1, P3 running; P4 to start when one ends.
+
+## Update 3 (22:30) - P1 findings verified by coordinator (slot 9)
+- Quick box (sample, Panel Ctrl+N, 2 lines, Tab x5 to Cancel, Enter): draft gone, no toast; reopen = empty. VERIFIED. Placeholder cut (crop /opt/blind/run/9/shots/qb-crop.png, not yet looked at).
+- Ctrl+K "stack" -> only "Paste next item, 1 of 1"; "clear" -> "No commands match"; "palette" -> Colours/Open Picker (fuzzy), no palette command. VERIFIED.
+- Styles "Format: italic/bold italic/underline/strike" rows show plain "Thank you all"; tooltip explains "Formatted (keeps the app's font): real formatting for Word, OneNote and Outlook". crop coord-format-rows-plain.png. VERIFIED (low).
+- Main sidebar list menu opened with Menu key: first row "Edit list…" [646,464 172x32] fill (235,233,231) on (251,250,247), NO ring; after Down a 2 px (40,112,212) ring appears. VERIFIED (low, partial).
+- Fill in template window at [0,844 440x356] (screen bottom-left) when Panel at [44,360]. VERIFIED.
+- Wizard (fresh --wipe): Tab order Next, Skip, radio, Next (Back absent on step 1). Radio "No" [958,813 244x24] focus ring: (40,112,212) at y=807-808 only, none at sides/bottom. crop coord-wizard-radio-ring.png. VERIFIED.
+- First-run stacking: this run Welcome was ACTIVE (Main at 2,40, Panel at 1420,360). So Main-over-Welcome is a race: 1 of 2 coordinator runs, 2 of 2 P2.
+- Settings Escape with search typed: first Escape clears search, second closes. P1 item 15 NOT reproduced (leave out). 
+- "Back up now": toast "Backed up" in Main [420,660 133x40] and Panel [1432,732 296x40], none in Settings [1110,40 640x760]. VERIFIED.
+- Restore… then Cancel: "no focused element exposed"; Escape does not close Settings; Tab -> "Search settings". VERIFIED.
+- Stack Clear by keyboard: bar gone, no toast, no focused element; Down nothing; Tab -> "Board: Work". VERIFIED.
+- Manage boards [1500,40 420x1175] (bottom at 1215 > 1200 screen): opens with no focus; Tab skips disabled "Delete board Work" (desc "Snipdeck always keeps the default board"); Delete empty board "Clients": no question, focus lost, toast Undo [1739,1145 48x28] not reached in 16 Tabs; Ctrl+Z -> "Restored 1 item". VERIFIED.
+- Main toast Undo IS reached by 1 Tab after Delete in Main list. L1: fresh Panel shows "Board: Default" [1428,388 83x32] whole. FIXED.
