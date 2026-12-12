@@ -2292,7 +2292,7 @@ component EntityEditorBody inherits Rectangle {
     in-out property <int> board-index: 0;
     in property <bool> show-colour: true;
     in property <bool> show-sort: true;
-    // False when this one cannot be deleted (the last board); `delete-hint` says why.
+    // False when this one cannot be deleted (the last board or the main board); `delete-hint` says why.
     in property <bool> can-delete: true;
     in property <string> delete-hint;
     // Wording, set by ListEditor and BoardEditor.
@@ -2659,7 +2659,7 @@ export component BoardEditor inherits Window {
     in-out property <int> sort-index <=> body.sort-index;
     in property <bool> show-colour <=> body.show-colour;
     in property <bool> show-sort <=> body.show-sort;
-    // False for the last board; `delete-hint` says why.
+    // False for the last board and the main board; `delete-hint` says why.
     in property <bool> can-delete <=> body.can-delete;
     in property <string> delete-hint <=> body.delete-hint;
     out property <bool> dirty <=> body.dirty;

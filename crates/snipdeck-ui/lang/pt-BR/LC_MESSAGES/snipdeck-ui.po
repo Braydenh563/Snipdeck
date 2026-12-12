@@ -279,9 +279,6 @@ msgstr "Já salvo em {}"
 msgid "Also delete its items"
 msgstr "Excluir também os trechos"
 
-msgid "Also delete its lists and items"
-msgstr "Excluir também as listas e os trechos"
-
 msgid "Also forget the encryption key"
 msgstr "Esquecer também a chave de criptografia"
 
@@ -466,6 +463,9 @@ msgstr "Nome do quadro"
 
 msgid "Board saved"
 msgstr "Quadro salvo"
+
+msgid "Board. Restoring it brings back its lists and items."
+msgstr "Quadro. Restaurá-lo traz de volta suas listas e trechos."
 
 msgid "Board: {}"
 msgstr "Quadro: {}"
@@ -1476,8 +1476,8 @@ msgstr "Espanso (pasta)"
 msgid "Espanso (single .yml file)"
 msgstr "Espanso (um único arquivo .yml)"
 
-msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
-msgstr "Todos os quadros com suas listas e trechos. Editar muda o nome, a cor e o ícone. Excluir um quadro pergunta o que acontece com suas listas; você pode desfazer."
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board sends it, its lists and their items to the Trash; you can undo it."
+msgstr "Todos os quadros com suas listas e trechos. Editar muda o nome, a cor e o ícone. Excluir um quadro envia o quadro, suas listas e seus trechos para a lixeira; você pode desfazer."
 
 msgid "Every command, one search away"
 msgstr "Todos os comandos a uma pesquisa de distância"
@@ -1997,12 +1997,6 @@ msgstr "Os trechos passam para a lista abaixo. Você pode desfazer."
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "Os trechos passam para {} neste quadro. Você pode desfazer."
 
-msgid "Its lists and items move to the board below. You can undo it."
-msgstr "Suas listas e trechos passam para o quadro abaixo. Você pode desfazer."
-
-msgid "Its lists and their items go to the Trash with it. You can undo it."
-msgstr "Suas listas e trechos vão para a Lixeira com ele. Você pode desfazer."
-
 msgid "JSON string"
 msgstr "String JSON"
 
@@ -2187,6 +2181,9 @@ msgstr "Nome da lista"
 
 msgid "List saved"
 msgstr "Lista salva"
+
+msgid "List. Restoring it brings back its items."
+msgstr "Lista. Restaurá-la traz de volta seus trechos."
 
 msgid "Lists"
 msgstr "Listas"
@@ -2421,9 +2418,6 @@ msgstr "Mover o grupo para a lista…"
 
 msgid "Move its items to"
 msgstr "Mover seus trechos para"
-
-msgid "Move its lists to"
-msgstr "Mover suas listas para"
 
 msgid "Move list to board…"
 msgstr "Mover lista para um quadro…"
@@ -4058,6 +4052,9 @@ msgstr "Snipdeck"
 msgid "Snipdeck (shortcuts paused)"
 msgstr "Snipdeck (atalhos pausados)"
 
+msgid "Snipdeck always keeps the default board"
+msgstr "O Snipdeck sempre mantém o quadro padrão"
+
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "O Snipdeck não consegue gravar na pasta de dados: {}"
 
@@ -4453,6 +4450,9 @@ msgstr "Não foi possível ler os backups: {}"
 msgid "The board has no items"
 msgstr "O quadro não tem trechos"
 
+msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
+msgstr "O quadro, suas listas e seus trechos vão juntos para a Lixeira. Restaure o quadro pela Lixeira, ou desfaça, para recuperar tudo."
+
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "A área de transferência antes da última cópia (2 a 25)"
 
@@ -4621,6 +4621,9 @@ msgstr "Esta pasta é sincronizada por {}. Cada backup é enviado, e o serviço 
 
 msgid "This has a blank to fill in."
 msgstr "Há uma lacuna para preencher."
+
+msgid "This is your default board, so it can’t be deleted. Make other boards to group things."
+msgstr "Este é o seu quadro padrão e não pode ser excluído. Crie outros quadros para agrupar as coisas."
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este é o seu único quadro. Adicione outro antes de excluí-lo."
@@ -5743,6 +5746,9 @@ msgstr "{}"
 
 msgid "{} (Enter)"
 msgstr "{} (Enter)"
+
+msgid "{} (default)"
+msgstr "{} (padrão)"
 
 msgid "{} - Snipdeck"
 msgstr "{} - Snipdeck"

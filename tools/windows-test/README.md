@@ -92,7 +92,7 @@ Rapid Panel hotkey presses are counted on their way to the UI thread and a run t
 
 ## Drop-down lists (by hand, about 8 minutes)
 
-Every drop-down field (22: the Panel's Colours lists, Settings, the item, list and board editors, the list and board managers) shows its list in a window of its own on Windows (`docs/HANDOVER.md`, "Dropdown windows"). Linux and the goldens keep the in-window list, so none of this can be judged from Linux. Unverified until you run it.
+Every drop-down field (21: the Panel’s Colours lists, Settings, the item, list and board editors, the list manager) shows its list in a window of its own on Windows (`docs/HANDOVER.md`, "Dropdown windows"). Linux and the goldens keep the in-window list, so none of this can be judged from Linux. Unverified until you run it.
 
 1. **Foreground activation and restore from the Panel.** Put the caret in Notepad. Open the Panel, open Colours, open the Scheme list. Pick a value. The caret is still in Notepad (type a letter: it lands there), and the Panel did not close. Repeat with the Panel's search box focused: after the list closes, type: the letters go into the search box (the Panel takes the keyboard back). Repeat with Esc, and with a click outside, in both cases. If Windows refuses the list the foreground (the list shows but Up/Down do nothing), a click anywhere else in the Panel still closes it.
 2. **Past the edge.** Drag the Panel so the Scheme field is near the bottom of the screen, then open it: the list passes the Panel's edge, and flips above the field if there is no room below. Open a long list (Settings, language) with the window near the bottom: the list scrolls with the wheel and the arrow keys keep the highlighted row in view.
