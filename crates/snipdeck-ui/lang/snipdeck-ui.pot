@@ -294,7 +294,7 @@ msgstr ""
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr ""
 
-#: ui/settings.slint:1311
+#: ui/settings.slint:1296
 msgid "Adds Save to Snipdeck and Save path to Snipdeck when you right-click a file: a text file or a PNG picture is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
 msgstr ""
 
@@ -5224,7 +5224,7 @@ msgstr ""
 msgid "Show Replace"
 msgstr ""
 
-#: ui/settings.slint:1310 ui/settings.slint:1313
+#: ui/settings.slint:567 ui/settings.slint:1295 ui/settings.slint:1298
 msgid "Show Snipdeck in the Explorer right-click menu"
 msgstr ""
 
@@ -5428,7 +5428,7 @@ msgstr ""
 msgid "Snipdeck saves a copy of your library once a day and keeps the newest {}, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything."
 msgstr ""
 
-#: ui/onboarding.slint:482 ui/settings.slint:1299
+#: ui/onboarding.slint:482 ui/settings.slint:1311
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr ""
 
@@ -5512,7 +5512,7 @@ msgstr ""
 msgid "Start typing in the Panel or the Main window to filter every list at once."
 msgstr ""
 
-#: ui/onboarding.slint:481 ui/onboarding.slint:484 ui/settings.slint:567 ui/settings.slint:1295 ui/settings.slint:1301
+#: ui/onboarding.slint:481 ui/onboarding.slint:484 ui/settings.slint:567 ui/settings.slint:1307 ui/settings.slint:1313
 msgid "Start with Windows"
 msgstr ""
 
@@ -6762,7 +6762,7 @@ msgstr ""
 msgid "Windows follows your Windows text size (Settings > Accessibility > Text size). Pick a size to use that one instead."
 msgstr ""
 
-#: ui/settings.slint:1298 ui/toast_texts.slint:563
+#: ui/settings.slint:1310 ui/toast_texts.slint:563
 msgid "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
 msgstr ""
 
