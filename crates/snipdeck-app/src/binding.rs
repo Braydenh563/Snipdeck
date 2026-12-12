@@ -1218,7 +1218,10 @@ where
         }
         wire!(on_item_menu_dismissed, |ctl| ctl.close_item_menu());
         wire!(on_item_menu_back, |ctl| ctl.back_item_menu());
-        wire!(on_stack_started, |ctl| ctl.start_stack());
+        wire_effects!(on_stack_pasted_next, |ctl| {
+            let used = ctl.paste_next();
+            used.map_or_else(Vec::new, |used| ctl.after_use(&used))
+        });
         wire!(on_stack_ended, |ctl| ctl.end_stack());
         wire_effects!(on_frame_key, |ctl, dx, dy, coarse| ctl
             .frame_key(dx, dy, coarse));
@@ -2148,9 +2151,11 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
         window.set_stack_visible(view.stack.is_some());
         let stack = view.stack.clone().unwrap_or_default();
         window.set_stack_running(stack.running);
+        window.set_stack_chord_failed(stack.chord_failed);
         window.set_stack_count(to_i32(stack.count));
         window.set_stack_position(to_i32(stack.position));
         window.set_stack_next_title(stack.next_title.as_str().into());
+        window.set_stack_chord(stack.chord.as_str().into());
     }
     if differs(&|p| p.board_name == view.board_name) {
         window.set_board_name(view.board_name.as_str().into());
@@ -2509,8 +2514,6 @@ fn render_app_menu(window: &ui::PanelWindow, view: &View) {
             || (matches!(entry, AppMenuEntry::MoveFrame | AppMenuEntry::SizeFrame)
                 && view.dock_edge.is_some()),
         checked: (entry == AppMenuEntry::PauseHotkeys && view.hotkeys_paused)
-            || (entry == AppMenuEntry::PasteStack
-                && view.stack.as_ref().is_some_and(|s| s.running))
             || (entry == AppMenuEntry::KeepOnTop && view.on_top),
         shortcut: wording::app_menu_shortcut(entry).into(),
         separator: entry == AppMenuEntry::Separator,

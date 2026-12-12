@@ -260,6 +260,9 @@ msgstr "Todos los fragmentos"
 msgid "All lists"
 msgstr "Todas las listas"
 
+msgid "All {} pasted"
+msgstr "Los {} pegados"
+
 msgid "Alpha"
 msgstr "Alfa"
 
@@ -1400,6 +1403,9 @@ msgstr "¿Vaciar la papelera?"
 msgid "Encryption key"
 msgstr "Clave de cifrado"
 
+msgid "End paste stack"
+msgstr "Terminar pila de pegado"
+
 msgid "End stack"
 msgstr "Terminar pila"
 
@@ -1435,6 +1441,9 @@ msgstr "Borrar la biblioteca"
 
 msgid "Erase library…"
 msgstr "Borrar la biblioteca…"
+
+msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
+msgstr "Esc en el panel, o Terminar pila, la detiene. Pegar el último fragmento también la termina."
 
 msgid "Esc or Ctrl+W"
 msgstr "Esc o Ctrl+W"
@@ -2223,11 +2232,23 @@ msgstr "Copia manual del {}, {}"
 msgid "Mark an item Sensitive to hide it until you reveal it."
 msgstr "Marca un fragmento como sensible para ocultarlo hasta que lo muestres."
 
+msgid "Mark items (item menu › Add to paste stack), switch to your app, then press your Paste next shortcut once per item. Set one in Settings first."
+msgstr "Marca fragmentos (menú del fragmento › Añadir a la pila de pegado), cambia a tu aplicación y pulsa tu atajo de Pegar el siguiente una vez por fragmento. Defínelo antes en Configuración."
+
+msgid "Mark items (item menu › Add to paste stack), switch to your app, then press {} once per item."
+msgstr "Marca fragmentos (menú del fragmento › Añadir a la pila de pegado), cambia a tu aplicación y pulsa {} una vez por fragmento."
+
 msgid "Markdown code block"
 msgstr "Bloque de código Markdown"
 
 msgid "Markdown quote"
 msgstr "Cita de Markdown"
+
+msgid "Marked for the paste stack. Press {} in your app to paste the next item."
+msgstr "Marcado para la pila de pegado. Pulsa {} en tu aplicación para pegar el siguiente fragmento."
+
+msgid "Marked for the paste stack. Set a Paste next shortcut in Settings to paste the next item."
+msgstr "Marcado para la pila de pegado. Define un atajo de Pegar el siguiente en Configuración para pegar el siguiente fragmento."
 
 msgid "Master password"
 msgstr "Contraseña maestra"
@@ -2976,6 +2997,9 @@ msgstr "Parte {} de {}"
 msgid "Paste"
 msgstr "Pegar"
 
+msgid "Paste a stack in order"
+msgstr "Pega una pila en orden"
+
 msgid "Paste all"
 msgstr "Pegar todo"
 
@@ -3006,9 +3030,6 @@ msgstr "Pegar el fragmento seleccionado como texto sin formato"
 msgid "Paste several in order"
 msgstr "Pega varios en orden"
 
-msgid "Paste stack"
-msgstr "Pila de pegado"
-
 msgid "Paste stack (mark items)"
 msgstr "Pegar pila (marca fragmentos)"
 
@@ -3018,18 +3039,6 @@ msgstr "Pila de pegado, fragmento {} de {}, siguiente: {}"
 msgid "Paste stack, item {} of {}, next: {}, into {}"
 msgstr "Pila de pegado, fragmento {} de {}, siguiente: {}, en {}"
 
-msgid "Paste stack, {} marked"
-msgstr "Pila de pegado, {} marcados"
-
-msgid "Paste stack, {} marked, into {}"
-msgstr "Pila de pegado, {} marcados, en {}"
-
-msgid "Paste stack: {} marked"
-msgstr "Pila de pegado: {} marcados"
-
-msgid "Paste stack: {} marked · into {}"
-msgstr "Pila de pegado: {} marcados · en {}"
-
 msgid "Paste the Nth result"
 msgstr "Pega el resultado n"
 
@@ -3038,6 +3047,12 @@ msgstr "Pegar el portapapeles como fragmento nuevo"
 
 msgid "Paste the item as plain text"
 msgstr "Pegar el fragmento como texto sin formato"
+
+msgid "Paste the next item"
+msgstr "Pegar el siguiente fragmento"
+
+msgid "Paste the next item ({})"
+msgstr "Pegar el siguiente fragmento ({})"
 
 msgid "Paste the result"
 msgstr "Pega el resultado"
@@ -3242,6 +3257,9 @@ msgstr "Pulsa el atajo ahora"
 
 msgid "Press your Panel shortcut in any app to bring up your items."
 msgstr "Pulsa el atajo del panel en cualquier aplicación para mostrar tus fragmentos."
+
+msgid "Press {} in your app to paste the next item"
+msgstr "Pulsa {} en tu aplicación para pegar el siguiente fragmento"
 
 msgid "Presses Enter here"
 msgstr "Pulsa Enter aquí"
@@ -3791,6 +3809,12 @@ msgstr "Sensible: el texto no se muestra aquí"
 msgid "Sentence case"
 msgstr "Tipo oración"
 
+msgid "Set a Paste next shortcut in Settings"
+msgstr "Define un atajo de Pegar el siguiente en Configuración"
+
+msgid "Set a Paste next shortcut…"
+msgstr "Define un atajo de Pegar el siguiente…"
+
 msgid "Set master password"
 msgstr "Establecer contraseña maestra"
 
@@ -4076,9 +4100,6 @@ msgstr "Tablero de inicio"
 msgid "Start board: {}"
 msgstr "Tablero de inicio: {}"
 
-msgid "Start stack"
-msgstr "Iniciar pila"
-
 msgid "Start typing in the Panel or the Main window to filter every list at once."
 msgstr "Empieza a escribir en el panel o en la ventana principal para filtrar todas las listas a la vez."
 
@@ -4129,6 +4150,9 @@ msgstr "Cambiar"
 
 msgid "Switch this list to Manual order?"
 msgstr "¿Cambiar esta lista al orden manual?"
+
+msgid "Switch to the app you want to paste into first"
+msgstr "Cambia primero a la aplicación en la que quieres pegar"
 
 msgid "Symbols"
 msgstr "Símbolos"
@@ -5715,6 +5739,12 @@ msgstr "{} se usa para dos avisos distintos; usa el mismo tipo y las mismas opci
 msgid "{} is {}, over the 5 MB limit for text, and was skipped."
 msgstr "{} ocupa {}, más del límite de 5 MB para texto, y se omitió."
 
+msgid "{} isn't available. Pick another Paste next shortcut in Settings"
+msgstr "{} no está disponible. Elige otro atajo de Pegar el siguiente en Configuración"
+
+msgid "{} isn't available…"
+msgstr "{} no está disponible…"
+
 msgid "{} item"
 msgid_plural "{} items"
 msgstr[0] "{} fragmento"
@@ -5803,6 +5833,9 @@ msgstr "{} sobre {}: {} a 1, cumple solo para texto grande"
 
 msgid "{} opens menus and moves windows in other programs. Choose another."
 msgstr "{} abre menús y mueve ventanas en otros programas. Elige otro."
+
+msgid "{} pastes next"
+msgstr "{} pega el siguiente"
 
 msgid "{} percent"
 msgstr "{} por ciento"

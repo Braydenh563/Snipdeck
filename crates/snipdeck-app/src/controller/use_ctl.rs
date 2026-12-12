@@ -20,8 +20,10 @@ use crate::{
     capture::{self, Captured},
     fill::FillModel,
     host::ClipboardText,
+    hotkey_health::HotkeyHealth,
     paste_next::{self},
     picker::{PickerModel, Scope},
+    settings::HotkeyAction,
     toast::{self, Toast, ToastKind, ToastMessage},
     usecase::{self, Retype, UseError, UseRequest},
 };
@@ -765,11 +767,7 @@ where
         if self.stack.is_empty() {
             return None;
         }
-        let position = if self.stack_running {
-            self.queue.position()
-        } else {
-            0
-        };
+        let position = self.queue.position_in(paste_next::Source::Stack);
         let next_title = self
             .stack
             .get(position)
@@ -778,16 +776,23 @@ where
             .unwrap_or_default();
         Some(StackView {
             count: self.stack.len(),
-            running: self.stack_running,
+            running: position > 0,
             position,
             next_title,
             items: self.stack.clone(),
+            chord: self.settings.hotkeys.paste_next.trim().to_owned(),
+            chord_failed: matches!(
+                self.hotkey_health(HotkeyAction::PasteNext),
+                HotkeyHealth::Failed(_)
+            ),
         })
     }
 
-    /// Marks `item` for the paste stack, or unmarks it. Ignored while a stack runs.
+    /// Marks `item` for the paste stack, or unmarks it: the marked items are the stack, and Paste
+    /// next walks them in marking order. Ignored once the first one has been pasted. The first
+    /// mark of a session says which key pastes it.
     pub fn toggle_stack_mark(&mut self, item: ItemId) {
-        if self.stack_running {
+        if self.queue.position_in(paste_next::Source::Stack) > 0 {
             self.show_toast(neutral(ToastMessage::StackRunning));
             return;
         }
@@ -795,22 +800,19 @@ where
             self.stack.remove(at);
         } else {
             self.stack.push(item);
+            if !std::mem::replace(&mut self.session.stack_hint_shown, true) {
+                let chord = self.settings.hotkeys.paste_next.trim();
+                let chord = (!chord.is_empty()).then(|| chord.to_owned());
+                self.show_toast(neutral(ToastMessage::StackMarked { chord }));
+            }
         }
-    }
-
-    /// "Start stack": Paste next now walks the marked items.
-    pub fn start_stack(&mut self) {
-        if self.stack.is_empty() {
-            return;
-        }
+        // The walk is rebuilt from the marks the next press finds.
         self.queue.reset();
-        self.stack_running = true;
     }
 
-    /// Drops the marks and ends a running stack (Esc in the Panel, "End stack", or the last paste).
+    /// Drops the marks and ends the stack (Esc in the Panel, "End stack", or the last paste).
     pub fn end_stack(&mut self) {
         self.stack.clear();
-        self.stack_running = false;
         self.queue.reset();
     }
 
@@ -820,7 +822,7 @@ where
         self.on_target_changed();
         let pinned = self.model.pinned();
         let (source, ids) = match (self.model.board(), self.model.list()) {
-            _ if self.stack_running => (paste_next::Source::Stack, self.stack.clone()),
+            _ if !self.stack.is_empty() => (paste_next::Source::Stack, self.stack.clone()),
             (Some(board), _) if !pinned.is_empty() => (
                 paste_next::Source::Pinned(board),
                 pinned.iter().map(|r| r.id).collect::<Vec<_>>(),
@@ -834,8 +836,27 @@ where
                 return None;
             }
         };
+        crate::trace!(
+            "paste next: {} item(s) in the {}, run at {}, target {}",
+            ids.len(),
+            match source {
+                paste_next::Source::Stack => "stack",
+                paste_next::Source::Pinned(_) => "pinned strip",
+                paste_next::Source::List(_) => "list",
+            },
+            self.queue.position_in(source),
+            if self.model.target().is_some() {
+                "set"
+            } else {
+                "none"
+            },
+        );
         match self.queue.peek(source, || ids) {
-            paste_next::Next::Item(item) => Some(self.use_item(item, UseMode::Paste)),
+            paste_next::Next::Item(item) => {
+                let used = self.use_item(item, UseMode::Paste);
+                crate::trace!("paste next: {item:?} -> {used:?}");
+                Some(used)
+            }
             paste_next::Next::Empty => {
                 self.show_toast(neutral(ToastMessage::NothingToPasteNext));
                 None

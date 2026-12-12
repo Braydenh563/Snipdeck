@@ -192,13 +192,15 @@ at), one per press. After the last one, a message says so and the next press sta
 
 A paste stack is a queue you choose yourself.
 
-1. In the Panel, open an item's menu and choose **Add to paste stack**. Do this for each item. The Panel
-   shows how many are marked. Choose **Remove from paste stack** to take one out.
-2. Press **Start stack** in the strip that appears.
-3. Press your Paste next chord (`Ctrl+Shift+U` on a new install) once for each item. The strip shows "2 of 5 · next: Title".
+1. In the Panel, open an item's menu and choose **Add to paste stack**. Do this for each item, in the order
+   you want them pasted. A strip shows how many are marked. Choose **Remove from paste stack** to take one out.
+2. Switch to the app you want to paste into and press your Paste next chord (`Ctrl+Shift+U` on a new install) once for each item, or press the
+   strip's **Paste next** button. The strip shows "2 of 5 · next: Title" and, on its second line, the chord to
+   press (yours, if you changed it in Settings; with none set, or one another app already uses, the line
+   offers to open Settings). The first mark of a session also says so in a message.
 
-`Esc` in the Panel, the **End stack** button, or pasting the last item ends the stack. **Clear** drops the
-marks before you start.
+`Esc` in the Panel, the **End stack** button, or pasting the last item ends the stack. **Clear** (before
+anything is pasted) drops the marks.
 
 ## Organise
 

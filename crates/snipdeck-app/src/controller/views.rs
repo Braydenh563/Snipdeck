@@ -128,7 +128,8 @@ pub enum ToastPhase {
 pub struct StackView {
     /// How many items are marked.
     pub count: usize,
-    /// "Start stack" was chosen: Paste next walks the marks.
+    /// Something has been pasted from the stack: the bar then offers "End stack" and marking more
+    /// is refused (the order is fixed once it walks).
     pub running: bool,
     /// How many have been pasted so far (the index of the next one).
     pub position: usize,
@@ -136,6 +137,12 @@ pub struct StackView {
     pub next_title: String,
     /// The marked items, in the order they will be pasted.
     pub items: Vec<ItemId>,
+    /// The Paste next chord as the user set it (trimmed), which pastes the next item into the app
+    /// in use; empty when that shortcut is switched off.
+    pub chord: String,
+    /// The chord is set but its registration failed (taken by another program, unusable): it does
+    /// nothing until another one is chosen in Settings.
+    pub chord_failed: bool,
 }
 
 /// The toast on screen.

@@ -181,6 +181,12 @@ pub enum ToastMessage {
     NothingToPasteNext,
     /// "A stack is running. End it before you mark more items."
     StackRunning,
+    /// "Marked for the paste stack. Press {chord} in your app to paste the next item." (the first
+    /// mark of a session; without a chord it points at Settings)
+    StackMarked {
+        /// The Paste next chord, or `None` when it is switched off.
+        chord: Option<String>,
+    },
     /// "The form was closed without pasting"
     FormClosed,
     /// "The taskbar is on that edge. Pick another edge, or move the taskbar."
