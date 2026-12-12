@@ -263,9 +263,6 @@ msgstr "Todos"
 msgid "All boards"
 msgstr "Todos os quadros"
 
-msgid "All global shortcuts are set."
-msgstr "Todos os atalhos globais estão definidos."
-
 msgid "All items"
 msgstr "Todos os trechos"
 
@@ -343,6 +340,9 @@ msgstr "Outro atalho do Snipdeck já usa {}."
 
 msgid "Another app has {}: use the mouse for those"
 msgstr "Outro app usa {}: use o mouse para essas"
+
+msgid "Another app uses this shortcut. Choose another in Settings."
+msgstr "Outro app usa este atalho. Escolha outro em Configurações."
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Outro backup ou exportação ainda está em andamento. Tente novamente quando terminar."
@@ -1493,6 +1493,9 @@ msgstr "Todos os trechos com “{}” passam a ter “{}” e “{}” é exclu�
 msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
 msgstr "Todas as listas com seus trechos. Editar muda o nome, a cor, o ícone, a ordenação e o quadro. Ao excluir uma lista, você escolhe o que acontece com os trechos; dá para desfazer."
 
+msgid "Every shortcut you set is registered."
+msgstr "Todos os atalhos definidos estão registrados."
+
 msgid "Everything checks out."
 msgstr "Está tudo certo."
 
@@ -1780,6 +1783,9 @@ msgstr "Oculto. Segure a barra de espaço para revelar."
 
 msgid "Hide Panel"
 msgstr "Ocultar painel"
+
+msgid "Hide Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Ocultar painel (sem atalho: Configurações > Atalhos)"
 
 msgid "Hide Panel ({})"
 msgstr "Ocultar painel ({})"
@@ -2710,11 +2716,14 @@ msgstr "Não verificado pela linha de comando."
 msgid "Not set"
 msgstr "Não definido"
 
-msgid "Not set: {}."
-msgstr "Não definido: {}."
+msgid "Not set. Choose one in Settings > Shortcuts."
+msgstr "Não definido. Escolha um em Configurações > Atalhos."
 
 msgid "Not working"
 msgstr "Não funciona"
+
+msgid "Not working: {}."
+msgstr "Não funciona: {}."
 
 msgid "Nothing copied yet"
 msgstr "Nada copiado ainda"
@@ -2747,6 +2756,9 @@ msgstr "Nenhum trecho fixado corresponde a “{}”."
 
 msgid "Nothing pinned yet"
 msgstr "Nada fixado ainda"
+
+msgid "Nothing to capture: select or copy text first"
+msgstr "Nada para capturar: selecione ou copie texto primeiro"
 
 msgid "Nothing to paste next. Pin an item, or add one to this list."
 msgstr "Nada para colar em seguida. Fixe um trecho ou adicione um a esta lista."
@@ -3090,8 +3102,8 @@ msgstr "Colar o próximo trecho"
 msgid "Paste the next item ({})"
 msgstr "Colar o próximo trecho ({})"
 
-msgid "Paste the previous item again"
-msgstr "Colar de novo o trecho anterior"
+msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
+msgstr "Colar de novo o trecho anterior (sem atalho: Configurações > Atalhos)"
 
 msgid "Paste the previous item again ({})"
 msgstr "Colar de novo o trecho anterior ({})"
@@ -3719,11 +3731,11 @@ msgstr "Salvo. Este gatilho se sobrepõe ao gatilho de “{}”, então um dos d
 msgid "Saves every board, list and item as one .snipdeck file in a folder you choose."
 msgstr "Salva todos os quadros, listas e trechos em um único arquivo .snipdeck, em uma pasta que você escolher."
 
-msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
-msgstr "Salva o texto que está na área de transferência quando você pressiona como um novo trecho na lista que o painel mostra."
+msgid "Saves the text you have selected, or else the text on the clipboard, as a new item in the list the Panel shows."
+msgstr "Salva o texto selecionado, ou então o texto da área de transferência, como um novo trecho na lista que o Painel mostra."
 
-msgid "Saves what you copied last as a new item, from any app."
-msgstr "Salva o que você copiou por último como um novo trecho, em qualquer app."
+msgid "Saves the text you selected, or else what you copied last, as a new item, from any app."
+msgstr "Salva o texto selecionado, ou então o que você copiou por último, como um novo trecho, de qualquer app."
 
 msgid "Saving changed text removes the formatting."
 msgstr "Salvar o texto alterado remove a formatação."
@@ -3935,6 +3947,9 @@ msgstr "Mostrar a aba Cores"
 msgid "Show Panel"
 msgstr "Mostrar painel"
 
+msgid "Show Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Mostrar painel (sem atalho: Configurações > Atalhos)"
+
 msgid "Show Panel ({})"
 msgstr "Mostrar painel ({})"
 
@@ -4139,8 +4154,8 @@ msgstr "Quadrado"
 msgid "Star"
 msgstr "Estrela"
 
-msgid "Start again from the first item"
-msgstr "Recomeçar do primeiro trecho"
+msgid "Start again from the first item (no shortcut: Settings > Shortcuts)"
+msgstr "Recomeçar do primeiro trecho (sem atalho: Configurações > Atalhos)"
 
 msgid "Start again from the first item ({})"
 msgstr "Recomeçar do primeiro trecho ({})"
@@ -4601,6 +4616,9 @@ msgstr "Parece uma senha ou chave, então não foi salvo. Confira e depois salve
 msgid "This screen could not be captured"
 msgstr "Não foi possível capturar esta tela"
 
+msgid "This shortcut is not working. Settings > Shortcuts says why."
+msgstr "Este atalho não funciona. Configurações > Atalhos explica o motivo."
+
 msgid "This template can’t be read (line {}): {}."
 msgstr "Não é possível ler este modelo (linha {}): {}."
 
@@ -4636,6 +4654,18 @@ msgstr "Formato de hora"
 
 msgid "Tints & shades"
 msgstr "Tons claros e escuros"
+
+msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
+msgstr "Dica: {} ainda não tem atalho. Defina um em Configurações > Atalhos."
+
+msgid "Tip: {} is {}"
+msgstr "Dica: {} é {}"
+
+msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
+msgstr "Dica: {} é {}, mas outro app já o usa. Escolha outro em Configurações > Atalhos."
+
+msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
+msgstr "Dica: {} é {}, mas não funciona. Escolha outro em Configurações > Atalhos."
 
 msgid "Tips"
 msgstr "Dicas"
@@ -5686,6 +5716,9 @@ msgstr "{} - Snipdeck"
 
 msgid "{} - {} - Snipdeck"
 msgstr "{} - {} - Snipdeck"
+
+msgid "{} Default: {}"
+msgstr "{} Padrão: {}"
 
 msgid "{} KB"
 msgstr "{} KB"

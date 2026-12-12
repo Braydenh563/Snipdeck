@@ -1928,6 +1928,8 @@ where
                 let mut state = self.state.borrow_mut();
                 state.moment_error[slot].clear();
                 state.moment_draft[slot] = None;
+                drop(state);
+                redraw_all();
             }
             Err(problem) => {
                 let text_of = self.moment_problem(problem);

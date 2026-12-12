@@ -687,8 +687,8 @@ fn a_hotkey_is_ready_until_the_test_hears_it_and_the_press_does_nothing_else() {
     );
     assert_eq!(
         w.ctl.hotkey_health(HotkeyAction::Capture),
-        HotkeyHealth::Off,
-        "capture has no chord until the user sets one"
+        HotkeyHealth::Ready,
+        "a new install has a chord for capture too (Ctrl+Alt+C)"
     );
     assert!(w.ctl.visible());
     w.ctl.start_hotkey_test(HotkeyAction::TogglePanel);

@@ -80,7 +80,7 @@ fn quick_capture_with_nothing_on_the_clipboard_saves_nothing() {
     let toast = w.ctl.view().toast.expect("toast");
     assert_eq!(
         (toast.kind, toast.message),
-        (ToastKind::Neutral, ToastMessage::NothingToSave)
+        (ToastKind::Neutral, ToastMessage::NothingToCapture)
     );
 }
 
@@ -96,7 +96,7 @@ fn quick_capture_leaves_out_a_copy_that_asks_to_be_left_out() {
     let toast = w.ctl.view().toast.expect("toast");
     assert_eq!(
         (toast.kind, toast.message),
-        (ToastKind::Neutral, ToastMessage::NothingToSave)
+        (ToastKind::Neutral, ToastMessage::NothingToCapture)
     );
 }
 
@@ -469,6 +469,92 @@ fn the_paste_next_hotkey_with_nothing_marked_walks_the_list() {
 }
 
 #[test]
+fn quick_capture_saves_the_selection_and_puts_the_clipboard_back() {
+    use snipdeck_platform::keys::Key;
+    let mut w = build(Opts {
+        clipboard: Some("old clipboard"),
+        ..Opts::default()
+    });
+    w.ctl.services.clipboard.copy_arrives = Some((2, "chosen words".into()));
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    let view = w.ctl.view();
+    assert_eq!(
+        view.rows[0].title, "chosen words",
+        "the selection, not the clipboard"
+    );
+    let toast = view.toast.expect("toast");
+    assert_eq!(
+        (toast.kind, toast.message.clone()),
+        (
+            ToastKind::Success,
+            ToastMessage::Saved {
+                list: "Replies".into()
+            }
+        )
+    );
+    assert!(toast.undo, "the toast offers Undo");
+    let log = &w.ctl.services.clipboard.log;
+    assert_eq!(log.first().map(String::as_str), Some("snapshot"));
+    assert_eq!(log.last().map(String::as_str), Some("restore_forced"));
+    let sent = &w.ctl.services.keyboard.sent;
+    assert_eq!(sent.len(), 1);
+    assert!(sent[0].iter().any(|e| e.key == Key::C && e.down));
+}
+
+#[test]
+fn quick_capture_without_a_selection_falls_back_to_the_clipboard() {
+    let mut w = build(Opts {
+        clipboard: Some("remember the milk"),
+        ..Opts::default()
+    });
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    let view = w.ctl.view();
+    assert_eq!(view.rows[0].title, "remember the milk");
+    let toast = view.toast.expect("toast");
+    assert_eq!(
+        toast.message,
+        ToastMessage::Saved {
+            list: "Replies".into()
+        }
+    );
+    assert!(toast.undo);
+    assert_eq!(
+        w.ctl.services.clipboard.log.last().map(String::as_str),
+        Some("restore_forced"),
+        "the copy that found nothing still left the clipboard as it was"
+    );
+}
+
+#[test]
+fn quick_capture_with_nothing_selected_or_copied_says_so() {
+    let mut w = world();
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    assert_eq!(w.ctl.view().rows.len(), 4);
+    let toast = w.ctl.view().toast.expect("toast");
+    assert_eq!(
+        (toast.kind, toast.message),
+        (ToastKind::Neutral, ToastMessage::NothingToCapture)
+    );
+}
+
+#[test]
+fn quick_capture_does_not_press_copy_in_a_console() {
+    let mut w = build(Opts {
+        target: Some(Target {
+            app: "WindowsTerminal.exe".into(),
+            ..outlook()
+        }),
+        clipboard: Some("kept"),
+        ..Opts::default()
+    });
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    assert!(
+        w.ctl.services.keyboard.sent.is_empty(),
+        "Ctrl+C would interrupt a console"
+    );
+    assert_eq!(w.ctl.view().rows[0].title, "kept");
+}
+
 fn back_steps_the_stack_back_so_the_last_item_is_pasted_again() {
     let mut w = world();
     w.ctl.toggle_stack_mark(w.ids[0]);
