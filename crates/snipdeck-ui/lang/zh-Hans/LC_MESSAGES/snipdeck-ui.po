@@ -252,9 +252,6 @@ msgstr "全部"
 msgid "All boards"
 msgstr "所有看板"
 
-msgid "All global shortcuts are set."
-msgstr "所有全局快捷键均已设置。"
-
 msgid "All items"
 msgstr "所有片段"
 
@@ -332,6 +329,9 @@ msgstr "另一个 Snipdeck 快捷键已在使用 {}。"
 
 msgid "Another app has {}: use the mouse for those"
 msgstr "其他应用占用了 {}：请改用鼠标操作"
+
+msgid "Another app uses this shortcut. Choose another in Settings."
+msgstr "其他应用正在使用此快捷键。请在设置中选择其他快捷键。"
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "另一个备份或导出仍在进行。请在完成后再试。"
@@ -1467,6 +1467,9 @@ msgstr "所有带“{}”的片段都会改为“{}”，并删除“{}”。可
 msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
 msgstr "所有列表及其片段。“编辑”可更改名称、颜色、图标、排序和看板。删除列表时会询问如何处理其片段；可以撤销。"
 
+msgid "Every shortcut you set is registered."
+msgstr "你设置的所有快捷键都已注册。"
+
 msgid "Everything checks out."
 msgstr "一切正常。"
 
@@ -1754,6 +1757,9 @@ msgstr "已隐藏。按住空格键即可显示。"
 
 msgid "Hide Panel"
 msgstr "隐藏面板"
+
+msgid "Hide Panel (no shortcut: Settings > Shortcuts)"
+msgstr "隐藏面板 (无快捷键：设置 > 快捷键)"
 
 msgid "Hide Panel ({})"
 msgstr "隐藏面板 ({})"
@@ -2656,11 +2662,14 @@ msgstr "命令行下不检查。"
 msgid "Not set"
 msgstr "未设置"
 
-msgid "Not set: {}."
-msgstr "未设置：{}。"
+msgid "Not set. Choose one in Settings > Shortcuts."
+msgstr "未设置。请在设置 > 快捷键中选择一个。"
 
 msgid "Not working"
 msgstr "无法使用"
+
+msgid "Not working: {}."
+msgstr "无法使用：{}。"
 
 msgid "Nothing copied yet"
 msgstr "尚未复制任何内容"
@@ -2692,6 +2701,9 @@ msgstr "没有与“{}”匹配的置顶项目。"
 
 msgid "Nothing pinned yet"
 msgstr "还没有置顶内容"
+
+msgid "Nothing to capture: select or copy text first"
+msgstr "没有可捕获的内容：请先选中或复制文本"
 
 msgid "Nothing to paste next. Pin an item, or add one to this list."
 msgstr "没有可接着粘贴的内容。请置顶一个片段，或将其添加到此列表。"
@@ -3035,8 +3047,8 @@ msgstr "粘贴下一个片段"
 msgid "Paste the next item ({})"
 msgstr "粘贴下一个片段（{}）"
 
-msgid "Paste the previous item again"
-msgstr "再次粘贴上一个片段"
+msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
+msgstr "再次粘贴上一个片段 (无快捷键：设置 > 快捷键)"
 
 msgid "Paste the previous item again ({})"
 msgstr "再次粘贴上一个片段 ({})"
@@ -3654,11 +3666,11 @@ msgstr "已保存。此触发词与“{}”的触发词重叠，其中一个可�
 msgid "Saves every board, list and item as one .snipdeck file in a folder you choose."
 msgstr "将所有看板、列表和片段保存为一个 .snipdeck 文件，存放在你选择的文件夹中。"
 
-msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
-msgstr "将你按下时剪贴板中的文本，作为新片段保存到面板当前显示的列表中。"
+msgid "Saves the text you have selected, or else the text on the clipboard, as a new item in the list the Panel shows."
+msgstr "将选中的文本（没有则用剪贴板中的文本）保存为面板所显示列表中的新片段。"
 
-msgid "Saves what you copied last as a new item, from any app."
-msgstr "把你最后复制的内容保存为新片段，在任何应用中都可以。"
+msgid "Saves the text you selected, or else what you copied last, as a new item, from any app."
+msgstr "将选中的文本（没有则用最近复制的内容）保存为新片段，可在任何应用中使用。"
 
 msgid "Saving changed text removes the formatting."
 msgstr "保存修改后的文本会清除格式。"
@@ -3870,6 +3882,9 @@ msgstr "显示“颜色”标签页"
 msgid "Show Panel"
 msgstr "显示面板"
 
+msgid "Show Panel (no shortcut: Settings > Shortcuts)"
+msgstr "显示面板 (无快捷键：设置 > 快捷键)"
+
 msgid "Show Panel ({})"
 msgstr "显示面板（{}）"
 
@@ -4074,8 +4089,8 @@ msgstr "方形"
 msgid "Star"
 msgstr "星形"
 
-msgid "Start again from the first item"
-msgstr "从第一个片段重新开始"
+msgid "Start again from the first item (no shortcut: Settings > Shortcuts)"
+msgstr "从第一个片段重新开始 (无快捷键：设置 > 快捷键)"
 
 msgid "Start again from the first item ({})"
 msgstr "从第一个片段重新开始 ({})"
@@ -4527,6 +4542,9 @@ msgstr "这看起来像密码或密钥，所以没有保存。请检查后再保
 msgid "This screen could not be captured"
 msgstr "无法捕获此屏幕"
 
+msgid "This shortcut is not working. Settings > Shortcuts says why."
+msgstr "此快捷键无法使用。原因见设置 > 快捷键。"
+
 msgid "This template can’t be read (line {}): {}."
 msgstr "无法读取此模板（第 {} 行）：{}。"
 
@@ -4559,6 +4577,18 @@ msgstr "列表有分组时，平铺视图不可用"
 
 msgid "Tints & shades"
 msgstr "明暗层次"
+
+msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
+msgstr "提示：{}还没有快捷键。请在设置 > 快捷键中设置一个。"
+
+msgid "Tip: {} is {}"
+msgstr "提示：{}是{}"
+
+msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
+msgstr "提示：{}是{}，但其他应用已在使用它。请在设置 > 快捷键中选择其他快捷键。"
+
+msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
+msgstr "提示：{}是{}，但无法使用。请在设置 > 快捷键中选择其他快捷键。"
 
 msgid "Tips"
 msgstr "提示"
@@ -5585,6 +5615,9 @@ msgstr "{} - Snipdeck"
 
 msgid "{} - {} - Snipdeck"
 msgstr "{} - {} - Snipdeck"
+
+msgid "{} Default: {}"
+msgstr "{} 默认：{}"
 
 msgid "{} KB"
 msgstr "{} KB"
