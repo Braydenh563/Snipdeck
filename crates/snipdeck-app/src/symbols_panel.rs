@@ -2,7 +2,7 @@
 //! a number of columns, with the keyboard table and the group jump points. Slint-free (the
 //! binding turns [`Grid`] into the window's rows), so it is tested without a window.
 
-use snipdeck_symbols::{Catalog, FancyStyle, Kind, Lang, SymbolId, fancy, plain, search};
+use snipdeck_symbols::{Catalog, FancyStyle, Kind, Lang, SymbolId, fancy, plain, search, unstyle};
 use snipdeck_ui::symbol_nav::NavRow;
 
 /// Height of a section header row.
