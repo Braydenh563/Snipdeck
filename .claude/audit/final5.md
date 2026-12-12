@@ -203,3 +203,6 @@ extras 14, tools 10, perf 5 and perf 10 (retry timers for the life of the proces
   manager; text scale 2.25 at Main's minimum size; store encryption, FTS, Recent and the importers (unchanged since audit 4).
 - The extras auditor reported tools4 4 (notices) as open; the tools auditor and the coordinator found the credit at
   `THIRD_PARTY_NOTICES.md:8-9`: counted as fixed.
+- Process note: the coordinator started `scripts/gate.sh --staged` once by mistake before the last commit (it runs cargo fmt
+  and clippy) and stopped it after two minutes, before it printed a result. No finding rests on it; the gate was not run
+  for this report, which changes no code.
