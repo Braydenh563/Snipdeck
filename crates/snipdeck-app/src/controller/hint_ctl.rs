@@ -79,11 +79,12 @@ where
         }
     }
 
-    /// The Main window shows these rows `(is a header, sensitive, kind)`; called before each draw of it.
-    pub(super) fn offer_main_hints(&mut self, rows: impl Iterator<Item = (bool, bool, ItemKind)>) {
+    /// The Main window shows these rows; called before each draw of it.
+    pub(super) fn offer_main_hints(&mut self, rows: &[crate::main_window::Row]) {
         let section = self.main.section();
         let mut surfaces = row_surfaces(
-            rows,
+            rows.iter()
+                .map(|r| (r.header.is_some(), r.sensitive, r.kind)),
             section != Section::Trash && section != Section::Recent,
         );
         if self.main.board_menu_open() {

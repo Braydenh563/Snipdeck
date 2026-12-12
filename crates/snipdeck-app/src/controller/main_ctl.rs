@@ -340,10 +340,7 @@ where
         } else {
             None
         };
-        self.offer_main_hints(
-            rows.iter()
-                .map(|r| (r.header.is_some(), r.sensitive, r.kind)),
-        );
+        self.offer_main_hints(&rows);
         MainScreen {
             hint: self.hints.showing(crate::hints::HintWindow::Main),
             detail,
