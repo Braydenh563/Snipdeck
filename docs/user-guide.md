@@ -77,7 +77,7 @@ editor, the **Placeholders** list inserts one for you.
 
 | Placeholder | What you get |
 |---|---|
-| `{date}`, `{time}`, `{datetime}` | Today's date, the time, or both, in your computer's regional format. Add `:FORMAT` for your own, such as `{datetime:%d %B %Y}` |
+| `{date}`, `{time}`, `{datetime}` | Today's date, the time, or both, written the way you choose in Settings > Typing (your computer's regional format until you change it). Add `:FORMAT` for your own, such as `{datetime:%d %B %Y}` |
 | `{uuid}` | A new random ID (version 4), different for each `{uuid}` and each use |
 | `{clipboard}` | The clipboard text. `{clipboard:2}` is the copy before it, up to `{clipboard:25}` (needs clipboard history). |
 | `{selection}` | The text you had selected in the app you paste into (not in a terminal or console, where it is empty) |

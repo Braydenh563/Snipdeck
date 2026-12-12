@@ -17,6 +17,7 @@ use std::{
 };
 
 use slint::{ComponentHandle, Global, SharedString};
+use snipdeck_core::template::{FormatProblem, MAX_FORMAT_CHARS};
 use snipdeck_platform::{
     chord::{Chord, ChordError, Reserved},
     clipboard_history::{self, ClipboardHistoryEntry, HistoryRead},
@@ -40,6 +41,7 @@ use crate::{
     host::{self, ClipboardText, HotkeyBackend, HotkeyFailure, HotkeyProblem},
     hotkey_health::{self, HotkeyHealth},
     main_binding::{create_window, set_look},
+    moment_format::{MomentChoice, MomentFormat, MomentKind},
     native_window::fit_when_settled,
     settings::{
         DockEdge, DockTrigger, HotkeyAction, Hotkeys, MainClick, PanelClick, PanelEnter,
@@ -733,6 +735,35 @@ where
     .into()
 }
 
+/// The slot of `kind` in the page's three-entry arrays.
+fn moment_slot(kind: MomentKind) -> usize {
+    MomentKind::ALL
+        .iter()
+        .position(|k| *k == kind)
+        .unwrap_or_default()
+}
+
+fn moment_kind(index: i32) -> Option<MomentKind> {
+    usize::try_from(index)
+        .ok()
+        .and_then(|i| MomentKind::ALL.get(i).copied())
+}
+
+/// Why a custom date or time pattern was refused, in the language selected for the UI.
+fn moment_problem_text<C>(window: &C, problem: FormatProblem) -> String
+where
+    for<'a> ui::FormTexts<'a>: slint::Global<'a, C>,
+{
+    let t = ui::FormTexts::get(window);
+    match problem {
+        FormatProblem::Empty => t.invoke_moment_empty(),
+        FormatProblem::TooLong => t.invoke_moment_too_long(to_i32(MAX_FORMAT_CHARS)),
+        FormatProblem::TrailingPercent => t.invoke_moment_trailing_percent(),
+        FormatProblem::UnknownSpecifier(c) => t.invoke_moment_unknown(c.to_string().into()),
+    }
+    .into()
+}
+
 pub(crate) fn hotkey_refusal_text<C>(window: &C, refusal: HotkeyRefusal, combo: &str) -> String
 where
     for<'a> ui::FormTexts<'a>: slint::Global<'a, C>,
@@ -915,6 +946,12 @@ struct PageView {
     hotkeys: Vec<HotkeyRow>,
     theme_index: i32,
     row_density_index: i32,
+    /// For `{date}`, `{time}` and `{datetime}` (`MomentKind::ALL` order): the chosen row, the
+    /// custom pattern shown, why it was refused, and the live preview of each choice.
+    moment_index: [i32; 3],
+    moment_custom: [String; 3],
+    moment_error: [String; 3],
+    moment_previews: [Vec<String>; 3],
     picker_side_index: i32,
     panel_layout_index: i32,
     panel_search_index: i32,
@@ -1066,6 +1103,11 @@ struct PageState {
     hotkey_conflicts: [String; HotkeyAction::ALL.len()],
     paste_rule_error: String,
     no_history_error: String,
+    /// Why the custom pattern typed for `{date}`, `{time}` and `{datetime}` was refused; empty
+    /// when it was taken.
+    moment_error: [String; 3],
+    /// What was typed in a custom pattern box that was refused (the saved pattern stays).
+    moment_draft: [Option<String>; 3],
     /// This library's backups, then another library's (from `own_backups` on).
     backups: Vec<BackupFile>,
     own_backups: usize,
@@ -1281,6 +1323,36 @@ where
         hotkeys,
         theme_index: theme_index(settings.theme),
         row_density_index: i32::from(settings.row_density == RowDensity::Compact),
+        moment_index: MomentKind::ALL.map(|kind| {
+            let choice = settings.moment_format(kind).choice;
+            kind.choices()
+                .iter()
+                .position(|c| *c == choice)
+                .map_or(0, to_i32)
+        }),
+        moment_custom: MomentKind::ALL.map(|kind| {
+            state.moment_draft[moment_slot(kind)]
+                .clone()
+                .unwrap_or_else(|| settings.moment_format(kind).custom.clone())
+        }),
+        moment_error: state.moment_error.clone(),
+        moment_previews: MomentKind::ALL.map(|kind| {
+            let format = settings.moment_format(kind);
+            kind.choices()
+                .iter()
+                .map(|&choice| {
+                    let shown = if choice == MomentChoice::Custom {
+                        format.choose(kind, choice)
+                    } else {
+                        MomentFormat {
+                            choice,
+                            custom: String::new(),
+                        }
+                    };
+                    controller.moment_preview(kind, &shown)
+                })
+                .collect()
+        }),
         picker_side_index: match settings.picker_side {
             PickerSide::Below => 0,
             PickerSide::Above => 1,
@@ -1533,6 +1605,8 @@ where
         state.import = None;
         state.paste_rule_error = String::new();
         state.no_history_error = String::new();
+        state.moment_error = Default::default();
+        state.moment_draft = Default::default();
         state.hotkey_conflicts = Default::default();
     }
 
@@ -1758,6 +1832,11 @@ where
     /// "Reset" on a section: stores the defaults and also applies the ones that need the host
     /// (shortcuts, the taskbar button, the text size).
     fn section_reset(self: &Rc<Self>, section: i32) {
+        if section == 6 {
+            let mut state = self.state.borrow_mut();
+            state.moment_error = Default::default();
+            state.moment_draft = Default::default();
+        }
         self.apply_section_to_host(section, &Settings::new_install());
         self.act(|ctl| ctl.reset_settings_section(section));
     }
@@ -1827,6 +1906,59 @@ where
                 redraw_all();
             }
         }
+    }
+
+    // ---- The default date and time formats -----------------------------------------------------
+
+    fn moment_chosen(self: &Rc<Self>, kind: i32, index: i32) {
+        let Some(kind) = moment_kind(kind) else {
+            return;
+        };
+        let Some(choice) = usize::try_from(index)
+            .ok()
+            .and_then(|i| kind.choices().get(i).copied())
+        else {
+            return;
+        };
+        {
+            let mut state = self.state.borrow_mut();
+            state.moment_error[moment_slot(kind)].clear();
+            state.moment_draft[moment_slot(kind)] = None;
+        }
+        self.act(|ctl| ctl.set_moment_choice(kind, choice));
+    }
+
+    /// A custom pattern was typed: a good one is saved as it is typed (the page applies every
+    /// change at once); a bad one says why and the saved pattern stays.
+    fn moment_custom_edited(self: &Rc<Self>, kind: i32, text: &str) {
+        let Some(kind) = moment_kind(kind) else {
+            return;
+        };
+        let slot = moment_slot(kind);
+        match self.act(|ctl| ctl.set_moment_custom(kind, text)) {
+            Ok(()) => {
+                let mut state = self.state.borrow_mut();
+                state.moment_error[slot].clear();
+                state.moment_draft[slot] = None;
+                drop(state);
+                redraw_all();
+            }
+            Err(problem) => {
+                let text_of = self.moment_problem(problem);
+                let mut state = self.state.borrow_mut();
+                state.moment_error[slot] = text_of;
+                state.moment_draft[slot] = Some(text.to_owned());
+                drop(state);
+                redraw_all();
+            }
+        }
+    }
+
+    fn moment_problem(&self, problem: FormatProblem) -> String {
+        self.window
+            .upgrade()
+            .map(|window| moment_problem_text(&window, problem))
+            .unwrap_or_default()
     }
 
     fn paste_rule_chosen(self: &Rc<Self>, index: usize, choice: i32) {
@@ -2438,6 +2570,10 @@ where
             } else {
                 RowDensity::Comfortable
             })));
+        wire!(on_moment_chosen, |core, kind, index| core
+            .moment_chosen(kind, index));
+        wire!(on_moment_custom_edited, |core, kind, text| core
+            .moment_custom_edited(kind, text.as_str()));
         wire!(on_picker_side_chosen, |core, i| core.act(|ctl| ctl
             .update_settings(|s| {
                 s.picker_side = match i {
@@ -2891,6 +3027,22 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
     window.set_panel_start_visible_enabled(view.autostart);
     if differs(&|p| p.row_density_index == view.row_density_index) {
         window.set_row_density_index(view.row_density_index);
+    }
+    if differs(&|p| p.moment_index == view.moment_index) {
+        window.set_moment_index(model(view.moment_index.iter().copied()));
+    }
+    if differs(&|p| p.moment_custom == view.moment_custom) {
+        window.set_moment_custom(model(view.moment_custom.iter().map(|t| t.as_str().into())));
+    }
+    if differs(&|p| p.moment_error == view.moment_error) {
+        window.set_moment_error(model(view.moment_error.iter().map(|t| t.as_str().into())));
+    }
+    if differs(&|p| p.moment_previews == view.moment_previews) {
+        window.set_moment_previews(model(
+            view.moment_previews
+                .iter()
+                .map(|list| model(list.iter().map(|t| SharedString::from(t.as_str())))),
+        ));
     }
     if differs(&|p| p.language_index == view.language_index) {
         window.set_language_index(view.language_index);
