@@ -136,7 +136,7 @@ fn no_hint_shows_over_the_welcome_tour() {
     w.ctl.show_welcome_tour();
     w.ctl.offer_panel_hints(false);
     assert_eq!(showing(&w), None);
-    assert!(w.ctl.settings().hints_seen.is_empty());
+    assert_eq!(w.ctl.settings().hints_seen, Vec::<String>::new());
 }
 
 #[test]
