@@ -399,6 +399,10 @@ mod tests {
     }
 
     /// A text of about `bytes` in parts, built the way a long item is split.
+    #[allow(
+        clippy::format_push_string,
+        reason = "a test fixture: one short line per format"
+    )]
     fn corpus(bytes: usize) -> Vec<String> {
         let mut whole = String::new();
         let mut seed = 0u32;
