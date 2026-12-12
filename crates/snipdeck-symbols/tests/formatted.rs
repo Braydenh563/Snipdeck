@@ -30,6 +30,14 @@ fn html_escapes_markup_and_keeps_line_breaks_and_spaces() {
 }
 
 #[test]
+fn html_keeps_a_tab_as_four_non_breaking_spaces() {
+    assert_eq!(
+        formatted_html("a\tb", TextFormat::Bold),
+        "<b>a&nbsp;&nbsp;&nbsp;&nbsp;b</b>"
+    );
+}
+
+#[test]
 fn every_format_is_one_rtf_group_with_no_font_table() {
     assert_eq!(
         formatted_rtf("Hi", TextFormat::Bold),

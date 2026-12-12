@@ -70,6 +70,8 @@ pub fn formatted_html(text: &str, format: TextFormat) -> String {
             '<' => out.push_str("&lt;"),
             '>' => out.push_str("&gt;"),
             '"' => out.push_str("&quot;"),
+            // Word and Outlook collapse a raw tab in HTML to one space.
+            '\t' => out.push_str("&nbsp;&nbsp;&nbsp;&nbsp;"),
             '\r' if chars.peek() == Some(&'\n') => collapses = was,
             '\r' | '\n' => {
                 out.push_str("<br>");
