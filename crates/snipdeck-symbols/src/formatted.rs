@@ -110,7 +110,10 @@ pub fn formatted_rtf(text: &str, format: TextFormat) -> Vec<u8> {
             c => {
                 let mut units = [0u16; 2];
                 for unit in c.encode_utf16(&mut units) {
-                    #[allow(clippy::cast_possible_wrap, reason = "RTF writes UTF-16 units as signed 16-bit")]
+                    #[allow(
+                        clippy::cast_possible_wrap,
+                        reason = "RTF writes UTF-16 units as signed 16-bit"
+                    )]
                     let _ = write!(out, r"\u{}?", *unit as i16);
                 }
             }

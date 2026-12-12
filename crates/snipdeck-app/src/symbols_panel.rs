@@ -390,7 +390,10 @@ mod tests {
         assert_eq!(texts.len(), 19);
         assert_eq!(texts[13], "Hello");
         assert_eq!(texts[0], "𝐇𝐞𝐥𝐥𝐨");
-        assert!(texts[14..].iter().all(|t| t == "Hello"), "a formatted row shows the letters it will format");
+        assert!(
+            texts[14..].iter().all(|t| t == "Hello"),
+            "a formatted row shows the letters it will format"
+        );
         assert_eq!(grid.row_of(18), Some(18));
         let (blank, none) = super::build_styles("  ");
         assert!(blank.rows.is_empty() && none.is_empty());

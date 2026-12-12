@@ -23,7 +23,9 @@ pub const ROW_COUNT: usize = FIRST_FORMAT_ROW + TextFormat::ALL.len();
 /// The format Formatted row `row` writes; `None` for any other row.
 #[must_use]
 pub fn format_of_row(row: usize) -> Option<TextFormat> {
-    TextFormat::ALL.get(row.checked_sub(FIRST_FORMAT_ROW)?).copied()
+    TextFormat::ALL
+        .get(row.checked_sub(FIRST_FORMAT_ROW)?)
+        .copied()
 }
 
 /// The editor's text, the field's selection and the states Undo brings back.
@@ -347,8 +349,16 @@ mod tests {
             e.apply(style);
             let rows = crate::symbols_panel::build_styles(e.preview()).1;
             // Every row but the Plain one starts from the plain text, whatever the editor holds.
-            assert_eq!(rows[..PLAIN_ROW], plain_rows[..PLAIN_ROW], "after style {style}");
-            assert_eq!(rows[PLAIN_ROW..], plain_rows[PLAIN_ROW..], "after style {style}");
+            assert_eq!(
+                rows[..PLAIN_ROW],
+                plain_rows[..PLAIN_ROW],
+                "after style {style}"
+            );
+            assert_eq!(
+                rows[PLAIN_ROW..],
+                plain_rows[PLAIN_ROW..],
+                "after style {style}"
+            );
         }
     }
 
@@ -378,7 +388,10 @@ mod tests {
         for (i, f) in TextFormat::ALL.into_iter().enumerate() {
             assert_eq!(format_of_row(FIRST_FORMAT_ROW + i), Some(f));
         }
-        assert_eq!(format_of_row(FIRST_FORMAT_ROW + TextFormat::ALL.len()), None);
+        assert_eq!(
+            format_of_row(FIRST_FORMAT_ROW + TextFormat::ALL.len()),
+            None
+        );
         assert_eq!(ROW_COUNT, FIRST_FORMAT_ROW + TextFormat::ALL.len());
     }
 

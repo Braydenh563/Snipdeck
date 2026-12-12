@@ -165,9 +165,16 @@ fn unstyle_round_trips_every_style() {
 fn unstyle_of_a_styled_text_equals_the_plain_text_for_every_style_pair() {
     let text = "Snip Deck 42";
     for a in FancyStyle::ALL {
-        assert_eq!(unstyle(&fancy(&unstyle(&fancy(text, a)), a)), unstyle(&fancy(text, a)));
+        assert_eq!(
+            unstyle(&fancy(&unstyle(&fancy(text, a)), a)),
+            unstyle(&fancy(text, a))
+        );
         for b in FancyStyle::ALL {
-            assert_eq!(fancy(&unstyle(&fancy(text, a)), b), fancy(text, b), "{a:?} then {b:?}");
+            assert_eq!(
+                fancy(&unstyle(&fancy(text, a)), b),
+                fancy(text, b),
+                "{a:?} then {b:?}"
+            );
         }
     }
 }
@@ -177,7 +184,10 @@ fn unstyle_drops_the_combining_underline_and_strike_marks() {
     assert_eq!(unstyle("H\u{332}i\u{332}"), "Hi");
     assert_eq!(unstyle("H\u{333}i\u{333}"), "Hi");
     assert_eq!(unstyle("H\u{335}i\u{336}"), "Hi");
-    assert_eq!(unstyle(&fancy("Hi", FancyStyle::Bold).replace('\u{1D422}', "\u{1D422}\u{336}")), "Hi");
+    assert_eq!(
+        unstyle(&fancy("Hi", FancyStyle::Bold).replace('\u{1D422}', "\u{1D422}\u{336}")),
+        "Hi"
+    );
     // Accents are not styles.
     assert_eq!(unstyle("e\u{301}"), "e\u{301}");
 }

@@ -7,7 +7,10 @@ use snipdeck_symbols::{TextFormat, formatted_html, formatted_rtf};
 fn every_format_is_one_html_tag() {
     assert_eq!(formatted_html("Hi", TextFormat::Bold), "<b>Hi</b>");
     assert_eq!(formatted_html("Hi", TextFormat::Italic), "<i>Hi</i>");
-    assert_eq!(formatted_html("Hi", TextFormat::BoldItalic), "<b><i>Hi</i></b>");
+    assert_eq!(
+        formatted_html("Hi", TextFormat::BoldItalic),
+        "<b><i>Hi</i></b>"
+    );
     assert_eq!(formatted_html("Hi", TextFormat::Underline), "<u>Hi</u>");
     assert_eq!(formatted_html("Hi", TextFormat::Strikethrough), "<s>Hi</s>");
 }
@@ -18,18 +21,36 @@ fn html_escapes_markup_and_keeps_line_breaks_and_spaces() {
         formatted_html("a<b>&\"c\"", TextFormat::Bold),
         "<b>a&lt;b&gt;&amp;&quot;c&quot;</b>"
     );
-    assert_eq!(formatted_html("a\r\nb\nc", TextFormat::Bold), "<b>a<br>b<br>c</b>");
+    assert_eq!(
+        formatted_html("a\r\nb\nc", TextFormat::Bold),
+        "<b>a<br>b<br>c</b>"
+    );
     assert_eq!(formatted_html("a  b", TextFormat::Bold), "<b>a &nbsp;b</b>");
     assert_eq!(formatted_html(" a", TextFormat::Bold), "<b>&nbsp;a</b>");
 }
 
 #[test]
 fn every_format_is_one_rtf_group_with_no_font_table() {
-    assert_eq!(formatted_rtf("Hi", TextFormat::Bold), br"{\rtf1\ansi\uc1{\b Hi}}");
-    assert_eq!(formatted_rtf("Hi", TextFormat::Italic), br"{\rtf1\ansi\uc1{\i Hi}}");
-    assert_eq!(formatted_rtf("Hi", TextFormat::BoldItalic), br"{\rtf1\ansi\uc1{\b\i Hi}}");
-    assert_eq!(formatted_rtf("Hi", TextFormat::Underline), br"{\rtf1\ansi\uc1{\ul Hi}}");
-    assert_eq!(formatted_rtf("Hi", TextFormat::Strikethrough), br"{\rtf1\ansi\uc1{\strike Hi}}");
+    assert_eq!(
+        formatted_rtf("Hi", TextFormat::Bold),
+        br"{\rtf1\ansi\uc1{\b Hi}}"
+    );
+    assert_eq!(
+        formatted_rtf("Hi", TextFormat::Italic),
+        br"{\rtf1\ansi\uc1{\i Hi}}"
+    );
+    assert_eq!(
+        formatted_rtf("Hi", TextFormat::BoldItalic),
+        br"{\rtf1\ansi\uc1{\b\i Hi}}"
+    );
+    assert_eq!(
+        formatted_rtf("Hi", TextFormat::Underline),
+        br"{\rtf1\ansi\uc1{\ul Hi}}"
+    );
+    assert_eq!(
+        formatted_rtf("Hi", TextFormat::Strikethrough),
+        br"{\rtf1\ansi\uc1{\strike Hi}}"
+    );
     assert!(!String::from_utf8_lossy(&formatted_rtf("Hi", TextFormat::Bold)).contains("fonttbl"));
 }
 

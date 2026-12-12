@@ -33,7 +33,7 @@ pub use catalog::{
 };
 pub use data::DataError;
 pub use fancy::{FancyStyle, fancy, fancy_range, plain, unstyle};
-pub use formatted::{TextFormat, formatted_html, formatted_rtf};
 pub use fold::fold;
+pub use formatted::{TextFormat, formatted_html, formatted_rtf};
 pub use recents::{RECENTS_MAX, RecentEntry, Recents};
 pub use search::{Hit, Rank, search};
