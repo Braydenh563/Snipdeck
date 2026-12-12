@@ -715,8 +715,8 @@ fn a_custom_date_pattern_is_kept_and_a_bad_one_says_why_and_keeps_the_old_one() 
     use snipdeck_app::moment_format::MomentChoice;
     on_ui_thread(|| {
         let r = rig();
-        let custom = r.ui.get_moment_previews().row_data(0).unwrap().row_count() as i32 - 1;
-        r.ui.invoke_moment_chosen(0, custom);
+        let custom = r.ui.get_moment_previews().row_data(0).unwrap().row_count() - 1;
+        r.ui.invoke_moment_chosen(0, i32::try_from(custom).unwrap());
         assert_eq!(
             r.ctl.borrow().settings().date_format.choice,
             MomentChoice::Custom
@@ -726,9 +726,9 @@ fn a_custom_date_pattern_is_kept_and_a_bad_one_says_why_and_keeps_the_old_one() 
         assert_eq!(r.ui.get_moment_error().row_data(0).unwrap(), "");
         let shown = r.ui.get_moment_previews().row_data(0).unwrap();
         assert!(
-            shown.row_data(custom as usize).unwrap().ends_with(".2026"),
+            shown.row_data(custom).unwrap().ends_with(".2026"),
             "{:?}",
-            shown.row_data(custom as usize)
+            shown.row_data(custom)
         );
         // A pattern with an unknown code: refused, the error is shown, the old pattern stays.
         r.ui.invoke_moment_custom_edited(0, "%d.%K".into());
