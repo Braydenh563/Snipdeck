@@ -8,6 +8,7 @@ use super::{Controller, Library};
 use crate::{
     hints::{Hint, HintWindow},
     host::ClipboardText,
+    main_window::Section,
 };
 
 /// What the rows of a window say about which hints' surfaces are on screen: a group header, a sensitive item, a
@@ -83,7 +84,7 @@ where
         let section = self.main.section();
         let mut surfaces = row_surfaces(
             rows,
-            section != super::Section::Trash && section != super::Section::Recent,
+            section != Section::Trash && section != Section::Recent,
         );
         if self.main.board_menu_open() {
             surfaces.push(Hint::Boards);
