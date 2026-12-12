@@ -76,16 +76,8 @@ msgstr "Ein wörtlicher senkrechter Strich oder eine wörtliche Klammer in einem
 msgid "A literal brace in the text."
 msgstr "Eine wörtliche geschweifte Klammer im Text."
 
-msgid "A master password is on and your sensitive items are locked."
-msgstr "Ein Hauptpasswort ist aktiv und deine vertraulichen Textbausteine sind gesperrt."
-
-msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use."
-msgid_plural "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
-msgstr[0] "Ein Hauptpasswort ist aktiv. Snipdeck fragt es beim ersten Verwenden eines vertraulichen Textbausteins und erneut nach {} Minute ohne Nutzung ab."
-msgstr[1] "Ein Hauptpasswort ist aktiv. Snipdeck fragt es beim ersten Verwenden eines vertraulichen Textbausteins und erneut nach {} Minuten ohne Nutzung ab."
-
-msgid "A master password locks your sensitive items."
-msgstr "Ein Master-Passwort sperrt Ihre vertraulichen Textbausteine."
+msgid "A master password locks them: using one then asks for it or Windows Hello, and Lock now locks them again."
+msgstr "Ein Hauptpasswort sperrt sie: Beim Verwenden wird es oder Windows Hello verlangt, und mit „Jetzt sperren“ sperrst du sie wieder."
 
 msgid "A new list on this board"
 msgstr "Eine neue Liste in diesem Board"
@@ -710,6 +702,9 @@ msgstr "Klick fügt in {} ein · Shift+Klick kopiert"
 
 msgid "Click to use · Shift+click to copy · Right-click for more"
 msgstr "Klicken zum Verwenden · Shift+Klick zum Kopieren · Rechtsklick für mehr"
+
+msgid "Click turns the text back into plain letters."
+msgstr "Ein Klick macht den Text wieder zu normalen Buchstaben."
 
 msgid "Clicking an item"
 msgstr "Klick auf einen Textbaustein"
@@ -1616,11 +1611,29 @@ msgstr "Vergisst die Emojis, Symbole und Farben, die du zuletzt benutzt hast. Su
 msgid "Format"
 msgstr "Format"
 
+msgid "Format: bold"
+msgstr "Format: fett"
+
+msgid "Format: bold italic"
+msgstr "Format: fett kursiv"
+
+msgid "Format: italic"
+msgstr "Format: kursiv"
+
+msgid "Format: strike"
+msgstr "Format: durchgestrichen"
+
+msgid "Format: underline"
+msgstr "Format: unterstrichen"
+
 msgid "Formats"
 msgstr "Formate"
 
 msgid "Formatted"
 msgstr "Formatiert"
+
+msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook. Click pastes it · Shift+click copies it."
+msgstr "Formatiert (behält die Schrift der App): echte Formatierung für Word, OneNote und Outlook. Klick fügt ein · Shift+Klick kopiert."
 
 msgid "Fraktur"
 msgstr "Frakturschrift"
@@ -2157,6 +2170,9 @@ msgstr "Sperren nach"
 msgid "Lock later"
 msgstr "Später sperren"
 
+msgid "Lock now"
+msgstr "Jetzt sperren"
+
 msgid "Lock sooner"
 msgstr "Früher sperren"
 
@@ -2229,8 +2245,8 @@ msgstr "Manuell"
 msgid "Manual backup of {}, {}"
 msgstr "Manuelle Sicherung vom {}, {}"
 
-msgid "Mark an item Sensitive to hide it until you reveal it."
-msgstr "Markiere einen Textbaustein als vertraulich, um ihn bis zum Einblenden zu verbergen."
+msgid "Mark an item Sensitive: its text stays hidden until you press and hold on it."
+msgstr "Markiere einen Textbaustein als vertraulich: Sein Text bleibt verborgen, bis du die Maustaste darauf gedrückt hältst."
 
 msgid "Mark items (item menu › Add to paste stack), switch to your app, then press your Paste next shortcut once per item. Set one in Settings first."
 msgstr "Markiere Textbausteine (Menü des Textbausteins › Zum Einfügestapel hinzufügen), wechsle zu deiner App und drücke dein Tastenkürzel für Nächsten einfügen einmal pro Textbaustein. Lege es zuerst in den Einstellungen fest."
@@ -3809,6 +3825,20 @@ msgstr "Vertraulich"
 msgid "Sensitive item"
 msgstr "Vertraulicher Textbaustein"
 
+msgid "Sensitive items are locked."
+msgstr "Vertrauliche Textbausteine sind gesperrt."
+
+msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
+msgstr "Vertrauliche Textbausteine sind gesperrt. Zum Verwenden, Anzeigen oder Bearbeiten wird dein Passwort oder Windows Hello verlangt."
+
+msgid "Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+msgid_plural "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+msgstr[0] "Vertrauliche Textbausteine sind jetzt entsperrt. Sie werden nach {} Minute ohne Verwendung gesperrt, ebenso wenn du Windows sperrst oder Snipdeck neu startest. Danach wird dein Passwort oder Windows Hello verlangt."
+msgstr[1] "Vertrauliche Textbausteine sind jetzt entsperrt. Sie werden nach {} Minuten ohne Verwendung gesperrt, ebenso wenn du Windows sperrst oder Snipdeck neu startest. Danach wird dein Passwort oder Windows Hello verlangt."
+
+msgid "Sensitive items are unlocked. Click to lock them now."
+msgstr "Vertrauliche Textbausteine sind entsperrt. Klicke, um sie jetzt zu sperren."
+
 msgid "Sensitive items can’t be typed in, so they have no trigger."
 msgstr "Vertrauliche Textbausteine lassen sich nicht eintippen, deshalb haben sie kein Kürzel."
 
@@ -4807,6 +4837,9 @@ msgstr "Gruppierung aufheben"
 
 msgid "Ungroup (the group’s menu)"
 msgstr "Gruppierung aufheben (Menü der Gruppe)"
+
+msgid "Unicode letters: they paste into any app, but apps do not see them as formatted. Click rewrites the text above."
+msgstr "Unicode-Buchstaben: Sie lassen sich in jede App einfügen, gelten dort aber nicht als formatiert. Ein Klick schreibt den Text oben um."
 
 msgid "Unlock"
 msgstr "Entsperren"

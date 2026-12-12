@@ -348,7 +348,7 @@ The Panel's **Symbols** tab (the smiley next to Recent) holds emoji, kaomoji, ic
 kaomoji, icons, characters** or pick **Emoji**, **Kaomoji**, **Icons** or **Characters** and a group. Characters has punctuation, arrows,
 maths, currency, letters and numbers, super and subscripts, technical and box-drawing signs, shapes, runes, accented
 Latin letters, Cyrillic, Braille, games (chess, cards, dice), zodiac and music. Kaomoji has about 650 faces and the classic text
-emoticons. **Styles** turns your words into fancy text: type a word or line in the box (it says **Type text to restyle**) and the tab shows it in 13 styles, such as bold, italic, script, fraktur, double-struck, monospace, circled, fullwidth and small caps. Click a style to paste it; `Shift`+click copies it. These are Unicode characters, not formatting, so they paste into any app, but a screen reader or a search may not read them as normal letters. Click a symbol to paste it into the app you were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
+emoticons. **Styles** turns your words into fancy text: type a word or line in the box (it says **Type text to restyle**) and the tab shows it in 13 styles and five formats, such as bold, italic, script, fraktur, double-struck, monospace, circled, fullwidth and small caps. Click a style to rewrite the selected part of the text (or all of it); **Copy all** and **Paste all** use the whole text. These are Unicode characters, not formatting, so they paste into any app, but a screen reader or a search may not read them as normal letters, and Word or OneNote do not see them as bold or italic. A text that is already in a style is turned back into plain letters first, so every row shows the same words whatever the box holds. The rows that start with **Format:** (bold, italic, bold italic, underline, strike) are real formatting: click pastes the selected part (or all of the text) with that format and without a font, so Word, OneNote and Outlook keep the font they are in; `Shift`+click copies it. A plain-text field gets the plain letters. Click a symbol to paste it into the app you were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
 the tab and its `Ctrl+K` command, turn off **Show Symbols tab** in Settings.
 
 ## Help and the welcome tour
@@ -485,6 +485,11 @@ Sensitive items are encrypted with a key that Windows protects. A master passwor
 Set it under **Privacy** in Settings with **Set password…**. It needs at least 8 characters, and Snipdeck
 shows how strong it looks.
 
+- **What you see.** While sensitive items are unlocked, a small open lock sits in the Panel's footer and the
+  Privacy row says so. Click the lock, choose **Lock now** in the Panel's menu or the tray menu, or press Win+L, to
+  lock them at once. A closed lock means they are locked. Unlocked does not mean shown: a sensitive item's text
+  stays hidden as `••••` everywhere (lists, tiles, Recent, search) until you press and hold on it; in Trash it is never shown. The
+  Picker's preview only says it is hidden. Editing works while unlocked.
 - **Unlock when needed.** With a password set, the library starts locked, but Snipdeck does not ask at
   start-up. It asks the first time you need a sensitive item. Other items always work.
 - **Lock after 15 minutes.** After 15 minutes without use the library locks again. An open sensitive item
@@ -508,7 +513,7 @@ otherwise. If you do not see it, check those two things (a master password, Hell
 Windows). The Master password row mentions Hello too, and searching Settings for "Hello" finds that row.
 
 - **Turn it on.** Settings, under **Privacy**, below **Master password**: switch on **Unlock with Windows
-  Hello**. Windows asks for Hello twice, one after the other, to check it repeats (the row's description says so). If you cancel or it fails,
+  Hello**. Windows asks for Hello twice, one after the other: once to make the key and once to use it (the row's description says so). Unlocking later asks once. If you cancel or it fails,
   the switch goes back off and a message says "Windows Hello was not turned on." (or "didn't work, so it was
   not turned on."). The same happens if the library locks, or the plan changes, before it finishes. You can
   turn it off the same way. Settings search finds it too.

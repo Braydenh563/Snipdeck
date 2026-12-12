@@ -495,6 +495,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// Told whether clipboard history is on and whether it is paused, for the tray menu's
     /// "Pause history" entry (see `recent_ctl.rs`).
     tray_history: Option<recent_ctl::HistorySink>,
+    /// Told whether "Lock now" is offered (a master password is set and the library is open).
+    tray_lock: Option<Box<dyn Fn(bool)>>,
     /// "Take screenshot": the timing (pure) and the machine it runs on (see `screen_clip_ctl.rs`).
     screen_clip: crate::screen_clip::ScreenClipFlow,
     screen_clip_host: Option<Box<dyn crate::screen_clip::ScreenClipHost>>,
@@ -745,6 +747,7 @@ where
             palette_item: None,
             typing_on: None,
             tray_history: None,
+            tray_lock: None,
             screen_clip: crate::screen_clip::ScreenClipFlow::new(),
             screen_clip_host: None,
             eyedropper: None,
@@ -829,6 +832,10 @@ where
 
     /// Everything the window shows now.
     #[must_use]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "one flat struct literal, a line per field of the view"
+    )]
     pub fn view(&self) -> View {
         let tabs = self.model.tabs();
         let board_name = self
@@ -925,6 +932,7 @@ where
             list_menu_css: matches!(self.menu, PanelMenu::List(id) if self.list_has_colours(id)),
             list_menu_palette: self.list_menu_palette(),
             hotkeys_paused: self.session.hotkeys_paused,
+            library_lock: self.lock.set.then(|| self.library_locked()),
             picker: self.picker.as_ref().map(|p| self.picker_view(p)),
             fill: self.fill_view(),
             recent: self.recent_view(),
@@ -1426,6 +1434,10 @@ where
             }
             TrayEvent::HistoryPaused(paused) => {
                 self.set_recent_paused(paused);
+                Vec::new()
+            }
+            TrayEvent::Lock => {
+                self.lock_now();
                 Vec::new()
             }
             TrayEvent::TakeScreenshot => self.take_screenshot(),

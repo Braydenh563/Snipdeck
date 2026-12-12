@@ -748,3 +748,100 @@ fn tools_59_png_size_and_ink_are_remembered_and_used_by_copy_and_save() {
     };
     assert_eq!(decode(bytes).0, (128, 128));
 }
+
+// ---- The Styles tab's Formatted rows: real formatting, written as text, HTML and RTF together -------------------
+
+/// The numbers of a `CF_HTML` header, by key.
+fn header_number(data: &[u8], key: &str) -> usize {
+    let text = String::from_utf8_lossy(data);
+    let line = text
+        .lines()
+        .find_map(|l| l.strip_prefix(key).and_then(|v| v.strip_prefix(':')))
+        .expect("the header has the key");
+    line.trim().parse().expect("a number")
+}
+
+#[test]
+fn a_formatted_copy_writes_the_text_the_html_fragment_and_the_rtf_together() {
+    let mut w = world();
+    let result = w.ctl.use_formatted_text(
+        "Hi <you>".into(),
+        snipdeck_symbols::TextFormat::Bold,
+        UseMode::Copy,
+    );
+    assert_eq!(result, UseResult::Done(UseOutcome::Copied));
+    let payload = &w.ctl.services().clipboard.written[0];
+    assert_eq!(
+        payload.data(),
+        [
+            Data::Text("Hi <you>".into()),
+            Data::Html("<b>Hi &lt;you&gt;</b>".into()),
+            Data::Rtf(br"{\rtf1\ansi\uc1{\b Hi <you>}}".to_vec()),
+        ]
+    );
+}
+
+#[test]
+fn the_html_of_a_formatted_copy_gets_correct_cf_html_offsets() {
+    let mut w = world();
+    w.ctl.use_formatted_text(
+        "Hé 😀".into(),
+        snipdeck_symbols::TextFormat::Underline,
+        UseMode::Copy,
+    );
+    let Data::Html(fragment) = &w.ctl.services().clipboard.written[0].data()[1] else {
+        panic!("the second representation is the HTML fragment");
+    };
+    let built = snipdeck_platform::cf_html::build(fragment).expect("fits");
+    let (start, end) = (
+        header_number(&built, "StartFragment"),
+        header_number(&built, "EndFragment"),
+    );
+    assert_eq!(
+        &built[start..end],
+        fragment.as_bytes(),
+        "byte offsets, not characters"
+    );
+    assert_eq!(
+        header_number(&built, "EndHTML"),
+        built.len() - 1,
+        "the NUL is outside EndHTML"
+    );
+    assert_eq!(
+        snipdeck_platform::cf_html::parse(&built).as_deref(),
+        Some(fragment.as_str())
+    );
+}
+
+#[test]
+fn a_formatted_paste_goes_to_the_target_with_every_format_and_names_nothing_odd() {
+    let mut w = world();
+    let result = w.ctl.use_formatted_text(
+        "Hi".into(),
+        snipdeck_symbols::TextFormat::Italic,
+        UseMode::Paste,
+    );
+    assert!(
+        matches!(result, UseResult::Done(UseOutcome::Pasted)),
+        "{result:?}"
+    );
+    assert_eq!(w.ctl.services().clipboard.written[0].data().len(), 3);
+    assert!(
+        !w.ctl.services().keyboard.sent.is_empty(),
+        "the paste key was sent"
+    );
+}
+
+#[test]
+fn a_blank_formatted_text_writes_nothing() {
+    let mut w = world();
+    assert_eq!(
+        w.ctl.use_formatted_text(
+            String::new(),
+            snipdeck_symbols::TextFormat::Bold,
+            UseMode::Copy
+        ),
+        UseResult::Failed
+    );
+    assert_eq!(w.ctl.services().clipboard.written.len(), 0);
+}

@@ -22,6 +22,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - Pasting into VS Code, Chrome, Edge and other apps built on Chromium or a web view gave nothing. Snipdeck now puts every format on the clipboard at once and restores your previous clipboard half a second after the paste. Unverified on Windows.
 
 ### Added
+- Symbols › Styles: a style now starts from the plain letters, so Bold on bold text stays bold and the other previews no longer change. New Format rows (bold, italic, bold italic, underline, strike) paste real formatting (HTML and RTF) that keeps the destination's font in Word, OneNote and Outlook. Unverified on Windows.
 - On Windows the list of every drop-down field opens in a window of its own, so it passes the window's edge (menus still clip). Unverified on Windows.
 - **Data-folder warning.** At start-up Snipdeck warns when the library is on a network drive (a share can copy it
   half-way or open it on two computers at once) or in a folder synced by a service (a synced copy is still a copy).

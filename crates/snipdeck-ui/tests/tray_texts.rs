@@ -27,7 +27,10 @@ fn the_tray_words_follow_the_selected_translation() {
         TrayTexts::get(&ui).get_pause_history().as_str(),
         "Pause Recent"
     );
+    // "Lock now" joins the menu only while a master password is set and the items are unlocked.
+    assert_eq!(TrayTexts::get(&ui).get_lock_now().as_str(), "Lock now");
     slint::select_bundled_translation("de").expect("de is bundled");
+    assert_eq!(TrayTexts::get(&ui).get_lock_now().as_str(), "Jetzt sperren");
     assert_eq!(
         words(&ui),
         [

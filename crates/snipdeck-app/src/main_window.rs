@@ -59,10 +59,11 @@ pub enum FilterTerm {
 fn trash_matches(entry: &TrashEntry, query: &Query) -> bool {
     let found = |term: &snipdeck_core::search::Term| {
         !snipdeck_core::search::find(&entry.label, term, true).is_empty()
-            || entry
-                .preview
-                .lines()
-                .any(|line| !snipdeck_core::search::find(line, term, false).is_empty())
+            || !entry.sensitive
+                && entry
+                    .preview
+                    .lines()
+                    .any(|line| !snipdeck_core::search::find(line, term, false).is_empty())
     };
     query.terms.iter().all(|t| found(t) != t.negated)
 }
@@ -1545,6 +1546,9 @@ impl MainModel {
                 Entry::Trashed(entry) => {
                     let key = Key::from(entry.target);
                     let preview = match key {
+                        // A sensitive item keeps no preview; should one exist (older data) it is
+                        // still never shown or searched: the row is masked.
+                        Key::Item(_) if entry.sensitive => String::new(),
                         // An untitled item's title is its preview: say it once.
                         Key::Item(_) if entry.preview == entry.label => String::new(),
                         Key::Item(_) | Key::Group(_) => entry.preview.clone(),
@@ -1559,7 +1563,7 @@ impl MainModel {
                             } else {
                                 ""
                             },
-                            false,
+                            entry.sensitive,
                             None,
                             &self.query,
                         )
@@ -1569,7 +1573,8 @@ impl MainModel {
                     Row {
                         key,
                         kind: entry.kind.unwrap_or(ItemKind::Text),
-                        sensitive: false,
+                        // Masked like everywhere else; never revealed here (`main_reveal`).
+                        sensitive: entry.sensitive,
                         title: entry.label.clone(),
                         preview,
                         list: None,
