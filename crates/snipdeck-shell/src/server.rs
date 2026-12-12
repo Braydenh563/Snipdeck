@@ -27,7 +27,7 @@ struct Factory {
 impl IClassFactory_Impl for Factory_Impl {
     fn CreateInstance(
         &self,
-        outer: Ref<IUnknown>,
+        outer: Ref<'_, IUnknown>,
         iid: *const GUID,
         object: *mut *mut c_void,
     ) -> Result<()> {

@@ -81,7 +81,7 @@ pub struct Command {
 }
 
 impl IExplorerCommand_Impl for Command_Impl {
-    fn GetTitle(&self, _items: Ref<IShellItemArray>) -> Result<PWSTR> {
+    fn GetTitle(&self, _items: Ref<'_, IShellItemArray>) -> Result<PWSTR> {
         let stored = registry::state().labels;
         let title = match (&stored, self.mode) {
             (Some(labels), SaveMode::Files) => labels.save_files.as_str(),
@@ -93,7 +93,7 @@ impl IExplorerCommand_Impl for Command_Impl {
         unsafe { SHStrDupW(PCWSTR(wide.as_ptr())) }
     }
 
-    fn GetIcon(&self, _items: Ref<IShellItemArray>) -> Result<PWSTR> {
+    fn GetIcon(&self, _items: Ref<'_, IShellItemArray>) -> Result<PWSTR> {
         // "<exe>,0": the application icon.
         let exe = app_exe().ok_or_else(|| windows::core::Error::from(E_NOTIMPL))?;
         let text = format!("{},0", exe.display());
@@ -102,7 +102,7 @@ impl IExplorerCommand_Impl for Command_Impl {
         unsafe { SHStrDupW(PCWSTR(wide.as_ptr())) }
     }
 
-    fn GetToolTip(&self, _items: Ref<IShellItemArray>) -> Result<PWSTR> {
+    fn GetToolTip(&self, _items: Ref<'_, IShellItemArray>) -> Result<PWSTR> {
         Err(E_NOTIMPL.into())
     }
 
@@ -110,13 +110,13 @@ impl IExplorerCommand_Impl for Command_Impl {
         Ok(self.id)
     }
 
-    fn GetState(&self, _items: Ref<IShellItemArray>, _ok_to_be_slow: BOOL) -> Result<u32> {
+    fn GetState(&self, _items: Ref<'_, IShellItemArray>, _ok_to_be_slow: BOOL) -> Result<u32> {
         // Quick: two registry reads and a file check.
         let shown = registry::state().enabled && app_exe().is_some();
         Ok(if shown { ECS_ENABLED.0 } else { ECS_HIDDEN.0 } as u32)
     }
 
-    fn Invoke(&self, items: Ref<IShellItemArray>, _context: Ref<IBindCtx>) -> Result<()> {
+    fn Invoke(&self, items: Ref<'_, IShellItemArray>, _context: Ref<'_, IBindCtx>) -> Result<()> {
         let items = items
             .ok()
             .map_err(|_| windows::core::Error::from(E_POINTER))?;
