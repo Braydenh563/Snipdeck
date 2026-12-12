@@ -267,6 +267,9 @@ msgstr "已粘贴全部 {} 项"
 msgid "Alpha"
 msgstr "透明度"
 
+msgid "Already at the first item."
+msgstr "已在第一个片段。"
+
 msgid "Already saved"
 msgstr "已保存"
 
@@ -2981,6 +2984,9 @@ msgstr "以纯文本粘贴"
 msgid "Paste as…"
 msgstr "粘贴为…"
 
+msgid "Paste from the first"
+msgstr "从第一个开始粘贴"
+
 msgid "Paste into {}"
 msgstr "粘贴到 {}"
 
@@ -2995,6 +3001,9 @@ msgstr "粘贴下一个片段"
 
 msgid "Paste next pastes the next item each time you press it."
 msgstr "“粘贴下一个”每按一次就粘贴下一个片段。"
+
+msgid "Paste previous"
+msgstr "粘贴上一个"
 
 msgid "Paste selected item as plain text"
 msgstr "将所选片段粘贴为纯文本"
@@ -3025,6 +3034,12 @@ msgstr "粘贴下一个片段"
 
 msgid "Paste the next item ({})"
 msgstr "粘贴下一个片段（{}）"
+
+msgid "Paste the previous item again"
+msgstr "再次粘贴上一个片段"
+
+msgid "Paste the previous item again ({})"
+msgstr "再次粘贴上一个片段 ({})"
 
 msgid "Paste the result"
 msgstr "粘贴结果"
@@ -3474,6 +3489,9 @@ msgstr "调整面板大小（方向键）"
 
 msgid "Resize detail pane"
 msgstr "调整详情窗格大小"
+
+msgid "Restart"
+msgstr "重新开始"
 
 msgid "Restore"
 msgstr "还原"
@@ -4056,6 +4074,12 @@ msgstr "方形"
 msgid "Star"
 msgstr "星形"
 
+msgid "Start again from the first item"
+msgstr "从第一个片段重新开始"
+
+msgid "Start again from the first item ({})"
+msgstr "从第一个片段重新开始 ({})"
+
 msgid "Start board"
 msgstr "起始看板"
 
@@ -4068,6 +4092,9 @@ msgstr "在面板或主窗口中开始输入，即可同时筛选所有列表。
 msgid "Start with Windows"
 msgstr "随 Windows 启动"
 
+msgid "Starts the paste stack over from its first item. Off until you choose one."
+msgstr "让粘贴堆栈从第一个片段重新开始。选择快捷键之前为关闭。"
+
 msgid "Startup"
 msgstr "启动"
 
@@ -4076,6 +4103,9 @@ msgstr "留在托盘"
 
 msgid "Step {} of {}"
 msgstr "第 {} 步，共 {} 步"
+
+msgid "Steps the paste stack back one item, so Paste next pastes it again. Off until you choose one."
+msgstr "让粘贴堆栈后退一个片段，这样“粘贴下一个”会再次粘贴它。选择快捷键之前为关闭。"
 
 msgid "Strength: fair"
 msgstr "强度：一般"
@@ -5012,6 +5042,9 @@ msgstr "可写入，空间充足。"
 
 msgid "Yes"
 msgstr "是"
+
+msgid "You are at the first item"
+msgstr "已在第一个片段"
 
 msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr "Snipdeck 的数据文件夹位于 {} 同步的文件夹中。同步客户端可能只复制一半资料库，或在两台电脑上同时打开它，从而造成损坏。请将资料库放在本地磁盘上，并把备份也保存在那里。"

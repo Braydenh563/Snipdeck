@@ -141,6 +141,11 @@ pub struct StackView {
     /// The chord is set but its registration failed (taken by another program, unusable): it does
     /// nothing until another one is chosen in Settings.
     pub chord_failed: bool,
+    /// The Paste previous and Paste from the first chords (trimmed; empty = none), for the
+    /// tooltips of the bar's Back and Restart.
+    pub back_chord: String,
+    /// See [`back_chord`](Self::back_chord).
+    pub restart_chord: String,
 }
 
 /// The toast on screen.

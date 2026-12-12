@@ -589,8 +589,13 @@ export component PanelWindow inherits Window {
     in property <string> stack-chord: "";
     // The Paste next chord is set but could not be registered.
     in property <bool> stack-chord-failed: false;
+    // The Paste previous / Paste from the first chords (empty = none), named in the buttons' tooltips.
+    in property <string> stack-back-chord: "";
+    in property <string> stack-restart-chord: "";
     // The bar's "Paste next" button: the same walk the hotkey takes.
     callback stack-pasted-next();
+    callback stack-back();
+    callback stack-restart();
     callback stack-ended();
     // Shift was held when the item menu's row was chosen (a colour's Paste as then copies).
     in-out property <bool> item-menu-shift: false;
@@ -3147,7 +3152,7 @@ export component PanelWindow inherits Window {
                 if root.stack-visible: Rectangle {
                     // Two lines (where the bar stands, then what the Paste next chord does): the same 40 px as the one
                     // line it was, taller only with the text size.
-                    height: max(Space.s8 + Space.s2, Type.line-sm * 2 + Space.s2);
+                    height: stack-col.preferred-height;
                     background: Theme.accent-subtle;
                     // A group of controls (Paste next, End), not one text: a screen reader must reach the buttons.
                     accessible-role: AccessibleRole.groupbox;
@@ -3156,10 +3161,12 @@ export component PanelWindow inherits Window {
                         + (root.stack-chord == ""
                             ? @tr("Set a Paste next shortcut in Settings")
                             : (root.stack-chord-failed ? @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord) : @tr("Press {} in your app to paste the next item", root.stack-chord)));
+                    stack-col := VerticalLayout {
                     HorizontalLayout {
                         padding-left: Space.s3;
                         padding-right: Space.s2;
                         spacing: Space.s2;
+                        height: max(Space.s8 + Space.s2, Type.line-sm * 2 + Space.s2);
                         VerticalLayout {
                             horizontal-stretch: 1;
                             alignment: center;
@@ -3199,6 +3206,36 @@ export component PanelWindow inherits Window {
                                 }
                             }
                         }
+                        Button {
+                            text: root.stack-running ? @tr("End stack") : @tr("Clear");
+                            variant: ButtonVariant.ghost;
+                            size: ButtonSize.sm;
+                            y: (parent.height - self.height) / 2;
+                            clicked => { root.stack-ended(); }
+                        }
+                    }
+                    // The way through the stack: back one, paste the next, start over. Under the text, because beside it the
+                    // 320 px Panel has no room for the text and four buttons (the Panel's narrowest width).
+                    HorizontalLayout {
+                        padding-left: Space.s3;
+                        padding-right: Space.s2;
+                        padding-bottom: Space.s2;
+                        spacing: Space.s2;
+                        alignment: start;
+                        Rectangle {
+                            width: stack-back-button.preferred-width;
+                            stack-back-button := Button {
+                                text: @tr("Back");
+                                size: ButtonSize.sm;
+                                enabled: root.stack-position > 0;
+                                tooltip: root.stack-position == 0 ? @tr("You are at the first item")
+                                    : (root.stack-back-chord == "" ? @tr("Paste the previous item again") : @tr("Paste the previous item again ({})", root.stack-back-chord));
+                                clicked => { root.stack-back(); }
+                            }
+                            if root.stack-position == 0: TouchArea {
+                                changed has-hover => { root.tip-set(stack-back-button.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover); }
+                            }
+                        }
                         Rectangle {
                             width: stack-next-button.preferred-width;
                             stack-next-button := Button {
@@ -3215,13 +3252,21 @@ export component PanelWindow inherits Window {
                                 changed has-hover => { root.tip-set(stack-next-button.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover); }
                             }
                         }
-                        Button {
-                            text: root.stack-running ? @tr("End stack") : @tr("Clear");
-                            variant: ButtonVariant.ghost;
-                            size: ButtonSize.sm;
-                            y: (parent.height - self.height) / 2;
-                            clicked => { root.stack-ended(); }
+                        Rectangle {
+                            width: stack-restart-button.preferred-width;
+                            stack-restart-button := Button {
+                                text: @tr("Restart");
+                                size: ButtonSize.sm;
+                                enabled: root.stack-position > 0;
+                                tooltip: root.stack-position == 0 ? @tr("You are at the first item")
+                                    : (root.stack-restart-chord == "" ? @tr("Start again from the first item") : @tr("Start again from the first item ({})", root.stack-restart-chord));
+                                clicked => { root.stack-restart(); }
+                            }
+                            if root.stack-position == 0: TouchArea {
+                                changed has-hover => { root.tip-set(stack-restart-button.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover); }
+                            }
                         }
+                    }
                     }
                 }
 

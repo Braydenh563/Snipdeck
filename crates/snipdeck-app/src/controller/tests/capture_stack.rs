@@ -467,3 +467,127 @@ fn the_paste_next_hotkey_with_nothing_marked_walks_the_list() {
     assert_eq!(pasted(&w), ["first"]);
     assert_eq!(w.ctl.view().stack, None);
 }
+
+#[test]
+fn back_steps_the_stack_back_so_the_last_item_is_pasted_again() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.toggle_stack_mark(w.ids[2]);
+    w.ctl.paste_next();
+    w.ctl.paste_next();
+    assert_eq!(w.ctl.view().stack.expect("two pasted").position, 2);
+
+    w.ctl.paste_back();
+    let stack = w.ctl.view().stack.expect("one pasted");
+    assert_eq!((stack.position, stack.next_title.as_str()), (1, "Two"));
+    w.ctl.paste_next();
+    assert_eq!(
+        pasted(&w),
+        ["first", "second", "second"],
+        "back re-pastes the item pasted last"
+    );
+    assert_eq!(w.ctl.view().stack.expect("two pasted").position, 2);
+}
+
+#[test]
+fn back_and_restart_at_the_first_item_say_so_and_change_nothing() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.paste_back();
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::PasteNextAtStart)
+    );
+    w.ctl.paste_restart();
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::PasteNextAtStart)
+    );
+    let stack = w.ctl.view().stack.expect("still marked");
+    assert_eq!((stack.count, stack.position), (2, 0));
+}
+
+#[test]
+fn restart_starts_over_and_lets_the_stack_be_marked_again() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.paste_next();
+    w.ctl.paste_next();
+    w.ctl.paste_restart();
+    let stack = w.ctl.view().stack.expect("marks stay");
+    assert_eq!(
+        (
+            stack.count,
+            stack.running,
+            stack.position,
+            stack.next_title.as_str()
+        ),
+        (2, false, 0, "One")
+    );
+    w.ctl.toggle_stack_mark(w.ids[2]);
+    assert_eq!(
+        w.ctl.view().stack.expect("marked again").count,
+        3,
+        "nothing is pasted any more, so marking works"
+    );
+    w.ctl.paste_next();
+    assert_eq!(pasted(&w), ["first", "second", "first"]);
+}
+
+#[test]
+fn back_after_the_last_item_pastes_it_again_instead_of_finishing() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.paste_next();
+    w.ctl.paste_next();
+    w.ctl.paste_back();
+    w.ctl.paste_next();
+    assert_eq!(pasted(&w), ["first", "second", "second"]);
+    assert!(w.ctl.view().stack.is_some(), "the stack is still there");
+}
+
+#[test]
+fn the_back_and_restart_hotkeys_do_the_same_with_the_panel_hidden() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.toggle_stack_mark(w.ids[2]);
+    w.ctl.hide();
+    w.ctl.on_hotkey(HotkeyAction::PasteNext);
+    w.ctl.drain_paste();
+    w.ctl.on_hotkey(HotkeyAction::PasteNext);
+    w.ctl.drain_paste();
+    w.ctl.on_hotkey(HotkeyAction::PasteBack);
+    assert_eq!(w.ctl.view().stack.expect("stack").position, 1);
+    w.ctl.on_hotkey(HotkeyAction::PasteRestart);
+    assert_eq!(w.ctl.view().stack.expect("stack").position, 0);
+}
+
+#[test]
+fn the_bar_carries_the_back_and_restart_chords_when_they_are_set() {
+    let mut settings = Settings {
+        panel_pinned: true,
+        ..Settings::new_install()
+    };
+    let mut w = world_with(Some(outlook()), settings.clone());
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    let stack = w.ctl.view().stack.expect("marked");
+    assert_eq!(
+        (stack.back_chord.as_str(), stack.restart_chord.as_str()),
+        ("", ""),
+        "both are off on a new install"
+    );
+    settings.hotkeys.paste_back = " Ctrl+Shift+B ".into();
+    settings.hotkeys.paste_restart = "Ctrl+Shift+R".into();
+    let mut w = world_with(Some(outlook()), settings);
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    let stack = w.ctl.view().stack.expect("marked");
+    assert_eq!(
+        (stack.back_chord.as_str(), stack.restart_chord.as_str()),
+        ("Ctrl+Shift+B", "Ctrl+Shift+R")
+    );
+}

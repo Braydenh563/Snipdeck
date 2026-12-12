@@ -1194,6 +1194,8 @@ where
             let used = ctl.paste_next();
             used.map_or_else(Vec::new, |used| ctl.after_use(&used))
         });
+        wire!(on_stack_back, |ctl| ctl.paste_back());
+        wire!(on_stack_restart, |ctl| ctl.paste_restart());
         wire!(on_stack_ended, |ctl| ctl.end_stack());
         wire_effects!(on_frame_key, |ctl, dx, dy, coarse| ctl
             .frame_key(dx, dy, coarse));
@@ -2129,6 +2131,8 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
         window.set_stack_position(to_i32(stack.position));
         window.set_stack_next_title(stack.next_title.as_str().into());
         window.set_stack_chord(stack.chord.as_str().into());
+        window.set_stack_back_chord(stack.back_chord.as_str().into());
+        window.set_stack_restart_chord(stack.restart_chord.as_str().into());
     }
     if differs(&|p| p.board_name == view.board_name) {
         window.set_board_name(view.board_name.as_str().into());

@@ -269,6 +269,9 @@ msgstr "Les {} collés"
 msgid "Alpha"
 msgstr "Alpha"
 
+msgid "Already at the first item."
+msgstr "Déjà au premier extrait."
+
 msgid "Already saved"
 msgstr "Déjà enregistré"
 
@@ -2997,6 +3000,9 @@ msgstr "Coller en texte brut"
 msgid "Paste as…"
 msgstr "Coller en tant que…"
 
+msgid "Paste from the first"
+msgstr "Coller depuis le premier"
+
 msgid "Paste into {}"
 msgstr "Coller dans {}"
 
@@ -3011,6 +3017,9 @@ msgstr "Coller l’extrait suivant"
 
 msgid "Paste next pastes the next item each time you press it."
 msgstr "Coller le suivant colle l’extrait suivant à chaque pression."
+
+msgid "Paste previous"
+msgstr "Coller le précédent"
 
 msgid "Paste selected item as plain text"
 msgstr "Coller l’extrait sélectionné en texte brut"
@@ -3041,6 +3050,12 @@ msgstr "Coller l’extrait suivant"
 
 msgid "Paste the next item ({})"
 msgstr "Coller l’extrait suivant ({})"
+
+msgid "Paste the previous item again"
+msgstr "Coller à nouveau l’extrait précédent"
+
+msgid "Paste the previous item again ({})"
+msgstr "Coller à nouveau l’extrait précédent ({})"
 
 msgid "Paste the result"
 msgstr "Coller le résultat"
@@ -3492,6 +3507,9 @@ msgstr "Redimensionner le panneau (flèches)"
 
 msgid "Resize detail pane"
 msgstr "Redimensionner le volet de détails"
+
+msgid "Restart"
+msgstr "Recommencer"
 
 msgid "Restore"
 msgstr "Restaurer"
@@ -4079,6 +4097,12 @@ msgstr "Carré"
 msgid "Star"
 msgstr "Étoile"
 
+msgid "Start again from the first item"
+msgstr "Recommencer au premier extrait"
+
+msgid "Start again from the first item ({})"
+msgstr "Recommencer au premier extrait ({})"
+
 msgid "Start board"
 msgstr "Tableau de démarrage"
 
@@ -4091,6 +4115,9 @@ msgstr "Commencez à taper dans le panneau ou la fenêtre principale pour filtre
 msgid "Start with Windows"
 msgstr "Démarrer avec Windows"
 
+msgid "Starts the paste stack over from its first item. Off until you choose one."
+msgstr "Reprend la pile à coller au premier extrait. Désactivé tant que vous n’en choisissez pas un."
+
 msgid "Startup"
 msgstr "Démarrage"
 
@@ -4099,6 +4126,9 @@ msgstr "Rester dans la zone de notification"
 
 msgid "Step {} of {}"
 msgstr "Étape {} sur {}"
+
+msgid "Steps the paste stack back one item, so Paste next pastes it again. Off until you choose one."
+msgstr "Recule d’un extrait dans la pile à coller, pour que « Coller le suivant » le colle à nouveau. Désactivé tant que vous n’en choisissez pas un."
 
 msgid "Strength: fair"
 msgstr "Force : moyenne"
@@ -5044,6 +5074,9 @@ msgstr "Accessible en écriture, avec de la place."
 
 msgid "Yes"
 msgstr "Oui"
+
+msgid "You are at the first item"
+msgstr "Vous êtes au premier extrait"
 
 msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr "Le dossier de données de Snipdeck est dans un dossier que {} synchronise. Un client de synchronisation peut copier la bibliothèque à moitié ou l’ouvrir sur deux ordinateurs à la fois, ce qui peut l’endommager. Gardez la bibliothèque sur un disque local et placez-y les sauvegardes."

@@ -269,6 +269,9 @@ msgstr "Todos os {} colados"
 msgid "Alpha"
 msgstr "Alfa"
 
+msgid "Already at the first item."
+msgstr "Você já está no primeiro trecho."
+
 msgid "Already saved"
 msgstr "Já salvo"
 
@@ -2997,6 +3000,9 @@ msgstr "Colar como texto simples"
 msgid "Paste as…"
 msgstr "Colar como…"
 
+msgid "Paste from the first"
+msgstr "Colar desde o primeiro"
+
 msgid "Paste into {}"
 msgstr "Colar em {}"
 
@@ -3011,6 +3017,9 @@ msgstr "Colar o próximo trecho"
 
 msgid "Paste next pastes the next item each time you press it."
 msgstr "Colar próximo cola o próximo trecho a cada vez que você pressiona."
+
+msgid "Paste previous"
+msgstr "Colar o anterior"
 
 msgid "Paste selected item as plain text"
 msgstr "Colar o trecho selecionado como texto simples"
@@ -3041,6 +3050,12 @@ msgstr "Colar o próximo trecho"
 
 msgid "Paste the next item ({})"
 msgstr "Colar o próximo trecho ({})"
+
+msgid "Paste the previous item again"
+msgstr "Colar de novo o trecho anterior"
+
+msgid "Paste the previous item again ({})"
+msgstr "Colar de novo o trecho anterior ({})"
 
 msgid "Paste the result"
 msgstr "Colar o resultado"
@@ -3492,6 +3507,9 @@ msgstr "Redimensionar painel (setas)"
 
 msgid "Resize detail pane"
 msgstr "Redimensionar o painel de detalhes"
+
+msgid "Restart"
+msgstr "Reiniciar"
 
 msgid "Restore"
 msgstr "Restaurar"
@@ -4079,6 +4097,12 @@ msgstr "Quadrado"
 msgid "Star"
 msgstr "Estrela"
 
+msgid "Start again from the first item"
+msgstr "Recomeçar do primeiro trecho"
+
+msgid "Start again from the first item ({})"
+msgstr "Recomeçar do primeiro trecho ({})"
+
 msgid "Start board"
 msgstr "Quadro inicial"
 
@@ -4091,6 +4115,9 @@ msgstr "Comece a digitar no painel ou na janela principal para filtrar todas as 
 msgid "Start with Windows"
 msgstr "Iniciar com o Windows"
 
+msgid "Starts the paste stack over from its first item. Off until you choose one."
+msgstr "Recomeça a pilha de colagem do primeiro trecho. Desativado até você escolher um atalho."
+
 msgid "Startup"
 msgstr "Inicialização"
 
@@ -4099,6 +4126,9 @@ msgstr "Ficar na bandeja"
 
 msgid "Step {} of {}"
 msgstr "Etapa {} de {}"
+
+msgid "Steps the paste stack back one item, so Paste next pastes it again. Off until you choose one."
+msgstr "Volta um trecho na pilha de colagem, para que “Colar o próximo” o cole de novo. Desativado até você escolher um atalho."
 
 msgid "Strength: fair"
 msgstr "Força: razoável"
@@ -5044,6 +5074,9 @@ msgstr "Gravável, com bastante espaço."
 
 msgid "Yes"
 msgstr "Sim"
+
+msgid "You are at the first item"
+msgstr "Você está no primeiro trecho"
 
 msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr "A pasta de dados do Snipdeck está em uma pasta que o {} sincroniza. Um cliente de sincronização pode copiar a biblioteca pela metade ou abri-la em dois computadores ao mesmo tempo, o que pode danificá-la. Mantenha a biblioteca em um disco local e guarde os backups lá."

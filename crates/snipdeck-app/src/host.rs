@@ -646,6 +646,8 @@ pub const fn id_of(action: HotkeyAction) -> u32 {
         HotkeyAction::Picker => 2,
         HotkeyAction::Capture => 3,
         HotkeyAction::PasteNext => 4,
+        HotkeyAction::PasteBack => 5,
+        HotkeyAction::PasteRestart => 6,
     }
 }
 

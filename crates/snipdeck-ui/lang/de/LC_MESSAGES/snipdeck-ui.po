@@ -269,6 +269,9 @@ msgstr "Alle {} eingefügt"
 msgid "Alpha"
 msgstr "Alpha"
 
+msgid "Already at the first item."
+msgstr "Schon beim ersten Textbaustein."
+
 msgid "Already saved"
 msgstr "Bereits gespeichert"
 
@@ -2997,6 +3000,9 @@ msgstr "Als reinen Text einfügen"
 msgid "Paste as…"
 msgstr "Einfügen als…"
 
+msgid "Paste from the first"
+msgstr "Von vorn einfügen"
+
 msgid "Paste into {}"
 msgstr "In {} einfügen"
 
@@ -3011,6 +3017,9 @@ msgstr "Nächsten Textbaustein einfügen"
 
 msgid "Paste next pastes the next item each time you press it."
 msgstr "„Nächstes einfügen“ fügt bei jedem Druck den nächsten Textbaustein ein."
+
+msgid "Paste previous"
+msgstr "Vorherigen einfügen"
 
 msgid "Paste selected item as plain text"
 msgstr "Ausgewählten Textbaustein als reinen Text einfügen"
@@ -3041,6 +3050,12 @@ msgstr "Nächsten Textbaustein einfügen"
 
 msgid "Paste the next item ({})"
 msgstr "Nächsten Textbaustein einfügen ({})"
+
+msgid "Paste the previous item again"
+msgstr "Den vorherigen Textbaustein erneut einfügen"
+
+msgid "Paste the previous item again ({})"
+msgstr "Den vorherigen Textbaustein erneut einfügen ({})"
 
 msgid "Paste the result"
 msgstr "Ergebnis einfügen"
@@ -3492,6 +3507,9 @@ msgstr "Fenstergröße ändern (Pfeiltasten)"
 
 msgid "Resize detail pane"
 msgstr "Größe des Detailbereichs ändern"
+
+msgid "Restart"
+msgstr "Von vorn"
 
 msgid "Restore"
 msgstr "Wiederherstellen"
@@ -4079,6 +4097,12 @@ msgstr "Quadrat"
 msgid "Star"
 msgstr "Stern"
 
+msgid "Start again from the first item"
+msgstr "Wieder beim ersten Textbaustein beginnen"
+
+msgid "Start again from the first item ({})"
+msgstr "Wieder beim ersten Textbaustein beginnen ({})"
+
 msgid "Start board"
 msgstr "Startboard"
 
@@ -4091,6 +4115,9 @@ msgstr "Tippe im Panel oder im Hauptfenster los, um alle Listen auf einmal zu fi
 msgid "Start with Windows"
 msgstr "Mit Windows starten"
 
+msgid "Starts the paste stack over from its first item. Off until you choose one."
+msgstr "Beginnt den Einfügestapel wieder beim ersten Textbaustein. Aus, bis Sie eine Tastenkombination wählen."
+
 msgid "Startup"
 msgstr "Start"
 
@@ -4099,6 +4126,9 @@ msgstr "Im Tray bleiben"
 
 msgid "Step {} of {}"
 msgstr "Schritt {} von {}"
+
+msgid "Steps the paste stack back one item, so Paste next pastes it again. Off until you choose one."
+msgstr "Geht im Einfügestapel einen Textbaustein zurück, sodass „Nächsten einfügen“ ihn erneut einfügt. Aus, bis Sie eine Tastenkombination wählen."
 
 msgid "Strength: fair"
 msgstr "Stärke: ausreichend"
@@ -5044,6 +5074,9 @@ msgstr "Beschreibbar, mit viel Platz."
 
 msgid "Yes"
 msgstr "Ja"
+
+msgid "You are at the first item"
+msgstr "Sie sind beim ersten Textbaustein"
 
 msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr "Der Snipdeck-Datenordner liegt in einem Ordner, den {} synchronisiert. Ein Synchronisierungsclient kann die Bibliothek halb kopieren oder auf zwei Computern gleichzeitig öffnen, was sie beschädigen kann. Halte die Bibliothek auf einem lokalen Datenträger und lege Sicherungen dort ab."

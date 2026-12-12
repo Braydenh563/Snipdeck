@@ -107,12 +107,14 @@ use Scope::{Anywhere, Editors, Main, Panel, Picker, Unlock};
 
 /// Every shortcut, in the order of `ShortcutTexts.titles` (a test in `tests/help_window.rs` checks the
 /// length) and grouped by scope in the order of [`Scope::ALL`].
-pub const CATALOGUE: [Shortcut; 104] = [
+pub const CATALOGUE: [Shortcut; 106] = [
     // Anywhere in Windows.
     global(HotkeyAction::TogglePanel),
     global(HotkeyAction::Picker),
     global(HotkeyAction::Capture),
     global(HotkeyAction::PasteNext),
+    global(HotkeyAction::PasteBack),
+    global(HotkeyAction::PasteRestart),
     // Typed in any program (Windows only): the Trigger field of an item, and the suggestion hint.
     plain(Anywhere, "Trigger", "The item’s trigger"),
     custom(Anywhere, &["Tab"], "Tab while the suggestion hint shows"),
@@ -415,6 +417,8 @@ mod tests {
             picker: String::new(),
             capture: String::new(),
             paste_next: String::new(),
+            paste_back: String::new(),
+            paste_restart: String::new(),
         };
         groups_of(&catalogue, &titles, &KeyWords::english(), &off, query)
             .into_iter()

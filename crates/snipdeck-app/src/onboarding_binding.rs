@@ -41,6 +41,8 @@ fn chord_text(hotkeys: &Hotkeys, action: HotkeyAction) -> &str {
         HotkeyAction::Picker => &hotkeys.picker,
         HotkeyAction::Capture => &hotkeys.capture,
         HotkeyAction::PasteNext => &hotkeys.paste_next,
+        HotkeyAction::PasteBack => &hotkeys.paste_back,
+        HotkeyAction::PasteRestart => &hotkeys.paste_restart,
     }
 }
 
@@ -59,7 +61,7 @@ struct TourCore<C: Clipboard, K, T> {
     controller: Rc<RefCell<Controller<Store, C, K, T>>>,
     window: slint::Weak<ui::OnboardingWindow>,
     host: Rc<dyn SettingsHost>,
-    /// Why each shortcut (in [`HotkeyAction::ALL`] order) was refused; empty when it was not.
+    /// Why each shortcut (in [`HotkeyAction::CORE`] order) was refused; empty when it was not.
     conflicts: RefCell<Vec<String>>,
     /// The Start with Windows entry could not be changed.
     autostart_failed: RefCell<Option<ToastMessage>>,
@@ -136,7 +138,7 @@ where
         window.set_step_count(to_i32(TourStep::ALL.len()));
         let rows: Vec<HotkeyRow> = {
             let conflicts = self.conflicts.borrow();
-            HotkeyAction::ALL
+            HotkeyAction::CORE
                 .into_iter()
                 .enumerate()
                 .map(|(i, action)| {
@@ -212,7 +214,7 @@ where
     }
 
     fn hotkey_recorded(self: &Rc<Self>, index: usize, combo: &str) {
-        let Some(action) = HotkeyAction::ALL.get(index).copied() else {
+        let Some(action) = HotkeyAction::CORE.get(index).copied() else {
             return;
         };
         let current = self.controller.borrow().settings().hotkeys.clone();
@@ -238,7 +240,7 @@ where
     }
 
     fn hotkey_test(self: &Rc<Self>, index: usize) {
-        let Some(action) = HotkeyAction::ALL.get(index).copied() else {
+        let Some(action) = HotkeyAction::CORE.get(index).copied() else {
             return;
         };
         self.act(|ctl| {
@@ -251,7 +253,7 @@ where
     }
 
     fn hotkey_cleared(self: &Rc<Self>, index: usize) {
-        let Some(action) = HotkeyAction::ALL.get(index).copied() else {
+        let Some(action) = HotkeyAction::CORE.get(index).copied() else {
             return;
         };
         let current = self.controller.borrow().settings().hotkeys.clone();
@@ -333,7 +335,7 @@ where
                 controller: Rc::clone(this),
                 window: window.as_weak(),
                 host,
-                conflicts: RefCell::new(vec![String::new(); HotkeyAction::ALL.len()]),
+                conflicts: RefCell::new(vec![String::new(); HotkeyAction::CORE.len()]),
                 autostart_failed: RefCell::new(None),
                 shown_hotkeys: RefCell::new(None),
                 drawn: Cell::new(false),

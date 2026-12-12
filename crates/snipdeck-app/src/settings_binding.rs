@@ -700,6 +700,8 @@ pub(crate) const fn action_name(action: HotkeyAction) -> &'static str {
         HotkeyAction::Picker => "Open the Picker",
         HotkeyAction::Capture => "Quick capture",
         HotkeyAction::PasteNext => "Paste next",
+        HotkeyAction::PasteBack => "Paste previous",
+        HotkeyAction::PasteRestart => "Paste from the first",
     }
 }
 
@@ -715,6 +717,8 @@ where
         HotkeyAction::Picker => t.invoke_action_picker(),
         HotkeyAction::Capture => t.invoke_action_capture(),
         HotkeyAction::PasteNext => t.invoke_action_paste_next(),
+        HotkeyAction::PasteBack => t.invoke_action_paste_back(),
+        HotkeyAction::PasteRestart => t.invoke_action_paste_restart(),
     }
     .into()
 }
@@ -1048,7 +1052,7 @@ fn scan_backups(
 /// What the page remembers between redraws: the reasons things were refused, and the backups on disk.
 #[derive(Default)]
 struct PageState {
-    hotkey_conflicts: [String; 4],
+    hotkey_conflicts: [String; HotkeyAction::ALL.len()],
     paste_rule_error: String,
     no_history_error: String,
     /// This library's backups, then another library's (from `own_backups` on).
@@ -1208,6 +1212,8 @@ where
                 HotkeyAction::Picker => &settings.hotkeys.picker,
                 HotkeyAction::Capture => &settings.hotkeys.capture,
                 HotkeyAction::PasteNext => &settings.hotkeys.paste_next,
+                HotkeyAction::PasteBack => &settings.hotkeys.paste_back,
+                HotkeyAction::PasteRestart => &settings.hotkeys.paste_restart,
             };
             let note = if value.is_empty() || controller.hotkeys_paused() {
                 None
@@ -3400,6 +3406,8 @@ mod tests {
             picker: "Ctrl+Shift+Y".into(),
             capture: String::new(),
             paste_next: String::new(),
+            paste_back: String::new(),
+            paste_restart: String::new(),
         };
         let problems = apply_hotkeys(&mut backend, &clash);
         assert_eq!(problems.len(), 1);
@@ -3414,6 +3422,8 @@ mod tests {
             picker: "Ctrl+Shift+U".into(),
             capture: String::new(),
             paste_next: String::new(),
+            paste_back: String::new(),
+            paste_restart: String::new(),
         };
         assert_eq!(apply_hotkeys(&mut backend, &before), Vec::new());
         let swapped = Hotkeys {

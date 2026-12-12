@@ -562,7 +562,7 @@ struct Session {
     /// Which shortcuts were heard during a test, in the order of [`HotkeyAction::ALL`].
     /// A fingerprint of the chord each shortcut had when the "press it now" test heard it; a
     /// changed chord is untested again.
-    hotkeys_heard: [Option<u64>; 4],
+    hotkeys_heard: [Option<u64>; HotkeyAction::ALL.len()],
     /// The Panel's clock tab is the one selected.
     recent_open: bool,
     /// The last settings save failed and the user was told.
@@ -1166,6 +1166,14 @@ where
             }
             HotkeyAction::PasteNext => {
                 self.paste_next();
+                Vec::new()
+            }
+            HotkeyAction::PasteBack => {
+                self.paste_back();
+                Vec::new()
+            }
+            HotkeyAction::PasteRestart => {
+                self.paste_restart();
                 Vec::new()
             }
         }

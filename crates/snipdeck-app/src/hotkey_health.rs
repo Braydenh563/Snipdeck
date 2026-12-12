@@ -65,6 +65,8 @@ pub fn chord_text(hotkeys: &Hotkeys, action: HotkeyAction) -> &str {
         HotkeyAction::Picker => &hotkeys.picker,
         HotkeyAction::Capture => &hotkeys.capture,
         HotkeyAction::PasteNext => &hotkeys.paste_next,
+        HotkeyAction::PasteBack => &hotkeys.paste_back,
+        HotkeyAction::PasteRestart => &hotkeys.paste_restart,
     }
 }
 

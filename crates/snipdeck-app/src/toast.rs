@@ -174,6 +174,8 @@ pub enum ToastMessage {
     FormClosed,
     /// "The taskbar is on that edge. Pick another edge, or move the taskbar."
     TaskbarEdge,
+    /// "Already at the first item." (Paste previous or Paste from the first with nothing pasted yet)
+    PasteNextAtStart,
     /// "That was the last one. Paste next starts again from the first."
     PasteNextFinished,
     /// "{chord} is used by another app. Choose another in Settings."

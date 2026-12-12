@@ -267,6 +267,9 @@ msgstr "{} 件すべて貼り付け済み"
 msgid "Alpha"
 msgstr "アルファ"
 
+msgid "Already at the first item."
+msgstr "すでに最初のスニペットです。"
+
 msgid "Already saved"
 msgstr "保存済み"
 
@@ -2981,6 +2984,9 @@ msgstr "プレーンテキストで貼り付け"
 msgid "Paste as…"
 msgstr "形式を指定して貼り付け…"
 
+msgid "Paste from the first"
+msgstr "最初から貼り付け"
+
 msgid "Paste into {}"
 msgstr "{} に貼り付け"
 
@@ -2995,6 +3001,9 @@ msgstr "次のスニペットを貼り付け"
 
 msgid "Paste next pastes the next item each time you press it."
 msgstr "「次を貼り付け」は、押すたびに次のスニペットを貼り付けます。"
+
+msgid "Paste previous"
+msgstr "前を貼り付け"
 
 msgid "Paste selected item as plain text"
 msgstr "選択したスニペットをプレーンテキストで貼り付け"
@@ -3025,6 +3034,12 @@ msgstr "次のスニペットを貼り付け"
 
 msgid "Paste the next item ({})"
 msgstr "次のスニペットを貼り付け ({})"
+
+msgid "Paste the previous item again"
+msgstr "前のスニペットをもう一度貼り付けます"
+
+msgid "Paste the previous item again ({})"
+msgstr "前のスニペットをもう一度貼り付けます ({})"
 
 msgid "Paste the result"
 msgstr "結果を貼り付け"
@@ -3474,6 +3489,9 @@ msgstr "パネルのサイズ変更（矢印キー）"
 
 msgid "Resize detail pane"
 msgstr "詳細ペインのサイズを変更"
+
+msgid "Restart"
+msgstr "最初から"
 
 msgid "Restore"
 msgstr "復元"
@@ -4056,6 +4074,12 @@ msgstr "四角"
 msgid "Star"
 msgstr "星"
 
+msgid "Start again from the first item"
+msgstr "最初のスニペットからやり直します"
+
+msgid "Start again from the first item ({})"
+msgstr "最初のスニペットからやり直します ({})"
+
 msgid "Start board"
 msgstr "開始ボード"
 
@@ -4068,6 +4092,9 @@ msgstr "パネルやメインウィンドウで入力すると、すべてのリ
 msgid "Start with Windows"
 msgstr "Windows の起動時に開始"
 
+msgid "Starts the paste stack over from its first item. Off until you choose one."
+msgstr "貼り付けスタックを最初のスニペットからやり直します。ショートカットを選ぶまでオフです。"
+
 msgid "Startup"
 msgstr "起動"
 
@@ -4076,6 +4103,9 @@ msgstr "トレイに常駐"
 
 msgid "Step {} of {}"
 msgstr "ステップ {} / {}"
+
+msgid "Steps the paste stack back one item, so Paste next pastes it again. Off until you choose one."
+msgstr "貼り付けスタックをスニペット1つ分戻し、「次を貼り付け」でもう一度貼り付けられるようにします。ショートカットを選ぶまでオフです。"
 
 msgid "Strength: fair"
 msgstr "強度：普通"
@@ -5012,6 +5042,9 @@ msgstr "書き込めます。空き容量も十分です。"
 
 msgid "Yes"
 msgstr "はい"
+
+msgid "You are at the first item"
+msgstr "最初のスニペットです"
 
 msgid "Your Snipdeck data folder is in a folder {} syncs. A sync client can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr "Snipdeck のデータフォルダーが {} で同期されるフォルダーの中にあります。同期クライアントによってライブラリが途中までコピーされたり、2 台のコンピューターで同時に開かれたりして、壊れるおそれがあります。ライブラリはローカルディスクに置き、バックアップもそこに保存してください。"

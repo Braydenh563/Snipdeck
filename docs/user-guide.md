@@ -198,6 +198,10 @@ A paste stack is a queue you choose yourself.
    press (yours, if you changed it in Settings; with none set, or one another app already uses, the line
    offers to open Settings). The first mark of a session also says so in a message.
 
+The strip's second row has **Back** (the next press pastes the item you pasted last once more) and **Restart**
+(start again from the first item, and mark more items), both off at the first item. In **Settings > Shortcuts**
+you can give them shortcuts too (**Paste previous** and **Paste from the first**); they have none until you do.
+
 `Esc` in the Panel, the **End stack** button, or pasting the last item ends the stack. **Clear** (before
 anything is pasted) drops the marks.
 

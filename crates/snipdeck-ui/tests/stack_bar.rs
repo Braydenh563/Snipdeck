@@ -13,8 +13,10 @@ use snipdeck_ui::{
 mod fixture;
 
 const SIZE: (u32, u32) = (320, 560);
-/// The Paste next button's middle, in the bar at the bottom of the 320 x 560 Panel.
-const BUTTON: (f32, f32) = (190.0, 540.0);
+/// The middles of the three buttons of the bar's second row, in the 320 x 560 Panel: Back, Paste next, Restart.
+const BACK: (f32, f32) = (30.0, 545.0);
+const BUTTON: (f32, f32) = (97.0, 545.0);
+const RESTART: (f32, f32) = (173.0, 545.0);
 
 fn click(h: &Harness<PanelWindow>, (x, y): (f32, f32)) {
     use slint::{LogicalPosition, platform::PointerEventButton, platform::WindowEvent};
@@ -82,8 +84,8 @@ fn the_bar_without_a_chord_offers_settings() {
     let seen = opened.clone();
     h.component
         .on_settings_requested(move || seen.set(seen.get() + 1));
-    // The line is the second of the two; its middle is 8 px above the bar's bottom edge.
-    let at = (60.0, f32::from(u16::try_from(SIZE.1).unwrap_or(0)) - 12.0);
+    // The line is the second of the two, above the row of buttons.
+    let at = (60.0, f32::from(u16::try_from(SIZE.1).unwrap_or(0)) - 35.0);
     let click = |h: &Harness<PanelWindow>| click(h, at);
     click(&h);
     assert_eq!(opened.get(), 1, "the no-chord line opens Settings");
@@ -138,9 +140,32 @@ fn the_bar_with_a_long_chord_and_in_the_dark_theme() {
     assert_golden("panel-stack-running-dark", &render(&h));
 }
 
-/// The bar keeps the height it had with one line of text (`Space.s8 + Space.s2`, 40 px with the edge row).
+/// Back and Restart go back and start over only once something was pasted; Paste next is the middle button.
 #[test]
-fn the_bar_keeps_its_height() {
+fn back_and_restart_are_off_at_the_first_item_and_fire_after_it() {
+    let h = panel(false);
+    h.component.set_stack_chord("Ctrl+Shift+U".into());
+    let back = Rc::new(Cell::new(0));
+    let restart = Rc::new(Cell::new(0));
+    let (b, r) = (back.clone(), restart.clone());
+    h.component.on_stack_back(move || b.set(b.get() + 1));
+    h.component.on_stack_restart(move || r.set(r.get() + 1));
+    let _ = render(&h);
+    click(&h, BACK);
+    click(&h, RESTART);
+    assert_eq!((back.get(), restart.get()), (0, 0), "item 1: both are off");
+    h.component.set_stack_running(true);
+    h.component.set_stack_position(1);
+    let _ = render(&h);
+    click(&h, BACK);
+    assert_eq!((back.get(), restart.get()), (1, 0));
+    click(&h, RESTART);
+    assert_eq!((back.get(), restart.get()), (1, 1));
+}
+
+/// The bar is two text lines and a row of buttons tall, and a chord line does not change that.
+#[test]
+fn the_bar_height_does_not_depend_on_the_chord() {
     let h = panel(false);
     let without = render(&h);
     h.component.set_stack_chord("Ctrl+Shift+U".into());
@@ -154,7 +179,10 @@ fn the_bar_keeps_its_height() {
             .take_while(|y| tint(f, *y) == bottom)
             .count()
     };
-    // 39 rows of tint above the window's 1 px bottom edge: the same as the one-line bar measured before.
-    assert_eq!(bar_height(&with), 39, "the bar keeps its height");
+    assert_eq!(
+        bar_height(&with),
+        63,
+        "rows of tint above the window's 1 px bottom edge"
+    );
     assert_eq!(bar_height(&with), bar_height(&without));
 }
