@@ -1460,8 +1460,8 @@ msgstr "Espanso (pasta)"
 msgid "Espanso (single .yml file)"
 msgstr "Espanso (um único arquivo .yml)"
 
-msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
-msgstr "Todos os quadros com suas listas e trechos. Editar muda o nome, a cor e o ícone. Excluir um quadro pergunta o que acontece com suas listas; você pode desfazer."
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board sends it, its lists and their items to the Trash; you can undo it."
+msgstr "Todos os quadros com suas listas e trechos. Editar muda o nome, a cor e o ícone. Excluir um quadro envia o quadro, suas listas e seus trechos para a lixeira; você pode desfazer."
 
 msgid "Every command, one search away"
 msgstr "Todos os comandos a uma pesquisa de distância"

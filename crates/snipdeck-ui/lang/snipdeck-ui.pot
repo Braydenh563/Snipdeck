@@ -1941,7 +1941,7 @@ msgid "Espanso (single .yml file)"
 msgstr ""
 
 #: ui/board_manager.slint:190
-msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board asks what happens to its lists; you can undo it."
+msgid "Every board with its lists and items. Edit renames it or changes its colour and icon. Deleting a board sends it, its lists and their items to the Trash; you can undo it."
 msgstr ""
 
 #: ui/tip_texts.slint:13

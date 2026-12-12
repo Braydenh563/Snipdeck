@@ -18,6 +18,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- **Boards in the Trash.** A deleted board and a deleted list now show their own icon and a note ("Board. Restoring it brings back its lists and items."), so they no longer look like snippets. The main board (your first one) can no longer be deleted, and deleting any other board no longer moves its lists to another board first: the board goes to the Trash with its lists and items, and Restore or Undo brings them all back (before, restoring a board whose lists had been moved left it empty).
 - Pasting into VS Code, Chrome, Edge and other apps built on Chromium or a web view gave nothing. Snipdeck now puts every format on the clipboard at once and restores your previous clipboard half a second after the paste. Unverified on Windows.
 
 ### Added
