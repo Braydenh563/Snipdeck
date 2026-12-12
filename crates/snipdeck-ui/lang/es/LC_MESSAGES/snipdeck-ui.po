@@ -246,9 +246,6 @@ msgstr "Todos"
 msgid "All boards"
 msgstr "Todos los tableros"
 
-msgid "All global shortcuts are set."
-msgstr "Todos los atajos globales están definidos."
-
 msgid "All items"
 msgstr "Todos los fragmentos"
 
@@ -326,6 +323,9 @@ msgstr "Otro atajo de Snipdeck ya usa {}."
 
 msgid "Another app has {}: use the mouse for those"
 msgstr "Otra app usa {}: usa el ratón para esas"
+
+msgid "Another app uses this shortcut. Choose another in Settings."
+msgstr "Otra app usa este atajo. Elige otro en Configuración."
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Otra copia de seguridad o exportación sigue en curso. Inténtalo de nuevo cuando termine."
@@ -1464,6 +1464,9 @@ msgstr "Todos los fragmentos con «{}» pasan a tener «{}» y «{}» se elimina
 msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
 msgstr "Todas las listas con sus fragmentos. Editar cambia su nombre, color, icono, orden y tablero. Al eliminar una lista se pregunta qué pasa con sus fragmentos; puedes deshacerlo."
 
+msgid "Every shortcut you set is registered."
+msgstr "Todos los atajos que has definido están registrados."
+
 msgid "Everything checks out."
 msgstr "Todo está en orden."
 
@@ -1751,6 +1754,9 @@ msgstr "Oculto. Mantén pulsada la barra espaciadora para mostrarlo."
 
 msgid "Hide Panel"
 msgstr "Ocultar panel"
+
+msgid "Hide Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Ocultar panel (sin atajo: Configuración > Atajos)"
 
 msgid "Hide Panel ({})"
 msgstr "Ocultar panel ({})"
@@ -2666,11 +2672,14 @@ msgstr "No se comprueba desde la línea de comandos."
 msgid "Not set"
 msgstr "Sin definir"
 
-msgid "Not set: {}."
-msgstr "Sin definir: {}."
+msgid "Not set. Choose one in Settings > Shortcuts."
+msgstr "Sin definir. Elige uno en Configuración > Atajos."
 
 msgid "Not working"
 msgstr "No funciona"
+
+msgid "Not working: {}."
+msgstr "No funciona: {}."
 
 msgid "Nothing copied yet"
 msgstr "Todavía no se ha copiado nada"
@@ -2703,6 +2712,9 @@ msgstr "Ningún fragmento fijado coincide con “{}”."
 
 msgid "Nothing pinned yet"
 msgstr "Aún no hay nada fijado"
+
+msgid "Nothing to capture: select or copy text first"
+msgstr "Nada que capturar: selecciona o copia texto primero"
 
 msgid "Nothing to paste next. Pin an item, or add one to this list."
 msgstr "Nada que pegar a continuación. Fija un fragmento o añade uno a esta lista."
@@ -3046,8 +3058,8 @@ msgstr "Pegar el siguiente fragmento"
 msgid "Paste the next item ({})"
 msgstr "Pegar el siguiente fragmento ({})"
 
-msgid "Paste the previous item again"
-msgstr "Pegar de nuevo el fragmento anterior"
+msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
+msgstr "Pegar de nuevo el fragmento anterior (sin atajo: Configuración > Atajos)"
 
 msgid "Paste the previous item again ({})"
 msgstr "Pegar de nuevo el fragmento anterior ({})"
@@ -3672,11 +3684,11 @@ msgstr "Guardado. Este activador se solapa con el activador de «{}», así que 
 msgid "Saves every board, list and item as one .snipdeck file in a folder you choose."
 msgstr "Guarda todos los tableros, listas y fragmentos en un archivo .snipdeck dentro de la carpeta que elijas."
 
-msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
-msgstr "Guarda como un fragmento nuevo, en la lista que muestra el panel, el texto que hay en el portapapeles cuando lo pulsas."
+msgid "Saves the text you have selected, or else the text on the clipboard, as a new item in the list the Panel shows."
+msgstr "Guarda el texto seleccionado, o si no el texto del portapapeles, como un fragmento nuevo en la lista que muestra el Panel."
 
-msgid "Saves what you copied last as a new item, from any app."
-msgstr "Guarda lo último que copiaste como un fragmento nuevo, desde cualquier app."
+msgid "Saves the text you selected, or else what you copied last, as a new item, from any app."
+msgstr "Guarda el texto seleccionado, o si no lo último que copiaste, como un fragmento nuevo, desde cualquier app."
 
 msgid "Saving changed text removes the formatting."
 msgstr "Al guardar el texto modificado se quita el formato."
@@ -3902,6 +3914,9 @@ msgstr "Mostrar la pestaña Colores"
 msgid "Show Panel"
 msgstr "Mostrar panel"
 
+msgid "Show Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Mostrar panel (sin atajo: Configuración > Atajos)"
+
 msgid "Show Panel ({})"
 msgstr "Mostrar panel ({})"
 
@@ -4106,8 +4121,8 @@ msgstr "Cuadrado"
 msgid "Star"
 msgstr "Estrella"
 
-msgid "Start again from the first item"
-msgstr "Empezar de nuevo desde el primer fragmento"
+msgid "Start again from the first item (no shortcut: Settings > Shortcuts)"
+msgstr "Empezar de nuevo desde el primer fragmento (sin atajo: Configuración > Atajos)"
 
 msgid "Start again from the first item ({})"
 msgstr "Empezar de nuevo desde el primer fragmento ({})"
@@ -4568,6 +4583,9 @@ msgstr "Parece una contraseña o una clave, así que no se guardó. Revísala y 
 msgid "This screen could not be captured"
 msgstr "No se pudo capturar esta pantalla"
 
+msgid "This shortcut is not working. Settings > Shortcuts says why."
+msgstr "Este atajo no funciona. Configuración > Atajos explica el motivo."
+
 msgid "This template can’t be read (line {}): {}."
 msgstr "No se puede leer esta plantilla (línea {}): {}."
 
@@ -4600,6 +4618,18 @@ msgstr "La vista de mosaico no está disponible mientras la lista tiene grupos"
 
 msgid "Tints & shades"
 msgstr "Tintes y sombras"
+
+msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
+msgstr "Consejo: {} aún no tiene atajo. Define uno en Configuración > Atajos."
+
+msgid "Tip: {} is {}"
+msgstr "Consejo: {} es {}"
+
+msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
+msgstr "Consejo: {} es {}, pero otra app ya lo usa. Elige otro en Configuración > Atajos."
+
+msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
+msgstr "Consejo: {} es {}, pero no funciona. Elige otro en Configuración > Atajos."
 
 msgid "Tips"
 msgstr "Consejos"
@@ -5638,6 +5668,9 @@ msgstr "{} - Snipdeck"
 
 msgid "{} - {} - Snipdeck"
 msgstr "{} - {} - Snipdeck"
+
+msgid "{} Default: {}"
+msgstr "{} Predeterminado: {}"
 
 msgid "{} KB"
 msgstr "{} KB"

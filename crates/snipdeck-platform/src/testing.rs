@@ -24,6 +24,9 @@ pub struct FakeClipboard {
     pub log: Vec<String>,
     /// Every payload written, in order, transient or persistent.
     pub written: Vec<Payload>,
+    /// How many payloads `written` held at the last `snapshot`: `restore_forced` puts the
+    /// clipboard back to them, as the real one puts back what the snapshot held.
+    pub snapshot_len: usize,
     /// Make `snapshot` fail.
     pub fail_snapshot: bool,
     /// Make writes fail.
@@ -92,6 +95,7 @@ impl Clipboard for FakeClipboard {
         if self.fail_snapshot {
             Err(Error::Clipboard("busy".into()))
         } else {
+            self.snapshot_len = self.written.len();
             Ok(())
         }
     }
@@ -135,7 +139,11 @@ impl Clipboard for FakeClipboard {
     }
     fn restore_forced(&mut self, (): ()) -> Result<(), Error> {
         self.log.push("restore_forced".into());
-        self.restore_forced_result.clone().unwrap_or(Ok(()))
+        let result = self.restore_forced_result.clone().unwrap_or(Ok(()));
+        if result.is_ok() {
+            self.written.truncate(self.snapshot_len);
+        }
+        result
     }
 }
 

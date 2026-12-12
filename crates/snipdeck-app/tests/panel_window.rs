@@ -1380,11 +1380,12 @@ fn click_at(window: &slint::Window, position: slint::LogicalPosition) {
 
 /// The rows that show while both groups are folded (audit item 31: Dock, Keep on top and Reset sit
 /// under "Window"; Shortcuts, Troubleshoot, the guide and About under "Help").
-const MENU_ROWS: [&str; 13] = [
+const MENU_ROWS: [&str; 14] = [
     "Nothing to undo",
     "Nothing to redo",
     "Paste stack (mark items)",
     "Commands\u{2026}",
+    "Keyboard shortcuts",
     "Settings\u{2026}",
     "Open Main window",
     "New item",
@@ -3636,6 +3637,98 @@ fn tab_reaches_the_symbols_kind_row_and_the_arrows_move_the_kind_with_a_wrap() {
             focus_label(r.window()).as_deref(),
             Some("Kinds of symbols"),
             "the keyboard stayed on the row"
+        );
+    });
+}
+
+// ---- The quick shortcut sheet (`?`) ---------------------------------------------------------------
+
+/// The key chords the Panel's quick sheet lists now, one entry per line.
+fn sheet_chords(r: &Rig) -> Vec<Vec<String>> {
+    r.ui.get_shortcut_groups()
+        .iter()
+        .flat_map(|g| g.lines.iter().collect::<Vec<_>>())
+        .map(|line| line.keys.iter().map(|k| k.to_string()).collect())
+        .collect()
+}
+
+fn sheet_rig(hotkeys: snipdeck_app::settings::Hotkeys) -> Rig {
+    rig_settings(
+        demo::store(now()).expect("demo store"),
+        true,
+        Vec::new(),
+        Settings {
+            recent_history_asked: true,
+            hotkeys,
+            ..Settings::default()
+        },
+    )
+}
+
+#[test]
+fn question_mark_opens_the_quick_shortcut_sheet_and_esc_closes_it() {
+    on_ui_thread(|| {
+        let r = sheet_rig(snipdeck_app::settings::Hotkeys::new_install());
+        assert!(!r.ui.get_shortcuts_open());
+        press(r.window(), "?");
+        slint::platform::update_timers_and_animations();
+        assert!(r.ui.get_shortcuts_open(), "? opens the sheet");
+        press(r.window(), &key(Key::Escape));
+        slint::platform::update_timers_and_animations();
+        assert!(!r.ui.get_shortcuts_open(), "Esc closes it");
+    });
+}
+
+#[test]
+fn the_quick_sheet_lists_the_chords_the_settings_hold_not_the_defaults() {
+    on_ui_thread(|| {
+        let custom = snipdeck_app::settings::Hotkeys {
+            paste_next: "Ctrl+Shift+F7".into(),
+            paste_back: "Ctrl+Shift+B".into(),
+            capture: String::new(),
+            ..snipdeck_app::settings::Hotkeys::new_install()
+        };
+        let r = sheet_rig(custom);
+        press(r.window(), "?");
+        slint::platform::update_timers_and_animations();
+        let chords = sheet_chords(&r);
+        let has = |want: &[&str]| chords.iter().any(|c| c == want);
+        assert!(
+            has(&["Ctrl", "Shift", "F7"]),
+            "the set Paste next chord shows: {chords:?}"
+        );
+        assert!(
+            !has(&["Ctrl", "Shift", "U"]),
+            "the default does not: {chords:?}"
+        );
+        assert!(has(&["Ctrl", "Shift", "Y"]), "an unchanged chord shows");
+        assert!(
+            has(&["Ctrl", "Shift", "B"]),
+            "the Paste previous chord shows: {chords:?}"
+        );
+        // The unset Quick capture has no keys: the line says "Not set" instead.
+        assert!(
+            chords.iter().any(Vec::is_empty),
+            "an unset chord shows no keys"
+        );
+    });
+}
+
+#[test]
+fn a_chord_changed_while_the_sheet_is_open_shows_at_once() {
+    on_ui_thread(|| {
+        let r = sheet_rig(snipdeck_app::settings::Hotkeys::new_install());
+        press(r.window(), "?");
+        slint::platform::update_timers_and_animations();
+        r.ctl.borrow_mut().update_settings(|s| {
+            s.hotkeys.picker = "Ctrl+Shift+F8".into();
+        });
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        let chords = sheet_chords(&r);
+        assert!(
+            chords.iter().any(|c| c == &["Ctrl", "Shift", "F8"]),
+            "{chords:?}"
         );
     });
 }
