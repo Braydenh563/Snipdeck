@@ -127,7 +127,11 @@ fn the_detail_splitter_leaves_the_list_scrollbar_alone() {
         360,
         "dragging the scrollbar must not resize the pane"
     );
-    assert_ne!(first_row(&h), top, "the list scrolled under the dragged thumb");
+    assert_ne!(
+        first_row(&h),
+        top,
+        "the list scrolled under the dragged thumb"
+    );
 }
 
 #[test]
