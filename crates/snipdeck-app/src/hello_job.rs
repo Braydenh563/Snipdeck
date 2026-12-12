@@ -93,6 +93,7 @@ fn seal(
     (enrol, recheck): (bool, bool),
     mut sign: impl FnMut(&[u8]) -> Result<zeroize::Zeroizing<Vec<u8>>, HelloError>,
 ) -> Result<Product, HelloFailure> {
+    type Signer<'a> = dyn FnMut(&[u8]) -> Result<zeroize::Zeroizing<Vec<u8>>, HelloError> + 'a;
     let create = || {
         if cancel.load(Ordering::SeqCst) {
             Err(failure(HelloSealError::Sign(HelloError::Cancelled)))
@@ -105,7 +106,6 @@ fn seal(
     if enrol {
         create()?;
     }
-    type Signer<'a> = dyn FnMut(&[u8]) -> Result<zeroize::Zeroizing<Vec<u8>>, HelloError> + 'a;
     let once = |sign: &mut Signer<'_>| {
         if recheck {
             SealedKey::seal(key, now, sign)
