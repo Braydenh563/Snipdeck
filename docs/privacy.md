@@ -19,7 +19,9 @@ makes a network request; every icon and font it shows is packaged with it.
 | Launcher logs and doctor reports (`Snipdeck.bat`) | `%LOCALAPPDATA%\Snipdeck\logs\` | Launcher output with your user name hidden; the newest 10 are kept |
 
 The data folder never roams between PCs. Nothing is written outside it except the Windows autostart
-entry (if you turn it on), the clipboard when you use an item, and the files you ask for in Documents.
+entry (if you turn it on), the two Explorer right-click entries (`HKCU\Software\Classes\*\shell\Snipdeck.SaveFile`
+and `Snipdeck.SavePath`, on by default, plus `HKCU\Software\Snipdeck` that remembers it), the clipboard when you
+use an item, the temporary paste folder (`%USERPROFILE%\Snipdeck paste files`) and the files you ask for in Documents.
 
 **Microsoft Store build.** The same files, but Windows keeps them inside the app's own package folder
 (`%LOCALAPPDATA%\Packages\<Snipdeck package>\LocalCache\Local\Snipdeck`) and deletes them when you uninstall
@@ -86,7 +88,9 @@ settings (Settings ▸ Privacy & security ▸ Diagnostics & feedback).
 ## Removing everything
 
 1. Optional: export your library first (Settings ▸ Your data ▸ Export library).
-2. Quit Snipdeck from the tray icon.
+2. Quit Snipdeck from the tray icon. Portable zip: first turn off **Show Snipdeck in the Explorer right-click
+   menu** and **Start with Windows** in Settings (or run `Snipdeck.bat uninstall`), because deleting the folder
+   leaves those registry entries behind. Setup removes them itself.
 3. Delete `%LOCALAPPDATA%\Snipdeck`: the library, daily backups, settings, drafts and logs. Uninstalling with
    Setup removes the program and the temporary paste folder (`%USERPROFILE%\Snipdeck paste files`) and asks
    whether to delete that folder too (default No; a silent uninstall never does); the portable zip has no

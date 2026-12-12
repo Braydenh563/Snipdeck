@@ -386,16 +386,20 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
 
     let startup_chords = settings.hotkeys.clone();
     // A startup task cannot pass `--hidden`: the saved "When Windows starts" choice stands in.
-    let start_hidden = args.hidden
+    let start_hidden = args.starts_hidden()
         || snipdeck_platform::startup_task::start_hidden(
             by_startup_task,
             settings.starts_visible(),
         );
     platform::sync_autostart(settings.autostart, settings.panel_start_visible);
-    platform::set_explorer_menu(
-        settings.explorer_menu,
-        &snipdeck_app::wording::explorer_labels(&window),
-    );
+    // A demo run (no settings folder) keeps nothing, so it must not point the user's Explorer
+    // entries at itself or take them away.
+    if settings_folder.is_some() {
+        platform::set_explorer_menu(
+            settings.explorer_menu,
+            &snipdeck_app::wording::explorer_labels(&window),
+        );
+    }
     // The text size, before any window draws: the setting over Windows' own.
     snipdeck_app::text_scale::configure(settings.text_size);
     snipdeck_app::text_scale::set_system(look.text_scale());
