@@ -5,10 +5,10 @@
 //! declares this DLL as a COM surrogate server and names two classes as file verbs; Explorer asks
 //! them for a title, whether to show, and runs `Invoke` with the selected files. `Invoke` starts
 //! `snipdeck.exe --save-files <files>` (or `--save-paths`), which hands the files to the running
-//! instance, or becomes it, and saves them ([`snipdeck_platform::handover`]).
+//! instance, or becomes it, and saves them (`snipdeck_platform::handover`).
 //!
 //! The DLL does as little as it can, because Explorer waits for it: it reads two registry values the
-//! app keeps ([`snipdeck_platform::explorer_menu::STATE_KEY`]) and never loads the library.
+//! app keeps (`snipdeck_platform::explorer_menu::STATE_KEY`) and never loads the library.
 //!
 //! **Unverified on Windows**: nothing here has run (`docs/windows-playtest.md`).
 //!
