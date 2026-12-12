@@ -290,6 +290,17 @@ impl Glue {
         w.set_symbol_select_ticks(ticks);
     }
 
+    /// The format and the text (the selection, or all of it, as plain letters) of Formatted row `flat` of the Styles
+    /// tab; `None` for any other row or tab.
+    pub fn formatted_at(&self, flat: i32) -> Option<(snipdeck_symbols::TextFormat, String)> {
+        let s = self.inner.borrow();
+        if s.tab != symbols_panel::STYLES_TAB {
+            return None;
+        }
+        let format = crate::styles_editor::format_of_row(usize::try_from(flat).ok()?)?;
+        Some((format, s.editor.format_text()))
+    }
+
     /// The styled text in row `flat` of the Styles tab; `None` on any other tab.
     #[must_use]
     pub fn styled_at(&self, flat: i32) -> Option<String> {

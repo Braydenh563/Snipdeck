@@ -712,6 +712,9 @@ msgstr "Klick fügt in {} ein · Shift+Klick kopiert"
 msgid "Click to use · Shift+click to copy · Right-click for more"
 msgstr "Klicken zum Verwenden · Shift+Klick zum Kopieren · Rechtsklick für mehr"
 
+msgid "Click turns the text back into plain letters."
+msgstr "Ein Klick macht den Text wieder zu normalen Buchstaben."
+
 msgid "Clicking an item"
 msgstr "Klick auf einen Textbaustein"
 
@@ -1629,11 +1632,29 @@ msgstr "Vergisst die Emojis, Symbole und Farben, die du zuletzt benutzt hast. Su
 msgid "Format"
 msgstr "Format"
 
+msgid "Format: bold"
+msgstr "Format: fett"
+
+msgid "Format: bold italic"
+msgstr "Format: fett kursiv"
+
+msgid "Format: italic"
+msgstr "Format: kursiv"
+
+msgid "Format: strike"
+msgstr "Format: durchgestrichen"
+
+msgid "Format: underline"
+msgstr "Format: unterstrichen"
+
 msgid "Formats"
 msgstr "Formate"
 
 msgid "Formatted"
 msgstr "Formatiert"
+
+msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook. Click pastes it · Shift+click copies it."
+msgstr "Formatiert (behält die Schrift der App): echte Formatierung für Word, OneNote und Outlook. Klick fügt ein · Shift+Klick kopiert."
 
 msgid "Fraktur"
 msgstr "Frakturschrift"
@@ -4861,6 +4882,9 @@ msgstr "Gruppierung aufheben"
 
 msgid "Ungroup (the group’s menu)"
 msgstr "Gruppierung aufheben (Menü der Gruppe)"
+
+msgid "Unicode letters: they paste into any app, but apps do not see them as formatted. Click rewrites the text above."
+msgstr "Unicode-Buchstaben: Sie lassen sich in jede App einfügen, gelten dort aber nicht als formatiert. Ein Klick schreibt den Text oben um."
 
 msgid "Unlock"
 msgstr "Entsperren"
