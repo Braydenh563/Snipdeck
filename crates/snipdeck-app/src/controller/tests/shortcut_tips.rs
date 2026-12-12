@@ -122,7 +122,7 @@ fn pressing_the_hotkey_teaches_nothing_the_user_already_knows_it() {
     let _ = w.ctl.on_hotkey(HotkeyAction::TogglePanel);
     let _ = w.ctl.on_hotkey(HotkeyAction::Picker);
     assert_eq!(tip(&w), None);
-    assert!(w.ctl.settings().shortcut_tips_shown.is_empty());
+    assert_eq!(w.ctl.settings().shortcut_tips_shown, Vec::<String>::new());
 }
 
 #[test]
@@ -189,7 +189,7 @@ fn an_old_settings_file_is_taught_its_own_chord() {
     let old = Settings::from_json(
         r#"{"hotkeys":{"toggle_panel":"Ctrl+Alt+Space","paste_next":"Ctrl+Alt+V"},"panel_pinned":true}"#,
     );
-    assert!(old.shortcut_tips_shown.is_empty());
+    assert_eq!(old.shortcut_tips_shown, Vec::<String>::new());
     let mut w = world_with(Some(outlook()), old);
     w.ctl.run_command(Command::PasteNext, 0);
     if tip(&w).is_none() {

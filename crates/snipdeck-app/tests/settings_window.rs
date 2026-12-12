@@ -841,6 +841,7 @@ fn a_shortcut_that_clashes_is_refused_and_says_which_action_has_it() {
     on_ui_thread(|| {
         let r = rig();
         let picker = r.ctl.borrow().settings().hotkeys.picker.clone();
+        let capture_before = r.ctl.borrow().settings().hotkeys.capture.clone();
         r.ui.invoke_hotkey_recorded(2, picker.as_str().into());
         let rows = r.ui.get_hotkeys();
         assert!(
@@ -853,8 +854,8 @@ fn a_shortcut_that_clashes_is_refused_and_says_which_action_has_it() {
         );
         assert_eq!(
             r.ctl.borrow().settings().hotkeys.capture,
-            "",
-            "unchanged: Capture is off until a shortcut is set"
+            capture_before,
+            "unchanged: the refused shortcut was not stored"
         );
         assert_eq!(r.ctl.borrow().settings_wait(), None, "nothing to write");
         // A good one afterwards clears the message.

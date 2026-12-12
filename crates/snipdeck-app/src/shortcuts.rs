@@ -651,7 +651,7 @@ mod tests {
             help_line(&silent.hotkeys, &[], HotkeyAction::PasteNext).keys,
             ["Ctrl", "Alt", "V"]
         );
-        assert!(old.shortcut_tips_shown.is_empty());
+        assert_eq!(old.shortcut_tips_shown, Vec::<String>::new());
     }
 
     #[test]
