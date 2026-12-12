@@ -1,12 +1,16 @@
 import { Theme, Type, Radius, Space, Motion, Fonts, SystemLook } from "../theme.slint";
 import { Icons } from "../icons.slint";
 import { Icon } from "icon.slint";
+import { IconButton, IconButtonSize } from "icon-button.slint";
+import { TipHost, TipSource } from "tip-host.slint";
 
 // One list in the panel tab bar. `accent` is the list's colour, resolved by the caller from the nine list hues
 // (step 600 in light, 400 in dark; DESIGN.md §2).
 export struct TabItem {
     text: string,
     accent: color,
+    // The list's icon, drawn before the name; an empty image is none. The name stays the accessible name.
+    icon: image,
 }
 
 // DESIGN.md §4 Tab (panel variant): an index-card divider tab. The list colour appears only as the 2px
@@ -17,12 +21,13 @@ export struct TabItem {
 export component Tab inherits Rectangle {
     in property <string> text;
     in property <color> accent;
+    // What is drawn for `accent`: high contrast draws only system colours (blind test 1, M20), the highlight.
+    property <color> shown-accent: SystemLook.high-contrast ? Theme.accent : root.accent;
+    in property <image> icon;
     in property <bool> selected: false;
     in property <bool> enabled: true;
     // A drag (an item being moved to this list) is hovering over the tab.
     in property <bool> drag-over: false;
-    // Whether dropping an item on this tab is accepted.
-    in property <bool> accepts-drop: true;
     // Position among the tabs, for assistive technology (0-based).
     in property <int> index: 0;
     in property <int> count: 1;
@@ -30,12 +35,19 @@ export component Tab inherits Rectangle {
     in property <bool> focus-visible: false;
     // Forced hover for galleries and screenshots.
     in property <bool> show-hover: false;
+    // Spoken after the label when the tab has a context menu ("Right-click or press Menu for list actions"); the app
+    // translates it. Empty: no menu.
+    in property <string> menu-hint;
     callback clicked();
-    // An item was dropped on the tab.
-    callback dropped();
+    // Right-click released on the tab (position inside the tab); the bar adds the Menu key and Shift+F10.
+    callback context-menu-requested(length, length);
+    callback double-clicked();
+    // A dragged item is over the tab: whether the host accepts the payload, and the drop itself.
+    pure callback drop-accepted(data-transfer) -> bool;
+    callback dropped(data-transfer);
 
     property <bool> hovered: (touch.has-hover && root.enabled) || root.show-hover;
-    property <bool> over: root.drag-over || drop.has-drag;
+    property <bool> over: root.drag-over || tab-drop.has-drag;
 
     // Grows with the text size so the label and the underline never collide.
     height: max(Space.s8, Type.line-base + Space.s3);
@@ -47,6 +59,7 @@ export component Tab inherits Rectangle {
     opacity: root.enabled ? 1.0 : 0.45;
     accessible-role: tab;
     accessible-label: root.text;
+    accessible-description: root.menu-hint;
     accessible-enabled: root.enabled;
     accessible-item-index: root.index;
     accessible-item-count: root.count;
@@ -57,11 +70,19 @@ export component Tab inherits Rectangle {
     animate background { duration: Motion.instant; easing: Motion.out; }
 
     HorizontalLayout {
-        padding-left: Space.s3;
-        padding-right: Space.s3;
+        // 7 in: the first label (box x8, 1px glyph inset) starts at x16, the Panel header's left edge (audit 14).
+        padding-left: Space.s2 - 1px;
+        padding-right: Space.s2;
         padding-bottom: Space.s0-5;
         alignment: center;
-        Text {
+        spacing: Space.s1;
+        if root.icon.width > 0: Icon {
+            source: root.icon;
+            size: Space.s4 * SystemLook.text-scale;
+            tint: root.selected || root.hovered ? Theme.text-primary : Theme.text-secondary;
+            y: (parent.height - self.height) / 2;
+        }
+        label-text := Text {
             text: root.text;
             color: root.selected || root.hovered ? Theme.text-primary : Theme.text-secondary;
             font-family: Fonts.sans;
@@ -73,10 +94,20 @@ export component Tab inherits Rectangle {
         }
     }
 
+    // A name cut with an ellipsis is read in full as the tab's tooltip (the accessible label is always the full name).
+    TipSource {
+        text: root.text;
+        wanted: touch.has-hover && root.enabled && label-text.preferred-width > label-text.width + 0.5px;
+        left: root.absolute-position.x;
+        top: root.absolute-position.y;
+        box-width: root.width;
+        box-height: root.height;
+    }
+
     // Drag-over also draws an outline, so the state is not carried by colour alone.
     Rectangle {
         border-width: root.over ? 1px : 0px;
-        border-color: root.accent;
+        border-color: root.shown-accent;
         border-top-left-radius: Radius.sm;
         border-top-right-radius: Radius.sm;
         background: transparent;
@@ -88,7 +119,8 @@ export component Tab inherits Rectangle {
         y: parent.height - Space.s0-5;
         width: parent.width;
         height: Space.s0-5;
-        background: root.selected ? root.accent : transparent;
+        // High contrast: the system text colour, never a list hue that follows the app theme (audit 3 ux 3).
+        background: root.selected ? (Theme.hc-border != transparent ? Theme.text-primary : root.accent) : transparent;
         animate background { duration: Motion.quick; easing: Motion.out; }
     }
 
@@ -103,18 +135,82 @@ export component Tab inherits Rectangle {
         background: transparent;
     }
 
-    touch := TouchArea {
+    tab-drop := DropArea {
+        width: parent.width;
+        height: parent.height;
         enabled: root.enabled;
-        clicked => { root.clicked(); }
-    }
-
-    drop := DropArea {
-        enabled: root.enabled && root.accepts-drop;
-        can-drop(event) => { DragAction.move }
+        can-drop(event) => { root.drop-accepted(event.data) ? DragAction.move : DragAction.none }
         dropped(event) => {
-            root.dropped();
-            DragAction.move
+            root.dropped(event.data);
+            return DragAction.move;
         }
+
+        touch := TouchArea {
+            enabled: root.enabled;
+            clicked => {
+                // A click closes any tooltip up (one left over from a neighbour must not cover the tab).
+                TipHost.dismiss();
+                root.clicked();
+            }
+            double-clicked => { root.double-clicked(); }
+            pointer-event(event) => {
+                if (event.button == PointerEventButton.right && event.kind == PointerEventKind.up) {
+                    root.context-menu-requested(self.mouse-x, self.mouse-y);
+                }
+            }
+        }
+    }
+}
+
+// The Recent inbox's tab (SPEC 5.1, 5.6): a clock at the far left of the Panel's tab row, shown while clipboard
+// history is on. Same height, underline and focus ring as a list `Tab`; the underline uses the accent colour
+// because a clock has no list colour.
+export component ClockTab inherits Rectangle {
+    in property <string> label;
+    // The glyph: the clock for Recent, the smiley for Symbols.
+    in property <image> glyph: Icons.clock;
+    in property <bool> selected: false;
+    // Keyboard focus is on the tab.
+    in property <bool> focus-visible: false;
+    callback clicked();
+
+    property <bool> hovered: touch.has-hover;
+
+    height: max(Space.s8, Type.line-base + Space.s3);
+    width: Space.s8;
+    background: root.hovered && !root.selected ? Theme.bg-hover : transparent;
+    border-top-left-radius: Radius.sm;
+    border-top-right-radius: Radius.sm;
+    accessible-role: tab;
+    accessible-label: root.label;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.clicked(); }
+    animate background { duration: Motion.instant; easing: Motion.out; }
+
+    Icon {
+        source: root.glyph;
+        tint: root.selected || root.hovered ? Theme.text-primary : Theme.text-secondary;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height - Space.s0-5) / 2;
+    }
+    Rectangle {
+        x: 0px;
+        y: parent.height - Space.s0-5;
+        width: parent.width;
+        height: Space.s0-5;
+        background: root.selected ? Theme.accent : transparent;
+    }
+    Rectangle {
+        y: 0px;
+        height: parent.height - Space.s0-5;
+        border-width: root.focus-visible ? 2px : 0px;
+        border-color: Theme.focus-ring;
+        border-radius: Radius.sm;
+        background: transparent;
+    }
+    touch := TouchArea {
+        clicked => { root.clicked(); }
     }
 }
 
@@ -127,9 +223,24 @@ export component ListTabBar inherits Rectangle {
     in-out property <int> current: 0;
     // Index of the tab an item is being dragged over, or -1.
     in property <int> drag-over-index: -1;
+    // No list is the current one (the Recent tab is): no tab is drawn selected, and the current one can be picked again.
+    in property <bool> none-selected: false;
+    // The name of the page that is showing instead of a list (Recent, Symbols, Colours); empty while a list shows.
+    in property <string> page-name;
     // Accessible names for the bar and the add button (the app translates them).
     in property <string> label;
     in property <string> add-label;
+    // How to move between the tabs, for screen readers (the bar shows no hint).
+    in property <string> a11y-description;
+    // Names of the two caret buttons that scroll tabs lying out of view (the app translates them).
+    in property <string> scroll-left-label;
+    in property <string> scroll-right-label;
+    // Name of the button that lists every list when the tabs do not all fit (the app translates it).
+    in property <string> lists-label;
+    // The host's list of lists is open under the All lists button (read as expanded by a screen reader).
+    in property <bool> lists-open: false;
+    // Spoken as each tab's description when the app offers a tab menu (empty: none).
+    in property <string> menu-hint;
     // Forced states for galleries and screenshots.
     in property <int> show-hover-index: -1;
     in property <bool> show-focus: false;
@@ -137,36 +248,74 @@ export component ListTabBar inherits Rectangle {
     // The user picked tab `index` (click or keyboard). `current` is already updated.
     callback selected(index: int);
     callback add-clicked();
-    // An item was dropped on tab `index`.
-    callback dropped(index: int);
+    // The "All lists" button was pressed: the host opens its list of lists under the button's bottom edge (window y).
+    callback lists-clicked(y: length);
+    // An item dragged from the list was dropped on tab `index`; `drop-accepted` asks the host whether the payload is one.
+    pure callback drop-accepted(data-transfer) -> bool;
+    callback tab-dropped(index: int, data: data-transfer);
+    // Right-click, Menu or Shift+F10 on tab `index`: where to put the menu, in window coordinates.
+    callback menu-requested(index: int, x: length, y: length);
+    // Double-click or F2 on tab `index`.
+    callback edit-requested(index: int);
 
     out property <bool> has-focus: scope.has-focus;
+    // The "+" button is under the pointer or holds keyboard focus (the host shows its tooltip).
+    out property <bool> add-active: add-touch.has-hover || add-scope.has-focus;
+    // How wide the strip of tabs is (the bar less the buttons it reserves room for): the tabs never lie beyond it.
+    out property <length> strip-w: flick.width;
     // Scroll offset of the tabs (<= 0).
     out property <length> scroll-x: flick.content-x;
+    // The tabs do not all fit beside the Add button: the strip gets Scroll left, Scroll right and All lists buttons, and
+    // keeps their width, so no tab ever lies under a button (blind test 2, M7).
+    out property <bool> overflowing: strip.preferred-width > root.width - Space.hit - Space.s1;
+    changed overflowing => {
+        if (!root.overflowing) {
+            flick.content-x = 0px;
+        }
+    }
+    // More tabs lie out of view to the left / right: the matching caret button is enabled.
+    property <bool> can-left: flick.content-x < -1px;
+    property <bool> can-right: flick.content-x > flick.width - flick.content-width + 1px;
 
     height: max(Space.s8, Type.line-base + Space.s3);
+    // Fixed, so the buttons that come and go with `overflowing` never feed back into the bar's own width.
+    min-width: Space.hit;
+    preferred-width: Space.hit;
     background: transparent;
     forward-focus: scope;
     accessible-role: tab-list;
     accessible-label: root.label;
+    accessible-description: root.a11y-description;
     accessible-item-count: root.tabs.length;
     accessible-orientation: Orientation.horizontal;
-    accessible-delegate-focus: root.current;
+    // While no list tab is the current one (Recent, Symbols or Colours is), the focus is the bar itself, and its value names
+    // the page that shows: the leading tabs are not inside the bar, so Slint cannot point a focus at them.
+    accessible-value: root.page-name;
+    accessible-delegate-focus: root.none-selected ? -1 : root.current;
 
+    // An arrow went past the first or last tab (or no tab is current): the host's own tabs come next.
+    callback step-past(dir: int);
     function select(index: int) {
-        if (index < 0 || index >= root.tabs.length || index == root.current) {
+        if (index < 0 || index >= root.tabs.length || (index == root.current && !root.none-selected)) {
             return;
         }
         root.current = index;
         root.selected(index);
     }
 
+    // The current tab's box in the strip, as last revealed: the strip reveals it again when its own width changes.
+    property <length> current-x;
+    property <length> current-w;
     // Scrolls so that the tab [x, x + w) is fully visible.
     function reveal(x: length, w: length) {
+        root.current-x = x;
+        root.current-w = w;
         if (x + flick.content-x < 0px) {
-            flick.content-x = -x;
+            flick.content-x = min(0px, -x);
         } else if (x + w + flick.content-x > flick.width) {
-            flick.content-x = min(0px, flick.width - x - w);
+            // Not clamped to `content-width`: a tab just added is placed before the content has grown to hold it. A tab
+            // wider than the strip shows its start (never scrolled past the left edge).
+            flick.content-x = min(0px, max(flick.width - x - w, -x));
         }
     }
 
@@ -182,11 +331,20 @@ export component ListTabBar inherits Rectangle {
     scope := FocusScope {
         focus-on-click: false;
         key-pressed(event) => {
+            // Past either end (or from no list at all) the host takes the arrow to its own tabs (blind test 1, M2).
             if (event.text == Key.LeftArrow) {
-                root.select(root.current - 1);
+                if (root.none-selected || root.current <= 0) {
+                    root.step-past(-1);
+                } else {
+                    root.select(root.current - 1);
+                }
                 return accept;
             } else if (event.text == Key.RightArrow) {
-                root.select(root.current + 1);
+                if (root.none-selected || root.current >= root.tabs.length - 1) {
+                    root.step-past(1);
+                } else {
+                    root.select(root.current + 1);
+                }
                 return accept;
             } else if (event.text == Key.Home) {
                 root.select(0);
@@ -194,6 +352,14 @@ export component ListTabBar inherits Rectangle {
             } else if (event.text == Key.End) {
                 root.select(root.tabs.length - 1);
                 return accept;
+            } else if (root.menu-hint != "" && root.current >= 0 && root.current < root.tabs.length) {
+                if (event.text == Key.Menu || (event.modifiers.shift && event.text == Key.F10)) {
+                    root.menu-requested(root.current, root.absolute-position.x + Space.s2, root.absolute-position.y + root.height);
+                    return accept;
+                } else if (event.text == Key.F2) {
+                    root.edit-requested(root.current);
+                    return accept;
+                }
             }
             return reject;
         }
@@ -206,13 +372,22 @@ export component ListTabBar inherits Rectangle {
         background: Theme.border-subtle;
     }
 
-    HorizontalLayout {
-        spacing: Space.s1;
+    // Placed by hand, not in a layout: the buttons that come and go with `overflowing` must not feed the bar's own width
+    // back into the window's layout.
+    Rectangle {
         flick := Flickable {
-            horizontal-stretch: 1;
+            x: 0px;
+            width: root.width - Space.hit - Space.s1 - (root.overflowing ? 3 * (Space.hit-min + Space.s1) : 0px);
+            height: parent.height;
             interactive: false;
             content-width: strip.preferred-width;
             content-height: self.height;
+            // A wider window may leave tabs scrolled off to the left with no buttons to bring them back (all fit now), and
+            // a narrower one may cut the current tab: keep the offset inside the content, then show the current tab.
+            changed width => {
+                self.content-x = min(0px, max(self.width - self.content-width, self.content-x));
+                root.reveal(root.current-x, root.current-w);
+            }
 
             strip := HorizontalLayout {
                 x: 0px;
@@ -223,14 +398,32 @@ export component ListTabBar inherits Rectangle {
                 for item[i] in root.tabs: tab := Tab {
                     text: item.text;
                     accent: item.accent;
-                    selected: i == root.current;
+                    icon: item.icon;
+                    selected: i == root.current && !root.none-selected;
                     drag-over: i == root.drag-over-index;
                     show-hover: i == root.show-hover-index;
                     index: i;
                     count: root.tabs.length;
-                    focus-visible: (scope.has-focus || root.show-focus) && i == root.current;
+                    drop-accepted(data) => { root.drop-accepted(data) }
+                    dropped(data) => { root.tab-dropped(i, data); }
+                    focus-visible: (scope.has-focus || root.show-focus) && i == root.current && !root.none-selected;
+                    menu-hint: root.menu-hint;
                     clicked => { root.select(i); }
-                    dropped => { root.dropped(i); }
+                    context-menu-requested(x, y) => {
+                        if (root.menu-hint != "") {
+                            root.menu-requested(i, self.absolute-position.x + x, self.absolute-position.y + y);
+                        }
+                    }
+                    double-clicked => {
+                        if (root.menu-hint != "") {
+                            root.edit-requested(i);
+                        }
+                    }
+                    // The host rebuilds the tab model on every list switch: a tab made already selected and already placed
+                    // gets no change event, so it reveals itself when it is made.
+                    init => {
+                        if (self.selected) { root.reveal(self.x, self.width); }
+                    }
                     // Also on layout: at start-up the selected tab is placed after `selected` is set.
                     changed selected => {
                         if (self.selected) { root.reveal(self.x, self.width); }
@@ -245,8 +438,55 @@ export component ListTabBar inherits Rectangle {
             }
         }
 
+        // The buttons the strip reserves room for once the tabs overflow (the Add button is always there).
+        if root.overflowing: Rectangle {
+            x: parent.width - Space.hit - 3 * (Space.hit-min + Space.s1);
+            height: parent.height;
+            width: Space.hit-min;
+            IconButton {
+                icon: Icons.caret-left;
+                tooltip: root.scroll-left-label;
+                own-tooltip: true;
+                size: IconButtonSize.sm;
+                enabled: root.can-left;
+                y: (parent.height - self.height) / 2;
+                clicked => { flick.content-x = min(0px, max(flick.width - flick.content-width, flick.content-x + flick.width * 0.75)); }
+            }
+        }
+        if root.overflowing: Rectangle {
+            x: parent.width - Space.hit - 2 * (Space.hit-min + Space.s1);
+            height: parent.height;
+            width: Space.hit-min;
+            IconButton {
+                icon: Icons.caret-right;
+                tooltip: root.scroll-right-label;
+                own-tooltip: true;
+                size: IconButtonSize.sm;
+                enabled: root.can-right;
+                y: (parent.height - self.height) / 2;
+                clicked => { flick.content-x = min(0px, max(flick.width - flick.content-width, flick.content-x - flick.width * 0.75)); }
+            }
+        }
+        if root.overflowing: lists-box := Rectangle {
+            x: parent.width - Space.hit - 1 * (Space.hit-min + Space.s1);
+            height: parent.height;
+            width: Space.hit-min;
+            IconButton {
+                icon: Icons.caret-down;
+                tooltip: root.lists-label;
+                own-tooltip: true;
+                size: IconButtonSize.sm;
+                has-menu: true;
+                menu-open: root.lists-open;
+                y: (parent.height - self.height) / 2;
+                clicked => { root.lists-clicked(root.absolute-position.y + root.height); }
+            }
+        }
+
         // The add button keeps the bar's height as hit area: 28 wide, full 32 high.
         Rectangle {
+            x: parent.width - Space.hit;
+            height: parent.height;
             width: Space.hit;
             background: add-touch.pressed ? Theme.bg-sunken : add-touch.has-hover ? Theme.bg-hover : transparent;
             border-top-left-radius: Radius.sm;
@@ -273,6 +513,7 @@ export component ListTabBar inherits Rectangle {
                 background: transparent;
             }
             add-scope := FocusScope {
+                // A Tab stop right after the tab row's own (WCAG 2.1.1: the add-list button stays keyboard-reachable).
                 focus-on-click: false;
                 key-pressed(event) => {
                     if (event.text == " " || event.text == "\n") {

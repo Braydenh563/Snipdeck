@@ -1,0 +1,319 @@
+//! The Panel's Styles editor (Symbols tab, Styles): a multi-line text whose selected part can be written in a
+//! fancy style, with undo across those changes and find / replace over the whole text. No window here: the glue
+//! hands in the text and selection the field has and applies the answers back.
+
+use std::ops::Range;
+
+use snipdeck_core::text_tools::{self, FindOpts};
+use snipdeck_symbols::{FancyStyle, fancy_range, plain};
+
+/// The most states Undo keeps.
+const UNDO_MAX: usize = 50;
+
+/// The row after the 13 styles that writes the selection back as plain letters.
+pub const PLAIN_ROW: usize = FancyStyle::ALL.len();
+
+/// The editor's text, the field's selection and the states Undo brings back.
+#[derive(Debug, Default)]
+pub struct StylesEditor {
+    text: String,
+    sel: Range<usize>,
+    undo: Vec<(String, Range<usize>)>,
+}
+
+impl StylesEditor {
+    /// The whole text.
+    #[must_use]
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
+    /// The selection as byte offsets (empty is a caret).
+    #[must_use]
+    pub fn selection(&self) -> Range<usize> {
+        self.sel.clone()
+    }
+
+    /// The text was typed in the field. Typing forgets Undo (as the item editor's tools do).
+    pub fn typed(&mut self, text: &str) {
+        if self.text != text {
+            text.clone_into(&mut self.text);
+            self.undo.clear();
+        }
+        self.sel = self.clamp(self.sel.clone());
+    }
+
+    /// The field's selection (its two ends in either order, as byte offsets).
+    pub fn select(&mut self, from: usize, to: usize) {
+        self.sel = self.clamp(from.min(to)..from.max(to));
+    }
+
+    /// The text the style rows show: the selection, or all of it while nothing (or only blanks) is selected.
+    #[must_use]
+    pub fn preview(&self) -> &str {
+        &self.text[self.target()]
+    }
+
+    /// What a style is written in: the selection, or all the text while nothing, or only blanks, is selected
+    /// (a lone space selected is no part to restyle; the rows would have nothing to show).
+    fn target(&self) -> Range<usize> {
+        if self.text[self.sel.clone()].trim().is_empty() {
+            0..self.text.len()
+        } else {
+            self.sel.clone()
+        }
+    }
+
+    /// Write the selection (all of the text when nothing is selected) in row `row` of the list: a style of
+    /// [`FancyStyle::ALL`], or [`PLAIN_ROW`] for plain letters. Returns the range to select afterwards: the part
+    /// just written. `None` for a row that is not one, or when nothing changed.
+    pub fn apply(&mut self, row: usize) -> Option<Range<usize>> {
+        let style = if row == PLAIN_ROW {
+            None
+        } else {
+            Some(*FancyStyle::ALL.get(row)?)
+        };
+        let range = self.target();
+        let next = fancy_range(&self.text, range.clone(), style);
+        if next == self.text {
+            return None;
+        }
+        let end = next.len() - (self.text.len() - range.end);
+        self.set(next, range.start..end);
+        Some(self.sel.clone())
+    }
+
+    /// Bring back the text before the last change; returns it and where the selection was.
+    pub fn undo(&mut self) -> Option<Range<usize>> {
+        let (text, sel) = self.undo.pop()?;
+        self.text = text;
+        self.sel = self.clamp(sel);
+        Some(self.sel.clone())
+    }
+
+    /// Whether Undo has a state to bring back.
+    #[must_use]
+    pub fn can_undo(&self) -> bool {
+        !self.undo.is_empty()
+    }
+
+    /// How many times `needle` is in the text.
+    #[must_use]
+    pub fn count(&self, needle: &str, opts: FindOpts) -> usize {
+        text_tools::count_matches(&self.text, needle, opts)
+    }
+
+    /// Which match (1 first) starts at the selection start; 0 when none does.
+    #[must_use]
+    pub fn position(&self, needle: &str, opts: FindOpts) -> usize {
+        text_tools::find_all(&self.text, needle, opts)
+            .iter()
+            .position(|m| m.start == self.sel.start)
+            .map_or(0, |i| i + 1)
+    }
+
+    /// The next (or previous) match after (before) the selection, wrapping; it becomes the selection.
+    pub fn step(&mut self, needle: &str, opts: FindOpts, forward: bool) -> Option<Range<usize>> {
+        let found = text_tools::find_all(&self.text, needle, opts);
+        let hit = if forward {
+            found
+                .iter()
+                .find(|m| m.start >= self.sel.end)
+                .or(found.first())
+        } else {
+            found
+                .iter()
+                .rev()
+                .find(|m| m.end <= self.sel.start)
+                .or(found.last())
+        }?
+        .clone();
+        self.sel = hit;
+        Some(self.sel.clone())
+    }
+
+    /// Replace the match at the selection start or after it (wrapping), then select the next one. Whether the text changed.
+    pub fn replace_one(&mut self, needle: &str, with: &str, opts: FindOpts) -> bool {
+        let Some((next, end)) =
+            text_tools::replace_one(&self.text, needle, with, opts, self.sel.start)
+        else {
+            return false;
+        };
+        if next == self.text {
+            return false;
+        }
+        self.set(next, end..end);
+        self.step(needle, opts, true);
+        true
+    }
+
+    /// Replace every match. Whether the text changed.
+    pub fn replace_all(&mut self, needle: &str, with: &str, opts: FindOpts) -> bool {
+        let (next, n) = text_tools::replace_all(&self.text, needle, with, opts);
+        if n == 0 || next == self.text {
+            return false;
+        }
+        let end = self.sel.end.min(next.len());
+        self.set(next, end..end);
+        true
+    }
+
+    /// The whole text in plain letters, for Copy of "what you typed".
+    #[must_use]
+    pub fn plain_text(&self) -> String {
+        plain(&self.text)
+    }
+
+    fn set(&mut self, text: String, sel: Range<usize>) {
+        if self.undo.len() == UNDO_MAX {
+            self.undo.remove(0);
+        }
+        self.undo
+            .push((std::mem::replace(&mut self.text, text), self.sel.clone()));
+        self.sel = self.clamp(sel);
+    }
+
+    /// `r` inside the text and on character edges.
+    fn clamp(&self, r: Range<usize>) -> Range<usize> {
+        let edge = |mut i: usize, up: bool| {
+            i = i.min(self.text.len());
+            while !self.text.is_char_boundary(i) {
+                if up {
+                    i += 1;
+                } else {
+                    i -= 1;
+                }
+            }
+            i
+        };
+        edge(r.start, false)..edge(r.end, true)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const CASE: FindOpts = FindOpts {
+        match_case: true,
+        whole_word: false,
+        regex: false,
+    };
+
+    fn editor(text: &str, from: usize, to: usize) -> StylesEditor {
+        let mut e = StylesEditor::default();
+        e.typed(text);
+        e.select(from, to);
+        e
+    }
+
+    #[test]
+    fn a_style_changes_only_the_selected_part_and_keeps_it_selected() {
+        let mut e = editor("one two three", 4, 7);
+        let sel = e.apply(0).expect("bold");
+        assert_eq!(e.text(), "one 𝐭𝐰𝐨 three");
+        assert_eq!(&e.text()[sel.clone()], "𝐭𝐰𝐨");
+        assert_eq!(e.selection(), sel);
+    }
+
+    #[test]
+    fn no_selection_styles_all_the_text_and_selects_it() {
+        let mut e = editor("a\nb", 1, 1);
+        e.apply(0);
+        assert_eq!(e.text(), "𝐚\n𝐛");
+        assert_eq!(e.selection(), 0..e.text().len());
+    }
+
+    #[test]
+    fn restyling_converts_instead_of_stacking_and_plain_round_trips() {
+        let mut e = editor("Hello", 0, 5);
+        e.apply(0);
+        e.select(0, e.text().len());
+        e.apply(3);
+        assert_eq!(
+            e.text(),
+            fancy_range("Hello", 0..5, Some(FancyStyle::ALL[3]))
+        );
+        e.select(0, e.text().len());
+        e.apply(PLAIN_ROW);
+        assert_eq!(e.text(), "Hello");
+    }
+
+    #[test]
+    fn the_preview_is_the_selection_or_all() {
+        assert_eq!(editor("abc def", 4, 7).preview(), "def");
+        assert_eq!(editor("abc def", 2, 2).preview(), "abc def");
+        // Either end first, and a cut character moves out to its edges.
+        assert_eq!(editor("abc def", 7, 4).preview(), "def");
+        assert_eq!(editor("é!", 1, 3).preview(), "é!");
+    }
+
+    #[test]
+    fn undo_steps_back_through_every_application_and_typing_forgets_it() {
+        let mut e = editor("abc", 0, 3);
+        e.apply(0);
+        e.select(0, e.text().len());
+        e.apply(1);
+        assert!(e.undo().is_some());
+        assert_eq!(e.text(), "𝐚𝐛𝐜");
+        assert!(e.undo().is_some());
+        assert_eq!(e.text(), "abc");
+        assert!(e.undo().is_none());
+        e.select(0, 3);
+        e.apply(0);
+        e.typed("abc!");
+        assert!(!e.can_undo());
+    }
+
+    #[test]
+    fn a_row_that_is_not_one_or_changes_nothing_is_ignored() {
+        let mut e = editor("123 !!", 0, 6);
+        assert!(e.apply(99).is_none());
+        e.apply(PLAIN_ROW);
+        assert!(!e.can_undo());
+    }
+
+    #[test]
+    fn find_steps_wrap_and_replace_one_goes_on_down_the_text() {
+        let mut e = editor("cat dog\ncat", 0, 0);
+        assert_eq!(e.count("cat", CASE), 2);
+        assert_eq!(e.step("cat", CASE, true), Some(0..3));
+        assert_eq!(e.position("cat", CASE), 1);
+        assert_eq!(e.step("cat", CASE, true), Some(8..11));
+        assert_eq!(e.step("cat", CASE, true), Some(0..3));
+        assert_eq!(e.step("cat", CASE, false), Some(8..11));
+        e.select(0, 3);
+        assert!(e.replace_one("cat", "bird", CASE));
+        assert_eq!(e.text(), "bird dog\ncat");
+        assert_eq!(e.selection(), 9..12);
+        assert!(e.undo().is_some());
+        assert_eq!(e.text(), "cat dog\ncat");
+    }
+
+    #[test]
+    fn replace_all_changes_every_match_once_and_can_be_undone() {
+        let mut e = editor("a-b-c", 0, 0);
+        assert!(e.replace_all("-", " ", CASE));
+        assert_eq!(e.text(), "a b c");
+        assert!(!e.replace_all("-", " ", CASE));
+        e.undo();
+        assert_eq!(e.text(), "a-b-c");
+    }
+
+    #[test]
+    fn finding_works_on_styled_text_too() {
+        let mut e = editor("hi", 0, 2);
+        e.apply(0);
+        assert_eq!(e.count("𝐡", CASE), 1);
+        assert!(e.replace_all("𝐡", "H", CASE));
+        assert_eq!(e.text(), "H𝐢");
+    }
+
+    #[test]
+    fn a_selection_of_only_blanks_previews_and_styles_all_the_text() {
+        let mut e = editor("hello world", 5, 6);
+        assert_eq!(e.preview(), "hello world");
+        e.apply(0).expect("bold");
+        assert_eq!(e.text(), "𝐡𝐞𝐥𝐥𝐨 𝐰𝐨𝐫𝐥𝐝");
+    }
+}

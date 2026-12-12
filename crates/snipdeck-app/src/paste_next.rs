@@ -15,6 +15,8 @@ pub enum Source {
     Pinned(BoardId),
     /// The items of a list, in the order the Panel shows them.
     List(ListId),
+    /// The items the user marked for a paste stack, in the order they marked them.
+    Stack,
 }
 
 /// What a press should do.
@@ -71,6 +73,23 @@ impl PasteQueue {
         if self.offered == Some(item) {
             self.offered = None;
             self.next += 1;
+        }
+    }
+
+    /// How many items of the current run have been pasted.
+    #[must_use]
+    pub fn position(&self) -> usize {
+        self.next
+    }
+
+    /// How many items of the current run have been pasted, when that run walks `source`; 0 when
+    /// the run is another one (or none).
+    #[must_use]
+    pub fn position_in(&self, source: Source) -> usize {
+        if self.source == Some(source) {
+            self.next
+        } else {
+            0
         }
     }
 

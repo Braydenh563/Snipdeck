@@ -1,0 +1,107 @@
+import { Theme, Radius, Space, SystemLook, Type, Fonts } from "../theme.slint";
+import { IconButton, IconButtonSize, IconButtonVariant } from "icon-button.slint";
+import { Icons } from "../icons.slint";
+
+// One colour of a palette, with the words its tooltip says (its title and HEX).
+export struct PaletteSwatch {
+    color: color,
+    tip: string,
+}
+
+// A palette list's colours as a strip of squares above its rows. A click on a square uses its colour (as a click on
+// its row does) and Shift+click copies it; a right click anywhere on the strip asks for the palette menu; resting on a
+// square names it and says what the clicks do; the "more" button at the right end opens the same palette menu. Silent to a
+// screen reader and out of the Tab order: the rows below name every colour and hold the same actions, and the keyboard
+// reaches the palette menu from the list's tab menu ("Palette actions…"), so the strip is a pointer shortcut. When the width holds fewer squares than there are colours, the
+// strip shows the ones that fit whole, then the count left ("+3 more").
+export component PaletteStrip inherits Rectangle {
+    in property <[PaletteSwatch]> swatches;
+    // "+{} more" in the app's words, for the colours that do not fit.
+    in property <string> more-label;
+    // What a click, Shift+click and right click do: the second line of every square's tooltip.
+    in property <string> hint;
+    // The name of the strip's "more" button (the palette menu, as a right click opens it).
+    in property <string> menu-label;
+    // Square `index` was clicked: its colour is used, or copied with Shift held.
+    callback use(index: int, copy: bool);
+    // A right click on the strip: the palette menu.
+    callback menu-requested();
+    // The pointer came to or left a square: its words and box (window coordinates), for the window's tooltip.
+    callback tip(text: string, left: length, top: length, box-width: length, box-height: length, on: bool);
+    out property <length> strip-h: Space.s6 * SystemLook.text-scale + Space.s2;
+
+    property <length> cell: Space.s6 * SystemLook.text-scale;
+    property <length> gap: Space.s0-5;
+    // The "more" button at the right end keeps its own place.
+    property <length> button-w: Space.hit-min;
+    property <int> fit: max(1, floor((root.width - 2 * Space.s2 - root.button-w) / (root.cell + root.gap)));
+    // Whole squares only; when some do not fit, one place goes to the "+N more" text.
+    out property <int> shown: root.swatches.length <= root.fit ? root.swatches.length : max(1, root.fit - 2);
+
+    height: root.strip-h;
+    clip: true;
+    accessible-role: none;
+
+    TouchArea {
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.up && event.button == PointerEventButton.right) {
+                root.menu-requested();
+            }
+        }
+    }
+
+    // Placed by hand, not in a layout: the width the squares fit in comes from the strip's own
+    // width, and a layout would feed the squares back into it (a binding loop).
+    for sw[i] in root.swatches: Rectangle {
+        visible: i < root.shown;
+        x: Space.s2 + i * (root.cell + root.gap);
+        y: Space.s1;
+        width: root.cell;
+        height: root.cell;
+        background: sw.color;
+        border-radius: Radius.sm;
+        border-width: 1px;
+        border-color: Theme.border-default;
+        accessible-role: none;
+
+        touch := TouchArea {
+            mouse-cursor: MouseCursor.pointer;
+            pointer-event(event) => {
+                if (event.kind != PointerEventKind.up) {
+                    return;
+                }
+                if (event.button == PointerEventButton.right) {
+                    root.menu-requested();
+                } else if (event.button == PointerEventButton.left && touch.mouse-x >= 0 && touch.mouse-x <= touch.width && touch.mouse-y >= 0 && touch.mouse-y <= touch.height) {
+                    root.use(i, event.modifiers.shift);
+                }
+            }
+            changed has-hover => {
+                root.tip(root.hint != "" ? sw.tip + "\n" + root.hint : sw.tip, parent.absolute-position.x, parent.absolute-position.y, parent.width, parent.height, self.has-hover);
+            }
+        }
+    }
+    // The palette menu's visible door: the same menu a right click on the strip opens. Shown while the strip is.
+    IconButton {
+        icon: Icons.dots-three;
+        tooltip: root.menu-label;
+        own-tooltip: true;
+        has-menu: true;
+        variant: IconButtonVariant.subtle;
+        size: IconButtonSize.sm;
+        x: root.width - self.width - Space.s1;
+        y: (root.height - self.height) / 2;
+        clicked => { root.menu-requested(); }
+    }
+    if root.more-label != "" && root.swatches.length > root.shown: Text {
+        x: Space.s2 + root.shown * (root.cell + root.gap);
+        y: Space.s1;
+        height: root.cell;
+        text: root.more-label;
+        color: Theme.text-secondary;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+}
