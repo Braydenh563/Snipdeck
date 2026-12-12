@@ -200,7 +200,10 @@ fn the_group_label_says_why_paste_next_is_off() {
     let h = panel(false);
     h.component.set_stack_chord("Ctrl+Shift+U".into());
     let _ = render(&h);
-    assert!(group(&h, with_target), "with a Target there is no reason to give");
+    assert!(
+        group(&h, with_target),
+        "with a Target there is no reason to give"
+    );
     h.component.set_target_name("".into());
     let _ = render(&h);
     let without = "Paste stack, item 1 of 3, next: Thanks, received. Press Ctrl+Shift+U in your app to paste the next item. Switch to the app you want to paste into first";
