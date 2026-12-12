@@ -568,6 +568,8 @@ export component MainWindow inherits Window {
     out property <bool> detail-splitter-focused: false;
     // The splitters' blue line is for keyboard focus: a press focuses them (so the arrow keys work) but draws no ring.
     property <bool> detail-mouse-focus: false;
+    // Where in its strip the pointer took the detail splitter, so the pane's edge does not jump to the pointer.
+    property <length> detail-grab: 0px;
     out property <bool> detail-ring: root.detail-splitter-focused && !root.detail-mouse-focus;
     property <length> detail-w: root.detail-width * 1px * root.text-scale;
     property <int> detail-grab: 0;
@@ -3717,6 +3719,7 @@ export component MainWindow inherits Window {
                         return;
                     }
                     if (event.kind == PointerEventKind.down) {
+                        root.detail-grab = self.mouse-x;
                         root.detail-mouse-focus = true;
                         detail-scope.focus();
                     } else if (event.kind == PointerEventKind.up) {
@@ -3727,7 +3730,7 @@ export component MainWindow inherits Window {
                 moved => {
                     if (self.pressed) {
                         // The pane's left edge follows the pointer: its width is what is left of the window.
-                        let edge = self.absolute-position.x + self.mouse-x;
+                        let edge = self.absolute-position.x + self.mouse-x - root.detail-grab;
                         root.set-detail-width(((root.width - edge) / root.text-scale / 1px).round(), false);
                     }
                 }
