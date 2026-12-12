@@ -15,6 +15,10 @@ pub enum Error {
     /// The only live board cannot be deleted: a library keeps at least one.
     #[error("the only board cannot be deleted")]
     LastBoard,
+    /// The default (home) board, the oldest live one, cannot be deleted: it holds the snippets
+    /// the other boards group.
+    #[error("the default board cannot be deleted")]
+    HomeBoard,
     /// A tag with this name, ignoring case, already exists.
     #[error("a tag named `{0}` already exists")]
     TagExists(String),

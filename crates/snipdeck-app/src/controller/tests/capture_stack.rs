@@ -80,7 +80,7 @@ fn quick_capture_with_nothing_on_the_clipboard_saves_nothing() {
     let toast = w.ctl.view().toast.expect("toast");
     assert_eq!(
         (toast.kind, toast.message),
-        (ToastKind::Neutral, ToastMessage::NothingToSave)
+        (ToastKind::Neutral, ToastMessage::NothingToCapture)
     );
 }
 
@@ -96,7 +96,7 @@ fn quick_capture_leaves_out_a_copy_that_asks_to_be_left_out() {
     let toast = w.ctl.view().toast.expect("toast");
     assert_eq!(
         (toast.kind, toast.message),
-        (ToastKind::Neutral, ToastMessage::NothingToSave)
+        (ToastKind::Neutral, ToastMessage::NothingToCapture)
     );
 }
 
@@ -135,7 +135,6 @@ fn the_palette_paste_next_command_walks_the_stack_like_the_hotkey() {
     let mut w = world();
     w.ctl.toggle_stack_mark(w.ids[2]);
     w.ctl.toggle_stack_mark(w.ids[0]);
-    w.ctl.start_stack();
     w.ctl.run_command(Command::PasteNext, 0);
     w.ctl.run_command(Command::PasteNext, 0);
     w.ctl.drain_paste();
@@ -150,17 +149,20 @@ fn a_marked_stack_is_pasted_in_the_order_it_was_marked_and_then_ends() {
     w.ctl.toggle_stack_mark(w.ids[1]);
     w.ctl.toggle_stack_mark(w.ids[1]);
     let stack = w.ctl.view().stack.expect("marks show");
-    assert_eq!((stack.count, stack.running), (2, false));
-
-    w.ctl.start_stack();
-    let stack = w.ctl.view().stack.expect("running");
     assert_eq!(
-        (stack.running, stack.position, stack.next_title.as_str()),
-        (true, 0, "Three")
+        (
+            stack.count,
+            stack.running,
+            stack.position,
+            stack.next_title.as_str()
+        ),
+        (2, false, 0, "Three"),
+        "the marks are the stack: no Start step, the first paste is the third item"
     );
 
     w.ctl.paste_next();
-    assert_eq!(w.ctl.view().stack.expect("running").position, 1);
+    let stack = w.ctl.view().stack.expect("running");
+    assert_eq!((stack.running, stack.position), (true, 1));
     w.ctl.paste_next();
     assert_eq!(pasted(&w), ["third", "first"]);
 
@@ -180,7 +182,6 @@ fn a_marked_stack_is_pasted_in_the_order_it_was_marked_and_then_ends() {
 fn ending_a_stack_forgets_the_marks_and_paste_next_goes_back_to_the_list() {
     let mut w = world();
     w.ctl.toggle_stack_mark(w.ids[2]);
-    w.ctl.start_stack();
     w.ctl.end_stack();
     assert_eq!(w.ctl.view().stack, None);
     w.ctl.paste_next();
@@ -188,14 +189,41 @@ fn ending_a_stack_forgets_the_marks_and_paste_next_goes_back_to_the_list() {
 }
 
 #[test]
-fn starting_a_stack_needs_marks() {
+fn with_nothing_marked_paste_next_keeps_walking_the_list() {
     let mut w = world();
-    w.ctl.start_stack();
-    assert_eq!(w.ctl.view().stack, None, "nothing marked, nothing starts");
+    assert_eq!(w.ctl.view().stack, None);
+    w.ctl.paste_next();
+    w.ctl.paste_next();
+    assert_eq!(pasted(&w), ["first", "second"]);
+    assert_eq!(w.ctl.view().stack, None, "the list walk shows no stack bar");
+}
 
+#[test]
+fn marks_are_pasted_before_the_list_and_unmarking_the_last_goes_back_to_it() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[2]);
+    w.ctl.paste_next();
+    assert_eq!(pasted(&w), ["third"]);
+    w.ctl.end_stack();
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    assert_eq!(w.ctl.view().stack, None);
+    w.ctl.paste_next();
+    assert_eq!(pasted(&w), ["third", "first"]);
+}
+
+#[test]
+fn marking_more_before_the_first_paste_changes_what_comes_next() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[2]);
     w.ctl.toggle_stack_mark(w.ids[0]);
-    w.ctl.start_stack();
-    assert!(w.ctl.view().stack.expect("running").running);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    let stack = w.ctl.view().stack.expect("marks");
+    assert_eq!(stack.count, 3);
+    w.ctl.paste_next();
+    w.ctl.paste_next();
+    w.ctl.paste_next();
+    assert_eq!(pasted(&w), ["third", "first", "second"]);
 }
 
 #[test]
@@ -282,7 +310,7 @@ fn a_clipboard_that_is_busy_fails_the_paste_and_counts_nothing() {
 }
 
 #[test]
-fn the_panel_menu_paste_stack_row_starts_and_ends_the_stack() {
+fn the_panel_menu_paste_stack_row_ends_the_stack() {
     let row = APP_MENU
         .iter()
         .position(|e| *e == AppMenuEntry::PasteStack)
@@ -296,23 +324,356 @@ fn the_panel_menu_paste_stack_row_starts_and_ends_the_stack() {
     w.ctl.toggle_stack_mark(w.ids[0]);
     w.ctl.open_app_menu();
     w.ctl.choose_app_menu(row);
-    assert!(w.ctl.view().stack.expect("running").running);
+    assert_eq!(w.ctl.view().stack, None, "the row ends it");
     assert_eq!(w.ctl.view().app_menu, None, "the menu closes");
-    w.ctl.open_app_menu();
-    w.ctl.choose_app_menu(row);
-    assert_eq!(w.ctl.view().stack, None, "a second choice ends it");
 }
 
 #[test]
-fn marking_while_a_stack_runs_says_why_it_is_ignored() {
+fn marking_after_the_first_paste_says_why_it_is_ignored() {
     let mut w = world();
     w.ctl.toggle_stack_mark(w.ids[0]);
-    w.ctl.start_stack();
-    assert!(w.ctl.view().toast.is_none());
     w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.paste_next();
+    w.ctl.toggle_stack_mark(w.ids[2]);
     assert_eq!(
         w.ctl.view().toast.map(|t| t.message),
         Some(ToastMessage::StackRunning)
     );
-    assert_eq!(w.ctl.view().stack.expect("running").count, 1);
+    assert_eq!(w.ctl.view().stack.expect("running").count, 2);
+}
+
+fn stack_world(chord: &str) -> World {
+    let mut settings = Settings {
+        panel_pinned: true,
+        ..Settings::new_install()
+    };
+    settings.hotkeys.paste_next = chord.into();
+    world_with(Some(outlook()), settings)
+}
+
+#[test]
+fn the_stack_bar_carries_the_paste_next_chord_the_user_set() {
+    let mut w = stack_world("Ctrl+Shift+U");
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    let stack = w.ctl.view().stack.expect("marked");
+    assert_eq!(
+        (stack.chord.as_str(), stack.chord_failed),
+        ("Ctrl+Shift+U", false)
+    );
+    let mut w = stack_world("  Ctrl+Alt+J ");
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.paste_next();
+    assert_eq!(
+        w.ctl.view().stack.expect("running").chord,
+        "Ctrl+Alt+J",
+        "the configured chord, trimmed, before and after the first paste"
+    );
+}
+
+#[test]
+fn a_switched_off_paste_next_leaves_the_bar_chord_empty() {
+    let mut w = stack_world("");
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    let stack = w.ctl.view().stack.expect("marked");
+    assert_eq!((stack.chord.as_str(), stack.chord_failed), ("", false));
+}
+
+#[test]
+fn a_paste_next_chord_that_did_not_register_is_flagged_on_the_bar() {
+    let mut w = stack_world("Ctrl+Shift+U");
+    w.ctl.report_hotkey_problems(&[crate::host::HotkeyProblem {
+        action: HotkeyAction::PasteNext,
+        chord: "Ctrl+Shift+U".into(),
+        failure: crate::host::HotkeyFailure::InUse,
+    }]);
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    let stack = w.ctl.view().stack.expect("marked");
+    assert_eq!(
+        (stack.chord.as_str(), stack.chord_failed),
+        ("Ctrl+Shift+U", true)
+    );
+    w.ctl.report_hotkey_problems(&[]);
+    assert!(!w.ctl.view().stack.expect("marked").chord_failed);
+}
+
+#[test]
+fn the_first_mark_of_a_session_says_which_key_pastes_the_next_item() {
+    let mut w = stack_world("Ctrl+Alt+J");
+    let toast = {
+        w.ctl.toggle_stack_mark(w.ids[0]);
+        w.ctl.view().toast.expect("the hint")
+    };
+    assert_eq!(
+        (toast.kind, toast.message),
+        (
+            ToastKind::Neutral,
+            ToastMessage::StackMarked {
+                chord: Some("Ctrl+Alt+J".into())
+            }
+        )
+    );
+    let seq = toast.seq;
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.end_stack();
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.seq),
+        Some(seq),
+        "later marks of the session are quiet"
+    );
+}
+
+#[test]
+fn the_first_mark_toast_without_a_chord_points_at_settings() {
+    let mut w = stack_world("");
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::StackMarked { chord: None })
+    );
+}
+
+#[test]
+fn the_paste_next_hotkey_pastes_the_marked_head_with_the_panel_hidden() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[2]);
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.hide();
+    assert!(!w.ctl.visible(), "the Panel is out of the way");
+    w.ctl.on_hotkey(HotkeyAction::PasteNext);
+    w.ctl.drain_paste();
+    w.ctl.on_hotkey(HotkeyAction::PasteNext);
+    w.ctl.drain_paste();
+    assert_eq!(pasted(&w), ["third", "first"]);
+    assert_eq!(w.ctl.view().stack.expect("two of two").position, 2);
+}
+
+#[test]
+fn the_paste_next_hotkey_ignores_an_open_search_when_a_stack_is_marked() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[2]);
+    w.ctl.set_query("second");
+    w.ctl.on_hotkey(HotkeyAction::PasteNext);
+    w.ctl.drain_paste();
+    assert_eq!(pasted(&w), ["third"], "the stack, not the filtered list");
+}
+
+#[test]
+fn the_paste_next_hotkey_with_nothing_marked_walks_the_list() {
+    let mut w = world();
+    w.ctl.hide();
+    w.ctl.on_hotkey(HotkeyAction::PasteNext);
+    w.ctl.drain_paste();
+    assert_eq!(pasted(&w), ["first"]);
+    assert_eq!(w.ctl.view().stack, None);
+}
+
+#[test]
+fn quick_capture_saves_the_selection_and_puts_the_clipboard_back() {
+    use snipdeck_platform::keys::Key;
+    let mut w = build(Opts {
+        clipboard: Some("old clipboard"),
+        ..Opts::default()
+    });
+    w.ctl.services.clipboard.copy_arrives = Some((2, "chosen words".into()));
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    let view = w.ctl.view();
+    assert_eq!(
+        view.rows[0].title, "chosen words",
+        "the selection, not the clipboard"
+    );
+    let toast = view.toast.expect("toast");
+    assert_eq!(
+        (toast.kind, toast.message.clone()),
+        (
+            ToastKind::Success,
+            ToastMessage::Saved {
+                list: "Replies".into()
+            }
+        )
+    );
+    assert!(toast.undo, "the toast offers Undo");
+    let log = &w.ctl.services.clipboard.log;
+    assert_eq!(log.first().map(String::as_str), Some("snapshot"));
+    assert_eq!(log.last().map(String::as_str), Some("restore_forced"));
+    let sent = &w.ctl.services.keyboard.sent;
+    assert_eq!(sent.len(), 1);
+    assert!(sent[0].iter().any(|e| e.key == Key::C && e.down));
+}
+
+#[test]
+fn quick_capture_without_a_selection_falls_back_to_the_clipboard() {
+    let mut w = build(Opts {
+        clipboard: Some("remember the milk"),
+        ..Opts::default()
+    });
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    let view = w.ctl.view();
+    assert_eq!(view.rows[0].title, "remember the milk");
+    let toast = view.toast.expect("toast");
+    assert_eq!(
+        toast.message,
+        ToastMessage::Saved {
+            list: "Replies".into()
+        }
+    );
+    assert!(toast.undo);
+    assert_eq!(
+        w.ctl.services.clipboard.log.last().map(String::as_str),
+        Some("restore_forced"),
+        "the copy that found nothing still left the clipboard as it was"
+    );
+}
+
+#[test]
+fn quick_capture_with_nothing_selected_or_copied_says_so() {
+    let mut w = world();
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    assert_eq!(w.ctl.view().rows.len(), 4);
+    let toast = w.ctl.view().toast.expect("toast");
+    assert_eq!(
+        (toast.kind, toast.message),
+        (ToastKind::Neutral, ToastMessage::NothingToCapture)
+    );
+}
+
+#[test]
+fn quick_capture_does_not_press_copy_in_a_console() {
+    let mut w = build(Opts {
+        target: Some(Target {
+            app: "WindowsTerminal.exe".into(),
+            ..outlook()
+        }),
+        clipboard: Some("kept"),
+        ..Opts::default()
+    });
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    assert!(
+        w.ctl.services.keyboard.sent.is_empty(),
+        "Ctrl+C would interrupt a console"
+    );
+    assert_eq!(w.ctl.view().rows[0].title, "kept");
+}
+
+fn back_steps_the_stack_back_so_the_last_item_is_pasted_again() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.toggle_stack_mark(w.ids[2]);
+    w.ctl.paste_next();
+    w.ctl.paste_next();
+    assert_eq!(w.ctl.view().stack.expect("two pasted").position, 2);
+
+    w.ctl.paste_back();
+    let stack = w.ctl.view().stack.expect("one pasted");
+    assert_eq!((stack.position, stack.next_title.as_str()), (1, "Two"));
+    w.ctl.paste_next();
+    assert_eq!(
+        pasted(&w),
+        ["first", "second", "second"],
+        "back re-pastes the item pasted last"
+    );
+    assert_eq!(w.ctl.view().stack.expect("two pasted").position, 2);
+}
+
+#[test]
+fn back_and_restart_at_the_first_item_say_so_and_change_nothing() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.paste_back();
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::PasteNextAtStart)
+    );
+    w.ctl.paste_restart();
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::PasteNextAtStart)
+    );
+    let stack = w.ctl.view().stack.expect("still marked");
+    assert_eq!((stack.count, stack.position), (2, 0));
+}
+
+#[test]
+fn restart_starts_over_and_lets_the_stack_be_marked_again() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.paste_next();
+    w.ctl.paste_next();
+    w.ctl.paste_restart();
+    let stack = w.ctl.view().stack.expect("marks stay");
+    assert_eq!(
+        (
+            stack.count,
+            stack.running,
+            stack.position,
+            stack.next_title.as_str()
+        ),
+        (2, false, 0, "One")
+    );
+    w.ctl.toggle_stack_mark(w.ids[2]);
+    assert_eq!(
+        w.ctl.view().stack.expect("marked again").count,
+        3,
+        "nothing is pasted any more, so marking works"
+    );
+    w.ctl.paste_next();
+    assert_eq!(pasted(&w), ["first", "second", "first"]);
+}
+
+#[test]
+fn back_after_the_last_item_pastes_it_again_instead_of_finishing() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.paste_next();
+    w.ctl.paste_next();
+    w.ctl.paste_back();
+    w.ctl.paste_next();
+    assert_eq!(pasted(&w), ["first", "second", "second"]);
+    assert!(w.ctl.view().stack.is_some(), "the stack is still there");
+}
+
+#[test]
+fn the_back_and_restart_hotkeys_do_the_same_with_the_panel_hidden() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.toggle_stack_mark(w.ids[2]);
+    w.ctl.hide();
+    w.ctl.on_hotkey(HotkeyAction::PasteNext);
+    w.ctl.drain_paste();
+    w.ctl.on_hotkey(HotkeyAction::PasteNext);
+    w.ctl.drain_paste();
+    w.ctl.on_hotkey(HotkeyAction::PasteBack);
+    assert_eq!(w.ctl.view().stack.expect("stack").position, 1);
+    w.ctl.on_hotkey(HotkeyAction::PasteRestart);
+    assert_eq!(w.ctl.view().stack.expect("stack").position, 0);
+}
+
+#[test]
+fn the_bar_carries_the_back_and_restart_chords_when_they_are_set() {
+    let mut settings = Settings {
+        panel_pinned: true,
+        ..Settings::new_install()
+    };
+    let mut w = world_with(Some(outlook()), settings.clone());
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    let stack = w.ctl.view().stack.expect("marked");
+    assert_eq!(
+        (stack.back_chord.as_str(), stack.restart_chord.as_str()),
+        ("", ""),
+        "both are off on a new install"
+    );
+    settings.hotkeys.paste_back = " Ctrl+Shift+B ".into();
+    settings.hotkeys.paste_restart = "Ctrl+Shift+R".into();
+    let mut w = world_with(Some(outlook()), settings);
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    let stack = w.ctl.view().stack.expect("marked");
+    assert_eq!(
+        (stack.back_chord.as_str(), stack.restart_chord.as_str()),
+        ("Ctrl+Shift+B", "Ctrl+Shift+R")
+    );
 }

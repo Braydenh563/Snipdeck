@@ -357,6 +357,18 @@ function Invoke-Remedy($Next, [hashtable]$St, [string]$Text) {
             Say '  Limiting the build to 2 parallel jobs to use less memory.' 'Gray'
             return 'retry'
         }
+        'one-job' {
+            $env:CARGO_BUILD_JOBS = '1'
+            $St.Notes += 'limited cargo to 1 parallel job to use less memory'
+            Say '  Limiting the build to 1 job (slower, but it needs the least memory).' 'Gray'
+            Say ('  ' + (Get-OneJobMessage)) 'Yellow'
+            return 'retry'
+        }
+        'page-file' {
+            foreach ($l in (Get-PageFileSteps)) { Say ('  ' + $l) 'Yellow' }
+            $St.Notes += 'still out of memory with 1 job: the Windows page file needs to be larger (steps shown above)'
+            return 'abort'
+        }
         'stop-app' {
             $running = @(Get-AppProcesses)
             if ($running.Count -eq 0) {

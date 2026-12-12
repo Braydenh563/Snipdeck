@@ -108,6 +108,34 @@ pub fn settings(ui: &SettingsPage) {
     });
     // The Typing switches are stops only where typing works (Windows): walk them.
     ui.set_typing_available(true);
+    // Today written each way, as the host fills it (Date, Time, Date and time).
+    let rows = |texts: &[&str]| {
+        ModelRc::new(VecModel::from(
+            texts
+                .iter()
+                .map(|t| (*t).into())
+                .collect::<Vec<slint::SharedString>>(),
+        ))
+    };
+    ui.set_moment_previews(ModelRc::new(VecModel::from(vec![
+        rows(&[
+            "10/17/2026",
+            "2026-10-17",
+            "17/10/2026",
+            "10/17/2026",
+            "17 October 2026",
+            "%d.%m.%Y",
+        ]),
+        rows(&["10:30 AM", "10:30", "10:30 AM", "%H:%M"]),
+        rows(&[
+            "10/17/2026 10:30 AM",
+            "2026-10-17 10:30",
+            "17/10/2026 10:30",
+            "10/17/2026 10:30",
+            "17 October 2026 10:30",
+            "%Y-%m-%d %H:%M",
+        ]),
+    ])));
     ui.set_hotkeys(ModelRc::new(VecModel::from(hotkeys())));
     ui.set_languages(strings(&[
         "Follow Windows",
@@ -198,6 +226,7 @@ pub fn shortcut_group(title: &str, note: &str, lines: &[(&str, &[&str])]) -> Sho
                     keys: strings(keys),
                     spoken: keys.join("+").into(),
                     plain: false,
+                    state: 0,
                 })
                 .collect::<Vec<_>>(),
         )),
@@ -280,7 +309,7 @@ pub fn list_editor_existing(ui: &ListEditor) {
 }
 
 pub fn board_manager(ui: &BoardManager) {
-    let row = |name: &str, lists, items, tinted, start, open| BoardEntry {
+    let row = |name: &str, lists, items, tinted, start, open, home| BoardEntry {
         name: name.into(),
         lists,
         items,
@@ -288,16 +317,18 @@ pub fn board_manager(ui: &BoardManager) {
         color: Color::from_rgb_u8(0x3b, 0x82, 0xf6),
         tinted,
         start,
+        home,
         open,
     };
     ui.set_boards(ModelRc::new(VecModel::from(vec![
-        row("Work", 4, 38, true, true, true),
-        row("Personal", 2, 7, false, false, false),
+        row("Work", 4, 38, true, true, true, false),
+        row("Personal", 2, 7, false, false, false, true),
         row(
             "A rather long board name that has to be elided somewhere",
             1,
             0,
             true,
+            false,
             false,
             false,
         ),

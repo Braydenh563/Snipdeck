@@ -17,6 +17,7 @@ use std::{
 };
 
 use slint::{ComponentHandle, Global, SharedString};
+use snipdeck_core::template::{FormatProblem, MAX_FORMAT_CHARS};
 use snipdeck_platform::{
     chord::{Chord, ChordError, Reserved},
     clipboard_history::{self, ClipboardHistoryEntry, HistoryRead},
@@ -40,6 +41,7 @@ use crate::{
     host::{self, ClipboardText, HotkeyBackend, HotkeyFailure, HotkeyProblem},
     hotkey_health::{self, HotkeyHealth},
     main_binding::{create_window, set_look},
+    moment_format::{MomentChoice, MomentFormat, MomentKind},
     native_window::fit_when_settled,
     settings::{
         DockEdge, DockTrigger, HotkeyAction, Hotkeys, MainClick, PanelClick, PanelEnter,
@@ -108,6 +110,12 @@ pub trait SettingsHost {
 
     /// Gives the Panel a taskbar button, or takes it away, while the app runs.
     fn set_panel_in_taskbar(&self, on: bool);
+
+    /// Adds Snipdeck's entries to Explorer's right-click menu (`on`) or removes them, in the
+    /// words `labels`. Where there is no such menu this does nothing.
+    fn set_explorer_menu(&self, on: bool, labels: &snipdeck_platform::explorer_menu::Labels) {
+        let _ = (on, labels);
+    }
 
     /// Tells the tray icon whether a double click opens the Main window (off: a single click
     /// acts at once). Where there is no tray this does nothing.
@@ -333,6 +341,10 @@ impl SettingsHost for SystemHost {
 
     fn set_panel_in_taskbar(&self, on: bool) {
         (self.panel_taskbar)(on);
+    }
+
+    fn set_explorer_menu(&self, on: bool, labels: &snipdeck_platform::explorer_menu::Labels) {
+        crate::platform::set_explorer_menu(on, labels);
     }
 
     fn set_tray_double_click_opens(&self, on: bool) {
@@ -700,6 +712,8 @@ pub(crate) const fn action_name(action: HotkeyAction) -> &'static str {
         HotkeyAction::Picker => "Open the Picker",
         HotkeyAction::Capture => "Quick capture",
         HotkeyAction::PasteNext => "Paste next",
+        HotkeyAction::PasteBack => "Paste previous",
+        HotkeyAction::PasteRestart => "Paste from the first",
     }
 }
 
@@ -715,6 +729,37 @@ where
         HotkeyAction::Picker => t.invoke_action_picker(),
         HotkeyAction::Capture => t.invoke_action_capture(),
         HotkeyAction::PasteNext => t.invoke_action_paste_next(),
+        HotkeyAction::PasteBack => t.invoke_action_paste_back(),
+        HotkeyAction::PasteRestart => t.invoke_action_paste_restart(),
+    }
+    .into()
+}
+
+/// The slot of `kind` in the page's three-entry arrays.
+fn moment_slot(kind: MomentKind) -> usize {
+    MomentKind::ALL
+        .iter()
+        .position(|k| *k == kind)
+        .unwrap_or_default()
+}
+
+fn moment_kind(index: i32) -> Option<MomentKind> {
+    usize::try_from(index)
+        .ok()
+        .and_then(|i| MomentKind::ALL.get(i).copied())
+}
+
+/// Why a custom date or time pattern was refused, in the language selected for the UI.
+fn moment_problem_text<C>(window: &C, problem: FormatProblem) -> String
+where
+    for<'a> ui::FormTexts<'a>: slint::Global<'a, C>,
+{
+    let t = ui::FormTexts::get(window);
+    match problem {
+        FormatProblem::Empty => t.invoke_moment_empty(),
+        FormatProblem::TooLong => t.invoke_moment_too_long(to_i32(MAX_FORMAT_CHARS)),
+        FormatProblem::TrailingPercent => t.invoke_moment_trailing_percent(),
+        FormatProblem::UnknownSpecifier(c) => t.invoke_moment_unknown(c.to_string().into()),
     }
     .into()
 }
@@ -901,6 +946,12 @@ struct PageView {
     hotkeys: Vec<HotkeyRow>,
     theme_index: i32,
     row_density_index: i32,
+    /// For `{date}`, `{time}` and `{datetime}` (`MomentKind::ALL` order): the chosen row, the
+    /// custom pattern shown, why it was refused, and the live preview of each choice.
+    moment_index: [i32; 3],
+    moment_custom: [String; 3],
+    moment_error: [String; 3],
+    moment_previews: [Vec<String>; 3],
     picker_side_index: i32,
     panel_layout_index: i32,
     panel_search_index: i32,
@@ -924,6 +975,7 @@ struct PageView {
     /// Registered, but switched off in Windows (Task Manager, Settings > Apps > Startup).
     autostart_off_in_windows: bool,
     close_to_tray: bool,
+    explorer_menu: bool,
     panel_in_taskbar: bool,
     panel_hide_on_blur: bool,
     screenshot_keep_panel: bool,
@@ -1048,9 +1100,14 @@ fn scan_backups(
 /// What the page remembers between redraws: the reasons things were refused, and the backups on disk.
 #[derive(Default)]
 struct PageState {
-    hotkey_conflicts: [String; 4],
+    hotkey_conflicts: [String; HotkeyAction::ALL.len()],
     paste_rule_error: String,
     no_history_error: String,
+    /// Why the custom pattern typed for `{date}`, `{time}` and `{datetime}` was refused; empty
+    /// when it was taken.
+    moment_error: [String; 3],
+    /// What was typed in a custom pattern box that was refused (the saved pattern stays).
+    moment_draft: [Option<String>; 3],
     /// This library's backups, then another library's (from `own_backups` on).
     backups: Vec<BackupFile>,
     own_backups: usize,
@@ -1208,6 +1265,8 @@ where
                 HotkeyAction::Picker => &settings.hotkeys.picker,
                 HotkeyAction::Capture => &settings.hotkeys.capture,
                 HotkeyAction::PasteNext => &settings.hotkeys.paste_next,
+                HotkeyAction::PasteBack => &settings.hotkeys.paste_back,
+                HotkeyAction::PasteRestart => &settings.hotkeys.paste_restart,
             };
             let note = if value.is_empty() || controller.hotkeys_paused() {
                 None
@@ -1264,6 +1323,36 @@ where
         hotkeys,
         theme_index: theme_index(settings.theme),
         row_density_index: i32::from(settings.row_density == RowDensity::Compact),
+        moment_index: MomentKind::ALL.map(|kind| {
+            let choice = settings.moment_format(kind).choice;
+            kind.choices()
+                .iter()
+                .position(|c| *c == choice)
+                .map_or(0, to_i32)
+        }),
+        moment_custom: MomentKind::ALL.map(|kind| {
+            state.moment_draft[moment_slot(kind)]
+                .clone()
+                .unwrap_or_else(|| settings.moment_format(kind).custom.clone())
+        }),
+        moment_error: state.moment_error.clone(),
+        moment_previews: MomentKind::ALL.map(|kind| {
+            let format = settings.moment_format(kind);
+            kind.choices()
+                .iter()
+                .map(|&choice| {
+                    let shown = if choice == MomentChoice::Custom {
+                        format.choose(kind, choice)
+                    } else {
+                        MomentFormat {
+                            choice,
+                            custom: String::new(),
+                        }
+                    };
+                    controller.moment_preview(kind, &shown)
+                })
+                .collect()
+        }),
         picker_side_index: match settings.picker_side {
             PickerSide::Below => 0,
             PickerSide::Above => 1,
@@ -1308,6 +1397,7 @@ where
         autostart: settings.autostart,
         autostart_off_in_windows: false,
         close_to_tray: settings.close_to_tray,
+        explorer_menu: settings.explorer_menu,
         panel_in_taskbar: settings.panel_in_taskbar,
         panel_hide_on_blur: settings.panel_hide_on_blur,
         screenshot_keep_panel: settings.screenshot_keep_panel,
@@ -1515,6 +1605,8 @@ where
         state.import = None;
         state.paste_rule_error = String::new();
         state.no_history_error = String::new();
+        state.moment_error = Default::default();
+        state.moment_draft = Default::default();
         state.hotkey_conflicts = Default::default();
     }
 
@@ -1740,6 +1832,11 @@ where
     /// "Reset" on a section: stores the defaults and also applies the ones that need the host
     /// (shortcuts, the taskbar button, the text size).
     fn section_reset(self: &Rc<Self>, section: i32) {
+        if section == 6 {
+            let mut state = self.state.borrow_mut();
+            state.moment_error = Default::default();
+            state.moment_draft = Default::default();
+        }
         self.apply_section_to_host(section, &Settings::new_install());
         self.act(|ctl| ctl.reset_settings_section(section));
     }
@@ -1809,6 +1906,59 @@ where
                 redraw_all();
             }
         }
+    }
+
+    // ---- The default date and time formats -----------------------------------------------------
+
+    fn moment_chosen(self: &Rc<Self>, kind: i32, index: i32) {
+        let Some(kind) = moment_kind(kind) else {
+            return;
+        };
+        let Some(choice) = usize::try_from(index)
+            .ok()
+            .and_then(|i| kind.choices().get(i).copied())
+        else {
+            return;
+        };
+        {
+            let mut state = self.state.borrow_mut();
+            state.moment_error[moment_slot(kind)].clear();
+            state.moment_draft[moment_slot(kind)] = None;
+        }
+        self.act(|ctl| ctl.set_moment_choice(kind, choice));
+    }
+
+    /// A custom pattern was typed: a good one is saved as it is typed (the page applies every
+    /// change at once); a bad one says why and the saved pattern stays.
+    fn moment_custom_edited(self: &Rc<Self>, kind: i32, text: &str) {
+        let Some(kind) = moment_kind(kind) else {
+            return;
+        };
+        let slot = moment_slot(kind);
+        match self.act(|ctl| ctl.set_moment_custom(kind, text)) {
+            Ok(()) => {
+                let mut state = self.state.borrow_mut();
+                state.moment_error[slot].clear();
+                state.moment_draft[slot] = None;
+                drop(state);
+                redraw_all();
+            }
+            Err(problem) => {
+                let text_of = self.moment_problem(problem);
+                let mut state = self.state.borrow_mut();
+                state.moment_error[slot] = text_of;
+                state.moment_draft[slot] = Some(text.to_owned());
+                drop(state);
+                redraw_all();
+            }
+        }
+    }
+
+    fn moment_problem(&self, problem: FormatProblem) -> String {
+        self.window
+            .upgrade()
+            .map(|window| moment_problem_text(&window, problem))
+            .unwrap_or_default()
     }
 
     fn paste_rule_chosen(self: &Rc<Self>, index: usize, choice: i32) {
@@ -2420,6 +2570,10 @@ where
             } else {
                 RowDensity::Comfortable
             })));
+        wire!(on_moment_chosen, |core, kind, index| core
+            .moment_chosen(kind, index));
+        wire!(on_moment_custom_edited, |core, kind, text| core
+            .moment_custom_edited(kind, text.as_str()));
         wire!(on_picker_side_chosen, |core, i| core.act(|ctl| ctl
             .update_settings(|s| {
                 s.picker_side = match i {
@@ -2545,6 +2699,10 @@ where
             // The tray menu is not a window: it is told its new words here.
             if let Some(w) = core.window.upgrade() {
                 core.host.relabel_tray(crate::wording::tray_labels(&w));
+                if core.act(|ctl| ctl.settings().explorer_menu) {
+                    core.host
+                        .set_explorer_menu(true, &crate::wording::explorer_labels(&w));
+                }
                 // Text worded in Rust is set only when it changes: reword the language list
                 // ("Follow Windows") and draw every such line again in the new language.
                 set_language_list(&w);
@@ -2556,6 +2714,13 @@ where
         wire!(on_hello_unlock_toggled, |core, on| core.hello_toggled(on));
         wire!(on_close_to_tray_toggled, |core, on| core
             .act(|ctl| ctl.update_settings(|s| s.close_to_tray = on)));
+        wire!(on_explorer_menu_toggled, |core, on| {
+            if let Some(w) = core.window.upgrade() {
+                core.host
+                    .set_explorer_menu(on, &crate::wording::explorer_labels(&w));
+            }
+            core.act(|ctl| ctl.update_settings(|s| s.explorer_menu = on));
+        });
         wire!(on_panel_in_taskbar_toggled, |core, on| {
             core.host.set_panel_in_taskbar(on);
             core.act(|ctl| ctl.update_settings(|s| s.panel_in_taskbar = on));
@@ -2654,6 +2819,8 @@ where
             .act(|ctl| ctl.toast_hover(on)));
         wire!(on_master_unlock_requested, |core| core
             .act(Controller::request_unlock));
+        wire!(on_master_lock_requested, |core| core
+            .act(Controller::lock_now));
         window.on_master_strength(|password| crate::master_password::strength(&password).level());
         window.set_master_min_length(to_i32(crate::master_password::MIN_LEN));
         {
@@ -2861,6 +3028,22 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
     if differs(&|p| p.row_density_index == view.row_density_index) {
         window.set_row_density_index(view.row_density_index);
     }
+    if differs(&|p| p.moment_index == view.moment_index) {
+        window.set_moment_index(model(view.moment_index.iter().copied()));
+    }
+    if differs(&|p| p.moment_custom == view.moment_custom) {
+        window.set_moment_custom(model(view.moment_custom.iter().map(|t| t.as_str().into())));
+    }
+    if differs(&|p| p.moment_error == view.moment_error) {
+        window.set_moment_error(model(view.moment_error.iter().map(|t| t.as_str().into())));
+    }
+    if differs(&|p| p.moment_previews == view.moment_previews) {
+        window.set_moment_previews(model(
+            view.moment_previews
+                .iter()
+                .map(|list| model(list.iter().map(|t| SharedString::from(t.as_str())))),
+        ));
+    }
     if differs(&|p| p.language_index == view.language_index) {
         window.set_language_index(view.language_index);
     }
@@ -2870,6 +3053,9 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
     }
     if differs(&|p| p.close_to_tray == view.close_to_tray) {
         window.set_close_to_tray(view.close_to_tray);
+    }
+    if differs(&|p| p.explorer_menu == view.explorer_menu) {
+        window.set_explorer_menu(view.explorer_menu);
     }
     if differs(&|p| p.panel_in_taskbar == view.panel_in_taskbar) {
         window.set_panel_in_taskbar(view.panel_in_taskbar);
@@ -3400,6 +3586,8 @@ mod tests {
             picker: "Ctrl+Shift+Y".into(),
             capture: String::new(),
             paste_next: String::new(),
+            paste_back: String::new(),
+            paste_restart: String::new(),
         };
         let problems = apply_hotkeys(&mut backend, &clash);
         assert_eq!(problems.len(), 1);
@@ -3414,6 +3602,8 @@ mod tests {
             picker: "Ctrl+Shift+U".into(),
             capture: String::new(),
             paste_next: String::new(),
+            paste_back: String::new(),
+            paste_restart: String::new(),
         };
         assert_eq!(apply_hotkeys(&mut backend, &before), Vec::new());
         let swapped = Hotkeys {

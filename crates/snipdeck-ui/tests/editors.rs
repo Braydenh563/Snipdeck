@@ -761,12 +761,6 @@ fn board_manager_rows_and_delete_dialog() {
     fixture::board_manager(&h.component);
     assert_golden("board-manager-light", &render(&h));
     h.component.set_delete_index(0);
-    h.component.set_choices(ModelRc::new(VecModel::from(vec![
-        "Personal".into(),
-        "Archive".into(),
-    ])));
-    h.component
-        .set_choice_boards(ModelRc::new(VecModel::from(vec![1, 2])));
     assert_golden("board-manager-delete-light", &render(&h));
     drop(h);
 

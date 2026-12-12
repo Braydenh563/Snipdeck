@@ -130,9 +130,8 @@ fn a_fresh_install_starts_a_paste_stack_and_registers_paste_next() {
     for id in &ids {
         ctl.toggle_stack_mark(*id);
     }
-    ctl.start_stack();
     let stack = ctl.view().stack.expect("a stack");
-    assert!(stack.running);
+    assert!(!stack.running);
     assert_eq!(stack.count, 2);
     no_danger_toast(&ctl);
 }

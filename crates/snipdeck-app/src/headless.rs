@@ -167,7 +167,7 @@ impl DoctorHost for FolderDoctor<'_> {
 
     fn shortcuts_unset(&self) -> Vec<HotkeyAction> {
         let hotkeys = &self.settings.hotkeys;
-        HotkeyAction::ALL
+        HotkeyAction::CORE
             .into_iter()
             .filter(|action| {
                 let chord = match action {
@@ -175,14 +175,21 @@ impl DoctorHost for FolderDoctor<'_> {
                     HotkeyAction::Picker => &hotkeys.picker,
                     HotkeyAction::Capture => &hotkeys.capture,
                     HotkeyAction::PasteNext => &hotkeys.paste_next,
+                    HotkeyAction::PasteBack => &hotkeys.paste_back,
+                    HotkeyAction::PasteRestart => &hotkeys.paste_restart,
                 };
                 chord.is_empty()
             })
             .collect()
     }
 
+    fn shortcuts_failed(&self) -> Vec<HotkeyAction> {
+        // Nothing is registered from the command line, so nothing can have failed to register.
+        Vec::new()
+    }
+
     fn shortcuts_total(&self) -> usize {
-        HotkeyAction::ALL.len()
+        HotkeyAction::CORE.len()
     }
 
     fn tray_present(&self) -> bool {

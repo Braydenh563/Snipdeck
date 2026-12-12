@@ -58,6 +58,43 @@ export struct PasteRuleRow {
 // A list of program file names with a remove button on each row and a field to add one (the programs Snipdeck never
 // pastes into, and the ones the Recent inbox never keeps copies from). The host trims, lower-cases and refuses
 // repeats; `error` says why an add was refused.
+// One of the three default date and time formats (Typing): a drop-down whose choices each show today's date or time
+// written that way, and, for the last choice (Custom), a pattern box that says why a pattern is refused.
+component MomentFormatRow inherits SettingRow {
+    in property <[string]> options;
+    in property <int> current: 0;
+    in property <string> custom;
+    in property <string> error;
+    callback chosen(index: int);
+    callback custom-edited(text: string);
+    callback reveal(y: length, h: length);
+    VerticalLayout {
+        spacing: Space.s2;
+        SelectField {
+            width: 320px * SystemLook.text-scale;
+            label: root.title;
+            options: root.options;
+            current: root.current;
+            chosen(i) => { root.chosen(i); }
+            changed has-focus => {
+                if (self.has-focus) { root.reveal(self.absolute-position.y, self.height); }
+            }
+        }
+        if root.current == root.options.length - 1: pattern := TextField {
+            width: 320px * SystemLook.text-scale;
+            monospace: true;
+            label: @tr("Pattern for {}", root.title);
+            placeholder: "%Y-%m-%d";
+            text: root.custom;
+            error: root.error;
+            edited(t) => { root.custom-edited(t); }
+            changed has-focus => {
+                if (self.has-focus) { root.reveal(self.absolute-position.y, self.height); }
+            }
+        }
+    }
+}
+
 component ProgramList inherits VerticalLayout {
     in property <[string]> apps;
     in property <string> error;
@@ -271,6 +308,12 @@ export component SettingsPage inherits Window {
     in property <int> row-density-index: 0;
     // 0 below, 1 above, 2 right, 3 left (the order of the Picker position segments).
     in property <int> picker-side-index: 0;
+    // The default {date}, {time} and {datetime} formats, in that order: the chosen row, the custom pattern, why it was
+    // refused, and today written each way (the drop-down's rows, last one the custom pattern).
+    in property <[int]> moment-index: [0, 0, 0];
+    in property <[string]> moment-custom: ["", "", ""];
+    in property <[string]> moment-error: ["", "", ""];
+    in property <[[string]]> moment-previews: [[], [], []];
     in property <int> accent-index: 0;
     // Panel layout: 0 list, 1 cards, 2 compact; 0 search appears when you type, 1 always shown; 0 list tabs, 1 menu.
     in property <int> panel-layout-index: 0;
@@ -305,6 +348,7 @@ export component SettingsPage inherits Window {
     // The entry exists but Windows has it switched off (Task Manager, Settings > Apps > Startup).
     in property <bool> autostart-off-in-windows: false;
     in-out property <bool> close-to-tray: true;
+    in-out property <bool> explorer-menu: true;
     in-out property <bool> panel-in-taskbar: false;
     in-out property <bool> panel-hide-on-blur: true;
     in-out property <bool> screenshot-keep-panel: false;
@@ -448,6 +492,8 @@ export component SettingsPage inherits Window {
     callback hotkey-test-requested(index: int);
     callback theme-chosen(index: int);
     callback row-density-chosen(index: int);
+    callback moment-chosen(kind: int, index: int);
+    callback moment-custom-edited(kind: int, text: string);
     callback picker-side-chosen(index: int);
     callback accent-chosen(index: int);
     callback text-size-chosen(index: int);
@@ -486,6 +532,7 @@ export component SettingsPage inherits Window {
     callback idle-lock-minutes-chosen(minutes: int);
     callback picker-recents-cleared();
     property <bool> picker-recents-asking: false;
+    callback explorer-menu-toggled(on: bool);
     callback panel-in-taskbar-toggled(on: bool);
     callback panel-hide-on-blur-toggled(on: bool);
     callback screenshot-keep-panel-toggled(on: bool);
@@ -509,6 +556,8 @@ export component SettingsPage inherits Window {
     // The form's action. The passwords exist only in this call; the host never stores them.
     callback master-submitted(mode: MasterMode, current: string, new: string, again: string);
     callback master-unlock-requested();
+    // "Lock now": locks the sensitive items at once (the same path as the Lock command).
+    callback master-lock-requested();
     // "Support Snipdeck": the host opens the optional donation page in the browser.
     callback support-requested();
     callback backup-now-requested();
@@ -537,15 +586,22 @@ export component SettingsPage inherits Window {
         @tr("Open the Picker"),
         @tr("Quick capture"),
         @tr("Paste next"),
+        @tr("Paste previous"),
+        @tr("Paste from the first"),
     ];
     property <[string]> hotkey-help: [
         @tr("Brings the Panel up beside the app you are working in."),
         @tr("Search every board and paste without opening the window."),
-        @tr("Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."),
+        @tr("Saves the text you have selected, or else the text on the clipboard, as a new item in the list the Panel shows."),
         @tr("Pastes the next item of the list in order."),
+        @tr("Steps the paste stack back one item, so Paste next pastes it again. Off until you choose one."),
+        @tr("Starts the paste stack over from its first item. Off until you choose one."),
     ];
+    // The chord of a new install and of Reset; `HotkeyAction::default_chord` is the source (a test in snipdeck-app checks
+    // that this list matches it). Empty = off by default: the row's help text says so, so no "Default:" is added.
+    property <[string]> hotkey-defaults: ["Ctrl+Shift+Y", "Ctrl+Shift+Space", "Ctrl+Alt+C", "Ctrl+Shift+U", "", ""];
 
-    property <string> hotkey-names-text: root.hotkey-names[0] + " " + root.hotkey-names[1] + " " + root.hotkey-names[2] + " " + root.hotkey-names[3];
+    property <string> hotkey-names-text: root.hotkey-names[0] + " " + root.hotkey-names[1] + " " + root.hotkey-names[2] + " " + root.hotkey-names[3] + " " + root.hotkey-names[4] + " " + root.hotkey-names[5];
     // Titles of section 0 (Shortcuts), for the search. A test checks that every row title is in here.
     property <string> keys-0: @tr("Shortcuts") + " " + root.hotkey-names-text;
     // Titles of section 1 (Appearance), for the search. A test checks that every row title is in here.
@@ -553,13 +609,13 @@ export component SettingsPage inherits Window {
     // Titles of section 2 (Panel layout), for the search. A test checks that every row title is in here.
     property <string> keys-2: @tr("Panel layout") + " " + @tr("Panel width") + " " + @tr("Layout") + " " + @tr("Search field") + " " + @tr("Lists") + " " + @tr("Quick-use numbers") + " " + @tr("Show Symbols tab") + " " + @tr("Show Colours tab") + " " + @tr("Copy a colour picked from the screen");
     // Titles of section 3 (Opening the Panel), for the search. A test checks that every row title is in here.
-    property <string> keys-3: @tr("Opening the Panel") + " " + @tr("Tray icon click opens") + " " + @tr("Double-click opens the Main window") + " " + @tr("Panel opens") + " " + @tr("After a paste or copy") + " " + @tr("Clicking an item") + " " + @tr("Middle-click") + " " + @tr("Enter") + " " + @tr("Hide the Panel when I click away") + " " + @tr("Show the Panel in the taskbar and Alt+Tab") + " " + @tr("Keep Panel visible during screenshots") + " " + @tr("Dock to") + " " + @tr("Docked Panel uses the full edge") + " " + @tr("Open a docked Panel by") + " " + @tr("Hover delay") + " " + @tr("Leave delay") + " " + @tr("Picker position") + " " + @tr("Start with Windows") + " " + @tr("When Windows starts") + " " + @tr("Keep running in the tray when the window closes");
+    property <string> keys-3: @tr("Opening the Panel") + " " + @tr("Tray icon click opens") + " " + @tr("Double-click opens the Main window") + " " + @tr("Panel opens") + " " + @tr("After a paste or copy") + " " + @tr("Clicking an item") + " " + @tr("Middle-click") + " " + @tr("Enter") + " " + @tr("Hide the Panel when I click away") + " " + @tr("Show the Panel in the taskbar and Alt+Tab") + " " + @tr("Keep Panel visible during screenshots") + " " + @tr("Dock to") + " " + @tr("Docked Panel uses the full edge") + " " + @tr("Open a docked Panel by") + " " + @tr("Hover delay") + " " + @tr("Leave delay") + " " + @tr("Picker position") + " " + @tr("Show Snipdeck in the Explorer right-click menu") + " " + @tr("Start with Windows") + " " + @tr("When Windows starts") + " " + @tr("Keep running in the tray when the window closes");
     // Titles of section 4 (Privacy), for the search. A test checks that every row title is in here.
     property <string> keys-4: @tr("Privacy") + " " + @tr("fingerprint face PIN biometric lock") + " " + @tr("Keep what you copy in Recent") + " " + @tr("Clear Recent") + " " + @tr("Clear recent emoji and colours") + " " + @tr("Clear the clipboard after copying a sensitive item") + " " + @tr("Master password") + " " + @tr("Unlock with Windows Hello") + " " + @tr("Recent: most copies kept") + " " + @tr("Recent: days kept") + " " + @tr("Keep copies from unknown sources") + " " + @tr("Lock after");
     // Titles of section 5 (Programs), for the search. A test checks that every row title is in here.
     property <string> keys-5: @tr("Programs") + " " + @tr("never paste excluded apps");
     // Titles of section 6 (Typing), for the search. A test checks that every row title is in here.
-    property <string> keys-6: @tr("Typing") + " " + @tr("Expand triggers as I type") + " " + @tr("Suggest items as I type") + " " + @tr("trigger triggers text expansion autocomplete shortcode abbreviation");
+    property <string> keys-6: @tr("Typing") + " " + @tr("Expand triggers as I type") + " " + @tr("Suggest items as I type") + " " + @tr("Date format") + " " + @tr("Time format") + " " + @tr("Date and time format") + " " + @tr("date time format pattern locale regional ISO") + " " + @tr("trigger triggers text expansion autocomplete shortcode abbreviation");
     // Titles of section 7 (Backups and your data), for the search. A test checks that every row title is in here.
     property <string> keys-7: @tr("Backups and your data") + " " + @tr("Daily backups to keep") + " " + @tr("Days in the Trash") + " " + @tr("Backup folder") + " " + @tr("Export library") + " " + @tr("Import") + " " + @tr("Erase library") + " " + @tr("Also forget the encryption key");
     // Titles of section 8 (Support), for the search. A test checks that every row title is in here.
@@ -778,7 +834,7 @@ export component SettingsPage inherits Window {
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
                     for hk[i] in root.hotkeys: SettingRow {
                         title: root.hotkey-names[i];
-                        description: root.hotkey-help[i];
+                        description: root.hotkey-defaults[i] == "" ? root.hotkey-help[i] : @tr("{} Default: {}", root.hotkey-help[i], root.hotkey-defaults[i]);
                         VerticalLayout {
                             spacing: Space.s1;
                             HotkeyRecorder {
@@ -1281,6 +1337,18 @@ export component SettingsPage inherits Window {
                         }
                     }
                     SettingRow {
+                        title: @tr("Show Snipdeck in the Explorer right-click menu");
+                        description: @tr("Adds Save to Snipdeck and Save path to Snipdeck when you right-click a file: a text file or a PNG picture is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options.");
+                        Toggle {
+                            a11y-label: @tr("Show Snipdeck in the Explorer right-click menu");
+                            checked <=> root.explorer-menu;
+                            toggled(on) => { root.explorer-menu-toggled(on); }
+                            changed has-focus => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
+                    }
+                    SettingRow {
                         title: @tr("Start with Windows");
                         keep-visible: root.autostart-off-in-windows;
                         description: root.autostart-off-in-windows
@@ -1562,8 +1630,8 @@ export component SettingsPage inherits Window {
                             ? @tr("Snipdeck couldn’t read your encryption key, so the master password can’t be set or changed right now. Restart Snipdeck to try again.")
                             : root.master-state == 2
                             ? (root.master-locked
-                                ? @tr("A master password is on and your sensitive items are locked.")
-                                : @tr("A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use." | "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use." % root.master-idle-minutes, root.master-idle-minutes))
+                                ? @tr("Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello.")
+                                : @tr("Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello." | "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello." % root.master-idle-minutes, root.master-idle-minutes))
                             : @tr("Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello." | "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello." % root.master-idle-minutes, root.master-idle-minutes);
                         HorizontalLayout {
                             spacing: Space.s2;
@@ -1572,6 +1640,14 @@ export component SettingsPage inherits Window {
                                 focus-request: root.master-focus;
                                 enabled: root.master-state == 1 && root.master-mode == MasterMode.closed;
                                 clicked => { root.open-master(MasterMode.set); }
+                                changed has-focus => {
+                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                }
+                            }
+                            if root.master-state == 2 && !root.master-locked: Button {
+                                text: @tr("Lock now");
+                                enabled: root.master-mode == MasterMode.closed;
+                                clicked => { root.master-lock-requested(); }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                 }
@@ -1705,6 +1781,39 @@ export component SettingsPage inherits Window {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                             }
                         }
+                    }
+                    MomentFormatRow {
+                        title: @tr("Date format");
+                        description: @tr("How {} is written when you paste or expand an item. {} with a format in it, like {}, always uses that format.", "{date}", "{date}", "{date:%d %B}");
+                        options: [@tr("Windows regional: {}", root.moment-previews[0][0]), @tr("ISO: {}", root.moment-previews[0][1]), @tr("Day first: {}", root.moment-previews[0][2]), @tr("Month first: {}", root.moment-previews[0][3]), @tr("Long: {}", root.moment-previews[0][4]), @tr("Custom pattern")];
+                        current: root.moment-index[0];
+                        custom: root.moment-custom[0];
+                        error: root.moment-error[0];
+                        chosen(i) => { root.moment-chosen(0, i); }
+                        custom-edited(t) => { root.moment-custom-edited(0, t); }
+                        reveal(y, h) => { root.reveal-field(y, h); }
+                    }
+                    MomentFormatRow {
+                        title: @tr("Time format");
+                        description: @tr("How {} is written when you paste or expand an item. {} with a format in it always uses that format.", "{time}", "{time}");
+                        options: [@tr("Windows regional: {}", root.moment-previews[1][0]), @tr("ISO: {}", root.moment-previews[1][1]), @tr("12-hour: {}", root.moment-previews[1][2]), @tr("Custom pattern")];
+                        current: root.moment-index[1];
+                        custom: root.moment-custom[1];
+                        error: root.moment-error[1];
+                        chosen(i) => { root.moment-chosen(1, i); }
+                        custom-edited(t) => { root.moment-custom-edited(1, t); }
+                        reveal(y, h) => { root.reveal-field(y, h); }
+                    }
+                    MomentFormatRow {
+                        title: @tr("Date and time format");
+                        description: @tr("How {} is written when you paste or expand an item. Patterns use %Y year, %m month, %d day, %H hour, %M minute; {} with a format in it always uses that format.", "{datetime}", "{datetime}");
+                        options: [@tr("Windows regional: {}", root.moment-previews[2][0]), @tr("ISO: {}", root.moment-previews[2][1]), @tr("Day first: {}", root.moment-previews[2][2]), @tr("Month first: {}", root.moment-previews[2][3]), @tr("Long: {}", root.moment-previews[2][4]), @tr("Custom pattern")];
+                        current: root.moment-index[2];
+                        custom: root.moment-custom[2];
+                        error: root.moment-error[2];
+                        chosen(i) => { root.moment-chosen(2, i); }
+                        custom-edited(t) => { root.moment-custom-edited(2, t); }
+                        reveal(y, h) => { root.reveal-field(y, h); }
                     }
                 }
 

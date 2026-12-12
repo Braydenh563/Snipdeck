@@ -2286,8 +2286,9 @@ ui_tests! {
 
     fn the_toolbar_and_the_help_menu_can_show_the_panel() {
         let (ui, log) = start();
-        // Without a hotkey the tooltip is plain; with one it names it.
-        find(&ui, "Show Panel", AccessibleRole::Button).invoke_accessible_default_action();
+        // Without a hotkey the tooltip says where to set one; with one it names it.
+        find(&ui, "Show Panel (no shortcut: Settings > Shortcuts)", AccessibleRole::Button)
+            .invoke_accessible_default_action();
         assert_eq!(take(&log), ["panel"]);
         ui.set_panel_hotkey("Ctrl+Alt+Space".into());
         settle();

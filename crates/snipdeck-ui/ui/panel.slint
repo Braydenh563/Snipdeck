@@ -51,12 +51,16 @@ import { Dialog, DialogVariant } from "components/dialog.slint";
 import { ItemViewer, ViewerData } from "components/item-viewer.slint";
 import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton, IconButtonSize } from "components/icon-button.slint";
+import { HintBar } from "components/hint-bar.slint";
+import { HintTexts } from "hint_texts.slint";
 import { Keycap } from "components/keycap.slint";
 import { DockHandle } from "components/dock-handle.slint";
 import { QuickAdd } from "components/quick-add.slint";
 import { EdgeScroll } from "components/edge-scroll.slint";
 import { SymbolsView, SymbolRow, SymbolCell, SymbolGroup } from "symbols.slint";
 import { ColoursView, ColourState } from "colours.slint";
+import { ShortcutsSheet, ShortcutGroup } from "components/shortcuts-sheet.slint";
+import { FormScroll } from "components/form.slint";
 
 // One row of the list, as `snipdeck-app`'s `Row`. The quick-use number is the row's position
 // (1-9 for the first nine, used with Alt+N); `masked-preview` stands in for a sensitive item's preview.
@@ -514,6 +518,9 @@ export component PanelWindow inherits Window {
     callback add-from-clipboard();
     // ---- Selection (O45): Ctrl+click, Shift+click, Ctrl+A, Shift+Up/Down; the bulk bar acts on it ----
     in property <int> marked-count: 0;
+    // The one-time hint shown above the list (an index into `HintTexts`); -1 = none.
+    in property <int> hint: -1;
+    callback hint-dismissed();
     // The header's Select and Delete modes (O50): the host owns them (Esc and Done end them); the Select mode only
     // gives every row a checkbox and makes a plain click mark it, on the same marks and bulk bar as Ctrl+click.
     in property <bool> select-mode: false;
@@ -572,9 +579,14 @@ export component PanelWindow inherits Window {
     callback commands-requested();
     // Ctrl+/: the keyboard shortcuts.
     callback shortcuts-requested();
+    // The quick sheet of the user's shortcuts (`?` opens it, Esc closes it). The host fills `shortcut-groups` with the chords
+    // the settings hold now while it is open.
+    in-out property <bool> shortcuts-open: false;
+    in property <[ShortcutGroup]> shortcut-groups;
     callback app-menu-activated(int);
     callback app-menu-dismissed();
-    // The paste stack (SPEC 5.1): items marked from the item menu, then "Start stack" makes Paste next walk them.
+    // The paste stack (SPEC 5.1): the items marked from the item menu ARE the stack; Paste next (the hotkey or the bar's
+    // button) walks them. `stack-running`: one has been pasted, so "Clear" becomes "End stack".
     in property <bool> stack-visible: false;
     in property <bool> stack-running: false;
     // The Window menu's Move (1) or Size (2): the arrow keys move or resize the floating Panel, Enter keeps, Esc cancels.
@@ -584,7 +596,17 @@ export component PanelWindow inherits Window {
     in property <int> stack-count: 0;
     in property <int> stack-position: 0;
     in property <string> stack-next-title: "";
-    callback stack-started();
+    // The Paste next chord as the user set it: what pastes the next item into the app in use. Empty when it is off.
+    in property <string> stack-chord: "";
+    // The Paste next chord is set but could not be registered.
+    in property <bool> stack-chord-failed: false;
+    // The Paste previous / Paste from the first chords (empty = none), named in the buttons' tooltips.
+    in property <string> stack-back-chord: "";
+    in property <string> stack-restart-chord: "";
+    // The bar's "Paste next" button: the same walk the hotkey takes.
+    callback stack-pasted-next();
+    callback stack-back();
+    callback stack-restart();
     callback stack-ended();
     // Shift was held when the item menu's row was chosen (a colour's Paste as then copies).
     in-out property <bool> item-menu-shift: false;
@@ -624,6 +646,10 @@ export component PanelWindow inherits Window {
     callback redo-requested();
     // The footer's "Open Snipdeck" button.
     callback open-requested();
+    // The master password lock (SPEC 5.7): 0 = no password, 1 = sensitive items unlocked, 2 = locked. The footer
+    // shows a small lock mark while a password is set; clicking it while unlocked locks at once (`lock-requested`).
+    in property <int> library-lock: 0;
+    callback lock-requested();
     callback close-requested();
     // The header's drag: pointer down at (x, y) in the window, each move while it is held, and the release. The
     // host moves the window itself from these (and from the cursor on screen, where it can read it).
@@ -1387,6 +1413,13 @@ export component PanelWindow inherits Window {
                 if (event.text == Key.Escape && TipHost.dismiss()) {
                     return accept;
                 }
+                // The quick shortcut sheet owns the keyboard while it is open: Esc (or ? again) closes it.
+                if (root.shortcuts-open) {
+                    if (event.text == Key.Escape || event.text == "?") {
+                        root.shortcuts-open = false;
+                    }
+                    return accept;
+                }
                 // Keyboard move and size: the arrows are the frame's; every other key waits for the mode to end.
                 if (root.frame-mode != 0) {
                     if (event.text == Key.LeftArrow) { root.frame-key(-1, 0, event.modifiers.shift); }
@@ -1611,6 +1644,11 @@ export component PanelWindow inherits Window {
                 }
                 if (event.text == Key.F1) {
                     root.help-requested();
+                    return accept;
+                }
+                // ? lists the user's shortcuts over the Panel (Rust fills the sheet and opens it), unless a text field would take the character.
+                if (event.text == "?" && !search.has-focus && !ColourState.text-focused && !root.field-owns-edit-keys) {
+                    root.shortcuts-requested();
                     return accept;
                 }
                 // F6 and Esc: the toast's actions are reachable from the keyboard, and Esc on one drops the toast.
@@ -2453,6 +2491,13 @@ export component PanelWindow inherits Window {
                     tip(text, left, top, w, h, on) => { root.tip-set(text, left, top, w, h, on); }
                 }
 
+                // ---- A one-time hint: one line above the list, until it is dismissed ---------------------
+                if root.hint >= 0: HintBar {
+                    text: HintTexts.text(root.hint);
+                    dismiss-label: HintTexts.dismiss;
+                    dismissed => { root.hint-dismissed(); }
+                }
+
                 // ---- The deck ---------------------------------------------------------------------------
                 deck := Rectangle {
                     vertical-stretch: 1;
@@ -3137,37 +3182,64 @@ export component PanelWindow inherits Window {
                     }
                 }
 
-                // ---- Paste stack: the marked items, and Start / End ---------------------------------------
+                // ---- Paste stack: the marked items, Paste next and End --------------------------------------
                 if root.stack-visible: Rectangle {
-                    height: max(Space.s8 + Space.s2, Type.line-sm + Space.s3);
+                    // Two lines (where the bar stands, then what the Paste next chord does): the same 40 px as the one
+                    // line it was, taller only with the text size.
+                    height: stack-col.preferred-height;
                     background: Theme.accent-subtle;
-                    // A group of controls (Start, End, Clear), not one text: a screen reader must reach the buttons.
+                    // A group of controls (Paste next, End), not one text: a screen reader must reach the buttons.
                     accessible-role: AccessibleRole.groupbox;
-                    accessible-label: root.stack-running
-                        ? (root.pastes ? @tr("Paste stack, item {} of {}, next: {}, into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("Paste stack, item {} of {}, next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title))
-                        : (root.pastes ? @tr("Paste stack, {} marked, into {}", root.stack-count, root.target-name) : @tr("Paste stack, {} marked", root.stack-count));
+                    accessible-label: (root.stack-position >= root.stack-count ? @tr("All {} pasted", root.stack-count) : root.pastes ? @tr("Paste stack, item {} of {}, next: {}, into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("Paste stack, item {} of {}, next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title))
+                        + ". "
+                        + (root.stack-chord == ""
+                            ? @tr("Set a Paste next shortcut in Settings")
+                            : (root.stack-chord-failed ? @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord) : @tr("Press {} in your app to paste the next item", root.stack-chord)))
+                        + (root.pastes ? "" : ". " + @tr("Switch to the app you want to paste into first"));
+                    stack-col := VerticalLayout {
                     HorizontalLayout {
                         padding-left: Space.s3;
                         padding-right: Space.s2;
                         spacing: Space.s2;
-                        Text {
+                        height: max(Space.s8 + Space.s2, Type.line-sm * 2 + Space.s2);
+                        VerticalLayout {
                             horizontal-stretch: 1;
-                            // The Target stays on the bar: during a stack it matters most where the next paste goes.
-                            text: root.stack-running
-                                ? (root.pastes ? @tr("{} of {} · next: {} · into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("{} of {} · next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title))
-                                : (root.pastes ? @tr("Paste stack: {} marked · into {}", root.stack-count, root.target-name) : @tr("Paste stack: {} marked", root.stack-count));
-                            font-family: Fonts.sans;
-                            font-size: Type.sm;
-                            color: Theme.accent-text;
-                            vertical-alignment: center;
-                            overflow: elide;
-                            accessible-role: AccessibleRole.none;
-                        }
-                        if !root.stack-running: Button {
-                            text: @tr("Start stack");
-                            size: ButtonSize.sm;
-                            y: (parent.height - self.height) / 2;
-                            clicked => { root.stack-started(); }
+                            alignment: center;
+                            Text {
+                                // The Target stays on the bar: during a stack it matters most where the next paste goes.
+                                text: root.stack-position >= root.stack-count ? @tr("All {} pasted", root.stack-count) : root.pastes ? @tr("{} of {} · next: {} · into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("{} of {} · next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title);
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                color: Theme.accent-text;
+                                overflow: elide;
+                                accessible-role: AccessibleRole.none;
+                            }
+                            // What makes the stack paste: the global Paste next chord as it really stands (SPEC 5.1): the
+                            // chord, or, when there is none or it did not register, the way to fix it: it opens Settings.
+                            Rectangle {
+                                height: Type.line-sm;
+                                Text {
+                                    width: 100%;
+                                    height: 100%;
+                                    text: root.stack-chord == ""
+                                        ? @tr("Set a Paste next shortcut…")
+                                        : (root.stack-chord-failed ? @tr("{} isn't available…", root.stack-chord) : @tr("{} pastes next", root.stack-chord));
+                                    font-family: Fonts.sans;
+                                    font-size: Type.sm;
+                                    font-weight: root.stack-chord == "" || root.stack-chord-failed ? Type.medium : Type.regular;
+                                    color: Theme.accent-text;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    accessible-role: AccessibleRole.none;
+                                }
+                                if root.stack-chord == "" || root.stack-chord-failed: TouchArea {
+                                    mouse-cursor: MouseCursor.pointer;
+                                    accessible-role: AccessibleRole.button;
+                                    accessible-label: root.stack-chord == "" ? @tr("Set a Paste next shortcut in Settings") : @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord);
+                                    accessible-action-default => { root.settings-requested(); }
+                                    clicked => { root.settings-requested(); }
+                                }
+                            }
                         }
                         Button {
                             text: root.stack-running ? @tr("End stack") : @tr("Clear");
@@ -3176,6 +3248,51 @@ export component PanelWindow inherits Window {
                             y: (parent.height - self.height) / 2;
                             clicked => { root.stack-ended(); }
                         }
+                    }
+                    // The way through the stack: back one, paste the next, start over. Under the text, because beside it the
+                    // 320 px Panel has no room for the text and four buttons (the Panel's narrowest width).
+                    HorizontalLayout {
+                        padding-left: Space.s3;
+                        padding-right: Space.s2;
+                        padding-bottom: Space.s2;
+                        spacing: Space.s2;
+                        alignment: start;
+                        Rectangle {
+                            width: stack-back-button.preferred-width;
+                            stack-back-button := Button {
+                                text: @tr("Back");
+                                size: ButtonSize.sm;
+                                enabled: root.stack-position > 0;
+                                disabled-reason: @tr("You are at the first item");
+                                tooltip: root.stack-back-chord == "" ? @tr("Paste the previous item again (no shortcut: Settings > Shortcuts)") : @tr("Paste the previous item again ({})", root.stack-back-chord);
+                                clicked => { root.stack-back(); }
+                            }
+                        }
+                        Rectangle {
+                            width: stack-next-button.preferred-width;
+                            stack-next-button := Button {
+                                text: @tr("Paste next");
+                                size: ButtonSize.sm;
+                                enabled: root.pastes;
+                                // Why it is off is the tooltip and part of the name (the button's own `disabled-reason`).
+                                disabled-reason: @tr("Switch to the app you want to paste into first");
+                                tooltip: root.stack-chord == "" || root.stack-chord-failed ? @tr("Paste the next item") : @tr("Paste the next item ({})", root.stack-chord);
+                                y: (parent.height - self.height) / 2;
+                                clicked => { root.stack-pasted-next(); }
+                            }
+                        }
+                        Rectangle {
+                            width: stack-restart-button.preferred-width;
+                            stack-restart-button := Button {
+                                text: @tr("Restart");
+                                size: ButtonSize.sm;
+                                enabled: root.stack-position > 0;
+                                disabled-reason: @tr("You are at the first item");
+                                tooltip: root.stack-restart-chord == "" ? @tr("Start again from the first item (no shortcut: Settings > Shortcuts)") : @tr("Start again from the first item ({})", root.stack-restart-chord);
+                                clicked => { root.stack-restart(); }
+                            }
+                        }
+                    }
                     }
                 }
 
@@ -3291,6 +3408,43 @@ export component PanelWindow inherits Window {
                                     vertical-alignment: center;
                                     overflow: elide;
                                     accessible-role: AccessibleRole.none;
+                                }
+                            }
+                        }
+                        // The lock mark (SPEC 5.7), only while a master password is set: open while the sensitive items are
+                        // unlocked (a click locks them now), closed while they are locked. Not a Tab stop: "Lock now" is in the
+                        // kebab menu and the command palette for the keyboard.
+                        if root.library-lock != 0: lock-mark := Rectangle {
+                            property <bool> unlocked: root.library-lock == 1;
+                            property <string> words: self.unlocked
+                                ? @tr("Sensitive items are unlocked. Click to lock them now.")
+                                : @tr("Sensitive items are locked.");
+                            width: Space.hit;
+                            height: Space.hit;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: Radius.md;
+                            background: self.unlocked && lock-touch.pressed ? Theme.bg-sunken
+                                : self.unlocked && lock-touch.has-hover ? Theme.bg-hover : transparent;
+                            accessible-role: AccessibleRole.button;
+                            accessible-label: self.words;
+                            accessible-action-default => { if (self.unlocked) { root.lock-requested(); } }
+                            // A tip shown under the pointer follows the state (a click locks, the words change).
+                            changed words => {
+                                if (lock-touch.has-hover) {
+                                    root.tip-set(self.words, self.absolute-position.x, self.absolute-position.y, self.width, self.height, true);
+                                }
+                            }
+                            Icon {
+                                source: lock-mark.unlocked ? Icons.lock-open : Icons.lock;
+                                tint: Theme.text-secondary;
+                                size: Space.s4 * SystemLook.text-scale;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                            }
+                            lock-touch := TouchArea {
+                                clicked => { if (lock-mark.unlocked) { root.lock-requested(); } }
+                                changed has-hover => {
+                                    root.tip-set(lock-mark.words, lock-mark.absolute-position.x, lock-mark.absolute-position.y, lock-mark.width, lock-mark.height, self.has-hover);
                                 }
                             }
                         }
@@ -3841,6 +3995,50 @@ export component PanelWindow inherits Window {
         label: @tr("Open Snipdeck Panel");
         hovered(on) => { root.handle-hovered(on); }
         clicked => { root.handle-clicked(); }
+    }
+
+    // The quick sheet of shortcuts: the user's own chords (global and the Panel's keys), over the whole Panel.
+    if root.shortcuts-open: Rectangle {
+        width: root.width;
+        height: root.height;
+        background: Theme.bg-surface;
+        accessible-role: groupbox;
+        accessible-label: @tr("Keyboard shortcuts");
+        // Nothing behind the sheet takes a click.
+        TouchArea { }
+        VerticalLayout {
+            padding: Space.s3;
+            spacing: Space.s2;
+            HorizontalLayout {
+                spacing: Space.s2;
+                Text {
+                    text: @tr("Keyboard shortcuts");
+                    color: Theme.text-primary;
+                    font-family: Fonts.sans;
+                    font-size: Type.base;
+                    font-weight: Type.semibold;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                    accessible-role: text;
+                }
+                Button {
+                    text: @tr("Close");
+                    size: ButtonSize.sm;
+                    clicked => { root.shortcuts-open = false; }
+                }
+            }
+            FormScroll {
+                vertical-stretch: 1;
+                content-height: sheet.preferred-height;
+                content-width: self.viewport-width;
+                sheet := ShortcutsSheet {
+                    x: 0px;
+                    width: parent.viewport-width;
+                    groups: root.shortcut-groups;
+                }
+            }
+        }
     }
 
     // The window's tooltip layer: last, so no sibling paints over a tooltip and no container clips it.

@@ -56,9 +56,10 @@ address. Nothing is saved and nothing you typed is lost; press **Preview** again
 are taken back to the field to fix.
 
 **Save text from the clipboard.** Copy something, then use **Save from clipboard** in an empty Panel. The text
-becomes a new item at the top of the current list. Text over 5 MB is refused. The Capture shortcut does the same
-from anywhere, saving whatever text is on the clipboard when you press it; it is off until you set a shortcut in
-Settings, **Shortcuts**.
+becomes a new item at the top of the current list. Text over 5 MB is refused. The Capture shortcut works
+from anywhere: it saves the text you have selected (no need to copy it first), or else the text on the clipboard, and a
+toast says "Saved to <list>" with Undo, or "Nothing to capture: select or copy text first". New installs start with `Ctrl+Alt+C`; an
+install that had no Capture shortcut keeps none until you set one (or press **Reset** in Settings, **Shortcuts**).
 
 **Formatting.** Pasting into the Panel or the Main window (`Ctrl+V`), **Save from clipboard** and the Capture
 shortcut keep the formatting (HTML and RTF) beside the text. Such an item pastes formatted into Word or Outlook and as
@@ -76,7 +77,7 @@ editor, the **Placeholders** list inserts one for you.
 
 | Placeholder | What you get |
 |---|---|
-| `{date}`, `{time}`, `{datetime}` | Today's date, the time, or both, in your computer's regional format. Add `:FORMAT` for your own, such as `{datetime:%d %B %Y}` |
+| `{date}`, `{time}`, `{datetime}` | Today's date, the time, or both, written the way you choose in Settings > Typing (your computer's regional format until you change it). Add `:FORMAT` for your own, such as `{datetime:%d %B %Y}` |
 | `{uuid}` | A new random ID (version 4), different for each `{uuid}` and each use |
 | `{clipboard}` | The clipboard text. `{clipboard:2}` is the copy before it, up to `{clipboard:25}` (needs clipboard history). |
 | `{selection}` | The text you had selected in the app you paste into (not in a terminal or console, where it is empty) |
@@ -151,7 +152,7 @@ a message tells you why. The Panel footer always says where a click will go: "Pa
 
 ### The Picker
 
-Press `Ctrl+Shift+Space`. A small search window opens at your caret. Type to filter. It searches the way every
+Press your Picker chord (default for new installs `Ctrl+Shift+Space`). A small search window opens at your caret. Type to filter. It searches the way every
 search box does (see [Searching](#searching)). It opens one line below your caret, so it covers neither the
 line you are typing nor the next one. **Settings, Panel, Picker position** moves it above, to the right or to the left of the caret;
 it switches to the opposite side when there is no room. Where an app shows no caret it opens at the mouse.
@@ -184,20 +185,26 @@ when only a tag matched, the row shows that tag.
 
 ### Paste next
 
-`Ctrl+Shift+U` pastes the next item of the pinned strip (or, with nothing pinned, of the list you are looking
+Paste next (default for new installs `Ctrl+Shift+U`; yours may differ, see Help > Keyboard shortcuts or Settings > Shortcuts) pastes the next item of the pinned strip (or, with nothing pinned, of the list you are looking
 at), one per press. After the last one, a message says so and the next press starts again.
 
 ### Paste stack
 
 A paste stack is a queue you choose yourself.
 
-1. In the Panel, open an item's menu and choose **Add to paste stack**. Do this for each item. The Panel
-   shows how many are marked. Choose **Remove from paste stack** to take one out.
-2. Press **Start stack** in the strip that appears.
-3. Press `Ctrl+Shift+U` once for each item. The strip shows "2 of 5 · next: Title".
+1. In the Panel, open an item's menu and choose **Add to paste stack**. Do this for each item, in the order
+   you want them pasted. A strip shows how many are marked. Choose **Remove from paste stack** to take one out.
+2. Switch to the app you want to paste into and press your Paste next chord (`Ctrl+Shift+U` on a new install) once for each item, or press the
+   strip's **Paste next** button. The strip shows "2 of 5 · next: Title" and, on its second line, the chord to
+   press (yours, if you changed it in Settings; with none set, or one another app already uses, the line
+   offers to open Settings). The first mark of a session also says so in a message.
 
-`Esc` in the Panel, the **End stack** button, or pasting the last item ends the stack. **Clear** drops the
-marks before you start.
+The strip's second row has **Back** (the next press pastes the item you pasted last once more) and **Restart**
+(start again from the first item, and mark more items), both off at the first item. In **Settings > Shortcuts**
+you can give them shortcuts too (**Paste previous** and **Paste from the first**); they have none until you do.
+
+`Esc` in the Panel, the **End stack** button, or pasting the last item ends the stack. **Clear** (before
+anything is pasted) drops the marks.
 
 ## Organise
 
@@ -207,8 +214,10 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
 
 - **Boards.** Open the board name at the top of the sidebar or the Panel. The menu lists your boards. In the
   Panel it has **New board**, **Rename board** and **Delete board** for the board you are on, so you can manage
-  boards without opening the Main window. The Main window can also move a board up or down. Deleting a board
-  moves its lists and items to the Trash, and **Undo** brings it back.
+  boards without opening the Main window. The Main window can also move a board up or down. Your first board is the default
+  board (Manage boards writes "(default)" after its name) and cannot be deleted; make other boards to group things. Deleting another board moves it, its lists and
+  its items to the Trash, and **Undo** or **Restore** brings them all back. In the Trash a board and a list have
+  their own icon and a note, so they do not look like snippets.
 - **Lists.** Add a list with **Add list** in the sidebar, or the **+** tab in the Panel. **Edit list** sets the name, a colour, an icon and the sort (see *Sort and filter* below). Move a list with `Alt+Up` or `Alt+Down` while it is selected in the sidebar.
 - **Sort and filter.** The toolbar of the Main window has **Sort by** and **Filter** buttons. Sort by is one menu for
   every view (a list, All items, Pinned and a tag): Manual, Name, Created, Modified, Most used or Recently used,
@@ -339,7 +348,7 @@ The Panel's **Symbols** tab (the smiley next to Recent) holds emoji, kaomoji, ic
 kaomoji, icons, characters** or pick **Emoji**, **Kaomoji**, **Icons** or **Characters** and a group. Characters has punctuation, arrows,
 maths, currency, letters and numbers, super and subscripts, technical and box-drawing signs, shapes, runes, accented
 Latin letters, Cyrillic, Braille, games (chess, cards, dice), zodiac and music. Kaomoji has about 650 faces and the classic text
-emoticons. **Styles** turns your words into fancy text: type a word or line in the box (it says **Type text to restyle**) and the tab shows it in 13 styles, such as bold, italic, script, fraktur, double-struck, monospace, circled, fullwidth and small caps. Click a style to paste it; `Shift`+click copies it. These are Unicode characters, not formatting, so they paste into any app, but a screen reader or a search may not read them as normal letters. Click a symbol to paste it into the app you were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
+emoticons. **Styles** turns your words into fancy text: type a word or line in the box (it says **Type text to restyle**) and the tab shows it in 13 styles and five formats, such as bold, italic, script, fraktur, double-struck, monospace, circled, fullwidth and small caps. Click a style to rewrite the selected part of the text (or all of it); **Copy all** and **Paste all** use the whole text. These are Unicode characters, not formatting, so they paste into any app, but a screen reader or a search may not read them as normal letters, and Word or OneNote do not see them as bold or italic. A text that is already in a style is turned back into plain letters first, so every row shows the same words whatever the box holds. The rows that start with **Format:** (bold, italic, bold italic, underline, strike) are real formatting: click pastes the selected part (or all of the text) with that format and without a font, so Word, OneNote and Outlook keep the font they are in; `Shift`+click copies it. A plain-text field gets the plain letters. Click a symbol to paste it into the app you were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
 the tab and its `Ctrl+K` command, turn off **Show Symbols tab** in Settings.
 
 ## Help and the welcome tour
@@ -361,6 +370,12 @@ use **Show the welcome tour again** in Help or the link in About.
 
 When the Panel hides for the first time, a message tells you Snipdeck is still running and how to bring it
 back.
+
+### One-time hints
+
+The first time a feature's surface appears, a one-line hint shows above the list, with a close button: boards
+and tags, marking items for the paste stack, groups, Sensitive items, template placeholders and colour palettes. Each shows
+once, never two at a time, and not while the welcome tour is open. Snipdeck remembers which you have seen.
 
 ### Tips
 
@@ -476,6 +491,11 @@ Sensitive items are encrypted with a key that Windows protects. A master passwor
 Set it under **Privacy** in Settings with **Set password…**. It needs at least 8 characters, and Snipdeck
 shows how strong it looks.
 
+- **What you see.** While sensitive items are unlocked, a small open lock sits in the Panel's footer and the
+  Privacy row says so. Click the lock, choose **Lock now** in the Panel's menu or the tray menu, or press Win+L, to
+  lock them at once. A closed lock means they are locked. Unlocked does not mean shown: a sensitive item's text
+  stays hidden as `••••` everywhere (lists, tiles, Recent, search) until you press and hold on it; in Trash it is never shown. The
+  Picker's preview only says it is hidden. Editing works while unlocked.
 - **Unlock when needed.** With a password set, the library starts locked, but Snipdeck does not ask at
   start-up. It asks the first time you need a sensitive item. Other items always work.
 - **Lock after 15 minutes.** After 15 minutes without use the library locks again. An open sensitive item
@@ -499,7 +519,7 @@ otherwise. If you do not see it, check those two things (a master password, Hell
 Windows). The Master password row mentions Hello too, and searching Settings for "Hello" finds that row.
 
 - **Turn it on.** Settings, under **Privacy**, below **Master password**: switch on **Unlock with Windows
-  Hello**. Windows asks for Hello twice, one after the other, to check it repeats (the row's description says so). If you cancel or it fails,
+  Hello**. Windows asks for Hello twice, one after the other: once to make the key and once to use it (the row's description says so). Unlocking later asks once. If you cancel or it fails,
   the switch goes back off and a message says "Windows Hello was not turned on." (or "didn't work, so it was
   not turned on."). The same happens if the library locks, or the plan changes, before it finishes. You can
   turn it off the same way. Settings search finds it too.
@@ -604,10 +624,10 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 
 | Where | Keys | Action |
 |---|---|---|
-| Anywhere | `Ctrl+Shift+Y` | Show or hide the Panel |
-| Anywhere | `Ctrl+Shift+Space` | Open the Picker |
-| Anywhere | none until you set one | Save the clipboard text as a new item (Capture) |
-| Anywhere | `Ctrl+Shift+U` | Paste next, or the next item of a paste stack |
+| Anywhere | `Ctrl+Shift+Y` (default for new installs) | Show or hide the Panel |
+| Anywhere | `Ctrl+Shift+Space` (default for new installs) | Open the Picker |
+| Anywhere | `Ctrl+Alt+C` (default for new installs and Reset; none on an install that never had one) | Save the selected text, or the clipboard text, as a new item (Capture) |
+| Anywhere | `Ctrl+Shift+U` (default for new installs) | Paste next, or the next item of a paste stack |
 | Panel | `Up`, `Down`, `PageUp`, `PageDown` | Move the selection |
 | Panel | `Enter`, `Shift+Enter` | Use, or copy only |
 | Panel | `Alt+Enter` | Paste as plain text (an item, or a Recent row) |
@@ -717,10 +737,30 @@ Every drag has a keyboard or menu way to do the same thing.
 
 A drag inside Snipdeck never offers anything to other apps.
 
+## Right-click a file in Explorer
+
+With **Show Snipdeck in the Explorer right-click menu** on (Settings ▸ **Opening the Panel**, on by
+default), right-clicking a file in File Explorer offers two entries, whether or not Snipdeck is already
+running (it starts if it is not):
+
+- **Save to Snipdeck** saves the file's content as a new item at the top of the list the Panel shows: a text
+  file becomes a Text item, a PNG picture an Image item. Anything else (a folder, a program, a JPEG, a file
+  that is empty, not text or over **2 MB**) is skipped and the toast says so. Text that looks like a secret is
+  saved as Sensitive.
+- **Save path to Snipdeck** saves the file's full path as a Text item, for any kind of file.
+
+A toast with **Undo** and **Edit** confirms. Select several files to save one item each, up to **20** at a
+time. The Microsoft Store version puts both in Windows 11's main right-click menu; the Setup and portable
+versions put them under **Show more options** (`Shift+F10` opens that menu at once). Windows 10 has a single
+menu. There, and with Setup or the portable zip, the entries are hidden when more than 15 files are
+selected. Files on a network share are saved only through a mapped drive letter. Turn the setting off to remove them.
+
 ## Command line
 
 `Snipdeck.bat` passes extra options to the app: `--hidden` starts with the Panel hidden, `--dark` forces the
-dark theme for this run, and `--data-dir <folder>` uses another library folder. `Snipdeck.bat demo` opens a
+dark theme for this run, and `--data-dir <folder>` uses another library folder. `--save-files <file>...` and
+`--save-paths <file>...` are what the Explorer entries run: they save the files like **Save to Snipdeck** and
+**Save path to Snipdeck**, in the running Snipdeck or in a new one. `Snipdeck.bat demo` opens a
 sample library that is kept in memory and saves nothing.
 
 Two options print a report and exit, without opening a window. Close Snipdeck first. Run them from a

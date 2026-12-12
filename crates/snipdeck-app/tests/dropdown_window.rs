@@ -601,7 +601,6 @@ fn every_window_with_a_select_field_can_be_served() {
         serves(|| ui::ListEditor::new().expect("list editor"));
         serves(|| ui::BoardEditor::new().expect("board editor"));
         serves(|| ui::ListManager::new().expect("list manager"));
-        serves(|| ui::BoardManager::new().expect("board manager"));
     });
 }
 
@@ -631,11 +630,10 @@ fn all_22_select_fields_are_detachable_and_their_windows_are_wired() {
     };
     // The windows the fields live in, each wired below. Gallery windows are not the app.
     let served = [
-        ("/settings.slint", 10),
+        ("/settings.slint", 11),
         ("/editors.slint", 6),
         ("/colours.slint", 2),
         ("/list_manager.slint", 1),
-        ("/board_manager.slint", 1),
     ];
     for (file, n) in served {
         assert_eq!(count(file), n, "{file}");
@@ -679,8 +677,8 @@ fn all_22_select_fields_are_detachable_and_their_windows_are_wired() {
     );
     assert_eq!(
         uses("/main_binding.rs", "serve_regular("),
-        3,
-        "list editor, board editor, board manager"
+        2,
+        "list editor, board editor"
     );
     assert_eq!(
         uses("/main_binding/list_manager.rs", "serve_regular("),

@@ -4542,6 +4542,7 @@ dependencies = [
  "unicode-segmentation",
  "uuid",
  "winresource",
+ "zeroize",
 ]
 
 [[package]]
@@ -4599,6 +4600,15 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "zip",
+]
+
+[[package]]
+name = "snipdeck-shell"
+version = "1.0.0"
+dependencies = [
+ "snipdeck-platform",
+ "windows",
+ "windows-core",
 ]
 
 [[package]]

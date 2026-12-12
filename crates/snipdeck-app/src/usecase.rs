@@ -7,8 +7,8 @@ use snipdeck_core::{
     CaseShape, Format, Formats, Item, ItemId, ItemKind, PasteFailure, Timestamp, UseMode,
     UseOutcome,
     template::{
-        KeyStop, Locale, Prompt, RenderContext, RenderError, SnippetLookup, SnippetSource,
-        Template, TemplateError, TemplateKey, TimeZone,
+        KeyStop, Locale, MomentFormats, Prompt, RenderContext, RenderError, SnippetLookup,
+        SnippetSource, Template, TemplateError, TemplateKey, TimeZone,
         transform::{self, Transform},
     },
 };
@@ -43,6 +43,9 @@ pub struct UseRequest {
     pub tz: TimeZone,
     /// The date and clock style for `{date}` and `{time}`.
     pub locale: Locale,
+    /// The user's default format for a bare `{date}`, `{time}` and `{datetime}`
+    /// ([`template_formats`]); an explicit format in the template wins.
+    pub formats: MomentFormats,
     /// A "Paste as..." transform: applied to the text (a template is rendered first) and the
     /// item goes out as plain text only, with the caret left at the end.
     pub transform: Option<Transform>,
@@ -642,6 +645,7 @@ fn render_template<S: ItemRepo + TriggerRepo + BlobStore>(
     let mut ctx = RenderContext::new(request.now, &request.answers)
         .with_tz(request.tz.clone())
         .with_locale(request.locale)
+        .with_moment_formats(request.formats.clone())
         .with_uuids(uuids)
         .with_clipboard_history(&request.clipboard_history);
     if let Some(clipboard) = &request.clipboard_text {
@@ -661,6 +665,17 @@ pub fn template_locale(language: &str) -> Locale {
     Locale::for_tag(language).with_regional(
         regional.short_date.as_deref(),
         regional.short_time.as_deref(),
+    )
+}
+
+/// The user's default format for a bare `{date}`, `{time}` and `{datetime}` (Settings > Typing,
+/// SPEC 5.4a): the locale's own where they chose Windows regional.
+#[must_use]
+pub fn template_formats(settings: &crate::settings::Settings) -> MomentFormats {
+    crate::moment_format::moment_formats(
+        &settings.date_format,
+        &settings.time_format,
+        &settings.datetime_format,
     )
 }
 
@@ -812,6 +827,7 @@ mod tests {
                 selection: None,
                 tz: TimeZone::UTC,
                 locale: Locale::for_tag("en"),
+                formats: MomentFormats::default(),
                 transform: None,
                 uuids: None,
                 erase: 0,
@@ -1088,6 +1104,58 @@ mod tests {
         };
         assert!(text.starts_with("Hi Sam, on "), "{text}");
         assert!(!text.contains('{'), "{text}");
+    }
+
+    /// The Settings > Typing formats reach the paste: a bare placeholder (with an offset too)
+    /// follows them, an explicit format wins, and Windows regional leaves the locale in charge.
+    #[test]
+    fn the_date_format_setting_writes_a_bare_placeholder_and_an_explicit_format_wins() {
+        let mut w = World::new();
+        let id = w.add(
+            ItemKind::Template,
+            false,
+            "{date}|{time}|{datetime}|{date+1d}|{date:%Y}|{time-90min}",
+        );
+        let text_of_paste = |w: &World| {
+            let Data::Text(text) = &w.clipboard.written.last().expect("written").data()[0] else {
+                panic!("text expected")
+            };
+            text.clone()
+        };
+        // The fixed clock of `World::request`: 2026-10-17 10:30 UTC, English locale.
+        let regional = World::request(id, UseMode::Paste, PASTE);
+        w.run(&regional).expect("used");
+        assert_eq!(
+            text_of_paste(&w),
+            "10/17/2026|10:30 AM|10/17/2026 10:30 AM|10/18/2026|2026|9:00 AM"
+        );
+        let mut chosen = World::request(id, UseMode::Paste, PASTE);
+        chosen.formats = MomentFormats::new(Some("%d/%m/%Y"), Some("%H:%M"), Some("%-d %B %Y"));
+        w.run(&chosen).expect("used");
+        assert_eq!(
+            text_of_paste(&w),
+            "17/10/2026|10:30|17 October 2026|18/10/2026|2026|09:00"
+        );
+    }
+
+    #[test]
+    fn the_formats_come_from_the_settings() {
+        use crate::moment_format::{MomentChoice, MomentFormat, MomentKind};
+        let settings = crate::settings::Settings {
+            date_format: MomentFormat::default().choose(MomentKind::Date, MomentChoice::Long),
+            time_format: MomentFormat::default().choose(MomentKind::Time, MomentChoice::Iso),
+            ..crate::settings::Settings::default()
+        };
+        let mut w = World::new();
+        let id = w.add(ItemKind::Template, false, "{date}|{time}|{datetime}");
+        let mut request = World::request(id, UseMode::Paste, PASTE);
+        request.formats = template_formats(&settings);
+        w.run(&request).expect("used");
+        let Data::Text(text) = &w.clipboard.written[0].data()[0] else {
+            panic!("text expected")
+        };
+        // `{datetime}` was left on Windows regional.
+        assert_eq!(text, "17 October 2026|10:30|10/17/2026 10:30 AM");
     }
 
     fn texts_written(w: &World) -> Vec<Vec<Data>> {

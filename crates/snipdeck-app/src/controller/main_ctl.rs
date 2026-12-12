@@ -156,6 +156,8 @@ pub struct MainScreen {
     pub accent: Option<crate::accent::Accent>,
     /// Animations are off.
     pub reduced_motion: bool,
+    /// The one-time hint the Main window shows (a line above the list), if any.
+    pub hint: Option<crate::hints::Hint>,
     /// The Colour block under the list: the cursor is on a colour item (colour-spec D6a).
     pub colour_block: Option<super::ColourBlock>,
     /// The Panel's Colours tab is switched on: "Open in Colours" has somewhere to go.
@@ -338,7 +340,9 @@ where
         } else {
             None
         };
+        self.offer_main_hints(&rows);
         MainScreen {
+            hint: self.hints.showing(crate::hints::HintWindow::Main),
             detail,
             detail_open: self.settings.main_detail_open,
             viewer: self.viewer_view(),
@@ -630,6 +634,8 @@ where
     /// hides it again.
     pub fn main_reveal(&mut self, index: usize, on: bool) {
         self.main_fresh();
+        // A trashed item is not revealed: restore it to see it.
+        let on = on && self.main.section() != Section::Trash;
         let id = on
             .then(|| {
                 self.main

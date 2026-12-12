@@ -245,6 +245,7 @@ pub struct Binding {
     start_hidden: Rc<dyn Fn()>,
     files_hover: Rc<dyn Fn(bool)>,
     file_dropped: Rc<dyn Fn(String)>,
+    explorer_save: Rc<dyn Fn(&snipdeck_platform::handover::SaveBatch)>,
 }
 
 impl std::fmt::Debug for Binding {
@@ -358,6 +359,12 @@ impl Binding {
         (self.file_dropped)(path);
     }
 
+    /// Explorer's "Save to Snipdeck" / "Save path to Snipdeck" reached this instance: the files
+    /// become items in the list the Panel shows, with a toast. No window is shown.
+    pub fn explorer_save(&self, batch: &snipdeck_platform::handover::SaveBatch) {
+        (self.explorer_save)(batch);
+    }
+
     /// The Panel is shown on `monitor`: put it where the user left it there, if they did.
     pub fn restore_frame(&self, monitor: &Monitor) {
         (self.restore_frame)(monitor);
@@ -414,6 +421,8 @@ struct Core<S, C: Clipboard, K, T> {
     dock_pace: Cell<std::time::Duration>,
     /// Set once the Panel has been shown: from then on a hidden Panel is not drawn.
     been_shown: std::cell::Cell<bool>,
+    /// The groups the Panel's quick shortcut sheet shows now (drawn only while it is open).
+    sheet_shown: RefCell<Vec<crate::shortcuts::Group>>,
     drag_timer: slint::Timer,
     /// Looks at the clipboard while "Take screenshot" waits for its picture.
     screen_clip_timer: slint::Timer,
@@ -465,6 +474,7 @@ where
                 dock_timer: slint::Timer::default(),
                 dock_pace: Cell::new(crate::dock::TICK),
                 been_shown: std::cell::Cell::new(false),
+                sheet_shown: RefCell::new(Vec::new()),
                 drag_timer: slint::Timer::default(),
                 screen_clip_timer: slint::Timer::default(),
                 colours: colours::Glue::default(),
@@ -681,6 +691,10 @@ where
                 }
                 // Main took the focus and came in front of an unpinned Panel: back over it.
                 Effect::RaisePanel => crate::native_window::raise(&window),
+                Effect::ShowShortcutSheet => {
+                    window.set_shortcuts_open(true);
+                    self.sync_shortcut_sheet(&window);
+                }
                 Effect::ShowSymbols => window.invoke_open_symbols(),
                 Effect::ShowColours => {
                     window.invoke_open_colours();
@@ -791,6 +805,24 @@ where
         }
     }
 
+    /// Draws the quick shortcut sheet (`?`, F1, Ctrl+/) while it is open: the chords the settings
+    /// hold now, so a chord changed in Settings shows at once.
+    fn sync_shortcut_sheet(&self, window: &ui::PanelWindow) {
+        if !window.get_shortcuts_open() {
+            return;
+        }
+        let groups = crate::help_binding::panel_sheet_groups(window, &self.controller.borrow());
+        if *self.sheet_shown.borrow() == groups {
+            return;
+        }
+        window.set_shortcut_groups(model(
+            groups
+                .iter()
+                .map(|g| crate::help_binding::ui_group(window, g)),
+        ));
+        *self.sheet_shown.borrow_mut() = groups;
+    }
+
     /// Copies the controller's view into the window and keeps the toast timer running.
     fn sync(self: &Rc<Self>) {
         let Some(window) = self.window.upgrade() else {
@@ -802,9 +834,17 @@ where
         if !picked.is_empty() {
             self.apply(&picked);
         }
-        let view = self.controller.borrow().view();
         // A hidden Panel is not drawn: showing it draws (see `Effect::ShowPanel`).
         let visible = window.window().is_visible() || !self.been_shown.get();
+        // A one-time hint is offered only to a Panel that can be seen, and goes when the Panel hides: a hint nobody saw
+        // would be marked seen all the same.
+        if visible {
+            let colours_open = window.get_colours_open();
+            self.controller.borrow_mut().offer_panel_hints(colours_open);
+        } else {
+            self.controller.borrow_mut().hide_panel_hint();
+        }
+        let view = self.controller.borrow().view();
         // The text size is not part of the view: a size chosen in Settings reaches the Panel with the next redraw, not
         // with its next change of view (blind test 2, H3: it waited for a restart).
         if visible {
@@ -819,6 +859,9 @@ where
         // A view equal to the one shown draws nothing (one comparison instead of one per field).
         if visible && self.shown.borrow().as_ref() != Some(&view) {
             render(&window, self.shown.borrow().as_ref(), &view);
+        }
+        if visible {
+            self.sync_shortcut_sheet(&window);
         }
         // A new group's name follows the language the window is in now.
         self.controller
@@ -1190,7 +1233,12 @@ where
         }
         wire!(on_item_menu_dismissed, |ctl| ctl.close_item_menu());
         wire!(on_item_menu_back, |ctl| ctl.back_item_menu());
-        wire!(on_stack_started, |ctl| ctl.start_stack());
+        wire_effects!(on_stack_pasted_next, |ctl| {
+            let used = ctl.paste_next();
+            used.map_or_else(Vec::new, |used| ctl.after_use(&used))
+        });
+        wire!(on_stack_back, |ctl| ctl.stack_back_clicked());
+        wire!(on_stack_restart, |ctl| ctl.stack_restart_clicked());
         wire!(on_stack_ended, |ctl| ctl.end_stack());
         wire_effects!(on_frame_key, |ctl, dx, dy, coarse| ctl
             .frame_key(dx, dy, coarse));
@@ -1370,11 +1418,21 @@ where
             let (g, weak) = (Rc::clone(&symbols), window.as_weak());
             let core = Rc::clone(&core);
             let run = move |flat: i32| {
-                // On the Styles tab a row writes its style into the editor's selection (or all of its text).
+                // On the Styles tab a row writes its style into the editor's selection (or all of its text); a Formatted row
+                // pastes or copies it as real formatting instead.
                 if g.styled_at(flat).is_some() {
                     if let Some(w) = weak.upgrade() {
                         g.select(&w, flat);
-                        g.style_apply(&w, flat);
+                        // A Formatted row pastes (or copies) the selection as real formatting; the others rewrite it.
+                        if g.formatted_at(flat).is_none() {
+                            g.style_apply(&w, flat);
+                        }
+                    }
+                    if let Some((format, text)) = g.formatted_at(flat) {
+                        core.act_effects(|ctl| {
+                            let used = ctl.use_formatted_text(text, format, mode);
+                            ctl.after_use(&used)
+                        });
                     }
                     return;
                 }
@@ -1425,7 +1483,7 @@ where
         wire!(on_board_menu_dismissed, |ctl| ctl.close_board_menu());
         wire!(on_pin_toggled, |ctl, on| ctl.choose_on_top(on));
         wire_effects!(on_add_list_requested, |ctl| ctl.panel_new_list());
-        wire!(on_add_from_clipboard, |ctl| ctl.quick_capture());
+        wire!(on_add_from_clipboard, |ctl| ctl.quick_capture_clicked());
         wire!(on_row_picked, |ctl, i, shift, ctrl| ctl.panel_mark(
             index(i),
             if shift {
@@ -1542,8 +1600,9 @@ where
         wire_effects!(on_app_menu_activated, |ctl, i| ctl
             .choose_app_menu(index(i)));
         wire_effects!(on_help_requested, |ctl| ctl.open_help(HelpTopic::Guide));
-        wire_effects!(on_shortcuts_requested, |ctl| ctl
-            .open_help(HelpTopic::Shortcuts));
+        wire_effects!(on_shortcuts_requested, |_ctl| vec![
+            Effect::ShowShortcutSheet
+        ]);
         wire_effects!(on_commands_requested, |ctl| ctl.ask_commands());
         wire!(on_app_menu_dismissed, |ctl| ctl.close_app_menu());
         wire_effects!(on_edit_requested, |ctl, i| ctl.edit_row(index(i)));
@@ -1554,6 +1613,7 @@ where
         wire!(on_toast_undo, |ctl| ctl.toast_action());
         wire_effects!(on_toast_edit, |ctl| ctl.toast_edit());
         wire!(on_toast_dismissed, |ctl| ctl.toast_dismiss());
+        wire!(on_hint_dismissed, |ctl| ctl.dismiss_hint());
         {
             let core = Rc::clone(&core);
             window.on_paste_create_requested(move || {
@@ -1572,6 +1632,7 @@ where
             }
         });
         wire_effects!(on_open_requested, |ctl| ctl.open_main_window());
+        wire!(on_lock_requested, |ctl| ctl.lock_now());
         wire!(on_undo_requested, |ctl| ctl.undo());
         wire!(on_redo_requested, |ctl| ctl.redo());
         wire_effects!(on_settings_requested, |_ctl| vec![Effect::OpenSettings]);
@@ -1809,6 +1870,10 @@ where
                         true
                     });
                 })
+            },
+            explorer_save: {
+                let core = Rc::clone(&core);
+                Rc::new(move |batch| core.act(|ctl| ctl.explorer_save(batch)))
             },
         }
     }
@@ -2121,9 +2186,13 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
         window.set_stack_visible(view.stack.is_some());
         let stack = view.stack.clone().unwrap_or_default();
         window.set_stack_running(stack.running);
+        window.set_stack_chord_failed(stack.chord_failed);
         window.set_stack_count(to_i32(stack.count));
         window.set_stack_position(to_i32(stack.position));
         window.set_stack_next_title(stack.next_title.as_str().into());
+        window.set_stack_chord(stack.chord.as_str().into());
+        window.set_stack_back_chord(stack.back_chord.as_str().into());
+        window.set_stack_restart_chord(stack.restart_chord.as_str().into());
     }
     if differs(&|p| p.board_name == view.board_name) {
         window.set_board_name(view.board_name.as_str().into());
@@ -2278,6 +2347,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
             && p.hotkeys_paused == view.hotkeys_paused
             && p.stack == view.stack
             && p.history == view.history
+            && p.library_lock == view.library_lock
     }) || window.get_app_menu_open() != view.app_menu.is_some()
     {
         render_app_menu(window, view);
@@ -2404,6 +2474,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
             .map_or_else(SharedString::new, |t| t.name.as_str().into()),
     );
     window.set_marked_count(to_i32(view.marked_count));
+    window.set_hint(view.hint.map_or(-1, |h| to_i32(h.index())));
     window.set_trash_focus_row(view.focus_row.map_or(-1, to_i32));
     window.set_has_groups(view.rows.iter().any(|r| r.header.is_some()));
     window.set_palette(model(palette_swatches(&view.palette).into_iter()));
@@ -2482,14 +2553,14 @@ fn render_app_menu(window: &ui::PanelWindow, view: &View) {
             || (matches!(entry, AppMenuEntry::MoveFrame | AppMenuEntry::SizeFrame)
                 && view.dock_edge.is_some()),
         checked: (entry == AppMenuEntry::PauseHotkeys && view.hotkeys_paused)
-            || (entry == AppMenuEntry::PasteStack
-                && view.stack.as_ref().is_some_and(|s| s.running))
             || (entry == AppMenuEntry::KeepOnTop && view.on_top),
         shortcut: wording::app_menu_shortcut(entry).into(),
         separator: entry == AppMenuEntry::Separator,
         // The header's pin is there below 150 % text: the row would only repeat it. The rows of a group
         // that is not open are folded away (their indexes stay).
         hidden: (entry == AppMenuEntry::KeepOnTop && !pin_in_menu)
+            // Offered only while a master password is set and the sensitive items are unlocked.
+            || (entry == AppMenuEntry::LockNow && view.library_lock != Some(false))
             || entry
                 .group()
                 .is_some_and(|group| view.app_menu_group != Some(group)),
@@ -2499,6 +2570,11 @@ fn render_app_menu(window: &ui::PanelWindow, view: &View) {
     });
     window.set_app_menu_entries(model(entries));
     window.set_app_menu_open(view.app_menu.is_some());
+    window.set_library_lock(match view.library_lock {
+        None => 0,
+        Some(false) => 1,
+        Some(true) => 2,
+    });
 }
 
 pub(crate) fn model<T: Clone + 'static>(items: impl Iterator<Item = T>) -> ModelRc<T> {

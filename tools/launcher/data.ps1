@@ -402,7 +402,9 @@ function Get-RegistryLeftovers {
     return @(
         [pscustomobject]@{ Kind = 'value'; SubKey = 'Software\Microsoft\Windows\CurrentVersion\Run'; Name = 'Snipdeck' },
         [pscustomobject]@{ Kind = 'value'; SubKey = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'; Name = 'Snipdeck' },
-        [pscustomobject]@{ Kind = 'key'; SubKey = 'Software\Snipdeck'; Name = '' }
+        [pscustomobject]@{ Kind = 'key'; SubKey = 'Software\Snipdeck'; Name = '' },
+        [pscustomobject]@{ Kind = 'key'; SubKey = 'Software\Classes\*\shell\Snipdeck.SaveFile'; Name = '' },
+        [pscustomobject]@{ Kind = 'key'; SubKey = 'Software\Classes\*\shell\Snipdeck.SavePath'; Name = '' }
     )
 }
 

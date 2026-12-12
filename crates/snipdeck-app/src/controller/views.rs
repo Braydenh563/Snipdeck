@@ -38,6 +38,8 @@ pub enum OwnFocus {
 pub enum Effect {
     /// Show the Panel without taking focus.
     ShowPanel,
+    /// Open the Panel's quick shortcut sheet (the Panel menu's Keyboard shortcuts, Ctrl+/).
+    ShowShortcutSheet,
     /// Put the shown Panel in front of the Main window, which just took the focus, without
     /// activating it (an unpinned Panel; a pinned one is topmost already).
     RaisePanel,
@@ -126,7 +128,8 @@ pub enum ToastPhase {
 pub struct StackView {
     /// How many items are marked.
     pub count: usize,
-    /// "Start stack" was chosen: Paste next walks the marks.
+    /// Something has been pasted from the stack: the bar then offers "End stack" and marking more
+    /// is refused (the order is fixed once it walks).
     pub running: bool,
     /// How many have been pasted so far (the index of the next one).
     pub position: usize,
@@ -134,6 +137,17 @@ pub struct StackView {
     pub next_title: String,
     /// The marked items, in the order they will be pasted.
     pub items: Vec<ItemId>,
+    /// The Paste next chord as the user set it (trimmed), which pastes the next item into the app
+    /// in use; empty when that shortcut is switched off.
+    pub chord: String,
+    /// The chord is set but its registration failed (taken by another program, unusable): it does
+    /// nothing until another one is chosen in Settings.
+    pub chord_failed: bool,
+    /// The Paste previous and Paste from the first chords (trimmed; empty = none), for the
+    /// tooltips of the bar's Back and Restart.
+    pub back_chord: String,
+    /// See [`back_chord`](Self::back_chord).
+    pub restart_chord: String,
 }
 
 /// The toast on screen.
@@ -361,6 +375,8 @@ pub struct View {
     pub accent: Option<Accent>,
     /// The paste stack, while items are marked or it runs.
     pub stack: Option<StackView>,
+    /// The one-time hint the Panel shows (a line above the list), if any.
+    pub hint: Option<crate::hints::Hint>,
     /// Animations are off: the `reduce_motion` setting, or Windows' "Animation effects" off.
     pub reduced_motion: bool,
     /// The toast, if one is showing.
@@ -422,6 +438,9 @@ pub struct View {
     pub reorder_offer: bool,
     /// "Pause shortcuts" is on (its menu row is checked).
     pub hotkeys_paused: bool,
+    /// The master password lock: `None` without a password, else whether sensitive items are
+    /// locked now. Drives the kebab's "Lock now" row and the header's lock mark.
+    pub library_lock: Option<bool>,
     /// The Picker, while it is open.
     pub picker: Option<PickerView>,
     /// The template fill form, while it is open.

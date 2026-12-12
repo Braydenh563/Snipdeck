@@ -4,7 +4,7 @@ use std::{collections::BTreeMap, time::Duration};
 
 use snipdeck_core::{
     ItemId, UseMode, UseOutcome,
-    template::{Template, transform::Transform},
+    template::{FormatProblem, Template, transform::Transform},
 };
 use snipdeck_platform::{
     pipeline::{Clipboard, Env, Keyboard, Timing},
@@ -20,8 +20,11 @@ use crate::{
     capture::{self, Captured},
     fill::FillModel,
     host::ClipboardText,
+    hotkey_health::HotkeyHealth,
+    moment_format::{self, MomentChoice, MomentFormat, MomentKind},
     paste_next::{self},
     picker::{PickerModel, Scope},
+    settings::HotkeyAction,
     toast::{self, Toast, ToastKind, ToastMessage},
     usecase::{self, Retype, UseError, UseRequest},
 };
@@ -350,9 +353,41 @@ where
         self.fill_seq += 1;
         self.fill = Some(
             FillModel::new(item, mode, title, template, locale)
+                .with_formats(usecase::template_formats(&self.settings))
                 .with_transform(transform)
                 .with_selection(selection),
         );
+        Ok(())
+    }
+
+    /// What a bare `{date}`, `{time}` or `{datetime}` (by `kind`) writes right now when `format`
+    /// is its setting: the live preview Settings > Typing shows beside each choice.
+    #[must_use]
+    pub fn moment_preview(&self, kind: MomentKind, format: &MomentFormat) -> String {
+        moment_format::preview(
+            kind,
+            format,
+            self.clock.now(),
+            &self.tz,
+            usecase::template_locale(&self.settings.language),
+        )
+    }
+
+    /// The user picked `choice` for the bare placeholder `kind` (Settings > Typing).
+    pub fn set_moment_choice(&mut self, kind: MomentKind, choice: MomentChoice) {
+        let next = self.settings.moment_format(kind).choose(kind, choice);
+        self.update_settings(|s| *s.moment_format_mut(kind) = next);
+    }
+
+    /// The user typed `text` as the pattern of the bare placeholder `kind`: saved and chosen
+    /// when it is valid.
+    ///
+    /// # Errors
+    ///
+    /// What is wrong with `text`; the setting is then left as it was.
+    pub fn set_moment_custom(&mut self, kind: MomentKind, text: &str) -> Result<(), FormatProblem> {
+        let next = self.settings.moment_format(kind).with_custom(text)?;
+        self.update_settings(|s| *s.moment_format_mut(kind) = next);
         Ok(())
     }
 
@@ -463,20 +498,64 @@ where
 
     // ---- Quick capture and paste next --------------------------------------------------------
 
-    /// The capture hotkey: saves the text on the clipboard as a new item at the top of the
-    /// default list (the list the Panel shows), and says so in a toast.
+    /// The capture hotkey: saves the text selected in the app the user is in, or else the text on
+    /// the clipboard, as a new item at the top of the default list (the list the Panel shows), and
+    /// says so in a toast with Undo. With neither, the toast says what to do.
     pub fn quick_capture(&mut self) {
+        // Read before the selection copy borrows the clipboard, so the fallback is what the user
+        // had copied, never the copy of the selection.
         let clip = self.services.clipboard.read_rich();
-        if clip.excluded {
-            // The source asked to be left out (a password manager): nothing is saved.
-            self.show_toast(neutral(ToastMessage::NothingToSave));
+        if let Some(text) = self.grab_selection() {
+            self.save_rich(Some(&text), None, None);
             return;
+        }
+        self.save_clip(&clip);
+    }
+
+    /// The Panel's add-from-clipboard button and the Quick capture command: the clipboard text
+    /// only. The Panel has the focus then, so a copy would not reach the app the selection is in.
+    /// `false` when there was nothing to capture (the toast says so).
+    pub fn capture_clipboard(&mut self) -> bool {
+        let clip = self.services.clipboard.read_rich();
+        self.save_clip(&clip)
+    }
+
+    fn save_clip(&mut self, clip: &snipdeck_platform::clipboard_watch::RichClip) -> bool {
+        // A source that asked to be left out (a password manager) is not saved.
+        if clip.excluded || clip.text.as_deref().is_none_or(|t| t.trim().is_empty()) {
+            self.show_toast(neutral(ToastMessage::NothingToCapture));
+            return false;
         }
         self.save_rich(
             clip.text.as_deref(),
             clip.html.as_deref(),
             clip.rtf.as_deref(),
         );
+        true
+    }
+
+    /// The text selected in the Target, copied with Ctrl+C and read back, with the clipboard put
+    /// back as it was (as `{selection}` does). `None` when nothing is selected, the Target does
+    /// not answer, or a copy would be unsafe there (a console, or a Target that is not pasted
+    /// into with Ctrl+V).
+    fn grab_selection(&mut self) -> Option<String> {
+        let route = self.model.route();
+        let app = self.model.target().map(|t| t.app.clone());
+        if !crate::selection::copy_is_safe(&route, app.as_deref()) {
+            return None;
+        }
+        let mut env = Env {
+            clipboard: &mut self.services.clipboard,
+            keyboard: &mut self.services.keyboard,
+            timing: &mut self.services.timing,
+        };
+        // The copy of the selection is the app's own: the Recent listener must not store it.
+        if let Some(gate) = &self.recent_gate {
+            gate.set(false);
+        }
+        let text = crate::selection::capture(&mut env).filter(|t| !t.trim().is_empty());
+        self.sync_recent_gate();
+        text
     }
 
     /// The Main window's Save from clipboard: saves the clipboard text at the top of the list the
@@ -692,10 +771,10 @@ where
                     self.clock.now(),
                 );
                 match saved {
-                    Ok(Captured::Saved { list, .. }) => {
+                    Ok(Captured::Saved { item, list }) => {
                         // Saved is saved: a refresh that fails is only logged.
                         self.refresh_logged("a quick save");
-                        Toast {
+                        let toast = Toast {
                             kind: ToastKind::Success,
                             message: match twin {
                                 Some(twin) => ToastMessage::SavedAgain {
@@ -704,7 +783,9 @@ where
                                 },
                                 None => ToastMessage::Saved { list },
                             },
-                        }
+                        };
+                        self.show_saved_toast(toast, item);
+                        return;
                     }
                     Ok(Captured::Empty) => neutral(ToastMessage::NothingToSave),
                     Ok(Captured::TooLarge) => neutral(ToastMessage::TooLargeToSave),
@@ -721,11 +802,7 @@ where
         if self.stack.is_empty() {
             return None;
         }
-        let position = if self.stack_running {
-            self.queue.position()
-        } else {
-            0
-        };
+        let position = self.queue.position_in(paste_next::Source::Stack);
         let next_title = self
             .stack
             .get(position)
@@ -734,16 +811,25 @@ where
             .unwrap_or_default();
         Some(StackView {
             count: self.stack.len(),
-            running: self.stack_running,
+            running: position > 0,
             position,
             next_title,
             items: self.stack.clone(),
+            chord: self.settings.hotkeys.paste_next.trim().to_owned(),
+            back_chord: self.settings.hotkeys.paste_back.trim().to_owned(),
+            restart_chord: self.settings.hotkeys.paste_restart.trim().to_owned(),
+            chord_failed: matches!(
+                self.hotkey_health(HotkeyAction::PasteNext),
+                HotkeyHealth::Failed(_)
+            ),
         })
     }
 
-    /// Marks `item` for the paste stack, or unmarks it. Ignored while a stack runs.
+    /// Marks `item` for the paste stack, or unmarks it: the marked items are the stack, and Paste
+    /// next walks them in marking order. Ignored once the first one has been pasted. The first
+    /// mark of a session says which key pastes it.
     pub fn toggle_stack_mark(&mut self, item: ItemId) {
-        if self.stack_running {
+        if self.queue.position_in(paste_next::Source::Stack) > 0 {
             self.show_toast(neutral(ToastMessage::StackRunning));
             return;
         }
@@ -751,23 +837,56 @@ where
             self.stack.remove(at);
         } else {
             self.stack.push(item);
+            if !std::mem::replace(&mut self.session.stack_hint_shown, true) {
+                let chord = self.settings.hotkeys.paste_next.trim();
+                let chord = (!chord.is_empty()).then(|| chord.to_owned());
+                self.show_toast(neutral(ToastMessage::StackMarked { chord }));
+            }
         }
-    }
-
-    /// "Start stack": Paste next now walks the marked items.
-    pub fn start_stack(&mut self) {
-        if self.stack.is_empty() {
-            return;
-        }
+        // The walk is rebuilt from the marks the next press finds.
         self.queue.reset();
-        self.stack_running = true;
     }
 
-    /// Drops the marks and ends a running stack (Esc in the Panel, "End stack", or the last paste).
+    /// Drops the marks and ends the stack (Esc in the Panel, "End stack", or the last paste).
     pub fn end_stack(&mut self) {
         self.stack.clear();
-        self.stack_running = false;
         self.queue.reset();
+    }
+
+    /// Paste previous (the stack bar's Back, or its shortcut): the next Paste next pastes again
+    /// the item pasted last. At the first item it says so.
+    pub fn paste_back(&mut self) {
+        let went = self.queue.back();
+        crate::trace!(
+            "paste back: {}",
+            if went {
+                "stepped back"
+            } else {
+                "at the first item"
+            }
+        );
+        if !went {
+            self.show_toast(neutral(ToastMessage::PasteNextAtStart));
+        }
+    }
+
+    /// Paste from the first (the stack bar's Restart, or its shortcut): the run starts over, and
+    /// a stack that was running can be marked again. At the first item it says so.
+    pub fn paste_restart(&mut self) {
+        let at_start = self.queue.position() == 0;
+        crate::trace!(
+            "paste restart: {}",
+            if at_start {
+                "at the first item"
+            } else {
+                "restarted"
+            }
+        );
+        if at_start {
+            self.show_toast(neutral(ToastMessage::PasteNextAtStart));
+        } else {
+            self.queue.reset();
+        }
     }
 
     /// The paste-next hotkey: pastes the next item of the pinned strip (when the board has
@@ -776,7 +895,7 @@ where
         self.on_target_changed();
         let pinned = self.model.pinned();
         let (source, ids) = match (self.model.board(), self.model.list()) {
-            _ if self.stack_running => (paste_next::Source::Stack, self.stack.clone()),
+            _ if !self.stack.is_empty() => (paste_next::Source::Stack, self.stack.clone()),
             (Some(board), _) if !pinned.is_empty() => (
                 paste_next::Source::Pinned(board),
                 pinned.iter().map(|r| r.id).collect::<Vec<_>>(),
@@ -790,8 +909,27 @@ where
                 return None;
             }
         };
+        crate::trace!(
+            "paste next: {} item(s) in the {}, run at {}, target {}",
+            ids.len(),
+            match source {
+                paste_next::Source::Stack => "stack",
+                paste_next::Source::Pinned(_) => "pinned strip",
+                paste_next::Source::List(_) => "list",
+            },
+            self.queue.position_in(source),
+            if self.model.target().is_some() {
+                "set"
+            } else {
+                "none"
+            },
+        );
         match self.queue.peek(source, || ids) {
-            paste_next::Next::Item(item) => Some(self.use_item(item, UseMode::Paste)),
+            paste_next::Next::Item(item) => {
+                let used = self.use_item(item, UseMode::Paste);
+                crate::trace!("paste next: {item:?} -> {used:?}");
+                Some(used)
+            }
             paste_next::Next::Empty => {
                 self.show_toast(neutral(ToastMessage::NothingToPasteNext));
                 None
@@ -1060,6 +1198,7 @@ where
             selection: selection.clone(),
             tz: self.tz.clone(),
             locale: usecase::template_locale(&self.settings.language),
+            formats: usecase::template_formats(&self.settings),
         };
         let mut env = Env {
             clipboard: &mut self.services.clipboard,

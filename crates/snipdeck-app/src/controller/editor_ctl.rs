@@ -388,6 +388,7 @@ where
             self.clock.now(),
             &self.tz,
             usecase::template_locale(&self.settings.language),
+            &usecase::template_formats(&self.settings),
             words,
             &usecase::StoreSnippets::new(&self.store),
         ))

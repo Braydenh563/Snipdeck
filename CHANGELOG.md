@@ -18,9 +18,12 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- **Boards in the Trash.** A deleted board and a deleted list now show their own icon and a note ("Board. Restoring it brings back its lists and items."), so they no longer look like snippets. The default board (your first one, marked "(default)" in Manage boards) can no longer be deleted, in the app or the store, and deleting any other board no longer moves its lists to another board first: the board goes to the Trash with its lists and items, and Restore or Undo brings them all back (before, restoring a board whose lists had been moved left it empty).
 - Pasting into VS Code, Chrome, Edge and other apps built on Chromium or a web view gave nothing. Snipdeck now puts every format on the clipboard at once and restores your previous clipboard half a second after the paste. Unverified on Windows.
 
 ### Added
+- **Explorer right-click menu.** Right-click a file in File Explorer: **Save to Snipdeck** saves a text file or a PNG as an item (up to 2 MB each, 20 files at a time), **Save path to Snipdeck** saves the file's path. Works whether or not Snipdeck is running, with a toast and Undo. The Microsoft Store version shows them in Windows 11's main menu; Setup and portable show them under Show more options. On by default; Settings ▸ Opening the Panel turns it off. Unverified on Windows.
+- Symbols › Styles: a style now starts from the plain letters, so Bold on bold text stays bold and the other previews no longer change. New Format rows (bold, italic, bold italic, underline, strike) paste real formatting (HTML and RTF) that keeps the destination's font in Word, OneNote and Outlook. Unverified on Windows.
 - On Windows the list of every drop-down field opens in a window of its own, so it passes the window's edge (menus still clip). Unverified on Windows.
 - **Data-folder warning.** At start-up Snipdeck warns when the library is on a network drive (a share can copy it
   half-way or open it on two computers at once) or in a folder synced by a service (a synced copy is still a copy).
@@ -154,6 +157,10 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - A redesigned empty state with one centred set of actions, and an **All** tab in the Panel.
 
 ### Changed
+- Easier to learn without the manual. Pinned and tag pages that are empty say how to fill them and offer **Show all items**. 
+A one-line, dismissable hint shows once the first time boards, marking for a paste stack, groups, Sensitive items, 
+placeholders or palettes appear. A button that is off says why, in its tooltip and its name (for example **Back**: "You are at the first item"). 
+Help > Troubleshoot keeps a gap between **Open logs folder** and its caption. The launcher retries an out-of-memory build with one job and then names the Windows page-file setting (unverified on Windows).
 - The docked Panel's tab looks like the rest of the app: a raised strip with a thin border and rounded inner corners, and a short grip in the list's colour that grows under the mouse, instead of a full-length block of accent colour.
 - Long toasts wrap onto several lines instead of being cut off, and their icon grows with the text size; warnings
   are announced as warnings.

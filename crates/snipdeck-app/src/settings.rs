@@ -3,6 +3,7 @@
 //! their defaults (`docs/format.md` has no say here; this file is not part of a `.snipdeck`
 //! export).
 
+use crate::moment_format::{MomentFormat, MomentKind};
 use serde::{Deserialize, Serialize};
 use snipdeck_platform::chord::{Chord, Conflict, conflicts};
 use snipdeck_platform::keys::{BUILTIN_PASTE_KEYS, PasteKey};
@@ -319,27 +320,58 @@ pub enum HotkeyAction {
     Capture,
     /// Paste the next item of the paste stack.
     PasteNext,
+    /// Step the paste run back one item, so Paste next pastes the previous one again.
+    PasteBack,
+    /// Start the paste run over from its first item.
+    PasteRestart,
 }
 
 impl HotkeyAction {
     /// Every action, in the order Settings lists them.
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 6] = [
+        Self::TogglePanel,
+        Self::Picker,
+        Self::Capture,
+        Self::PasteNext,
+        Self::PasteBack,
+        Self::PasteRestart,
+    ];
+
+    /// The shortcuts a person is asked about (the first-run tour, Help's check): the ones a new
+    /// install uses. Paste previous and Paste from the first are extras, off until chosen, that
+    /// the Panel's buttons already cover.
+    pub const CORE: [Self; 4] = [
         Self::TogglePanel,
         Self::Picker,
         Self::Capture,
         Self::PasteNext,
     ];
 
-    /// The chord of a new install (SPEC §5; `docs/reviews/default-chords.md` says why
-    /// none uses Ctrl+Alt, which is `AltGr` on many layouts). Empty means off: Capture saves the
-    /// clipboard text without asking, so it only works once the user has chosen a chord
-    /// (SPEC 5.5).
+    /// The name this action goes by in the settings file's `shortcut_tips_shown`.
+    #[must_use]
+    pub const fn tip_key(self) -> &'static str {
+        match self {
+            Self::TogglePanel => "panel",
+            Self::Picker => "picker",
+            Self::Capture => "capture",
+            Self::PasteNext => "paste-next",
+            Self::PasteBack => "paste-back",
+            Self::PasteRestart => "paste-restart",
+        }
+    }
+
+    /// The chord of a new install and of "Reset" (SPEC §5; `docs/reviews/default-chords.md` says why
+    /// the others avoid Ctrl+Alt, which is `AltGr` on many layouts). Capture gets one too, because an
+    /// action with no chord and no suggestion stalls users (hub decision 2026-12-08); an install that
+    /// has none keeps none (`legacy_chord`). Paste back and Paste restart are off: the Panel's
+    /// buttons do the same, and two more chords nobody asked for would only take keys from other programs.
     #[must_use]
     pub const fn default_chord(self) -> &'static str {
         match self {
             Self::TogglePanel => "Ctrl+Shift+Y",
             Self::Picker => "Ctrl+Shift+Space",
-            Self::Capture => "",
+            Self::Capture => "Ctrl+Alt+C",
+            Self::PasteBack | Self::PasteRestart => "",
             Self::PasteNext => "Ctrl+Shift+U",
         }
     }
@@ -351,7 +383,8 @@ impl HotkeyAction {
         match self {
             Self::TogglePanel => "Ctrl+Alt+Space",
             Self::PasteNext => "Ctrl+Alt+V",
-            Self::Picker | Self::Capture => self.default_chord(),
+            Self::Picker | Self::PasteBack | Self::PasteRestart => self.default_chord(),
+            Self::Capture => "",
         }
     }
 }
@@ -677,6 +710,10 @@ pub struct Hotkeys {
     pub capture: String,
     /// [`HotkeyAction::PasteNext`].
     pub paste_next: String,
+    /// [`HotkeyAction::PasteBack`].
+    pub paste_back: String,
+    /// [`HotkeyAction::PasteRestart`].
+    pub paste_restart: String,
 }
 
 impl Default for Hotkeys {
@@ -688,6 +725,8 @@ impl Default for Hotkeys {
             picker: HotkeyAction::Picker.legacy_chord().into(),
             capture: HotkeyAction::Capture.legacy_chord().into(),
             paste_next: HotkeyAction::PasteNext.legacy_chord().into(),
+            paste_back: HotkeyAction::PasteBack.legacy_chord().into(),
+            paste_restart: HotkeyAction::PasteRestart.legacy_chord().into(),
         }
     }
 }
@@ -701,6 +740,8 @@ impl Hotkeys {
             picker: HotkeyAction::Picker.default_chord().into(),
             capture: HotkeyAction::Capture.default_chord().into(),
             paste_next: HotkeyAction::PasteNext.default_chord().into(),
+            paste_back: HotkeyAction::PasteBack.default_chord().into(),
+            paste_restart: HotkeyAction::PasteRestart.default_chord().into(),
         }
     }
 
@@ -714,6 +755,8 @@ impl Hotkeys {
             (HotkeyAction::Picker, "picker"),
             (HotkeyAction::Capture, "capture"),
             (HotkeyAction::PasteNext, "paste_next"),
+            (HotkeyAction::PasteBack, "paste_back"),
+            (HotkeyAction::PasteRestart, "paste_restart"),
         ] {
             if let Some(text) = map.get(key).and_then(serde_json::Value::as_str) {
                 text.clone_into(hotkeys.slot(action));
@@ -728,6 +771,8 @@ impl Hotkeys {
             HotkeyAction::Picker => &mut self.picker,
             HotkeyAction::Capture => &mut self.capture,
             HotkeyAction::PasteNext => &mut self.paste_next,
+            HotkeyAction::PasteBack => &mut self.paste_back,
+            HotkeyAction::PasteRestart => &mut self.paste_restart,
         }
     }
 
@@ -739,6 +784,8 @@ impl Hotkeys {
             HotkeyAction::Picker => &self.picker,
             HotkeyAction::Capture => &self.capture,
             HotkeyAction::PasteNext => &self.paste_next,
+            HotkeyAction::PasteBack => &self.paste_back,
+            HotkeyAction::PasteRestart => &self.paste_restart,
         };
         text.parse().ok()
     }
@@ -774,6 +821,20 @@ fn salvage_array(text: &str, key: &str) -> Vec<serde_json::Value> {
         rest = &rest[used..];
     }
     values
+}
+
+/// The `no_paste_apps` entry: a list read element by element, or one bare name; `None` when it is absent or odd.
+fn no_paste_names(map: &serde_json::Map<String, serde_json::Value>) -> Option<Vec<String>> {
+    match map.get("no_paste_apps")? {
+        serde_json::Value::Array(items) => Some(
+            items
+                .iter()
+                .filter_map(|v| v.as_str().map(str::to_owned))
+                .collect(),
+        ),
+        serde_json::Value::String(one) => Some(vec![one.clone()]),
+        _ => None,
+    }
 }
 
 /// The "never paste" programs of a settings file that is not valid JSON: both the current
@@ -841,6 +902,9 @@ pub struct Settings {
     /// Unlock the library with Windows Hello (needs a master password; the password
     /// stays the fallback). Off by default.
     pub hello_unlock: bool,
+    /// "Save to Snipdeck" and "Save path to Snipdeck" in Explorer's right-click menu. On by
+    /// default: an install that has never stored the choice gets them.
+    pub explorer_menu: bool,
     /// The Panel has a taskbar button (and an Alt+Tab entry). Off by default: the tray icon and
     /// the panel shortcut bring it back.
     pub panel_in_taskbar: bool,
@@ -886,6 +950,13 @@ pub struct Settings {
     /// A hint at the caret offers a snippet after two characters that start a trigger. Off until
     /// the user asks; it uses the same keyboard hook as `expand_triggers`.
     pub suggest_triggers: bool,
+    /// How a bare `{date}` is written (Settings > Typing). Windows regional until the user picks
+    /// another; a file from before the setting has none and reads as that.
+    pub date_format: MomentFormat,
+    /// How a bare `{time}` is written.
+    pub time_format: MomentFormat,
+    /// How a bare `{datetime}` is written.
+    pub datetime_format: MomentFormat,
     /// Where the Panel sat on each monitor it was moved or resized on; wins over `panel_width`
     /// there. Absent in older files.
     pub panel_geometry: Vec<PanelGeometry>,
@@ -949,6 +1020,12 @@ pub struct Settings {
     pub onboarded: bool,
     /// The one-time "Snipdeck is running" notice of a hidden start has been shown.
     pub running_notice_seen: bool,
+    /// The ids of the one-time hints already shown (`hints::Hint::id`): a hint is written here the moment it shows and
+    /// never shows again. Unknown ids are kept, so a newer version's hints stay seen after a downgrade.
+    pub hints_seen: Vec<String>,
+    /// The global shortcuts the one-time "Tip: {action} is {chord}" toast has been shown for, by
+    /// [`HotkeyAction::tip_key`]. Absent (empty) in older files.
+    pub shortcut_tips_shown: Vec<String>,
     /// The item editor's "More options" (Kind, Title, Colour, Tags, Privacy) is open.
     pub editor_more_open: bool,
     /// The Panel's rows show their 1 to 9 quick-use numbers (the keys work either way).
@@ -1035,6 +1112,7 @@ impl Default for Settings {
             autostart: false,
             close_to_tray: true,
             hello_unlock: false,
+            explorer_menu: true,
             panel_in_taskbar: false,
             panel_hide_on_blur: true,
             panel_pinned: true,
@@ -1052,6 +1130,9 @@ impl Default for Settings {
             clipboard_clear_secs: CLIPBOARD_CLEAR_SECS_DEFAULT,
             expand_triggers: false,
             suggest_triggers: false,
+            date_format: MomentFormat::default(),
+            time_format: MomentFormat::default(),
+            datetime_format: MomentFormat::default(),
             panel_geometry: Vec::new(),
             main_window: None,
             main_sidebar_width: MAIN_SIDEBAR_WIDTH_DEFAULT,
@@ -1072,6 +1153,8 @@ impl Default for Settings {
             dock: DockSettings::default(),
             onboarded: false,
             running_notice_seen: false,
+            hints_seen: Vec::new(),
+            shortcut_tips_shown: Vec::new(),
             editor_more_open: false,
             show_numbers: true,
             show_symbols_tab: true,
@@ -1113,8 +1196,8 @@ impl Settings {
     /// data, not preferences.
     ///
     /// Puts what section `section` of the Settings page shows back to a new install's values and leaves
-    /// every other setting alone. Left out on purpose: "Start with Windows" (it registers with the system)
-    /// and "Unlock with Windows Hello" (a security choice), which keep their own switches.
+    /// every other setting alone. Left out on purpose: "Start with Windows" and the Explorer
+    /// right-click entries (they register with the system) and "Unlock with Windows Hello" (a security choice), which keep their own switches.
     pub fn reset_section(&mut self, section: i32) {
         self.restore_section(section, Self::new_install());
     }
@@ -1176,6 +1259,9 @@ impl Settings {
             6 => {
                 self.expand_triggers = d.expand_triggers;
                 self.suggest_triggers = d.suggest_triggers;
+                self.date_format = d.date_format;
+                self.time_format = d.time_format;
+                self.datetime_format = d.datetime_format;
             }
             _ => {}
         }
@@ -1193,6 +1279,25 @@ impl Settings {
             // Unpinned, or hide-after-use and hide-on-blur would never fire on a new install.
             panel_pinned: false,
             ..Self::default()
+        }
+    }
+
+    /// The format a bare placeholder of `kind` is written with (Settings > Typing).
+    #[must_use]
+    pub const fn moment_format(&self, kind: MomentKind) -> &MomentFormat {
+        match kind {
+            MomentKind::Date => &self.date_format,
+            MomentKind::Time => &self.time_format,
+            MomentKind::DateTime => &self.datetime_format,
+        }
+    }
+
+    /// The same, to change.
+    pub const fn moment_format_mut(&mut self, kind: MomentKind) -> &mut MomentFormat {
+        match kind {
+            MomentKind::Date => &mut self.date_format,
+            MomentKind::Time => &mut self.time_format,
+            MomentKind::DateTime => &mut self.datetime_format,
         }
     }
 
@@ -1279,6 +1384,10 @@ impl Settings {
         settings
     }
 
+    #[allow(
+        clippy::too_many_lines,
+        reason = "one flat list of the file's fields, each a single line"
+    )]
     fn from_fields(value: &serde_json::Value) -> Self {
         let mut settings = Self::default();
         let Some(map) = value.as_object() else {
@@ -1303,6 +1412,7 @@ impl Settings {
         field!(autostart);
         field!(close_to_tray);
         field!(hello_unlock);
+        field!(explorer_menu);
         field!(panel_in_taskbar);
         field!(panel_hide_on_blur);
         field!(panel_pinned);
@@ -1320,6 +1430,9 @@ impl Settings {
         field!(clipboard_clear_secs);
         field!(expand_triggers);
         field!(suggest_triggers);
+        field!(date_format);
+        field!(time_format);
+        field!(datetime_format);
         field!(panel_geometry);
         field!(main_window);
         field!(main_sidebar_width);
@@ -1332,15 +1445,8 @@ impl Settings {
         }
         // Element by element: one bad entry must not drop the whole list, or auto-paste would
         // go into the apps the user excluded.
-        match map.get("no_paste_apps") {
-            Some(serde_json::Value::Array(items)) => {
-                settings.no_paste_apps = items
-                    .iter()
-                    .filter_map(|v| v.as_str().map(str::to_owned))
-                    .collect();
-            }
-            Some(serde_json::Value::String(one)) => settings.no_paste_apps = vec![one.clone()],
-            _ => {}
+        if let Some(names) = no_paste_names(map) {
+            settings.no_paste_apps = names;
         }
         field!(recent_history);
         field!(recent_history_asked);
@@ -1353,6 +1459,8 @@ impl Settings {
         field!(dock);
         field!(onboarded);
         field!(running_notice_seen);
+        field!(hints_seen);
+        field!(shortcut_tips_shown);
         field!(editor_more_open);
         field!(show_numbers);
         field!(show_symbols_tab);
@@ -1475,6 +1583,15 @@ impl Settings {
     /// later action loses).
     pub fn sanitize(&mut self) {
         self.version = VERSION;
+        self.date_format.sanitize(MomentKind::Date);
+        self.time_format.sanitize(MomentKind::Time);
+        self.datetime_format.sanitize(MomentKind::DateTime);
+        {
+            let mut once = std::collections::BTreeSet::new();
+            self.hints_seen
+                .retain(|h| !h.is_empty() && h.len() <= 32 && once.insert(h.clone()));
+            self.hints_seen.truncate(64);
+        }
         self.panel_width = self
             .panel_width
             .clamp(*PANEL_WIDTH.start(), *PANEL_WIDTH.end());
@@ -1659,10 +1776,14 @@ mod tests {
     fn defaults_are_valid_and_conflict_free() {
         let settings = Settings::default();
         for action in HotkeyAction::ALL {
-            // Capture is off until the user picks a chord (SPEC 5.5).
+            // Capture is off until the user picks a chord (SPEC 5.5), and so are the optional
+            // Paste previous and Paste from the first.
             assert_eq!(
                 settings.hotkeys.chord(action).is_some(),
-                action != HotkeyAction::Capture,
+                !matches!(
+                    action,
+                    HotkeyAction::Capture | HotkeyAction::PasteBack | HotkeyAction::PasteRestart
+                ),
                 "{action:?}"
             );
         }
@@ -1766,8 +1887,10 @@ mod tests {
         );
         s.reset_section(5);
         assert_eq!(s.no_paste_apps, fresh.no_paste_apps);
+        s.date_format = MomentFormat::default().with_custom("%d.%m.%Y").unwrap();
         s.reset_section(6);
         assert_eq!(s.expand_triggers, fresh.expand_triggers);
+        assert_eq!(s.date_format, fresh.date_format, "Typing holds the formats");
         s.reset_section(7);
         s.reset_section(8);
         assert_eq!(
@@ -1866,8 +1989,10 @@ mod tests {
         let fresh = Hotkeys::new_install();
         for action in HotkeyAction::ALL {
             let chord = action.default_chord();
+            // Capture is the one default with Alt: the owner chose Ctrl+Alt+C for it (AltGr risk
+            // accepted, see .claude/now.md).
             assert!(
-                !chord.contains("Alt"),
+                action == HotkeyAction::Capture || !chord.contains("Alt"),
                 "{action:?} default {chord} must not use Alt (Ctrl+Alt is AltGr)"
             );
             assert!(
@@ -2637,14 +2762,39 @@ mod tests {
     }
 
     #[test]
-    fn capture_is_off_until_the_user_picks_a_chord() {
-        assert_eq!(HotkeyAction::Capture.default_chord(), "");
-        assert_eq!(Settings::new_install().hotkeys.capture, "");
+    fn capture_defaults_for_new_installs_and_reset_but_an_old_file_keeps_none() {
+        assert_eq!(HotkeyAction::Capture.default_chord(), "Ctrl+Alt+C");
+        assert_eq!(Settings::new_install().hotkeys.capture, "Ctrl+Alt+C");
+        // Reset takes the new-install chords, including Capture's.
+        let mut s = Settings::default();
+        s.hotkeys.capture.clear();
+        s.reset_section(0);
+        assert_eq!(s.hotkeys, Hotkeys::new_install());
+        assert_eq!(s.hotkeys.capture, "Ctrl+Alt+C");
         // A chord chosen earlier stays.
         let old = Settings::from_json(r#"{"hotkeys":{"capture":"Ctrl+Shift+2"}}"#);
         assert_eq!(old.hotkeys.capture, "Ctrl+Shift+2");
-        // A missing one is off, not the old default.
+        // A missing one is off, not the new default.
         assert_eq!(Settings::from_json("{}").hotkeys.capture, "");
+    }
+
+    #[test]
+    fn paste_back_and_restart_are_off_until_the_user_picks_a_chord() {
+        for hotkeys in [Settings::new_install().hotkeys, Hotkeys::default()] {
+            assert_eq!(hotkeys.chord(HotkeyAction::PasteBack), None);
+            assert_eq!(hotkeys.chord(HotkeyAction::PasteRestart), None);
+        }
+        let read = Hotkeys::from_value(&serde_json::json!({
+            "paste_back": "Ctrl+Shift+B",
+            "paste_restart": 5,
+        }))
+        .expect("an object");
+        assert_eq!(read.paste_back, "Ctrl+Shift+B");
+        assert_eq!(read.paste_restart, "", "a chord that is not text stays off");
+        assert_eq!(
+            read.paste_next, "Ctrl+Alt+V",
+            "an old file keeps its legacy Paste next"
+        );
     }
 
     #[test]
@@ -2788,6 +2938,70 @@ mod tests {
         };
         let back = Settings::from_json(&serde_json::to_string(&compact).unwrap());
         assert_eq!(back.row_density, RowDensity::Compact);
+    }
+
+    /// The date, time and date-time formats of a bare placeholder: an older file has none and
+    /// reads as Windows regional; a hand-edited bad value is repaired, never fatal.
+    #[test]
+    fn the_date_formats_are_windows_regional_for_an_older_file() {
+        use crate::moment_format::MomentChoice;
+        let old = Settings::from_json(r#"{"theme":"dark","row_density":"compact"}"#);
+        for format in [&old.date_format, &old.time_format, &old.datetime_format] {
+            assert_eq!(format, &MomentFormat::default());
+            assert_eq!(format.choice, MomentChoice::Regional);
+        }
+        assert_eq!(old.theme, Theme::Dark);
+        assert_eq!(
+            Settings::from_json("{}").date_format,
+            MomentFormat::default()
+        );
+        assert_eq!(Settings::new_install().time_format, MomentFormat::default());
+    }
+
+    #[test]
+    fn the_date_formats_round_trip_through_the_file() {
+        let s = Settings {
+            date_format: MomentFormat::default().with_custom("%A %-d %B").unwrap(),
+            time_format: MomentFormat::default().choose(
+                MomentKind::Time,
+                crate::moment_format::MomentChoice::TwelveHour,
+            ),
+            datetime_format: MomentFormat::default().choose(
+                MomentKind::DateTime,
+                crate::moment_format::MomentChoice::Long,
+            ),
+            ..Settings::default()
+        };
+        let back = Settings::from_json(&serde_json::to_string(&s).unwrap());
+        assert_eq!(back, s);
+        // The saved word is a plain kebab-case string a person can edit.
+        let json = serde_json::to_value(&s).unwrap();
+        assert_eq!(json["date_format"]["choice"], "custom");
+        assert_eq!(json["time_format"]["choice"], "twelve-hour");
+    }
+
+    #[test]
+    fn a_bad_date_format_is_repaired_and_leaves_the_other_settings_alone() {
+        use crate::moment_format::MomentChoice;
+        let bad = Settings::from_json(
+            r#"{"theme":"dark","date_format":{"choice":"weird"},
+                "time_format":{"choice":"long"},
+                "datetime_format":{"choice":"custom","custom":"%Q"}}"#,
+        );
+        assert_eq!(bad.theme, Theme::Dark);
+        assert_eq!(
+            bad.date_format.choice,
+            MomentChoice::Regional,
+            "unknown word"
+        );
+        assert_eq!(
+            bad.time_format.choice,
+            MomentChoice::Regional,
+            "not a time choice"
+        );
+        assert_eq!(bad.datetime_format, MomentFormat::default(), "bad pattern");
+        let kept = Settings::from_json(r#"{"date_format":{"choice":"iso"}}"#);
+        assert_eq!(kept.date_format.choice, MomentChoice::Iso);
     }
 
     #[test]

@@ -195,6 +195,9 @@ export component ItemCard inherits Rectangle {
     in property <string> tags;
     // The Panel's and Main's rows say their kind and tags in the description; the Picker's and the gallery's stay as they were.
     in property <bool> says-kind: false;
+    // The row stands for a whole list (1) or board (2), as in the Trash, not an item: its tile shows that, so
+    // a trashed board never reads as a snippet. 0 for an item.
+    in property <int> container: 0;
     // Sensitive items show this (e.g. "•••• •••• 7f3a") until revealed.
     in property <string> masked-preview;
     // Spoken while a sensitive item is masked, e.g. "Hidden. Hold Space to reveal." (the app translates it).
@@ -357,7 +360,9 @@ export component ItemCard inherits Rectangle {
     property <string> shown-preview: root.sensitive && !root.shown ? "••••••••••••" : root.tag-hit != "" ? @tr("tag: {}", root.tag-hit) : root.preview;
 
     // The type tile's glyph.
-    property <image> glyph: root.kind == ItemKind.text ? Icons.text-t
+    property <image> glyph: root.container == 2 ? Icons.stack
+        : root.container == 1 ? Icons.list-bullets
+        : root.kind == ItemKind.text ? Icons.text-t
         : root.kind == ItemKind.template ? Icons.brackets-curly
         : root.kind == ItemKind.code ? Icons.code
         : root.kind == ItemKind.link ? Icons.link
@@ -365,21 +370,25 @@ export component ItemCard inherits Rectangle {
         : root.kind == ItemKind.file ? Icons.file
         : Icons.lock;
     // The type tile (DESIGN.md §4 "Item type tiles"). The name is the tile's tooltip and accessible name.
-    property <color> kind-tile: root.kind == ItemKind.text ? Theme.kind-text-tile
+    property <color> kind-tile: root.container != 0 ? Theme.kind-file-tile
+        : root.kind == ItemKind.text ? Theme.kind-text-tile
         : root.kind == ItemKind.template ? Theme.kind-template-tile
         : root.kind == ItemKind.code ? Theme.kind-code-tile
         : root.kind == ItemKind.link ? Theme.kind-link-tile
         : root.kind == ItemKind.sensitive ? Theme.kind-sensitive-tile
         : root.kind == ItemKind.image ? Theme.kind-image-tile
         : Theme.kind-file-tile;
-    property <color> kind-glyph: root.kind == ItemKind.text ? Theme.kind-text-glyph
+    property <color> kind-glyph: root.container != 0 ? Theme.kind-file-glyph
+        : root.kind == ItemKind.text ? Theme.kind-text-glyph
         : root.kind == ItemKind.template ? Theme.kind-template-glyph
         : root.kind == ItemKind.code ? Theme.kind-code-glyph
         : root.kind == ItemKind.link ? Theme.kind-link-glyph
         : root.kind == ItemKind.sensitive ? Theme.kind-sensitive-glyph
         : root.kind == ItemKind.image ? Theme.kind-image-glyph
         : Theme.kind-file-glyph;
-    property <string> kind-name: root.kind == ItemKind.text ? @tr("Text")
+    property <string> kind-name: root.container == 2 ? @tr("Board")
+        : root.container == 1 ? @tr("List")
+        : root.kind == ItemKind.text ? @tr("Text")
         : root.kind == ItemKind.template ? @tr("Template")
         : root.kind == ItemKind.code ? @tr("Code")
         : root.kind == ItemKind.link ? @tr("Link")

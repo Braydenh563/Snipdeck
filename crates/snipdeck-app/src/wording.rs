@@ -25,7 +25,7 @@ use snipdeck_core::{
 use crate::{
     commands::{KeyWords, PHRASES},
     item_editor::{AttachmentView, EditorProblem, SaveFailure, TemplateProblem},
-    settings::{DockEdge, Theme},
+    settings::{DockEdge, HotkeyAction, Theme},
     starter::StarterWords,
     toast::ToastMessage,
 };
@@ -79,8 +79,22 @@ where
         take_screenshot: texts.get_take_screenshot().into(),
         pause_hotkeys: texts.get_pause_hotkeys().into(),
         pause_history: texts.get_pause_history().into(),
+        lock_now: texts.get_lock_now().into(),
         quit: texts.get_quit().into(),
         tooltip_paused: texts.get_tooltip_paused().into(),
+    }
+}
+
+/// The words of Explorer's right-click entries, from the same global as the tray menu.
+#[must_use]
+pub fn explorer_labels<C>(window: &C) -> snipdeck_platform::explorer_menu::Labels
+where
+    for<'a> TrayTexts<'a>: Global<'a, C>,
+{
+    let texts = TrayTexts::get(window);
+    snipdeck_platform::explorer_menu::Labels {
+        save_files: texts.get_save_to_snipdeck().into(),
+        save_path: texts.get_save_path_to_snipdeck().into(),
     }
 }
 
@@ -342,12 +356,17 @@ where
         ToastMessage::LooksSecret => t.invoke_looks_secret(),
         ToastMessage::PasteNotAddedEditorOpen => t.invoke_paste_not_added_editor_open(),
         ToastMessage::NothingToSave => t.invoke_nothing_to_save(),
+        ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),
         ToastMessage::TooLargeToSave => t.invoke_too_large_to_save(),
         ToastMessage::NoListToSave => t.invoke_no_list_to_save(),
         ToastMessage::NothingToPasteNext => t.invoke_nothing_to_paste_next(),
         ToastMessage::StackRunning => t.invoke_stack_running(),
+        ToastMessage::StackMarked { chord } => {
+            t.invoke_stack_marked(chord.as_deref().unwrap_or_default().into())
+        }
         ToastMessage::FormClosed => t.invoke_form_closed(),
         ToastMessage::TaskbarEdge => t.invoke_taskbar_edge(),
+        ToastMessage::PasteNextAtStart => t.invoke_paste_next_at_start(),
         ToastMessage::PasteNextFinished => t.invoke_paste_next_finished(),
         ToastMessage::HotkeyInUse { chord } => t.invoke_hotkey_in_use(chord.into()),
         ToastMessage::HotkeyInvalid { chord } => t.invoke_hotkey_invalid(chord.into()),
@@ -357,6 +376,24 @@ where
         }
         ToastMessage::HotkeyUnavailable { chord } => t.invoke_hotkey_unavailable(chord.into()),
         ToastMessage::HotkeysFailed { chords } => t.invoke_hotkeys_failed(chords.into()),
+        ToastMessage::ShortcutTip { action, state } => {
+            use crate::toast::ShortcutState;
+            let action = match action {
+                HotkeyAction::TogglePanel => 0,
+                HotkeyAction::Picker => 1,
+                HotkeyAction::Capture => 2,
+                HotkeyAction::PasteNext => 3,
+                HotkeyAction::PasteBack => 4,
+                HotkeyAction::PasteRestart => 5,
+            };
+            let (state, chord) = match state {
+                ShortcutState::Set(chord) => (0, chord.as_str()),
+                ShortcutState::NotSet => (1, ""),
+                ShortcutState::Taken(chord) => (2, chord.as_str()),
+                ShortcutState::NotWorking(chord) => (3, chord.as_str()),
+            };
+            t.invoke_shortcut_tip(action, state, chord.into())
+        }
         ToastMessage::PanelHidden { chord } => {
             t.invoke_panel_hidden(chord.as_deref().unwrap_or_default().into())
         }
@@ -696,6 +733,7 @@ pub fn app_menu_text(
             None => t.invoke_app_dock(),
         },
         AppMenuEntry::PauseHotkeys => t.invoke_app_pause_hotkeys(),
+        AppMenuEntry::LockNow => t.invoke_app_lock_now(),
         AppMenuEntry::KeepOnTop => t.invoke_app_keep_on_top(),
         AppMenuEntry::SelectOrDelete => t.invoke_app_select_or_delete(),
         AppMenuEntry::MoveFrame => t.invoke_app_move_frame(),
@@ -1030,6 +1068,9 @@ where
     match hint {
         crate::main_window::DeleteHint::LastBoard => {
             FormTexts::get(window).invoke_last_board().into()
+        }
+        crate::main_window::DeleteHint::HomeBoard => {
+            FormTexts::get(window).invoke_home_board().into()
         }
     }
 }

@@ -110,6 +110,29 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(tested, "10.0.26300.0")
         self.assertIn("windows-results-20261017.md", TEMPLATE)
 
+    def test_explorer_menu_classes_match_the_shell_dll(self):
+        """The manifest's class ids are the ones the DLL answers to, each verb names one, and the DLL ships."""
+        import re
+        src = (mm.ROOT / "crates/snipdeck-shell/src/server.rs").read_text(encoding="utf-8")
+        in_code = {
+            "-".join((m[0:8], m[8:12], m[12:16], m[16:20], m[20:]))
+            for m in (re.sub("_", "", h) for h in re.findall(r"GUID::from_u128\(0x([0-9a-f_]+)\)", src))
+        }
+        self.assertEqual(len(in_code), 2)
+        root = ET.fromstring(mm.fill(TEMPLATE, *ARGS).encode())
+        classes = {e.get("Id"): e.get("Path") for e in root.iter() if e.tag.endswith("}Class")}
+        verbs = [e.get("Clsid") for e in root.iter() if e.tag.endswith("}Verb")]
+        self.assertEqual(set(classes), in_code)
+        self.assertEqual(sorted(verbs), sorted(in_code))
+        self.assertEqual(set(classes.values()), {"snipdeck_shell.dll"})
+        release = (mm.ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        self.assertIn("snipdeck_shell.dll", release)
+
+    def test_explorer_menu_verbs_apply_to_every_file(self):
+        root = ET.fromstring(mm.fill(TEMPLATE, *ARGS).encode())
+        types = [e.get("Type") for e in root.iter() if e.tag.endswith("}ItemType")]
+        self.assertEqual(types, ["*"])
+
 
 if __name__ == "__main__":
     unittest.main()

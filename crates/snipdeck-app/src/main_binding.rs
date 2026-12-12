@@ -711,6 +711,7 @@ where
             color: crate::palette::list_icon_tint(r.accent, screen.dark),
             tinted: r.accent.is_some(),
             start: r.start,
+            home: r.home,
             open: r.open,
         });
         window.set_boards(model(entries));
@@ -767,20 +768,6 @@ where
         }
     }
 
-    /// The board rows other than row `i` as (row, name): where a deleted board's contents can go.
-    fn other_boards(&self, i: i32) -> Vec<(i32, String)> {
-        let shown = self.shown.borrow();
-        let rows = shown
-            .as_ref()
-            .and_then(|s| s.board_rows.as_deref())
-            .unwrap_or_default();
-        rows.iter()
-            .enumerate()
-            .filter(|(n, _)| *n != index(i))
-            .map(|(n, r)| (to_i32(n), r.name.clone()))
-            .collect()
-    }
-
     /// The Manage boards window, made on first use (`None` if the windowing system cannot).
     #[allow(clippy::too_many_lines, reason = "one flat list of window callbacks")]
     fn board_manager_window(self: &Rc<Self>) -> Option<ui::BoardManager> {
@@ -788,7 +775,6 @@ where
             return Some(w.clone_strong());
         }
         let w = create_window(ui::BoardManager::new).ok()?;
-        crate::dropdown_window::serve_regular(&w);
         // Rows are read from the screen the window was last given, so a callback names a board
         // by its row and the controller's current list says which one that is.
         let id_of = |core: &Rc<Self>, i: i32| -> Option<snipdeck_core::BoardId> {
@@ -831,30 +817,13 @@ where
                 core.act(|ctl| ctl.main_clear_board(id));
             }
         });
-        let (core, weak) = (Rc::clone(self), w.as_weak());
-        w.on_choices_requested(move |i| {
-            let others = core.other_boards(i);
-            if let Some(w) = weak.upgrade() {
-                w.set_choices(model(others.iter().map(|o| o.1.as_str().into())));
-                w.set_choice_boards(model(others.iter().map(|o| o.0)));
-            }
-        });
         let core = Rc::clone(self);
-        w.on_delete_requested(move |i, target| {
-            use crate::controller::BoardContents;
+        w.on_delete_requested(move |i| {
             let Some(id) = id_of(&core, i) else {
                 return;
             };
-            let contents = if target >= 0 {
-                match id_of(&core, target) {
-                    Some(to) => BoardContents::MoveTo(to),
-                    None => return,
-                }
-            } else {
-                BoardContents::Delete
-            };
             core.board_manager_acted.set(true);
-            core.act(|ctl| ctl.main_delete_board(id, contents));
+            core.act(|ctl| ctl.main_delete_board(id));
         });
         let core = Rc::clone(self);
         w.on_toast_undo(move || {
@@ -1333,6 +1302,7 @@ where
         wire!(on_board_menu_dismissed, |ctl| ctl.main_board_menu_close());
         wire!(on_toast_undo, |ctl| ctl.toast_action());
         wire!(on_toast_dismissed, |ctl| ctl.toast_dismiss());
+        wire!(on_hint_dismissed, |ctl| ctl.dismiss_hint());
         wire!(on_toast_edit, |ctl| {
             for effect in ctl.toast_edit() {
                 if let Effect::EditItem(id) = effect {
@@ -1991,6 +1961,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if differs(&|p| look_key(p) == look_key(screen)) {
         apply_look(window, screen);
     }
+    window.set_hint(screen.hint.map_or(-1, |h| to_i32(h.index())));
     window.set_colour_can_open(screen.colours_tab);
     if differs(&|p| p.colour_block == screen.colour_block) {
         set_colour_block(window, screen.colour_block.as_ref());

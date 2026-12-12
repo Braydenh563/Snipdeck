@@ -327,7 +327,7 @@ function Get-FailureTable {
             Remedies = @('retry-5', 'retry-20', 'http-no-multiplex', 'offline') },
         @{ Id = 'out-of-memory'; Title = 'The build ran out of memory'
             Pattern = '(?i)(memory allocation of \d+ bytes failed|out of memory|os error 1455|paging file is too small)'
-            Remedies = @('fewer-jobs') },
+            Remedies = @('fewer-jobs', 'one-job', 'page-file') },
         @{ Id = 'corrupt-build'; Title = 'The build folder looks damaged (partly written files)'
             Pattern = '(?i)(internal compiler error|error\[E0786\]|found invalid metadata files|could not parse/generate dep info|file too small to be an archive|is not a valid (rlib|object|archive)|invalid (rlib|archive)|incremental compilation:[^\r\n]*(fail|corrupt)|failed to (write|read|load) [^\r\n]{0,200}(incremental|\.rlib|\.rmeta)|unexpected end of file|object file [^\r\n]{0,200} is truncated|rustc-LLVM ERROR)'
             Remedies = @('clean-pkg', 'clean-all') },
@@ -361,6 +361,23 @@ function Get-NextRemedy([string]$Text, [hashtable]$Tried) {
         }
     }
     return $null
+}
+
+function Get-OneJobMessage {
+    # Printed with the second out-of-memory failure (retry with one job).
+    return 'Close other apps (browsers, VS Code) while it builds; the UI part needs several GB'
+}
+
+function Get-PageFileSteps {
+    # Plain steps for the Windows page file (printed with the third out-of-memory failure).
+    return @(
+        'Windows ran out of memory again, even with one build job. Make the page file bigger:',
+        '  1. Settings > System > About > Advanced system settings.',
+        '  2. Advanced tab > Performance > Settings > Advanced tab > Virtual memory > Change.',
+        '  3. Untick "Automatically manage paging file size for all drives".',
+        '  4. Choose the drive that holds Snipdeck, pick "Custom size", set Initial size 16384 MB and Maximum size 32768 MB, click Set, then OK.',
+        '  5. Restart Windows, then run Snipdeck.bat again.'
+    )
 }
 
 function Get-FailureTitle([string]$Id) {

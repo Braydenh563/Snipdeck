@@ -23,6 +23,7 @@ mod dock_ctl;
 mod editor_ctl;
 mod eyedrop_ctl;
 mod group_ctl;
+mod hint_ctl;
 mod history_ctl;
 #[cfg(test)]
 mod item_menu;
@@ -53,7 +54,7 @@ pub use create_ctl::DropRun;
 pub use history_ctl::HistoryView;
 pub use library::Library;
 pub use lock_ctl::{MasterProblem, MasterState};
-pub use main_ctl::boards::{BoardContents, BoardRow, ListContents};
+pub use main_ctl::boards::{BoardRow, ListContents};
 pub use main_ctl::detail::ViewerView;
 pub use main_ctl::list_manager::ListRow;
 pub use main_ctl::{BoardMenuEntry, FilterChip, MainAction, MainScreen, TagChoice, TagRenameError};
@@ -305,8 +306,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     queue: PasteQueue,
     /// The items marked for a paste stack, in marking order.
     stack: Vec<ItemId>,
-    /// The marked items are being pasted one by one ("Start stack" was chosen).
-    stack_running: bool,
+    /// The one-time hint on screen, if any.
+    hints: crate::hints::Hints,
     /// The arrow keys move or size the floating Panel (the Window menu's Move and Size).
     frame_keys: Option<panel::FrameKeys>,
     /// Which of the Panel's two menus is open (never both).
@@ -497,6 +498,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// Told whether clipboard history is on and whether it is paused, for the tray menu's
     /// "Pause history" entry (see `recent_ctl.rs`).
     tray_history: Option<recent_ctl::HistorySink>,
+    /// Told whether "Lock now" is offered (a master password is set and the library is open).
+    tray_lock: Option<Box<dyn Fn(bool)>>,
     /// "Take screenshot": the timing (pure) and the machine it runs on (see `screen_clip_ctl.rs`).
     screen_clip: crate::screen_clip::ScreenClipFlow,
     screen_clip_host: Option<Box<dyn crate::screen_clip::ScreenClipHost>>,
@@ -564,11 +567,13 @@ struct Session {
     /// Which shortcuts were heard during a test, in the order of [`HotkeyAction::ALL`].
     /// A fingerprint of the chord each shortcut had when the "press it now" test heard it; a
     /// changed chord is untested again.
-    hotkeys_heard: [Option<u64>; 4],
+    hotkeys_heard: [Option<u64>; HotkeyAction::ALL.len()],
     /// The Panel's clock tab is the one selected.
     recent_open: bool,
     /// The last settings save failed and the user was told.
     save_failed: bool,
+    /// The first-mark paste stack hint was shown: it comes once per session.
+    stack_hint_shown: bool,
     /// The welcome tour's step while it is open.
     tour: Option<crate::tour::TourStep>,
 }
@@ -657,7 +662,7 @@ where
             fill_seq: 0,
             queue: PasteQueue::default(),
             stack: Vec::new(),
-            stack_running: false,
+            hints: crate::hints::Hints::default(),
             frame_keys: None,
             menu: PanelMenu::None,
             symbol_menu: None,
@@ -746,6 +751,7 @@ where
             palette_item: None,
             typing_on: None,
             tray_history: None,
+            tray_lock: None,
             screen_clip: crate::screen_clip::ScreenClipFlow::new(),
             screen_clip_host: None,
             eyedropper: None,
@@ -830,6 +836,10 @@ where
 
     /// Everything the window shows now.
     #[must_use]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "one flat struct literal, a line per field of the view"
+    )]
     pub fn view(&self) -> View {
         let tabs = self.model.tabs();
         let board_name = self
@@ -890,6 +900,7 @@ where
             high_contrast: self.look().high_contrast,
             accent: self.accent(),
             stack: self.stack_view(),
+            hint: self.hints.showing(crate::hints::HintWindow::Panel),
             reduced_motion: self.look().reduce_motion,
             toast: self.toast_view(),
             history: self.history_view(),
@@ -926,6 +937,7 @@ where
             list_menu_css: matches!(self.menu, PanelMenu::List(id) if self.list_has_colours(id)),
             list_menu_palette: self.list_menu_palette(),
             hotkeys_paused: self.session.hotkeys_paused,
+            library_lock: self.lock.set.then(|| self.library_locked()),
             picker: self.picker.as_ref().map(|p| self.picker_view(p)),
             fill: self.fill_view(),
             recent: self.recent_view(),
@@ -1131,6 +1143,14 @@ where
     /// settles the whole run at once, as if each press had flipped the Panel in turn, so a
     /// spammed chord costs one show or hide, not a backlog of them. Any other hotkey acts once.
     pub fn on_hotkey_presses(&mut self, action: HotkeyAction, presses: u32) -> Vec<Effect> {
+        crate::trace!(
+            "hotkey {action:?} x{presses}{}",
+            if self.session.hotkeys_paused {
+                " (paused)"
+            } else {
+                ""
+            }
+        );
         if presses == 0 || self.session.hotkeys_paused {
             // A press that was already queued when the hotkeys were switched off.
             return Vec::new();
@@ -1159,6 +1179,14 @@ where
             }
             HotkeyAction::PasteNext => {
                 self.paste_next();
+                Vec::new()
+            }
+            HotkeyAction::PasteBack => {
+                self.paste_back();
+                Vec::new()
+            }
+            HotkeyAction::PasteRestart => {
+                self.paste_restart();
                 Vec::new()
             }
         }
@@ -1386,10 +1414,19 @@ where
             }
             // The click on the tray took the keyboard from the Panel, so unlike the hotkey it
             // cannot go by that: an open dock tucks, a tucked one opens.
-            TrayEvent::TogglePanel => self.toggle(),
-            TrayEvent::OpenPanel => self.show(),
+            TrayEvent::TogglePanel => {
+                let effects = self.toggle();
+                self.teach_shortcut(HotkeyAction::TogglePanel);
+                effects
+            }
+            TrayEvent::OpenPanel => {
+                let effects = self.show();
+                self.teach_shortcut(HotkeyAction::TogglePanel);
+                effects
+            }
             TrayEvent::OpenPicker => {
                 self.open_picker();
+                self.teach_shortcut(HotkeyAction::Picker);
                 Vec::new()
             }
             TrayEvent::OpenSnipdeck => vec![Effect::OpenMainWindow],
@@ -1402,6 +1439,10 @@ where
             }
             TrayEvent::HistoryPaused(paused) => {
                 self.set_recent_paused(paused);
+                Vec::new()
+            }
+            TrayEvent::Lock => {
+                self.lock_now();
                 Vec::new()
             }
             TrayEvent::TakeScreenshot => self.take_screenshot(),

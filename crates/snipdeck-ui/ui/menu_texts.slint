@@ -20,7 +20,7 @@ export global MenuTexts {
         return @tr("Settings…");
     }
     pure public function app-paste-stack() -> string {
-        return @tr("Paste stack");
+        return @tr("End paste stack");
     }
     // The disabled row says why (audit 2, item 7): nothing is marked yet.
     pure public function app-paste-stack-idle() -> string {
@@ -46,6 +46,9 @@ export global MenuTexts {
     }
     pure public function app-pause-hotkeys() -> string {
         return @tr("Pause shortcuts");
+    }
+    pure public function app-lock-now() -> string {
+        return @tr("Lock now");
     }
     pure public function app-keep-on-top() -> string {
         return @tr("Keep Panel open");
