@@ -3358,7 +3358,11 @@ a_pattern_is_counted_over_the_whole_text_and_replaced_with_its_groups | crates/s
 next_and_previous_move_over_parts_and_wrap | crates/snipdeck-app/src/long_text.rs:347
 a_match_over_a_part_break_selects_its_start | crates/snipdeck-app/src/long_text.rs:363
 a_tool_changes_the_whole_text_and_cuts_it_again_or_changes_nothing | crates/snipdeck-app/src/long_text.rs:372
-whole_text_steps_on_a_few_megabytes_are_fast | crates/snipdeck-app/src/long_text.rs:410
+corpus | crates/snipdeck-app/src/long_text.rs:402
+best_of | crates/snipdeck-app/src/long_text.rs:418
+grows_linearly | crates/snipdeck-app/src/long_text.rs:440
+the_growth_bound_passes_linear_steps_and_fails_quadratic_ones | crates/snipdeck-app/src/long_text.rs:445
+whole_text_steps_grow_in_proportion_to_the_text | crates/snipdeck-app/src/long_text.rs:466
 
 ### crates/snipdeck-app/src/main.rs
 
@@ -12009,7 +12013,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/link_open.rs` (inline) | 3 |
 | `crates/snipdeck-app/src/list_text.rs` (inline) | 5 |
 | `crates/snipdeck-app/src/log.rs` (inline) | 6 |
-| `crates/snipdeck-app/src/long_text.rs` (inline) | 8 |
+| `crates/snipdeck-app/src/long_text.rs` (inline) | 9 |
 | `crates/snipdeck-app/src/main_binding.rs` (inline) | 10 |
 | `crates/snipdeck-app/src/main_binding/list_manager.rs` (inline) | 4 |
 | `crates/snipdeck-app/src/main_window.rs` (inline) | 34 |

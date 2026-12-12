@@ -246,7 +246,7 @@ pub fn replace_all(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::Instant;
+    use std::time::{Duration, Instant};
 
     fn parts(of: &[&str]) -> Vec<String> {
         of.iter().map(|s| (*s).to_owned()).collect()
@@ -398,19 +398,11 @@ mod tests {
         );
     }
 
-    /// A text of about 3 MB in parts: every whole-text step stays well under a second (debug build here; a release
-    /// build is several times faster). The timings print with `--nocapture`.
-    #[test]
-    #[allow(
-        clippy::many_single_char_names,
-        clippy::print_stdout,
-        clippy::format_push_string,
-        reason = "a timing test: prints its measurements and uses short names"
-    )]
-    fn whole_text_steps_on_a_few_megabytes_are_fast() {
+    /// A text of about `bytes` in parts, built the way a long item is split.
+    fn corpus(bytes: usize) -> Vec<String> {
         let mut whole = String::new();
         let mut seed = 0u32;
-        while whole.len() < 3_000_000 {
+        while whole.len() < bytes {
             seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
             whole.push_str(&format!(
                 "Line {} of the Quick brown fox {}\n",
@@ -418,27 +410,112 @@ mod tests {
                 seed % 13
             ));
         }
-        let p = crate::item_editor::split_parts(&whole);
-        let v = view(&p, p.len() / 2);
-        let time = |what: &str, f: &mut dyn FnMut()| {
-            let t = Instant::now();
-            f();
-            let d = t.elapsed();
-            println!("long text {what}: {d:?} ({} parts)", p.len());
-            assert!(d.as_millis() < 1000, "{what} took {d:?}");
+        crate::item_editor::split_parts(&whole)
+    }
+
+    /// The best of three runs of `work` on a fresh state from `setup`: one slow run from a busy machine does not
+    /// count, and only the work is timed.
+    fn best_of<S>(
+        p: &[String],
+        setup: impl Fn(&[String]) -> S,
+        work: impl Fn(&mut S, &View<'_>),
+    ) -> Duration {
+        (0..3)
+            .map(|_| {
+                let mut state = setup(p);
+                let v = view(p, p.len() / 2);
+                let t = Instant::now();
+                work(&mut state, &v);
+                t.elapsed()
+            })
+            .min()
+            .unwrap_or_default()
+    }
+
+    /// The text grows `SIZE_RATIO` times from the small corpus to the big one. A linear step takes about that
+    /// many times longer; a quadratic one takes its square. The bound sits between the two, with a few
+    /// milliseconds of slack for steps too quick to time.
+    const SIZE_RATIO: u32 = 8;
+
+    fn grows_linearly(small: Duration, big: Duration) -> bool {
+        big <= small * (SIZE_RATIO * 5 / 2) + Duration::from_millis(10)
+    }
+
+    #[test]
+    fn the_growth_bound_passes_linear_steps_and_fails_quadratic_ones() {
+        let ms = Duration::from_millis;
+        // linear: 8x the text, 8x the time, and a little worse from cache misses
+        assert!(grows_linearly(ms(10), ms(80)));
+        assert!(grows_linearly(ms(10), ms(120)));
+        // quadratic: 8x the text, 64x the time
+        assert!(!grows_linearly(ms(10), ms(640)));
+        assert!(!grows_linearly(ms(1), ms(64)));
+        // a step too quick to time never fails
+        assert!(grows_linearly(Duration::from_micros(100), ms(4)));
+    }
+
+    /// Every whole-text step takes time in proportion to the text: it is timed on a text of about 0.5 MB and on
+    /// one eight times as big, in the same process, and the big run may take no more than a few times the
+    /// linear share. That holds on a slow or a busy machine and on a release build, and a step that goes
+    /// quadratic fails it. The timings print with `--nocapture`.
+    #[test]
+    #[allow(
+        clippy::print_stdout,
+        reason = "a timing test: prints its measurements"
+    )]
+    fn whole_text_steps_grow_in_proportion_to_the_text() {
+        let small = corpus(500_000);
+        let big = corpus(500_000 * SIZE_RATIO as usize);
+        let mut slow = Vec::new();
+        let mut step_of = |name: &str, time: &dyn Fn(&[String]) -> Duration| {
+            let (s, b) = (time(&small), time(&big));
+            println!(
+                "long text {name}: {s:?} on {} parts, {b:?} on {} parts",
+                small.len(),
+                big.len()
+            );
+            if !grows_linearly(s, b) {
+                slow.push(format!("{name}: {s:?} then {b:?}"));
+            }
         };
-        let mut c = CountCache::default();
-        time("count, cold", &mut || {
-            assert!(c.count(|| p.clone(), p.len() / 2, &p[p.len() / 2], "fox", false, 0) > 1000);
+        let count = |c: &mut CountCache, p: &[String]| {
+            c.count(|| p.to_vec(), p.len() / 2, &p[p.len() / 2], "fox", false, 0)
+        };
+        step_of("count, cold", &|p| {
+            best_of(
+                p,
+                |_| CountCache::default(),
+                |c, v| assert!(count(c, v.parts) > 1000),
+            )
         });
-        time("count, typing in one part", &mut || {
-            assert!(c.count(|| p.clone(), p.len() / 2, &p[p.len() / 2], "fox", false, 0) > 1000);
+        step_of("count, typing in one part", &|p| {
+            best_of(
+                p,
+                |p| {
+                    let mut c = CountCache::default();
+                    assert!(count(&mut c, p) > 1000);
+                    c
+                },
+                |c, v| assert!(count(c, v.parts) > 1000),
+            )
         });
-        time("next match", &mut || {
-            assert!(step(&v, "fox 7", false, 0..0, true).is_some());
+        step_of("next match", &|p| {
+            best_of(
+                p,
+                |_| (),
+                |(), v| {
+                    assert!(step(v, "fox 7", false, 0..0, true).is_some());
+                },
+            )
         });
-        time("replace all", &mut || {
-            assert!(replace_all(&v, "fox", "dog", false).is_some());
+        step_of("replace all", &|p| {
+            best_of(
+                p,
+                |_| (),
+                |(), v| {
+                    assert!(replace_all(v, "fox", "dog", false).is_some());
+                },
+            )
         });
         for (name, tool) in [
             ("UPPER", Transform::Upper),
@@ -448,12 +525,28 @@ mod tests {
             ("dedupe", Transform::Dedupe),
             ("sort", Transform::Sort),
         ] {
-            time(name, &mut || {
-                let _ = transform(&v, tool);
+            step_of(name, &|p| {
+                best_of(
+                    p,
+                    |_| (),
+                    |(), v| {
+                        let _ = transform(v, tool);
+                    },
+                )
             });
         }
-        time("first line", &mut || {
-            assert!(first_line(&p, p.len() - 1) > 1000);
+        step_of("first line", &|p| {
+            best_of(
+                p,
+                |_| (),
+                |(), _| {
+                    assert!(first_line(p, p.len() - 1) > 1000);
+                },
+            )
         });
+        assert!(
+            slow.is_empty(),
+            "steps that grew faster than the text: {slow:?}"
+        );
     }
 }
