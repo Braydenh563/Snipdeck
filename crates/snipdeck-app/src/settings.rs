@@ -822,6 +822,20 @@ fn salvage_array(text: &str, key: &str) -> Vec<serde_json::Value> {
     values
 }
 
+/// The `no_paste_apps` entry: a list read element by element, or one bare name; `None` when it is absent or odd.
+fn no_paste_names(map: &serde_json::Map<String, serde_json::Value>) -> Option<Vec<String>> {
+    match map.get("no_paste_apps")? {
+        serde_json::Value::Array(items) => Some(
+            items
+                .iter()
+                .filter_map(|v| v.as_str().map(str::to_owned))
+                .collect(),
+        ),
+        serde_json::Value::String(one) => Some(vec![one.clone()]),
+        _ => None,
+    }
+}
+
 /// The "never paste" programs of a settings file that is not valid JSON: both the current
 /// `programs` rules and the `no_paste_apps` names an older version wrote.
 fn salvage_no_paste(text: &str) -> (Vec<ProgramRule>, Vec<String>) {
@@ -1391,15 +1405,8 @@ impl Settings {
         }
         // Element by element: one bad entry must not drop the whole list, or auto-paste would
         // go into the apps the user excluded.
-        match map.get("no_paste_apps") {
-            Some(serde_json::Value::Array(items)) => {
-                settings.no_paste_apps = items
-                    .iter()
-                    .filter_map(|v| v.as_str().map(str::to_owned))
-                    .collect();
-            }
-            Some(serde_json::Value::String(one)) => settings.no_paste_apps = vec![one.clone()],
-            _ => {}
+        if let Some(names) = no_paste_names(map) {
+            settings.no_paste_apps = names;
         }
         field!(recent_history);
         field!(recent_history_asked);
