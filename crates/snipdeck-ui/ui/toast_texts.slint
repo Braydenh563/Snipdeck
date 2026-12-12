@@ -219,7 +219,7 @@ export global ToastTexts {
         if (state == 3) {
             return @tr("Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts.", shortcut-action(action), chord);
         }
-        return @tr("Tip: {} is {}.", shortcut-action(action), chord);
+        return @tr("Tip: {} is {}", shortcut-action(action), chord);
     }
     // `chord` is empty when the Panel hotkey is switched off.
     pure public function panel-hidden(chord: string) -> string {

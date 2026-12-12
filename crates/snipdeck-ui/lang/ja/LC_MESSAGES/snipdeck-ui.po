@@ -4551,14 +4551,14 @@ msgstr "ティント＆シェード"
 msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
 msgstr "ヒント：{}にはまだショートカットがありません。設定 > ショートカットで設定してください。"
 
+msgid "Tip: {} is {}"
+msgstr "ヒント：{}は{}です"
+
 msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
 msgstr "ヒント：{}は{}ですが、別のアプリがすでに使っています。設定 > ショートカットで別のものを選んでください。"
 
 msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
 msgstr "ヒント：{}は{}ですが、動作していません。設定 > ショートカットで別のものを選んでください。"
-
-msgid "Tip: {} is {}."
-msgstr "ヒント：{}は{}です。"
 
 msgid "Tips"
 msgstr "ヒント"

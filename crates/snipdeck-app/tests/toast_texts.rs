@@ -906,7 +906,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 HotkeyAction::PasteNext,
                 ShortcutState::Set(s("Ctrl+Alt+V"))
             ),
-            "Tip: Paste next is Ctrl+Alt+V."
+            "Tip: Paste next is Ctrl+Alt+V"
         );
         let unset = tip(HotkeyAction::Capture, ShortcutState::NotSet);
         assert!(

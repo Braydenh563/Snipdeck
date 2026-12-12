@@ -4583,14 +4583,14 @@ msgstr "Tintes y sombras"
 msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
 msgstr "Consejo: {} aún no tiene atajo. Define uno en Configuración > Atajos."
 
+msgid "Tip: {} is {}"
+msgstr "Consejo: {} es {}"
+
 msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
 msgstr "Consejo: {} es {}, pero otra app ya lo usa. Elige otro en Configuración > Atajos."
 
 msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
 msgstr "Consejo: {} es {}, pero no funciona. Elige otro en Configuración > Atajos."
-
-msgid "Tip: {} is {}."
-msgstr "Consejo: {} es {}."
 
 msgid "Tips"
 msgstr "Consejos"

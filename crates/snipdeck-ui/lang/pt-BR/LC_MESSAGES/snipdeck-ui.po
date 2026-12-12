@@ -4583,14 +4583,14 @@ msgstr "Tons claros e escuros"
 msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
 msgstr "Dica: {} ainda não tem atalho. Defina um em Configurações > Atalhos."
 
+msgid "Tip: {} is {}"
+msgstr "Dica: {} é {}"
+
 msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
 msgstr "Dica: {} é {}, mas outro app já o usa. Escolha outro em Configurações > Atalhos."
 
 msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
 msgstr "Dica: {} é {}, mas não funciona. Escolha outro em Configurações > Atalhos."
-
-msgid "Tip: {} is {}."
-msgstr "Dica: {} é {}."
 
 msgid "Tips"
 msgstr "Dicas"
