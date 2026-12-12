@@ -25,3 +25,9 @@ Branch `claude/blind5` off `claude/compassionate-pascal-pod8ux` (dfa50fd). Repor
 - M12 OPEN: Edit item 1260x1121 -> 945x855 after More options at 225 %.
 - L12 at 225 %: `page tab "Characters" [472,429 180x72]` in a 639 px Panel.
 - To do: L2, L3, L7-L11, L13, L14, L16, L1 on fresh.
+
+## Update 2 (P2 done 22:14; coordinator verification of P2, slot 9)
+- More blind4 re-checks: M2 light OPEN (selected (235,233,231) = hover, page (251,250,247), bar (4,132,132)); L3 OPEN (Panel: Rename, Colour, Sensitive, Pin, Add to paste stack; Main: Move up/down); L7, L8, L11 fixed; L9 OPEN ("#ff8800#2870d4").
+- P2 verified: first run Main active over Welcome (100 %); Code kind one-line Enter saves (`"Add item" desc="Add (Enter)"`, row "aa" desc Code); "New palette…" makes "New palette 1" with no name asked; palette strip `unknown "" [44,492 320x32]`, no count; export toast "Copied"; stack Clear: bar gone, no toast; backup delete: two-step, then "no focused element exposed", no toast, next Tab = Search settings; spin 99 -> value 9.0 desc "Highest: 60"; custom date pattern shows "%Y-%m-%d" with no example (coord-custom-date-no-preview.png); 35 KB note label [1125,456 516x48] under the button bar (Cancel y=477) (coord-longtext-note-hidden.png).
+- P2 NOT reproduced: Colours tab leaving the tree after a paste (still `page tab "Colours" {selected}`); focus loss after Ctrl+S in Colour entry.
+- P1, P3 running; P4 to start when one ends.
