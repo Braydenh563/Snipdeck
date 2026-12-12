@@ -11,7 +11,9 @@
   "registry_leftovers": [
     {"kind": "value", "subkey": "Software\\Microsoft\\Windows\\CurrentVersion\\Run", "name": "Snipdeck"},
     {"kind": "value", "subkey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run", "name": "Snipdeck"},
-    {"kind": "key", "subkey": "Software\\Snipdeck"}
+    {"kind": "key", "subkey": "Software\\Snipdeck"},
+    {"kind": "key", "subkey": "Software\\Classes\\*\\shell\\Snipdeck.SaveFile"},
+    {"kind": "key", "subkey": "Software\\Classes\\*\\shell\\Snipdeck.SavePath"}
   ],
   "setup_only_keys": [
     "Software\\Classes\\.snipdeck",

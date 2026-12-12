@@ -230,6 +230,9 @@ msgstr "{} に追加しました"
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "{} に追加しました。フォルダー、および空・大きすぎる・読み取れないファイルはスキップしました。"
 
+msgid "Adds Save to Snipdeck and Save path to Snipdeck when you right-click a file: a text file or a PNG picture is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
+msgstr "ファイルを右クリックしたときに「Snipdeck に保存」と「パスを Snipdeck に保存」を追加します。テキストファイルまたは PNG 画像はスニペットとして保存され（1 件あたり 2 MB まで、一度に 20 ファイルまで）、パスはファイルの場所を保存します。Windows 11 では、Microsoft Store 版はメインのメニューに表示され、それ以外の版は「その他のオプションを確認」に表示されます。"
+
 msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
 msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
 msgstr[0] "機密スニペットを、Windows 標準の保護に加えてパスワードで守ります。機密スニペットを初めて使うときと、使わずに {} 分たったときに入力を求められます。Windows では、そのあと Windows Hello でもロック解除できます。"
@@ -3596,6 +3599,9 @@ msgstr "機密として保存…"
 msgid "Save from clipboard"
 msgstr "クリップボードから保存"
 
+msgid "Save path to Snipdeck"
+msgstr "パスを Snipdeck に保存"
+
 msgid "Save the colour to a list (Colours tab)"
 msgstr "色をリストに保存(「色」タブ)"
 
@@ -3610,6 +3616,9 @@ msgstr "カラーに保存"
 
 msgid "Save to Colours (Ctrl+S)"
 msgstr "カラーに保存 (Ctrl+S)"
+
+msgid "Save to Snipdeck"
+msgstr "Snipdeck に保存"
 
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "リストに保存 (Ctrl+Shift+S)"
@@ -3875,6 +3884,9 @@ msgstr "パネルを表示 ({})"
 
 msgid "Show Replace"
 msgstr "置換を表示"
+
+msgid "Show Snipdeck in the Explorer right-click menu"
+msgstr "エクスプローラーの右クリックメニューに Snipdeck を表示する"
 
 msgid "Show Symbols tab"
 msgstr "「記号」タブを表示"

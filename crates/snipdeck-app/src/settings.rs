@@ -874,6 +874,9 @@ pub struct Settings {
     /// Unlock the library with Windows Hello (needs a master password; the password
     /// stays the fallback). Off by default.
     pub hello_unlock: bool,
+    /// "Save to Snipdeck" and "Save path to Snipdeck" in Explorer's right-click menu. On by
+    /// default: an install that has never stored the choice gets them.
+    pub explorer_menu: bool,
     /// The Panel has a taskbar button (and an Alt+Tab entry). Off by default: the tray icon and
     /// the panel shortcut bring it back.
     pub panel_in_taskbar: bool,
@@ -1068,6 +1071,7 @@ impl Default for Settings {
             autostart: false,
             close_to_tray: true,
             hello_unlock: false,
+            explorer_menu: true,
             panel_in_taskbar: false,
             panel_hide_on_blur: true,
             panel_pinned: true,
@@ -1146,8 +1150,8 @@ impl Settings {
     /// data, not preferences.
     ///
     /// Puts what section `section` of the Settings page shows back to a new install's values and leaves
-    /// every other setting alone. Left out on purpose: "Start with Windows" (it registers with the system)
-    /// and "Unlock with Windows Hello" (a security choice), which keep their own switches.
+    /// every other setting alone. Left out on purpose: "Start with Windows" and the Explorer
+    /// right-click entries (they register with the system) and "Unlock with Windows Hello" (a security choice), which keep their own switches.
     pub fn reset_section(&mut self, section: i32) {
         self.restore_section(section, Self::new_install());
     }
@@ -1336,6 +1340,7 @@ impl Settings {
         field!(autostart);
         field!(close_to_tray);
         field!(hello_unlock);
+        field!(explorer_menu);
         field!(panel_in_taskbar);
         field!(panel_hide_on_blur);
         field!(panel_pinned);

@@ -305,6 +305,7 @@ export component SettingsPage inherits Window {
     // The entry exists but Windows has it switched off (Task Manager, Settings > Apps > Startup).
     in property <bool> autostart-off-in-windows: false;
     in-out property <bool> close-to-tray: true;
+    in-out property <bool> explorer-menu: true;
     in-out property <bool> panel-in-taskbar: false;
     in-out property <bool> panel-hide-on-blur: true;
     in-out property <bool> screenshot-keep-panel: false;
@@ -486,6 +487,7 @@ export component SettingsPage inherits Window {
     callback idle-lock-minutes-chosen(minutes: int);
     callback picker-recents-cleared();
     property <bool> picker-recents-asking: false;
+    callback explorer-menu-toggled(on: bool);
     callback panel-in-taskbar-toggled(on: bool);
     callback panel-hide-on-blur-toggled(on: bool);
     callback screenshot-keep-panel-toggled(on: bool);
@@ -1294,6 +1296,18 @@ export component SettingsPage inherits Window {
                             a11y-label: @tr("Start with Windows");
                             checked <=> root.autostart;
                             toggled(on) => { root.autostart-toggled(on); }
+                            changed has-focus => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
+                    }
+                    SettingRow {
+                        title: @tr("Show Snipdeck in the Explorer right-click menu");
+                        description: @tr("Adds Save to Snipdeck and Save path to Snipdeck when you right-click a file: a text file or a PNG picture is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options.");
+                        Toggle {
+                            a11y-label: @tr("Show Snipdeck in the Explorer right-click menu");
+                            checked <=> root.explorer-menu;
+                            toggled(on) => { root.explorer-menu-toggled(on); }
                             changed has-focus => {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                             }

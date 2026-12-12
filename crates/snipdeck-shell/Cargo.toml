@@ -1,0 +1,21 @@
+[package]
+name = "snipdeck-shell"
+description = "Snipdeck's Explorer right-click handler for the Store build: an IExplorerCommand COM server (a DLL) that hands the selected files to snipdeck.exe."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+# `cdylib` is the DLL the package ships; `rlib` lets the workspace check and lint it.
+crate-type = ["cdylib", "rlib"]
+
+# Windows only: on other systems the crate is empty.
+[target.'cfg(windows)'.dependencies]
+snipdeck-platform.workspace = true
+windows = { workspace = true }
+
+[lints]
+workspace = true

@@ -10,6 +10,12 @@
   until the user turns it on). The app calls the WinRT StartupTask API for it; the HKCU Run value that the
   portable and Setup builds use is ignored by a packaged app.
 
+  Explorer right-click menu: the two entries "Save to Snipdeck" and "Save path to Snipdeck" are IExplorerCommand
+  classes in snipdeck_shell.dll (crates/snipdeck-shell), declared as a COM surrogate server and as file verbs. This
+  is what puts them in Windows 11's top-level menu (a registry verb only reaches "Show more options"). The class ids
+  equal crates/snipdeck-shell/src/server.rs (scripts/test_msix_manifest.py checks it). The DLL sits next to
+  snipdeck.exe in the package root.
+
   Data: AppData virtualisation is ON (the default; no unvirtualizedResources). The Store build's data is
   per package and is removed when the app is uninstalled; Windows 10 1903+ redirects new AppData files
   into the package's own folder. Do not declare unvirtualizedResources to change that.
@@ -20,8 +26,11 @@
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
          xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
          xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+         xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+         xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-         IgnorableNamespaces="uap uap3 desktop rescap">
+         IgnorableNamespaces="uap uap3 desktop desktop4 desktop5 com rescap">
 
   <!-- {{IDENTITY_NAME}}: the reserved package name, for example YourPublisher.Snipdeck. Copy from Partner Center. -->
   <!-- {{PUBLISHER}}: the CN=... string. Must match exactly what the package is signed with. -->
@@ -89,6 +98,23 @@
         <desktop:Extension Category="windows.startupTask" Executable="snipdeck.exe" EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask TaskId="SnipdeckStartup" Enabled="false" DisplayName="Snipdeck" />
         </desktop:Extension>
+        <!-- Explorer's right-click menu (see the note at the top). -->
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="Snipdeck Explorer commands">
+              <com:Class Id="64603790-d4e5-4503-bf37-1816edc27c3c" Path="snipdeck_shell.dll" ThreadingModel="STA" />
+              <com:Class Id="9f28a9af-69aa-4136-9756-85db011c47af" Path="snipdeck_shell.dll" ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop5:ItemType Type="*">
+              <desktop5:Verb Id="SaveFile" Clsid="64603790-d4e5-4503-bf37-1816edc27c3c" />
+              <desktop5:Verb Id="SavePath" Clsid="9f28a9af-69aa-4136-9756-85db011c47af" />
+            </desktop5:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
       </Extensions>
     </Application>
   </Applications>
