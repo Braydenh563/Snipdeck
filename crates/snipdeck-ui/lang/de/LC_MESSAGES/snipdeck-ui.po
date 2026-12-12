@@ -99,11 +99,17 @@ msgstr "Ein Kürzel aus einem Zeichen löst jedes Mal aus, wenn du es tippst, au
 msgid "A palette is a list of colours: its row shows a strip of swatches instead of a plain list icon."
 msgstr "Eine Palette ist eine Liste von Farben: Ihre Zeile zeigt einen Streifen aus Farbfeldern statt eines gewöhnlichen Listensymbols."
 
+msgid "A palette is a saved set of colours. Save colours into one to use or export them later."
+msgstr "Eine Palette ist ein gespeicherter Satz von Farben. Speichere Farben darin, um sie später zu verwenden oder zu exportieren."
+
 msgid "A palette tab with a colour picker, every colour format, contrast checks and saved colours. Turn it off to hide the tab and its Ctrl+K commands."
 msgstr "Ein Paletten-Tab mit Farbauswahl, allen Farbformaten, Kontrastprüfungen und gespeicherten Farben. Ausschalten blendet den Tab und seine Ctrl+K-Befehle aus."
 
 msgid "A paste leaves out the formatting and sends only the text. Alt+Enter or Alt+click does this for one paste."
 msgstr "Beim Einfügen wird die Formatierung weggelassen und nur der Text gesendet. Alt+Enter oder Alt+Klick tut das für ein einzelnes Einfügen."
+
+msgid "A placeholder like {} asks for a value each time the item is used."
+msgstr "Ein Platzhalter wie {} fragt bei jeder Verwendung des Textbausteins nach einem Wert."
 
 msgid "A small window you can drag anywhere."
 msgstr "Ein kleines Fenster, das du überallhin ziehen kannst."
@@ -209,6 +215,9 @@ msgstr "Füge Text hinzu oder brich ab."
 
 msgid "Add tag"
 msgstr "Tag hinzufügen"
+
+msgid "Add this tag to an item and it appears here."
+msgstr "Gib einem Textbaustein dieses Schlagwort, dann erscheint er hier."
 
 msgid "Add to list"
 msgstr "Zu Liste hinzufügen"
@@ -477,6 +486,9 @@ msgstr "Boards"
 
 msgid "Boards and lists"
 msgstr "Boards und Listen"
+
+msgid "Boards keep separate sets of lists. Tags label items across every list and board."
+msgstr "Boards halten getrennte Gruppen von Listen. Schlagwörter kennzeichnen Textbausteine in allen Listen und Boards."
 
 msgid "Bold"
 msgstr "Fett"
@@ -1286,6 +1298,9 @@ msgstr "Änderungen verwerfen?"
 msgid "Dismiss"
 msgstr "Schließen"
 
+msgid "Dismiss this hint"
+msgstr "Diesen Hinweis schließen"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -1703,6 +1718,9 @@ msgstr "Ausgewählte Zeilen gruppieren"
 msgid "Groups nest three levels deep at most"
 msgstr "Gruppen lassen sich höchstens drei Ebenen tief verschachteln"
 
+msgid "Groups split a list into sections. Click a group’s header to fold it."
+msgstr "Gruppen teilen eine Liste in Abschnitte. Klicke auf die Kopfzeile einer Gruppe, um sie einzuklappen."
+
 msgid "Group…"
 msgstr "Gruppieren…"
 
@@ -1918,6 +1936,9 @@ msgstr "Textbausteinliste"
 
 msgid "Items"
 msgstr "Textbausteine"
+
+msgid "Items are added in a list, not in the Trash"
+msgstr "Textbausteine werden in einer Liste hinzugefügt, nicht im Papierkorb"
 
 msgid "Items are removed after {} day."
 msgid_plural "Items are removed after {} days."
@@ -2811,6 +2832,9 @@ msgstr "Angedocktes Panel öffnen durch"
 msgid "Open a list to group its items"
 msgstr "Öffne eine Liste, um ihre Textbausteine zu gruppieren"
 
+msgid "Open an item’s menu and choose Pin to keep it here, one click away."
+msgstr "Öffne das Menü eines Textbausteins und wähle Anheften, damit er hier bleibt, nur einen Klick entfernt."
+
 msgid "Open backups folder"
 msgstr "Sicherungsordner öffnen"
 
@@ -3209,9 +3233,6 @@ msgstr "Textbaustein anheften oder lösen"
 
 msgid "Pin selected item"
 msgstr "Ausgewählten Textbaustein anheften"
-
-msgid "Pin the items you use most to keep them one click away."
-msgstr "Hefte die Textbausteine an, die du am häufigsten nutzt, damit sie mit einem Klick erreichbar sind."
 
 msgid "Pin the items you use most; they stay at the top of the Panel."
 msgstr "Hefte die am meisten genutzten Textbausteine an; sie bleiben oben im Panel."
@@ -3809,6 +3830,9 @@ msgstr "Vertrauliche Textbausteine lassen sich nicht eintippen, deshalb haben si
 msgid "Sensitive items in a backup or export can only be restored by this Windows account on this PC. On another PC, or after Windows is reinstalled, they are skipped. Keep your own copy of anything sensitive you cannot lose."
 msgstr "Vertrauliche Textbausteine in einer Sicherung oder einem Export können nur von diesem Windows-Konto auf diesem PC wiederhergestellt werden. Auf einem anderen PC oder nach einer Neuinstallation von Windows werden sie übersprungen. Bewahren Sie von allem Vertraulichen, das Sie nicht verlieren dürfen, eine eigene Kopie auf."
 
+msgid "Sensitive items stay hidden until you reveal them, and are encrypted on disk."
+msgstr "Vertrauliche Textbausteine bleiben verborgen, bis du sie einblendest, und werden auf dem Datenträger verschlüsselt."
+
 msgid "Sensitive: the text is not shown here"
 msgstr "Vertraulich: Der Text wird hier nicht angezeigt"
 
@@ -3904,6 +3928,9 @@ msgstr "Tab „Symbole“ anzeigen"
 
 msgid "Show all"
 msgstr "Alle anzeigen"
+
+msgid "Show all items"
+msgstr "Alle Textbausteine anzeigen"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr "Detailbereich einblenden (Ctrl+Shift+B)"
@@ -4204,9 +4231,6 @@ msgstr[1] "Tag zu {} Textbausteinen hinzugefügt"
 msgid "Tag an item to find it from any list. Manage tags in the Main window."
 msgstr "Versieh einen Textbaustein mit einem Tag, um ihn aus jeder Liste zu finden. Tags verwaltest du im Hauptfenster."
 
-msgid "Tag an item to see it here."
-msgstr "Versieh einen Textbaustein mit einem Schlagwort, um ihn hier zu sehen."
-
 msgid "Tag colour"
 msgstr "Farbe der Markierung"
 
@@ -4489,6 +4513,9 @@ msgstr "Design: System"
 msgid "Then type it in any app. Turn this on in Settings, under Typing."
 msgstr "Dann tippst du es in einer beliebigen App. Aktiviere das in den Einstellungen unter „Tippen“."
 
+msgid "There is no data folder in this session"
+msgstr "In dieser Sitzung gibt es keinen Datenordner"
+
 msgid "There is no file at that path."
 msgstr "Unter diesem Pfad gibt es keine Datei."
 
@@ -4612,6 +4639,9 @@ msgstr "Titel: {}"
 
 msgid "Titles, text and labels all count."
 msgstr "Titel, Text und Beschriftungen zählen alle."
+
+msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
+msgstr "Um mehrere Textbausteine der Reihe nach einzufügen, öffne das Menü eines Textbausteins und wähle Zum Einfügestapel hinzufügen."
 
 msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
 msgstr "Zum Entfernen von allem nutze Bibliothek löschen unter Sicherungen und deine Daten und lösche dann den Ordner."

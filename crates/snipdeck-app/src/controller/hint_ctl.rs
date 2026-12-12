@@ -70,7 +70,10 @@ where
             return;
         }
         let surfaces = if self.hints_ready() { surfaces } else { &[] };
-        if let Some(hint) = self.hints.offer(window, surfaces, &self.settings.hints_seen) {
+        if let Some(hint) = self
+            .hints
+            .offer(window, surfaces, &self.settings.hints_seen)
+        {
             self.update_settings(|s| s.hints_seen.push(hint.id().to_owned()));
         }
     }
@@ -82,7 +85,8 @@ where
         }
         let rows = self.model.rows();
         let mut surfaces = row_surfaces(
-            rows.iter().map(|r| (r.header.is_some(), r.sensitive, r.kind)),
+            rows.iter()
+                .map(|r| (r.header.is_some(), r.sensitive, r.kind)),
             self.stack.is_empty() && self.model.query().is_empty(),
         );
         if colours_open {

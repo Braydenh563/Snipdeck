@@ -168,10 +168,19 @@ mod tests {
         let mut hints = Hints::default();
         let both = [Hint::Sensitive, Hint::Groups];
         // Groups comes before Sensitive in the order a user meets them.
-        assert_eq!(hints.offer(HintWindow::Main, &both, &[]), Some(Hint::Groups));
+        assert_eq!(
+            hints.offer(HintWindow::Main, &both, &[]),
+            Some(Hint::Groups)
+        );
         // While it is up, nothing else is offered, in this window or the other.
-        assert_eq!(hints.offer(HintWindow::Main, &both, &seen(&[Hint::Groups])), None);
-        assert_eq!(hints.offer(HintWindow::Panel, &both, &seen(&[Hint::Groups])), None);
+        assert_eq!(
+            hints.offer(HintWindow::Main, &both, &seen(&[Hint::Groups])),
+            None
+        );
+        assert_eq!(
+            hints.offer(HintWindow::Panel, &both, &seen(&[Hint::Groups])),
+            None
+        );
         assert_eq!(hints.showing(HintWindow::Main), Some(Hint::Groups));
         // Dismissed: the next one comes with the next offer.
         hints.dismiss();

@@ -341,7 +341,8 @@ where
             None
         };
         let mut surfaces = super::hint_ctl::row_surfaces(
-            rows.iter().map(|r| (r.header.is_some(), r.sensitive, r.kind)),
+            rows.iter()
+                .map(|r| (r.header.is_some(), r.sensitive, r.kind)),
             self.main.section() != Section::Trash && self.main.section() != Section::Recent,
         );
         if self.main.board_menu_open() {

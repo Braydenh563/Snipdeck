@@ -99,11 +99,17 @@ msgstr "Un activador de un solo carácter se activa cada vez que lo escribes, in
 msgid "A palette is a list of colours: its row shows a strip of swatches instead of a plain list icon."
 msgstr "Una paleta es una lista de colores: su fila muestra una franja de muestras en lugar del icono de lista normal."
 
+msgid "A palette is a saved set of colours. Save colours into one to use or export them later."
+msgstr "Una paleta es un conjunto de colores guardado. Guarda colores en una para usarlos o exportarlos más tarde."
+
 msgid "A palette tab with a colour picker, every colour format, contrast checks and saved colours. Turn it off to hide the tab and its Ctrl+K commands."
 msgstr "Una pestaña de paleta con selector de color, todos los formatos de color, comprobaciones de contraste y colores guardados. Desactívala para ocultar la pestaña y sus comandos de Ctrl+K."
 
 msgid "A paste leaves out the formatting and sends only the text. Alt+Enter or Alt+click does this for one paste."
 msgstr "Al pegar se omite el formato y solo se envía el texto. Alt+Enter o Alt+clic lo hace para un solo pegado."
+
+msgid "A placeholder like {} asks for a value each time the item is used."
+msgstr "Un marcador de posición como {} pide un valor cada vez que se usa el fragmento."
 
 msgid "A small window you can drag anywhere."
 msgstr "Una ventana pequeña que puedes arrastrar a cualquier lugar."
@@ -209,6 +215,9 @@ msgstr "Añade texto o cancela."
 
 msgid "Add tag"
 msgstr "Añadir etiqueta"
+
+msgid "Add this tag to an item and it appears here."
+msgstr "Añade esta etiqueta a un fragmento y aparecerá aquí."
 
 msgid "Add to list"
 msgstr "Añadir a la lista"
@@ -477,6 +486,9 @@ msgstr "Tableros"
 
 msgid "Boards and lists"
 msgstr "Tableros y listas"
+
+msgid "Boards keep separate sets of lists. Tags label items across every list and board."
+msgstr "Los tableros mantienen conjuntos de listas separados. Las etiquetas marcan fragmentos de todas las listas y tableros."
 
 msgid "Bold"
 msgstr "Negrita"
@@ -1286,6 +1298,9 @@ msgstr "¿Descartar los cambios?"
 msgid "Dismiss"
 msgstr "Descartar"
 
+msgid "Dismiss this hint"
+msgstr "Descartar esta sugerencia"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -1703,6 +1718,9 @@ msgstr "Agrupar las filas seleccionadas"
 msgid "Groups nest three levels deep at most"
 msgstr "Los grupos se anidan como máximo en tres niveles"
 
+msgid "Groups split a list into sections. Click a group’s header to fold it."
+msgstr "Los grupos dividen una lista en secciones. Haz clic en el encabezado de un grupo para plegarlo."
+
 msgid "Group…"
 msgstr "Agrupar…"
 
@@ -1918,6 +1936,9 @@ msgstr "Lista de fragmentos"
 
 msgid "Items"
 msgstr "Fragmentos"
+
+msgid "Items are added in a list, not in the Trash"
+msgstr "Los fragmentos se añaden en una lista, no en la Papelera"
 
 msgid "Items are removed after {} day."
 msgid_plural "Items are removed after {} days."
@@ -2811,6 +2832,9 @@ msgstr "Abrir un panel acoplado con"
 msgid "Open a list to group its items"
 msgstr "Abre una lista para agrupar sus fragmentos"
 
+msgid "Open an item’s menu and choose Pin to keep it here, one click away."
+msgstr "Abre el menú de un fragmento y elige Fijar para mantenerlo aquí, a un clic."
+
 msgid "Open backups folder"
 msgstr "Abrir la carpeta de copias de seguridad"
 
@@ -3209,9 +3233,6 @@ msgstr "Fija o desfija el fragmento"
 
 msgid "Pin selected item"
 msgstr "Fijar el fragmento seleccionado"
-
-msgid "Pin the items you use most to keep them one click away."
-msgstr "Fija los fragmentos que más usas para tenerlos a un clic."
 
 msgid "Pin the items you use most; they stay at the top of the Panel."
 msgstr "Fija los fragmentos que más usas; se quedan arriba en el panel."
@@ -3809,6 +3830,9 @@ msgstr "Los fragmentos sensibles no se pueden escribir, así que no tienen activ
 msgid "Sensitive items in a backup or export can only be restored by this Windows account on this PC. On another PC, or after Windows is reinstalled, they are skipped. Keep your own copy of anything sensitive you cannot lose."
 msgstr "Los fragmentos sensibles de una copia de seguridad o exportación solo puede restaurarlos esta cuenta de Windows en este PC. En otro PC, o tras reinstalar Windows, se omiten. Guarda tu propia copia de todo lo sensible que no puedas perder."
 
+msgid "Sensitive items stay hidden until you reveal them, and are encrypted on disk."
+msgstr "Los fragmentos sensibles permanecen ocultos hasta que los muestras y se cifran en el disco."
+
 msgid "Sensitive: the text is not shown here"
 msgstr "Sensible: el texto no se muestra aquí"
 
@@ -3904,6 +3928,9 @@ msgstr "Mostrar la pestaña Símbolos"
 
 msgid "Show all"
 msgstr "Mostrar todo"
+
+msgid "Show all items"
+msgstr "Mostrar todos los fragmentos"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr "Mostrar el panel de detalles (Ctrl+Shift+B)"
@@ -4204,9 +4231,6 @@ msgstr[1] "Etiqueta añadida a {} fragmentos"
 msgid "Tag an item to find it from any list. Manage tags in the Main window."
 msgstr "Etiqueta un fragmento para encontrarlo desde cualquier lista. Gestiona las etiquetas en la ventana principal."
 
-msgid "Tag an item to see it here."
-msgstr "Etiqueta un fragmento para verlo aquí."
-
 msgid "Tag colour"
 msgstr "Color de la etiqueta"
 
@@ -4489,6 +4513,9 @@ msgstr "Tema: sistema"
 msgid "Then type it in any app. Turn this on in Settings, under Typing."
 msgstr "Luego escríbelo en cualquier aplicación. Actívalo en Configuración, en «Escritura»."
 
+msgid "There is no data folder in this session"
+msgstr "No hay una carpeta de datos en esta sesión"
+
 msgid "There is no file at that path."
 msgstr "No hay ningún archivo en esa ruta."
 
@@ -4612,6 +4639,9 @@ msgstr "Título: {}"
 
 msgid "Titles, text and labels all count."
 msgstr "Cuentan los títulos, el texto y las etiquetas."
+
+msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
+msgstr "Para pegar varios fragmentos en orden, abre el menú de un fragmento y elige Añadir a la pila de pegado."
 
 msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
 msgstr "Para eliminarlo todo, usa Borrar la biblioteca en Copias de seguridad y tus datos y luego elimina la carpeta."

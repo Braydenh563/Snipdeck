@@ -38,12 +38,13 @@ fn a_hint_shows_when_its_surface_appears_and_is_recorded_as_seen() {
     w.ctl.offer_panel_hints(false);
     // The ordinary test library holds several items and no stack: the marking hint's surface.
     assert_eq!(showing(&w), Some(Hint::Marking));
-    assert!(w
-        .ctl
-        .settings()
-        .hints_seen
-        .iter()
-        .any(|s| s == Hint::Marking.id()));
+    assert!(
+        w.ctl
+            .settings()
+            .hints_seen
+            .iter()
+            .any(|s| s == Hint::Marking.id())
+    );
 }
 
 #[test]

@@ -43,7 +43,10 @@ fn problems(root: &impl ElementRoot, scene: &str, seen: &mut usize) -> Vec<Strin
             let name = e.accessible_label().unwrap_or_default().to_string();
             let desc = e.accessible_description().unwrap_or_default().to_string();
             if name.trim().is_empty() {
-                out.push(format!("{scene}: {role:?} at ({:.0},{:.0}) has no name", p.x, p.y));
+                out.push(format!(
+                    "{scene}: {role:?} at ({:.0},{:.0}) has no name",
+                    p.x, p.y
+                ));
             } else if e.accessible_enabled() == Some(false)
                 && role == AccessibleRole::Button
                 && !name.contains(':')
@@ -108,7 +111,12 @@ fn every_button_in_the_panel_and_main_window_has_a_name() {
     h.settle();
     all.extend(problems(&h.component, "main empty pinned", &mut seen));
     assert!(seen > 20, "the walk found only {seen} controls");
-    assert!(all.is_empty(), "{} problems:\n{}", all.len(), all.join("\n"));
+    assert!(
+        all.is_empty(),
+        "{} problems:\n{}",
+        all.len(),
+        all.join("\n")
+    );
 }
 
 /// The text of each `IconButton { ... }` block of a source file.
@@ -176,12 +184,18 @@ fn every_icon_button_declares_what_it_does() {
                     && !l.trim_end().ends_with(": \"\";")
             });
             if !named {
-                bad.push(format!("{}:{line}", f.file_name().unwrap().to_string_lossy()));
+                bad.push(format!(
+                    "{}:{line}",
+                    f.file_name().unwrap().to_string_lossy()
+                ));
             }
         }
     }
     assert!(count > 30, "found only {count} IconButtons");
-    assert!(bad.is_empty(), "IconButtons with no tooltip or name: {bad:?}");
+    assert!(
+        bad.is_empty(),
+        "IconButtons with no tooltip or name: {bad:?}"
+    );
 }
 
 #[test]
@@ -191,7 +205,9 @@ fn a_disabled_button_says_why_in_its_name() {
     h.component.set_stack_count(3);
     h.component.set_stack_next_title("Thanks".into());
     h.settle();
-    let back: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, "Back: You are at the first item").collect();
+    let back: Vec<_> =
+        ElementHandle::find_by_accessible_label(&h.component, "Back: You are at the first item")
+            .collect();
     assert_eq!(back.len(), 1, "Back at the first item names why");
     assert_eq!(back[0].accessible_enabled(), Some(false));
     h.component.set_target_name("".into());
@@ -236,7 +252,11 @@ fn empty_main(section: MainSection) -> Harness<MainWindow> {
 fn the_library_with_no_items_offers_new_item_clipboard_and_import() {
     let h = empty_main(MainSection::All);
     assert!(has(&h.component, AccessibleRole::Text, "No items yet"));
-    assert!(has(&h.component, AccessibleRole::Text, "Save what you paste often."));
+    assert!(has(
+        &h.component,
+        AccessibleRole::Text,
+        "Save what you paste often."
+    ));
     for b in ["Save from clipboard", "Import…"] {
         assert!(has(&h.component, AccessibleRole::Button, b), "{b}");
     }
@@ -246,7 +266,11 @@ fn the_library_with_no_items_offers_new_item_clipboard_and_import() {
 #[test]
 fn an_empty_list_says_so_and_offers_new_item() {
     let h = empty_main(MainSection::List);
-    assert!(has(&h.component, AccessibleRole::Text, "This list is empty"));
+    assert!(has(
+        &h.component,
+        AccessibleRole::Text,
+        "This list is empty"
+    ));
     assert!(has(
         &h.component,
         AccessibleRole::Text,
@@ -279,7 +303,11 @@ fn nothing_pinned_says_how_to_pin_and_leads_back_to_all_items() {
 #[test]
 fn an_empty_tag_says_how_to_fill_it_and_leads_back_to_all_items() {
     let h = empty_main(MainSection::Tag);
-    assert!(has(&h.component, AccessibleRole::Text, "No items with this tag"));
+    assert!(has(
+        &h.component,
+        AccessibleRole::Text,
+        "No items with this tag"
+    ));
     assert!(has(
         &h.component,
         AccessibleRole::Text,
@@ -291,7 +319,11 @@ fn an_empty_tag_says_how_to_fill_it_and_leads_back_to_all_items() {
 #[test]
 fn an_empty_trash_says_how_long_deleted_items_stay() {
     let h = empty_main(MainSection::Trash);
-    assert!(has(&h.component, AccessibleRole::Text, "The Trash is empty"));
+    assert!(has(
+        &h.component,
+        AccessibleRole::Text,
+        "The Trash is empty"
+    ));
     assert!(
         labels(&h.component, AccessibleRole::Text)
             .iter()
@@ -307,7 +339,11 @@ fn an_empty_search_names_the_query_and_offers_to_clear_it() {
     h.component.set_query("zzz".into());
     h.settle();
     assert!(has(&h.component, AccessibleRole::Text, "No matches"));
-    assert!(has(&h.component, AccessibleRole::Text, "Nothing matches “zzz”."));
+    assert!(has(
+        &h.component,
+        AccessibleRole::Text,
+        "Nothing matches “zzz”."
+    ));
     assert!(has(&h.component, AccessibleRole::Button, "Clear search"));
 }
 
@@ -320,7 +356,11 @@ fn the_recent_inbox_says_what_to_do_in_each_state() {
     assert!(has(&h.component, AccessibleRole::Button, "Open Settings"));
     h.component.set_recent_on(true);
     h.settle();
-    assert!(has(&h.component, AccessibleRole::Text, "Nothing copied yet"));
+    assert!(has(
+        &h.component,
+        AccessibleRole::Text,
+        "Nothing copied yet"
+    ));
     h.component.set_recent_locked(true);
     h.settle();
     assert!(has(&h.component, AccessibleRole::Text, "Recent is locked"));
@@ -333,10 +373,22 @@ fn the_panel_with_no_items_says_what_to_do() {
     panel_fx::populate(&h.component);
     panel_fx::set_rows(&h.component, Vec::new());
     h.settle();
-    assert!(has(&h.component, AccessibleRole::Text, "This list is empty"));
-    assert!(has(&h.component, AccessibleRole::Text, "Copy something, then save it here."));
+    assert!(has(
+        &h.component,
+        AccessibleRole::Text,
+        "This list is empty"
+    ));
+    assert!(has(
+        &h.component,
+        AccessibleRole::Text,
+        "Copy something, then save it here."
+    ));
     assert!(has(&h.component, AccessibleRole::Button, "New item"));
-    assert!(has(&h.component, AccessibleRole::Button, "Save from clipboard"));
+    assert!(has(
+        &h.component,
+        AccessibleRole::Button,
+        "Save from clipboard"
+    ));
     h.component.set_query("zz".into());
     h.settle();
     assert!(has(&h.component, AccessibleRole::Button, "Clear search"));
@@ -348,12 +400,18 @@ fn the_panel_with_no_items_says_what_to_do() {
 fn a_hint_shows_its_words_and_a_named_dismiss_button() {
     let h = main_window();
     h.settle();
-    assert!(labels(&h.component, AccessibleRole::Groupbox).iter().all(|l| !l.starts_with("Boards keep")));
+    assert!(
+        labels(&h.component, AccessibleRole::Groupbox)
+            .iter()
+            .all(|l| !l.starts_with("Boards keep"))
+    );
     h.component.set_hint(0);
     h.settle();
     let text = "Boards keep separate sets of lists. Tags label items across every list and board.";
     assert!(
-        labels(&h.component, AccessibleRole::Groupbox).iter().any(|l| l == text),
+        labels(&h.component, AccessibleRole::Groupbox)
+            .iter()
+            .any(|l| l == text),
         "{:?}",
         labels(&h.component, AccessibleRole::Groupbox)
     );
@@ -368,7 +426,11 @@ fn a_hint_shows_its_words_and_a_named_dismiss_button() {
     // The host takes the hint away: the row of words goes.
     h.component.set_hint(-1);
     h.settle();
-    assert!(ElementHandle::find_by_accessible_label(&h.component, "Dismiss this hint").next().is_none());
+    assert!(
+        ElementHandle::find_by_accessible_label(&h.component, "Dismiss this hint")
+            .next()
+            .is_none()
+    );
 }
 
 #[test]
@@ -379,7 +441,9 @@ fn every_hint_has_words_in_the_panel_too() {
         h.component.set_hint(index);
         h.settle();
         assert!(
-            ElementHandle::find_by_accessible_label(&h.component, "Dismiss this hint").next().is_some(),
+            ElementHandle::find_by_accessible_label(&h.component, "Dismiss this hint")
+                .next()
+                .is_some(),
             "hint {index}"
         );
     }
@@ -403,7 +467,10 @@ fn the_logs_button_keeps_the_caption_gap_above_its_caption() {
         .absolute_position()
         .y;
     let gap = caption_top - (logs.absolute_position().y + logs.size().height);
-    assert!(gap >= 8.0 - 0.5, "the caption sits {gap}px under the button");
+    assert!(
+        gap >= 8.0 - 0.5,
+        "the caption sits {gap}px under the button"
+    );
 }
 
 #[test]
