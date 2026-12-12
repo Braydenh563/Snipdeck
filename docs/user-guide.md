@@ -740,7 +740,7 @@ A toast with **Undo** and **Edit** confirms. Select several files to save one it
 time. The Microsoft Store version puts both in Windows 11's main right-click menu; the Setup and portable
 versions put them under **Show more options** (`Shift+F10` opens that menu at once). Windows 10 has a single
 menu. There, and with Setup or the portable zip, the entries are hidden when more than 15 files are
-selected. Turn the setting off to remove them.
+selected. Files on a network share are saved only through a mapped drive letter. Turn the setting off to remove them.
 
 ## Command line
 

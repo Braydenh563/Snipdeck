@@ -257,8 +257,10 @@ pub fn parse_file(text: &str) -> Result<PathBuf, RequestError> {
     Ok(PathBuf::from(text))
 }
 
-/// Reads one file path of an Explorer save: absolute (a drive or share, not a device path), within
-/// the cap, no control or reserved characters.
+/// Reads one file path of an Explorer save: absolute on a drive (a network share must be reached
+/// through a mapped drive: a `\\server\share` path can stall the instance for the length of a
+/// network time-out, or send the user's credentials to a host of the sender's choosing), within the
+/// cap, no control or reserved characters.
 ///
 /// # Errors
 ///
@@ -267,7 +269,7 @@ pub fn parse_save_path(text: &str) -> Result<PathBuf, RequestError> {
     if text.chars().count() > MAX_PATH_CHARS || has_forbidden_char(text) {
         return Err(RequestError::Shape);
     }
-    if !is_absolute_windows_path(text) {
+    if !is_absolute_windows_path(text) || text.starts_with(r"\\") {
         return Err(RequestError::SavePath);
     }
     Ok(PathBuf::from(text))
@@ -484,12 +486,35 @@ impl<'a> Mailbox<'a> {
         (pid != 0).then_some(pid)
     }
 
-    /// Puts `request` in the box, replacing any earlier one.
+    /// Puts `request` in the box, replacing any earlier one. Two Explorer saves of the same kind
+    /// that arrive before the first instance looks (Explorer starts one process per selected file
+    /// for the classic menu) are joined, not replaced: the files keep their order and what no
+    /// longer fits is counted as left out.
     pub fn put(&mut self, request: &Request) {
-        let frame = encode(request);
+        let joined = match (self.pending(), request) {
+            (Some(Request::Save(earlier)), Request::Save(now)) if earlier.mode == now.mode => {
+                let mut paths = earlier.paths;
+                paths.extend(now.paths.iter().cloned());
+                Some(Request::Save(SaveBatch {
+                    mode: now.mode,
+                    paths,
+                    left_out: earlier.left_out + now.left_out,
+                }))
+            }
+            _ => None,
+        };
+        let frame = encode(joined.as_ref().unwrap_or(request));
         let len = u16::try_from(frame.len()).unwrap_or(0);
         self.0[FRAME_AT..FRAME_AT + frame.len()].copy_from_slice(&frame);
         self.0[LEN_AT..LEN_AT + 2].copy_from_slice(&len.to_le_bytes());
+    }
+
+    /// The pending request, left in the box. `None` when nothing is pending or the frame fails
+    /// [`decode`].
+    fn pending(&self) -> Option<Request> {
+        let len = usize::from(u16::from_le_bytes([self.0[LEN_AT], self.0[LEN_AT + 1]]));
+        let end = (FRAME_AT + len).min(SECTION_BYTES);
+        (len != 0).then(|| decode(&self.0[FRAME_AT..end]).ok()).flatten()
     }
 
     /// Takes the pending request out, leaving the box empty. `None` when nothing was pending; a
@@ -715,7 +740,7 @@ mod tests {
 
     #[test]
     fn a_save_takes_absolute_paths_only() {
-        let batch = save(SaveMode::Files, &[NOTE, r"\\server\share\b.png"]);
+        let batch = save(SaveMode::Files, &[NOTE, r"D:\pics\b.png"]);
         assert_eq!(batch.paths.len(), 2);
         assert_eq!(batch.left_out, 0);
         assert_eq!(
@@ -727,6 +752,7 @@ mod tests {
             r"..\note.txt",
             r"C:note.txt",
             r"\\.\C:\note.txt",
+            r"\\server\share\b.png",
             "--hidden",
             "",
         ] {
@@ -855,5 +881,38 @@ mod tests {
         let request = Request::Save(save(SaveMode::Files, &[NOTE]));
         mailbox.put(&request);
         assert_eq!(mailbox.take(), Some(request));
+    }
+
+    #[test]
+    fn saves_of_the_same_kind_wait_together_in_the_mailbox() {
+        let save = |mode, names: &[&str]| {
+            Request::Save(SaveBatch {
+                mode,
+                paths: names.iter().map(|n| PathBuf::from(format!(r"C:\{n}"))).collect(),
+                left_out: 0,
+            })
+        };
+        let mut bytes = vec![0_u8; SECTION_BYTES];
+        let mut mailbox = Mailbox::over(&mut bytes).expect("box");
+        mailbox.put(&save(SaveMode::Files, &["a.txt"]));
+        mailbox.put(&save(SaveMode::Files, &["b.txt", "c.txt"]));
+        assert_eq!(
+            mailbox.take(),
+            Some(save(SaveMode::Files, &["a.txt", "b.txt", "c.txt"]))
+        );
+        assert_eq!(mailbox.take(), None);
+        // A different kind, or anything else, still replaces what waits.
+        mailbox.put(&save(SaveMode::Files, &["a.txt"]));
+        mailbox.put(&save(SaveMode::Paths, &["b.txt"]));
+        assert_eq!(mailbox.take(), Some(save(SaveMode::Paths, &["b.txt"])));
+        // Too many for one frame: the first ones stay and the rest are counted.
+        for n in 0..(MAX_SAVE_FILES + 3) {
+            mailbox.put(&save(SaveMode::Files, &[&format!("{n}.txt")]));
+        }
+        let Some(Request::Save(batch)) = mailbox.take() else {
+            panic!("a save waits");
+        };
+        assert_eq!(batch.paths.len(), MAX_SAVE_FILES);
+        assert_eq!(batch.left_out, 3);
     }
 }

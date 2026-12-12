@@ -71,11 +71,12 @@ fn load_path(path: &Path) -> Option<Loaded> {
 
 /// "Save": the file's content as text or a picture.
 fn load_file(path: &Path) -> Option<Loaded> {
-    let file = std::fs::File::open(path).ok()?;
-    let meta = file.metadata().ok()?;
+    // Look before opening: opening a device or pipe name can block.
+    let meta = std::fs::metadata(path).ok()?;
     if !meta.is_file() || meta.len() == 0 || meta.len() > MAX_FILE_BYTES {
         return None;
     }
+    let file = std::fs::File::open(path).ok()?;
     let mut bytes = Vec::new();
     // One byte over the cap catches a file that grew after the metadata was read.
     file.take(MAX_FILE_BYTES + 1).read_to_end(&mut bytes).ok()?;
