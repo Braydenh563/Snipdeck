@@ -76,16 +76,8 @@ msgstr "Uma barra vertical ou uma chave literal dentro de um espaço reservado."
 msgid "A literal brace in the text."
 msgstr "Uma chave literal no texto."
 
-msgid "A master password is on and your sensitive items are locked."
-msgstr "Uma senha mestra está ativada e seus trechos sensíveis estão bloqueados."
-
-msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use."
-msgid_plural "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
-msgstr[0] "A senha mestra está ativada. O Snipdeck a pede quando você usa um trecho sensível pela primeira vez e de novo após {} minuto sem uso."
-msgstr[1] "A senha mestra está ativada. O Snipdeck a pede quando você usa um trecho sensível pela primeira vez e de novo após {} minutos sem uso."
-
-msgid "A master password locks your sensitive items."
-msgstr "Uma senha mestra bloqueia seus trechos sensíveis."
+msgid "A master password locks them: using one then asks for it or Windows Hello, and Lock now locks them again."
+msgstr "Uma senha mestra os bloqueia: usar um trecho pede a senha ou o Windows Hello, e Bloquear agora os bloqueia de novo."
 
 msgid "A new list on this board"
 msgstr "Uma lista nova neste quadro"
@@ -2181,6 +2173,9 @@ msgstr "Bloquear após"
 msgid "Lock later"
 msgstr "Bloquear mais tarde"
 
+msgid "Lock now"
+msgstr "Bloquear agora"
+
 msgid "Lock sooner"
 msgstr "Bloquear mais cedo"
 
@@ -2253,8 +2248,8 @@ msgstr "Manual"
 msgid "Manual backup of {}, {}"
 msgstr "Backup manual de {}, {}"
 
-msgid "Mark an item Sensitive to hide it until you reveal it."
-msgstr "Marque um trecho como sensível para ocultá-lo até você revelá-lo."
+msgid "Mark an item Sensitive: its text stays hidden until you press and hold on it."
+msgstr "Marque um trecho como sensível: o texto dele fica oculto até você clicar nele e manter o botão do mouse pressionado."
 
 msgid "Mark items (item menu › Add to paste stack), switch to your app, then press your Paste next shortcut once per item. Set one in Settings first."
 msgstr "Marque trechos (menu do trecho › Adicionar à pilha de colagem), mude para o seu aplicativo e pressione seu atalho de Colar o próximo uma vez por trecho. Defina um antes em Configurações."
@@ -3835,6 +3830,20 @@ msgstr "Sensível"
 
 msgid "Sensitive item"
 msgstr "Trecho sensível"
+
+msgid "Sensitive items are locked."
+msgstr "Os trechos sensíveis estão bloqueados."
+
+msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
+msgstr "Os trechos sensíveis estão bloqueados. Para usar, mostrar ou editar um, é pedida sua senha ou o Windows Hello."
+
+msgid "Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+msgid_plural "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+msgstr[0] "Os trechos sensíveis estão desbloqueados. Eles são bloqueados após {} minuto sem uso, quando você bloqueia o Windows ou reinicia o Snipdeck. Depois, pedem sua senha ou o Windows Hello."
+msgstr[1] "Os trechos sensíveis estão desbloqueados. Eles são bloqueados após {} minutos sem uso, quando você bloqueia o Windows ou reinicia o Snipdeck. Depois, pedem sua senha ou o Windows Hello."
+
+msgid "Sensitive items are unlocked. Click to lock them now."
+msgstr "Os trechos sensíveis estão desbloqueados. Clique para bloqueá‑los agora."
 
 msgid "Sensitive items can’t be typed in, so they have no trigger."
 msgstr "Trechos sensíveis não podem ser digitados, então não têm gatilho."

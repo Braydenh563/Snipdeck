@@ -413,6 +413,13 @@ impl Tray for FakeTray {
         Ok(())
     }
 
+    fn set_lock_available(&mut self, available: bool) -> Result<(), ServiceError> {
+        let mut state = lock(&self.state);
+        state.model.set_lock_available(available);
+        state.log.push(format!("lock:{available}"));
+        Ok(())
+    }
+
     fn set_labels(&mut self, labels: TrayLabels) -> Result<(), ServiceError> {
         let mut state = lock(&self.state);
         state.log.push(format!("labels:{}", labels.open_panel));
@@ -592,6 +599,9 @@ struct FakeHelloState {
     secret: Vec<u8>,
     jitter: bool,
     prompts: usize,
+    creates: usize,
+    /// Whether the credential exists (made by `ensure_credential`, gone after `delete_credential`).
+    exists: bool,
     deletions: usize,
 }
 
@@ -621,6 +631,8 @@ impl FakeHello {
                 secret: b"fake-credential-1".to_vec(),
                 jitter: false,
                 prompts: 0,
+                creates: 0,
+                exists: false,
                 deletions: 0,
             }),
         }
@@ -664,6 +676,25 @@ impl FakeHello {
         self.with(|s| s.deletions)
     }
 
+    /// How many times the credential was asked to be made (`ensure_credential`, one OS prompt each
+    /// on Windows when it makes one).
+    #[must_use]
+    pub fn creates(&self) -> usize {
+        self.with(|s| s.creates)
+    }
+
+    /// Whether the credential exists now.
+    #[must_use]
+    pub fn credential_exists(&self) -> bool {
+        self.with(|s| s.exists)
+    }
+
+    /// Every OS prompt so far: credentials made plus signatures asked for.
+    #[must_use]
+    pub fn os_prompts(&self) -> usize {
+        self.with(|s| s.creates + s.prompts)
+    }
+
     /// How many times a signature was asked for.
     #[must_use]
     pub fn prompts(&self) -> usize {
@@ -677,18 +708,28 @@ impl HelloAuthenticator for FakeHello {
     }
 
     fn ensure_credential(&self) -> Result<(), HelloError> {
-        self.with(|s| s.ensure)
+        self.with(|s| {
+            s.creates += 1;
+            s.ensure?;
+            s.exists = true;
+            Ok(())
+        })
     }
 
     fn delete_credential(&self) -> Result<(), HelloError> {
         self.with(|s| {
             s.deletions += 1;
+            s.exists = false;
             Ok(())
         })
     }
 
     fn sign_challenge(&self, challenge: &[u8]) -> Result<zeroize::Zeroizing<Vec<u8>>, HelloError> {
         self.with(|s| {
+            // Like Windows: a missing credential is found before any prompt.
+            if !s.exists {
+                return Err(HelloError::Removed);
+            }
             s.prompts += 1;
             s.sign?;
             let mut out = s.secret.clone();
@@ -708,6 +749,7 @@ mod hello_tests {
     #[test]
     fn signatures_are_repeatable_until_the_credential_changes() {
         let hello = FakeHello::new();
+        hello.ensure_credential().unwrap();
         let a = hello.sign_challenge(b"c").unwrap();
         assert_eq!(a, hello.sign_challenge(b"c").unwrap());
         hello.replace_credential(b"other");
@@ -718,6 +760,7 @@ mod hello_tests {
     #[test]
     fn non_deterministic_mode_differs_each_time() {
         let hello = FakeHello::new();
+        hello.ensure_credential().unwrap();
         hello.set_non_deterministic(true);
         assert_ne!(
             hello.sign_challenge(b"c").unwrap(),
@@ -728,6 +771,7 @@ mod hello_tests {
     #[test]
     fn cancel_and_removed_map_to_errors() {
         let hello = FakeHello::new();
+        hello.ensure_credential().unwrap();
         hello.set_sign(Err(HelloError::Cancelled));
         assert_eq!(hello.sign_challenge(b"c"), Err(HelloError::Cancelled));
         hello.set_sign(Err(HelloError::Removed));
@@ -742,6 +786,20 @@ mod hello_tests {
         assert_eq!(hello.availability(), HelloAvailability::NotSetUp);
         hello.set_ensure(Err(HelloError::Cancelled));
         assert_eq!(hello.ensure_credential(), Err(HelloError::Cancelled));
+    }
+
+    #[test]
+    fn a_missing_credential_is_removed_without_a_prompt() {
+        let hello = FakeHello::new();
+        assert_eq!(hello.sign_challenge(b"c"), Err(HelloError::Removed));
+        hello.ensure_credential().unwrap();
+        assert!(hello.credential_exists());
+        hello.delete_credential().unwrap();
+        assert_eq!(hello.sign_challenge(b"c"), Err(HelloError::Removed));
+        assert_eq!(
+            (hello.creates(), hello.prompts(), hello.os_prompts()),
+            (1, 0, 1)
+        );
     }
 
     #[test]

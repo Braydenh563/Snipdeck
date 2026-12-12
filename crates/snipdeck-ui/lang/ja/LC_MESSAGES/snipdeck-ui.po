@@ -76,15 +76,8 @@ msgstr "プレースホルダー内で、縦線または波かっこをそのま
 msgid "A literal brace in the text."
 msgstr "本文中で波かっこをそのまま書きます。"
 
-msgid "A master password is on and your sensitive items are locked."
-msgstr "マスターパスワードが有効で、機密スニペットはロックされています。"
-
-msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use."
-msgid_plural "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
-msgstr[0] "マスターパスワードが有効です。機密スニペットを初めて使うときと、{}分間使わなかった後に Snipdeck が入力を求めます。"
-
-msgid "A master password locks your sensitive items."
-msgstr "マスターパスワードで機密のスニペットをロックします。"
+msgid "A master password locks them: using one then asks for it or Windows Hello, and Lock now locks them again."
+msgstr "マスターパスワードでロックされます。使うときはパスワードか Windows Hello を求められ、「今すぐロック」でもう一度ロックできます。"
 
 msgid "A new list on this board"
 msgstr "このボードの新しいリスト"
@@ -2168,6 +2161,9 @@ msgstr "ロックまでの時間"
 msgid "Lock later"
 msgstr "ロックを遅くする"
 
+msgid "Lock now"
+msgstr "今すぐロック"
+
 msgid "Lock sooner"
 msgstr "ロックを早くする"
 
@@ -2240,8 +2236,8 @@ msgstr "手動"
 msgid "Manual backup of {}, {}"
 msgstr "手動バックアップ（{}、{}）"
 
-msgid "Mark an item Sensitive to hide it until you reveal it."
-msgstr "スニペットを機密にすると、表示するまで隠せます。"
+msgid "Mark an item Sensitive: its text stays hidden until you press and hold on it."
+msgstr "スニペットを機密にすると、そのテキストはクリックを押し続けるまで隠れたままになります。"
 
 msgid "Mark items (item menu › Add to paste stack), switch to your app, then press your Paste next shortcut once per item. Set one in Settings first."
 msgstr "スニペットを選択し（スニペットのメニュー › 貼り付けスタックに追加）、使うアプリに切り替え、次を貼り付けのショートカットをスニペットごとに 1 回押します。先に設定で割り当ててください。"
@@ -3812,6 +3808,19 @@ msgstr "機密"
 
 msgid "Sensitive item"
 msgstr "機密のスニペット"
+
+msgid "Sensitive items are locked."
+msgstr "機密スニペットはロックされています。"
+
+msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
+msgstr "機密スニペットはロックされています。使う、表示する、編集するときは、パスワードか Windows Hello を求められます。"
+
+msgid "Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+msgid_plural "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+msgstr[0] "機密スニペットは現在ロック解除されています。使わずに {} 分たったとき、Windows をロックしたとき、Snipdeck を再起動したときにロックされ、その後はパスワードか Windows Hello を求められます。"
+
+msgid "Sensitive items are unlocked. Click to lock them now."
+msgstr "機密スニペットはロック解除されています。クリックすると今すぐロックします。"
 
 msgid "Sensitive items can’t be typed in, so they have no trigger."
 msgstr "機密スニペットは入力による挿入ができないため、トリガーはありません。"
