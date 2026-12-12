@@ -775,8 +775,8 @@ where
                 return;
             };
             // The rebuild restores exactly the backup this confirmation names.
-            *this.rebuild_target.borrow_mut() = Some(file.path);
             window.set_rebuild_foreign(file.is_foreign_to(id.as_deref()));
+            *this.rebuild_target.borrow_mut() = Some(file.path);
             window.set_rebuild_date(file.date.to_string().into());
             window.set_rebuild_items(i32::try_from(preview.items).unwrap_or(i32::MAX));
             window.set_rebuild_boards(i32::try_from(preview.boards).unwrap_or(i32::MAX));
