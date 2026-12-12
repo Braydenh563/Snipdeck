@@ -1141,9 +1141,11 @@ mod tests {
     #[test]
     fn the_formats_come_from_the_settings() {
         use crate::moment_format::{MomentChoice, MomentFormat, MomentKind};
-        let mut settings = crate::settings::Settings::default();
-        settings.date_format = MomentFormat::default().choose(MomentKind::Date, MomentChoice::Long);
-        settings.time_format = MomentFormat::default().choose(MomentKind::Time, MomentChoice::Iso);
+        let settings = crate::settings::Settings {
+            date_format: MomentFormat::default().choose(MomentKind::Date, MomentChoice::Long),
+            time_format: MomentFormat::default().choose(MomentKind::Time, MomentChoice::Iso),
+            ..crate::settings::Settings::default()
+        };
         let mut w = World::new();
         let id = w.add(ItemKind::Template, false, "{date}|{time}|{datetime}");
         let mut request = World::request(id, UseMode::Paste, PASTE);

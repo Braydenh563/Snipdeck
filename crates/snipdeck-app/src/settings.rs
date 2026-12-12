@@ -2937,16 +2937,18 @@ mod tests {
 
     #[test]
     fn the_date_formats_round_trip_through_the_file() {
-        let mut s = Settings::default();
-        s.date_format = MomentFormat::default().with_custom("%A %-d %B").unwrap();
-        s.time_format = MomentFormat::default().choose(
-            MomentKind::Time,
-            crate::moment_format::MomentChoice::TwelveHour,
-        );
-        s.datetime_format = MomentFormat::default().choose(
-            MomentKind::DateTime,
-            crate::moment_format::MomentChoice::Long,
-        );
+        let s = Settings {
+            date_format: MomentFormat::default().with_custom("%A %-d %B").unwrap(),
+            time_format: MomentFormat::default().choose(
+                MomentKind::Time,
+                crate::moment_format::MomentChoice::TwelveHour,
+            ),
+            datetime_format: MomentFormat::default().choose(
+                MomentKind::DateTime,
+                crate::moment_format::MomentChoice::Long,
+            ),
+            ..Settings::default()
+        };
         let back = Settings::from_json(&serde_json::to_string(&s).unwrap());
         assert_eq!(back, s);
         // The saved word is a plain kebab-case string a person can edit.
