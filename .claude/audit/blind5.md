@@ -37,7 +37,7 @@ Base `claude/compassionate-pascal-pod8ux` at dfa50fd. Report only; no code chang
 | M6 parts of the Panel not reachable | Partly fixed; **rest still open, re-verified** (M3 below) | Symbols kind row is now a Tab stop. Tab strip ends and the Symbols / Colours tabs are not. |
 | M7 sidebar cursor invisible to a reader | **Still open, re-verified** (M4 below) | Ring on "Recent", tree focus on `list box "Navigation"`, `selected` stays on "All items". |
 | M8 Code Tab trap | Fixed | `entry "Content" desc="Tab indents. Press Esc, then Tab, to leave the field."` |
-| M9 Welcome at 225 % | Fixed (cut); start order see M7 below | The step scrolls: radio "No" [626,983 549x54] comes into view on Tab. |
+| M9 Welcome at 225 % | Mostly fixed (L15, M7 below) | The step scrolls: radio "No" [626,983 549x54] comes into view on Tab. |
 | M10 Settings search and language | Fixed | Search "language", switch to Español: the "Idioma" row stays, focus stays on the dropdown. |
 | M11 dropdowns expose no value | **Still open, re-verified** (M5 below) | `combo box "Language" [1691,380 200x28] {focusable}`, no value, no expanded state. |
 | M12 Edit window shrinks at 225 % | **Still open, re-verified** (M6 below) | 1260x1121 before "More options", 945x855 after. |
@@ -89,7 +89,19 @@ focus.
 Area: `panel.slint` (stack bar), `settings.slint` + `controller/settings_ctl.rs` (backups),
 `board_manager.slint` + `controller/main_ctl/boards.rs`.
 
-P34_HIGH
+**H3. Windows Text size 225 %: the Panel shows no items until three hints are dismissed.**
+Repro: `start sample --wintext 225`.
+Measured: Panel 337x500; hint strip `panel "To paste several items in order…" [36,544 337x184]`;
+`list box "Item list" [36,728 337x74]` of which `list box "Items" [40,728 329x17]` (17 px) and the
+"New item" button [44,745 321x53]. "Dismiss this hint" [315,609 54x54] brings the next hint, same
+size, twice more; after the third the list is [36,544 337x258]. Pinned chips read "Tha…",
+"Hom…".
+Fix: cap the hint strip (one line with "more", or at most a quarter of the Panel); show one hint
+per session; let the Panel grow with the text size.
+Area: `crates/snipdeck-ui/ui/panel.slint` (hint strip), `hint_texts.slint`, `controller/hint_ctl.rs`.
+![no items](blind5/coord-textsize225-panel-no-items.png)
+
+P4_HIGH
 
 ### Medium
 
@@ -184,10 +196,11 @@ Area: `crates/snipdeck-ui/ui/editors.slint`.
 Measured (`start sample`): "Add to paste stack" is in the Panel's item menu only, not in the
 Main window's. Ctrl+K "stack" finds only "Paste next item"; there is no command for back, start
 again or clear ("clear" = "No commands match"). "Clear" empties the stack with no toast and no
-Undo. "Back" and "Restart" are named "Back: You are at the first item" and "Restart: You are at
+Undo. An item without a title leaves the name blank: `panel "Paste stack, item 1 of 1, next: ,
+into Mail. …"` (the card reads "untitled body text"). "Back" and "Restart" are named "Back: You are at the first item" and "Restart: You are at
 the first item" while unusable but stay focusable and look enabled to a reader. Help > Shortcuts
 search "stack" finds nothing.
-Fix: add the stack commands to Ctrl+K and the Main menu; toast "Paste stack cleared" with Undo;
+Fix: add the stack commands to Ctrl+K and the Main menu; toast "Paste stack cleared" with Undo; use the first words of the body as the name;
 mark the two buttons disabled.
 Area: `panel.slint` (stack bar), `controller/commands_ctl.rs`, `controller/item_menu.rs`,
 `help.slint`.
@@ -201,7 +214,18 @@ toast "Copied 5 colours as HEX".
 Area: `colours.slint`, `controller/palette_ctl.rs`, `toast_texts.slint`.
 ![strip](blind5/coord-palette-strip.png)
 
-P34_MEDIUM
+**M13. Picker: the window narrows after the first typed letters and leaves an empty band (225 %).**
+Repro: `start sample --scale 2.25`, Ctrl+K "Open Picker", type `th`.
+Measured: window "Snipdeck: search items" 1260x990 before typing, 720x990 after. Scope chip
+`toggle button "All" [657,423 54x54]` (label cut to "A"); about 250 px empty between the
+suggestion row and the chips at y=423; result bodies squeezed to a few letters. At 100 % the
+window stays 560x440 but 108 px are empty between `list box "Search suggestions" [1368,798
+544x42]` and the chips at y=948. May be an X11 resize effect; unverified on Windows.
+Fix: keep the width; size the suggestions area to its rows.
+Area: `crates/snipdeck-ui/ui/picker.slint`.
+![picker](blind5/coord-picker-225-gap.png)
+
+P4_MEDIUM
 
 ### Low
 
@@ -252,7 +276,18 @@ P34_MEDIUM
   still listed `{active}` with a toast frame [71,93 266x40]. Unverified on Windows UIA. Area:
   window hide path in `controller/panel.rs`.
 
-P34_LOW
+- **L13. Help > Tips, "Paste a stack in order": "Try it" hides the Panel and says nothing.** With
+  one item in the stack, "Try it" [1347,831 54x28] makes the Panel window disappear; nothing
+  changes in Help. The tip says "Esc in the Panel, or End stack, stops it"; the button is named
+  "Clear". Area: `tip_texts.slint`, `help.slint`.
+- **L14. Restore preview does not say which backup.** For "Manual backup of 2026-12-12 22:26:39"
+  the preview is headed "Restore the backup of 2026-12-12", the same as for the daily backup of
+  that day. Area: `settings.slint`.
+- **L15. First run at 225 %: the only question of step 1 starts below the fold.** Welcome
+  [1,20 1260x1175]; "Also keep what I copy?" [55,940 1125x184], button row at y=1078, focus on
+  "Next". It scrolls into view on Tab (rest of blind-4 M9). Area: `onboarding.slint`.
+
+P4_LOW
 
 ## Worked well
 
@@ -264,7 +299,9 @@ P34_LOW
 - Deleting a backup takes two presses and says which one; the restore preview opens with focus
   on Cancel; a board with items asks first and goes to Trash.
 - 36,000 characters open and save without errors.
-P34_WELL
+- High contrast: 21:1 text, a clear cyan focus and selection mark; help tooltips whole and on
+  screen at 225 %.
+P4_WELL
 
 ## Not testable here
 
@@ -286,4 +323,9 @@ folder); clipboard capture into Recent; the eyedropper; Windows UIA and Narrator
 - P1: a long item's details title is cut mid-word without an ellipsis: not repeated for time.
 - P2: Colours tab missing from the tree after a paste; focus lost after Ctrl+S in the Colour
   field: not reproduced.
-P34_LEFT
+- P3: palette toast "Edit" does nothing, tab cut to "New palet", contrast grid title cut; copy
+  icons in the Colour detail pane in the disabled green; no mark on the focused dropdown entry;
+  Theme reason only behind "?": not repeated for time.
+- P3: Styles rows not found: P1 and P2 found them (Panel > Symbols > Styles); see L3 for why the
+  tab is easy to miss.
+P4_LEFT
