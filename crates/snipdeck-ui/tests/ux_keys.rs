@@ -145,6 +145,9 @@ fn the_rebuild_dialog_says_when_the_backup_is_from_another_library() {
             h.component.set_rebuild_open(true);
             let dialog = ElementQuery::from_root(&h.component)
                 .match_accessible_role(AccessibleRole::Groupbox)
+                .match_predicate(|e| {
+                    e.accessible_label().as_deref() == Some("Rebuild from the newest backup?")
+                })
                 .find_first()
                 .and_then(|e| e.accessible_description())
                 .map(|d| d.to_string())
@@ -153,6 +156,10 @@ fn the_rebuild_dialog_says_when_the_backup_is_from_another_library() {
             dialog
         };
         assert!(!body(false).contains("another library"), "{}", body(false));
-        assert!(body(true).contains("This backup is from another library."));
+        assert!(
+            body(true).contains("This backup is from another library."),
+            "{}",
+            body(true)
+        );
     });
 }

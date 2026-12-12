@@ -4084,7 +4084,8 @@ ui_tests! {
             Some("The board “Personal” is deleted for good, with 2 lists and 5 items. This can’t be undone.")
         );
         press_key(&ui, Key::Escape);
-        press_key(&ui, Key::DownArrow);
+        ui.set_cursor(1);
+        settle();
         press_key(&ui, Key::Delete);
         let dialog = find(&ui, "Delete for good?", AccessibleRole::Groupbox);
         assert_eq!(

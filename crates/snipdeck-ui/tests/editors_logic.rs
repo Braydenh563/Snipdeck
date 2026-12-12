@@ -1813,12 +1813,13 @@ ui_tests! {
             ui.get_boards().row_data(0).expect("a row"),
         ])));
         settle();
-        let only = find(&ui, "Delete board Work", AccessibleRole::Button);
-        assert_eq!(only.accessible_enabled(), Some(false));
-        assert_eq!(
-            only.accessible_description().as_deref(),
-            Some("The only board can’t be deleted")
+        // The reason is part of the disabled button's name, so a reader hears it with the button.
+        let only = find(
+            &ui,
+            "Delete board Work: The only board can’t be deleted",
+            AccessibleRole::Button,
         );
+        assert_eq!(only.accessible_enabled(), Some(false));
     }
 
     fn the_board_delete_dialog_deletes_the_board_with_its_lists_and_the_home_board_is_refused() {
@@ -1839,12 +1840,12 @@ ui_tests! {
         assert_eq!(take(&log), ["delete:0"]);
 
         // The home board (the fixture's second row) has its Delete disabled and the key does nothing.
-        let home = find(&ui, "Delete board Personal", AccessibleRole::Button);
-        assert_eq!(home.accessible_enabled(), Some(false));
-        assert_eq!(
-            home.accessible_description().as_deref(),
-            Some("Snipdeck always keeps the default board")
+        let home = find(
+            &ui,
+            "Delete board Personal: Snipdeck always keeps the default board",
+            AccessibleRole::Button,
         );
+        assert_eq!(home.accessible_enabled(), Some(false));
         ui.set_cursor(1);
         press_key(&ui, Key::Delete);
         assert_eq!(ui.get_delete_index(), -1);
