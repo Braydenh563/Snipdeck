@@ -417,14 +417,15 @@ mod tests {
         crate::item_editor::split_parts(&whole)
     }
 
-    /// The best of three runs of `work` on a fresh state from `setup`: one slow run from a busy machine does not
-    /// count, and only the work is timed.
+    /// The best of `RUNS` runs of `work` on a fresh state from `setup`, after one run that is not timed: it
+    /// pays for the first touch of the pages and the cold caches, and a slow run on a busy shared machine does
+    /// not count. Only the work is timed.
     fn best_of<S>(
         p: &[String],
         setup: impl Fn(&[String]) -> S,
         work: impl Fn(&mut S, &View<'_>),
     ) -> Duration {
-        (0..3)
+        (0..=RUNS)
             .map(|_| {
                 let mut state = setup(p);
                 let v = view(p, p.len() / 2);
@@ -432,9 +433,17 @@ mod tests {
                 work(&mut state, &v);
                 t.elapsed()
             })
+            .skip(1)
             .min()
             .unwrap_or_default()
     }
+
+    /// Timed runs per step, after the warm-up run.
+    const RUNS: usize = 5;
+
+    /// Bytes in the small corpus: big enough that a step on it takes a measurable time, so that a slow run on
+    /// a loaded machine is not a large multiple of it.
+    const SMALL_BYTES: usize = 1_000_000;
 
     /// The text grows `SIZE_RATIO` times from the small corpus to the big one. A linear step takes about that
     /// many times longer; a quadratic one takes its square. The bound sits between the two, with a few
@@ -458,7 +467,7 @@ mod tests {
         assert!(grows_linearly(Duration::from_micros(100), ms(4)));
     }
 
-    /// Every whole-text step takes time in proportion to the text: it is timed on a text of about 0.5 MB and on
+    /// Every whole-text step takes time in proportion to the text: it is timed on a text of about 1 MB and on
     /// one eight times as big, in the same process, and the big run may take no more than a few times the
     /// linear share. That holds on a slow or a busy machine and on a release build, and a step that goes
     /// quadratic fails it. The timings print with `--nocapture`.
@@ -468,8 +477,8 @@ mod tests {
         reason = "a timing test: prints its measurements"
     )]
     fn whole_text_steps_grow_in_proportion_to_the_text() {
-        let small = corpus(500_000);
-        let big = corpus(500_000 * SIZE_RATIO as usize);
+        let small = corpus(SMALL_BYTES);
+        let big = corpus(SMALL_BYTES * SIZE_RATIO as usize);
         let mut slow = Vec::new();
         let mut step_of = |name: &str, time: &dyn Fn(&[String]) -> Duration| {
             let (s, b) = (time(&small), time(&big));
