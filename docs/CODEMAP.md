@@ -3434,9 +3434,9 @@ a_match_over_a_part_break_selects_its_start | crates/snipdeck-app/src/long_text.
 a_tool_changes_the_whole_text_and_cuts_it_again_or_changes_nothing | crates/snipdeck-app/src/long_text.rs:372
 corpus | crates/snipdeck-app/src/long_text.rs:406
 best_of | crates/snipdeck-app/src/long_text.rs:423
-grows_linearly | crates/snipdeck-app/src/long_text.rs:453
-the_growth_bound_passes_linear_steps_and_fails_quadratic_ones | crates/snipdeck-app/src/long_text.rs:458
-whole_text_steps_grow_in_proportion_to_the_text | crates/snipdeck-app/src/long_text.rs:479
+grows_linearly | crates/snipdeck-app/src/long_text.rs:459
+the_growth_bound_passes_linear_steps_and_fails_quadratic_ones | crates/snipdeck-app/src/long_text.rs:464
+whole_text_steps_grow_in_proportion_to_the_text | crates/snipdeck-app/src/long_text.rs:488
 
 ### crates/snipdeck-app/src/main.rs
 

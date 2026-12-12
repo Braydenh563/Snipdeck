@@ -446,12 +446,18 @@ mod tests {
     const SMALL_BYTES: usize = 1_000_000;
 
     /// The text grows `SIZE_RATIO` times from the small corpus to the big one. A linear step takes about that
-    /// many times longer; a quadratic one takes its square. The bound sits between the two, with a few
-    /// milliseconds of slack for steps too quick to time.
+    /// many times longer; a quadratic one takes its square. The bound sits between the two, with `SLACK` for
+    /// steps too quick to time.
     const SIZE_RATIO: u32 = 8;
 
+    /// Added to the linear bound. A step that takes a fraction of a millisecond on the small text sits in the
+    /// cache there and not on the big one, so its time grows by far more than the text (UPPER: 0.26 ms and
+    /// 19 ms on a CI runner, 72 times for 8 times the text), and no ratio tells that from a quadratic step.
+    /// A quadratic one would take seconds on the big text, far over this.
+    const SLACK: Duration = Duration::from_millis(40);
+
     fn grows_linearly(small: Duration, big: Duration) -> bool {
-        big <= small * (SIZE_RATIO * 5 / 2) + Duration::from_millis(10)
+        big <= small * (SIZE_RATIO * 5 / 2) + SLACK
     }
 
     #[test]
@@ -462,7 +468,10 @@ mod tests {
         assert!(grows_linearly(ms(10), ms(120)));
         // quadratic: 8x the text, 64x the time
         assert!(!grows_linearly(ms(10), ms(640)));
-        assert!(!grows_linearly(ms(1), ms(64)));
+        assert!(!grows_linearly(ms(5), ms(320)));
+        assert!(!grows_linearly(ms(1), ms(2000)));
+        // a quick step that falls out of the cache grows by more than the text and still passes
+        assert!(grows_linearly(Duration::from_micros(264), ms(19)));
         // a step too quick to time never fails
         assert!(grows_linearly(Duration::from_micros(100), ms(4)));
     }
