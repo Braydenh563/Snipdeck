@@ -56,16 +56,25 @@ struct Rig {
 }
 
 fn rig(dark: bool, size: (u32, u32)) -> Rig {
+    rig_with_hints(dark, size, true)
+}
+
+/// `hints_seen`: the one-time hints are already seen (the usual rig) or still to show, as on a first run.
+fn rig_with_hints(dark: bool, size: (u32, u32), hints_seen: bool) -> Rig {
     let now: Timestamp = "2026-10-17T10:30:00Z".parse().expect("timestamp");
     let settings = Settings {
         theme: if dark { Theme::Dark } else { Theme::Light },
         // Answered, so the first-run Recent question does not cover the Panel in tests of the Colours tab.
         recent_history_asked: true,
         // Seen, so the one-time palettes hint does not take height from the Colours tab under test.
-        hints_seen: snipdeck_app::hints::Hint::ALL
-            .iter()
-            .map(|h| h.id().to_owned())
-            .collect(),
+        hints_seen: if hints_seen {
+            snipdeck_app::hints::Hint::ALL
+                .iter()
+                .map(|h| h.id().to_owned())
+                .collect()
+        } else {
+            Vec::new()
+        },
         ..Settings::new_install()
     };
     let ctl = Rc::new(RefCell::new(demo::controller(settings, now).expect("demo")));
@@ -1576,27 +1585,42 @@ fn more_formats_lists_every_code_format_and_the_note_names_a_colour_without_hue(
     assert!(!r.state().get_scheme_no_hue());
 }
 
+/// The button fits and opens its menu at each width and text size, with the one-time hint bar above the tab (as on a
+/// first run) and without it. The bar's height comes out of the tab's, so that case is given the height it takes.
 #[test]
 fn the_more_formats_button_fits_and_opens_its_menu_at_every_text_size() {
-    for (width, scale) in [(260_u32, 1.0_f32), (260, 1.5), (320, 2.25), (480, 1.0)] {
-        let r = rig(false, (width, 1400));
-        r.set_text_scale(scale);
-        let at = format!("{width}px, text x{scale}");
-        let button = r.by_label(AccessibleRole::Button, "More formats…");
-        let (p, s) = (button.absolute_position(), button.size());
-        assert!(s.height >= 24.0 && s.width >= 24.0, "{at}: {s:?}");
-        assert!(
-            p.x >= 0.0 && p.x + s.width <= width as f32,
-            "{at}: x {} w {}",
-            p.x,
-            s.width
-        );
-        button.invoke_accessible_default_action();
-        r.settle();
-        assert_eq!(r.state().get_popup(), 5, "{at}: the menu is open");
-        r.press(&key(Key::Escape));
-        assert_eq!(r.state().get_popup(), 0, "{at}: Esc closes only the menu");
-        assert!(r.h.component.get_colours_open(), "{at}");
+    for hint_up in [false, true] {
+        for (width, scale) in [(260_u32, 1.0_f32), (260, 1.5), (320, 2.25), (480, 1.0)] {
+            let height = if hint_up { 1800 } else { 1400 };
+            let r = rig_with_hints(false, (width, height), !hint_up);
+            r.set_text_scale(scale);
+            let at = format!("{width}px, text x{scale}, hint {hint_up}");
+            if hint_up {
+                let close = r.by_label(AccessibleRole::Button, "Dismiss this hint");
+                let (p, s) = (close.absolute_position(), close.size());
+                assert!(s.height >= 24.0 && s.width >= 24.0, "{at}: {s:?}");
+                assert!(
+                    p.x >= 0.0 && p.x + s.width <= width as f32,
+                    "{at}: hint x {}",
+                    p.x
+                );
+            }
+            let button = r.by_label(AccessibleRole::Button, "More formats…");
+            let (p, s) = (button.absolute_position(), button.size());
+            assert!(s.height >= 24.0 && s.width >= 24.0, "{at}: {s:?}");
+            assert!(
+                p.x >= 0.0 && p.x + s.width <= width as f32,
+                "{at}: x {} w {}",
+                p.x,
+                s.width
+            );
+            button.invoke_accessible_default_action();
+            r.settle();
+            assert_eq!(r.state().get_popup(), 5, "{at}: the menu is open");
+            r.press(&key(Key::Escape));
+            assert_eq!(r.state().get_popup(), 0, "{at}: Esc closes only the menu");
+            assert!(r.h.component.get_colours_open(), "{at}");
+        }
     }
 }
 
