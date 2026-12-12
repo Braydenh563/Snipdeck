@@ -1333,6 +1333,7 @@ where
         wire!(on_board_menu_dismissed, |ctl| ctl.main_board_menu_close());
         wire!(on_toast_undo, |ctl| ctl.toast_action());
         wire!(on_toast_dismissed, |ctl| ctl.toast_dismiss());
+        wire!(on_hint_dismissed, |ctl| ctl.dismiss_hint());
         wire!(on_toast_edit, |ctl| {
             for effect in ctl.toast_edit() {
                 if let Effect::EditItem(id) = effect {
@@ -1991,6 +1992,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if differs(&|p| look_key(p) == look_key(screen)) {
         apply_look(window, screen);
     }
+    window.set_hint(screen.hint.map_or(-1, |h| to_i32(h.index())));
     window.set_colour_can_open(screen.colours_tab);
     if differs(&|p| p.colour_block == screen.colour_block) {
         set_colour_block(window, screen.colour_block.as_ref());

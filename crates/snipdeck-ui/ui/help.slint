@@ -263,6 +263,8 @@ export component HelpWindow inherits Window {
                         // languages whose button names are long (audit EXTRAS-15).
                         VerticalLayout {
                             padding-top: Space.s2;
+                            // The standard caption gap: the caption below must not sit on the last button.
+                            padding-bottom: Space.s2;
                             spacing: Space.s2;
                             alignment: start;
                             HorizontalLayout {

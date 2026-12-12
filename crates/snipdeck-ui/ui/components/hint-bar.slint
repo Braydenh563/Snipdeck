@@ -1,0 +1,58 @@
+import { Theme, Type, Space, Radius, Fonts } from "../theme.slint";
+import { Icons } from "../icons.slint";
+import { Icon } from "icon.slint";
+import { IconButton, IconButtonSize } from "icon-button.slint";
+
+// A one-time hint (learnability pass): one short line the first time a feature's surface appears, with a close button.
+// The host decides which hint shows and records it as seen; this draws it. It sits in the window's column above the list,
+// so it pushes the rows down while it is up and gives the room back when it goes.
+export component HintBar inherits Rectangle {
+    in property <string> text;
+    // The close button's name and tooltip ("Dismiss this hint").
+    in property <string> dismiss-label;
+    callback dismissed();
+
+    background: Theme.accent-subtle;
+    accessible-role: groupbox;
+    accessible-label: root.text;
+    // A hint that comes up by itself is read once, without taking the focus.
+    accessible-live-region: AccessibleLiveness.polite;
+    height: row.preferred-height;
+
+    row := HorizontalLayout {
+        padding-left: Space.s3;
+        padding-right: Space.s1;
+        padding-top: Space.s1;
+        padding-bottom: Space.s1;
+        spacing: Space.s2;
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                source: Icons.lightbulb;
+                size: Space.s4;
+                tint: Theme.accent-text;
+            }
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: root.text;
+            color: Theme.text-primary;
+            font-family: Fonts.sans;
+            font-size: Type.sm;
+            vertical-alignment: center;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                icon: Icons.x;
+                size: IconButtonSize.sm;
+                scaled: true;
+                tooltip: root.dismiss-label;
+                own-tooltip: true;
+                clicked => { root.dismissed(); }
+            }
+        }
+    }
+}

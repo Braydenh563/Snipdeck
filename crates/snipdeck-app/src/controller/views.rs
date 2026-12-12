@@ -373,6 +373,8 @@ pub struct View {
     pub accent: Option<Accent>,
     /// The paste stack, while items are marked or it runs.
     pub stack: Option<StackView>,
+    /// The one-time hint the Panel shows (a line above the list), if any.
+    pub hint: Option<crate::hints::Hint>,
     /// Animations are off: the `reduce_motion` setting, or Windows' "Animation effects" off.
     pub reduced_motion: bool,
     /// The toast, if one is showing.

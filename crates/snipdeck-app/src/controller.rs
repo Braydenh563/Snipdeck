@@ -23,6 +23,7 @@ mod dock_ctl;
 mod editor_ctl;
 mod eyedrop_ctl;
 mod group_ctl;
+mod hint_ctl;
 mod history_ctl;
 #[cfg(test)]
 mod item_menu;
@@ -305,6 +306,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     queue: PasteQueue,
     /// The items marked for a paste stack, in marking order.
     stack: Vec<ItemId>,
+    /// The one-time hint on screen, if any.
+    hints: crate::hints::Hints,
     /// The arrow keys move or size the floating Panel (the Window menu's Move and Size).
     frame_keys: Option<panel::FrameKeys>,
     /// Which of the Panel's two menus is open (never both).
@@ -657,6 +660,7 @@ where
             fill_seq: 0,
             queue: PasteQueue::default(),
             stack: Vec::new(),
+            hints: crate::hints::Hints::default(),
             frame_keys: None,
             menu: PanelMenu::None,
             symbol_menu: None,
@@ -889,6 +893,7 @@ where
             high_contrast: self.look().high_contrast,
             accent: self.accent(),
             stack: self.stack_view(),
+            hint: self.hints.showing(crate::hints::HintWindow::Panel),
             reduced_motion: self.look().reduce_motion,
             toast: self.toast_view(),
             history: self.history_view(),

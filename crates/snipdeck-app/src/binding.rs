@@ -802,6 +802,8 @@ where
         if !picked.is_empty() {
             self.apply(&picked);
         }
+        let colours_open = window.get_colours_open();
+        self.controller.borrow_mut().offer_panel_hints(colours_open);
         let view = self.controller.borrow().view();
         // A hidden Panel is not drawn: showing it draws (see `Effect::ShowPanel`).
         let visible = window.window().is_visible() || !self.been_shown.get();
@@ -1559,6 +1561,7 @@ where
         wire!(on_toast_undo, |ctl| ctl.toast_action());
         wire_effects!(on_toast_edit, |ctl| ctl.toast_edit());
         wire!(on_toast_dismissed, |ctl| ctl.toast_dismiss());
+        wire!(on_hint_dismissed, |ctl| ctl.dismiss_hint());
         {
             let core = Rc::clone(&core);
             window.on_paste_create_requested(move || {
@@ -2413,6 +2416,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
             .map_or_else(SharedString::new, |t| t.name.as_str().into()),
     );
     window.set_marked_count(to_i32(view.marked_count));
+    window.set_hint(view.hint.map_or(-1, |h| to_i32(h.index())));
     window.set_trash_focus_row(view.focus_row.map_or(-1, to_i32));
     window.set_has_groups(view.rows.iter().any(|r| r.header.is_some()));
     window.set_palette(model(palette_swatches(&view.palette).into_iter()));

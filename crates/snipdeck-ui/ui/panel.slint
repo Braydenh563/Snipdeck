@@ -51,6 +51,8 @@ import { Dialog, DialogVariant } from "components/dialog.slint";
 import { ItemViewer, ViewerData } from "components/item-viewer.slint";
 import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton, IconButtonSize } from "components/icon-button.slint";
+import { HintBar } from "components/hint-bar.slint";
+import { HintTexts } from "hint_texts.slint";
 import { Keycap } from "components/keycap.slint";
 import { DockHandle } from "components/dock-handle.slint";
 import { QuickAdd } from "components/quick-add.slint";
@@ -514,6 +516,9 @@ export component PanelWindow inherits Window {
     callback add-from-clipboard();
     // ---- Selection (O45): Ctrl+click, Shift+click, Ctrl+A, Shift+Up/Down; the bulk bar acts on it ----
     in property <int> marked-count: 0;
+    // The one-time hint shown above the list (an index into `HintTexts`); -1 = none.
+    in property <int> hint: -1;
+    callback hint-dismissed();
     // The header's Select and Delete modes (O50): the host owns them (Esc and Done end them); the Select mode only
     // gives every row a checkbox and makes a plain click mark it, on the same marks and bulk bar as Ctrl+click.
     in property <bool> select-mode: false;
@@ -2464,6 +2469,13 @@ export component PanelWindow inherits Window {
                     tip(text, left, top, w, h, on) => { root.tip-set(text, left, top, w, h, on); }
                 }
 
+                // ---- A one-time hint: one line above the list, until it is dismissed ---------------------
+                if root.hint >= 0: HintBar {
+                    text: HintTexts.text(root.hint);
+                    dismiss-label: HintTexts.dismiss;
+                    dismissed => { root.hint-dismissed(); }
+                }
+
                 // ---- The deck ---------------------------------------------------------------------------
                 deck := Rectangle {
                     vertical-stretch: 1;
@@ -3229,12 +3241,9 @@ export component PanelWindow inherits Window {
                                 text: @tr("Back");
                                 size: ButtonSize.sm;
                                 enabled: root.stack-position > 0;
-                                tooltip: root.stack-position == 0 ? @tr("You are at the first item")
-                                    : (root.stack-back-chord == "" ? @tr("Paste the previous item again") : @tr("Paste the previous item again ({})", root.stack-back-chord));
+                                disabled-reason: @tr("You are at the first item");
+                                tooltip: root.stack-back-chord == "" ? @tr("Paste the previous item again") : @tr("Paste the previous item again ({})", root.stack-back-chord);
                                 clicked => { root.stack-back(); }
-                            }
-                            if root.stack-position == 0: TouchArea {
-                                changed has-hover => { root.tip-set(stack-back-button.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover); }
                             }
                         }
                         Rectangle {
@@ -3243,14 +3252,11 @@ export component PanelWindow inherits Window {
                                 text: @tr("Paste next");
                                 size: ButtonSize.sm;
                                 enabled: root.pastes;
-                                // Why it is off is the tooltip too: a disabled button gets no hover of its own (the cover below).
-                                tooltip: !root.pastes ? @tr("Switch to the app you want to paste into first")
-                                    : (root.stack-chord == "" || root.stack-chord-failed ? @tr("Paste the next item") : @tr("Paste the next item ({})", root.stack-chord));
+                                // Why it is off is the tooltip and part of the name (the button's own `disabled-reason`).
+                                disabled-reason: @tr("Switch to the app you want to paste into first");
+                                tooltip: root.stack-chord == "" || root.stack-chord-failed ? @tr("Paste the next item") : @tr("Paste the next item ({})", root.stack-chord);
                                 y: (parent.height - self.height) / 2;
                                 clicked => { root.stack-pasted-next(); }
-                            }
-                            if !root.pastes: TouchArea {
-                                changed has-hover => { root.tip-set(stack-next-button.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover); }
                             }
                         }
                         Rectangle {
@@ -3259,12 +3265,9 @@ export component PanelWindow inherits Window {
                                 text: @tr("Restart");
                                 size: ButtonSize.sm;
                                 enabled: root.stack-position > 0;
-                                tooltip: root.stack-position == 0 ? @tr("You are at the first item")
-                                    : (root.stack-restart-chord == "" ? @tr("Start again from the first item") : @tr("Start again from the first item ({})", root.stack-restart-chord));
+                                disabled-reason: @tr("You are at the first item");
+                                tooltip: root.stack-restart-chord == "" ? @tr("Start again from the first item") : @tr("Start again from the first item ({})", root.stack-restart-chord);
                                 clicked => { root.stack-restart(); }
-                            }
-                            if root.stack-position == 0: TouchArea {
-                                changed has-hover => { root.tip-set(stack-restart-button.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover); }
                             }
                         }
                     }

@@ -31,6 +31,8 @@ import { BoardSwitcher } from "components/board-switcher.slint";
 import { SearchField } from "components/text_field.slint";
 import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton, IconButtonSize } from "components/icon-button.slint";
+import { HintBar } from "components/hint-bar.slint";
+import { HintTexts } from "hint_texts.slint";
 import { EmptyState, EmptyStateKind } from "components/empty_state.slint";
 import { Toast, ToastKind, ToastPhase, Skeleton, SkeletonKind } from "components/feedback.slint";
 import { Menu, MenuEntry } from "components/menu.slint";
@@ -446,6 +448,9 @@ export component MainWindow inherits Window {
     out property <int> suggest-current: suggest.current;
     callback suggest-requested(string, int);
     callback suggest-dismissed();
+    // The one-time hint to show above the list (an index into HintTexts), or -1 for none.
+    in property <int> hint: -1;
+    callback hint-dismissed();
     callback suggest-chosen(int);
     callback section-selected(MainSection, int);
     callback view-changed(MainView);
@@ -2394,7 +2399,8 @@ export component MainWindow inherits Window {
                                     scaled: true;
                                     side-override: root.ctl-h - 2 * Space.s0-5;
                                     icon: Icons.squares-four;
-                                    tooltip: root.has-groups ? @tr("Tile view is not available while the list has groups") : @tr("Tile view");
+                                    tooltip: @tr("Tile view");
+                                    disabled-reason: @tr("Tile view is not available while the list has groups");
                                     own-tooltip: true;
                                     // Groups draw rows, never tiles: the button rests while they show.
                                     enabled: !root.has-groups;
@@ -2437,6 +2443,7 @@ export component MainWindow inherits Window {
                                 text: root.toolbar-tight ? "" : @tr("New item");
                                 a11y-label: @tr("New item");
                                 tooltip: @tr("New item");
+                                disabled-reason: @tr("Items are added in a list, not in the Trash");
                                 // One command with Ctrl+N (the quick-add row in an open list); nothing to add into in the Trash.
                                 enabled: !root.in-trash;
                                 clicked => { root.new-item(); }
@@ -2510,6 +2517,12 @@ export component MainWindow inherits Window {
                             }
                         }
                     }
+                }
+
+                if root.hint >= 0: HintBar {
+                    text: HintTexts.text(root.hint);
+                    dismiss-label: HintTexts.dismiss;
+                    dismissed => { root.hint-dismissed(); }
                 }
 
                 // ---- Colour-label filter ----------------------------------------------------------

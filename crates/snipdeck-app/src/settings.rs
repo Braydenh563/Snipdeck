@@ -982,6 +982,9 @@ pub struct Settings {
     pub onboarded: bool,
     /// The one-time "Snipdeck is running" notice of a hidden start has been shown.
     pub running_notice_seen: bool,
+    /// The ids of the one-time hints already shown (`hints::Hint::id`): a hint is written here the moment it shows and
+    /// never shows again. Unknown ids are kept, so a newer version's hints stay seen after a downgrade.
+    pub hints_seen: Vec<String>,
     /// The item editor's "More options" (Kind, Title, Colour, Tags, Privacy) is open.
     pub editor_more_open: bool,
     /// The Panel's rows show their 1 to 9 quick-use numbers (the keys work either way).
@@ -1105,6 +1108,7 @@ impl Default for Settings {
             dock: DockSettings::default(),
             onboarded: false,
             running_notice_seen: false,
+            hints_seen: Vec::new(),
             editor_more_open: false,
             show_numbers: true,
             show_symbols_tab: true,
@@ -1386,6 +1390,7 @@ impl Settings {
         field!(dock);
         field!(onboarded);
         field!(running_notice_seen);
+        field!(hints_seen);
         field!(editor_more_open);
         field!(show_numbers);
         field!(show_symbols_tab);
@@ -1508,6 +1513,12 @@ impl Settings {
     /// later action loses).
     pub fn sanitize(&mut self) {
         self.version = VERSION;
+        {
+            let mut once = std::collections::BTreeSet::new();
+            self.hints_seen
+                .retain(|h| !h.is_empty() && h.len() <= 32 && once.insert(h.clone()));
+            self.hints_seen.truncate(64);
+        }
         self.panel_width = self
             .panel_width
             .clamp(*PANEL_WIDTH.start(), *PANEL_WIDTH.end());
