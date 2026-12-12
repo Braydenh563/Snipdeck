@@ -11051,7 +11051,7 @@ impl TextFormat | crates/snipdeck-symbols/src/formatted.rs:23
 tags | crates/snipdeck-symbols/src/formatted.rs:34
 control | crates/snipdeck-symbols/src/formatted.rs:45
 formatted_html | crates/snipdeck-symbols/src/formatted.rs:59
-formatted_rtf | crates/snipdeck-symbols/src/formatted.rs:93
+formatted_rtf | crates/snipdeck-symbols/src/formatted.rs:95
 
 ### crates/snipdeck-symbols/src/icon.rs
 
@@ -12237,7 +12237,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-symbols/tests/audit_symbols.rs` | 14 |
 | `crates/snipdeck-symbols/tests/catalog.rs` | 7 |
 | `crates/snipdeck-symbols/tests/fancy.rs` | 21 |
-| `crates/snipdeck-symbols/tests/formatted.rs` | 5 |
+| `crates/snipdeck-symbols/tests/formatted.rs` | 6 |
 | `crates/snipdeck-symbols/tests/glyphs.rs` | 2 |
 | `crates/snipdeck-symbols/tests/icon.rs` | 4 |
 | `crates/snipdeck-symbols/tests/lazy.rs` | 1 |
