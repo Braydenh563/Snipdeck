@@ -340,15 +340,10 @@ where
         } else {
             None
         };
-        let mut surfaces = super::hint_ctl::row_surfaces(
+        self.offer_main_hints(
             rows.iter()
                 .map(|r| (r.header.is_some(), r.sensitive, r.kind)),
-            self.main.section() != Section::Trash && self.main.section() != Section::Recent,
         );
-        if self.main.board_menu_open() {
-            surfaces.push(crate::hints::Hint::Boards);
-        }
-        self.offer_hints(crate::hints::HintWindow::Main, &surfaces);
         MainScreen {
             hint: self.hints.showing(crate::hints::HintWindow::Main),
             detail,

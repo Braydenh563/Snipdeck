@@ -78,6 +78,19 @@ where
         }
     }
 
+    /// The Main window shows these rows `(is a header, sensitive, kind)`; called before each draw of it.
+    pub(super) fn offer_main_hints(&mut self, rows: impl Iterator<Item = (bool, bool, ItemKind)>) {
+        let section = self.main.section();
+        let mut surfaces = row_surfaces(
+            rows,
+            section != super::Section::Trash && section != super::Section::Recent,
+        );
+        if self.main.board_menu_open() {
+            surfaces.push(Hint::Boards);
+        }
+        self.offer_hints(HintWindow::Main, &surfaces);
+    }
+
     /// The Panel shows its rows; `colours_open` is the Colours tab. Called before each draw of the Panel.
     pub fn offer_panel_hints(&mut self, colours_open: bool) {
         if self.hints_done_for(HintWindow::Panel) {
