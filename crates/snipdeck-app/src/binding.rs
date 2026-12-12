@@ -245,6 +245,7 @@ pub struct Binding {
     start_hidden: Rc<dyn Fn()>,
     files_hover: Rc<dyn Fn(bool)>,
     file_dropped: Rc<dyn Fn(String)>,
+    explorer_save: Rc<dyn Fn(&snipdeck_platform::handover::SaveBatch)>,
 }
 
 impl std::fmt::Debug for Binding {
@@ -356,6 +357,12 @@ impl Binding {
     /// added together, to the list the Panel shows.
     pub fn file_dropped(&self, path: String) {
         (self.file_dropped)(path);
+    }
+
+    /// Explorer's "Save to Snipdeck" / "Save path to Snipdeck" reached this instance: the files
+    /// become items in the list the Panel shows, with a toast. No window is shown.
+    pub fn explorer_save(&self, batch: &snipdeck_platform::handover::SaveBatch) {
+        (self.explorer_save)(batch);
     }
 
     /// The Panel is shown on `monitor`: put it where the user left it there, if they did.
@@ -1854,6 +1861,10 @@ where
                         true
                     });
                 })
+            },
+            explorer_save: {
+                let core = Rc::clone(&core);
+                Rc::new(move |batch| core.act(|ctl| ctl.explorer_save(batch)))
             },
         }
     }

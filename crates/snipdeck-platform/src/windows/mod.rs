@@ -15,6 +15,7 @@
 //! | [`screen`] | Mouse position and the work area and scale of the monitor under a point |
 //! | [`hotkey`] | Global hotkeys on a dedicated thread |
 //! | [`autostart`] | Start with Windows (`HKCU\...\Run`) |
+//! | [`explorer_menu`] | The Explorer right-click entries (`HKCU\Software\Classes\*\shell`) |
 //! | [`package`] | Packaged (MSIX / Store) mode: package identity, startup-task launch and autostart |
 //! | [`single_instance`] | One running instance; a second launch signals the first |
 //! | [`console`] | Attach to the parent's console so `--help` and `--check-db` can print |
@@ -23,6 +24,7 @@
 //! | [`shell_open`] | `ShellExecuteW` "open" with its result checked |
 //! | [`dpi`] | Per-monitor DPI awareness for windows created before the UI toolkit's |
 //! | [`dwm`] | Title bar theme and corner preference (DWM attributes), Windows build number |
+//! | [`explorer_menu`] | The Explorer right-click entries (`HKCU\Software\Classes\*\shell`) |
 //! | [`dpapi`] | `CryptProtectData` wrappers for the sensitive-items key |
 //! | [`tray`] | `WinTray`: [`crate::tray::Tray`] via `Shell_NotifyIconW` (v4), menu, `TaskbarCreated` |
 //! | [`regional`] | The regional short date and time patterns (`GetLocaleInfoEx`) |
@@ -45,6 +47,7 @@ pub mod dwm;
 pub mod edge_reset;
 pub mod erase;
 pub mod exception;
+pub mod explorer_menu;
 pub mod eyedrop;
 pub mod file_dialog;
 pub mod hello;

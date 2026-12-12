@@ -41,6 +41,7 @@ mod click_modes;
 mod colour_main;
 mod colours;
 mod dock;
+mod explorer_save;
 mod group_nesting;
 mod item_menu_parity;
 mod look_settings;

@@ -150,6 +150,9 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; ValueType: none; ValueName: "Snipdeck"; Flags: uninsdeletevalue
 ; The data folder the app records when it is not the default (crates/snipdeck-platform/src/data_record.rs).
 Root: HKCU; Subkey: "Software\Snipdeck"; ValueType: none; Flags: uninsdeletekey
+; Explorer's right-click entries (crates/snipdeck-platform/src/explorer_menu.rs): the app writes them.
+Root: HKCU; Subkey: "Software\Classes\*\shell\Snipdeck.SaveFile"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\*\shell\Snipdeck.SavePath"; ValueType: none; Flags: uninsdeletekey
 ; File association and URL scheme, written from packaging/registration.json (per user, so under Software\Classes).
 Root: HKCU; Subkey: "Software\Classes\.snipdeck"; ValueType: string; ValueName: ""; ValueData: "Snipdeck.Archive"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\Snipdeck.Archive"; ValueType: string; ValueName: ""; ValueData: "Snipdeck archive"; Flags: uninsdeletekey

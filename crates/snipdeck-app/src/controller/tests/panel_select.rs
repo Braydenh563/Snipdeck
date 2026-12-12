@@ -886,7 +886,7 @@ fn a_seeded_new_item_ignores_a_parked_new_item_draft() {
 }
 
 /// A PNG of one pixel, for a pasted screenshot.
-fn tiny_png() -> Vec<u8> {
+pub(super) fn tiny_png() -> Vec<u8> {
     let mut out = Vec::new();
     let mut encoder = png::Encoder::new(&mut out, 1, 1);
     encoder.set_color(png::ColorType::Rgb);
@@ -898,7 +898,7 @@ fn tiny_png() -> Vec<u8> {
 }
 
 /// Files in a temp folder, named and filled as given, and their paths as Explorer lists them.
-fn files_in(dir: &tempfile::TempDir, files: &[(&str, &[u8])]) -> Vec<String> {
+pub(super) fn files_in(dir: &tempfile::TempDir, files: &[(&str, &[u8])]) -> Vec<String> {
     files
         .iter()
         .map(|(name, bytes)| {
