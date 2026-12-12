@@ -305,6 +305,12 @@ pub enum ToastMessage {
         /// Whether that is a board (else a list).
         board: bool,
     },
+    /// "Restored board “Work”": a deleted board came back (Undo, or restored from the Trash),
+    /// with the lists and items that went with it.
+    BoardRestored {
+        /// The board's name.
+        name: String,
+    },
     /// "Restored list “Work”", with the list that kept its items when it was deleted ("Its items
     /// stayed in “Code”"); `None`: nothing is known to have been kept. Only for a list deleted
     /// before its items were recorded (see [`ToastMessage::ListRestoredItems`]).

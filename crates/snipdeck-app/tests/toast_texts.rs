@@ -182,10 +182,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::ShortcutTip { .. } => 151,
         ToastMessage::NothingToCapture => 152,
         ToastMessage::RestoredWith { .. } => 153,
+        ToastMessage::BoardRestored { .. } => 154,
     }
 }
 
-const VARIANTS: usize = 154;
+const VARIANTS: usize = 155;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -238,6 +239,7 @@ fn samples() -> Vec<ToastMessage> {
             name: s("Code"),
             board: false,
         },
+        M::BoardRestored { name: s("Work") },
         M::TooLargeToSave,
         M::NoListToSave,
         M::SavedFromClipboard { list: s("Notes") },
@@ -719,6 +721,10 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 board: false
             }),
             "Restored 2 items; the list \u{201c}Code\u{201d} came back with it"
+        );
+        assert_eq!(
+            said(ToastMessage::BoardRestored { name: s("Work") }),
+            "Restored board \u{201c}Work\u{201d}"
         );
         assert_eq!(
             said(ToastMessage::ListRestored {

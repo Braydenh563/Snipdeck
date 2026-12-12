@@ -1488,6 +1488,28 @@ fn deleting_a_board_trashes_it_at_once_and_undo_restores_it() {
     ctl.main_undo();
     assert_eq!(ctl.store().boards().unwrap().len(), 2);
     assert_eq!(ctl.main_screen().board_name, "Work");
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::BoardRestored {
+            name: "Personal".into()
+        },
+        "the undo names the board, not \"Restored 1 item\""
+    );
+}
+
+#[test]
+fn restoring_a_board_from_the_trash_names_the_board() {
+    let mut ctl = seeded();
+    let personal = board_id(&ctl, "Personal");
+    ctl.main_delete_board(personal);
+    ctl.main_open(Section::Trash);
+    ctl.main_action(MainAction::Restore, 0);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::BoardRestored {
+            name: "Personal".into()
+        }
+    );
 }
 
 #[test]
@@ -3550,6 +3572,10 @@ fn restoring_an_item_of_a_trashed_board_names_the_board_and_undo_puts_it_back() 
         "the board the person deleted is deleted again"
     );
     let trashed = ctl.store().trashed().unwrap();
-    assert_eq!(trashed.len(), 1, "one Trash entry: the board, with the item inside");
+    assert_eq!(
+        trashed.len(),
+        1,
+        "one Trash entry: the board, with the item inside"
+    );
     assert!(matches!(trashed[0].target, Trashable::Board(_)));
 }

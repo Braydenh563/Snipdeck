@@ -290,6 +290,9 @@ export global ToastTexts {
     pure public function items-trashed(count: int) -> string {
         return @tr("Moved {} item to the Trash" | "Moved {} items to the Trash" % count, count);
     }
+    pure public function board-restored(name: string) -> string {
+        return @tr("Restored board “{}”", name);
+    }
     pure public function list-restored(name: string) -> string {
         return @tr("Restored list “{}”", name);
     }

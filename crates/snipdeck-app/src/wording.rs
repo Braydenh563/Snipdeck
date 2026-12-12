@@ -427,6 +427,7 @@ where
             count(total.saturating_sub(*back)),
         ),
         ToastMessage::Restored { count: n } => t.invoke_restored(count(*n)),
+        ToastMessage::BoardRestored { name } => t.invoke_board_restored(name.into()),
         ToastMessage::RestoredWith {
             count: n,
             name,

@@ -40,7 +40,7 @@ export component BoardManager inherits Window {
     min-height: root.min-window-height;
     preferred-width: max(560px, root.min-window-width);
     // Sized to its rows (no taller than 640px, then the list scrolls), not a fixed tall window.
-    out property <length> fit-height: max(root.min-window-height, min(640px, max(420px, 2 * Space.s4 + 3 * Space.s3 + intro.preferred-height + root.boards.length * root.row-h + close-row.preferred-height)));
+    out property <length> fit-height: max(root.min-window-height, min(640px, 2 * Space.s4 + 3 * Space.s3 + intro.preferred-height + root.boards.length * root.row-h + close-row.preferred-height));
     preferred-height: root.fit-height;
 
     in property <bool> dark: false;
@@ -83,16 +83,16 @@ export component BoardManager inherits Window {
     out property <length> row-h: max(Space.hit * SystemLook.text-scale + Space.s3, Type.line-base * 2 + Space.s3);
     // The row the keyboard is on.
     in-out property <int> cursor: 0;
+    // F6 counts here: each press moves the keyboard to the toast's Undo (see Toast.focus-request).
+    property <int> toast-focus-ticks: 0;
+    property <bool> toast-keys: false;
+    changed toast-text => { if (root.toast-text == "") { root.toast-keys = false; } }
 
     function ask-delete(i: int) {
         if (root.boards.length < 2) {
             return;
         }
         if (root.boards[i].home) {
-            return;
-        }
-        if (root.boards[i].lists == 0) {
-            root.delete-requested(i);
             return;
         }
         root.delete-index = i;
@@ -134,6 +134,16 @@ export component BoardManager inherits Window {
             }
             if (event.text == Key.F1) {
                 root.help-requested();
+                return accept;
+            }
+            // F6 and Esc: the toast's Undo is reachable from the keyboard, and Esc on it drops the toast.
+            if (event.text == Key.F6 && root.toast-text != "") {
+                root.toast-focus-ticks += 1;
+                return accept;
+            }
+            if (event.text == Key.Escape && root.toast-text != "" && root.toast-keys) {
+                scope.focus();
+                root.toast-dismissed();
                 return accept;
             }
             if ((event.text == "z" || event.text == "Z" || event.text == "\u{1a}") && event.modifiers.control && !event.modifiers.alt) {
@@ -215,7 +225,8 @@ export component BoardManager inherits Window {
                         background: root.cursor == i ? Theme.bg-hover : transparent;
                         accessible-role: list-item;
                         accessible-label: board.home ? @tr("{} (default)", board.name) : board.name;
-                        accessible-description: @tr("{n} list" | "{n} lists" % board.lists) + ", " + @tr("{n} item" | "{n} items" % board.items);
+                        // The reason a board cannot be deleted is read with the row: a disabled button is skipped by Tab.
+                        accessible-description: @tr("{n} list" | "{n} lists" % board.lists) + ", " + @tr("{n} item" | "{n} items" % board.items) + (root.boards.length < 2 ? ". " + @tr("The only board can’t be deleted") : board.home ? ". " + @tr("Snipdeck always keeps the default board") : "");
 
                         // Dragging the row moves it by the rows the pointer passes (the buttons and keys do the same one step at a time).
                         property <int> drop-to: i;
@@ -407,12 +418,16 @@ export component BoardManager inherits Window {
                     let i = root.delete-index;
                     root.delete-index = -1;
                     root.delete-requested(i);
+                    // The Delete button goes with the dialog: the keyboard returns to the list, on the row now at the cursor.
+                    scope.focus();
                 }
             }
         }
     }
 
     if root.toast-text != "": Toast {
+        focus-request: root.toast-focus-ticks;
+        keyboard-changed(here) => { root.toast-keys = here; }
         text: root.toast-text;
         kind: root.toast-kind;
         phase: root.toast-phase;

@@ -861,7 +861,11 @@ mod tests {
             "Library",
         );
         assert_eq!(near.status, Status::Warn);
-        assert!(near.detail.to_string().contains("8192 MB"), "{}", near.detail);
+        assert!(
+            near.detail.to_string().contains("8192 MB"),
+            "{}",
+            near.detail
+        );
         let fine = only(
             &Fake {
                 attachments: Some(limit / 5 * 4 - 1),

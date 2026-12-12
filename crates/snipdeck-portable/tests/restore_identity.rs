@@ -399,7 +399,9 @@ fn a_restored_older_board_does_not_become_the_home_board() {
         .unwrap();
     assert!(restored.created_at > home.created_at);
     assert!(restored.updated_at >= restored.created_at);
-    fresh.trash(Trashable::Board(restored.id), at(10_100)).unwrap();
+    fresh
+        .trash(Trashable::Board(restored.id), at(10_100))
+        .unwrap();
 }
 
 #[test]

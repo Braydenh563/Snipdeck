@@ -3608,6 +3608,9 @@ msgstr "Ausgewählten Textbaustein wiederherstellen"
 msgid "Restore the backup of {}"
 msgstr "Sicherung vom {} wiederherstellen"
 
+msgid "Restored board “{}”"
+msgstr "Board „{}“ wiederhergestellt"
+
 msgid "Restored list “{}”"
 msgstr "Liste „{}“ wiederhergestellt"
 

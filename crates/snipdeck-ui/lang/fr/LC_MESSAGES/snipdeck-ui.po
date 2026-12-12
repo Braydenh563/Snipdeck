@@ -3608,6 +3608,9 @@ msgstr "Restaurer l’extrait sélectionné"
 msgid "Restore the backup of {}"
 msgstr "Restaurer la sauvegarde du {}"
 
+msgid "Restored board “{}”"
+msgstr "Tableau « {} » restauré"
+
 msgid "Restored list “{}”"
 msgstr "Liste « {} » restaurée"
 

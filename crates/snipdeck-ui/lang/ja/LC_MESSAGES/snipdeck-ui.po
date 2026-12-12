@@ -3591,6 +3591,9 @@ msgstr "選択したスニペットを元に戻す"
 msgid "Restore the backup of {}"
 msgstr "{} のバックアップを復元"
 
+msgid "Restored board “{}”"
+msgstr "ボード「{}」を復元しました"
+
 msgid "Restored list “{}”"
 msgstr "リスト「{}」を復元しました"
 

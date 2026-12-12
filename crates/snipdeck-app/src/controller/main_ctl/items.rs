@@ -309,6 +309,14 @@ where
                         .map(|k| k.name.as_str().to_owned());
                     ToastMessage::ListRestored { name, kept_by }
                 }),
+                ([Trashable::Board(id)], _) => {
+                    self.store
+                        .board(*id)
+                        .ok()
+                        .map(|board| ToastMessage::BoardRestored {
+                            name: board.name.as_str().to_owned(),
+                        })
+                }
                 _ => None,
             }
             .unwrap_or_else(|| self.restored_message(count, &entries, &revived));

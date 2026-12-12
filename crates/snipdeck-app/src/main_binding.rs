@@ -727,6 +727,15 @@ where
         if opening {
             window.set_delete_index(-1);
             window.set_cursor(0);
+            // Sized to its rows before the first show, cut to the screen: left to Slint, the preferred height
+            // can be taller than a scaled screen (blind test 5, M9: 420x1175 on a 1200 px screen).
+            size_before_show(
+                window.window(),
+                (
+                    window.get_min_window_width().max(560.0),
+                    window.get_fit_height(),
+                ),
+            );
             place_over_owner(window.window());
             let _ = window.show();
             crate::ownership::opened(crate::ownership::Win::BoardManager);
