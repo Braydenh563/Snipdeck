@@ -35,6 +35,7 @@ pub(crate) mod group_walk;
 pub mod headless;
 pub mod hello_job;
 pub mod help_binding;
+pub mod hints;
 pub mod history;
 pub mod host;
 pub mod hotkey_health;
