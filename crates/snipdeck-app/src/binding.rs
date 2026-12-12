@@ -1606,6 +1606,7 @@ where
             }
         });
         wire_effects!(on_open_requested, |ctl| ctl.open_main_window());
+        wire!(on_lock_requested, |ctl| ctl.lock_now());
         wire!(on_undo_requested, |ctl| ctl.undo());
         wire!(on_redo_requested, |ctl| ctl.redo());
         wire_effects!(on_settings_requested, |_ctl| vec![Effect::OpenSettings]);
@@ -2316,6 +2317,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
             && p.hotkeys_paused == view.hotkeys_paused
             && p.stack == view.stack
             && p.history == view.history
+            && p.library_lock == view.library_lock
     }) || window.get_app_menu_open() != view.app_menu.is_some()
     {
         render_app_menu(window, view);
@@ -2526,6 +2528,8 @@ fn render_app_menu(window: &ui::PanelWindow, view: &View) {
         // The header's pin is there below 150 % text: the row would only repeat it. The rows of a group
         // that is not open are folded away (their indexes stay).
         hidden: (entry == AppMenuEntry::KeepOnTop && !pin_in_menu)
+            // Offered only while a master password is set and the sensitive items are unlocked.
+            || (entry == AppMenuEntry::LockNow && view.library_lock != Some(false))
             || entry
                 .group()
                 .is_some_and(|group| view.app_menu_group != Some(group)),
@@ -2535,6 +2539,11 @@ fn render_app_menu(window: &ui::PanelWindow, view: &View) {
     });
     window.set_app_menu_entries(model(entries));
     window.set_app_menu_open(view.app_menu.is_some());
+    window.set_library_lock(match view.library_lock {
+        None => 0,
+        Some(false) => 1,
+        Some(true) => 2,
+    });
 }
 
 pub(crate) fn model<T: Clone + 'static>(items: impl Iterator<Item = T>) -> ModelRc<T> {

@@ -76,16 +76,8 @@ msgstr "Una barra vertical o una llave literal dentro de un marcador de posició
 msgid "A literal brace in the text."
 msgstr "Una llave literal en el texto."
 
-msgid "A master password is on and your sensitive items are locked."
-msgstr "La contraseña maestra está activada y tus fragmentos sensibles están bloqueados."
-
-msgid "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minute without use."
-msgid_plural "A master password is on. Snipdeck asks for it when you first use a sensitive item and again after {} minutes without use."
-msgstr[0] "La contraseña maestra está activada. Snipdeck la pide la primera vez que usas un fragmento sensible y de nuevo tras {} minuto sin usarlo."
-msgstr[1] "La contraseña maestra está activada. Snipdeck la pide la primera vez que usas un fragmento sensible y de nuevo tras {} minutos sin usarlo."
-
-msgid "A master password locks your sensitive items."
-msgstr "Una contraseña maestra bloquea tus fragmentos sensibles."
+msgid "A master password locks them: using one then asks for it or Windows Hello, and Lock now locks them again."
+msgstr "Una contraseña maestra los bloquea: al usar uno se pide la contraseña o Windows Hello, y Bloquear ahora los vuelve a bloquear."
 
 msgid "A new list on this board"
 msgstr "Una lista nueva en este tablero"
@@ -2160,6 +2152,9 @@ msgstr "Bloquear tras"
 msgid "Lock later"
 msgstr "Bloquear más tarde"
 
+msgid "Lock now"
+msgstr "Bloquear ahora"
+
 msgid "Lock sooner"
 msgstr "Bloquear antes"
 
@@ -2232,8 +2227,8 @@ msgstr "Manual"
 msgid "Manual backup of {}, {}"
 msgstr "Copia manual del {}, {}"
 
-msgid "Mark an item Sensitive to hide it until you reveal it."
-msgstr "Marca un fragmento como sensible para ocultarlo hasta que lo muestres."
+msgid "Mark an item Sensitive: its text stays hidden until you press and hold on it."
+msgstr "Marca un fragmento como sensible: su texto permanece oculto hasta que mantengas pulsado el botón del ratón sobre él."
 
 msgid "Mark items (item menu › Add to paste stack), switch to your app, then press your Paste next shortcut once per item. Set one in Settings first."
 msgstr "Marca fragmentos (menú del fragmento › Añadir a la pila de pegado), cambia a tu aplicación y pulsa tu atajo de Pegar el siguiente una vez por fragmento. Defínelo antes en Configuración."
@@ -3814,6 +3809,20 @@ msgstr "Sensible"
 
 msgid "Sensitive item"
 msgstr "Fragmento sensible"
+
+msgid "Sensitive items are locked."
+msgstr "Los fragmentos sensibles están bloqueados."
+
+msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
+msgstr "Los fragmentos sensibles están bloqueados. Para usar, mostrar o editar uno se pide tu contraseña o Windows Hello."
+
+msgid "Sensitive items are unlocked now. They lock after {} minute without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+msgid_plural "Sensitive items are unlocked now. They lock after {} minutes without use, when you lock Windows or restart Snipdeck. Then they ask for your password or Windows Hello."
+msgstr[0] "Los fragmentos sensibles están desbloqueados. Se bloquean tras {} minuto sin usarlos, al bloquear Windows o al reiniciar Snipdeck. Después piden tu contraseña o Windows Hello."
+msgstr[1] "Los fragmentos sensibles están desbloqueados. Se bloquean tras {} minutos sin usarlos, al bloquear Windows o al reiniciar Snipdeck. Después piden tu contraseña o Windows Hello."
+
+msgid "Sensitive items are unlocked. Click to lock them now."
+msgstr "Los fragmentos sensibles están desbloqueados. Haz clic para bloquearlos ahora."
 
 msgid "Sensitive items can’t be typed in, so they have no trigger."
 msgstr "Los fragmentos sensibles no se pueden escribir, así que no tienen activador."
