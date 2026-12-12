@@ -40,6 +40,9 @@ export component IconButton inherits Rectangle {
     // current state), and a description for what the name leaves out (the shortcut).
     in property <string> a11y-name;
     in property <string> a11y-description;
+    // Why the button is off ("Select an item first"). While it is disabled and this is set, the reason is the tooltip
+    // (`reason-touch` catches the hover a disabled button does not get) and part of the accessible name.
+    in property <string> disabled-reason;
     out property <bool> has-hover: touch.has-hover && root.enabled;
     out property <bool> has-focus: scope.has-focus;
     // Each time this goes up the button takes the keyboard focus (the Panel hands it on after a row's delete).
@@ -52,9 +55,10 @@ export component IconButton inherits Rectangle {
     property <float> k: root.scaled ? SystemLook.text-scale : 1.0;
     property <length> side: root.side-override > 0px ? root.side-override : (root.size == IconButtonSize.sm ? Space.hit-min : Space.hit) * root.k;
     // The window's tooltip layer draws it (`TipLayer`, last in the window), so it is never under a later sibling or clipped.
+    property <bool> reason-shown: !root.enabled && root.disabled-reason != "";
     tip := TipSource {
-        text: root.tooltip;
-        wanted: root.own-tooltip && (root.has-hover || root.has-focus);
+        text: root.reason-shown ? root.disabled-reason : root.tooltip;
+        wanted: root.reason-shown ? reason-touch.has-hover : root.own-tooltip && (root.has-hover || root.has-focus);
         left: root.absolute-position.x;
         top: root.absolute-position.y;
         box-width: root.width;
@@ -80,7 +84,7 @@ export component IconButton inherits Rectangle {
     opacity: root.enabled || SystemLook.high-contrast ? 1.0 : 0.7;
     forward-focus: scope;
     accessible-role: button;
-    accessible-label: root.a11y-name != "" ? root.a11y-name : root.tooltip;
+    accessible-label: (root.a11y-name != "" ? root.a11y-name : root.tooltip) + (root.reason-shown ? ": " + root.disabled-reason : "");
     accessible-description: root.a11y-description;
     accessible-enabled: root.enabled;
     accessible-checkable: root.toggle;
@@ -130,6 +134,10 @@ export component IconButton inherits Rectangle {
             tip.close();
             root.clicked();
         }
+    }
+
+    reason-touch := TouchArea {
+        enabled: root.reason-shown;
     }
 
     scope := FocusScope {

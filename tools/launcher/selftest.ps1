@@ -50,6 +50,22 @@ function Invoke-SelfTest {
             }
             return (($seq -join ',') -eq 'retry-5,retry-20,http-no-multiplex,offline')
         }
+        Test-Case 'remedy order for out of memory: 2 jobs, 1 job, page file, then none' {
+            $text = [System.IO.File]::ReadAllText([System.IO.Path]::Combine($dir, 'tests', 'oom.log'))
+            $tried = @{}
+            $seq = @()
+            while ($true) {
+                $n = Get-NextRemedy $text $tried
+                if (-not $n) { break }
+                $seq += $n.Remedy
+                $tried[$n.Remedy] = $true
+            }
+            return (($seq -join ',') -eq 'fewer-jobs,one-job,page-file')
+        }
+        Test-Case 'out of memory messages: one-job text and page-file steps' {
+            $steps = (Get-PageFileSteps) -join ' '
+            return (((Get-OneJobMessage) -eq 'Close other apps (browsers, VS Code) while it builds; the UI part needs several GB') -and ($steps -match 'Virtual memory') -and ($steps -match '16384') -and ($steps -match '32768') -and ($steps -match 'Restart'))
+        }
         Test-Case 'failed crate names' {
             $text = [System.IO.File]::ReadAllText([System.IO.Path]::Combine($dir, 'tests', 'corrupt.log'))
             return ((@(Get-FailedCrates $text) -join ',') -eq 'snipdeck-ui')

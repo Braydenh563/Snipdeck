@@ -31,6 +31,8 @@ import { BoardSwitcher } from "components/board-switcher.slint";
 import { SearchField } from "components/text_field.slint";
 import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton, IconButtonSize } from "components/icon-button.slint";
+import { HintBar } from "components/hint-bar.slint";
+import { HintTexts } from "hint_texts.slint";
 import { EmptyState, EmptyStateKind } from "components/empty_state.slint";
 import { Toast, ToastKind, ToastPhase, Skeleton, SkeletonKind } from "components/feedback.slint";
 import { Menu, MenuEntry } from "components/menu.slint";
@@ -447,6 +449,9 @@ export component MainWindow inherits Window {
     out property <int> suggest-current: suggest.current;
     callback suggest-requested(string, int);
     callback suggest-dismissed();
+    // The one-time hint to show above the list (an index into HintTexts), or -1 for none.
+    in property <int> hint: -1;
+    callback hint-dismissed();
     callback suggest-chosen(int);
     callback section-selected(MainSection, int);
     callback view-changed(MainView);
@@ -2452,6 +2457,8 @@ export component MainWindow inherits Window {
                                 text: root.toolbar-tight ? "" : @tr("New item");
                                 a11y-label: @tr("New item");
                                 tooltip: @tr("New item");
+                                disabled-reason: @tr("Items are added in a list, not in the Trash");
+                                reason-in-description: true;
                                 // One command with Ctrl+N (the quick-add row in an open list); nothing to add into in the Trash.
                                 enabled: !root.in-trash;
                                 clicked => { root.new-item(); }
@@ -2525,6 +2532,12 @@ export component MainWindow inherits Window {
                             }
                         }
                     }
+                }
+
+                if root.hint >= 0: HintBar {
+                    text: HintTexts.text(root.hint);
+                    dismiss-label: HintTexts.dismiss;
+                    dismissed => { root.hint-dismissed(); }
                 }
 
                 // ---- Colour-label filter ----------------------------------------------------------
@@ -3329,18 +3342,19 @@ export component MainWindow inherits Window {
                             : root.filter-chips.length > 0 ? @tr("No item in this view matches what the Filter menu asks for.")
                             : root.label-filter >= 0 ? @tr("No item in this view carries the chosen colour label.")
                             : root.section == MainSection.all ? @tr("Save what you paste often.")
-                            : root.section == MainSection.pinned ? @tr("Pin the items you use most to keep them one click away.")
+                            : root.section == MainSection.pinned ? @tr("Open an item’s menu and choose Pin to keep it here, one click away.")
                             : root.section == MainSection.recent ? (root.recent-locked ? @tr("Unlock your library to see Recent. Nothing is collected while it is locked.") : root.recent-on ? @tr("Text you copy appears here, newest first, until you clear it or it is older than {} day." | "Text you copy appears here, newest first, until you clear it or it is older than {} days." % root.recent-days, root.recent-days) : @tr("Turn on “Keep what you copy in Recent” in Settings."))
                             : root.in-trash ? @tr("Deleted items stay here for {} day before they are removed." | "Deleted items stay here for {} days before they are removed." % root.trash-days, root.trash-days)
                             : root.section == MainSection.list ? @tr("Add an item, or move items here from another list.")
-                            : @tr("Tag an item to see it here.");
+                            : @tr("Add this tag to an item and it appears here.");
                         hint-keys: !root.searching && root.filter-count() == 0 && (root.section == MainSection.all || root.section == MainSection.list) ? ["Ctrl", "N"] : [];
                         hint-label: @tr("Control N");
                         action-text: root.searching ? @tr("Clear search")
                             : root.filter-count() > 0 ? @tr("Clear filter")
                             : root.section == MainSection.all || root.section == MainSection.list ? @tr("New item")
                             : root.section == MainSection.recent && root.recent-locked ? @tr("Unlock")
-                            : root.section == MainSection.recent && !root.recent-on ? @tr("Open Settings") : "";
+                            : root.section == MainSection.recent && !root.recent-on ? @tr("Open Settings")
+                            : root.section == MainSection.pinned || root.section == MainSection.tag ? @tr("Show all items") : "";
                         action-add: !root.searching && root.filter-count() == 0 && (root.section == MainSection.all || root.section == MainSection.list);
                         secondary-text: !root.searching && root.filter-count() == 0 && root.section == MainSection.all ? @tr("Save from clipboard") : "";
                         tertiary-text: !root.searching && root.filter-count() == 0 && root.section == MainSection.all ? @tr("Import…") : "";
@@ -3365,6 +3379,8 @@ export component MainWindow inherits Window {
                                 root.recent-unlock-requested();
                             } else if (root.section == MainSection.recent) {
                                 root.privacy-settings-requested();
+                            } else if (root.section == MainSection.pinned || root.section == MainSection.tag) {
+                                root.open-section(0);
                             } else {
                                 root.new-item();
                             }

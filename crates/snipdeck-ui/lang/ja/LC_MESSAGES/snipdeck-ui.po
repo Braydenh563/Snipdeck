@@ -91,11 +91,17 @@ msgstr "1文字のトリガーは、単語の途中でも入力するたびに�
 msgid "A palette is a list of colours: its row shows a strip of swatches instead of a plain list icon."
 msgstr "パレットは色のリストです。行には通常のリストアイコンの代わりに色見本の帯が表示されます。"
 
+msgid "A palette is a saved set of colours. Save colours into one to use or export them later."
+msgstr "パレットは保存した色のセットです。色を保存しておくと、あとで使ったり書き出したりできます。"
+
 msgid "A palette tab with a colour picker, every colour format, contrast checks and saved colours. Turn it off to hide the tab and its Ctrl+K commands."
 msgstr "カラーピッカー、すべての色形式、コントラストチェック、保存した色をまとめたパレットのタブです。オフにするとタブと Ctrl+K のコマンドが非表示になります。"
 
 msgid "A paste leaves out the formatting and sends only the text. Alt+Enter or Alt+click does this for one paste."
 msgstr "貼り付け時に書式を除き、テキストだけを送ります。Alt+Enter または Alt+クリックで、1 回の貼り付けだけこの動作になります。"
+
+msgid "A placeholder like {} asks for a value each time the item is used."
+msgstr "{} のようなプレースホルダーは、スニペットを使うたびに値を尋ねます。"
 
 msgid "A small window you can drag anywhere."
 msgstr "好きな場所にドラッグできる小さなウィンドウです。"
@@ -201,6 +207,9 @@ msgstr "テキストを追加するか、キャンセルしてください。"
 
 msgid "Add tag"
 msgstr "タグを追加"
+
+msgid "Add this tag to an item and it appears here."
+msgstr "このタグをスニペットに追加すると、ここに表示されます。"
 
 msgid "Add to list"
 msgstr "リストに追加"
@@ -470,6 +479,9 @@ msgstr "ボード"
 
 msgid "Boards and lists"
 msgstr "ボードとリスト"
+
+msgid "Boards keep separate sets of lists. Tags label items across every list and board."
+msgstr "ボードはリストのセットを分けて保管します。タグは、すべてのリストとボードのスニペットに付けるラベルです。"
 
 msgid "Bold"
 msgstr "太字"
@@ -1280,6 +1292,9 @@ msgstr "変更を破棄しますか？"
 msgid "Dismiss"
 msgstr "閉じる"
 
+msgid "Dismiss this hint"
+msgstr "このヒントを閉じる"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -1718,6 +1733,9 @@ msgstr "選択した行をグループ化"
 msgid "Groups nest three levels deep at most"
 msgstr "グループの入れ子は最大3階層までです"
 
+msgid "Groups split a list into sections. Click a group’s header to fold it."
+msgstr "グループはリストをセクションに分けます。グループの見出しをクリックすると折りたためます。"
+
 msgid "Group…"
 msgstr "グループ化…"
 
@@ -1933,6 +1951,9 @@ msgstr "スニペットの一覧"
 
 msgid "Items"
 msgstr "スニペット"
+
+msgid "Items are added in a list, not in the Trash"
+msgstr "スニペットはごみ箱ではなく、リストに追加します"
 
 msgid "Items are removed after {} day."
 msgid_plural "Items are removed after {} days."
@@ -2821,6 +2842,9 @@ msgstr "固定したパネルを開く操作"
 msgid "Open a list to group its items"
 msgstr "スニペットをグループ化するにはリストを開いてください"
 
+msgid "Open an item’s menu and choose Pin to keep it here, one click away."
+msgstr "スニペットのメニューを開いて「ピン留め」を選ぶと、ここにすぐ出せます。"
+
 msgid "Open backups folder"
 msgstr "バックアップフォルダーを開く"
 
@@ -3219,9 +3243,6 @@ msgstr "スニペットのピン留めを切り替え"
 
 msgid "Pin selected item"
 msgstr "選択したスニペットをピン留め"
-
-msgid "Pin the items you use most to keep them one click away."
-msgstr "よく使うスニペットをピン留めすると、ワンクリックですぐに使えます。"
 
 msgid "Pin the items you use most; they stay at the top of the Panel."
 msgstr "よく使うスニペットをピン留めすると、パネルの上部に残ります。"
@@ -3831,6 +3852,9 @@ msgstr "機密スニペットは入力による挿入ができないため、ト
 msgid "Sensitive items in a backup or export can only be restored by this Windows account on this PC. On another PC, or after Windows is reinstalled, they are skipped. Keep your own copy of anything sensitive you cannot lose."
 msgstr "バックアップまたはエクスポートに含まれる機密スニペットは、この PC のこの Windows アカウントでのみ復元できます。別の PC や Windows の再インストール後は、スキップされます。失いたくない機密情報は、ご自身でコピーを保管してください。"
 
+msgid "Sensitive items stay hidden until you reveal them, and are encrypted on disk."
+msgstr "機密のスニペットは表示するまで隠れていて、ディスク上では暗号化されます。"
+
 msgid "Sensitive: the text is not shown here"
 msgstr "機密：テキストはここには表示されません"
 
@@ -3932,6 +3956,9 @@ msgstr "「記号」タブを表示"
 
 msgid "Show all"
 msgstr "すべて表示"
+
+msgid "Show all items"
+msgstr "すべてのスニペットを表示"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr "詳細ペインを表示（Ctrl+Shift+B）"
@@ -4234,9 +4261,6 @@ msgstr[0] "{} 件のスニペットにタグを追加しました"
 msgid "Tag an item to find it from any list. Manage tags in the Main window."
 msgstr "スニペットにタグを付けると、どのリストからでも見つけられます。タグはメインウィンドウで管理します。"
 
-msgid "Tag an item to see it here."
-msgstr "スニペットにタグを付けると、ここに表示されます。"
-
 msgid "Tag colour"
 msgstr "タグの色"
 
@@ -4516,6 +4540,9 @@ msgstr "テーマ：システム"
 msgid "Then type it in any app. Turn this on in Settings, under Typing."
 msgstr "あとは任意のアプリで入力するだけです。設定の「入力」でオンにします。"
 
+msgid "There is no data folder in this session"
+msgstr "このセッションにはデータフォルダーがありません"
+
 msgid "There is no file at that path."
 msgstr "そのパスにファイルがありません。"
 
@@ -4655,6 +4682,9 @@ msgstr "タイトル： {}"
 
 msgid "Titles, text and labels all count."
 msgstr "タイトル、本文、ラベルのすべてが対象です。"
+
+msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
+msgstr "複数のスニペットを順番に貼り付けるには、スニペットのメニューを開いて「貼り付けスタックに追加」を選びます。"
 
 msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
 msgstr "すべて削除するには、「バックアップとデータ」の「ライブラリを削除」を使い、そのあとフォルダーを削除してください。"
