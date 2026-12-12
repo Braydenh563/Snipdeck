@@ -168,8 +168,16 @@ fn assert_list_content_clear(
     let lists: Vec<_> = ElementHandle::find_by_accessible_label(root, list)
         .filter(|e| e.accessible_role() == Some(AccessibleRole::List))
         .collect();
-    let list_right = right(lists.last().expect("the list"));
-    let bad = content_in_well(root, list_right);
+    assert_content_clear(what, root, right(lists.last().expect("the list")));
+}
+
+/// The row content in `root` against the scrollbar's well at `surface_right` (the surface's right edge).
+fn assert_content_clear(
+    what: &str,
+    root: &impl i_slint_backend_testing::ElementRoot,
+    surface_right: f32,
+) {
+    let bad = content_in_well(root, surface_right);
     let bad: Vec<_> = bad
         .into_iter()
         .filter(|l| {
@@ -199,7 +207,9 @@ fn the_main_window_rows_stay_left_of_the_scrollbar_well() {
         main_fixture::set_rows(&h.component, main_fixture::numbered_rows(60));
         h.component.set_view(view);
         let _ = h.render_settled();
-        assert_list_content_clear(&format!("main {view:?}"), &h.component, "Items");
+        // The Main window's rows stop short of the surface's edge (the cards' highlight too), so the well is
+        // judged from the surface's right edge, the window's (no Detail pane here).
+        assert_content_clear(&format!("main {view:?}"), &h.component, 1040.0);
     }
 }
 

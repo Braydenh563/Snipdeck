@@ -572,7 +572,6 @@ export component MainWindow inherits Window {
     property <length> detail-grab: 0px;
     out property <bool> detail-ring: root.detail-splitter-focused && !root.detail-mouse-focus;
     property <length> detail-w: root.detail-width * 1px * root.text-scale;
-    property <int> detail-grab: 0;
     function set-detail-width(px: int, commit: bool) {
         let room = ((root.width - root.sidebar-w - root.caption-inset) / root.text-scale / 1px).floor() - 480;
         root.detail-width = max(240, min(560, min(room, px)));
