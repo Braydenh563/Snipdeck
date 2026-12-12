@@ -2252,8 +2252,8 @@ export component MainWindow inherits Window {
                                     side-override: root.ctl-h;
                                     icon: Icons.picture-in-picture;
                                     tooltip: root.panel-visible
-                                        ? (root.panel-hotkey == "" ? @tr("Hide Panel") : @tr("Hide Panel ({})", root.panel-hotkey))
-                                        : (root.panel-hotkey == "" ? @tr("Show Panel") : @tr("Show Panel ({})", root.panel-hotkey));
+                                        ? (root.panel-hotkey == "" ? @tr("Hide Panel (no shortcut: Settings > Shortcuts)") : @tr("Hide Panel ({})", root.panel-hotkey))
+                                        : (root.panel-hotkey == "" ? @tr("Show Panel (no shortcut: Settings > Shortcuts)") : @tr("Show Panel ({})", root.panel-hotkey));
                                     active: root.panel-visible;
                                     own-tooltip: true;
                                     clicked => { root.panel-requested(); }

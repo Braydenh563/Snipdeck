@@ -257,9 +257,6 @@ msgstr "Alle"
 msgid "All boards"
 msgstr "Alle Boards"
 
-msgid "All global shortcuts are set."
-msgstr "Alle globalen Tastenkürzel sind festgelegt."
-
 msgid "All items"
 msgstr "Alle Textbausteine"
 
@@ -337,6 +334,9 @@ msgstr "Ein anderes Snipdeck-Kürzel verwendet {} bereits."
 
 msgid "Another app has {}: use the mouse for those"
 msgstr "Eine andere App belegt {}: Nutze dafür die Maus"
+
+msgid "Another app uses this shortcut. Choose another in Settings."
+msgstr "Eine andere App nutzt dieses Tastenkürzel. Wähle in den Einstellungen ein anderes."
 
 msgid "Another backup or export is still running. Try again when it has finished."
 msgstr "Eine andere Sicherung oder ein anderer Export läuft noch. Versuche es erneut, wenn er beendet ist."
@@ -1475,6 +1475,9 @@ msgstr "Jeder Textbaustein mit „{}“ erhält „{}“, und „{}“ wird gel�
 msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
 msgstr "Alle Listen mit ihren Textbausteinen. Bearbeiten ändert Name, Farbe, Symbol, Sortierung und Board. Beim Löschen einer Liste wirst du gefragt, was mit ihren Textbausteinen geschieht; du kannst es rückgängig machen."
 
+msgid "Every shortcut you set is registered."
+msgstr "Jedes festgelegte Tastenkürzel ist registriert."
+
 msgid "Everything checks out."
 msgstr "Alles in Ordnung."
 
@@ -1762,6 +1765,9 @@ msgstr "Verborgen. Halte die Leertaste gedrückt, um es anzuzeigen."
 
 msgid "Hide Panel"
 msgstr "Panel ausblenden"
+
+msgid "Hide Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Panel ausblenden (kein Tastenkürzel: Einstellungen > Tastenkürzel)"
 
 msgid "Hide Panel ({})"
 msgstr "Panel ausblenden ({})"
@@ -2674,11 +2680,14 @@ msgstr "Wird über die Befehlszeile nicht geprüft."
 msgid "Not set"
 msgstr "Nicht festgelegt"
 
-msgid "Not set: {}."
-msgstr "Nicht festgelegt: {}."
+msgid "Not set. Choose one in Settings > Shortcuts."
+msgstr "Nicht festgelegt. Wähle eines unter Einstellungen > Tastenkürzel."
 
 msgid "Not working"
 msgstr "Funktioniert nicht"
+
+msgid "Not working: {}."
+msgstr "Funktioniert nicht: {}."
 
 msgid "Nothing copied yet"
 msgstr "Noch nichts kopiert"
@@ -2711,6 +2720,9 @@ msgstr "Kein angehefteter Textbaustein passt zu „{}“."
 
 msgid "Nothing pinned yet"
 msgstr "Noch nichts angeheftet"
+
+msgid "Nothing to capture: select or copy text first"
+msgstr "Nichts zu speichern: Text markieren oder kopieren"
 
 msgid "Nothing to paste next. Pin an item, or add one to this list."
 msgstr "Nichts zum Einfügen als Nächstes. Heft einen Textbaustein an oder füge ihn dieser Liste hinzu."
@@ -3054,8 +3066,8 @@ msgstr "Nächsten Textbaustein einfügen"
 msgid "Paste the next item ({})"
 msgstr "Nächsten Textbaustein einfügen ({})"
 
-msgid "Paste the previous item again"
-msgstr "Den vorherigen Textbaustein erneut einfügen"
+msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
+msgstr "Den vorherigen Textbaustein erneut einfügen (kein Tastenkürzel: Einstellungen > Tastenkürzel)"
 
 msgid "Paste the previous item again ({})"
 msgstr "Den vorherigen Textbaustein erneut einfügen ({})"
@@ -3686,11 +3698,11 @@ msgstr "Gespeichert. Dieses Kürzel überschneidet sich mit dem von „{}“; ei
 msgid "Saves every board, list and item as one .snipdeck file in a folder you choose."
 msgstr "Speichert alle Boards, Listen und Textbausteine als eine .snipdeck-Datei in einem Ordner deiner Wahl."
 
-msgid "Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."
-msgstr "Speichert den Text, der beim Drücken in der Zwischenablage liegt, als neuen Textbaustein in der Liste, die das Panel zeigt."
+msgid "Saves the text you have selected, or else the text on the clipboard, as a new item in the list the Panel shows."
+msgstr "Speichert den markierten Text, sonst den Text in der Zwischenablage, als neuen Textbaustein in der Liste, die das Panel zeigt."
 
-msgid "Saves what you copied last as a new item, from any app."
-msgstr "Speichert das zuletzt Kopierte aus jeder App als neuen Textbaustein."
+msgid "Saves the text you selected, or else what you copied last, as a new item, from any app."
+msgstr "Speichert den markierten Text, sonst das zuletzt Kopierte, als neuen Textbaustein, aus jeder App."
 
 msgid "Saving changed text removes the formatting."
 msgstr "Beim Speichern geänderten Texts wird die Formatierung entfernt."
@@ -3902,6 +3914,9 @@ msgstr "Tab „Farben“ anzeigen"
 msgid "Show Panel"
 msgstr "Panel anzeigen"
 
+msgid "Show Panel (no shortcut: Settings > Shortcuts)"
+msgstr "Panel anzeigen (kein Tastenkürzel: Einstellungen > Tastenkürzel)"
+
 msgid "Show Panel ({})"
 msgstr "Panel anzeigen ({})"
 
@@ -4109,8 +4124,8 @@ msgstr "Quadrat"
 msgid "Star"
 msgstr "Stern"
 
-msgid "Start again from the first item"
-msgstr "Wieder beim ersten Textbaustein beginnen"
+msgid "Start again from the first item (no shortcut: Settings > Shortcuts)"
+msgstr "Wieder beim ersten Textbaustein beginnen (kein Tastenkürzel: Einstellungen > Tastenkürzel)"
 
 msgid "Start again from the first item ({})"
 msgstr "Wieder beim ersten Textbaustein beginnen ({})"
@@ -4571,6 +4586,9 @@ msgstr "Das sieht nach einem Passwort oder Schlüssel aus und wurde deshalb nich
 msgid "This screen could not be captured"
 msgstr "Dieser Bildschirm konnte nicht erfasst werden"
 
+msgid "This shortcut is not working. Settings > Shortcuts says why."
+msgstr "Dieses Tastenkürzel funktioniert nicht. Unter Einstellungen > Tastenkürzel steht der Grund."
+
 msgid "This template can’t be read (line {}): {}."
 msgstr "Diese Vorlage kann nicht gelesen werden (Zeile {}): {}."
 
@@ -4603,6 +4621,18 @@ msgstr "Kachelansicht ist nicht verfügbar, solange die Liste Gruppen hat"
 
 msgid "Tints & shades"
 msgstr "Tönungen & Schattierungen"
+
+msgid "Tip: {} has no shortcut yet. Set one in Settings > Shortcuts."
+msgstr "Tipp: {} hat noch kein Tastenkürzel. Lege unter Einstellungen > Tastenkürzel eines fest."
+
+msgid "Tip: {} is {}"
+msgstr "Tipp: {} ist {}"
+
+msgid "Tip: {} is {}, but another app already uses it. Choose another in Settings > Shortcuts."
+msgstr "Tipp: {} ist {}, aber eine andere App nutzt es bereits. Wähle unter Einstellungen > Tastenkürzel ein anderes."
+
+msgid "Tip: {} is {}, but it is not working. Choose another in Settings > Shortcuts."
+msgstr "Tipp: {} ist {}, funktioniert aber nicht. Wähle unter Einstellungen > Tastenkürzel ein anderes."
 
 msgid "Tips"
 msgstr "Tipps"
@@ -5641,6 +5671,9 @@ msgstr "{} - Snipdeck"
 
 msgid "{} - {} - Snipdeck"
 msgstr "{} - {} - Snipdeck"
+
+msgid "{} Default: {}"
+msgstr "{} Standard: {}"
 
 msgid "{} KB"
 msgstr "{} KB"

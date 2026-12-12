@@ -1091,6 +1091,7 @@ fn effect_handler(
             show_after_eyedropper(&main_ui, &settings_ui, &help_ui);
         }
         Effect::HidePanel
+        | Effect::ShowShortcutSheet
         | Effect::RaisePanel
         | Effect::ShowSymbols
         | Effect::ShowColours

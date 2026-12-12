@@ -421,6 +421,8 @@ struct Core<S, C: Clipboard, K, T> {
     dock_pace: Cell<std::time::Duration>,
     /// Set once the Panel has been shown: from then on a hidden Panel is not drawn.
     been_shown: std::cell::Cell<bool>,
+    /// The groups the Panel's quick shortcut sheet shows now (drawn only while it is open).
+    sheet_shown: RefCell<Vec<crate::shortcuts::Group>>,
     drag_timer: slint::Timer,
     /// Looks at the clipboard while "Take screenshot" waits for its picture.
     screen_clip_timer: slint::Timer,
@@ -472,6 +474,7 @@ where
                 dock_timer: slint::Timer::default(),
                 dock_pace: Cell::new(crate::dock::TICK),
                 been_shown: std::cell::Cell::new(false),
+                sheet_shown: RefCell::new(Vec::new()),
                 drag_timer: slint::Timer::default(),
                 screen_clip_timer: slint::Timer::default(),
                 colours: colours::Glue::default(),
@@ -688,6 +691,10 @@ where
                 }
                 // Main took the focus and came in front of an unpinned Panel: back over it.
                 Effect::RaisePanel => crate::native_window::raise(&window),
+                Effect::ShowShortcutSheet => {
+                    window.set_shortcuts_open(true);
+                    self.sync_shortcut_sheet(&window);
+                }
                 Effect::ShowSymbols => window.invoke_open_symbols(),
                 Effect::ShowColours => {
                     window.invoke_open_colours();
@@ -798,6 +805,24 @@ where
         }
     }
 
+    /// Draws the quick shortcut sheet (`?`, F1, Ctrl+/) while it is open: the chords the settings
+    /// hold now, so a chord changed in Settings shows at once.
+    fn sync_shortcut_sheet(&self, window: &ui::PanelWindow) {
+        if !window.get_shortcuts_open() {
+            return;
+        }
+        let groups = crate::help_binding::panel_sheet_groups(window, &self.controller.borrow());
+        if *self.sheet_shown.borrow() == groups {
+            return;
+        }
+        window.set_shortcut_groups(model(
+            groups
+                .iter()
+                .map(|g| crate::help_binding::ui_group(window, g)),
+        ));
+        *self.sheet_shown.borrow_mut() = groups;
+    }
+
     /// Copies the controller's view into the window and keeps the toast timer running.
     fn sync(self: &Rc<Self>) {
         let Some(window) = self.window.upgrade() else {
@@ -826,6 +851,9 @@ where
         // A view equal to the one shown draws nothing (one comparison instead of one per field).
         if visible && self.shown.borrow().as_ref() != Some(&view) {
             render(&window, self.shown.borrow().as_ref(), &view);
+        }
+        if visible {
+            self.sync_shortcut_sheet(&window);
         }
         // A new group's name follows the language the window is in now.
         self.controller
@@ -1201,8 +1229,8 @@ where
             let used = ctl.paste_next();
             used.map_or_else(Vec::new, |used| ctl.after_use(&used))
         });
-        wire!(on_stack_back, |ctl| ctl.paste_back());
-        wire!(on_stack_restart, |ctl| ctl.paste_restart());
+        wire!(on_stack_back, |ctl| ctl.stack_back_clicked());
+        wire!(on_stack_restart, |ctl| ctl.stack_restart_clicked());
         wire!(on_stack_ended, |ctl| ctl.end_stack());
         wire_effects!(on_frame_key, |ctl, dx, dy, coarse| ctl
             .frame_key(dx, dy, coarse));
@@ -1437,7 +1465,7 @@ where
         wire!(on_board_menu_dismissed, |ctl| ctl.close_board_menu());
         wire!(on_pin_toggled, |ctl, on| ctl.choose_on_top(on));
         wire_effects!(on_add_list_requested, |ctl| ctl.panel_new_list());
-        wire!(on_add_from_clipboard, |ctl| ctl.quick_capture());
+        wire!(on_add_from_clipboard, |ctl| ctl.quick_capture_clicked());
         wire!(on_row_picked, |ctl, i, shift, ctrl| ctl.panel_mark(
             index(i),
             if shift {
@@ -1554,8 +1582,9 @@ where
         wire_effects!(on_app_menu_activated, |ctl, i| ctl
             .choose_app_menu(index(i)));
         wire_effects!(on_help_requested, |ctl| ctl.open_help(HelpTopic::Guide));
-        wire_effects!(on_shortcuts_requested, |ctl| ctl
-            .open_help(HelpTopic::Shortcuts));
+        wire_effects!(on_shortcuts_requested, |_ctl| vec![
+            Effect::ShowShortcutSheet
+        ]);
         wire_effects!(on_commands_requested, |ctl| ctl.ask_commands());
         wire!(on_app_menu_dismissed, |ctl| ctl.close_app_menu());
         wire_effects!(on_edit_requested, |ctl, i| ctl.edit_row(index(i)));
