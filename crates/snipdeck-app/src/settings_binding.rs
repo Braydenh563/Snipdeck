@@ -109,6 +109,12 @@ pub trait SettingsHost {
     /// Gives the Panel a taskbar button, or takes it away, while the app runs.
     fn set_panel_in_taskbar(&self, on: bool);
 
+    /// Adds Snipdeck's entries to Explorer's right-click menu (`on`) or removes them, in the
+    /// words `labels`. Where there is no such menu this does nothing.
+    fn set_explorer_menu(&self, on: bool, labels: &snipdeck_platform::explorer_menu::Labels) {
+        let _ = (on, labels);
+    }
+
     /// Tells the tray icon whether a double click opens the Main window (off: a single click
     /// acts at once). Where there is no tray this does nothing.
     fn set_tray_double_click_opens(&self, on: bool) {
@@ -333,6 +339,10 @@ impl SettingsHost for SystemHost {
 
     fn set_panel_in_taskbar(&self, on: bool) {
         (self.panel_taskbar)(on);
+    }
+
+    fn set_explorer_menu(&self, on: bool, labels: &snipdeck_platform::explorer_menu::Labels) {
+        crate::platform::set_explorer_menu(on, labels);
     }
 
     fn set_tray_double_click_opens(&self, on: bool) {
@@ -928,6 +938,7 @@ struct PageView {
     /// Registered, but switched off in Windows (Task Manager, Settings > Apps > Startup).
     autostart_off_in_windows: bool,
     close_to_tray: bool,
+    explorer_menu: bool,
     panel_in_taskbar: bool,
     panel_hide_on_blur: bool,
     screenshot_keep_panel: bool,
@@ -1314,6 +1325,7 @@ where
         autostart: settings.autostart,
         autostart_off_in_windows: false,
         close_to_tray: settings.close_to_tray,
+        explorer_menu: settings.explorer_menu,
         panel_in_taskbar: settings.panel_in_taskbar,
         panel_hide_on_blur: settings.panel_hide_on_blur,
         screenshot_keep_panel: settings.screenshot_keep_panel,
@@ -2551,6 +2563,10 @@ where
             // The tray menu is not a window: it is told its new words here.
             if let Some(w) = core.window.upgrade() {
                 core.host.relabel_tray(crate::wording::tray_labels(&w));
+                if core.act(|ctl| ctl.settings().explorer_menu) {
+                    core.host
+                        .set_explorer_menu(true, &crate::wording::explorer_labels(&w));
+                }
                 // Text worded in Rust is set only when it changes: reword the language list
                 // ("Follow Windows") and draw every such line again in the new language.
                 set_language_list(&w);
@@ -2562,6 +2578,13 @@ where
         wire!(on_hello_unlock_toggled, |core, on| core.hello_toggled(on));
         wire!(on_close_to_tray_toggled, |core, on| core
             .act(|ctl| ctl.update_settings(|s| s.close_to_tray = on)));
+        wire!(on_explorer_menu_toggled, |core, on| {
+            if let Some(w) = core.window.upgrade() {
+                core.host
+                    .set_explorer_menu(on, &crate::wording::explorer_labels(&w));
+            }
+            core.act(|ctl| ctl.update_settings(|s| s.explorer_menu = on));
+        });
         wire!(on_panel_in_taskbar_toggled, |core, on| {
             core.host.set_panel_in_taskbar(on);
             core.act(|ctl| ctl.update_settings(|s| s.panel_in_taskbar = on));
@@ -2878,6 +2901,9 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
     }
     if differs(&|p| p.close_to_tray == view.close_to_tray) {
         window.set_close_to_tray(view.close_to_tray);
+    }
+    if differs(&|p| p.explorer_menu == view.explorer_menu) {
+        window.set_explorer_menu(view.explorer_menu);
     }
     if differs(&|p| p.panel_in_taskbar == view.panel_in_taskbar) {
         window.set_panel_in_taskbar(view.panel_in_taskbar);

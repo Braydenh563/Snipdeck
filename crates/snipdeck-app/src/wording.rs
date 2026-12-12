@@ -85,6 +85,19 @@ where
     }
 }
 
+/// The words of Explorer's right-click entries, from the same global as the tray menu.
+#[must_use]
+pub fn explorer_labels<C>(window: &C) -> snipdeck_platform::explorer_menu::Labels
+where
+    for<'a> TrayTexts<'a>: Global<'a, C>,
+{
+    let texts = TrayTexts::get(window);
+    snipdeck_platform::explorer_menu::Labels {
+        save_files: texts.get_save_to_snipdeck().into(),
+        save_path: texts.get_save_path_to_snipdeck().into(),
+    }
+}
+
 /// The name of an item colour label: shown beside the colour wherever it appears, so the colour is
 /// never the only cue. Worded by the UI crate's `NameTexts` global, in the language selected now.
 #[must_use]

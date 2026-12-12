@@ -290,7 +290,7 @@ jobs:
           "Built with $(rustc --version)" >> $env:GITHUB_STEP_SUMMARY
           # About shows the build date from this (build.rs reads SOURCE_DATE_EPOCH): the commit time.
           $env:SOURCE_DATE_EPOCH = (git log -1 --format=%ct).Trim()
-          cargo build --release -p snipdeck-app --locked
+          cargo build --release -p snipdeck-app -p snipdeck-shell --locked
           if ($LASTEXITCODE -ne 0) { throw "cargo build exited $LASTEXITCODE" }
       # Nothing ships that was never started: the built exe runs its headless library
       # check on a fresh data folder and must exit cleanly, or the release stops here.
@@ -398,6 +398,8 @@ jobs:
           $stage = "dist\msix-stage"
           New-Item -ItemType Directory -Force $stage | Out-Null
           Copy-Item target\release\snipdeck-app.exe "$stage\snipdeck.exe"
+          # Explorer's top-level right-click entries (crates/snipdeck-shell), declared in the manifest.
+          Copy-Item target\release\snipdeck_shell.dll "$stage\snipdeck_shell.dll"
           Copy-Item msix-assets "$stage\Assets" -Recurse
           python scripts\msix_manifest.py --identity-name $env:MSIX_IDENTITY_NAME --publisher $env:MSIX_PUBLISHER --publisher-display-name $env:MSIX_PUBLISHER_DISPLAY_NAME --version $env:VERSION --out "$stage\AppxManifest.xml"
           if ($LASTEXITCODE -ne 0) { throw "msix_manifest.py exited $LASTEXITCODE" }

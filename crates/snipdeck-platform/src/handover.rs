@@ -24,8 +24,15 @@ use crate::associations::{EXTENSION, URL_SCHEME};
 pub const MAX_PATH_CHARS: usize = 1024;
 /// The most characters accepted in a URL argument (`snipdeck://settings/` is 20).
 pub const MAX_URL_CHARS: usize = 64;
-/// The largest frame payload: [`MAX_PATH_CHARS`] characters at four bytes each.
+/// The largest frame payload of a file or address request: [`MAX_PATH_CHARS`] characters at four
+/// bytes each.
 pub const MAX_PAYLOAD_BYTES: usize = MAX_PATH_CHARS * 4;
+/// The most files one Explorer save carries. Explorer's own limit for a classic menu entry is 15;
+/// a top-level command can pass more, and the rest are counted in [`SaveBatch::left_out`].
+pub const MAX_SAVE_FILES: usize = 20;
+/// The largest frame payload of an Explorer save: the count left out, then one path per line. The
+/// mailbox section is 8 KiB, so this leaves room for the header and the owner.
+pub const MAX_SAVE_PAYLOAD_BYTES: usize = 7000;
 
 /// What a `snipdeck:` URL asks for. Nothing else can be asked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,6 +61,91 @@ impl UrlAction {
     }
 }
 
+/// What an Explorer right-click entry saves from the files it was used on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SaveMode {
+    /// `--save-files`: a text file becomes a Text item and a PNG picture an Image item.
+    Files,
+    /// `--save-paths`: each file's full path becomes a Text item.
+    Paths,
+}
+
+impl SaveMode {
+    /// The command-line flag that asks for this.
+    #[must_use]
+    pub const fn flag(self) -> &'static str {
+        match self {
+            Self::Files => "--save-files",
+            Self::Paths => "--save-paths",
+        }
+    }
+
+    /// The mode a command-line word names.
+    #[must_use]
+    pub fn of_flag(word: &str) -> Option<Self> {
+        [Self::Files, Self::Paths]
+            .into_iter()
+            .find(|m| m.flag() == word)
+    }
+}
+
+/// The files an Explorer right-click entry was used on, and what to save from them.
+///
+/// Every path is absolute, free of control and reserved characters and within
+/// [`MAX_PATH_CHARS`]; there are one to [`MAX_SAVE_FILES`] of them. The paths are untrusted: the
+/// running instance only reads them (a regular file under a size cap) and never runs them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SaveBatch {
+    /// What to save.
+    pub mode: SaveMode,
+    /// The files, in the order Explorer gave them.
+    pub paths: Vec<PathBuf>,
+    /// How many more files the selection had that did not fit (over [`MAX_SAVE_FILES`] or the
+    /// frame): the running instance says so in its toast.
+    pub left_out: usize,
+}
+
+impl SaveBatch {
+    /// The batch for the command-line words after `--save-files` or `--save-paths`. A selection
+    /// bigger than one frame keeps its first files and counts the rest.
+    ///
+    /// # Errors
+    ///
+    /// [`RequestError::NoFiles`] for no words; [`RequestError::SavePath`] or
+    /// [`RequestError::Shape`] for a word that is not the absolute path of a file.
+    pub fn from_arguments(mode: SaveMode, words: &[&str]) -> Result<Self, RequestError> {
+        if words.is_empty() {
+            return Err(RequestError::NoFiles);
+        }
+        let paths = words
+            .iter()
+            .map(|w| parse_save_path(w))
+            .collect::<Result<Vec<_>, _>>()?;
+        let total = paths.len();
+        let fits = Self::fitting(&paths);
+        Ok(Self {
+            mode,
+            paths: paths[..fits].to_vec(),
+            left_out: total - fits,
+        })
+    }
+
+    /// How many of the first `paths` one frame carries.
+    fn fitting(paths: &[PathBuf]) -> usize {
+        // The count left out takes at most five digits and a newline.
+        let mut bytes = 6_usize;
+        let mut fits = 0;
+        for path in paths.iter().take(MAX_SAVE_FILES) {
+            bytes += path.to_str().map_or(usize::MAX / 2, str::len) + 1;
+            if bytes > MAX_SAVE_PAYLOAD_BYTES {
+                break;
+            }
+            fits += 1;
+        }
+        fits
+    }
+}
+
 /// What a launch asks the running instance to do.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Request {
@@ -63,6 +155,8 @@ pub enum Request {
     OpenFile(PathBuf),
     /// A `snipdeck:` URL was opened.
     Url(UrlAction),
+    /// An Explorer right-click entry saves files (or their paths) as items.
+    Save(SaveBatch),
 }
 
 /// Why an argument is not a request.
@@ -80,6 +174,12 @@ pub enum RequestError {
     /// A file or address given together with other arguments.
     #[error("a file or snipdeck: address must be the only argument")]
     NotAlone,
+    /// A word after `--save-files` or `--save-paths` that is not the absolute path of a file.
+    #[error("that is not the full path of a file")]
+    SavePath,
+    /// `--save-files` or `--save-paths` with no path after it.
+    #[error("no file was given")]
+    NoFiles,
 }
 
 fn has_forbidden_char(text: &str) -> bool {
@@ -157,6 +257,24 @@ pub fn parse_file(text: &str) -> Result<PathBuf, RequestError> {
     Ok(PathBuf::from(text))
 }
 
+/// Reads one file path of an Explorer save: absolute on a drive (a network share must be reached
+/// through a mapped drive: a `\\server\share` path can stall the instance for the length of a
+/// network time-out, or send the user's credentials to a host of the sender's choosing), within the
+/// cap, no control or reserved characters.
+///
+/// # Errors
+///
+/// [`RequestError::Shape`] or [`RequestError::SavePath`].
+pub fn parse_save_path(text: &str) -> Result<PathBuf, RequestError> {
+    if text.chars().count() > MAX_PATH_CHARS || has_forbidden_char(text) {
+        return Err(RequestError::Shape);
+    }
+    if !is_absolute_windows_path(text) || text.starts_with(r"\\") {
+        return Err(RequestError::SavePath);
+    }
+    Ok(PathBuf::from(text))
+}
+
 /// Turns one command-line argument into a request: a `snipdeck:` URL, or a `.snipdeck` path.
 ///
 /// # Errors
@@ -184,6 +302,14 @@ pub fn check_alone(args: &[&str]) -> Result<(), RequestError> {
         .first()
         .is_some_and(|a| !a.starts_with('-') && !a.is_empty());
     let has_url = args.iter().any(|a| is_url_argument(a));
+    // `--save-files` and `--save-paths` take the paths after them, so a second flag could only be
+    // one a hostile caller added: they must come first, and nothing else may be a flag.
+    let save_flag_not_first = args.iter().skip(1).any(|a| SaveMode::of_flag(a).is_some());
+    let save_with_flags = args.first().is_some_and(|a| SaveMode::of_flag(a).is_some())
+        && args.iter().skip(1).any(|a| a.starts_with('-'));
+    if save_flag_not_first || save_with_flags {
+        return Err(RequestError::NotAlone);
+    }
     if (first_is_request || has_url) && args.len() > 1 {
         return Err(RequestError::NotAlone);
     }
@@ -197,6 +323,8 @@ const VERSION: u8 = 1;
 const KIND_SHOW: u8 = 0;
 const KIND_FILE: u8 = 1;
 const KIND_URL: u8 = 2;
+const KIND_SAVE_FILES: u8 = 3;
+const KIND_SAVE_PATHS: u8 = 4;
 const HEADER_LEN: usize = 3 + 1 + 1 + 2;
 
 /// Why bytes are not a request.
@@ -216,6 +344,7 @@ pub enum DecodeError {
 pub fn encode(request: &Request) -> Vec<u8> {
     let (kind, payload): (u8, String) = match request {
         Request::Show => (KIND_SHOW, String::new()),
+        Request::Save(batch) => save_payload(batch),
         Request::Url(action) => (KIND_URL, action.word().to_owned()),
         Request::OpenFile(path) => match path.to_str().filter(|p| parse_file(p).is_ok()) {
             Some(text) => (KIND_FILE, text.to_owned()),
@@ -232,6 +361,50 @@ pub fn encode(request: &Request) -> Vec<u8> {
     frame
 }
 
+/// The kind and payload of an Explorer save: the count left out, then one path per line. What does
+/// not fit (or is not a sendable path) is added to the count; a batch with nothing to send is a
+/// plain show.
+fn save_payload(batch: &SaveBatch) -> (u8, String) {
+    let kind = match batch.mode {
+        SaveMode::Files => KIND_SAVE_FILES,
+        SaveMode::Paths => KIND_SAVE_PATHS,
+    };
+    let sendable: Vec<&str> = batch
+        .paths
+        .iter()
+        .filter_map(|p| p.to_str())
+        .filter(|p| parse_save_path(p).is_ok())
+        .collect();
+    let owned: Vec<PathBuf> = sendable.iter().map(PathBuf::from).collect();
+    let fits = SaveBatch::fitting(&owned);
+    if fits == 0 {
+        return (KIND_SHOW, String::new());
+    }
+    let left_out = batch.left_out + (batch.paths.len() - fits);
+    let left_out = u16::try_from(left_out).unwrap_or(u16::MAX);
+    let mut payload = left_out.to_string();
+    for path in &sendable[..fits] {
+        payload.push('\n');
+        payload.push_str(path);
+    }
+    (kind, payload)
+}
+
+/// Reads the payload of an Explorer save, checking it as the command line was.
+fn read_save(mode: SaveMode, payload: &str) -> Option<SaveBatch> {
+    let mut lines = payload.split('\n');
+    let left_out = lines.next()?.parse::<u16>().ok()?;
+    let paths = lines
+        .map(parse_save_path)
+        .collect::<Result<Vec<_>, _>>()
+        .ok()?;
+    (!paths.is_empty() && paths.len() <= MAX_SAVE_FILES).then_some(SaveBatch {
+        mode,
+        paths,
+        left_out: usize::from(left_out),
+    })
+}
+
 /// Reads a frame written by [`encode`], and nothing else.
 ///
 /// # Errors
@@ -243,7 +416,12 @@ pub fn decode(bytes: &[u8]) -> Result<Request, DecodeError> {
         return Err(DecodeError::Frame);
     }
     let len = usize::from(u16::from_le_bytes([header[5], header[6]]));
-    if len > MAX_PAYLOAD_BYTES || bytes.len() != HEADER_LEN + len {
+    let cap = if matches!(header[4], KIND_SAVE_FILES | KIND_SAVE_PATHS) {
+        MAX_SAVE_PAYLOAD_BYTES
+    } else {
+        MAX_PAYLOAD_BYTES
+    };
+    if len > cap || bytes.len() != HEADER_LEN + len {
         return Err(DecodeError::Frame);
     }
     let payload = std::str::from_utf8(&bytes[HEADER_LEN..]).map_err(|_| DecodeError::Content)?;
@@ -255,6 +433,16 @@ pub fn decode(bytes: &[u8]) -> Result<Request, DecodeError> {
         KIND_URL => UrlAction::of_word(payload)
             .map(Request::Url)
             .ok_or(DecodeError::Content),
+        KIND_SAVE_FILES | KIND_SAVE_PATHS => {
+            let mode = if header[4] == KIND_SAVE_FILES {
+                SaveMode::Files
+            } else {
+                SaveMode::Paths
+            };
+            read_save(mode, payload)
+                .map(Request::Save)
+                .ok_or(DecodeError::Content)
+        }
         _ => Err(DecodeError::Frame),
     }
 }
@@ -298,12 +486,37 @@ impl<'a> Mailbox<'a> {
         (pid != 0).then_some(pid)
     }
 
-    /// Puts `request` in the box, replacing any earlier one.
+    /// Puts `request` in the box, replacing any earlier one. Two Explorer saves of the same kind
+    /// that arrive before the first instance looks (Explorer starts one process per selected file
+    /// for the classic menu) are joined, not replaced: the files keep their order and what no
+    /// longer fits is counted as left out.
     pub fn put(&mut self, request: &Request) {
-        let frame = encode(request);
+        let joined = match (self.pending(), request) {
+            (Some(Request::Save(earlier)), Request::Save(now)) if earlier.mode == now.mode => {
+                let mut paths = earlier.paths;
+                paths.extend(now.paths.iter().cloned());
+                Some(Request::Save(SaveBatch {
+                    mode: now.mode,
+                    paths,
+                    left_out: earlier.left_out + now.left_out,
+                }))
+            }
+            _ => None,
+        };
+        let frame = encode(joined.as_ref().unwrap_or(request));
         let len = u16::try_from(frame.len()).unwrap_or(0);
         self.0[FRAME_AT..FRAME_AT + frame.len()].copy_from_slice(&frame);
         self.0[LEN_AT..LEN_AT + 2].copy_from_slice(&len.to_le_bytes());
+    }
+
+    /// The pending request, left in the box. `None` when nothing is pending or the frame fails
+    /// [`decode`].
+    fn pending(&self) -> Option<Request> {
+        let len = usize::from(u16::from_le_bytes([self.0[LEN_AT], self.0[LEN_AT + 1]]));
+        let end = (FRAME_AT + len).min(SECTION_BYTES);
+        (len != 0)
+            .then(|| decode(&self.0[FRAME_AT..end]).ok())
+            .flatten()
     }
 
     /// Takes the pending request out, leaving the box empty. `None` when nothing was pending; a
@@ -509,5 +722,202 @@ mod tests {
         let mut mailbox = Mailbox::over(&mut bytes).expect("right size");
         assert_eq!(mailbox.take(), Some(Request::Show));
         assert!(Mailbox::over(&mut [0_u8; 10]).is_none());
+    }
+
+    const NOTE: &str = r"C:\Users\Ann\Documents\note.txt";
+
+    fn save(mode: SaveMode, paths: &[&str]) -> SaveBatch {
+        SaveBatch::from_arguments(mode, paths).expect("batch")
+    }
+
+    #[test]
+    fn save_flags_name_their_mode() {
+        assert_eq!(SaveMode::of_flag("--save-files"), Some(SaveMode::Files));
+        assert_eq!(SaveMode::of_flag("--save-paths"), Some(SaveMode::Paths));
+        assert_eq!(SaveMode::of_flag("--save"), None);
+        for mode in [SaveMode::Files, SaveMode::Paths] {
+            assert_eq!(SaveMode::of_flag(mode.flag()), Some(mode));
+        }
+    }
+
+    #[test]
+    fn a_save_takes_absolute_paths_only() {
+        let batch = save(SaveMode::Files, &[NOTE, r"D:\pics\b.png"]);
+        assert_eq!(batch.paths.len(), 2);
+        assert_eq!(batch.left_out, 0);
+        assert_eq!(
+            SaveBatch::from_arguments(SaveMode::Files, &[]),
+            Err(RequestError::NoFiles)
+        );
+        for bad in [
+            "note.txt",
+            r"..\note.txt",
+            r"C:note.txt",
+            r"\\.\C:\note.txt",
+            r"\\server\share\b.png",
+            "--hidden",
+            "",
+        ] {
+            assert_eq!(
+                SaveBatch::from_arguments(SaveMode::Files, &[NOTE, bad]),
+                Err(RequestError::SavePath),
+                "{bad:?}"
+            );
+        }
+        for bad in [
+            "C:\\a\nb.txt",
+            "C:\\a\0b.txt",
+            "C:\\a|b.txt",
+            "C:\\a\"b.txt",
+            r"\\?\C:\note.txt",
+        ] {
+            assert_eq!(
+                SaveBatch::from_arguments(SaveMode::Paths, &[bad]),
+                Err(RequestError::Shape),
+                "{bad:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_big_selection_keeps_its_first_files_and_counts_the_rest() {
+        let names: Vec<String> = (0..MAX_SAVE_FILES + 5)
+            .map(|n| format!(r"C:\a\{n}.txt"))
+            .collect();
+        let words: Vec<&str> = names.iter().map(String::as_str).collect();
+        let batch = save(SaveMode::Files, &words);
+        assert_eq!(batch.paths.len(), MAX_SAVE_FILES);
+        assert_eq!(batch.left_out, 5);
+        assert_eq!(batch.paths[0], PathBuf::from(r"C:\a\0.txt"));
+        // Long paths hit the frame before the count.
+        let long = format!(r"C:\{}.txt", "d".repeat(900));
+        let words = vec![long.as_str(); MAX_SAVE_FILES];
+        let batch = save(SaveMode::Paths, &words);
+        assert!(batch.paths.len() < MAX_SAVE_FILES);
+        assert_eq!(batch.paths.len() + batch.left_out, MAX_SAVE_FILES);
+        let frame = encode(&Request::Save(batch.clone()));
+        assert!(frame.len() <= SECTION_BYTES - FRAME_AT);
+        assert_eq!(decode(&frame), Ok(Request::Save(batch)));
+    }
+
+    #[test]
+    fn a_save_travels_with_its_paths_only() {
+        assert_eq!(check_alone(&["--save-files", NOTE]), Ok(()));
+        assert_eq!(check_alone(&["--save-paths", NOTE, r"C:\b.txt"]), Ok(()));
+        for line in [
+            &["--save-files", NOTE, "--data-dir", "C:\\x"][..],
+            &["--save-files", "--screenshot", "x.png"],
+            &["--hidden", "--save-files", NOTE],
+            &["--save-files", NOTE, "--save-paths", "C:\\b.txt"],
+            &["--save-paths", "snipdeck://open"],
+        ] {
+            assert_eq!(check_alone(line), Err(RequestError::NotAlone), "{line:?}");
+        }
+    }
+
+    #[test]
+    fn saves_round_trip_with_their_count_left_out() {
+        for mode in [SaveMode::Files, SaveMode::Paths] {
+            let mut batch = save(mode, &[NOTE, r"C:\Users\Ann\Pictures\a b.png"]);
+            batch.left_out = 7;
+            let request = Request::Save(batch);
+            assert_eq!(decode(&encode(&request)), Ok(request));
+        }
+    }
+
+    #[test]
+    fn a_save_with_nothing_sendable_is_a_plain_show() {
+        let batch = SaveBatch {
+            mode: SaveMode::Files,
+            paths: vec![PathBuf::from("relative.txt")],
+            left_out: 0,
+        };
+        assert_eq!(decode(&encode(&Request::Save(batch))), Ok(Request::Show));
+    }
+
+    #[test]
+    fn decode_refuses_a_hostile_save() {
+        let frame = |kind: u8, payload: &str| {
+            let mut f = vec![b'S', b'D', b'H', 1, kind];
+            f.extend_from_slice(&u16::try_from(payload.len()).unwrap().to_le_bytes());
+            f.extend_from_slice(payload.as_bytes());
+            f
+        };
+        assert!(decode(&frame(KIND_SAVE_FILES, "0\nC:\\a.txt")).is_ok());
+        for payload in [
+            "",
+            "0",
+            "0\n",
+            "x\nC:\\a.txt",
+            "70000\nC:\\a.txt",
+            "0\nrelative.txt",
+            "0\nC:\\a.txt\n",
+            "0\nC:\\a.txt\n\nC:\\b.txt",
+            "0\n--data-dir",
+        ] {
+            assert_eq!(
+                decode(&frame(KIND_SAVE_PATHS, payload)),
+                Err(DecodeError::Content),
+                "{payload:?}"
+            );
+        }
+        let many: String = std::iter::once("0".to_owned())
+            .chain((0..=MAX_SAVE_FILES).map(|n| format!("C:\\{n}.txt")))
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert_eq!(
+            decode(&frame(KIND_SAVE_FILES, &many)),
+            Err(DecodeError::Content)
+        );
+        let huge = format!("0\nC:\\{}", "a".repeat(MAX_SAVE_PAYLOAD_BYTES));
+        assert_eq!(
+            decode(&frame(KIND_SAVE_FILES, &huge)),
+            Err(DecodeError::Frame)
+        );
+    }
+
+    #[test]
+    fn the_mailbox_carries_a_save() {
+        let mut bytes = vec![0_u8; SECTION_BYTES];
+        let mut mailbox = Mailbox::over(&mut bytes).expect("right size");
+        let request = Request::Save(save(SaveMode::Files, &[NOTE]));
+        mailbox.put(&request);
+        assert_eq!(mailbox.take(), Some(request));
+    }
+
+    #[test]
+    fn saves_of_the_same_kind_wait_together_in_the_mailbox() {
+        let save = |mode, names: &[&str]| {
+            Request::Save(SaveBatch {
+                mode,
+                paths: names
+                    .iter()
+                    .map(|n| PathBuf::from(format!(r"C:\{n}")))
+                    .collect(),
+                left_out: 0,
+            })
+        };
+        let mut bytes = vec![0_u8; SECTION_BYTES];
+        let mut mailbox = Mailbox::over(&mut bytes).expect("box");
+        mailbox.put(&save(SaveMode::Files, &["a.txt"]));
+        mailbox.put(&save(SaveMode::Files, &["b.txt", "c.txt"]));
+        assert_eq!(
+            mailbox.take(),
+            Some(save(SaveMode::Files, &["a.txt", "b.txt", "c.txt"]))
+        );
+        assert_eq!(mailbox.take(), None);
+        // A different kind, or anything else, still replaces what waits.
+        mailbox.put(&save(SaveMode::Files, &["a.txt"]));
+        mailbox.put(&save(SaveMode::Paths, &["b.txt"]));
+        assert_eq!(mailbox.take(), Some(save(SaveMode::Paths, &["b.txt"])));
+        // Too many for one frame: the first ones stay and the rest are counted.
+        for n in 0..(MAX_SAVE_FILES + 3) {
+            mailbox.put(&save(SaveMode::Files, &[&format!("{n}.txt")]));
+        }
+        let Some(Request::Save(batch)) = mailbox.take() else {
+            panic!("a save waits");
+        };
+        assert_eq!(batch.paths.len(), MAX_SAVE_FILES);
+        assert_eq!(batch.left_out, 3);
     }
 }

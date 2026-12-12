@@ -209,6 +209,7 @@ fn settings() -> (SettingsPage, Log) {
     hook!(on_language_chosen, |i| format!("lang:{i}"));
     hook!(on_autostart_toggled, |on| format!("autostart:{on}"));
     hook!(on_close_to_tray_toggled, |on| format!("tray:{on}"));
+    hook!(on_explorer_menu_toggled, |on| format!("explorer:{on}"));
     hook!(on_panel_in_taskbar_toggled, |on| format!("taskbar:{on}"));
     hook!(on_panel_hide_on_blur_toggled, |on| format!("blur:{on}"));
     hook!(on_panel_width_chosen, |w| format!("width:{w}"));

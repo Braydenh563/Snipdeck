@@ -232,6 +232,9 @@ msgstr "Ajouté à {}"
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "Ajouté à {}. Certains éléments ont été ignorés : dossiers, et fichiers vides, trop volumineux ou illisibles."
 
+msgid "Adds Save to Snipdeck and Save path to Snipdeck when you right-click a file: a text file or a PNG picture is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
+msgstr "Ajoute « Enregistrer dans Snipdeck » et « Enregistrer le chemin dans Snipdeck » au clic droit sur un fichier : un fichier texte ou une image PNG est enregistré comme extrait (jusqu’à 2 Mo chacun, 20 fichiers à la fois), et le chemin enregistre l’emplacement du fichier. Sous Windows 11, la version du Microsoft Store les affiche dans le menu principal ; les autres versions, sous « Afficher plus d’options »."
+
 msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
 msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
 msgstr[0] "Ajoute un mot de passe en plus de la protection propre à Windows pour vos extraits sensibles. Il est demandé à la première utilisation d’un extrait sensible, puis après {} minute sans utilisation. Sous Windows, vous pouvez ensuite aussi déverrouiller avec Windows Hello."
@@ -3661,6 +3664,9 @@ msgstr "Enregistrer comme Sensible…"
 msgid "Save from clipboard"
 msgstr "Enregistrer depuis le presse-papiers"
 
+msgid "Save path to Snipdeck"
+msgstr "Enregistrer le chemin dans Snipdeck"
+
 msgid "Save the colour to a list (Colours tab)"
 msgstr "Enregistrer la couleur dans une liste (onglet Couleurs)"
 
@@ -3675,6 +3681,9 @@ msgstr "Enregistrer dans Couleurs"
 
 msgid "Save to Colours (Ctrl+S)"
 msgstr "Enregistrer dans Couleurs (Ctrl+S)"
+
+msgid "Save to Snipdeck"
+msgstr "Enregistrer dans Snipdeck"
 
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "Enregistrer dans une liste (Ctrl+Shift+S)"
@@ -3961,6 +3970,9 @@ msgstr "Afficher le panneau ({})"
 
 msgid "Show Replace"
 msgstr "Afficher Remplacer"
+
+msgid "Show Snipdeck in the Explorer right-click menu"
+msgstr "Afficher Snipdeck dans le menu contextuel de l’Explorateur"
 
 msgid "Show Symbols tab"
 msgstr "Afficher l’onglet Symboles"

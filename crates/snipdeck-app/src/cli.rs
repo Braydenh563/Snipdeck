@@ -2,7 +2,7 @@
 
 use std::{ffi::OsString, path::PathBuf};
 
-use snipdeck_platform::handover::{self, Request};
+use snipdeck_platform::handover::{self, Request, SaveBatch, SaveMode};
 
 /// What the command line asked for.
 #[allow(
@@ -53,6 +53,9 @@ pub enum ArgError {
     /// A file or address given with other arguments (a flag could redirect where data goes).
     #[error("a .snipdeck file or snipdeck: address cannot be combined with other options")]
     NotAlone,
+    /// A word after `--save-files` or `--save-paths` that is not a file path Snipdeck can take.
+    #[error("`{0}` is not the path of a file Snipdeck can save")]
+    NotSavable(String),
 }
 
 /// The text of `--help`.
@@ -70,6 +73,10 @@ Usage: snipdeck [options]
   --backup <file>        write a backup of the library to <file> and exit (sensitive items are
                          left out; close Snipdeck first or not, it only reads)
   --version              print the version and exit
+  --save-files <file>... save each text file as a Text item and each PNG picture as an Image item
+                         in the list the Panel shows (the Explorer right-click entry; the running
+                         Snipdeck, or this one, does it). It must be the only option
+  --save-paths <file>... save each file's full path as a Text item, the same way
   --quit                 ask the running Snipdeck to quit, as the tray's Quit does, and exit (0
                          whether or not one was running; Windows only)
   --help                 show this text
@@ -111,6 +118,10 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Args, ArgError>
         .collect();
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     handover::check_alone(&words).map_err(|_| ArgError::NotAlone)?;
+    if let Some(mode) = words.first().and_then(|w| SaveMode::of_flag(w)) {
+        parsed.request = Some(Request::Save(save_request(mode, &args[1..])?));
+        return Ok(parsed);
+    }
     let count = args.len();
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
@@ -140,6 +151,39 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Args, ArgError>
         return Err(ArgError::NotAlone);
     }
     Ok(parsed)
+}
+
+/// The files after `--save-files` or `--save-paths`. A relative path is made absolute here, against
+/// this process's folder: the running instance has its own.
+fn save_request(mode: SaveMode, files: &[OsString]) -> Result<SaveBatch, ArgError> {
+    if files.is_empty() {
+        return Err(ArgError::MissingValue(match mode {
+            SaveMode::Files => "--save-files",
+            SaveMode::Paths => "--save-paths",
+        }));
+    }
+    let not_savable = |f: &OsString| ArgError::NotSavable(f.to_string_lossy().into_owned());
+    let mut texts = Vec::with_capacity(files.len());
+    for file in files {
+        let text = file
+            .to_str()
+            .filter(|t| !t.is_empty())
+            .ok_or_else(|| not_savable(file))?;
+        let text = std::path::absolute(text)
+            .ok()
+            .and_then(|p| p.to_str().map(str::to_owned))
+            .ok_or_else(|| not_savable(file))?;
+        texts.push(text);
+    }
+    let words: Vec<&str> = texts.iter().map(String::as_str).collect();
+    SaveBatch::from_arguments(mode, &words).map_err(|_| {
+        let bad = texts
+            .iter()
+            .find(|t| handover::parse_save_path(t).is_err())
+            .cloned()
+            .unwrap_or_default();
+        ArgError::NotSavable(bad)
+    })
 }
 
 /// The one file or address the shell passed. A relative path is made absolute here, against this
@@ -333,5 +377,82 @@ mod tests {
             Err(ArgError::MissingValue("--screenshot"))
         );
         assert!(parse_all(&["-h"]).expect("args").help);
+    }
+
+    #[test]
+    fn save_flags_take_the_files_after_them() {
+        let args = parse_all(&["--save-files", "/a/one.txt", "/a/two.png"]).expect("args");
+        let Some(Request::Save(batch)) = args.request else {
+            panic!("a save request");
+        };
+        assert_eq!(batch.mode, SaveMode::Files);
+        assert_eq!(
+            batch.paths,
+            [PathBuf::from("/a/one.txt"), PathBuf::from("/a/two.png")]
+        );
+        assert_eq!(batch.left_out, 0);
+        let args = parse_all(&["--save-paths", "/a/one.txt"]).expect("args");
+        assert!(matches!(
+            args.request,
+            Some(Request::Save(SaveBatch {
+                mode: SaveMode::Paths,
+                ..
+            }))
+        ));
+        assert!(!args.hidden && !args.demo, "nothing else is switched on");
+    }
+
+    #[test]
+    fn a_relative_save_path_is_made_absolute_here() {
+        let args = parse_all(&["--save-files", "note.txt"]).expect("args");
+        let Some(Request::Save(batch)) = args.request else {
+            panic!("a save request");
+        };
+        assert!(batch.paths[0].is_absolute());
+        assert!(batch.paths[0].ends_with("note.txt"));
+    }
+
+    #[test]
+    fn a_save_cannot_be_combined_with_other_options() {
+        for line in [
+            vec!["--save-files", "/a/x.txt", "--data-dir", "/b"],
+            vec!["--save-paths", "--hidden", "/a/x.txt"],
+            vec!["--hidden", "--save-files", "/a/x.txt"],
+            vec!["--save-files", "/a/x.txt", "--screenshot", "x.png"],
+            vec!["--save-files", "/a/x.txt", "--save-paths", "/a/y.txt"],
+            vec!["--save-files", "snipdeck://open"],
+            vec!["/a/x.snipdeck", "--save-files", "/a/x.txt"],
+        ] {
+            assert_eq!(parse_all(&line), Err(ArgError::NotAlone), "{line:?}");
+        }
+    }
+
+    #[test]
+    fn a_save_without_files_or_with_a_bad_path_is_an_error() {
+        assert_eq!(
+            parse_all(&["--save-files"]),
+            Err(ArgError::MissingValue("--save-files"))
+        );
+        assert_eq!(
+            parse_all(&["--save-paths"]),
+            Err(ArgError::MissingValue("--save-paths"))
+        );
+        assert_eq!(
+            parse_all(&["--save-files", "/a/x.txt", ""]),
+            Err(ArgError::NotSavable(String::new()))
+        );
+        assert!(matches!(
+            parse_all(&["--save-files", "/a/x\ny.txt"]),
+            Ok(_) | Err(ArgError::NotSavable(_))
+        ));
+        assert_eq!(
+            parse_all(&["--save-files", "/a/bad\u{7}.txt"]),
+            Err(ArgError::NotSavable("/a/bad\u{7}.txt".to_owned()))
+        );
+    }
+
+    #[test]
+    fn the_usage_names_the_save_flags() {
+        assert!(USAGE.contains("--save-files") && USAGE.contains("--save-paths"));
     }
 }

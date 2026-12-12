@@ -58,4 +58,14 @@ If anything looks wrong: take a screenshot and send it with the item number. Ski
 33. [ ] While unlocked: the Panel footer shows an open lock and the Privacy row says "Sensitive items are unlocked now…". Right-click the tray icon. → **Lock now** is there; choosing it locks (the footer lock closes). Unlock again, then try the footer lock, the Panel's ⋯ menu > **Lock now** and Settings > **Lock now**. → Each locks.
 34. [ ] Unlock, then press Win+L and sign back in. → The footer lock is closed and using a sensitive item asks again.
 
+## Explorer right-click menu (unverified, claude/explorer-menu)
+35. [ ] Install the **Setup** build, make a text file with a few lines, right-click it in Explorer. → On Windows 11 the entries are **not** in the first menu; **Show more options** (or `Shift+F10`) lists **Save to Snipdeck** and **Save path to Snipdeck** with the Snipdeck icon. On Windows 10 they are in the one menu. Tell me which Windows you have.
+36. [ ] With Snipdeck running, choose **Save to Snipdeck** on that file. → No window opens; a toast says "Added to {list}" with Undo and Edit; the file is at the top of the list the Panel shows with the file's name as its title. Undo removes it.
+37. [ ] Quit Snipdeck (tray ▸ Quit) and choose **Save path to Snipdeck** on any file. → Snipdeck starts (as in the tray, no window) and the path is saved as a Text item. Do the same with Snipdeck started by Windows (hidden). Tell me if nothing happens, or if a second Snipdeck stays running.
+38. [ ] Right-click a PNG picture → **Save to Snipdeck**. → An Image item. Then a JPEG, a program (`.exe`), an empty file and a file over 2 MB. → Each says "Nothing was added…" and saves nothing. A folder shows no Snipdeck entries only if Windows hides them: tell me what you see.
+39. [ ] Select 3 text files → **Save to Snipdeck**. → Three items, in the order Explorer lists them (the toast may come once per file with the Setup build: tell me). Select 16 files. → The Setup and portable builds hide both entries. Select 25 text files in the **Store** build. → 20 items and "Some were skipped".
+40. [ ] Settings ▸ Opening the Panel: turn **Show Snipdeck in the Explorer right-click menu** off. → The entries are gone from the menu at once (Store build: after reopening the menu). Turn it on. → They return. Change the language (Settings ▸ Appearance) with it on. → The entry text follows the language.
+41. [ ] **Store build** only: right-click a file. → On Windows 11 **Save to Snipdeck** and **Save path to Snipdeck** are in the **first** menu (no Show more options). Tell me if they are missing, show the wrong text or no icon, or if choosing one does nothing.
+42. [ ] Setup build: uninstall. → `reg query "HKCU\Software\Classes\*\shell\Snipdeck.SaveFile"` finds nothing, and the menu entries are gone.
+
 Done. Send me anything odd with its number.
