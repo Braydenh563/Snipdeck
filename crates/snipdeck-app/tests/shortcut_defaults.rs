@@ -1,6 +1,11 @@
 //! The "Default: ..." text on the Settings and Welcome shortcut rows is written in the `.slint`
 //! files; it must name the chords `HotkeyAction::default_chord` gives (what a new install and
 //! Reset store).
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    reason = "integration tests unwrap freely; a failure is the test failing"
+)]
 
 use snipdeck_app::settings::HotkeyAction;
 

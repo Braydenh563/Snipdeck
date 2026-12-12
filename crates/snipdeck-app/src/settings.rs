@@ -961,7 +961,7 @@ pub struct Settings {
     pub onboarded: bool,
     /// The one-time "Snipdeck is running" notice of a hidden start has been shown.
     pub running_notice_seen: bool,
-    /// The global shortcuts the one-time "Tip: <action> is <chord>" toast has been shown for, by
+    /// The global shortcuts the one-time "Tip: {action} is {chord}" toast has been shown for, by
     /// [`HotkeyAction::tip_key`]. Absent (empty) in older files.
     pub shortcut_tips_shown: Vec<String>,
     /// The item editor's "More options" (Kind, Title, Colour, Tags, Privacy) is open.
