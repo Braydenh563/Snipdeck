@@ -1851,7 +1851,7 @@ fn the_main_windows_settings_button_opens_the_page_once_and_shows_it_again() {
         main_ui.window().unwrap().invoke_settings_requested();
         let page = settings_ui.window().expect("created");
         assert!(page.window().is_visible());
-        assert_eq!(page.get_hotkeys().row_count(), 4);
+        assert_eq!(page.get_hotkeys().row_count(), 6);
 
         page.window().hide().unwrap();
         assert!(!page.window().is_visible());
@@ -1863,7 +1863,7 @@ fn the_main_windows_settings_button_opens_the_page_once_and_shows_it_again() {
             page.window().size(),
             "the same window"
         );
-        assert_eq!(again.get_hotkeys().row_count(), 4);
+        assert_eq!(again.get_hotkeys().row_count(), 6);
     });
 }
 
@@ -1889,7 +1889,7 @@ fn a_closed_settings_page_is_dropped_and_made_again_on_the_next_open() {
         settings_ui.open().unwrap();
         let page = settings_ui.window().expect("made again");
         assert!(page.window().is_visible());
-        assert_eq!(page.get_hotkeys().row_count(), 4, "drawn afresh");
+        assert_eq!(page.get_hotkeys().row_count(), 6, "drawn afresh");
         page.window()
             .dispatch_event(slint::platform::WindowEvent::CloseRequested);
         assert!(!page.window().is_visible(), "the X closes it");

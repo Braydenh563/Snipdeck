@@ -537,15 +537,19 @@ export component SettingsPage inherits Window {
         @tr("Open the Picker"),
         @tr("Quick capture"),
         @tr("Paste next"),
+        @tr("Paste previous"),
+        @tr("Paste from the first"),
     ];
     property <[string]> hotkey-help: [
         @tr("Brings the Panel up beside the app you are working in."),
         @tr("Search every board and paste without opening the window."),
         @tr("Saves the text that is on the clipboard when you press it as a new item in the list the Panel shows."),
         @tr("Pastes the next item of the list in order."),
+        @tr("Steps the paste stack back one item, so Paste next pastes it again. Off until you choose one."),
+        @tr("Starts the paste stack over from its first item. Off until you choose one."),
     ];
 
-    property <string> hotkey-names-text: root.hotkey-names[0] + " " + root.hotkey-names[1] + " " + root.hotkey-names[2] + " " + root.hotkey-names[3];
+    property <string> hotkey-names-text: root.hotkey-names[0] + " " + root.hotkey-names[1] + " " + root.hotkey-names[2] + " " + root.hotkey-names[3] + " " + root.hotkey-names[4] + " " + root.hotkey-names[5];
     // Titles of section 0 (Shortcuts), for the search. A test checks that every row title is in here.
     property <string> keys-0: @tr("Shortcuts") + " " + root.hotkey-names-text;
     // Titles of section 1 (Appearance), for the search. A test checks that every row title is in here.
