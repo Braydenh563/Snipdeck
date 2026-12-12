@@ -1362,6 +1362,10 @@ impl Settings {
         settings
     }
 
+    #[allow(
+        clippy::too_many_lines,
+        reason = "one flat list of the file's fields, each a single line"
+    )]
     fn from_fields(value: &serde_json::Value) -> Self {
         let mut settings = Self::default();
         let Some(map) = value.as_object() else {
