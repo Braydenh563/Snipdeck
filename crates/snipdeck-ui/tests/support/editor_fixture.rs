@@ -108,6 +108,34 @@ pub fn settings(ui: &SettingsPage) {
     });
     // The Typing switches are stops only where typing works (Windows): walk them.
     ui.set_typing_available(true);
+    // Today written each way, as the host fills it (Date, Time, Date and time).
+    let rows = |texts: &[&str]| {
+        ModelRc::new(VecModel::from(
+            texts
+                .iter()
+                .map(|t| (*t).into())
+                .collect::<Vec<slint::SharedString>>(),
+        ))
+    };
+    ui.set_moment_previews(ModelRc::new(VecModel::from(vec![
+        rows(&[
+            "10/17/2026",
+            "2026-10-17",
+            "17/10/2026",
+            "10/17/2026",
+            "17 October 2026",
+            "%d.%m.%Y",
+        ]),
+        rows(&["10:30 AM", "10:30", "10:30 AM", "%H:%M"]),
+        rows(&[
+            "10/17/2026 10:30 AM",
+            "2026-10-17 10:30",
+            "17/10/2026 10:30",
+            "10/17/2026 10:30",
+            "17 October 2026 10:30",
+            "%Y-%m-%d %H:%M",
+        ]),
+    ])));
     ui.set_hotkeys(ModelRc::new(VecModel::from(hotkeys())));
     ui.set_languages(strings(&[
         "Follow Windows",
