@@ -46,7 +46,10 @@ fn a_label_without_a_translation_stays_english() {
         label_of(untranslated, Lang::De),
         label_of(untranslated, Lang::En)
     );
-    assert!(!label_of(untranslated, Lang::De).is_empty());
+    assert_eq!(
+        label_of(untranslated, Lang::De),
+        catalog.display_name(untranslated, Lang::En)
+    );
 }
 
 #[test]
