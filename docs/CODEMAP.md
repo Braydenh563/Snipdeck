@@ -11954,51 +11954,51 @@ main | scripts/readme_shots.py:171
 
 ### scripts/symbols.py
 
-deflate | scripts/symbols.py:79
-inflate | scripts/symbols.py:85
-sha256 | scripts/symbols.py:89
-clean | scripts/symbols.py:93
-seq_chars | scripts/symbols.py:98
-strip_fe0f | scripts/symbols.py:102
-parse_emoji_test | scripts/symbols.py:113
-parse_cldr | scripts/symbols.py:162
-cldr_lookup | scripts/symbols.py:171
-parse_phosphor_catalog | scripts/symbols.py:180
-icon_payload | scripts/symbols.py:204
-parse_kaomoji | scripts/symbols.py:214
-fluent_art_map | scripts/symbols.py:246
-slug | scripts/symbols.py:259
-add_name_matches | scripts/symbols.py:264
-parse_unicode_data | scripts/symbols.py:315
-parse_characters_curated | scripts/symbols.py:325
-select_characters | scripts/symbols.py:339
-romaji_to_kana | scripts/symbols.py:386
-parse_unihan | scripts/symbols.py:403
-_is_han | scripts/symbols.py:414
-pinyin | scripts/symbols.py:418
-kana_reading | scripts/symbols.py:434
-readings_for | scripts/symbols.py:459
-pykakasi_reader | scripts/symbols.py:475
-parse_i18n | scripts/symbols.py:495
-parse_keyword_fixes | scripts/symbols.py:510
-add_flag_art | scripts/symbols.py:528
-build_text | scripts/symbols.py:550
-write_notices | scripts/symbols.py:724
-build_notices | scripts/symbols.py:732
-load_lock | scripts/symbols.py:742
-fetch | scripts/symbols.py:746
-tar_members | scripts/symbols.py:768
-unihan_readings | scripts/symbols.py:778
-gather | scripts/symbols.py:784
-generate | scripts/symbols.py:831
-report | scripts/symbols.py:852
-check | scripts/symbols.py:869
-check_art | scripts/symbols.py:939
-art_svg | scripts/symbols.py:971
-pack_art | scripts/symbols.py:987
-render_art | scripts/symbols.py:1004
-pin | scripts/symbols.py:1035
-main | scripts/symbols.py:1045
+deflate | scripts/symbols.py:80
+inflate | scripts/symbols.py:86
+sha256 | scripts/symbols.py:90
+clean | scripts/symbols.py:94
+seq_chars | scripts/symbols.py:99
+strip_fe0f | scripts/symbols.py:103
+parse_emoji_test | scripts/symbols.py:114
+parse_cldr | scripts/symbols.py:163
+cldr_lookup | scripts/symbols.py:172
+parse_phosphor_catalog | scripts/symbols.py:181
+icon_payload | scripts/symbols.py:205
+parse_kaomoji | scripts/symbols.py:215
+fluent_art_map | scripts/symbols.py:247
+slug | scripts/symbols.py:260
+add_name_matches | scripts/symbols.py:265
+parse_unicode_data | scripts/symbols.py:316
+parse_characters_curated | scripts/symbols.py:326
+select_characters | scripts/symbols.py:340
+romaji_to_kana | scripts/symbols.py:387
+parse_unihan | scripts/symbols.py:404
+_is_han | scripts/symbols.py:415
+pinyin | scripts/symbols.py:419
+kana_reading | scripts/symbols.py:435
+readings_for | scripts/symbols.py:460
+pykakasi_reader | scripts/symbols.py:476
+parse_i18n | scripts/symbols.py:496
+parse_keyword_fixes | scripts/symbols.py:511
+add_flag_art | scripts/symbols.py:529
+build_text | scripts/symbols.py:551
+write_notices | scripts/symbols.py:736
+build_notices | scripts/symbols.py:747
+load_lock | scripts/symbols.py:757
+fetch | scripts/symbols.py:761
+tar_members | scripts/symbols.py:783
+unihan_readings | scripts/symbols.py:793
+gather | scripts/symbols.py:799
+generate | scripts/symbols.py:846
+report | scripts/symbols.py:873
+check | scripts/symbols.py:890
+check_art | scripts/symbols.py:964
+art_svg | scripts/symbols.py:996
+pack_art | scripts/symbols.py:1012
+render_art | scripts/symbols.py:1029
+pin | scripts/symbols.py:1060
+main | scripts/symbols.py:1070
 
 ### scripts/symbols_font.py
 
@@ -12564,7 +12564,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/subsystem.rs` | 2 |
 | `crates/snipdeck-app/tests/suggest_hint.rs` | 7 |
 | `crates/snipdeck-app/tests/support/mod.rs` | 0 |
-| `crates/snipdeck-app/tests/symbol_labels.rs` | 2 |
+| `crates/snipdeck-app/tests/symbol_labels.rs` | 3 |
 | `crates/snipdeck-app/tests/symbols_glue.rs` | 8 |
 | `crates/snipdeck-app/tests/template_texts.rs` | 2 |
 | `crates/snipdeck-app/tests/toast_texts.rs` | 8 |
@@ -12708,7 +12708,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/tests/triggers.rs` | 11 |
 | `crates/snipdeck-symbols/src/blank.rs` (inline) | 3 |
 | `crates/snipdeck-symbols/tests/art.rs` | 5 |
-| `crates/snipdeck-symbols/tests/audit_symbols.rs` | 14 |
+| `crates/snipdeck-symbols/tests/audit_symbols.rs` | 15 |
 | `crates/snipdeck-symbols/tests/catalog.rs` | 7 |
 | `crates/snipdeck-symbols/tests/fancy.rs` | 24 |
 | `crates/snipdeck-symbols/tests/formatted.rs` | 6 |
