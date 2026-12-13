@@ -67,17 +67,14 @@ where
             keyboard: &mut self.services.keyboard,
             timing: &mut self.services.timing,
         };
-        match PendingCapture::begin(&mut env) {
-            Some(capture) => {
-                self.grab = Some(PendingGrab { capture, fallback });
-                if let Some(wake) = &self.on_paste_waiting {
-                    wake();
-                }
+        if let Some(capture) = PendingCapture::begin(&mut env) {
+            self.grab = Some(PendingGrab { capture, fallback });
+            if let Some(wake) = &self.on_paste_waiting {
+                wake();
             }
-            None => {
-                self.sync_recent_gate();
-                self.save_clip(&fallback);
-            }
+        } else {
+            self.sync_recent_gate();
+            self.save_clip(&fallback);
         }
     }
 
