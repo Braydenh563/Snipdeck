@@ -145,8 +145,9 @@ pub struct GcReport {
     pub failed: usize,
 }
 
-/// A zero-length or missing database next to backups, attachments or a log is damage, not a new
-/// library: a cleaner or a sync client can remove the file as well as empty it.
+/// A zero-length or missing database next to backups, attachments, a log or a library id is
+/// damage, not a new library: a cleaner or a sync client can remove the file as well as empty it.
+/// The library id counts because backups may sit in a folder the user chose, out of sight here.
 fn refuse_empty_database(folder: &Path, db_path: &Path) -> Result<()> {
     let (empty, missing) = match fs::metadata(db_path) {
         Ok(m) => (m.is_file() && m.len() == 0, false),
@@ -163,7 +164,10 @@ fn refuse_empty_database(folder: &Path, db_path: &Path) -> Result<()> {
     // A missing file with only backups beside it is what a set-aside leaves (the backups stay for
     // Rebuild), so the backups alone prove nothing there; attachments or a log do.
     let backups = !missing && has_files(&folder.join("backups"));
-    if log || has_files(&folder.join(BLOB_DIR)) || backups {
+    // Made at the first backup and kept by a set-aside, so it proves a library lived here only
+    // while the file is empty, not missing.
+    let had_id = !missing && folder.join(LIBRARY_ID_FILE).is_file();
+    if log || has_files(&folder.join(BLOB_DIR)) || backups || had_id {
         return Err(Error::EmptyDatabase {
             folder: folder.to_path_buf(),
         });

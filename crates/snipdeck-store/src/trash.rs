@@ -25,15 +25,21 @@ use crate::codec::{
 use crate::{Error, Result, TrashEntry, Trashable};
 
 /// One row per trash entry: kind (0 board, 1 list, 2 item), id, label, `deleted_at`, preview
-/// (an item's own preview; empty for a list or board), kind key (an item's; empty otherwise).
+/// (an item's own preview; empty for a list or board), kind key (an item's; empty otherwise),
+/// sensitive flag, then how many lists and items sit inside a board or list (0 for an item),
+/// trashed or not: purging the entry deletes them all.
 const ENTRIES: &str = "
-    SELECT 0 AS kind, id, name AS label, deleted_at, '' AS preview, '' AS item_kind, 0 AS sensitive FROM boards WHERE deleted_at IS NOT NULL
+    SELECT 0 AS kind, id, name AS label, deleted_at, '' AS preview, '' AS item_kind, 0 AS sensitive,
+           (SELECT COUNT(*) FROM lists WHERE board_id = boards.id) AS lists,
+           (SELECT COUNT(*) FROM items i JOIN lists l ON l.id = i.list_id WHERE l.board_id = boards.id) AS items
+      FROM boards WHERE deleted_at IS NOT NULL
     UNION ALL
-    SELECT 1, l.id, l.name, l.deleted_at, '', '', 0
+    SELECT 1, l.id, l.name, l.deleted_at, '', '', 0, 0,
+           (SELECT COUNT(*) FROM items i WHERE i.list_id = l.id)
       FROM lists l JOIN boards b ON b.id = l.board_id
      WHERE l.deleted_at IS NOT NULL AND (b.deleted_at IS NULL OR l.deleted_at < b.deleted_at)
     UNION ALL
-    SELECT 2, i.id, CASE WHEN i.title <> '' THEN i.title ELSE i.preview END, i.deleted_at, i.preview, i.kind, i.sensitive
+    SELECT 2, i.id, CASE WHEN i.title <> '' THEN i.title ELSE i.preview END, i.deleted_at, i.preview, i.kind, i.sensitive, 0, 0
       FROM items i JOIN lists l ON l.id = i.list_id JOIN boards b ON b.id = l.board_id
      WHERE i.deleted_at IS NOT NULL
        AND (l.deleted_at IS NULL OR i.deleted_at < l.deleted_at)
@@ -81,9 +87,16 @@ pub(crate) fn trash(cx: &mut Ctx<'_>, target: Trashable, at: Timestamp) -> Resul
     Ok(())
 }
 
+/// Items that are in the Trash, on their own or inside a trashed list or board (not sensitive
+/// ones, whose content is never read).
+const TRASHED_ITEMS: &str = "
+    FROM items i JOIN lists l ON l.id = i.list_id JOIN boards b ON b.id = l.board_id
+   WHERE i.sensitive = 0
+     AND (i.deleted_at IS NOT NULL OR l.deleted_at IS NOT NULL OR b.deleted_at IS NOT NULL)";
+
 pub(crate) fn trashed_formats(conn: &Connection, id: ItemId) -> Result<snipdeck_core::Formats> {
     let listed: bool = conn.query_row(
-        "SELECT EXISTS(SELECT 1 FROM items WHERE id = ?1 AND deleted_at IS NOT NULL AND sensitive = 0)",
+        &format!("SELECT EXISTS(SELECT 1 {TRASHED_ITEMS} AND i.id = ?1)"),
         [id_bytes(id)],
         |r| r.get(0),
     )?;
@@ -91,6 +104,12 @@ pub(crate) fn trashed_formats(conn: &Connection, id: ItemId) -> Result<snipdeck_
         return Err(not_found(id));
     }
     crate::items::load_formats(conn, id_bytes(id))
+}
+
+pub(crate) fn trashed_items(conn: &Connection) -> Result<Vec<ItemId>> {
+    let mut stmt = conn.prepare_cached(&format!("SELECT i.id {TRASHED_ITEMS} ORDER BY i.id"))?;
+    let ids = stmt.query_map([], |r| r.get::<_, Vec<u8>>(0))?;
+    ids.map(|id| id_from::<ItemId>(&id?)).collect()
 }
 
 pub(crate) fn trashed(conn: &Connection) -> Result<Vec<TrashEntry>> {
@@ -104,10 +123,11 @@ pub(crate) fn trashed(conn: &Connection) -> Result<Vec<TrashEntry>> {
             r.get::<_, String>(4)?,
             r.get::<_, String>(5)?,
             r.get::<_, bool>(6)?,
+            (r.get::<_, i64>(7)?, r.get::<_, i64>(8)?),
         ))
     })?;
     rows.map(|row| {
-        let (kind, id, label, deleted_at, preview, item_kind, sensitive) = row?;
+        let (kind, id, label, deleted_at, preview, item_kind, sensitive, (lists, items)) = row?;
         let target = match kind {
             0 => Trashable::Board(id_from::<BoardId>(&id)?),
             1 => Trashable::List(id_from::<ListId>(&id)?),
@@ -124,6 +144,8 @@ pub(crate) fn trashed(conn: &Connection) -> Result<Vec<TrashEntry>> {
                 None
             },
             sensitive,
+            lists: usize::try_from(lists).unwrap_or(0),
+            items: usize::try_from(items).unwrap_or(0),
             deleted_at: from_nanos(deleted_at)?,
         })
     })

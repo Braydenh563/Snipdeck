@@ -21,8 +21,32 @@ use crate::{settings::HotkeyAction, settings_binding::action_name};
 pub const LOW_SPACE_BYTES: u64 = 200 * 1024 * 1024;
 /// A library with this many items or more is warned about: a backup holds 100 000.
 pub const NEAR_ITEM_LIMIT: usize = 80_000;
+/// Attachments of at least this share of a backup's total-bytes limit (here four fifths, as for
+/// the item count) are warned about.
+const NEAR_LIMIT_NUMERATOR: u64 = 4;
+const NEAR_LIMIT_DENOMINATOR: u64 = 5;
 /// A newest backup older than this many days is a warning.
 pub const STALE_BACKUP_DAYS: i64 = 3;
+
+/// The bytes of every file under `dir`, `None` when a folder cannot be read. Used for the
+/// attachments folder, where a few thousand small files is the usual size.
+#[must_use]
+pub fn folder_bytes(dir: &std::path::Path) -> Option<u64> {
+    let mut total = 0_u64;
+    let mut pending = vec![dir.to_path_buf()];
+    while let Some(folder) = pending.pop() {
+        for entry in std::fs::read_dir(&folder).ok()? {
+            let entry = entry.ok()?;
+            let meta = entry.metadata().ok()?;
+            if meta.is_dir() {
+                pending.push(entry.path());
+            } else {
+                total = total.saturating_add(meta.len());
+            }
+        }
+    }
+    Some(total)
+}
 
 /// The labels of the checks, in the order they are shown.
 pub const LABELS: [&str; 8] = [
@@ -132,6 +156,11 @@ pub trait DoctorHost {
     /// How many items the library holds, when that is known. A backup stops working at
     /// [`snipdeck_portable::Limits`]' item cap, so Help warns well before it.
     fn item_count(&self) -> Option<usize> {
+        None
+    }
+    /// The bytes the library's attachments take on disk, when that is known. A backup holds
+    /// at most [`snipdeck_portable::Limits`]' total bytes, so Help warns well before it.
+    fn attachment_bytes(&self) -> Option<u64> {
         None
     }
     /// The integrity check's findings, one line per problem (empty when healthy).
@@ -459,6 +488,7 @@ fn library(host: &dyn DoctorHost) -> Check {
     } else {
         Fix::OpenDataFolder
     };
+    let limits = snipdeck_portable::Limits::default();
     let near = host
         .item_count()
         .filter(|n| *n >= NEAR_ITEM_LIMIT)
@@ -466,8 +496,20 @@ fn library(host: &dyn DoctorHost) -> Check {
             format!(
                 "The library holds {n} items; a backup holds at most {}. Past that, backups stop. \
                  Delete what you no longer need or export a part and remove it.",
-                snipdeck_portable::Limits::default().max_items
+                limits.max_items
             )
+        })
+        .or_else(|| {
+            host.attachment_bytes()
+                .filter(|n| *n >= limits.max_total_bytes / NEAR_LIMIT_DENOMINATOR * NEAR_LIMIT_NUMERATOR)
+                .map(|n| {
+                    format!(
+                        "The attachments take {} MB; a backup holds at most {} MB in all. Past that, \
+                         backups stop. Delete the largest pictures and files you no longer need.",
+                        n / (1024 * 1024),
+                        limits.max_total_bytes / (1024 * 1024)
+                    )
+                })
         });
     match host.integrity() {
         Err(e) => check(label, Status::Fail, Detail::IntegrityFailed(e), Some(fix)),
@@ -661,6 +703,7 @@ mod tests {
         skipped: Option<&'static str>,
         risks: Vec<snipdeck_portable::FolderRisk>,
         items: Option<usize>,
+        attachments: Option<u64>,
     }
 
     impl Default for Fake {
@@ -682,6 +725,7 @@ mod tests {
                 skipped: None,
                 risks: Vec::new(),
                 items: None,
+                attachments: None,
             }
         }
     }
@@ -701,6 +745,9 @@ mod tests {
         }
         fn item_count(&self) -> Option<usize> {
             self.items
+        }
+        fn attachment_bytes(&self) -> Option<u64> {
+            self.attachments
         }
         fn integrity(&self) -> Result<Vec<String>, String> {
             self.integrity.clone()
@@ -796,6 +843,32 @@ mod tests {
         let fine = only(
             &Fake {
                 items: Some(NEAR_ITEM_LIMIT - 1),
+                ..Fake::default()
+            },
+            "Library",
+        );
+        assert_eq!(fine.status, Status::Ok);
+    }
+
+    #[test]
+    fn a_library_whose_attachments_near_the_backup_size_limit_warns() {
+        let limit = snipdeck_portable::Limits::default().max_total_bytes;
+        let near = only(
+            &Fake {
+                attachments: Some(limit / 5 * 4),
+                ..Fake::default()
+            },
+            "Library",
+        );
+        assert_eq!(near.status, Status::Warn);
+        assert!(
+            near.detail.to_string().contains("8192 MB"),
+            "{}",
+            near.detail
+        );
+        let fine = only(
+            &Fake {
+                attachments: Some(limit / 5 * 4 - 1),
                 ..Fake::default()
             },
             "Library",

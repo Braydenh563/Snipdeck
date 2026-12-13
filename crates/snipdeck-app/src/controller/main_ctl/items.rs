@@ -266,9 +266,16 @@ where
         // there: what is left of each list's record is (back, total).
         let mut changes = Vec::new();
         let mut kept: Vec<(usize, usize)> = Vec::new();
+        // Everything that came back: a picked item inside a trashed list or board brings the
+        // parents with it, and Undo has to put those back too (M3).
+        let mut revived: Vec<Trashable> = Vec::new();
         let done = self.store.atomically(|b| {
             for entry in &entries {
-                b.restore_reporting(*entry)?;
+                for record in b.restore_reporting(*entry)? {
+                    if !revived.contains(&record) {
+                        revived.push(record);
+                    }
+                }
                 if let Trashable::List(list) = entry {
                     let record = b.list_kept_items(*list)?;
                     let mut back = 0;
@@ -302,10 +309,25 @@ where
                         .map(|k| k.name.as_str().to_owned());
                     ToastMessage::ListRestored { name, kept_by }
                 }),
+                ([Trashable::Board(id)], _) => {
+                    self.store
+                        .board(*id)
+                        .ok()
+                        .map(|board| ToastMessage::BoardRestored {
+                            name: board.name.as_str().to_owned(),
+                        })
+                }
                 _ => None,
             }
-            .unwrap_or(ToastMessage::Restored { count });
-            changes.insert(0, Change::Restore(entries));
+            .unwrap_or_else(|| self.restored_message(count, &entries, &revived));
+            // Trashed again in this order (items, lists, boards): a list of a trashed board
+            // cannot be trashed.
+            revived.sort_by_key(|t| match t {
+                Trashable::Item(_) => 0,
+                Trashable::List(_) => 1,
+                Trashable::Board(_) => 2,
+            });
+            changes.insert(0, Change::Restore(revived));
             let step = self.record_step(Action::Restore, changes);
             self.show_undo_toast(
                 Toast {
@@ -321,6 +343,48 @@ where
         }
     }
 
+    /// "Restored 2 items", or, when a picked item brought its trashed board or list back with it
+    /// (the item cannot be live inside a trashed parent), the same naming that container.
+    fn restored_message(
+        &self,
+        count: usize,
+        picked: &[Trashable],
+        revived: &[Trashable],
+    ) -> ToastMessage {
+        let board = revived.iter().find_map(|t| match t {
+            Trashable::Board(id) if !picked.contains(t) => self
+                .store
+                .board(*id)
+                .ok()
+                .map(|b| b.name.as_str().to_owned()),
+            _ => None,
+        });
+        let list = || {
+            revived.iter().find_map(|t| match t {
+                Trashable::List(id) if !picked.contains(t) => self
+                    .store
+                    .list(*id)
+                    .ok()
+                    .map(|l| l.name.as_str().to_owned()),
+                _ => None,
+            })
+        };
+        match board {
+            Some(name) => ToastMessage::RestoredWith {
+                count,
+                name,
+                board: true,
+            },
+            None => list().map_or(ToastMessage::Restored { count }, |name| {
+                ToastMessage::RestoredWith {
+                    count,
+                    name,
+                    board: false,
+                }
+            }),
+        }
+    }
+
     pub(super) fn delete_forever(&mut self, targets: &[Key]) {
         let entries: Vec<Trashable> = targets.iter().filter_map(|k| k.trashable()).collect();
         self.purge_entries(&entries);
@@ -329,8 +393,16 @@ where
     /// Removes `entries` from the Trash for good. The history forgets only the steps that needed
     /// them; the rest stays.
     pub(in crate::controller) fn purge_entries(&mut self, entries: &[Trashable]) {
+        // Items, then lists, then boards: purging a board takes its items with it, so an item
+        // of it that is listed on its own must go first (M2).
+        let mut ordered = entries.to_vec();
+        ordered.sort_by_key(|t| match t {
+            Trashable::Item(_) => 0,
+            Trashable::List(_) => 1,
+            Trashable::Board(_) => 2,
+        });
         let done = self.store.atomically(|b| {
-            for entry in entries {
+            for entry in &ordered {
                 b.purge_entry(*entry)?;
             }
             Ok(())

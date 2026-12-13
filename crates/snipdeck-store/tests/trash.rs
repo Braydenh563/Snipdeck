@@ -108,6 +108,8 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
                 preview: String::new(),
                 kind: None,
                 sensitive: false,
+                lists: 0,
+                items: 3,
                 deleted_at: at(20)
             },
             TrashEntry {
@@ -116,6 +118,8 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
                 preview: "one".to_owned(),
                 kind: Some(ItemKind::Text),
                 sensitive: false,
+                lists: 0,
+                items: 0,
                 deleted_at: at(10)
             }
         ]
@@ -135,6 +139,8 @@ fn trashing_a_list_hides_its_items_and_keeps_the_ones_trashed_earlier_listed() {
             preview: "one".to_owned(),
             kind: Some(ItemKind::Text),
             sensitive: false,
+            lists: 0,
+            items: 0,
             deleted_at: at(10)
         }]
     );
@@ -677,4 +683,35 @@ fn an_unknown_item_kind_does_not_fail_the_trash_read() {
         .find(|e| e.target == Trashable::Item(odd.id))
         .unwrap();
     assert_eq!(odd_entry.kind, None, "an unknown kind reads as unknown");
+}
+
+#[test]
+fn trashed_items_includes_those_inside_a_trashed_list_or_board() {
+    let (mut s, b, l, it) = tree();
+    assert_eq!(s.trashed_items().unwrap().len(), 0);
+    s.trash(Trashable::Item(it[0].id), at(100)).unwrap();
+    assert_eq!(s.trashed_items().unwrap(), vec![it[0].id]);
+    s.trash(Trashable::List(l.id), at(200)).unwrap();
+    let mut all: Vec<ItemId> = it.iter().map(|i| i.id).collect();
+    all.sort();
+    assert_eq!(s.trashed_items().unwrap(), all);
+    // A board holding the list counts the same, and every one of them reads its formats.
+    s.restore(Trashable::List(l.id)).unwrap();
+    s.trash(Trashable::Board(b.id), at(300)).unwrap();
+    assert_eq!(s.trashed_items().unwrap().len(), 3);
+    assert!(s.trashed_formats(it[2].id).is_ok());
+}
+
+#[test]
+fn a_trashed_board_entry_counts_its_lists_and_every_item_inside() {
+    let (mut s, b, _l, it) = tree();
+    list(&mut s, b.id, "Second");
+    s.trash(Trashable::Item(it[0].id), at(10)).unwrap(); // trashed earlier, still inside
+    s.trash(Trashable::Board(b.id), at(20)).unwrap();
+    let entries = s.trashed().unwrap();
+    let board = entries
+        .iter()
+        .find(|e| e.target == Trashable::Board(b.id))
+        .unwrap();
+    assert_eq!((board.lists, board.items), (2, 3));
 }

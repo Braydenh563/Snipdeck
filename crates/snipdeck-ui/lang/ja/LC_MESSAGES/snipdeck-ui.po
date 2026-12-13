@@ -3594,6 +3594,9 @@ msgstr "選択したスニペットを元に戻す"
 msgid "Restore the backup of {}"
 msgstr "{} のバックアップを復元"
 
+msgid "Restored board “{}”"
+msgstr "ボード「{}」を復元しました"
+
 msgid "Restored list “{}”"
 msgstr "リスト「{}」を復元しました"
 
@@ -3618,6 +3621,14 @@ msgstr[0] "{} 件のスニペットを復元しました"
 msgid "Restored {} item from the backup"
 msgid_plural "Restored {} items from the backup"
 msgstr[0] "バックアップから {} 件のスニペットを復元しました"
+
+msgid "Restored {} item; the board “{}” came back with it"
+msgid_plural "Restored {} items; the board “{}” came back with it"
+msgstr[0] "スニペット {} 件を復元しました。ボード「{}」も一緒に戻りました"
+
+msgid "Restored {} item; the list “{}” came back with it"
+msgid_plural "Restored {} items; the list “{}” came back with it"
+msgstr[0] "スニペット {} 件を復元しました。リスト「{}」も一緒に戻りました"
 
 msgid "Result with sample values"
 msgstr "サンプル値での結果"
@@ -4462,8 +4473,12 @@ msgstr "バックアップを読み取れません：{}"
 msgid "The board has no items"
 msgstr "ボードにスニペットがありません"
 
-msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
-msgstr "ボードとそのリスト、スニペットはまとめてごみ箱へ移動します。ごみ箱から復元するか元に戻すと、すべて戻ります。"
+msgid "The board “{}” is deleted for good, with {} and {}. This can’t be undone."
+msgstr "ボード「{}」を完全に削除します（{}、{}を含む）。この操作は元に戻せません。"
+
+msgid "The board, with {} and {}, goes to the Trash. It stays there for {} day. Restore the board from the Trash, or Undo, to get everything back."
+msgid_plural "The board, with {} and {}, goes to the Trash. It stays there for {} days. Restore the board from the Trash, or Undo, to get everything back."
+msgstr[0] "ボードは、{}と{}を含めてごみ箱に移動します。{} 日間はそこに残ります。ごみ箱からボードを復元するか、元に戻すと、すべてが戻ります。"
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "直前のコピーより前のクリップボード（2〜25）"
@@ -4520,6 +4535,9 @@ msgstr "Snipdeck のビルドに使われているライブラリのライセン
 msgid "The list holds at most {} programs."
 msgstr "リストには最大 {} 個のプログラムを登録できます。"
 
+msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
+msgstr "リスト「{}」を完全に削除します（{}を含む）。この操作は元に戻せません。"
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新のバックアップは {}（{} 日前）です（{} 件を保管）。"
 
@@ -4570,6 +4588,9 @@ msgid "The {n} entry in Recent is removed. This can’t be undone."
 msgid_plural "All {n} entries in Recent are removed. This can’t be undone."
 msgstr[0] "「最近」の {n} 件を削除します。この操作は元に戻せません。"
 
+msgid "The {} selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone."
+msgstr "選択した {} 件を完全に削除します。選択したボードとリストの中のリストとスニペットもすべて削除されます。この操作は元に戻せません。"
+
 msgid "Theme"
 msgstr "テーマ"
 
@@ -4603,6 +4624,9 @@ msgstr "サードパーティの通知"
 msgid "This backup holds {} item; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
 msgid_plural "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
 msgstr[0] "このバックアップのスニペットは {} 個、前回のバックアップは {} 個でした。古いバックアップは残してあります。誤って削除していないか確認してください。"
+
+msgid "This backup is from another library."
+msgstr "このバックアップは別のライブラリのものです。"
 
 msgid "This board"
 msgstr "このボード"
