@@ -218,7 +218,7 @@ arrows in line horizontal	Pfeile nach innen mit Linie horizontal	flechas hacia d
 arrows in line vertical	Pfeile nach innen mit Linie vertikal	flechas hacia dentro con línea vertical	flèches vers l'intérieur avec trait vertical	内向き矢印（垂直線）	setas para dentro com linha vertical	垂直向内箭头（带线）
 arrows in simple	Pfeile nach innen (einfach)	flechas hacia dentro simples	flèches vers l'intérieur (simple)	内向き矢印（シンプル）	setas para dentro simples	向内箭头（简易）
 arrows left right	Pfeile links rechts	flechas izquierda y derecha	flèches gauche droite	左右矢印	setas para a esquerda e para a direita	左右箭头
-arrows merge	Pfeile zusammenführen	flechas que se unen	flèches fusionner	矢印（合流）	setas que se unem	合并箭头
+arrows merge	Pfeile zusammenführen	flechas que se unen	flèches de fusion	矢印（合流）	setas que se unem	合并箭头
 arrows out	Pfeile nach außen	flechas hacia fuera	flèches vers l'extérieur	外向き矢印	setas para fora	向外箭头
 arrows out cardinal	Pfeile nach außen in vier Richtungen	flechas hacia fuera en cruz	flèches vers l'extérieur en quatre directions	外向き矢印（四方）	setas para fora em cruz	四向外箭头
 arrows out line horizontal	Pfeile nach außen mit Linie horizontal	flechas hacia fuera con línea horizontal	flèches vers l'extérieur avec trait horizontal	外向き矢印（水平線）	setas para fora com linha horizontal	水平向外箭头（带线）
@@ -1005,7 +1005,7 @@ heart half	Halbes Herz	corazón mitad	demi-cœur	半分のハート	coração me
 heart straight	Herz (gerade)	corazón recto	cœur droit	ハート（直線）	coração reto	爱心（直线）
 heart straight break	Herz (gerade) mit Riss	corazón recto partido	cœur droit fissuré	割れたハート（直線）	coração reto quebrado	爱心（直线，破碎）
 heartbeat	Herzschlag	latido	battement de cœur	心拍	batimento cardíaco	心跳
-heartbroken	untröstlich	desconsolado	le cœur en miettes	傷心	arrasado	伤心欲绝
+heartbroken	untröstlich	desconsolado	cœur en miettes	傷心	arrasado	伤心欲绝
 hearts	Herzen	corazones	cœurs	ハート（複数）	corações	心心
 helpless	hilflos	indefenso	impuissant	無力	indefeso	无助
 hexagon	Sechseck	hexágono	hexagone	六角形	hexágono	六边形
