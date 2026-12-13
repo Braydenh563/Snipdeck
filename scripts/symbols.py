@@ -69,7 +69,8 @@ BUDGET = {
     "emoji72.bin": 4_500_000,
 }
 for _l in LANGS:
-    BUDGET[f"names-{_l}.tsv.z"] = 90_000
+    # 90 KB at first; the translated icon and kaomoji labels (M24) take Chinese to 112 KB.
+    BUDGET[f"names-{_l}.tsv.z"] = 120_000
 ART_BUDGET = 4_500_000
 
 
