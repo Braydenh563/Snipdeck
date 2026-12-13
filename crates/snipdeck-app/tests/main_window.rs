@@ -2028,7 +2028,6 @@ fn the_recent_section_keeps_its_scroll_position_when_a_copy_arrives() {
     });
 }
 
-<<<<<<< HEAD
 /// Blind test 5, H1: opening, editing or deleting in Manage boards leaves the keyboard on the manager's list.
 #[test]
 fn manage_boards_keeps_the_keyboard_after_open_and_edit() {
@@ -2055,7 +2054,9 @@ fn manage_boards_keeps_the_keyboard_after_open_and_edit() {
             held().is_some(),
             "after Edit the manager still holds the keyboard"
         );
-=======
+    });
+}
+
 #[test]
 fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first() {
     on_ui_thread(|| {
@@ -2081,6 +2082,5 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
         i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(130));
         slint::platform::update_timers_and_animations();
         assert_eq!(r.ctl.borrow_mut().main_screen().query, "月");
->>>>>>> 82c33d0130c9974e56acd5fe363ddf3a705078f0
     });
 }

@@ -3714,7 +3714,6 @@ fn a_chord_changed_while_the_sheet_is_open_shows_at_once() {
     });
 }
 
-<<<<<<< HEAD
 /// A press and release 50 ms apart, then only 80 ms before the next gesture: a quick second click, as a hand makes one
 /// (blind test 5, M14).
 fn quick_click(window: &slint::Window, element: &ElementHandle) {
@@ -3881,7 +3880,7 @@ fn tab_never_stops_on_a_box_with_no_area_or_no_name_in_symbols_and_colours() {
         }
     });
 }
-=======
+
 #[test]
 fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first() {
     on_ui_thread(|| {
@@ -3919,4 +3918,3 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
         );
     });
 }
->>>>>>> 82c33d0130c9974e56acd5fe363ddf3a705078f0
