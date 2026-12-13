@@ -3839,7 +3839,14 @@ fn button_starting(r: &Rig, prefix: &str) -> ElementHandle {
             e.accessible_role() == Some(AccessibleRole::Button)
                 && e.accessible_label().is_some_and(|l| l.starts_with(prefix))
         })
-        .unwrap_or_else(|| panic!("no button starting {prefix:?}"))
+        .unwrap_or_else(|| {
+            for e in i_slint_backend_testing::ElementQuery::from_root(&r.ui).match_descendants().find_all() {
+                if e.accessible_label().is_some_and(|l| l.contains("estore")) {
+                    eprintln!("PROBE {:?} {:?} {:?}", e.type_name(), e.accessible_role(), e.accessible_label());
+                }
+            }
+            panic!("no button starting {prefix:?}")
+        })
 }
 
 fn held(r: &Rig, after: &str) -> String {
