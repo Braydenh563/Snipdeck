@@ -106,6 +106,9 @@ pub fn settings(ui: &SettingsPage) {
             snipdeck_ui::layout::land_on_first_control(ui.window(), &prefix);
         }
     });
+    // The page builds its sections in steps on a timer (M26); these tests want the page as it stands once those
+    // steps are done. `tests/settings_lazy.rs` runs the timer itself.
+    ui.set_sections_built(9);
     // The Typing switches are stops only where typing works (Windows): walk them.
     ui.set_typing_available(true);
     // Today written each way, as the host fills it (Date, Time, Date and time).
