@@ -53,7 +53,9 @@ fn app_exe() -> Option<PathBuf> {
     exe.is_file().then_some(exe)
 }
 
-/// The file paths in `items` (anything that is not a file-system item is skipped).
+/// The file paths of the first [`explorer_menu::MAX_FILES_HANDED`] of `items` (anything that is not
+/// a file-system item is skipped). Explorer waits while this runs, and a folder of ten thousand
+/// files selected whole is normal: no more names are read than the app can be handed.
 fn paths_of(items: &IShellItemArray) -> Vec<String> {
     // SAFETY: plain COM calls on a live `IShellItemArray`; a returned name is freed once.
     unsafe {
@@ -69,6 +71,7 @@ fn paths_of(items: &IShellItemArray) -> Vec<String> {
                 CoTaskMemFree(Some(name.0.cast()));
                 text
             })
+            .take(explorer_menu::MAX_FILES_HANDED)
             .collect()
     }
 }
@@ -80,6 +83,8 @@ pub struct Command {
     pub mode: SaveMode,
     /// Its class id, which is also its canonical name.
     pub id: GUID,
+    /// Counts this command as alive for `DllCanUnloadNow`.
+    pub(crate) _alive: crate::Alive,
 }
 
 impl IExplorerCommand_Impl for Command_Impl {

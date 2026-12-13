@@ -335,7 +335,7 @@ fn copy_list_as_css_variables_names_each_colour_and_dedupes() {
     assert!(w.ctl.copy_list_as_css(list));
     assert_eq!(
         written(&w, 0),
-        ":root {\n  --royalblue: #4169e1;\n  --3a7bd5-royalblue: #3a7bd5;\n}"
+        ":root {\n  --royalblue: #4169e1;\n  --royalblue-2: #3a7bd5;\n}"
     );
     // A list with no colour in it copies nothing.
     let n = w.ctl.services().clipboard.written.len();

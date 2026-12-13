@@ -38,6 +38,16 @@ pub struct Args {
     pub help: bool,
 }
 
+impl Args {
+    /// Whether this launch starts with every window hidden: `--hidden`, or a save from Explorer's
+    /// menu (a cold start for it shows the toast and nothing else, as when Snipdeck was already
+    /// running).
+    #[must_use]
+    pub fn starts_hidden(&self) -> bool {
+        self.hidden || matches!(self.request, Some(Request::Save(_)))
+    }
+}
+
 /// A command line that cannot be used.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ArgError {
@@ -53,9 +63,6 @@ pub enum ArgError {
     /// A file or address given with other arguments (a flag could redirect where data goes).
     #[error("a .snipdeck file or snipdeck: address cannot be combined with other options")]
     NotAlone,
-    /// A word after `--save-files` or `--save-paths` that is not a file path Snipdeck can take.
-    #[error("`{0}` is not the path of a file Snipdeck can save")]
-    NotSavable(String),
 }
 
 /// The text of `--help`.
@@ -154,7 +161,10 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Args, ArgError>
 }
 
 /// The files after `--save-files` or `--save-paths`. A relative path is made absolute here, against
-/// this process's folder: the running instance has its own.
+/// this process's folder: the running instance has its own. A word that is no savable path (a
+/// network share, a path over the cap, an empty or non-text word) is counted as left out, never an
+/// error: the file was chosen in Explorer, so the answer is the running instance's toast, not a
+/// usage message.
 fn save_request(mode: SaveMode, files: &[OsString]) -> Result<SaveBatch, ArgError> {
     if files.is_empty() {
         return Err(ArgError::MissingValue(match mode {
@@ -162,28 +172,26 @@ fn save_request(mode: SaveMode, files: &[OsString]) -> Result<SaveBatch, ArgErro
             SaveMode::Paths => "--save-paths",
         }));
     }
-    let not_savable = |f: &OsString| ArgError::NotSavable(f.to_string_lossy().into_owned());
-    let mut texts = Vec::with_capacity(files.len());
-    for file in files {
-        let text = file
-            .to_str()
-            .filter(|t| !t.is_empty())
-            .ok_or_else(|| not_savable(file))?;
-        let text = std::path::absolute(text)
-            .ok()
-            .and_then(|p| p.to_str().map(str::to_owned))
-            .ok_or_else(|| not_savable(file))?;
-        texts.push(text);
-    }
+    let texts: Vec<String> = files
+        .iter()
+        .filter_map(|file| {
+            // A network or WSL path (`\\server\share`, `\\wsl.localhost\...`) is refused on the raw
+            // word, on every platform, before it is made absolute against this folder.
+            let text = file
+                .to_str()
+                .filter(|t| !t.is_empty() && !t.starts_with(r"\\"))?;
+            std::path::absolute(text).ok()?.to_str().map(str::to_owned)
+        })
+        .collect();
+    let unreadable = files.len() - texts.len();
     let words: Vec<&str> = texts.iter().map(String::as_str).collect();
-    SaveBatch::from_arguments(mode, &words).map_err(|_| {
-        let bad = texts
-            .iter()
-            .find(|t| handover::parse_save_path(t).is_err())
-            .cloned()
-            .unwrap_or_default();
-        ArgError::NotSavable(bad)
-    })
+    let mut batch = SaveBatch::from_arguments(mode, &words).unwrap_or(SaveBatch {
+        mode,
+        paths: Vec::new(),
+        left_out: 0,
+    });
+    batch.left_out += unreadable;
+    Ok(batch)
 }
 
 /// The one file or address the shell passed. A relative path is made absolute here, against this
@@ -403,6 +411,24 @@ mod tests {
     }
 
     #[test]
+    fn a_save_from_explorer_starts_hidden_and_other_requests_do_not() {
+        assert!(
+            parse_all(&["--save-files", "/a/x.txt"])
+                .expect("args")
+                .starts_hidden()
+        );
+        assert!(
+            parse_all(&["--save-paths", r"\\srv\s\a.txt"])
+                .expect("args")
+                .starts_hidden(),
+            "also a refused one: it only toasts"
+        );
+        assert!(parse_all(&["--hidden"]).expect("args").starts_hidden());
+        assert!(!parse_all(&[]).expect("args").starts_hidden());
+        assert!(!parse_all(&["/a/x.snipdeck"]).expect("args").starts_hidden());
+    }
+
+    #[test]
     fn a_relative_save_path_is_made_absolute_here() {
         let args = parse_all(&["--save-files", "note.txt"]).expect("args");
         let Some(Request::Save(batch)) = args.request else {
@@ -428,7 +454,7 @@ mod tests {
     }
 
     #[test]
-    fn a_save_without_files_or_with_a_bad_path_is_an_error() {
+    fn a_save_without_files_is_an_error() {
         assert_eq!(
             parse_all(&["--save-files"]),
             Err(ArgError::MissingValue("--save-files"))
@@ -437,18 +463,36 @@ mod tests {
             parse_all(&["--save-paths"]),
             Err(ArgError::MissingValue("--save-paths"))
         );
-        assert_eq!(
-            parse_all(&["--save-files", "/a/x.txt", ""]),
-            Err(ArgError::NotSavable(String::new()))
-        );
-        assert!(matches!(
-            parse_all(&["--save-files", "/a/x\ny.txt"]),
-            Ok(_) | Err(ArgError::NotSavable(_))
-        ));
-        assert_eq!(
-            parse_all(&["--save-files", "/a/bad\u{7}.txt"]),
-            Err(ArgError::NotSavable("/a/bad\u{7}.txt".to_owned()))
-        );
+    }
+
+    #[test]
+    fn a_save_of_files_that_are_refused_is_a_request_with_its_count_never_an_error() {
+        // A share, a WSL path, a path over the cap, an empty word, a control character: the user
+        // picked these in Explorer, so the running instance says "not added", not a usage box.
+        let long = format!("C:\\{}", "a".repeat(2000));
+        for mode in ["--save-files", "--save-paths"] {
+            let args = parse_all(&[
+                mode,
+                "/a/x.txt",
+                r"\\srv\share\a.txt",
+                r"\\wsl.localhost\Ubuntu\a.txt",
+                long.as_str(),
+                "",
+                "/a/bad\u{7}.txt",
+            ])
+            .expect("a request");
+            let Some(Request::Save(batch)) = args.request else {
+                panic!("a save request");
+            };
+            assert_eq!(batch.paths, [PathBuf::from("/a/x.txt")], "{mode}");
+            assert_eq!(batch.left_out, 5, "{mode}");
+            let args = parse_all(&[mode, r"\\srv\share\a.txt"]).expect("a request");
+            let Some(Request::Save(batch)) = args.request else {
+                panic!("a save request");
+            };
+            assert_eq!(batch.paths.len(), 0);
+            assert_eq!(batch.left_out, 1);
+        }
     }
 
     #[test]

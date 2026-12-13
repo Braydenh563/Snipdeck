@@ -492,6 +492,9 @@ pub enum ToastMessage {
     LinkNotOpened,
     /// "Couldn’t change the Windows startup entry"
     AutostartFailed,
+    /// "Couldn’t change the Explorer right-click menu" (the registry write for the Settings
+    /// switch failed; the switch goes back to what it was)
+    ExplorerMenuFailed,
     /// "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
     /// (the Store build; only the user can switch the startup task back on)
     AutostartSwitchedOff,

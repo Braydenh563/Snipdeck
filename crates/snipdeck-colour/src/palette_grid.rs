@@ -56,6 +56,9 @@ pub struct ContrastGrid {
     pub colours: Vec<Rgba8>,
     /// How many colours the palette has (more than `colours` when it was cut at [`GRID_MAX`]).
     pub total: usize,
+    /// Whether any of the colours shown is translucent: the grid shows it laid over white, a
+    /// different (opaque) colour from the one in the list, and says so.
+    pub translucent: bool,
     /// `colours.len()` squared ratios, row by row: row = the text colour, column = its background.
     pub ratios: Vec<f64>,
 }
@@ -74,6 +77,7 @@ pub fn contrast_grid(colours: &[PaletteColour]) -> ContrastGrid {
         .take(GRID_MAX)
         .map(|c| composite(c.colour, white))
         .collect();
+    let translucent = colours.iter().take(GRID_MAX).any(|c| c.colour.a < 255);
     let ratios = shown
         .iter()
         .flat_map(|fg| shown.iter().map(|bg| contrast_ratio(*fg, *bg)))
@@ -81,6 +85,7 @@ pub fn contrast_grid(colours: &[PaletteColour]) -> ContrastGrid {
     ContrastGrid {
         colours: shown,
         total: colours.len(),
+        translucent,
         ratios,
     }
 }
@@ -138,6 +143,25 @@ mod tests {
         let all = [Level::Aaa, Level::Aa, Level::Large, Level::Fail];
         let codes: Vec<&str> = all.iter().map(|l| l.code()).collect();
         assert_eq!(codes, ["AAA", "AA", "L", "-"]);
+    }
+
+    #[test]
+    fn a_translucent_colour_among_the_first_six_is_flagged() {
+        let see_through = Rgba8 {
+            a: 128,
+            ..rgb(17, 34, 51)
+        };
+        let opaque = contrast_grid(&pal(&[rgb(1, 2, 3), rgb(4, 5, 6)]));
+        assert!(!opaque.translucent);
+        let g = contrast_grid(&pal(&[rgb(1, 2, 3), see_through]));
+        assert!(g.translucent);
+        assert!(g.colours.iter().all(|c| c.a == 255), "laid over white");
+        // Only the colours shown count: a translucent one past the cut is not in the grid.
+        let mut cut: Vec<Rgba8> = (0..GRID_MAX)
+            .map(|i| rgb(10, 10, u8::try_from(i).unwrap()))
+            .collect();
+        cut.push(see_through);
+        assert!(!contrast_grid(&pal(&cut)).translucent);
     }
 
     #[test]
