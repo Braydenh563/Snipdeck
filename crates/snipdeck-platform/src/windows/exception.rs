@@ -134,7 +134,7 @@ fn write_native_report(code: u32, address: usize) {
             return;
         };
         let mut written = 0_u32;
-        let _ = WriteFile(file, Some(text.as_bytes()), Some(&mut written), None);
+        let _ = WriteFile(file, Some(text.as_bytes()), Some(&raw mut written), None);
         let _ = CloseHandle(file);
     }
 }
