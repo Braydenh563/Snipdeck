@@ -956,6 +956,19 @@ fn a_printable_key_with_no_field_focused_starts_the_input_line() {
     assert_eq!(r.state().get_input_text().as_str(), "gr");
 }
 
+/// Blind 5, M8: a field the keyboard lands in has its value selected, so typing replaces it.
+#[test]
+fn typing_in_the_colour_field_replaces_the_old_value() {
+    let r = rig(false, (320, 640));
+    r.state().invoke_input_edited("#2870d4".into());
+    r.tab_to("Picker");
+    r.tab_to("Colour");
+    for c in "#ff8800".chars() {
+        r.press(&c.to_string());
+    }
+    assert_eq!(r.state().get_input_text().as_str(), "#ff8800");
+}
+
 #[test]
 fn shots_at_both_widths_with_recents_and_saved() {
     for (w, dark) in [(260_u32, false), (320, false), (320, true)] {
