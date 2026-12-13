@@ -122,6 +122,16 @@ class NewRules(unittest.TestCase):
         text = ISS_TEXT.replace("uninsdeletevalue", "", 1)
         self.assertTrue(run_check(ic.check_registration, text, TABLE, MANIFEST, LAUNCHER))
 
+    def test_leftover_only_lines_must_not_create_their_key(self):
+        # Every "none" line (the Explorer verbs among them) carries dontcreatekey.
+        none_lines = [l for l in ISS_TEXT.splitlines() if "ValueType: none" in l]
+        self.assertGreaterEqual(len(none_lines), 5)
+        for line in none_lines:
+            self.assertIn("dontcreatekey", line)
+            bad = ISS_TEXT.replace(line, line.replace("dontcreatekey ", "", 1))
+            errors = run_check(ic.check_registration, bad, TABLE, MANIFEST, LAUNCHER)
+            self.assertTrue(any("dontcreatekey" in e for e in errors), line)
+
     def test_manifest_alias_must_match(self):
         bad = MANIFEST.replace('Alias="snipdeck.exe"', 'Alias="other.exe"')
         self.assertTrue(run_check(ic.check_registration, ISS_TEXT, TABLE, bad, LAUNCHER))

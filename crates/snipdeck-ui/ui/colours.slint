@@ -105,6 +105,8 @@ export global ColourTexts {
     pure public function no-hue-note() -> string { return @tr("No hue to rotate. Greys, white and black have none."); }
     pure public function previous-colour(name: string) -> string { return @tr("Previous colour {}. Click to go back.", name); }
     pure public function chip-hint() -> string { return @tr("Click makes a swatch current · Shift+click copies it"); }
+    // Not shown: the number 1.5 as the language writes it (see MenuTexts.decimal-mark-sample).
+    pure public function decimal-mark-sample() -> string { return @tr("decimal mark" => "1.5"); }
     pure public function over-white() -> string { return @tr("over white"); }
     pure public function over-black() -> string { return @tr("over black"); }
     pure public function apca-text(lc: string) -> string { return @tr("APCA Lc {}", lc); }

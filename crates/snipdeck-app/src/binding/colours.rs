@@ -155,7 +155,8 @@ fn contrast_row(
 ) -> ui::ColourContrastRow {
     let ratio = contrast_over(fg, bg, backdrop);
     let m = marks(ratio);
-    let text = ratio_text(ratio);
+    let text =
+        crate::wording::with_decimal_mark(&ratio_text(ratio), &t.invoke_decimal_mark_sample());
     let solid_bg = composite(bg, Rgba8 { a: 255, ..backdrop });
     let solid_ink = composite(fg, solid_bg);
     let over = if fg.a < 255 || bg.a < 255 {

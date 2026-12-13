@@ -940,6 +940,9 @@ msgstr "{} {} をコピー"
 msgid "CopyQ export"
 msgstr "CopyQ エクスポート"
 
+msgid "Couldn’t change the Explorer right-click menu"
+msgstr "エクスプローラーの右クリックメニューを変更できませんでした"
+
 msgid "Couldn’t change the Windows startup entry"
 msgstr "Windows のスタートアップ項目を変更できませんでした"
 
@@ -2992,8 +2995,8 @@ msgstr "オレンジ"
 msgid "Other colour"
 msgstr "別の色"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on) and the clipboard when you use an item."
-msgstr "このフォルダーの外にSnipdeckが書き込むのは、Windowsのスタートアップ登録（オンにした場合）と、スニペットを使うときのクリップボードだけです。"
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
+msgstr "このフォルダーの外にSnipdeckが書き込むのは、Windowsのスタートアップ登録（オンにした場合）、エクスプローラーの右クリックメニュー（オンのままの場合）、スニペットを使うときのクリップボードだけです。"
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "PNGの色：濃色（クリックでテーマ色）"
@@ -4755,6 +4758,9 @@ msgstr "最上位"
 msgid "Top level (not nested)"
 msgstr "最上位（入れ子にしない）"
 
+msgid "Translucent colours are shown over white."
+msgstr "半透明の色は白の上に重ねて表示されます。"
+
 msgid "Trash"
 msgstr "ごみ箱"
 
@@ -6111,6 +6117,10 @@ msgstr "“y” は年"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}、正確な色名ではありません。何もコピーしませんでした。「名前」行をクリックすると {} に切り替わります。"
+
+msgctxt "decimal mark"
+msgid "1.5"
+msgstr "1.5"
 
 msgctxt "key"
 msgid "Down"
