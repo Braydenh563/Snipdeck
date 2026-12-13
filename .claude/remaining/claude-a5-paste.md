@@ -1,16 +1,16 @@
 # claude-a5-paste remaining
 
-## Done (committed unless noted)
-- M6 prune/erase, M7/M8 async capture (PendingCapture), M9 restore ledger, M10 begin_use on every writer, M12 redraw at chain end, M13 stack Paste next, M14 stack bar fit (locale_fit test), M27 shared QueryWait.
-- M22 clipboard history on a worker with a 2 s wait (Windows only, uncompiled here).
-- bindings 1, 2, 3, 5, 6, perf 3, 6 (test only), 8, recent 7.
-- bindings 8 decision recorded in now.md.
+## Done (committed)
+- M6, M7, M8, M9, M10, M12, M13, M14 (locale_fit "Panel stack bar"), M22, M27 with tests.
+- bindings 1, 2, 3, 5, 6, 7, 8 (decision in now.md), perf 3, 6 (test only), 8, 9, recent 7, recent-b 1, recent-c 1.
 
 ## Next
-- Remaining tests: PendingCapture poll unit tests, M10 tests for undo/symbol/Recent/colour pastes, Main/Panel query-wait binding test, master password failure after Settings closed.
-- perf 4 (second paste waits in begin_use), perf 7, perf 9, bindings 7, other lows.
-- gate.sh, fmt, clippy (also 1.99.1), doc, codemap last, PR, reviewer pass.
+- clippy (also +1.99.1), doc, gate.sh, codemap last, reviewer pass, PR, CI to green, tell the hub.
 
-## Blocked / not mine
+## Not done, with reasons (in the PR body)
+- perf 4: a deliberate decision of 2026-12-08; queueing a second use changes every use entry point. Left.
+- perf 7: needs counters through every whole-text step; left.
+- perf4 perf 4 (regex count over a whole long text): the whole-text join is needed for matches across parts. Left.
+- perf 5 (fonts): Windows only, measure first.
 - bindings 4 (Explorer menu result): Explorer worker.
-- perf 5 fonts: Windows only, measure first.
+- recent-b 2/3/4/5, recent-c 2/4-8: palette export, shortcut sheet, hints, date formats: UI/i18n worker or not paste/capture.

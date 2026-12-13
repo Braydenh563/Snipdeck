@@ -31,6 +31,7 @@ pub struct FakeClipboard {
     /// was noted: a test that pushes to `written` itself (as if the user copied something) makes
     /// the two disagree, and the latest push is the content then.
     pub current_idx: Option<usize>,
+    /// How long `written` was when `current_idx` was noted.
     pub known_len: usize,
     /// The entry the clipboard held at the last `snapshot`.
     pub snapshot_idx: Option<usize>,
