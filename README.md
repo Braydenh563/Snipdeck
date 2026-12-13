@@ -126,8 +126,8 @@ More in [`tools/launcher/README.md`](tools/launcher/README.md).
   circled and other fancy text. Click one to paste it; search finds them by name.
 - **Templates.** Insert `{date}`, `{time}` or your own date format. Fields and choices ask you
   for a value each time.
-- **Quick capture.** Press `Ctrl+Alt+C` (change it in Settings > Shortcuts) to save the text you have selected, or else the clipboard text, as a new item.
-- **Explorer right-click menu.** Right-click a file in File Explorer to save a text file or a PNG as an item (**Save to Snipdeck**) or its path as a Text item (**Save path to Snipdeck**). On by default; one switch in Settings turns it off.
+- **Quick capture.** Press `Ctrl+Alt+C` (change it in Settings) to save the text you have selected, or else the clipboard text, as a new item.
+- **Explorer right-click menu.** **Save to Snipdeck** and **Save path to Snipdeck** on a file in File Explorer, on by default (Settings turns it off).
 - **Recent copies.** Asks first: nothing is kept until you say Yes (one switch in Settings changes it). Keeps what you copy for 7 days (last 200 copies), skips password managers and
   Sensitive items, and lets you save a copy to a list.
 - **Import.** Bring in a `.snipdeck` file or data from other expanders (Ditto, CopyQ, Espanso, Beeftext,
@@ -196,7 +196,7 @@ Rendered from the app's own interface, in light or dark to match your GitHub the
 |---|---|
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> | Show or hide the Panel |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> | Open the Picker |
-| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> | Save the selected text, or the clipboard text, as a new item (Settings > Shortcuts) |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> | Save the selected text, or else the clipboard text, as a new item (Settings > Shortcuts) |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd> | Paste the next pinned item or list item |
 
 Change any of them in Settings. If another program owns a hotkey, Snipdeck says so and the rest keep working.

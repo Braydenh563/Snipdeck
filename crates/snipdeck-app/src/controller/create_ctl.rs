@@ -316,9 +316,11 @@ where
 
     /// "Save to Snipdeck" / "Save path to Snipdeck" from Explorer's menu: one item per selected
     /// file, at the top of the list the Panel shows, as one history step with the usual toast.
-    /// Text that looks like a secret is saved with Sensitive on: nothing opens, because the
-    /// request can arrive while Snipdeck is hidden. Files read on the calling thread, which the
-    /// size cap and the file count keep short.
+    /// Text that looks like a secret is saved Sensitive and sealed: the library key is opened (or
+    /// made) first, without a window, because the request can arrive while Snipdeck is hidden.
+    /// When it cannot be (a master password and a locked library, or no key protection on the
+    /// machine) those files are left out and counted, never stored plain. Files are read on the
+    /// calling thread, which the size cap and the file count keep short.
     pub fn explorer_save(&mut self, batch: &SaveBatch) {
         self.main_fresh();
         let (loaded, unreadable) = explorer_save::load(batch);
@@ -335,10 +337,15 @@ where
             self.show_toast(failed());
             return;
         };
+        let sealed = !loaded.iter().any(Loaded::is_secret) || self.ensure_key(true).is_ok();
         let now = self.clock.now();
         let mut made = Vec::new();
+        let mut broke = false;
         // Last first, so the first file ends on top, as the selection reads.
         for one in loaded.iter().rev() {
+            if !sealed && one.is_secret() {
+                continue;
+            }
             let saved = match one {
                 Loaded::Text { title, text } => capture::capture_as(
                     &mut self.store,
@@ -346,7 +353,7 @@ where
                     Some(text),
                     title,
                     ItemKind::Text,
-                    looks_secret(text).is_some(),
+                    one.is_secret(),
                     Placement::First,
                     now,
                 ),
@@ -358,14 +365,20 @@ where
                 Ok(Captured::Saved { item, .. }) => made.push(item),
                 Ok(Captured::Empty | Captured::TooLarge) => {}
                 Err(_) => {
-                    self.show_toast(failed());
-                    return;
+                    // Keep what is already stored: it gets its history step, toast and refresh.
+                    broke = true;
+                    break;
                 }
             }
         }
         made.reverse();
         if made.is_empty() {
-            self.show_toast(neutral(ToastMessage::FilesNotAdded));
+            let message = if broke {
+                failed()
+            } else {
+                neutral(ToastMessage::FilesNotAdded)
+            };
+            self.show_toast(message);
             return;
         }
         let skipped = skipped + loaded.len() - made.len();

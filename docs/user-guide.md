@@ -745,15 +745,17 @@ running (it starts if it is not):
 
 - **Save to Snipdeck** saves the file's content as a new item at the top of the list the Panel shows: a text
   file becomes a Text item, a PNG picture an Image item. Anything else (a folder, a program, a JPEG, a file
-  that is empty, not text or over **2 MB**) is skipped and the toast says so. Text that looks like a secret is
-  saved as Sensitive.
+  that is empty, not text or over **2 MB**, a file whose content is only in the cloud such as a OneDrive
+  "online only" file, or one that does not answer within two seconds) is skipped and the toast says so. Text that
+  looks like a secret is saved as Sensitive; if the library is locked behind a master password, or this PC
+  cannot protect a key, those files are skipped and counted instead of being saved in the clear.
 - **Save path to Snipdeck** saves the file's full path as a Text item, for any kind of file.
 
 A toast with **Undo** and **Edit** confirms. Select several files to save one item each, up to **20** at a
 time. The Microsoft Store version puts both in Windows 11's main right-click menu; the Setup and portable
 versions put them under **Show more options** (`Shift+F10` opens that menu at once). Windows 10 has a single
 menu. There, and with Setup or the portable zip, the entries are hidden when more than 15 files are
-selected. Files on a network share are saved only through a mapped drive letter. Turn the setting off to remove them.
+selected. Files on a network share are saved only through a mapped drive letter; a path written `\\server\share`, a WSL path or one over 1024 characters is counted as not added and the toast says so. Turn the setting off to remove them.
 
 ## Command line
 

@@ -158,13 +158,104 @@ fn save_path_saves_the_full_path_of_any_file() {
     );
 }
 
+/// A world whose machine has key protection but no key ring yet (a fresh install).
+fn keyed_world() -> World {
+    let mut w = world();
+    w.ctl.set_key_provider(Box::new(
+        snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+    ));
+    w
+}
+
+/// Locks `w`'s library behind a master password the test never types.
+fn lock_behind_password(w: &mut World) {
+    let provider = w.ctl.editor_env.keys.clone().expect("provider");
+    let ring = snipdeck_store::crypto::KeyRing::new(provider.as_ref()).with_kdf_params(
+        snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("cheap params"),
+    );
+    w.ctl
+        .store
+        .create_key_ring(&ring, Some("correct horse"))
+        .expect("ring");
+    w.ctl.store.lock_key_ring();
+}
+
 #[test]
-fn text_that_looks_like_a_secret_is_saved_as_sensitive_without_opening_anything() {
+fn text_that_looks_like_a_secret_is_sealed_and_makes_the_key_when_there_is_none() {
     let dir = tempfile::tempdir().expect("dir");
     let paths = files_in(&dir, &[("key.txt", b"AKIAIOSFODNN7EXAMPLE")]);
-    let mut w = world();
+    let mut w = keyed_world();
+    assert!(!w.ctl.store().key_ring_exists().expect("ring"));
     w.ctl.explorer_save(&batch(SaveMode::Files, &paths, 0));
     let view = w.ctl.view();
     assert_eq!(view.rows.len(), 5);
     assert!(w.ctl.store().item(view.rows[0].id).expect("item").sensitive);
+    assert!(w.ctl.store().key_ring_exists().expect("ring"), "key made");
+    assert!(
+        !w.ctl.store().has_plain_sensitive().expect("scan"),
+        "never stored in plain text"
+    );
+}
+
+#[test]
+fn a_secret_is_skipped_and_counted_when_the_machine_has_no_key_protection() {
+    let dir = tempfile::tempdir().expect("dir");
+    let paths = files_in(
+        &dir,
+        &[
+            ("ok.txt", &b"fine"[..]),
+            ("key.txt", &b"AKIAIOSFODNN7EXAMPLE"[..]),
+        ],
+    );
+    let mut w = world();
+    w.ctl.explorer_save(&batch(SaveMode::Files, &paths, 0));
+    assert_eq!(w.ctl.view().rows.len(), 5, "only the plain file");
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::AddedSomeFiles {
+            list: "Replies".into()
+        }
+    );
+    assert!(!w.ctl.store().has_plain_sensitive().expect("scan"));
+}
+
+#[test]
+fn only_secrets_with_no_key_protection_save_nothing_and_say_so() {
+    let dir = tempfile::tempdir().expect("dir");
+    let paths = files_in(&dir, &[("key.txt", b"AKIAIOSFODNN7EXAMPLE")]);
+    let mut w = world();
+    w.ctl.explorer_save(&batch(SaveMode::Files, &paths, 0));
+    assert_eq!(w.ctl.view().rows.len(), 4);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::FilesNotAdded
+    );
+    assert!(w.ctl.history_view().undo.is_none());
+}
+
+#[test]
+fn a_locked_library_saves_the_plain_files_with_undo_and_counts_the_secrets() {
+    let dir = tempfile::tempdir().expect("dir");
+    let paths = files_in(
+        &dir,
+        &[
+            ("a.txt", &b"one"[..]),
+            ("key.txt", &b"AKIAIOSFODNN7EXAMPLE"[..]),
+            ("b.txt", &b"two"[..]),
+        ],
+    );
+    let mut w = keyed_world();
+    lock_behind_password(&mut w);
+    w.ctl.explorer_save(&batch(SaveMode::Files, &paths, 0));
+    assert_eq!(&texts(&w)[..2], ["a.txt", "b.txt"]);
+    let toast = w.ctl.view().toast.expect("toast");
+    assert_eq!(
+        toast.message,
+        ToastMessage::AddedSomeFiles {
+            list: "Replies".into()
+        }
+    );
+    assert!(toast.undo, "the batch has its Undo step");
+    w.ctl.undo();
+    assert_eq!(w.ctl.view().rows.len(), 4, "one Undo removes both");
 }

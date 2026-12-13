@@ -4,14 +4,14 @@ use std::ffi::c_void;
 
 use snipdeck_platform::handover::SaveMode;
 use windows::Win32::Foundation::{
-    CLASS_E_CLASSNOTAVAILABLE, CLASS_E_NOAGGREGATION, E_POINTER, S_FALSE,
+    CLASS_E_CLASSNOTAVAILABLE, CLASS_E_NOAGGREGATION, E_POINTER, S_FALSE, S_OK,
 };
 use windows::Win32::System::Com::{IClassFactory, IClassFactory_Impl};
 use windows::Win32::UI::Shell::IExplorerCommand;
 use windows::core::{BOOL, GUID, HRESULT, IUnknown, Interface, Ref, Result, implement};
 
 use crate::command::Command;
-use crate::{guarded, guarded_hresult};
+use crate::{Alive, LIVE, guarded, guarded_hresult};
 
 /// "Save to Snipdeck". The manifest names the same id (`packaging/msix/AppxManifest.xml`).
 pub const SAVE_FILES: GUID = GUID::from_u128(0x6460_3790_d4e5_4503_bf37_1816_edc2_7c3c);
@@ -23,6 +23,7 @@ pub const SAVE_PATH: GUID = GUID::from_u128(0x9f28_a9af_69aa_4136_9756_85db_011c
 struct Factory {
     mode: SaveMode,
     id: GUID,
+    _alive: Alive,
 }
 
 impl IClassFactory_Impl for Factory_Impl {
@@ -42,6 +43,7 @@ impl IClassFactory_Impl for Factory_Impl {
             let command: IExplorerCommand = Command {
                 mode: self.mode,
                 id: self.id,
+                _alive: Alive::new(),
             }
             .into();
             // SAFETY: both pointers were checked; `query` writes an interface pointer or leaves null.
@@ -49,8 +51,11 @@ impl IClassFactory_Impl for Factory_Impl {
         })
     }
 
-    fn LockServer(&self, _lock: BOOL) -> Result<()> {
-        guarded(|| Ok(()))
+    fn LockServer(&self, lock: BOOL) -> Result<()> {
+        guarded(|| {
+            LIVE.lock(lock.as_bool());
+            Ok(())
+        })
     }
 }
 
@@ -79,14 +84,20 @@ pub unsafe extern "system" fn DllGetClassObject(
         } else {
             return CLASS_E_CLASSNOTAVAILABLE;
         };
-        let factory: IClassFactory = Factory { mode, id }.into();
+        let factory: IClassFactory = Factory {
+            mode,
+            id,
+            _alive: Alive::new(),
+        }
+        .into();
         // SAFETY: `iid` and `object` were checked.
         unsafe { factory.query(iid, object) }
     })
 }
 
-/// The surrogate process ends the DLL's life; it never asks to unload early.
+/// `S_OK` when no factory or command is alive and no client holds `LockServer`, so the surrogate
+/// can end; `S_FALSE` while any is.
 #[unsafe(no_mangle)]
 pub extern "system" fn DllCanUnloadNow() -> HRESULT {
-    S_FALSE
+    guarded_hresult(|| if LIVE.can_unload() { S_OK } else { S_FALSE })
 }

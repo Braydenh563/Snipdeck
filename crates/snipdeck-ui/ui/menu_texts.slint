@@ -104,6 +104,14 @@ export global MenuTexts {
             : level == 2 ? @tr("{} on {}: {} to 1, passes for large text only", text, background, ratio)
             : @tr("{} on {}: {} to 1, fails", text, background, ratio);
     }
+    // Not shown: its translation is the number 1.5 as the language writes it, and only the mark
+    // between the digits is used (a decimal comma in German, French, Spanish and Portuguese).
+    pure public function decimal-mark-sample() -> string {
+        return @tr("decimal mark" => "1.5");
+    }
+    pure public function palette-grid-translucent() -> string {
+        return @tr("Translucent colours are shown over white.");
+    }
     pure public function palette-grid-cut(shown: int, total: int) -> string {
         return @tr("The first {} of {} colours.", shown, total);
     }

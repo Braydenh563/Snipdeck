@@ -40,8 +40,10 @@ jobs:
         run: |
           # About shows the build date from this (build.rs reads SOURCE_DATE_EPOCH): the commit time.
           $env:SOURCE_DATE_EPOCH = (git log -1 --format=%ct).Trim()
-          cargo build -p snipdeck-app --locked
+          cargo build -p snipdeck-app -p snipdeck-shell --locked
           if ($LASTEXITCODE -ne 0) { throw "cargo build exited $LASTEXITCODE" }
+          # The Explorer menu DLL the MSIX ships must load and export its COM entry points.
+          ./scripts/check-shell-dll.ps1 target\debug\snipdeck_shell.dll
           $exe = "target\debug\snipdeck-app.exe"
           $name = "snipdeck-dev-$('${{ github.sha }}'.Substring(0, 7))-windows-x64"
           # Layout = what Snipdeck.bat expects next to it: the exe in app\, the launcher in tools\launcher.
