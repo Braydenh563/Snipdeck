@@ -1106,21 +1106,7 @@ export component ColoursView inherits Rectangle {
     property <int> input-focus: 0;
     // Ctrl+F in the Panel: each time this goes up the colour field takes the caret.
     in property <int> focus-ticks: 0;
-    changed focus-ticks => {
-        root.input-focus += 1;
-        root.reselect = true;
-        debug("DBG focus-ticks", ColourState.input-text, input.has-focus);
-    }
-    // The tab opens and the keyboard is given to the field before the colour it shows has arrived: the value that
-    // lands next is selected too, until a key is typed (blind test 5, M8: typing joined the old value).
-    property <bool> reselect: false;
-    property <string> shown-text: ColourState.input-text;
-    changed shown-text => {
-        debug("DBG shown", ColourState.input-text, root.reselect, root.input-dirty, input.has-focus);
-        if (root.reselect && !root.input-dirty && input.has-focus) {
-            input.select-all();
-        }
-    }
+    changed focus-ticks => { root.input-focus += 1; }
     property <int> channel-focus: -1;
     property <string> hover-text;
     property <string> focus-text;
@@ -1150,7 +1136,11 @@ export component ColoursView inherits Rectangle {
         ColourState.text-focused = false;
         ColourState.popup = 0;
         ColourState.dropdown-open = false;
-        if (root.focus-on-open) { input.focus(); }
+        // The value is selected, so the first key typed replaces it (blind test 5, M8).
+        if (root.focus-on-open) {
+            input.focus();
+            input.select-all();
+        }
         // `changed typing` does not fire for the focus taken here, before it starts watching: the Panel must still leave
         // Ctrl+Z and Ctrl+C to the field.
         ColourState.text-focused = root.typing;
@@ -1292,8 +1282,6 @@ export component ColoursView inherits Rectangle {
                     changed has-focus => {
                         if (self.has-focus) {
                             root.last-stop = 0;
-                            root.reselect = true;
-                            debug("DBG has-focus", ColourState.input-text, root.typing-start);
                             // Typing replaces the old value instead of joining it (blind 4, L9).
                             if (root.typing-start) {
                                 root.typing-start = false;
@@ -1301,14 +1289,12 @@ export component ColoursView inherits Rectangle {
                                 self.select-all();
                             }
                         } else if (root.input-dirty) {
-                            root.reselect = false;
                             root.input-dirty = false;
                             ColourState.settled();
                         }
                     }
                     edited(t) => {
                         root.input-dirty = true;
-                        root.reselect = false;
                         ColourState.input-edited(t);
                     }
                     accepted(t) => {
