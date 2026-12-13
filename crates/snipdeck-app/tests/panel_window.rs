@@ -3897,7 +3897,9 @@ fn ctrl_tab_into_colours_then_typing_replaces_the_old_colour() {
             press(r.window(), &c.to_string());
         }
         assert_eq!(
-            snipdeck_ui::ColourState::get(&r.ui).get_input_text().as_str(),
+            <snipdeck_ui::ColourState<'_> as slint::Global<_, _>>::get(&r.ui)
+                .get_input_text()
+                .as_str(),
             "#ff8800"
         );
     });
