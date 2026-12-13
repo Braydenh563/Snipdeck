@@ -373,7 +373,7 @@ fn home_of(s: &Store) -> snipdeck_core::Board {
 #[test]
 fn a_restored_older_board_does_not_become_the_home_board() {
     // The backup comes from a library whose "Work" board is older than the new install's home.
-    let mut old = sample_store();
+    let old = sample_store();
     let work = old
         .boards()
         .unwrap()
