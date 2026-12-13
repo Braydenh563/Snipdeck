@@ -347,6 +347,14 @@ mod tests {
         for style in 0..FancyStyle::ALL.len() {
             let mut e = editor("Hello World 42", 0, 0);
             e.apply(style);
+            // Circled, fullwidth and small-caps letters are ordinary text to the fold (a user may have typed
+            // them); the Plain row takes them off first.
+            if matches!(
+                FancyStyle::ALL[style],
+                FancyStyle::Circled | FancyStyle::Fullwidth | FancyStyle::SmallCaps
+            ) {
+                e.apply(PLAIN_ROW);
+            }
             let rows = crate::symbols_panel::build_styles(e.preview()).1;
             // Every row but the Plain one starts from the plain text, whatever the editor holds.
             assert_eq!(

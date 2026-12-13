@@ -82,14 +82,17 @@ impl Report {
         let _ = writeln!(text, "message: {}", self.message);
         // Addresses in the backtrace are absolute (ASLR moves the exe). This one is a known
         // function: subtract its address in the symbols (the release's PDB) to get the offset.
-        let _ = writeln!(
-            text,
-            "anchor: crash::install is at {:#x}",
-            install as fn(fn() -> Timestamp) as usize
-        );
+        let _ = writeln!(text, "anchor: crash::install is at {:#x}", anchor());
         let _ = writeln!(text, "\nbacktrace:\n{}", self.backtrace);
         text
     }
+}
+
+/// The address of [`install`]: a known function, so a backtrace address or a native fault's address minus this
+/// one is an offset in the release's PDB (ASLR moves the exe).
+#[must_use]
+pub fn anchor() -> usize {
+    install as fn(fn() -> Timestamp) as usize
 }
 
 /// The reports folder of data folder `data_dir`.
@@ -190,6 +193,13 @@ pub fn set_data_dir(data_dir: &Path) {
     if let Ok(mut slot) = DATA_DIR.lock() {
         *slot = Some(data_dir.to_path_buf());
     }
+    // A native crash writes its report from the operating system's filter, which cannot make the folder or
+    // prune: both happen here, and the filter is told the folder as a wide path it can use without the heap.
+    if fs::create_dir_all(logs_dir(data_dir)).is_ok() {
+        prune(data_dir);
+        #[cfg(windows)]
+        snipdeck_platform::windows::exception::set_logs_dir(&logs_dir(data_dir));
+    }
     let early = EARLY.lock().map(|mut v| std::mem::take(&mut *v));
     for (at, report) in early.unwrap_or_default() {
         let _ = write_report(data_dir, &at.to_zoned(TimeZone::system()), &report);
@@ -277,32 +287,6 @@ fn report_of(info: &std::panic::PanicHookInfo<'_>) -> Report {
     }
 }
 
-/// The report for a native crash (an access violation, a heap corruption): the process is dying
-/// without a panic, so there is no message or place, only the operating system's code and the
-/// faulting address (subtract the anchor line's address to find the function in the PDB).
-#[must_use]
-pub fn native_report(code: u32, address: usize) -> Report {
-    Report {
-        message: format!(
-            "native exception {code:#010x} ({}) at address {address:#x}",
-            snipdeck_platform::win_logic::exception_name(code)
-        ),
-        location: None,
-        thread: std::thread::current().name().map(str::to_owned),
-        backtrace: format!("{:#}", std::backtrace::Backtrace::force_capture()),
-    }
-}
-
-/// What the Windows exception filter calls when a native crash ends the process: writes the
-/// report (or queues it, before the data folder is known) like a panic's.
-pub fn on_native_exception(code: u32, address: usize) {
-    record(
-        data_dir().as_deref(),
-        Timestamp::now(),
-        native_report(code, address),
-    );
-}
-
 /// Opens the reports folder in the file manager (what "Open the log?" does).
 ///
 /// # Errors
@@ -338,16 +322,51 @@ mod tests {
     }
 
     #[test]
-    fn a_native_crash_report_names_the_code_and_the_address() {
-        let report = native_report(0xC000_0005, 0x7ff6_1234);
+    fn a_native_crash_file_is_named_like_a_panic_report() {
+        use snipdeck_platform::native_crash::{FixedText, Utc, write_file_name};
+        let at = Utc {
+            year: 2026,
+            month: 10,
+            day: 18,
+            hour: 9,
+            minute: 30,
+            second: 45,
+        };
+        let mut name = FixedText::<48>::new();
+        write_file_name(&mut name, &at).expect("fits");
+        assert!(is_report_name(name.as_str()), "{}", name.as_str());
         assert_eq!(
-            report.message,
-            "native exception 0xc0000005 (access violation) at address 0x7ff61234"
+            name.as_str(),
+            file_name(&zoned(start())),
+            "the same name as a panic at that second"
         );
-        assert!(report.location.is_none());
-        let text = report.render(&zoned(start()));
-        assert!(text.contains("access violation"), "{text}");
-        assert!(text.contains("anchor: crash::install is at 0x"), "{text}");
+    }
+
+    #[test]
+    fn the_anchor_is_the_install_function() {
+        assert_eq!(anchor(), install as fn(fn() -> Timestamp) as usize);
+        assert!(
+            report("x")
+                .render(&zoned(start()))
+                .contains(&format!("{:#x}", anchor()))
+        );
+    }
+
+    #[test]
+    fn setting_the_data_dir_makes_the_logs_folder_and_prunes_old_reports() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let logs = logs_dir(dir.path());
+        fs::create_dir_all(&logs).expect("logs");
+        for day in 1..=12 {
+            fs::write(logs.join(format!("crash-2026-10-{day:02}-000000.txt")), "x")
+                .expect("report");
+        }
+        set_data_dir(dir.path());
+        assert_eq!(report_names(dir.path()).len(), MAX_FILES);
+        assert_eq!(
+            report_names(dir.path()).first().map(String::as_str),
+            Some("crash-2026-10-03-000000.txt")
+        );
     }
 
     #[test]

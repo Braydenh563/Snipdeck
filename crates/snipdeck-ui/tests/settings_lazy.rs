@@ -68,7 +68,8 @@ fn items(h: &Harness<SettingsPage>) -> usize {
 /// The accessible names of the group boxes in the live item tree, in tree order.
 fn section_names(h: &Harness<SettingsPage>) -> Vec<String> {
     fn walk(item: &ItemRc, out: &mut Vec<String>) {
-        if item.is_accessible() && item.accessible_role() == i_slint_core::items::AccessibleRole::Groupbox
+        if item.is_accessible()
+            && item.accessible_role() == i_slint_core::items::AccessibleRole::Groupbox
         {
             out.push(
                 item.accessible_string_property(AccessibleStringProperty::Label)
@@ -83,7 +84,10 @@ fn section_names(h: &Harness<SettingsPage>) -> Vec<String> {
         }
     }
     let mut out = Vec::new();
-    walk(&ItemRc::new_root(WindowInner::from_pub(h.component.window()).component()), &mut out);
+    walk(
+        &ItemRc::new_root(WindowInner::from_pub(h.component.window()).component()),
+        &mut out,
+    );
     out
 }
 

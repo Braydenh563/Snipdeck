@@ -117,7 +117,13 @@ where
             sink(self.master_password_set() && !self.library_locked());
         }
         if let Some(gate) = &self.recent_gate {
-            gate.set(self.recent_settings().collecting() && !self.library_locked());
+            // Shut while a grab waits for its Target and through the grace after one that got no answer: a
+            // setting changed meanwhile must not let the app's own copy in.
+            gate.set(
+                self.recent_settings().collecting()
+                    && !self.library_locked()
+                    && !self.grab_pending(),
+            );
         }
     }
 
@@ -281,6 +287,8 @@ where
                 return UseResult::Failed;
             }
         };
+        // A paste still putting the user's clipboard back would be snapshotted as theirs.
+        self.begin_use();
         let route = self.model.route();
         let pasted_into = self.model.target().map(|t| t.app.clone());
         self.refocus_for_paste(mode, &route);

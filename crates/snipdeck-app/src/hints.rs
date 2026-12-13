@@ -61,6 +61,13 @@ impl Hint {
         }
     }
 
+    /// Whether the hint stays on screen after its surface has left, until the user dismisses it. The Boards hint's
+    /// surface is a menu that covers the hint bar, so it would be gone before it could be read.
+    #[must_use]
+    pub const fn sticky(self) -> bool {
+        matches!(self, Self::Boards)
+    }
+
     /// The hint with this window index, if any.
     #[must_use]
     pub fn from_index(index: i32) -> Option<Self> {
@@ -94,7 +101,7 @@ impl Hints {
 
     /// `window` shows these `surfaces` now, and `seen` are the ids already shown for good. Returns the hint that has
     /// just come on screen (the caller records it as seen), or `None` when nothing new shows. A hint whose surface
-    /// has left its window goes away; a hint in the other window is left alone and holds back any new one.
+    /// has left its window goes away (unless it is [`Hint::sticky`]); a hint in the other window is left alone and holds back any new one.
     pub fn offer(
         &mut self,
         window: HintWindow,
@@ -102,7 +109,7 @@ impl Hints {
         seen: &[String],
     ) -> Option<Hint> {
         if let Some((w, hint)) = self.active {
-            if w == window && !surfaces.contains(&hint) {
+            if w == window && !hint.sticky() && !surfaces.contains(&hint) {
                 self.active = None;
             } else {
                 return None;
@@ -200,6 +207,20 @@ mod tests {
         );
         let done = seen(&[Hint::Palettes]);
         assert_eq!(hints.offer(HintWindow::Panel, &[], &done), None);
+        assert_eq!(hints.showing(HintWindow::Panel), None);
+    }
+
+    #[test]
+    fn a_sticky_hint_stays_after_its_surface_leaves_until_dismissed() {
+        let mut hints = Hints::default();
+        assert_eq!(
+            hints.offer(HintWindow::Panel, &[Hint::Boards], &[]),
+            Some(Hint::Boards)
+        );
+        let done = seen(&[Hint::Boards]);
+        assert_eq!(hints.offer(HintWindow::Panel, &[], &done), None);
+        assert_eq!(hints.showing(HintWindow::Panel), Some(Hint::Boards));
+        hints.dismiss();
         assert_eq!(hints.showing(HintWindow::Panel), None);
     }
 }

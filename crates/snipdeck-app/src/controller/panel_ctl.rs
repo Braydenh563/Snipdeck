@@ -78,6 +78,11 @@ where
             return;
         }
         let width_changed = next.panel_width != self.settings.panel_width;
+        // Whichever path changes the row density (a reset and its undo included), Main shows it.
+        if next.row_density != self.settings.row_density {
+            self.main
+                .set_view_mode(crate::main_window::ViewMode::from(next.row_density));
+        }
         self.settings = next;
         self.model.set_policy(policy_of(&self.settings));
         self.model.set_paste_rules(self.settings.paste_rules());
@@ -640,6 +645,7 @@ where
         }
         let done = self.model.refresh(&self.store);
         self.guard_modes();
+        self.prune_stack();
         done
     }
 

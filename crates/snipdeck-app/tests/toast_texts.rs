@@ -184,10 +184,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::ExplorerMenuFailed => 153,
         ToastMessage::RestoredWith { .. } => 154,
         ToastMessage::BoardRestored { .. } => 155,
+        ToastMessage::MasterNotChanged => 156,
     }
 }
 
-const VARIANTS: usize = 156;
+const VARIANTS: usize = 157;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -241,6 +242,7 @@ fn samples() -> Vec<ToastMessage> {
             board: false,
         },
         M::BoardRestored { name: s("Work") },
+        M::MasterNotChanged,
         M::TooLargeToSave,
         M::NoListToSave,
         M::SavedFromClipboard { list: s("Notes") },
