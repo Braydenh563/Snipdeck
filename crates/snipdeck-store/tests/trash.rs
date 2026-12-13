@@ -688,7 +688,7 @@ fn an_unknown_item_kind_does_not_fail_the_trash_read() {
 #[test]
 fn trashed_items_includes_those_inside_a_trashed_list_or_board() {
     let (mut s, b, l, it) = tree();
-    assert!(s.trashed_items().unwrap().is_empty());
+    assert_eq!(s.trashed_items().unwrap().len(), 0);
     s.trash(Trashable::Item(it[0].id), at(100)).unwrap();
     assert_eq!(s.trashed_items().unwrap(), vec![it[0].id]);
     s.trash(Trashable::List(l.id), at(200)).unwrap();

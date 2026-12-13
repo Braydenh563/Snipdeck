@@ -3545,7 +3545,7 @@ fn deleting_a_board_and_an_item_of_it_for_good_removes_both() {
     let screen = ctl.main_screen();
     assert_eq!(message(&screen), ToastMessage::DeletedForever { count: 2 });
     assert_eq!(screen.counts.trash, 0);
-    assert!(ctl.store().trashed().unwrap().is_empty());
+    assert_eq!(ctl.store().trashed().unwrap().len(), 0);
 }
 
 #[test]
