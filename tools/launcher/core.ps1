@@ -205,12 +205,12 @@ function Test-KnownDeletable([string]$Path) {
 }
 
 function Test-HoldsPortableData([string]$Path) {
-    # True when $Path is the app folder or its app.old twin and has a data folder inside: a portable library.
+    # True when $Path is the app folder or its app.old twin and has a data folder or the portable marker inside: a portable library.
     $full = Get-NormalPath $Path
     if (-not $full) { return $false }
     $app = Get-AppDir
     if (-not ((Test-PathEquals $full $app) -or (Test-PathEquals $full ($app + '.old')))) { return $false }
-    return (Test-Path -LiteralPath ([System.IO.Path]::Combine($full, 'data')))
+    return ((Test-Path -LiteralPath ([System.IO.Path]::Combine($full, 'data'))) -or (Test-Path -LiteralPath ([System.IO.Path]::Combine($full, 'portable'))))
 }
 
 function Remove-KnownPath([string]$Path) {
@@ -240,7 +240,7 @@ function Remove-KnownPath([string]$Path) {
     # A portable library lives in app\data: the app folder (and app.old, where a failed update leaves it) goes only when
     # the data is meant to go too.
     if (-not $script:AppDataMayGo -and (Test-HoldsPortableData $full)) {
-        Write-Log 'WARN' "kept ${full}: it holds a data folder"
+        Write-Log 'WARN' "kept ${full}: it holds a data folder or the portable marker"
         return 'kept'
     }
     if ($script:Opt.WhatIf) {
