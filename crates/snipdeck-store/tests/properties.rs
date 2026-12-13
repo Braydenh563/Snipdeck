@@ -493,6 +493,8 @@ fn expected_trash(m: &Model) -> Vec<TrashEntry> {
                 preview: String::new(),
                 kind: None,
                 sensitive: false,
+                lists: b.lists.len(),
+                items: b.lists.iter().map(|l| l.items.len()).sum(),
                 deleted_at: at(t),
             });
         }
@@ -504,6 +506,8 @@ fn expected_trash(m: &Model) -> Vec<TrashEntry> {
                     preview: String::new(),
                     kind: None,
                     sensitive: false,
+                    lists: 0,
+                    items: l.items.len(),
                     deleted_at: at(t),
                 });
             }
@@ -518,6 +522,8 @@ fn expected_trash(m: &Model) -> Vec<TrashEntry> {
                         ),
                         kind: Some(ItemKind::Text),
                         sensitive: i.spec.sensitive,
+                        lists: 0,
+                        items: 0,
                         deleted_at: at(t),
                     });
                 }

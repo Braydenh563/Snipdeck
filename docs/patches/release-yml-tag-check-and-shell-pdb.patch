@@ -1,0 +1,37 @@
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index be2df8b..4472cd5 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -67,6 +67,7 @@ jobs:
+         env:
+           INPUT_VERSION: ${{ inputs.version }}
+           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
++          GH_TOKEN: ${{ github.token }}
+         run: |
+           if [ -n "$INPUT_VERSION" ]; then VERSION="$INPUT_VERSION"; else VERSION="${GITHUB_REF_NAME#v}"; fi
+           if ! printf %s "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+@@ -88,8 +89,12 @@ jobs:
+             if ! python3 -I -c 'import sys; sys.path.insert(0, "scripts"); import bump_version as b; sys.exit(b.parse(sys.argv[1]) < b.parse(sys.argv[2]))' "$VERSION" "$CODE"; then
+               echo "::error::$VERSION is lower than the current version $CODE"; exit 1
+             fi
+-            if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null 2>&1; then
++            # Ask the API with the token: the checkout keeps no credentials, so an unauthenticated ls-remote
++            # fails on a private repository and would read "could not ask" as "the tag is free". Only a 404 is free.
++            if REF=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" 2>&1); then
+               echo "::error::tag v$VERSION already exists"; exit 1
++            elif ! printf %s "$REF" | grep -q 'HTTP 404'; then
++              echo "::error::could not check whether tag v$VERSION exists: $REF"; exit 1
+             fi
+           fi
+           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+@@ -421,7 +426,9 @@ jobs:
+         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+         with:
+           name: windows-pdb
+-          path: target\release\snipdeck_app.pdb
++          path: |
++            target\release\snipdeck_app.pdb
++            target\release\snipdeck_shell.pdb
+           if-no-files-found: warn
+           retention-days: 90
+       - name: Keep the MSIX for Partner Center

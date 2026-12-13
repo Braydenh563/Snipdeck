@@ -313,6 +313,13 @@ Deleting an item, list or board moves it to the **Trash**. A message with an **U
 things are removed from the Trash after 30 days, and **Empty Trash** removes them at once. A board comes back
 like anything else.
 
+- **Restoring an item from a deleted board or list** brings that board or list back too, and the message names it.
+  **Undo** puts everything back into the Trash.
+- **Delete for good on a board or list** removes it with every list and item inside it, and the confirmation says how
+  many. It cannot be undone.
+- **A trigger code** an item had when it was deleted can be given to another item meanwhile. Undoing the delete then
+  brings the item back without that code.
+
 ## Commands and shortcuts
 
 - **Commands.** Press `Ctrl+K` (or `Ctrl+Shift+P`) in the Main window or the Panel, or choose **Commands…** in
@@ -348,7 +355,7 @@ The Panel's **Symbols** tab (the smiley next to Recent) holds emoji, kaomoji, ic
 kaomoji, icons, characters** or pick **Emoji**, **Kaomoji**, **Icons** or **Characters** and a group. Characters has punctuation, arrows,
 maths, currency, letters and numbers, super and subscripts, technical and box-drawing signs, shapes, runes, accented
 Latin letters, Cyrillic, Braille, games (chess, cards, dice), zodiac and music. Kaomoji has about 650 faces and the classic text
-emoticons. **Styles** turns your words into fancy text: type a word or line in the box (it says **Type text to restyle**) and the tab shows it in 13 styles and five formats, such as bold, italic, script, fraktur, double-struck, monospace, circled, fullwidth and small caps. Click a style to rewrite the selected part of the text (or all of it); **Copy all** and **Paste all** use the whole text. These are Unicode characters, not formatting, so they paste into any app, but a screen reader or a search may not read them as normal letters, and Word or OneNote do not see them as bold or italic. A text that is already in a style is turned back into plain letters first, so every row shows the same words whatever the box holds. The rows that start with **Format:** (bold, italic, bold italic, underline, strike) are real formatting: click pastes the selected part (or all of the text) with that format and without a font, so Word, OneNote and Outlook keep the font they are in; `Shift`+click copies it. A plain-text field gets the plain letters. Click a symbol to paste it into the app you were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
+emoticons. **Styles** turns your words into fancy text: type a word or line in the box (it says **Type text to restyle**) and the tab shows it in 13 styles and five formats, such as bold, italic, script, fraktur, double-struck, monospace, circled, fullwidth and small caps. Click a style to rewrite the selected part of the text (or all of it); **Copy all** and **Paste all** use the whole text. These are Unicode characters, not formatting, so they paste into any app, but a screen reader or a search may not read them as normal letters, and Word or OneNote do not see them as bold or italic. A text that is already in bold, italic, script, fraktur, double-struck, sans-serif or monospace is turned back into plain letters first, so every row shows the same words; circled, fullwidth and small caps are ordinary characters too, so use the **Plain** row on them before choosing another style, and your own characters (such as `２０２４年`, `①`, `ℝ`) are never rewritten. The rows that start with **Format:** (bold, italic, bold italic, underline, strike) are real formatting: click pastes the selected part (or all of the text) with that format and without a font, so Word, OneNote and Outlook keep the font they are in; `Shift`+click copies it. A plain-text field gets the plain letters. Click a symbol to paste it into the app you were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
 the tab and its `Ctrl+K` command, turn off **Show Symbols tab** in Settings.
 
 ## Help and the welcome tour

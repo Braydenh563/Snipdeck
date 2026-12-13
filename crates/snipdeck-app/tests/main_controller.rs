@@ -28,7 +28,7 @@ use snipdeck_app::{
 use snipdeck_core::{ItemLabel, ListAccent, ListIcon, Name, Sort, Tag, Timestamp};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
 use snipdeck_store::ListRepo as _;
-use snipdeck_store::{BlobStore as _, BoardRepo, ItemRepo, Store, TagRepo, TrashRepo};
+use snipdeck_store::{BlobStore as _, BoardRepo, ItemRepo, Store, TagRepo, TrashRepo, Trashable};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 
@@ -1488,6 +1488,28 @@ fn deleting_a_board_trashes_it_at_once_and_undo_restores_it() {
     ctl.main_undo();
     assert_eq!(ctl.store().boards().unwrap().len(), 2);
     assert_eq!(ctl.main_screen().board_name, "Work");
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::BoardRestored {
+            name: "Personal".into()
+        },
+        "the undo names the board, not \"Restored 1 item\""
+    );
+}
+
+#[test]
+fn restoring_a_board_from_the_trash_names_the_board() {
+    let mut ctl = seeded();
+    let personal = board_id(&ctl, "Personal");
+    ctl.main_delete_board(personal);
+    ctl.main_open(Section::Trash);
+    ctl.main_action(MainAction::Restore, 0);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::BoardRestored {
+            name: "Personal".into()
+        }
+    );
 }
 
 #[test]
@@ -3489,4 +3511,71 @@ fn the_panels_capture_still_goes_to_the_panels_list() {
         0,
         "the hotkey does not follow the Main window's board"
     );
+}
+
+// ---- A board in the Trash with an item that was trashed before it (M2, M3) -------------------
+
+/// Personal holds "Errands"; one of its items is deleted, then the whole board. The Trash shows
+/// the board and, as its own row, the item that went first. Returns the item's title.
+fn trashed_item_then_board(ctl: &mut Ctl, clock: &FixedClock) -> String {
+    ctl.main_board_menu_open();
+    ctl.main_board_menu_activate(1);
+    let screen = ctl.main_screen();
+    assert_eq!(screen.board_name, "Personal");
+    let title = screen.rows[0].title.clone();
+    ctl.main_select(0, SelectMode::Replace);
+    ctl.main_action(MainAction::Delete, 0);
+    clock.set("2026-10-17T10:31:00Z".parse().unwrap()); // a minute later
+    let personal = board_id(ctl, "Personal");
+    ctl.main_delete_board(personal);
+    title
+}
+
+#[test]
+fn deleting_a_board_and_an_item_of_it_for_good_removes_both() {
+    let (mut ctl, clock) = rig();
+    let title = trashed_item_then_board(&mut ctl, &clock);
+    ctl.main_open(Section::Trash);
+    let screen = ctl.main_screen();
+    assert_eq!(screen.rows.len(), 2, "the board and the item trashed first");
+    assert!(screen.rows.iter().any(|r| r.title == title));
+    ctl.main_select(0, SelectMode::Replace);
+    ctl.main_select(1, SelectMode::Extend);
+    ctl.main_action(MainAction::DeleteForever, 0);
+    let screen = ctl.main_screen();
+    assert_eq!(message(&screen), ToastMessage::DeletedForever { count: 2 });
+    assert_eq!(screen.counts.trash, 0);
+    assert_eq!(ctl.store().trashed().unwrap().len(), 0);
+}
+
+#[test]
+fn restoring_an_item_of_a_trashed_board_names_the_board_and_undo_puts_it_back() {
+    let (mut ctl, clock) = rig();
+    let title = trashed_item_then_board(&mut ctl, &clock);
+    ctl.main_open(Section::Trash);
+    let at = row_of(&ctl.main_screen(), &title);
+    ctl.main_action(MainAction::Restore, at);
+    assert_eq!(
+        message(&ctl.main_screen()),
+        ToastMessage::RestoredWith {
+            count: 1,
+            name: "Personal".into(),
+            board: true,
+        },
+        "the board came back with the item, and the toast says so"
+    );
+    assert_eq!(ctl.store().boards().unwrap().len(), 2);
+    ctl.main_undo();
+    assert_eq!(
+        ctl.store().boards().unwrap().len(),
+        1,
+        "the board the person deleted is deleted again"
+    );
+    let trashed = ctl.store().trashed().unwrap();
+    assert_eq!(
+        trashed.len(),
+        1,
+        "one Trash entry: the board, with the item inside"
+    );
+    assert!(matches!(trashed[0].target, Trashable::Board(_)));
 }

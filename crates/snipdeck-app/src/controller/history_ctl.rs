@@ -2,7 +2,7 @@
 //! forward. The Main window and the Panel share one history (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z and
 //! the two header buttons); the toast's Undo button takes back the step it was shown for.
 
-use snipdeck_core::{Group, Item, ItemId, List, ListId, Placement, Tag, Timestamp};
+use snipdeck_core::{BoardId, Group, Item, ItemId, List, ListId, Placement, Tag, Timestamp};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{
     Batch, BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo,
@@ -475,6 +475,9 @@ fn permanent(error: &snipdeck_store::Error) -> bool {
             | E::Invalid(_)
             | E::Core(_)
             | E::BlobCorrupt { .. }
+            // The store will refuse the same board every time (M4): the step can never be undone.
+            | E::HomeBoard
+            | E::LastBoard
     )
 }
 
@@ -587,6 +590,23 @@ where
         }
     }
 
+    /// What an undone step says: "Restored board “Work”" for a lone board delete, "Restored 2
+    /// items" for the other deletes, else "Undid …".
+    fn undone_delete_message(&self, step: &Step) -> ToastMessage {
+        if let Some(name) = lone_board(step)
+            .and_then(|id| self.store.board(id).ok())
+            .map(|board| board.name.as_str().to_owned())
+        {
+            return ToastMessage::BoardRestored { name };
+        }
+        restored_count(step).map_or(
+            ToastMessage::Undone {
+                action: step.action,
+            },
+            |count| ToastMessage::Restored { count },
+        )
+    }
+
     /// Puts the Panel's selection and the Main window's cursor on the restored item, when it is shown.
     fn select_restored(&mut self, id: ItemId) {
         self.model.select_item(id);
@@ -662,12 +682,7 @@ where
                         count: trashed_items,
                     }
                 } else {
-                    restored_count(&step).map_or(
-                        ToastMessage::Undone {
-                            action: step.action,
-                        },
-                        |count| ToastMessage::Restored { count },
-                    )
+                    self.undone_delete_message(&step)
                 };
                 self.history.undone(step.id, made);
                 self.show_toast(Toast {
@@ -844,6 +859,20 @@ fn restored_count(step: &Step) -> Option<usize> {
     )
 }
 
+/// The board a Delete step took to the Trash, when that was all it did (a board's own delete).
+fn lone_board(step: &Step) -> Option<BoardId> {
+    if step.action != Action::Delete {
+        return None;
+    }
+    match step.changes.as_slice() {
+        [Change::Trash(targets)] => match targets.as_slice() {
+            [Trashable::Board(id)] => Some(*id),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
 /// The first item an undone Delete brought back (blind 4, L13).
 fn first_restored_item(step: &Step) -> Option<ItemId> {
     if step.action != Action::Delete {
@@ -867,6 +896,16 @@ pub(super) fn item_targets(items: &[ItemId]) -> Vec<Trashable> {
 mod tests {
     use super::*;
 
+    /// M4: a step the store refuses for good (the home board, the last board) is dropped, so it
+    /// cannot sit on top of the history and fail every Ctrl+Z that follows.
+    #[test]
+    fn a_refusal_that_will_repeat_drops_the_step() {
+        use snipdeck_store::Error as E;
+        assert!(permanent(&E::HomeBoard));
+        assert!(permanent(&E::LastBoard));
+        assert!(!permanent(&E::Corrupt("busy".to_owned())));
+    }
+
     #[test]
     fn a_delete_step_counts_its_trash_entries() {
         let step = Step {
@@ -883,6 +922,25 @@ mod tests {
             ..step
         };
         assert_eq!(restored_count(&other), None);
+    }
+
+    #[test]
+    fn a_board_delete_step_is_a_lone_board() {
+        let board = BoardId::generate();
+        let step = Step {
+            id: 1,
+            action: Action::Delete,
+            changes: vec![Change::Trash(vec![Trashable::Board(board)])],
+        };
+        assert_eq!(lone_board(&step), Some(board));
+        let with_item = Step {
+            changes: vec![Change::Trash(vec![
+                Trashable::Board(board),
+                Trashable::Item(ItemId::generate()),
+            ])],
+            ..step
+        };
+        assert_eq!(lone_board(&with_item), None, "an item with it: counted");
     }
 
     /// Audit 4 M4: an import's undo removes a list it made only when nothing else is in it; what

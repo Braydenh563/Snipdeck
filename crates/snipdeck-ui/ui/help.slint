@@ -92,6 +92,8 @@ export component HelpWindow inherits Window {
     in property <string> rebuild-date;
     in property <int> rebuild-items;
     in property <int> rebuild-boards;
+    // The newest backup belongs to another library (a shared backup folder, or a new install): the confirm says so.
+    in property <bool> rebuild-foreign: false;
     callback rebuild-confirmed();
     callback rebuild-dismissed();
     callback open-data-folder-requested();
@@ -549,7 +551,7 @@ export component HelpWindow inherits Window {
     Dialog {
         open: root.rebuild-open;
         title: @tr("Rebuild from the newest backup?");
-        body: @tr("The newest backup is from {}.", root.rebuild-date) + " " + @tr("It holds {n} item." | "It holds {n} items." % root.rebuild-items) + " " + @tr("{n} board is in use." | "{n} boards are in use." % root.rebuild-boards) + " " + @tr("Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read.");
+        body: @tr("The newest backup is from {}.", root.rebuild-date) + " " + @tr("It holds {n} item." | "It holds {n} items." % root.rebuild-items) + " " + @tr("{n} board is in use." | "{n} boards are in use." % root.rebuild-boards) + (root.rebuild-foreign ? " " + @tr("This backup is from another library.") : "") + " " + @tr("Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read.");
         dismissed => { root.rebuild-dismissed(); }
         // The dialog took the focus when it opened: give it back so Esc and F1 keep working after Cancel.
         closed => { scope.focus(); }

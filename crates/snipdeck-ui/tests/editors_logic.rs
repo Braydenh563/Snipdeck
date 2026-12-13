@@ -1813,12 +1813,13 @@ ui_tests! {
             ui.get_boards().row_data(0).expect("a row"),
         ])));
         settle();
-        let only = find(&ui, "Delete board Work", AccessibleRole::Button);
-        assert_eq!(only.accessible_enabled(), Some(false));
-        assert_eq!(
-            only.accessible_description().as_deref(),
-            Some("The only board can’t be deleted")
+        // The reason is part of the disabled button's name, so a reader hears it with the button.
+        let only = find(
+            &ui,
+            "Delete board Work: The only board can’t be deleted",
+            AccessibleRole::Button,
         );
+        assert_eq!(only.accessible_enabled(), Some(false));
     }
 
     fn the_board_delete_dialog_deletes_the_board_with_its_lists_and_the_home_board_is_refused() {
@@ -1839,16 +1840,60 @@ ui_tests! {
         assert_eq!(take(&log), ["delete:0"]);
 
         // The home board (the fixture's second row) has its Delete disabled and the key does nothing.
-        let home = find(&ui, "Delete board Personal", AccessibleRole::Button);
-        assert_eq!(home.accessible_enabled(), Some(false));
-        assert_eq!(
-            home.accessible_description().as_deref(),
-            Some("Snipdeck always keeps the default board")
+        let home = find(
+            &ui,
+            "Delete board Personal: Snipdeck always keeps the default board",
+            AccessibleRole::Button,
         );
+        assert_eq!(home.accessible_enabled(), Some(false));
         ui.set_cursor(1);
         press_key(&ui, Key::Delete);
         assert_eq!(ui.get_delete_index(), -1);
         assert_eq!(take(&log), Vec::<String>::new());
+    }
+
+    fn an_empty_board_is_asked_about_too_and_the_keyboard_stays_on_the_list_after_a_delete() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        let mut empty = ui.get_boards().row_data(0).expect("a row");
+        empty.lists = 0;
+        empty.items = 0;
+        ui.set_boards(ModelRc::new(VecModel::from(vec![
+            empty,
+            ui.get_boards().row_data(1).expect("a row"),
+        ])));
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        {
+            let log = log.clone();
+            ui.on_delete_requested(move |i| log.borrow_mut().push(format!("delete:{i}")));
+        }
+        press_key(&ui, Key::Delete);
+        assert_eq!(ui.get_delete_index(), 0, "an empty board asks first, like the others");
+        assert!(take(&log).is_empty(), "nothing is deleted before the answer");
+        find(&ui, "Delete board", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), ["delete:0"]);
+        // The dialog's button is gone: the keys go to the list again, not nowhere.
+        press_key(&ui, Key::DownArrow);
+        assert_eq!(ui.get_cursor(), 1, "the list has the keyboard");
+    }
+
+    fn a_row_says_why_its_board_cannot_be_deleted_for_a_reader_that_skips_the_disabled_button() {
+        let ui = BoardManager::new().expect("board manager");
+        fixture::board_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        let home = find(&ui, "Personal (default)", AccessibleRole::ListItem);
+        let said = home.accessible_description().expect("a description");
+        assert!(
+            said.contains("Snipdeck always keeps the default board"),
+            "{said}"
+        );
+        let other = find(&ui, "Work", AccessibleRole::ListItem);
+        let said = other.accessible_description().expect("a description");
+        assert!(!said.contains("keeps the default"), "{said}");
     }
 
     fn the_start_board_shows_a_checked_home_and_the_others_ask_to_become_it() {

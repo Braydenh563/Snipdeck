@@ -35,6 +35,7 @@ pub mod hello;
 pub mod hotkey_table;
 pub mod instance_names;
 pub mod keys;
+pub mod native_crash;
 pub mod paint_record;
 pub mod payload;
 pub mod pipeline;

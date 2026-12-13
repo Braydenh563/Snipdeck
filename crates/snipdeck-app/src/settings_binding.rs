@@ -1637,6 +1637,12 @@ where
     /// share that is slow or offline), then updates the page. A newer call supersedes an older
     /// one that is still running.
     fn refresh_backups(self: &Rc<Self>) {
+        self.rescan_backups(None);
+    }
+
+    /// Reads the backup list on a worker, after deleting `doomed` there first: a folder on a
+    /// slow or offline share must not hold the Settings window for either.
+    fn rescan_backups(self: &Rc<Self>, doomed: Option<backup::BackupFile>) {
         let folder = self.backup_folder();
         let listed = self.data_dir.is_some();
         let library = self.controller.borrow().library_id();
@@ -1652,7 +1658,13 @@ where
         self.scan_ticket.set(ticket);
         let this = Rc::clone(self);
         crate::ui_thread::off_ui(
-            move || scan_backups(&folder, listed, library.as_deref(), checked, keep, today),
+            move || {
+                if let Some(backup) = &doomed {
+                    // A file that cannot be deleted stays in the list, which is the answer.
+                    let _ = backup::delete_backup(&folder, backup);
+                }
+                scan_backups(&folder, listed, library.as_deref(), checked, keep, today)
+            },
             move |scan| {
                 // A newer scan took the cache, or has already answered.
                 if this.scan_ticket.get() != ticket {
@@ -2222,8 +2234,7 @@ where
     fn delete_backup(self: &Rc<Self>, index: usize) {
         let backup = self.state.borrow().backups.get(index).cloned();
         if let Some(backup) = backup {
-            let _ = backup::delete_backup(&self.backup_folder(), &backup);
-            self.refresh_backups();
+            self.rescan_backups(Some(backup));
             redraw_all();
         }
     }
