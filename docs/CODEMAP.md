@@ -5493,10 +5493,10 @@ replace_all_changes_every_match_once_and_can_be_undone | crates/snipdeck-app/src
 finding_works_on_styled_text_too | crates/snipdeck-app/src/styles_editor.rs:326
 a_selection_of_only_blanks_previews_and_styles_all_the_text | crates/snipdeck-app/src/styles_editor.rs:335
 the_previews_are_the_same_from_a_styled_and_from_a_plain_text | crates/snipdeck-app/src/styles_editor.rs:345
-bold_applied_to_bold_text_stays_bold | crates/snipdeck-app/src/styles_editor.rs:381
-a_decorated_text_is_restyled_without_its_marks | crates/snipdeck-app/src/styles_editor.rs:391
-the_formatted_rows_follow_the_plain_row_in_the_formats_order | crates/snipdeck-app/src/styles_editor.rs:400
-a_formatted_row_takes_the_selection_as_plain_text_and_applying_it_changes_nothing | crates/snipdeck-app/src/styles_editor.rs:414
+bold_applied_to_bold_text_stays_bold | crates/snipdeck-app/src/styles_editor.rs:374
+a_decorated_text_is_restyled_without_its_marks | crates/snipdeck-app/src/styles_editor.rs:384
+the_formatted_rows_follow_the_plain_row_in_the_formats_order | crates/snipdeck-app/src/styles_editor.rs:393
+a_formatted_row_takes_the_selection_as_plain_text_and_applying_it_changes_nothing | crates/snipdeck-app/src/styles_editor.rs:407
 
 ### crates/snipdeck-app/src/suggest_hint.rs
 
