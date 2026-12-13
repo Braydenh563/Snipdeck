@@ -1469,7 +1469,7 @@ fn bulk_bar_popups_open_against_their_button() {
 /// Blind test 5, M16: the Detail pane's Tab stop shows a focus ring when Tab (not a click) put the keyboard there.
 #[test]
 fn the_detail_pane_shows_a_ring_for_tab_focus_and_not_for_a_click() {
-    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+    use i_slint_backend_testing::ElementHandle;
     use slint::platform::Key;
     let h = window((1280, 720), false);
     h.component.set_detail(detail_sample());
