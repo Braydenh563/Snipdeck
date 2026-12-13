@@ -466,3 +466,12 @@ pub fn focus_label(window: &slint::Window) -> Option<String> {
     }
     None
 }
+
+/// The size of the item that holds the keyboard itself (not its accessible parent): a stop with no area is one a sighted
+/// user cannot see.
+pub fn focus_size(window: &slint::Window) -> Option<(f32, f32)> {
+    use i_slint_core::window::WindowInner;
+    let item = WindowInner::from_pub(window).focus_item.borrow().upgrade()?;
+    let g = item.geometry();
+    Some((g.size.width, g.size.height))
+}

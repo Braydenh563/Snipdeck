@@ -3855,3 +3855,22 @@ fn ending_the_paste_stack_leaves_the_keyboard_on_the_panel() {
         assert_focus(&r, "Clear on the paste stack bar");
     });
 }
+
+#[test]
+fn probe_tab_order_symbols_and_colours() {
+    on_ui_thread(|| {
+        for tab in ["Symbols", "Colours"] {
+            let r = rig();
+            click(r.window(), &element(&r.ui, tab, AccessibleRole::Tab));
+            let mut seen = Vec::new();
+            for _ in 0..24 {
+                press(r.window(), &key(Key::Tab));
+                seen.push((
+                    focus_label(r.window()),
+                    support::focus_size(r.window()),
+                ));
+            }
+            eprintln!("PROBE {tab}: {seen:#?}");
+        }
+    });
+}
