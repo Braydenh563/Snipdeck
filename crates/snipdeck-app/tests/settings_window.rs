@@ -3839,14 +3839,7 @@ fn button_starting(r: &Rig, prefix: &str) -> ElementHandle {
             e.accessible_role() == Some(AccessibleRole::Button)
                 && e.accessible_label().is_some_and(|l| l.starts_with(prefix))
         })
-        .unwrap_or_else(|| {
-            for e in i_slint_backend_testing::ElementQuery::from_root(&r.ui).match_descendants().find_all() {
-                if e.accessible_label().is_some_and(|l| l.contains("estore")) {
-                    eprintln!("PROBE {:?} {:?} {:?}", e.type_name(), e.accessible_role(), e.accessible_label());
-                }
-            }
-            panic!("no button starting {prefix:?}")
-        })
+        .unwrap_or_else(|| panic!("no button starting {prefix:?}"))
 }
 
 fn held(r: &Rig, after: &str) -> String {
@@ -3863,8 +3856,6 @@ fn held(r: &Rig, after: &str) -> String {
 fn restore_cancel_and_backup_delete_hand_the_keyboard_on() {
     on_ui_thread(|| {
         let r = rig();
-        r.ui.window()
-            .set_size(slint::LogicalSize::new(900.0, 700.0));
         r.ui.invoke_backup_now_requested();
         slint::platform::update_timers_and_animations();
         let restore = button_starting(&r, "Restore the backup of");
