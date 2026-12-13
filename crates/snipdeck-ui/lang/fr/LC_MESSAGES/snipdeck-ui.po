@@ -4472,7 +4472,7 @@ msgid "The Picker"
 msgstr "Le sélecteur"
 
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
-msgstr "La version du Store garde ta bibliothèque dans l’application : la désinstaller la supprime. « Sauvegarder maintenant » enregistre aussi une copie dans Documents > Snipdeck backups."
+msgstr "La version du Store garde votre bibliothèque dans l’application : la désinstaller la supprime. « Sauvegarder maintenant » enregistre aussi une copie dans Documents > Snipdeck backups."
 
 msgid "The Trash is empty"
 msgstr "La corbeille est vide"
@@ -4848,7 +4848,7 @@ msgid "Turn on “Keep what you copy in Recent” in Settings."
 msgstr "Activez « Garder dans Récents ce que vous copiez » dans les paramètres."
 
 msgid "Turn this off and closing the Panel or the Main window quits Snipdeck."
-msgstr "Si tu désactives cette option, fermer le panneau ou la fenêtre principale quitte Snipdeck."
+msgstr "Si vous désactivez cette option, fermer le panneau ou la fenêtre principale quitte Snipdeck."
 
 msgid "Turns off sliding and fading in Snipdeck. It is also off when Windows has Animation effects off."
 msgstr "Désactive les glissements et fondus dans Snipdeck. Elle est aussi désactivée quand les effets d’animation de Windows sont désactivés."
@@ -5115,7 +5115,7 @@ msgid "Wheel"
 msgstr "Roue"
 
 msgid "When Keep Panel open is off, the Panel hides as soon as you switch to another app. A Panel kept open stays, and a docked Panel that tucks goes to its tab instead."
-msgstr "Quand « Garder le panneau ouvert » est désactivé, le panneau se masque dès que tu passes à une autre application. Un panneau gardé ouvert reste, et un panneau ancré qui se replie devient son onglet."
+msgstr "Quand « Garder le panneau ouvert » est désactivé, le panneau se masque dès que vous passez à une autre application. Un panneau gardé ouvert reste, et un panneau ancré qui se replie devient son onglet."
 
 msgid "When Windows starts"
 msgstr "Au démarrage de Windows"
