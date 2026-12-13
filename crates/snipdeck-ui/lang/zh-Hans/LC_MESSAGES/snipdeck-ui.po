@@ -1473,6 +1473,9 @@ msgstr "Enter添加一行，Ctrl+Enter保存。"
 msgid "Enter creates “{}” in {}"
 msgstr "按 Enter 创建“{}”（位于 {}）"
 
+msgid "Enter keeps the name, Esc keeps the default"
+msgstr "按 Enter 保留名称，按 Esc 保留默认名称"
+
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr "输入主密码以使用资料库中的敏感片段。其他片段始终可用。"
 
@@ -3040,6 +3043,13 @@ msgstr "调色板操作"
 
 msgid "Palette actions…"
 msgstr "调色板操作…"
+
+msgid "Palette name"
+msgstr "调色板名称"
+
+msgid "Palette {}, {} colour"
+msgid_plural "Palette {}, {} colours"
+msgstr[0] "调色板 {}，{} 种颜色"
 
 msgid "Palettes keep your colours"
 msgstr "调色板保存你的颜色"

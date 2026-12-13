@@ -1473,6 +1473,9 @@ msgstr "Enterで行を追加します。Ctrl+Enterで保存します。"
 msgid "Enter creates “{}” in {}"
 msgstr "Enter で「{}」を {} に作成"
 
+msgid "Enter keeps the name, Esc keeps the default"
+msgstr "Enter で名前を確定、Esc で初期名のまま"
+
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr "ライブラリの機密スニペットを使うには、マスターパスワードを入力してください。それ以外のスニペットは常に使えます。"
 
@@ -3040,6 +3043,13 @@ msgstr "パレット操作"
 
 msgid "Palette actions…"
 msgstr "パレット操作…"
+
+msgid "Palette name"
+msgstr "パレット名"
+
+msgid "Palette {}, {} colour"
+msgid_plural "Palette {}, {} colours"
+msgstr[0] "パレット {}、{} 色"
 
 msgid "Palettes keep your colours"
 msgstr "パレットで色を保管"

@@ -1478,6 +1478,9 @@ msgstr "Enter ajoute une ligne. Ctrl+Enter enregistre."
 msgid "Enter creates “{}” in {}"
 msgstr "Enter crée « {} » dans {}"
 
+msgid "Enter keeps the name, Esc keeps the default"
+msgstr "Enter garde le nom, Esc garde le nom par défaut"
+
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr "Saisissez votre mot de passe principal pour utiliser les extraits sensibles de votre bibliothèque. Vos autres extraits restent toujours disponibles."
 
@@ -3056,6 +3059,14 @@ msgstr "Actions de palette"
 
 msgid "Palette actions…"
 msgstr "Actions de palette…"
+
+msgid "Palette name"
+msgstr "Nom de la palette"
+
+msgid "Palette {}, {} colour"
+msgid_plural "Palette {}, {} colours"
+msgstr[0] "Palette {}, {} couleur"
+msgstr[1] "Palette {}, {} couleurs"
 
 msgid "Palettes keep your colours"
 msgstr "Les palettes gardent vos couleurs"
