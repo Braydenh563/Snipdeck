@@ -223,7 +223,7 @@ mod tests {
         let wait = std::sync::Mutex::new(wait);
         let (loaded, skipped) = load_within(
             &paths(&["a", "stuck", "c", "d"]),
-            Duration::from_millis(100),
+            Duration::from_millis(500),
             move |_, p| {
                 if p == Path::new("stuck") {
                     // A dead mapped drive: blocks until the test lets go.

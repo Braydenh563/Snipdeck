@@ -575,6 +575,19 @@ fn hand_over(objects: &Objects, request: &Request) -> WaitEvent {
         return WaitEvent::TimedOut;
     }
     let _locked = Locked(&objects.lock);
+    // An Explorer save left in the box is not overwritten by a launch that cannot join it (a plain
+    // start, a file to open): wait for the first instance to take it, a little longer than its
+    // join window. Past that the request goes in anyway.
+    let mut waited = 0;
+    while waited <= SAVE_JOIN_MS * 4
+        && objects
+            .section
+            .with_mailbox(|mailbox| !mailbox.accepts(request))
+            == Some(true)
+    {
+        std::thread::sleep(Duration::from_millis(25));
+        waited += 25;
+    }
     let owner = objects.section.with_mailbox(|mailbox| {
         mailbox.put(request);
         mailbox.owner()
@@ -595,14 +608,24 @@ fn hand_over(objects: &Objects, request: &Request) -> WaitEvent {
     }
     // A Save is not waited for: the files are in the box and the first instance joins them with
     // the other launches of the same selection (see `listen`).
-    if !waits_for_ack(request) {
-        return WaitEvent::Acked;
-    }
     // SAFETY: `SYNCHRONIZE` only, not inheritable. `None` when the pid is not known yet or the
     // process is already gone; the ack alone is waited for then.
     let process = owner
         .and_then(|pid| unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, pid) }.ok())
         .map(Handle);
+    if !waits_for_ack(request) {
+        // A first instance that has already exited cannot take the files: start over, as for any
+        // other request.
+        // SAFETY: a valid process handle with `SYNCHRONIZE`; a zero wait only reads its state.
+        let gone = process
+            .as_ref()
+            .is_some_and(|p| unsafe { WaitForSingleObject(p.raw(), 0) } == WAIT_OBJECT_0);
+        return if gone {
+            WaitEvent::FirstExited
+        } else {
+            WaitEvent::Acked
+        };
+    }
     let mut handles = vec![objects.ack.raw()];
     if let Some(process) = &process {
         handles.push(process.raw());

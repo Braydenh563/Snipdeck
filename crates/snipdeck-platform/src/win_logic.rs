@@ -468,7 +468,7 @@ pub const LOCK_TIMEOUT_MS: u32 = ACK_TIMEOUT_MS + 1_000;
 /// How long the first instance waits before it takes a Save from the mailbox, so the launches
 /// Explorer started for one selection (the classic menu runs the verb once per file) are joined
 /// into one request, one toast and one Undo.
-pub const SAVE_JOIN_MS: u64 = 150;
+pub const SAVE_JOIN_MS: u64 = 300;
 
 /// Whether a second launch carrying `request` waits for the first instance's answer. A Save does
 /// not: it puts the files in the mailbox, signals and exits, so a selection of many files is not

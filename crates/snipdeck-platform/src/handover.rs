@@ -515,6 +515,18 @@ impl<'a> Mailbox<'a> {
         self.0[LEN_AT..LEN_AT + 2].copy_from_slice(&len.to_le_bytes());
     }
 
+    /// Whether `request` can go in the box now without overwriting a pending Explorer save: the box
+    /// is empty, nothing pending is a save, or both are saves of the same mode (they are joined,
+    /// see [`Mailbox::put`]). A sender that is told no waits for the first instance to take the save.
+    #[must_use]
+    pub fn accepts(&self, request: &Request) -> bool {
+        match (self.pending(), request) {
+            (Some(Request::Save(earlier)), Request::Save(now)) => earlier.mode == now.mode,
+            (Some(Request::Save(_)), _) => false,
+            _ => true,
+        }
+    }
+
     /// Whether a [`Request::Save`] is waiting in the box (left there). The first instance waits a
     /// moment before it takes one, so the saves of the other launches Explorer started for the
     /// same selection are joined into it ([`Mailbox::put`]).
@@ -807,6 +819,32 @@ mod tests {
         assert!(mailbox.save_pending());
         assert!(mailbox.take().is_some());
         assert!(!mailbox.save_pending());
+    }
+
+    #[test]
+    fn a_pending_save_is_not_overwritten_by_anything_that_cannot_join_it() {
+        let mut bytes = vec![0u8; SECTION_BYTES];
+        let mut mailbox = Mailbox::over(&mut bytes).expect("a box");
+        let files = SaveBatch::from_arguments(SaveMode::Files, &[r"C:\a.txt"]).expect("a batch");
+        let paths = SaveBatch::from_arguments(SaveMode::Paths, &[r"C:\a.txt"]).expect("a batch");
+        assert!(
+            mailbox.accepts(&Request::Show),
+            "an empty box takes anything"
+        );
+        mailbox.put(&Request::Save(files.clone()));
+        assert!(
+            mailbox.accepts(&Request::Save(files)),
+            "the same kind is joined"
+        );
+        assert!(
+            !mailbox.accepts(&Request::Save(paths)),
+            "the other kind would replace it"
+        );
+        assert!(!mailbox.accepts(&Request::Show));
+        assert!(!mailbox.accepts(&Request::OpenFile(r"C:\a.snipdeck".into())));
+        mailbox.take();
+        mailbox.put(&Request::Show);
+        assert!(mailbox.accepts(&Request::OpenFile(r"C:\a.snipdeck".into())));
     }
 
     #[test]
