@@ -175,7 +175,11 @@ fn save_request(mode: SaveMode, files: &[OsString]) -> Result<SaveBatch, ArgErro
     let texts: Vec<String> = files
         .iter()
         .filter_map(|file| {
-            let text = file.to_str().filter(|t| !t.is_empty())?;
+            // A network or WSL path (`\\server\share`, `\\wsl.localhost\...`) is refused on the raw
+            // word, on every platform, before it is made absolute against this folder.
+            let text = file
+                .to_str()
+                .filter(|t| !t.is_empty() && !t.starts_with(r"\\"))?;
             std::path::absolute(text).ok()?.to_str().map(str::to_owned)
         })
         .collect();
@@ -463,31 +467,31 @@ mod tests {
 
     #[test]
     fn a_save_of_files_that_are_refused_is_a_request_with_its_count_never_an_error() {
-        // A path over the cap, an empty word, a control character, and (on Windows, where a
-        // `\\server` word is an absolute path; elsewhere it is a file name) a share and a WSL path:
-        // the user picked these in Explorer, so the running instance says "not added", not a usage box.
+        // A share, a WSL path, a path over the cap, an empty word, a control character: the user
+        // picked these in Explorer, so the running instance says "not added", not a usage box.
         let long = format!("C:\\{}", "a".repeat(2000));
-        let share = if cfg!(windows) {
-            [r"\\srv\share\a.txt", r"\\wsl.localhost\Ubuntu\a.txt"].to_vec()
-        } else {
-            Vec::new()
-        };
         for mode in ["--save-files", "--save-paths"] {
-            let mut words = vec![mode, "/a/x.txt"];
-            words.extend(&share);
-            words.extend([long.as_str(), "", "/a/bad\u{7}.txt"]);
-            let args = parse_all(&words).expect("a request");
+            let args = parse_all(&[
+                mode,
+                "/a/x.txt",
+                r"\\srv\share\a.txt",
+                r"\\wsl.localhost\Ubuntu\a.txt",
+                long.as_str(),
+                "",
+                "/a/bad\u{7}.txt",
+            ])
+            .expect("a request");
             let Some(Request::Save(batch)) = args.request else {
                 panic!("a save request");
             };
             assert_eq!(batch.paths, [PathBuf::from("/a/x.txt")], "{mode}");
-            assert_eq!(batch.left_out, 3 + share.len(), "{mode}");
-            let args = parse_all(&[mode, "", long.as_str()]).expect("a request");
+            assert_eq!(batch.left_out, 5, "{mode}");
+            let args = parse_all(&[mode, r"\\srv\share\a.txt"]).expect("a request");
             let Some(Request::Save(batch)) = args.request else {
                 panic!("a save request");
             };
             assert_eq!(batch.paths.len(), 0);
-            assert_eq!(batch.left_out, 2);
+            assert_eq!(batch.left_out, 1);
         }
     }
 
