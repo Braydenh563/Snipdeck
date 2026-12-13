@@ -202,8 +202,11 @@ msgstr "Ajoutez une étiquette à un extrait pour le retrouver ici."
 msgid "Add an item, or move items here from another list."
 msgstr "Ajoutez un extrait ou déplacez ici des extraits depuis une autre liste."
 
-msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
-msgstr "Ajouter un extrait… (Enter enregistre, Shift+Enter pour une nouvelle ligne)"
+msgid "Add an item… (Shift+Enter: new line)"
+msgstr "Ajoutez un extrait… (Shift+Enter : nouvelle ligne)"
+
+msgid "Add code… (Ctrl+Enter saves)"
+msgstr "Ajoutez du code… (Ctrl+Enter enregistre)"
 
 msgid "Add item"
 msgstr "Ajouter l’extrait"
@@ -548,6 +551,9 @@ msgstr "Compilé le"
 msgid "CMYK"
 msgstr "CMYK"
 
+msgid "CSS variables"
+msgstr "variables CSS"
+
 msgid "Calendar"
 msgstr "Calendrier"
 
@@ -849,6 +855,11 @@ msgstr "Ctrl O"
 
 msgid "Copied"
 msgstr "Copié"
+
+msgid "Copied {} colour as {}"
+msgid_plural "Copied {} colours as {}"
+msgstr[0] "{} couleur copiée en {}"
+msgstr[1] "{} couleurs copiées en {}"
 
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} copié. HDR est actif sur cet écran, la valeur est donc approximative."
@@ -2023,6 +2034,9 @@ msgstr "Ses extraits passent dans la liste ci-dessous. Vous pouvez l'annuler."
 
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "Ses extraits passent dans {} sur ce tableau. Vous pouvez l'annuler."
+
+msgid "JSON"
+msgstr "JSON"
 
 msgid "JSON string"
 msgstr "Chaîne JSON"
@@ -3689,6 +3703,9 @@ msgstr "Rose"
 msgid "Rules"
 msgstr "Règles"
 
+msgid "SCSS"
+msgstr "SCSS"
+
 msgid "Sans-serif"
 msgstr "Sans empattement"
 
@@ -4362,6 +4379,9 @@ msgstr "Étiquettes"
 
 msgid "Tags…"
 msgstr "Étiquettes…"
+
+msgid "Tailwind"
+msgstr "Tailwind"
 
 msgid "Take screenshot"
 msgstr "Faire une capture d'écran"
@@ -5436,6 +5456,9 @@ msgstr "changement de couleur"
 
 msgid "colour color dot tint hue accent section"
 msgstr "couleur color point teinte accent section groupe"
+
+msgid "comma-separated text"
+msgstr "texte séparé par des virgules"
 
 msgid "copy clone twice"
 msgstr "copier cloner dupliquer"

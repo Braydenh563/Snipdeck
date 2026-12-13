@@ -202,8 +202,11 @@ msgstr "Gib einem Textbaustein ein Tag, um ihn hier zu finden."
 msgid "Add an item, or move items here from another list."
 msgstr "Füge einen Textbaustein hinzu oder verschiebe Textbausteine aus einer anderen Liste hierher."
 
-msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
-msgstr "Textbaustein hinzufügen… (Enter speichert, Shift+Enter für eine neue Zeile)"
+msgid "Add an item… (Shift+Enter: new line)"
+msgstr "Textbaustein hinzufügen … (Shift+Enter: neue Zeile)"
+
+msgid "Add code… (Ctrl+Enter saves)"
+msgstr "Code hinzufügen … (Ctrl+Enter speichert)"
 
 msgid "Add item"
 msgstr "Textbaustein hinzufügen"
@@ -548,6 +551,9 @@ msgstr "Erstellt am"
 msgid "CMYK"
 msgstr "CMYK"
 
+msgid "CSS variables"
+msgstr "CSS-Variablen"
+
 msgid "Calendar"
 msgstr "Kalender"
 
@@ -849,6 +855,11 @@ msgstr "Ctrl O"
 
 msgid "Copied"
 msgstr "Kopiert"
+
+msgid "Copied {} colour as {}"
+msgid_plural "Copied {} colours as {}"
+msgstr[0] "{} Farbe als {} kopiert"
+msgstr[1] "{} Farben als {} kopiert"
 
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} kopiert. HDR ist auf diesem Bildschirm aktiv, daher ist der Wert ungefähr."
@@ -2023,6 +2034,9 @@ msgstr "Ihre Textbausteine wandern in die Liste darunter. Du kannst es rückgän
 
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "Ihre Textbausteine wandern nach {} in diesem Board. Du kannst es rückgängig machen."
+
+msgid "JSON"
+msgstr "JSON"
 
 msgid "JSON string"
 msgstr "JSON-Zeichenfolge"
@@ -3689,6 +3703,9 @@ msgstr "Rosé"
 msgid "Rules"
 msgstr "Regeln"
 
+msgid "SCSS"
+msgstr "SCSS"
+
 msgid "Sans-serif"
 msgstr "Serifenlos"
 
@@ -4362,6 +4379,9 @@ msgstr "Schlagwörter"
 
 msgid "Tags…"
 msgstr "Schlagwörter…"
+
+msgid "Tailwind"
+msgstr "Tailwind"
 
 msgid "Take screenshot"
 msgstr "Bildschirmfoto aufnehmen"
@@ -5436,6 +5456,9 @@ msgstr "Farbänderung"
 
 msgid "colour color dot tint hue accent section"
 msgstr "farbe colour punkt ton akzent abschnitt gruppe"
+
+msgid "comma-separated text"
+msgstr "kommagetrennter Text"
 
 msgid "copy clone twice"
 msgstr "kopieren klonen zweimal"

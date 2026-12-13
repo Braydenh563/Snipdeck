@@ -2400,6 +2400,7 @@ export component PanelWindow inherits Window {
                     // The Recent inbox, at the far left, while history is on.
                     if root.recent-available: clock-tab := ClockTab {
                         label: @tr("Recent");
+                        tip(left, top, w, h, on) => { root.tip-set(self.label, left, top, w, h, on); }
                         selected: root.recent-open;
                         focus-visible: tab-bar.has-focus && root.recent-open;
                         clicked => {
@@ -2412,6 +2413,7 @@ export component PanelWindow inherits Window {
                     }
                     if root.symbols-available: symbols-tab := ClockTab {
                         label: @tr("Symbols");
+                        tip(left, top, w, h, on) => { root.tip-set(self.label, left, top, w, h, on); }
                         glyph: Icons.smiley;
                         selected: root.symbols-open;
                         focus-visible: tab-bar.has-focus && root.symbols-open;
@@ -2425,6 +2427,7 @@ export component PanelWindow inherits Window {
                     }
                     if root.colours-available: colours-tab := ClockTab {
                         label: @tr("Colours");
+                        tip(left, top, w, h, on) => { root.tip-set(self.label, left, top, w, h, on); }
                         glyph: Icons.palette;
                         selected: root.colours-open;
                         focus-visible: tab-bar.has-focus && root.colours-open;

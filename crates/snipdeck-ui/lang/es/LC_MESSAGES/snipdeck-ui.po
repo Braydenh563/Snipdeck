@@ -202,8 +202,11 @@ msgstr "Añade una etiqueta a un fragmento para encontrarlo aquí."
 msgid "Add an item, or move items here from another list."
 msgstr "Añade un fragmento o mueve aquí fragmentos de otra lista."
 
-msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
-msgstr "Añadir un fragmento… (Enter guarda, Shift+Enter para una línea nueva)"
+msgid "Add an item… (Shift+Enter: new line)"
+msgstr "Añade un fragmento… (Shift+Enter: nueva línea)"
+
+msgid "Add code… (Ctrl+Enter saves)"
+msgstr "Añade código… (Ctrl+Enter guarda)"
 
 msgid "Add item"
 msgstr "Añadir fragmento"
@@ -548,6 +551,9 @@ msgstr "Compilado el"
 msgid "CMYK"
 msgstr "CMYK"
 
+msgid "CSS variables"
+msgstr "variables CSS"
+
 msgid "Calendar"
 msgstr "Calendario"
 
@@ -849,6 +855,11 @@ msgstr "Ctrl O"
 
 msgid "Copied"
 msgstr "Copiado"
+
+msgid "Copied {} colour as {}"
+msgid_plural "Copied {} colours as {}"
+msgstr[0] "Se copió {} color como {}"
+msgstr[1] "Se copiaron {} colores como {}"
 
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "Copiado {}. HDR está activo en esta pantalla, así que es aproximado."
@@ -2023,6 +2034,9 @@ msgstr "Sus fragmentos pasan a la lista de abajo. Puedes deshacerlo."
 
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "Sus fragmentos pasan a {} en este tablero. Puedes deshacerlo."
+
+msgid "JSON"
+msgstr "JSON"
 
 msgid "JSON string"
 msgstr "Cadena JSON"
@@ -3689,6 +3703,9 @@ msgstr "Rosa"
 msgid "Rules"
 msgstr "Reglas"
 
+msgid "SCSS"
+msgstr "SCSS"
+
 msgid "Sans-serif"
 msgstr "Sin serifa"
 
@@ -4362,6 +4379,9 @@ msgstr "Etiquetas"
 
 msgid "Tags…"
 msgstr "Etiquetas…"
+
+msgid "Tailwind"
+msgstr "Tailwind"
 
 msgid "Take screenshot"
 msgstr "Hacer captura de pantalla"
@@ -5436,6 +5456,9 @@ msgstr "cambio de color"
 
 msgid "colour color dot tint hue accent section"
 msgstr "color colour punto tono matiz acento sección"
+
+msgid "comma-separated text"
+msgstr "texto separado por comas"
 
 msgid "copy clone twice"
 msgstr "copiar clonar duplicar"

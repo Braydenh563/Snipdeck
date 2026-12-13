@@ -202,8 +202,11 @@ msgstr "スニペットにタグを付けると、ここで探せます。"
 msgid "Add an item, or move items here from another list."
 msgstr "ここにスニペットを追加するか、別のリストから移動します。"
 
-msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
-msgstr "スニペットを追加… (Enterで保存、Shift+Enterで改行)"
+msgid "Add an item… (Shift+Enter: new line)"
+msgstr "スニペットを追加… (Shift+Enter: 改行)"
+
+msgid "Add code… (Ctrl+Enter saves)"
+msgstr "コードを追加… (Ctrl+Enter で保存)"
 
 msgid "Add item"
 msgstr "スニペットを追加"
@@ -546,6 +549,9 @@ msgstr "ビルド日"
 msgid "CMYK"
 msgstr "CMYK"
 
+msgid "CSS variables"
+msgstr "CSS 変数"
+
 msgid "Calendar"
 msgstr "カレンダー"
 
@@ -846,6 +852,10 @@ msgstr "Ctrl O"
 
 msgid "Copied"
 msgstr "コピーしました"
+
+msgid "Copied {} colour as {}"
+msgid_plural "Copied {} colours as {}"
+msgstr[0] "{} 色を {} としてコピーしました"
 
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} をコピーしました。この画面は HDR のため、値は近似です。"
@@ -2015,6 +2025,9 @@ msgstr "スニペットは下のリストに移動します。元に戻せます
 
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "スニペットはこのボードの{}に移動します。元に戻せます。"
+
+msgid "JSON"
+msgstr "JSON"
 
 msgid "JSON string"
 msgstr "JSON 文字列"
@@ -3666,6 +3679,9 @@ msgstr "ローズ"
 msgid "Rules"
 msgstr "ルール"
 
+msgid "SCSS"
+msgstr "SCSS"
+
 msgid "Sans-serif"
 msgstr "サンセリフ"
 
@@ -4335,6 +4351,9 @@ msgstr "タグ"
 
 msgid "Tags…"
 msgstr "タグ…"
+
+msgid "Tailwind"
+msgstr "Tailwind"
 
 msgid "Take screenshot"
 msgstr "スクリーンショットを撮る"
@@ -5400,6 +5419,9 @@ msgstr "色の変更"
 
 msgid "colour color dot tint hue accent section"
 msgstr "色 カラー ドット 色合い アクセント セクション グループ"
+
+msgid "comma-separated text"
+msgstr "カンマ区切りのテキスト"
 
 msgid "copy clone twice"
 msgstr "コピー 複製"

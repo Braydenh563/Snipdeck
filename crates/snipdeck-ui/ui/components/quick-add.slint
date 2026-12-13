@@ -71,6 +71,9 @@ export component QuickAdd inherits Rectangle {
             root.closed();
         }
     }
+    // Enter saves a one-line text; in Code, and once the text has several lines, Enter adds a line and Ctrl+Enter saves
+    // (blind test 5, L7).
+    property <bool> enter-saves: root.kind != 3 && !root.is-multi-line(field.text);
     property <bool> more-focused: false;
     property <bool> template-focused: false;
     property <bool> button-focused: root.more-focused || root.template-focused || cancel-button.has-focus;
@@ -147,8 +150,8 @@ export component QuickAdd inherits Rectangle {
         visible: root.expanded;
         enabled: root.expanded;
         capture-key-pressed(event) => {
+            // Esc folds the box and keeps what was typed: the next Ctrl+N finds it (blind test 5, L6).
             if (event.text == Key.Escape) {
-                root.reset();
                 root.expanded = false;
                 root.closed();
                 return accept;
@@ -158,9 +161,9 @@ export component QuickAdd inherits Rectangle {
                 return accept;
             }
             // Enter on a focused button presses that button (blind test 1, M1); anywhere else it saves, unless the text
-            // already has several lines: then Enter is a new line and Ctrl+Enter saves (as in the full editor).
+            // already has several lines, or is Code: then Enter is a new line and Ctrl+Enter saves (as in the full editor).
             if (event.text == Key.Return && !event.modifiers.shift && !root.button-focused
-                && (event.modifiers.control || !root.is-multi-line(field.text))) {
+                && (event.modifiers.control || root.enter-saves)) {
                 root.submit();
                 return accept;
             }
@@ -174,7 +177,7 @@ export component QuickAdd inherits Rectangle {
                 min-lines: 3;
                 max-lines: 6;
                 monospace: root.kind == 3;
-                placeholder: @tr("Add an item… (Enter to save, Shift+Enter for a new line)");
+                placeholder: root.kind == 3 ? @tr("Add code… (Ctrl+Enter saves)") : @tr("Add an item… (Shift+Enter: new line)");
                 label: @tr("New item");
                 focus-request: root.open-request + root.local-n;
                 release-on-blur: root.release-on-blur;
@@ -186,7 +189,7 @@ export component QuickAdd inherits Rectangle {
                 label: @tr("Title (optional)");
                 release-on-blur: root.release-on-blur;
             }
-            if root.is-multi-line(field.text): Text {
+            if !root.enter-saves: Text {
                 text: @tr("Enter adds a line. Ctrl+Enter saves.");
                 font-family: Fonts.sans;
                 font-size: Type.sm;
@@ -261,8 +264,8 @@ export component QuickAdd inherits Rectangle {
                 cancel-button := Button {
                     text: @tr("Cancel");
                     variant: ButtonVariant.ghost;
+                    // The draft stays for the next Ctrl+N (blind test 5, L6).
                     clicked => {
-                        root.reset();
                         root.expanded = false;
                         root.closed();
                     }
@@ -271,7 +274,7 @@ export component QuickAdd inherits Rectangle {
                     text: @tr("Add");
                     variant: ButtonVariant.primary;
                     a11y-label: @tr("Add item");
-                    tooltip: root.is-multi-line(field.text) ? @tr("Add (Ctrl+Enter)") : @tr("Add (Enter)");
+                    tooltip: root.enter-saves ? @tr("Add (Enter)") : @tr("Add (Ctrl+Enter)");
                     clicked => { root.submit(); }
                 }
             }

@@ -121,7 +121,10 @@ fn copy_all_writes_the_palette_in_each_format() {
         );
         assert_eq!(
             w.ctl.view().toast.expect("toast").message,
-            ToastMessage::Copied
+            ToastMessage::PaletteCopied {
+                count: w.ctl.palette_colours().len(),
+                how
+            }
         );
     }
 }

@@ -2270,7 +2270,7 @@ where
             self.preview(
                 ImportSource::Snipdeck(backup.path),
                 true,
-                backup.date.to_string(),
+                backup_label(backup.date, backup.time),
             );
         }
     }
