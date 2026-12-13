@@ -1265,6 +1265,36 @@ ui_tests! {
         assert!(open <= 700.0 && closed >= 380.0, "closed {closed}, open {open}");
     }
 
+    fn the_long_text_note_is_in_view_above_the_button_bar_even_in_a_short_window() {
+        let (ui, _log) = item_editor();
+        ui.set_content_large(true);
+        ui.set_content_size("35 KB".into());
+        ui.window().set_size(slint::LogicalSize::new(560.0, ui.get_min_window_height()));
+        settle();
+        let note = i_slint_backend_testing::ElementQuery::from_root(&ui)
+            .match_descendants()
+            .find_all()
+            .into_iter()
+            .find(|e| e.accessible_label().is_some_and(|l| l.starts_with("This text is 35 KB")))
+            .expect("the long-text note");
+        let save = find(&ui, "Save", AccessibleRole::Button);
+        let (note_bottom, save_top) = (
+            note.absolute_position().y + note.size().height,
+            save.absolute_position().y,
+        );
+        assert!(note_bottom <= save_top, "the note ends at {note_bottom}, the buttons start at {save_top}");
+        assert!(note.absolute_position().y >= 0.0, "and it starts inside the window");
+    }
+
+    fn the_editor_never_asks_for_a_window_below_its_minimum_at_large_text() {
+        let (ui, _log) = item_editor();
+        ui.set_more_open(false);
+        ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(2.25);
+        settle();
+        let (fit, min) = (ui.get_fit_height(), ui.get_min_window_height());
+        assert!(fit >= min, "the fit height {fit} is below the minimum {min}");
+    }
+
     fn with_more_options_open_a_new_text_item_still_starts_in_the_content() {
         let (ui, _log) = item_editor();
         ui.set_is_new(true);

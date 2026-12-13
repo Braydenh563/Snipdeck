@@ -1380,7 +1380,10 @@ export component MainWindow inherits Window {
         root.recent-save-open = true;
     }
 
+    // The menu now open came from the keyboard (the Menu key), so its first row carries the ring.
+    property <bool> menu-keyed: false;
     function close-menus() {
+        root.menu-keyed = false;
         root.recent-menu-open = false;
         root.recent-save-open = false;
         root.item-menu-open = false;
@@ -1905,6 +1908,7 @@ export component MainWindow inherits Window {
                                     }
                                     if (event.text == Key.Menu || (event.modifiers.shift && event.text == Key.F10)) {
                                         if (root.nav-cursor >= 3) {
+                                            root.menu-keyed = true;
                                             root.open-nav-menu(root.nav-cursor, root.view-w, nav-flick.absolute-position.y + nav-flick.content-y + root.nav-row-top(root.nav-cursor) + root.nav-row-h / 2);
                                         }
                                         return accept;
@@ -2865,6 +2869,7 @@ export component MainWindow inherits Window {
                                 return reject;
                             }
                             if (event.text == Key.Menu || (shift && event.text == Key.F10)) {
+                                root.menu-keyed = true;
                                 root.open-item-menu(root.cur, root.cursor-menu-x(), root.cursor-menu-y());
                                 return accept;
                             }
@@ -3929,6 +3934,7 @@ export component MainWindow inherits Window {
         y: max(0px, min(root.item-menu-y, root.height - self.height - Space.s2));
         entries: root.rows[root.item-menu-index].is-header ? root.group-entries : root.item-entries;
         label: @tr("Item actions");
+        keyboard-opened: root.menu-keyed;
         init => {
             self.current = 0;
             self.focus-menu();
@@ -3942,6 +3948,7 @@ export component MainWindow inherits Window {
         y: max(0px, min(root.nav-menu-y, root.height - self.height - Space.s2));
         entries: root.nav-entries;
         label: @tr("Actions");
+        keyboard-opened: root.menu-keyed;
         init => {
             self.current = 0;
             self.focus-menu();
