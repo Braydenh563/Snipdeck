@@ -3972,3 +3972,104 @@ fn restore_cancel_and_backup_delete_hand_the_keyboard_on() {
         assert_eq!(held(&r, "deleting a backup"), "Back up now");
     });
 }
+
+/// The owner's report: "I click Restore and nothing happens". With a week of backups on an ordinary
+/// window the preview opened far below the clicked row, and the click looked dead.
+#[test]
+fn restore_brings_its_preview_into_view_on_an_ordinary_window() {
+    on_ui_thread(|| {
+        let r = rig();
+        for day in 10..18 {
+            r.clock.set(at(&format!("2026-10-{day:02}T10:30:00Z")));
+            assert!(r.ctl.borrow_mut().backup_now(r.dir.path()));
+        }
+        r.binding.redraw();
+        let height = 600.0_f32;
+        r.ui.window()
+            .set_size(slint::LogicalSize::new(640.0, height));
+        let filter = r.ui.global::<SettingsFilter<'_>>();
+        for row in [0_usize, 7] {
+            // Open on the Backups section, the way the page's section link does.
+            filter.set_jump_target(7);
+            filter.set_jump_seq(filter.get_jump_seq() + 1);
+            slint::platform::update_timers_and_animations();
+            let mut restores: Vec<_> = i_slint_backend_testing::ElementQuery::from_root(&r.ui)
+                .match_descendants()
+                .find_all()
+                .into_iter()
+                .filter(|e| {
+                    e.accessible_role() == Some(AccessibleRole::Button)
+                        && e.accessible_label()
+                            .is_some_and(|l| l.starts_with("Restore the backup of"))
+                })
+                .collect();
+            restores.sort_by(|a, b| a.absolute_position().y.total_cmp(&b.absolute_position().y));
+            restores.dedup_by(|a, b| a.accessible_label() == b.accessible_label());
+            assert_eq!(
+                restores.len(),
+                r.ui.get_backups().row_count(),
+                "a button per backup"
+            );
+            let clicked = restores[row].accessible_label().unwrap().to_string();
+            let (p, sz) = (restores[row].absolute_position(), restores[row].size());
+            let pos = slint::LogicalPosition::new(p.x + sz.width / 2.0, p.y + sz.height / 2.0);
+            r.ui.window()
+                .dispatch_event(slint::platform::WindowEvent::PointerMoved { position: pos });
+            r.ui.window()
+                .dispatch_event(slint::platform::WindowEvent::PointerPressed {
+                    position: pos,
+                    button: slint::platform::PointerEventButton::Left,
+                });
+            r.ui.window()
+                .dispatch_event(slint::platform::WindowEvent::PointerReleased {
+                    position: pos,
+                    button: slint::platform::PointerEventButton::Left,
+                });
+            for _ in 0..3 {
+                i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(2));
+                slint::platform::update_timers_and_animations();
+            }
+            assert!(r.ui.get_import_open(), "the preview opened");
+            assert_eq!(
+                clicked,
+                format!("Restore the backup of {}", r.ui.get_import_name()),
+                "the row clicked is the backup shown"
+            );
+            let confirm = element(&r.ui, "Restore", AccessibleRole::Button);
+            let (y, h) = (confirm.absolute_position().y, confirm.size().height);
+            assert!(
+                y >= 0.0 && y + h <= height,
+                "row {row}: the preview's Restore button is inside the window (y {y}, h {h}, window {height})"
+            );
+            r.ui.invoke_import_cancelled();
+            slint::platform::update_timers_and_animations();
+        }
+    });
+}
+
+/// "I click Restore and nothing happens": a backup that adds nothing (the library already has everything in
+/// it, the usual case right after a backup) opened a preview with a greyed Restore button and an import-worded
+/// line. It now says why there is nothing to restore.
+#[test]
+fn restoring_a_backup_that_adds_nothing_says_why_in_the_preview() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_backup_now_requested();
+        slint::platform::update_timers_and_animations();
+        button_starting(&r, "Restore the backup of").invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        assert!(r.ui.get_import_open());
+        assert_eq!(r.ui.get_import_items(), 0, "the library has all of it");
+        let reason = "Nothing to restore: your library already has everything in that backup";
+        element(&r.ui, reason, AccessibleRole::Text);
+        assert!(
+            !ElementHandle::find_by_accessible_label(&r.ui, "Nothing new to import").any(|_| true),
+            "a restore is not worded as an import"
+        );
+        assert_eq!(
+            element(&r.ui, "Restore", AccessibleRole::Button).accessible_enabled(),
+            Some(false),
+            "there is nothing for the button to do"
+        );
+    });
+}

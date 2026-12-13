@@ -564,6 +564,9 @@ msgstr "カメラ"
 msgid "Cancel"
 msgstr "キャンセル"
 
+msgid "Cancel deleting the backup of {}"
+msgstr "{}のバックアップの削除をキャンセル"
+
 msgid "Cancel the test of {}"
 msgstr "{} のテストをキャンセル"
 

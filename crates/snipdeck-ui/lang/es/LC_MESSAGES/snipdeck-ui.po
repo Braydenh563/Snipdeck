@@ -566,6 +566,9 @@ msgstr "Cámara"
 msgid "Cancel"
 msgstr "Cancelar"
 
+msgid "Cancel deleting the backup of {}"
+msgstr "Cancelar la eliminación de la copia de seguridad del {}"
+
 msgid "Cancel the test of {}"
 msgstr "Cancelar la prueba de {}"
 

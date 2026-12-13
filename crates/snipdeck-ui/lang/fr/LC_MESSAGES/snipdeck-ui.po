@@ -566,6 +566,9 @@ msgstr "Appareil photo"
 msgid "Cancel"
 msgstr "Annuler"
 
+msgid "Cancel deleting the backup of {}"
+msgstr "Annuler la suppression de la sauvegarde du {}"
+
 msgid "Cancel the test of {}"
 msgstr "Annuler le test de {}"
 

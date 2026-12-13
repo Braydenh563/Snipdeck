@@ -564,6 +564,9 @@ msgstr "相机"
 msgid "Cancel"
 msgstr "取消"
 
+msgid "Cancel deleting the backup of {}"
+msgstr "取消删除{}的备份"
+
 msgid "Cancel the test of {}"
 msgstr "取消 {} 的测试"
 
