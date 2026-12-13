@@ -3856,21 +3856,27 @@ fn ending_the_paste_stack_leaves_the_keyboard_on_the_panel() {
     });
 }
 
+/// Blind test 5, M3: Tab stops only on things that show and carry a name. The Symbols and Colours views once had a
+/// zero-size "list" stop after the hint, and each Colours value field had an unnamed wrapper stop before its text field.
 #[test]
-fn probe_tab_order_symbols_and_colours() {
+fn tab_never_stops_on_a_box_with_no_area_or_no_name_in_symbols_and_colours() {
     on_ui_thread(|| {
         for tab in ["Symbols", "Colours"] {
             let r = rig();
             click(r.window(), &element(&r.ui, tab, AccessibleRole::Tab));
-            let mut seen = Vec::new();
-            for _ in 0..24 {
+            for step in 0..40 {
                 press(r.window(), &key(Key::Tab));
-                seen.push((
-                    focus_label(r.window()),
-                    support::focus_size(r.window()),
-                ));
+                let label = focus_label(r.window()).unwrap_or_default();
+                let (w, h) = support::focus_size(r.window()).unwrap_or((0.0, 0.0));
+                assert!(
+                    w > 0.0 && h > 0.0,
+                    "{tab} tab, Tab press {step}: {label:?} has no area ({w} x {h})"
+                );
+                assert!(
+                    !label.is_empty(),
+                    "{tab} tab, Tab press {step}: a stop with no name ({w} x {h})"
+                );
             }
-            eprintln!("PROBE {tab}: {seen:#?}");
         }
     });
 }

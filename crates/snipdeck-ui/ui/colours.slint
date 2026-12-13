@@ -1041,6 +1041,8 @@ component ChannelField inherits FocusScope {
     // The grid gives it the height of the caption, a gap and TextField's box: Type.line-xs + 2px + max(Space.hit,
     // Type.line-base + 2 * Space.s1).
     forward-focus: tf;
+    // The text field is the stop: this wrapper only forwards (blind test 5, M3: an unnamed stop before every field).
+    focus-on-tab-navigation: false;
 
     changed value => { tf.text = root.value; }
     init => { tf.text = root.value; }

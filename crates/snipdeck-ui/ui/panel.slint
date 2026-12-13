@@ -2535,6 +2535,9 @@ export component PanelWindow inherits Window {
                         width: root.list-hidden ? 0px : parent.width;
                         height: root.list-hidden ? 0px : parent.height;
                         focus-on-click: false;
+                        // Zero-size while the list is hidden (Symbols, Colours, Recent): Tab must not stop on a box that
+                        // shows nothing (blind test 5, M3). The arrows still reach it through `focus-typing`.
+                        focus-on-tab-navigation: !root.list-hidden;
                         // While Symbols, Colours or Recent show, this scope is the keyboard's holder for that tab
                         // (arrows drive its grid), so it is named for the tab, never "Item list" over a hidden list
                         // (blind test 3 H5).
