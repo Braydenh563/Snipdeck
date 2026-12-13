@@ -1,16 +1,16 @@
-# claude-a5-paste (audit-5: paste, clipboard, capture, paste stack)
+# claude-a5-paste remaining
 
-## Done (uncommitted until first build is green)
-- M6 stack prune (paste_next forget, prune_stack in refresh_panel, erase_library end_stack)
-- M7/M8 grab_ctl.rs async PendingCapture, own_foreground guard, secrets Sensitive
-- M9 OwnerLedger restored/excludes, snapshot.excluded, fake models restored markers
-- M10 begin_use in undo_expansion, use_payload, recent_use, capture_clipboard, quick_capture_main
-- M12 redraw only at chain end (binding.rs)
+## Done (committed unless noted)
+- M6 prune/erase, M7/M8 async capture (PendingCapture), M9 restore ledger, M10 begin_use on every writer, M12 redraw at chain end, M13 stack Paste next, M14 stack bar fit (locale_fit test), M27 shared QueryWait.
+- M22 clipboard history on a worker with a 2 s wait (Windows only, uncompiled here).
+- bindings 1, 2, 3, 5, 6, perf 3, 6 (test only), 8, recent 7.
+- bindings 8 decision recorded in now.md.
 
 ## Next
-- build + fix; update capture tests with drain_paste; new tests
-- M13 stack_next_clicked, M14 stack bar layout, M22, M27, lows (bindings5/perf5/recent5*)
-- i18n if new strings; gate.sh; codemap last; PR with Review + Not verified
+- Remaining tests: PendingCapture poll unit tests, M10 tests for undo/symbol/Recent/colour pastes, Main/Panel query-wait binding test, master password failure after Settings closed.
+- perf 4 (second paste waits in begin_use), perf 7, perf 9, bindings 7, other lows.
+- gate.sh, fmt, clippy (also 1.99.1), doc, codemap last, PR, reviewer pass.
 
-## Blocked
-- none
+## Blocked / not mine
+- bindings 4 (Explorer menu result): Explorer worker.
+- perf 5 fonts: Windows only, measure first.

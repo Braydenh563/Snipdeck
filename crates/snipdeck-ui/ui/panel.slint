@@ -671,6 +671,10 @@ export component PanelWindow inherits Window {
     public function focus-search() {
         root.focus-typing();
     }
+    // A tooltip on screen goes when the Panel hides: its 2 Hz liveness timer would otherwise run on in the hidden window.
+    public function dismiss-tip() {
+        TipHost.dismiss();
+    }
     // Where typing lands when nothing else holds the focus: the search field while it shows, else `rest` (a field
     // that is collapsed away is "not visible" to Slint and would lose the keys, so the focus waits in `rest` and the
     // first character opens the search and moves into it).

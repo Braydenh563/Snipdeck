@@ -27,6 +27,13 @@ pub struct FakeClipboard {
     /// How many payloads `written` held at the last `snapshot`: `restore_forced` puts the
     /// clipboard back to them, as the real one puts back what the snapshot held.
     pub snapshot_len: usize,
+    /// Which entry of `written` the clipboard holds now, and how long `written` was when that
+    /// was noted: a test that pushes to `written` itself (as if the user copied something) makes
+    /// the two disagree, and the latest push is the content then.
+    pub current_idx: Option<usize>,
+    pub known_len: usize,
+    /// The entry the clipboard held at the last `snapshot`.
+    pub snapshot_idx: Option<usize>,
     /// Make `snapshot` fail.
     pub fail_snapshot: bool,
     /// Make writes fail.
@@ -91,14 +98,42 @@ impl FakeClipboard {
     /// that was excluded itself.
     #[must_use]
     pub fn content_excluded(&self) -> bool {
-        self.restored.unwrap_or_else(|| {
-            self.held_excluded || self.written.last().is_some_and(Payload::is_private)
+        let restored = if self.written.len() == self.known_len {
+            self.restored
+        } else {
+            None
+        };
+        restored.unwrap_or_else(|| {
+            self.held_excluded || self.current().is_some_and(Payload::is_private)
         })
+    }
+
+    fn index(&self) -> Option<usize> {
+        if self.written.len() == self.known_len {
+            self.current_idx
+        } else {
+            self.written.len().checked_sub(1)
+        }
+    }
+
+    /// What the clipboard holds now: the latest write, or after a restore what the snapshot held
+    /// (what the user had). `written` keeps every write: the tests read it afterwards.
+    #[must_use]
+    pub fn current(&self) -> Option<&Payload> {
+        self.index().and_then(|i| self.written.get(i))
+    }
+
+    /// Notes that the latest entry of `written` is the content now (a write, a copy arriving).
+    pub fn note_written(&mut self) {
+        self.current_idx = self.written.len().checked_sub(1);
+        self.known_len = self.written.len();
+        self.restored = None;
     }
 
     /// The clipboard is put back to what `snapshot` held.
     fn put_back(&mut self) {
-        self.written.truncate(self.snapshot_len);
+        self.current_idx = self.snapshot_idx;
+        self.known_len = self.written.len();
         self.restored = Some(self.snapshot_excluded);
     }
 
@@ -121,6 +156,7 @@ impl Clipboard for FakeClipboard {
             Err(Error::Clipboard("busy".into()))
         } else {
             self.snapshot_len = self.written.len();
+            self.snapshot_idx = self.index();
             self.snapshot_excluded = self.content_excluded();
             Ok(())
         }
@@ -130,7 +166,7 @@ impl Clipboard for FakeClipboard {
             return Err(Error::Clipboard("busy".into()));
         }
         self.written.push(payload.clone());
-        self.restored = None;
+        self.note_written();
         self.sequence += 1;
         self.write_sequence = Some(self.sequence);
         self.log.push(format!("transient:{}", payload.data().len()));
@@ -141,7 +177,7 @@ impl Clipboard for FakeClipboard {
             return Err(Error::Clipboard("busy".into()));
         }
         self.written.push(payload.clone());
-        self.restored = None;
+        self.note_written();
         self.sequence += 1;
         self.write_sequence = Some(self.sequence);
         self.log
@@ -173,6 +209,7 @@ impl Clipboard for FakeClipboard {
         self.log.push("restore_forced".into());
         let result = self.restore_forced_result.clone().unwrap_or(Ok(()));
         if result.is_ok() {
+            self.written.truncate(self.snapshot_len);
             self.put_back();
         }
         result

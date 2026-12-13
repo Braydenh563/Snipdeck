@@ -1108,6 +1108,9 @@ fn a_shortcut_that_failed_to_register_at_start_says_why_on_its_row_until_it_is_c
             conflict(1),
             "Shortcuts are not available right now. Try again in a moment."
         );
+        // The picker chord is still not free when every chord is registered again.
+        let picker = r.ctl.borrow().settings().hotkeys.picker.clone();
+        r.host.hotkeys.borrow_mut().taken.push(picker);
         // A chord that registers clears the row and the problem the controller kept.
         r.ui.invoke_hotkey_recorded(0, "Ctrl+Alt+K".into());
         assert_eq!(conflict(0), "");
@@ -2957,7 +2960,11 @@ fn locking_while_the_password_is_saved_stops_the_form_waiting_and_changes_nothin
             "and stays open: nothing was applied"
         );
         assert!(r.ctl.borrow().library_locked());
-        assert_eq!(r.ui.get_master_problem(), snipdeck_ui::MasterProblem::None);
+        assert_eq!(
+            r.ui.get_master_problem(),
+            snipdeck_ui::MasterProblem::Failed,
+            "the open form says nothing was changed instead of sitting there silent"
+        );
     });
 }
 

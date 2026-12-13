@@ -180,7 +180,7 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
                 if let Some((_, text)) = self.copy_arrives.take() {
                     use snipdeck_platform::payload::{Data, Payload};
                     self.written.extend(Payload::new(vec![Data::Text(text)]));
-                    self.restored = None;
+                    self.note_written();
                     self.held_excluded = self.arrival_excluded;
                     self.sequence += 1;
                 }
@@ -188,7 +188,7 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
                 *after -= 1;
             }
         }
-        self.written.last()?.data().iter().find_map(|d| match d {
+        self.current()?.data().iter().find_map(|d| match d {
             snipdeck_platform::payload::Data::Text(text) => Some(text.clone()),
             _ => None,
         })
@@ -217,14 +217,14 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
         }
     }
     fn has_image(&mut self) -> bool {
-        self.written.last().is_some_and(|p| {
+        self.current().is_some_and(|p| {
             p.data()
                 .iter()
                 .any(|d| matches!(d, snipdeck_platform::payload::Data::Png(_)))
         })
     }
     fn read_png(&mut self) -> Option<Vec<u8>> {
-        let written = self.written.last().and_then(|p| {
+        let written = self.current().and_then(|p| {
             p.data().iter().find_map(|d| match d {
                 snipdeck_platform::payload::Data::Png(png) => Some(png.clone()),
                 _ => None,

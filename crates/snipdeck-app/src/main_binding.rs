@@ -391,7 +391,7 @@ where
             return;
         }
         // A new language: everything worded here is worded again, changed or not.
-        if self.language.replace(crate::language::changes()) != crate::language::changes() {
+        if crate::language::changed_since(&self.language) {
             *self.shown.borrow_mut() = None;
         }
         let screen = self.controller.borrow_mut().main_screen();

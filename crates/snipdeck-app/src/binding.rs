@@ -728,6 +728,7 @@ where
                     // Back to the Target first, while the Panel still holds the foreground:
                     // hiding it first would leave the choice of the next window to Windows.
                     self.host.release();
+                    window.invoke_dismiss_tip();
                     let _ = window.hide();
                     // What was opened from the Panel closes with it (O53), unless the Panel only
                     // lost the focus (to one of those windows, most likely).
@@ -869,9 +870,7 @@ where
             crate::text_scale::apply(&window.global::<ui::SystemLook<'_>>());
         }
         // A new language: everything worded here is worded again, changed or not.
-        if visible
-            && self.language.replace(crate::language::changes()) != crate::language::changes()
-        {
+        if visible && crate::language::changed_since(&self.language) {
             *self.shown.borrow_mut() = None;
         }
         // A view equal to the one shown draws nothing (one comparison instead of one per field).

@@ -309,4 +309,83 @@ mod tests {
             Some("alacritty.exe")
         ));
     }
+
+    /// One poll of a grab at the fake clock's current time.
+    fn poll(w: &mut World, grab: &mut PendingCapture<FakeClipboard>) -> Option<Grab> {
+        grab.poll(&mut Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        })
+    }
+
+    #[test]
+    fn a_polled_grab_never_sleeps_and_answers_when_the_target_has() {
+        let mut w = World::new();
+        w.clipboard.copy_arrives = Some((2, "chosen words".into()));
+        let mut grab = PendingCapture::begin(&mut Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        })
+        .expect("begun");
+        let mut answer = None;
+        for _ in 0..200 {
+            answer = poll(&mut w, &mut grab);
+            if answer.is_some() {
+                break;
+            }
+            // The host's timer moves the clock between looks; nothing here waits.
+            w.timing.now += Duration::from_millis(10);
+        }
+        assert!(
+            matches!(&answer, Some(Grab::Selection(c)) if c.text.as_deref() == Some("chosen words")),
+            "{answer:?}"
+        );
+        assert!(w.timing.slept.is_empty(), "a poll never sleeps");
+        assert_eq!(
+            w.clipboard.log.last().map(String::as_str),
+            Some("restore_forced")
+        );
+    }
+
+    #[test]
+    fn a_polled_grab_before_its_next_look_does_nothing() {
+        let mut w = World::new();
+        let mut grab = PendingCapture::begin(&mut Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        })
+        .expect("begun");
+        assert_eq!(poll(&mut w, &mut grab), None);
+        let sent = w.keyboard.sent.len();
+        // The same instant again: no look is due, so nothing more is sent.
+        assert_eq!(poll(&mut w, &mut grab), None);
+        assert_eq!(w.keyboard.sent.len(), sent);
+    }
+
+    #[test]
+    fn a_polled_grab_with_no_answer_ends_as_no_answer_and_puts_the_clipboard_back() {
+        let mut w = World::new();
+        let mut grab = PendingCapture::begin(&mut Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        })
+        .expect("begun");
+        let mut answer = None;
+        for _ in 0..400 {
+            answer = poll(&mut w, &mut grab);
+            if answer.is_some() {
+                break;
+            }
+            w.timing.now += Duration::from_millis(10);
+        }
+        assert_eq!(answer, Some(Grab::NoAnswer));
+        assert_eq!(
+            w.clipboard.log.last().map(String::as_str),
+            Some("restore_forced")
+        );
+    }
 }

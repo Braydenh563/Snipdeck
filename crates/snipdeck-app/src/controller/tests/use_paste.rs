@@ -2041,3 +2041,23 @@ fn a_key_since_the_expansion_takes_the_undo_away() {
     assert!(!w.ctl.undo_expansion(&Typed::new(fired, false, || false)));
     assert_eq!(backspaces_sent(&mut w), Vec::<Vec<KeyEvent>>::new());
 }
+
+#[test]
+fn the_undo_of_an_expansion_waits_for_the_paste_still_restoring_the_clipboard() {
+    let mut w = typing_world(1, ";two");
+    w.clock.set(at("2026-10-17T10:30:00Z"));
+    let fired = typed(&w, ";two");
+    w.ctl
+        .expand_typed(&Typed::new(fired.clone(), false, || true));
+    assert!(
+        w.ctl.paste_pending(),
+        "the expansion's restore is still to come"
+    );
+    w.clock.set(at("2026-10-17T10:30:05Z"));
+    assert!(w.ctl.undo_expansion(&Typed::new(fired, false, || true)));
+    assert!(
+        super::capture_stack::restore_came_between_two_writes(&w),
+        "{:?}",
+        w.ctl.services().clipboard.log
+    );
+}

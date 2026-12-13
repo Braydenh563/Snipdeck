@@ -9,6 +9,7 @@ fn quick_capture_saves_the_clipboard_text_at_the_top_of_the_shown_list() {
         ..Opts::default()
     });
     assert_eq!(w.ctl.on_hotkey(HotkeyAction::Capture), []);
+    w.ctl.drain_paste();
     let view = w.ctl.view();
     assert_eq!(view.rows.len(), 5);
     assert_eq!(view.rows[0].title, "remember the milk");
@@ -25,6 +26,7 @@ fn quick_capture_saves_the_clipboard_text_at_the_top_of_the_shown_list() {
     // The list the Panel shows is the default: switch tabs and capture again.
     w.ctl.select_tab(1);
     w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
     let view = w.ctl.view();
     assert_eq!(view.rows.len(), 2);
     assert_eq!(view.rows[0].title, "remember the milk");
@@ -42,6 +44,7 @@ fn quick_capture_saves_the_clipboard_text_at_the_top_of_the_shown_list() {
             .expect("payload"),
     );
     w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
     assert_eq!(
         w.ctl.view().toast.expect("toast").message,
         ToastMessage::Saved {
@@ -60,6 +63,7 @@ fn capture_hotkey_keeps_formatting() {
     w.ctl.services.clipboard.held_html = Some("some <b>bold</b> text".into());
     w.ctl.services.clipboard.held_rtf = Some(b"{\\rtf1 some bold text}".to_vec());
     w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
     let id = w.ctl.view().rows[0].id;
     let kinds: Vec<K> = w
         .ctl
@@ -76,6 +80,7 @@ fn capture_hotkey_keeps_formatting() {
 fn quick_capture_with_nothing_on_the_clipboard_saves_nothing() {
     let mut w = world();
     w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
     assert_eq!(w.ctl.view().rows.len(), 4);
     let toast = w.ctl.view().toast.expect("toast");
     assert_eq!(
@@ -92,6 +97,7 @@ fn quick_capture_leaves_out_a_copy_that_asks_to_be_left_out() {
     });
     w.ctl.services.clipboard.held_excluded = true;
     w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
     assert_eq!(w.ctl.view().rows.len(), 4);
     let toast = w.ctl.view().toast.expect("toast");
     assert_eq!(
@@ -537,6 +543,7 @@ fn quick_capture_saves_the_selection_and_puts_the_clipboard_back() {
     });
     w.ctl.services.clipboard.copy_arrives = Some((2, "chosen words".into()));
     w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
     let view = w.ctl.view();
     assert_eq!(
         view.rows[0].title, "chosen words",
@@ -568,6 +575,7 @@ fn quick_capture_without_a_selection_falls_back_to_the_clipboard() {
         ..Opts::default()
     });
     w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
     let view = w.ctl.view();
     assert_eq!(view.rows[0].title, "remember the milk");
     let toast = view.toast.expect("toast");
@@ -589,6 +597,7 @@ fn quick_capture_without_a_selection_falls_back_to_the_clipboard() {
 fn quick_capture_with_nothing_selected_or_copied_says_so() {
     let mut w = world();
     w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
     assert_eq!(w.ctl.view().rows.len(), 4);
     let toast = w.ctl.view().toast.expect("toast");
     assert_eq!(
@@ -608,6 +617,7 @@ fn quick_capture_does_not_press_copy_in_a_console() {
         ..Opts::default()
     });
     w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
     assert!(
         w.ctl.services.keyboard.sent.is_empty(),
         "Ctrl+C would interrupt a console"
@@ -760,4 +770,142 @@ fn the_stack_bars_paste_next_hides_the_panel_only_when_the_walk_is_over() {
         !effects.is_empty(),
         "the last item of the walk gets the Panel out of the way: {effects:?}"
     );
+}
+
+#[test]
+fn quick_capture_in_front_of_snipdeck_itself_sends_no_copy_and_saves_the_clipboard() {
+    let mut w = build(Opts {
+        clipboard: Some("kept"),
+        ..Opts::default()
+    });
+    w.targets.set_own_foreground(true);
+    w.ctl.services.clipboard.copy_arrives = Some((2, "chosen words".into()));
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
+    assert!(
+        w.ctl.services.keyboard.sent.is_empty(),
+        "Ctrl+C in Snipdeck's own window would copy nothing"
+    );
+    assert_eq!(w.ctl.view().rows[0].title, "kept");
+}
+
+#[test]
+fn quick_capture_while_a_paste_tail_is_pending_saves_what_the_user_had_copied() {
+    let mut w = build(Opts {
+        clipboard: Some("old clipboard"),
+        ..Opts::default()
+    });
+    w.ctl.use_item(w.ids[0], UseMode::Paste);
+    // The paste's own text is still on the clipboard until the tail restores it.
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
+    assert_eq!(
+        w.ctl.view().rows[0].title,
+        "old clipboard",
+        "the pasted text is never taken for the user's clipboard"
+    );
+    assert_eq!(
+        w.ctl
+            .services
+            .clipboard
+            .current()
+            .map(|p| p.data()[0].clone()),
+        Some(Data::Text("old clipboard".into())),
+        "and the clipboard ends as the user had it"
+    );
+}
+
+#[test]
+fn quick_capture_leaves_out_a_selection_that_asks_to_be_left_out() {
+    let mut w = world();
+    w.ctl.services.clipboard.copy_arrives = Some((2, "hunter2".into()));
+    w.ctl.services.clipboard.arrival_excluded = true;
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
+    assert_eq!(w.ctl.view().rows.len(), 4, "nothing was saved");
+    let toast = w.ctl.view().toast.expect("toast");
+    assert_eq!(toast.message, ToastMessage::NothingToCapture);
+}
+
+#[test]
+fn quick_capture_saves_a_text_that_looks_like_a_secret_as_sensitive() {
+    let mut w = world();
+    w.ctl.set_key_provider(Box::new(
+        snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+    ));
+    let token = format!("ghp_{}", "a1B2c3D4e5".repeat(4));
+    w.ctl.services.clipboard.copy_arrives = Some((2, token));
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
+    let id = w.ctl.view().rows[0].id;
+    let item = w.ctl.store().item(id).expect("item");
+    assert!(item.sensitive, "a token is sealed");
+    assert!(item.preview.is_empty(), "with no plain preview");
+}
+
+#[test]
+fn an_item_pasted_and_restored_leaves_the_users_clipboard_capturable_and_unmarked() {
+    let mut w = build(Opts {
+        clipboard: Some("user text"),
+        ..Opts::default()
+    });
+    w.ctl.use_item(w.ids[0], UseMode::Paste);
+    w.ctl.drain_paste();
+    assert!(
+        !w.ctl.services.clipboard.content_excluded(),
+        "our restore does not stamp the user's copy as private"
+    );
+    assert!(w.ctl.capture_clipboard());
+    assert_eq!(w.ctl.view().rows[0].title, "user text");
+}
+
+#[test]
+fn a_users_excluded_copy_stays_excluded_after_a_paste_restores_it() {
+    let mut w = build(Opts {
+        clipboard: Some("hunter2"),
+        ..Opts::default()
+    });
+    w.ctl.services.clipboard.held_excluded = true;
+    w.ctl.use_item(w.ids[0], UseMode::Paste);
+    w.ctl.drain_paste();
+    assert!(
+        w.ctl.services.clipboard.content_excluded(),
+        "a password manager's copy is still left out of Recent and capture"
+    );
+    assert!(!w.ctl.capture_clipboard(), "nothing to capture");
+    assert_eq!(w.ctl.view().rows.len(), 4);
+}
+
+#[test]
+fn quick_capture_of_a_secret_with_no_key_to_seal_it_saves_nothing_and_says_why() {
+    let mut w = world();
+    let token = format!("ghp_{}", "a1B2c3D4e5".repeat(4));
+    w.ctl.services.clipboard.copy_arrives = Some((2, token));
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    w.ctl.drain_paste();
+    assert_eq!(
+        w.ctl.view().rows.len(),
+        4,
+        "a secret is never saved in the clear"
+    );
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::LooksSecret
+    );
+}
+
+/// Whether the clipboard log shows the first write's restore before the second write: a use that
+/// starts while a paste is still restoring waits for it (audit 5 M10).
+pub(super) fn restore_came_between_two_writes(w: &World) -> bool {
+    let log = &w.ctl.services().clipboard.log;
+    let writes: Vec<usize> = log
+        .iter()
+        .enumerate()
+        .filter(|(_, l)| l.starts_with("transient") || l.starts_with("persistent"))
+        .map(|(i, _)| i)
+        .collect();
+    writes.len() >= 2
+        && log[writes[0]..writes[1]]
+            .iter()
+            .any(|l| l.starts_with("restore"))
 }
