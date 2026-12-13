@@ -969,6 +969,17 @@ fn typing_in_the_colour_field_replaces_the_old_value() {
     assert_eq!(r.state().get_input_text().as_str(), "#ff8800");
 }
 
+/// Blind 5, M8: the same when the tab opens with the keyboard already in the field (Ctrl+Tab).
+#[test]
+fn typing_right_after_the_tab_opens_replaces_the_old_value() {
+    let r = rig(false, (320, 640));
+    assert_eq!(r.focus_label().as_deref(), Some("Colour"));
+    for c in "#ff8800".chars() {
+        r.press(&c.to_string());
+    }
+    assert_eq!(r.state().get_input_text().as_str(), "#ff8800");
+}
+
 #[test]
 fn shots_at_both_widths_with_recents_and_saved() {
     for (w, dark) in [(260_u32, false), (320, false), (320, true)] {
