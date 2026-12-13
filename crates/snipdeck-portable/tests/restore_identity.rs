@@ -420,3 +420,32 @@ fn a_restore_into_an_empty_library_keeps_the_archive_dates() {
     assert_eq!(restored.created_at, work.created_at);
     let _ = &mut old;
 }
+
+#[test]
+fn restored_boards_older_than_home_keep_their_order_among_themselves() {
+    let mut old = store();
+    for (n, secs) in [("Alpha", 1), ("Beta", 2), ("Gamma", 3)] {
+        old.insert_board(&Board::new(name(n), at(secs)), Placement::Last)
+            .unwrap();
+    }
+    let bytes = backup_of(&old);
+
+    let mut fresh = store();
+    let home = Board::new(name("Home"), at(10_000));
+    fresh.insert_board(&home, Placement::Last).unwrap();
+    restore(&mut fresh, &bytes);
+
+    let mut made: Vec<_> = fresh
+        .boards()
+        .unwrap()
+        .into_iter()
+        .filter(|b| b.id != home.id)
+        .collect();
+    made.sort_by_key(|b| (b.created_at, b.id));
+    let names: Vec<_> = made.iter().map(|b| b.name.as_str().to_owned()).collect();
+    assert_eq!(names, ["Alpha", "Beta", "Gamma"]);
+    assert!(made[0].created_at > home.created_at);
+    assert!(made[0].created_at < made[1].created_at);
+    assert!(made[1].created_at < made[2].created_at);
+    assert_eq!(home_of(&fresh).id, home.id);
+}
