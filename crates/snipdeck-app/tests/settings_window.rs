@@ -240,6 +240,13 @@ fn rig_on(store: Store, dir: tempfile::TempDir, with_data_dir: bool) -> Rig {
     let binding = Controller::bind_settings(&ctl, &ui, data_dir, host_dyn);
     ui.show().expect("show");
     slint::platform::update_timers_and_animations();
+    // The page opens with its first sections and builds one more per millisecond: let it finish,
+    // the way a user's first moments on the page do.
+    for _ in 0..SECTIONS {
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
+        slint::platform::update_timers_and_animations();
+    }
+    assert_eq!(ui.get_sections_built(), SECTIONS, "the page builds itself");
     Rig {
         ui,
         ctl,
@@ -258,6 +265,9 @@ fn rig() -> Rig {
         true,
     )
 }
+
+/// How many sections the Settings page has.
+const SECTIONS: i32 = 9;
 
 fn element<C: ComponentHandle>(ui: &C, label: &str, role: AccessibleRole) -> ElementHandle {
     ElementHandle::find_by_accessible_label(ui, label)
