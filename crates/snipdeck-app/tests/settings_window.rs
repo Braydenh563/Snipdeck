@@ -233,6 +233,8 @@ fn rig_on(store: Store, dir: tempfile::TempDir, with_data_dir: bool) -> Rig {
     let host = Rc::new(FakeHost::default());
     *host.documents.borrow_mut() = Some(dir.path().join("Documents"));
     let ui = SettingsPage::new().expect("settings page");
+    // The finished page: the sections the opening page builds one by one are all there.
+    ui.set_sections_built(9);
     // Tall, so the whole page is on screen.
     ui.window().set_size(slint::LogicalSize::new(640.0, 6000.0));
     let data_dir = with_data_dir.then(|| dir.path().to_owned());
