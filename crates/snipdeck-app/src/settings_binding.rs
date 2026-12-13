@@ -1058,6 +1058,16 @@ struct BackupScan {
     opened: usize,
 }
 
+/// Backup files whose delete is queued for the next worker (see `refresh_backups_after`).
+static BACKUP_DELETES: std::sync::Mutex<Vec<(std::path::PathBuf, BackupFile)>> =
+    std::sync::Mutex::new(Vec::new());
+
+fn lock_deletes() -> std::sync::MutexGuard<'static, Vec<(std::path::PathBuf, BackupFile)>> {
+    BACKUP_DELETES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 /// Lists `folder` (`listed` is false without a data folder: nothing is listed) and finds the
 /// newest file that opens. Each file is opened once: `checked` holds the ones read before.
 fn scan_backups(
@@ -1658,10 +1668,16 @@ where
         let ticket = self.scan_ticket.get() + 1;
         self.scan_ticket.set(ticket);
         let this = Rc::clone(self);
+        // Queued here, in the order of the clicks: whichever worker runs first deletes everything queued so far, so a
+        // scan never lists a file an earlier click already deleted.
+        if let Some(backup) = delete {
+            lock_deletes().push((folder.clone(), backup));
+        }
         crate::ui_thread::off_ui(
             move || {
-                if let Some(backup) = &delete {
-                    let _ = backup::delete_backup(&folder, backup);
+                let queued = std::mem::take(&mut *lock_deletes());
+                for (dir, backup) in &queued {
+                    let _ = backup::delete_backup(dir, backup);
                 }
                 scan_backups(&folder, listed, library.as_deref(), checked, keep, today)
             },

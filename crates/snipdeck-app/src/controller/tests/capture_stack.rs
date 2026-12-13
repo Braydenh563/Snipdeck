@@ -594,6 +594,33 @@ fn quick_capture_without_a_selection_falls_back_to_the_clipboard() {
 }
 
 #[test]
+fn a_grab_that_found_nothing_selected_says_it_changed_while_its_grace_goes_on() {
+    let mut w = build(Opts {
+        clipboard: Some("remember the milk"),
+        ..Opts::default()
+    });
+    w.ctl.on_hotkey(HotkeyAction::Capture);
+    let mut changed_at_tick = None;
+    for tick in 0..400 {
+        if !w.ctl.paste_pending() {
+            break;
+        }
+        let _ = w.ctl.paste_timer_next();
+        if w.ctl.take_tick_changed() {
+            changed_at_tick = Some((tick, w.ctl.paste_pending()));
+            break;
+        }
+        w.ctl.services.timing.sleep(crate::controller::PASTE_TICK);
+    }
+    let (_, still_going) = changed_at_tick.expect("the grab's end is reported");
+    assert!(
+        still_going,
+        "the saved note shows now, while the chain waits out its grace"
+    );
+    assert_eq!(w.ctl.view().rows[0].title, "remember the milk");
+}
+
+#[test]
 fn quick_capture_with_nothing_selected_or_copied_says_so() {
     let mut w = world();
     w.ctl.on_hotkey(HotkeyAction::Capture);

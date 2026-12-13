@@ -257,6 +257,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// Until when (the timing clock) the Recent gate stays shut after a grab got no answer: a slow
     /// Target may still copy.
     grab_grace: Option<Duration>,
+    /// A tick of the timer chain finished a paste or a grab (something the windows show changed): the host
+    /// redraws then, not only when the whole chain has ended.
+    tick_changed: bool,
     /// Told when a paste starts waiting, from whichever entry point started it (the Panel, the
     /// Picker, a typed trigger), so the host arms the polling timer without waiting for a redraw.
     on_paste_waiting: Option<std::rc::Rc<dyn Fn()>>,
@@ -642,6 +645,7 @@ where
             paste_timer: false,
             grab: None,
             grab_grace: None,
+            tick_changed: false,
             on_paste_waiting: None,
             secret_files_pasted: false,
             secret_files_deleting: false,

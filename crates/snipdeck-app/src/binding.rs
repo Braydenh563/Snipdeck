@@ -170,9 +170,9 @@ where
         }));
 }
 
-/// Redraws the windows once the timer chain of a paste or a grab has ended. While it goes on
-/// (every 10 ms for the 500 ms restore window) nothing the windows show changes, and each redraw
-/// rebuilds the rows of every window.
+/// Redraws the windows once the timer chain of a paste or a grab has ended, or a tick finished one (a grab that
+/// found nothing selected saves at once and the chain goes on for its grace). While it goes on (every 10 ms for the
+/// 500 ms restore window) nothing the windows show changes, and each redraw rebuilds the rows of every window.
 fn redraw_after_tick(again: bool) {
     if !again {
         redraw_all();
@@ -196,8 +196,9 @@ where
             return;
         };
         let again = ctl.paste_timer_next();
+        let changed = ctl.take_tick_changed();
         drop(ctl);
-        redraw_after_tick(again);
+        redraw_after_tick(again && !changed);
         if again {
             paste_tick_after(controller);
         }

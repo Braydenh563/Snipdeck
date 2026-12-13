@@ -113,6 +113,7 @@ where
     }
 
     fn finish_grab(&mut self, grab: Grab, fallback: &RichClip) {
+        self.tick_changed = true;
         match grab {
             Grab::Selection(clip) => {
                 self.sync_recent_gate();

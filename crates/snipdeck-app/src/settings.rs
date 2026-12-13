@@ -1652,8 +1652,6 @@ impl Settings {
         }
     }
 
-    /// One rule per program: names trimmed and lower-cased, blanks dropped, and a program named
-    /// twice keeps its first place, with "never paste" winning (it is the safe choice).
     /// The Symbols and Colours settings in range, whichever way the file was read (a file that is
     /// valid JSON never goes through `from_fields`, audit 5 bindings 6).
     fn sanitize_symbols_and_colours(&mut self) {
@@ -1675,6 +1673,8 @@ impl Settings {
         }
     }
 
+    /// One rule per program: names trimmed and lower-cased, blanks dropped, and a program named
+    /// twice keeps its first place, with "never paste" winning (it is the safe choice).
     fn sanitize_programs(&mut self) {
         let mut kept: Vec<ProgramRule> = Vec::new();
         for rule in std::mem::take(&mut self.programs) {

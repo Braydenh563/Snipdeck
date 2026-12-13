@@ -897,6 +897,8 @@ where
     /// pinned items) or of the list the Panel shows. See [`paste_next`].
     pub fn paste_next(&mut self) -> Option<UseResult> {
         self.on_target_changed();
+        // An item purged since the last refresh must not hold the run's end back.
+        self.prune_stack();
         let pinned = self.model.pinned();
         let (source, ids) = match (self.model.board(), self.model.list()) {
             _ if !self.stack.is_empty() => (paste_next::Source::Stack, self.stack.clone()),
@@ -997,6 +999,12 @@ where
         self.paste_timer
     }
 
+    /// Whether a tick since the last call finished a paste or a grab: the windows are redrawn then, though the
+    /// chain may go on (a grab that found nothing selected holds the chain for its grace).
+    pub fn take_tick_changed(&mut self) -> bool {
+        std::mem::take(&mut self.tick_changed)
+    }
+
     /// One look at the waiting paste, without sleeping: when it is over, the toast, the
     /// clipboard bookkeeping and the refresh happen now.
     pub fn paste_tick(&mut self) {
@@ -1010,14 +1018,17 @@ where
             &mut self.services.timing,
         );
         match polled {
-            Some(used) => self.finish_use(
-                waiting.pending.item(),
-                &waiting.route,
-                waiting.pasted_into.as_deref(),
-                waiting.sequence_before,
-                &used,
-                waiting.toasted,
-            ),
+            Some(used) => {
+                self.tick_changed = true;
+                self.finish_use(
+                    waiting.pending.item(),
+                    &waiting.route,
+                    waiting.pasted_into.as_deref(),
+                    waiting.sequence_before,
+                    &used,
+                    waiting.toasted,
+                );
+            }
             None => self.paste = Some(waiting),
         }
     }
