@@ -90,3 +90,41 @@ fn a_main_sync_of_a_big_library_builds_the_rows_once() {
         "one sync builds the rows once"
     );
 }
+
+/// Audit 5 M25: the selection, the cursor, the detail pane and the bulk bar all want the row keys in
+/// one sync; the list is built once per change of the rows, not once per consumer.
+#[test]
+fn a_main_sync_with_a_selection_builds_the_keys_once() {
+    let mut w = world();
+    let list = w.links_list;
+    for n in 0..200 {
+        add(
+            &mut w.ctl.store,
+            list,
+            ItemKind::Text,
+            &format!("item {n}"),
+            "body",
+        );
+    }
+    w.ctl.main_open(crate::main_window::Section::All);
+    w.ctl.main.select_all();
+    let _ = w.ctl.main_screen();
+    let built = w.ctl.main.keys_built();
+    for _ in 0..5 {
+        let screen = w.ctl.main_screen();
+        assert!(screen.selected_count > 100, "the selection is shown");
+    }
+    assert_eq!(
+        w.ctl.main.keys_built(),
+        built,
+        "a sync with nothing changed builds no keys"
+    );
+    // A change of the rows (a bump of the generation) builds the keys once for every consumer of the sync.
+    w.ctl.main.set_label_filter(None);
+    let _ = w.ctl.main_screen();
+    assert_eq!(
+        w.ctl.main.keys_built(),
+        built + 1,
+        "a change of the rows builds the keys once for all consumers"
+    );
+}
