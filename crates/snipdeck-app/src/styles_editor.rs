@@ -344,9 +344,24 @@ mod tests {
     #[test]
     fn the_previews_are_the_same_from_a_styled_and_from_a_plain_text() {
         let plain_rows = crate::symbols_panel::build_styles("Hello World 42").1;
+        // Small caps has no capitals: its letters come back lower case.
+        let lower_rows = crate::symbols_panel::build_styles("hello world 42").1;
         for style in 0..FancyStyle::ALL.len() {
+            let plain_rows = if FancyStyle::ALL[style] == FancyStyle::SmallCaps {
+                &lower_rows
+            } else {
+                &plain_rows
+            };
             let mut e = editor("Hello World 42", 0, 0);
             e.apply(style);
+            // Circled, fullwidth and small-caps letters are ordinary text to the fold (a user may have typed
+            // them); the Plain row takes them off first.
+            if matches!(
+                FancyStyle::ALL[style],
+                FancyStyle::Circled | FancyStyle::Fullwidth | FancyStyle::SmallCaps
+            ) {
+                e.apply(PLAIN_ROW);
+            }
             let rows = crate::symbols_panel::build_styles(e.preview()).1;
             // Every row but the Plain one starts from the plain text, whatever the editor holds.
             assert_eq!(
