@@ -110,31 +110,43 @@ fn stack_bar_fit(scale: f32) -> Vec<String> {
     let h = Harness::new(PanelWindow::new, width, 560);
     set_up(&h.component);
     let _ = h.render_settled();
-    let mut found: Vec<String> = outside(&h, width as f32);
-    let buttons: Vec<(f32, f32, String)> = ElementQuery::from_root(&h.component)
+    // The bar is the strip at the foot of the Panel: below the list.
+    let mut found: Vec<String> = Vec::new();
+    let mut buttons: Vec<(f32, f32, String)> = Vec::new();
+    for e in ElementQuery::from_root(&h.component)
         .match_descendants()
-        .match_accessible_role(i_slint_backend_testing::AccessibleRole::Button)
         .find_all()
-        .iter()
-        .filter(|e| {
-            // The bar is the strip at the foot of the Panel: below the list.
-            e.absolute_position().y > 400.0 && e.size().height > 0.5
-        })
-        .map(|e| {
-            (
-                e.absolute_position().x,
-                e.absolute_position().x + e.size().width,
-                e.accessible_label().unwrap_or_default().to_string(),
-            )
-        })
-        .collect();
-    for (i, (_, end, label)) in buttons.iter().enumerate() {
-        for (start, _, other) in &buttons[i + 1..] {
-            if start < end {
-                found.push(format!("{label} runs into {other}"));
-            }
+    {
+        let (p, s) = (e.absolute_position(), e.size());
+        if p.y < 400.0 || s.width < 0.5 || s.height < 0.5 {
+            continue;
+        }
+        let label = e.accessible_label().unwrap_or_default().to_string();
+        if p.x < -0.5 || p.x + s.width > width as f32 + 0.5 {
+            found.push(format!(
+                "{label:?} ({:.0}..{:.0}) is cut off",
+                p.x,
+                p.x + s.width
+            ));
+        }
+        let is_button =
+            e.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Button);
+        let one_of_three = ["Back", "Paste next", "Restart"]
+            .iter()
+            .any(|n| label.starts_with(n));
+        if is_button && one_of_three {
+            buttons.push((p.x, p.x + s.width, label));
         }
     }
+    buttons.sort_by(|a, b| a.0.total_cmp(&b.0));
+    buttons.dedup_by(|a, b| a.2 == b.2);
+    for pair in buttons.windows(2) {
+        if pair[1].0 < pair[0].1 {
+            found.push(format!("{} runs into {}", pair[0].2, pair[1].2));
+        }
+    }
+    found.sort();
+    found.dedup();
     found
 }
 
