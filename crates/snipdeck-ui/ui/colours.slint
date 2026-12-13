@@ -1106,7 +1106,19 @@ export component ColoursView inherits Rectangle {
     property <int> input-focus: 0;
     // Ctrl+F in the Panel: each time this goes up the colour field takes the caret.
     in property <int> focus-ticks: 0;
-    changed focus-ticks => { root.input-focus += 1; }
+    changed focus-ticks => {
+        root.input-focus += 1;
+        root.reselect = true;
+    }
+    // The tab opens and the keyboard is given to the field before the colour it shows has arrived: the value that
+    // lands next is selected too, until a key is typed (blind test 5, M8: typing joined the old value).
+    property <bool> reselect: false;
+    property <string> shown-text: ColourState.input-text;
+    changed shown-text => {
+        if (root.reselect && !root.input-dirty && input.has-focus) {
+            input.select-all();
+        }
+    }
     property <int> channel-focus: -1;
     property <string> hover-text;
     property <string> focus-text;
@@ -1291,6 +1303,7 @@ export component ColoursView inherits Rectangle {
                     }
                     edited(t) => {
                         root.input-dirty = true;
+                        root.reselect = false;
                         ColourState.input-edited(t);
                     }
                     accepted(t) => {
