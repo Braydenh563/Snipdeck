@@ -190,6 +190,9 @@ pub enum ToastMessage {
         /// The Paste next chord, or `None` when it is switched off.
         chord: Option<String>,
     },
+    /// "Paste stack cleared": Clear in the stack bar, Esc, or the End paste stack command. The
+    /// toast's button puts the marks and the place in the walk back (audit 5 M11).
+    StackCleared,
     /// "The form was closed without pasting"
     FormClosed,
     /// "The taskbar is on that edge. Pick another edge, or move the taskbar."

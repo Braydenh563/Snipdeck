@@ -211,6 +211,9 @@ msgstr "Añadir fragmento"
 msgid "Add list"
 msgstr "Añadir lista"
 
+msgid "Add selected item to paste stack"
+msgstr "Añadir el fragmento seleccionado a la pila de pegado"
+
 msgid "Add some text, or cancel."
 msgstr "Añade texto o cancela."
 
@@ -1482,8 +1485,8 @@ msgstr "Borrar la biblioteca"
 msgid "Erase library…"
 msgstr "Borrar la biblioteca…"
 
-msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
-msgstr "Esc en el panel, o Terminar pila, la detiene. Pegar el último fragmento también la termina."
+msgid "Esc in the Panel, or End stack, clears it. Pressing Paste next after the last item ends it too."
+msgstr "Esc en el panel, o Terminar pila, la vacía. Pulsar Pegar siguiente después del último fragmento también la termina."
 
 msgid "Esc or Ctrl+W"
 msgstr "Esc o Ctrl+W"
@@ -3112,6 +3115,9 @@ msgstr "Pegar siguiente pega el siguiente fragmento cada vez que lo pulsas."
 msgid "Paste previous"
 msgstr "Pegar el anterior"
 
+msgid "Paste previous item"
+msgstr "Pegar el fragmento anterior"
+
 msgid "Paste selected item as plain text"
 msgstr "Pegar el fragmento seleccionado como texto sin formato"
 
@@ -3120,6 +3126,9 @@ msgstr "Pega varios en orden"
 
 msgid "Paste stack (mark items)"
 msgstr "Pegar pila (marca fragmentos)"
+
+msgid "Paste stack cleared"
+msgstr "Pila de pegado vaciada"
 
 msgid "Paste stack, item {} of {}, next: {}"
 msgstr "Pila de pegado, fragmento {} de {}, siguiente: {}"
@@ -3142,11 +3151,20 @@ msgstr "Pegar el siguiente fragmento"
 msgid "Paste the next item ({})"
 msgstr "Pegar el siguiente fragmento ({})"
 
+msgid "Paste the next item of the paste stack"
+msgstr "Pegar el siguiente fragmento de la pila de pegado"
+
+msgid "Paste the paste stack again from the first item"
+msgstr "Pegar la pila de pegado de nuevo desde el primer fragmento"
+
 msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
 msgstr "Pegar de nuevo el fragmento anterior (sin atajo: Configuración > Atajos)"
 
 msgid "Paste the previous item again ({})"
 msgstr "Pegar de nuevo el fragmento anterior ({})"
+
+msgid "Paste the previous item of the paste stack"
+msgstr "Pegar el fragmento anterior de la pila de pegado"
 
 msgid "Paste the result"
 msgstr "Pega el resultado"
@@ -3601,6 +3619,9 @@ msgstr "Cambiar el tamaño del panel de detalles"
 
 msgid "Restart"
 msgstr "Reiniciar"
+
+msgid "Restart paste stack"
+msgstr "Reiniciar la pila de pegado"
 
 msgid "Restore"
 msgstr "Restaurar"
@@ -5410,6 +5431,9 @@ msgstr "camelCase"
 msgid "change modify rename"
 msgstr "cambiar modificar renombrar"
 
+msgid "clear stop empty queue discard"
+msgstr "vaciar borrar parar cola descartar"
+
 msgid "click copies"
 msgstr "el clic copia"
 
@@ -5581,6 +5605,9 @@ msgstr "minúsculas"
 msgid "make new folder together section collect"
 msgstr "crear nuevo carpeta juntos sección reunir"
 
+msgid "mark queue sequence collect"
+msgstr "marcar cola secuencia reunir"
+
 msgid "min"
 msgstr "min"
 
@@ -5707,8 +5734,14 @@ msgstr "snake_case"
 msgid "snip snipping capture screen picture image"
 msgstr "recorte recortes captura pantalla imagen foto"
 
+msgid "stack back step undo again"
+msgstr "pila atrás paso deshacer otra vez"
+
 msgid "stack queue sequence following paste"
 msgstr "pila cola secuencia siguiente pegar"
+
+msgid "start over again first reset"
+msgstr "empezar de nuevo otra vez primero reiniciar"
 
 msgid "tag change"
 msgstr "cambio de etiqueta"

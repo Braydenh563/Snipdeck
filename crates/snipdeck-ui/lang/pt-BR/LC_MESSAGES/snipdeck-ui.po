@@ -211,6 +211,9 @@ msgstr "Adicionar trecho"
 msgid "Add list"
 msgstr "Adicionar lista"
 
+msgid "Add selected item to paste stack"
+msgstr "Adicionar o trecho selecionado à pilha de colagem"
+
 msgid "Add some text, or cancel."
 msgstr "Adicione um texto ou cancele."
 
@@ -1482,8 +1485,8 @@ msgstr "Apagar a biblioteca"
 msgid "Erase library…"
 msgstr "Apagar a biblioteca…"
 
-msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
-msgstr "Esc no painel, ou Encerrar pilha, a interrompe. Colar o último trecho também a encerra."
+msgid "Esc in the Panel, or End stack, clears it. Pressing Paste next after the last item ends it too."
+msgstr "Esc no painel, ou Encerrar pilha, a limpa. Pressionar Colar o próximo depois do último trecho também a encerra."
 
 msgid "Esc or Ctrl+W"
 msgstr "Esc ou Ctrl+W"
@@ -3112,6 +3115,9 @@ msgstr "Colar próximo cola o próximo trecho a cada vez que você pressiona."
 msgid "Paste previous"
 msgstr "Colar o anterior"
 
+msgid "Paste previous item"
+msgstr "Colar o trecho anterior"
+
 msgid "Paste selected item as plain text"
 msgstr "Colar o trecho selecionado como texto simples"
 
@@ -3120,6 +3126,9 @@ msgstr "Cole vários em ordem"
 
 msgid "Paste stack (mark items)"
 msgstr "Colar pilha (marque trechos)"
+
+msgid "Paste stack cleared"
+msgstr "Pilha de colagem limpa"
 
 msgid "Paste stack, item {} of {}, next: {}"
 msgstr "Pilha de colagem, trecho {} de {}, próximo: {}"
@@ -3142,11 +3151,20 @@ msgstr "Colar o próximo trecho"
 msgid "Paste the next item ({})"
 msgstr "Colar o próximo trecho ({})"
 
+msgid "Paste the next item of the paste stack"
+msgstr "Colar o próximo trecho da pilha de colagem"
+
+msgid "Paste the paste stack again from the first item"
+msgstr "Colar a pilha de colagem de novo desde o primeiro trecho"
+
 msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
 msgstr "Colar de novo o trecho anterior (sem atalho: Configurações > Atalhos)"
 
 msgid "Paste the previous item again ({})"
 msgstr "Colar de novo o trecho anterior ({})"
+
+msgid "Paste the previous item of the paste stack"
+msgstr "Colar o trecho anterior da pilha de colagem"
 
 msgid "Paste the result"
 msgstr "Colar o resultado"
@@ -3601,6 +3619,9 @@ msgstr "Redimensionar o painel de detalhes"
 
 msgid "Restart"
 msgstr "Reiniciar"
+
+msgid "Restart paste stack"
+msgstr "Reiniciar a pilha de colagem"
 
 msgid "Restore"
 msgstr "Restaurar"
@@ -5410,6 +5431,9 @@ msgstr "camelCase"
 msgid "change modify rename"
 msgstr "alterar modificar renomear"
 
+msgid "clear stop empty queue discard"
+msgstr "limpar parar esvaziar fila descartar"
+
 msgid "click copies"
 msgstr "clique copia"
 
@@ -5581,6 +5605,9 @@ msgstr "minúsculas"
 msgid "make new folder together section collect"
 msgstr "criar novo pasta junto seção reunir"
 
+msgid "mark queue sequence collect"
+msgstr "marcar fila sequência reunir"
+
 msgid "min"
 msgstr "min"
 
@@ -5707,8 +5734,14 @@ msgstr "snake_case"
 msgid "snip snipping capture screen picture image"
 msgstr "recorte captura tela imagem foto"
 
+msgid "stack back step undo again"
+msgstr "pilha voltar passo desfazer de novo"
+
 msgid "stack queue sequence following paste"
 msgstr "pilha fila sequência próximo colar"
+
+msgid "start over again first reset"
+msgstr "recomeçar de novo primeiro redefinir"
 
 msgid "tag change"
 msgstr "mudança de etiqueta"

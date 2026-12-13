@@ -211,6 +211,9 @@ msgstr "Textbaustein hinzufügen"
 msgid "Add list"
 msgstr "Liste hinzufügen"
 
+msgid "Add selected item to paste stack"
+msgstr "Ausgewählten Textbaustein zum Einfügestapel hinzufügen"
+
 msgid "Add some text, or cancel."
 msgstr "Füge Text hinzu oder brich ab."
 
@@ -1482,8 +1485,8 @@ msgstr "Bibliothek löschen"
 msgid "Erase library…"
 msgstr "Bibliothek löschen…"
 
-msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
-msgstr "Esc im Panel oder Stapel beenden hält ihn an. Auch das Einfügen des letzten Textbausteins beendet ihn."
+msgid "Esc in the Panel, or End stack, clears it. Pressing Paste next after the last item ends it too."
+msgstr "Esc im Panel oder Stapel beenden leert ihn. Auch Nächsten einfügen nach dem letzten Textbaustein beendet ihn."
 
 msgid "Esc or Ctrl+W"
 msgstr "Esc oder Ctrl+W"
@@ -3112,6 +3115,9 @@ msgstr "„Nächstes einfügen“ fügt bei jedem Druck den nächsten Textbauste
 msgid "Paste previous"
 msgstr "Vorherigen einfügen"
 
+msgid "Paste previous item"
+msgstr "Vorherigen Textbaustein einfügen"
+
 msgid "Paste selected item as plain text"
 msgstr "Ausgewählten Textbaustein als reinen Text einfügen"
 
@@ -3120,6 +3126,9 @@ msgstr "Mehrere der Reihe nach einfügen"
 
 msgid "Paste stack (mark items)"
 msgstr "Stapel einfügen (Textbausteine markieren)"
+
+msgid "Paste stack cleared"
+msgstr "Einfügestapel geleert"
 
 msgid "Paste stack, item {} of {}, next: {}"
 msgstr "Einfügestapel, Textbaustein {} von {}, als Nächstes: {}"
@@ -3142,11 +3151,20 @@ msgstr "Nächsten Textbaustein einfügen"
 msgid "Paste the next item ({})"
 msgstr "Nächsten Textbaustein einfügen ({})"
 
+msgid "Paste the next item of the paste stack"
+msgstr "Nächsten Textbaustein des Einfügestapels einfügen"
+
+msgid "Paste the paste stack again from the first item"
+msgstr "Einfügestapel noch einmal ab dem ersten Textbaustein einfügen"
+
 msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
 msgstr "Den vorherigen Textbaustein erneut einfügen (kein Tastenkürzel: Einstellungen > Tastenkürzel)"
 
 msgid "Paste the previous item again ({})"
 msgstr "Den vorherigen Textbaustein erneut einfügen ({})"
+
+msgid "Paste the previous item of the paste stack"
+msgstr "Vorherigen Textbaustein des Einfügestapels einfügen"
 
 msgid "Paste the result"
 msgstr "Ergebnis einfügen"
@@ -3601,6 +3619,9 @@ msgstr "Größe des Detailbereichs ändern"
 
 msgid "Restart"
 msgstr "Von vorn"
+
+msgid "Restart paste stack"
+msgstr "Einfügestapel von vorn beginnen"
 
 msgid "Restore"
 msgstr "Wiederherstellen"
@@ -5410,6 +5431,9 @@ msgstr "camelCase"
 msgid "change modify rename"
 msgstr "ändern bearbeiten umbenennen"
 
+msgid "clear stop empty queue discard"
+msgstr "leeren löschen stoppen Warteschlange verwerfen"
+
 msgid "click copies"
 msgstr "Klick kopiert"
 
@@ -5581,6 +5605,9 @@ msgstr "Kleinbuchstaben"
 msgid "make new folder together section collect"
 msgstr "erstellen neu Ordner zusammen Abschnitt sammeln"
 
+msgid "mark queue sequence collect"
+msgstr "markieren Warteschlange Reihenfolge sammeln"
+
 msgid "min"
 msgstr "Min."
 
@@ -5707,8 +5734,14 @@ msgstr "snake_case"
 msgid "snip snipping capture screen picture image"
 msgstr "ausschnitt snipping aufnahme bildschirm bild screenshot"
 
+msgid "stack back step undo again"
+msgstr "Stapel zurück Schritt rückgängig nochmal"
+
 msgid "stack queue sequence following paste"
 msgstr "stapel warteschlange reihenfolge nächster einfügen"
+
+msgid "start over again first reset"
+msgstr "neu beginnen nochmal erste zurücksetzen"
 
 msgid "tag change"
 msgstr "Tag-Änderung"

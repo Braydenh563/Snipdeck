@@ -7,7 +7,7 @@
 
 use std::time::Duration;
 
-use snipdeck_core::UseOutcome;
+use snipdeck_core::{UseMode, UseOutcome};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 
 use super::{Controller, Effect, Library, PanelMenu, UseResult, neutral};
@@ -414,6 +414,7 @@ where
         if matches!(
             result,
             UseResult::Done(UseOutcome::Pasted | UseOutcome::PastedNotRestored)
+                | UseResult::Queued(UseMode::Paste | UseMode::PastePlain)
         ) {
             self.dock_event(DockEvent::Pasted)
         } else {
@@ -429,7 +430,7 @@ where
         if self.dock_active() {
             return self.dock_after_use(result);
         }
-        if matches!(result, UseResult::Done(_))
+        if matches!(result, UseResult::Done(_) | UseResult::Queued(_))
             && self.visible
             && self.settings.panel_hide_after_use
             && !self.on_top

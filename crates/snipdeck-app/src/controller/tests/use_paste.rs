@@ -1811,6 +1811,7 @@ fn the_next_use_finishes_an_earlier_tail_first() {
     w.ctl.activate_row(0, UseMode::Paste);
     assert!(w.ctl.paste_pending());
     w.ctl.activate_row(1, UseMode::Paste);
+    w.ctl.drain_paste();
     // The first paste ended (counted, restored) before the second one wrote anything.
     assert_eq!(uses(&w, w.ids[0]), 1);
     let log = w.ctl.services().clipboard.log.clone();
@@ -1823,40 +1824,98 @@ fn the_next_use_finishes_an_earlier_tail_first() {
         .rposition(|l| l.starts_with("transient"))
         .expect("write");
     assert!(first_restore < second_write, "{log:?}");
-    w.ctl.drain_paste();
     assert_eq!(uses(&w, w.ids[1]), 1);
     assert!(!w.ctl.paste_pending());
 }
 
-// A second use right after a paste waits out the first one's restore delay on the UI thread,
-// then goes ahead: it is never turned away.
+// Audit 5 perf 4: a second use inside the first paste's restore window used to sleep on the UI
+// thread until it ended. It is queued now and starts on the tick that ends the first paste.
 #[test]
-fn a_use_right_after_a_paste_waits_out_its_restore_and_goes_ahead() {
+fn a_use_inside_the_restore_window_is_queued_and_starts_when_the_first_paste_ends() {
     use snipdeck_platform::pipeline::RESTORE_DELAY;
     let mut w = world();
     w.ctl.activate_row(0, UseMode::Paste);
     assert!(w.ctl.paste_pending());
-    let before: std::time::Duration = w.ctl.services().timing.slept.iter().sum();
+    let slept = w.ctl.services().timing.slept.clone();
     assert_eq!(
         w.ctl.activate_row(1, UseMode::Paste),
-        UseResult::Done(UseOutcome::Pasted)
+        UseResult::Queued(UseMode::Paste)
     );
-    let slept: std::time::Duration = w
+    assert_eq!(
+        w.ctl.services().timing.slept,
+        slept,
+        "the UI thread did not sleep"
+    );
+    assert_eq!(w.ctl.services().clipboard.written.len(), 1, "one write");
+    assert_eq!(uses(&w, w.ids[0]), 0);
+    assert!(w.ctl.paste_pending());
+    // The tick that ends the first paste starts the second.
+    w.ctl.services.timing.now += RESTORE_DELAY;
+    w.ctl.paste_tick();
+    assert_eq!(uses(&w, w.ids[0]), 1);
+    assert!(
+        w.ctl.paste_pending(),
+        "the second paste waits for its target"
+    );
+    let texts: Vec<_> = w
         .ctl
         .services()
-        .timing
-        .slept
+        .clipboard
+        .written
         .iter()
-        .sum::<std::time::Duration>()
-        .saturating_sub(before);
-    // The wait for the first paste, plus the second paste's own refocus wait.
-    assert!(
-        slept <= RESTORE_DELAY + crate::controller::REFOCUS_WAIT,
-        "slept {slept:?}"
-    );
-    assert_eq!(uses(&w, w.ids[0]), 1);
-    w.ctl.drain_paste();
+        .map(|p| p.data()[0].clone())
+        .collect();
+    assert_eq!(texts.len(), 2, "both went out, in order: {texts:?}");
+    w.ctl.services.timing.now += RESTORE_DELAY;
+    w.ctl.paste_tick();
     assert_eq!(uses(&w, w.ids[1]), 1);
+    assert!(!w.ctl.paste_pending());
+}
+
+// An item trashed while its use waited is not pasted when the wait ends.
+#[test]
+fn a_queued_use_of_an_item_deleted_meanwhile_is_dropped() {
+    let mut w = world();
+    w.ctl.activate_row(0, UseMode::Paste);
+    assert_eq!(
+        w.ctl.activate_row(1, UseMode::Paste),
+        UseResult::Queued(UseMode::Paste)
+    );
+    w.ctl
+        .store
+        .trash(snipdeck_store::Trashable::Item(w.ids[1]), w.clock.now())
+        .expect("trash");
+    w.ctl.drain_paste();
+    assert_eq!(uses(&w, w.ids[0]), 1);
+    assert!(!w.ctl.paste_pending());
+    // Run, it would have said the item is gone.
+    assert!(
+        w.ctl
+            .view()
+            .toast
+            .is_none_or(|t| t.kind != ToastKind::Danger),
+        "no error for a use that was dropped"
+    );
+}
+
+// Only one use waits: a third inside the window waits out the others as before, never lost.
+#[test]
+fn a_third_use_inside_the_window_waits_instead_of_being_lost() {
+    let mut w = world();
+    w.ctl.activate_row(0, UseMode::Paste);
+    assert_eq!(
+        w.ctl.activate_row(1, UseMode::Paste),
+        UseResult::Queued(UseMode::Paste)
+    );
+    assert_eq!(
+        w.ctl.activate_row(2, UseMode::Paste),
+        UseResult::Done(UseOutcome::Pasted)
+    );
+    w.ctl.drain_paste();
+    assert_eq!(
+        [uses(&w, w.ids[0]), uses(&w, w.ids[1]), uses(&w, w.ids[2])],
+        [1, 1, 1]
+    );
 }
 
 // Blind test 3 H1: the toast named the previous paste, and the first paste got none, because it

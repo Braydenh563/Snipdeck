@@ -260,6 +260,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// A tick of the timer chain finished a paste or a grab (something the windows show changed): the host
     /// redraws then, not only when the whole chain has ended.
     tick_changed: bool,
+    /// A use that came while a paste was still restoring the clipboard: it starts on the tick that
+    /// ends that paste (one slot; a further use waits as it always did).
+    next_use: Option<use_ctl::QueuedUse>,
     /// Told when a paste starts waiting, from whichever entry point started it (the Panel, the
     /// Picker, a typed trigger), so the host arms the polling timer without waiting for a redraw.
     on_paste_waiting: Option<std::rc::Rc<dyn Fn()>>,
@@ -279,6 +282,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     settings: Settings,
     /// The section and the settings a Reset replaced, for the toast's Undo (audit 4 M7).
     settings_reset_undo: Option<(i32, Settings)>,
+    /// The marks and the place in the walk a Clear dropped, for the toast's Undo (audit 5 M11).
+    stack_undo: Option<(Vec<ItemId>, usize)>,
     visible: bool,
     /// When the Panel was last shown (or created): the start of [`BLUR_GRACE`].
     shown_at: Timestamp,
@@ -646,6 +651,7 @@ where
             grab: None,
             grab_grace: None,
             tick_changed: false,
+            next_use: None,
             on_paste_waiting: None,
             secret_files_pasted: false,
             secret_files_deleting: false,
@@ -654,6 +660,7 @@ where
             index_cache,
             settings,
             settings_reset_undo: None,
+            stack_undo: None,
             visible: true,
             shown_at,
             on_top: pinned,

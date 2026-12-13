@@ -211,6 +211,9 @@ msgstr "添加片段"
 msgid "Add list"
 msgstr "添加列表"
 
+msgid "Add selected item to paste stack"
+msgstr "将所选片段添加到粘贴堆栈"
+
 msgid "Add some text, or cancel."
 msgstr "添加一些文本，或取消。"
 
@@ -1478,8 +1481,8 @@ msgstr "删除资料库"
 msgid "Erase library…"
 msgstr "删除资料库…"
 
-msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
-msgstr "在面板中按 Esc 或单击结束堆栈即可停止。粘贴完最后一个片段也会结束。"
+msgid "Esc in the Panel, or End stack, clears it. Pressing Paste next after the last item ends it too."
+msgstr "在面板中按 Esc 或选择“结束堆栈”会清空它。在最后一个片段之后按“粘贴下一个”也会结束。"
 
 msgid "Esc or Ctrl+W"
 msgstr "Esc 或 Ctrl+W"
@@ -3097,6 +3100,9 @@ msgstr "“粘贴下一个”每按一次就粘贴下一个片段。"
 msgid "Paste previous"
 msgstr "粘贴上一个"
 
+msgid "Paste previous item"
+msgstr "粘贴上一个片段"
+
 msgid "Paste selected item as plain text"
 msgstr "将所选片段粘贴为纯文本"
 
@@ -3105,6 +3111,9 @@ msgstr "按顺序粘贴多项"
 
 msgid "Paste stack (mark items)"
 msgstr "粘贴堆栈(请先标记片段)"
+
+msgid "Paste stack cleared"
+msgstr "粘贴堆栈已清空"
 
 msgid "Paste stack, item {} of {}, next: {}"
 msgstr "粘贴堆栈，第 {} 个片段（共 {} 个），下一个：{}"
@@ -3127,11 +3136,20 @@ msgstr "粘贴下一个片段"
 msgid "Paste the next item ({})"
 msgstr "粘贴下一个片段（{}）"
 
+msgid "Paste the next item of the paste stack"
+msgstr "粘贴粘贴堆栈中的下一个片段"
+
+msgid "Paste the paste stack again from the first item"
+msgstr "从第一个片段开始再次粘贴粘贴堆栈"
+
 msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
 msgstr "再次粘贴上一个片段 (无快捷键：设置 > 快捷键)"
 
 msgid "Paste the previous item again ({})"
 msgstr "再次粘贴上一个片段 ({})"
+
+msgid "Paste the previous item of the paste stack"
+msgstr "粘贴粘贴堆栈中的上一个片段"
 
 msgid "Paste the result"
 msgstr "粘贴结果"
@@ -3584,6 +3602,9 @@ msgstr "调整详情窗格大小"
 
 msgid "Restart"
 msgstr "重新开始"
+
+msgid "Restart paste stack"
+msgstr "重新开始粘贴堆栈"
 
 msgid "Restore"
 msgstr "还原"
@@ -5374,6 +5395,9 @@ msgstr "camelCase"
 msgid "change modify rename"
 msgstr "更改 修改 重命名"
 
+msgid "clear stop empty queue discard"
+msgstr "清空 停止 队列 丢弃"
+
 msgid "click copies"
 msgstr "点击为复制"
 
@@ -5542,6 +5566,9 @@ msgstr "小写"
 msgid "make new folder together section collect"
 msgstr "创建 新建 文件夹 一起 区段 收集"
 
+msgid "mark queue sequence collect"
+msgstr "标记 队列 顺序 收集"
+
 msgid "min"
 msgstr "分钟"
 
@@ -5668,8 +5695,14 @@ msgstr "snake_case"
 msgid "snip snipping capture screen picture image"
 msgstr "截取 截图 屏幕 图片 图像"
 
+msgid "stack back step undo again"
+msgstr "堆栈 上一步 撤销 再次"
+
 msgid "stack queue sequence following paste"
 msgstr "堆栈 队列 顺序 下一个 粘贴"
+
+msgid "start over again first reset"
+msgstr "重新开始 再次 第一个 重置"
 
 msgid "tag change"
 msgstr "标签更改"

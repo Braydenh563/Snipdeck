@@ -169,7 +169,9 @@ fn a_marked_stack_is_pasted_in_the_order_it_was_marked_and_then_ends() {
     w.ctl.paste_next();
     let stack = w.ctl.view().stack.expect("running");
     assert_eq!((stack.running, stack.position), (true, 1));
+    // The second press comes inside the first paste's restore window: it waits its turn.
     w.ctl.paste_next();
+    w.ctl.drain_paste();
     assert_eq!(pasted(&w), ["third", "first"]);
 
     assert_eq!(w.ctl.paste_next(), None);
@@ -260,6 +262,7 @@ fn with_nothing_marked_paste_next_keeps_walking_the_list() {
     assert_eq!(w.ctl.view().stack, None);
     w.ctl.paste_next();
     w.ctl.paste_next();
+    w.ctl.drain_paste();
     assert_eq!(pasted(&w), ["first", "second"]);
     assert_eq!(w.ctl.view().stack, None, "the list walk shows no stack bar");
 }
@@ -275,6 +278,7 @@ fn marks_are_pasted_before_the_list_and_unmarking_the_last_goes_back_to_it() {
     w.ctl.toggle_stack_mark(w.ids[1]);
     assert_eq!(w.ctl.view().stack, None);
     w.ctl.paste_next();
+    w.ctl.drain_paste();
     assert_eq!(pasted(&w), ["third", "first"]);
 }
 
@@ -333,6 +337,7 @@ fn paste_next_walks_the_shown_list_then_says_it_is_done_and_starts_again() {
         w.ctl.view().toast.expect("toast").message,
         ToastMessage::PasteNextFinished
     );
+    w.ctl.drain_paste();
     assert_eq!(
         w.ctl.paste_next(),
         Some(UseResult::Done(UseOutcome::Pasted))
@@ -935,4 +940,97 @@ pub(super) fn restore_came_between_two_writes(w: &World) -> bool {
         && log[writes[0]..writes[1]]
             .iter()
             .any(|l| l.starts_with("restore"))
+}
+
+#[test]
+fn clearing_the_stack_says_so_and_undo_brings_back_the_marks_and_the_place() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[2]);
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.toggle_stack_mark(w.ids[1]);
+    w.ctl.paste_next();
+    w.ctl.drain_paste();
+    w.ctl.clear_stack();
+    assert_eq!(w.ctl.view().stack, None);
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::StackCleared)
+    );
+    w.ctl.toast_action();
+    let stack = w.ctl.view().stack.expect("the stack is back");
+    assert_eq!((stack.count, stack.position), (3, 1));
+    w.ctl.paste_next();
+    w.ctl.drain_paste();
+    assert_eq!(pasted(&w), ["third", "first"]);
+}
+
+// The Undo is offered with the toast, so the toast must not wait behind an error's guard.
+#[test]
+fn clearing_the_stack_under_an_error_toast_still_offers_a_working_undo() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.show_toast(Toast {
+        kind: ToastKind::Danger,
+        message: ToastMessage::NotSaved,
+    });
+    w.ctl.clear_stack();
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::StackCleared)
+    );
+    w.ctl.toast_action();
+    assert_eq!(w.ctl.view().stack.map(|s| s.count), Some(1));
+}
+
+#[test]
+fn clearing_when_nothing_is_marked_shows_nothing() {
+    let mut w = world();
+    w.ctl.clear_stack();
+    assert_eq!(w.ctl.view().toast, None);
+}
+
+#[test]
+fn a_newer_toast_takes_the_undo_of_a_cleared_stack_away() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.clear_stack();
+    w.ctl.show_toast(neutral(ToastMessage::Copied));
+    w.ctl.toast_action();
+    assert_eq!(w.ctl.view().stack, None, "only its own toast undoes it");
+}
+
+#[test]
+fn adding_to_the_stack_marks_without_unmarking_and_says_which_key_pastes() {
+    let mut w = stack_world("Ctrl+Alt+J");
+    w.ctl.add_to_stack(&[w.ids[1], w.ids[0]]);
+    w.ctl.add_to_stack(&[w.ids[1]]);
+    let stack = w.ctl.view().stack.expect("marks");
+    assert_eq!(
+        stack.items,
+        [w.ids[1], w.ids[0]],
+        "a second add keeps the mark"
+    );
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::StackMarked {
+            chord: Some("Ctrl+Alt+J".into())
+        })
+    );
+    w.ctl.paste_next();
+    w.ctl.add_to_stack(&[w.ids[2]]);
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::StackRunning),
+        "a running stack takes no more"
+    );
+}
+
+#[test]
+fn an_untitled_item_is_named_by_the_start_of_its_text_in_the_bar() {
+    let mut w = world();
+    let mut item = w.ctl.store.item(w.ids[0]).expect("item");
+    item.title = String::new();
+    w.ctl.store.update_item(&item, None).expect("untitle");
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    assert_eq!(w.ctl.view().stack.expect("marked").next_title, "first");
 }

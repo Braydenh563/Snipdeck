@@ -58,6 +58,8 @@ pub enum MainAction {
     Edit,
     /// Pin, or unpin when every target is pinned.
     Pin,
+    /// Mark the targets for the paste stack.
+    Stack,
     /// Copy each item, directly after it in its list.
     Duplicate,
     /// Open the *Move to list* chooser for the targets.

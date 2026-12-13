@@ -157,11 +157,19 @@ pub enum Command {
     MoveList,
     /// Opens the tag manager on its New tag field.
     NewTag,
+    /// Marks the item under the cursor for the paste stack (audit 5 M11).
+    AddToStack,
+    /// Paste previous: the next Paste next pastes again the item pasted last.
+    PasteBack,
+    /// Paste from the first item of the stack again.
+    PasteRestart,
+    /// Ends the paste stack, as the Clear button does (with an Undo).
+    EndStack,
 }
 
 impl Command {
     /// Every command, in the order of `CommandTexts.all`.
-    pub const ALL: [Self; 71] = [
+    pub const ALL: [Self; 75] = [
         Self::NewItem,
         Self::NewList,
         Self::Search,
@@ -233,6 +241,10 @@ impl Command {
         Self::ManageLists,
         Self::MoveList,
         Self::NewTag,
+        Self::AddToStack,
+        Self::PasteBack,
+        Self::PasteRestart,
+        Self::EndStack,
     ];
 
     /// The command with palette id `id`.
@@ -284,6 +296,8 @@ impl Command {
             Self::OpenPicker => return chord_text(hotkeys, HotkeyAction::Picker),
             Self::QuickCapture => return chord_text(hotkeys, HotkeyAction::Capture),
             Self::PasteNext => return chord_text(hotkeys, HotkeyAction::PasteNext),
+            Self::PasteBack => return chord_text(hotkeys, HotkeyAction::PasteBack),
+            Self::PasteRestart => return chord_text(hotkeys, HotkeyAction::PasteRestart),
             _ => return None,
         };
         Some(fixed.to_owned())
@@ -321,6 +335,7 @@ impl Command {
                 | Self::DeleteForever
                 | Self::MoveItem
                 | Self::TagItem
+                | Self::AddToStack
         )
     }
 }
@@ -507,6 +522,8 @@ pub struct Context<'a> {
     pub lock_set: bool,
     /// The Trash holds something to empty.
     pub trash_full: bool,
+    /// Items are marked for the paste stack (offers Back, Restart and Clear).
+    pub stack: bool,
 }
 
 /// Why a command the user may look for is listed but cannot run now. The palette shows the
@@ -571,10 +588,12 @@ pub fn available(command: Command, ctx: &Context<'_>) -> bool {
         | Command::DuplicateItem
         | Command::EditItem
         | Command::UsePlain
-        | Command::TrashItem => ctx.has_item && !ctx.in_trash,
+        | Command::TrashItem
+        | Command::AddToStack => ctx.has_item && !ctx.in_trash,
         Command::PinItem => ctx.has_item && !ctx.in_trash && !ctx.item_pinned,
         Command::UnpinItem => ctx.has_item && !ctx.in_trash && ctx.item_pinned,
         Command::MoveItem | Command::TagItem => ctx.main_item && !ctx.in_trash,
+        Command::PasteBack | Command::PasteRestart | Command::EndStack => ctx.stack,
         Command::ShowPanel => !ctx.panel_shown,
         Command::HidePanel => ctx.panel_shown,
         Command::KeepPanelOpen => !ctx.keep_open,
@@ -877,6 +896,7 @@ mod tests {
             can_redo: true,
             lock_set: true,
             trash_full: true,
+            stack: true,
         }
     }
 
@@ -922,6 +942,22 @@ mod tests {
             (Command::ManageLists, "Manage lists…", "rename"),
             (Command::MoveList, "Move list to board…", "send transfer"),
             (Command::NewTag, "New tag…", "create label"),
+            (
+                Command::AddToStack,
+                "Add selected item to paste stack",
+                "mark queue sequence",
+            ),
+            (Command::PasteBack, "Paste previous item", "stack back step"),
+            (
+                Command::PasteRestart,
+                "Restart paste stack",
+                "start over first",
+            ),
+            (
+                Command::EndStack,
+                "End paste stack",
+                "clear stop empty queue",
+            ),
         ];
         for (command, label, words) in newest {
             if let Some(slot) = all.get_mut(usize::try_from(command.id()).unwrap_or(0)) {
@@ -1314,6 +1350,44 @@ mod tests {
         assert!(
             labels(&entries(&texts(), &KeyWords::english(), &c, "theme")).contains(&"Theme: Dark")
         );
+    }
+
+    #[test]
+    fn the_paste_stack_has_commands_that_find_it_by_the_word_stack() {
+        let hotkeys = Hotkeys::new_install();
+        let mut c = ctx(&hotkeys);
+        let all = all_texts();
+        let found = |c: &Context<'_>| -> Vec<Command> {
+            entries(&all, &KeyWords::english(), c, "stack")
+                .iter()
+                .map(|e| e.command)
+                .collect()
+        };
+        let with_stack = found(&c);
+        for command in [
+            Command::AddToStack,
+            Command::PasteBack,
+            Command::PasteRestart,
+            Command::EndStack,
+        ] {
+            assert!(with_stack.contains(&command), "{command:?}");
+        }
+        assert_eq!(
+            Command::PasteBack.shortcut(&hotkeys).as_deref(),
+            chord_text(&hotkeys, HotkeyAction::PasteBack).as_deref()
+        );
+        // Back, Restart and Clear need a stack; Add needs an item that is not in the Trash.
+        c.stack = false;
+        let none = found(&c);
+        assert!(none.contains(&Command::AddToStack));
+        assert!(
+            ![Command::PasteBack, Command::PasteRestart, Command::EndStack]
+                .iter()
+                .any(|command| none.contains(command))
+        );
+        c.has_item = false;
+        assert!(!found(&c).contains(&Command::AddToStack));
+        assert!(Command::AddToStack.needs_item());
     }
 
     #[test]
