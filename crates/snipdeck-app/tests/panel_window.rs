@@ -1626,7 +1626,8 @@ fn escape_closes_the_menu_without_closing_the_panel() {
             "Esc closed the menu, not the Panel"
         );
         assert_eq!(*r.effects.borrow(), []);
-        assert!(r.ui.get_search_focused(), "typing goes to the search again");
+        // Esc hands the keyboard back to the button that opened the menu (blind test 5, M1), not to the search.
+        assert_eq!(focus_label(r.window()).as_deref(), Some("More"));
     });
 }
 
