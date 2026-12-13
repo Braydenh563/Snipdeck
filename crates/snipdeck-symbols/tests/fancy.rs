@@ -183,7 +183,11 @@ fn unstyle_leaves_characters_the_user_typed() {
         assert_eq!(unstyle(typed), typed, "{typed:?}");
     }
     // The fancy styles that are not maths ones stay out of the automatic fold, and the Plain row still undoes them.
-    for style in [FancyStyle::Circled, FancyStyle::Fullwidth, FancyStyle::SmallCaps] {
+    for style in [
+        FancyStyle::Circled,
+        FancyStyle::Fullwidth,
+        FancyStyle::SmallCaps,
+    ] {
         let styled = fancy("Hi 42", style);
         assert_eq!(unstyle(&styled), styled, "{style:?}");
     }
@@ -198,7 +202,11 @@ fn a_letterlike_hole_folds_only_inside_a_run_of_maths_letters() {
     let styled = fancy("Real", FancyStyle::DoubleStruck);
     assert!(styled.starts_with('\u{211D}'));
     assert_eq!(unstyle(&styled), "Real");
-    assert_eq!(unstyle(&format!("{styled} \u{211D}")), "Real \u{211D}", "a hole after a space is a typed letter");
+    assert_eq!(
+        unstyle(&format!("{styled} \u{211D}")),
+        "Real \u{211D}",
+        "a hole after a space is a typed letter"
+    );
     assert_eq!(unstyle("\u{211D}"), "\u{211D}");
     assert_eq!(unstyle("x \u{2208} \u{211D}"), "x \u{2208} \u{211D}");
 }
@@ -226,7 +234,11 @@ fn a_circled_fullwidth_or_small_caps_text_restyles_through_plain() {
     // These three are not folded automatically (their characters are also ordinary text), so the Plain row
     // is the way back before another style.
     let text = "Snip Deck 42";
-    for a in [FancyStyle::Circled, FancyStyle::Fullwidth, FancyStyle::SmallCaps] {
+    for a in [
+        FancyStyle::Circled,
+        FancyStyle::Fullwidth,
+        FancyStyle::SmallCaps,
+    ] {
         for b in FancyStyle::ALL {
             assert_eq!(
                 fancy(&unstyle(&plain(&fancy(text, a))), b),

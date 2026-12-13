@@ -252,6 +252,23 @@ function Invoke-SelfTest {
                 return ($a -and -not $b -and -not $c)
             } finally { $script:RepoRoot = $saved }
         }
+        Test-Case 'portable data: app\ and app.old\ with a data folder are kept, other folders are not' {
+            $saved = $script:RepoRoot
+            try {
+                $root = [System.IO.Path]::Combine($tmp, 'pd-root')
+                $app = [System.IO.Path]::Combine($root, 'app')
+                New-Item -ItemType Directory -Path ([System.IO.Path]::Combine($app + '.old', 'data')) -Force | Out-Null
+                New-Item -ItemType Directory -Path $app -Force | Out-Null
+                New-Item -ItemType Directory -Path ($app + '.new') -Force | Out-Null
+                $script:RepoRoot = $root
+                $oldHolds = Test-HoldsPortableData ($app + '.old')
+                $appEmpty = Test-HoldsPortableData $app
+                New-Item -ItemType Directory -Path ([System.IO.Path]::Combine($app, 'data')) -Force | Out-Null
+                $appHolds = Test-HoldsPortableData $app
+                $staging = Test-HoldsPortableData ($app + '.new')
+                return ($oldHolds -and -not $appEmpty -and $appHolds -and -not $staging)
+            } finally { $script:RepoRoot = $saved }
+        }
         Test-Case 'reinstall: a dry run in a checkout deletes nothing (app\, target\, dist\ stay)' {
             $savedRoot = $script:RepoRoot
             $savedOpt = $script:Opt

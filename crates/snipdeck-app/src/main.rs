@@ -130,7 +130,7 @@ fn main() -> ExitCode {
     crash::install(Timestamp::now);
     // The operating system's own crashes (an access violation) do not pass the panic hook.
     #[cfg(windows)]
-    snipdeck_platform::windows::exception::install(crash::on_native_exception);
+    snipdeck_platform::windows::exception::install(env!("CARGO_PKG_VERSION"), crash::anchor());
     // A25: the log's clock starts here, so `first show` below is the milliseconds from main.
     snipdeck_app::trace!("main start");
     // A release build on Windows has no console of its own: borrow the parent's for the usage

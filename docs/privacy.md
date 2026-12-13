@@ -19,7 +19,10 @@ makes a network request; every icon and font it shows is packaged with it.
 | Launcher logs and doctor reports (`Snipdeck.bat`) | `%LOCALAPPDATA%\Snipdeck\logs\` | Launcher output with your user name hidden; the newest 10 are kept |
 
 The data folder never roams between PCs. Nothing is written outside it except the Windows autostart
-entry (if you turn it on), the clipboard when you use an item, and the files you ask for in Documents.
+entry (if you turn it on), the clipboard when you use an item, the files you ask for in Documents, the two
+Explorer right-click entries of the Setup and portable builds (on by default; a registry key each under `HKCU\Software\Classes\*\shell`, named
+`Snipdeck.SaveFile` and `Snipdeck.SavePath`), the key `HKCU\Software\Snipdeck` (the menu switch and the words the
+menu shows) and the temporary folder `%USERPROFILE%\Snipdeck paste files`.
 
 **Microsoft Store build.** The same files, but Windows keeps them inside the app's own package folder
 (`%LOCALAPPDATA%\Packages\<Snipdeck package>\LocalCache\Local\Snipdeck`) and deletes them when you uninstall
@@ -90,7 +93,9 @@ settings (Settings ▸ Privacy & security ▸ Diagnostics & feedback).
 3. Delete `%LOCALAPPDATA%\Snipdeck`: the library, daily backups, settings, drafts and logs. Uninstalling with
    Setup removes the program and the temporary paste folder (`%USERPROFILE%\Snipdeck paste files`) and asks
    whether to delete that folder too (default No; a silent uninstall never does); the portable zip has no
-   uninstaller. See "Uninstalling" in [`user-guide.md`](user-guide.md). (Store build: uninstall the app; Windows deletes its
+   uninstaller: before you delete the folder, turn off **Show Snipdeck in the Explorer right-click menu** and
+   **Start with Windows** in Settings, or run `Snipdeck.bat uninstall`, so the registry entries above go too. See
+   "Uninstalling" in [`user-guide.md`](user-guide.md). (Store build: uninstall the app; Windows deletes its
    data.)
 
 Snipdeck has no payment data. **Support Snipdeck** opens a donation page (buymeacoffee.com) in your browser only when you press it; that page, not Snipdeck, handles any payment, and nothing changes in the app either way. Vulnerabilities: see

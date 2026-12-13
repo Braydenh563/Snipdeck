@@ -175,7 +175,8 @@ pub fn fancy(text: &str, style: FancyStyle) -> String {
 /// Every styled character back to the plain one it was made from (`𝐇` → `H`, `Ａ` → `A`, `①` → `1`, `ɪ` → `i`).
 /// This is the Plain row's map: it takes back whatever a style could have written.
 fn plain_map() -> &'static std::collections::HashMap<char, char> {
-    static MAP: std::sync::OnceLock<std::collections::HashMap<char, char>> = std::sync::OnceLock::new();
+    static MAP: std::sync::OnceLock<std::collections::HashMap<char, char>> =
+        std::sync::OnceLock::new();
     MAP.get_or_init(|| {
         let mut all = std::collections::HashMap::new();
         for style in FancyStyle::ALL {
