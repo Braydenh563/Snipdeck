@@ -471,7 +471,10 @@ pub fn focus_label(window: &slint::Window) -> Option<String> {
 /// user cannot see.
 pub fn focus_size(window: &slint::Window) -> Option<(f32, f32)> {
     use i_slint_core::window::WindowInner;
-    let item = WindowInner::from_pub(window).focus_item.borrow().upgrade()?;
+    let item = WindowInner::from_pub(window)
+        .focus_item
+        .borrow()
+        .upgrade()?;
     let g = item.geometry();
     Some((g.size.width, g.size.height))
 }
