@@ -1,4 +1,4 @@
-# claude/a5-names-settings (M26 Settings built in steps)
-Done: sections 1-8 of ui/settings.slint wrapped in `if root.body-built(N)`; 1 ms timer builds one section per tick; search and jump build all; fixture sets sections-built 9; tests/settings_lazy.rs written.
-Next: compile (CARGO_BUILD_JOBS=1), run the 15 settings test binaries, bless goldens if scrollbar changes, fmt/clippy/doc/codemap, PR, reviewer pass.
-Blocked: none (local build slow, slint crate uses 8 GB).
+# claude/a5-names-settings (M26)
+Done: Settings sections 1-8 build in steps (section 0 at open, a 1 ms timer one per tick, a search or jump builds all); 6 tests in tests/settings_lazy.rs pin item counts (618 of 2,357 at open); Privacy paragraphs state their own height; blind1_pixels and the fixture build the finished page; base 82c33d0 merged; full snipdeck-ui tests, clippy -D warnings and rustdoc pass locally.
+Next: CI 8/8, hub notice.
+Blocked: none.
