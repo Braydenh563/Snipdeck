@@ -68,7 +68,7 @@ pub enum Grab {
 
 /// A selection grab in progress: the probe is on the clipboard and the Target is being asked to
 /// copy. It never sleeps: [`poll`](Self::poll) is called about every
-/// [`POLL_INTERVAL`](snipdeck_platform::pipeline::POLL_INTERVAL) and answers `None` until the
+/// [`POLL_INTERVAL`] and answers `None` until the
 /// grab is over, with the user's clipboard put back whatever happened.
 pub struct PendingCapture<C: Clipboard> {
     snapshot: Option<C::Snapshot>,
