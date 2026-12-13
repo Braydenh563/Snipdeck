@@ -251,6 +251,10 @@ impl DoctorHost for WorkerDoctor {
         snipdeck_portable::folder_risks(&self.data_dir)
     }
 
+    fn attachment_bytes(&self) -> Option<u64> {
+        crate::doctor::folder_bytes(&self.data_dir.join("blobs"))
+    }
+
     fn item_count(&self) -> Option<usize> {
         use snipdeck_store::ItemRepo;
         Some(self.store().ok()?.all_items().ok()?.len())
@@ -771,6 +775,7 @@ where
                 return;
             };
             // The rebuild restores exactly the backup this confirmation names.
+            window.set_rebuild_foreign(file.is_foreign_to(id.as_deref()));
             *this.rebuild_target.borrow_mut() = Some(file.path);
             window.set_rebuild_date(file.date.to_string().into());
             window.set_rebuild_items(i32::try_from(preview.items).unwrap_or(i32::MAX));

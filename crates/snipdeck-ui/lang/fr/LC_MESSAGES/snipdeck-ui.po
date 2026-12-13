@@ -3611,6 +3611,9 @@ msgstr "Restaurer l’extrait sélectionné"
 msgid "Restore the backup of {}"
 msgstr "Restaurer la sauvegarde du {}"
 
+msgid "Restored board “{}”"
+msgstr "Tableau « {} » restauré"
+
 msgid "Restored list “{}”"
 msgstr "Liste « {} » restaurée"
 
@@ -3639,6 +3642,16 @@ msgid "Restored {} item from the backup"
 msgid_plural "Restored {} items from the backup"
 msgstr[0] "{} extrait restauré depuis la sauvegarde"
 msgstr[1] "{} extraits restaurés depuis la sauvegarde"
+
+msgid "Restored {} item; the board “{}” came back with it"
+msgid_plural "Restored {} items; the board “{}” came back with it"
+msgstr[0] "{} extrait restauré ; le tableau « {} » est revenu avec lui"
+msgstr[1] "{} extraits restaurés ; le tableau « {} » est revenu avec eux"
+
+msgid "Restored {} item; the list “{}” came back with it"
+msgid_plural "Restored {} items; the list “{}” came back with it"
+msgstr[0] "{} extrait restauré ; la liste « {} » est revenue avec lui"
+msgstr[1] "{} extraits restaurés ; la liste « {} » est revenue avec eux"
 
 msgid "Result with sample values"
 msgstr "Résultat avec des valeurs d’exemple"
@@ -4489,8 +4502,13 @@ msgstr "Les sauvegardes ne peuvent pas être lues : {}"
 msgid "The board has no items"
 msgstr "Le tableau ne contient aucun extrait"
 
-msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
-msgstr "Le tableau, ses listes et leurs extraits vont ensemble à la corbeille. Restaurez le tableau depuis la corbeille, ou annulez, pour tout récupérer."
+msgid "The board “{}” is deleted for good, with {} and {}. This can’t be undone."
+msgstr "Le tableau « {} » est supprimé définitivement, avec {} et {}. Cette action est irréversible."
+
+msgid "The board, with {} and {}, goes to the Trash. It stays there for {} day. Restore the board from the Trash, or Undo, to get everything back."
+msgid_plural "The board, with {} and {}, goes to the Trash. It stays there for {} days. Restore the board from the Trash, or Undo, to get everything back."
+msgstr[0] "Le tableau, avec {} et {}, va dans la corbeille. Il y reste {} jour. Restaurez le tableau depuis la corbeille, ou annulez, pour tout récupérer."
+msgstr[1] "Le tableau, avec {} et {}, va dans la corbeille. Il y reste {} jours. Restaurez le tableau depuis la corbeille, ou annulez, pour tout récupérer."
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "Le presse-papiers avant la dernière copie (2 à 25)"
@@ -4548,6 +4566,9 @@ msgstr "Les licences des bibliothèques avec lesquelles Snipdeck est construit. 
 msgid "The list holds at most {} programs."
 msgstr "La liste contient au maximum {} programmes."
 
+msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
+msgstr "La liste « {} » est supprimée définitivement, avec {}. Cette action est irréversible."
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La dernière sauvegarde date du {}, il y a {} jours ({} conservées)."
 
@@ -4600,6 +4621,9 @@ msgid_plural "All {n} entries in Recent are removed. This can’t be undone."
 msgstr[0] "L’{n} entrée de Récents est retirée. Cette action est irréversible."
 msgstr[1] "Les {n} entrées de Récents sont toutes retirées. Cette action est irréversible."
 
+msgid "The {} selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone."
+msgstr "Les {} entrées sélectionnées sont supprimées définitivement, avec toutes les listes et tous les extraits des tableaux et listes sélectionnés. Cette action est irréversible."
+
 msgid "Theme"
 msgstr "Thème"
 
@@ -4634,6 +4658,9 @@ msgid "This backup holds {} item; the one before held {}. The older backups were
 msgid_plural "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
 msgstr[0] "Cette sauvegarde contient {} extrait ; la précédente en contenait {}. Les sauvegardes plus anciennes ont été conservées. Vérifiez que rien n’a été supprimé par erreur."
 msgstr[1] "Cette sauvegarde contient {} extraits ; la précédente en contenait {}. Les sauvegardes plus anciennes ont été conservées. Vérifiez que rien n’a été supprimé par erreur."
+
+msgid "This backup is from another library."
+msgstr "Cette sauvegarde provient d’une autre bibliothèque."
 
 msgid "This board"
 msgstr "Ce tableau"

@@ -254,6 +254,24 @@ fn a_damaged_database_is_set_aside_and_a_fresh_library_opens() {
     assert!(!dir.path().join("snipdeck.rebuild").exists());
 }
 
+/// The backups may be in a folder the user chose: the library id, made at the first backup,
+/// still shows that this folder held a library.
+#[test]
+fn an_empty_database_beside_a_library_id_is_refused_even_with_no_backups_here() {
+    let dir = tempfile::tempdir().unwrap();
+    {
+        let store = Store::open(dir.path()).unwrap();
+        assert!(store.library_id().is_some());
+        drop(store.close());
+    }
+    std::fs::write(dir.path().join("snipdeck.db"), b"").unwrap();
+    for stale in ["snipdeck.db-wal", "snipdeck.db-shm"] {
+        let _ = std::fs::remove_file(dir.path().join(stale));
+    }
+    let err = Store::open(dir.path()).err().unwrap();
+    assert!(matches!(err, Error::EmptyDatabase { .. }), "{err:?}");
+}
+
 #[test]
 fn an_empty_database_beside_backups_is_set_aside_too() {
     let dir = tempfile::tempdir().unwrap();

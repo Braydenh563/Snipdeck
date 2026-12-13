@@ -3611,6 +3611,9 @@ msgstr "Restaurar el fragmento seleccionado"
 msgid "Restore the backup of {}"
 msgstr "Restaurar la copia del {}"
 
+msgid "Restored board “{}”"
+msgstr "Tablero «{}» restaurado"
+
 msgid "Restored list “{}”"
 msgstr "Lista «{}» restaurada"
 
@@ -3639,6 +3642,16 @@ msgid "Restored {} item from the backup"
 msgid_plural "Restored {} items from the backup"
 msgstr[0] "Restaurado {} fragmento de la copia de seguridad"
 msgstr[1] "Restaurados {} fragmentos de la copia de seguridad"
+
+msgid "Restored {} item; the board “{}” came back with it"
+msgid_plural "Restored {} items; the board “{}” came back with it"
+msgstr[0] "Restaurado {} fragmento; el tablero «{}» volvió con él"
+msgstr[1] "Restaurados {} fragmentos; el tablero «{}» volvió con ellos"
+
+msgid "Restored {} item; the list “{}” came back with it"
+msgid_plural "Restored {} items; the list “{}” came back with it"
+msgstr[0] "Restaurado {} fragmento; la lista «{}» volvió con él"
+msgstr[1] "Restaurados {} fragmentos; la lista «{}» volvió con ellos"
 
 msgid "Result with sample values"
 msgstr "Resultado con valores de ejemplo"
@@ -4489,8 +4502,13 @@ msgstr "No se pueden leer las copias de seguridad: {}"
 msgid "The board has no items"
 msgstr "El tablero no tiene fragmentos"
 
-msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
-msgstr "El tablero, sus listas y sus fragmentos van juntos a la Papelera. Restaura el tablero desde la Papelera, o deshaz la acción, para recuperarlo todo."
+msgid "The board “{}” is deleted for good, with {} and {}. This can’t be undone."
+msgstr "El tablero «{}» se elimina definitivamente, con {} y {}. No se puede deshacer."
+
+msgid "The board, with {} and {}, goes to the Trash. It stays there for {} day. Restore the board from the Trash, or Undo, to get everything back."
+msgid_plural "The board, with {} and {}, goes to the Trash. It stays there for {} days. Restore the board from the Trash, or Undo, to get everything back."
+msgstr[0] "El tablero, con {} y {}, va a la papelera. Permanece allí {} día. Restaura el tablero desde la papelera, o usa Deshacer, para recuperarlo todo."
+msgstr[1] "El tablero, con {} y {}, va a la papelera. Permanece allí {} días. Restaura el tablero desde la papelera, o usa Deshacer, para recuperarlo todo."
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "El portapapeles antes de la última copia (2 a 25)"
@@ -4548,6 +4566,9 @@ msgstr "Las licencias de las bibliotecas con las que se crea Snipdeck. Imágenes
 msgid "The list holds at most {} programs."
 msgstr "La lista admite como máximo {} programas."
 
+msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
+msgstr "La lista «{}» se elimina definitivamente, con {}. No se puede deshacer."
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La última copia de seguridad es del {}, hace {} días ({} guardadas)."
 
@@ -4600,6 +4621,9 @@ msgid_plural "All {n} entries in Recent are removed. This can’t be undone."
 msgstr[0] "Se quita la {n} entrada de Recientes. No se puede deshacer."
 msgstr[1] "Se quitan las {n} entradas de Recientes. No se puede deshacer."
 
+msgid "The {} selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone."
+msgstr "Las {} entradas seleccionadas se eliminan definitivamente, con todas las listas y fragmentos de los tableros y listas seleccionados. No se puede deshacer."
+
 msgid "Theme"
 msgstr "Tema"
 
@@ -4634,6 +4658,9 @@ msgid "This backup holds {} item; the one before held {}. The older backups were
 msgid_plural "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
 msgstr[0] "Esta copia tiene {} fragmento; la anterior tenía {}. Se conservaron las copias más antiguas. Comprueba que no se haya borrado nada por error."
 msgstr[1] "Esta copia tiene {} fragmentos; la anterior tenía {}. Se conservaron las copias más antiguas. Comprueba que no se haya borrado nada por error."
+
+msgid "This backup is from another library."
+msgstr "Esta copia de seguridad es de otra biblioteca."
 
 msgid "This board"
 msgstr "Este tablero"

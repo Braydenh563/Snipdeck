@@ -9,7 +9,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use snipdeck_store::{Trashable, name_key};
+use snipdeck_store::name_key;
 
 use crate::{
     error::{Error, Result},
@@ -85,22 +85,17 @@ impl Known {
     }
 }
 
-/// The content hashes of the items in the Trash of `lib` (not sensitive ones, whose content is
-/// never read). Best effort: the count it feeds is advice, so a Trash that cannot be read, or an
-/// item that vanished meanwhile, only means no twin is named; it must not stop a restore.
+/// The content hashes of the items in the Trash of `lib`, those inside a trashed list or board
+/// included (not sensitive ones, whose content is never read). Best effort: the count it feeds is
+/// advice, so a Trash that cannot be read, or an item that vanished meanwhile, only means no twin
+/// is named; it must not stop a restore.
 fn trashed_hashes<L: Library>(lib: &L) -> HashSet<[u8; 32]> {
-    let Ok(entries) = lib.trashed() else {
+    let Ok(ids) = lib.trashed_items() else {
         return HashSet::new();
     };
-    entries
-        .into_iter()
-        .filter_map(|entry| match (entry.target, entry.sensitive) {
-            (Trashable::Item(id), false) => lib
-                .trashed_formats(id)
-                .ok()
-                .map(|formats| hash_formats(&formats)),
-            _ => None,
-        })
+    ids.into_iter()
+        .filter_map(|id| lib.trashed_formats(id).ok())
+        .map(|formats| hash_formats(&formats))
         .collect()
 }
 
