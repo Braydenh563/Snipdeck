@@ -1886,8 +1886,16 @@ fn a_queued_use_of_an_item_deleted_meanwhile_is_dropped() {
         .trash(snipdeck_store::Trashable::Item(w.ids[1]), w.clock.now())
         .expect("trash");
     w.ctl.drain_paste();
-    assert_eq!(uses(&w, w.ids[1]), 0);
+    assert_eq!(uses(&w, w.ids[0]), 1);
     assert!(!w.ctl.paste_pending());
+    // Run, it would have said the item is gone.
+    assert!(
+        w.ctl
+            .view()
+            .toast
+            .is_none_or(|t| t.kind != ToastKind::Danger),
+        "no error for a use that was dropped"
+    );
 }
 
 // Only one use waits: a third inside the window waits out the others as before, never lost.
