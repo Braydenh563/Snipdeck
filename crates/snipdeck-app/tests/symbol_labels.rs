@@ -31,11 +31,42 @@ fn a_kaomoji_label_is_its_first_tag_in_the_ui_language() {
 
 #[test]
 fn a_label_without_a_translation_stays_english() {
+    // Every kaomoji tag and icon name has a term now; the characters with no CLDR name (Latin accents, Greek, box
+    // drawing) are the labels that still have none, and they read as their English name in every language.
     let catalog = Catalog::get();
-    let untranslated = catalog.range(Kind::Kaomoji).find(|&i| {
-        let first = catalog.symbol(i).and_then(|s| s.keywords.first());
-        first.is_some_and(|t| catalog.term(t, Lang::De).is_none())
-    });
-    let i = untranslated.expect("some kaomoji has a first tag with no German term");
-    assert_eq!(label_of(i, Lang::De), label_of(i, Lang::En));
+    let untranslated = catalog
+        .range(Kind::Character)
+        .find(|&i| {
+            let english = catalog.display_name(i, Lang::En);
+            catalog.term(english, Lang::De).is_none()
+                && catalog.display_name(i, Lang::De) == english
+        })
+        .expect("some character has no German name");
+    assert_eq!(
+        label_of(untranslated, Lang::De),
+        label_of(untranslated, Lang::En)
+    );
+    assert!(!label_of(untranslated, Lang::De).is_empty());
+}
+
+#[test]
+fn every_kaomoji_first_tag_and_icon_name_has_a_term_in_every_language() {
+    let catalog = Catalog::get();
+    for lang in [Lang::De, Lang::Es, Lang::Fr, Lang::Ja, Lang::Pt, Lang::Zh] {
+        for i in catalog
+            .range(Kind::Kaomoji)
+            .chain(catalog.range(Kind::Icon))
+        {
+            let sym = catalog.symbol(i).expect("a symbol in range");
+            let key = if sym.id.kind() == Kind::Kaomoji {
+                sym.keywords.first().unwrap_or(&sym.name)
+            } else {
+                &sym.name
+            };
+            assert!(
+                catalog.term(key, lang).is_some(),
+                "{key:?} has no {lang:?} term"
+            );
+        }
+    }
 }
