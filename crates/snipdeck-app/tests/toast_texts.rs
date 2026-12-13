@@ -585,8 +585,14 @@ fn the_palette_copy_toast_counts_the_colours_and_names_the_form() {
     on_ui_thread(|| {
         let ui = ui();
         let say = |count, how| toast_text(&ui, &ToastMessage::PaletteCopied { count, how });
-        assert_eq!(say(5, snipdeck_colour::PaletteCopy::Hex), "Copied 5 colours as HEX");
-        assert_eq!(say(1, snipdeck_colour::PaletteCopy::Css), "Copied 1 colour as CSS variables");
+        assert_eq!(
+            say(5, snipdeck_colour::PaletteCopy::Hex),
+            "Copied 5 colours as HEX"
+        );
+        assert_eq!(
+            say(1, snipdeck_colour::PaletteCopy::Css),
+            "Copied 1 colour as CSS variables"
+        );
     });
 }
 
