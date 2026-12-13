@@ -101,6 +101,8 @@ struct Inner {
     fresh: bool,
     /// A translucent colour is judged over black instead of white.
     backdrop_black: bool,
+    /// The palette whose name the inline rename is editing (a "Save to… New palette…" made it).
+    rename_target: Option<ListId>,
 }
 
 fn color(c: Rgba8) -> slint::Color {
@@ -525,6 +527,24 @@ where
     K: Keyboard + 'static,
     T: Timing + 'static,
 {
+    /// A save to "New palette…" made a palette: its default name goes into the tab's inline
+    /// rename, selected, so typing replaces it (Enter keeps what is typed, Esc keeps the default).
+    fn offer_palette_rename(self: &Rc<Self>, saved: bool) {
+        if !saved {
+            return;
+        }
+        let Some((id, name)) = self.act(Controller::take_palette_rename_offer) else {
+            return;
+        };
+        self.colours.inner.borrow_mut().rename_target = Some(id);
+        if let Some(w) = self.window.upgrade() {
+            let state = ui::ColourState::get(&w);
+            state.set_rename_text(SharedString::from(name.as_str()));
+            state.set_rename_open(true);
+            state.set_rename_seq(state.get_rename_seq() + 1);
+        }
+    }
+
     /// The words the controller keeps for things made later (the home list's name, the eyedropper
     /// overlay's texts), in the language the window is in now.
     pub(super) fn refresh_words(ctl: &mut Controller<S, C, K, T>, window: &ui::PanelWindow) {
@@ -760,7 +780,8 @@ where
             state.on_swatch_saved(move |group, i, list| {
                 if let Some(c) = core.chip(group, i) {
                     let to = core.save_target(list);
-                    core.act(|ctl| ctl.save_colour(c, to));
+                    let saved = core.act(|ctl| ctl.save_colour(c, to));
+                    core.offer_palette_rename(saved);
                 }
             });
         }
@@ -831,20 +852,40 @@ where
             let core = Rc::clone(self);
             state.on_format_saved(move |_, list| {
                 let to = core.save_target(list);
-                core.act(|ctl| {
+                let saved = core.act(|ctl| {
                     let c = ctl.colour_view().current;
                     ctl.save_colour(c, to)
                 });
+                core.offer_palette_rename(saved);
             });
         }
         {
             let core = Rc::clone(self);
             state.on_save(move |list| {
                 let to = core.save_target(list);
-                core.act(|ctl| {
+                let saved = core.act(|ctl| {
                     let c = ctl.colour_view().current;
                     ctl.save_colour(c, to)
                 });
+                core.offer_palette_rename(saved);
+            });
+        }
+        {
+            let core = Rc::clone(self);
+            state.on_palette_renamed(move |text| {
+                let target = core.colours.inner.borrow_mut().rename_target.take();
+                if let Some(id) = target {
+                    core.act(|ctl| ctl.rename_palette(id, text.as_str()));
+                }
+                if let Some(w) = core.window.upgrade() {
+                    ui::ColourState::get(&w).set_rename_open(false);
+                }
+            });
+        }
+        {
+            let core = Rc::clone(self);
+            state.on_rename_ended(move || {
+                core.colours.inner.borrow_mut().rename_target = None;
             });
         }
         {

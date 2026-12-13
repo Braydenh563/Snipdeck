@@ -494,3 +494,69 @@ fn the_list_menu_of_a_plain_list_has_no_palette_row() {
     let _ = w.ctl.choose_list_menu(last);
     assert!(w.ctl.view().choose_menu.is_none());
 }
+
+#[test]
+fn saving_to_a_new_palette_offers_to_rename_it_and_other_saves_do_not() {
+    let mut w = world();
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::NewList));
+    assert_eq!(
+        w.ctl.take_palette_rename_offer(),
+        None,
+        "a new plain list is not offered"
+    );
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::NewPalette));
+    let made = w
+        .ctl
+        .colour_save_targets()
+        .last()
+        .expect("the palette")
+        .clone();
+    assert_eq!(
+        w.ctl.take_palette_rename_offer(),
+        Some((made.id, made.name.clone())),
+        "the new palette is offered, under its default name"
+    );
+    assert_eq!(
+        w.ctl.take_palette_rename_offer(),
+        None,
+        "the offer is made once"
+    );
+    assert!(w.ctl.save_colour(GREEN, SaveTarget::List(made.id)));
+    assert_eq!(
+        w.ctl.take_palette_rename_offer(),
+        None,
+        "saving into it again offers nothing"
+    );
+}
+
+#[test]
+fn renaming_the_new_palette_keeps_the_default_when_the_name_is_blank_or_unchanged() {
+    let mut w = world();
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::NewPalette));
+    let (id, default) = w.ctl.take_palette_rename_offer().expect("offered");
+    let name_of = |w: &World| {
+        w.ctl
+            .store()
+            .list(id)
+            .expect("list")
+            .name
+            .as_str()
+            .to_owned()
+    };
+    assert!(!w.ctl.rename_palette(id, "   "), "blank keeps the default");
+    assert!(
+        !w.ctl.rename_palette(id, &default),
+        "unchanged keeps the default"
+    );
+    assert_eq!(name_of(&w), default);
+    assert!(
+        w.ctl.rename_palette(id, "  Brand blues "),
+        "a name is trimmed and kept"
+    );
+    assert_eq!(name_of(&w), "Brand blues");
+    let tabs: Vec<String> = w.ctl.view().tabs.iter().map(|t| t.name.clone()).collect();
+    assert!(
+        tabs.iter().any(|t| t == "Brand blues"),
+        "the tab shows it: {tabs:?}"
+    );
+}

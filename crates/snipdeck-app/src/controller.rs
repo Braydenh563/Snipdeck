@@ -427,6 +427,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     pasted_image_title: String,
     /// The list `make_list_for_save` made last, taken by the save that asked for it.
     colour_made_list: Option<ListId>,
+    /// The palette "Save to… New palette…" just made and its default name: the Colours tab offers
+    /// an inline rename for it (taken once by the binding).
+    palette_rename_offer: Option<(ListId, String)>,
     /// The colour items of the home list, kept until the library changes (every redraw of the
     /// Colours tab asks for them; a drag redraws on each pointer event).
     colour_saved_cache: std::cell::RefCell<Option<Vec<(ItemId, snipdeck_colour::Rgba8)>>>,
@@ -732,6 +735,7 @@ where
             colours_list_name: String::from("Colours"),
             pasted_image_title: crate::capture::PASTED_IMAGE_TITLE.to_owned(),
             colour_made_list: None,
+            palette_rename_offer: None,
             colour_saved_cache: std::cell::RefCell::new(None),
             colour_home_cache: std::cell::Cell::new(HomeCache::Unknown),
             session: Session::default(),
