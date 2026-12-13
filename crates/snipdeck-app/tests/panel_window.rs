@@ -3885,6 +3885,7 @@ fn tab_never_stops_on_a_box_with_no_area_or_no_name_in_symbols_and_colours() {
 #[test]
 fn ctrl_tab_into_colours_then_typing_replaces_the_old_colour() {
     on_ui_thread(|| {
+        use slint::Global as _;
         let r = rig();
         for _ in 0..4 {
             if focus_label(r.window()).as_deref() == Some("Colour") {
@@ -3897,7 +3898,7 @@ fn ctrl_tab_into_colours_then_typing_replaces_the_old_colour() {
             press(r.window(), &c.to_string());
         }
         assert_eq!(
-            <snipdeck_ui::ColourState<'_> as slint::Global<_, _>>::get(&r.ui)
+            snipdeck_ui::ColourState::get(&r.ui)
                 .get_input_text()
                 .as_str(),
             "#ff8800"
