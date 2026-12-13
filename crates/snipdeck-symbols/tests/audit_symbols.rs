@@ -214,3 +214,30 @@ fn every_character_group_is_named_in_every_language() {
         }
     }
 }
+
+#[test]
+fn every_kaomoji_and_icon_name_and_icon_category_has_a_translation_in_every_language() {
+    let c = Catalog::get();
+    for lang in [Lang::De, Lang::Es, Lang::Fr, Lang::Ja, Lang::Pt, Lang::Zh] {
+        let mut missing = Vec::new();
+        for kind in [Kind::Kaomoji, Kind::Icon] {
+            for i in c.range(kind) {
+                let name = &c.symbol(i).unwrap().name;
+                if c.term(name, lang).is_none() {
+                    missing.push(name.clone());
+                }
+            }
+        }
+        for category in c.icon_categories() {
+            if c.term(category, lang).is_none() {
+                missing.push(category.clone());
+            }
+        }
+        assert!(
+            missing.is_empty(),
+            "{lang:?}: {} names without a translation, first {:?}",
+            missing.len(),
+            &missing[..missing.len().min(8)]
+        );
+    }
+}
