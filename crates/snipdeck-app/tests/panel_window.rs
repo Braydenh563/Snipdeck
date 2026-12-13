@@ -3881,6 +3881,28 @@ fn tab_never_stops_on_a_box_with_no_area_or_no_name_in_symbols_and_colours() {
     });
 }
 
+/// Blind test 5, M8: Ctrl+Tab into Colours lands in the colour field with its value selected, so typing replaces it.
+#[test]
+fn ctrl_tab_into_colours_then_typing_replaces_the_old_colour() {
+    on_ui_thread(|| {
+        let r = rig();
+        for _ in 0..4 {
+            if focus_label(r.window()).as_deref() == Some("Colour") {
+                break;
+            }
+            chord(r.window(), &[Key::Control], &key(Key::Tab));
+        }
+        assert_eq!(focus_label(r.window()).as_deref(), Some("Colour"));
+        for c in "#ff8800".chars() {
+            press(r.window(), &c.to_string());
+        }
+        assert_eq!(
+            snipdeck_ui::ColourState::get(&r.ui).get_input_text().as_str(),
+            "#ff8800"
+        );
+    });
+}
+
 #[test]
 fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first() {
     on_ui_thread(|| {
