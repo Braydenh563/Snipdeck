@@ -1913,40 +1913,41 @@ show_stack_marked | crates/snipdeck-app/src/controller/use_ctl.rs:835
 add_to_stack | crates/snipdeck-app/src/controller/use_ctl.rs:844
 end_stack | crates/snipdeck-app/src/controller/use_ctl.rs:861
 clear_stack | crates/snipdeck-app/src/controller/use_ctl.rs:869
-undo_clear_stack | crates/snipdeck-app/src/controller/use_ctl.rs:884
-item_is_gone | crates/snipdeck-app/src/controller/use_ctl.rs:902
-prune_stack | crates/snipdeck-app/src/controller/use_ctl.rs:912
-paste_back | crates/snipdeck-app/src/controller/use_ctl.rs:934
-paste_restart | crates/snipdeck-app/src/controller/use_ctl.rs:951
-paste_next | crates/snipdeck-app/src/controller/use_ctl.rs:970
-refocus_for_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1038
-paste_pending | crates/snipdeck-app/src/controller/use_ctl.rs:1050
-set_on_paste_waiting | crates/snipdeck-app/src/controller/use_ctl.rs:1056
-claim_paste_timer | crates/snipdeck-app/src/controller/use_ctl.rs:1062
-paste_timer_next | crates/snipdeck-app/src/controller/use_ctl.rs:1071
-take_tick_changed | crates/snipdeck-app/src/controller/use_ctl.rs:1080
-paste_tick | crates/snipdeck-app/src/controller/use_ctl.rs:1086
-start_queued_use | crates/snipdeck-app/src/controller/use_ctl.rs:1115
-can_queue_use | crates/snipdeck-app/src/controller/use_ctl.rs:1126
-begin_use | crates/snipdeck-app/src/controller/use_ctl.rs:1137
-drain_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1144
-start_waiting_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1156
-paste_toast | crates/snipdeck-app/src/controller/use_ctl.rs:1184
-finish_use | crates/snipdeck-app/src/controller/use_ctl.rs:1201
-run_use | crates/snipdeck-app/src/controller/use_ctl.rs:1227
-read_use_inputs | crates/snipdeck-app/src/controller/use_ctl.rs:1242
-run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:1285
-schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1413
-arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1439
-copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1470
-cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1497
-follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1512
-clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1526
-clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1538
-clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1551
-forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1569
-clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1577
-selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1617
+undo_clear_stack | crates/snipdeck-app/src/controller/use_ctl.rs:885
+item_is_gone | crates/snipdeck-app/src/controller/use_ctl.rs:903
+prune_stack | crates/snipdeck-app/src/controller/use_ctl.rs:913
+paste_back | crates/snipdeck-app/src/controller/use_ctl.rs:935
+paste_restart | crates/snipdeck-app/src/controller/use_ctl.rs:952
+paste_next | crates/snipdeck-app/src/controller/use_ctl.rs:971
+refocus_for_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1039
+paste_pending | crates/snipdeck-app/src/controller/use_ctl.rs:1051
+set_on_paste_waiting | crates/snipdeck-app/src/controller/use_ctl.rs:1057
+claim_paste_timer | crates/snipdeck-app/src/controller/use_ctl.rs:1063
+paste_timer_next | crates/snipdeck-app/src/controller/use_ctl.rs:1072
+take_tick_changed | crates/snipdeck-app/src/controller/use_ctl.rs:1081
+paste_tick | crates/snipdeck-app/src/controller/use_ctl.rs:1087
+start_queued_use | crates/snipdeck-app/src/controller/use_ctl.rs:1116
+queue_use | crates/snipdeck-app/src/controller/use_ctl.rs:1129
+can_queue_use | crates/snipdeck-app/src/controller/use_ctl.rs:1146
+begin_use | crates/snipdeck-app/src/controller/use_ctl.rs:1157
+drain_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1164
+start_waiting_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1176
+paste_toast | crates/snipdeck-app/src/controller/use_ctl.rs:1204
+finish_use | crates/snipdeck-app/src/controller/use_ctl.rs:1221
+run_use | crates/snipdeck-app/src/controller/use_ctl.rs:1247
+read_use_inputs | crates/snipdeck-app/src/controller/use_ctl.rs:1262
+run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:1305
+schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1428
+arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1454
+copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1485
+cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1512
+follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1527
+clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1541
+clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1553
+clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1566
+forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1584
+clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1592
+selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1632
 
 ### crates/snipdeck-app/src/controller/views.rs
 
@@ -12435,7 +12436,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/settings_ctl.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/controller/tests/access.rs` | 16 |
 | `crates/snipdeck-app/src/controller/tests/archive_busy.rs` | 1 |
-| `crates/snipdeck-app/src/controller/tests/capture_stack.rs` | 52 |
+| `crates/snipdeck-app/src/controller/tests/capture_stack.rs` | 53 |
 | `crates/snipdeck-app/src/controller/tests/click_modes.rs` | 10 |
 | `crates/snipdeck-app/src/controller/tests/colour_main.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/colours.rs` | 56 |
@@ -12460,7 +12461,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/toasts.rs` | 62 |
 | `crates/snipdeck-app/src/controller/tests/toggle_spam.rs` | 4 |
 | `crates/snipdeck-app/src/controller/tests/tray.rs` | 35 |
-| `crates/snipdeck-app/src/controller/tests/use_paste.rs` | 100 |
+| `crates/snipdeck-app/src/controller/tests/use_paste.rs` | 101 |
 | `crates/snipdeck-app/src/crash.rs` (inline) | 16 |
 | `crates/snipdeck-app/src/demo.rs` (inline) | 3 |
 | `crates/snipdeck-app/src/diag.rs` (inline) | 3 |
