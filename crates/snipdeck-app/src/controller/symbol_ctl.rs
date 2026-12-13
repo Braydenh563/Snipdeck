@@ -188,6 +188,8 @@ where
 
     /// Writes `payload` for a paste or a copy, with the toast and the paste-key steps of [`use_text`](Self::use_text).
     fn use_payload(&mut self, payload: &Payload, mode: UseMode, name: &str) -> UseResult {
+        // A paste still putting the user's clipboard back would be snapshotted as theirs.
+        self.begin_use();
         let route = self.model.route();
         let pasted_into = self.model.target().map(|t| t.app.clone());
         self.refocus_for_paste(mode, &route);

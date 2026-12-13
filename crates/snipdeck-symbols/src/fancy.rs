@@ -172,28 +172,34 @@ pub fn fancy(text: &str, style: FancyStyle) -> String {
         .collect()
 }
 
-/// Every styled character back to the plain one it was made from (`𝐇` → `H`, `Ａ` → `A`, `①` → `1`), and the
-/// same without the styled forms of the space and of punctuation (fullwidth `，` `！` `（`, U+3000).
-fn plain_maps() -> &'static [std::collections::HashMap<char, char>; 2] {
-    static MAP: std::sync::OnceLock<[std::collections::HashMap<char, char>; 2]> =
+/// Every styled character back to the plain one it was made from (`𝐇` → `H`, `Ａ` → `A`, `①` → `1`, `ɪ` → `i`).
+/// This is the Plain row's map: it takes back whatever a style could have written.
+fn plain_map() -> &'static std::collections::HashMap<char, char> {
+    static MAP: std::sync::OnceLock<std::collections::HashMap<char, char>> =
         std::sync::OnceLock::new();
     MAP.get_or_init(|| {
         let mut all = std::collections::HashMap::new();
-        let mut letters = std::collections::HashMap::new();
         for style in FancyStyle::ALL {
             let math = math_of(style);
             for c in ' '..='~' {
                 let styled = convert_char(c, style, math.as_ref());
                 if styled != c {
                     all.insert(styled, c);
-                    if c.is_ascii_alphanumeric() {
-                        letters.insert(styled, c);
-                    }
                 }
             }
         }
-        [all, letters]
+        all
     })
+}
+
+/// A letter of the Mathematical Alphanumeric Symbols block: only a style writes these.
+fn is_maths_letter(c: char) -> bool {
+    matches!(c, '\u{1D400}'..='\u{1D7FF}')
+}
+
+/// A letter that block leaves to Letterlike Symbols (`ℝ`, `ℎ`, `ℬ`): maths text, but also ordinary text.
+fn is_letterlike_hole(c: char) -> bool {
+    matches!(c, '\u{2100}'..='\u{214F}') && plain_map().contains_key(&c)
 }
 
 /// The combining marks other generators put on every letter for "underline" and "strikethrough": low line,
@@ -202,32 +208,54 @@ fn is_decoration(c: char) -> bool {
     matches!(c, '\u{0332}' | '\u{0333}' | '\u{0335}' | '\u{0336}')
 }
 
-fn unstyled(text: &str, map: &std::collections::HashMap<char, char>) -> String {
-    text.chars()
-        .filter(|c| !is_decoration(*c))
+fn undecorated(text: &str) -> impl Iterator<Item = char> + '_ {
+    text.chars().filter(|c| !is_decoration(*c))
+}
+
+/// `text` with every styled letter, digit and fullwidth character mapped back to plain ASCII, and the combining
+/// underline and strike marks removed; all else stays. The Plain row's text.
+#[must_use]
+pub fn plain(text: &str) -> String {
+    let map = plain_map();
+    undecorated(text)
         .map(|c| map.get(&c).copied().unwrap_or(c))
         .collect()
 }
 
-/// `text` with every styled letter, digit and fullwidth character mapped back to plain ASCII, and the combining
-/// underline and strike marks removed; all else stays.
-#[must_use]
-pub fn plain(text: &str) -> String {
-    unstyled(text, &plain_maps()[0])
-}
-
-/// `text` as the letters and digits it was typed in: every styled letter and digit (maths alphabets, circled,
-/// fullwidth, small caps) back to plain and the combining underline and strike marks removed. Punctuation and
-/// the space stay as they are: fullwidth ones are ordinary Japanese and Chinese text (audit 4, tools 2), unless
-/// the text also has a fullwidth letter or digit, which only the Fullwidth style makes; then they came from it too.
-/// Every style and every preview starts from this, so a styled text never feeds another style (Bold of bold is
-/// bold, not a mix).
+/// `text` as the letters and digits it was typed in: the maths alphabets (bold, italic, script, fraktur,
+/// double-struck, sans-serif, monospace) back to plain and the combining underline and strike marks removed.
+/// Nothing else is touched: circled, fullwidth and small-capital characters, the Letterlike letters on their own
+/// and fullwidth punctuation are ordinary text (`２０２４年，東京！`, `x ∈ ℝ`, `①`, `ɪ`; audit 5, tools 1) and only
+/// the Plain row ([`plain`]) takes them back. A Letterlike letter (the `ℝ` of double-struck `ℝeal`) folds only
+/// next to a maths letter. Every style and every preview starts from this, so a maths-styled text never feeds
+/// another style (Bold of bold is bold, not a mix).
 #[must_use]
 pub fn unstyle(text: &str) -> String {
-    let fullwidth_letters = text
-        .chars()
-        .any(|c| matches!(c, '\u{FF10}'..='\u{FF19}' | '\u{FF21}'..='\u{FF3A}' | '\u{FF41}'..='\u{FF5A}'));
-    unstyled(text, &plain_maps()[usize::from(!fullwidth_letters)])
+    let map = plain_map();
+    let chars: Vec<char> = undecorated(text).collect();
+    let mut out = String::with_capacity(text.len());
+    let mut i = 0;
+    while i < chars.len() {
+        if !(is_maths_letter(chars[i]) || is_letterlike_hole(chars[i])) {
+            out.push(chars[i]);
+            i += 1;
+            continue;
+        }
+        let run = chars[i..]
+            .iter()
+            .take_while(|c| is_maths_letter(**c) || is_letterlike_hole(**c))
+            .count();
+        let fold = chars[i..i + run].iter().any(|c| is_maths_letter(*c));
+        out.extend(chars[i..i + run].iter().map(|c| {
+            if fold {
+                map.get(c).copied().unwrap_or(*c)
+            } else {
+                *c
+            }
+        }));
+        i += run;
+    }
+    out
 }
 
 /// `text` with `style` applied to the byte `range` only (`None` clears the style there). The range is first

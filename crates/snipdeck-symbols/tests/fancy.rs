@@ -143,28 +143,78 @@ fn applying_a_style_leaves_cjk_punctuation_and_spaces_alone() {
 
 // ---- Unstyle: every styled letter back to plain text, so a style never feeds another ----------------------
 
-#[test]
-fn unstyle_round_trips_every_style() {
-    // Letters, digits, the Letterlike holes (h, B, C...) and small caps' q and x.
-    let word = "HelloWorld0123456789qxzhHBCEFIJLMNPQRZegoy";
-    // A space and punctuation stay as typed in every style but Fullwidth (U+3000 and ！ are CJK text, kept).
-    let line = "Hello, World! 42 qx";
-    for style in FancyStyle::ALL {
-        assert_eq!(unstyle(&fancy(word, style)), word, "{style:?}");
-        if style != FancyStyle::Fullwidth {
-            assert_eq!(unstyle(&fancy(line, style)), line, "{style:?}");
-        }
-    }
-    // Fullwidth letters mark the text as made by Fullwidth: its space and punctuation come back too.
-    assert_eq!(unstyle(&fancy(line, FancyStyle::Fullwidth)), line);
-    // Without one they are Japanese or Chinese text and stay.
-    assert_eq!(unstyle("你好，Tom！\u{3000}ok"), "你好，Tom！\u{3000}ok");
+/// The styles written from the Mathematical Alphanumeric Symbols block (U+1D400-1D7FF).
+fn math_styles() -> impl Iterator<Item = FancyStyle> {
+    FancyStyle::ALL.into_iter().filter(|s| {
+        !matches!(
+            s,
+            FancyStyle::Circled | FancyStyle::Fullwidth | FancyStyle::SmallCaps
+        )
+    })
 }
 
 #[test]
-fn unstyle_of_a_styled_text_equals_the_plain_text_for_every_style_pair() {
+fn unstyle_round_trips_every_maths_style() {
+    // Letters, digits and the Letterlike holes (h, B, C, R...) of a styled word come back whole.
+    let word = "HelloWorld0123456789qxzhHBCEFIJLMNPQRZegoy";
+    // A space and punctuation stay as typed.
+    let line = "Hello, World! 42 qx";
+    for style in math_styles() {
+        assert_eq!(unstyle(&fancy(word, style)), word, "{style:?}");
+        assert_eq!(unstyle(&fancy(line, style)), line, "{style:?}");
+    }
+}
+
+#[test]
+fn unstyle_leaves_characters_the_user_typed() {
+    // Audit 5, tools 1: these are text, not output of a style, and the automatic fold must not touch them.
+    for typed in [
+        "２０２４年，東京！",
+        "x \u{2208} \u{211D}",
+        "\u{2460}\u{2461}",
+        "\u{26A}",
+        "ɪ",
+        "Ｔｏｍ，\u{3000}ok",
+        "\u{24B6}\u{24D0}",
+        "ʜɪ",
+        "\u{210E}",
+        "\u{211D}\u{210D}",
+    ] {
+        assert_eq!(unstyle(typed), typed, "{typed:?}");
+    }
+    // The fancy styles that are not maths ones stay out of the automatic fold, and the Plain row still undoes them.
+    for style in [
+        FancyStyle::Circled,
+        FancyStyle::Fullwidth,
+        FancyStyle::SmallCaps,
+    ] {
+        let styled = fancy("Hi 42", style);
+        assert_eq!(unstyle(&styled), styled, "{style:?}");
+    }
+    assert_eq!(plain(&fancy("Hi 42", FancyStyle::Circled)), "Hi 42");
+    assert_eq!(plain(&fancy("Hi 42", FancyStyle::Fullwidth)), "Hi 42");
+    assert_eq!(plain(&fancy("hi", FancyStyle::SmallCaps)), "hi");
+}
+
+#[test]
+fn a_letterlike_hole_folds_only_inside_a_run_of_maths_letters() {
+    // `ℝeal` in double-struck: the capital R has no code point in the maths block, so it sits in Letterlike Symbols.
+    let styled = fancy("Real", FancyStyle::DoubleStruck);
+    assert!(styled.starts_with('\u{211D}'));
+    assert_eq!(unstyle(&styled), "Real");
+    assert_eq!(
+        unstyle(&format!("{styled} \u{211D}")),
+        "Real \u{211D}",
+        "a hole after a space is a typed letter"
+    );
+    assert_eq!(unstyle("\u{211D}"), "\u{211D}");
+    assert_eq!(unstyle("x \u{2208} \u{211D}"), "x \u{2208} \u{211D}");
+}
+
+#[test]
+fn unstyle_of_a_styled_text_equals_the_plain_text_for_every_maths_style_pair() {
     let text = "Snip Deck 42";
-    for a in FancyStyle::ALL {
+    for a in math_styles() {
         assert_eq!(
             unstyle(&fancy(&unstyle(&fancy(text, a)), a)),
             unstyle(&fancy(text, a))
@@ -174,6 +224,26 @@ fn unstyle_of_a_styled_text_equals_the_plain_text_for_every_style_pair() {
                 fancy(&unstyle(&fancy(text, a)), b),
                 fancy(text, b),
                 "{a:?} then {b:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_circled_fullwidth_or_small_caps_text_restyles_through_plain() {
+    // These three are not folded automatically (their characters are also ordinary text), so the Plain row
+    // is the way back before another style.
+    let text = "Snip Deck 42";
+    for a in [
+        FancyStyle::Circled,
+        FancyStyle::Fullwidth,
+        FancyStyle::SmallCaps,
+    ] {
+        for b in FancyStyle::ALL {
+            assert_eq!(
+                fancy(&unstyle(&plain(&fancy(text, a))), b),
+                fancy(text, b),
+                "{a:?} then plain then {b:?}"
             );
         }
     }

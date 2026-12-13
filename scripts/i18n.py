@@ -232,6 +232,24 @@ def load_glossary():
     return json.loads(GLOSSARY.read_text(encoding="utf-8"))["terms"]
 
 
+def load_register():
+    """The per-locale register rules from scripts/glossary.json: {locale: {"when_source", "avoid", "allow"}}."""
+    if not GLOSSARY.exists():
+        return {}
+    return json.loads(GLOSSARY.read_text(encoding="utf-8")).get("register", {})
+
+
+def register_problems(lang, src, tr, register):
+    """The translation addresses the user in the wrong register (de must say du, fr vous)."""
+    rule = register.get(lang)
+    if not rule or any(part in src for part in rule.get("allow", [])):
+        return []
+    hit = re.search(rule["avoid"], tr)
+    if not hit and re.search(rule["when_source"], src, re.I):
+        hit = re.search(rule["avoid_with_source"], tr)
+    return [f'uses the wrong register ("{hit.group(0)}"), this locale addresses the user with {rule["name"]}'] if hit else []
+
+
 def same_is_fine(lang, src):
     """A translation equal to its source is fine for technical tokens and for the cognates of a locale."""
     if src in SAME_BY_LOCALE.get(lang, ()):
@@ -249,7 +267,7 @@ def abbreviation_end(text):
     return bool(re.search(r"(?<![^\W\d_])[^\W\d_]{1,4}\.$", text.rstrip()))
 
 
-def style_problems(lang, source, form, glossary=()):
+def style_problems(lang, source, form, glossary=(), register=None):
     """House-style problems of one translated form against its source form (both escaped as in the po)."""
     src, tr = unescape(source), unescape(form)
     out = []
@@ -278,6 +296,7 @@ def style_problems(lang, source, form, glossary=()):
         for word in term.get("avoid", {}).get(lang, []):
             if word.lower() in tr.lower():
                 out.append(f'term "{term["id"]}" should not use "{word}"')
+    out += register_problems(lang, src, tr, register or {})
     return out
 
 
@@ -285,7 +304,7 @@ def problems_of(lang, keys, plurals, have):
     """Structural problems of one locale's entries: the wrong number of plural forms, or a
     translation whose {} placeholders differ from its source's."""
     count = PLURAL_FORMS[lang][0]
-    glossary = load_glossary()
+    glossary, register = load_glossary(), load_register()
     out = []
     for key in keys:
         entry = have.get(key)
@@ -302,7 +321,7 @@ def problems_of(lang, keys, plurals, have):
             source = plural if (plural is not None and (i > 0 or count == 1)) else key[1]
             if not same_placeholders(form, source):
                 out.append(f'{lang}: "{key[1]}" form {i} has placeholders {placeholders(form)}, source {placeholders(source)}')
-            for why in style_problems(lang, source, form, glossary):
+            for why in style_problems(lang, source, form, glossary, register):
                 out.append(f'{lang}: "{key[1]}" form {i} {why}')
     return out
 

@@ -426,6 +426,9 @@ where
         let Route::Paste { .. } = route else {
             return false;
         };
+        // The expansion's own paste may still be putting the user's clipboard back: this one
+        // would snapshot the expansion text as theirs and leave it there.
+        self.begin_use();
         let (app, window) = self
             .model
             .target()

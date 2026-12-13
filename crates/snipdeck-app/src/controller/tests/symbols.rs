@@ -845,3 +845,19 @@ fn a_blank_formatted_text_writes_nothing() {
     );
     assert_eq!(w.ctl.services().clipboard.written.len(), 0);
 }
+
+#[test]
+fn a_symbol_paste_waits_for_the_paste_still_restoring_the_clipboard() {
+    let mut w = world();
+    w.ctl.use_item(w.ids[0], UseMode::Paste);
+    assert!(
+        w.ctl.paste_pending(),
+        "the first paste's restore is still to come"
+    );
+    w.ctl.use_symbol(&emoji(), UseMode::Paste);
+    assert!(
+        super::capture_stack::restore_came_between_two_writes(&w),
+        "{:?}",
+        w.ctl.services().clipboard.log
+    );
+}

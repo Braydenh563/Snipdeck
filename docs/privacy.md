@@ -94,7 +94,9 @@ settings (Settings ▸ Privacy & security ▸ Diagnostics & feedback).
 3. Delete `%LOCALAPPDATA%\Snipdeck`: the library, daily backups, settings, drafts and logs. Uninstalling with
    Setup removes the program and the temporary paste folder (`%USERPROFILE%\Snipdeck paste files`) and asks
    whether to delete that folder too (default No; a silent uninstall never does); the portable zip has no
-   uninstaller. See "Uninstalling" in [`user-guide.md`](user-guide.md). (Store build: uninstall the app; Windows deletes its
+   uninstaller: before you delete the folder, turn off **Show Snipdeck in the Explorer right-click menu** and
+   **Start with Windows** in Settings, or run `Snipdeck.bat uninstall`, so the registry entries above go too. See
+   "Uninstalling" in [`user-guide.md`](user-guide.md). (Store build: uninstall the app; Windows deletes its
    data.)
 
 Snipdeck has no payment data. **Support Snipdeck** opens a donation page (buymeacoffee.com) in your browser only when you press it; that page, not Snipdeck, handles any payment, and nothing changes in the app either way. Vulnerabilities: see

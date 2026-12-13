@@ -721,6 +721,10 @@ pub struct OwnerLedger {
     generation: u64,
     emptied: bool,
     own_sequence: u32,
+    /// The latest write was a restore of content that was not excluded itself: the privacy
+    /// markers on it are Snipdeck's (they keep a clipboard manager from recording the restore),
+    /// not a source's request to be left out.
+    restored_visible: bool,
 }
 
 impl OwnerLedger {
@@ -729,7 +733,25 @@ impl OwnerLedger {
     pub fn begin_write(&mut self) -> u64 {
         self.generation += 1;
         self.emptied = false;
+        self.restored_visible = false;
         self.generation
+    }
+
+    /// The write that just began puts a snapshot back; `snapshot_excluded` says whether the
+    /// snapshot itself asked to be left out (a password manager's copy).
+    pub fn restored(&mut self, snapshot_excluded: bool) {
+        self.restored_visible = !snapshot_excluded;
+    }
+
+    /// Whether the content found by `excluded_markers` (the markers on the clipboard exclude
+    /// it) really asks to be left out: not when the markers are the ones Snipdeck stamped on its
+    /// own restore of an ordinary copy, which is still on the clipboard, untouched, and ours.
+    pub fn excludes(&self, excluded_markers: bool, still_owner: bool, sequence: u32) -> bool {
+        excluded_markers
+            && !(self.restored_visible
+                && !self.emptied
+                && still_owner
+                && sequence == self.own_sequence)
     }
 
     /// The write was closed with the clipboard at `sequence`.
@@ -1524,6 +1546,47 @@ mod tests {
         let generation = ledger.begin_write();
         ledger.wrote(sequence);
         generation
+    }
+
+    #[test]
+    fn markers_stamped_by_our_restore_of_an_ordinary_copy_do_not_exclude_it() {
+        let mut ledger = OwnerLedger::default();
+        written(&mut ledger, 10);
+        // The restore: our own empty, then the snapshot put back, closed at sequence 12.
+        ledger.destroyed();
+        ledger.begin_write();
+        ledger.restored(false);
+        ledger.wrote(12);
+        assert!(!ledger.excludes(true, true, 12));
+        // Nothing to exclude in the first place.
+        assert!(!ledger.excludes(false, true, 12));
+    }
+
+    #[test]
+    fn a_restore_of_a_copy_that_asked_to_be_left_out_stays_excluded() {
+        let mut ledger = OwnerLedger::default();
+        ledger.begin_write();
+        ledger.restored(true);
+        ledger.wrote(12);
+        assert!(ledger.excludes(true, true, 12));
+    }
+
+    #[test]
+    fn markers_on_anything_but_our_untouched_restore_exclude() {
+        let mut ledger = OwnerLedger::default();
+        ledger.begin_write();
+        ledger.restored(false);
+        ledger.wrote(12);
+        // Another app copied since: it owns the clipboard, or the number moved, or it was
+        // emptied.
+        assert!(ledger.excludes(true, false, 12));
+        assert!(ledger.excludes(true, true, 13));
+        ledger.destroyed();
+        assert!(ledger.excludes(true, true, 12));
+        // A later write of ours (a paste) is not a restore.
+        ledger.begin_write();
+        ledger.wrote(14);
+        assert!(ledger.excludes(true, true, 14));
     }
 
     #[test]

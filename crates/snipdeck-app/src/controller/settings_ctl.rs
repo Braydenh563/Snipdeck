@@ -981,7 +981,7 @@ where
         self.undo = None;
         self.item_editor_cancel();
         self.parked_editor = None;
-        self.queue.reset();
+        self.end_stack();
         self.index_cache.reset();
         self.clear_history();
         // The key record may have gone (forgotten) or stayed (with its password). A Hello copy

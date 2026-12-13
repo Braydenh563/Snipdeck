@@ -106,6 +106,26 @@ impl PasteQueue {
         }
     }
 
+    /// Drops `items` from the run's order (they were deleted, trashed or erased): the position
+    /// stays on the item it was on, and an offered item that is gone is no longer offered.
+    pub fn forget(&mut self, items: &[ItemId]) {
+        let next = self.next;
+        let mut at = 0;
+        let mut before = 0;
+        self.order.retain(|id| {
+            let keep = !items.contains(id);
+            if !keep && at < next {
+                before += 1;
+            }
+            at += 1;
+            keep
+        });
+        self.next -= before;
+        if self.offered.is_some_and(|id| items.contains(&id)) {
+            self.offered = None;
+        }
+    }
+
     /// Forgets the run; the next press starts again from the first item.
     pub fn reset(&mut self) {
         *self = Self::default();
@@ -126,6 +146,20 @@ mod tests {
             queue.used(item);
         }
         next
+    }
+
+    #[test]
+    fn forgetting_items_keeps_the_position_on_the_item_it_was_on() {
+        let source = Source::Stack;
+        let order = ids(4);
+        let mut queue = PasteQueue::default();
+        assert_eq!(press(&mut queue, source, &order), Next::Item(order[0]));
+        assert_eq!(press(&mut queue, source, &order), Next::Item(order[1]));
+        // One pasted item and the next one to come go; the position follows.
+        queue.forget(&[order[0], order[2]]);
+        assert_eq!(queue.position(), 1);
+        assert_eq!(press(&mut queue, source, &order), Next::Item(order[3]));
+        assert_eq!(press(&mut queue, source, &order), Next::Finished);
     }
 
     #[test]

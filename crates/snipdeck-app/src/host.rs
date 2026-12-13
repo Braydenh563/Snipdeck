@@ -153,8 +153,8 @@ impl ClipboardText for snipdeck_platform::windows::clipboard::WinClipboard {
         Self::forget_pasted_files_waiting(self);
     }
     fn read_history(&mut self) -> Vec<String> {
-        // Unverified on Windows (see `snipdeck_platform::clipboard_history`). Blocks until Windows
-        // answers; the entry the clipboard holds now is dropped, as `{clipboard}` is that one.
+        // Unverified on Windows (see `snipdeck_platform::clipboard_history`). Windows answers on a
+        // worker thread and the wait is capped at two seconds (audit 5 M22); the entry the clipboard holds now is dropped, as `{clipboard}` is that one.
         let current = Self::read_text(self);
         let Ok(snipdeck_platform::clipboard_history::HistoryRead::Entries(entries)) =
             snipdeck_platform::clipboard_history::read_current_session()
@@ -180,13 +180,15 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
                 if let Some((_, text)) = self.copy_arrives.take() {
                     use snipdeck_platform::payload::{Data, Payload};
                     self.written.extend(Payload::new(vec![Data::Text(text)]));
+                    self.note_written();
+                    self.held_excluded = self.arrival_excluded;
                     self.sequence += 1;
                 }
             } else {
                 *after -= 1;
             }
         }
-        self.written.last()?.data().iter().find_map(|d| match d {
+        self.current()?.data().iter().find_map(|d| match d {
             snipdeck_platform::payload::Data::Text(text) => Some(text.clone()),
             _ => None,
         })
@@ -195,12 +197,7 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
         self.held_history.clone()
     }
     fn read_rich(&mut self) -> snipdeck_platform::clipboard_watch::RichClip {
-        if self.held_excluded
-            || self
-                .written
-                .last()
-                .is_some_and(snipdeck_platform::payload::Payload::is_private)
-        {
+        if self.content_excluded() {
             return snipdeck_platform::clipboard_watch::RichClip {
                 excluded: true,
                 ..Default::default()
@@ -220,14 +217,14 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
         }
     }
     fn has_image(&mut self) -> bool {
-        self.written.last().is_some_and(|p| {
+        self.current().is_some_and(|p| {
             p.data()
                 .iter()
                 .any(|d| matches!(d, snipdeck_platform::payload::Data::Png(_)))
         })
     }
     fn read_png(&mut self) -> Option<Vec<u8>> {
-        let written = self.written.last().and_then(|p| {
+        let written = self.current().and_then(|p| {
             p.data().iter().find_map(|d| match d {
                 snipdeck_platform::payload::Data::Png(png) => Some(png.clone()),
                 _ => None,
@@ -284,6 +281,11 @@ pub trait TargetSource {
     /// have activated itself for text entry). [`Refocus::None`] if there is no Target or Windows
     /// refused; [`Refocus::InFront`] when it needed nothing, so no wait before the keys.
     fn refocus(&self) -> Refocus;
+    /// Whether one of Snipdeck's own windows holds the foreground right now, so a key sent to
+    /// "the app" would reach Snipdeck itself. `false` (the default) where the host cannot tell.
+    fn own_foreground(&self) -> bool {
+        false
+    }
     /// Where the Target's text caret is on the screen, in physical pixels, if it has a system
     /// caret. Read before a popup takes the foreground. `None` (the default) means "unknown":
     /// the Picker then opens at the mouse.
@@ -461,6 +463,7 @@ pub struct FakeTargets {
     /// A Target change that happens once the flag is raised (from another thread, as a typed
     /// key would be).
     switch: Rc<RefCell<Option<TargetSwitch>>>,
+    own_foreground: Rc<Cell<bool>>,
 }
 
 impl FakeTargets {
@@ -478,7 +481,13 @@ impl FakeTargets {
             fullscreen: Rc::default(),
             monitors: Rc::default(),
             switch: Rc::default(),
+            own_foreground: Rc::default(),
         }
+    }
+
+    /// Sets whether one of Snipdeck's own windows holds the foreground.
+    pub fn set_own_foreground(&self, own: bool) {
+        self.own_foreground.set(own);
     }
 
     /// Changes the Target to `target` the first time it is read after `flag` is raised.
@@ -561,6 +570,10 @@ impl TargetSource for FakeTargets {
         } else {
             Refocus::None
         }
+    }
+
+    fn own_foreground(&self) -> bool {
+        self.own_foreground.get()
     }
 
     fn caret(&self) -> Option<ScreenRect> {

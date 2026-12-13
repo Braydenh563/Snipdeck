@@ -71,6 +71,8 @@ struct EditorCore<S, C: Clipboard, K, T> {
     tags_shown: RefCell<Vec<(String, bool)>>,
     /// Whether the window showed the extra fields (More options) at the last height fit.
     more_shown: Cell<bool>,
+    /// [`crate::language::changes`] when the window was last drawn.
+    language: Cell<u64>,
     /// Asks for a draft while an editor is open.
     autosave: slint::Timer,
     /// Redraws this window (registered with `binding::register_redraw`).
@@ -137,6 +139,7 @@ where
                 raise: Cell::new(0),
                 tags_shown: RefCell::new(Vec::new()),
                 more_shown: Cell::new(false),
+                language: Cell::new(crate::language::changes()),
                 autosave: slint::Timer::default(),
                 redraw: Rc::new(move || {
                     if let Some(core) = weak.upgrade() {
@@ -209,6 +212,11 @@ where
             }
         }
         apply_state(&window, &view);
+        // A new language: the lines worded here only when typing changes them are worded again.
+        if crate::language::changed_since(&self.language) && !fresh {
+            self.show_trigger_notes(&window);
+            reword_size(&window);
+        }
         if !fresh {
             // A refusal under More options opens it without the toggle: fit the window to it.
             if more_changed(&self.more_shown, window.get_more_shown()) {
@@ -935,6 +943,12 @@ fn show_part(w: &ui::ItemEditor, target: usize) {
         target
     };
     set_parts(w, &parts, target);
+}
+
+/// Words the size line of the content again, from the parts the window holds.
+fn reword_size(w: &ui::ItemEditor) {
+    let bytes: usize = w.get_parts().iter().map(|p| p.len()).sum();
+    w.set_content_size(wording::size_text(w, u64::try_from(bytes).unwrap_or(u64::MAX)).into());
 }
 
 /// Puts `parts` in the window with part `shown` in the field.

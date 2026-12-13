@@ -127,6 +127,26 @@ pub fn excluded_by_markers(markers: Markers) -> bool {
         || markers.can_include_in_history == Some(0)
 }
 
+/// The markers among the `formats` of a snapshot (format id and bytes), given the ids the
+/// three markers are registered under (0: not registered, never matches).
+#[must_use]
+pub fn markers_in(
+    formats: &[(u32, Vec<u8>)],
+    exclude_monitor: u32,
+    viewer_ignore: u32,
+    history: u32,
+) -> Markers {
+    let has = |id: u32| id != 0 && formats.iter().any(|(format, _)| *format == id);
+    Markers {
+        exclude_from_monitoring: has(exclude_monitor),
+        viewer_ignore: has(viewer_ignore),
+        can_include_in_history: formats
+            .iter()
+            .find(|(format, _)| history != 0 && *format == history)
+            .and_then(|(_, bytes)| dword(bytes)),
+    }
+}
+
 /// The value of a `DWORD` format's bytes (little-endian); `None` for fewer than four bytes.
 #[must_use]
 pub fn dword(bytes: &[u8]) -> Option<u32> {
@@ -136,6 +156,30 @@ pub fn dword(bytes: &[u8]) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn markers_are_found_among_a_snapshots_formats() {
+        use super::{excluded_by_markers, markers_in};
+        let plain = [(13, b"x".to_vec()), (0xC001, vec![1])];
+        assert!(!excluded_by_markers(markers_in(
+            &plain, 0xC010, 0xC011, 0xC012
+        )));
+        let kept = [(13, b"x".to_vec()), (0xC012, vec![1, 0, 0, 0])];
+        assert!(!excluded_by_markers(markers_in(
+            &kept, 0xC010, 0xC011, 0xC012
+        )));
+        for marked in [
+            vec![(0xC010, vec![])],
+            vec![(0xC011, vec![])],
+            vec![(0xC012, vec![0, 0, 0, 0])],
+        ] {
+            assert!(excluded_by_markers(markers_in(
+                &marked, 0xC010, 0xC011, 0xC012
+            )));
+        }
+        // An unregistered id (0) is never a match.
+        assert!(!excluded_by_markers(markers_in(&[(0, vec![])], 0, 0, 0)));
+    }
+
     #[test]
     fn rich_flavours_cap_and_parse() {
         use super::{MAX_RICH_BYTES, rich_flavours};

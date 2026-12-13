@@ -26,7 +26,7 @@ use crate::{
     native_window::fit_when_settled,
     settings::{HotkeyAction, Hotkeys},
     settings_binding::{
-        HotkeyRefusal, SettingsHost, arm_settings_save, dock_edge_index, dock_edge_of,
+        HotkeyRefusal, Registered, SettingsHost, arm_settings_save, dock_edge_index, dock_edge_of,
         hotkey_refusal_text, key_chips, try_register, with_hotkey, without_hotkey,
     },
     toast::ToastMessage,
@@ -227,14 +227,18 @@ where
             }
         };
         let paused = self.controller.borrow().hotkeys_paused();
-        if let Some(failure) = try_register(self.host.as_ref(), paused, action, &current, &next) {
+        let registered = try_register(self.host.as_ref(), paused, action, &current, &next);
+        if let Registered::Refused(failure) = registered {
             self.refuse_hotkey(index, HotkeyRefusal::Refused(failure), combo);
             redraw_all();
             return;
         }
         self.set_conflict(index, String::new());
         self.act(|ctl| {
-            ctl.clear_hotkey_problem(action);
+            match &registered {
+                Registered::Done(problems) => ctl.set_hotkey_problems(problems),
+                _ => ctl.clear_hotkey_problem(action),
+            }
             ctl.update_settings(|s| s.hotkeys = next);
         });
     }
