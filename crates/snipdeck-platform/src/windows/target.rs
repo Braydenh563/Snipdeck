@@ -303,6 +303,16 @@ impl TargetTracker {
         }
     }
 
+    /// Whether one of Snipdeck's own windows (any window of this process) holds the foreground
+    /// now, read from the system, not from the last event: a copy key sent then would reach
+    /// Snipdeck, not an app.
+    #[must_use]
+    pub fn own_foreground(&self) -> bool {
+        // SAFETY: no arguments, no preconditions.
+        let foreground = unsafe { GetForegroundWindow() };
+        !foreground.is_invalid() && self.inner.is_own(foreground)
+    }
+
     /// The Target now: the last foreign foreground window, probed.
     ///
     /// `None` when there is no such window (none yet, or it was closed). While the panel has

@@ -163,6 +163,25 @@ fn choosing_a_theme_applies_it_toasts_it_and_writes_it_after_the_quiet_time() {
 }
 
 #[test]
+fn resetting_the_appearance_section_and_its_undo_change_the_main_list_at_once() {
+    let temp = tempfile::tempdir().expect("dir");
+    let mut w = saving_world(temp.path());
+    w.ctl.set_row_density(RowDensity::Compact);
+    assert_eq!(w.ctl.main_screen().view_mode, ViewMode::Compact);
+
+    w.ctl.reset_settings_section(1);
+    assert_eq!(w.ctl.settings().row_density, RowDensity::Comfortable);
+    assert_eq!(
+        w.ctl.main_screen().view_mode,
+        ViewMode::Comfortable,
+        "the list does not wait for a restart (audit 5 bindings 1)"
+    );
+    assert!(w.ctl.undo_settings_reset().is_some());
+    assert_eq!(w.ctl.settings().row_density, RowDensity::Compact);
+    assert_eq!(w.ctl.main_screen().view_mode, ViewMode::Compact);
+}
+
+#[test]
 fn row_density_is_a_setting_the_main_lists_follow_and_the_panel_ignores() {
     let temp = tempfile::tempdir().expect("dir");
     let mut w = saving_world(temp.path());

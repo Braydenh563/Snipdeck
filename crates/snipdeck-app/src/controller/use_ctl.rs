@@ -498,70 +498,12 @@ where
 
     // ---- Quick capture and paste next --------------------------------------------------------
 
-    /// The capture hotkey: saves the text selected in the app the user is in, or else the text on
-    /// the clipboard, as a new item at the top of the default list (the list the Panel shows), and
-    /// says so in a toast with Undo. With neither, the toast says what to do.
-    pub fn quick_capture(&mut self) {
-        // Read before the selection copy borrows the clipboard, so the fallback is what the user
-        // had copied, never the copy of the selection.
-        let clip = self.services.clipboard.read_rich();
-        if let Some(text) = self.grab_selection() {
-            self.save_rich(Some(&text), None, None);
-            return;
-        }
-        self.save_clip(&clip);
-    }
-
-    /// The Panel's add-from-clipboard button and the Quick capture command: the clipboard text
-    /// only. The Panel has the focus then, so a copy would not reach the app the selection is in.
-    /// `false` when there was nothing to capture (the toast says so).
-    pub fn capture_clipboard(&mut self) -> bool {
-        let clip = self.services.clipboard.read_rich();
-        self.save_clip(&clip)
-    }
-
-    fn save_clip(&mut self, clip: &snipdeck_platform::clipboard_watch::RichClip) -> bool {
-        // A source that asked to be left out (a password manager) is not saved.
-        if clip.excluded || clip.text.as_deref().is_none_or(|t| t.trim().is_empty()) {
-            self.show_toast(neutral(ToastMessage::NothingToCapture));
-            return false;
-        }
-        self.save_rich(
-            clip.text.as_deref(),
-            clip.html.as_deref(),
-            clip.rtf.as_deref(),
-        );
-        true
-    }
-
-    /// The text selected in the Target, copied with Ctrl+C and read back, with the clipboard put
-    /// back as it was (as `{selection}` does). `None` when nothing is selected, the Target does
-    /// not answer, or a copy would be unsafe there (a console, or a Target that is not pasted
-    /// into with Ctrl+V).
-    fn grab_selection(&mut self) -> Option<String> {
-        let route = self.model.route();
-        let app = self.model.target().map(|t| t.app.clone());
-        if !crate::selection::copy_is_safe(&route, app.as_deref()) {
-            return None;
-        }
-        let mut env = Env {
-            clipboard: &mut self.services.clipboard,
-            keyboard: &mut self.services.keyboard,
-            timing: &mut self.services.timing,
-        };
-        // The copy of the selection is the app's own: the Recent listener must not store it.
-        if let Some(gate) = &self.recent_gate {
-            gate.set(false);
-        }
-        let text = crate::selection::capture(&mut env).filter(|t| !t.trim().is_empty());
-        self.sync_recent_gate();
-        text
-    }
-
     /// The Main window's Save from clipboard: saves the clipboard text at the top of the list the
     /// window has open (the first list of its board, or a new list there when the board has none),
     /// never a list the Panel shows. The item is selected and a toast says so, with Show.
     pub fn quick_capture_main(&mut self) {
+        // A paste that is still putting the user's clipboard back would be read as the copy.
+        self.drain_paste();
         let clip = self.services.clipboard.read_rich();
         if clip.excluded {
             self.show_toast(neutral(ToastMessage::NothingToSave));
@@ -751,7 +693,19 @@ where
     }
 
     /// Saves `text` with the HTML and RTF flavours that came with it, as a capture.
-    fn save_rich(&mut self, text: Option<&str>, html: Option<&str>, rtf: Option<&[u8]>) {
+    pub(super) fn save_rich(&mut self, text: Option<&str>, html: Option<&str>, rtf: Option<&[u8]>) {
+        self.save_shaped(text, html, rtf, false);
+    }
+
+    /// [`save_rich`](Self::save_rich) that can seal the text: a Sensitive item is stored sealed,
+    /// with no preview and none of the formatted flavours.
+    pub(super) fn save_shaped(
+        &mut self,
+        text: Option<&str>,
+        html: Option<&str>,
+        rtf: Option<&[u8]>,
+        sensitive: bool,
+    ) {
         let current = self.model.list().map(|l| l.id);
         let toast = match capture::default_list(&self.store, current) {
             Ok(Some(list)) => {
@@ -760,13 +714,18 @@ where
                     crate::paste_create::kind_of_text,
                 );
                 // Looked up before the save, so the new copy does not find itself.
-                let twin = text.and_then(|t| crate::duplicate::find_text(&self.store, t));
+                let twin = text
+                    .filter(|_| !sensitive)
+                    .and_then(|t| crate::duplicate::find_text(&self.store, t));
                 let saved = capture::capture_with(
                     &mut self.store,
                     &list,
                     text,
-                    (html, rtf),
-                    capture::Shape::plain(kind),
+                    if sensitive { (None, None) } else { (html, rtf) },
+                    capture::Shape {
+                        sensitive,
+                        ..capture::Shape::plain(kind)
+                    },
                     snipdeck_core::Placement::First,
                     self.clock.now(),
                 );
@@ -798,6 +757,12 @@ where
         self.show_toast(toast);
     }
 
+    /// No stack, or every item of it has been pasted.
+    pub(super) fn stack_walk_over(&self) -> bool {
+        self.stack.is_empty()
+            || self.queue.position_in(paste_next::Source::Stack) >= self.stack.len()
+    }
+
     pub(super) fn stack_view(&self) -> Option<StackView> {
         if self.stack.is_empty() {
             return None;
@@ -807,7 +772,14 @@ where
             .stack
             .get(position)
             .and_then(|id| self.store.item(*id).ok())
-            .map(|i| i.title)
+            .map(|i| {
+                // The title the list shows: an untitled item is named by its first line (audit 5).
+                if i.title.trim().is_empty() {
+                    i.preview.lines().next().unwrap_or_default().to_owned()
+                } else {
+                    i.title
+                }
+            })
             .unwrap_or_default();
         Some(StackView {
             count: self.stack.len(),
@@ -853,6 +825,38 @@ where
         self.queue.reset();
     }
 
+    /// Whether `item` is gone from the library or the Trash holds it (a read that fails for any
+    /// other reason leaves it standing: the next press finds out).
+    fn item_is_gone(&self, item: ItemId) -> bool {
+        matches!(
+            self.store.item(item),
+            Err(snipdeck_store::Error::NotFound { .. })
+        )
+    }
+
+    /// Drops the marked items that were deleted, trashed or erased from the stack (and from the
+    /// run that walks it), so a gone item cannot be offered again and again. The run keeps its
+    /// place; a stack with nothing left ends.
+    pub(super) fn prune_stack(&mut self) {
+        if self.stack.is_empty() {
+            return;
+        }
+        let gone: Vec<ItemId> = self
+            .stack
+            .iter()
+            .copied()
+            .filter(|id| self.item_is_gone(*id))
+            .collect();
+        if gone.is_empty() {
+            return;
+        }
+        self.stack.retain(|id| !gone.contains(id));
+        self.queue.forget(&gone);
+        if self.stack.is_empty() {
+            self.end_stack();
+        }
+    }
+
     /// Paste previous (the stack bar's Back, or its shortcut): the next Paste next pastes again
     /// the item pasted last. At the first item it says so.
     pub fn paste_back(&mut self) {
@@ -893,6 +897,8 @@ where
     /// pinned items) or of the list the Panel shows. See [`paste_next`].
     pub fn paste_next(&mut self) -> Option<UseResult> {
         self.on_target_changed();
+        // An item purged since the last refresh must not hold the run's end back.
+        self.prune_stack();
         let pinned = self.model.pinned();
         let (source, ids) = match (self.model.board(), self.model.list()) {
             _ if !self.stack.is_empty() => (paste_next::Source::Stack, self.stack.clone()),
@@ -924,7 +930,16 @@ where
                 "none"
             },
         );
-        match self.queue.peek(source, || ids) {
+        let mut next = self.queue.peek(source, || ids);
+        // A walk of a list or the pinned strip copied its order when it began: an item deleted
+        // since is passed over, not offered again at every press.
+        while let paste_next::Next::Item(item) = next
+            && self.item_is_gone(item)
+        {
+            self.queue.forget(&[item]);
+            next = self.queue.peek(source, Vec::new);
+        }
+        match next {
             paste_next::Next::Item(item) => {
                 let used = self.use_item(item, UseMode::Paste);
                 crate::trace!("paste next: {item:?} -> {used:?}");
@@ -957,7 +972,7 @@ where
     /// [`paste_tick`](Self::paste_tick) every [`PASTE_TICK`](super::PASTE_TICK) while so).
     #[must_use]
     pub fn paste_pending(&self) -> bool {
-        self.paste.is_some()
+        self.paste.is_some() || self.grab_pending()
     }
 
     /// Sets what runs when a paste starts waiting for its target. The host arms the polling
@@ -969,7 +984,7 @@ where
     /// Whether the caller should start the timer chain that polls the waiting paste: true once
     /// per paste, until [`paste_timer_next`](Self::paste_timer_next) ends the chain.
     pub fn claim_paste_timer(&mut self) -> bool {
-        if self.paste.is_none() || self.paste_timer {
+        if !self.paste_pending() || self.paste_timer {
             return false;
         }
         self.paste_timer = true;
@@ -979,8 +994,15 @@ where
     /// One tick of the chain: looks at the paste and says whether to tick again.
     pub fn paste_timer_next(&mut self) -> bool {
         self.paste_tick();
-        self.paste_timer = self.paste.is_some();
+        self.grab_tick();
+        self.paste_timer = self.paste_pending();
         self.paste_timer
+    }
+
+    /// Whether a tick since the last call finished a paste or a grab: the windows are redrawn then, though the
+    /// chain may go on (a grab that found nothing selected holds the chain for its grace).
+    pub fn take_tick_changed(&mut self) -> bool {
+        std::mem::take(&mut self.tick_changed)
     }
 
     /// One look at the waiting paste, without sleeping: when it is over, the toast, the
@@ -996,14 +1018,17 @@ where
             &mut self.services.timing,
         );
         match polled {
-            Some(used) => self.finish_use(
-                waiting.pending.item(),
-                &waiting.route,
-                waiting.pasted_into.as_deref(),
-                waiting.sequence_before,
-                &used,
-                waiting.toasted,
-            ),
+            Some(used) => {
+                self.tick_changed = true;
+                self.finish_use(
+                    waiting.pending.item(),
+                    &waiting.route,
+                    waiting.pasted_into.as_deref(),
+                    waiting.sequence_before,
+                    &used,
+                    waiting.toasted,
+                );
+            }
             None => self.paste = Some(waiting),
         }
     }
@@ -1012,7 +1037,7 @@ where
     /// clipboard). That ends at most [`RESTORE_DELAY`](snipdeck_platform::pipeline::RESTORE_DELAY)
     /// after its key, so a quick second click waits briefly and is never turned away. A use that
     /// starts forgets the last one's length.
-    fn begin_use(&mut self) {
+    pub(super) fn begin_use(&mut self) {
         self.drain_paste();
         self.last_use_chars = None;
     }
@@ -1020,9 +1045,10 @@ where
     /// Runs a waiting paste to its end now (a new use must not start over it: two pastes would
     /// share one clipboard).
     pub fn drain_paste(&mut self) {
-        while self.paste.is_some() {
+        while self.paste.is_some() || self.grab.is_some() {
             self.paste_tick();
-            if self.paste.is_some() {
+            self.grab_tick();
+            if self.paste.is_some() || self.grab.is_some() {
                 self.services.timing.sleep(super::PASTE_TICK);
             }
         }

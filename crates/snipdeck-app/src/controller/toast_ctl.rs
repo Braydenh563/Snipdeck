@@ -143,6 +143,20 @@ where
         }
     }
 
+    /// The stack bar's Paste next button: the hotkey's paste, and the Panel gets out of the way only
+    /// once the walk has come to its end. Hiding after every item would send the user back to the
+    /// Panel for each of the rest (the hotkey does not hide it either).
+    pub fn stack_next_clicked(&mut self) -> Vec<Effect> {
+        let Some(used) = self.paste_next() else {
+            return Vec::new();
+        };
+        if self.stack_walk_over() {
+            self.after_use(&used)
+        } else {
+            Vec::new()
+        }
+    }
+
     /// The stack bar's Back button: Paste previous, then the first-use tip for its shortcut.
     pub fn stack_back_clicked(&mut self) {
         self.paste_back();

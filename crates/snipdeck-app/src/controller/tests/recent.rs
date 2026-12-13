@@ -832,3 +832,21 @@ fn a_recent_row_follows_the_click_settings() {
     assert_eq!(w.ctl.recent_click(id, ClickKind::Middle), Vec::new());
     assert_eq!(counts(&w), (3, 2));
 }
+
+#[test]
+fn a_recent_paste_waits_for_the_paste_still_restoring_the_clipboard() {
+    let mut w = recent_world_at_outlook();
+    w.ctl.on_clipboard_change(&copied("paste me"));
+    let id = w.ctl.recent_entries()[0].id;
+    w.ctl.use_item(w.ids[0], UseMode::Paste);
+    assert!(
+        w.ctl.paste_pending(),
+        "the first paste's restore is still to come"
+    );
+    w.ctl.recent_use(id, UseMode::Paste);
+    assert!(
+        super::capture_stack::restore_came_between_two_writes(&w),
+        "{:?}",
+        w.ctl.services().clipboard.log
+    );
+}
