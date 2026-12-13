@@ -3786,12 +3786,13 @@ fn the_quick_sheet_keeps_the_keys_scrolls_and_hands_the_focus_back() {
             focus_label(r.window()).is_some(),
             "the keyboard is on the Panel again"
         );
-        // Hiding the Panel clears the sheet.
-        press(r.window(), "?");
-        slint::platform::update_timers_and_animations();
-        assert!(r.ui.get_shortcuts_open());
-        r.ctl.borrow_mut().hide();
-        r.binding.redraw();
+        // Hiding the Panel clears the sheet (the hotkey hides, shows, and hides it again, as a user does).
+        r.binding.hotkey(HotkeyAction::TogglePanel);
+        r.binding.hotkey(HotkeyAction::TogglePanel);
+        assert!(r.window().is_visible());
+        r.ui.set_shortcuts_open(true);
+        r.binding.hotkey(HotkeyAction::TogglePanel);
+        assert!(!r.window().is_visible());
         assert!(
             !r.ui.get_shortcuts_open(),
             "a hidden Panel forgets the sheet"
