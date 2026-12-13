@@ -465,6 +465,20 @@ pub const ACK_TIMEOUT_MS: u32 = 5_000;
 /// How long a second launch waits for the mailbox lock (another second launch may hold it for up to
 /// [`ACK_TIMEOUT_MS`]).
 pub const LOCK_TIMEOUT_MS: u32 = ACK_TIMEOUT_MS + 1_000;
+/// How long the first instance waits before it takes a Save from the mailbox, so the launches
+/// Explorer started for one selection (the classic menu runs the verb once per file) are joined
+/// into one request, one toast and one Undo.
+pub const SAVE_JOIN_MS: u64 = 300;
+
+/// Whether a second launch carrying `request` waits for the first instance's answer. A Save does
+/// not: it puts the files in the mailbox, signals and exits, so a selection of many files is not
+/// served one launch at a time, and a first instance that is still starting up never makes the
+/// launches show the "did not answer" box.
+#[must_use]
+pub fn waits_for_ack(request: &crate::handover::Request) -> bool {
+    !matches!(request, crate::handover::Request::Save(_))
+}
+
 /// How many times a second launch starts over when the first instance exits under it (a Quit
 /// followed at once by a new start), before it reports a problem.
 pub const MAX_HANDOVER_ATTEMPTS: u8 = 3;
@@ -1067,6 +1081,17 @@ mod tests {
 #[cfg(test)]
 mod second_launch_tests {
     use super::*;
+
+    #[test]
+    fn a_save_hands_over_and_leaves_but_every_other_request_waits_for_the_answer() {
+        use crate::handover::{Request, SaveBatch, SaveMode};
+        let save = Request::Save(
+            SaveBatch::from_arguments(SaveMode::Files, &[r"C:\a.txt"]).expect("a batch"),
+        );
+        assert!(!waits_for_ack(&save));
+        assert!(waits_for_ack(&Request::Show));
+        assert!(waits_for_ack(&Request::OpenFile(r"C:\a.snipdeck".into())));
+    }
 
     #[test]
     fn an_ack_ends_the_hand_over() {

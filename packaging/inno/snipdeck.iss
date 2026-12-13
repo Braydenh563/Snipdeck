@@ -144,15 +144,17 @@ Name: "{autodesktop}\Snipdeck"; Filename: "{app}\snipdeck.exe"; Tasks: desktopic
 
 [Registry]
 ; Leftovers: the app writes these itself; Setup writes nothing and only removes them on uninstall.
+; dontcreatekey on every one: without it a "none" line still creates its (empty) key, which for
+; Explorer's verbs is a dead entry in every file's menu (scripts/installer_check.py requires it).
 ; The list equals "registry_leftovers" in packaging/registration.json and Get-RegistryLeftovers in
 ; tools/launcher/data.ps1 (scripts/installer_check.py compares them).
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Snipdeck"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; ValueType: none; ValueName: "Snipdeck"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Snipdeck"; Flags: dontcreatekey uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; ValueType: none; ValueName: "Snipdeck"; Flags: dontcreatekey uninsdeletevalue
 ; The data folder the app records when it is not the default (crates/snipdeck-platform/src/data_record.rs).
-Root: HKCU; Subkey: "Software\Snipdeck"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Snipdeck"; ValueType: none; Flags: dontcreatekey uninsdeletekey
 ; Explorer's right-click entries (crates/snipdeck-platform/src/explorer_menu.rs): the app writes them.
-Root: HKCU; Subkey: "Software\Classes\*\shell\Snipdeck.SaveFile"; ValueType: none; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\*\shell\Snipdeck.SavePath"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\*\shell\Snipdeck.SaveFile"; ValueType: none; Flags: dontcreatekey uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\*\shell\Snipdeck.SavePath"; ValueType: none; Flags: dontcreatekey uninsdeletekey
 ; File association and URL scheme, written from packaging/registration.json (per user, so under Software\Classes).
 Root: HKCU; Subkey: "Software\Classes\.snipdeck"; ValueType: string; ValueName: ""; ValueData: "Snipdeck.Archive"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\Snipdeck.Archive"; ValueType: string; ValueName: ""; ValueData: "Snipdeck archive"; Flags: uninsdeletekey
