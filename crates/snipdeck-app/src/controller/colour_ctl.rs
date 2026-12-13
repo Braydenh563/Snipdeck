@@ -17,6 +17,7 @@ use snipdeck_platform::{
 use snipdeck_store::Trashable;
 
 use super::{Controller, Effect, HomeCache, Library, UseResult, failed, success};
+use crate::history::{Action, Change, Record};
 use crate::host::ClipboardText;
 use crate::{
     capture::Destination,
@@ -409,6 +410,9 @@ where
             return false;
         }
         self.remember_colour(c);
+        if to == SaveTarget::NewPalette {
+            self.palette_rename_offer = Some((destination.id, destination.name.clone()));
+        }
         if self.library_changed() {
             self.model.select_item(id);
         }
@@ -423,6 +427,51 @@ where
             made_list,
         );
         true
+    }
+
+    /// The palette a "Save to… New palette…" just made, with its default name, once: the Colours
+    /// tab puts that name into an inline rename.
+    pub fn take_palette_rename_offer(&mut self) -> Option<(ListId, String)> {
+        self.palette_rename_offer.take()
+    }
+
+    /// Gives palette `id` the name `text` (trimmed). A blank, invalid or unchanged name keeps the
+    /// current one and returns false.
+    pub fn rename_palette(&mut self, id: ListId, text: &str) -> bool {
+        let Ok(name) = Name::new(text.trim()) else {
+            return false;
+        };
+        let now = self.clock.now();
+        let done = self.store.list(id).and_then(|before| {
+            if before.name == name {
+                return Ok(false);
+            }
+            let mut list = before.clone();
+            list.name = name;
+            list.updated_at = now;
+            self.store.update_list(&list)?;
+            self.record_step(
+                Action::List,
+                vec![Change::Rewrite {
+                    before: Record::List(before),
+                    after: Record::List(list),
+                }],
+            );
+            Ok(true)
+        });
+        match done {
+            Ok(true) => {
+                self.clear_colour_caches();
+                self.main.mark_stale();
+                self.library_changed();
+                true
+            }
+            Ok(false) => false,
+            Err(_) => {
+                self.show_toast(failed());
+                false
+            }
+        }
     }
 
     /// The home list that exists now: the remembered one, else the first list on any board that

@@ -358,6 +358,16 @@ where
         ToastMessage::NothingToSave => t.invoke_nothing_to_save(),
         ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),
         ToastMessage::MasterNotChanged => t.invoke_master_not_changed(),
+        ToastMessage::PaletteCopied { count, how } => {
+            let how = snipdeck_colour::PaletteCopy::ALL
+                .iter()
+                .position(|h| h == how)
+                .unwrap_or(0);
+            t.invoke_palette_copied(
+                i32::try_from(*count).unwrap_or(i32::MAX),
+                i32::try_from(how).unwrap_or(0),
+            )
+        }
         ToastMessage::TooLargeToSave => t.invoke_too_large_to_save(),
         ToastMessage::NoListToSave => t.invoke_no_list_to_save(),
         ToastMessage::NothingToPasteNext => t.invoke_nothing_to_paste_next(),

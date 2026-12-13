@@ -126,6 +126,13 @@ export global ColourState {
     in property <string> name-text;
     in-out property <string> input-text;
     in property <string> input-error;
+    // "Save to… New palette…" made a palette: its name is in an inline field (selected, focused) until Enter or Esc.
+    // The host sets `rename-text`, `rename-open` and counts `rename-seq` up; Enter reports the text, Esc keeps the name.
+    in-out property <bool> rename-open: false;
+    in-out property <string> rename-text;
+    in-out property <int> rename-seq: 0;
+    callback palette-renamed(string);
+    callback rename-ended();
     in property <string> values-error;
     // Chips.
     in property <[ColourSwatch]> recents;
@@ -1126,7 +1133,7 @@ export component ColoursView inherits Rectangle {
     property <int> popup-now: ColourState.popup;
     property <int> save-to-now: ColourState.save-to-ticks;
     property <int> type-now: ColourState.type-ticks;
-    property <bool> typing: input.has-focus || other-field.has-focus || root.channel-focus >= 0;
+    property <bool> typing: input.has-focus || other-field.has-focus || root.channel-focus >= 0 || ColourState.rename-open;
 
     background: Theme.bg-surface;
 
@@ -1136,7 +1143,11 @@ export component ColoursView inherits Rectangle {
         ColourState.text-focused = false;
         ColourState.popup = 0;
         ColourState.dropdown-open = false;
-        if (root.focus-on-open) { input.focus(); }
+        // The value is selected, so the first key typed replaces it (blind test 5, M8).
+        if (root.focus-on-open) {
+            input.focus();
+            input.select-all();
+        }
         // `changed typing` does not fire for the focus taken here, before it starts watching: the Panel must still leave
         // Ctrl+Z and Ctrl+C to the field.
         ColourState.text-focused = root.typing;
@@ -1562,6 +1573,29 @@ export component ColoursView inherits Rectangle {
 
                 // ---- Saved ----------------------------------------------------------------------
                 SectionTitle { text: @tr("Saved"); }
+                // The palette a "New palette…" save just made: its name, selected, ready to be typed over.
+                if ColourState.rename-open: TextField {
+                    text <=> ColourState.rename-text;
+                    label: @tr("Palette name");
+                    description: @tr("Enter keeps the name, Esc keeps the default");
+                    focus-request: ColourState.rename-seq;
+                    accepted(t) => { ColourState.palette-renamed(t); }
+                    key-intercept(event) => {
+                        if (event.text == Key.Escape) {
+                            ColourState.rename-open = false;
+                            ColourState.rename-ended();
+                            return true;
+                        }
+                        return false;
+                    }
+                    changed has-focus => {
+                        if (!self.has-focus && ColourState.rename-open) {
+                            // The keyboard left the field (a click elsewhere): the name stays as it is.
+                            ColourState.rename-open = false;
+                            ColourState.rename-ended();
+                        }
+                    }
+                }
                 HorizontalLayout {
                     padding-left: Space.s2;
                     padding-right: Space.s2;

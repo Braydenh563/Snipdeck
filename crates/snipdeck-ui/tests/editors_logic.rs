@@ -1265,6 +1265,36 @@ ui_tests! {
         assert!(open <= 700.0 && closed >= 380.0, "closed {closed}, open {open}");
     }
 
+    fn the_long_text_note_is_in_view_above_the_button_bar_even_in_a_short_window() {
+        let (ui, _log) = item_editor();
+        ui.set_content_large(true);
+        ui.set_content_size("35 KB".into());
+        ui.window().set_size(slint::LogicalSize::new(560.0, ui.get_min_window_height()));
+        settle();
+        let note = i_slint_backend_testing::ElementQuery::from_root(&ui)
+            .match_descendants()
+            .find_all()
+            .into_iter()
+            .find(|e| e.accessible_label().is_some_and(|l| l.starts_with("This text is 35 KB")))
+            .expect("the long-text note");
+        let save = find(&ui, "Save", AccessibleRole::Button);
+        let (note_bottom, save_top) = (
+            note.absolute_position().y + note.size().height,
+            save.absolute_position().y,
+        );
+        assert!(note_bottom <= save_top, "the note ends at {note_bottom}, the buttons start at {save_top}");
+        assert!(note.absolute_position().y >= 0.0, "and it starts inside the window");
+    }
+
+    fn the_editor_never_asks_for_a_window_below_its_minimum_at_large_text() {
+        let (ui, _log) = item_editor();
+        ui.set_more_open(false);
+        ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(2.25);
+        settle();
+        let (fit, min) = (ui.get_fit_height(), ui.get_min_window_height());
+        assert!(fit >= min, "the fit height {fit} is below the minimum {min}");
+    }
+
     fn with_more_options_open_a_new_text_item_still_starts_in_the_content() {
         let (ui, _log) = item_editor();
         ui.set_is_new(true);
@@ -2454,6 +2484,19 @@ ui_tests! {
             "Snipdeck saves a copy of your library once a day and keeps the newest 12, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything."), "{help}");
     }
 
+    fn typing_99_for_the_backups_to_keep_makes_sixty_not_nine() {
+        let (ui, log) = settings();
+        find(&ui, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["keep:8"]);
+        for digit in ["9", "9"] {
+            press(ui.window(), digit);
+            settle();
+        }
+        assert_eq!(take(&log), ["keep:9", "keep:60"]);
+        let spin = find(&ui, "Daily backups to keep", AccessibleRole::Spinbox);
+        assert_eq!(spin.accessible_description().as_deref(), Some("Highest: 60"));
+    }
+
     fn home_and_page_keys_do_not_change_the_daily_backups_to_keep() {
         let (ui, log) = settings();
         ui.set_backups_keep(30);
@@ -2484,12 +2527,13 @@ ui_tests! {
         assert!(take(&log).is_empty(), "a number below the minimum is not applied yet");
         typed("0");
         assert_eq!(take(&log), ["width:350"]);
-        // Past the maximum starts over with the new digit; Enter keeps what is typed.
+        // Past the maximum the number becomes the maximum (not the last digit), and the field says so.
         typed("9");
-        typed("\n");
-        assert_eq!(take(&log), ["width:284"], "Enter clamps what was typed to the minimum");
+        assert_eq!(take(&log), ["width:480"], "3509 is more than the panel can be: it is 480");
         let spin = find(&ui, "Panel width", AccessibleRole::Spinbox);
-        assert_eq!(spin.accessible_description().as_deref(), Some("Lowest: 284"), "the field says why 9 became 284");
+        assert_eq!(spin.accessible_description().as_deref(), Some("Highest: 480"), "the field says why 3509 became 480");
+        typed("\n");
+        assert_eq!(take(&log), ["width:480"], "Enter keeps the limit");
         press_key(&ui, Key::UpArrow);
         assert_eq!(take(&log), ["width:330"], "Up steps by ten");
     }

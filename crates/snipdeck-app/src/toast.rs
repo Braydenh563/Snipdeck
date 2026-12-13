@@ -171,6 +171,13 @@ pub enum ToastMessage {
     /// "The library could not be unlocked or changed. Nothing was changed." (a master password step
     /// failed after Settings was closed, so the form could not say so)
     MasterNotChanged,
+    /// "Copied {count} colours as {how}" (a palette copied whole from its menu)
+    PaletteCopied {
+        /// How many colours went out.
+        count: usize,
+        /// The way they were written.
+        how: snipdeck_colour::PaletteCopy,
+    },
     /// "That text is too large to save" (quick capture over 5 MB)
     TooLargeToSave,
     /// "There is no list to save into. Add a list first."

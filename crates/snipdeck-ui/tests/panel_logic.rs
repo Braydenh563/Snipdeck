@@ -846,6 +846,43 @@ ui_tests! {
         assert_eq!(add.accessible_description().as_deref(), Some("Add (Ctrl+Enter)"));
     }
 
+    // Blind test 5, L6 and L7: Cancel and Esc keep the draft; in Code, Enter adds a line.
+    fn cancel_keeps_the_draft_and_code_takes_enter_as_a_new_line() {
+        let (ui, log) = start();
+        ui.on_is_multi_line(|text| text.contains('\n'));
+        ui.set_add_list_name("Work".into());
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        type_text(ui.window(), "half a thought");
+        find(&ui, "Cancel", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert!(!missing(&ui, "New item in Work", AccessibleRole::Button), "folded");
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        let field = find(&ui, "New item", AccessibleRole::TextInput);
+        assert_eq!(field.accessible_value().as_deref(), Some("half a thought"), "the draft is back");
+        press(ui.window(), &key(Key::Escape));
+        settle();
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        let field = find(&ui, "New item", AccessibleRole::TextInput);
+        assert_eq!(field.accessible_value().as_deref(), Some("half a thought"), "Esc keeps it too");
+        // Code: Enter adds a line and Ctrl+Enter saves.
+        find(&ui, "Code", AccessibleRole::RadioButton).invoke_accessible_default_action();
+        settle();
+        take(&log);
+        let add = find(&ui, "Add item", AccessibleRole::Button);
+        assert_eq!(add.accessible_description().as_deref(), Some("Add (Ctrl+Enter)"));
+        // Back in the box (Ctrl+N takes the keyboard to it again), Enter adds a line.
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        press(ui.window(), &key(Key::Return));
+        settle();
+        assert!(take(&log).is_empty(), "Enter in Code does not save");
+        let field = find(&ui, "New item", AccessibleRole::TextInput);
+        assert!(field.accessible_value().unwrap_or_default().contains('\n'), "it added a line");
+    }
+
     fn more_options_hands_the_chosen_kind_and_sensitive_to_the_full_editor() {
         let (ui, log) = start();
         ui.set_add_list_name("Work".into());

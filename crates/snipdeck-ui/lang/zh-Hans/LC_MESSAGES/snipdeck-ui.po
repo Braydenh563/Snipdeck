@@ -202,8 +202,11 @@ msgstr "给片段添加标签后，就能在这里找到它。"
 msgid "Add an item, or move items here from another list."
 msgstr "添加片段，或从其他列表移动到这里。"
 
-msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
-msgstr "添加片段…（Enter保存，Shift+Enter换行）"
+msgid "Add an item… (Shift+Enter: new line)"
+msgstr "添加片段…（Shift+Enter：换行）"
+
+msgid "Add code… (Ctrl+Enter saves)"
+msgstr "添加代码…（Ctrl+Enter 保存）"
 
 msgid "Add item"
 msgstr "添加片段"
@@ -549,6 +552,9 @@ msgstr "构建日期"
 msgid "CMYK"
 msgstr "CMYK"
 
+msgid "CSS variables"
+msgstr "CSS 变量"
+
 msgid "Calendar"
 msgstr "日历"
 
@@ -849,6 +855,10 @@ msgstr "Ctrl O"
 
 msgid "Copied"
 msgstr "已复制"
+
+msgid "Copied {} colour as {}"
+msgid_plural "Copied {} colours as {}"
+msgstr[0] "已将 {} 种颜色复制为{}"
 
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "已复制 {}。此屏幕启用了 HDR，因此数值为近似值。"
@@ -1463,6 +1473,9 @@ msgstr "Enter添加一行，Ctrl+Enter保存。"
 msgid "Enter creates “{}” in {}"
 msgstr "按 Enter 创建“{}”（位于 {}）"
 
+msgid "Enter keeps the name, Esc keeps the default"
+msgstr "按 Enter 保留名称，按 Esc 保留默认名称"
+
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr "输入主密码以使用资料库中的敏感片段。其他片段始终可用。"
 
@@ -2018,6 +2031,9 @@ msgstr "其片段将移到下方的列表。可以撤销。"
 
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "其片段将移到此看板上的{}。可以撤销。"
+
+msgid "JSON"
+msgstr "JSON"
 
 msgid "JSON string"
 msgstr "JSON 字符串"
@@ -3028,6 +3044,13 @@ msgstr "调色板操作"
 msgid "Palette actions…"
 msgstr "调色板操作…"
 
+msgid "Palette name"
+msgstr "调色板名称"
+
+msgid "Palette {}, {} colour"
+msgid_plural "Palette {}, {} colours"
+msgstr[0] "调色板 {}，{} 种颜色"
+
 msgid "Palettes keep your colours"
 msgstr "调色板保存你的颜色"
 
@@ -3686,6 +3709,9 @@ msgstr "玫瑰色"
 
 msgid "Rules"
 msgstr "规则"
+
+msgid "SCSS"
+msgstr "SCSS"
 
 msgid "Sans-serif"
 msgstr "无衬线"
@@ -4356,6 +4382,9 @@ msgstr "标签"
 
 msgid "Tags…"
 msgstr "标签…"
+
+msgid "Tailwind"
+msgstr "Tailwind"
 
 msgid "Take screenshot"
 msgstr "截图"
@@ -5424,6 +5453,9 @@ msgstr "颜色更改"
 
 msgid "colour color dot tint hue accent section"
 msgstr "颜色 色彩 圆点 色调 强调色 分组 区块"
+
+msgid "comma-separated text"
+msgstr "逗号分隔的文本"
 
 msgid "copy clone twice"
 msgstr "复制 克隆 两次"

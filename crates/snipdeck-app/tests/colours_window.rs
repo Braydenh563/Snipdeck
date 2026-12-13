@@ -797,6 +797,94 @@ fn save_to_lists_every_list_then_new_list_and_new_palette_which_make_one_each() 
     );
 }
 
+/// Saves the current colour to "New palette…" and returns the palette's id and default name.
+fn save_to_new_palette(r: &Rig) -> (snipdeck_core::ListId, String) {
+    r.state().invoke_input_edited("#3a7bd5".into());
+    let n = r.state().get_save_targets().row_count();
+    let known: Vec<_> = r
+        .ctl
+        .borrow()
+        .colour_save_targets()
+        .iter()
+        .map(|t| t.id)
+        .collect();
+    r.state().invoke_save(i32::try_from(n - 1).unwrap());
+    r.settle();
+    let made = r
+        .ctl
+        .borrow()
+        .colour_save_targets()
+        .into_iter()
+        .find(|t| !known.contains(&t.id))
+        .expect("the new palette");
+    (made.id, made.name)
+}
+
+fn list_name(r: &Rig, id: snipdeck_core::ListId) -> String {
+    r.ctl
+        .borrow()
+        .store()
+        .list(id)
+        .unwrap()
+        .name
+        .as_str()
+        .to_owned()
+}
+
+#[test]
+fn a_new_palette_puts_its_name_in_a_focused_selected_field_and_typing_then_enter_renames_it() {
+    let r = rig(false, (320, 640));
+    let (id, default) = save_to_new_palette(&r);
+    assert!(
+        r.state().get_rename_open(),
+        "the name is offered for editing"
+    );
+    assert_eq!(r.state().get_rename_text(), default.as_str());
+    assert_eq!(
+        r.focus_label().as_deref(),
+        Some("Palette name"),
+        "the field has the keyboard"
+    );
+    // The name is selected: the first key replaces it.
+    for c in "Brand".chars() {
+        r.press(&c.to_string());
+    }
+    assert_eq!(r.state().get_rename_text(), "Brand");
+    r.press(&key(Key::Return));
+    assert!(!r.state().get_rename_open(), "Enter closes the field");
+    assert_eq!(list_name(&r, id), "Brand");
+    assert!(r.h.component.get_colours_open(), "the tab stays open");
+}
+
+#[test]
+fn esc_in_the_palette_name_keeps_the_default_and_leaves_the_panel_open() {
+    let r = rig(false, (320, 640));
+    let (id, default) = save_to_new_palette(&r);
+    for c in "Nope".chars() {
+        r.press(&c.to_string());
+    }
+    r.press(&key(Key::Escape));
+    assert!(!r.state().get_rename_open(), "Esc closes the field");
+    assert_eq!(list_name(&r, id), default, "the default name stays");
+    assert!(
+        r.h.component.get_colours_open(),
+        "Esc went to the field, not the Panel"
+    );
+}
+
+#[test]
+fn enter_on_an_untouched_or_blank_palette_name_keeps_the_default_and_a_new_list_offers_no_rename() {
+    let r = rig(false, (320, 640));
+    let (id, default) = save_to_new_palette(&r);
+    r.press(&key(Key::Return));
+    assert_eq!(list_name(&r, id), default);
+    // A plain new list is not offered a rename.
+    let n = r.state().get_save_targets().row_count();
+    r.state().invoke_save(i32::try_from(n - 2).unwrap());
+    r.settle();
+    assert!(!r.state().get_rename_open());
+}
+
 #[test]
 fn page_up_and_down_step_brightness_in_the_wheel_and_the_square() {
     let r = rig(false, (420, 700));
@@ -954,6 +1042,19 @@ fn a_printable_key_with_no_field_focused_starts_the_input_line() {
     r.press("g");
     r.press("r");
     assert_eq!(r.state().get_input_text().as_str(), "gr");
+}
+
+/// Blind 5, M8: a field the keyboard lands in has its value selected, so typing replaces it.
+#[test]
+fn typing_in_the_colour_field_replaces_the_old_value() {
+    let r = rig(false, (320, 640));
+    r.state().invoke_input_edited("#2870d4".into());
+    r.tab_to("Picker");
+    r.tab_to("Colour");
+    for c in "#ff8800".chars() {
+        r.press(&c.to_string());
+    }
+    assert_eq!(r.state().get_input_text().as_str(), "#ff8800");
 }
 
 #[test]

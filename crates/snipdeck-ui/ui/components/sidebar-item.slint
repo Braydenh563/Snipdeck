@@ -44,8 +44,9 @@ export component SidebarItem inherits Rectangle {
     height: max(Space.hit, Type.line-base + Space.s2);
     border-radius: Radius.md;
     background: touch.pressed ? Theme.bg-sunken : root.selected ? Theme.bg-selected : root.hovered ? Theme.bg-hover : transparent;
-    border-width: root.drop-target ? 2px : Theme.hc-border != transparent ? 1px : 0px;
-    border-color: root.drop-target ? Theme.focus-ring : Theme.hc-border;
+    // The open view is outlined as well as filled: its fill is close to the hover fill in the Light theme (blind test 5, M2).
+    border-width: root.drop-target ? 2px : (Theme.hc-border != transparent || root.selected) ? 1px : 0px;
+    border-color: root.drop-target ? Theme.focus-ring : Theme.hc-border != transparent ? Theme.hc-border : Theme.accent;
     forward-focus: scope;
     accessible-role: list-item;
     accessible-label: root.label;

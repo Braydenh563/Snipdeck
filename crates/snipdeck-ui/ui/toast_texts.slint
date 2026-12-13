@@ -155,6 +155,16 @@ export global ToastTexts {
     pure public function master-not-changed() -> string {
         return @tr("The library could not be unlocked or changed. Nothing was changed.");
     }
+    // A palette copied whole: how many colours, and the way (by position in the palette menu's "Copy all as" rows).
+    pure public function palette-copied(count: int, how: int) -> string {
+        return @tr("Copied {} colour as {}" | "Copied {} colours as {}" % count, count,
+            how == 0 ? @tr("HEX")
+            : how == 1 ? @tr("CSS variables")
+            : how == 2 ? @tr("SCSS")
+            : how == 3 ? @tr("JSON")
+            : how == 4 ? @tr("Tailwind")
+            : @tr("comma-separated text"));
+    }
     pure public function nothing-to-capture() -> string {
         return @tr("Nothing to capture: select or copy text first");
     }

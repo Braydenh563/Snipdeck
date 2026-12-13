@@ -173,11 +173,16 @@ export component ClockTab inherits Rectangle {
     // Keyboard focus is on the tab.
     in property <bool> focus-visible: false;
     callback clicked();
+    // The pointer came to or left the tab, or the keyboard did: its box in window coordinates, for the window's tooltip
+    // (the tab is an icon, so its name is what the tooltip says).
+    callback tip(left: length, top: length, box-width: length, box-height: length, on: bool);
 
     property <bool> hovered: touch.has-hover;
 
     height: max(Space.s8, Type.line-base + Space.s3);
     width: Space.s8;
+    changed hovered => { root.tip(root.absolute-position.x, root.absolute-position.y, root.width, root.height, root.hovered || root.focus-visible); }
+    changed focus-visible => { root.tip(root.absolute-position.x, root.absolute-position.y, root.width, root.height, root.hovered || root.focus-visible); }
     background: root.hovered && !root.selected ? Theme.bg-hover : transparent;
     border-top-left-radius: Radius.sm;
     border-top-right-radius: Radius.sm;

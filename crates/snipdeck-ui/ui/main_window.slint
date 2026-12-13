@@ -1012,6 +1012,18 @@ export component MainWindow inherits Window {
             : s == MainSection.trash ? 3 : s == MainSection.list ? 4 + index : 4 + root.n-lists + index;
     }
     property <int> nav-selected: root.flat-of(root.section, root.section-index);
+    pure function nav-with-count(label: string, count: int) -> string {
+        return count >= 0 ? label + ", " + @tr("{} item" | "{} items" % count, count) : label;
+    }
+    property <string> nav-cursor-text: root.nav-cursor == 0 ? root.nav-with-count(@tr("All items"), root.count-all)
+        : root.nav-cursor == 1 ? root.nav-with-count(@tr("Pinned"), root.count-pinned)
+        : root.nav-cursor == 2 ? root.nav-with-count(@tr("Recent"), root.count-recent)
+        : root.nav-cursor == 3 ? root.nav-with-count(@tr("Trash"), root.count-trash)
+        : root.nav-cursor < 4 + root.n-lists && root.nav-cursor - 4 < root.lists.length
+            ? root.nav-with-count(root.lists[root.nav-cursor - 4].label, root.lists[root.nav-cursor - 4].count)
+        : root.nav-cursor - 4 - root.n-lists < root.tags.length
+            ? root.nav-with-count(root.tags[root.nav-cursor - 4 - root.n-lists].label, root.tags[root.nav-cursor - 4 - root.n-lists].count)
+        : "";
 
     function open-section(flat: int) {
         root.nav-cursor = flat;
@@ -1368,7 +1380,10 @@ export component MainWindow inherits Window {
         root.recent-save-open = true;
     }
 
+    // The menu now open came from the keyboard (the Menu key), so its first row carries the ring.
+    property <bool> menu-keyed: false;
     function close-menus() {
+        root.menu-keyed = false;
         root.recent-menu-open = false;
         root.recent-save-open = false;
         root.item-menu-open = false;
@@ -1779,6 +1794,9 @@ export component MainWindow inherits Window {
                 background: Theme.bg-app;
                 accessible-role: AccessibleRole.list;
                 accessible-label: @tr("Navigation");
+                // The cursor's row, said as it moves: the focus stays on this list, so the row is its value
+                // (blind test 5, M4). The open view stays the one marked selected.
+                accessible-value: nav-scope.has-focus ? root.nav-cursor-text : "";
 
                 VerticalLayout {
                     // Board switcher, level with the toolbar, and the fold button at the right end of the
@@ -1893,6 +1911,7 @@ export component MainWindow inherits Window {
                                     }
                                     if (event.text == Key.Menu || (event.modifiers.shift && event.text == Key.F10)) {
                                         if (root.nav-cursor >= 3) {
+                                            root.menu-keyed = true;
                                             root.open-nav-menu(root.nav-cursor, root.view-w, nav-flick.absolute-position.y + nav-flick.content-y + root.nav-row-top(root.nav-cursor) + root.nav-row-h / 2);
                                         }
                                         return accept;
@@ -2853,6 +2872,7 @@ export component MainWindow inherits Window {
                                 return reject;
                             }
                             if (event.text == Key.Menu || (shift && event.text == Key.F10)) {
+                                root.menu-keyed = true;
                                 root.open-item-menu(root.cur, root.cursor-menu-x(), root.cursor-menu-y());
                                 return accept;
                             }
@@ -3917,6 +3937,7 @@ export component MainWindow inherits Window {
         y: max(0px, min(root.item-menu-y, root.height - self.height - Space.s2));
         entries: root.rows[root.item-menu-index].is-header ? root.group-entries : root.item-entries;
         label: @tr("Item actions");
+        keyboard-opened: root.menu-keyed;
         init => {
             self.current = 0;
             self.focus-menu();
@@ -3930,6 +3951,7 @@ export component MainWindow inherits Window {
         y: max(0px, min(root.nav-menu-y, root.height - self.height - Space.s2));
         entries: root.nav-entries;
         label: @tr("Actions");
+        keyboard-opened: root.menu-keyed;
         init => {
             self.current = 0;
             self.focus-menu();
