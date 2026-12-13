@@ -252,7 +252,7 @@ impl Live {
     /// An object was dropped. Never below zero: a stray extra call cannot wrap around and keep the
     /// DLL loaded for good.
     pub fn object_gone(&self) {
-        let _ = self.objects.fetch_update(
+        let _ = self.objects.try_update(
             std::sync::atomic::Ordering::AcqRel,
             std::sync::atomic::Ordering::Acquire,
             |n| n.checked_sub(1),
@@ -264,7 +264,7 @@ impl Live {
         if on {
             self.locks.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
         } else {
-            let _ = self.locks.fetch_update(
+            let _ = self.locks.try_update(
                 std::sync::atomic::Ordering::AcqRel,
                 std::sync::atomic::Ordering::Acquire,
                 |n| n.checked_sub(1),
