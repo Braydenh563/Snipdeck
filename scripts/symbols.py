@@ -69,7 +69,8 @@ BUDGET = {
     "emoji72.bin": 4_500_000,
 }
 for _l in LANGS:
-    BUDGET[f"names-{_l}.tsv.z"] = 90_000
+    # 90 KB at first; the translated icon and kaomoji labels (M24) take Chinese to 112 KB.
+    BUDGET[f"names-{_l}.tsv.z"] = 120_000
 ART_BUDGET = 4_500_000
 
 
@@ -620,7 +621,7 @@ def build_text(inputs: dict) -> tuple[dict[str, bytes], dict]:
     if unknown:
         raise ValueError(f"i18n: terms that no kaomoji group, tag, icon category or name uses: {unknown[:5]}")
 
-    lang_missing = {}
+    lang_missing, fallback = {}, {}
     for lang in LANGS:
         table, out, missing = inputs["cldr"][lang], [], 0
         for e in kept:
@@ -641,6 +642,13 @@ def build_text(inputs: dict) -> tuple[dict[str, bytes], dict]:
                 out.append("\t".join([f"c:{c['cp']:04x}", clean(hit[0]), "|".join([*kws, *([rd] if rd else [])])]))
         for term, tr in sorted(i18n.items()):
             out.append("\t".join([f"t:{term}", tr[lang], readings_for(lang, tr[lang], unihan, kana)]))
+        fallback[lang] = {
+            # What stays in English in this language: characters CLDR has no annotation for, and the kaomoji and
+            # icons whose display name (a kaomoji's first tag, an icon's name) has no entry in data/symbols/i18n.tsv.
+            "characters": len(chars) - sum(1 for r in out if r.startswith("c:")),
+            "kaomoji": sum(1 for k in kao if k["tags"][0] not in i18n),
+            "icons": sum(1 for i in icons if i["name"].replace("-", " ") not in i18n),
+        }
         files[f"names-{lang}.tsv.z"] = deflate(("\n".join(out) + "\n").encode())
 
     krows = [
@@ -678,6 +686,7 @@ def build_text(inputs: dict) -> tuple[dict[str, bytes], dict]:
             "emoji_groups": {g: sum(1 for e in kept if e["group"] == g) for g in EMOJI_GROUPS},
             "names_missing_en": en_missing,
             "names_missing": lang_missing,
+            "english_fallback": fallback,
         },
         "emoji_groups": EMOJI_GROUPS,
         "kaomoji_groups": KAOMOJI_GROUPS,
@@ -708,9 +717,12 @@ Snipdeck is licensed GPL-3.0-only. The Symbols library bundles the data below. E
 permissive and compatible with GPL-3.0; the copyright and permission notices are kept here as
 their licences require. The sources and their sha256 hashes are pinned in `scripts/symbols.lock`.
 
-Emoji art: Microsoft Fluent Emoji (MIT); country and region flags: Flag Icons (MIT). Emoji names and search keywords: Unicode CLDR (Unicode
-License v3). Icons: Phosphor (MIT). The kaomoji list is original work of this repository
-(GPL-3.0-only).
+Emoji art: Microsoft Fluent Emoji (MIT); country and region flags: Flag Icons (MIT). Emoji, symbol and character names and search keywords in
+English, German, Spanish, French, Japanese, Portuguese and Chinese: Unicode CLDR 49.0.0 annotations (Unicode License v3; the names and keywords are
+copied from CLDR unchanged, and a name CLDR does not have stays in English). Character names: Unicode `UnicodeData.txt`; pinyin readings: Unicode Unihan
+(both Unicode License v3). Japanese kana readings were generated with pykakasi (GPL-3.0-or-later, with its bundled dictionary data). Icons: Phosphor (MIT).
+The kaomoji list and the translated icon and kaomoji labels are original work of this repository (GPL-3.0-only). Fonts: IBM Plex and Noto (SIL OFL 1.1).
+The program also contains this text, so every package carries it (Help > About > Third-party notices).
 """
 
 NOTICE_SECTIONS = [
@@ -722,11 +734,14 @@ NOTICE_SECTIONS = [
 
 
 def write_notices(head: str) -> None:
-    """Rewrites the symbols part of THIRD_PARTY_NOTICES.md; the generated crate section stays."""
-    marker = "<!-- BEGIN GENERATED CRATES"
+    """Rewrites the opening paragraphs of THIRD_PARTY_NOTICES.md (everything before its first `## ` section).
+
+    The licence sections (the symbol sources, fonts) and the generated crate section stay as they are: the crate
+    section has its own script (`scripts/third_party_notices.py`), and the others are edited with the source's licence.
+    """
     old = NOTICES.read_text(encoding="utf-8") if NOTICES.exists() else ""
-    tail = old[old.index(marker):] if marker in old else ""
-    NOTICES.write_text(head.rstrip("\n") + "\n\n" + tail if tail else head, encoding="utf-8")
+    cut = old.find("\n## ")
+    NOTICES.write_text(head.rstrip("\n") + "\n" + (old[cut:] if cut >= 0 else ""), encoding="utf-8")
 
 
 def build_notices(licences: dict[str, str]) -> str:
@@ -841,11 +856,17 @@ def generate(cache: pathlib.Path, art: bool) -> None:
     }
     if art:
         files["emoji72.bin"], manifest["art"] = render_art(inputs, frag["kept_seqs"], frag["art_present"])
+    elif MANIFEST.exists() and (DATA / "emoji72.bin").exists():
+        # Without --art the committed art stays: its manifest entry and file record are kept, not dropped.
+        old = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        if "art" in old:
+            manifest["art"] = old["art"]
+            files["emoji72.bin"] = (DATA / "emoji72.bin").read_bytes()
     for name, blob in files.items():
         (DATA / name).write_bytes(blob)
     manifest["files"] = {n: {"bytes": len(b), "sha256": sha256(b)} for n, b in sorted(files.items())}
     MANIFEST.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    write_notices(build_notices(inputs["licences"]))
+    write_notices(_NOTICE_HEAD)
     report(manifest)
 
 
@@ -905,6 +926,10 @@ def check() -> list[str]:
         if n in lines and len(lines[n]) != cnt:
             bad.append(f"{n}: {len(lines[n])} rows, manifest says {cnt}")
     for lang in LANGS:
+        left = c.get("english_fallback", {}).get(lang, {})
+        for kind in ("kaomoji", "icons"):
+            if left.get(kind, 1):
+                bad.append(f"{lang}: {left.get(kind, '?')} {kind} names have no translation in data/symbols/i18n.tsv")
         n = f"names-{lang}.tsv.z"
         exp = c["emoji"] - c["names_missing"][lang]
         emoji_rows = [r for r in lines.get(n, []) if not r.startswith("t:") and not r.startswith("c:")]
