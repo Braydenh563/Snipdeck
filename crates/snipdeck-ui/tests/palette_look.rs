@@ -206,3 +206,41 @@ fn a_swatch_tip_says_what_the_clicks_do() {
     assert!(tip.contains("Shift+click to copy"), "{tip:?}");
     assert!(tip.contains("Right-click for more"), "{tip:?}");
 }
+
+#[test]
+fn the_strip_is_named_for_a_screen_reader_with_the_palette_and_its_colour_count() {
+    use i_slint_backend_testing::AccessibleRole;
+    use slint::Model;
+    let h = panel_with_strip();
+    let _ = h.render_settled();
+    let tab = usize::try_from(h.component.get_current_tab()).unwrap();
+    let name = h
+        .component
+        .get_tabs()
+        .row_data(tab)
+        .expect("the open tab")
+        .text;
+    let strip = ElementHandle::find_by_element_type_name(&h.component, "PaletteStrip")
+        .next()
+        .expect("the strip");
+    assert_eq!(
+        strip.accessible_label().map(|l| l.to_string()),
+        Some(format!("Palette {name}, 2 colours")),
+        "the strip says which palette it is and how many colours it holds"
+    );
+    assert_ne!(strip.accessible_role(), Some(AccessibleRole::None));
+    // One colour reads in the singular.
+    h.component
+        .set_palette(ModelRc::new(VecModel::from(vec![PaletteSwatch {
+            color: MAGENTA,
+            tip: "Pink".into(),
+        }])));
+    let _ = h.render_settled();
+    let strip = ElementHandle::find_by_element_type_name(&h.component, "PaletteStrip")
+        .next()
+        .expect("the strip");
+    assert_eq!(
+        strip.accessible_label().map(|l| l.to_string()),
+        Some(format!("Palette {name}, 1 colour"))
+    );
+}

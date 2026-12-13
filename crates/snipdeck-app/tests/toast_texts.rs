@@ -186,10 +186,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::BoardRestored { .. } => 155,
         ToastMessage::MasterNotChanged => 156,
         ToastMessage::StackCleared => 157,
+        ToastMessage::PaletteCopied { .. } => 158,
     }
 }
 
-const VARIANTS: usize = 158;
+const VARIANTS: usize = 159;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -244,6 +245,14 @@ fn samples() -> Vec<ToastMessage> {
         },
         M::BoardRestored { name: s("Work") },
         M::MasterNotChanged,
+        M::PaletteCopied {
+            count: 5,
+            how: snipdeck_colour::PaletteCopy::Hex,
+        },
+        M::PaletteCopied {
+            count: 1,
+            how: snipdeck_colour::PaletteCopy::Comma,
+        },
         M::TooLargeToSave,
         M::NoListToSave,
         M::SavedFromClipboard { list: s("Notes") },
@@ -569,6 +578,23 @@ fn every_toast_message_has_words() {
             );
         }
         assert!(seen.iter().all(|s| *s), "a message variant has no sample");
+    });
+}
+
+/// A palette copied whole says how many colours went out and in what form (blind test 5, M12).
+#[test]
+fn the_palette_copy_toast_counts_the_colours_and_names_the_form() {
+    on_ui_thread(|| {
+        let ui = ui();
+        let say = |count, how| toast_text(&ui, &ToastMessage::PaletteCopied { count, how });
+        assert_eq!(
+            say(5, snipdeck_colour::PaletteCopy::Hex),
+            "Copied 5 colours as HEX"
+        );
+        assert_eq!(
+            say(1, snipdeck_colour::PaletteCopy::Css),
+            "Copied 1 colour as CSS variables"
+        );
     });
 }
 

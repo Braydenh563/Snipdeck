@@ -1456,7 +1456,7 @@ export component PanelWindow inherits Window {
                     return reject;
                 }
                 // An open drop-down of the Colours tab ("Values as", "Scheme") is closed by the Esc it gets itself.
-                if (root.colours-open && ColourState.dropdown-open && event.text == Key.Escape) {
+                if (root.colours-open && (ColourState.dropdown-open || ColourState.rename-open) && event.text == Key.Escape) {
                     return reject;
                 }
                 // A popup of the Colours tab (a chip's menu, Save to…) owns the keyboard; Esc closes it.
@@ -2400,6 +2400,7 @@ export component PanelWindow inherits Window {
                     // The Recent inbox, at the far left, while history is on.
                     if root.recent-available: clock-tab := ClockTab {
                         label: @tr("Recent");
+                        tip(left, top, w, h, on) => { root.tip-set(self.label, left, top, w, h, on); }
                         selected: root.recent-open;
                         focus-visible: tab-bar.has-focus && root.recent-open;
                         clicked => {
@@ -2412,6 +2413,7 @@ export component PanelWindow inherits Window {
                     }
                     if root.symbols-available: symbols-tab := ClockTab {
                         label: @tr("Symbols");
+                        tip(left, top, w, h, on) => { root.tip-set(self.label, left, top, w, h, on); }
                         glyph: Icons.smiley;
                         selected: root.symbols-open;
                         focus-visible: tab-bar.has-focus && root.symbols-open;
@@ -2425,6 +2427,7 @@ export component PanelWindow inherits Window {
                     }
                     if root.colours-available: colours-tab := ClockTab {
                         label: @tr("Colours");
+                        tip(left, top, w, h, on) => { root.tip-set(self.label, left, top, w, h, on); }
                         glyph: Icons.palette;
                         selected: root.colours-open;
                         focus-visible: tab-bar.has-focus && root.colours-open;
@@ -2503,6 +2506,7 @@ export component PanelWindow inherits Window {
                     more-label: self.shown < root.palette.length ? @tr("+{} more", root.palette.length - self.shown) : "";
                     hint: @tr("Click to use · Shift+click to copy · Right-click for more");
                     menu-label: @tr("Palette actions");
+                    label: @tr("Palette {}, {} colour" | "Palette {}, {} colours" % root.palette.length, root.current-tab >= 0 && root.current-tab < root.tabs.length ? root.tabs[root.current-tab].text : "", root.palette.length);
                     use(i, copy) => { root.palette-used(i, copy); }
                     // Under the strip's left end, as the pinned strip's menu.
                     menu-requested => {

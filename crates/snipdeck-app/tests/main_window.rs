@@ -1254,6 +1254,35 @@ fn alt_arrows_on_a_sidebar_list_reorder_the_lists() {
     });
 }
 
+/// Blind test 5, M4: the sidebar's keyboard cursor is what a screen reader hears, not only what is drawn.
+#[test]
+fn the_sidebar_cursor_is_named_on_the_navigation_list() {
+    on_ui_thread(|| {
+        let r = rig();
+        for _ in 0..12 {
+            if r.ui.get_sidebar_focused() {
+                break;
+            }
+            press(r.window(), &key(Key::Tab));
+        }
+        assert!(r.ui.get_sidebar_focused());
+        let nav = || element(&r.ui, "Navigation", AccessibleRole::List);
+        assert!(
+            nav()
+                .accessible_value()
+                .is_some_and(|v| v.starts_with("All items")),
+            "the cursor starts on the open view: {:?}",
+            nav().accessible_value()
+        );
+        press(r.window(), &key(Key::DownArrow));
+        press(r.window(), &key(Key::DownArrow));
+        let said = nav().accessible_value().unwrap_or_default();
+        assert!(said.starts_with("Recent"), "after two Downs: {said:?}");
+        // The opened view is unchanged: a cursor is not a choice.
+        assert_eq!(r.ui.get_section(), MainSection::All);
+    });
+}
+
 // ---- The command palette ---------------------------------------------------------------------
 
 /// A machine that does nothing: the tour window needs a host and these tests never reach it.

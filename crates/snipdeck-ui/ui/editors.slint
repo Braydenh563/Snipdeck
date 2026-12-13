@@ -708,7 +708,7 @@ export component ItemEditor inherits Window {
 
     // The height the window wants for its form as it is now (More options open or closed), up to 700 px.
     // The host sets the window to it on open and on each toggle, cut to the screen's work area.
-    out property <length> fit-height: min(700px, max(380px, form.preferred-height + footer.height + header.height));
+    out property <length> fit-height: min(700px, max(root.min-window-height, form.preferred-height + footer.height + header.height));
 
     in property <bool> dark: false;
     in property <bool> is-new: false;
@@ -1465,32 +1465,6 @@ export component ItemEditor inherits Window {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                 }
                             }
-                            if root.content-large: Notice {
-                                text: @tr("This text is {}. It opens a part at a time, so typing stays fast; all the parts are saved together.", root.content-size);
-                            }
-                            if root.content-large: HorizontalLayout {
-                                spacing: Space.s2;
-                                Button {
-                                    text: @tr("Previous part");
-                                    enabled: root.part-index > 0;
-                                    clicked => { root.part-requested(root.part-index - 1); }
-                                }
-                                Text {
-                                    horizontal-stretch: 1;
-                                    text: @tr("Part {} of {}", root.part-index + 1, root.parts.length);
-                                    color: Theme.text-secondary;
-                                    font-family: Fonts.sans;
-                                    font-size: Type.sm;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
-                                    accessible-role: AccessibleRole.text;
-                                }
-                                Button {
-                                    text: @tr("Next part");
-                                    enabled: root.part-index + 1 < root.parts.length;
-                                    clicked => { root.part-requested(root.part-index + 1); }
-                                }
-                            }
                             if root.text-kind && root.kind-index != 2: VerticalLayout {
                                 spacing: 0px;
                                 // Clear space for the Content field's focus ring (and the field's own error line).
@@ -2062,6 +2036,45 @@ export component ItemEditor inherits Window {
                     padding-left: Space.s4;
                     padding-right: Space.s4;
                     FieldError { text: root.banner; }
+                }
+            }
+
+            // The long-text note and the part buttons sit outside the scrolling form, just above the buttons, so they
+            // are always in view (blind test 5, M10: the note was scrolled out of sight under the button bar).
+            if root.content-large && !root.preview-on: Rectangle {
+                background: Theme.bg-surface;
+                height: part-strip.preferred-height;
+                part-strip := VerticalLayout {
+                    padding: Space.s3;
+                    padding-left: Space.s4;
+                    padding-right: Space.s4;
+                    spacing: Space.s2;
+                    Notice {
+                        text: @tr("This text is {}. It opens a part at a time, so typing stays fast; all the parts are saved together.", root.content-size);
+                    }
+                    HorizontalLayout {
+                        spacing: Space.s2;
+                        Button {
+                            text: @tr("Previous part");
+                            enabled: root.part-index > 0;
+                            clicked => { root.part-requested(root.part-index - 1); }
+                        }
+                        Text {
+                            horizontal-stretch: 1;
+                            text: @tr("Part {} of {}", root.part-index + 1, root.parts.length);
+                            color: Theme.text-secondary;
+                            font-family: Fonts.sans;
+                            font-size: Type.sm;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            accessible-role: AccessibleRole.text;
+                        }
+                        Button {
+                            text: @tr("Next part");
+                            enabled: root.part-index + 1 < root.parts.length;
+                            clicked => { root.part-requested(root.part-index + 1); }
+                        }
+                    }
                 }
             }
 

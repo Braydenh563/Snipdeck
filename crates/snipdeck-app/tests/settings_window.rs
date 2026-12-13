@@ -3913,6 +3913,29 @@ fn button_starting(r: &Rig, prefix: &str) -> ElementHandle {
         .unwrap_or_else(|| panic!("no button starting {prefix:?}"))
 }
 
+/// Blind test 5, M5: a dropdown names its current choice and says whether its list is open.
+#[test]
+fn dropdowns_expose_their_value_and_expanded_state() {
+    on_ui_thread(|| {
+        let r = rig();
+        let boxes: Vec<_> = i_slint_backend_testing::ElementQuery::from_root(&r.ui)
+            .match_descendants()
+            .find_all()
+            .into_iter()
+            .filter(|e| e.accessible_role() == Some(AccessibleRole::Combobox))
+            .collect();
+        assert!(boxes.len() >= 2, "Settings has several dropdowns");
+        for b in &boxes {
+            let name = b.accessible_label().unwrap_or_default();
+            assert!(
+                b.accessible_value().is_some_and(|v| !v.is_empty()),
+                "dropdown {name:?} has no value"
+            );
+            assert_eq!(b.accessible_expanded(), Some(false), "{name:?}");
+        }
+    });
+}
+
 fn held(r: &Rig, after: &str) -> String {
     let held = focus_label(r.ui.window());
     assert!(

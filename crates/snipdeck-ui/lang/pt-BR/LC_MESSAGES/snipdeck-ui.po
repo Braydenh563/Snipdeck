@@ -202,8 +202,11 @@ msgstr "Adicione uma etiqueta a um trecho para encontrá-lo aqui."
 msgid "Add an item, or move items here from another list."
 msgstr "Adicione um trecho ou mova trechos para cá a partir de outra lista."
 
-msgid "Add an item… (Enter to save, Shift+Enter for a new line)"
-msgstr "Adicionar um trecho… (Enter salva, Shift+Enter para nova linha)"
+msgid "Add an item… (Shift+Enter: new line)"
+msgstr "Adicione um trecho… (Shift+Enter: nova linha)"
+
+msgid "Add code… (Ctrl+Enter saves)"
+msgstr "Adicione código… (Ctrl+Enter salva)"
 
 msgid "Add item"
 msgstr "Adicionar trecho"
@@ -551,6 +554,9 @@ msgstr "Compilado em"
 msgid "CMYK"
 msgstr "CMYK"
 
+msgid "CSS variables"
+msgstr "variáveis CSS"
+
 msgid "Calendar"
 msgstr "Calendário"
 
@@ -852,6 +858,11 @@ msgstr "Ctrl O"
 
 msgid "Copied"
 msgstr "Copiado"
+
+msgid "Copied {} colour as {}"
+msgid_plural "Copied {} colours as {}"
+msgstr[0] "{} cor copiada como {}"
+msgstr[1] "{} cores copiadas como {}"
 
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} copiado. O HDR está ativo nesta tela, então o valor é aproximado."
@@ -1467,6 +1478,9 @@ msgstr "Enter adiciona uma linha. Ctrl+Enter salva."
 msgid "Enter creates “{}” in {}"
 msgstr "Enter cria “{}” em {}"
 
+msgid "Enter keeps the name, Esc keeps the default"
+msgstr "Enter mantém o nome, Esc mantém o padrão"
+
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr "Digite sua senha mestra para usar os trechos sensíveis da sua biblioteca. Seus outros trechos estão sempre disponíveis."
 
@@ -2026,6 +2040,9 @@ msgstr "Os trechos passam para a lista abaixo. Você pode desfazer."
 
 msgid "Its items move to {} on this board. You can undo it."
 msgstr "Os trechos passam para {} neste quadro. Você pode desfazer."
+
+msgid "JSON"
+msgstr "JSON"
 
 msgid "JSON string"
 msgstr "String JSON"
@@ -3043,6 +3060,14 @@ msgstr "Ações da paleta"
 msgid "Palette actions…"
 msgstr "Ações da paleta…"
 
+msgid "Palette name"
+msgstr "Nome da paleta"
+
+msgid "Palette {}, {} colour"
+msgid_plural "Palette {}, {} colours"
+msgstr[0] "Paleta {}, {} cor"
+msgstr[1] "Paleta {}, {} cores"
+
 msgid "Palettes keep your colours"
 msgstr "Paletas guardam suas cores"
 
@@ -3709,6 +3734,9 @@ msgstr "Rosa"
 
 msgid "Rules"
 msgstr "Regras"
+
+msgid "SCSS"
+msgstr "SCSS"
 
 msgid "Sans-serif"
 msgstr "Sem serifa"
@@ -4383,6 +4411,9 @@ msgstr "Etiquetas"
 
 msgid "Tags…"
 msgstr "Etiquetas…"
+
+msgid "Tailwind"
+msgstr "Tailwind"
 
 msgid "Take screenshot"
 msgstr "Capturar tela"
@@ -5460,6 +5491,9 @@ msgstr "mudança de cor"
 
 msgid "colour color dot tint hue accent section"
 msgstr "cor colour ponto tom matiz destaque seção grupo"
+
+msgid "comma-separated text"
+msgstr "texto separado por vírgulas"
 
 msgid "copy clone twice"
 msgstr "copiar clonar duplicar"

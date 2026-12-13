@@ -156,7 +156,10 @@ where
         self.note_activity();
         self.show_toast(Toast {
             kind: ToastKind::Success,
-            message: ToastMessage::Copied,
+            message: ToastMessage::PaletteCopied {
+                count: colours.len(),
+                how,
+            },
         });
         true
     }

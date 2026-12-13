@@ -923,9 +923,10 @@ export component NumberStepper inherits Rectangle {
         key-pressed(event) => {
             if (event.text.character-count == 1 && event.text != " " && event.text.is-float()) {
                 // Digits build the number; it is applied as soon as it is inside the limits.
+                // A number past the limit becomes the limit and the field says so ("99" is not "9"; blind test 5, L10).
                 let next = Math.max(root.typed, 0) * 10 + Math.round(event.text.to-float());
                 root.notice = next > root.max ? @tr("Highest: {}", root.max) : "";
-                root.typed = next > root.max ? Math.round(event.text.to-float()) : next;
+                root.typed = next > root.max ? root.max : next;
                 if (root.typed >= root.min) {
                     root.set(root.typed);
                 }

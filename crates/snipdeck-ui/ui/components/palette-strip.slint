@@ -22,6 +22,8 @@ export component PaletteStrip inherits Rectangle {
     in property <string> hint;
     // The name of the strip's "more" button (the palette menu, as a right click opens it).
     in property <string> menu-label;
+    // What a screen reader says for the strip: the palette's name and how many colours it holds.
+    in property <string> label;
     // Square `index` was clicked: its colour is used, or copied with Shift held.
     callback use(index: int, copy: bool);
     // A right click on the strip: the palette menu.
@@ -40,7 +42,8 @@ export component PaletteStrip inherits Rectangle {
 
     height: root.strip-h;
     clip: true;
-    accessible-role: none;
+    accessible-role: groupbox;
+    accessible-label: root.label;
 
     TouchArea {
         pointer-event(event) => {

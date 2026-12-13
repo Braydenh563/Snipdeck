@@ -223,6 +223,21 @@ fn use_pastes_and_counts_through_the_controller_and_copy_only_copies() {
 }
 
 #[test]
+fn the_detail_pane_shows_the_use_right_after_a_paste() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let at = row_of(&screen, "Out of office");
+    ctl.main_select(at, SelectMode::Replace);
+    let before = ctl.main_screen().detail.expect("detail");
+    assert_eq!((before.use_count, before.last_used.as_str()), (0, ""));
+    ctl.main_action(MainAction::Use, at).expect("a use");
+    ctl.drain_paste();
+    let after = ctl.main_screen().detail.expect("detail");
+    assert_eq!(after.use_count, 1, "counted");
+    assert_ne!(after.last_used, "", "dated");
+}
+
+#[test]
 fn enter_with_several_rows_selected_uses_the_cursor_row_not_the_first() {
     let mut ctl = seeded();
     let screen = ctl.main_screen();

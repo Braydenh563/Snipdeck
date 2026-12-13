@@ -159,6 +159,9 @@ export component Menu inherits Rectangle {
 
     // True once the keyboard moved the highlight, false again when the pointer does: only then the row shows the ring.
     property <bool> by-key: false;
+    // The host opened this menu from the keyboard (the Menu key): the first row shows the ring at once, not only
+    // after the first arrow (blind test 5, M2).
+    in property <bool> keyboard-opened: false;
 
     // A second level (the host swapped the rows of its parent): Left and Esc go back one level (`back`) instead of
     // closing the menu, and the level starts on its first row; coming back puts the row that opened it under the
@@ -186,6 +189,9 @@ export component Menu inherits Rectangle {
     // The keyboard opens on the first row: Down and Enter then act on something visible.
     public function focus-menu() {
         scope.focus();
+        if (root.keyboard-opened) {
+            root.by-key = true;
+        }
         if (root.current < 0) {
             root.by-key = true;
             root.current = root.find(-1, 1);
