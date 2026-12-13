@@ -3870,9 +3870,9 @@ fn restore_cancel_and_backup_delete_hand_the_keyboard_on() {
         assert_eq!(held(&r, "cancelling the restore preview"), name);
 
         // Deleting the backup (two presses: ask, then confirm) leaves the keyboard on "Back up now".
-        button_starting(&r, "Delete").invoke_accessible_default_action();
+        button_starting(&r, "Delete the ").invoke_accessible_default_action();
         slint::platform::update_timers_and_animations();
-        button_starting(&r, "Delete").invoke_accessible_default_action();
+        button_starting(&r, "Press again to delete").invoke_accessible_default_action();
         slint::platform::update_timers_and_animations();
         assert_eq!(r.ui.get_backups().row_count(), 0, "the backup went");
         assert_eq!(held(&r, "deleting a backup"), "Back up now");
