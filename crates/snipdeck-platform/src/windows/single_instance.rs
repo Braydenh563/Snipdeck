@@ -16,7 +16,8 @@
 //!   UI thread once it has acted on the request ([`Ack::send`]). The wait also watches the first
 //!   process, so a first instance that is quitting is noticed at once and the second launch starts
 //!   over (and usually becomes the first). A wait that times out is reported ([`Delivery`]) so the app
-//!   can say that the running instance is not answering.
+//!   can say that the running instance is not answering. A Save ([`crate::win_logic::waits_for_ack`]) does not wait:
+//!   it leaves its files in the box and exits, and the first instance joins the saves of one selection.
 //! - A second auto-reset event (*quit*) is how `snipdeck.exe --quit` asks the first to quit.
 //!   [`ask_to_quit`] only opens and sets it; it never creates anything.
 //!
@@ -60,7 +61,8 @@ use crate::instance_names::{
     section_name,
 };
 use crate::win_logic::{
-    ACK_TIMEOUT_MS, HandoverNext, LOCK_TIMEOUT_MS, MAX_HANDOVER_ATTEMPTS, WaitEvent, after_handover,
+    ACK_TIMEOUT_MS, HandoverNext, LOCK_TIMEOUT_MS, MAX_HANDOVER_ATTEMPTS, SAVE_JOIN_MS, WaitEvent,
+    after_handover, waits_for_ack,
 };
 
 /// A kernel handle closed on drop.
@@ -573,6 +575,19 @@ fn hand_over(objects: &Objects, request: &Request) -> WaitEvent {
         return WaitEvent::TimedOut;
     }
     let _locked = Locked(&objects.lock);
+    // An Explorer save left in the box is not overwritten by a launch that cannot join it (a plain
+    // start, a file to open): wait for the first instance to take it, a little longer than its
+    // join window. Past that the request goes in anyway.
+    let mut waited = 0;
+    while waited <= SAVE_JOIN_MS * 4
+        && objects
+            .section
+            .with_mailbox(|mailbox| !mailbox.accepts(request))
+            == Some(true)
+    {
+        std::thread::sleep(Duration::from_millis(25));
+        waited += 25;
+    }
     let owner = objects.section.with_mailbox(|mailbox| {
         mailbox.put(request);
         mailbox.owner()
@@ -591,11 +606,26 @@ fn hand_over(objects: &Objects, request: &Request) -> WaitEvent {
     if unsafe { SetEvent(objects.raise.raw()) }.is_err() {
         return WaitEvent::NotReached;
     }
+    // A Save is not waited for: the files are in the box and the first instance joins them with
+    // the other launches of the same selection (see `listen`).
     // SAFETY: `SYNCHRONIZE` only, not inheritable. `None` when the pid is not known yet or the
     // process is already gone; the ack alone is waited for then.
     let process = owner
         .and_then(|pid| unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, pid) }.ok())
         .map(Handle);
+    if !waits_for_ack(request) {
+        // A first instance that has already exited cannot take the files: start over, as for any
+        // other request.
+        // SAFETY: a valid process handle with `SYNCHRONIZE`; a zero wait only reads its state.
+        let gone = process
+            .as_ref()
+            .is_some_and(|p| unsafe { WaitForSingleObject(p.raw(), 0) } == WAIT_OBJECT_0);
+        return if gone {
+            WaitEvent::FirstExited
+        } else {
+            WaitEvent::Acked
+        };
+    }
     let mut handles = vec![objects.ack.raw()];
     if let Some(process) = &process {
         handles.push(process.raw());
@@ -662,15 +692,25 @@ fn listen(
         // `bwaitall == false`.
         let signaled = unsafe { WaitForMultipleObjects(&handles, false, INFINITE) };
         if signaled == WAIT_OBJECT_0 {
-            // A launch with nothing in the box (it could not write one) is a plain launch.
+            // Explorer starts one launch per selected file (classic menu). Each puts its files in
+            // the box and signals; wait a moment so they arrive as one request.
+            if section
+                .with_mailbox(|mailbox| mailbox.save_pending())
+                .unwrap_or(false)
+            {
+                std::thread::sleep(Duration::from_millis(SAVE_JOIN_MS));
+            }
+            // A box that cannot be read is a plain launch. An empty one means an earlier take
+            // already joined this launch's request: nothing to do (a launch always writes one).
             #[allow(
                 clippy::redundant_closure_for_method_calls,
                 reason = "the method path does not fit the mailbox's elided lifetime"
             )]
-            let request = section
-                .with_mailbox(|mailbox| mailbox.take())
-                .flatten()
-                .unwrap_or(Request::Show);
+            let request = match section.with_mailbox(|mailbox| mailbox.take()) {
+                Some(Some(request)) => request,
+                Some(None) => continue,
+                None => Request::Show,
+            };
             let ack = ack.clone();
             let _ = catch_unwind(AssertUnwindSafe(|| on_request(request, ack)));
         } else if signaled.0 == WAIT_OBJECT_0.0 + 1 {

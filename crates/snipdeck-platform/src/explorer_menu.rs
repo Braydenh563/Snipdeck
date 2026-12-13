@@ -52,20 +52,23 @@ pub const STATE_SAVE_PATH: &str = "ExplorerMenuSavePath";
 pub const MAX_FILES_HANDED: usize = crate::handover::MAX_SAVE_FILES + 1;
 
 /// The arguments for `snipdeck.exe` that hand over the files an Explorer handler was given: the
-/// mode's flag and the first [`MAX_FILES_HANDED`] paths the running instance would accept.
-/// `None` when none would be.
+/// mode's flag and a word for each of the first [`MAX_FILES_HANDED`] paths. A path the running
+/// instance would accept is passed as it is; one it would refuse (a network share, WSL, too long)
+/// is passed as an empty word, which the app counts as left out, so the user is told nothing was
+/// added instead of the choice doing nothing. `None` when there are no paths at all.
 #[must_use]
 pub fn invocation(mode: SaveMode, paths: &[String]) -> Option<Vec<String>> {
-    let kept: Vec<&String> = paths
-        .iter()
-        .filter(|p| crate::handover::parse_save_path(p).is_ok())
-        .take(MAX_FILES_HANDED)
-        .collect();
-    if kept.is_empty() {
+    if paths.is_empty() {
         return None;
     }
     let mut args = vec![mode.flag().to_owned()];
-    args.extend(kept.into_iter().cloned());
+    args.extend(paths.iter().take(MAX_FILES_HANDED).map(|p| {
+        if crate::handover::parse_save_path(p).is_ok() {
+            p.clone()
+        } else {
+            String::new()
+        }
+    }));
     Some(args)
 }
 
@@ -219,6 +222,62 @@ pub fn contained<T, E>(
     f: impl FnOnce() -> Result<T, E>,
 ) -> Result<T, E> {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).unwrap_or_else(|_| Err(on_panic()))
+}
+
+/// How many objects the handler DLL has handed out and how many clients hold `LockServer`:
+/// `DllCanUnloadNow` answers `S_OK` only when both are zero, so the surrogate process can end
+/// instead of keeping the DLL for the whole session after the first right-click.
+#[derive(Debug, Default)]
+pub struct Live {
+    objects: std::sync::atomic::AtomicUsize,
+    locks: std::sync::atomic::AtomicUsize,
+}
+
+impl Live {
+    /// No object and no lock.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            objects: std::sync::atomic::AtomicUsize::new(0),
+            locks: std::sync::atomic::AtomicUsize::new(0),
+        }
+    }
+
+    /// An object (a class factory or a command) was made.
+    pub fn object_made(&self) {
+        self.objects
+            .fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+    }
+
+    /// An object was dropped. Never below zero: a stray extra call cannot wrap around and keep the
+    /// DLL loaded for good.
+    pub fn object_gone(&self) {
+        let _ = self.objects.try_update(
+            std::sync::atomic::Ordering::AcqRel,
+            std::sync::atomic::Ordering::Acquire,
+            |n| n.checked_sub(1),
+        );
+    }
+
+    /// `LockServer(lock)`: one more or one fewer client that wants the DLL kept.
+    pub fn lock(&self, on: bool) {
+        if on {
+            self.locks.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+        } else {
+            let _ = self.locks.try_update(
+                std::sync::atomic::Ordering::AcqRel,
+                std::sync::atomic::Ordering::Acquire,
+                |n| n.checked_sub(1),
+            );
+        }
+    }
+
+    /// Whether nothing is alive or locked, so the DLL may be unloaded.
+    #[must_use]
+    pub fn can_unload(&self) -> bool {
+        use std::sync::atomic::Ordering::Acquire;
+        self.objects.load(Acquire) == 0 && self.locks.load(Acquire) == 0
+    }
 }
 
 #[cfg(test)]
@@ -418,11 +477,12 @@ mod tests {
     }
 
     #[test]
-    fn the_handler_hands_over_the_flag_and_the_usable_paths_only() {
+    fn the_handler_hands_over_the_flag_and_an_empty_word_for_each_refused_path() {
         let paths = vec![
             r"C:\a\one.txt".to_owned(),
             "relative.txt".to_owned(),
             "C:\\a\\bad\u{7}.txt".to_owned(),
+            r"\\wsl.localhost\Ubuntu\a.txt".to_owned(),
             r"C:\a\two.txt".to_owned(),
         ];
         assert_eq!(
@@ -430,6 +490,9 @@ mod tests {
             Some(vec![
                 "--save-files".to_owned(),
                 r"C:\a\one.txt".to_owned(),
+                String::new(),
+                String::new(),
+                String::new(),
                 r"C:\a\two.txt".to_owned()
             ])
         );
@@ -437,8 +500,39 @@ mod tests {
             invocation(SaveMode::Paths, &paths).expect("some")[0],
             "--save-paths"
         );
-        assert_eq!(invocation(SaveMode::Files, &paths[1..3]), None);
+        assert_eq!(
+            invocation(SaveMode::Files, &paths[1..4]),
+            Some(vec![
+                "--save-files".to_owned(),
+                String::new(),
+                String::new(),
+                String::new()
+            ]),
+            "all refused still starts the app, which says nothing was added"
+        );
         assert_eq!(invocation(SaveMode::Files, &[]), None);
+    }
+
+    #[test]
+    fn the_dll_unloads_only_when_no_object_and_no_lock_is_left() {
+        let live = Live::new();
+        assert!(live.can_unload(), "nothing made yet");
+        live.object_made();
+        live.object_made();
+        assert!(!live.can_unload());
+        live.object_gone();
+        assert!(!live.can_unload());
+        live.lock(true);
+        live.object_gone();
+        assert!(!live.can_unload(), "a lock holds it");
+        live.lock(false);
+        assert!(live.can_unload());
+        // Stray extra releases never wrap around.
+        live.object_gone();
+        live.lock(false);
+        assert!(live.can_unload());
+        live.object_made();
+        assert!(!live.can_unload());
     }
 
     #[test]

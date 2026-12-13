@@ -58,6 +58,10 @@ Do not commit the PNGs. Copy `Assets\` into the staging folder with the filled m
 
 ## Build `resources.pri` (makepri), then pack
 
+Stage `snipdeck.exe` and `snipdeck_shell.dll` (`cargo build --release -p snipdeck-app -p snipdeck-shell --locked`, both
+from `target\release\`): the manifest's Explorer verbs load the DLL, and a package without it installs with an empty
+menu.
+
 Windows picks the scale and target-size files only through a resource index. Build it from the staging folder
 after the manifest and `Assets\` are there, and before `MakeAppx pack`. Keep `priconfig.xml` outside the folder:
 
