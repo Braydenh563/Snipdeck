@@ -11,7 +11,7 @@ mod common;
 use std::io::Cursor;
 
 use common::*;
-use snipdeck_core::{Item, Trigger};
+use snipdeck_core::{Board, Item, Placement, Trigger};
 use snipdeck_portable::{
     BoardLayout, ExportOptions, ImportOptions, MergeStrategy, decode_archive, export_to_writer,
     import_archive,
@@ -197,6 +197,27 @@ fn a_restored_item_that_is_also_in_the_trash_is_counted() {
     assert_eq!((again.items_added, again.in_trash), (0, 0));
 }
 
+/// An item inside a trashed list or board is in the Trash too, though the Trash lists only the
+/// container: the count counts it.
+#[test]
+fn a_restored_item_inside_a_trashed_list_is_counted_as_in_the_trash() {
+    let mut s = sample_store();
+    let bytes = backup_of(&s);
+    let wifi = first_by_title(&s, "Wifi");
+    let list = s.item(wifi).unwrap().list_id;
+    let inside = s.items(list).unwrap().len();
+    s.trash(Trashable::List(list), at(100)).unwrap();
+
+    let options = ImportOptions {
+        layout: BoardLayout::KeepBoards,
+        merge: MergeStrategy::Restore,
+        ..ImportOptions::default()
+    };
+    let decoded = decode_archive(Cursor::new(bytes), "backup", at(50), &options).unwrap();
+    let previewed = decoded.preview(&s, None).unwrap();
+    assert_eq!(previewed.in_trash, inside, "{previewed:?}");
+}
+
 /// An import that skips duplicates names only the items it adds: one whose text is both live
 /// and in the Trash is skipped, so it is not a twin worth naming.
 #[test]
@@ -338,4 +359,93 @@ fn an_item_whose_text_changed_since_the_backup_comes_back_as_a_copy() {
     let report = restore(&mut s, &bytes);
     assert_eq!(report.items_added, 1, "the old text is added back");
     assert_eq!(live_items(&s), 2);
+}
+
+/// The oldest live board: the home board, the one the store refuses to trash (M4).
+fn home_of(s: &Store) -> snipdeck_core::Board {
+    s.boards()
+        .unwrap()
+        .into_iter()
+        .min_by_key(|b| (b.created_at, b.id))
+        .unwrap()
+}
+
+#[test]
+fn a_restored_older_board_does_not_become_the_home_board() {
+    // The backup comes from a library whose "Work" board is older than the new install's home.
+    let old = sample_store();
+    let work = old
+        .boards()
+        .unwrap()
+        .into_iter()
+        .find(|b| b.name.as_str() == "Work")
+        .unwrap();
+    let bytes = backup_of(&old);
+
+    let mut fresh = store();
+    let home = Board::new(name("Home"), at(10_000));
+    fresh.insert_board(&home, Placement::Last).unwrap();
+    assert!(work.created_at < home.created_at);
+
+    let report = restore(&mut fresh, &bytes);
+    assert_eq!(report.boards_added, 1, "{report:?}");
+    assert_eq!(home_of(&fresh).id, home.id, "the home board stays put");
+    // The store agrees: the restored board can be trashed (it is not home), the home one not.
+    let restored = fresh
+        .boards()
+        .unwrap()
+        .into_iter()
+        .find(|b| b.name.as_str() == "Work")
+        .unwrap();
+    assert!(restored.created_at > home.created_at);
+    assert!(restored.updated_at >= restored.created_at);
+    fresh
+        .trash(Trashable::Board(restored.id), at(10_100))
+        .unwrap();
+}
+
+#[test]
+fn a_restore_into_an_empty_library_keeps_the_archive_dates() {
+    let mut old = sample_store();
+    let bytes = backup_of(&old);
+    let work = old
+        .boards()
+        .unwrap()
+        .into_iter()
+        .find(|b| b.name.as_str() == "Work")
+        .unwrap();
+    let mut fresh = store();
+    restore(&mut fresh, &bytes);
+    let restored = fresh.boards().unwrap().into_iter().next().unwrap();
+    assert_eq!(restored.created_at, work.created_at);
+    let _ = &mut old;
+}
+
+#[test]
+fn restored_boards_older_than_home_keep_their_order_among_themselves() {
+    let mut old = store();
+    for (n, secs) in [("Alpha", 1), ("Beta", 2), ("Gamma", 3)] {
+        old.insert_board(&Board::new(name(n), at(secs)), Placement::Last)
+            .unwrap();
+    }
+    let bytes = backup_of(&old);
+
+    let mut fresh = store();
+    let home = Board::new(name("Home"), at(10_000));
+    fresh.insert_board(&home, Placement::Last).unwrap();
+    restore(&mut fresh, &bytes);
+
+    let mut made: Vec<_> = fresh
+        .boards()
+        .unwrap()
+        .into_iter()
+        .filter(|b| b.id != home.id)
+        .collect();
+    made.sort_by_key(|b| (b.created_at, b.id));
+    let names: Vec<_> = made.iter().map(|b| b.name.as_str().to_owned()).collect();
+    assert_eq!(names, ["Alpha", "Beta", "Gamma"]);
+    assert!(made[0].created_at > home.created_at);
+    assert!(made[0].created_at < made[1].created_at);
+    assert!(made[1].created_at < made[2].created_at);
+    assert_eq!(home_of(&fresh).id, home.id);
 }

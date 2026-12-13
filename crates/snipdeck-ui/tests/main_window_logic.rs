@@ -19,7 +19,8 @@ use slint::{
     platform::{Key, WindowEvent},
 };
 use snipdeck_ui::{
-    FilterChipEntry, Fonts, MainSection, MainView, MainWindow, PaletteRow, SystemLook, selection,
+    FilterChipEntry, Fonts, ItemKind, MainRow, MainSection, MainView, MainWindow, PaletteRow,
+    SystemLook, selection,
 };
 
 #[path = "support/mod.rs"]
@@ -4052,6 +4053,55 @@ ui_tests! {
         assert_eq!(
             dialog.accessible_description().as_deref(),
             Some("The selected items are deleted for good. This can’t be undone.")
+        );
+        press_key(&ui, Key::Escape);
+    }
+
+    fn deleting_a_trashed_board_or_list_for_good_names_it_and_what_goes_with_it() {
+        let (ui, _log) = start();
+        ui.set_section(MainSection::Trash);
+        fixture::set_rows(
+            &ui,
+            vec![
+                MainRow {
+                    trash_note: 2,
+                    trash_lists: 2,
+                    trash_items: 5,
+                    ..fixture::row(ItemKind::Text, "Personal", "")
+                },
+                MainRow {
+                    trash_note: 1,
+                    trash_items: 1,
+                    ..fixture::row(ItemKind::Text, "Replies", "")
+                },
+            ],
+        );
+        settle();
+        press_key(&ui, Key::Delete);
+        let dialog = find(&ui, "Delete for good?", AccessibleRole::Groupbox);
+        assert_eq!(
+            dialog.accessible_description().as_deref(),
+            Some("The board “Personal” is deleted for good, with 2 lists and 5 items. This can’t be undone.")
+        );
+        press_key(&ui, Key::Escape);
+        ui.set_cursor(1);
+        settle();
+        press_key(&ui, Key::Delete);
+        let dialog = find(&ui, "Delete for good?", AccessibleRole::Groupbox);
+        assert_eq!(
+            dialog.accessible_description().as_deref(),
+            Some("The list “Replies” is deleted for good, with 1 item. This can’t be undone.")
+        );
+        press_key(&ui, Key::Escape);
+        // Two rows picked, one of them a board: the sentence says what else goes.
+        ui.set_selected_count(2);
+        ui.set_selection_has_containers(true);
+        settle();
+        press_key(&ui, Key::Delete);
+        let dialog = find(&ui, "Delete for good?", AccessibleRole::Groupbox);
+        assert_eq!(
+            dialog.accessible_description().as_deref(),
+            Some("The 2 selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone.")
         );
         press_key(&ui, Key::Escape);
     }

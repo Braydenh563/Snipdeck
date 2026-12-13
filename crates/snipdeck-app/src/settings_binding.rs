@@ -1068,7 +1068,7 @@ struct BackupScan {
     opened: usize,
 }
 
-/// Backup files whose delete is queued for the next worker (see `refresh_backups_after`).
+/// Backup files whose delete is queued for the next worker (see `rescan_backups`).
 static BACKUP_DELETES: std::sync::Mutex<Vec<(std::path::PathBuf, BackupFile)>> =
     std::sync::Mutex::new(Vec::new());
 
@@ -1658,12 +1658,12 @@ where
     /// share that is slow or offline), then updates the page. A newer call supersedes an older
     /// one that is still running.
     fn refresh_backups(self: &Rc<Self>) {
-        self.refresh_backups_after(None);
+        self.rescan_backups(None);
     }
 
-    /// [`refresh_backups`](Self::refresh_backups), after `delete` (a backup file) went, both on the
-    /// worker: a folder on a slow share must not hold the UI thread (audit 5 perf 8).
-    fn refresh_backups_after(self: &Rc<Self>, delete: Option<BackupFile>) {
+    /// Reads the backup list on a worker, after deleting `doomed` there first: a folder on a
+    /// slow or offline share must not hold the Settings window for either.
+    fn rescan_backups(self: &Rc<Self>, doomed: Option<backup::BackupFile>) {
         let folder = self.backup_folder();
         let listed = self.data_dir.is_some();
         let library = self.controller.borrow().library_id();
@@ -1680,7 +1680,7 @@ where
         let this = Rc::clone(self);
         // Queued here, in the order of the clicks: whichever worker runs first deletes everything queued so far, so a
         // scan never lists a file an earlier click already deleted.
-        if let Some(backup) = delete {
+        if let Some(backup) = doomed {
             lock_deletes().push((folder.clone(), backup));
         }
         crate::ui_thread::off_ui(
@@ -2280,7 +2280,7 @@ where
     fn delete_backup(self: &Rc<Self>, index: usize) {
         let backup = self.state.borrow().backups.get(index).cloned();
         if let Some(backup) = backup {
-            self.refresh_backups_after(Some(backup));
+            self.rescan_backups(Some(backup));
             redraw_all();
         }
     }

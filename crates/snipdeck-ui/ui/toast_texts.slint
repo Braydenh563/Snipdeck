@@ -293,6 +293,9 @@ export global ToastTexts {
     pure public function items-trashed(count: int) -> string {
         return @tr("Moved {} item to the Trash" | "Moved {} items to the Trash" % count, count);
     }
+    pure public function board-restored(name: string) -> string {
+        return @tr("Restored board “{}”", name);
+    }
     pure public function list-restored(name: string) -> string {
         return @tr("Restored list “{}”", name);
     }
@@ -316,6 +319,12 @@ export global ToastTexts {
     }
     pure public function restored(count: int) -> string {
         return @tr("Restored {} item" | "Restored {} items" % count, count);
+    }
+    pure public function restored-with-board(count: int, name: string) -> string {
+        return @tr("Restored {} item; the board “{}” came back with it" | "Restored {} items; the board “{}” came back with it" % count, count, name);
+    }
+    pure public function restored-with-list(count: int, name: string) -> string {
+        return @tr("Restored {} item; the list “{}” came back with it" | "Restored {} items; the list “{}” came back with it" % count, count, name);
     }
     // The words of the app-wide undo history. `kind` is the action: 0 add, 1 paste, 2 drop,
     // 3 edit, 4 delete, 5 move, 6 reorder, 7 colour, 8 pin, 9 tag, 10 duplicate, 11 group.

@@ -3611,6 +3611,9 @@ msgstr "Restaurar o trecho selecionado"
 msgid "Restore the backup of {}"
 msgstr "Restaurar o backup de {}"
 
+msgid "Restored board “{}”"
+msgstr "Quadro “{}” restaurado"
+
 msgid "Restored list “{}”"
 msgstr "Lista “{}” restaurada"
 
@@ -3639,6 +3642,16 @@ msgid "Restored {} item from the backup"
 msgid_plural "Restored {} items from the backup"
 msgstr[0] "{} trecho restaurado do backup"
 msgstr[1] "{} trechos restaurados do backup"
+
+msgid "Restored {} item; the board “{}” came back with it"
+msgid_plural "Restored {} items; the board “{}” came back with it"
+msgstr[0] "{} trecho restaurado; o quadro “{}” voltou junto"
+msgstr[1] "{} trechos restaurados; o quadro “{}” voltou junto"
+
+msgid "Restored {} item; the list “{}” came back with it"
+msgid_plural "Restored {} items; the list “{}” came back with it"
+msgstr[0] "{} trecho restaurado; a lista “{}” voltou junto"
+msgstr[1] "{} trechos restaurados; a lista “{}” voltou junto"
 
 msgid "Result with sample values"
 msgstr "Resultado com valores de exemplo"
@@ -4489,8 +4502,13 @@ msgstr "Não foi possível ler os backups: {}"
 msgid "The board has no items"
 msgstr "O quadro não tem trechos"
 
-msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
-msgstr "O quadro, suas listas e seus trechos vão juntos para a Lixeira. Restaure o quadro pela Lixeira, ou desfaça, para recuperar tudo."
+msgid "The board “{}” is deleted for good, with {} and {}. This can’t be undone."
+msgstr "O quadro “{}” é excluído de vez, com {} e {}. Isso não pode ser desfeito."
+
+msgid "The board, with {} and {}, goes to the Trash. It stays there for {} day. Restore the board from the Trash, or Undo, to get everything back."
+msgid_plural "The board, with {} and {}, goes to the Trash. It stays there for {} days. Restore the board from the Trash, or Undo, to get everything back."
+msgstr[0] "O quadro, com {} e {}, vai para a lixeira. Ele fica lá por {} dia. Restaure o quadro da lixeira, ou use Desfazer, para ter tudo de volta."
+msgstr[1] "O quadro, com {} e {}, vai para a lixeira. Ele fica lá por {} dias. Restaure o quadro da lixeira, ou use Desfazer, para ter tudo de volta."
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "A área de transferência antes da última cópia (2 a 25)"
@@ -4548,6 +4566,9 @@ msgstr "As licenças das bibliotecas com as quais o Snipdeck é feito. Arte dos 
 msgid "The list holds at most {} programs."
 msgstr "A lista comporta no máximo {} programas."
 
+msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
+msgstr "A lista “{}” é excluída de vez, com {}. Isso não pode ser desfeito."
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "O backup mais recente é de {}, há {} dias ({} guardados)."
 
@@ -4600,6 +4621,9 @@ msgid_plural "All {n} entries in Recent are removed. This can’t be undone."
 msgstr[0] "A {n} entrada em Recentes é removida. Isso não pode ser desfeito."
 msgstr[1] "Todas as {n} entradas em Recentes são removidas. Isso não pode ser desfeito."
 
+msgid "The {} selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone."
+msgstr "As {} entradas selecionadas são excluídas de vez, com todas as listas e trechos dos quadros e listas selecionados. Isso não pode ser desfeito."
+
 msgid "Theme"
 msgstr "Tema"
 
@@ -4634,6 +4658,9 @@ msgid "This backup holds {} item; the one before held {}. The older backups were
 msgid_plural "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
 msgstr[0] "Este backup tem {} trecho; o anterior tinha {}. Os backups mais antigos foram mantidos. Verifique se nada foi apagado por engano."
 msgstr[1] "Este backup tem {} trechos; o anterior tinha {}. Os backups mais antigos foram mantidos. Verifique se nada foi apagado por engano."
+
+msgid "This backup is from another library."
+msgstr "Este backup é de outra biblioteca."
 
 msgid "This board"
 msgstr "Este quadro"
