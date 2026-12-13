@@ -531,6 +531,7 @@ fn the_cjk_family_setting_reaches_every_text_of_the_window() {
 
 const FOCUS_RING: [u8; 3] = [0x28, 0x70, 0xD4];
 const SELECTED_LIGHT: [u8; 3] = [0xD0, 0xE3, 0xFE];
+const ACCENT_LIGHT: [u8; 3] = [40, 112, 212];
 const HOVER_LIGHT: [u8; 3] = [0xF5, 0xF3, 0xF1];
 
 fn move_pointer(h: &Harness<MainWindow>, at: slint::LogicalPosition) {
@@ -716,7 +717,7 @@ fn main_window_search_results_light_and_dark() {
 }
 
 #[test]
-fn the_selected_row_is_a_fill_and_rows_have_no_outline() {
+fn the_selected_row_is_a_fill_with_an_accent_ring_and_resting_rows_have_no_outline() {
     let h = window(SIZE, false);
     fixture::set_rows(&h.component, fixture::search_rows());
     h.component.set_selected_count(1);
@@ -725,12 +726,14 @@ fn the_selected_row_is_a_fill_and_rows_have_no_outline() {
     let (top, height, right) = boxes[1];
     let mid = top as u32 + height as u32 / 2;
     assert_eq!(f.pixel(700, mid), SELECTED_LIGHT, "selection fill");
-    assert_eq!(f.pixel(700, top as u32), SELECTED_LIGHT, "to the top edge");
+    // The 1px accent ring is what tells a selected row from a hovered one without colour alone.
+    assert_eq!(f.pixel(700, top as u32), ACCENT_LIGHT, "ring on the top edge");
     assert_eq!(
         f.pixel(700, (top + height) as u32 - 1),
-        SELECTED_LIGHT,
-        "to the bottom edge"
+        ACCENT_LIGHT,
+        "ring on the bottom edge"
     );
+    assert_eq!(f.pixel(700, top as u32 + 1), SELECTED_LIGHT, "fill inside the ring");
     // The resting rows are the item area's surface: no outline, no fill of their own.
     let (top0, height0, _) = boxes[0];
     for (x, y) in [
