@@ -1268,7 +1268,9 @@ fn the_sidebar_cursor_is_named_on_the_navigation_list() {
         assert!(r.ui.get_sidebar_focused());
         let nav = || element(&r.ui, "Navigation", AccessibleRole::List);
         assert!(
-            nav().accessible_value().is_some_and(|v| v.starts_with("All items")),
+            nav()
+                .accessible_value()
+                .is_some_and(|v| v.starts_with("All items")),
             "the cursor starts on the open view: {:?}",
             nav().accessible_value()
         );
