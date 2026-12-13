@@ -280,6 +280,9 @@ pub enum UseResult {
     /// It was called off before any key went out (the user typed on, or changed window): nothing
     /// was sent or counted, and no toast.
     Cancelled,
+    /// A paste is still putting the clipboard back, so this use waits for its end and starts on
+    /// the timer tick that ends it (never sleeping on the UI thread). It will toast when it ran.
+    Queued(UseMode),
 }
 
 /// What the Picker, the fill form and the toast windows read from the controller: their own
