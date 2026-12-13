@@ -1952,44 +1952,45 @@ Report | crates/snipdeck-app/src/crash.rs:39
 impl Report | crates/snipdeck-app/src/crash.rs:51
 stderr_line | crates/snipdeck-app/src/crash.rs:54
 render | crates/snipdeck-app/src/crash.rs:65
-logs_dir | crates/snipdeck-app/src/crash.rs:97
-file_name | crates/snipdeck-app/src/crash.rs:104
-is_report_name | crates/snipdeck-app/src/crash.rs:111
-report_names | crates/snipdeck-app/src/crash.rs:128
-write_report | crates/snipdeck-app/src/crash.rs:148
-prune | crates/snipdeck-app/src/crash.rs:163
-newest | crates/snipdeck-app/src/crash.rs:173
-unacknowledged | crates/snipdeck-app/src/crash.rs:180
-EARLY | crates/snipdeck-app/src/crash.rs:185
-set_data_dir | crates/snipdeck-app/src/crash.rs:189
-record | crates/snipdeck-app/src/crash.rs:201
-data_dir | crates/snipdeck-app/src/crash.rs:210
-install | crates/snipdeck-app/src/crash.rs:217
-SAFE_PREFIXES | crates/snipdeck-app/src/crash.rs:233
-safe_part | crates/snipdeck-app/src/crash.rs:243
-message_of | crates/snipdeck-app/src/crash.rs:255
-report_of | crates/snipdeck-app/src/crash.rs:269
-native_report | crates/snipdeck-app/src/crash.rs:284
-on_native_exception | crates/snipdeck-app/src/crash.rs:298
-open_log_folder | crates/snipdeck-app/src/crash.rs:311
-tests | crates/snipdeck-app/src/crash.rs:319
-start | crates/snipdeck-app/src/crash.rs:323
-zoned | crates/snipdeck-app/src/crash.rs:327
-report | crates/snipdeck-app/src/crash.rs:331
-a_native_crash_report_names_the_code_and_the_address | crates/snipdeck-app/src/crash.rs:341
-an_unwrap_or_bounds_panic_keeps_the_standard_wording_and_drops_the_rest | crates/snipdeck-app/src/crash.rs:354
-a_panic_before_the_data_folder_is_known_is_written_when_it_is | crates/snipdeck-app/src/crash.rs:375
-the_stderr_line_carries_the_scrubbed_message_only | crates/snipdeck-app/src/crash.rs:396
-the_file_name_is_the_time_and_sorts_by_it | crates/snipdeck-app/src/crash.rs:412
-the_file_name_uses_utc_whatever_the_local_zone | crates/snipdeck-app/src/crash.rs:423
-a_later_crash_stays_newest_when_the_local_clock_goes_back | crates/snipdeck-app/src/crash.rs:431
-a_runtime_built_panic_message_is_not_written | crates/snipdeck-app/src/crash.rs:448
-only_exact_report_names_count | crates/snipdeck-app/src/crash.rs:460
-a_report_names_the_panic_and_the_build_but_nothing_else | crates/snipdeck-app/src/crash.rs:476
-two_panics_in_one_second_share_a_file | crates/snipdeck-app/src/crash.rs:491
-the_newest_ten_reports_are_kept | crates/snipdeck-app/src/crash.rs:502
-files_that_are_not_reports_are_left_alone_by_the_pruning | crates/snipdeck-app/src/crash.rs:517
-a_report_is_new_only_when_newer_than_the_acknowledged_one | crates/snipdeck-app/src/crash.rs:531
+anchor | crates/snipdeck-app/src/crash.rs:94
+logs_dir | crates/snipdeck-app/src/crash.rs:100
+file_name | crates/snipdeck-app/src/crash.rs:107
+is_report_name | crates/snipdeck-app/src/crash.rs:114
+report_names | crates/snipdeck-app/src/crash.rs:131
+write_report | crates/snipdeck-app/src/crash.rs:151
+prune | crates/snipdeck-app/src/crash.rs:166
+newest | crates/snipdeck-app/src/crash.rs:176
+unacknowledged | crates/snipdeck-app/src/crash.rs:183
+EARLY | crates/snipdeck-app/src/crash.rs:188
+set_data_dir | crates/snipdeck-app/src/crash.rs:192
+record | crates/snipdeck-app/src/crash.rs:211
+data_dir | crates/snipdeck-app/src/crash.rs:220
+install | crates/snipdeck-app/src/crash.rs:227
+SAFE_PREFIXES | crates/snipdeck-app/src/crash.rs:243
+safe_part | crates/snipdeck-app/src/crash.rs:253
+message_of | crates/snipdeck-app/src/crash.rs:265
+report_of | crates/snipdeck-app/src/crash.rs:279
+open_log_folder | crates/snipdeck-app/src/crash.rs:295
+tests | crates/snipdeck-app/src/crash.rs:303
+start | crates/snipdeck-app/src/crash.rs:307
+zoned | crates/snipdeck-app/src/crash.rs:311
+report | crates/snipdeck-app/src/crash.rs:315
+a_native_crash_file_is_named_like_a_panic_report | crates/snipdeck-app/src/crash.rs:325
+the_anchor_is_the_install_function | crates/snipdeck-app/src/crash.rs:346
+setting_the_data_dir_makes_the_logs_folder_and_prunes_old_reports | crates/snipdeck-app/src/crash.rs:356
+an_unwrap_or_bounds_panic_keeps_the_standard_wording_and_drops_the_rest | crates/snipdeck-app/src/crash.rs:373
+a_panic_before_the_data_folder_is_known_is_written_when_it_is | crates/snipdeck-app/src/crash.rs:394
+the_stderr_line_carries_the_scrubbed_message_only | crates/snipdeck-app/src/crash.rs:415
+the_file_name_is_the_time_and_sorts_by_it | crates/snipdeck-app/src/crash.rs:431
+the_file_name_uses_utc_whatever_the_local_zone | crates/snipdeck-app/src/crash.rs:442
+a_later_crash_stays_newest_when_the_local_clock_goes_back | crates/snipdeck-app/src/crash.rs:450
+a_runtime_built_panic_message_is_not_written | crates/snipdeck-app/src/crash.rs:467
+only_exact_report_names_count | crates/snipdeck-app/src/crash.rs:479
+a_report_names_the_panic_and_the_build_but_nothing_else | crates/snipdeck-app/src/crash.rs:495
+two_panics_in_one_second_share_a_file | crates/snipdeck-app/src/crash.rs:510
+the_newest_ten_reports_are_kept | crates/snipdeck-app/src/crash.rs:521
+files_that_are_not_reports_are_left_alone_by_the_pruning | crates/snipdeck-app/src/crash.rs:536
+a_report_is_new_only_when_newer_than_the_acknowledged_one | crates/snipdeck-app/src/crash.rs:550
 
 ### crates/snipdeck-app/src/demo.rs
 
@@ -5506,10 +5507,10 @@ replace_all_changes_every_match_once_and_can_be_undone | crates/snipdeck-app/src
 finding_works_on_styled_text_too | crates/snipdeck-app/src/styles_editor.rs:326
 a_selection_of_only_blanks_previews_and_styles_all_the_text | crates/snipdeck-app/src/styles_editor.rs:335
 the_previews_are_the_same_from_a_styled_and_from_a_plain_text | crates/snipdeck-app/src/styles_editor.rs:345
-bold_applied_to_bold_text_stays_bold | crates/snipdeck-app/src/styles_editor.rs:366
-a_decorated_text_is_restyled_without_its_marks | crates/snipdeck-app/src/styles_editor.rs:376
-the_formatted_rows_follow_the_plain_row_in_the_formats_order | crates/snipdeck-app/src/styles_editor.rs:385
-a_formatted_row_takes_the_selection_as_plain_text_and_applying_it_changes_nothing | crates/snipdeck-app/src/styles_editor.rs:399
+bold_applied_to_bold_text_stays_bold | crates/snipdeck-app/src/styles_editor.rs:374
+a_decorated_text_is_restyled_without_its_marks | crates/snipdeck-app/src/styles_editor.rs:384
+the_formatted_rows_follow_the_plain_row_in_the_formats_order | crates/snipdeck-app/src/styles_editor.rs:393
+a_formatted_row_takes_the_selection_as_plain_text_and_applying_it_changes_nothing | crates/snipdeck-app/src/styles_editor.rs:407
 
 ### crates/snipdeck-app/src/suggest_hint.rs
 
@@ -8046,20 +8047,43 @@ hello | crates/snipdeck-platform/src/lib.rs:34
 hotkey_table | crates/snipdeck-platform/src/lib.rs:35
 instance_names | crates/snipdeck-platform/src/lib.rs:36
 keys | crates/snipdeck-platform/src/lib.rs:37
-paint_record | crates/snipdeck-platform/src/lib.rs:38
-payload | crates/snipdeck-platform/src/lib.rs:39
-pipeline | crates/snipdeck-platform/src/lib.rs:40
-regional | crates/snipdeck-platform/src/lib.rs:41
-route | crates/snipdeck-platform/src/lib.rs:42
-startup_task | crates/snipdeck-platform/src/lib.rs:43
-system_look | crates/snipdeck-platform/src/lib.rs:44
-testing | crates/snipdeck-platform/src/lib.rs:46
-tray | crates/snipdeck-platform/src/lib.rs:47
-tray_timing | crates/snipdeck-platform/src/lib.rs:48
-typing | crates/snipdeck-platform/src/lib.rs:49
-win_formats | crates/snipdeck-platform/src/lib.rs:50
-win_logic | crates/snipdeck-platform/src/lib.rs:51
-windows | crates/snipdeck-platform/src/lib.rs:58
+native_crash | crates/snipdeck-platform/src/lib.rs:38
+paint_record | crates/snipdeck-platform/src/lib.rs:39
+payload | crates/snipdeck-platform/src/lib.rs:40
+pipeline | crates/snipdeck-platform/src/lib.rs:41
+regional | crates/snipdeck-platform/src/lib.rs:42
+route | crates/snipdeck-platform/src/lib.rs:43
+startup_task | crates/snipdeck-platform/src/lib.rs:44
+system_look | crates/snipdeck-platform/src/lib.rs:45
+testing | crates/snipdeck-platform/src/lib.rs:47
+tray | crates/snipdeck-platform/src/lib.rs:48
+tray_timing | crates/snipdeck-platform/src/lib.rs:49
+typing | crates/snipdeck-platform/src/lib.rs:50
+win_formats | crates/snipdeck-platform/src/lib.rs:51
+win_logic | crates/snipdeck-platform/src/lib.rs:52
+windows | crates/snipdeck-platform/src/lib.rs:59
+
+### crates/snipdeck-platform/src/native_crash.rs
+
+FixedText | crates/snipdeck-platform/src/native_crash.rs:13
+impl FixedText<N> | crates/snipdeck-platform/src/native_crash.rs:18
+new | crates/snipdeck-platform/src/native_crash.rs:21
+as_bytes | crates/snipdeck-platform/src/native_crash.rs:30
+as_str | crates/snipdeck-platform/src/native_crash.rs:36
+impl Default for FixedText<N> | crates/snipdeck-platform/src/native_crash.rs:42
+default | crates/snipdeck-platform/src/native_crash.rs:43
+impl Write for FixedText<N> | crates/snipdeck-platform/src/native_crash.rs:48
+write_str | crates/snipdeck-platform/src/native_crash.rs:49
+Utc | crates/snipdeck-platform/src/native_crash.rs:63
+NativeCrash | crates/snipdeck-platform/src/native_crash.rs:80
+write_file_name | crates/snipdeck-platform/src/native_crash.rs:102
+write_report | crates/snipdeck-platform/src/native_crash.rs:115
+tests | crates/snipdeck-platform/src/native_crash.rs:142
+crash | crates/snipdeck-platform/src/native_crash.rs:154
+the_file_name_is_the_one_the_start_up_check_looks_for | crates/snipdeck-platform/src/native_crash.rs:167
+the_report_names_the_code_the_address_and_the_anchor | crates/snipdeck-platform/src/native_crash.rs:174
+a_full_buffer_cuts_instead_of_failing_or_splitting_a_character | crates/snipdeck-platform/src/native_crash.rs:188
+the_report_fits_the_buffer_the_filter_uses | crates/snipdeck-platform/src/native_crash.rs:205
 
 ### crates/snipdeck-platform/src/paint_record.rs
 
@@ -9051,10 +9075,18 @@ skipped_erases | crates/snipdeck-platform/src/windows/erase.rs:114
 
 ### crates/snipdeck-platform/src/windows/exception.rs
 
-Handler | crates/snipdeck-platform/src/windows/exception.rs:19
-HANDLER | crates/snipdeck-platform/src/windows/exception.rs:22
-CONTINUE_SEARCH | crates/snipdeck-platform/src/windows/exception.rs:25
-install | crates/snipdeck-platform/src/windows/exception.rs:28
+Install | crates/snipdeck-platform/src/windows/exception.rs:36
+INSTALL | crates/snipdeck-platform/src/windows/exception.rs:41
+LOGS_DIR | crates/snipdeck-platform/src/windows/exception.rs:44
+ENTERED | crates/snipdeck-platform/src/windows/exception.rs:47
+CONTINUE_SEARCH | crates/snipdeck-platform/src/windows/exception.rs:50
+PATH_UNITS | crates/snipdeck-platform/src/windows/exception.rs:53
+OS | crates/snipdeck-platform/src/windows/exception.rs:56
+OS | crates/snipdeck-platform/src/windows/exception.rs:58
+OS | crates/snipdeck-platform/src/windows/exception.rs:60
+install | crates/snipdeck-platform/src/windows/exception.rs:65
+set_logs_dir | crates/snipdeck-platform/src/windows/exception.rs:76
+write_native_report | crates/snipdeck-platform/src/windows/exception.rs:85
 
 ### crates/snipdeck-platform/src/windows/explorer_menu.rs
 
@@ -11367,12 +11399,14 @@ SMALL_CAPS | crates/snipdeck-symbols/src/fancy.rs:123
 offset | crates/snipdeck-symbols/src/fancy.rs:125
 convert_char | crates/snipdeck-symbols/src/fancy.rs:129
 fancy | crates/snipdeck-symbols/src/fancy.rs:168
-plain_maps | crates/snipdeck-symbols/src/fancy.rs:177
-is_decoration | crates/snipdeck-symbols/src/fancy.rs:201
-unstyled | crates/snipdeck-symbols/src/fancy.rs:205
-plain | crates/snipdeck-symbols/src/fancy.rs:215
-unstyle | crates/snipdeck-symbols/src/fancy.rs:226
-fancy_range | crates/snipdeck-symbols/src/fancy.rs:237
+plain_map | crates/snipdeck-symbols/src/fancy.rs:177
+is_maths_letter | crates/snipdeck-symbols/src/fancy.rs:196
+is_letterlike_hole | crates/snipdeck-symbols/src/fancy.rs:201
+is_decoration | crates/snipdeck-symbols/src/fancy.rs:207
+undecorated | crates/snipdeck-symbols/src/fancy.rs:211
+plain | crates/snipdeck-symbols/src/fancy.rs:218
+unstyle | crates/snipdeck-symbols/src/fancy.rs:233
+fancy_range | crates/snipdeck-symbols/src/fancy.rs:265
 
 ### crates/snipdeck-symbols/src/fold.rs
 
@@ -11617,13 +11651,15 @@ escape | scripts/i18n.py:208
 placeholders | scripts/i18n.py:212
 same_placeholders | scripts/i18n.py:216
 load_glossary | scripts/i18n.py:228
-same_is_fine | scripts/i18n.py:235
-has_letters | scripts/i18n.py:243
-abbreviation_end | scripts/i18n.py:247
-style_problems | scripts/i18n.py:252
-problems_of | scripts/i18n.py:284
-load | scripts/i18n.py:310
-main | scripts/i18n.py:318
+load_register | scripts/i18n.py:235
+register_problems | scripts/i18n.py:242
+same_is_fine | scripts/i18n.py:253
+has_letters | scripts/i18n.py:261
+abbreviation_end | scripts/i18n.py:265
+style_problems | scripts/i18n.py:270
+problems_of | scripts/i18n.py:303
+load | scripts/i18n.py:329
+main | scripts/i18n.py:337
 
 ### scripts/installer_check.py
 
@@ -12331,7 +12367,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/toggle_spam.rs` | 4 |
 | `crates/snipdeck-app/src/controller/tests/tray.rs` | 35 |
 | `crates/snipdeck-app/src/controller/tests/use_paste.rs` | 98 |
-| `crates/snipdeck-app/src/crash.rs` (inline) | 14 |
+| `crates/snipdeck-app/src/crash.rs` (inline) | 16 |
 | `crates/snipdeck-app/src/demo.rs` (inline) | 3 |
 | `crates/snipdeck-app/src/diag.rs` (inline) | 3 |
 | `crates/snipdeck-app/src/dock.rs` (inline) | 27 |
@@ -12499,6 +12535,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-platform/src/hotkey_table.rs` (inline) | 12 |
 | `crates/snipdeck-platform/src/instance_names.rs` (inline) | 8 |
 | `crates/snipdeck-platform/src/keys.rs` (inline) | 12 |
+| `crates/snipdeck-platform/src/native_crash.rs` (inline) | 4 |
 | `crates/snipdeck-platform/src/paint_record.rs` (inline) | 4 |
 | `crates/snipdeck-platform/src/payload.rs` (inline) | 6 |
 | `crates/snipdeck-platform/src/pipeline.rs` (inline) | 26 |
@@ -12590,7 +12627,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-symbols/tests/art.rs` | 5 |
 | `crates/snipdeck-symbols/tests/audit_symbols.rs` | 14 |
 | `crates/snipdeck-symbols/tests/catalog.rs` | 7 |
-| `crates/snipdeck-symbols/tests/fancy.rs` | 21 |
+| `crates/snipdeck-symbols/tests/fancy.rs` | 24 |
 | `crates/snipdeck-symbols/tests/formatted.rs` | 6 |
 | `crates/snipdeck-symbols/tests/glyphs.rs` | 2 |
 | `crates/snipdeck-symbols/tests/icon.rs` | 4 |
@@ -12694,7 +12731,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `scripts/test_bump_version.py` | 6 |
 | `scripts/test_check_ci_green.py` | 13 |
 | `scripts/test_check_release_pin.py` | 11 |
-| `scripts/test_i18n.py` | 31 |
+| `scripts/test_i18n.py` | 35 |
 | `scripts/test_installer_check.py` | 33 |
 | `scripts/test_launcher_zip.py` | 7 |
 | `scripts/test_msix_manifest.py` | 16 |

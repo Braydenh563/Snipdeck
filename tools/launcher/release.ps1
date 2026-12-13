@@ -335,6 +335,11 @@ function Install-PortableApp {
         $stage = $app + '.new'
         $old = $app + '.old'
         Remove-OwnedFolder $stage
+        # An earlier update that could not move a portable library out of app.old leaves it there: never delete it.
+        if (Test-HoldsPortableData $old) {
+            Write-FailureReport 'keep your library' ('an earlier update left a portable library in ' + $old + ', so this update stopped before touching anything.') @() @('Quit Snipdeck, move the "data" and "portable" items from there into the app folder by hand (or put them back if the app folder is empty),', 'delete the app.old folder, then run Snipdeck.bat update again.') @()
+            return 1
+        }
         Remove-OwnedFolder $old
         Say '  Unpacking...' 'Gray'
         $srcDir = $stage
@@ -365,9 +370,10 @@ function Install-PortableApp {
             return 1
         }
         # A portable app keeps its library in app\data beside the "portable" marker: carry both over to the
-        # new folder before the old one is deleted, and keep the old one if they cannot be moved.
+        # new folder before the old one is deleted, and keep the old one if they cannot be moved. The data goes
+        # first: a failure then never leaves a new app\ with the marker but no library (it would start empty).
         if ($hadOld) {
-            foreach ($keep in @('portable', 'data')) {
+            foreach ($keep in @('data', 'portable')) {
                 $from = [System.IO.Path]::Combine($old, $keep)
                 if (Test-Path -LiteralPath $from) {
                     try { Move-Item -LiteralPath $from -Destination ([System.IO.Path]::Combine($app, $keep)) -ErrorAction Stop } catch {

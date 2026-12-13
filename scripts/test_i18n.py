@@ -220,6 +220,37 @@ class Style(unittest.TestCase):
         self.assertEqual(self.bad("fr", "Menu", "Menu"), [])
         self.assertTrue(self.bad("ja", "Menu", "Menu"))
 
+    REGISTER = json.loads(i18n.GLOSSARY.read_text(encoding="utf-8"))["register"]
+
+    def register(self, lang, source, form):
+        return i18n.register_problems(lang, source, form, self.REGISTER)
+
+    def test_german_must_use_du_where_the_source_says_you(self):
+        self.assertTrue(self.register("de", "Your library lives in one folder", "Ihre Bibliothek liegt in einem Ordner"))
+        self.assertTrue(self.register("de", "Close it, then paste again", "Schließen Sie ihn und fügen Sie erneut ein."))
+        self.assertTrue(self.register("de", "You are at the first item", "Sie sind beim ersten Textbaustein"))
+        self.assertEqual(self.register("de", "Your library lives in one folder", "Deine Bibliothek liegt in einem Ordner"), [])
+        self.assertEqual(self.register("de", "Unlock it, then try again", "Entsperre sie und versuche es erneut."), [])
+
+    def test_german_sie_meaning_she_or_it_is_not_the_formal_address(self):
+        self.assertEqual(self.register("de", "Its items go to the Trash with it", "Ihre Textbausteine wandern in den Papierkorb."), [],
+                         "no you in the source")
+        self.assertEqual(self.register("de", "Couldn’t export your library: it is locked", "Deine Bibliothek konnte nicht exportiert werden: Sie ist gesperrt."), [])
+
+    def test_the_allow_list_skips_a_msgid(self):
+        src = "Its items go to the Trash with it. You can undo it."
+        self.assertEqual(self.register("de", src, "Ihre Textbausteine wandern in den Papierkorb. Du kannst es rückgängig machen."), [])
+        self.assertTrue(self.register("de", "Open it. You can undo it.", "Ihre Textbausteine wandern in den Papierkorb."))
+
+    def test_french_must_use_vous_where_the_source_says_you(self):
+        self.assertTrue(self.register("fr", "Turn this off and you quit", "Si tu désactives cette option, tu quittes."))
+        self.assertTrue(self.register("fr", "Your library", "Ta bibliothèque"))
+        self.assertTrue(self.register("fr", "Your item", "Voilà ton extrait"))
+        self.assertTrue(self.register("fr", "You pass", "Dès que t\u2019arrives"))
+        self.assertTrue(self.register("fr", "Close it", "Si tu veux, ferme-le"), "tu is wrong even when the source has no you")
+        self.assertEqual(self.register("fr", "Your library", "Votre bibliothèque"), [])
+        self.assertEqual(self.register("fr", "Open the board", "Ouvrir le tableau"), [], "no you in the source")
+
     def test_an_abbreviation_full_stop_is_not_added_punctuation(self):
         self.assertEqual(self.bad("de", "{} min ago", "vor {} Min."), [])
         self.assertTrue(self.bad("de", "Open the board", "Das Board öffnen."))
