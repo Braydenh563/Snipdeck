@@ -1,7 +1,11 @@
-## Start here (next session, written 2026-12-07)
+## Start here (next session, written 2026-12-13)
 
 **State: 1.0 feature-complete.** Every audit, blind-test and owner-queue item is merged into `claude/compassionate-pascal-pod8ux` (PR #5), or recorded below as a decision. What remains is owner-only: see "Owner-only release steps".
 
+- **Hub run 2026-12-12/13:** merged #184-#208 into PR #5's branch, each at 8/8 CI green (checked by the hub on the PR's head) with a filled `## Review`. Owner requests: paste stack (Paste next, Back, Restart, real chord; #184 #185), security clarity (#186), live shortcuts taught (#187), Main scrollbar/splitter fixes (#188), Explorer right-click "Save to Snipdeck" / "Save path to Snipdeck" (#189, hardened #195), Styles fold and Format rows (#190), date format setting (#191), Trash boards/lists (#193), learnability hints (#194). Fable deep audit 5 (`.claude/audit/final5.md`, #196) and blind usability round 5 (`.claude/audit/blind5.md`, #198) were run and their findings fixed in #199-#208 (installer/packaging, data/backup, i18n, perf M25/M26, paste/clipboard, M24 kaomoji and icon names in six languages, keyboard focus and Tab stops).
+- **No Fable round 6** unless the owner asks (owner, 2026-12-13). For a rerun, model the prompts on the structure of `.claude/audit/final5.md` and `blind5.md`.
+- **CI stable is Rust 1.100.0** (new lint `assert_is_empty`: no `assert!(x.is_empty())`). Settings builds its 9 sections on a 1 ms timer (#206): Settings tests must advance it (`mock_elapsed_time`), never force-build.
+- **Left for a native speaker:** M24 kaomoji tags, icon names and categories in de/es/fr/ja/pt; 3,305 character names have no CLDR entry and stay English.
 - **PR #5 is the 1.0.0 release.** The owner merges it into `main` after the Windows checks. Never merge, tag or release it unasked.
 - **Last hub run (2026-12-07):** merged #134-#160 into PR #5's branch, each at 8/8 CI green with an independent review in the PR body. Goldens were blessed under the owner's standing "auto bless all goldens", and each diff was viewed.
 - **Decisions this run** (also in `.claude/now.md` Decisions):
@@ -12,6 +16,7 @@
   - Picker colour chooser: no change, by design. The Picker is its own window, the chooser caps at 8 rows, and the colour menu has 7 formats, so the window grows exactly (#158 Review).
   - Board name floor at 225 % text on the narrowest window: kept. A seven-letter name measures 155.25 of 157 px, and the L1 test allows 3 px and says why (#157 Review).
 - **Hub run 2026-12-08:** merged #162-#176 and the colour-palette PRs: Panel above Main, hotkey-spam coalescing, Styles fallback font, separate fields and spacing, icons rendered straight to RGBA, Ctrl+Shift+R Recent, opaque popups, backup deletion wording, Help tooltips, View-all scroll, promo posters and video (`docs/promo/`); same rules (8/8 green, filled `## Review`).
+- **Owner fixes 2026-12-08 (afternoon):** #181 paste into Chromium/Electron (VS Code, Chrome, Edge): every clipboard format is rendered at write time (delayed rendering bumped the clipboard sequence number, which Blink treats as a changed clipboard and drops the paste); old clipboard restored 500 ms after the key. #182 removed the StillPasting turn-away (a second use waits out the restore). #180 Panel blank until clicked / Trash rows half-drawn: a show repaints the whole window and the next frames (`repaint.rs`). #183 palettes: own colour strip and icon, hint, actions button, Help entry (a trashed palette still shows "List": `TrashEntry` has no palette flag). All Windows-unverified: `docs/windows-playtest.md` items 29+.
 - **Owner's Windows check:** `docs/windows-playtest.md` (28 plain steps, about 15 minutes, no scripts). The owner prefers it to the scripted harness; send fixes per item number they report.
 - **Known limitation:** copying text with images (for example from a web page or Word) saves the text plus its HTML/RTF only; the pictures are dropped.
 - **Unverified until the owner runs it on Windows:** the wizard and checklist below, the X11/Windows window stacking, the 225 % window, Narrator on the Symbols kind row and the new Tags dialog, and the focus ring on a real display.
@@ -20,7 +25,7 @@
 - **Build env:** `CARGO_BUILD_JOBS=1` (snipdeck-ui is OOM-killed at 2 jobs). A 16 GB swapfile helps cold builds (`fallocate -l 16G /swapfile; chmod 600 /swapfile; mkswap /swapfile; swapon /swapfile`). Prune `target/debug/deps` when the disk fills. CI runs on the newest stable Rust; recent new clippy lints were `needless_pass_by_value` and `assigning_clones`.
 - **Goldens:** a text change in `.slint` moves goldens; bless them and list them in the PR's Review. When two PRs move the same goldens, the second to merge merges the base and re-blesses. The `Scripts` CI job fails on a stale `docs/CODEMAP.md` (`python3 scripts/codemap.py`) and on untranslated msgids (`scripts/i18n.py todo LOCALE`, then `apply`).
 - **Hub pattern that worked:** one coordinator, up to 4 workers (one Opus at most), each with its own branch and PR into PR #5's branch. The hub merges at 8/8 green with a filled `## Review` and no open "needs a check before merge" item, then sends every worker the new base sha.
-- **"Fable deep audit"**: reports are in `.claude/audit/` (`final3.md` is the latest merged audit; blind tests 1-4 are in `blind*.md`). Rerun it only when the owner names Fable for it.
+- **"Fable deep audit"**: reports are in `.claude/audit/` (`final5.md` is the latest audit; blind tests 1-5 are in `blind*.md`). Rerun it only when the owner names Fable for it.
 
 # Snipdeck handover
 
