@@ -22,6 +22,8 @@ pub enum Shared {
     MoveTo,
     /// Pin or Unpin.
     Pin,
+    /// "Add to paste stack" (the Panel's row also removes: Main has no mark to show).
+    Stack,
     /// "Tags…".
     Tags,
     /// "Group...".
@@ -75,6 +77,10 @@ pub const SHARED: &[SharedRow] = &[
         words: "item-pin",
     },
     SharedRow {
+        kind: Shared::Stack,
+        words: "item-stack-add",
+    },
+    SharedRow {
         kind: Shared::Tags,
         words: "item-tags",
     },
@@ -119,10 +125,6 @@ pub const PANEL_ONLY: &[(&str, &str)] = &[
         "Palette",
         "the swatch strip and its copy and export are the Panel's; Main has no palette strip",
     ),
-    (
-        "Stack",
-        "the paste stack is the Panel's staging area; Main has no stack",
-    ),
 ];
 
 /// Which shared row `entry` is, if it is one.
@@ -137,6 +139,7 @@ pub const fn shared_of(entry: ItemMenuEntry) -> Option<Shared> {
         ItemMenuEntry::Duplicate => Shared::Duplicate,
         ItemMenuEntry::MoveTo => Shared::MoveTo,
         ItemMenuEntry::Pin { .. } => Shared::Pin,
+        ItemMenuEntry::Stack { .. } => Shared::Stack,
         ItemMenuEntry::Tags => Shared::Tags,
         ItemMenuEntry::Group => Shared::Group,
         ItemMenuEntry::Trash => Shared::Trash,

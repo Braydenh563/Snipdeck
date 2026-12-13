@@ -58,7 +58,7 @@ where
     }
 
     /// [`show_toast`](Self::show_toast) without waiting behind an error.
-    fn show_toast_now(&mut self, toast: Toast) {
+    pub(super) fn show_toast_now(&mut self, toast: Toast) {
         // A locked sensitive item behind a master password asks for it, as well as saying so.
         if toast.message == ToastMessage::Locked {
             self.request_unlock();
@@ -66,6 +66,7 @@ where
         self.toast_seq += 1;
         self.undo = None;
         self.settings_reset_undo = None;
+        self.stack_undo = None;
         self.pending_toast = None;
         if !matches!(toast.message, ToastMessage::ItemPlaced { .. })
             && self.toast_history.back() != Some(&toast)
@@ -260,6 +261,7 @@ where
         self.toast = None;
         self.undo = None;
         self.settings_reset_undo = None;
+        self.stack_undo = None;
         // A message that waited behind a guarded error comes before the queued ones.
         if let Some(next) = self.pending_toast.take() {
             self.show_toast_now(next);
@@ -323,6 +325,14 @@ where
             // The Settings window also re-applies what needs the host; any other window just
             // restores the stored settings, which Settings reads when it opens.
             self.undo_settings_reset();
+            return;
+        }
+        if self
+            .toast
+            .as_ref()
+            .is_some_and(|t| t.toast.message == ToastMessage::StackCleared)
+        {
+            self.undo_clear_stack();
             return;
         }
         self.main_undo();
@@ -390,7 +400,9 @@ where
                 if self.undo.as_ref().is_some_and(|u| u.seq == seq)
                     || matches!(
                         active.toast.message,
-                        ToastMessage::SwitchToManual { .. } | ToastMessage::SettingsReset
+                        ToastMessage::SwitchToManual { .. }
+                            | ToastMessage::SettingsReset
+                            | ToastMessage::StackCleared
                     )
                 {
                     Some(hold_for(TOAST_UNDO_HOLD, chars))

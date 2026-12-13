@@ -185,11 +185,12 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::RestoredWith { .. } => 154,
         ToastMessage::BoardRestored { .. } => 155,
         ToastMessage::MasterNotChanged => 156,
-        ToastMessage::PaletteCopied { .. } => 157,
+        ToastMessage::StackCleared => 157,
+        ToastMessage::PaletteCopied { .. } => 158,
     }
 }
 
-const VARIANTS: usize = 158;
+const VARIANTS: usize = 159;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -428,6 +429,7 @@ fn samples() -> Vec<ToastMessage> {
         M::ListSaved,
         M::BoardSaved,
         M::SettingsReset,
+        M::StackCleared,
         M::ShortcutTip {
             action: HotkeyAction::PasteNext,
             state: ShortcutState::Set(s("Ctrl+Alt+V")),
@@ -850,6 +852,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
         );
         assert_eq!(said(ToastMessage::BoardSaved), "Board saved");
         assert_eq!(said(ToastMessage::SettingsReset), "Settings reset");
+        assert_eq!(said(ToastMessage::StackCleared), "Paste stack cleared");
         assert_eq!(said(ToastMessage::RecentDeleted), "Removed from Recent");
         assert_eq!(said(ToastMessage::RecentCleared), "Recent cleared");
         assert_eq!(

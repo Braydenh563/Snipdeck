@@ -214,6 +214,9 @@ msgstr "スニペットを追加"
 msgid "Add list"
 msgstr "リストを追加"
 
+msgid "Add selected item to paste stack"
+msgstr "選択したスニペットを貼り付けスタックに追加"
+
 msgid "Add some text, or cancel."
 msgstr "テキストを追加するか、キャンセルしてください。"
 
@@ -1488,8 +1491,8 @@ msgstr "ライブラリを削除"
 msgid "Erase library…"
 msgstr "ライブラリを削除…"
 
-msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
-msgstr "パネルで Esc を押すか、スタックを終了を押すと止まります。最後のスニペットを貼り付けても終了します。"
+msgid "Esc in the Panel, or End stack, clears it. Pressing Paste next after the last item ends it too."
+msgstr "パネルで Esc を押すか「スタックを終了」を選ぶとクリアされます。最後のスニペットの後で「次を貼り付け」を押しても終了します。"
 
 msgid "Esc or Ctrl+W"
 msgstr "Esc または Ctrl+W"
@@ -3110,6 +3113,9 @@ msgstr "「次を貼り付け」は、押すたびに次のスニペットを貼
 msgid "Paste previous"
 msgstr "前を貼り付け"
 
+msgid "Paste previous item"
+msgstr "前のスニペットを貼り付け"
+
 msgid "Paste selected item as plain text"
 msgstr "選択したスニペットをプレーンテキストで貼り付け"
 
@@ -3118,6 +3124,9 @@ msgstr "複数を順番に貼り付ける"
 
 msgid "Paste stack (mark items)"
 msgstr "スタック貼り付け(スニペットを選択)"
+
+msgid "Paste stack cleared"
+msgstr "貼り付けスタックをクリアしました"
 
 msgid "Paste stack, item {} of {}, next: {}"
 msgstr "貼り付けスタック、{} / {} 件目のスニペット、次：{}"
@@ -3140,11 +3149,20 @@ msgstr "次のスニペットを貼り付け"
 msgid "Paste the next item ({})"
 msgstr "次のスニペットを貼り付け ({})"
 
+msgid "Paste the next item of the paste stack"
+msgstr "貼り付けスタックの次のスニペットを貼り付け"
+
+msgid "Paste the paste stack again from the first item"
+msgstr "貼り付けスタックを最初のスニペットから貼り付け"
+
 msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
 msgstr "前のスニペットをもう一度貼り付けます (ショートカットなし：設定 > ショートカット)"
 
 msgid "Paste the previous item again ({})"
 msgstr "前のスニペットをもう一度貼り付けます ({})"
+
+msgid "Paste the previous item of the paste stack"
+msgstr "貼り付けスタックの前のスニペットを貼り付け"
 
 msgid "Paste the result"
 msgstr "結果を貼り付け"
@@ -3597,6 +3615,9 @@ msgstr "詳細ペインのサイズを変更"
 
 msgid "Restart"
 msgstr "最初から"
+
+msgid "Restart paste stack"
+msgstr "貼り付けスタックを最初から"
 
 msgid "Restore"
 msgstr "復元"
@@ -5393,6 +5414,9 @@ msgstr "camelCase"
 msgid "change modify rename"
 msgstr "変更 編集 名前変更"
 
+msgid "clear stop empty queue discard"
+msgstr "クリア 停止 空 キュー 破棄"
+
 msgid "click copies"
 msgstr "クリックでコピー"
 
@@ -5564,6 +5588,9 @@ msgstr "小文字"
 msgid "make new folder together section collect"
 msgstr "作成 新規 フォルダ まとめる セクション 集める"
 
+msgid "mark queue sequence collect"
+msgstr "マーク キュー 順番 集める"
+
 msgid "min"
 msgstr "分"
 
@@ -5690,8 +5717,14 @@ msgstr "snake_case"
 msgid "snip snipping capture screen picture image"
 msgstr "切り取り スクリーンショット 画面 画像 キャプチャ"
 
+msgid "stack back step undo again"
+msgstr "スタック 戻る ステップ 元に戻す もう一度"
+
 msgid "stack queue sequence following paste"
 msgstr "スタック キュー 順番 次 貼り付け"
+
+msgid "start over again first reset"
+msgstr "やり直し もう一度 最初 リセット"
 
 msgid "tag change"
 msgstr "タグの変更"

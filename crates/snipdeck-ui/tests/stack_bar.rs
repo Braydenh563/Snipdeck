@@ -209,3 +209,42 @@ fn the_group_label_says_why_paste_next_is_off() {
     let without = "Paste stack, item 1 of 3, next: Thanks, received. Press Ctrl+Shift+U in your app to paste the next item. Switch to the app you want to paste into first";
     assert!(group(&h, without), "without one the label says what to do");
 }
+
+fn press_key(h: &Harness<PanelWindow>, text: slint::SharedString) {
+    use slint::platform::WindowEvent;
+    let window = h.component.window();
+    window.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    window.dispatch_event(WindowEvent::KeyReleased { text });
+}
+
+/// Audit 5 M11: Clear (or End stack) takes the bar, and the button that held the keyboard focus, away. The keys go
+/// back to the search field instead of nowhere.
+#[test]
+fn clearing_the_stack_with_the_keyboard_hands_the_focus_to_the_search_field() {
+    use slint::platform::Key;
+    let h = panel(false);
+    let ended = Rc::new(Cell::new(0));
+    let (e, weak) = (ended.clone(), h.component.as_weak());
+    h.component.on_stack_ended(move || {
+        e.set(e.get() + 1);
+        if let Some(panel) = weak.upgrade() {
+            panel.set_stack_visible(false);
+        }
+    });
+    h.settle();
+    // Walk the Tab stops, pressing Space on each one until the bar's Clear button ends the stack.
+    for _ in 0..60 {
+        if ended.get() > 0 {
+            break;
+        }
+        press_key(&h, slint::SharedString::from(Key::Tab));
+        h.settle();
+        press_key(&h, " ".into());
+        h.settle();
+    }
+    assert_eq!(ended.get(), 1, "Space on the Clear button ended the stack");
+    assert!(
+        h.component.get_search_focused(),
+        "after the bar went, the keys are in the search field"
+    );
+}

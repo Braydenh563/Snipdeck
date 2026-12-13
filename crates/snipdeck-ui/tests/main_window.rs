@@ -727,13 +727,21 @@ fn the_selected_row_is_a_fill_with_an_accent_ring_and_resting_rows_have_no_outli
     let mid = top as u32 + height as u32 / 2;
     assert_eq!(f.pixel(700, mid), SELECTED_LIGHT, "selection fill");
     // The 1px accent ring is what tells a selected row from a hovered one without colour alone.
-    assert_eq!(f.pixel(700, top as u32), ACCENT_LIGHT, "ring on the top edge");
+    assert_eq!(
+        f.pixel(700, top as u32),
+        ACCENT_LIGHT,
+        "ring on the top edge"
+    );
     assert_eq!(
         f.pixel(700, (top + height) as u32 - 1),
         ACCENT_LIGHT,
         "ring on the bottom edge"
     );
-    assert_eq!(f.pixel(700, top as u32 + 1), SELECTED_LIGHT, "fill inside the ring");
+    assert_eq!(
+        f.pixel(700, top as u32 + 1),
+        SELECTED_LIGHT,
+        "fill inside the ring"
+    );
     // The resting rows are the item area's surface: no outline, no fill of their own.
     let (top0, height0, _) = boxes[0];
     for (x, y) in [

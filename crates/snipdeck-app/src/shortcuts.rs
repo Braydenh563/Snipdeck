@@ -708,6 +708,8 @@ mod tests {
                     | crate::commands::Command::OpenPicker
                     | crate::commands::Command::QuickCapture
                     | crate::commands::Command::PasteNext
+                    | crate::commands::Command::PasteBack
+                    | crate::commands::Command::PasteRestart
             );
             if global {
                 continue;

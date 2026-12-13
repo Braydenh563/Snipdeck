@@ -44,6 +44,14 @@ pub(super) struct Erasing<'a> {
     pub(super) retype: Retype,
 }
 
+/// A plain use that came while a paste was still restoring the clipboard; the tick that ends that
+/// paste runs it (see [`Controller::paste_tick`]).
+pub(super) struct QueuedUse {
+    item: ItemId,
+    mode: UseMode,
+    transform: Option<Transform>,
+}
+
 /// A paste whose key is out and that waits for its target (see [`Controller::paste_tick`]).
 pub(super) struct PendingPaste<C: Clipboard> {
     pending: usecase::Pending<C>,
@@ -810,19 +818,84 @@ where
         } else {
             self.stack.push(item);
             if !std::mem::replace(&mut self.session.stack_hint_shown, true) {
-                let chord = self.settings.hotkeys.paste_next.trim();
-                let chord = (!chord.is_empty()).then(|| chord.to_owned());
-                self.show_toast(neutral(ToastMessage::StackMarked { chord }));
+                self.show_stack_marked();
             }
         }
         // The walk is rebuilt from the marks the next press finds.
         self.queue.reset();
     }
 
-    /// Drops the marks and ends the stack (Esc in the Panel, "End stack", or the last paste).
+    /// Whether items are marked for the paste stack (the palette offers its commands then).
+    #[must_use]
+    pub fn stack_marked(&self) -> bool {
+        !self.stack.is_empty()
+    }
+
+    /// "Marked for the paste stack", naming the key that pastes the next item.
+    fn show_stack_marked(&mut self) {
+        let chord = self.settings.hotkeys.paste_next.trim();
+        let chord = (!chord.is_empty()).then(|| chord.to_owned());
+        self.show_toast(neutral(ToastMessage::StackMarked { chord }));
+    }
+
+    /// Marks `items` for the paste stack (the menu row "Add to paste stack" of the Main window and
+    /// the Ctrl+K command): an item already marked stays marked. Refused once the stack walks.
+    /// Says what happened every time, because those places show no mark.
+    pub fn add_to_stack(&mut self, items: &[ItemId]) {
+        if self.queue.position_in(paste_next::Source::Stack) > 0 {
+            self.show_toast(neutral(ToastMessage::StackRunning));
+            return;
+        }
+        for item in items {
+            if !self.stack.contains(item) {
+                self.stack.push(*item);
+            }
+        }
+        self.session.stack_hint_shown = true;
+        self.queue.reset();
+        self.show_stack_marked();
+    }
+
+    /// Drops the marks and ends the stack, saying nothing (the last paste, a new library, a stack
+    /// whose items are all gone). A person's Clear is [`clear_stack`](Self::clear_stack).
     pub fn end_stack(&mut self) {
         self.stack.clear();
         self.queue.reset();
+    }
+
+    /// The Clear / End stack / Esc of a person: ends the stack like [`end_stack`](Self::end_stack),
+    /// then says "Paste stack cleared" with an Undo that brings back the marks and the place in the
+    /// walk. Nothing happens when no stack exists.
+    pub fn clear_stack(&mut self) {
+        if self.stack.is_empty() {
+            return;
+        }
+        let kept = (
+            self.stack.clone(),
+            self.queue.position_in(paste_next::Source::Stack),
+        );
+        self.end_stack();
+        // At once, not behind an error's guard: a parked toast would drop the Undo it offers.
+        self.show_toast_now(neutral(ToastMessage::StackCleared));
+        // After the toast: showing a toast drops an older stack's undo.
+        self.stack_undo = Some(kept);
+    }
+
+    /// The Undo of [`clear_stack`](Self::clear_stack); only while its own toast is on screen.
+    pub(super) fn undo_clear_stack(&mut self) {
+        let on_screen = self
+            .toast
+            .as_ref()
+            .is_some_and(|t| t.toast.message == ToastMessage::StackCleared);
+        let Some((items, at)) = self.stack_undo.take().filter(|_| on_screen) else {
+            return;
+        };
+        // Whatever was marked in the meantime is replaced: the Undo restores one stack.
+        self.stack.clone_from(&items);
+        self.queue.resume(paste_next::Source::Stack, items, at);
+        // An item trashed since drops out, and the place moves with it.
+        self.prune_stack();
+        self.clear_toast();
     }
 
     /// Whether `item` is gone from the library or the Trash holds it (a read that fails for any
@@ -942,6 +1015,10 @@ where
         match next {
             paste_next::Next::Item(item) => {
                 let used = self.use_item(item, UseMode::Paste);
+                if matches!(used, UseResult::Queued(_)) {
+                    // The run walks on now: a second press must offer the item after this one.
+                    self.queue.used(item);
+                }
                 crate::trace!("paste next: {item:?} -> {used:?}");
                 Some(used)
             }
@@ -1028,9 +1105,49 @@ where
                     &used,
                     waiting.toasted,
                 );
+                self.start_queued_use();
             }
             None => self.paste = Some(waiting),
         }
+    }
+
+    /// Runs the use that waited for the paste that just ended. It pastes (or copies) as it would
+    /// have then; a use that cannot start says so with a toast, as ever.
+    fn start_queued_use(&mut self) {
+        let Some(queued) = self.next_use.take() else {
+            return;
+        };
+        // Deleted, or from a library since left, while it waited: nothing to paste.
+        if self.item_is_gone(queued.item) {
+            return;
+        }
+        let result = self.run_use(queued.item, queued.mode, BTreeMap::new(), queued.transform);
+        crate::trace!("queued use of {:?} -> {result:?}", queued.item);
+    }
+
+    /// Holds a use of `item` until the paste in flight ends (see [`Self::can_queue_use`]).
+    fn queue_use(
+        &mut self,
+        item: ItemId,
+        mode: UseMode,
+        transform: Option<Transform>,
+    ) -> UseResult {
+        self.next_use = Some(QueuedUse {
+            item,
+            mode,
+            transform,
+        });
+        UseResult::Queued(mode)
+    }
+
+    /// Whether a use of `item` may wait for the paste in progress instead of waiting for it here:
+    /// nothing else waits, the slot is free, and the item is plain (a template may need answers,
+    /// which open a window, not on a tick).
+    fn can_queue_use(&self, item: ItemId) -> bool {
+        self.paste.is_some()
+            && self.grab.is_none()
+            && self.next_use.is_none()
+            && matches!(usecase::template_source(&self.store, item), Ok(None))
     }
 
     /// Starts a use: a waiting paste is run to its end first (two pastes would share one
@@ -1193,6 +1310,10 @@ where
         transform: Option<Transform>,
         erase: Option<Erasing<'_>>,
     ) -> UseResult {
+        // A use inside the restore window of the last paste waits for its tick, not on this thread.
+        if erase.is_none() && answers.is_empty() && self.can_queue_use(item) {
+            return self.queue_use(item, mode, transform);
+        }
         self.begin_use();
         let chars = erase.as_ref().map_or(0, |e| e.chars);
         let route = self.model.route();

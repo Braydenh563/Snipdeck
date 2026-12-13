@@ -1296,7 +1296,7 @@ where
         wire_effects!(on_stack_pasted_next, |ctl| ctl.stack_next_clicked());
         wire!(on_stack_back, |ctl| ctl.stack_back_clicked());
         wire!(on_stack_restart, |ctl| ctl.stack_restart_clicked());
-        wire!(on_stack_ended, |ctl| ctl.end_stack());
+        wire!(on_stack_ended, |ctl| ctl.clear_stack());
         wire_effects!(on_frame_key, |ctl, dx, dy, coarse| ctl
             .frame_key(dx, dy, coarse));
         wire_effects!(on_frame_ended, |ctl, keep| ctl.end_frame_mode(keep));
