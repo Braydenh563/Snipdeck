@@ -3833,7 +3833,7 @@ fn escape_from_the_more_and_board_menus_returns_to_their_buttons() {
 
         // A click outside still goes back to typing.
         open_menu(&r);
-        click_at(r.window(), slint::LogicalPosition::new(4.0, 470.0));
+        click_at(r.window(), centre(&r.window_element_for_row()));
         assert!(!r.ui.get_app_menu_open());
         assert_ne!(assert_focus(&r, "a click outside the More menu"), "More");
     });
