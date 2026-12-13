@@ -964,6 +964,24 @@ fn clearing_the_stack_says_so_and_undo_brings_back_the_marks_and_the_place() {
     assert_eq!(pasted(&w), ["third", "first"]);
 }
 
+// The Undo is offered with the toast, so the toast must not wait behind an error's guard.
+#[test]
+fn clearing_the_stack_under_an_error_toast_still_offers_a_working_undo() {
+    let mut w = world();
+    w.ctl.toggle_stack_mark(w.ids[0]);
+    w.ctl.show_toast(Toast {
+        kind: ToastKind::Danger,
+        message: ToastMessage::NotSaved,
+    });
+    w.ctl.clear_stack();
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::StackCleared)
+    );
+    w.ctl.toast_action();
+    assert_eq!(w.ctl.view().stack.map(|s| s.count), Some(1));
+}
+
 #[test]
 fn clearing_when_nothing_is_marked_shows_nothing() {
     let mut w = world();

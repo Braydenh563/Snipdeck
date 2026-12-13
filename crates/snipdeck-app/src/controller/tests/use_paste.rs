@@ -1872,6 +1872,24 @@ fn a_use_inside_the_restore_window_is_queued_and_starts_when_the_first_paste_end
     assert!(!w.ctl.paste_pending());
 }
 
+// An item trashed while its use waited is not pasted when the wait ends.
+#[test]
+fn a_queued_use_of_an_item_deleted_meanwhile_is_dropped() {
+    let mut w = world();
+    w.ctl.activate_row(0, UseMode::Paste);
+    assert_eq!(
+        w.ctl.activate_row(1, UseMode::Paste),
+        UseResult::Queued(UseMode::Paste)
+    );
+    w.ctl
+        .store
+        .trash(snipdeck_store::Trashable::Item(w.ids[1]), w.clock.now())
+        .expect("trash");
+    w.ctl.drain_paste();
+    assert_eq!(uses(&w, w.ids[1]), 0);
+    assert!(!w.ctl.paste_pending());
+}
+
 // Only one use waits: a third inside the window waits out the others as before, never lost.
 #[test]
 fn a_third_use_inside_the_window_waits_instead_of_being_lost() {

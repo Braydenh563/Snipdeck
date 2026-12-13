@@ -58,7 +58,7 @@ where
     }
 
     /// [`show_toast`](Self::show_toast) without waiting behind an error.
-    fn show_toast_now(&mut self, toast: Toast) {
+    pub(super) fn show_toast_now(&mut self, toast: Toast) {
         // A locked sensitive item behind a master password asks for it, as well as saying so.
         if toast.message == ToastMessage::Locked {
             self.request_unlock();

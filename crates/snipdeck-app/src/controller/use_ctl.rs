@@ -875,7 +875,8 @@ where
             self.queue.position_in(paste_next::Source::Stack),
         );
         self.end_stack();
-        self.show_toast(neutral(ToastMessage::StackCleared));
+        // At once, not behind an error's guard: a parked toast would drop the Undo it offers.
+        self.show_toast_now(neutral(ToastMessage::StackCleared));
         // After the toast: showing a toast drops an older stack's undo.
         self.stack_undo = Some(kept);
     }
@@ -1116,6 +1117,10 @@ where
         let Some(queued) = self.next_use.take() else {
             return;
         };
+        // Deleted, or from a library since left, while it waited: nothing to paste.
+        if self.item_is_gone(queued.item) {
+            return;
+        }
         let result = self.run_use(queued.item, queued.mode, BTreeMap::new(), queued.transform);
         crate::trace!("queued use of {:?} -> {result:?}", queued.item);
     }
