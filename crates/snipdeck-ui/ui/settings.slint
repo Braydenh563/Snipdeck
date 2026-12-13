@@ -284,6 +284,23 @@ component PasteRuleList inherits VerticalLayout {
     }
 }
 
+// One paragraph of the Privacy section. A wrapping Text that is a direct child of the lazily built body was measured at
+// its unwrapped height (the layout read its width before the body's own width had arrived), so the next section drew over
+// it. Like SettingRow, the paragraph states its own height from a Text whose width is the paragraph's.
+component PrivacyNote inherits Rectangle {
+    in property <string> text;
+    min-height: note.preferred-height;
+    note := Text {
+        width: parent.width;
+        text: root.text;
+        color: Theme.text-secondary;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        wrap: word-wrap;
+        accessible-role: none;
+    }
+}
+
 export component SettingsPage inherits Window {
     title: @tr("Settings");
     background: Theme.bg-app;
@@ -1729,21 +1746,12 @@ export component SettingsPage inherits Window {
                             submitted(c, n, a) => { root.master-submitted(root.master-mode, c, n, a); }
                             cancelled => { root.close-master(); }
                         }
-                        for line in [
-                            @tr("Snipdeck has no account, no server and no telemetry, and it opens no network port. Nothing you save leaves this PC."),
-                            @tr("Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."),
-                            @tr("Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."),
-                            @tr("Snipdeck never connects to the internet: every icon and font it shows is packaged with it."),
-                            @tr("Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."),
-                            @tr("To remove everything, use Erase library under Backups and your data, then delete the folder."),
-                        ]: Text {
-                            text: line;
-                            color: Theme.text-secondary;
-                            font-family: Fonts.sans;
-                            font-size: Type.sm;
-                            wrap: word-wrap;
-                            accessible-role: none;
-                        }
+                        PrivacyNote { text: @tr("Snipdeck has no account, no server and no telemetry, and it opens no network port. Nothing you save leaves this PC."); }
+                        PrivacyNote { text: @tr("Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."); }
+                        PrivacyNote { text: @tr("Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."); }
+                        PrivacyNote { text: @tr("Snipdeck never connects to the internet: every icon and font it shows is packaged with it."); }
+                        PrivacyNote { text: @tr("Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."); }
+                        PrivacyNote { text: @tr("To remove everything, use Erase library under Backups and your data, then delete the folder."); }
                     }
                 }
 

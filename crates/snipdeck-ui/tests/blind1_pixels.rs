@@ -208,6 +208,7 @@ fn settings_help_stays_below_the_erase_confirmation() {
     let mut problems = Vec::new();
     for (query, width) in [("erase", 1200), ("erase", 640), ("", 1200), ("", 640)] {
         let h = Harness::new(SettingsPage::new, width, 6000);
+        h.component.set_sections_built(9); // the finished page; a plain search builds it too
         h.component
             .global::<SettingsFilter<'_>>()
             .on_matches(|text, query| text.to_lowercase().contains(&query.to_lowercase()));
