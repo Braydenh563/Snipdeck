@@ -890,7 +890,7 @@ where
             return;
         };
         // Whatever was marked in the meantime is replaced: the Undo restores one stack.
-        self.stack = items.clone();
+        self.stack.clone_from(&items);
         self.queue.resume(paste_next::Source::Stack, items, at);
         // An item trashed since drops out, and the place moves with it.
         self.prune_stack();
@@ -1120,6 +1120,21 @@ where
         crate::trace!("queued use of {:?} -> {result:?}", queued.item);
     }
 
+    /// Holds a use of `item` until the paste in flight ends (see [`Self::can_queue_use`]).
+    fn queue_use(
+        &mut self,
+        item: ItemId,
+        mode: UseMode,
+        transform: Option<Transform>,
+    ) -> UseResult {
+        self.next_use = Some(QueuedUse {
+            item,
+            mode,
+            transform,
+        });
+        UseResult::Queued(mode)
+    }
+
     /// Whether a use of `item` may wait for the paste in progress instead of waiting for it here:
     /// nothing else waits, the slot is free, and the item is plain (a template may need answers,
     /// which open a window, not on a tick).
@@ -1292,12 +1307,7 @@ where
     ) -> UseResult {
         // A use inside the restore window of the last paste waits for its tick, not on this thread.
         if erase.is_none() && answers.is_empty() && self.can_queue_use(item) {
-            self.next_use = Some(QueuedUse {
-                item,
-                mode,
-                transform,
-            });
-            return UseResult::Queued(mode);
+            return self.queue_use(item, mode, transform);
         }
         self.begin_use();
         let chars = erase.as_ref().map_or(0, |e| e.chars);

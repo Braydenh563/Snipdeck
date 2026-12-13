@@ -588,11 +588,11 @@ pub fn available(command: Command, ctx: &Context<'_>) -> bool {
         | Command::DuplicateItem
         | Command::EditItem
         | Command::UsePlain
-        | Command::TrashItem => ctx.has_item && !ctx.in_trash,
+        | Command::TrashItem
+        | Command::AddToStack => ctx.has_item && !ctx.in_trash,
         Command::PinItem => ctx.has_item && !ctx.in_trash && !ctx.item_pinned,
         Command::UnpinItem => ctx.has_item && !ctx.in_trash && ctx.item_pinned,
         Command::MoveItem | Command::TagItem => ctx.main_item && !ctx.in_trash,
-        Command::AddToStack => ctx.has_item && !ctx.in_trash,
         Command::PasteBack | Command::PasteRestart | Command::EndStack => ctx.stack,
         Command::ShowPanel => !ctx.panel_shown,
         Command::HidePanel => ctx.panel_shown,
