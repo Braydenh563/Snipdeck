@@ -1077,3 +1077,19 @@ fn ctrl_v_takes_the_first_colour_literal_of_the_clipboard_text() {
     assert!(!none.ctl.paste_colour());
     assert_eq!(none.ctl.colour_view().current, before);
 }
+
+#[test]
+fn a_colour_paste_waits_for_the_paste_still_restoring_the_clipboard() {
+    let mut w = world();
+    w.ctl.use_item(w.ids[0], UseMode::Paste);
+    assert!(
+        w.ctl.paste_pending(),
+        "the first paste's restore is still to come"
+    );
+    w.ctl.use_colour(BLUE, Fmt::Rgb, UseMode::Paste);
+    assert!(
+        super::capture_stack::restore_came_between_two_writes(&w),
+        "{:?}",
+        w.ctl.services().clipboard.log
+    );
+}

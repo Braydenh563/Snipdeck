@@ -31,3 +31,27 @@ pub fn apply(tag: &str) -> Result<(), String> {
 pub fn changes() -> u64 {
     CHANGES.load(Ordering::Relaxed)
 }
+
+/// Whether the language changed since `seen` was last updated, and records the count in it. A
+/// window that keeps a cache of what it drew, or words text in Rust only when a value changes,
+/// asks this on each redraw and words everything again when it says yes (audit-5 bindings 7).
+#[must_use]
+pub fn changed_since(seen: &std::cell::Cell<u64>) -> bool {
+    seen.replace(changes()) != changes()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+
+    use super::*;
+
+    #[test]
+    fn a_window_that_saw_an_older_count_is_told_and_records_the_new_one() {
+        // Other tests may select a language at the same time, so only the first answer and
+        // the direction of the record are fixed.
+        let seen = Cell::new(changes().wrapping_add(1_000));
+        assert!(changed_since(&seen));
+        assert!(seen.get() <= changes());
+    }
+}

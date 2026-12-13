@@ -1,0 +1,177 @@
+//! The capture hotkey: saves the text selected in the app the user is in, or else the clipboard.
+//!
+//! The selection is read by asking the Target to copy (see [`crate::selection`]). That takes up
+//! to a second when the Target is slow, so it never waits here: a [`PendingCapture`] is polled on
+//! the paste timer chain, like the tail of a paste, and the UI thread stays free.
+
+use std::time::Duration;
+
+use snipdeck_platform::{
+    clipboard_watch::RichClip,
+    pipeline::{Clipboard, Env, Keyboard, Timing},
+};
+
+use super::{Controller, Library, neutral};
+use crate::{
+    paste_create::looks_secret,
+    selection::{self, Grab, PendingCapture},
+    toast::{Toast, ToastKind, ToastMessage},
+};
+
+/// How long the Recent gate stays shut after a grab that got no answer: a Target that is slow to
+/// copy lands its copy late, and that is the app's own, not something the user copied.
+const GRAB_GRACE: Duration = Duration::from_secs(1);
+
+/// A selection grab in progress, with what the clipboard held before it (the text to save when
+/// there turns out to be no selection).
+pub(super) struct PendingGrab<C: Clipboard> {
+    capture: PendingCapture<C>,
+    fallback: RichClip,
+}
+
+impl<S, C, K, T> Controller<S, C, K, T>
+where
+    S: Library,
+    C: Clipboard + crate::host::ClipboardText,
+    K: Keyboard,
+    T: Timing,
+{
+    /// The capture hotkey: saves the text selected in the app the user is in, or else the text on
+    /// the clipboard, as a new item at the top of the default list (the list the Panel shows), and
+    /// says so in a toast with Undo. With neither, the toast says what to do. The save happens when
+    /// the Target has answered (a few polls of the paste timer later), not before this returns.
+    pub fn quick_capture(&mut self) {
+        // A second press while the first still waits for its Target changes nothing.
+        if self.grab.is_some() {
+            return;
+        }
+        // The foreground may have moved since the last event: the copy goes to what is in front now.
+        self.on_target_changed();
+        // A paste that still puts the user's clipboard back must finish first: the grab would
+        // snapshot the paste text as "the user's clipboard" and restore it for good.
+        self.drain_paste();
+        // Read before the selection copy borrows the clipboard, so the fallback is what the user
+        // had copied, never the copy of the selection.
+        let fallback = self.services.clipboard.read_rich();
+        let route = self.model.route();
+        let app = self.model.target().map(|t| t.app.clone());
+        // Ctrl+C sent while Snipdeck itself is in front would copy nothing, in Snipdeck.
+        if !selection::copy_is_safe(&route, app.as_deref()) || self.target.own_foreground() {
+            self.save_clip(&fallback);
+            return;
+        }
+        // The copy of the selection is the app's own: the Recent listener must not store it.
+        self.shut_recent_gate();
+        let mut env = Env {
+            clipboard: &mut self.services.clipboard,
+            keyboard: &mut self.services.keyboard,
+            timing: &mut self.services.timing,
+        };
+        if let Some(capture) = PendingCapture::begin(&mut env) {
+            self.grab = Some(PendingGrab { capture, fallback });
+            if let Some(wake) = &self.on_paste_waiting {
+                wake();
+            }
+        } else {
+            self.sync_recent_gate();
+            self.save_clip(&fallback);
+        }
+    }
+
+    /// The Panel's add-from-clipboard button and the Quick capture command: the clipboard text
+    /// only. The Panel has the focus then, so a copy would not reach the app the selection is in.
+    /// `false` when there was nothing to capture (the toast says so).
+    pub fn capture_clipboard(&mut self) -> bool {
+        self.drain_paste();
+        let clip = self.services.clipboard.read_rich();
+        self.save_clip(&clip)
+    }
+
+    /// Whether a grab waits for its Target, or the Recent gate is still shut after one.
+    pub(super) fn grab_pending(&self) -> bool {
+        self.grab.is_some() || self.grab_grace.is_some()
+    }
+
+    /// One look at the grab, without sleeping; when it is over the text is saved now.
+    pub(super) fn grab_tick(&mut self) {
+        let Some(mut pending) = self.grab.take() else {
+            self.end_grace();
+            return;
+        };
+        let mut env = Env {
+            clipboard: &mut self.services.clipboard,
+            keyboard: &mut self.services.keyboard,
+            timing: &mut self.services.timing,
+        };
+        match pending.capture.poll(&mut env) {
+            None => self.grab = Some(pending),
+            Some(grab) => self.finish_grab(grab, &pending.fallback),
+        }
+    }
+
+    fn finish_grab(&mut self, grab: Grab, fallback: &RichClip) {
+        self.tick_changed = true;
+        match grab {
+            Grab::Selection(clip) => {
+                self.sync_recent_gate();
+                self.save_clip(&clip);
+            }
+            Grab::Excluded => {
+                self.sync_recent_gate();
+                self.show_toast(neutral(ToastMessage::NothingToCapture));
+            }
+            Grab::NoAnswer => {
+                // The gate stays shut a moment longer for a late copy.
+                self.grab_grace = Some(self.services.timing.now() + GRAB_GRACE);
+                self.save_clip(fallback);
+            }
+            Grab::Unavailable => {
+                self.sync_recent_gate();
+                self.save_clip(fallback);
+            }
+        }
+    }
+
+    fn shut_recent_gate(&mut self) {
+        self.grab_grace = None;
+        if let Some(gate) = &self.recent_gate {
+            gate.set(false);
+        }
+    }
+
+    fn end_grace(&mut self) {
+        if let Some(until) = self.grab_grace
+            && self.services.timing.now() >= until
+        {
+            self.grab_grace = None;
+            self.sync_recent_gate();
+        }
+    }
+
+    /// Saves the text of `clip` as a new item, unless its source asked to be left out or it holds
+    /// no text. A text that looks like a password or a key is saved Sensitive (sealed, no
+    /// formatting kept), and not at all when the library key cannot be opened.
+    fn save_clip(&mut self, clip: &RichClip) -> bool {
+        let Some(text) = clip.text.as_deref().filter(|t| !t.trim().is_empty()) else {
+            self.show_toast(neutral(ToastMessage::NothingToCapture));
+            return false;
+        };
+        if clip.excluded {
+            self.show_toast(neutral(ToastMessage::NothingToCapture));
+            return false;
+        }
+        if looks_secret(text).is_some() {
+            if self.ensure_key(true).is_err() {
+                self.show_toast(Toast {
+                    kind: ToastKind::Neutral,
+                    message: ToastMessage::LooksSecret,
+                });
+                return false;
+            }
+            self.save_shaped(Some(text), None, None, true);
+            return true;
+        }
+        self.save_rich(Some(text), clip.html.as_deref(), clip.rtf.as_deref());
+        true
+    }
+}

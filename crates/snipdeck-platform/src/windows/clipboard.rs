@@ -169,6 +169,9 @@ struct SnapshotData {
     sequence: u32,
     /// A format the clipboard offered is not in `formats` (too big, unreadable, or a metafile).
     incomplete: bool,
+    /// The snapshot asks to be left out of clipboard history and monitoring (a password manager's
+    /// copy), by markers that are not the ones Snipdeck stamped on its own restore.
+    excluded: bool,
 }
 
 impl Snapshot {
@@ -1091,9 +1094,8 @@ fn snapshot_job() -> Result<Snapshot, Error> {
     let hwnd = owner_hwnd().ok_or_else(stopped)?;
     // A hung owner would block every GetClipboardData below, and with it this thread.
     // SAFETY: no preconditions.
-    let owner = unsafe { GetClipboardOwner() }
-        .ok()
-        .filter(|&owner| owner != hwnd);
+    let raw_owner = unsafe { GetClipboardOwner() }.ok();
+    let owner = raw_owner.filter(|&owner| owner != hwnd);
     // SAFETY: IsHungAppWindow only inspects the window; any handle value is accepted.
     if owner.is_some_and(|owner| unsafe { IsHungAppWindow(owner) }.as_bool()) {
         return Err(Error::Clipboard(
@@ -1139,11 +1141,28 @@ fn snapshot_job() -> Result<Snapshot, Error> {
     // SAFETY: no preconditions.
     let sequence = unsafe { GetClipboardSequenceNumber() };
     drop(open);
+    let ids = Formats::register();
+    let markers = clipboard_watch::markers_in(
+        &formats,
+        ids.exclude_monitor,
+        ids.viewer_ignore,
+        ids.history,
+    );
+    // The markers on our own untouched restore of an ordinary copy are ours, not the source's.
+    let excluded = with_owner(|owner| {
+        owner.ledger.excludes(
+            clipboard_watch::excluded_by_markers(markers),
+            raw_owner == Some(hwnd),
+            sequence,
+        )
+    })
+    .unwrap_or_else(|| clipboard_watch::excluded_by_markers(markers));
     Ok(Snapshot {
         data: Arc::new(SnapshotData {
             formats,
             sequence,
             incomplete: budget.incomplete(),
+            excluded,
         }),
     })
 }
@@ -1170,9 +1189,13 @@ fn restore_job(snapshot: &Snapshot, written: Written, formats: Formats) -> Resul
     // WM_DESTROYCLIPBOARD, which zeroes the item's bytes.
     unsafe { EmptyClipboard() }.map_err(|e| os_error("EmptyClipboard", &e))?;
     // The restore is a write of its own: the old Written no longer matches anything.
-    with_owner(|owner| owner.ledger.begin_write());
+    with_owner(|owner| {
+        owner.ledger.begin_write();
+        owner.ledger.restored(snapshot.data.excluded);
+    });
     let whole = put_back(&snapshot.data, formats);
     drop(open);
+    note_own_sequence();
     if !whole {
         // Reported, so the paste says the earlier clipboard is not back (and a sensitive item
         // that stayed is cleared like a copy). Unverified on Windows.
@@ -1191,9 +1214,13 @@ fn restore_forced_job(snapshot: &Snapshot, formats: Formats) -> Result<(), Error
     drain_clipboard_updates(hwnd);
     // SAFETY: the clipboard is open by this thread with our window as the owner.
     unsafe { EmptyClipboard() }.map_err(|e| os_error("EmptyClipboard", &e))?;
-    with_owner(|owner| owner.ledger.begin_write());
+    with_owner(|owner| {
+        owner.ledger.begin_write();
+        owner.ledger.restored(snapshot.data.excluded);
+    });
     let whole = put_back(&snapshot.data, formats);
     drop(open);
+    note_own_sequence();
     if whole {
         Ok(())
     } else {
@@ -1201,6 +1228,13 @@ fn restore_forced_job(snapshot: &Snapshot, formats: Formats) -> Result<(), Error
             "a format of the earlier clipboard could not be put back".into(),
         ))
     }
+}
+
+/// Records the clipboard's sequence number, read after the write was closed, as ours.
+fn note_own_sequence() {
+    // SAFETY: no preconditions.
+    let sequence = unsafe { GetClipboardSequenceNumber() };
+    with_owner(|owner| owner.ledger.wrote(sequence));
 }
 
 /// Places `snapshot`'s formats now, with the markers (unless it is empty). The clipboard must be
@@ -1247,7 +1281,16 @@ fn read_rich_job(formats: &Formats) -> clipboard_watch::RichClip {
     };
     let mut clip = clipboard_watch::RichClip::default();
     // The markers are read first: a password manager's copy is never read (UNVERIFIED on Windows).
-    if clipboard_watch::excluded_by_markers(read_markers(formats)) {
+    // Not the ones Snipdeck stamped on its own restore of an ordinary copy: that is the user's
+    // text, back on the clipboard, and capturing it is what was asked.
+    let markers = clipboard_watch::excluded_by_markers(read_markers(formats));
+    // SAFETY: no preconditions; the clipboard is open by this thread.
+    let still_owner = unsafe { GetClipboardOwner() }.ok() == Some(hwnd);
+    // SAFETY: no preconditions.
+    let sequence = unsafe { GetClipboardSequenceNumber() };
+    let excluded = with_owner(|owner| owner.ledger.excludes(markers, still_owner, sequence))
+        .unwrap_or(markers);
+    if excluded {
         clip.excluded = true;
         return clip;
     }

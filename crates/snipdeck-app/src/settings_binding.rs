@@ -459,8 +459,9 @@ impl SettingsHost for SystemHost {
     }
 
     fn read_clipboard_history(&self) -> HistoryRead {
-        // The WinRT call answers from Windows' own store, so it returns at once in practice; an
-        // error is the history being unreadable, which the preview words like a refusal.
+        // The WinRT call runs on a worker thread and the wait is capped at two seconds (audit 5
+        // M22); an error, a timeout included, is the history being unreadable, which the preview
+        // words like a refusal.
         clipboard_history::read_current_session().unwrap_or(HistoryRead::AccessDenied)
     }
 }
@@ -660,6 +661,18 @@ pub fn key_chips(value: &str) -> Vec<String> {
     chips
 }
 
+/// What [`try_register`] found.
+pub(crate) enum Registered {
+    /// "Pause shortcuts" is on: nothing was registered; the chords in force are at resume.
+    Paused,
+    /// `next` is registered. These are the shortcuts that are still (or newly) refused, `action`'s
+    /// not among them: every chord is freed and registered again, so a row that failed before may
+    /// work now and another may have started to fail (audit 5 bindings 5).
+    Done(Vec<HotkeyProblem>),
+    /// `action`'s shortcut was refused: the old ones are back and this is why.
+    Refused(HotkeyFailure),
+}
+
 /// Registers `next` with the system (unless "Pause shortcuts" is on, `paused`, when the chords in
 /// force are registered at resume). If `action`'s shortcut is refused the old ones are put back
 /// and the reason is returned. Shared by Settings and the welcome tour.
@@ -669,19 +682,17 @@ pub(crate) fn try_register(
     action: HotkeyAction,
     current: &Hotkeys,
     next: &Hotkeys,
-) -> Option<HotkeyFailure> {
+) -> Registered {
     if paused {
-        return None;
+        return Registered::Paused;
     }
-    let refused = host
-        .apply_hotkeys(next)
-        .into_iter()
-        .find(|p| p.action == action);
-    if let Some(problem) = refused {
+    let problems = host.apply_hotkeys(next);
+    if let Some(problem) = problems.iter().find(|p| p.action == action) {
+        let failure = problem.failure;
         let _ = host.apply_hotkeys(current);
-        return Some(problem.failure);
+        return Registered::Refused(failure);
     }
-    None
+    Registered::Done(problems)
 }
 
 /// Keeps one timer running while changed settings wait for their quiet time: when it fires
@@ -1055,6 +1066,16 @@ struct BackupScan {
     checked: Vec<(BackupFile, Option<usize>)>,
     /// How many archives were opened (the test counter's step).
     opened: usize,
+}
+
+/// Backup files whose delete is queued for the next worker (see `rescan_backups`).
+static BACKUP_DELETES: std::sync::Mutex<Vec<(std::path::PathBuf, BackupFile)>> =
+    std::sync::Mutex::new(Vec::new());
+
+fn lock_deletes() -> std::sync::MutexGuard<'static, Vec<(std::path::PathBuf, BackupFile)>> {
+    BACKUP_DELETES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// Lists `folder` (`listed` is false without a data folder: nothing is listed) and finds the
@@ -1657,11 +1678,16 @@ where
         let ticket = self.scan_ticket.get() + 1;
         self.scan_ticket.set(ticket);
         let this = Rc::clone(self);
+        // Queued here, in the order of the clicks: whichever worker runs first deletes everything queued so far, so a
+        // scan never lists a file an earlier click already deleted.
+        if let Some(backup) = doomed {
+            lock_deletes().push((folder.clone(), backup));
+        }
         crate::ui_thread::off_ui(
             move || {
-                if let Some(backup) = &doomed {
-                    // A file that cannot be deleted stays in the list, which is the answer.
-                    let _ = backup::delete_backup(&folder, backup);
+                let queued = std::mem::take(&mut *lock_deletes());
+                for (dir, backup) in &queued {
+                    let _ = backup::delete_backup(dir, backup);
                 }
                 scan_backups(&folder, listed, library.as_deref(), checked, keep, today)
             },
@@ -1791,16 +1817,43 @@ where
                 return;
             }
         };
-        if let Some(failure) = self.try_register(action, &current, &next) {
+        let registered = self.try_register(action, &current, &next);
+        if let Registered::Refused(failure) = registered {
             self.refuse_hotkey(index, HotkeyRefusal::Refused(failure), combo);
             redraw_all();
             return;
         }
+        self.settled_hotkeys(index, action, registered);
+        self.act(|ctl| ctl.update_settings(|s| s.hotkeys = next));
+    }
+
+    /// After a registration that was not refused: `action`'s row is clear, and the other rows say
+    /// what the new registration found.
+    fn settled_hotkeys(
+        self: &Rc<Self>,
+        index: usize,
+        action: HotkeyAction,
+        registered: Registered,
+    ) {
+        if let Registered::Done(problems) = registered {
+            self.show_hotkey_problems(&problems);
+            self.act(|ctl| ctl.set_hotkey_problems(&problems));
+        } else {
+            self.act(|ctl| ctl.clear_hotkey_problem(action));
+        }
         self.set_conflict(index, String::new());
-        self.act(|ctl| {
-            ctl.clear_hotkey_problem(action);
-            ctl.update_settings(|s| s.hotkeys = next);
-        });
+    }
+
+    /// Puts each shortcut's refusal on its row and clears the rows that now work.
+    fn show_hotkey_problems(&self, problems: &[HotkeyProblem]) {
+        for index in 0..HotkeyAction::ALL.len() {
+            self.set_conflict(index, String::new());
+        }
+        for p in problems {
+            if let Some(index) = HotkeyAction::ALL.iter().position(|a| *a == p.action) {
+                self.refuse_hotkey(index, HotkeyRefusal::Refused(p.failure), &p.chord);
+            }
+        }
     }
 
     /// "Test": the next press of the shortcut is only listened for; a second click cancels.
@@ -1824,21 +1877,13 @@ where
         let current = self.controller.borrow().settings().hotkeys.clone();
         let next = without_hotkey(&current, action);
         // Taking a shortcut away cannot clash; a service that is down is not the user's problem here.
-        let _ = self.try_register(action, &current, &next);
-        self.set_conflict(index, String::new());
-        self.act(|ctl| {
-            ctl.clear_hotkey_problem(action);
-            ctl.update_settings(|s| s.hotkeys = next);
-        });
+        let registered = self.try_register(action, &current, &next);
+        self.settled_hotkeys(index, action, registered);
+        self.act(|ctl| ctl.update_settings(|s| s.hotkeys = next));
     }
 
     /// See [`try_register`].
-    fn try_register(
-        &self,
-        action: HotkeyAction,
-        current: &Hotkeys,
-        next: &Hotkeys,
-    ) -> Option<HotkeyFailure> {
+    fn try_register(&self, action: HotkeyAction, current: &Hotkeys, next: &Hotkeys) -> Registered {
         let controller = self.controller.borrow();
         try_register(
             self.host.as_ref(),
@@ -1876,15 +1921,8 @@ where
     /// taskbar button); the stored settings are set by the caller.
     fn apply_section_to_host(self: &Rc<Self>, section: i32, values: &Settings) {
         if section == 0 && !self.controller.borrow().hotkeys_paused() {
-            for index in 0..HotkeyAction::ALL.len() {
-                self.set_conflict(index, String::new());
-            }
             let problems = self.host.apply_hotkeys(&values.hotkeys);
-            for p in &problems {
-                if let Some(index) = HotkeyAction::ALL.iter().position(|a| *a == p.action) {
-                    self.refuse_hotkey(index, HotkeyRefusal::Refused(p.failure), &p.chord);
-                }
-            }
+            self.show_hotkey_problems(&problems);
             self.act(|ctl| {
                 for action in HotkeyAction::ALL {
                     if !problems.iter().any(|p| p.action == action) {
@@ -1898,6 +1936,8 @@ where
         }
         if section == 3 {
             self.host.set_panel_in_taskbar(values.panel_in_taskbar);
+            self.host
+                .set_tray_double_click_opens(values.tray_double_click_opens);
         }
     }
 
@@ -2169,6 +2209,8 @@ where
                 && idle
             {
                 window.set_master_busy(false);
+                // Say so: the form would otherwise sit open with nothing to show (audit 5 bindings 2).
+                window.set_master_problem(ui::MasterProblem::Failed);
             }
             return;
         }
@@ -2179,6 +2221,10 @@ where
             crate::unlock_binding::seal_open_key(&self.controller);
         }
         let Some(window) = self.window.upgrade() else {
+            // Closed while the key was derived: a failure has no form to show it on.
+            if result.is_err() {
+                self.act(Controller::report_master_not_changed);
+            }
             return;
         };
         window.set_master_busy(false);

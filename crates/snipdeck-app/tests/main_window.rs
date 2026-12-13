@@ -2028,6 +2028,7 @@ fn the_recent_section_keeps_its_scroll_position_when_a_copy_arrives() {
     });
 }
 
+<<<<<<< HEAD
 /// Blind test 5, H1: opening, editing or deleting in Manage boards leaves the keyboard on the manager's list.
 #[test]
 fn manage_boards_keeps_the_keyboard_after_open_and_edit() {
@@ -2054,5 +2055,32 @@ fn manage_boards_keeps_the_keyboard_after_open_and_edit() {
             held().is_some(),
             "after Edit the manager still holds the keyboard"
         );
+=======
+#[test]
+fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.set_query("日".into());
+        r.ui.invoke_query_changed("日".into());
+        assert_eq!(
+            r.ctl.borrow_mut().main_screen().query,
+            "",
+            "held for the next key"
+        );
+        // A redraw while it waits keeps what was typed in the box.
+        r.binding.redraw();
+        assert_eq!(r.ui.get_query(), "日");
+        // Any act first runs the held search.
+        r.ui.invoke_filter_toggled(0);
+        assert_eq!(r.ctl.borrow_mut().main_screen().query, "日");
+
+        // With no act, the 120 ms timer runs it.
+        r.ui.set_query("月".into());
+        r.ui.invoke_query_changed("月".into());
+        assert_eq!(r.ctl.borrow_mut().main_screen().query, "日");
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(130));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ctl.borrow_mut().main_screen().query, "月");
+>>>>>>> 82c33d0130c9974e56acd5fe363ddf3a705078f0
     });
 }

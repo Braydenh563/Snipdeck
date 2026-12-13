@@ -725,7 +725,7 @@ export component SettingsPage inherits Window {
                 settings-search.focus();
                 return accept;
             }
-            if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && !root.import-open && !root.import-choosing) {
+            if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && !root.import-open && !root.import-choosing && !root.master-busy) {
                 root.close-requested();
                 return accept;
             }

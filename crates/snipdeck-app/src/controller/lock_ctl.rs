@@ -299,6 +299,14 @@ where
         self.lock.busy.is_some() && done.generation == self.lock.generation
     }
 
+    /// A master password step failed and the form that would say so is gone (Settings was closed).
+    pub fn report_master_not_changed(&mut self) {
+        self.show_toast(Toast {
+            kind: ToastKind::Danger,
+            message: ToastMessage::MasterNotChanged,
+        });
+    }
+
     /// Gives up on the running step: its outcome, when it comes, is dropped with its key.
     fn invalidate_master(&mut self) {
         self.lock.generation = self.lock.generation.wrapping_add(1);

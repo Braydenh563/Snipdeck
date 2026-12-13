@@ -671,6 +671,10 @@ export component PanelWindow inherits Window {
     public function focus-search() {
         root.focus-typing();
     }
+    // A tooltip on screen goes when the Panel hides: its 2 Hz liveness timer would otherwise run on in the hidden window.
+    public function dismiss-tip() {
+        TipHost.dismiss();
+    }
     // Where typing lands when nothing else holds the focus: the search field while it shows, else `rest` (a field
     // that is collapsed away is "not visible" to Slint and would lose the keys, so the focus waits in `rest` and the
     // first character opens the search and moves into it).
@@ -3278,7 +3282,9 @@ export component PanelWindow inherits Window {
                         }
                     }
                     // The way through the stack: back one, paste the next, start over. Under the text, because beside it the
-                    // 320 px Panel has no room for the text and four buttons (the Panel's narrowest width).
+                    // 320 px Panel has no room for the text and four buttons (the Panel's narrowest width). The three share
+                    // the row: each is as wide as its label when there is room and gives way together when there is not (a
+                    // longer language or a larger text size), the label ending in "…" inside its border (audit 5 M14).
                     HorizontalLayout {
                         padding-left: Space.s3;
                         padding-right: Space.s2;
@@ -3286,8 +3292,11 @@ export component PanelWindow inherits Window {
                         spacing: Space.s2;
                         alignment: start;
                         Rectangle {
-                            width: stack-back-button.preferred-width;
+                            preferred-width: stack-back-button.preferred-width;
+                            min-width: 40px * SystemLook.text-scale;
+                            horizontal-stretch: 0;
                             stack-back-button := Button {
+                                width: parent.width;
                                 text: @tr("Back");
                                 size: ButtonSize.sm;
                                 enabled: root.stack-position > 0;
@@ -3297,8 +3306,11 @@ export component PanelWindow inherits Window {
                             }
                         }
                         Rectangle {
-                            width: stack-next-button.preferred-width;
+                            preferred-width: stack-next-button.preferred-width;
+                            min-width: 40px * SystemLook.text-scale;
+                            horizontal-stretch: 0;
                             stack-next-button := Button {
+                                width: parent.width;
                                 text: @tr("Paste next");
                                 size: ButtonSize.sm;
                                 enabled: root.pastes;
@@ -3310,8 +3322,11 @@ export component PanelWindow inherits Window {
                             }
                         }
                         Rectangle {
-                            width: stack-restart-button.preferred-width;
+                            preferred-width: stack-restart-button.preferred-width;
+                            min-width: 40px * SystemLook.text-scale;
+                            horizontal-stretch: 0;
                             stack-restart-button := Button {
+                                width: parent.width;
                                 text: @tr("Restart");
                                 size: ButtonSize.sm;
                                 enabled: root.stack-position > 0;
