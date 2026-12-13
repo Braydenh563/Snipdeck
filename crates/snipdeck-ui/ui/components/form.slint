@@ -85,6 +85,15 @@ export component FormScroll inherits Rectangle {
         flick.content-y = max(root.height - flick.content-height, min(0px, -y));
     }
 
+    // Moves the content by `dy` (positive = down the page), kept inside its ends.
+    public function scroll-by(dy: length) {
+        flick.content-y = max(root.height - flick.content-height, min(0px, flick.content-y - dy));
+    }
+
+    public function scroll-to-end() {
+        flick.content-y = min(0px, root.height - flick.content-height);
+    }
+
     public function reveal(top: length, h: length) {
         if (top < 0px) {
             flick.content-y = min(0px, flick.content-y - top);

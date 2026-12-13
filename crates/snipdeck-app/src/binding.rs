@@ -724,8 +724,10 @@ where
                 }
                 Effect::HideColours => window.invoke_close_colours(),
                 Effect::HidePanel => {
-                    // A list open over the Panel goes with it.
+                    // A list open over the Panel goes with it, and so does the shortcut sheet: kept, it would come back over
+                    // the list holding the keys (blind test 5, M15).
                     self.dropdown.dismiss();
+                    window.set_shortcuts_open(false);
                     // Back to the Target first, while the Panel still holds the foreground:
                     // hiding it first would leave the choice of the next window to Windows.
                     self.host.release();

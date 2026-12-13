@@ -446,3 +446,35 @@ impl HeldArchive {
         finish(job.run());
     }
 }
+
+/// The spoken name of whatever holds the keyboard (the nearest accessible item up the tree).
+pub fn focus_label(window: &slint::Window) -> Option<String> {
+    use i_slint_core::{
+        accessibility::AccessibleStringProperty, item_tree::ParentItemTraversalMode,
+        window::WindowInner,
+    };
+    let mut cur = WindowInner::from_pub(window).focus_item.borrow().upgrade();
+    while let Some(i) = cur {
+        if i.is_accessible() {
+            return Some(
+                i.accessible_string_property(AccessibleStringProperty::Label)
+                    .unwrap_or_default()
+                    .to_string(),
+            );
+        }
+        cur = i.parent_item(ParentItemTraversalMode::FindAllParents);
+    }
+    None
+}
+
+/// The size of the item that holds the keyboard itself (not its accessible parent): a stop with no area is one a sighted
+/// user cannot see.
+pub fn focus_size(window: &slint::Window) -> Option<(f32, f32)> {
+    use i_slint_core::window::WindowInner;
+    let item = WindowInner::from_pub(window)
+        .focus_item
+        .borrow()
+        .upgrade()?;
+    let g = item.geometry();
+    Some((g.size.width, g.size.height))
+}

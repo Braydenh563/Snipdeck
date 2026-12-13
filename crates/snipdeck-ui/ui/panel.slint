@@ -998,9 +998,24 @@ export component PanelWindow inherits Window {
         Palette.dark = root.dark;
     }
     // A closed menu leaves no focused control behind: typing goes to the search again.
+    // The button an Escape-closed menu hands the focus back to: 1 the More button, 2 the board switcher (0: the search or
+    // the list, as after a click outside). Blind test 5, M1.
+    property <int> menu-opener: 0;
+    property <int> kebab-focus: 0;
+    property <int> switcher-focus: 0;
+    function menu-closed() {
+        if (root.menu-opener == 1) {
+            root.kebab-focus += 1;
+        } else if (root.menu-opener == 2) {
+            root.switcher-focus += 1;
+        } else {
+            root.focus-typing();
+        }
+        root.menu-opener = 0;
+    }
     changed app-menu-open => {
         if (!root.app-menu-open) {
-            root.focus-typing();
+            root.menu-closed();
         }
     }
     changed new-menu-open => {
@@ -1035,7 +1050,7 @@ export component PanelWindow inherits Window {
     }
     changed board-menu-open => {
         if (!root.board-menu-open) {
-            root.focus-typing();
+            root.menu-closed();
         }
     }
     changed width => {
@@ -1418,6 +1433,7 @@ export component PanelWindow inherits Window {
                     return accept;
                 }
                 // The quick shortcut sheet owns the keyboard while it is open: Esc (or ? again) closes it.
+                // Its own scope (below) holds the keyboard, so this only meets a key if the focus is still behind it.
                 if (root.shortcuts-open) {
                     if (event.text == Key.Escape || event.text == "?") {
                         root.shortcuts-open = false;
@@ -1810,7 +1826,7 @@ export component PanelWindow inherits Window {
                     && root.rows[root.sel].is-header && !event.modifiers.control && !event.modifiers.alt && !event.modifiers.shift) {
                     if (event.text == Key.LeftArrow) { root.group-collapsed-set(root.sel, true); return accept; }
                     if (event.text == Key.RightArrow) { root.group-collapsed-set(root.sel, false); return accept; }
-                    if (event.text == Key.Return || event.text == " ") { root.group-toggled(root.sel); return accept; }
+                    if (event.text == Key.Return || event.text == Key.Space) { root.group-toggled(root.sel); return accept; }
                 }
                 // Cards, search empty: Left and Right step one tile (Up and Down a whole row of tiles).
                 if (root.eff-layout == PanelLayout.cards && root.search-focused && !root.searching && !root.list-hidden
@@ -1964,6 +1980,7 @@ export component PanelWindow inherits Window {
                             board-color: root.board-color;
                             list-name: root.switcher-list;
                             menu-open: root.board-menu-open;
+                            focus-request: root.switcher-focus;
                             a11y-label: root.switcher-list == "" ? @tr("Board: {}", root.board-name) : @tr("Board: {}, list: {}", root.board-name, root.switcher-list);
                             y: (parent.height - self.height) / 2;
                             menu-requested => { root.board-menu-requested(); }
@@ -2061,7 +2078,7 @@ export component PanelWindow inherits Window {
                                 new-scope := FocusScope {
                                     focus-on-click: false;
                                     key-pressed(event) => {
-                                        if (event.text == Key.Return || event.text == " ") {
+                                        if (event.text == Key.Return || event.text == Key.Space) {
                                             root.new-text-item-requested();
                                             return accept;
                                         }
@@ -2111,7 +2128,7 @@ export component PanelWindow inherits Window {
                                 arrow-scope := FocusScope {
                                     focus-on-click: false;
                                     key-pressed(event) => {
-                                        if (event.text == Key.Return || event.text == " ") {
+                                        if (event.text == Key.Return || event.text == Key.Space) {
                                             root.new-menu-open = true;
                                             return accept;
                                         }
@@ -2158,6 +2175,7 @@ export component PanelWindow inherits Window {
                             tooltip: @tr("More");
                             has-menu: true;
                             menu-open: root.app-menu-open;
+                            focus-request: root.kebab-focus;
                             y: (parent.height - self.height) / 2;
                             clicked => { root.app-menu-requested(); }
                             changed has-hover => { root.tip-set(self.tooltip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover || self.has-focus); }
@@ -2346,7 +2364,7 @@ export component PanelWindow inherits Window {
                         close-scope := FocusScope {
                             focus-on-click: false;
                             key-pressed(event) => {
-                                if (event.text == Key.Return || event.text == " ") {
+                                if (event.text == Key.Return || event.text == Key.Space) {
                                     root.clear-query();
                                     return accept;
                                 }
@@ -2497,6 +2515,9 @@ export component PanelWindow inherits Window {
 
                 // ---- A one-time hint: one line above the list, until it is dismissed ---------------------
                 if root.hint >= 0: HintBar {
+                    // Three close-button heights at most (they follow the text size): at a large text size the hint is cut short
+                    // instead of pushing every row out (blind test 5, H2). Not a share of the window: that loops with the layout.
+                    cap: 3 * Space.hit * SystemLook.text-scale;
                     text: HintTexts.text(root.hint);
                     dismiss-label: HintTexts.dismiss;
                     dismissed => { root.hint-dismissed(); }
@@ -2518,6 +2539,9 @@ export component PanelWindow inherits Window {
                         width: root.list-hidden ? 0px : parent.width;
                         height: root.list-hidden ? 0px : parent.height;
                         focus-on-click: false;
+                        // Zero-size while the list is hidden (Symbols, Colours, Recent): Tab must not stop on a box that
+                        // shows nothing (blind test 5, M3). The arrows still reach it through `focus-typing`.
+                        focus-on-tab-navigation: !root.list-hidden;
                         // While Symbols, Colours or Recent show, this scope is the keyboard's holder for that tab
                         // (arrows drive its grid), so it is named for the tab, never "Item list" over a hidden list
                         // (blind test 3 H5).
@@ -3250,10 +3274,10 @@ export component PanelWindow inherits Window {
                             variant: ButtonVariant.ghost;
                             size: ButtonSize.sm;
                             y: (parent.height - self.height) / 2;
-                            // The button goes with the bar: the keys go back to the search field (audit 5 M11).
+                            // The bar goes with this button: the keyboard goes to the list first, not to nothing.
                             clicked => {
-                                root.stack-ended();
                                 root.focus-typing();
+                                root.stack-ended();
                             }
                         }
                     }
@@ -3531,7 +3555,7 @@ export component PanelWindow inherits Window {
                             open-scope := FocusScope {
                                 focus-on-click: false;
                                 key-pressed(event) => {
-                                    if (event.text == Key.Return || event.text == " ") {
+                                    if (event.text == Key.Return || event.text == Key.Space) {
                                         root.open-requested();
                                         return accept;
                                     }
@@ -3602,6 +3626,7 @@ export component PanelWindow inherits Window {
             label: @tr("Boards");
             icons: false;
             init => { self.focus-menu(); }
+            escaped => { root.menu-opener = 2; }
             activated(i) => { root.board-menu-activated(i); }
             dismissed => { root.board-menu-dismissed(); }
         }
@@ -3628,6 +3653,7 @@ export component PanelWindow inherits Window {
             lists-label: @tr("Lists");
             current-board: root.board-name;
             label: @tr("Boards and lists");
+            escaped => { root.menu-opener = 2; }
             init => {
                 self.current = root.recent-open ? 0 : root.symbols-open ? (root.recent-available ? 1 : 0) : root.colours-open ? (root.recent-available ? 1 : 0) + (root.symbols-available ? 1 : 0) : (root.recent-available ? 1 : 0) + (root.symbols-available ? 1 : 0) + (root.colours-available ? 1 : 0) + root.board-menu-entries.length + root.current-tab;
                 self.focus-menu();
@@ -3670,6 +3696,7 @@ export component PanelWindow inherits Window {
             entries: root.app-menu-entries;
             label: @tr("Panel menu");
             init => { self.focus-menu(); }
+            escaped => { root.menu-opener = 1; }
             activated(i) => { root.app-menu-activated(i); }
             dismissed => { root.app-menu-dismissed(); }
         }
@@ -4025,36 +4052,74 @@ export component PanelWindow inherits Window {
         accessible-label: @tr("Keyboard shortcuts");
         // Nothing behind the sheet takes a click.
         TouchArea { }
-        VerticalLayout {
-            padding: Space.s3;
-            spacing: Space.s2;
-            HorizontalLayout {
-                spacing: Space.s2;
-                Text {
-                    text: @tr("Keyboard shortcuts");
-                    color: Theme.text-primary;
-                    font-family: Fonts.sans;
-                    font-size: Type.base;
-                    font-weight: Type.semibold;
-                    vertical-alignment: center;
-                    horizontal-stretch: 1;
-                    overflow: elide;
-                    accessible-role: text;
+        // The sheet owns the keyboard while it is open: the arrows and Page keys scroll it, Tab moves between the sheet and its
+        // Close button (and stays inside), Esc or ? closes it, and the focus goes back to the Panel's keys after.
+        sheet-scope := FocusScope {
+            width: parent.width;
+            height: parent.height;
+            property <int> close-seq: 0;
+            init => { self.focus(); }
+            capture-key-pressed(event) => {
+                if (event.text == Key.Escape || event.text == "?") {
+                    root.shortcuts-open = false;
+                    root.focus-typing();
+                    return accept;
                 }
-                Button {
-                    text: @tr("Close");
-                    size: ButtonSize.sm;
-                    clicked => { root.shortcuts-open = false; }
+                if (event.text == Key.Tab || event.text == Key.Backtab) {
+                    if (sheet-close.has-focus) { self.focus(); } else { self.close-seq += 1; }
+                    return accept;
                 }
+                return reject;
             }
-            FormScroll {
-                vertical-stretch: 1;
-                content-height: sheet.preferred-height;
-                content-width: self.viewport-width;
-                sheet := ShortcutsSheet {
-                    x: 0px;
-                    width: parent.viewport-width;
-                    groups: root.shortcut-groups;
+            key-pressed(event) => {
+                let page = sheet-scroll.height - Type.line-base;
+                if (event.text == Key.DownArrow) { sheet-scroll.scroll-by(Type.line-base); }
+                else if (event.text == Key.UpArrow) { sheet-scroll.scroll-by(-Type.line-base); }
+                else if (event.text == Key.PageDown) { sheet-scroll.scroll-by(page); }
+                else if (event.text == Key.PageUp) { sheet-scroll.scroll-by(-page); }
+                else if (event.text == Key.Home) { sheet-scroll.scroll-to(0px); }
+                else if (event.text == Key.End) { sheet-scroll.scroll-to-end(); }
+                else if (event.text == Key.Return || event.text == Key.Space) {
+                    root.shortcuts-open = false;
+                    root.focus-typing();
+                }
+                return accept;
+            }
+            VerticalLayout {
+                padding: Space.s3;
+                spacing: Space.s2;
+                HorizontalLayout {
+                    spacing: Space.s2;
+                    Text {
+                        text: @tr("Keyboard shortcuts");
+                        color: Theme.text-primary;
+                        font-family: Fonts.sans;
+                        font-size: Type.base;
+                        font-weight: Type.semibold;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                        overflow: elide;
+                        accessible-role: text;
+                    }
+                    sheet-close := Button {
+                        text: @tr("Close");
+                        size: ButtonSize.sm;
+                        focus-request: sheet-scope.close-seq;
+                        clicked => {
+                            root.shortcuts-open = false;
+                            root.focus-typing();
+                        }
+                    }
+                }
+                sheet-scroll := FormScroll {
+                    vertical-stretch: 1;
+                    content-height: sheet.preferred-height;
+                    content-width: self.viewport-width;
+                    sheet := ShortcutsSheet {
+                        x: 0px;
+                        width: parent.viewport-width;
+                        groups: root.shortcut-groups;
+                    }
                 }
             }
         }

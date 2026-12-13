@@ -11,13 +11,17 @@ export component HintBar inherits Rectangle {
     // The close button's name and tooltip ("Dismiss this hint").
     in property <string> dismiss-label;
     callback dismissed();
+    // The most the bar may take: a hint is a side note, so at a large text size it is cut short (with an ellipsis, the whole
+    // text still in the accessible name) rather than push the list out of the window (blind test 5, H2).
+    in property <length> cap: 100000px;
 
     background: Theme.accent-subtle;
+    clip: true;
     accessible-role: groupbox;
     accessible-label: root.text;
     // A hint that comes up by itself is read once, without taking the focus.
     accessible-live-region: AccessibleLiveness.polite;
-    height: row.preferred-height;
+    height: min(row.preferred-height, root.cap);
 
     row := HorizontalLayout {
         padding-left: Space.s3;
@@ -41,6 +45,7 @@ export component HintBar inherits Rectangle {
             font-size: Type.sm;
             vertical-alignment: center;
             wrap: word-wrap;
+            overflow: elide;
             accessible-role: none;
         }
         VerticalLayout {

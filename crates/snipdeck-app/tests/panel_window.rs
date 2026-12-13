@@ -40,7 +40,7 @@ use snipdeck_ui::PanelWindow;
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{MasterSteps, chord, key, on_ui_thread, press, type_text};
+use support::{MasterSteps, chord, focus_label, key, on_ui_thread, press, type_text};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 
@@ -1626,7 +1626,8 @@ fn escape_closes_the_menu_without_closing_the_panel() {
             "Esc closed the menu, not the Panel"
         );
         assert_eq!(*r.effects.borrow(), []);
-        assert!(r.ui.get_search_focused(), "typing goes to the search again");
+        // Esc hands the keyboard back to the button that opened the menu (blind test 5, M1), not to the search.
+        assert_eq!(focus_label(r.window()).as_deref(), Some("More"));
     });
 }
 
@@ -3511,26 +3512,6 @@ fn a_pointed_row_keeps_the_cursor_when_the_list_changes() {
 
 // ---- M6: Tab reaches the tab strip and the Symbols kind row; the arrows move inside each ----------
 
-/// The spoken name of whatever holds the keyboard (the nearest accessible item up the tree).
-fn focus_label(window: &slint::Window) -> Option<String> {
-    use i_slint_core::{
-        accessibility::AccessibleStringProperty, item_tree::ParentItemTraversalMode,
-        window::WindowInner,
-    };
-    let mut cur = WindowInner::from_pub(window).focus_item.borrow().upgrade();
-    while let Some(i) = cur {
-        if i.is_accessible() {
-            return Some(
-                i.accessible_string_property(AccessibleStringProperty::Label)
-                    .unwrap_or_default()
-                    .to_string(),
-            );
-        }
-        cur = i.parent_item(ParentItemTraversalMode::FindAllParents);
-    }
-    None
-}
-
 /// Presses Tab until the keyboard is on the control named `label`; the names passed on the way are the failure message.
 fn tab_to(r: &Rig, label: &str) {
     let mut seen = Vec::new();
@@ -3730,6 +3711,173 @@ fn a_chord_changed_while_the_sheet_is_open_shows_at_once() {
             chords.iter().any(|c| c == &["Ctrl", "Shift", "F8"]),
             "{chords:?}"
         );
+    });
+}
+
+/// A press and release 50 ms apart, then only 80 ms before the next gesture: a quick second click, as a hand makes one
+/// (blind test 5, M14).
+fn quick_click(window: &slint::Window, element: &ElementHandle) {
+    let at = element.absolute_position();
+    let size = element.size();
+    let position = slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0);
+    let button = slint::platform::PointerEventButton::Left;
+    window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+    window.dispatch_event(slint::platform::WindowEvent::PointerPressed { position, button });
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
+    window.dispatch_event(slint::platform::WindowEvent::PointerReleased { position, button });
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(80));
+    slint::platform::update_timers_and_animations();
+}
+
+#[test]
+fn a_click_on_a_card_right_after_another_click_still_selects_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.window().set_size(slint::LogicalSize::new(320.0, 760.0));
+        slint::platform::update_timers_and_animations();
+        let titles = row_titles(&r);
+        quick_click(r.window(), &r.button("Keep Panel open"));
+        // A row's name is its title, then its preview.
+        let row = ElementHandle::find_by_element_type_name(&r.ui, "ItemCard")
+            .find(|e| {
+                e.accessible_label()
+                    .is_some_and(|l| l.starts_with(titles[3].as_str()))
+            })
+            .expect("the fourth row");
+        quick_click(r.window(), &row);
+        assert_eq!(
+            r.ui.get_selected_index(),
+            3,
+            "the clicked card is the selection, so a Delete next removes it"
+        );
+    });
+}
+
+#[test]
+fn the_quick_sheet_keeps_the_keys_scrolls_and_hands_the_focus_back() {
+    on_ui_thread(|| {
+        let r = sheet_rig(snipdeck_app::settings::Hotkeys::new_install());
+        r.window().set_size(slint::LogicalSize::new(320.0, 480.0));
+        press(r.window(), "?");
+        slint::platform::update_timers_and_animations();
+        assert!(r.ui.get_shortcuts_open());
+        let sheet = focus_label(r.window());
+        assert!(sheet.is_some(), "the open sheet holds the keyboard");
+        // Typing and Delete do not reach the list or the search behind the sheet.
+        let before = r.ui.get_selected_index();
+        press(r.window(), &key(Key::DownArrow));
+        press(r.window(), &key(Key::Delete));
+        press(r.window(), "x");
+        assert_eq!(
+            r.ui.get_selected_index(),
+            before,
+            "the arrows stay on the sheet"
+        );
+        assert_eq!(r.ui.get_query(), "", "typing stays out of the search");
+        // Tab reaches Close, and Enter on it closes the sheet with the keyboard back on the Panel.
+        tab_to(&r, "Close");
+        press(r.window(), &key(Key::Return));
+        slint::platform::update_timers_and_animations();
+        assert!(
+            !r.ui.get_shortcuts_open(),
+            "Enter on Close closes the sheet"
+        );
+        assert!(
+            focus_label(r.window()).is_some(),
+            "the keyboard is on the Panel again"
+        );
+        // Hiding the Panel clears the sheet (the hotkey hides, shows, and hides it again, as a user does).
+        r.binding.hotkey(HotkeyAction::TogglePanel);
+        r.binding.hotkey(HotkeyAction::TogglePanel);
+        assert!(r.window().is_visible());
+        r.ui.set_shortcuts_open(true);
+        r.binding.hotkey(HotkeyAction::TogglePanel);
+        assert!(!r.window().is_visible());
+        assert!(
+            !r.ui.get_shortcuts_open(),
+            "a hidden Panel forgets the sheet"
+        );
+    });
+}
+
+/// Something holds the keyboard after an act that closed or removed the focused control: a reader is never left on the
+/// window itself (blind test 5, H1). Returns what holds it.
+fn assert_focus(r: &Rig, after: &str) -> String {
+    let held = focus_label(r.window());
+    assert!(
+        held.as_deref().is_some_and(|l| !l.is_empty()),
+        "after {after}, no control holds the keyboard"
+    );
+    held.unwrap_or_default()
+}
+
+#[test]
+fn escape_from_the_more_and_board_menus_returns_to_their_buttons() {
+    on_ui_thread(|| {
+        let r = rig();
+        open_menu(&r);
+        press(r.window(), &key(Key::Escape));
+        slint::platform::update_timers_and_animations();
+        assert!(!r.ui.get_app_menu_open());
+        assert_eq!(assert_focus(&r, "Esc in the More menu"), "More");
+
+        click(r.window(), &r.button("Board: Work"));
+        assert!(r.ui.get_board_menu_open());
+        press(r.window(), &key(Key::Escape));
+        slint::platform::update_timers_and_animations();
+        assert!(!r.ui.get_board_menu_open());
+        let held = assert_focus(&r, "Esc in the board menu");
+        assert!(
+            held.starts_with("Board: "),
+            "the board button has it: {held}"
+        );
+
+        // A click outside still goes back to typing.
+        open_menu(&r);
+        click_at(r.window(), centre(&r.window_element_for_row()));
+        assert!(!r.ui.get_app_menu_open());
+        assert_ne!(assert_focus(&r, "a click outside the More menu"), "More");
+    });
+}
+
+#[test]
+fn ending_the_paste_stack_leaves_the_keyboard_on_the_panel() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.window().set_size(slint::LogicalSize::new(320.0, 600.0));
+        let id = r.ctl.borrow().view().rows[0].id;
+        r.ctl.borrow_mut().toggle_stack_mark(id);
+        r.ui.invoke_query_changed("".into());
+        slint::platform::update_timers_and_animations();
+        assert!(r.ui.get_stack_visible());
+        click(r.window(), &r.button("Clear"));
+        assert!(!r.ui.get_stack_visible());
+        assert_focus(&r, "Clear on the paste stack bar");
+    });
+}
+
+/// Blind test 5, M3: Tab stops only on things that show and carry a name. The Symbols and Colours views once had a
+/// zero-size "list" stop after the hint, and each Colours value field had an unnamed wrapper stop before its text field.
+#[test]
+fn tab_never_stops_on_a_box_with_no_area_or_no_name_in_symbols_and_colours() {
+    on_ui_thread(|| {
+        for tab in ["Symbols", "Colours"] {
+            let r = rig();
+            click(r.window(), &element(&r.ui, tab, AccessibleRole::Tab));
+            for step in 0..40 {
+                press(r.window(), &key(Key::Tab));
+                let label = focus_label(r.window()).unwrap_or_default();
+                let (w, h) = support::focus_size(r.window()).unwrap_or((0.0, 0.0));
+                assert!(
+                    w > 0.0 && h > 0.0,
+                    "{tab} tab, Tab press {step}: {label:?} has no area ({w} x {h})"
+                );
+                assert!(
+                    !label.is_empty(),
+                    "{tab} tab, Tab press {step}: a stop with no name ({w} x {h})"
+                );
+            }
+        }
     });
 }
 
