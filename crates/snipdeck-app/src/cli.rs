@@ -486,7 +486,7 @@ mod tests {
             let Some(Request::Save(batch)) = args.request else {
                 panic!("a save request");
             };
-            assert!(batch.paths.is_empty());
+            assert_eq!(batch.paths.len(), 0);
             assert_eq!(batch.left_out, 1);
         }
     }

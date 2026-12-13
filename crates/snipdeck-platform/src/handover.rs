@@ -803,7 +803,7 @@ mod tests {
         }
         let too_long = format!("C:\\{}", "a".repeat(MAX_PATH_CHARS));
         let batch = save(SaveMode::Files, &[too_long.as_str(), r"\\srv\s\a.txt"]);
-        assert!(batch.paths.is_empty());
+        assert_eq!(batch.paths.len(), 0);
         assert_eq!(batch.left_out, 2);
     }
 
@@ -856,7 +856,7 @@ mod tests {
             let Request::Save(batch) = request else {
                 unreachable!()
             };
-            assert!(batch.paths.is_empty());
+            assert_eq!(batch.paths.len(), 0);
             assert_eq!(batch.left_out, 3);
         }
         // Joined in the mailbox with a save that has files, the count adds up.
@@ -938,7 +938,7 @@ mod tests {
         let Ok(Request::Save(read)) = decode(&encode(&Request::Save(batch))) else {
             panic!("a count");
         };
-        assert!(read.paths.is_empty());
+        assert_eq!(read.paths.len(), 0);
         assert_eq!(read.left_out, 2);
     }
 
