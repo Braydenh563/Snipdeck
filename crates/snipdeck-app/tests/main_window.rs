@@ -42,7 +42,7 @@ use snipdeck_ui::{ItemAction, MainSection, MainView, MainWindow, PanelWindow, Se
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{chord, key, on_ui_thread, press, type_text};
+use support::{chord, focus_label, key, on_ui_thread, press, type_text};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 type Bound = MainBinding<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
@@ -2024,6 +2024,35 @@ fn the_recent_section_keeps_its_scroll_position_when_a_copy_arrives() {
         assert!(
             watched.iter().any(|n| shown(&r, *n)),
             "and the rows that were in view still are (were {watched:?})"
+        );
+    });
+}
+
+/// Blind test 5, H1: opening, editing or deleting in Manage boards leaves the keyboard on the manager's list.
+#[test]
+fn manage_boards_keeps_the_keyboard_after_open_and_edit() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_command_requested(Command::ManageBoards.id());
+        let bm = r.binding.board_manager().expect("the board manager window");
+        bm.window().set_size(slint::LogicalSize::new(560.0, 480.0));
+        slint::platform::update_timers_and_animations();
+        let held = || focus_label(bm.window()).filter(|l| !l.is_empty());
+        assert!(
+            held().is_some(),
+            "the manager holds the keyboard when it opens"
+        );
+        bm.invoke_open_requested(1);
+        slint::platform::update_timers_and_animations();
+        assert!(
+            held().is_some(),
+            "after Open the manager still holds the keyboard"
+        );
+        bm.invoke_edit_requested(1);
+        slint::platform::update_timers_and_animations();
+        assert!(
+            held().is_some(),
+            "after Edit the manager still holds the keyboard"
         );
     });
 }

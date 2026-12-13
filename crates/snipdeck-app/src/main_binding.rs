@@ -194,6 +194,12 @@ where
         self.core.editors.borrow().board.as_ref().map(clone_handle)
     }
 
+    /// The Manage boards window, if one has been opened.
+    #[must_use]
+    pub fn board_manager(&self) -> Option<ui::BoardManager> {
+        self.core.board_manager.borrow().as_ref().map(clone_handle)
+    }
+
     /// The Manage lists window, if one has been opened.
     #[must_use]
     pub fn list_manager(&self) -> Option<ui::ListManager> {
@@ -811,12 +817,14 @@ where
         let core = Rc::clone(self);
         w.on_open_requested(move |i| {
             if let Some(id) = id_of(&core, i) {
+                core.board_manager_acted.set(true);
                 core.act(|ctl| ctl.main_manage_boards_open_board(id));
             }
         });
         let core = Rc::clone(self);
         w.on_edit_requested(move |i| {
             if let Some(id) = id_of(&core, i) {
+                core.board_manager_acted.set(true);
                 core.act(|ctl| ctl.main_edit_board_by_id(id));
             }
         });

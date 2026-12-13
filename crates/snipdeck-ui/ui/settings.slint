@@ -567,6 +567,21 @@ export component SettingsPage inherits Window {
     property <int> backup-delete-pending: -1;
     // The list is re-read on a worker and its rows move: a pending "press again" names a row by number, so it ends when the list changes.
     changed backups => { root.backup-delete-pending = -1; }
+    // Where the keyboard goes when a control takes itself away (a deleted backup row, a closed preview), so it is never left
+    // on nothing: `opener` is the control that opened the preview (a backup row's index, or -1 for "Import…"), and each rise
+    // of `return-seq` sends the focus back to it. `anchor-seq` sends it to "Back up now", which a deleted row leaves behind.
+    property <int> opener: -2;
+    property <int> return-seq: 0;
+    property <int> anchor-seq: 0;
+    changed import-open => {
+        if (!root.import-open) { root.return-seq += 1; }
+    }
+    changed import-choosing => {
+        if (!root.import-choosing && !root.import-open && root.opener < 0) {
+            root.opener = -1;
+            root.return-seq += 1;
+        }
+    }
     callback open-data-folder-requested();
     callback open-backups-folder-requested();
     callback export-requested();
@@ -636,6 +651,7 @@ export component SettingsPage inherits Window {
     // The palette's Import / Export / Back up commands: 0 shows the import sources, 1 exports, 2 backs up.
     public function run-action(action: int) {
         if (action == 0) {
+            root.opener = -1;
             root.import-choosing = true;
         } else if (action == 1) {
             root.export-requested();
@@ -1977,7 +1993,11 @@ export component SettingsPage inherits Window {
                                         variant: ButtonVariant.ghost;
                                         enabled: !root.backup-busy;
                                         a11y-label: @tr("Restore the backup of {}", backup.date);
-                                        clicked => { root.backup-restore-requested(i); }
+                                        focus-request: root.opener == i ? root.return-seq : 0;
+                                        clicked => {
+                                            root.opener = i;
+                                            root.backup-restore-requested(i);
+                                        }
                                         changed has-focus => {
                                             if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                         }
@@ -1994,6 +2014,8 @@ export component SettingsPage inherits Window {
                                             if (root.backup-delete-pending == i) {
                                                 root.backup-delete-pending = -1;
                                                 root.backup-delete-requested(i);
+                                                // The row (and this button) goes: the keyboard waits on "Back up now".
+                                                root.anchor-seq += 1;
                                             } else {
                                                 root.backup-delete-pending = i;
                                             }
@@ -2017,6 +2039,7 @@ export component SettingsPage inherits Window {
                             text: @tr("Back up now");
                             enabled: root.has-data-folder && (!root.backup-busy || root.backup-busy-op == 1);
                             loading: root.backup-busy && root.backup-busy-op == 1;
+                            focus-request: root.anchor-seq;
                             clicked => { root.backup-now-requested(); }
                             changed has-focus => {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -2062,7 +2085,11 @@ export component SettingsPage inherits Window {
                             enabled: root.has-data-folder && !root.import-open && (!root.backup-busy || root.backup-busy-op == 3);
                             loading: root.backup-busy && root.backup-busy-op == 3;
                             a11y-label: @tr("Import into your library, see a preview first");
-                            clicked => { root.import-choosing = !root.import-choosing; }
+                            focus-request: root.opener == -1 ? root.return-seq : 0;
+                            clicked => {
+                                root.opener = -1;
+                                root.import-choosing = !root.import-choosing;
+                            }
                             changed has-focus => {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                             }

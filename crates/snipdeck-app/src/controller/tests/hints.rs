@@ -161,3 +161,21 @@ fn a_hint_goes_when_the_panel_hides_and_the_main_window_may_then_show_one() {
     let screen = w.ctl.main_screen();
     assert_eq!(screen.hint, Some(Hint::Placeholders), "the next unseen one");
 }
+
+#[test]
+fn the_boards_hint_stays_after_the_board_menu_closes_until_dismissed() {
+    let mut w = world_with(Some(outlook()), seen(&[]));
+    w.ctl.open_board_menu();
+    w.ctl.offer_panel_hints(false);
+    assert_eq!(showing(&w), Some(Hint::Boards));
+    w.ctl.close_board_menu();
+    w.ctl.offer_panel_hints(false);
+    assert_eq!(
+        showing(&w),
+        Some(Hint::Boards),
+        "the menu's scrim covered it; it must be readable after the menu closes"
+    );
+    w.ctl.dismiss_hint();
+    w.ctl.offer_panel_hints(false);
+    assert_ne!(showing(&w), Some(Hint::Boards), "dismissed for good");
+}

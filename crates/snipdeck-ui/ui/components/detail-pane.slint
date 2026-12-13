@@ -73,6 +73,8 @@ export component DetailPane inherits Rectangle {
     callback viewer-requested();
     // Esc in the pane: the host takes the focus back to the item list.
     callback release-focus();
+    // The ring shows while the keyboard (Tab) holds the pane, not after a click (WCAG 2.4.7); a property so a test can read it.
+    out property <bool> ring: false;
 
     // The most the preview shows before "Show all" (about twelve lines).
     property <length> clip-h: 12 * Type.line-base;
@@ -131,6 +133,12 @@ export component DetailPane inherits Rectangle {
         height: parent.height;
         accessible-role: groupbox;
         accessible-label: @tr("Details");
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { root.ring = true; }
+        }
+        changed has-focus => {
+            if (!self.has-focus) { root.ring = false; }
+        }
         // A new item starts at its top; a shorter text pulls the view back inside it.
         property <string> shown: root.item-key;
         changed shown => { flick.content-y = 0px; }
@@ -320,6 +328,17 @@ export component DetailPane inherits Rectangle {
             content-height: flick.content-height;
             visible-height: flick.height;
             scroll-to(y) => { flick.content-y = y; }
+        }
+
+        // The standard focus ring, inside the pane's edge so the window never clips it.
+        if root.ring: Rectangle {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            border-width: 2px;
+            border-color: Theme.focus-ring;
+            background: transparent;
         }
     }
 }

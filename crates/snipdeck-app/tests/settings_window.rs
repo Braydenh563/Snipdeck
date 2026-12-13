@@ -55,7 +55,9 @@ use snipdeck_ui::{SettingsFilter, SettingsPage, ToastKind};
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{ArchiveSteps as _, MasterSteps as _, SharedProvider, key, on_ui_thread, press};
+use support::{
+    ArchiveSteps as _, MasterSteps as _, SharedProvider, focus_label, key, on_ui_thread, press,
+};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 type Bound = SettingsBinding<FakeClipboard, FakeKeyboard, FakeTiming>;
@@ -3885,5 +3887,55 @@ fn restoring_names_the_items_that_are_also_in_the_trash() {
             b.ui.get_toast_text(),
             "Restored 1 item from the backup; 1 of them is also in the Trash"
         );
+    });
+}
+
+/// The first button whose name starts with `prefix` (the backup rows carry their date in the name).
+fn button_starting(r: &Rig, prefix: &str) -> ElementHandle {
+    i_slint_backend_testing::ElementQuery::from_root(&r.ui)
+        .match_descendants()
+        .find_all()
+        .into_iter()
+        .find(|e| {
+            e.accessible_role() == Some(AccessibleRole::Button)
+                && e.accessible_label().is_some_and(|l| l.starts_with(prefix))
+        })
+        .unwrap_or_else(|| panic!("no button starting {prefix:?}"))
+}
+
+fn held(r: &Rig, after: &str) -> String {
+    let held = focus_label(r.ui.window());
+    assert!(
+        held.as_deref().is_some_and(|l| !l.is_empty()),
+        "after {after}, no control holds the keyboard"
+    );
+    held.unwrap_or_default()
+}
+
+/// Blind test 5, H1: an act that closes or removes the focused control hands the keyboard to a defined control.
+#[test]
+fn restore_cancel_and_backup_delete_hand_the_keyboard_on() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_backup_now_requested();
+        slint::platform::update_timers_and_animations();
+        let restore = button_starting(&r, "Restore the backup of");
+        let name = restore.accessible_label().expect("a name").to_string();
+        restore.invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        assert!(r.ui.get_import_open());
+        // Cancelling the preview returns to the Restore button it came from.
+        r.ui.invoke_import_cancelled();
+        slint::platform::update_timers_and_animations();
+        assert!(!r.ui.get_import_open());
+        assert_eq!(held(&r, "cancelling the restore preview"), name);
+
+        // Deleting the backup (two presses: ask, then confirm) leaves the keyboard on "Back up now".
+        button_starting(&r, "Delete the ").invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        button_starting(&r, "Press again to delete").invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_backups().row_count(), 0, "the backup went");
+        assert_eq!(held(&r, "deleting a backup"), "Back up now");
     });
 }
