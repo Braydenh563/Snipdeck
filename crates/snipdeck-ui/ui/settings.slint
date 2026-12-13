@@ -708,6 +708,7 @@ export component SettingsPage inherits Window {
         root.recent-off-ask = false;
         root.picker-recents-asking = false;
         root.import-choosing = false;
+        root.backup-delete-pending = -1;
         root.erase-open = false;
         root.erase-text = "";
         root.forget-key = false;
@@ -774,6 +775,9 @@ export component SettingsPage inherits Window {
                     root.import-cancelled();
                 } else if (root.import-choosing) {
                     root.import-choosing = false;
+                } else if (root.backup-delete-pending >= 0) {
+                    // Esc backs out of an armed "Delete for good" first (the page stays open).
+                    root.backup-delete-pending = -1;
                 } else if (root.erase-open) {
                     // Esc closes the innermost open form first, and keeps nothing typed in it (MAIN-38).
                     root.close-erase();
@@ -2046,6 +2050,7 @@ export component SettingsPage inherits Window {
                                             a11y-label: @tr("Restore the backup of {}", backup.date);
                                             focus-request: root.opener == i ? root.return-seq : 0;
                                             clicked => {
+                                                root.backup-delete-pending = -1;
                                                 root.opener = i;
                                                 root.backup-restore-requested(i);
                                             }
@@ -2073,7 +2078,16 @@ export component SettingsPage inherits Window {
                                             }
                                             changed has-focus => {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                                else if (root.backup-delete-pending == i) { root.backup-delete-pending = -1; }
+                                            }
+                                        }
+                                        // The way out of the armed button: the row goes back to Restore / Delete.
+                                        if root.backup-delete-pending == i: Button {
+                                            text: @tr("Cancel");
+                                            variant: ButtonVariant.ghost;
+                                            a11y-label: @tr("Cancel deleting the backup of {}", backup.date);
+                                            clicked => { root.backup-delete-pending = -1; }
+                                            changed has-focus => {
+                                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                             }
                                         }
                                     }
@@ -2292,10 +2306,12 @@ export component SettingsPage inherits Window {
                                 }
                             }
                             if root.import-problem == "" && root.import-items == 0 && root.import-boards == 0: Text {
-                                text: @tr("Nothing new to import");
+                                // A restore says so in its own words: the toast after it says the same.
+                                text: root.import-restore ? @tr("Nothing to restore: your library already has everything in that backup") : @tr("Nothing new to import");
                                 color: Theme.text-secondary;
                                 font-family: Fonts.sans;
                                 font-size: Type.base;
+                                wrap: word-wrap;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }

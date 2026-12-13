@@ -2809,6 +2809,47 @@ ui_tests! {
         assert!(!missing(&ui, "Delete the backup of 2026-10-17", AccessibleRole::Button), "asking again from the start");
     }
 
+    fn an_armed_backup_delete_can_be_cancelled_by_its_button_by_esc_and_by_other_actions() {
+        let (ui, log) = settings();
+        take(&log);
+        let armed = |ui: &SettingsPage| !missing(ui, "Press again to delete the backup of 2026-10-17 for good", AccessibleRole::Button);
+        let arm = |ui: &SettingsPage| {
+            find(ui, "Delete the backup of 2026-10-17", AccessibleRole::Button).invoke_accessible_default_action();
+            settle();
+            assert!(armed(ui), "the first press arms the row");
+        };
+        // Nothing to cancel until a row is armed.
+        assert!(missing(&ui, "Cancel deleting the backup of 2026-10-17", AccessibleRole::Button));
+        // Its own Cancel button.
+        arm(&ui);
+        find(&ui, "Cancel deleting the backup of 2026-10-17", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert!(!armed(&ui));
+        let _ = find(&ui, "Delete the backup of 2026-10-17", AccessibleRole::Button);
+        assert!(missing(&ui, "Cancel deleting the backup of 2026-10-17", AccessibleRole::Button), "the Cancel goes with the arming");
+        // Esc.
+        arm(&ui);
+        press_key(&ui, Key::Escape);
+        settle();
+        assert!(!armed(&ui));
+        // Another row's Restore.
+        arm(&ui);
+        find(&ui, "Restore the backup of 2026-10-18", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert!(!armed(&ui));
+        // Another row's Delete moves the arming there.
+        arm(&ui);
+        find(&ui, "Delete the newest backup, 2026-10-18", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert!(!armed(&ui));
+        let _ = find(&ui, "Press again to delete the newest backup, 2026-10-18, for good", AccessibleRole::Button);
+        // Leaving the page (the host calls reset-asks on close).
+        ui.invoke_reset_asks();
+        settle();
+        assert!(missing(&ui, "Press again to delete the newest backup, 2026-10-18, for good", AccessibleRole::Button));
+        assert!(!log.borrow().iter().any(|l| l.starts_with("delete-backup")), "nothing was deleted: {:?}", log.borrow());
+    }
+
     fn deleting_the_newest_backup_says_it_is_the_newest() {
         let (ui, log) = settings();
         take(&log);
