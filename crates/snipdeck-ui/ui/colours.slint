@@ -1109,12 +1109,14 @@ export component ColoursView inherits Rectangle {
     changed focus-ticks => {
         root.input-focus += 1;
         root.reselect = true;
+        debug("DBG focus-ticks", ColourState.input-text, input.has-focus);
     }
     // The tab opens and the keyboard is given to the field before the colour it shows has arrived: the value that
     // lands next is selected too, until a key is typed (blind test 5, M8: typing joined the old value).
     property <bool> reselect: false;
     property <string> shown-text: ColourState.input-text;
     changed shown-text => {
+        debug("DBG shown", ColourState.input-text, root.reselect, root.input-dirty, input.has-focus);
         if (root.reselect && !root.input-dirty && input.has-focus) {
             input.select-all();
         }
@@ -1290,6 +1292,8 @@ export component ColoursView inherits Rectangle {
                     changed has-focus => {
                         if (self.has-focus) {
                             root.last-stop = 0;
+                            root.reselect = true;
+                            debug("DBG has-focus", ColourState.input-text, root.typing-start);
                             // Typing replaces the old value instead of joining it (blind 4, L9).
                             if (root.typing-start) {
                                 root.typing-start = false;
@@ -1297,6 +1301,7 @@ export component ColoursView inherits Rectangle {
                                 self.select-all();
                             }
                         } else if (root.input-dirty) {
+                            root.reselect = false;
                             root.input-dirty = false;
                             ColourState.settled();
                         }
