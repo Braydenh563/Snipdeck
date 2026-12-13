@@ -3831,7 +3831,10 @@ fn restoring_names_the_items_that_are_also_in_the_trash() {
 
 /// The first button whose name starts with `prefix` (the backup rows carry their date in the name).
 fn button_starting(r: &Rig, prefix: &str) -> ElementHandle {
-    ElementHandle::find_by_element_type_name(&r.ui, "Button")
+    i_slint_backend_testing::ElementQuery::from_root(&r.ui)
+        .match_descendants()
+        .find_all()
+        .into_iter()
         .find(|e| {
             e.accessible_role() == Some(AccessibleRole::Button)
                 && e.accessible_label().is_some_and(|l| l.starts_with(prefix))
