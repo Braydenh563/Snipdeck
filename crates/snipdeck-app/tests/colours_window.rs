@@ -801,7 +801,13 @@ fn save_to_lists_every_list_then_new_list_and_new_palette_which_make_one_each() 
 fn save_to_new_palette(r: &Rig) -> (snipdeck_core::ListId, String) {
     r.state().invoke_input_edited("#3a7bd5".into());
     let n = r.state().get_save_targets().row_count();
-    let known: Vec<_> = r.ctl.borrow().colour_save_targets().iter().map(|t| t.id).collect();
+    let known: Vec<_> = r
+        .ctl
+        .borrow()
+        .colour_save_targets()
+        .iter()
+        .map(|t| t.id)
+        .collect();
     r.state().invoke_save(i32::try_from(n - 1).unwrap());
     r.settle();
     let made = r
