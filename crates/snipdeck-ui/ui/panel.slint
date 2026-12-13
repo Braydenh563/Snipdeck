@@ -3250,7 +3250,11 @@ export component PanelWindow inherits Window {
                             variant: ButtonVariant.ghost;
                             size: ButtonSize.sm;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.stack-ended(); }
+                            // The button goes with the bar: the keys go back to the search field (audit 5 M11).
+                            clicked => {
+                                root.stack-ended();
+                                root.focus-typing();
+                            }
                         }
                     }
                     // The way through the stack: back one, paste the next, start over. Under the text, because beside it the

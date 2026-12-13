@@ -818,19 +818,83 @@ where
         } else {
             self.stack.push(item);
             if !std::mem::replace(&mut self.session.stack_hint_shown, true) {
-                let chord = self.settings.hotkeys.paste_next.trim();
-                let chord = (!chord.is_empty()).then(|| chord.to_owned());
-                self.show_toast(neutral(ToastMessage::StackMarked { chord }));
+                self.show_stack_marked();
             }
         }
         // The walk is rebuilt from the marks the next press finds.
         self.queue.reset();
     }
 
-    /// Drops the marks and ends the stack (Esc in the Panel, "End stack", or the last paste).
+    /// Whether items are marked for the paste stack (the palette offers its commands then).
+    #[must_use]
+    pub fn stack_marked(&self) -> bool {
+        !self.stack.is_empty()
+    }
+
+    /// "Marked for the paste stack", naming the key that pastes the next item.
+    fn show_stack_marked(&mut self) {
+        let chord = self.settings.hotkeys.paste_next.trim();
+        let chord = (!chord.is_empty()).then(|| chord.to_owned());
+        self.show_toast(neutral(ToastMessage::StackMarked { chord }));
+    }
+
+    /// Marks `items` for the paste stack (the menu row "Add to paste stack" of the Main window and
+    /// the Ctrl+K command): an item already marked stays marked. Refused once the stack walks.
+    /// Says what happened every time, because those places show no mark.
+    pub fn add_to_stack(&mut self, items: &[ItemId]) {
+        if self.queue.position_in(paste_next::Source::Stack) > 0 {
+            self.show_toast(neutral(ToastMessage::StackRunning));
+            return;
+        }
+        for item in items {
+            if !self.stack.contains(item) {
+                self.stack.push(*item);
+            }
+        }
+        self.session.stack_hint_shown = true;
+        self.queue.reset();
+        self.show_stack_marked();
+    }
+
+    /// Drops the marks and ends the stack, saying nothing (the last paste, a new library, a stack
+    /// whose items are all gone). A person's Clear is [`clear_stack`](Self::clear_stack).
     pub fn end_stack(&mut self) {
         self.stack.clear();
         self.queue.reset();
+    }
+
+    /// The Clear / End stack / Esc of a person: ends the stack like [`end_stack`](Self::end_stack),
+    /// then says "Paste stack cleared" with an Undo that brings back the marks and the place in the
+    /// walk. Nothing happens when no stack exists.
+    pub fn clear_stack(&mut self) {
+        if self.stack.is_empty() {
+            return;
+        }
+        let kept = (
+            self.stack.clone(),
+            self.queue.position_in(paste_next::Source::Stack),
+        );
+        self.end_stack();
+        self.show_toast(neutral(ToastMessage::StackCleared));
+        // After the toast: showing a toast drops an older stack's undo.
+        self.stack_undo = Some(kept);
+    }
+
+    /// The Undo of [`clear_stack`](Self::clear_stack); only while its own toast is on screen.
+    pub(super) fn undo_clear_stack(&mut self) {
+        let on_screen = self
+            .toast
+            .as_ref()
+            .is_some_and(|t| t.toast.message == ToastMessage::StackCleared);
+        let Some((items, at)) = self.stack_undo.take().filter(|_| on_screen) else {
+            return;
+        };
+        // Whatever was marked in the meantime is replaced: the Undo restores one stack.
+        self.stack = items.clone();
+        self.queue.resume(paste_next::Source::Stack, items, at);
+        // An item trashed since drops out, and the place moves with it.
+        self.prune_stack();
+        self.clear_toast();
     }
 
     /// Whether `item` is gone from the library or the Trash holds it (a read that fails for any

@@ -329,7 +329,7 @@ where
                 Vec::new()
             }
             AppMenuEntry::PasteStack => {
-                self.end_stack();
+                self.clear_stack();
                 Vec::new()
             }
             AppMenuEntry::Open => vec![Effect::OpenMainWindow],

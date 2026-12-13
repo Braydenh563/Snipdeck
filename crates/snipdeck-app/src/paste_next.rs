@@ -126,6 +126,14 @@ impl PasteQueue {
         }
     }
 
+    /// Puts the run over `source` back at `next` of `order` (an Undo of a cleared stack).
+    pub fn resume(&mut self, source: Source, order: Vec<ItemId>, next: usize) {
+        self.source = Some(source);
+        self.next = next.min(order.len());
+        self.order = order;
+        self.offered = None;
+    }
+
     /// Forgets the run; the next press starts again from the first item.
     pub fn reset(&mut self) {
         *self = Self::default();

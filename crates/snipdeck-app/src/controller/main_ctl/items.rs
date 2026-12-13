@@ -65,6 +65,7 @@ where
                 }
             }
             MainAction::Pin => self.pin(&items),
+            MainAction::Stack => self.add_to_stack(&items),
             MainAction::Duplicate => self.duplicate(&items),
             MainAction::Move | MainAction::Tag | MainAction::PasteAs => {
                 self.group_move.clear();

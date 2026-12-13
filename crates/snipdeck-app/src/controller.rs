@@ -282,6 +282,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     settings: Settings,
     /// The section and the settings a Reset replaced, for the toast's Undo (audit 4 M7).
     settings_reset_undo: Option<(i32, Settings)>,
+    /// The marks and the place in the walk a Clear dropped, for the toast's Undo (audit 5 M11).
+    stack_undo: Option<(Vec<ItemId>, usize)>,
     visible: bool,
     /// When the Panel was last shown (or created): the start of [`BLUR_GRACE`].
     shown_at: Timestamp,
@@ -658,6 +660,7 @@ where
             index_cache,
             settings,
             settings_reset_undo: None,
+            stack_undo: None,
             visible: true,
             shown_at,
             on_top: pinned,

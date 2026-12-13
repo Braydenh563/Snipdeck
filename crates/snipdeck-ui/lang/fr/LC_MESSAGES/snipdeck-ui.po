@@ -211,6 +211,9 @@ msgstr "Ajouter l’extrait"
 msgid "Add list"
 msgstr "Ajouter une liste"
 
+msgid "Add selected item to paste stack"
+msgstr "Ajouter l’extrait sélectionné à la pile à coller"
+
 msgid "Add some text, or cancel."
 msgstr "Ajoutez du texte, ou annulez."
 
@@ -1482,8 +1485,8 @@ msgstr "Effacer la bibliothèque"
 msgid "Erase library…"
 msgstr "Effacer la bibliothèque…"
 
-msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
-msgstr "Esc dans le panneau, ou Terminer la pile, l’arrête. Coller le dernier extrait la termine aussi."
+msgid "Esc in the Panel, or End stack, clears it. Pressing Paste next after the last item ends it too."
+msgstr "Esc dans le panneau, ou Terminer la pile, la vide. Appuyer sur Coller le suivant après le dernier extrait la termine aussi."
 
 msgid "Esc or Ctrl+W"
 msgstr "Esc ou Ctrl+W"
@@ -3112,6 +3115,9 @@ msgstr "Coller le suivant colle l’extrait suivant à chaque pression."
 msgid "Paste previous"
 msgstr "Coller le précédent"
 
+msgid "Paste previous item"
+msgstr "Coller l’extrait précédent"
+
 msgid "Paste selected item as plain text"
 msgstr "Coller l’extrait sélectionné en texte brut"
 
@@ -3120,6 +3126,9 @@ msgstr "Collez-en plusieurs dans l’ordre"
 
 msgid "Paste stack (mark items)"
 msgstr "Coller la pile (marquez des extraits)"
+
+msgid "Paste stack cleared"
+msgstr "Pile à coller vidée"
 
 msgid "Paste stack, item {} of {}, next: {}"
 msgstr "Coller la pile, extrait {} sur {}, suivant : {}"
@@ -3142,11 +3151,20 @@ msgstr "Coller l’extrait suivant"
 msgid "Paste the next item ({})"
 msgstr "Coller l’extrait suivant ({})"
 
+msgid "Paste the next item of the paste stack"
+msgstr "Coller l’extrait suivant de la pile à coller"
+
+msgid "Paste the paste stack again from the first item"
+msgstr "Coller la pile à coller depuis le premier extrait"
+
 msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
 msgstr "Coller à nouveau l’extrait précédent (aucun raccourci : Paramètres > Raccourcis)"
 
 msgid "Paste the previous item again ({})"
 msgstr "Coller à nouveau l’extrait précédent ({})"
+
+msgid "Paste the previous item of the paste stack"
+msgstr "Coller l’extrait précédent de la pile à coller"
 
 msgid "Paste the result"
 msgstr "Coller le résultat"
@@ -3601,6 +3619,9 @@ msgstr "Redimensionner le volet de détails"
 
 msgid "Restart"
 msgstr "Recommencer"
+
+msgid "Restart paste stack"
+msgstr "Recommencer la pile à coller"
 
 msgid "Restore"
 msgstr "Restaurer"
@@ -5410,6 +5431,9 @@ msgstr "camelCase"
 msgid "change modify rename"
 msgstr "modifier changer renommer"
 
+msgid "clear stop empty queue discard"
+msgstr "vider effacer arrêter file abandonner"
+
 msgid "click copies"
 msgstr "le clic copie"
 
@@ -5581,6 +5605,9 @@ msgstr "minuscules"
 msgid "make new folder together section collect"
 msgstr "créer nouveau dossier ensemble section rassembler"
 
+msgid "mark queue sequence collect"
+msgstr "marquer file séquence rassembler"
+
 msgid "min"
 msgstr "min"
 
@@ -5707,8 +5734,14 @@ msgstr "snake_case"
 msgid "snip snipping capture screen picture image"
 msgstr "capture découpe écran image copie d'écran"
 
+msgid "stack back step undo again"
+msgstr "pile retour étape annuler encore"
+
 msgid "stack queue sequence following paste"
 msgstr "pile file séquence suivant coller"
+
+msgid "start over again first reset"
+msgstr "recommencer encore premier réinitialiser"
 
 msgid "tag change"
 msgstr "changement d'étiquette"

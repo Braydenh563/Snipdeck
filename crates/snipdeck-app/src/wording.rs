@@ -365,6 +365,7 @@ where
         ToastMessage::StackMarked { chord } => {
             t.invoke_stack_marked(chord.as_deref().unwrap_or_default().into())
         }
+        ToastMessage::StackCleared => t.invoke_stack_cleared(),
         ToastMessage::FormClosed => t.invoke_form_closed(),
         ToastMessage::TaskbarEdge => t.invoke_taskbar_edge(),
         ToastMessage::PasteNextAtStart => t.invoke_paste_next_at_start(),
@@ -689,7 +690,10 @@ where
         t.invoke_undo_button().into()
     } else if toast.open_log {
         t.invoke_open_log_button().into()
-    } else if matches!(toast.message, ToastMessage::SettingsReset) {
+    } else if matches!(
+        toast.message,
+        ToastMessage::SettingsReset | ToastMessage::StackCleared
+    ) {
         t.invoke_undo_button().into()
     } else if matches!(toast.message, ToastMessage::SwitchToManual { .. }) {
         t.invoke_switch_button().into()
