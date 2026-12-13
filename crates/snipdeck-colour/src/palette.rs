@@ -279,8 +279,12 @@ pub fn words(c: Rgba8) -> String {
     let hsl = if c.a == 255 {
         format!("hsl({hue}, {sat}%, {light}%)")
     } else {
-        let alpha = (f64::from(c.a) / 255.0 * 100.0).round() / 100.0;
-        format!("hsla({hue}, {sat}%, {light}%, {alpha})")
+        // The same alpha text as the `rgba(...)` half, so the two never disagree (alpha 127 is
+        // 0.498 in both, not 0.498 and 0.5).
+        format!(
+            "hsla({hue}, {sat}%, {light}%, {})",
+            crate::format::alpha(c.a)
+        )
     };
     format!("{} · {hsl}", format(c, Format::Rgb))
 }
@@ -476,6 +480,42 @@ mod tests {
             "rgb(58, 123, 213) · hsl(215, 65%, 53%)"
         );
         assert!(words(Rgba8::from_hex("#00ff0080").unwrap()).starts_with("rgba(0, 255, 0, "));
+    }
+
+    #[test]
+    fn the_two_halves_of_words_write_the_same_alpha() {
+        for hex in ["#11223380", "#1122337f", "#11223301", "#112233fe"] {
+            let text = words(Rgba8::from_hex(hex).unwrap());
+            let alphas: Vec<&str> = text
+                .split(" · ")
+                .map(|half| half.rsplit(", ").next().unwrap().trim_end_matches(')'))
+                .collect();
+            assert_eq!(alphas[0], alphas[1], "{text}");
+        }
+    }
+
+    #[test]
+    fn a_name_does_not_say_the_colours_hex_twice() {
+        // The default title of a saved colour is `#3a7bd5 ≈ steelblue`.
+        let names = unique_names(&[
+            ("#3a7bd5 ≈ steelblue", "#3a7bd5"),
+            ("#3A7BD5 ≈ steelblue", "#3a7bd5"),
+            ("#11223380 ≈ darkslategray", "#11223380"),
+            ("3a7bd5", "#3a7bd5"),
+            ("3a7bd5 brand", "#3a7bd5"),
+            ("3a7bd5x", "#3a7bd5"),
+        ]);
+        assert_eq!(
+            names,
+            [
+                "steelblue",
+                "steelblue-2",
+                "darkslategray",
+                "3a7bd5",
+                "brand",
+                "3a7bd5x"
+            ]
+        );
     }
 
     #[test]

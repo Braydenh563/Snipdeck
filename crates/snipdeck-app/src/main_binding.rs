@@ -42,6 +42,7 @@ use crate::{
     },
     palette::{list_color, list_icon_tint},
     popup_window::set_look_globals,
+    query_wait::{QueryWait, is_slow_query},
     settings::Theme,
     wording,
 };
@@ -152,6 +153,8 @@ struct MainCore<S, C: Clipboard, K, T> {
     /// Redraws the window when only the toast changed (registered with
     /// [`register_toast_redraw`](crate::binding::register_toast_redraw)).
     toast_redraw: Rc<dyn Fn()>,
+    /// A slow search query waiting for the next key (audit 5 M27, perf 3, recent-b 1).
+    query_wait: Rc<QueryWait>,
 }
 
 /// A bound Main window. Dropping it does not unbind the window; the window's callbacks keep
@@ -191,6 +194,12 @@ where
         self.core.editors.borrow().board.as_ref().map(clone_handle)
     }
 
+    /// The Manage boards window, if one has been opened.
+    #[must_use]
+    pub fn board_manager(&self) -> Option<ui::BoardManager> {
+        self.core.board_manager.borrow().as_ref().map(clone_handle)
+    }
+
     /// The Manage lists window, if one has been opened.
     #[must_use]
     pub fn list_manager(&self) -> Option<ui::ListManager> {
@@ -223,6 +232,10 @@ where
     /// Runs `f` on the controller, then redraws every window.
     fn act<R>(self: &Rc<Self>, f: impl FnOnce(&mut Controller<S, C, K, T>) -> R) -> R {
         let mut ctl = self.controller.borrow_mut();
+        // Whatever is done now is done on the query the box shows, not the one before it.
+        if let Some(query) = self.query_wait.take() {
+            ctl.main_set_query(&query);
+        }
         // The editors for a new list or board start from words in the language shown now.
         if let Some(window) = self.window.upgrade() {
             ctl.set_starter_words(&crate::wording::starter_words(&window));
@@ -270,6 +283,7 @@ where
                 can_undo: ctl.history_view().undo.is_some(),
                 can_redo: ctl.history_view().redo.is_some(),
                 lock_set: ctl.master_password_set(),
+                stack: ctl.stack_marked(),
                 panel_item: ctl.palette_item_pinned(),
             },
             &ctl.palette_places(),
@@ -384,11 +398,16 @@ where
             return;
         }
         // A new language: everything worded here is worded again, changed or not.
-        if self.language.replace(crate::language::changes()) != crate::language::changes() {
+        if crate::language::changed_since(&self.language) {
             *self.shown.borrow_mut() = None;
         }
         let screen = self.controller.borrow_mut().main_screen();
-        render(&window, self.shown.borrow().as_ref(), &screen);
+        render(
+            &window,
+            self.shown.borrow().as_ref(),
+            &screen,
+            self.query_wait.waiting(),
+        );
         window.set_trash_days(crate::binding::limit(
             self.controller.borrow().settings().trash_days,
         ));
@@ -715,6 +734,9 @@ where
             open: r.open,
         });
         window.set_boards(model(entries));
+        window.set_trash_days(crate::binding::limit(
+            self.controller.borrow().settings().trash_days,
+        ));
         window.set_dark(screen.dark);
         apply_look(&window, screen);
         if !opening && acted {
@@ -724,6 +746,15 @@ where
         if opening {
             window.set_delete_index(-1);
             window.set_cursor(0);
+            // Sized to its rows before the first show, cut to the screen: left to Slint, the preferred height
+            // can be taller than a scaled screen (blind test 5, M9: 420x1175 on a 1200 px screen).
+            size_before_show(
+                window.window(),
+                (
+                    window.get_min_window_width().max(560.0),
+                    window.get_fit_height(),
+                ),
+            );
             place_over_owner(window.window());
             let _ = window.show();
             crate::ownership::opened(crate::ownership::Win::BoardManager);
@@ -787,12 +818,14 @@ where
         let core = Rc::clone(self);
         w.on_open_requested(move |i| {
             if let Some(id) = id_of(&core, i) {
+                core.board_manager_acted.set(true);
                 core.act(|ctl| ctl.main_manage_boards_open_board(id));
             }
         });
         let core = Rc::clone(self);
         w.on_edit_requested(move |i| {
             if let Some(id) = id_of(&core, i) {
+                core.board_manager_acted.set(true);
                 core.act(|ctl| ctl.main_edit_board_by_id(id));
             }
         });
@@ -1086,6 +1119,7 @@ where
                 list_manager: RefCell::new(None),
                 been_shown: std::cell::Cell::new(false),
                 release_unused: RefCell::new(None),
+                query_wait: Rc::new(QueryWait::default()),
                 toast_redraw: Rc::new(move || {
                     if let Some(core) = toast_weak.upgrade() {
                         core.toast_changed();
@@ -1119,26 +1153,24 @@ where
         }
 
         // A one- or two-character CJK/Thai word scans every item's text: wait 120 ms for the next key
-        // before it runs (audit 4 M21); any other query runs at once and cancels a waiting one.
+        // before it runs (audit 4 M21); any other query runs at once and cancels a waiting one. An act
+        // taken meanwhile runs the waiting query first (`MainCore::act`).
         {
             let core = Rc::clone(&core);
-            let timer = Rc::new(slint::Timer::default());
-            let weak = window.as_weak();
             window.on_query_changed(move |q| {
-                crate::trace!("callback main on_query_changed ({q})");
+                crate::trace!(
+                    "callback main on_query_changed ({} chars)",
+                    q.chars().count()
+                );
                 crate::native_window::note_opener(crate::native_window::Surface::Main);
                 let query = q.to_string();
                 if is_slow_query(&query) {
-                    let core = Rc::clone(&core);
-                    let weak = weak.clone();
-                    timer.start(slint::TimerMode::SingleShot, QUERY_DEBOUNCE, move || {
-                        // The field moved on (a section switch or a close cleared it): the query is stale.
-                        if weak.upgrade().is_some_and(|w| w.get_query() == query) {
-                            core.act(|ctl| ctl.main_set_query(&query));
-                        }
+                    let again = Rc::clone(&core);
+                    core.query_wait.hold(query, move |query| {
+                        again.act(|ctl| ctl.main_set_query(query));
                     });
                 } else {
-                    timer.stop();
+                    core.query_wait.cancel();
                     core.act(|ctl| ctl.main_set_query(&query));
                 }
             });
@@ -1949,8 +1981,14 @@ fn set_side_lists(window: &ui::MainWindow, screen: &MainScreen) {
     })));
 }
 
+/// `query_waits`: a typed query is held (the box keeps what the user typed).
 #[allow(clippy::too_many_lines, reason = "one flat screen-to-window diff")]
-fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainScreen) {
+fn render(
+    window: &ui::MainWindow,
+    previous: Option<&MainScreen>,
+    screen: &MainScreen,
+    query_waits: bool,
+) {
     let differs = |same: &dyn Fn(&MainScreen) -> bool| previous.is_none_or(|p| !same(p));
 
     if differs(&|p| p.dark == screen.dark) {
@@ -2149,6 +2187,15 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if window.get_selected_count() != to_i32(screen.selected_count) {
         window.set_selected_count(to_i32(screen.selected_count));
     }
+    // A selection that holds a board or list: "Delete for good" then removes what is inside it too.
+    let with_containers = screen.selected_count > 1
+        && screen
+            .rows
+            .iter()
+            .any(|r| r.selected && matches!(r.key, Key::List(_) | Key::Board(_)));
+    if window.get_selection_has_containers() != with_containers {
+        window.set_selection_has_containers(with_containers);
+    }
     if differs(&|p| p.use_label == screen.use_label) {
         window.set_use_label(wording::use_label_text(window, screen.use_label).into());
         window.set_use_copies(screen.use_label == crate::panel::UseLabel::Copy);
@@ -2175,7 +2222,7 @@ fn render(window: &ui::MainWindow, previous: Option<&MainScreen>, screen: &MainS
     if window.get_theme_index() != theme {
         window.set_theme_index(theme);
     }
-    if window.get_query().as_str() != screen.query {
+    if !query_waits && window.get_query().as_str() != screen.query {
         window.set_query(screen.query.as_str().into());
     }
     window.set_search_capped(screen.search_capped);
@@ -2414,6 +2461,8 @@ fn main_row(
             Key::Board(_) => 2,
             _ => 0,
         },
+        trash_lists: to_i32(row.inside.0),
+        trash_items: to_i32(row.inside.1),
         group_count: row
             .header
             .as_ref()
@@ -2687,6 +2736,7 @@ fn action_of(action: ui::ItemAction) -> MainAction {
         ui::ItemAction::OpenLink => MainAction::OpenLink,
         ui::ItemAction::Edit => MainAction::Edit,
         ui::ItemAction::Pin => MainAction::Pin,
+        ui::ItemAction::Stack => MainAction::Stack,
         ui::ItemAction::Duplicate => MainAction::Duplicate,
         ui::ItemAction::Move => MainAction::Move,
         ui::ItemAction::Tag => MainAction::Tag,
@@ -2897,6 +2947,7 @@ mod tests {
             depth,
             image_stamp: None,
             thumb: None,
+            inside: (0, 0),
         };
         let head = |count, collapsed, depth| {
             Some(GroupHeader {
@@ -2942,6 +2993,7 @@ mod tests {
             depth: 0,
             image_stamp: None,
             thumb: None,
+            inside: (0, 0),
         };
         let rows: Vec<Row> = ["a", "b", "c", "d"].iter().map(|t| plain(t)).collect();
         let mut converted = 0;
@@ -3023,6 +3075,7 @@ mod tests {
             depth: 0,
             image_stamp: None,
             thumb: None,
+            inside: (0, 0),
         };
         let mapped = main_row(&row, false, &|_| String::new());
         assert_eq!(mapped.tip.as_str(), "Q3 Report\nsee the report today");
@@ -3061,40 +3114,12 @@ mod tests {
             depth: 0,
             image_stamp: None,
             thumb: None,
+            inside: (0, 0),
         };
         assert_eq!(main_row(&row, false, &|_| String::new()).trash_note, 1);
         row.key = Key::Board(snipdeck_core::BoardId::generate());
         assert_eq!(main_row(&row, false, &|_| String::new()).trash_note, 2);
         row.key = Key::Item(snipdeck_core::ItemId::generate());
         assert_eq!(main_row(&row, false, &|_| String::new()).trash_note, 0);
-    }
-}
-
-/// How long a slow query waits for the next key.
-const QUERY_DEBOUNCE: std::time::Duration = std::time::Duration::from_millis(120);
-
-/// Whether `query` has a word of one or two characters that is searched in the item text (an
-/// unspaced script such as CJK): the store answers it with a scan of every item.
-fn is_slow_query(query: &str) -> bool {
-    snipdeck_core::search::Query::parse(query)
-        .terms
-        .iter()
-        .any(|t| t.searches_body() && t.text.chars().count() < 3)
-}
-
-#[cfg(test)]
-mod query_debounce_tests {
-    use super::is_slow_query;
-
-    #[test]
-    fn only_a_short_unspaced_script_word_is_slow() {
-        assert!(is_slow_query("の"));
-        assert!(is_slow_query("日本"));
-        assert!(is_slow_query("invoice 日"));
-        assert!(!is_slow_query("a"));
-        assert!(!is_slow_query("ab"));
-        assert!(!is_slow_query("invoice"));
-        assert!(!is_slow_query("日本語"));
-        assert!(!is_slow_query(""));
     }
 }

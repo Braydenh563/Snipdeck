@@ -21,6 +21,8 @@ use snipdeck_ui::{
 
 #[path = "support/main_fixture.rs"]
 mod fixture;
+#[path = "support/mod.rs"]
+mod support;
 
 const SIZE: (u32, u32) = (1040, 640);
 
@@ -1462,4 +1464,31 @@ fn bulk_bar_popups_open_against_their_button() {
             );
         }
     }
+}
+
+/// Blind test 5, M16: the Detail pane's Tab stop shows a focus ring when Tab (not a click) put the keyboard there.
+#[test]
+fn the_detail_pane_shows_a_ring_for_tab_focus_and_not_for_a_click() {
+    use i_slint_backend_testing::ElementHandle;
+    use slint::platform::Key;
+    let h = window((1280, 720), false);
+    h.component.set_detail(detail_sample());
+    let at_rest = render(&h);
+    let pane = ElementHandle::find_by_accessible_label(&h.component, "Details")
+        .find(|e| e.accessible_role().is_some())
+        .expect("the Detail pane");
+    let (at, size) = (pane.absolute_position(), pane.size());
+    let (x, y) = (at.x as u32 + 1, at.y as u32 + size.height as u32 / 2);
+    let mut tabs = 0;
+    while snipdeck_ui::layout::focus_label(h.component.window()) != "Details" {
+        support::press(h.component.window(), &support::key(Key::Tab));
+        tabs += 1;
+        assert!(tabs < 60, "Tab never reached the Detail pane");
+    }
+    let tabbed = render(&h);
+    assert_ne!(
+        tabbed.pixel(x, y),
+        at_rest.pixel(x, y),
+        "the pane's left edge shows a ring after Tab"
+    );
 }

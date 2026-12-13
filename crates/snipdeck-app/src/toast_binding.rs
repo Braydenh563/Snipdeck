@@ -46,6 +46,8 @@ struct ToastCore<S, C: Clipboard, K, T> {
     others: OthersShowing,
     shell: Rc<Shell<ui::ToastWindow>>,
     shown: RefCell<Option<Shown>>,
+    /// [`crate::language::changes`] when the window was last drawn.
+    language: Cell<u64>,
     size: Cell<(f32, f32)>,
     redraw: Rc<dyn Fn()>,
     /// Redraws the window when only the toast changed (registered with
@@ -70,6 +72,10 @@ where
     }
 
     fn sync(self: &Rc<Self>) {
+        // A new language: the toast on screen is worded again, changed or not.
+        if crate::language::changed_since(&self.language) {
+            *self.shown.borrow_mut() = None;
+        }
         let (view, panel_visible) = {
             let ctl = self.controller.borrow();
             (ctl.side_view(), ctl.visible())
@@ -185,6 +191,7 @@ impl ToastUi {
                 others,
                 shell: Rc::clone(&shell),
                 shown: RefCell::new(None),
+                language: Cell::new(crate::language::changes()),
                 size: Cell::new((0.0, 0.0)),
                 toast_redraw: Rc::new(move || {
                     if let Some(core) = toast_weak.upgrade() {

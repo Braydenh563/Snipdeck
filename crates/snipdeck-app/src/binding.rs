@@ -170,6 +170,15 @@ where
         }));
 }
 
+/// Redraws the windows once the timer chain of a paste or a grab has ended, or a tick finished one (a grab that
+/// found nothing selected saves at once and the chain goes on for its grace). While it goes on (every 10 ms for the
+/// 500 ms restore window) nothing the windows show changes, and each redraw rebuilds the rows of every window.
+fn redraw_after_tick(again: bool) {
+    if !again {
+        redraw_all();
+    }
+}
+
 fn paste_tick_after<S, C, K, T>(controller: Weak<RefCell<Controller<S, C, K, T>>>)
 where
     S: Library + 'static,
@@ -187,8 +196,9 @@ where
             return;
         };
         let again = ctl.paste_timer_next();
+        let changed = ctl.take_tick_changed();
         drop(ctl);
-        redraw_all();
+        redraw_after_tick(again && !changed);
         if again {
             paste_tick_after(controller);
         }
@@ -428,6 +438,8 @@ struct Core<S, C: Clipboard, K, T> {
     screen_clip_timer: slint::Timer,
     /// What the Colours tab remembers between redraws.
     colours: colours::Glue,
+    /// A slow search query waiting for the next key (audit 5 M27).
+    query_wait: Rc<crate::query_wait::QueryWait>,
 }
 
 impl<S, C, K, T> Core<S, C, K, T>
@@ -478,6 +490,7 @@ where
                 drag_timer: slint::Timer::default(),
                 screen_clip_timer: slint::Timer::default(),
                 colours: colours::Glue::default(),
+                query_wait: Rc::new(crate::query_wait::QueryWait::default()),
             }
         });
         register_redraw(&core.redraw);
@@ -567,7 +580,13 @@ where
     }
 
     fn act<R>(self: &Rc<Self>, f: impl FnOnce(&mut Controller<S, C, K, T>) -> R) -> R {
-        let result = f(&mut self.controller.borrow_mut());
+        let mut ctl = self.controller.borrow_mut();
+        // Whatever is done now is done on the query the box shows, not the one before it.
+        if let Some(query) = self.query_wait.take() {
+            ctl.set_query(&query);
+        }
+        let result = f(&mut ctl);
+        drop(ctl);
         redraw_all();
         result
     }
@@ -705,11 +724,14 @@ where
                 }
                 Effect::HideColours => window.invoke_close_colours(),
                 Effect::HidePanel => {
-                    // A list open over the Panel goes with it.
+                    // A list open over the Panel goes with it, and so does the shortcut sheet: kept, it would come back over
+                    // the list holding the keys (blind test 5, M15).
                     self.dropdown.dismiss();
+                    window.set_shortcuts_open(false);
                     // Back to the Target first, while the Panel still holds the foreground:
                     // hiding it first would leave the choice of the next window to Windows.
                     self.host.release();
+                    window.invoke_dismiss_tip();
                     let _ = window.hide();
                     // What was opened from the Panel closes with it (O53), unless the Panel only
                     // lost the focus (to one of those windows, most likely).
@@ -851,14 +873,17 @@ where
             crate::text_scale::apply(&window.global::<ui::SystemLook<'_>>());
         }
         // A new language: everything worded here is worded again, changed or not.
-        if visible
-            && self.language.replace(crate::language::changes()) != crate::language::changes()
-        {
+        if visible && crate::language::changed_since(&self.language) {
             *self.shown.borrow_mut() = None;
         }
         // A view equal to the one shown draws nothing (one comparison instead of one per field).
         if visible && self.shown.borrow().as_ref() != Some(&view) {
-            render(&window, self.shown.borrow().as_ref(), &view);
+            render(
+                &window,
+                self.shown.borrow().as_ref(),
+                &view,
+                self.query_wait.waiting(),
+            );
         }
         if visible {
             self.sync_shortcut_sheet(&window);
@@ -1017,6 +1042,20 @@ where
         }
     }
 
+    /// One look at the clipboard for the screenshot: the windows are redrawn only when it changed
+    /// something (a poll that finds nothing yet is every 100 ms or so).
+    fn screen_clip_poll(self: &Rc<Self>) {
+        let (effects, waiting) = {
+            let mut ctl = self.controller.borrow_mut();
+            let effects = ctl.screen_clip_tick();
+            (effects, ctl.screen_clip_waiting())
+        };
+        // A poll that ended the wait (a toast, the Panel back) redraws; one that only waited
+        // does not.
+        redraw_after_tick(waiting && effects.is_empty());
+        self.apply(&effects);
+    }
+
     /// Runs the screenshot timer while "Take screenshot" waits for its picture, and only then:
     /// each tick looks at the clipboard and brings the Panel back when the picture is there.
     fn arm_screen_clip(self: &Rc<Self>) {
@@ -1031,7 +1070,7 @@ where
                 crate::screen_clip::POLL,
                 move || {
                     if let Some(core) = core.upgrade() {
-                        core.act_effects(Controller::screen_clip_tick);
+                        core.screen_clip_poll();
                     }
                 },
             );
@@ -1189,7 +1228,28 @@ where
             }};
         }
 
-        wire!(on_query_changed, |ctl, query| ctl.set_query(query.as_str()));
+        // A one- or two-character CJK/Thai word scans every item's text: it waits 120 ms for the next
+        // key like Main's (audit 5 M27); any act taken meanwhile runs it first (`Core::act`).
+        {
+            let core = Rc::clone(&core);
+            window.on_query_changed(move |query| {
+                crate::trace!(
+                    "callback on_query_changed{}",
+                    Shown(&[&query as &dyn Loggable])
+                );
+                crate::native_window::note_opener(crate::native_window::Surface::Panel);
+                let query = query.to_string();
+                if crate::query_wait::is_slow_query(&query) {
+                    let again = Rc::clone(&core);
+                    core.query_wait.hold(query, move |query| {
+                        again.act(|ctl| ctl.set_query(query));
+                    });
+                } else {
+                    core.query_wait.cancel();
+                    core.act(|ctl| ctl.set_query(&query));
+                }
+            });
+        }
         crate::wire_suggestions!(window, core.controller, panel_suggestions);
         wire_effects!(on_row_activated, |ctl, i| {
             let used = ctl.activate_row(index(i), UseMode::Paste);
@@ -1233,13 +1293,10 @@ where
         }
         wire!(on_item_menu_dismissed, |ctl| ctl.close_item_menu());
         wire!(on_item_menu_back, |ctl| ctl.back_item_menu());
-        wire_effects!(on_stack_pasted_next, |ctl| {
-            let used = ctl.paste_next();
-            used.map_or_else(Vec::new, |used| ctl.after_use(&used))
-        });
+        wire_effects!(on_stack_pasted_next, |ctl| ctl.stack_next_clicked());
         wire!(on_stack_back, |ctl| ctl.stack_back_clicked());
         wire!(on_stack_restart, |ctl| ctl.stack_restart_clicked());
-        wire!(on_stack_ended, |ctl| ctl.end_stack());
+        wire!(on_stack_ended, |ctl| ctl.clear_stack());
         wire_effects!(on_frame_key, |ctl, dx, dy, coarse| ctl
             .frame_key(dx, dy, coarse));
         wire_effects!(on_frame_ended, |ctl, keep| ctl.end_frame_mode(keep));
@@ -2150,7 +2207,7 @@ fn window_colour(window: &ui::PanelWindow, view: &View) -> (u8, u8, u8) {
     clippy::too_many_lines,
     reason = "one flat pass over the view, a few lines per property"
 )]
-pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
+pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View, query_waits: bool) {
     let differs = |same: &dyn Fn(&View) -> bool| previous.is_none_or(|p| !same(p));
 
     if differs(&|p| p.dark == view.dark) {
@@ -2305,7 +2362,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View) {
     if window.get_selected_index() != to_i32(view.selected) {
         window.set_selected_index(to_i32(view.selected));
     }
-    if window.get_query().as_str() != view.query {
+    if !query_waits && window.get_query().as_str() != view.query {
         window.set_query(view.query.as_str().into());
     }
     if window.get_on_top() != view.on_top {
@@ -3049,6 +3106,26 @@ mod tests {
             super::choose_menu_parent(&ChooseMenu { entries: vec![] }),
             None
         );
+    }
+
+    #[test]
+    fn a_paste_chain_redraws_once_when_it_ends_not_on_every_tick() {
+        use std::{cell::Cell, rc::Rc};
+        super::REDRAW.with(|r| r.borrow_mut().clear());
+        let drawn = Rc::new(Cell::new(0_u32));
+        let redraw: Rc<dyn Fn()> = {
+            let drawn = Rc::clone(&drawn);
+            Rc::new(move || drawn.set(drawn.get() + 1))
+        };
+        super::register_redraw(&redraw);
+        // The restore window of a paste: 50 ticks of 10 ms that go on, then the one that ends.
+        for _ in 0..50 {
+            super::redraw_after_tick(true);
+        }
+        assert_eq!(drawn.get(), 0, "no redraw while the chain goes on");
+        super::redraw_after_tick(false);
+        assert_eq!(drawn.get(), 1, "one redraw when it ends");
+        super::REDRAW.with(|r| r.borrow_mut().clear());
     }
 
     #[test]

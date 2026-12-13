@@ -67,6 +67,8 @@ export component BoardManager inherits Window {
 
     // The host's one toast, shown here too while this window is open (an Undo for a board deleted from the
     // board editor or from the rows would otherwise only show in the Main window and the Panel).
+    // How long the Trash keeps a deleted board; the host sets it from the settings.
+    in property <int> trash-days: 30;
     in property <string> toast-text;
     in property <ToastKind> toast-kind: ToastKind.neutral;
     in property <ToastPhase> toast-phase: ToastPhase.hold;
@@ -81,16 +83,16 @@ export component BoardManager inherits Window {
     out property <length> row-h: max(Space.hit * SystemLook.text-scale + Space.s3, Type.line-base * 2 + Space.s3);
     // The row the keyboard is on.
     in-out property <int> cursor: 0;
+    // F6 counts here: each press moves the keyboard to the toast's Undo (see Toast.focus-request).
+    property <int> toast-focus-ticks: 0;
+    property <bool> toast-keys: false;
+    changed toast-text => { if (root.toast-text == "") { root.toast-keys = false; } }
 
     function ask-delete(i: int) {
         if (root.boards.length < 2) {
             return;
         }
         if (root.boards[i].home) {
-            return;
-        }
-        if (root.boards[i].lists == 0) {
-            root.delete-requested(i);
             return;
         }
         root.delete-index = i;
@@ -120,6 +122,11 @@ export component BoardManager inherits Window {
 
     scope := FocusScope {
         focus-on-tab-navigation: false;
+        // What a screen reader meets while the arrows move the cursor: the window's rows as one named stop, the row under
+        // the cursor as its value (the keyboard is never on nothing).
+        accessible-role: groupbox;
+        accessible-label: @tr("Manage boards");
+        accessible-value: root.cursor < root.boards.length ? root.boards[root.cursor].name : "";
         capture-key-pressed(event) => {
             if (event.text == Key.Escape && TipHost.dismiss()) {
                 return accept;
@@ -132,6 +139,16 @@ export component BoardManager inherits Window {
             }
             if (event.text == Key.F1) {
                 root.help-requested();
+                return accept;
+            }
+            // F6 and Esc: the toast's Undo is reachable from the keyboard, and Esc on it drops the toast.
+            if (event.text == Key.F6 && root.toast-text != "") {
+                root.toast-focus-ticks += 1;
+                return accept;
+            }
+            if (event.text == Key.Escape && root.toast-text != "" && root.toast-keys) {
+                scope.focus();
+                root.toast-dismissed();
                 return accept;
             }
             if ((event.text == "z" || event.text == "Z" || event.text == "\u{1a}") && event.modifiers.control && !event.modifiers.alt) {
@@ -213,7 +230,8 @@ export component BoardManager inherits Window {
                         background: root.cursor == i ? Theme.bg-hover : transparent;
                         accessible-role: list-item;
                         accessible-label: board.home ? @tr("{} (default)", board.name) : board.name;
-                        accessible-description: @tr("{n} list" | "{n} lists" % board.lists) + ", " + @tr("{n} item" | "{n} items" % board.items);
+                        // The reason a board cannot be deleted is read with the row: a disabled button is skipped by Tab.
+                        accessible-description: @tr("{n} list" | "{n} lists" % board.lists) + ", " + @tr("{n} item" | "{n} items" % board.items) + (root.boards.length < 2 ? ". " + @tr("The only board can’t be deleted") : board.home ? ". " + @tr("Snipdeck always keeps the default board") : "");
 
                         // Dragging the row moves it by the rows the pointer passes (the buttons and keys do the same one step at a time).
                         property <int> drop-to: i;
@@ -345,9 +363,10 @@ export component BoardManager inherits Window {
                                 alignment: center;
                                 IconButton {
                                     icon: Icons.trash;
-                                    tooltip: root.boards.length < 2 ? @tr("The only board can’t be deleted") : board.home ? @tr("Snipdeck always keeps the default board") : @tr("Delete board {}", board.name);
+                                    tooltip: @tr("Delete board {}", board.name);
+                                    // A disabled button shows no tooltip of its own, so the reason is the one it shows instead.
+                                    disabled-reason: root.boards.length < 2 ? @tr("The only board can’t be deleted") : board.home ? @tr("Snipdeck always keeps the default board") : "";
                                     a11y-name: @tr("Delete board {}", board.name);
-                                    a11y-description: root.boards.length < 2 ? @tr("The only board can’t be deleted") : board.home ? @tr("Snipdeck always keeps the default board") : "";
                                     own-tooltip: true;
                                     enabled: root.boards.length > 1 && !board.home;
                                     clicked => { root.ask-delete(i); }
@@ -382,7 +401,9 @@ export component BoardManager inherits Window {
         open: root.delete-index >= 0;
         variant: DialogVariant.destructive;
         title: @tr("Delete board {}?", root.delete-index >= 0 && root.delete-index < root.boards.length ? root.boards[root.delete-index].name : "");
-        body: @tr("The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back.");
+        body: root.delete-index >= 0 && root.delete-index < root.boards.length
+            ? @tr("The board, with {} and {}, goes to the Trash. It stays there for {} day. Restore the board from the Trash, or Undo, to get everything back." | "The board, with {} and {}, goes to the Trash. It stays there for {} days. Restore the board from the Trash, or Undo, to get everything back." % root.trash-days, @tr("{n} list" | "{n} lists" % root.boards[root.delete-index].lists), @tr("{n} item" | "{n} items" % root.boards[root.delete-index].items), root.trash-days)
+            : "";
         fill: true;
         dismissed => { root.delete-index = -1; }
         closed => { scope.focus(); }
@@ -402,12 +423,16 @@ export component BoardManager inherits Window {
                     let i = root.delete-index;
                     root.delete-index = -1;
                     root.delete-requested(i);
+                    // The Delete button goes with the dialog: the keyboard returns to the list, on the row now at the cursor.
+                    scope.focus();
                 }
             }
         }
     }
 
     if root.toast-text != "": Toast {
+        focus-request: root.toast-focus-ticks;
+        keyboard-changed(here) => { root.toast-keys = here; }
         text: root.toast-text;
         kind: root.toast-kind;
         phase: root.toast-phase;

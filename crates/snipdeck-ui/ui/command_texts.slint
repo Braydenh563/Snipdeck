@@ -84,6 +84,10 @@ export global CommandTexts {
         { label: @tr("Manage lists…"), words: @tr("lists rename delete reorder move") },
         { label: @tr("Move list to board…"), words: @tr("send transfer relocate other board workspace") },
         { label: @tr("New tag…"), words: @tr("create tags label add") },
+        { label: @tr("Add selected item to paste stack"), words: @tr("mark queue sequence collect") },
+        { label: @tr("Paste previous item"), words: @tr("stack back step undo again") },
+        { label: @tr("Restart paste stack"), words: @tr("start over again first reset") },
+        { label: @tr("End paste stack"), words: @tr("clear stop empty queue discard") },
     ];
     // Why a listed command cannot run now (shown dimmed on its row).
     out property <string> hint-symbols-off: @tr("Turn on the Symbols tab in Settings");

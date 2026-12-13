@@ -55,7 +55,9 @@ use snipdeck_ui::{SettingsFilter, SettingsPage, ToastKind};
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{ArchiveSteps as _, MasterSteps as _, SharedProvider, key, on_ui_thread, press};
+use support::{
+    ArchiveSteps as _, MasterSteps as _, SharedProvider, focus_label, key, on_ui_thread, press,
+};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 type Bound = SettingsBinding<FakeClipboard, FakeKeyboard, FakeTiming>;
@@ -238,6 +240,13 @@ fn rig_on(store: Store, dir: tempfile::TempDir, with_data_dir: bool) -> Rig {
     let binding = Controller::bind_settings(&ctl, &ui, data_dir, host_dyn);
     ui.show().expect("show");
     slint::platform::update_timers_and_animations();
+    // The page opens with its first sections and builds one more per millisecond: let it finish,
+    // the way a user's first moments on the page do.
+    for _ in 0..SECTIONS {
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
+        slint::platform::update_timers_and_animations();
+    }
+    assert_eq!(ui.get_sections_built(), SECTIONS, "the page builds itself");
     Rig {
         ui,
         ctl,
@@ -256,6 +265,9 @@ fn rig() -> Rig {
         true,
     )
 }
+
+/// How many sections the Settings page has.
+const SECTIONS: i32 = 9;
 
 fn element<C: ComponentHandle>(ui: &C, label: &str, role: AccessibleRole) -> ElementHandle {
     ElementHandle::find_by_accessible_label(ui, label)
@@ -971,6 +983,60 @@ fn a_shortcut_that_clashes_is_refused_and_says_which_action_has_it() {
 }
 
 #[test]
+fn recording_one_shortcut_reports_what_registering_all_of_them_found() {
+    on_ui_thread(|| {
+        let r = rig();
+        let initial = Hotkeys::new_install();
+        r.ctl
+            .borrow_mut()
+            .update_settings(|s| s.hotkeys = initial.clone());
+        // The capture shortcut was taken by another program at start.
+        r.host
+            .hotkeys
+            .borrow_mut()
+            .taken
+            .push(initial.capture.clone());
+        let problems = settings_binding::apply_hotkeys(&mut *r.host.hotkeys.borrow_mut(), &initial);
+        assert_eq!(problems.len(), 1);
+        r.ctl.borrow_mut().report_hotkey_problems(&problems);
+        assert!(
+            r.ctl
+                .borrow()
+                .hotkey_problem(HotkeyAction::Capture)
+                .is_some()
+        );
+
+        // The other program let go; recording another shortcut registers every chord again, and
+        // the capture row works now (audit 5 bindings 5).
+        r.host.hotkeys.borrow_mut().taken.clear();
+        r.ui.invoke_hotkey_recorded(0, "Ctrl+Alt+Y".into());
+        assert_eq!(r.ctl.borrow().settings().hotkeys.toggle_panel, "Ctrl+Alt+Y");
+        assert!(
+            r.ctl
+                .borrow()
+                .hotkey_problem(HotkeyAction::Capture)
+                .is_none(),
+            "a shortcut that registers now is not still reported as failing"
+        );
+
+        // Another program takes the paste next chord; recording a third one reports it.
+        r.host
+            .hotkeys
+            .borrow_mut()
+            .taken
+            .push(initial.paste_next.clone());
+        r.ui.invoke_hotkey_recorded(0, "Ctrl+Alt+Z".into());
+        assert!(
+            r.ctl
+                .borrow()
+                .hotkey_problem(HotkeyAction::PasteNext)
+                .is_some(),
+            "a shortcut that newly fails is reported, not dropped"
+        );
+    });
+}
+
+#[test]
 fn a_shortcut_another_program_owns_is_refused_and_the_old_ones_stay_registered() {
     on_ui_thread(|| {
         let r = rig();
@@ -1054,6 +1120,9 @@ fn a_shortcut_that_failed_to_register_at_start_says_why_on_its_row_until_it_is_c
             conflict(1),
             "Shortcuts are not available right now. Try again in a moment."
         );
+        // The picker chord is still not free when every chord is registered again.
+        let picker = r.ctl.borrow().settings().hotkeys.picker.clone();
+        r.host.hotkeys.borrow_mut().taken.push(picker);
         // A chord that registers clears the row and the problem the controller kept.
         r.ui.invoke_hotkey_recorded(0, "Ctrl+Alt+K".into());
         assert_eq!(conflict(0), "");
@@ -2903,7 +2972,11 @@ fn locking_while_the_password_is_saved_stops_the_form_waiting_and_changes_nothin
             "and stays open: nothing was applied"
         );
         assert!(r.ctl.borrow().library_locked());
-        assert_eq!(r.ui.get_master_problem(), snipdeck_ui::MasterProblem::None);
+        assert_eq!(
+            r.ui.get_master_problem(),
+            snipdeck_ui::MasterProblem::Failed,
+            "the open form says nothing was changed instead of sitting there silent"
+        );
     });
 }
 
@@ -3824,5 +3897,55 @@ fn restoring_names_the_items_that_are_also_in_the_trash() {
             b.ui.get_toast_text(),
             "Restored 1 item from the backup; 1 of them is also in the Trash"
         );
+    });
+}
+
+/// The first button whose name starts with `prefix` (the backup rows carry their date in the name).
+fn button_starting(r: &Rig, prefix: &str) -> ElementHandle {
+    i_slint_backend_testing::ElementQuery::from_root(&r.ui)
+        .match_descendants()
+        .find_all()
+        .into_iter()
+        .find(|e| {
+            e.accessible_role() == Some(AccessibleRole::Button)
+                && e.accessible_label().is_some_and(|l| l.starts_with(prefix))
+        })
+        .unwrap_or_else(|| panic!("no button starting {prefix:?}"))
+}
+
+fn held(r: &Rig, after: &str) -> String {
+    let held = focus_label(r.ui.window());
+    assert!(
+        held.as_deref().is_some_and(|l| !l.is_empty()),
+        "after {after}, no control holds the keyboard"
+    );
+    held.unwrap_or_default()
+}
+
+/// Blind test 5, H1: an act that closes or removes the focused control hands the keyboard to a defined control.
+#[test]
+fn restore_cancel_and_backup_delete_hand_the_keyboard_on() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_backup_now_requested();
+        slint::platform::update_timers_and_animations();
+        let restore = button_starting(&r, "Restore the backup of");
+        let name = restore.accessible_label().expect("a name").to_string();
+        restore.invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        assert!(r.ui.get_import_open());
+        // Cancelling the preview returns to the Restore button it came from.
+        r.ui.invoke_import_cancelled();
+        slint::platform::update_timers_and_animations();
+        assert!(!r.ui.get_import_open());
+        assert_eq!(held(&r, "cancelling the restore preview"), name);
+
+        // Deleting the backup (two presses: ask, then confirm) leaves the keyboard on "Back up now".
+        button_starting(&r, "Delete the ").invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        button_starting(&r, "Press again to delete").invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_backups().row_count(), 0, "the backup went");
+        assert_eq!(held(&r, "deleting a backup"), "Back up now");
     });
 }

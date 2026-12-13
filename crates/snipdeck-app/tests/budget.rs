@@ -294,6 +294,7 @@ fn measure_picker_and_palette_budgets() {
         can_redo: true,
         lock_set: true,
         trash_full: true,
+        stack: true,
     };
     let texts: Vec<(String, String)> = (0..Command::ALL.len())
         .map(|n| {

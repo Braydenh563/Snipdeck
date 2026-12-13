@@ -130,7 +130,7 @@ fn main() -> ExitCode {
     crash::install(Timestamp::now);
     // The operating system's own crashes (an access violation) do not pass the panic hook.
     #[cfg(windows)]
-    snipdeck_platform::windows::exception::install(crash::on_native_exception);
+    snipdeck_platform::windows::exception::install(env!("CARGO_PKG_VERSION"), crash::anchor());
     // A25: the log's clock starts here, so `first show` below is the milliseconds from main.
     snipdeck_app::trace!("main start");
     // A release build on Windows has no console of its own: borrow the parent's for the usage
@@ -386,16 +386,21 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
 
     let startup_chords = settings.hotkeys.clone();
     // A startup task cannot pass `--hidden`: the saved "When Windows starts" choice stands in.
-    let start_hidden = args.hidden
+    let start_hidden = args.starts_hidden()
         || snipdeck_platform::startup_task::start_hidden(
             by_startup_task,
             settings.starts_visible(),
         );
     platform::sync_autostart(settings.autostart, settings.panel_start_visible);
-    platform::sync_explorer_menu(
-        settings.explorer_menu,
-        &snipdeck_app::wording::explorer_labels(&window),
-    );
+    // A demo run (no settings folder) keeps nothing, so it must not point the user's Explorer
+    // entries at itself or take them away.
+    if settings_folder.is_some() {
+        // A failure is logged by the call; at start-up there is no switch to put back.
+        let _ = platform::set_explorer_menu(
+            settings.explorer_menu,
+            &snipdeck_app::wording::explorer_labels(&window),
+        );
+    }
     // The text size, before any window draws: the setting over Windows' own.
     snipdeck_app::text_scale::configure(settings.text_size);
     snipdeck_app::text_scale::set_system(look.text_scale());

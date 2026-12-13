@@ -42,16 +42,26 @@ fn slug(text: &str) -> String {
 }
 
 /// One unique, lower-case name per `(title, colour text)` pair, in order: the slug of the title
-/// (letters and digits, other runs become `-`), else the colour's hex digits (`3a7bd5`), else
-/// `colour`; a repeated name gets `-2`, `-3`, and so on.
+/// (letters and digits, other runs become `-`; the colour's own hex digits are dropped from the
+/// front when the title goes on after them, so `#3a7bd5 ≈ steelblue` is `steelblue`), else the
+/// colour's hex digits (`3a7bd5`), else `colour`; a repeated name gets `-2`, `-3`, and so on.
 pub(crate) fn unique_names(items: &[(&str, &str)]) -> Vec<String> {
     let mut used: Vec<String> = Vec::new();
     for (title, value) in items {
+        let hex = parse(value.trim())
+            .ok()
+            .map(|c| c.to_hex().trim_start_matches('#').to_owned());
         let mut base = slug(title);
+        if let Some(rest) = hex
+            .as_deref()
+            .and_then(|hex| base.strip_prefix(hex))
+            .and_then(|rest| rest.strip_prefix('-'))
+            .filter(|rest| !rest.is_empty())
+        {
+            base = rest.to_owned();
+        }
         if base.is_empty() {
-            base = parse(value.trim())
-                .map(|c| c.to_hex().trim_start_matches('#').to_owned())
-                .unwrap_or_default();
+            base = hex.unwrap_or_default();
         }
         if base.is_empty() {
             "colour".clone_into(&mut base);

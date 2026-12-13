@@ -472,5 +472,28 @@
    },
    "case_sensitive": true
   }
- ]
+ ],
+ "register": {
+  "de": {
+   "name": "du",
+   "note": "the app addresses the user with du/dein, never Sie/Ihr. Capital Sie and Ihre also mean she, they, it and their, so: avoid fires anywhere on forms that are unmistakably formal (a verb or conjunction then Sie; Ihr and its endings after a lowercase word; Ihnen); avoid_with_source fires only where the source says you (any capital Sie, any Ihr). A msgid that holds a correct reading goes in allow (a part of the msgid).",
+   "avoid": "\\b\\w+en Sie\\b|\\b(?i:wenn|falls|bevor|sobald|nachdem|dass|ob|bis|wie|was|wo|weil|damit) Sie\\b|(?<=[a-zäöüß,;] )Ihr(?:e|en|em|er|es)?\\b|\\bIhnen\\b",
+   "when_source": "\\b(you|your|yours|yourself|you[’']re|you[’']ll)\\b",
+   "avoid_with_source": "\\bSie\\b|\\bIhr(?:e|en|em|er|es)?\\b",
+   "allow": [
+    "Its items ",
+    "Couldn’t export your library",
+    "Sensitive items are unlocked now",
+    "Logs are written when"
+   ]
+  },
+  "fr": {
+   "name": "vous",
+   "note": "the app addresses the user with vous/votre, never tu/ton/ta/tes/toi/te. avoid fires anywhere (tu, t’); avoid_with_source only where the source says you.",
+   "avoid": "(?i)\\btu\\b|\\bt[’']",
+   "when_source": "\\b(you|your|yours|yourself|you[’']re|you[’']ll)\\b",
+   "avoid_with_source": "(?i)\\b(?:ton|ta|tes|te|toi)\\b",
+   "allow": []
+  }
+ }
 }

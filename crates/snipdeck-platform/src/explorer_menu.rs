@@ -52,20 +52,23 @@ pub const STATE_SAVE_PATH: &str = "ExplorerMenuSavePath";
 pub const MAX_FILES_HANDED: usize = crate::handover::MAX_SAVE_FILES + 1;
 
 /// The arguments for `snipdeck.exe` that hand over the files an Explorer handler was given: the
-/// mode's flag and the first [`MAX_FILES_HANDED`] paths the running instance would accept.
-/// `None` when none would be.
+/// mode's flag and a word for each of the first [`MAX_FILES_HANDED`] paths. A path the running
+/// instance would accept is passed as it is; one it would refuse (a network share, WSL, too long)
+/// is passed as an empty word, which the app counts as left out, so the user is told nothing was
+/// added instead of the choice doing nothing. `None` when there are no paths at all.
 #[must_use]
 pub fn invocation(mode: SaveMode, paths: &[String]) -> Option<Vec<String>> {
-    let kept: Vec<&String> = paths
-        .iter()
-        .filter(|p| crate::handover::parse_save_path(p).is_ok())
-        .take(MAX_FILES_HANDED)
-        .collect();
-    if kept.is_empty() {
+    if paths.is_empty() {
         return None;
     }
     let mut args = vec![mode.flag().to_owned()];
-    args.extend(kept.into_iter().cloned());
+    args.extend(paths.iter().take(MAX_FILES_HANDED).map(|p| {
+        if crate::handover::parse_save_path(p).is_ok() {
+            p.clone()
+        } else {
+            String::new()
+        }
+    }));
     Some(args)
 }
 
@@ -163,19 +166,118 @@ pub fn keys() -> Vec<String> {
         .collect()
 }
 
-/// Whether the registry already holds exactly what [`values`] writes (`stored` returns the text
-/// of a key's value). Used at start-up to rewrite entries a moved install or another language left
-/// stale, and to leave a removed entry removed.
-#[must_use]
-pub fn is_current(
-    exe: &str,
-    labels: &Labels,
+/// One change to the registry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Edit {
+    /// Write a `REG_SZ` value, creating its key.
+    Write(Value),
+    /// Delete a key and everything under it.
+    DeleteTree(String),
+}
+
+/// What to change in the registry so the entries are on (`want` is the executable and the words)
+/// or off (`None`). `stored` returns the text of a value under `HKCU`.
+///
+/// On: only the values that are missing or differ, so a current install gets no edits and a
+/// moved install or another language gets exactly what is stale. Off: a delete for each verb key
+/// that holds any of the values Snipdeck writes, and nothing when none does, so the start-up check
+/// of a switched-off setting reads the registry and writes nothing.
+///
+/// # Errors
+///
+/// See [`MenuError`] (only when `want` is given).
+pub fn plan(
+    want: Option<(&str, &Labels)>,
     stored: &dyn Fn(&str, Option<&str>) -> Option<String>,
-) -> bool {
-    values(exe, labels).is_ok_and(|all| {
-        all.iter()
-            .all(|v| stored(&v.subkey, v.name).is_some_and(|s| s.eq_ignore_ascii_case(&v.data)))
-    })
+) -> Result<Vec<Edit>, MenuError> {
+    let Some((exe, labels)) = want else {
+        return Ok(keys()
+            .into_iter()
+            .filter(|key| {
+                let held = |sub: &str, name| stored(sub, name).is_some();
+                held(key, Some("MUIVerb"))
+                    || held(key, Some("Icon"))
+                    || held(&format!(r"{key}\command"), None)
+            })
+            .map(Edit::DeleteTree)
+            .collect());
+    };
+    Ok(values(exe, labels)?
+        .into_iter()
+        .filter(|v| !stored(&v.subkey, v.name).is_some_and(|s| s.eq_ignore_ascii_case(&v.data)))
+        .map(Edit::Write)
+        .collect())
+}
+
+/// Runs `f`; a panic in it becomes the error `on_panic` makes, so it never unwinds into the caller.
+///
+/// The Explorer handler DLL (`crates/snipdeck-shell`) runs inside `explorer.exe`, where a panic
+/// that reached the COM boundary would end Explorer. Every entry point goes through here.
+///
+/// # Errors
+///
+/// What `f` returns, or `on_panic()` when `f` panicked.
+pub fn contained<T, E>(
+    on_panic: impl FnOnce() -> E,
+    f: impl FnOnce() -> Result<T, E>,
+) -> Result<T, E> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).unwrap_or_else(|_| Err(on_panic()))
+}
+
+/// How many objects the handler DLL has handed out and how many clients hold `LockServer`:
+/// `DllCanUnloadNow` answers `S_OK` only when both are zero, so the surrogate process can end
+/// instead of keeping the DLL for the whole session after the first right-click.
+#[derive(Debug, Default)]
+pub struct Live {
+    objects: std::sync::atomic::AtomicUsize,
+    locks: std::sync::atomic::AtomicUsize,
+}
+
+impl Live {
+    /// No object and no lock.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            objects: std::sync::atomic::AtomicUsize::new(0),
+            locks: std::sync::atomic::AtomicUsize::new(0),
+        }
+    }
+
+    /// An object (a class factory or a command) was made.
+    pub fn object_made(&self) {
+        self.objects
+            .fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+    }
+
+    /// An object was dropped. Never below zero: a stray extra call cannot wrap around and keep the
+    /// DLL loaded for good.
+    pub fn object_gone(&self) {
+        let _ = self.objects.try_update(
+            std::sync::atomic::Ordering::AcqRel,
+            std::sync::atomic::Ordering::Acquire,
+            |n| n.checked_sub(1),
+        );
+    }
+
+    /// `LockServer(lock)`: one more or one fewer client that wants the DLL kept.
+    pub fn lock(&self, on: bool) {
+        if on {
+            self.locks.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+        } else {
+            let _ = self.locks.try_update(
+                std::sync::atomic::Ordering::AcqRel,
+                std::sync::atomic::Ordering::Acquire,
+                |n| n.checked_sub(1),
+            );
+        }
+    }
+
+    /// Whether nothing is alive or locked, so the DLL may be unloaded.
+    #[must_use]
+    pub fn can_unload(&self) -> bool {
+        use std::sync::atomic::Ordering::Acquire;
+        self.objects.load(Acquire) == 0 && self.locks.load(Acquire) == 0
+    }
 }
 
 #[cfg(test)]
@@ -261,29 +363,126 @@ mod tests {
         }
     }
 
-    #[test]
-    fn entries_are_current_only_when_every_value_matches() {
-        let all = values(EXE, &labels()).unwrap();
-        let store = |sub: &str, name: Option<&str>| {
-            all.iter()
+    /// A registry holding `values(exe, labels)` (or nothing), as the `stored` reader of [`plan`].
+    fn registry(held: &[Value]) -> impl Fn(&str, Option<&str>) -> Option<String> + use<'_> {
+        move |sub, name| {
+            held.iter()
                 .find(|v| v.subkey == sub && v.name == name)
                 .map(|v| v.data.clone())
-        };
-        assert!(is_current(EXE, &labels(), &store));
-        // Another install folder, another language and a missing entry are all stale.
-        assert!(!is_current(r"D:\Moved\snipdeck.exe", &labels(), &store));
-        let mut german = labels();
-        german.save_files = "In Snipdeck speichern".into();
-        assert!(!is_current(EXE, &german, &store));
-        assert!(!is_current(EXE, &labels(), &|_, _| None));
+        }
     }
 
     #[test]
-    fn the_handler_hands_over_the_flag_and_the_usable_paths_only() {
+    fn turning_on_writes_everything_to_an_empty_registry_and_nothing_to_a_current_one() {
+        let all = values(EXE, &labels()).unwrap();
+        let fresh = plan(Some((EXE, &labels())), &|_, _| None).unwrap();
+        assert_eq!(
+            fresh,
+            all.iter().cloned().map(Edit::Write).collect::<Vec<_>>()
+        );
+        assert_eq!(fresh.len(), 8);
+        assert_eq!(plan(Some((EXE, &labels())), &registry(&all)).unwrap(), []);
+    }
+
+    #[test]
+    fn turning_on_rewrites_only_what_a_move_or_another_language_left_stale() {
+        let held = values(EXE, &labels()).unwrap();
+        // Another install folder: the icon and the command of both verbs.
+        let moved = plan(
+            Some((r"D:\Moved\snipdeck.exe", &labels())),
+            &registry(&held),
+        )
+        .unwrap();
+        assert_eq!(moved.len(), 4);
+        for edit in &moved {
+            let Edit::Write(v) = edit else {
+                panic!("{edit:?}")
+            };
+            assert!(matches!(v.name, Some("Icon") | None), "{v:?}");
+            assert!(v.data.contains(r"D:\Moved"));
+        }
+        // Another language: the one text.
+        let mut german = labels();
+        german.save_files = "In Snipdeck speichern".into();
+        let words = plan(Some((EXE, &german)), &registry(&held)).unwrap();
+        assert_eq!(words.len(), 1);
+        assert!(matches!(&words[0], Edit::Write(v)
+            if v.name == Some("MUIVerb") && v.data == "In Snipdeck speichern"));
+        // Windows paths are not case-sensitive, so a different case is not stale.
+        assert_eq!(
+            plan(Some((&EXE.to_lowercase(), &labels())), &registry(&held)).unwrap(),
+            []
+        );
+    }
+
+    #[test]
+    fn turning_off_deletes_the_verbs_that_are_there_and_nothing_when_none_is() {
+        let held = values(EXE, &labels()).unwrap();
+        assert_eq!(
+            plan(None, &registry(&held)).unwrap(),
+            keys().into_iter().map(Edit::DeleteTree).collect::<Vec<_>>()
+        );
+        assert_eq!(plan(None, &|_, _| None).unwrap(), []);
+    }
+
+    #[test]
+    fn turning_off_deletes_a_half_written_verb_and_leaves_other_keys_alone() {
+        // A write that stopped after the first value.
+        let first = vec![Value {
+            subkey: keys()[1].clone(),
+            name: Some("MUIVerb"),
+            data: "Save path to Snipdeck".into(),
+        }];
+        assert_eq!(
+            plan(None, &registry(&first)).unwrap(),
+            [Edit::DeleteTree(keys()[1].clone())]
+        );
+        // Someone else's verb under the same parent is never named.
+        let other = |sub: &str, name: Option<&str>| {
+            (sub.contains("OtherApp") && name == Some("MUIVerb")).then(|| "x".to_owned())
+        };
+        assert_eq!(plan(None, &other).unwrap(), []);
+        // Turning off needs no executable or words, so a bad one cannot block it.
+        assert!(plan(None, &registry(&first)).is_ok());
+    }
+
+    #[test]
+    fn a_bad_executable_or_text_blocks_turning_on_only() {
+        assert_eq!(
+            plan(Some(("", &labels())), &|_, _| None),
+            Err(MenuError::BadExe)
+        );
+        let mut blank = labels();
+        blank.save_files = " ".into();
+        assert_eq!(
+            plan(Some((EXE, &blank)), &|_, _| None),
+            Err(MenuError::BadLabel)
+        );
+    }
+
+    #[test]
+    fn a_panic_in_a_handler_becomes_its_error_and_never_unwinds() {
+        assert_eq!(contained(|| "failed", || Ok::<_, &str>(7)), Ok(7));
+        assert_eq!(contained(|| "failed", || Err::<u8, _>("no")), Err("no"));
+        let mut calls = 0;
+        let out = contained(
+            || {
+                calls += 1;
+                "failed"
+            },
+            || -> Result<u8, &str> { panic!("a bug in the handler") },
+        );
+        assert_eq!(out, Err("failed"));
+        assert_eq!(calls, 1);
+    }
+
+    #[test]
+    fn the_handler_hands_over_the_flag_and_an_empty_word_for_each_refused_path() {
         let paths = vec![
             r"C:\a\one.txt".to_owned(),
             "relative.txt".to_owned(),
             "C:\\a\\bad\u{7}.txt".to_owned(),
+            r"\\wsl.localhost\Ubuntu\a.txt".to_owned(),
             r"C:\a\two.txt".to_owned(),
         ];
         assert_eq!(
@@ -291,6 +490,9 @@ mod tests {
             Some(vec![
                 "--save-files".to_owned(),
                 r"C:\a\one.txt".to_owned(),
+                String::new(),
+                String::new(),
+                String::new(),
                 r"C:\a\two.txt".to_owned()
             ])
         );
@@ -298,8 +500,39 @@ mod tests {
             invocation(SaveMode::Paths, &paths).expect("some")[0],
             "--save-paths"
         );
-        assert_eq!(invocation(SaveMode::Files, &paths[1..3]), None);
+        assert_eq!(
+            invocation(SaveMode::Files, &paths[1..4]),
+            Some(vec![
+                "--save-files".to_owned(),
+                String::new(),
+                String::new(),
+                String::new()
+            ]),
+            "all refused still starts the app, which says nothing was added"
+        );
         assert_eq!(invocation(SaveMode::Files, &[]), None);
+    }
+
+    #[test]
+    fn the_dll_unloads_only_when_no_object_and_no_lock_is_left() {
+        let live = Live::new();
+        assert!(live.can_unload(), "nothing made yet");
+        live.object_made();
+        live.object_made();
+        assert!(!live.can_unload());
+        live.object_gone();
+        assert!(!live.can_unload());
+        live.lock(true);
+        live.object_gone();
+        assert!(!live.can_unload(), "a lock holds it");
+        live.lock(false);
+        assert!(live.can_unload());
+        // Stray extra releases never wrap around.
+        live.object_gone();
+        live.lock(false);
+        assert!(live.can_unload());
+        live.object_made();
+        assert!(!live.can_unload());
     }
 
     #[test]

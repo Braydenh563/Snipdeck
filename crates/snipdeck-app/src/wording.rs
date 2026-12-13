@@ -357,6 +357,7 @@ where
         ToastMessage::PasteNotAddedEditorOpen => t.invoke_paste_not_added_editor_open(),
         ToastMessage::NothingToSave => t.invoke_nothing_to_save(),
         ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),
+        ToastMessage::MasterNotChanged => t.invoke_master_not_changed(),
         ToastMessage::TooLargeToSave => t.invoke_too_large_to_save(),
         ToastMessage::NoListToSave => t.invoke_no_list_to_save(),
         ToastMessage::NothingToPasteNext => t.invoke_nothing_to_paste_next(),
@@ -364,6 +365,7 @@ where
         ToastMessage::StackMarked { chord } => {
             t.invoke_stack_marked(chord.as_deref().unwrap_or_default().into())
         }
+        ToastMessage::StackCleared => t.invoke_stack_cleared(),
         ToastMessage::FormClosed => t.invoke_form_closed(),
         ToastMessage::TaskbarEdge => t.invoke_taskbar_edge(),
         ToastMessage::PasteNextAtStart => t.invoke_paste_next_at_start(),
@@ -427,6 +429,17 @@ where
             count(total.saturating_sub(*back)),
         ),
         ToastMessage::Restored { count: n } => t.invoke_restored(count(*n)),
+        ToastMessage::BoardRestored { name } => t.invoke_board_restored(name.into()),
+        ToastMessage::RestoredWith {
+            count: n,
+            name,
+            board: true,
+        } => t.invoke_restored_with_board(count(*n), name.into()),
+        ToastMessage::RestoredWith {
+            count: n,
+            name,
+            board: false,
+        } => t.invoke_restored_with_list(count(*n), name.into()),
         ToastMessage::Undone { action } => t.invoke_undone(action_word(&t, *action)),
         ToastMessage::GroupNeedsList => t.invoke_group_needs_list(),
         ToastMessage::GroupColourFilter => t.invoke_group_colour_filter(),
@@ -488,6 +501,7 @@ where
         ToastMessage::FolderNotOpened => t.invoke_folder_not_opened(),
         ToastMessage::LinkNotOpened => t.invoke_link_not_opened(),
         ToastMessage::AutostartFailed => t.invoke_autostart_failed(),
+        ToastMessage::ExplorerMenuFailed => t.invoke_explorer_menu_failed(),
         ToastMessage::StoreDataReminder => t.invoke_store_data_reminder(),
         ToastMessage::DataFolderAtRisk { service } => t.invoke_data_folder_at_risk(service.into()),
         ToastMessage::AutostartSwitchedOff => t.invoke_autostart_switched_off(),
@@ -676,7 +690,10 @@ where
         t.invoke_undo_button().into()
     } else if toast.open_log {
         t.invoke_open_log_button().into()
-    } else if matches!(toast.message, ToastMessage::SettingsReset) {
+    } else if matches!(
+        toast.message,
+        ToastMessage::SettingsReset | ToastMessage::StackCleared
+    ) {
         t.invoke_undo_button().into()
     } else if matches!(toast.message, ToastMessage::SwitchToManual { .. }) {
         t.invoke_switch_button().into()
@@ -875,6 +892,22 @@ pub struct GridWords {
     pub cells: Vec<snipdeck_ui::GridCell>,
 }
 
+/// `number` (written with a `.`, as `ratio_text` does) in the language's decimal mark.
+/// `sample` is the translation of "1.5": the character between the digits is the mark. A sample
+/// that does not look like that leaves the point.
+#[must_use]
+pub fn with_decimal_mark(number: &str, sample: &str) -> String {
+    let mut chars = sample.chars();
+    match (chars.next(), chars.next(), chars.next(), chars.next()) {
+        (Some(one), Some(mark), Some(five), None)
+            if one.is_ascii_digit() && five.is_ascii_digit() && !mark.is_alphanumeric() =>
+        {
+            number.replace('.', &mark.to_string())
+        }
+        _ => number.to_owned(),
+    }
+}
+
 /// The title, note and cells of the contrast grid of the palette named `name`.
 #[must_use]
 pub fn palette_grid_words(
@@ -889,6 +922,9 @@ pub fn palette_grid_words(
         t.invoke_palette_grid_heading().to_string(),
         t.invoke_palette_grid_legend().to_string(),
     ];
+    if grid.translucent {
+        note.push(t.invoke_palette_grid_translucent().to_string());
+    }
     if grid.total > n {
         let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
         note.push(
@@ -902,7 +938,7 @@ pub fn palette_grid_words(
         .map(|(fg, bg)| {
             let ratio = grid.ratio(fg, bg).unwrap_or(1.0);
             let level = Level::of(ratio);
-            let ratio = ratio_text(ratio);
+            let ratio = with_decimal_mark(&ratio_text(ratio), &t.invoke_decimal_mark_sample());
             let speak = t.invoke_palette_grid_speak(
                 grid.colours[fg].to_hex().into(),
                 grid.colours[bg].to_hex().into(),
@@ -1336,4 +1372,23 @@ where
         EditorProblem::BrowseFailed => t.invoke_browse_failed(),
     }
     .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::with_decimal_mark;
+
+    #[test]
+    fn a_ratio_takes_the_languages_decimal_mark() {
+        assert_eq!(with_decimal_mark("4.47", "1.5"), "4.47");
+        assert_eq!(with_decimal_mark("4.47", "1,5"), "4,47");
+        assert_eq!(with_decimal_mark("21.00", "1,5"), "21,00");
+    }
+
+    #[test]
+    fn a_sample_that_is_not_a_number_leaves_the_point() {
+        for sample in ["", "1", "15", "1.", "a,5", "1,5,", "1x5", " "] {
+            assert_eq!(with_decimal_mark("4.47", sample), "4.47", "{sample:?}");
+        }
+    }
 }

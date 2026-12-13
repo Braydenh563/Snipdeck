@@ -168,6 +168,9 @@ pub enum ToastMessage {
     /// "Nothing to capture: select or copy text first" (the capture hotkey with no selection and
     /// no text on the clipboard)
     NothingToCapture,
+    /// "The library could not be unlocked or changed. Nothing was changed." (a master password step
+    /// failed after Settings was closed, so the form could not say so)
+    MasterNotChanged,
     /// "That text is too large to save" (quick capture over 5 MB)
     TooLargeToSave,
     /// "There is no list to save into. Add a list first."
@@ -187,6 +190,9 @@ pub enum ToastMessage {
         /// The Paste next chord, or `None` when it is switched off.
         chord: Option<String>,
     },
+    /// "Paste stack cleared": Clear in the stack bar, Esc, or the End paste stack command. The
+    /// toast's button puts the marks and the place in the walk back (audit 5 M11).
+    StackCleared,
     /// "The form was closed without pasting"
     FormClosed,
     /// "The taskbar is on that edge. Pick another edge, or move the taskbar."
@@ -294,6 +300,22 @@ pub enum ToastMessage {
     Restored {
         /// How many Trash entries came back.
         count: usize,
+    },
+    /// "Restored 1 item; the board “Work” came back with it": a picked item sat in a trashed
+    /// board or list, which cannot stay in the Trash around a live item, so it came back too.
+    RestoredWith {
+        /// How many Trash entries were picked.
+        count: usize,
+        /// The name of the board or list that came back with them.
+        name: String,
+        /// Whether that is a board (else a list).
+        board: bool,
+    },
+    /// "Restored board “Work”": a deleted board came back (Undo, or restored from the Trash),
+    /// with the lists and items that went with it.
+    BoardRestored {
+        /// The board's name.
+        name: String,
     },
     /// "Restored list “Work”", with the list that kept its items when it was deleted ("Its items
     /// stayed in “Code”"); `None`: nothing is known to have been kept. Only for a list deleted
@@ -489,6 +511,9 @@ pub enum ToastMessage {
     LinkNotOpened,
     /// "Couldn’t change the Windows startup entry"
     AutostartFailed,
+    /// "Couldn’t change the Explorer right-click menu" (the registry write for the Settings
+    /// switch failed; the switch goes back to what it was)
+    ExplorerMenuFailed,
     /// "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
     /// (the Store build; only the user can switch the startup task back on)
     AutostartSwitchedOff,

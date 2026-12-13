@@ -43,6 +43,8 @@ export component ListsMenu inherits Rectangle {
     callback list-chosen(int);
     callback new-list-chosen();
     callback dismissed();
+    // Escape closed the menu (`dismissed` follows): its opener takes the focus back.
+    callback escaped();
 
     public function focus-menu() {
         scope.focus();
@@ -135,6 +137,7 @@ export component ListsMenu inherits Rectangle {
                 return accept;
             }
             if (event.text == Key.Escape) {
+                root.escaped();
                 root.dismissed();
                 return accept;
             }

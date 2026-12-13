@@ -225,8 +225,9 @@ kept as the workflow artifact `windows-msix` for 30 days. It is **not** attached
 **By hand,** on a Windows PC with the Windows SDK (it provides `MakeAppx.exe` and `SignTool.exe` under
 `C:\Program Files (x86)\Windows Kits\10\bin\<version>\x64\`):
 
-1. Build the release exe: `cargo build --release -p snipdeck-app --locked`.
-2. Stage a folder `dist\msix\` with `snipdeck.exe` (the renamed exe), `Assets\*.png`
+1. Build the release exe and the Explorer menu DLL: `cargo build --release -p snipdeck-app -p snipdeck-shell --locked`.
+2. Stage a folder `dist\msix\` with `snipdeck.exe` (the renamed exe), `snipdeck_shell.dll` (from `target\release\`; the
+   manifest's two Explorer verbs load it, and without it the package installs but the menu is empty), `Assets\*.png`
    (`python3 scripts/make_msix_assets.py`) and the filled manifest:
    `python3 scripts/msix_manifest.py --identity-name ... --publisher "CN=..." --publisher-display-name ... --version 1.0.0 --out dist\msix\AppxManifest.xml`.
 3. `makepri.exe createconfig /cf dist\priconfig.xml /dq en-US /o`, then

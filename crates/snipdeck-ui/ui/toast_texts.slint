@@ -152,6 +152,9 @@ export global ToastTexts {
     pure public function nothing-to-save() -> string {
         return @tr("Nothing to save. Copy some text first.");
     }
+    pure public function master-not-changed() -> string {
+        return @tr("The library could not be unlocked or changed. Nothing was changed.");
+    }
     pure public function nothing-to-capture() -> string {
         return @tr("Nothing to capture: select or copy text first");
     }
@@ -167,6 +170,9 @@ export global ToastTexts {
     // `chord` is empty when the Paste next shortcut is switched off.
     pure public function stack-marked(chord: string) -> string {
         return chord == "" ? @tr("Marked for the paste stack. Set a Paste next shortcut in Settings to paste the next item.") : @tr("Marked for the paste stack. Press {} in your app to paste the next item.", chord);
+    }
+    pure public function stack-cleared() -> string {
+        return @tr("Paste stack cleared");
     }
     pure public function stack-running() -> string {
         return @tr("A stack is running. End it before you mark more items.");
@@ -290,6 +296,9 @@ export global ToastTexts {
     pure public function items-trashed(count: int) -> string {
         return @tr("Moved {} item to the Trash" | "Moved {} items to the Trash" % count, count);
     }
+    pure public function board-restored(name: string) -> string {
+        return @tr("Restored board “{}”", name);
+    }
     pure public function list-restored(name: string) -> string {
         return @tr("Restored list “{}”", name);
     }
@@ -313,6 +322,12 @@ export global ToastTexts {
     }
     pure public function restored(count: int) -> string {
         return @tr("Restored {} item" | "Restored {} items" % count, count);
+    }
+    pure public function restored-with-board(count: int, name: string) -> string {
+        return @tr("Restored {} item; the board “{}” came back with it" | "Restored {} items; the board “{}” came back with it" % count, count, name);
+    }
+    pure public function restored-with-list(count: int, name: string) -> string {
+        return @tr("Restored {} item; the list “{}” came back with it" | "Restored {} items; the list “{}” came back with it" % count, count, name);
     }
     // The words of the app-wide undo history. `kind` is the action: 0 add, 1 paste, 2 drop,
     // 3 edit, 4 delete, 5 move, 6 reorder, 7 colour, 8 pin, 9 tag, 10 duplicate, 11 group.
@@ -558,6 +573,9 @@ export global ToastTexts {
     }
     pure public function autostart-failed() -> string {
         return @tr("Couldn’t change the Windows startup entry");
+    }
+    pure public function explorer-menu-failed() -> string {
+        return @tr("Couldn’t change the Explorer right-click menu");
     }
     pure public function autostart-switched-off() -> string {
         return @tr("Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there.");

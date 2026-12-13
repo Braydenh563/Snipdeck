@@ -313,6 +313,13 @@ Deleting an item, list or board moves it to the **Trash**. A message with an **U
 things are removed from the Trash after 30 days, and **Empty Trash** removes them at once. A board comes back
 like anything else.
 
+- **Restoring an item from a deleted board or list** brings that board or list back too, and the message names it.
+  **Undo** puts everything back into the Trash.
+- **Delete for good on a board or list** removes it with every list and item inside it, and the confirmation says how
+  many. It cannot be undone.
+- **A trigger code** an item had when it was deleted can be given to another item meanwhile. Undoing the delete then
+  brings the item back without that code.
+
 ## Commands and shortcuts
 
 - **Commands.** Press `Ctrl+K` (or `Ctrl+Shift+P`) in the Main window or the Panel, or choose **Commands…** in
@@ -348,7 +355,7 @@ The Panel's **Symbols** tab (the smiley next to Recent) holds emoji, kaomoji, ic
 kaomoji, icons, characters** or pick **Emoji**, **Kaomoji**, **Icons** or **Characters** and a group. Characters has punctuation, arrows,
 maths, currency, letters and numbers, super and subscripts, technical and box-drawing signs, shapes, runes, accented
 Latin letters, Cyrillic, Braille, games (chess, cards, dice), zodiac and music. Kaomoji has about 650 faces and the classic text
-emoticons. **Styles** turns your words into fancy text: type a word or line in the box (it says **Type text to restyle**) and the tab shows it in 13 styles and five formats, such as bold, italic, script, fraktur, double-struck, monospace, circled, fullwidth and small caps. Click a style to rewrite the selected part of the text (or all of it); **Copy all** and **Paste all** use the whole text. These are Unicode characters, not formatting, so they paste into any app, but a screen reader or a search may not read them as normal letters, and Word or OneNote do not see them as bold or italic. A text that is already in a style is turned back into plain letters first, so every row shows the same words whatever the box holds. The rows that start with **Format:** (bold, italic, bold italic, underline, strike) are real formatting: click pastes the selected part (or all of the text) with that format and without a font, so Word, OneNote and Outlook keep the font they are in; `Shift`+click copies it. A plain-text field gets the plain letters. Click a symbol to paste it into the app you were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
+emoticons. **Styles** turns your words into fancy text: type a word or line in the box (it says **Type text to restyle**) and the tab shows it in 13 styles and five formats, such as bold, italic, script, fraktur, double-struck, monospace, circled, fullwidth and small caps. Click a style to rewrite the selected part of the text (or all of it); **Copy all** and **Paste all** use the whole text. These are Unicode characters, not formatting, so they paste into any app, but a screen reader or a search may not read them as normal letters, and Word or OneNote do not see them as bold or italic. A text that is already in bold, italic, script, fraktur, double-struck, sans-serif or monospace is turned back into plain letters first, so every row shows the same words; circled, fullwidth and small caps are ordinary characters too, so use the **Plain** row on them before choosing another style, and your own characters (such as `２０２４年`, `①`, `ℝ`) are never rewritten. The rows that start with **Format:** (bold, italic, bold italic, underline, strike) are real formatting: click pastes the selected part (or all of the text) with that format and without a font, so Word, OneNote and Outlook keep the font they are in; `Shift`+click copies it. A plain-text field gets the plain letters. Click a symbol to paste it into the app you were typing in, the same as an item; `Shift`+click copies it instead. **Recently used** keeps the ones you use. To hide
 the tab and its `Ctrl+K` command, turn off **Show Symbols tab** in Settings.
 
 ## Help and the welcome tour
@@ -745,15 +752,17 @@ running (it starts if it is not):
 
 - **Save to Snipdeck** saves the file's content as a new item at the top of the list the Panel shows: a text
   file becomes a Text item, a PNG picture an Image item. Anything else (a folder, a program, a JPEG, a file
-  that is empty, not text or over **2 MB**) is skipped and the toast says so. Text that looks like a secret is
-  saved as Sensitive.
+  that is empty, not text or over **2 MB**, a file whose content is only in the cloud such as a OneDrive
+  "online only" file, or one that does not answer within two seconds) is skipped and the toast says so. Text that
+  looks like a secret is saved as Sensitive; if the library is locked behind a master password, or this PC
+  cannot protect a key, those files are skipped and counted instead of being saved in the clear.
 - **Save path to Snipdeck** saves the file's full path as a Text item, for any kind of file.
 
 A toast with **Undo** and **Edit** confirms. Select several files to save one item each, up to **20** at a
 time. The Microsoft Store version puts both in Windows 11's main right-click menu; the Setup and portable
 versions put them under **Show more options** (`Shift+F10` opens that menu at once). Windows 10 has a single
 menu. There, and with Setup or the portable zip, the entries are hidden when more than 15 files are
-selected. Files on a network share are saved only through a mapped drive letter. Turn the setting off to remove them.
+selected. Files on a network share are saved only through a mapped drive letter; a path written `\\server\share`, a WSL path or one over 1024 characters is counted as not added and the toast says so. Turn the setting off to remove them.
 
 ## Command line
 

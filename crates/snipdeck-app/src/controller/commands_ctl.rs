@@ -23,6 +23,7 @@ const fn item_action(command: Command) -> Option<MainAction> {
         Command::DuplicateItem => MainAction::Duplicate,
         Command::EditItem => MainAction::Edit,
         Command::PinItem | Command::UnpinItem => MainAction::Pin,
+        Command::AddToStack => MainAction::Stack,
         Command::TrashItem => MainAction::Delete,
         Command::RestoreItem => MainAction::Restore,
         Command::DeleteForever => MainAction::DeleteForever,
@@ -84,6 +85,7 @@ where
             MainAction::Pin => self.pin(&[id]),
             MainAction::Duplicate => self.duplicate(&[id]),
             MainAction::Delete => self.trash_items(&[id]),
+            MainAction::Stack => self.add_to_stack(&[id]),
             // The Panel has no Trash and no choosers.
             MainAction::Restore
             | MainAction::DeleteForever
@@ -202,6 +204,7 @@ where
             | Command::TrashItem
             | Command::UsePlain
             | Command::RestoreItem
+            | Command::AddToStack
             | Command::DeleteForever => {}
             Command::ImportLibrary => self.settings_action(SettingsAction::Import),
             Command::ExportLibrary => self.settings_action(SettingsAction::Export),
@@ -229,6 +232,9 @@ where
                 self.paste_next();
                 self.teach_shortcut(HotkeyAction::PasteNext);
             }
+            Command::PasteBack => self.paste_back(),
+            Command::PasteRestart => self.paste_restart(),
+            Command::EndStack => self.clear_stack(),
             Command::GroupItems => self.main_group_marked(cursor),
             Command::FoldGroup => self.main_group_collapse(cursor, None),
             Command::RenameGroup => self.main_group_rename_start(cursor),

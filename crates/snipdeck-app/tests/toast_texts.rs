@@ -181,10 +181,15 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::PasteNextAtStart => 150,
         ToastMessage::ShortcutTip { .. } => 151,
         ToastMessage::NothingToCapture => 152,
+        ToastMessage::ExplorerMenuFailed => 153,
+        ToastMessage::RestoredWith { .. } => 154,
+        ToastMessage::BoardRestored { .. } => 155,
+        ToastMessage::MasterNotChanged => 156,
+        ToastMessage::StackCleared => 157,
     }
 }
 
-const VARIANTS: usize = 153;
+const VARIANTS: usize = 158;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -227,6 +232,18 @@ fn samples() -> Vec<ToastMessage> {
         },
         M::NothingToSave,
         M::NothingToCapture,
+        M::RestoredWith {
+            count: 1,
+            name: s("Work"),
+            board: true,
+        },
+        M::RestoredWith {
+            count: 2,
+            name: s("Code"),
+            board: false,
+        },
+        M::BoardRestored { name: s("Work") },
+        M::MasterNotChanged,
         M::TooLargeToSave,
         M::NoListToSave,
         M::SavedFromClipboard { list: s("Notes") },
@@ -403,6 +420,7 @@ fn samples() -> Vec<ToastMessage> {
         M::ListSaved,
         M::BoardSaved,
         M::SettingsReset,
+        M::StackCleared,
         M::ShortcutTip {
             action: HotkeyAction::PasteNext,
             state: ShortcutState::Set(s("Ctrl+Alt+V")),
@@ -527,6 +545,7 @@ fn samples() -> Vec<ToastMessage> {
             back: 0,
             total: 1,
         },
+        M::ExplorerMenuFailed,
     ]
 }
 
@@ -694,6 +713,26 @@ fn what_a_toast_carries_reaches_its_sentence() {
             "Restored list \u{201c}Code\u{201d}; its items stayed in \u{201c}Links\u{201d}"
         );
         assert_eq!(
+            said(ToastMessage::RestoredWith {
+                count: 1,
+                name: s("Work"),
+                board: true
+            }),
+            "Restored 1 item; the board \u{201c}Work\u{201d} came back with it"
+        );
+        assert_eq!(
+            said(ToastMessage::RestoredWith {
+                count: 2,
+                name: s("Code"),
+                board: false
+            }),
+            "Restored 2 items; the list \u{201c}Code\u{201d} came back with it"
+        );
+        assert_eq!(
+            said(ToastMessage::BoardRestored { name: s("Work") }),
+            "Restored board \u{201c}Work\u{201d}"
+        );
+        assert_eq!(
             said(ToastMessage::ListRestored {
                 name: s("Code"),
                 kept_by: None
@@ -787,6 +826,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
         );
         assert_eq!(said(ToastMessage::BoardSaved), "Board saved");
         assert_eq!(said(ToastMessage::SettingsReset), "Settings reset");
+        assert_eq!(said(ToastMessage::StackCleared), "Paste stack cleared");
         assert_eq!(said(ToastMessage::RecentDeleted), "Removed from Recent");
         assert_eq!(said(ToastMessage::RecentCleared), "Recent cleared");
         assert_eq!(

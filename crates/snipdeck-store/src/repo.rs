@@ -297,6 +297,11 @@ pub struct TrashEntry {
     pub kind: Option<ItemKind>,
     /// Whether an item is sensitive (`false` for a list or board): the Trash shows no picture of such an item.
     pub sensitive: bool,
+    /// How many lists a board holds (0 for a list or item), whether trashed or not: deleting
+    /// the entry for good removes them all.
+    pub lists: usize,
+    /// How many items a board or list holds (0 for an item), trashed or not, as `lists`.
+    pub items: usize,
     /// When it was trashed.
     pub deleted_at: Timestamp,
 }
@@ -317,13 +322,18 @@ pub trait TrashRepo {
     /// their parent are not listed separately.
     fn trashed(&self) -> Result<Vec<TrashEntry>>;
 
-    /// The stored formats of a trashed item, so the Trash can show a picture's thumbnail.
+    /// The stored formats of a trashed item, so the Trash can show a picture's thumbnail. An
+    /// item inside a trashed list or board counts as trashed.
     ///
     /// # Errors
     ///
     /// [`Error::NotFound`](crate::Error::NotFound) if `item` is not trashed, or is sensitive (its
     /// content is never read for a list).
     fn trashed_formats(&self, item: ItemId) -> Result<Formats>;
+
+    /// Every item in the Trash that is not sensitive, those inside a trashed list or board
+    /// included (which [`trashed`](Self::trashed) does not list on their own), by id.
+    fn trashed_items(&self) -> Result<Vec<ItemId>>;
 
     /// Permanently deletes everything trashed before `cutoff`, and blobs no longer referenced.
     /// Returns how many trash entries were deleted.

@@ -1142,3 +1142,14 @@ fn the_toast_undo_of_an_older_step_still_works_after_an_unrelated_step() {
         "and only it: the later step stays"
     );
 }
+
+#[test]
+fn a_master_password_step_that_fails_with_no_window_left_says_nothing_was_changed() {
+    let mut w = world();
+    w.ctl.report_master_not_changed();
+    let toast = w.ctl.view().toast.expect("toast");
+    assert_eq!(
+        (toast.kind, toast.message),
+        (ToastKind::Danger, ToastMessage::MasterNotChanged)
+    );
+}

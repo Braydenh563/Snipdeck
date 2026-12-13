@@ -211,6 +211,9 @@ pub struct Row {
     pub image_stamp: Option<snipdeck_core::Timestamp>,
     /// An image item: its thumbnail, once decoded (MAIN-21).
     pub thumb: Option<crate::thumb_cache::Thumb>,
+    /// A trashed board or list: how many lists and items sit inside it (deleting it for good
+    /// removes them all). `(0, 0)` for anything else.
+    pub inside: (usize, usize),
 }
 
 /// A list in the sidebar.
@@ -451,6 +454,11 @@ pub struct MainModel {
     generation: u64,
     /// The rows' sources for `generation`, so the keys and the rows of one redraw share one pass.
     entries_cache: std::cell::RefCell<Option<(u64, std::rc::Rc<Vec<Slot>>)>>,
+    /// What the rows stand for in `generation`: the selection, the cursor, the detail pane and the bulk
+    /// bar all ask for the keys in one sync, and each used to build the whole list again (M25).
+    keys_cache: std::cell::RefCell<Option<(u64, std::rc::Rc<Vec<Key>>)>>,
+    /// How many times the keys were built (for tests).
+    keys_built: std::cell::Cell<usize>,
     list_labels: HashMap<ListId, ListLabel>,
     /// The library snapshot read by `reload`; its suggestions are built on first use.
     snapshot: std::rc::Rc<crate::index_cache::Snapshot>,
@@ -528,6 +536,7 @@ fn header_row(run: &GroupRun, depth: usize) -> Row {
         depth: 0,
         image_stamp: None,
         thumb: None,
+        inside: (0, 0),
     }
 }
 
@@ -641,6 +650,8 @@ impl MainModel {
             cache,
             stale: true,
             rows_built: std::cell::Cell::new(0),
+            keys_cache: std::cell::RefCell::new(None),
+            keys_built: std::cell::Cell::new(0),
             board_menu: false,
             start_board: None,
             boards: Vec::new(),
@@ -815,7 +826,7 @@ impl MainModel {
         for tag in gone {
             self.filter.forget_tag(tag);
         }
-        let keys: HashSet<Key> = self.keys().into_iter().collect();
+        let keys: HashSet<Key> = self.keys().iter().copied().collect();
         self.selected.retain(|k| keys.contains(k));
         // A chooser outlives its rows leaving the view (untagging in a tag's view), not the
         // items themselves going.
@@ -1105,7 +1116,7 @@ impl MainModel {
     #[must_use]
     pub fn selected_pins(&self) -> PinMix {
         let (mut pinned, mut total) = (0_usize, 0_usize);
-        for key in self.keys() {
+        for key in self.keys().iter().copied() {
             if let Key::Item(id) = key
                 && self.selected.contains(&key)
             {
@@ -1473,17 +1484,33 @@ impl MainModel {
         sorted
     }
 
-    /// What the rows stand for, in order.
+    /// What the rows stand for, in order. Built once per change of what the rows come from.
     #[must_use]
-    pub fn keys(&self) -> Vec<Key> {
-        self.entries()
-            .into_iter()
-            .map(|e| match e {
-                Entry::Item(i, _) => Key::Item(i.id),
-                Entry::Trashed(t) => t.target.into(),
-                Entry::Header(r, _) => Key::Group(r.group.id),
-            })
-            .collect()
+    pub fn keys(&self) -> std::rc::Rc<Vec<Key>> {
+        if let Some((generation, keys)) = &*self.keys_cache.borrow()
+            && *generation == self.generation
+        {
+            return std::rc::Rc::clone(keys);
+        }
+        self.keys_built.set(self.keys_built.get() + 1);
+        let keys: std::rc::Rc<Vec<Key>> = std::rc::Rc::new(
+            self.entries()
+                .into_iter()
+                .map(|e| match e {
+                    Entry::Item(i, _) => Key::Item(i.id),
+                    Entry::Trashed(t) => t.target.into(),
+                    Entry::Header(r, _) => Key::Group(r.group.id),
+                })
+                .collect(),
+        );
+        *self.keys_cache.borrow_mut() = Some((self.generation, std::rc::Rc::clone(&keys)));
+        keys
+    }
+
+    /// How many times [`MainModel::keys`] built the list (for tests).
+    #[must_use]
+    pub fn keys_built(&self) -> usize {
+        self.keys_built.get()
     }
 
     /// How many times [`MainModel::rows`] built the rows (for tests).
@@ -1541,6 +1568,7 @@ impl MainModel {
                         image_stamp: (item.kind == ItemKind::Image && !item.sensitive)
                             .then_some(item.updated_at),
                         thumb: None,
+                        inside: (0, 0),
                     }
                 }
                 Entry::Trashed(entry) => {
@@ -1589,6 +1617,7 @@ impl MainModel {
                         image_stamp: (entry.kind == Some(ItemKind::Image) && !entry.sensitive)
                             .then_some(entry.deleted_at),
                         thumb: None,
+                        inside: (entry.lists, entry.items),
                     }
                 }
                 Entry::Header(run, depth) => header_row(run, depth),
@@ -1733,7 +1762,8 @@ impl MainModel {
     pub fn select_all(&mut self) {
         self.selected = self
             .keys()
-            .into_iter()
+            .iter()
+            .copied()
             .filter(|k| !matches!(k, Key::Group(_)))
             .collect();
     }

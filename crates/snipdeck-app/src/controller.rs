@@ -22,6 +22,7 @@ mod create_ctl;
 mod dock_ctl;
 mod editor_ctl;
 mod eyedrop_ctl;
+mod grab_ctl;
 mod group_ctl;
 mod hint_ctl;
 mod history_ctl;
@@ -251,6 +252,17 @@ pub struct Controller<S, C: Clipboard, K, T> {
     paste: Option<use_ctl::PendingPaste<C>>,
     /// A timer chain is polling [`Self::paste`] (one chain, however many windows are bound).
     paste_timer: bool,
+    /// The capture hotkey's selection grab, polled on the paste timer chain.
+    grab: Option<grab_ctl::PendingGrab<C>>,
+    /// Until when (the timing clock) the Recent gate stays shut after a grab got no answer: a slow
+    /// Target may still copy.
+    grab_grace: Option<Duration>,
+    /// A tick of the timer chain finished a paste or a grab (something the windows show changed): the host
+    /// redraws then, not only when the whole chain has ended.
+    tick_changed: bool,
+    /// A use that came while a paste was still restoring the clipboard: it starts on the tick that
+    /// ends that paste (one slot; a further use waits as it always did).
+    next_use: Option<use_ctl::QueuedUse>,
     /// Told when a paste starts waiting, from whichever entry point started it (the Panel, the
     /// Picker, a typed trigger), so the host arms the polling timer without waiting for a redraw.
     on_paste_waiting: Option<std::rc::Rc<dyn Fn()>>,
@@ -270,6 +282,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     settings: Settings,
     /// The section and the settings a Reset replaced, for the toast's Undo (audit 4 M7).
     settings_reset_undo: Option<(i32, Settings)>,
+    /// The marks and the place in the walk a Clear dropped, for the toast's Undo (audit 5 M11).
+    stack_undo: Option<(Vec<ItemId>, usize)>,
     visible: bool,
     /// When the Panel was last shown (or created): the start of [`BLUR_GRACE`].
     shown_at: Timestamp,
@@ -634,6 +648,10 @@ where
             clipboard_clear: None,
             paste: None,
             paste_timer: false,
+            grab: None,
+            grab_grace: None,
+            tick_changed: false,
+            next_use: None,
             on_paste_waiting: None,
             secret_files_pasted: false,
             secret_files_deleting: false,
@@ -642,6 +660,7 @@ where
             index_cache,
             settings,
             settings_reset_undo: None,
+            stack_undo: None,
             visible: true,
             shown_at,
             on_top: pinned,
@@ -1007,6 +1026,12 @@ where
     #[must_use]
     pub fn hotkey_problem(&self, action: HotkeyAction) -> Option<&crate::host::HotkeyProblem> {
         self.hotkey_problems.iter().find(|p| p.action == action)
+    }
+
+    /// Replaces what is known about refused shortcuts, without a toast: the result of registering
+    /// every chord again after one was changed in Settings or the tour.
+    pub fn set_hotkey_problems(&mut self, problems: &[crate::host::HotkeyProblem]) {
+        self.hotkey_problems = problems.to_vec();
     }
 
     /// The hotkey for `action` was registered again and works (a new chord from Settings, or

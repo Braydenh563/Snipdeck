@@ -3439,9 +3439,14 @@ ui_tests! {
 
         ui.set_app_menu_open(false);
         settle();
-        assert!(ui.get_search_focused(), "focus returns to the search field");
+        // Esc hands the keyboard back to the button that opened the menu (blind test 5, M1).
+        assert_eq!(
+            snipdeck_ui::layout::focus_label(ui.window()),
+            "More",
+            "Esc returns the keyboard to the More button"
+        );
         type_text(ui.window(), "x");
-        assert_eq!(ui.get_query(), "x", "typing works again");
+        assert_eq!(ui.get_query(), "x", "a printable key still moves into the search");
     }
 
     fn clicking_outside_the_app_menu_dismisses_it_and_the_click_goes_no_further() {

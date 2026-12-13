@@ -211,6 +211,9 @@ msgstr "Ajouter l’extrait"
 msgid "Add list"
 msgstr "Ajouter une liste"
 
+msgid "Add selected item to paste stack"
+msgstr "Ajouter l’extrait sélectionné à la pile à coller"
+
 msgid "Add some text, or cancel."
 msgstr "Ajoutez du texte, ou annulez."
 
@@ -943,6 +946,9 @@ msgstr "Copier {} {}"
 msgid "CopyQ export"
 msgstr "Export CopyQ"
 
+msgid "Couldn’t change the Explorer right-click menu"
+msgstr "Impossible de modifier le menu contextuel de l’Explorateur"
+
 msgid "Couldn’t change the Windows startup entry"
 msgstr "Impossible de modifier l’entrée de démarrage de Windows"
 
@@ -1479,8 +1485,8 @@ msgstr "Effacer la bibliothèque"
 msgid "Erase library…"
 msgstr "Effacer la bibliothèque…"
 
-msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
-msgstr "Esc dans le panneau, ou Terminer la pile, l’arrête. Coller le dernier extrait la termine aussi."
+msgid "Esc in the Panel, or End stack, clears it. Pressing Paste next after the last item ends it too."
+msgstr "Esc dans le panneau, ou Terminer la pile, la vide. Appuyer sur Coller le suivant après le dernier extrait la termine aussi."
 
 msgid "Esc or Ctrl+W"
 msgstr "Esc ou Ctrl+W"
@@ -3007,8 +3013,8 @@ msgstr "Orange"
 msgid "Other colour"
 msgstr "Autre couleur"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on) and the clipboard when you use an item."
-msgstr "En dehors de ce dossier, Snipdeck n’écrit que l’entrée de démarrage de Windows (si vous l’activez) et le presse-papiers quand vous utilisez un extrait."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
+msgstr "En dehors de ce dossier, Snipdeck n’écrit que l’entrée de démarrage de Windows (si vous l’activez), les entrées du menu contextuel de l’Explorateur (si vous les laissez activées) et le presse-papiers quand vous utilisez un extrait."
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "Encre du PNG : sombre (cliquer pour la couleur du thème)"
@@ -3109,6 +3115,9 @@ msgstr "Coller le suivant colle l’extrait suivant à chaque pression."
 msgid "Paste previous"
 msgstr "Coller le précédent"
 
+msgid "Paste previous item"
+msgstr "Coller l’extrait précédent"
+
 msgid "Paste selected item as plain text"
 msgstr "Coller l’extrait sélectionné en texte brut"
 
@@ -3117,6 +3126,9 @@ msgstr "Collez-en plusieurs dans l’ordre"
 
 msgid "Paste stack (mark items)"
 msgstr "Coller la pile (marquez des extraits)"
+
+msgid "Paste stack cleared"
+msgstr "Pile à coller vidée"
 
 msgid "Paste stack, item {} of {}, next: {}"
 msgstr "Coller la pile, extrait {} sur {}, suivant : {}"
@@ -3139,11 +3151,20 @@ msgstr "Coller l’extrait suivant"
 msgid "Paste the next item ({})"
 msgstr "Coller l’extrait suivant ({})"
 
+msgid "Paste the next item of the paste stack"
+msgstr "Coller l’extrait suivant de la pile à coller"
+
+msgid "Paste the paste stack again from the first item"
+msgstr "Coller la pile à coller depuis le premier extrait"
+
 msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
 msgstr "Coller à nouveau l’extrait précédent (aucun raccourci : Paramètres > Raccourcis)"
 
 msgid "Paste the previous item again ({})"
 msgstr "Coller à nouveau l’extrait précédent ({})"
+
+msgid "Paste the previous item of the paste stack"
+msgstr "Coller l’extrait précédent de la pile à coller"
 
 msgid "Paste the result"
 msgstr "Coller le résultat"
@@ -3599,6 +3620,9 @@ msgstr "Redimensionner le volet de détails"
 msgid "Restart"
 msgstr "Recommencer"
 
+msgid "Restart paste stack"
+msgstr "Recommencer la pile à coller"
+
 msgid "Restore"
 msgstr "Restaurer"
 
@@ -3607,6 +3631,9 @@ msgstr "Restaurer l’extrait sélectionné"
 
 msgid "Restore the backup of {}"
 msgstr "Restaurer la sauvegarde du {}"
+
+msgid "Restored board “{}”"
+msgstr "Tableau « {} » restauré"
 
 msgid "Restored list “{}”"
 msgstr "Liste « {} » restaurée"
@@ -3636,6 +3663,16 @@ msgid "Restored {} item from the backup"
 msgid_plural "Restored {} items from the backup"
 msgstr[0] "{} extrait restauré depuis la sauvegarde"
 msgstr[1] "{} extraits restaurés depuis la sauvegarde"
+
+msgid "Restored {} item; the board “{}” came back with it"
+msgid_plural "Restored {} items; the board “{}” came back with it"
+msgstr[0] "{} extrait restauré ; le tableau « {} » est revenu avec lui"
+msgstr[1] "{} extraits restaurés ; le tableau « {} » est revenu avec eux"
+
+msgid "Restored {} item; the list “{}” came back with it"
+msgid_plural "Restored {} items; the list “{}” came back with it"
+msgstr[0] "{} extrait restauré ; la liste « {} » est revenue avec lui"
+msgstr[1] "{} extraits restaurés ; la liste « {} » est revenue avec eux"
 
 msgid "Result with sample values"
 msgstr "Résultat avec des valeurs d’exemple"
@@ -4472,7 +4509,7 @@ msgid "The Picker"
 msgstr "Le sélecteur"
 
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
-msgstr "La version du Store garde ta bibliothèque dans l’application : la désinstaller la supprime. « Sauvegarder maintenant » enregistre aussi une copie dans Documents > Snipdeck backups."
+msgstr "La version du Store garde votre bibliothèque dans l’application : la désinstaller la supprime. « Sauvegarder maintenant » enregistre aussi une copie dans Documents > Snipdeck backups."
 
 msgid "The Trash is empty"
 msgstr "La corbeille est vide"
@@ -4486,8 +4523,13 @@ msgstr "Les sauvegardes ne peuvent pas être lues : {}"
 msgid "The board has no items"
 msgstr "Le tableau ne contient aucun extrait"
 
-msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
-msgstr "Le tableau, ses listes et leurs extraits vont ensemble à la corbeille. Restaurez le tableau depuis la corbeille, ou annulez, pour tout récupérer."
+msgid "The board “{}” is deleted for good, with {} and {}. This can’t be undone."
+msgstr "Le tableau « {} » est supprimé définitivement, avec {} et {}. Cette action est irréversible."
+
+msgid "The board, with {} and {}, goes to the Trash. It stays there for {} day. Restore the board from the Trash, or Undo, to get everything back."
+msgid_plural "The board, with {} and {}, goes to the Trash. It stays there for {} days. Restore the board from the Trash, or Undo, to get everything back."
+msgstr[0] "Le tableau, avec {} et {}, va dans la corbeille. Il y reste {} jour. Restaurez le tableau depuis la corbeille, ou annulez, pour tout récupérer."
+msgstr[1] "Le tableau, avec {} et {}, va dans la corbeille. Il y reste {} jours. Restaurez le tableau depuis la corbeille, ou annulez, pour tout récupérer."
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "Le presse-papiers avant la dernière copie (2 à 25)"
@@ -4545,6 +4587,9 @@ msgstr "Les licences des bibliothèques avec lesquelles Snipdeck est construit. 
 msgid "The list holds at most {} programs."
 msgstr "La liste contient au maximum {} programmes."
 
+msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
+msgstr "La liste « {} » est supprimée définitivement, avec {}. Cette action est irréversible."
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La dernière sauvegarde date du {}, il y a {} jours ({} conservées)."
 
@@ -4597,6 +4642,9 @@ msgid_plural "All {n} entries in Recent are removed. This can’t be undone."
 msgstr[0] "L’{n} entrée de Récents est retirée. Cette action est irréversible."
 msgstr[1] "Les {n} entrées de Récents sont toutes retirées. Cette action est irréversible."
 
+msgid "The {} selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone."
+msgstr "Les {} entrées sélectionnées sont supprimées définitivement, avec toutes les listes et tous les extraits des tableaux et listes sélectionnés. Cette action est irréversible."
+
 msgid "Theme"
 msgstr "Thème"
 
@@ -4631,6 +4679,9 @@ msgid "This backup holds {} item; the one before held {}. The older backups were
 msgid_plural "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
 msgstr[0] "Cette sauvegarde contient {} extrait ; la précédente en contenait {}. Les sauvegardes plus anciennes ont été conservées. Vérifiez que rien n’a été supprimé par erreur."
 msgstr[1] "Cette sauvegarde contient {} extraits ; la précédente en contenait {}. Les sauvegardes plus anciennes ont été conservées. Vérifiez que rien n’a été supprimé par erreur."
+
+msgid "This backup is from another library."
+msgstr "Cette sauvegarde provient d’une autre bibliothèque."
 
 msgid "This board"
 msgstr "Ce tableau"
@@ -4787,6 +4838,9 @@ msgstr "Niveau supérieur"
 msgid "Top level (not nested)"
 msgstr "Niveau supérieur (sans imbrication)"
 
+msgid "Translucent colours are shown over white."
+msgstr "Les couleurs translucides sont affichées sur du blanc."
+
 msgid "Trash"
 msgstr "Corbeille"
 
@@ -4848,7 +4902,7 @@ msgid "Turn on “Keep what you copy in Recent” in Settings."
 msgstr "Activez « Garder dans Récents ce que vous copiez » dans les paramètres."
 
 msgid "Turn this off and closing the Panel or the Main window quits Snipdeck."
-msgstr "Si tu désactives cette option, fermer le panneau ou la fenêtre principale quitte Snipdeck."
+msgstr "Si vous désactivez cette option, fermer le panneau ou la fenêtre principale quitte Snipdeck."
 
 msgid "Turns off sliding and fading in Snipdeck. It is also off when Windows has Animation effects off."
 msgstr "Désactive les glissements et fondus dans Snipdeck. Elle est aussi désactivée quand les effets d’animation de Windows sont désactivés."
@@ -5115,7 +5169,7 @@ msgid "Wheel"
 msgstr "Roue"
 
 msgid "When Keep Panel open is off, the Panel hides as soon as you switch to another app. A Panel kept open stays, and a docked Panel that tucks goes to its tab instead."
-msgstr "Quand « Garder le panneau ouvert » est désactivé, le panneau se masque dès que tu passes à une autre application. Un panneau gardé ouvert reste, et un panneau ancré qui se replie devient son onglet."
+msgstr "Quand « Garder le panneau ouvert » est désactivé, le panneau se masque dès que vous passez à une autre application. Un panneau gardé ouvert reste, et un panneau ancré qui se replie devient son onglet."
 
 msgid "When Windows starts"
 msgstr "Au démarrage de Windows"
@@ -5377,6 +5431,9 @@ msgstr "camelCase"
 msgid "change modify rename"
 msgstr "modifier changer renommer"
 
+msgid "clear stop empty queue discard"
+msgstr "vider effacer arrêter file abandonner"
+
 msgid "click copies"
 msgstr "le clic copie"
 
@@ -5548,6 +5605,9 @@ msgstr "minuscules"
 msgid "make new folder together section collect"
 msgstr "créer nouveau dossier ensemble section rassembler"
 
+msgid "mark queue sequence collect"
+msgstr "marquer file séquence rassembler"
+
 msgid "min"
 msgstr "min"
 
@@ -5674,8 +5734,14 @@ msgstr "snake_case"
 msgid "snip snipping capture screen picture image"
 msgstr "capture découpe écran image copie d'écran"
 
+msgid "stack back step undo again"
+msgstr "pile retour étape annuler encore"
+
 msgid "stack queue sequence following paste"
 msgstr "pile file séquence suivant coller"
+
+msgid "start over again first reset"
+msgstr "recommencer encore premier réinitialiser"
 
 msgid "tag change"
 msgstr "changement d'étiquette"
@@ -6177,6 +6243,10 @@ msgstr "“y” pour les années"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, pas un nom de couleur exact. Rien n’a été copié. Cliquez sur la ligne Nom pour passer à {}."
+
+msgctxt "decimal mark"
+msgid "1.5"
+msgstr "1,5"
 
 msgctxt "key"
 msgid "Down"

@@ -88,8 +88,13 @@ jobs:
             if ! python3 -I -c 'import sys; sys.path.insert(0, "scripts"); import bump_version as b; sys.exit(b.parse(sys.argv[1]) < b.parse(sys.argv[2]))' "$VERSION" "$CODE"; then
               echo "::error::$VERSION is lower than the current version $CODE"; exit 1
             fi
-            if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null 2>&1; then
+            # Exit 0 = the tag exists, 2 = it does not; anything else (network, auth) is not "absent".
+            rc=0
+            git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null 2>&1 || rc=$?
+            if [ "$rc" -eq 0 ]; then
               echo "::error::tag v$VERSION already exists"; exit 1
+            elif [ "$rc" -ne 2 ]; then
+              echo "::error::could not check whether tag v$VERSION exists (git ls-remote exited $rc)"; exit 1
             fi
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -292,6 +297,10 @@ jobs:
           $env:SOURCE_DATE_EPOCH = (git log -1 --format=%ct).Trim()
           cargo build --release -p snipdeck-app -p snipdeck-shell --locked
           if ($LASTEXITCODE -ne 0) { throw "cargo build exited $LASTEXITCODE" }
+      # The MSIX loads this DLL in Explorer: it must load and export the two COM entry points.
+      - name: Check the Explorer menu DLL
+        shell: pwsh
+        run: ./scripts/check-shell-dll.ps1 target\release\snipdeck_shell.dll
       # Nothing ships that was never started: the built exe runs its headless library
       # check on a fresh data folder and must exit cleanly, or the release stops here.
       - name: Smoke test the built exe
@@ -344,11 +353,23 @@ jobs:
           if (-not (Test-Path $exe)) { throw "Setup did not install $exe" }
           $c = Start-Process $exe -ArgumentList "--check-db","--data-dir",$data -Wait -PassThru -NoNewWindow
           if ($c.ExitCode -ne 2) { throw "installed snipdeck --check-db on a fresh folder exited $($c.ExitCode), expected 2 (no library)" }
+          # The Explorer verbs are written only when the user turns the setting on: a fresh install must not
+          # leave empty Snipdeck keys under HKCU\Software\Classes\*\shell (installer_check.py, dontcreatekey).
+          foreach ($verb in 'Snipdeck.SaveFile', 'Snipdeck.SavePath') {
+            if (Test-Path -LiteralPath "Registry::HKEY_CURRENT_USER\Software\Classes\*\shell\$verb") {
+              throw "Setup left HKCU\Software\Classes\*\shell\$verb behind"
+            }
+          }
           $u = Start-Process (Join-Path $dir "unins000.exe") -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait -PassThru
           if ($u.ExitCode -ne 0) { throw "the uninstaller exited $($u.ExitCode)" }
           # The uninstaller finishes in a copy of itself: give it a moment.
           for ($i = 0; $i -lt 30 -and (Test-Path $exe); $i++) { Start-Sleep -Seconds 1 }
           if (Test-Path $exe) { throw "the uninstaller left $exe behind" }
+          foreach ($verb in 'Snipdeck.SaveFile', 'Snipdeck.SavePath') {
+            if (Test-Path -LiteralPath "Registry::HKEY_CURRENT_USER\Software\Classes\*\shell\$verb") {
+              throw "the uninstaller left HKCU\Software\Classes\*\shell\$verb behind"
+            }
+          }
       - name: Pack the zip and its SHA-256
         shell: pwsh
         env:
@@ -403,16 +424,36 @@ jobs:
           Copy-Item msix-assets "$stage\Assets" -Recurse
           python scripts\msix_manifest.py --identity-name $env:MSIX_IDENTITY_NAME --publisher $env:MSIX_PUBLISHER --publisher-display-name $env:MSIX_PUBLISHER_DISPLAY_NAME --version $env:VERSION --out "$stage\AppxManifest.xml"
           if ($LASTEXITCODE -ne 0) { throw "msix_manifest.py exited $LASTEXITCODE" }
-          # The newest Windows 10/11 SDK's x64 makeappx.exe.
+          # The newest Windows 10/11 SDK's x64 tools (makeappx.exe and makepri.exe sit side by side).
           $kits = Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\bin"
-          $makeappx = Get-ChildItem $kits -Recurse -Filter makeappx.exe -ErrorAction SilentlyContinue |
-            Where-Object { $_.FullName -match '\\bin\\\d+(\.\d+)+\\x64\\' } |
-            Sort-Object { [version]([regex]::Match($_.FullName, '\\bin\\(\d+(?:\.\d+)+)\\x64\\').Groups[1].Value) } -Descending |
-            Select-Object -First 1
+          function Find-SdkTool($name) {
+            Get-ChildItem $kits -Recurse -Filter $name -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match '\\bin\\\d+(\.\d+)+\\x64\\' } |
+              Sort-Object { [version]([regex]::Match($_.FullName, '\\bin\\(\d+(?:\.\d+)+)\\x64\\').Groups[1].Value) } -Descending |
+              Select-Object -First 1
+          }
+          $makeappx = Find-SdkTool makeappx.exe
           if (-not $makeappx) { throw "makeappx.exe was not found under $kits" }
+          $makepri = Find-SdkTool makepri.exe
+          if (-not $makepri) { throw "makepri.exe was not found under $kits" }
+          # Windows finds the scaled and target-size logos only through resources.pri (docs/packaging.md).
+          # priconfig.xml stays outside the staged folder so it does not end up in the package.
+          $priconfig = "dist\priconfig.xml"
+          & $makepri.FullName createconfig /cf $priconfig /dq en-US /o
+          if ($LASTEXITCODE -ne 0) { throw "makepri createconfig exited $LASTEXITCODE" }
+          & $makepri.FullName new /pr $stage /cf $priconfig /mn "$stage\AppxManifest.xml" /of "$stage\resources.pri" /o
+          if ($LASTEXITCODE -ne 0) { throw "makepri new exited $LASTEXITCODE" }
           $msix = "dist\Snipdeck-$env:VERSION-x64.msix"
           & $makeappx.FullName pack /o /d $stage /p $msix
           if ($LASTEXITCODE -ne 0) { throw "makeappx exited $LASTEXITCODE" }
+          # Unpack it again: the package must hold the manifest, the exe, the Explorer DLL and the index.
+          $check = "dist\msix-check"
+          & $makeappx.FullName unpack /o /p $msix /d $check | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "makeappx unpack exited $LASTEXITCODE" }
+          foreach ($f in 'AppxManifest.xml', 'snipdeck.exe', 'snipdeck_shell.dll', 'resources.pri') {
+            if (-not (Test-Path (Join-Path $check $f))) { throw "the MSIX has no $f" }
+          }
+          Remove-Item $check -Recurse -Force
           Remove-Item $stage -Recurse -Force
           $hash = (Get-FileHash $msix -Algorithm SHA256).Hash.ToLower()
           "MSIX=$msix" >> $env:GITHUB_ENV
@@ -421,7 +462,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows-pdb
-          path: target\release\snipdeck_app.pdb
+          path: |
+            target\release\snipdeck_app.pdb
+            target\release\snipdeck_shell.pdb
           if-no-files-found: warn
           retention-days: 90
       - name: Keep the MSIX for Partner Center

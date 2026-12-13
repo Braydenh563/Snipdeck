@@ -97,6 +97,9 @@ export struct MainRow {
     depth: int,
     // A trashed list (1) or board (2): the card says which, in the window's language. 0 for anything else.
     trash-note: int,
+    // A trashed board or list: how many lists and items sit inside it, which "Delete for good" removes with it.
+    trash-lists: int,
+    trash-items: int,
 }
 
 // One chip of the colour-label filter row: `label` is 0 to 7 in the order blue, teal, green, amber, orange, red,
@@ -121,7 +124,7 @@ export enum MainView { comfortable, compact, tile }
 export enum SelectMode { replace, toggle, extend }
 // What the context menu, the bulk bar and the shortcuts ask for. The host applies it to the selection when
 // `selected-count` > 1, else to the row the index names.
-export enum ItemAction { use, copy, edit, duplicate, pin, move, tag, paste-as, delete, restore, delete-forever, use-plain, open-link }
+export enum ItemAction { use, copy, edit, duplicate, pin, move, tag, paste-as, delete, restore, delete-forever, use-plain, open-link, stack }
 
 // The pages the Help menu and its shortcuts open (the host's HelpTopic). "Show Panel" is not one: it has its own
 // callback. Named so the menu's row order and the keys (F1, Ctrl+/) cannot drift apart from the host's mapping.
@@ -403,6 +406,8 @@ export component MainWindow inherits Window {
     in property <[LabelChipEntry]> label-chips;
     in property <int> label-filter: -1;
     in property <int> selected-count: 0;
+    // Some selected row is a trashed board or list (more than one row selected): the confirm says what goes inside them.
+    in property <bool> selection-has-containers: false;
     // Every selected item is pinned: the bulk bar offers Unpin (it pins them all otherwise).
     in property <bool> selection-all-pinned: false;
     // Some, not all, of the selected items are pinned: the bulk Pin button says it pins them all.
@@ -1137,6 +1142,9 @@ export component MainWindow inherits Window {
         : root.confirm-kind == 2 ? DialogTexts.tag-delete-body(root.tags[root.confirm-target].count)
         : root.confirm-kind == 3 ? @tr("Everything in the Trash is deleted for good. This can’t be undone.")
         : root.confirm-kind == 5 ? @tr("The {n} entry in Recent is removed. This can’t be undone." | "All {n} entries in Recent are removed. This can’t be undone." % root.count-recent)
+        : (!root.multi && root.rows[root.confirm-target].trash-note == 2) ? @tr("The board “{}” is deleted for good, with {} and {}. This can’t be undone.", root.rows[root.confirm-target].title, @tr("{n} list" | "{n} lists" % root.rows[root.confirm-target].trash-lists), @tr("{n} item" | "{n} items" % root.rows[root.confirm-target].trash-items))
+        : (!root.multi && root.rows[root.confirm-target].trash-note == 1) ? @tr("The list “{}” is deleted for good, with {}. This can’t be undone.", root.rows[root.confirm-target].title, @tr("{n} item" | "{n} items" % root.rows[root.confirm-target].trash-items))
+        : (root.multi && root.selection-has-containers) ? @tr("The {} selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone.", root.selected-count)
         : @tr("The selected item is deleted for good. This can’t be undone." | "The selected items are deleted for good. This can’t be undone." % (root.multi ? root.selected-count : 1));
     property <string> confirm-ok: root.confirm-kind == 1 ? @tr("Delete list")
         : root.confirm-kind == 2 ? DialogTexts.tag-delete-ok()
@@ -1409,6 +1417,7 @@ export component MainWindow inherits Window {
         { text: (root.multi ? root.selection-all-pinned : root.rows[root.item-menu-index].pinned) ? MenuTexts.item-unpin() : (root.multi && root.selection-some-pinned) ? MenuTexts.item-pin-all() : MenuTexts.item-pin(), icon: Icons.push-pin, shortcut: "Ctrl+P" },
         { text: @tr("Move up"), icon: Icons.caret-up, shortcut: "Alt+Up", disabled: root.multi || !root.rows-reorderable || root.item-menu-index <= 0 },
         { text: @tr("Move down"), icon: Icons.caret-down, shortcut: "Alt+Down", disabled: root.multi || !root.rows-reorderable || root.item-menu-index >= root.rows.length - 1 },
+        { text: MenuTexts.item-stack-add(), icon: Icons.stack },
         { text: MenuTexts.item-tags(), icon: Icons.tag },
         { text: MenuTexts.item-group(), icon: Icons.rows, disabled: !root.rows-reorderable || root.label-filter >= 0 },
         { separator: true },
@@ -1479,10 +1488,12 @@ export component MainWindow inherits Window {
             root.cursor = index;
             root.item-reorder-requested(i == 10 ? -1 : 1);
         } else if (i == 12) {
-            root.act(ItemAction.tag, index);
+            root.act(ItemAction.stack, index);
         } else if (i == 13) {
+            root.act(ItemAction.tag, index);
+        } else if (i == 14) {
             root.group-requested(index);
-        } else if (i == 15) {
+        } else if (i == 16) {
             root.act(ItemAction.delete, index);
         }
         if (!root.chooser-open && !root.confirm-shown) {

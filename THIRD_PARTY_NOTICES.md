@@ -4,11 +4,12 @@ Snipdeck is licensed GPL-3.0-only. The Symbols library bundles the data below. E
 permissive and compatible with GPL-3.0; the copyright and permission notices are kept here as
 their licences require. The sources and their sha256 hashes are pinned in `scripts/symbols.lock`.
 
-Emoji art: Microsoft Fluent Emoji (MIT); country and region flags: Flag Icons (MIT). Emoji names and search keywords: Unicode CLDR (Unicode
-License v3). Character names: Unicode `UnicodeData.txt`; pinyin readings: Unicode Unihan (both Unicode License v3).
-Japanese kana readings were generated with pykakasi (GPL-3.0-or-later, with its bundled dictionary data). Icons: Phosphor (MIT). The kaomoji list is original work of this repository
-(GPL-3.0-only). Fonts: IBM Plex and Noto (SIL OFL 1.1). The program also contains this text, so every
-package carries it (Help > About > Third-party notices).
+Emoji art: Microsoft Fluent Emoji (MIT); country and region flags: Flag Icons (MIT). Emoji, symbol and character names and search keywords in
+English, German, Spanish, French, Japanese, Portuguese and Chinese: Unicode CLDR 49.0.0 annotations (Unicode License v3; the names and keywords are
+copied from CLDR unchanged, and a name CLDR does not have stays in English). Character names: Unicode `UnicodeData.txt`; pinyin readings: Unicode Unihan
+(both Unicode License v3). Japanese kana readings were generated with pykakasi (GPL-3.0-or-later, with its bundled dictionary data). Icons: Phosphor (MIT).
+The kaomoji list and the translated icon and kaomoji labels are original work of this repository (GPL-3.0-only). Fonts: IBM Plex and Noto (SIL OFL 1.1).
+The program also contains this text, so every package carries it (Help > About > Third-party notices).
 
 ## Unicode License v3
 

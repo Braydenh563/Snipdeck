@@ -155,7 +155,7 @@ impl Rig {
     /// Lets a paste's tail finish through the window's own timer chain: the fake clock moves by
     /// hand (it only moves when something sleeps), the timers by mock time.
     fn finish_paste(&self) {
-        for _ in 0..20 {
+        for _ in 0..120 {
             if !self.ctl.borrow().paste_pending() {
                 break;
             }
@@ -656,6 +656,7 @@ fn the_capture_and_paste_next_hotkeys_report_in_the_toast_window_while_the_panel
         let r = rig();
         // Quick capture saves what is on the clipboard (the rig put some text there).
         r.binding.hotkey(HotkeyAction::Capture);
+        r.finish_paste();
         let t = r.toasts.window().expect("a toast window was made");
         assert!(t.window().is_visible());
         assert!(
@@ -689,6 +690,7 @@ fn a_toast_from_another_window_that_shows_toasts_is_not_doubled() {
         let flag = Rc::clone(&showing);
         let quiet = ToastUi::new(&r.ctl, r.popups.clone(), Rc::new(move || flag.get()));
         r.binding.hotkey(HotkeyAction::Capture);
+        r.finish_paste();
         assert!(
             quiet.window().is_none_or(|t| !t.window().is_visible()),
             "no second toast over the open window"

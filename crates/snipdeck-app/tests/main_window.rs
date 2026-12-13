@@ -42,7 +42,7 @@ use snipdeck_ui::{ItemAction, MainSection, MainView, MainWindow, PanelWindow, Se
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{chord, key, on_ui_thread, press, type_text};
+use support::{chord, focus_label, key, on_ui_thread, press, type_text};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 type Bound = MainBinding<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
@@ -2025,5 +2025,62 @@ fn the_recent_section_keeps_its_scroll_position_when_a_copy_arrives() {
             watched.iter().any(|n| shown(&r, *n)),
             "and the rows that were in view still are (were {watched:?})"
         );
+    });
+}
+
+/// Blind test 5, H1: opening, editing or deleting in Manage boards leaves the keyboard on the manager's list.
+#[test]
+fn manage_boards_keeps_the_keyboard_after_open_and_edit() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_command_requested(Command::ManageBoards.id());
+        let bm = r.binding.board_manager().expect("the board manager window");
+        bm.window().set_size(slint::LogicalSize::new(560.0, 480.0));
+        slint::platform::update_timers_and_animations();
+        let held = || focus_label(bm.window()).filter(|l| !l.is_empty());
+        assert!(
+            held().is_some(),
+            "the manager holds the keyboard when it opens"
+        );
+        bm.invoke_open_requested(1);
+        slint::platform::update_timers_and_animations();
+        assert!(
+            held().is_some(),
+            "after Open the manager still holds the keyboard"
+        );
+        bm.invoke_edit_requested(1);
+        slint::platform::update_timers_and_animations();
+        assert!(
+            held().is_some(),
+            "after Edit the manager still holds the keyboard"
+        );
+    });
+}
+
+#[test]
+fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.set_query("日".into());
+        r.ui.invoke_query_changed("日".into());
+        assert_eq!(
+            r.ctl.borrow_mut().main_screen().query,
+            "",
+            "held for the next key"
+        );
+        // A redraw while it waits keeps what was typed in the box.
+        r.binding.redraw();
+        assert_eq!(r.ui.get_query(), "日");
+        // Any act first runs the held search.
+        r.ui.invoke_filter_toggled(0);
+        assert_eq!(r.ctl.borrow_mut().main_screen().query, "日");
+
+        // With no act, the 120 ms timer runs it.
+        r.ui.set_query("月".into());
+        r.ui.invoke_query_changed("月".into());
+        assert_eq!(r.ctl.borrow_mut().main_screen().query, "日");
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(130));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ctl.borrow_mut().main_screen().query, "月");
     });
 }

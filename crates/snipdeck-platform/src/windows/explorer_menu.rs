@@ -19,7 +19,7 @@ use windows::Win32::System::Registry::{
 };
 use windows::core::{HSTRING, PCWSTR};
 
-use crate::explorer_menu::{self, Labels, MenuError};
+use crate::explorer_menu::{self, Edit, Labels, MenuError};
 
 /// An open registry key, closed on drop.
 struct Key(HKEY);
@@ -57,23 +57,25 @@ fn exe_text(exe: &Path) -> io::Result<&str> {
     })
 }
 
-/// Writes the entries (`on`) or removes them. Removing entries that are not there succeeds.
+/// Brings the registry to what `want` says (see [`explorer_menu::plan`]): the entries for this
+/// executable and these words, or none (`None`). Only what differs is written; removing entries
+/// that are not there succeeds and writes nothing.
 ///
 /// # Errors
 ///
 /// [`io::ErrorKind::InvalidInput`] for a path or text that cannot be stored; otherwise the
-/// registry's OS error. A failure part-way leaves what was written; the next call replaces it.
-pub fn set(on: bool, exe: &Path, labels: &Labels) -> io::Result<()> {
-    if on {
-        for value in explorer_menu::values(exe_text(exe)?, labels).map_err(invalid)? {
-            write(&value.subkey, value.name, &value.data)?;
+/// registry's OS error. A failure part-way leaves what was done; the next call finishes it.
+pub fn set(want: Option<(&Path, &Labels)>) -> io::Result<()> {
+    let want = want
+        .map(|(exe, labels)| exe_text(exe).map(|exe| (exe, labels)))
+        .transpose()?;
+    for edit in explorer_menu::plan(want, &read).map_err(invalid)? {
+        match edit {
+            Edit::Write(value) => write(&value.subkey, value.name, &value.data)?,
+            Edit::DeleteTree(key) => delete_tree(&key)?,
         }
-        Ok(())
-    } else {
-        explorer_menu::keys()
-            .iter()
-            .try_for_each(|key| delete_tree(key))
     }
+    Ok(())
 }
 
 /// What the Store build's handler DLL needs from the app (see [`explorer_menu::STATE_KEY`]).
@@ -121,14 +123,6 @@ pub fn state() -> State {
                 save_path,
             }),
     }
-}
-
-/// Whether the entries in the registry are exactly the ones this executable and these texts would
-/// write. A value that cannot be read counts as stale.
-#[must_use]
-pub fn is_current(exe: &Path, labels: &Labels) -> bool {
-    exe.to_str()
-        .is_some_and(|exe| explorer_menu::is_current(exe, labels, &read))
 }
 
 fn write(subkey: &str, name: Option<&str>, data: &str) -> io::Result<()> {

@@ -48,10 +48,19 @@ pub fn cjk_font_family(language: &str, installed: impl Fn(&str) -> bool) -> Stri
 /// ASCII.
 static STYLES_FONT: &[u8] = include_bytes!("../fonts/noto/SnipdeckStyles-Regular.ttf");
 
-/// Registers the styles font on Slint's shared font collection and puts it first in the fallback list of every
-/// script, so a styled letter Plex lacks draws from it instead of from whatever system font the renderer
-/// happens to pick (or from none: invisible). Every script, not only Latin and Common: parley shapes a run under
-/// the first real script of its text, so styled letters beside Cyrillic or Japanese are shaped under that script.
+/// Whether the styles font goes before the system fallbacks of the script with this ISO 15924 code. Only for
+/// Latin and Common: there it is the font that draws a styled letter Plex lacks. For every other script it goes
+/// last, so the fullwidth forms, the ideographic space and the circled digits it also holds do not replace the
+/// CJK font's own glyphs (weight, and the punctuation placement of Chinese) in Japanese or Chinese text.
+fn styles_first(script: [u8; 4]) -> bool {
+    matches!(&script, b"Latn" | b"Zyyy")
+}
+
+/// Registers the styles font on Slint's shared font collection: first in the fallback list of Latin and Common,
+/// last in that of every other script, so a styled letter Plex lacks draws from it instead of from whatever
+/// system font the renderer happens to pick (or from none: invisible). Every script gets it, not only Latin and
+/// Common: parley shapes a run under the first real script of its text, so styled letters beside Cyrillic or
+/// Japanese are shaped under that script and need it in that script's list.
 /// (The Styles tab's rows name the font outright, `Fonts.styles`, so they never depend on this.) Once per UI
 /// thread; call it after the backend or platform exists and before the first window is shown.
 pub fn register_styles_fallback() {
@@ -77,6 +86,24 @@ pub fn register_styles_fallback() {
             .fallback_families(key)
             .filter(|f| !ours.contains(f))
             .collect();
-        collection.set_fallbacks(key, ours.iter().copied().chain(rest));
+        if styles_first(script.to_bytes()) {
+            collection.set_fallbacks(key, ours.iter().copied().chain(rest));
+        } else {
+            collection.set_fallbacks(key, rest.into_iter().chain(ours.iter().copied()));
+        }
+    }
+}
+
+#[cfg(test)]
+mod fallback_order_tests {
+    use super::styles_first;
+
+    #[test]
+    fn the_styles_font_leads_only_for_latin_and_common() {
+        assert!(styles_first(*b"Latn"));
+        assert!(styles_first(*b"Zyyy"));
+        for other in [*b"Hani", *b"Jpan", *b"Hans", *b"Cyrl", *b"Hira", *b"Arab"] {
+            assert!(!styles_first(other), "{other:?}");
+        }
     }
 }

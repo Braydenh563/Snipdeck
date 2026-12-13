@@ -211,6 +211,9 @@ msgstr "添加片段"
 msgid "Add list"
 msgstr "添加列表"
 
+msgid "Add selected item to paste stack"
+msgstr "将所选片段添加到粘贴堆栈"
+
 msgid "Add some text, or cancel."
 msgstr "添加一些文本，或取消。"
 
@@ -940,6 +943,9 @@ msgstr "复制{} {}"
 msgid "CopyQ export"
 msgstr "CopyQ 导出"
 
+msgid "Couldn’t change the Explorer right-click menu"
+msgstr "无法更改资源管理器右键菜单"
+
 msgid "Couldn’t change the Windows startup entry"
 msgstr "无法更改 Windows 开机启动项"
 
@@ -1475,8 +1481,8 @@ msgstr "删除资料库"
 msgid "Erase library…"
 msgstr "删除资料库…"
 
-msgid "Esc in the Panel, or End stack, stops it. Pasting the last item ends it too."
-msgstr "在面板中按 Esc 或单击结束堆栈即可停止。粘贴完最后一个片段也会结束。"
+msgid "Esc in the Panel, or End stack, clears it. Pressing Paste next after the last item ends it too."
+msgstr "在面板中按 Esc 或选择“结束堆栈”会清空它。在最后一个片段之后按“粘贴下一个”也会结束。"
 
 msgid "Esc or Ctrl+W"
 msgstr "Esc 或 Ctrl+W"
@@ -2992,8 +2998,8 @@ msgstr "橙色"
 msgid "Other colour"
 msgstr "其他颜色"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on) and the clipboard when you use an item."
-msgstr "在该文件夹之外，Snipdeck 只会写入 Windows 开机启动项（如果你开启了它），以及在你使用片段时写入剪贴板。"
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
+msgstr "在该文件夹之外，Snipdeck 只会写入 Windows 开机启动项（如果你开启了它）、资源管理器右键菜单项（如果你保持开启），以及在你使用片段时写入剪贴板。"
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "PNG 颜色：深色（点击改为主题色）"
@@ -3094,6 +3100,9 @@ msgstr "“粘贴下一个”每按一次就粘贴下一个片段。"
 msgid "Paste previous"
 msgstr "粘贴上一个"
 
+msgid "Paste previous item"
+msgstr "粘贴上一个片段"
+
 msgid "Paste selected item as plain text"
 msgstr "将所选片段粘贴为纯文本"
 
@@ -3102,6 +3111,9 @@ msgstr "按顺序粘贴多项"
 
 msgid "Paste stack (mark items)"
 msgstr "粘贴堆栈(请先标记片段)"
+
+msgid "Paste stack cleared"
+msgstr "粘贴堆栈已清空"
 
 msgid "Paste stack, item {} of {}, next: {}"
 msgstr "粘贴堆栈，第 {} 个片段（共 {} 个），下一个：{}"
@@ -3124,11 +3136,20 @@ msgstr "粘贴下一个片段"
 msgid "Paste the next item ({})"
 msgstr "粘贴下一个片段（{}）"
 
+msgid "Paste the next item of the paste stack"
+msgstr "粘贴粘贴堆栈中的下一个片段"
+
+msgid "Paste the paste stack again from the first item"
+msgstr "从第一个片段开始再次粘贴粘贴堆栈"
+
 msgid "Paste the previous item again (no shortcut: Settings > Shortcuts)"
 msgstr "再次粘贴上一个片段 (无快捷键：设置 > 快捷键)"
 
 msgid "Paste the previous item again ({})"
 msgstr "再次粘贴上一个片段 ({})"
+
+msgid "Paste the previous item of the paste stack"
+msgstr "粘贴粘贴堆栈中的上一个片段"
 
 msgid "Paste the result"
 msgstr "粘贴结果"
@@ -3582,6 +3603,9 @@ msgstr "调整详情窗格大小"
 msgid "Restart"
 msgstr "重新开始"
 
+msgid "Restart paste stack"
+msgstr "重新开始粘贴堆栈"
+
 msgid "Restore"
 msgstr "还原"
 
@@ -3590,6 +3614,9 @@ msgstr "恢复所选片段"
 
 msgid "Restore the backup of {}"
 msgstr "还原 {} 的备份"
+
+msgid "Restored board “{}”"
+msgstr "已还原看板“{}”"
 
 msgid "Restored list “{}”"
 msgstr "已恢复列表“{}”"
@@ -3615,6 +3642,14 @@ msgstr[0] "已还原 {} 个片段"
 msgid "Restored {} item from the backup"
 msgid_plural "Restored {} items from the backup"
 msgstr[0] "已从备份还原 {} 个片段"
+
+msgid "Restored {} item; the board “{}” came back with it"
+msgid_plural "Restored {} items; the board “{}” came back with it"
+msgstr[0] "已还原 {} 个片段；看板“{}”也一并回来了"
+
+msgid "Restored {} item; the list “{}” came back with it"
+msgid_plural "Restored {} items; the list “{}” came back with it"
+msgstr[0] "已还原 {} 个片段；列表“{}”也一并回来了"
 
 msgid "Result with sample values"
 msgstr "使用示例值的结果"
@@ -4459,8 +4494,12 @@ msgstr "无法读取备份：{}"
 msgid "The board has no items"
 msgstr "该看板没有片段"
 
-msgid "The board, its lists and their items go to the Trash together. Restore the board from the Trash, or Undo, to get them all back."
-msgstr "看板及其列表和片段将一起移入回收站。从回收站还原看板或撤销，即可全部找回。"
+msgid "The board “{}” is deleted for good, with {} and {}. This can’t be undone."
+msgstr "看板“{}”将被永久删除，包括 {} 和 {}。此操作无法撤销。"
+
+msgid "The board, with {} and {}, goes to the Trash. It stays there for {} day. Restore the board from the Trash, or Undo, to get everything back."
+msgid_plural "The board, with {} and {}, goes to the Trash. It stays there for {} days. Restore the board from the Trash, or Undo, to get everything back."
+msgstr[0] "该看板连同 {} 和 {} 将移入回收站，在其中保留 {} 天。从回收站还原该看板，或选择撤销，即可找回全部内容。"
 
 msgid "The clipboard before the latest copy (2 to 25)"
 msgstr "最近一次复制之前的剪贴板内容（2 到 25）"
@@ -4517,6 +4556,9 @@ msgstr "构成 Snipdeck 的库的许可证。表情符号图片：Microsoft Flue
 msgid "The list holds at most {} programs."
 msgstr "列表最多可包含 {} 个程序。"
 
+msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
+msgstr "列表“{}”将被永久删除，包括 {}。此操作无法撤销。"
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新备份是 {} 的，{} 天前（保留 {} 份）。"
 
@@ -4567,6 +4609,9 @@ msgid "The {n} entry in Recent is removed. This can’t be undone."
 msgid_plural "All {n} entries in Recent are removed. This can’t be undone."
 msgstr[0] "将删除“最近”中的 {n} 条内容。此操作无法撤销。"
 
+msgid "The {} selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone."
+msgstr "所选的 {} 个条目将被永久删除，所选看板和列表中的所有列表和片段也会一并删除。此操作无法撤销。"
+
 msgid "Theme"
 msgstr "主题"
 
@@ -4600,6 +4645,9 @@ msgstr "第三方声明"
 msgid "This backup holds {} item; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
 msgid_plural "This backup holds {} items; the one before held {}. The older backups were kept. Check that nothing was deleted by mistake."
 msgstr[0] "此备份包含 {} 个片段，上一次备份包含 {} 个。较旧的备份已保留。请检查是否误删了内容。"
+
+msgid "This backup is from another library."
+msgstr "此备份来自另一个库。"
 
 msgid "This board"
 msgstr "此看板"
@@ -4754,6 +4802,9 @@ msgstr "顶层"
 
 msgid "Top level (not nested)"
 msgstr "顶层（不嵌套）"
+
+msgid "Translucent colours are shown over white."
+msgstr "半透明颜色会显示在白色之上。"
 
 msgid "Trash"
 msgstr "回收站"
@@ -5344,6 +5395,9 @@ msgstr "camelCase"
 msgid "change modify rename"
 msgstr "更改 修改 重命名"
 
+msgid "clear stop empty queue discard"
+msgstr "清空 停止 队列 丢弃"
+
 msgid "click copies"
 msgstr "点击为复制"
 
@@ -5512,6 +5566,9 @@ msgstr "小写"
 msgid "make new folder together section collect"
 msgstr "创建 新建 文件夹 一起 区段 收集"
 
+msgid "mark queue sequence collect"
+msgstr "标记 队列 顺序 收集"
+
 msgid "min"
 msgstr "分钟"
 
@@ -5638,8 +5695,14 @@ msgstr "snake_case"
 msgid "snip snipping capture screen picture image"
 msgstr "截取 截图 屏幕 图片 图像"
 
+msgid "stack back step undo again"
+msgstr "堆栈 上一步 撤销 再次"
+
 msgid "stack queue sequence following paste"
 msgstr "堆栈 队列 顺序 下一个 粘贴"
+
+msgid "start over again first reset"
+msgstr "重新开始 再次 第一个 重置"
 
 msgid "tag change"
 msgstr "标签更改"
@@ -6111,6 +6174,10 @@ msgstr "“y” 表示年"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}，不是精确的颜色名称。未复制任何内容。点击“名称”行可切换为 {}。"
+
+msgctxt "decimal mark"
+msgid "1.5"
+msgstr "1.5"
 
 msgctxt "key"
 msgid "Down"

@@ -335,7 +335,7 @@ fn copy_list_as_css_variables_names_each_colour_and_dedupes() {
     assert!(w.ctl.copy_list_as_css(list));
     assert_eq!(
         written(&w, 0),
-        ":root {\n  --royalblue: #4169e1;\n  --3a7bd5-royalblue: #3a7bd5;\n}"
+        ":root {\n  --royalblue: #4169e1;\n  --royalblue-2: #3a7bd5;\n}"
     );
     // A list with no colour in it copies nothing.
     let n = w.ctl.services().clipboard.written.len();
@@ -1076,4 +1076,20 @@ fn ctrl_v_takes_the_first_colour_literal_of_the_clipboard_text() {
     let before = none.ctl.colour_view().current;
     assert!(!none.ctl.paste_colour());
     assert_eq!(none.ctl.colour_view().current, before);
+}
+
+#[test]
+fn a_colour_paste_waits_for_the_paste_still_restoring_the_clipboard() {
+    let mut w = world();
+    w.ctl.use_item(w.ids[0], UseMode::Paste);
+    assert!(
+        w.ctl.paste_pending(),
+        "the first paste's restore is still to come"
+    );
+    w.ctl.use_colour(BLUE, Fmt::Rgb, UseMode::Paste);
+    assert!(
+        super::capture_stack::restore_came_between_two_writes(&w),
+        "{:?}",
+        w.ctl.services().clipboard.log
+    );
 }

@@ -78,6 +78,10 @@ mod imp {
             self.0.refocus_target()
         }
 
+        fn own_foreground(&self) -> bool {
+            self.0.own_foreground()
+        }
+
         fn caret(&self) -> Option<snipdeck_platform::route::ScreenRect> {
             self.0.caret()
         }
@@ -702,62 +706,51 @@ pub fn sync_autostart(setting_on: bool, starts_visible: bool) {
     }
 }
 
-/// Adds Snipdeck's entries to Explorer's right-click menu (`on`) or removes them. Failures are
-/// only logged. The Store build has none to write: its menu comes from the package manifest, and
+/// Adds Snipdeck's entries to Explorer's right-click menu (`on`) or removes them. A failure is
+/// logged and returned as `false` (the Settings switch then stays as it was). It is also the start-up call: with the menu on it writes the entries that are
+/// missing or point at another copy of Snipdeck (a moved or reinstalled one), or carry another
+/// language's words, which is also how a new install gets them (an entry removed by hand comes back
+/// at the next start; the Settings switch is how to remove it for good); with it off it removes
+/// entries an earlier install, another copy or a restored backup left. A current registry is read
+/// and not written. The Store build has none to write: its menu comes from the package manifest, and
 /// the switch and the words go to the handler DLL ([`snipdeck_platform::explorer_menu::STATE_KEY`]).
 /// Unverified on Windows.
-pub fn set_explorer_menu(on: bool, labels: &snipdeck_platform::explorer_menu::Labels) {
+#[must_use]
+pub fn set_explorer_menu(on: bool, labels: &snipdeck_platform::explorer_menu::Labels) -> bool {
     #[cfg(windows)]
     {
         if snipdeck_platform::windows::package::is_packaged() {
-            if let Err(error) = snipdeck_platform::windows::explorer_menu::set_state(on, labels) {
-                crate::warn!("Explorer menu: {error}");
-            }
-            return;
-        }
-        match std::env::current_exe() {
-            Ok(exe) => {
-                if let Err(error) = snipdeck_platform::windows::explorer_menu::set(on, &exe, labels)
-                {
+            return match snipdeck_platform::windows::explorer_menu::set_state(on, labels) {
+                Ok(()) => true,
+                Err(error) => {
                     crate::warn!("Explorer menu: {error}");
+                    false
                 }
+            };
+        }
+        // Off needs no executable: it removes whatever entries are there.
+        let result = if on {
+            match std::env::current_exe() {
+                Ok(exe) => {
+                    snipdeck_platform::windows::explorer_menu::set(Some((exe.as_path(), labels)))
+                }
+                Err(error) => Err(error),
             }
-            Err(error) => crate::warn!("Explorer menu: {error}"),
+        } else {
+            snipdeck_platform::windows::explorer_menu::set(None)
+        };
+        match result {
+            Ok(()) => true,
+            Err(error) => {
+                crate::warn!("Explorer menu: {error}");
+                false
+            }
         }
     }
     #[cfg(not(windows))]
     {
         let _ = (on, labels);
-    }
-}
-
-/// At start-up with the Explorer menu on: writes the entries when they are missing or point at
-/// another copy of Snipdeck (a moved or reinstalled one), or carry another language's words. This
-/// is also how a new install gets them, so an entry removed by hand comes back at the next start;
-/// the Settings switch is how to remove it for good.
-pub fn sync_explorer_menu(setting_on: bool, labels: &snipdeck_platform::explorer_menu::Labels) {
-    #[cfg(windows)]
-    {
-        if snipdeck_platform::windows::package::is_packaged() {
-            // The manifest shows the entry; this is the switch and the words the handler reads.
-            set_explorer_menu(setting_on, labels);
-            return;
-        }
-        if !setting_on {
-            return;
-        }
-        match std::env::current_exe() {
-            Ok(exe) => {
-                if !snipdeck_platform::windows::explorer_menu::is_current(&exe, labels) {
-                    set_explorer_menu(true, labels);
-                }
-            }
-            Err(error) => crate::trace!("Explorer menu sync: {error}"),
-        }
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = (setting_on, labels);
+        true
     }
 }
 

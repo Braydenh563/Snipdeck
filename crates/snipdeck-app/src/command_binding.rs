@@ -49,6 +49,8 @@ pub struct Offers {
     pub can_redo: bool,
     /// The library has a master password.
     pub lock_set: bool,
+    /// Items are marked for the paste stack.
+    pub stack: bool,
     /// The Panel asked for the palette with a row selected: whether that item is pinned.
     pub panel_item: Option<bool>,
 }
@@ -83,6 +85,7 @@ pub fn context<'a>(
         can_redo: offers.can_redo,
         lock_set: offers.lock_set,
         trash_full: screen.is_some_and(|s| s.counts.trash > 0),
+        stack: offers.stack,
     }
 }
 
