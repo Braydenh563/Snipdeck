@@ -515,6 +515,14 @@ impl<'a> Mailbox<'a> {
         self.0[LEN_AT..LEN_AT + 2].copy_from_slice(&len.to_le_bytes());
     }
 
+    /// Whether a [`Request::Save`] is waiting in the box (left there). The first instance waits a
+    /// moment before it takes one, so the saves of the other launches Explorer started for the
+    /// same selection are joined into it ([`Mailbox::put`]).
+    #[must_use]
+    pub fn save_pending(&self) -> bool {
+        matches!(self.pending(), Some(Request::Save(_)))
+    }
+
     /// The pending request, left in the box. `None` when nothing is pending or the frame fails
     /// [`decode`].
     fn pending(&self) -> Option<Request> {
@@ -785,6 +793,20 @@ mod tests {
         let batch = save(SaveMode::Files, &[too_long.as_str(), r"\\srv\s\a.txt"]);
         assert!(batch.paths.is_empty());
         assert_eq!(batch.left_out, 2);
+    }
+
+    #[test]
+    fn a_save_is_pending_until_it_is_taken_and_a_show_is_not_one() {
+        let mut bytes = vec![0u8; SECTION_BYTES];
+        let mut mailbox = Mailbox::over(&mut bytes).expect("a box");
+        assert!(!mailbox.save_pending());
+        mailbox.put(&Request::Show);
+        assert!(!mailbox.save_pending());
+        let one = SaveBatch::from_arguments(SaveMode::Files, &[r"C:\a.txt"]).expect("a batch");
+        mailbox.put(&Request::Save(one));
+        assert!(mailbox.save_pending());
+        assert!(mailbox.take().is_some());
+        assert!(!mailbox.save_pending());
     }
 
     #[test]

@@ -421,11 +421,7 @@ mod tests {
         );
         assert!(parse_all(&["--hidden"]).expect("args").starts_hidden());
         assert!(!parse_all(&[]).expect("args").starts_hidden());
-        assert!(
-            !parse_all(&["/a/x.snipdeck"])
-                .expect("args")
-                .starts_hidden()
-        );
+        assert!(!parse_all(&["/a/x.snipdeck"]).expect("args").starts_hidden());
     }
 
     #[test]

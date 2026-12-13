@@ -5,7 +5,7 @@
 //! an Image item (PNG). Anything else is skipped and counted, never turned into a File item (a
 //! drop on a window does that; the menu entry says "Save", not "Attach").
 //!
-//! A file is read on a worker thread and waited for at most [`READ_WAIT`] in all: a OneDrive
+//! A file is read on a worker thread and waited for at most [`READ_WAIT`] in all: a `OneDrive`
 //! "online only" file is skipped (reading it would download it) and a mapped drive that no longer
 //! answers costs a few seconds, not a frozen app.
 
@@ -106,7 +106,7 @@ fn load_one(mode: SaveMode, path: &Path) -> Option<Loaded> {
 }
 
 /// Whether Windows file `attributes` say the content is not on this machine (`OFFLINE`,
-/// `RECALL_ON_OPEN`, `RECALL_ON_DATA_ACCESS`: a OneDrive "online only" file), so that reading it
+/// `RECALL_ON_OPEN`, `RECALL_ON_DATA_ACCESS`: a `OneDrive` "online only" file), so that reading it
 /// would download it.
 fn is_recall(attributes: u32) -> bool {
     const OFFLINE: u32 = 0x1000;
@@ -116,14 +116,18 @@ fn is_recall(attributes: u32) -> bool {
 }
 
 #[cfg(windows)]
-fn content_is_remote(meta: &std::fs::Metadata) -> bool {
+fn attributes_of(meta: &std::fs::Metadata) -> u32 {
     use std::os::windows::fs::MetadataExt;
-    is_recall(meta.file_attributes())
+    meta.file_attributes()
 }
 
 #[cfg(not(windows))]
-fn content_is_remote(_meta: &std::fs::Metadata) -> bool {
-    false
+fn attributes_of(_meta: &std::fs::Metadata) -> u32 {
+    0
+}
+
+fn content_is_remote(meta: &std::fs::Metadata) -> bool {
+    is_recall(attributes_of(meta))
 }
 
 fn title_of(path: &Path) -> String {
@@ -205,11 +209,10 @@ mod tests {
 
     #[test]
     fn files_that_answer_in_time_load_in_order() {
-        let (loaded, skipped) = load_within(
-            &paths(&["a", "b", "c"]),
-            Duration::from_secs(30),
-            |_, p| (p != Path::new("b")).then(|| one_text(&p.to_string_lossy())),
-        );
+        let (loaded, skipped) =
+            load_within(&paths(&["a", "b", "c"]), Duration::from_secs(30), |_, p| {
+                (p != Path::new("b")).then(|| one_text(&p.to_string_lossy()))
+            });
         assert_eq!(loaded, [one_text("a"), one_text("c")]);
         assert_eq!(skipped, 1);
     }

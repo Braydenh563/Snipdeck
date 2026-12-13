@@ -943,6 +943,9 @@ msgstr "{} {} kopieren"
 msgid "CopyQ export"
 msgstr "CopyQ-Export"
 
+msgid "Couldn’t change the Explorer right-click menu"
+msgstr "Das Explorer-Kontextmenü konnte nicht geändert werden"
+
 msgid "Couldn’t change the Windows startup entry"
 msgstr "Der Windows-Starteintrag konnte nicht geändert werden"
 
@@ -3007,8 +3010,8 @@ msgstr "Orange"
 msgid "Other colour"
 msgstr "Andere Farbe"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on) and the clipboard when you use an item."
-msgstr "Außerhalb dieses Ordners schreibt Snipdeck nur den Windows-Autostart (wenn du ihn einschaltest) und die Zwischenablage, wenn du einen Textbaustein verwendest."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
+msgstr "Außerhalb dieses Ordners schreibt Snipdeck nur den Windows-Autostart (wenn du ihn einschaltest), die Befehle im Explorer-Kontextmenü (wenn du sie eingeschaltet lässt) und die Zwischenablage, wenn du einen Textbaustein verwendest."
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "PNG-Farbe: dunkel (Klick für Themenfarbe)"
@@ -4787,6 +4790,9 @@ msgstr "Oberste Ebene"
 msgid "Top level (not nested)"
 msgstr "Oberste Ebene (nicht eingeordnet)"
 
+msgid "Translucent colours are shown over white."
+msgstr "Durchscheinende Farben werden auf Weiß gezeigt."
+
 msgid "Trash"
 msgstr "Papierkorb"
 
@@ -6177,6 +6183,10 @@ msgstr "“y” für Jahre"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, kein exakter Farbname. Nichts kopiert. Klicken Sie auf die Zeile „Name“, um zu {} zu wechseln."
+
+msgctxt "decimal mark"
+msgid "1.5"
+msgstr "1,5"
 
 msgctxt "key"
 msgid "Down"

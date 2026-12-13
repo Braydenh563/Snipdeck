@@ -488,6 +488,7 @@ where
         ToastMessage::FolderNotOpened => t.invoke_folder_not_opened(),
         ToastMessage::LinkNotOpened => t.invoke_link_not_opened(),
         ToastMessage::AutostartFailed => t.invoke_autostart_failed(),
+        ToastMessage::ExplorerMenuFailed => t.invoke_explorer_menu_failed(),
         ToastMessage::StoreDataReminder => t.invoke_store_data_reminder(),
         ToastMessage::DataFolderAtRisk { service } => t.invoke_data_folder_at_risk(service.into()),
         ToastMessage::AutostartSwitchedOff => t.invoke_autostart_switched_off(),
@@ -875,6 +876,22 @@ pub struct GridWords {
     pub cells: Vec<snipdeck_ui::GridCell>,
 }
 
+/// `number` (written with a `.`, as `ratio_text` does) in the language's decimal mark.
+/// `sample` is the translation of "1.5": the character between the digits is the mark. A sample
+/// that does not look like that leaves the point.
+#[must_use]
+pub fn with_decimal_mark(number: &str, sample: &str) -> String {
+    let mut chars = sample.chars();
+    match (chars.next(), chars.next(), chars.next(), chars.next()) {
+        (Some(one), Some(mark), Some(five), None)
+            if one.is_ascii_digit() && five.is_ascii_digit() && !mark.is_alphanumeric() =>
+        {
+            number.replace('.', &mark.to_string())
+        }
+        _ => number.to_owned(),
+    }
+}
+
 /// The title, note and cells of the contrast grid of the palette named `name`.
 #[must_use]
 pub fn palette_grid_words(
@@ -889,6 +906,9 @@ pub fn palette_grid_words(
         t.invoke_palette_grid_heading().to_string(),
         t.invoke_palette_grid_legend().to_string(),
     ];
+    if grid.translucent {
+        note.push(t.invoke_palette_grid_translucent().to_string());
+    }
     if grid.total > n {
         let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
         note.push(
@@ -902,7 +922,7 @@ pub fn palette_grid_words(
         .map(|(fg, bg)| {
             let ratio = grid.ratio(fg, bg).unwrap_or(1.0);
             let level = Level::of(ratio);
-            let ratio = ratio_text(ratio);
+            let ratio = with_decimal_mark(&ratio_text(ratio), &t.invoke_decimal_mark_sample());
             let speak = t.invoke_palette_grid_speak(
                 grid.colours[fg].to_hex().into(),
                 grid.colours[bg].to_hex().into(),
@@ -1336,4 +1356,23 @@ where
         EditorProblem::BrowseFailed => t.invoke_browse_failed(),
     }
     .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::with_decimal_mark;
+
+    #[test]
+    fn a_ratio_takes_the_languages_decimal_mark() {
+        assert_eq!(with_decimal_mark("4.47", "1.5"), "4.47");
+        assert_eq!(with_decimal_mark("4.47", "1,5"), "4,47");
+        assert_eq!(with_decimal_mark("21.00", "1,5"), "21,00");
+    }
+
+    #[test]
+    fn a_sample_that_is_not_a_number_leaves_the_point() {
+        for sample in ["", "1", "15", "1.", "a,5", "1,5,", "1x5", " "] {
+            assert_eq!(with_decimal_mark("4.47", sample), "4.47", "{sample:?}");
+        }
+    }
 }

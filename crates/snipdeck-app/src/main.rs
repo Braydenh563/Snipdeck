@@ -395,7 +395,8 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     // A demo run (no settings folder) keeps nothing, so it must not point the user's Explorer
     // entries at itself or take them away.
     if settings_folder.is_some() {
-        platform::set_explorer_menu(
+        // A failure is logged by the call; at start-up there is no switch to put back.
+        let _ = platform::set_explorer_menu(
             settings.explorer_menu,
             &snipdeck_app::wording::explorer_labels(&window),
         );
