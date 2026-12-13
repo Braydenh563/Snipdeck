@@ -705,8 +705,10 @@ where
                 }
                 Effect::HideColours => window.invoke_close_colours(),
                 Effect::HidePanel => {
-                    // A list open over the Panel goes with it.
+                    // A list open over the Panel goes with it, and so does the shortcut sheet: kept, it would come back over
+                    // the list holding the keys (blind test 5, M15).
                     self.dropdown.dismiss();
+                    window.set_shortcuts_open(false);
                     // Back to the Target first, while the Panel still holds the foreground:
                     // hiding it first would leave the choice of the next window to Windows.
                     self.host.release();
@@ -843,8 +845,6 @@ where
             self.controller.borrow_mut().offer_panel_hints(colours_open);
         } else {
             self.controller.borrow_mut().hide_panel_hint();
-            // The shortcut sheet is not kept across a hide: it would come back over the list, holding the keys.
-            window.set_shortcuts_open(false);
         }
         let view = self.controller.borrow().view();
         // The text size is not part of the view: a size chosen in Settings reaches the Panel with the next redraw, not
