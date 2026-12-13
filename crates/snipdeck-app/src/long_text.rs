@@ -5,6 +5,32 @@ use std::ops::Range;
 
 use snipdeck_core::text_tools::{self, FindOpts, Transform};
 
+// Bytes handed to the text tools or copied to join the parts, counted in tests so that a step's work is
+// asserted in bytes (exact, the same on every machine), not timed.
+#[cfg(test)]
+thread_local! {
+    static WORK: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// Notes `bytes` of work (a no-op outside tests).
+#[inline]
+fn work(bytes: usize) {
+    #[cfg(test)]
+    WORK.with(|w| w.set(w.get() + bytes));
+    #[cfg(not(test))]
+    let _ = bytes;
+}
+
+fn count_matches(text: &str, needle: &str, opts: impl Into<FindOpts>) -> usize {
+    work(text.len());
+    text_tools::count_matches(text, needle, opts)
+}
+
+fn find_all(text: &str, needle: &str, opts: impl Into<FindOpts>) -> Vec<std::ops::Range<usize>> {
+    work(text.len());
+    text_tools::find_all(text, needle, opts)
+}
+
 /// The parts of a text, with part `shown` standing in as `text` (the field's content, newer than the part).
 #[derive(Clone, Copy)]
 pub struct View<'a> {
@@ -40,7 +66,9 @@ impl<'a> View<'a> {
 
     /// The whole text.
     pub fn join(&self) -> String {
-        (0..self.count()).map(|i| self.part(i)).collect()
+        let whole: String = (0..self.count()).map(|i| self.part(i)).collect();
+        work(whole.len());
+        whole
     }
 
     /// Where the shown part starts in the whole text.
@@ -52,6 +80,7 @@ impl<'a> View<'a> {
 /// The number of the first line of part `shown`: 1 for the first part, then one more than the line breaks before it,
 /// so the numbers go on across parts.
 pub fn first_line(parts: &[String], shown: usize) -> usize {
+    work(parts.iter().take(shown).map(String::len).sum());
     1 + parts
         .iter()
         .take(shown)
@@ -82,7 +111,7 @@ fn across_count(a: &str, b: &str, needle: &str, opts: FindOpts) -> usize {
     }
     let tail = &a[from..];
     let window = format!("{tail}{}", &b[..to]);
-    text_tools::find_all(&window, needle, opts)
+    find_all(&window, needle, opts)
         .iter()
         .filter(|m| m.start < tail.len() && m.end > tail.len())
         .count()
@@ -107,20 +136,26 @@ impl CountCache {
         let key = (needle.to_owned(), opts, rev);
         if self.key.as_ref() != Some(&key) {
             self.parts = load();
-            self.per_part = self
-                .parts
-                .iter()
-                .map(|p| text_tools::count_matches(p, needle, opts))
-                .collect();
-            self.across = self
-                .parts
-                .windows(2)
-                .map(|w| across_count(&w[0], &w[1], needle, opts))
-                .collect();
+            // A pattern is counted over the whole text below (a match can run over a part break by any length):
+            // per-part counts would be a scan of the whole text nobody reads.
+            (self.per_part, self.across) = if opts.regex {
+                (Vec::new(), Vec::new())
+            } else {
+                (
+                    self.parts
+                        .iter()
+                        .map(|p| count_matches(p, needle, opts))
+                        .collect(),
+                    self.parts
+                        .windows(2)
+                        .map(|w| across_count(&w[0], &w[1], needle, opts))
+                        .collect(),
+                )
+            };
             self.key = Some(key);
         }
         if self.parts.len() <= 1 {
-            return text_tools::count_matches(text, needle, opts);
+            return count_matches(text, needle, opts);
         }
         if opts.regex {
             // A pattern can match over a part break by any length: count the whole text, parts as typed.
@@ -129,7 +164,7 @@ impl CountCache {
                 shown,
                 text,
             };
-            return text_tools::count_matches(&v.join(), needle, opts);
+            return count_matches(&v.join(), needle, opts);
         }
         let v = View {
             parts: &self.parts,
@@ -139,7 +174,7 @@ impl CountCache {
         let mut total = 0;
         for (i, kept) in self.per_part.iter().enumerate().take(v.parts.len()) {
             total += if i == shown {
-                text_tools::count_matches(text, needle, opts)
+                count_matches(text, needle, opts)
             } else {
                 *kept
             };
@@ -165,7 +200,7 @@ pub fn step(
     forward: bool,
 ) -> Option<(usize, Range<usize>)> {
     let whole = v.join();
-    let found = text_tools::find_all(&whole, needle, opts);
+    let found = find_all(&whole, needle, opts);
     let base = v.base();
     let (from, to) = (base + sel.start, base + sel.end);
     let hit = if forward {
@@ -188,7 +223,7 @@ pub fn step(
 #[must_use]
 pub fn position(v: &View<'_>, needle: &str, opts: impl Into<FindOpts>, from: usize) -> usize {
     let at = v.base() + from;
-    text_tools::find_all(&v.join(), needle, opts)
+    find_all(&v.join(), needle, opts)
         .iter()
         .position(|m| m.start == at)
         .map_or(0, |i| i + 1)
@@ -203,7 +238,8 @@ pub fn replace_one(
     opts: impl Into<FindOpts>,
     from: usize,
 ) -> Option<(Vec<String>, usize)> {
-    let (changed, end) = text_tools::replace_one(&v.join(), needle, with, opts, v.base() + from)?;
+    let whole = v.join();
+    let (changed, end) = text_tools::replace_one(&whole, needle, with, opts, v.base() + from)?;
     Some((crate::item_editor::split_parts(&changed), end))
 }
 
@@ -223,6 +259,8 @@ pub fn locate(parts: &[String], at: usize) -> (usize, usize) {
 /// The parts after `change` of the whole text, cut again at line ends; `None` when it changed nothing.
 fn recut(v: &View<'_>, change: impl FnOnce(&str) -> String) -> Option<Vec<String>> {
     let whole = v.join();
+    // The tool reads the whole text once more.
+    work(whole.len());
     let changed = change(&whole);
     (changed != whole).then(|| crate::item_editor::split_parts(&changed))
 }
@@ -476,16 +514,94 @@ mod tests {
         assert!(grows_linearly(Duration::from_micros(100), ms(4)));
     }
 
+    /// Bytes of work `f` did, as `work` counts them.
+    fn work_of(f: impl FnOnce()) -> usize {
+        WORK.with(|w| w.set(0));
+        f();
+        WORK.with(std::cell::Cell::get)
+    }
+
+    /// Every whole-text step reads the text a fixed number of times, and typing in one part reads that part
+    /// only (audit 5 perf 7): counted in bytes handed to the tools, so it is exact and the same on every
+    /// machine, where a timing ratio failed on a busy runner. A step that went quadratic, or that scanned all
+    /// the parts again on every key, fails it. The corpus is big enough for many parts.
+    #[test]
+    fn whole_text_steps_read_the_text_a_fixed_number_of_times() {
+        const BYTES: usize = 400_000;
+        for size in [BYTES, BYTES * 8] {
+            let p = corpus(size);
+            assert!(p.len() > 20, "{} parts", p.len());
+            let len: usize = p.iter().map(String::len).sum();
+            let mid = p.len() / 2;
+            let v = view(&p, mid);
+            let re = FindOpts {
+                regex: true,
+                ..FindOpts::default()
+            };
+            let mut c = CountCache::default();
+            let cold =
+                work_of(|| assert!(c.count(|| p.clone(), mid, &p[mid], "fox", false, 0) > 100));
+            assert!(cold <= len + len / 4, "count, cold: {cold} of {len}");
+            // The same needle and text again: only the shown part is counted.
+            let typing =
+                work_of(|| assert!(c.count(|| p.clone(), mid, &p[mid], "fox", false, 0) > 100));
+            assert!(typing <= p[mid].len() + 200, "count, typing: {typing}");
+            let mut c = CountCache::default();
+            let cold_re =
+                work_of(|| assert!(c.count(|| p.clone(), mid, &p[mid], r"fo.", re, 0) > 100));
+            // One copy to join and one scan; no per-part scans besides.
+            assert!(
+                cold_re <= 2 * len + 200,
+                "count, pattern: {cold_re} of {len}"
+            );
+            let steps = [
+                (
+                    "next match",
+                    work_of(|| assert!(step(&v, "fox 7", false, 0..0, true).is_some())),
+                    2,
+                ),
+                (
+                    "replace all",
+                    work_of(|| assert!(replace_all(&v, "fox", "dog", false).is_some())),
+                    4,
+                ),
+                (
+                    "upper",
+                    work_of(|| {
+                        let _ = transform(&v, Transform::Upper);
+                    }),
+                    4,
+                ),
+                (
+                    "sort",
+                    work_of(|| {
+                        let _ = transform(&v, Transform::Sort);
+                    }),
+                    4,
+                ),
+                (
+                    "first line",
+                    work_of(|| assert!(first_line(&p, p.len() - 1) > 1000)),
+                    1,
+                ),
+            ];
+            for (name, done, times) in steps {
+                assert!(done <= times * len + 200, "{name}: {done} bytes for {len}");
+            }
+        }
+    }
+
     /// Every whole-text step takes time in proportion to the text: it is timed on a text of about 1 MB and on
     /// one eight times as big, in the same process, and the big run may take no more than a few times the
     /// linear share. That holds on a slow or a busy machine and on a release build, and a step that goes
     /// quadratic fails it. The timings print with `--nocapture`.
     #[test]
+    #[ignore = "wall-clock timings: run by hand with --ignored --nocapture; the work counter test is the gate"]
     #[allow(
         clippy::print_stdout,
         reason = "a timing test: prints its measurements"
     )]
-    fn whole_text_steps_grow_in_proportion_to_the_text() {
+    fn whole_text_steps_take_time_in_proportion_to_the_text() {
         let small = corpus(SMALL_BYTES);
         let big = corpus(SMALL_BYTES * SIZE_RATIO as usize);
         let mut slow = Vec::new();

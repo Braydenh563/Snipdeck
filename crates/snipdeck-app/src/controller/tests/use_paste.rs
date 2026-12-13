@@ -1853,7 +1853,10 @@ fn a_use_inside_the_restore_window_is_queued_and_starts_when_the_first_paste_end
     w.ctl.services.timing.now += RESTORE_DELAY;
     w.ctl.paste_tick();
     assert_eq!(uses(&w, w.ids[0]), 1);
-    assert!(w.ctl.paste_pending(), "the second paste waits for its target");
+    assert!(
+        w.ctl.paste_pending(),
+        "the second paste waits for its target"
+    );
     let texts: Vec<_> = w
         .ctl
         .services()
