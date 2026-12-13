@@ -666,8 +666,14 @@ export component SettingsPage inherits Window {
     // position depends on the rows above it). Rows never go away once built.
     in-out property <int> sections-built: 2;
     property <int> section-count: 9;
+    // True while a search or a jump needs the whole page; the step that follows records it in `sections-built`, so
+    // clearing the search later does not take the rows away again.
+    property <bool> needs-all: SettingsFilter.query != "" || SettingsFilter.jump-seq > 0;
+    changed needs-all => {
+        if (self.needs-all) { root.sections-built = root.section-count; }
+    }
     pure function body-built(section: int) -> bool {
-        return root.sections-built > section || SettingsFilter.query != "" || SettingsFilter.jump-seq > 0;
+        return root.sections-built > section || root.needs-all;
     }
     Timer {
         interval: 1ms;

@@ -243,7 +243,27 @@ fn a_jump_to_a_late_section_builds_the_sections_above_it_first() {
     );
     assert_eq!(
         h.component.get_sections_built(),
-        2,
-        "the timer was not needed: the jump builds the sections itself"
+        SECTIONS,
+        "the jump records that the whole page is built"
+    );
+}
+
+#[test]
+fn clearing_a_search_keeps_the_rows_it_built() {
+    let h = fresh();
+    h.component
+        .global::<SettingsFilter<'_>>()
+        .on_matches(|text, query| text.to_lowercase().contains(&query.to_lowercase()));
+    let at_open = items(&h);
+    let filter = h.component.global::<SettingsFilter<'_>>();
+    filter.set_query("backup".into());
+    h.settle();
+    filter.set_query("".into());
+    h.settle();
+    assert_eq!(h.component.get_sections_built(), SECTIONS);
+    assert!(
+        items(&h) > at_open * 2,
+        "the rows built for the search stay when it is cleared: {} items against {at_open} at open",
+        items(&h)
     );
 }
