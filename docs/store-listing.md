@@ -54,7 +54,7 @@ Dock the Panel to a screen edge and fold it into a slim tab
 Boards, lists, tags, pinned items and colour labels
 Text, code, link, template, image and file items
 Templates with date, time, fields and choices
-Quick capture: save the clipboard as a new item with a hotkey
+Quick capture: save the selected text, or the clipboard, as a new item with a hotkey
 Recent inbox of copied text, only after you say yes, encrypted, on this PC only
 Sensitive items: hidden, kept out of clipboard history, encrypted on disk
 Master password with Windows Hello unlock

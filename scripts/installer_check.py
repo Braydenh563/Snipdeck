@@ -219,6 +219,11 @@ def check_registration(errors, iss_text, table, manifest_text, launcher_text):
         errors.append(f"snipdeck.iss does not remove the key {k} on uninstall (registration.json lists it)")
     for k in sorted({k.lower() for k in got_keys} - {k.lower() for k in want_keys}):
         errors.append(f"snipdeck.iss removes the key {k}, which registration.json does not list")
+    # A "none" line is a leftover-only entry: without dontcreatekey Setup would create its (empty)
+    # key, which for Explorer's verbs is a dead raw-named item in every file's menu.
+    for e in entries:
+        if e.get("ValueType") == "none" and "dontcreatekey" not in e.get("Flags", ""):
+            errors.append(f"snipdeck.iss [Registry] {e.get('Subkey')} is leftover-only (ValueType: none) and needs Flags: dontcreatekey")
     launcher = set(re.findall(r"Kind = '(\w+)'; SubKey = '([^']+)'; Name = '([^']*)'", launcher_text))
     listed = {(i["kind"], i["subkey"], i.get("name", "")) for i in table["registry_leftovers"]}
     if launcher != listed:

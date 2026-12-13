@@ -112,9 +112,15 @@ pub trait SettingsHost {
     fn set_panel_in_taskbar(&self, on: bool);
 
     /// Adds Snipdeck's entries to Explorer's right-click menu (`on`) or removes them, in the
-    /// words `labels`. Where there is no such menu this does nothing.
-    fn set_explorer_menu(&self, on: bool, labels: &snipdeck_platform::explorer_menu::Labels) {
+    /// words `labels`. Where there is no such menu this does nothing. `false`: the change could
+    /// not be written (the registry refused it), so the menu is not as asked.
+    fn set_explorer_menu(
+        &self,
+        on: bool,
+        labels: &snipdeck_platform::explorer_menu::Labels,
+    ) -> bool {
         let _ = (on, labels);
+        true
     }
 
     /// Tells the tray icon whether a double click opens the Main window (off: a single click
@@ -343,8 +349,12 @@ impl SettingsHost for SystemHost {
         (self.panel_taskbar)(on);
     }
 
-    fn set_explorer_menu(&self, on: bool, labels: &snipdeck_platform::explorer_menu::Labels) {
-        crate::platform::set_explorer_menu(on, labels);
+    fn set_explorer_menu(
+        &self,
+        on: bool,
+        labels: &snipdeck_platform::explorer_menu::Labels,
+    ) -> bool {
+        crate::platform::set_explorer_menu(on, labels)
     }
 
     fn set_tray_double_click_opens(&self, on: bool) {
@@ -2091,6 +2101,21 @@ where
         );
     }
 
+    /// The Explorer right-click switch. The setting is kept only when the registry took the change;
+    /// a refusal puts the switch back and says so, so it never shows "on" while the menu is not.
+    fn explorer_menu_toggled(self: &Rc<Self>, on: bool) {
+        let applied = self.window.upgrade().is_none_or(|w| {
+            self.host
+                .set_explorer_menu(on, &crate::wording::explorer_labels(&w))
+        });
+        if applied {
+            self.act(|ctl| ctl.update_settings(|s| s.explorer_menu = on));
+        } else {
+            self.toast(ToastKind::Danger, ToastMessage::ExplorerMenuFailed);
+            self.force_redraw();
+        }
+    }
+
     // ---- Backups, data ----------------------------------------------------------------------
 
     /// The master password form's action. The passwords exist only in these arguments: they go
@@ -2711,7 +2736,9 @@ where
             if let Some(w) = core.window.upgrade() {
                 core.host.relabel_tray(crate::wording::tray_labels(&w));
                 if core.act(|ctl| ctl.settings().explorer_menu) {
-                    core.host
+                    // The words only: a failure is logged and the switch stays as it is.
+                    let _ = core
+                        .host
                         .set_explorer_menu(true, &crate::wording::explorer_labels(&w));
                 }
                 // Text worded in Rust is set only when it changes: reword the language list
@@ -2725,13 +2752,8 @@ where
         wire!(on_hello_unlock_toggled, |core, on| core.hello_toggled(on));
         wire!(on_close_to_tray_toggled, |core, on| core
             .act(|ctl| ctl.update_settings(|s| s.close_to_tray = on)));
-        wire!(on_explorer_menu_toggled, |core, on| {
-            if let Some(w) = core.window.upgrade() {
-                core.host
-                    .set_explorer_menu(on, &crate::wording::explorer_labels(&w));
-            }
-            core.act(|ctl| ctl.update_settings(|s| s.explorer_menu = on));
-        });
+        wire!(on_explorer_menu_toggled, |core, on| core
+            .explorer_menu_toggled(on));
         wire!(on_panel_in_taskbar_toggled, |core, on| {
             core.host.set_panel_in_taskbar(on);
             core.act(|ctl| ctl.update_settings(|s| s.panel_in_taskbar = on));

@@ -92,7 +92,9 @@ impl SaveMode {
 /// The files an Explorer right-click entry was used on, and what to save from them.
 ///
 /// Every path is absolute, free of control and reserved characters and within
-/// [`MAX_PATH_CHARS`]; there are one to [`MAX_SAVE_FILES`] of them. The paths are untrusted: the
+/// [`MAX_PATH_CHARS`]; there are up to [`MAX_SAVE_FILES`] of them, and none when every file of the
+/// selection was refused (a network share, a path that is too long): `left_out` then says how
+/// many, and the running instance tells the user nothing was added. The paths are untrusted: the
 /// running instance only reads them (a regular file under a size cap) and never runs them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SaveBatch {
@@ -100,33 +102,36 @@ pub struct SaveBatch {
     pub mode: SaveMode,
     /// The files, in the order Explorer gave them.
     pub paths: Vec<PathBuf>,
-    /// How many more files the selection had that did not fit (over [`MAX_SAVE_FILES`] or the
-    /// frame): the running instance says so in its toast.
+    /// How many more files the selection had that were refused or did not fit (a path that is not
+    /// an absolute drive path, over [`MAX_SAVE_FILES`] or the frame): the running instance says
+    /// so in its toast.
     pub left_out: usize,
 }
 
 impl SaveBatch {
-    /// The batch for the command-line words after `--save-files` or `--save-paths`. A selection
-    /// bigger than one frame keeps its first files and counts the rest.
+    /// The batch for the command-line words after `--save-files` or `--save-paths`. A word that is
+    /// not the absolute path of a file (a network share, a path that is too long, an empty word) is
+    /// counted in [`left_out`](Self::left_out), not an error: the user chose the file in Explorer,
+    /// so the answer is a toast, never a usage message. A selection bigger than one frame keeps
+    /// its first files and counts the rest.
     ///
     /// # Errors
     ///
-    /// [`RequestError::NoFiles`] for no words; [`RequestError::SavePath`] or
-    /// [`RequestError::Shape`] for a word that is not the absolute path of a file.
+    /// [`RequestError::NoFiles`] for no words.
     pub fn from_arguments(mode: SaveMode, words: &[&str]) -> Result<Self, RequestError> {
         if words.is_empty() {
             return Err(RequestError::NoFiles);
         }
-        let paths = words
+        let paths: Vec<PathBuf> = words
             .iter()
-            .map(|w| parse_save_path(w))
-            .collect::<Result<Vec<_>, _>>()?;
-        let total = paths.len();
+            .filter_map(|w| parse_save_path(w).ok())
+            .collect();
+        let refused = words.len() - paths.len();
         let fits = Self::fitting(&paths);
         Ok(Self {
             mode,
             paths: paths[..fits].to_vec(),
-            left_out: total - fits,
+            left_out: refused + paths.len() - fits,
         })
     }
 
@@ -362,8 +367,8 @@ pub fn encode(request: &Request) -> Vec<u8> {
 }
 
 /// The kind and payload of an Explorer save: the count left out, then one path per line. What does
-/// not fit (or is not a sendable path) is added to the count; a batch with nothing to send is a
-/// plain show.
+/// not fit (or is not a sendable path) is added to the count; a batch with no path and nothing
+/// left out is a plain show, and one with no path but a count is that count alone.
 fn save_payload(batch: &SaveBatch) -> (u8, String) {
     let kind = match batch.mode {
         SaveMode::Files => KIND_SAVE_FILES,
@@ -377,10 +382,10 @@ fn save_payload(batch: &SaveBatch) -> (u8, String) {
         .collect();
     let owned: Vec<PathBuf> = sendable.iter().map(PathBuf::from).collect();
     let fits = SaveBatch::fitting(&owned);
-    if fits == 0 {
+    let left_out = batch.left_out + (batch.paths.len() - fits);
+    if fits == 0 && left_out == 0 {
         return (KIND_SHOW, String::new());
     }
-    let left_out = batch.left_out + (batch.paths.len() - fits);
     let left_out = u16::try_from(left_out).unwrap_or(u16::MAX);
     let mut payload = left_out.to_string();
     for path in &sendable[..fits] {
@@ -398,7 +403,8 @@ fn read_save(mode: SaveMode, payload: &str) -> Option<SaveBatch> {
         .map(parse_save_path)
         .collect::<Result<Vec<_>, _>>()
         .ok()?;
-    (!paths.is_empty() && paths.len() <= MAX_SAVE_FILES).then_some(SaveBatch {
+    // A batch of nothing is no request: only a count of refused files can stand alone.
+    ((!paths.is_empty() || left_out > 0) && paths.len() <= MAX_SAVE_FILES).then_some(SaveBatch {
         mode,
         paths,
         left_out: usize::from(left_out),
@@ -507,6 +513,26 @@ impl<'a> Mailbox<'a> {
         let len = u16::try_from(frame.len()).unwrap_or(0);
         self.0[FRAME_AT..FRAME_AT + frame.len()].copy_from_slice(&frame);
         self.0[LEN_AT..LEN_AT + 2].copy_from_slice(&len.to_le_bytes());
+    }
+
+    /// Whether `request` can go in the box now without overwriting a pending Explorer save: the box
+    /// is empty, nothing pending is a save, or both are saves of the same mode (they are joined,
+    /// see [`Mailbox::put`]). A sender that is told no waits for the first instance to take the save.
+    #[must_use]
+    pub fn accepts(&self, request: &Request) -> bool {
+        match (self.pending(), request) {
+            (Some(Request::Save(earlier)), Request::Save(now)) => earlier.mode == now.mode,
+            (Some(Request::Save(_)), _) => false,
+            _ => true,
+        }
+    }
+
+    /// Whether a [`Request::Save`] is waiting in the box (left there). The first instance waits a
+    /// moment before it takes one, so the saves of the other launches Explorer started for the
+    /// same selection are joined into it ([`Mailbox::put`]).
+    #[must_use]
+    pub fn save_pending(&self) -> bool {
+        matches!(self.pending(), Some(Request::Save(_)))
     }
 
     /// The pending request, left in the box. `None` when nothing is pending or the frame fails
@@ -749,34 +775,101 @@ mod tests {
             SaveBatch::from_arguments(SaveMode::Files, &[]),
             Err(RequestError::NoFiles)
         );
+        // A word that is not the path of a file the instance could read is counted, never an
+        // error: the user picked the file in Explorer and gets a toast.
         for bad in [
             "note.txt",
             r"..\note.txt",
             r"C:note.txt",
             r"\\.\C:\note.txt",
             r"\\server\share\b.png",
+            r"\\wsl.localhost\Ubuntu\home\a.txt",
             "--hidden",
             "",
-        ] {
-            assert_eq!(
-                SaveBatch::from_arguments(SaveMode::Files, &[NOTE, bad]),
-                Err(RequestError::SavePath),
-                "{bad:?}"
-            );
-        }
-        for bad in [
             "C:\\a\nb.txt",
             "C:\\a\0b.txt",
             "C:\\a|b.txt",
             "C:\\a\"b.txt",
             r"\\?\C:\note.txt",
         ] {
-            assert_eq!(
-                SaveBatch::from_arguments(SaveMode::Paths, &[bad]),
-                Err(RequestError::Shape),
-                "{bad:?}"
-            );
+            for mode in [SaveMode::Files, SaveMode::Paths] {
+                let batch = SaveBatch::from_arguments(mode, &[NOTE, bad]).expect("counted");
+                assert_eq!(batch.paths, [PathBuf::from(NOTE)], "{bad:?}");
+                assert_eq!(batch.left_out, 1, "{bad:?}");
+                let only = SaveBatch::from_arguments(mode, &[bad]).expect("counted");
+                assert!(only.paths.is_empty(), "{bad:?}");
+                assert_eq!(only.left_out, 1, "{bad:?}");
+            }
         }
+        let too_long = format!("C:\\{}", "a".repeat(MAX_PATH_CHARS));
+        let batch = save(SaveMode::Files, &[too_long.as_str(), r"\\srv\s\a.txt"]);
+        assert_eq!(batch.paths.len(), 0);
+        assert_eq!(batch.left_out, 2);
+    }
+
+    #[test]
+    fn a_save_is_pending_until_it_is_taken_and_a_show_is_not_one() {
+        let mut bytes = vec![0u8; SECTION_BYTES];
+        let mut mailbox = Mailbox::over(&mut bytes).expect("a box");
+        assert!(!mailbox.save_pending());
+        mailbox.put(&Request::Show);
+        assert!(!mailbox.save_pending());
+        let one = SaveBatch::from_arguments(SaveMode::Files, &[r"C:\a.txt"]).expect("a batch");
+        mailbox.put(&Request::Save(one));
+        assert!(mailbox.save_pending());
+        assert!(mailbox.take().is_some());
+        assert!(!mailbox.save_pending());
+    }
+
+    #[test]
+    fn a_pending_save_is_not_overwritten_by_anything_that_cannot_join_it() {
+        let mut bytes = vec![0u8; SECTION_BYTES];
+        let mut mailbox = Mailbox::over(&mut bytes).expect("a box");
+        let files = SaveBatch::from_arguments(SaveMode::Files, &[r"C:\a.txt"]).expect("a batch");
+        let paths = SaveBatch::from_arguments(SaveMode::Paths, &[r"C:\a.txt"]).expect("a batch");
+        assert!(
+            mailbox.accepts(&Request::Show),
+            "an empty box takes anything"
+        );
+        mailbox.put(&Request::Save(files.clone()));
+        assert!(
+            mailbox.accepts(&Request::Save(files)),
+            "the same kind is joined"
+        );
+        assert!(
+            !mailbox.accepts(&Request::Save(paths)),
+            "the other kind would replace it"
+        );
+        assert!(!mailbox.accepts(&Request::Show));
+        assert!(!mailbox.accepts(&Request::OpenFile(r"C:\a.snipdeck".into())));
+        mailbox.take();
+        mailbox.put(&Request::Show);
+        assert!(mailbox.accepts(&Request::OpenFile(r"C:\a.snipdeck".into())));
+    }
+
+    #[test]
+    fn a_selection_that_was_all_refused_travels_as_its_count() {
+        for mode in [SaveMode::Files, SaveMode::Paths] {
+            let batch = save(mode, &[r"\\srv\s\a.txt", r"\\srv\s\b.txt", ""]);
+            let request = Request::Save(batch);
+            assert_eq!(decode(&encode(&request)), Ok(request.clone()));
+            let Request::Save(batch) = request else {
+                unreachable!()
+            };
+            assert_eq!(batch.paths.len(), 0);
+            assert_eq!(batch.left_out, 3);
+        }
+        // Joined in the mailbox with a save that has files, the count adds up.
+        let mut bytes = vec![0_u8; SECTION_BYTES];
+        let mut mailbox = Mailbox::over(&mut bytes).expect("box");
+        mailbox.put(&Request::Save(save(SaveMode::Files, &[r"\\srv\s\a.txt"])));
+        mailbox.put(&Request::Save(save(SaveMode::Files, &[NOTE])));
+        mailbox.put(&Request::Save(save(SaveMode::Files, &[r"\\srv\s\b.txt"])));
+        let Some(Request::Save(joined)) = mailbox.take() else {
+            panic!("a save waits");
+        };
+        assert_eq!(joined.paths, [PathBuf::from(NOTE)]);
+        assert_eq!(joined.left_out, 2);
     }
 
     #[test]
@@ -826,13 +919,27 @@ mod tests {
     }
 
     #[test]
-    fn a_save_with_nothing_sendable_is_a_plain_show() {
+    fn a_save_with_nothing_in_it_is_a_plain_show() {
         let batch = SaveBatch {
             mode: SaveMode::Files,
-            paths: vec![PathBuf::from("relative.txt")],
+            paths: Vec::new(),
             left_out: 0,
         };
         assert_eq!(decode(&encode(&Request::Save(batch))), Ok(Request::Show));
+    }
+
+    #[test]
+    fn a_path_the_frame_cannot_carry_is_counted_not_dropped() {
+        let batch = SaveBatch {
+            mode: SaveMode::Files,
+            paths: vec![PathBuf::from("relative.txt")],
+            left_out: 1,
+        };
+        let Ok(Request::Save(read)) = decode(&encode(&Request::Save(batch))) else {
+            panic!("a count");
+        };
+        assert_eq!(read.paths.len(), 0);
+        assert_eq!(read.left_out, 2);
     }
 
     #[test]

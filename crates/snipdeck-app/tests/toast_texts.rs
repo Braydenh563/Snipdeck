@@ -181,12 +181,13 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::PasteNextAtStart => 150,
         ToastMessage::ShortcutTip { .. } => 151,
         ToastMessage::NothingToCapture => 152,
-        ToastMessage::RestoredWith { .. } => 153,
-        ToastMessage::BoardRestored { .. } => 154,
+        ToastMessage::ExplorerMenuFailed => 153,
+        ToastMessage::RestoredWith { .. } => 154,
+        ToastMessage::BoardRestored { .. } => 155,
     }
 }
 
-const VARIANTS: usize = 155;
+const VARIANTS: usize = 156;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -540,6 +541,7 @@ fn samples() -> Vec<ToastMessage> {
             back: 0,
             total: 1,
         },
+        M::ExplorerMenuFailed,
     ]
 }
 

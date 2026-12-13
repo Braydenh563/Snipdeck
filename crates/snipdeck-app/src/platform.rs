@@ -702,8 +702,8 @@ pub fn sync_autostart(setting_on: bool, starts_visible: bool) {
     }
 }
 
-/// Adds Snipdeck's entries to Explorer's right-click menu (`on`) or removes them. Failures are
-/// only logged. It is also the start-up call: with the menu on it writes the entries that are
+/// Adds Snipdeck's entries to Explorer's right-click menu (`on`) or removes them. A failure is
+/// logged and returned as `false` (the Settings switch then stays as it was). It is also the start-up call: with the menu on it writes the entries that are
 /// missing or point at another copy of Snipdeck (a moved or reinstalled one), or carry another
 /// language's words, which is also how a new install gets them (an entry removed by hand comes back
 /// at the next start; the Settings switch is how to remove it for good); with it off it removes
@@ -711,14 +711,18 @@ pub fn sync_autostart(setting_on: bool, starts_visible: bool) {
 /// and not written. The Store build has none to write: its menu comes from the package manifest, and
 /// the switch and the words go to the handler DLL ([`snipdeck_platform::explorer_menu::STATE_KEY`]).
 /// Unverified on Windows.
-pub fn set_explorer_menu(on: bool, labels: &snipdeck_platform::explorer_menu::Labels) {
+#[must_use]
+pub fn set_explorer_menu(on: bool, labels: &snipdeck_platform::explorer_menu::Labels) -> bool {
     #[cfg(windows)]
     {
         if snipdeck_platform::windows::package::is_packaged() {
-            if let Err(error) = snipdeck_platform::windows::explorer_menu::set_state(on, labels) {
-                crate::warn!("Explorer menu: {error}");
-            }
-            return;
+            return match snipdeck_platform::windows::explorer_menu::set_state(on, labels) {
+                Ok(()) => true,
+                Err(error) => {
+                    crate::warn!("Explorer menu: {error}");
+                    false
+                }
+            };
         }
         // Off needs no executable: it removes whatever entries are there.
         let result = if on {
@@ -731,13 +735,18 @@ pub fn set_explorer_menu(on: bool, labels: &snipdeck_platform::explorer_menu::La
         } else {
             snipdeck_platform::windows::explorer_menu::set(None)
         };
-        if let Err(error) = result {
-            crate::warn!("Explorer menu: {error}");
+        match result {
+            Ok(()) => true,
+            Err(error) => {
+                crate::warn!("Explorer menu: {error}");
+                false
+            }
         }
     }
     #[cfg(not(windows))]
     {
         let _ = (on, labels);
+        true
     }
 }
 

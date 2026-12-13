@@ -128,6 +128,18 @@ class TemplateTests(unittest.TestCase):
         release = (mm.ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
         self.assertIn("snipdeck_shell.dll", release)
 
+    def test_the_release_makes_the_resource_index_and_the_docs_stage_the_dll(self):
+        """M21: makepri runs before makeappx, and every hand recipe stages the shell DLL."""
+        release = (mm.ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        step = release[release.index("Build the MSIX"):]
+        self.assertIn("makepri", step)
+        self.assertLess(step.index("makepri.FullName new"), step.index("makeappx.FullName pack"))
+        self.assertIn("resources.pri", step)
+        for doc in ("docs/packaging.md", "packaging/msix/README.md"):
+            text = (mm.ROOT / doc).read_text(encoding="utf-8")
+            self.assertIn("-p snipdeck-shell", text, doc)
+            self.assertIn("snipdeck_shell.dll", text, doc)
+
     def test_explorer_menu_verbs_apply_to_every_file(self):
         root = ET.fromstring(mm.fill(TEMPLATE, *ARGS).encode())
         types = [e.get("Type") for e in root.iter() if e.tag.endswith("}ItemType")]
