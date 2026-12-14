@@ -694,6 +694,9 @@ export component PanelWindow inherits Window {
     // Scroll offset of the list (<= 0), for tests and for the app to persist.
     out property <length> scroll-y: list.content-y;
     out property <length> list-height: list.height;
+    // The hairline above "+ New item" and the scrollbar beside the list, as the tests read them (window x).
+    out property <length> end-line-right: end-line.absolute-position.x - root.absolute-position.x + end-line.width;
+    out property <length> list-bar-left: list-bar.absolute-position.x - root.absolute-position.x + list-bar.visible-x;
     out property <bool> search-focused: search.has-focus || rest.has-focus;
     // The keyboard moved through the list (Tab into it, an arrow or page key): the current row draws the focus ring
     // while the list holds the focus. A click on a row, or the focus leaving, ends it.
@@ -2935,10 +2938,12 @@ export component PanelWindow inherits Window {
                     }
 
                     // The list scrolls above the "+ New item" row: a hairline marks where it ends once the rows overflow.
-                    if quick.visible && root.rows.length > 0 && !root.list-hidden && list.content-height > list.height: Rectangle {
+                    end-line := Rectangle {
+                        visible: quick.visible && root.rows.length > 0 && !root.list-hidden && list.content-height > list.height;
                         x: Space.s2;
                         y: list.height;
-                        width: parent.width - 2 * Space.s2;
+                        // Ends where the scrollbar's drawn part begins, so the hover well that widens it never sits under the line.
+                        width: list-bar.x + list-bar.visible-x - Space.s2;
                         height: 1px;
                         background: Theme.border-subtle;
                     }

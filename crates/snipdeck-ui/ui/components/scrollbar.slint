@@ -36,6 +36,8 @@ export component OverlayScrollbar inherits Rectangle {
     out property <length> well-w: well.width;
     out property <length> thumb-x: thumb.x;
     out property <length> thumb-w: thumb.width;
+    // The left edge of what is drawn: the hover well while active, else the thumb (the idle well is invisible).
+    out property <length> visible-x: root.active ? well.x : thumb.x;
     // Fills its parent (like any child Rectangle); only the strip at the right edge takes pointer events.
     visible: root.shown && root.enabled;
 
