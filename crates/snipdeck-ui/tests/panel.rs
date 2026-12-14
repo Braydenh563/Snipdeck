@@ -1203,10 +1203,10 @@ fn run_in_column(f: &Frame, x: u32, height: u32, colour: [u8; 3]) -> Option<(u32
 }
 
 #[test]
-fn a_right_handle_is_a_raised_tab_with_an_inner_border_and_rounded_inner_corners() {
-    for (dark, raised, border, app) in [
-        (false, RAISED_LIGHT, BORDER_STRONG, APP_LIGHT),
-        (true, RAISED_DARK, BORDER_STRONG, APP_DARK),
+fn a_right_handle_is_a_raised_tab_with_an_inner_border_and_square_corners() {
+    for (dark, raised, border) in [
+        (false, RAISED_LIGHT, BORDER_STRONG),
+        (true, RAISED_DARK, BORDER_STRONG),
     ] {
         let h = handle((6, 480), 2, dark);
         let f = render(&h);
@@ -1219,25 +1219,43 @@ fn a_right_handle_is_a_raised_tab_with_an_inner_border_and_rounded_inner_corners
                 "raised fill at x={x} (dark={dark})"
             );
         }
-        // The ends are bordered too, and the inner corners are rounded: the corner pixel is the window's.
+        // The ends are bordered too, and the corners are square: the corner pixel is the border's, never
+        // the opaque window's.
         assert_eq!(f.pixel(5, 0), border, "top end border (dark={dark})");
         assert_eq!(f.pixel(5, 479), border, "bottom end border (dark={dark})");
-        assert_eq!(
-            f.pixel(0, 0),
-            app,
-            "top inner corner is rounded (dark={dark})"
-        );
-        assert_eq!(
-            f.pixel(0, 479),
-            app,
-            "bottom inner corner is rounded (dark={dark})"
-        );
+        assert_eq!(f.pixel(0, 0), border, "top inner corner (dark={dark})");
+        assert_eq!(f.pixel(0, 479), border, "bottom inner corner (dark={dark})");
         // No full-height accent strip any more.
         assert_ne!(
             f.pixel(3, 100),
             ACCENT,
             "the strip is not the accent (dark={dark})"
         );
+    }
+}
+
+/// Owner bug (Windows): the collapsed strip's window is opaque (`window_kind::TRANSPARENT` is false), so
+/// any pixel the tab does not cover shows the window background: opaque black corners in the dark theme.
+/// The tab must therefore cover every pixel of its window: no pixel of the window background is left.
+#[test]
+fn a_collapsed_handle_leaves_no_window_background_corners() {
+    for (edge, size) in [
+        (1, (6, 160)),
+        (2, (6, 160)),
+        (3, (160, 6)),
+        (4, (160, 6)),
+    ] {
+        for (dark, app) in [(false, APP_LIGHT), (true, APP_DARK)] {
+            let f = render(&handle(size, edge, dark));
+            let stray: Vec<(u32, u32)> = (0..size.0)
+                .flat_map(|x| (0..size.1).map(move |y| (x, y)))
+                .filter(|&(x, y)| f.pixel(x, y) == app)
+                .collect();
+            assert!(
+                stray.is_empty(),
+                "edge {edge}, dark={dark}: window-background pixels {stray:?}"
+            );
+        }
     }
 }
 
@@ -1277,7 +1295,7 @@ fn a_left_handle_borders_its_right_side() {
         "no border against the screen"
     );
     assert_eq!(f.pixel(0, 0), BORDER_STRONG, "top end border");
-    assert_eq!(f.pixel(5, 0), APP_LIGHT, "top inner corner is rounded");
+    assert_eq!(f.pixel(5, 0), BORDER_STRONG, "top inner corner is square");
 }
 
 #[test]
@@ -1286,7 +1304,7 @@ fn a_top_handle_borders_its_bottom_side_and_runs_its_pill_along_the_strip() {
     let f = render(&h);
     assert_eq!(f.pixel(100, 5), BORDER_STRONG, "inner border");
     assert_eq!(f.pixel(100, 0), RAISED_DARK, "no border against the screen");
-    assert_eq!(f.pixel(0, 5), APP_DARK, "inner corner is rounded");
+    assert_eq!(f.pixel(0, 5), BORDER_STRONG, "inner corner is square");
     let xs: Vec<u32> = (0..480).filter(|&x| f.pixel(x, 2) == ACCENT).collect();
     assert_eq!(
         (xs[0], xs[xs.len() - 1]),

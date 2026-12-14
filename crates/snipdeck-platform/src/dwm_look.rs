@@ -75,7 +75,7 @@ pub fn round_corners(build: u32) -> Option<DwmSetting> {
 
 /// The settings for the Panel window while it is the collapsed dock strip (`collapsed`) and when
 /// it is open again. Windows 11 rounds the window and draws a 1px border round it; on the 6px strip
-/// that shows as an arc facing the wrong way, because the strip draws its own rounded inner corners.
+/// that shows as an arc facing the wrong way, because the strip is a square-cornered tab.
 /// So the strip asks for square corners and no border, and the open Panel for the round corners
 /// and the default border again. Nothing on Windows 10 (no such attributes).
 #[must_use]
