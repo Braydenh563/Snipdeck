@@ -1,10 +1,11 @@
-import { Theme, Space, Radius } from "../theme.slint";
+import { Theme, Space } from "../theme.slint";
 
 // DESIGN.md §5 Panel: the strip a docked Panel collapses to. The window is exactly this component, a
 // few pixels thick (6px, set by the host) along one screen edge. It is a raised tab, like the Panel's
 // own surface: `bg-overlay` with a 1px `border-strong` on the inner side and both ends (>= 4:1 against a
-// white or a black wallpaper, so the tab is findable on either), the inner corners rounded, the screen
-// side open. The accent shows only as the grip, a 2px pill in the middle in the colour of the list on
+// white or a black wallpaper, so the tab is findable on either), the corners square, the screen
+// side open. The window is opaque, so the tab covers every pixel of it: a rounded corner would leave
+// the window background showing as an opaque square (owner bug, Windows). The accent shows only as the grip, a 2px pill in the middle in the colour of the list on
 // show; hovering lengthens it and fills the tab with `bg-overlay-hover`. Hovering it or clicking it
 // opens the Panel (the app decides which, from the Dock setting); the handle only reports. It never takes keyboard focus: the
 // Panel hotkey is the keyboard way in. The accessible name says what the button does ("Open Snipdeck Panel"). The 6px thickness is the
@@ -23,25 +24,24 @@ export component DockHandle inherits Rectangle {
     callback hovered(on: bool);
     callback clicked();
 
-    property <length> r: Radius.sm;
+    // How far the tab overhangs the screen side, so its border there falls outside the window.
+    property <length> overhang: 1px;
     property <length> pill-w: Space.s0-5;
     property <length> pill-l: touch.has-hover ? Space.s8 : Space.s5;
 
-    // Outside the rounded inner corners the window's own background shows.
+    // Nothing of this shows: the tab below covers the whole window.
     background: Theme.bg-app;
     clip: true;
     accessible-role: button;
     accessible-label: root.label;
     accessible-action-default => { root.clicked(); }
 
-    // The tab overhangs the screen side by its radius, so only the inner corners are rounded and the
-    // screen side has no border.
+    // The tab overhangs the screen side, so the screen side has no border.
     Rectangle {
-        x: root.edge == 1 ? -root.r : 0;
-        y: root.edge == 3 ? -root.r : 0;
-        width: root.vertical ? root.width + root.r : root.width;
-        height: root.vertical ? root.height : root.height + root.r;
-        border-radius: root.r;
+        x: root.edge == 1 ? -root.overhang : 0;
+        y: root.edge == 3 ? -root.overhang : 0;
+        width: root.vertical ? root.width + root.overhang : root.width;
+        height: root.vertical ? root.height : root.height + root.overhang;
         border-width: 1px;
         border-color: Theme.border-strong;
         background: touch.has-hover ? Theme.bg-overlay-hover : Theme.bg-overlay;
