@@ -1239,12 +1239,7 @@ fn a_right_handle_is_a_raised_tab_with_an_inner_border_and_square_corners() {
 /// The tab must therefore cover every pixel of its window: no pixel of the window background is left.
 #[test]
 fn a_collapsed_handle_leaves_no_window_background_corners() {
-    for (edge, size) in [
-        (1, (6, 160)),
-        (2, (6, 160)),
-        (3, (160, 6)),
-        (4, (160, 6)),
-    ] {
+    for (edge, size) in [(1, (6, 160)), (2, (6, 160)), (3, (160, 6)), (4, (160, 6))] {
         for (dark, app) in [(false, APP_LIGHT), (true, APP_DARK)] {
             let f = render(&handle(size, edge, dark));
             let stray: Vec<(u32, u32)> = (0..size.0)
