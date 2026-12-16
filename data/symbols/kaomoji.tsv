@@ -1,0 +1,658 @@
+# Snipdeck kaomoji: hand-written for this repository (GPL-3.0-only, like the app).
+# Columns (tab-separated): id, group, text, tags (comma-separated, 2 to 5, English).
+# Groups: joy love sad angry surprise shrug greet sorry animals actions.
+# Texts are pasted exactly as written. Keep ids stable: they are saved in users' recents.
+# Validated by scripts/symbols.py (unique ids and texts, group names, tag counts).
+joy-smile	joy	(^_^)	smile,happy,content
+joy-grin	joy	(^▽^)	grin,happy,open mouth
+joy-beam	joy	(＾◡＾)	smile,beam,gentle
+joy-cheer	joy	＼(^o^)／	cheer,hooray,arms up,yay
+joy-hooray	joy	\(≧▽≦)/	hooray,excited,celebrate
+joy-sparkle	joy	(๑˃◡˂)ﻭ	sparkle,cute,happy,cheer
+joy-eyes-closed	joy	(´▽`)	content,relaxed,pleased
+joy-blush-smile	joy	(⌒‿⌒)	smile,warm,pleased
+joy-giggle	joy	(≧◡≦)	giggle,happy,sweet
+joy-laugh	joy	(＾▽＾)	laugh,happy,grin
+joy-lol	joy	(^o^)	laugh,open mouth,happy
+joy-xd	joy	(≧∀≦)	laugh,xd,hilarious
+joy-tears-of-joy	joy	(´∀｀)	laugh,mellow,happy
+joy-hahaha	joy	ヽ(°〇°)ﾉ	shout,laugh,loud,excited
+joy-sing	joy	♪(´▽｀)	sing,music,happy,humming
+joy-dance	joy	♪┏(・o･)┛♪	dance,music,party
+joy-dance-two	joy	┏(＾0＾)┛┗(＾0＾)┓	dance,party,duo,music
+joy-party	joy	(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧	party,sparkles,magic,celebrate
+joy-confetti	joy	٩(◕‿◕)۶	celebrate,hands up,excited
+joy-thumbs-up	joy	(•̀◡•́)و	thumbs up,confident,good
+joy-proud	joy	(￣ω￣)	proud,smug,content
+joy-star-eyes	joy	(★‿★)	star eyes,wow,amazed,love
+joy-wink	joy	(^_~)	wink,playful,flirt
+joy-wink-star	joy	(｡•̀◡-)✧	wink,sparkle,cute
+joy-tongue	joy	(＾ｰ^)ノ	playful,wave,silly
+joy-silly	joy	(^ε^)	silly,kiss face,playful
+joy-peace	joy	(^‿^)v	peace,victory,smile
+joy-victory	joy	ヽ(・∀・)ﾉ	victory,hooray,cheerful
+joy-bounce	joy	ヾ(＾∇＾)	bounce,happy,cheerful
+joy-chill	joy	(◠ω◠)	chill,cute,relaxed
+joy-relieved	joy	(´ー｀)	relieved,calm,sigh
+love-heart-eyes	love	(♥ω♥)	love,heart eyes,adore
+love-heart-smile	love	(◍•◡•◍)❤	love,heart,sweet
+love-kiss	love	(^3^)	kiss,love,smooch
+love-kiss-heart	love	(´,,•ω•,,)♡	kiss,love,cute,heart
+love-blow-kiss	love	(˘³˘)♥	kiss,love,blow kiss
+love-hug	love	(つ≧▽≦)つ	hug,embrace,love
+love-big-hug	love	⊂((・▽・))⊃	hug,embrace,cuddle
+love-hug-me	love	(づ｡◕‿‿◕｡)づ	hug,cuddle,reach out
+love-cuddle	love	(っ˘ω˘ς)	cuddle,cozy,sleepy,sweet
+love-blush	love	(⁄ ⁄>⁄ ▽ ⁄<⁄ ⁄)	blush,shy,embarrassed
+love-shy-smile	love	(*^‿^*)	shy,smile,blush
+love-flustered	love	(〃´∀｀〃)	blush,flustered,happy
+love-in-love	love	(♡´▽`♡)	in love,happy,hearts
+love-hearts-around	love	♡＼(￣▽￣)／♡	hearts,love,joy,dance
+love-adore	love	(*¯︶¯*)	adore,content,peaceful
+love-sweet	love	(´• ω •`)♡	sweet,tender,love,cute
+love-bouquet	love	(´∀`)♡	love,pleased,sweet
+love-flower	love	(◕‿◕✿)	flower,cute,gentle
+love-give-flower	love	(◠‿◠)✿	flower,gift,gentle
+love-gift-heart	love	(•‿•)ﾉ♡	gift,heart,offer
+love-wedding	love	(•◡•)/♡	love,wave,sweet
+love-couple	love	(´｡• ◡ •｡`) ♡	couple,love,sweet
+love-sleepy-love	love	(´-ω-`)♡	love,sleepy,soft
+love-heart-hands	love	(ﾉ´з`)ノ♡	love,kiss,blow kiss
+love-bear-hug	love	ʕっ•ω•ʔっ	hug,bear,cuddle
+love-squish	love	(*≧ω≦)	squish,happy,adore
+love-secret-crush	love	(・・ )♡	crush,shy,secret
+love-lovestruck	love	(๑>◡<๑)	lovestruck,cute,happy
+love-warm	love	(｡♥‿♥｡)	warm,love,smitten
+love-aww	love	(◡‿◡✿)	aww,gentle,flower
+love-forever	love	(♥‿♥)	forever,love,heart
+love-handholding	love	(⌒_⌒;)つ	hold,hand,care
+sad-cry	sad	(T_T)	cry,sad,tears
+sad-sob	sad	(ToT)	sob,cry,tears,sad
+sad-tears	sad	(;_;)	tears,sad,crying
+sad-waterfall	sad	(╥﹏╥)	waterfall,tears,crying,sad
+sad-weeping	sad	(ಥ﹏ಥ)	weeping,sad,heartbroken
+sad-wail	sad	(个_个)	wail,cry,loud
+sad-down	sad	(´；ω；`)	down,tears,sad
+sad-blue	sad	(._.)	blue,sad,quiet
+sad-frown	sad	(︶︹︶)	frown,sad,unhappy
+sad-pout	sad	(´･_･`)	pout,sad,sulk
+sad-lonely	sad	(つω`｡)	lonely,sad,hiding
+sad-sulk	sad	(´-﹏-`；)	sulk,sad,worried
+sad-drooping	sad	(._. )	drooping,sad,tired
+sad-gloomy	sad	(-_-;)	gloomy,tired,nervous
+sad-heartbroken	sad	(┳Д┳)	heartbroken,sob,devastated
+sad-broken	sad	(T⌓T)	broken,tears,sad
+sad-sniffle	sad	(｡•́︿•̀｡)	sniffle,sad,worried
+sad-rain	sad	(｡•́︿•̀｡)☂	rain,sad,gloomy
+sad-sigh	sad	(−_−)	sigh,tired,meh
+sad-exhausted	sad	(×_×)	exhausted,dead,done
+sad-defeated	sad	orz	defeated,despair,kneel
+sad-despair	sad	_(:3」∠)_	despair,collapse,lazy,flop
+sad-crumble	sad	(ノ_<。)	crumble,cry,wipe tears
+sad-ugly-cry	sad	(ノДT)	ugly cry,sob,tears
+sad-mourn	sad	(´；Д；`)	mourn,sob,sad
+sad-wipe	sad	(つд⊂)	wipe tears,cry,sad
+sad-comfort	sad	(;ω;)	comfort,sad,tears
+sad-hurt	sad	(>_<)	hurt,pain,ouch
+sad-ouch	sad	(>﹏<)	ouch,pain,wince
+sad-big-sad	sad	｡･ﾟﾟ*(>д<)*ﾟﾟ･｡	crying,wailing,tears,sad
+sad-miss-you	sad	(´･ω･`)	miss you,sad,wistful
+sad-wistful	sad	(◞‸◟)	wistful,pensive,sad
+angry-mad	angry	(｀Д´)	mad,angry,grr
+angry-rage	angry	(╬ಠ益ಠ)	rage,furious,angry
+angry-furious	angry	(ノಠ益ಠ)ノ	furious,rage,yell
+angry-grr	angry	(`皿´＃)	grr,angry,steam
+angry-fume	angry	(＃｀Д´)	fume,angry,mad
+angry-steam	angry	ヽ(`Д´)ﾉ	steam,angry,yelling
+angry-glare	angry	(¬_¬)	glare,annoyed,side eye
+angry-side-eye	angry	(￢_￢)	side eye,suspicious,glare
+angry-stare	angry	(ಠ_ಠ)	stare,disapproval,judging
+angry-unamused	angry	(눈_눈)	unamused,stare,annoyed
+angry-grumpy	angry	(｀へ´)	grumpy,annoyed,mad
+angry-pout	angry	(｀ε´)	pout,sulk,mad
+angry-huff	angry	(｡`ω´｡)	huff,annoyed,pout
+angry-cheeks	angry	(＃`ε´)	puffed cheeks,annoyed,angry
+angry-tsk	angry	(¬‿¬)	tsk,smug,annoyed
+angry-punch	angry	(ง'̀-'́)ง	punch,fight,ready
+angry-fight	angry	(ง •̀_•́)ง	fight,ready,challenge
+angry-boxing	angry	(ᕗ ͜ʖ ᕗ)	boxing,challenge,fight
+angry-shake-fist	angry	(ノ｀Д´)ノ	shake fist,angry,yell
+angry-bang	angry	(╯°□°)╯	bang,angry,smash
+angry-rant	angry	＼(`Д´)／	rant,yell,angry
+angry-volcano	angry	(凸ಠ益ಠ)凸	furious,volcano,rude
+angry-annoyed	angry	(；一_一)	annoyed,tired,irritated
+angry-irritated	angry	(－‸ლ)	irritated,facepalm,tired
+angry-boiling	angry	୧(๑•̀⌄•́๑)૭	determined,boiling,fight
+angry-snarl	angry	(`⌓´)	snarl,grr,mad
+angry-hmph	angry	(￣^￣)	hmph,proud,annoyed
+angry-bored-glare	angry	(‿ˠ‿)	smirk,glare,plotting
+angry-vengeful	angry	(¬‿¬ )	vengeful,smirk,plotting
+angry-fed-up	angry	(；￣Д￣)	fed up,done,tired
+angry-seething	angry	(҂◡_◡)	seething,determined,angry
+surprise-wow	surprise	(°o°)	wow,surprised,open mouth
+surprise-gasp	surprise	(°ロ°)	gasp,shock,surprised
+surprise-shock	surprise	Σ(°△°;)︴	shock,horror,pale
+surprise-stunned	surprise	(⊙_⊙)	stunned,wide eyes,staring
+surprise-big-eyes	surprise	(◎_◎)	wide eyes,surprised,staring
+surprise-eyes-pop	surprise	(⊙o⊙)	eyes pop,amazed,shock
+surprise-oh	surprise	(・o・)	oh,surprised,small
+surprise-whoa	surprise	(；ﾟДﾟ)	whoa,shock,startled
+surprise-scream	surprise	Σ(ﾟДﾟ)	scream,shock,horror
+surprise-horror	surprise	(ﾟДﾟ;)	horror,scared,shock
+surprise-ghost	surprise	(ﾟ∀ﾟ)ｱﾋｬ	surprise,laugh,crazy
+surprise-startled	surprise	∑(O_O;)	startled,jump,shock
+surprise-flinch	surprise	(;°Д°)	flinch,scared,startled
+surprise-disbelief	surprise	(ʘ‿ʘ)	disbelief,wide eyes,amazed
+surprise-mind-blown	surprise	(ﾉ⊙ロ⊙)ﾉ	mind blown,amazed,shock
+surprise-bubbling	surprise	(๑•́ ₃ •̀๑)	surprised,sweet,hmm
+surprise-amazed	surprise	(☆ο☆)	amazed,star eyes,wow
+surprise-sparkle-wow	surprise	(✧ω✧)	wow,sparkle,amazed
+surprise-gleam	surprise	(☆▽☆)	gleam,star eyes,wow
+surprise-confused	surprise	(・・?)	confused,puzzled,question
+surprise-puzzled	surprise	(・_・?)	puzzled,huh,question
+surprise-huh	surprise	(°~°)?	huh,confused,question
+surprise-hmm	surprise	(・ω・)?	hmm,thinking,question
+surprise-dizzy	surprise	(@_@)	dizzy,hypnotized,confused
+surprise-spiral	surprise	(＠_＠;)	dizzy,spiral,confused
+surprise-faint	surprise	(+_+)	faint,dizzy,knocked out
+surprise-speechless	surprise	(-_-;)・・・	speechless,awkward,sweat
+surprise-sweat-drop	surprise	(^_^;)	sweat drop,nervous,awkward
+surprise-nervous	surprise	(；・∀・)	nervous,awkward,uneasy
+surprise-eep	surprise	(。□。)	eep,gasp,startled
+surprise-jaw-drop	surprise	(ﾟoﾟ;;)	jaw drop,awe,shock
+shrug-classic	shrug	¯\_(ツ)_/¯	shrug,whatever,idk,dunno
+shrug-shy	shrug	¯\(°_o)/¯	shrug,confused,idk
+shrug-meh	shrug	¯\_(ʘ_ʘ)_/¯	shrug,meh,idk
+shrug-tilted	shrug	┐(´д`)┌	shrug,sigh,whatever
+shrug-sigh	shrug	┐(￣ヘ￣)┌	shrug,sigh,give up
+shrug-oh-well	shrug	┐('～`；)┌	shrug,oh well,helpless
+shrug-helpless	shrug	┐(´～`)┌	helpless,shrug,shake head
+shrug-clueless	shrug	┐(‘ー`)┌	clueless,shrug,whatever
+shrug-dunno	shrug	(・_・ヾ	dunno,confused,scratch head
+shrug-scratch	shrug	(・・；)ゞ	scratch head,confused,nervous
+shrug-shrug-two	shrug	ヽ(ー_ー )ノ	shrug,hands up,meh
+shrug-hands-up	shrug	ヽ(´ー｀)ノ	hands up,calm,whatever
+shrug-calm	shrug	(｀ー´)	calm,shrug,fine
+shrug-fine	shrug	(￣ー￣)	fine,okay,meh
+shrug-whatever	shrug	(￢‿￢ )	whatever,meh,suspicious
+shrug-unbothered	shrug	(¬_¬ )	unbothered,meh,side eye
+shrug-flat	shrug	(-_-)	flat,neutral,unbothered
+shrug-deadpan	shrug	(._.)ゞ	deadpan,neutral,dull
+shrug-blank	shrug	(・_・)	blank,neutral,straight face
+shrug-poker	shrug	( ･_･)	poker face,neutral,blank
+shrug-neutral	shrug	(・ー・)	neutral,straight,indifferent
+shrug-ellipsis	shrug	(・・・)	ellipsis,silence,awkward
+shrug-tumbleweed	shrug	(　´_ゝ`)	tumbleweed,bored,smug
+shrug-bored	shrug	(－ω－)	bored,sleepy,meh
+shrug-yawn	shrug	(´ρ`)	yawn,tired,bored
+shrug-mellow	shrug	(´～`)	mellow,chill,shrug
+shrug-maybe	shrug	(￣～￣;)	maybe,hmm,uncertain
+shrug-unsure	shrug	(・へ・)	unsure,doubt,hmm
+shrug-doubt	shrug	(¬з¬)	doubt,skeptical,hmm
+shrug-skeptical	shrug	(눈_눈 )	skeptical,doubt,unconvinced
+shrug-thinking	shrug	(￣ω￣;)	thinking,hmm,pondering
+shrug-eh	shrug	(ー_ー;)	eh,meh,awkward
+greet-hello	greet	(＾∇＾)ノ	hello,hi,wave
+greet-wave	greet	(^_^)/	wave,hi,hello
+greet-wave-two	greet	( ´ ▽ ` )ﾉ	wave,hello,friendly
+greet-hi	greet	(・ω・)ノ	hi,hello,wave
+greet-hey	greet	ヾ(・ω・)ノ	hey,hello,wave
+greet-bye	greet	(´• ω •`)ﾉ	bye,goodbye,wave
+greet-bye-bye	greet	ヾ(＾-＾)ノ	bye bye,goodbye,wave
+greet-see-you	greet	(^-^)ゞ	see you,salute,goodbye
+greet-salute	greet	(｀・ω・´)ゞ	salute,yes sir,respect
+greet-salute-two	greet	ヾ(｡･ω･｡)ゞ	salute,greeting,respect
+greet-bow	greet	m(_ _)m	bow,thanks,respect,please
+greet-bow-deep	greet	orz=3	bow,deep,apology,thanks
+greet-thanks	greet	(*^^*)ゞ	thanks,grateful,nod
+greet-thank-you	greet	(´▽`ʃ♡ƪ)	thank you,sweet,grateful
+greet-good-morning	greet	(๑˃̵◡˂̵)و	good morning,energetic,hello
+greet-good-night	greet	(－ω－) zzZ	good night,sleep,zzz
+greet-sleepy-night	greet	(-.-)Zzz...	sleep,night,zzz
+greet-morning-yawn	greet	(´〜｀*) ｱﾌｧ	morning,yawn,sleepy
+greet-welcome	greet	(*´▽`*)ノ	welcome,hello,warm
+greet-welcome-back	greet	ヽ(*⌒▽⌒*)ﾉ	welcome back,cheer,hello
+greet-nice-to-meet	greet	(＾ー＾)ノ	nice to meet you,hello,friendly
+greet-cheers	greet	(＾∀＾)ノ□	cheers,toast,drink
+greet-toast	greet	(^o^)ノ□	toast,cheers,drink
+greet-high-five	greet	(ノ^o^)ノ ヽ(^o^ヽ)	high five,celebrate,friends
+greet-fist-bump	greet	(ᗒᗩᗕ)ᕗ	fist bump,solidarity,cheers
+greet-okay	greet	(｀・ω・´)b	ok,thumbs up,good
+greet-nod	greet	(´･ω･`)ゞ	nod,agree,yes
+greet-yes	greet	(＾ω＾)b	yes,agree,thumbs up
+greet-no	greet	(×ω×)	no,refuse,cross
+greet-please	greet	(人 •͈◡•͈)	please,beg,pray
+greet-pray	greet	(⁎˃ᆺ˂)	please,pray,hope
+sorry-bow	sorry	m(_ _;)m	sorry,bow,apology
+sorry-deep-bow	sorry	m(;_;)m	sorry,deep bow,apology,tears
+sorry-apologize	sorry	(´；ω；`)ゞ	apologize,sorry,tears
+sorry-forgive-me	sorry	(人´∀`)	forgive me,please,sorry
+sorry-oops	sorry	(>人<;)	oops,sorry,please
+sorry-oops-two	sorry	(^_^;)ゞ	oops,sorry,sweat
+sorry-my-bad	sorry	(ノд`)	my bad,oops,sorry
+sorry-sheepish	sorry	(*ﾉω･*)	sheepish,shy,sorry
+sorry-embarrassed	sorry	(〃ω〃)	embarrassed,shy,blush
+sorry-hide	sorry	(/ω＼)	hide,shy,embarrassed
+sorry-hide-face	sorry	(⁄ ⁄•⁄ω⁄•⁄ ⁄)	hide face,embarrassed,shy
+sorry-peek	sorry	(・Д・)ノ	peek,sorry,hello
+sorry-guilty	sorry	(._.;)	guilty,sorry,nervous
+sorry-ashamed	sorry	(ーー;)	ashamed,guilty,sweat
+sorry-regret	sorry	(´Д`)	regret,sorry,sigh
+sorry-mea-culpa	sorry	(-_-;)ゞ	sorry,mea culpa,tired
+sorry-forgive	sorry	(・人・)	forgive,pray,please
+sorry-beg	sorry	(*ノω<*)	beg,please,sorry
+sorry-beg-tears	sorry	(ノ_ヽ)	beg,tears,sorry
+sorry-hold-on	sorry	(;一_一)	hold on,sorry,wait
+sorry-wait	sorry	(´∩｀。)	wait,sorry,please
+sorry-excuse	sorry	(；^ω^)	excuse,sorry,nervous
+sorry-nervous-laugh	sorry	(ﾉ∀`)	nervous laugh,oops,sorry
+sorry-bad-timing	sorry	(´-ω-`;)	bad timing,sorry,awkward
+sorry-sorry-hug	sorry	(つ﹏<。)	sorry,hug,tears
+sorry-apology-gift	sorry	(｡•́︿•̀｡)ゞ	apology,sorry,sad
+sorry-tiny-sorry	sorry	(｡｡•﹏•｡｡)	tiny sorry,shy,small
+sorry-i-tried	sorry	(´･_･`)ゞ	i tried,sorry,sigh
+sorry-promise	sorry	(｀・ω・´)ゞ✧	promise,sorry,determined
+sorry-make-up	sorry	(＾～＾;)ゞ	make up,sorry,hopeful
+animals-cat	animals	(=^･ω･^=)	cat,kitty,neko
+animals-cat-two	animals	(=^･^=)	cat,kitty,face
+animals-cat-grin	animals	(=①ω①=)	cat,eyes,cute
+animals-cat-paw	animals	ฅ^•ﻌ•^ฅ	cat,paws,cute
+animals-cat-lazy	animals	(=ↀωↀ=)	cat,sparkle eyes,pet
+animals-cat-sleep	animals	(=￣ω￣=)	cat,sleepy,calm
+animals-cat-smug	animals	(=｀ω´=)	cat,smug,annoyed
+animals-cat-surprised	animals	(=ΦｪΦ=)	cat,surprised,round eyes
+animals-cat-kiss	animals	(=^･_･^=)ﾉ	cat,wave,hello
+animals-cat-loaf	animals	(=ﾟωﾟ)ﾉ	cat,wave,hello
+animals-dog	animals	U^ェ^U	dog,puppy,face
+animals-dog-two	animals	∪･ω･∪	dog,puppy,sweet
+animals-dog-happy	animals	＼(U・ω・U)／	dog,happy,cheer
+animals-bear	animals	ʕ•ω•ʔ	bear,cute,face
+animals-bear-two	animals	ʕ´•ω•`ʔ	bear,sweet,face
+animals-bear-hug	animals	ʕ っ•ω•ʔっ	bear,hug,cuddle
+animals-bunny	animals	(・x・)	bunny,rabbit,face
+animals-bunny-two	animals	(\(\	bunny,rabbit,ears
+animals-bunny-ears	animals	(\_/)	bunny,rabbit,ears
+animals-bunny-hop	animals	(｡･ω･｡)ﾉ♡	bunny,hop,cute
+animals-mouse	animals	~(‾▿‾)~	mouse,wiggle,silly
+animals-pig	animals	(´(00)`)	pig,snout,face
+animals-pig-two	animals	(￣(エ)￣)	pig,bear,face
+animals-owl	animals	(◉Θ◉)	owl,round eyes,bird
+animals-owl-two	animals	{•̃_•̃}	owl,wise,bird
+animals-bird	animals	(・θ・)	bird,beak,tweet
+animals-bird-two	animals	＜(・ω・)＞	bird,flap,tweet
+animals-penguin	animals	(•ө•)	penguin,beak,cute
+animals-penguin-waddle	animals	<(°)>	penguin,waddle,bird
+animals-fish	animals	>°)))彡	fish,swim,sea
+animals-fish-two	animals	><(((°>	fish,swim,sea
+animals-whale	animals	∪^∪≈≈	whale,sea,spout
+animals-crab	animals	(\/)(°,,,°)(\/)	crab,claws,sea
+animals-frog	animals	@(-.-)@	frog,eyes,pond
+animals-frog-two	animals	(°ω°)	frog,round eyes,cute
+animals-monkey	animals	(°^°)	monkey,face,hands
+animals-monkey-hear	animals	(⊙ω⊙)	monkey,wide eyes,curious
+animals-sheep	animals	@( * O * )@	sheep,wool,fluffy
+animals-cow	animals	(__)(oo)	cow,moo,face
+animals-bat	animals	/\^._.^/\	bat,wings,spooky
+animals-spider	animals	/╲/\╭(O ω O)╮/\╱\	spider,legs,spooky
+animals-snail	animals	@_/	snail,slow,shell
+animals-snake	animals	~~~~~(°_°)	snake,hiss,slither
+animals-chick	animals	(•̀◡•́)ʻ	chick,tweet,cute
+actions-table-flip	actions	(╯°□°）╯︵ ┻━┻	table flip,angry,rage,flip
+actions-table-flip-two	actions	(ノಠ益ಠ)ノ彡┻━┻	table flip,furious,rage
+actions-table-put-back	actions	┬─┬ ノ( ゜-゜ノ)	table,put back,calm down
+actions-table-restore	actions	┬─┬ノ( º _ ºノ)	table,restore,sorry
+actions-double-flip	actions	┻━┻ ︵ヽ(`Д´)ﾉ︵ ┻━┻	double table flip,rage,flip
+actions-flip-everything	actions	(ノ°ロ°)ノ︵ ┻━┻	table flip,shock,flip
+actions-throw	actions	(ﾉ-_-)ﾉ~┻━┻	throw,table,annoyed
+actions-facepalm-two	actions	(눈‸눈)	facepalm,tired,disbelief
+actions-facepalm-three	actions	(ー_ー)!!	facepalm,oh no,disbelief
+actions-magic	actions	(∩｀-´)⊃━☆ﾟ.*･｡ﾟ	magic,wand,sparkles
+actions-wizard	actions	(ﾉ･ω･)ﾉ･ﾟ✧	magic,spell,sparkles
+actions-shoot	actions	(☞ﾟヮﾟ)☞	point,finger gun,you
+actions-point	actions	☜(ﾟヮﾟ☜)	point,that way,you
+actions-finger-gun	actions	(＾ω＾)☞	point,finger gun,hey
+actions-run	actions	ε=ε=ε=┌(;*´Д`)ﾉ	run,escape,hurry
+actions-run-away	actions	ε=ε=ε=(~￣▽￣)~	run away,sneak,quick
+actions-sneak	actions	(￣▽￣)ノ┈┈┈┈	sneak,peek,wave
+actions-dash	actions	=͟͟͞͞(((((ง•̀_•́)ง	dash,rush,run
+actions-sleep	actions	(－.－)...zzz	sleep,zzz,tired
+actions-sleepy	actions	(-ω-)zzZ	sleepy,zzz,nap
+actions-nap	actions	(´-ω-`)zzz	nap,sleep,cozy
+actions-coffee	actions	c(￣▽￣)□	coffee,drink,tea
+actions-tea	actions	(＾▽＾)っ旦	tea,cup,drink
+actions-cheers-mug	actions	(^_^)_旦~~	tea,coffee,cup,steam
+actions-eat	actions	ヽ(*^▽^*)ﾉ◯	eat,rice ball,yum
+actions-noodle	actions	(っ´ω`)ﾉ(╥ω╥)	eat,noodles,share
+actions-write	actions	φ(．．)	write,note,pen
+actions-notes	actions	φ(゜▽゜*)♪	write,notes,music
+actions-study	actions	(￣ω￣;)φ	study,write,work
+actions-typing	actions	(ﾟдﾟ)ｶﾀｶﾀ	typing,keyboard,work
+actions-working	actions	(•̀◡•́)و ̑̑	working,determined,go
+actions-lets-go	actions	٩(ˊᗜˋ*)و	lets go,determined,energy
+actions-fighting	actions	ヽ(`ー´)ﾉ	fighting,determined,go
+actions-ganbare	actions	(ง •̀ω•́)ง✧	ganbare,keep going,good luck
+actions-good-luck	actions	(ง'̀ω'́)ง	good luck,fight,go
+actions-peek	actions	┌(・。・)┘♪	peek,dance,music
+actions-guitar	actions	♪～(´ε｀ )	whistle,music,hum
+actions-whistle	actions	(´ε｀ )♪	whistle,hum,chill
+actions-gaming	actions	(╯✧▽✧)╯	gaming,excited,go
+actions-celebrate-win	actions	٩(ˊᗜˋ)و★	win,trophy,victory
+actions-mic-drop	actions	(•_•) ( •_•)>⌐■-■ (⌐■_■)	mic drop,sunglasses,deal with it
+actions-deal-with-it	actions	(⌐■_■)	sunglasses,cool,deal with it
+actions-cool	actions	(▀̿Ĺ̯▀̿ ̿)	sunglasses,cool,smug
+actions-shades-on	actions	(•_•)>⌐■-■	sunglasses,put on,cool
+actions-stars-fall	actions	(*´∀`)ﾉ★	star,wish,sparkle
+actions-wish	actions	(人 •͈◡•͈)☆	wish,star,hope
+actions-shy-wave	actions	(⁄ ⁄>⁄▽⁄<⁄ ⁄)ﾉ	shy,wave,blush
+joy-more-001	joy	:-)	smile,classic,emoticon
+joy-more-002	joy	:)	smile,classic,emoticon
+joy-more-003	joy	:D	grin,classic,emoticon
+joy-more-004	joy	:-D	grin,classic,emoticon
+joy-more-005	joy	=)	smile,classic,emoticon
+joy-more-006	joy	XD	laugh,classic,emoticon
+joy-more-007	joy	xD	laugh,classic,emoticon
+joy-more-008	joy	^^	smile,classic,emoticon
+joy-more-009	joy	^_^	smile,classic,emoticon
+joy-more-010	joy	:3	cat smile,cute,classic,emoticon
+joy-more-011	joy	B-)	cool,sunglasses,classic,emoticon
+joy-more-012	joy	8-)	cool,glasses,classic,emoticon
+joy-more-013	joy	\o/	cheer,arms up,classic,emoticon
+joy-more-014	joy	o/	wave,cheer,classic
+joy-more-015	joy	\m/	rock,metal,classic,emoticon
+love-more-001	love	<3	heart,love,classic,emoticon
+love-more-002	love	</3	broken heart,classic,emoticon
+love-more-003	love	:-*	kiss,classic,emoticon
+love-more-004	love	:*	kiss,classic,emoticon
+love-more-005	love	(:*	kiss,classic
+love-more-006	love	*_*	starry eyes,adore,classic
+love-more-007	love	♥‿♥	heart eyes,love,classic
+love-more-008	love	x<3	kiss,heart,classic
+sad-more-001	sad	:-(	sad,frown,classic,emoticon
+sad-more-002	sad	:(	sad,frown,classic,emoticon
+sad-more-003	sad	:'(	cry,tear,classic,emoticon
+sad-more-004	sad	:'-(	cry,tear,classic,emoticon
+sad-more-005	sad	T_T	cry,tears,classic,emoticon
+sad-more-006	sad	T.T	cry,tears,classic
+sad-more-007	sad	;_;	cry,tears,classic,emoticon
+sad-more-008	sad	;-;	cry,tears,classic
+sad-more-009	sad	=(	sad,frown,classic
+sad-more-010	sad	D:	dismay,sad,classic,emoticon
+sad-more-011	sad	:-[	sad,glum,classic
+sad-more-012	sad	:-c	sad,frown,classic
+sad-more-013	sad	u_u	sad,tired,classic
+angry-more-001	angry	>:(	angry,grumpy,classic,emoticon
+angry-more-002	angry	>:-(	angry,grumpy,classic,emoticon
+angry-more-003	angry	>_<	squint,pain,classic,emoticon
+angry-more-004	angry	>:O	furious,shout,classic
+angry-more-005	angry	grr	growl,angry,classic
+angry-more-006	angry	-_-#	annoyed,angry,classic
+surprise-more-001	surprise	:-O	surprise,shock,classic,emoticon
+surprise-more-002	surprise	:O	surprise,shock,classic,emoticon
+surprise-more-003	surprise	:-o	surprise,classic,emoticon
+surprise-more-004	surprise	O_O	shock,wide eyes,classic,emoticon
+surprise-more-005	surprise	o_O	confused,shock,classic,emoticon
+surprise-more-006	surprise	O_o	confused,shock,classic,emoticon
+surprise-more-007	surprise	0_0	shock,stare,classic
+surprise-more-008	surprise	@_@	dizzy,shock,classic
+surprise-more-009	surprise	°o°	shock,gasp,classic
+surprise-more-010	surprise	D:<	gasp,dismay,classic
+shrug-more-001	shrug	:-/	unsure,skeptical,classic,emoticon
+shrug-more-002	shrug	:/	unsure,skeptical,classic,emoticon
+shrug-more-003	shrug	:-I	neutral,straight face,classic,emoticon
+shrug-more-004	shrug	:I	neutral,straight face,classic,emoticon
+shrug-more-005	shrug	-_-	bored,unimpressed,classic,emoticon
+shrug-more-006	shrug	-.-	bored,tired,classic
+shrug-more-007	shrug	._.	blank,awkward,classic
+shrug-more-008	shrug	o.O	confused,classic
+shrug-more-009	shrug	:-S	confused,worried,classic
+shrug-more-010	shrug	=/	unsure,skeptical,classic
+shrug-more-011	shrug	^_-	wink,skeptical,classic
+shrug-more-012	shrug	-_-;	sweat,awkward,classic
+greet-more-001	greet	;-)	wink,classic,emoticon
+greet-more-002	greet	;)	wink,classic,emoticon
+greet-more-003	greet	^_~	wink,classic
+greet-more-004	greet	\o	wave,hello,classic
+greet-more-005	greet	^o^/	wave,hello,classic
+greet-more-006	greet	(o^_^)o	high five,classic
+sorry-more-001	sorry	:-X	sealed lips,secret,classic
+sorry-more-002	sorry	:x	sealed lips,secret,classic
+sorry-more-003	sorry	_(¯□¯)_	despair,kneel,classic
+sorry-more-004	sorry	:$	embarrassed,blush,classic
+sorry-more-005	sorry	:-$	embarrassed,blush,classic
+sorry-more-006	sorry	:-&	tongue tied,awkward,classic
+actions-more-001	actions	:-P	tongue,cheeky,classic,emoticon
+actions-more-002	actions	:P	tongue,cheeky,classic,emoticon
+actions-more-003	actions	;-P	tongue,wink,classic
+actions-more-004	actions	:-b	tongue,cheeky,classic
+actions-more-005	actions	=P	tongue,cheeky,classic
+actions-more-006	actions	xP	tongue,laugh,classic
+actions-more-007	actions	zzZ	sleep,snore,classic
+actions-more-008	actions	(-.-)zzZ	sleep,snore,classic
+actions-more-009	actions	=^.^=	cat,whiskers,classic
+actions-more-010	actions	:-#	sealed lips,secret,classic
+actions-more-011	actions	<(^_^<)	dance,move,classic
+actions-more-012	actions	(>^_^)>	dance,move,classic
+actions-more-013	actions	o==[]::::::::>	sword,fight,classic
+animals-more-001	animals	=^..^=	cat,whiskers,classic
+animals-more-002	animals	:3c	cat,cute,classic
+animals-more-003	animals	^(;,;)^	bat,fangs,classic
+animals-more-004	animals	<><	fish,classic
+animals-more-005	animals	><(((('>	fish,classic,ascii art
+animals-more-006	animals	~(_^_^_)~	caterpillar,crawl,classic
+animals-more-007	animals	@(*o*)@	owl,classic
+animals-more-008	animals	(:>-<)	bird,classic
+animals-more-009	animals	(V)(°,,,°)(V)	crab,claws,classic
+animals-more-010	animals	<:3)~~~	mouse,rat,classic
+animals-more-011	animals	~:>	chicken,classic
+joy-more-016	joy	٩(•з•)۶✧	smile,bright,joy
+joy-more-018	joy	╰(˘‿˘)╯♪	happy,glad,smile
+joy-more-019	joy	ლ(≧▽≦ლ)✧	smile,beaming,pleased
+joy-more-020	joy	٩(◠∀◠)۶✧	smile,pleased,happy
+joy-more-021	joy	♪ヾ(✧‿✧)ﾉ♪	smile,happy,pleased
+joy-more-022	joy	٩(•∀•)۶☆	beaming,joy,cheerful
+joy-more-025	joy	✧٩(•◡•)۶✧	pleased,smile,bright
+joy-more-027	joy	٩(˘v˘)۶♪	pleased,joy,cheerful
+joy-more-029	joy	ヾ(^‿^)ﾉ☆	glad,smile,joy
+joy-more-030	joy	☆╭(˘з˘)╮☆	cheerful,beaming,smile
+joy-more-031	joy	(◠‿◠)	happy,cheerful,beaming
+joy-more-032	joy	٩(˘◡˘)۶	happy,joy,pleased
+joy-more-033	joy	☆ヾ(´ω`)ﾉ☆	smile,glad,cheerful
+joy-more-034	joy	♪ლ(◠v◠ლ)♪	bright,beaming,pleased
+joy-more-035	joy	♡ლ(＾ω＾ლ)♡	smile,beaming,happy
+joy-more-036	joy	٩(＾‿＾)۶♡	happy,beaming,joy
+joy-more-039	joy	ヾ(˘∀˘)ﾉ	happy,beaming,pleased
+joy-more-043	joy	(≧‿≦)✧	pleased,joy,smile
+joy-more-046	joy	٩(^∀^)۶	happy,glad,beaming
+joy-more-047	joy	╰(´з`)╯♪	cheerful,beaming,smile
+joy-more-050	joy	٩(◕‿◕)۶!	bright,joy,cheerful
+joy-more-052	joy	ヾ(✧ω✧)ﾉ✧	glad,smile,happy
+joy-more-062	joy	☆ヾ(´∀`)ﾉ☆	beaming,glad,pleased
+joy-more-064	joy	ヾ(◠▽◠)ﾉ!	beaming,pleased,glad
+joy-more-065	joy	٩(◠з◠)۶	pleased,happy,bright
+joy-more-067	joy	♡٩(✧◡✧)۶♡	beaming,glad,happy
+joy-more-068	joy	ヾ(◠ω◠)ﾉ♪	cheerful,joy,beaming
+joy-more-069	joy	♡(＾v＾)♡	joy,happy,pleased
+love-more-009	love	ヾ(˘♡˘)ﾉ～♡	romance,adore,crush
+love-more-010	love	ლ(´ε`ლ)～♡	affection,adore,love
+love-more-012	love	(づ•з•)づ✧	love,heart,romance
+love-more-013	love	(づ♡3♡)づ✧	adore,romance,heart
+love-more-014	love	(´♡`)✧	adore,sweet,affection
+love-more-015	love	♡(づ*3*)づ♡	adore,affection,heart
+love-more-016	love	ლ(*‿*ლ)❤	affection,heart,tender
+love-more-018	love	٩(￣ω￣)۶♥	adore,heart,crush
+love-more-019	love	♡ヾ(￣з￣)ﾉ♡	affection,romance,sweet
+love-more-021	love	(づ´‿`)づ～♡	heart,crush,sweet
+love-more-022	love	ヾ(♡‿♡)ﾉ❤	romance,crush,affection
+love-more-023	love	✧ヾ(♥▽♥)ﾉ✧	sweet,affection,tender
+love-more-028	love	(✿‿✿)❤	adore,affection,heart
+love-more-030	love	٩(￣3￣)۶♡	tender,adore,romance
+love-more-032	love	╭(´▽`)╮♥	crush,affection,romance
+love-more-034	love	٩(˘‿˘)۶❤	affection,sweet,crush
+love-more-038	love	♡٩(*♡*)۶♡	adore,affection,heart
+love-more-039	love	ヾ(•‿•)ﾉ♡	crush,heart,love
+love-more-040	love	٩(˘ω˘)۶❤	crush,tender,romance
+love-more-045	love	╭(◕‿◕)╮♡	sweet,adore,crush
+love-more-051	love	♡٩(´з`)۶♡	sweet,affection,love
+love-more-054	love	♡╰(•3•)╯♡	adore,tender,romance
+love-more-055	love	ヾ(✿3✿)ﾉ♡	heart,love,adore
+love-more-057	love	♡٩(◕з◕)۶♡	tender,love,heart
+love-more-058	love	ლ(♥з♥ლ)～♡	love,crush,tender
+love-more-059	love	♡╭(•ω•)╮♡	heart,affection,sweet
+love-more-062	love	(˘▽˘)♡	sweet,crush,romance
+love-more-063	love	╰(￣‿￣)╯♡	adore,affection,sweet
+love-more-064	love	♡╭(*з*)╮♡	sweet,adore,heart
+sad-more-023	sad	ヾ(｡д｡)ﾉ	blue,sad,upset
+sad-more-024	sad	(;ʖ;)...	upset,weep,cry
+sad-more-027	sad	٩(ಥ_ಥ)۶...	sad,cry,upset
+sad-more-031	sad	٩(￣д￣)۶	gloomy,cry,down
+sad-more-036	sad	ヾ(TωT)ﾉ	cry,gloomy,tears
+sad-more-041	sad	╰(╥︿╥)╯...	blue,gloomy,down
+sad-more-044	sad	٩(ಥдಥ)۶	sad,down,upset
+sad-more-045	sad	(ᗒдᗕ)...	sad,cry,upset
+sad-more-052	sad	(ᗒωᗕ)	tears,cry,down
+sad-more-054	sad	ヾ(￣△￣)ﾉ...	down,tears,blue
+sad-more-057	sad	╰(;ʖ;)╯	down,upset,cry
+sad-more-061	sad	ヾ(ᗒ﹏ᗕ)ﾉ...	gloomy,cry,weep
+sad-more-069	sad	٩(´ω`)۶	sad,upset,cry
+angry-more-007	angry	╭(╬︿╬)╮!!	irritated,grumpy,angry
+angry-more-009	angry	(`皿´)!	irritated,rage,angry
+angry-more-010	angry	╰(◉□◉)╯!!	irritated,furious,rage
+angry-more-011	angry	(╬皿╬)	annoyed,angry,fuming
+angry-more-015	angry	٩(¬皿¬)۶#	mad,furious,annoyed
+angry-more-017	angry	٩(`益´)۶#	rage,irritated,fuming
+angry-more-018	angry	╰(¬～¬)╯	mad,angry,furious
+angry-more-019	angry	(>皿<)	mad,fuming,furious
+angry-more-022	angry	(◉_◉)!!	grumpy,angry,fuming
+angry-more-023	angry	#ヾ(`︿´)ﾉ#	grumpy,mad,rage
+angry-more-024	angry	٩(¯_¯)۶	angry,mad,annoyed
+angry-more-026	angry	(ಠ︿ಠ)!	mad,rage,fuming
+angry-more-029	angry	╭(◉ロ◉)╮!	rage,mad,annoyed
+angry-more-034	angry	ヾ(◣皿◢)ﾉ!	fuming,angry,rage
+angry-more-037	angry	ヾ(╬～╬)ﾉ	mad,grumpy,irritated
+angry-more-042	angry	ヾ(`益´)ﾉ!!	angry,grumpy,fuming
+angry-more-043	angry	٩(◣□◢)۶!	annoyed,angry,grumpy
+angry-more-046	angry	٩(`□´)۶!	grumpy,annoyed,mad
+angry-more-049	angry	#╰(ಠ□ಠ)╯#	angry,fuming,mad
+angry-more-050	angry	(¬皿¬)!	grumpy,furious,angry
+angry-more-052	angry	╭(╬皿╬)╮#	annoyed,grumpy,rage
+angry-more-059	angry	٩(◣ロ◢)۶!	furious,irritated,grumpy
+angry-more-060	angry	#٩(◉皿◉)۶#	furious,angry,fuming
+angry-more-061	angry	٩(¬Д¬)۶!	annoyed,angry,mad
+angry-more-062	angry	ヾ(ಠ益ಠ)ﾉ!	furious,irritated,rage
+surprise-more-011	surprise	╭(◎o◎)╮	stunned,surprised,astonished
+surprise-more-013	surprise	(◉o◉)!?	stunned,startled,astonished
+surprise-more-014	surprise	╰(◎ロ◎)╯!	gasp,astonished,stunned
+surprise-more-015	surprise	ヾ(⊙ロ◉)ﾉ?!	shock,amazed,startled
+surprise-more-017	surprise	٩(°□°)۶!?	shock,surprised,astonished
+surprise-more-018	surprise	╭(•▽•)╮!?	gasp,astonished,amazed
+surprise-more-019	surprise	٩(⊙Д◉)۶?!	amazed,wow,startled
+surprise-more-024	surprise	٩(O∀O)۶	wow,gasp,startled
+surprise-more-025	surprise	(◉o◉)⁉	stunned,amazed,gasp
+surprise-more-027	surprise	٩(⊙Д⊙)۶!?	gasp,startled,wow
+surprise-more-028	surprise	ヾ(•Д•)ﾉ!	stunned,amazed,startled
+surprise-more-029	surprise	╭(⊙□⊙)╮?!	stunned,wow,astonished
+surprise-more-030	surprise	╭(•o•)╮!	startled,stunned,surprised
+surprise-more-033	surprise	(´□`)	astonished,gasp,shock
+surprise-more-035	surprise	٩(⊙o⊙)۶!	amazed,wow,shock
+surprise-more-037	surprise	(⊙□◉)!	gasp,wow,astonished
+surprise-more-039	surprise	ヾ(•△•)ﾉ?!	gasp,wow,shock
+surprise-more-040	surprise	╭(°ロ°)╮!?	startled,gasp,stunned
+surprise-more-044	surprise	٩(´△`)۶⁉	amazed,gasp,shock
+surprise-more-045	surprise	٩(◉Д◉)۶?!	astonished,startled,gasp
+surprise-more-048	surprise	╰(⊙o◉)╯	stunned,gasp,shock
+surprise-more-051	surprise	(◉∀◉)⁉	shock,stunned,surprised
+surprise-more-052	surprise	(OoO)⁉	amazed,shock,surprised
+surprise-more-057	surprise	ヾ(•□•)ﾉ⁉	wow,astonished,stunned
+surprise-more-060	surprise	ヾ(´Д`)ﾉ⁉	wow,shock,astonished
+surprise-more-061	surprise	╰(◉△◉)╯⁉	surprised,astonished,amazed
+surprise-more-063	surprise	ヾ(⊙∀⊙)ﾉ!	amazed,startled,astonished
+surprise-more-066	surprise	╰(•▽•)╯⁉	startled,stunned,shock
+shrug-more-013	shrug	ヾ(-_-)ﾉ...	whatever,meh,puzzled
+shrug-more-015	shrug	٩(-△-)۶...	shrug,blank,puzzled
+shrug-more-016	shrug	ヾ(¯～¯)ﾉ…	unsure,meh,whatever
+shrug-more-019	shrug	(￣～￣)～	whatever,puzzled,meh
+shrug-more-020	shrug	ヾ(・ー・)ﾉ?	blank,puzzled,whatever
+shrug-more-022	shrug	ヾ(¯～¯)ﾉ...	blank,whatever,puzzled
+shrug-more-023	shrug	ヾ(¯ー¯)ﾉ～	whatever,indifferent,hmm
+shrug-more-025	shrug	ヾ(¯△¯)ﾉ?	blank,puzzled,unsure
+shrug-more-026	shrug	ヾ(￢ʖ￢)ﾉ	unsure,hmm,blank
+shrug-more-027	shrug	ヾ(¬_¬)ﾉ...	indifferent,whatever,unsure
+shrug-more-033	shrug	╭(¬︿¬)╮	whatever,shrug,puzzled
+shrug-more-034	shrug	╭(•_•)╮	meh,shrug,blank
+shrug-more-038	shrug	ヾ(•～•)ﾉ～	puzzled,unsure,shrug
+shrug-more-043	shrug	ヾ(¬△¬)ﾉ～	whatever,hmm,shrug
+shrug-more-047	shrug	٩(-ー-)۶	unsure,meh,puzzled
+shrug-more-048	shrug	ヾ(￢ー￢)ﾉ～	indifferent,whatever,hmm
+shrug-more-055	shrug	٩(≖︿≖)۶…	unsure,whatever,blank
+shrug-more-057	shrug	٩(•△•)۶…	blank,meh,unsure
+shrug-more-066	shrug	(•_•)...	puzzled,unsure,shrug
+shrug-more-067	shrug	(¬ェ¬)...	puzzled,blank,unsure
+greet-more-009	greet	☆(づ^ω^)づ☆	hi,welcome,wave
+greet-more-017	greet	╭(＾◡＾)╮〜	hello,welcome,friendly
+greet-more-018	greet	╰(^ε^)╯☆	friendly,wave,hi
+greet-more-019	greet	╭(≧▽≦)╮!	greeting,hi,wave
+greet-more-020	greet	╰(◠‿◠)╯☆	bye,friendly,welcome
+greet-more-023	greet	╭(◠∀◠)╮/	wave,hello,good morning
+greet-more-024	greet	☆(•▽•)☆	hi,wave,friendly
+greet-more-027	greet	٩(•ω•)۶!	hello,hi,good morning
+greet-more-028	greet	٩(˘∀˘)۶〜	wave,welcome,hi
+greet-more-031	greet	(＾‿＾)!	hi,hello,wave
+greet-more-033	greet	╰(＾ω＾)╯ﾉ	good morning,friendly,hi
+greet-more-037	greet	٩(˘‿˘)۶〜	friendly,hi,hello
+greet-more-039	greet	(づ◕◡◕)づ!	hello,welcome,friendly
+greet-more-040	greet	(˘▽˘)/	bye,hi,welcome
+greet-more-041	greet	(づ^▽^)づﾉ	hello,good morning,hi
+greet-more-046	greet	٩(≧‿≦)۶!	good morning,hello,friendly
+greet-more-047	greet	╰(◠ω◠)╯〜	hello,hi,greeting
+greet-more-050	greet	╰(´‿`)╯ﾉ~	wave,greeting,welcome
+greet-more-056	greet	╰(^‿^)╯/	good morning,hi,wave
+greet-more-057	greet	(づ´▽`)づﾉ	wave,bye,hi
+greet-more-058	greet	☆٩(°‿°)۶☆	wave,greeting,hello
+greet-more-059	greet	٩(•ε•)۶〜	bye,greeting,good morning
+greet-more-060	greet	(´ω`)/	good morning,welcome,hi
+greet-more-061	greet	☆╭(≧∀≦)╮☆	friendly,welcome,wave
+sorry-more-009	sorry	[˘﹏˘]orz	shy,oops,please
+sorry-more-010	sorry	╭(-ー-)╮	apology,guilty,oops
+sorry-more-013	sorry	ヾ(｡_｡)ﾉ	bow,oops,shy
+sorry-more-018	sorry	٩(˘ー˘)۶	please,guilty,apology
+sorry-more-021	sorry	(TーT)	oops,apology,guilty
+sorry-more-022	sorry	٩(T﹏T)۶orz	bow,embarrassed,shy
+sorry-more-028	sorry	٩(´_`)۶orz	please,guilty,embarrassed
+sorry-more-035	sorry	╭(T︿T)╮orz	apology,please,sorry
+sorry-more-046	sorry	╭(｡ω｡)╮	apology,sorry,embarrassed
+sorry-more-047	sorry	ヾ(-︿-)ﾉorz	please,bow,embarrassed
+sorry-more-050	sorry	╰(>﹏<)╯orz	oops,guilty,sorry
+sorry-more-052	sorry	[˘ω˘]orz	embarrassed,please,bow
+actions-more-014	actions	(づ•∀•)づ☆	pose,dance,cheer
+actions-more-015	actions	ヾ(•益•)ﾉ	cheer,move,action
+actions-more-016	actions	♪ლ(˘▽˘ლ)♪	move,gesture,hug
+actions-more-017	actions	ლ(◕ᗜ◕ლ)⊃	gesture,run,action
+actions-more-022	actions	╰(¬▽¬)╯～	hug,gesture,action
+actions-more-025	actions	ヾ(´ω`)ﾉ~	action,cheer,pose
+actions-more-026	actions	╭(˘‿˘)╮♪	dance,gesture,run
+actions-more-027	actions	٩(˘ω˘)۶~	action,dance,cheer
+actions-more-028	actions	ლ(>ω<ლ)～	hug,cheer,run
+actions-more-029	actions	╭(◕□◕)╮⊃	move,gesture,action
+actions-more-030	actions	ヾ(˘～˘)ﾉ~	action,move,hug
+actions-more-031	actions	♪ヾ(°ω°)ﾉ♪	hug,action,cheer
+actions-more-032	actions	╭(◕□◕)╮ﾉ	move,action,gesture
+actions-more-036	actions	♪٩(^～^)۶♪	dance,hug,pose
+actions-more-040	actions	(≧□≦)～	hug,cheer,move
+actions-more-044	actions	☆ヾ(¬∀¬)ﾉ☆	dance,pose,cheer
+actions-more-046	actions	╭(˘～˘)╮⊃	move,run,cheer
+actions-more-047	actions	╰(◕益◕)╯~	pose,dance,run
+actions-more-048	actions	(づ^‿^)づ☆	gesture,move,dance
+actions-more-049	actions	ヾ(•□•)ﾉ⊃	hug,move,pose
+actions-more-051	actions	ლ(•ω•ლ)ﾉ	action,gesture,move
+actions-more-053	actions	٩(◕∀◕)۶～	cheer,gesture,hug
+actions-more-054	actions	♪(>～<)♪	hug,action,run
+actions-more-055	actions	╰(◕～◕)╯⊃	dance,cheer,pose
+actions-more-058	actions	ヾ(>ᗜ<)ﾉ	dance,gesture,hug
+actions-more-059	actions	╰(°～°)╯	action,run,hug
+actions-more-060	actions	(づ´～`)づﾉ	hug,action,cheer
+actions-more-061	actions	٩(˘ω˘)۶⊃	action,dance,gesture
+actions-more-062	actions	ლ(◕▽◕ლ)ﾉ	move,dance,pose
+actions-more-063	actions	(づ´□`)づ～	hug,gesture,pose
+actions-more-064	actions	☆ヾ(^益^)ﾉ☆	run,action,hug
+actions-more-068	actions	٩(¬□¬)۶⊃	action,run,dance
+actions-more-069	actions	♪ლ(˘ᗜ˘ლ)♪	hug,cheer,action

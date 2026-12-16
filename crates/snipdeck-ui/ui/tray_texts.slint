@@ -1,0 +1,20 @@
+// The words of the notification-area menu. The menu is a native Win32 menu, which cannot use
+// `@tr` itself, so the app reads these (they follow the language selected for the UI) and hands
+// them to the tray (`snipdeck_platform::tray::TrayLabels`).
+export global TrayTexts {
+    out property <string> open-panel: @tr("Open Panel");
+    out property <string> open-picker: @tr("Open Picker");
+    out property <string> open-snipdeck: @tr("Open Main window");
+    out property <string> tips: @tr("Tips");
+    out property <string> settings: @tr("Settings…");
+    out property <string> help: @tr("Troubleshoot…");
+    out property <string> take-screenshot: @tr("Take screenshot");
+    out property <string> pause-hotkeys: @tr("Pause shortcuts");
+    out property <string> pause-history: @tr("Pause Recent");
+    out property <string> lock-now: @tr("Lock now");
+    // The Explorer right-click entries (registry verbs, so also native text).
+    out property <string> save-to-snipdeck: @tr("Save to Snipdeck");
+    out property <string> save-path-to-snipdeck: @tr("Save path to Snipdeck");
+    out property <string> quit: @tr("Quit");
+    out property <string> tooltip-paused: @tr("Snipdeck (shortcuts paused)");
+}

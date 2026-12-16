@@ -1,0 +1,114 @@
+import { Theme, Type, Radius, Space, Fonts } from "../theme.slint";
+
+// One pair of a palette's contrast grid: the text colour on the background colour, with its ratio and its WCAG code
+// (the same in every language) and what a screen reader says.
+export struct GridCell {
+    fg: color,
+    bg: color,
+    ratio: string,
+    code: string,
+    speak: string,
+}
+
+// A palette's colours on each other: a square grid, the text colour down the side and the background across the top.
+// `cells` holds `n` * `n` pairs row by row. Each cell is the background colour with "Aa" in the text colour, then the
+// ratio and the code; a colour on itself is left blank. The squares share the width, so the grid takes the viewer's
+// width and grows in height with `n`.
+export component ContrastGridView inherits Rectangle {
+    in property <int> n;
+    in property <[GridCell]> cells;
+
+    property <length> head: Space.s6;
+    // The narrowest a cell goes: "12.34" at the small size. A grid wider than the viewer scrolls sideways (the arrow
+    // keys do) instead of cutting the figures.
+    property <length> min-cell: Type.xs * 3.6;
+    // The width the grid needs, for the viewer to size what it scrolls.
+    out property <length> need: root.head + root.n * root.min-cell;
+    property <length> cell-w: max(root.min-cell, (root.width - root.head) / max(1, root.n));
+    // Tall enough for the three lines ("Aa", the ratio, the code) at any width.
+    property <length> cell-h: max(root.cell-w * 1.15, (Type.base + 2 * Type.xs) * 1.35 + Space.s2);
+
+    height: root.head + root.n * root.cell-h;
+    accessible-role: groupbox;
+
+    // The backgrounds across the top: the first row's cells.
+    for c[i] in root.cells: Rectangle {
+        visible: i < root.n;
+        x: root.head + i * root.cell-w + Space.s1;
+        y: Space.s1;
+        width: root.cell-w - 2 * Space.s1;
+        height: root.head - 2 * Space.s1;
+        background: c.bg;
+        border-radius: Radius.sm;
+        border-width: 1px;
+        border-color: Theme.border-default;
+        accessible-role: none;
+    }
+    // The text colours down the side: the first cell of each row.
+    for c[i] in root.cells: Rectangle {
+        visible: mod(i, root.n) == 0;
+        x: Space.s1;
+        y: root.head + floor(i / root.n) * root.cell-h + Space.s1;
+        width: root.head - 2 * Space.s1;
+        height: root.cell-h - 2 * Space.s1;
+        background: c.fg;
+        border-radius: Radius.sm;
+        border-width: 1px;
+        border-color: Theme.border-default;
+        accessible-role: none;
+    }
+    // A colour on itself: just the colour.
+    for c[i] in root.cells: Rectangle {
+        visible: floor(i / root.n) == mod(i, root.n);
+        x: root.head + mod(i, root.n) * root.cell-w;
+        y: root.head + floor(i / root.n) * root.cell-h;
+        width: root.cell-w;
+        height: root.cell-h;
+        background: c.bg;
+        border-width: 1px;
+        border-color: Theme.border-subtle;
+        accessible-role: none;
+    }
+    for c[i] in root.cells: Rectangle {
+        visible: floor(i / root.n) != mod(i, root.n);
+        x: root.head + mod(i, root.n) * root.cell-w;
+        y: root.head + floor(i / root.n) * root.cell-h;
+        width: root.cell-w;
+        height: root.cell-h;
+        background: c.bg;
+        border-width: 1px;
+        border-color: Theme.border-subtle;
+        accessible-role: text;
+        accessible-label: c.speak;
+
+        VerticalLayout {
+            alignment: center;
+            Text {
+                text: "Aa";
+                color: c.fg;
+                font-family: Fonts.sans;
+                font-size: Type.base;
+                font-weight: Type.semibold;
+                horizontal-alignment: center;
+                accessible-role: none;
+            }
+            Text {
+                text: c.ratio;
+                color: c.fg;
+                font-family: Fonts.sans;
+                font-size: Type.xs;
+                horizontal-alignment: center;
+                accessible-role: none;
+            }
+            Text {
+                text: c.code;
+                color: c.fg;
+                font-family: Fonts.sans;
+                font-size: Type.xs;
+                font-weight: Type.semibold;
+                horizontal-alignment: center;
+                accessible-role: none;
+            }
+        }
+    }
+}

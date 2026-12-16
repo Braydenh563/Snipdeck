@@ -1,0 +1,192 @@
+// The compact find bar (Ctrl+F): one slim row (Find, Aa / ab / .*, count, previous, next, Replace chevron, close) and a
+// Replace row behind the chevron. It holds no text of its own; the host form answers `step`, `replace-one`,
+// `replace-all` and says how many matches there are. Used by the item editor and the Styles editor.
+import { Theme, Type, Space, Fonts } from "../theme.slint";
+import { Icons } from "../icons.slint";
+import { Button } from "button.slint";
+import { IconButton, IconButtonSize } from "icon-button.slint";
+import { TextField } from "text_field.slint";
+
+export component FindBar inherits VerticalLayout {
+    in-out property <string> find-text;
+    in-out property <string> replace-text;
+    in-out property <bool> match-case;
+    in-out property <bool> whole-word;
+    in-out property <bool> use-regex;
+    in-out property <bool> replace-open;
+    // How many matches, and the text beside the field ("3/12", "No matches").
+    in property <int> found;
+    in property <string> find-count;
+    in property <bool> find-invalid;
+    // Bump to take the keyboard to the Find field.
+    in property <int> focus-request;
+    callback step(forward: bool);
+    callback replace-one();
+    callback replace-all();
+    callback close();
+    // A field of the bar took the focus: the host may scroll it into view.
+    callback field-focused(y: length, h: length);
+    // Whether one of the bar's two fields has the keyboard: a host with window-level keys leaves those fields their typing.
+    out property <bool> fields-focused: find-field.has-focus || root.replace-focused;
+    property <bool> replace-focused: false;
+    callback focus-changed(on: bool);
+    // The bar is created with its Find field already focused (a change handler does not see that).
+    init => { root.focus-changed(root.fields-focused); }
+    spacing: Space.s2;
+    HorizontalLayout {
+        spacing: Space.s1;
+        Rectangle {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            height: find-field.preferred-height;
+            find-field := TextField {
+                x: 0px;
+                width: parent.width;
+                label: @tr("Find");
+                placeholder: @tr("Find");
+                error: "";
+                text <=> root.find-text;
+                focus-request: root.focus-request;
+                trailing-reserve: 3 * Space.hit-min + 3 * Space.s1;
+                accepted(t) => { root.step(true); }
+                key-intercept(event) => {
+                    if (event.text == Key.Escape) {
+                        root.close();
+                        return true;
+                    }
+                    if (event.text == Key.Return && event.modifiers.shift) {
+                        root.step(false);
+                        return true;
+                    }
+                    return false;
+                }
+                changed has-focus => {
+                    root.focus-changed(self.has-focus || root.replace-focused);
+                    if (self.has-focus) { root.field-focused(self.absolute-position.y, self.height); }
+                }
+            }
+            HorizontalLayout {
+                x: parent.width - self.preferred-width - Space.s1;
+                y: (parent.height - Space.hit-min) / 2;
+                height: Space.hit-min;
+                spacing: Space.s1;
+                IconButton {
+                    glyph-text: "Aa";
+                    tooltip: @tr("Match case");
+                    size: IconButtonSize.sm;
+                    toggle: true;
+                    active: root.match-case;
+                    clicked => { root.match-case = !root.match-case; }
+                }
+                IconButton {
+                    glyph-text: "ab";
+                    tooltip: @tr("Whole word");
+                    size: IconButtonSize.sm;
+                    toggle: true;
+                    active: root.whole-word;
+                    clicked => { root.whole-word = !root.whole-word; }
+                }
+                IconButton {
+                    glyph-text: ".*";
+                    tooltip: @tr("Regular expression");
+                    size: IconButtonSize.sm;
+                    toggle: true;
+                    active: root.use-regex;
+                    clicked => { root.use-regex = !root.use-regex; }
+                }
+            }
+        }
+        Text {
+            min-width: 56px;
+            text: root.find-count;
+            color: root.find-invalid ? Theme.danger-fg : Theme.text-secondary;
+            font-family: Fonts.sans;
+            font-size: Type.sm;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            accessible-role: AccessibleRole.text;
+            accessible-live-region: polite;
+        }
+        Rectangle {
+            width: Space.hit-min;
+            IconButton {
+                icon: Icons.caret-up;
+                tooltip: @tr("Previous match");
+                size: IconButtonSize.sm;
+                enabled: root.found > 0;
+                y: (parent.height - self.height) / 2;
+                clicked => { root.step(false); }
+            }
+        }
+        Rectangle {
+            width: Space.hit-min;
+            IconButton {
+                icon: Icons.caret-down;
+                tooltip: @tr("Next match");
+                size: IconButtonSize.sm;
+                enabled: root.found > 0;
+                y: (parent.height - self.height) / 2;
+                clicked => { root.step(true); }
+            }
+        }
+        Rectangle {
+            width: Space.hit-min;
+            IconButton {
+                icon: root.replace-open ? Icons.caret-up : Icons.caret-right;
+                tooltip: @tr("Replace");
+                a11y-name: @tr("Show Replace");
+                size: IconButtonSize.sm;
+                has-menu: true;
+                menu-open: root.replace-open;
+                y: (parent.height - self.height) / 2;
+                clicked => { root.replace-open = !root.replace-open; }
+            }
+        }
+        Rectangle {
+            width: Space.hit-min;
+            IconButton {
+                icon: Icons.x;
+                tooltip: @tr("Close find and replace");
+                size: IconButtonSize.sm;
+                y: (parent.height - self.height) / 2;
+                clicked => { root.close(); }
+            }
+        }
+    }
+    if root.replace-open: HorizontalLayout {
+        spacing: Space.s1;
+        TextField {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            label: @tr("Replace with");
+            placeholder: @tr("Replace with");
+            text <=> root.replace-text;
+            accepted(t) => {
+                root.replace-one();
+            }
+            changed has-focus => {
+                root.replace-focused = self.has-focus;
+                root.focus-changed(self.has-focus || find-field.has-focus);
+                if (self.has-focus) { root.field-focused(self.absolute-position.y, self.height); }
+            }
+        }
+        Button {
+            y: 0px;
+            text: @tr("Replace");
+            a11y-label: @tr("Replace this match");
+            enabled: root.found > 0;
+            clicked => {
+                root.replace-one();
+            }
+        }
+        Button {
+            y: 0px;
+            text: @tr("All");
+            a11y-label: @tr("Replace all");
+            enabled: root.found > 0;
+            clicked => {
+                root.replace-all();
+            }
+        }
+    }
+}

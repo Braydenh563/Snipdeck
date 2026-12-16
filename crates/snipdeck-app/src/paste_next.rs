@@ -15,6 +15,8 @@ pub enum Source {
     Pinned(BoardId),
     /// The items of a list, in the order the Panel shows them.
     List(ListId),
+    /// The items the user marked for a paste stack, in the order they marked them.
+    Stack,
 }
 
 /// What a press should do.
@@ -74,6 +76,64 @@ impl PasteQueue {
         }
     }
 
+    /// How many items of the current run have been pasted.
+    #[must_use]
+    pub fn position(&self) -> usize {
+        self.next
+    }
+
+    /// How many items of the current run have been pasted, when that run walks `source`; 0 when
+    /// the run is another one (or none).
+    #[must_use]
+    pub fn position_in(&self, source: Source) -> usize {
+        if self.source == Some(source) {
+            self.next
+        } else {
+            0
+        }
+    }
+
+    /// Steps the run back one item, so the next press pastes the one pasted last again; `false`
+    /// (and nothing changes) at the first item.
+    pub fn back(&mut self) -> bool {
+        self.offered = None;
+        match self.next.checked_sub(1) {
+            Some(previous) => {
+                self.next = previous;
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Drops `items` from the run's order (they were deleted, trashed or erased): the position
+    /// stays on the item it was on, and an offered item that is gone is no longer offered.
+    pub fn forget(&mut self, items: &[ItemId]) {
+        let next = self.next;
+        let mut at = 0;
+        let mut before = 0;
+        self.order.retain(|id| {
+            let keep = !items.contains(id);
+            if !keep && at < next {
+                before += 1;
+            }
+            at += 1;
+            keep
+        });
+        self.next -= before;
+        if self.offered.is_some_and(|id| items.contains(&id)) {
+            self.offered = None;
+        }
+    }
+
+    /// Puts the run over `source` back at `next` of `order` (an Undo of a cleared stack).
+    pub fn resume(&mut self, source: Source, order: Vec<ItemId>, next: usize) {
+        self.source = Some(source);
+        self.next = next.min(order.len());
+        self.order = order;
+        self.offered = None;
+    }
+
     /// Forgets the run; the next press starts again from the first item.
     pub fn reset(&mut self) {
         *self = Self::default();
@@ -94,6 +154,20 @@ mod tests {
             queue.used(item);
         }
         next
+    }
+
+    #[test]
+    fn forgetting_items_keeps_the_position_on_the_item_it_was_on() {
+        let source = Source::Stack;
+        let order = ids(4);
+        let mut queue = PasteQueue::default();
+        assert_eq!(press(&mut queue, source, &order), Next::Item(order[0]));
+        assert_eq!(press(&mut queue, source, &order), Next::Item(order[1]));
+        // One pasted item and the next one to come go; the position follows.
+        queue.forget(&[order[0], order[2]]);
+        assert_eq!(queue.position(), 1);
+        assert_eq!(press(&mut queue, source, &order), Next::Item(order[3]));
+        assert_eq!(press(&mut queue, source, &order), Next::Finished);
     }
 
     #[test]
@@ -153,5 +227,40 @@ mod tests {
         assert_eq!(queue.peek(source, || order.clone()), Next::Item(order[0]));
         queue.reset();
         assert_eq!(queue.peek(source, || order.clone()), Next::Item(order[0]));
+    }
+
+    #[test]
+    fn back_steps_the_run_back_one_item_and_stops_at_the_first() {
+        let order = ids(3);
+        let source = Source::Stack;
+        let mut queue = PasteQueue::default();
+        assert!(!queue.back(), "nothing pasted, nothing to go back to");
+        press(&mut queue, source, &order);
+        press(&mut queue, source, &order);
+        assert!(queue.back());
+        assert_eq!(queue.position(), 1);
+        assert_eq!(queue.peek(source, || order.clone()), Next::Item(order[1]));
+        assert!(
+            queue.back() && !queue.back(),
+            "down to the first, then no further"
+        );
+        assert_eq!(queue.position_in(source), 0);
+    }
+
+    #[test]
+    fn back_drops_an_offer_that_was_not_reported_used() {
+        let order = ids(2);
+        let mut queue = PasteQueue::default();
+        press(&mut queue, Source::Stack, &order);
+        let Next::Item(offered) = queue.peek(Source::Stack, || order.clone()) else {
+            panic!("an item is next");
+        };
+        assert!(queue.back());
+        queue.used(offered);
+        assert_eq!(
+            queue.position(),
+            0,
+            "the stale offer does not advance the run"
+        );
     }
 }

@@ -29,7 +29,8 @@ pub fn row(
     }
 }
 
-/// Seven rows from two boards covering the common kinds.
+/// Seven rows from two boards covering the common kinds: six of the board "Work" list "Everyday", and "Home
+/// address" of "Personal" (see `main_fixture` for the whole sample library).
 pub fn sample_rows() -> Vec<PickerRow> {
     vec![
         row(
@@ -37,15 +38,15 @@ pub fn sample_rows() -> Vec<PickerRow> {
             "Thanks, received",
             "Thanks for sending this over. I'll review it today.",
             "Work",
-            "Email replies",
+            "Everyday",
             TEAL_600,
         ),
         row(
             ItemKind::Template,
             "Invoice reminder",
-            "A gentle reminder that invoice {Number} is due on {Date}.",
+            "Hi {Name}, a gentle reminder that invoice {Number} is due on {Due date}.",
             "Work",
-            "Email replies",
+            "Everyday",
             TEAL_600,
         ),
         row(
@@ -53,16 +54,16 @@ pub fn sample_rows() -> Vec<PickerRow> {
             "Retry helper",
             "async fn retry<T>(f: impl Fn() -> T, n: usize) -> T",
             "Work",
-            "Code",
-            VIOLET_600,
+            "Everyday",
+            TEAL_600,
         ),
         row(
             ItemKind::Link,
             "Design spec",
-            "figma.com/file/snipdeck-index-deck",
+            "example.com/design/index-deck",
             "Work",
-            "Links",
-            AMBER_600,
+            "Everyday",
+            TEAL_600,
         ),
         PickerRow {
             masked_preview: "•••• •••• 7f3a".into(),
@@ -70,19 +71,18 @@ pub fn sample_rows() -> Vec<PickerRow> {
                 ItemKind::Sensitive,
                 "Server password",
                 "hunter2-correct-horse",
-                "Personal",
-                "Logins",
-                AMBER_600,
+                "Work",
+                "Everyday",
+                TEAL_600,
             )
         },
         PickerRow {
-            extension: "PDF".into(),
             ..row(
                 ItemKind::File,
                 "Q3 report",
                 "report-q3-final.pdf",
-                "Personal",
-                "Documents",
+                "Work",
+                "Everyday",
                 TEAL_600,
             )
         },
@@ -92,7 +92,7 @@ pub fn sample_rows() -> Vec<PickerRow> {
             "12 Example Street, Springfield",
             "Personal",
             "Addresses",
-            VIOLET_600,
+            AMBER_600,
         ),
     ]
 }
@@ -149,9 +149,9 @@ pub fn set_rows(ui: &PickerWindow, rows: Vec<PickerRow>) {
     ui.set_rows(ModelRc::new(VecModel::from(rows)));
 }
 
-/// The usual populated Picker, pasting into Outlook.
+/// The usual populated Picker, pasting into Mail.
 pub fn populate(ui: &PickerWindow) {
     set_rows(ui, sample_rows());
-    ui.set_target_name("Outlook".into());
+    ui.set_target_name("Mail".into());
     ui.set_target_title("New message".into());
 }

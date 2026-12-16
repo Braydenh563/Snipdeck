@@ -1,0 +1,250 @@
+import { Theme, Type, Radius, Space, Fonts } from "../theme.slint";
+import { Button, ButtonVariant } from "button.slint";
+import { OverlayScrollbar } from "scrollbar.slint";
+import { ContrastGridView, GridCell } from "contrast-grid.slint";
+
+// What the viewer shows. The host fills it; `open` false hides the viewer.
+export struct ViewerData {
+    open: bool,
+    title: string,
+    // The whole text (the mask for a secret that is not held revealed).
+    text: string,
+    // True while `text` is cut at the viewer's limit.
+    text-cut: bool,
+    // A code item: drawn in the monospace face.
+    code: bool,
+    // A secret that is not revealed: Space (held) reveals it.
+    masked: bool,
+    // A picture item's picture (an empty image when the item has none).
+    image: image,
+    // A palette's contrast grid (the Panel): `grid-n` colours on each other, `grid` their `grid-n` squared pairs, and
+    // `note` the words above it. `grid-n` 0 means there is none.
+    grid-n: int,
+    grid: [GridCell],
+    note: string,
+}
+
+// The large read-only view of one item (Space on a row, "Open in viewer" in the Detail pane): a scrim, a card with
+// the title and the view toggles (Wrap for text, Fit / 100% for a picture) and the whole content, scrollable.
+// Place it as the LAST child of the window so it sits on top. Esc closes it; Up, Down, Page Up and Page Down scroll;
+// holding Space reveals a masked secret. When it closes it emits `closed` so the host can restore the keyboard focus.
+export component ItemViewer inherits Rectangle {
+    in property <ViewerData> data;
+    in-out property <bool> wrap: true;
+    in-out property <bool> fit: true;
+    callback dismissed();
+    callback closed();
+    // Space was pressed (true) or let go (false) on a masked secret.
+    callback reveal(bool);
+
+    property <bool> is-image: root.data.image.width > 0;
+    property <bool> held: false;
+
+    visible: root.data.open;
+    changed visible => {
+        if (root.visible) {
+            root.wrap = true;
+            root.fit = true;
+            scope.focus();
+        } else {
+            scope.clear-focus();
+            root.closed();
+        }
+    }
+
+    scope := FocusScope {
+        changed has-focus => {
+            if (!self.has-focus && root.held) {
+                root.held = false;
+                root.reveal(false);
+            }
+        }
+        accessible-role: groupbox;
+        accessible-label: @tr("Viewer: {}", root.data.title);
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.dismissed();
+                return accept;
+            }
+            // Shift+Tab on the viewer itself (the first stop) would leave it for the window behind: keep it here.
+            if (scope.has-focus && (event.text == Key.Backtab || (event.text == Key.Tab && event.modifiers.shift))) {
+                return accept;
+            }
+            if (event.text == " " && root.data.masked) {
+                if (!root.held) {
+                    root.held = true;
+                    root.reveal(true);
+                }
+                return accept;
+            }
+            let page = flick.height - Type.line-base;
+            let step = event.text == Key.UpArrow ? Type.line-base : event.text == Key.DownArrow ? -Type.line-base
+                : event.text == Key.PageUp ? page : event.text == Key.PageDown ? -page : 0px;
+            if (step != 0px) {
+                flick.content-y = max(min(0px, flick.height - flick.content-height), min(0px, flick.content-y + step));
+                return accept;
+            }
+            // Sideways: a long line with Wrap off, a picture at actual size or a contrast grid wider than the card.
+            let side = event.text == Key.LeftArrow ? Type.line-base * 2 : event.text == Key.RightArrow ? -Type.line-base * 2 : 0px;
+            if (side != 0px) {
+                flick.content-x = max(min(0px, flick.width - flick.content-width), min(0px, flick.content-x + side));
+                return accept;
+            }
+            if (event.text == Key.Home) {
+                flick.content-y = 0px;
+                flick.content-x = 0px;
+                return accept;
+            }
+            if (event.text == Key.End) {
+                flick.content-y = min(0px, flick.height - flick.content-height);
+                return accept;
+            }
+            return reject;
+        }
+        key-released(event) => {
+            if (event.text == " " && root.held) {
+                root.held = false;
+                root.reveal(false);
+                return accept;
+            }
+            return reject;
+        }
+
+        Rectangle {
+            background: ((Theme.dark || Theme.hc-border != transparent) ? Theme.bg-app : Theme.text-primary).with-alpha(0.4);
+            // Modal: nothing behind the scrim receives the pointer.
+            TouchArea { }
+
+            card := Rectangle {
+                width: parent.width - 2 * Space.s6;
+                height: parent.height - 2 * Space.s6;
+                x: Space.s6;
+                y: Space.s6;
+                background: Theme.bg-overlay;
+                border-radius: Radius.lg;
+                border-width: 1px;
+                border-color: Theme.border-default;
+
+                VerticalLayout {
+                    padding: Space.s4;
+                    spacing: Space.s3;
+                    HorizontalLayout {
+                        spacing: Space.s2;
+                        Text {
+                            horizontal-stretch: 1;
+                            min-width: 0px;
+                            text: root.data.title;
+                            color: Theme.text-primary;
+                            font-family: Fonts.sans;
+                            font-size: Type.lg;
+                            font-weight: Type.semibold;
+                            overflow: elide;
+                            vertical-alignment: center;
+                            accessible-role: none;
+                        }
+                        if !root.is-image && root.data.grid-n == 0: Button {
+                            text: @tr("Wrap");
+                            checkable: true;
+                            checked: root.wrap;
+                            clicked => { root.wrap = !root.wrap; }
+                        }
+                        if root.is-image: Button {
+                            text: root.fit ? @tr("Actual size") : @tr("Fit");
+                            clicked => { root.fit = !root.fit; }
+                        }
+                        Button {
+                            variant: ButtonVariant.primary;
+                            text: @tr("Close");
+                            clicked => { root.dismissed(); }
+                        }
+                        // After the last button: Tab lands here and goes straight back to the viewer, so focus cycles inside.
+                        FocusScope {
+                            width: 0px;
+                            height: 0px;
+                            focus-on-click: false;
+                            focus-gained(reason) => {
+                                if (root.data.open) { scope.focus(); }
+                            }
+                        }
+                    }
+                    if root.data.masked: Text {
+                        text: @tr("Hidden. Hold Space to reveal.");
+                        color: Theme.text-secondary;
+                        font-family: Fonts.sans;
+                        font-size: Type.sm;
+                    }
+                    Rectangle {
+                        vertical-stretch: 1;
+                        background: Theme.bg-surface;
+                        border-radius: Radius.md;
+                        border-width: 1px;
+                        border-color: Theme.border-subtle;
+                        clip: true;
+
+                        flick := Flickable {
+                            x: Space.s3;
+                            y: Space.s3;
+                            // Right edge: clear of the scrollbar's hovered well (14px), not only the card's padding.
+                            width: parent.width - Space.s3 - (Space.scroll-gutter - Space.s1);
+                            height: parent.height - 2 * Space.s3;
+                            content-width: root.is-image ? (root.fit ? self.width : im.width) : (root.data.grid-n > 0 ? max(self.width, grid-view.need) : root.wrap ? self.width : max(self.width, body.preferred-width));
+                            content-height: root.is-image ? (root.fit ? self.height : im.height) : (root.data.grid-n > 0 ? grid-view.y + grid-view.height : body.preferred-height);
+
+                            body := Text {
+                                visible: !root.is-image && root.data.grid-n == 0;
+                                x: 0px;
+                                y: 0px;
+                                width: root.wrap ? flick.width : self.preferred-width;
+                                height: self.preferred-height;
+                                text: root.data.text + (root.data.text-cut ? "\n…" : "");
+                                font-family: root.data.code ? Fonts.mono : Fonts.sans;
+                                font-size: Type.base;
+                                color: Theme.text-primary;
+                                wrap: root.wrap ? TextWrap.word-wrap : TextWrap.no-wrap;
+                                // No label of its own: a Text's label is its text, which is what a screen reader must read.
+                                accessible-role: text;
+                            }
+                            note := Text {
+                                visible: root.data.grid-n > 0;
+                                x: 0px;
+                                y: 0px;
+                                width: flick.width;
+                                text: root.data.note;
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                color: Theme.text-secondary;
+                                wrap: word-wrap;
+                                accessible-role: text;
+                            }
+                            grid-view := ContrastGridView {
+                                visible: root.data.grid-n > 0;
+                                x: 0px;
+                                y: note.height + Space.s3;
+                                width: max(flick.width, self.need);
+                                n: root.data.grid-n;
+                                cells: root.data.grid;
+                            }
+                            im := Image {
+                                visible: root.is-image;
+                                x: 0px;
+                                y: 0px;
+                                source: root.data.image;
+                                image-fit: contain;
+                                width: root.fit ? flick.width : root.data.image.width * 1px;
+                                height: root.fit ? flick.height : root.data.image.height * 1px;
+                                accessible-role: image;
+                                accessible-label: @tr("Picture");
+                            }
+                        }
+                        OverlayScrollbar {
+                            content-y: flick.content-y;
+                            content-height: flick.content-height;
+                            visible-height: flick.height;
+                            scroll-to(y) => { flick.content-y = y; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

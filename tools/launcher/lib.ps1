@@ -51,15 +51,21 @@ function ConvertTo-ArgString([string[]]$Items) {
     return ($parts -join ' ')
 }
 
-function Hide-UserName([string]$Text) {
+function Hide-UserName([string]$Text, [string[]]$Profiles = $null) {
     # Replaces the profile folder with %USERPROFILE% so a report can be sent without the user name.
+    # Case-insensitive, with either slash, and the 8.3 short form of a long user name (C:\Users\BRAYDE~1).
     if ([string]::IsNullOrEmpty($Text)) { return $Text }
+    if ($null -eq $Profiles) { $Profiles = @($env:USERPROFILE, $env:HOME) }
     $out = $Text
-    foreach ($p in @($env:USERPROFILE, $env:HOME)) {
-        if (-not [string]::IsNullOrEmpty($p) -and $p.Length -gt 3) {
-            $out = $out.Replace($p, '%USERPROFILE%')
+    foreach ($p in @($Profiles)) {
+        if ([string]::IsNullOrEmpty($p) -or $p.Length -le 3) { continue }
+        $back = $p.Replace('/', '\')
+        $fwd = $p.Replace('\', '/')
+        foreach ($v in @($back, $fwd)) {
+            $out = [regex]::Replace($out, [regex]::Escape($v), '%USERPROFILE%', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
         }
     }
+    $out = [regex]::Replace($out, '(?i)[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s"''<>|*?:]+~\d+', '%USERPROFILE%')
     return $out
 }
 
@@ -87,6 +93,13 @@ function Test-PathUnder([string]$Path, [string]$Root, [switch]$AllowEqual) {
     if ($p.Equals($r, $cmp)) { return [bool]$AllowEqual }
     $sep = [string][System.IO.Path]::DirectorySeparatorChar
     return $p.StartsWith($r + $sep, $cmp)
+}
+
+function Test-OwnedExe([string]$ExePath, [string[]]$Roots) {
+    # True when the exe's full path is inside one of the folders this launcher owns. An empty or unreadable path is not owned.
+    if ([string]::IsNullOrWhiteSpace($ExePath)) { return $false }
+    foreach ($r in @($Roots)) { if ($r -and (Test-PathUnder $ExePath $r)) { return $true } }
+    return $false
 }
 
 function Test-PathEquals([string]$A, [string]$B) {
@@ -314,7 +327,7 @@ function Get-FailureTable {
             Remedies = @('retry-5', 'retry-20', 'http-no-multiplex', 'offline') },
         @{ Id = 'out-of-memory'; Title = 'The build ran out of memory'
             Pattern = '(?i)(memory allocation of \d+ bytes failed|out of memory|os error 1455|paging file is too small)'
-            Remedies = @('fewer-jobs') },
+            Remedies = @('fewer-jobs', 'one-job', 'page-file') },
         @{ Id = 'corrupt-build'; Title = 'The build folder looks damaged (partly written files)'
             Pattern = '(?i)(internal compiler error|error\[E0786\]|found invalid metadata files|could not parse/generate dep info|file too small to be an archive|is not a valid (rlib|object|archive)|invalid (rlib|archive)|incremental compilation:[^\r\n]*(fail|corrupt)|failed to (write|read|load) [^\r\n]{0,200}(incremental|\.rlib|\.rmeta)|unexpected end of file|object file [^\r\n]{0,200} is truncated|rustc-LLVM ERROR)'
             Remedies = @('clean-pkg', 'clean-all') },
@@ -348,6 +361,23 @@ function Get-NextRemedy([string]$Text, [hashtable]$Tried) {
         }
     }
     return $null
+}
+
+function Get-OneJobMessage {
+    # Printed with the second out-of-memory failure (retry with one job).
+    return 'Close other apps (browsers, VS Code) while it builds; the UI part needs several GB'
+}
+
+function Get-PageFileSteps {
+    # Plain steps for the Windows page file (printed with the third out-of-memory failure).
+    return @(
+        'Windows ran out of memory again, even with one build job. Make the page file bigger:',
+        '  1. Settings > System > About > Advanced system settings.',
+        '  2. Advanced tab > Performance > Settings > Advanced tab > Virtual memory > Change.',
+        '  3. Untick "Automatically manage paging file size for all drives".',
+        '  4. Choose the drive that holds Snipdeck, pick "Custom size", set Initial size 16384 MB and Maximum size 32768 MB, click Set, then OK.',
+        '  5. Restart Windows, then run Snipdeck.bat again.'
+    )
 }
 
 function Get-FailureTitle([string]$Id) {
