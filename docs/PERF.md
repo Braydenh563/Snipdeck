@@ -139,7 +139,7 @@ Measured in audit A3 (`docs/reviews/audit-2026-12-20-perf-platform.md`, row A3-7
 | Small items | about 10 MiB | 68 MiB | about 7 |
 | With 100 texts of 1 MiB and 25 MiB of pictures | about 110 MiB | 452 MiB (database 328 MiB, blobs 126 MiB) | database about 3 |
 
-An export of the second library is 45.6 MiB: the index is rebuilt on import, never exported.
+An export of the second library is 45.6 MiB: it holds the items, not the index.
 There is no budget for the folder's size. Two ways to shrink it are known and not taken: index
 only the first part of a long text, or FTS5 `detail=none` (about half the index, at the cost of
 phrase checks). Both change what search finds, so they belong with the search work (A3-3, A3-4).

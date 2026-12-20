@@ -699,7 +699,9 @@ fn path_char(c: char) -> char {
     if c == '\\' {
         '/'
     } else {
-        c.to_lowercase().next().unwrap_or(c)
+        // Upper case first, as Windows compares names: the two small sigmas are one letter.
+        let upper = c.to_uppercase().next().unwrap_or(c);
+        upper.to_lowercase().next().unwrap_or(upper)
     }
 }
 
@@ -1380,6 +1382,13 @@ mod tests {
                 &[("C:\\Users\\Élodie", "<home>")]
             ),
             "open <home>\\x — done"
+        );
+        assert_eq!(
+            hide_folders(
+                "open c:\\users\\σοφος\\x",
+                &[("C:\\Users\\ΣΟΦΟΣ", "<home>")]
+            ),
+            "open <home>\\x"
         );
     }
 

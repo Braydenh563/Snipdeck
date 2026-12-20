@@ -405,7 +405,8 @@ mod tests {
     #[test]
     fn troubleshoot_hides_the_profile_folder_in_a_log_line() {
         let dir = library();
-        let home = dir.path().parent().expect("parent");
+        // A folder of its own, not the temp folder's parent: nothing else in the report names it.
+        let home = Path::new("/home/report-test-user");
         let line = format!(
             "2026-10-19T10:00:00Z backup to {} failed",
             home.join("Elsewhere").display()
