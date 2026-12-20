@@ -11540,7 +11540,7 @@ formatted_rtf | crates/snipdeck-symbols/src/formatted.rs:99
 extends | crates/snipdeck-symbols/src/formatted.rs:134
 is_regional_indicator | crates/snipdeck-symbols/src/formatted.rs:140
 marked | crates/snipdeck-symbols/src/formatted.rs:146
-formatted_plain | crates/snipdeck-symbols/src/formatted.rs:179
+formatted_plain | crates/snipdeck-symbols/src/formatted.rs:181
 
 ### crates/snipdeck-symbols/src/icon.rs
 
@@ -12744,7 +12744,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-symbols/tests/audit_symbols.rs` | 15 |
 | `crates/snipdeck-symbols/tests/catalog.rs` | 7 |
 | `crates/snipdeck-symbols/tests/fancy.rs` | 24 |
-| `crates/snipdeck-symbols/tests/formatted.rs` | 11 |
+| `crates/snipdeck-symbols/tests/formatted.rs` | 12 |
 | `crates/snipdeck-symbols/tests/glyphs.rs` | 2 |
 | `crates/snipdeck-symbols/tests/icon.rs` | 4 |
 | `crates/snipdeck-symbols/tests/lazy.rs` | 1 |
