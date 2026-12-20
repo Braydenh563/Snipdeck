@@ -1,4 +1,4 @@
-//! The Explorer right-click entries of an unpackaged Snipdeck ("Save to Snipdeck" and "Save path
+//! The Explorer right-click entries of an unpackaged Snipdeck ("Save contents to Snipdeck" and "Save path
 //! to Snipdeck"), as registry values.
 //!
 //! Portable, so the exact keys, the command lines and the quoting are tested on any platform;
@@ -17,7 +17,7 @@
 
 use crate::handover::SaveMode;
 
-/// The key under `HKCU\Software\Classes\*\shell` of "Save to Snipdeck".
+/// The key under `HKCU\Software\Classes\*\shell` of "Save contents to Snipdeck".
 pub const SAVE_FILES_VERB: &str = "Snipdeck.SaveFile";
 /// The key under `HKCU\Software\Classes\*\shell` of "Save path to Snipdeck".
 pub const SAVE_PATH_VERB: &str = "Snipdeck.SavePath";
@@ -29,7 +29,7 @@ pub const FILE_ARGUMENT: &str = "\"%1\"";
 /// The texts Explorer shows, in the language Snipdeck shows now.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Labels {
-    /// "Save to Snipdeck".
+    /// "Save contents to Snipdeck".
     pub save_files: String,
     /// "Save path to Snipdeck".
     pub save_path: String,
@@ -42,7 +42,7 @@ pub struct Labels {
 pub const STATE_KEY: &str = r"Software\Snipdeck";
 /// `"1"` (shown) or `"0"` (hidden); absent counts as shown, like the setting's default.
 pub const STATE_ENABLED: &str = "ExplorerMenu";
-/// The words of "Save to Snipdeck" in the language Snipdeck shows.
+/// The words of "Save contents to Snipdeck" in the language Snipdeck shows.
 pub const STATE_SAVE_FILES: &str = "ExplorerMenuSaveFiles";
 /// The words of "Save path to Snipdeck".
 pub const STATE_SAVE_PATH: &str = "ExplorerMenuSavePath";
@@ -288,7 +288,7 @@ mod tests {
 
     fn labels() -> Labels {
         Labels {
-            save_files: "Save to Snipdeck".into(),
+            save_files: "Save contents to Snipdeck".into(),
             save_path: "Save path to Snipdeck".into(),
         }
     }
@@ -328,7 +328,10 @@ mod tests {
         };
         let files = r"Software\Classes\*\shell\Snipdeck.SaveFile";
         let path = r"Software\Classes\*\shell\Snipdeck.SavePath";
-        assert_eq!(of(files, Some("MUIVerb")), Some("Save to Snipdeck"));
+        assert_eq!(
+            of(files, Some("MUIVerb")),
+            Some("Save contents to Snipdeck")
+        );
         assert_eq!(of(path, Some("MUIVerb")), Some("Save path to Snipdeck"));
         for key in [files, path] {
             assert_eq!(of(key, Some("MultiSelectModel")), Some("Document"));
@@ -403,11 +406,11 @@ mod tests {
         }
         // Another language: the one text.
         let mut german = labels();
-        german.save_files = "In Snipdeck speichern".into();
+        german.save_files = "Inhalt in Snipdeck speichern".into();
         let words = plan(Some((EXE, &german)), &registry(&held)).unwrap();
         assert_eq!(words.len(), 1);
         assert!(matches!(&words[0], Edit::Write(v)
-            if v.name == Some("MUIVerb") && v.data == "In Snipdeck speichern"));
+            if v.name == Some("MUIVerb") && v.data == "Inhalt in Snipdeck speichern"));
         // Windows paths are not case-sensitive, so a different case is not stale.
         assert_eq!(
             plan(Some((&EXE.to_lowercase(), &labels())), &registry(&held)).unwrap(),

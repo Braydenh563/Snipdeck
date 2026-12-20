@@ -244,11 +244,14 @@ msgstr "タグの追加、名前の変更、入れ子、統合、削除ができ
 msgid "Added to {}"
 msgstr "{} に追加しました"
 
+msgid "Added to {} as text. The file itself is not kept."
+msgstr "{} にテキストとして追加しました。ファイルそのものは保存されません。"
+
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "{} に追加しました。フォルダー、および空・大きすぎる・読み取れないファイルはスキップしました。"
 
-msgid "Adds Save to Snipdeck and Save path to Snipdeck when you right-click a file: a text file or a PNG picture is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
-msgstr "ファイルを右クリックしたときに「Snipdeck に保存」と「パスを Snipdeck に保存」を追加します。テキストファイルまたは PNG 画像はスニペットとして保存され（1 件あたり 2 MB まで、一度に 20 ファイルまで）、パスはファイルの場所を保存します。Windows 11 では、Microsoft Store 版はメインのメニューに表示され、それ以外の版は「その他のオプションを確認」に表示されます。"
+msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a PNG picture, is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
+msgstr "ファイルを右クリックしたときに「内容を Snipdeck に保存」と「パスを Snipdeck に保存」を追加します。テキストファイルの中のテキスト、または PNG 画像がスニペットとして保存され（1 件あたり 2 MB まで、一度に 20 ファイルまで）、パスはファイルの場所を保存します。ファイルそのものは保存されません。保存するには、種類が「ファイル」のスニペットを作成してください。Windows 11 では、Microsoft Store 版はメインのメニューに表示され、それ以外の版は「その他のオプションを確認」に表示されます。"
 
 msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
 msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
@@ -3758,6 +3761,9 @@ msgstr "機密として保存先へ…"
 msgid "Save as Sensitive…"
 msgstr "機密として保存…"
 
+msgid "Save contents to Snipdeck"
+msgstr "内容を Snipdeck に保存"
+
 msgid "Save from clipboard"
 msgstr "クリップボードから保存"
 
@@ -3778,9 +3784,6 @@ msgstr "カラーに保存"
 
 msgid "Save to Colours (Ctrl+S)"
 msgstr "カラーに保存 (Ctrl+S)"
-
-msgid "Save to Snipdeck"
-msgstr "Snipdeck に保存"
 
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "リストに保存 (Ctrl+Shift+S)"

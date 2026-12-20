@@ -244,11 +244,14 @@ msgstr "Añade, renombra, anida, combina o elimina etiquetas. Al renombrar con u
 msgid "Added to {}"
 msgstr "Añadido a {}"
 
+msgid "Added to {} as text. The file itself is not kept."
+msgstr "Añadido a {} como texto. El archivo en sí no se guarda."
+
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "Añadido a {}. Se omitió una parte: carpetas y archivos vacíos, demasiado grandes o ilegibles."
 
-msgid "Adds Save to Snipdeck and Save path to Snipdeck when you right-click a file: a text file or a PNG picture is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
-msgstr "Añade «Guardar en Snipdeck» y «Guardar ruta en Snipdeck» al hacer clic derecho en un archivo: un archivo de texto o una imagen PNG se guarda como fragmento (hasta 2 MB cada uno, 20 archivos a la vez) y la ruta guarda la ubicación del archivo. En Windows 11, la versión de Microsoft Store los muestra en el menú principal; las demás versiones, en «Mostrar más opciones»."
+msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a PNG picture, is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
+msgstr "Añade «Guardar contenido en Snipdeck» y «Guardar ruta en Snipdeck» al hacer clic derecho en un archivo: el texto de un archivo de texto, o una imagen PNG, se guarda como fragmento (hasta 2 MB cada uno, 20 archivos a la vez) y la ruta guarda la ubicación del archivo. El archivo en sí no se guarda: para eso, crea un fragmento de tipo Archivo. En Windows 11, la versión de Microsoft Store los muestra en el menú principal; las demás versiones, en «Mostrar más opciones»."
 
 msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
 msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
@@ -3783,6 +3786,9 @@ msgstr "Guardar como Sensible en…"
 msgid "Save as Sensitive…"
 msgstr "Guardar como Sensible…"
 
+msgid "Save contents to Snipdeck"
+msgstr "Guardar contenido en Snipdeck"
+
 msgid "Save from clipboard"
 msgstr "Guardar desde el portapapeles"
 
@@ -3803,9 +3809,6 @@ msgstr "Guardar en Colores"
 
 msgid "Save to Colours (Ctrl+S)"
 msgstr "Guardar en Colores (Ctrl+S)"
-
-msgid "Save to Snipdeck"
-msgstr "Guardar en Snipdeck"
 
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "Guardar en una lista (Ctrl+Shift+S)"

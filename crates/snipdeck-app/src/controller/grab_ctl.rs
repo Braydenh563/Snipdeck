@@ -27,6 +27,9 @@ const GRAB_GRACE: Duration = Duration::from_secs(1);
 pub(super) struct PendingGrab<C: Clipboard> {
     capture: PendingCapture<C>,
     fallback: RichClip,
+    /// The hotkey was pressed in another app: the toast is shown on screen, not only in a
+    /// window of Snipdeck that app may cover.
+    outside: bool,
 }
 
 impl<S, C, K, T> Controller<S, C, K, T>
@@ -37,7 +40,8 @@ where
     T: Timing,
 {
     /// The capture hotkey: saves the text selected in the app the user is in, or else the text on
-    /// the clipboard, as a new item at the top of the default list (the list the Panel shows), and
+    /// the clipboard, as a new item at the top of the list the Panel last showed (pressed in another app: never a
+    /// palette, see `capture::outside_list`; pressed in Snipdeck: the default list), and
     /// says so in a toast with Undo. With neither, the toast says what to do. The save happens when
     /// the Target has answered (a few polls of the paste timer later), not before this returns.
     pub fn quick_capture(&mut self) {
@@ -56,8 +60,11 @@ where
         let route = self.model.route();
         let app = self.model.target().map(|t| t.app.clone());
         // Ctrl+C sent while Snipdeck itself is in front would copy nothing, in Snipdeck.
-        if !selection::copy_is_safe(&route, app.as_deref()) || self.target.own_foreground() {
-            self.save_clip(&fallback);
+        // Pressed in another app, the answer must be seen there: a Panel that is collapsed to its
+        // handle, or a Main window behind that app, shows the toast to nobody.
+        let outside = !self.target.own_foreground();
+        if !selection::copy_is_safe(&route, app.as_deref()) || !outside {
+            self.with_outside(outside, |ctl| ctl.save_clip(&fallback));
             return;
         }
         // The copy of the selection is the app's own: the Recent listener must not store it.
@@ -68,13 +75,17 @@ where
             timing: &mut self.services.timing,
         };
         if let Some(capture) = PendingCapture::begin(&mut env) {
-            self.grab = Some(PendingGrab { capture, fallback });
+            self.grab = Some(PendingGrab {
+                capture,
+                fallback,
+                outside,
+            });
             if let Some(wake) = &self.on_paste_waiting {
                 wake();
             }
         } else {
             self.sync_recent_gate();
-            self.save_clip(&fallback);
+            self.with_outside(outside, |ctl| ctl.save_clip(&fallback));
         }
     }
 
@@ -105,7 +116,9 @@ where
         };
         match pending.capture.poll(&mut env) {
             None => self.grab = Some(pending),
-            Some(grab) => self.finish_grab(grab, &pending.fallback),
+            Some(grab) => self.with_outside(pending.outside, |ctl| {
+                ctl.finish_grab(grab, &pending.fallback);
+            }),
         }
     }
 
