@@ -1207,8 +1207,25 @@ fn restore_frame(window: &PanelWindow) {
     }
 }
 
+/// The key event that tells Slint of a modifier the Panel did not hear itself.
+fn modifier_event(change: snipdeck_app::modifier_mirror::Change) -> slint::platform::WindowEvent {
+    use slint::platform::{Key, WindowEvent};
+    use snipdeck_app::modifier_mirror::Modifier;
+    let text = slint::SharedString::from(match change.key {
+        Modifier::Shift => Key::Shift,
+        Modifier::Control => Key::Control,
+        Modifier::Alt => Key::Alt,
+    });
+    if change.pressed {
+        WindowEvent::KeyPressed { text }
+    } else {
+        WindowEvent::KeyReleased { text }
+    }
+}
+
 /// Watches what winit tells the Panel window: a resize or a move is reported to the binding
-/// (which clamps and remembers the frame per monitor) once `armed`; and with `SNIPDECK_LOG=1`
+/// (which clamps and remembers the frame per monitor) once `armed`; the modifier keys held
+/// over a Panel without the keyboard are told to Slint; and with `SNIPDECK_LOG=1`
 /// the pointer presses, focus, scale and size changes are logged, so a log shows whether a click
 /// reached the window and where Slint placed it.
 fn watch_window_events(window: &PanelWindow, binding: Binding, armed: Rc<Cell<bool>>) {
@@ -1216,6 +1233,7 @@ fn watch_window_events(window: &PanelWindow, binding: Binding, armed: Rc<Cell<bo
     let tracing = snipdeck_app::trace::enabled();
     let mut cursor = (0.0, 0.0);
     let mut repaint = snipdeck_app::repaint::Watch::new();
+    let mut modifiers = snipdeck_app::modifier_mirror::ModifierMirror::default();
     window
         .window()
         .on_winit_window_event(move |slint_window, event| {
@@ -1262,6 +1280,27 @@ fn watch_window_events(window: &PanelWindow, binding: Binding, armed: Rc<Cell<bo
             }
             if let WindowEvent::Focused(focused) = event {
                 binding.panel_focused(*focused);
+            }
+            // Shift, Ctrl and Alt held over a Panel without the keyboard: Slint hears of them
+            // only from key events to a focused window, so a Shift+click read as a plain one.
+            let told = match event {
+                WindowEvent::Focused(focused) => {
+                    modifiers.focused(*focused);
+                    Vec::new()
+                }
+                WindowEvent::ModifiersChanged(now) => {
+                    let state = now.state();
+                    modifiers.held(snipdeck_app::modifier_mirror::Held {
+                        shift: state.shift_key(),
+                        control: state.control_key(),
+                        alt: state.alt_key(),
+                    })
+                }
+                WindowEvent::CursorLeft { .. } => modifiers.pointer_left(),
+                _ => Vec::new(),
+            };
+            for change in told {
+                slint_window.dispatch_event(modifier_event(change));
             }
             if !tracing {
                 return EventResult::Propagate;

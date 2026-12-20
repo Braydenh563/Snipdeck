@@ -83,7 +83,13 @@ fn main() {
         serde_json::from_str(&text).expect("palette.json must be a JSON object");
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap());
-    fs::write(out_dir.join("tokens.slint"), render(&palette)).expect("writing tokens.slint");
+    // Written only when it changes: the Slint compiler names it as an input, and a file written
+    // during this run is newer than the run, so cargo would build the crate again every time.
+    let tokens = out_dir.join("tokens.slint");
+    let rendered = render(&palette);
+    if fs::read_to_string(&tokens).ok().as_deref() != Some(rendered.as_str()) {
+        fs::write(&tokens, rendered).expect("writing tokens.slint");
+    }
 
     // Debug info lets the tests find elements by accessible label (`ElementHandle`); release builds omit it.
     let debug_info = env::var("PROFILE").is_ok_and(|p| p != "release");

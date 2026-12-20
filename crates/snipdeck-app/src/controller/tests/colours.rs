@@ -193,6 +193,27 @@ fn remove_all_trashes_every_saved_colour_as_one_undo_step() {
     assert_eq!(w.ctl.colour_view().saved, []);
 }
 
+/// A list holds what the user put there: Remove all takes the colours and nothing else (review of #17).
+#[test]
+fn remove_all_leaves_a_snippet_that_is_not_a_colour_in_the_list() {
+    let mut w = world();
+    w.ctl.save_colour(BLUE, SaveTarget::Home);
+    let list = colours_list(&w).unwrap();
+    w.ctl.open_saved_colours();
+    quick(&mut w, "a plain note");
+    assert_eq!(items_of(&w, list).len(), 2, "the note went to the list");
+    w.ctl.delete_all_saved_colours();
+    let left: Vec<String> = items_of(&w, list).into_iter().map(|(_, t)| t).collect();
+    assert_eq!(left, ["a plain note"]);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::ItemsTrashed { count: 1 }
+    );
+    w.ctl.undo();
+    assert_eq!(items_of(&w, list).len(), 2);
+    assert_eq!(w.ctl.colour_view().saved, [BLUE]);
+}
+
 #[test]
 fn a_busy_clipboard_toasts_and_remembers_nothing() {
     let mut w = build(Opts {
@@ -388,6 +409,30 @@ fn a_list_an_older_version_named_colours_stays_the_home_and_keeps_its_name() {
         "the list keeps the name it has"
     );
     assert!(lists.iter().all(|l| l.name.as_str() != "Saved colours"));
+}
+
+/// Both names exist (an old "Colours" list and a newer "Saved colours" one) and the setting is gone: the current name
+/// wins, and the old list is left as it is (review: the precedence had no test).
+#[test]
+fn with_both_names_and_no_setting_the_list_named_saved_colours_is_the_home() {
+    let mut w = world();
+    w.ctl.set_colours_list_name("Colours", "");
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
+    let old = colours_list(&w).unwrap();
+    w.ctl.update_settings(|s| s.colour_save_list = None);
+    // No list has the new name yet and the legacy name is not known: a "Saved colours" list is made.
+    w.ctl.set_colours_list_name("Saved colours", "");
+    let red = Rgba8::rgb(255, 0, 0);
+    assert!(w.ctl.save_colour(red, SaveTarget::Home));
+    let new = colours_list(&w).unwrap();
+    assert_ne!(new, old);
+    // Now both exist, the legacy name is known and the setting is gone.
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    w.ctl.update_settings(|s| s.colour_save_list = None);
+    assert!(w.ctl.save_colour(Rgba8::rgb(0, 255, 0), SaveTarget::Home));
+    assert_eq!(colours_list(&w), Some(new));
+    assert_eq!(items_of(&w, new).len(), 2);
+    assert_eq!(items_of(&w, old).len(), 1, "the old list is untouched");
 }
 
 #[test]
