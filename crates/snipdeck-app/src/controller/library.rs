@@ -94,6 +94,10 @@ pub trait Library:
 
     /// Stores a backup's key record and key history as this library's key ring, locked
     /// ([`Store::adopt_key_record`]).
+    ///
+    /// # Errors
+    ///
+    /// The library already has a key ring, the history is not one, or the store failed.
     fn adopt_key_record(
         &mut self,
         record: &KeyRecord,
@@ -102,6 +106,10 @@ pub trait Library:
 
     /// Adds a backup's data key (and that backup's older keys) to the key history
     /// ([`Store::remember_key`]).
+    ///
+    /// # Errors
+    ///
+    /// The library is locked, or the store failed.
     fn remember_key(
         &mut self,
         key: DataKey,
