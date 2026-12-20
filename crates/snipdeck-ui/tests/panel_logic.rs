@@ -4634,6 +4634,117 @@ ui_tests! {
         assert!(gained.get() >= 1, "the click must take the keyboard back");
     }
 
+    // The owner's Windows playtest of 2026-12-20: the Styles find and replace boxes pasted into the app behind the
+    // Panel, and a field that stays on screen (unlike the search and the quick add box, which collapse and so
+    // drop the focus) never asked for the keyboard a second time.
+
+    fn the_styles_find_box_takes_the_keyboard_like_every_text_field() {
+        let (ui, _log) = start();
+        ui.set_symbols_open(true);
+        ui.set_symbol_kind(5);
+        settle();
+        let gained = count_keyboard_requests(&ui);
+        find(&ui, "Find", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        gained.set(0);
+        ui.window().dispatch_event(WindowEvent::WindowActiveChanged(false));
+        ui.invoke_park_focus();
+        click_at(&ui, centre(&find(&ui, "Find", AccessibleRole::TextInput)));
+        assert!(gained.get() >= 1, "Ctrl+V in Find must reach the box, not the app behind the Panel");
+        gained.set(0);
+        ui.window().dispatch_event(WindowEvent::WindowActiveChanged(false));
+        ui.invoke_park_focus();
+        click_at(&ui, centre(&find(&ui, "Replace with", AccessibleRole::TextInput)));
+        assert!(gained.get() >= 1, "and in Replace with");
+    }
+
+    fn clicking_back_into_a_field_that_stays_on_screen_asks_for_the_keyboard_again() {
+        let (ui, _log) = start();
+        ui.set_symbols_open(true);
+        settle();
+        let gained = count_keyboard_requests(&ui);
+        let field = find(&ui, "Search symbols", AccessibleRole::TextInput);
+        click_at(&ui, centre(&field));
+        assert!(gained.get() >= 1, "the first click takes the keyboard");
+        // The user goes to another app and comes back to the same field. The host tells the Panel of a press
+        // that arrives while the window has not the keyboard, before the window handles it.
+        ui.window().dispatch_event(WindowEvent::WindowActiveChanged(false));
+        settle();
+        gained.set(0);
+        ui.invoke_park_focus();
+        click_at(&ui, centre(&field));
+        assert!(gained.get() >= 1, "the same field, clicked again, must take the keyboard back");
+    }
+
+    fn a_click_on_a_row_of_a_panel_without_the_keyboard_does_not_take_it() {
+        let (ui, _log) = start();
+        ui.window().dispatch_event(WindowEvent::WindowActiveChanged(false));
+        settle();
+        let gained = count_keyboard_requests(&ui);
+        ui.invoke_park_focus();
+        click_at(&ui, centre(&rows(&ui)[1]));
+        ui.invoke_press_settled();
+        assert_eq!(gained.get(), 0, "the paste goes to the app the user is in: it keeps the keyboard");
+        assert!(ui.get_focus_parked());
+    }
+
+    fn a_press_on_the_colours_tab_takes_the_keyboard_for_its_shortcuts() {
+        let (ui, _log) = start();
+        ui.set_colours_open(true);
+        ui.window().dispatch_event(WindowEvent::WindowActiveChanged(false));
+        settle();
+        let gained = count_keyboard_requests(&ui);
+        ui.invoke_park_focus();
+        ui.invoke_press_settled();
+        assert!(gained.get() >= 1, "Ctrl+I has no field to click into first");
+        // Windows gives the window the keyboard: the focus goes where the tab's keys are read.
+        ui.window().dispatch_event(WindowEvent::WindowActiveChanged(true));
+        ui.invoke_keyboard_arrived();
+        assert!(!ui.get_focus_parked());
+        assert!(ui.get_search_focused(), "the tab's key holder has the focus");
+    }
+
+    fn the_keyboard_arriving_puts_a_parked_focus_where_typing_lands() {
+        let (ui, _log) = start();
+        ui.window().dispatch_event(WindowEvent::WindowActiveChanged(false));
+        ui.invoke_park_focus();
+        assert!(ui.get_focus_parked() && !ui.get_search_focused());
+        ui.window().dispatch_event(WindowEvent::WindowActiveChanged(true));
+        ui.invoke_keyboard_arrived();
+        assert!(ui.get_search_focused());
+        type_text(ui.window(), "inv");
+        assert_eq!(ui.get_query(), "inv");
+    }
+
+    fn a_panel_shown_by_the_hotkey_types_into_the_search_whatever_held_the_focus() {
+        let (ui, log) = start();
+        // A header button was the last thing used before the Panel was put away.
+        press(ui.window(), &key(Key::Tab));
+        settle();
+        assert!(!ui.get_search_focused());
+        ui.window().dispatch_event(WindowEvent::WindowActiveChanged(false));
+        // The hotkey: the host shows the Panel and takes the keyboard for it.
+        ui.invoke_take_typing();
+        ui.window().dispatch_event(WindowEvent::WindowActiveChanged(true));
+        assert!(ui.get_search_focused());
+        type_text(ui.window(), "inv");
+        assert_eq!(ui.get_query(), "inv");
+        take(&log);
+        press(ui.window(), &key(Key::F1));
+        assert_eq!(take(&log), ["help"], "and the shortcuts answer");
+    }
+
+    fn an_open_menu_keeps_the_focus_it_took() {
+        let (ui, _log) = start();
+        ui.set_app_menu_open(true);
+        settle();
+        press(ui.window(), &key(Key::Tab));
+        let parked = ui.get_focus_parked();
+        ui.invoke_park_focus();
+        assert_eq!(ui.get_focus_parked(), parked, "a press on a menu item must find the menu as it was");
+        assert!(!ui.get_focus_parked());
+    }
+
     fn ctrl_v_in_the_quick_add_box_pastes_the_text_and_is_not_a_paste_create() {
         let (ui, log) = start();
         ui.set_add_list_name("Work".into());

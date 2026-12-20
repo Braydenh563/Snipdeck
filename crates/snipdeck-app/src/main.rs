@@ -1216,6 +1216,7 @@ fn watch_window_events(window: &PanelWindow, binding: Binding, armed: Rc<Cell<bo
     let tracing = snipdeck_app::trace::enabled();
     let mut cursor = (0.0, 0.0);
     let mut repaint = snipdeck_app::repaint::Watch::new();
+    let mut has_keyboard = false;
     window
         .window()
         .on_winit_window_event(move |slint_window, event| {
@@ -1259,6 +1260,17 @@ fn watch_window_events(window: &PanelWindow, binding: Binding, armed: Rc<Cell<bo
                         binding.frame_changed(&monitor, rect);
                     }
                 }
+            }
+            // A press on a Panel without the keyboard (it never activates on a click): told
+            // before Slint handles it, so a click into a text field always takes the keyboard.
+            match event {
+                WindowEvent::Focused(focused) => has_keyboard = *focused,
+                WindowEvent::MouseInput {
+                    state: winit::event::ElementState::Pressed,
+                    button: winit::event::MouseButton::Left,
+                    ..
+                } if !has_keyboard => binding.panel_pressed_without_keyboard(),
+                _ => {}
             }
             if let WindowEvent::Focused(focused) = event {
                 binding.panel_focused(*focused);
