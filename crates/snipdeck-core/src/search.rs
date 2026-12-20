@@ -543,9 +543,7 @@ fn is_subsequence(hay: &str, needle: &str) -> bool {
 /// One pass over `hay` and no allocation (audit 2026-12-20 A3-3): this runs for every field of
 /// every item that the word does not match, on every key.
 fn swapped_run(hay: &str, needle: &str) -> Option<std::ops::Range<usize>> {
-    if needle.chars().nth(3).is_none() {
-        return None;
-    }
+    needle.chars().nth(3)?;
     hay.char_indices()
         .filter_map(|(at, _)| Some((swapped_pair(&hay[at..], needle)?, at)))
         .min()
