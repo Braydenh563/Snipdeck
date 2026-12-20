@@ -40,7 +40,8 @@ where
     T: Timing,
 {
     /// The capture hotkey: saves the text selected in the app the user is in, or else the text on
-    /// the clipboard, as a new item at the top of the default list (the list the Panel shows), and
+    /// the clipboard, as a new item at the top of the list the Panel last showed (pressed in another app: never a
+    /// palette, see `capture::outside_list`; pressed in Snipdeck: the default list), and
     /// says so in a toast with Undo. With neither, the toast says what to do. The save happens when
     /// the Target has answered (a few polls of the paste timer later), not before this returns.
     pub fn quick_capture(&mut self) {
