@@ -237,18 +237,25 @@ where
         added
     }
 
-    /// A click or Enter on a symbol: `mode` pastes or copies an emoji or kaomoji; an icon is
-    /// copied as a picture in `ink` whichever the mode (it has no text).
+    /// A click or Enter on a symbol: `mode` pastes or copies it. An emoji or kaomoji goes as its text; an icon has no
+    /// text, so it goes as a picture in `ink` (the PNG of "Copy PNG"), pasted into the Target at once like every other
+    /// symbol (owner playtest 2026-12-20, #16: a click that only copied left the paste to the user).
     pub fn activate_symbol(&mut self, id: &SymbolId, mode: UseMode, ink: [u8; 4]) -> UseResult {
-        if matches!(id, SymbolId::Icon(_)) {
-            if self.copy_icon_png(id, ink) {
-                UseResult::Done(snipdeck_core::UseOutcome::Copied)
-            } else {
-                UseResult::Failed
-            }
-        } else {
-            self.use_symbol(id, mode)
+        let SymbolId::Icon(name) = id else {
+            return self.use_symbol(id, mode);
+        };
+        let (px, ink) = (self.settings.symbol_icon_px, self.icon_ink(ink));
+        let Some(payload) = Catalog::get()
+            .icon_png(id, px, ink)
+            .and_then(|png| Payload::new(vec![Data::Png(png)]))
+        else {
+            return UseResult::Failed;
+        };
+        let result = self.use_payload(&payload, mode, name);
+        if matches!(result, UseResult::Done(_)) {
+            self.remember_symbol(id);
         }
+        result
     }
 
     /// Right-click, the Menu key or Shift+F10 on a symbol: opens its context menu.

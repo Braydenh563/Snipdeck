@@ -223,6 +223,54 @@ fn copy_png_writes_a_decodable_64_pixel_png_in_the_given_colour() {
     );
 }
 
+/// Owner playtest 2026-12-20, #16: "clicking an icon doesn't paste it at once but copies it".
+#[test]
+fn a_click_on_an_icon_pastes_its_picture_into_the_target_and_remembers_it() {
+    let mut w = world();
+    let icon = first_of(Kind::Icon);
+    let SymbolId::Icon(name) = icon.clone() else {
+        panic!("not an icon")
+    };
+    let result = w
+        .ctl
+        .activate_symbol(&icon, UseMode::Paste, [200, 10, 10, 255]);
+    assert_eq!(result, UseResult::Done(UseOutcome::Pasted));
+    let services = w.ctl.services();
+    let Data::Png(bytes) = &services.clipboard.written[0].data()[0] else {
+        panic!("not a PNG")
+    };
+    assert_eq!(decode(bytes).0, (64, 64), "the picture of Copy PNG");
+    assert_eq!(services.keyboard.sent.len(), 1, "Ctrl+V went out");
+    assert_eq!(w.targets.refocus_count(), 1);
+    let toast = w.ctl.view().toast.expect("toast").message;
+    assert!(
+        matches!(&toast, ToastMessage::Pasted { item, .. } if *item == name),
+        "the toast names the icon: {toast:?}"
+    );
+    assert_eq!(w.ctl.symbol_recents(Some(Kind::Icon)), [icon]);
+}
+
+#[test]
+fn a_shift_click_on_an_icon_copies_its_picture_without_pressing_keys() {
+    let mut w = world();
+    let icon = first_of(Kind::Icon);
+    let result = w
+        .ctl
+        .activate_symbol(&icon, UseMode::Copy, [200, 10, 10, 255]);
+    assert_eq!(result, UseResult::Done(UseOutcome::Copied));
+    let services = w.ctl.services();
+    assert!(matches!(
+        services.clipboard.written[0].data(),
+        [Data::Png(_)]
+    ));
+    assert_eq!(services.keyboard.sent.len(), 0);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::Copied
+    );
+    assert_eq!(w.ctl.symbol_recents(Some(Kind::Icon)), [icon]);
+}
+
 fn decode(bytes: &[u8]) -> ((u32, u32), Vec<u8>) {
     let mut reader = png::Decoder::new(std::io::Cursor::new(bytes))
         .read_info()

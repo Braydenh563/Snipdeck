@@ -226,6 +226,13 @@ export component SymbolsView inherits Rectangle {
     callback cell-copied(int);
     callback cell-menu(int, length, length);
     callback tip(string, length, length, length, length, bool);
+    // A cell's own tooltip (its name and the click hint). The window shows it as a passive tip: it takes no pointer and
+    // the next cell waits the full rest, so tips do not chase a pointer that crosses the grid (owner playtest
+    // 2026-12-20, #16: "hover tooltips get in the way of hovering the options below").
+    callback cell-tip(string, length, length, length, length, bool);
+    // The grid scrolled: a tooltip resting on a cell that moved away goes.
+    callback scrolled();
+    changed scroll-y => { root.scrolled(); }
     callback columns-changed(int);
     // Ctrl+F in the Panel: each time this goes up the search field takes the caret and selects its text.
     in property <int> search-ticks: 0;
@@ -864,7 +871,7 @@ export component SymbolsView inherits Rectangle {
                                 mouse-cursor: pointer;
                                 changed has-hover => {
                                     root.hover-name(self.has-hover ? cell.label : "");
-                                    root.tip(cell.label + (root.kind == 5 ? " · " + SymbolTexts.style-note(cell.flat) : root.use-hint != "" ? " · " + root.use-hint : ""), self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover);
+                                    root.cell-tip(cell.label + (root.kind == 5 ? " · " + SymbolTexts.style-note(cell.flat) : root.use-hint != "" ? " · " + root.use-hint : ""), self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover);
                                 }
                                 pointer-event(event) => {
                                     if (event.button == PointerEventButton.left && event.kind == PointerEventKind.up

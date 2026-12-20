@@ -26,7 +26,7 @@ If anything looks wrong: take a screenshot and send it with the item number. Ski
 ## Symbols and Colours
 14. [ ] Panel > Symbols > **Styles**. Type `Snipdeck` in the box. → Every style row shows readable letters, no empty boxes. Tell me which rows show boxes.
 15. [ ] Click one style, then paste in Notepad. → The fancy text pastes.
-16. [ ] Symbols > Icons, click an icon, paste into Paint (optional). → It pastes as a picture.
+16. [ ] Symbols > Icons, with Paint (or Word) as the target, click an icon. → It pastes as a picture at once; Shift+click copies it. Scroll the grid with the pointer on it. → No tooltip while scrolling.
 17. [ ] Panel > Colours, press **Ctrl+I** (pick a colour from the screen). → The screen freezes, you click a pixel, and the colour is picked. Try again and press Esc: the Panel comes back normally.
 
 ## Tray and Help
