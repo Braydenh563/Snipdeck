@@ -1574,6 +1574,7 @@ fn a_cell_tooltip_goes_when_the_grid_scrolls_and_does_not_chase_the_pointer() {
                 delta_x: 0.0,
                 delta_y: -60.0,
             });
+        assert_eq!(shown(&s), "", "the tip goes the moment the grid scrolls");
         s.h.advance(Duration::from_millis(60));
         assert_eq!(shown(&s), "", "no tip while scrolling");
     }

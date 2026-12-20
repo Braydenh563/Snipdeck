@@ -39,7 +39,7 @@ pub enum IconExport {
     Png {
         /// Width and height in pixels (one of `settings::ICON_PNG_SIZES`).
         px: u32,
-        /// The text colour of the theme in force, as `copy_icon_png` takes it.
+        /// The text colour of the theme in force, as `copy_icon_png` and `activate_symbol` take it.
         rgba: [u8; 4],
     },
 }
