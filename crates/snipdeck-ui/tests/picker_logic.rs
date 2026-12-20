@@ -13,7 +13,7 @@ use std::{cell::RefCell, rc::Rc};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
 use slint::{ComponentHandle, Model, platform::Key};
-use snipdeck_ui::{PickerScope, PickerWindow};
+use snipdeck_ui::{PickerScope, PickerWindow, SystemLook};
 
 #[path = "support/mod.rs"]
 mod support;
@@ -740,6 +740,17 @@ ui_tests! {
             settle();
             let height = ui.get_content_height();
             assert!((height - fixed).abs() < 0.5, "{scope:?}, empty: {height}");
+        }
+        // Larger text makes the window taller, by the same amount for any number of results.
+        ui.global::<SystemLook>().set_text_scale(2.25);
+        settle();
+        let empty = ui.get_content_height();
+        assert!(empty > fixed, "larger text, empty: {empty}");
+        for rows in [1, 7, 40] {
+            fixture::set_rows(&ui, fixture::numbered_rows(rows));
+            settle();
+            let height = ui.get_content_height();
+            assert!((height - empty).abs() < 0.5, "larger text, {rows} rows: {height}");
         }
     }
 
