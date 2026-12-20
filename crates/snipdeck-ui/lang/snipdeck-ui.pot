@@ -572,7 +572,7 @@ msgstr ""
 msgid "At the text cursor"
 msgstr ""
 
-#: ui/onboarding.slint:554 ui/panel.slint:3366 ui/startup_failure.slint:164
+#: ui/onboarding.slint:554 ui/panel.slint:3366 ui/startup_failure.slint:167
 msgid "Back"
 msgstr ""
 
@@ -1434,7 +1434,7 @@ msgstr ""
 msgid "Couldn’t open the folder"
 msgstr ""
 
-#: ui/startup_failure.slint:109
+#: ui/startup_failure.slint:112
 msgid "Couldn’t open the folder. Open it yourself in your file manager."
 msgstr ""
 
@@ -1776,7 +1776,7 @@ msgstr ""
 msgid "Detail pane"
 msgstr ""
 
-#: ui/components/detail-pane.slint:92 ui/components/detail-pane.slint:135 ui/startup_failure.slint:121
+#: ui/components/detail-pane.slint:92 ui/components/detail-pane.slint:135 ui/startup_failure.slint:124
 msgid "Details"
 msgstr ""
 
@@ -3292,7 +3292,7 @@ msgstr ""
 msgid "Move group to list…"
 msgstr ""
 
-#: ui/startup_failure.slint:175
+#: ui/startup_failure.slint:178
 msgid "Move it and start"
 msgstr ""
 
@@ -3910,7 +3910,7 @@ msgstr ""
 msgid "Open backups folder"
 msgstr ""
 
-#: ui/help.slint:132 ui/help.slint:282 ui/settings.slint:2114 ui/startup_failure.slint:164
+#: ui/help.slint:132 ui/help.slint:282 ui/settings.slint:2114 ui/startup_failure.slint:167
 msgid "Open data folder"
 msgstr ""
 
@@ -4620,7 +4620,7 @@ msgstr ""
 msgid "Quick-use numbers"
 msgstr ""
 
-#: ui/menu_texts.slint:207 ui/startup_failure.slint:175 ui/tray_texts.slint:18
+#: ui/menu_texts.slint:207 ui/startup_failure.slint:178 ui/tray_texts.slint:18
 msgid "Quit"
 msgstr ""
 
@@ -4876,11 +4876,11 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
-#: ui/startup_failure.slint:72
+#: ui/startup_failure.slint:75
 msgid "Restore from a backup?"
 msgstr ""
 
-#: ui/startup_failure.slint:157
+#: ui/startup_failure.slint:160
 msgid "Restore from backup…"
 msgstr ""
 
@@ -5584,7 +5584,7 @@ msgstr ""
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr ""
 
-#: ui/startup_failure.slint:72
+#: ui/startup_failure.slint:75
 msgid "Snipdeck couldn’t open your library"
 msgstr ""
 
@@ -5608,7 +5608,7 @@ msgstr ""
 msgid "Snipdeck couldn’t save this item. Nothing was changed."
 msgstr ""
 
-#: ui/startup_failure.slint:10 ui/startup_failure.slint:70
+#: ui/startup_failure.slint:10 ui/startup_failure.slint:73
 msgid "Snipdeck couldn’t start"
 msgstr ""
 
@@ -5628,7 +5628,7 @@ msgstr ""
 msgid "Snipdeck found a problem in your library. Export a copy to be safe."
 msgstr ""
 
-#: ui/startup_failure.slint:143
+#: ui/startup_failure.slint:146
 msgid "Snipdeck found no backup in your backups folder. It will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
 msgstr ""
 
@@ -5688,7 +5688,7 @@ msgstr ""
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr ""
 
-#: ui/startup_failure.slint:142
+#: ui/startup_failure.slint:145
 msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted. Then use Settings > Backups and your data > Restore to bring back a backup."
 msgstr ""
 
@@ -7152,7 +7152,7 @@ msgstr ""
 msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr ""
 
-#: ui/startup_failure.slint:93
+#: ui/startup_failure.slint:96
 msgid "Your Snipdeck folder"
 msgstr ""
 
