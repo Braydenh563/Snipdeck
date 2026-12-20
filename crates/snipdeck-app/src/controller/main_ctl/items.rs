@@ -995,12 +995,12 @@ where
 
     /// "Empty Trash" after the window's confirmation.
     pub fn main_empty_trash(&mut self) {
-        let Some(cutoff) = self.trash_cutoff(0) else {
+        // Everything, whatever its stamp: after the clock is set back an entry can be stamped
+        // later than now, and "Empty" must not leave it listed (audit A2-8). The cutoff is the
+        // last second storage can hold.
+        let Ok(cutoff) = snipdeck_core::Timestamp::from_second(i64::MAX / 1_000_000_000) else {
             return;
         };
-        // Everything trashed up to now, including this very second.
-        let cutoff = snipdeck_core::Timestamp::from_second(cutoff.as_second().saturating_add(1))
-            .unwrap_or(cutoff);
         match self.store.purge(cutoff) {
             Ok(_) => {
                 self.prune_history();
