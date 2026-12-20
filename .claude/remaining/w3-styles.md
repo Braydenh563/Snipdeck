@@ -5,8 +5,10 @@
 - `StylesEditor::{reset, can_reset, has_selection}` + test; Reset button wired (panel, binding).
 - `StyleSample` draws bold / italic / underline / strike on rows 14-18 and in the preview bar.
 
+- Full snipdeck-ui suite green; goldens symbols-styles-320-light/dark blessed (diff = the Reset button in the tool row only, y 160-183); i18n done.
+
 ## Next
-- UI tests green (formatted samples, Reset), bless styles goldens, i18n (2 new msgids, 1 changed), CODEMAP, gate, review, PR.
+- app tests, CODEMAP, gate, review, PR.
 
 ## Blocked
 - none
