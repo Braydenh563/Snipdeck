@@ -1689,8 +1689,8 @@ msgstr "格式"
 msgid "Formatted"
 msgstr "带格式"
 
-msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook. Click pastes it · Shift+click copies it."
-msgstr "带格式（保留应用的字体）：在 Word、OneNote 和 Outlook 中是真正的格式。点击为粘贴 · Shift+点击为复制。"
+msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook; a plain-text app such as Notepad gets look-alike Unicode letters. Click pastes it · Shift+click copies it."
+msgstr "带格式（保留应用的字体）：在 Word、OneNote 和 Outlook 中是真正的格式；Notepad 等纯文本应用会得到外观相似的 Unicode 字母。点击为粘贴 · Shift+点击为复制。"
 
 msgid "Fraktur"
 msgstr "哥特体"
@@ -4388,6 +4388,12 @@ msgstr "标签…"
 
 msgid "Tailwind"
 msgstr "Tailwind"
+
+msgid "Take every style off all the text"
+msgstr "去掉全部文本上的所有样式"
+
+msgid "Take every style off the selection"
+msgstr "去掉所选内容上的所有样式"
 
 msgid "Take screenshot"
 msgstr "截图"

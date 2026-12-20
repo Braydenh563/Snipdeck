@@ -132,8 +132,9 @@ export global SymbolTexts {
     pure public function style-italic(i: int) -> bool { return i == 15 || i == 16; }
     pure public function style-underline(i: int) -> bool { return i == 17; }
     pure public function style-strike(i: int) -> bool { return i == 18; }
-    pure public function reset-all() -> string { return @tr("Reset all"); }
-    pure public function reset-selection() -> string { return @tr("Reset selection"); }
+    // The Reset button's tooltip: what it takes the styles off.
+    pure public function reset-all() -> string { return @tr("Take every style off all the text"); }
+    pure public function reset-selection() -> string { return @tr("Take every style off the selection"); }
     // A style row's screen-reader name: the style and the converted text.
     pure public function style-label(name: string, text: string) -> string { return @tr("{}: {}", name, text); }
     pure public function styles-empty() -> string { return @tr("Type some text above"); }
@@ -161,7 +162,7 @@ component StyleSample inherits Rectangle {
         height: parent.height;
         text: root.text;
         font-family: root.formatted ? Fonts.sans : Fonts.styles;
-        font-weight: SymbolTexts.style-bold(root.style-row) ? 700 : Type.regular;
+        font-weight: SymbolTexts.style-bold(root.style-row) ? Type.semibold : Type.regular;
         font-italic: SymbolTexts.style-italic(root.style-row);
         font-size: root.font-size;
         color: root.ink;
@@ -402,42 +403,55 @@ export component SymbolsView inherits Rectangle {
         }
 
         // ---- Styles tools: Undo, Find, Copy, Paste of the whole text, then the find bar ------------------------------
-        if root.kind == 5: HorizontalLayout {
-            padding-left: Space.s2;
-            padding-right: Space.s2;
-            // The field's focus ring reaches 4px below the box (2px offset, 2px ring): this leaves a clear gap under it.
-            padding-top: Space.s2;
-            padding-bottom: Space.s1;
-            spacing: Space.s1;
-            alignment: start;
-            Button {
-                text: @tr("Undo");
-                size: ButtonSize.sm;
-                enabled: root.can-undo;
-                clicked => { root.style-undo(); }
+        // Two groups (Undo, Reset; Find, Copy all, Paste all) on one line, or on two when the Panel is too narrow for
+        // the five (German and French names at 320px): no tool is ever cut off at the window's edge.
+        if root.kind == 5: Rectangle {
+            property <bool> wraps: edits.preferred-width + Space.s1 + uses.preferred-width > self.width - 2 * Space.s2;
+            // The field's focus ring reaches 4px below the box (2px offset, 2px ring): the top gap keeps clear of it.
+            height: Space.s2 + edits.preferred-height + (self.wraps ? Space.s1 + uses.preferred-height : 0px) + Space.s1;
+            edits := HorizontalLayout {
+                x: Space.s2;
+                y: Space.s2;
+                width: self.preferred-width;
+                height: self.preferred-height;
+                spacing: Space.s1;
+                Button {
+                    text: @tr("Undo");
+                    size: ButtonSize.sm;
+                    enabled: root.can-undo;
+                    clicked => { root.style-undo(); }
+                }
+                Button {
+                    text: @tr("Reset");
+                    tooltip: root.reset-selection ? SymbolTexts.reset-selection() : SymbolTexts.reset-all();
+                    size: ButtonSize.sm;
+                    enabled: root.can-reset;
+                    clicked => { root.style-reset(); }
+                }
             }
-            Button {
-                text: root.reset-selection ? SymbolTexts.reset-selection() : SymbolTexts.reset-all();
-                size: ButtonSize.sm;
-                enabled: root.can-reset;
-                clicked => { root.style-reset(); }
-            }
-            Button {
-                text: @tr("Find");
-                size: ButtonSize.sm;
-                clicked => { root.open-find(); }
-            }
-            Button {
-                text: @tr("Copy all");
-                size: ButtonSize.sm;
-                enabled: root.query != "";
-                clicked => { root.text-used(true); }
-            }
-            Button {
-                text: @tr("Paste all");
-                size: ButtonSize.sm;
-                enabled: root.query != "";
-                clicked => { root.text-used(false); }
+            uses := HorizontalLayout {
+                x: parent.wraps ? Space.s2 : edits.x + edits.width + Space.s1;
+                y: parent.wraps ? edits.y + edits.height + Space.s1 : edits.y;
+                width: self.preferred-width;
+                height: self.preferred-height;
+                spacing: Space.s1;
+                Button {
+                    text: @tr("Find");
+                    size: ButtonSize.sm;
+                    clicked => { root.open-find(); }
+                }
+                Button {
+                    text: @tr("Copy all");
+                    size: ButtonSize.sm;
+                    enabled: root.query != "";
+                    clicked => { root.text-used(true); }
+                }
+                Button {
+                    text: @tr("Paste all");
+                    size: ButtonSize.sm;
+                    enabled: root.query != "";
+                    clicked => { root.text-used(false); }
+                }
             }
         }
         if root.kind == 5 && root.find-open: Rectangle {

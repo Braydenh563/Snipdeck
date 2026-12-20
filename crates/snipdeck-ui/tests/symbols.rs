@@ -1661,43 +1661,101 @@ fn the_formatted_rows_draw_their_format_on_the_sample() {
     assert_ne!(without(&both, &[]), without(&bold, &[]), "bold italic slants");
 }
 
-/// Reset sits beside Undo on the Styles tab only, is off while there is nothing to reset, says whether it resets
-/// the selection or all the text, and a press asks the host.
+/// Reset sits beside Undo on the Styles tab only, is off while there is nothing to reset, says in its description
+/// whether it resets the selection or all the text, and a press asks the host.
 #[test]
-fn reset_is_a_styles_tool_that_names_what_it_resets() {
+fn reset_is_a_styles_tool_that_says_what_it_resets() {
     let s = open(320, false, 5, style_rows);
     let resets = Rc::new(RefCell::new(0));
     let r = Rc::clone(&resets);
     s.h.component.on_symbol_style_reset(move || *r.borrow_mut() += 1);
     let _ = render(&s);
-    let button = |name: &str| {
-        i_slint_backend_testing::ElementHandle::find_by_accessible_label(&s.h.component, name)
-            .next()
-    };
-    let all = button("Reset all").expect("Reset all");
-    assert!(button("Reset selection").is_none());
-    assert_eq!(all.accessible_enabled(), Some(false), "nothing to reset yet");
+    let reset = tool(&s, "Reset");
+    assert_eq!(reset.accessible_enabled(), Some(false), "nothing to reset yet");
+    assert_eq!(
+        reset.accessible_description().as_deref(),
+        Some("Take every style off all the text")
+    );
+    reset.invoke_accessible_default_action();
+    assert_eq!(*resets.borrow(), 0, "a disabled Reset does nothing");
     s.h.component.set_symbol_can_reset(true);
     s.h.component.set_symbol_reset_selection(true);
     let _ = render(&s);
-    assert!(button("Reset all").is_none());
-    let sel = button("Reset selection").expect("Reset selection");
-    assert_eq!(sel.accessible_enabled(), Some(true));
-    // The five tools fit the 320 px Panel on one line: the last ends inside the window.
-    let paste = button("Paste all").expect("Paste all");
-    assert!(
-        paste.absolute_position().x + paste.size().width <= 320.0 - 8.0,
-        "Paste all ends at {}",
-        paste.absolute_position().x + paste.size().width
+    let reset = tool(&s, "Reset");
+    assert_eq!(reset.accessible_enabled(), Some(true));
+    assert_eq!(
+        reset.accessible_description().as_deref(),
+        Some("Take every style off the selection")
     );
-    assert!(
-        (paste.absolute_position().y - sel.absolute_position().y).abs() < 0.5,
-        "one line"
-    );
-    sel.invoke_accessible_default_action();
+    reset.invoke_accessible_default_action();
     assert_eq!(*resets.borrow(), 1);
     // Not on the other tabs.
     let emoji = open(320, false, 1, emoji_rows);
     let _ = render(&emoji);
-    assert!(!button_labels(&emoji).iter().any(|l| l.starts_with("Reset")));
+    assert!(!button_labels(&emoji).iter().any(|l| l == "Reset"));
+}
+
+const TOOLS: [&str; 5] = ["Undo", "Reset", "Find", "Copy all", "Paste all"];
+
+fn tool(s: &Shown, name: &str) -> i_slint_backend_testing::ElementHandle {
+    ElementQuery::from_root(&s.h.component)
+        .match_accessible_role(i_slint_backend_testing::AccessibleRole::Button)
+        .find_all()
+        .into_iter()
+        .find(|b| b.accessible_label().is_some_and(|l| l == name))
+        .unwrap_or_else(|| panic!("button {name}"))
+}
+
+/// `(left, top, right)` of every Styles tool.
+fn tool_boxes(s: &Shown) -> Vec<(f32, f32, f32)> {
+    TOOLS
+        .iter()
+        .map(|name| {
+            let b = tool(s, name);
+            let (p, size) = (b.absolute_position(), b.size());
+            (p.x, p.y, p.x + size.width)
+        })
+        .collect()
+}
+
+/// The five Styles tools are on one line where they fit (320 px) and on two where they do not (a narrow Panel, or
+/// the longer names of another language): no tool is cut off at the window's edge, and none overlaps the next.
+#[test]
+fn the_styles_tools_wrap_to_a_second_line_instead_of_leaving_the_window() {
+    let wide = open(320, false, 5, style_rows);
+    let _ = render(&wide);
+    let boxes = tool_boxes(&wide);
+    assert!(
+        boxes.iter().all(|b| (b.1 - boxes[0].1).abs() < 0.5),
+        "one line at 320 px: {boxes:?}"
+    );
+    assert!(boxes[4].2 <= 320.0 - 8.0, "inside the window: {boxes:?}");
+    for pair in boxes.windows(2) {
+        assert!(pair[0].2 <= pair[1].0, "left to right, no overlap: {boxes:?}");
+    }
+
+    let narrow = open(240, false, 5, style_rows);
+    let _ = render(&narrow);
+    let boxes = tool_boxes(&narrow);
+    assert!(
+        boxes.iter().all(|b| b.0 >= 8.0 - 0.5 && b.2 <= 240.0 - 8.0 + 0.5),
+        "every tool inside a 240 px Panel: {boxes:?}"
+    );
+    assert!(
+        (boxes[0].1 - boxes[1].1).abs() < 0.5 && boxes[2].1 > boxes[0].1 + 20.0,
+        "Undo and Reset above, Find and the rest on a second line: {boxes:?}"
+    );
+    assert!(
+        (boxes[2].1 - boxes[4].1).abs() < 0.5 && (boxes[2].0 - boxes[0].0).abs() < 0.5,
+        "the second line starts under the first: {boxes:?}"
+    );
+    // The rows start under the tools, not under them and behind.
+    let first_row = ElementQuery::from_root(&narrow.h.component)
+        .match_accessible_role(i_slint_backend_testing::AccessibleRole::ListItem)
+        .find_all()
+        .iter()
+        .map(|r| r.absolute_position().y)
+        .fold(f32::MAX, f32::min);
+    let tools_bottom = tool(&narrow, "Find").absolute_position().y + tool(&narrow, "Find").size().height;
+    assert!(first_row >= tools_bottom, "{first_row} vs {tools_bottom}");
 }
