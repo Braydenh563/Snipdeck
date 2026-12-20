@@ -620,8 +620,14 @@ unsafe extern "system" fn foreground_hook(
     let Some(inner) = active else {
         return;
     };
-    // The hook skips this process's own events, so every window here is another process's.
-    inner.notify_foreign();
+    // The hook skips this process's own events, so every window here is another process's. The
+    // event is delivered late, though (out of context, through the message queue): by now a
+    // window of ours may have the foreground again (a list opened just after another closed and
+    // handed the keyboard back), and that list must stay open.
+    // SAFETY: no arguments, no preconditions.
+    if !inner.is_own(unsafe { GetForegroundWindow() }) {
+        inner.notify_foreign();
+    }
     if !inner.note_foreground(hwnd) {
         return;
     }
