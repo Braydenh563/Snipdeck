@@ -82,13 +82,6 @@ thread_local! {
     static CURRENT: Cell<Option<Rc<Inner>>> = const { Cell::new(None) };
 }
 
-/// Whether the panel is activated for text entry, and what the Target was before that.
-enum Entry {
-    Inactive,
-    /// `None` inside: there was no Target.
-    Active(Option<Target>),
-}
-
 /// What the hook callback and the tracker share.
 struct Inner {
     /// Last foreign foreground window (`HWND` value; 0 for none).
@@ -97,8 +90,8 @@ struct Inner {
     panel: Cell<isize>,
     /// The Picker, the fill form and the toast window (`HWND` values): never a Target either.
     popups: RefCell<Vec<isize>>,
-    /// Target captured when the panel activated itself for text entry.
-    entry: RefCell<Entry>,
+    /// The Target's probe from when it was last in front, for while one of our windows is.
+    memory: RefCell<win_logic::TargetMemory<Option<Target>>>,
     /// A UI Automation probe is running; foreground events are queued until it ends.
     probing: Cell<bool>,
     /// A foreground change arrived during a probe.
@@ -153,11 +146,7 @@ impl Inner {
             ForegroundKind::Foreign
         };
         let new = win_logic::next_target(self.target.get(), hwnd.0 as isize, kind);
-        let changed = self.target.replace(new) != new;
-        if changed && let Ok(mut entry) = self.entry.try_borrow_mut() {
-            *entry = Entry::Inactive;
-        }
-        changed
+        self.target.replace(new) != new
     }
 
     fn is_popup(&self, hwnd: isize) -> bool {
@@ -253,7 +242,7 @@ impl TargetTracker {
             target: Cell::new(0),
             panel: Cell::new(0),
             popups: RefCell::new(Vec::new()),
-            entry: RefCell::new(Entry::Inactive),
+            memory: RefCell::new(win_logic::TargetMemory::default()),
             probing: Cell::new(false),
             change_pending: Cell::new(false),
             own_integrity,
@@ -329,37 +318,43 @@ impl TargetTracker {
 
     /// The Target now: the last foreign foreground window, probed.
     ///
-    /// `None` when there is no such window (none yet, or it was closed). While the panel has
-    /// activated itself for text entry ([`begin_text_entry`](Self::begin_text_entry)) this
-    /// returns what was captured before the activation, because the Target has lost the keyboard
-    /// focus and could no longer be probed.
+    /// `None` when there is no such window (none yet, or it was closed). While one of our own
+    /// windows is in front (the Panel with the keyboard for its search box, the Picker, the Main
+    /// window) the Target has lost the keyboard focus and cannot be probed, so this returns what
+    /// was read the last time it was in front ([`win_logic::TargetMemory`]).
     ///
     /// Reads the foreground window first, so it is right even if a foreground event is still
     /// queued. The `focus` probe may call UI Automation; see the module documentation.
     #[must_use]
     pub fn current(&self) -> Option<Target> {
         let inner = &self.inner;
-        if inner.panel_is_foreground()
-            && let Ok(entry) = inner.entry.try_borrow()
-            && let Entry::Active(captured) = &*entry
-        {
-            return captured.clone();
-        }
         // SAFETY: no arguments, no preconditions.
-        inner.note_foreground(unsafe { GetForegroundWindow() });
+        let foreground = unsafe { GetForegroundWindow() };
+        inner.note_foreground(foreground);
         let hwnd = inner.target_hwnd();
         // SAFETY: `IsWindow` accepts any handle value.
         if hwnd.is_invalid() || !unsafe { IsWindow(Some(hwnd)) }.as_bool() {
             return None;
         }
+        let (key, front) = (hwnd.0 as isize, foreground.0 as isize);
+        if let Some(remembered) = inner
+            .memory
+            .try_borrow()
+            .ok()
+            .and_then(|m| m.recall(key, front))
+        {
+            return remembered;
+        }
         // One show of the Panel asks twice and a spammed hotkey asks on every press; each probe
         // may wait on UI Automation, so a fresh answer for the same window is reused.
         let now = std::time::Instant::now();
-        let key = hwnd.0 as isize;
         if let Some(memo) = inner.memo.try_borrow().ok().and_then(|m| m.get(key, now)) {
             return memo;
         }
         let probed = self.probe(hwnd);
+        if let Ok(mut memory) = inner.memory.try_borrow_mut() {
+            memory.keep(key, front, &probed);
+        }
         // No text field found is not kept: the user may be clicking into one right now, and a
         // paste decided on the stale answer would copy instead.
         let found = probed.as_ref().is_some_and(|t| t.focus != Focus::None);
@@ -371,10 +366,10 @@ impl TargetTracker {
 
     /// The panel activates itself so its search box receives keystrokes.
     ///
-    /// The Target is captured first (while it still has focus) and returned by
-    /// [`current`](Self::current) until [`end_text_entry`](Self::end_text_entry) or until the
-    /// user moves to another window. Windows allows the activation because the click that
-    /// focused the search box was input to this process. Returns `false` if Windows refused.
+    /// The Target is probed first (while it still has focus), and that answer is what
+    /// [`current`](Self::current) gives until the Target is in front again or the user moves to
+    /// another window. Windows allows the activation because the click that focused the search
+    /// box was input to this process. Returns `false` if Windows refused.
     pub fn begin_text_entry(&self) -> bool {
         self.begin_text_entry_in(self.inner.panel.get())
     }
@@ -387,26 +382,16 @@ impl TargetTracker {
         if panel.is_invalid() {
             return false;
         }
-        let captured = self.current();
-        if let Ok(mut entry) = self.inner.entry.try_borrow_mut() {
-            *entry = Entry::Active(captured);
-        }
+        // Read for its side effect: the Target's focus is remembered while it can be read.
+        let _ = self.current();
         // SAFETY: `panel` is a window handle; a stale one makes the call fail.
-        let activated = unsafe { SetForegroundWindow(panel) }.as_bool();
-        if !activated && let Ok(mut entry) = self.inner.entry.try_borrow_mut() {
-            *entry = Entry::Inactive;
-        }
-        activated
+        unsafe { SetForegroundWindow(panel) }.as_bool()
     }
 
     /// The search box lost focus: hands the foreground back to the Target, but only if the panel
     /// still holds it. If the user clicked into another app meanwhile, that app stays in front.
     pub fn end_text_entry(&self) {
-        let still_ours = self.inner.panel_is_foreground();
-        if let Ok(mut entry) = self.inner.entry.try_borrow_mut() {
-            *entry = Entry::Inactive;
-        }
-        if still_ours {
+        if self.inner.panel_is_foreground() {
             self.refocus_target();
         }
     }
