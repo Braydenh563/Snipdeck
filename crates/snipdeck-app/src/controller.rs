@@ -517,6 +517,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     tray_history: Option<recent_ctl::HistorySink>,
     /// Told whether "Lock now" is offered (a master password is set and the library is open).
     tray_lock: Option<Box<dyn Fn(bool)>>,
+    /// Told when a global shortcut changes, so the tray menu and its hover text name the new one.
+    tray_chords: Option<Box<dyn Fn(&crate::settings::Hotkeys)>>,
     /// "Take screenshot": the timing (pure) and the machine it runs on (see `screen_clip_ctl.rs`).
     screen_clip: crate::screen_clip::ScreenClipFlow,
     screen_clip_host: Option<Box<dyn crate::screen_clip::ScreenClipHost>>,
@@ -775,6 +777,7 @@ where
             typing_on: None,
             tray_history: None,
             tray_lock: None,
+            tray_chords: None,
             screen_clip: crate::screen_clip::ScreenClipFlow::new(),
             screen_clip_host: None,
             eyedropper: None,

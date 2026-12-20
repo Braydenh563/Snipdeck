@@ -108,6 +108,11 @@ where
         self.sync_recent_gate();
     }
 
+    /// Where the tray hears that a global shortcut changed (its menu and hover text name them).
+    pub fn set_tray_chords_sink(&mut self, sink: impl Fn(&crate::settings::Hotkeys) + 'static) {
+        self.tray_chords = Some(Box::new(sink));
+    }
+
     /// Opens the gate only for an opted-in, unpaused inbox.
     pub(super) fn sync_recent_gate(&self) {
         if let Some(sink) = &self.tray_history {

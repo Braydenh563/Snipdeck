@@ -158,6 +158,65 @@ impl Default for TrayLabels {
     }
 }
 
+/// The global shortcuts the tray tells about, as text ("Ctrl+Shift+Y"); `None` while one is off.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TrayChords {
+    /// Shows or hides the Panel.
+    pub panel: Option<String>,
+    /// Opens the Picker.
+    pub picker: Option<String>,
+    /// Takes a screenshot.
+    pub capture: Option<String>,
+}
+
+impl TrayLabels {
+    /// The menu texts with each shortcut after its entry, behind a tab (a Windows menu draws
+    /// what follows a tab as the entry's shortcut, at the right edge). Texts that already carry
+    /// one get the new one in its place.
+    #[must_use]
+    pub fn with_chords(mut self, chords: &TrayChords) -> Self {
+        fn add(label: &mut String, chord: Option<&String>) {
+            if let Some(at) = label.find('\t') {
+                label.truncate(at);
+            }
+            if let Some(chord) = chord.filter(|c| !c.is_empty()) {
+                label.push('\t');
+                label.push_str(chord);
+            }
+        }
+        add(&mut self.open_panel, chords.panel.as_ref());
+        add(&mut self.open_picker, chords.picker.as_ref());
+        add(&mut self.take_screenshot, chords.capture.as_ref());
+        self
+    }
+
+    /// The hover text of the icon: `name`, then one line for the Panel's and one for the Picker's
+    /// shortcut ("Open Panel: Ctrl+Shift+Y"), in the menu's own words. A line that would not fit
+    /// whole in what the shell shows ([`TOOLTIP_CAPACITY`] - 1 UTF-16 units) is left out, so no
+    /// shortcut is ever shown cut short.
+    #[must_use]
+    pub fn tooltip(&self, name: &str, chords: &TrayChords) -> String {
+        let plain = |label: &str| label.split('\t').next().unwrap_or_default().to_owned();
+        let mut text = name.to_owned();
+        let mut units = name.encode_utf16().count();
+        for (label, chord) in [
+            (plain(&self.open_panel), &chords.panel),
+            (plain(&self.open_picker), &chords.picker),
+        ] {
+            let Some(chord) = chord.as_ref().filter(|c| !c.is_empty()) else {
+                continue;
+            };
+            let line = format!("\n{label}: {chord}");
+            let more = line.encode_utf16().count();
+            if units + more < TOOLTIP_CAPACITY {
+                text.push_str(&line);
+                units += more;
+            }
+        }
+        text
+    }
+}
+
 impl TrayLabels {
     /// The text of `entry`.
     #[must_use]
@@ -789,6 +848,85 @@ mod tests {
             lines
                 .iter()
                 .all(|l| !matches!(l, MenuLine::Item { checked: true, .. }))
+        );
+    }
+
+    fn chords() -> TrayChords {
+        TrayChords {
+            panel: Some("Ctrl+Shift+Y".into()),
+            picker: Some("Ctrl+Shift+Space".into()),
+            capture: Some("Ctrl+Alt+C".into()),
+        }
+    }
+
+    /// Owner, 2026-12-20: "didn't even know ctrl shift space existed". The menu names the
+    /// shortcut beside the entry it belongs to.
+    #[test]
+    fn the_menu_shows_each_shortcut_beside_its_entry() {
+        let mut m = TrayModel::new("Snipdeck");
+        m.set_labels(TrayLabels::default().with_chords(&chords()));
+        let labels: Vec<String> = menu_labels(&mut m).into_iter().map(|(l, _)| l).collect();
+        assert!(labels.contains(&"Open Panel\tCtrl+Shift+Y".to_owned()));
+        assert!(labels.contains(&"Open Picker\tCtrl+Shift+Space".to_owned()));
+        assert!(labels.contains(&"Take screenshot\tCtrl+Alt+C".to_owned()));
+        assert!(labels.contains(&"Quit".to_owned()), "the others are as they were");
+    }
+
+    #[test]
+    fn a_shortcut_that_is_off_is_not_shown_and_a_changed_one_replaces_the_old() {
+        let first = TrayLabels::default().with_chords(&chords());
+        let next = first.with_chords(&TrayChords {
+            panel: Some("Ctrl+Alt+P".into()),
+            picker: None,
+            capture: Some(String::new()),
+        });
+        assert_eq!(next.open_panel, "Open Panel\tCtrl+Alt+P");
+        assert_eq!(next.open_picker, "Open Picker");
+        assert_eq!(next.take_screenshot, "Take screenshot");
+    }
+
+    #[test]
+    fn the_hover_text_names_the_panel_and_picker_shortcuts() {
+        let labels = TrayLabels::default().with_chords(&chords());
+        let text = labels.tooltip("Snipdeck", &chords());
+        assert_eq!(
+            text,
+            "Snipdeck\nOpen Panel: Ctrl+Shift+Y\nOpen Picker: Ctrl+Shift+Space"
+        );
+        let mut m = TrayModel::new("Snipdeck");
+        m.set_tooltip(&text);
+        assert_eq!(
+            String::from_utf16(&m.tooltip_utf16()).unwrap(),
+            text,
+            "it fits whole"
+        );
+        assert_eq!(
+            TrayLabels::default().tooltip("Snipdeck", &TrayChords::default()),
+            "Snipdeck",
+            "no shortcuts on: the name alone"
+        );
+    }
+
+    /// Long words (a translation) never leave half a shortcut in the hover text.
+    #[test]
+    fn a_hover_line_that_does_not_fit_is_left_out_whole() {
+        let labels = TrayLabels {
+            open_panel: "P".repeat(100),
+            open_picker: "Q".repeat(20),
+            ..TrayLabels::default()
+        };
+        let text = labels.tooltip("Snipdeck", &chords());
+        assert!(text.encode_utf16().count() < TOOLTIP_CAPACITY);
+        assert_eq!(text, format!("Snipdeck\n{}: Ctrl+Shift+Space", "Q".repeat(20)));
+        let two_long = TrayLabels {
+            open_panel: "P".repeat(100),
+            open_picker: "Q".repeat(100),
+            ..TrayLabels::default()
+        };
+        assert_eq!(
+            two_long.tooltip("Snipdeck", &chords()),
+            "Snipdeck",
+            "neither fits: the name alone"
         );
     }
 
