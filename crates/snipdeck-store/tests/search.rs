@@ -355,7 +355,8 @@ fn a_write_makes_the_index_answer_again() {
     assert_eq!(titles_found(&s, "pineapple"), ["One", "Two"], "a new item");
     let mut edited = s.item(first.id).unwrap();
     edited.title = "Uno".to_owned();
-    s.update_item(&edited, Some(&text_formats("mango"))).unwrap();
+    s.update_item(&edited, Some(&text_formats("mango")))
+        .unwrap();
     assert_eq!(titles_found(&s, "pineapple"), ["Two"], "an edited text");
     s.trash(Trashable::Item(first.id), at(5)).unwrap();
     assert_eq!(titles_found(&s, "mango"), [] as [&str; 0], "a trashed item");
@@ -376,4 +377,18 @@ fn a_search_inside_a_transaction_is_never_remembered() {
     });
     assert!(undone.is_err());
     assert_eq!(titles_found(&s, "pineapple"), ["Kept"], "rolled back");
+}
+
+/// A query of more words than the cache usually keeps must not push its own first words out.
+#[test]
+fn a_long_query_keeps_every_one_of_its_words() {
+    let (mut s, l) = setup();
+    item(&mut s, l.id, "Words", "some text");
+    let long: Vec<String> = (0..24).map(|n| format!("word{n:02}")).collect();
+    let long = long.join(" ");
+    let query = snipdeck_core::search::Query::parse(&long);
+    s.search(&query).unwrap();
+    assert_eq!(s.search_lookups(), 24);
+    s.search(&query).unwrap();
+    assert_eq!(s.search_lookups(), 24, "asked again with nothing changed");
 }

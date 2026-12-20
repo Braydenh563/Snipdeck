@@ -792,9 +792,21 @@ fn the_swapped_run_is_the_earliest_pair_then_the_first_place() {
     // Pair 0 ("ba") comes later in the text than pair 2 ("abdc"): the earlier pair wins.
     assert_eq!(swapped_run("abdc bacd", "abcd"), Some(5..9));
     assert_eq!(swapped_run("bacd bacd", "abcd"), Some(0..4), "first place");
-    assert_eq!(swapped_run("xäbdcx", "äbcd"), Some(1..6), "bytes, not letters");
-    assert_eq!(swapped_run("aabb", "aabb"), None, "the word itself is no swap");
-    assert_eq!(swapped_run("abab", "aabb"), Some(0..4), "equal letters are skipped");
+    assert_eq!(
+        swapped_run("xäbdcx", "äbcd"),
+        Some(1..6),
+        "bytes, not letters"
+    );
+    assert_eq!(
+        swapped_run("aabb", "aabb"),
+        None,
+        "the word itself is no swap"
+    );
+    assert_eq!(
+        swapped_run("abab", "aabb"),
+        Some(0..4),
+        "equal letters are skipped"
+    );
     assert_eq!(swapped_run("bac", "abc"), None, "three letters");
     assert_eq!(swapped_run("abdc", "abcde"), None, "the text ends first");
 }

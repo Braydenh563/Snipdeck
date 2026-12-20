@@ -74,8 +74,8 @@ struct Kept {
 /// of any other connection (`PRAGMA data_version`).
 type Stamp = (u64, i64);
 
-/// The most answers kept: the words of a long query and the few before them (a correction
-/// brings one back). Each is a set of ids, so the worst case is a few megabytes.
+/// The most answers kept (or as many as the query has words, if that is more): the words of the
+/// query and the few before them (a correction brings one back). Each is a set of ids, so the worst case is a few megabytes.
 const KEPT_TERMS: usize = 16;
 
 impl TermCache {
@@ -121,8 +121,11 @@ pub(crate) fn body_matches(
                 cache.lookups.set(cache.lookups.get() + 1);
                 let found = Arc::new(look_up(conn, &term.text)?);
                 if stamp.is_some() {
-                    kept.terms.insert(0, (term.text.clone(), Arc::clone(&found)));
-                    kept.terms.truncate(KEPT_TERMS);
+                    kept.terms
+                        .insert(0, (term.text.clone(), Arc::clone(&found)));
+                    // Never fewer than the query has: a long one must not push its own
+                    // first words out and ask about them again at the next key.
+                    kept.terms.truncate(KEPT_TERMS.max(query.terms.len()));
                 }
                 found
             }

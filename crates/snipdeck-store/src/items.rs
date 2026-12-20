@@ -725,4 +725,3 @@ pub(crate) fn rich_item_ids(conn: &Connection) -> Result<Vec<ItemId>> {
     let ids = stmt.query_map([], |r| r.get::<_, Vec<u8>>(0))?;
     ids.map(|id| id_from(&id?)).collect()
 }
-
