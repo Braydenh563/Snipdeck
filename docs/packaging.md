@@ -138,7 +138,7 @@ The manifest template and the logo script are in [`packaging/msix/`](../packagin
 | `Capabilities` | `<rescap:Capability Name="runFullTrust"/>` | Needed for a Win32 app. Needs the `rescap` namespace. |
 | `desktop:Extension Category="windows.startupTask"` | `TaskId="SnipdeckStartup"`, `Executable="snipdeck.exe"`, `Enabled="false"`, `DisplayName="Snipdeck"` | The packaged equivalent of "Start with Windows". The app passes no arguments, so see the note below. |
 | `com:Extension Category="windows.comServer"` | `com:SurrogateServer` with two `com:Class` entries (`Path="snipdeck_shell.dll"`, `ThreadingModel="STA"`; ids in `crates/snipdeck-shell/src/server.rs`) | The `IExplorerCommand` handlers for the right-click entries. Needs the `com` namespace. |
-| `desktop4:Extension Category="windows.fileExplorerContextMenus"` | `desktop5:ItemType Type="*"` with verbs `SaveFile` and `SavePath`, each `Id` the class above | Puts **Save to Snipdeck** and **Save path to Snipdeck** in Windows 11's top-level file menu. Needs `desktop4` and `desktop5`. |
+| `desktop4:Extension Category="windows.fileExplorerContextMenus"` | `desktop5:ItemType Type="*"` with verbs `SaveFile` and `SavePath`, each `Id` the class above | Puts **Save contents to Snipdeck** and **Save path to Snipdeck** in Windows 11's top-level file menu. Needs `desktop4` and `desktop5`. |
 
 Declare the namespaces `uap`, `desktop` (for `desktop:`), `desktop4`, `desktop5`, `com`, `rescap` and list them in
 `IgnorableNamespaces`. Use the schema reference on Microsoft Learn for the exact namespace URIs.
@@ -391,7 +391,7 @@ Nothing in this page has been run. Tick each when the owner has done it.
 - [ ] Setup: an older Setup over a newer install warns (silent run: refuses); upgrading while Snipdeck sits hidden in the tray brings it back hidden.
 - [ ] Setup in German, Spanish, French, Japanese and Portuguese: no English sentence in the wizard or the uninstall question (Chinese shows English).
 - [ ] ARM64: `iscc /DArm64=1` and `msix_manifest.py --arch arm64` build; on an ARM64 device the native exe starts, the hotkey, paste and tray work.
-- [ ] Explorer right-click menu: the Store build shows **Save to Snipdeck** and **Save path to Snipdeck** in Windows 11's top-level file menu (`snipdeck_shell.dll`, the `com:SurrogateServer` and `desktop4:FileExplorerContextMenus` entries); Setup and portable show them under Show more options; Setup's uninstall removes the two `Snipdeck.Save*` keys.
+- [ ] Explorer right-click menu: the Store build shows **Save contents to Snipdeck** and **Save path to Snipdeck** in Windows 11's top-level file menu (`snipdeck_shell.dll`, the `com:SurrogateServer` and `desktop4:FileExplorerContextMenus` entries); Setup and portable show them under Show more options; Setup's uninstall removes the two `Snipdeck.Save*` keys.
 - [ ] Start with Windows in the package: the `StartupTask` `SnipdeckStartup` toggles from the app and Settings > Apps > Startup.
 - [ ] Setup .exe: installs without a prompt, upgrades over an older version (and over one that ignores `--quit`), restarts Snipdeck after a silent upgrade, uninstalls, and the erase question deletes only `%LOCALAPPDATA%\Snipdeck`. `iscc` has never been run on this script.
 - [ ] The update check is off in the packaged build.

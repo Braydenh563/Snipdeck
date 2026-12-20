@@ -24,7 +24,7 @@ use crate::guarded;
 /// The words used until the app has stored its own.
 fn default_title(mode: SaveMode) -> &'static str {
     match mode {
-        SaveMode::Files => "Save to Snipdeck",
+        SaveMode::Files => "Save contents to Snipdeck",
         SaveMode::Paths => "Save path to Snipdeck",
     }
 }

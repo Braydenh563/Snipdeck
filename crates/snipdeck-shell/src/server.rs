@@ -13,7 +13,7 @@ use windows::core::{BOOL, GUID, HRESULT, IUnknown, Interface, Ref, Result, imple
 use crate::command::Command;
 use crate::{Alive, LIVE, guarded, guarded_hresult};
 
-/// "Save to Snipdeck". The manifest names the same id (`packaging/msix/AppxManifest.xml`).
+/// "Save contents to Snipdeck". The manifest names the same id (`packaging/msix/AppxManifest.xml`).
 pub const SAVE_FILES: GUID = GUID::from_u128(0x6460_3790_d4e5_4503_bf37_1816_edc2_7c3c);
 /// "Save path to Snipdeck".
 pub const SAVE_PATH: GUID = GUID::from_u128(0x9f28_a9af_69aa_4136_9756_85db_011c_47af);
