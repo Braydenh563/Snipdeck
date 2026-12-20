@@ -283,6 +283,9 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
             on_ui_thread(|b| b.tray(snipdeck_platform::tray::TrayEvent::Quit));
         }),
         on_target_changed: Box::new(|| with_binding(Binding::target_changed)),
+        // The user went to another app: a list still open over a window of ours closes (one
+        // that never had the keyboard has no focus to lose, so nothing else tells it).
+        on_foreign_foreground: Box::new(snipdeck_app::dropdown_window::dismiss_all_soon),
         on_tray: Box::new(|event| {
             if event == TrayEvent::SessionEnding {
                 // Windows ends the session: save on the UI thread now, and return only when that

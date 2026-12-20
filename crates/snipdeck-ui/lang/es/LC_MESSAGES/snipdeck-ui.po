@@ -1697,8 +1697,8 @@ msgstr "Formatos"
 msgid "Formatted"
 msgstr "Con formato"
 
-msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook. Click pastes it · Shift+click copies it."
-msgstr "Con formato (conserva la fuente de la app): formato real para Word, OneNote y Outlook. Clic lo pega · Shift+clic lo copia."
+msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook; a plain-text app such as Notepad gets look-alike Unicode letters. Click pastes it · Shift+click copies it."
+msgstr "Con formato (conserva la fuente de la app): formato real para Word, OneNote y Outlook; una app de texto sin formato como Notepad recibe letras Unicode parecidas. Clic lo pega · Shift+clic lo copia."
 
 msgid "Fraktur"
 msgstr "Gótica"
@@ -4420,6 +4420,12 @@ msgstr "Etiquetas…"
 
 msgid "Tailwind"
 msgstr "Tailwind"
+
+msgid "Take every style off all the text"
+msgstr "Quitar todos los estilos de todo el texto"
+
+msgid "Take every style off the selection"
+msgstr "Quitar todos los estilos de la selección"
 
 msgid "Take screenshot"
 msgstr "Hacer captura de pantalla"
