@@ -1096,6 +1096,32 @@ pub struct Settings {
     pub colour_copy_on_pick: bool,
     /// The list saved colours go to (`ListId` text); `None` or a deleted list: the next save makes one.
     pub colour_save_list: Option<String>,
+    /// The top-level fields this build does not know, as the file had them: a newer build wrote
+    /// them, and they are written back untouched, so running an older build (a portable copy on
+    /// two PCs, a rollback) does not drop the newer build's settings (audit A1-6).
+    #[serde(flatten)]
+    pub later: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
+/// The top-level fields of `value` that [`Settings`] does not know, for a file one of whose known
+/// fields did not parse (the whole-file read failed, so its own `later` was never filled). A field
+/// read alone tells: an unknown one lands in `later`, a known one does not, and a known one
+/// of the wrong type fails.
+fn unknown_fields(
+    value: &serde_json::Value,
+) -> std::collections::BTreeMap<String, serde_json::Value> {
+    let Some(map) = value.as_object() else {
+        return std::collections::BTreeMap::new();
+    };
+    map.iter()
+        .filter(|(name, v)| {
+            let mut alone = serde_json::Map::new();
+            alone.insert((*name).clone(), (*v).clone());
+            serde_json::from_value::<Settings>(serde_json::Value::Object(alone))
+                .is_ok_and(|s| s.later.contains_key(*name))
+        })
+        .map(|(name, v)| (name.clone(), v.clone()))
+        .collect()
 }
 
 impl Default for Settings {
@@ -1187,6 +1213,7 @@ impl Default for Settings {
             colour_input_model: snipdeck_colour::InputModel::Hex,
             colour_copy_on_pick: true,
             colour_save_list: None,
+            later: std::collections::BTreeMap::new(),
         }
     }
 }
@@ -1360,7 +1387,13 @@ impl Settings {
             .or_else(|_| {
                 // One bad field must not reset the rest: keep every field that parses.
                 let value: serde_json::Value = serde_json::from_str(text)?;
-                Ok::<_, serde_json::Error>(Self::from_fields(&value))
+                let mut kept = Self::from_fields(&value);
+                kept.later = unknown_fields(&value);
+                // A newer build's version number is kept with its fields.
+                if let Some(version) = value.get("version").and_then(serde_json::Value::as_u64) {
+                    kept.version = u32::try_from(version).unwrap_or(kept.version);
+                }
+                Ok::<_, serde_json::Error>(kept)
             })
             .unwrap_or_else(|_| {
                 // Not JSON (a truncated write, say). The exclusion list is a safety setting:
@@ -1566,7 +1599,9 @@ impl Settings {
     /// chords replaced by their defaults, and duplicates between chords turned off (the
     /// later action loses).
     pub fn sanitize(&mut self) {
-        self.version = VERSION;
+        // A file from a newer build keeps its version: that build must not take its own file
+        // for an older one after this build saved it.
+        self.version = self.version.max(VERSION);
         self.date_format.sanitize(MomentKind::Date);
         self.time_format.sanitize(MomentKind::Time);
         self.datetime_format.sanitize(MomentKind::DateTime);
@@ -2033,6 +2068,53 @@ mod tests {
             Settings::from_json(&Settings::default().to_json()),
             Settings::default()
         );
+    }
+
+    /// Audit A1-6: an older build that loads and saves a newer build's file keeps what it does
+    /// not know, and the file's version.
+    #[test]
+    fn a_newer_builds_fields_and_version_survive_a_round_trip() {
+        let newer =
+            r#"{"version":7,"theme":"light","from_the_future":{"a":[1,2]},"next_flag":true}"#;
+        let settings = Settings::from_json(newer);
+        assert_eq!(settings.theme, Theme::Light);
+        let saved: serde_json::Value = serde_json::from_str(&settings.to_json()).unwrap();
+        assert_eq!(saved["from_the_future"], serde_json::json!({"a": [1, 2]}));
+        assert_eq!(saved["next_flag"], serde_json::json!(true));
+        assert_eq!(saved["version"], serde_json::json!(7));
+        assert_eq!(saved["theme"], serde_json::json!("light"));
+        // And again: nothing is lost or doubled by a second pass.
+        let again = Settings::from_json(&settings.to_json());
+        assert_eq!(again, settings);
+        assert_eq!(again.to_json(), settings.to_json());
+    }
+
+    #[test]
+    fn unknown_fields_survive_next_to_a_known_field_of_the_wrong_type() {
+        let settings = Settings::from_json(
+            r#"{"version":7,"theme":12,"panel_width":"wide","from_the_future":"kept"}"#,
+        );
+        assert_eq!(settings.theme, Settings::default().theme, "the bad field");
+        let saved: serde_json::Value = serde_json::from_str(&settings.to_json()).unwrap();
+        assert_eq!(saved["from_the_future"], serde_json::json!("kept"));
+        assert_eq!(saved["version"], serde_json::json!(7));
+        assert_eq!(
+            saved["theme"],
+            serde_json::to_value(Settings::default().theme).unwrap()
+        );
+        assert_eq!(
+            settings.later.keys().collect::<Vec<_>>(),
+            ["from_the_future"],
+            "a known field is never kept as an unknown one"
+        );
+    }
+
+    #[test]
+    fn this_builds_own_file_has_no_unknown_fields() {
+        for settings in [Settings::default(), Settings::new_install()] {
+            let back = Settings::from_json(&settings.to_json());
+            assert!(back.later.is_empty(), "{:?}", back.later);
+        }
     }
 
     #[test]
