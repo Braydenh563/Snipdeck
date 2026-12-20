@@ -1574,8 +1574,16 @@ fn a_password_step_is_refused_while_a_rebuild_is_salvaging() {
         r.ctl.remove_master_password(password()),
         Err(MasterProblem::Failed)
     );
+    // The restore itself is written by a worker too: the refusal holds through it.
+    let ArchiveEnd::Again(write) = r.ctl.finish_archive(job.run()) else {
+        panic!("the restore goes to a worker");
+    };
+    assert_eq!(
+        r.ctl.change_master_password(password(), second, second),
+        Err(MasterProblem::Failed)
+    );
     assert!(matches!(
-        r.ctl.finish_archive(job.run()),
+        r.ctl.finish_archive(write.run()),
         ArchiveEnd::Rebuilt(true)
     ));
     // Afterwards the password is the one it was, and it can be changed.
