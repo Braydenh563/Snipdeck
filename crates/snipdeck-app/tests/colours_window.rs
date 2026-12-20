@@ -1,5 +1,5 @@
 //! The Panel's Colours tab on the real window, bound to a `Controller` over the demo library:
-//! it opens, shows every format, follows typed and picked colours, saves to the Colours list, and
+//! it opens, shows every format, follows typed and picked colours, saves to the Saved colours list, and
 //! renders (light and dark). Time is a fixed clock. The renders land in `target/colours-shots`
 //! for a look; the assertions measure state and a few pixels.
 
