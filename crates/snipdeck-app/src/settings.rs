@@ -1103,6 +1103,16 @@ pub struct Settings {
     pub later: std::collections::BTreeMap<String, serde_json::Value>,
 }
 
+/// Top-level keys that older builds wrote and no build reads: dropped on load, never written
+/// back as a newer build's fields.
+const RETIRED_KEYS: [&str; 5] = [
+    "licence",
+    "licence_key",
+    "tier",
+    "supporter",
+    "entitlements",
+];
+
 /// The top-level fields of `value` that [`Settings`] does not know, for a file one of whose known
 /// fields did not parse (the whole-file read failed, so its own `later` was never filled). A field
 /// read alone tells: an unknown one lands in `later`, a known one does not, and a known one
@@ -1413,6 +1423,10 @@ impl Settings {
         // Never answered means off, whatever an older file says (see `recent_history_asked`).
         settings.recent_history &= settings.recent_history_asked;
         settings.fold_legacy_no_paste();
+        // Keys an older build wrote and no build reads any more are not a newer build's fields.
+        settings
+            .later
+            .retain(|key, _| !RETIRED_KEYS.contains(&key.as_str()));
         settings.sanitize();
         settings
     }
