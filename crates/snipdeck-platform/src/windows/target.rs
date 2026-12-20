@@ -109,6 +109,9 @@ struct Inner {
     /// [`win_logic::PROBE_MEMO`]).
     memo: RefCell<win_logic::ProbeMemo<Option<Target>>>,
     on_change: Box<dyn Fn()>,
+    /// Runs each time a window of another process takes the foreground, the same Target again
+    /// included (see [`TargetTracker::install`]).
+    on_foreign: Box<dyn Fn()>,
 }
 
 impl Inner {
@@ -174,6 +177,11 @@ impl Inner {
         // A panic must not unwind out of the hook callback (it would abort the process).
         let _ = catch_unwind(AssertUnwindSafe(|| (self.on_change)()));
     }
+
+    fn notify_foreign(&self) {
+        // As for `notify`: nothing unwinds out of the hook callback.
+        let _ = catch_unwind(AssertUnwindSafe(|| (self.on_foreign)()));
+    }
 }
 
 /// Whether `hwnd` is the Alt+Tab switcher or Task View (see [`win_logic::is_task_switcher_class`]).
@@ -230,9 +238,14 @@ impl TargetTracker {
     /// panel the Target. If the hook cannot be installed, [`current`](Self::current) still works
     /// by reading the foreground window on demand; only `on_change` is lost.
     ///
+    /// `on_foreign` runs the same way each time a window of another process takes the foreground:
+    /// the Alt+Tab switcher, the Start menu, and the Target itself coming back, none of which is
+    /// a change of Target. It is how a list that never had the keyboard (so has no focus to
+    /// lose) hears that the user went elsewhere. It must not call into the tracker.
+    ///
     /// At most one tracker is active per thread: installing a second one replaces the first.
     #[must_use]
-    pub fn install(on_change: impl Fn() + 'static) -> Self {
+    pub fn install(on_change: impl Fn() + 'static, on_foreign: impl Fn() + 'static) -> Self {
         let com = ComGuard::init();
         // SAFETY: the pseudo handle of the current process is always valid.
         let own_integrity = integrity_level(unsafe { GetCurrentProcess() });
@@ -246,6 +259,7 @@ impl TargetTracker {
             own_integrity,
             memo: RefCell::new(win_logic::ProbeMemo::default()),
             on_change: Box::new(on_change),
+            on_foreign: Box::new(on_foreign),
         });
         // SAFETY: no arguments, no preconditions.
         inner.note_foreground(unsafe { GetForegroundWindow() });
@@ -606,6 +620,8 @@ unsafe extern "system" fn foreground_hook(
     let Some(inner) = active else {
         return;
     };
+    // The hook skips this process's own events, so every window here is another process's.
+    inner.notify_foreign();
     if !inner.note_foreground(hwnd) {
         return;
     }

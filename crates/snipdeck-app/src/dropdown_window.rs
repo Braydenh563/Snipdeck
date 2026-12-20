@@ -16,7 +16,7 @@
 use std::{
     cell::{Cell, RefCell},
     collections::VecDeque,
-    rc::Rc,
+    rc::{Rc, Weak},
     time::Duration,
 };
 
@@ -298,6 +298,44 @@ thread_local! {
     static SHARED_HOST: RefCell<Option<Rc<dyn PopupHost>>> = const { RefCell::new(None) };
 }
 
+/// The things still alive out of those it was told about, without keeping any of them alive.
+struct Living<T>(Vec<Weak<T>>);
+
+impl<T> Living<T> {
+    const fn new() -> Self {
+        Self(Vec::new())
+    }
+
+    fn add(&mut self, one: &Rc<T>) {
+        self.0.retain(|w| w.strong_count() > 0);
+        self.0.push(Rc::downgrade(one));
+    }
+
+    fn all(&self) -> Vec<Rc<T>> {
+        self.0.iter().filter_map(Weak::upgrade).collect()
+    }
+}
+
+thread_local! {
+    /// Every window's drop-down host, for [`dismiss_all_soon`].
+    static HOSTS: RefCell<Living<DetachedDropdown>> = const { RefCell::new(Living::new()) };
+}
+
+/// Closes every open list, choosing nothing, on the next turn of the event loop: the user went
+/// to another app (Alt+Tab, a click on the taskbar). A list that has the keyboard closes when it
+/// loses it; one Windows refused the keyboard has no focus to lose, and this is what closes it.
+/// Later, not now: this is called from the system's foreground hook, which can run inside a
+/// window's own event handler.
+pub fn dismiss_all_soon() {
+    slint::Timer::single_shot(Duration::ZERO, || {
+        // Collected first: closing a list runs its parent's code, which may make a host.
+        let hosts = HOSTS.with(|h| h.borrow().all());
+        for host in hosts {
+            host.dismiss();
+        }
+    });
+}
+
 /// Remembers the machine's popup host, for [`serve_regular`].
 pub fn set_shared_host(host: Rc<dyn PopupHost>) {
     SHARED_HOST.with(|h| *h.borrow_mut() = Some(host));
@@ -325,14 +363,16 @@ impl DetachedDropdown {
     #[must_use]
     pub fn new(host: Rc<dyn PopupHost>) -> Rc<Self> {
         let shell = Shell::new(Rc::clone(&host), true);
-        Rc::new(Self {
+        let me = Rc::new(Self {
             turn: Turn::new(),
             advance: RefCell::new(None),
             host,
             shell,
             opened: RefCell::new(None),
             just_closed: Cell::new(None),
-        })
+        });
+        HOSTS.with(|h| h.borrow_mut().add(&me));
+        me
     }
 
     /// [`bind`](Self::bind), on Windows only: elsewhere (the dev build, the goldens) the fields
@@ -752,6 +792,19 @@ fn client_origin(window: &slint::Window) -> (i32, i32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_living_are_those_not_yet_dropped() {
+        let mut living = Living::new();
+        let (a, b) = (Rc::new(1), Rc::new(2));
+        living.add(&a);
+        living.add(&b);
+        drop(a);
+        assert_eq!(living.all(), [Rc::clone(&b)]);
+        // The dropped one is forgotten at the next add, so the list does not grow for ever.
+        living.add(&b);
+        assert_eq!(living.0.len(), 2);
+    }
 
     #[test]
     fn answers_set_in_one_turn_reach_the_fields_one_to_a_turn() {

@@ -90,6 +90,9 @@ pub(super) struct LockState {
     active_at: std::cell::Cell<Duration>,
     /// The unlock window is open.
     prompt: bool,
+    /// The Panel was on screen when the unlock window was asked for: it comes back, with the
+    /// keyboard, once the library is open (the unlock window took the foreground from it).
+    panel_was_up: bool,
     /// A step whose key derivation is running elsewhere ([`MasterJob`]); no other starts.
     busy: Option<MasterOp>,
     /// Counts the times a running step was given up on (the library locked, or the unlock
@@ -112,6 +115,7 @@ impl LockState {
             unreadable: false,
             active_at: std::cell::Cell::new(now),
             prompt: false,
+            panel_was_up: false,
             busy: None,
             generation: 0,
             kdf: None,
@@ -262,6 +266,8 @@ where
     /// ([`Effect::OpenUnlock`], through [`take_pending`](Self::take_pending)).
     pub fn request_unlock(&mut self) {
         if self.library_locked() {
+            // A second ask while the window is open keeps what the first one saw.
+            self.lock.panel_was_up = self.visible || (self.lock.prompt && self.lock.panel_was_up);
             self.lock.prompt = true;
             self.pending.push(Effect::OpenUnlock);
         }
@@ -270,6 +276,7 @@ where
     /// The user closed the unlock window without a password. The library stays locked.
     pub fn cancel_unlock(&mut self) {
         self.lock.prompt = false;
+        self.lock.panel_was_up = false;
         // A Hello unlock under way must not open the library after the user said no.
         self.give_up_hello_unlock();
         // A password already being checked must not open the library after the user said no.
@@ -561,6 +568,12 @@ where
             self.show_toast(neutral(ToastMessage::Unlocked));
         }
         self.refresh_or_notice("unlocking");
+        // The unlock window had the foreground; the Panel that asked for it is where the user
+        // goes on, so it is shown again and takes the keyboard.
+        if std::mem::take(&mut self.lock.panel_was_up) {
+            let back = self.reveal_panel();
+            self.pending.extend(back);
+        }
     }
 
     fn check_idle(&self) -> Result<(), MasterProblem> {

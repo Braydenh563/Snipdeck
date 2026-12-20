@@ -565,6 +565,41 @@ fn needing_a_locked_item_opens_the_prompt_and_the_right_password_unlocks() {
 }
 
 #[test]
+fn the_panel_that_asked_for_the_unlock_comes_back_once_it_is_done() {
+    let mut r = with_password().restart();
+    let _ = r.ctl.show();
+    let _ = r.ctl.use_item(r.id, UseMode::Copy);
+    assert!(r.ctl.take_pending().contains(&Effect::OpenUnlock));
+    // The unlock window took the foreground; a Panel that hides when clicked away is gone.
+    let _ = r.ctl.hide();
+
+    r.ctl.unlock_with_password(password()).expect("unlock");
+    assert!(
+        r.ctl.take_pending().contains(&Effect::ShowPanel),
+        "the Panel is shown again, which also gives it the keyboard"
+    );
+    assert!(r.ctl.visible());
+}
+
+#[test]
+fn an_unlock_asked_for_without_the_panel_does_not_show_it() {
+    let mut r = with_password().restart();
+    let _ = r.ctl.use_item(r.id, UseMode::Copy);
+    let _ = r.ctl.take_pending();
+    r.ctl.unlock_with_password(password()).expect("unlock");
+    assert!(!r.ctl.take_pending().contains(&Effect::ShowPanel));
+
+    // Nor after the user closed the window and unlocked some other way later.
+    let mut r = with_password().restart();
+    let _ = r.ctl.show();
+    let _ = r.ctl.use_item(r.id, UseMode::Copy);
+    let _ = r.ctl.take_pending();
+    r.ctl.cancel_unlock();
+    r.ctl.unlock_with_password(password()).expect("unlock");
+    assert!(!r.ctl.take_pending().contains(&Effect::ShowPanel));
+}
+
+#[test]
 fn closing_the_prompt_leaves_the_library_locked_and_asking_again_reopens_it() {
     let mut r = with_password().restart();
     r.ctl.request_unlock();

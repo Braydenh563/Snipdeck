@@ -392,6 +392,7 @@ mod imp {
             on_request,
             on_quit,
             on_target_changed,
+            on_foreign_foreground,
             on_tray,
             on_look_changed,
             on_session_lock,
@@ -433,7 +434,7 @@ mod imp {
             }
         })
         .map_err(|e| format!("hotkey service: {e}"))?;
-        let tracker = Rc::new(TargetTracker::install(on_target_changed));
+        let tracker = Rc::new(TargetTracker::install(on_target_changed, on_foreign_foreground));
         let panel_tracker = Rc::clone(&tracker);
         let popup_tracker = Rc::clone(&tracker);
 
@@ -520,6 +521,7 @@ mod imp {
             callbacks.on_request,
             callbacks.on_quit,
             callbacks.on_target_changed,
+            callbacks.on_foreign_foreground,
             callbacks.on_tray,
             callbacks.on_look_changed,
             callbacks.on_session_lock,
@@ -810,6 +812,9 @@ pub struct Callbacks {
     pub on_quit: Box<dyn Fn() + Send>,
     /// The foreground window changed (UI thread).
     pub on_target_changed: Box<dyn Fn()>,
+    /// A window of another process took the foreground, whether or not the Target changed (the
+    /// Alt+Tab switcher, the Start menu, the same app again; UI thread).
+    pub on_foreign_foreground: Box<dyn Fn()>,
     /// The user used the tray icon (tray thread).
     pub on_tray: Box<dyn Fn(TrayEvent) + Send>,
     /// Windows' light / dark or high-contrast state may have changed (watcher thread); read
@@ -916,6 +921,7 @@ mod tests {
             on_request: Box::new(|_, _| {}),
             on_quit: Box::new(|| {}),
             on_target_changed: Box::new(|| {}),
+            on_foreign_foreground: Box::new(|| {}),
             on_tray: Box::new(|_| {}),
             on_look_changed: Box::new(|| {}),
             on_session_lock: Box::new(|| {}),
