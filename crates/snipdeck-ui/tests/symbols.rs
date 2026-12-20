@@ -1627,17 +1627,23 @@ fn the_formatted_rows_draw_their_format_on_the_sample() {
         ink("Format: strike"),
     );
     // Underline and strike: one line each, the underline low in the row, the strike near its middle.
-    let (u, k) = (line_rows(&under), line_rows(&strike));
-    assert!(!u.is_empty() && !k.is_empty(), "lines: {u:?} {k:?}");
+    let (ulines, slines) = (line_rows(&under), line_rows(&strike));
     assert!(
-        u.len() <= 2 && k.len() <= 2,
-        "one thin line each: {u:?} {k:?}"
+        !ulines.is_empty() && !slines.is_empty(),
+        "lines: {ulines:?} {slines:?}"
+    );
+    assert!(
+        ulines.len() <= 2 && slines.len() <= 2,
+        "one thin line each: {ulines:?} {slines:?}"
     );
     let mid = under.len() / 2;
-    assert!(u[0] > mid + 4, "the underline is under the letters: {u:?}");
     assert!(
-        k[0] >= mid - 2 && k[0] <= mid + 4,
-        "the strike is through them: {k:?} of {}",
+        ulines[0] > mid + 4,
+        "the underline is under the letters: {ulines:?}"
+    );
+    assert!(
+        slines[0] >= mid - 2 && slines[0] <= mid + 4,
+        "the strike is through them: {slines:?} of {}",
         under.len()
     );
     assert!(line_rows(&bold).is_empty() && line_rows(&italic).is_empty());
@@ -1645,27 +1651,30 @@ fn the_formatted_rows_draw_their_format_on_the_sample() {
     let without = |ink: &[Vec<bool>], lines: &[usize]| -> Vec<Vec<bool>> {
         ink.iter()
             .enumerate()
-            .filter(|(y, _)| !lines.contains(y) && !k.contains(y) && !u.contains(y))
-            .map(|(_, r)| r.clone())
+            .filter(|(y, _)| !lines.contains(y) && !slines.contains(y) && !ulines.contains(y))
+            .map(|(_, row)| row.clone())
             .collect()
     };
-    let regular = without(&under, &u);
+    let regular = without(&under, &ulines);
     assert_eq!(
         regular,
-        without(&strike, &k),
+        without(&strike, &slines),
         "the same letters under both lines"
     );
     // Bold is heavier than regular; italic is the regular weight on other pixels; bold italic is both.
-    let (r, b, i, bi) = (
+    let (reg_n, bold_n, ital_n, both_n) = (
         ink_count(&regular),
         ink_count(&without(&bold, &[])),
         ink_count(&without(&italic, &[])),
         ink_count(&without(&both, &[])),
     );
-    assert!(b * 10 >= r * 11, "bold {b} is heavier than regular {r}");
     assert!(
-        bi * 10 >= i * 11,
-        "bold italic {bi} is heavier than italic {i}"
+        bold_n * 10 >= reg_n * 11,
+        "bold {bold_n} is heavier than regular {reg_n}"
+    );
+    assert!(
+        both_n * 10 >= ital_n * 11,
+        "bold italic {both_n} is heavier than italic {ital_n}"
     );
     assert_ne!(
         without(&italic, &[]),
