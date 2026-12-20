@@ -833,7 +833,7 @@ mod tests {
         assert!(!HANDED_BACK.get());
         note_handed_back();
         assert!(HANDED_BACK.get());
-        i_slint_backend_testing::mock_elapsed_time(HAND_BACK_GRACE - Duration::from_millis(1));
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(399));
         assert!(HANDED_BACK.get(), "still within the grace");
         i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
         assert!(
