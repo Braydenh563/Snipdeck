@@ -52,7 +52,11 @@ pub(crate) fn boards(conn: &Connection) -> Result<Vec<Board>> {
         BoardRow::COLUMNS
     ))?;
     let rows = stmt.query_map([], BoardRow::read)?;
-    rows.map(|row| row?.into_board()).collect()
+    rows.map(|row| {
+        snipdeck_core::probe::count(1);
+        row?.into_board()
+    })
+    .collect()
 }
 
 pub(crate) fn board(conn: &Connection, id: BoardId) -> Result<Board> {
@@ -175,7 +179,11 @@ pub(crate) fn lists(conn: &Connection, board: BoardId) -> Result<Vec<List>> {
         ListRow::COLUMNS
     ))?;
     let rows = stmt.query_map([id_bytes(board)], ListRow::read)?;
-    rows.map(|row| row?.into_list()).collect()
+    rows.map(|row| {
+        snipdeck_core::probe::count(1);
+        row?.into_list()
+    })
+    .collect()
 }
 
 pub(crate) fn list(conn: &Connection, id: ListId) -> Result<List> {

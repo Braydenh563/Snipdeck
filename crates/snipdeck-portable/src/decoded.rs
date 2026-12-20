@@ -9,12 +9,13 @@
 
 use std::collections::{HashMap, HashSet};
 
+use snipdeck_core::TriggerIndex;
 use snipdeck_store::name_key;
 
 use crate::{
     error::{Error, Result},
     import::{ImportOptions, MergeStrategy, Triggers},
-    plan::{AssetRef, Library, Plan, apply, existing_hashes, hash_formats},
+    plan::{AssetRef, Library, Plan, apply, existing_hashes, hash_formats, note_trigger},
     report::{ImportReport, MAX_TRIGGERS_LISTED, Note, Warning},
 };
 
@@ -283,11 +284,6 @@ impl<'a> Decoded<'a> {
         let mut dropped = 0;
 
         let mut used: HashSet<usize> = HashSet::new();
-        let mut triggers: Vec<String> = lib
-            .triggers()?
-            .into_iter()
-            .map(|(t, _)| t.as_str().to_owned())
-            .collect();
         let mut wanted = Vec::new();
         for board in &self.plan.boards {
             let mut board_items = 0;
@@ -344,35 +340,26 @@ impl<'a> Decoded<'a> {
             }
         }
 
-        for item in wanted {
+        // The codes in use, asked as the write asks them (`plan::note_trigger`). The library's
+        // codes are numbered first, then the plan's items.
+        let mut codes: TriggerIndex<usize> = lib
+            .triggers()?
+            .into_iter()
+            .enumerate()
+            .map(|(n, (code, _))| (code, n))
+            .collect();
+        let first = codes.len();
+        for (nth, item) in wanted.into_iter().enumerate() {
             let Some(trigger) = item.trigger.as_ref().filter(|_| !item.sensitive) else {
                 continue;
             };
-            let code = trigger.as_str();
-            if triggers.iter().any(|t| t == code) {
-                report.warn(Warning::Note(Note::TriggerTaken {
-                    title: item.title.clone(),
-                    trigger: trigger.to_string(),
-                }));
-                continue;
-            }
-            let others: Vec<&str> = triggers
-                .iter()
-                .map(String::as_str)
-                .filter(|o| o.starts_with(code) || code.starts_with(o))
-                .collect();
-            if !others.is_empty() {
-                report.warn(Warning::Note(Note::TriggerOverlap {
-                    title: item.title.clone(),
-                    trigger: trigger.to_string(),
-                    others: others.join(", "),
-                }));
-            }
-            triggers.push(code.to_owned());
-            triggers.sort();
-            report.triggers_total += 1;
-            if report.triggers.len() < MAX_TRIGGERS_LISTED {
-                report.triggers.push(code.to_owned());
+            let claim = codes.claim(first + nth, trigger).ok();
+            // Only the preview lists the codes: it is what the person is asked about.
+            if note_trigger(&mut report, &item.title, trigger, claim) {
+                report.triggers_total += 1;
+                if report.triggers.len() < MAX_TRIGGERS_LISTED {
+                    report.triggers.push(trigger.as_str().to_owned());
+                }
             }
         }
         Ok(report)
