@@ -532,8 +532,8 @@ Windows). The Master password row mentions Hello too, and searching Settings for
   turn it off the same way. Settings search finds it too.
 - **Unlock.** When the library is locked and Snipdeck asks for the password, press **Unlock with Windows
   Hello** and use your face, fingerprint or PIN. The password box stays there: the password always works.
-- **When the password is needed.** After Snipdeck restarts, and 7 days after the last time you typed the
-  password. After a password unlock, Windows asks for Hello once so the next unlock can use it.
+- **When the password is needed.** 7 days after the last time you typed the password. After a restart the
+  unlock window offers Hello and the password, whichever you prefer. After a password unlock, Windows asks for Hello once so the next unlock can use it.
 - **When Hello is cancelled.** If you cancel the prompt, the unlock window says "Windows Hello was cancelled.
   Use your master password." The button stays, so you can try again.
 - **When Hello fails.** If it fails or the PIN was removed, the unlock window says "Windows Hello did not
@@ -552,8 +552,9 @@ Windows). The Master password row mentions Hello too, and searching Settings for
 - **Change, remove or erase.** Changing the master password re-seals the Hello copy with one prompt. Setting or
   removing the password, or erasing the library, turns Hello off.
 
-Hello never stores your key or password on disk. Snipdeck keeps an encrypted copy of the key in memory only,
-which a restart forgets. The details are in [`crypto.md`](crypto.md). This part works only on Windows and has
+Hello never stores your password. Snipdeck keeps an encrypted copy of the key in its settings file so Hello
+still works after a restart; that copy opens only with your Hello on this PC, and a copy of the file alone
+opens nothing. The details are in [`crypto.md`](crypto.md). This part works only on Windows and has
 not yet been tested on a real PC.
 
 ## Free, with an optional coffee

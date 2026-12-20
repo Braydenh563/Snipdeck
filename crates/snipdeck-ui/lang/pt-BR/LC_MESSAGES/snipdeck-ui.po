@@ -5103,8 +5103,8 @@ msgstr "Usar o padrão"
 msgid "Use the item"
 msgstr "Usar o trecho"
 
-msgid "Use your face, fingerprint or PIN instead of typing the master password. Windows asks for Hello twice when you turn this on. The password is still asked after a restart and every 7 days, and it always works."
-msgstr "Use seu rosto, impressão digital ou PIN em vez de digitar a senha mestra. A senha ainda é pedida após uma reinicialização e a cada 7 dias, e sempre funciona. O Windows pede o Hello duas vezes ao ativar."
+msgid "Use your face, fingerprint or PIN instead of typing the master password. Windows asks for Hello twice when you turn this on. The password is still asked every 7 days, and it always works."
+msgstr "Use seu rosto, impressão digital ou PIN em vez de digitar a senha mestra. A senha ainda é pedida a cada 7 dias, e sempre funciona. O Windows pede o Hello duas vezes ao ativar."
 
 msgid "Use {}"
 msgstr "Usar {}"
