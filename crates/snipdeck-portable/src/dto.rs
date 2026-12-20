@@ -60,9 +60,13 @@ pub(crate) fn to_hex(bytes: &[u8]) -> String {
     })
 }
 
-/// The bytes of a hex string of at most `max` bytes; `None` for anything else.
+/// The bytes of a hex string of at most `max` bytes; `None` for anything else (hex digits only:
+/// no sign, no space).
 pub(crate) fn from_hex(text: &str, max: usize) -> Option<Vec<u8>> {
-    if !text.len().is_multiple_of(2) || text.len() / 2 > max || !text.is_ascii() {
+    if !text.len().is_multiple_of(2)
+        || text.len() / 2 > max
+        || !text.bytes().all(|b| b.is_ascii_hexdigit())
+    {
         return None;
     }
     (0..text.len() / 2)
@@ -344,5 +348,27 @@ mod tests {
         let again = parse_items_doc(doc(4, "").as_bytes(), 10).unwrap();
         assert_eq!(again.boards[0].lists[0].items.len(), 4);
         assert!(serde_json::from_str::<ItemsDoc>(&doc(9, "")).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod hex_tests {
+    use super::{from_hex, to_hex};
+
+    #[test]
+    fn hex_round_trips() {
+        let bytes = [0x00, 0x0f, 0xa5, 0xff];
+        assert_eq!(from_hex(&to_hex(&bytes), 4), Some(bytes.to_vec()));
+        assert_eq!(from_hex("", 4), Some(Vec::new()));
+        assert_eq!(from_hex("A5", 4), Some(vec![0xa5]));
+    }
+
+    #[test]
+    fn hostile_hex_is_refused() {
+        for text in ["f", "0g", "+f", " f", "-1", "0x", "é", "ffé", "00 0"] {
+            assert_eq!(from_hex(text, 16), None, "{text:?}");
+        }
+        // One byte over the limit.
+        assert_eq!(from_hex("0000", 1), None);
     }
 }

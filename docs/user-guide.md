@@ -517,7 +517,8 @@ shows how strong it looks.
   asks you to unlock first. Backups are still made: the sensitive items go in encrypted, as they are stored.
 - **Backups and the password.** A backup made before you set, changed or removed the password still restores
   afterwards. If the library itself is lost, a backup restores into a new one on the same PC and Windows
-  account: Snipdeck asks for the password the backup was made under.
+  account: Snipdeck asks for the password the backup was made under. A backup made before you set a
+  password is not protected by it: delete those backups if they must not be readable without the password.
 - **No recovery.** If you forget the password, your sensitive items can never be opened again. Snipdeck
   cannot reset it and keeps no recovery key. Your other items are not affected. Write the password down
   somewhere safe.

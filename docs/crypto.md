@@ -59,6 +59,11 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
 * **Cost of the history, accepted.** Whoever holds the current DEK can read older backups. After
   "Remove password" that is the OS session alone, also for backups made while a password was
   set; the same session reads the live library, which holds those items re-sealed.
+* **Cost of the carried record, accepted.** A backup made while no master password was set
+  carries an OS-only record, so this Windows account opens it without a password also after a
+  password is set later (before, such a backup was simply lost at the rotation). Setting a
+  password protects the library and the backups made from then on; delete older backups to
+  put them out of the account's reach.
 * **Not solved.** Backups made before this version carry no record: they restore only while
   the library still holds their key (live or in the history), and a rotation done before this
   version already lost the older ones. A library that already has a key ring of its own takes

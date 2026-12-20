@@ -312,6 +312,8 @@ where
     /// A library that has a key ring of its own and is open adds the key of such a backup to its
     /// key history instead, when this Windows account opens the backup's record alone.
     pub(super) fn backup_key_wanted(&mut self, backup: &std::path::Path) -> bool {
+        // A record offered by an earlier restore that was left is not kept for this one.
+        self.lock.offered = None;
         let Ok(has_ring) = self.store.key_ring_exists() else {
             return false;
         };
