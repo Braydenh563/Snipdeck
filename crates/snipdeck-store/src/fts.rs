@@ -110,25 +110,23 @@ pub(crate) fn body_matches(
             out.push(None);
             continue;
         }
-        let found = match kept.terms.iter().position(|(text, _)| *text == term.text) {
-            Some(at) => {
-                let entry = kept.terms.remove(at);
-                let found = Arc::clone(&entry.1);
-                kept.terms.insert(0, entry);
-                found
+        let known = kept.terms.iter().position(|(text, _)| *text == term.text);
+        let found = if let Some(at) = known {
+            let entry = kept.terms.remove(at);
+            let found = Arc::clone(&entry.1);
+            kept.terms.insert(0, entry);
+            found
+        } else {
+            cache.lookups.set(cache.lookups.get() + 1);
+            let found = Arc::new(look_up(conn, &term.text)?);
+            if stamp.is_some() {
+                kept.terms
+                    .insert(0, (term.text.clone(), Arc::clone(&found)));
+                // Never fewer than the query has: a long one must not push its own
+                // first words out and ask about them again at the next key.
+                kept.terms.truncate(KEPT_TERMS.max(query.terms.len()));
             }
-            None => {
-                cache.lookups.set(cache.lookups.get() + 1);
-                let found = Arc::new(look_up(conn, &term.text)?);
-                if stamp.is_some() {
-                    kept.terms
-                        .insert(0, (term.text.clone(), Arc::clone(&found)));
-                    // Never fewer than the query has: a long one must not push its own
-                    // first words out and ask about them again at the next key.
-                    kept.terms.truncate(KEPT_TERMS.max(query.terms.len()));
-                }
-                found
-            }
+            found
         };
         out.push(Some(found));
     }
