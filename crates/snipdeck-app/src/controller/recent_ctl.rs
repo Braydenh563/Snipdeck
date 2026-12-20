@@ -25,6 +25,9 @@ use crate::{
 /// What the tray menu is told: (clipboard history is on, collecting is paused).
 pub(super) type HistorySink = Box<dyn Fn(bool, bool)>;
 
+/// Told the global shortcuts when one changes (the tray menu and its hover text name them).
+pub(super) type ChordSink = Box<dyn Fn(&crate::settings::Hotkeys)>;
+
 impl<S, C, K, T> Controller<S, C, K, T>
 where
     S: Library,
