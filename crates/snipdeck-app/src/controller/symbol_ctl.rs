@@ -167,19 +167,22 @@ where
     /// A click or Enter on a Formatted row of the Styles tab: pastes or copies `text` as real formatting. The
     /// clipboard gets the plain text, an HTML fragment (`<b>`, `<i>`, `<u>`, `<s>`) and an RTF document together,
     /// every format rendered at the write as an item's paste is, so Word, `OneNote` and Outlook apply the format to
-    /// their own font and a plain-text field gets the letters. A blank text writes nothing.
+    /// their own font. A plain-text field (Notepad) gets the Unicode look-alike of
+    /// [`snipdeck_symbols::formatted_plain`], so the row makes a difference there too (owner playtest 2026-12-20,
+    /// #15). A blank text writes nothing.
     pub fn use_formatted_text(
         &mut self,
-        text: String,
+        text: &str,
         format: snipdeck_symbols::TextFormat,
         mode: UseMode,
     ) -> UseResult {
         if text.trim().is_empty() {
             return UseResult::Failed;
         }
-        let html = snipdeck_symbols::formatted_html(&text, format);
-        let rtf = snipdeck_symbols::formatted_rtf(&text, format);
-        let Some(payload) = Payload::new(vec![Data::Text(text), Data::Html(html), Data::Rtf(rtf)])
+        let html = snipdeck_symbols::formatted_html(text, format);
+        let rtf = snipdeck_symbols::formatted_rtf(text, format);
+        let plain = snipdeck_symbols::formatted_plain(text, format);
+        let Some(payload) = Payload::new(vec![Data::Text(plain), Data::Html(html), Data::Rtf(rtf)])
         else {
             return UseResult::Failed;
         };

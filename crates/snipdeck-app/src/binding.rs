@@ -1399,6 +1399,12 @@ where
                     g.style_undo(&w);
                 }
             });
+            let (weak, g) = (window.as_weak(), Rc::clone(&symbols));
+            window.on_symbol_style_reset(move || {
+                if let Some(w) = weak.upgrade() {
+                    g.style_reset(&w);
+                }
+            });
             let (g, core) = (Rc::clone(&symbols), Rc::clone(&core));
             window.on_symbol_text_used(move |copy| {
                 let text = g.text();
@@ -1487,7 +1493,7 @@ where
                     }
                     if let Some((format, text)) = g.formatted_at(flat) {
                         core.act_effects(|ctl| {
-                            let used = ctl.use_formatted_text(text, format, mode);
+                            let used = ctl.use_formatted_text(&text, format, mode);
                             ctl.after_use(&used)
                         });
                     }
