@@ -986,14 +986,14 @@ back_from_eyedropper | crates/snipdeck-app/src/controller/eyedrop_ctl.rs:183
 GRAB_GRACE | crates/snipdeck-app/src/controller/grab_ctl.rs:23
 PendingGrab | crates/snipdeck-app/src/controller/grab_ctl.rs:27
 impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/grab_ctl.rs:35
-quick_capture | crates/snipdeck-app/src/controller/grab_ctl.rs:46
-capture_clipboard | crates/snipdeck-app/src/controller/grab_ctl.rs:94
-grab_pending | crates/snipdeck-app/src/controller/grab_ctl.rs:101
-grab_tick | crates/snipdeck-app/src/controller/grab_ctl.rs:106
-finish_grab | crates/snipdeck-app/src/controller/grab_ctl.rs:124
-shut_recent_gate | crates/snipdeck-app/src/controller/grab_ctl.rs:147
-end_grace | crates/snipdeck-app/src/controller/grab_ctl.rs:154
-save_clip | crates/snipdeck-app/src/controller/grab_ctl.rs:166
+quick_capture | crates/snipdeck-app/src/controller/grab_ctl.rs:47
+capture_clipboard | crates/snipdeck-app/src/controller/grab_ctl.rs:95
+grab_pending | crates/snipdeck-app/src/controller/grab_ctl.rs:102
+grab_tick | crates/snipdeck-app/src/controller/grab_ctl.rs:107
+finish_grab | crates/snipdeck-app/src/controller/grab_ctl.rs:125
+shut_recent_gate | crates/snipdeck-app/src/controller/grab_ctl.rs:148
+end_grace | crates/snipdeck-app/src/controller/grab_ctl.rs:155
+save_clip | crates/snipdeck-app/src/controller/grab_ctl.rs:167
 
 ### crates/snipdeck-app/src/controller/group_ctl.rs
 
@@ -12449,7 +12449,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/colour_main.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/colours.rs` | 56 |
 | `crates/snipdeck-app/src/controller/tests/dock.rs` | 108 |
-| `crates/snipdeck-app/src/controller/tests/explorer_save.rs` | 11 |
+| `crates/snipdeck-app/src/controller/tests/explorer_save.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/group_nesting.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/hints.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/item_menu_parity.rs` | 2 |
