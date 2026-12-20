@@ -447,25 +447,6 @@ fn overlaps(a: &ElementHandle, b: &ElementHandle) -> bool {
 macro_rules! ui_tests {
     ($(fn $name:ident() $body:block)*) => {
         $(
-    #[test]
-    fn ctrl_v_c_and_a_in_the_quick_add_box_are_the_boxes_own() {
-        let (ui, log) = start();
-        ui.set_add_list_name("Work".into());
-        ui.set_sel(1);
-        settle();
-        chord(ui.window(), &[Key::Control], "n");
-        settle();
-        type_text(ui.window(), "hello");
-        take(&log);
-        chord(ui.window(), &[Key::Control], "v");
-        chord(ui.window(), &[Key::Control], "c");
-        chord(ui.window(), &[Key::Control], "a");
-        let heard = take(&log);
-        for global in ["paste-create", "copy-selection", "select-all"] {
-            assert!(!heard.iter().any(|l| l.starts_with(global)), "{global} ran from inside the box: {heard:?}");
-        }
-    }
-
             #[test]
             fn $name() {
                 on_ui_thread(|| $body);
@@ -4665,15 +4646,19 @@ ui_tests! {
         let gained = count_keyboard_requests(&ui);
         find(&ui, "Find", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
-        gained.set(0);
+        // The user goes to another app (the Panel hears of it well before the next press), then clicks the box.
         ui.window().dispatch_event(WindowEvent::WindowActiveChanged(false));
+        settle();
+        gained.set(0);
         ui.invoke_park_focus();
         click_at(&ui, centre(&find(&ui, "Find", AccessibleRole::TextInput)));
         assert!(gained.get() >= 1, "Ctrl+V in Find must reach the box, not the app behind the Panel");
         find(&ui, "Show Replace", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
-        gained.set(0);
+        // The user goes to another app (the Panel hears of it well before the next press), then clicks the box.
         ui.window().dispatch_event(WindowEvent::WindowActiveChanged(false));
+        settle();
+        gained.set(0);
         ui.invoke_park_focus();
         click_at(&ui, centre(&find(&ui, "Replace with", AccessibleRole::TextInput)));
         assert!(gained.get() >= 1, "and in Replace with");
@@ -4753,6 +4738,24 @@ ui_tests! {
         take(&log);
         press(ui.window(), &key(Key::F1));
         assert_eq!(take(&log), ["help"], "and the shortcuts answer");
+    }
+
+    fn ctrl_v_c_and_a_in_the_quick_add_box_are_the_boxes_own() {
+        let (ui, log) = start();
+        ui.set_add_list_name("Work".into());
+        settle();
+        press(ui.window(), &key(Key::DownArrow));
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        type_text(ui.window(), "hello");
+        take(&log);
+        chord(ui.window(), &[Key::Control], "v");
+        chord(ui.window(), &[Key::Control], "c");
+        chord(ui.window(), &[Key::Control], "a");
+        let heard = take(&log);
+        for global in ["paste-create", "copy-selection", "select-all"] {
+            assert!(!heard.iter().any(|l| l.starts_with(global)), "{global} ran from inside the box: {heard:?}");
+        }
     }
 
     fn an_open_menu_keeps_the_focus_it_took() {
