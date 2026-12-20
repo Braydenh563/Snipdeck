@@ -525,6 +525,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// "Take screenshot": the timing (pure) and the machine it runs on (see `screen_clip_ctl.rs`).
     screen_clip: crate::screen_clip::ScreenClipFlow,
     screen_clip_host: Option<Box<dyn crate::screen_clip::ScreenClipHost>>,
+    /// The next use came from the Picker or a fill form: it goes to the Target they opened
+    /// over, so the use does not read the Target again (see `target_for_use`).
+    target_held: bool,
     /// The screen eyedropper (Windows only), its words, and where its thread leaves the outcome.
     eyedropper: Option<Box<dyn snipdeck_platform::eyedrop::Eyedropper>>,
     eyedrop_texts: snipdeck_platform::eyedrop::EyedropTexts,
@@ -784,6 +787,7 @@ where
             screen_clip: crate::screen_clip::ScreenClipFlow::new(),
             screen_clip_host: None,
             eyedropper: None,
+            target_held: false,
             eyedrop_texts: snipdeck_platform::eyedrop::EyedropTexts::default(),
             eyedrop_mailbox: std::sync::Arc::default(),
             eyedrop_wake: None,
