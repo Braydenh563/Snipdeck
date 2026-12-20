@@ -12695,6 +12695,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/tests/groups.rs` | 11 |
 | `crates/snipdeck-portable/tests/hostile.rs` | 22 |
 | `crates/snipdeck-portable/tests/importers.rs` | 42 |
+| `crates/snipdeck-portable/tests/perf_large.rs` | 1 |
 | `crates/snipdeck-portable/tests/restore_identity.rs` | 16 |
 | `crates/snipdeck-portable/tests/sensitive.rs` | 21 |
 | `crates/snipdeck-portable/tests/triggers.rs` | 4 |

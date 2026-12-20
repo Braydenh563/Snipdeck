@@ -18,6 +18,7 @@
     clippy::unwrap_used,
     clippy::print_stdout,
     clippy::cast_precision_loss,
+    clippy::too_many_lines,
     reason = "a hand-run measurement: a failure is a failed run, and it prints its numbers"
 )]
 
@@ -174,7 +175,10 @@ fn seed(folder: &Path, count: usize, big: usize, images: usize, trig_every: usiz
             Ok(())
         })
         .unwrap();
-    line(&format!("seed: insert {count} items (one transaction)"), ms(start));
+    line(
+        &format!("seed: insert {count} items (one transaction)"),
+        ms(start),
+    );
 }
 
 fn import_into_fresh(archive: &Path, scratch: &Path, label: &str, options: &ImportOptions<'_>) {
@@ -201,10 +205,8 @@ fn measure_a_large_library() {
     let phases = std::env::var("A3_PHASES")
         .unwrap_or_else(|_| "seed,open,read,search,export,import".to_owned());
     let wants = |p: &str| phases.split(',').any(|x| x == p);
-    let scratch: PathBuf = std::env::var("A3_DIR").map_or_else(
-        |_| tempfile::tempdir().unwrap().keep(),
-        PathBuf::from,
-    );
+    let scratch: PathBuf =
+        std::env::var("A3_DIR").map_or_else(|_| tempfile::tempdir().unwrap().keep(), PathBuf::from);
     let tag = format!("n{count}-b{big}-i{images}-t{trig_every}");
     let folder = scratch.join(format!("lib-{tag}"));
     let archive = scratch.join(format!("export-{tag}.snipdeck"));
@@ -213,7 +215,10 @@ fn measure_a_large_library() {
     if wants("seed") {
         let _ = std::fs::remove_dir_all(&folder);
         seed(&folder, count, big, images, trig_every);
-        println!("A3 | data folder size | {:.1} MiB", dir_size(&folder) as f64 / MIB as f64);
+        println!(
+            "A3 | data folder size | {:.1} MiB",
+            dir_size(&folder) as f64 / MIB as f64
+        );
     }
 
     if wants("open") {
@@ -231,7 +236,10 @@ fn measure_a_large_library() {
             for run in 0..3 {
                 let start = Instant::now();
                 let items = store.all_items().unwrap();
-                line(&format!("all_items: {} (run {run})", items.len()), ms(start));
+                line(
+                    &format!("all_items: {} (run {run})", items.len()),
+                    ms(start),
+                );
             }
             let start = Instant::now();
             let triggers = store.triggers().unwrap();
@@ -243,7 +251,12 @@ fn measure_a_large_library() {
         if wants("search") {
             // The store half of a keystroke: the FTS5 body look-up. Each prefix of a phrase,
             // as it would be typed.
-            for phrase in ["reply template 4242", "deadline payment", "zzzz", "big body 3"] {
+            for phrase in [
+                "reply template 4242",
+                "deadline payment",
+                "zzzz",
+                "big body 3",
+            ] {
                 let mut worst: f64 = 0.0;
                 let mut worst_at = String::new();
                 let mut total = 0.0;
