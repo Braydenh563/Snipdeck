@@ -51,7 +51,7 @@ where
     /// and follows the delays it returns.
     pub fn show_toast(&mut self, toast: Toast) {
         if toast.kind != ToastKind::Danger && self.toast.as_ref().is_some_and(|t| t.guard) {
-            self.pending_toast = Some(toast);
+            self.pending_toast = Some((toast, self.outside));
             return;
         }
         self.show_toast_now(toast);
@@ -59,6 +59,20 @@ where
 
     /// [`show_toast`](Self::show_toast) without waiting behind an error.
     pub(super) fn show_toast_now(&mut self, toast: Toast) {
+        let outside = self.outside;
+        self.show_toast_from(toast, outside);
+    }
+
+    /// Runs `act` as something started outside Snipdeck's windows: the toasts it shows are
+    /// [`ToastView::outside`](crate::controller::ToastView::outside).
+    pub(super) fn with_outside<R>(&mut self, outside: bool, act: impl FnOnce(&mut Self) -> R) -> R {
+        let before = std::mem::replace(&mut self.outside, outside);
+        let out = act(self);
+        self.outside = before;
+        out
+    }
+
+    fn show_toast_from(&mut self, toast: Toast, outside: bool) {
         // A locked sensitive item behind a master password asks for it, as well as saying so.
         if toast.message == ToastMessage::Locked {
             self.request_unlock();
@@ -79,6 +93,7 @@ where
         }
         self.toast = Some(ActiveToast {
             guard: toast.kind == ToastKind::Danger,
+            outside,
             toast,
             phase: ToastPhase::Enter,
             seq: self.toast_seq,
@@ -265,8 +280,8 @@ where
         self.stack_undo = None;
         self.colour_recents_undo = None;
         // A message that waited behind a guarded error comes before the queued ones.
-        if let Some(next) = self.pending_toast.take() {
-            self.show_toast_now(next);
+        if let Some((next, outside)) = self.pending_toast.take() {
+            self.show_toast_from(next, outside);
         } else {
             self.show_next_queued();
         }
@@ -428,9 +443,9 @@ where
                 active.guard = false;
                 let rest =
                     hold_for(TOAST_ERROR_HOLD, active.chars).saturating_sub(TOAST_ERROR_GUARD);
-                if let Some(next) = self.pending_toast.take() {
+                if let Some((next, outside)) = self.pending_toast.take() {
                     // The error has had its time: the message that waited takes over.
-                    self.show_toast_now(next);
+                    self.show_toast_from(next, outside);
                     return None;
                 }
                 Some(rest)

@@ -369,7 +369,7 @@ impl Binding {
         (self.file_dropped)(path);
     }
 
-    /// Explorer's "Save to Snipdeck" / "Save path to Snipdeck" reached this instance: the files
+    /// Explorer's "Save contents to Snipdeck" / "Save path to Snipdeck" reached this instance: the files
     /// become items in the list the Panel shows, with a toast. No window is shown.
     pub fn explorer_save(&self, batch: &snipdeck_platform::handover::SaveBatch) {
         (self.explorer_save)(batch);

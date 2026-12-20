@@ -244,11 +244,14 @@ msgstr "Markierungen hinzufügen, umbenennen, verschachteln, zusammenführen ode
 msgid "Added to {}"
 msgstr "Zu {} hinzugefügt"
 
+msgid "Added to {} as text. The file itself is not kept."
+msgstr "Zu {} als Text hinzugefügt. Die Datei selbst wird nicht aufbewahrt."
+
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "Zu {} hinzugefügt. Einiges wurde übersprungen: Ordner sowie leere, zu große oder nicht lesbare Dateien."
 
-msgid "Adds Save to Snipdeck and Save path to Snipdeck when you right-click a file: a text file or a PNG picture is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
-msgstr "Fügt beim Rechtsklick auf eine Datei „In Snipdeck speichern“ und „Pfad in Snipdeck speichern“ hinzu: Eine Textdatei oder ein PNG-Bild wird als Textbaustein gespeichert (bis zu 2 MB pro Datei, 20 Dateien auf einmal), der Pfad speichert den Speicherort der Datei. Unter Windows 11 zeigt die Microsoft-Store-Version sie im Hauptmenü an; andere Versionen unter „Weitere Optionen anzeigen“."
+msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a PNG picture, is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
+msgstr "Fügt beim Rechtsklick auf eine Datei „Inhalt in Snipdeck speichern“ und „Pfad in Snipdeck speichern“ hinzu: Der Text einer Textdatei oder ein PNG-Bild wird als Textbaustein gespeichert (bis zu 2 MB pro Datei, 20 Dateien auf einmal), der Pfad speichert den Speicherort der Datei. Die Datei selbst wird nicht aufbewahrt: Dafür einen Textbaustein der Art Datei anlegen. Unter Windows 11 zeigt die Microsoft-Store-Version sie im Hauptmenü an; andere Versionen unter „Weitere Optionen anzeigen“."
 
 msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
 msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
@@ -3783,6 +3786,9 @@ msgstr "Als vertraulich speichern in …"
 msgid "Save as Sensitive…"
 msgstr "Als vertraulich speichern …"
 
+msgid "Save contents to Snipdeck"
+msgstr "Inhalt in Snipdeck speichern"
+
 msgid "Save from clipboard"
 msgstr "Aus der Zwischenablage speichern"
 
@@ -3800,9 +3806,6 @@ msgstr "Speichern in"
 
 msgid "Save to Saved colours"
 msgstr "In „Gespeicherte Farben“ speichern"
-
-msgid "Save to Snipdeck"
-msgstr "In Snipdeck speichern"
 
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "In einer Liste speichern (Ctrl+Shift+S)"
