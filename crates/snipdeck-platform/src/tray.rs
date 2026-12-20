@@ -878,7 +878,7 @@ mod tests {
     #[test]
     fn a_shortcut_that_is_off_is_not_shown_and_a_changed_one_replaces_the_old() {
         let first = TrayLabels::default().with_chords(&chords());
-        let next = first.with_chords(&TrayChords {
+        let next = first.clone().with_chords(&TrayChords {
             panel: Some("Ctrl+Alt+P".into()),
             picker: None,
             capture: Some(String::new()),
@@ -886,6 +886,10 @@ mod tests {
         assert_eq!(next.open_panel, "Open Panel\tCtrl+Alt+P");
         assert_eq!(next.open_picker, "Open Picker");
         assert_eq!(next.take_screenshot, "Take screenshot");
+        // Applying the same shortcuts again changes nothing: one tab, one shortcut.
+        let again = first.clone().with_chords(&chords());
+        assert_eq!(again.open_panel, first.open_panel);
+        assert_eq!(again.open_panel.matches('\t').count(), 1);
     }
 
     #[test]
