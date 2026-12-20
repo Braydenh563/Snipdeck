@@ -447,6 +447,9 @@ type TargetSwitch = (
     Option<Target>,
 );
 
+/// A switch to another Target after a number of reads.
+type Switch = Option<(u32, Option<Target>)>;
+
 /// A scripted Target. Cloning shares the state, so a test keeps a handle after handing the
 /// source to the controller.
 #[derive(Debug, Clone, Default)]
@@ -465,7 +468,7 @@ pub struct FakeTargets {
     switch: Rc<RefCell<Option<TargetSwitch>>>,
     /// A Target change that happens after this many more reads (see
     /// [`switch_after_reads`](Self::switch_after_reads)).
-    later: Rc<RefCell<Option<(u32, Option<Target>)>>>,
+    later: Rc<RefCell<Switch>>,
     own_foreground: Rc<Cell<bool>>,
 }
 

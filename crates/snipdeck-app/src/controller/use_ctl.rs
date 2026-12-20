@@ -1416,14 +1416,7 @@ where
         let target = &self.target;
         // Asked before every later send of a template (audit A2-14): the same window in front.
         let in_front = || still_in_front(target.as_ref(), aimed.as_ref());
-        let proceed = || {
-            erase.as_ref().is_none_or(|e| {
-                e.fresh.is_none_or(|fresh| fresh())
-                    && target
-                        .current()
-                        .is_some_and(|t| Some(t.app) == e.app && t.window == e.window)
-            })
-        };
+        let proceed = || still_aimed(target.as_ref(), erase.as_ref());
         // Where the clipboard stood before the use: a paste puts the user's earlier clipboard
         // back, which can be the sensitive content a pending clear is waiting for.
         let sequence_before = env.clipboard.sequence_number();
@@ -1700,6 +1693,16 @@ fn selection_range(text: &str, a: i32, b: i32) -> Option<std::ops::Range<usize>>
     let range = a.min(b)..a.max(b);
     (!range.is_empty() && text.is_char_boundary(range.start) && text.is_char_boundary(range.end))
         .then_some(range)
+}
+
+/// Whether a typed trigger may still erase its code: no key typed since, same window in front.
+fn still_aimed(target: &dyn TargetSource, erase: Option<&Erasing<'_>>) -> bool {
+    erase.is_none_or(|e| {
+        e.fresh.is_none_or(|fresh| fresh())
+            && target
+                .current()
+                .is_some_and(|t| Some(t.app) == e.app && t.window == e.window)
+    })
 }
 
 /// Whether the window in front is still `aimed` (always, when nothing was aimed at): the same

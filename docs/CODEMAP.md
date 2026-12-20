@@ -1954,18 +1954,19 @@ read_use_inputs | crates/snipdeck-app/src/controller/use_ctl.rs:1295
 target_for_use | crates/snipdeck-app/src/controller/use_ctl.rs:1340
 route_now | crates/snipdeck-app/src/controller/use_ctl.rs:1353
 run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:1363
-schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1494
-arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1520
-copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1551
-cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1578
-follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1593
-clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1607
-clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1619
-clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1632
-forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1650
-clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1658
-selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1698
-still_in_front | crates/snipdeck-app/src/controller/use_ctl.rs:1707
+schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1487
+arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1513
+copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1544
+cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1571
+follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1586
+clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1600
+clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1612
+clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1625
+forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1643
+clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1651
+selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1691
+still_aimed | crates/snipdeck-app/src/controller/use_ctl.rs:1699
+still_in_front | crates/snipdeck-app/src/controller/use_ctl.rs:1710
 
 ### crates/snipdeck-app/src/controller/views.rs
 
@@ -3079,69 +3080,70 @@ generation | crates/snipdeck-app/src/host.rs:431
 hint_down | crates/snipdeck-app/src/host.rs:435
 not_expanded | crates/snipdeck-app/src/host.rs:439
 TargetSwitch | crates/snipdeck-app/src/host.rs:445
-FakeTargets | crates/snipdeck-app/src/host.rs:453
-impl FakeTargets | crates/snipdeck-app/src/host.rs:472
-new | crates/snipdeck-app/src/host.rs:475
-set_own_foreground | crates/snipdeck-app/src/host.rs:493
-switch_when | crates/snipdeck-app/src/host.rs:498
-switch_after_reads | crates/snipdeck-app/src/host.rs:504
-add_monitor | crates/snipdeck-app/src/host.rs:510
-set_caret | crates/snipdeck-app/src/host.rs:515
-set_cursor | crates/snipdeck-app/src/host.rs:520
-set_primary_down | crates/snipdeck-app/src/host.rs:525
-set_size_loop | crates/snipdeck-app/src/host.rs:530
-set_fullscreen | crates/snipdeck-app/src/host.rs:535
-set_monitors | crates/snipdeck-app/src/host.rs:540
-set | crates/snipdeck-app/src/host.rs:545
-refocus_count | crates/snipdeck-app/src/host.rs:551
-probe_count | crates/snipdeck-app/src/host.rs:557
-impl TargetSource for FakeTargets | crates/snipdeck-app/src/host.rs:562
-current | crates/snipdeck-app/src/host.rs:563
-refocus | crates/snipdeck-app/src/host.rs:587
-own_foreground | crates/snipdeck-app/src/host.rs:596
-caret | crates/snipdeck-app/src/host.rs:600
-cursor | crates/snipdeck-app/src/host.rs:604
-size_loop | crates/snipdeck-app/src/host.rs:608
-primary_down | crates/snipdeck-app/src/host.rs:612
-fullscreen_on | crates/snipdeck-app/src/host.rs:616
-monitor_at | crates/snipdeck-app/src/host.rs:620
-HotkeyFailure | crates/snipdeck-app/src/host.rs:631
-HotkeyBackend | crates/snipdeck-app/src/host.rs:650
-register | crates/snipdeck-app/src/host.rs:656
-unregister | crates/snipdeck-app/src/host.rs:663
-probe | crates/snipdeck-app/src/host.rs:672
-id_of | crates/snipdeck-app/src/host.rs:677
-action_of | crates/snipdeck-app/src/host.rs:690
-HotkeyProblem | crates/snipdeck-app/src/host.rs:696
-register_all | crates/snipdeck-app/src/host.rs:707
-retry_failed | crates/snipdeck-app/src/host.rs:735
-RetryGate | crates/snipdeck-app/src/host.rs:761
-impl RetryGate | crates/snipdeck-app/src/host.rs:766
-new | crates/snipdeck-app/src/host.rs:769
-due | crates/snipdeck-app/src/host.rs:777
-now | crates/snipdeck-app/src/host.rs:789
-unregister_all | crates/snipdeck-app/src/host.rs:796
-PauseReport | crates/snipdeck-app/src/host.rs:805
-set_paused | crates/snipdeck-app/src/host.rs:815
-FakeHotkeys | crates/snipdeck-app/src/host.rs:835
-impl HotkeyBackend for FakeHotkeys | crates/snipdeck-app/src/host.rs:842
-register | crates/snipdeck-app/src/host.rs:843
-unregister | crates/snipdeck-app/src/host.rs:860
-probe | crates/snipdeck-app/src/host.rs:865
-tests | crates/snipdeck-app/src/host.rs:877
-failed_hotkeys_are_retried_and_the_warning_clears_on_success | crates/snipdeck-app/src/host.rs:882
-the_retry_gate_waits_its_interval_and_opens_at_once_when_the_user_is_back | crates/snipdeck-app/src/host.rs:908
-probing_leaves_nothing_registered_and_names_who_holds_the_chord | crates/snipdeck-app/src/host.rs:921
-ids_round_trip_and_are_distinct | crates/snipdeck-app/src/host.rs:941
-all_on | crates/snipdeck-app/src/host.rs:951
-every_default_hotkey_is_registered_and_a_capture_left_unset_is_not | crates/snipdeck-app/src/host.rs:959
-a_chord_another_app_owns_is_reported_and_the_rest_still_register | crates/snipdeck-app/src/host.rs:995
-a_hotkey_that_is_off_is_skipped | crates/snipdeck-app/src/host.rs:1013
-pausing_removes_every_hotkey_and_resuming_registers_them_again | crates/snipdeck-app/src/host.rs:1030
-resuming_registers_the_chords_in_force_now_not_the_ones_from_start_up | crates/snipdeck-app/src/host.rs:1042
-resuming_reports_a_chord_another_app_took_while_paused | crates/snipdeck-app/src/host.rs:1072
-a_fake_target_source_counts_refocus_calls_through_clones | crates/snipdeck-app/src/host.rs:1084
-the_fixed_clock_moves_only_when_set | crates/snipdeck-app/src/host.rs:1093
+Switch | crates/snipdeck-app/src/host.rs:451
+FakeTargets | crates/snipdeck-app/src/host.rs:456
+impl FakeTargets | crates/snipdeck-app/src/host.rs:475
+new | crates/snipdeck-app/src/host.rs:478
+set_own_foreground | crates/snipdeck-app/src/host.rs:496
+switch_when | crates/snipdeck-app/src/host.rs:501
+switch_after_reads | crates/snipdeck-app/src/host.rs:507
+add_monitor | crates/snipdeck-app/src/host.rs:513
+set_caret | crates/snipdeck-app/src/host.rs:518
+set_cursor | crates/snipdeck-app/src/host.rs:523
+set_primary_down | crates/snipdeck-app/src/host.rs:528
+set_size_loop | crates/snipdeck-app/src/host.rs:533
+set_fullscreen | crates/snipdeck-app/src/host.rs:538
+set_monitors | crates/snipdeck-app/src/host.rs:543
+set | crates/snipdeck-app/src/host.rs:548
+refocus_count | crates/snipdeck-app/src/host.rs:554
+probe_count | crates/snipdeck-app/src/host.rs:560
+impl TargetSource for FakeTargets | crates/snipdeck-app/src/host.rs:565
+current | crates/snipdeck-app/src/host.rs:566
+refocus | crates/snipdeck-app/src/host.rs:590
+own_foreground | crates/snipdeck-app/src/host.rs:599
+caret | crates/snipdeck-app/src/host.rs:603
+cursor | crates/snipdeck-app/src/host.rs:607
+size_loop | crates/snipdeck-app/src/host.rs:611
+primary_down | crates/snipdeck-app/src/host.rs:615
+fullscreen_on | crates/snipdeck-app/src/host.rs:619
+monitor_at | crates/snipdeck-app/src/host.rs:623
+HotkeyFailure | crates/snipdeck-app/src/host.rs:634
+HotkeyBackend | crates/snipdeck-app/src/host.rs:653
+register | crates/snipdeck-app/src/host.rs:659
+unregister | crates/snipdeck-app/src/host.rs:666
+probe | crates/snipdeck-app/src/host.rs:675
+id_of | crates/snipdeck-app/src/host.rs:680
+action_of | crates/snipdeck-app/src/host.rs:693
+HotkeyProblem | crates/snipdeck-app/src/host.rs:699
+register_all | crates/snipdeck-app/src/host.rs:710
+retry_failed | crates/snipdeck-app/src/host.rs:738
+RetryGate | crates/snipdeck-app/src/host.rs:764
+impl RetryGate | crates/snipdeck-app/src/host.rs:769
+new | crates/snipdeck-app/src/host.rs:772
+due | crates/snipdeck-app/src/host.rs:780
+now | crates/snipdeck-app/src/host.rs:792
+unregister_all | crates/snipdeck-app/src/host.rs:799
+PauseReport | crates/snipdeck-app/src/host.rs:808
+set_paused | crates/snipdeck-app/src/host.rs:818
+FakeHotkeys | crates/snipdeck-app/src/host.rs:838
+impl HotkeyBackend for FakeHotkeys | crates/snipdeck-app/src/host.rs:845
+register | crates/snipdeck-app/src/host.rs:846
+unregister | crates/snipdeck-app/src/host.rs:863
+probe | crates/snipdeck-app/src/host.rs:868
+tests | crates/snipdeck-app/src/host.rs:880
+failed_hotkeys_are_retried_and_the_warning_clears_on_success | crates/snipdeck-app/src/host.rs:885
+the_retry_gate_waits_its_interval_and_opens_at_once_when_the_user_is_back | crates/snipdeck-app/src/host.rs:911
+probing_leaves_nothing_registered_and_names_who_holds_the_chord | crates/snipdeck-app/src/host.rs:924
+ids_round_trip_and_are_distinct | crates/snipdeck-app/src/host.rs:944
+all_on | crates/snipdeck-app/src/host.rs:954
+every_default_hotkey_is_registered_and_a_capture_left_unset_is_not | crates/snipdeck-app/src/host.rs:962
+a_chord_another_app_owns_is_reported_and_the_rest_still_register | crates/snipdeck-app/src/host.rs:998
+a_hotkey_that_is_off_is_skipped | crates/snipdeck-app/src/host.rs:1016
+pausing_removes_every_hotkey_and_resuming_registers_them_again | crates/snipdeck-app/src/host.rs:1033
+resuming_registers_the_chords_in_force_now_not_the_ones_from_start_up | crates/snipdeck-app/src/host.rs:1045
+resuming_reports_a_chord_another_app_took_while_paused | crates/snipdeck-app/src/host.rs:1075
+a_fake_target_source_counts_refocus_calls_through_clones | crates/snipdeck-app/src/host.rs:1087
+the_fixed_clock_moves_only_when_set | crates/snipdeck-app/src/host.rs:1096
 
 ### crates/snipdeck-app/src/hotkey_health.rs
 
