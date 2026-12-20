@@ -65,7 +65,7 @@ where
 
     /// Runs `act` as something started outside Snipdeck's windows: the toasts it shows are
     /// [`ToastView::outside`](crate::controller::ToastView::outside).
-    pub(super) fn from_outside<R>(&mut self, outside: bool, act: impl FnOnce(&mut Self) -> R) -> R {
+    pub(super) fn with_outside<R>(&mut self, outside: bool, act: impl FnOnce(&mut Self) -> R) -> R {
         let before = std::mem::replace(&mut self.outside, outside);
         let out = act(self);
         self.outside = before;

@@ -64,7 +64,7 @@ where
         // handle, or a Main window behind that app, shows the toast to nobody.
         let outside = !self.target.own_foreground();
         if !selection::copy_is_safe(&route, app.as_deref()) || !outside {
-            self.from_outside(outside, |ctl| ctl.save_clip(&fallback));
+            self.with_outside(outside, |ctl| ctl.save_clip(&fallback));
             return;
         }
         // The copy of the selection is the app's own: the Recent listener must not store it.
@@ -85,7 +85,7 @@ where
             }
         } else {
             self.sync_recent_gate();
-            self.from_outside(outside, |ctl| ctl.save_clip(&fallback));
+            self.with_outside(outside, |ctl| ctl.save_clip(&fallback));
         }
     }
 
@@ -116,7 +116,7 @@ where
         };
         match pending.capture.poll(&mut env) {
             None => self.grab = Some(pending),
-            Some(grab) => self.from_outside(pending.outside, |ctl| {
+            Some(grab) => self.with_outside(pending.outside, |ctl| {
                 ctl.finish_grab(grab, &pending.fallback);
             }),
         }

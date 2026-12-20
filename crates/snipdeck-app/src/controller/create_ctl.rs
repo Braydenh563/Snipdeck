@@ -325,7 +325,7 @@ where
     ///
     /// Explorer is in front then, so the toast is shown on screen whatever Snipdeck shows.
     pub fn explorer_save(&mut self, batch: &SaveBatch) {
-        self.from_outside(true, |ctl| ctl.explorer_save_now(batch));
+        self.with_outside(true, |ctl| ctl.explorer_save_now(batch));
     }
 
     fn explorer_save_now(&mut self, batch: &SaveBatch) {
