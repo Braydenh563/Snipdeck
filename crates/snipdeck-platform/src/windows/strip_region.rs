@@ -70,10 +70,11 @@ pub fn set_strip_region(hwnd: isize, edge: Option<u8>) -> bool {
 }
 
 /// Gives the window its whole rectangle back.
+///
+/// Always asks Windows, whatever was remembered: after a refused set the window may still hold
+/// an older cut, and the whole Panel must never stay clipped to the strip's shape.
 fn clear(hwnd: HWND) -> bool {
-    if !remember(None) {
-        return true;
-    }
+    remember(None);
     // SAFETY: a null region removes the window's region; a stale handle fails harmlessly.
     unsafe { SetWindowRgn(hwnd, None, true) != 0 }
 }
@@ -83,6 +84,7 @@ fn apply(hwnd: HWND, edge: u8) -> bool {
     let mut outer = RECT::default();
     // SAFETY: a plain query on the window; `outer` is a valid RECT to fill.
     if unsafe { GetWindowRect(hwnd, &raw mut outer) }.is_err() {
+        clear(hwnd);
         return false;
     }
     let width = u32::try_from(outer.right - outer.left).unwrap_or(0);
@@ -91,13 +93,16 @@ fn apply(hwnd: HWND, edge: u8) -> bool {
     let dpi = unsafe { GetDpiForWindow(hwnd) }.max(96);
     let bands = strip_bands(width, height, edge, radius_px(dpi));
     if bands.is_empty() {
+        clear(hwnd);
         return false;
     }
     if !remember(Some((hwnd.0 as isize, width, height, edge, dpi))) {
         return true;
     }
+    // A cut that could not be made or set leaves the window whole, never with a cut made for
+    // another size.
     let Some(region) = region_of(&bands) else {
-        remember(None);
+        clear(hwnd);
         return false;
     };
     // SAFETY: `region` is a live region this function made. On success Windows owns it and it
@@ -105,7 +110,7 @@ fn apply(hwnd: HWND, edge: u8) -> bool {
     unsafe {
         if SetWindowRgn(hwnd, Some(region), true) == 0 {
             let _ = DeleteObject(region.into());
-            remember(None);
+            clear(hwnd);
             return false;
         }
     }
