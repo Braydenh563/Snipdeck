@@ -224,6 +224,25 @@ impl<C: Clipboard> Pending<C> {
         K: Keyboard,
         T: Timing,
     {
+        self.poll_watched(store, clipboard, keyboard, timing, &|| true)
+    }
+
+    /// [`poll`](Self::poll) that asks `in_front` before the caret keys of a template's
+    /// `{cursor}` go out (see [`Watch::in_front`]): the paste ended about half a second after
+    /// its key, and the window in front may be another one by now.
+    pub fn poll_watched<S, K, T>(
+        &mut self,
+        store: &mut S,
+        clipboard: &mut C,
+        keyboard: &mut K,
+        timing: &mut T,
+        in_front: &dyn Fn() -> bool,
+    ) -> Option<Used>
+    where
+        S: ItemRepo,
+        K: Keyboard,
+        T: Timing,
+    {
         let outcome = self.waiting.poll(clipboard, timing)?;
         Some(finish(
             store,
@@ -232,6 +251,7 @@ impl<C: Clipboard> Pending<C> {
             self.now,
             outcome,
             (self.cursor_from_end, self.inserted_chars),
+            in_front,
         ))
     }
 }
@@ -242,6 +262,30 @@ pub enum Started<C: Clipboard> {
     Done(Used),
     /// The paste key is out; poll the rest.
     Waiting(Pending<C>),
+}
+
+/// What a use asks while it runs, so that its keys only go where the use began.
+#[derive(Clone, Copy)]
+pub struct Watch<'a> {
+    /// Asked right before the first keys go out (see [`use_item_guarded`]): a typed trigger's
+    /// "no key typed since, same window in front".
+    pub proceed: &'a dyn Fn() -> bool,
+    /// Asked before every later send of the same use: the next piece of a template with key
+    /// stops, each `{key:...}` press, and the caret keys of `{cursor}`. Whether the window the
+    /// use began in is still the one in front. A piece takes about half a second; another window
+    /// that comes forward meanwhile must not get the rest (audit A2-14).
+    pub in_front: &'a dyn Fn() -> bool,
+}
+
+impl<'a> Watch<'a> {
+    /// Only the first question: every later send goes out unasked.
+    #[must_use]
+    pub fn first_only(proceed: &'a dyn Fn() -> bool) -> Self {
+        Self {
+            proceed,
+            in_front: &|| true,
+        }
+    }
 }
 
 /// [`use_item_guarded`] up to the paste key: the paste then finishes by polling
@@ -262,6 +306,27 @@ where
     K: Keyboard,
     T: Timing,
 {
+    begin_use_watched(store, env, request, Watch::first_only(proceed))
+}
+
+/// [`begin_use`] that also asks [`Watch::in_front`] before every send after the first.
+///
+/// # Errors
+///
+/// See [`UseError`].
+pub fn begin_use_watched<S, C, K, T>(
+    store: &mut S,
+    env: &mut Env<'_, C, K, T>,
+    request: &UseRequest,
+    watch: Watch<'_>,
+) -> Result<Started<C>, UseError>
+where
+    S: ItemRepo + TriggerRepo + BlobStore,
+    C: Clipboard,
+    K: Keyboard,
+    T: Timing,
+{
+    let proceed = watch.proceed;
     let item = store.item(request.item)?;
     let formats = store.formats(request.item)?;
     let (payload, cursor_from_end, keys) = build_payload(store, &item, &formats, request)?;
@@ -270,7 +335,7 @@ where
     if !keys.is_empty() && mode != UseMode::Copy {
         // A template with key presses goes out piece by piece, waiting for each piece (the
         // typed-characters count of a trigger expansion does not cover the keys).
-        let outcome = paste_in_pieces(env, &payload, &keys, mode, request, proceed)?;
+        let outcome = paste_in_pieces(env, &payload, &keys, mode, request, watch)?;
         return Ok(Started::Done(finish(
             store,
             env.keyboard,
@@ -278,6 +343,7 @@ where
             request.now,
             outcome,
             (cursor_from_end, None),
+            watch.in_front,
         )));
     }
     let inserted_chars = inserted_chars(&payload, cursor_from_end);
@@ -291,6 +357,7 @@ where
             request.now,
             outcome,
             (cursor_from_end, inserted_chars),
+            watch.in_front,
         )),
         pipeline::Began::Waiting(waiting) => Started::Waiting(Pending {
             waiting,
@@ -329,7 +396,8 @@ fn inserted_chars(payload: &Payload, cursor_from_end: Option<usize>) -> Option<u
 }
 
 /// The paste or copy is over: moves the caret back for a template's `{cursor}` and counts the
-/// use (best-effort, never an error).
+/// use (best-effort, never an error). The caret keys only go while `in_front` says the window
+/// that was pasted into is still in front: in another one they would move its caret instead.
 fn finish<S: ItemRepo, K: Keyboard>(
     store: &mut S,
     keyboard: &mut K,
@@ -337,9 +405,11 @@ fn finish<S: ItemRepo, K: Keyboard>(
     now: Timestamp,
     outcome: UseOutcome,
     (cursor_from_end, inserted_chars): (Option<usize>, Option<usize>),
+    in_front: &dyn Fn() -> bool,
 ) -> Used {
     if matches!(outcome, UseOutcome::Pasted | UseOutcome::PastedNotRestored)
         && let Some(n) = cursor_from_end.filter(|n| *n > 0)
+        && in_front()
     {
         // The paste happened: a failed caret move is not an error. Unverified on Windows
         // (Fable v1 sweep A5).
@@ -365,14 +435,20 @@ fn finish<S: ItemRepo, K: Keyboard>(
 /// A template with key presses (`{key:tab}`) goes out piece by piece: each piece is pasted as
 /// an ordinary use, and the key goes out between two pieces. A route that only copies has no
 /// key to press ([`UseMode::Copy`] and `Route::Copy` keep the text whole, without the keys).
+///
+/// Every send is asked for first: the first one `watch.proceed` (as a single paste asks it), each
+/// later piece and key `watch.in_front`. When the window in front is no longer the one the use
+/// began in, nothing more is sent and the text not yet pasted is left on the clipboard (without
+/// the keys), so a Tab or an Enter never lands in another window.
 fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
     env: &mut Env<'_, C, K, T>,
     payload: &Payload,
     keys: &[KeyStop],
     mode: UseMode,
     request: &UseRequest,
-    proceed: &dyn Fn() -> bool,
+    watch: Watch<'_>,
 ) -> Result<UseOutcome, pipeline::Error> {
+    let proceed = watch.proceed;
     let Some(Data::Text(text)) = payload.data().first() else {
         return pipeline::use_item_erasing(
             env,
@@ -397,27 +473,53 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
     let mut start = 0;
     let mut erase = request.erase;
     let mut worst = UseOutcome::Pasted;
-    let always: &dyn Fn() -> bool = &|| true;
-    let mut asked = proceed;
+    // Nothing has been sent yet: the next send is the one `proceed` is asked about.
+    let mut first = true;
+    // The window changed under the use: the text from `from` on is copied, nothing more is sent.
+    let copy_rest = |env: &mut Env<'_, C, K, T>, from: usize| {
+        if let Some(rest) = Payload::new(vec![Data::Text(text[from..].to_owned())]) {
+            let rest = if private { rest.private() } else { rest };
+            let copy = Route::Copy(CopyReason::NoTarget);
+            pipeline::use_item_erasing(env, &rest, UseMode::Copy, &copy, 0, &|| true)?;
+        }
+        Ok(UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable))
+    };
     for (i, end) in keys.iter().map(|k| k.at).chain([text.len()]).enumerate() {
         let piece = &text[start..end];
-        start = end;
         if !piece.is_empty() {
             let one = Payload::new(vec![Data::Text(piece.to_owned())]);
             let one = one.map(|p| if private { p.private() } else { p });
-            let Some(one) = one else { continue };
-            let outcome =
-                pipeline::use_item_erasing(env, &one, mode, &request.route, erase, asked)?;
-            erase = 0;
-            asked = always;
-            match outcome {
-                UseOutcome::Pasted => {}
-                UseOutcome::PastedNotRestored => worst = outcome,
-                // The pipeline fell back to a copy: the rest cannot be typed either.
-                other => return Ok(other),
+            if let Some(one) = one {
+                if !first && !(watch.in_front)() {
+                    return copy_rest(env, start);
+                }
+                // The first piece asks `proceed` once its text is on the clipboard, as a single
+                // paste does; the later ones were asked just above.
+                let asked: &dyn Fn() -> bool = if first { proceed } else { &|| true };
+                let outcome =
+                    pipeline::use_item_erasing(env, &one, mode, &request.route, erase, asked)?;
+                erase = 0;
+                first = false;
+                match outcome {
+                    UseOutcome::Pasted => {}
+                    UseOutcome::PastedNotRestored => worst = outcome,
+                    // The pipeline fell back to a copy: the rest cannot be typed either.
+                    other => return Ok(other),
+                }
             }
         }
+        start = end;
         if let Some(stop) = keys.get(i) {
+            if first {
+                // A template that starts with a key: its Backspaces and the key are the first
+                // send, and nothing is on the clipboard to put back.
+                if !proceed() {
+                    return Err(pipeline::Error::Superseded);
+                }
+            } else if !(watch.in_front)() {
+                return copy_rest(env, start);
+            }
+            first = false;
             let mut events = snipdeck_platform::keys::backspaces(erase);
             erase = 0;
             events.extend(key_events(stop.key));
@@ -832,6 +934,46 @@ mod tests {
                 uuids: None,
                 erase: 0,
                 retype: Retype::default(),
+            }
+        }
+
+        /// A use whose sends after the first are let through `allowed` times, then refused, as
+        /// when another window comes to the front part-way.
+        fn run_watched(
+            &mut self,
+            request: &UseRequest,
+            proceed: bool,
+            allowed: usize,
+        ) -> Result<Used, UseError> {
+            let mut env = Env {
+                clipboard: &mut self.clipboard,
+                keyboard: &mut self.keyboard,
+                timing: &mut self.timing,
+            };
+            let asked = std::cell::Cell::new(0);
+            let in_front = || {
+                asked.set(asked.get() + 1);
+                asked.get() <= allowed
+            };
+            let watch = Watch {
+                proceed: &|| proceed,
+                in_front: &in_front,
+            };
+            match begin_use_watched(&mut self.store, &mut env, request, watch)? {
+                Started::Done(used) => Ok(used),
+                Started::Waiting(mut pending) => loop {
+                    let polled = pending.poll_watched(
+                        &mut self.store,
+                        env.clipboard,
+                        env.keyboard,
+                        env.timing,
+                        &in_front,
+                    );
+                    if let Some(used) = polled {
+                        return Ok(used);
+                    }
+                    env.timing.sleep(pipeline::POLL_INTERVAL);
+                },
             }
         }
 
@@ -1309,6 +1451,16 @@ mod tests {
             .collect()
     }
 
+    /// How many times the paste key (the V of Ctrl+V) went down.
+    fn paste_keys(w: &World) -> usize {
+        w.keyboard
+            .sent
+            .iter()
+            .flatten()
+            .filter(|e| e.down && e.key == Key::V)
+            .count()
+    }
+
     fn written_text(w: &World) -> Vec<String> {
         w.clipboard
             .written
@@ -1334,6 +1486,90 @@ mod tests {
             edit_keys(&w),
             [Key::Backspace, Key::Backspace, Key::Tab, Key::Enter]
         );
+    }
+
+    // Audit A2-14: every send after the first asks whether the same window is still in front.
+    #[test]
+    fn another_window_in_front_after_the_first_piece_gets_no_key_and_no_text() {
+        let mut w = World::new();
+        let id = w.add(
+            ItemKind::Template,
+            false,
+            "Ann{key:tab}Secret{key:enter}Done",
+        );
+        let request = World::request(id, UseMode::Paste, PASTE);
+        let used = w.run_watched(&request, true, 0).expect("used");
+        assert_eq!(
+            used.outcome,
+            UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable)
+        );
+        // The first piece was pasted; the rest is left on the clipboard, whole and without keys.
+        assert_eq!(written_text(&w), ["Ann", "SecretDone"]);
+        assert_eq!(edit_keys(&w).len(), 0);
+        assert_eq!(paste_keys(&w), 1);
+    }
+
+    #[test]
+    fn another_window_in_front_before_a_later_key_stops_there() {
+        let mut w = World::new();
+        let id = w.add(ItemKind::Template, false, "Ann{key:tab}Lee{key:enter}Done");
+        let request = World::request(id, UseMode::Paste, PASTE);
+        // Tab and "Lee" go out; the window changes before Enter.
+        let used = w.run_watched(&request, true, 2).expect("used");
+        assert_eq!(
+            used.outcome,
+            UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable)
+        );
+        assert_eq!(written_text(&w), ["Ann", "Lee", "Done"]);
+        assert_eq!(edit_keys(&w), [Key::Tab]);
+        assert_eq!(paste_keys(&w), 2);
+    }
+
+    #[test]
+    fn the_rest_of_a_sensitive_template_is_copied_as_private() {
+        let mut w = World::new();
+        let id = w.add(ItemKind::Template, true, "Ann{key:tab}Secret");
+        let request = World::request(id, UseMode::Paste, PASTE);
+        w.run_watched(&request, true, 0).expect("used");
+        let rest = w.clipboard.written.last().expect("the rest");
+        assert_eq!(rest.data().first(), Some(&Data::Text("Secret".to_owned())));
+        assert!(rest.is_private());
+    }
+
+    #[test]
+    fn a_template_that_starts_with_a_key_asks_before_that_key() {
+        let mut w = World::new();
+        let id = w.add(ItemKind::Template, false, "{key:tab}Lee");
+        let mut request = World::request(id, UseMode::Paste, PASTE);
+        request.erase = 1;
+        let err = w.run_watched(&request, false, usize::MAX).expect_err("off");
+        assert!(matches!(
+            err,
+            UseError::Platform(pipeline::Error::Superseded)
+        ));
+        assert_eq!(w.keyboard.sent.len(), 0);
+        assert_eq!(w.clipboard.written.len(), 0);
+    }
+
+    #[test]
+    fn the_caret_keys_of_a_cursor_stay_out_of_another_window() {
+        let mut w = World::new();
+        let id = w.add(ItemKind::Template, false, "Hi {cursor} there");
+        let request = World::request(id, UseMode::Paste, PASTE);
+        let used = w.run_watched(&request, true, 0).expect("used");
+        assert_eq!(used.outcome, UseOutcome::Pasted);
+        assert!(w.keyboard.sent.iter().flatten().all(|e| e.key != Key::Left));
+    }
+
+    #[test]
+    fn a_template_whose_window_stays_in_front_goes_out_whole() {
+        let mut w = World::new();
+        let id = w.add(ItemKind::Template, false, "Ann{key:tab}Lee{key:enter}Done");
+        let request = World::request(id, UseMode::Paste, PASTE);
+        let used = w.run_watched(&request, true, usize::MAX).expect("used");
+        assert_eq!(used.outcome, UseOutcome::Pasted);
+        assert_eq!(written_text(&w), ["Ann", "Lee", "Done"]);
+        assert_eq!(edit_keys(&w), [Key::Tab, Key::Enter]);
     }
 
     #[test]
