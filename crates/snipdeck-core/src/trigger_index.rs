@@ -118,21 +118,27 @@ impl<K: Copy + Eq + Hash> TriggerIndex<K> {
         self.by_owner.insert(owner, trigger);
     }
 
-    /// Takes the owner's code away and returns it.
+    /// Takes the owner's code away and returns it. Where two owners hold the
+    /// same text (a list no store can hold), the later one is the one found, and
+    /// taking the earlier one away leaves it found.
     pub fn remove(&mut self, owner: K) -> Option<Trigger> {
         let trigger = self.by_owner.remove(&owner)?;
         probe::count(1);
         let key = fold(trigger.as_str());
         if exact(&trigger) {
-            self.exact.remove(trigger.as_str());
+            if self.exact.get(trigger.as_str()) == Some(&owner) {
+                self.exact.remove(trigger.as_str());
+            }
         } else if let Some(owners) = self.loose.get_mut(&key) {
             owners.retain(|o| *o != owner);
             if owners.is_empty() {
                 self.loose.remove(&key);
             }
         }
-        self.all
-            .remove(&(key, immediate(&trigger), trigger.as_str().to_owned()));
+        let place = (key, immediate(&trigger), trigger.as_str().to_owned());
+        if self.all.get(&place) == Some(&owner) {
+            self.all.remove(&place);
+        }
         Some(trigger)
     }
 
@@ -356,6 +362,21 @@ mod tests {
             assert_eq!(index.len(), list.len());
         }
         assert!(list.len() > 200, "the walk kept {} codes", list.len());
+    }
+
+    #[test]
+    fn taking_one_of_two_same_text_codes_away_leaves_the_other_found() {
+        let exact = TriggerOptions {
+            case: CaseMode::Exact,
+            ..TriggerOptions::default()
+        };
+        let code = Trigger::new(";a").unwrap().with_options(exact);
+        let mut index: TriggerIndex<u8> =
+            [(code.clone(), 1), (code.clone(), 2)].into_iter().collect();
+        assert_eq!(index.remove(1), Some(code.clone()));
+        assert!(index.holder(&code, None).is_some_and(|(_, by)| by == 2));
+        let longer = Trigger::new(";ab").unwrap().with_options(exact);
+        assert_eq!(index.overlaps(&longer, None), vec![code]);
     }
 
     #[test]

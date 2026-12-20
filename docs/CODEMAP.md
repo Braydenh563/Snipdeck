@@ -7335,20 +7335,21 @@ len | crates/snipdeck-core/src/trigger_index.rs:89
 is_empty | crates/snipdeck-core/src/trigger_index.rs:95
 code_of | crates/snipdeck-core/src/trigger_index.rs:101
 insert | crates/snipdeck-core/src/trigger_index.rs:107
-remove | crates/snipdeck-core/src/trigger_index.rs:122
-held | crates/snipdeck-core/src/trigger_index.rs:139
-under | crates/snipdeck-core/src/trigger_index.rs:149
-holder | crates/snipdeck-core/src/trigger_index.rs:161
-overlaps | crates/snipdeck-core/src/trigger_index.rs:179
-claim | crates/snipdeck-core/src/trigger_index.rs:253
-tests | crates/snipdeck-core/src/trigger_index.rs:264
-options | crates/snipdeck-core/src/trigger_index.rs:292
-crowded | crates/snipdeck-core/src/trigger_index.rs:301
-sparse | crates/snipdeck-core/src/trigger_index.rs:309
-the_index_answers_as_a_walk_over_every_code_does | crates/snipdeck-core/src/trigger_index.rs:319
-a_list_that_already_holds_one_code_twice_is_indexed_whole | crates/snipdeck-core/src/trigger_index.rs:362
-steps_to_claim | crates/snipdeck-core/src/trigger_index.rs:377
-claiming_twice_the_codes_takes_about_twice_the_steps | crates/snipdeck-core/src/trigger_index.rs:391
+remove | crates/snipdeck-core/src/trigger_index.rs:124
+held | crates/snipdeck-core/src/trigger_index.rs:145
+under | crates/snipdeck-core/src/trigger_index.rs:155
+holder | crates/snipdeck-core/src/trigger_index.rs:167
+overlaps | crates/snipdeck-core/src/trigger_index.rs:185
+claim | crates/snipdeck-core/src/trigger_index.rs:259
+tests | crates/snipdeck-core/src/trigger_index.rs:270
+options | crates/snipdeck-core/src/trigger_index.rs:298
+crowded | crates/snipdeck-core/src/trigger_index.rs:307
+sparse | crates/snipdeck-core/src/trigger_index.rs:315
+the_index_answers_as_a_walk_over_every_code_does | crates/snipdeck-core/src/trigger_index.rs:325
+taking_one_of_two_same_text_codes_away_leaves_the_other_found | crates/snipdeck-core/src/trigger_index.rs:368
+a_list_that_already_holds_one_code_twice_is_indexed_whole | crates/snipdeck-core/src/trigger_index.rs:383
+steps_to_claim | crates/snipdeck-core/src/trigger_index.rs:398
+claiming_twice_the_codes_takes_about_twice_the_steps | crates/snipdeck-core/src/trigger_index.rs:412
 
 ### crates/snipdeck-core/src/usage.rs
 
@@ -12740,7 +12741,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-core/src/template/transform.rs` (inline) | 3 |
 | `crates/snipdeck-core/src/text_tools.rs` (inline) | 16 |
 | `crates/snipdeck-core/src/trigger.rs` (inline) | 31 |
-| `crates/snipdeck-core/src/trigger_index.rs` (inline) | 3 |
+| `crates/snipdeck-core/src/trigger_index.rs` (inline) | 4 |
 | `crates/snipdeck-core/src/view_filter.rs` (inline) | 6 |
 | `crates/snipdeck-platform/src/app_names.rs` (inline) | 3 |
 | `crates/snipdeck-platform/src/associations.rs` (inline) | 2 |
@@ -12849,7 +12850,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/tests/tag_merge.rs` | 3 |
 | `crates/snipdeck-store/tests/tags.rs` | 15 |
 | `crates/snipdeck-store/tests/trash.rs` | 31 |
-| `crates/snipdeck-store/tests/triggers.rs` | 11 |
+| `crates/snipdeck-store/tests/triggers.rs` | 12 |
 | `crates/snipdeck-symbols/src/blank.rs` (inline) | 3 |
 | `crates/snipdeck-symbols/tests/art.rs` | 5 |
 | `crates/snipdeck-symbols/tests/audit_symbols.rs` | 15 |
