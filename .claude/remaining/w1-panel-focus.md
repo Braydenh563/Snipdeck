@@ -16,9 +16,27 @@ title, head sha) and subscribe to its activity.
   (app does not here: no MinGW gcc for sqlite; CI covers it). Sonnet reviewer: one medium finding
   (Picker/fill re-read) fixed; hover probe cost and remembered `None` accepted (not regressions).
 
+## Root cause of #10 / #11 (paste target, Shift+click)
+1. A click decided paste or copy from `model.target`, which is only refreshed when the foreground
+   *window* changes (`on_foreground_changed`) or on show. The focus inside that window moves
+   without one (a click into the text, an app that sets its focus a moment after coming forward),
+   so the Panel kept "cannot take text" for Notepad and VS Code until a hide and show re-read it.
+   Fix: read the Target at the use (`target_for_use`) and when the pointer comes onto the Panel.
+2. While one of our windows holds the foreground (the Panel after a search or a hotkey show), the
+   Target is a background window and its focus cannot be read, so the probe answered `None`. Fix:
+   `win_logic::TargetMemory` answers with what that window had while it was in front.
+3. Shift+click pasted because Slint only learns a modifier from key events sent to a focused
+   window; the Panel is non-activating. Fix: `modifier_mirror.rs` tells Slint the modifiers winit
+   reports on pointer events, and releases them on focus change or pointer leave.
+"Regular click only copies" was 1 and 2 together; "worked once" was Shift pressed while focused.
+
 ## Next
-- PR1: `GATE_BASE=c98c8d6 CARGO_BUILD_JOBS=1 scripts/gate.sh --changed` was running (log in the
-  session scratchpad `gate1.log`); then merge base 5624069, push, open the PR.
+- PR1 (pushed, NO PR yet, gate NOT passed): the last gate run failed clippy `too_many_lines` on
+  `run_use_erasing` (101/100). The last commit folds the typed-trigger check into
+  `target_for_use(mode, typed)` to fix it: that commit is NOT compiled or tested. Run
+  `CARGO_BUILD_JOBS=1 cargo test -p snipdeck-app --lib --locked`, then
+  `GATE_BASE=<base> CARGO_BUILD_JOBS=1 scripts/gate.sh --changed`, regenerate the codemap, merge
+  base 5624069, open the PR (Review: sonnet reviewer verdict is in Done above).
 - PR2 `claude/w1-panel-keyboard` (worktree `scratchpad/w2`, WIP commits, never compiled): Panel
   takes the keyboard and focuses search on hotkey show (one retry), every text field asks for the
   keyboard, parked focus on a press into an unfocused Panel, Colours tab press takes it. Seven new

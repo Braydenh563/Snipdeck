@@ -1306,9 +1306,10 @@ where
     /// leaves the Target as it was: after the eyedropper's overlay the window in front is not
     /// where the user was. Neither does a use from the Picker or a fill form (`target_held`):
     /// those took the foreground, and the paste goes back to the window they opened over.
-    pub(super) fn target_for_use(&mut self, mode: UseMode) {
+    /// Nor a typed trigger (`typed`), which read the Target when it matched.
+    pub(super) fn target_for_use(&mut self, mode: UseMode, typed: bool) {
         let held = std::mem::take(&mut self.target_held);
-        if !held && mode != UseMode::Copy {
+        if !held && !typed && mode != UseMode::Copy {
             self.on_target_changed();
         }
     }
@@ -1344,10 +1345,7 @@ where
         self.begin_use();
         let chars = erase.as_ref().map_or(0, |e| e.chars);
         // A typed trigger read the Target when it matched; the keys it erases go to that one.
-        let held = std::mem::take(&mut self.target_held);
-        if erase.is_none() && !held {
-            self.target_for_use(mode);
-        }
+        self.target_for_use(mode, erase.is_some());
         let (route, pasted_into) = self.route_now();
         self.refocus_for_paste(mode, &route);
         let template = usecase::template_source(&self.store, item)
