@@ -147,39 +147,6 @@ pub fn excluded_by_markers(markers: Markers) -> bool {
         || markers.from_password_page
 }
 
-/// The ids the marker formats are registered under (0: not registered, never matches).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct MarkerIds {
-    /// `ExcludeClipboardContentFromMonitorProcessing`.
-    pub exclude_monitor: u32,
-    /// [`VIEWER_IGNORE_FORMAT`].
-    pub viewer_ignore: u32,
-    /// `CanIncludeInClipboardHistory`.
-    pub history: u32,
-    /// `CanUploadToCloudClipboard`.
-    pub cloud: u32,
-    /// [`SOURCE_URL_FORMAT`].
-    pub source_url: u32,
-}
-
-/// The markers among the `formats` of a snapshot (format id and bytes).
-#[must_use]
-pub fn markers_in(formats: &[(u32, Vec<u8>)], ids: MarkerIds) -> Markers {
-    let bytes_of = |id: u32| {
-        formats
-            .iter()
-            .find(|(format, _)| id != 0 && *format == id)
-            .map(|(_, bytes)| bytes.as_slice())
-    };
-    Markers {
-        exclude_from_monitoring: bytes_of(ids.exclude_monitor).is_some(),
-        viewer_ignore: bytes_of(ids.viewer_ignore).is_some(),
-        can_include_in_history: bytes_of(ids.history).and_then(dword),
-        can_upload_to_cloud: bytes_of(ids.cloud).and_then(dword),
-        from_password_page: bytes_of(ids.source_url).is_some_and(source_is_password_page),
-    }
-}
-
 /// [`is_password_page`] of the bytes of a [`SOURCE_URL_FORMAT`]: the address ends at the first
 /// NUL; bytes that are not UTF-8 name no page.
 #[must_use]
@@ -204,7 +171,14 @@ pub fn is_password_page(url: &str) -> bool {
     let scheme = scheme.to_ascii_lowercase();
     let rest = rest.split(['?', '#']).next().unwrap_or_default();
     let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
+    // A port and the dot of a fully qualified name do not change whose page it is. Anything
+    // before an `@` stays part of the host, so `passwords.google.com@elsewhere` never matches.
     let host = host.to_ascii_lowercase();
+    let host = host
+        .rsplit_once(':')
+        .filter(|(_, port)| port.bytes().all(|b| b.is_ascii_digit()))
+        .map_or(host.as_str(), |(name, _)| name);
+    let host = host.strip_suffix('.').unwrap_or(host);
     let path = path.to_ascii_lowercase();
     if scheme == "https" {
         return host == "passwords.google.com";
@@ -212,7 +186,7 @@ pub fn is_password_page(url: &str) -> bool {
     if !BROWSER_SCHEMES.contains(&scheme.as_str()) {
         return false;
     }
-    match host.as_str() {
+    match host {
         "password-manager" | "wallet" => true,
         "settings" => path.split('/').any(|part| part == "passwords"),
         _ => false,
@@ -228,43 +202,6 @@ pub fn dword(bytes: &[u8]) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
-    #[test]
-    fn markers_are_found_among_a_snapshots_formats() {
-        use super::{excluded_by_markers, markers_in};
-        use super::MarkerIds;
-        let ids = MarkerIds {
-            exclude_monitor: 0xC010,
-            viewer_ignore: 0xC011,
-            history: 0xC012,
-            cloud: 0xC013,
-            source_url: 0xC014,
-        };
-        let plain = [(13, b"x".to_vec()), (0xC001, vec![1])];
-        assert!(!excluded_by_markers(markers_in(&plain, ids)));
-        // Explicitly allowed in history and in the cloud, copied on an ordinary page.
-        let kept = [
-            (13, b"x".to_vec()),
-            (0xC012, vec![1, 0, 0, 0]),
-            (0xC013, vec![1, 0, 0, 0]),
-            (0xC014, b"https://example.com/login\0".to_vec()),
-        ];
-        assert!(!excluded_by_markers(markers_in(&kept, ids)));
-        for marked in [
-            vec![(0xC010, vec![])],
-            vec![(0xC011, vec![])],
-            vec![(0xC012, vec![0, 0, 0, 0])],
-            vec![(0xC013, vec![0, 0, 0, 0])],
-            vec![(0xC014, b"edge://wallet/passwords\0".to_vec())],
-        ] {
-            assert!(excluded_by_markers(markers_in(&marked, ids)), "{marked:?}");
-        }
-        // An unregistered id (0) is never a match.
-        assert!(!excluded_by_markers(markers_in(
-            &[(0, vec![])],
-            MarkerIds::default()
-        )));
-    }
-
     /// #13 (owner, 2026-12-20): "an Edge password-manager copy (copy button and also Ctrl+C)
     /// showed in Recent". Chromium's Copy button writes exactly these two formats as DWORD 0
     /// (`ClipboardWin::WriteConfidentialDataForPassword`) and no presence marker.
@@ -300,6 +237,9 @@ mod tests {
             "chrome://settings/passwords/check",
             "https://passwords.google.com/",
             "https://passwords.google.com/options?ep=1",
+            "https://passwords.google.com:443/",
+            "https://passwords.google.com./",
+            "chrome://password-manager:0/passwords",
         ] {
             assert!(is_password_page(page), "{page}");
         }
@@ -313,6 +253,8 @@ mod tests {
             "https://passwords.google.com.evil.example/",
             "http://passwords.google.com/",
             "file:///C:/wallet/passwords.txt",
+            "https://passwords.google.com@evil.example/",
+            "https://evil.example/passwords.google.com",
             "wallet",
             "about:blank",
         ] {
@@ -321,7 +263,9 @@ mod tests {
         // The format's bytes: a narrow string that ends at the first NUL.
         assert!(source_is_password_page(b"edge://wallet/passwords\0junk"));
         assert!(source_is_password_page(b"chrome://password-manager/"));
-        assert!(!source_is_password_page(b"https://example.com/\0edge://wallet/"));
+        assert!(!source_is_password_page(
+            b"https://example.com/\0edge://wallet/"
+        ));
         assert!(!source_is_password_page(&[0xFF, 0xFE, b'e']));
         assert!(!source_is_password_page(b""));
     }

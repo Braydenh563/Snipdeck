@@ -570,16 +570,6 @@ impl Formats {
         }
     }
 
-    fn marker_ids(self) -> clipboard_watch::MarkerIds {
-        clipboard_watch::MarkerIds {
-            exclude_monitor: self.exclude_monitor,
-            viewer_ignore: self.viewer_ignore,
-            history: self.history,
-            cloud: self.cloud,
-            source_url: self.source_url,
-        }
-    }
-
     /// The four "keep me out" markers, `Clipboard Viewer Ignore` included (older viewers and
     /// managers read only that one).
     fn markers(self) -> [u32; 4] {
@@ -1028,28 +1018,15 @@ fn read_format(format: u32, limit: usize) -> Option<Vec<u8>> {
 
 /// Reads every "keep me out of history" marker. The clipboard must be open by this thread.
 fn read_markers(formats: &Formats) -> clipboard_watch::Markers {
-    let present = |format: u32| {
-        // SAFETY: no preconditions; a format id of 0 is not asked about.
-        format != 0 && unsafe { IsClipboardFormatAvailable(format) }.is_ok()
-    };
-    // Asked for only when it is there: asking for an absent format can make the system
-    // synthesise one, and none of these is a standard format.
-    let bytes = |format: u32, limit: usize| {
-        if !present(format) {
-            return None;
-        }
-        // SAFETY: the clipboard is open by this thread; the handle stays owned by the system.
-        unsafe { GetClipboardData(format) }
-            .ok()
-            .and_then(|handle| read_global(HGLOBAL(handle.0), limit))
-    };
-    let value = |format: u32| bytes(format, 16).and_then(|b| clipboard_watch::dword(&b));
+    // Asked for only when it is there (`read_format`): asking for an absent format can make the
+    // system synthesise one, and none of these is a standard format.
+    let value = |format: u32| read_format(format, 16).and_then(|b| clipboard_watch::dword(&b));
     clipboard_watch::Markers {
         exclude_from_monitoring: present(formats.exclude_monitor),
         viewer_ignore: present(formats.viewer_ignore),
         can_include_in_history: value(formats.history),
         can_upload_to_cloud: value(formats.cloud),
-        from_password_page: bytes(formats.source_url, clipboard_watch::SOURCE_URL_LIMIT)
+        from_password_page: read_format(formats.source_url, clipboard_watch::SOURCE_URL_LIMIT)
             .is_some_and(|b| clipboard_watch::source_is_password_page(&b)),
     }
 }
@@ -1160,9 +1137,10 @@ fn snapshot_job() -> Result<Snapshot, Error> {
     // After the renders above, which bump it; nobody else can change it while we hold it open.
     // SAFETY: no preconditions.
     let sequence = unsafe { GetClipboardSequenceNumber() };
+    // Read from the clipboard itself, not from `formats`: a marker with no bytes, or one the
+    // budget had no room left for, is not among them.
+    let markers = read_markers(&Formats::register());
     drop(open);
-    let ids = Formats::register();
-    let markers = clipboard_watch::markers_in(&formats, ids.marker_ids());
     // The markers on our own untouched restore of an ordinary copy are ours, not the source's.
     let excluded = with_owner(|owner| {
         owner.ledger.excludes(
