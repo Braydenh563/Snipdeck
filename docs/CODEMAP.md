@@ -9939,7 +9939,8 @@ tier_pick | crates/snipdeck-portable/src/backup.rs:611
 ArchiveSummary | crates/snipdeck-portable/src/check.rs:16
 Depth | crates/snipdeck-portable/src/check.rs:40
 check_archive_path | crates/snipdeck-portable/src/check.rs:53
-archive_key_material | crates/snipdeck-portable/src/check.rs:117
+KeyMaterial | crates/snipdeck-portable/src/check.rs:110
+archive_key_material | crates/snipdeck-portable/src/check.rs:120
 
 ### crates/snipdeck-portable/src/decoded.rs
 
@@ -12765,6 +12766,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/tests/hostile.rs` | 22 |
 | `crates/snipdeck-portable/tests/importers.rs` | 42 |
 | `crates/snipdeck-portable/tests/key_rotation.rs` | 4 |
+| `crates/snipdeck-portable/tests/perf_large.rs` | 1 |
 | `crates/snipdeck-portable/tests/restore_identity.rs` | 16 |
 | `crates/snipdeck-portable/tests/sensitive.rs` | 21 |
 | `crates/snipdeck-portable/tests/triggers.rs` | 4 |
