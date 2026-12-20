@@ -176,8 +176,13 @@ impl ArchiveDone {
 /// How a worker reads a source: encrypted items open with the library's key. A source whose
 /// boards keep their own layout is a restore or a rebuild: it is matched item for item
 /// (`MergeStrategy::Restore`) so same-text items, tags, empty lists and use counts survive.
-/// Any other import skips content duplicates.
-fn read_options<L: Library>(lib: &L, layout: BoardLayout) -> ImportOptions<'_> {
+/// Any other import skips content duplicates. `older` are the library's earlier data keys
+/// (`Library::older_keys`): a backup made before a password change opens with one of them.
+fn read_options<'a, L: Library>(
+    lib: &'a L,
+    older: &'a [DataKey],
+    layout: BoardLayout,
+) -> ImportOptions<'a> {
     ImportOptions {
         merge: if layout == BoardLayout::KeepBoards {
             MergeStrategy::Restore
@@ -186,6 +191,7 @@ fn read_options<L: Library>(lib: &L, layout: BoardLayout) -> ImportOptions<'_> {
         },
         layout,
         key: lib.data_key().map_or(KeySource::None, KeySource::Given),
+        older_keys: older,
         ..ImportOptions::default()
     }
 }
@@ -222,13 +228,14 @@ impl ArchiveJob {
             every_tag: true,
             ..ExportOptions::default()
         };
+        let older = lib.older_keys();
         match &self.work {
             Work::Decode {
                 source,
                 layout,
                 now,
             } => {
-                let options = read_options(lib, *layout);
+                let options = read_options(lib, &older, *layout);
                 let ready = source
                     .decode(*now, &options)
                     .and_then(|decoded| Known::of(lib).map(|known| Ready { decoded, known }));
@@ -241,7 +248,7 @@ impl ArchiveJob {
             } => {
                 let read = |file: &Path| {
                     ImportSource::Snipdeck(file.to_path_buf())
-                        .decode(*now, &read_options(lib, BoardLayout::KeepBoards))
+                        .decode(*now, &read_options(lib, &older, BoardLayout::KeepBoards))
                 };
                 let backup = read(backup);
                 // An unreadable backup ends the rebuild before it starts: no copy is needed.

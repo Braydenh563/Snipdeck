@@ -28,7 +28,7 @@ use crate::{
     archive_job::{self, ArchiveDone, ArchiveJob, ArchiveOp, Made, Source, Work},
     failure::Cause,
     host::ClipboardText,
-    maintenance::{JobError, deferred_while_locked},
+    maintenance::JobError,
 };
 
 /// What a finished archive step came to, for the caller that started it.
@@ -125,10 +125,6 @@ pub(super) struct ArchiveState {
     /// Whether an import (not a restore) installs the triggers its file carries. Off unless the
     /// user turned it on in the preview: a trigger types text into other programs.
     pub(super) install_triggers: bool,
-    /// A daily backup was deferred because the library was locked.
-    pub(super) backup_deferred: bool,
-    /// The unlock that followed: the scheduler should try the daily backup now.
-    pub(super) backup_retry: bool,
 }
 
 impl ArchiveState {
@@ -221,8 +217,12 @@ where
     /// "Back up now": a backup file of its own in the backups folder; it never replaces the
     /// daily one (the usual moment to press it is after something went wrong).
     pub fn begin_backup_now(&mut self, data_dir: &Path) -> Begun {
-        // A copy of a locked library would lack its sensitive items, so it is not made.
-        if self.refuse_archive() {
+        // A locked library is backed up too: its sensitive items go in sealed, as stored.
+        if self.archive_busy() {
+            self.show_toast(Toast {
+                kind: ToastKind::Neutral,
+                message: ToastMessage::ArchiveBusy,
+            });
             return Begun::Refused;
         }
         let job = self.archive_job(
@@ -242,23 +242,13 @@ where
     ///
     /// # Errors
     ///
-    /// The library is locked or an archive is running: the next tick tries again.
+    /// An archive is running: the next tick tries again.
     pub fn begin_daily_backup(&mut self, data_dir: &Path, now: &Zoned) -> Result<Begun, JobError> {
         if self.archive_busy() {
             return Err(JobError::busy());
         }
-        // A library with a key ring that is locked (idle timeout) would export without its
-        // sensitive items; such a backup would also count as today's and push the last complete
-        // one out of the newest 7. Defer instead: the failure leaves `last_backup` alone, so the
-        // next tick tries again, and the unlock makes it complete.
-        let ring = self.store.key_ring_exists().map_err(|e| JobError {
-            cause: Cause::of_store(&e),
-            detail: e.to_string(),
-        })?;
-        if let Err(e) = deferred_while_locked(ring, self.store.is_unlocked()) {
-            self.archive.backup_deferred = true;
-            return Err(e);
-        }
+        // A locked library is backed up too: its sensitive items go in as they are stored,
+        // sealed (audit A1-1). Nothing is deferred.
         let job = self.archive_job(
             ArchiveOp::DailyBackup,
             Work::Backup {
@@ -270,12 +260,6 @@ where
             },
         );
         Ok(self.begin_running(job, Context::None))
-    }
-
-    /// Whether the scheduler should try the daily backup now: it was deferred while the library
-    /// was locked and the library has been unlocked since. Read once.
-    pub fn take_backup_retry(&mut self) -> bool {
-        std::mem::take(&mut self.archive.backup_retry)
     }
 
     /// Also copies every backup written into `folder` (the Store build's Documents folder),

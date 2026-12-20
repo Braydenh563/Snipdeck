@@ -92,6 +92,18 @@ pub trait Library:
     /// The store failing to read.
     fn key_record(&self) -> snipdeck_store::Result<Option<KeyRecord>>;
 
+    /// Stores a backup's key record and key history as this library's key ring, locked
+    /// ([`Store::adopt_key_record`]).
+    fn adopt_key_record(
+        &mut self,
+        record: &KeyRecord,
+        history: Option<&[u8]>,
+    ) -> snipdeck_store::Result<()>;
+
+    /// The data keys the library was sealed under before the current one, newest first; empty
+    /// while locked ([`Store::older_keys`]).
+    fn older_data_keys(&self) -> Vec<DataKey>;
+
     /// Finishes setting up encryption with a key and record made elsewhere, and leaves the library
     /// unlocked.
     ///
@@ -168,6 +180,18 @@ impl Library for Store {
 
     fn key_record(&self) -> snipdeck_store::Result<Option<KeyRecord>> {
         Store::key_record(self)
+    }
+
+    fn adopt_key_record(
+        &mut self,
+        record: &KeyRecord,
+        history: Option<&[u8]>,
+    ) -> snipdeck_store::Result<()> {
+        Store::adopt_key_record(self, record, history)
+    }
+
+    fn older_data_keys(&self) -> Vec<DataKey> {
+        Store::older_keys(self).unwrap_or_default()
     }
 
     fn install_key_ring(&mut self, key: DataKey, record: &KeyRecord) -> snipdeck_store::Result<()> {

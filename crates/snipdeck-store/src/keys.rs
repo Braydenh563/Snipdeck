@@ -188,28 +188,12 @@ impl Store {
 
     /// The stored key record (the wrapped data key), if encryption was set up. It is safe to copy:
     /// useless without the OS binding and the master password. Erasing a library uses it to keep
-    /// the key while everything else goes ([`Store::restore_key_record`]).
+    /// the key while everything else goes ([`Store::adopt_key_record`]).
     pub fn key_record(&self) -> Result<Option<KeyRecord>> {
         if !ring_exists(&self.conn)? {
             return Ok(None);
         }
         stored_record(&self.conn).map(Some)
-    }
-
-    /// Stores `record` as this library's key record, locked. Fails with
-    /// [`Error::AlreadyExists`] if a key ring exists; nothing changes on error.
-    pub fn restore_key_record(&mut self, record: &KeyRecord) -> Result<()> {
-        if self.key_ring_exists()? {
-            return Err(Error::AlreadyExists {
-                entity: "key ring",
-                id: "1".to_owned(),
-            });
-        }
-        self.conn.execute(
-            "INSERT INTO key_ring (id, record) VALUES (1, ?1)",
-            [record.as_bytes()],
-        )?;
-        Ok(())
     }
 
     /// The key history as stored: the data keys the library was sealed under before the last

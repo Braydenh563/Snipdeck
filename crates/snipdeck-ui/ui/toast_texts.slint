@@ -84,6 +84,9 @@ export global ToastTexts {
     pure public function unlock-first() -> string {
         return @tr("Unlock your library first, so your sensitive items are included. Nothing was done.");
     }
+    pure public function backup-needs-password() -> string {
+        return @tr("This backup is protected by a master password. Enter it, then restore again.");
+    }
     pure public function no-colour-on-clipboard() -> string {
         return @tr("No colour in the clipboard");
     }

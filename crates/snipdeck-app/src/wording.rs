@@ -333,6 +333,7 @@ where
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
+        ToastMessage::BackupNeedsPassword => t.invoke_backup_needs_password(),
         ToastMessage::Saved { list } => t.invoke_saved(list.into()),
         ToastMessage::SavedFromClipboard { list } => t.invoke_saved_from_clipboard(list.into()),
         ToastMessage::NoColourOnClipboard => t.invoke_no_colour_on_clipboard(),

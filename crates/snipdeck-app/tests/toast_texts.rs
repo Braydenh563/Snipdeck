@@ -188,10 +188,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::StackCleared => 157,
         ToastMessage::PaletteCopied { .. } => 158,
         ToastMessage::AddedFileText { .. } => 159,
+        ToastMessage::BackupNeedsPassword => 160,
     }
 }
 
-const VARIANTS: usize = 160;
+const VARIANTS: usize = 161;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -224,6 +225,7 @@ fn samples() -> Vec<ToastMessage> {
         M::MasterPasswordChangedNotOpen,
         M::MasterPasswordRemovedNotOpen,
         M::UnlockFirst,
+        M::BackupNeedsPassword,
         M::LockedEditorClosed,
         M::LockedEditorKept,
         M::LockedFillClosed,

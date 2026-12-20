@@ -435,6 +435,9 @@ where
     /// An encrypted library keeps its key: the fresh database gets the same key record and is
     /// opened with the key already in memory, so sensitive items survive the rebuild.
     pub fn begin_rebuild_from_backup(&mut self, data_dir: &Path, backup_file: &Path) -> Begun {
+        if self.refuse_while_archiving() || self.backup_key_wanted(backup_file) {
+            return Begun::Refused;
+        }
         if self.refuse_archive() {
             return Begun::Refused;
         }
@@ -458,6 +461,8 @@ where
                 };
                 Some(Carry {
                     record,
+                    // The earlier data keys go along: older backups stay readable.
+                    history: self.store.key_history().ok().flatten(),
                     for_fresh,
                     for_original,
                 })
@@ -654,13 +659,14 @@ where
             })
             .find(|stem| !data_dir.join(stem).exists())
             .ok_or(Swap::RolledBack)?;
-        let (key_record, fresh_key, original_key) = match carry {
+        let (key_record, history, fresh_key, original_key) = match carry {
             Some(Carry {
                 record,
+                history,
                 for_fresh,
                 for_original,
-            }) => (Some(record), Some(for_fresh), Some(for_original)),
-            None => (None, None, None),
+            }) => (Some(record), history, Some(for_fresh), Some(for_original)),
+            None => (None, None, None, None),
         };
         // Close the store, keeping its folder lock, by putting a throwaway one in its place.
         let placeholder = Store::open_in_memory().map_err(|_| Swap::RolledBack)?;
@@ -681,7 +687,8 @@ where
         // The key goes in before anything is imported, so the backup and the salvage keep
         // their sensitive items (KeySource::Library).
         if let (Some(record), Some(key)) = (&key_record, fresh_key)
-            && (fresh.restore_key_record(record).is_err() || fresh.open_with_key(key).is_err())
+            && (fresh.adopt_key_record(record, history.as_deref()).is_err()
+                || fresh.open_with_key(key).is_err())
         {
             return Err(self.roll_back(data_dir, fresh, original_key));
         }
@@ -764,7 +771,17 @@ where
         // dropped.
         let needs_key = purpose == ImportPurpose::Restore
             || (purpose == ImportPurpose::Apply && matches!(source, ImportSource::Snipdeck(_)));
-        if self.refuse_while_archiving() || (needs_key && self.copy_blocked_by_lock()) {
+        if self.refuse_while_archiving() {
+            return Begun::Refused;
+        }
+        // A library with no key of its own takes the one its backup carries (audit A2-2).
+        if purpose == ImportPurpose::Restore
+            && let ImportSource::Snipdeck(file) = &source
+            && self.backup_key_wanted(file)
+        {
+            return Begun::Refused;
+        }
+        if needs_key && self.copy_blocked_by_lock() {
             return Begun::Refused;
         }
         let work = Work::Decode {
@@ -934,6 +951,9 @@ where
             self.show_toast(danger(ToastMessage::EraseFailed));
             return false;
         }
+        // The key history goes with the record: backups made before a password change stay
+        // readable in the new library.
+        let history = self.store.key_history().ok().flatten();
         let record = if forget_key {
             None
         } else if let Ok(record) = self.store.key_record() {
@@ -964,7 +984,7 @@ where
         match opened {
             Ok(mut fresh) => {
                 if let Some(record) = &record
-                    && fresh.restore_key_record(record).is_err()
+                    && fresh.adopt_key_record(record, history.as_deref()).is_err()
                 {
                     erased = false;
                 }
@@ -1008,6 +1028,7 @@ where
 /// The key material an encrypted library carries over to its rebuilt database.
 pub(super) struct Carry {
     pub(super) record: KeyRecord,
+    pub(super) history: Option<Vec<u8>>,
     pub(super) for_fresh: DataKey,
     pub(super) for_original: DataKey,
 }

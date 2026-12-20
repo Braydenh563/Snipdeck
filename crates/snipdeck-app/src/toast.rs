@@ -98,6 +98,8 @@ pub enum ToastMessage {
     HelloEnrolFailed,
     /// "Unlock your library first, so a copy includes your sensitive items."
     UnlockFirst,
+    /// "This backup is protected by a master password. Enter it, then restore again."
+    BackupNeedsPassword,
     /// "Your library locked. The sensitive item you were editing was closed without saving."
     LockedEditorClosed,
     /// "Your library locked. What you were typing in the sensitive item is kept, and comes back
