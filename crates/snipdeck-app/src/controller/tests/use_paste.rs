@@ -32,6 +32,114 @@ fn the_target_changing_updates_the_footer() {
     assert_eq!(view.use_label, UseLabel::Copy);
 }
 
+/// The owner's Windows playtest (items 10 and 11): a click "only copies" and says the app
+/// cannot take text, though the caret is in it. The Target is told to the Panel only when the
+/// foreground *window* changes; a click into the text of the window already in front (or a
+/// probe made before the app had set its focus) left the Panel deciding on an old answer.
+#[test]
+fn a_click_decides_on_the_target_as_it_is_now_not_as_it_was_last_told() {
+    let mut w = world_with(
+        Some(Target {
+            focus: Focus::None,
+            ..outlook()
+        }),
+        Settings::default(),
+    );
+    assert_eq!(w.ctl.view().use_label, UseLabel::Copy);
+    // The user clicks into the message body: same window, so nothing is told to the Panel.
+    w.targets.set(Some(outlook()));
+    let result = w.ctl.activate_row(1, UseMode::Paste);
+    assert_eq!(result, UseResult::Done(UseOutcome::Pasted));
+    assert_eq!(w.ctl.view().use_label, UseLabel::Paste);
+}
+
+#[test]
+fn a_click_copies_when_the_focus_has_left_the_text_since_the_target_was_last_told() {
+    let mut w = world();
+    w.targets.set(Some(Target {
+        focus: Focus::None,
+        ..outlook()
+    }));
+    let result = w.ctl.activate_row(1, UseMode::Paste);
+    assert_eq!(
+        result,
+        UseResult::Done(UseOutcome::CopiedInstead(
+            snipdeck_core::PasteFailure::TargetUnavailable
+        ))
+    );
+    assert_eq!(w.ctl.services().keyboard.sent.len(), 0, "no paste key sent");
+}
+
+/// The window that came to the front while one of ours closed: not where the user was.
+fn passer_by() -> Target {
+    Target {
+        app: "explorer.exe".into(),
+        focus: Focus::None,
+        ..outlook()
+    }
+}
+
+#[test]
+fn a_use_from_the_picker_goes_to_the_target_it_opened_over() {
+    let mut w = world();
+    w.ctl.open_picker();
+    let item = w.ctl.picker_take(0).expect("a row");
+    w.targets.set(Some(passer_by()));
+    assert_eq!(
+        w.ctl.use_item(item, UseMode::Paste),
+        UseResult::Done(UseOutcome::Pasted)
+    );
+    assert_eq!(w.ctl.model().target(), Some(&outlook()));
+}
+
+#[test]
+fn a_filled_form_goes_to_the_target_it_opened_over() {
+    let mut w = world();
+    let list = w.ctl.model.list().expect("list").id;
+    let id = add(
+        &mut w.ctl.store,
+        list,
+        ItemKind::Template,
+        "Greeting",
+        "hello {field:Name}",
+    );
+    assert_eq!(w.ctl.use_item(id, UseMode::Paste), UseResult::NeedsAnswers);
+    w.targets.set(Some(passer_by()));
+    assert_eq!(
+        w.ctl.submit_fill(&["Ada".to_owned()]),
+        UseResult::Done(UseOutcome::Pasted)
+    );
+    assert_eq!(w.ctl.model().target(), Some(&outlook()));
+}
+
+#[test]
+fn a_copy_leaves_the_target_as_it_was() {
+    let mut w = world();
+    w.targets.set(Some(passer_by()));
+    assert_eq!(
+        w.ctl.activate_row(1, UseMode::Copy),
+        UseResult::Done(UseOutcome::Copied)
+    );
+    assert_eq!(w.ctl.model().target(), Some(&outlook()));
+}
+
+#[test]
+fn the_pointer_coming_onto_the_panel_reads_the_target_again() {
+    let mut w = world_with(
+        Some(Target {
+            focus: Focus::None,
+            ..outlook()
+        }),
+        Settings::default(),
+    );
+    w.targets.set(Some(outlook()));
+    let _ = w.ctl.panel_hover(true);
+    assert_eq!(w.ctl.view().use_label, UseLabel::Paste);
+    let probes = w.targets.probe_count();
+    let _ = w.ctl.panel_hover(false);
+    assert_eq!(w.targets.probe_count(), probes, "leaving reads nothing");
+}
+
 #[test]
 fn activating_a_row_pastes_it_counts_the_use_and_toasts() {
     let mut w = world();
