@@ -1744,8 +1744,7 @@ where
             .dock_hover(DockEvent::HandleHover(on)));
         wire_effects!(on_handle_clicked, |ctl| ctl
             .dock_event(DockEvent::HandleClick));
-        wire_effects!(on_panel_hovered, |ctl, on| ctl
-            .dock_hover(DockEvent::PanelHover(on)));
+        wire_effects!(on_panel_hovered, |ctl, on| ctl.panel_hover(on));
         // A click into a text field (search, quick add, symbol search) is input to this process, so
         // Windows lets the Panel take the keyboard for it (the window never activates on a click by
         // itself); without it Ctrl+V and typing go to the app that holds the foreground.

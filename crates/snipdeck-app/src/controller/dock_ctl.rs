@@ -126,6 +126,16 @@ where
         self.dock_act(action)
     }
 
+    /// The pointer came onto the Panel or left it. Coming on, the Target is read again: the
+    /// click that follows goes where the footer says, and the focus inside the window in front
+    /// can have moved (into its text, or out of it) with no foreground change to tell of it.
+    pub fn panel_hover(&mut self, on: bool) -> Vec<Effect> {
+        if on {
+            self.on_target_changed();
+        }
+        self.dock_hover(DockEvent::PanelHover(on))
+    }
+
     /// The window reported the pointer on or off the handle or the Panel. Only used where
     /// the cursor cannot be read on screen: where it can, [`dock_tick`](Self::dock_tick) looks
     /// for itself, and a window's own enter and leave (which a click-through or a covered
