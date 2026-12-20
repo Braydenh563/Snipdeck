@@ -1,10 +1,10 @@
-# a1-audit-data
+# A1 data audit
 
 ## Done
-- branch, orient, store.rs open path, migrations.rs migrate/backup read
+- Report written: docs/reviews/audit-2026-12-20-data.md (18 findings)
 
 ## Next
-- backup.rs, archive.rs, import.rs/plan.rs, blobs.rs, app callers; agents: importers, core/undo/settings
+- Second pass, if wanted: crypto/keys, trash.rs, batch.rs, import.rs body; run reproducers for A1-1, A1-4, A1-7
 
 ## Blocked
 - none
