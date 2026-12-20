@@ -1127,6 +1127,7 @@ fn the_toast_button_follows_the_selected_translation() {
             undo,
             edit: false,
             open_log,
+            outside: false,
         };
         let undo = view(ToastMessage::Copied, true, false);
         let log = view(ToastMessage::CrashedLastTime, false, true);
