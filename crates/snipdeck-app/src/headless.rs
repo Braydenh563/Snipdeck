@@ -211,9 +211,10 @@ impl DoctorHost for FolderDoctor<'_> {
 }
 
 /// `--troubleshoot`: the Troubleshoot checks and the diagnostic report for the library in
-/// `folder`, as the Help window's "Copy report" would give. `today` and `os` are passed in.
+/// `folder`, as the Help window's "Copy report" would give. `today`, `os` and the user's profile
+/// folder `home` (hidden in the report) are passed in.
 #[must_use]
-pub fn troubleshoot(folder: &Path, today: Date, os: &str) -> Outcome {
+pub fn troubleshoot(folder: &Path, home: Option<&Path>, today: Date, os: &str) -> Outcome {
     let store = match open(folder) {
         Ok(store) => store,
         Err(outcome) => return outcome,
@@ -237,6 +238,7 @@ pub fn troubleshoot(folder: &Path, today: Date, os: &str) -> Outcome {
         dpi: "n/a".to_owned(),
         flags: crate::help_binding::report_flags(&settings),
         data_dir: folder.display().to_string(),
+        home_dir: home.map(|h| h.display().to_string()).unwrap_or_default(),
         log_tail: crate::log::tail(folder, crate::log::REPORT_LINES),
     };
     Outcome {
@@ -281,7 +283,10 @@ mod tests {
     fn a_folder_with_no_library_is_not_a_healthy_library_and_is_not_created() {
         let dir = tempfile::tempdir().expect("dir");
         let typo = dir.path().join("mistyped");
-        for out in [check_db(&typo), troubleshoot(&typo, TODAY, "TestOS 1")] {
+        for out in [
+            check_db(&typo),
+            troubleshoot(&typo, None, TODAY, "TestOS 1"),
+        ] {
             assert_eq!(out.code, COULD_NOT_RUN, "{}", out.text);
             assert!(out.text.contains("no library in"), "{}", out.text);
         }
@@ -303,7 +308,7 @@ mod tests {
         let dir = library();
         let file = dir.path().join("settings.json");
         std::fs::write(&file, "{ not json").expect("write");
-        let _ = troubleshoot(dir.path(), TODAY, "TestOS 1");
+        let _ = troubleshoot(dir.path(), None, TODAY, "TestOS 1");
         assert_eq!(std::fs::read_to_string(&file).expect("kept"), "{ not json");
         assert!(!dir.path().join("settings.json.bad").exists());
     }
@@ -375,7 +380,7 @@ mod tests {
         let dir = library();
         crate::log::append(dir.path(), "2026-10-19T10:00:00Z tray update failed", 1000)
             .expect("log");
-        let out = troubleshoot(dir.path(), TODAY, "TestOS 1");
+        let out = troubleshoot(dir.path(), None, TODAY, "TestOS 1");
         assert!(out.text.contains("Recent warnings"), "{}", out.text);
         assert!(out.text.contains("tray update failed"));
     }
@@ -383,7 +388,7 @@ mod tests {
     #[test]
     fn troubleshoot_prints_the_report_with_the_folder_hidden() {
         let dir = library();
-        let out = troubleshoot(dir.path(), TODAY, "TestOS 1");
+        let out = troubleshoot(dir.path(), None, TODAY, "TestOS 1");
         assert!(
             out.text.starts_with("Snipdeck diagnostic report"),
             "{}",
@@ -395,5 +400,27 @@ mod tests {
         assert!(!out.text.contains(&dir.path().display().to_string()));
         // No backup yet: a warning, so exit 1.
         assert_eq!(out.code, 1);
+    }
+
+    #[test]
+    fn troubleshoot_hides_the_profile_folder_in_a_log_line() {
+        let dir = library();
+        let home = dir.path().parent().expect("parent");
+        let line = format!(
+            "2026-10-19T10:00:00Z backup to {} failed",
+            home.join("Elsewhere").display()
+        );
+        crate::log::append(dir.path(), &line, 1000).expect("log");
+        let out = troubleshoot(dir.path(), Some(home), TODAY, "TestOS 1");
+        assert!(
+            out.text.contains("backup to <home>") && out.text.contains("Elsewhere failed"),
+            "{}",
+            out.text
+        );
+        assert!(
+            !out.text.contains(&home.display().to_string()),
+            "{}",
+            out.text
+        );
     }
 }

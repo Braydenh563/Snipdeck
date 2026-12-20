@@ -8,8 +8,9 @@
 //! words them through `DoctorTexts` in the language shown, and only the report is English.
 //!
 //! [`report`] renders the diagnostic report the user can copy: versions, system, setting flags and
-//! the check results. It never holds item content, and a path inside the data folder is replaced
-//! by `<data folder>` (nothing outside it is ever asked for).
+//! the check results. It never holds item content. The data folder's path is replaced by
+//! `<data folder>` and the user's profile folder by `<home>`, in the checks and in the log lines,
+//! however the path is written (see [`hide_folders`]).
 
 use std::fmt::Write as _;
 
@@ -649,6 +650,9 @@ pub struct ReportInfo {
     pub flags: Vec<(String, String)>,
     /// The data folder's path, replaced by `<data folder>` wherever it appears.
     pub data_dir: String,
+    /// The user's profile folder (`%USERPROFILE%`, `$HOME`), replaced by `<home>` wherever it
+    /// appears: a backup folder or a log line can name a path outside the data folder.
+    pub home_dir: String,
     /// The last lines of `logs/snipdeck.log` (see [`crate::log`]), oldest first.
     pub log_tail: Vec<String>,
 }
@@ -677,11 +681,91 @@ pub fn report(info: &ReportInfo, checks: &[Check]) -> String {
             let _ = writeln!(out, "  {line}");
         }
     }
-    if info.data_dir.is_empty() {
-        out
+    hide_folders(
+        &out,
+        &[
+            (&info.data_dir, "<data folder>"),
+            (&info.home_dir, "<home>"),
+        ],
+    )
+}
+
+/// The Windows prefix of a path that skips its parsing (`\\?\C:\...`), as `canonicalize` gives.
+const VERBATIM: &str = "\\\\?\\";
+
+/// A character as path matching sees it: either separator is one, and case does not count
+/// (Windows paths ignore it; elsewhere hiding one path too many costs nothing).
+fn path_char(c: char) -> char {
+    if c == '\\' {
+        '/'
     } else {
-        out.replace(&info.data_dir, "<data folder>")
+        c.to_lowercase().next().unwrap_or(c)
     }
+}
+
+/// A folder as [`hide_folders`] looks for it: without the [`VERBATIM`] prefix and trailing
+/// separators, each character through [`path_char`]. `None` for a path too short to be a
+/// folder of the user's (empty, `/`, `C:\`), which would match all over the text.
+fn folder_needle(folder: &str) -> Option<Vec<char>> {
+    let folder = folder.strip_prefix(VERBATIM).unwrap_or(folder);
+    let needle: Vec<char> = folder
+        .trim_end_matches(['/', '\\'])
+        .chars()
+        .map(path_char)
+        .collect();
+    (needle.len() > 2).then_some(needle)
+}
+
+/// How many bytes of `text` the folder `needle` covers at its start; `None` when `text` does not
+/// start with it, or goes on with a letter or digit (`...\ann` is not `...\annabel`).
+fn folder_len(text: &str, needle: &[char]) -> Option<usize> {
+    let mut chars = text.char_indices();
+    for want in needle {
+        let (_, c) = chars.next()?;
+        if path_char(c) != *want {
+            return None;
+        }
+    }
+    match chars.next() {
+        Some((_, c)) if c.is_alphanumeric() => None,
+        Some((at, _)) => Some(at),
+        None => Some(text.len()),
+    }
+}
+
+/// `text` with each `(folder, name)` of `folders` replaced by its name wherever the folder's path
+/// appears: in either case, with either separator, with or without the `\\?\` prefix. An earlier
+/// pair wins over a later one, so the data folder goes before the profile folder that holds it.
+#[must_use]
+pub fn hide_folders(text: &str, folders: &[(&str, &str)]) -> String {
+    let needles: Vec<(Vec<char>, &str)> = folders
+        .iter()
+        .filter_map(|(folder, name)| Some((folder_needle(folder)?, *name)))
+        .collect();
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(c) = rest.chars().next() {
+        let hit = needles
+            .iter()
+            .find_map(|(needle, name)| Some((folder_len(rest, needle)?, *name)));
+        if let Some((len, name)) = hit {
+            let kept = out.len();
+            let prefix = out
+                .char_indices()
+                .rev()
+                .take(VERBATIM.len())
+                .last()
+                .filter(|(at, _)| out[*at..].chars().map(path_char).eq("//?/".chars()))
+                .map_or(kept, |(at, _)| at);
+            out.truncate(prefix);
+            out.push_str(name);
+            rest = &rest[len..];
+        } else {
+            out.push(c);
+            rest = &rest[c.len_utf8()..];
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -1192,6 +1276,7 @@ mod tests {
             dpi: "150%".into(),
             flags: vec![("close to tray".into(), "on".into())],
             data_dir: "C:\\Users\\ann\\AppData\\Snipdeck".into(),
+            home_dir: "C:\\Users\\ann".into(),
             log_tail: vec!["2026-10-19T10:00:00Z the hotkey Ctrl+Alt+Space is taken".into()],
         };
         let checks = run(&Fake {
@@ -1209,5 +1294,121 @@ mod tests {
             !text.contains("\\ann\\"),
             "the user name in the path is hidden"
         );
+    }
+
+    const DATA: &str = "C:\\Users\\Ann\\AppData\\Local\\Snipdeck";
+    const HOME: &str = "C:\\Users\\Ann";
+
+    fn hidden(text: &str) -> String {
+        hide_folders(text, &[(DATA, "<data folder>"), (HOME, "<home>")])
+    }
+
+    #[test]
+    fn a_folder_is_hidden_however_its_path_is_written() {
+        for (written, want) in [
+            (
+                "open C:\\Users\\Ann\\AppData\\Local\\Snipdeck\\library.db",
+                "open <data folder>\\library.db",
+            ),
+            (
+                "open c:\\users\\ANN\\appdata\\local\\snipdeck\\library.db",
+                "open <data folder>\\library.db",
+            ),
+            (
+                "open C:/Users/Ann/AppData/Local/Snipdeck/library.db",
+                "open <data folder>/library.db",
+            ),
+            (
+                "open \\\\?\\C:\\Users\\Ann\\AppData\\Local\\Snipdeck\\library.db failed",
+                "open <data folder>\\library.db failed",
+            ),
+            (
+                "backup to C:\\Users\\Ann\\Documents\\Backups failed",
+                "backup to <home>\\Documents\\Backups failed",
+            ),
+            ("\\\\?\\c:\\users\\ann", "<home>"),
+            ("in 'C:\\Users\\Ann'.", "in '<home>'."),
+        ] {
+            assert_eq!(hidden(written), want, "{written}");
+        }
+    }
+
+    #[test]
+    fn another_folder_that_starts_alike_is_left_as_it_is() {
+        for text in [
+            "C:\\Users\\Annabel\\notes.txt",
+            "C:\\Users\\Ann2",
+            "C:\\Users\\Public\\Snipdeck",
+            "\\\\?\\D:\\Tools",
+        ] {
+            assert_eq!(hidden(text), text);
+        }
+    }
+
+    #[test]
+    fn a_folder_given_with_the_verbatim_prefix_or_a_trailing_separator_still_matches() {
+        let text = "open C:\\Users\\Ann\\AppData\\Local\\Snipdeck\\library.db";
+        for data in [
+            "\\\\?\\C:\\Users\\Ann\\AppData\\Local\\Snipdeck",
+            "C:\\Users\\Ann\\AppData\\Local\\Snipdeck\\",
+        ] {
+            assert_eq!(
+                hide_folders(text, &[(data, "<data folder>")]),
+                "open <data folder>\\library.db",
+                "{data}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_folder_too_short_to_be_the_users_hides_nothing() {
+        let text = "open /var/lib/x and C:\\Windows\\y";
+        for folder in ["", "/", "C:\\", "\\\\?\\C:\\"] {
+            assert_eq!(
+                hide_folders(text, &[(folder, "<home>")]),
+                text,
+                "{folder:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_name_with_letters_outside_ascii_is_matched_in_either_case() {
+        assert_eq!(
+            hide_folders(
+                "open c:\\users\\élodie\\x — done",
+                &[("C:\\Users\\Élodie", "<home>")]
+            ),
+            "open <home>\\x — done"
+        );
+    }
+
+    #[test]
+    fn the_report_hides_the_profile_folder_in_checks_and_in_log_lines() {
+        let info = ReportInfo {
+            data_dir: DATA.into(),
+            home_dir: HOME.into(),
+            log_tail: vec![
+                "2026-10-19T10:00:00Z backup to c:\\users\\ann\\OneDrive\\Backups failed".into(),
+                "2026-10-19T10:00:01Z cannot open \\\\?\\C:\\Users\\Ann\\AppData\\Local\\Snipdeck\\blobs"
+                    .into(),
+            ],
+            ..ReportInfo::default()
+        };
+        let checks = run(&Fake {
+            backups: Err("cannot list C:/Users/Ann/Documents/Backups".into()),
+            ..Fake::default()
+        });
+        let text = report(&info, &checks);
+        assert!(
+            text.contains("backup to <home>\\OneDrive\\Backups failed"),
+            "{text}"
+        );
+        assert!(text.contains("cannot open <data folder>\\blobs"), "{text}");
+        assert!(
+            text.contains("cannot list <home>/Documents/Backups"),
+            "{text}"
+        );
+        assert!(!text.to_lowercase().contains("ann"), "{text}");
     }
 }
