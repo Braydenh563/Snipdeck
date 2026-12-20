@@ -163,6 +163,8 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 - 2026-12-20 (w1-panel-focus, owner playtest #5 and unlock): a drop-down that never had the keyboard closes on the system's word that another app's window is in front (`TargetTracker` `on_foreign`), not on focus loss it cannot have; a list's own hand-back of the foreground is ignored for 400 ms. The Panel returns after an unlock only if it was up when the unlock was asked for and the user did not put it away since (`lock_ctl::Prompt::Open { panel_returns }`)
 
 ## Inbox
+- 2026-12-20 owner (verbatim): "Merge 226 when green" -> placed: hub merges #226 (sealed Hello copy in settings.json) at 8/8 green with its Review; no wait on F1.
+- 2026-12-20 owner (verbatim): "use more fable" -> fixed now: hub raised Fable concurrency past the max-tier 4 to 7 sessions (W1b, W4, W3b, F1, F2 import perf, F3 search perf, F4 medium correctness); each cloud session has its own container, so no shared cargo target.
 - 2026-12-20 owner (verbatim, screenshot at 225 %): "I cant resize the height of the main window??" -> placed: W4 (min-height vs work area; sidebar overlap check).
 - 2026-12-20 owner (verbatim, screenshot of Main toolbar): "also the + button at the top of the main window is extended??" -> placed: W4.
 - 2026-12-20 owner (verbatim, via hub): "here's what Ive got so far on the testing, run all the fable stuff and fix now and do evberything we talked about. I want to max my fable usage to use the reset. use it properly though and dont waste it." -> placed: 4 Fable workers W1-W4 (batches in docs/reviews/owner-playtest-2026-12-20.md), then Fable audits (phase 2), then proptest PR (phase 3).
