@@ -1275,10 +1275,18 @@ fn the_window_cut_follows_the_drawn_round_corners() {
                 .collect();
             assert_eq!(cut.len(), 6, "edge {edge}: three pixels a corner, {cut:?}");
             for &(x, y) in &cut {
-                assert_eq!(
-                    f.pixel(x, y),
-                    BORDER_STRONG,
-                    "edge {edge}, dark={dark}: the cut pixel ({x}, {y}) is plain border"
+                // Border drawn over border: the blend may round one level off.
+                let off = f
+                    .pixel(x, y)
+                    .iter()
+                    .zip(BORDER_STRONG)
+                    .map(|(a, b)| a.abs_diff(b))
+                    .max()
+                    .unwrap();
+                assert!(
+                    off <= 1,
+                    "edge {edge}, dark={dark}: the cut pixel ({x}, {y}) is plain border, got {:?}",
+                    f.pixel(x, y)
                 );
                 // The corner is drawn round: the kept pixels next to a cut one along the strip's
                 // length and thickness are the border arc, not the fill.
