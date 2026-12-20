@@ -81,6 +81,26 @@ fn an_html_file_is_saved_as_its_text_and_the_toast_says_so() {
 }
 
 #[test]
+fn a_text_file_and_a_picture_together_do_not_claim_that_all_were_saved_as_text() {
+    let dir = tempfile::tempdir().expect("dir");
+    let paths = files_in(
+        &dir,
+        &[("notes.txt", &b"remember this"[..]), ("shot.png", &tiny_png())],
+    );
+    let mut w = world();
+    w.ctl.explorer_save(&batch(SaveMode::Files, &paths, 0));
+    assert_eq!(w.ctl.view().rows.len(), 6);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::AddedTo {
+            list: "Replies".into(),
+            count: 2
+        },
+        "the picture is kept whole, so \"as text\" would be wrong for it"
+    );
+}
+
+#[test]
 fn a_binary_file_is_refused_with_a_toast_and_no_step() {
     let dir = tempfile::tempdir().expect("dir");
     let paths = files_in(&dir, &[("tool.exe", b"MZ\x90\x00\x03")]);
