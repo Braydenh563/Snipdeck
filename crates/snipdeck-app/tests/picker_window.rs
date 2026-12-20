@@ -18,12 +18,12 @@ use snipdeck_app::{
     binding::Binding,
     controller::{Controller, Effect, HelpTopic, Services},
     demo,
+    dock::DockEvent,
     fill_binding::FillUi,
     frame::{Monitor, Rect},
     host::{FakeTargets, FixedClock},
     picker_binding::{AnchorMemory, PickerUi},
     placement::FakePopups,
-    dock::DockEvent,
     settings::{DockEdge, HotkeyAction, Settings},
     toast_binding::ToastUi,
 };
@@ -726,7 +726,10 @@ fn the_capture_hotkey_reports_on_screen_while_the_panel_is_collapsed_at_its_edge
             ctl.dock_to(Some(DockEdge::Right));
             let _ = ctl.take_pending();
             let _ = ctl.dock_event(DockEvent::Hotkey);
-            assert!(ctl.visible() && ctl.dock_collapsed(), "only the handle shows");
+            assert!(
+                ctl.visible() && ctl.dock_collapsed(),
+                "only the handle shows"
+            );
         }
         let before = r.ctl.borrow().view().rows.len();
         r.binding.hotkey(HotkeyAction::Capture);
@@ -770,7 +773,10 @@ fn a_capture_from_another_app_reports_on_screen_even_while_main_is_open() {
         r.ctl.borrow_mut().toast_dismiss();
         r.ctl.borrow_mut().capture_clipboard();
         r.binding.hotkey_problems(&[]);
-        assert!(!t.window().is_visible(), "the Panel button's toast is not doubled");
+        assert!(
+            !t.window().is_visible(),
+            "the Panel button's toast is not doubled"
+        );
     });
 }
 
@@ -791,7 +797,7 @@ fn an_explorer_save_reports_on_screen_whatever_snipdeck_shows() {
         });
         let t = behind.window().expect("a toast window was made");
         assert!(t.window().is_visible());
-        assert_eq!(t.get_text(), "Added to Replies");
+        assert_eq!(t.get_text(), "Added to Email replies");
         assert_eq!(t.get_undo_label(), "Undo");
     });
 }

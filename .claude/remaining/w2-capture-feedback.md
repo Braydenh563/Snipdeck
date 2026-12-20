@@ -1,13 +1,15 @@
-# w2-capture-feedback (owner playtest 2026-12-20)
+# W2 capture/clipboard/toast feedback (owner playtest 2026-12-20)
 
 ## Done
-- (a) toast window shows while the Panel is collapsed; capture-hotkey and Explorer toasts are `outside` (shown on screen even with Main/Settings open). Tests in `tests/picker_window.rs`.
+- (a) branch claude/w2-capture-toast: toast window shows while the Panel is collapsed at its edge and for capture/Explorer saves made outside Snipdeck; outside saves go to the list the Panel last showed, never a palette. Tests red then green (picker_window 24, lib 1895).
+- (b) branch claude/w2-file-text-copy (worktree scratchpad/wt-copy): "Save contents to Snipdeck", text-file toast, Settings/guide copy, 6 locales. Committed wip; tests not run yet.
+- (c)+(d) branch claude/w2-clipboard-exclusion (worktree scratchpad/wt-excl): CanUploadToCloudClipboard=0 and browser password pages excluded; Win+V decision in now.md, SPEC, privacy, user guide, playtest 13/13a. Committed wip; tests not run yet.
 
 ## Next
-- (a) target-list rule decision + destination in toast; PR.
-- (b) file-text clarity copy (menu label / toast / import UI), all locales.
-- (c) #13: honour `CanUploadToCloudClipboard` = 0 (Chromium/Edge confidential copies write it with `CanIncludeInClipboardHistory` = 0; no `Exclude…` marker). Unit tests.
-- (d) Win+V single delete: decision = no sync (`Clipboard.HistoryChanged` is documented for adds only; WinRT clipboard access needs focus). Docs/help + now.md.
+- (a) gate --changed, review (sonnet reviewer), push, PR, tell @parent.
+- (b) run tests (toast_texts, explorer_save, goldens for Settings), gate, review, PR.
+- (c) run platform tests, clippy 1.100.0, gate, review, PR.
+- gate --full once before the final push; final @parent message; retro.
 
 ## Blocked
-- none
+- Windows-only behaviour (toast window on a real desktop, Edge wallet copy, Explorer label) needs the owner's playtest.
