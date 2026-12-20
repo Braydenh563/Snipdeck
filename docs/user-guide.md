@@ -340,11 +340,17 @@ The Recent inbox keeps the text you copy in other programs, so you can find it a
 - **How much it keeps.** The last 200 copies, for 7 days at most. Older ones are removed. A copy of the same
   text moves to the top instead of making a second row. Text only, up to 64 KB per copy.
 - **What it never keeps.** Sensitive items, text copied by Snipdeck itself, copies from password managers
-  (programs that ask Windows to keep a copy out of clipboard history), and copies from programs on your own
-  exclude list. Add a program under **Never keep copies from these programs** by its file name, for example
+  (programs that ask Windows to keep a copy out of clipboard history or cloud clipboard), anything copied in a
+  browser's private window or on its saved-passwords page (Chrome, Edge, Brave, Vivaldi, Opera), and copies from
+  programs on your own exclude list. A password copied with `Ctrl+C` from an ordinary web page is not marked by
+  the browser, so it is kept like any other text: remove it from Recent, or exclude the program. Add a program under **Never keep copies from these programs** by its file name, for example
   `keepass.exe`.
 - **Pause and clear.** The tray menu has **Pause history** while the inbox is on. **Clear recent history** in
   Settings, or at the top of the Recent view, removes everything now. You confirm with **Clear history**.
+- **Separate from Windows clipboard history (`Win+V`).** Recent is Snipdeck's own list. Removing one entry in
+  `Win+V`, or **Clear all** there, does not remove anything from Recent, and removing from Recent does not
+  touch `Win+V`: Windows does not tell other programs which entry you deleted. Use **Remove from Recent** or
+  **Clear recent history** here.
 - **Encrypted.** Copies are encrypted on disk with the same key as Sensitive items (Windows protects the key
   for your account). Without a master password the inbox works as usual; with one, the library locked means
   the inbox shows **Recent copies are locked** and collects nothing until you unlock.
