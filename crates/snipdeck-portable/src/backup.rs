@@ -336,7 +336,10 @@ fn write_checked<L: Library>(
         source,
     })?;
     let options = ExportOptions {
-        sensitive: key.map_or(SensitivePolicy::Skip, SensitivePolicy::Encrypt),
+        // Locked (or with no key at all), the encrypted items go in as they are stored: a
+        // backup must not wait for an unlock (audit A1-1).
+        sensitive: key.map_or(SensitivePolicy::Sealed, SensitivePolicy::Encrypt),
+        carry_key: true,
         every_tag: true,
         library_id: id.as_deref(),
         ..ExportOptions::default()

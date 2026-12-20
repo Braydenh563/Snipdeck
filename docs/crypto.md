@@ -46,7 +46,7 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
   A restore tries the live DEK, then each older one. Chosen over re-sealing the kept backups at
   rotation (slow, not atomic, misses copies the user moved) and over prompting for the old
   password (the old record is deliberately gone).
-* **Each archive with encrypted payloads carries the key record and history of its time**
+* **Each backup with encrypted payloads carries the key record and history of its time**
   (`key_record`, `key_history` in the manifest, format 1.4). Both are useless without the OS
   binding (DPAPI) and, when one is set, the master password; no key leaves that protection, so a
   backup never becomes readable without the password. A library with no key ring adopts them on

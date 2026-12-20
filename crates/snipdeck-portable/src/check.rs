@@ -105,3 +105,35 @@ pub fn check_archive_path(path: &Path, depth: Depth) -> Result<ArchiveSummary> {
         library_id: manifest.library_id,
     })
 }
+
+/// The key record and key history a backup carries (`docs/crypto.md`): the bytes of the
+/// `SNKEY1` record and of the `SNKH1` history. `None` for an archive without them (an export,
+/// a backup with no encrypted item, or one made before format 1.4) or with unreadable ones.
+///
+/// # Errors
+///
+/// [`Error::File`] if the file cannot be opened, [`Error::MissingEntry`] / [`Error::Malformed`]
+/// if its manifest cannot be read.
+pub fn archive_key_material(path: &Path) -> Result<Option<(Vec<u8>, Option<Vec<u8>>)>> {
+    /// Far above a real record (a few hundred bytes) or history (2.3 kB at most).
+    const MAX: usize = 16 * 1024;
+    let file = File::open(path).map_err(|source| Error::File {
+        path: path.to_owned(),
+        source,
+    })?;
+    let mut archive = SafeArchive::open(file, Limits::default())?;
+    let manifest: Manifest = serde_json::from_slice(&archive.read_manifest()?)
+        .map_err(|e| Error::malformed("manifest.json", format!("not readable: {e}")))?;
+    let Some(record) = manifest
+        .key_record
+        .as_deref()
+        .and_then(|hex| crate::dto::from_hex(hex, MAX))
+    else {
+        return Ok(None);
+    };
+    let history = manifest
+        .key_history
+        .as_deref()
+        .and_then(|hex| crate::dto::from_hex(hex, MAX));
+    Ok(Some((record, history)))
+}
