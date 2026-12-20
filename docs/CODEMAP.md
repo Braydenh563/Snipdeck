@@ -10194,10 +10194,81 @@ decoding_handles_boms_and_garbage | crates/snipdeck-portable/src/importers.rs:30
 
 ### crates/snipdeck-portable/src/importers/beeftext.rs
 
-decode_beeftext | crates/snipdeck-portable/src/importers/beeftext.rs:42
-decode_beeftext_bytes | crates/snipdeck-portable/src/importers/beeftext.rs:51
-str_of | crates/snipdeck-portable/src/importers/beeftext.rs:120
-convert | crates/snipdeck-portable/src/importers/beeftext.rs:125
+decode_beeftext | crates/snipdeck-portable/src/importers/beeftext.rs:46
+decode_beeftext_bytes | crates/snipdeck-portable/src/importers/beeftext.rs:55
+Parsed | crates/snipdeck-portable/src/importers/beeftext.rs:74
+impl Parsed | crates/snipdeck-portable/src/importers/beeftext.rs:89
+truncated | crates/snipdeck-portable/src/importers/beeftext.rs:90
+take | crates/snipdeck-portable/src/importers/beeftext.rs:96
+Combo | crates/snipdeck-portable/src/importers/beeftext.rs:139
+Skip | crates/snipdeck-portable/src/importers/beeftext.rs:170
+impl DeserializeSeed<'de> for Skip | crates/snipdeck-portable/src/importers/beeftext.rs:172
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:174
+impl Visitor<'de> for Skip | crates/snipdeck-portable/src/importers/beeftext.rs:179
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:181
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:184
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:187
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:191
+Lax | crates/snipdeck-portable/src/importers/beeftext.rs:201
+impl DeserializeSeed<'de> for Lax | crates/snipdeck-portable/src/importers/beeftext.rs:203
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:205
+impl Visitor<'de> for Lax | crates/snipdeck-portable/src/importers/beeftext.rs:213
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:215
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:218
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:221
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:228
+ComboSeed | crates/snipdeck-portable/src/importers/beeftext.rs:241
+impl DeserializeSeed<'de> for ComboSeed | crates/snipdeck-portable/src/importers/beeftext.rs:243
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:245
+impl Visitor<'de> for ComboSeed | crates/snipdeck-portable/src/importers/beeftext.rs:250
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:252
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:255
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:273
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:277
+Combos | crates/snipdeck-portable/src/importers/beeftext.rs:284
+impl DeserializeSeed<'de> for Combos<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:286
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:289
+impl Visitor<'de> for Combos<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:294
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:296
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:299
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:310
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:316
+Groups | crates/snipdeck-portable/src/importers/beeftext.rs:323
+impl DeserializeSeed<'de> for Groups<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:325
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:327
+impl Visitor<'de> for Groups<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:332
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:334
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:337
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:347
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:353
+GroupSeed | crates/snipdeck-portable/src/importers/beeftext.rs:360
+impl DeserializeSeed<'de> for GroupSeed | crates/snipdeck-portable/src/importers/beeftext.rs:362
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:364
+impl Visitor<'de> for GroupSeed | crates/snipdeck-portable/src/importers/beeftext.rs:372
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:374
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:377
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:393
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:400
+Shape | crates/snipdeck-portable/src/importers/beeftext.rs:407
+Top | crates/snipdeck-portable/src/importers/beeftext.rs:416
+impl Visitor<'de> for Top<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:418
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:420
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:423
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:427
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:443
+parse_combos | crates/snipdeck-portable/src/importers/beeftext.rs:453
+convert | crates/snipdeck-portable/src/importers/beeftext.rs:497
+tests | crates/snipdeck-portable/src/importers/beeftext.rs:541
+mixed_file | crates/snipdeck-portable/src/importers/beeftext.rs:565
+parse | crates/snipdeck-portable/src/importers/beeftext.rs:588
+truncated | crates/snipdeck-portable/src/importers/beeftext.rs:592
+junk_past_the_limit_is_refused_after_a_bounded_look | crates/snipdeck-portable/src/importers/beeftext.rs:601
+combos_past_the_limit_stop_the_parse_early | crates/snipdeck-portable/src/importers/beeftext.rs:616
+work_is_linear_in_the_file_for_a_fixed_seed | crates/snipdeck-portable/src/importers/beeftext.rs:633
+a_cut_is_reported_even_when_a_kept_combo_is_blank | crates/snipdeck-portable/src/importers/beeftext.rs:649
+groups_after_a_cut_still_name_their_lists | crates/snipdeck-portable/src/importers/beeftext.rs:660
+a_broken_tail_past_the_cut_is_still_refused | crates/snipdeck-portable/src/importers/beeftext.rs:670
+groups_after_the_combos_still_name_their_lists | crates/snipdeck-portable/src/importers/beeftext.rs:676
 
 ### crates/snipdeck-portable/src/importers/copyq.rs
 
@@ -12814,6 +12885,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/src/dto.rs` (inline) | 2 |
 | `crates/snipdeck-portable/src/folder.rs` (inline) | 5 |
 | `crates/snipdeck-portable/src/importers.rs` (inline) | 3 |
+| `crates/snipdeck-portable/src/importers/beeftext.rs` (inline) | 7 |
 | `crates/snipdeck-portable/src/importers/ditto.rs` (inline) | 2 |
 | `crates/snipdeck-portable/src/importers/expander.rs` (inline) | 2 |
 | `crates/snipdeck-portable/src/importers/folder.rs` (inline) | 4 |
