@@ -1696,7 +1696,7 @@ fn selection_range(text: &str, a: i32, b: i32) -> Option<std::ops::Range<usize>>
 }
 
 /// Whether a typed trigger may still erase its code: no key typed since, same window in front.
-fn still_aimed(target: &dyn TargetSource, erase: Option<&Erasing<'_>>) -> bool {
+fn still_aimed(target: &dyn crate::host::TargetSource, erase: Option<&Erasing<'_>>) -> bool {
     erase.is_none_or(|e| {
         e.fresh.is_none_or(|fresh| fresh())
             && target
