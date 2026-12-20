@@ -698,6 +698,9 @@ msgstr "Zwischenablage früher leeren"
 msgid "Clear the colour filter to group items"
 msgstr "Farbfilter aufheben, um Textbausteine zu gruppieren"
 
+msgid "Clear the recently used colours"
+msgstr "Kürzlich verwendete Farben leeren"
+
 msgid "Clear the search, then close"
 msgstr "Suche leeren, dann schließen"
 
@@ -2463,6 +2466,9 @@ msgstr "Board {} nach oben"
 msgid "Move down"
 msgstr "Nach unten"
 
+msgid "Move every saved colour in the Colours list to the Trash"
+msgstr "Alle gespeicherten Farben der Liste „Farben“ in den Papierkorb verschieben"
+
 msgid "Move group to list…"
 msgstr "Gruppe in Liste verschieben…"
 
@@ -3494,6 +3500,9 @@ msgstr "Zuletzt verwendet"
 msgid "Recent cleared"
 msgstr "„Zuletzt verwendet“ geleert"
 
+msgid "Recent colours cleared"
+msgstr "Zuletzt verwendete Farben gelöscht"
+
 msgid "Recent entry actions"
 msgstr "Aktionen für „Zuletzt verwendet“"
 
@@ -3551,6 +3560,9 @@ msgstr "Regulärer Ausdruck"
 
 msgid "Release to dock"
 msgstr "Loslassen zum Andocken"
+
+msgid "Remove all"
+msgstr "Alle entfernen"
 
 msgid "Remove formatting"
 msgstr "Formatierung entfernen"

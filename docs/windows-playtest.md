@@ -27,7 +27,7 @@ If anything looks wrong: take a screenshot and send it with the item number. Ski
 14. [ ] Panel > Symbols > **Styles**. Type `Snipdeck` in the box. → Every style row shows readable letters, no empty boxes. Tell me which rows show boxes.
 15. [ ] Click one style, then paste in Notepad. → The fancy text pastes.
 16. [ ] Symbols > Icons, click an icon, paste into Paint (optional). → It pastes as a picture.
-17. [ ] Panel > Colours, press **Ctrl+I** (pick a colour from the screen). → The screen freezes, you click a pixel, and the colour is picked. Try again and press Esc: the Panel comes back normally.
+17. [ ] Panel > Colours, press **Ctrl+I** (pick a colour from the screen). → The screen freezes, you click a pixel, and the colour is picked. Try again and press Esc: the Panel comes back normally. Then press **Clear** beside Recently used and **Remove all** beside Saved. → Each section empties and a message offers **Undo**, which brings the colours back.
 
 ## Tray and Help
 18. [ ] Rest the mouse on the tray icon for a second. → A tooltip appears.

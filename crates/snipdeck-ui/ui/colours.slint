@@ -197,6 +197,9 @@ export global ColourState {
     callback swatch-copied-as(int, int, int);
     callback swatch-saved(int, int, int);
     callback swatch-removed(int, int);
+    // "Clear" beside Recently used, "Remove all" beside Saved.
+    callback recents-cleared();
+    callback saved-cleared();
     // A saved swatch: open its item to rename or edit it.
     callback swatch-edited(int, int);
     callback format-used(int);
@@ -262,7 +265,20 @@ component Checker inherits Rectangle {
 
 component SectionTitle inherits Rectangle {
     in property <string> text;
+    // A small action at the end of the row ("Clear" for the whole section); empty: none.
+    in property <string> action;
+    in property <string> action-tip;
+    callback acted();
     height: Space.s6;
+    if root.action != "": Button {
+        x: parent.width - self.width - Space.s2;
+        y: (parent.height - self.height) / 2;
+        text: root.action;
+        size: ButtonSize.sm;
+        variant: ButtonVariant.ghost;
+        tooltip: root.action-tip;
+        clicked => { root.acted(); }
+    }
     Text {
         x: Space.s2;
         text: root.text;
@@ -1541,7 +1557,16 @@ export component ColoursView inherits Rectangle {
                 }
 
                 // ---- Recently used --------------------------------------------------------------
-                if ColourState.recents.length > 0: SectionTitle { text: @tr("Recently used"); }
+                // Clear (owner playtest 2026-12-20, #17): every recent colour goes; the toast's Undo brings them back.
+                if ColourState.recents.length > 0: SectionTitle {
+                    text: @tr("Recently used");
+                    action: @tr("Clear");
+                    action-tip: @tr("Clear the recently used colours");
+                    acted => {
+                        ColourState.recents-cleared();
+                        root.recents-gone();
+                    }
+                }
                 if ColourState.recents.length > 0: ChipGrid {
                     chips: ColourState.recents;
                     group-label: @tr("Recently used");
@@ -1572,7 +1597,13 @@ export component ColoursView inherits Rectangle {
                 }
 
                 // ---- Saved ----------------------------------------------------------------------
-                SectionTitle { text: @tr("Saved"); }
+                // Remove all: every colour of the Colours list goes to the Trash as one step (the toast has Undo).
+                SectionTitle {
+                    text: @tr("Saved");
+                    action: ColourState.saved.length > 0 ? @tr("Remove all") : "";
+                    action-tip: @tr("Move every saved colour in the Colours list to the Trash");
+                    acted => { ColourState.saved-cleared(); }
+                }
                 // The palette a "New palette…" save just made: its name, selected, ready to be typed over.
                 if ColourState.rename-open: TextField {
                     text <=> ColourState.rename-text;

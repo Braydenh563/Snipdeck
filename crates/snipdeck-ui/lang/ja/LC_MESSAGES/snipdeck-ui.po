@@ -696,6 +696,9 @@ msgstr "クリップボードを消去するまでの時間を短くする"
 msgid "Clear the colour filter to group items"
 msgstr "スニペットをグループ化するには色フィルターを解除してください"
 
+msgid "Clear the recently used colours"
+msgstr "最近使った色を消去"
+
 msgid "Clear the search, then close"
 msgstr "検索をクリアしてから閉じる"
 
@@ -2450,6 +2453,9 @@ msgstr "ボード「{}」を上へ"
 msgid "Move down"
 msgstr "下へ移動"
 
+msgid "Move every saved colour in the Colours list to the Trash"
+msgstr "カラーのリストに保存した色をすべてごみ箱に移動"
+
 msgid "Move group to list…"
 msgstr "グループをリストに移動…"
 
@@ -3477,6 +3483,9 @@ msgstr "最近"
 msgid "Recent cleared"
 msgstr "「最近」を消去しました"
 
+msgid "Recent colours cleared"
+msgstr "最近使った色を消去しました"
+
 msgid "Recent entry actions"
 msgstr "最近の項目の操作"
 
@@ -3532,6 +3541,9 @@ msgstr "正規表現"
 
 msgid "Release to dock"
 msgstr "離すと固定"
+
+msgid "Remove all"
+msgstr "すべて削除"
 
 msgid "Remove formatting"
 msgstr "書式を削除"

@@ -894,6 +894,14 @@ where
         }
         {
             let core = Rc::clone(self);
+            state.on_recents_cleared(move || core.act(Controller::clear_recent_colours));
+        }
+        {
+            let core = Rc::clone(self);
+            state.on_saved_cleared(move || core.act(Controller::delete_all_saved_colours));
+        }
+        {
+            let core = Rc::clone(self);
             state.on_previous_restored(move || core.act(Controller::restore_previous_colour));
         }
         {

@@ -141,6 +141,58 @@ fn recents_dedupe_newest_first_and_can_be_forgotten() {
     assert_eq!(w.ctl.colour_view().recents, [red]);
 }
 
+/// Owner playtest 2026-12-20, #17: "no easy way to clear recent colours or saved etc."
+#[test]
+fn clear_forgets_every_recent_colour_and_its_toast_undo_brings_them_back() {
+    let mut w = world();
+    let red = Rgba8::rgb(255, 0, 0);
+    w.ctl.use_colour(BLUE, Fmt::Hex, UseMode::Copy);
+    w.ctl.use_colour(red, Fmt::Hex, UseMode::Copy);
+    w.ctl.clear_recent_colours();
+    assert_eq!(w.ctl.colour_view().recents, []);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::ColourRecentsCleared
+    );
+    w.ctl.toast_action();
+    assert_eq!(w.ctl.colour_view().recents, [red, BLUE]);
+    assert!(w.ctl.view().toast.is_none(), "the toast goes with its Undo");
+}
+
+#[test]
+fn the_undo_of_a_recents_clear_ends_with_its_toast_and_an_empty_clear_says_nothing() {
+    let mut w = world();
+    w.ctl.clear_recent_colours();
+    assert!(w.ctl.view().toast.is_none(), "nothing to clear");
+    w.ctl.use_colour(BLUE, Fmt::Hex, UseMode::Copy);
+    w.ctl.clear_recent_colours();
+    // Another toast replaces the offer: its button must not bring the colours back.
+    w.ctl.use_colour(Rgba8::rgb(255, 0, 0), Fmt::Hex, UseMode::Copy);
+    w.ctl.toast_action();
+    assert_eq!(w.ctl.colour_view().recents, [Rgba8::rgb(255, 0, 0)]);
+}
+
+#[test]
+fn remove_all_trashes_every_saved_colour_as_one_undo_step() {
+    let mut w = world();
+    let red = Rgba8::rgb(255, 0, 0);
+    w.ctl.save_colour(BLUE, SaveTarget::Home);
+    w.ctl.save_colour(red, SaveTarget::Home);
+    let list = colours_list(&w).unwrap();
+    w.ctl.delete_all_saved_colours();
+    assert_eq!(w.ctl.colour_view().saved, []);
+    assert_eq!(items_of(&w, list).len(), 0);
+    let toast = w.ctl.view().toast.expect("toast");
+    assert!(toast.undo, "one Undo for the lot");
+    assert_eq!(toast.message, ToastMessage::ItemsTrashed { count: 2 });
+    w.ctl.undo();
+    assert_eq!(w.ctl.colour_view().saved, [red, BLUE]);
+    // Nothing saved: nothing happens.
+    w.ctl.delete_all_saved_colours();
+    w.ctl.delete_all_saved_colours();
+    assert_eq!(w.ctl.colour_view().saved, []);
+}
+
 #[test]
 fn a_busy_clipboard_toasts_and_remembers_nothing() {
     let mut w = build(Opts {

@@ -698,6 +698,9 @@ msgstr "Vider le presse-papiers plus tôt"
 msgid "Clear the colour filter to group items"
 msgstr "Retirez le filtre de couleur pour regrouper des extraits"
 
+msgid "Clear the recently used colours"
+msgstr "Effacer les couleurs utilisées récemment"
+
 msgid "Clear the search, then close"
 msgstr "Effacer la recherche, puis fermer"
 
@@ -2463,6 +2466,9 @@ msgstr "Monter le tableau {}"
 msgid "Move down"
 msgstr "Descendre"
 
+msgid "Move every saved colour in the Colours list to the Trash"
+msgstr "Mettre à la corbeille toutes les couleurs enregistrées de la liste Couleurs"
+
 msgid "Move group to list…"
 msgstr "Déplacer le groupe vers la liste…"
 
@@ -3494,6 +3500,9 @@ msgstr "Récents"
 msgid "Recent cleared"
 msgstr "Récents vidé"
 
+msgid "Recent colours cleared"
+msgstr "Couleurs récentes effacées"
+
 msgid "Recent entry actions"
 msgstr "Actions sur les entrées récentes"
 
@@ -3551,6 +3560,9 @@ msgstr "Expression régulière"
 
 msgid "Release to dock"
 msgstr "Relâchez pour ancrer"
+
+msgid "Remove all"
+msgstr "Tout retirer"
 
 msgid "Remove formatting"
 msgstr "Supprimer la mise en forme"

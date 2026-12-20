@@ -187,6 +187,7 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::MasterNotChanged => 156,
         ToastMessage::StackCleared => 157,
         ToastMessage::PaletteCopied { .. } => 158,
+        ToastMessage::ColourRecentsCleared => 159,
     }
 }
 
@@ -449,6 +450,7 @@ fn samples() -> Vec<ToastMessage> {
         M::RecentDeleted,
         M::RecentCleared,
         M::PickerRecentsCleared,
+        M::ColourRecentsCleared,
         M::GroupNeedsList,
         M::GroupColourFilter,
         M::GroupNothing,
@@ -858,6 +860,10 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(
             said(ToastMessage::PickerRecentsCleared),
             "Recently used emoji and colours cleared"
+        );
+        assert_eq!(
+            said(ToastMessage::ColourRecentsCleared),
+            "Recent colours cleared"
         );
         assert_eq!(
             said(ToastMessage::GroupNeedsList),

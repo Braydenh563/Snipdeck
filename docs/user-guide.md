@@ -720,7 +720,9 @@ CMYK); the others follow as you type.
   `Shift`+click to copy it. The default format is marked.
 - **Recently used and Saved.** Click a swatch to make it the current colour (`Shift`+click copies it). **Save**
   keeps the colour as an item in a list named **Colours**, or any list with **Save to…**. A colour item's menu has
-  **Open in Colours** and **Paste as…**; a list that holds colours has **Copy as CSS variables**.
+  **Open in Colours** and **Paste as…**; a list that holds colours has **Copy as CSS variables**. **Clear** beside
+  Recently used forgets every recent colour, and **Remove all** beside Saved moves every colour of the Colours list
+  to the Trash; each shows a message with **Undo**.
 - **Contrast and schemes.** Contrast shows the ratio against white, black or any colour, with WCAG AA and AAA
   marks. Schemes suggest matching colours.
 - **Pick a colour from the screen** (Windows): the screen freezes and the Panel steps aside; click any pixel.
