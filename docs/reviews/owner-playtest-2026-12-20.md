@@ -20,7 +20,7 @@ Owner's notes on `docs/windows-playtest.md`, near-verbatim. Status: **ok** (work
 | #22 | F1 opened the user guide in the browser, but only when the Panel was properly focused; tooltips do show. | W1 |
 | #23-24 | IME. | later |
 | #25 | Hello: "when I have to unlock the app I'm not initially presented with the windows hello button. I have to first put in my password, then windows hello will appear ... I thought it would be one or the other??" | W4 |
-| #27 | 225 % text size: "Settings tooltip buttons" (note incomplete). Start with Windows not tested yet. | W4 (measure) |
+| #27 | 225 % text size: "Settings tooltip buttons", then: "also the settings and text in them and stuff sometimes get squished horizontally and sometimes overlap especially at 225% text size. on the panel with the text size, the main window button at the bottom corner gets cut off, the text in the top left enlarges but the buttons stay the same height and are pushed to the top and not the same height." Screenshots: Settings labels wrap word by word (label column too narrow), "?" help button clipped behind segmented controls, a 5-line label runs off the bottom; Panel header icon buttons stay small and top-aligned beside the enlarged title, footer Main-window toggle cut off at the right edge, item row 3 clipped by the "+ New item" bar. Start with Windows not tested yet. | W4 |
 | #29-42 | Not tested yet. | later |
 
 ## Notes outside the checklist
