@@ -1409,6 +1409,11 @@ mod tests {
             text.contains("cannot list <home>/Documents/Backups"),
             "{text}"
         );
-        assert!(!text.to_lowercase().contains("ann"), "{text}");
+        // "ann" alone also matches the "cannot" of the error texts.
+        let lower = text.to_lowercase();
+        assert!(
+            !lower.contains("\\ann") && !lower.contains("/ann"),
+            "{text}"
+        );
     }
 }
