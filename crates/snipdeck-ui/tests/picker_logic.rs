@@ -718,24 +718,40 @@ ui_tests! {
         assert!(!all(&ui, "Nothing pinned matches “zz”.", AccessibleRole::Text).is_empty());
     }
 
-    fn the_window_height_follows_the_results_up_to_nine_rows() {
+    // Owner (2026-12-20): "it changes height based off the amount of contents in it so it is really
+    // trippy every time I try to switch the filters". The window is one height whatever the results:
+    // search 44 + scopes 32 + a nine-row body (4 + 9 * 36 + 4) + footer 32.
+    fn the_window_height_is_the_same_for_any_number_of_results() {
         let (ui, _log) = start();
         settle();
+        let fixed = 44.0 + 32.0 + (4.0 + 9.0 * 36.0 + 4.0) + 32.0;
         let seven = ui.get_content_height();
-        fixture::set_rows(&ui, fixture::numbered_rows(3));
+        assert!((seven - fixed).abs() < 0.5, "seven rows: {seven}");
+        for rows in [0, 1, 3, 9, 40] {
+            fixture::set_rows(&ui, fixture::numbered_rows(rows));
+            settle();
+            let height = ui.get_content_height();
+            assert!((height - fixed).abs() < 0.5, "{rows} rows: {height}");
+        }
+        // Nor does a scope chip change it (the chips are what the owner was clicking).
+        fixture::set_rows(&ui, Vec::new());
+        for scope in [PickerScope::Pinned, PickerScope::Recent, PickerScope::Tag, PickerScope::All] {
+            ui.set_scope(scope);
+            settle();
+            let height = ui.get_content_height();
+            assert!((height - fixed).abs() < 0.5, "{scope:?}, empty: {height}");
+        }
+    }
+
+    // The F3 preview, once open, stays its height when the selection goes (no results).
+    fn the_preview_pane_keeps_its_height_without_a_selection() {
+        let (ui, _log) = start();
+        ui.set_detail_open(true);
         settle();
-        assert!((seven - ui.get_content_height() - 4.0 * 36.0).abs() < 0.5, "four rows less");
-        fixture::set_rows(&ui, fixture::numbered_rows(40));
-        settle();
-        let nine = ui.get_content_height();
-        assert!((nine - seven - 2.0 * 36.0).abs() < 0.5, "nine rows is the cap: {nine} vs {seven}");
+        let open = ui.get_content_height();
         fixture::set_rows(&ui, Vec::new());
         settle();
-        assert!(
-            (ui.get_content_height() - (44.0 + 32.0 + 192.0 + 32.0)).abs() < 0.5,
-            "the empty state has a fixed 192px body: {}",
-            ui.get_content_height()
-        );
+        assert!((ui.get_content_height() - open).abs() < 0.5, "{open} -> {}", ui.get_content_height());
     }
 
     // ---- Accessibility -------------------------------------------------------------------------
