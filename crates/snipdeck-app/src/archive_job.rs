@@ -17,7 +17,7 @@
 
 use std::{
     cell::RefCell,
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     panic::{AssertUnwindSafe, catch_unwind},
     path::{Path, PathBuf},
     rc::Rc,
@@ -25,13 +25,14 @@ use std::{
 
 use jiff::Zoned;
 use snipdeck_core::Timestamp;
+use snipdeck_core::{BoardId, ItemId, ListId};
 use snipdeck_portable::{
     BoardLayout, Decoded, ExportOptions, ImportOptions, KeySource, Known, Library, MergeStrategy,
     SensitivePolicy,
     backup::{self, BackupOutcome},
     export_to_path,
 };
-use snipdeck_store::{Store, crypto::DataKey};
+use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, Trashable, crypto::DataKey};
 
 use crate::{controller::ImportSource, failure::Cause, maintenance::JobError};
 
@@ -102,9 +103,31 @@ pub enum Made {
     Rebuilt(Box<Prepared>),
     /// A decoded source, or why it could not be read.
     Decoded(Box<Result<Ready, snipdeck_portable::Error>>),
-    /// What an apply wrote: the report of the main source, and how many items the extra one
-    /// (a rebuild's salvage) added.
-    Applied(Box<snipdeck_portable::ImportReport>, usize),
+    /// What an apply wrote.
+    Applied(Box<Wrote>),
+}
+
+/// What an apply wrote.
+#[derive(Debug)]
+pub struct Wrote {
+    /// The report of the main source.
+    pub report: snipdeck_portable::ImportReport,
+    /// How many items the extra source (a rebuild's salvage) added.
+    pub recovered: usize,
+    /// What the main source added, for its undo step (asked for, and something was added).
+    pub made: Option<WroteThings>,
+}
+
+/// What an import added, read on the worker before and after the write, so the UI thread
+/// does not read the whole library twice.
+#[derive(Debug)]
+pub struct WroteThings {
+    /// Each new thing at its top level: a new board (its lists and items go with it), a new
+    /// list on an old board, a new item in an old list.
+    pub top: Vec<Trashable>,
+    /// Every new list and item, wherever it sits, so Undo removes only those and not what is
+    /// put in the new lists later (M4).
+    pub parts: Vec<Trashable>,
 }
 
 /// A rebuild's two sources, read on the worker.
@@ -151,6 +174,8 @@ pub(crate) struct Applying {
     /// A second source written after `main` in a transaction of its own (a rebuild's salvage):
     /// if it fails, `main` stays and nothing of this one does.
     pub(crate) extra: Option<Decoded<'static>>,
+    /// Work out what `main` added (`Wrote::made`).
+    pub(crate) track: bool,
 }
 
 impl std::fmt::Debug for Applying {
@@ -170,23 +195,121 @@ impl Applying {
             cause: Cause::of_store(&e),
             detail: e.to_string(),
         })?;
-        apply_to(&mut store, self.main, self.known.as_ref(), self.extra)
+        apply_to(
+            &mut store,
+            self.main,
+            self.known.as_ref(),
+            self.extra,
+            self.track,
+        )
     }
 }
 
 /// Writes `main` into `lib` in one transaction (an error leaves `lib` as it was), then `extra`
-/// in another, whose failure is not one of the step.
+/// in another, whose failure is not one of the step. With `track`, also what `main` added:
+/// nothing else writes to the library meanwhile (its owner refuses writes), so the
+/// difference between the two readings is the import's.
 pub(crate) fn apply_to<L: Library>(
     lib: &mut L,
     main: Decoded<'static>,
     known: Option<&Known>,
     extra: Option<Decoded<'static>>,
+    track: bool,
 ) -> Result<Made, JobError> {
+    let before = if track { live_things(lib).ok() } else { None };
     let report = main.apply(lib, known).map_err(|e| failure(&e))?;
+    let made = before.and_then(|before| {
+        let after = live_things(lib).ok()?;
+        let top = after.made_since(&before);
+        (!top.is_empty()).then(|| WroteThings {
+            top,
+            parts: after.new_parts(&before),
+        })
+    });
     let recovered = extra
         .and_then(|decoded| decoded.apply(lib, None).ok())
         .map_or(0, |r| r.items_added);
-    Ok(Made::Applied(Box::new(report), recovered))
+    Ok(Made::Applied(Box::new(Wrote {
+        report,
+        recovered,
+        made,
+    })))
+}
+
+/// The live boards, lists (with their board) and items (with their list), to tell afterwards
+/// what an import made.
+struct LiveThings {
+    boards: HashSet<BoardId>,
+    lists: HashMap<ListId, BoardId>,
+    items: Vec<(ItemId, ListId)>,
+}
+
+fn live_things<S: BoardRepo + ListRepo + ItemRepo>(
+    store: &S,
+) -> snipdeck_store::Result<LiveThings> {
+    let mut lists = HashMap::new();
+    let mut boards = HashSet::new();
+    for board in store.boards()? {
+        for list in store.lists(board.id)? {
+            lists.insert(list.id, board.id);
+        }
+        boards.insert(board.id);
+    }
+    let items = store
+        .all_items()?
+        .iter()
+        .map(|i| (i.id, i.list_id))
+        .collect();
+    Ok(LiveThings {
+        boards,
+        lists,
+        items,
+    })
+}
+
+impl LiveThings {
+    /// Every list and item here that `before` did not have, wherever it sits.
+    fn new_parts(&self, before: &Self) -> Vec<Trashable> {
+        let old: HashSet<ItemId> = before.items.iter().map(|(i, _)| *i).collect();
+        let mut parts: Vec<Trashable> = self
+            .lists
+            .keys()
+            .filter(|l| !before.lists.contains_key(l))
+            .map(|l| Trashable::List(*l))
+            .collect();
+        parts.extend(
+            self.items
+                .iter()
+                .filter(|(i, _)| !old.contains(i))
+                .map(|(i, _)| Trashable::Item(*i)),
+        );
+        parts
+    }
+
+    /// What is here and not in `before`, each at its top level: a new board (its lists and
+    /// items go with it), a new list on an old board, a new item in an old list.
+    fn made_since(&self, before: &Self) -> Vec<Trashable> {
+        let mut made: Vec<Trashable> = self
+            .boards
+            .iter()
+            .filter(|b| !before.boards.contains(b))
+            .map(|b| Trashable::Board(*b))
+            .collect();
+        made.extend(
+            self.lists
+                .iter()
+                .filter(|(l, b)| !before.lists.contains_key(l) && before.boards.contains(b))
+                .map(|(l, _)| Trashable::List(*l)),
+        );
+        let old: HashSet<ItemId> = before.items.iter().map(|(i, _)| *i).collect();
+        made.extend(
+            self.items
+                .iter()
+                .filter(|(i, l)| !old.contains(i) && before.lists.contains_key(l))
+                .map(|(i, _)| Trashable::Item(*i)),
+        );
+        made
+    }
 }
 
 impl Source {

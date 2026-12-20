@@ -104,9 +104,6 @@ pub(super) enum Applied {
     Import {
         /// "Restore" (its own toast) rather than "Import…".
         restoring: bool,
-        /// What was live before the write, for the undo step (`None`: it could not be read,
-        /// so no step is recorded).
-        before: Option<super::settings_ctl::LiveThings>,
     },
     /// The restore half of a rebuild: the fresh database is open and the damaged library set
     /// aside; a failure puts the original back.
@@ -263,8 +260,11 @@ where
             .store
             .folder_lock()
             .map(|lock| lock.folder().to_path_buf());
+        // An import's undo step needs what it made; a rebuild's fresh library has no undo.
+        let track = matches!(then, Applied::Import { .. });
         let Some(folder) = folder else {
-            let made = crate::archive_job::apply_to(&mut self.store, main, known.as_ref(), extra);
+            let made =
+                crate::archive_job::apply_to(&mut self.store, main, known.as_ref(), extra, track);
             return self.finish_apply(then, made);
         };
         let job = ArchiveJob {
@@ -276,6 +276,7 @@ where
                 main,
                 known,
                 extra,
+                track,
             })),
         };
         self.store.pause_writes(true);

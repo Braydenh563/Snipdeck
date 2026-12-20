@@ -6,13 +6,11 @@
 //! they are written for `Controller<Store, ..>` rather than for any [`Library`](super::Library).
 
 use std::{
-    collections::{HashMap, HashSet},
     fs, io,
     path::{Path, PathBuf},
 };
 
 use jiff::tz::TimeZone;
-use snipdeck_core::{BoardId, ItemId, ListId};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_portable::{
     BoardLayout, Decoded, HistoryEntry, ImportOptions, ImportReport, backup, decode_archive_path,
@@ -20,7 +18,7 @@ use snipdeck_portable::{
     decode_folder, decode_phraseexpress_csv, decode_textexpander_csv,
 };
 use snipdeck_store::{
-    BoardRepo, ItemRepo, ListRepo, Store, Trashable,
+    ItemRepo, Store,
     crypto::{DataKey, KeyRecord},
 };
 
@@ -28,7 +26,7 @@ use super::{
     Controller, Toast, ToastKind, ToastMessage,
     archive_ctl::{Applied, ArchiveEnd, Begun, Context, ImportPurpose, ImportRun, Rebuild},
 };
-use crate::archive_job::{ArchiveOp, Made, Work};
+use crate::archive_job::{ArchiveOp, Made, Work, Wrote};
 use crate::maintenance::JobError;
 use crate::{
     failure::Cause,
@@ -593,7 +591,7 @@ where
         made: Result<Made, JobError>,
     ) -> ArchiveEnd {
         let applied = match made {
-            Ok(Made::Applied(report, recovered)) => Ok((*report, recovered)),
+            Ok(Made::Applied(wrote)) => Ok(*wrote),
             Ok(_) => Err(JobError::other("not the outcome of a write")),
             Err(e) => {
                 crate::trace!("the write into the library failed: {e}");
@@ -601,10 +599,10 @@ where
             }
         };
         match then {
-            Applied::Import { restoring, before } => {
-                self.finish_import_write(restoring, before, applied.map(|(report, _)| report))
+            Applied::Import { restoring } => self.finish_import_write(restoring, applied),
+            Applied::Rebuild(swapping) => {
+                self.finish_swap(swapping, applied.ok().map(|w| (w.report, w.recovered)))
             }
-            Applied::Rebuild(swapping) => self.finish_swap(swapping, applied.ok()),
         }
     }
 
@@ -941,8 +939,7 @@ where
                 }
                 // The write itself goes to a worker (A3-2): from here to its end this store
                 // refuses writes, so `before` and `known` stay true of what it is written into.
-                let before = live_things(&self.store).ok();
-                self.begin_apply(decoded, known, None, Applied::Import { restoring, before })
+                self.begin_apply(decoded, known, None, Applied::Import { restoring })
             }
         }
     }
@@ -962,27 +959,19 @@ where
     fn finish_import_write(
         &mut self,
         restoring: bool,
-        before: Option<LiveThings>,
-        applied: Result<ImportReport, JobError>,
+        applied: Result<Wrote, JobError>,
     ) -> ArchiveEnd {
-        let report = match applied {
-            Ok(report) => report,
+        let Wrote { report, made, .. } = match applied {
+            Ok(wrote) => wrote,
             Err(e) => return self.import_failed(restoring, e.cause),
         };
-        // One undo step takes the whole import back (blind-1 H4): what is new at its top
-        // level, so a new board's lists and items go with it. Nothing else was written since
-        // `before` was read: this store refused writes while the worker held the database.
-        if let (Some(before), Ok(after)) = (before, live_things(&self.store)) {
-            let made = after.made_since(&before);
-            if !made.is_empty() {
-                // The ids of every list and item the import added go in the step too, so
-                // Undo removes only those and not what was put in the new lists since (M4).
-                let items = after.new_parts(&before);
-                self.record_step(
-                    Action::Restore,
-                    vec![Change::Create(made), Change::Create(items)],
-                );
-            }
+        // One undo step takes the whole import back (blind-1 H4); the worker worked out what
+        // it covers (`Made`).
+        if let Some(made) = made {
+            self.record_step(
+                Action::Restore,
+                vec![Change::Create(made.top), Change::Create(made.parts)],
+            );
         }
         self.show_toast(Toast {
             kind: ToastKind::Success,
@@ -1117,82 +1106,6 @@ enum Swap {
     Stuck,
     /// The rebuilt library is open and holds the backup, but the marker could not be removed.
     Unfinished,
-}
-
-/// The live boards, lists (with their board) and items (with their list), to tell afterwards
-/// what an import made.
-pub(super) struct LiveThings {
-    boards: HashSet<BoardId>,
-    lists: HashMap<ListId, BoardId>,
-    items: Vec<(ItemId, ListId)>,
-}
-
-fn live_things<S: BoardRepo + ListRepo + ItemRepo>(
-    store: &S,
-) -> snipdeck_store::Result<LiveThings> {
-    let mut lists = HashMap::new();
-    let mut boards = HashSet::new();
-    for board in store.boards()? {
-        for list in store.lists(board.id)? {
-            lists.insert(list.id, board.id);
-        }
-        boards.insert(board.id);
-    }
-    let items = store
-        .all_items()?
-        .iter()
-        .map(|i| (i.id, i.list_id))
-        .collect();
-    Ok(LiveThings {
-        boards,
-        lists,
-        items,
-    })
-}
-
-impl LiveThings {
-    /// Every list and item here that `before` did not have, wherever it sits.
-    fn new_parts(&self, before: &Self) -> Vec<Trashable> {
-        let old: HashSet<ItemId> = before.items.iter().map(|(i, _)| *i).collect();
-        let mut parts: Vec<Trashable> = self
-            .lists
-            .keys()
-            .filter(|l| !before.lists.contains_key(l))
-            .map(|l| Trashable::List(*l))
-            .collect();
-        parts.extend(
-            self.items
-                .iter()
-                .filter(|(i, _)| !old.contains(i))
-                .map(|(i, _)| Trashable::Item(*i)),
-        );
-        parts
-    }
-
-    /// What is here and not in `before`, each at its top level: a new board (its lists and
-    /// items go with it), a new list on an old board, a new item in an old list.
-    fn made_since(&self, before: &Self) -> Vec<Trashable> {
-        let mut made: Vec<Trashable> = self
-            .boards
-            .iter()
-            .filter(|b| !before.boards.contains(b))
-            .map(|b| Trashable::Board(*b))
-            .collect();
-        made.extend(
-            self.lists
-                .iter()
-                .filter(|(l, b)| !before.lists.contains_key(l) && before.boards.contains(b))
-                .map(|(l, _)| Trashable::List(*l)),
-        );
-        let old: HashSet<ItemId> = before.items.iter().map(|(i, _)| *i).collect();
-        made.extend(
-            self.items
-                .iter()
-                .filter(|(i, l)| !old.contains(i) && before.lists.contains_key(l))
-                .map(|(i, _)| Trashable::Item(*i)),
-        );
-        made
-    }
 }
 
 #[cfg(test)]

@@ -57,21 +57,25 @@ fn measure_the_ui_thread_during_a_large_import() {
     )
     .expect("controller");
 
-    let Begun::Job(read) = timed("ui", "begin the import", || ctl.begin_apply_import(&source))
-    else {
-        panic!("an on-disk library reads on a worker");
-    };
-    let read = timed("worker", "read and check the file", || read.run());
-    let ArchiveEnd::Again(write) = timed("ui", "take the read, hand out the write", || {
-        ctl.finish_archive(read)
-    }) else {
-        panic!("the write goes to a worker");
-    };
-    let written = timed("worker", "write (one transaction)", || write.run());
-    let end = timed("ui", "take the write: undo step, toast, refresh", || {
-        ctl.finish_archive(written)
-    });
-    assert!(matches!(end, ArchiveEnd::Imported(true)));
+    // Into an empty library, then the same file again into the full one (as new items).
+    for round in ["into an empty library", "into the full library"] {
+        println!("A3-2 | {round}");
+        let Begun::Job(read) = timed("ui", "begin the import", || ctl.begin_apply_import(&source))
+        else {
+            panic!("an on-disk library reads on a worker");
+        };
+        let read = timed("worker", "read and check the file", || read.run());
+        let ArchiveEnd::Again(write) = timed("ui", "take the read, hand out the write", || {
+            ctl.finish_archive(read)
+        }) else {
+            panic!("the write goes to a worker");
+        };
+        let written = timed("worker", "write (one transaction)", || write.run());
+        let end = timed("ui", "take the write: undo step, toast, refresh", || {
+            ctl.finish_archive(written)
+        });
+        assert!(matches!(end, ArchiveEnd::Imported(true)));
+    }
     println!(
         "A3-2 | {} items in the library",
         ctl.store().all_items().expect("items").len()
