@@ -933,7 +933,11 @@ mod tests {
         assert!(out.contains(&MaintenanceOutcome::TrashPurgeHeld), "{out:?}");
         assert_eq!(jobs.purges, 1, "no purge on the jump");
 
-        // A day later the clock has kept its date: the purge runs.
+        // The app keeps running (it ticks through the day) and the clock keeps its date: a day
+        // after the jump the purge runs.
+        clock.set(at(t0() + 2 * DAY + 12 * HOUR));
+        m.tick(&mut jobs);
+        assert_eq!(jobs.purges, 1, "still held");
         clock.set(at(t0() + 3 * DAY + HOUR));
         let out = m.tick(&mut jobs);
         assert!(

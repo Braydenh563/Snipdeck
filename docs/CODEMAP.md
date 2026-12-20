@@ -3953,22 +3953,22 @@ a_daily_backup_that_shrank_or_left_items_out_says_so | crates/snipdeck-app/src/m
 every_tick_prunes_the_recent_inbox_even_when_nothing_else_is_due | crates/snipdeck-app/src/maintenance.rs:883
 a_forward_clock_jump_holds_the_purge_for_a_day | crates/snipdeck-app/src/maintenance.rs:894
 a_jump_longer_than_a_short_retention_holds_the_purge | crates/snipdeck-app/src/maintenance.rs:919
-a_gap_shorter_than_a_long_retention_is_not_a_jump | crates/snipdeck-app/src/maintenance.rs:947
-a_month_long_gap_survives_a_restart_as_a_jump_too | crates/snipdeck-app/src/maintenance.rs:965
-the_purge_runs_on_the_first_tick_and_then_every_six_hours | crates/snipdeck-app/src/maintenance.rs:979
-backup_and_purge_wait_exactly_six_hours | crates/snipdeck-app/src/maintenance.rs:988
-blobs_are_swept_daily_to_the_second | crates/snipdeck-app/src/maintenance.rs:1006
-the_integrity_check_runs_weekly_to_the_second | crates/snipdeck-app/src/maintenance.rs:1026
-a_backup_that_exists_already_is_not_reported_but_counts_as_run | crates/snipdeck-app/src/maintenance.rs:1047
-a_failed_job_is_tried_again_at_the_next_tick | crates/snipdeck-app/src/maintenance.rs:1066
-a_failed_backup_or_trash_purge_is_a_danger_toast_naming_the_cause | crates/snipdeck-app/src/maintenance.rs:1109
-problems_become_a_danger_toast_and_a_clean_check_does_not | crates/snipdeck-app/src/maintenance.rs:1133
-the_state_survives_a_restart | crates/snipdeck-app/src/maintenance.rs:1160
-a_missing_or_damaged_file_means_everything_is_due | crates/snipdeck-app/src/maintenance.rs:1199
-unknown_and_missing_fields_are_tolerated | crates/snipdeck-app/src/maintenance.rs:1222
-a_clock_set_back_does_not_stall_the_jobs | crates/snipdeck-app/src/maintenance.rs:1235
-a_new_crash_report_is_announced_once | crates/snipdeck-app/src/maintenance.rs:1247
-a_report_written_while_running_is_announced_on_the_next_tick_once | crates/snipdeck-app/src/maintenance.rs:1299
+a_gap_shorter_than_a_long_retention_is_not_a_jump | crates/snipdeck-app/src/maintenance.rs:951
+a_month_long_gap_survives_a_restart_as_a_jump_too | crates/snipdeck-app/src/maintenance.rs:969
+the_purge_runs_on_the_first_tick_and_then_every_six_hours | crates/snipdeck-app/src/maintenance.rs:983
+backup_and_purge_wait_exactly_six_hours | crates/snipdeck-app/src/maintenance.rs:992
+blobs_are_swept_daily_to_the_second | crates/snipdeck-app/src/maintenance.rs:1010
+the_integrity_check_runs_weekly_to_the_second | crates/snipdeck-app/src/maintenance.rs:1030
+a_backup_that_exists_already_is_not_reported_but_counts_as_run | crates/snipdeck-app/src/maintenance.rs:1051
+a_failed_job_is_tried_again_at_the_next_tick | crates/snipdeck-app/src/maintenance.rs:1070
+a_failed_backup_or_trash_purge_is_a_danger_toast_naming_the_cause | crates/snipdeck-app/src/maintenance.rs:1113
+problems_become_a_danger_toast_and_a_clean_check_does_not | crates/snipdeck-app/src/maintenance.rs:1137
+the_state_survives_a_restart | crates/snipdeck-app/src/maintenance.rs:1164
+a_missing_or_damaged_file_means_everything_is_due | crates/snipdeck-app/src/maintenance.rs:1203
+unknown_and_missing_fields_are_tolerated | crates/snipdeck-app/src/maintenance.rs:1226
+a_clock_set_back_does_not_stall_the_jobs | crates/snipdeck-app/src/maintenance.rs:1239
+a_new_crash_report_is_announced_once | crates/snipdeck-app/src/maintenance.rs:1251
+a_report_written_while_running_is_announced_on_the_next_tick_once | crates/snipdeck-app/src/maintenance.rs:1303
 
 ### crates/snipdeck-app/src/master_job.rs
 
