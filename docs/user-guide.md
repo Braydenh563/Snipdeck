@@ -750,8 +750,10 @@ With **Show Snipdeck in the Explorer right-click menu** on (Settings ▸ **Openi
 default), right-clicking a file in File Explorer offers two entries, whether or not Snipdeck is already
 running (it starts if it is not):
 
-- **Save to Snipdeck** saves the file's content as a new item at the top of the list the Panel shows: a text
-  file becomes a Text item, a PNG picture an Image item. Anything else (a folder, a program, a JPEG, a file
+- **Save contents to Snipdeck** saves what is inside the file as a new item at the top of the list the Panel shows: a text
+  file (`.txt`, `.html`, `.csv`, source code and so on) becomes a Text item holding its text, a PNG picture an Image item.
+  The file itself is not kept, and the toast says so ("Added to … as text. The file itself is not kept."). To keep
+  a whole file that pastes as a file, make a **File** item instead (New item ▸ **File** ▸ **Browse**). Anything else (a folder, a program, a JPEG, a file
   that is empty, not text or over **2 MB**, a file whose content is only in the cloud such as a OneDrive
   "online only" file, or one that does not answer within two seconds) is skipped and the toast says so. Text that
   looks like a secret is saved as Sensitive; if the library is locked behind a master password, or this PC
@@ -768,7 +770,7 @@ selected. Files on a network share are saved only through a mapped drive letter;
 
 `Snipdeck.bat` passes extra options to the app: `--hidden` starts with the Panel hidden, `--dark` forces the
 dark theme for this run, and `--data-dir <folder>` uses another library folder. `--save-files <file>...` and
-`--save-paths <file>...` are what the Explorer entries run: they save the files like **Save to Snipdeck** and
+`--save-paths <file>...` are what the Explorer entries run: they save the files like **Save contents to Snipdeck** and
 **Save path to Snipdeck**, in the running Snipdeck or in a new one. `Snipdeck.bat demo` opens a
 sample library that is kept in memory and saves nothing.
 
