@@ -1,12 +1,11 @@
 # a3-audit-perf-platform
 
 ## Done
-- branch created
+- harness, all store/portable measurements, A2-14..18 re-check, unread files, report drafted
 
 ## Next
-- Part 1 bench harness (store open, search, import 1k/5k/10k, export, RSS)
-- Part 2 re-check A2-14..18 + unread files
-- write docs/reviews/audit-2026-12-20-perf-platform.md, gate, PR
+- app budget numbers (build pending) into the report placeholders APP_BUDGET_*
+- gate --changed, push, PR, message parent
 
 ## Blocked
 - none
