@@ -311,3 +311,48 @@ fn a_locked_library_saves_the_plain_files_with_undo_and_counts_the_secrets() {
     w.ctl.undo();
     assert_eq!(w.ctl.view().rows.len(), 4, "one Undo removes both");
 }
+
+/// Owner, 2026-12-20: a file's path saved from Explorer "saved to the top of My Snippets ...
+/// while the Panel was on the Colours picker tab". With a palette shown, the save goes to an
+/// ordinary list of the same board and the toast names it; a palette never gets text.
+#[test]
+fn a_save_while_the_panel_shows_a_palette_goes_to_an_ordinary_list_and_names_it() {
+    use crate::controller::colour_ctl::SaveTarget;
+    let dir = tempfile::tempdir().expect("dir");
+    let paths = files_in(&dir, &[("notes.txt", b"remember this")]);
+    let mut w = world();
+    assert!(w.ctl.save_colour(
+        snipdeck_colour::Rgba8::rgb(58, 123, 213),
+        SaveTarget::NewPalette
+    ));
+    let palette = w.ctl.colour_save_targets().last().expect("palette").id;
+    let tab = w
+        .ctl
+        .view()
+        .tabs
+        .iter()
+        .position(|t| t.palette)
+        .expect("the palette's tab");
+    w.ctl.select_tab(tab);
+    let before = w.ctl.store().items(palette).expect("items").len();
+    w.ctl.explorer_save(&batch(SaveMode::Paths, &paths, 0));
+    assert_eq!(
+        w.ctl.store().items(palette).expect("items").len(),
+        before,
+        "nothing lands in the palette"
+    );
+    let toast = w.ctl.view().toast.expect("toast");
+    let ToastMessage::AddedTo { list, count: 1 } = toast.message else {
+        panic!("{:?}", toast.message);
+    };
+    let store = w.ctl.store();
+    let home = store
+        .boards()
+        .expect("boards")
+        .iter()
+        .flat_map(|b| store.lists(b.id).expect("lists"))
+        .find(|l| l.name.as_str() == list)
+        .expect("the named list exists");
+    assert_ne!(home.view, snipdeck_core::ListView::Palette);
+    assert!(toast.undo, "{list}");
+}

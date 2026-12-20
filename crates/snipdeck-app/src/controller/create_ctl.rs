@@ -328,13 +328,20 @@ where
     }
 
     /// "Save contents to Snipdeck" / "Save path to Snipdeck" from Explorer's menu: one item per selected
-    /// file, at the top of the list the Panel shows, as one history step with the usual toast.
+    /// file, at the top of the list the Panel last showed ([`capture::outside_list`]: never a
+    /// palette), as one history step with the usual toast, which names that list.
     /// Text that looks like a secret is saved Sensitive and sealed: the library key is opened (or
     /// made) first, without a window, because the request can arrive while Snipdeck is hidden.
     /// When it cannot be (a master password and a locked library, or no key protection on the
     /// machine) those files are left out and counted, never stored plain. Files are read on the
     /// calling thread, which the size cap and the file count keep short.
+    ///
+    /// Explorer is in front then, so the toast is shown on screen whatever Snipdeck shows.
     pub fn explorer_save(&mut self, batch: &SaveBatch) {
+        self.with_outside(true, |ctl| ctl.explorer_save_now(batch));
+    }
+
+    fn explorer_save_now(&mut self, batch: &SaveBatch) {
         self.main_fresh();
         let (loaded, unreadable) = explorer_save::load(batch);
         let skipped = unreadable + batch.left_out;
@@ -342,14 +349,19 @@ where
             self.show_toast(neutral(ToastMessage::FilesNotAdded));
             return;
         }
-        let Some(list) = self.new_item_list(Origin::Panel) else {
-            self.show_toast(neutral(ToastMessage::NoListToSave));
-            return;
+        let shown = self.model.list().map(|l| l.id);
+        let destination = match capture::outside_list(&self.store, shown) {
+            Ok(Some(destination)) => destination,
+            Ok(None) => {
+                self.show_toast(neutral(ToastMessage::NoListToSave));
+                return;
+            }
+            Err(_) => {
+                self.show_toast(failed());
+                return;
+            }
         };
-        let Ok(Some(destination)) = capture::default_list(&self.store, Some(list)) else {
-            self.show_toast(failed());
-            return;
-        };
+        let list = destination.id;
         let sealed = !loaded.iter().any(Loaded::is_secret) || self.ensure_key(true).is_ok();
         let now = self.clock.now();
         let mut made = Vec::new();

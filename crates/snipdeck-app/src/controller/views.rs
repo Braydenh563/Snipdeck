@@ -171,6 +171,10 @@ pub struct ToastView {
     pub edit: bool,
     /// It carries an "Open log" button ([`Controller::toast_action`](crate::controller::Controller::toast_action)).
     pub open_log: bool,
+    /// It answers something done outside Snipdeck's windows (a paste into another app, the
+    /// capture hotkey pressed in one, Explorer's menu). That app is in front, so the toast
+    /// window shows it even while the Main window or Settings is open behind it.
+    pub outside: bool,
 }
 
 /// The Picker window's content.
