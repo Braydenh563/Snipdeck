@@ -16,7 +16,7 @@ use snipdeck_platform::{
     keys::{Key, KeyEvent},
     payload::{Data, FilePayload, Payload},
     pipeline::{self, Clipboard, Env, Keyboard, Timing},
-    route::Route,
+    route::{CopyReason, Route},
 };
 use snipdeck_store::{BlobStore, ItemRepo, TriggerRepo};
 
