@@ -149,10 +149,26 @@ fn a_mark_never_splits_an_accent_an_emoji_sequence_or_a_flag() {
 }
 
 #[test]
+fn a_mark_at_the_ragged_edges_of_a_text() {
+    let u = |t| formatted_plain(t, TextFormat::Underline);
+    // A joiner the text ends on joins nothing: its cluster is still marked.
+    assert_eq!(u("a\u{200D}"), "a\u{200D}\u{332}");
+    // An accent with no letter before it is its own cluster.
+    assert_eq!(u("\u{301}a"), "\u{301}\u{332}a\u{332}");
+    // Three regional indicators: one flag and one left over.
+    assert_eq!(u("🇳🇿🇳"), "🇳🇿\u{332}🇳\u{332}");
+    // A lone carriage return is a line end as well.
+    assert_eq!(u("a\rb"), "a\u{332}\rb\u{332}");
+}
+
+#[test]
 fn the_plain_flavour_goes_back_to_the_typed_letters() {
     // What the Styles editor does with a pasted decorated text: `unstyle` gives the letters back.
     for f in TextFormat::ALL {
-        assert_eq!(unstyle(&formatted_plain("Hello World 12", f)), "Hello World 12");
+        assert_eq!(
+            unstyle(&formatted_plain("Hello World 12", f)),
+            "Hello World 12"
+        );
     }
 }
 

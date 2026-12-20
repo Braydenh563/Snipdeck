@@ -172,16 +172,16 @@ where
     /// #15). A blank text writes nothing.
     pub fn use_formatted_text(
         &mut self,
-        text: String,
+        text: &str,
         format: snipdeck_symbols::TextFormat,
         mode: UseMode,
     ) -> UseResult {
         if text.trim().is_empty() {
             return UseResult::Failed;
         }
-        let html = snipdeck_symbols::formatted_html(&text, format);
-        let rtf = snipdeck_symbols::formatted_rtf(&text, format);
-        let plain = snipdeck_symbols::formatted_plain(&text, format);
+        let html = snipdeck_symbols::formatted_html(text, format);
+        let rtf = snipdeck_symbols::formatted_rtf(text, format);
+        let plain = snipdeck_symbols::formatted_plain(text, format);
         let Some(payload) = Payload::new(vec![Data::Text(plain), Data::Html(html), Data::Rtf(rtf)])
         else {
             return UseResult::Failed;

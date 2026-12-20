@@ -163,7 +163,9 @@ fn marked(text: &str, mark: char) -> String {
             flag_open = false;
         }
         // Inside a cluster: this character joins the next, or the next belongs to this one.
-        if c == '\u{200D}' || chars.peek().copied().is_some_and(extends) {
+        // (A joiner the text ends on joins nothing: the cluster it closes still gets its mark.)
+        if (c == '\u{200D}' && chars.peek().is_some()) || chars.peek().copied().is_some_and(extends)
+        {
             continue;
         }
         out.push(mark);

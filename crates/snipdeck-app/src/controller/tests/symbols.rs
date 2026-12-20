@@ -765,7 +765,7 @@ fn header_number(data: &[u8], key: &str) -> usize {
 fn a_formatted_copy_writes_the_text_the_html_fragment_and_the_rtf_together() {
     let mut w = world();
     let result = w.ctl.use_formatted_text(
-        "Hi <you>".into(),
+        "Hi <you>",
         snipdeck_symbols::TextFormat::Bold,
         UseMode::Copy,
     );
@@ -786,7 +786,7 @@ fn a_formatted_copy_writes_the_text_the_html_fragment_and_the_rtf_together() {
 fn the_html_of_a_formatted_copy_gets_correct_cf_html_offsets() {
     let mut w = world();
     w.ctl.use_formatted_text(
-        "Hé 😀".into(),
+        "Hé 😀",
         snipdeck_symbols::TextFormat::Underline,
         UseMode::Copy,
     );
@@ -817,11 +817,9 @@ fn the_html_of_a_formatted_copy_gets_correct_cf_html_offsets() {
 #[test]
 fn a_formatted_paste_goes_to_the_target_with_every_format_and_names_nothing_odd() {
     let mut w = world();
-    let result = w.ctl.use_formatted_text(
-        "Hi".into(),
-        snipdeck_symbols::TextFormat::Italic,
-        UseMode::Paste,
-    );
+    let result =
+        w.ctl
+            .use_formatted_text("Hi", snipdeck_symbols::TextFormat::Italic, UseMode::Paste);
     assert!(
         matches!(result, UseResult::Done(UseOutcome::Pasted)),
         "{result:?}"
@@ -837,11 +835,8 @@ fn a_formatted_paste_goes_to_the_target_with_every_format_and_names_nothing_odd(
 fn a_blank_formatted_text_writes_nothing() {
     let mut w = world();
     assert_eq!(
-        w.ctl.use_formatted_text(
-            String::new(),
-            snipdeck_symbols::TextFormat::Bold,
-            UseMode::Copy
-        ),
+        w.ctl
+            .use_formatted_text("", snipdeck_symbols::TextFormat::Bold, UseMode::Copy),
         UseResult::Failed
     );
     assert_eq!(w.ctl.services().clipboard.written.len(), 0);

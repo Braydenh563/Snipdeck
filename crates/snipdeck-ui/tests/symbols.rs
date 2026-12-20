@@ -1629,7 +1629,10 @@ fn the_formatted_rows_draw_their_format_on_the_sample() {
     // Underline and strike: one line each, the underline low in the row, the strike near its middle.
     let (u, k) = (line_rows(&under), line_rows(&strike));
     assert!(!u.is_empty() && !k.is_empty(), "lines: {u:?} {k:?}");
-    assert!(u.len() <= 2 && k.len() <= 2, "one thin line each: {u:?} {k:?}");
+    assert!(
+        u.len() <= 2 && k.len() <= 2,
+        "one thin line each: {u:?} {k:?}"
+    );
     let mid = under.len() / 2;
     assert!(u[0] > mid + 4, "the underline is under the letters: {u:?}");
     assert!(
@@ -1647,7 +1650,11 @@ fn the_formatted_rows_draw_their_format_on_the_sample() {
             .collect()
     };
     let regular = without(&under, &u);
-    assert_eq!(regular, without(&strike, &k), "the same letters under both lines");
+    assert_eq!(
+        regular,
+        without(&strike, &k),
+        "the same letters under both lines"
+    );
     // Bold is heavier than regular; italic is the regular weight on other pixels; bold italic is both.
     let (r, b, i, bi) = (
         ink_count(&regular),
@@ -1656,9 +1663,20 @@ fn the_formatted_rows_draw_their_format_on_the_sample() {
         ink_count(&without(&both, &[])),
     );
     assert!(b * 10 >= r * 11, "bold {b} is heavier than regular {r}");
-    assert!(bi * 10 >= i * 11, "bold italic {bi} is heavier than italic {i}");
-    assert_ne!(without(&italic, &[]), regular, "italic is not the upright letters");
-    assert_ne!(without(&both, &[]), without(&bold, &[]), "bold italic slants");
+    assert!(
+        bi * 10 >= i * 11,
+        "bold italic {bi} is heavier than italic {i}"
+    );
+    assert_ne!(
+        without(&italic, &[]),
+        regular,
+        "italic is not the upright letters"
+    );
+    assert_ne!(
+        without(&both, &[]),
+        without(&bold, &[]),
+        "bold italic slants"
+    );
 }
 
 /// Reset sits beside Undo on the Styles tab only, is off while there is nothing to reset, says in its description
@@ -1668,10 +1686,15 @@ fn reset_is_a_styles_tool_that_says_what_it_resets() {
     let s = open(320, false, 5, style_rows);
     let resets = Rc::new(RefCell::new(0));
     let r = Rc::clone(&resets);
-    s.h.component.on_symbol_style_reset(move || *r.borrow_mut() += 1);
+    s.h.component
+        .on_symbol_style_reset(move || *r.borrow_mut() += 1);
     let _ = render(&s);
     let reset = tool(&s, "Reset");
-    assert_eq!(reset.accessible_enabled(), Some(false), "nothing to reset yet");
+    assert_eq!(
+        reset.accessible_enabled(),
+        Some(false),
+        "nothing to reset yet"
+    );
     assert_eq!(
         reset.accessible_description().as_deref(),
         Some("Take every style off all the text")
@@ -1731,14 +1754,19 @@ fn the_styles_tools_wrap_to_a_second_line_instead_of_leaving_the_window() {
     );
     assert!(boxes[4].2 <= 320.0 - 8.0, "inside the window: {boxes:?}");
     for pair in boxes.windows(2) {
-        assert!(pair[0].2 <= pair[1].0, "left to right, no overlap: {boxes:?}");
+        assert!(
+            pair[0].2 <= pair[1].0,
+            "left to right, no overlap: {boxes:?}"
+        );
     }
 
     let narrow = open(240, false, 5, style_rows);
     let _ = render(&narrow);
     let boxes = tool_boxes(&narrow);
     assert!(
-        boxes.iter().all(|b| b.0 >= 8.0 - 0.5 && b.2 <= 240.0 - 8.0 + 0.5),
+        boxes
+            .iter()
+            .all(|b| b.0 >= 8.0 - 0.5 && b.2 <= 240.0 - 8.0 + 0.5),
         "every tool inside a 240 px Panel: {boxes:?}"
     );
     assert!(
@@ -1756,6 +1784,7 @@ fn the_styles_tools_wrap_to_a_second_line_instead_of_leaving_the_window() {
         .iter()
         .map(|r| r.absolute_position().y)
         .fold(f32::MAX, f32::min);
-    let tools_bottom = tool(&narrow, "Find").absolute_position().y + tool(&narrow, "Find").size().height;
+    let tools_bottom =
+        tool(&narrow, "Find").absolute_position().y + tool(&narrow, "Find").size().height;
     assert!(first_row >= tools_bottom, "{first_row} vs {tools_bottom}");
 }

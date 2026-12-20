@@ -263,7 +263,10 @@ mod tests {
         e.select(world, bold.len());
         assert!(e.has_selection() && e.can_reset());
         let sel = e.reset().expect("changed");
-        assert_eq!(e.text(), format!("{} World", fancy("Hello", FancyStyle::Bold)));
+        assert_eq!(
+            e.text(),
+            format!("{} World", fancy("Hello", FancyStyle::Bold))
+        );
         assert_eq!(&e.text()[sel], "World", "the reset part stays selected");
         assert!(!e.can_reset(), "the selection is plain now");
         // No selection: Reset takes it off everything.
@@ -274,7 +277,10 @@ mod tests {
         assert_eq!(e.text(), "Hello World");
         // Each Reset was one Undo step.
         e.undo().expect("first");
-        assert_eq!(e.text(), format!("{} World", fancy("Hello", FancyStyle::Bold)));
+        assert_eq!(
+            e.text(),
+            format!("{} World", fancy("Hello", FancyStyle::Bold))
+        );
         e.undo().expect("second");
         assert_eq!(e.text(), bold);
     }

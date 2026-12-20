@@ -1493,7 +1493,7 @@ where
                     }
                     if let Some((format, text)) = g.formatted_at(flat) {
                         core.act_effects(|ctl| {
-                            let used = ctl.use_formatted_text(text, format, mode);
+                            let used = ctl.use_formatted_text(&text, format, mode);
                             ctl.after_use(&used)
                         });
                     }
