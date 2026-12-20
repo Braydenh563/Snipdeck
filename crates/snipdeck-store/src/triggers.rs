@@ -106,7 +106,7 @@ pub(crate) fn free_item(conn: &Connection, item: [u8; 16]) -> Result<()> {
     Ok(())
 }
 
-/// The codes in use, read once, for a run of [`TriggerBook::set`] calls that would otherwise
+/// The codes in use, read once, for a run of [`Batch::set_trigger_in`](crate::Batch::set_trigger_in) calls that would otherwise
 /// each read every stored code again (audit 2026-12-20, A3-1: an import of n codes cost n²).
 ///
 /// It mirrors the `triggers` table as it was when it was read and is kept up to date by its own
