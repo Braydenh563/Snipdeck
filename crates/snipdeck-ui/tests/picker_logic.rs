@@ -742,7 +742,7 @@ ui_tests! {
             assert!((height - fixed).abs() < 0.5, "{scope:?}, empty: {height}");
         }
         // Larger text makes the window taller, by the same amount for any number of results.
-        ui.global::<SystemLook>().set_text_scale(2.25);
+        ui.global::<SystemLook<'_>>().set_text_scale(2.25);
         settle();
         let empty = ui.get_content_height();
         assert!(empty > fixed, "larger text, empty: {empty}");
