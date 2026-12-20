@@ -1,5 +1,5 @@
 mode: continue
-status: active
+status: done   # 2026-12-20 hub: stale 2026-11-29 order; #39 #40 and later items merged long ago; superseded by the 2026-12-20 Fable plan
 max-continues: 80
 max-idle-minutes: 60
 finish-up-line: 85%
