@@ -451,10 +451,8 @@ macro_rules! repo_impls {
             }
 
             fn usage_counter(&self) -> u64 {
-                {
-                    let r = self.reader();
-                    r.quiet.uses.get() + r.quiet.outside.get()
-                }
+                let r = self.reader();
+                r.quiet.uses.get() + r.quiet.outside.get()
             }
 
             fn item(&self, id: ItemId) -> Result<Item> {
