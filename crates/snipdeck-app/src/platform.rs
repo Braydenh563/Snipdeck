@@ -434,7 +434,10 @@ mod imp {
             }
         })
         .map_err(|e| format!("hotkey service: {e}"))?;
-        let tracker = Rc::new(TargetTracker::install(on_target_changed, on_foreign_foreground));
+        let tracker = Rc::new(TargetTracker::install(
+            on_target_changed,
+            on_foreign_foreground,
+        ));
         let panel_tracker = Rc::clone(&tracker);
         let popup_tracker = Rc::clone(&tracker);
 

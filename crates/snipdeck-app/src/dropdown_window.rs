@@ -836,7 +836,10 @@ mod tests {
         i_slint_backend_testing::mock_elapsed_time(HAND_BACK_GRACE - Duration::from_millis(1));
         assert!(HANDED_BACK.get(), "still within the grace");
         i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
-        assert!(!HANDED_BACK.get(), "after it, a foreign window in front closes the lists");
+        assert!(
+            !HANDED_BACK.get(),
+            "after it, a foreign window in front closes the lists"
+        );
     }
 
     #[test]

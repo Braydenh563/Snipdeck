@@ -572,6 +572,7 @@ fn the_panel_that_asked_for_the_unlock_comes_back_once_it_is_done() {
     assert!(r.ctl.take_pending().contains(&Effect::OpenUnlock));
     // The unlock window took the foreground; a Panel that hides when clicked away is gone.
     r.ctl.set_on_top(false);
+    r.advance(Duration::from_secs(1));
     assert_eq!(r.ctl.on_foreground_changed(), [Effect::HidePanel]);
 
     r.ctl.unlock_with_password(password()).expect("unlock");
@@ -601,6 +602,7 @@ fn a_second_ask_keeps_what_the_first_one_saw() {
     let _ = r.ctl.show();
     let _ = r.ctl.use_item(r.id, UseMode::Copy);
     r.ctl.set_on_top(false);
+    r.advance(Duration::from_secs(1));
     assert_eq!(r.ctl.on_foreground_changed(), [Effect::HidePanel]);
     // Asked again from somewhere else (a toast's Unlock) with the Panel hidden by then.
     r.ctl.request_unlock();
@@ -612,6 +614,8 @@ fn a_second_ask_keeps_what_the_first_one_saw() {
 #[test]
 fn an_unlock_asked_for_without_the_panel_does_not_show_it() {
     let mut r = with_password().restart();
+    // The Panel is not up (the rig starts with it shown).
+    let _ = r.ctl.hide();
     let _ = r.ctl.use_item(r.id, UseMode::Copy);
     let _ = r.ctl.take_pending();
     r.ctl.unlock_with_password(password()).expect("unlock");
