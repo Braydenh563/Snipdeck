@@ -11,8 +11,8 @@
 use std::{cell::Cell, rc::Rc};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
-use slint::{ComponentHandle, ModelRc, VecModel};
-use snipdeck_ui::{ColourState, ColourSwatch, PanelWindow, testing::Harness};
+use slint::{ComponentHandle, ModelRc, VecModel, platform::WindowEvent};
+use snipdeck_ui::{ColourFormatRow, ColourState, ColourSwatch, PanelWindow, testing::Harness};
 
 #[path = "support/panel_fixture.rs"]
 mod fixture;
@@ -82,4 +82,39 @@ fn clear_and_remove_all_show_only_with_colours_fit_the_panel_and_report_their_cl
         b.invoke_accessible_default_action();
     }
     assert_eq!((cleared.get(), removed.get()), (1, 1));
+}
+
+/// Remove all takes its own button away with the last saved colour: the keyboard must land on a stop that is still
+/// there (review of #17), here the format rows, where Enter uses the first row.
+#[test]
+fn after_remove_all_the_keyboard_is_on_the_format_rows() {
+    let h = open();
+    let state = h.component.global::<ColourState<'_>>();
+    state.set_saved(swatches(2));
+    state.set_formats(ModelRc::new(VecModel::from(vec![ColourFormatRow {
+        label: "HEX".into(),
+        value: "#0050c8".into(),
+        is_default: true,
+        can_be_default: true,
+    }])));
+    let weak = h.component.as_weak();
+    state.on_saved_cleared(move || {
+        let ui = weak.unwrap();
+        ui.global::<ColourState<'_>>().set_saved(swatches(0));
+    });
+    let used = Rc::new(Cell::new(-1));
+    let u = Rc::clone(&used);
+    state.on_format_used(move |i| u.set(i));
+    let _ = h.render_settled();
+
+    buttons(&h, "Remove all")[0].invoke_accessible_default_action();
+    let _ = h.render_settled();
+    assert_eq!(buttons(&h, "Remove all").len(), 0, "the button went");
+    for event in [
+        WindowEvent::KeyPressed { text: "\n".into() },
+        WindowEvent::KeyReleased { text: "\n".into() },
+    ] {
+        h.component.window().dispatch_event(event);
+    }
+    assert_eq!(used.get(), 0, "Enter reached the first format row");
 }

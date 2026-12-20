@@ -193,6 +193,27 @@ fn remove_all_trashes_every_saved_colour_as_one_undo_step() {
     assert_eq!(w.ctl.colour_view().saved, []);
 }
 
+/// A list holds what the user put there: Remove all takes the colours and nothing else (review of #17).
+#[test]
+fn remove_all_leaves_a_snippet_that_is_not_a_colour_in_the_list() {
+    let mut w = world();
+    w.ctl.save_colour(BLUE, SaveTarget::Home);
+    let list = colours_list(&w).unwrap();
+    w.ctl.open_saved_colours();
+    quick(&mut w, "a plain note");
+    assert_eq!(items_of(&w, list).len(), 2, "the note went to the list");
+    w.ctl.delete_all_saved_colours();
+    let left: Vec<String> = items_of(&w, list).into_iter().map(|(_, t)| t).collect();
+    assert_eq!(left, ["a plain note"]);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::ItemsTrashed { count: 1 }
+    );
+    w.ctl.undo();
+    assert_eq!(items_of(&w, list).len(), 2);
+    assert_eq!(w.ctl.colour_view().saved, [BLUE]);
+}
+
 #[test]
 fn a_busy_clipboard_toasts_and_remembers_nothing() {
     let mut w = build(Opts {
