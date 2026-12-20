@@ -328,7 +328,10 @@ mod tests {
         };
         let files = r"Software\Classes\*\shell\Snipdeck.SaveFile";
         let path = r"Software\Classes\*\shell\Snipdeck.SavePath";
-        assert_eq!(of(files, Some("MUIVerb")), Some("Save contents to Snipdeck"));
+        assert_eq!(
+            of(files, Some("MUIVerb")),
+            Some("Save contents to Snipdeck")
+        );
         assert_eq!(of(path, Some("MUIVerb")), Some("Save path to Snipdeck"));
         for key in [files, path] {
             assert_eq!(of(key, Some("MultiSelectModel")), Some("Document"));
