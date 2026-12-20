@@ -1,16 +1,15 @@
-# a2-audit-security
+# A2 security audit: remaining work
 
 ## Done
-- oriented, read A1 coverage + security-v1
-- crypto read (aead, key, keyring, envelope, hello, store keys.rs, dpapi, key_provider, master_job, lock_ctl, hello_ctl)
-- findings so far (to write up): rotation orphans sensitive items in older backups (no key record in a
-  backup, import uses the current DEK); key record lives only in snipdeck.db; parked sensitive editor lost
-  after password change while locked (lock_ctl.rs:513-540, editor_ctl.rs:553/597); viewer_pics kept after
-  lock (main_ctl/detail.rs:279); KeyUnavailable toast copy; open_with_key takes any key
+- Crypto, key handling, lock/unlock, backups key handling (lead): A2-1..A2-6.
+- trash/batch/recent/import body (agent, spot-checked): A2-7..A2-13.
+- Platform security (agent, NOT re-checked): A2-14..A2-18.
+- Report: docs/reviews/audit-2026-12-20-security.md; gate --changed passed.
 
 ## Next
-- merge agent results (platform: opus; trash/batch/recent/import: sonnet), verify their file:line
-- write docs/reviews/audit-2026-12-20-security.md, gate --changed, PR, message @parent
+- Nothing in this session (context ceiling).
 
-## Blocked
-- none
+## Blocked / owed
+- No finding reproduced by a test; nothing run on Windows.
+- A2-14..A2-18 lines need a second read.
+- Unread files are listed under "Not finished" in the report.
