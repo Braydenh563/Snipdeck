@@ -127,7 +127,7 @@ More in [`tools/launcher/README.md`](tools/launcher/README.md).
 - **Templates.** Insert `{date}`, `{time}` or your own date format. Fields and choices ask you
   for a value each time.
 - **Quick capture.** Press `Ctrl+Alt+C` (change it in Settings) to save the text you have selected, or else the clipboard text, as a new item.
-- **Explorer right-click menu.** **Save to Snipdeck** and **Save path to Snipdeck** on a file in File Explorer, on by default (Settings turns it off).
+- **Explorer right-click menu.** **Save contents to Snipdeck** and **Save path to Snipdeck** on a file in File Explorer, on by default (Settings turns it off).
 - **Recent copies.** Asks first: nothing is kept until you say Yes (one switch in Settings changes it). Keeps what you copy for 7 days (last 200 copies), skips password managers and
   Sensitive items, and lets you save a copy to a list.
 - **Import.** Bring in a `.snipdeck` file or data from other expanders (Ditto, CopyQ, Espanso, Beeftext,

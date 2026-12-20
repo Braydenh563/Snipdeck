@@ -906,7 +906,7 @@ pub struct Settings {
     /// can unlock after a restart. Empty: none. It opens nothing without a signature from the
     /// Hello credential; the controller writes and clears it, no setting screen shows it.
     pub hello_copy: String,
-    /// "Save to Snipdeck" and "Save path to Snipdeck" in Explorer's right-click menu. On by
+    /// "Save contents to Snipdeck" and "Save path to Snipdeck" in Explorer's right-click menu. On by
     /// default: an install that has never stored the choice gets them.
     pub explorer_menu: bool,
     /// The Panel has a taskbar button (and an Alt+Tab entry). Off by default: the tray icon and
