@@ -1,5 +1,5 @@
 mode: continue
-status: stopped (no commit in 60 minutes)
+status: active
 max-continues: 80
 max-idle-minutes: 60
 finish-up-line: 85%
