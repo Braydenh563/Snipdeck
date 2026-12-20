@@ -13,13 +13,17 @@
 //! (`#{dateTime:...}`, whose format is Qt's, `#{powershell:...}`, `#{combo:...}`,
 //! `#{envVar:...}`, `#{upper:...}`, ...) stays as written, with a note.
 //!
-//! The file is read whole (at most `Limits::max_json_bytes`); `serde_json`'s recursion limit
-//! turns deep nesting into an error.
+//! The file is read whole (at most `Limits::max_json_bytes`) but parsed as a stream: no tree of it
+//! is built, junk elements are skipped without keeping them, and the scan stops at `max_items`
+//! snips or four times that many elements. `serde_json`'s recursion limit turns deep nesting
+//! into an error.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
+use std::fmt;
 use std::path::Path;
 
-use serde_json::Value;
+use serde::de::{self, DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use snipdeck_core::Timestamp;
 
 use crate::decoded::Decoded;
@@ -56,69 +60,437 @@ fn decode_beeftext_bytes(
     let mut report = ImportReport::default();
     let (text, how) = decode_text(bytes);
     note_lossy(how, "the Beeftext file", &mut report);
-    let root: Value = serde_json::from_str(&text)
-        .map_err(|_| Error::malformed("the Beeftext file", "it is not valid JSON"))?;
-    let (groups, combos) = match &root {
-        Value::Array(combos) => (None, combos),
-        Value::Object(map) => match map.get("combos") {
-            Some(Value::Array(combos)) => (map.get("groups"), combos),
-            _ => {
-                return Err(Error::malformed(
-                    "the Beeftext file",
-                    "it has no list of combos",
-                ));
+    let parsed = parse_combos(&text, options.limits.max_items, report)?;
+    decode_snips(
+        parsed.snips,
+        ("Imported from Beeftext", "Beeftext"),
+        now,
+        options,
+        parsed.report,
+    )
+}
+
+/// What one parse of the file collected.
+struct Parsed {
+    snips: Vec<Snip>,
+    report: ImportReport,
+    /// Array elements looked at (combos, junk or not): the count the limits are held to.
+    looked_at: usize,
+    max_items: usize,
+    /// Group uuid to name.
+    names: HashMap<String, String>,
+    /// The group uuid of each snip in `snips`, resolved once the whole file is read (the groups
+    /// may come after the combos).
+    group_of: Vec<Option<String>>,
+    /// A limit ended the scan on purpose.
+    stopped: bool,
+}
+
+impl Parsed {
+    fn truncated(&mut self, reason: String) {
+        self.report.warn(Warning::Truncated { reason });
+        self.stopped = true;
+    }
+
+    /// Takes the next element of the combos. `false` means the scan is over (a limit was hit).
+    fn take(&mut self, combo: &Combo) -> bool {
+        if self.stopped {
+            return false;
+        }
+        if self.looked_at >= self.max_items.saturating_mul(4) {
+            self.truncated(format!(
+                "stopped after looking at {} entries",
+                self.looked_at
+            ));
+            return false;
+        }
+        self.looked_at += 1;
+        let label = format!("combo {}", self.looked_at);
+        let Some(snippet) = combo.snippet.as_deref().or(combo.text.as_deref()) else {
+            self.report.items_skipped += 1;
+            self.report.warn(Warning::Empty { name: label });
+            return true;
+        };
+        let name = combo.name.as_deref().filter(|n| !n.trim().is_empty());
+        let body = convert(snippet, name.unwrap_or(&label), &mut self.report);
+        self.snips.push(Snip {
+            group: None,
+            name: name.map(str::to_owned),
+            abbreviations: combo.keyword.iter().cloned().collect(),
+            typed: true,
+            body,
+        });
+        self.group_of.push(combo.group.clone());
+        // The cut is reported here: the shared decoder does not count a blank snippet, so it
+        // cannot tell that combos past this one were never read.
+        if self.snips.len() > self.max_items {
+            self.snips.pop();
+            self.group_of.pop();
+            self.truncated("too many snippets".to_owned());
+            return false;
+        }
+        true
+    }
+}
+
+/// The fields of a combo the importer reads. A field that is not a string is `None`; the last
+/// of a repeated key wins.
+#[derive(Default)]
+struct Combo {
+    snippet: Option<String>,
+    text: Option<String>,
+    name: Option<String>,
+    group: Option<String>,
+    keyword: Option<String>,
+}
+
+macro_rules! ignore_scalars {
+    ($value:expr) => {
+        fn visit_bool<E: de::Error>(self, _: bool) -> core::result::Result<Self::Value, E> {
+            Ok($value)
+        }
+        fn visit_i64<E: de::Error>(self, _: i64) -> core::result::Result<Self::Value, E> {
+            Ok($value)
+        }
+        fn visit_u64<E: de::Error>(self, _: u64) -> core::result::Result<Self::Value, E> {
+            Ok($value)
+        }
+        fn visit_f64<E: de::Error>(self, _: f64) -> core::result::Result<Self::Value, E> {
+            Ok($value)
+        }
+        fn visit_unit<E: de::Error>(self) -> core::result::Result<Self::Value, E> {
+            Ok($value)
+        }
+    };
+}
+
+/// A value of any shape, read and dropped without being kept. Unlike `IgnoredAny` (which
+/// `serde_json` skips iteratively, with no depth limit) this recurses through the deserializer,
+/// so `serde_json`'s recursion limit still turns deep nesting into an error.
+struct Skip;
+
+impl<'de> DeserializeSeed<'de> for Skip {
+    type Value = ();
+    fn deserialize<D: Deserializer<'de>>(self, d: D) -> core::result::Result<(), D::Error> {
+        d.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for Skip {
+    type Value = ();
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("any JSON value")
+    }
+    fn visit_str<E: de::Error>(self, _: &str) -> core::result::Result<(), E> {
+        Ok(())
+    }
+    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> core::result::Result<(), A::Error> {
+        while seq.next_element_seed(Skip)?.is_some() {}
+        Ok(())
+    }
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> core::result::Result<(), A::Error> {
+        while map.next_key::<IgnoredAny>()?.is_some() {
+            map.next_value_seed(Skip)?;
+        }
+        Ok(())
+    }
+    ignore_scalars!(());
+}
+
+/// A value of any shape, reduced to its string, if it is one. Nothing else is kept.
+struct Lax;
+
+impl<'de> DeserializeSeed<'de> for Lax {
+    type Value = Option<String>;
+    fn deserialize<D: Deserializer<'de>>(
+        self,
+        d: D,
+    ) -> core::result::Result<Self::Value, D::Error> {
+        d.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for Lax {
+    type Value = Option<String>;
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("any JSON value")
+    }
+    fn visit_str<E: de::Error>(self, v: &str) -> core::result::Result<Self::Value, E> {
+        Ok(Some(v.to_owned()))
+    }
+    fn visit_seq<A: SeqAccess<'de>>(
+        self,
+        mut seq: A,
+    ) -> core::result::Result<Self::Value, A::Error> {
+        while seq.next_element_seed(Skip)?.is_some() {}
+        Ok(None)
+    }
+    fn visit_map<A: MapAccess<'de>>(
+        self,
+        mut map: A,
+    ) -> core::result::Result<Self::Value, A::Error> {
+        while map.next_key::<IgnoredAny>()?.is_some() {
+            map.next_value_seed(Skip)?;
+        }
+        Ok(None)
+    }
+    ignore_scalars!(None);
+}
+
+/// One element of the combos: an object is read for its fields, anything else is skipped.
+struct ComboSeed;
+
+impl<'de> DeserializeSeed<'de> for ComboSeed {
+    type Value = Combo;
+    fn deserialize<D: Deserializer<'de>>(self, d: D) -> core::result::Result<Combo, D::Error> {
+        d.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for ComboSeed {
+    type Value = Combo;
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("any JSON value")
+    }
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> core::result::Result<Combo, A::Error> {
+        let mut combo = Combo::default();
+        while let Some(key) = map.next_key::<Cow<'de, str>>()? {
+            let slot = match key.as_ref() {
+                "snippet" => &mut combo.snippet,
+                "text" => &mut combo.text,
+                "name" => &mut combo.name,
+                "group" => &mut combo.group,
+                "keyword" => &mut combo.keyword,
+                _ => {
+                    map.next_value_seed(Skip)?;
+                    continue;
+                }
+            };
+            *slot = map.next_value_seed(Lax)?;
+        }
+        Ok(combo)
+    }
+    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> core::result::Result<Combo, A::Error> {
+        while seq.next_element_seed(Skip)?.is_some() {}
+        Ok(Combo::default())
+    }
+    fn visit_str<E: de::Error>(self, _: &str) -> core::result::Result<Combo, E> {
+        Ok(Combo::default())
+    }
+    ignore_scalars!(Combo::default());
+}
+
+/// The array of combos, read one element at a time.
+struct Combos<'a>(&'a mut Parsed);
+
+impl<'de> DeserializeSeed<'de> for Combos<'_> {
+    /// Whether the value was an array.
+    type Value = bool;
+    fn deserialize<D: Deserializer<'de>>(self, d: D) -> core::result::Result<bool, D::Error> {
+        d.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for Combos<'_> {
+    type Value = bool;
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("any JSON value")
+    }
+    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> core::result::Result<bool, A::Error> {
+        while let Some(combo) = seq.next_element_seed(ComboSeed)? {
+            if !self.0.take(&combo) {
+                // Past a limit the rest is walked, not kept: the groups may follow, and a
+                // broken tail is still a broken file.
+                while seq.next_element_seed(Skip)?.is_some() {}
+                break;
             }
-        },
-        _ => {
+        }
+        Ok(true)
+    }
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> core::result::Result<bool, A::Error> {
+        while map.next_key::<IgnoredAny>()?.is_some() {
+            map.next_value_seed(Skip)?;
+        }
+        Ok(false)
+    }
+    fn visit_str<E: de::Error>(self, _: &str) -> core::result::Result<bool, E> {
+        Ok(false)
+    }
+    ignore_scalars!(false);
+}
+
+/// The array of groups: each element with a `uuid` and a `name` is kept, nothing else.
+struct Groups<'a>(&'a mut HashMap<String, String>, usize);
+
+impl<'de> DeserializeSeed<'de> for Groups<'_> {
+    type Value = ();
+    fn deserialize<D: Deserializer<'de>>(self, d: D) -> core::result::Result<(), D::Error> {
+        d.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for Groups<'_> {
+    type Value = ();
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("any JSON value")
+    }
+    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> core::result::Result<(), A::Error> {
+        let cap = self.1;
+        while let Some(group) = seq.next_element_seed(GroupSeed)? {
+            // Past the cap the elements are still read, so the file stays valid JSON, but not kept.
+            if let (Some((uuid, name)), true) = (group, self.0.len() < cap) {
+                self.0.insert(uuid, name);
+            }
+        }
+        Ok(())
+    }
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> core::result::Result<(), A::Error> {
+        while map.next_key::<IgnoredAny>()?.is_some() {
+            map.next_value_seed(Skip)?;
+        }
+        Ok(())
+    }
+    fn visit_str<E: de::Error>(self, _: &str) -> core::result::Result<(), E> {
+        Ok(())
+    }
+    ignore_scalars!(());
+}
+
+/// One group: `(uuid, name)` when both are strings.
+struct GroupSeed;
+
+impl<'de> DeserializeSeed<'de> for GroupSeed {
+    type Value = Option<(String, String)>;
+    fn deserialize<D: Deserializer<'de>>(
+        self,
+        d: D,
+    ) -> core::result::Result<Self::Value, D::Error> {
+        d.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for GroupSeed {
+    type Value = Option<(String, String)>;
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("any JSON value")
+    }
+    fn visit_map<A: MapAccess<'de>>(
+        self,
+        mut map: A,
+    ) -> core::result::Result<Self::Value, A::Error> {
+        let (mut uuid, mut name) = (None, None);
+        while let Some(key) = map.next_key::<Cow<'de, str>>()? {
+            match key.as_ref() {
+                "uuid" => uuid = map.next_value_seed(Lax)?,
+                "name" => name = map.next_value_seed(Lax)?,
+                _ => {
+                    map.next_value_seed(Skip)?;
+                }
+            }
+        }
+        Ok(uuid.zip(name))
+    }
+    fn visit_seq<A: SeqAccess<'de>>(
+        self,
+        mut seq: A,
+    ) -> core::result::Result<Self::Value, A::Error> {
+        while seq.next_element_seed(Skip)?.is_some() {}
+        Ok(None)
+    }
+    fn visit_str<E: de::Error>(self, _: &str) -> core::result::Result<Self::Value, E> {
+        Ok(None)
+    }
+    ignore_scalars!(None);
+}
+
+/// The shape of the top-level value.
+enum Shape {
+    Array,
+    /// An object, and whether it had an array under `combos`.
+    Object {
+        combos: bool,
+    },
+    Scalar,
+}
+
+struct Top<'a>(&'a mut Parsed);
+
+impl<'de> Visitor<'de> for Top<'_> {
+    type Value = Shape;
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("any JSON value")
+    }
+    fn visit_seq<A: SeqAccess<'de>>(self, seq: A) -> core::result::Result<Shape, A::Error> {
+        Combos(self.0).visit_seq(seq)?;
+        Ok(Shape::Array)
+    }
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> core::result::Result<Shape, A::Error> {
+        let mut combos = false;
+        while let Some(key) = map.next_key::<Cow<'de, str>>()? {
+            match key.as_ref() {
+                "combos" => combos = map.next_value_seed(Combos(self.0))?,
+                "groups" => {
+                    let cap = self.0.max_items.saturating_mul(4);
+                    map.next_value_seed(Groups(&mut self.0.names, cap))?;
+                }
+                _ => {
+                    map.next_value_seed(Skip)?;
+                }
+            }
+        }
+        Ok(Shape::Object { combos })
+    }
+    fn visit_str<E: de::Error>(self, _: &str) -> core::result::Result<Shape, E> {
+        Ok(Shape::Scalar)
+    }
+    ignore_scalars!(Shape::Scalar);
+}
+
+/// Reads the combos and groups in one pass, keeping only what an item needs. Nothing is kept
+/// past `max_items` snips or past four times that many elements looked at: the rest of the file
+/// is walked without being stored (the groups may follow, and a broken tail is still refused),
+/// so no tree of the whole file ever exists.
+fn parse_combos(text: &str, max_items: usize, report: ImportReport) -> Result<Parsed> {
+    let mut parsed = Parsed {
+        snips: Vec::new(),
+        report,
+        looked_at: 0,
+        max_items,
+        names: HashMap::new(),
+        group_of: Vec::new(),
+        stopped: false,
+    };
+    let mut de = serde_json::Deserializer::from_str(text);
+    let first = Deserializer::deserialize_any(&mut de, Top(&mut parsed));
+    let shape = match first {
+        Ok(shape) => de.end().map(|()| shape),
+        Err(e) => Err(e),
+    };
+    match shape {
+        Ok(Shape::Array | Shape::Object { combos: true }) => {}
+        Ok(Shape::Object { combos: false }) => {
+            return Err(Error::malformed(
+                "the Beeftext file",
+                "it has no list of combos",
+            ));
+        }
+        Ok(Shape::Scalar) => {
             return Err(Error::malformed(
                 "the Beeftext file",
                 "it is not a Beeftext export",
             ));
         }
-    };
-    let mut names: HashMap<&str, &str> = HashMap::new();
-    if let Some(Value::Array(groups)) = groups {
-        for group in groups {
-            if let (Some(uuid), Some(name)) = (str_of(group, "uuid"), str_of(group, "name")) {
-                names.insert(uuid, name);
-            }
+        Err(_) => {
+            return Err(Error::malformed(
+                "the Beeftext file",
+                "it is not valid JSON",
+            ));
         }
     }
-
-    let mut snips = Vec::new();
-    for (index, combo) in combos.iter().enumerate() {
-        let label = format!("combo {}", index + 1);
-        let Some(snippet) = str_of(combo, "snippet").or_else(|| str_of(combo, "text")) else {
-            report.items_skipped += 1;
-            report.warn(Warning::Empty { name: label });
-            continue;
-        };
-        let name = str_of(combo, "name").filter(|n| !n.trim().is_empty());
-        let body = convert(snippet, name.unwrap_or(&label), &mut report);
-        snips.push(Snip {
-            group: str_of(combo, "group")
-                .and_then(|g| names.get(g))
-                .map(|n| (*n).to_owned()),
-            name: name.map(str::to_owned),
-            abbreviations: str_of(combo, "keyword")
-                .map(str::to_owned)
-                .into_iter()
-                .collect(),
-            typed: true,
-            body,
-        });
+    for (snip, uuid) in parsed.snips.iter_mut().zip(&parsed.group_of) {
+        snip.group = uuid.as_ref().and_then(|g| parsed.names.get(g)).cloned();
     }
-    decode_snips(
-        snips,
-        ("Imported from Beeftext", "Beeftext"),
-        now,
-        options,
-        report,
-    )
-}
-
-fn str_of<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
-    value.get(key)?.as_str()
+    Ok(parsed)
 }
 
 /// Beeftext's `#{variable}` syntax to Snipdeck placeholders.
@@ -163,4 +535,147 @@ fn convert(src: &str, label: &str, report: &mut ImportReport) -> super::expander
         }));
     }
     tpl.finish(src, label, report)
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        reason = "unit tests unwrap freely; a failure is the test failing"
+    )]
+
+    use std::fmt::Write as _;
+
+    use super::*;
+
+    /// A seeded xorshift: the same file every run, no clock, no entropy.
+    struct Xorshift(u64);
+
+    impl Xorshift {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0
+        }
+    }
+
+    /// `n` entries of a seeded mix: combos, combos with a `text` body, junk of several shapes.
+    fn mixed_file(n: usize, seed: u64) -> String {
+        let mut rng = Xorshift(seed);
+        let mut out = String::from("{\"groups\":[{\"uuid\":\"g\",\"name\":\"G\"}],\"combos\":[");
+        for i in 0..n {
+            if i > 0 {
+                out.push(',');
+            }
+            match rng.next() % 5 {
+                0 => out.push('0'),
+                1 => out.push_str("[1,[2,{\"a\":[]}]]"),
+                2 => out.push_str("{\"keyword\":\"k\"}"),
+                3 => write!(
+                    out,
+                    "{{\"keyword\":\"k{i}\",\"text\":\"t{i}\",\"group\":\"g\"}}"
+                )
+                .unwrap(),
+                _ => write!(out, "{{\"keyword\":\"k{i}\",\"snippet\":\"s{i}\"}}").unwrap(),
+            }
+        }
+        out.push_str("]}");
+        out
+    }
+
+    fn parse(text: &str, max_items: usize) -> Parsed {
+        parse_combos(text, max_items, ImportReport::default()).unwrap()
+    }
+
+    fn truncated(parsed: &Parsed) -> bool {
+        parsed
+            .report
+            .warnings
+            .iter()
+            .any(|w| matches!(w, Warning::Truncated { .. }))
+    }
+
+    #[test]
+    fn junk_past_the_limit_is_refused_after_a_bounded_look() {
+        let max_items = 50;
+        let file = format!("[{}0]", "0,".repeat(100_000));
+        let parsed = parse(&file, max_items);
+        assert!(
+            parsed.looked_at <= max_items * 4 + 1,
+            "looked at {} of 100001 entries",
+            parsed.looked_at
+        );
+        assert!(parsed.snips.is_empty());
+        // The cut itself may be among the warnings dropped once the report is full.
+        assert!(parsed.stopped);
+    }
+
+    #[test]
+    fn combos_past_the_limit_stop_the_parse_early() {
+        let max_items = 50;
+        let mut file = String::from("[");
+        for i in 0..10_000 {
+            write!(file, "{{\"keyword\":\"k{i}\",\"snippet\":\"s{i}\"}},").unwrap();
+        }
+        file.push_str("{\"keyword\":\"z\",\"snippet\":\"z\"}]");
+        let parsed = parse(&file, max_items);
+        assert!(
+            parsed.looked_at <= max_items * 4 + 1,
+            "looked at {} entries",
+            parsed.looked_at
+        );
+        assert!(parsed.snips.len() <= max_items + 1);
+    }
+
+    #[test]
+    fn work_is_linear_in_the_file_for_a_fixed_seed() {
+        let max_items = 1_000_000;
+        let ops = |n: usize| {
+            let parsed = parse(&mixed_file(n, 0x9E37_79B9_7F4A_7C15), max_items);
+            assert!(!truncated(&parsed));
+            parsed.looked_at + parsed.snips.len()
+        };
+        let (one, two) = (ops(5_000), ops(10_000));
+        assert!(one >= 5_000, "{one}");
+        assert!(
+            two <= 2 * one + one / 20,
+            "{one} entries of work, then {two}"
+        );
+    }
+
+    #[test]
+    fn a_cut_is_reported_even_when_a_kept_combo_is_blank() {
+        // A blank snippet is not counted by the shared decoder, so it cannot be left to report
+        // the cut: the combos past it were never read.
+        let file = r#"[{"keyword":"a","snippet":""},{"keyword":"b","snippet":"b"},
+            {"keyword":"c","snippet":"c"},{"keyword":"d","snippet":"d"},{"keyword":"e","snippet":"e"}]"#;
+        let parsed = parse(file, 3);
+        assert_eq!(parsed.snips.len(), 3);
+        assert!(truncated(&parsed));
+    }
+
+    #[test]
+    fn groups_after_a_cut_still_name_their_lists() {
+        let file = r#"{"combos":[{"keyword":"a","snippet":"a","group":"g"},
+            {"keyword":"b","snippet":"b","group":"g"},{"keyword":"c","snippet":"c"}],
+            "groups":[{"uuid":"g","name":"G"}]}"#;
+        let parsed = parse(file, 1);
+        assert!(truncated(&parsed));
+        assert_eq!(parsed.snips[0].group.as_deref(), Some("G"));
+    }
+
+    #[test]
+    fn a_broken_tail_past_the_cut_is_still_refused() {
+        let file = r#"[{"keyword":"a","snippet":"a"},{"keyword":"b","snippet":"b"},{"keyw"#;
+        assert!(parse_combos(file, 1, ImportReport::default()).is_err());
+    }
+
+    #[test]
+    fn groups_after_the_combos_still_name_their_lists() {
+        let file = r#"{"combos":[{"keyword":"a","snippet":"b","group":"g"}],"groups":[{"uuid":"g","name":"G"}]}"#;
+        let parsed = parse(file, 10);
+        assert_eq!(parsed.snips[0].group.as_deref(), Some("G"));
+    }
 }
