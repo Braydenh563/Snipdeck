@@ -48,6 +48,8 @@ pub struct Store {
     /// While held, blob files an edit orphans are not deleted but queued here (with whether to
     /// scrub them), so a reader's snapshot taken before the edit can still open them.
     pub(crate) hold: BlobHold,
+    /// While set, every write through this store is refused ([`Store::pause_writes`]).
+    pub(crate) paused: bool,
     // Last, so the database is closed before the lock is released.
     lock: Option<FolderLock>,
 }
@@ -118,6 +120,9 @@ pub(crate) struct Quiet {
     pub all: Cell<u64>,
     /// Counted uses alone.
     pub uses: Cell<u64>,
+    /// Writes another connection made to this database ([`Store::note_outside_write`]): added
+    /// to both counters, which this connection's own change count cannot see.
+    pub outside: Cell<u64>,
 }
 
 impl core::fmt::Debug for Store {
@@ -315,6 +320,7 @@ impl Store {
             quiet: Quiet::default(),
             lock: None,
             hold: BlobHold::default(),
+            paused: false,
         })
     }
 
@@ -370,6 +376,7 @@ impl Store {
             key: None,
             quiet: Quiet::default(),
             hold: BlobHold::default(),
+            paused: false,
             lock: None,
         })
     }
@@ -399,8 +406,60 @@ impl Store {
             key,
             quiet: Quiet::default(),
             hold: BlobHold::default(),
+            paused: false,
             lock: None,
         })
+    }
+
+    /// A second writer on the open database in `folder`, for one long write that must not hold
+    /// the UI thread (an import, a restore): its own connection, no folder lock and no
+    /// migration. `key` is a copy of the unlocked data key, as for [`Store::open_reader`].
+    ///
+    /// SQLite lets one connection write at a time, so the owning [`Store`] must refuse its own
+    /// writes for as long as this one is in use ([`Store::pause_writes`]), and must be told when
+    /// it is done ([`Store::note_outside_write`]). The database must already be open and
+    /// migrated by that owner.
+    pub fn open_writer(folder: impl AsRef<Path>, key: Option<DataKey>) -> Result<Self> {
+        let folder = folder.as_ref();
+        let conn = Connection::open_with_flags(
+            folder.join(DB_FILE),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        )?;
+        conn.busy_timeout(Duration::from_secs(5))?;
+        secure_delete(&conn)?;
+        configure(&conn)?;
+        Ok(Self {
+            conn,
+            blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
+            key,
+            quiet: Quiet::default(),
+            hold: BlobHold::default(),
+            paused: false,
+            lock: None,
+        })
+    }
+
+    /// Refuses (`true`) or allows again (`false`) every write through this store. While paused
+    /// a write fails at once with [`Error::Paused`] and changes nothing, and the blob sweep
+    /// does nothing: a second writer ([`Store::open_writer`]) holds the database for one long
+    /// transaction, which this store's writes would otherwise wait on. Reads go on, and see
+    /// the database as it was before that transaction until it commits.
+    pub const fn pause_writes(&mut self, paused: bool) {
+        self.paused = paused;
+    }
+
+    /// Whether writes are refused ([`Store::pause_writes`]).
+    #[must_use]
+    pub const fn writes_paused(&self) -> bool {
+        self.paused
+    }
+
+    /// Records that another connection wrote to this database (a finished
+    /// [`Store::open_writer`]): moves [`ItemRepo::change_counter`](crate::ItemRepo::change_counter)
+    /// and [`ItemRepo::usage_counter`](crate::ItemRepo::usage_counter), so whatever was cached
+    /// from this store is read again.
+    pub fn note_outside_write(&self) {
+        self.quiet.outside.set(self.quiet.outside.get() + 1);
     }
 
     /// How many live items are marked sensitive (one count query, nothing is decrypted).
@@ -481,6 +540,7 @@ impl Store {
             key: None,
             quiet: Quiet::default(),
             hold: BlobHold::default(),
+            paused: false,
             lock: None,
         })
     }
@@ -500,7 +560,8 @@ impl Store {
     /// blob that [`BlobStore::put`](crate::BlobStore::put) has written but the caller has not
     /// yet attached to an item (`put` refreshes the age of a blob it finds already stored).
     pub fn gc_blobs(&mut self, grace: Duration) -> Result<GcReport> {
-        if self.hold.on {
+        if self.hold.on || self.paused {
+            // (Paused: a second writer's files are not attached until it commits.)
             // A worker's snapshot may still name files the sweep would remove: the next sweep
             // (or the end of the hold) collects them.
             return Ok(GcReport::default());
@@ -850,8 +911,12 @@ fn name_problems(conn: &Connection, problems: &mut Vec<String>) -> Result<()> {
     Ok(())
 }
 
-/// Starts a write transaction that takes the write lock up front.
-pub(crate) fn begin(conn: &mut Connection) -> Result<Transaction<'_>> {
+/// Starts a write transaction that takes the write lock up front; refused while the store's
+/// writes are `paused` ([`Store::pause_writes`]).
+pub(crate) fn begin(conn: &mut Connection, paused: bool) -> Result<Transaction<'_>> {
+    if paused {
+        return Err(Error::Paused);
+    }
     Ok(conn.transaction_with_behavior(TransactionBehavior::Immediate)?)
 }
 
@@ -953,6 +1018,83 @@ mod tests {
             1,
             "now it is"
         );
+    }
+
+    #[test]
+    fn a_second_writer_writes_beside_a_paused_owner_all_or_nothing() {
+        use crate::{BoardRepo as _, ItemRepo as _};
+        use snipdeck_core::{Board, Name, Placement, Timestamp};
+        let add = |store: &mut Store, name: &str| {
+            let board = Board::new(Name::new(name).unwrap(), Timestamp::from_second(0).unwrap());
+            store.insert_board(&board, Placement::Last)
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let mut owner = Store::open(dir.path()).unwrap();
+        let before = owner.boards().unwrap().len();
+        let counter = owner.change_counter();
+        let uses = owner.usage_counter();
+
+        owner.pause_writes(true);
+        assert!(owner.writes_paused());
+        assert!(matches!(add(&mut owner, "Refused"), Err(Error::Paused)));
+        assert_eq!(Error::Paused.trouble(), crate::Trouble::InUse);
+        assert_eq!(
+            owner.boards().unwrap().len(),
+            before,
+            "a refused write changes nothing"
+        );
+
+        // No folder lock is taken: the owner keeps it.
+        let mut second = Store::open_writer(dir.path(), None).unwrap();
+        // A write that fails part-way leaves nothing behind.
+        let failed: Result<()> = second.transaction(|batch| {
+            let board = Board::new(
+                Name::new("Half").unwrap(),
+                Timestamp::from_second(0).unwrap(),
+            );
+            batch.insert_board(&board, Placement::Last)?;
+            Err(Error::Invalid("stopped part-way".to_owned()))
+        });
+        assert!(failed.is_err());
+        assert_eq!(owner.boards().unwrap().len(), before, "rolled back");
+
+        // Until the second writer commits, the owner reads the library as it was.
+        second
+            .transaction(|batch| -> Result<()> {
+                let board = Board::new(
+                    Name::new("Whole").unwrap(),
+                    Timestamp::from_second(0).unwrap(),
+                );
+                batch.insert_board(&board, Placement::Last)?;
+                assert_eq!(owner.boards().unwrap().len(), before, "not yet committed");
+                Ok(())
+            })
+            .unwrap();
+        drop(second);
+        assert_eq!(owner.boards().unwrap().len(), before + 1, "committed");
+
+        // The owner's own counters cannot see that write until it is told.
+        assert_eq!(owner.change_counter(), counter);
+        owner.note_outside_write();
+        assert!(owner.change_counter() > counter);
+        assert!(owner.usage_counter() > uses);
+        owner.pause_writes(false);
+        add(&mut owner, "Allowed again").unwrap();
+        assert_eq!(owner.boards().unwrap().len(), before + 2);
+    }
+
+    #[test]
+    fn the_blob_sweep_waits_while_writes_are_paused() {
+        use crate::BlobStore as _;
+        let dir = tempfile::tempdir().unwrap();
+        let mut owner = Store::open(dir.path()).unwrap();
+        // What a second writer has put but not yet attached (its transaction is still open).
+        let mut second = Store::open_writer(dir.path(), None).unwrap();
+        second.put(vec![7u8; INLINE_LIMIT + 10]).unwrap();
+        owner.pause_writes(true);
+        assert_eq!(owner.gc_blobs(Duration::ZERO).unwrap().blobs, 0);
+        owner.pause_writes(false);
+        assert_eq!(owner.gc_blobs(Duration::ZERO).unwrap().blobs, 1);
     }
 
     #[test]

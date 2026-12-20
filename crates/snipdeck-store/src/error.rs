@@ -58,6 +58,10 @@ pub enum Error {
         /// The data folder.
         folder: std::path::PathBuf,
     },
+    /// The store's writes are paused while a second writer holds the database for one long
+    /// write (an import or a restore, `Store::pause_writes`). Nothing was changed.
+    #[error("the library is busy with an import or a restore; try again when it has finished")]
+    Paused,
     /// A rebuild from backup was interrupted and could not be undone on its own. No database
     /// is created; the marker stays and the next start tries again.
     #[error(
@@ -205,7 +209,7 @@ impl Error {
             | Self::Migration {
                 source: Some(e), ..
             } => Trouble::of_sqlite(e),
-            Self::Locked { .. } => Trouble::InUse,
+            Self::Locked { .. } | Self::Paused => Trouble::InUse,
             _ => Trouble::Other,
         }
     }
