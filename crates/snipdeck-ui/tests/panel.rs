@@ -1203,7 +1203,7 @@ fn run_in_column(f: &Frame, x: u32, height: u32, colour: [u8; 3]) -> Option<(u32
 }
 
 #[test]
-fn a_right_handle_is_a_raised_tab_with_an_inner_border_and_square_corners() {
+fn a_right_handle_is_a_raised_tab_with_an_inner_border_and_bordered_ends() {
     for (dark, raised, border) in [
         (false, RAISED_LIGHT, BORDER_STRONG),
         (true, RAISED_DARK, BORDER_STRONG),
@@ -1219,8 +1219,8 @@ fn a_right_handle_is_a_raised_tab_with_an_inner_border_and_square_corners() {
                 "raised fill at x={x} (dark={dark})"
             );
         }
-        // The ends are bordered too, and the corners are square: the corner pixel is the border's, never
-        // the opaque window's.
+        // The ends are bordered too. Outside the rounded inner corners the window is the border's colour,
+        // never the opaque window background.
         assert_eq!(f.pixel(5, 0), border, "top end border (dark={dark})");
         assert_eq!(f.pixel(5, 479), border, "bottom end border (dark={dark})");
         assert_eq!(f.pixel(0, 0), border, "top inner corner (dark={dark})");
@@ -1235,8 +1235,8 @@ fn a_right_handle_is_a_raised_tab_with_an_inner_border_and_square_corners() {
 }
 
 /// Owner bug (Windows): the collapsed strip's window is opaque (`window_kind::TRANSPARENT` is false), so
-/// any pixel the tab does not cover shows the window background: opaque black corners in the dark theme.
-/// The tab must therefore cover every pixel of its window: no pixel of the window background is left.
+/// any pixel the tab does not cover shows whatever is behind it: opaque black corners in the dark theme
+/// when that was the window background. No pixel of the window background is left anywhere in the strip.
 #[test]
 fn a_collapsed_handle_leaves_no_window_background_corners() {
     for (edge, size) in [(1, (6, 160)), (2, (6, 160)), (3, (160, 6)), (4, (160, 6))] {
@@ -1249,6 +1249,75 @@ fn a_collapsed_handle_leaves_no_window_background_corners() {
             assert!(
                 stray.is_empty(),
                 "edge {edge}, dark={dark}: window-background pixels {stray:?}"
+            );
+        }
+    }
+}
+
+/// Owner (2026-12-20): "put it back to the rounded corners but fix the black box from behind". The tab's
+/// inner corners are round again, and on Windows the window itself is cut to the tab
+/// (`snipdeck_platform::strip_region`, the same radius). The cut and the drawing agree: the cut removes
+/// exactly the three pixels outside each round corner, all of them plain border colour (nothing of the
+/// fill or the grip is cut away), and every pixel it keeps at a corner is the tab's border arc.
+#[test]
+fn the_window_cut_follows_the_drawn_round_corners() {
+    use snipdeck_platform::strip_region::{RADIUS_LOGICAL, covers, strip_bands};
+    for (edge, size) in [(1, (6, 160)), (2, (6, 160)), (3, (160, 6)), (4, (160, 6))] {
+        for (dark, raised) in [(false, RAISED_LIGHT), (true, RAISED_DARK)] {
+            let f = render(&handle(size, edge, dark));
+            let bands = strip_bands(size.0, size.1, u8::try_from(edge).unwrap(), RADIUS_LOGICAL);
+            let at = |x: u32, y: u32| {
+                covers(&bands, i32::try_from(x).unwrap(), i32::try_from(y).unwrap())
+            };
+            let cut: Vec<(u32, u32)> = (0..size.0)
+                .flat_map(|x| (0..size.1).map(move |y| (x, y)))
+                .filter(|&(x, y)| !at(x, y))
+                .collect();
+            assert_eq!(cut.len(), 6, "edge {edge}: three pixels a corner, {cut:?}");
+            for &(x, y) in &cut {
+                assert_eq!(
+                    f.pixel(x, y),
+                    BORDER_STRONG,
+                    "edge {edge}, dark={dark}: the cut pixel ({x}, {y}) is plain border"
+                );
+                // The corner is drawn round: the kept pixels next to a cut one along the strip's
+                // length and thickness are the border arc, not the fill.
+                for (nx, ny) in [
+                    (x + 1, y),
+                    (x.wrapping_sub(1), y),
+                    (x, y + 1),
+                    (x, y.wrapping_sub(1)),
+                ] {
+                    if nx < size.0 && ny < size.1 && at(nx, ny) {
+                        assert_ne!(
+                            f.pixel(nx, ny),
+                            raised,
+                            "edge {edge}, dark={dark}: ({nx}, {ny}) beside the cut is border, not fill"
+                        );
+                    }
+                }
+            }
+            // A round corner, not a square one: one pixel in from the corner along the diagonal the fill
+            // has not begun, two further in it has.
+            let (cx, cy) = match edge {
+                1 => (size.0 - 1, 0),
+                2 | 3 => (0, size.1 - 1),
+                _ => (0, 0),
+            };
+            let inward = |n: u32| {
+                let x = if cx == 0 { n } else { cx - n };
+                let y = if cy == 0 { n } else { cy - n };
+                f.pixel(x, y)
+            };
+            assert_ne!(
+                inward(1),
+                raised,
+                "edge {edge}, dark={dark}: the arc passes the diagonal"
+            );
+            assert_eq!(
+                inward(3),
+                raised,
+                "edge {edge}, dark={dark}: fill inside the arc"
             );
         }
     }
@@ -1290,7 +1359,7 @@ fn a_left_handle_borders_its_right_side() {
         "no border against the screen"
     );
     assert_eq!(f.pixel(0, 0), BORDER_STRONG, "top end border");
-    assert_eq!(f.pixel(5, 0), BORDER_STRONG, "top inner corner is square");
+    assert_eq!(f.pixel(5, 0), BORDER_STRONG, "outside the top inner corner");
 }
 
 #[test]
@@ -1299,7 +1368,7 @@ fn a_top_handle_borders_its_bottom_side_and_runs_its_pill_along_the_strip() {
     let f = render(&h);
     assert_eq!(f.pixel(100, 5), BORDER_STRONG, "inner border");
     assert_eq!(f.pixel(100, 0), RAISED_DARK, "no border against the screen");
-    assert_eq!(f.pixel(0, 5), BORDER_STRONG, "inner corner is square");
+    assert_eq!(f.pixel(0, 5), BORDER_STRONG, "outside the inner corner");
     let xs: Vec<u32> = (0..480).filter(|&x| f.pixel(x, 2) == ACCENT).collect();
     assert_eq!(
         (xs[0], xs[xs.len() - 1]),
