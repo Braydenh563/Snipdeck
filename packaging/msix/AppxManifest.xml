@@ -10,7 +10,7 @@
   until the user turns it on). The app calls the WinRT StartupTask API for it; the HKCU Run value that the
   portable and Setup builds use is ignored by a packaged app.
 
-  Explorer right-click menu: the two entries "Save to Snipdeck" and "Save path to Snipdeck" are IExplorerCommand
+  Explorer right-click menu: the two entries "Save contents to Snipdeck" and "Save path to Snipdeck" are IExplorerCommand
   classes in snipdeck_shell.dll (crates/snipdeck-shell), declared as a COM surrogate server and as file verbs. This
   is what puts them in Windows 11's top-level menu (a registry verb only reaches "Show more options"). The class ids
   equal crates/snipdeck-shell/src/server.rs (scripts/test_msix_manifest.py checks it). The DLL sits next to
