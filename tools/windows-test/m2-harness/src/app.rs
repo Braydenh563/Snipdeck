@@ -175,7 +175,7 @@ pub fn run() -> i32 {
         }
     };
     // The tracker needs this thread's message loop (run below), and is not Send.
-    let tracker = TargetTracker::install(|| {});
+    let tracker = TargetTracker::install(|| {}, || {});
     let mut clipboard = match WinClipboard::new() {
         Ok(c) => c,
         Err(e) => {

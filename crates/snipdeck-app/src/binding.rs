@@ -250,6 +250,7 @@ pub struct Binding {
     frame_changed: Rc<FrameFn>,
     frame_moved: Rc<FrameFn>,
     panel_focused: Rc<dyn Fn(bool)>,
+    panel_pressed: Rc<dyn Fn()>,
     restore_frame: Rc<MonitorFn>,
     restore_anchor: Rc<dyn Fn()>,
     start_hidden: Rc<dyn Fn()>,
@@ -356,6 +357,13 @@ impl Binding {
     /// The Panel's window gained or lost the keyboard: a docked Panel that has it stays out.
     pub fn panel_focused(&self, focused: bool) {
         (self.panel_focused)(focused);
+    }
+
+    /// A pointer press is about to reach a Panel that has not the keyboard (call it before the
+    /// window handles the press). The Panel's focus is set aside so that whatever the press
+    /// focuses asks for the keyboard, and the Panel is told once the press has been handled.
+    pub fn panel_pressed_without_keyboard(&self) {
+        (self.panel_pressed)();
     }
 
     /// Files are being dragged over the Panel (`true`), or the drag left it (`false`).
@@ -808,8 +816,27 @@ where
                 && let Some(window) = weak.upgrade()
                 && window.window().is_visible()
             {
+                // Typing goes to the search, whatever held the focus when the Panel was last up.
+                window.invoke_take_typing();
                 let taken = host.activate(window.window());
                 crate::trace!("panel takes the keyboard: {taken}");
+                if !taken {
+                    // Windows refused (a foreground lock still running): once more shortly, as
+                    // the popups do, or "open the Panel, then type" types into the other app.
+                    slint::Timer::single_shot(crate::popup_window::ACTIVATE_RETRY, move || {
+                        let open = controller.upgrade().is_some_and(|c| {
+                            c.try_borrow()
+                                .is_ok_and(|c| c.visible() && !c.dock_collapsed())
+                        });
+                        if open
+                            && let Some(window) = weak.upgrade()
+                            && window.window().is_visible()
+                        {
+                            let taken = host.activate(window.window());
+                            crate::trace!("panel takes the keyboard (retry): {taken}");
+                        }
+                    });
+                }
             }
         });
     }
@@ -1399,6 +1426,12 @@ where
                     g.style_undo(&w);
                 }
             });
+            let (weak, g) = (window.as_weak(), Rc::clone(&symbols));
+            window.on_symbol_style_reset(move || {
+                if let Some(w) = weak.upgrade() {
+                    g.style_reset(&w);
+                }
+            });
             let (g, core) = (Rc::clone(&symbols), Rc::clone(&core));
             window.on_symbol_text_used(move |copy| {
                 let text = g.text();
@@ -1487,7 +1520,7 @@ where
                     }
                     if let Some((format, text)) = g.formatted_at(flat) {
                         core.act_effects(|ctl| {
-                            let used = ctl.use_formatted_text(text, format, mode);
+                            let used = ctl.use_formatted_text(&text, format, mode);
                             ctl.after_use(&used)
                         });
                     }
@@ -1877,6 +1910,31 @@ where
                     if let Ok(mut ctl) = core.controller.try_borrow_mut() {
                         ctl.set_panel_focused(focused);
                     }
+                    if focused {
+                        // After the window has heard of it too: a focus set aside by a press
+                        // goes where typing lands.
+                        let weak = core.window.clone();
+                        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                            if let Some(window) = weak.upgrade() {
+                                window.invoke_keyboard_arrived();
+                            }
+                        });
+                    }
+                })
+            },
+            panel_pressed: {
+                let core = Rc::clone(&core);
+                Rc::new(move || {
+                    let Some(window) = core.window.upgrade() else {
+                        return;
+                    };
+                    window.invoke_park_focus();
+                    let weak = core.window.clone();
+                    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                        if let Some(window) = weak.upgrade() {
+                            window.invoke_press_settled();
+                        }
+                    });
                 })
             },
             restore_frame: {

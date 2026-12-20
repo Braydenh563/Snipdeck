@@ -113,9 +113,12 @@ pub struct ImportOptions<'k> {
     pub board_name: Option<String>,
     /// Limits for reading untrusted input.
     pub limits: Limits,
-    /// Run the whole import (validation, duplicate skipping) and report what it
-    /// would add, then roll the transaction back so the library is unchanged. This is the
-    /// preview the Settings import and Restore show before anything is written.
+    /// Read and check the whole source and report what the import would add, writing nothing.
+    /// The report is worked out from the same plan and the same index of triggers in use as the
+    /// write ([`Decoded::preview`](crate::Decoded::preview)); it is not a run that is rolled
+    /// back, so a failure that only a write can meet (a locked key ring, a full disk) is not
+    /// foreseen. This is the preview the Settings import and Restore show before anything is
+    /// written.
     pub dry_run: bool,
     /// Whether the source's triggers are installed.
     pub triggers: Triggers,
