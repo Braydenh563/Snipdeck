@@ -79,6 +79,18 @@ impl From<NewProblem> for MasterProblem {
     }
 }
 
+/// The unlock window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Prompt {
+    Closed,
+    /// Open. `panel_returns`: the Panel was on screen when it was asked for, so it comes back,
+    /// with the keyboard, once the library is open (the unlock window took the foreground from
+    /// it), unless the user puts the Panel away in the meantime.
+    Open {
+        panel_returns: bool,
+    },
+}
+
 /// What the controller knows about the master password. No secret is in it.
 #[derive(Debug)]
 pub(super) struct LockState {
@@ -88,8 +100,8 @@ pub(super) struct LockState {
     unreadable: bool,
     /// The last time the user used the library; the idle lock counts from here.
     active_at: std::cell::Cell<Duration>,
-    /// The unlock window is open.
-    prompt: bool,
+    /// Whether the unlock window is open.
+    prompt: Prompt,
     /// A step whose key derivation is running elsewhere ([`MasterJob`]); no other starts.
     busy: Option<MasterOp>,
     /// Counts the times a running step was given up on (the library locked, or the unlock
@@ -106,12 +118,30 @@ pub(super) struct LockState {
 }
 
 impl LockState {
+    /// Whether the Panel comes back when the unlock asked for from it is done.
+    pub(super) const fn panel_returns(&self) -> bool {
+        matches!(
+            self.prompt,
+            Prompt::Open {
+                panel_returns: true
+            }
+        )
+    }
+
+    /// The Panel was put away: on purpose (`false`: the unlock no longer brings it back), or by
+    /// the focus going to the unlock window (the value it had, kept).
+    pub(super) const fn set_panel_returns(&mut self, returns: bool) {
+        if let Prompt::Open { panel_returns } = &mut self.prompt {
+            *panel_returns = returns;
+        }
+    }
+
     pub(super) fn new(now: Duration) -> Self {
         Self {
             set: false,
             unreadable: false,
             active_at: std::cell::Cell::new(now),
-            prompt: false,
+            prompt: Prompt::Closed,
             busy: None,
             generation: 0,
             kdf: None,
@@ -219,7 +249,7 @@ where
     /// Whether the unlock window should be open.
     #[must_use]
     pub fn unlock_prompt_open(&self) -> bool {
-        self.lock.prompt
+        self.lock.prompt != Prompt::Closed
     }
 
     /// Marks the user as active now, which restarts the idle count.
@@ -262,14 +292,16 @@ where
     /// ([`Effect::OpenUnlock`], through [`take_pending`](Self::take_pending)).
     pub fn request_unlock(&mut self) {
         if self.library_locked() {
-            self.lock.prompt = true;
+            // A second ask while the window is open keeps what the first one saw.
+            let panel_returns = self.visible || self.lock.panel_returns();
+            self.lock.prompt = Prompt::Open { panel_returns };
             self.pending.push(Effect::OpenUnlock);
         }
     }
 
     /// The user closed the unlock window without a password. The library stays locked.
     pub fn cancel_unlock(&mut self) {
-        self.lock.prompt = false;
+        self.lock.prompt = Prompt::Closed;
         // A Hello unlock under way must not open the library after the user said no.
         self.give_up_hello_unlock();
         // A password already being checked must not open the library after the user said no.
@@ -333,7 +365,7 @@ where
     ) -> Result<Option<MasterJob>, MasterProblem> {
         self.check_idle()?;
         if self.store.is_unlocked() {
-            self.lock.prompt = false;
+            self.lock.prompt = Prompt::Closed;
             return Ok(None);
         }
         if password.is_empty() {
@@ -503,7 +535,7 @@ where
                     .map_err(|_| MasterProblem::Failed)?;
                 self.lock.set = true;
                 self.sync_recent_gate();
-                self.lock.prompt = false;
+                self.lock.prompt = Prompt::Closed;
                 self.forget_hello();
                 self.note_activity();
                 self.show_toast(neutral(ToastMessage::MasterPasswordSet));
@@ -516,7 +548,7 @@ where
                     .map_err(|_| MasterProblem::Failed)?;
                 // The key changed, so a Hello copy no longer fits: the password just proved
                 // counts as a fresh unlock, and the host seals a new copy (one prompt).
-                self.lock.prompt = false;
+                self.lock.prompt = Prompt::Closed;
                 self.note_password_unlock();
                 self.note_activity();
                 self.show_toast(neutral(ToastMessage::MasterPasswordChanged));
@@ -530,7 +562,7 @@ where
                 // The record is OS-only from here, so there is no password to ask for.
                 self.lock.set = false;
                 self.sync_recent_gate();
-                self.lock.prompt = false;
+                self.lock.prompt = Prompt::Closed;
                 self.forget_hello();
                 self.note_activity();
                 self.show_toast(neutral(ToastMessage::MasterPasswordRemoved));
@@ -543,7 +575,8 @@ where
 
     /// The library is open after an unlock (password or Hello).
     fn complete_unlock(&mut self) {
-        self.lock.prompt = false;
+        let panel_returns = self.lock.panel_returns();
+        self.lock.prompt = Prompt::Closed;
         self.note_activity();
         // Entries that aged out while locked go now, not at the next maintenance round.
         self.prune_recent();
@@ -561,6 +594,12 @@ where
             self.show_toast(neutral(ToastMessage::Unlocked));
         }
         self.refresh_or_notice("unlocking");
+        // The unlock window had the foreground; the Panel that asked for it is where the user
+        // goes on, so it is shown again and takes the keyboard.
+        if panel_returns {
+            let back = self.reveal_panel();
+            self.pending.extend(back);
+        }
     }
 
     fn check_idle(&self) -> Result<(), MasterProblem> {
