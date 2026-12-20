@@ -1,0 +1,215 @@
+//! The library could not be opened at the start (audit A1-2): which cause it comes down to, the
+//! actions that can help with that cause, and the window that says so and asks.
+//!
+//! The store tells a damaged library apart and the start sets that one aside on its own
+//! ([`crate::paths::open_library_folder`]). Everything else lands here. The sentence for each
+//! cause is `ToastTexts.open-failed` in the UI crate ([`crate::wording::open_failure_text`]), so
+//! it is translated; the store's own English is only the small "Details" line.
+
+use std::{cell::Cell, path::Path, rc::Rc};
+
+use slint::ComponentHandle;
+use snipdeck_platform::system_look::SystemLook;
+use snipdeck_store::{Error, Trouble};
+use snipdeck_ui::StartupFailureWindow;
+
+use crate::settings::Theme;
+
+/// What stopped the library from opening, as far as a person can act on it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum OpenCause {
+    /// Another Snipdeck holds the folder, or another program holds the file.
+    InUse,
+    /// The library was saved by a newer Snipdeck.
+    NewerVersion,
+    /// Updating the library to this version's format failed; it was left as it was.
+    MigrationFailed,
+    /// The disk (or the quota on it) has no room left.
+    DiskFull,
+    /// The folder or the file may not be written.
+    NotAllowed,
+    /// A rebuild from backup was interrupted and could not be undone on its own.
+    RebuildInterrupted,
+    /// A read or write failed and the system says nothing more specific.
+    Other,
+}
+
+/// What the start-up failure window offers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OpenAction {
+    /// Set the library aside, start on a new one and point at Settings > Restore.
+    Restore,
+    /// Show the data folder in the file manager.
+    OpenFolder,
+    /// Leave everything as it is and exit.
+    Quit,
+}
+
+/// What the person chose in the window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Choice {
+    /// "Restore from backup", confirmed.
+    Restore,
+    /// Quit (the button, Esc, or the window closed).
+    Quit,
+}
+
+impl OpenCause {
+    /// Every cause.
+    pub const ALL: [Self; 7] = [
+        Self::InUse,
+        Self::NewerVersion,
+        Self::MigrationFailed,
+        Self::DiskFull,
+        Self::NotAllowed,
+        Self::RebuildInterrupted,
+        Self::Other,
+    ];
+
+    /// The cause behind the store's error. What the system reports (a full disk, a file in use,
+    /// no permission) wins over where it happened: a migration that ran out of disk is a full
+    /// disk, and freeing space is what helps.
+    #[must_use]
+    pub fn of(error: &Error) -> Self {
+        match error {
+            Error::Locked { .. } => return Self::InUse,
+            Error::SchemaTooNew { .. } => return Self::NewerVersion,
+            Error::RebuildInterrupted { .. } => return Self::RebuildInterrupted,
+            _ => {}
+        }
+        match error.trouble() {
+            Trouble::DiskFull => Self::DiskFull,
+            Trouble::InUse => Self::InUse,
+            Trouble::NotAllowed => Self::NotAllowed,
+            Trouble::Other if matches!(error, Error::Migration { .. }) => Self::MigrationFailed,
+            Trouble::Other => Self::Other,
+        }
+    }
+
+    /// The number `ToastTexts.open-failed` knows this cause by.
+    #[must_use]
+    pub const fn code(self) -> i32 {
+        match self {
+            Self::Other => 0,
+            Self::InUse => 1,
+            Self::NewerVersion => 2,
+            Self::MigrationFailed => 3,
+            Self::DiskFull => 4,
+            Self::NotAllowed => 5,
+            Self::RebuildInterrupted => 6,
+        }
+    }
+
+    /// What the window offers for this cause, in the order of its buttons. A restore is offered
+    /// only where the library itself is the obstacle: it cannot free a disk, release a file
+    /// another program holds, grant a permission, read a newer format or finish a rebuild.
+    #[must_use]
+    pub const fn actions(self) -> &'static [OpenAction] {
+        match self {
+            Self::MigrationFailed | Self::Other => {
+                &[OpenAction::Restore, OpenAction::OpenFolder, OpenAction::Quit]
+            }
+            Self::InUse
+            | Self::NewerVersion
+            | Self::DiskFull
+            | Self::NotAllowed
+            | Self::RebuildInterrupted => &[OpenAction::OpenFolder, OpenAction::Quit],
+        }
+    }
+}
+
+/// Puts the failure into the window: the sentence for its cause, the data folder, the store's
+/// report as the details, and whether a restore is offered (and has a backup to bring back).
+pub fn fill(window: &StartupFailureWindow, error: &Error, folder: &Path, has_backup: bool) {
+    let cause = OpenCause::of(error);
+    window.set_message(crate::wording::open_failure_text(window, cause).into());
+    window.set_folder(folder.display().to_string().into());
+    window.set_details(error.to_string().into());
+    window.set_can_restore(cause.actions().contains(&OpenAction::Restore));
+    window.set_has_backup(has_backup);
+    window.set_open_folder_failed(false);
+    window.set_confirming(false);
+}
+
+/// Wires the window's buttons: "Open data folder" calls `open_folder` with `folder` and stays (a
+/// failure is said in the window); a confirmed restore and Quit go to `chosen`.
+pub fn wire(
+    window: &StartupFailureWindow,
+    folder: &Path,
+    open_folder: impl Fn(&Path) -> Result<(), String> + 'static,
+    chosen: impl Fn(Choice) + 'static,
+) {
+    let chosen = Rc::new(chosen);
+    {
+        let (weak, folder) = (window.as_weak(), folder.to_owned());
+        window.on_open_folder_requested(move || {
+            let failed = open_folder(&folder)
+                .inspect_err(|e| crate::warn!("cannot open {}: {e}", folder.display()))
+                .is_err();
+            if let Some(window) = weak.upgrade() {
+                window.set_open_folder_failed(failed);
+            }
+        });
+    }
+    {
+        let chosen = Rc::clone(&chosen);
+        window.on_restore_confirmed(move || chosen(Choice::Restore));
+    }
+    window.on_quit_requested(move || chosen(Choice::Quit));
+}
+
+/// Shows the window for `error` and waits for the answer. No other window exists yet, so this
+/// runs the event loop until the person chooses; closing the window is Quit. `None` when no
+/// window can be made or shown (the caller then falls back to a message box).
+///
+/// Unverified on Windows: the event loop is run here and again for the app after a restore.
+#[must_use]
+pub fn ask(
+    error: &Error,
+    folder: &Path,
+    has_backup: bool,
+    theme: Theme,
+    look: &SystemLook,
+    language: &str,
+) -> Option<Choice> {
+    let window = StartupFailureWindow::new().ok()?;
+    // The interface language, now that a component has registered the catalogues.
+    if let Err(e) = crate::language::apply(language) {
+        crate::warn!("{e}");
+    }
+    window.set_dark(match theme {
+        Theme::Dark => true,
+        Theme::Light => false,
+        Theme::System => look.dark,
+    });
+    crate::main_binding::set_look(
+        &window,
+        look.high_contrast.as_ref(),
+        None,
+        look.reduce_motion,
+    );
+    fill(&window, error, folder, has_backup);
+    let choice = Rc::new(Cell::new(Choice::Quit));
+    wire(
+        &window,
+        folder,
+        |folder| crate::help_binding::launch(folder.as_os_str()),
+        {
+            let choice = Rc::clone(&choice);
+            move |chosen| {
+                choice.set(chosen);
+                let _ = slint::quit_event_loop();
+            }
+        },
+    );
+    window.window().on_close_requested(|| {
+        let _ = slint::quit_event_loop();
+        slint::CloseRequestResponse::HideWindow
+    });
+    window.show().ok()?;
+    window.set_focus_request(1);
+    let ran = slint::run_event_loop_until_quit();
+    let _ = window.hide();
+    ran.ok()?;
+    Some(choice.get())
+}

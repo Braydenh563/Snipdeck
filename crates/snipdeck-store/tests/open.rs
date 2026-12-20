@@ -366,3 +366,56 @@ fn a_missing_database_beside_attachments_is_refused_not_replaced() {
         "no new library was made"
     );
 }
+
+/// A library whose migration fails: it looks like version 8 but already holds version 9's
+/// changes.
+fn folder_with_a_failing_migration() -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    drop(Store::open(dir.path()).unwrap());
+    let raw = Connection::open(dir.path().join("snipdeck.db")).unwrap();
+    raw.pragma_update(None, "user_version", 8).unwrap();
+    drop(raw);
+    dir
+}
+
+#[test]
+fn a_library_that_will_not_migrate_is_set_aside_when_the_person_asks() {
+    let dir = folder_with_a_failing_migration();
+    let before = std::fs::read(dir.path().join("snipdeck.db")).unwrap();
+    // The plain open refuses and moves nothing (audit A1-2: the app then had no way on).
+    assert!(Store::open_or_set_aside(dir.path(), "snipdeck.damaged-5").is_err());
+    assert!(!dir.path().join("snipdeck.damaged-5").exists());
+
+    let (store, kept) = Store::open_setting_aside(dir.path(), "snipdeck.damaged-5").unwrap();
+    assert_eq!(kept.as_deref(), Some("snipdeck.damaged-5"));
+    // Nothing was deleted: the old database is in the set-aside folder, byte for byte.
+    assert_eq!(
+        std::fs::read(dir.path().join("snipdeck.damaged-5/snipdeck.db")).unwrap(),
+        before
+    );
+    drop(store);
+    // The fresh library is the result: the next plain open keeps it and undoes nothing.
+    let (_store, kept) = Store::open_or_set_aside(dir.path(), "snipdeck.damaged-6").unwrap();
+    assert!(kept.is_none());
+    assert!(dir.path().join("snipdeck.damaged-5/snipdeck.db").is_file());
+}
+
+#[test]
+fn a_library_that_opens_is_not_set_aside_on_request() {
+    let dir = tempfile::tempdir().unwrap();
+    drop(Store::open(dir.path()).unwrap());
+    let (_store, kept) = Store::open_setting_aside(dir.path(), "snipdeck.damaged-7").unwrap();
+    assert!(kept.is_none());
+    assert!(!dir.path().join("snipdeck.damaged-7").exists());
+}
+
+#[test]
+fn a_folder_another_snipdeck_holds_is_not_set_aside_on_request() {
+    let dir = tempfile::tempdir().unwrap();
+    let _first = Store::open(dir.path()).unwrap();
+    let err = Store::open_setting_aside(dir.path(), "snipdeck.damaged-8")
+        .err()
+        .unwrap();
+    assert!(matches!(err, Error::Locked { .. }), "{err:?}");
+    assert!(!dir.path().join("snipdeck.damaged-8").exists());
+}

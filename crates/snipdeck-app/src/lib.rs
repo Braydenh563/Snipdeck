@@ -58,6 +58,7 @@ pub mod moment_format;
 pub mod native_window;
 pub mod notices;
 pub mod onboarding_binding;
+pub mod open_failure;
 pub mod ownership;
 pub mod palette;
 pub mod panel;

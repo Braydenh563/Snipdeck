@@ -112,6 +112,9 @@ msgstr "貼り付け時に書式を除き、テキストだけを送ります。
 msgid "A placeholder like {} asks for a value each time the item is used."
 msgstr "{} のようなプレースホルダーは、スニペットを使うたびに値を尋ねます。"
 
+msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your Snipdeck folder. The details below say which files to put back."
+msgstr ""
+
 msgid "A small window you can drag anywhere."
 msgstr "好きな場所にドラッグできる小さなウィンドウです。"
 
@@ -367,6 +370,9 @@ msgstr "このボードの別のリストがすでにこの名前を使ってい
 
 msgid "Another program already uses {}."
 msgstr "別のプログラムが {} を既に使用しています。"
+
+msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
+msgstr ""
 
 msgid "Anywhere in Windows"
 msgstr "Windows のどこでも"
@@ -1069,6 +1075,9 @@ msgstr "暗号化キーを開けませんでした。何も保存されていま
 
 msgid "Couldn’t open the folder"
 msgstr "フォルダーを開けませんでした"
+
+msgid "Couldn’t open the folder. Open it yourself in your file manager."
+msgstr ""
 
 msgid "Couldn’t open the link"
 msgstr "リンクを開けませんでした"
@@ -2456,6 +2465,9 @@ msgstr "下へ移動"
 msgid "Move group to list…"
 msgstr "グループをリストに移動…"
 
+msgid "Move it and start"
+msgstr ""
+
 msgid "Move its items to"
 msgstr "スニペットの移動先"
 
@@ -3638,6 +3650,12 @@ msgstr "貼り付けスタックを最初から"
 msgid "Restore"
 msgstr "復元"
 
+msgid "Restore from a backup?"
+msgstr ""
+
+msgid "Restore from backup…"
+msgstr ""
+
 msgid "Restore selected item"
 msgstr "選択したスニペットを元に戻す"
 
@@ -4159,11 +4177,17 @@ msgstr "Snipdeck でそのファイルを開けませんでした。まだ存在
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr "Snipdeck は暗号化キーを開けなかったため、何も保存されませんでした。"
 
+msgid "Snipdeck couldn’t open your library"
+msgstr ""
+
 msgid "Snipdeck couldn’t read that folder."
 msgstr "Snipdeck でそのフォルダーを読み取れませんでした。"
 
 msgid "Snipdeck couldn’t read your encryption key, so the master password can’t be set or changed right now. Restart Snipdeck to try again."
 msgstr "Snipdeck は暗号化キーを読み込めなかったため、今はマスターパスワードを設定・変更できません。Snipdeck を再起動して、もう一度お試しください。"
+
+msgid "Snipdeck couldn’t read your library. Start Snipdeck again. If this keeps happening, restart your computer, then restore from a backup."
+msgstr ""
 
 msgid "Snipdeck couldn’t save a draft of what you typed."
 msgstr "入力内容の下書きを保存できませんでした。"
@@ -4171,14 +4195,23 @@ msgstr "入力内容の下書きを保存できませんでした。"
 msgid "Snipdeck couldn’t save this item. Nothing was changed."
 msgstr "Snipdeck はこのスニペットを保存できませんでした。何も変更されていません。"
 
+msgid "Snipdeck couldn’t start"
+msgstr ""
+
 msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your Snipdeck folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your Snipdeck folder."
 msgstr "Snipdeck を起動できませんでした。\n\n{}\n\n何も削除されていません。Snipdeck フォルダーを使用している可能性のあるプログラムを閉じ、フォルダーが読み取り専用でないことを確認してから、Snipdeck をもう一度起動してください。古いバージョンに戻した場合は、新しいバージョンをインストールしてください。バックアップは Snipdeck フォルダー内の backups フォルダーにあります。"
+
+msgid "Snipdeck couldn’t update your library for this version. Your library was left as it was. Start Snipdeck again. If this keeps happening, restore from a backup, or go back to the version you used before."
+msgstr ""
 
 msgid "Snipdeck couldn’t write to your library. Check that the disk has room."
 msgstr "Snipdeck はライブラリに書き込めませんでした。ディスクに空き容量があるか確認してください。"
 
 msgid "Snipdeck found a problem in your library. Export a copy to be safe."
 msgstr "Snipdeck がライブラリに問題を見つけました。念のため、コピーをエクスポートしてください。"
+
+msgid "Snipdeck found no backup in your backups folder. It will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
+msgstr ""
 
 msgid "Snipdeck has no account, no server and no telemetry, and it opens no network port. Nothing you save leaves this PC."
 msgstr "Snipdeckにはアカウントもサーバーもテレメトリもなく、ネットワークポートも開きません。保存した内容がこのPCの外に出ることはありません。"
@@ -4197,6 +4230,9 @@ msgstr "Snipdeck は実行中です。トレイアイコンをクリックする
 
 msgid "Snipdeck is still running. Press {} or click the tray icon to bring the Panel back."
 msgstr "Snipdeck は実行中です。{} を押すか、トレイアイコンをクリックするとパネルが戻ります。"
+
+msgid "Snipdeck isn’t allowed to write to its folder, so it can’t open your library. Check that the folder isn’t read-only and that your account may change it, then start Snipdeck again."
+msgstr ""
 
 msgid "Snipdeck keeps its own copy of the file."
 msgstr "Snipdeckがファイルの独自のコピーを保存します。"
@@ -4218,6 +4254,9 @@ msgstr "Snipdeck は 1 日に 1 回ライブラリのコピーを保存し、最
 
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck はサインイン後にショートカットが使えるよう、通知領域で待機します。"
+
+msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted. Then use Settings > Backups and your data > Restore to bring back a backup."
+msgstr ""
 
 msgid "Snipdeck: search items"
 msgstr "Snipdeck: スニペットを検索"
@@ -4547,6 +4586,9 @@ msgstr "直前のコピーより前のクリップボード（2〜25）"
 
 msgid "The colour pick timed out"
 msgstr "色の選択がタイムアウトしました"
+
+msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
+msgstr ""
 
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr "ファイルダイアログを開けませんでした。代わりにパスを入力してください。"
@@ -5306,6 +5348,9 @@ msgstr "Snipdeck のデータフォルダーが {} で同期されるフォル�
 msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr "Snipdeck のデータフォルダーがネットワークドライブにあります。共有によってライブラリが途中までコピーされたり、2 台のコンピューターで同時に開かれたりして、壊れるおそれがあります。ライブラリはローカルディスクに置き、バックアップもそこに保存してください。"
 
+msgid "Your Snipdeck folder"
+msgstr ""
+
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "Windows Hello の PIN、顔、または指紋が変更されました。パスワードで一度ロック解除すると、Windows Hello を再設定できます。"
 
@@ -5338,6 +5383,9 @@ msgstr "ライブラリを削除しました"
 
 msgid "Your library was rebuilt, but the cleanup failed. Snipdeck will finish it the next time it starts."
 msgstr "ライブラリを再構築しましたが、後片付けに失敗しました。次回の起動時に Snipdeck が完了します。"
+
+msgid "Your library was saved by a newer version of Snipdeck, and this version can’t read it. Nothing was changed. Install the newest Snipdeck, then start it again."
+msgstr ""
 
 msgid "Your old library is kept in the folder {}."
 msgstr "以前のライブラリはフォルダー {} に残してあります。"

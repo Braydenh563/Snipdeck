@@ -225,12 +225,29 @@ impl Store {
         folder: impl AsRef<Path>,
         stem: &str,
     ) -> Result<(Self, Option<String>)> {
-        Self::open_or_set_aside_with(folder, stem, |f, lock| Self::open_locked(f, lock))
+        Self::open_or_set_aside_with(folder, stem, is_damaged, |f, lock| {
+            Self::open_locked(f, lock)
+        })
+    }
+
+    /// Like [`Store::open_or_set_aside`], but a library that does not open is moved aside
+    /// whatever stopped it: for the person who chose "Restore from backup" when the app could
+    /// not start (a migration that keeps failing, a file that cannot be read). Nothing is
+    /// deleted; the library stays whole in the `stem` folder. A library that opens is not moved.
+    ///
+    /// A folder another Snipdeck holds and an interrupted rebuild are refused before anything
+    /// moves, as in [`Store::open`]. If the fresh open fails too, the move is undone.
+    pub fn open_setting_aside(
+        folder: impl AsRef<Path>,
+        stem: &str,
+    ) -> Result<(Self, Option<String>)> {
+        Self::open_or_set_aside_with(folder, stem, |_| true, |f, lock| Self::open_locked(f, lock))
     }
 
     fn open_or_set_aside_with(
         folder: impl AsRef<Path>,
         stem: &str,
+        may_move: impl FnOnce(&Error) -> bool,
         fresh: impl FnOnce(&Path, FolderLock) -> core::result::Result<Self, Box<OpenLockedError>>,
     ) -> Result<(Self, Option<String>)> {
         let folder = folder.as_ref();
@@ -242,7 +259,7 @@ impl Store {
             Err(failed) => failed,
         };
         let OpenLockedError { error, lock } = *failed;
-        if !is_damaged(&error) || crate::aside::set_aside(folder, &lock, stem).is_err() {
+        if !may_move(&error) || crate::aside::set_aside(folder, &lock, stem).is_err() {
             return Err(error);
         }
         match fresh(folder, lock) {
@@ -1136,7 +1153,7 @@ mod tests {
     #[test]
     fn a_failed_fresh_open_puts_the_damaged_library_back() {
         let dir = damaged_folder();
-        let err = Store::open_or_set_aside_with(dir.path(), "snipdeck.damaged-u", |_, lock| {
+        let err = Store::open_or_set_aside_with(dir.path(), "snipdeck.damaged-u", is_damaged, |_, lock| {
             Err(Box::new(OpenLockedError {
                 error: Error::Io(std::io::Error::other("disk went away")),
                 lock,
@@ -1156,7 +1173,7 @@ mod tests {
     #[test]
     fn a_marker_that_cannot_be_removed_or_sealed_refuses_the_start_instead_of_looping() {
         let dir = damaged_folder();
-        let err = Store::open_or_set_aside_with(dir.path(), "snipdeck.damaged-v", |f, lock| {
+        let err = Store::open_or_set_aside_with(dir.path(), "snipdeck.damaged-v", is_damaged, |f, lock| {
             let store = Store::open_locked(f, lock)?;
             // The marker becomes something that can be neither read, sealed nor removed.
             let marker = f.join("snipdeck.rebuild");

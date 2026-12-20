@@ -274,6 +274,30 @@ export global ToastTexts {
     pure public function startup-failed(details: string) -> string {
         return @tr("Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your Snipdeck folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your Snipdeck folder.", details);
     }
+    // The start-up failure window, when the library cannot be opened: one plain sentence per cause.
+    // The causes are `open_failure::OpenCause` in the app: 1 in use, 2 newer version, 3 update
+    // failed, 4 disk full, 5 not allowed, 6 interrupted rebuild, anything else a failed read.
+    pure public function open-failed(cause: int) -> string {
+        if (cause == 1) {
+            return @tr("Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again.");
+        }
+        if (cause == 2) {
+            return @tr("Your library was saved by a newer version of Snipdeck, and this version can’t read it. Nothing was changed. Install the newest Snipdeck, then start it again.");
+        }
+        if (cause == 3) {
+            return @tr("Snipdeck couldn’t update your library for this version. Your library was left as it was. Start Snipdeck again. If this keeps happening, restore from a backup, or go back to the version you used before.");
+        }
+        if (cause == 4) {
+            return @tr("The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again.");
+        }
+        if (cause == 5) {
+            return @tr("Snipdeck isn’t allowed to write to its folder, so it can’t open your library. Check that the folder isn’t read-only and that your account may change it, then start Snipdeck again.");
+        }
+        if (cause == 6) {
+            return @tr("A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your Snipdeck folder. The details below say which files to put back.");
+        }
+        return @tr("Snipdeck couldn’t read your library. Start Snipdeck again. If this keeps happening, restart your computer, then restore from a backup.");
+    }
     // The message box a second launch shows when the running Snipdeck does not answer.
     pure public function already-running-not-answering() -> string {
         return @tr("Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again.");
