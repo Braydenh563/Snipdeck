@@ -123,19 +123,26 @@ pub struct Names<'a> {
 /// store's full-text index answers it. Aligned with [`Query::terms`]; `None` for a word that
 /// was not looked up (too short, see [`Term::searches_body`]).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct BodyMatches(Vec<Option<HashSet<ItemId>>>);
+pub struct BodyMatches(Vec<Option<Arc<HashSet<ItemId>>>>);
 
 impl BodyMatches {
     /// The answer for each term, in [`Query::terms`] order.
     #[must_use]
     pub fn new(per_term: Vec<Option<HashSet<ItemId>>>) -> Self {
+        Self(per_term.into_iter().map(|t| t.map(Arc::new)).collect())
+    }
+
+    /// [`BodyMatches::new`] from sets the caller keeps as well: a word that is still in the
+    /// query at the next key is not looked up again, and its set is not copied.
+    #[must_use]
+    pub fn shared(per_term: Vec<Option<Arc<HashSet<ItemId>>>>) -> Self {
         Self(per_term)
     }
 
     /// The items found for term `term`, or `None` if it was not looked up.
     #[must_use]
     pub fn term(&self, term: usize) -> Option<&HashSet<ItemId>> {
-        self.0.get(term).and_then(Option::as_ref)
+        self.0.get(term).and_then(|t| t.as_deref())
     }
 
     fn has(&self, term: usize, id: ItemId) -> bool {
@@ -518,26 +525,50 @@ fn grade(hay: &str, needle: &str, fuzzy: bool) -> Option<Quality> {
     if inside {
         return Some(Quality::Inside);
     }
-    (fuzzy && (subsequence(hay, needle).is_some() || swapped_run(hay, needle).is_some()))
+    (fuzzy && (is_subsequence(hay, needle) || swapped_run(hay, needle).is_some()))
         .then_some(Quality::Subsequence)
 }
 
+/// Whether `hay` holds `needle`'s characters in order. Makes no allocation: it runs for every
+/// field of every item on every key.
+fn is_subsequence(hay: &str, needle: &str) -> bool {
+    let mut hay = hay.chars();
+    needle.chars().all(|want| hay.any(|c| c == want))
+}
+
 /// Where `hay` holds `needle` with one adjacent pair of letters swapped (a typing slip), as a byte
-/// range of `hay`. Needs four letters: on a shorter word a swap is as likely another word.
+/// range of `hay`: of the pairs that can be swapped the earliest in `needle`, and its first place
+/// in `hay`. Needs four letters: on a shorter word a swap is as likely another word.
+///
+/// One pass over `hay` and no allocation (audit 2026-12-20 A3-3): this runs for every field of
+/// every item that the word does not match, on every key.
 fn swapped_run(hay: &str, needle: &str) -> Option<std::ops::Range<usize>> {
-    let chars: Vec<char> = needle.chars().collect();
-    if chars.len() < 4 {
+    if needle.chars().nth(3).is_none() {
         return None;
     }
-    (0..chars.len() - 1).find_map(|n| {
-        if chars[n] == chars[n + 1] {
-            return None;
+    hay.char_indices()
+        .filter_map(|(at, _)| Some((swapped_pair(&hay[at..], needle)?, at)))
+        .min()
+        .map(|(_, at)| at..at + needle.len())
+}
+
+/// The pair of `needle` (the index of its first letter) whose swap makes `needle` the start of
+/// `hay`. `None` when no single swap does, and when `hay` starts with `needle` itself.
+fn swapped_pair(hay: &str, needle: &str) -> Option<usize> {
+    let mut hay = hay.chars();
+    let mut needle = needle.chars();
+    let mut pair = 0;
+    loop {
+        let want = needle.next()?;
+        let got = hay.next()?;
+        if got != want {
+            // The first difference: the two letters here must be the needle's, the other way
+            // round, and everything after them the same.
+            let swapped = needle.next() == Some(got) && hay.next() == Some(want);
+            return (swapped && hay.as_str().starts_with(needle.as_str())).then_some(pair);
         }
-        let mut swapped = chars.clone();
-        swapped.swap(n, n + 1);
-        let swapped: String = swapped.into_iter().collect();
-        hay.find(&swapped).map(|at| at..at + swapped.len())
-    })
+        pair += 1;
+    }
 }
 
 /// The byte offsets in `hay` of `needle`'s characters, matched in order (leftmost).

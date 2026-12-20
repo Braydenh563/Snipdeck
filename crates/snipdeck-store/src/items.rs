@@ -3,7 +3,6 @@
 use std::collections::{BTreeSet, HashMap};
 
 use rusqlite::{Connection, ToSql, params};
-use snipdeck_core::search::{BodyMatches, Query};
 use snipdeck_core::{
     BlobRef, Content, FileEntry, Format, FormatKind, Formats, Item, ItemId, ListId, Placement,
     TagId, Timestamp,
@@ -727,6 +726,3 @@ pub(crate) fn rich_item_ids(conn: &Connection) -> Result<Vec<ItemId>> {
     ids.map(|id| id_from(&id?)).collect()
 }
 
-pub(crate) fn search(conn: &Connection, query: &Query) -> Result<BodyMatches> {
-    fts::body_matches(conn, query)
-}
