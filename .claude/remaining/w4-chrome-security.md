@@ -5,7 +5,7 @@
 - (b) #238 claude/w4-picker-fixed-height: Picker body fixed height (440 px at 100%).
 - (c) #226 claude/w4-hello-up-front: Hello offered from the first unlock (owner: merge when green).
 - (e) #229 claude/w4-hotkey-hints: chords in tray menu + tray tooltip.
-- (d-old) claude/w4-settings-help-225 (b3c605e, pushed? no): tests/settings_help_fit.rs measures Settings "?" buttons and help popups at 100% and 225% (640/765 px wide): 2 passed, nothing to fix there. Superseded by the hub's #27 addendum below; fold this test into that PR.
+- (d-old) claude/w4-settings-help-225 (pushed, no PR): tests/settings_help_fit.rs measures Settings "?" buttons and help popups at 100% and 225% (640/765 px wide): 2 passed, nothing to fix there. Superseded by the hub's #27 addendum below; fold this test into that PR.
 
 ## Next (hub addenda, each its own PR; owner verbatim in the hub messages of 2026-12-20 09:13-09:18)
 - #27 225% layout: Settings row labels wrap word by word (label column too narrow, controls ~70%); "?" clipped behind segmented controls (Theme, Main list density); "Clicking an item…" label runs past bottom, dropdown centred on a 5-line label. Panel narrow: header icon buttons (Search, +, ˅, ⋯, X) stay small/top-aligned while the title grows; tab strip icons small; footer Main-window toggle cut off at the right edge; check item row 3 vs "+ New item" bar. Add 225% measure/golden tests for Settings rows and Panel header+footer at narrow width.
