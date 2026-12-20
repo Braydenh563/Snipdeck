@@ -133,8 +133,15 @@ A template is an Item whose text has placeholders, resolved at use time by the p
 ### 5.6 Recent inbox (asked on first run, nothing kept until Yes)
 - **Opt-in.** The first time the Panel opens (after the welcome tour, if it runs) a Yes/No question asks "Keep a Recent list of what you copy?"; Esc or a click outside answers No. Nothing is recorded before Yes. A settings file without `recent_history_asked` (any older build) is asked too, because it cannot tell a choice from the old default. The welcome tour (step 4) can answer early, and Settings has the switch. Default chords for a new install (every tooltip, toast and the Help list read the chord from Settings, and say "not set" or "taken by another app" when that is the case; the first mouse use of each shortcut action shows a one-time "Tip" toast with your chord): Show/hide Panel `Ctrl+Shift+Y`, Picker `Ctrl+Shift+Space`, Paste next `Ctrl+Shift+U`, none use Ctrl+Alt (AltGr on many layouts; `docs/reviews/default-chords.md`); an existing file keeps its chords.
 - Listens to clipboard changes; dedupes; skips sources that set
-  `ExcludeClipboardContentFromMonitorProcessing` / `CanIncludeInClipboardHistory=0` (password managers),
-  excluded apps, and Sensitive items.
+  `ExcludeClipboardContentFromMonitorProcessing`, `Clipboard Viewer Ignore`, `CanIncludeInClipboardHistory=0` or
+  `CanUploadToCloudClipboard=0` (password managers; Chromium's password Copy button and private windows write the
+  last two), copies made on a browser's own password page (`Chromium internal source URL` names
+  `…://password-manager`, `edge://wallet`, `…://settings/passwords` or `passwords.google.com`), excluded apps, and
+  Sensitive items.
+- Not synced with Windows clipboard history (Win+V): **Clear all** there empties the clipboard, which Snipdeck
+  does not act on either; removing one entry there leaves Recent alone. Windows reports only additions
+  (`Clipboard.HistoryChanged`), and reading the history needs the calling app in the foreground, so a delete
+  cannot be followed reliably. Recent has its own Remove and Clear.
 - Retention: 200 entries / 7 days (fixed in v1.0, not a setting); image entries size-capped.
 - Encrypted at rest with the Sensitive-item key (OS-wrapped, optional master password); locked = hidden and paused. Search filters after decrypt, in memory.
 - One click **promote** to a List.

@@ -48,8 +48,11 @@ whether to keep the text you copy. Nothing is kept until you say Yes, and you ca
 Settings; an install where you already chose keeps that choice. When it is on, Snipdeck
 keeps the text you copy in other programs, up to the last 200 copies and 7 days, in your library
 (`snipdeck.db`, on this computer only). Text from a Sensitive item, text Snipdeck copied itself, copies
-from programs that ask Windows to keep them out of clipboard history (password managers do), and copies from
-programs on your exclude list are never kept. Like Sensitive items, the entries are encrypted in the
+from programs that ask Windows to keep them out of clipboard history or cloud clipboard (password managers do,
+and so do a browser's private windows and its password Copy button), copies made on a browser's own saved-passwords
+page, and copies from programs on your exclude list are never kept. A password you select and copy on an ordinary
+web page looks like any other text to Snipdeck: add the program to the exclude list if that matters to you.
+The inbox is separate from Windows clipboard history (Win+V): removing an entry there does not remove it here. Like Sensitive items, the entries are encrypted in the
 database with the library key, which Windows protects for your account (DPAPI); the first copy it keeps sets
 that key up, and if Windows cannot protect a key nothing is kept. Entries a version before this one kept as plain
 text are encrypted the first time the library opens with its key. While you are signed in to Windows
