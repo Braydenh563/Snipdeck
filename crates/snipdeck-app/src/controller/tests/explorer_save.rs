@@ -85,7 +85,10 @@ fn a_text_file_and_a_picture_together_do_not_claim_that_all_were_saved_as_text()
     let dir = tempfile::tempdir().expect("dir");
     let paths = files_in(
         &dir,
-        &[("notes.txt", &b"remember this"[..]), ("shot.png", &tiny_png())],
+        &[
+            ("notes.txt", &b"remember this"[..]),
+            ("shot.png", &tiny_png()),
+        ],
     );
     let mut w = world();
     w.ctl.explorer_save(&batch(SaveMode::Files, &paths, 0));
