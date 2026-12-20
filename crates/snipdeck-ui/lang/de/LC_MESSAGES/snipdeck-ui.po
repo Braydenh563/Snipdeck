@@ -3808,7 +3808,7 @@ msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "In einer Liste speichern (Ctrl+Shift+S)"
 
 msgid "Save to the Saved colours list (Ctrl+S)"
-msgstr ""
+msgstr "In der Liste „Gespeicherte Farben“ speichern (Ctrl+S)"
 
 msgid "Save to…"
 msgstr "Speichern in…"
