@@ -950,24 +950,26 @@ add_pending_tag | crates/snipdeck-app/src/controller/editor_ctl/open.rs:564
 impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/editor_ctl/save.rs:27
 item_editor_save | crates/snipdeck-app/src/controller/editor_ctl/save.rs:39
 save_item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:71
-save_failed | crates/snipdeck-app/src/controller/editor_ctl/save.rs:329
-resolve_tags | crates/snipdeck-app/src/controller/editor_ctl/save.rs:344
-ensure_key | crates/snipdeck-app/src/controller/editor_ctl/save.rs:376
-edit_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:405
-without_rich | crates/snipdeck-app/src/controller/editor_ctl/save.rs:465
-Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:476
-impl Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:486
-of | crates/snipdeck-app/src/controller/editor_ctl/save.rs:487
-merge_onto | crates/snipdeck-app/src/controller/editor_ctl/save.rs:501
-overlap_title | crates/snipdeck-app/src/controller/editor_ctl/save.rs:530
-tests | crates/snipdeck-app/src/controller/editor_ctl/save.rs:544
-item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:548
-a_label_only_change_is_a_colour_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:559
-a_text_change_keeps_both_texts | crates/snipdeck-app/src/controller/editor_ctl/save.rs:569
-a_sensitive_or_unknown_text_edit_is_a_barrier_not_nothing | crates/snipdeck-app/src/controller/editor_ctl/save.rs:595
-only_the_fields_changed_since_opening_are_applied | crates/snipdeck-app/src/controller/editor_ctl/save.rs:611
-an_unticked_tag_is_removed_and_nothing_else_is_touched | crates/snipdeck-app/src/controller/editor_ctl/save.rs:636
-formats_without_rich_drop_html_and_rtf | crates/snipdeck-app/src/controller/editor_ctl/save.rs:651
+save_failed | crates/snipdeck-app/src/controller/editor_ctl/save.rs:340
+resolve_tags | crates/snipdeck-app/src/controller/editor_ctl/save.rs:355
+ensure_key | crates/snipdeck-app/src/controller/editor_ctl/save.rs:387
+edit_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:416
+left_place | crates/snipdeck-app/src/controller/editor_ctl/save.rs:476
+with_place | crates/snipdeck-app/src/controller/editor_ctl/save.rs:493
+without_rich | crates/snipdeck-app/src/controller/editor_ctl/save.rs:520
+Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:531
+impl Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:541
+of | crates/snipdeck-app/src/controller/editor_ctl/save.rs:542
+merge_onto | crates/snipdeck-app/src/controller/editor_ctl/save.rs:556
+overlap_title | crates/snipdeck-app/src/controller/editor_ctl/save.rs:585
+tests | crates/snipdeck-app/src/controller/editor_ctl/save.rs:599
+item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:603
+a_label_only_change_is_a_colour_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:614
+a_text_change_keeps_both_texts | crates/snipdeck-app/src/controller/editor_ctl/save.rs:624
+a_sensitive_or_unknown_text_edit_is_a_barrier_not_nothing | crates/snipdeck-app/src/controller/editor_ctl/save.rs:650
+only_the_fields_changed_since_opening_are_applied | crates/snipdeck-app/src/controller/editor_ctl/save.rs:666
+an_unticked_tag_is_removed_and_nothing_else_is_touched | crates/snipdeck-app/src/controller/editor_ctl/save.rs:691
+formats_without_rich_drop_html_and_rtf | crates/snipdeck-app/src/controller/editor_ctl/save.rs:706
 
 ### crates/snipdeck-app/src/controller/eyedrop_ctl.rs
 
@@ -12618,7 +12620,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/colours_window.rs` | 52 |
 | `crates/snipdeck-app/tests/crash_hook.rs` | 1 |
 | `crates/snipdeck-app/tests/dropdown_window.rs` | 20 |
-| `crates/snipdeck-app/tests/editor_controller.rs` | 65 |
+| `crates/snipdeck-app/tests/editor_controller.rs` | 67 |
 | `crates/snipdeck-app/tests/editor_window.rs` | 42 |
 | `crates/snipdeck-app/tests/everything_free.rs` | 4 |
 | `crates/snipdeck-app/tests/fill_window.rs` | 18 |
