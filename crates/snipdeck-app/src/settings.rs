@@ -902,7 +902,7 @@ pub struct Settings {
     /// Unlock the library with Windows Hello (needs a master password; the password
     /// stays the fallback). Off by default.
     pub hello_unlock: bool,
-    /// "Save to Snipdeck" and "Save path to Snipdeck" in Explorer's right-click menu. On by
+    /// "Save contents to Snipdeck" and "Save path to Snipdeck" in Explorer's right-click menu. On by
     /// default: an install that has never stored the choice gets them.
     pub explorer_menu: bool,
     /// The Panel has a taskbar button (and an Alt+Tab entry). Off by default: the tray icon and

@@ -601,6 +601,43 @@ impl<T: Clone> ProbeMemo<T> {
     }
 }
 
+/// The last probe of the Target made while the Target was the foreground window.
+///
+/// Only the foreground window has a keyboard focus to read: once the Panel (for its search box),
+/// the Picker or the Main window is in front, a probe of the Target finds no focused control and
+/// would say it cannot take text. So the answer read while the Target was in front is kept and
+/// given again for as long as one of our windows is in front of that same Target.
+#[derive(Debug)]
+pub struct TargetMemory<T> {
+    last: Option<(isize, T)>,
+}
+
+impl<T> Default for TargetMemory<T> {
+    fn default() -> Self {
+        Self { last: None }
+    }
+}
+
+impl<T: Clone> TargetMemory<T> {
+    /// The remembered probe of `target`, when it must stand in for a new one: `target` is not
+    /// the `foreground` window and was probed while it was. `None` means "probe it now": it is
+    /// in front (its focus can be read), or it was never seen in front (a new probe is the best
+    /// there is).
+    #[must_use]
+    pub fn recall(&self, target: isize, foreground: isize) -> Option<T> {
+        let (window, value) = self.last.as_ref()?;
+        (target != foreground && *window == target).then(|| value.clone())
+    }
+
+    /// Keeps `value`, a probe of `target` just made, if `target` is the `foreground` window. A
+    /// probe made from behind one of our windows is not kept: it could not read the focus.
+    pub fn keep(&mut self, target: isize, foreground: isize, value: &T) {
+        if target == foreground {
+            self.last = Some((target, value.clone()));
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -932,6 +969,40 @@ mod tests {
         for class in ["Notepad", "Shell_TrayWnd", "Chrome_WidgetWin_1", ""] {
             assert!(!is_task_switcher_class(class), "{class}");
         }
+    }
+
+    #[test]
+    fn a_target_behind_one_of_our_windows_answers_with_what_it_had_in_front() {
+        const NOTEPAD: isize = 0x10;
+        const PANEL: isize = 0x30;
+        const MAIN: isize = 0x31;
+        let mut memory = TargetMemory::default();
+        // Notepad in front with the caret in its text: probed, and kept.
+        assert_eq!(memory.recall(NOTEPAD, NOTEPAD), None, "in front: probe it");
+        memory.keep(NOTEPAD, NOTEPAD, &"caret");
+        // The Panel takes the keyboard for its search box: Notepad has no focus to read now.
+        assert_eq!(memory.recall(NOTEPAD, PANEL), Some("caret"));
+        // A probe made anyway (it finds nothing) must not replace the answer.
+        memory.keep(NOTEPAD, PANEL, &"nothing");
+        assert_eq!(memory.recall(NOTEPAD, MAIN), Some("caret"));
+        // Back in front (after a paste): read afresh, every time.
+        assert_eq!(memory.recall(NOTEPAD, NOTEPAD), None);
+        memory.keep(NOTEPAD, NOTEPAD, &"nothing");
+        assert_eq!(memory.recall(NOTEPAD, PANEL), Some("nothing"));
+    }
+
+    #[test]
+    fn the_remembered_answer_is_for_one_window_only() {
+        const NOTEPAD: isize = 0x10;
+        const CODE: isize = 0x11;
+        const PANEL: isize = 0x30;
+        let mut memory = TargetMemory::default();
+        assert_eq!(memory.recall(NOTEPAD, PANEL), None, "never seen in front");
+        memory.keep(NOTEPAD, NOTEPAD, &"caret");
+        assert_eq!(memory.recall(CODE, PANEL), None, "another window: probe it");
+        memory.keep(CODE, CODE, &"control");
+        assert_eq!(memory.recall(NOTEPAD, PANEL), None, "the Target moved on");
+        assert_eq!(memory.recall(CODE, PANEL), Some("control"));
     }
 
     #[test]

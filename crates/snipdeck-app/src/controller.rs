@@ -228,6 +228,8 @@ struct ActiveToast {
     chars: usize,
     /// An error toast in its first seconds: a plain message that arrives waits (`pending_toast`).
     guard: bool,
+    /// See [`ToastView::outside`].
+    outside: bool,
 }
 
 /// The Panel's brain. See the module documentation.
@@ -297,7 +299,10 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// Toasts waiting for the one on screen to go (`queue_toast`), in the order they came.
     toast_queue: std::collections::VecDeque<Toast>,
     /// A plain toast that arrived while a guarded error was on screen: it shows when the guard ends.
-    pending_toast: Option<Toast>,
+    pending_toast: Option<(Toast, bool)>,
+    /// The action being handled was started outside Snipdeck's windows (the capture hotkey in
+    /// another app, Explorer's menu): its toasts are [`ToastView::outside`].
+    outside: bool,
     /// The last toasts shown, oldest first (the Help menu's "Recent messages").
     toast_history: std::collections::VecDeque<Toast>,
     /// The Picker, while it is open.
@@ -520,6 +525,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// "Take screenshot": the timing (pure) and the machine it runs on (see `screen_clip_ctl.rs`).
     screen_clip: crate::screen_clip::ScreenClipFlow,
     screen_clip_host: Option<Box<dyn crate::screen_clip::ScreenClipHost>>,
+    /// The next use came from the Picker or a fill form: it goes to the Target they opened
+    /// over, so the use does not read the Target again (see `target_for_use`).
+    target_held: bool,
     /// The screen eyedropper (Windows only), its words, and where its thread leaves the outcome.
     eyedropper: Option<Box<dyn snipdeck_platform::eyedrop::Eyedropper>>,
     eyedrop_texts: snipdeck_platform::eyedrop::EyedropTexts,
@@ -673,6 +681,7 @@ where
             toast_seq: 0,
             toast_queue: std::collections::VecDeque::new(),
             pending_toast: None,
+            outside: false,
             toast_history: std::collections::VecDeque::new(),
             picker: None,
             picker_scope: crate::picker::Scope::default(),
@@ -778,6 +787,7 @@ where
             screen_clip: crate::screen_clip::ScreenClipFlow::new(),
             screen_clip_host: None,
             eyedropper: None,
+            target_held: false,
             eyedrop_texts: snipdeck_platform::eyedrop::EyedropTexts::default(),
             eyedrop_mailbox: std::sync::Arc::default(),
             eyedrop_wake: None,
@@ -1002,6 +1012,7 @@ where
                 .as_ref()
                 .is_some_and(|u| u.seq == t.seq && u.adds.is_some()),
             open_log: t.toast.message == ToastMessage::CrashedLastTime,
+            outside: t.outside || t.toast.message.lands_elsewhere(),
         })
     }
 
