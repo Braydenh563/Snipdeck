@@ -365,7 +365,10 @@ fn apply(b: &mut Batch<'_>, change: &Change, now: Timestamp) -> snipdeck_store::
                 }
             }
         }
-        Change::Move { id, to, .. } => b.move_item(*id, to.0, to.1)?,
+        // The row it stood after may be gone for good since (a purge): the end of the list then.
+        Change::Move { id, to, .. } => or_first(b.move_item(*id, to.0, to.1), || {
+            b.move_item(*id, to.0, Placement::Last)
+        })?,
         Change::Group {
             group,
             members,
