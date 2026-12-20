@@ -1,4 +1,4 @@
-//! "Save to Snipdeck" from Explorer's right-click menu: reads the files it names.
+//! "Save contents to Snipdeck" from Explorer's right-click menu: reads the files it names.
 //!
 //! The paths arrive from another process, so they are untrusted: each is only read (never run),
 //! must be a regular file of at most [`MAX_FILE_BYTES`], and becomes a Text item (valid UTF-8) or
@@ -19,7 +19,7 @@ use snipdeck_platform::handover::{SaveBatch, SaveMode};
 use crate::item_editor;
 use crate::paste_create::looks_secret;
 
-/// The largest file "Save to Snipdeck" reads, in bytes. Text and pictures alike; the files are
+/// The largest file "Save contents to Snipdeck" reads, in bytes. Text and pictures alike; the files are
 /// read on the thread that applies the request, so the cap (times at most
 /// [`snipdeck_platform::handover::MAX_SAVE_FILES`] files) keeps that short.
 pub const MAX_FILE_BYTES: u64 = 2 * 1024 * 1024;
