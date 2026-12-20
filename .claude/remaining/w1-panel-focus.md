@@ -30,6 +30,24 @@ title, head sha) and subscribe to its activity.
    reports on pointer events, and releases them on focus change or pointer leave.
 "Regular click only copies" was 1 and 2 together; "worked once" was Shift pressed while focused.
 
+## State at W1b's stop (2026-12-20 ~11:05 UTC, context full)
+- `claude/w1-paste-target`: base 5624069 merged (244eb9d), pushed. `cargo test -p snipdeck-app --lib`
+  was started cold and had not finished; bf0af14 is still uncompiled. Next: that test, gate
+  `--changed`, `python3 scripts/codemap.py`, PR. build.rs fix (8fcb94c) may go first as its own PR.
+- `claude/w1-panel-keyboard`: base merged locally only (not pushed); first build was OOM-killed
+  before the 16G swap was added. Never compiled.
+- `claude/w1-dropdown-unlock`: untouched. W1b's review note: `on_foreign` fires for late foreground
+  events too, so a drop-down opened just after an app switch could be closed at once; guard
+  `notify_foreign` in `foreground_hook` with "the live foreground window is not ours"
+  (`!inner.is_own(GetForegroundWindow())`).
+- W1b's extra #10 finding (not implemented): a drop-down's `release()` hands the foreground to the
+  Target and the Panel may ask for the keyboard again before the Target has its caret back, so
+  `TargetMemory::keep` can store a "no text field" probe; a settle window (~400 ms after
+  `refocus_target` switched, keep the earlier text-field probe) would cover it.
+- Slint detail confirmed in source: `i-slint-core` 1.18.1 `process_key_input` is the only place
+  modifiers are set; the winit backend ignores `ModifiersChanged`; winit calls `update_modifiers`
+  before each mouse button event on Windows, focused or not.
+
 ## Next
 - PR1 (pushed, NO PR yet, gate NOT passed): the last gate run failed clippy `too_many_lines` on
   `run_use_erasing` (101/100). The last commit folds the typed-trigger check into
