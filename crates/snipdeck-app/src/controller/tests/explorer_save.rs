@@ -1,4 +1,4 @@
-//! "Save to Snipdeck" from Explorer's right-click menu, as the running instance applies it.
+//! "Save contents to Snipdeck" from Explorer's right-click menu, as the running instance applies it.
 
 use snipdeck_platform::handover::{SaveBatch, SaveMode};
 
@@ -30,10 +30,10 @@ fn a_text_file_is_saved_to_the_shown_list_with_undo_and_edit() {
     let toast = view.toast.expect("toast");
     assert_eq!(
         toast.message,
-        ToastMessage::AddedTo {
-            list: "Replies".into(),
-            count: 1
-        }
+        ToastMessage::AddedFileText {
+            list: "Replies".into()
+        },
+        "the owner saved an .html file and expected the file: the toast says it is the text"
     );
     assert!(toast.undo && toast.edit);
     assert_eq!(
@@ -53,6 +53,54 @@ fn a_png_is_saved_as_an_image_item() {
     let view = w.ctl.view();
     assert_eq!(view.rows[0].kind, ItemKind::Image);
     assert_eq!(view.rows[0].title, "shot.png");
+    assert_eq!(
+        view.toast.expect("toast").message,
+        ToastMessage::AddedTo {
+            list: "Replies".into(),
+            count: 1
+        },
+        "a picture is kept whole: nothing to explain"
+    );
+}
+
+#[test]
+fn an_html_file_is_saved_as_its_text_and_the_toast_says_so() {
+    let dir = tempfile::tempdir().expect("dir");
+    let paths = files_in(&dir, &[("page.html", b"<p>Hello</p>")]);
+    let mut w = world();
+    w.ctl.explorer_save(&batch(SaveMode::Files, &paths, 0));
+    let view = w.ctl.view();
+    assert_eq!(view.rows[0].kind, ItemKind::Text);
+    assert_eq!(texts(&w)[0], "page.html");
+    assert_eq!(
+        view.toast.expect("toast").message,
+        ToastMessage::AddedFileText {
+            list: "Replies".into()
+        }
+    );
+}
+
+#[test]
+fn a_text_file_and_a_picture_together_do_not_claim_that_all_were_saved_as_text() {
+    let dir = tempfile::tempdir().expect("dir");
+    let paths = files_in(
+        &dir,
+        &[
+            ("notes.txt", &b"remember this"[..]),
+            ("shot.png", &tiny_png()),
+        ],
+    );
+    let mut w = world();
+    w.ctl.explorer_save(&batch(SaveMode::Files, &paths, 0));
+    assert_eq!(w.ctl.view().rows.len(), 6);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::AddedTo {
+            list: "Replies".into(),
+            count: 2
+        },
+        "the picture is kept whole, so \"as text\" would be wrong for it"
+    );
 }
 
 #[test]
@@ -105,9 +153,8 @@ fn several_files_make_one_item_each_in_one_step_in_selection_order() {
     assert_eq!(&texts(&w)[..3], ["a.txt", "b.txt", "c.txt"]);
     assert_eq!(
         w.ctl.view().toast.expect("toast").message,
-        ToastMessage::AddedTo {
-            list: "Replies".into(),
-            count: 3
+        ToastMessage::AddedFileText {
+            list: "Replies".into()
         }
     );
     w.ctl.undo();
@@ -151,6 +198,14 @@ fn save_path_saves_the_full_path_of_any_file() {
     assert_eq!(view.rows.len(), 5);
     assert_eq!(view.rows[0].title, "tool.exe");
     assert_eq!(view.rows[0].kind, ItemKind::Text);
+    assert_eq!(
+        view.toast.expect("toast").message,
+        ToastMessage::AddedTo {
+            list: "Replies".into(),
+            count: 1
+        },
+        "a path is what was asked for"
+    );
     w.ctl.activate_row(0, UseMode::Copy);
     assert_eq!(
         w.ctl.services().clipboard.written[0].data(),

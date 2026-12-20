@@ -187,10 +187,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::MasterNotChanged => 156,
         ToastMessage::StackCleared => 157,
         ToastMessage::PaletteCopied { .. } => 158,
+        ToastMessage::AddedFileText { .. } => 159,
     }
 }
 
-const VARIANTS: usize = 159;
+const VARIANTS: usize = 160;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -479,6 +480,7 @@ fn samples() -> Vec<ToastMessage> {
         M::LooksSecret,
         M::PasteNotAddedEditorOpen,
         M::AddedSomeFiles { list: s("Notes") },
+        M::AddedFileText { list: s("Notes") },
         M::FilesNotAdded,
         M::DropTo { list: s("Notes") },
         M::TooManyFiles,

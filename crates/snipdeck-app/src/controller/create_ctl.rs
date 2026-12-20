@@ -8,7 +8,7 @@ use std::path::PathBuf;
 
 use snipdeck_core::{FileEntry, Format, Formats, Item, ItemId, ItemKind, ListId, Placement};
 use snipdeck_platform::{
-    handover::SaveBatch,
+    handover::{SaveBatch, SaveMode},
     pipeline::{Clipboard, Keyboard, Timing},
     win_formats::{ClipFiles, MAX_DROP_FILES},
 };
@@ -55,6 +55,18 @@ impl DropRun {
     pub fn next_job(&mut self) -> ReadJob {
         ReadJob::new(std::mem::take(&mut self.todo))
     }
+}
+
+/// What the toast for new items says besides the list's name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Said<'a> {
+    /// "Added to {list}".
+    Added,
+    /// The same text is already in this list: "Saved to {list}. The same text was already in …".
+    Again(&'a str),
+    /// Every item is the text inside a file: "Added to {list} as text. The file itself is not
+    /// kept."
+    FileText,
 }
 
 impl<S, C, K, T> Controller<S, C, K, T>
@@ -278,7 +290,7 @@ where
             return;
         }
         let made: Vec<ItemId> = ready.iter().map(|m| m.item.id).collect();
-        self.finish_create(list, &made, skipped, action, None);
+        self.finish_create(list, &made, skipped, action, Said::Added);
     }
 
     /// One text (or a link) as a new item, through the same save as quick capture.
@@ -306,7 +318,8 @@ where
         );
         match saved {
             Ok(Captured::Saved { item, .. }) => {
-                self.finish_create(list, &[item], 0, action, twin.as_deref());
+                let says = twin.as_deref().map_or(Said::Added, Said::Again);
+                self.finish_create(list, &[item], 0, action, says);
             }
             Ok(Captured::Empty) => self.show_toast(neutral(ToastMessage::NothingToSave)),
             Ok(Captured::TooLarge) => self.show_toast(neutral(ToastMessage::TooLargeToSave)),
@@ -314,7 +327,7 @@ where
         }
     }
 
-    /// "Save to Snipdeck" / "Save path to Snipdeck" from Explorer's menu: one item per selected
+    /// "Save contents to Snipdeck" / "Save path to Snipdeck" from Explorer's menu: one item per selected
     /// file, at the top of the list the Panel last showed ([`capture::outside_list`]: never a
     /// palette), as one history step with the usual toast, which names that list.
     /// Text that looks like a secret is saved Sensitive and sealed: the library key is opened (or
@@ -352,6 +365,8 @@ where
         let sealed = !loaded.iter().any(Loaded::is_secret) || self.ensure_key(true).is_ok();
         let now = self.clock.now();
         let mut made = Vec::new();
+        // Whether every item made is the text inside a file ("Save contents", not "Save path").
+        let mut file_text = batch.mode == SaveMode::Files;
         let mut broke = false;
         // Last first, so the first file ends on top, as the selection reads.
         for one in loaded.iter().rev() {
@@ -370,6 +385,7 @@ where
                     now,
                 ),
                 Loaded::Image { title, png } => {
+                    file_text = false;
                     capture::capture_image(&mut self.store, &destination, png.clone(), title, now)
                 }
             };
@@ -394,7 +410,12 @@ where
             return;
         }
         let skipped = skipped + loaded.len() - made.len();
-        self.finish_create(list, &made, skipped, Action::Drop, None);
+        let says = if file_text && skipped == 0 {
+            Said::FileText
+        } else {
+            Said::Added
+        };
+        self.finish_create(list, &made, skipped, Action::Drop, says);
     }
 
     /// The history step and the toast for the items just made (`made` is top first).
@@ -404,7 +425,7 @@ where
         made: &[ItemId],
         skipped: usize,
         action: Action,
-        was_in: Option<&str>,
+        says: Said<'_>,
     ) {
         let Some(first) = made.first().copied() else {
             return;
@@ -415,13 +436,15 @@ where
             .map(|l| l.name.as_str().to_owned())
             .unwrap_or_default();
         let step = self.record_step(action, vec![Change::Create(item_targets(made))]);
-        let message = if let Some(was_in) = was_in {
+        let message = if let Said::Again(was_in) = says {
             ToastMessage::SavedAgain {
                 list: name,
                 was_in: was_in.to_owned(),
             }
         } else if skipped > 0 {
             ToastMessage::AddedSomeFiles { list: name }
+        } else if says == Said::FileText {
+            ToastMessage::AddedFileText { list: name }
         } else {
             ToastMessage::AddedTo {
                 list: name,
