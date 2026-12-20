@@ -26,8 +26,7 @@ pub struct ClipboardChange {
     pub image: Option<Vec<u8>>,
     /// The executable that owns the clipboard, when it could be found.
     pub source_app: Option<String>,
-    /// The source set `ExcludeClipboardContentFromMonitorProcessing` or
-    /// `CanIncludeInClipboardHistory` = 0.
+    /// The source asked to be left out (see [`excluded_by_markers`]).
     pub excluded_format: bool,
     /// Snipdeck's own clipboard window wrote it.
     pub own: bool,
@@ -116,34 +115,81 @@ pub struct Markers {
     pub viewer_ignore: bool,
     /// The value of `CanIncludeInClipboardHistory`, when present.
     pub can_include_in_history: Option<u32>,
+    /// The value of `CanUploadToCloudClipboard`, when present.
+    pub can_upload_to_cloud: Option<u32>,
+    /// The copy was made on a browser's own password page ([`is_password_page`] of the
+    /// [`SOURCE_URL_FORMAT`] a Chromium browser writes).
+    pub from_password_page: bool,
 }
 
+/// The format a Chromium browser (Chrome, Edge, Brave, ...) adds to a copy made in a page: the
+/// address of that page, as a narrow string (`ClipboardFormatType::InternalSourceUrlType` in
+/// Chromium's `clipboard_format_type_win.cc`).
+pub const SOURCE_URL_FORMAT: &str = "Chromium internal source URL";
+
+/// The most of a [`SOURCE_URL_FORMAT`] that is read: the pages that matter have short addresses.
+pub const SOURCE_URL_LIMIT: usize = 2048;
+
 /// Whether the markers on the clipboard say the content must stay out of history: either
-/// presence marker, or `CanIncludeInClipboardHistory` present with the value 0.
+/// presence marker, `CanIncludeInClipboardHistory` or `CanUploadToCloudClipboard` present with
+/// the value 0, or a copy made on a browser's password page.
+///
+/// Microsoft documents the two `Can…` formats as separate wishes (local history, and sync to
+/// other devices). A source that forbids only the sync is still treated as a secret: Chromium
+/// writes both as 0 for a password and for a private window and writes no other marker, and a
+/// program that sets only the second has said the content is not for keeping around.
 #[must_use]
 pub fn excluded_by_markers(markers: Markers) -> bool {
     markers.exclude_from_monitoring
         || markers.viewer_ignore
         || markers.can_include_in_history == Some(0)
+        || markers.can_upload_to_cloud == Some(0)
+        || markers.from_password_page
 }
 
-/// The markers among the `formats` of a snapshot (format id and bytes), given the ids the
-/// three markers are registered under (0: not registered, never matches).
+/// [`is_password_page`] of the bytes of a [`SOURCE_URL_FORMAT`]: the address ends at the first
+/// NUL; bytes that are not UTF-8 name no page.
 #[must_use]
-pub fn markers_in(
-    formats: &[(u32, Vec<u8>)],
-    exclude_monitor: u32,
-    viewer_ignore: u32,
-    history: u32,
-) -> Markers {
-    let has = |id: u32| id != 0 && formats.iter().any(|(format, _)| *format == id);
-    Markers {
-        exclude_from_monitoring: has(exclude_monitor),
-        viewer_ignore: has(viewer_ignore),
-        can_include_in_history: formats
-            .iter()
-            .find(|(format, _)| history != 0 && *format == history)
-            .and_then(|(_, bytes)| dword(bytes)),
+pub fn source_is_password_page(bytes: &[u8]) -> bool {
+    let end = bytes.iter().position(|b| *b == 0).unwrap_or(bytes.len());
+    std::str::from_utf8(&bytes[..end]).is_ok_and(is_password_page)
+}
+
+/// The schemes of a Chromium browser's own pages.
+const BROWSER_SCHEMES: [&str; 5] = ["chrome", "edge", "brave", "vivaldi", "opera"];
+
+/// Whether `url` is a browser's own page for saved passwords, where anything copied is a
+/// credential: `chrome://password-manager/…`, `edge://wallet/…` (passwords and payment cards),
+/// the older `…://settings/passwords` and `…://settings/autofill/passwords`, and Google's
+/// `https://passwords.google.com`. A copy made with Ctrl+C on such a page carries none of the
+/// exclusion formats (Chromium marks only its own Copy button), so the page is the only sign.
+#[must_use]
+pub fn is_password_page(url: &str) -> bool {
+    let Some((scheme, rest)) = url.trim().split_once("://") else {
+        return false;
+    };
+    let scheme = scheme.to_ascii_lowercase();
+    let rest = rest.split(['?', '#']).next().unwrap_or_default();
+    let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
+    // A port and the dot of a fully qualified name do not change whose page it is. Anything
+    // before an `@` stays part of the host, so `passwords.google.com@elsewhere` never matches.
+    let host = host.to_ascii_lowercase();
+    let host = host
+        .rsplit_once(':')
+        .filter(|(_, port)| port.bytes().all(|b| b.is_ascii_digit()))
+        .map_or(host.as_str(), |(name, _)| name);
+    let host = host.strip_suffix('.').unwrap_or(host);
+    let path = path.to_ascii_lowercase();
+    if scheme == "https" {
+        return host == "passwords.google.com";
+    }
+    if !BROWSER_SCHEMES.contains(&scheme.as_str()) {
+        return false;
+    }
+    match host {
+        "password-manager" | "wallet" => true,
+        "settings" => path.split('/').any(|part| part == "passwords"),
+        _ => false,
     }
 }
 
@@ -156,28 +202,72 @@ pub fn dword(bytes: &[u8]) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
+    /// #13 (owner, 2026-12-20): "an Edge password-manager copy (copy button and also Ctrl+C)
+    /// showed in Recent". Chromium's Copy button writes exactly these two formats as DWORD 0
+    /// (`ClipboardWin::WriteConfidentialDataForPassword`) and no presence marker.
     #[test]
-    fn markers_are_found_among_a_snapshots_formats() {
-        use super::{excluded_by_markers, markers_in};
-        let plain = [(13, b"x".to_vec()), (0xC001, vec![1])];
-        assert!(!excluded_by_markers(markers_in(
-            &plain, 0xC010, 0xC011, 0xC012
-        )));
-        let kept = [(13, b"x".to_vec()), (0xC012, vec![1, 0, 0, 0])];
-        assert!(!excluded_by_markers(markers_in(
-            &kept, 0xC010, 0xC011, 0xC012
-        )));
-        for marked in [
-            vec![(0xC010, vec![])],
-            vec![(0xC011, vec![])],
-            vec![(0xC012, vec![0, 0, 0, 0])],
-        ] {
-            assert!(excluded_by_markers(markers_in(
-                &marked, 0xC010, 0xC011, 0xC012
-            )));
+    fn a_chromium_password_copy_is_excluded_by_either_of_its_two_formats() {
+        for (history, cloud) in [(Some(0), Some(0)), (None, Some(0)), (Some(1), Some(0))] {
+            let markers = Markers {
+                can_include_in_history: history,
+                can_upload_to_cloud: cloud,
+                ..Markers::default()
+            };
+            assert!(excluded_by_markers(markers), "{history:?} {cloud:?}");
         }
-        // An unregistered id (0) is never a match.
-        assert!(!excluded_by_markers(markers_in(&[(0, vec![])], 0, 0, 0)));
+        let allowed = Markers {
+            can_include_in_history: Some(1),
+            can_upload_to_cloud: Some(1),
+            ..Markers::default()
+        };
+        assert!(!excluded_by_markers(allowed));
+    }
+
+    #[test]
+    fn a_copy_on_a_browsers_password_page_is_excluded_and_other_pages_are_not() {
+        for page in [
+            "chrome://password-manager/passwords",
+            "chrome://password-manager/passwords/example.com",
+            "edge://wallet/passwords",
+            "edge://wallet/passwords?source=toolbar",
+            "EDGE://Wallet/",
+            "edge://settings/passwords",
+            "edge://settings/autofill/passwords",
+            "brave://settings/passwords#x",
+            "chrome://settings/passwords/check",
+            "https://passwords.google.com/",
+            "https://passwords.google.com/options?ep=1",
+            "https://passwords.google.com:443/",
+            "https://passwords.google.com./",
+            "chrome://password-manager:0/passwords",
+        ] {
+            assert!(is_password_page(page), "{page}");
+        }
+        for page in [
+            "",
+            "edge://settings/",
+            "edge://settings/profiles",
+            "chrome://history/",
+            "https://example.com/passwords",
+            "https://example.com/?next=chrome://password-manager/",
+            "https://passwords.google.com.evil.example/",
+            "http://passwords.google.com/",
+            "file:///C:/wallet/passwords.txt",
+            "https://passwords.google.com@evil.example/",
+            "https://evil.example/passwords.google.com",
+            "wallet",
+            "about:blank",
+        ] {
+            assert!(!is_password_page(page), "{page}");
+        }
+        // The format's bytes: a narrow string that ends at the first NUL.
+        assert!(source_is_password_page(b"edge://wallet/passwords\0junk"));
+        assert!(source_is_password_page(b"chrome://password-manager/"));
+        assert!(!source_is_password_page(
+            b"https://example.com/\0edge://wallet/"
+        ));
+        assert!(!source_is_password_page(&[0xFF, 0xFE, b'e']));
+        assert!(!source_is_password_page(b""));
     }
 
     #[test]
@@ -215,6 +305,7 @@ mod tests {
                 exclude_from_monitoring: monitor,
                 viewer_ignore,
                 can_include_in_history: history,
+                ..Markers::default()
             };
             assert_eq!(
                 excluded_by_markers(markers),
