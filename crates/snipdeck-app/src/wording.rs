@@ -372,6 +372,7 @@ where
             t.invoke_saved_again(list.into(), was_in.into())
         }
         ToastMessage::AddedTo { list, .. } => t.invoke_added_to(list.into()),
+        ToastMessage::AddedFileText { list } => t.invoke_added_file_text(list.into()),
         ToastMessage::AddedSomeFiles { list } => t.invoke_added_some_files(list.into()),
         ToastMessage::FilesNotAdded => t.invoke_files_not_added(),
         ToastMessage::FileMoved => t.invoke_file_moved(),

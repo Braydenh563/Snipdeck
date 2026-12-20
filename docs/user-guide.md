@@ -340,11 +340,17 @@ The Recent inbox keeps the text you copy in other programs, so you can find it a
 - **How much it keeps.** The last 200 copies, for 7 days at most. Older ones are removed. A copy of the same
   text moves to the top instead of making a second row. Text only, up to 64 KB per copy.
 - **What it never keeps.** Sensitive items, text copied by Snipdeck itself, copies from password managers
-  (programs that ask Windows to keep a copy out of clipboard history), and copies from programs on your own
-  exclude list. Add a program under **Never keep copies from these programs** by its file name, for example
+  (programs that ask Windows to keep a copy out of clipboard history or cloud clipboard), anything copied in a
+  browser's private window or on its saved-passwords page (Chrome, Edge, Brave, Vivaldi, Opera), and copies from
+  programs on your own exclude list. A password copied with `Ctrl+C` from an ordinary web page is not marked by
+  the browser, so it is kept like any other text: remove it from Recent, or exclude the program. Add a program under **Never keep copies from these programs** by its file name, for example
   `keepass.exe`.
 - **Pause and clear.** The tray menu has **Pause history** while the inbox is on. **Clear recent history** in
   Settings, or at the top of the Recent view, removes everything now. You confirm with **Clear history**.
+- **Separate from Windows clipboard history (`Win+V`).** Recent is Snipdeck's own list. Removing one entry in
+  `Win+V`, or **Clear all** there, does not remove anything from Recent, and removing from Recent does not
+  touch `Win+V`: Windows does not tell other programs which entry you deleted. Use **Remove from Recent** or
+  **Clear recent history** here.
 - **Encrypted.** Copies are encrypted on disk with the same key as Sensitive items (Windows protects the key
   for your account). Without a master password the inbox works as usual; with one, the library locked means
   the inbox shows **Recent copies are locked** and collects nothing until you unlock.
@@ -750,8 +756,10 @@ With **Show Snipdeck in the Explorer right-click menu** on (Settings ▸ **Openi
 default), right-clicking a file in File Explorer offers two entries, whether or not Snipdeck is already
 running (it starts if it is not):
 
-- **Save to Snipdeck** saves the file's content as a new item at the top of the list the Panel shows: a text
-  file becomes a Text item, a PNG picture an Image item. Anything else (a folder, a program, a JPEG, a file
+- **Save contents to Snipdeck** saves what is inside the file as a new item at the top of the list the Panel shows: a text
+  file (`.txt`, `.html`, `.csv`, source code and so on) becomes a Text item holding its text, a PNG picture an Image item.
+  The file itself is not kept, and the toast says so ("Added to … as text. The file itself is not kept."). To keep
+  a whole file that pastes as a file, make a **File** item instead (New item ▸ **File** ▸ **Browse**). Anything else (a folder, a program, a JPEG, a file
   that is empty, not text or over **2 MB**, a file whose content is only in the cloud such as a OneDrive
   "online only" file, or one that does not answer within two seconds) is skipped and the toast says so. Text that
   looks like a secret is saved as Sensitive; if the library is locked behind a master password, or this PC
@@ -768,7 +776,7 @@ selected. Files on a network share are saved only through a mapped drive letter;
 
 `Snipdeck.bat` passes extra options to the app: `--hidden` starts with the Panel hidden, `--dark` forces the
 dark theme for this run, and `--data-dir <folder>` uses another library folder. `--save-files <file>...` and
-`--save-paths <file>...` are what the Explorer entries run: they save the files like **Save to Snipdeck** and
+`--save-paths <file>...` are what the Explorer entries run: they save the files like **Save contents to Snipdeck** and
 **Save path to Snipdeck**, in the running Snipdeck or in a new one. `Snipdeck.bat demo` opens a
 sample library that is kept in memory and saves nothing.
 
