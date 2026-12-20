@@ -94,6 +94,9 @@ impl Parsed {
 
     /// Takes the next element of the combos. `false` means the scan is over (a limit was hit).
     fn take(&mut self, combo: &Combo) -> bool {
+        if self.stopped {
+            return false;
+        }
         if self.looked_at >= self.max_items.saturating_mul(4) {
             self.truncated(format!(
                 "stopped after looking at {} entries",
@@ -118,9 +121,12 @@ impl Parsed {
             body,
         });
         self.group_of.push(combo.group.clone());
-        // One more than the limit is kept: `decode_snips` reports the cut.
+        // The cut is reported here: the shared decoder does not count a blank snippet, so it
+        // cannot tell that combos past this one were never read.
         if self.snips.len() > self.max_items {
-            self.stopped = true;
+            self.snips.pop();
+            self.group_of.pop();
+            self.truncated("too many snippets".to_owned());
             return false;
         }
         true
@@ -274,11 +280,6 @@ impl<'de> Visitor<'de> for ComboSeed {
     ignore_scalars!(Combo::default());
 }
 
-/// The error a visitor returns to end the scan early; the caller checks `Parsed::stopped`.
-fn stop<E: de::Error>() -> E {
-    E::custom("scan stopped at a limit")
-}
-
 /// The array of combos, read one element at a time.
 struct Combos<'a>(&'a mut Parsed);
 
@@ -298,7 +299,10 @@ impl<'de> Visitor<'de> for Combos<'_> {
     fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> core::result::Result<bool, A::Error> {
         while let Some(combo) = seq.next_element_seed(ComboSeed)? {
             if !self.0.take(&combo) {
-                return Err(stop());
+                // Past a limit the rest is walked, not kept: the groups may follow, and a
+                // broken tail is still a broken file.
+                while seq.next_element_seed(Skip)?.is_some() {}
+                break;
             }
         }
         Ok(true)
@@ -442,10 +446,10 @@ impl<'de> Visitor<'de> for Top<'_> {
     ignore_scalars!(Shape::Scalar);
 }
 
-/// Reads the combos and groups in one pass, keeping only what an item needs. The scan ends at
-/// `max_items` (plus one, so the cut is reported) snips and at four times that many elements
-/// looked at, so a file of junk is refused after a bounded look and no tree of the whole file
-/// ever exists.
+/// Reads the combos and groups in one pass, keeping only what an item needs. Nothing is kept
+/// past `max_items` snips or past four times that many elements looked at: the rest of the file
+/// is walked without being stored (the groups may follow, and a broken tail is still refused),
+/// so no tree of the whole file ever exists.
 fn parse_combos(text: &str, max_items: usize, report: ImportReport) -> Result<Parsed> {
     let mut parsed = Parsed {
         snips: Vec::new(),
@@ -476,8 +480,6 @@ fn parse_combos(text: &str, max_items: usize, report: ImportReport) -> Result<Pa
                 "it is not a Beeftext export",
             ));
         }
-        // A limit ended the scan on purpose: what was collected stands.
-        Err(_) if parsed.stopped => {}
         Err(_) => {
             return Err(Error::malformed(
                 "the Beeftext file",
@@ -641,6 +643,33 @@ mod tests {
             two <= 2 * one + one / 20,
             "{one} entries of work, then {two}"
         );
+    }
+
+    #[test]
+    fn a_cut_is_reported_even_when_a_kept_combo_is_blank() {
+        // A blank snippet is not counted by the shared decoder, so it cannot be left to report
+        // the cut: the combos past it were never read.
+        let file = r#"[{"keyword":"a","snippet":""},{"keyword":"b","snippet":"b"},
+            {"keyword":"c","snippet":"c"},{"keyword":"d","snippet":"d"},{"keyword":"e","snippet":"e"}]"#;
+        let parsed = parse(file, 3);
+        assert_eq!(parsed.snips.len(), 3);
+        assert!(truncated(&parsed));
+    }
+
+    #[test]
+    fn groups_after_a_cut_still_name_their_lists() {
+        let file = r#"{"combos":[{"keyword":"a","snippet":"a","group":"g"},
+            {"keyword":"b","snippet":"b","group":"g"},{"keyword":"c","snippet":"c"}],
+            "groups":[{"uuid":"g","name":"G"}]}"#;
+        let parsed = parse(file, 1);
+        assert!(truncated(&parsed));
+        assert_eq!(parsed.snips[0].group.as_deref(), Some("G"));
+    }
+
+    #[test]
+    fn a_broken_tail_past_the_cut_is_still_refused() {
+        let file = r#"[{"keyword":"a","snippet":"a"},{"keyword":"b","snippet":"b"},{"keyw"#;
+        assert!(parse_combos(file, 1, ImportReport::default()).is_err());
     }
 
     #[test]
