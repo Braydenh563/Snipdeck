@@ -2466,8 +2466,8 @@ msgstr "Board {} nach oben"
 msgid "Move down"
 msgstr "Nach unten"
 
-msgid "Move every saved colour in the Colours list to the Trash"
-msgstr "Alle gespeicherten Farben der Liste „Farben“ in den Papierkorb verschieben"
+msgid "Move every colour in the Saved colours list to the Trash"
+msgstr "Alle Farben der Liste „Gespeicherte Farben“ in den Papierkorb verschieben"
 
 msgid "Move group to list…"
 msgstr "Gruppe in Liste verschieben…"
@@ -2976,9 +2976,6 @@ msgstr "Releases-Seite öffnen"
 msgid "Open source code"
 msgstr "Quellcode öffnen"
 
-msgid "Open the Colours list"
-msgstr "Die Liste „Farben“ öffnen"
-
 msgid "Open the Panel from anywhere"
 msgstr "Das Panel von überall öffnen"
 
@@ -2987,6 +2984,9 @@ msgstr "Den Picker öffnen"
 
 msgid "Open the Picker at your cursor"
 msgstr "Die Auswahl an deiner Cursorposition öffnen"
+
+msgid "Open the Saved colours list"
+msgstr "Liste „Gespeicherte Farben“ öffnen"
 
 msgid "Open the Support Snipdeck page in your browser"
 msgstr "Die Snipdeck-Unterstützungsseite im Browser öffnen"
@@ -3798,17 +3798,17 @@ msgstr "Symbol oder Farbe speichern (Tabs Symbole und Farben)"
 msgid "Save to"
 msgstr "Speichern in"
 
-msgid "Save to Colours"
-msgstr "In Farben speichern"
-
-msgid "Save to Colours (Ctrl+S)"
-msgstr "In Farben speichern (Ctrl+S)"
+msgid "Save to Saved colours"
+msgstr "In „Gespeicherte Farben“ speichern"
 
 msgid "Save to Snipdeck"
 msgstr "In Snipdeck speichern"
 
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "In einer Liste speichern (Ctrl+Shift+S)"
+
+msgid "Save to the Saved colours list (Ctrl+S)"
+msgstr ""
 
 msgid "Save to…"
 msgstr "Speichern in…"

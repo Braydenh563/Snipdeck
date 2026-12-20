@@ -67,7 +67,7 @@ fn clear_and_remove_all_show_only_with_colours_fit_the_panel_and_report_their_cl
         ("Clear", "Clear the recently used colours"),
         (
             "Remove all",
-            "Move every saved colour in the Colours list to the Trash",
+            "Move every colour in the Saved colours list to the Trash",
         ),
     ] {
         let found = buttons(&h, label);

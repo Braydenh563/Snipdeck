@@ -211,7 +211,7 @@ struct Undo {
     /// The toast reports a new item (saved or quick-added): Undo moves it to the Trash and the
     /// toast's Edit button opens it in the editor.
     adds: Option<ItemId>,
-    /// The list that save made (the first colour saved makes "Colours"): Undo trashes it too, so
+    /// The list that save made (the first colour saved makes "Saved colours"): Undo trashes it too, so
     /// no empty list is left behind.
     list: Option<ListId>,
 }
@@ -425,6 +425,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// The colour a drag began with, until it settles.
     colour_gesture_from: Option<snipdeck_colour::Rgba8>,
     colours_list_name: String,
+    /// The name the home list was made under before it was "Saved colours": a library that still
+    /// has that list keeps saving to it.
+    colours_list_legacy_name: String,
     /// The title of an item made from a picture with no file name, in the language shown.
     pasted_image_title: String,
     /// The list `make_list_for_save` made last, taken by the save that asked for it.
@@ -735,7 +738,8 @@ where
             colour_other,
             colour_previous: None,
             colour_gesture_from: None,
-            colours_list_name: String::from("Colours"),
+            colours_list_name: String::from("Saved colours"),
+            colours_list_legacy_name: String::from("Colours"),
             pasted_image_title: crate::capture::PASTED_IMAGE_TITLE.to_owned(),
             colour_made_list: None,
             palette_rename_offer: None,

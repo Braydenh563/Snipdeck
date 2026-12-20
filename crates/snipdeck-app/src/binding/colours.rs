@@ -557,7 +557,10 @@ where
             unavailable: texts.invoke_eyedrop_unavailable().to_string(),
             ..snipdeck_platform::eyedrop::EyedropTexts::default()
         });
-        ctl.set_colours_list_name(&texts.invoke_colours_list());
+        ctl.set_colours_list_name(
+            &texts.invoke_colours_list(),
+            &texts.invoke_colours_list_legacy(),
+        );
         ctl.set_starter_words(&crate::wording::starter_words(window));
         ctl.set_pasted_image_title(&texts.invoke_pasted_image_title());
     }

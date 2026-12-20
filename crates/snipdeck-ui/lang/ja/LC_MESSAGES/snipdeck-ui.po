@@ -2453,8 +2453,8 @@ msgstr "ボード「{}」を上へ"
 msgid "Move down"
 msgstr "下へ移動"
 
-msgid "Move every saved colour in the Colours list to the Trash"
-msgstr "カラーのリストに保存した色をすべてごみ箱に移動"
+msgid "Move every colour in the Saved colours list to the Trash"
+msgstr "「保存した色」リストの色をすべてごみ箱に移動"
 
 msgid "Move group to list…"
 msgstr "グループをリストに移動…"
@@ -2960,9 +2960,6 @@ msgstr "リリースページを開く"
 msgid "Open source code"
 msgstr "ソースコードを開く"
 
-msgid "Open the Colours list"
-msgstr "カラーのリストを開く"
-
 msgid "Open the Panel from anywhere"
 msgstr "どこからでもパネルを開く"
 
@@ -2971,6 +2968,9 @@ msgstr "ピッカーを開く"
 
 msgid "Open the Picker at your cursor"
 msgstr "カーソル位置でピッカーを開く"
+
+msgid "Open the Saved colours list"
+msgstr "「保存した色」リストを開く"
 
 msgid "Open the Support Snipdeck page in your browser"
 msgstr "Snipdeck を応援するページをブラウザーで開く"
@@ -3773,17 +3773,17 @@ msgstr "記号または色を保存(「記号」「色」タブ)"
 msgid "Save to"
 msgstr "保存先"
 
-msgid "Save to Colours"
-msgstr "カラーに保存"
-
-msgid "Save to Colours (Ctrl+S)"
-msgstr "カラーに保存 (Ctrl+S)"
+msgid "Save to Saved colours"
+msgstr "「保存した色」に保存"
 
 msgid "Save to Snipdeck"
 msgstr "Snipdeck に保存"
 
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "リストに保存 (Ctrl+Shift+S)"
+
+msgid "Save to the Saved colours list (Ctrl+S)"
+msgstr "「保存した色」リストに保存 (Ctrl+S)"
 
 msgid "Save to…"
 msgstr "保存先…"

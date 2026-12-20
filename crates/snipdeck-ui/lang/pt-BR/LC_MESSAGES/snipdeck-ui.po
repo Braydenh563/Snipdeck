@@ -2466,8 +2466,8 @@ msgstr "Mover o quadro {} para cima"
 msgid "Move down"
 msgstr "Mover para baixo"
 
-msgid "Move every saved colour in the Colours list to the Trash"
-msgstr "Mover para a lixeira todas as cores salvas da lista Cores"
+msgid "Move every colour in the Saved colours list to the Trash"
+msgstr "Mover para a lixeira todas as cores da lista Cores salvas"
 
 msgid "Move group to list…"
 msgstr "Mover o grupo para a lista…"
@@ -2976,9 +2976,6 @@ msgstr "Abrir página de versões"
 msgid "Open source code"
 msgstr "Abrir código-fonte"
 
-msgid "Open the Colours list"
-msgstr "Abrir a lista Cores"
-
 msgid "Open the Panel from anywhere"
 msgstr "Abra o painel de qualquer lugar"
 
@@ -2987,6 +2984,9 @@ msgstr "Abrir o seletor"
 
 msgid "Open the Picker at your cursor"
 msgstr "Abrir o seletor no cursor"
+
+msgid "Open the Saved colours list"
+msgstr "Abrir a lista Cores salvas"
 
 msgid "Open the Support Snipdeck page in your browser"
 msgstr "Abrir a página de apoio ao Snipdeck no navegador"
@@ -3798,17 +3798,17 @@ msgstr "Salvar o símbolo ou a cor (abas Símbolos e Cores)"
 msgid "Save to"
 msgstr "Salvar em"
 
-msgid "Save to Colours"
-msgstr "Salvar em Cores"
-
-msgid "Save to Colours (Ctrl+S)"
-msgstr "Salvar em Cores (Ctrl+S)"
+msgid "Save to Saved colours"
+msgstr "Salvar em Cores salvas"
 
 msgid "Save to Snipdeck"
 msgstr "Salvar no Snipdeck"
 
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "Salvar em uma lista (Ctrl+Shift+S)"
+
+msgid "Save to the Saved colours list (Ctrl+S)"
+msgstr "Salvar na lista Cores salvas (Ctrl+S)"
 
 msgid "Save to…"
 msgstr "Salvar em…"
