@@ -1940,20 +1940,20 @@ paste_toast | crates/snipdeck-app/src/controller/use_ctl.rs:1207
 finish_use | crates/snipdeck-app/src/controller/use_ctl.rs:1224
 run_use | crates/snipdeck-app/src/controller/use_ctl.rs:1250
 read_use_inputs | crates/snipdeck-app/src/controller/use_ctl.rs:1265
-target_for_use | crates/snipdeck-app/src/controller/use_ctl.rs:1309
-route_now | crates/snipdeck-app/src/controller/use_ctl.rs:1322
-run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:1332
-schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1459
-arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1485
-copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1516
-cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1543
-follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1558
-clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1572
-clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1584
-clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1597
-forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1615
-clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1623
-selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1663
+target_for_use | crates/snipdeck-app/src/controller/use_ctl.rs:1310
+route_now | crates/snipdeck-app/src/controller/use_ctl.rs:1323
+run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:1333
+schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1457
+arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1483
+copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1514
+cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1541
+follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1556
+clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1570
+clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1582
+clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1595
+forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1613
+clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1621
+selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1661
 
 ### crates/snipdeck-app/src/controller/views.rs
 
