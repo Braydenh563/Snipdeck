@@ -1480,6 +1480,31 @@ fn a_backup_restores_into_a_fresh_library_with_the_password_and_not_without() {
     assert_eq!(vault_code(&fresh).as_deref(), Some(SECRET));
 }
 
+/// Review of #228, open defect: the backup's password is forgotten. A library with no key ring
+/// then never restores the backup at all, its plain items included: every restore (and every
+/// Rebuild) only asks for the password again. Leaving the unlock window should let the next
+/// restore of that file go ahead without the sensitive items. Ignored until the way out is
+/// decided: `a_backup_restores_into_a_fresh_library_with_the_password_and_not_without` pins the
+/// second restore after a cancel as asking again.
+#[test]
+#[ignore = "open defect from the review of #228: a forgotten backup password blocks the whole restore"]
+fn a_backup_whose_password_is_forgotten_still_restores_the_rest() {
+    let mut r = with_password();
+    assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+    let (mut fresh, _dir) = fresh_library(&r);
+    let before = fresh.store().all_items().expect("items").len();
+
+    assert!(!fresh.restore_backup(&file));
+    assert!(fresh.unlock_prompt_open());
+    fresh.cancel_unlock();
+    assert!(fresh.restore_backup(&file), "the rest is restored");
+    assert!(!fresh.unlock_prompt_open());
+    assert!(fresh.store().all_items().expect("items").len() > before);
+    assert_eq!(vault_code(&fresh), None);
+    assert!(!fresh.store().key_ring_exists().expect("read"));
+}
+
 /// Audit A2-2 without a master password: the Windows account alone opens the backup's key.
 #[test]
 fn a_backup_without_a_password_restores_into_a_fresh_library_at_once() {

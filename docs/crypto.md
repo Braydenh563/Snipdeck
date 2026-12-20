@@ -30,7 +30,9 @@ DEK --[optional master password: Argon2id + XChaCha20-Poly1305]--> --KeyProvider
   (`KeyRing::rotate`), every sensitive item and every Recent row is re-sealed under it, and the
   new record replaces the old one in one transaction (`Store::rotate_key_ring`). No earlier
   *record* is kept (the `previous` column is always empty; migration 10 clears older ones), so the
-  old password opens nothing, in the live library or in a backup. The old *data key* is kept,
+  old password opens nothing in the live library or in a backup made after the change. A backup
+  made before it carries the record of its time (next section): the old password, with this
+  Windows account, still opens that backup and older ones. The old *data key* is kept,
   sealed under the new one (the key history, next section), so backups made before the change
   still restore. The automatic `pre-v*.bak` copy made at an
   upgrade has the previous key record cleared (and is deleted if that fails).
@@ -52,7 +54,9 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
   backup never becomes readable without the password. A library with no key ring adopts them on
   restore (`Store::adopt_key_record`): an OS-only record is stored once the account opened
   it; a password one is stored only after the password it was made under opened it (the unlock
-  window asks, the user then restores again), so a forgotten password changes nothing. Erase
+  window asks, the user then restores again), so a forgotten password changes nothing. Open
+  defect: such a library then restores nothing of that backup, the plain items included, until
+  it has a key ring of its own (review of #228). Erase
   (key kept) and Rebuild carry the history with the record. Chosen over a
   portable password-wrapped key (new key format; makes offline guessing possible on a stolen
   backup).
@@ -66,7 +70,8 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
   put them out of the account's reach.
 * **Not solved.** Backups made before this version carry no record: they restore only while
   the library still holds their key (live or in the history), and a rotation done before this
-  version already lost the older ones. A library that already has a key ring of its own takes
+  version already lost the older ones. A rotation past the 32 kept keys drops the oldest, and
+  the backups under it. A library that already has a key ring of its own takes
   the key of a backup from another ring into its history only when the Windows account opens
   that backup's record alone (`Store::remember_key`); for a record sealed with a password it
   does not ask, so restore such a backup before the new library makes a key (before the first
