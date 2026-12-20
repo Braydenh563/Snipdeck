@@ -1103,34 +1103,34 @@ remake_list | crates/snipdeck-app/src/controller/history_ctl.rs:275
 remake_item | crates/snipdeck-app/src/controller/history_ctl.rs:285
 or_first | crates/snipdeck-app/src/controller/history_ctl.rs:310
 apply | crates/snipdeck-app/src/controller/history_ctl.rs:321
-group_exists | crates/snipdeck-app/src/controller/history_ctl.rs:429
-make_tag | crates/snipdeck-app/src/controller/history_ctl.rs:440
-permanent | crates/snipdeck-app/src/controller/history_ctl.rs:466
-regroup | crates/snipdeck-app/src/controller/history_ctl.rs:486
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/history_ctl.rs:518
-history_view | crates/snipdeck-app/src/controller/history_ctl.rs:527
-record_step | crates/snipdeck-app/src/controller/history_ctl.rs:535
-clear_history | crates/snipdeck-app/src/controller/history_ctl.rs:548
-undo | crates/snipdeck-app/src/controller/history_ctl.rs:553
-redo | crates/snipdeck-app/src/controller/history_ctl.rs:558
-undone_delete_message | crates/snipdeck-app/src/controller/history_ctl.rs:595
-select_restored | crates/snipdeck-app/src/controller/history_ctl.rs:611
-undo_step | crates/snipdeck-app/src/controller/history_ctl.rs:625
-prune_history | crates/snipdeck-app/src/controller/history_ctl.rs:714
-creation_targets | crates/snipdeck-app/src/controller/history_ctl.rs:728
-undo_targets | crates/snipdeck-app/src/controller/history_ctl.rs:742
-item_count | crates/snipdeck-app/src/controller/history_ctl.rs:820
-undo_changes_for | crates/snipdeck-app/src/controller/history_ctl.rs:838
-restored_count | crates/snipdeck-app/src/controller/history_ctl.rs:847
-lone_board | crates/snipdeck-app/src/controller/history_ctl.rs:863
-first_restored_item | crates/snipdeck-app/src/controller/history_ctl.rs:877
-item_targets | crates/snipdeck-app/src/controller/history_ctl.rs:891
-tests | crates/snipdeck-app/src/controller/history_ctl.rs:896
-a_refusal_that_will_repeat_drops_the_step | crates/snipdeck-app/src/controller/history_ctl.rs:902
-a_delete_step_counts_its_trash_entries | crates/snipdeck-app/src/controller/history_ctl.rs:910
-a_board_delete_step_is_a_lone_board | crates/snipdeck-app/src/controller/history_ctl.rs:928
-an_imports_undo_leaves_what_was_added_to_its_lists_afterwards | crates/snipdeck-app/src/controller/history_ctl.rs:949
-an_empty_list_the_person_made_keeps_the_imported_board | crates/snipdeck-app/src/controller/history_ctl.rs:1005
+group_exists | crates/snipdeck-app/src/controller/history_ctl.rs:432
+make_tag | crates/snipdeck-app/src/controller/history_ctl.rs:443
+permanent | crates/snipdeck-app/src/controller/history_ctl.rs:469
+regroup | crates/snipdeck-app/src/controller/history_ctl.rs:489
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/history_ctl.rs:521
+history_view | crates/snipdeck-app/src/controller/history_ctl.rs:530
+record_step | crates/snipdeck-app/src/controller/history_ctl.rs:538
+clear_history | crates/snipdeck-app/src/controller/history_ctl.rs:551
+undo | crates/snipdeck-app/src/controller/history_ctl.rs:556
+redo | crates/snipdeck-app/src/controller/history_ctl.rs:561
+undone_delete_message | crates/snipdeck-app/src/controller/history_ctl.rs:598
+select_restored | crates/snipdeck-app/src/controller/history_ctl.rs:614
+undo_step | crates/snipdeck-app/src/controller/history_ctl.rs:628
+prune_history | crates/snipdeck-app/src/controller/history_ctl.rs:717
+creation_targets | crates/snipdeck-app/src/controller/history_ctl.rs:731
+undo_targets | crates/snipdeck-app/src/controller/history_ctl.rs:745
+item_count | crates/snipdeck-app/src/controller/history_ctl.rs:823
+undo_changes_for | crates/snipdeck-app/src/controller/history_ctl.rs:841
+restored_count | crates/snipdeck-app/src/controller/history_ctl.rs:850
+lone_board | crates/snipdeck-app/src/controller/history_ctl.rs:866
+first_restored_item | crates/snipdeck-app/src/controller/history_ctl.rs:880
+item_targets | crates/snipdeck-app/src/controller/history_ctl.rs:894
+tests | crates/snipdeck-app/src/controller/history_ctl.rs:899
+a_refusal_that_will_repeat_drops_the_step | crates/snipdeck-app/src/controller/history_ctl.rs:905
+a_delete_step_counts_its_trash_entries | crates/snipdeck-app/src/controller/history_ctl.rs:913
+a_board_delete_step_is_a_lone_board | crates/snipdeck-app/src/controller/history_ctl.rs:931
+an_imports_undo_leaves_what_was_added_to_its_lists_afterwards | crates/snipdeck-app/src/controller/history_ctl.rs:952
+an_empty_list_the_person_made_keeps_the_imported_board | crates/snipdeck-app/src/controller/history_ctl.rs:1008
 
 ### crates/snipdeck-app/src/controller/item_menu.rs
 
@@ -12520,7 +12520,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/menus_frame.rs` | 23 |
 | `crates/snipdeck-app/src/controller/tests/onboarding.rs` | 8 |
 | `crates/snipdeck-app/src/controller/tests/palette.rs` | 32 |
-| `crates/snipdeck-app/src/controller/tests/panel_select.rs` | 112 |
+| `crates/snipdeck-app/src/controller/tests/panel_select.rs` | 113 |
 | `crates/snipdeck-app/src/controller/tests/perf.rs` | 7 |
 | `crates/snipdeck-app/src/controller/tests/picker.rs` | 26 |
 | `crates/snipdeck-app/src/controller/tests/predictable.rs` | 8 |
