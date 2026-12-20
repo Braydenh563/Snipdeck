@@ -51,7 +51,9 @@ pub fn open_history(current: &DataKey, bytes: &[u8]) -> Result<Vec<DataKey>, Cry
         .strip_prefix(MAGIC.as_slice())
         .filter(|b| b.len() % ENTRY_LEN == 0 && b.len() / ENTRY_LEN <= HISTORY_MAX)
         .ok_or(CryptoError::InvalidKeyRecord)?;
-    body.chunks_exact(ENTRY_LEN)
+    body.as_chunks::<ENTRY_LEN>()
+        .0
+        .iter()
         .map(|entry| {
             let plain = open(current.expose(), MAGIC, entry)?;
             DataKey::from_slice(&plain).ok_or(CryptoError::InvalidKeyRecord)
