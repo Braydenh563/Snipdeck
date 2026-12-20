@@ -324,6 +324,7 @@ where
         if item.is_some() {
             self.begin_use();
             self.picker = None;
+            self.target_held = true;
         }
         item
     }
@@ -340,6 +341,7 @@ where
         let item = self.picker.as_ref()?.quick_use(n)?;
         self.begin_use();
         self.picker = None;
+        self.target_held = true;
         Some(item)
     }
 
@@ -485,6 +487,7 @@ where
             fresh: None,
             retype: e.retype,
         });
+        self.target_held = true;
         self.run_use_erasing(
             submission.item,
             submission.mode,
@@ -1299,6 +1302,17 @@ where
         (selection, clipboard_text, clipboard_history)
     }
 
+    /// Reads the Target for a use that starts now (a click, a hotkey). A copy goes nowhere, so it
+    /// leaves the Target as it was: after the eyedropper's overlay the window in front is not
+    /// where the user was. Neither does a use from the Picker or a fill form (`target_held`):
+    /// those took the foreground, and the paste goes back to the window they opened over.
+    pub(super) fn target_for_use(&mut self, mode: UseMode) {
+        let held = std::mem::take(&mut self.target_held);
+        if !held && mode != UseMode::Copy {
+            self.on_target_changed();
+        }
+    }
+
     /// Where a use goes, and the app it would paste into, from the Target the model holds.
     ///
     /// Callers that act on a click read the Target first
@@ -1330,10 +1344,9 @@ where
         self.begin_use();
         let chars = erase.as_ref().map_or(0, |e| e.chars);
         // A typed trigger read the Target when it matched; the keys it erases go to that one.
-        // A copy goes nowhere, so it leaves the Target as it was (after the eyedropper's overlay
-        // the window in front is not where the user was).
-        if erase.is_none() && mode != UseMode::Copy {
-            self.on_target_changed();
+        let held = std::mem::take(&mut self.target_held);
+        if erase.is_none() && !held {
+            self.target_for_use(mode);
         }
         let (route, pasted_into) = self.route_now();
         self.refocus_for_paste(mode, &route);

@@ -289,9 +289,7 @@ where
         };
         // A paste still putting the user's clipboard back would be snapshotted as theirs.
         self.begin_use();
-        if mode != UseMode::Copy {
-            self.on_target_changed();
-        }
+        self.target_for_use(mode);
         let (route, pasted_into) = self.route_now();
         self.refocus_for_paste(mode, &route);
         let mut env = Env {

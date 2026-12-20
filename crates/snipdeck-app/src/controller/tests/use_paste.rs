@@ -70,6 +70,59 @@ fn a_click_copies_when_the_focus_has_left_the_text_since_the_target_was_last_tol
     assert_eq!(w.ctl.services().keyboard.sent.len(), 0, "no paste key sent");
 }
 
+/// The window that came to the front while one of ours closed: not where the user was.
+fn passer_by() -> Target {
+    Target {
+        app: "explorer.exe".into(),
+        focus: Focus::None,
+        ..outlook()
+    }
+}
+
+#[test]
+fn a_use_from_the_picker_goes_to_the_target_it_opened_over() {
+    let mut w = world();
+    w.ctl.open_picker();
+    let item = w.ctl.picker_take(0).expect("a row");
+    w.targets.set(Some(passer_by()));
+    assert_eq!(
+        w.ctl.use_item(item, UseMode::Paste),
+        UseResult::Done(UseOutcome::Pasted)
+    );
+    assert_eq!(w.ctl.model().target(), Some(&outlook()));
+}
+
+#[test]
+fn a_filled_form_goes_to_the_target_it_opened_over() {
+    let mut w = world();
+    let list = w.ctl.model.list().expect("list").id;
+    let id = add(
+        &mut w.ctl.store,
+        list,
+        ItemKind::Template,
+        "Greeting",
+        "hello {field:Name}",
+    );
+    assert_eq!(w.ctl.use_item(id, UseMode::Paste), UseResult::NeedsAnswers);
+    w.targets.set(Some(passer_by()));
+    assert_eq!(
+        w.ctl.submit_fill(&["Ada".to_owned()]),
+        UseResult::Done(UseOutcome::Pasted)
+    );
+    assert_eq!(w.ctl.model().target(), Some(&outlook()));
+}
+
+#[test]
+fn a_copy_leaves_the_target_as_it_was() {
+    let mut w = world();
+    w.targets.set(Some(passer_by()));
+    assert_eq!(
+        w.ctl.activate_row(1, UseMode::Copy),
+        UseResult::Done(UseOutcome::Copied)
+    );
+    assert_eq!(w.ctl.model().target(), Some(&outlook()));
+}
+
 #[test]
 fn the_pointer_coming_onto_the_panel_reads_the_target_again() {
     let mut w = world_with(
