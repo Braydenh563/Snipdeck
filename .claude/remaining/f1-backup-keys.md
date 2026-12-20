@@ -1,19 +1,21 @@
-# f1-backup-keys (A2-1, A2-2, A2-3, A1-1, A1-8)
+# F1 backup keys (PR #228)
 
 ## Done
-- Decision in docs/crypto.md ("Backups across a key rotation and without the live database").
-- Store: key history (schema v19), adopt_key_record, remember_key, sealed_formats, older_keys.
-- Portable: manifest key_record/key_history (format 1.4), SensitivePolicy::Sealed, multi-key import,
-  archive_key_material.
-- App: locked libraries are backed up (deferral removed); restore/rebuild take the backup's key
-  (password verified before it is stored); rebuild and erase carry the history; parked editor
-  comes back after change/remove while locked; Trash line in Restore preview and Rebuild dialog;
-  toast BackupNeedsPassword; six locales; user guide, troubleshooting, changelog.
+- A2-1 key history, A2-2 key record carried in backups (format 1.4) and adopted on restore,
+  A2-3 parked editor, A1-1 locked backups, A1-8 Trash copy. Decision in docs/crypto.md.
+- Base f0f1591 merged. Reviewer (sonnet): approve with fixes; three fixed (see PR body).
 
 ## Next
-- Follow-up (not in this PR): a library that already has its own key ring and restores a backup
-  whose record is sealed with a master password (needs a key check in the manifest to know when to
-  ask for the backup's password).
+- No passing gate. After the merge and the review fixes nothing was compiled or tested locally:
+  run clippy (`-p snipdeck-store -p snipdeck-portable -p snipdeck-app`), the store and portable
+  suites, app `master_password`, `archive_jobs`, `toast_texts`, lib tests; then UI tests
+  (two new text lines may move goldens); then `scripts/gate.sh --changed`.
+- Read CI on #228 and fix what is red. Update the PR "Checks" section with real results.
+- Follow-up: a library with its own key ring does not ask for the password of a foreign
+  password-sealed backup record (needs a key check in the manifest).
+- Reviewer lows left: key record stored at preview time before confirm; other-account password
+  record says "wrong password"; possible double refuse in `begin_rebuild_from_backup`.
+- Fit with #226 (stored Hello copy) reasoned from its description only; test both together.
 
 ## Blocked
-- nothing
+- Windows behaviour: owner run.
