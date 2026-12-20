@@ -17,7 +17,7 @@ use super::{
     save_failed_message,
 };
 use crate::{
-    history::{Action, Change, Snap},
+    history::{Action, Change, Membership, Snap, Spot},
     host::ClipboardText,
     item_editor::{self, EditorInput, EditorProblem, SaveFailure, Source},
     usecase,
@@ -281,6 +281,16 @@ where
                         },
                         None => None,
                     };
+                    // A change of list takes the item out of its place and group: both are kept
+                    // for Undo (audit A1-7).
+                    let left = if item.list_id == before.list_id {
+                        None
+                    } else {
+                        match left_place(&self.store, &before) {
+                            Ok(place) => Some(place),
+                            Err(e) => return self.save_failed(slot, SaveFailure::of(&e)),
+                        }
+                    };
                     let done = self.index_cache.edit_item(&mut self.store, id, |store| {
                         store.atomically(|b| {
                             for tag in &tags.created {
@@ -299,7 +309,7 @@ where
                         })
                     });
                     if done.is_ok() {
-                        recorded = Some(edit_step(
+                        let (action, changes) = edit_step(
                             &before,
                             &item,
                             (slot.original_text.as_deref(), old_formats),
@@ -307,7 +317,8 @@ where
                             kept.as_ref(),
                             (slot.original_code() != trigger)
                                 .then(|| (slot.original_code(), trigger.clone())),
-                        ));
+                        );
+                        recorded = Some((action, with_place(left, &item, changes)));
                     }
                     done
                 }
@@ -459,6 +470,50 @@ fn edit_step(
             }),
         }],
     )
+}
+
+/// Where `item` sits and the group it is in, read before an edit moves it to another list.
+fn left_place<R: ItemRepo + GroupRepo>(
+    repo: &R,
+    item: &Item,
+) -> snipdeck_store::Result<(Spot, Option<Membership>)> {
+    let spot = super::super::history_ctl::spot_of(repo, item.id)?;
+    let runs = repo.groups_of(item.list_id)?;
+    let group = runs
+        .iter()
+        .find(|r| r.items.contains(&item.id))
+        .and_then(|r| Membership::of(&runs, r.group.id));
+    Ok((spot, group))
+}
+
+/// The changes of an edit that also moved `after` out of the place `left`: Undo writes the old
+/// fields back (which returns the item to the end of its old list, in no group), then puts it in
+/// its old place, then in its old group; Redo moves it to the end of the new list as the edit
+/// did. An edit that cannot be undone ([`Change::Barrier`]) stays as it is.
+fn with_place(
+    left: Option<(Spot, Option<Membership>)>,
+    after: &Item,
+    changes: Vec<Change>,
+) -> Vec<Change> {
+    let Some((from, group)) = left else {
+        return changes;
+    };
+    if !matches!(changes.as_slice(), [Change::Update { .. }]) {
+        return changes;
+    }
+    let mut all = vec![
+        Change::Regroup {
+            item: after.id,
+            group,
+        },
+        Change::Move {
+            id: after.id,
+            from,
+            to: (after.list_id, Placement::Last),
+        },
+    ];
+    all.extend(changes);
+    all
 }
 
 /// `formats` without the HTML and RTF.
