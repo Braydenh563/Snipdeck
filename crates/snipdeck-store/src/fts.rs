@@ -8,7 +8,9 @@
 //! a script without spaces (one or two CJK characters are a word); other short words are left
 //! to the in-memory fields (see [`snipdeck_core::search::Term::searches_body`]).
 
+use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
+use std::sync::Arc;
 
 use rusqlite::{Connection, params};
 use snipdeck_core::search::{BodyMatches, Query, fold};
@@ -46,39 +48,115 @@ fn like_anywhere(text: &str) -> String {
     out
 }
 
+/// The words the index answered last, so typing does not ask again (audit 2026-12-20 A3-3).
+///
+/// A search runs on every key, and every key but the first repeats the words before the one being
+/// typed: "reply template 9999" asked the index 30 times, most of them for a word found in every
+/// item. With the answers kept, a key asks about the one word it changed.
+///
+/// An answer is good while the database is as it was: every look-up compares [`Stamp`], and a
+/// read inside a transaction (which may yet be rolled back) neither uses nor fills the cache.
+#[derive(Debug, Default)]
+pub(crate) struct TermCache {
+    inner: RefCell<Kept>,
+    /// How many times the index was asked: the count the tests guard.
+    lookups: Cell<u64>,
+}
+
+#[derive(Debug, Default)]
+struct Kept {
+    stamp: Option<Stamp>,
+    /// The latest first.
+    terms: Vec<(String, Arc<HashSet<ItemId>>)>,
+}
+
+/// What an answer depends on: the rows this connection changed (`total_changes`) and the commits
+/// of any other connection (`PRAGMA data_version`).
+type Stamp = (u64, i64);
+
+/// The most answers kept (or as many as the query has words, if that is more): the words of the
+/// query and the few before them (a correction brings one back). Each is a set of ids, so the worst case is a few megabytes.
+const KEPT_TERMS: usize = 16;
+
+impl TermCache {
+    /// How many times the full-text index was asked since the store was opened.
+    pub(crate) fn lookups(&self) -> u64 {
+        self.lookups.get()
+    }
+}
+
 /// For each term of `query`, the live items whose title or body contains it: see the module
 /// documentation for which terms are looked up.
-pub(crate) fn body_matches(conn: &Connection, query: &Query) -> Result<BodyMatches> {
-    let live = format!("JOIN items i ON i.seq = f.rowid {JOIN_LIVE} WHERE {WHERE_LIVE}");
+pub(crate) fn body_matches(
+    conn: &Connection,
+    cache: &TermCache,
+    query: &Query,
+) -> Result<BodyMatches> {
+    // Outside a transaction only: a rollback restores the rows without restoring the stamp.
+    let stamp = if conn.is_autocommit() {
+        let version: i64 = conn.query_row("PRAGMA data_version", [], |r| r.get(0))?;
+        Some((conn.total_changes(), version))
+    } else {
+        None
+    };
+    let mut kept = cache.inner.borrow_mut();
+    if kept.stamp != stamp {
+        kept.terms.clear();
+        kept.stamp = stamp;
+    }
     let mut out = Vec::with_capacity(query.terms.len());
     for term in &query.terms {
         if !term.searches_body() {
             out.push(None);
             continue;
         }
-        let (sql, arg) = if term.text.chars().count() >= 3 {
-            (
-                format!("SELECT i.id FROM item_fts f {live} AND item_fts MATCH ?1"),
-                quoted(&term.text),
-            )
+        let known = kept.terms.iter().position(|(text, _)| *text == term.text);
+        let found = if let Some(at) = known {
+            let entry = kept.terms.remove(at);
+            let found = Arc::clone(&entry.1);
+            kept.terms.insert(0, entry);
+            found
         } else {
-            (
-                format!(
-                    "SELECT i.id FROM item_fts f {live} \
-                     AND (f.title LIKE ?1 ESCAPE '\\' OR f.body LIKE ?1 ESCAPE '\\')"
-                ),
-                like_anywhere(&term.text),
-            )
+            cache.lookups.set(cache.lookups.get() + 1);
+            let found = Arc::new(look_up(conn, &term.text)?);
+            if stamp.is_some() {
+                kept.terms
+                    .insert(0, (term.text.clone(), Arc::clone(&found)));
+                // Never fewer than the query has: a long one must not push its own
+                // first words out and ask about them again at the next key.
+                kept.terms.truncate(KEPT_TERMS.max(query.terms.len()));
+            }
+            found
         };
-        let mut stmt = conn.prepare_cached(&sql)?;
-        let ids = stmt.query_map([arg], |r| r.get::<_, Vec<u8>>(0))?;
-        let mut found = HashSet::new();
-        for id in ids {
-            found.insert(crate::codec::id_from::<ItemId>(&id?)?);
-        }
         out.push(Some(found));
     }
-    Ok(BodyMatches::new(out))
+    Ok(BodyMatches::shared(out))
+}
+
+/// The live items whose title or body contains the folded `text`: one query of the index.
+fn look_up(conn: &Connection, text: &str) -> Result<HashSet<ItemId>> {
+    let live = format!("JOIN items i ON i.seq = f.rowid {JOIN_LIVE} WHERE {WHERE_LIVE}");
+    let (sql, arg) = if text.chars().count() >= 3 {
+        (
+            format!("SELECT i.id FROM item_fts f {live} AND item_fts MATCH ?1"),
+            quoted(text),
+        )
+    } else {
+        (
+            format!(
+                "SELECT i.id FROM item_fts f {live} \
+                 AND (f.title LIKE ?1 ESCAPE '\\' OR f.body LIKE ?1 ESCAPE '\\')"
+            ),
+            like_anywhere(text),
+        )
+    };
+    let mut stmt = conn.prepare_cached(&sql)?;
+    let ids = stmt.query_map([arg], |r| r.get::<_, Vec<u8>>(0))?;
+    let mut found = HashSet::new();
+    for id in ids {
+        found.insert(crate::codec::id_from::<ItemId>(&id?)?);
+    }
+    Ok(found)
 }
 
 /// The text an item is searched by: its `text` format. Other formats are not indexed (HTML and
