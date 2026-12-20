@@ -19,6 +19,7 @@ use crate::crypto::DataKey;
 use crate::fts::TermCache;
 use crate::items::Written;
 use crate::store::{Quiet, begin};
+use crate::triggers::TriggerBook;
 use crate::{
     BlobStore, BoardRepo, Error, GroupDelete, GroupEnd, GroupRepo, GroupRun, ItemRepo, ListRepo,
     Result, Store, TagRepo, TrashEntry, TrashRepo, Trashable, TriggerRepo, boards, groups, items,
@@ -346,6 +347,33 @@ impl Batch<'_> {
             self.poisoned = true;
         }
         self.guard.blobs.rewind(mark);
+    }
+
+    /// The codes in use, read once: for a run of [`set_trigger_in`](Self::set_trigger_in) calls.
+    ///
+    /// # Errors
+    ///
+    /// A storage error.
+    pub fn trigger_book(&self) -> Result<TriggerBook> {
+        TriggerBook::read(&self.tx)
+    }
+
+    /// [`TriggerRepo::set_trigger`] against the codes in `book`, which is brought up to date:
+    /// writing n codes this way reads the stored codes once, not once for each. The book must
+    /// come from this batch, and every code set since it was read must have gone through it
+    /// (see [`TriggerBook`]).
+    ///
+    /// # Errors
+    ///
+    /// As [`TriggerRepo::set_trigger`]; the item then keeps what it had. After a storage error
+    /// the book may no longer match the table: read a new one.
+    pub fn set_trigger_in(
+        &mut self,
+        book: &mut TriggerBook,
+        item: ItemId,
+        trigger: Option<&Trigger>,
+    ) -> Result<Vec<Trigger>> {
+        self.writer(|cx| book.set(cx, item, trigger))
     }
 
     /// A transaction inside this one, as a savepoint: if `f` returns `Err` (or panics) only
