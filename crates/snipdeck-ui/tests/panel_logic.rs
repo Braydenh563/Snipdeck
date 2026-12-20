@@ -447,6 +447,25 @@ fn overlaps(a: &ElementHandle, b: &ElementHandle) -> bool {
 macro_rules! ui_tests {
     ($(fn $name:ident() $body:block)*) => {
         $(
+    #[test]
+    fn ctrl_v_c_and_a_in_the_quick_add_box_are_the_boxes_own() {
+        let (ui, log) = start();
+        ui.set_add_list_name("Work".into());
+        ui.set_sel(1);
+        settle();
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        type_text(ui.window(), "hello");
+        take(&log);
+        chord(ui.window(), &[Key::Control], "v");
+        chord(ui.window(), &[Key::Control], "c");
+        chord(ui.window(), &[Key::Control], "a");
+        let heard = take(&log);
+        for global in ["paste-create", "copy-selection", "select-all"] {
+            assert!(!heard.iter().any(|l| l.starts_with(global)), "{global} ran from inside the box: {heard:?}");
+        }
+    }
+
             #[test]
             fn $name() {
                 on_ui_thread(|| $body);
