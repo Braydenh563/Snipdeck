@@ -5,6 +5,10 @@
 
 use std::fmt::Write as _;
 
+use unicode_normalization::char::is_combining_mark;
+
+use crate::fancy::{FancyStyle, fancy};
+
 /// A format the clipboard can carry as real formatting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TextFormat {
@@ -123,4 +127,63 @@ pub fn formatted_rtf(text: &str, format: TextFormat) -> Vec<u8> {
     }
     out.push_str("}}");
     out.into_bytes()
+}
+
+/// Whether `c` belongs to the character before it: an accent, a variation selector, an emoji skin tone, a tag
+/// character or a zero-width joiner. A mark of [`formatted_plain`] goes after these, never before.
+fn extends(c: char) -> bool {
+    is_combining_mark(c)
+        || matches!(c,
+            '\u{200D}' | '\u{FE00}'..='\u{FE0F}' | '\u{1F3FB}'..='\u{1F3FF}' | '\u{E0020}'..='\u{E007F}')
+}
+
+fn is_regional_indicator(c: char) -> bool {
+    matches!(c, '\u{1F1E6}'..='\u{1F1FF}')
+}
+
+/// `text` with the combining `mark` after every character cluster (a letter with its accents, an emoji sequence,
+/// a flag); line ends and tabs carry none.
+fn marked(text: &str, mark: char) -> String {
+    let mut out = String::with_capacity(text.len() * 2);
+    let mut chars = text.chars().peekable();
+    // A flag is two regional indicators: the first of a pair holds its mark back.
+    let mut flag_open = false;
+    while let Some(c) = chars.next() {
+        out.push(c);
+        if matches!(c, '\r' | '\n' | '\t') {
+            flag_open = false;
+            continue;
+        }
+        if is_regional_indicator(c) {
+            flag_open = !flag_open;
+            if flag_open && chars.peek().copied().is_some_and(is_regional_indicator) {
+                continue;
+            }
+        } else {
+            flag_open = false;
+        }
+        // Inside a cluster: this character joins the next, or the next belongs to this one.
+        // (A joiner the text ends on joins nothing: the cluster it closes still gets its mark.)
+        if (c == '\u{200D}' && chars.peek().is_some()) || chars.peek().copied().is_some_and(extends)
+        {
+            continue;
+        }
+        out.push(mark);
+    }
+    out
+}
+
+/// `text` in `format` for a field that takes plain text only (Notepad, a search box, a terminal): the nearest
+/// Unicode look-alike, so the row still makes a difference there. Bold and italic are the letters of
+/// [`FancyStyle`]; underline and strikethrough put U+0332 / U+0336 after every character. An app that reads the
+/// HTML or RTF beside it ([`formatted_html`], [`formatted_rtf`]) never sees this. [`crate::unstyle`] takes it back.
+#[must_use]
+pub fn formatted_plain(text: &str, format: TextFormat) -> String {
+    match format {
+        TextFormat::Bold => fancy(text, FancyStyle::Bold),
+        TextFormat::Italic => fancy(text, FancyStyle::Italic),
+        TextFormat::BoldItalic => fancy(text, FancyStyle::BoldItalic),
+        TextFormat::Underline => marked(text, '\u{0332}'),
+        TextFormat::Strikethrough => marked(text, '\u{0336}'),
+    }
 }

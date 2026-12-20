@@ -17,9 +17,9 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 use snipdeck_core::{
-    BlobRef, Board, Content, FileEntry, Format, FormatKind, Formats, Group, GroupId, Item, ItemId,
-    ItemKind, ItemLabel, List, ListAccent, ListIcon, ListView, Name, Placement, Sort, Tag, TagId,
-    Timestamp, Trigger,
+    BlobRef, Board, BoardId, Content, FileEntry, Format, FormatKind, Formats, Group, GroupId, Item,
+    ItemId, ItemKind, ItemLabel, List, ListAccent, ListIcon, ListId, ListView, Name, Placement,
+    Sort, Tag, TagId, Timestamp, Trigger,
 };
 use snipdeck_store::crypto::{DataKey, Slot};
 use snipdeck_store::{
@@ -174,7 +174,7 @@ pub(crate) struct PlanGroup {
 #[derive(Debug)]
 pub(crate) struct PlanList {
     /// The list's id in the archive it came from (see [`PlanItem::origin`]).
-    pub origin: Option<snipdeck_core::ListId>,
+    pub origin: Option<ListId>,
     pub name: Name,
     pub accent: Option<ListAccent>,
     pub icon: Option<ListIcon>,
@@ -450,6 +450,89 @@ fn after_home(created: Timestamp, home: Option<Timestamp>, nth: i64) -> Timestam
     }
 }
 
+/// The live boards and lists a restore may reuse, by id and by name.
+#[derive(Default)]
+struct Existing {
+    board_ids: HashSet<BoardId>,
+    /// The first board of each name, in the library's order.
+    board_names: HashMap<String, BoardId>,
+    list_ids: HashSet<ListId>,
+    /// The first list of each name in each board.
+    list_names: HashMap<(BoardId, String), ListId>,
+}
+
+impl Existing {
+    fn read(lib: &Batch<'_>, boards: &[Board]) -> Result<Self> {
+        let mut have = Self::default();
+        for board in boards {
+            have.add_board(board);
+            for list in lib.lists(board.id)? {
+                have.add_list(&list);
+            }
+        }
+        Ok(have)
+    }
+
+    fn add_board(&mut self, board: &Board) {
+        self.board_ids.insert(board.id);
+        self.board_names
+            .entry(name_key(board.name.as_str()))
+            .or_insert(board.id);
+    }
+
+    fn add_list(&mut self, list: &List) {
+        self.list_ids.insert(list.id);
+        self.list_names
+            .entry((list.board_id, name_key(list.name.as_str())))
+            .or_insert(list.id);
+    }
+
+    /// The board with this id, or else the first with this name.
+    fn board(&self, origin: Option<BoardId>, name: &str) -> Option<BoardId> {
+        origin
+            .filter(|id| self.board_ids.contains(id))
+            .or_else(|| self.board_names.get(&name_key(name)).copied())
+    }
+
+    /// The list with this id, in whatever board it is now, or else the first with this name
+    /// in `board`.
+    fn list(&self, board: BoardId, origin: Option<ListId>, name: &str) -> Option<ListId> {
+        origin
+            .filter(|id| self.list_ids.contains(id))
+            .or_else(|| self.list_names.get(&(board, name_key(name))).copied())
+    }
+}
+
+/// Records what became of one item's trigger. `claim` is the answer of the index of codes in
+/// use ([`snipdeck_core::TriggerIndex::claim`]): `None` when another snippet holds the code (the
+/// library's, or an earlier one of this import), so the newcomer comes in without it; else the
+/// codes it overlaps with. The preview and the write both report through this, from the same
+/// index, so what the preview lists is what the write installs (audit 2026-12-20, A2-7). Returns
+/// whether the code is installed.
+pub(crate) fn note_trigger(
+    report: &mut ImportReport,
+    title: &str,
+    trigger: &Trigger,
+    claim: Option<Vec<Trigger>>,
+) -> bool {
+    let Some(overlap) = claim else {
+        report.warn(Warning::Note(Note::TriggerTaken {
+            title: title.to_owned(),
+            trigger: trigger.to_string(),
+        }));
+        return false;
+    };
+    if !overlap.is_empty() {
+        let others: Vec<String> = overlap.iter().map(ToString::to_string).collect();
+        report.warn(Warning::Note(Note::TriggerOverlap {
+            title: title.to_owned(),
+            trigger: trigger.to_string(),
+            others: others.join(", "),
+        }));
+    }
+    true
+}
+
 fn write(
     lib: &mut Batch<'_>,
     plan: &mut Plan,
@@ -460,23 +543,27 @@ fn write(
     // The home board is the oldest live one, so a board made here is never older than it: the
     // restore of a backup into a younger library must not move "home" to a restored board (M4).
     // An empty library keeps the archive's dates: its oldest board becomes home.
-    let home_created = lib.boards()?.iter().map(|b| b.created_at).min();
+    let live_boards = lib.boards()?;
+    let home_created = live_boards.iter().map(|b| b.created_at).min();
     let mut moved = 0_i64;
+    // What a restore reuses, read once and kept up to date here: a look-up for each board and
+    // list of the plan made the write quadratic in them (audit 2026-12-20, A1-4 and A2-11).
+    let mut have = if plan.reuse_existing {
+        Existing::read(lib, &live_boards)?
+    } else {
+        Existing::default()
+    };
+    // The same for the codes in use (A3-1).
+    let mut book = lib.trigger_book()?;
 
     for plan_board in &mut plan.boards {
         let existing_board = if plan.reuse_existing {
-            let key = name_key(plan_board.name.as_str());
-            let boards = lib.boards()?;
-            let by_id = plan_board
-                .origin
-                .and_then(|id| boards.iter().position(|b| b.id == id));
-            let by_name = || boards.iter().position(|b| name_key(b.name.as_str()) == key);
-            by_id.or_else(by_name).map(|i| boards[i].clone())
+            have.board(plan_board.origin, plan_board.name.as_str())
         } else {
             None
         };
-        let board = if let Some(board) = existing_board {
-            board
+        let board_id = if let Some(id) = existing_board {
+            id
         } else {
             let created = after_home(plan_board.created_at, home_created, moved);
             if created != plan_board.created_at {
@@ -489,38 +576,22 @@ fn write(
             lib.insert_board(&board, Placement::Last)?;
             report.boards_added += 1;
             report.boards.push(board.id);
-            board
+            have.add_board(&board);
+            board.id
         };
 
         for plan_list in &mut plan_board.lists {
+            // A list moved to another board since the backup keeps its id: it is found wherever
+            // it is now, so the restore does not make an empty duplicate in the old board (data 4).
             let existing_list = if plan.reuse_existing {
-                let key = name_key(plan_list.name.as_str());
-                let lists = lib.lists(board.id)?;
-                // A list moved to another board since the backup keeps its id: it is found wherever it is now, so the
-                // restore does not make an empty duplicate in the old board (data 4).
-                let mut by_id: Option<List> = None;
-                if let Some(id) = plan_list.origin {
-                    for b in lib.boards()? {
-                        if let Some(l) = lib.lists(b.id)?.into_iter().find(|l| l.id == id) {
-                            by_id = Some(l);
-                            break;
-                        }
-                    }
-                }
-                let by_name = || {
-                    lists
-                        .iter()
-                        .position(|l| name_key(l.name.as_str()) == key)
-                        .map(|i| lists[i].clone())
-                };
-                by_id.or_else(by_name)
+                have.list(board_id, plan_list.origin, plan_list.name.as_str())
             } else {
                 None
             };
-            let list = if let Some(list) = existing_list {
-                list
+            let list_id = if let Some(id) = existing_list {
+                id
             } else {
-                let mut list = List::new(board.id, plan_list.name.clone(), plan_list.created_at);
+                let mut list = List::new(board_id, plan_list.name.clone(), plan_list.created_at);
                 list.updated_at = plan_list.updated_at;
                 list.accent = plan_list.accent;
                 list.icon = plan_list.icon;
@@ -528,12 +599,13 @@ fn write(
                 list.sort = plan_list.sort;
                 lib.insert_list(&list, Placement::Last)?;
                 report.lists_added += 1;
-                list
+                have.add_list(&list);
+                list.id
             };
 
             let mut members: Vec<Vec<ItemId>> = vec![Vec::new(); plan_list.groups.len()];
             for plan_item in &mut plan_list.items {
-                let (item, formats) = build_item(lib, plan_item, list.id, &tag_ids, fetch)?;
+                let (item, formats) = build_item(lib, plan_item, list_id, &tag_ids, fetch)?;
                 lib.insert_item(&item, &formats, Placement::Last)?;
                 if let Some(slot) = plan_item.group.and_then(|g| members.get_mut(g)) {
                     slot.push(item.id);
@@ -541,27 +613,16 @@ fn write(
                 // A code already in use keeps its owner (the library's, or the first in this
                 // import); the newcomer comes in without one, and the report says so.
                 if let Some(trigger) = plan_item.trigger.as_ref().filter(|_| !item.sensitive) {
-                    if lib.triggers()?.iter().any(|(t, _)| t.same_code(trigger)) {
-                        report.warn(Warning::Note(Note::TriggerTaken {
-                            title: item.title.clone(),
-                            trigger: trigger.to_string(),
-                        }));
+                    let claim = if book.holder(trigger).is_some() {
+                        None
                     } else {
-                        let overlap = lib.set_trigger(item.id, Some(trigger))?;
-                        if !overlap.is_empty() {
-                            let list: Vec<String> =
-                                overlap.iter().map(ToString::to_string).collect();
-                            report.warn(Warning::Note(Note::TriggerOverlap {
-                                title: item.title.clone(),
-                                trigger: trigger.to_string(),
-                                others: list.join(", "),
-                            }));
-                        }
-                    }
+                        Some(lib.set_trigger_in(&mut book, item.id, Some(trigger))?)
+                    };
+                    let _installed = note_trigger(report, &item.title, trigger, claim);
                 }
                 report.items_added += 1;
             }
-            make_groups(lib, list.id, &plan_list.groups, &members)?;
+            make_groups(lib, list_id, &plan_list.groups, &members)?;
         }
     }
     Ok(())
@@ -572,7 +633,7 @@ fn write(
 /// nothing in it (and nothing nested in it) is not made.
 fn make_groups(
     lib: &mut Batch<'_>,
-    list: snipdeck_core::ListId,
+    list: ListId,
     groups: &[PlanGroup],
     members: &[Vec<ItemId>],
 ) -> Result<()> {
@@ -604,7 +665,7 @@ fn make_groups(
 fn build_item(
     lib: &mut Batch<'_>,
     plan: &mut PlanItem,
-    list: snipdeck_core::ListId,
+    list: ListId,
     tag_ids: &HashMap<usize, TagId>,
     fetch: &mut dyn FnMut(&AssetRef) -> Result<Vec<u8>>,
 ) -> Result<(Item, Formats)> {
@@ -996,7 +1057,7 @@ mod tests {
     struct Counting<'a>(&'a Store, std::cell::Cell<usize>);
 
     impl ItemRepo for Counting<'_> {
-        fn items(&self, list: snipdeck_core::ListId) -> snipdeck_store::Result<Vec<Item>> {
+        fn items(&self, list: ListId) -> snipdeck_store::Result<Vec<Item>> {
             self.0.items(list)
         }
         fn all_items(&self) -> snipdeck_store::Result<Vec<Item>> {
@@ -1032,7 +1093,7 @@ mod tests {
         fn move_item(
             &mut self,
             _: ItemId,
-            _: snipdeck_core::ListId,
+            _: ListId,
             _: Placement<ItemId>,
         ) -> snipdeck_store::Result<()> {
             unreachable!()
