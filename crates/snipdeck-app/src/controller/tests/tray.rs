@@ -561,7 +561,8 @@ fn the_tray_is_told_when_a_global_shortcut_changes_and_only_then() {
         let told = Rc::clone(&told);
         move |hotkeys| told.borrow_mut().push(crate::wording::tray_chords(hotkeys))
     });
-    w.ctl.update_settings(|s| s.close_to_tray = !s.close_to_tray);
+    w.ctl
+        .update_settings(|s| s.close_to_tray = !s.close_to_tray);
     assert_eq!(told.borrow().len(), 0, "another setting: nothing to tell");
     w.ctl
         .update_settings(|s| s.hotkeys.picker = "Ctrl+Alt+P".into());

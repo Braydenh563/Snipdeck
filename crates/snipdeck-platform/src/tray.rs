@@ -863,13 +863,16 @@ mod tests {
     /// shortcut beside the entry it belongs to.
     #[test]
     fn the_menu_shows_each_shortcut_beside_its_entry() {
-        let mut m = TrayModel::new("Snipdeck");
+        let mut m = model();
         m.set_labels(TrayLabels::default().with_chords(&chords()));
         let labels: Vec<String> = menu_labels(&mut m).into_iter().map(|(l, _)| l).collect();
         assert!(labels.contains(&"Open Panel\tCtrl+Shift+Y".to_owned()));
         assert!(labels.contains(&"Open Picker\tCtrl+Shift+Space".to_owned()));
         assert!(labels.contains(&"Take screenshot\tCtrl+Alt+C".to_owned()));
-        assert!(labels.contains(&"Quit".to_owned()), "the others are as they were");
+        assert!(
+            labels.contains(&"Quit".to_owned()),
+            "the others are as they were"
+        );
     }
 
     #[test]
@@ -911,16 +914,19 @@ mod tests {
     #[test]
     fn a_hover_line_that_does_not_fit_is_left_out_whole() {
         let labels = TrayLabels {
-            open_panel: "P".repeat(100),
+            open_panel: "P".repeat(110),
             open_picker: "Q".repeat(20),
             ..TrayLabels::default()
         };
         let text = labels.tooltip("Snipdeck", &chords());
         assert!(text.encode_utf16().count() < TOOLTIP_CAPACITY);
-        assert_eq!(text, format!("Snipdeck\n{}: Ctrl+Shift+Space", "Q".repeat(20)));
+        assert_eq!(
+            text,
+            format!("Snipdeck\n{}: Ctrl+Shift+Space", "Q".repeat(20))
+        );
         let two_long = TrayLabels {
-            open_panel: "P".repeat(100),
-            open_picker: "Q".repeat(100),
+            open_panel: "P".repeat(110),
+            open_picker: "Q".repeat(110),
             ..TrayLabels::default()
         };
         assert_eq!(
