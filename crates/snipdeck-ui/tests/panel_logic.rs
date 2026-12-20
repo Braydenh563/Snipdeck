@@ -4651,6 +4651,8 @@ ui_tests! {
         ui.invoke_park_focus();
         click_at(&ui, centre(&find(&ui, "Find", AccessibleRole::TextInput)));
         assert!(gained.get() >= 1, "Ctrl+V in Find must reach the box, not the app behind the Panel");
+        find(&ui, "Show Replace", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
         gained.set(0);
         ui.window().dispatch_event(WindowEvent::WindowActiveChanged(false));
         ui.invoke_park_focus();
