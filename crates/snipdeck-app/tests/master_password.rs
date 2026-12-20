@@ -571,7 +571,8 @@ fn the_panel_that_asked_for_the_unlock_comes_back_once_it_is_done() {
     let _ = r.ctl.use_item(r.id, UseMode::Copy);
     assert!(r.ctl.take_pending().contains(&Effect::OpenUnlock));
     // The unlock window took the foreground; a Panel that hides when clicked away is gone.
-    let _ = r.ctl.hide();
+    r.ctl.set_on_top(false);
+    assert_eq!(r.ctl.on_foreground_changed(), [Effect::HidePanel]);
 
     r.ctl.unlock_with_password(password()).expect("unlock");
     assert!(
@@ -579,6 +580,33 @@ fn the_panel_that_asked_for_the_unlock_comes_back_once_it_is_done() {
         "the Panel is shown again, which also gives it the keyboard"
     );
     assert!(r.ctl.visible());
+}
+
+#[test]
+fn a_panel_put_away_on_purpose_stays_away_after_the_unlock() {
+    let mut r = with_password().restart();
+    let _ = r.ctl.show();
+    let _ = r.ctl.use_item(r.id, UseMode::Copy);
+    let _ = r.ctl.take_pending();
+    // Esc, the close button or the Panel hotkey while the unlock window is open.
+    let _ = r.ctl.hide();
+    r.ctl.unlock_with_password(password()).expect("unlock");
+    assert!(!r.ctl.take_pending().contains(&Effect::ShowPanel));
+    assert!(!r.ctl.visible());
+}
+
+#[test]
+fn a_second_ask_keeps_what_the_first_one_saw() {
+    let mut r = with_password().restart();
+    let _ = r.ctl.show();
+    let _ = r.ctl.use_item(r.id, UseMode::Copy);
+    r.ctl.set_on_top(false);
+    assert_eq!(r.ctl.on_foreground_changed(), [Effect::HidePanel]);
+    // Asked again from somewhere else (a toast's Unlock) with the Panel hidden by then.
+    r.ctl.request_unlock();
+    let _ = r.ctl.take_pending();
+    r.ctl.unlock_with_password(password()).expect("unlock");
+    assert!(r.ctl.take_pending().contains(&Effect::ShowPanel));
 }
 
 #[test]

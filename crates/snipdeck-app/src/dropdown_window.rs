@@ -321,12 +321,32 @@ thread_local! {
     static HOSTS: RefCell<Living<DetachedDropdown>> = const { RefCell::new(Living::new()) };
 }
 
+thread_local! {
+    /// A list handed the foreground back to the Target a moment ago ([`note_handed_back`]).
+    static HANDED_BACK: Cell<bool> = const { Cell::new(false) };
+}
+
+/// How long after a list hands the foreground back the system's word of it can still arrive.
+const HAND_BACK_GRACE: Duration = Duration::from_millis(400);
+
+/// A list closed and gave the foreground back to the Target: for [`HAND_BACK_GRACE`], a window
+/// of another app coming to the front is that, not the user leaving.
+fn note_handed_back() {
+    HANDED_BACK.set(true);
+    slint::Timer::single_shot(HAND_BACK_GRACE, || HANDED_BACK.set(false));
+}
+
 /// Closes every open list, choosing nothing, on the next turn of the event loop: the user went
 /// to another app (Alt+Tab, a click on the taskbar). A list that has the keyboard closes when it
 /// loses it; one Windows refused the keyboard has no focus to lose, and this is what closes it.
 /// Later, not now: this is called from the system's foreground hook, which can run inside a
 /// window's own event handler.
 pub fn dismiss_all_soon() {
+    // A list that closed just now gave the foreground back to the Target, and this is Windows
+    // saying so, late: the list opened since (Tab went on to the next field) stays.
+    if HANDED_BACK.get() {
+        return;
+    }
     slint::Timer::single_shot(Duration::ZERO, || {
         // Collected first: closing a list runs its parent's code, which may make a host.
         let hosts = HOSTS.with(|h| h.borrow().all());
@@ -718,6 +738,7 @@ impl DetachedDropdown {
         // Only a close from inside the list (a choice, Esc, Tab) gives the keyboard back: a click
         // elsewhere or a switch to another app has already put it where the user wants it.
         if restore {
+            note_handed_back();
             (opened.restore)();
         }
         // Let go of the window, so a closed list does not stay in a screen reader's window list.
@@ -804,6 +825,18 @@ mod tests {
         // The dropped one is forgotten at the next add, so the list does not grow for ever.
         living.add(&b);
         assert_eq!(living.0.len(), 2);
+    }
+
+    #[test]
+    fn a_list_that_handed_the_foreground_back_is_not_the_user_leaving() {
+        i_slint_backend_testing::init_no_event_loop();
+        assert!(!HANDED_BACK.get());
+        note_handed_back();
+        assert!(HANDED_BACK.get());
+        i_slint_backend_testing::mock_elapsed_time(HAND_BACK_GRACE - Duration::from_millis(1));
+        assert!(HANDED_BACK.get(), "still within the grace");
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
+        assert!(!HANDED_BACK.get(), "after it, a foreign window in front closes the lists");
     }
 
     #[test]

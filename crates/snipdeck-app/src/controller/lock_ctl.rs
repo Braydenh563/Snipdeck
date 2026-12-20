@@ -109,6 +109,17 @@ pub(super) struct LockState {
 }
 
 impl LockState {
+    /// Whether the Panel comes back when the unlock asked for from it is done.
+    pub(super) const fn panel_returns(&self) -> bool {
+        self.panel_was_up
+    }
+
+    /// The Panel was put away: on purpose (`false`: the unlock no longer brings it back), or by
+    /// the focus going to the unlock window (the value it had, kept).
+    pub(super) const fn set_panel_returns(&mut self, returns: bool) {
+        self.panel_was_up = returns;
+    }
+
     pub(super) fn new(now: Duration) -> Self {
         Self {
             set: false,
@@ -341,6 +352,7 @@ where
         self.check_idle()?;
         if self.store.is_unlocked() {
             self.lock.prompt = false;
+            self.lock.panel_was_up = false;
             return Ok(None);
         }
         if password.is_empty() {
@@ -511,6 +523,7 @@ where
                 self.lock.set = true;
                 self.sync_recent_gate();
                 self.lock.prompt = false;
+                self.lock.panel_was_up = false;
                 self.forget_hello();
                 self.note_activity();
                 self.show_toast(neutral(ToastMessage::MasterPasswordSet));
@@ -524,6 +537,7 @@ where
                 // The key changed, so a Hello copy no longer fits: the password just proved
                 // counts as a fresh unlock, and the host seals a new copy (one prompt).
                 self.lock.prompt = false;
+                self.lock.panel_was_up = false;
                 self.note_password_unlock();
                 self.note_activity();
                 self.show_toast(neutral(ToastMessage::MasterPasswordChanged));
@@ -538,6 +552,7 @@ where
                 self.lock.set = false;
                 self.sync_recent_gate();
                 self.lock.prompt = false;
+                self.lock.panel_was_up = false;
                 self.forget_hello();
                 self.note_activity();
                 self.show_toast(neutral(ToastMessage::MasterPasswordRemoved));
