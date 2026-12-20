@@ -269,10 +269,10 @@ fn a_save_while_the_panel_shows_a_palette_goes_to_an_ordinary_list_and_names_it(
     let dir = tempfile::tempdir().expect("dir");
     let paths = files_in(&dir, &[("notes.txt", b"remember this")]);
     let mut w = world();
-    assert!(
-        w.ctl
-            .save_colour(snipdeck_colour::Rgba8::rgb(58, 123, 213), SaveTarget::NewPalette)
-    );
+    assert!(w.ctl.save_colour(
+        snipdeck_colour::Rgba8::rgb(58, 123, 213),
+        SaveTarget::NewPalette
+    ));
     let palette = w.ctl.colour_save_targets().last().expect("palette").id;
     let tab = w
         .ctl
