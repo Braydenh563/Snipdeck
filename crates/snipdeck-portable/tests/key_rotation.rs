@@ -115,7 +115,7 @@ fn cards(s: &Store) -> Vec<(String, usize)> {
 fn purge(s: &mut Store, item: &Item) {
     s.trash(Trashable::Item(item.id), at(40)).unwrap();
     s.purge_entry(Trashable::Item(item.id)).unwrap();
-    assert!(cards(s).is_empty());
+    assert_eq!(cards(s), Vec::<(String, usize)>::new());
 }
 
 fn need_key(report: &ImportReport) -> bool {
@@ -187,7 +187,7 @@ fn a_backup_restores_into_a_fresh_library_with_the_password_and_not_without() {
     ));
     let report = restore(&mut fresh, &newest);
     assert!(need_key(&report));
-    assert!(cards(&fresh).is_empty());
+    assert_eq!(cards(&fresh), Vec::<(String, usize)>::new());
 
     fresh.unlock_key_ring(&ring(&p), Some(PASSWORD)).unwrap();
     let report = restore(&mut fresh, &newest);
@@ -352,7 +352,7 @@ fn the_key_material_of_an_old_backup_opens_nothing_newer() {
         !report.warnings.is_empty(),
         "the newer backup needs its own key"
     );
-    assert!(cards(&fresh).is_empty());
+    assert_eq!(cards(&fresh), Vec::<(String, usize)>::new());
     let report = restore(&mut fresh, &old);
     assert!(report.warnings.is_empty(), "{:?}", report.warnings);
     assert_eq!(cards(&fresh), [(SECRET.to_owned(), 200_000)]);

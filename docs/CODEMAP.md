@@ -10824,12 +10824,12 @@ HISTORY_MAX | crates/snipdeck-store/src/crypto/history.rs:15
 seal_history | crates/snipdeck-store/src/crypto/history.rs:23
 is_history | crates/snipdeck-store/src/crypto/history.rs:36
 open_history | crates/snipdeck-store/src/crypto/history.rs:49
-tests | crates/snipdeck-store/src/crypto/history.rs:63
-key | crates/snipdeck-store/src/crypto/history.rs:66
-a_history_round_trips_newest_first_and_hides_the_keys | crates/snipdeck-store/src/crypto/history.rs:71
-another_key_or_a_changed_byte_opens_nothing | crates/snipdeck-store/src/crypto/history.rs:81
-foreign_cut_or_oversized_bytes_are_invalid | crates/snipdeck-store/src/crypto/history.rs:96
-an_empty_history_is_just_the_header | crates/snipdeck-store/src/crypto/history.rs:118
+tests | crates/snipdeck-store/src/crypto/history.rs:65
+key | crates/snipdeck-store/src/crypto/history.rs:68
+a_history_round_trips_newest_first_and_hides_the_keys | crates/snipdeck-store/src/crypto/history.rs:73
+another_key_or_a_changed_byte_opens_nothing | crates/snipdeck-store/src/crypto/history.rs:83
+foreign_cut_or_oversized_bytes_are_invalid | crates/snipdeck-store/src/crypto/history.rs:98
+an_empty_history_is_just_the_header | crates/snipdeck-store/src/crypto/history.rs:120
 
 ### crates/snipdeck-store/src/crypto/key.rs
 
@@ -11080,22 +11080,22 @@ key_record | crates/snipdeck-store/src/keys.rs:194
 key_history | crates/snipdeck-store/src/keys.rs:205
 older_keys | crates/snipdeck-store/src/keys.rs:211
 adopt_key_record | crates/snipdeck-store/src/keys.rs:223
-remember_key | crates/snipdeck-store/src/keys.rs:242
-sealed_formats | crates/snipdeck-store/src/keys.rs:272
-create_key_ring | crates/snipdeck-store/src/keys.rs:292
-install_key_ring | crates/snipdeck-store/src/keys.rs:308
-open_with_key | crates/snipdeck-store/src/keys.rs:321
-unlock_key_ring | crates/snipdeck-store/src/keys.rs:333
-has_master_password | crates/snipdeck-store/src/keys.rs:341
-change_master_password | crates/snipdeck-store/src/keys.rs:352
-rotate_key_ring | crates/snipdeck-store/src/keys.rs:372
-opens_a_payload | crates/snipdeck-store/src/keys.rs:407
-lock_key_ring | crates/snipdeck-store/src/keys.rs:430
-is_unlocked | crates/snipdeck-store/src/keys.rs:436
-data_key | crates/snipdeck-store/src/keys.rs:441
-duplicate_data_key | crates/snipdeck-store/src/keys.rs:448
-put_sensitive | crates/snipdeck-store/src/keys.rs:457
-seal_and_unlock | crates/snipdeck-store/src/keys.rs:461
+remember_key | crates/snipdeck-store/src/keys.rs:243
+sealed_formats | crates/snipdeck-store/src/keys.rs:283
+create_key_ring | crates/snipdeck-store/src/keys.rs:303
+install_key_ring | crates/snipdeck-store/src/keys.rs:319
+open_with_key | crates/snipdeck-store/src/keys.rs:332
+unlock_key_ring | crates/snipdeck-store/src/keys.rs:344
+has_master_password | crates/snipdeck-store/src/keys.rs:352
+change_master_password | crates/snipdeck-store/src/keys.rs:363
+rotate_key_ring | crates/snipdeck-store/src/keys.rs:383
+opens_a_payload | crates/snipdeck-store/src/keys.rs:418
+lock_key_ring | crates/snipdeck-store/src/keys.rs:441
+is_unlocked | crates/snipdeck-store/src/keys.rs:447
+data_key | crates/snipdeck-store/src/keys.rs:452
+duplicate_data_key | crates/snipdeck-store/src/keys.rs:459
+put_sensitive | crates/snipdeck-store/src/keys.rs:468
+seal_and_unlock | crates/snipdeck-store/src/keys.rs:472
 
 ### crates/snipdeck-store/src/lib.rs
 
@@ -11169,6 +11169,7 @@ a_scrubbed_copy_uses_no_journal_file_and_a_failed_scrub_does_not_fail_the_open |
 a_failed_backup_keeps_the_previous_rollback_copy | crates/snipdeck-store/src/migrations.rs:1045
 the_v1_fixture_file_migrates_forward_keeping_every_row_and_leaving_a_backup | crates/snipdeck-store/src/migrations.rs:1068
 regenerate_the_v8_fixture | crates/snipdeck-store/src/migrations.rs:1128
+version_19_keeps_the_key_record_and_an_older_build_refuses_the_file | crates/snipdeck-store/src/migrations.rs:1153
 
 ### crates/snipdeck-store/src/rank.rs
 
@@ -12674,7 +12675,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/main_controller.rs` | 152 |
 | `crates/snipdeck-app/tests/main_views.rs` | 15 |
 | `crates/snipdeck-app/tests/main_window.rs` | 70 |
-| `crates/snipdeck-app/tests/master_password.rs` | 105 |
+| `crates/snipdeck-app/tests/master_password.rs` | 107 |
 | `crates/snipdeck-app/tests/menu_form_texts.rs` | 3 |
 | `crates/snipdeck-app/tests/name_texts.rs` | 4 |
 | `crates/snipdeck-app/tests/panel_window.rs` | 122 |
@@ -12791,7 +12792,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/tests/groups.rs` | 11 |
 | `crates/snipdeck-portable/tests/hostile.rs` | 22 |
 | `crates/snipdeck-portable/tests/importers.rs` | 42 |
-| `crates/snipdeck-portable/tests/key_rotation.rs` | 4 |
+| `crates/snipdeck-portable/tests/key_rotation.rs` | 6 |
 | `crates/snipdeck-portable/tests/perf_large.rs` | 1 |
 | `crates/snipdeck-portable/tests/restore_identity.rs` | 16 |
 | `crates/snipdeck-portable/tests/sensitive.rs` | 21 |
@@ -12809,7 +12810,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/src/crypto/provider.rs` (inline) | 5 |
 | `crates/snipdeck-store/src/error.rs` (inline) | 2 |
 | `crates/snipdeck-store/src/fts.rs` (inline) | 2 |
-| `crates/snipdeck-store/src/migrations.rs` (inline) | 24 |
+| `crates/snipdeck-store/src/migrations.rs` (inline) | 25 |
 | `crates/snipdeck-store/src/schema.rs` (inline) | 15 |
 | `crates/snipdeck-store/src/store.rs` (inline) | 13 |
 | `crates/snipdeck-store/src/tags.rs` (inline) | 2 |
@@ -12817,7 +12818,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/tests/blobs.rs` | 5 |
 | `crates/snipdeck-store/tests/change_counter.rs` | 4 |
 | `crates/snipdeck-store/tests/common/mod.rs` | 0 |
-| `crates/snipdeck-store/tests/crypto.rs` | 36 |
+| `crates/snipdeck-store/tests/crypto.rs` | 39 |
 | `crates/snipdeck-store/tests/fixture.rs` | 4 |
 | `crates/snipdeck-store/tests/group_nesting.rs` | 15 |
 | `crates/snipdeck-store/tests/groups.rs` | 15 |

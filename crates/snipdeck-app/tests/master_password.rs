@@ -1561,6 +1561,30 @@ fn a_library_with_its_own_key_restores_a_backup_of_the_same_account() {
     assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
 }
 
+/// Review of #228, the open follow-up pinned: a library with a key ring of its own restores a
+/// backup whose record is sealed with a master password without asking for it. The rest comes
+/// in, the backup's sensitive items are left out, and the library's own key ring is untouched.
+#[test]
+fn a_library_with_its_own_key_leaves_out_the_sensitive_items_of_a_password_backup() {
+    let mut r = with_password();
+    assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+    let data = tempfile::tempdir().expect("dir");
+    let mut own = start(&r.provider, data.path(), &r.clock);
+    let record = own.store().key_record().expect("read").expect("own key");
+    let items = own.store().all_items().expect("items").len();
+
+    assert!(own.restore_backup(&file), "the rest is restored");
+    assert!(!own.unlock_prompt_open(), "not asked (follow-up)");
+    assert_eq!(vault_code(&own), None);
+    assert!(own.store().all_items().expect("items").len() >= items);
+    let after = own.store().key_record().expect("read").expect("own key");
+    assert_eq!(after.as_bytes(), record.as_bytes());
+    assert!(own.store().key_history().expect("read").is_none());
+    assert_eq!(own.master_password_state(), MasterState::NotSet);
+    assert!(!own.library_locked());
+}
+
 /// Audit A2-1: a backup made before the password was changed still gives its sensitive items
 /// back afterwards, here into the erased library (which keeps its key and the key history).
 #[test]
