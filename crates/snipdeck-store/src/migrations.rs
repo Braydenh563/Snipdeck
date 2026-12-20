@@ -1145,4 +1145,70 @@ mod tests {
         )
         .unwrap();
     }
+
+    /// Review of #228: version 19 on a library that already has a key ring. The record stays
+    /// byte for byte, the history starts empty, only a history can be stored in it, a second
+    /// open changes nothing, and a build that ends at version 18 refuses the file untouched.
+    #[test]
+    fn version_19_keeps_the_key_record_and_an_older_build_refuses_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("snipdeck.db");
+        let mut conn = Connection::open(&path).unwrap();
+        migrate(&mut conn, &MIGRATIONS[..18], &path, true).unwrap();
+        assert_eq!(version(&conn), 18);
+        insert_board(&conn);
+        let record = [b"SNKEY1".as_slice(), b"record-bytes"].concat();
+        conn.execute(
+            "INSERT INTO key_ring (id, record) VALUES (1, ?1)",
+            params![record],
+        )
+        .unwrap();
+
+        let outcome = migrate(&mut conn, MIGRATIONS, &path, true).unwrap();
+        assert_eq!(outcome, Outcome { from: 18, to: 19 });
+        let read = |conn: &Connection| -> (Vec<u8>, Option<Vec<u8>>, Option<Vec<u8>>) {
+            conn.query_row("SELECT record, previous, history FROM key_ring", [], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+            })
+            .unwrap()
+        };
+        assert_eq!(read(&conn), (record.clone(), None, None));
+        // The copy made before the step is the version 18 file, key record included.
+        let bak = Connection::open(dir.path().join("snipdeck.db.pre-v18.bak")).unwrap();
+        assert_eq!(version(&bak), 18);
+        assert!(bak.prepare("SELECT history FROM key_ring").is_err());
+        drop(bak);
+
+        // Only a history goes into the column.
+        for bad in [&b"SNKH"[..], b"SNKEY1-not-a-history", b""] {
+            assert!(
+                conn.execute("UPDATE key_ring SET history = ?1", params![bad])
+                    .is_err(),
+                "{bad:?}"
+            );
+        }
+        let history = [b"SNKH1".as_slice(), &[7u8; 72]].concat();
+        conn.execute("UPDATE key_ring SET history = ?1", params![history])
+            .unwrap();
+
+        // A second open is a no-op.
+        let again = migrate(&mut conn, MIGRATIONS, &path, true).unwrap();
+        assert_eq!(again, Outcome { from: 19, to: 19 });
+        assert_eq!(read(&conn), (record.clone(), None, Some(history.clone())));
+
+        // An older build: refused, nothing written.
+        let err = migrate(&mut conn, &MIGRATIONS[..18], &path, true).unwrap_err();
+        assert!(
+            matches!(
+                err,
+                Error::SchemaTooNew {
+                    found: 19,
+                    supported: 18
+                }
+            ),
+            "{err:?}"
+        );
+        assert_eq!(version(&conn), 19);
+        assert_eq!(read(&conn), (record, None, Some(history)));
+    }
 }

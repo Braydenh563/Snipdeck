@@ -1190,3 +1190,85 @@ fn the_sealed_payloads_of_an_item_are_readable_while_locked() {
     assert!(opens(&key, &it, &envelope));
     assert!(s.sealed_formats(plain.id).unwrap().is_none());
 }
+
+/// Review of #228: a password change made from the locked library keeps the earlier keys too.
+#[test]
+fn a_change_from_the_locked_library_keeps_the_earlier_keys() {
+    let p = provider();
+    let (_dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let it = secret_item(l.id, "x");
+    s.insert_item(&it, &text_formats("kept"), Placement::Last)
+        .unwrap();
+    let first = sealed_text(&s, &it);
+    s.change_master_password(&ring(&p), None, Some(common::pw("one")))
+        .unwrap();
+    let second = sealed_text(&s, &it);
+    s.lock_key_ring();
+    s.change_master_password(&ring(&p), Some(common::pw("one")), None)
+        .unwrap();
+
+    let older = s.older_keys().unwrap();
+    assert_eq!(older.len(), 2);
+    assert!(opens(&older[0], &it, &second), "newest first");
+    assert!(opens(&older[1], &it, &first));
+    assert_healthy(&s);
+}
+
+/// Review of #228: past `HISTORY_MAX` changes the oldest key goes, the newest stay, and the
+/// stored history keeps its bounded size.
+#[test]
+fn a_long_run_of_changes_keeps_the_newest_keys() {
+    use snipdeck_store::crypto::HISTORY_MAX;
+    let p = provider();
+    let (_dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let it = secret_item(l.id, "x");
+    s.insert_item(&it, &text_formats("kept"), Placement::Last)
+        .unwrap();
+    let mut sealed = vec![sealed_text(&s, &it)];
+    for _ in 0..HISTORY_MAX + 2 {
+        s.change_master_password(&ring(&p), None, None).unwrap();
+        sealed.push(sealed_text(&s, &it));
+    }
+    let older = s.older_keys().unwrap();
+    assert_eq!(older.len(), HISTORY_MAX);
+    assert_eq!(
+        s.key_history().unwrap().unwrap().len(),
+        5 + 72 * HISTORY_MAX
+    );
+    // `sealed[n]` is the text under the key before change n + 1; the last is the current key's.
+    let before_last = &sealed[sealed.len() - 2];
+    assert!(opens(&older[0], &it, before_last), "newest first");
+    assert!(opens(&older[HISTORY_MAX - 1], &it, &sealed[2]));
+    assert!(!older.iter().any(|k| opens(k, &it, &sealed[0])));
+    assert_healthy(&s);
+}
+
+/// Review of #228: with the history full, the key of a foreign backup is still remembered (the
+/// oldest key makes room), or the restore that asked for it would leave its items out.
+#[test]
+fn a_full_history_still_remembers_a_backup_key() {
+    use snipdeck_store::crypto::HISTORY_MAX;
+    let p = provider();
+    let (_dir, mut s, _) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    for _ in 0..HISTORY_MAX {
+        s.change_master_password(&ring(&p), None, None).unwrap();
+    }
+    let (_dir2, mut other, l) = on_disk();
+    other.create_key_ring(&ring(&p), None).unwrap();
+    let it = secret_item(l.id, "x");
+    other
+        .insert_item(&it, &text_formats("kept"), Placement::Last)
+        .unwrap();
+    let theirs = sealed_text(&other, &it);
+    let key = ring(&p)
+        .unlock(&other.key_record().unwrap().unwrap(), None)
+        .unwrap();
+
+    assert!(s.remember_key(key, None).unwrap());
+    let older = s.older_keys().unwrap();
+    assert_eq!(older.len(), HISTORY_MAX);
+    assert!(older.iter().any(|k| opens(k, &it, &theirs)));
+}

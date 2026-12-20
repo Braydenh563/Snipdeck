@@ -238,7 +238,8 @@ impl Store {
     /// Adds `key`, the data key of a backup from another key ring (opened from the record the
     /// backup carries), to this library's key history, with the older keys in that backup's
     /// own `history`: the backup then restores like one of this library's. Returns whether
-    /// anything was added. Fails with [`Error::EncryptionLocked`] while locked.
+    /// anything was added. With the history full, `key` replaces the oldest key and the
+    /// backup's older keys are left out. Fails with [`Error::EncryptionLocked`] while locked.
     pub fn remember_key(&mut self, key: DataKey, history: Option<&[u8]>) -> Result<bool> {
         let Some(current) = &self.key else {
             return Err(Error::EncryptionLocked);
@@ -247,16 +248,26 @@ impl Store {
         let theirs = history
             .and_then(|h| open_history(&key, h).ok())
             .unwrap_or_default();
-        let before = known.len();
-        for candidate in std::iter::once(key).chain(theirs) {
-            if known.len() < crate::crypto::HISTORY_MAX
-                && !candidate.same_as(current)
-                && !known.iter().any(|k| k.same_as(&candidate))
-            {
+        let max = crate::crypto::HISTORY_MAX;
+        let is_new = |known: &[DataKey], candidate: &DataKey| {
+            !candidate.same_as(current) && !known.iter().any(|k| k.same_as(candidate))
+        };
+        let mut added = false;
+        // The backup's own key is what the restore that follows needs: with the history full,
+        // the oldest key makes room for it.
+        if is_new(&known, &key) {
+            known.truncate(max - 1);
+            known.push(key);
+            added = true;
+        }
+        // Its older keys take free room only.
+        for candidate in theirs {
+            if known.len() < max && is_new(&known, &candidate) {
                 known.push(candidate);
+                added = true;
             }
         }
-        if known.len() == before {
+        if !added {
             return Ok(false);
         }
         self.conn.execute(

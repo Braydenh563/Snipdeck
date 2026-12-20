@@ -263,3 +263,97 @@ fn a_locked_library_is_backed_up_with_its_sensitive_items_sealed() {
     assert!(report.warnings.is_empty(), "{:?}", report.warnings);
     assert_eq!(cards(&s), [(SECRET.to_owned(), 200_000)]);
 }
+
+/// Review of #228: set, change and remove the password in a row, the middle change from the
+/// locked library, with a backup before each step (one of them written while locked). Every one
+/// of them still restores into the library, and into a fresh one that adopts the key record and
+/// history of the newest backup.
+#[test]
+fn backups_survive_a_set_a_locked_change_and_a_remove_in_a_row() {
+    let p = MemoryKeyProvider::new().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let (mut s, _) = vault(&p);
+    let mut files = vec![backup(&s, dir.path(), 1)];
+    s.change_master_password(&ring(&p), None, Some(PASSWORD))
+        .unwrap();
+    s.lock_key_ring();
+    // Written while locked: the stored envelopes, under the key of the first password.
+    let BackupOutcome::Created { path, .. } = run_if_due(&s, dir.path(), &day(2), 7, None).unwrap()
+    else {
+        panic!("expected a backup")
+    };
+    files.push(path);
+    // Changed from the locked library.
+    s.change_master_password(&ring(&p), Some(PASSWORD), Some("another one"))
+        .unwrap();
+    files.push(backup(&s, dir.path(), 3));
+    s.change_master_password(&ring(&p), Some("another one"), None)
+        .unwrap();
+    files.push(backup(&s, dir.path(), 4));
+    assert_eq!(s.older_keys().unwrap().len(), 3);
+
+    for file in &files {
+        assert!(!has(&fs::read(file).unwrap(), SECRET));
+        let current = secret_in(&s);
+        purge(&mut s, &current);
+        let report = restore(&mut s, file);
+        assert!(
+            report.warnings.is_empty(),
+            "{file:?}: {:?}",
+            report.warnings
+        );
+        assert_eq!(cards(&s), [(SECRET.to_owned(), 200_000)], "{file:?}");
+    }
+    assert_healthy(&s);
+    drop(s);
+
+    let (record, history) = archive_key_material(&files[3]).unwrap().expect("a record");
+    let mut fresh = store();
+    fresh
+        .adopt_key_record(&KeyRecord::from_bytes(record).unwrap(), history.as_deref())
+        .unwrap();
+    fresh.unlock_key_ring(&ring(&p), None).unwrap();
+    for file in &files {
+        let report = restore(&mut fresh, file);
+        assert!(
+            report.warnings.is_empty(),
+            "{file:?}: {:?}",
+            report.warnings
+        );
+        assert_eq!(cards(&fresh), [(SECRET.to_owned(), 200_000)], "{file:?}");
+        let restored = secret_in(&fresh);
+        purge(&mut fresh, &restored);
+    }
+    assert_healthy(&fresh);
+}
+
+/// Review of #228: the key record and history of an older backup (sealed with the password of
+/// its time) open that backup and the ones before it, never a later one.
+#[test]
+fn the_key_material_of_an_old_backup_opens_nothing_newer() {
+    let p = MemoryKeyProvider::new().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let (mut s, _) = vault(&p);
+    let old = backup(&s, dir.path(), 1);
+    s.change_master_password(&ring(&p), None, Some(PASSWORD))
+        .unwrap();
+    let newer = backup(&s, dir.path(), 2);
+    drop(s);
+
+    let (record, history) = archive_key_material(&old).unwrap().expect("a record");
+    assert!(history.is_none());
+    let mut fresh = store();
+    fresh
+        .adopt_key_record(&KeyRecord::from_bytes(record).unwrap(), None)
+        .unwrap();
+    fresh.unlock_key_ring(&ring(&p), None).unwrap();
+    let report = restore(&mut fresh, &newer);
+    assert!(
+        !report.warnings.is_empty(),
+        "the newer backup needs its own key"
+    );
+    assert!(cards(&fresh).is_empty());
+    let report = restore(&mut fresh, &old);
+    assert!(report.warnings.is_empty(), "{:?}", report.warnings);
+    assert_eq!(cards(&fresh), [(SECRET.to_owned(), 200_000)]);
+}
