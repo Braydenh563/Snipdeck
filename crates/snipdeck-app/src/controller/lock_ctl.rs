@@ -276,10 +276,13 @@ where
     /// opens alone is stored and opened at once. One sealed with a master password is stored
     /// only after that password opened it: `true` then, the unlock window is asked for, and the
     /// restore is not started (the user restores again once the library is open).
+    ///
+    /// A library that has a key ring of its own and is open adds the key of such a backup to its
+    /// key history instead, when this Windows account opens the backup's record alone.
     pub(super) fn backup_key_wanted(&mut self, backup: &std::path::Path) -> bool {
-        if !matches!(self.store.key_ring_exists(), Ok(false)) {
+        let Ok(has_ring) = self.store.key_ring_exists() else {
             return false;
-        }
+        };
         let Some(provider) = self.editor_env.keys.clone() else {
             return false;
         };
@@ -290,6 +293,18 @@ where
             return false;
         };
         let ring = ring_on(provider.as_ref(), self.lock.kdf);
+        if has_ring {
+            let own = matches!(self.store.key_record(), Ok(Some(own)) if own.as_bytes() == record.as_bytes());
+            if !own
+                && self.store.is_unlocked()
+                && matches!(ring.has_password(&record), Ok(false))
+                && let Ok(key) = ring.unlock(&record, None)
+                && let Err(e) = self.store.remember_key(key, history.as_deref())
+            {
+                crate::trace!("backup key not kept: {e}");
+            }
+            return false;
+        }
         match ring.has_password(&record) {
             Ok(true) => {
                 self.lock.offered = Some((record, history));

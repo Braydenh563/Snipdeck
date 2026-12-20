@@ -1135,6 +1135,41 @@ fn a_fresh_library_adopts_a_key_record_and_its_history() {
     assert!(other.key_history().unwrap().is_none());
 }
 
+/// Audit A2-2: a library with a key ring of its own takes the data key of a backup made under
+/// another one (and that backup's older keys) into its key history, once, and only while open.
+#[test]
+fn a_library_remembers_the_key_of_a_backup_from_another_key_ring() {
+    let p = provider();
+    let (_dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let it = secret_item(l.id, "x");
+    s.insert_item(&it, &text_formats("kept"), Placement::Last)
+        .unwrap();
+    let first = sealed_text(&s, &it);
+    s.change_master_password(&ring(&p), None, Some(common::pw("pw")))
+        .unwrap();
+    s.change_master_password(&ring(&p), Some(common::pw("pw")), None)
+        .unwrap();
+    let record = s.key_record().unwrap().unwrap();
+    let history = s.key_history().unwrap().unwrap();
+    let theirs = || ring(&p).unlock(&record, None).unwrap();
+
+    let (_dir2, mut own, _) = on_disk();
+    own.create_key_ring(&ring(&p), None).unwrap();
+    assert!(own.remember_key(theirs(), Some(&history)).unwrap());
+    let older = own.older_keys().unwrap();
+    assert_eq!(older.len(), 3, "the backup's key and its two older ones");
+    assert!(older.iter().any(|k| opens(k, &it, &first)));
+    assert!(!own.remember_key(theirs(), Some(&history)).unwrap(), "once");
+    assert_eq!(own.older_keys().unwrap().len(), 3);
+
+    own.lock_key_ring();
+    assert!(matches!(
+        own.remember_key(theirs(), None),
+        Err(Error::EncryptionLocked)
+    ));
+}
+
 /// Audit A1-1: the stored envelopes of an encrypted item can be read while locked, and only
 /// those: a plain item has none.
 #[test]

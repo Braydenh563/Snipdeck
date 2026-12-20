@@ -106,6 +106,9 @@ pub fn check_archive_path(path: &Path, depth: Depth) -> Result<ArchiveSummary> {
     })
 }
 
+/// The bytes of a backup's `SNKEY1` key record and, if it has one, of its `SNKH1` history.
+pub type KeyMaterial = (Vec<u8>, Option<Vec<u8>>);
+
 /// The key record and key history a backup carries (`docs/crypto.md`): the bytes of the
 /// `SNKEY1` record and of the `SNKH1` history. `None` for an archive without them (an export,
 /// a backup with no encrypted item, or one made before format 1.4) or with unreadable ones.
@@ -114,7 +117,7 @@ pub fn check_archive_path(path: &Path, depth: Depth) -> Result<ArchiveSummary> {
 ///
 /// [`Error::File`] if the file cannot be opened, [`Error::MissingEntry`] / [`Error::Malformed`]
 /// if its manifest cannot be read.
-pub fn archive_key_material(path: &Path) -> Result<Option<(Vec<u8>, Option<Vec<u8>>)>> {
+pub fn archive_key_material(path: &Path) -> Result<Option<KeyMaterial>> {
     /// Far above a real record (a few hundred bytes) or history (2.3 kB at most).
     const MAX: usize = 16 * 1024;
     let file = File::open(path).map_err(|source| Error::File {

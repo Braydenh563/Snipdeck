@@ -100,6 +100,14 @@ pub trait Library:
         history: Option<&[u8]>,
     ) -> snipdeck_store::Result<()>;
 
+    /// Adds a backup's data key (and that backup's older keys) to the key history
+    /// ([`Store::remember_key`]).
+    fn remember_key(
+        &mut self,
+        key: DataKey,
+        history: Option<&[u8]>,
+    ) -> snipdeck_store::Result<bool>;
+
     /// The data keys the library was sealed under before the current one, newest first; empty
     /// while locked ([`Store::older_keys`]).
     fn older_data_keys(&self) -> Vec<DataKey>;
@@ -188,6 +196,14 @@ impl Library for Store {
         history: Option<&[u8]>,
     ) -> snipdeck_store::Result<()> {
         Store::adopt_key_record(self, record, history)
+    }
+
+    fn remember_key(
+        &mut self,
+        key: DataKey,
+        history: Option<&[u8]>,
+    ) -> snipdeck_store::Result<bool> {
+        Store::remember_key(self, key, history)
     }
 
     fn older_data_keys(&self) -> Vec<DataKey> {

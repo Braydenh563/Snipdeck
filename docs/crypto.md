@@ -50,8 +50,10 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
   (`key_record`, `key_history` in the manifest, format 1.4). Both are useless without the OS
   binding (DPAPI) and, when one is set, the master password; no key leaves that protection, so a
   backup never becomes readable without the password. A library with no key ring adopts them on
-  restore (`Store::adopt_key_record`): an OS-only record opens at once, a password one leaves
-  the library locked and the user unlocks with the password, then restores. Chosen over a
+  restore (`Store::adopt_key_record`): an OS-only record is stored once the account opened
+  it; a password one is stored only after the password it was made under opened it (the unlock
+  window asks, the user then restores again), so a forgotten password changes nothing. Erase
+  (key kept) and Rebuild carry the history with the record. Chosen over a
   portable password-wrapped key (new key format; makes offline guessing possible on a stolen
   backup).
 * **Cost of the history, accepted.** Whoever holds the current DEK can read older backups. After
@@ -59,11 +61,17 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
   set; the same session reads the live library, which holds those items re-sealed.
 * **Not solved.** Backups made before this version carry no record: they restore only while
   the library still holds their key (live or in the history), and a rotation done before this
-  version already lost the older ones. A library that already has a different key ring does not
-  adopt a backup's record. Another PC or Windows account: unchanged, see Limits.
+  version already lost the older ones. A library that already has a key ring of its own takes
+  the key of a backup from another ring into its history only when the Windows account opens
+  that backup's record alone (`Store::remember_key`); for a record sealed with a password it
+  does not ask, so restore such a backup before the new library makes a key (before the first
+  sensitive item or master password). Another PC or Windows account: unchanged, see Limits.
 * **Backups while locked.** Stored envelopes are bound to item id and slot, the same binding an
   archive uses, so a backup of a locked library copies them as they are (no key needed). The
-  daily backup is no longer deferred while locked.
+  daily backup is no longer deferred while locked, and "Back up now" works locked. Export,
+  restore and rebuild still ask for the unlock (they need the key).
+* **Parked editor (A2-3).** Text parked at the lock is sealed under the DEK of that moment; after
+  a change or removal from the locked library it opens with the newest history key.
 
 ## Argon2id parameters
 

@@ -58,6 +58,12 @@ msgstr "PNG 图片。Snipdeck 会保存自己的副本。"
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "通过快捷键或托盘显示的面板会在粘贴或复制后隐藏。保持打开的面板会保持显示，已停靠的面板会在粘贴后收回成标签。"
 
+msgid "A backup does not hold the Trash, so the rebuilt library starts with an empty Trash."
+msgstr "备份不包含回收站，因此重建后的库回收站为空。"
+
+msgid "A backup does not hold the Trash: what was in the Trash is not restored."
+msgstr "备份不包含回收站：回收站中的内容不会还原。"
+
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "看板是一组列表，每个列表对应工作的一个部分。列表中存放你的片段。"
 
@@ -4683,6 +4689,9 @@ msgstr[0] "此备份包含 {} 个片段，上一次备份包含 {} 个。较旧�
 
 msgid "This backup is from another library."
 msgstr "此备份来自另一个库。"
+
+msgid "This backup is protected by a master password. Enter it, then restore again."
+msgstr "此备份受主密码保护。请输入主密码，然后再次还原。"
 
 msgid "This board"
 msgstr "此看板"

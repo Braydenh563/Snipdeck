@@ -217,7 +217,6 @@ impl JobError {
             detail: detail.into(),
         }
     }
-
 }
 
 impl JobError {

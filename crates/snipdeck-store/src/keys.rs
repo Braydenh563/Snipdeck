@@ -38,7 +38,9 @@ fn stored_record(conn: &Connection) -> Result<KeyRecord> {
 
 fn stored_history(conn: &Connection) -> Result<Option<Vec<u8>>> {
     Ok(conn
-        .query_row("SELECT history FROM key_ring WHERE id = 1", [], |r| r.get(0))
+        .query_row("SELECT history FROM key_ring WHERE id = 1", [], |r| {
+            r.get(0)
+        })
         .optional()?
         .flatten())
 }
@@ -231,6 +233,37 @@ impl Store {
             rusqlite::params![record.as_bytes(), history],
         )?;
         Ok(())
+    }
+
+    /// Adds `key`, the data key of a backup from another key ring (opened from the record the
+    /// backup carries), to this library's key history, with the older keys in that backup's
+    /// own `history`: the backup then restores like one of this library's. Returns whether
+    /// anything was added. Fails with [`Error::EncryptionLocked`] while locked.
+    pub fn remember_key(&mut self, key: DataKey, history: Option<&[u8]>) -> Result<bool> {
+        let Some(current) = &self.key else {
+            return Err(Error::EncryptionLocked);
+        };
+        let mut known = older_keys(&self.conn, current)?;
+        let theirs = history
+            .and_then(|h| open_history(&key, h).ok())
+            .unwrap_or_default();
+        let before = known.len();
+        for candidate in std::iter::once(key).chain(theirs) {
+            if known.len() < crate::crypto::HISTORY_MAX
+                && !candidate.same_as(current)
+                && !known.iter().any(|k| k.same_as(&candidate))
+            {
+                known.push(candidate);
+            }
+        }
+        if known.len() == before {
+            return Ok(false);
+        }
+        self.conn.execute(
+            "UPDATE key_ring SET history = ?1 WHERE id = 1",
+            [seal_history(current, &known)?],
+        )?;
+        Ok(true)
     }
 
     /// The payloads of an encrypted item as they are stored, `SNENC2` envelopes bound to the

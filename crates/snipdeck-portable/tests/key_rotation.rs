@@ -167,9 +167,14 @@ fn a_backup_restores_into_a_fresh_library_with_the_password_and_not_without() {
     for file in [&old, &newest] {
         assert!(!has(&fs::read(file).unwrap(), SECRET));
     }
-    let (record, history) = archive_key_material(&newest).unwrap().expect("a key record");
+    let (record, history) = archive_key_material(&newest)
+        .unwrap()
+        .expect("a key record");
     let record = KeyRecord::from_bytes(record).unwrap();
-    assert!(history.is_some(), "the key from before the password rides along");
+    assert!(
+        history.is_some(),
+        "the key from before the password rides along"
+    );
     let stranger = MemoryKeyProvider::new().unwrap();
     assert!(ring(&stranger).unlock(&record, Some(PASSWORD)).is_err());
 
@@ -241,7 +246,11 @@ fn a_locked_library_is_backed_up_with_its_sensitive_items_sealed() {
         panic!("expected a backup")
     };
     assert_eq!(
-        (report.items, report.sensitive_encrypted, report.sensitive_omitted),
+        (
+            report.items,
+            report.sensitive_encrypted,
+            report.sensitive_omitted
+        ),
         (2, 1, 0)
     );
     assert!(report.skipped.is_empty(), "{:?}", report.skipped);

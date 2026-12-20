@@ -62,7 +62,7 @@ pub(crate) fn to_hex(bytes: &[u8]) -> String {
 
 /// The bytes of a hex string of at most `max` bytes; `None` for anything else.
 pub(crate) fn from_hex(text: &str, max: usize) -> Option<Vec<u8>> {
-    if text.len() % 2 != 0 || text.len() / 2 > max || !text.is_ascii() {
+    if !text.len().is_multiple_of(2) || text.len() / 2 > max || !text.is_ascii() {
         return None;
     }
     (0..text.len() / 2)

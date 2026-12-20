@@ -286,13 +286,13 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
                 return Ok(None);
             }
             (true, SensitivePolicy::Encrypt(key)) => Seal::With(key),
-            (true, SensitivePolicy::Sealed) => match self.lib.sealed_formats(item.id)? {
-                Some(stored) => Seal::Stored(stored),
-                None => {
+            (true, SensitivePolicy::Sealed) => {
+                let Some(stored) = self.lib.sealed_formats(item.id)? else {
                     self.report.sensitive_omitted += 1;
                     return Ok(None);
-                }
-            },
+                };
+                Seal::Stored(stored)
+            }
         };
         let sealed = !matches!(seal, Seal::Plain);
         let format_dtos = match self.item_formats(item.id, &item.title, seal) {

@@ -49,7 +49,7 @@ mod limits;
 mod plan;
 mod report;
 
-pub use check::{ArchiveSummary, Depth, archive_key_material, check_archive_path};
+pub use check::{ArchiveSummary, Depth, KeyMaterial, archive_key_material, check_archive_path};
 pub use decoded::{Decoded, Known};
 pub use error::{Error, Result, TOTAL_SIZE};
 pub use export::{

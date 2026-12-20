@@ -52,10 +52,17 @@ fn t0() -> Timestamp {
 
 /// A controller on the demo library kept in `data`, on a clock the caller keeps.
 fn start(provider: &SharedProvider, data: &Path, clock: &FixedClock) -> Ctl {
+    start_on(provider, data, clock, true)
+}
+
+/// Like [`start`]; without `demo` a new library stays empty (the demo's sensitive item would
+/// make a key at once).
+fn start_on(provider: &SharedProvider, data: &Path, clock: &FixedClock, demo: bool) -> Ctl {
     let mut store = Store::open(data).expect("store");
-    if snipdeck_store::BoardRepo::boards(&store)
-        .expect("boards")
-        .is_empty()
+    if demo
+        && snipdeck_store::BoardRepo::boards(&store)
+            .expect("boards")
+            .is_empty()
     {
         demo::seed(&mut store, t0()).expect("seed");
     }
@@ -1297,7 +1304,8 @@ fn vault_code(ctl: &Ctl) -> Option<String> {
 /// clock, no key ring yet. What a reinstall or a lost database leaves.
 fn fresh_library(r: &Rig) -> (Ctl, tempfile::TempDir) {
     let data = tempfile::tempdir().expect("dir");
-    let ctl = start(&r.provider, data.path(), &r.clock);
+    let ctl = start_on(&r.provider, data.path(), &r.clock, false);
+    assert!(!ctl.store().key_ring_exists().expect("read"), "no key yet");
     assert_eq!(ctl.master_password_state(), MasterState::NotSet);
     assert_eq!(vault_code(&ctl), None);
     (ctl, data)
@@ -1335,9 +1343,7 @@ fn a_locked_library_is_backed_up_with_its_sensitive_items() {
     assert_eq!(files.len(), 1);
     let (file, bytes) = files.remove(0);
     assert!(
-        !bytes
-            .windows(SECRET.len())
-            .any(|w| w == SECRET.as_bytes()),
+        !bytes.windows(SECRET.len()).any(|w| w == SECRET.as_bytes()),
         "the secret is not in the file in plain text"
     );
 
@@ -1432,7 +1438,35 @@ fn another_account_does_not_read_the_sensitive_items_of_a_backup() {
 
     assert!(other.restore_backup(&file), "the rest is restored");
     assert_eq!(vault_code(&other), None);
-    assert!(!other.store().key_ring_exists().expect("read"));
+    assert!(other.store().key_history().expect("read").is_none());
+
+    let empty = tempfile::tempdir().expect("dir");
+    let mut other = start_on(&SharedProvider::new(), empty.path(), &r.clock, false);
+    assert!(other.restore_backup(&file));
+    assert_eq!(vault_code(&other), None);
+    assert!(
+        !other.store().key_ring_exists().expect("read"),
+        "a record this account cannot open is not taken over"
+    );
+}
+
+/// Audit A2-2: the new library already made a key of its own (a sensitive item was saved
+/// before the restore). The backup's key joins its key history.
+#[test]
+fn a_library_with_its_own_key_restores_a_backup_of_the_same_account() {
+    let mut r = rig();
+    assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+    let data = tempfile::tempdir().expect("dir");
+    let mut own = start(&r.provider, data.path(), &r.clock);
+    assert!(
+        own.store().key_ring_exists().expect("read"),
+        "the demo's key"
+    );
+    assert_eq!(vault_code(&own), None);
+
+    assert!(own.restore_backup(&file));
+    assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
 }
 
 /// Audit A2-1: a backup made before the password was changed still gives its sensitive items
@@ -1668,7 +1702,7 @@ fn a_rebuild_carries_the_key_history() {
     let backup = backup_files(r.data.path()).remove(0).0;
     assert!(r.ctl.rebuild_from_backup(r.data.path(), &backup));
     assert!(r.ctl.store().key_history().expect("read").is_some());
-    assert_eq!(r.secret().as_deref(), Some(SECRET));
+    assert_eq!(vault_code(&r.ctl).as_deref(), Some(SECRET));
 }
 
 #[test]

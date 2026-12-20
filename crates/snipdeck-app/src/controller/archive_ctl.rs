@@ -26,7 +26,6 @@ use super::{
 };
 use crate::{
     archive_job::{self, ArchiveDone, ArchiveJob, ArchiveOp, Made, Source, Work},
-    failure::Cause,
     host::ClipboardText,
     maintenance::JobError,
 };
