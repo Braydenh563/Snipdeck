@@ -1695,9 +1695,11 @@ mod hello {
             "the copy is removed"
         );
 
-        let mut damaged = Settings::default();
-        damaged.hello_unlock = true;
-        damaged.hello_copy = "sdh1:not-a-copy".into();
+        let damaged = Settings {
+            hello_unlock: true,
+            hello_copy: "sdh1:not-a-copy".into(),
+            ..Settings::default()
+        };
         let mut r = r.restart_with(damaged);
         attach(&mut r.ctl, &hello);
         assert!(!r.ctl.hello_unlock_available());
