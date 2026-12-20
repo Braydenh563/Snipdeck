@@ -1222,6 +1222,24 @@ fn modifier_event(change: snipdeck_app::modifier_mirror::Change) -> slint::platf
         WindowEvent::KeyReleased { text }
     }
 }
+/// Tracks whether the Panel has the keyboard, and tells the binding of a left press on a Panel
+/// that has not.
+fn press_without_keyboard(
+    event: &winit::event::WindowEvent,
+    has_keyboard: &mut bool,
+    binding: &Binding,
+) {
+    use winit::event::{ElementState, MouseButton, WindowEvent};
+    match event {
+        WindowEvent::Focused(focused) => *has_keyboard = *focused,
+        WindowEvent::MouseInput {
+            state: ElementState::Pressed,
+            button: MouseButton::Left,
+            ..
+        } if !*has_keyboard => binding.panel_pressed_without_keyboard(),
+        _ => {}
+    }
+}
 
 /// Watches what winit tells the Panel window: a resize or a move is reported to the binding
 /// (which clamps and remembers the frame per monitor) once `armed`; the modifier keys held
@@ -1281,15 +1299,7 @@ fn watch_window_events(window: &PanelWindow, binding: Binding, armed: Rc<Cell<bo
             }
             // A press on a Panel without the keyboard (it never activates on a click): told
             // before Slint handles it, so a click into a text field always takes the keyboard.
-            match event {
-                WindowEvent::Focused(focused) => has_keyboard = *focused,
-                WindowEvent::MouseInput {
-                    state: winit::event::ElementState::Pressed,
-                    button: winit::event::MouseButton::Left,
-                    ..
-                } if !has_keyboard => binding.panel_pressed_without_keyboard(),
-                _ => {}
-            }
+            press_without_keyboard(event, &mut has_keyboard, &binding);
             if let WindowEvent::Focused(focused) = event {
                 binding.panel_focused(*focused);
             }
