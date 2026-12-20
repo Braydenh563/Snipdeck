@@ -21,7 +21,8 @@ If anything looks wrong: take a screenshot and send it with the item number. Ski
 10. [ ] Hold Shift and click an item, then paste in Notepad with Ctrl+V. → It was copied only, and Ctrl+V pastes it.
 11. [ ] Paste an item into Word, VS Code, and a Chrome or Edge text box (and any app built on a web view). → It pastes in each. Ctrl+V after about half a second gives back what you had copied before.
 12. [ ] Panel > Recent (the clock tab). If asked "Keep a Recent list of what you copy?", choose Yes. Copy some text in Notepad. → The copy appears in Recent.
-13. [ ] Copy a password from a password manager (optional). → It does NOT show in Recent.
+13. [ ] Copy a password from a password manager (optional). → It does NOT show in Recent. Also in Edge: open `edge://wallet/passwords` (and Chrome `chrome://password-manager/passwords` if installed), reveal a saved password, then (a) press its Copy button and (b) select the revealed text and press Ctrl+C. → Neither shows in Recent. (c) Copy text in an InPrivate window. → Not in Recent. If any does show, send the address bar text of that page.
+13a. [ ] With a few copies in Recent, press Win+V, remove one entry (… > Delete), then press Clear all. → Recent keeps all its rows both times (it is separate from Windows clipboard history; the user guide says so).
 
 ## Symbols and Colours
 14. [ ] Panel > Symbols > **Styles**. Type `Snipdeck` in the box. → Every style row shows readable letters, no empty boxes. Tell me which rows show boxes.
