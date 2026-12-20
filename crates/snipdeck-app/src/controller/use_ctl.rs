@@ -1299,6 +1299,19 @@ where
         (selection, clipboard_text, clipboard_history)
     }
 
+    /// Where a use goes, and the app it would paste into, from the Target the model holds.
+    ///
+    /// Callers that act on a click read the Target first
+    /// ([`on_target_changed`](Self::on_target_changed)): the model is only told when the
+    /// foreground *window* changes, and the focus inside that window (a click into its text, an
+    /// app that sets its focus a moment after it comes to the front) changes without one.
+    pub(super) fn route_now(&self) -> (Route, Option<String>) {
+        (
+            self.model.route(),
+            self.model.target().map(|t| t.app.clone()),
+        )
+    }
+
     /// [`run_use`](Self::run_use) that also erases a typed trigger: with the paste key, in one
     /// injection, and only if the user has not typed on or changed window by then. A template
     /// that needs answers erases nothing yet: the erase waits for the confirmed form.
@@ -1316,8 +1329,13 @@ where
         }
         self.begin_use();
         let chars = erase.as_ref().map_or(0, |e| e.chars);
-        let route = self.model.route();
-        let pasted_into = self.model.target().map(|t| t.app.clone());
+        // A typed trigger read the Target when it matched; the keys it erases go to that one.
+        // A copy goes nowhere, so it leaves the Target as it was (after the eyedropper's overlay
+        // the window in front is not where the user was).
+        if erase.is_none() && mode != UseMode::Copy {
+            self.on_target_changed();
+        }
+        let (route, pasted_into) = self.route_now();
         self.refocus_for_paste(mode, &route);
         let template = usecase::template_source(&self.store, item)
             .ok()
