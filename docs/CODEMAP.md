@@ -805,58 +805,6 @@ show_added_toast | crates/snipdeck-app/src/controller/create_ctl.rs:459
 prepare | crates/snipdeck-app/src/controller/create_ctl.rs:475
 made_from_source | crates/snipdeck-app/src/controller/create_ctl.rs:509
 
-### crates/snipdeck-app/src/controller/create_ctl.rs
-
-Made | crates/snipdeck-app/src/controller/create_ctl.rs:31
-DropRun | crates/snipdeck-app/src/controller/create_ctl.rs:40
-impl DropRun | crates/snipdeck-app/src/controller/create_ctl.rs:52
-next_job | crates/snipdeck-app/src/controller/create_ctl.rs:55
-Said | crates/snipdeck-app/src/controller/create_ctl.rs:62
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/create_ctl.rs:72
-paste_create | crates/snipdeck-app/src/controller/create_ctl.rs:84
-paste_begin | crates/snipdeck-app/src/controller/create_ctl.rs:96
-read_inline | crates/snipdeck-app/src/controller/create_ctl.rs:124
-drop_begin | crates/snipdeck-app/src/controller/create_ctl.rs:137
-drop_read_done | crates/snipdeck-app/src/controller/create_ctl.rs:172
-drop_hover | crates/snipdeck-app/src/controller/create_ctl.rs:194
-drop_hint | crates/snipdeck-app/src/controller/create_ctl.rs:213
-drop_end | crates/snipdeck-app/src/controller/create_ctl.rs:218
-create_from | crates/snipdeck-app/src/controller/create_ctl.rs:229
-insert_made | crates/snipdeck-app/src/controller/create_ctl.rs:277
-create_text | crates/snipdeck-app/src/controller/create_ctl.rs:297
-explorer_save | crates/snipdeck-app/src/controller/create_ctl.rs:340
-explorer_save_now | crates/snipdeck-app/src/controller/create_ctl.rs:344
-finish_create | crates/snipdeck-app/src/controller/create_ctl.rs:422
-show_added_toast | crates/snipdeck-app/src/controller/create_ctl.rs:459
-prepare | crates/snipdeck-app/src/controller/create_ctl.rs:475
-made_from_source | crates/snipdeck-app/src/controller/create_ctl.rs:509
-
-### crates/snipdeck-app/src/controller/create_ctl.rs
-
-Made | crates/snipdeck-app/src/controller/create_ctl.rs:31
-DropRun | crates/snipdeck-app/src/controller/create_ctl.rs:40
-impl DropRun | crates/snipdeck-app/src/controller/create_ctl.rs:52
-next_job | crates/snipdeck-app/src/controller/create_ctl.rs:55
-Said | crates/snipdeck-app/src/controller/create_ctl.rs:62
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/create_ctl.rs:72
-paste_create | crates/snipdeck-app/src/controller/create_ctl.rs:84
-paste_begin | crates/snipdeck-app/src/controller/create_ctl.rs:96
-read_inline | crates/snipdeck-app/src/controller/create_ctl.rs:124
-drop_begin | crates/snipdeck-app/src/controller/create_ctl.rs:137
-drop_read_done | crates/snipdeck-app/src/controller/create_ctl.rs:172
-drop_hover | crates/snipdeck-app/src/controller/create_ctl.rs:194
-drop_hint | crates/snipdeck-app/src/controller/create_ctl.rs:213
-drop_end | crates/snipdeck-app/src/controller/create_ctl.rs:218
-create_from | crates/snipdeck-app/src/controller/create_ctl.rs:229
-insert_made | crates/snipdeck-app/src/controller/create_ctl.rs:277
-create_text | crates/snipdeck-app/src/controller/create_ctl.rs:297
-explorer_save | crates/snipdeck-app/src/controller/create_ctl.rs:340
-explorer_save_now | crates/snipdeck-app/src/controller/create_ctl.rs:344
-finish_create | crates/snipdeck-app/src/controller/create_ctl.rs:422
-show_added_toast | crates/snipdeck-app/src/controller/create_ctl.rs:459
-prepare | crates/snipdeck-app/src/controller/create_ctl.rs:475
-made_from_source | crates/snipdeck-app/src/controller/create_ctl.rs:509
-
 ### crates/snipdeck-app/src/controller/dock_ctl.rs
 
 DEFAULT_HEIGHT | crates/snipdeck-app/src/controller/dock_ctl.rs:26
