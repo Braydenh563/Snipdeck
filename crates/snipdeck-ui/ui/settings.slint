@@ -1406,7 +1406,7 @@ export component SettingsPage inherits Window {
                         }
                         SettingRow {
                             title: @tr("Show Snipdeck in the Explorer right-click menu");
-                            description: @tr("Adds Save to Snipdeck and Save path to Snipdeck when you right-click a file: a text file or a PNG picture is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options.");
+                            description: @tr("Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a PNG picture, is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options.");
                             Toggle {
                                 a11y-label: @tr("Show Snipdeck in the Explorer right-click menu");
                                 checked <=> root.explorer-menu;

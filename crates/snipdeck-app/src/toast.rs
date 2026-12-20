@@ -141,6 +141,13 @@ pub enum ToastMessage {
         /// How many items were made.
         count: usize,
     },
+    /// "Added to {list} as text. The file itself is not kept." (Explorer's "Save contents to
+    /// Snipdeck" on text files: what was saved is the text inside, not a File item), with Undo
+    /// and Edit.
+    AddedFileText {
+        /// The list's name.
+        list: String,
+    },
     /// "Added to {list}. Some were skipped: folders, and files that are empty, too large or
     /// unreadable." (Ctrl+V or a drop where some could not be used), with Undo and Edit.
     AddedSomeFiles {

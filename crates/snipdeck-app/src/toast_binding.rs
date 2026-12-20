@@ -2,7 +2,10 @@
 //! inside themselves; but a paste from the Picker, the capture hotkey and "paste next" all end
 //! with the Panel out of sight, and their "Pasted into Outlook" or "Couldn’t reach the
 //! clipboard" would never be seen. This follows the controller's toast and shows it in a small
-//! window at the bottom of the screen, only while nothing else of Snipdeck shows toasts.
+//! window at the bottom of the screen, only while nothing else of Snipdeck shows toasts. A Panel
+//! collapsed to its handle shows none; and a toast about something done in another app (a paste,
+//! the capture hotkey, Explorer's menu) is shown here even while the Main window or Settings is
+//! open, because that app is in front of them.
 
 use std::{
     cell::{Cell, RefCell},
@@ -76,14 +79,15 @@ where
         if crate::language::changed_since(&self.language) {
             *self.shown.borrow_mut() = None;
         }
-        let (view, panel_visible) = {
+        let (view, panel_shows) = {
             let ctl = self.controller.borrow();
-            (ctl.side_view(), ctl.visible())
+            // A Panel collapsed to its handle at a screen edge is "visible" and shows nothing.
+            (ctl.side_view(), ctl.visible() && !ctl.dock_collapsed())
         };
         let wanted = view
             .toast
             .as_ref()
-            .filter(|t| !panel_visible && (!(self.others)() || t.message.lands_elsewhere()));
+            .filter(|t| !panel_shows && (!(self.others)() || t.outside));
         let Some(toast) = wanted else {
             self.shell.hide();
             *self.shown.borrow_mut() = None;
