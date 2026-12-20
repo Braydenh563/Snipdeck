@@ -68,6 +68,41 @@ pub fn default_list<L: BoardRepo + ListRepo>(
     Ok(None)
 }
 
+/// The list a capture made outside Snipdeck goes into (the capture hotkey, Explorer's menu): the
+/// list the Panel last showed (`current`), whatever the Panel shows now (a tool tab, its handle,
+/// nothing). A palette holds colours, so when that list is one the save goes to the first
+/// ordinary list of the same board, else the first ordinary list of the first board that has
+/// one; only a library of nothing but palettes saves into one ([`default_list`]).
+///
+/// # Errors
+///
+/// Any store error.
+pub fn outside_list<L: BoardRepo + ListRepo>(
+    library: &L,
+    current: Option<ListId>,
+) -> snipdeck_store::Result<Option<Destination>> {
+    let ordinary = |l: &snipdeck_core::List| l.view != snipdeck_core::ListView::Palette;
+    let destination = |l: snipdeck_core::List| Destination {
+        id: l.id,
+        name: l.name.as_str().to_owned(),
+    };
+    let shown = current.and_then(|id| library.list(id).ok());
+    let mut boards: Vec<snipdeck_core::BoardId> = Vec::new();
+    if let Some(list) = shown {
+        if ordinary(&list) {
+            return Ok(Some(destination(list)));
+        }
+        boards.push(list.board_id);
+    }
+    boards.extend(library.boards()?.into_iter().map(|b| b.id));
+    for board in boards {
+        if let Some(list) = library.lists(board)?.into_iter().find(ordinary) {
+            return Ok(Some(destination(list)));
+        }
+    }
+    default_list(library, current)
+}
+
 /// The list a save from the Main window goes into (SPEC 5.4): the list the window has open, else
 /// the first list of the board it shows, else a new list called `new_name` on that board (the
 /// `bool` is true then, so Undo can take the list away too). Never a list of another board. Without
@@ -519,6 +554,37 @@ mod tests {
         }
         let bare = Store::open_in_memory().expect("store");
         assert_eq!(default_list(&bare, None).expect("list"), None);
+    }
+
+    #[test]
+    fn a_capture_from_outside_goes_to_the_shown_list_but_never_into_a_palette() {
+        let (mut store, notes, links) = library();
+        let name = |store: &Store, current| {
+            outside_list(store, current)
+                .expect("list")
+                .expect("some")
+                .name
+        };
+        assert_eq!(name(&store, Some(links)), "Links");
+        assert_eq!(name(&store, None), "Notes");
+        // The shown list is a palette: the first ordinary list of its board.
+        let mut palette = store.list(links).expect("list");
+        palette.view = snipdeck_core::ListView::Palette;
+        store.update_list(&palette).expect("update");
+        assert_eq!(name(&store, Some(links)), "Notes");
+        // Its board has only palettes: the first ordinary list of another board.
+        let other = Board::new(Name::new("Other").expect("name"), now());
+        store.insert_board(&other, Placement::Last).expect("board");
+        let swatches = List::new(other.id, Name::new("Swatches").expect("name"), now());
+        let mut swatches = swatches;
+        swatches.view = snipdeck_core::ListView::Palette;
+        store.insert_list(&swatches, Placement::Last).expect("list");
+        assert_eq!(name(&store, Some(swatches.id)), "Notes");
+        // Nothing but palettes: the shown one, rather than nowhere.
+        let mut first = store.list(notes).expect("list");
+        first.view = snipdeck_core::ListView::Palette;
+        store.update_list(&first).expect("update");
+        assert_eq!(name(&store, Some(swatches.id)), "Swatches");
     }
 
     #[test]

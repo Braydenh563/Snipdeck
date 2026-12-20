@@ -18,16 +18,18 @@ use snipdeck_app::{
     binding::Binding,
     controller::{Controller, Effect, HelpTopic, Services},
     demo,
+    dock::DockEvent,
     fill_binding::FillUi,
     frame::{Monitor, Rect},
     host::{FakeTargets, FixedClock},
     picker_binding::{AnchorMemory, PickerUi},
     placement::FakePopups,
-    settings::{HotkeyAction, Settings},
+    settings::{DockEdge, HotkeyAction, Settings},
     toast_binding::ToastUi,
 };
 use snipdeck_core::{ItemId, Timestamp};
 use snipdeck_platform::{
+    handover::{SaveBatch, SaveMode},
     keys::{Key as PlatformKey, KeyEvent},
     payload::Data,
     route::ScreenRect,
@@ -685,10 +687,11 @@ fn the_capture_and_paste_next_hotkeys_report_in_the_toast_window_while_the_panel
 fn a_toast_from_another_window_that_shows_toasts_is_not_doubled() {
     on_ui_thread(|| {
         let r = rig();
-        // The Main window (or Settings) is open: it draws the toast itself.
+        // The Main window (or Settings) is open and in front: it draws the toast itself.
         let showing = Rc::new(std::cell::Cell::new(true));
         let flag = Rc::clone(&showing);
         let quiet = ToastUi::new(&r.ctl, r.popups.clone(), Rc::new(move || flag.get()));
+        r.targets.set_own_foreground(true);
         r.binding.hotkey(HotkeyAction::Capture);
         r.finish_paste();
         assert!(
@@ -698,6 +701,104 @@ fn a_toast_from_another_window_that_shows_toasts_is_not_doubled() {
         showing.set(false);
         r.binding.hotkey_problems(&[]);
         assert!(quiet.window().is_some_and(|t| t.window().is_visible()));
+    });
+}
+
+/// Owner, 2026-12-20: "I used ctrl alt c to quick add text but no notification showed on my actual
+/// screen, just the panel which I had collapsed and docked on the side". A collapsed Panel is
+/// "visible" but shows only its handle, so the toast needs its own window, with Undo.
+#[test]
+fn the_capture_hotkey_reports_on_screen_while_the_panel_is_collapsed_at_its_edge() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.binding.show();
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            let _ = ctl.frame_changed(
+                &monitor(1.0),
+                Rect {
+                    x: 600,
+                    y: 100,
+                    w: 320,
+                    h: 500,
+                },
+            );
+            ctl.dock_to(Some(DockEdge::Right));
+            let _ = ctl.take_pending();
+            let _ = ctl.dock_event(DockEvent::Hotkey);
+            assert!(
+                ctl.visible() && ctl.dock_collapsed(),
+                "only the handle shows"
+            );
+        }
+        let before = r.ctl.borrow().view().rows.len();
+        r.binding.hotkey(HotkeyAction::Capture);
+        r.finish_paste();
+        let t = r.toasts.window().expect("a toast window was made");
+        assert!(t.window().is_visible(), "the toast is on screen");
+        assert!(t.get_text().starts_with("Saved to "), "{}", t.get_text());
+        assert_eq!(t.get_undo_label(), "Undo");
+        assert_eq!(r.ctl.borrow().view().rows.len(), before + 1);
+        t.invoke_undo();
+        assert_eq!(
+            r.ctl.borrow().view().rows.len(),
+            before,
+            "Undo takes the captured item away"
+        );
+
+        // Opened again, the Panel draws its own toasts and the window stays away.
+        let _ = r.ctl.borrow_mut().dock_event(DockEvent::Hotkey);
+        assert!(!r.ctl.borrow().dock_collapsed());
+        r.binding.hotkey(HotkeyAction::Capture);
+        r.finish_paste();
+        assert!(!t.window().is_visible(), "the open Panel shows it");
+    });
+}
+
+/// The capture hotkey pressed in another app while the Main window (or Settings) is open behind
+/// it: that window draws the toast where nobody looks, so the toast window shows it too.
+#[test]
+fn a_capture_from_another_app_reports_on_screen_even_while_main_is_open() {
+    on_ui_thread(|| {
+        let r = rig();
+        let behind = ToastUi::new(&r.ctl, r.popups.clone(), Rc::new(|| true));
+        r.binding.hotkey(HotkeyAction::Capture);
+        r.finish_paste();
+        let t = behind.window().expect("a toast window was made");
+        assert!(t.window().is_visible());
+        assert!(t.get_text().starts_with("Saved to "), "{}", t.get_text());
+        assert_eq!(t.get_undo_label(), "Undo");
+        // A toast made inside Snipdeck afterwards stays with the open window.
+        r.binding.hotkey_problems(&[]);
+        r.ctl.borrow_mut().toast_dismiss();
+        r.ctl.borrow_mut().capture_clipboard();
+        r.binding.hotkey_problems(&[]);
+        assert!(
+            !t.window().is_visible(),
+            "the Panel button's toast is not doubled"
+        );
+    });
+}
+
+/// Owner, 2026-12-20: Explorer's "Save file path to Snipdeck" "seemed to do nothing but had
+/// saved, with no visible notification". Explorer is in front then, whatever Snipdeck shows.
+#[test]
+fn an_explorer_save_reports_on_screen_whatever_snipdeck_shows() {
+    on_ui_thread(|| {
+        let r = rig();
+        let behind = ToastUi::new(&r.ctl, r.popups.clone(), Rc::new(|| true));
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("notes.txt");
+        std::fs::write(&path, b"remember this").expect("file");
+        r.binding.explorer_save(&SaveBatch {
+            mode: SaveMode::Paths,
+            paths: vec![path],
+            left_out: 0,
+        });
+        let t = behind.window().expect("a toast window was made");
+        assert!(t.window().is_visible());
+        assert_eq!(t.get_text(), "Added to Email replies");
+        assert_eq!(t.get_undo_label(), "Undo");
     });
 }
 
