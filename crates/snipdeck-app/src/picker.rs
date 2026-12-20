@@ -111,7 +111,8 @@ impl std::fmt::Debug for PickerModel {
 impl PickerModel {
     /// Reads the whole library through `cache` (read again only when the library changed since).
     /// `board` is the board the Panel shows, for the "This board" scope. Starts with an empty
-    /// query, the All scope and the first row selected.
+    /// query, the All scope and the first row selected. Builds the search index if it is not built
+    /// yet, so the first key does not.
     ///
     /// # Errors
     ///
@@ -185,6 +186,10 @@ impl PickerModel {
             selected: 0,
         };
         model.search();
+        // The Picker is opened to search: the index is built now, inside the open budget, and
+        // not at the first key (audit 2026-12-20 A3-3). A no-op when the Panel's idle warm-up
+        // or an earlier search already built it.
+        cache.warm();
         Ok(model)
     }
 
