@@ -718,7 +718,14 @@ where
         sensitive: bool,
     ) {
         let current = self.model.list().map(|l| l.id);
-        let toast = match capture::default_list(&self.store, current) {
+        // The hotkey pressed in another app never saves into a palette; the Panel's own button
+        // saves into the list in front of the user.
+        let list = if self.outside {
+            capture::outside_list(&self.store, current)
+        } else {
+            capture::default_list(&self.store, current)
+        };
+        let toast = match list {
             Ok(Some(list)) => {
                 let kind = text.map_or(
                     snipdeck_core::ItemKind::Text,
