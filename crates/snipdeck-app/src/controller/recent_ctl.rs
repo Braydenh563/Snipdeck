@@ -289,8 +289,8 @@ where
         };
         // A paste still putting the user's clipboard back would be snapshotted as theirs.
         self.begin_use();
-        let route = self.model.route();
-        let pasted_into = self.model.target().map(|t| t.app.clone());
+        self.target_for_use(mode, false);
+        let (route, pasted_into) = self.route_now();
         self.refocus_for_paste(mode, &route);
         let mut env = Env {
             clipboard: &mut self.services.clipboard,

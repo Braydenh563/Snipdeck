@@ -143,6 +143,42 @@ fn a_code_taken_while_the_item_was_in_the_trash_is_not_given_back() {
 }
 
 #[test]
+fn a_run_of_codes_set_through_one_book_keeps_the_book_true() {
+    let mut s = store();
+    let (_, a, c) = two(&mut s);
+    s.set_trigger(a, Some(&trig(";old"))).unwrap();
+    s.transaction(|batch| {
+        let mut book = batch.trigger_book()?;
+        assert_eq!(book.len(), 1);
+        batch.set_trigger_in(&mut book, c, Some(&trig(";sig")))?;
+        let refused = batch.set_trigger_in(&mut book, a, Some(&trig(";sig")));
+        assert!(
+            matches!(refused, Err(Error::TriggerTaken(_))),
+            "{refused:?}"
+        );
+        assert_eq!(
+            book.holder(&trig(";old")),
+            Some(a),
+            "the refused item keeps its code"
+        );
+        assert_eq!(
+            batch.set_trigger_in(&mut book, a, Some(&trig(";si")))?,
+            [trig(";sig")],
+            "a code set earlier in the run is seen by a later one"
+        );
+        assert_eq!(book.holder(&trig(";old")), None);
+        batch.set_trigger_in(&mut book, c, None)?;
+        assert_eq!(book.holder(&trig(";sig")), None);
+        assert_eq!(book.len(), 1);
+        Ok::<_, Error>(())
+    })
+    .unwrap();
+    assert_eq!(s.trigger_of(a).unwrap(), Some(trig(";si")));
+    assert_eq!(s.trigger_of(c).unwrap(), None);
+    assert_healthy(&s);
+}
+
+#[test]
 fn a_prefix_of_another_code_is_reported() {
     let mut s = store();
     let (_, a, c) = two(&mut s);
