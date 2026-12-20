@@ -9615,9 +9615,9 @@ APPLIED | crates/snipdeck-platform/src/windows/strip_region.rs:29
 Applied | crates/snipdeck-platform/src/windows/strip_region.rs:32
 remember | crates/snipdeck-platform/src/windows/strip_region.rs:34
 set_strip_region | crates/snipdeck-platform/src/windows/strip_region.rs:49
-clear | crates/snipdeck-platform/src/windows/strip_region.rs:73
-apply | crates/snipdeck-platform/src/windows/strip_region.rs:82
-region_of | crates/snipdeck-platform/src/windows/strip_region.rs:116
+clear | crates/snipdeck-platform/src/windows/strip_region.rs:76
+apply | crates/snipdeck-platform/src/windows/strip_region.rs:83
+region_of | crates/snipdeck-platform/src/windows/strip_region.rs:121
 
 ### crates/snipdeck-platform/src/windows/system_look.rs
 
