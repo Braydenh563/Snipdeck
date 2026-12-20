@@ -239,12 +239,17 @@ impl Store {
     /// deleted; the library stays whole in the `stem` folder. A library that opens is not moved.
     ///
     /// A folder another Snipdeck holds and an interrupted rebuild are refused before anything
-    /// moves, as in [`Store::open`]. If the fresh open fails too, the move is undone.
+    /// moves, as in [`Store::open`]; a library saved by a newer Snipdeck is never moved. If the fresh open fails too, the move is undone.
     pub fn open_setting_aside(
         folder: impl AsRef<Path>,
         stem: &str,
     ) -> Result<(Self, Option<String>)> {
-        Self::open_or_set_aside_with(folder, stem, |_| true, |f, lock| Self::open_locked(f, lock))
+        Self::open_or_set_aside_with(
+            folder,
+            stem,
+            |e| !matches!(e, Error::SchemaTooNew { .. }),
+            |f, lock| Self::open_locked(f, lock),
+        )
     }
 
     fn open_or_set_aside_with(

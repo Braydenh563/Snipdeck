@@ -419,3 +419,19 @@ fn a_folder_another_snipdeck_holds_is_not_set_aside_on_request() {
     assert!(matches!(err, Error::Locked { .. }), "{err:?}");
     assert!(!dir.path().join("snipdeck.damaged-8").exists());
 }
+
+#[test]
+fn a_library_from_a_newer_snipdeck_is_not_set_aside_on_request() {
+    // The cause can change between the window and the click; a newer library must stay put.
+    let dir = tempfile::tempdir().unwrap();
+    drop(Store::open(dir.path()).unwrap());
+    let raw = Connection::open(dir.path().join("snipdeck.db")).unwrap();
+    raw.pragma_update(None, "user_version", 9999).unwrap();
+    drop(raw);
+    let err = Store::open_setting_aside(dir.path(), "snipdeck.damaged-9")
+        .err()
+        .unwrap();
+    assert!(matches!(err, Error::SchemaTooNew { .. }), "{err:?}");
+    assert!(!dir.path().join("snipdeck.damaged-9").exists());
+    assert!(dir.path().join("snipdeck.db").exists());
+}
