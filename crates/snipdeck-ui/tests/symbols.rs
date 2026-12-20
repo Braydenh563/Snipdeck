@@ -1536,3 +1536,168 @@ fn probe_scroll_cost() {
         );
     }
 }
+
+// ---- Styles: Reset and the Formatted rows' samples (owner playtest 2026-12-20, #14) ------------------------------
+
+/// The Formatted rows as the host builds them: rows 14 to 18 of the list, each with the typed letters.
+fn format_rows(_cols: usize) -> Vec<SymbolRow> {
+    [
+        "Format: bold",
+        "Format: italic",
+        "Format: bold italic",
+        "Format: underline",
+        "Format: strike",
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(i, name)| SymbolRow {
+        header: "".into(),
+        link: "".into(),
+        link_kind: -1,
+        group: -1,
+        cells: ModelRc::new(VecModel::from(vec![SymbolCell {
+            art: -1,
+            text: "Hello World".into(),
+            stand_in: name.into(),
+            label: format!("{name}: Hello World").into(),
+            kind: 4,
+            wide: true,
+            flat: 14 + i32::try_from(i).unwrap(),
+        }])),
+        chips: true,
+        y: 36.0 * i as f32,
+        h: 36.0,
+    })
+    .collect()
+}
+
+/// The ink of a Formatted row's sample: one `Vec<bool>` per pixel row, from the sample's left edge to the row's right.
+fn sample_ink(s: &Shown, frame: &Frame, name: &str) -> Vec<Vec<bool>> {
+    let row = i_slint_backend_testing::ElementHandle::find_by_accessible_label(
+        &s.h.component,
+        &format!("{name}: Hello World"),
+    )
+    .next()
+    .unwrap_or_else(|| panic!("row {name}"));
+    let (p, size) = (row.absolute_position(), row.size());
+    // The name column is at most 35 % of the row; the sample starts after it. Keep off the row's rounded ends.
+    let (x0, x1) = (
+        (p.x + size.width * 0.35 + 8.0) as u32,
+        (p.x + size.width - 8.0) as u32,
+    );
+    let bg = frame.pixel(x1, p.y as u32 + 2);
+    ((p.y as u32 + 1)..((p.y + size.height) as u32 - 1))
+        .map(|y| (x0..x1).map(|x| frame.pixel(x, y) != bg).collect())
+        .collect()
+}
+
+fn ink_count(ink: &[Vec<bool>]) -> usize {
+    ink.iter().flatten().filter(|b| **b).count()
+}
+
+/// The pixel rows that are one unbroken line under (or through) the whole text: at least 60 px of ink in a run.
+fn line_rows(ink: &[Vec<bool>]) -> Vec<usize> {
+    ink.iter()
+        .enumerate()
+        .filter(|(_, row)| {
+            let mut best = 0;
+            let mut run = 0;
+            for b in *row {
+                run = if *b { run + 1 } else { 0 };
+                best = best.max(run);
+            }
+            best >= 60
+        })
+        .map(|(y, _)| y)
+        .collect()
+}
+
+/// Each Formatted row draws its format on its sample: bold is heavier, italic slants, underline and strike are a
+/// line under and through the letters. Before, all five drew the same plain letters ("show no difference").
+#[test]
+fn the_formatted_rows_draw_their_format_on_the_sample() {
+    let s = open(320, false, 5, format_rows);
+    let frame = render(&s);
+    let ink = |name: &str| sample_ink(&s, &frame, name);
+    let (bold, italic, both, under, strike) = (
+        ink("Format: bold"),
+        ink("Format: italic"),
+        ink("Format: bold italic"),
+        ink("Format: underline"),
+        ink("Format: strike"),
+    );
+    // Underline and strike: one line each, the underline low in the row, the strike near its middle.
+    let (u, k) = (line_rows(&under), line_rows(&strike));
+    assert!(!u.is_empty() && !k.is_empty(), "lines: {u:?} {k:?}");
+    assert!(u.len() <= 2 && k.len() <= 2, "one thin line each: {u:?} {k:?}");
+    let mid = under.len() / 2;
+    assert!(u[0] > mid + 4, "the underline is under the letters: {u:?}");
+    assert!(
+        k[0] >= mid - 2 && k[0] <= mid + 4,
+        "the strike is through them: {k:?} of {}",
+        under.len()
+    );
+    assert!(line_rows(&bold).is_empty() && line_rows(&italic).is_empty());
+    // The letters without the line are the regular face: the same in both rows.
+    let without = |ink: &[Vec<bool>], lines: &[usize]| -> Vec<Vec<bool>> {
+        ink.iter()
+            .enumerate()
+            .filter(|(y, _)| !lines.contains(y) && !k.contains(y) && !u.contains(y))
+            .map(|(_, r)| r.clone())
+            .collect()
+    };
+    let regular = without(&under, &u);
+    assert_eq!(regular, without(&strike, &k), "the same letters under both lines");
+    // Bold is heavier than regular; italic is the regular weight on other pixels; bold italic is both.
+    let (r, b, i, bi) = (
+        ink_count(&regular),
+        ink_count(&without(&bold, &[])),
+        ink_count(&without(&italic, &[])),
+        ink_count(&without(&both, &[])),
+    );
+    assert!(b * 10 >= r * 11, "bold {b} is heavier than regular {r}");
+    assert!(bi * 10 >= i * 11, "bold italic {bi} is heavier than italic {i}");
+    assert_ne!(without(&italic, &[]), regular, "italic is not the upright letters");
+    assert_ne!(without(&both, &[]), without(&bold, &[]), "bold italic slants");
+}
+
+/// Reset sits beside Undo on the Styles tab only, is off while there is nothing to reset, says whether it resets
+/// the selection or all the text, and a press asks the host.
+#[test]
+fn reset_is_a_styles_tool_that_names_what_it_resets() {
+    let s = open(320, false, 5, style_rows);
+    let resets = Rc::new(RefCell::new(0));
+    let r = Rc::clone(&resets);
+    s.h.component.on_symbol_style_reset(move || *r.borrow_mut() += 1);
+    let _ = render(&s);
+    let button = |name: &str| {
+        i_slint_backend_testing::ElementHandle::find_by_accessible_label(&s.h.component, name)
+            .next()
+    };
+    let all = button("Reset all").expect("Reset all");
+    assert!(button("Reset selection").is_none());
+    assert_eq!(all.accessible_enabled(), Some(false), "nothing to reset yet");
+    s.h.component.set_symbol_can_reset(true);
+    s.h.component.set_symbol_reset_selection(true);
+    let _ = render(&s);
+    assert!(button("Reset all").is_none());
+    let sel = button("Reset selection").expect("Reset selection");
+    assert_eq!(sel.accessible_enabled(), Some(true));
+    // The five tools fit the 320 px Panel on one line: the last ends inside the window.
+    let paste = button("Paste all").expect("Paste all");
+    assert!(
+        paste.absolute_position().x + paste.size().width <= 320.0 - 8.0,
+        "Paste all ends at {}",
+        paste.absolute_position().x + paste.size().width
+    );
+    assert!(
+        (paste.absolute_position().y - sel.absolute_position().y).abs() < 0.5,
+        "one line"
+    );
+    sel.invoke_accessible_default_action();
+    assert_eq!(*resets.borrow(), 1);
+    // Not on the other tabs.
+    let emoji = open(320, false, 1, emoji_rows);
+    let _ = render(&emoji);
+    assert!(!button_labels(&emoji).iter().any(|l| l.starts_with("Reset")));
+}

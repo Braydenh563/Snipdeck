@@ -216,6 +216,14 @@ impl Glue {
         }
     }
 
+    /// Reset: every style comes off the selection, or off all the text (one Undo step).
+    pub fn style_reset(&self, w: &ui::PanelWindow) {
+        let sel = self.inner.borrow_mut().editor.reset();
+        if let Some(sel) = sel {
+            self.put_back(w, sel);
+        }
+    }
+
     /// Select the next (or previous) match of `find`.
     pub fn find_step(&self, w: &ui::PanelWindow, find: &str, flags: i32, forward: bool) {
         let sel = self
@@ -331,6 +339,11 @@ impl Glue {
 
     fn rebuild(&self, w: &ui::PanelWindow, recents: &[SymbolId], lang: Lang) {
         w.set_symbol_can_undo(self.can_undo());
+        {
+            let s = self.inner.borrow();
+            w.set_symbol_can_reset(s.editor.can_reset());
+            w.set_symbol_reset_selection(s.editor.has_selection());
+        }
         let rows = {
             let mut s = self.inner.borrow_mut();
             if s.columns == 0 {

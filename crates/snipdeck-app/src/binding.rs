@@ -1399,6 +1399,12 @@ where
                     g.style_undo(&w);
                 }
             });
+            let (weak, g) = (window.as_weak(), Rc::clone(&symbols));
+            window.on_symbol_style_reset(move || {
+                if let Some(w) = weak.upgrade() {
+                    g.style_reset(&w);
+                }
+            });
             let (g, core) = (Rc::clone(&symbols), Rc::clone(&core));
             window.on_symbol_text_used(move |copy| {
                 let text = g.text();

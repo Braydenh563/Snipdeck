@@ -105,6 +105,25 @@ impl StylesEditor {
         Some(self.sel.clone())
     }
 
+    /// Whether a selection is what a style, a Formatted row or Reset works on (else it is all the text).
+    #[must_use]
+    pub fn has_selection(&self) -> bool {
+        !self.text.is_empty() && self.target() != (0..self.text.len())
+    }
+
+    /// Whether [`reset`](Self::reset) would change anything: the selection (or all the text) has a style on it.
+    #[must_use]
+    pub fn can_reset(&self) -> bool {
+        let part = self.preview();
+        plain(part) != part
+    }
+
+    /// Take every style off the selection (all of the text when nothing is selected): the Plain row as a button.
+    /// One Undo step. Returns the range to select afterwards; `None` when nothing changed.
+    pub fn reset(&mut self) -> Option<Range<usize>> {
+        self.apply(PLAIN_ROW)
+    }
+
     /// Bring back the text before the last change; returns it and where the selection was.
     pub fn undo(&mut self) -> Option<Range<usize>> {
         let (text, sel) = self.undo.pop()?;
@@ -215,6 +234,7 @@ impl StylesEditor {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use snipdeck_symbols::fancy;
 
     const CASE: FindOpts = FindOpts {
         match_case: true,
@@ -227,6 +247,36 @@ mod tests {
         e.typed(text);
         e.select(from, to);
         e
+    }
+
+    #[test]
+    fn reset_takes_the_style_off_the_selection_or_all_the_text_and_undo_brings_it_back() {
+        let mut e = StylesEditor::default();
+        e.typed("Hello World");
+        assert!(!e.can_reset(), "plain text has nothing to reset");
+        assert!(!e.has_selection());
+        assert_eq!(e.reset(), None);
+        // Bold on all of it, then Reset with only "World" selected: that part alone is plain again.
+        e.apply(0).expect("bold");
+        let bold = e.text().to_owned();
+        let world = bold.find(&fancy("World", FancyStyle::Bold)).expect("there");
+        e.select(world, bold.len());
+        assert!(e.has_selection() && e.can_reset());
+        let sel = e.reset().expect("changed");
+        assert_eq!(e.text(), format!("{} World", fancy("Hello", FancyStyle::Bold)));
+        assert_eq!(&e.text()[sel], "World", "the reset part stays selected");
+        assert!(!e.can_reset(), "the selection is plain now");
+        // No selection: Reset takes it off everything.
+        let end = e.text().len();
+        e.select(end, end);
+        assert!(!e.has_selection() && e.can_reset());
+        e.reset().expect("changed");
+        assert_eq!(e.text(), "Hello World");
+        // Each Reset was one Undo step.
+        e.undo().expect("first");
+        assert_eq!(e.text(), format!("{} World", fancy("Hello", FancyStyle::Bold)));
+        e.undo().expect("second");
+        assert_eq!(e.text(), bold);
     }
 
     #[test]

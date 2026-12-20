@@ -125,8 +125,15 @@ export global SymbolTexts {
     pure public function style-note(i: int) -> string {
         return i < 13 ? @tr("Unicode letters: they paste into any app, but apps do not see them as formatted. Click rewrites the text above.")
             : i == 13 ? @tr("Click turns the text back into plain letters.")
-            : @tr("Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook. Click pastes it · Shift+click copies it.");
+            : @tr("Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook; a plain-text app such as Notepad gets look-alike Unicode letters. Click pastes it · Shift+click copies it.");
     }
+    // Which real formatting a Formatted row shows (rows 14 to 18, after Plain): its sample is drawn in it.
+    pure public function style-bold(i: int) -> bool { return i == 14 || i == 16; }
+    pure public function style-italic(i: int) -> bool { return i == 15 || i == 16; }
+    pure public function style-underline(i: int) -> bool { return i == 17; }
+    pure public function style-strike(i: int) -> bool { return i == 18; }
+    pure public function reset-all() -> string { return @tr("Reset all"); }
+    pure public function reset-selection() -> string { return @tr("Reset selection"); }
     // A style row's screen-reader name: the style and the converted text.
     pure public function style-label(name: string, text: string) -> string { return @tr("{}: {}", name, text); }
     pure public function styles-empty() -> string { return @tr("Type some text above"); }
@@ -134,6 +141,42 @@ export global SymbolTexts {
     pure public function sample-label() -> string { return @tr("Selected symbol"); }
     pure public function no-match(query: string) -> string { return @tr("No symbols match “{}”", query); }
     pure public function no-match-body() -> string { return @tr("Try another word, or a different kind."); }
+}
+
+// A style row's sample. The Unicode styles are other letters, drawn by the bundled Styles font. A Formatted row
+// (bold, italic, underline, strike) is the same letters in the UI font with that formatting drawn on them, as the
+// app it is pasted into will show it in its own font.
+component StyleSample inherits Rectangle {
+    in property <string> text;
+    // The row of the Styles list (`SymbolCell.flat`).
+    in property <int> style-row;
+    in property <length> font-size;
+    in property <brush> ink;
+    property <bool> formatted: SymbolTexts.style-bold(root.style-row) || SymbolTexts.style-italic(root.style-row) || root.lined;
+    property <bool> lined: SymbolTexts.style-underline(root.style-row) || SymbolTexts.style-strike(root.style-row);
+    accessible-role: AccessibleRole.none;
+    label := Text {
+        x: 0;
+        width: parent.width;
+        height: parent.height;
+        text: root.text;
+        font-family: root.formatted ? Fonts.sans : Fonts.styles;
+        font-weight: SymbolTexts.style-bold(root.style-row) ? 700 : Type.regular;
+        font-italic: SymbolTexts.style-italic(root.style-row);
+        font-size: root.font-size;
+        color: root.ink;
+        vertical-alignment: center;
+        overflow: elide;
+        accessible-role: AccessibleRole.none;
+    }
+    // The underline sits just under the baseline, the strike through the middle of the small letters.
+    if root.lined: Rectangle {
+        x: 0;
+        width: min(label.preferred-width, parent.width);
+        height: max(1px, root.font-size / 14);
+        y: parent.height / 2 + root.font-size * (SymbolTexts.style-underline(root.style-row) ? 0.5 : 0.08);
+        background: root.ink;
+    }
 }
 
 export component SymbolsView inherits Rectangle {
@@ -193,6 +236,10 @@ export component SymbolsView inherits Rectangle {
     callback selection-changed(int, int);
     in property <bool> can-undo: false;
     callback style-undo();
+    // Reset takes every style off the selection (`reset-selection`) or off all the text; off while there is none.
+    in property <bool> can-reset: false;
+    in property <bool> reset-selection: false;
+    callback style-reset();
     // Copy (true) or paste (false) the whole text as it stands.
     callback text-used(bool);
     // Find and replace over the whole text; the flags are 1 Aa, 2 ab, 4 .*.
@@ -368,6 +415,12 @@ export component SymbolsView inherits Rectangle {
                 size: ButtonSize.sm;
                 enabled: root.can-undo;
                 clicked => { root.style-undo(); }
+            }
+            Button {
+                text: root.reset-selection ? SymbolTexts.reset-selection() : SymbolTexts.reset-all();
+                size: ButtonSize.sm;
+                enabled: root.can-reset;
+                clicked => { root.style-reset(); }
             }
             Button {
                 text: @tr("Find");
@@ -822,14 +875,11 @@ export component SymbolsView inherits Rectangle {
                                     overflow: elide;
                                     accessible-role: AccessibleRole.none;
                                 }
-                                Text {
+                                StyleSample {
                                     text: cell.text;
-                                    font-family: Fonts.styles;
+                                    style-row: cell.flat;
                                     font-size: Type.base;
-                                    color: cbox.chosen ? Theme.text-on-selected : Theme.text-primary;
-                                    vertical-alignment: center;
-                                    overflow: elide;
-                                    accessible-role: AccessibleRole.none;
+                                    ink: cbox.chosen ? Theme.text-on-selected : Theme.text-primary;
                                 }
                             }
                             // A space and the like: its short name in a box, so the cell is not empty.
@@ -930,13 +980,22 @@ export component SymbolsView inherits Rectangle {
                     y: (parent.height - self.height) / 2;
                     image-fit: contain;
                 }
-                if pbox.pcell.kind == 1 || pbox.pcell.kind == 3 || pbox.pcell.kind == 4 || (pbox.pcell.kind == 0 && pbox.pcell.art < 0): Text {
+                if pbox.pcell.kind == 4: StyleSample {
                     x: Space.s2;
                     width: parent.width - 2 * Space.s2;
                     height: parent.height;
-                    text: pbox.pcell.stand-in != "" && pbox.pcell.kind != 4 ? pbox.pcell.stand-in : pbox.pcell.text;
-                    font-family: pbox.pcell.kind == 0 ? Fonts.sans : pbox.pcell.kind == 4 ? Fonts.styles : Fonts.symbols;
-                    font-size: pbox.pcell.kind == 1 || pbox.pcell.kind == 4 || pbox.pcell.stand-in != "" ? Type.lg : Type.xl * 1.5;
+                    text: pbox.pcell.text;
+                    style-row: pbox.pcell.flat;
+                    font-size: Type.lg;
+                    ink: Theme.text-primary;
+                }
+                if pbox.pcell.kind == 1 || pbox.pcell.kind == 3 || (pbox.pcell.kind == 0 && pbox.pcell.art < 0): Text {
+                    x: Space.s2;
+                    width: parent.width - 2 * Space.s2;
+                    height: parent.height;
+                    text: pbox.pcell.stand-in != "" ? pbox.pcell.stand-in : pbox.pcell.text;
+                    font-family: pbox.pcell.kind == 0 ? Fonts.sans : Fonts.symbols;
+                    font-size: pbox.pcell.kind == 1 || pbox.pcell.stand-in != "" ? Type.lg : Type.xl * 1.5;
                     color: Theme.text-primary;
                     vertical-alignment: center;
                     overflow: elide;

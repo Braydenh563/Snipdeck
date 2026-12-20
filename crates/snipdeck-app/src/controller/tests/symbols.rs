@@ -774,7 +774,8 @@ fn a_formatted_copy_writes_the_text_the_html_fragment_and_the_rtf_together() {
     assert_eq!(
         payload.data(),
         [
-            Data::Text("Hi <you>".into()),
+            // The plain flavour is the Unicode look-alike: a plain-text field shows the bold too.
+            Data::Text("𝐇𝐢 <𝐲𝐨𝐮>".into()),
             Data::Html("<b>Hi &lt;you&gt;</b>".into()),
             Data::Rtf(br"{\rtf1\ansi\uc1{\b Hi <you>}}".to_vec()),
         ]
