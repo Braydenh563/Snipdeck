@@ -1812,7 +1812,7 @@ impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/toast_ctl.rs:23
 refuse_pasted_image | crates/snipdeck-app/src/controller/toast_ctl.rs:35
 show_toast | crates/snipdeck-app/src/controller/toast_ctl.rs:52
 show_toast_now | crates/snipdeck-app/src/controller/toast_ctl.rs:61
-from_outside | crates/snipdeck-app/src/controller/toast_ctl.rs:68
+with_outside | crates/snipdeck-app/src/controller/toast_ctl.rs:68
 show_toast_from | crates/snipdeck-app/src/controller/toast_ctl.rs:75
 queue_toast | crates/snipdeck-app/src/controller/toast_ctl.rs:110
 teach_shortcut | crates/snipdeck-app/src/controller/toast_ctl.rs:130
