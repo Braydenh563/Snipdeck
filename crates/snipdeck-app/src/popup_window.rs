@@ -29,7 +29,7 @@ pub(crate) struct Shell<W: ComponentHandle + 'static> {
 }
 
 /// How long a popup waits before asking for the keyboard again after Windows refused.
-const ACTIVATE_RETRY: Duration = Duration::from_millis(80);
+pub(crate) const ACTIVATE_RETRY: Duration = Duration::from_millis(80);
 
 impl<W: ComponentHandle + 'static> Shell<W> {
     pub(crate) fn new(host: Rc<dyn PopupHost>, keyboard: bool) -> Rc<Self> {
