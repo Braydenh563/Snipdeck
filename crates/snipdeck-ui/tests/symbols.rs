@@ -1537,6 +1537,49 @@ fn probe_scroll_cost() {
     }
 }
 
+/// Owner playtest 2026-12-20, #16: "when scrolling, hover tooltips get in the way of hovering the options below".
+#[test]
+fn a_cell_tooltip_goes_when_the_grid_scrolls_and_does_not_chase_the_pointer() {
+    let s = open(320, false, 1, emoji_rows);
+    let _ = render(&s);
+    let shown = |s: &Shown| s.h.component.get_tooltip_shown().to_string();
+    let move_to = |s: &Shown, x: f32, y: f32| {
+        s.h.component
+            .window()
+            .dispatch_event(WindowEvent::PointerMoved {
+                position: LogicalPosition::new(x, y),
+            });
+    };
+    // Find a cell that shows a tooltip after a rest.
+    let y = (200..420)
+        .step_by(20)
+        .map(|y| y as f32)
+        .find(|&y| tooltip_at(&s, 30.0, y).is_some())
+        .expect("a cell with a tooltip");
+    let first = shown(&s);
+    assert!(first.contains("Click"), "{first}");
+    // The pointer crosses to the next cell: the old tip goes at once and the new one waits the full rest.
+    move_to(&s, 74.0, y);
+    s.h.advance(Duration::from_millis(60));
+    assert_eq!(shown(&s), "", "no tip rides along with a moving pointer");
+    s.h.advance(Duration::from_millis(900));
+    let second = shown(&s);
+    assert!(second.contains("Click") && second != first, "{second}");
+    // A wheel step scrolls the grid: the tip goes with it, and stays away while the wheel turns.
+    for _ in 0..3 {
+        s.h.component
+            .window()
+            .dispatch_event(WindowEvent::PointerScrolled {
+                position: LogicalPosition::new(74.0, y),
+                delta_x: 0.0,
+                delta_y: -60.0,
+            });
+        assert_eq!(shown(&s), "", "the tip goes the moment the grid scrolls");
+        s.h.advance(Duration::from_millis(60));
+        assert_eq!(shown(&s), "", "no tip while scrolling");
+    }
+}
+
 // ---- Styles: Reset and the Formatted rows' samples (owner playtest 2026-12-20, #14) ------------------------------
 
 /// The Formatted rows as the host builds them: rows 14 to 18 of the list, each with the typed letters.

@@ -1748,27 +1748,27 @@ use_text | crates/snipdeck-app/src/controller/symbol_ctl.rs:160
 use_formatted_text | crates/snipdeck-app/src/controller/symbol_ctl.rs:173
 use_payload | crates/snipdeck-app/src/controller/symbol_ctl.rs:193
 add_symbol_to_list | crates/snipdeck-app/src/controller/symbol_ctl.rs:225
-activate_symbol | crates/snipdeck-app/src/controller/symbol_ctl.rs:245
-open_symbol_menu | crates/snipdeck-app/src/controller/symbol_ctl.rs:258
-symbol_menu_open | crates/snipdeck-app/src/controller/symbol_ctl.rs:265
-symbol_menu_entries | crates/snipdeck-app/src/controller/symbol_ctl.rs:271
-symbol_menu_view | crates/snipdeck-app/src/controller/symbol_ctl.rs:314
-choose_symbol_menu | crates/snipdeck-app/src/controller/symbol_ctl.rs:325
-copy_icon_svg | crates/snipdeck-app/src/controller/symbol_ctl.rs:387
-icon_ink | crates/snipdeck-app/src/controller/symbol_ctl.rs:396
-copy_icon_png | crates/snipdeck-app/src/controller/symbol_ctl.rs:407
-prepare_icon_save | crates/snipdeck-app/src/controller/symbol_ctl.rs:424
-finish_icon_save | crates/snipdeck-app/src/controller/symbol_ctl.rs:455
-symbol_recents | crates/snipdeck-app/src/controller/symbol_ctl.rs:490
-copy_symbol_data | crates/snipdeck-app/src/controller/symbol_ctl.rs:497
-remember_symbol | crates/snipdeck-app/src/controller/symbol_ctl.rs:516
-IconSave | crates/snipdeck-app/src/controller/symbol_ctl.rs:527
-impl IconSave | crates/snipdeck-app/src/controller/symbol_ctl.rs:536
-for_file | crates/snipdeck-app/src/controller/symbol_ctl.rs:538
-ask | crates/snipdeck-app/src/controller/symbol_ctl.rs:556
-with_extension_if_missing | crates/snipdeck-app/src/controller/symbol_ctl.rs:563
-without_clobbering | crates/snipdeck-app/src/controller/symbol_ctl.rs:579
-write_new_file | crates/snipdeck-app/src/controller/symbol_ctl.rs:596
+activate_symbol | crates/snipdeck-app/src/controller/symbol_ctl.rs:246
+open_symbol_menu | crates/snipdeck-app/src/controller/symbol_ctl.rs:265
+symbol_menu_open | crates/snipdeck-app/src/controller/symbol_ctl.rs:272
+symbol_menu_entries | crates/snipdeck-app/src/controller/symbol_ctl.rs:278
+symbol_menu_view | crates/snipdeck-app/src/controller/symbol_ctl.rs:321
+choose_symbol_menu | crates/snipdeck-app/src/controller/symbol_ctl.rs:332
+copy_icon_svg | crates/snipdeck-app/src/controller/symbol_ctl.rs:394
+icon_ink | crates/snipdeck-app/src/controller/symbol_ctl.rs:403
+copy_icon_png | crates/snipdeck-app/src/controller/symbol_ctl.rs:414
+prepare_icon_save | crates/snipdeck-app/src/controller/symbol_ctl.rs:431
+finish_icon_save | crates/snipdeck-app/src/controller/symbol_ctl.rs:462
+symbol_recents | crates/snipdeck-app/src/controller/symbol_ctl.rs:497
+copy_symbol_data | crates/snipdeck-app/src/controller/symbol_ctl.rs:504
+remember_symbol | crates/snipdeck-app/src/controller/symbol_ctl.rs:523
+IconSave | crates/snipdeck-app/src/controller/symbol_ctl.rs:534
+impl IconSave | crates/snipdeck-app/src/controller/symbol_ctl.rs:543
+for_file | crates/snipdeck-app/src/controller/symbol_ctl.rs:545
+ask | crates/snipdeck-app/src/controller/symbol_ctl.rs:563
+with_extension_if_missing | crates/snipdeck-app/src/controller/symbol_ctl.rs:570
+without_clobbering | crates/snipdeck-app/src/controller/symbol_ctl.rs:586
+write_new_file | crates/snipdeck-app/src/controller/symbol_ctl.rs:603
 
 ### crates/snipdeck-app/src/controller/tests.rs
 
@@ -12675,7 +12675,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/recent.rs` | 42 |
 | `crates/snipdeck-app/src/controller/tests/screen_clip.rs` | 10 |
 | `crates/snipdeck-app/src/controller/tests/shortcut_tips.rs` | 12 |
-| `crates/snipdeck-app/src/controller/tests/symbols.rs` | 39 |
+| `crates/snipdeck-app/src/controller/tests/symbols.rs` | 41 |
 | `crates/snipdeck-app/src/controller/tests/toasts.rs` | 62 |
 | `crates/snipdeck-app/src/controller/tests/toggle_spam.rs` | 4 |
 | `crates/snipdeck-app/src/controller/tests/tray.rs` | 35 |
@@ -13044,7 +13044,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/support/panel_fixture.rs` | 0 |
 | `crates/snipdeck-ui/tests/support/picker_fixture.rs` | 0 |
 | `crates/snipdeck-ui/tests/symbol_nav.rs` | 5 |
-| `crates/snipdeck-ui/tests/symbols.rs` | 42 |
+| `crates/snipdeck-ui/tests/symbols.rs` | 43 |
 | `crates/snipdeck-ui/tests/token_lint.rs` | 2 |
 | `crates/snipdeck-ui/tests/tooltips.rs` | 6 |
 | `crates/snipdeck-ui/tests/trash_rows.rs` | 2 |
