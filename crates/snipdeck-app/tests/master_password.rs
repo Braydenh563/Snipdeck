@@ -1621,7 +1621,10 @@ mod hello {
     #[test]
     fn a_restart_keeps_the_hello_unlock() {
         let (r, hello) = locked_with_hello();
-        assert!(!r.ctl.settings().hello_copy.is_empty(), "the copy is stored");
+        assert!(
+            !r.ctl.settings().hello_copy.is_empty(),
+            "the copy is stored"
+        );
         let mut r = restart_keeping_settings(r, &hello);
         assert!(r.ctl.library_locked());
         assert_eq!(r.secret(), None);
@@ -1687,7 +1690,10 @@ mod hello {
         let mut r = r.restart_with(off);
         attach(&mut r.ctl, &hello);
         assert!(!r.ctl.hello_unlock_available(), "Hello is off");
-        assert!(r.ctl.settings().hello_copy.is_empty(), "the copy is removed");
+        assert!(
+            r.ctl.settings().hello_copy.is_empty(),
+            "the copy is removed"
+        );
 
         let mut damaged = Settings::default();
         damaged.hello_unlock = true;
@@ -1712,7 +1718,10 @@ mod hello {
         let mut r = r.restart_with(old);
         attach(&mut r.ctl, &hello);
         assert!(r.ctl.library_locked());
-        assert!(!r.ctl.hello_unlock_available(), "the old copy is not offered");
+        assert!(
+            !r.ctl.hello_unlock_available(),
+            "the old copy is not offered"
+        );
         assert!(r.ctl.begin_hello_unlock().is_none());
         assert!(r.ctl.settings().hello_copy.is_empty());
     }

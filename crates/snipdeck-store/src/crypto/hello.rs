@@ -154,8 +154,8 @@ impl SealedKey {
         }
         let kek = kek(&first);
         let mark = record_mark(record);
-        let blob =
-            aead::seal(&kek, &aad(&mark, now), key.expose().as_slice()).map_err(|_| HelloSealError::Failed)?;
+        let blob = aead::seal(&kek, &aad(&mark, now), key.expose().as_slice())
+            .map_err(|_| HelloSealError::Failed)?;
         Ok(Self {
             blob,
             challenge,
@@ -182,8 +182,8 @@ impl SealedKey {
         let signature = sign(&challenge).map_err(HelloSealError::Sign)?;
         let kek = kek(&signature);
         let mark = record_mark(record);
-        let blob =
-            aead::seal(&kek, &aad(&mark, now), key.expose().as_slice()).map_err(|_| HelloSealError::Failed)?;
+        let blob = aead::seal(&kek, &aad(&mark, now), key.expose().as_slice())
+            .map_err(|_| HelloSealError::Failed)?;
         Ok(Self {
             blob,
             challenge,
@@ -350,6 +350,8 @@ mod tests {
             text.replace(':', ";"),
             format!("{}zz", &text[..text.len() - 2]),
             "sdh1:é:1:00:00".to_owned(),
+            // A sign is not a hex digit, whatever a number parser makes of it.
+            format!("{}+1", &text[..text.len() - 2]),
         ] {
             assert!(SealedKey::from_stored(&bad, &record(1)).is_none(), "{bad}");
         }
@@ -493,7 +495,10 @@ mod tests {
         let sealed = SealedKey::seal(&key(), &record(1), T0, signer(b"a")).unwrap();
         let err = sealed.open(T0, |_| Err("cancelled")).unwrap_err();
         assert_eq!(err, HelloSealError::Sign("cancelled"));
-        let err = SealedKey::seal(&key(), &record(1), T0, |_| Err::<Zeroizing<Vec<u8>>, _>("x")).unwrap_err();
+        let err = SealedKey::seal(&key(), &record(1), T0, |_| {
+            Err::<Zeroizing<Vec<u8>>, _>("x")
+        })
+        .unwrap_err();
         assert_eq!(err, HelloSealError::Sign("x"));
     }
 
