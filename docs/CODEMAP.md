@@ -6647,11 +6647,11 @@ word_start | crates/snipdeck-core/src/search.rs:500
 grade | crates/snipdeck-core/src/search.rs:508
 is_subsequence | crates/snipdeck-core/src/search.rs:534
 swapped_run | crates/snipdeck-core/src/search.rs:545
-swapped_pair | crates/snipdeck-core/src/search.rs:557
-subsequence | crates/snipdeck-core/src/search.rs:575
-find | crates/snipdeck-core/src/search.rs:595
-locate | crates/snipdeck-core/src/search.rs:624
-tests | crates/snipdeck-core/src/search.rs:641
+swapped_pair | crates/snipdeck-core/src/search.rs:555
+subsequence | crates/snipdeck-core/src/search.rs:573
+find | crates/snipdeck-core/src/search.rs:593
+locate | crates/snipdeck-core/src/search.rs:622
+tests | crates/snipdeck-core/src/search.rs:639
 
 ### crates/snipdeck-core/src/search/query.rs
 
@@ -10953,18 +10953,18 @@ KEPT_TERMS | crates/snipdeck-store/src/fts.rs:79
 impl TermCache | crates/snipdeck-store/src/fts.rs:81
 lookups | crates/snipdeck-store/src/fts.rs:83
 body_matches | crates/snipdeck-store/src/fts.rs:90
-look_up | crates/snipdeck-store/src/fts.rs:139
-body_of | crates/snipdeck-store/src/fts.rs:166
-text_of | crates/snipdeck-store/src/fts.rs:176
-index | crates/snipdeck-store/src/fts.rs:182
-write_row | crates/snipdeck-store/src/fts.rs:198
-rebuild_v11 | crates/snipdeck-store/src/fts.rs:210
-stale_titles | crates/snipdeck-store/src/fts.rs:223
-retitle | crates/snipdeck-store/src/fts.rs:236
-reindex | crates/snipdeck-store/src/fts.rs:248
-tests | crates/snipdeck-store/src/fts.rs:263
-quotes_are_doubled_so_operators_stay_text | crates/snipdeck-store/src/fts.rs:267
-like_patterns_escape_their_wildcards | crates/snipdeck-store/src/fts.rs:273
+look_up | crates/snipdeck-store/src/fts.rs:137
+body_of | crates/snipdeck-store/src/fts.rs:164
+text_of | crates/snipdeck-store/src/fts.rs:174
+index | crates/snipdeck-store/src/fts.rs:180
+write_row | crates/snipdeck-store/src/fts.rs:196
+rebuild_v11 | crates/snipdeck-store/src/fts.rs:208
+stale_titles | crates/snipdeck-store/src/fts.rs:221
+retitle | crates/snipdeck-store/src/fts.rs:234
+reindex | crates/snipdeck-store/src/fts.rs:246
+tests | crates/snipdeck-store/src/fts.rs:261
+quotes_are_doubled_so_operators_stay_text | crates/snipdeck-store/src/fts.rs:265
+like_patterns_escape_their_wildcards | crates/snipdeck-store/src/fts.rs:271
 
 ### crates/snipdeck-store/src/groups.rs
 
