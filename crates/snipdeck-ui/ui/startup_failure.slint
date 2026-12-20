@@ -11,9 +11,12 @@ export component StartupFailureWindow inherits Window {
     background: Theme.bg-app;
     min-width: max(360px, 290px * SystemLook.text-scale);
     preferred-width: root.wanted-width;
-    preferred-height: root.wanted-height;
+    preferred-height: content.preferred-height;
     out property <length> wanted-width: max(520px, 400px * SystemLook.text-scale);
-    out property <length> wanted-height: content.preferred-height;
+    // Where the buttons end in the laid-out window, plus the padding: the text above them wraps, and a layout's
+    // preferred height does not follow its width, so the host gives the window its width and a tall height, runs
+    // a layout pass and reads this (`layout::startup_failure_size`).
+    out property <length> wanted-height: actions.y + actions.height + Space.s4;
 
     in property <bool> dark: false;
     // The sentence for the cause (`ToastTexts.open-failed`), set by the host.
@@ -150,7 +153,7 @@ export component StartupFailureWindow inherits Window {
             }
             // One row for both views, and its last two buttons are always there (never inside an `if`), so the
             // focus can be handed to the safe one when the view changes: Quit at first, Back when asking.
-            HorizontalLayout {
+            actions := HorizontalLayout {
                 spacing: Space.s2;
                 alignment: end;
                 if root.can-restore && !root.confirming: Button {

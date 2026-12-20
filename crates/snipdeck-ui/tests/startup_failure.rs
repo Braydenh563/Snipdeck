@@ -26,31 +26,40 @@ fn window(cause: i32, restore: bool, dark: bool, scale: f32) -> Harness<StartupF
     h
 }
 
-/// Sizes the window to what it asks for, as the host does, and renders it.
+/// Sizes the window as the host does, and renders it.
 fn render(h: &Harness<StartupFailureWindow>) -> Frame {
     h.component.window().request_redraw();
     let _ = h.render_settled();
-    h.component.window().set_size(LogicalSize::new(
-        h.component.get_wanted_width(),
-        h.component.get_wanted_height(),
-    ));
+    let (width, height) = snipdeck_ui::layout::startup_failure_size(&h.component);
+    h.component
+        .window()
+        .set_size(LogicalSize::new(width, height));
     h.component.window().request_redraw();
     h.render_settled()
 }
 
 #[test]
 fn update_failed_light() {
-    assert_golden("startup-failure-update-light", &render(&window(3, true, false, 1.0)));
+    assert_golden(
+        "startup-failure-update-light",
+        &render(&window(3, true, false, 1.0)),
+    );
 }
 
 #[test]
 fn update_failed_dark() {
-    assert_golden("startup-failure-update-dark", &render(&window(3, true, true, 1.0)));
+    assert_golden(
+        "startup-failure-update-dark",
+        &render(&window(3, true, true, 1.0)),
+    );
 }
 
 #[test]
 fn disk_full_offers_no_restore() {
-    assert_golden("startup-failure-disk-full-light", &render(&window(4, false, false, 1.0)));
+    assert_golden(
+        "startup-failure-disk-full-light",
+        &render(&window(4, false, false, 1.0)),
+    );
 }
 
 #[test]
@@ -62,5 +71,8 @@ fn the_restore_question() {
 
 #[test]
 fn update_failed_at_225_percent_text() {
-    assert_golden("startup-failure-update-225", &render(&window(3, true, false, 2.25)));
+    assert_golden(
+        "startup-failure-update-225",
+        &render(&window(3, true, false, 2.25)),
+    );
 }

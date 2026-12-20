@@ -106,9 +106,11 @@ impl OpenCause {
     #[must_use]
     pub const fn actions(self) -> &'static [OpenAction] {
         match self {
-            Self::MigrationFailed | Self::Other => {
-                &[OpenAction::Restore, OpenAction::OpenFolder, OpenAction::Quit]
-            }
+            Self::MigrationFailed | Self::Other => &[
+                OpenAction::Restore,
+                OpenAction::OpenFolder,
+                OpenAction::Quit,
+            ],
             Self::InUse
             | Self::NewerVersion
             | Self::DiskFull
@@ -206,6 +208,10 @@ pub fn ask(
         let _ = slint::quit_event_loop();
         slint::CloseRequestResponse::HideWindow
     });
+    crate::native_window::size_before_show(
+        window.window(),
+        snipdeck_ui::layout::startup_failure_size(&window),
+    );
     window.show().ok()?;
     window.set_focus_request(1);
     let ran = slint::run_event_loop_until_quit();

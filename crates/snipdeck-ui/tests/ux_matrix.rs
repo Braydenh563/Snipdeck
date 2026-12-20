@@ -382,7 +382,7 @@ fn the_main_panel_picker_and_unlock_windows_are_named_sized_and_keyboard_visible
         c.set_has_backup(true);
         c.set_dark(dark);
     }
-    let size = |c: &StartupFailureWindow| (c.get_wanted_width(), c.get_wanted_height());
+    let size = |c: &StartupFailureWindow| snipdeck_ui::layout::startup_failure_size(c);
     run(
         "start-up failure window",
         StartupFailureWindow::new,

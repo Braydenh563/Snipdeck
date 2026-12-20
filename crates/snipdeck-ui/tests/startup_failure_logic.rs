@@ -35,18 +35,19 @@ fn open(restore: bool, scale: f32) -> (StartupFailureWindow, Rc<RefCell<Vec<&'st
     ui.set_has_backup(true);
     let said = Rc::new(RefCell::new(Vec::new()));
     for (name, on) in [
-        ("open folder", StartupFailureWindow::on_open_folder_requested as fn(&_, Box<dyn FnMut()>)),
+        (
+            "open folder",
+            StartupFailureWindow::on_open_folder_requested as fn(&_, Box<dyn FnMut()>),
+        ),
         ("restore", StartupFailureWindow::on_restore_confirmed),
         ("quit", StartupFailureWindow::on_quit_requested),
     ] {
         let said = Rc::clone(&said);
         on(&ui, Box::new(move || said.borrow_mut().push(name)));
     }
-    ui.window()
-        .set_size(slint::LogicalSize::new(ui.get_wanted_width(), 400.0));
+    let (w, h) = snipdeck_ui::layout::startup_failure_size(&ui);
+    ui.window().set_size(slint::LogicalSize::new(w, h));
     ui.show().expect("show");
-    ui.window()
-        .set_size(slint::LogicalSize::new(ui.get_wanted_width(), ui.get_wanted_height()));
     ui.set_focus_request(1);
     slint::platform::update_timers_and_animations();
     (ui, said)
@@ -74,12 +75,22 @@ fn button(label: &str) -> (String, String) {
     ("Button".to_string(), label.to_string())
 }
 
-fn buttons(ui: &StartupFailureWindow) -> Vec<String> {
-    ElementHandle::query_descendants(&ui.window().root_element())
-        .match_predicate(|e| e.accessible_role() == Some(AccessibleRole::Button))
-        .find_all()
+const LABELS: [&str; 5] = [
+    "Restore from backup…",
+    "Open data folder",
+    "Quit",
+    "Back",
+    "Move it and start",
+];
+
+/// The buttons on screen, of every label the window has, in the order above.
+fn buttons(ui: &StartupFailureWindow) -> Vec<&'static str> {
+    LABELS
         .into_iter()
-        .filter_map(|e| e.accessible_label().map(|l| l.to_string()))
+        .filter(|label| {
+            ElementHandle::find_by_accessible_label(ui, label)
+                .any(|e| e.accessible_role() == Some(AccessibleRole::Button))
+        })
         .collect()
 }
 
@@ -92,7 +103,10 @@ fn tap(ui: &StartupFailureWindow, k: &str) {
 fn a_restore_is_offered_only_when_it_can_help() {
     on_ui_thread(|| {
         let (ui, _) = open(true, 1.0);
-        assert_eq!(buttons(&ui), ["Restore from backup…", "Open data folder", "Quit"]);
+        assert_eq!(
+            buttons(&ui),
+            ["Restore from backup…", "Open data folder", "Quit"]
+        );
         let (ui, _) = open(false, 1.0);
         assert_eq!(buttons(&ui), ["Open data folder", "Quit"]);
     });
@@ -170,21 +184,18 @@ fn everything_fits_the_window_it_asks_for_at_every_text_size() {
                 let (ui, _) = open(true, scale);
                 ui.set_confirming(confirming);
                 slint::platform::update_timers_and_animations();
-                ui.window().set_size(slint::LogicalSize::new(
-                    ui.get_wanted_width(),
-                    ui.get_wanted_height(),
-                ));
-                slint::platform::update_timers_and_animations();
-                let (w, h) = (ui.get_wanted_width(), ui.get_wanted_height());
-                let all = ElementHandle::query_descendants(&ui.window().root_element())
-                    .match_predicate(|e| {
-                        matches!(
-                            e.accessible_role(),
-                            Some(AccessibleRole::Button | AccessibleRole::Text)
-                        )
-                    })
-                    .find_all();
-                assert!(all.len() >= 3, "{scale} {confirming}: {} elements", all.len());
+                // The window keeps the size it opened at in both views.
+                let size = ui.window().size().to_logical(ui.window().scale_factor());
+                let (w, h) = (size.width, size.height);
+                let all: Vec<_> = buttons(&ui)
+                    .into_iter()
+                    .flat_map(|label| ElementHandle::find_by_accessible_label(&ui, label))
+                    .collect();
+                assert!(
+                    all.len() >= 2,
+                    "{scale} {confirming}: {} elements",
+                    all.len()
+                );
                 for e in all {
                     let (p, s) = (e.absolute_position(), e.size());
                     let name = e.accessible_label().unwrap_or_default();

@@ -17,6 +17,28 @@ pub fn force_layout(window: &slint::Window) {
     let _: Option<()> = root.visit_descendants(|_| ControlFlow::Continue(()));
 }
 
+/// The size the start-up failure window opens at, in logical pixels: its wanted width, and the
+/// taller of its two views (the failure, the restore question) at that width, so the window
+/// does not have to change size when the view does. Leaves the view as it was.
+#[must_use]
+pub fn startup_failure_size(window: &crate::StartupFailureWindow) -> (f32, f32) {
+    use slint::ComponentHandle;
+    let width = window.get_wanted_width();
+    let was = window.get_confirming();
+    let mut height = 0.0_f32;
+    for confirming in [!was, was] {
+        window.set_confirming(confirming);
+        // The text wraps, so the height depends on the width: lay it out at that width with room
+        // to spare, then read where the buttons ended.
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(width, 4000.0));
+        force_layout(window.window());
+        height = height.max(window.get_wanted_height());
+    }
+    (width, height)
+}
+
 /// Moves the keyboard focus of `window` to the next stop, as Tab does.
 fn focus_next(window: &slint::Window) {
     WindowInner::from_pub(window).focus_next_item();

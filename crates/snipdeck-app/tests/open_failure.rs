@@ -28,7 +28,11 @@ use snipdeck_ui::StartupFailureWindow;
 mod support;
 use support::on_ui_thread;
 
-const WITH_RESTORE: &[OpenAction] = &[OpenAction::Restore, OpenAction::OpenFolder, OpenAction::Quit];
+const WITH_RESTORE: &[OpenAction] = &[
+    OpenAction::Restore,
+    OpenAction::OpenFolder,
+    OpenAction::Quit,
+];
 const WITHOUT_RESTORE: &[OpenAction] = &[OpenAction::OpenFolder, OpenAction::Quit];
 
 fn sqlite(code: rusqlite::ErrorCode) -> rusqlite::Error {
@@ -158,7 +162,11 @@ fn each_cause_has_its_own_plain_sentence_and_its_actions() {
         }
         assert_eq!(seen.len(), OpenCause::ALL.len(), "every cause has a case");
         let distinct: std::collections::BTreeSet<_> = seen.values().collect();
-        assert_eq!(distinct.len(), seen.len(), "one sentence per cause: {seen:#?}");
+        assert_eq!(
+            distinct.len(),
+            seen.len(),
+            "one sentence per cause: {seen:#?}"
+        );
     });
 }
 
@@ -260,7 +268,10 @@ fn restore_sets_the_library_aside_and_points_at_the_backups() {
     let now: jiff::Timestamp = "2026-11-16T10:00:00Z".parse().unwrap();
     // The plain start refuses and moves nothing.
     assert!(snipdeck_app::paths::open_library_folder(dir.path(), &backups, now).is_err());
-    assert_eq!(std::fs::read(dir.path().join("snipdeck.db")).unwrap(), before);
+    assert_eq!(
+        std::fs::read(dir.path().join("snipdeck.db")).unwrap(),
+        before
+    );
 
     let (_store, toast) =
         snipdeck_app::paths::open_library_folder_aside(dir.path(), &backups, now).unwrap();

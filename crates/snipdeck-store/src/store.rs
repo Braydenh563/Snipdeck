@@ -1153,12 +1153,17 @@ mod tests {
     #[test]
     fn a_failed_fresh_open_puts_the_damaged_library_back() {
         let dir = damaged_folder();
-        let err = Store::open_or_set_aside_with(dir.path(), "snipdeck.damaged-u", is_damaged, |_, lock| {
-            Err(Box::new(OpenLockedError {
-                error: Error::Io(std::io::Error::other("disk went away")),
-                lock,
-            }))
-        })
+        let err = Store::open_or_set_aside_with(
+            dir.path(),
+            "snipdeck.damaged-u",
+            is_damaged,
+            |_, lock| {
+                Err(Box::new(OpenLockedError {
+                    error: Error::Io(std::io::Error::other("disk went away")),
+                    lock,
+                }))
+            },
+        )
         .err()
         .unwrap();
         assert!(matches!(err, Error::Io(_)), "{err:?}");
@@ -1173,14 +1178,19 @@ mod tests {
     #[test]
     fn a_marker_that_cannot_be_removed_or_sealed_refuses_the_start_instead_of_looping() {
         let dir = damaged_folder();
-        let err = Store::open_or_set_aside_with(dir.path(), "snipdeck.damaged-v", is_damaged, |f, lock| {
-            let store = Store::open_locked(f, lock)?;
-            // The marker becomes something that can be neither read, sealed nor removed.
-            let marker = f.join("snipdeck.rebuild");
-            std::fs::remove_file(&marker).unwrap();
-            std::fs::create_dir(&marker).unwrap();
-            Ok(store)
-        })
+        let err = Store::open_or_set_aside_with(
+            dir.path(),
+            "snipdeck.damaged-v",
+            is_damaged,
+            |f, lock| {
+                let store = Store::open_locked(f, lock)?;
+                // The marker becomes something that can be neither read, sealed nor removed.
+                let marker = f.join("snipdeck.rebuild");
+                std::fs::remove_file(&marker).unwrap();
+                std::fs::create_dir(&marker).unwrap();
+                Ok(store)
+            },
+        )
         .err()
         .unwrap();
         assert!(matches!(err, Error::RebuildInterrupted { .. }), "{err:?}");
