@@ -779,3 +779,10 @@ mod tests {
         assert_eq!(app, crate::migrations::APPLICATION_ID);
     }
 }
+
+/// Version 19: the key history (`docs/crypto.md`): the data keys the library was sealed under
+/// before, sealed under the current one, so a backup made before a password change restores.
+pub(crate) const V19: &str = r"
+ALTER TABLE key_ring ADD COLUMN history BLOB
+    CHECK (history IS NULL OR (length(history) >= 5 AND substr(history, 1, 5) = CAST('SNKH1' AS BLOB)));
+";

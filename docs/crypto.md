@@ -29,11 +29,41 @@ DEK --[optional master password: Argon2id + XChaCha20-Poly1305]--> --KeyProvider
 * Setting, changing or removing the password **rotates the DEK**: a new DEK and record are made
   (`KeyRing::rotate`), every sensitive item and every Recent row is re-sealed under it, and the
   new record replaces the old one in one transaction (`Store::rotate_key_ring`). No earlier
-  record is kept (the `previous` column is always empty; migration 10 clears older ones), so the
-  old password opens nothing in the live library. A *backup file* made before the change still
-  opens with the old password and the old OS key; that is the nature of a copy: backups made
-  before a rotation stay sealed under the old key. The automatic `pre-v*.bak` copy made at an
+  *record* is kept (the `previous` column is always empty; migration 10 clears older ones), so the
+  old password opens nothing, in the live library or in a backup. The old *data key* is kept,
+  sealed under the new one (the key history, next section), so backups made before the change
+  still restore. The automatic `pre-v*.bak` copy made at an
   upgrade has the previous key record cleared (and is deleted if that fails).
+
+## Backups across a key rotation and without the live database (audits A2-1, A2-2, A1-1)
+
+Before this, a rotation left every earlier backup's sensitive items sealed under a key nothing
+held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12-20):
+
+* **Key history.** A rotation seals the old DEK under the new one and adds it to
+  `key_ring.history` (schema v19): `"SNKH1" | entries`, each `nonce | AEAD(new DEK, old DEK)`
+  (72 bytes), AAD `"SNKH1"`, re-sealed as a whole at each rotation, newest first, at most 32.
+  A restore tries the live DEK, then each older one. Chosen over re-sealing the kept backups at
+  rotation (slow, not atomic, misses copies the user moved) and over prompting for the old
+  password (the old record is deliberately gone).
+* **Each archive with encrypted payloads carries the key record and history of its time**
+  (`key_record`, `key_history` in the manifest, format 1.4). Both are useless without the OS
+  binding (DPAPI) and, when one is set, the master password; no key leaves that protection, so a
+  backup never becomes readable without the password. A library with no key ring adopts them on
+  restore (`Store::adopt_key_record`): an OS-only record opens at once, a password one leaves
+  the library locked and the user unlocks with the password, then restores. Chosen over a
+  portable password-wrapped key (new key format; makes offline guessing possible on a stolen
+  backup).
+* **Cost of the history, accepted.** Whoever holds the current DEK can read older backups. After
+  "Remove password" that is the OS session alone, also for backups made while a password was
+  set; the same session reads the live library, which holds those items re-sealed.
+* **Not solved.** Backups made before this version carry no record: they restore only while
+  the library still holds their key (live or in the history), and a rotation done before this
+  version already lost the older ones. A library that already has a different key ring does not
+  adopt a backup's record. Another PC or Windows account: unchanged, see Limits.
+* **Backups while locked.** Stored envelopes are bound to item id and slot, the same binding an
+  archive uses, so a backup of a locked library copies them as they are (no key needed). The
+  daily backup is no longer deferred while locked.
 
 ## Argon2id parameters
 
@@ -86,7 +116,7 @@ The store does the encryption; the app never handles envelopes.
   `SNKEY1` record in the single-row `key_ring` table (schema v2), unlocks, and encrypts every
   sensitive item still in plain text (made sensitive on Free). `unlock_key_ring`,
   `change_master_password` (rotates the DEK and re-seals every item and Recent row; the old
-  record is replaced and not kept, but a backup still opens with the old password) and `lock_key_ring` (drops the DEK and every decrypted payload held in
+  record is replaced and not kept; the old data key joins the key history) and `lock_key_ring` (drops the DEK and every decrypted payload held in
   memory) complete it. The DEK is held in the `Store` only while unlocked. `KeyRing` brings the
   `KeyProvider`, so DPAPI plugs in at milestone 2 without store changes.
 * **Which items.** Without a key ring, sensitive items are kept in plain text (Free: masking
@@ -199,20 +229,12 @@ not write row content to a temp file.
   string behind the field is not wiped from memory when the field is emptied.
 * No recovery if the OS binding is lost (new Windows profile, DPAPI master key reset) and no
   recovery key. A "recovery key" export would be a separate feature.
-* **Backups and exports do not carry the key (audit G4, decision).** A `.snipdeck` archive holds
-  sensitive payloads as `SNENC2` envelopes under the data key and no key record, so on another
-  PC or Windows profile every sensitive item is skipped on import ("encrypted with a key this
-  library does not have"). The key cannot be carried with the current design: the only stored
-  record (`SNKEY1`) is wrapped by DPAPI, which opens only for the same Windows account; the
-  password-sealed part exists only when a master password is set and is never separate from the
-  OS wrapper; and writing the data key itself into the archive would put the key next to the
-  ciphertext in a file people e-mail and upload. A portable record (password-sealed key
-  without the OS wrapper, or a recovery key) is a new key format and a new restore path, so it
-  is left as a feature. Decision: warn, do not carry. The Backups and your data page of
-  Settings says before any backup or export that sensitive items restore only for the same
-  Windows account on the same PC, and the import and restore preview names the skipped count
-  after the loss (`ImportTexts`). Chosen because it adds no key material outside the OS
-  binding and cannot make a backup less safe.
+* **Backups and exports open only for the same Windows account (audit G4; changed by A2-2).**
+  A `.snipdeck` archive holds sensitive payloads as `SNENC2` envelopes and the `SNKEY1` record
+  of its time, which DPAPI opens only for the same Windows account. On another PC or profile
+  every sensitive item is skipped on import. A portable record (password-sealed key without
+  the OS wrapper, or a recovery key) is still left as a feature. Settings says so before any
+  backup or export, and the import and restore preview names the skipped count.
 * Encrypts item content only. Titles, tags and search text are not covered; the FTS index
   never receives the content of sensitive items (title-only indexing, architecture.md).
 * Process memory can still hold plaintext while an item is shown.

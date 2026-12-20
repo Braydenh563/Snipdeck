@@ -26,6 +26,7 @@ mod aead;
 mod envelope;
 mod error;
 mod hello;
+mod history;
 mod key;
 mod keyring;
 mod provider;
@@ -34,6 +35,7 @@ pub use envelope::{
     Slot, decrypt_item, decrypt_payload, encrypt_item, encrypt_payload, is_envelope,
 };
 pub use error::{CryptoError, KeyProviderError};
+pub use history::{HISTORY_MAX, is_history, open_history, seal_history};
 pub use hello::{HELLO_MAX_AGE, HelloSealError, SealedKey};
 pub use key::DataKey;
 pub use keyring::{KdfParams, KeyRecord, KeyRing, Rotation};
