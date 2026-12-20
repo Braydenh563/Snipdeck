@@ -2226,3 +2226,123 @@ fn a_sensitive_text_is_never_compared_with_the_others() {
         "saved without asking"
     );
 }
+
+/// The ids of `list`'s items top to bottom, and its groups with their members.
+fn layout(ctl: &Ctl, list: snipdeck_core::ListId) -> (Vec<ItemId>, Vec<(String, Vec<ItemId>)>) {
+    let items = ctl.store().items(list).expect("items");
+    let groups = snipdeck_store::GroupRepo::groups_of(ctl.store(), list).expect("groups");
+    (
+        items.iter().map(|i| i.id).collect(),
+        groups
+            .into_iter()
+            .map(|r| (r.group.name.as_str().to_owned(), r.items))
+            .collect(),
+    )
+}
+
+/// Audit A1-7: undoing an edit that moved the item to another list puts it back in its exact
+/// place and group, not at the end of the old list outside the group.
+#[test]
+fn undoing_an_edit_that_changed_the_list_restores_the_exact_place_and_group() {
+    use snipdeck_store::GroupRepo;
+    let dir = tempfile::tempdir().expect("dir");
+    let mut store = demo::store(now()).expect("demo");
+    let office = store
+        .all_items()
+        .expect("items")
+        .into_iter()
+        .find(|i| i.title == "Office")
+        .expect("Office");
+    let list = office.list_id;
+    // Three more items, so that the list reads: top, Office, below, tail, ..., and the first
+    // three are one group with Office in its middle.
+    let others: Vec<ItemId> = ["top", "below", "tail"]
+        .into_iter()
+        .map(|title| {
+            let item = Item::new(list, title.into(), ItemKind::Text, now());
+            let text = Content::Inline(Inline::new(title.as_bytes().to_vec()).expect("inline"));
+            let formats = Formats::new(vec![Format::Text(text)]).expect("formats");
+            store
+                .insert_item(&item, &formats, Placement::Last)
+                .expect("item");
+            item.id
+        })
+        .collect();
+    let (top, below) = (others[0], others[1]);
+    store
+        .move_item(top, list, Placement::First)
+        .expect("move top");
+    store
+        .move_item(office.id, list, Placement::After(top))
+        .expect("move Office");
+    store
+        .move_item(below, list, Placement::After(office.id))
+        .expect("move below");
+    let group = snipdeck_core::Group::new(list, snipdeck_core::Name::new("Places").expect("name"));
+    store
+        .create_group(&group, &[top, office.id, below])
+        .expect("group");
+    let (mut ctl, _clock) = controller(store, dir.path(), &SharedProvider::new(), true);
+    let before = layout(&ctl, list);
+    assert_eq!(before.0[..3], [top, office.id, below]);
+    assert_eq!(
+        before.1,
+        [("Places".to_owned(), vec![top, office.id, below])]
+    );
+
+    ctl.open_item_editor(office.id);
+    let v = view(&ctl);
+    let other = (0..v.list_names.len())
+        .find(|n| *n != v.fields.list_index)
+        .expect("another list");
+    ctl.item_editor_save(&EditorInput {
+        list_index: other,
+        ..v.fields
+    });
+    let moved = ctl.store().item(office.id).expect("item").list_id;
+    assert_ne!(moved, list, "the edit moved it");
+    let there = layout(&ctl, moved);
+
+    ctl.undo();
+    assert_eq!(ctl.store().item(office.id).expect("item").list_id, list);
+    assert_eq!(layout(&ctl, list), before, "back in its place and group");
+
+    ctl.redo();
+    assert_eq!(layout(&ctl, moved), there, "redo moves it again");
+    ctl.undo();
+    assert_eq!(layout(&ctl, list), before, "and undo repairs it again");
+}
+
+/// The same when the item was the only member of its group: the edit prunes the emptied group and
+/// Undo makes it again around the item.
+#[test]
+fn undoing_a_list_change_makes_the_items_emptied_group_again() {
+    use snipdeck_store::GroupRepo;
+    let dir = tempfile::tempdir().expect("dir");
+    let mut store = demo::store(now()).expect("demo");
+    let office = store
+        .all_items()
+        .expect("items")
+        .into_iter()
+        .find(|i| i.title == "Office")
+        .expect("Office");
+    let list = office.list_id;
+    let group = snipdeck_core::Group::new(list, snipdeck_core::Name::new("Alone").expect("name"));
+    store.create_group(&group, &[office.id]).expect("group");
+    let (mut ctl, _clock) = controller(store, dir.path(), &SharedProvider::new(), true);
+    let before = layout(&ctl, list);
+    assert_eq!(before.1, [("Alone".to_owned(), vec![office.id])]);
+
+    ctl.open_item_editor(office.id);
+    let v = view(&ctl);
+    let other = (0..v.list_names.len())
+        .find(|n| *n != v.fields.list_index)
+        .expect("another list");
+    ctl.item_editor_save(&EditorInput {
+        list_index: other,
+        ..v.fields
+    });
+    assert!(layout(&ctl, list).1.is_empty(), "the emptied group went");
+    ctl.undo();
+    assert_eq!(layout(&ctl, list), before);
+}

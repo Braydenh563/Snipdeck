@@ -16,8 +16,10 @@ use snipdeck_core::{
 
 use crate::blobs::{BlobMark, Blobs};
 use crate::crypto::DataKey;
+use crate::fts::TermCache;
 use crate::items::Written;
 use crate::store::{Quiet, begin};
+use crate::triggers::TriggerBook;
 use crate::{
     BlobStore, BoardRepo, Error, GroupDelete, GroupEnd, GroupRepo, GroupRun, ItemRepo, ListRepo,
     Result, Store, TagRepo, TrashEntry, TrashRepo, Trashable, TriggerRepo, boards, groups, items,
@@ -38,6 +40,7 @@ pub(crate) struct Reader<'a> {
     pub blobs: &'a Blobs,
     pub key: Option<&'a DataKey>,
     pub quiet: &'a Quiet,
+    pub terms: &'a TermCache,
 }
 
 /// Work that follows a commit and never fails the commit (review M4): blob bookkeeping,
@@ -108,6 +111,7 @@ impl Access for Store {
             blobs: &self.blobs,
             key: self.key.as_ref(),
             quiet: &self.quiet,
+            terms: &self.terms,
         }
     }
 
@@ -123,6 +127,7 @@ impl Access for Batch<'_> {
             blobs: &*self.guard.blobs,
             key: self.key,
             quiet: self.quiet,
+            terms: self.terms,
         }
     }
 
@@ -205,6 +210,7 @@ pub struct Batch<'a> {
     guard: BlobGuard<'a>,
     key: Option<&'a DataKey>,
     quiet: &'a Quiet,
+    terms: &'a TermCache,
     post: Post,
     /// A failed step could not be undone: the transaction must not commit.
     poisoned: bool,
@@ -240,6 +246,7 @@ impl Store {
                 },
                 key: self.key.as_ref(),
                 quiet: &self.quiet,
+                terms: &self.terms,
                 post: Post::default(),
                 poisoned: false,
             };
@@ -340,6 +347,33 @@ impl Batch<'_> {
             self.poisoned = true;
         }
         self.guard.blobs.rewind(mark);
+    }
+
+    /// The codes in use, read once: for a run of [`set_trigger_in`](Self::set_trigger_in) calls.
+    ///
+    /// # Errors
+    ///
+    /// A storage error.
+    pub fn trigger_book(&self) -> Result<TriggerBook> {
+        TriggerBook::read(&self.tx)
+    }
+
+    /// [`TriggerRepo::set_trigger`] against the codes in `book`, which is brought up to date:
+    /// writing n codes this way reads the stored codes once, not once for each. The book must
+    /// come from this batch, and every code set since it was read must have gone through it
+    /// (see [`TriggerBook`]).
+    ///
+    /// # Errors
+    ///
+    /// As [`TriggerRepo::set_trigger`]; the item then keeps what it had. After a storage error
+    /// the book may no longer match the table: read a new one.
+    pub fn set_trigger_in(
+        &mut self,
+        book: &mut TriggerBook,
+        item: ItemId,
+        trigger: Option<&Trigger>,
+    ) -> Result<Vec<Trigger>> {
+        self.writer(|cx| book.set(cx, item, trigger))
     }
 
     /// A transaction inside this one, as a savepoint: if `f` returns `Err` (or panics) only
@@ -491,7 +525,8 @@ macro_rules! repo_impls {
             }
 
             fn search(&self, query: &Query) -> Result<BodyMatches> {
-                items::search(self.reader().conn, query)
+                let r = self.reader();
+                crate::fts::body_matches(r.conn, r.terms, query)
             }
         }
 

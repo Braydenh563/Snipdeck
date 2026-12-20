@@ -28,9 +28,11 @@ mod placement;
 mod sort;
 mod tag;
 mod trigger;
+mod trigger_index;
 mod usage;
 mod view_filter;
 
+pub mod probe;
 pub mod search;
 pub mod template;
 pub mod text_tools;
@@ -53,5 +55,6 @@ pub use trigger::{
     BUFFER_CHARS, Candidate, CaseMode, CaseShape, Fired, MIN_PLAIN_CHARS, Matcher,
     SUGGEST_MIN_CHARS, Suggestion, Trigger, TriggerEnd, TriggerOptions, prefix_of,
 };
+pub use trigger_index::TriggerIndex;
 pub use usage::{PasteFailure, UseMode, UseOutcome};
 pub use view_filter::{TagMatch, ViewFilter};

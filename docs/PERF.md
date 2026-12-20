@@ -55,6 +55,12 @@ CARGO_PROFILE_DEV_OPT_LEVEL=3 CARGO_PROFILE_DEV_DEBUG=0 \
   cargo test -p snipdeck-app --test budget -- --ignored --nocapture
 ```
 
+In a cloud container the optimised build of `snipdeck-ui` is killed for memory: add
+`--config 'profile.dev.package.snipdeck-ui.opt-level=0'` (no search code lives there), build with
+`CARGO_BUILD_JOBS=1` and the swap file of `docs/HANDOVER.md`, and run on an idle machine. Each
+number is one wall-clock sample, so run it three to five times: a stray run over budget on a
+shared VM is noise, the same line over budget every time is not.
+
 (The test profile is built
 with optimisations instead of a release build.) This builds a 10,000 item library and prints the cold and warm Panel load and five searches,
 and fails if one is over budget. Do not drop the opt-level: an unoptimised build is many times slower.
@@ -62,17 +68,33 @@ Numbers depend on the machine, so compare runs on the same one. The probe now us
 seed (5 boards, 50 lists, 200 tags, 10,000 items, each in a seeded-random list with one to
 three tags) and also measures the Picker and the command palette.
 
-Run on a 4-core Linux VM (optimised test profile, 2026-11-22, three to five runs each):
+Run on a 4-core Linux VM (optimised test profile, `snipdeck-ui` unoptimised, idle, 2026-12-20,
+five runs; bodies of 1 KiB since this date, 55 characters before):
 
 | What | Measured | Budget |
 |---|---|---|
-| Picker open (warm index) | 4.5 ms | 80 ms |
-| Picker, worst key of "reply template 9999" | 8.4 ms | 16 ms |
-| Picker, clearing the query / changing scope | 0.05 ms | 16 ms |
-| Command palette filter, worst of six queries | 0.24 ms | 16 ms |
-| Search (index only), five queries | 0.7 to 4.1 ms | 16 ms |
-| Panel load, warm | 0.7 to 1.7 ms | 50 ms |
-| Panel load, cold (builds the index) | 25 to 34 ms | 50 ms |
+| Picker open (warm index) | 2.2 to 5.5 ms | 80 ms |
+| Picker, worst key of "reply template 9999" | 9.7 to 13.0 ms | 16 ms |
+| Picker, clearing the query / changing scope | 0.05 to 0.11 ms | 16 ms |
+| Search (index only), "reply template 9999" (the slowest of five) | 5.3 to 8.0 ms | 16 ms |
+| Panel load, warm | 0.5 to 0.6 ms (one run 1.9) | 50 ms |
+| Panel load, cold (builds the index) | 20 to 30 ms (one run 56) | 50 ms |
+
+The 2026-11-22 run recorded 8.4 ms for the Picker key and 0.7 to 4.1 ms for the search. By
+2026-12-20 they were 63 to 84 ms and 33 to 49 ms (audit A3-3), from three things:
+
+* The typing-slip match of 2026-12-02 (`swapped_run`: "regrads" finds "regards") built a string
+  for every pair of letters of a word, for every title and tag the word did not match. It is one
+  pass now and allocates nothing; `crates/snipdeck-core/tests/search_alloc.rs` counts allocations
+  to keep it so.
+* Every key asked the full-text index about every word of the query again. The store keeps the
+  answers until the next write (`TermCache` in `crates/snipdeck-store/src/fts.rs`), so a key asks
+  about the one word it changed; `crates/snipdeck-store/tests/search.rs` counts the look-ups.
+* The search index is built on first use. The app builds it in the idle time after the first
+  frame (`IndexCache::warm`); the Picker probe did not, and its first key paid the build.
+
+What is left: a look-up of a word that most items hold (a few milliseconds at 10,000 items of
+1 KiB) still runs on the UI thread, once per changed word.
 
 The cold load was over budget (89 to 121 ms on this seed) and is fixed. It was reading all
 10,000 items with their tags (about 55 ms: a sort of every row, and three look-ups per tag
