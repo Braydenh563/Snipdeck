@@ -1698,8 +1698,8 @@ msgstr "形式"
 msgid "Formatted"
 msgstr "書式あり"
 
-msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook. Click pastes it · Shift+click copies it."
-msgstr "書式付き（アプリのフォントを維持）：Word、OneNote、Outlook で本物の書式になります。クリックで貼り付け · Shift+クリックでコピー。"
+msgid "Formatted (keeps the app’s font): real formatting for Word, OneNote and Outlook; a plain-text app such as Notepad gets look-alike Unicode letters. Click pastes it · Shift+click copies it."
+msgstr "書式付き（アプリのフォントを維持）：Word、OneNote、Outlook で本物の書式になります。Notepad などのプレーンテキストのアプリには、似た見た目の Unicode 文字が入ります。クリックで貼り付け · Shift+クリックでコピー。"
 
 msgid "Fraktur"
 msgstr "フラクトゥール"
@@ -4397,6 +4397,12 @@ msgstr "タグ…"
 
 msgid "Tailwind"
 msgstr "Tailwind"
+
+msgid "Take every style off all the text"
+msgstr "テキスト全体からすべてのスタイルを外す"
+
+msgid "Take every style off the selection"
+msgstr "選択範囲からすべてのスタイルを外す"
 
 msgid "Take screenshot"
 msgstr "スクリーンショットを撮る"

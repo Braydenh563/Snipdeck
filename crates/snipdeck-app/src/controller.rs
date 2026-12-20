@@ -1283,6 +1283,7 @@ where
             effects
         } else if self.dock_live() {
             // Out (even under the pointer only): tucked. Already a tab: nothing to do.
+            self.lock.set_panel_returns(false);
             self.dock_tuck()
         } else if self.visible {
             self.hide()
@@ -1391,6 +1392,8 @@ where
         self.panel_viewer = None;
         self.panel_grid = false;
         self.menu = PanelMenu::None;
+        // Put away on purpose: an unlock asked for from it no longer brings it back.
+        self.lock.set_panel_returns(false);
         vec![Effect::HidePanel]
     }
 
@@ -1549,7 +1552,11 @@ where
         let has_target = now.is_some();
         self.apply_target(now);
         if self.hides_on_blur(has_target) {
+            // Not put away by the user (the unlock window taking the focus does this too): an
+            // unlock asked for from the Panel still brings it back.
+            let returns = self.lock.panel_returns();
             let effects = self.hide_with_hint();
+            self.lock.set_panel_returns(returns);
             self.blur_hide = true;
             effects
         } else {
