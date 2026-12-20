@@ -34,6 +34,7 @@ Owner's notes on `docs/windows-playtest.md`, near-verbatim. Status: **ok** (work
 | Explorer: "Save file path to snipdeck" seemed to do nothing but had saved, with no visible notification; it saved to the top of My Snippets (last list in Main) while the Panel was on the Colours picker tab. | W2 |
 | "having the permanent Colours tab and then saving colours you pick or find to a new list also called Colours which you can also make colour palette lists is a bit confusing learnability wise." / "I feel like colours should be a permanent separate tab or section separate from general lists ... could the user sort by palettes and lists etc?? idk." | W3 (design doc + minimal change) |
 | "I cleared my clipboard on windows through windows v and it cleared my recent but I deleted a single item on them and it still showed on the snipdeck recent. should it stay or should it also be deleted??" | W2 (decide + record) |
+| "also the + button at the top of the main window is extended??" (screenshot: the new-item + is wider than tall and shorter than the square view-mode buttons beside it) | W4 |
 | "When saving a file to snipdeck, like through file explorer or uploading it, it isn't obvious that it only saves the file's text contents. like I tried saving an html file and it saved the text instead of the file itself" | W2 |
 
 The hub updates the Status column as fix PRs merge.
