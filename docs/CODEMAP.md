@@ -276,20 +276,20 @@ key_of | crates/snipdeck-app/src/binding/colours.rs:500
 impl Core<S, C, K, T> | crates/snipdeck-app/src/binding/colours.rs:523
 offer_palette_rename | crates/snipdeck-app/src/binding/colours.rs:532
 refresh_words | crates/snipdeck-app/src/binding/colours.rs:550
-sync_colours | crates/snipdeck-app/src/binding/colours.rs:566
-colour_view | crates/snipdeck-app/src/binding/colours.rs:581
-saved_id | crates/snipdeck-app/src/binding/colours.rs:587
-chip | crates/snipdeck-app/src/binding/colours.rs:596
-set_picked | crates/snipdeck-app/src/binding/colours.rs:606
-set_picked_live | crates/snipdeck-app/src/binding/colours.rs:617
-picker_state | crates/snipdeck-app/src/binding/colours.rs:627
-save_target | crates/snipdeck-app/src/binding/colours.rs:637
-wire_colours | crates/snipdeck-app/src/binding/colours.rs:645
-apply_channel | crates/snipdeck-app/src/binding/colours.rs:1087
-hsb_colour | crates/snipdeck-app/src/binding/colours.rs:1112
-save_target_of | crates/snipdeck-app/src/binding/colours.rs:1126
-save_target_tests | crates/snipdeck-app/src/binding/colours.rs:1139
-the_menu_index_picks_a_list_then_new_list_then_new_palette_else_home | crates/snipdeck-app/src/binding/colours.rs:1143
+sync_colours | crates/snipdeck-app/src/binding/colours.rs:569
+colour_view | crates/snipdeck-app/src/binding/colours.rs:584
+saved_id | crates/snipdeck-app/src/binding/colours.rs:590
+chip | crates/snipdeck-app/src/binding/colours.rs:599
+set_picked | crates/snipdeck-app/src/binding/colours.rs:609
+set_picked_live | crates/snipdeck-app/src/binding/colours.rs:620
+picker_state | crates/snipdeck-app/src/binding/colours.rs:630
+save_target | crates/snipdeck-app/src/binding/colours.rs:640
+wire_colours | crates/snipdeck-app/src/binding/colours.rs:648
+apply_channel | crates/snipdeck-app/src/binding/colours.rs:1090
+hsb_colour | crates/snipdeck-app/src/binding/colours.rs:1115
+save_target_of | crates/snipdeck-app/src/binding/colours.rs:1129
+save_target_tests | crates/snipdeck-app/src/binding/colours.rs:1142
+the_menu_index_picks_a_list_then_new_list_then_new_palette_else_home | crates/snipdeck-app/src/binding/colours.rs:1146
 
 ### crates/snipdeck-app/src/binding/lazy_rows.rs
 
@@ -599,69 +599,69 @@ CLIPBOARD_CLEAR_ATTEMPTS | crates/snipdeck-app/src/controller.rs:203
 Undo | crates/snipdeck-app/src/controller.rs:207
 ActiveToast | crates/snipdeck-app/src/controller.rs:219
 Controller | crates/snipdeck-app/src/controller.rs:240
-LogOpener | crates/snipdeck-app/src/controller.rs:549
-PanelMenu | crates/snipdeck-app/src/controller.rs:553
-Session | crates/snipdeck-app/src/controller.rs:584
-impl std::fmt::Debug for Controller<S, C, K, T> | crates/snipdeck-app/src/controller.rs:610
-fmt | crates/snipdeck-app/src/controller.rs:611
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller.rs:618
-new | crates/snipdeck-app/src/controller.rs:635
-set_system_look | crates/snipdeck-app/src/controller.rs:809
-set_log_opener | crates/snipdeck-app/src/controller.rs:814
-set_settings_saver | crates/snipdeck-app/src/controller.rs:820
-fill_view | crates/snipdeck-app/src/controller.rs:828
-side_view | crates/snipdeck-app/src/controller.rs:863
-view | crates/snipdeck-app/src/controller.rs:882
-list_menu_palette | crates/snipdeck-app/src/controller.rs:991
-list_menu_sort | crates/snipdeck-app/src/controller.rs:998
-toast_view | crates/snipdeck-app/src/controller.rs:1009
-accent | crates/snipdeck-app/src/controller.rs:1027
-look | crates/snipdeck-app/src/controller.rs:1033
-hotkey_problem | crates/snipdeck-app/src/controller.rs:1048
-set_hotkey_problems | crates/snipdeck-app/src/controller.rs:1054
-clear_hotkey_problem | crates/snipdeck-app/src/controller.rs:1060
-hotkey_health | crates/snipdeck-app/src/controller.rs:1067
-chord_print | crates/snipdeck-app/src/controller.rs:1087
-heard_slot | crates/snipdeck-app/src/controller.rs:1094
-start_hotkey_test | crates/snipdeck-app/src/controller.rs:1104
-stop_hotkey_test | crates/snipdeck-app/src/controller.rs:1110
-set_hotkeys_paused | crates/snipdeck-app/src/controller.rs:1116
-hotkey_test | crates/snipdeck-app/src/controller.rs:1123
-hotkeys_paused | crates/snipdeck-app/src/controller.rs:1129
-visible | crates/snipdeck-app/src/controller.rs:1135
-keeps_open | crates/snipdeck-app/src/controller.rs:1141
-master_password_set | crates/snipdeck-app/src/controller.rs:1147
-model | crates/snipdeck-app/src/controller.rs:1153
-settings | crates/snipdeck-app/src/controller.rs:1159
-store | crates/snipdeck-app/src/controller.rs:1165
-services | crates/snipdeck-app/src/controller.rs:1171
-services_mut | crates/snipdeck-app/src/controller.rs:1176
-on_hotkey | crates/snipdeck-app/src/controller.rs:1183
-on_hotkey_presses | crates/snipdeck-app/src/controller.rs:1191
-topmost | crates/snipdeck-app/src/controller.rs:1247
-toggle | crates/snipdeck-app/src/controller.rs:1260
-toggle_presses | crates/snipdeck-app/src/controller.rs:1277
-open_for_toggle | crates/snipdeck-app/src/controller.rs:1305
-start_hidden | crates/snipdeck-app/src/controller.rs:1321
-show | crates/snipdeck-app/src/controller.rs:1335
-reveal_panel | crates/snipdeck-app/src/controller.rs:1347
-panel_window_gone | crates/snipdeck-app/src/controller.rs:1367
-second_launch | crates/snipdeck-app/src/controller.rs:1380
-hide | crates/snipdeck-app/src/controller.rs:1389
-take_blur_hide | crates/snipdeck-app/src/controller.rs:1408
-hide_with_hint | crates/snipdeck-app/src/controller.rs:1416
-remind_store_data | crates/snipdeck-app/src/controller.rs:1432
-close | crates/snipdeck-app/src/controller.rs:1445
-on_tray | crates/snipdeck-app/src/controller.rs:1458
-on_target_changed | crates/snipdeck-app/src/controller.rs:1515
-apply_target | crates/snipdeck-app/src/controller.rs:1524
-on_foreground_changed | crates/snipdeck-app/src/controller.rs:1534
-hides_on_blur | crates/snipdeck-app/src/controller.rs:1574
-neutral | crates/snipdeck-app/src/controller.rs:1593
-success | crates/snipdeck-app/src/controller.rs:1601
-change_failed | crates/snipdeck-app/src/controller.rs:1609
-failed | crates/snipdeck-app/src/controller.rs:1616
-policy_of | crates/snipdeck-app/src/controller.rs:1623
+LogOpener | crates/snipdeck-app/src/controller.rs:552
+PanelMenu | crates/snipdeck-app/src/controller.rs:556
+Session | crates/snipdeck-app/src/controller.rs:587
+impl std::fmt::Debug for Controller<S, C, K, T> | crates/snipdeck-app/src/controller.rs:613
+fmt | crates/snipdeck-app/src/controller.rs:614
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller.rs:621
+new | crates/snipdeck-app/src/controller.rs:638
+set_system_look | crates/snipdeck-app/src/controller.rs:813
+set_log_opener | crates/snipdeck-app/src/controller.rs:818
+set_settings_saver | crates/snipdeck-app/src/controller.rs:824
+fill_view | crates/snipdeck-app/src/controller.rs:832
+side_view | crates/snipdeck-app/src/controller.rs:867
+view | crates/snipdeck-app/src/controller.rs:886
+list_menu_palette | crates/snipdeck-app/src/controller.rs:995
+list_menu_sort | crates/snipdeck-app/src/controller.rs:1002
+toast_view | crates/snipdeck-app/src/controller.rs:1013
+accent | crates/snipdeck-app/src/controller.rs:1031
+look | crates/snipdeck-app/src/controller.rs:1037
+hotkey_problem | crates/snipdeck-app/src/controller.rs:1052
+set_hotkey_problems | crates/snipdeck-app/src/controller.rs:1058
+clear_hotkey_problem | crates/snipdeck-app/src/controller.rs:1064
+hotkey_health | crates/snipdeck-app/src/controller.rs:1071
+chord_print | crates/snipdeck-app/src/controller.rs:1091
+heard_slot | crates/snipdeck-app/src/controller.rs:1098
+start_hotkey_test | crates/snipdeck-app/src/controller.rs:1108
+stop_hotkey_test | crates/snipdeck-app/src/controller.rs:1114
+set_hotkeys_paused | crates/snipdeck-app/src/controller.rs:1120
+hotkey_test | crates/snipdeck-app/src/controller.rs:1127
+hotkeys_paused | crates/snipdeck-app/src/controller.rs:1133
+visible | crates/snipdeck-app/src/controller.rs:1139
+keeps_open | crates/snipdeck-app/src/controller.rs:1145
+master_password_set | crates/snipdeck-app/src/controller.rs:1151
+model | crates/snipdeck-app/src/controller.rs:1157
+settings | crates/snipdeck-app/src/controller.rs:1163
+store | crates/snipdeck-app/src/controller.rs:1169
+services | crates/snipdeck-app/src/controller.rs:1175
+services_mut | crates/snipdeck-app/src/controller.rs:1180
+on_hotkey | crates/snipdeck-app/src/controller.rs:1187
+on_hotkey_presses | crates/snipdeck-app/src/controller.rs:1195
+topmost | crates/snipdeck-app/src/controller.rs:1251
+toggle | crates/snipdeck-app/src/controller.rs:1264
+toggle_presses | crates/snipdeck-app/src/controller.rs:1281
+open_for_toggle | crates/snipdeck-app/src/controller.rs:1309
+start_hidden | crates/snipdeck-app/src/controller.rs:1325
+show | crates/snipdeck-app/src/controller.rs:1339
+reveal_panel | crates/snipdeck-app/src/controller.rs:1351
+panel_window_gone | crates/snipdeck-app/src/controller.rs:1371
+second_launch | crates/snipdeck-app/src/controller.rs:1384
+hide | crates/snipdeck-app/src/controller.rs:1393
+take_blur_hide | crates/snipdeck-app/src/controller.rs:1412
+hide_with_hint | crates/snipdeck-app/src/controller.rs:1420
+remind_store_data | crates/snipdeck-app/src/controller.rs:1436
+close | crates/snipdeck-app/src/controller.rs:1449
+on_tray | crates/snipdeck-app/src/controller.rs:1462
+on_target_changed | crates/snipdeck-app/src/controller.rs:1519
+apply_target | crates/snipdeck-app/src/controller.rs:1528
+on_foreground_changed | crates/snipdeck-app/src/controller.rs:1538
+hides_on_blur | crates/snipdeck-app/src/controller.rs:1578
+neutral | crates/snipdeck-app/src/controller.rs:1597
+success | crates/snipdeck-app/src/controller.rs:1605
+change_failed | crates/snipdeck-app/src/controller.rs:1613
+failed | crates/snipdeck-app/src/controller.rs:1620
+policy_of | crates/snipdeck-app/src/controller.rs:1627
 
 ### crates/snipdeck-app/src/controller/archive_ctl.rs
 
@@ -702,56 +702,56 @@ colour_or | crates/snipdeck-app/src/controller/colour_ctl.rs:85
 impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/colour_ctl.rs:91
 colour_view | crates/snipdeck-app/src/controller/colour_ctl.rs:100
 set_colours_list_name | crates/snipdeck-app/src/controller/colour_ctl.rs:118
-set_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:124
-set_colour_live | crates/snipdeck-app/src/controller/colour_ctl.rs:136
-settle_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:142
-restore_previous_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:154
-paste_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:162
-set_contrast_with | crates/snipdeck-app/src/controller/colour_ctl.rs:180
-swap_contrast | crates/snipdeck-app/src/controller/colour_ctl.rs:186
-set_colour_format | crates/snipdeck-app/src/controller/colour_ctl.rs:193
-set_colour_scheme | crates/snipdeck-app/src/controller/colour_ctl.rs:200
-set_colour_adjust_open | crates/snipdeck-app/src/controller/colour_ctl.rs:205
-set_colour_picker_style | crates/snipdeck-app/src/controller/colour_ctl.rs:210
-set_colour_input_model | crates/snipdeck-app/src/controller/colour_ctl.rs:215
-use_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:221
-copy_extra_format | crates/snipdeck-app/src/controller/colour_ctl.rs:243
-use_nearest_name | crates/snipdeck-app/src/controller/colour_ctl.rs:257
-forget_recent_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:266
-clear_recent_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:276
-undo_clear_recent_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:292
-delete_all_saved_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:306
-picker_recents_clear | crates/snipdeck-app/src/controller/colour_ctl.rs:326
-remember_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:335
-colour_picked | crates/snipdeck-app/src/controller/colour_ctl.rs:348
-save_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:384
-take_palette_rename_offer | crates/snipdeck-app/src/controller/colour_ctl.rs:485
-rename_palette | crates/snipdeck-app/src/controller/colour_ctl.rs:491
-home_list_id | crates/snipdeck-app/src/controller/colour_ctl.rs:530
-clear_colour_caches | crates/snipdeck-app/src/controller/colour_ctl.rs:540
-find_home_list_id | crates/snipdeck-app/src/controller/colour_ctl.rs:545
-home_list | crates/snipdeck-app/src/controller/colour_ctl.rs:571
-new_list_for_save | crates/snipdeck-app/src/controller/colour_ctl.rs:593
-save_board | crates/snipdeck-app/src/controller/colour_ctl.rs:613
-make_list_for_save | crates/snipdeck-app/src/controller/colour_ctl.rs:628
-colour_of_item | crates/snipdeck-app/src/controller/colour_ctl.rs:656
-colour_save_targets | crates/snipdeck-app/src/controller/colour_ctl.rs:663
-set_pasted_image_title | crates/snipdeck-app/src/controller/colour_ctl.rs:685
-saved_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:691
-saved_colour_in | crates/snipdeck-app/src/controller/colour_ctl.rs:701
-delete_saved_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:711
-edit_saved_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:716
-read_saved_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:720
-has_saved_list | crates/snipdeck-app/src/controller/colour_ctl.rs:739
-open_saved_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:744
-use_colour_item | crates/snipdeck-app/src/controller/colour_ctl.rs:759
-open_item_in_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:775
-list_has_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:784
-copy_list_as_css | crates/snipdeck-app/src/controller/colour_ctl.rs:792
-colour_of | crates/snipdeck-app/src/controller/colour_ctl.rs:825
-fail_next_insert | crates/snipdeck-app/src/controller/colour_ctl.rs:839
-take_injected_failure | crates/snipdeck-app/src/controller/colour_ctl.rs:844
+set_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:125
+set_colour_live | crates/snipdeck-app/src/controller/colour_ctl.rs:137
+settle_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:143
+restore_previous_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:155
+paste_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:163
+set_contrast_with | crates/snipdeck-app/src/controller/colour_ctl.rs:181
+swap_contrast | crates/snipdeck-app/src/controller/colour_ctl.rs:187
+set_colour_format | crates/snipdeck-app/src/controller/colour_ctl.rs:194
+set_colour_scheme | crates/snipdeck-app/src/controller/colour_ctl.rs:201
+set_colour_adjust_open | crates/snipdeck-app/src/controller/colour_ctl.rs:206
+set_colour_picker_style | crates/snipdeck-app/src/controller/colour_ctl.rs:211
+set_colour_input_model | crates/snipdeck-app/src/controller/colour_ctl.rs:216
+use_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:222
+copy_extra_format | crates/snipdeck-app/src/controller/colour_ctl.rs:244
+use_nearest_name | crates/snipdeck-app/src/controller/colour_ctl.rs:258
+forget_recent_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:267
+clear_recent_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:277
+undo_clear_recent_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:293
+delete_all_saved_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:307
+picker_recents_clear | crates/snipdeck-app/src/controller/colour_ctl.rs:327
+remember_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:336
+colour_picked | crates/snipdeck-app/src/controller/colour_ctl.rs:349
+save_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:385
+take_palette_rename_offer | crates/snipdeck-app/src/controller/colour_ctl.rs:486
+rename_palette | crates/snipdeck-app/src/controller/colour_ctl.rs:492
+home_list_id | crates/snipdeck-app/src/controller/colour_ctl.rs:532
+clear_colour_caches | crates/snipdeck-app/src/controller/colour_ctl.rs:542
+find_home_list_id | crates/snipdeck-app/src/controller/colour_ctl.rs:547
+home_list | crates/snipdeck-app/src/controller/colour_ctl.rs:576
+new_list_for_save | crates/snipdeck-app/src/controller/colour_ctl.rs:598
+save_board | crates/snipdeck-app/src/controller/colour_ctl.rs:618
+make_list_for_save | crates/snipdeck-app/src/controller/colour_ctl.rs:633
+colour_of_item | crates/snipdeck-app/src/controller/colour_ctl.rs:661
+colour_save_targets | crates/snipdeck-app/src/controller/colour_ctl.rs:668
+set_pasted_image_title | crates/snipdeck-app/src/controller/colour_ctl.rs:690
+saved_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:696
+saved_colour_in | crates/snipdeck-app/src/controller/colour_ctl.rs:706
+delete_saved_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:716
+edit_saved_colour | crates/snipdeck-app/src/controller/colour_ctl.rs:721
+read_saved_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:725
+has_saved_list | crates/snipdeck-app/src/controller/colour_ctl.rs:744
+open_saved_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:749
+use_colour_item | crates/snipdeck-app/src/controller/colour_ctl.rs:764
+open_item_in_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:780
+list_has_colours | crates/snipdeck-app/src/controller/colour_ctl.rs:789
+copy_list_as_css | crates/snipdeck-app/src/controller/colour_ctl.rs:797
+colour_of | crates/snipdeck-app/src/controller/colour_ctl.rs:830
+fail_next_insert | crates/snipdeck-app/src/controller/colour_ctl.rs:844
 take_injected_failure | crates/snipdeck-app/src/controller/colour_ctl.rs:849
+take_injected_failure | crates/snipdeck-app/src/controller/colour_ctl.rs:854
 
 ### crates/snipdeck-app/src/controller/colour_main.rs
 
@@ -12768,7 +12768,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/capture_stack.rs` | 53 |
 | `crates/snipdeck-app/src/controller/tests/click_modes.rs` | 10 |
 | `crates/snipdeck-app/src/controller/tests/colour_main.rs` | 12 |
-| `crates/snipdeck-app/src/controller/tests/colours.rs` | 60 |
+| `crates/snipdeck-app/src/controller/tests/colours.rs` | 61 |
 | `crates/snipdeck-app/src/controller/tests/dock.rs` | 108 |
 | `crates/snipdeck-app/src/controller/tests/explorer_save.rs` | 14 |
 | `crates/snipdeck-app/src/controller/tests/group_nesting.rs` | 12 |
@@ -13094,6 +13094,8 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/buttons.rs` | 4 |
 | `crates/snipdeck-ui/tests/colour_reselect.rs` | 2 |
 | `crates/snipdeck-ui/tests/colours_alignment.rs` | 2 |
+| `crates/snipdeck-ui/tests/colours_clear.rs` | 3 |
+| `crates/snipdeck-ui/tests/colours_clear.rs` | 3 |
 | `crates/snipdeck-ui/tests/colours_clear.rs` | 3 |
 | `crates/snipdeck-ui/tests/colours_scroll_logic.rs` | 2 |
 | `crates/snipdeck-ui/tests/deck.rs` | 12 |

@@ -268,7 +268,7 @@ fn ctrl_s_makes_the_colours_list_once_at_the_end_and_titles_an_exact_name() {
         .unwrap();
     assert_eq!(lists.len(), before + 1);
     assert_eq!(lists.last().unwrap().id, list, "at the end of the board");
-    assert_eq!(lists.last().unwrap().name.as_str(), "Colours");
+    assert_eq!(lists.last().unwrap().name.as_str(), "Saved colours");
     assert_eq!(
         items_of(&w, list),
         [("#3a7bd5 ≈ royalblue".to_owned(), "#3a7bd5".to_owned())]
@@ -311,7 +311,7 @@ fn a_deleted_home_list_is_made_again_on_the_next_save() {
     let mut w = world();
     w.ctl.save_colour(BLUE, SaveTarget::Home);
     let first = colours_list(&w).unwrap();
-    w.ctl.trash_list(first, "Colours".to_owned());
+    w.ctl.trash_list(first, "Saved colours".to_owned());
     assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
     let second = colours_list(&w).unwrap();
     assert_ne!(first, second);
@@ -388,6 +388,31 @@ fn view_list_leaves_the_tab_and_is_off_until_a_list_exists() {
 }
 
 #[test]
+fn a_list_an_older_version_named_colours_stays_the_home_and_keeps_its_name() {
+    let mut w = world();
+    // An older version made the home list under "Colours".
+    w.ctl.set_colours_list_name("Colours", "");
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
+    let old = colours_list(&w).unwrap();
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    // Remembered by id, or found by the old name when the setting is gone: never a second list.
+    for (n, red) in [(2, 255), (3, 254)] {
+        assert!(w.ctl.save_colour(Rgba8::rgb(red, 0, 0), SaveTarget::Home));
+        assert_eq!(colours_list(&w), Some(old));
+        assert_eq!(items_of(&w, old).len(), n);
+        w.ctl.update_settings(|s| s.colour_save_list = None);
+    }
+    let board = w.ctl.store().boards().unwrap()[0].id;
+    let lists = w.ctl.store().lists(board).unwrap();
+    assert_eq!(
+        lists.iter().filter(|l| l.id == old).map(|l| l.name.as_str()).collect::<Vec<_>>(),
+        ["Colours"],
+        "the list keeps the name it has"
+    );
+    assert!(lists.iter().all(|l| l.name.as_str() != "Saved colours"));
+}
+
+#[test]
 fn an_existing_list_named_colours_is_the_home_when_the_setting_is_gone() {
     let mut w = world();
     assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
@@ -395,7 +420,7 @@ fn an_existing_list_named_colours_is_the_home_when_the_setting_is_gone() {
     w.ctl.update_settings(|s| s.colour_save_list = None);
     assert_eq!(w.ctl.colour_view().saved, [BLUE], "found by its name");
     assert!(w.ctl.save_colour(Rgba8::rgb(255, 0, 0), SaveTarget::Home));
-    assert_eq!(colours_list(&w), Some(made), "no second Colours list");
+    assert_eq!(colours_list(&w), Some(made), "no second Saved colours list");
     assert_eq!(items_of(&w, made).len(), 2);
 }
 
@@ -1037,7 +1062,7 @@ fn saving_a_colour_twice_selects_the_first_and_says_so() {
     assert_eq!(
         w.ctl.view().toast.map(|t| t.message),
         Some(ToastMessage::AlreadySaved {
-            list: "Colours".into()
+            list: "Saved colours".into()
         })
     );
     // Another alpha is another colour.

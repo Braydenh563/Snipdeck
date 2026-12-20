@@ -37,7 +37,7 @@ pub struct Offers {
     pub colours: bool,
     /// This machine has a screen eyedropper.
     pub eyedropper: bool,
-    /// The "Colours" list exists.
+    /// The "Saved colours" list exists.
     pub saved_colours: bool,
     /// The Panel is on screen.
     pub panel_shown: bool,

@@ -2979,9 +2979,6 @@ msgstr "Ouvrir la page des versions"
 msgid "Open source code"
 msgstr "Ouvrir le code source"
 
-msgid "Open the Colours list"
-msgstr "Ouvrir la liste Couleurs"
-
 msgid "Open the Panel from anywhere"
 msgstr "Ouvrez le panneau de n’importe où"
 
@@ -2990,6 +2987,9 @@ msgstr "Ouvrir le sélecteur"
 
 msgid "Open the Picker at your cursor"
 msgstr "Ouvrir le sélecteur au niveau du curseur"
+
+msgid "Open the Saved colours list"
+msgstr "Ouvrir la liste Couleurs enregistrées"
 
 msgid "Open the Support Snipdeck page in your browser"
 msgstr "Ouvrir la page de soutien de Snipdeck dans le navigateur"
@@ -3804,14 +3804,14 @@ msgstr "Enregistrer le symbole ou la couleur (onglets Symboles et Couleurs)"
 msgid "Save to"
 msgstr "Enregistrer dans"
 
-msgid "Save to Colours"
-msgstr "Enregistrer dans Couleurs"
-
-msgid "Save to Colours (Ctrl+S)"
-msgstr "Enregistrer dans Couleurs (Ctrl+S)"
+msgid "Save to Saved colours"
+msgstr "Enregistrer dans Couleurs enregistrées"
 
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "Enregistrer dans une liste (Ctrl+Shift+S)"
+
+msgid "Save to the Saved colours list (Ctrl+S)"
+msgstr "Enregistrer dans la liste Couleurs enregistrées (Ctrl+S)"
 
 msgid "Save to…"
 msgstr "Enregistrer dans…"

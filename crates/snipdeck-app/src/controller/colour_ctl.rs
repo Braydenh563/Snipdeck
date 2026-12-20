@@ -1,5 +1,5 @@
 //! The Colours tab: the current colour, using it (paste or copy a format), the recents, and saving
-//! colours as Text items (to the home "Colours" list or any list). The maths is
+//! colours as Text items (to the home "Saved colours" list or any list). The maths is
 //! [`snipdeck_colour`]; this file only joins it to the clipboard, the settings and the library.
 //! Docs: `docs/reviews/colour-spec.md` (D2, D6a, D7, D9).
 
@@ -113,10 +113,11 @@ where
         }
     }
 
-    /// Sets the words the home list is named in the language shown ("Colours"); the controller
-    /// has no `@tr`.
-    pub fn set_colours_list_name(&mut self, name: &str) {
+    /// Sets the words the home list is named in the language shown ("Saved colours"), and the
+    /// name older versions made it under ("Colours", still found); the controller has no `@tr`.
+    pub fn set_colours_list_name(&mut self, name: &str, legacy: &str) {
         name.clone_into(&mut self.colours_list_name);
+        legacy.clone_into(&mut self.colours_list_legacy_name);
         self.clear_colour_caches();
     }
 
@@ -526,7 +527,8 @@ where
     }
 
     /// The home list that exists now: the remembered one, else the first list on any board that
-    /// carries the home name (an import, or settings lost, leaves such a list behind).
+    /// carries the home name (an import, or settings lost, leaves such a list behind), else the
+    /// first that carries the name older versions gave it.
     fn home_list_id(&self) -> Option<ListId> {
         if let HomeCache::Known(kept) = self.colour_home_cache.get() {
             return kept;
@@ -552,17 +554,20 @@ where
         if let Some(list) = remembered {
             return Some(list.id);
         }
-        if self.colours_list_name.is_empty() {
-            return None;
-        }
-        self.store.boards().ok()?.iter().find_map(|board| {
-            self.store
-                .lists(board.id)
-                .ok()?
-                .into_iter()
-                .find(|l| l.name.as_str() == self.colours_list_name)
-                .map(|l| l.id)
-        })
+        let boards = self.store.boards().ok()?;
+        [&self.colours_list_name, &self.colours_list_legacy_name]
+            .into_iter()
+            .filter(|name| !name.is_empty())
+            .find_map(|name| {
+                boards.iter().find_map(|board| {
+                    self.store
+                        .lists(board.id)
+                        .ok()?
+                        .into_iter()
+                        .find(|l| l.name.as_str() == name.as_str())
+                        .map(|l| l.id)
+                })
+            })
     }
 
     /// The home list: the one [`home_list_id`](Self::home_list_id) finds, else a new list at the
@@ -734,7 +739,7 @@ where
             .unwrap_or_default()
     }
 
-    /// Whether the "Colours" list exists.
+    /// Whether the "Saved colours" list exists.
     #[must_use]
     pub fn has_saved_list(&self) -> bool {
         self.home_list_id().is_some()

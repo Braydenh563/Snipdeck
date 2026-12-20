@@ -504,7 +504,7 @@ pub struct Context<'a> {
     pub colours: bool,
     /// This machine has a screen eyedropper (Windows).
     pub eyedropper: bool,
-    /// The "Colours" list exists (something was saved), so "Saved colours" has somewhere to go.
+    /// The "Saved colours" list exists (something was saved), so "Saved colours" has somewhere to go.
     pub saved_colours: bool,
     /// A list is open (groups live in lists).
     pub in_list: bool,
@@ -1434,7 +1434,7 @@ mod tests {
         assert_eq!(
             ids(&c),
             [Command::Colours, Command::PickColour],
-            "no Colours list yet: nothing to view"
+            "no Saved colours list yet: nothing to view"
         );
         c.eyedropper = false;
         assert_eq!(ids(&c), [Command::Colours]);

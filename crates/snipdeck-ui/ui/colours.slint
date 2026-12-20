@@ -67,7 +67,9 @@ export global ColourTexts {
     pure public function black() -> string { return @tr("On black"); }
     pure public function other() -> string { return @tr("On this colour"); }
     pure public function use-name(name: string, hex: string) -> string { return @tr("Use {} ({})", name, hex); }
-    pure public function colours-list() -> string { return @tr("Colours"); }
+    pure public function colours-list() -> string { return @tr("Saved colours"); }
+    // The name older versions gave that list: a library that still has it keeps saving to it.
+    pure public function colours-list-legacy() -> string { return @tr("Colours"); }
     pure public function scheme-name(i: int) -> string {
         return i == 0 ? @tr("Complementary")
             : i == 1 ? @tr("Analogous")
@@ -1603,7 +1605,7 @@ export component ColoursView inherits Rectangle {
                 }
 
                 // ---- Saved ----------------------------------------------------------------------
-                // Remove all: every colour of the Colours list goes to the Trash as one step (the toast has Undo).
+                // Remove all: every colour of the Saved colours list goes to the Trash as one step (the toast has Undo).
                 SectionTitle {
                     text: @tr("Saved");
                     action: ColourState.saved.length > 0 ? @tr("Remove all") : "";
@@ -1649,7 +1651,7 @@ export component ColoursView inherits Rectangle {
                     Button {
                         text: @tr("Save");
                         size: ButtonSize.sm;
-                        tooltip: @tr("Save to Colours (Ctrl+S)");
+                        tooltip: @tr("Save to the Saved colours list (Ctrl+S)");
                         clicked => { ColourState.save(-1); }
                     }
                     save-to := Button {
@@ -1669,7 +1671,7 @@ export component ColoursView inherits Rectangle {
                         text: @tr("View list");
                         size: ButtonSize.sm;
                         variant: ButtonVariant.ghost;
-                        tooltip: @tr("Open the Colours list");
+                        tooltip: @tr("Open the Saved colours list");
                         enabled: ColourState.has-saved-list;
                         clicked => { ColourState.open-saved(); }
                     }
@@ -1881,7 +1883,7 @@ export component ColoursView inherits Rectangle {
         height: parent.height;
         clicked => { ColourState.popup = 0; }
     }
-    // A chip's menu: Make current, Copy as…, Save to Colours and Save to… (not on a saved swatch), Remove from recents
+    // A chip's menu: Make current, Copy as…, Save to Saved colours and Save to… (not on a saved swatch), Remove from recents
     // (recents only), Edit and Delete (saved swatches only).
     if ColourState.popup == 1: Menu {
         x: min(max(Space.s2, root.popup-x), root.width - self.width - Space.s2);
@@ -1893,7 +1895,7 @@ export component ColoursView inherits Rectangle {
         entries: [
             { text: @tr("Make current") },
             { text: @tr("Copy as…") },
-            { text: @tr("Save to Colours"), hidden: root.popup-group == 1 },
+            { text: @tr("Save to Saved colours"), hidden: root.popup-group == 1 },
             { text: @tr("Save to…"), hidden: root.popup-group == 1 },
             { text: @tr("Remove from recents"), hidden: root.popup-group != 0 },
             { text: @tr("Edit or rename…"), hidden: root.popup-group != 1 },
@@ -1939,7 +1941,7 @@ export component ColoursView inherits Rectangle {
             { text: ColourState.target != "" ? @tr("Paste into {}", ColourState.target) : @tr("Copy") },
             { text: @tr("Copy only"), hidden: ColourState.target == "" },
             { text: @tr("Make default format"), hidden: !ColourState.formats[root.popup-index].can-be-default || ColourState.formats[root.popup-index].is-default },
-            { text: @tr("Save to Colours") },
+            { text: @tr("Save to Saved colours") },
             { text: @tr("Save to…") },
         ];
         init => { self.focus-menu(); }

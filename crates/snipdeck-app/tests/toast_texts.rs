@@ -510,7 +510,7 @@ fn samples() -> Vec<ToastMessage> {
             has_backup: false,
         },
         M::ClipboardWatchFailed,
-        M::AlreadySaved { list: s("Colours") },
+        M::AlreadySaved { list: s("Saved colours") },
         M::NoColourOnClipboard,
         M::EyedropHdrCopied { hex: s("#3a7bd5") },
         M::EyedropRefused,
