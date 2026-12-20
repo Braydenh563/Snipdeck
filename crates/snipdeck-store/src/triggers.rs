@@ -10,7 +10,7 @@
 //! rebuilds `items` or `lists` has nothing to recreate.
 
 use rusqlite::{Connection, OptionalExtension, params};
-use snipdeck_core::{CaseMode, ItemId, Trigger, TriggerEnd, TriggerOptions};
+use snipdeck_core::{CaseMode, ItemId, Trigger, TriggerEnd, TriggerIndex, TriggerOptions};
 
 use crate::Error;
 use crate::Result;
@@ -49,6 +49,7 @@ pub(crate) fn triggers(conn: &Connection) -> Result<Vec<(Trigger, ItemId)>> {
     let mut out = Vec::new();
     for row in rows {
         let (text, item, fires, case) = row?;
+        snipdeck_core::probe::count(1);
         match (stored(&text, &fires, &case), id_from(&item)) {
             (Ok(trigger), Ok(item)) => out.push((trigger, item)),
             _ => skip_bad_row(),
@@ -105,6 +106,110 @@ pub(crate) fn free_item(conn: &Connection, item: [u8; 16]) -> Result<()> {
     Ok(())
 }
 
+/// The codes in use, read once, for a run of [`TriggerBook::set`] calls that would otherwise
+/// each read every stored code again (audit 2026-12-20, A3-1: an import of n codes cost n²).
+///
+/// It mirrors the `triggers` table as it was when it was read and is kept up to date by its own
+/// writes only. So it is good for one stretch of work in which every change to a code goes
+/// through it and nothing is trashed, restored or turned Sensitive; then it is dropped.
+#[derive(Debug)]
+pub struct TriggerBook {
+    /// The codes of live items.
+    live: TriggerIndex<ItemId>,
+    /// The stored text of every other row (its item, list or board is in the trash), by code:
+    /// such a claim gives way to a live item that asks for the code.
+    trashed: TriggerIndex<usize>,
+    trashed_text: Vec<String>,
+}
+
+impl TriggerBook {
+    pub(crate) fn read(conn: &Connection) -> Result<Self> {
+        let live = triggers(conn)?.into_iter().collect();
+        let mut stmt =
+            conn.prepare_cached(&format!("SELECT trigger FROM triggers WHERE NOT ({LIVE})"))?;
+        let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
+        let mut trashed = TriggerIndex::new();
+        let mut trashed_text = Vec::new();
+        for row in rows {
+            let text = row?;
+            snipdeck_core::probe::count(1);
+            // Read with the default options, as a code whose owner cannot say otherwise: the
+            // new code's own case rule then decides whether the two are the same.
+            if let Ok(code) = Trigger::new(&text) {
+                trashed.insert(trashed_text.len(), code);
+                trashed_text.push(text);
+            }
+        }
+        Ok(Self {
+            live,
+            trashed,
+            trashed_text,
+        })
+    }
+
+    /// The live item that holds this code under the case rules of the two, if any.
+    #[must_use]
+    pub fn holder(&self, trigger: &Trigger) -> Option<ItemId> {
+        self.live.holder(trigger, None).map(|(_, item)| item)
+    }
+
+    /// How many live items have a code.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.live.len()
+    }
+
+    /// Whether no live item has a code.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.live.is_empty()
+    }
+
+    /// [`set_trigger`], against the codes in this book.
+    pub(crate) fn set(
+        &mut self,
+        cx: &mut Ctx<'_>,
+        item: ItemId,
+        trigger: Option<&Trigger>,
+    ) -> Result<Vec<Trigger>> {
+        let conn = cx.conn;
+        require_item(conn, item)?;
+        let id = id_bytes(item);
+        let Some(trigger) = trigger else {
+            free_item(conn, id)?;
+            self.live.remove(item);
+            return Ok(Vec::new());
+        };
+        let sensitive: bool =
+            conn.query_row("SELECT sensitive FROM items WHERE id = ?1", [id], |r| {
+                r.get(0)
+            })?;
+        if sensitive {
+            return Err(Error::SensitiveTrigger);
+        }
+        // Checked before anything is written, so a refused change keeps the old trigger.
+        if let Some((other, _)) = self.live.holder(trigger, Some(item)) {
+            return Err(Error::TriggerTaken(other.as_str().to_owned()));
+        }
+        free_item(conn, id)?;
+        // A trashed item's claim to the code gives way.
+        while let Some((_, row)) = self.trashed.holder(trigger, None) {
+            self.trashed.remove(row);
+            if let Some(text) = self.trashed_text.get(row) {
+                conn.execute("DELETE FROM triggers WHERE trigger = ?1", [text])?;
+            }
+        }
+        let options = trigger.options();
+        conn.execute(
+            "INSERT INTO triggers (trigger, item_id, fires, case_mode) VALUES (?1, ?2, ?3, ?4)",
+            params![trigger.as_str(), id, options.end.key(), options.case.key()],
+        )?;
+        let overlaps = self.live.overlaps(trigger, Some(item));
+        self.live.insert(item, trigger.clone());
+        Ok(overlaps)
+    }
+}
+
 /// Sets or clears the item's code. Returns the codes of other live items that this one shadows
 /// or is shadowed by: typing the longer one fires the shorter first (when that fires without a
 /// delimiter), so the longer one can never be reached.
@@ -116,47 +221,5 @@ pub(crate) fn set_trigger(
     item: ItemId,
     trigger: Option<&Trigger>,
 ) -> Result<Vec<Trigger>> {
-    let conn = cx.conn;
-    require_item(conn, item)?;
-    let id = id_bytes(item);
-    free_item(conn, id)?;
-    let Some(trigger) = trigger else {
-        return Ok(Vec::new());
-    };
-    let sensitive: bool =
-        conn.query_row("SELECT sensitive FROM items WHERE id = ?1", [id], |r| {
-            r.get(0)
-        })?;
-    if sensitive {
-        return Err(Error::SensitiveTrigger);
-    }
-    // Both checks run after the delete: the caller's transaction (a savepoint here) rolls the
-    // delete back when this fails, so a refused change keeps the old trigger.
-    let live = triggers(conn)?;
-    if let Some((other, _)) = live.iter().find(|(other, _)| other.same_code(trigger)) {
-        return Err(Error::TriggerTaken(other.as_str().to_owned()));
-    }
-    // A trashed item's claim to the code gives way.
-    let all: Vec<String> = {
-        let mut stmt = conn.prepare_cached("SELECT trigger FROM triggers")?;
-        stmt.query_map([], |r| r.get::<_, String>(0))?
-            .collect::<std::result::Result<_, _>>()?
-    };
-    for text in all {
-        if Trigger::new(&text).is_ok_and(|t| t.same_code(trigger)) {
-            conn.execute("DELETE FROM triggers WHERE trigger = ?1", [&text])?;
-        }
-    }
-    let options = trigger.options();
-    conn.execute(
-        "INSERT INTO triggers (trigger, item_id, fires, case_mode) VALUES (?1, ?2, ?3, ?4)",
-        params![trigger.as_str(), id, options.end.key(), options.case.key()],
-    )?;
-    Ok(live
-        .into_iter()
-        .filter(|(other, owner)| {
-            *owner != item && (trigger.shadows(other) || other.shadows(trigger))
-        })
-        .map(|(other, _)| other)
-        .collect())
+    TriggerBook::read(cx.conn)?.set(cx, item, trigger)
 }
