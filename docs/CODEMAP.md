@@ -12996,7 +12996,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/properties/main.rs` | 0 |
 | `crates/snipdeck-app/tests/properties/paste_stack.rs` | 2 |
 | `crates/snipdeck-app/tests/properties/settings.rs` | 4 |
-| `crates/snipdeck-app/tests/properties/undo.rs` | 3 |
+| `crates/snipdeck-app/tests/properties/undo.rs` | 5 |
 | `crates/snipdeck-app/tests/rebuild.rs` | 9 |
 | `crates/snipdeck-app/tests/recent_at_rest.rs` | 5 |
 | `crates/snipdeck-app/tests/repaint_hook.rs` | 4 |

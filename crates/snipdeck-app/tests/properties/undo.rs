@@ -91,8 +91,8 @@ fn snapshot(ctl: &Ctl) -> Vec<String> {
 }
 
 /// How many things are in the Trash. Undoing the copy of a sensitive item puts the copy in the
-/// Trash instead of erasing it (it has no Redo, a secret is not kept): by design, so the comparison
-/// with the starting library leaves the Trash out and checks the live library only.
+/// Trash instead of erasing it (it has no Redo, a secret is not kept): by design. The property
+/// never copies a sensitive row, so the count after Undo and Redo is the same as at the end.
 fn trashed(ctl: &Ctl) -> usize {
     ctl.store().trashed().unwrap().len()
 }
