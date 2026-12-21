@@ -229,7 +229,12 @@ fn headless(args: &Args) -> ExitCode {
         let today = Timestamp::now()
             .to_zoned(jiff::tz::TimeZone::system())
             .date();
-        let out = headless::troubleshoot(&folder, today, std::env::consts::OS);
+        let out = headless::troubleshoot(
+            &folder,
+            snipdeck_app::paths::home_dir().as_deref(),
+            today,
+            std::env::consts::OS,
+        );
         println!("{}", out.text);
         worst = worst.max(out.code);
     }

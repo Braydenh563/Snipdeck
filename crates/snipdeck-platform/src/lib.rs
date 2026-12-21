@@ -42,6 +42,7 @@ pub mod pipeline;
 pub mod regional;
 pub mod route;
 pub mod startup_task;
+pub mod strip_region;
 pub mod system_look;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;

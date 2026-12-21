@@ -208,6 +208,17 @@ where
 /// How long after a collapse the handle's frame is asked for once more (see `Core::apply`).
 const DOCK_REPLACE_AFTER: std::time::Duration = std::time::Duration::from_millis(50);
 
+/// The edge the collapsed strip's tab faces away from, as the UI's `DockHandle.edge` works it
+/// out (1 left, 2 right, 3 top, 4 bottom): the docked edge, or, with none known, right for an
+/// upright strip and bottom for a lying one.
+fn strip_edge(edge: Option<crate::settings::DockEdge>, vertical: bool) -> u8 {
+    match crate::settings_binding::dock_edge_index(edge) {
+        index @ 1..=4 => u8::try_from(index).unwrap_or(2),
+        _ if vertical => 2,
+        _ => 4,
+    }
+}
+
 /// Moves and sizes the window to `frame`, touching only what differs (a slide moves the Panel on
 /// every pointer move; asking for the same size again each time made Windows resize the surface
 /// mid-drag), then draws it whole.
@@ -2339,7 +2350,16 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View, qu
     }
     if differs(&|p| p.dock_collapsed == view.dock_collapsed) {
         window.set_dock_collapsed(view.dock_collapsed);
-        crate::native_window::set_strip_look(window, view.dock_collapsed);
+    }
+    if differs(&|p| {
+        (p.dock_collapsed, p.dock_edge, p.dock_vertical)
+            == (view.dock_collapsed, view.dock_edge, view.dock_vertical)
+    }) {
+        crate::native_window::set_strip_look(
+            window,
+            view.dock_collapsed,
+            strip_edge(view.dock_edge, view.dock_vertical),
+        );
     }
     window.set_reorder_offer(view.reorder_offer);
     if differs(&|p| p.rows_reorderable == view.rows_reorderable) {
@@ -3136,6 +3156,17 @@ mod tests {
             wording::app_menu_shortcut(crate::controller::AppMenuEntry::Settings),
             "Ctrl+,"
         );
+    }
+
+    #[test]
+    fn the_strip_edge_is_the_docked_edge_or_follows_the_orientation() {
+        use crate::settings::DockEdge;
+        assert_eq!(strip_edge(Some(DockEdge::Left), true), 1);
+        assert_eq!(strip_edge(Some(DockEdge::Right), true), 2);
+        assert_eq!(strip_edge(Some(DockEdge::Top), false), 3);
+        assert_eq!(strip_edge(Some(DockEdge::Bottom), false), 4);
+        assert_eq!(strip_edge(None, true), 2);
+        assert_eq!(strip_edge(None, false), 4);
     }
 
     #[test]

@@ -5123,8 +5123,8 @@ msgstr "使用默认位置"
 msgid "Use the item"
 msgstr "使用该片段"
 
-msgid "Use your face, fingerprint or PIN instead of typing the master password. Windows asks for Hello twice when you turn this on. The password is still asked after a restart and every 7 days, and it always works."
-msgstr "使用面部、指纹或 PIN 代替输入主密码。重启后以及每隔 7 天仍会要求输入密码，密码始终可用。开启时，Windows 会要求两次 Hello 验证。"
+msgid "Use your face, fingerprint or PIN instead of typing the master password. Windows asks for Hello twice when you turn this on. The password is still asked every 7 days, and it always works."
+msgstr "使用面部、指纹或 PIN 代替输入主密码。每隔 7 天仍会要求输入密码，密码始终可用。开启时，Windows 会要求两次 Hello 验证。"
 
 msgid "Use {}"
 msgstr "使用 {}"
