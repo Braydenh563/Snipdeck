@@ -129,15 +129,21 @@ fn the_remove_all_label_leaves_the_saved_title_readable_when_narrow_large_and_tr
         let buttons: Vec<_> = ElementQuery::from_root(&h.component)
             .match_accessible_role(AccessibleRole::Button)
             .match_predicate(|e| {
-                e.accessible_label()
-                    .is_some_and(|l| l.contains("1234") && (l.contains("saved") || l.contains("gespeicherten") || l.contains("enregistrées")))
+                e.accessible_label().is_some_and(|l| {
+                    l.contains("1234")
+                        && (l.contains("saved")
+                            || l.contains("gespeicherten")
+                            || l.contains("enregistrées"))
+                })
             })
             .find_all();
         assert_eq!(buttons.len(), 1, "{lang}: one Remove all, named in full");
         let b = &buttons[0];
         let title = ElementQuery::from_root(&h.component)
             .match_predicate(move |e| {
-                e.accessible_label().is_some_and(|l| l == "Saved" || l == "Gespeichert" || l == "Enregistrées" || l == "Enregistrés")
+                e.accessible_label().is_some_and(|l| {
+                    l == "Saved" || l == "Gespeichert" || l == "Enregistrées" || l == "Enregistrés"
+                })
             })
             .find_all();
         let w = title.first().map_or(0.0, |t| t.size().width);
