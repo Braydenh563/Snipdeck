@@ -14,4 +14,5 @@ fn every_archive_step_has_a_busy_number_and_idle_is_zero() {
     assert_eq!(busy_op_of(ArchiveOp::Export), 2);
     assert_eq!(busy_op_of(ArchiveOp::Salvage), 3);
     assert_eq!(busy_op_of(ArchiveOp::Decode), 3);
+    assert_eq!(busy_op_of(ArchiveOp::Apply), 3);
 }
