@@ -52,6 +52,16 @@ fn t0() -> Timestamp {
 
 /// A controller on the demo library kept in `data`, on a clock the caller keeps.
 fn start(provider: &SharedProvider, data: &Path, clock: &FixedClock) -> Ctl {
+    start_with(provider, data, clock, Settings::default())
+}
+
+/// [`start`] with the settings a previous run left (the app reads them from its settings file).
+fn start_with(
+    provider: &SharedProvider,
+    data: &Path,
+    clock: &FixedClock,
+    settings: Settings,
+) -> Ctl {
     let mut store = Store::open(data).expect("store");
     if snipdeck_store::BoardRepo::boards(&store)
         .expect("boards")
@@ -68,7 +78,7 @@ fn start(provider: &SharedProvider, data: &Path, clock: &FixedClock) -> Ctl {
         },
         Box::new(FakeTargets::new(Some(demo::target()))),
         Box::new(clock.clone()),
-        Settings::default(),
+        settings,
     )
     .expect("controller");
     ctl.set_drafts(Drafts::in_data_dir(data));
@@ -90,6 +100,11 @@ struct Rig {
 impl Rig {
     /// Restarts: a new controller on the same folder and key protection, at the same moment.
     fn restart(self) -> Self {
+        self.restart_with(Settings::default())
+    }
+
+    /// Restarts with `settings` as the settings file the new run finds.
+    fn restart_with(self, settings: Settings) -> Self {
         let Self {
             ctl,
             clock,
@@ -98,7 +113,7 @@ impl Rig {
             id,
         } = self;
         drop(ctl);
-        let ctl = start(&provider, data.path(), &clock);
+        let ctl = start_with(&provider, data.path(), &clock, settings);
         Self {
             ctl,
             clock,
@@ -1660,19 +1675,152 @@ mod hello {
         assert!(r.ctl.hello_unlock_available());
     }
 
+    /// Restarts on the settings the run left, Hello attached again.
+    fn restart_keeping_settings(r: Rig, hello: &Arc<FakeHello>) -> Rig {
+        let settings = r.ctl.settings().clone();
+        let mut r = r.restart_with(settings);
+        attach(&mut r.ctl, hello);
+        r
+    }
+
+    /// Owner, 2026-12-20: after a start the unlock window offers Hello at once, not only after
+    /// the password was typed once.
     #[test]
-    fn restart_needs_the_password() {
+    fn a_restart_keeps_the_hello_unlock() {
+        let (r, hello) = locked_with_hello();
+        assert!(
+            !r.ctl.settings().hello_copy.is_empty(),
+            "the copy is stored"
+        );
+        let mut r = restart_keeping_settings(r, &hello);
+        assert!(r.ctl.library_locked());
+        assert_eq!(r.secret(), None);
+        assert!(r.ctl.hello_unlock_available(), "Hello is offered up front");
+        let prompts = hello.prompts();
+        open_by_hello(&mut r).expect("opened");
+        assert_eq!(hello.prompts(), prompts + 1, "one prompt");
+        assert_eq!(r.secret().as_deref(), Some(SECRET));
+        // The password still opens it as well.
+        r.ctl.lock_now();
+        r.ctl.unlock_with_password(password()).expect("password");
+        assert!(!r.ctl.library_locked());
+    }
+
+    #[test]
+    fn the_stored_copy_holds_no_key_and_needs_the_hello_credential() {
+        let (r, hello) = locked_with_hello();
+        let mut r = restart_keeping_settings(r, &hello);
+        // Another credential (another person's Hello, a PIN reset): the stored copy opens nothing.
+        hello.replace_credential(b"someone else");
+        assert_eq!(open_by_hello(&mut r), Err(HelloFailure::Mismatch));
+        assert!(r.ctl.library_locked());
+        assert_eq!(r.secret(), None);
+        assert!(r.ctl.settings().hello_copy.is_empty(), "and it is removed");
+        assert!(!r.ctl.hello_unlock_available());
+        r.ctl.unlock_with_password(password()).expect("password");
+    }
+
+    #[test]
+    fn a_restart_without_the_stored_copy_needs_the_password() {
         let (r, hello) = locked_with_hello();
         let mut r = r.restart();
         attach(&mut r.ctl, &hello);
         assert!(r.ctl.library_locked());
-        assert!(
-            !r.ctl.hello_unlock_available(),
-            "a restart forgets the copy"
-        );
+        assert!(!r.ctl.hello_unlock_available());
         assert!(r.ctl.begin_hello_unlock().is_none());
         r.ctl.unlock_with_password(password()).expect("password");
         assert!(!r.ctl.library_locked());
+    }
+
+    /// The 7 days run across restarts: they count from the password unlock, which is sealed in.
+    #[test]
+    fn a_restart_does_not_extend_the_seven_days() {
+        let (r, hello) = locked_with_hello();
+        r.advance(Duration::from_hours(167) + Duration::from_secs(3599));
+        let r = restart_keeping_settings(r, &hello);
+        assert!(r.ctl.hello_unlock_available(), "still valid a second early");
+        r.advance(Duration::from_secs(1));
+        let mut r = restart_keeping_settings(r, &hello);
+        assert!(!r.ctl.hello_unlock_available());
+        assert!(r.ctl.begin_hello_unlock().is_none());
+        assert!(
+            r.ctl.settings().hello_copy.is_empty(),
+            "an expired copy is not kept"
+        );
+    }
+
+    #[test]
+    fn a_stored_copy_is_not_used_with_hello_off_or_when_it_is_not_a_copy() {
+        let (r, hello) = locked_with_hello();
+        let mut off = r.ctl.settings().clone();
+        off.hello_unlock = false;
+        let mut r = r.restart_with(off);
+        attach(&mut r.ctl, &hello);
+        assert!(!r.ctl.hello_unlock_available(), "Hello is off");
+        assert!(
+            r.ctl.settings().hello_copy.is_empty(),
+            "the copy is removed"
+        );
+
+        let damaged = Settings {
+            hello_unlock: true,
+            hello_copy: "sdh1:not-a-copy".into(),
+            ..Settings::default()
+        };
+        let mut r = r.restart_with(damaged);
+        attach(&mut r.ctl, &hello);
+        assert!(!r.ctl.hello_unlock_available());
+        assert!(r.ctl.begin_hello_unlock().is_none());
+        assert_eq!(r.ctl.settings().hello_copy, "");
+    }
+
+    /// A settings file kept from before the password changed: its copy is for the old key record.
+    #[test]
+    fn a_stored_copy_from_before_a_password_change_is_refused() {
+        let (mut r, hello) = locked_with_hello();
+        let old = r.ctl.settings().clone();
+        r.ctl.unlock_with_password(password()).expect("password");
+        r.ctl
+            .change_master_password(password(), support::pw("c2"), support::pw("c2"))
+            .expect("changed");
+        r.ctl.lock_now();
+        let mut r = r.restart_with(old);
+        attach(&mut r.ctl, &hello);
+        assert!(r.ctl.library_locked());
+        assert!(
+            !r.ctl.hello_unlock_available(),
+            "the old copy is not offered"
+        );
+        assert!(r.ctl.begin_hello_unlock().is_none());
+        assert_eq!(r.ctl.settings().hello_copy, "");
+    }
+
+    /// The stored copy is there exactly while the copy in memory is.
+    #[test]
+    fn the_stored_copy_goes_whenever_the_copy_goes() {
+        let stored = |r: &Rig| r.ctl.settings().hello_copy.clone();
+        // A password unlock drops the old copy; the seal after it stores a new one.
+        let (mut r, hello) = locked_with_hello();
+        let first = stored(&r);
+        r.ctl.unlock_with_password(password()).expect("password");
+        assert_eq!(stored(&r), "");
+        let job = r.ctl.begin_hello_seal().expect("re-seal");
+        r.ctl.finish_hello(job.run()).expect("sealed");
+        assert_ne!(stored(&r), "");
+        assert_ne!(stored(&r), first, "a new seal, a new copy");
+        // Hello changed under the copy.
+        r.ctl.lock_now();
+        lose_the_copy(&mut r, &hello, b"new pin");
+        assert_eq!(stored(&r), "");
+        // Switched off.
+        let (mut r, _hello) = locked_with_hello();
+        assert!(r.ctl.set_hello_unlock(false).is_none());
+        assert_eq!(stored(&r), "");
+        // Hello no longer usable on this PC.
+        let (mut r, hello) = locked_with_hello();
+        hello.set_availability(HelloAvailability::NotSetUp);
+        refresh(&mut r.ctl);
+        assert_eq!(stored(&r), "");
     }
 
     #[test]

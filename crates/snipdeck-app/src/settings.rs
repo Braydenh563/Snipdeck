@@ -902,6 +902,10 @@ pub struct Settings {
     /// Unlock the library with Windows Hello (needs a master password; the password
     /// stays the fallback). Off by default.
     pub hello_unlock: bool,
+    /// The Windows Hello copy of the data key as stored text (`SealedKey::to_stored`), so Hello
+    /// can unlock after a restart. Empty: none. It opens nothing without a signature from the
+    /// Hello credential; the controller writes and clears it, no setting screen shows it.
+    pub hello_copy: String,
     /// "Save contents to Snipdeck" and "Save path to Snipdeck" in Explorer's right-click menu. On by
     /// default: an install that has never stored the choice gets them.
     pub explorer_menu: bool,
@@ -1148,6 +1152,7 @@ impl Default for Settings {
             autostart: false,
             close_to_tray: true,
             hello_unlock: false,
+            hello_copy: String::new(),
             explorer_menu: true,
             panel_in_taskbar: false,
             panel_hide_on_blur: true,
@@ -1459,6 +1464,7 @@ impl Settings {
         field!(autostart);
         field!(close_to_tray);
         field!(hello_unlock);
+        field!(hello_copy);
         field!(explorer_menu);
         field!(panel_in_taskbar);
         field!(panel_hide_on_blur);
