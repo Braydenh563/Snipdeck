@@ -286,6 +286,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     settings_reset_undo: Option<(i32, Settings)>,
     /// The marks and the place in the walk a Clear dropped, for the toast's Undo (audit 5 M11).
     stack_undo: Option<(Vec<ItemId>, usize)>,
+    /// The recently used colours a Clear dropped, for the toast's Undo (owner playtest 2026-12-20, #17).
+    colour_recents_undo: Option<Vec<snipdeck_colour::RecentColour>>,
     visible: bool,
     /// When the Panel was last shown (or created): the start of [`BLUR_GRACE`].
     shown_at: Timestamp,
@@ -674,6 +676,7 @@ where
             settings,
             settings_reset_undo: None,
             stack_undo: None,
+            colour_recents_undo: None,
             visible: true,
             shown_at,
             on_top: pinned,

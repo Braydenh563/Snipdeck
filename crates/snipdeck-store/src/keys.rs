@@ -67,8 +67,9 @@ fn seal_in_transaction(
     blobs: &mut crate::blobs::Blobs,
     key: &DataKey,
     new_record: Option<&KeyRecord>,
+    paused: bool,
 ) -> Result<(usize, Vec<BlobRef>, usize)> {
-    let tx = begin(conn)?;
+    let tx = begin(conn, paused)?;
     if let Some(record) = new_record {
         tx.execute(
             "INSERT INTO key_ring (id, record) VALUES (1, ?1)",
@@ -89,8 +90,9 @@ fn reseal_in_transaction(
     old: &DataKey,
     new: &DataKey,
     record: &KeyRecord,
+    paused: bool,
 ) -> Result<Vec<BlobRef>> {
-    let tx = begin(conn)?;
+    let tx = begin(conn, paused)?;
     let ids: Vec<Vec<u8>> = tx
         .prepare("SELECT id FROM items WHERE encrypted = 1")?
         .query_map([], |r| r.get(0))?
@@ -175,6 +177,9 @@ impl Store {
     /// Stores `record` as this library's key record, locked. Fails with
     /// [`Error::AlreadyExists`] if a key ring exists; nothing changes on error.
     pub fn restore_key_record(&mut self, record: &KeyRecord) -> Result<()> {
+        if self.paused {
+            return Err(Error::Paused);
+        }
         if self.key_ring_exists()? {
             return Err(Error::AlreadyExists {
                 entity: "key ring",
@@ -286,7 +291,14 @@ impl Store {
             ));
         }
         let mark = self.blobs.mark();
-        let resealed = reseal_in_transaction(&mut self.conn, &mut self.blobs, &old, &new, &record);
+        let resealed = reseal_in_transaction(
+            &mut self.conn,
+            &mut self.blobs,
+            &old,
+            &new,
+            &record,
+            self.paused,
+        );
         let stale = match resealed {
             Ok(stale) => {
                 self.blobs.end_log();
@@ -366,7 +378,13 @@ impl Store {
         // The envelope blobs are files: when the transaction fails they must go with it, as in
         // `Store::transaction`.
         let mark = self.blobs.mark();
-        let sealed = seal_in_transaction(&mut self.conn, &mut self.blobs, &key, new_record);
+        let sealed = seal_in_transaction(
+            &mut self.conn,
+            &mut self.blobs,
+            &key,
+            new_record,
+            self.paused,
+        );
         let (encrypted, old, recent) = match sealed {
             Ok(done) => {
                 self.blobs.end_log();
