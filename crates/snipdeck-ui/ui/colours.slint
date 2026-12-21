@@ -68,7 +68,7 @@ export global ColourTexts {
     pure public function other() -> string { return @tr("On this colour"); }
     pure public function use-name(name: string, hex: string) -> string { return @tr("Use {} ({})", name, hex); }
     pure public function colours-list() -> string { return @tr("Saved colours"); }
-    // The name older versions gave that list: a library that still has it keeps saving to it.
+    // The name older versions gave that list: a library that still has it is renamed once, and finds it until then.
     pure public function colours-list-legacy() -> string { return @tr("Colours"); }
     pure public function scheme-name(i: int) -> string {
         return i == 0 ? @tr("Complementary")

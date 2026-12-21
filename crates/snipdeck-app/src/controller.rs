@@ -442,9 +442,7 @@ pub struct Controller<S, C: Clipboard, K, T> {
     palette_rename_offer: Option<(ListId, String)>,
     /// The colour items of the home list, kept until the library changes (every redraw of the
     /// Colours tab asks for them; a drag redraws on each pointer event).
-    colour_saved_cache: std::cell::RefCell<Option<Vec<(ItemId, snipdeck_colour::Rgba8)>>>,
-    /// How many colours the home list holds, kept like `colour_saved_cache`.
-    colour_saved_total: std::cell::Cell<Option<usize>>,
+    colour_saved_cache: std::cell::RefCell<Option<(Vec<(ItemId, snipdeck_colour::Rgba8)>, usize)>>,
     /// The colour home list found by [`Controller::home_list_id`], dropped together with
     /// `colour_saved_cache`: the colour view asks on every render.
     colour_home_cache: std::cell::Cell<HomeCache>,
@@ -757,7 +755,6 @@ where
             colour_made_list: None,
             palette_rename_offer: None,
             colour_saved_cache: std::cell::RefCell::new(None),
-            colour_saved_total: std::cell::Cell::new(None),
             colour_home_cache: std::cell::Cell::new(HomeCache::Unknown),
             session: Session::default(),
             hotkey_problems: Vec::new(),

@@ -56,11 +56,17 @@ fn clear_and_remove_all_show_only_with_colours_fit_the_panel_and_report_their_cl
     let state = h.component.global::<ColourState<'_>>();
     let _ = h.render_settled();
     assert_eq!(buttons(&h, "Clear").len(), 0, "no recents: no Clear");
-    assert_eq!(
-        buttons(&h, REMOVE_ALL).len(),
-        0,
-        "nothing saved: no Remove all"
-    );
+    let remove_buttons = |h: &Harness<PanelWindow>| {
+        ElementQuery::from_root(&h.component)
+            .match_accessible_role(AccessibleRole::Button)
+            .match_predicate(|e| {
+                e.accessible_label()
+                    .is_some_and(|l| l.starts_with("Remove"))
+            })
+            .find_all()
+            .len()
+    };
+    assert_eq!(remove_buttons(&h), 0, "nothing saved: no Remove all");
 
     state.set_recents(swatches(3));
     state.set_saved(swatches(2));

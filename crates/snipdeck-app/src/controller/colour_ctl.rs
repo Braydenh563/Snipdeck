@@ -125,11 +125,14 @@ where
         self.rename_legacy_home_list();
     }
 
-    /// Once per library: the home list that still carries the name older versions gave it
-    /// ("Colours") is renamed to the current name ("Saved colours"), so the words on the tab name
-    /// a list that exists. Only the home list and only the exact old default: a list the user
-    /// renamed, or another list called "Colours", stays. Not an undo step (a migration, not an
-    /// edit); the flag is set at the first check, so a later rename back to "Colours" sticks.
+    /// Once per settings file: the home list that still carries the name older versions gave it
+    /// ("Colours", in English or in the language shown) is renamed to the current name ("Saved
+    /// colours"), so the words on the tab name a list that exists. Only the home list, only the
+    /// exact old default, and only a list that holds a colour (a list the user made and called
+    /// "Colours" for notes stays), never onto a name another list already has, a list the user
+    /// renamed stays. Not an undo step (a migration, not an edit). The flag is set once a home
+    /// list was looked at (renamed or not), so a later rename back to "Colours" sticks; with no
+    /// home list yet, or a store that could not be read, the check runs again next time.
     fn rename_legacy_home_list(&mut self) {
         let (name, legacy) = (&self.colours_list_name, &self.colours_list_legacy_name);
         if self.settings.colours_list_renamed
@@ -139,18 +142,39 @@ where
         {
             return;
         }
-        let renamed = self.home_list_id().and_then(|id| {
-            let mut list = self.store.list(id).ok()?;
-            if list.name.as_str() != legacy.as_str() {
-                return None;
-            }
-            list.name = Name::new(name.as_str()).ok()?;
-            list.updated_at = self.clock.now();
-            self.store.update_list(&list).ok()?;
-            Some(())
+        let Some(id) = self.home_list_id() else {
+            return;
+        };
+        let Ok(mut list) = self.store.list(id) else {
+            return;
+        };
+        let old = list.name.as_str();
+        let taken = self.store.boards().is_ok_and(|boards| {
+            boards.iter().any(|b| {
+                self.store
+                    .lists(b.id)
+                    .is_ok_and(|ls| ls.iter().any(|l| l.name.as_str() == name.as_str()))
+            })
         });
+        let holds_colour = self
+            .store
+            .items(id)
+            .is_ok_and(|items| items.iter().any(|i| colour_of(i).is_some()));
+        let mut renamed = false;
+        if (old == legacy.as_str() || old == "Colours")
+            && holds_colour
+            && !taken
+            && let Ok(new_name) = Name::new(name.as_str())
+        {
+            list.name = new_name;
+            list.updated_at = self.clock.now();
+            renamed = self.store.update_list(&list).is_ok();
+            if !renamed {
+                return;
+            }
+        }
         self.update_settings(|s| s.colours_list_renamed = true);
-        if renamed.is_some() {
+        if renamed {
             self.clear_colour_caches();
             self.main.mark_stale();
             self.library_changed();
@@ -577,7 +601,6 @@ where
     /// Forgets what the colour view kept: the saved colours and the home list.
     pub(super) fn clear_colour_caches(&self) {
         self.colour_saved_cache.take();
-        self.colour_saved_total.set(None);
         self.colour_home_cache.set(HomeCache::Unknown);
     }
 
@@ -731,25 +754,21 @@ where
     /// The colour items of the home list, newest first (a save appends), at most 24.
     #[must_use]
     pub fn saved_colours(&self) -> Vec<(ItemId, Rgba8)> {
+        self.saved_cached().0
+    }
+
+    /// How many colour items the home list holds, not only the newest the strip shows.
+    fn saved_total(&self) -> usize {
+        self.saved_cached().1
+    }
+
+    /// The strip and the total, read once until the library changes.
+    fn saved_cached(&self) -> (Vec<(ItemId, Rgba8)>, usize) {
         if let Some(kept) = self.colour_saved_cache.borrow().as_ref() {
             return kept.clone();
         }
         let found = self.read_saved_colours();
         *self.colour_saved_cache.borrow_mut() = Some(found.clone());
-        found
-    }
-
-    /// How many colour items the home list holds, not only the newest the strip shows.
-    fn saved_total(&self) -> usize {
-        if let Some(kept) = self.colour_saved_total.get() {
-            return kept;
-        }
-        let found = self.home_list_id().map_or(0, |list| {
-            self.store
-                .items(list)
-                .map_or(0, |items| items.iter().filter(|i| colour_of(i).is_some()).count())
-        });
-        self.colour_saved_total.set(Some(found));
         found
     }
 
@@ -773,19 +792,21 @@ where
         vec![Effect::EditItem(id)]
     }
 
-    fn read_saved_colours(&self) -> Vec<(ItemId, Rgba8)> {
+    /// The newest colours of the home list for the strip, and how many it holds in all.
+    fn read_saved_colours(&self) -> (Vec<(ItemId, Rgba8)>, usize) {
         let Some(list) = self.home_list_id() else {
-            return Vec::new();
+            return (Vec::new(), 0);
         };
         self.store
             .items(list)
             .map(|items| {
-                items
+                let all: Vec<(ItemId, Rgba8)> = items
                     .iter()
                     .rev()
                     .filter_map(|i| colour_of(i).map(|c| (i.id, c)))
-                    .take(SAVED_STRIP)
-                    .collect()
+                    .collect();
+                let total = all.len();
+                (all.into_iter().take(SAVED_STRIP).collect(), total)
             })
             .unwrap_or_default()
     }

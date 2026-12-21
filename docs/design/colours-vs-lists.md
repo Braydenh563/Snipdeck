@@ -58,6 +58,8 @@ Plan **2** as the next step if the owner still wants one place for every colour:
   menus), **Open the Saved colours list**, **Remove all N saved colours** ("Move every colour saved here to the Trash": it names no list, the label names the count).
 - An existing "Colours" list that is the home list is renamed once to "Saved colours" when the
   library is opened (owner decision 2026-12-21, after the first design kept the name): only the exact
-  old default and only the home list, never a list the user renamed, never twice (the
-  `colours_list_renamed` setting), no undo step. It stays the home list by id.
+  old default ("Colours", in English or in the language shown), only the home list, only a list
+  that holds a colour, never onto a name another list has, never a list the user renamed, never
+  twice (the `colours_list_renamed` setting, per settings file), no undo step. It is still found
+  by id, or by its new name when the setting is lost.
 - Not done: the palette chooser of option 2.
