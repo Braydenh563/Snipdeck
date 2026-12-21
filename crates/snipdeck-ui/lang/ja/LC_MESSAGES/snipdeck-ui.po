@@ -2530,6 +2530,10 @@ msgid "Moved {} item to {}"
 msgid_plural "Moved {} items to {}"
 msgstr[0] "{} 件のスニペットを {} に移動しました"
 
+msgid "Moved {} saved colour to the Trash"
+msgid_plural "Moved {} saved colours to the Trash"
+msgstr[0] "{} 件の保存した色をごみ箱へ移動しました"
+
 msgid "Moved “{}” to the Trash"
 msgstr "「{}」をごみ箱に移動しました"
 
@@ -3545,9 +3549,6 @@ msgstr "正規表現"
 msgid "Release to dock"
 msgstr "離すと固定"
 
-msgid "Remove all"
-msgstr "すべて削除"
-
 msgid "Remove formatting"
 msgstr "書式を削除"
 
@@ -3580,6 +3581,10 @@ msgstr "この絞り込みを外す"
 
 msgid "Remove {} from the list"
 msgstr "リストから {} を削除"
+
+msgid "Remove {} saved colour"
+msgid_plural "Remove all {} saved colours"
+msgstr[0] "保存した色 {} 件を削除"
 
 msgid "Removed from Recent"
 msgstr "最近から削除しました"

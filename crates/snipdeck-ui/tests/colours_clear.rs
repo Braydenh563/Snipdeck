@@ -40,6 +40,9 @@ fn swatches(n: u8) -> ModelRc<ColourSwatch> {
     ModelRc::new(VecModel::from(chips))
 }
 
+/// The button names how many colours it takes (the strip shows 24, the list may hold more).
+const REMOVE_ALL: &str = "Remove all 2 saved colours";
+
 fn buttons(h: &Harness<PanelWindow>, label: &'static str) -> Vec<ElementHandle> {
     ElementQuery::from_root(&h.component)
         .match_accessible_role(AccessibleRole::Button)
@@ -54,13 +57,14 @@ fn clear_and_remove_all_show_only_with_colours_fit_the_panel_and_report_their_cl
     let _ = h.render_settled();
     assert_eq!(buttons(&h, "Clear").len(), 0, "no recents: no Clear");
     assert_eq!(
-        buttons(&h, "Remove all").len(),
+        buttons(&h, REMOVE_ALL).len(),
         0,
         "nothing saved: no Remove all"
     );
 
     state.set_recents(swatches(3));
     state.set_saved(swatches(2));
+    state.set_saved_count(2);
     let (cleared, removed) = (Rc::new(Cell::new(0)), Rc::new(Cell::new(0)));
     let c = Rc::clone(&cleared);
     state.on_recents_cleared(move || c.set(c.get() + 1));
@@ -70,7 +74,7 @@ fn clear_and_remove_all_show_only_with_colours_fit_the_panel_and_report_their_cl
 
     for (label, tip) in [
         ("Clear", "Clear the recently used colours"),
-        ("Remove all", "Move every colour saved here to the Trash"),
+        (REMOVE_ALL, "Move every colour saved here to the Trash"),
     ] {
         let found = buttons(&h, label);
         assert_eq!(found.len(), 1, "one {label}");
@@ -86,6 +90,20 @@ fn clear_and_remove_all_show_only_with_colours_fit_the_panel_and_report_their_cl
     assert_eq!((cleared.get(), removed.get()), (1, 1));
 }
 
+/// The button states how many colours the list holds, not how many swatches the strip draws.
+#[test]
+fn remove_all_names_the_whole_count() {
+    let h = open();
+    let state = h.component.global::<ColourState<'_>>();
+    state.set_saved(swatches(3));
+    state.set_saved_count(37);
+    let _ = h.render_settled();
+    assert_eq!(buttons(&h, "Remove all 37 saved colours").len(), 1);
+    state.set_saved_count(1);
+    let _ = h.render_settled();
+    assert_eq!(buttons(&h, "Remove 1 saved colour").len(), 1);
+}
+
 /// Remove all takes its own button away with the last saved colour: the keyboard must land on a stop that is still
 /// there (review of #17), here the format rows, where Enter uses the first row.
 #[test]
@@ -93,6 +111,7 @@ fn after_remove_all_the_keyboard_is_on_the_format_rows() {
     let h = open();
     let state = h.component.global::<ColourState<'_>>();
     state.set_saved(swatches(2));
+    state.set_saved_count(2);
     state.set_formats(ModelRc::new(VecModel::from(vec![ColourFormatRow {
         label: "HEX".into(),
         value: "#0050c8".into(),
@@ -103,15 +122,16 @@ fn after_remove_all_the_keyboard_is_on_the_format_rows() {
     state.on_saved_cleared(move || {
         let ui = weak.unwrap();
         ui.global::<ColourState<'_>>().set_saved(swatches(0));
+        ui.global::<ColourState<'_>>().set_saved_count(0);
     });
     let used = Rc::new(Cell::new(-1));
     let u = Rc::clone(&used);
     state.on_format_used(move |i| u.set(i));
     let _ = h.render_settled();
 
-    buttons(&h, "Remove all")[0].invoke_accessible_default_action();
+    buttons(&h, REMOVE_ALL)[0].invoke_accessible_default_action();
     let _ = h.render_settled();
-    assert_eq!(buttons(&h, "Remove all").len(), 0, "the button went");
+    assert_eq!(buttons(&h, REMOVE_ALL).len(), 0, "the button went");
     for event in [
         WindowEvent::KeyPressed { text: "\n".into() },
         WindowEvent::KeyReleased { text: "\n".into() },
@@ -127,6 +147,7 @@ fn a_remove_all_that_changes_nothing_keeps_the_keyboard_off_the_format_rows() {
     let h = open();
     let state = h.component.global::<ColourState<'_>>();
     state.set_saved(swatches(2));
+    state.set_saved_count(2);
     state.set_formats(ModelRc::new(VecModel::from(vec![ColourFormatRow {
         label: "HEX".into(),
         value: "#0050c8".into(),
@@ -138,10 +159,10 @@ fn a_remove_all_that_changes_nothing_keeps_the_keyboard_off_the_format_rows() {
     state.on_format_used(move |i| u.set(i));
     let _ = h.render_settled();
 
-    buttons(&h, "Remove all")[0].invoke_accessible_default_action();
+    buttons(&h, REMOVE_ALL)[0].invoke_accessible_default_action();
     h.settle();
     assert_eq!(
-        buttons(&h, "Remove all").len(),
+        buttons(&h, REMOVE_ALL).len(),
         1,
         "the colours are still there"
     );

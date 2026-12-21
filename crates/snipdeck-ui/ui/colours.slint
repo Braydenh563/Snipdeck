@@ -168,6 +168,8 @@ export global ColourState {
     in property <string> target;
     in property <bool> eyedropper-available: false;
     in property <bool> has-saved-list: false;
+    // How many colours the home list holds (the strip shows the newest 24): Remove all names it.
+    in property <int> saved-count: 0;
     in property <bool> eyedropper-running: false;
     // "Save to…": every list of every board, then "New list…" and "New palette…" (the host maps the index back).
     in property <[MenuEntry]> save-targets;
@@ -1608,7 +1610,7 @@ export component ColoursView inherits Rectangle {
                 // Remove all: every colour of the Saved colours list goes to the Trash as one step (the toast has Undo).
                 SectionTitle {
                     text: @tr("Saved");
-                    action: ColourState.saved.length > 0 ? @tr("Remove all") : "";
+                    action: ColourState.saved-count > 0 ? @tr("Remove {} saved colour" | "Remove all {} saved colours" % ColourState.saved-count, ColourState.saved-count) : "";
                     action-tip: @tr("Move every colour saved here to the Trash");
                     acted => {
                         ColourState.saved-cleared();

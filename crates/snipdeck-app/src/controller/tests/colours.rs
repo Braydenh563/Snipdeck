@@ -185,13 +185,34 @@ fn remove_all_trashes_every_saved_colour_as_one_undo_step() {
     assert_eq!(items_of(&w, list).len(), 0);
     let toast = w.ctl.view().toast.expect("toast");
     assert!(toast.undo, "one Undo for the lot");
-    assert_eq!(toast.message, ToastMessage::ItemsTrashed { count: 2 });
+    assert_eq!(toast.message, ToastMessage::SavedColoursTrashed { count: 2 });
     w.ctl.undo();
     assert_eq!(w.ctl.colour_view().saved, [red, BLUE]);
     // Nothing saved: nothing happens.
     w.ctl.delete_all_saved_colours();
     w.ctl.delete_all_saved_colours();
     assert_eq!(w.ctl.colour_view().saved, []);
+}
+
+/// The strip shows the newest 24, but Remove all takes every colour: the view counts them all and the toast says how
+/// many went (owner decision 2026-12-21).
+#[test]
+fn remove_all_counts_every_saved_colour_not_only_the_strip() {
+    let mut w = world();
+    assert_eq!(w.ctl.colour_view().saved_total, 0);
+    for red in 0..30u8 {
+        assert!(w.ctl.save_colour(Rgba8::rgb(red, 0, 0), SaveTarget::Home));
+    }
+    let view = w.ctl.colour_view();
+    assert_eq!((view.saved.len(), view.saved_total), (24, 30));
+    w.ctl.delete_all_saved_colours();
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::SavedColoursTrashed { count: 30 }
+    );
+    assert_eq!(w.ctl.colour_view().saved_total, 0);
+    w.ctl.undo();
+    assert_eq!(w.ctl.colour_view().saved_total, 30);
 }
 
 /// A list holds what the user put there: Remove all takes the colours and nothing else (review of #17).
@@ -208,7 +229,7 @@ fn remove_all_leaves_a_snippet_that_is_not_a_colour_in_the_list() {
     assert_eq!(left, ["a plain note"]);
     assert_eq!(
         w.ctl.view().toast.expect("toast").message,
-        ToastMessage::ItemsTrashed { count: 1 }
+        ToastMessage::SavedColoursTrashed { count: 1 }
     );
     w.ctl.undo();
     assert_eq!(items_of(&w, list).len(), 2);
@@ -387,33 +408,79 @@ fn view_list_leaves_the_tab_and_is_off_until_a_list_exists() {
     assert_eq!(view.tabs[view.current_tab].id, list);
 }
 
+/// Owner decision 2026-12-21: a library that already has the list "Colours" gets it renamed once to "Saved colours".
 #[test]
-fn a_list_an_older_version_named_colours_stays_the_home_and_keeps_its_name() {
+fn a_home_list_an_older_version_named_colours_is_renamed_once_at_upgrade() {
     let mut w = world();
     // An older version made the home list under "Colours".
     w.ctl.set_colours_list_name("Colours", "");
     assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
     let old = colours_list(&w).unwrap();
-    w.ctl.set_colours_list_name("Saved colours", "Colours");
-    // Remembered by id, or found by the old name when the setting is gone: never a second list.
-    for (n, red) in [(2, 255), (3, 254)] {
-        assert!(w.ctl.save_colour(Rgba8::rgb(red, 0, 0), SaveTarget::Home));
-        assert_eq!(colours_list(&w), Some(old));
-        assert_eq!(items_of(&w, old).len(), n);
-        w.ctl.update_settings(|s| s.colour_save_list = None);
-    }
-    let board = w.ctl.store().boards().unwrap()[0].id;
-    let lists = w.ctl.store().lists(board).unwrap();
-    assert_eq!(
-        lists
-            .iter()
+    let name_of = |w: &World| {
+        let board = w.ctl.store().boards().unwrap()[0].id;
+        w.ctl
+            .store()
+            .lists(board)
+            .unwrap()
+            .into_iter()
             .filter(|l| l.id == old)
-            .map(|l| l.name.as_str())
-            .collect::<Vec<_>>(),
-        ["Colours"],
-        "the list keeps the name it has"
-    );
-    assert!(lists.iter().all(|l| l.name.as_str() != "Saved colours"));
+            .map(|l| l.name.as_str().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(name_of(&w), ["Colours"]);
+    w.ctl.update_settings(|s| s.colours_list_renamed = false);
+    // The upgrade: the words arrive, the list is renamed, still the home, no second list.
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    assert_eq!(name_of(&w), ["Saved colours"]);
+    assert!(w.ctl.settings().colours_list_renamed);
+    assert_eq!(colours_list(&w), Some(old));
+    assert_eq!(w.ctl.colour_view().saved, [BLUE]);
+    let undoable = w.ctl.view().toast.is_none();
+    assert!(undoable, "a migration says nothing");
+    // A second open changes nothing (the stamp did not move either).
+    let stamp = |w: &World| w.ctl.store().list(old).unwrap().updated_at;
+    let before = stamp(&w);
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    assert_eq!(name_of(&w), ["Saved colours"]);
+    assert_eq!(stamp(&w), before);
+    // Saving still goes to the same list.
+    assert!(w.ctl.save_colour(Rgba8::rgb(255, 0, 0), SaveTarget::Home));
+    assert_eq!(colours_list(&w), Some(old));
+    assert_eq!(items_of(&w, old).len(), 2);
+}
+
+/// Only the exact old default of the home list: a list the user renamed, a list called "Colours" that is not the
+/// home, and a name the user gave back to "Colours" after the one rename are all left alone.
+#[test]
+fn the_one_time_rename_leaves_a_renamed_list_and_a_non_home_colours_list_alone() {
+    // The home list was renamed by the user: found by id, not touched.
+    let mut w = world();
+    w.ctl.set_colours_list_name("Colours", "");
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
+    let home = colours_list(&w).unwrap();
+    assert!(w.ctl.rename_palette(home, "Brand blues"));
+    w.ctl.update_settings(|s| s.colours_list_renamed = false);
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    assert_eq!(w.ctl.store().list(home).unwrap().name.as_str(), "Brand blues");
+    assert!(w.ctl.settings().colours_list_renamed);
+
+    // A user who gives the home list the old name back after the one rename keeps it.
+    assert!(w.ctl.rename_palette(home, "Colours"));
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    assert_eq!(w.ctl.store().list(home).unwrap().name.as_str(), "Colours");
+
+    // A "Colours" list that is not the home list (the setting points at another list): left alone.
+    let mut w = world();
+    w.ctl.set_colours_list_name("Colours", "");
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
+    let colours = colours_list(&w).unwrap();
+    let links = w.links_list.to_string();
+    w.ctl.update_settings(|s| {
+        s.colour_save_list = Some(links);
+        s.colours_list_renamed = false;
+    });
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    assert_eq!(w.ctl.store().list(colours).unwrap().name.as_str(), "Colours");
 }
 
 /// Both names exist (an old "Colours" list and a newer "Saved colours" one) and the setting is gone: the current name

@@ -317,6 +317,7 @@ impl Glue {
             state.set_previous_label(t.invoke_previous_colour(p.to_hex().into()));
         }
         state.set_has_saved_list(view.has_saved_list);
+        state.set_saved_count(i32::try_from(view.saved_total).unwrap_or(i32::MAX));
         state.set_eyedropper_available(eyedropper.0);
         state.set_eyedropper_running(eyedropper.1);
         // "Save to…": every list of every board, then "New list…" and "New palette…".

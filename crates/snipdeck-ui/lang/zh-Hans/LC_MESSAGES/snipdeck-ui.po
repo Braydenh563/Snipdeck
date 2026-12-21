@@ -2530,6 +2530,10 @@ msgid "Moved {} item to {}"
 msgid_plural "Moved {} items to {}"
 msgstr[0] "已将 {} 个片段移到 {}"
 
+msgid "Moved {} saved colour to the Trash"
+msgid_plural "Moved {} saved colours to the Trash"
+msgstr[0] "已将 {} 个已保存的颜色移到回收站"
+
 msgid "Moved “{}” to the Trash"
 msgstr "已将“{}”移到回收站"
 
@@ -3545,9 +3549,6 @@ msgstr "正则表达式"
 msgid "Release to dock"
 msgstr "松开即可停靠"
 
-msgid "Remove all"
-msgstr "全部移除"
-
 msgid "Remove formatting"
 msgstr "清除格式"
 
@@ -3580,6 +3581,10 @@ msgstr "移除此筛选"
 
 msgid "Remove {} from the list"
 msgstr "从列表中移除 {}"
+
+msgid "Remove {} saved colour"
+msgid_plural "Remove all {} saved colours"
+msgstr[0] "移除全部 {} 个已保存的颜色"
 
 msgid "Removed from Recent"
 msgstr "已从“最近”中移除"

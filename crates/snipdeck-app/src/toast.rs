@@ -598,6 +598,11 @@ pub enum ToastMessage {
     PickerRecentsCleared,
     /// "Recent colours cleared" (with Undo): Clear beside "Recently used" on the Colours tab.
     ColourRecentsCleared,
+    /// "Moved 37 saved colours to the Trash" (with Undo): Remove all beside "Saved" on the Colours tab.
+    SavedColoursTrashed {
+        /// How many.
+        count: usize,
+    },
     /// "File moved or deleted": a Recent entry’s files are gone from where they were copied.
     FileMoved,
     /// "Some files were left out: together they are over 64 MB": a files entry passes the total cap.

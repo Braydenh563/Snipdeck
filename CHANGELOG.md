@@ -18,6 +18,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- **The saved colours list has one name.** The list the Colours tab saves to is called **Saved colours**; a library whose list is still called **Colours** has it renamed once, automatically, the first time this version opens it (a list you renamed is left alone). **Remove all** beside Saved now says how many it removes ("Remove all 37 saved colours") and so does the message that offers Undo.
 - A large import or restore no longer freezes the window: it is written in the background, all of it or none, and edits wait until it is done.
 - The Picker keeps one height: it no longer grows and shrinks with the number of results as you type or switch the filters under the search box. Only the F3 preview adds height.
 - **The global shortcuts are easier to find.** The tray menu now shows the shortcut beside Open Panel, Open Picker and Take screenshot, and hovering the tray icon names the Panel and Picker shortcuts. They follow what you set in Settings.

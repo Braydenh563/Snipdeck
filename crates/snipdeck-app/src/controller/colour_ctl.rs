@@ -71,6 +71,8 @@ pub struct ColourView {
     pub recents: Vec<Rgba8>,
     /// The newest colours of the home list, newest first.
     pub saved: Vec<Rgba8>,
+    /// How many colours the home list holds (Remove all takes them all, not only the strip).
+    pub saved_total: usize,
     /// The picker is open.
     pub picker_open: bool,
     /// Wheel or square.
@@ -106,6 +108,7 @@ where
             scheme: self.settings.colour_scheme,
             recents: ColourRecents::from_saved(&self.settings.colours_recent).list(),
             saved: self.saved_colours().into_iter().map(|(_, c)| c).collect(),
+            saved_total: self.saved_total(),
             has_saved_list: self.home_list_id().is_some(),
             picker_open: self.settings.colour_adjust_open,
             style: self.settings.colour_picker_style,
@@ -119,6 +122,39 @@ where
         name.clone_into(&mut self.colours_list_name);
         legacy.clone_into(&mut self.colours_list_legacy_name);
         self.clear_colour_caches();
+        self.rename_legacy_home_list();
+    }
+
+    /// Once per library: the home list that still carries the name older versions gave it
+    /// ("Colours") is renamed to the current name ("Saved colours"), so the words on the tab name
+    /// a list that exists. Only the home list and only the exact old default: a list the user
+    /// renamed, or another list called "Colours", stays. Not an undo step (a migration, not an
+    /// edit); the flag is set at the first check, so a later rename back to "Colours" sticks.
+    fn rename_legacy_home_list(&mut self) {
+        let (name, legacy) = (&self.colours_list_name, &self.colours_list_legacy_name);
+        if self.settings.colours_list_renamed
+            || name.is_empty()
+            || legacy.is_empty()
+            || name == legacy
+        {
+            return;
+        }
+        let renamed = self.home_list_id().and_then(|id| {
+            let mut list = self.store.list(id).ok()?;
+            if list.name.as_str() != legacy.as_str() {
+                return None;
+            }
+            list.name = Name::new(name.as_str()).ok()?;
+            list.updated_at = self.clock.now();
+            self.store.update_list(&list).ok()?;
+            Some(())
+        });
+        self.update_settings(|s| s.colours_list_renamed = true);
+        if renamed.is_some() {
+            self.clear_colour_caches();
+            self.main.mark_stale();
+            self.library_changed();
+        }
     }
 
     /// Makes `c` the colour being looked at. Not a use: no recents push.
@@ -319,7 +355,7 @@ where
                     .collect()
             })
             .unwrap_or_default();
-        self.trash_items(&ids);
+        self.trash_items_with(&ids, |count| ToastMessage::SavedColoursTrashed { count });
     }
 
     /// Forgets every recently used emoji, symbol and colour ("Clear recently used emoji and
@@ -541,6 +577,7 @@ where
     /// Forgets what the colour view kept: the saved colours and the home list.
     pub(super) fn clear_colour_caches(&self) {
         self.colour_saved_cache.take();
+        self.colour_saved_total.set(None);
         self.colour_home_cache.set(HomeCache::Unknown);
     }
 
@@ -699,6 +736,20 @@ where
         }
         let found = self.read_saved_colours();
         *self.colour_saved_cache.borrow_mut() = Some(found.clone());
+        found
+    }
+
+    /// How many colour items the home list holds, not only the newest the strip shows.
+    fn saved_total(&self) -> usize {
+        if let Some(kept) = self.colour_saved_total.get() {
+            return kept;
+        }
+        let found = self.home_list_id().map_or(0, |list| {
+            self.store
+                .items(list)
+                .map_or(0, |items| items.iter().filter(|i| colour_of(i).is_some()).count())
+        });
+        self.colour_saved_total.set(Some(found));
         found
     }
 

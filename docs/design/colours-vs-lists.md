@@ -33,8 +33,8 @@ labels, favourites, hotkeys, Trash and Undo, sync, export. No second store, no s
 
 **1. One name (wording only).** The home list is made as **Saved colours**; every control that
 points at it says so ("Save to Saved colours", "Open the Saved colours list"). "Colours" then only
-ever means the tab. A list an older version made as "Colours" is still found and keeps its name
-(the owner can rename it; it is remembered by id). Cost: small, no data change.
+ever means the tab. A list an older version made as "Colours" is renamed once to "Saved colours"
+(see the decision below). Cost: small, no data change.
 
 **2. The Colours tab is where colours are browsed.** Keep colours as items, but give the tab a
 "Saved" section with a chooser: Saved colours, each palette, each list that holds colours ("sort by
@@ -55,7 +55,9 @@ Plan **2** as the next step if the owner still wants one place for every colour:
 
 - The first save makes the list **Saved colours** (translated in every language).
 - Controls name it: **Save to the Saved colours list (Ctrl+S)**, **Save to Saved colours** (swatch
-  menus), **Open the Saved colours list**, **Remove all** ("Move every colour saved here to the Trash": it names no list).
-- An existing "Colours" list keeps its name and stays the home list (by id, or by its old name when
-  the setting is lost). Nothing is renamed behind the owner's back.
+  menus), **Open the Saved colours list**, **Remove all N saved colours** ("Move every colour saved here to the Trash": it names no list, the label names the count).
+- An existing "Colours" list that is the home list is renamed once to "Saved colours" when the
+  library is opened (owner decision 2026-12-21, after the first design kept the name): only the exact
+  old default and only the home list, never a list the user renamed, never twice (the
+  `colours_list_renamed` setting), no undo step. It stays the home list by id.
 - Not done: the palette chooser of option 2.

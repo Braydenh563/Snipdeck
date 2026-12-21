@@ -2545,6 +2545,11 @@ msgid_plural "Moved {} items to {}"
 msgstr[0] "{} Textbaustein nach {} verschoben"
 msgstr[1] "{} Textbausteine nach {} verschoben"
 
+msgid "Moved {} saved colour to the Trash"
+msgid_plural "Moved {} saved colours to the Trash"
+msgstr[0] "{} gespeicherte Farbe in den Papierkorb verschoben"
+msgstr[1] "{} gespeicherte Farben in den Papierkorb verschoben"
+
 msgid "Moved “{}” to the Trash"
 msgstr "Verschoben in den Papierkorb: „{}“"
 
@@ -3564,9 +3569,6 @@ msgstr "Regulärer Ausdruck"
 msgid "Release to dock"
 msgstr "Loslassen zum Andocken"
 
-msgid "Remove all"
-msgstr "Alle entfernen"
-
 msgid "Remove formatting"
 msgstr "Formatierung entfernen"
 
@@ -3599,6 +3601,11 @@ msgstr "Diesen Filter entfernen"
 
 msgid "Remove {} from the list"
 msgstr "{} aus der Liste entfernen"
+
+msgid "Remove {} saved colour"
+msgid_plural "Remove all {} saved colours"
+msgstr[0] "{} gespeicherte Farbe entfernen"
+msgstr[1] "Alle {} gespeicherten Farben entfernen"
 
 msgid "Removed from Recent"
 msgstr "Aus „Zuletzt verwendet“ entfernt"
