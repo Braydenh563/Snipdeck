@@ -1444,6 +1444,7 @@ fn reopen_or_quit(
 ) -> Result<(Store, Option<Toast>), String> {
     use snipdeck_app::open_failure::{self, Choice};
     let mut error = error;
+    let mut aside_failed = false;
     loop {
         let message = format!("{}: {error}", folder.display());
         let choice = open_failure::ask(
@@ -1453,6 +1454,7 @@ fn reopen_or_quit(
             settings.theme,
             &platform::system_look().read(),
             &settings.language,
+            aside_failed,
         );
         // No window: the message box in `main` is what is left.
         let Some(choice) = choice else {
@@ -1467,10 +1469,12 @@ fn reopen_or_quit(
                 FAILURE_SHOWN.store(false, std::sync::atomic::Ordering::Relaxed);
                 return Ok(opened);
             }
-            // The move did not work either (nothing moved, or it was undone): say so and ask again.
+            // The move did not work either (nothing moved, or it was undone): the window comes
+            // back with the new cause and says the library could not be moved.
             Err(e) => {
                 snipdeck_app::warn!("{message}; setting it aside failed: {e}");
                 error = e;
+                aside_failed = true;
             }
         }
     }

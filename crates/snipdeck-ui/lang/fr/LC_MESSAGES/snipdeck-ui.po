@@ -113,7 +113,7 @@ msgid "A placeholder like {} asks for a value each time the item is used."
 msgstr "Un espace réservé comme {} demande une valeur à chaque utilisation de l’extrait."
 
 msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your Snipdeck folder. The details below say which files to put back."
-msgstr ""
+msgstr "Une reconstruction de votre bibliothèque a été interrompue, et Snipdeck n’a pas pu l’annuler tout seul. Rien n’a été supprimé. Votre bibliothèque se trouve dans un dossier dont le nom commence par « snipdeck.damaged » dans votre dossier Snipdeck. Les détails ci-dessous indiquent quels fichiers remettre en place."
 
 msgid "A small window you can drag anywhere."
 msgstr "Une petite fenêtre que vous pouvez faire glisser n’importe où."
@@ -373,7 +373,7 @@ msgid "Another program already uses {}."
 msgstr "Un autre programme utilise déjà {}."
 
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
-msgstr ""
+msgstr "Un autre programme utilise votre bibliothèque Snipdeck, Snipdeck ne peut donc pas l’ouvrir. Fermez tout autre Snipdeck et tout programme qui a le dossier ouvert, puis relancez Snipdeck."
 
 msgid "Anywhere in Windows"
 msgstr "Partout dans Windows"
@@ -1081,7 +1081,7 @@ msgid "Couldn’t open the folder"
 msgstr "Impossible d'ouvrir le dossier"
 
 msgid "Couldn’t open the folder. Open it yourself in your file manager."
-msgstr ""
+msgstr "Impossible d’ouvrir le dossier. Ouvrez-le vous-même dans votre gestionnaire de fichiers."
 
 msgid "Couldn’t open the link"
 msgstr "Impossible d'ouvrir le lien"
@@ -2478,9 +2478,6 @@ msgstr "Descendre"
 msgid "Move group to list…"
 msgstr "Déplacer le groupe vers la liste…"
 
-msgid "Move it and start"
-msgstr ""
-
 msgid "Move its items to"
 msgstr "Déplacer ses extraits vers"
 
@@ -3669,11 +3666,8 @@ msgstr "Recommencer la pile à coller"
 msgid "Restore"
 msgstr "Restaurer"
 
-msgid "Restore from a backup?"
-msgstr ""
-
 msgid "Restore from backup…"
-msgstr ""
+msgstr "Restaurer depuis une sauvegarde…"
 
 msgid "Restore selected item"
 msgstr "Restaurer l’extrait sélectionné"
@@ -4021,6 +4015,9 @@ msgstr "Définissez un raccourci Coller le suivant dans les Paramètres"
 msgid "Set a Paste next shortcut…"
 msgstr "Définir un raccourci Coller le suivant…"
 
+msgid "Set library aside and start"
+msgstr "Mettre la bibliothèque de côté et démarrer"
+
 msgid "Set master password"
 msgstr "Définir le mot de passe principal"
 
@@ -4198,6 +4195,9 @@ msgstr "Snipdeck ne peut pas lire ce fichier. Il est peut-être utilisé ou prot
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck ne peut pas surveiller le presse-papiers, donc Récents reste vide. Redémarrez Snipdeck pour réessayer."
 
+msgid "Snipdeck couldn’t move your library aside, so it is still where it was."
+msgstr "Snipdeck n’a pas pu mettre votre bibliothèque de côté, elle est donc toujours à sa place."
+
 msgid "Snipdeck couldn’t open that. Check that it still exists."
 msgstr "Snipdeck n’a pas pu ouvrir ce fichier. Vérifiez qu’il existe toujours."
 
@@ -4205,7 +4205,7 @@ msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr "Snipdeck n’a pas pu ouvrir la clé de chiffrement, rien n’a donc été enregistré."
 
 msgid "Snipdeck couldn’t open your library"
-msgstr ""
+msgstr "Snipdeck n’a pas pu ouvrir votre bibliothèque"
 
 msgid "Snipdeck couldn’t read that folder."
 msgstr "Snipdeck n’a pas pu lire ce dossier."
@@ -4214,7 +4214,7 @@ msgid "Snipdeck couldn’t read your encryption key, so the master password can�
 msgstr "Snipdeck n’a pas pu lire votre clé de chiffrement : le mot de passe principal ne peut donc pas être défini ni modifié pour le moment. Redémarrez Snipdeck pour réessayer."
 
 msgid "Snipdeck couldn’t read your library. Start Snipdeck again. If this keeps happening, restart your computer, then restore from a backup."
-msgstr ""
+msgstr "Snipdeck n’a pas pu lire votre bibliothèque. Relancez Snipdeck. Si le problème persiste, redémarrez votre ordinateur, puis restaurez une sauvegarde."
 
 msgid "Snipdeck couldn’t save a draft of what you typed."
 msgstr "Snipdeck n’a pas pu enregistrer un brouillon de ce que vous avez tapé."
@@ -4223,13 +4223,13 @@ msgid "Snipdeck couldn’t save this item. Nothing was changed."
 msgstr "Snipdeck n’a pas pu enregistrer cet extrait. Rien n’a été modifié."
 
 msgid "Snipdeck couldn’t start"
-msgstr ""
+msgstr "Snipdeck n’a pas pu démarrer"
 
 msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your Snipdeck folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your Snipdeck folder."
 msgstr "Snipdeck n’a pas pu démarrer.\n\n{}\n\nRien n’a été supprimé. Fermez tout programme qui pourrait utiliser votre dossier Snipdeck, vérifiez que le dossier n’est pas en lecture seule, puis relancez Snipdeck. Si vous êtes revenu à une version plus ancienne, installez la plus récente. Vos sauvegardes se trouvent dans le dossier backups de votre dossier Snipdeck."
 
 msgid "Snipdeck couldn’t update your library for this version. Your library was left as it was. Start Snipdeck again. If this keeps happening, restore from a backup, or go back to the version you used before."
-msgstr ""
+msgstr "Snipdeck n’a pas pu mettre à jour votre bibliothèque pour cette version. Votre bibliothèque est restée telle quelle. Relancez Snipdeck. Si le problème persiste, restaurez une sauvegarde ou revenez à la version que vous utilisiez avant."
 
 msgid "Snipdeck couldn’t write to your library. Check that the disk has room."
 msgstr "Snipdeck n’a pas pu écrire dans votre bibliothèque. Vérifiez que le disque a de la place."
@@ -4237,8 +4237,8 @@ msgstr "Snipdeck n’a pas pu écrire dans votre bibliothèque. Vérifiez que le
 msgid "Snipdeck found a problem in your library. Export a copy to be safe."
 msgstr "Snipdeck a trouvé un problème dans votre bibliothèque. Exportez une copie par précaution."
 
-msgid "Snipdeck found no backup in your backups folder. It will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
-msgstr ""
+msgid "Snipdeck found no backup in your backups folder."
+msgstr "Snipdeck n’a trouvé aucune sauvegarde dans votre dossier de sauvegardes."
 
 msgid "Snipdeck has no account, no server and no telemetry, and it opens no network port. Nothing you save leaves this PC."
 msgstr "Snipdeck n’a ni compte, ni serveur, ni télémétrie, et n’ouvre aucun port réseau. Rien de ce que vous enregistrez ne quitte ce PC."
@@ -4259,7 +4259,7 @@ msgid "Snipdeck is still running. Press {} or click the tray icon to bring the P
 msgstr "Snipdeck est toujours en cours d’exécution. Appuyez sur {} ou cliquez sur l’icône de la zone de notification pour faire revenir le panneau."
 
 msgid "Snipdeck isn’t allowed to write to its folder, so it can’t open your library. Check that the folder isn’t read-only and that your account may change it, then start Snipdeck again."
-msgstr ""
+msgstr "Snipdeck n’a pas le droit d’écrire dans son dossier, il ne peut donc pas ouvrir votre bibliothèque. Vérifiez que le dossier n’est pas en lecture seule et que votre compte peut le modifier, puis relancez Snipdeck."
 
 msgid "Snipdeck keeps its own copy of the file."
 msgstr "Snipdeck garde sa propre copie du fichier."
@@ -4282,8 +4282,8 @@ msgstr "Snipdeck enregistre une copie de votre bibliothèque une fois par jour e
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck reste dans la zone de notification pour que les raccourcis fonctionnent après la connexion."
 
-msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted. Then use Settings > Backups and your data > Restore to bring back a backup."
-msgstr ""
+msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
+msgstr "Snipdeck va déplacer votre bibliothèque dans un nouveau dossier à l’intérieur de votre dossier Snipdeck et démarrer avec une bibliothèque vide. Rien n’est supprimé."
 
 msgid "Snipdeck: search items"
 msgstr "Snipdeck : rechercher des extraits"
@@ -4330,6 +4330,9 @@ msgstr "Carré"
 msgid "Star"
 msgstr "Étoile"
 
+msgid "Start a new library…"
+msgstr "Démarrer une nouvelle bibliothèque…"
+
 msgid "Start again from the first item (no shortcut: Settings > Shortcuts)"
 msgstr "Recommencer au premier extrait (aucun raccourci : Paramètres > Raccourcis)"
 
@@ -4347,6 +4350,9 @@ msgstr "Commencez à taper dans le panneau ou la fenêtre principale pour filtre
 
 msgid "Start with Windows"
 msgstr "Démarrer avec Windows"
+
+msgid "Start with a new library?"
+msgstr "Démarrer avec une nouvelle bibliothèque ?"
 
 msgid "Starts the paste stack over from its first item. Off until you choose one."
 msgstr "Reprend la pile à coller au premier extrait. Désactivé tant que vous n’en choisissez pas un."
@@ -4620,7 +4626,7 @@ msgid "The colour pick timed out"
 msgstr "La sélection de couleur a expiré"
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
-msgstr ""
+msgstr "Le disque est plein, Snipdeck ne peut donc pas ouvrir votre bibliothèque. Votre bibliothèque est restée telle quelle. Libérez de l’espace, puis relancez Snipdeck."
 
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr "La boîte de dialogue de fichiers n’a pas pu s’ouvrir. Saisissez plutôt le chemin."
@@ -4895,6 +4901,9 @@ msgstr "Titre : {}"
 
 msgid "Titles, text and labels all count."
 msgstr "Les titres, le texte et les étiquettes comptent tous."
+
+msgid "To bring a backup back afterwards, use Settings > Backups and your data > Restore."
+msgstr "Pour récupérer ensuite une sauvegarde, utilisez Paramètres > Sauvegardes et vos données > Restaurer."
 
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Pour coller plusieurs extraits dans l’ordre, ouvrez le menu d’un extrait et choisissez Ajouter à la pile à coller."
@@ -5386,7 +5395,7 @@ msgid "Your Snipdeck data folder is on a network drive. A share can copy the lib
 msgstr "Le dossier de données de Snipdeck est sur un lecteur réseau. Un partage peut copier la bibliothèque à moitié ou l’ouvrir sur deux ordinateurs à la fois, ce qui peut l’endommager. Gardez la bibliothèque sur un disque local et placez-y les sauvegardes."
 
 msgid "Your Snipdeck folder"
-msgstr ""
+msgstr "Votre dossier Snipdeck"
 
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "Votre code PIN, visage ou empreinte Windows Hello a changé. Déverrouillez une fois avec votre mot de passe pour reconfigurer Windows Hello."
@@ -5422,7 +5431,7 @@ msgid "Your library was rebuilt, but the cleanup failed. Snipdeck will finish it
 msgstr "Votre bibliothèque a été reconstruite, mais le nettoyage a échoué. Snipdeck le terminera au prochain démarrage."
 
 msgid "Your library was saved by a newer version of Snipdeck, and this version can’t read it. Nothing was changed. Install the newest Snipdeck, then start it again."
-msgstr ""
+msgstr "Votre bibliothèque a été enregistrée par une version plus récente de Snipdeck, que cette version ne peut pas lire. Rien n’a été modifié. Installez le dernier Snipdeck, puis relancez-le."
 
 msgid "Your old library is kept in the folder {}."
 msgstr "Votre ancienne bibliothèque est conservée dans le dossier {}."

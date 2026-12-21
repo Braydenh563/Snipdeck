@@ -75,12 +75,13 @@ fn button(label: &str) -> (String, String) {
     ("Button".to_string(), label.to_string())
 }
 
-const LABELS: [&str; 5] = [
+const LABELS: [&str; 6] = [
     "Restore from backup…",
+    "Start a new library…",
     "Open data folder",
     "Quit",
     "Back",
-    "Move it and start",
+    "Set library aside and start",
 ];
 
 /// The buttons on screen, of every label the window has, in the order above.
@@ -109,6 +110,48 @@ fn a_restore_is_offered_only_when_it_can_help() {
         );
         let (ui, _) = open(false, 1.0);
         assert_eq!(buttons(&ui), ["Open data folder", "Quit"]);
+    });
+}
+
+#[test]
+fn without_a_backup_the_button_says_what_it_does() {
+    on_ui_thread(|| {
+        let (ui, _) = open(true, 1.0);
+        ui.set_has_backup(false);
+        slint::platform::update_timers_and_animations();
+        // Nothing to restore: the entry is not called "Restore", and the question is the same.
+        assert_eq!(
+            buttons(&ui),
+            ["Start a new library…", "Open data folder", "Quit"]
+        );
+        ui.set_confirming(true);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(buttons(&ui), ["Back", "Set library aside and start"]);
+    });
+}
+
+#[test]
+fn the_question_is_named_for_what_the_button_does() {
+    on_ui_thread(|| {
+        let (ui, _) = open(true, 1.0);
+        ui.set_confirming(true);
+        slint::platform::update_timers_and_animations();
+        let said = |text: &str| ElementHandle::find_by_accessible_label(&ui, text).count() > 0;
+        assert!(said("Start with a new library?"));
+        assert!(!said("Restore from a backup?"));
+    });
+}
+
+#[test]
+fn a_move_that_failed_is_said_above_the_cause() {
+    on_ui_thread(|| {
+        let (ui, _) = open(true, 1.0);
+        let line = "Snipdeck couldn’t move your library aside, so it is still where it was.";
+        let said = || ElementHandle::find_by_accessible_label(&ui, line).count() > 0;
+        assert!(!said(), "not before a move was tried");
+        ui.set_aside_failed(true);
+        slint::platform::update_timers_and_animations();
+        assert!(said());
     });
 }
 
@@ -153,7 +196,7 @@ fn a_restore_asks_once_more_and_back_or_esc_returns() {
         tap(&ui, "\n");
         assert!(ui.get_confirming());
         assert!(said.borrow().is_empty(), "nothing is answered yet");
-        assert_eq!(buttons(&ui), ["Back", "Move it and start"]);
+        assert_eq!(buttons(&ui), ["Back", "Set library aside and start"]);
         // The safe answer has the focus: Enter goes back, and so does Esc.
         assert_eq!(focus_name(&ui), button("Back"));
         tap(&ui, "\n");
@@ -168,7 +211,7 @@ fn a_restore_asks_once_more_and_back_or_esc_returns() {
 
         ui.set_confirming(true);
         slint::platform::update_timers_and_animations();
-        while focus_name(&ui) != button("Move it and start") {
+        while focus_name(&ui) != button("Set library aside and start") {
             tap(&ui, &key(Key::Tab));
         }
         tap(&ui, "\n");

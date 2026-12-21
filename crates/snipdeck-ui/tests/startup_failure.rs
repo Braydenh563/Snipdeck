@@ -4,6 +4,7 @@
 //!
 //! Goldens: `UPDATE_GOLDEN=1 cargo test -p snipdeck-ui --test startup_failure`, then look at every PNG.
 
+use i_slint_backend_testing::ElementHandle;
 use slint::{ComponentHandle, LogicalSize};
 use snipdeck_ui::{
     StartupFailureWindow, SystemLook, ToastTexts,
@@ -62,11 +63,38 @@ fn disk_full_offers_no_restore() {
     );
 }
 
+/// Opens the question the way a person does (the button), so the focus lands on Back.
+fn ask_to_start_new(h: &Harness<StartupFailureWindow>, label: &str) {
+    // The window's first focus (on Quit) happens at its first frame, before anyone can click.
+    let _ = h.render_settled();
+    ElementHandle::find_by_accessible_label(&h.component, label)
+        .next()
+        .expect("the button")
+        .invoke_accessible_default_action();
+    h.settle();
+    assert!(h.component.get_confirming());
+}
+
 #[test]
 fn the_restore_question() {
     let h = window(3, true, false, 1.0);
-    h.component.set_confirming(true);
+    ask_to_start_new(&h, "Restore from backup…");
     assert_golden("startup-failure-confirm-light", &render(&h));
+}
+
+#[test]
+fn the_question_without_a_backup() {
+    let h = window(3, true, false, 1.0);
+    h.component.set_has_backup(false);
+    ask_to_start_new(&h, "Start a new library…");
+    assert_golden("startup-failure-confirm-no-backup-light", &render(&h));
+}
+
+#[test]
+fn a_move_that_failed() {
+    let h = window(4, false, false, 1.0);
+    h.component.set_aside_failed(true);
+    assert_golden("startup-failure-aside-failed-light", &render(&h));
 }
 
 #[test]

@@ -31,6 +31,8 @@ export component StartupFailureWindow inherits Window {
     in property <bool> has-backup: false;
     // The file manager did not open the folder.
     in property <bool> open-folder-failed: false;
+    // "Start a new library" was tried and the move did not work (nothing moved, or it was undone).
+    in property <bool> aside-failed: false;
     // The second step: "Restore from backup" was chosen and waits for a yes.
     in-out property <bool> confirming: false;
     // Goes up each time the host wants the keyboard on the safe button (the window shown).
@@ -72,7 +74,7 @@ export component StartupFailureWindow inherits Window {
             accessible-role: groupbox;
             accessible-label: @tr("Snipdeck couldn’t start");
             Text {
-                text: root.confirming ? @tr("Restore from a backup?") : @tr("Snipdeck couldn’t open your library");
+                text: root.confirming ? @tr("Start with a new library?") : @tr("Snipdeck couldn’t open your library");
                 color: Theme.text-primary;
                 font-family: Fonts.sans;
                 font-size: Type.lg;
@@ -82,6 +84,16 @@ export component StartupFailureWindow inherits Window {
             }
             if !root.confirming: VerticalLayout {
                 spacing: Space.s3;
+                if root.aside-failed: Text {
+                    text: @tr("Snipdeck couldn’t move your library aside, so it is still where it was.");
+                    color: Theme.danger-fg;
+                    font-family: Fonts.sans;
+                    font-size: Type.base;
+                    font-weight: Type.semibold;
+                    wrap: word-wrap;
+                    accessible-role: AccessibleRole.text;
+                    accessible-live-region: polite;
+                }
                 Text {
                     text: root.message;
                     color: Theme.text-primary;
@@ -141,10 +153,18 @@ export component StartupFailureWindow inherits Window {
             if root.confirming: VerticalLayout {
                 spacing: Space.s3;
                 Text {
-                    text: root.has-backup
-                        ? @tr("Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted. Then use Settings > Backups and your data > Restore to bring back a backup.")
-                        : @tr("Snipdeck found no backup in your backups folder. It will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted.");
+                    text: @tr("Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted.");
                     color: Theme.text-primary;
+                    font-family: Fonts.sans;
+                    font-size: Type.base;
+                    wrap: word-wrap;
+                    accessible-role: AccessibleRole.text;
+                }
+                Text {
+                    text: root.has-backup
+                        ? @tr("To bring a backup back afterwards, use Settings > Backups and your data > Restore.")
+                        : @tr("Snipdeck found no backup in your backups folder.");
+                    color: Theme.text-secondary;
                     font-family: Fonts.sans;
                     font-size: Type.base;
                     wrap: word-wrap;
@@ -157,7 +177,7 @@ export component StartupFailureWindow inherits Window {
                 spacing: Space.s2;
                 alignment: end;
                 if root.can-restore && !root.confirming: Button {
-                    text: @tr("Restore from backup…");
+                    text: root.has-backup ? @tr("Restore from backup…") : @tr("Start a new library…");
                     clicked => {
                         root.confirming = true;
                         root.confirm-tick += 1;
@@ -175,7 +195,7 @@ export component StartupFailureWindow inherits Window {
                     }
                 }
                 Button {
-                    text: root.confirming ? @tr("Move it and start") : @tr("Quit");
+                    text: root.confirming ? @tr("Set library aside and start") : @tr("Quit");
                     variant: ButtonVariant.primary;
                     focus-request: root.focus-request + root.back-tick;
                     clicked => {

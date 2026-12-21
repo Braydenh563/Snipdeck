@@ -130,6 +130,7 @@ pub fn fill(window: &StartupFailureWindow, error: &Error, folder: &Path, has_bac
     window.set_can_restore(cause.actions().contains(&OpenAction::Restore));
     window.set_has_backup(has_backup);
     window.set_open_folder_failed(false);
+    window.set_aside_failed(false);
     window.set_confirming(false);
 }
 
@@ -162,7 +163,9 @@ pub fn wire(
 
 /// Shows the window for `error` and waits for the answer. No other window exists yet, so this
 /// runs the event loop until the person chooses; closing the window is Quit. `None` when no
-/// window can be made or shown (the caller then falls back to a message box).
+/// window can be made or shown (the caller then falls back to a message box). `aside_failed` is
+/// set when this is the window again after a "Start a new library" that did not work: it says so
+/// above the cause.
 ///
 /// Unverified on Windows: the event loop is run here and again for the app after a restore.
 #[must_use]
@@ -173,6 +176,7 @@ pub fn ask(
     theme: Theme,
     look: &SystemLook,
     language: &str,
+    aside_failed: bool,
 ) -> Option<Choice> {
     let window = StartupFailureWindow::new().ok()?;
     // The interface language, now that a component has registered the catalogues.
@@ -191,6 +195,7 @@ pub fn ask(
         look.reduce_motion,
     );
     fill(&window, error, folder, has_backup);
+    window.set_aside_failed(aside_failed);
     let choice = Rc::new(Cell::new(Choice::Quit));
     wire(
         &window,

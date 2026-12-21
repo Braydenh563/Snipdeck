@@ -197,6 +197,14 @@ pub fn is_damaged(error: &Error) -> bool {
     }
 }
 
+/// Whether a library that failed to open with `error` may be moved aside when the person asks:
+/// only where the library itself is the obstacle. A full disk, a file in use, a missing
+/// permission and a newer format are not cured by a new library (the start-up window offers no
+/// restore for them, so a click cannot arrive for one unless the cause changed meanwhile).
+fn may_set_aside_on_request(error: &Error) -> bool {
+    !matches!(error, Error::SchemaTooNew { .. }) && error.trouble() == crate::Trouble::Other
+}
+
 impl Store {
     /// Opens (creating it if needed) the data folder at `folder`: takes its lock, opens the
     /// database in WAL mode with foreign keys on, and migrates it to the current schema.
@@ -239,7 +247,7 @@ impl Store {
     /// deleted; the library stays whole in the `stem` folder. A library that opens is not moved.
     ///
     /// A folder another Snipdeck holds and an interrupted rebuild are refused before anything
-    /// moves, as in [`Store::open`]; a library saved by a newer Snipdeck is never moved. If the fresh open fails too, the move is undone.
+    /// moves, as in [`Store::open`]; a library saved by a newer Snipdeck, and one that fails for a full disk, a file in use or a missing permission, is never moved. If the fresh open fails too, the move is undone.
     pub fn open_setting_aside(
         folder: impl AsRef<Path>,
         stem: &str,
@@ -247,7 +255,7 @@ impl Store {
         Self::open_or_set_aside_with(
             folder,
             stem,
-            |e| !matches!(e, Error::SchemaTooNew { .. }),
+            may_set_aside_on_request,
             |f, lock| Self::open_locked(f, lock),
         )
     }
@@ -960,6 +968,30 @@ mod tests {
     use crate::blobs::FAIL_REMOVES;
 
     /// Temporary files (sorts, indexes, large statements) hold row content: keep them in memory.
+    /// A set-aside on request is for a library the library itself blocks; what the disk, the
+    /// system or a newer Snipdeck decides is not a reason to move it (the start-up window
+    /// offers no restore for those causes).
+    #[test]
+    fn only_a_failing_library_may_be_set_aside_on_request() {
+        use std::io::{Error as Io, ErrorKind};
+        let io = |kind| Error::Io(Io::from(kind));
+        assert!(may_set_aside_on_request(&io(ErrorKind::InvalidData)));
+        assert!(may_set_aside_on_request(&Error::Invalid("x".to_owned())));
+        for kind in [
+            ErrorKind::StorageFull,
+            ErrorKind::QuotaExceeded,
+            ErrorKind::PermissionDenied,
+            ErrorKind::ReadOnlyFilesystem,
+        ] {
+            assert!(!may_set_aside_on_request(&io(kind)), "{kind:?}");
+        }
+        let newer = Error::SchemaTooNew {
+            found: 99,
+            supported: 1,
+        };
+        assert!(!may_set_aside_on_request(&newer));
+    }
+
     #[test]
     fn temp_store_is_memory_on_every_open_path() {
         let temp_store = |s: &Store| -> i64 {
