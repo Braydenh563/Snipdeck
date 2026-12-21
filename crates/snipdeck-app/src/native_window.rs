@@ -914,16 +914,19 @@ pub fn reset_width_on_border_double_click(window: &slint::Window, default_width:
     let _ = (window, default_width);
 }
 
-/// The Panel is the collapsed dock strip (`collapsed`) or open: Windows 11 stops rounding and
-/// outlining the 6px strip (the arc the DWM drew faced the wrong way), and does both again once the
-/// Panel opens. Windows only, unverified until the owner runs it.
-pub fn set_strip_look(window: &PanelWindow, collapsed: bool) {
+/// The Panel is the collapsed dock strip (`collapsed`, docked to `edge`: 1 left, 2 right, 3 top,
+/// 4 bottom) or open. Collapsed, the window is cut to the rounded tab the strip draws
+/// (`strip_region`), so nothing of the opaque window shows behind the tab's round corners, and
+/// Windows 11 stops rounding and outlining it; open, the window is whole again with the system's
+/// corners and border. Windows only, unverified until the owner runs it.
+pub fn set_strip_look(window: &PanelWindow, collapsed: bool, edge: u8) {
     #[cfg(windows)]
     if let Some(hwnd) = handle(window) {
         snipdeck_platform::windows::dwm::set_strip_look(hwnd, collapsed);
+        snipdeck_platform::windows::strip_region::set_strip_region(hwnd, collapsed.then_some(edge));
     }
     #[cfg(not(windows))]
-    let _ = (window, collapsed);
+    let _ = (window, collapsed, edge);
 }
 
 /// The colour [`set_erase_colour`] keeps, if any.
