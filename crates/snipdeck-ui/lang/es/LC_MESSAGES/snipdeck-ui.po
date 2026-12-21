@@ -4732,8 +4732,8 @@ msgstr[1] "Esta copia tiene {} fragmentos; la anterior tenía {}. Se conservaron
 msgid "This backup is from another library."
 msgstr "Esta copia de seguridad es de otra biblioteca."
 
-msgid "This backup is protected by a master password. Enter it, then restore again."
-msgstr "Esta copia de seguridad está protegida por una contraseña maestra. Introdúcela y vuelve a restaurar."
+msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
+msgstr "Esta copia de seguridad está protegida por una contraseña maestra. Introdúcela y vuelve a restaurar. O cierra la ventana y vuelve a restaurar sin sus fragmentos sensibles."
 
 msgid "This board"
 msgstr "Este tablero"
@@ -6158,6 +6158,11 @@ msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "{} fragmento sensible se omitió al crear este archivo."
 msgstr[1] "{} fragmentos sensibles se omitieron al crear este archivo."
 
+msgid "{} sensitive item was left out: it could not be unlocked."
+msgid_plural "{} sensitive items were left out: they could not be unlocked."
+msgstr[0] "Se omitió {} fragmento sensible: no se pudo desbloquear."
+msgstr[1] "Se omitieron {} fragmentos sensibles: no se pudieron desbloquear."
+
 msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "Falta {} fragmento sensible en la copia de seguridad."
@@ -6202,6 +6207,9 @@ msgstr "{}, {} de {}"
 
 msgid "{}. Press Delete to clear it."
 msgstr "{}. Pulsa Supr para borrarlo."
+
+msgid "{}. {}"
+msgstr "{}. {}"
 
 msgid "{}.{} MB"
 msgstr "{},{} MB"

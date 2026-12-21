@@ -455,6 +455,9 @@ pub enum ToastMessage {
         items: usize,
         /// How many of them have a twin in the Trash (said after the count when not zero).
         in_trash: usize,
+        /// Sensitive items left out because no key opened them (the backup's password was not
+        /// entered, or the backup is another account's), said last when not zero.
+        locked: usize,
     },
     /// "Couldn’t restore that backup: ..."
     RestoreFailed(Cause),

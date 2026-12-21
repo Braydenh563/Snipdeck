@@ -914,6 +914,7 @@ where
                                 ToastMessage::BackupRestored {
                                     items: report.items_added,
                                     in_trash: report.in_trash,
+                                    locked: report.sensitive_skipped,
                                 }
                             } else {
                                 ToastMessage::Imported {

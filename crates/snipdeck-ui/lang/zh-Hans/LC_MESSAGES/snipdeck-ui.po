@@ -4696,8 +4696,8 @@ msgstr[0] "此备份包含 {} 个片段，上一次备份包含 {} 个。较旧�
 msgid "This backup is from another library."
 msgstr "此备份来自另一个库。"
 
-msgid "This backup is protected by a master password. Enter it, then restore again."
-msgstr "此备份受主密码保护。请输入主密码，然后再次还原。"
+msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
+msgstr "此备份受主密码保护。请输入主密码，然后再次还原。或者关闭窗口，再次还原但不含其中的敏感片段。"
 
 msgid "This board"
 msgstr "此看板"
@@ -6090,6 +6090,10 @@ msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "创建此文件时，已省略 {} 个敏感片段。"
 
+msgid "{} sensitive item was left out: it could not be unlocked."
+msgid_plural "{} sensitive items were left out: they could not be unlocked."
+msgstr[0] "已略过 {} 项敏感片段：无法解锁。"
+
 msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "备份中不包含 {} 项敏感片段。"
@@ -6131,6 +6135,9 @@ msgstr "{}，第 {} 项（共 {} 项）"
 
 msgid "{}. Press Delete to clear it."
 msgstr "{}。按 Delete 清除。"
+
+msgid "{}. {}"
+msgstr "{}。{}"
 
 msgid "{}.{} MB"
 msgstr "{}.{} MB"

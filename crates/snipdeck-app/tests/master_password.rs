@@ -1472,7 +1472,14 @@ fn a_backup_restores_into_a_fresh_library_with_the_password_and_not_without() {
     fresh.cancel_unlock();
     assert!(!fresh.store().key_ring_exists().expect("read"));
 
-    assert!(!fresh.restore_backup(&file));
+    // The owner's call in the review of #228: the restore after a cancel brings back the rest
+    // without the key (see `a_backup_whose_password_is_forgotten_still_restores_the_rest`); the
+    // one after that asks for the password again, and only the password opens the key.
+    assert!(fresh.restore_backup(&file), "the rest, without the key");
+    assert_eq!(vault_code(&fresh), None);
+    assert!(!fresh.store().key_ring_exists().expect("read"));
+    assert!(!fresh.restore_backup(&file), "asks again");
+    assert!(fresh.unlock_prompt_open());
     fresh.unlock_with_password(password()).expect("unlock");
     assert_eq!(fresh.master_password_state(), MasterState::Set);
     assert!(!fresh.library_locked());
@@ -1480,16 +1487,22 @@ fn a_backup_restores_into_a_fresh_library_with_the_password_and_not_without() {
     assert_eq!(vault_code(&fresh).as_deref(), Some(SECRET));
 }
 
-/// Review of #228, open defect: the backup's password is forgotten. A library with no key ring
-/// then never restores the backup at all, its plain items included: every restore (and every
-/// Rebuild) only asks for the password again. Leaving the unlock window should let the next
-/// restore of that file go ahead without the sensitive items. Ignored until the way out is
-/// decided: `a_backup_restores_into_a_fresh_library_with_the_password_and_not_without` pins the
-/// second restore after a cancel as asking again.
+/// Review of #228, the owner's call ("Restore plain items"): the backup's password is
+/// forgotten. Leaving the unlock window lets the next restore of that file bring back
+/// everything but the sensitive items, and its notice says how many were left out. The restore
+/// after that asks for the password again.
 #[test]
-#[ignore = "open defect from the review of #228: a forgotten backup password blocks the whole restore"]
 fn a_backup_whose_password_is_forgotten_still_restores_the_rest() {
     let mut r = with_password();
+    let sensitive = r
+        .ctl
+        .store()
+        .all_items()
+        .expect("items")
+        .iter()
+        .filter(|i| i.sensitive)
+        .count();
+    assert!(sensitive > 0);
     assert!(r.ctl.backup_now(r.data.path()));
     let file = backup_files(r.data.path()).remove(0).0;
     let (mut fresh, _dir) = fresh_library(&r);
@@ -1503,6 +1516,13 @@ fn a_backup_whose_password_is_forgotten_still_restores_the_rest() {
     assert!(fresh.store().all_items().expect("items").len() > before);
     assert_eq!(vault_code(&fresh), None);
     assert!(!fresh.store().key_ring_exists().expect("read"));
+    assert!(matches!(
+        fresh.view().toast.map(|t| t.message),
+        Some(ToastMessage::BackupRestored { items, locked, .. }) if items > 0 && locked == sensitive
+    ));
+
+    assert!(!fresh.restore_backup(&file), "the next restore asks again");
+    assert!(fresh.unlock_prompt_open());
 }
 
 /// Audit A2-2 without a master password: the Windows account alone opens the backup's key.

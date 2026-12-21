@@ -117,7 +117,12 @@ pub(super) struct LockState {
     wait_until: Option<Timestamp>,
     /// The key record and key history of a backup being restored into a library that has no
     /// key ring, while its password is asked for. Stored only once the password opened it.
-    offered: Option<(KeyRecord, Option<Vec<u8>>)>,
+    /// With the backup's path.
+    offered: Option<(KeyRecord, Option<Vec<u8>>, std::path::PathBuf)>,
+    /// The backup whose password prompt the user left without a password (forgotten, say): its
+    /// next restore goes ahead without the key and leaves the sensitive items out, instead of
+    /// asking again and never restoring the rest. The restore after that asks again.
+    declined: Option<std::path::PathBuf>,
 }
 
 impl LockState {
@@ -152,6 +157,7 @@ impl LockState {
             wrong_in_a_row: 0,
             wait_until: None,
             offered: None,
+            declined: None,
         }
     }
 }
@@ -307,13 +313,22 @@ where
     /// backup carries, so its sensitive items open (audit A2-2). A record this Windows account
     /// opens alone is stored and opened at once. One sealed with a master password is stored
     /// only after that password opened it: `true` then, the unlock window is asked for, and the
-    /// restore is not started (the user restores again once the library is open).
+    /// restore is not started (the user restores again once the library is open). When the user
+    /// closes that window without the password, the next restore of the same backup brings back
+    /// everything but its sensitive items.
     ///
     /// A library that has a key ring of its own and is open adds the key of such a backup to its
     /// key history instead, when this Windows account opens the backup's record alone.
     pub(super) fn backup_key_wanted(&mut self, backup: &std::path::Path) -> bool {
         // A record offered by an earlier restore that was left is not kept for this one.
         self.lock.offered = None;
+        // The user left the password prompt of this backup: this one restore goes ahead without
+        // its key (the owner's call, review of #228); the next one asks again.
+        let declined = self
+            .lock
+            .declined
+            .take()
+            .is_some_and(|d| d.as_path() == backup);
         let Ok(has_ring) = self.store.key_ring_exists() else {
             return false;
         };
@@ -340,8 +355,10 @@ where
             return false;
         }
         match ring.has_password(&record) {
+            // The user already left this backup's prompt: restore what opens without it.
+            Ok(true) if declined => false,
             Ok(true) => {
-                self.lock.offered = Some((record, history));
+                self.lock.offered = Some((record, history, backup.to_owned()));
                 self.lock.prompt = Prompt::Open {
                     panel_returns: false,
                 };
@@ -373,7 +390,9 @@ where
     /// The user closed the unlock window without a password. The library stays locked.
     pub fn cancel_unlock(&mut self) {
         self.lock.prompt = Prompt::Closed;
-        self.lock.offered = None;
+        if let Some((_, _, backup)) = self.lock.offered.take() {
+            self.lock.declined = Some(backup);
+        }
         // A Hello unlock under way must not open the library after the user said no.
         self.give_up_hello_unlock();
         // A password already being checked must not open the library after the user said no.
@@ -447,7 +466,7 @@ where
         let provider = self.provider()?;
         // The record of a backup being restored into a library with no key ring, else its own.
         let record = match &self.lock.offered {
-            Some((record, _)) if matches!(self.store.key_ring_exists(), Ok(false)) => {
+            Some((record, _, _)) if matches!(self.store.key_ring_exists(), Ok(false)) => {
                 record.clone()
             }
             _ => self.stored_record()?,
@@ -587,7 +606,7 @@ where
         match (op, opened) {
             (MasterOp::Unlock, Opened::Key(key)) => {
                 // The password opened a backup's key record: the library takes it now.
-                if let Some((record, history)) = self.lock.offered.take()
+                if let Some((record, history, _)) = self.lock.offered.take()
                     && matches!(self.store.key_ring_exists(), Ok(false))
                 {
                     self.store

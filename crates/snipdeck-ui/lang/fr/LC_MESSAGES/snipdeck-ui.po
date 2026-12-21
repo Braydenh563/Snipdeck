@@ -4732,8 +4732,8 @@ msgstr[1] "Cette sauvegarde contient {} extraits ; la précédente en contenait 
 msgid "This backup is from another library."
 msgstr "Cette sauvegarde provient d’une autre bibliothèque."
 
-msgid "This backup is protected by a master password. Enter it, then restore again."
-msgstr "Cette sauvegarde est protégée par un mot de passe principal. Saisissez-le, puis restaurez de nouveau."
+msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
+msgstr "Cette sauvegarde est protégée par un mot de passe principal. Saisissez-le, puis restaurez de nouveau. Ou fermez la fenêtre et restaurez de nouveau sans ses extraits sensibles."
 
 msgid "This board"
 msgstr "Ce tableau"
@@ -6158,6 +6158,11 @@ msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "{} extrait sensible a été laissé de côté à la création de ce fichier."
 msgstr[1] "{} extraits sensibles ont été laissés de côté à la création de ce fichier."
 
+msgid "{} sensitive item was left out: it could not be unlocked."
+msgid_plural "{} sensitive items were left out: they could not be unlocked."
+msgstr[0] "{} extrait sensible a été laissé de côté : il n’a pas pu être déverrouillé."
+msgstr[1] "{} extraits sensibles ont été laissés de côté : ils n’ont pas pu être déverrouillés."
+
 msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "{} extrait sensible ne figurait pas dans la sauvegarde."
@@ -6202,6 +6207,9 @@ msgstr "{}, {} sur {}"
 
 msgid "{}. Press Delete to clear it."
 msgstr "{}. Appuyez sur Suppr pour l’effacer."
+
+msgid "{}. {}"
+msgstr "{}. {}"
 
 msgid "{}.{} MB"
 msgstr "{},{} Mo"

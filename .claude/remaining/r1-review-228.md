@@ -12,10 +12,9 @@
 - `cargo +1.100.0 clippy` on store, portable, app, ui: three `assert_is_empty` fixed.
 
 ## Next (for the hub)
-- Open defect, ignored test `a_backup_whose_password_is_forgotten_still_restores_the_rest`:
-  a library with no key ring never restores (or rebuilds from) a password backup without the
-  password, plain items included. Needs a decision on the way out; the author's test pins the
-  second restore after a cancel as asking again.
+- Done (owner's call "Restore plain items"): after a cancelled backup password, the next restore
+  brings back the plain items and the notice counts the sensitive items left out; the restore
+  after that asks again. Test un-ignored; the author's test updated to the decided behaviour.
 - The flagged follow-up (no password prompt for a foreign password-sealed backup) stays open.
 
 ## Blocked

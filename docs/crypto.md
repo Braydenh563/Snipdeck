@@ -54,9 +54,10 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
   backup never becomes readable without the password. A library with no key ring adopts them on
   restore (`Store::adopt_key_record`): an OS-only record is stored once the account opened
   it; a password one is stored only after the password it was made under opened it (the unlock
-  window asks, the user then restores again), so a forgotten password changes nothing. Open
-  defect: such a library then restores nothing of that backup, the plain items included, until
-  it has a key ring of its own (review of #228). Erase
+  window asks, the user then restores again), so a forgotten password changes nothing. When the
+  user closes that window without the password (forgotten, say), the next restore of that backup
+  goes ahead without its key: the plain items come back, the sensitive ones are left out and the
+  notice says how many; the restore after that asks again (owner's call, review of #228). Erase
   (key kept) and Rebuild carry the history with the record. Chosen over a
   portable password-wrapped key (new key format; makes offline guessing possible on a stolen
   backup).

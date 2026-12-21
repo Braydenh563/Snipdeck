@@ -4696,8 +4696,8 @@ msgstr[0] "このバックアップのスニペットは {} 個、前回のバ�
 msgid "This backup is from another library."
 msgstr "このバックアップは別のライブラリのものです。"
 
-msgid "This backup is protected by a master password. Enter it, then restore again."
-msgstr "このバックアップはマスターパスワードで保護されています。パスワードを入力してから、もう一度復元してください。"
+msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
+msgstr "このバックアップはマスターパスワードで保護されています。パスワードを入力してから、もう一度復元してください。または、ウィンドウを閉じて、機密スニペットを除いてもう一度復元してください。"
 
 msgid "This board"
 msgstr "このボード"
@@ -6090,6 +6090,10 @@ msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "このファイルの作成時に、機密スニペット {} 件は除外されました。"
 
+msgid "{} sensitive item was left out: it could not be unlocked."
+msgid_plural "{} sensitive items were left out: they could not be unlocked."
+msgstr[0] "機密スニペット {} 件を除外しました。ロックを解除できませんでした。"
+
 msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "機密スニペット {} 件がバックアップに含まれていませんでした。"
@@ -6131,6 +6135,9 @@ msgstr "{}、{} / {}"
 
 msgid "{}. Press Delete to clear it."
 msgstr "{}。Delete キーで消去します。"
+
+msgid "{}. {}"
+msgstr "{}。{}"
 
 msgid "{}.{} MB"
 msgstr "{}.{} MB"

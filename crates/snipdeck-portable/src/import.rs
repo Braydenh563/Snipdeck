@@ -1124,9 +1124,11 @@ fn verify<R: Read + Seek>(
                 Verdict::NeedsKey => {
                     needs_key += 1;
                     report.items_skipped += 1;
+                    report.sensitive_skipped += 1;
                 }
                 Verdict::CannotDecrypt => {
                     report.items_skipped += 1;
+                    report.sensitive_skipped += 1;
                     report.warn(Warning::CannotDecrypt { title: item.title });
                 }
             }
