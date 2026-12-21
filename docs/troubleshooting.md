@@ -146,13 +146,20 @@ locked. It locks when Snipdeck starts and after 15 minutes without use. Type you
 **"Your library locked after a while. The sensitive item you were editing was closed without saving."** The 15
 minutes ran out while the editor was open. Unlock, then open the item and type your change again.
 
-**"Unlock your library first, so your sensitive items are included. Nothing was done."** Back up now, Export
-library and Restore do not run on a locked library. A copy made then would miss your sensitive items.
-Unlock, then try again.
+**"Unlock your library first, so your sensitive items are included. Nothing was done."** Export library,
+Restore and Rebuild do not run on a locked library: they need the key to your sensitive items. Unlock, then
+try again.
 
-**Backups are deferred while locked.** The daily backup waits when the library is locked, and the Troubleshoot
-checklist says "library locked, backup deferred". Nothing is lost. Snipdeck tries again later, and the backup
-is made once you unlock. To make one sooner, unlock and press **Back up now**.
+**Backups while locked.** The daily backup and **Back up now** also run while the library is locked. Your
+sensitive items go into the backup encrypted, exactly as they are stored.
+
+**"This backup is protected by a master password. Enter it, then restore again. Or close the window and
+restore again without its sensitive items."** You are restoring a backup into a library that has no key yet
+(a new install, or a data folder that was lost). Type the master password that was set when the backup was
+made, then press Restore again. This works for the same Windows account on the same PC. A backup holds no
+Trash. If you no longer know that password, close the window and press Restore again: everything but the
+sensitive items comes back, and the notice says how many were left out. The restore after that asks for the
+password again.
 
 **I forgot my master password.** There is no way to get it back. Snipdeck cannot reset it and keeps no
 recovery key. Backups and exports hold your sensitive items under the same key, so they cannot be opened

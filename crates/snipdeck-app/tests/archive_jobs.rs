@@ -342,7 +342,6 @@ fn a_second_request_while_one_runs_says_so_and_the_daily_backup_defers_as_busy()
         .expect_err("deferred behind the running backup");
     assert_eq!(err.cause, Cause::Busy);
     assert!(err.detail.contains("another backup or export"), "{err}");
-    assert_ne!(err, snipdeck_app::maintenance::JobError::deferred());
 
     ctl.finish_archive(running.run());
     assert!(!ctl.archive_busy());

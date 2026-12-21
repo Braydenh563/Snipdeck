@@ -58,6 +58,12 @@ msgstr "Ein PNG-Bild. Snipdeck behält eine eigene Kopie."
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "Ein Panel, das ein Tastenkürzel oder das Tray-Symbol angezeigt hat, wird nach dem Einfügen oder Kopieren ausgeblendet. Ein offen gehaltenes Panel bleibt sichtbar, ein angedocktes zieht sich nach dem Einfügen zu seinem Reiter zurück."
 
+msgid "A backup does not hold the Trash, so the rebuilt library starts with an empty Trash."
+msgstr "Eine Sicherung enthält den Papierkorb nicht, daher beginnt die neu aufgebaute Bibliothek mit einem leeren Papierkorb."
+
+msgid "A backup does not hold the Trash: what was in the Trash is not restored."
+msgstr "Eine Sicherung enthält den Papierkorb nicht: Was im Papierkorb lag, wird nicht wiederhergestellt."
+
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Ein Board ist eine Gruppe von Listen, je eine für einen Teil deiner Arbeit. Eine Liste enthält deine Textbausteine."
 
@@ -4738,6 +4744,9 @@ msgstr[1] "Diese Sicherung enthält {} Textbausteine, die vorherige enthielt {}.
 msgid "This backup is from another library."
 msgstr "Diese Sicherung stammt aus einer anderen Bibliothek."
 
+msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
+msgstr "Diese Sicherung ist durch ein Hauptpasswort geschützt. Gib es ein und stelle sie dann erneut wieder her. Oder schließe das Fenster und stelle sie ohne ihre vertraulichen Textbausteine wieder her."
+
 msgid "This board"
 msgstr "Dieses Board"
 
@@ -6161,6 +6170,11 @@ msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "{} vertraulicher Textbaustein wurde beim Erstellen dieser Datei weggelassen."
 msgstr[1] "{} vertrauliche Textbausteine wurden beim Erstellen dieser Datei weggelassen."
 
+msgid "{} sensitive item was left out: it could not be unlocked."
+msgid_plural "{} sensitive items were left out: they could not be unlocked."
+msgstr[0] "{} vertraulicher Textbaustein wurde ausgelassen: Er konnte nicht entsperrt werden."
+msgstr[1] "{} vertrauliche Textbausteine wurden ausgelassen: Sie konnten nicht entsperrt werden."
+
 msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "{} vertraulicher Textbaustein war nicht in der Sicherung."
@@ -6205,6 +6219,9 @@ msgstr "{}, {} von {}"
 
 msgid "{}. Press Delete to clear it."
 msgstr "{}. Mit Entf löschen."
+
+msgid "{}. {}"
+msgstr "{}. {}"
 
 msgid "{}.{} MB"
 msgstr "{},{} MB"
