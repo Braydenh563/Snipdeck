@@ -374,14 +374,6 @@ fn the_main_panel_picker_and_unlock_windows_are_named_sized_and_keyboard_visible
         &mut checked,
     );
     // The start-up failure window, in both of its views, at the size it asks for.
-    fn failure(c: &StartupFailureWindow, dark: bool) {
-        c.set_message(c.global::<ToastTexts<'_>>().invoke_open_failed(3));
-        c.set_folder("C:\\Users\\Sam\\AppData\\Roaming\\Snipdeck".into());
-        c.set_details("migration to database format 19 (boards) failed".into());
-        c.set_can_restore(true);
-        c.set_has_backup(true);
-        c.set_dark(dark);
-    }
     let size = |c: &StartupFailureWindow| snipdeck_ui::layout::startup_failure_size(c);
     run(
         "start-up failure window",
@@ -404,4 +396,14 @@ fn the_main_panel_picker_and_unlock_windows_are_named_sized_and_keyboard_visible
     );
     assert!(checked > 50, "only {checked} elements were checked");
     assert_eq!(all.len(), 0, "{all:#?}");
+}
+
+/// The failure view of the start-up failure window, as a failed update shows it.
+fn failure(c: &StartupFailureWindow, dark: bool) {
+    c.set_message(c.global::<ToastTexts<'_>>().invoke_open_failed(3));
+    c.set_folder("C:\\Users\\Sam\\AppData\\Roaming\\Snipdeck".into());
+    c.set_details("migration to database format 19 (boards) failed".into());
+    c.set_can_restore(true);
+    c.set_has_backup(true);
+    c.set_dark(dark);
 }
