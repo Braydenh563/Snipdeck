@@ -23,3 +23,4 @@ All six catalogues (`crates/snipdeck-ui/lang/*/LC_MESSAGES/snipdeck-ui.po`) are 
 | Teal / Slate / Rose | de Blaugrün / Schiefergrau / Rosé, zh 青绿色 / 石板灰 / 玫瑰色 | match DESIGN.md palette names |
 | Enter (in "New tag, then Enter" etc.) | key name kept | fr Windows: "Entrée" |
 | Long explanatory strings (Hidden in lists until you hold Space…, Fetches each site's small icon…, Rename or delete tags…, Choose one to add it…) | reworded freely | check length in the Picker and editor layouts on a run |
+| Start-up failure window (A1-2): Set library aside and start, Start a new library…, the sentences per cause | de beiseitelegen, es apartar, fr mettre de côté, pt-BR separar, ja 退避, zh 搁置 for "set aside"; "library" as elsewhere (Bibliothek, biblioteca, bibliothèque, ライブラリ, 资料库) | ja/zh keep the “ ” quotes around snipdeck.damaged as in the source; machine-translated by the agent that built the window, wants a native speaker's eye |
