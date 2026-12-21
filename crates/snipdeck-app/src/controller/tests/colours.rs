@@ -185,7 +185,10 @@ fn remove_all_trashes_every_saved_colour_as_one_undo_step() {
     assert_eq!(items_of(&w, list).len(), 0);
     let toast = w.ctl.view().toast.expect("toast");
     assert!(toast.undo, "one Undo for the lot");
-    assert_eq!(toast.message, ToastMessage::SavedColoursTrashed { count: 2 });
+    assert_eq!(
+        toast.message,
+        ToastMessage::SavedColoursTrashed { count: 2 }
+    );
     w.ctl.undo();
     assert_eq!(w.ctl.colour_view().saved, [red, BLUE]);
     // Nothing saved: nothing happens.
@@ -461,7 +464,10 @@ fn the_one_time_rename_leaves_a_renamed_list_and_a_non_home_colours_list_alone()
     assert!(w.ctl.rename_palette(home, "Brand blues"));
     w.ctl.update_settings(|s| s.colours_list_renamed = false);
     w.ctl.set_colours_list_name("Saved colours", "Colours");
-    assert_eq!(w.ctl.store().list(home).unwrap().name.as_str(), "Brand blues");
+    assert_eq!(
+        w.ctl.store().list(home).unwrap().name.as_str(),
+        "Brand blues"
+    );
     assert!(w.ctl.settings().colours_list_renamed);
 
     // A user who gives the home list the old name back after the one rename keeps it.
@@ -480,7 +486,10 @@ fn the_one_time_rename_leaves_a_renamed_list_and_a_non_home_colours_list_alone()
         s.colours_list_renamed = false;
     });
     w.ctl.set_colours_list_name("Saved colours", "Colours");
-    assert_eq!(w.ctl.store().list(colours).unwrap().name.as_str(), "Colours");
+    assert_eq!(
+        w.ctl.store().list(colours).unwrap().name.as_str(),
+        "Colours"
+    );
 }
 
 /// Review of the rename: a list the user made and called "Colours" for notes is not a colours home list, two lists
