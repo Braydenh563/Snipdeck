@@ -192,7 +192,7 @@ const fn position(message: &ToastMessage) -> usize {
     }
 }
 
-const VARIANTS: usize = 160;
+const VARIANTS: usize = 161;
 
 fn s(text: &str) -> String {
     text.to_owned()
