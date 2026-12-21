@@ -185,8 +185,10 @@ export component PickerWindow inherits Window {
     in property <bool> colour-can-open: false;
 
     // ---- Public -------------------------------------------------------------------------------
-    // The window height that fits the current content: search, scopes, up to nine rows (or the empty
-    // state) and the footer. The host sizes the window from this.
+    // The window height: search, scopes, a body nine rows tall whatever the results (fewer rows, or the empty
+    // state, leave the rest of the body blank) and the footer. The host sizes the window from this. It is
+    // fixed on purpose (owner, 2026-12-20): a window that grew and shrank with every scope chip and keystroke
+    // moved its own chips and footer under the pointer. Only the F3 preview, which the user opens, adds height.
     out property <length> content-height: max(main.preferred-height, root.colour-menu-open ? root.menu-top + root.menu-h + Space.s2 : 0px);
     out property <length> scroll-y: list.content-y;
     out property <bool> search-focused: search.has-focus;
@@ -236,7 +238,7 @@ export component PickerWindow inherits Window {
     property <length> row-h: max(Space.s8 + Space.s1, Type.line-base + 2 * Space.s2);
     property <length> list-h: min(root.rows.length, root.max-rows) * root.row-h;
     property <length> empty-h: Space.s12 * 4 * SystemLook.text-scale;
-    property <length> body-h: root.rows.length == 0 ? root.empty-h : root.list-h + 2 * Space.s1;
+    property <length> body-h: max(root.max-rows * root.row-h + 2 * Space.s1, root.empty-h);
     // Six lines of small text and their padding.
     property <length> detail-h: 6 * Type.line-sm + 2 * Space.s2;
     property <int> page-rows: max(1, min(root.rows.length, root.max-rows) - 1);
@@ -741,7 +743,8 @@ export component PickerWindow inherits Window {
 
             // ---- Preview of the selected row (F3) ------------------------------------------------------
             Rectangle {
-                height: root.detail-open && root.sel >= 0 ? root.detail-h : 0px;
+                // Open or closed by F3 alone: a search with no result keeps the pane (and the window) as it was.
+                height: root.detail-open ? root.detail-h : 0px;
                 clip: true;
 
                 Rectangle {
