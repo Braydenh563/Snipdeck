@@ -1706,7 +1706,9 @@ fn at_225_percent_the_board_name_keeps_six_characters() {
     );
 }
 
-/// Item 4: the header glyphs follow the text size to 1.75 (the search glyph was 15-16px beside a 22px name).
+/// Item 4: the header glyphs follow the text size to 1.75 (the search glyph was 15-16px beside a 22px name). The search
+/// button is the first of the four 40px boxes, so its glyph sits in x 170-200 at the 360px window (it was 200-300
+/// before the boxes stopped shrinking at 2.0).
 #[test]
 fn at_225_percent_the_header_glyphs_grow_with_the_text() {
     let h = panel((360, 760), false);
@@ -1714,7 +1716,7 @@ fn at_225_percent_the_header_glyphs_grow_with_the_text() {
     let f = render(&h);
     let rows: Vec<u32> = (28..80)
         .filter(|&y| {
-            (200..300).any(|x| {
+            (170..200).any(|x| {
                 let p = f.pixel(x, y);
                 u32::from(p[0]) + u32::from(p[1]) + u32::from(p[2]) < 500
             })

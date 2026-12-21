@@ -345,8 +345,10 @@ export component MainWindow inherits Window {
     out property <string> window-title: root.board-name == "" ? @tr("{} - Snipdeck", root.section-name()) : @tr("{} - {} - Snipdeck", root.section-name(), root.board-name);
     background: Theme.bg-app;
     // The minimum scales with the text size: the toolbar and the sidebar are drawn in text-scaled units (MAIN-48).
-    min-width: 480px * max(1, SystemLook.text-scale);
-    min-height: 360px * max(1, SystemLook.text-scale);
+    // Never more than the screen's work area (`room-*`, set by the host): at 225% on a 1366x768 screen the full minimum is
+    // taller than the screen, and a window that cannot be made smaller cannot be resized or moved back (owner playtest).
+    min-width: root.min-w;
+    min-height: root.min-h;
     preferred-width: root.wanted-width;
     preferred-height: root.wanted-height;
 
@@ -354,8 +356,11 @@ export component MainWindow inherits Window {
     out property <length> wanted-width: 1100px;
     out property <length> wanted-height: 720px;
     // The window's own minimum size and the sidebar's right edge, for the fit tests (MAIN-62).
-    out property <length> min-w: 480px * max(1, SystemLook.text-scale);
-    out property <length> min-h: 360px * max(1, SystemLook.text-scale);
+    out property <length> min-w: min(480px * max(1, SystemLook.text-scale), root.room-w);
+    out property <length> min-h: min(360px * max(1, SystemLook.text-scale), root.room-h);
+    // The room the window has on its screen, in logical pixels (the work area less the title bar); unlimited until the host says.
+    in property <length> room-w: 100000px;
+    in property <length> room-h: 100000px;
     out property <length> sidebar-right: root.sidebar-w;
 
     // ---- State in -----------------------------------------------------------------------------
@@ -2483,6 +2488,9 @@ export component MainWindow inherits Window {
                             Button {
                                 horizontal-stretch: 0;
                                 variant: ButtonVariant.primary;
+                                // The toolbar's control height, and a square once only the icon is left: as the view-mode buttons.
+                                least-height: root.ctl-h;
+                                square: root.toolbar-tight;
                                 icon: Icons.plus;
                                 text: root.toolbar-tight ? "" : @tr("New item");
                                 a11y-label: @tr("New item");
