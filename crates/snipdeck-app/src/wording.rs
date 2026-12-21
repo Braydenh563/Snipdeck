@@ -581,6 +581,7 @@ where
         } => t.invoke_exported_some(file.into(), count(*written), count(*total)),
         ToastMessage::ItemsTagged { count: n, added } => t.invoke_items_tagged(count(*n), *added),
         ToastMessage::PickerRecentsCleared => t.invoke_picker_recents_cleared(),
+        ToastMessage::ColourRecentsCleared => t.invoke_colour_recents_cleared(),
         ToastMessage::DockSet(edge) => t.invoke_dock_set(match edge {
             None => 0,
             Some(DockEdge::Left) => 1,
@@ -731,7 +732,9 @@ where
         t.invoke_open_log_button().into()
     } else if matches!(
         toast.message,
-        ToastMessage::SettingsReset | ToastMessage::StackCleared
+        ToastMessage::SettingsReset
+            | ToastMessage::StackCleared
+            | ToastMessage::ColourRecentsCleared
     ) {
         t.invoke_undo_button().into()
     } else if matches!(toast.message, ToastMessage::SwitchToManual { .. }) {

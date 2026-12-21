@@ -701,6 +701,9 @@ msgstr "Vaciar el portapapeles antes"
 msgid "Clear the colour filter to group items"
 msgstr "Quita el filtro de color para agrupar fragmentos"
 
+msgid "Clear the recently used colours"
+msgstr "Borrar los colores usados recientemente"
+
 msgid "Clear the search, then close"
 msgstr "Borra la búsqueda y luego cierra"
 
@@ -2466,6 +2469,9 @@ msgstr "Subir el tablero {}"
 msgid "Move down"
 msgstr "Bajar"
 
+msgid "Move every colour saved here to the Trash"
+msgstr "Mover a la papelera todos los colores guardados aquí"
+
 msgid "Move group to list…"
 msgstr "Mover el grupo a otra lista…"
 
@@ -3497,6 +3503,9 @@ msgstr "Recientes"
 msgid "Recent cleared"
 msgstr "Recientes vaciado"
 
+msgid "Recent colours cleared"
+msgstr "Colores recientes borrados"
+
 msgid "Recent entry actions"
 msgstr "Acciones de entradas recientes"
 
@@ -3554,6 +3563,9 @@ msgstr "Expresión regular"
 
 msgid "Release to dock"
 msgstr "Suelta para acoplar"
+
+msgid "Remove all"
+msgstr "Quitar todos"
 
 msgid "Remove formatting"
 msgstr "Quitar formato"

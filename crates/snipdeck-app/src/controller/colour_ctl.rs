@@ -270,6 +270,57 @@ where
         self.update_settings(|s| s.colours_recent = saved);
     }
 
+    /// "Clear" beside "Recently used" on the Colours tab: forgets every recent colour and says so, with an Undo that
+    /// brings them back (owner playtest 2026-12-20, #17: "no easy way to clear recent colours"). Nothing happens when
+    /// there is none.
+    pub fn clear_recent_colours(&mut self) {
+        if self.settings.colours_recent.is_empty() {
+            return;
+        }
+        let kept = self.settings.colours_recent.clone();
+        self.update_settings(|s| s.colours_recent.clear());
+        // At once, not behind an error's guard: a parked toast would drop the Undo it offers.
+        self.show_toast_now(Toast {
+            kind: ToastKind::Neutral,
+            message: ToastMessage::ColourRecentsCleared,
+        });
+        // After the toast: showing a toast drops an older clear's undo.
+        self.colour_recents_undo = Some(kept);
+    }
+
+    /// The Undo of [`clear_recent_colours`](Self::clear_recent_colours); only while its own toast is on screen.
+    pub(super) fn undo_clear_recent_colours(&mut self) {
+        let on_screen = self
+            .toast
+            .as_ref()
+            .is_some_and(|t| t.toast.message == ToastMessage::ColourRecentsCleared);
+        let Some(kept) = self.colour_recents_undo.take().filter(|_| on_screen) else {
+            return;
+        };
+        self.update_settings(|s| s.colours_recent = kept);
+        self.clear_toast();
+    }
+
+    /// "Remove all" beside "Saved" on the Colours tab: every colour item of the home list (not only the 24 the strip
+    /// shows) goes to the Trash as one step, with the usual Undo toast. Items of the list that are not colours stay.
+    pub fn delete_all_saved_colours(&mut self) {
+        let Some(list) = self.home_list_id() else {
+            return;
+        };
+        let ids: Vec<ItemId> = self
+            .store
+            .items(list)
+            .map(|items| {
+                items
+                    .iter()
+                    .filter(|i| colour_of(i).is_some())
+                    .map(|i| i.id)
+                    .collect()
+            })
+            .unwrap_or_default();
+        self.trash_items(&ids);
+    }
+
     /// Forgets every recently used emoji, symbol and colour ("Clear recently used emoji and
     /// colours" in Settings), and says so. Search text is never stored, so there is none to clear.
     pub fn picker_recents_clear(&mut self) {
