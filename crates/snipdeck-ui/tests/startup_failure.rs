@@ -4,6 +4,8 @@
 //!
 //! Goldens: `UPDATE_GOLDEN=1 cargo test -p snipdeck-ui --test startup_failure`, then look at every PNG.
 
+#![allow(clippy::expect_used, reason = "test code: a failure is a failed test")]
+
 use i_slint_backend_testing::ElementHandle;
 use slint::{ComponentHandle, LogicalSize};
 use snipdeck_ui::{
