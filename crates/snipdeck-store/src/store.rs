@@ -439,6 +439,7 @@ impl Store {
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
             key,
             quiet: Quiet::default(),
+            terms: TermCache::default(),
             hold: BlobHold::default(),
             paused: false,
             lock: None,
