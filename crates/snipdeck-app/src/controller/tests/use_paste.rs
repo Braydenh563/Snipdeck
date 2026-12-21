@@ -1413,6 +1413,75 @@ fn another_window_in_front_before_the_keys_go_out_sends_nothing() {
     assert_eq!(backspaces_sent(&mut w), Vec::<Vec<KeyEvent>>::new());
 }
 
+// Audit A2-14: a template with key stops is sent piece by piece, about half a second each. A
+// window that comes forward meanwhile gets none of what is left: not the next piece, not a key.
+// The switch is tried at every read of the Target, so the test does not depend on how many
+// reads come before the first send.
+#[test]
+fn a_window_that_comes_forward_mid_template_gets_no_later_piece_or_key() {
+    let mut stopped_after_first_piece = false;
+    for reads in 0..32 {
+        let mut w = world();
+        let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+        let id = add(
+            &mut w.ctl.store,
+            list,
+            ItemKind::Template,
+            "Login",
+            "Ann{key:tab}Secret{key:enter}Done",
+        );
+        let mut chat = outlook();
+        chat.app = "chat.exe".into();
+        chat.window = 77;
+        w.targets.switch_after_reads(reads, Some(chat));
+        w.ctl.use_item(id, UseMode::Paste);
+        let texts: Vec<String> = w
+            .ctl
+            .services
+            .clipboard
+            .written
+            .iter()
+            .filter_map(|p| match p.data().first() {
+                Some(Data::Text(t)) => Some(t.clone()),
+                _ => None,
+            })
+            .collect();
+        let texts: Vec<&str> = texts.iter().map(String::as_str).collect();
+        let keys: Vec<Key> = w
+            .ctl
+            .services
+            .keyboard
+            .sent
+            .iter()
+            .flatten()
+            .filter(|e| e.down && matches!(e.key, Key::Tab | Key::Enter))
+            .map(|e| e.key)
+            .collect();
+        let whole = texts == ["Ann", "Secret", "Done"] && keys == [Key::Tab, Key::Enter];
+        let before_tab = texts == ["Ann", "SecretDone"] && keys.is_empty();
+        let before_secret = texts == ["Ann", "SecretDone"] && keys == [Key::Tab];
+        let before_enter = texts == ["Ann", "Secret", "Done"] && keys == [Key::Tab];
+        assert!(
+            whole || before_tab || before_secret || before_enter,
+            "switch after {reads} reads: {texts:?} {keys:?}"
+        );
+        if before_tab {
+            stopped_after_first_piece = true;
+            assert!(
+                matches!(
+                    w.ctl.view().toast.map(|t| t.message),
+                    Some(crate::toast::ToastMessage::CopiedTargetGone)
+                ),
+                "the user is told the rest was copied"
+            );
+        }
+    }
+    assert!(
+        stopped_after_first_piece,
+        "no switch stopped the template after its first piece"
+    );
+}
+
 #[test]
 fn a_failed_clipboard_erases_nothing() {
     let mut w = typing_world(1, ";two");

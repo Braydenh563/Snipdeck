@@ -829,6 +829,9 @@ where
                     .as_deref()
                     .map(|d| d.display().to_string())
                     .unwrap_or_default(),
+                home_dir: crate::paths::home_dir()
+                    .map(|h| h.display().to_string())
+                    .unwrap_or_default(),
                 log_tail: self
                     .data_dir
                     .as_deref()

@@ -18,6 +18,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- **Windows Hello is offered as soon as Snipdeck starts.** With "Unlock with Windows Hello" on, the unlock window used to show only the password after a start, and Hello appeared once the password had been typed. The Hello copy of the key is now kept between runs (it opens nothing without your Hello), so the unlock window offers Hello or the password from the first unlock. The password is still asked every 7 days.
 - The Panel takes the keyboard whenever it should: after the hotkey shows it you can type straight away (a printable key opens search with that character), F1 and the other Panel shortcuts work after any show or expand, Colours Ctrl+I works after a collapse and reopen, and clicking back into a Panel text field from another app gives that field the keyboard, so Ctrl+V and Ctrl+C in Find, Replace with, search and the quick-add box act on the field.
 - A Panel drop-down closes when you go to another app (Alt+Tab, the taskbar), also when it never had the keyboard; and the Panel that asked for the unlock window comes back, with the keyboard, once the library is unlocked (Windows: unverified).
 - Panel clicks go where the user is now: a click reads the Target at the click, not at the last change of window, so it no longer copies ("can't take text") into an app that can take text, and Shift+click (copy only) and Ctrl+click are heard while another app has the keyboard (Windows: unverified).
@@ -172,7 +173,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 A one-line, dismissable hint shows once the first time boards, marking for a paste stack, groups, Sensitive items, 
 placeholders or palettes appear. A button that is off says why, in its tooltip and its name (for example **Back**: "You are at the first item"). 
 Help > Troubleshoot keeps a gap between **Open logs folder** and its caption. The launcher retries an out-of-memory build with one job and then names the Windows page-file setting (unverified on Windows).
-- The docked Panel's tab looks like the rest of the app: a raised strip with a thin border and square corners (the window is opaque, so a rounded corner showed the window background as an opaque square), and a short grip in the list's colour that grows under the mouse, instead of a full-length block of accent colour.
+- The docked Panel's tab looks like the rest of the app: a raised strip with a thin border and rounded inner corners (the window itself is cut to the rounded shape, so no dark box shows behind the corners), and a short grip in the list's colour that grows under the mouse, instead of a full-length block of accent colour.
 - Long toasts wrap onto several lines instead of being cut off, and their icon grows with the text size; warnings
   are announced as warnings.
 - Settings search leaves no gap where hidden sections were, and the shortcut list wraps long names onto more lines.

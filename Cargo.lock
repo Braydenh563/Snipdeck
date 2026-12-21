@@ -4656,6 +4656,7 @@ dependencies = [
  "serde_json",
  "slint",
  "slint-build",
+ "snipdeck-platform",
  "snipdeck-symbols",
 ]
 
