@@ -1,0 +1,163 @@
+//! Property test for the app-wide undo and redo over the demo library: after a random run of
+//! edits, undoing some steps then redoing the same number restores the state, undoing every step
+//! restores the starting library, and redoing every step restores the end state.
+//!
+//! 24 cases of up to 8 edits (a controller over the demo store is built per case, so the count
+//! stays modest). The clock is frozen and the platform is the fakes.
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    reason = "integration tests unwrap freely; a failure is the test failing"
+)]
+
+use proptest::prelude::*;
+use snipdeck_app::{
+    controller::{Controller, MainAction, Services},
+    demo,
+    host::{FakeTargets, FixedClock},
+    main_window::Section,
+    settings::Settings,
+};
+use snipdeck_core::Timestamp;
+use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
+use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TrashRepo};
+
+type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
+
+fn now() -> Timestamp {
+    "2026-10-17T10:30:00Z".parse().expect("timestamp")
+}
+
+fn rig() -> Ctl {
+    Controller::new(
+        demo::store(now()).expect("demo store"),
+        Services {
+            clipboard: FakeClipboard::default(),
+            keyboard: FakeKeyboard::default(),
+            timing: FakeTiming::default(),
+        },
+        Box::new(FakeTargets::new(Some(demo::target()))),
+        Box::new(FixedClock::new(now())),
+        Settings::default(),
+    )
+    .expect("controller")
+}
+
+#[derive(Debug, Clone, Copy)]
+enum Edit {
+    Pin(usize),
+    Delete(usize),
+    Duplicate(usize),
+    /// Row, then the list (by index) it is moved to.
+    Move(usize, usize),
+    /// Open list `0` (by index) and drag its row `1` onto row `2`.
+    Reorder(usize, usize, usize),
+}
+
+fn edit() -> impl Strategy<Value = Edit> {
+    prop_oneof![
+        (0usize..40).prop_map(Edit::Pin),
+        (0usize..40).prop_map(Edit::Delete),
+        (0usize..40).prop_map(Edit::Duplicate),
+        (0usize..40, 0usize..8).prop_map(|(r, l)| Edit::Move(r, l)),
+        (0usize..8, 0usize..12, 0usize..12).prop_map(|(l, a, b)| Edit::Reorder(l, a, b)),
+    ]
+}
+
+/// What a user can see of the library: per board and list, the items in order with the fields
+/// edits change, and how many things are in the Trash. Ids are left out: a duplicate that is
+/// redone may be a new record with the same content.
+fn snapshot(ctl: &Ctl) -> Vec<String> {
+    let store = ctl.store();
+    let mut out = Vec::new();
+    for board in store.boards().unwrap() {
+        out.push(format!("board {}", board.name));
+        for list in store.lists(board.id).unwrap() {
+            out.push(format!("  list {}", list.name));
+            for item in store.items(list.id).unwrap() {
+                out.push(format!(
+                    "    {} | pinned {} | {:?} | uses {} | tags {}",
+                    item.title,
+                    item.pinned,
+                    item.label,
+                    item.use_count,
+                    item.tags.len()
+                ));
+            }
+        }
+    }
+    out.push(format!("trash {}", store.trashed().unwrap().len()));
+    out
+}
+
+fn apply(ctl: &mut Ctl, e: Edit) {
+    let screen = ctl.main_screen();
+    let rows = screen.rows.len();
+    let lists = screen.lists.len();
+    match e {
+        Edit::Pin(r) if rows > 0 => {
+            ctl.main_action(MainAction::Pin, r % rows);
+        }
+        Edit::Delete(r) if rows > 0 => {
+            ctl.main_action(MainAction::Delete, r % rows);
+        }
+        Edit::Duplicate(r) if rows > 0 => {
+            ctl.main_action(MainAction::Duplicate, r % rows);
+        }
+        Edit::Move(r, l) if rows > 0 && lists > 0 => {
+            ctl.main_action(MainAction::Move, r % rows);
+            ctl.main_move_to(l % lists);
+        }
+        Edit::Reorder(l, a, b) if lists > 0 => {
+            ctl.main_open(Section::List(screen.lists[l % lists].id));
+            let n = ctl.main_screen().rows.len();
+            if n > 1 {
+                ctl.main_drop_row(a % n, b % n);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn undo_all(ctl: &mut Ctl) -> usize {
+    let mut n = 0;
+    while ctl.history_view().undo.is_some() && n < 100 {
+        ctl.undo();
+        n += 1;
+    }
+    n
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig { cases: 24, ..ProptestConfig::default() })]
+
+    #[test]
+    fn undo_then_redo_restores_the_state(edits in proptest::collection::vec(edit(), 1..8), cut in 0usize..9) {
+        let mut ctl = rig();
+        let start = snapshot(&ctl);
+        for e in &edits {
+            apply(&mut ctl, *e);
+        }
+        let end = snapshot(&ctl);
+
+        // Undo some steps, redo as many: back where it was.
+        let mut undone = 0;
+        while undone < cut && ctl.history_view().undo.is_some() {
+            ctl.undo();
+            undone += 1;
+        }
+        for _ in 0..undone {
+            ctl.redo();
+        }
+        prop_assert_eq!(snapshot(&ctl), end.clone(), "undo {} then redo {}", undone, undone);
+
+        // Undo every step: the starting library. Redo every step: the end state.
+        let steps = undo_all(&mut ctl);
+        prop_assert_eq!(snapshot(&ctl), start, "after undoing all {} steps", steps);
+        for _ in 0..steps {
+            ctl.redo();
+        }
+        prop_assert_eq!(snapshot(&ctl), end, "after redoing all {} steps", steps);
+    }
+}
