@@ -1136,6 +1136,16 @@ mod tests {
         ) -> snipdeck_store::Result<()> {
             self.0.move_item(id, list, at)
         }
+        fn seat(&self, id: ItemId) -> snipdeck_store::Result<snipdeck_store::Seat> {
+            self.0.seat(id)
+        }
+        fn seat_item(
+            &mut self,
+            id: ItemId,
+            seat: snipdeck_store::Seat,
+        ) -> snipdeck_store::Result<()> {
+            self.0.seat_item(id, seat)
+        }
         fn record_use(&mut self, _id: ItemId, _at: Timestamp) -> snipdeck_store::Result<()> {
             Err(snipdeck_store::Error::Corrupt("disk full".to_owned()))
         }

@@ -656,13 +656,24 @@ fn undoing_a_text_edit_brings_the_formatting_back() {
     assert_eq!(w.ctl.store.formats(id).expect("formats"), was);
 }
 
-// Audit A1-7: Undo of a list change puts the item back after the neighbour it had. When that
-// neighbour is gone for good since, the item still goes back to its list (at the end).
+// Audit A1-7: Undo of a list change puts the item back at the seat it had (list, group, exact
+// rank). When the neighbour before it is gone for good since, the item still goes back to its
+// list, to the same place among the rows that are left.
 #[test]
 fn undoing_a_list_change_still_works_when_the_old_neighbour_is_gone() {
     let mut w = world();
     let (above, id) = (w.ids[0], w.ids[1]);
     let list = w.ctl.store.item(id).expect("item").list_id;
+    let listed = |w: &World| -> Vec<ItemId> {
+        w.ctl
+            .store
+            .items(list)
+            .expect("items")
+            .iter()
+            .map(|i| i.id)
+            .collect()
+    };
+    let before = listed(&w);
     w.ctl.open_item_editor(id);
     let editor = w.ctl.item_editor_view().expect("editor");
     let other = (0..editor.list_names.len())
@@ -684,15 +695,10 @@ fn undoing_a_list_change_still_works_when_the_old_neighbour_is_gone() {
         .expect("purge");
     w.ctl.undo();
     assert_eq!(w.ctl.store.item(id).expect("item").list_id, list);
-    let ids: Vec<ItemId> = w
-        .ctl
-        .store
-        .items(list)
-        .expect("items")
-        .iter()
-        .map(|i| i.id)
-        .collect();
-    assert_eq!(ids.last(), Some(&id));
+    // The neighbour is gone for good, so the row goes back to the seat it had: where it stood
+    // among the rows that are left, not at the end.
+    let expected: Vec<ItemId> = before.into_iter().filter(|i| *i != above).collect();
+    assert_eq!(listed(&w), expected);
 }
 
 #[test]
