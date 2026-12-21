@@ -232,6 +232,9 @@ struct ActiveToast {
     outside: bool,
 }
 
+/// The saved colours the strip shows (capped) and the count of every colour in the home list.
+type SavedColours = (Vec<(ItemId, snipdeck_colour::Rgba8)>, usize);
+
 /// The Panel's brain. See the module documentation.
 #[allow(
     clippy::struct_excessive_bools,
@@ -442,7 +445,7 @@ pub struct Controller<S, C: Clipboard, K, T> {
     palette_rename_offer: Option<(ListId, String)>,
     /// The colour items of the home list, kept until the library changes (every redraw of the
     /// Colours tab asks for them; a drag redraws on each pointer event).
-    colour_saved_cache: std::cell::RefCell<Option<(Vec<(ItemId, snipdeck_colour::Rgba8)>, usize)>>,
+    colour_saved_cache: std::cell::RefCell<Option<SavedColours>>,
     /// The colour home list found by [`Controller::home_list_id`], dropped together with
     /// `colour_saved_cache`: the colour view asks on every render.
     colour_home_cache: std::cell::Cell<HomeCache>,
