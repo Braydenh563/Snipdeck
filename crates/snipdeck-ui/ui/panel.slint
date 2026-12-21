@@ -3178,6 +3178,11 @@ export component PanelWindow inherits Window {
                             root.tip-set(text, left, top, w, h, on);
                             root.row-tip-text = on ? text : "";
                         }
+                        cell-tip(text, left, top, w, h, on) => {
+                            root.tip-apply(text, left, top, w, h, on, true);
+                            root.row-tip-text = on ? text : "";
+                        }
+                        scrolled => { root.row-tips-close(); }
                     }
 
                     if root.rows.length == 0 && !root.list-hidden && !(quick.expanded && !root.no-lists && !root.searching): EmptyState {

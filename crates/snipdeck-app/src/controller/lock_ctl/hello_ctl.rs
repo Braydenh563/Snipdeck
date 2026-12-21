@@ -1,7 +1,8 @@
 //! Windows Hello unlock, controller half (v1.1 slice 8, `docs/crypto.md` "Windows Hello").
 //!
-//! Hello protects an in-memory sealed copy of the data key ([`SealedKey`]). Nothing is written to
-//! disk; a restart forgets the copy, so the password is asked after a restart and every 7 days.
+//! Hello protects a sealed copy of the data key ([`SealedKey`]). The copy is also kept in the
+//! settings file (`Settings::hello_copy`), so Hello unlocks after a restart too (owner,
+//! 2026-12-20); it opens nothing without the Hello credential. The password is asked every 7 days.
 //! The master password is always the fallback: a cancelled, failed or removed Hello, or an
 //! expired copy, drops the copy and leaves the password prompt as it was. Key material is never
 //! logged.
@@ -16,7 +17,7 @@ use snipdeck_platform::{
     hello::{HelloAuthenticator, HelloAvailability},
     pipeline::{Clipboard, Keyboard, Timing},
 };
-use snipdeck_store::crypto::{KeyRecord, SealedKey};
+use snipdeck_store::crypto::SealedKey;
 
 use crate::toast::{Toast, ToastKind, ToastMessage};
 
@@ -36,10 +37,6 @@ pub(super) struct HelloState {
     hello: Option<Arc<dyn HelloAuthenticator>>,
     availability: Option<HelloAvailability>,
     sealed: Option<SealedKey>,
-    /// The key record the copy was sealed for (it holds no secret). A copy only opens the library
-    /// while the stored record is still this one: a new key (erased, forgotten) never opens with
-    /// an old copy.
-    bound: Option<KeyRecord>,
     /// When the password last unlocked the library (the 7 days count from here).
     password_at: Option<Timestamp>,
     busy: bool,
@@ -109,7 +106,6 @@ impl HelloState {
     /// Forgets the copy and gives up on a step under way.
     pub(super) fn drop_copy(&mut self) {
         self.sealed = None;
-        self.bound = None;
         self.cancel_step();
     }
 
@@ -137,6 +133,7 @@ where
         self.lock.hello.availability = None;
         self.lock.hello.availability_generation =
             self.lock.hello.availability_generation.wrapping_add(1);
+        self.restore_hello_copy();
     }
 
     /// Whether Hello has answered the availability question since it was attached.
@@ -189,6 +186,12 @@ where
     /// Turns the option on or off. On: the first Hello prompt seals a copy of the open key (the
     /// returned job; run it, then [`finish_hello`](Self::finish_hello)). Off: the copy is dropped.
     pub fn set_hello_unlock(&mut self, on: bool) -> Option<HelloJob> {
+        let job = self.switch_hello_unlock(on);
+        self.store_hello_copy();
+        job
+    }
+
+    fn switch_hello_unlock(&mut self, on: bool) -> Option<HelloJob> {
         self.lock.hello.note = Note::None;
         self.lock.hello.seal_failures = 0;
         if !on || !self.hello_offered() {
@@ -220,6 +223,41 @@ where
         self.lock.hello.enrol = false;
         self.lock.hello.recheck = false;
         self.update_settings(|s| s.hello_unlock = false);
+        self.store_hello_copy();
+    }
+
+    /// Keeps the settings file's copy the same as the one in memory: stored while there is one,
+    /// gone as soon as it goes (Hello off, the password changed, a failure, an expiry). Every path
+    /// that changes the copy ends here.
+    fn store_hello_copy(&mut self) {
+        let text = self
+            .lock
+            .hello
+            .sealed
+            .as_ref()
+            .map(SealedKey::to_stored)
+            .unwrap_or_default();
+        if text != self.settings.hello_copy {
+            self.update_settings(|s| s.hello_copy = text);
+        }
+    }
+
+    /// Takes up the copy a previous run stored, so Hello can unlock right after a start. Only
+    /// with Hello on, for the key record the library has now, and not past its 7 days; anything
+    /// else is removed from the settings.
+    fn restore_hello_copy(&mut self) {
+        let stored = self.settings.hello_copy.clone();
+        if self.lock.hello.sealed.is_none() && self.settings.hello_unlock && !stored.is_empty() {
+            let now = since_epoch(self.clock.now());
+            self.lock.hello.sealed = self
+                .store
+                .key_record()
+                .ok()
+                .flatten()
+                .and_then(|record| SealedKey::from_stored(&stored, &record))
+                .filter(|copy| !copy.is_expired(now));
+        }
+        self.store_hello_copy();
     }
 
     /// Gives up on a Hello step under way (the library was locked, the unlock window closed). A
@@ -250,6 +288,7 @@ where
         if !self.hello_enabled() || self.lock.hello.busy || self.lock.hello.sealed.is_some() {
             return None;
         }
+        let record = self.store.key_record().ok().flatten()?;
         let key = self.store.duplicate_data_key()?;
         let hello = Arc::clone(self.lock.hello.hello.as_ref()?);
         let at = self
@@ -261,7 +300,7 @@ where
         self.lock.hello.step = Step::Seal;
         Some(HelloJob::seal(
             hello,
-            key,
+            (key, record),
             (self.lock.hello.enrol, self.lock.hello.recheck),
             since_epoch(at),
             self.lock.hello.token(),
@@ -313,6 +352,12 @@ where
     ///
     /// [`HelloFailure`] when Hello gave nothing: the copy is dropped and the password remains.
     pub fn finish_hello(&mut self, done: HelloDone) -> Result<(), HelloFailure> {
+        let outcome = self.apply_hello(done);
+        self.store_hello_copy();
+        outcome
+    }
+
+    fn apply_hello(&mut self, done: HelloDone) -> Result<(), HelloFailure> {
         if done.is_availability() {
             if done.generation != self.lock.hello.availability_generation {
                 return Ok(());
@@ -335,10 +380,8 @@ where
         self.lock.hello.busy = false;
         match done.outcome {
             Ok(Product::Sealed(sealed)) => {
-                let bound = self.store.key_record().ok().flatten();
                 let state = &mut self.lock.hello;
                 state.sealed = Some(sealed);
-                state.bound = bound;
                 state.enrol = false;
                 state.recheck = false;
                 state.seal_failures = 0;
@@ -353,7 +396,8 @@ where
                 // since (the library was erased, a new key made), the copy is stale and the
                 // password is asked.
                 let current = self.store.key_record().ok().flatten();
-                if current.is_none() || current != self.lock.hello.bound {
+                let sealed = self.lock.hello.sealed.as_ref();
+                if !current.is_some_and(|record| sealed.is_some_and(|s| s.is_for(&record))) {
                     self.turn_hello_off();
                     return Err(HelloFailure::Failed);
                 }
@@ -371,7 +415,6 @@ where
                 // A cancel at the unlock keeps the copy: the button offers another try.
                 if !(self.lock.hello.step == Step::Open && failure == HelloFailure::Cancelled) {
                     self.lock.hello.sealed = None;
-                    self.lock.hello.bound = None;
                 }
                 match (self.lock.hello.step, failure) {
                     (Step::Open, HelloFailure::Mismatch) => {
@@ -399,7 +442,6 @@ where
             state.enrol = false;
             state.recheck = false;
             state.sealed = None;
-            state.bound = None;
             self.show_toast(super::neutral(if quiet {
                 ToastMessage::HelloNotTurnedOn
             } else {
@@ -426,7 +468,6 @@ where
         state.recheck = false;
         state.seal_failures = 0;
         state.sealed = None;
-        state.bound = None;
         state.delete_credential();
         state.note = Note::TurnedOff;
         self.show_toast(Toast {
@@ -468,10 +509,10 @@ where
     /// The password just unlocked the library: the 7 days count from now, and an old copy goes.
     pub(super) fn note_password_unlock(&mut self) {
         // A Hello step under way belongs to the copy that goes now: its outcome must not meet the
-        // new state (a Hello unlock would find no bound record and turn Hello off).
+        // new state (a Hello unlock would find a copy for another record and turn Hello off).
         self.give_up_hello_step(true);
         self.lock.hello.password_at = Some(self.clock.now());
         self.lock.hello.sealed = None;
-        self.lock.hello.bound = None;
+        self.store_hello_copy();
     }
 }
