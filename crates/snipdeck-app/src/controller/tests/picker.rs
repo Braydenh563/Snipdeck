@@ -555,6 +555,10 @@ fn the_picker_preview_shows_the_whole_text_of_the_selected_row_and_never_a_secre
     w.ctl.picker_query("Long note");
     let detail = w.ctl.view().picker.expect("picker").detail.expect("open");
     assert!(detail.hidden && detail.text.is_empty());
+    // A search that finds nothing keeps the pane open and empty: the window does not change height.
+    w.ctl.picker_query("no such thing anywhere");
+    let detail = w.ctl.view().picker.expect("picker").detail.expect("open");
+    assert!(!detail.hidden && detail.text.is_empty());
     // Asking again closes it; it stays as it was left for the next summon.
     w.ctl.picker_toggle_detail();
     assert!(w.ctl.view().picker.expect("picker").detail.is_none());

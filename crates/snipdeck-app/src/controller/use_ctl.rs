@@ -284,13 +284,22 @@ where
     }
 
     /// The preview pane for the selected row: the whole text (cut at `PICKER_DETAIL_CHARS`),
-    /// or a mask for a sensitive item. `None` while the pane is closed or no row is selected.
+    /// or a mask for a sensitive item. `None` only while the pane is closed: with no row selected
+    /// (a search that found nothing) the pane stays, empty, so the window keeps its height.
     pub(super) fn picker_detail_view(&self, picker: &PickerModel) -> Option<PickerDetail> {
         if !self.picker_detail {
             return None;
         }
-        let id = picker.item_at(picker.selected())?;
-        let item = self.store.item(id).ok()?;
+        let empty = PickerDetail {
+            text: String::new(),
+            hidden: false,
+        };
+        let Some(id) = picker.item_at(picker.selected()) else {
+            return Some(empty);
+        };
+        let Ok(item) = self.store.item(id) else {
+            return Some(empty);
+        };
         if item.sensitive {
             return Some(PickerDetail {
                 text: String::new(),
