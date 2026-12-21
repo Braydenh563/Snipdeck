@@ -109,6 +109,10 @@ pub struct ImportOptions<'k> {
     /// The data key for decrypting sensitive items in a `.snipdeck`. Without one, encrypted items
     /// are skipped with a warning.
     pub key: KeySource<'k>,
+    /// Data keys the library was sealed under before (`Library::older_keys`), tried after
+    /// `key` for a payload it does not open: a backup made before a password change. With
+    /// [`KeySource::Library`] an import fills this in itself.
+    pub older_keys: &'k [DataKey],
     /// The name of the new board, instead of one derived from the file or folder name.
     pub board_name: Option<String>,
     /// Limits for reading untrusted input.
@@ -225,9 +229,12 @@ pub fn import_archive<L: Library, R: Read + Seek + Send>(
 ) -> Result<ImportReport> {
     one_pass(lib, options, |lib, options| {
         // The key may be borrowed from the library; it is dropped with `own` before writing.
+        let older;
         let mut own = options.clone();
         if matches!(own.key, KeySource::Library) {
             own.key = lib.data_key().map_or(KeySource::None, KeySource::Given);
+            older = lib.older_keys();
+            own.older_keys = &older;
         }
         decode_archive(reader, source_name, now, &own)
     })
@@ -297,10 +304,11 @@ pub fn decode_archive<'a, R: Read + Seek + Send + 'a>(
         KeySource::None | KeySource::Library => None,
         KeySource::Given(key) => Some(key),
     };
+    let keys: Vec<&DataKey> = key.into_iter().chain(options.older_keys).collect();
     verify(
         &mut archive,
         &mut plan,
-        key,
+        &keys,
         options.limits.max_total_bytes,
         options.limits.max_sensitive_bytes,
         &mut report,
@@ -1095,7 +1103,7 @@ enum Checked {
 fn verify<R: Read + Seek>(
     archive: &mut SafeArchive<R>,
     plan: &mut Plan,
-    key: Option<&DataKey>,
+    keys: &[&DataKey],
     read_limit: u64,
     decrypt_limit: u64,
     report: &mut ImportReport,
@@ -1111,14 +1119,16 @@ fn verify<R: Read + Seek>(
     for list in plan.boards.iter_mut().flat_map(|b| &mut b.lists) {
         let items = std::mem::take(&mut list.items);
         for mut item in items {
-            match verify_item(archive, &mut item, key, &mut verified)? {
+            match verify_item(archive, &mut item, keys, &mut verified)? {
                 Verdict::Keep => list.items.push(item),
                 Verdict::NeedsKey => {
                     needs_key += 1;
                     report.items_skipped += 1;
+                    report.sensitive_skipped += 1;
                 }
                 Verdict::CannotDecrypt => {
                     report.items_skipped += 1;
+                    report.sensitive_skipped += 1;
                     report.warn(Warning::CannotDecrypt { title: item.title });
                 }
             }
@@ -1133,7 +1143,7 @@ fn verify<R: Read + Seek>(
 fn verify_item<R: Read + Seek>(
     archive: &mut SafeArchive<R>,
     item: &mut PlanItem,
-    key: Option<&DataKey>,
+    keys: &[&DataKey],
     verified: &mut Verified,
 ) -> Result<Verdict> {
     let mut hasher = ContentHasher::new();
@@ -1142,7 +1152,7 @@ fn verify_item<R: Read + Seek>(
             PlanFormat::Single { kind, source } => {
                 let text = matches!(kind, FormatKind::Text | FormatKind::Html | FormatKind::Rtf);
                 let utf8 = matches!(kind, FormatKind::Text | FormatKind::Html);
-                match check_source(archive, source, text, utf8, key, verified)? {
+                match check_source(archive, source, text, utf8, keys, verified)? {
                     Checked::Ok {
                         hash,
                         len,
@@ -1160,7 +1170,7 @@ fn verify_item<R: Read + Seek>(
             PlanFormat::Files(files) => {
                 let mut parts = Vec::with_capacity(files.len());
                 for file in files.iter_mut() {
-                    match check_source(archive, &file.source, false, false, key, verified)? {
+                    match check_source(archive, &file.source, false, false, keys, verified)? {
                         Checked::Ok {
                             hash,
                             len,
@@ -1189,7 +1199,7 @@ fn check_source<R: Read + Seek>(
     source: &Source,
     text: bool,
     utf8: bool,
-    key: Option<&DataKey>,
+    keys: &[&DataKey],
     verified: &mut Verified,
 ) -> Result<Checked> {
     let Source::Asset(asset) = source else {
@@ -1231,9 +1241,9 @@ fn check_source<R: Read + Seek>(
             })
         }
         Some((item, slot)) => {
-            let Some(key) = key else {
+            if keys.is_empty() {
                 return Ok(Checked::NeedsKey);
-            };
+            }
             verified.read_budget = verified
                 .read_budget
                 .checked_sub(archive.asset_size(&asset.hash).unwrap_or(0))
@@ -1245,7 +1255,12 @@ fn check_source<R: Read + Seek>(
             if blake3::hash(&bytes).as_bytes() != asset.hash.as_bytes() {
                 return Err(name_mismatch());
             }
-            let Ok(plain) = decrypt_payload(key, &item, slot, &bytes) else {
+            // The current key first, then each older one (a backup from before a password
+            // change). A failed try costs one pass over the bytes and reveals nothing.
+            let opened = keys
+                .iter()
+                .find_map(|key| decrypt_payload(key, &item, slot, &bytes).ok());
+            let Some(plain) = opened else {
                 return Ok(Checked::CannotDecrypt);
             };
             if text && plain.len() as u64 > TEXT_LIMIT {

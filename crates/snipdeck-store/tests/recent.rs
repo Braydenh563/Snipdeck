@@ -404,6 +404,7 @@ mod at_rest {
              DROP INDEX items_group;
              ALTER TABLE items DROP COLUMN group_id;
              DROP TABLE item_groups;
+             ALTER TABLE key_ring DROP COLUMN history;
              ALTER TABLE key_ring DROP COLUMN previous;
              DROP INDEX tags_by_parent;
              ALTER TABLE tags DROP COLUMN parent;
@@ -542,6 +543,7 @@ mod at_rest {
         raw(dir.path())
             .execute_batch(
                 "DROP TABLE list_kept_items;
+                 ALTER TABLE key_ring DROP COLUMN history;
                  DROP TABLE triggers;
                  DROP INDEX items_group;
                  ALTER TABLE items DROP COLUMN group_id;
