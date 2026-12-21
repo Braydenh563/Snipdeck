@@ -202,7 +202,10 @@ pub fn is_damaged(error: &Error) -> bool {
 /// permission and a newer format are not cured by a new library (the start-up window offers no
 /// restore for them, so a click cannot arrive for one unless the cause changed meanwhile).
 fn may_set_aside_on_request(error: &Error) -> bool {
-    !matches!(error, Error::SchemaTooNew { .. }) && error.trouble() == crate::Trouble::Other
+    !matches!(
+        error,
+        Error::SchemaTooNew { .. } | Error::Locked { .. } | Error::RebuildInterrupted { .. }
+    ) && error.trouble() == crate::Trouble::Other
 }
 
 impl Store {
@@ -242,7 +245,7 @@ impl Store {
     }
 
     /// Like [`Store::open_or_set_aside`], but a library that does not open is moved aside
-    /// whatever stopped it: for the person who chose "Restore from backup" when the app could
+    /// whatever stopped it: for the person who chose "Start a new library" when the app could
     /// not start (a migration that keeps failing, a file that cannot be read). Nothing is
     /// deleted; the library stays whole in the `stem` folder. A library that opens is not moved.
     ///
@@ -966,7 +969,6 @@ mod tests {
     use crate::BlobStore as _;
     use crate::blobs::FAIL_REMOVES;
 
-    /// Temporary files (sorts, indexes, large statements) hold row content: keep them in memory.
     /// A set-aside on request is for a library the library itself blocks; what the disk, the
     /// system or a newer Snipdeck decides is not a reason to move it (the start-up window
     /// offers no restore for those causes).
@@ -989,8 +991,17 @@ mod tests {
             supported: 1,
         };
         assert!(!may_set_aside_on_request(&newer));
+        let folder = std::path::PathBuf::from("lib");
+        assert!(!may_set_aside_on_request(&Error::Locked {
+            folder: folder.clone()
+        }));
+        assert!(!may_set_aside_on_request(&Error::RebuildInterrupted {
+            aside: folder.join("aside"),
+            folder,
+        }));
     }
 
+    /// Temporary files (sorts, indexes, large statements) hold row content: keep them in memory.
     #[test]
     fn temp_store_is_memory_on_every_open_path() {
         let temp_store = |s: &Store| -> i64 {

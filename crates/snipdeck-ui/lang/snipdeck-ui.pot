@@ -4872,10 +4872,6 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
-#: ui/startup_failure.slint:180
-msgid "Restore from backup…"
-msgstr ""
-
 #: ui/command_texts.slint:74
 msgid "Restore selected item"
 msgstr ""

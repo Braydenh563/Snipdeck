@@ -3666,9 +3666,6 @@ msgstr "Einfügestapel von vorn beginnen"
 msgid "Restore"
 msgstr "Wiederherstellen"
 
-msgid "Restore from backup…"
-msgstr "Aus Sicherung wiederherstellen…"
-
 msgid "Restore selected item"
 msgstr "Ausgewählten Textbaustein wiederherstellen"
 

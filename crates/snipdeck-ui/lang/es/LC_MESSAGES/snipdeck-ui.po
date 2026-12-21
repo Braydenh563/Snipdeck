@@ -3666,9 +3666,6 @@ msgstr "Reiniciar la pila de pegado"
 msgid "Restore"
 msgstr "Restaurar"
 
-msgid "Restore from backup…"
-msgstr "Restaurar desde una copia…"
-
 msgid "Restore selected item"
 msgstr "Restaurar el fragmento seleccionado"
 

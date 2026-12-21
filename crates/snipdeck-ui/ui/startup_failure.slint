@@ -1,7 +1,7 @@
 // The window shown when the library cannot be opened at the start (audit A1-2). No other window
 // exists yet, so this one says what happened in one plain sentence (`ToastTexts.open-failed`),
 // shows where the data is, and offers what can help: open the data folder, restore from a backup
-// (only for the causes a restore can fix), or quit. "Restore from backup" asks once more before
+// (only for the causes a restore can fix), or quit. "Start a new library" asks once more before
 // it answers: the host then sets the library aside (nothing is deleted) and starts on a new one.
 import { Theme, Type, Space, Radius, Fonts, Palette, SystemLook } from "theme.slint";
 import { Button, ButtonVariant } from "components/button.slint";
@@ -33,7 +33,7 @@ export component StartupFailureWindow inherits Window {
     in property <bool> open-folder-failed: false;
     // "Start a new library" was tried and the move did not work (nothing moved, or it was undone).
     in property <bool> aside-failed: false;
-    // The second step: "Restore from backup" was chosen and waits for a yes.
+    // The second step: "Start a new library" was chosen and waits for a yes.
     in-out property <bool> confirming: false;
     // Goes up each time the host wants the keyboard on the safe button (the window shown).
     in property <int> focus-request: 0;
@@ -177,7 +177,7 @@ export component StartupFailureWindow inherits Window {
                 spacing: Space.s2;
                 alignment: end;
                 if root.can-restore && !root.confirming: Button {
-                    text: root.has-backup ? @tr("Restore from backup…") : @tr("Start a new library…");
+                    text: @tr("Start a new library…");
                     clicked => {
                         root.confirming = true;
                         root.confirm-tick += 1;

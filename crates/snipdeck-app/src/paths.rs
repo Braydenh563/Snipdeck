@@ -222,7 +222,7 @@ pub fn open_library_folder(
     })
 }
 
-/// "Restore from backup" in the start-up failure window: like [`open_library_folder`], but a
+/// "Start a new library" in the start-up failure window: like [`open_library_folder`], but a
 /// library that does not open is kept in `snipdeck.damaged-<stamp>/` whatever stopped it, and a
 /// fresh one opens with the same notice. Nothing is deleted.
 ///

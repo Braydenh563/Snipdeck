@@ -3647,9 +3647,6 @@ msgstr "重新开始粘贴堆栈"
 msgid "Restore"
 msgstr "还原"
 
-msgid "Restore from backup…"
-msgstr "从备份恢复…"
-
 msgid "Restore selected item"
 msgstr "恢复所选片段"
 

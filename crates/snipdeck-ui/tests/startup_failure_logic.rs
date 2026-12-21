@@ -75,8 +75,7 @@ fn button(label: &str) -> (String, String) {
     ("Button".to_string(), label.to_string())
 }
 
-const LABELS: [&str; 6] = [
-    "Restore from backup…",
+const LABELS: [&str; 5] = [
     "Start a new library…",
     "Open data folder",
     "Quit",
@@ -106,7 +105,7 @@ fn a_restore_is_offered_only_when_it_can_help() {
         let (ui, _) = open(true, 1.0);
         assert_eq!(
             buttons(&ui),
-            ["Restore from backup…", "Open data folder", "Quit"]
+            ["Start a new library…", "Open data folder", "Quit"]
         );
         let (ui, _) = open(false, 1.0);
         assert_eq!(buttons(&ui), ["Open data folder", "Quit"]);
@@ -114,12 +113,12 @@ fn a_restore_is_offered_only_when_it_can_help() {
 }
 
 #[test]
-fn without_a_backup_the_button_says_what_it_does() {
+fn the_button_is_named_for_what_it_does_with_or_without_a_backup() {
     on_ui_thread(|| {
         let (ui, _) = open(true, 1.0);
         ui.set_has_backup(false);
         slint::platform::update_timers_and_animations();
-        // Nothing to restore: the entry is not called "Restore", and the question is the same.
+        // Nothing is restored in this step, so the entry is the same with or without a backup.
         assert_eq!(
             buttons(&ui),
             ["Start a new library…", "Open data folder", "Quit"]
@@ -176,7 +175,7 @@ fn tab_reaches_every_button_and_open_folder_keeps_the_window() {
             seen.push(focus_name(&ui).1);
         }
         seen.sort();
-        assert_eq!(seen, ["Open data folder", "Quit", "Restore from backup…"]);
+        assert_eq!(seen, ["Open data folder", "Quit", "Start a new library…"]);
         while focus_name(&ui) != button("Open data folder") {
             tap(&ui, &key(Key::Tab));
         }
@@ -190,7 +189,7 @@ fn tab_reaches_every_button_and_open_folder_keeps_the_window() {
 fn a_restore_asks_once_more_and_back_or_esc_returns() {
     on_ui_thread(|| {
         let (ui, said) = open(true, 1.0);
-        while focus_name(&ui) != button("Restore from backup…") {
+        while focus_name(&ui) != button("Start a new library…") {
             tap(&ui, &key(Key::Tab));
         }
         tap(&ui, "\n");

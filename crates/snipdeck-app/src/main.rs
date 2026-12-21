@@ -1433,7 +1433,7 @@ fn data_folder(args: &Args) -> Result<PathBuf, String> {
 }
 
 /// The library could not be opened: the start-up failure window says why and asks. A confirmed
-/// "Restore from backup" sets the library aside (nothing is deleted) and opens a new one, with
+/// "Start a new library" sets the library aside (nothing is deleted) and opens a new one, with
 /// the notice that points at Settings > Restore; anything else ends the start. The error is
 /// marked as already shown, unless no window could be made.
 fn reopen_or_quit(
@@ -1457,7 +1457,10 @@ fn reopen_or_quit(
             aside_failed,
         );
         // No window: the message box in `main` is what is left.
+        // No window (the first time, or again after a failed move): the message box in `main` is
+        // what is left, so the error counts as not shown.
         let Some(choice) = choice else {
+            FAILURE_SHOWN.store(false, std::sync::atomic::Ordering::Relaxed);
             return Err(message);
         };
         FAILURE_SHOWN.store(true, std::sync::atomic::Ordering::Relaxed);

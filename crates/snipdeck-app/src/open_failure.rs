@@ -48,7 +48,7 @@ pub enum OpenAction {
 /// What the person chose in the window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Choice {
-    /// "Restore from backup", confirmed.
+    /// "Start a new library", confirmed.
     Restore,
     /// Quit (the button, Esc, or the window closed).
     Quit,

@@ -78,7 +78,7 @@ fn ask_to_start_new(h: &Harness<StartupFailureWindow>, label: &str) {
 #[test]
 fn the_restore_question() {
     let h = window(3, true, false, 1.0);
-    ask_to_start_new(&h, "Restore from backup…");
+    ask_to_start_new(&h, "Start a new library…");
     assert_golden("startup-failure-confirm-light", &render(&h));
 }
 
@@ -92,7 +92,8 @@ fn the_question_without_a_backup() {
 
 #[test]
 fn a_move_that_failed() {
-    let h = window(4, false, false, 1.0);
+    // Only a cause that offers the move can fail it.
+    let h = window(3, true, false, 1.0);
     h.component.set_aside_failed(true);
     assert_golden("startup-failure-aside-failed-light", &render(&h));
 }

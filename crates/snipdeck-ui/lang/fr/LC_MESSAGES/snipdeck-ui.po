@@ -3666,9 +3666,6 @@ msgstr "Recommencer la pile à coller"
 msgid "Restore"
 msgstr "Restaurer"
 
-msgid "Restore from backup…"
-msgstr "Restaurer depuis une sauvegarde…"
-
 msgid "Restore selected item"
 msgstr "Restaurer l’extrait sélectionné"
 

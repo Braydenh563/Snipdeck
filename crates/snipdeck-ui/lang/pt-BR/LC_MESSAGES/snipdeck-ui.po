@@ -3666,9 +3666,6 @@ msgstr "Reiniciar a pilha de colagem"
 msgid "Restore"
 msgstr "Restaurar"
 
-msgid "Restore from backup…"
-msgstr "Restaurar de um backup…"
-
 msgid "Restore selected item"
 msgstr "Restaurar o trecho selecionado"
 
