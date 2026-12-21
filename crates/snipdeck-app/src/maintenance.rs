@@ -178,6 +178,10 @@ pub trait Jobs {
     /// A message for the log.
     fn purge_trash(&mut self) -> Result<usize, String>;
 
+    /// The "Days in the Trash" setting: a forward clock jump longer than this would expire the
+    /// whole Trash at once, so the purge waits a day (audit A2-8).
+    fn trash_days(&self) -> u32;
+
     /// Sweeps blob files nothing uses (leftovers of interrupted writes) older than
     /// [`GC_GRACE`]; returns how many files went.
     ///
@@ -437,9 +441,14 @@ impl Maintenance {
             changed |= self.take_backup(seconds, result, &mut outcomes);
         }
 
-        let jumped = self.state.last_seen.is_some_and(|seen| {
-            seconds.saturating_sub(seen) > i64::from(crate::settings::TRASH_DAYS_DEFAULT) * 86_400
-        });
+        // Against the retention the user set, not the default: with two days in the Trash a
+        // three-day leap expires everything, and with ninety a forty-day gap expires nothing
+        // that was not due anyway.
+        let retention = i64::from(jobs.trash_days()).saturating_mul(86_400);
+        let jumped = self
+            .state
+            .last_seen
+            .is_some_and(|seen| seconds.saturating_sub(seen) > retention);
         if jumped {
             self.state.purge_not_before = Some(seconds.saturating_add(86_400));
             outcomes.push(MaintenanceOutcome::TrashPurgeHeld);
@@ -614,6 +623,10 @@ where
             .map_err(|e| e.to_string())
     }
 
+    fn trash_days(&self) -> u32 {
+        self.controller.settings().trash_days
+    }
+
     fn gc_blobs(&mut self) -> Result<usize, String> {
         self.controller
             .sweep_blobs(GC_GRACE)
@@ -769,6 +782,8 @@ mod tests {
     struct FakeJobs {
         backups: Vec<Timestamp>,
         purges: usize,
+        /// The "Days in the Trash" setting; `None` is the default.
+        trash_days: Option<u32>,
         checks: usize,
         sweeps: usize,
         prunes: usize,
@@ -792,6 +807,10 @@ mod tests {
         fn purge_trash(&mut self) -> Result<usize, String> {
             self.purges += 1;
             self.purge_result.clone().unwrap_or(Ok(0))
+        }
+        fn trash_days(&self) -> u32 {
+            self.trash_days
+                .unwrap_or(crate::settings::TRASH_DAYS_DEFAULT)
         }
         fn gc_blobs(&mut self) -> Result<usize, String> {
             self.sweeps += 1;
@@ -893,6 +912,57 @@ mod tests {
         clock.set(at(t0() + 366 * DAY + HOUR));
         m.tick(&mut jobs);
         assert_eq!(jobs.purges, 2);
+    }
+
+    /// Audit A2-8: the jump is measured against the retention the user set.
+    #[test]
+    fn a_jump_longer_than_a_short_retention_holds_the_purge() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut m, clock) = rig(dir.path());
+        let mut jobs = FakeJobs {
+            trash_days: Some(1),
+            ..FakeJobs::default()
+        };
+        m.tick(&mut jobs);
+        assert_eq!(jobs.purges, 1);
+
+        // Two days ahead (a BIOS reset, a resumed VM): everything in a one-day Trash would
+        // expire at once.
+        clock.set(at(t0() + 2 * DAY));
+        let out = m.tick(&mut jobs);
+        assert!(out.contains(&MaintenanceOutcome::TrashPurgeHeld), "{out:?}");
+        assert_eq!(jobs.purges, 1, "no purge on the jump");
+
+        // The app keeps running (it ticks through the day) and the clock keeps its date: a day
+        // after the jump the purge runs.
+        clock.set(at(t0() + 2 * DAY + 12 * HOUR));
+        m.tick(&mut jobs);
+        assert_eq!(jobs.purges, 1, "still held");
+        clock.set(at(t0() + 3 * DAY + HOUR));
+        let out = m.tick(&mut jobs);
+        assert!(
+            !out.contains(&MaintenanceOutcome::TrashPurgeHeld),
+            "{out:?}"
+        );
+        assert_eq!(jobs.purges, 2);
+    }
+
+    #[test]
+    fn a_gap_shorter_than_a_long_retention_is_not_a_jump() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut m, clock) = rig(dir.path());
+        let mut jobs = FakeJobs {
+            trash_days: Some(90),
+            ..FakeJobs::default()
+        };
+        m.tick(&mut jobs);
+        clock.set(at(t0() + 40 * DAY));
+        let out = m.tick(&mut jobs);
+        assert!(
+            !out.contains(&MaintenanceOutcome::TrashPurgeHeld),
+            "{out:?}"
+        );
+        assert_eq!(jobs.purges, 2, "nothing expires early: the purge runs");
     }
 
     #[test]
