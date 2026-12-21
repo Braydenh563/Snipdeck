@@ -19,3 +19,11 @@
 
 ## Blocked
 - Nothing. Windows behaviour unverified.
+
+## State at 803ba57 (local, not pushed yet)
+- Owner's call is implemented and committed. Base 2155258 is merged.
+- Gate --changed and clippy 1.100.0 are running; output in the scratchpad gate.txt.
+- After they pass:
+  1. Push.
+  2. Replace `## Review` in the PR #228 body. The draft is in the scratchpad review.md: mark item 1 as resolved by the owner's call and paste in the gate lines.
+  3. Send @parent the sha, then stop.
