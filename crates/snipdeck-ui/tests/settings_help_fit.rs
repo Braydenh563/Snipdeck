@@ -113,10 +113,10 @@ fn every_help_button_is_a_whole_target_clear_of_other_controls() {
     assert_eq!(problems, Vec::<String>::new());
 }
 
-#[test]
-fn every_help_popup_opens_whole_inside_the_window_beside_its_button() {
+/// One window size per test: a harness resets the frozen clock, and a second one on the same thread would run it backwards.
+fn popups_fit(scale: f32, width: u32, height: u32) {
     let mut problems: Vec<String> = Vec::new();
-    for (scale, width, height) in SIZES {
+    {
         let h = page(scale, width, height);
         #[expect(clippy::cast_precision_loss, reason = "a window size")]
         let (w, ht) = (width as f32, height as f32);
@@ -128,9 +128,9 @@ fn every_help_popup_opens_whole_inside_the_window_beside_its_button() {
                 continue;
             }
             e.invoke_accessible_default_action();
-            let _ = h.render_settled();
+            h.settle();
             h.advance(std::time::Duration::from_millis(200));
-            let _ = h.render_settled();
+            h.settle();
             let tips: Vec<Rect> = ElementQuery::from_root(&h.component)
                 .match_inherits("Tooltip")
                 .find_all()
@@ -160,4 +160,14 @@ fn every_help_popup_opens_whole_inside_the_window_beside_its_button() {
         );
     }
     assert_eq!(problems, Vec::<String>::new());
+}
+
+#[test]
+fn every_help_popup_opens_whole_inside_the_window_beside_its_button_at_100_percent() {
+    popups_fit(SIZES[0].0, SIZES[0].1, SIZES[0].2);
+}
+
+#[test]
+fn every_help_popup_opens_whole_inside_the_window_beside_its_button_at_225_percent() {
+    popups_fit(SIZES[1].0, SIZES[1].1, SIZES[1].2);
 }
