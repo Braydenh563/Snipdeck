@@ -383,6 +383,9 @@ fn scrub_recent(backup: &str) -> Result<()> {
 }
 
 #[cfg(test)]
+mod properties;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use rusqlite::params;
