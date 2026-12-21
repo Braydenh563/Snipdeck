@@ -149,3 +149,19 @@ destruction hook, so a control an `if` removes cannot give its tooltip back; the
 round is the only way to notice it, and an event-driven version would leave that tooltip stuck.
 Measured (a one-off wall-clock run of `a_resting_tooltip_stays_up_across_many_liveness_wake_ups`, optimised build, item editor,
 Linux VM, mock clock): **0.0025 ms per wake-up**, so about 0.005 ms of work a second at the 500 ms interval (the figure was taken at the earlier 100 ms one). Not changed. Windows wake-up cost and the Panel's larger widget count: UNVERIFIED.
+
+## Disk: the search index is several times the text
+
+The search index (FTS5, trigram tokenizer, `snipdeck-store/src/schema.rs`) stores every three
+letter window of the folded text, so it is several times the size of the text it covers.
+Measured in audit A3 (`docs/reviews/audit-2026-12-20-perf-platform.md`, row A3-7), 10,000 items:
+
+| Library | Text | Data folder | Ratio to the text |
+|---|---|---|---|
+| Small items | about 10 MiB | 68 MiB | about 7 |
+| With 100 texts of 1 MiB and 25 MiB of pictures | about 110 MiB | 452 MiB (database 328 MiB, blobs 126 MiB) | database about 3 |
+
+An export of the second library is 45.6 MiB: it holds the items, not the index.
+There is no budget for the folder's size. Two ways to shrink it are known and not taken: index
+only the first part of a long text, or FTS5 `detail=none` (about half the index, at the cost of
+phrase checks). Both change what search finds, so they belong with the search work (A3-3, A3-4).

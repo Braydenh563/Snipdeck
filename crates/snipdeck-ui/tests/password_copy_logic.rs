@@ -73,6 +73,44 @@ fn shift_delete_does_not_cut_a_password() {
     on_ui_thread(|| attempt("Shift+Delete", &[Key::Shift], &key(Key::Delete)));
 }
 
+// ---- A3-10: a password the host cleared does not come back with Undo -----------------------------------------
+
+/// The host clears the field after every try (`unlock_binding`). Slint drops a text input's undo and redo history
+/// when its text is set from outside; were that to change, Ctrl+Z would draw the last password back into the field.
+#[test]
+fn undo_does_not_bring_back_a_password_the_host_cleared() {
+    on_ui_thread(|| {
+        let ui = UnlockWindow::new().expect("window");
+        ui.show().expect("show");
+        let window = ui.window();
+        ui.set_focus_request(1);
+        slint::platform::update_timers_and_animations();
+        type_text(window, SECRET);
+        assert_eq!(ui.get_password(), SECRET, "typing reached the field");
+        // The field's own history works while the text is the user's: the test would pass for the wrong reason
+        // if Undo did nothing here at all.
+        chord(window, &[Key::Control], "a");
+        press(window, &key(Key::Delete));
+        assert_eq!(ui.get_password(), "");
+        chord(window, &[Key::Control], "z");
+        assert_eq!(ui.get_password(), SECRET, "Undo works on the user's edits");
+        // The host's clear, as after a submit.
+        ui.set_password(SharedString::new());
+        slint::platform::update_timers_and_animations();
+        for (name, keystroke) in [("Undo", "z"), ("Redo", "y")] {
+            chord(window, &[Key::Control], keystroke);
+            slint::platform::update_timers_and_animations();
+            assert_eq!(
+                ui.get_password(),
+                "",
+                "{name} after the host cleared the field"
+            );
+        }
+        chord(window, &[Key::Control, Key::Shift], "z");
+        assert_eq!(ui.get_password(), "", "Redo (Ctrl+Shift+Z) after the clear");
+    });
+}
+
 // ---- PRIVACY-5: a field that holds a secret copies through the host, never the system clipboard -------------
 
 use i_slint_backend_testing as _;
