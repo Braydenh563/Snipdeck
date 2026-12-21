@@ -429,14 +429,14 @@ fn a_home_list_an_older_version_named_colours_is_renamed_once_at_upgrade() {
     };
     assert_eq!(name_of(&w), ["Colours"]);
     w.ctl.update_settings(|s| s.colours_list_renamed = false);
+    let toast_before = w.ctl.view().toast;
     // The upgrade: the words arrive, the list is renamed, still the home, no second list.
     w.ctl.set_colours_list_name("Saved colours", "Colours");
     assert_eq!(name_of(&w), ["Saved colours"]);
     assert!(w.ctl.settings().colours_list_renamed);
     assert_eq!(colours_list(&w), Some(old));
     assert_eq!(w.ctl.colour_view().saved, [BLUE]);
-    let undoable = w.ctl.view().toast.is_none();
-    assert!(undoable, "a migration says nothing");
+    assert_eq!(w.ctl.view().toast, toast_before, "a migration says nothing");
     // A second open changes nothing (the stamp did not move either).
     let stamp = |w: &World| w.ctl.store().list(old).unwrap().updated_at;
     let before = stamp(&w);
