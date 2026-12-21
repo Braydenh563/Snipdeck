@@ -91,7 +91,7 @@ fn snapshot(ctl: &Ctl) -> Vec<String> {
 }
 
 /// How many things are in the Trash. Undoing the copy of a sensitive item puts the copy in the
-/// Trash instead of erasing it (so Redo can bring it back whole): by design, so the comparison
+/// Trash instead of erasing it (it has no Redo, a secret is not kept): by design, so the comparison
 /// with the starting library leaves the Trash out and checks the live library only.
 fn trashed(ctl: &Ctl) -> usize {
     ctl.store().trashed().unwrap().len()
@@ -112,7 +112,10 @@ fn apply(ctl: &mut Ctl, e: Edit) {
         Edit::Delete(r) if rows > 0 => {
             ctl.main_action(MainAction::Delete, r % rows);
         }
-        Edit::Duplicate(r) if rows > 0 => {
+        // A copy of a sensitive row is not kept whole (no copy of a secret is held): Undo puts it in
+        // the Trash and forgets the step, so Redo has nothing to redo. That is by design (see
+        // `a_copy_of_a_sensitive_row_goes_to_the_trash_and_has_no_redo`), not a model to compare.
+        Edit::Duplicate(r) if rows > 0 && !screen.rows[r % rows].sensitive => {
             ctl.main_action(MainAction::Duplicate, r % rows);
         }
         Edit::Move(r, l) if rows > 0 && lists > 0 => {
@@ -202,4 +205,46 @@ fn delete_then_move_undoes_to_the_start() {
     }
     let steps = undo_all(&mut ctl);
     assert_eq!(snapshot(&ctl), start, "after undoing all {steps} steps");
+}
+
+/// Regression: a shrunk proptest failure (delete a row, duplicate row 4, pin twice). Row 4 was a
+/// sensitive one, whose copy has no Redo by design; the edit is now skipped for such rows.
+#[test]
+fn delete_duplicate_pin_pin_redoes_to_the_end() {
+    let mut ctl = rig();
+    for e in [
+        Edit::Delete(10),
+        Edit::Duplicate(4),
+        Edit::Pin(0),
+        Edit::Pin(0),
+    ] {
+        apply(&mut ctl, e);
+    }
+    let end = snapshot(&ctl);
+    let steps = undo_all(&mut ctl);
+    for _ in 0..steps {
+        ctl.redo();
+    }
+    assert_eq!(snapshot(&ctl), end, "after redoing all {steps} steps");
+}
+
+/// By design: the copy of a sensitive row is not erased with no way back and not kept for Redo
+/// either: Undo puts it in the Trash and the step is forgotten.
+#[test]
+fn a_copy_of_a_sensitive_row_goes_to_the_trash_and_has_no_redo() {
+    let mut ctl = rig();
+    let screen = ctl.main_screen();
+    let row = screen
+        .rows
+        .iter()
+        .position(|r| r.sensitive)
+        .expect("a sensitive row");
+    let rows_before = screen.rows.len();
+    let trash_before = trashed(&ctl);
+    ctl.main_action(MainAction::Duplicate, row);
+    assert_eq!(ctl.main_screen().rows.len(), rows_before + 1);
+    ctl.undo();
+    assert_eq!(ctl.main_screen().rows.len(), rows_before);
+    assert_eq!(trashed(&ctl), trash_before + 1, "the copy is in the Trash");
+    assert!(ctl.history_view().redo.is_none(), "and has no Redo");
 }
