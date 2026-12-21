@@ -269,28 +269,32 @@ component SectionTitle inherits Rectangle {
     in property <string> action;
     in property <string> action-tip;
     callback acted();
-    height: Space.s6;
-    if root.action != "": HorizontalLayout {
-        alignment: end;
+    // The row grows with a larger text size (the button's height) and never shrinks below 24px.
+    height: max(Space.s6, row.preferred-height);
+    row := HorizontalLayout {
+        padding-left: Space.s2;
         padding-right: Space.s2;
-        Button {
+        spacing: Space.s1;
+        // The title gives way to the action ("Alle entfernen" in a narrow Panel): it elides, never runs under it.
+        Text {
+            horizontal-stretch: 1;
+            text: root.text;
+            color: Theme.text-secondary;
+            font-family: Fonts.sans;
+            font-size: Type.xs;
+            font-weight: Type.semibold;
+            vertical-alignment: center;
+            overflow: elide;
+            accessible-role: AccessibleRole.text;
+        }
+        if root.action != "": Button {
+            horizontal-stretch: 0;
             text: root.action;
             size: ButtonSize.sm;
             variant: ButtonVariant.ghost;
             tooltip: root.action-tip;
             clicked => { root.acted(); }
         }
-    }
-    Text {
-        x: Space.s2;
-        text: root.text;
-        color: Theme.text-secondary;
-        font-family: Fonts.sans;
-        font-size: Type.xs;
-        font-weight: Type.semibold;
-        vertical-alignment: center;
-        height: parent.height;
-        accessible-role: AccessibleRole.text;
     }
 }
 
