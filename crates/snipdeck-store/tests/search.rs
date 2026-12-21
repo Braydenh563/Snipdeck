@@ -317,3 +317,78 @@ fn measure_one_character_cjk_search() {
         start.elapsed()
     );
 }
+
+/// Types `text` key by key, as a search field does, and returns how often the index was asked.
+fn lookups_while_typing(s: &Store, text: &str) -> u64 {
+    let before = s.search_lookups();
+    for end in (1..=text.len()).filter(|e| text.is_char_boundary(*e)) {
+        s.search(&snipdeck_core::search::Query::parse(&text[..end]))
+            .unwrap();
+    }
+    s.search_lookups() - before
+}
+
+/// Audit 2026-12-20 A3-3: every key asked the index about every word of the query again (30
+/// look-ups for this phrase). A key changes one word, so it asks about one.
+#[test]
+fn a_key_asks_the_index_about_the_word_it_changed_only() {
+    let (mut s, l) = setup();
+    item(&mut s, l.id, "Reply", "reply template 9999 for a customer");
+    // "rep", "repl", "reply"; "tem" to "template"; "999", "9999": 3 + 6 + 2. One and two
+    // letters are not looked up, and a space or a finished word asks nothing.
+    assert_eq!(lookups_while_typing(&s, "reply template 9999"), 11);
+    assert_eq!(
+        lookups_while_typing(&s, "reply template 9999"),
+        0,
+        "typed again with nothing changed: every word is known"
+    );
+    assert_eq!(titles_found(&s, "reply template 9999"), ["Reply"]);
+    assert_eq!(s.search_lookups(), 11, "and the answer is the same one");
+}
+
+#[test]
+fn a_write_makes_the_index_answer_again() {
+    let (mut s, l) = setup();
+    let first = item(&mut s, l.id, "One", "pineapple");
+    assert_eq!(titles_found(&s, "pineapple"), ["One"]);
+    item(&mut s, l.id, "Two", "pineapple too");
+    assert_eq!(titles_found(&s, "pineapple"), ["One", "Two"], "a new item");
+    let mut edited = s.item(first.id).unwrap();
+    edited.title = "Uno".to_owned();
+    s.update_item(&edited, Some(&text_formats("mango")))
+        .unwrap();
+    assert_eq!(titles_found(&s, "pineapple"), ["Two"], "an edited text");
+    s.trash(Trashable::Item(first.id), at(5)).unwrap();
+    assert_eq!(titles_found(&s, "mango"), [] as [&str; 0], "a trashed item");
+}
+
+/// A read inside a transaction sees rows that a rollback takes away again: its answer must not
+/// be kept, and it must not be given an answer from before the transaction's own writes.
+#[test]
+fn a_search_inside_a_transaction_is_never_remembered() {
+    let (mut s, l) = setup();
+    item(&mut s, l.id, "Kept", "pineapple");
+    assert_eq!(titles_found(&s, "pineapple"), ["Kept"]);
+    let undone = s.transaction::<(), snipdeck_store::Error>(|tx| {
+        let new = Item::new(l.id, "Undone".to_owned(), ItemKind::Text, at(0));
+        tx.insert_item(&new, &text_formats("pineapple too"), Placement::Last)?;
+        assert_eq!(found(tx, "pineapple").len(), 2, "its own write is seen");
+        Err(snipdeck_store::Error::Invalid("undo".to_owned()))
+    });
+    assert!(undone.is_err());
+    assert_eq!(titles_found(&s, "pineapple"), ["Kept"], "rolled back");
+}
+
+/// A query of more words than the cache usually keeps must not push its own first words out.
+#[test]
+fn a_long_query_keeps_every_one_of_its_words() {
+    let (mut s, l) = setup();
+    item(&mut s, l.id, "Words", "some text");
+    let long: Vec<String> = (0..24).map(|n| format!("word{n:02}")).collect();
+    let long = long.join(" ");
+    let query = snipdeck_core::search::Query::parse(&long);
+    s.search(&query).unwrap();
+    assert_eq!(s.search_lookups(), 24);
+    s.search(&query).unwrap();
+    assert_eq!(s.search_lookups(), 24, "asked again with nothing changed");
+}

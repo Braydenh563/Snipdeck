@@ -768,3 +768,63 @@ fn one_swapped_pair_of_letters_still_matches_but_a_short_word_does_not() {
         "fuzzy off: nothing"
     );
 }
+
+/// The swapped run as it was first written (blind test 3 M10): every swap of `needle` built as a
+/// string and looked for, the earliest pair first. The one-pass version must give the same answer.
+fn swapped_run_by_building(hay: &str, needle: &str) -> Option<Range<usize>> {
+    let chars: Vec<char> = needle.chars().collect();
+    if chars.len() < 4 {
+        return None;
+    }
+    (0..chars.len() - 1).find_map(|n| {
+        if chars[n] == chars[n + 1] {
+            return None;
+        }
+        let mut swapped = chars.clone();
+        swapped.swap(n, n + 1);
+        let swapped: String = swapped.into_iter().collect();
+        hay.find(&swapped).map(|at| at..at + swapped.len())
+    })
+}
+
+#[test]
+fn the_swapped_run_is_the_earliest_pair_then_the_first_place() {
+    // Pair 0 ("ba") comes later in the text than pair 2 ("abdc"): the earlier pair wins.
+    assert_eq!(swapped_run("abdc bacd", "abcd"), Some(5..9));
+    assert_eq!(swapped_run("bacd bacd", "abcd"), Some(0..4), "first place");
+    assert_eq!(
+        swapped_run("xäbdcx", "äbcd"),
+        Some(1..6),
+        "bytes, not letters"
+    );
+    assert_eq!(
+        swapped_run("aabb", "aabb"),
+        None,
+        "the word itself is no swap"
+    );
+    assert_eq!(
+        swapped_run("abab", "aabb"),
+        Some(0..4),
+        "equal letters are skipped"
+    );
+    assert_eq!(swapped_run("bac", "abc"), None, "three letters");
+    assert_eq!(swapped_run("abdc", "abcde"), None, "the text ends first");
+}
+
+proptest! {
+    /// Over a small alphabet (so swaps do occur), where the word itself is not in the text: the
+    /// case `grade` and `find` ask about.
+    #[test]
+    fn the_one_pass_swapped_run_agrees_with_building_every_swap(
+        hay in "[abcé ]{0,24}",
+        needle in "[abcé]{0,7}",
+    ) {
+        prop_assume!(!hay.contains(&needle));
+        prop_assert_eq!(swapped_run(&hay, &needle), swapped_run_by_building(&hay, &needle));
+    }
+
+    #[test]
+    fn the_subsequence_test_agrees_with_the_offsets(hay in "[abc ]{0,16}", needle in "[abc]{0,5}") {
+        prop_assert_eq!(is_subsequence(&hay, &needle), subsequence(&hay, &needle).is_some());
+    }
+}

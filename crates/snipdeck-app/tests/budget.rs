@@ -125,7 +125,12 @@ fn library(count: usize) -> Store {
         .transaction::<_, snipdeck_store::Error>(|tx| {
             for n in 0..count {
                 let title = format!("Snippet number {n} about topic {}", n % 97);
-                let body = format!("Dear customer, reply template {n} with some body text.");
+                // About 1 KiB, a realistic text (audit 2026-12-20 A3-3): the full-text index
+                // reads all of it, and a 55-character body made it look faster than it is.
+                let body = format!(
+                    "Dear customer, reply template {n} with some body text.{}",
+                    " lorem ipsum dolor sit amet".repeat(37)
+                );
                 let mut item =
                     Item::new(lists[rng.below(lists.len())], title, ItemKind::Text, at());
                 item.preview = Item::preview_of(&body, false);
@@ -256,8 +261,11 @@ fn measure_picker_and_palette_budgets() {
     let store = library(LIBRARY);
     let cache = IndexCache::new();
     let watch = Wall;
-    // The Panel opened first, so the index is built: the Picker opens on a warm cache, as in use.
+    // The Panel opened first and the app built the search index in the idle time after its
+    // first frame (`IndexCache::warm`), as in use. A Picker opened before that builds it in its
+    // own open: `the_picker_builds_the_search_index_when_it_opens_not_at_the_first_key`.
     PanelModel::load_cached(&store, None, None, &cache).unwrap();
+    cache.warm();
     let board = store.boards().unwrap().first().map(|b| b.id);
 
     let (mut picker, open_ms) =
@@ -323,6 +331,20 @@ fn measure_picker_and_palette_budgets() {
         worst_palette <= PALETTE_BUDGET_MS,
         "palette filter over budget"
     );
+}
+
+/// Audit 2026-12-20 A3-3: the search index is built on first use, and for a Picker opened before
+/// the Panel's idle warm-up that was its first key (about 30 ms at 10,000 items, on top of the
+/// search itself). The open has the room (80 ms); a key does not (16 ms).
+#[test]
+fn the_picker_builds_the_search_index_when_it_opens_not_at_the_first_key() {
+    let store = library(200);
+    let cache = IndexCache::new();
+    let mut picker = PickerModel::load_cached(&store, None, &cache).unwrap();
+    assert_eq!(cache.index_builds(), 1, "built by the open");
+    picker.set_query(&store, "r").unwrap();
+    picker.set_query(&store, "reply").unwrap();
+    assert_eq!(cache.index_builds(), 1, "and not again by a key");
 }
 
 #[test]

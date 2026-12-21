@@ -656,6 +656,45 @@ fn undoing_a_text_edit_brings_the_formatting_back() {
     assert_eq!(w.ctl.store.formats(id).expect("formats"), was);
 }
 
+// Audit A1-7: Undo of a list change puts the item back after the neighbour it had. When that
+// neighbour is gone for good since, the item still goes back to its list (at the end).
+#[test]
+fn undoing_a_list_change_still_works_when_the_old_neighbour_is_gone() {
+    let mut w = world();
+    let (above, id) = (w.ids[0], w.ids[1]);
+    let list = w.ctl.store.item(id).expect("item").list_id;
+    w.ctl.open_item_editor(id);
+    let editor = w.ctl.item_editor_view().expect("editor");
+    let other = (0..editor.list_names.len())
+        .find(|n| *n != editor.fields.list_index)
+        .expect("another list");
+    let mut input = editor.fields;
+    input.list_index = other;
+    w.ctl.item_editor_save(&input);
+    assert_ne!(w.ctl.store.item(id).expect("item").list_id, list);
+    // Outside the history, as a trash purge takes it.
+    let now = w.clock.now();
+    w.ctl
+        .store
+        .trash(snipdeck_store::Trashable::Item(above), now)
+        .expect("trash");
+    w.ctl
+        .store
+        .purge_entry(snipdeck_store::Trashable::Item(above))
+        .expect("purge");
+    w.ctl.undo();
+    assert_eq!(w.ctl.store.item(id).expect("item").list_id, list);
+    let ids: Vec<ItemId> = w
+        .ctl
+        .store
+        .items(list)
+        .expect("items")
+        .iter()
+        .map(|i| i.id)
+        .collect();
+    assert_eq!(ids.last(), Some(&id));
+}
+
 #[test]
 fn a_secret_rich_paste_still_opens_the_sensitive_editor() {
     let secret = "ghp_abcdefghijklmnopqrstuvwxyz0123456789";
