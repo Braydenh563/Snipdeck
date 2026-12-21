@@ -12105,7 +12105,8 @@ abbreviation_end | scripts/i18n.py:265
 style_problems | scripts/i18n.py:270
 problems_of | scripts/i18n.py:303
 load | scripts/i18n.py:329
-main | scripts/i18n.py:337
+conflict_markers | scripts/i18n.py:340
+main | scripts/i18n.py:352
 
 ### scripts/installer_check.py
 
@@ -13193,7 +13194,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `scripts/test_bump_version.py` | 6 |
 | `scripts/test_check_ci_green.py` | 13 |
 | `scripts/test_check_release_pin.py` | 11 |
-| `scripts/test_i18n.py` | 35 |
+| `scripts/test_i18n.py` | 38 |
 | `scripts/test_installer_check.py` | 33 |
 | `scripts/test_launcher_zip.py` | 7 |
 | `scripts/test_msix_manifest.py` | 16 |
