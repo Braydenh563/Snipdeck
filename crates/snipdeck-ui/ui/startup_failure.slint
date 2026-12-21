@@ -1,0 +1,212 @@
+// The window shown when the library cannot be opened at the start (audit A1-2). No other window
+// exists yet, so this one says what happened in one plain sentence (`ToastTexts.open-failed`),
+// shows where the data is, and offers what can help: open the data folder, restore from a backup
+// (only for the causes a restore can fix), or quit. "Start a new library" asks once more before
+// it answers: the host then sets the library aside (nothing is deleted) and starts on a new one.
+import { Theme, Type, Space, Radius, Fonts, Palette, SystemLook } from "theme.slint";
+import { Button, ButtonVariant } from "components/button.slint";
+
+export component StartupFailureWindow inherits Window {
+    title: @tr("Snipdeck couldn’t start");
+    background: Theme.bg-app;
+    min-width: max(360px, 290px * SystemLook.text-scale);
+    preferred-width: root.wanted-width;
+    preferred-height: content.preferred-height;
+    out property <length> wanted-width: max(520px, 400px * SystemLook.text-scale);
+    // Where the buttons end in the laid-out window, plus the padding: the text above them wraps, and a layout's
+    // preferred height does not follow its width, so the host gives the window its width and a tall height, runs
+    // a layout pass and reads this (`layout::startup_failure_size`).
+    out property <length> wanted-height: actions.y + actions.height + Space.s4;
+
+    in property <bool> dark: false;
+    // The sentence for the cause (`ToastTexts.open-failed`), set by the host.
+    in property <string> message;
+    // The data folder's path.
+    in property <string> folder;
+    // The store's own report, for a bug report: shown small, under "Details".
+    in property <string> details;
+    // A restore can help with this cause.
+    in property <bool> can-restore: false;
+    // The backups folder holds a backup.
+    in property <bool> has-backup: false;
+    // The file manager did not open the folder.
+    in property <bool> open-folder-failed: false;
+    // "Start a new library" was tried and the move did not work (nothing moved, or it was undone).
+    in property <bool> aside-failed: false;
+    // The second step: "Start a new library" was chosen and waits for a yes.
+    in-out property <bool> confirming: false;
+    // Goes up each time the host wants the keyboard on the safe button (the window shown).
+    in property <int> focus-request: 0;
+    // Go up when the view changes: the safe button of the new view (Back, Quit) takes the focus.
+    property <int> confirm-tick: 0;
+    property <int> back-tick: 0;
+    callback open-folder-requested();
+    callback restore-confirmed();
+    callback quit-requested();
+
+    init => { Palette.dark = root.dark; }
+    changed dark => { Palette.dark = root.dark; }
+
+    function leave-confirm() {
+        root.confirming = false;
+        root.back-tick += 1;
+    }
+
+    FocusScope {
+        // A key scope, not a control: Tab skips it.
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                if (root.confirming) {
+                    root.leave-confirm();
+                } else {
+                    root.quit-requested();
+                }
+                return accept;
+            }
+            return reject;
+        }
+
+        content := VerticalLayout {
+            padding: Space.s4;
+            spacing: Space.s3;
+            alignment: start;
+            accessible-role: groupbox;
+            accessible-label: @tr("Snipdeck couldn’t start");
+            Text {
+                text: root.confirming ? @tr("Start with a new library?") : @tr("Snipdeck couldn’t open your library");
+                color: Theme.text-primary;
+                font-family: Fonts.sans;
+                font-size: Type.lg;
+                font-weight: Type.semibold;
+                wrap: word-wrap;
+                accessible-role: AccessibleRole.text;
+            }
+            if !root.confirming: VerticalLayout {
+                spacing: Space.s3;
+                if root.aside-failed: Text {
+                    text: @tr("Snipdeck couldn’t move your library aside, so it is still where it was.");
+                    color: Theme.danger-fg;
+                    font-family: Fonts.sans;
+                    font-size: Type.base;
+                    font-weight: Type.semibold;
+                    wrap: word-wrap;
+                    accessible-role: AccessibleRole.text;
+                    accessible-live-region: polite;
+                }
+                Text {
+                    text: root.message;
+                    color: Theme.text-primary;
+                    font-family: Fonts.sans;
+                    font-size: Type.base;
+                    wrap: word-wrap;
+                    accessible-role: AccessibleRole.text;
+                }
+                VerticalLayout {
+                    spacing: Space.s1;
+                    Text {
+                        text: @tr("Your Snipdeck folder");
+                        color: Theme.text-secondary;
+                        font-family: Fonts.sans;
+                        font-size: Type.sm;
+                        wrap: word-wrap;
+                        accessible-role: AccessibleRole.text;
+                    }
+                    Text {
+                        text: root.folder;
+                        color: Theme.text-primary;
+                        font-family: Fonts.mono;
+                        font-size: Type.sm;
+                        wrap: char-wrap;
+                        accessible-role: AccessibleRole.text;
+                    }
+                    if root.open-folder-failed: Text {
+                        text: @tr("Couldn’t open the folder. Open it yourself in your file manager.");
+                        color: Theme.danger-fg;
+                        font-family: Fonts.sans;
+                        font-size: Type.sm;
+                        wrap: word-wrap;
+                        accessible-role: AccessibleRole.text;
+                        accessible-live-region: polite;
+                    }
+                }
+                if root.details != "": VerticalLayout {
+                    spacing: Space.s1;
+                    Text {
+                        text: @tr("Details");
+                        color: Theme.text-secondary;
+                        font-family: Fonts.sans;
+                        font-size: Type.sm;
+                        wrap: word-wrap;
+                        accessible-role: AccessibleRole.text;
+                    }
+                    Text {
+                        text: root.details;
+                        color: Theme.text-secondary;
+                        font-family: Fonts.sans;
+                        font-size: Type.sm;
+                        wrap: word-wrap;
+                        accessible-role: AccessibleRole.text;
+                    }
+                }
+            }
+            if root.confirming: VerticalLayout {
+                spacing: Space.s3;
+                Text {
+                    text: @tr("Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted.");
+                    color: Theme.text-primary;
+                    font-family: Fonts.sans;
+                    font-size: Type.base;
+                    wrap: word-wrap;
+                    accessible-role: AccessibleRole.text;
+                }
+                Text {
+                    text: root.has-backup
+                        ? @tr("To bring a backup back afterwards, use Settings > Backups and your data > Restore.")
+                        : @tr("Snipdeck found no backup in your backups folder.");
+                    color: Theme.text-secondary;
+                    font-family: Fonts.sans;
+                    font-size: Type.base;
+                    wrap: word-wrap;
+                    accessible-role: AccessibleRole.text;
+                }
+            }
+            // One row for both views, and its last two buttons are always there (never inside an `if`), so the
+            // focus can be handed to the safe one when the view changes: Quit at first, Back when asking.
+            actions := HorizontalLayout {
+                spacing: Space.s2;
+                alignment: end;
+                if root.can-restore && !root.confirming: Button {
+                    text: @tr("Start a new library…");
+                    clicked => {
+                        root.confirming = true;
+                        root.confirm-tick += 1;
+                    }
+                }
+                Button {
+                    text: root.confirming ? @tr("Back") : @tr("Open data folder");
+                    focus-request: root.confirm-tick;
+                    clicked => {
+                        if (root.confirming) {
+                            root.leave-confirm();
+                        } else {
+                            root.open-folder-requested();
+                        }
+                    }
+                }
+                Button {
+                    text: root.confirming ? @tr("Set library aside and start") : @tr("Quit");
+                    variant: ButtonVariant.primary;
+                    focus-request: root.focus-request + root.back-tick;
+                    clicked => {
+                        if (root.confirming) {
+                            root.restore-confirmed();
+                        } else {
+                            root.quit-requested();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

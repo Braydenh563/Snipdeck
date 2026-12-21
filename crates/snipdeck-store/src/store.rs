@@ -202,6 +202,17 @@ pub fn is_damaged(error: &Error) -> bool {
     }
 }
 
+/// Whether a library that failed to open with `error` may be moved aside when the person asks:
+/// only where the library itself is the obstacle. A full disk, a file in use, a missing
+/// permission and a newer format are not cured by a new library (the start-up window offers no
+/// restore for them, so a click cannot arrive for one unless the cause changed meanwhile).
+fn may_set_aside_on_request(error: &Error) -> bool {
+    !matches!(
+        error,
+        Error::SchemaTooNew { .. } | Error::Locked { .. } | Error::RebuildInterrupted { .. }
+    ) && error.trouble() == crate::Trouble::Other
+}
+
 impl Store {
     /// Opens (creating it if needed) the data folder at `folder`: takes its lock, opens the
     /// database in WAL mode with foreign keys on, and migrates it to the current schema.
@@ -233,12 +244,33 @@ impl Store {
         folder: impl AsRef<Path>,
         stem: &str,
     ) -> Result<(Self, Option<String>)> {
-        Self::open_or_set_aside_with(folder, stem, |f, lock| Self::open_locked(f, lock))
+        Self::open_or_set_aside_with(folder, stem, is_damaged, |f, lock| {
+            Self::open_locked(f, lock)
+        })
+    }
+
+    /// Like [`Store::open_or_set_aside`], but a library that does not open is moved aside
+    /// whatever stopped it: for the person who chose "Start a new library" when the app could
+    /// not start (a migration that keeps failing, a file that cannot be read). Nothing is
+    /// deleted; the library stays whole in the `stem` folder. A library that opens is not moved.
+    ///
+    /// A folder another Snipdeck holds and an interrupted rebuild are refused before anything
+    /// moves, as in [`Store::open`]. A library saved by a newer Snipdeck, and one that fails for
+    /// a full disk, a file in use or a missing permission, is never moved. If the fresh open
+    /// fails too, the move is undone.
+    pub fn open_setting_aside(
+        folder: impl AsRef<Path>,
+        stem: &str,
+    ) -> Result<(Self, Option<String>)> {
+        Self::open_or_set_aside_with(folder, stem, may_set_aside_on_request, |f, lock| {
+            Self::open_locked(f, lock)
+        })
     }
 
     fn open_or_set_aside_with(
         folder: impl AsRef<Path>,
         stem: &str,
+        may_move: impl FnOnce(&Error) -> bool,
         fresh: impl FnOnce(&Path, FolderLock) -> core::result::Result<Self, Box<OpenLockedError>>,
     ) -> Result<(Self, Option<String>)> {
         let folder = folder.as_ref();
@@ -250,7 +282,7 @@ impl Store {
             Err(failed) => failed,
         };
         let OpenLockedError { error, lock } = *failed;
-        if !is_damaged(&error) || crate::aside::set_aside(folder, &lock, stem).is_err() {
+        if !may_move(&error) || crate::aside::set_aside(folder, &lock, stem).is_err() {
             return Err(error);
         }
         match fresh(folder, lock) {
@@ -1003,6 +1035,38 @@ mod tests {
     use crate::BlobStore as _;
     use crate::blobs::FAIL_REMOVES;
 
+    /// A set-aside on request is for a library the library itself blocks; what the disk, the
+    /// system or a newer Snipdeck decides is not a reason to move it (the start-up window
+    /// offers no restore for those causes).
+    #[test]
+    fn only_a_failing_library_may_be_set_aside_on_request() {
+        use std::io::{Error as Io, ErrorKind};
+        let io = |kind| Error::Io(Io::from(kind));
+        assert!(may_set_aside_on_request(&io(ErrorKind::InvalidData)));
+        assert!(may_set_aside_on_request(&Error::Invalid("x".to_owned())));
+        for kind in [
+            ErrorKind::StorageFull,
+            ErrorKind::QuotaExceeded,
+            ErrorKind::PermissionDenied,
+            ErrorKind::ReadOnlyFilesystem,
+        ] {
+            assert!(!may_set_aside_on_request(&io(kind)), "{kind:?}");
+        }
+        let newer = Error::SchemaTooNew {
+            found: 99,
+            supported: 1,
+        };
+        assert!(!may_set_aside_on_request(&newer));
+        let folder = std::path::PathBuf::from("lib");
+        assert!(!may_set_aside_on_request(&Error::Locked {
+            folder: folder.clone()
+        }));
+        assert!(!may_set_aside_on_request(&Error::RebuildInterrupted {
+            aside: folder.join("aside"),
+            folder,
+        }));
+    }
+
     /// Temporary files (sorts, indexes, large statements) hold row content: keep them in memory.
     #[test]
     fn temp_store_is_memory_on_every_open_path() {
@@ -1294,12 +1358,17 @@ mod tests {
     #[test]
     fn a_failed_fresh_open_puts_the_damaged_library_back() {
         let dir = damaged_folder();
-        let err = Store::open_or_set_aside_with(dir.path(), "snipdeck.damaged-u", |_, lock| {
-            Err(Box::new(OpenLockedError {
-                error: Error::Io(std::io::Error::other("disk went away")),
-                lock,
-            }))
-        })
+        let err = Store::open_or_set_aside_with(
+            dir.path(),
+            "snipdeck.damaged-u",
+            is_damaged,
+            |_, lock| {
+                Err(Box::new(OpenLockedError {
+                    error: Error::Io(std::io::Error::other("disk went away")),
+                    lock,
+                }))
+            },
+        )
         .err()
         .unwrap();
         assert!(matches!(err, Error::Io(_)), "{err:?}");
@@ -1314,14 +1383,19 @@ mod tests {
     #[test]
     fn a_marker_that_cannot_be_removed_or_sealed_refuses_the_start_instead_of_looping() {
         let dir = damaged_folder();
-        let err = Store::open_or_set_aside_with(dir.path(), "snipdeck.damaged-v", |f, lock| {
-            let store = Store::open_locked(f, lock)?;
-            // The marker becomes something that can be neither read, sealed nor removed.
-            let marker = f.join("snipdeck.rebuild");
-            std::fs::remove_file(&marker).unwrap();
-            std::fs::create_dir(&marker).unwrap();
-            Ok(store)
-        })
+        let err = Store::open_or_set_aside_with(
+            dir.path(),
+            "snipdeck.damaged-v",
+            is_damaged,
+            |f, lock| {
+                let store = Store::open_locked(f, lock)?;
+                // The marker becomes something that can be neither read, sealed nor removed.
+                let marker = f.join("snipdeck.rebuild");
+                std::fs::remove_file(&marker).unwrap();
+                std::fs::create_dir(&marker).unwrap();
+                Ok(store)
+            },
+        )
         .err()
         .unwrap();
         assert!(matches!(err, Error::RebuildInterrupted { .. }), "{err:?}");

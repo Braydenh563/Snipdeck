@@ -39,6 +39,18 @@ pub fn startup_failure_text(window: &PanelWindow, details: &str) -> String {
         .into()
 }
 
+/// The sentence the start-up failure window shows for `cause`, in the language selected now.
+/// `window` is any window of the UI.
+#[must_use]
+pub fn open_failure_text<C>(window: &C, cause: crate::open_failure::OpenCause) -> String
+where
+    for<'a> ToastTexts<'a>: Global<'a, C>,
+{
+    ToastTexts::get(window)
+        .invoke_open_failed(cause.code())
+        .into()
+}
+
 /// The text of the message box a second launch shows when the running Snipdeck does not answer,
 /// in the language selected now.
 #[must_use]

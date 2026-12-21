@@ -205,13 +205,19 @@ fn main() -> ExitCode {
             eprintln!("snipdeck: {e}");
             // The release Windows build has no console: say it in a message box, or the app
             // would start and vanish. (A screenshot run is a developer's command line.)
-            if args.screenshot.is_none() {
+            if args.screenshot.is_none()
+                && !FAILURE_SHOWN.load(std::sync::atomic::Ordering::Relaxed)
+            {
                 report_startup_failure(&e);
             }
             ExitCode::FAILURE
         }
     }
 }
+
+/// The start-up failure window already told the user why the app is not starting (a library
+/// that cannot be opened), so the message box must not say it again.
+static FAILURE_SHOWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Tells the user, in a native message box and in their language, why the app could not start.
 fn report_startup_failure(details: &str) {
@@ -1457,6 +1463,57 @@ fn data_folder(args: &Args) -> Result<PathBuf, String> {
     }
 }
 
+/// The library could not be opened: the start-up failure window says why and asks. A confirmed
+/// "Start a new library" sets the library aside (nothing is deleted) and opens a new one, with
+/// the notice that points at Settings > Restore; anything else ends the start. The error is
+/// marked as already shown, unless no window could be made.
+fn reopen_or_quit(
+    folder: &std::path::Path,
+    backups: &std::path::Path,
+    settings: &Settings,
+    error: snipdeck_store::Error,
+) -> Result<(Store, Option<Toast>), String> {
+    use snipdeck_app::open_failure::{self, Choice};
+    let mut error = error;
+    let mut aside_failed = false;
+    loop {
+        let message = format!("{}: {error}", folder.display());
+        let choice = open_failure::ask(
+            &error,
+            folder,
+            snipdeck_app::paths::has_backup(backups),
+            settings.theme,
+            &platform::system_look().read(),
+            &settings.language,
+            aside_failed,
+        );
+        // No window: the message box in `main` is what is left.
+        // No window (the first time, or again after a failed move): the message box in `main` is
+        // what is left, so the error counts as not shown.
+        let Some(choice) = choice else {
+            FAILURE_SHOWN.store(false, std::sync::atomic::Ordering::Relaxed);
+            return Err(message);
+        };
+        FAILURE_SHOWN.store(true, std::sync::atomic::Ordering::Relaxed);
+        if choice == Choice::Quit {
+            return Err(message);
+        }
+        match snipdeck_app::paths::open_library_folder_aside(folder, backups, Timestamp::now()) {
+            Ok(opened) => {
+                FAILURE_SHOWN.store(false, std::sync::atomic::Ordering::Relaxed);
+                return Ok(opened);
+            }
+            // The move did not work either (nothing moved, or it was undone): the window comes
+            // back with the new cause and says the library could not be moved.
+            Err(e) => {
+                snipdeck_app::warn!("{message}; setting it aside failed: {e}");
+                error = e;
+                aside_failed = true;
+            }
+        }
+    }
+}
+
 /// The library and the settings.
 fn open_library(args: &Args) -> Result<Library, String> {
     let now = Timestamp::now();
@@ -1515,12 +1572,14 @@ fn open_library(args: &Args) -> Result<Library, String> {
     }
     // A library that cannot be opened is kept aside and a fresh one opened (DATA-5): exiting
     // here would leave no way to reach Settings > Rebuild from backup.
-    let (store, set_aside_toast) = snipdeck_app::paths::open_library_folder(
-        &folder,
-        &settings.backup_folder(&folder),
-        Timestamp::now(),
-    )
-    .map_err(|e| format!("{}: {e}", folder.display()))?;
+    let backups = settings.backup_folder(&folder);
+    let (store, set_aside_toast) =
+        match snipdeck_app::paths::open_library_folder(&folder, &backups, Timestamp::now()) {
+            Ok(opened) => opened,
+            // Anything else (a failed update, a full disk, a folder in use): say which, in a
+            // window with what can help (audit A1-2).
+            Err(e) => reopen_or_quit(&folder, &backups, &settings, e)?,
+        };
     let risk_toast = snipdeck_app::paths::data_folder_risk_toast(&folder);
     Ok((
         store,

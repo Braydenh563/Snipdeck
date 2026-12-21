@@ -118,6 +118,9 @@ msgstr "粘贴时会去掉格式，只发送文本。按 Alt+Enter 或 Alt+点�
 msgid "A placeholder like {} asks for a value each time the item is used."
 msgstr "像 {} 这样的占位符会在每次使用该片段时要求你输入一个值。"
 
+msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your Snipdeck folder. The details below say which files to put back."
+msgstr "资料库的重建被中断，Snipdeck 无法自行撤销。没有删除任何内容。你的资料库位于 Snipdeck 文件夹内一个以“snipdeck.damaged”开头的文件夹中。下方的详情说明了要放回哪些文件。"
+
 msgid "A small window you can drag anywhere."
 msgstr "可以拖到任意位置的小窗口。"
 
@@ -373,6 +376,9 @@ msgstr "此看板的另一个列表已使用这个名称。"
 
 msgid "Another program already uses {}."
 msgstr "其他程序已在使用 {}。"
+
+msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
+msgstr "另一个程序正在使用你的 Snipdeck 资料库，所以 Snipdeck 无法打开它。请关闭其他所有 Snipdeck 和打开了该文件夹的程序，然后重新启动 Snipdeck。"
 
 msgid "Anywhere in Windows"
 msgstr "Windows 中的任何位置"
@@ -1078,6 +1084,9 @@ msgstr "无法打开加密密钥。未保存任何内容。"
 
 msgid "Couldn’t open the folder"
 msgstr "无法打开文件夹"
+
+msgid "Couldn’t open the folder. Open it yourself in your file manager."
+msgstr "无法打开该文件夹。请自行在文件管理器中打开。"
 
 msgid "Couldn’t open the link"
 msgstr "无法打开该链接"
@@ -3994,6 +4003,9 @@ msgstr "在设置中指定“粘贴下一个”快捷键"
 msgid "Set a Paste next shortcut…"
 msgstr "指定“粘贴下一个”快捷键…"
 
+msgid "Set library aside and start"
+msgstr "搁置资料库并开始"
+
 msgid "Set master password"
 msgstr "设置主密码"
 
@@ -4171,11 +4183,17 @@ msgstr "Snipdeck 无法读取该文件。它可能正在使用中或受保护。
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck 无法监视剪贴板，因此“最近”将保持为空。请重启 Snipdeck 后重试。"
 
+msgid "Snipdeck couldn’t move your library aside, so it is still where it was."
+msgstr "Snipdeck 无法搁置你的资料库，所以它仍在原来的位置。"
+
 msgid "Snipdeck couldn’t open that. Check that it still exists."
 msgstr "Snipdeck 无法打开该文件。请检查它是否仍然存在。"
 
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr "Snipdeck 无法打开加密密钥，因此未保存任何内容。"
+
+msgid "Snipdeck couldn’t open your library"
+msgstr "Snipdeck 无法打开你的资料库"
 
 msgid "Snipdeck couldn’t read that folder."
 msgstr "Snipdeck 无法读取该文件夹。"
@@ -4183,20 +4201,32 @@ msgstr "Snipdeck 无法读取该文件夹。"
 msgid "Snipdeck couldn’t read your encryption key, so the master password can’t be set or changed right now. Restart Snipdeck to try again."
 msgstr "Snipdeck 无法读取你的加密密钥，因此现在无法设置或更改主密码。请重启 Snipdeck 再试。"
 
+msgid "Snipdeck couldn’t read your library. Start Snipdeck again. If this keeps happening, restart your computer, then restore from a backup."
+msgstr "Snipdeck 无法读取你的资料库。请重新启动 Snipdeck。如果问题仍然出现，请重启电脑，然后从备份恢复。"
+
 msgid "Snipdeck couldn’t save a draft of what you typed."
 msgstr "Snipdeck 无法保存你输入内容的草稿。"
 
 msgid "Snipdeck couldn’t save this item. Nothing was changed."
 msgstr "Snipdeck 无法保存此片段。未做任何更改。"
 
+msgid "Snipdeck couldn’t start"
+msgstr "Snipdeck 无法启动"
+
 msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your Snipdeck folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your Snipdeck folder."
 msgstr "Snipdeck 无法启动。\n\n{}\n\n没有删除任何内容。请关闭可能正在使用 Snipdeck 文件夹的程序，确认该文件夹不是只读的，然后重新启动 Snipdeck。如果你回退到了旧版本，请安装较新的版本。你的备份位于 Snipdeck 文件夹内的 backups 文件夹中。"
+
+msgid "Snipdeck couldn’t update your library for this version. Your library was left as it was. Start Snipdeck again. If this keeps happening, restore from a backup, or go back to the version you used before."
+msgstr "Snipdeck 无法将你的资料库更新到此版本。资料库保持原样。请重新启动 Snipdeck。如果问题仍然出现，请从备份恢复，或回到你之前使用的版本。"
 
 msgid "Snipdeck couldn’t write to your library. Check that the disk has room."
 msgstr "Snipdeck 无法写入你的资料库。请检查磁盘是否有足够空间。"
 
 msgid "Snipdeck found a problem in your library. Export a copy to be safe."
 msgstr "Snipdeck 在你的资料库中发现问题。为安全起见，请导出一份副本。"
+
+msgid "Snipdeck found no backup in your backups folder."
+msgstr "在你的备份文件夹中没有找到备份。"
 
 msgid "Snipdeck has no account, no server and no telemetry, and it opens no network port. Nothing you save leaves this PC."
 msgstr "Snipdeck 没有账户、没有服务器、没有遥测，也不开放任何网络端口。你保存的内容不会离开这台电脑。"
@@ -4215,6 +4245,9 @@ msgstr "Snipdeck 仍在运行。单击托盘图标即可重新显示面板。"
 
 msgid "Snipdeck is still running. Press {} or click the tray icon to bring the Panel back."
 msgstr "Snipdeck 仍在运行。按 {} 或单击托盘图标即可重新显示面板。"
+
+msgid "Snipdeck isn’t allowed to write to its folder, so it can’t open your library. Check that the folder isn’t read-only and that your account may change it, then start Snipdeck again."
+msgstr "Snipdeck 无权写入它的文件夹，因此无法打开你的资料库。请确认该文件夹不是只读的，并且你的账户可以修改它，然后重新启动 Snipdeck。"
 
 msgid "Snipdeck keeps its own copy of the file."
 msgstr "Snipdeck 会保存该文件的副本。"
@@ -4236,6 +4269,9 @@ msgstr "Snipdeck 每天保存一份资料库副本，保留最新的 {} 份，�
 
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck 会待在系统托盘中，以便登录后快捷键仍可使用。"
+
+msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
+msgstr "Snipdeck 会把你的资料库移到 Snipdeck 文件夹内的一个新文件夹，并以空资料库开始。不会删除任何内容。"
 
 msgid "Snipdeck: search items"
 msgstr "Snipdeck：搜索片段"
@@ -4282,6 +4318,9 @@ msgstr "方形"
 msgid "Star"
 msgstr "星形"
 
+msgid "Start a new library…"
+msgstr "开始新资料库…"
+
 msgid "Start again from the first item (no shortcut: Settings > Shortcuts)"
 msgstr "从第一个片段重新开始 (无快捷键：设置 > 快捷键)"
 
@@ -4299,6 +4338,9 @@ msgstr "在面板或主窗口中开始输入，即可同时筛选所有列表。
 
 msgid "Start with Windows"
 msgstr "随 Windows 启动"
+
+msgid "Start with a new library?"
+msgstr "要以新资料库开始吗？"
 
 msgid "Starts the paste stack over from its first item. Off until you choose one."
 msgstr "让粘贴堆栈从第一个片段重新开始。选择快捷键之前为关闭。"
@@ -4565,6 +4607,9 @@ msgstr "最近一次复制之前的剪贴板内容（2 到 25）"
 
 msgid "The colour pick timed out"
 msgstr "取色已超时"
+
+msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
+msgstr "磁盘已满，所以 Snipdeck 无法打开你的资料库。资料库保持原样。请腾出一些空间，然后重新启动 Snipdeck。"
 
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr "无法打开文件对话框。请改为输入路径。"
@@ -4837,6 +4882,9 @@ msgstr "标题：{}"
 
 msgid "Titles, text and labels all count."
 msgstr "标题、文本和标签都会被搜索。"
+
+msgid "To bring a backup back afterwards, use Settings > Backups and your data > Restore."
+msgstr "之后要找回备份，请使用 设置 > 备份与你的数据 > 恢复。"
 
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "要按顺序粘贴多个片段，请打开片段的菜单并选择“添加到粘贴堆栈”。"
@@ -5327,6 +5375,9 @@ msgstr "Snipdeck 的数据文件夹位于 {} 同步的文件夹中。同步客�
 msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr "Snipdeck 的数据文件夹位于网络驱动器上。共享可能只复制一半资料库，或在两台电脑上同时打开它，从而造成损坏。请将资料库放在本地磁盘上，并把备份也保存在那里。"
 
+msgid "Your Snipdeck folder"
+msgstr "你的 Snipdeck 文件夹"
+
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "你的 Windows Hello PIN、面部或指纹已更改。请先用密码解锁一次，以重新设置 Windows Hello。"
 
@@ -5359,6 +5410,9 @@ msgstr "资料库已删除"
 
 msgid "Your library was rebuilt, but the cleanup failed. Snipdeck will finish it the next time it starts."
 msgstr "库已重建，但清理失败。Snipdeck 会在下次启动时完成。"
+
+msgid "Your library was saved by a newer version of Snipdeck, and this version can’t read it. Nothing was changed. Install the newest Snipdeck, then start it again."
+msgstr "你的资料库由较新版本的 Snipdeck 保存，此版本无法读取。没有更改任何内容。请安装最新的 Snipdeck，然后重新启动。"
 
 msgid "Your old library is kept in the folder {}."
 msgstr "旧资料库已保留在文件夹 {} 中。"

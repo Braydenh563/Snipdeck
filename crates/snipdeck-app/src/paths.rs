@@ -208,10 +208,13 @@ pub fn saver_baseline(loaded: &Loaded, salvage_written: bool) -> Settings {
     }
 }
 
-/// Opens the library in `folder`; `backups` is where the user's backups are (for the notice). One that cannot be opened (damaged, empty beside backups, a
-/// failed migration) is kept in `snipdeck.damaged-<stamp>/` and a fresh one opens, with a Danger
-/// notice pointing at Settings > Rebuild from backup. Everything else (another Snipdeck holds
-/// the folder, a newer database, a full or read-only disk) is an error and nothing moves.
+/// Opens the library in `folder`; `backups` is where the user's backups are (for the notice). One
+/// that is damaged (not a database, corrupt, empty beside backups, another program's) is kept in
+/// `snipdeck.damaged-<stamp>/` and a fresh one opens, with a Danger notice pointing at Settings >
+/// Restore. Everything else (a failed migration of an intact database, another Snipdeck holding
+/// the folder, a newer database, a full or read-only disk, a read that failed) is an error and
+/// nothing moves: the start-up failure window ([`crate::open_failure`]) says which and offers
+/// what can help.
 ///
 /// # Errors
 /// The store's error when the library cannot be opened and moving it aside is not safe.
@@ -219,6 +222,43 @@ pub fn open_library_folder(
     folder: &Path,
     backups: &Path,
     now: jiff::Timestamp,
+) -> Result<(snipdeck_store::Store, Option<crate::toast::Toast>), snipdeck_store::Error> {
+    open_folder_with(folder, backups, now, |f, stem| {
+        snipdeck_store::Store::open_or_set_aside(f, stem)
+    })
+}
+
+/// "Start a new library" in the start-up failure window: like [`open_library_folder`], but a
+/// library that does not open is kept in `snipdeck.damaged-<stamp>/` whatever stopped it, and a
+/// fresh one opens with the same notice. Nothing is deleted.
+///
+/// # Errors
+/// The store's error when the folder is held by another Snipdeck, the library cannot be moved,
+/// or the fresh one cannot be opened (the move is then undone).
+pub fn open_library_folder_aside(
+    folder: &Path,
+    backups: &Path,
+    now: jiff::Timestamp,
+) -> Result<(snipdeck_store::Store, Option<crate::toast::Toast>), snipdeck_store::Error> {
+    open_folder_with(folder, backups, now, |f, stem| {
+        snipdeck_store::Store::open_setting_aside(f, stem)
+    })
+}
+
+/// Whether `backups` holds a backup to restore.
+#[must_use]
+pub fn has_backup(backups: &Path) -> bool {
+    snipdeck_portable::backup::list_backups(backups).is_ok_and(|list| !list.is_empty())
+}
+
+fn open_folder_with(
+    folder: &Path,
+    backups: &Path,
+    now: jiff::Timestamp,
+    open: impl FnOnce(
+        &Path,
+        &str,
+    ) -> Result<(snipdeck_store::Store, Option<String>), snipdeck_store::Error>,
 ) -> Result<(snipdeck_store::Store, Option<crate::toast::Toast>), snipdeck_store::Error> {
     let stamp = now
         .to_zoned(jiff::tz::TimeZone::system())
@@ -233,9 +273,8 @@ pub fn open_library_folder(
         })
         .find(|stem| !folder.join(stem).exists())
         .unwrap_or_else(|| format!("snipdeck.damaged-{stamp}-x"));
-    let (store, kept) = snipdeck_store::Store::open_or_set_aside(folder, &stem)?;
-    let has_backup =
-        snipdeck_portable::backup::list_backups(backups).is_ok_and(|list| !list.is_empty());
+    let (store, kept) = open(folder, &stem)?;
+    let has_backup = has_backup(backups);
     let toast = kept.map(|folder| crate::toast::Toast {
         kind: crate::toast::ToastKind::Danger,
         message: crate::toast::ToastMessage::LibrarySetAside { folder, has_backup },
