@@ -19,7 +19,7 @@ pub(crate) const APPLICATION_ID: i32 = 0x534E_444B;
 /// One forward step of the schema.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Migration {
-    /// The version the database is at after this step; versions are 1 to 18 without gaps.
+    /// The version the database is at after this step; versions are 1 to 19 without gaps.
     pub version: u32,
     /// Short description, for error messages.
     pub name: &'static str,
@@ -137,6 +137,12 @@ pub(crate) const MIGRATIONS: &[Migration] = &[
         version: 18,
         name: "palette lists",
         sql: schema::V18,
+        post: None,
+    },
+    Migration {
+        version: 19,
+        name: "key history",
+        sql: schema::V19,
         post: None,
     },
 ];
@@ -388,14 +394,14 @@ mod tests {
     use rusqlite::params;
 
     const NEXT_ADD_COLUMN: Migration = Migration {
-        version: 19,
+        version: 20,
         name: "add boards.colour",
         sql: "ALTER TABLE boards ADD COLUMN colour TEXT;",
         post: None,
     };
 
     const NEXT_BROKEN: Migration = Migration {
-        version: 19,
+        version: 20,
         name: "broken",
         sql: "ALTER TABLE boards ADD COLUMN colour TEXT; THIS IS NOT SQL;",
         post: None,
@@ -466,8 +472,8 @@ mod tests {
 
         let all = with_next(NEXT_ADD_COLUMN);
         let outcome = migrate(&mut conn, &all, Path::new(":memory:"), false).unwrap();
-        assert_eq!(outcome, Outcome { from: 18, to: 19 });
-        assert_eq!(version(&conn), 19);
+        assert_eq!(outcome, Outcome { from: 19, to: 20 });
+        assert_eq!(version(&conn), 20);
         let (name, colour): (String, Option<String>) = conn
             .query_row("SELECT name, colour FROM boards", [], |r| {
                 Ok((r.get(0)?, r.get(1)?))
@@ -498,7 +504,7 @@ mod tests {
                 to: SCHEMA_VERSION
             }
         );
-        assert_eq!(SCHEMA_VERSION, 18);
+        assert_eq!(SCHEMA_VERSION, 19);
         let board: String = conn
             .query_row("SELECT name FROM boards", [], |r| r.get(0))
             .unwrap();
@@ -568,7 +574,7 @@ mod tests {
             matches!(
                 err,
                 Error::Migration {
-                    version: 19,
+                    version: 20,
                     name: "broken",
                     source: Some(_),
                     ..
@@ -580,7 +586,7 @@ mod tests {
             std::error::Error::source(&err).is_some(),
             "the cause is kept"
         );
-        assert_eq!(version(&conn), 18);
+        assert_eq!(version(&conn), 19);
         // The half-applied ALTER TABLE was undone, and the data is intact.
         assert!(conn.prepare("SELECT colour FROM boards").is_err());
         let boards: i64 = conn
@@ -598,7 +604,7 @@ mod tests {
         let mut conn = fresh();
         migrate(&mut conn, MIGRATIONS, Path::new(":memory:"), false).unwrap();
         let dangling = Migration {
-            version: 19,
+            version: 20,
             name: "orphan a list",
             sql: "INSERT INTO lists (id, board_id, name, list_view, list_sort, rank, created_at, updated_at)
                   VALUES (zeroblob(16), zeroblob(16), 'L', 'compact', 'manual', 1, 0, 0);",
@@ -612,10 +618,10 @@ mod tests {
         )
         .unwrap_err();
         assert!(
-            matches!(err, Error::Migration { version: 19, .. }),
+            matches!(err, Error::Migration { version: 20, .. }),
             "{err:?}"
         );
-        assert_eq!(version(&conn), 18);
+        assert_eq!(version(&conn), 19);
     }
 
     #[test]
@@ -631,8 +637,8 @@ mod tests {
             matches!(
                 err,
                 Error::SchemaTooNew {
-                    found: 19,
-                    supported: 18
+                    found: 20,
+                    supported: 19
                 }
             ),
             "{err:?}"
@@ -642,7 +648,7 @@ mod tests {
             message.contains("newer Snipdeck") && message.contains("update"),
             "{message}"
         );
-        assert_eq!(version(&conn), 19);
+        assert_eq!(version(&conn), 20);
     }
 
     #[test]
@@ -839,7 +845,7 @@ mod tests {
         .unwrap();
         assert!(conn.prepare("SELECT list_id FROM list_kept_items").is_err());
         let outcome = migrate(&mut conn, MIGRATIONS, Path::new(":memory:"), false).unwrap();
-        assert_eq!(outcome, Outcome { from: 16, to: 18 });
+        assert_eq!(outcome, Outcome { from: 16, to: 19 });
         let rows: i64 = conn
             .query_row("SELECT count(*) FROM list_kept_items", [], |r| r.get(0))
             .unwrap();
@@ -863,7 +869,7 @@ mod tests {
         assert!(insert(&conn, "palette", 8).is_err(), "not yet");
         insert(&conn, "compact", 1).unwrap();
         let outcome = migrate(&mut conn, MIGRATIONS, Path::new(":memory:"), false).unwrap();
-        assert_eq!(outcome, Outcome { from: 17, to: 18 });
+        assert_eq!(outcome, Outcome { from: 17, to: 19 });
         insert(&conn, "palette", 2).unwrap();
         assert!(insert(&conn, "huge", 3).is_err());
         let rows: i64 = conn
@@ -893,10 +899,10 @@ mod tests {
                 outcome,
                 Outcome {
                     from: u32::try_from(start).unwrap(),
-                    to: 18
+                    to: 19
                 }
             );
-            assert_eq!(version(&conn), 18);
+            assert_eq!(version(&conn), 19);
             for sql in [
                 "SELECT label FROM items",
                 "SELECT icon FROM lists",
@@ -924,8 +930,8 @@ mod tests {
         insert_board(&conn);
 
         migrate(&mut conn, &with_next(NEXT_ADD_COLUMN), &path, true).unwrap();
-        let backup = Connection::open(dir.path().join("snipdeck.db.pre-v18.bak")).unwrap();
-        assert_eq!(version(&backup), 18);
+        let backup = Connection::open(dir.path().join("snipdeck.db.pre-v19.bak")).unwrap();
+        assert_eq!(version(&backup), 19);
         let boards: i64 = backup
             .query_row("SELECT count(*) FROM boards", [], |r| r.get(0))
             .unwrap();
@@ -1007,7 +1013,7 @@ mod tests {
         migrate(&mut conn, MIGRATIONS, &path, true).unwrap();
         assert_eq!(entries(&v3), 0, "scrubbed");
         assert!(!v4.exists(), "a copy that cannot be scrubbed is deleted");
-        assert_eq!(version(&conn), 18, "and the open went on");
+        assert_eq!(version(&conn), 19, "and the open went on");
     }
 
     #[test]
@@ -1069,7 +1075,7 @@ mod tests {
         // A table rebuild, the migration shape that needs foreign keys off: widen the
         // `list_view` check by copying `lists` into a new table.
         let rebuild = Migration {
-            version: 19,
+            version: 20,
             name: "rebuild lists",
             sql: "CREATE TABLE lists_new (
                       id BLOB NOT NULL PRIMARY KEY CHECK (length(id) = 16),
@@ -1103,7 +1109,7 @@ mod tests {
         let before = counts(&conn);
         assert_eq!(before, [1, 1, 3, 4, 1, 1]);
         let outcome = migrate(&mut conn, &with_next(rebuild), &path, true).unwrap();
-        assert_eq!(outcome, Outcome { from: 1, to: 19 });
+        assert_eq!(outcome, Outcome { from: 1, to: 20 });
         assert_eq!(counts(&conn), before);
         let items_still_reference_the_list: i64 = conn
             .query_row(
@@ -1138,5 +1144,71 @@ mod tests {
             concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/v8.db"),
         )
         .unwrap();
+    }
+
+    /// Review of #228: version 19 on a library that already has a key ring. The record stays
+    /// byte for byte, the history starts empty, only a history can be stored in it, a second
+    /// open changes nothing, and a build that ends at version 18 refuses the file untouched.
+    #[test]
+    fn version_19_keeps_the_key_record_and_an_older_build_refuses_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("snipdeck.db");
+        let mut conn = Connection::open(&path).unwrap();
+        migrate(&mut conn, &MIGRATIONS[..18], &path, true).unwrap();
+        assert_eq!(version(&conn), 18);
+        insert_board(&conn);
+        let record = [b"SNKEY1".as_slice(), b"record-bytes"].concat();
+        conn.execute(
+            "INSERT INTO key_ring (id, record) VALUES (1, ?1)",
+            params![record],
+        )
+        .unwrap();
+
+        let outcome = migrate(&mut conn, MIGRATIONS, &path, true).unwrap();
+        assert_eq!(outcome, Outcome { from: 18, to: 19 });
+        let read = |conn: &Connection| -> (Vec<u8>, Option<Vec<u8>>, Option<Vec<u8>>) {
+            conn.query_row("SELECT record, previous, history FROM key_ring", [], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+            })
+            .unwrap()
+        };
+        assert_eq!(read(&conn), (record.clone(), None, None));
+        // The copy made before the step is the version 18 file, key record included.
+        let bak = Connection::open(dir.path().join("snipdeck.db.pre-v18.bak")).unwrap();
+        assert_eq!(version(&bak), 18);
+        assert!(bak.prepare("SELECT history FROM key_ring").is_err());
+        drop(bak);
+
+        // Only a history goes into the column.
+        for bad in [&b"SNKH"[..], b"SNKEY1-not-a-history", b""] {
+            assert!(
+                conn.execute("UPDATE key_ring SET history = ?1", params![bad])
+                    .is_err(),
+                "{bad:?}"
+            );
+        }
+        let history = [b"SNKH1".as_slice(), &[7u8; 72]].concat();
+        conn.execute("UPDATE key_ring SET history = ?1", params![history])
+            .unwrap();
+
+        // A second open is a no-op.
+        let again = migrate(&mut conn, MIGRATIONS, &path, true).unwrap();
+        assert_eq!(again, Outcome { from: 19, to: 19 });
+        assert_eq!(read(&conn), (record.clone(), None, Some(history.clone())));
+
+        // An older build: refused, nothing written.
+        let err = migrate(&mut conn, &MIGRATIONS[..18], &path, true).unwrap_err();
+        assert!(
+            matches!(
+                err,
+                Error::SchemaTooNew {
+                    found: 19,
+                    supported: 18
+                }
+            ),
+            "{err:?}"
+        );
+        assert_eq!(version(&conn), 19);
+        assert_eq!(read(&conn), (record, None, Some(history)));
     }
 }

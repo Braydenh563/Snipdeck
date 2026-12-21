@@ -26,6 +26,7 @@ mod aead;
 mod envelope;
 mod error;
 mod hello;
+mod history;
 mod key;
 mod keyring;
 mod provider;
@@ -35,6 +36,7 @@ pub use envelope::{
 };
 pub use error::{CryptoError, KeyProviderError};
 pub use hello::{HELLO_MAX_AGE, HelloSealError, SealedKey};
+pub use history::{HISTORY_MAX, is_history, open_history, seal_history};
 pub use key::DataKey;
 pub use keyring::{KdfParams, KeyRecord, KeyRing, Rotation};
 #[cfg(any(test, feature = "testing"))]

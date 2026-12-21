@@ -43,6 +43,7 @@ folders; readers must accept both and may ignore folder entries.
 | `encryption` | string, optional | Present (`"SNENC2"`) when at least one payload is encrypted. A payload may be flagged encrypted only if this says so. |
 | `sensitive_omitted` | integer, optional | How many sensitive items the exporter left out (the default). Absent means 0. |
 | `library_id` | string, optional | Backups only: the 16-hex-digit id of the library that wrote the file (`library.id` in its data folder). Absent in older archives and in exports; readers treat absent as unknown, never as an error. Not a format change: no version bump. |
+| `key_record`, `key_history` | string, optional | Added in 1.4, backups only, when the file holds an encrypted payload: the library's `SNKEY1` key record and its `SNKH1` key history (absent when no data key was ever replaced) at the time of the backup, lower-case hex. They open nothing without the Windows account and the master password (`docs/crypto.md`, "Backups across a key rotation"). A library with no key ring adopts them on restore. Older readers ignore them. Since 1.4 a backup of a locked library holds its encrypted payloads as the stored envelopes; they are the same envelopes (same item id and slot), so nothing changes for a reader. |
 
 ## `items.json`
 

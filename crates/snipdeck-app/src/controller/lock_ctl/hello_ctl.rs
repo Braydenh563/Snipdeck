@@ -401,6 +401,10 @@ where
                     self.turn_hello_off();
                     return Err(HelloFailure::Failed);
                 }
+                // Not the copy's fault: a restore is being written, try again after it.
+                if self.store.writes_paused() {
+                    return Err(HelloFailure::Failed);
+                }
                 if self.store.open_with_key(key).is_err() {
                     self.lock.hello.drop_copy();
                     return Err(HelloFailure::Failed);

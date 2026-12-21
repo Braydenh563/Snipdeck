@@ -705,6 +705,7 @@ fn a_sensitive_file_of_the_largest_attachment_size_exports_encrypted() {
             limits,
             every_tag: false,
             library_id: None,
+            carry_key: false,
         },
         &mut out,
     )
@@ -726,6 +727,7 @@ fn an_item_over_the_entry_limit_is_named_instead_of_failing_without_a_word() {
             limits,
             every_tag: false,
             library_id: None,
+            carry_key: false,
         },
         &mut out,
     )
@@ -815,6 +817,7 @@ fn sensitive_content_past_the_readers_budget_is_left_out_and_named() {
             limits,
             every_tag: false,
             library_id: None,
+            carry_key: false,
         },
         &mut out,
     )
