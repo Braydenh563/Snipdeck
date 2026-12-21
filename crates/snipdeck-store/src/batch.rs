@@ -236,7 +236,7 @@ impl Store {
         f: impl FnOnce(&mut Batch<'_>) -> core::result::Result<T, E>,
     ) -> core::result::Result<T, E> {
         let (value, post) = {
-            let tx = begin(&mut self.conn)?;
+            let tx = begin(&mut self.conn, self.paused)?;
             let mark = self.blobs.mark();
             let mut batch = Batch {
                 tx,
@@ -481,11 +481,12 @@ macro_rules! repo_impls {
 
             fn change_counter(&self) -> u64 {
                 let r = self.reader();
-                r.conn.total_changes().saturating_sub(r.quiet.all.get())
+                r.conn.total_changes().saturating_sub(r.quiet.all.get()) + r.quiet.outside.get()
             }
 
             fn usage_counter(&self) -> u64 {
-                self.reader().quiet.uses.get()
+                let r = self.reader();
+                r.quiet.uses.get() + r.quiet.outside.get()
             }
 
             fn item(&self, id: ItemId) -> Result<Item> {

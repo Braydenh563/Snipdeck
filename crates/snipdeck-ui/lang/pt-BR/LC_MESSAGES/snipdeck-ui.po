@@ -701,6 +701,9 @@ msgstr "Limpar a área de transferência antes"
 msgid "Clear the colour filter to group items"
 msgstr "Remova o filtro de cor para agrupar trechos"
 
+msgid "Clear the recently used colours"
+msgstr "Limpar as cores usadas recentemente"
+
 msgid "Clear the search, then close"
 msgstr "Limpe a busca e feche"
 
@@ -2466,6 +2469,9 @@ msgstr "Mover o quadro {} para cima"
 msgid "Move down"
 msgstr "Mover para baixo"
 
+msgid "Move every colour saved here to the Trash"
+msgstr "Mover para a lixeira todas as cores salvas aqui"
+
 msgid "Move group to list…"
 msgstr "Mover o grupo para a lista…"
 
@@ -3497,6 +3503,9 @@ msgstr "Recentes"
 msgid "Recent cleared"
 msgstr "Recentes limpo"
 
+msgid "Recent colours cleared"
+msgstr "Cores recentes limpas"
+
 msgid "Recent entry actions"
 msgstr "Ações de entradas recentes"
 
@@ -3554,6 +3563,9 @@ msgstr "Expressão regular"
 
 msgid "Release to dock"
 msgstr "Solte para encaixar"
+
+msgid "Remove all"
+msgstr "Remover todas"
 
 msgid "Remove formatting"
 msgstr "Remover formatação"

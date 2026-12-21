@@ -197,6 +197,9 @@ export global ColourState {
     callback swatch-copied-as(int, int, int);
     callback swatch-saved(int, int, int);
     callback swatch-removed(int, int);
+    // "Clear" beside Recently used, "Remove all" beside Saved.
+    callback recents-cleared();
+    callback saved-cleared();
     // A saved swatch: open its item to rename or edit it.
     callback swatch-edited(int, int);
     callback format-used(int);
@@ -262,17 +265,36 @@ component Checker inherits Rectangle {
 
 component SectionTitle inherits Rectangle {
     in property <string> text;
-    height: Space.s6;
-    Text {
-        x: Space.s2;
-        text: root.text;
-        color: Theme.text-secondary;
-        font-family: Fonts.sans;
-        font-size: Type.xs;
-        font-weight: Type.semibold;
-        vertical-alignment: center;
-        height: parent.height;
-        accessible-role: AccessibleRole.text;
+    // A small action at the end of the row ("Clear" for the whole section); empty: none.
+    in property <string> action;
+    in property <string> action-tip;
+    callback acted();
+    // The row grows with a larger text size (the button's height) and never shrinks below 24px.
+    height: max(Space.s6, row.preferred-height);
+    row := HorizontalLayout {
+        padding-left: Space.s2;
+        padding-right: Space.s2;
+        spacing: Space.s1;
+        // The title gives way to the action ("Alle entfernen" in a narrow Panel): it elides, never runs under it.
+        Text {
+            horizontal-stretch: 1;
+            text: root.text;
+            color: Theme.text-secondary;
+            font-family: Fonts.sans;
+            font-size: Type.xs;
+            font-weight: Type.semibold;
+            vertical-alignment: center;
+            overflow: elide;
+            accessible-role: AccessibleRole.text;
+        }
+        if root.action != "": Button {
+            horizontal-stretch: 0;
+            text: root.action;
+            size: ButtonSize.sm;
+            variant: ButtonVariant.ghost;
+            tooltip: root.action-tip;
+            clicked => { root.acted(); }
+        }
     }
 }
 
@@ -1541,7 +1563,16 @@ export component ColoursView inherits Rectangle {
                 }
 
                 // ---- Recently used --------------------------------------------------------------
-                if ColourState.recents.length > 0: SectionTitle { text: @tr("Recently used"); }
+                // Clear (owner playtest 2026-12-20, #17): every recent colour goes; the toast's Undo brings them back.
+                if ColourState.recents.length > 0: SectionTitle {
+                    text: @tr("Recently used");
+                    action: @tr("Clear");
+                    action-tip: @tr("Clear the recently used colours");
+                    acted => {
+                        ColourState.recents-cleared();
+                        root.recents-gone();
+                    }
+                }
                 if ColourState.recents.length > 0: ChipGrid {
                     chips: ColourState.recents;
                     group-label: @tr("Recently used");
@@ -1572,7 +1603,22 @@ export component ColoursView inherits Rectangle {
                 }
 
                 // ---- Saved ----------------------------------------------------------------------
-                SectionTitle { text: @tr("Saved"); }
+                // Remove all: every colour of the Colours list goes to the Trash as one step (the toast has Undo).
+                SectionTitle {
+                    text: @tr("Saved");
+                    action: ColourState.saved.length > 0 ? @tr("Remove all") : "";
+                    action-tip: @tr("Move every colour saved here to the Trash");
+                    acted => {
+                        ColourState.saved-cleared();
+                        // The button went with the last saved colour: the keyboard goes on to the format rows
+                        // (only when they are gone: a failed move leaves the button where it was).
+                        if ColourState.saved.length == 0 {
+                            root.focus-text = "";
+                            root.hover-text = "";
+                            root.formats-focus += 1;
+                        }
+                    }
+                }
                 // The palette a "New palette…" save just made: its name, selected, ready to be typed over.
                 if ColourState.rename-open: TextField {
                     text <=> ColourState.rename-text;

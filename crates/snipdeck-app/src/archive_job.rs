@@ -9,10 +9,15 @@
 //! [`crate::master_job`]: [`Inline`] on the calling thread (tests), [`Threads`] on a worker.
 //! A library with no folder (the in-memory demo) never builds a job: the controller writes from
 //! the store it holds, in place.
+//!
+//! The one job that writes the library is [`ArchiveOp::Apply`] (an import, a restore, the
+//! restore half of a rebuild; audit A3-2): it opens a second writer ([`Store::open_writer`])
+//! and commits everything in one transaction, while the controller's own store refuses writes
+//! (`Store::pause_writes`) from before the job is handed out until its outcome is applied.
 
 use std::{
     cell::RefCell,
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     panic::{AssertUnwindSafe, catch_unwind},
     path::{Path, PathBuf},
     rc::Rc,
@@ -20,13 +25,14 @@ use std::{
 
 use jiff::Zoned;
 use snipdeck_core::Timestamp;
+use snipdeck_core::{BoardId, ItemId, ListId};
 use snipdeck_portable::{
     BoardLayout, Decoded, ExportOptions, ImportOptions, KeySource, Known, Library, MergeStrategy,
     SensitivePolicy,
     backup::{self, BackupOutcome},
     export_to_path,
 };
-use snipdeck_store::{Store, crypto::DataKey};
+use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, Trashable, crypto::DataKey};
 
 use crate::{controller::ImportSource, failure::Cause, maintenance::JobError};
 
@@ -61,6 +67,8 @@ pub(crate) enum Work {
         layout: BoardLayout,
         now: Timestamp,
     },
+    /// Writes what was read into the library; what to write travels in [`Source::Apply`].
+    Apply,
 }
 
 /// Which step a job is, so the controller knows what to apply.
@@ -76,6 +84,8 @@ pub enum ArchiveOp {
     Salvage,
     /// Reading an import or a restore source.
     Decode,
+    /// Writing what was read (an import, a restore, a rebuild) into the library.
+    Apply,
 }
 
 /// What a finished job made.
@@ -93,6 +103,31 @@ pub enum Made {
     Rebuilt(Box<Prepared>),
     /// A decoded source, or why it could not be read.
     Decoded(Box<Result<Ready, snipdeck_portable::Error>>),
+    /// What an apply wrote.
+    Applied(Box<Wrote>),
+}
+
+/// What an apply wrote.
+#[derive(Debug)]
+pub struct Wrote {
+    /// The report of the main source.
+    pub report: snipdeck_portable::ImportReport,
+    /// How many items the extra source (a rebuild's salvage) added.
+    pub recovered: usize,
+    /// What the main source added, for its undo step (asked for, and something was added).
+    pub made: Option<WroteThings>,
+}
+
+/// What an import added, read on the worker before and after the write, so the UI thread
+/// does not read the whole library twice.
+#[derive(Debug)]
+pub struct WroteThings {
+    /// Each new thing at its top level: a new board (its lists and items go with it), a new
+    /// list on an old board, a new item in an old list.
+    pub top: Vec<Trashable>,
+    /// Every new list and item, wherever it sits, so Undo removes only those and not what is
+    /// put in the new lists later (M4).
+    pub parts: Vec<Trashable>,
 }
 
 /// A rebuild's two sources, read on the worker.
@@ -121,6 +156,160 @@ pub(crate) enum Source {
     Failed(JobError),
     /// A library with no folder: the controller writes from its own store, in place.
     InPlace,
+    /// Not a read: what an [`ArchiveOp::Apply`] job writes, and where.
+    Apply(Box<Applying>),
+}
+
+/// What an apply job writes into the library in `folder`.
+pub(crate) struct Applying {
+    /// The data folder of the open library.
+    pub(crate) folder: PathBuf,
+    /// A copy of the library's unlocked key, so sensitive items are stored as they would be
+    /// through the main store.
+    pub(crate) key: Option<DataKey>,
+    /// The source: all of it is written in one transaction, or none.
+    pub(crate) main: Decoded<'static>,
+    /// The duplicate set read beside `main`, when nothing was written since.
+    pub(crate) known: Option<Known>,
+    /// A second source written after `main` in a transaction of its own (a rebuild's salvage):
+    /// if it fails, `main` stays and nothing of this one does.
+    pub(crate) extra: Option<Decoded<'static>>,
+    /// Work out what `main` added (`Wrote::made`).
+    pub(crate) track: bool,
+}
+
+impl std::fmt::Debug for Applying {
+    /// No content and no key material.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Applying")
+            .field("folder", &self.folder)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Applying {
+    /// Writes through a second writer on the library's database. The caller's own store must
+    /// refuse writes meanwhile (`Store::pause_writes`).
+    fn run(self) -> Result<Made, JobError> {
+        let mut store = Store::open_writer(&self.folder, self.key).map_err(|e| JobError {
+            cause: Cause::of_store(&e),
+            detail: e.to_string(),
+        })?;
+        apply_to(
+            &mut store,
+            self.main,
+            self.known.as_ref(),
+            self.extra,
+            self.track,
+        )
+    }
+}
+
+/// Writes `main` into `lib` in one transaction (an error leaves `lib` as it was), then `extra`
+/// in another, whose failure is not one of the step. With `track`, also what `main` added:
+/// nothing else writes to the library meanwhile (its owner refuses writes), so the
+/// difference between the two readings is the import's.
+pub(crate) fn apply_to<L: Library>(
+    lib: &mut L,
+    main: Decoded<'static>,
+    known: Option<&Known>,
+    extra: Option<Decoded<'static>>,
+    track: bool,
+) -> Result<Made, JobError> {
+    let before = if track { live_things(lib).ok() } else { None };
+    let report = main.apply(lib, known).map_err(|e| failure(&e))?;
+    let made = before.and_then(|before| {
+        let after = live_things(lib).ok()?;
+        let top = after.made_since(&before);
+        (!top.is_empty()).then(|| WroteThings {
+            top,
+            parts: after.new_parts(&before),
+        })
+    });
+    let recovered = extra
+        .and_then(|decoded| decoded.apply(lib, None).ok())
+        .map_or(0, |r| r.items_added);
+    Ok(Made::Applied(Box::new(Wrote {
+        report,
+        recovered,
+        made,
+    })))
+}
+
+/// The live boards, lists (with their board) and items (with their list), to tell afterwards
+/// what an import made.
+struct LiveThings {
+    boards: HashSet<BoardId>,
+    lists: HashMap<ListId, BoardId>,
+    items: Vec<(ItemId, ListId)>,
+}
+
+fn live_things<S: BoardRepo + ListRepo + ItemRepo>(
+    store: &S,
+) -> snipdeck_store::Result<LiveThings> {
+    let mut lists = HashMap::new();
+    let mut boards = HashSet::new();
+    for board in store.boards()? {
+        for list in store.lists(board.id)? {
+            lists.insert(list.id, board.id);
+        }
+        boards.insert(board.id);
+    }
+    let items = store
+        .all_items()?
+        .iter()
+        .map(|i| (i.id, i.list_id))
+        .collect();
+    Ok(LiveThings {
+        boards,
+        lists,
+        items,
+    })
+}
+
+impl LiveThings {
+    /// Every list and item here that `before` did not have, wherever it sits.
+    fn new_parts(&self, before: &Self) -> Vec<Trashable> {
+        let old: HashSet<ItemId> = before.items.iter().map(|(i, _)| *i).collect();
+        let mut parts: Vec<Trashable> = self
+            .lists
+            .keys()
+            .filter(|l| !before.lists.contains_key(l))
+            .map(|l| Trashable::List(*l))
+            .collect();
+        parts.extend(
+            self.items
+                .iter()
+                .filter(|(i, _)| !old.contains(i))
+                .map(|(i, _)| Trashable::Item(*i)),
+        );
+        parts
+    }
+
+    /// What is here and not in `before`, each at its top level: a new board (its lists and
+    /// items go with it), a new list on an old board, a new item in an old list.
+    fn made_since(&self, before: &Self) -> Vec<Trashable> {
+        let mut made: Vec<Trashable> = self
+            .boards
+            .iter()
+            .filter(|b| !before.boards.contains(b))
+            .map(|b| Trashable::Board(*b))
+            .collect();
+        made.extend(
+            self.lists
+                .iter()
+                .filter(|(l, b)| !before.lists.contains_key(l) && before.boards.contains(b))
+                .map(|(l, _)| Trashable::List(*l)),
+        );
+        let old: HashSet<ItemId> = before.items.iter().map(|(i, _)| *i).collect();
+        made.extend(
+            self.items
+                .iter()
+                .filter(|(i, l)| !old.contains(i) && before.lists.contains_key(l))
+                .map(|(i, _)| Trashable::Item(*i)),
+        );
+        made
+    }
 }
 
 impl Source {
@@ -201,12 +390,13 @@ impl ArchiveJob {
     /// Does the work on its own read-only view of the library: one snapshot, so what is written
     /// is the library as it was when the step began.
     #[must_use]
-    pub fn run(self) -> ArchiveDone {
+    pub fn run(mut self) -> ArchiveDone {
         let op = self.op;
-        let made = match &self.source {
+        let made = match std::mem::replace(&mut self.source, Source::InPlace) {
             Source::Reader(reader) => self.run_on(reader.as_ref()),
-            Source::Failed(e) => Err(e.clone()),
+            Source::Failed(e) => Err(e),
             Source::InPlace => Err(JobError::other("no data folder to read")),
+            Source::Apply(applying) => applying.run(),
         };
         ArchiveDone { op, made }
     }
@@ -291,7 +481,7 @@ impl ArchiveJob {
                 }
                 Ok(Made::Backup(outcome))
             }
-            Work::Decode { .. } | Work::Rebuild { .. } => {
+            Work::Decode { .. } | Work::Rebuild { .. } | Work::Apply => {
                 Err(JobError::other("not an archive step"))
             }
             Work::Export { path, now } => {
@@ -307,13 +497,19 @@ impl ArchiveJob {
         }
     }
 
+    /// The step this job is.
+    #[must_use]
+    pub const fn op(&self) -> ArchiveOp {
+        self.op
+    }
+
     /// The path a salvage or export job writes, if it is one.
     #[must_use]
     pub fn path(&self) -> Option<&Path> {
         match &self.work {
             Work::Export { path, .. } => Some(path),
             Work::Rebuild { salvage, .. } => Some(salvage),
-            Work::Backup { .. } | Work::Decode { .. } => None,
+            Work::Backup { .. } | Work::Decode { .. } | Work::Apply => None,
         }
     }
 }

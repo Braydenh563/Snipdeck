@@ -18,6 +18,8 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- A large import or restore no longer freezes the window: it is written in the background, all of it or none, and edits wait until it is done.
+- The Picker keeps one height: it no longer grows and shrinks with the number of results as you type or switch the filters under the search box. Only the F3 preview adds height.
 - **The global shortcuts are easier to find.** The tray menu now shows the shortcut beside Open Panel, Open Picker and Take screenshot, and hovering the tray icon names the Panel and Picker shortcuts. They follow what you set in Settings.
 - **Windows Hello is offered as soon as Snipdeck starts.** With "Unlock with Windows Hello" on, the unlock window used to show only the password after a start, and Hello appeared once the password had been typed. The Hello copy of the key is now kept between runs (it opens nothing without your Hello), so the unlock window offers Hello or the password from the first unlock. The password is still asked every 7 days.
 - The Panel takes the keyboard whenever it should: after the hotkey shows it you can type straight away (a printable key opens search with that character), F1 and the other Panel shortcuts work after any show or expand, Colours Ctrl+I works after a collapse and reopen, and clicking back into a Panel text field from another app gives that field the keyboard, so Ctrl+V and Ctrl+C in Find, Replace with, search and the quick-add box act on the field.

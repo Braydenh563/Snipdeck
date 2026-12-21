@@ -81,6 +81,7 @@ where
         self.undo = None;
         self.settings_reset_undo = None;
         self.stack_undo = None;
+        self.colour_recents_undo = None;
         self.pending_toast = None;
         if !matches!(toast.message, ToastMessage::ItemPlaced { .. })
             && self.toast_history.back() != Some(&toast)
@@ -277,6 +278,7 @@ where
         self.undo = None;
         self.settings_reset_undo = None;
         self.stack_undo = None;
+        self.colour_recents_undo = None;
         // A message that waited behind a guarded error comes before the queued ones.
         if let Some((next, outside)) = self.pending_toast.take() {
             self.show_toast_from(next, outside);
@@ -350,6 +352,14 @@ where
             self.undo_clear_stack();
             return;
         }
+        if self
+            .toast
+            .as_ref()
+            .is_some_and(|t| t.toast.message == ToastMessage::ColourRecentsCleared)
+        {
+            self.undo_clear_recent_colours();
+            return;
+        }
         self.main_undo();
     }
 
@@ -418,6 +428,7 @@ where
                         ToastMessage::SwitchToManual { .. }
                             | ToastMessage::SettingsReset
                             | ToastMessage::StackCleared
+                            | ToastMessage::ColourRecentsCleared
                     )
                 {
                     Some(hold_for(TOAST_UNDO_HOLD, chars))
