@@ -149,6 +149,8 @@ where
             return;
         }
         let now = self.clock.now();
+        let mut changes = super::history_ctl::trash_spots(&self.store, &[row.id]);
+        changes.push(crate::history::Change::Trash(vec![Trashable::Item(row.id)]));
         let done = self
             .store
             .atomically(|b| b.trash(Trashable::Item(row.id), now));
@@ -156,10 +158,7 @@ where
             self.show_toast(failed());
             return;
         }
-        let step = self.record_step(
-            crate::history::Action::Delete,
-            vec![crate::history::Change::Trash(vec![Trashable::Item(row.id)])],
-        );
+        let step = self.record_step(crate::history::Action::Delete, changes);
         let shown = self.model.rows();
         let neighbour = shown
             .iter()
@@ -604,6 +603,10 @@ where
             return;
         }
         let now = self.clock.now();
+        let mut changes = super::history_ctl::trash_spots(&self.store, ids);
+        changes.push(crate::history::Change::Trash(
+            ids.iter().map(|id| Trashable::Item(*id)).collect(),
+        ));
         let done = self.store.atomically(|b| {
             for id in ids {
                 b.trash(Trashable::Item(*id), now)?;
@@ -614,12 +617,7 @@ where
             self.show_toast(failed());
             return;
         }
-        let step = self.record_step(
-            crate::history::Action::Delete,
-            vec![crate::history::Change::Trash(
-                ids.iter().map(|id| Trashable::Item(*id)).collect(),
-            )],
-        );
+        let step = self.record_step(crate::history::Action::Delete, changes);
         if self.refresh_panel().is_err() {
             self.show_toast(failed());
             return;

@@ -62,6 +62,25 @@ pub(super) fn spot_of<R: ItemRepo>(repo: &R, id: ItemId) -> snipdeck_store::Resu
     Ok((list, placement))
 }
 
+/// One no-op [`Change::Move`] per live item of `ids`, to record *before* trashing them.
+///
+/// Undo runs a step's changes backwards, so after the restore each item is moved to its live
+/// neighbour as it stood at the delete. A restore alone keeps the item's old rank, which later
+/// moves of its neighbours may have passed: undoing "move B away" puts B after A (the trashed row
+/// between them is invisible to a live-order spot), and restoring the row then swaps the pair.
+pub(super) fn trash_spots<R: ItemRepo>(repo: &R, ids: &[ItemId]) -> Vec<Change> {
+    ids.iter()
+        .filter_map(|id| {
+            let spot = spot_of(repo, *id).ok()?;
+            Some(Change::Move {
+                id: *id,
+                from: spot,
+                to: spot,
+            })
+        })
+        .collect()
+}
+
 /// Moves `id` to `to` and records the change that goes with it.
 ///
 /// # Errors

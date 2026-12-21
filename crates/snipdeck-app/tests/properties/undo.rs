@@ -191,3 +191,15 @@ fn each_plain_edit_changes_the_library_and_round_trips() {
         assert_eq!(snapshot(&ctl), end, "{e:?} redone");
     }
 }
+
+/// Regression: a shrunk proptest failure (delete a row, then move another row to the first list).
+#[test]
+fn delete_then_move_undoes_to_the_start() {
+    let mut ctl = rig();
+    let start = snapshot(&ctl);
+    for e in [Edit::Reorder(3, 0, 0), Edit::Delete(27), Edit::Move(13, 0)] {
+        apply(&mut ctl, e);
+    }
+    let steps = undo_all(&mut ctl);
+    assert_eq!(snapshot(&ctl), start, "after undoing all {steps} steps");
+}
