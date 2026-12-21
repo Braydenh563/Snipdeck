@@ -167,7 +167,8 @@ fn the_undo_of_a_recents_clear_ends_with_its_toast_and_an_empty_clear_says_nothi
     w.ctl.use_colour(BLUE, Fmt::Hex, UseMode::Copy);
     w.ctl.clear_recent_colours();
     // Another toast replaces the offer: its button must not bring the colours back.
-    w.ctl.use_colour(Rgba8::rgb(255, 0, 0), Fmt::Hex, UseMode::Copy);
+    w.ctl
+        .use_colour(Rgba8::rgb(255, 0, 0), Fmt::Hex, UseMode::Copy);
     w.ctl.toast_action();
     assert_eq!(w.ctl.colour_view().recents, [Rgba8::rgb(255, 0, 0)]);
 }

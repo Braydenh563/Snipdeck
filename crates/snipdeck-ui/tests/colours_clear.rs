@@ -52,7 +52,11 @@ fn clear_and_remove_all_show_only_with_colours_fit_the_panel_and_report_their_cl
     let state = h.component.global::<ColourState<'_>>();
     let _ = h.render_settled();
     assert_eq!(buttons(&h, "Clear").len(), 0, "no recents: no Clear");
-    assert_eq!(buttons(&h, "Remove all").len(), 0, "nothing saved: no Remove all");
+    assert_eq!(
+        buttons(&h, "Remove all").len(),
+        0,
+        "nothing saved: no Remove all"
+    );
 
     state.set_recents(swatches(3));
     state.set_saved(swatches(2));
@@ -65,10 +69,7 @@ fn clear_and_remove_all_show_only_with_colours_fit_the_panel_and_report_their_cl
 
     for (label, tip) in [
         ("Clear", "Clear the recently used colours"),
-        (
-            "Remove all",
-            "Move every colour saved here to the Trash",
-        ),
+        ("Remove all", "Move every colour saved here to the Trash"),
     ] {
         let found = buttons(&h, label);
         assert_eq!(found.len(), 1, "one {label}");
@@ -138,7 +139,11 @@ fn a_remove_all_that_changes_nothing_keeps_the_keyboard_off_the_format_rows() {
 
     buttons(&h, "Remove all")[0].invoke_accessible_default_action();
     h.settle();
-    assert_eq!(buttons(&h, "Remove all").len(), 1, "the colours are still there");
+    assert_eq!(
+        buttons(&h, "Remove all").len(),
+        1,
+        "the colours are still there"
+    );
     for event in [
         WindowEvent::KeyPressed { text: "\n".into() },
         WindowEvent::KeyReleased { text: "\n".into() },

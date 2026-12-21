@@ -2457,7 +2457,7 @@ msgid "Move down"
 msgstr "下移"
 
 msgid "Move every colour saved here to the Trash"
-msgstr ""
+msgstr "将此处保存的所有颜色移到回收站"
 
 msgid "Move group to list…"
 msgstr "将分组移到列表…"

@@ -2457,7 +2457,7 @@ msgid "Move down"
 msgstr "下へ移動"
 
 msgid "Move every colour saved here to the Trash"
-msgstr ""
+msgstr "ここに保存した色をすべてごみ箱に移動"
 
 msgid "Move group to list…"
 msgstr "グループをリストに移動…"

@@ -2470,7 +2470,7 @@ msgid "Move down"
 msgstr "Mover para baixo"
 
 msgid "Move every colour saved here to the Trash"
-msgstr ""
+msgstr "Mover para a lixeira todas as cores salvas aqui"
 
 msgid "Move group to list…"
 msgstr "Mover o grupo para a lista…"
