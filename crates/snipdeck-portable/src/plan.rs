@@ -44,6 +44,30 @@ pub trait Library:
         None
     }
 
+    /// The data keys the library was sealed under before the current one, newest first
+    /// ([`snipdeck_store::Store::older_keys`]): a backup made before a password change opens
+    /// with one of them. Empty while locked.
+    fn older_keys(&self) -> Vec<DataKey> {
+        Vec::new()
+    }
+
+    /// The library's key record and key history as stored, for a backup to carry
+    /// ([`snipdeck_store::Store::key_record`], [`snipdeck_store::Store::key_history`]). `None`
+    /// without a key ring.
+    fn key_material(&self) -> Option<(Vec<u8>, Option<Vec<u8>>)> {
+        None
+    }
+
+    /// The stored envelopes of an encrypted item, for a backup of a locked library
+    /// ([`snipdeck_store::Store::sealed_formats`]). `None` for an item that is not encrypted.
+    ///
+    /// # Errors
+    ///
+    /// A storage error.
+    fn sealed_formats(&self, _item: ItemId) -> Result<Option<Formats>> {
+        Ok(None)
+    }
+
     /// Runs `f` as one atomic unit: everything it writes through the [`Batch`] commits
     /// together when `f` returns `Ok`, and none of it (blob files included) remains if it
     /// returns `Err` or panics. See [`snipdeck_store::Batch`].
@@ -61,6 +85,20 @@ impl Library for snipdeck_store::Store {
 
     fn library_id(&self) -> Option<String> {
         snipdeck_store::Store::library_id(self)
+    }
+
+    fn older_keys(&self) -> Vec<DataKey> {
+        snipdeck_store::Store::older_keys(self).unwrap_or_default()
+    }
+
+    fn key_material(&self) -> Option<(Vec<u8>, Option<Vec<u8>>)> {
+        let record = snipdeck_store::Store::key_record(self).ok()??;
+        let history = snipdeck_store::Store::key_history(self).ok().flatten();
+        Some((record.as_bytes().to_vec(), history))
+    }
+
+    fn sealed_formats(&self, item: ItemId) -> Result<Option<Formats>> {
+        Ok(snipdeck_store::Store::sealed_formats(self, item)?)
     }
 
     fn atomically<T>(&mut self, f: impl FnOnce(&mut Batch<'_>) -> Result<T>) -> Result<T> {
@@ -1096,6 +1134,12 @@ mod tests {
             _: ListId,
             _: Placement<ItemId>,
         ) -> snipdeck_store::Result<()> {
+            unreachable!()
+        }
+        fn seat(&self, _: ItemId) -> snipdeck_store::Result<snipdeck_store::Seat> {
+            unreachable!()
+        }
+        fn seat_item(&mut self, _: ItemId, _: snipdeck_store::Seat) -> snipdeck_store::Result<()> {
             unreachable!()
         }
         fn record_use(&mut self, _: ItemId, _: Timestamp) -> snipdeck_store::Result<()> {

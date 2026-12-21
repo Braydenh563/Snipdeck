@@ -58,6 +58,12 @@ msgstr "Une image PNG. Snipdeck en garde sa propre copie."
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "Un Panneau affiché par un raccourci ou par la zone de notification se masque après un collage ou une copie. Un Panneau gardé ouvert reste affiché, et un Panneau ancré se replie en son onglet après un collage."
 
+msgid "A backup does not hold the Trash, so the rebuilt library starts with an empty Trash."
+msgstr "Une sauvegarde ne contient pas la corbeille, donc la bibliothèque reconstruite commence avec une corbeille vide."
+
+msgid "A backup does not hold the Trash: what was in the Trash is not restored."
+msgstr "Une sauvegarde ne contient pas la corbeille : ce qui était dans la corbeille n’est pas restauré."
+
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Un tableau est un ensemble de listes, une pour chaque partie de votre travail. Une liste contient vos extraits."
 
@@ -4748,6 +4754,9 @@ msgstr[1] "Cette sauvegarde contient {} extraits ; la précédente en contenait 
 msgid "This backup is from another library."
 msgstr "Cette sauvegarde provient d’une autre bibliothèque."
 
+msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
+msgstr "Cette sauvegarde est protégée par un mot de passe principal. Saisissez-le, puis restaurez de nouveau. Ou fermez la fenêtre et restaurez de nouveau sans ses extraits sensibles."
+
 msgid "This board"
 msgstr "Ce tableau"
 
@@ -6171,6 +6180,11 @@ msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "{} extrait sensible a été laissé de côté à la création de ce fichier."
 msgstr[1] "{} extraits sensibles ont été laissés de côté à la création de ce fichier."
 
+msgid "{} sensitive item was left out: it could not be unlocked."
+msgid_plural "{} sensitive items were left out: they could not be unlocked."
+msgstr[0] "{} extrait sensible a été laissé de côté : il n’a pas pu être déverrouillé."
+msgstr[1] "{} extraits sensibles ont été laissés de côté : ils n’ont pas pu être déverrouillés."
+
 msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "{} extrait sensible ne figurait pas dans la sauvegarde."
@@ -6215,6 +6229,9 @@ msgstr "{}, {} sur {}"
 
 msgid "{}. Press Delete to clear it."
 msgstr "{}. Appuyez sur Suppr pour l’effacer."
+
+msgid "{}. {}"
+msgstr "{}. {}"
 
 msgid "{}.{} MB"
 msgstr "{},{} Mo"

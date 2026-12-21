@@ -22,8 +22,8 @@ use crate::store::{Quiet, begin};
 use crate::triggers::TriggerBook;
 use crate::{
     BlobStore, BoardRepo, Error, GroupDelete, GroupEnd, GroupRepo, GroupRun, ItemRepo, ListRepo,
-    Result, Store, TagRepo, TrashEntry, TrashRepo, Trashable, TriggerRepo, boards, groups, items,
-    tags, trash, triggers,
+    Result, Seat, Store, TagRepo, TrashEntry, TrashRepo, Trashable, TriggerRepo, boards, groups,
+    items, tags, trash, triggers,
 };
 
 /// Everything a write needs, inside an open transaction.
@@ -513,6 +513,14 @@ macro_rules! repo_impls {
 
             fn move_item(&mut self, id: ItemId, list: ListId, at: Placement<ItemId>) -> Result<()> {
                 self.writer(|cx| items::move_item(cx, id, list, at))
+            }
+
+            fn seat(&self, id: ItemId) -> Result<Seat> {
+                items::seat(self.reader().conn, id)
+            }
+
+            fn seat_item(&mut self, id: ItemId, seat: Seat) -> Result<()> {
+                self.writer(|cx| items::seat_item(cx, id, seat))
             }
 
             fn record_use(&mut self, id: ItemId, at: Timestamp) -> Result<()> {

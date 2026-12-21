@@ -908,10 +908,11 @@ fn an_older_library_loses_its_previous_record_and_still_opens() {
     }
     {
         let conn = raw(&dir);
-        // Put the file back to what version 9 had: the columns and indexes of versions 12 to 17
+        // Put the file back to what version 9 had: the columns and indexes of versions 12 to 19
         // go, so that opening runs the whole of version 10 onward again.
         conn.execute_batch(
             "UPDATE key_ring SET previous = record;
+             ALTER TABLE key_ring DROP COLUMN history;
              DROP TABLE list_kept_items;
              DROP INDEX item_groups_by_parent;
              ALTER TABLE item_groups DROP COLUMN parent;
@@ -1043,4 +1044,259 @@ fn trashed_formats_are_for_a_trashed_item_that_is_not_sensitive() {
         matches!(s.trashed_formats(secret.id), Err(Error::NotFound { .. })),
         "a sensitive item's content is not read"
     );
+}
+
+/// The stored envelope of the text of `item`.
+fn sealed_text(s: &Store, item: &Item) -> Vec<u8> {
+    let sealed = s.sealed_formats(item.id).unwrap().expect("encrypted");
+    let Format::Text(c) = sealed.iter().next().unwrap().clone() else {
+        panic!()
+    };
+    s.read(&c).unwrap().into_owned()
+}
+
+fn opens(key: &snipdeck_store::crypto::DataKey, item: &Item, envelope: &[u8]) -> bool {
+    use snipdeck_core::FormatKind;
+    use snipdeck_store::crypto::{Slot, decrypt_payload};
+    decrypt_payload(key, &item.id, Slot::Format(FormatKind::Text), envelope).is_ok()
+}
+
+/// Audit A2-1: a password change keeps the old data key, sealed under the new one, so what a
+/// backup sealed before the change still opens. Two changes keep both, newest first.
+#[test]
+fn every_replaced_data_key_stays_in_the_key_history() {
+    let p = provider();
+    let (_dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    assert!(s.key_history().unwrap().is_none());
+    assert!(s.older_keys().unwrap().is_empty());
+    let it = secret_item(l.id, "x");
+    s.insert_item(&it, &text_formats("kept"), Placement::Last)
+        .unwrap();
+    let first = sealed_text(&s, &it);
+    s.change_master_password(&ring(&p), None, Some(common::pw("one")))
+        .unwrap();
+    let second = sealed_text(&s, &it);
+    assert!(!opens(s.data_key().unwrap(), &it, &first));
+    s.change_master_password(&ring(&p), Some(common::pw("one")), Some(common::pw("two")))
+        .unwrap();
+
+    let older = s.older_keys().unwrap();
+    assert_eq!(older.len(), 2);
+    assert!(opens(&older[0], &it, &second), "newest first");
+    assert!(opens(&older[1], &it, &first));
+    // Locked, the history gives nothing; it comes back with the password.
+    s.lock_key_ring();
+    assert!(s.older_keys().unwrap().is_empty());
+    assert!(s.key_history().unwrap().is_some());
+    s.unlock_key_ring(&ring(&p), Some(common::pw("two")))
+        .unwrap();
+    assert_eq!(s.older_keys().unwrap().len(), 2);
+    assert_healthy(&s);
+}
+
+/// Audit A2-2: a library with no key ring takes the record and history a backup carries. It is
+/// locked until the password opens it, and a wrong password opens nothing.
+#[test]
+fn a_fresh_library_adopts_a_key_record_and_its_history() {
+    let p = provider();
+    let (_dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let it = secret_item(l.id, "x");
+    s.insert_item(&it, &text_formats("kept"), Placement::Last)
+        .unwrap();
+    let first = sealed_text(&s, &it);
+    s.change_master_password(&ring(&p), None, Some(common::pw("pw")))
+        .unwrap();
+    let record = s.key_record().unwrap().unwrap();
+    let history = s.key_history().unwrap().unwrap();
+
+    let (_dir2, mut fresh, _) = on_disk();
+    fresh.adopt_key_record(&record, Some(&history)).unwrap();
+    assert!(!fresh.is_unlocked());
+    assert!(matches!(
+        fresh.unlock_key_ring(&ring(&p), Some(common::pw("wrong"))),
+        Err(Error::Crypto(CryptoError::WrongPassword))
+    ));
+    assert!(fresh.older_keys().unwrap().is_empty());
+    fresh
+        .unlock_key_ring(&ring(&p), Some(common::pw("pw")))
+        .unwrap();
+    let older = fresh.older_keys().unwrap();
+    assert_eq!(older.len(), 1);
+    assert!(opens(&older[0], &it, &first));
+    // A second record is refused, and bytes that are no history are left out.
+    assert!(matches!(
+        fresh.adopt_key_record(&record, None),
+        Err(Error::AlreadyExists { .. })
+    ));
+    let (_dir3, mut other, _) = on_disk();
+    other.adopt_key_record(&record, Some(b"junk")).unwrap();
+    assert!(other.key_history().unwrap().is_none());
+}
+
+/// Audit A2-2: a library with a key ring of its own takes the data key of a backup made under
+/// another one (and that backup's older keys) into its key history, once, and only while open.
+#[test]
+fn a_library_remembers_the_key_of_a_backup_from_another_key_ring() {
+    let p = provider();
+    let (_dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let it = secret_item(l.id, "x");
+    s.insert_item(&it, &text_formats("kept"), Placement::Last)
+        .unwrap();
+    let first = sealed_text(&s, &it);
+    s.change_master_password(&ring(&p), None, Some(common::pw("pw")))
+        .unwrap();
+    s.change_master_password(&ring(&p), Some(common::pw("pw")), None)
+        .unwrap();
+    let record = s.key_record().unwrap().unwrap();
+    let history = s.key_history().unwrap().unwrap();
+    let theirs = || ring(&p).unlock(&record, None).unwrap();
+
+    let (_dir2, mut own, _) = on_disk();
+    own.create_key_ring(&ring(&p), None).unwrap();
+    assert!(own.remember_key(theirs(), Some(&history)).unwrap());
+    let older = own.older_keys().unwrap();
+    assert_eq!(older.len(), 3, "the backup's key and its two older ones");
+    assert!(older.iter().any(|k| opens(k, &it, &first)));
+    assert!(!own.remember_key(theirs(), Some(&history)).unwrap(), "once");
+    assert_eq!(own.older_keys().unwrap().len(), 3);
+
+    own.lock_key_ring();
+    assert!(matches!(
+        own.remember_key(theirs(), None),
+        Err(Error::EncryptionLocked)
+    ));
+}
+
+/// While a second writer holds the database (`pause_writes`), the key ring is not written
+/// through the owner either: adopting a record or remembering a backup's key is refused and
+/// changes nothing.
+#[test]
+fn the_key_writes_of_a_restore_honour_a_pause() {
+    let p = provider();
+    let (_dir, mut s, _l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let record = s.key_record().unwrap().unwrap();
+    let theirs = ring(&p).unlock(&record, None).unwrap();
+
+    let (_dir2, mut own, _) = on_disk();
+    own.create_key_ring(&ring(&p), None).unwrap();
+    own.pause_writes(true);
+    assert!(matches!(own.remember_key(theirs, None), Err(Error::Paused)));
+    own.pause_writes(false);
+    assert!(own.older_keys().unwrap().is_empty());
+
+    let (_dir3, mut fresh, _) = on_disk();
+    fresh.pause_writes(true);
+    assert!(matches!(
+        fresh.adopt_key_record(&record, None),
+        Err(Error::Paused)
+    ));
+    fresh.pause_writes(false);
+    assert!(fresh.key_record().unwrap().is_none());
+}
+
+/// Audit A1-1: the stored envelopes of an encrypted item can be read while locked, and only
+/// those: a plain item has none.
+#[test]
+fn the_sealed_payloads_of_an_item_are_readable_while_locked() {
+    let p = provider();
+    let (_dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let it = secret_item(l.id, "x");
+    s.insert_item(&it, &text_formats("kept"), Placement::Last)
+        .unwrap();
+    let plain = Item::new(l.id, "p".to_owned(), ItemKind::Text, at(0));
+    s.insert_item(&plain, &text_formats("open"), Placement::Last)
+        .unwrap();
+    let key = s.duplicate_data_key().unwrap();
+    s.lock_key_ring();
+    let envelope = sealed_text(&s, &it);
+    assert!(envelope.starts_with(b"SNENC2"));
+    assert!(opens(&key, &it, &envelope));
+    assert!(s.sealed_formats(plain.id).unwrap().is_none());
+}
+
+/// Review of #228: a password change made from the locked library keeps the earlier keys too.
+#[test]
+fn a_change_from_the_locked_library_keeps_the_earlier_keys() {
+    let p = provider();
+    let (_dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let it = secret_item(l.id, "x");
+    s.insert_item(&it, &text_formats("kept"), Placement::Last)
+        .unwrap();
+    let first = sealed_text(&s, &it);
+    s.change_master_password(&ring(&p), None, Some(common::pw("one")))
+        .unwrap();
+    let second = sealed_text(&s, &it);
+    s.lock_key_ring();
+    s.change_master_password(&ring(&p), Some(common::pw("one")), None)
+        .unwrap();
+
+    let older = s.older_keys().unwrap();
+    assert_eq!(older.len(), 2);
+    assert!(opens(&older[0], &it, &second), "newest first");
+    assert!(opens(&older[1], &it, &first));
+    assert_healthy(&s);
+}
+
+/// Review of #228: past `HISTORY_MAX` changes the oldest key goes, the newest stay, and the
+/// stored history keeps its bounded size.
+#[test]
+fn a_long_run_of_changes_keeps_the_newest_keys() {
+    use snipdeck_store::crypto::HISTORY_MAX;
+    let p = provider();
+    let (_dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let it = secret_item(l.id, "x");
+    s.insert_item(&it, &text_formats("kept"), Placement::Last)
+        .unwrap();
+    let mut sealed = vec![sealed_text(&s, &it)];
+    for _ in 0..HISTORY_MAX + 2 {
+        s.change_master_password(&ring(&p), None, None).unwrap();
+        sealed.push(sealed_text(&s, &it));
+    }
+    let older = s.older_keys().unwrap();
+    assert_eq!(older.len(), HISTORY_MAX);
+    assert_eq!(
+        s.key_history().unwrap().unwrap().len(),
+        5 + 72 * HISTORY_MAX
+    );
+    // `sealed[n]` is the text under the key before change n + 1; the last is the current key's.
+    let before_last = &sealed[sealed.len() - 2];
+    assert!(opens(&older[0], &it, before_last), "newest first");
+    assert!(opens(&older[HISTORY_MAX - 1], &it, &sealed[2]));
+    assert!(!older.iter().any(|k| opens(k, &it, &sealed[0])));
+    assert_healthy(&s);
+}
+
+/// Review of #228: with the history full, the key of a foreign backup is still remembered (the
+/// oldest key makes room), or the restore that asked for it would leave its items out.
+#[test]
+fn a_full_history_still_remembers_a_backup_key() {
+    use snipdeck_store::crypto::HISTORY_MAX;
+    let p = provider();
+    let (_dir, mut s, _) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    for _ in 0..HISTORY_MAX {
+        s.change_master_password(&ring(&p), None, None).unwrap();
+    }
+    let (_dir2, mut other, l) = on_disk();
+    other.create_key_ring(&ring(&p), None).unwrap();
+    let it = secret_item(l.id, "x");
+    other
+        .insert_item(&it, &text_formats("kept"), Placement::Last)
+        .unwrap();
+    let theirs = sealed_text(&other, &it);
+    let key = ring(&p)
+        .unlock(&other.key_record().unwrap().unwrap(), None)
+        .unwrap();
+
+    assert!(s.remember_key(key, None).unwrap());
+    let older = s.older_keys().unwrap();
+    assert_eq!(older.len(), HISTORY_MAX);
+    assert!(older.iter().any(|k| opens(k, &it, &theirs)));
 }

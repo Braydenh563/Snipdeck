@@ -58,6 +58,12 @@ msgstr "Uma imagem PNG. O Snipdeck guarda a própria cópia."
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "Um Painel exibido por um atalho ou pela bandeja é ocultado depois de colar ou copiar. Um Painel mantido aberto permanece, e um acoplado se recolhe de volta à sua aba depois de colar."
 
+msgid "A backup does not hold the Trash, so the rebuilt library starts with an empty Trash."
+msgstr "Um backup não inclui a lixeira, então a biblioteca reconstruída começa com a lixeira vazia."
+
+msgid "A backup does not hold the Trash: what was in the Trash is not restored."
+msgstr "Um backup não inclui a lixeira: o que estava na lixeira não é restaurado."
+
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Um quadro é um conjunto de listas, uma para cada parte do seu trabalho. Uma lista guarda seus trechos."
 
@@ -4748,6 +4754,9 @@ msgstr[1] "Este backup tem {} trechos; o anterior tinha {}. Os backups mais anti
 msgid "This backup is from another library."
 msgstr "Este backup é de outra biblioteca."
 
+msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
+msgstr "Este backup é protegido por uma senha mestra. Digite a senha e restaure de novo. Ou feche a janela e restaure de novo sem os trechos sensíveis."
+
 msgid "This board"
 msgstr "Este quadro"
 
@@ -6171,6 +6180,11 @@ msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "{} trecho sensível foi deixado de fora quando este arquivo foi criado."
 msgstr[1] "{} trechos sensíveis foram deixados de fora quando este arquivo foi criado."
 
+msgid "{} sensitive item was left out: it could not be unlocked."
+msgid_plural "{} sensitive items were left out: they could not be unlocked."
+msgstr[0] "{} trecho sensível ficou de fora: não foi possível desbloqueá-lo."
+msgstr[1] "{} trechos sensíveis ficaram de fora: não foi possível desbloqueá-los."
+
 msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "{} trecho sensível não estava no backup."
@@ -6215,6 +6229,9 @@ msgstr "{}, {} de {}"
 
 msgid "{}. Press Delete to clear it."
 msgstr "{}. Pressione Delete para limpar."
+
+msgid "{}. {}"
+msgstr "{}. {}"
 
 msgid "{}.{} MB"
 msgstr "{},{} MB"

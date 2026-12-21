@@ -4526,6 +4526,7 @@ dependencies = [
  "i-slint-core",
  "jiff",
  "png",
+ "proptest",
  "rusqlite",
  "serde",
  "serde_json",
@@ -4591,6 +4592,7 @@ version = "1.0.0"
 dependencies = [
  "blake3",
  "jiff",
+ "proptest",
  "rusqlite",
  "serde",
  "serde-saphyr",

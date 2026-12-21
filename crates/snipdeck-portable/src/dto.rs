@@ -15,7 +15,7 @@ pub(crate) const FORMAT_NAME: &str = "snipdeck-archive";
 /// The newest major version this build reads and the one it writes.
 pub(crate) const MAJOR: u32 = 1;
 /// The minor version this build writes.
-pub(crate) const MINOR: u32 = 3;
+pub(crate) const MINOR: u32 = 4;
 /// The `encryption` value when payloads are `SNENC2` envelopes (`docs/crypto.md`).
 pub(crate) const ENCRYPTION: &str = "SNENC2";
 
@@ -40,6 +40,38 @@ pub(crate) struct Manifest {
     /// and in exports that are not backups.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub library_id: Option<String>,
+    /// The library's `SNKEY1` key record when the backup was made, in hex (backups with
+    /// encrypted payloads only; since 1.4). Useless without the OS binding and the master
+    /// password (`docs/crypto.md`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key_record: Option<String>,
+    /// The library's key history (`SNKH1`) when the backup was made, in hex; absent when no
+    /// data key was ever replaced.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key_history: Option<String>,
+}
+
+/// Lower-case hex of `bytes`.
+pub(crate) fn to_hex(bytes: &[u8]) -> String {
+    use std::fmt::Write as _;
+    bytes.iter().fold(String::new(), |mut out, b| {
+        let _ = write!(out, "{b:02x}");
+        out
+    })
+}
+
+/// The bytes of a hex string of at most `max` bytes; `None` for anything else (hex digits only:
+/// no sign, no space).
+pub(crate) fn from_hex(text: &str, max: usize) -> Option<Vec<u8>> {
+    if !text.len().is_multiple_of(2)
+        || text.len() / 2 > max
+        || !text.bytes().all(|b| b.is_ascii_hexdigit())
+    {
+        return None;
+    }
+    (0..text.len() / 2)
+        .map(|i| u8::from_str_radix(&text[2 * i..2 * i + 2], 16).ok())
+        .collect()
 }
 
 #[expect(
@@ -316,5 +348,27 @@ mod tests {
         let again = parse_items_doc(doc(4, "").as_bytes(), 10).unwrap();
         assert_eq!(again.boards[0].lists[0].items.len(), 4);
         assert!(serde_json::from_str::<ItemsDoc>(&doc(9, "")).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod hex_tests {
+    use super::{from_hex, to_hex};
+
+    #[test]
+    fn hex_round_trips() {
+        let bytes = [0x00, 0x0f, 0xa5, 0xff];
+        assert_eq!(from_hex(&to_hex(&bytes), 4), Some(bytes.to_vec()));
+        assert_eq!(from_hex("", 4), Some(Vec::new()));
+        assert_eq!(from_hex("A5", 4), Some(vec![0xa5]));
+    }
+
+    #[test]
+    fn hostile_hex_is_refused() {
+        for text in ["f", "0g", "+f", " f", "-1", "0x", "é", "ffé", "00 0"] {
+            assert_eq!(from_hex(text, 16), None, "{text:?}");
+        }
+        // One byte over the limit.
+        assert_eq!(from_hex("0000", 1), None);
     }
 }

@@ -22,7 +22,7 @@ use std::collections::VecDeque;
 use snipdeck_core::{
     Board, BoardId, Group, GroupId, Item, ItemId, List, ListId, Placement, Tag, TagId, Trigger,
 };
-use snipdeck_store::Trashable;
+use snipdeck_store::{Seat, Trashable};
 
 /// How many steps are kept; the oldest goes first.
 pub const HISTORY_LIMIT: usize = 100;
@@ -270,14 +270,16 @@ pub enum Change {
         /// The state redo returns to.
         after: Box<Snap>,
     },
-    /// An item went from one place to another.
-    Move {
+    /// An item went from one seat to another: its list, group and exact rank, so Undo puts it
+    /// back where it was whatever stands around it now (a trashed neighbour that keeps its rank
+    /// included). Names only the item and the two lists, no sibling.
+    Place {
         /// The item.
         id: ItemId,
         /// Where undo puts it.
-        from: Spot,
+        from: Seat,
         /// Where redo puts it.
-        to: Spot,
+        to: Seat,
     },
     /// A group exists, holding these items (they gather under the topmost). Undoing a
     /// creation is [`Change::Ungroup`]; undoing an ungroup is this.
@@ -431,7 +433,7 @@ impl Change {
                 before: after.clone(),
                 after: before.clone(),
             },
-            Self::Move { id, from, to } => Self::Move {
+            Self::Place { id, from, to } => Self::Place {
                 id: *id,
                 from: *to,
                 to: *from,
@@ -574,10 +576,10 @@ impl Change {
             Self::Update { before, after } => {
                 out.items.extend([before.item.id, after.item.id]);
             }
-            Self::Move { id, from, to } => {
+            Self::Place { id, from, to } => {
                 out.items.push(*id);
-                spot(out, from);
-                spot(out, to);
+                out.stored.push(Trashable::List(from.list));
+                out.stored.push(Trashable::List(to.list));
             }
             Self::Group { members, .. } | Self::Ungroup { members, .. } => {
                 out.items.extend(members);
@@ -741,7 +743,7 @@ impl History {
                 .any(|c| matches!(c, Change::Trash(t) if t.contains(&Trashable::List(id))))
         })?;
         step.changes.iter().find_map(|c| match c {
-            Change::Move { to, .. } => Some(to.0),
+            Change::Place { to, .. } => Some(to.list),
             _ => None,
         })
     }
@@ -1090,10 +1092,15 @@ mod tests {
     fn inverting_twice_gives_the_change_back() {
         let id = ItemId::generate();
         let list = ListId::generate();
-        let change = Change::Move {
+        let seat = |rank| Seat {
+            list,
+            group: None,
+            rank,
+        };
+        let change = Change::Place {
             id,
-            from: (list, Placement::First),
-            to: (list, Placement::Last),
+            from: seat(1),
+            to: seat(2),
         };
         assert_eq!(change.inverse().inverse(), change);
     }

@@ -592,10 +592,14 @@ where
             seal_id,
             sealed,
         } = parked;
+        // Sealed under the key of the moment it was parked: after a password change from the
+        // locked library that is the newest of the older keys.
         let texts = self
             .store
             .duplicate_data_key()
-            .and_then(|key| snipdeck_store::crypto::decrypt_item(&key, &seal_id, &sealed).ok())
+            .into_iter()
+            .chain(self.store.older_data_keys())
+            .find_map(|key| snipdeck_store::crypto::decrypt_item(&key, &seal_id, &sealed).ok())
             .and_then(|bytes| unpack_texts(bytes.as_slice()));
         let Some((title, content)) = texts else {
             return false;

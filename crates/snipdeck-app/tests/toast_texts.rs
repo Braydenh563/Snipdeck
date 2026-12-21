@@ -189,11 +189,12 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::PaletteCopied { .. } => 158,
         ToastMessage::AddedFileText { .. } => 159,
         ToastMessage::ColourRecentsCleared => 160,
-        ToastMessage::SavedColoursTrashed { .. } => 161,
+        ToastMessage::BackupNeedsPassword => 161,
+        ToastMessage::SavedColoursTrashed { .. } => 162,
     }
 }
 
-const VARIANTS: usize = 162;
+const VARIANTS: usize = 163;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -226,6 +227,7 @@ fn samples() -> Vec<ToastMessage> {
         M::MasterPasswordChangedNotOpen,
         M::MasterPasswordRemovedNotOpen,
         M::UnlockFirst,
+        M::BackupNeedsPassword,
         M::LockedEditorClosed,
         M::LockedEditorKept,
         M::LockedFillClosed,
@@ -307,6 +309,7 @@ fn samples() -> Vec<ToastMessage> {
         M::BackupRestored {
             items: 5,
             in_trash: 2,
+            locked: 3,
         },
         M::RestoreFailed(Cause::NotArchive),
         M::DatabaseRebuilt {
@@ -408,10 +411,12 @@ fn samples() -> Vec<ToastMessage> {
         M::BackupRestored {
             items: 0,
             in_trash: 0,
+            locked: 0,
         },
         M::BackupRestored {
             items: 1,
             in_trash: 1,
+            locked: 1,
         },
         M::Imported { items: 0 },
         M::Imported { items: 1 },
@@ -803,7 +808,8 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(
             said(ToastMessage::BackupRestored {
                 items: 0,
-                in_trash: 0
+                in_trash: 0,
+                locked: 0
             }),
             "Nothing to restore: your library already has everything in that backup"
         );
@@ -820,7 +826,38 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 "Restored 5 items from the backup; 2 of them are also in the Trash",
             ),
         ] {
-            assert_eq!(said(ToastMessage::BackupRestored { items, in_trash }), text);
+            assert_eq!(
+                said(ToastMessage::BackupRestored {
+                    items,
+                    in_trash,
+                    locked: 0
+                }),
+                text
+            );
+        }
+        // Review of #228: a restore that left sensitive items out says how many.
+        for (items, in_trash, locked, text) in [
+            (
+                5,
+                0,
+                1,
+                "Restored 5 items from the backup. 1 sensitive item was left out: it could not be unlocked.",
+            ),
+            (
+                5,
+                2,
+                3,
+                "Restored 5 items from the backup; 2 of them are also in the Trash. 3 sensitive items were left out: they could not be unlocked.",
+            ),
+        ] {
+            assert_eq!(
+                said(ToastMessage::BackupRestored {
+                    items,
+                    in_trash,
+                    locked
+                }),
+                text
+            );
         }
         assert_eq!(said(ToastMessage::Imported { items: 1 }), "Imported 1 item");
         assert_eq!(said(ToastMessage::ThemeSet(Theme::System)), "Theme: System");
