@@ -129,10 +129,11 @@ pub trait SettingsHost {
         let _ = on;
     }
 
-    /// Gives the tray menu its words again after a live language change. Where there is no tray
+    /// Gives the tray menu its words and the icon its hover text again after a live language
+    /// change. Where there is no tray
     /// this does nothing.
-    fn relabel_tray(&self, labels: snipdeck_platform::tray::TrayLabels) {
-        let _ = labels;
+    fn relabel_tray(&self, labels: snipdeck_platform::tray::TrayLabels, tooltip: &str) {
+        let _ = (labels, tooltip);
     }
 
     /// Whether this is the Store (MSIX) build, whose library is deleted with the package
@@ -369,13 +370,15 @@ impl SettingsHost for SystemHost {
         }
     }
 
-    fn relabel_tray(&self, labels: snipdeck_platform::tray::TrayLabels) {
+    fn relabel_tray(&self, labels: snipdeck_platform::tray::TrayLabels, tooltip: &str) {
         let Some(tray) = &self.tray else {
             return;
         };
         if let Ok(mut guard) = tray.try_borrow_mut()
             && let Some(tray) = guard.as_mut()
-            && let Err(e) = tray.set_labels(labels)
+            && let Err(e) = tray
+                .set_labels(labels)
+                .and_then(|()| tray.set_tooltip(tooltip))
         {
             crate::warn!("cannot relabel the tray menu: {e}");
         }
@@ -2780,7 +2783,9 @@ where
             }
             // The tray menu is not a window: it is told its new words here.
             if let Some(w) = core.window.upgrade() {
-                core.host.relabel_tray(crate::wording::tray_labels(&w));
+                let hotkeys = core.act(|ctl| ctl.settings().hotkeys.clone());
+                let (labels, tooltip) = crate::wording::tray_words(&w, &hotkeys);
+                core.host.relabel_tray(labels, &tooltip);
                 if core.act(|ctl| ctl.settings().explorer_menu) {
                     // The words only: a failure is logged and the switch stays as it is.
                     let _ = core
