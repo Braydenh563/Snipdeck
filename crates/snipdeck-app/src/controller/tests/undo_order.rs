@@ -24,7 +24,7 @@ fn titles(w: &mut World) -> Vec<String> {
 
 /// Delete "Two", then move "Three" (which followed it) to another list: undoing both must give
 /// One, Two, Three, Greeting. The move's undo used to place "Three" right after "One", before the
-/// trashed "Two" still sat between them, so restoring "Two" swapped the pair.
+/// trashed "Two" (which keeps its rank), so restoring "Two" swapped the pair.
 #[test]
 fn undoing_a_delete_and_a_later_move_keeps_the_order_around_the_trashed_row() {
     let mut w = open_replies();
@@ -42,16 +42,17 @@ fn undoing_a_delete_and_a_later_move_keeps_the_order_around_the_trashed_row() {
     assert_eq!(titles(&mut w), before, "both steps undone");
 }
 
-/// The same with the row after the trashed one staying put: One, Two, Three where "Three" is
-/// deleted and "Two" moved away.
+/// Redo after both undos lands in the same state again: the placement it replays is exact too.
 #[test]
-fn undoing_a_delete_and_a_move_of_the_row_before_it_keeps_the_order() {
+fn redoing_a_delete_and_a_later_move_gives_the_same_rows() {
     let mut w = open_replies();
-    let before = titles(&mut w);
-    w.ctl.main_action(MainAction::Delete, 2);
+    w.ctl.main_action(MainAction::Delete, 1);
     w.ctl.main_action(MainAction::Move, 1);
     w.ctl.main_move_to(1);
+    let after = titles(&mut w);
     w.ctl.undo();
     w.ctl.undo();
-    assert_eq!(titles(&mut w), before, "both steps undone");
+    w.ctl.redo();
+    w.ctl.redo();
+    assert_eq!(titles(&mut w), after, "both steps redone");
 }

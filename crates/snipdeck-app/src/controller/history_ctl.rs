@@ -62,26 +62,9 @@ pub(super) fn spot_of<R: ItemRepo>(repo: &R, id: ItemId) -> snipdeck_store::Resu
     Ok((list, placement))
 }
 
-/// One no-op [`Change::Move`] per live item of `ids`, to record *before* trashing them.
-///
-/// Undo runs a step's changes backwards, so after the restore each item is moved to its live
-/// neighbour as it stood at the delete. A restore alone keeps the item's old rank, which later
-/// moves of its neighbours may have passed: undoing "move B away" puts B after A (the trashed row
-/// between them is invisible to a live-order spot), and restoring the row then swaps the pair.
-pub(super) fn trash_spots<R: ItemRepo>(repo: &R, ids: &[ItemId]) -> Vec<Change> {
-    ids.iter()
-        .filter_map(|id| {
-            let spot = spot_of(repo, *id).ok()?;
-            Some(Change::Move {
-                id: *id,
-                from: spot,
-                to: spot,
-            })
-        })
-        .collect()
-}
-
-/// Moves `id` to `to` and records the change that goes with it.
+/// Moves `id` to `to` and records the change that goes with it: the exact seats before and
+/// after, so Undo and Redo put the row back at its rank, not next to a neighbour that may have
+/// a trashed row between.
 ///
 /// # Errors
 ///
@@ -93,13 +76,10 @@ pub(super) fn move_recorded<R: ItemRepo>(
     at: Placement<ItemId>,
     changes: &mut Vec<Change>,
 ) -> snipdeck_store::Result<()> {
-    let from = spot_of(repo, id)?;
+    let from = repo.seat(id)?;
     repo.move_item(id, list, at)?;
-    changes.push(Change::Move {
-        id,
-        from,
-        to: (list, at),
-    });
+    let to = repo.seat(id)?;
+    changes.push(Change::Place { id, from, to });
     Ok(())
 }
 
@@ -384,10 +364,7 @@ fn apply(b: &mut Batch<'_>, change: &Change, now: Timestamp) -> snipdeck_store::
                 }
             }
         }
-        // The row it stood after may be gone for good since (a purge): the end of the list then.
-        Change::Move { id, to, .. } => or_first(b.move_item(*id, to.0, to.1), || {
-            b.move_item(*id, to.0, Placement::Last)
-        })?,
+        Change::Place { id, to, .. } => b.seat_item(*id, *to)?,
         Change::Group {
             group,
             members,

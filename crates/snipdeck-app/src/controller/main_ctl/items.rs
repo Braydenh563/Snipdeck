@@ -6,7 +6,7 @@ use snipdeck_core::{Item, ItemId, Name, Placement, Tag};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{GroupRepo, ItemRepo, TagRepo, TrashRepo, Trashable};
 
-use super::super::history_ctl::{erase, item_targets, move_recorded, trash_spots, update_recorded};
+use super::super::history_ctl::{erase, item_targets, move_recorded, update_recorded};
 use super::super::{
     Controller, Library, Toast, ToastKind, ToastMessage, UseResult, change_failed, failed, success,
 };
@@ -235,8 +235,6 @@ where
             return;
         }
         let now = self.clock.now();
-        let mut changes = trash_spots(&self.store, items);
-        changes.push(Change::Trash(item_targets(items)));
         let done = self
             .index_cache
             .remove_items(&mut self.store, items, |store| {
@@ -248,7 +246,7 @@ where
                 })
             });
         if done.is_ok() {
-            let step = self.record_step(Action::Delete, changes);
+            let step = self.record_step(Action::Delete, vec![Change::Trash(item_targets(items))]);
             self.show_undo_toast(
                 Toast {
                     kind: ToastKind::Neutral,

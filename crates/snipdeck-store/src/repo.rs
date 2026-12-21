@@ -144,6 +144,17 @@ pub trait TriggerRepo {
     fn set_trigger(&mut self, item: ItemId, trigger: Option<&Trigger>) -> Result<Vec<Trigger>>;
 }
 
+/// Where an item sits: for [`ItemRepo::seat`] and [`ItemRepo::seat_item`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Seat {
+    /// Its list.
+    pub list: ListId,
+    /// Its group, if any.
+    pub group: Option<GroupId>,
+    /// Its rank among the list's items (trashed ones included).
+    pub rank: i64,
+}
+
 /// Items and their content.
 pub trait ItemRepo {
     /// The list's live items, in manual order, without content.
@@ -224,6 +235,23 @@ pub trait ItemRepo {
 
     /// Moves an item to `at` within `list`, which may be its current list.
     fn move_item(&mut self, id: ItemId, list: ListId, at: Placement<ItemId>) -> Result<()>;
+
+    /// Where the item sits, live or trashed: its list, group and exact rank. What
+    /// [`seat_item`](Self::seat_item) takes back.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotFound`](crate::Error::NotFound) if there is no such item.
+    fn seat(&self, id: ItemId) -> Result<Seat>;
+
+    /// Puts the item back in exactly `seat`: its list, its rank (so a trashed row that kept its
+    /// rank still orders correctly) and its group, which it leaves if that group is gone or no
+    /// longer in the list. If another child holds the rank, the item goes right after that one.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotFound`](crate::Error::NotFound) if the item or the list is missing.
+    fn seat_item(&mut self, id: ItemId, seat: Seat) -> Result<()>;
 
     /// Counts one use at `at`, as [`Item::record_use`] does, without loading the item.
     fn record_use(&mut self, id: ItemId, at: Timestamp) -> Result<()>;
