@@ -387,6 +387,13 @@ where
         }
     }
 
+    /// Forgets the backup key that was offered and the backup whose password was left: they
+    /// belong to the library that is gone (erased).
+    pub(super) fn forget_backup_key_offer(&mut self) {
+        self.lock.offered = None;
+        self.lock.declined = None;
+    }
+
     /// The user closed the unlock window without a password. The library stays locked.
     pub fn cancel_unlock(&mut self) {
         self.lock.prompt = Prompt::Closed;
@@ -605,10 +612,20 @@ where
         }
         match (op, opened) {
             (MasterOp::Unlock, Opened::Key(key)) => {
+                // A write of the library by a worker is under way (a restore): the key cannot
+                // be stored or used until it ends. Nothing is consumed; the user tries again.
+                if self.store.writes_paused() {
+                    return Err(MasterProblem::Failed);
+                }
                 // The password opened a backup's key record: the library takes it now.
-                if let Some((record, history, _)) = self.lock.offered.take()
-                    && matches!(self.store.key_ring_exists(), Ok(false))
-                {
+                let offered = self.lock.offered.take();
+                if matches!(self.store.key_ring_exists(), Ok(false)) {
+                    // A library with no key ring has no key of its own to open: with no
+                    // backup record offered (a later restore withdrew it) nothing is opened,
+                    // or the items sealed under this key could never be read again.
+                    let Some((record, history, _)) = offered else {
+                        return Err(MasterProblem::Failed);
+                    };
                     self.store
                         .adopt_key_record(&record, history.as_deref())
                         .map_err(|_| MasterProblem::Failed)?;

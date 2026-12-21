@@ -1541,6 +1541,71 @@ fn a_backup_whose_password_is_forgotten_still_restores_the_rest() {
     assert!(fresh.unlock_prompt_open());
 }
 
+/// Review of #228 (merge with #241): the unlock window of a backup's password is open and the
+/// user starts another restore, which withdraws the offered record. The password that was
+/// being checked must not open a library with no key ring (items sealed under a key that is
+/// stored nowhere could never be read again).
+#[test]
+fn a_withdrawn_backup_key_does_not_unlock_a_library_with_no_key_ring() {
+    let mut r = with_password();
+    assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+    let (mut fresh, dir) = fresh_library(&r);
+
+    assert!(!fresh.restore_backup(&file), "asks for the password");
+    let job = fresh
+        .begin_unlock_with_password(password())
+        .expect("checked")
+        .expect("job");
+    // Another restore (no key in it) takes the offered record back.
+    assert!(!fresh.restore_backup(&dir.path().join("missing.snipdeck")));
+    assert_eq!(
+        fresh.finish_master(run_elsewhere(job)),
+        Err(MasterProblem::Failed)
+    );
+    assert!(!fresh.store().key_ring_exists().expect("read"));
+    assert!(!fresh.store().is_unlocked(), "no key of its own to open");
+}
+
+/// Review of #228 (merge with #241): an unlock that arrives while a restore is being written
+/// by the worker (this store refuses writes) fails without side effects, and works once the
+/// write is done.
+#[test]
+fn an_unlock_during_a_restore_write_waits_for_it() {
+    use snipdeck_app::controller::{ArchiveEnd, Begun};
+    let mut r = with_password();
+    assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+
+    let Begun::Job(decode) = r.ctl.begin_restore_backup(&file) else {
+        panic!("a decode job");
+    };
+    let ArchiveEnd::Again(apply) = r.ctl.finish_archive(decode.run()) else {
+        panic!("the write goes to a worker");
+    };
+    assert!(r.ctl.store().writes_paused());
+    r.ctl.lock_now();
+    assert!(r.ctl.library_locked());
+    let job = r
+        .ctl
+        .begin_unlock_with_password(password())
+        .expect("checked")
+        .expect("locked");
+    assert_eq!(
+        r.ctl.finish_master(run_elsewhere(job)),
+        Err(MasterProblem::Failed)
+    );
+    assert!(r.ctl.library_locked(), "still locked, nothing half done");
+
+    assert!(matches!(
+        r.ctl.finish_archive(apply.run()),
+        ArchiveEnd::Imported(true)
+    ));
+    assert!(!r.ctl.store().writes_paused());
+    r.ctl.unlock_with_password(password()).expect("unlock");
+    assert!(!r.ctl.library_locked());
+}
+
 /// Audit A2-2 without a master password: the Windows account alone opens the backup's key.
 #[test]
 fn a_backup_without_a_password_restores_into_a_fresh_library_at_once() {

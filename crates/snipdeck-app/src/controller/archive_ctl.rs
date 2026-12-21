@@ -33,7 +33,6 @@ use super::{
 };
 use crate::{
     archive_job::{self, Applying, ArchiveDone, ArchiveJob, ArchiveOp, Made, Source, Work},
-    failure::Cause,
     host::ClipboardText,
     maintenance::JobError,
 };

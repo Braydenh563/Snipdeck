@@ -1021,6 +1021,7 @@ where
             self.show_toast(danger(ToastMessage::EraseFailed));
             return false;
         }
+        self.forget_backup_key_offer();
         // The key history goes with the record: backups made before a password change stay
         // readable in the new library.
         let history = self.store.key_history().ok().flatten();

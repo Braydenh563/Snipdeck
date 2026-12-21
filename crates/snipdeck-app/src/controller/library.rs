@@ -135,6 +135,10 @@ pub trait Library:
     /// The store failed.
     fn open_with_key(&mut self, key: DataKey) -> snipdeck_store::Result<()>;
 
+    /// Whether writes through this library are refused while a worker writes beside it
+    /// ([`Store::writes_paused`]).
+    fn writes_paused(&self) -> bool;
+
     /// Re-seals everything under the new data key of a rotation made elsewhere (a set, changed
     /// or removed master password) and leaves the library open.
     ///
@@ -224,6 +228,10 @@ impl Library for Store {
 
     fn open_with_key(&mut self, key: DataKey) -> snipdeck_store::Result<()> {
         Store::open_with_key(self, key)
+    }
+
+    fn writes_paused(&self) -> bool {
+        Store::writes_paused(self)
     }
 
     fn rotate_key_ring(&mut self, rotation: Rotation) -> snipdeck_store::Result<()> {
