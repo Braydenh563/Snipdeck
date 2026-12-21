@@ -4,7 +4,7 @@
 //! and its popup opens whole inside the window without covering the button. Sizes are logical pixels.
 
 use i_slint_backend_testing::{AccessibleRole as Role, ElementHandle, ElementQuery};
-use slint::{ComponentHandle, Global};
+use slint::ComponentHandle;
 use snipdeck_ui::testing::Harness;
 use snipdeck_ui::{SettingsPage, SystemLook};
 

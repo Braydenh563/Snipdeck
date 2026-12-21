@@ -331,7 +331,7 @@ export component SettingRow inherits Rectangle {
         x: 0px;
         y: root.pad-top;
         width: root.stacked ? root.width : max(0px, root.width - ctl.width - root.side-gap);
-        height: root.stacked ? self.preferred-height : root.height - root.pad-top - root.pad-bottom;
+        height: root.stacked ? self.preferred-height : max(0px, root.height - root.pad-top - root.pad-bottom);
         alignment: center;
         spacing: Space.s0-5;
         HorizontalLayout {
@@ -381,7 +381,7 @@ export component SettingRow inherits Rectangle {
         width: min(self.preferred-width, root.width);
         x: root.stacked ? 0px : root.width - self.width;
         y: root.pad-top + (root.stacked ? titles.preferred-height + root.stack-gap : 0px);
-        height: root.stacked ? self.preferred-height : root.height - root.pad-top - root.pad-bottom;
+        height: root.stacked ? self.preferred-height : max(0px, root.height - root.pad-top - root.pad-bottom);
         alignment: center;
         @children
     }

@@ -907,7 +907,7 @@ export component PanelWindow inherits Window {
     property <bool> strip-shown: !root.list-hidden && (root.select-mode || root.delete-mode);
     // Tall enough for the "Open Main window" button, whose icon follows the Windows text size.
     property <length> open-side: max(Space.hit, Space.s4 * SystemLook.text-scale + Space.s2);
-    property <length> footer-h: max(Space.s8, Type.line-sm + Space.s3, root.open-side + Space.s2);
+    property <length> footer-h: max(Space.s8, Type.line-sm + Space.s3, root.open-side + Space.s1);
     // The target footer shows: the paste stack and the selection bar take its slot while they show.
     property <bool> footer-shown: !root.stack-visible && !(root.marked-count > 0 && !root.list-hidden);
     // The "New item" row floats over the foot of the list (audit 2, item 2): the List minimum keeps it clear of the third row.
@@ -2525,8 +2525,8 @@ export component PanelWindow inherits Window {
                         scroll-left-label: @tr("Scroll left");
                         scroll-right-label: @tr("Scroll right");
                         menu-hint: @tr("Right-click or press Menu for list actions");
-                        // The "+" is the last 28px of the bar.
-                        changed add-active => { root.tip-set(self.add-label, self.absolute-position.x + self.width - Space.hit, self.absolute-position.y, Space.hit, self.height, self.add-active); }
+                        // The "+" is the last 28px (scaled like the tab strip, up to 1.25) of the bar.
+                        changed add-active => { root.tip-set(self.add-label, self.absolute-position.x + self.width - Space.hit * min(SystemLook.text-scale, 1.25), self.absolute-position.y, Space.hit * min(SystemLook.text-scale, 1.25), self.height, self.add-active); }
                         selected(index) => { root.pick-tab(index); }
                         // Closing a tab sends the keys to the list; the arrows keep them in the tab row.
                         step-past(dir) => {
