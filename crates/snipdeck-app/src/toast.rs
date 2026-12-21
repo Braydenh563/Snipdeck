@@ -601,6 +601,8 @@ pub enum ToastMessage {
     RecentCleared,
     /// "Recently used emoji and colours cleared".
     PickerRecentsCleared,
+    /// "Recent colours cleared" (with Undo): Clear beside "Recently used" on the Colours tab.
+    ColourRecentsCleared,
     /// "File moved or deleted": a Recent entry’s files are gone from where they were copied.
     FileMoved,
     /// "Some files were left out: together they are over 64 MB": a files entry passes the total cap.

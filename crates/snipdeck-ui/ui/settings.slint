@@ -1751,7 +1751,7 @@ export component SettingsPage inherits Window {
                         }
                         if root.hello-offered: SettingRow {
                             title: @tr("Unlock with Windows Hello");
-                            description: @tr("Use your face, fingerprint or PIN instead of typing the master password. Windows asks for Hello twice when you turn this on. The password is still asked after a restart and every 7 days, and it always works.");
+                            description: @tr("Use your face, fingerprint or PIN instead of typing the master password. Windows asks for Hello twice when you turn this on. The password is still asked every 7 days, and it always works.");
                             Toggle {
                                 a11y-label: @tr("Unlock with Windows Hello");
                                 checked <=> root.hello-unlock;

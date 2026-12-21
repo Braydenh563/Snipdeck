@@ -290,7 +290,7 @@ Snipdeck 1.0.0 is honest about what it does not do yet.
   a draft open in a Sensitive editor.
 - **No recovery without your key.** If Windows loses the key that protects your Sensitive items, or you forget the
   master password, they cannot be read. Titles, tags and search text are not encrypted.
-- **Large imports pause the window briefly** while they commit.
+- **Edits wait while a large import or restore is written.** The window stays responsive and shows the library as it was; an edit made meanwhile is refused with "Not saved" and stays in its editor.
 
 More in the [user guide](docs/user-guide.md#known-limits) and [`docs/troubleshooting.md`](docs/troubleshooting.md).
 

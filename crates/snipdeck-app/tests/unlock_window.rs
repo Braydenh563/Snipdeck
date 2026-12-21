@@ -596,7 +596,7 @@ fn after_a_restart_hello_asks_nothing_at_open_and_once_after_the_first_password(
     on_ui_thread(|| {
         let hello = std::sync::Arc::new(FakeHello::new());
         let r = rig_with(Some(&hello));
-        // A restart forgets the in-memory copy; the option is still on.
+        // No copy (as after a restart whose stored copy was lost); the option is still on.
         lose_the_copy(&r, &hello, true);
         assert!(r.ctl.borrow().settings().hello_unlock);
         let before = hello.prompts();

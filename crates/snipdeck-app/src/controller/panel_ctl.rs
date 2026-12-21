@@ -78,12 +78,16 @@ where
             return;
         }
         let width_changed = next.panel_width != self.settings.panel_width;
+        let chords_changed = next.hotkeys != self.settings.hotkeys;
         // Whichever path changes the row density (a reset and its undo included), Main shows it.
         if next.row_density != self.settings.row_density {
             self.main
                 .set_view_mode(crate::main_window::ViewMode::from(next.row_density));
         }
         self.settings = next;
+        if chords_changed && let Some(sink) = &self.tray_chords {
+            sink(&self.settings.hotkeys);
+        }
         self.model.set_policy(policy_of(&self.settings));
         self.model.set_paste_rules(self.settings.paste_rules());
         let now = self.clock.now();

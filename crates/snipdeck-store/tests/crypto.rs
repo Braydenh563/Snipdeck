@@ -1170,6 +1170,34 @@ fn a_library_remembers_the_key_of_a_backup_from_another_key_ring() {
     ));
 }
 
+/// While a second writer holds the database (`pause_writes`), the key ring is not written
+/// through the owner either: adopting a record or remembering a backup's key is refused and
+/// changes nothing.
+#[test]
+fn the_key_writes_of_a_restore_honour_a_pause() {
+    let p = provider();
+    let (_dir, mut s, _l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let record = s.key_record().unwrap().unwrap();
+    let theirs = ring(&p).unlock(&record, None).unwrap();
+
+    let (_dir2, mut own, _) = on_disk();
+    own.create_key_ring(&ring(&p), None).unwrap();
+    own.pause_writes(true);
+    assert!(matches!(own.remember_key(theirs, None), Err(Error::Paused)));
+    own.pause_writes(false);
+    assert!(own.older_keys().unwrap().is_empty());
+
+    let (_dir3, mut fresh, _) = on_disk();
+    fresh.pause_writes(true);
+    assert!(matches!(
+        fresh.adopt_key_record(&record, None),
+        Err(Error::Paused)
+    ));
+    fresh.pause_writes(false);
+    assert!(fresh.key_record().unwrap().is_none());
+}
+
 /// Audit A1-1: the stored envelopes of an encrypted item can be read while locked, and only
 /// those: a plain item has none.
 #[test]

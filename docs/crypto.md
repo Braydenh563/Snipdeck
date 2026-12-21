@@ -210,13 +210,32 @@ What is **not** guaranteed:
 
 ## Windows Hello (v1.1)
 
-Hello never holds the data key and nothing is written to disk. After a password unlock the app asks
-Hello once to sign a random per-seal challenge (kept with the in-memory sealed copy, so every seal has its own secret) (`KeyCredentialManager`, RSA PKCS#1 v1.5, deterministic).
+Hello never holds the data key. After a password unlock the app asks
+Hello once to sign a random per-seal challenge (kept with the sealed copy, so every seal has its own secret) (`KeyCredentialManager`, RSA PKCS#1 v1.5, deterministic).
 `KEK = SHA-256("snipdeck-hello-kek-v1" || signature)` seals the data key with `aead.rs`
-(`store/crypto/hello.rs`, `SealedKey`) into an in-memory copy that also records the time of the
-password unlock. Turning Hello on is two Windows prompts, the fewest it needs: one makes the credential (`RequestCreateAsync`, which returns no signature) and one signature seals the copy (owner report 2026-12-08: it was three, a second signature compared for repeatability). Every later seal (after a password unlock) signs once with the existing credential; only a credential Windows lost is made again first. A Hello whose signatures are not repeatable is found at its first unlock instead (the copy does not open, the password is asked, the next seal compares two signatures and turns Hello off); it never opens the library. An unlock is one prompt; turning Hello off is none. A later Hello prompt re-signs the challenge and opens it. A restart
-forgets the copy; after 7 days from the last password unlock (injected clock; a clock set back counts as
-expired) the copy is dropped and the password is asked, without a Hello prompt. A cancelled unlock keeps the copy (the button stays for another try); failure, a removed PIN or a wrong signature (for example a PIN reset made a new credential) fall back to the
+(`store/crypto/hello.rs`, `SealedKey`) into a copy. The AEAD's associated data is
+`"snipdeck-hello-seal-v2" || mark || seconds`: `mark = SHA-256("snipdeck-hello-record-v1" || key record)`
+names the key record the copy is for, and `seconds` is the time of the password unlock, so neither
+can be edited without the copy failing to open.
+
+**The copy is stored** (owner, 2026-12-20: Hello is offered on the unlock window right after a start, not only
+after the password was typed once in that run). `SealedKey::to_stored` writes `sdh1:mark:seconds:challenge:ciphertext`
+(hex) to `hello_copy` in `settings.json`; the controller keeps it the same as the copy in memory (written when a seal
+finishes, emptied whenever the copy goes) and reads it back at start-up only when Hello is on, the mark is the
+current key record's and the 7 days have not passed. What this changes: before, the data key could only leave
+a locked, restarted Snipdeck through the password (Argon2id); now a second wrapped copy is on disk, and opening it
+takes a signature from the Hello credential, which Windows keeps (in the TPM where the PC has one) and releases
+only for the PIN or biometric. So someone with the user's files **and** their Hello gesture on this PC opens the
+library without the master password, for at most 7 days after the last password unlock. The files alone (a copied
+disk or backup of the profile) open nothing: the stored text holds no key and no signature. On a PC without a TPM
+Windows keeps the credential in software, and the protection is then that of the Windows account and PIN. Turning
+Hello off, a password change, an erase or a failed unlock empties the stored copy and (where the key record
+changed) deletes the credential. Hello stays opt-in and off by default.
+
+The copy records the time of the
+password unlock. Turning Hello on is two Windows prompts, the fewest it needs: one makes the credential (`RequestCreateAsync`, which returns no signature) and one signature seals the copy (owner report 2026-12-08: it was three, a second signature compared for repeatability). Every later seal (after a password unlock) signs once with the existing credential; only a credential Windows lost is made again first. A Hello whose signatures are not repeatable is found at its first unlock instead (the copy does not open, the password is asked, the next seal compares two signatures and turns Hello off); it never opens the library. An unlock is one prompt; turning Hello off is none. A later Hello prompt re-signs the challenge and opens it, in the same run or after a restart
+(the stored copy, above); after 7 days from the last password unlock (injected clock, the system's wall clock in the app; a clock set back to before the password unlock counts as
+expired, but one set back to any later moment makes the 7 days last that much longer, and since the copy is stored a restart no longer ends that: the limit is a convenience bound against a forgotten password, not a defence against someone who can set the clock and pass Hello) the copy is dropped and the password is asked, without a Hello prompt. A cancelled unlock keeps the copy (the button stays for another try); failure, a removed PIN or a wrong signature (for example a PIN reset made a new credential) fall back to the
 password and drop the copy; the option stays on and the next password unlock seals a new copy (one prompt). A cancelled seal never turns Hello off and never counts. A seal that fails twice in a row after password unlocks, or a Hello that is not repeatable, turns the option off and says why (toast, and a line in the unlock window); turning Hello on that fails or is cancelled leaves the switch off. After a changed credential the unlock window says so once, and the next password unlock re-checks that the signature repeats before it seals. Only the first Hello answer after start-up seals; opening Settings or the unlock window later never prompts. The copy is bound to the stored key record it was sealed for: if the record changed (the library was erased, the key forgotten) the copy is refused, Hello is turned off and the password is asked. Turning Hello off, erasing the library, removing or newly setting a password forgets the copy, switches Hello off and deletes the Windows credential "Snipdeck" (`HelloAuthenticator::delete_credential`, `KeyCredentialManager::DeleteAsync`; UNVERIFIED on Windows); changing the password drops the copy and seals a new one at once (one Hello prompt). A switch-on cut short by a lock, or made while locked, goes back off with a message. Closing the unlock window stops a Hello unlock under way. Keys and signatures are zeroized after use, and so is the SHA-256 state that derives the wrapping key (sha2 `zeroize` feature).
 
 ## Master password text and wrong tries
