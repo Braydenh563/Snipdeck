@@ -334,6 +334,21 @@ def load():
     return keys, plurals, refs
 
 
+CONFLICT_MARK = re.compile(r"^(<<<<<<<|=======|>>>>>>>)")
+
+
+def conflict_markers(paths):
+    """`path:line` for every git conflict marker at the start of a line in the given files."""
+    found = []
+    for p in paths:
+        if not p.exists():
+            continue
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            if CONFLICT_MARK.match(line):
+                found.append(f"{p.relative_to(ROOT)}:{n}")
+    return found
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     mode = argv[0] if argv else "check"
@@ -393,6 +408,9 @@ def main(argv=None):
             print("refused:", line)
         return 1 if bad else 0
     problems, untranslated = [], 0
+    marked = conflict_markers([pot] + [po_path(lang) for lang in LOCALES])
+    if marked:
+        problems.append("git conflict markers left in the catalogue (resolve, then `extract`): " + ", ".join(marked[:5]) + (" ..." if len(marked) > 5 else ""))
     if not pot.exists() or entry_keys(pot.read_text(encoding="utf-8")).keys() != set(keys):
         problems.append("lang/snipdeck-ui.pot is stale: run `python3 scripts/i18n.py extract`")
     for lang in LOCALES:

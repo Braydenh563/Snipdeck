@@ -156,6 +156,24 @@ class Check(Base):
         self.p.write_po("de", text)
         self.assertIn("plural in the source", self.p.run("check")[1])
 
+    def test_a_conflict_marker_in_the_pot_or_a_po_fails(self):
+        for marker in ("<<<<<<< HEAD", "=======", ">>>>>>> origin/main"):
+            for target in ("pot", "de"):
+                path = i18n.ROOT / "lang" / "snipdeck-ui.pot" if target == "pot" else i18n.po_path("de")
+                good = path.read_text(encoding="utf-8")
+                path.write_text(marker + "\n" + good, encoding="utf-8")
+                code, out = self.p.run("check")
+                path.write_text(good, encoding="utf-8")
+                self.assertEqual(code, 1, (marker, target, out))
+                self.assertIn("conflict markers", out)
+                self.assertIn(path.name + ":1", out)
+        self.assertEqual(self.p.run("check")[0], 0)
+
+    def test_a_marker_that_is_not_at_the_line_start_is_fine(self):
+        path = i18n.po_path("de")
+        path.write_text(path.read_text(encoding="utf-8") + '# a ======= b\n msgid "<<<<<<<"\n', encoding="utf-8")
+        self.assertNotIn("conflict markers", self.p.run("check")[1])
+
 
 class Style(unittest.TestCase):
     """The house-style rules, on single strings."""
