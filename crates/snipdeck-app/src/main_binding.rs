@@ -90,6 +90,19 @@ impl Drop for RegularWindow {
     }
 }
 
+/// Tells the Main window how much of its screen it has (the work area under the pointer, less the title bar), so its
+/// minimum size never exceeds it: at a large text size the full minimum is taller than a small screen, and a window
+/// that cannot be made smaller cannot be resized. Without a screen to ask, the window keeps its own minimum.
+fn give_room(window: &ui::MainWindow) {
+    let (w, h) = fit_logical((100_000.0, 100_000.0));
+    if w < 100_000.0 {
+        window.set_room_w(w);
+    }
+    if h < 100_000.0 {
+        window.set_room_h(h);
+    }
+}
+
 /// Whether the window being created now is a regular one: Main, Settings or an editor (see
 /// [`RegularWindow`]).
 #[must_use]
@@ -1746,6 +1759,7 @@ impl MainUi {
                 let mut slot = slot.borrow_mut();
                 if slot.is_none() {
                     let window = create_window(ui::MainWindow::new)?;
+                    give_room(&window);
                     size_before_show(
                         window.window(),
                         (window.get_wanted_width(), window.get_wanted_height()),
@@ -1786,6 +1800,7 @@ impl MainUi {
                     return Ok(());
                 };
                 // Reading the library again: it may have changed while the window was closed.
+                give_room(window);
                 window.show()?;
                 binding.redraw();
                 if !placed.replace(true) {

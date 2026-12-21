@@ -263,6 +263,9 @@ export component ListTabBar inherits Rectangle {
     // Double-click or F2 on tab `index`.
     callback edit-requested(index: int);
 
+    // The strip's buttons follow the Windows text size, as far as the header's boxes do (they stop at 1.25 and the glyphs at 1.75).
+    property <float> tk: min(SystemLook.text-scale, 1.25);
+    property <float> gk: min(SystemLook.text-scale, 1.75);
     out property <bool> has-focus: scope.has-focus;
     // The "+" button is under the pointer or holds keyboard focus (the host shows its tooltip).
     out property <bool> add-active: add-touch.has-hover || add-scope.has-focus;
@@ -272,7 +275,7 @@ export component ListTabBar inherits Rectangle {
     out property <length> scroll-x: flick.content-x;
     // The tabs do not all fit beside the Add button: the strip gets Scroll left, Scroll right and All lists buttons, and
     // keeps their width, so no tab ever lies under a button (blind test 2, M7).
-    out property <bool> overflowing: strip.preferred-width > root.width - Space.hit - Space.s1;
+    out property <bool> overflowing: strip.preferred-width > root.width - (Space.hit * root.tk) - Space.s1;
     changed overflowing => {
         if (!root.overflowing) {
             flick.content-x = 0px;
@@ -284,8 +287,8 @@ export component ListTabBar inherits Rectangle {
 
     height: max(Space.s8, Type.line-base + Space.s3);
     // Fixed, so the buttons that come and go with `overflowing` never feed back into the bar's own width.
-    min-width: Space.hit;
-    preferred-width: Space.hit;
+    min-width: (Space.hit * root.tk);
+    preferred-width: (Space.hit * root.tk);
     background: transparent;
     forward-focus: scope;
     accessible-role: tab-list;
@@ -382,7 +385,7 @@ export component ListTabBar inherits Rectangle {
     Rectangle {
         flick := Flickable {
             x: 0px;
-            width: root.width - Space.hit - Space.s1 - (root.overflowing ? 3 * (Space.hit-min + Space.s1) : 0px);
+            width: root.width - (Space.hit * root.tk) - Space.s1 - (root.overflowing ? 3 * ((Space.hit-min * root.tk) + Space.s1) : 0px);
             height: parent.height;
             interactive: false;
             content-width: strip.preferred-width;
@@ -445,42 +448,48 @@ export component ListTabBar inherits Rectangle {
 
         // The buttons the strip reserves room for once the tabs overflow (the Add button is always there).
         if root.overflowing: Rectangle {
-            x: parent.width - Space.hit - 3 * (Space.hit-min + Space.s1);
+            x: parent.width - (Space.hit * root.tk) - 3 * ((Space.hit-min * root.tk) + Space.s1);
             height: parent.height;
-            width: Space.hit-min;
+            width: (Space.hit-min * root.tk);
             IconButton {
                 icon: Icons.caret-left;
                 tooltip: root.scroll-left-label;
                 own-tooltip: true;
                 size: IconButtonSize.sm;
+                side-override: Space.hit-min * root.tk;
+                glyph-scale: root.gk;
                 enabled: root.can-left;
                 y: (parent.height - self.height) / 2;
                 clicked => { flick.content-x = min(0px, max(flick.width - flick.content-width, flick.content-x + flick.width * 0.75)); }
             }
         }
         if root.overflowing: Rectangle {
-            x: parent.width - Space.hit - 2 * (Space.hit-min + Space.s1);
+            x: parent.width - (Space.hit * root.tk) - 2 * ((Space.hit-min * root.tk) + Space.s1);
             height: parent.height;
-            width: Space.hit-min;
+            width: (Space.hit-min * root.tk);
             IconButton {
                 icon: Icons.caret-right;
                 tooltip: root.scroll-right-label;
                 own-tooltip: true;
                 size: IconButtonSize.sm;
+                side-override: Space.hit-min * root.tk;
+                glyph-scale: root.gk;
                 enabled: root.can-right;
                 y: (parent.height - self.height) / 2;
                 clicked => { flick.content-x = min(0px, max(flick.width - flick.content-width, flick.content-x - flick.width * 0.75)); }
             }
         }
         if root.overflowing: lists-box := Rectangle {
-            x: parent.width - Space.hit - 1 * (Space.hit-min + Space.s1);
+            x: parent.width - (Space.hit * root.tk) - 1 * ((Space.hit-min * root.tk) + Space.s1);
             height: parent.height;
-            width: Space.hit-min;
+            width: (Space.hit-min * root.tk);
             IconButton {
                 icon: Icons.caret-down;
                 tooltip: root.lists-label;
                 own-tooltip: true;
                 size: IconButtonSize.sm;
+                side-override: Space.hit-min * root.tk;
+                glyph-scale: root.gk;
                 has-menu: true;
                 menu-open: root.lists-open;
                 y: (parent.height - self.height) / 2;
@@ -490,9 +499,9 @@ export component ListTabBar inherits Rectangle {
 
         // The add button keeps the bar's height as hit area: 28 wide, full 32 high.
         Rectangle {
-            x: parent.width - Space.hit;
+            x: parent.width - (Space.hit * root.tk);
             height: parent.height;
-            width: Space.hit;
+            width: (Space.hit * root.tk);
             background: add-touch.pressed ? Theme.bg-sunken : add-touch.has-hover ? Theme.bg-hover : transparent;
             border-top-left-radius: Radius.sm;
             border-top-right-radius: Radius.sm;
@@ -504,6 +513,7 @@ export component ListTabBar inherits Rectangle {
             Icon {
                 source: Icons.plus;
                 tint: Theme.text-secondary;
+                size: Space.s4 * root.gk;
                 x: (parent.width - self.width) / 2;
                 y: (parent.height - self.height) / 2;
             }
