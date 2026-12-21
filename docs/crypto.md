@@ -58,6 +58,12 @@ Default: **64 MiB (65 536 KiB), 3 passes, 1 lane**, 16-byte random salt, 32-byte
   field with filler first was tried and dropped: it allocates a new string and leaves the old
   one untouched.) Only the Rust-side copies are zeroized. Not fixable without a toolkit change;
   the exposure is that of any process-memory read by an attacker already running as the user.
+  (Audit A3-10 reached the same place from the unlock window: the `submitted` callback's argument
+  and the field's text are such strings.) One part is checked: the host clears the field after
+  every try, and Slint drops a field's undo and redo history when its text is set from outside,
+  so Undo cannot draw the last password back into the field
+  (`crates/snipdeck-ui/tests/password_copy_logic.rs`,
+  `undo_does_not_bring_back_a_password_the_host_cleared`).
 * **Measured** (release build, `cargo test -p snipdeck-store --release --lib -- --ignored
   --nocapture default_params`), 7 runs on a Linux cloud VM: min 238 ms, median 250 ms,
   max 253 ms. Re-measure on the reference Windows machine in milestone 2; adjust
