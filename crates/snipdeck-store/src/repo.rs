@@ -145,6 +145,10 @@ pub trait TriggerRepo {
 }
 
 /// Where an item sits: for [`ItemRepo::seat`] and [`ItemRepo::seat_item`].
+///
+/// The rank is absolute. A renumber of the list (rare: it needs a long run of inserts into one
+/// gap) changes every rank, so a seat read before it can later land the item among other
+/// neighbours; undo history accepts that corner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Seat {
     /// Its list.
