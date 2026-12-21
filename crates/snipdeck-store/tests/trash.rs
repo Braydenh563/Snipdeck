@@ -715,3 +715,71 @@ fn a_trashed_board_entry_counts_its_lists_and_every_item_inside() {
         .unwrap();
     assert_eq!((board.lists, board.items), (2, 3));
 }
+
+#[test]
+fn seat_item_puts_a_row_back_on_the_far_side_of_a_trashed_one() {
+    let (mut s, b, l, it) = tree();
+    let other = list(&mut s, b.id, "Links");
+    // one, [two], three: take "three" away and back while "two" is in the Trash. A placement
+    // after the live neighbour "one" would land before the trashed "two" and swap the pair.
+    s.trash(Trashable::Item(it[1].id), at(1)).unwrap();
+    let seat = s.seat(it[2].id).unwrap();
+    s.move_item(it[2].id, other.id, Placement::Last).unwrap();
+    s.seat_item(it[2].id, seat).unwrap();
+    s.restore(Trashable::Item(it[1].id)).unwrap();
+    assert_eq!(titles(&s, l.id), ["one", "two", "three"]);
+}
+
+#[test]
+fn seat_item_goes_right_after_the_row_that_took_its_rank() {
+    let (mut s, _b, l, it) = tree();
+    let held = s.seat(it[1].id).unwrap();
+    s.seat_item(it[0].id, held).unwrap();
+    assert_eq!(titles(&s, l.id), ["two", "one", "three"]);
+}
+
+#[test]
+fn seat_item_renumbers_when_no_rank_is_left_after_the_row_that_took_its_rank() {
+    let (mut s, _b, l, it) = tree();
+    // Each insert halves the gap after "one"; after 16 of them no integer is left.
+    for n in 0..16 {
+        item_at(
+            &mut s,
+            l.id,
+            &format!("n{n}"),
+            "n",
+            Placement::After(it[0].id),
+        );
+    }
+    let held = s.seat(it[0].id).unwrap();
+    let x = item(&mut s, l.id, "x", "x");
+    s.seat_item(x.id, held).unwrap();
+    let order = titles(&s, l.id);
+    assert_eq!(order[..3], ["one", "x", "n15"], "right after the holder");
+    assert_eq!(order.len(), 20);
+    assert_eq!(order[18..], ["two", "three"]);
+}
+
+#[test]
+fn seat_item_restores_the_group_while_it_exists_and_drops_it_once_gone() {
+    use snipdeck_store::GroupRepo;
+    let (mut s, b, l, it) = tree();
+    let other = list(&mut s, b.id, "Links");
+    let g = snipdeck_core::Group::new(l.id, name("G"));
+    s.create_group(&g, &[it[0].id, it[1].id]).unwrap();
+    let seat = s.seat(it[1].id).unwrap();
+    assert_eq!(seat.group, Some(g.id));
+    s.move_item(it[1].id, other.id, Placement::Last).unwrap();
+    s.seat_item(it[1].id, seat).unwrap();
+    let runs = s.groups_of(l.id).unwrap();
+    assert_eq!(runs.len(), 1);
+    assert_eq!(runs[0].items, [it[0].id, it[1].id]);
+
+    // The group deleted since: the item comes back to its rank in no group.
+    s.move_item(it[1].id, other.id, Placement::Last).unwrap();
+    s.delete_group(g.id, snipdeck_store::GroupDelete::Keep)
+        .unwrap();
+    s.seat_item(it[1].id, seat).unwrap();
+    assert!(s.groups_of(l.id).unwrap().is_empty());
+    assert_eq!(titles(&s, l.id), ["one", "two", "three"]);
+}

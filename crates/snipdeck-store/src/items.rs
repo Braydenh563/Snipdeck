@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use rusqlite::{Connection, ToSql, params};
+use rusqlite::{Connection, OptionalExtension, ToSql, params};
 use snipdeck_core::{
     BlobRef, Content, FileEntry, Format, FormatKind, Formats, Item, ItemId, ListId, Placement,
     TagId, Timestamp,
@@ -17,7 +17,7 @@ use crate::codec::{
 };
 use crate::crypto::{DataKey, Slot, decrypt_payload, encrypt_payload};
 use crate::rank::{self, ITEMS};
-use crate::{Error, Result, fts, groups, keys};
+use crate::{Error, Result, Seat, fts, groups, keys};
 
 /// The tables a live item is read through: the item, its list and its board.
 const FROM_LIVE: &str =
@@ -695,6 +695,53 @@ pub(crate) fn move_item(
     // After a member of the target list the item joins that member's group; anywhere else it
     // leaves its own. (`rank::place` has already required the anchor to be in the target list.)
     let group = groups::inherited(conn, raw_placement(at))?;
+    conn.execute(
+        "UPDATE items SET list_id = ?2, rank = ?3, group_id = ?4 WHERE id = ?1",
+        params![bytes, list_bytes, rank, group],
+    )?;
+    groups::prune(conn)?;
+    Ok(())
+}
+
+/// [`ItemRepo::seat`](crate::ItemRepo::seat): live or trashed.
+pub(crate) fn seat(conn: &Connection, id: ItemId) -> Result<Seat> {
+    let (list, group, rank): (Vec<u8>, Option<Vec<u8>>, i64) = conn
+        .query_row(
+            "SELECT list_id, group_id, rank FROM items WHERE id = ?1",
+            [id_bytes(id)],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .optional()?
+        .ok_or_else(|| Error::NotFound {
+            entity: "item",
+            id: id.to_string(),
+        })?;
+    Ok(Seat {
+        list: id_from(&list)?,
+        group: group.map(|g| id_from(&g)).transpose()?,
+        rank,
+    })
+}
+
+/// [`ItemRepo::seat_item`](crate::ItemRepo::seat_item).
+pub(crate) fn seat_item(cx: &mut Ctx<'_>, id: ItemId, seat: Seat) -> Result<()> {
+    let conn = cx.conn;
+    require_item(conn, id)?;
+    require_list(conn, seat.list)?;
+    let (bytes, list_bytes) = (id_bytes(id), id_bytes(seat.list));
+    let rank = rank::place_at(conn, ITEMS, Some(list_bytes), seat.rank, Some(bytes))?;
+    // The group only while it is still a group of that list; otherwise the item is in none.
+    let group = match seat.group {
+        Some(g) => conn
+            .query_row(
+                "SELECT 1 FROM item_groups WHERE id = ?1 AND list_id = ?2",
+                params![id_bytes(g), list_bytes],
+                |_| Ok(()),
+            )
+            .optional()?
+            .map(|()| id_bytes(g)),
+        None => None,
+    };
     conn.execute(
         "UPDATE items SET list_id = ?2, rank = ?3, group_id = ?4 WHERE id = ?1",
         params![bytes, list_bytes, rank, group],

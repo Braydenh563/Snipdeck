@@ -1136,6 +1136,12 @@ mod tests {
         ) -> snipdeck_store::Result<()> {
             unreachable!()
         }
+        fn seat(&self, _: ItemId) -> snipdeck_store::Result<snipdeck_store::Seat> {
+            unreachable!()
+        }
+        fn seat_item(&mut self, _: ItemId, _: snipdeck_store::Seat) -> snipdeck_store::Result<()> {
+            unreachable!()
+        }
         fn record_use(&mut self, _: ItemId, _: Timestamp) -> snipdeck_store::Result<()> {
             unreachable!()
         }
