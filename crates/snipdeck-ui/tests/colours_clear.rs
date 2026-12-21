@@ -147,7 +147,6 @@ fn the_remove_all_label_leaves_the_saved_title_readable_when_narrow_large_and_tr
             })
             .find_all();
         let w = title.first().map_or(0.0, |t| t.size().width);
-        eprintln!("{lang}: button {:?} title {w}", b.size());
         assert!(title.len() == 1, "{lang}: the Saved title is there");
         assert!(w >= 60.0, "{lang}: the title keeps {w}px");
         let at = b.absolute_position();
