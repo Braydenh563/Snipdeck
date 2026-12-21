@@ -75,9 +75,12 @@ pub fn round_corners(build: u32) -> Option<DwmSetting> {
 
 /// The settings for the Panel window while it is the collapsed dock strip (`collapsed`) and when
 /// it is open again. Windows 11 rounds the window and draws a 1px border round it; on the 6px strip
-/// that shows as an arc facing the wrong way, because the strip is a square-cornered tab.
-/// So the strip asks for square corners and no border, and the open Panel for the round corners
-/// and the default border again. Nothing on Windows 10 (no such attributes).
+/// that shows as an arc facing the wrong way, because only the strip's inner corners are round.
+/// The strip's own shape is a window region ([`crate::strip_region`]), which works on Windows 10
+/// too and rounds exactly the corners the tab draws; `DWMWCP_ROUND` would round all four, the
+/// screen side included, with a radius of Windows' choosing. So the strip asks the DWM for
+/// square corners and no border, and the open Panel for the round corners and the default border
+/// again. Nothing on Windows 10 (no such attributes).
 #[must_use]
 pub fn strip_look(build: u32, collapsed: bool) -> Vec<DwmSetting> {
     if build < FIRST_WINDOWS_11_BUILD {

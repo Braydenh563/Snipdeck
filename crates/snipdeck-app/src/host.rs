@@ -447,6 +447,9 @@ type TargetSwitch = (
     Option<Target>,
 );
 
+/// A switch to another Target after a number of reads.
+type Switch = Option<(u32, Option<Target>)>;
+
 /// A scripted Target. Cloning shares the state, so a test keeps a handle after handing the
 /// source to the controller.
 #[derive(Debug, Clone, Default)]
@@ -463,6 +466,9 @@ pub struct FakeTargets {
     /// A Target change that happens once the flag is raised (from another thread, as a typed
     /// key would be).
     switch: Rc<RefCell<Option<TargetSwitch>>>,
+    /// A Target change that happens after this many more reads (see
+    /// [`switch_after_reads`](Self::switch_after_reads)).
+    later: Rc<RefCell<Switch>>,
     own_foreground: Rc<Cell<bool>>,
 }
 
@@ -481,6 +487,7 @@ impl FakeTargets {
             fullscreen: Rc::default(),
             monitors: Rc::default(),
             switch: Rc::default(),
+            later: Rc::default(),
             own_foreground: Rc::default(),
         }
     }
@@ -493,6 +500,12 @@ impl FakeTargets {
     /// Changes the Target to `target` the first time it is read after `flag` is raised.
     pub fn switch_when(&self, flag: std::sync::Arc<std::sync::atomic::AtomicBool>, target: Target) {
         *self.switch.borrow_mut() = Some((flag, Some(target)));
+    }
+
+    /// Changes the Target to `target` once it has been read `reads` more times: the read after
+    /// those sees the new one. A window that comes forward part-way through a use.
+    pub fn switch_after_reads(&self, reads: u32, target: Option<Target>) {
+        *self.later.borrow_mut() = Some((reads, target));
     }
 
     /// Adds a monitor [`monitor_at`](TargetSource::monitor_at) can find (none: the host cannot
@@ -560,6 +573,17 @@ impl TargetSource for FakeTargets {
         if raised && let Some((_, target)) = self.switch.borrow_mut().take() {
             *self.current.borrow_mut() = target;
         }
+        let mut later = self.later.borrow_mut();
+        match later.as_mut() {
+            Some((0, _)) => {
+                if let Some((_, target)) = later.take() {
+                    *self.current.borrow_mut() = target;
+                }
+            }
+            Some((left, _)) => *left -= 1,
+            None => {}
+        }
+        drop(later);
         self.current.borrow().clone()
     }
 

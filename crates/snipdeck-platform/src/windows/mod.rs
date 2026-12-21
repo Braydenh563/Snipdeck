@@ -61,6 +61,7 @@ pub mod regional;
 pub mod screen;
 pub mod shell_open;
 pub mod single_instance;
+pub mod strip_region;
 pub mod system_look;
 pub mod target;
 pub mod tray;
