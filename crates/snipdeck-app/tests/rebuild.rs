@@ -316,13 +316,84 @@ fn an_item_written_while_the_salvage_is_copied_is_recovered_too() {
         panic!("a changed library asks for another pass");
     };
     assert!(ctl.archive_busy(), "busy through the second pass too");
+    // The second pass ends in the write job (the backup goes into the fresh database).
+    let ArchiveEnd::Again(write) = ctl.finish_archive(again.run()) else {
+        panic!("the restore is written by a worker");
+    };
+    assert!(ctl.archive_busy(), "and through the write");
     assert!(matches!(
-        ctl.finish_archive(again.run()),
+        ctl.finish_archive(write.run()),
         ArchiveEnd::Rebuilt(true)
     ));
     assert!(
         titles(&ctl).iter().any(|t| t == "Typed during the salvage"),
         "the swap keeps what was written after the copy was cut"
+    );
+}
+
+/// A3-2: the backup is written into the fresh database by a worker. A write that fails
+/// part-way (here the database refuses the second item) puts the original library back.
+#[test]
+fn a_restore_that_fails_part_way_through_a_rebuild_puts_the_original_back() {
+    use snipdeck_app::controller::{ArchiveEnd, Begun};
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    assert!(ctl.backup_now(dir.path()));
+    add_item(&mut ctl, "Written after the backup");
+    let before = titles(&ctl);
+    let backup = newest_backup(dir.path());
+
+    let Begun::Job(job) = ctl.begin_rebuild_from_backup(dir.path(), &backup) else {
+        panic!("an on-disk library hands the salvage to a worker");
+    };
+    let ArchiveEnd::Again(write) = ctl.finish_archive(job.run()) else {
+        panic!("the restore is written by a worker");
+    };
+    // The swap's first half is done: the damaged library is set aside, the fresh one is open
+    // and empty, and it refuses edits until the write has ended.
+    assert_eq!(damaged_files(dir.path()).len(), 1);
+    assert!(ctl.archive_busy());
+    assert!(ctl.store().writes_paused());
+    let db = rusqlite::Connection::open(dir.path().join("snipdeck.db")).expect("fresh db");
+    db.execute_batch(
+        "CREATE TRIGGER a3_2_fault AFTER INSERT ON items \
+         WHEN (SELECT count(*) FROM items) >= 2 \
+         BEGIN SELECT RAISE(ABORT, 'injected fault'); END;",
+    )
+    .expect("trigger");
+    drop(db);
+
+    assert!(matches!(
+        ctl.finish_archive(write.run()),
+        ArchiveEnd::Rebuilt(false)
+    ));
+    assert_eq!(
+        ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::RestoreFailed(
+            snipdeck_app::failure::Cause::Other
+        ))
+    );
+    assert!(!ctl.archive_busy());
+    assert_eq!(titles(&ctl), before, "the original library is back, whole");
+    assert!(
+        damaged_files(dir.path()).is_empty(),
+        "nothing stays set aside"
+    );
+    assert_no_marker(dir.path());
+    assert!(!dir.path().join("snipdeck.salvage.snipdeck").exists());
+    // And it is the open, editable library.
+    ctl.open_new_item(Origin::Panel);
+    let v = ctl.item_editor_view().expect("editor");
+    ctl.item_editor_save(&EditorInput {
+        title: "Typed after the failed rebuild".to_owned(),
+        content: "typed after the failed rebuild".to_owned(),
+        ..v.fields.clone()
+    });
+    assert!(!ctl.item_editor_open(), "the save went through");
+    assert!(
+        titles(&ctl)
+            .iter()
+            .any(|t| t == "Typed after the failed rebuild")
     );
 }
 

@@ -843,5 +843,5 @@ This needs the tray icon's window, so it applies while Snipdeck is running with 
 - **No recovery without your key.** If Windows loses the key for your Sensitive items, or you forget the master
   password, they cannot be read. Titles, tags and search text are not encrypted.
 - **Files added in an editor and then abandoned** use disk space until the next restart.
-- **A large import** pauses the window briefly while it is written.
+- **While a large import or restore is written**, the window shows the library as it was and edits are refused ("Not saved"). Try again when the Import button stops showing its progress.
 - **Store build:** uninstalling it removes its library. Export first, and save the file outside the Snipdeck folder.
