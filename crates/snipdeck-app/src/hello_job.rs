@@ -19,7 +19,7 @@ use std::{
 };
 
 use snipdeck_platform::hello::{HelloAuthenticator, HelloAvailability, HelloError};
-use snipdeck_store::crypto::{DataKey, HelloSealError, SealedKey};
+use snipdeck_store::crypto::{DataKey, HelloSealError, KeyRecord, SealedKey};
 
 /// What a job does.
 enum Work {
@@ -29,6 +29,8 @@ enum Work {
     /// signature with the existing credential (one prompt); a credential Windows lost is made again.
     Seal {
         key: DataKey,
+        /// The key record `key` belongs to: the copy is sealed for it and opens no other.
+        record: KeyRecord,
         enrol: bool,
         recheck: bool,
     },
@@ -88,7 +90,7 @@ fn failure(error: HelloSealError<HelloError>) -> HelloFailure {
 fn seal(
     hello: &dyn HelloAuthenticator,
     cancel: &AtomicBool,
-    key: &DataKey,
+    (key, record): (&DataKey, &KeyRecord),
     now: Duration,
     (enrol, recheck): (bool, bool),
     mut sign: impl FnMut(&[u8]) -> Result<zeroize::Zeroizing<Vec<u8>>, HelloError>,
@@ -108,9 +110,9 @@ fn seal(
     }
     let once = |sign: &mut Signer<'_>| {
         if recheck {
-            SealedKey::seal(key, now, sign)
+            SealedKey::seal(key, record, now, sign)
         } else {
-            SealedKey::seal_once(key, now, sign)
+            SealedKey::seal_once(key, record, now, sign)
         }
     };
     let sealed = match once(&mut sign) {
@@ -161,7 +163,7 @@ impl HelloDone {
 impl HelloJob {
     pub(crate) fn seal(
         hello: Arc<dyn HelloAuthenticator>,
-        key: DataKey,
+        (key, record): (DataKey, KeyRecord),
         (enrol, recheck): (bool, bool),
         now: Duration,
         (generation, cancel): (u64, Arc<AtomicBool>),
@@ -171,6 +173,7 @@ impl HelloJob {
             now,
             work: Work::Seal {
                 key,
+                record,
                 enrol,
                 recheck,
             },
@@ -222,9 +225,17 @@ impl HelloJob {
             Work::Availability => Ok(Product::Availability(hello.availability())),
             Work::Seal {
                 key,
+                record,
                 enrol,
                 recheck,
-            } => seal(&*hello, &cancel, &key, self.now, (enrol, recheck), sign),
+            } => seal(
+                &*hello,
+                &cancel,
+                (&key, &record),
+                self.now,
+                (enrol, recheck),
+                sign,
+            ),
             Work::Open { sealed } => {
                 sealed
                     .open(self.now, sign)
