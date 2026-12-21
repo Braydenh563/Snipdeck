@@ -18,6 +18,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- **Windows Hello is offered as soon as Snipdeck starts.** With "Unlock with Windows Hello" on, the unlock window used to show only the password after a start, and Hello appeared once the password had been typed. The Hello copy of the key is now kept between runs (it opens nothing without your Hello), so the unlock window offers Hello or the password from the first unlock. The password is still asked every 7 days.
 - The Panel takes the keyboard whenever it should: after the hotkey shows it you can type straight away (a printable key opens search with that character), F1 and the other Panel shortcuts work after any show or expand, Colours Ctrl+I works after a collapse and reopen, and clicking back into a Panel text field from another app gives that field the keyboard, so Ctrl+V and Ctrl+C in Find, Replace with, search and the quick-add box act on the field.
 - A Panel drop-down closes when you go to another app (Alt+Tab, the taskbar), also when it never had the keyboard; and the Panel that asked for the unlock window comes back, with the keyboard, once the library is unlocked (Windows: unverified).
 - Panel clicks go where the user is now: a click reads the Target at the click, not at the last change of window, so it no longer copies ("can't take text") into an app that can take text, and Shift+click (copy only) and Ctrl+click are heard while another app has the keyboard (Windows: unverified).
