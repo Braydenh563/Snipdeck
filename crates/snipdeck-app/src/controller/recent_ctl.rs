@@ -25,6 +25,9 @@ use crate::{
 /// What the tray menu is told: (clipboard history is on, collecting is paused).
 pub(super) type HistorySink = Box<dyn Fn(bool, bool)>;
 
+/// Told the global shortcuts when one changes (the tray menu and its hover text name them).
+pub(super) type ChordSink = Box<dyn Fn(&crate::settings::Hotkeys)>;
+
 impl<S, C, K, T> Controller<S, C, K, T>
 where
     S: Library,
@@ -106,6 +109,11 @@ where
     pub fn set_tray_lock_sink(&mut self, sink: impl Fn(bool) + 'static) {
         self.tray_lock = Some(Box::new(sink));
         self.sync_recent_gate();
+    }
+
+    /// Where the tray hears that a global shortcut changed (its menu and hover text name them).
+    pub fn set_tray_chords_sink(&mut self, sink: impl Fn(&crate::settings::Hotkeys) + 'static) {
+        self.tray_chords = Some(Box::new(sink));
     }
 
     /// Opens the gate only for an opted-in, unpaused inbox.
