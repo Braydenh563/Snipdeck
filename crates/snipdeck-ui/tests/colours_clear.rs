@@ -110,12 +110,14 @@ fn remove_all_names_the_whole_count() {
     assert_eq!(buttons(&h, "Remove 1 saved colour").len(), 1);
 }
 
-/// Review (ux-auditor): the action's visible label is short, so the "Saved" title stays readable in a 260px Panel at
-/// 150% text with a long count in the longest language, and the accessible name still says all of it.
+/// Review (ux-auditor): in a 260px Panel at 150% text with a long count in the longest languages the action drops under
+/// the title, so the title keeps its room and the button its whole label.
 #[test]
 fn the_remove_all_label_leaves_the_saved_title_readable_when_narrow_large_and_translated() {
     for lang in ["", "de", "fr"] {
-        slint::select_bundled_translation(lang).expect("language");
+        // The source language needs no selecting before any other was selected.
+        let selected = slint::select_bundled_translation(lang);
+        assert!(selected.is_ok() || lang.is_empty(), "{lang}: {selected:?}");
         let h = open();
         h.component
             .global::<snipdeck_ui::SystemLook<'_>>()
@@ -141,8 +143,13 @@ fn the_remove_all_label_leaves_the_saved_title_readable_when_narrow_large_and_tr
         let w = title.first().map_or(0.0, |t| t.size().width);
         eprintln!("{lang}: button {:?} title {w}", b.size());
         assert!(title.len() == 1, "{lang}: the Saved title is there");
-        assert!(w >= 40.0, "{lang}: the title keeps {w}px");
-        assert!(b.size().width <= 200.0, "{lang}: the button is {:?}", b.size());
+        assert!(w >= 60.0, "{lang}: the title keeps {w}px");
+        let at = b.absolute_position();
+        assert!(
+            at.x >= 0.0 && at.x + b.size().width <= WIDTH_PX,
+            "{lang}: the button lies in the Panel: {at:?} {:?}",
+            b.size()
+        );
     }
     slint::select_bundled_translation("").ok();
 }

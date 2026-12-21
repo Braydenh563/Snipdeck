@@ -276,31 +276,57 @@ component SectionTitle inherits Rectangle {
     in property <string> action-name;
     callback acted();
     // The row grows with a larger text size (the button's height) and never shrinks below 24px.
-    height: max(Space.s6, row.preferred-height);
-    row := HorizontalLayout {
-        padding-left: Space.s2;
-        padding-right: Space.s2;
-        spacing: Space.s1;
-        // The title gives way to the action ("Alle entfernen" in a narrow Panel): it elides, never runs under it.
-        Text {
-            horizontal-stretch: 1;
-            text: root.text;
-            color: Theme.text-secondary;
-            font-family: Fonts.sans;
-            font-size: Type.xs;
-            font-weight: Type.semibold;
-            vertical-alignment: center;
-            overflow: elide;
-            accessible-role: AccessibleRole.text;
+    height: max(Space.s6, col.preferred-height);
+    // The action goes under the title, right-aligned, when both do not fit on one line (a long label, a large text
+    // size, a 260px Panel): the title is never squeezed to an ellipsis and the label is never cut short.
+    property <bool> stacked: root.action != ""
+        && ttl.preferred-width + meter.preferred-width + Space.s1 + 2 * Space.s2 > root.width;
+    // Measures the action's natural width (never drawn).
+    meter := Button {
+        visible: false;
+        text: root.action;
+        size: ButtonSize.sm;
+        variant: ButtonVariant.ghost;
+    }
+    col := VerticalLayout {
+        HorizontalLayout {
+            padding-left: Space.s2;
+            padding-right: Space.s2;
+            spacing: Space.s1;
+            ttl := Text {
+                horizontal-stretch: 1;
+                text: root.text;
+                color: Theme.text-secondary;
+                font-family: Fonts.sans;
+                font-size: Type.xs;
+                font-weight: Type.semibold;
+                vertical-alignment: center;
+                overflow: elide;
+                accessible-role: AccessibleRole.text;
+            }
+            if root.action != "" && !root.stacked: Button {
+                horizontal-stretch: 0;
+                text: root.action;
+                a11y-label: root.action-name;
+                size: ButtonSize.sm;
+                variant: ButtonVariant.ghost;
+                tooltip: root.action-tip;
+                clicked => { root.acted(); }
+            }
         }
-        if root.action != "": Button {
-            horizontal-stretch: 0;
-            text: root.action;
-            a11y-label: root.action-name;
-            size: ButtonSize.sm;
-            variant: ButtonVariant.ghost;
-            tooltip: root.action-tip;
-            clicked => { root.acted(); }
+        if root.stacked: HorizontalLayout {
+            padding-left: Space.s2;
+            padding-right: Space.s2;
+            Rectangle { horizontal-stretch: 1; }
+            Button {
+                horizontal-stretch: 0;
+                text: root.action;
+                a11y-label: root.action-name;
+                size: ButtonSize.sm;
+                variant: ButtonVariant.ghost;
+                tooltip: root.action-tip;
+                clicked => { root.acted(); }
+            }
         }
     }
 }
