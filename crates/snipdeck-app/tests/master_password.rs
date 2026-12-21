@@ -1771,7 +1771,7 @@ mod hello {
         attach(&mut r.ctl, &hello);
         assert!(!r.ctl.hello_unlock_available());
         assert!(r.ctl.begin_hello_unlock().is_none());
-        assert!(r.ctl.settings().hello_copy.is_empty());
+        assert_eq!(r.ctl.settings().hello_copy, "");
     }
 
     /// A settings file kept from before the password changed: its copy is for the old key record.
@@ -1792,7 +1792,7 @@ mod hello {
             "the old copy is not offered"
         );
         assert!(r.ctl.begin_hello_unlock().is_none());
-        assert!(r.ctl.settings().hello_copy.is_empty());
+        assert_eq!(r.ctl.settings().hello_copy, "");
     }
 
     /// The stored copy is there exactly while the copy in memory is.
@@ -1803,24 +1803,24 @@ mod hello {
         let (mut r, hello) = locked_with_hello();
         let first = stored(&r);
         r.ctl.unlock_with_password(password()).expect("password");
-        assert!(stored(&r).is_empty());
+        assert_eq!(stored(&r), "");
         let job = r.ctl.begin_hello_seal().expect("re-seal");
         r.ctl.finish_hello(job.run()).expect("sealed");
-        assert!(!stored(&r).is_empty());
+        assert_ne!(stored(&r), "");
         assert_ne!(stored(&r), first, "a new seal, a new copy");
         // Hello changed under the copy.
         r.ctl.lock_now();
         lose_the_copy(&mut r, &hello, b"new pin");
-        assert!(stored(&r).is_empty());
+        assert_eq!(stored(&r), "");
         // Switched off.
         let (mut r, _hello) = locked_with_hello();
         assert!(r.ctl.set_hello_unlock(false).is_none());
-        assert!(stored(&r).is_empty());
+        assert_eq!(stored(&r), "");
         // Hello no longer usable on this PC.
         let (mut r, hello) = locked_with_hello();
         hello.set_availability(HelloAvailability::NotSetUp);
         refresh(&mut r.ctl);
-        assert!(stored(&r).is_empty());
+        assert_eq!(stored(&r), "");
     }
 
     #[test]
