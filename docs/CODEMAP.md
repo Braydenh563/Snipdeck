@@ -11449,18 +11449,18 @@ version_19_keeps_the_key_record_and_an_older_build_refuses_the_file | crates/sni
 
 ### crates/snipdeck-store/src/migrations/properties.rs
 
-ItemSpec | crates/snipdeck-store/src/migrations/properties.rs:20
-ListSpec | crates/snipdeck-store/src/migrations/properties.rs:22
-BoardSpec | crates/snipdeck-store/src/migrations/properties.rs:23
-name | crates/snipdeck-store/src/migrations/properties.rs:25
-library | crates/snipdeck-store/src/migrations/properties.rs:30
-id | crates/snipdeck-store/src/migrations/properties.rs:45
-seed | crates/snipdeck-store/src/migrations/properties.rs:52
-data | crates/snipdeck-store/src/migrations/properties.rs:113
-everything | crates/snipdeck-store/src/migrations/properties.rs:155
-step | crates/snipdeck-store/src/migrations/properties.rs:197
-data_is_preserved_across_every_migration_step | crates/snipdeck-store/src/migrations/properties.rs:207
-migrating_twice_is_a_no_op | crates/snipdeck-store/src/migrations/properties.rs:220
+ItemSpec | crates/snipdeck-store/src/migrations/properties.rs:21
+ListSpec | crates/snipdeck-store/src/migrations/properties.rs:23
+BoardSpec | crates/snipdeck-store/src/migrations/properties.rs:24
+name | crates/snipdeck-store/src/migrations/properties.rs:26
+library | crates/snipdeck-store/src/migrations/properties.rs:31
+id | crates/snipdeck-store/src/migrations/properties.rs:46
+seed | crates/snipdeck-store/src/migrations/properties.rs:53
+data | crates/snipdeck-store/src/migrations/properties.rs:114
+everything | crates/snipdeck-store/src/migrations/properties.rs:156
+step | crates/snipdeck-store/src/migrations/properties.rs:198
+data_is_preserved_across_every_migration_step | crates/snipdeck-store/src/migrations/properties.rs:208
+migrating_twice_is_a_no_op | crates/snipdeck-store/src/migrations/properties.rs:221
 
 ### crates/snipdeck-store/src/rank.rs
 

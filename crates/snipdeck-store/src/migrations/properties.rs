@@ -9,6 +9,7 @@
 //! milliseconds a case.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::path::Path;
 
 use proptest::prelude::*;
@@ -61,7 +62,7 @@ fn seed(conn: &Connection, tags: &[String], boards: &[BoardSpec]) {
     for (b, (board, lists)) in boards.iter().enumerate() {
         conn.execute(
             "INSERT INTO boards (id, name, rank, created_at, updated_at) VALUES (?1, ?2, ?3, 10, 11)",
-            params![id(1, b), board, (b as i64 + 1) * 1000],
+            params![id(1, b), board, (i64::try_from(b).unwrap() + 1) * 1000],
         )
         .unwrap();
         for (l, (list, items)) in lists.iter().enumerate() {
@@ -69,7 +70,7 @@ fn seed(conn: &Connection, tags: &[String], boards: &[BoardSpec]) {
             conn.execute(
                 "INSERT INTO lists (id, board_id, name, list_view, list_sort, rank, created_at, updated_at) \
                  VALUES (?1, ?2, ?3, 'compact', 'manual', ?4, 20, 21)",
-                params![id(2, list_n), id(1, b), list, (l as i64 + 1) * 1000],
+                params![id(2, list_n), id(1, b), list, (i64::try_from(l).unwrap() + 1) * 1000],
             )
             .unwrap();
             for (i, (title, body, item_tags)) in items.iter().enumerate() {
@@ -84,8 +85,8 @@ fn seed(conn: &Connection, tags: &[String], boards: &[BoardSpec]) {
                         title,
                         body,
                         i64::from(i % 2 == 0),
-                        i as i64,
-                        (i as i64 + 1) * 1000
+                        i64::try_from(i).unwrap(),
+                        (i64::try_from(i).unwrap() + 1) * 1000
                     ],
                 )
                 .unwrap();
@@ -180,7 +181,7 @@ fn everything(conn: &Connection) -> Vec<String> {
                     let mut line = String::new();
                     for c in 0..cols {
                         let v: rusqlite::types::Value = r.get(c)?;
-                        line.push_str(&format!("{v:?},"));
+                        write!(line, "{v:?},").unwrap();
                     }
                     Ok(line)
                 })
