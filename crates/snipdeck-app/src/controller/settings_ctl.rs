@@ -6,29 +6,27 @@
 //! they are written for `Controller<Store, ..>` rather than for any [`Library`](super::Library).
 
 use std::{
-    collections::{HashMap, HashSet},
     fs, io,
     path::{Path, PathBuf},
 };
 
 use jiff::tz::TimeZone;
-use snipdeck_core::{BoardId, ItemId, ListId};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_portable::{
-    BoardLayout, Decoded, HistoryEntry, ImportOptions, backup, decode_archive_path,
+    BoardLayout, Decoded, HistoryEntry, ImportOptions, ImportReport, backup, decode_archive_path,
     decode_beeftext, decode_copyq_json, decode_ditto, decode_entries, decode_espanso,
     decode_folder, decode_phraseexpress_csv, decode_textexpander_csv,
 };
 use snipdeck_store::{
-    BoardRepo, ItemRepo, ListRepo, Store, Trashable,
+    ItemRepo, Store,
     crypto::{DataKey, KeyRecord},
 };
 
 use super::{
     Controller, Toast, ToastKind, ToastMessage,
-    archive_ctl::{ArchiveEnd, Begun, Context, ImportPurpose, ImportRun, Rebuild},
+    archive_ctl::{Applied, ArchiveEnd, Begun, Context, ImportPurpose, ImportRun, Rebuild},
 };
-use crate::archive_job::{ArchiveOp, Made, Work};
+use crate::archive_job::{ArchiveOp, Made, Work, Wrote};
 use crate::maintenance::JobError;
 use crate::{
     failure::Cause,
@@ -563,7 +561,91 @@ where
         }
         let salvaged = prepared.salvage.is_some();
         let sensitive_before = self.sensitive_count();
-        let outcome = self.swap_in_rebuilt(data_dir, backup, prepared.salvage, carry);
+        match self.swap_in_fresh(data_dir, carry) {
+            // The fresh database is open and empty: a worker restores the backup into it and
+            // merges the salvage (`finish_swap` hears how that went).
+            Ok((kept, original_key)) => self.begin_apply(
+                backup,
+                None,
+                prepared.salvage,
+                Applied::Rebuild(Swapping {
+                    data_dir: data_dir.to_path_buf(),
+                    salvage,
+                    kept,
+                    original_key,
+                    sensitive_before,
+                    salvaged,
+                }),
+            ),
+            Err(swap) => {
+                let _ = fs::remove_file(&salvage);
+                ArchiveEnd::Rebuilt(self.rebuild_end(Err(swap), sensitive_before, salvaged))
+            }
+        }
+    }
+
+    /// The UI-thread end of a write a worker did (`begin_apply`), or of one done in place.
+    pub(super) fn finish_apply(
+        &mut self,
+        then: Applied,
+        made: Result<Made, JobError>,
+    ) -> ArchiveEnd {
+        let applied = match made {
+            Ok(Made::Applied(wrote)) => Ok(*wrote),
+            Ok(_) => Err(JobError::other("not the outcome of a write")),
+            Err(e) => {
+                crate::trace!("the write into the library failed: {e}");
+                Err(e)
+            }
+        };
+        match then {
+            Applied::Import { restoring } => self.finish_import_write(restoring, applied),
+            Applied::Rebuild(swapping) => {
+                self.finish_swap(swapping, applied.ok().map(|w| (w.report, w.recovered)))
+            }
+        }
+    }
+
+    /// A rebuild's last step, once the worker has written the backup into the fresh database
+    /// (`restored`: the items it added and those the salvage added) or failed to (`None`: the
+    /// original library is put back).
+    fn finish_swap(
+        &mut self,
+        swapping: Swapping,
+        restored: Option<(ImportReport, usize)>,
+    ) -> ArchiveEnd {
+        let Swapping {
+            data_dir,
+            salvage,
+            kept,
+            original_key,
+            sensitive_before,
+            salvaged,
+        } = swapping;
+        let outcome = match restored {
+            Some((report, recovered)) => {
+                // The commit point: the marker goes. The lock is the running store's own. If
+                // the marker cannot be removed the rebuilt library keeps running (the marker
+                // carries a fingerprint that stops a later start from undoing edits), but
+                // success is not reported.
+                let finished = self
+                    .store
+                    .folder_lock()
+                    .map(|lock| snipdeck_store::finish_rebuild(&data_dir, lock));
+                if matches!(finished, Some(Ok(()))) {
+                    Ok((report.items_added, recovered, kept))
+                } else {
+                    Err(Swap::Unfinished)
+                }
+            }
+            None => Err(match Store::open_in_memory() {
+                Ok(placeholder) => {
+                    let fresh = std::mem::replace(&mut self.store, placeholder);
+                    self.roll_back(&data_dir, fresh, original_key)
+                }
+                Err(_) => Swap::Stuck,
+            }),
+        };
         let _ = fs::remove_file(&salvage);
         ArchiveEnd::Rebuilt(self.rebuild_end(outcome, sensitive_before, salvaged))
     }
@@ -625,20 +707,21 @@ where
             .map_or(0, |items| items.iter().filter(|i| i.sensitive).count())
     }
 
-    /// The swap itself: `Ok((restored, recovered, kept folder name))` once the fresh database
-    /// holds the backup. `Err(Swap::RolledBack)` with the original library back in place and
-    /// open when any step failed; `Err(Swap::Stuck)` when even reopening the original failed.
+    /// The first half of the swap, on the UI thread (renames and an open, no item is written):
+    /// `Ok((kept folder name, the original's key))` once the damaged library is set aside and a
+    /// fresh, empty database is the open one. `Err(Swap::RolledBack)` with the original library
+    /// back in place and open when any step failed; `Err(Swap::Stuck)` when even reopening the
+    /// original failed. The backup is then written by a worker (`begin_apply`) and
+    /// `finish_swap` ends the rebuild.
     ///
     /// The damaged library (database, log, blobs) moves into the folder `snipdeck.damaged-<stamp>/`
     /// under the folder lock, which is held from the close to the fresh open
     /// (`snipdeck_store::set_aside`); the marker it writes lets the next start undo a crash.
-    fn swap_in_rebuilt(
+    fn swap_in_fresh(
         &mut self,
         data_dir: &Path,
-        backup: Decoded<'static>,
-        salvage: Option<Decoded<'static>>,
         carry: Option<Carry>,
-    ) -> Result<(usize, usize, String), Swap> {
+    ) -> Result<(String, Option<DataKey>), Swap> {
         let stamp = self
             .clock
             .now()
@@ -686,28 +769,7 @@ where
             return Err(self.roll_back(data_dir, fresh, original_key));
         }
         self.store = fresh;
-        // Applying what the worker read is the one short transaction on this thread.
-        let Ok(report) = backup.apply(&mut self.store, None) else {
-            let fresh = std::mem::replace(
-                &mut self.store,
-                Store::open_in_memory().map_err(|_| Swap::Stuck)?,
-            );
-            return Err(self.roll_back(data_dir, fresh, original_key));
-        };
-        let recovered = salvage
-            .and_then(|decoded| decoded.apply(&mut self.store, None).ok())
-            .map_or(0, |r| r.items_added);
-        // The commit point: the marker goes. The lock is the running store's own. If the marker
-        // cannot be removed the rebuilt library keeps running (the marker carries a fingerprint
-        // that stops a later start from undoing edits), but success is not reported.
-        let finished = self
-            .store
-            .folder_lock()
-            .map(|lock| snipdeck_store::finish_rebuild(data_dir, lock));
-        if !matches!(finished, Some(Ok(()))) {
-            return Err(Swap::Unfinished);
-        }
-        Ok((report.items_added, recovered, kept))
+        Ok((kept, original_key))
     }
 
     /// Closes `fresh`, keeping the folder lock, and undoes the set-aside (see `reopen_original`).
@@ -865,61 +927,68 @@ where
             ImportPurpose::Apply | ImportPurpose::Restore => {
                 let restoring = run.purpose == ImportPurpose::Restore;
                 let install = restoring || self.archive.install_triggers;
-                let before = live_things(&self.store);
-                let applied = ready.and_then(|(mut decoded, known)| {
-                    if !install {
-                        decoded.leave_triggers();
-                    }
-                    decoded.apply(&mut self.store, known.as_ref()).map_err(Some)
-                });
-                // One undo step takes the whole import back (blind-1 H4): what is new at its
-                // top level, so a new board's lists and items go with it.
-                if applied.is_ok()
-                    && let (Ok(before), Ok(after)) = (before, live_things(&self.store))
-                {
-                    let made = after.made_since(&before);
-                    if !made.is_empty() {
-                        // The ids of every list and item the import added go in the step too, so
-                        // Undo removes only those and not what was put in the new lists since (M4).
-                        let items = after.new_parts(&before);
-                        self.record_step(
-                            Action::Restore,
-                            vec![Change::Create(made), Change::Create(items)],
-                        );
-                    }
-                }
-                let worked = applied.is_ok();
-                match applied {
-                    Ok(report) => {
-                        self.show_toast(Toast {
-                            kind: ToastKind::Success,
-                            message: if restoring {
-                                ToastMessage::BackupRestored {
-                                    items: report.items_added,
-                                    in_trash: report.in_trash,
-                                }
-                            } else {
-                                ToastMessage::Imported {
-                                    items: report.items_added,
-                                }
-                            },
-                        });
-                        // After the toast: a failed refresh says the list is stale, which
-                        // matters more.
-                        self.refresh_or_notice(if restoring { "a restore" } else { "an import" });
-                    }
+                let (mut decoded, known) = match ready {
+                    Ok(ready) => ready,
                     Err(e) => {
                         let cause = e.as_ref().map_or(Cause::Other, Cause::of_portable);
-                        self.show_toast(danger(if restoring {
-                            ToastMessage::RestoreFailed(cause)
-                        } else {
-                            ToastMessage::ImportFailed(cause)
-                        }));
+                        return self.import_failed(restoring, cause);
                     }
+                };
+                if !install {
+                    decoded.leave_triggers();
                 }
-                ArchiveEnd::Imported(worked)
+                // The write itself goes to a worker (A3-2): from here to its end this store
+                // refuses writes, so `before` and `known` stay true of what it is written into.
+                self.begin_apply(decoded, known, None, Applied::Import { restoring })
             }
         }
+    }
+
+    /// The toast of an import or a restore that wrote nothing.
+    fn import_failed(&mut self, restoring: bool, cause: Cause) -> ArchiveEnd {
+        self.show_toast(danger(if restoring {
+            ToastMessage::RestoreFailed(cause)
+        } else {
+            ToastMessage::ImportFailed(cause)
+        }));
+        ArchiveEnd::Imported(false)
+    }
+
+    /// An import's or a restore's end on the UI thread, once its one transaction has committed
+    /// (`applied` is its report) or failed, in which case the library is as it was.
+    fn finish_import_write(
+        &mut self,
+        restoring: bool,
+        applied: Result<Wrote, JobError>,
+    ) -> ArchiveEnd {
+        let Wrote { report, made, .. } = match applied {
+            Ok(wrote) => wrote,
+            Err(e) => return self.import_failed(restoring, e.cause),
+        };
+        // One undo step takes the whole import back (blind-1 H4); the worker worked out what
+        // it covers (`Made`).
+        if let Some(made) = made {
+            self.record_step(
+                Action::Restore,
+                vec![Change::Create(made.top), Change::Create(made.parts)],
+            );
+        }
+        self.show_toast(Toast {
+            kind: ToastKind::Success,
+            message: if restoring {
+                ToastMessage::BackupRestored {
+                    items: report.items_added,
+                    in_trash: report.in_trash,
+                }
+            } else {
+                ToastMessage::Imported {
+                    items: report.items_added,
+                }
+            },
+        });
+        // After the toast: a failed refresh says the list is stale, which matters more.
+        self.refresh_or_notice(if restoring { "a restore" } else { "an import" });
+        ArchiveEnd::Imported(true)
     }
 
     /// "Erase library": closes the library, deletes it from `data_dir` (everything but the
@@ -1016,6 +1085,20 @@ pub(super) struct Carry {
 /// How many times a rebuild cuts its salvage copy again because the library changed under it.
 const MAX_REBUILD_PASSES: u8 = 3;
 
+/// A rebuild between its two halves: the fresh database is open and a worker is writing the
+/// backup into it.
+pub(super) struct Swapping {
+    data_dir: PathBuf,
+    /// The salvage copy's file, removed when the rebuild ends.
+    salvage: PathBuf,
+    /// The folder the damaged library was set aside into.
+    kept: String,
+    /// The key to reopen the original with, should the write fail.
+    original_key: Option<DataKey>,
+    sensitive_before: usize,
+    salvaged: bool,
+}
+
 enum Swap {
     /// The original database is back and open.
     RolledBack,
@@ -1023,82 +1106,6 @@ enum Swap {
     Stuck,
     /// The rebuilt library is open and holds the backup, but the marker could not be removed.
     Unfinished,
-}
-
-/// The live boards, lists (with their board) and items (with their list), to tell afterwards
-/// what an import made.
-struct LiveThings {
-    boards: HashSet<BoardId>,
-    lists: HashMap<ListId, BoardId>,
-    items: Vec<(ItemId, ListId)>,
-}
-
-fn live_things<S: BoardRepo + ListRepo + ItemRepo>(
-    store: &S,
-) -> snipdeck_store::Result<LiveThings> {
-    let mut lists = HashMap::new();
-    let mut boards = HashSet::new();
-    for board in store.boards()? {
-        for list in store.lists(board.id)? {
-            lists.insert(list.id, board.id);
-        }
-        boards.insert(board.id);
-    }
-    let items = store
-        .all_items()?
-        .iter()
-        .map(|i| (i.id, i.list_id))
-        .collect();
-    Ok(LiveThings {
-        boards,
-        lists,
-        items,
-    })
-}
-
-impl LiveThings {
-    /// Every list and item here that `before` did not have, wherever it sits.
-    fn new_parts(&self, before: &Self) -> Vec<Trashable> {
-        let old: HashSet<ItemId> = before.items.iter().map(|(i, _)| *i).collect();
-        let mut parts: Vec<Trashable> = self
-            .lists
-            .keys()
-            .filter(|l| !before.lists.contains_key(l))
-            .map(|l| Trashable::List(*l))
-            .collect();
-        parts.extend(
-            self.items
-                .iter()
-                .filter(|(i, _)| !old.contains(i))
-                .map(|(i, _)| Trashable::Item(*i)),
-        );
-        parts
-    }
-
-    /// What is here and not in `before`, each at its top level: a new board (its lists and
-    /// items go with it), a new list on an old board, a new item in an old list.
-    fn made_since(&self, before: &Self) -> Vec<Trashable> {
-        let mut made: Vec<Trashable> = self
-            .boards
-            .iter()
-            .filter(|b| !before.boards.contains(b))
-            .map(|b| Trashable::Board(*b))
-            .collect();
-        made.extend(
-            self.lists
-                .iter()
-                .filter(|(l, b)| !before.lists.contains_key(l) && before.boards.contains(b))
-                .map(|(l, _)| Trashable::List(*l)),
-        );
-        let old: HashSet<ItemId> = before.items.iter().map(|(i, _)| *i).collect();
-        made.extend(
-            self.items
-                .iter()
-                .filter(|(i, l)| !old.contains(i) && before.lists.contains_key(l))
-                .map(|(i, _)| Trashable::Item(*i)),
-        );
-        made
-    }
 }
 
 #[cfg(test)]

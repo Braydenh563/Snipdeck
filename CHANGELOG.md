@@ -18,6 +18,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- A large import or restore no longer freezes the window: it is written in the background, all of it or none, and edits wait until it is done.
 - **225 % text size.** Settings rows put the control under the title when it would leave the title less than a word's room (the shortcut and Theme rows), so the labels no longer wrap word by word and the "?" is never behind a control. In the Panel the header's icon buttons are centred on the board name and grow with the text (to 40 px), the tab strip's buttons grow with it, and the "Open Main window" button at the foot is whole inside the window (the Panel's narrowest width is about 370 px at 225 %, was about 337). The Main window's minimum size never exceeds the screen's work area, so it can be resized on a 1366 x 768 screen. The Main toolbar's **New item** button is as tall as the Detail-pane toggle beside it (32 px, was 28 at 100 %) and a square of that side when only the icon shows (was 48 px wide). Measured in the test frames; unverified on Windows.
 - The Picker keeps one height: it no longer grows and shrinks with the number of results as you type or switch the filters under the search box. Only the F3 preview adds height.
 - **The global shortcuts are easier to find.** The tray menu now shows the shortcut beside Open Panel, Open Picker and Take screenshot, and hovering the tray icon names the Panel and Picker shortcuts. They follow what you set in Settings.

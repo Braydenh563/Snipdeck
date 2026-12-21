@@ -699,6 +699,9 @@ msgstr "尽快清除剪贴板"
 msgid "Clear the colour filter to group items"
 msgstr "清除颜色筛选后才能为片段分组"
 
+msgid "Clear the recently used colours"
+msgstr "清除最近使用的颜色"
+
 msgid "Clear the search, then close"
 msgstr "先清除搜索，然后关闭"
 
@@ -2453,6 +2456,9 @@ msgstr "将看板 {} 上移"
 msgid "Move down"
 msgstr "下移"
 
+msgid "Move every colour saved here to the Trash"
+msgstr "将此处保存的所有颜色移到回收站"
+
 msgid "Move group to list…"
 msgstr "将分组移到列表…"
 
@@ -3480,6 +3486,9 @@ msgstr "最近"
 msgid "Recent cleared"
 msgstr "已清除“最近”"
 
+msgid "Recent colours cleared"
+msgstr "已清除最近使用的颜色"
+
 msgid "Recent entry actions"
 msgstr "最近条目操作"
 
@@ -3535,6 +3544,9 @@ msgstr "正则表达式"
 
 msgid "Release to dock"
 msgstr "松开即可停靠"
+
+msgid "Remove all"
+msgstr "全部移除"
 
 msgid "Remove formatting"
 msgstr "清除格式"
