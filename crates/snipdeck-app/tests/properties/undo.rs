@@ -91,6 +91,10 @@ fn snapshot(ctl: &Ctl) -> Vec<String> {
     out
 }
 
+#[allow(
+    clippy::many_single_char_names,
+    reason = "the edit's own field names are short: row, list, from, onto"
+)]
 fn apply(ctl: &mut Ctl, e: Edit) {
     let screen = ctl.main_screen();
     let rows = screen.rows.len();

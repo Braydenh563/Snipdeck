@@ -41,13 +41,13 @@ fn json_value() -> impl Strategy<Value = Value> {
     prop_oneof![
         Just(Value::Null),
         any::<bool>().prop_map(Value::Bool),
-        (-1000i64..1000).prop_map(|n| Value::from(n)),
+        (-1000i64..1000).prop_map(Value::from),
         "\\PC{0,10}".prop_map(Value::String),
         proptest::collection::vec((0i64..9).prop_map(Value::from), 0..3).prop_map(Value::Array),
     ]
 }
 
-/// Field names no build knows (every real one is a plain snake_case word).
+/// Field names no build knows (every real one is a plain `snake_case` word).
 fn unknown_key() -> impl Strategy<Value = String> {
     "x_[a-z]{1,8}"
 }
@@ -96,11 +96,25 @@ fn delta() -> impl Strategy<Value = Delta> {
     )
 }
 
+/// Fields that load derives from others, so they are not compared one by one.
+const COUPLED: [&str; 6] = [
+    "version",
+    "recent_history",
+    "recent_history_asked",
+    "hotkeys",
+    "programs",
+    "no_paste_apps",
+];
+
 /// Defaults changed by `d`, then put in range the way every load and every edit does.
+#[allow(
+    clippy::field_reassign_with_default,
+    reason = "the settings are many independent fields; assigning them one by one reads best"
+)]
 fn settings_of(d: &Delta) -> Settings {
     let mut s = Settings::default();
     s.theme = [Theme::System, Theme::Light, Theme::Dark][usize::from(d.theme)];
-    s.language = d.language.clone();
+    s.language.clone_from(&d.language);
     s.panel_width = d.panel_width;
     s.backups_keep = d.backups_keep;
     s.trash_days = d.trash_days;
@@ -120,10 +134,10 @@ fn settings_of(d: &Delta) -> Settings {
     s.recent_paused = f[9];
     s.editor_more_open = f[10];
     s.onboarded = f[11];
-    s.start_board = d.start_board.clone();
-    s.backup_folder = d.backup_folder.clone();
-    s.no_paste_apps = d.no_paste_apps.clone();
-    s.hints_seen = d.hints_seen.clone();
+    s.start_board.clone_from(&d.start_board);
+    s.backup_folder.clone_from(&d.backup_folder);
+    s.no_paste_apps.clone_from(&d.no_paste_apps);
+    s.hints_seen.clone_from(&d.hints_seen);
     s.section_sorts = d.sorts.clone();
     s.later = d.later.clone();
     s.sanitize();
@@ -226,9 +240,6 @@ proptest! {
         // Fields that load derives from others (a safety switch needing its question answered,
         // chords de-duplicated against each other, the legacy exclusion list folded in) are
         // not compared one by one.
-        const COUPLED: [&str; 6] = [
-            "version", "recent_history", "recent_history_asked", "hotkeys", "programs", "no_paste_apps",
-        ];
         for k in &keys {
             if COUPLED.contains(&k.as_str()) {
                 continue;
