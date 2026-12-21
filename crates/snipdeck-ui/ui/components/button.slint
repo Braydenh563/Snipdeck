@@ -32,6 +32,10 @@ export component Button inherits Rectangle {
     in property <bool> reason-in-description: false;
     // Each time this goes up the button takes the keyboard focus (to hand it back after a dialog closed).
     in property <int> focus-request: 0;
+    // At least this tall (a toolbar's control height), so the button lines up with the square buttons beside it.
+    in property <length> least-height: 0px;
+    // A square of the button's height with the icon alone (a tight toolbar), like the icon buttons beside it.
+    in property <bool> square: false;
     out property <bool> has-focus: scope.has-focus;
     callback clicked();
 
@@ -52,8 +56,8 @@ export component Button inherits Rectangle {
         box-height: root.height;
     }
     // 24 / 28 / 32, and taller once the Windows text size makes the label taller (equal at 100%).
-    property <length> height-px: root.size == ButtonSize.sm ? max(24px, Type.line-sm + Space.s2)
-        : root.size == ButtonSize.md ? max(28px, Type.line-base + Space.s2) : max(32px, Type.line-base + Space.s3);
+    property <length> height-px: max(root.least-height, root.size == ButtonSize.sm ? max(24px, Type.line-sm + Space.s2)
+        : root.size == ButtonSize.md ? max(28px, Type.line-base + Space.s2) : max(32px, Type.line-base + Space.s3));
     property <length> pad: root.size == ButtonSize.sm ? Space.s2 : root.size == ButtonSize.md ? Space.s3 : Space.s4;
     property <bool> pressed: touch.pressed && root.active;
     property <bool> hovered: touch.has-hover && root.active;
@@ -74,7 +78,8 @@ export component Button inherits Rectangle {
         : root.checked && root.variant != ButtonVariant.primary ? Theme.text-on-selected : Theme.text-primary;
 
     // An icon alone keeps a hit target as wide as a short label would have given (MAIN-53).
-    min-width: root.icon-only ? 48px * SystemLook.text-scale : 28px;
+    min-width: root.square ? root.height-px : root.icon-only ? 48px * SystemLook.text-scale : 28px;
+    max-width: root.square ? root.height-px : 100000px;
     height: root.height-px;
     background: root.hc-off ? Theme.bg-surface : root.fill;
     border-radius: Radius.md;
@@ -98,8 +103,8 @@ export component Button inherits Rectangle {
     animate background { duration: Motion.instant; easing: Motion.out; }
 
     HorizontalLayout {
-        padding-left: root.pad;
-        padding-right: root.pad;
+        padding-left: root.square ? 0px : root.pad;
+        padding-right: root.square ? 0px : root.pad;
         spacing: root.icon-only ? 0px : Space.s2;
         alignment: center;
         if root.icon.width > 0: Icon {
