@@ -87,8 +87,14 @@ fn snapshot(ctl: &Ctl) -> Vec<String> {
             }
         }
     }
-    out.push(format!("trash {}", store.trashed().unwrap().len()));
     out
+}
+
+/// How many things are in the Trash. Undoing the copy of a sensitive item puts the copy in the
+/// Trash instead of erasing it (so Redo can bring it back whole): by design, so the comparison
+/// with the starting library leaves the Trash out and checks the live library only.
+fn trashed(ctl: &Ctl) -> usize {
+    ctl.store().trashed().unwrap().len()
 }
 
 #[allow(
@@ -144,6 +150,7 @@ proptest! {
             apply(&mut ctl, *e);
         }
         let end = snapshot(&ctl);
+        let end_trash = trashed(&ctl);
 
         // Undo some steps, redo as many: back where it was.
         let mut undone = 0;
@@ -155,6 +162,7 @@ proptest! {
             ctl.redo();
         }
         prop_assert_eq!(snapshot(&ctl), end.clone(), "undo {} then redo {}", undone, undone);
+        prop_assert_eq!(trashed(&ctl), end_trash, "trash after undo {} then redo {}", undone, undone);
 
         // Undo every step: the starting library. Redo every step: the end state.
         let steps = undo_all(&mut ctl);
@@ -163,5 +171,23 @@ proptest! {
             ctl.redo();
         }
         prop_assert_eq!(snapshot(&ctl), end, "after redoing all {} steps", steps);
+        prop_assert_eq!(trashed(&ctl), end_trash, "trash after redoing all {} steps", steps);
+    }
+}
+
+/// The property above would pass if every edit did nothing, so pin down that the plain edits do
+/// change the library and that one Undo then one Redo walks it back and forth.
+#[test]
+fn each_plain_edit_changes_the_library_and_round_trips() {
+    for e in [Edit::Pin(0), Edit::Delete(0), Edit::Duplicate(0)] {
+        let mut ctl = rig();
+        let start = snapshot(&ctl);
+        apply(&mut ctl, e);
+        let end = snapshot(&ctl);
+        assert_ne!(end, start, "{e:?} changed nothing");
+        ctl.undo();
+        assert_eq!(snapshot(&ctl), start, "{e:?} undone");
+        ctl.redo();
+        assert_eq!(snapshot(&ctl), end, "{e:?} redone");
     }
 }

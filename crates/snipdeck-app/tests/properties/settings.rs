@@ -31,7 +31,6 @@ struct Delta {
     flags: [bool; 12],
     start_board: String,
     backup_folder: String,
-    no_paste_apps: Vec<String>,
     hints_seen: Vec<String>,
     sorts: BTreeMap<String, String>,
     later: BTreeMap<String, Value>,
@@ -66,16 +65,22 @@ fn delta() -> impl Strategy<Value = Delta> {
         "[a-z]{0,2}(-[A-Z]{2})?",
         "\\PC{0,12}",
         "\\PC{0,12}",
-        proptest::collection::btree_set("[a-z]{1,8}\\.exe", 0..4),
         proptest::collection::vec("[a-z-]{1,8}", 0..4),
-        proptest::collection::btree_map("[a-z]{1,6}", "[a-z-]{1,8}", 0..3),
+        proptest::collection::btree_map(
+            prop_oneof![Just("all".to_owned()), Just("pinned".to_owned())],
+            prop_oneof![
+                Just("most-used".to_owned()),
+                Just("recently-used".to_owned())
+            ],
+            0..3,
+        ),
         proptest::collection::btree_map(unknown_key(), json_value(), 0..4),
     );
     (numbers, any::<[bool; 12]>(), text).prop_map(
         |(
             (theme, panel_width, backups_keep, trash_days, clear, recent, idle),
             flags,
-            (language, start_board, backup_folder, apps, hints, sorts, later),
+            (language, start_board, backup_folder, hints, sorts, later),
         )| Delta {
             theme,
             language,
@@ -88,7 +93,6 @@ fn delta() -> impl Strategy<Value = Delta> {
             flags,
             start_board,
             backup_folder,
-            no_paste_apps: apps.into_iter().collect(),
             hints_seen: hints,
             sorts,
             later,
@@ -136,7 +140,6 @@ fn settings_of(d: &Delta) -> Settings {
     s.onboarded = f[11];
     s.start_board.clone_from(&d.start_board);
     s.backup_folder.clone_from(&d.backup_folder);
-    s.no_paste_apps.clone_from(&d.no_paste_apps);
     s.hints_seen.clone_from(&d.hints_seen);
     s.section_sorts = d.sorts.clone();
     s.later = d.later.clone();
@@ -225,8 +228,17 @@ proptest! {
     fn a_missing_field_never_fails_load(d in delta(), drop in proptest::collection::vec(any::<prop::sample::Index>(), 1..8)) {
         let s = settings_of(&d);
         let full = object(&s);
+        let default = object(&Settings::default());
+        // Only fields that differ from their default can show a drop: one that already holds the
+        // default reads the same whether it was dropped or kept.
         let keys: Vec<String> = full.keys().cloned().collect();
-        let dropped: Vec<String> = drop.iter().map(|i| keys[i.index(keys.len())].clone()).collect();
+        let droppable: Vec<String> = keys
+            .iter()
+            .filter(|k| full.get(*k) != default.get(*k) && !COUPLED.contains(&k.as_str()))
+            .cloned()
+            .collect();
+        prop_assume!(!droppable.is_empty());
+        let dropped: Vec<String> = drop.iter().map(|i| droppable[i.index(droppable.len())].clone()).collect();
         let mut obj = full.clone();
         for k in &dropped {
             obj.remove(k);
@@ -236,7 +248,6 @@ proptest! {
         let loaded = read_settings(dir.path());
         prop_assert_eq!(loaded.outcome, LoadOutcome::Read);
         let got = object(&loaded.settings);
-        let default = object(&Settings::default());
         // Fields that load derives from others (a safety switch needing its question answered,
         // chords de-duplicated against each other, the legacy exclusion list folded in) are
         // not compared one by one.
