@@ -55,7 +55,7 @@ Plan **2** as the next step if the owner still wants one place for every colour:
 
 - The first save makes the list **Saved colours** (translated in every language).
 - Controls name it: **Save to the Saved colours list (Ctrl+S)**, **Save to Saved colours** (swatch
-  menus), **Open the Saved colours list**, **Remove all N saved colours** ("Move every colour saved here to the Trash": it names no list, the label names the count).
+  menus), **Open the Saved colours list**, **Remove all (N)** ("Move every colour saved here to the Trash": it names no list, the label names the count; short so the Saved title stays readable in a 260px Panel).
 - An existing "Colours" list that is the home list is renamed once to "Saved colours" when the
   library is opened (owner decision 2026-12-21, after the first design kept the name): only the exact
   old default ("Colours", in English or in the language shown), only the home list, only a list

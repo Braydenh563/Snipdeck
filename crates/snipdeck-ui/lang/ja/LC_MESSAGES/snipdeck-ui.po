@@ -3549,6 +3549,9 @@ msgstr "正規表現"
 msgid "Release to dock"
 msgstr "離すと固定"
 
+msgid "Remove all ({})"
+msgstr "すべて削除 ({})"
+
 msgid "Remove formatting"
 msgstr "書式を削除"
 

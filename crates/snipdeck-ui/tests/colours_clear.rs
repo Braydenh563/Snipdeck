@@ -110,6 +110,43 @@ fn remove_all_names_the_whole_count() {
     assert_eq!(buttons(&h, "Remove 1 saved colour").len(), 1);
 }
 
+/// Review (ux-auditor): the action's visible label is short, so the "Saved" title stays readable in a 260px Panel at
+/// 150% text with a long count in the longest language, and the accessible name still says all of it.
+#[test]
+fn the_remove_all_label_leaves_the_saved_title_readable_when_narrow_large_and_translated() {
+    for lang in ["", "de", "fr"] {
+        slint::select_bundled_translation(lang).expect("language");
+        let h = open();
+        h.component
+            .global::<snipdeck_ui::SystemLook<'_>>()
+            .set_text_scale(1.5);
+        let state = h.component.global::<ColourState<'_>>();
+        state.set_saved(swatches(3));
+        state.set_saved_count(1234);
+        let _ = h.render_settled();
+        let buttons: Vec<_> = ElementQuery::from_root(&h.component)
+            .match_accessible_role(AccessibleRole::Button)
+            .match_predicate(|e| {
+                e.accessible_label()
+                    .is_some_and(|l| l.contains("1234") && (l.contains("saved") || l.contains("gespeicherten") || l.contains("enregistrées")))
+            })
+            .find_all();
+        assert_eq!(buttons.len(), 1, "{lang}: one Remove all, named in full");
+        let b = &buttons[0];
+        let title = ElementQuery::from_root(&h.component)
+            .match_predicate(move |e| {
+                e.accessible_label().is_some_and(|l| l == "Saved" || l == "Gespeichert" || l == "Enregistrées" || l == "Enregistrés")
+            })
+            .find_all();
+        let w = title.first().map_or(0.0, |t| t.size().width);
+        eprintln!("{lang}: button {:?} title {w}", b.size());
+        assert!(title.len() == 1, "{lang}: the Saved title is there");
+        assert!(w >= 40.0, "{lang}: the title keeps {w}px");
+        assert!(b.size().width <= 200.0, "{lang}: the button is {:?}", b.size());
+    }
+    slint::select_bundled_translation("").ok();
+}
+
 /// Remove all takes its own button away with the last saved colour: the keyboard must land on a stop that is still
 /// there (review of #17), here the format rows, where Enter uses the first row.
 #[test]

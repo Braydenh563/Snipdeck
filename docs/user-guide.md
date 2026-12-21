@@ -728,7 +728,7 @@ CMYK); the others follow as you type.
 - **Recently used and Saved.** Click a swatch to make it the current colour (`Shift`+click copies it). **Save**
   keeps the colour as an item in a list named **Saved colours** (a list an older version named **Colours** is renamed to **Saved colours** once, the first time this version opens the library, and keeps being used; a list you renamed yourself is left alone), or any list with **Save to…**. A colour item's menu has
   **Open in Colours** and **Paste as…**; a list that holds colours has **Copy as CSS variables**. **Clear** beside
-  Recently used forgets every recent colour, and **Remove all 37 saved colours** (the button says how many) beside Saved moves every colour of the Saved colours list
+  Recently used forgets every recent colour, and **Remove all (37)** (the button says how many; a screen reader hears "Remove all 37 saved colours") beside Saved moves every colour of the Saved colours list
   to the Trash; each shows a message with **Undo**.
 - **Contrast and schemes.** Contrast shows the ratio against white, black or any colour, with WCAG AA and AAA
   marks. Schemes suggest matching colours.

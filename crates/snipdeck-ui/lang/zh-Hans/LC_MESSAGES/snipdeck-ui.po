@@ -3549,6 +3549,9 @@ msgstr "正则表达式"
 msgid "Release to dock"
 msgstr "松开即可停靠"
 
+msgid "Remove all ({})"
+msgstr "全部移除 ({})"
+
 msgid "Remove formatting"
 msgstr "清除格式"
 

@@ -3569,6 +3569,9 @@ msgstr "Expression régulière"
 msgid "Release to dock"
 msgstr "Relâchez pour ancrer"
 
+msgid "Remove all ({})"
+msgstr "Tout retirer ({})"
+
 msgid "Remove formatting"
 msgstr "Supprimer la mise en forme"
 

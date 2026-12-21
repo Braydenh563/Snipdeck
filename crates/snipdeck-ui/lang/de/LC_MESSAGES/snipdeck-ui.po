@@ -3569,6 +3569,9 @@ msgstr "Regulärer Ausdruck"
 msgid "Release to dock"
 msgstr "Loslassen zum Andocken"
 
+msgid "Remove all ({})"
+msgstr "Alle entfernen ({})"
+
 msgid "Remove formatting"
 msgstr "Formatierung entfernen"
 

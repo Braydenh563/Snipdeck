@@ -3569,6 +3569,9 @@ msgstr "Expresión regular"
 msgid "Release to dock"
 msgstr "Suelta para acoplar"
 
+msgid "Remove all ({})"
+msgstr "Quitar todos ({})"
+
 msgid "Remove formatting"
 msgstr "Quitar formato"
 

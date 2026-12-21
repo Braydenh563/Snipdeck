@@ -272,6 +272,8 @@ component SectionTitle inherits Rectangle {
     // A small action at the end of the row ("Clear" for the whole section); empty: none.
     in property <string> action;
     in property <string> action-tip;
+    // What the action is called to a screen reader when it draws a short label; empty: the label.
+    in property <string> action-name;
     callback acted();
     // The row grows with a larger text size (the button's height) and never shrinks below 24px.
     height: max(Space.s6, row.preferred-height);
@@ -294,6 +296,7 @@ component SectionTitle inherits Rectangle {
         if root.action != "": Button {
             horizontal-stretch: 0;
             text: root.action;
+            a11y-label: root.action-name;
             size: ButtonSize.sm;
             variant: ButtonVariant.ghost;
             tooltip: root.action-tip;
@@ -1610,7 +1613,10 @@ export component ColoursView inherits Rectangle {
                 // Remove all: every colour of the Saved colours list goes to the Trash as one step (the toast has Undo).
                 SectionTitle {
                     text: @tr("Saved");
-                    action: ColourState.saved-count > 0 ? @tr("Remove {} saved colour" | "Remove all {} saved colours" % ColourState.saved-count, ColourState.saved-count) : "";
+                    // The label stays short ("Remove all (37)": the Panel is 260px wide and the title must stay readable at 150% text);
+                    // a screen reader and the Trash message say it in full.
+                    action: ColourState.saved-count > 0 ? @tr("Remove all ({})", ColourState.saved-count) : "";
+                    action-name: ColourState.saved-count > 0 ? @tr("Remove {} saved colour" | "Remove all {} saved colours" % ColourState.saved-count, ColourState.saved-count) : "";
                     action-tip: @tr("Move every colour saved here to the Trash");
                     acted => {
                         ColourState.saved-cleared();
