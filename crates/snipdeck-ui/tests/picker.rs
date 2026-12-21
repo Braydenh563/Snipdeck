@@ -133,7 +133,8 @@ fn picker_with_many_results_shows_nine_rows_and_scrolls_the_selection_into_view(
 // ---- Measurements ----------------------------------------------------------------------------
 
 // Layout of the populated Picker at 560 wide (ui/picker.slint): the search area is 44px (SPEC 5.2); the scope
-// chips 24px + 8px below; then a hairline, 4px, the rows (36px each), 4px, and the 32px footer.
+// chips 24px + 8px below; then a hairline, 4px, room for 9 rows (36px each) whatever the results, 4px, and the
+// 32px footer.
 const SEARCH_H: u32 = 44;
 const CHIPS_H: u32 = 32;
 const LIST_TOP: u32 = SEARCH_H + CHIPS_H + 4;
@@ -151,8 +152,8 @@ fn the_window_fits_its_content_and_is_outlined_with_a_1px_default_border() {
         let f = render(&h);
         assert_eq!(
             f.height,
-            SEARCH_H + CHIPS_H + 4 + 7 * ROW_H + 4 + FOOTER_H,
-            "44 + 32 + 4 + 7 rows of 36 + 4 + 32"
+            SEARCH_H + CHIPS_H + 4 + 9 * ROW_H + 4 + FOOTER_H,
+            "44 + 32 + 4 + room for 9 rows of 36 (7 here) + 4 + 32: one height for any results"
         );
         for (x, y) in [(0, 100), (WIDTH - 1, 100), (300, 0), (300, f.height - 1)] {
             assert_eq!(f.pixel(x, y), outline, "outline at ({x},{y}) dark={dark}");

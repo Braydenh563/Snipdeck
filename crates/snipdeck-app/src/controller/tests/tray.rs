@@ -550,3 +550,27 @@ fn esc_and_the_hotkey_hide_a_panel_that_alt_tab_activated() {
     assert_eq!(w.ctl.hide(), [Effect::HidePanel], "Esc");
     assert!(!w.ctl.visible());
 }
+
+/// Owner, 2026-12-20: the tray names the global shortcuts; a changed one reaches it at once.
+#[test]
+fn the_tray_is_told_when_a_global_shortcut_changes_and_only_then() {
+    use std::{cell::RefCell, rc::Rc};
+    let mut w = world();
+    let told: Rc<RefCell<Vec<snipdeck_platform::tray::TrayChords>>> = Rc::default();
+    w.ctl.set_tray_chords_sink({
+        let told = Rc::clone(&told);
+        move |hotkeys| told.borrow_mut().push(crate::wording::tray_chords(hotkeys))
+    });
+    w.ctl
+        .update_settings(|s| s.close_to_tray = !s.close_to_tray);
+    assert_eq!(told.borrow().len(), 0, "another setting: nothing to tell");
+    w.ctl
+        .update_settings(|s| s.hotkeys.picker = "Ctrl+Alt+P".into());
+    w.ctl.update_settings(|s| s.hotkeys.capture = String::new());
+    let told = told.borrow();
+    assert_eq!(told.len(), 2);
+    assert_eq!(told[0].picker.as_deref(), Some("Ctrl+Alt+P"));
+    assert_eq!(told[1].picker.as_deref(), Some("Ctrl+Alt+P"));
+    assert_eq!(told[1].capture, None, "a shortcut that is off is not shown");
+    assert_eq!(told[1].panel.as_deref(), Some("Ctrl+Shift+Y"));
+}

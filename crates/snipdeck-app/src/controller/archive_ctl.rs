@@ -5,6 +5,10 @@
 //! and applies it (fast, on the UI thread). One archive runs at a time: a second request while
 //! one is going is refused.
 //!
+//! An import, a restore and a rebuild end in a second job, [`ArchiveOp::Apply`], which writes
+//! the library on the worker (`begin_apply`): the library's own store refuses writes until its
+//! outcome is applied.
+//!
 //! A library with no folder (the in-memory demo) has nothing for a worker to open, so the job is
 //! run in place on the store the controller holds and the step is finished at once
 //! ([`Begun::Finished`]).
@@ -17,7 +21,10 @@ use std::{
 
 use jiff::{Zoned, tz::TimeZone};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
-use snipdeck_portable::backup::{self, BackupOutcome};
+use snipdeck_portable::{
+    Decoded, Known,
+    backup::{self, BackupOutcome},
+};
 use snipdeck_store::Store;
 
 use super::{
@@ -25,10 +32,9 @@ use super::{
     settings_ctl::{Carry, danger, export_path},
 };
 use crate::{
-    archive_job::{self, ArchiveDone, ArchiveJob, ArchiveOp, Made, Source, Work},
-    failure::Cause,
+    archive_job::{self, Applying, ArchiveDone, ArchiveJob, ArchiveOp, Made, Source, Work},
     host::ClipboardText,
-    maintenance::{JobError, deferred_while_locked},
+    maintenance::JobError,
 };
 
 /// What a finished archive step came to, for the caller that started it.
@@ -86,6 +92,21 @@ pub(super) enum Context {
     Rebuild(Box<Rebuild>),
     /// An import, a restore or a preview of one.
     Import(Box<ImportRun>),
+    /// What is being written into the library by a worker, and what follows it.
+    Apply(Box<Applied>),
+}
+
+/// What the write of an [`ArchiveOp::Apply`] job is for: what the UI thread does once it is in
+/// (or has failed).
+pub(super) enum Applied {
+    /// An import or a restore.
+    Import {
+        /// "Restore" (its own toast) rather than "Import…".
+        restoring: bool,
+    },
+    /// The restore half of a rebuild: the fresh database is open and the damaged library set
+    /// aside; a failure puts the original back.
+    Rebuild(super::settings_ctl::Swapping),
 }
 
 /// What an import step is for.
@@ -108,13 +129,14 @@ pub(super) struct ImportRun {
 }
 
 /// The number a window uses for a running archive step: 1 a backup (the daily one or "Back up now"), 2 an export,
-/// 3 the salvage copy of a rebuild or the reading of an import or restore source.
+/// 3 the salvage copy of a rebuild, the reading of an import or restore source, or the write
+/// that follows either.
 #[must_use]
 pub const fn busy_op_of(op: ArchiveOp) -> i32 {
     match op {
         ArchiveOp::DailyBackup | ArchiveOp::BackupNow => 1,
         ArchiveOp::Export => 2,
-        ArchiveOp::Salvage | ArchiveOp::Decode => 3,
+        ArchiveOp::Salvage | ArchiveOp::Decode | ArchiveOp::Apply => 3,
     }
 }
 
@@ -125,10 +147,6 @@ pub(super) struct ArchiveState {
     /// Whether an import (not a restore) installs the triggers its file carries. Off unless the
     /// user turned it on in the preview: a trigger types text into other programs.
     pub(super) install_triggers: bool,
-    /// A daily backup was deferred because the library was locked.
-    pub(super) backup_deferred: bool,
-    /// The unlock that followed: the scheduler should try the daily backup now.
-    pub(super) backup_retry: bool,
 }
 
 impl ArchiveState {
@@ -218,11 +236,58 @@ where
         Begun::Finished(self.finish_archive(done))
     }
 
+    /// Writes `main` (then `extra`, see `archive_job::apply_to`) into the library off the UI
+    /// thread: the returned [`ArchiveEnd::Again`] carries the job, and its outcome reaches
+    /// `finish_apply` through [`Self::finish_archive`]. From here until then this controller's
+    /// store refuses every write (`Store::pause_writes`): the worker's one transaction holds the
+    /// database, the edit would otherwise wait on it, and nothing may slip in between the
+    /// picture `then` holds and the write. Reads go on and show the library as it was.
+    ///
+    /// A library with no folder is written in place, on this thread.
+    pub(super) fn begin_apply(
+        &mut self,
+        main: Decoded<'static>,
+        known: Option<Known>,
+        extra: Option<Decoded<'static>>,
+        then: Applied,
+    ) -> ArchiveEnd {
+        let folder = self
+            .store
+            .folder_lock()
+            .map(|lock| lock.folder().to_path_buf());
+        // An import's undo step needs what it made; a rebuild's fresh library has no undo.
+        let track = matches!(then, Applied::Import { .. });
+        let Some(folder) = folder else {
+            let made =
+                crate::archive_job::apply_to(&mut self.store, main, known.as_ref(), extra, track);
+            return self.finish_apply(then, made);
+        };
+        let job = ArchiveJob {
+            op: ArchiveOp::Apply,
+            work: Work::Apply,
+            source: Source::Apply(Box::new(Applying {
+                folder,
+                key: self.store.duplicate_data_key(),
+                main,
+                known,
+                extra,
+                track,
+            })),
+        };
+        self.store.pause_writes(true);
+        self.archive.running = Some((ArchiveOp::Apply, Context::Apply(Box::new(then))));
+        ArchiveEnd::Again(job)
+    }
+
     /// "Back up now": a backup file of its own in the backups folder; it never replaces the
     /// daily one (the usual moment to press it is after something went wrong).
     pub fn begin_backup_now(&mut self, data_dir: &Path) -> Begun {
-        // A copy of a locked library would lack its sensitive items, so it is not made.
-        if self.refuse_archive() {
+        // A locked library is backed up too: its sensitive items go in sealed, as stored.
+        if self.archive_busy() {
+            self.show_toast(Toast {
+                kind: ToastKind::Neutral,
+                message: ToastMessage::ArchiveBusy,
+            });
             return Begun::Refused;
         }
         let job = self.archive_job(
@@ -242,23 +307,13 @@ where
     ///
     /// # Errors
     ///
-    /// The library is locked or an archive is running: the next tick tries again.
+    /// An archive is running: the next tick tries again.
     pub fn begin_daily_backup(&mut self, data_dir: &Path, now: &Zoned) -> Result<Begun, JobError> {
         if self.archive_busy() {
             return Err(JobError::busy());
         }
-        // A library with a key ring that is locked (idle timeout) would export without its
-        // sensitive items; such a backup would also count as today's and push the last complete
-        // one out of the newest 7. Defer instead: the failure leaves `last_backup` alone, so the
-        // next tick tries again, and the unlock makes it complete.
-        let ring = self.store.key_ring_exists().map_err(|e| JobError {
-            cause: Cause::of_store(&e),
-            detail: e.to_string(),
-        })?;
-        if let Err(e) = deferred_while_locked(ring, self.store.is_unlocked()) {
-            self.archive.backup_deferred = true;
-            return Err(e);
-        }
+        // A locked library is backed up too: its sensitive items go in as they are stored,
+        // sealed (audit A1-1). Nothing is deferred.
         let job = self.archive_job(
             ArchiveOp::DailyBackup,
             Work::Backup {
@@ -270,12 +325,6 @@ where
             },
         );
         Ok(self.begin_running(job, Context::None))
-    }
-
-    /// Whether the scheduler should try the daily backup now: it was deferred while the library
-    /// was locked and the library has been unlocked since. Read once.
-    pub fn take_backup_retry(&mut self) -> bool {
-        std::mem::take(&mut self.archive.backup_retry)
     }
 
     /// Also copies every backup written into `folder` (the Store build's Documents folder),
@@ -322,9 +371,11 @@ where
         match (op, done.made, context) {
             (ArchiveOp::DailyBackup, made, _) => ArchiveEnd::Daily(made.map(|made| match made {
                 Made::Backup(outcome) => outcome,
-                Made::File(_) | Made::Decoded(_) | Made::Rebuilt(_) => BackupOutcome::NotDue {
-                    existing: PathBuf::new(),
-                },
+                Made::File(_) | Made::Decoded(_) | Made::Rebuilt(_) | Made::Applied(..) => {
+                    BackupOutcome::NotDue {
+                        existing: PathBuf::new(),
+                    }
+                }
             })),
             (ArchiveOp::BackupNow, made, _) => {
                 let worked = made.is_ok();
@@ -393,6 +444,13 @@ where
                 self.finish_rebuild(*rebuild, made)
             }
             (ArchiveOp::Decode, made, Context::Import(run)) => self.finish_import(&run, made),
+            (ArchiveOp::Apply, made, Context::Apply(then)) => {
+                // The worker's transaction is over (committed, or rolled back by its error or
+                // its panic): this store writes again, and what it cached is stale.
+                self.store.pause_writes(false);
+                self.store.note_outside_write();
+                self.finish_apply(*then, made)
+            }
             // A context that does not belong to its step cannot be built.
             (_, _, _) => ArchiveEnd::Ignored,
         }

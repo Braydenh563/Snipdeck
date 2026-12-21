@@ -98,6 +98,8 @@ pub enum ToastMessage {
     HelloEnrolFailed,
     /// "Unlock your library first, so a copy includes your sensitive items."
     UnlockFirst,
+    /// "This backup is protected by a master password. Enter it, then restore again."
+    BackupNeedsPassword,
     /// "Your library locked. The sensitive item you were editing was closed without saving."
     LockedEditorClosed,
     /// "Your library locked. What you were typing in the sensitive item is kept, and comes back
@@ -453,6 +455,9 @@ pub enum ToastMessage {
         items: usize,
         /// How many of them have a twin in the Trash (said after the count when not zero).
         in_trash: usize,
+        /// Sensitive items left out because no key opened them (the backup's password was not
+        /// entered, or the backup is another account's), said last when not zero.
+        locked: usize,
     },
     /// "Couldn’t restore that backup: ..."
     RestoreFailed(Cause),
@@ -596,6 +601,8 @@ pub enum ToastMessage {
     RecentCleared,
     /// "Recently used emoji and colours cleared".
     PickerRecentsCleared,
+    /// "Recent colours cleared" (with Undo): Clear beside "Recently used" on the Colours tab.
+    ColourRecentsCleared,
     /// "File moved or deleted": a Recent entry’s files are gone from where they were copied.
     FileMoved,
     /// "Some files were left out: together they are over 64 MB": a files entry passes the total cap.

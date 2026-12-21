@@ -9,6 +9,7 @@ use snipdeck_core::{BlobRef, Content, Format, FormatKind, ItemId, TagId, Timesta
 use snipdeck_store::crypto::{DataKey, Slot, encrypt_payload};
 
 use crate::archive::{ASSET_DIR, ArchiveWriter, ITEMS, MANIFEST};
+use crate::dto::to_hex;
 use crate::dto::{
     BoardDto, Counts, ENCRYPTION, FORMAT_NAME, FileDto, FormatDto, GroupDto, ItemDto, ItemsDoc,
     ListDto, MAJOR, MINOR, Manifest, TagDto,
@@ -29,6 +30,10 @@ pub enum SensitivePolicy<'k> {
     /// `docs/crypto.md`). The key is the library's data key, so the archive can be imported
     /// only where that key is available (normally the same OS user); plan restores accordingly.
     Encrypt(&'k DataKey),
+    /// Include the encrypted ones as they are stored: the library's own `SNENC2` envelopes,
+    /// copied without a key ([`Library::sealed_formats`]). For a backup of a locked library.
+    /// A sensitive item still stored in plain text is left out, as with [`Self::Skip`].
+    Sealed,
 }
 
 /// Options for an export.
@@ -44,6 +49,10 @@ pub struct ExportOptions<'k> {
     /// The id of the library, recorded in the manifest of a backup so that backups of two
     /// libraries in one folder can be told apart. `None` for an ordinary export.
     pub library_id: Option<&'k str>,
+    /// Record the library's key record and key history in the manifest when the archive holds
+    /// encrypted payloads ([`Library::key_material`]): what a backup does, so it restores after
+    /// the database is lost. They open nothing without the OS binding and the master password.
+    pub carry_key: bool,
 }
 
 /// What an export wrote.
@@ -173,6 +182,24 @@ fn left_out(error: &Error) -> bool {
     matches!(error, Error::Store(_) | Error::ItemTooLarge { .. })
 }
 
+/// How one item's payloads are written.
+enum Seal<'k> {
+    /// As they are read: the item is not sensitive.
+    Plain,
+    /// Read in plain text and sealed under this key.
+    With(&'k DataKey),
+    /// These stored envelopes, copied.
+    Stored(snipdeck_core::Formats),
+}
+
+/// How one payload is written.
+#[derive(Clone, Copy)]
+enum Payload<'k> {
+    Plain,
+    Encrypt(&'k DataKey),
+    Envelope,
+}
+
 struct Exporter<'a, L, W: Write + Seek> {
     lib: &'a L,
     options: &'a ExportOptions<'a>,
@@ -252,15 +279,23 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
                 limit: self.options.limits.max_items as u64,
             });
         }
-        let key = match (item.sensitive, self.options.sensitive) {
-            (false, _) => None,
+        let seal = match (item.sensitive, self.options.sensitive) {
+            (false, _) => Seal::Plain,
             (true, SensitivePolicy::Skip) => {
                 self.report.sensitive_omitted += 1;
                 return Ok(None);
             }
-            (true, SensitivePolicy::Encrypt(key)) => Some(key),
+            (true, SensitivePolicy::Encrypt(key)) => Seal::With(key),
+            (true, SensitivePolicy::Sealed) => {
+                let Some(stored) = self.lib.sealed_formats(item.id)? else {
+                    self.report.sensitive_omitted += 1;
+                    return Ok(None);
+                };
+                Seal::Stored(stored)
+            }
         };
-        let format_dtos = match self.item_formats(item.id, &item.title, key) {
+        let sealed = !matches!(seal, Seal::Plain);
+        let format_dtos = match self.item_formats(item.id, &item.title, seal) {
             Ok(dtos) => dtos,
             Err(error) if left_out(&error) => {
                 self.report.skipped.push(SkippedItem {
@@ -272,7 +307,7 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
             }
             Err(error) => return Err(error),
         };
-        if key.is_some() {
+        if sealed {
             self.report.sensitive_encrypted += 1;
         }
         used_tags.extend(item.tags.iter().copied());
@@ -387,9 +422,13 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
         &mut self,
         item: ItemId,
         title: &str,
-        key: Option<&DataKey>,
+        seal: Seal<'_>,
     ) -> Result<Vec<FormatDto>> {
-        let formats = self.lib.formats(item)?;
+        let (formats, key) = match seal {
+            Seal::Plain => (self.lib.formats(item)?, Payload::Plain),
+            Seal::With(key) => (self.lib.formats(item)?, Payload::Encrypt(key)),
+            Seal::Stored(stored) => (stored, Payload::Envelope),
+        };
         let mut staged = Vec::new();
         let mut dtos = Vec::with_capacity(formats.iter().count());
         for format in &formats {
@@ -400,7 +439,7 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
         }
         // The reader decrypts at most `max_sensitive_bytes` of one archive: an item past it would
         // make the whole backup unreadable, so it is left out and named instead.
-        if key.is_some() {
+        if !matches!(key, Payload::Plain) {
             let size: u64 = staged.iter().map(|p| p.bytes.len() as u64).sum();
             let limit = self.options.limits.max_sensitive_bytes;
             if self.sensitive_bytes.saturating_add(size) > limit {
@@ -430,7 +469,7 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
         &mut self,
         item: ItemId,
         format: &Format,
-        key: Option<&DataKey>,
+        key: Payload<'_>,
         staged: &mut Vec<Staged>,
     ) -> Result<FormatDto> {
         let kind = format.kind();
@@ -479,13 +518,22 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
         kind: FormatKind,
         slot: Slot,
         content: &Content,
-        key: Option<&DataKey>,
+        key: Payload<'_>,
         staged: &mut Vec<Staged>,
     ) -> Result<(String, u64, bool)> {
-        let plain = self.lib.read(content)?;
+        let read = self.lib.read(content)?;
         let (bytes, encrypted) = match key {
-            Some(key) => (encrypt_payload(key, &item, slot, &plain)?, true),
-            None => (plain.into_owned(), false),
+            Payload::Encrypt(key) => (encrypt_payload(key, &item, slot, &read)?, true),
+            Payload::Plain => (read.into_owned(), false),
+            // Stored under a key this export does not hold: only the shape can be checked.
+            Payload::Envelope if read.starts_with(ENCRYPTION.as_bytes()) => {
+                (read.into_owned(), true)
+            }
+            Payload::Envelope => {
+                return Err(Error::Store(snipdeck_store::Error::Invalid(
+                    "a stored payload of an encrypted item is not an envelope".to_owned(),
+                )));
+            }
         };
         let hash = BlobRef::from_bytes(*blake3::hash(&bytes).as_bytes());
         let size = bytes.len() as u64;
@@ -509,6 +557,9 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
         }
         self.writer.add(ITEMS, &json, true)?;
 
+        let material = (self.options.carry_key && self.report.sensitive_encrypted > 0)
+            .then(|| self.lib.key_material())
+            .flatten();
         let manifest = Manifest {
             format: FORMAT_NAME.to_owned(),
             format_version: format!("{MAJOR}.{MINOR}"),
@@ -525,6 +576,10 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
             sensitive_omitted: self.report.sensitive_omitted,
             skipped_unreadable: self.report.skipped.len() as u64,
             library_id: self.options.library_id.map(str::to_owned),
+            key_record: material.as_ref().map(|(record, _)| to_hex(record)),
+            key_history: material
+                .as_ref()
+                .and_then(|(_, history)| history.as_deref().map(to_hex)),
         };
         let manifest_json = serde_json::to_vec_pretty(&manifest)
             .map_err(|e| Error::malformed(MANIFEST, format!("could not serialise: {e}")))?;

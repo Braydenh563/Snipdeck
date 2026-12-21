@@ -119,6 +119,24 @@ fn apply_tray_lock(tray: &TrayCell, latest: &Rc<Cell<bool>>) {
     }
 }
 
+/// Gives the tray its menu words and hover text, like [`apply_tray_history`].
+fn apply_tray_words(tray: &TrayCell, latest: &Rc<(snipdeck_platform::tray::TrayLabels, String)>) {
+    if let Ok(mut guard) = tray.try_borrow_mut() {
+        if let Some(tray) = guard.as_mut()
+            && let Err(e) = tray
+                .set_labels(latest.0.clone())
+                .and_then(|()| tray.set_tooltip(&latest.1))
+        {
+            snipdeck_app::warn!("cannot update the tray's shortcuts: {e}");
+        }
+    } else {
+        let (tray, latest) = (Rc::clone(tray), Rc::clone(latest));
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            apply_tray_words(&tray, &latest);
+        });
+    }
+}
+
 /// The tray the host shares (none off Windows or when it failed to start).
 type TrayCell = Rc<RefCell<Option<Box<dyn snipdeck_platform::tray::Tray>>>>;
 
@@ -512,7 +530,23 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     // also when Explorer restarts), so the controller needs no flag from here. Without a tray
     // (off Windows, or it failed to start) or while no icon is there, closing the Panel quits.
     let tray = Rc::new(RefCell::new(tray));
-    show_tray(&mut tray.borrow_mut(), &window);
+    show_tray(
+        &mut tray.borrow_mut(),
+        &window,
+        &controller.borrow().settings().hotkeys,
+    );
+    // The menu and the hover text name the global shortcuts: a changed one is shown at once.
+    controller.borrow_mut().set_tray_chords_sink({
+        let tray = Rc::clone(&tray);
+        let window = window.as_weak();
+        move |hotkeys| {
+            let Some(window) = window.upgrade() else {
+                return;
+            };
+            let latest = Rc::new(snipdeck_app::wording::tray_words(&window, hotkeys));
+            apply_tray_words(&tray, &latest);
+        }
+    });
     if let Some(tray) = tray.borrow_mut().as_mut() {
         let _ = tray.set_double_click_opens(controller.borrow().settings().tray_double_click_opens);
     }
@@ -924,7 +958,7 @@ type SharedTray = Rc<RefCell<Option<Box<dyn snipdeck_platform::tray::Tray>>>>;
 fn start_maintenance<C, K, T>(
     maintenance: Maintenance,
     controller: &Rc<RefCell<Controller<Store, C, K, T>>>,
-) -> (slint::Timer, slint::Timer, slint::Timer)
+) -> (slint::Timer, slint::Timer)
 where
     C: snipdeck_platform::pipeline::Clipboard + host::ClipboardText + 'static,
     K: snipdeck_platform::pipeline::Keyboard + 'static,
@@ -932,7 +966,6 @@ where
 {
     let maintenance = Rc::new(RefCell::new(maintenance));
     let controller = Rc::downgrade(controller);
-    let poll_controller = controller.clone();
     let run: Rc<dyn Fn()> = Rc::new(move || {
         let Some(controller) = controller.upgrade() else {
             return;
@@ -958,31 +991,24 @@ where
         let run = Rc::clone(&run);
         move || run()
     });
-    // A daily backup that waited for the unlock runs when the library is unlocked, not up to
-    // INTERVAL later (the idle lock may have closed it again by then).
-    let unlocked = slint::Timer::default();
-    unlocked.start(
-        slint::TimerMode::Repeated,
-        std::time::Duration::from_secs(5),
-        move || {
-            let due = poll_controller
-                .upgrade()
-                .is_some_and(|c| c.borrow_mut().take_backup_retry());
-            if due {
-                run();
-            }
-        },
-    );
-    (first, every, unlocked)
+    (first, every)
 }
 
 /// Gives the tray its menu words (the language the UI is in) and puts the icon in the
 /// notification area. Neither failure is fatal: the app runs without the icon.
-fn show_tray(tray: &mut Option<Box<dyn snipdeck_platform::tray::Tray>>, window: &PanelWindow) {
+fn show_tray(
+    tray: &mut Option<Box<dyn snipdeck_platform::tray::Tray>>,
+    window: &PanelWindow,
+    hotkeys: &snipdeck_app::settings::Hotkeys,
+) {
     let Some(tray) = tray.as_mut() else {
         return;
     };
-    if let Err(e) = tray.set_labels(snipdeck_app::wording::tray_labels(window)) {
+    let (labels, tooltip) = snipdeck_app::wording::tray_words(window, hotkeys);
+    if let Err(e) = tray
+        .set_labels(labels)
+        .and_then(|()| tray.set_tooltip(&tooltip))
+    {
         snipdeck_app::warn!("cannot set the tray menu texts: {e}");
     }
     if let Err(e) = tray.show() {

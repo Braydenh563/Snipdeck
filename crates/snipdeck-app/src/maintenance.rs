@@ -221,15 +221,6 @@ impl JobError {
             detail: detail.into(),
         }
     }
-
-    /// The backup waits for the library to be unlocked.
-    #[must_use]
-    pub fn deferred() -> Self {
-        Self {
-            cause: Cause::Locked,
-            detail: LOCKED_MESSAGE.to_owned(),
-        }
-    }
 }
 
 impl JobError {
@@ -326,8 +317,7 @@ impl MaintenanceOutcome {
                 message: ToastMessage::BackupMadeSkipping { count, first },
             }),
             Self::BackupFailed(JobError {
-                cause: Cause::Locked | Cause::Busy,
-                ..
+                cause: Cause::Busy, ..
             }) => None,
             Self::BackupFailed(JobError { cause, .. }) => Some(Toast {
                 kind: ToastKind::Danger,
@@ -565,20 +555,8 @@ impl Maintenance {
     }
 }
 
-/// The message of a deferred backup.
-const LOCKED_MESSAGE: &str = "library locked, backup deferred";
 /// The message of a backup deferred behind another archive.
 const BUSY_MESSAGE: &str = "another backup or export is running, backup deferred";
-
-/// `Err` when the library has a key ring that is locked: a backup now would leave out its
-/// sensitive items.
-pub(crate) fn deferred_while_locked(key_ring_exists: bool, unlocked: bool) -> Result<(), JobError> {
-    if key_ring_exists && !unlocked {
-        Err(JobError::deferred())
-    } else {
-        Ok(())
-    }
-}
 
 /// The jobs on the app's own library, run through the controller that owns it.
 pub struct ControllerJobs<'a, C: Clipboard, K, T> {
@@ -752,24 +730,16 @@ mod tests {
     }
 
     #[test]
-    fn a_locked_library_defers_its_backup_and_the_next_tick_retries() {
-        assert!(deferred_while_locked(false, false).is_ok(), "no key ring");
-        assert!(deferred_while_locked(true, true).is_ok(), "unlocked");
-        assert_eq!(
-            deferred_while_locked(true, false),
-            Err(JobError::deferred())
-        );
-
-        // The scheduler side: a deferred backup keeps `last_backup` unset, so it is due again
-        // at once, and runs when the library is unlocked.
+    fn a_backup_behind_another_archive_is_tried_again_on_the_next_tick() {
+        // A deferred backup keeps `last_backup` unset, so it is due again at once.
         let dir = tempfile::tempdir().unwrap();
         let (mut m, clock) = rig(dir.path());
         let mut jobs = FakeJobs {
-            backup_result: Some(Err(JobError::deferred())),
+            backup_result: Some(Err(JobError::busy())),
             ..FakeJobs::default()
         };
         let out = m.tick(&mut jobs);
-        assert!(out.contains(&MaintenanceOutcome::BackupFailed(JobError::deferred())));
+        assert!(out.contains(&MaintenanceOutcome::BackupFailed(JobError::busy())));
         assert_eq!(m.state().last_backup, None);
         jobs.backup_result = None;
         clock.set(at(t0() + 60));
@@ -1142,7 +1112,7 @@ mod tests {
         for quiet in [
             MaintenanceOutcome::IntegrityOk,
             MaintenanceOutcome::BackupCreated { pruned: 1 },
-            MaintenanceOutcome::BackupFailed(JobError::deferred()),
+            MaintenanceOutcome::BackupFailed(JobError::busy()),
             MaintenanceOutcome::TrashPurged { count: 3 },
             MaintenanceOutcome::BlobsSwept { count: 2 },
             MaintenanceOutcome::BlobSweepFailed("x".into()),

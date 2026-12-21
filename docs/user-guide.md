@@ -513,8 +513,12 @@ shows how strong it looks.
   start-up. It asks the first time you need a sensitive item. Other items always work.
 - **Lock after 15 minutes.** After 15 minutes without use the library locks again. An open sensitive item
   closes without saving, and a message says so.
-- **While locked,** Snipdeck will not back up, export or restore, because the copy would miss your sensitive
-  items. It asks you to unlock first. The daily backup waits and is tried again later.
+- **While locked,** Snipdeck will not export or restore, because it needs the key to your sensitive items. It
+  asks you to unlock first. Backups are still made: the sensitive items go in encrypted, as they are stored.
+- **Backups and the password.** A backup made before you set, changed or removed the password still restores
+  afterwards. If the library itself is lost, a backup restores into a new one on the same PC and Windows
+  account: Snipdeck asks for the password the backup was made under. A backup made before you set a
+  password is not protected by it: delete those backups if they must not be readable without the password.
 - **No recovery.** If you forget the password, your sensitive items can never be opened again. Snipdeck
   cannot reset it and keeps no recovery key. Your other items are not affected. Write the password down
   somewhere safe.
@@ -608,7 +612,7 @@ address `snipdeck://open`, `snipdeck://panel` or `snipdeck://settings` opens the
 Settings; any other address, and any other kind of file, is refused.
 
 **Restore.** Restoring a backup in Settings shows the same preview. A restore puts each board back under its
-own name.
+own name. A backup does not hold the Trash, so nothing comes back into the Trash.
 
 **Windows clipboard history.** On Windows, **Windows clipboard history** is a fifth choice. It brings in the
 text that Windows still holds in its Win+V history for this sign-in (Windows clears it at sign-out), newest
@@ -727,7 +731,9 @@ CMYK); the others follow as you type.
   `Shift`+click to copy it. The default format is marked.
 - **Recently used and Saved.** Click a swatch to make it the current colour (`Shift`+click copies it). **Save**
   keeps the colour as an item in a list named **Colours**, or any list with **Save to…**. A colour item's menu has
-  **Open in Colours** and **Paste as…**; a list that holds colours has **Copy as CSS variables**.
+  **Open in Colours** and **Paste as…**; a list that holds colours has **Copy as CSS variables**. **Clear** beside
+  Recently used forgets every recent colour, and **Remove all** beside Saved moves every colour of the Colours list
+  to the Trash; each shows a message with **Undo**.
 - **Contrast and schemes.** Contrast shows the ratio against white, black or any colour, with WCAG AA and AAA
   marks. Schemes suggest matching colours.
 - **Pick a colour from the screen** (Windows): the screen freezes and the Panel steps aside; click any pixel.
@@ -841,5 +847,5 @@ This needs the tray icon's window, so it applies while Snipdeck is running with 
 - **No recovery without your key.** If Windows loses the key for your Sensitive items, or you forget the master
   password, they cannot be read. Titles, tags and search text are not encrypted.
 - **Files added in an editor and then abandoned** use disk space until the next restart.
-- **A large import** pauses the window briefly while it is written.
+- **While a large import or restore is written**, the window shows the library as it was and edits are refused ("Not saved"). Try again when the Import button stops showing its progress.
 - **Store build:** uninstalling it removes its library. Export first, and save the file outside the Snipdeck folder.

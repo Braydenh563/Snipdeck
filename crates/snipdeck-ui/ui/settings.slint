@@ -2258,6 +2258,15 @@ export component SettingsPage inherits Window {
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
+                            if root.import-problem == "" && root.import-restore: Text {
+                                text: @tr("A backup does not hold the Trash: what was in the Trash is not restored.");
+                                color: Theme.text-secondary;
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                wrap: word-wrap;
+                                accessible-role: text;
+                                accessible-label: self.text;
+                            }
                             if root.import-problem == "" && root.import-boards > 0: Text {
                                 text: @tr("{} new board will be made" | "{} new boards will be made" % root.import-boards, root.import-boards);
                                 color: Theme.text-secondary;

@@ -92,6 +92,34 @@ pub trait Library:
     /// The store failing to read.
     fn key_record(&self) -> snipdeck_store::Result<Option<KeyRecord>>;
 
+    /// Stores a backup's key record and key history as this library's key ring, locked
+    /// ([`Store::adopt_key_record`]).
+    ///
+    /// # Errors
+    ///
+    /// The library already has a key ring, the history is not one, or the store failed.
+    fn adopt_key_record(
+        &mut self,
+        record: &KeyRecord,
+        history: Option<&[u8]>,
+    ) -> snipdeck_store::Result<()>;
+
+    /// Adds a backup's data key (and that backup's older keys) to the key history
+    /// ([`Store::remember_key`]).
+    ///
+    /// # Errors
+    ///
+    /// The library is locked, or the store failed.
+    fn remember_key(
+        &mut self,
+        key: DataKey,
+        history: Option<&[u8]>,
+    ) -> snipdeck_store::Result<bool>;
+
+    /// The data keys the library was sealed under before the current one, newest first; empty
+    /// while locked ([`Store::older_keys`]).
+    fn older_data_keys(&self) -> Vec<DataKey>;
+
     /// Finishes setting up encryption with a key and record made elsewhere, and leaves the library
     /// unlocked.
     ///
@@ -106,6 +134,10 @@ pub trait Library:
     ///
     /// The store failed.
     fn open_with_key(&mut self, key: DataKey) -> snipdeck_store::Result<()>;
+
+    /// Whether writes through this library are refused while a worker writes beside it
+    /// ([`Store::writes_paused`]).
+    fn writes_paused(&self) -> bool;
 
     /// Re-seals everything under the new data key of a rotation made elsewhere (a set, changed
     /// or removed master password) and leaves the library open.
@@ -170,12 +202,36 @@ impl Library for Store {
         Store::key_record(self)
     }
 
+    fn adopt_key_record(
+        &mut self,
+        record: &KeyRecord,
+        history: Option<&[u8]>,
+    ) -> snipdeck_store::Result<()> {
+        Store::adopt_key_record(self, record, history)
+    }
+
+    fn remember_key(
+        &mut self,
+        key: DataKey,
+        history: Option<&[u8]>,
+    ) -> snipdeck_store::Result<bool> {
+        Store::remember_key(self, key, history)
+    }
+
+    fn older_data_keys(&self) -> Vec<DataKey> {
+        Store::older_keys(self).unwrap_or_default()
+    }
+
     fn install_key_ring(&mut self, key: DataKey, record: &KeyRecord) -> snipdeck_store::Result<()> {
         Store::install_key_ring(self, key, record)
     }
 
     fn open_with_key(&mut self, key: DataKey) -> snipdeck_store::Result<()> {
         Store::open_with_key(self, key)
+    }
+
+    fn writes_paused(&self) -> bool {
+        Store::writes_paused(self)
     }
 
     fn rotate_key_ring(&mut self, rotation: Rotation) -> snipdeck_store::Result<()> {

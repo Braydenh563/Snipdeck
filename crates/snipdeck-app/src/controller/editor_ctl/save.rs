@@ -6,7 +6,7 @@ use snipdeck_core::{
     Format, Formats, Item, ItemKind, ItemLabel, ListId, Name, Placement, Tag, TagId, Trigger,
 };
 use snipdeck_store::{
-    GroupRepo, ItemRepo, TagRepo, Trashable, TriggerRepo,
+    GroupRepo, ItemRepo, Seat, TagRepo, Trashable, TriggerRepo,
     crypto::{CryptoError, KeyProviderError},
     name_key,
 };
@@ -17,7 +17,7 @@ use super::{
     save_failed_message,
 };
 use crate::{
-    history::{Action, Change, Membership, Snap, Spot},
+    history::{Action, Change, Membership, Snap},
     host::ClipboardText,
     item_editor::{self, EditorInput, EditorProblem, SaveFailure, Source},
     usecase,
@@ -318,7 +318,15 @@ where
                             (slot.original_code() != trigger)
                                 .then(|| (slot.original_code(), trigger.clone())),
                         );
-                        recorded = Some((action, with_place(left, &item, changes)));
+                        // The seat the edit gave it: the end of the new list.
+                        let to = left.as_ref().and_then(|_| self.store.seat(id).ok());
+                        recorded = Some((
+                            action,
+                            match to {
+                                Some(to) => with_place(left, &item, to, changes),
+                                None => changes,
+                            },
+                        ));
                     }
                     done
                 }
@@ -476,14 +484,14 @@ fn edit_step(
 fn left_place<R: ItemRepo + GroupRepo>(
     repo: &R,
     item: &Item,
-) -> snipdeck_store::Result<(Spot, Option<Membership>)> {
-    let spot = super::super::history_ctl::spot_of(repo, item.id)?;
+) -> snipdeck_store::Result<(Seat, Option<Membership>)> {
+    let seat = repo.seat(item.id)?;
     let runs = repo.groups_of(item.list_id)?;
     let group = runs
         .iter()
         .find(|r| r.items.contains(&item.id))
         .and_then(|r| Membership::of(&runs, r.group.id));
-    Ok((spot, group))
+    Ok((seat, group))
 }
 
 /// The changes of an edit that also moved `after` out of the place `left`: Undo writes the old
@@ -491,8 +499,9 @@ fn left_place<R: ItemRepo + GroupRepo>(
 /// its old place, then in its old group; Redo moves it to the end of the new list as the edit
 /// did. An edit that cannot be undone ([`Change::Barrier`]) stays as it is.
 fn with_place(
-    left: Option<(Spot, Option<Membership>)>,
+    left: Option<(Seat, Option<Membership>)>,
     after: &Item,
+    to: Seat,
     changes: Vec<Change>,
 ) -> Vec<Change> {
     let Some((from, group)) = left else {
@@ -506,10 +515,10 @@ fn with_place(
             item: after.id,
             group,
         },
-        Change::Move {
+        Change::Place {
             id: after.id,
             from,
-            to: (after.list_id, Placement::Last),
+            to,
         },
     ];
     all.extend(changes);

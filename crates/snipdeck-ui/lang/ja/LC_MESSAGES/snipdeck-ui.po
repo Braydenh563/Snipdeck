@@ -58,6 +58,12 @@ msgstr "PNG画像。Snipdeckが独自のコピーを保存します。"
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "ショートカットまたはトレイから表示したパネルは、貼り付けやコピーの後に隠れます。開いたままにしたパネルはそのまま残り、固定したパネルは貼り付けの後にタブへ収まります。"
 
+msgid "A backup does not hold the Trash, so the rebuilt library starts with an empty Trash."
+msgstr "バックアップにごみ箱は含まれないため、再構築したライブラリのごみ箱は空になります。"
+
+msgid "A backup does not hold the Trash: what was in the Trash is not restored."
+msgstr "バックアップにごみ箱は含まれません：ごみ箱にあったものは復元されません。"
+
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "ボードはリストの集まりで、仕事の区分ごとに 1 つずつ作ります。リストにはスニペットが入ります。"
 
@@ -704,6 +710,9 @@ msgstr "クリップボードを消去するまでの時間を短くする"
 
 msgid "Clear the colour filter to group items"
 msgstr "スニペットをグループ化するには色フィルターを解除してください"
+
+msgid "Clear the recently used colours"
+msgstr "最近使った色を消去"
 
 msgid "Clear the search, then close"
 msgstr "検索をクリアしてから閉じる"
@@ -2462,6 +2471,9 @@ msgstr "ボード「{}」を上へ"
 msgid "Move down"
 msgstr "下へ移動"
 
+msgid "Move every colour saved here to the Trash"
+msgstr "ここに保存した色をすべてごみ箱に移動"
+
 msgid "Move group to list…"
 msgstr "グループをリストに移動…"
 
@@ -3489,6 +3501,9 @@ msgstr "最近"
 msgid "Recent cleared"
 msgstr "「最近」を消去しました"
 
+msgid "Recent colours cleared"
+msgstr "最近使った色を消去しました"
+
 msgid "Recent entry actions"
 msgstr "最近の項目の操作"
 
@@ -3544,6 +3559,9 @@ msgstr "正規表現"
 
 msgid "Release to dock"
 msgstr "離すと固定"
+
+msgid "Remove all"
+msgstr "すべて削除"
 
 msgid "Remove formatting"
 msgstr "書式を削除"
@@ -4734,6 +4752,9 @@ msgstr[0] "このバックアップのスニペットは {} 個、前回のバ�
 
 msgid "This backup is from another library."
 msgstr "このバックアップは別のライブラリのものです。"
+
+msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
+msgstr "このバックアップはマスターパスワードで保護されています。パスワードを入力してから、もう一度復元してください。または、ウィンドウを閉じて、機密スニペットを除いてもう一度復元してください。"
 
 msgid "This board"
 msgstr "このボード"
@@ -6135,6 +6156,10 @@ msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "このファイルの作成時に、機密スニペット {} 件は除外されました。"
 
+msgid "{} sensitive item was left out: it could not be unlocked."
+msgid_plural "{} sensitive items were left out: they could not be unlocked."
+msgstr[0] "機密スニペット {} 件を除外しました。ロックを解除できませんでした。"
+
 msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "機密スニペット {} 件がバックアップに含まれていませんでした。"
@@ -6176,6 +6201,9 @@ msgstr "{}、{} / {}"
 
 msgid "{}. Press Delete to clear it."
 msgstr "{}。Delete キーで消去します。"
+
+msgid "{}. {}"
+msgstr "{}。{}"
 
 msgid "{}.{} MB"
 msgstr "{}.{} MB"

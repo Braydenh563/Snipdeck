@@ -59,7 +59,7 @@ pub use recent::{
     RecentThumb, THUMB_MAX_BYTES,
 };
 pub use repo::{
-    BoardRepo, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashEntry, TrashRepo, Trashable,
+    BoardRepo, GroupRepo, ItemRepo, ListRepo, Seat, TagRepo, TrashEntry, TrashRepo, Trashable,
     TriggerRepo,
 };
 pub use store::{Closed, FolderLock, GcReport, OpenLockedError, Store};

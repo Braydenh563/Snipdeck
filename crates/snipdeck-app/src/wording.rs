@@ -97,6 +97,34 @@ where
     }
 }
 
+/// The name the tray icon's hover text starts with.
+pub const TRAY_NAME: &str = "Snipdeck";
+
+/// The tray menu's words with each global shortcut beside its entry, and the icon's hover text
+/// (the name, then the Panel's and the Picker's shortcut). A shortcut that is off is not shown.
+#[must_use]
+pub fn tray_words<C>(window: &C, hotkeys: &crate::settings::Hotkeys) -> (TrayLabels, String)
+where
+    for<'a> TrayTexts<'a>: Global<'a, C>,
+{
+    let chords = tray_chords(hotkeys);
+    let labels = tray_labels(window).with_chords(&chords);
+    let tooltip = labels.tooltip(TRAY_NAME, &chords);
+    (labels, tooltip)
+}
+
+/// The shortcuts the tray tells about, as they are set now.
+#[must_use]
+pub fn tray_chords(hotkeys: &crate::settings::Hotkeys) -> snipdeck_platform::tray::TrayChords {
+    use crate::settings::HotkeyAction;
+    let text = |action| crate::commands::chord_text(hotkeys, action);
+    snipdeck_platform::tray::TrayChords {
+        panel: text(HotkeyAction::TogglePanel),
+        picker: text(HotkeyAction::Picker),
+        capture: text(HotkeyAction::Capture),
+    }
+}
+
 /// The words of Explorer's right-click entries, from the same global as the tray menu.
 #[must_use]
 pub fn explorer_labels<C>(window: &C) -> snipdeck_platform::explorer_menu::Labels
@@ -345,6 +373,7 @@ where
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
+        ToastMessage::BackupNeedsPassword => t.invoke_backup_needs_password(),
         ToastMessage::Saved { list } => t.invoke_saved(list.into()),
         ToastMessage::SavedFromClipboard { list } => t.invoke_saved_from_clipboard(list.into()),
         ToastMessage::NoColourOnClipboard => t.invoke_no_colour_on_clipboard(),
@@ -495,9 +524,11 @@ where
         ToastMessage::BackupFailed(cause) => t.invoke_backup_failed(cause.code()),
         ToastMessage::DailyBackupFailed(cause) => t.invoke_daily_backup_failed(cause.code()),
         ToastMessage::TrashPurgeFailed => t.invoke_trash_purge_failed(),
-        ToastMessage::BackupRestored { items, in_trash } => {
-            t.invoke_backup_restored(count(*items), count(*in_trash))
-        }
+        ToastMessage::BackupRestored {
+            items,
+            in_trash,
+            locked,
+        } => t.invoke_backup_restored(count(*items), count(*in_trash), count(*locked)),
         ToastMessage::RestoreFailed(cause) => t.invoke_restore_failed(cause.code()),
         ToastMessage::DatabaseRebuilt {
             restored,
@@ -565,6 +596,7 @@ where
         } => t.invoke_exported_some(file.into(), count(*written), count(*total)),
         ToastMessage::ItemsTagged { count: n, added } => t.invoke_items_tagged(count(*n), *added),
         ToastMessage::PickerRecentsCleared => t.invoke_picker_recents_cleared(),
+        ToastMessage::ColourRecentsCleared => t.invoke_colour_recents_cleared(),
         ToastMessage::DockSet(edge) => t.invoke_dock_set(match edge {
             None => 0,
             Some(DockEdge::Left) => 1,
@@ -715,7 +747,9 @@ where
         t.invoke_open_log_button().into()
     } else if matches!(
         toast.message,
-        ToastMessage::SettingsReset | ToastMessage::StackCleared
+        ToastMessage::SettingsReset
+            | ToastMessage::StackCleared
+            | ToastMessage::ColourRecentsCleared
     ) {
         t.invoke_undo_button().into()
     } else if matches!(toast.message, ToastMessage::SwitchToManual { .. }) {

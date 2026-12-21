@@ -22,8 +22,8 @@ use crate::store::{Quiet, begin};
 use crate::triggers::TriggerBook;
 use crate::{
     BlobStore, BoardRepo, Error, GroupDelete, GroupEnd, GroupRepo, GroupRun, ItemRepo, ListRepo,
-    Result, Store, TagRepo, TrashEntry, TrashRepo, Trashable, TriggerRepo, boards, groups, items,
-    tags, trash, triggers,
+    Result, Seat, Store, TagRepo, TrashEntry, TrashRepo, Trashable, TriggerRepo, boards, groups,
+    items, tags, trash, triggers,
 };
 
 /// Everything a write needs, inside an open transaction.
@@ -236,7 +236,7 @@ impl Store {
         f: impl FnOnce(&mut Batch<'_>) -> core::result::Result<T, E>,
     ) -> core::result::Result<T, E> {
         let (value, post) = {
-            let tx = begin(&mut self.conn)?;
+            let tx = begin(&mut self.conn, self.paused)?;
             let mark = self.blobs.mark();
             let mut batch = Batch {
                 tx,
@@ -481,11 +481,12 @@ macro_rules! repo_impls {
 
             fn change_counter(&self) -> u64 {
                 let r = self.reader();
-                r.conn.total_changes().saturating_sub(r.quiet.all.get())
+                r.conn.total_changes().saturating_sub(r.quiet.all.get()) + r.quiet.outside.get()
             }
 
             fn usage_counter(&self) -> u64 {
-                self.reader().quiet.uses.get()
+                let r = self.reader();
+                r.quiet.uses.get() + r.quiet.outside.get()
             }
 
             fn item(&self, id: ItemId) -> Result<Item> {
@@ -512,6 +513,14 @@ macro_rules! repo_impls {
 
             fn move_item(&mut self, id: ItemId, list: ListId, at: Placement<ItemId>) -> Result<()> {
                 self.writer(|cx| items::move_item(cx, id, list, at))
+            }
+
+            fn seat(&self, id: ItemId) -> Result<Seat> {
+                items::seat(self.reader().conn, id)
+            }
+
+            fn seat_item(&mut self, id: ItemId, seat: Seat) -> Result<()> {
+                self.writer(|cx| items::seat_item(cx, id, seat))
             }
 
             fn record_use(&mut self, id: ItemId, at: Timestamp) -> Result<()> {

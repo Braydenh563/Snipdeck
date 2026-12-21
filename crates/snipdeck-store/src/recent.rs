@@ -746,7 +746,7 @@ impl RecentRepo for Store {
 
     fn delete_recent(&mut self, id: i64) -> Result<()> {
         self.quietly(|s| {
-            let tx = begin(&mut s.conn)?;
+            let tx = begin(&mut s.conn, s.paused)?;
             let blobs = blobs_of(
                 &tx,
                 "SELECT blob FROM recent_entries WHERE id = ?1 AND blob IS NOT NULL",
@@ -761,7 +761,7 @@ impl RecentRepo for Store {
 
     fn clear_recent(&mut self) -> Result<usize> {
         self.quietly(|s| {
-            let tx = begin(&mut s.conn)?;
+            let tx = begin(&mut s.conn, s.paused)?;
             let blobs = blobs_of(
                 &tx,
                 "SELECT blob FROM recent_entries WHERE blob IS NOT NULL",
@@ -874,7 +874,7 @@ impl Store {
             ),
         };
         let written = (|| {
-            let tx = begin(&mut self.conn)?;
+            let tx = begin(&mut self.conn, self.paused)?;
             let replaced = blobs_of(
                 &tx,
                 "SELECT blob FROM recent_entries WHERE hash = ?1 AND blob IS NOT NULL",
@@ -986,7 +986,7 @@ impl Store {
     }
 
     fn prune_recent_blobs_inner(&mut self, budget: u64) -> Result<usize> {
-        let tx = begin(&mut self.conn)?;
+        let tx = begin(&mut self.conn, self.paused)?;
         let held: Vec<(i64, String, i64)> = tx
             .prepare(
                 "SELECT id, blob, blob_len FROM recent_entries WHERE blob IS NOT NULL
@@ -1023,7 +1023,7 @@ impl Store {
         let age = i64::try_from(max_age.as_nanos()).unwrap_or(i64::MAX);
         let cutoff = nanos(now)?.saturating_sub(age);
         let keep = i64::try_from(max_entries).unwrap_or(i64::MAX);
-        let tx = begin(&mut self.conn)?;
+        let tx = begin(&mut self.conn, self.paused)?;
         let blobs = blobs_of(
             &tx,
             "SELECT blob FROM recent_entries WHERE blob IS NOT NULL AND (copied_at < ?1 OR id NOT IN

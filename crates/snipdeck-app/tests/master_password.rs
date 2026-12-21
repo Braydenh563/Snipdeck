@@ -52,20 +52,28 @@ fn t0() -> Timestamp {
 
 /// A controller on the demo library kept in `data`, on a clock the caller keeps.
 fn start(provider: &SharedProvider, data: &Path, clock: &FixedClock) -> Ctl {
-    start_with(provider, data, clock, Settings::default())
+    start_with(provider, data, clock, Settings::default(), true)
 }
 
-/// [`start`] with the settings a previous run left (the app reads them from its settings file).
+/// Like [`start`]; without `demo` a new library stays empty (the demo's sensitive item would
+/// make a key at once).
+fn start_on(provider: &SharedProvider, data: &Path, clock: &FixedClock, demo: bool) -> Ctl {
+    start_with(provider, data, clock, Settings::default(), demo)
+}
+
+/// [`start_on`] with the settings a previous run left (the app reads them from its settings file).
 fn start_with(
     provider: &SharedProvider,
     data: &Path,
     clock: &FixedClock,
     settings: Settings,
+    demo: bool,
 ) -> Ctl {
     let mut store = Store::open(data).expect("store");
-    if snipdeck_store::BoardRepo::boards(&store)
-        .expect("boards")
-        .is_empty()
+    if demo
+        && snipdeck_store::BoardRepo::boards(&store)
+            .expect("boards")
+            .is_empty()
     {
         demo::seed(&mut store, t0()).expect("seed");
     }
@@ -113,7 +121,7 @@ impl Rig {
             id,
         } = self;
         drop(ctl);
-        let ctl = start_with(&provider, data.path(), &clock, settings);
+        let ctl = start_with(&provider, data.path(), &clock, settings, true);
         Self {
             ctl,
             clock,
@@ -1361,13 +1369,34 @@ fn backup_files(data: &Path) -> Vec<(std::path::PathBuf, Vec<u8>)> {
         .collect()
 }
 
+/// The text of the item called "Vault code" in `ctl`'s library, if it is there and opens.
+fn vault_code(ctl: &Ctl) -> Option<String> {
+    let id = ctl
+        .store()
+        .all_items()
+        .expect("items")
+        .into_iter()
+        .find(|i| i.title == "Vault code")?
+        .id;
+    snipdeck_app::usecase::item_text(ctl.store(), id)
+        .ok()
+        .flatten()
+}
+
+/// A second library in a folder of its own: the same Windows account (key protection) and
+/// clock, no key ring yet. What a reinstall or a lost database leaves.
+fn fresh_library(r: &Rig) -> (Ctl, tempfile::TempDir) {
+    let data = tempfile::tempdir().expect("dir");
+    let ctl = start_on(&r.provider, data.path(), &r.clock, false);
+    assert!(!ctl.store().key_ring_exists().expect("read"), "no key yet");
+    assert_eq!(ctl.master_password_state(), MasterState::NotSet);
+    assert_eq!(vault_code(&ctl), None);
+    (ctl, data)
+}
+
 #[test]
-fn a_locked_library_does_not_export_or_back_up_a_copy_without_its_sensitive_items() {
-    let mut r = with_password();
-    assert!(r.ctl.backup_now(r.data.path()), "a complete one while open");
-    let before = backup_files(r.data.path());
-    assert_eq!(before.len(), 1);
-    let mut r = r.restart();
+fn a_locked_library_does_not_export_a_copy_without_its_sensitive_items() {
+    let mut r = with_password().restart();
     let out = tempfile::tempdir().expect("dir");
 
     assert_eq!(r.ctl.export_library(out.path()), None);
@@ -1379,19 +1408,333 @@ fn a_locked_library_does_not_export_or_back_up_a_copy_without_its_sensitive_item
         "no partial file"
     );
 
-    r.ctl.cancel_unlock();
-    assert!(!r.ctl.backup_now(r.data.path()));
-    assert_eq!(r.toast(), Some(ToastMessage::UnlockFirst));
-    assert!(r.ctl.unlock_prompt_open());
-    assert_eq!(
-        backup_files(r.data.path()),
-        before,
-        "today's complete backup is not replaced"
-    );
-
     r.ctl.unlock_with_password(password()).expect("unlock");
     assert!(r.ctl.export_library(out.path()).is_some());
+}
+
+/// Audit A1-1: a locked library is backed up, sensitive items included (sealed as stored), and
+/// that backup restores them.
+#[test]
+fn a_locked_library_is_backed_up_with_its_sensitive_items() {
+    let mut r = with_password().restart();
+    assert!(r.ctl.library_locked());
+
+    assert!(r.ctl.backup_now(r.data.path()), "made while locked");
+    assert!(r.ctl.library_locked(), "and the library stays locked");
+    assert!(!r.ctl.unlock_prompt_open(), "nothing is asked for");
+    let mut files = backup_files(r.data.path());
+    assert_eq!(files.len(), 1);
+    let (file, bytes) = files.remove(0);
+    assert!(
+        !bytes.windows(SECRET.len()).any(|w| w == SECRET.as_bytes()),
+        "the secret is not in the file in plain text"
+    );
+
+    let (mut fresh, _dir) = fresh_library(&r);
+    assert!(!fresh.restore_backup(&file), "its password first");
+    fresh.unlock_with_password(password()).expect("unlock");
+    assert!(fresh.restore_backup(&file));
+    assert_eq!(vault_code(&fresh).as_deref(), Some(SECRET));
+}
+
+/// Audit A1-1: the scheduled backup is not put off while the library is locked.
+#[test]
+fn the_daily_backup_is_made_while_the_library_is_locked() {
+    let mut r = with_password().restart();
+    assert!(r.ctl.library_locked());
+    let now = t0().to_zoned(jiff::tz::TimeZone::UTC);
+    let begun = r
+        .ctl
+        .begin_daily_backup(r.data.path(), &now)
+        .expect("not deferred");
+    let snipdeck_app::controller::Begun::Job(job) = begun else {
+        panic!("a library on disk is backed up on a worker");
+    };
+    let end = r.ctl.finish_archive(job.run());
+    assert!(matches!(
+        end,
+        snipdeck_app::controller::ArchiveEnd::Daily(Ok(_))
+    ));
+    assert_eq!(backup_files(r.data.path()).len(), 1);
+}
+
+/// Audit A2-2: the database is gone (a reinstall, a new data folder) and the backup is all that
+/// is left. The backup carries the key record, so the same Windows account and the password
+/// open its sensitive items; the wrong password, or none, does not.
+#[test]
+fn a_backup_restores_into_a_fresh_library_with_the_password_and_not_without() {
+    let mut r = with_password();
     assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+    let (mut fresh, _dir) = fresh_library(&r);
+
+    assert!(!fresh.restore_backup(&file), "not before the password");
+    assert_eq!(
+        fresh.view().toast.map(|t| t.message),
+        Some(ToastMessage::BackupNeedsPassword)
+    );
+    assert!(fresh.unlock_prompt_open(), "asks for the backup's password");
+    assert_eq!(vault_code(&fresh), None);
+
+    assert_eq!(
+        fresh.unlock_with_password(support::pw("wrong")),
+        Err(MasterProblem::WrongPassword)
+    );
+    assert_eq!(
+        fresh.master_password_state(),
+        MasterState::NotSet,
+        "a password that did not open the backup's key changes nothing"
+    );
+    fresh.cancel_unlock();
+    assert!(!fresh.store().key_ring_exists().expect("read"));
+
+    // The owner's call in the review of #228: the restore after a cancel brings back the rest
+    // without the key (see `a_backup_whose_password_is_forgotten_still_restores_the_rest`); the
+    // one after that asks for the password again, and only the password opens the key.
+    assert!(fresh.restore_backup(&file), "the rest, without the key");
+    assert_eq!(vault_code(&fresh), None);
+    assert!(!fresh.store().key_ring_exists().expect("read"));
+    assert!(!fresh.restore_backup(&file), "asks again");
+    assert!(fresh.unlock_prompt_open());
+    fresh.unlock_with_password(password()).expect("unlock");
+    assert_eq!(fresh.master_password_state(), MasterState::Set);
+    assert!(!fresh.library_locked());
+    assert!(fresh.restore_backup(&file));
+    assert_eq!(vault_code(&fresh).as_deref(), Some(SECRET));
+}
+
+/// Review of #228, the owner's call ("Restore plain items"): the backup's password is
+/// forgotten. Leaving the unlock window lets the next restore of that file bring back
+/// everything but the sensitive items, and its notice says how many were left out. The restore
+/// after that asks for the password again.
+#[test]
+fn a_backup_whose_password_is_forgotten_still_restores_the_rest() {
+    let mut r = with_password();
+    let sensitive = r
+        .ctl
+        .store()
+        .all_items()
+        .expect("items")
+        .iter()
+        .filter(|i| i.sensitive)
+        .count();
+    assert!(sensitive > 0);
+    assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+    let (mut fresh, _dir) = fresh_library(&r);
+    let before = fresh.store().all_items().expect("items").len();
+
+    assert!(!fresh.restore_backup(&file));
+    assert!(fresh.unlock_prompt_open());
+    fresh.cancel_unlock();
+    assert!(fresh.restore_backup(&file), "the rest is restored");
+    assert!(!fresh.unlock_prompt_open());
+    assert!(fresh.store().all_items().expect("items").len() > before);
+    assert_eq!(vault_code(&fresh), None);
+    assert!(!fresh.store().key_ring_exists().expect("read"));
+    assert!(matches!(
+        fresh.view().toast.map(|t| t.message),
+        Some(ToastMessage::BackupRestored { items, locked, .. }) if items > 0 && locked == sensitive
+    ));
+
+    assert!(!fresh.restore_backup(&file), "the next restore asks again");
+    assert!(fresh.unlock_prompt_open());
+}
+
+/// Review of #228 (merge with #241): the unlock window of a backup's password is open and the
+/// user starts another restore, which withdraws the offered record. The password that was
+/// being checked must not open a library with no key ring (items sealed under a key that is
+/// stored nowhere could never be read again).
+#[test]
+fn a_withdrawn_backup_key_does_not_unlock_a_library_with_no_key_ring() {
+    let mut r = with_password();
+    assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+    let (mut fresh, dir) = fresh_library(&r);
+
+    assert!(!fresh.restore_backup(&file), "asks for the password");
+    let job = fresh
+        .begin_unlock_with_password(password())
+        .expect("checked")
+        .expect("job");
+    // Another restore (no key in it) takes the offered record back.
+    assert!(!fresh.restore_backup(&dir.path().join("missing.snipdeck")));
+    assert_eq!(
+        fresh.finish_master(run_elsewhere(job)),
+        Err(MasterProblem::Failed)
+    );
+    assert!(!fresh.store().key_ring_exists().expect("read"));
+    assert!(!fresh.store().is_unlocked(), "no key of its own to open");
+}
+
+/// Review of #228 (merge with #241): an unlock that arrives while a restore is being written
+/// by the worker (this store refuses writes) fails without side effects, and works once the
+/// write is done.
+#[test]
+fn an_unlock_during_a_restore_write_waits_for_it() {
+    use snipdeck_app::controller::{ArchiveEnd, Begun};
+    let mut r = with_password();
+    assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+
+    let Begun::Job(decode) = r.ctl.begin_restore_backup(&file) else {
+        panic!("a decode job");
+    };
+    let ArchiveEnd::Again(apply) = r.ctl.finish_archive(decode.run()) else {
+        panic!("the write goes to a worker");
+    };
+    assert!(r.ctl.store().writes_paused());
+    r.ctl.lock_now();
+    assert!(r.ctl.library_locked());
+    let job = r
+        .ctl
+        .begin_unlock_with_password(password())
+        .expect("checked")
+        .expect("locked");
+    assert_eq!(
+        r.ctl.finish_master(run_elsewhere(job)),
+        Err(MasterProblem::Failed)
+    );
+    assert!(r.ctl.library_locked(), "still locked, nothing half done");
+
+    assert!(matches!(
+        r.ctl.finish_archive(apply.run()),
+        ArchiveEnd::Imported(true)
+    ));
+    assert!(!r.ctl.store().writes_paused());
+    r.ctl.unlock_with_password(password()).expect("unlock");
+    assert!(!r.ctl.library_locked());
+}
+
+/// Audit A2-2 without a master password: the Windows account alone opens the backup's key.
+#[test]
+fn a_backup_without_a_password_restores_into_a_fresh_library_at_once() {
+    let mut r = rig();
+    assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+    let (mut fresh, _dir) = fresh_library(&r);
+
+    assert!(fresh.restore_backup(&file));
+    assert!(!fresh.unlock_prompt_open());
+    assert_eq!(fresh.master_password_state(), MasterState::NotSet);
+    assert_eq!(vault_code(&fresh).as_deref(), Some(SECRET));
+}
+
+/// Audit A2-2: another Windows account (other key protection) opens nothing of the backup.
+#[test]
+fn another_account_does_not_read_the_sensitive_items_of_a_backup() {
+    let mut r = rig();
+    assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+    let data = tempfile::tempdir().expect("dir");
+    let mut other = start(&SharedProvider::new(), data.path(), &r.clock);
+
+    assert!(other.restore_backup(&file), "the rest is restored");
+    assert_eq!(vault_code(&other), None);
+    assert!(other.store().key_history().expect("read").is_none());
+
+    let empty = tempfile::tempdir().expect("dir");
+    let mut other = start_on(&SharedProvider::new(), empty.path(), &r.clock, false);
+    assert!(other.restore_backup(&file));
+    assert_eq!(vault_code(&other), None);
+    assert!(
+        !other.store().key_ring_exists().expect("read"),
+        "a record this account cannot open is not taken over"
+    );
+}
+
+/// Audit A2-2: the new library already made a key of its own (a sensitive item was saved
+/// before the restore). The backup's key joins its key history.
+#[test]
+fn a_library_with_its_own_key_restores_a_backup_of_the_same_account() {
+    let mut r = rig();
+    assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+    let data = tempfile::tempdir().expect("dir");
+    let mut own = start(&r.provider, data.path(), &r.clock);
+    assert!(
+        own.store().key_ring_exists().expect("read"),
+        "the demo's key"
+    );
+    assert_eq!(vault_code(&own), None);
+
+    assert!(own.restore_backup(&file));
+    assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
+}
+
+/// Review of #228, the open follow-up pinned: a library with a key ring of its own restores a
+/// backup whose record is sealed with a master password without asking for it. The rest comes
+/// in, the backup's sensitive items are left out, and the library's own key ring is untouched.
+#[test]
+fn a_library_with_its_own_key_leaves_out_the_sensitive_items_of_a_password_backup() {
+    let mut r = with_password();
+    assert!(r.ctl.backup_now(r.data.path()));
+    let file = backup_files(r.data.path()).remove(0).0;
+    let data = tempfile::tempdir().expect("dir");
+    let mut own = start(&r.provider, data.path(), &r.clock);
+    let record = own.store().key_record().expect("read").expect("own key");
+    let items = own.store().all_items().expect("items").len();
+
+    assert!(own.restore_backup(&file), "the rest is restored");
+    assert!(!own.unlock_prompt_open(), "not asked (follow-up)");
+    assert_eq!(vault_code(&own), None);
+    assert!(own.store().all_items().expect("items").len() >= items);
+    let after = own.store().key_record().expect("read").expect("own key");
+    assert_eq!(after.as_bytes(), record.as_bytes());
+    assert!(own.store().key_history().expect("read").is_none());
+    assert_eq!(own.master_password_state(), MasterState::NotSet);
+    assert!(!own.library_locked());
+}
+
+/// Audit A2-1: a backup made before the password was changed still gives its sensitive items
+/// back afterwards, here into the erased library (which keeps its key and the key history).
+#[test]
+fn a_backup_made_before_a_password_change_restores_afterwards() {
+    let mut r = with_password();
+    assert!(r.ctl.backup_now(r.data.path()));
+    let kept = tempfile::tempdir().expect("dir");
+    let file = kept.path().join("before.snipdeck");
+    std::fs::copy(backup_files(r.data.path()).remove(0).0, &file).expect("copy");
+    let new = support::pw("marble");
+    r.ctl
+        .change_master_password(password(), new, new)
+        .expect("change");
+
+    assert!(r.ctl.erase_library(r.data.path(), false));
+    assert_eq!(vault_code(&r.ctl), None);
+    r.ctl.unlock_with_password(new).expect("unlock");
+    assert!(r.ctl.restore_backup(&file));
+    assert_eq!(vault_code(&r.ctl).as_deref(), Some(SECRET));
+}
+
+/// Audit A2-3: the text typed in a sensitive editor when the library locked comes back when the
+/// password is changed, or removed, from the locked library.
+#[test]
+fn a_parked_editor_comes_back_after_changing_or_removing_the_password_while_locked() {
+    for remove in [false, true] {
+        let mut r = with_password();
+        r.ctl.open_item_editor(r.id);
+        let mut typed = r.ctl.item_editor_view().expect("editor").fields;
+        typed.content = "half-typed new secret".into();
+        r.ctl.item_editor_autosave(&typed);
+        r.advance(IDLE_LOCK);
+        assert!(r.ctl.lock_if_idle());
+        assert!(r.ctl.item_editor_view().is_none());
+
+        if remove {
+            r.ctl.remove_master_password(password()).expect("remove");
+        } else {
+            let new = support::pw("marble");
+            r.ctl
+                .change_master_password(password(), new, new)
+                .expect("change");
+        }
+        let back = r
+            .ctl
+            .item_editor_view()
+            .unwrap_or_else(|| panic!("the editor comes back (remove: {remove})"));
+        assert_eq!(back.fields.content, "half-typed new secret");
+    }
 }
 
 #[test]
@@ -1562,6 +1905,23 @@ fn rebuilding_an_encrypted_library_keeps_its_sensitive_items_readable() {
 }
 
 // ---- Windows Hello unlock (v1.1 slice 8), against the fake Hello ---------------------------------
+/// The earlier data keys go into the rebuilt database with the key record, so backups made
+/// before a password change stay readable after a rebuild (audit A2-1).
+#[test]
+fn a_rebuild_carries_the_key_history() {
+    let mut r = with_password();
+    let new = support::pw("marble");
+    r.ctl
+        .change_master_password(password(), new, new)
+        .expect("change");
+    assert!(r.ctl.store().key_history().expect("read").is_some());
+    assert!(r.ctl.backup_now(r.data.path()));
+    let backup = backup_files(r.data.path()).remove(0).0;
+    assert!(r.ctl.rebuild_from_backup(r.data.path(), &backup));
+    assert!(r.ctl.store().key_history().expect("read").is_some());
+    assert_eq!(vault_code(&r.ctl).as_deref(), Some(SECRET));
+}
+
 #[test]
 fn a_password_step_is_refused_while_a_rebuild_is_salvaging() {
     use snipdeck_app::controller::{ArchiveEnd, Begun};
@@ -1589,8 +1949,16 @@ fn a_password_step_is_refused_while_a_rebuild_is_salvaging() {
         r.ctl.remove_master_password(password()),
         Err(MasterProblem::Failed)
     );
+    // The restore itself is written by a worker too: the refusal holds through it.
+    let ArchiveEnd::Again(write) = r.ctl.finish_archive(job.run()) else {
+        panic!("the restore goes to a worker");
+    };
+    assert_eq!(
+        r.ctl.change_master_password(password(), second, second),
+        Err(MasterProblem::Failed)
+    );
     assert!(matches!(
-        r.ctl.finish_archive(job.run()),
+        r.ctl.finish_archive(write.run()),
         ArchiveEnd::Rebuilt(true)
     ));
     // Afterwards the password is the one it was, and it can be changed.
@@ -2468,23 +2836,4 @@ mod hello {
         assert!(!r.ctl.hello_unlock_available());
         assert!(!r.ctl.settings().hello_unlock);
     }
-}
-
-/// AUDIT3 M5: a daily backup deferred while the library is locked is asked for again once the
-/// library is unlocked (the next 6-hour tick may find it locked again).
-#[test]
-fn a_backup_deferred_by_the_lock_is_due_again_after_the_unlock() {
-    let dir = tempfile::tempdir().unwrap();
-    let mut r = with_password().restart();
-    let now = jiff::Timestamp::UNIX_EPOCH.to_zoned(jiff::tz::TimeZone::UTC);
-    assert!(r.ctl.begin_daily_backup(dir.path(), &now).is_err());
-    assert!(!r.ctl.take_backup_retry(), "nothing before the unlock");
-    let job = r
-        .ctl
-        .begin_unlock_with_password(password())
-        .expect("checked")
-        .expect("locked");
-    assert_eq!(r.ctl.finish_master(run_elsewhere(job)), Ok(()));
-    assert!(r.ctl.take_backup_retry(), "the unlock asks for the backup");
-    assert!(!r.ctl.take_backup_retry(), "once");
 }

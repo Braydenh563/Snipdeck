@@ -342,7 +342,6 @@ fn a_second_request_while_one_runs_says_so_and_the_daily_backup_defers_as_busy()
         .expect_err("deferred behind the running backup");
     assert_eq!(err.cause, Cause::Busy);
     assert!(err.detail.contains("another backup or export"), "{err}");
-    assert_ne!(err, snipdeck_app::maintenance::JobError::deferred());
 
     ctl.finish_archive(running.run());
     assert!(!ctl.archive_busy());
@@ -462,6 +461,193 @@ fn item_count(ctl: &Ctl) -> usize {
     ctl.store().all_items().expect("items").len()
 }
 
+/// Runs `job` and every job that follows it (an import's read is followed by its write), each
+/// as a worker would, and gives the end of the step.
+fn finish(ctl: &mut Ctl, job: archive_job::ArchiveJob) -> ArchiveEnd {
+    match ctl.finish_archive(job.run()) {
+        ArchiveEnd::Again(next) => finish(ctl, next),
+        end => end,
+    }
+}
+
+/// The write job an import's read ends in: nothing is written by the call that returns it.
+fn write_job(ctl: &mut Ctl, read: archive_job::ArchiveJob) -> archive_job::ArchiveJob {
+    match ctl.finish_archive(read.run()) {
+        ArchiveEnd::Again(write) => write,
+        other => panic!("an on-disk library hands the write to a worker, got {other:?}"),
+    }
+}
+
+/// Makes the database refuse the insert that would bring it to `at` items: a write that fails
+/// part-way, after the rows before it went in.
+fn fail_at_item(dir: &std::path::Path, at: usize) {
+    let db = rusqlite::Connection::open(dir.join("snipdeck.db")).expect("db");
+    db.execute_batch(&format!(
+        "CREATE TRIGGER a3_2_fault AFTER INSERT ON items \
+         WHEN (SELECT count(*) FROM items) >= {at} \
+         BEGIN SELECT RAISE(ABORT, 'injected fault'); END;"
+    ))
+    .expect("trigger");
+}
+
+fn clear_fault(dir: &std::path::Path) {
+    let db = rusqlite::Connection::open(dir.join("snipdeck.db")).expect("db");
+    db.execute_batch("DROP TRIGGER a3_2_fault;").expect("drop");
+}
+
+fn list_count(ctl: &Ctl) -> usize {
+    let store = ctl.store();
+    store
+        .boards()
+        .expect("boards")
+        .iter()
+        .map(|b| store.lists(b.id).expect("lists").len())
+        .sum()
+}
+
+fn toast(ctl: &Ctl) -> Option<ToastMessage> {
+    ctl.view().toast.map(|t| t.message)
+}
+
+/// A3-2: the write of an import is a job for a worker. The call that ends the read returns
+/// with nothing written; until the write's outcome is applied the library reads as it was and
+/// refuses edits; afterwards one Undo takes the import back.
+#[test]
+fn an_import_is_written_by_a_worker_while_the_library_reads_on_and_refuses_edits() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let src = tempfile::tempdir().expect("src");
+    let source = notes(src.path(), &["alpha text", "beta text"]);
+    let before = item_count(&ctl);
+
+    let read = job(ctl.begin_apply_import(&source));
+    let write = write_job(&mut ctl, read);
+    assert_eq!(write.op(), archive_job::ArchiveOp::Apply);
+    assert_eq!(item_count(&ctl), before, "the UI thread wrote nothing");
+    assert!(ctl.archive_busy());
+    assert_eq!(ctl.archive_busy_op(), 3, "the Import button stays busy");
+    assert!(ctl.store().writes_paused());
+    assert!(matches!(ctl.begin_apply_import(&source), Begun::Refused));
+
+    // An edit meanwhile is refused at once and changes nothing.
+    ctl.open_new_item(Origin::Panel);
+    let v = ctl.item_editor_view().expect("editor");
+    ctl.item_editor_save(&EditorInput {
+        title: "typed during the write".to_owned(),
+        content: "typed during the write".to_owned(),
+        ..v.fields.clone()
+    });
+    assert_eq!(item_count(&ctl), before, "the edit was refused");
+    assert!(ctl.item_editor_open(), "what was typed stays in the editor");
+    assert_eq!(toast(&ctl), Some(ToastMessage::NotSaved));
+    ctl.toast_dismiss();
+
+    // The worker: another thread, its own connection, beside the open library.
+    let done = std::thread::spawn(move || write.run())
+        .join()
+        .expect("worker");
+    assert!(ctl.store().writes_paused(), "until the outcome is applied");
+    assert!(matches!(
+        ctl.finish_archive(done),
+        ArchiveEnd::Imported(true)
+    ));
+    assert_eq!(toast(&ctl), Some(ToastMessage::Imported { items: 2 }));
+    assert_eq!(item_count(&ctl), before + 2);
+    assert!(!ctl.archive_busy());
+    assert!(!ctl.store().writes_paused());
+
+    // One Undo removes exactly what the import added.
+    ctl.undo();
+    assert_eq!(item_count(&ctl), before);
+}
+
+#[test]
+fn a_write_that_fails_part_way_leaves_the_library_as_it_was() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let src = tempfile::tempdir().expect("src");
+    let source = notes(src.path(), &["one text", "two text", "three text"]);
+    let before = item_count(&ctl);
+    let boards = ctl.store().boards().expect("boards").len();
+    let lists = list_count(&ctl);
+
+    let read = job(ctl.begin_apply_import(&source));
+    let write = write_job(&mut ctl, read);
+    // The second of the three new items is refused: the board, the list and the first item
+    // have gone in by then.
+    fail_at_item(dir.path(), before + 2);
+    assert!(matches!(
+        ctl.finish_archive(write.run()),
+        ArchiveEnd::Imported(false)
+    ));
+    assert!(matches!(toast(&ctl), Some(ToastMessage::ImportFailed(_))));
+    assert_eq!(item_count(&ctl), before, "no item of the import stays");
+    assert_eq!(ctl.store().boards().expect("boards").len(), boards);
+    assert_eq!(list_count(&ctl), lists);
+    assert!(!ctl.archive_busy());
+
+    // The library is editable again, and Undo has no import to take back.
+    clear_fault(dir.path());
+    add_item(&mut ctl, "typed afterwards");
+    assert_eq!(item_count(&ctl), before + 1);
+    ctl.undo();
+    assert_eq!(
+        item_count(&ctl),
+        before,
+        "Undo took the typed item, nothing else"
+    );
+    // The same import then goes through whole.
+    let again = job(ctl.begin_apply_import(&source));
+    assert!(matches!(
+        finish(&mut ctl, again),
+        ArchiveEnd::Imported(true)
+    ));
+    assert_eq!(item_count(&ctl), before + 3);
+}
+
+#[test]
+fn a_worker_that_stops_before_it_commits_leaves_the_library_as_it_was_and_editable() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let src = tempfile::tempdir().expect("src");
+    let source = notes(src.path(), &["one text", "two text"]);
+    let before = item_count(&ctl);
+
+    let read = job(ctl.begin_apply_import(&source));
+    let write = write_job(&mut ctl, read);
+    // No thread could be started, or the work panicked: the job never ran to its commit.
+    drop(write);
+    assert!(matches!(
+        ctl.finish_archive(archive_job::ArchiveDone::failed(
+            archive_job::ArchiveOp::Apply
+        )),
+        ArchiveEnd::Imported(false)
+    ));
+    assert!(matches!(toast(&ctl), Some(ToastMessage::ImportFailed(_))));
+    assert_eq!(item_count(&ctl), before);
+    assert!(!ctl.archive_busy());
+    add_item(&mut ctl, "typed afterwards");
+    assert_eq!(item_count(&ctl), before + 1);
+}
+
+#[test]
+fn quitting_while_an_import_is_being_written_keeps_all_of_it_or_none() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let src = tempfile::tempdir().expect("src");
+    let source = notes(src.path(), &["one text", "two text"]);
+    let before = item_count(&ctl);
+
+    let read = job(ctl.begin_apply_import(&source));
+    let write = write_job(&mut ctl, read);
+    ctl.abandon_unfinished_archive();
+    drop(ctl);
+    // Never run: nothing. (Run to its commit after the controller is gone: all of it.)
+    drop(write);
+    let store = Store::open(dir.path()).expect("reopen");
+    assert_eq!(store.all_items().expect("items").len(), before);
+}
+
 #[test]
 fn an_import_reads_on_a_worker_previews_the_same_as_it_adds_and_a_second_start_waits() {
     let dir = tempfile::tempdir().expect("dir");
@@ -481,7 +667,7 @@ fn an_import_reads_on_a_worker_previews_the_same_as_it_adds_and_a_second_start_w
 
     let apply = job(ctl.begin_apply_import(&source));
     assert!(matches!(
-        ctl.finish_archive(apply.run()),
+        finish(&mut ctl, apply),
         ArchiveEnd::Imported(true)
     ));
     assert_eq!(item_count(&ctl), before + preview.items);
@@ -503,7 +689,7 @@ fn an_item_made_between_the_read_and_the_apply_is_still_skipped_as_a_duplicate()
     // Typed while the worker reads: the file's first text is now in the library.
     add_item(&mut ctl, "typed meanwhile");
     assert!(matches!(
-        ctl.finish_archive(apply.run()),
+        finish(&mut ctl, apply),
         ArchiveEnd::Imported(true)
     ));
     assert_eq!(

@@ -10,7 +10,9 @@ use snipdeck_core::{BlobRef, Content, FormatKind, ItemId};
 
 use crate::batch::Post;
 use crate::codec::{id_bytes, id_from};
-use crate::crypto::{DataKey, KeyRecord, KeyRing, Rotation, Slot, decrypt_payload};
+use crate::crypto::{
+    DataKey, KeyRecord, KeyRing, Rotation, Slot, decrypt_payload, open_history, seal_history,
+};
 use crate::items::{Written, load_formats, write_formats};
 use crate::store::begin;
 use crate::{Error, Result, Store};
@@ -32,6 +34,24 @@ fn stored_record(conn: &Connection) -> Result<KeyRecord> {
             id: "1".to_owned(),
         })?;
     Ok(KeyRecord::from_bytes(bytes)?)
+}
+
+fn stored_history(conn: &Connection) -> Result<Option<Vec<u8>>> {
+    Ok(conn
+        .query_row("SELECT history FROM key_ring WHERE id = 1", [], |r| {
+            r.get(0)
+        })
+        .optional()?
+        .flatten())
+}
+
+/// The keys the library was sealed under before `current`, newest first. A history that
+/// `current` does not open (damaged, or from another key) counts as empty: it must not stand in
+/// the way of an unlock or a password change.
+fn older_keys(conn: &Connection, current: &DataKey) -> Result<Vec<DataKey>> {
+    Ok(stored_history(conn)?
+        .and_then(|bytes| open_history(current, &bytes).ok())
+        .unwrap_or_default())
 }
 
 /// Encrypts every sensitive item whose content is still plain text (made sensitive before
@@ -67,8 +87,9 @@ fn seal_in_transaction(
     blobs: &mut crate::blobs::Blobs,
     key: &DataKey,
     new_record: Option<&KeyRecord>,
+    paused: bool,
 ) -> Result<(usize, Vec<BlobRef>, usize)> {
-    let tx = begin(conn)?;
+    let tx = begin(conn, paused)?;
     if let Some(record) = new_record {
         tx.execute(
             "INSERT INTO key_ring (id, record) VALUES (1, ?1)",
@@ -82,15 +103,17 @@ fn seal_in_transaction(
 }
 
 /// One transaction: re-seals every encrypted item and Recent entry from `old` to `new` and
-/// replaces the key record. Returns the blobs that held old envelopes.
+/// replaces the key record. `old` joins the key history, re-sealed under `new`, so a backup made
+/// before the change still restores. Returns the blobs that held old envelopes.
 fn reseal_in_transaction(
     conn: &mut Connection,
     blobs: &mut crate::blobs::Blobs,
     old: &DataKey,
     new: &DataKey,
     record: &KeyRecord,
+    paused: bool,
 ) -> Result<Vec<BlobRef>> {
-    let tx = begin(conn)?;
+    let tx = begin(conn, paused)?;
     let ids: Vec<Vec<u8>> = tx
         .prepare("SELECT id FROM items WHERE encrypted = 1")?
         .query_map([], |r| r.get(0))?
@@ -104,9 +127,14 @@ fn reseal_in_transaction(
         write_formats(&tx, blobs, id, &plain, Some(new))?;
     }
     stale.extend(crate::recent::reseal(&tx, blobs, old, new)?);
+    let mut history = older_keys(&tx, old)?;
+    let retired = old.duplicate().ok_or_else(|| {
+        Error::Invalid("the old key could not be kept for earlier backups".to_owned())
+    })?;
+    history.insert(0, retired);
     tx.execute(
-        "UPDATE key_ring SET record = ?1, previous = NULL WHERE id = 1",
-        [record.as_bytes()],
+        "UPDATE key_ring SET record = ?1, previous = NULL, history = ?2 WHERE id = 1",
+        rusqlite::params![record.as_bytes(), seal_history(new, &history)?],
     )?;
     tx.commit()?;
     Ok(stale)
@@ -164,7 +192,7 @@ impl Store {
 
     /// The stored key record (the wrapped data key), if encryption was set up. It is safe to copy:
     /// useless without the OS binding and the master password. Erasing a library uses it to keep
-    /// the key while everything else goes ([`Store::restore_key_record`]).
+    /// the key while everything else goes ([`Store::adopt_key_record`]).
     pub fn key_record(&self) -> Result<Option<KeyRecord>> {
         if !ring_exists(&self.conn)? {
             return Ok(None);
@@ -172,20 +200,108 @@ impl Store {
         stored_record(&self.conn).map(Some)
     }
 
-    /// Stores `record` as this library's key record, locked. Fails with
-    /// [`Error::AlreadyExists`] if a key ring exists; nothing changes on error.
-    pub fn restore_key_record(&mut self, record: &KeyRecord) -> Result<()> {
+    /// The key history as stored: the data keys the library was sealed under before the last
+    /// password changes, sealed under the current one (`docs/crypto.md`). Safe to copy into a
+    /// backup beside [`Store::key_record`]: it opens nothing without the current data key.
+    /// `None` when there is no key ring or no key was ever replaced.
+    pub fn key_history(&self) -> Result<Option<Vec<u8>>> {
+        stored_history(&self.conn)
+    }
+
+    /// The data keys the library was sealed under before the current one, newest first, for
+    /// restoring a backup made before a password change. Empty while locked.
+    pub fn older_keys(&self) -> Result<Vec<DataKey>> {
+        match &self.key {
+            Some(key) => older_keys(&self.conn, key),
+            None => Ok(Vec::new()),
+        }
+    }
+
+    /// Stores `record` and the key history that goes with it (both as a backup carries them)
+    /// as this library's key ring, locked: what a library with no key ring does before it
+    /// restores a backup. A `history` that is not one is left out.
+    ///
+    /// Fails with [`Error::AlreadyExists`] if a key ring exists; nothing changes on error.
+    pub fn adopt_key_record(&mut self, record: &KeyRecord, history: Option<&[u8]>) -> Result<()> {
+        if self.paused {
+            return Err(Error::Paused);
+        }
         if self.key_ring_exists()? {
             return Err(Error::AlreadyExists {
                 entity: "key ring",
                 id: "1".to_owned(),
             });
         }
+        let history = history.filter(|h| crate::crypto::is_history(h));
         self.conn.execute(
-            "INSERT INTO key_ring (id, record) VALUES (1, ?1)",
-            [record.as_bytes()],
+            "INSERT INTO key_ring (id, record, history) VALUES (1, ?1, ?2)",
+            rusqlite::params![record.as_bytes(), history],
         )?;
         Ok(())
+    }
+
+    /// Adds `key`, the data key of a backup from another key ring (opened from the record the
+    /// backup carries), to this library's key history, with the older keys in that backup's
+    /// own `history`: the backup then restores like one of this library's. Returns whether
+    /// anything was added. With the history full, `key` replaces the oldest key and the
+    /// backup's older keys are left out. Fails with [`Error::EncryptionLocked`] while locked and
+    /// with [`Error::Paused`] while writes are paused.
+    pub fn remember_key(&mut self, key: DataKey, history: Option<&[u8]>) -> Result<bool> {
+        if self.paused {
+            return Err(Error::Paused);
+        }
+        let Some(current) = &self.key else {
+            return Err(Error::EncryptionLocked);
+        };
+        let mut known = older_keys(&self.conn, current)?;
+        let theirs = history
+            .and_then(|h| open_history(&key, h).ok())
+            .unwrap_or_default();
+        let max = crate::crypto::HISTORY_MAX;
+        let is_new = |known: &[DataKey], candidate: &DataKey| {
+            !candidate.same_as(current) && !known.iter().any(|k| k.same_as(candidate))
+        };
+        let mut added = false;
+        // The backup's own key is what the restore that follows needs: with the history full,
+        // the oldest key makes room for it.
+        if is_new(&known, &key) {
+            known.truncate(max - 1);
+            known.push(key);
+            added = true;
+        }
+        // Its older keys take free room only.
+        for candidate in theirs {
+            if known.len() < max && is_new(&known, &candidate) {
+                known.push(candidate);
+                added = true;
+            }
+        }
+        if !added {
+            return Ok(false);
+        }
+        self.conn.execute(
+            "UPDATE key_ring SET history = ?1 WHERE id = 1",
+            [seal_history(current, &known)?],
+        )?;
+        Ok(true)
+    }
+
+    /// The payloads of an encrypted item as they are stored, `SNENC2` envelopes bound to the
+    /// item and slot, for a backup written while the library is locked. `None` for an item
+    /// that is not encrypted. Read the contents with [`BlobStore::read`](crate::BlobStore::read).
+    pub fn sealed_formats(&self, id: ItemId) -> Result<Option<snipdeck_core::Formats>> {
+        let encrypted: Option<bool> = self
+            .conn
+            .query_row(
+                "SELECT encrypted FROM items WHERE id = ?1",
+                [id_bytes(id)],
+                |r| r.get(0),
+            )
+            .optional()?;
+        match encrypted {
+            Some(true) => load_formats(&self.conn, id_bytes(id)).map(Some),
+            _ => Ok(None),
+        }
     }
 
     /// Sets up encryption of sensitive items: makes a new data key, stores the record
@@ -286,7 +402,14 @@ impl Store {
             ));
         }
         let mark = self.blobs.mark();
-        let resealed = reseal_in_transaction(&mut self.conn, &mut self.blobs, &old, &new, &record);
+        let resealed = reseal_in_transaction(
+            &mut self.conn,
+            &mut self.blobs,
+            &old,
+            &new,
+            &record,
+            self.paused,
+        );
         let stale = match resealed {
             Ok(stale) => {
                 self.blobs.end_log();
@@ -366,7 +489,13 @@ impl Store {
         // The envelope blobs are files: when the transaction fails they must go with it, as in
         // `Store::transaction`.
         let mark = self.blobs.mark();
-        let sealed = seal_in_transaction(&mut self.conn, &mut self.blobs, &key, new_record);
+        let sealed = seal_in_transaction(
+            &mut self.conn,
+            &mut self.blobs,
+            &key,
+            new_record,
+            self.paused,
+        );
         let (encrypted, old, recent) = match sealed {
             Ok(done) => {
                 self.blobs.end_log();
