@@ -169,6 +169,20 @@ class Check(Base):
                 self.assertIn(path.name + ":1", out)
         self.assertEqual(self.p.run("check")[0], 0)
 
+    def test_extract_refuses_a_po_with_conflict_markers_but_regenerates_a_pot(self):
+        po = i18n.po_path("de")
+        good = po.read_text(encoding="utf-8")
+        po.write_text("<<<<<<< HEAD\n" + good, encoding="utf-8")
+        code, out = self.p.run("extract")
+        self.assertEqual(code, 1, out)
+        self.assertIn("conflict markers", out)
+        self.assertTrue(po.read_text(encoding="utf-8").startswith("<<<<<<<"), "the .po must be left as it was")
+        po.write_text(good, encoding="utf-8")
+        pot = i18n.ROOT / "lang" / "snipdeck-ui.pot"
+        pot.write_text("<<<<<<< HEAD\n" + pot.read_text(encoding="utf-8"), encoding="utf-8")
+        self.assertEqual(self.p.run("extract")[0], 0)
+        self.assertEqual(self.p.run("check")[0], 0)
+
     def test_a_marker_that_is_not_at_the_line_start_is_fine(self):
         path = i18n.po_path("de")
         path.write_text(path.read_text(encoding="utf-8") + '# a ======= b\n msgid "<<<<<<<"\n', encoding="utf-8")

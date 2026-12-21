@@ -13152,7 +13152,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `scripts/test_bump_version.py` | 6 |
 | `scripts/test_check_ci_green.py` | 13 |
 | `scripts/test_check_release_pin.py` | 11 |
-| `scripts/test_i18n.py` | 37 |
+| `scripts/test_i18n.py` | 38 |
 | `scripts/test_installer_check.py` | 33 |
 | `scripts/test_launcher_zip.py` | 7 |
 | `scripts/test_msix_manifest.py` | 16 |
