@@ -270,14 +270,16 @@ component SectionTitle inherits Rectangle {
     in property <string> action-tip;
     callback acted();
     height: Space.s6;
-    if root.action != "": Button {
-        x: parent.width - self.width - Space.s2;
-        y: (parent.height - self.height) / 2;
-        text: root.action;
-        size: ButtonSize.sm;
-        variant: ButtonVariant.ghost;
-        tooltip: root.action-tip;
-        clicked => { root.acted(); }
+    if root.action != "": HorizontalLayout {
+        alignment: end;
+        padding-right: Space.s2;
+        Button {
+            text: root.action;
+            size: ButtonSize.sm;
+            variant: ButtonVariant.ghost;
+            tooltip: root.action-tip;
+            clicked => { root.acted(); }
+        }
     }
     Text {
         x: Space.s2;
