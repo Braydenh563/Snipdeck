@@ -144,7 +144,13 @@ fn panel_at_floor(scale: f32, tabs: usize) -> (Harness<PanelWindow>, f32) {
     let _ = probe.render_settled();
     let width = probe.component.get_floor_width().max(320.0).ceil();
     drop(probe);
-    let h = Harness::new(PanelWindow::new, width as u32, 700);
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a small positive pixel width"
+    )]
+    let panel_w = width as u32;
+    let h = Harness::new(PanelWindow::new, panel_w, 700);
     h.component.global::<SystemLook<'_>>().set_text_scale(scale);
     panel::populate(&h.component);
     if tabs > 0 {
@@ -271,7 +277,13 @@ fn the_main_minimum_never_exceeds_the_room_the_screen_gives() {
         assert!(mw <= room_w + 0.5, "min width {mw} over the room {room_w}");
         assert!(mh > 400.0, "min height {mh} is not a usable window");
 
-        let h = Harness::new(MainWindow::new, mw as u32, mh as u32);
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "small positive pixel sizes"
+        )]
+        let (win_w, win_h) = (mw as u32, mh as u32);
+        let h = Harness::new(MainWindow::new, win_w, win_h);
         h.component.global::<SystemLook<'_>>().set_text_scale(2.25);
         h.component.set_room_w(room_w);
         h.component.set_room_h(room_h);
