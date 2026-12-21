@@ -1,6 +1,6 @@
 # Colours tab and screen eyedropper: build spec (2026-11-12)
 
-Design only. Owner, 2026-10-20: "a colour picker and eyedrop tool that i can use
+Design only. (Since 2026-12-20 the home list is made as "Saved colours", not "Colours": see `docs/design/colours-vs-lists.md`; read "Colours list" below as that list.) Owner, 2026-10-20: "a colour picker and eyedrop tool that i can use
 to copy colours from anywhere on my computer and then I can get the details like the rgb cmyk, hex etc
 for that colour as well as see accompanying colour schemes and contrast". 2026-11-12: "I like to save
 and copy colours I see for when I do things like web design as I am an interaction design student". Pattern to copy: the Symbols tab (`docs/reviews/symbols-spec.md`). Builder reference files:

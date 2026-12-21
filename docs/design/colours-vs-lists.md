@@ -55,8 +55,7 @@ Plan **2** as the next step if the owner still wants one place for every colour:
 
 - The first save makes the list **Saved colours** (translated in every language).
 - Controls name it: **Save to the Saved colours list (Ctrl+S)**, **Save to Saved colours** (swatch
-  menus), **Open the Saved colours list**, **Remove all** ("Move every colour in the Saved colours
-  list to the Trash").
+  menus), **Open the Saved colours list**, **Remove all** ("Move every colour saved here to the Trash": it names no list).
 - An existing "Colours" list keeps its name and stays the home list (by id, or by its old name when
   the setting is lost). Nothing is renamed behind the owner's back.
 - Not done: the palette chooser of option 2.
