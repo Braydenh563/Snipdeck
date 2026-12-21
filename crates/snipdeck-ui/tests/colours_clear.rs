@@ -18,6 +18,7 @@ use snipdeck_ui::{ColourFormatRow, ColourState, ColourSwatch, PanelWindow, testi
 mod fixture;
 
 const WIDTH: u32 = 260;
+const WIDTH_PX: f32 = 260.0;
 
 fn open() -> Harness<PanelWindow> {
     let h = Harness::new(PanelWindow::new, WIDTH, 900);
@@ -76,7 +77,7 @@ fn clear_and_remove_all_show_only_with_colours_fit_the_panel_and_report_their_cl
         let b = &found[0];
         let (at, size) = (b.absolute_position(), b.size());
         assert!(
-            at.x >= 0.0 && at.x + size.width <= WIDTH as f32 && size.height >= 24.0,
+            at.x >= 0.0 && at.x + size.width <= WIDTH_PX && size.height >= 24.0,
             "{label} lies in the Panel and is 24px tall or more: {at:?} {size:?}"
         );
         assert_eq!(b.accessible_description().as_deref(), Some(tip), "{label}");
