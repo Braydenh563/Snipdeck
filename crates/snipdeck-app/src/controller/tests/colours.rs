@@ -405,11 +405,39 @@ fn a_list_an_older_version_named_colours_stays_the_home_and_keeps_its_name() {
     let board = w.ctl.store().boards().unwrap()[0].id;
     let lists = w.ctl.store().lists(board).unwrap();
     assert_eq!(
-        lists.iter().filter(|l| l.id == old).map(|l| l.name.as_str()).collect::<Vec<_>>(),
+        lists
+            .iter()
+            .filter(|l| l.id == old)
+            .map(|l| l.name.as_str())
+            .collect::<Vec<_>>(),
         ["Colours"],
         "the list keeps the name it has"
     );
     assert!(lists.iter().all(|l| l.name.as_str() != "Saved colours"));
+}
+
+/// Both names exist (an old "Colours" list and a newer "Saved colours" one) and the setting is gone: the current name
+/// wins, and the old list is left as it is (review: the precedence had no test).
+#[test]
+fn with_both_names_and_no_setting_the_list_named_saved_colours_is_the_home() {
+    let mut w = world();
+    w.ctl.set_colours_list_name("Colours", "");
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
+    let old = colours_list(&w).unwrap();
+    w.ctl.update_settings(|s| s.colour_save_list = None);
+    // No list has the new name yet and the legacy name is not known: a "Saved colours" list is made.
+    w.ctl.set_colours_list_name("Saved colours", "");
+    let red = Rgba8::rgb(255, 0, 0);
+    assert!(w.ctl.save_colour(red, SaveTarget::Home));
+    let new = colours_list(&w).unwrap();
+    assert_ne!(new, old);
+    // Now both exist, the legacy name is known and the setting is gone.
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    w.ctl.update_settings(|s| s.colour_save_list = None);
+    assert!(w.ctl.save_colour(Rgba8::rgb(0, 255, 0), SaveTarget::Home));
+    assert_eq!(colours_list(&w), Some(new));
+    assert_eq!(items_of(&w, new).len(), 2);
+    assert_eq!(items_of(&w, old).len(), 1, "the old list is untouched");
 }
 
 #[test]

@@ -300,7 +300,13 @@ fn a_list_replaced_by_one_of_the_same_name_is_where_save_to_puts_the_colour() {
     r.settle();
     let targets = r.state().get_save_targets();
     let at = (0..targets.row_count())
-        .find(|i| targets.row_data(*i).unwrap().text.ends_with("Saved colours"))
+        .find(|i| {
+            targets
+                .row_data(*i)
+                .unwrap()
+                .text
+                .ends_with("Saved colours")
+        })
         .expect("a Saved colours entry");
     r.state().invoke_input_edited("#00ff00".into());
     r.state().invoke_save(i32::try_from(at).unwrap());
