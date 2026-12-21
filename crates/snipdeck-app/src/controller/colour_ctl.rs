@@ -1,5 +1,5 @@
 //! The Colours tab: the current colour, using it (paste or copy a format), the recents, and saving
-//! colours as Text items (to the home "Colours" list or any list). The maths is
+//! colours as Text items (to the home "Saved colours" list or any list). The maths is
 //! [`snipdeck_colour`]; this file only joins it to the clipboard, the settings and the library.
 //! Docs: `docs/reviews/colour-spec.md` (D2, D6a, D7, D9).
 
@@ -71,6 +71,8 @@ pub struct ColourView {
     pub recents: Vec<Rgba8>,
     /// The newest colours of the home list, newest first.
     pub saved: Vec<Rgba8>,
+    /// How many colours the home list holds (Remove all takes them all, not only the strip).
+    pub saved_total: usize,
     /// The picker is open.
     pub picker_open: bool,
     /// Wheel or square.
@@ -106,6 +108,7 @@ where
             scheme: self.settings.colour_scheme,
             recents: ColourRecents::from_saved(&self.settings.colours_recent).list(),
             saved: self.saved_colours().into_iter().map(|(_, c)| c).collect(),
+            saved_total: self.saved_total(),
             has_saved_list: self.home_list_id().is_some(),
             picker_open: self.settings.colour_adjust_open,
             style: self.settings.colour_picker_style,
@@ -113,11 +116,69 @@ where
         }
     }
 
-    /// Sets the words the home list is named in the language shown ("Colours"); the controller
-    /// has no `@tr`.
-    pub fn set_colours_list_name(&mut self, name: &str) {
+    /// Sets the words the home list is named in the language shown ("Saved colours"), and the
+    /// name older versions made it under ("Colours", still found); the controller has no `@tr`.
+    pub fn set_colours_list_name(&mut self, name: &str, legacy: &str) {
         name.clone_into(&mut self.colours_list_name);
+        legacy.clone_into(&mut self.colours_list_legacy_name);
         self.clear_colour_caches();
+        self.rename_legacy_home_list();
+    }
+
+    /// Once per settings file: the home list that still carries the name older versions gave it
+    /// ("Colours", in English or in the language shown) is renamed to the current name ("Saved
+    /// colours"), so the words on the tab name a list that exists. Only the home list, only the
+    /// exact old default, and only a list that holds a colour (a list the user made and called
+    /// "Colours" for notes stays), never onto a name another list already has, a list the user
+    /// renamed stays. Not an undo step (a migration, not an edit). The flag is set once a home
+    /// list was looked at (renamed or not), so a later rename back to "Colours" sticks; with no
+    /// home list yet, or a store that could not be read, the check runs again next time.
+    fn rename_legacy_home_list(&mut self) {
+        let (name, legacy) = (&self.colours_list_name, &self.colours_list_legacy_name);
+        if self.settings.colours_list_renamed
+            || name.is_empty()
+            || legacy.is_empty()
+            || name == legacy
+        {
+            return;
+        }
+        let Some(id) = self.home_list_id() else {
+            return;
+        };
+        let Ok(mut list) = self.store.list(id) else {
+            return;
+        };
+        let old = list.name.as_str();
+        let taken = self.store.boards().is_ok_and(|boards| {
+            boards.iter().any(|b| {
+                self.store
+                    .lists(b.id)
+                    .is_ok_and(|ls| ls.iter().any(|l| l.name.as_str() == name.as_str()))
+            })
+        });
+        let holds_colour = self
+            .store
+            .items(id)
+            .is_ok_and(|items| items.iter().any(|i| colour_of(i).is_some()));
+        let mut renamed = false;
+        if (old == legacy.as_str() || old == "Colours")
+            && holds_colour
+            && !taken
+            && let Ok(new_name) = Name::new(name.as_str())
+        {
+            list.name = new_name;
+            list.updated_at = self.clock.now();
+            renamed = self.store.update_list(&list).is_ok();
+            if !renamed {
+                return;
+            }
+        }
+        self.update_settings(|s| s.colours_list_renamed = true);
+        if renamed {
+            self.clear_colour_caches();
+            self.main.mark_stale();
+            self.library_changed();
+        }
     }
 
     /// Makes `c` the colour being looked at. Not a use: no recents push.
@@ -318,7 +379,7 @@ where
                     .collect()
             })
             .unwrap_or_default();
-        self.trash_items(&ids);
+        self.trash_items_with(&ids, |count| ToastMessage::SavedColoursTrashed { count });
     }
 
     /// Forgets every recently used emoji, symbol and colour ("Clear recently used emoji and
@@ -526,7 +587,8 @@ where
     }
 
     /// The home list that exists now: the remembered one, else the first list on any board that
-    /// carries the home name (an import, or settings lost, leaves such a list behind).
+    /// carries the home name (an import, or settings lost, leaves such a list behind), else the
+    /// first that carries the name older versions gave it.
     fn home_list_id(&self) -> Option<ListId> {
         if let HomeCache::Known(kept) = self.colour_home_cache.get() {
             return kept;
@@ -552,17 +614,20 @@ where
         if let Some(list) = remembered {
             return Some(list.id);
         }
-        if self.colours_list_name.is_empty() {
-            return None;
-        }
-        self.store.boards().ok()?.iter().find_map(|board| {
-            self.store
-                .lists(board.id)
-                .ok()?
-                .into_iter()
-                .find(|l| l.name.as_str() == self.colours_list_name)
-                .map(|l| l.id)
-        })
+        let boards = self.store.boards().ok()?;
+        [&self.colours_list_name, &self.colours_list_legacy_name]
+            .into_iter()
+            .filter(|name| !name.is_empty())
+            .find_map(|name| {
+                boards.iter().find_map(|board| {
+                    self.store
+                        .lists(board.id)
+                        .ok()?
+                        .into_iter()
+                        .find(|l| l.name.as_str() == name.as_str())
+                        .map(|l| l.id)
+                })
+            })
     }
 
     /// The home list: the one [`home_list_id`](Self::home_list_id) finds, else a new list at the
@@ -689,6 +754,16 @@ where
     /// The colour items of the home list, newest first (a save appends), at most 24.
     #[must_use]
     pub fn saved_colours(&self) -> Vec<(ItemId, Rgba8)> {
+        self.saved_cached().0
+    }
+
+    /// How many colour items the home list holds, not only the newest the strip shows.
+    fn saved_total(&self) -> usize {
+        self.saved_cached().1
+    }
+
+    /// The strip and the total, read once until the library changes.
+    fn saved_cached(&self) -> (Vec<(ItemId, Rgba8)>, usize) {
         if let Some(kept) = self.colour_saved_cache.borrow().as_ref() {
             return kept.clone();
         }
@@ -717,24 +792,26 @@ where
         vec![Effect::EditItem(id)]
     }
 
-    fn read_saved_colours(&self) -> Vec<(ItemId, Rgba8)> {
+    /// The newest colours of the home list for the strip, and how many it holds in all.
+    fn read_saved_colours(&self) -> (Vec<(ItemId, Rgba8)>, usize) {
         let Some(list) = self.home_list_id() else {
-            return Vec::new();
+            return (Vec::new(), 0);
         };
         self.store
             .items(list)
             .map(|items| {
-                items
+                let all: Vec<(ItemId, Rgba8)> = items
                     .iter()
                     .rev()
                     .filter_map(|i| colour_of(i).map(|c| (i.id, c)))
-                    .take(SAVED_STRIP)
-                    .collect()
+                    .collect();
+                let total = all.len();
+                (all.into_iter().take(SAVED_STRIP).collect(), total)
             })
             .unwrap_or_default()
     }
 
-    /// Whether the "Colours" list exists.
+    /// Whether the "Saved colours" list exists.
     #[must_use]
     pub fn has_saved_list(&self) -> bool {
         self.home_list_id().is_some()

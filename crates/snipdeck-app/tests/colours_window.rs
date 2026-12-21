@@ -1,5 +1,5 @@
 //! The Panel's Colours tab on the real window, bound to a `Controller` over the demo library:
-//! it opens, shows every format, follows typed and picked colours, saves to the Colours list, and
+//! it opens, shows every format, follows typed and picked colours, saves to the Saved colours list, and
 //! renders (light and dark). Time is a fixed clock. The renders land in `target/colours-shots`
 //! for a look; the assertions measure state and a few pixels.
 
@@ -289,7 +289,7 @@ fn a_hue_slider_value_outside_the_wheel_is_held_at_its_ends_and_nan_is_zero() {
 fn a_list_replaced_by_one_of_the_same_name_is_where_save_to_puts_the_colour() {
     let r = rig(false, (320, 640));
     r.state().invoke_input_edited("#3a7bd5".into());
-    // The first save makes "Colours"; Undo takes it away; the next save makes it again: the same
+    // The first save makes "Saved colours"; Undo takes it away; the next save makes it again: the same
     // name on another id, so nothing the window draws changes. (Saves go through the window, which
     // is what refreshes its Save to… entries.)
     r.state().invoke_save(-1);
@@ -300,8 +300,14 @@ fn a_list_replaced_by_one_of_the_same_name_is_where_save_to_puts_the_colour() {
     r.settle();
     let targets = r.state().get_save_targets();
     let at = (0..targets.row_count())
-        .find(|i| targets.row_data(*i).unwrap().text.ends_with("Colours"))
-        .expect("a Colours entry");
+        .find(|i| {
+            targets
+                .row_data(*i)
+                .unwrap()
+                .text
+                .ends_with("Saved colours")
+        })
+        .expect("a Saved colours entry");
     r.state().invoke_input_edited("#00ff00".into());
     r.state().invoke_save(i32::try_from(at).unwrap());
     r.settle();
@@ -713,7 +719,7 @@ fn the_swatch_menu_has_copy_as_all_formats_save_to_and_remove_and_delete_removes
     );
     r.chord(&[Key::Shift], &key(Key::F10));
     assert_eq!(r.state().get_popup(), 1);
-    // Make current, Copy as…, Save to Colours, Save to…, Remove from recents: the menu opens on the first row
+    // Make current, Copy as…, Save to Saved colours, Save to…, Remove from recents: the menu opens on the first row
     // (blind test 4, M1), so one Down reaches Copy as….
     r.press(&key(Key::DownArrow));
     r.press(&key(Key::Return));
@@ -738,7 +744,7 @@ fn ctrl_s_saves_and_ctrl_shift_s_asks_where_and_ctrl_c_copies() {
     assert_eq!(
         r.ctl.borrow().colour_view().saved,
         vec![Rgba8::rgb(0x3a, 0x7b, 0xd5)],
-        "Ctrl+S saves to Colours"
+        "Ctrl+S saves to Saved colours"
     );
     r.chord(&[Key::Control, Key::Shift], "S");
     assert_eq!(r.state().get_popup(), 3, "Ctrl+Shift+S opens Save to…");

@@ -729,6 +729,9 @@ export global ToastTexts {
     pure public function colour-recents-cleared() -> string {
         return @tr("Recent colours cleared");
     }
+    pure public function saved-colours-trashed(count: int) -> string {
+        return @tr("Moved {} saved colour to the Trash" | "Moved {} saved colours to the Trash" % count, count);
+    }
     // The Panel was docked (1 left, 2 right, 3 top, 4 bottom) or floated (0).
     pure public function dock-set(edge: int) -> string {
         return edge == 1 ? @tr("Panel docked to the left edge") : (edge == 2 ? @tr("Panel docked to the right edge") : (edge == 3 ? @tr("Panel docked to the top edge") : (edge == 4 ? @tr("Panel docked to the bottom edge") : @tr("Panel floats again"))));

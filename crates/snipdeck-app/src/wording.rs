@@ -597,6 +597,7 @@ where
         ToastMessage::ItemsTagged { count: n, added } => t.invoke_items_tagged(count(*n), *added),
         ToastMessage::PickerRecentsCleared => t.invoke_picker_recents_cleared(),
         ToastMessage::ColourRecentsCleared => t.invoke_colour_recents_cleared(),
+        ToastMessage::SavedColoursTrashed { count: n } => t.invoke_saved_colours_trashed(count(*n)),
         ToastMessage::DockSet(edge) => t.invoke_dock_set(match edge {
             None => 0,
             Some(DockEdge::Left) => 1,

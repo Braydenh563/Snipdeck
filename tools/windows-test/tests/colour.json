@@ -125,8 +125,8 @@
     {
       "id": "14",
       "title": "Save the picked colour with Ctrl+S",
-      "do": "Pick the blue square with the eyedropper. In the Colours tab press Ctrl+S. Open the main Snipdeck window and look for a list called Colours. Right-click the saved colour and use Paste as in Notepad.",
-      "expect": "A Colours list exists with the colour as a swatch card; Paste as types an rgb(...) value into Notepad.",
+      "do": "Pick the blue square with the eyedropper. In the Colours tab press Ctrl+S. Open the main Snipdeck window and look for a list called Saved colours (a list an older version named Colours keeps that name). Right-click the saved colour and use Paste as in Notepad.",
+      "expect": "A Saved colours list exists with the colour as a swatch card; Paste as types an rgb(...) value into Notepad.",
       "optional": true
     }
   ]

@@ -1100,6 +1100,9 @@ pub struct Settings {
     pub colour_copy_on_pick: bool,
     /// The list saved colours go to (`ListId` text); `None` or a deleted list: the next save makes one.
     pub colour_save_list: Option<String>,
+    /// The home list an older version named "Colours" has been checked once and renamed to
+    /// "Saved colours" when it still carried the old default: never renamed again.
+    pub colours_list_renamed: bool,
     /// The top-level fields this build does not know, as the file had them: a newer build wrote
     /// them, and they are written back untouched, so running an older build (a portable copy on
     /// two PCs, a rollback) does not drop the newer build's settings (audit A1-6).
@@ -1228,6 +1231,7 @@ impl Default for Settings {
             colour_input_model: snipdeck_colour::InputModel::Hex,
             colour_copy_on_pick: true,
             colour_save_list: None,
+            colours_list_renamed: false,
             later: std::collections::BTreeMap::new(),
         }
     }
@@ -1570,6 +1574,7 @@ impl Settings {
         colour_field!(colour_input_model);
         colour_field!(colour_copy_on_pick);
         colour_field!(colour_save_list);
+        colour_field!(colours_list_renamed);
     }
 
     /// Turns the names an older file kept in `no_paste_apps` into "never paste" rules. Only on
@@ -3306,6 +3311,7 @@ mod tests {
             colour_input_model: InputModel::Cmyk,
             colour_current: "#3a7bd580".to_owned(),
             colour_save_list: Some("0192a3b4-0000-7000-8000-000000000001".to_owned()),
+            colours_list_renamed: true,
             colours_recent: vec![snipdeck_colour::RecentColour {
                 hex: "#3a7bd5".to_owned(),
                 used_at: 1_789_000_000_000,

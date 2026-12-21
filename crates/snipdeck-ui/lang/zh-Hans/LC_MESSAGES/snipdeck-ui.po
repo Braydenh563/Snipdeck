@@ -2545,6 +2545,10 @@ msgid "Moved {} item to {}"
 msgid_plural "Moved {} items to {}"
 msgstr[0] "已将 {} 个片段移到 {}"
 
+msgid "Moved {} saved colour to the Trash"
+msgid_plural "Moved {} saved colours to the Trash"
+msgstr[0] "已将 {} 个已保存的颜色移到回收站"
+
 msgid "Moved “{}” to the Trash"
 msgstr "已将“{}”移到回收站"
 
@@ -2978,9 +2982,6 @@ msgstr "打开发布页面"
 msgid "Open source code"
 msgstr "打开源代码"
 
-msgid "Open the Colours list"
-msgstr "打开“颜色”列表"
-
 msgid "Open the Panel from anywhere"
 msgstr "随处打开面板"
 
@@ -2989,6 +2990,9 @@ msgstr "打开选择器"
 
 msgid "Open the Picker at your cursor"
 msgstr "在光标处打开选择器"
+
+msgid "Open the Saved colours list"
+msgstr "打开“已保存的颜色”列表"
 
 msgid "Open the Support Snipdeck page in your browser"
 msgstr "在浏览器中打开“支持 Snipdeck”页面"
@@ -3560,8 +3564,8 @@ msgstr "正则表达式"
 msgid "Release to dock"
 msgstr "松开即可停靠"
 
-msgid "Remove all"
-msgstr "全部移除"
+msgid "Remove all ({})"
+msgstr "全部移除 ({})"
 
 msgid "Remove formatting"
 msgstr "清除格式"
@@ -3595,6 +3599,10 @@ msgstr "移除此筛选"
 
 msgid "Remove {} from the list"
 msgstr "从列表中移除 {}"
+
+msgid "Remove {} saved colour"
+msgid_plural "Remove all {} saved colours"
+msgstr[0] "移除全部 {} 个已保存的颜色"
 
 msgid "Removed from Recent"
 msgstr "已从“最近”中移除"
@@ -3794,14 +3802,14 @@ msgstr "保存符号或颜色(“符号”和“颜色”标签页)"
 msgid "Save to"
 msgstr "保存到"
 
-msgid "Save to Colours"
-msgstr "保存到“颜色”"
-
-msgid "Save to Colours (Ctrl+S)"
-msgstr "保存到“颜色”（Ctrl+S）"
+msgid "Save to Saved colours"
+msgstr "保存到“已保存的颜色”"
 
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "保存到列表（Ctrl+Shift+S）"
+
+msgid "Save to the Saved colours list (Ctrl+S)"
+msgstr "保存到“已保存的颜色”列表 (Ctrl+S)"
 
 msgid "Save to…"
 msgstr "保存到…"

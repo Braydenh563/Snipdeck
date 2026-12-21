@@ -67,7 +67,9 @@ export global ColourTexts {
     pure public function black() -> string { return @tr("On black"); }
     pure public function other() -> string { return @tr("On this colour"); }
     pure public function use-name(name: string, hex: string) -> string { return @tr("Use {} ({})", name, hex); }
-    pure public function colours-list() -> string { return @tr("Colours"); }
+    pure public function colours-list() -> string { return @tr("Saved colours"); }
+    // The name older versions gave that list: a library that still has it is renamed once, and finds it until then.
+    pure public function colours-list-legacy() -> string { return @tr("Colours"); }
     pure public function scheme-name(i: int) -> string {
         return i == 0 ? @tr("Complementary")
             : i == 1 ? @tr("Analogous")
@@ -166,6 +168,8 @@ export global ColourState {
     in property <string> target;
     in property <bool> eyedropper-available: false;
     in property <bool> has-saved-list: false;
+    // How many colours the home list holds (the strip shows the newest 24): Remove all names it.
+    in property <int> saved-count: 0;
     in property <bool> eyedropper-running: false;
     // "Save to…": every list of every board, then "New list…" and "New palette…" (the host maps the index back).
     in property <[MenuEntry]> save-targets;
@@ -268,32 +272,61 @@ component SectionTitle inherits Rectangle {
     // A small action at the end of the row ("Clear" for the whole section); empty: none.
     in property <string> action;
     in property <string> action-tip;
+    // What the action is called to a screen reader when it draws a short label; empty: the label.
+    in property <string> action-name;
     callback acted();
     // The row grows with a larger text size (the button's height) and never shrinks below 24px.
-    height: max(Space.s6, row.preferred-height);
-    row := HorizontalLayout {
-        padding-left: Space.s2;
-        padding-right: Space.s2;
-        spacing: Space.s1;
-        // The title gives way to the action ("Alle entfernen" in a narrow Panel): it elides, never runs under it.
-        Text {
-            horizontal-stretch: 1;
-            text: root.text;
-            color: Theme.text-secondary;
-            font-family: Fonts.sans;
-            font-size: Type.xs;
-            font-weight: Type.semibold;
-            vertical-alignment: center;
-            overflow: elide;
-            accessible-role: AccessibleRole.text;
+    height: max(Space.s6, col.preferred-height);
+    // The action goes under the title, right-aligned, when both do not fit on one line (a long label, a large text
+    // size, a 260px Panel): the title is never squeezed to an ellipsis and the label is never cut short.
+    property <bool> stacked: root.action != ""
+        && ttl.preferred-width + meter.preferred-width + Space.s1 + 2 * Space.s2 > root.width;
+    // Measures the action's natural width (never drawn).
+    meter := Button {
+        visible: false;
+        text: root.action;
+        size: ButtonSize.sm;
+        variant: ButtonVariant.ghost;
+    }
+    col := VerticalLayout {
+        HorizontalLayout {
+            padding-left: Space.s2;
+            padding-right: Space.s2;
+            spacing: Space.s1;
+            ttl := Text {
+                horizontal-stretch: 1;
+                text: root.text;
+                color: Theme.text-secondary;
+                font-family: Fonts.sans;
+                font-size: Type.xs;
+                font-weight: Type.semibold;
+                vertical-alignment: center;
+                overflow: elide;
+                accessible-role: AccessibleRole.text;
+            }
+            if root.action != "" && !root.stacked: Button {
+                horizontal-stretch: 0;
+                text: root.action;
+                a11y-label: root.action-name;
+                size: ButtonSize.sm;
+                variant: ButtonVariant.ghost;
+                tooltip: root.action-tip;
+                clicked => { root.acted(); }
+            }
         }
-        if root.action != "": Button {
-            horizontal-stretch: 0;
-            text: root.action;
-            size: ButtonSize.sm;
-            variant: ButtonVariant.ghost;
-            tooltip: root.action-tip;
-            clicked => { root.acted(); }
+        if root.stacked: HorizontalLayout {
+            padding-left: Space.s2;
+            padding-right: Space.s2;
+            Rectangle { horizontal-stretch: 1; }
+            Button {
+                horizontal-stretch: 0;
+                text: root.action;
+                a11y-label: root.action-name;
+                size: ButtonSize.sm;
+                variant: ButtonVariant.ghost;
+                tooltip: root.action-tip;
+                clicked => { root.acted(); }
+            }
         }
     }
 }
@@ -1603,10 +1636,13 @@ export component ColoursView inherits Rectangle {
                 }
 
                 // ---- Saved ----------------------------------------------------------------------
-                // Remove all: every colour of the Colours list goes to the Trash as one step (the toast has Undo).
+                // Remove all: every colour of the Saved colours list goes to the Trash as one step (the toast has Undo).
                 SectionTitle {
                     text: @tr("Saved");
-                    action: ColourState.saved.length > 0 ? @tr("Remove all") : "";
+                    // The label stays short ("Remove all (37)": the Panel is 260px wide and the title must stay readable at 150% text);
+                    // a screen reader and the Trash message say it in full.
+                    action: ColourState.saved-count > 0 ? @tr("Remove all ({})", ColourState.saved-count) : "";
+                    action-name: ColourState.saved-count > 0 ? @tr("Remove {} saved colour" | "Remove all {} saved colours" % ColourState.saved-count, ColourState.saved-count) : "";
                     action-tip: @tr("Move every colour saved here to the Trash");
                     acted => {
                         ColourState.saved-cleared();
@@ -1649,7 +1685,7 @@ export component ColoursView inherits Rectangle {
                     Button {
                         text: @tr("Save");
                         size: ButtonSize.sm;
-                        tooltip: @tr("Save to Colours (Ctrl+S)");
+                        tooltip: @tr("Save to the Saved colours list (Ctrl+S)");
                         clicked => { ColourState.save(-1); }
                     }
                     save-to := Button {
@@ -1669,7 +1705,7 @@ export component ColoursView inherits Rectangle {
                         text: @tr("View list");
                         size: ButtonSize.sm;
                         variant: ButtonVariant.ghost;
-                        tooltip: @tr("Open the Colours list");
+                        tooltip: @tr("Open the Saved colours list");
                         enabled: ColourState.has-saved-list;
                         clicked => { ColourState.open-saved(); }
                     }
@@ -1881,7 +1917,7 @@ export component ColoursView inherits Rectangle {
         height: parent.height;
         clicked => { ColourState.popup = 0; }
     }
-    // A chip's menu: Make current, Copy as…, Save to Colours and Save to… (not on a saved swatch), Remove from recents
+    // A chip's menu: Make current, Copy as…, Save to Saved colours and Save to… (not on a saved swatch), Remove from recents
     // (recents only), Edit and Delete (saved swatches only).
     if ColourState.popup == 1: Menu {
         x: min(max(Space.s2, root.popup-x), root.width - self.width - Space.s2);
@@ -1893,7 +1929,7 @@ export component ColoursView inherits Rectangle {
         entries: [
             { text: @tr("Make current") },
             { text: @tr("Copy as…") },
-            { text: @tr("Save to Colours"), hidden: root.popup-group == 1 },
+            { text: @tr("Save to Saved colours"), hidden: root.popup-group == 1 },
             { text: @tr("Save to…"), hidden: root.popup-group == 1 },
             { text: @tr("Remove from recents"), hidden: root.popup-group != 0 },
             { text: @tr("Edit or rename…"), hidden: root.popup-group != 1 },
@@ -1939,7 +1975,7 @@ export component ColoursView inherits Rectangle {
             { text: ColourState.target != "" ? @tr("Paste into {}", ColourState.target) : @tr("Copy") },
             { text: @tr("Copy only"), hidden: ColourState.target == "" },
             { text: @tr("Make default format"), hidden: !ColourState.formats[root.popup-index].can-be-default || ColourState.formats[root.popup-index].is-default },
-            { text: @tr("Save to Colours") },
+            { text: @tr("Save to Saved colours") },
             { text: @tr("Save to…") },
         ];
         init => { self.focus-menu(); }

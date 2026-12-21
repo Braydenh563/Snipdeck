@@ -190,10 +190,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::AddedFileText { .. } => 159,
         ToastMessage::ColourRecentsCleared => 160,
         ToastMessage::BackupNeedsPassword => 161,
+        ToastMessage::SavedColoursTrashed { .. } => 162,
     }
 }
 
-const VARIANTS: usize = 162;
+const VARIANTS: usize = 163;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -457,6 +458,7 @@ fn samples() -> Vec<ToastMessage> {
         M::RecentCleared,
         M::PickerRecentsCleared,
         M::ColourRecentsCleared,
+        M::SavedColoursTrashed { count: 37 },
         M::GroupNeedsList,
         M::GroupColourFilter,
         M::GroupNothing,
@@ -515,7 +517,9 @@ fn samples() -> Vec<ToastMessage> {
             has_backup: false,
         },
         M::ClipboardWatchFailed,
-        M::AlreadySaved { list: s("Colours") },
+        M::AlreadySaved {
+            list: s("Saved colours"),
+        },
         M::NoColourOnClipboard,
         M::EyedropHdrCopied { hex: s("#3a7bd5") },
         M::EyedropRefused,
@@ -903,6 +907,14 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(
             said(ToastMessage::ColourRecentsCleared),
             "Recent colours cleared"
+        );
+        assert_eq!(
+            said(ToastMessage::SavedColoursTrashed { count: 1 }),
+            "Moved 1 saved colour to the Trash"
+        );
+        assert_eq!(
+            said(ToastMessage::SavedColoursTrashed { count: 37 }),
+            "Moved 37 saved colours to the Trash"
         );
         assert_eq!(
             said(ToastMessage::GroupNeedsList),

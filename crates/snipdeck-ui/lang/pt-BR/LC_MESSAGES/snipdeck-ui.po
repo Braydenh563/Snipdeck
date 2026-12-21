@@ -2560,6 +2560,11 @@ msgid_plural "Moved {} items to {}"
 msgstr[0] "{} trecho movido para {}"
 msgstr[1] "{} trechos movidos para {}"
 
+msgid "Moved {} saved colour to the Trash"
+msgid_plural "Moved {} saved colours to the Trash"
+msgstr[0] "{} cor salva movida para a Lixeira"
+msgstr[1] "{} cores salvas movidas para a Lixeira"
+
 msgid "Moved “{}” to the Trash"
 msgstr "“{}” movido para a lixeira"
 
@@ -2994,9 +2999,6 @@ msgstr "Abrir página de versões"
 msgid "Open source code"
 msgstr "Abrir código-fonte"
 
-msgid "Open the Colours list"
-msgstr "Abrir a lista Cores"
-
 msgid "Open the Panel from anywhere"
 msgstr "Abra o painel de qualquer lugar"
 
@@ -3005,6 +3007,9 @@ msgstr "Abrir o seletor"
 
 msgid "Open the Picker at your cursor"
 msgstr "Abrir o seletor no cursor"
+
+msgid "Open the Saved colours list"
+msgstr "Abrir a lista Cores salvas"
 
 msgid "Open the Support Snipdeck page in your browser"
 msgstr "Abrir a página de apoio ao Snipdeck no navegador"
@@ -3579,8 +3584,8 @@ msgstr "Expressão regular"
 msgid "Release to dock"
 msgstr "Solte para encaixar"
 
-msgid "Remove all"
-msgstr "Remover todas"
+msgid "Remove all ({})"
+msgstr "Remover todas ({})"
 
 msgid "Remove formatting"
 msgstr "Remover formatação"
@@ -3614,6 +3619,11 @@ msgstr "Remover este filtro"
 
 msgid "Remove {} from the list"
 msgstr "Remover {} da lista"
+
+msgid "Remove {} saved colour"
+msgid_plural "Remove all {} saved colours"
+msgstr[0] "Remover {} cor salva"
+msgstr[1] "Remover todas as {} cores salvas"
 
 msgid "Removed from Recent"
 msgstr "Removido de Recentes"
@@ -3819,14 +3829,14 @@ msgstr "Salvar o símbolo ou a cor (abas Símbolos e Cores)"
 msgid "Save to"
 msgstr "Salvar em"
 
-msgid "Save to Colours"
-msgstr "Salvar em Cores"
-
-msgid "Save to Colours (Ctrl+S)"
-msgstr "Salvar em Cores (Ctrl+S)"
+msgid "Save to Saved colours"
+msgstr "Salvar em Cores salvas"
 
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "Salvar em uma lista (Ctrl+Shift+S)"
+
+msgid "Save to the Saved colours list (Ctrl+S)"
+msgstr "Salvar na lista Cores salvas (Ctrl+S)"
 
 msgid "Save to…"
 msgstr "Salvar em…"

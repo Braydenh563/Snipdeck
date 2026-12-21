@@ -2560,6 +2560,11 @@ msgid_plural "Moved {} items to {}"
 msgstr[0] "{} Textbaustein nach {} verschoben"
 msgstr[1] "{} Textbausteine nach {} verschoben"
 
+msgid "Moved {} saved colour to the Trash"
+msgid_plural "Moved {} saved colours to the Trash"
+msgstr[0] "{} gespeicherte Farbe in den Papierkorb verschoben"
+msgstr[1] "{} gespeicherte Farben in den Papierkorb verschoben"
+
 msgid "Moved “{}” to the Trash"
 msgstr "Verschoben in den Papierkorb: „{}“"
 
@@ -2994,9 +2999,6 @@ msgstr "Releases-Seite öffnen"
 msgid "Open source code"
 msgstr "Quellcode öffnen"
 
-msgid "Open the Colours list"
-msgstr "Die Liste „Farben“ öffnen"
-
 msgid "Open the Panel from anywhere"
 msgstr "Das Panel von überall öffnen"
 
@@ -3005,6 +3007,9 @@ msgstr "Den Picker öffnen"
 
 msgid "Open the Picker at your cursor"
 msgstr "Die Auswahl an deiner Cursorposition öffnen"
+
+msgid "Open the Saved colours list"
+msgstr "Liste „Gespeicherte Farben“ öffnen"
 
 msgid "Open the Support Snipdeck page in your browser"
 msgstr "Die Snipdeck-Unterstützungsseite im Browser öffnen"
@@ -3579,8 +3584,8 @@ msgstr "Regulärer Ausdruck"
 msgid "Release to dock"
 msgstr "Loslassen zum Andocken"
 
-msgid "Remove all"
-msgstr "Alle entfernen"
+msgid "Remove all ({})"
+msgstr "Alle entfernen ({})"
 
 msgid "Remove formatting"
 msgstr "Formatierung entfernen"
@@ -3614,6 +3619,11 @@ msgstr "Diesen Filter entfernen"
 
 msgid "Remove {} from the list"
 msgstr "{} aus der Liste entfernen"
+
+msgid "Remove {} saved colour"
+msgid_plural "Remove all {} saved colours"
+msgstr[0] "{} gespeicherte Farbe entfernen"
+msgstr[1] "Alle {} gespeicherten Farben entfernen"
 
 msgid "Removed from Recent"
 msgstr "Aus „Zuletzt verwendet“ entfernt"
@@ -3819,14 +3829,14 @@ msgstr "Symbol oder Farbe speichern (Tabs Symbole und Farben)"
 msgid "Save to"
 msgstr "Speichern in"
 
-msgid "Save to Colours"
-msgstr "In Farben speichern"
-
-msgid "Save to Colours (Ctrl+S)"
-msgstr "In Farben speichern (Ctrl+S)"
+msgid "Save to Saved colours"
+msgstr "In „Gespeicherte Farben“ speichern"
 
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr "In einer Liste speichern (Ctrl+Shift+S)"
+
+msgid "Save to the Saved colours list (Ctrl+S)"
+msgstr "In der Liste „Gespeicherte Farben“ speichern (Ctrl+S)"
 
 msgid "Save to…"
 msgstr "Speichern in…"

@@ -317,6 +317,7 @@ impl Glue {
             state.set_previous_label(t.invoke_previous_colour(p.to_hex().into()));
         }
         state.set_has_saved_list(view.has_saved_list);
+        state.set_saved_count(i32::try_from(view.saved_total).unwrap_or(i32::MAX));
         state.set_eyedropper_available(eyedropper.0);
         state.set_eyedropper_running(eyedropper.1);
         // "Save to…": every list of every board, then "New list…" and "New palette…".
@@ -557,7 +558,10 @@ where
             unavailable: texts.invoke_eyedrop_unavailable().to_string(),
             ..snipdeck_platform::eyedrop::EyedropTexts::default()
         });
-        ctl.set_colours_list_name(&texts.invoke_colours_list());
+        ctl.set_colours_list_name(
+            &texts.invoke_colours_list(),
+            &texts.invoke_colours_list_legacy(),
+        );
         ctl.set_starter_words(&crate::wording::starter_words(window));
         ctl.set_pasted_image_title(&texts.invoke_pasted_image_title());
     }
