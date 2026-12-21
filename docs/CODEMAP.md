@@ -13058,7 +13058,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/buttons.rs` | 4 |
 | `crates/snipdeck-ui/tests/colour_reselect.rs` | 2 |
 | `crates/snipdeck-ui/tests/colours_alignment.rs` | 2 |
-| `crates/snipdeck-ui/tests/colours_clear.rs` | 2 |
+| `crates/snipdeck-ui/tests/colours_clear.rs` | 3 |
 | `crates/snipdeck-ui/tests/colours_scroll_logic.rs` | 2 |
 | `crates/snipdeck-ui/tests/deck.rs` | 12 |
 | `crates/snipdeck-ui/tests/deck_logic.rs` | 1 |

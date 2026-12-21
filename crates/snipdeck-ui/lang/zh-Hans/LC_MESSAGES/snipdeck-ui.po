@@ -2456,8 +2456,8 @@ msgstr "将看板 {} 上移"
 msgid "Move down"
 msgstr "下移"
 
-msgid "Move every saved colour in the Colours list to the Trash"
-msgstr "将“颜色”列表中保存的所有颜色移到回收站"
+msgid "Move every colour saved here to the Trash"
+msgstr ""
 
 msgid "Move group to list…"
 msgstr "将分组移到列表…"

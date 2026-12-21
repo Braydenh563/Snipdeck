@@ -2469,8 +2469,8 @@ msgstr "Monter le tableau {}"
 msgid "Move down"
 msgstr "Descendre"
 
-msgid "Move every saved colour in the Colours list to the Trash"
-msgstr "Mettre à la corbeille toutes les couleurs enregistrées de la liste Couleurs"
+msgid "Move every colour saved here to the Trash"
+msgstr ""
 
 msgid "Move group to list…"
 msgstr "Déplacer le groupe vers la liste…"

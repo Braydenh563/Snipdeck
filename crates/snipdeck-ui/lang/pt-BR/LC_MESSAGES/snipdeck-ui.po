@@ -2469,8 +2469,8 @@ msgstr "Mover o quadro {} para cima"
 msgid "Move down"
 msgstr "Mover para baixo"
 
-msgid "Move every saved colour in the Colours list to the Trash"
-msgstr "Mover para a lixeira todas as cores salvas da lista Cores"
+msgid "Move every colour saved here to the Trash"
+msgstr ""
 
 msgid "Move group to list…"
 msgstr "Mover o grupo para a lista…"

@@ -2456,8 +2456,8 @@ msgstr "ボード「{}」を上へ"
 msgid "Move down"
 msgstr "下へ移動"
 
-msgid "Move every saved colour in the Colours list to the Trash"
-msgstr "カラーのリストに保存した色をすべてごみ箱に移動"
+msgid "Move every colour saved here to the Trash"
+msgstr ""
 
 msgid "Move group to list…"
 msgstr "グループをリストに移動…"

@@ -2469,8 +2469,8 @@ msgstr "Board {} nach oben"
 msgid "Move down"
 msgstr "Nach unten"
 
-msgid "Move every saved colour in the Colours list to the Trash"
-msgstr "Alle gespeicherten Farben der Liste „Farben“ in den Papierkorb verschieben"
+msgid "Move every colour saved here to the Trash"
+msgstr ""
 
 msgid "Move group to list…"
 msgstr "Gruppe in Liste verschieben…"

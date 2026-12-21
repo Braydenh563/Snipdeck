@@ -67,7 +67,7 @@ fn clear_and_remove_all_show_only_with_colours_fit_the_panel_and_report_their_cl
         ("Clear", "Clear the recently used colours"),
         (
             "Remove all",
-            "Move every saved colour in the Colours list to the Trash",
+            "Move every colour saved here to the Trash",
         ),
     ] {
         let found = buttons(&h, label);
@@ -117,4 +117,33 @@ fn after_remove_all_the_keyboard_is_on_the_format_rows() {
         h.component.window().dispatch_event(event);
     }
     assert_eq!(used.get(), 0, "Enter reached the first format row");
+}
+
+/// A Remove all that moved nothing (a failed move) leaves the button and the keyboard where they were.
+#[test]
+fn a_remove_all_that_changes_nothing_keeps_the_keyboard_off_the_format_rows() {
+    let h = open();
+    let state = h.component.global::<ColourState<'_>>();
+    state.set_saved(swatches(2));
+    state.set_formats(ModelRc::new(VecModel::from(vec![ColourFormatRow {
+        label: "HEX".into(),
+        value: "#0050c8".into(),
+        is_default: true,
+        can_be_default: true,
+    }])));
+    let used = Rc::new(Cell::new(-1));
+    let u = Rc::clone(&used);
+    state.on_format_used(move |i| u.set(i));
+    let _ = h.render_settled();
+
+    buttons(&h, "Remove all")[0].invoke_accessible_default_action();
+    h.settle();
+    assert_eq!(buttons(&h, "Remove all").len(), 1, "the colours are still there");
+    for event in [
+        WindowEvent::KeyPressed { text: "\n".into() },
+        WindowEvent::KeyReleased { text: "\n".into() },
+    ] {
+        h.component.window().dispatch_event(event);
+    }
+    assert_eq!(used.get(), -1, "Enter did not reach a format row");
 }

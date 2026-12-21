@@ -1603,13 +1603,16 @@ export component ColoursView inherits Rectangle {
                 SectionTitle {
                     text: @tr("Saved");
                     action: ColourState.saved.length > 0 ? @tr("Remove all") : "";
-                    action-tip: @tr("Move every saved colour in the Colours list to the Trash");
+                    action-tip: @tr("Move every colour saved here to the Trash");
                     acted => {
                         ColourState.saved-cleared();
-                        // The button went with the last saved colour: the keyboard goes on to the format rows.
-                        root.focus-text = "";
-                        root.hover-text = "";
-                        root.formats-focus += 1;
+                        // The button went with the last saved colour: the keyboard goes on to the format rows
+                        // (only when they are gone: a failed move leaves the button where it was).
+                        if ColourState.saved.length == 0 {
+                            root.focus-text = "";
+                            root.hover-text = "";
+                            root.formats-focus += 1;
+                        }
                     }
                 }
                 // The palette a "New palette…" save just made: its name, selected, ready to be typed over.

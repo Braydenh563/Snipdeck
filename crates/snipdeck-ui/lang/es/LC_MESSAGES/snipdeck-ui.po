@@ -2469,8 +2469,8 @@ msgstr "Subir el tablero {}"
 msgid "Move down"
 msgstr "Bajar"
 
-msgid "Move every saved colour in the Colours list to the Trash"
-msgstr "Mover a la papelera todos los colores guardados de la lista Colores"
+msgid "Move every colour saved here to the Trash"
+msgstr ""
 
 msgid "Move group to list…"
 msgstr "Mover el grupo a otra lista…"
