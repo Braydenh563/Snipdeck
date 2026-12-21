@@ -795,6 +795,20 @@ fn the_trash_view_restores_deletes_for_good_and_empties() {
     assert_eq!(ctl.store().trashed().unwrap().len(), 0);
 }
 
+/// Audit A2-8: the clock was set back after a delete, so the entry is stamped later than now.
+#[test]
+fn empty_trash_takes_entries_stamped_after_the_clock_too() {
+    let (mut ctl, clock) = rig();
+    ctl.main_screen();
+    ctl.main_select(0, SelectMode::Replace);
+    ctl.main_action(MainAction::Delete, 0);
+    assert_eq!(ctl.store().trashed().unwrap().len(), 1);
+    clock.set("2026-10-10T10:30:00Z".parse().unwrap());
+    ctl.main_empty_trash();
+    assert_eq!(ctl.store().trashed().unwrap().len(), 0);
+    assert_eq!(ctl.main_screen().counts.trash, 0);
+}
+
 #[test]
 fn the_trash_keeps_things_thirty_days_by_the_injected_clock() {
     let (mut ctl, clock) = rig();

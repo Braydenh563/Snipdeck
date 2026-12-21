@@ -34,6 +34,8 @@ serde_json.workspace = true
 i-slint-backend-testing = "=1.18.1"
 # Real emoji art and icons for the Symbols goldens.
 snipdeck-symbols = { path = "../snipdeck-symbols" }
+# The collapsed strip's window region, checked against the drawn tab.
+snipdeck-platform = { path = "../snipdeck-platform" }
 
 [lints]
 workspace = true

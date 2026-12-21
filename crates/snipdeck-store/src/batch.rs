@@ -16,6 +16,7 @@ use snipdeck_core::{
 
 use crate::blobs::{BlobMark, Blobs};
 use crate::crypto::DataKey;
+use crate::fts::TermCache;
 use crate::items::Written;
 use crate::store::{Quiet, begin};
 use crate::triggers::TriggerBook;
@@ -39,6 +40,7 @@ pub(crate) struct Reader<'a> {
     pub blobs: &'a Blobs,
     pub key: Option<&'a DataKey>,
     pub quiet: &'a Quiet,
+    pub terms: &'a TermCache,
 }
 
 /// Work that follows a commit and never fails the commit (review M4): blob bookkeeping,
@@ -109,6 +111,7 @@ impl Access for Store {
             blobs: &self.blobs,
             key: self.key.as_ref(),
             quiet: &self.quiet,
+            terms: &self.terms,
         }
     }
 
@@ -124,6 +127,7 @@ impl Access for Batch<'_> {
             blobs: &*self.guard.blobs,
             key: self.key,
             quiet: self.quiet,
+            terms: self.terms,
         }
     }
 
@@ -206,6 +210,7 @@ pub struct Batch<'a> {
     guard: BlobGuard<'a>,
     key: Option<&'a DataKey>,
     quiet: &'a Quiet,
+    terms: &'a TermCache,
     post: Post,
     /// A failed step could not be undone: the transaction must not commit.
     poisoned: bool,
@@ -241,6 +246,7 @@ impl Store {
                 },
                 key: self.key.as_ref(),
                 quiet: &self.quiet,
+                terms: &self.terms,
                 post: Post::default(),
                 poisoned: false,
             };
@@ -520,7 +526,8 @@ macro_rules! repo_impls {
             }
 
             fn search(&self, query: &Query) -> Result<BodyMatches> {
-                items::search(self.reader().conn, query)
+                let r = self.reader();
+                crate::fts::body_matches(r.conn, r.terms, query)
             }
         }
 

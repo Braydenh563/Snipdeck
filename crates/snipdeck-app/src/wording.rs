@@ -85,6 +85,34 @@ where
     }
 }
 
+/// The name the tray icon's hover text starts with.
+pub const TRAY_NAME: &str = "Snipdeck";
+
+/// The tray menu's words with each global shortcut beside its entry, and the icon's hover text
+/// (the name, then the Panel's and the Picker's shortcut). A shortcut that is off is not shown.
+#[must_use]
+pub fn tray_words<C>(window: &C, hotkeys: &crate::settings::Hotkeys) -> (TrayLabels, String)
+where
+    for<'a> TrayTexts<'a>: Global<'a, C>,
+{
+    let chords = tray_chords(hotkeys);
+    let labels = tray_labels(window).with_chords(&chords);
+    let tooltip = labels.tooltip(TRAY_NAME, &chords);
+    (labels, tooltip)
+}
+
+/// The shortcuts the tray tells about, as they are set now.
+#[must_use]
+pub fn tray_chords(hotkeys: &crate::settings::Hotkeys) -> snipdeck_platform::tray::TrayChords {
+    use crate::settings::HotkeyAction;
+    let text = |action| crate::commands::chord_text(hotkeys, action);
+    snipdeck_platform::tray::TrayChords {
+        panel: text(HotkeyAction::TogglePanel),
+        picker: text(HotkeyAction::Picker),
+        capture: text(HotkeyAction::Capture),
+    }
+}
+
 /// The words of Explorer's right-click entries, from the same global as the tray menu.
 #[must_use]
 pub fn explorer_labels<C>(window: &C) -> snipdeck_platform::explorer_menu::Labels

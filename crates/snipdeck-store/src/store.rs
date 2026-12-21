@@ -12,6 +12,7 @@ use snipdeck_core::BlobRef;
 use crate::blobs::Blobs;
 use crate::codec::{blob_refs, is_valid_name};
 use crate::crypto::DataKey;
+use crate::fts::TermCache;
 use crate::migrations::{self, MIGRATIONS};
 use crate::{Error, Result};
 
@@ -45,6 +46,8 @@ pub struct Store {
     /// Rows changed by "quiet" writes (a use counted, the Recent inbox), which are not part
     /// of [`ItemRepo::change_counter`](crate::ItemRepo::change_counter).
     pub(crate) quiet: Quiet,
+    /// The words the full-text index answered last ([`ItemRepo::search`](crate::ItemRepo::search)).
+    pub(crate) terms: TermCache,
     /// While held, blob files an edit orphans are not deleted but queued here (with whether to
     /// scrub them), so a reader's snapshot taken before the edit can still open them.
     pub(crate) hold: BlobHold,
@@ -318,6 +321,7 @@ impl Store {
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
             key: None,
             quiet: Quiet::default(),
+            terms: TermCache::default(),
             lock: None,
             hold: BlobHold::default(),
             paused: false,
@@ -375,6 +379,7 @@ impl Store {
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
             key: None,
             quiet: Quiet::default(),
+            terms: TermCache::default(),
             hold: BlobHold::default(),
             paused: false,
             lock: None,
@@ -405,6 +410,7 @@ impl Store {
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
             key,
             quiet: Quiet::default(),
+            terms: TermCache::default(),
             hold: BlobHold::default(),
             paused: false,
             lock: None,
@@ -539,6 +545,7 @@ impl Store {
             blobs: Blobs::in_memory(),
             key: None,
             quiet: Quiet::default(),
+            terms: TermCache::default(),
             hold: BlobHold::default(),
             paused: false,
             lock: None,
@@ -613,6 +620,14 @@ impl Store {
             }
         }
         Ok(report)
+    }
+
+    /// How many times [`ItemRepo::search`](crate::ItemRepo::search) asked the full-text index
+    /// since this store was opened. A word of the query that was answered at an earlier key, with
+    /// no write since, is not asked again; the tests count on it.
+    #[must_use]
+    pub fn search_lookups(&self) -> u64 {
+        self.terms.lookups()
     }
 
     /// Starts or ends a hold on deleting blob files. While held, files that edits orphan stay on
