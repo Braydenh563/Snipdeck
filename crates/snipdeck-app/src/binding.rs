@@ -1503,7 +1503,7 @@ where
                 }
             });
         }
-        // A click or Enter pastes (or copies) an emoji or kaomoji; on an icon it copies the picture.
+        // A click or Enter pastes (or copies) a symbol: an emoji or kaomoji as text, an icon as a picture.
         for mode in [UseMode::Paste, UseMode::Copy] {
             let (g, weak) = (Rc::clone(&symbols), window.as_weak());
             let core = Rc::clone(&core);
