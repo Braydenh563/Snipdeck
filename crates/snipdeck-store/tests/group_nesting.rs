@@ -13,7 +13,9 @@ mod common;
 
 use common::*;
 use snipdeck_core::{Group, GroupId, ItemId, ListId, Placement};
-use snipdeck_store::{Error, GroupDelete, GroupEnd, GroupRepo, Store, TrashRepo, Trashable};
+use snipdeck_store::{
+    Error, GroupDelete, GroupEnd, GroupRepo, HiddenParts, Store, TrashRepo, Trashable,
+};
 
 /// A list with items A..H; returns the list and the ids in order.
 fn eight(s: &mut Store) -> (ListId, Vec<ItemId>) {
@@ -287,8 +289,13 @@ fn a_parent_with_no_member_of_its_own_stays_while_a_nested_group_has_items() {
     s.purge_entry(Trashable::Item(ids[1])).unwrap();
     s.purge_entry(Trashable::Item(ids[2])).unwrap();
     assert_healthy(&s);
-    s.restore_group(&Group::new(l, name("Again")), &[ids[0]], &[])
-        .unwrap();
+    s.restore_group(
+        &Group::new(l, name("Again")),
+        &[ids[0]],
+        &[],
+        &HiddenParts::default(),
+    )
+    .unwrap();
     assert_eq!(s.groups_of(l).unwrap().len(), 1);
 }
 
@@ -339,6 +346,35 @@ fn an_item_joins_a_parent_group_above_or_below_its_whole_run() {
     assert_healthy(&s);
 }
 
+/// Two nested groups and a member of its own were in the Trash when the group went, and lie side by
+/// side between its live members again: neither fits until the other is back in.
+#[test]
+fn restore_group_takes_back_the_parts_restored_since() {
+    let mut s = store();
+    let (l, ids) = eight(&mut s);
+    let outer = Group::new(l, name("Outer"));
+    s.create_group(&outer, &ids[..5]).unwrap();
+    for (title, at) in [("One", 1), ("Two", 3)] {
+        s.create_group(&child_of(l, title, &outer), &ids[at..=at])
+            .unwrap();
+    }
+    let (before, seats) = (shape(&s, l), order(&s, l));
+    for id in &ids[1..4] {
+        s.trash(Trashable::Item(*id), at(5)).unwrap();
+    }
+    let hidden = s.hidden_parts(outer.id).unwrap();
+    assert_eq!((hidden.items.len(), hidden.groups.len()), (1, 2));
+    s.delete_group(outer.id, GroupDelete::Keep).unwrap();
+    for id in &ids[1..4] {
+        s.restore(Trashable::Item(*id)).unwrap();
+    }
+    s.restore_group(&outer, &[ids[0], ids[4]], &[], &hidden)
+        .unwrap();
+    assert_eq!(order(&s, l), seats);
+    assert_eq!(shape(&s, l), before);
+    assert_healthy(&s);
+}
+
 #[test]
 fn restore_group_remakes_a_parent_over_its_nested_group_without_moving_rows() {
     let mut s = store();
@@ -346,8 +382,13 @@ fn restore_group_remakes_a_parent_over_its_nested_group_without_moving_rows() {
     let before = order(&s, l);
     s.delete_group(outer.id, GroupDelete::Keep).unwrap();
     assert_eq!(shape(&s, l).len(), 1);
-    s.restore_group(&outer, &[ids[0], ids[3]], &[inner.id])
-        .unwrap();
+    s.restore_group(
+        &outer,
+        &[ids[0], ids[3]],
+        &[inner.id],
+        &HiddenParts::default(),
+    )
+    .unwrap();
     assert_eq!(order(&s, l), before);
     let got = shape(&s, l);
     assert_eq!(got.len(), 2);
@@ -358,7 +399,8 @@ fn restore_group_remakes_a_parent_over_its_nested_group_without_moving_rows() {
     s.set_item_group(ids[0], None).unwrap();
     s.set_item_group(ids[3], None).unwrap();
     let bare = Group::new(l, name("Bare"));
-    s.restore_group(&bare, &[], &[inner.id]).unwrap();
+    s.restore_group(&bare, &[], &[inner.id], &HiddenParts::default())
+        .unwrap();
     assert_eq!(shape(&s, l)[0].0, "Bare");
     assert_healthy(&s);
 }

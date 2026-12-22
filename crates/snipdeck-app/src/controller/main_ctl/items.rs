@@ -492,6 +492,7 @@ where
                     group,
                     members,
                     children: Vec::new(),
+                    hidden: snipdeck_store::HiddenParts::default(),
                 });
             }
             Ok(())

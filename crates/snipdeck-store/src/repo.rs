@@ -28,7 +28,7 @@ use snipdeck_core::{
 };
 
 use crate::Result;
-use crate::groups::{GroupDelete, GroupEnd, GroupRun, RunPlace};
+use crate::groups::{GroupDelete, GroupEnd, GroupRun, HiddenParts, RunPlace};
 
 /// Boards.
 pub trait BoardRepo {
@@ -82,13 +82,14 @@ pub trait GroupRepo {
 
     /// Makes the group again where it was (for undo): `members` become its own members and
     /// `children` are nested in it again, without moving any row. It may have no member of its
-    /// own. Fails if the result would split a run or hold a row of another list, or if nothing
-    /// is left of the group.
+    /// own. `hidden` goes back in as [`GroupRepo::rejoin`] has it. Fails if the result would split
+    /// a run or hold a row of another list, or if nothing is left of the group.
     fn restore_group(
         &mut self,
         group: &Group,
         members: &[ItemId],
         children: &[GroupId],
+        hidden: &HiddenParts,
     ) -> Result<()>;
 
     /// Nests the group in `parent` (`None`: at the top level) and moves its whole run to `at`,
@@ -118,14 +119,12 @@ pub trait GroupRepo {
     /// gone are made again. For undo.
     fn rejoin_made(&mut self, item: ItemId, groups: &[Group]) -> Result<()>;
 
-    /// What dissolving the group changes that [`GroupRepo::groups_of`] does not show: its own
-    /// members in the Trash, top to bottom, and the groups nested directly in it with no live row.
-    fn hidden_parts(&self, id: GroupId) -> Result<(Vec<ItemId>, Vec<GroupId>)>;
+    /// What dissolving the group changes that [`GroupRepo::groups_of`] does not show.
+    fn hidden_parts(&self, id: GroupId) -> Result<HiddenParts>;
 
-    /// Makes `items`, which were in the group when it was dissolved, its members again: the ones in
-    /// the Trash, and the ones restored since that lie next to its run. The same for `groups`, which
-    /// were nested in it. The others are left alone.
-    fn rejoin(&mut self, id: GroupId, items: &[ItemId], groups: &[GroupId]) -> Result<()>;
+    /// Makes `parts`, which the group had when it was dissolved, its own again: the ones in the
+    /// Trash, and the ones restored since that lie in or next to its run. The others are left alone.
+    fn rejoin(&mut self, id: GroupId, parts: &HiddenParts) -> Result<()>;
 
     /// Overwrites the group's name, collapsed flag and colour (not its place in the nesting).
     fn update_group(&mut self, group: &Group) -> Result<()>;

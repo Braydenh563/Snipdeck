@@ -4,7 +4,7 @@
 
 use snipdeck_core::{Group, GroupId, GroupTree, ItemId, ListId, MAX_GROUP_DEPTH, Name, Placement};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
-use snipdeck_store::{GroupDelete, GroupRepo, GroupRun};
+use snipdeck_store::{GroupDelete, GroupRepo, GroupRun, HiddenParts};
 
 use super::{Controller, Library, failed, neutral};
 use crate::main_window::{Key as MainKey, NameError};
@@ -178,6 +178,7 @@ where
                 group: group.clone(),
                 members: ordered,
                 children: Vec::new(),
+                hidden: HiddenParts::default(),
             });
             Ok(())
         });
@@ -657,24 +658,17 @@ where
             b.delete_group(run.group.id, GroupDelete::Keep)?;
             Ok((hidden, children))
         });
-        let Ok(((items, groups), children)) = gone else {
+        let Ok((hidden, children)) = gone else {
             self.show_toast(failed());
             return;
         };
-        let mut changes = Vec::new();
-        if !(items.is_empty() && groups.is_empty()) {
-            changes.push(Change::Rejoin {
-                group: run.group.id,
-                items,
-                groups,
-            });
-        }
-        changes.push(Change::Ungroup {
+        let change = Change::Ungroup {
             group: run.group,
             members: run.items,
             children,
-        });
-        self.record_step(Action::Group, changes);
+            hidden,
+        };
+        self.record_step(Action::Group, vec![change]);
         self.group_refresh(s);
     }
 

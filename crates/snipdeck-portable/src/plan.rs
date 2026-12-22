@@ -23,8 +23,8 @@ use snipdeck_core::{
 };
 use snipdeck_store::crypto::{DataKey, Slot};
 use snipdeck_store::{
-    Batch, BlobStore, BoardRepo, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo, TriggerRepo,
-    name_key,
+    Batch, BlobStore, BoardRepo, GroupRepo, HiddenParts, ItemRepo, ListRepo, TagRepo, TrashRepo,
+    TriggerRepo, name_key,
 };
 
 use crate::error::{Error, Result};
@@ -706,7 +706,7 @@ fn make_groups(
         if children.is_empty() {
             lib.create_group(&group, ids)?;
         } else {
-            lib.restore_group(&group, ids, &children)?;
+            lib.restore_group(&group, ids, &children, &HiddenParts::default())?;
         }
         made[index] = Some(group);
     }

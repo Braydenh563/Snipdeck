@@ -21,9 +21,9 @@ use crate::items::Written;
 use crate::store::{Quiet, begin};
 use crate::triggers::TriggerBook;
 use crate::{
-    BlobStore, BoardRepo, Error, GroupDelete, GroupEnd, GroupRepo, GroupRun, ItemRepo, ListRepo,
-    Result, RunPlace, Seat, Store, TagRepo, TrashEntry, TrashRepo, Trashable, TriggerRepo, boards,
-    groups, items, tags, trash, triggers,
+    BlobStore, BoardRepo, Error, GroupDelete, GroupEnd, GroupRepo, GroupRun, HiddenParts, ItemRepo,
+    ListRepo, Result, RunPlace, Seat, Store, TagRepo, TrashEntry, TrashRepo, Trashable,
+    TriggerRepo, boards, groups, items, tags, trash, triggers,
 };
 
 /// Everything a write needs, inside an open transaction.
@@ -553,8 +553,9 @@ macro_rules! repo_impls {
                 group: &Group,
                 members: &[ItemId],
                 children: &[GroupId],
+                hidden: &HiddenParts,
             ) -> Result<()> {
-                self.writer(|cx| groups::restore_group(cx, group, members, children))
+                self.writer(|cx| groups::restore_group(cx, group, members, children, hidden))
             }
 
             fn reparent_group(
@@ -582,12 +583,12 @@ macro_rules! repo_impls {
                 self.writer(|cx| groups::rejoin_made(cx, item, groups))
             }
 
-            fn hidden_parts(&self, id: GroupId) -> Result<(Vec<ItemId>, Vec<GroupId>)> {
+            fn hidden_parts(&self, id: GroupId) -> Result<HiddenParts> {
                 groups::hidden_parts(self.reader().conn, id)
             }
 
-            fn rejoin(&mut self, id: GroupId, items: &[ItemId], groups: &[GroupId]) -> Result<()> {
-                self.writer(|cx| groups::rejoin(cx, id, items, groups))
+            fn rejoin(&mut self, id: GroupId, parts: &HiddenParts) -> Result<()> {
+                self.writer(|cx| groups::rejoin(cx, id, parts))
             }
 
             fn update_group(&mut self, group: &Group) -> Result<()> {

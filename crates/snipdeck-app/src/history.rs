@@ -23,7 +23,7 @@ use std::collections::VecDeque;
 use snipdeck_core::{
     Board, BoardId, Group, GroupId, Item, ItemId, List, ListId, Placement, Tag, TagId, Trigger,
 };
-use snipdeck_store::{RunPlace, Seat, Trashable};
+use snipdeck_store::{HiddenParts, RunPlace, Seat, Trashable};
 
 /// How many steps are kept; the oldest goes first.
 pub const HISTORY_LIMIT: usize = 100;
@@ -329,6 +329,9 @@ pub enum Change {
         members: Vec<ItemId>,
         /// The groups nested in it (made again, they sit in it).
         children: Vec<GroupId>,
+        /// What it held out of sight when it was dissolved: Undo puts back what still fits. These
+        /// are not named by the step, because restoring one does not depend on it.
+        hidden: HiddenParts,
     },
     /// The group is gone; its members and the groups nested in it go up to its parent (or stay
     /// in the list ungrouped).
@@ -339,6 +342,8 @@ pub enum Change {
         members: Vec<ItemId>,
         /// The groups that were nested in it.
         children: Vec<GroupId>,
+        /// As in [`Change::Group`].
+        hidden: HiddenParts,
     },
     /// A group (with everything in it) was nested under another, or taken out to the top level,
     /// and its rows went from one place in their list to another.
@@ -362,17 +367,6 @@ pub enum Change {
         list: ListId,
         /// Where its rows were, and where they went.
         place: (RunPlace, RunPlace),
-    },
-    /// These items, and every item of these nested groups, were in the Trash when their group was
-    /// dissolved ([`Change::Ungroup`], next in the step): Undo, which has made the group again by
-    /// then, puts those still there back in it. Its own inverse, and it names no item: restoring one does not depend on it.
-    Rejoin {
-        /// The group.
-        group: GroupId,
-        /// The items.
-        items: Vec<ItemId>,
-        /// The nested groups.
-        groups: Vec<GroupId>,
     },
     /// An item joined a group at its top (dragged onto the header). Undoing it is
     /// [`Change::Leave`].
@@ -497,19 +491,23 @@ impl Change {
                 group,
                 members,
                 children,
+                hidden,
             } => Self::Ungroup {
                 group: group.clone(),
                 members: members.clone(),
                 children: children.clone(),
+                hidden: hidden.clone(),
             },
             Self::Ungroup {
                 group,
                 members,
                 children,
+                hidden,
             } => Self::Group {
                 group: group.clone(),
                 members: members.clone(),
                 children: children.clone(),
+                hidden: hidden.clone(),
             },
             Self::Reparent {
                 group,
@@ -529,7 +527,6 @@ impl Change {
                 list: *list,
                 place: (place.1.clone(), place.0.clone()),
             },
-            Self::Rejoin { .. } => self.clone(),
             Self::Join {
                 item,
                 group,
@@ -624,8 +621,12 @@ impl Change {
             Self::MoveRun { place, .. } | Self::Reparent { place, .. } => [&place.0, &place.1]
                 .iter()
                 .any(|p| any(&p.rows) || any(&p.around)),
-            Self::Group { members, .. } | Self::Ungroup { members, .. } => any(members),
-            Self::Rejoin { items, .. } => any(items),
+            Self::Group {
+                members, hidden, ..
+            }
+            | Self::Ungroup {
+                members, hidden, ..
+            } => any(members) || any(&hidden.items),
             _ => false,
         }
     }
@@ -691,7 +692,6 @@ impl Change {
             Self::MoveRun { .. }
             | Self::Reparent { .. }
             | Self::Rename { .. }
-            | Self::Rejoin { .. }
             | Self::DropTag { .. }
             | Self::MakeTag { .. }
             | Self::LinkTag { .. }
@@ -1582,6 +1582,7 @@ mod tests {
                 group: Group::new(list, snipdeck_core::Name::new("g").unwrap()),
                 members: vec![p, q],
                 children: Vec::new(),
+                hidden: HiddenParts::default(),
             }],
         );
         assert!(!h.can_undo(moved), "the row would land inside the group");
@@ -1994,6 +1995,7 @@ mod tests {
             group: Group::new(ListId::generate(), snipdeck_core::Name::new("G").unwrap()),
             members: vec![item],
             children: vec![child],
+            hidden: HiddenParts::default(),
         };
         let Change::Ungroup {
             children, members, ..

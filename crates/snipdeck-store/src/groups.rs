@@ -69,6 +69,15 @@ pub struct GroupRun {
     pub depth: usize,
 }
 
+/// What dissolving a group changes that its [`GroupRun`] does not show.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct HiddenParts {
+    /// Its own members in the Trash, top to bottom.
+    pub items: Vec<ItemId>,
+    /// The groups nested directly in it with no live row.
+    pub groups: Vec<GroupId>,
+}
+
 /// Deletes the groups no item row refers to and no group is nested in, until none is left to
 /// delete (a parent whose last nested group went is empty in its turn).
 pub(crate) fn prune(conn: &Connection) -> Result<()> {
@@ -172,6 +181,12 @@ impl Layout {
             .into_iter()
             .map(|i| self.items[i].0)
             .collect()
+    }
+
+    /// How many blocks of rows `group`'s live run is in (1 when it is whole).
+    fn pieces(&self, group: Raw) -> usize {
+        let at = self.run_indices(group);
+        usize::from(!at.is_empty()) + at.windows(2).filter(|w| w[1] != w[0] + 1).count()
     }
 
     /// Whether `group`'s run has no live item of another group between its first and last.
@@ -635,7 +650,7 @@ pub(crate) fn rejoin_made(cx: &mut Ctx<'_>, item: ItemId, groups: &[Group]) -> R
 }
 
 /// [`GroupRepo::hidden_parts`](crate::GroupRepo::hidden_parts).
-pub(crate) fn hidden_parts(conn: &Connection, id: GroupId) -> Result<(Vec<ItemId>, Vec<GroupId>)> {
+pub(crate) fn hidden_parts(conn: &Connection, id: GroupId) -> Result<HiddenParts> {
     let mut stmt = conn.prepare_cached(
         "SELECT id FROM items WHERE group_id = ?1 AND deleted_at IS NOT NULL ORDER BY rank",
     )?;
@@ -649,56 +664,65 @@ pub(crate) fn hidden_parts(conn: &Connection, id: GroupId) -> Result<(Vec<ItemId
         .filter(|(group, up)| **up == own && layout.run(**group).is_empty())
         .map(|(group, _)| id_from(group))
         .collect::<Result<_>>()?;
-    Ok((items, groups))
+    Ok(HiddenParts { items, groups })
 }
 
 /// [`GroupRepo::rejoin`](crate::GroupRepo::rejoin).
-pub(crate) fn rejoin(
-    cx: &mut Ctx<'_>,
-    id: GroupId,
-    items: &[ItemId],
-    groups: &[GroupId],
-) -> Result<()> {
-    let conn = cx.conn;
-    let list = group_list(conn, id)?;
-    let own = id_bytes(id);
+pub(crate) fn rejoin(cx: &mut Ctx<'_>, id: GroupId, parts: &HiddenParts) -> Result<()> {
+    let list = group_list(cx.conn, id)?;
+    take_back(cx.conn, list, id_bytes(id), parts)?;
+    require_sound(cx.conn, list)
+}
+
+/// Makes `parts` the group's again: the rows in the Trash, and what was restored since where it
+/// does not cut the run into more pieces. Only a part that is still where the ungrouping left it.
+fn take_back(conn: &Connection, list: Raw, own: Raw, parts: &HiddenParts) -> Result<()> {
+    let up = Layout::load(conn, list)?
+        .parent
+        .get(&own)
+        .copied()
+        .flatten();
     let mut set = conn.prepare_cached("UPDATE items SET group_id = ?2 WHERE id = ?1")?;
-    // Both ways, because a row can lie next to the run only once the one between has joined.
-    for item in items.iter().chain(items.iter().rev()) {
-        // Only one that is where the ungrouping left it.
-        let found: Option<(bool, Option<Raw>)> = conn
-            .query_row(
-                "SELECT deleted_at IS NULL, group_id FROM items
-                 WHERE id = ?1 AND list_id = ?2 AND group_id IS
-                   (SELECT parent FROM item_groups WHERE id = ?3)",
-                params![id_bytes(*item), list, own],
-                |r| Ok((r.get(0)?, r.get(1)?)),
-            )
-            .optional()?;
-        let Some((live, was)) = found else { continue };
-        set.execute(params![id_bytes(*item), own])?;
-        if live && require_runs(conn, list, &[own]).is_err() {
-            set.execute(params![id_bytes(*item), was])?;
-        }
-    }
     let mut nest = conn.prepare_cached("UPDATE item_groups SET parent = ?2 WHERE id = ?1")?;
-    for group in groups {
-        let layout = Layout::load(conn, list)?;
-        let raw = id_bytes(*group);
-        let up = layout.parent.get(&own).copied().flatten();
-        // Only one that is where the ungrouping left it, and still fits.
-        if layout.parent.get(&raw).copied() != Some(up)
-            || layout.depth(own) + 1 + layout.height(raw) > MAX_GROUP_DEPTH
-        {
-            continue;
+    // Again until nothing joins: a part can lie next to the run only once the one between has.
+    loop {
+        let mut joined = false;
+        for item in &parts.items {
+            let waits: bool = conn.query_row(
+                "SELECT EXISTS (SELECT 1 FROM items WHERE id = ?1 AND list_id = ?2
+                   AND group_id IS ?3)",
+                params![id_bytes(*item), list, up],
+                |r| r.get(0),
+            )?;
+            if waits {
+                let before = Layout::load(conn, list)?.pieces(own);
+                set.execute(params![id_bytes(*item), own])?;
+                if Layout::load(conn, list)?.pieces(own) > before.max(1) {
+                    set.execute(params![id_bytes(*item), up])?;
+                } else {
+                    joined = true;
+                }
+            }
         }
-        nest.execute(params![raw, own])?;
-        // A row of it was restored since, away from the run: it stays out.
-        if require_runs(conn, list, &[own]).is_err() {
-            nest.execute(params![raw, up])?;
+        for group in &parts.groups {
+            let raw = id_bytes(*group);
+            let layout = Layout::load(conn, list)?;
+            if layout.parent.get(&raw).copied() != Some(up)
+                || layout.depth(own) + 1 + layout.height(raw) > MAX_GROUP_DEPTH
+            {
+                continue;
+            }
+            nest.execute(params![raw, own])?;
+            if Layout::load(conn, list)?.pieces(own) > layout.pieces(own).max(1) {
+                nest.execute(params![raw, up])?;
+            } else {
+                joined = true;
+            }
+        }
+        if !joined {
+            return Ok(());
         }
     }
-    require_sound(conn, list)
 }
 
 /// Makes `ordered` (in list order) members of `group` and stacks them below the first. A row that
@@ -746,6 +770,7 @@ pub(crate) fn restore_group(
     group: &Group,
     members: &[ItemId],
     children: &[GroupId],
+    hidden: &HiddenParts,
 ) -> Result<()> {
     let conn = cx.conn;
     require_list(conn, group.list_id)?;
@@ -776,8 +801,10 @@ pub(crate) fn restore_group(
             params![child, id_bytes(group.id)],
         )?;
     }
-    let layout = Layout::load(conn, list)?;
     let own = id_bytes(group.id);
+    // Before the check below: one restored since can lie between two members.
+    take_back(conn, list, own, hidden)?;
+    let layout = Layout::load(conn, list)?;
     if layout.height(own) + layout.depth(own) > MAX_GROUP_DEPTH {
         return Err(Error::GroupParent);
     }

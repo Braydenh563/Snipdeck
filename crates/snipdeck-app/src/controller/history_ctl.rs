@@ -398,13 +398,15 @@ fn apply(
             group,
             members,
             children,
+            hidden,
         } => {
             // A plain top-level group is made as in the first place (its members gather); one
-            // with a parent or children is made again exactly where it was, without moving a row.
+            // with a parent or nested groups is made again where it was, without moving a row.
             // A row restored between the members since belongs to it, as it does on a restore.
             let members = &with_rows_between(b, group, members)?;
-            if group.parent.is_none() && children.is_empty() {
+            if group.parent.is_none() && children.is_empty() && hidden.groups.is_empty() {
                 b.create_group(group, members)?;
+                b.rejoin(group.id, hidden)?;
             } else {
                 let mut group = group.clone();
                 // The group it was nested under may be gone since: it comes back at the top.
@@ -414,7 +416,7 @@ fn apply(
                 {
                     group.parent = None;
                 }
-                b.restore_group(&group, members, children)?;
+                b.restore_group(&group, members, children, hidden)?;
             }
         }
         Change::Ungroup { group, .. } => b.delete_group(group.id, GroupDelete::Keep)?,
@@ -424,11 +426,6 @@ fn apply(
             let up = to.as_ref().map(Membership::outermost_first);
             b.renest(*group, &up.unwrap_or_default(), &place.1)?;
         }
-        Change::Rejoin {
-            group,
-            items,
-            groups,
-        } => b.rejoin(*group, items, groups)?,
         Change::Rename { after, .. } => b.update_group(after)?,
         Change::MoveRun { group, place, .. } => b.put_run(*group, &place.1)?,
         Change::Join { item, group, .. } => b.join_group(*item, *group, GroupEnd::First)?,
