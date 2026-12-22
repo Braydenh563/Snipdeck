@@ -1,23 +1,20 @@
 ## Start here (written 2026-12-22)
 
-**Run in progress: finish everything.** The work list is `docs/plans/finish-2026-12-22.md`: 6 packages, each row checked against the code, plus free-roam sessions. #208-#249 are merged into PR #5's branch at 8/8 CI green; no worker PR is open.
+**Run in progress: finish everything.** The work list is `docs/plans/finish-2026-12-22.md`: 6 packages, each row checked against the code, plus free-roam sessions. #208-#252, #257 and #259 are merged into PR #5's branch at 8/8 CI green; the package PRs open after that are listed on GitHub.
 
 - Hub rules: merge a worker PR only at 8/8 required checks green on its current head, clean, with its `## Review` read. Never merge PR #5, tag, release, force-push or delete branches. Goldens: auto bless, but the worker views every diff.
 - Package 6 owns the goldens and merges last. Every PR conflicts on CHANGELOG, `docs/CODEMAP.md` and `.pot`: keep both sides, regenerate, and merge PRs one after the other.
 - Cloud containers: `CARGO_BUILD_JOBS=1` and a 16 GB swapfile, or snipdeck-ui is OOM-killed.
 - Everything Windows-only since #208 is unverified until the owner runs `docs/windows-playtest.md`.
 
-## Earlier start note (written 2026-12-13)
+**Since the last handover (all merged into PR #5's branch):**
 
-**Next session plan (owner, 2026-12-16; supersedes "No Fable round 6" below).** Wait for the owner's usage reset and their own review notes from a laptop pass of the app (about half done on 2026-12-16); start from those notes.
-1. Deep audits on Fable first: one auditor per surface (every surface, window and element: bugs, missing features, UX, UI, accessibility, copy, perf, security), 3 at a time, each writing one findings file with a coverage table; findings become tracked rows.
-2. Then Fable workers fix, in order: the owner's review notes and other intake items, the audit rows, the backlog.
-3. Other models only once the Fable allowance is spent, or for trivial mechanical steps.
-- Spend Fable on judgement (audits, design, ambiguous or cross-cutting bugs, risky review), never on waiting, CI polling, log reading, doc moves or CODEMAP regeneration.
-- Tight briefs: name files, line ranges and measured numbers so no Fable tokens go on searching. One Fable worker per surface batch; a fresh session per PR; ranged reads; numbers over screenshots.
-- Measure each audit's yield (real findings per run) and stop re-auditing surfaces that come back clean.
-- **Open row: property tests (owner, 2026-12-16: "could it be good for snipdeck??" after a reel on proofs instead of tests).** Verdict: formal proofs (Lean, Dafny) no: too costly and blind to the UI. Property tests yes, and `proptest` is already used in `snipdeck-colour/tests/properties.rs`, `snipdeck-store/tests/properties.rs`, `snipdeck-core` (search, template, trigger). Extend it to the gaps, one PR, Sonnet: `snipdeck-portable` export then import equals the library for generated libraries (today `tests/archive_roundtrip.rs` is example-based) and import twice adds nothing; store migrations idempotent and lossless from each old schema; settings save then load is identity and an unknown or missing field never fails the load (`snipdeck-app/src/settings_store.rs`); controller undo then redo restores the same state; paste-stack Back/Restart/Next never skips or repeats an item. Add `proptest` only to the crates' dev-dependencies.
-- Recent merges after this note was first written: #210 (backup Delete Cancel, Restore message), #211 (Panel divider vs hovered scrollbar), #212 (collapsed handle square corners). Branch clean-up and `pr-images-*` branches are the owner's to delete (session proxy refuses ref deletes).
+- #209-#220: hub notes, owner playtest notes (2026-12-20), data and security audits (#218, #219), capture and Explorer toasts, Recent skips password copies, small fixes.
+- #221-#230, #238, #240, #244, #247, #248: the owner's playtest fixes (rows and numbers in `docs/reviews/owner-playtest-2026-12-20.md`), backups across password changes (#228).
+- #231-#237, #239, #241-#243, #245, #246, #249: audit A3 and A1/A2 rows (speed, settings, import off the UI thread, start-up failure window), property tests (#246; owner, 2026-12-16: "could it be good for snipdeck??"), i18n conflict-marker check, retro.
+- #250-#252, #257, #259: finish plan, playtest page renumbered (#251), OCR plan and round 6 brief, picked date in the fill form, Replace changes the match found.
+
+## Earlier notes
 
 **State: 1.0 feature-complete.** Every audit, blind-test and owner-queue item is merged into `claude/compassionate-pascal-pod8ux` (PR #5), or recorded below as a decision. What remains is owner-only: see "Owner-only release steps".
 
@@ -48,7 +45,7 @@
 
 # Snipdeck handover
 
-Current state as of 2026-11-15, branch `claude/compassionate-pascal-pod8ux` (PR #5, still open). Older, long
+Current state as of 2026-12-22, branch `claude/compassionate-pascal-pod8ux` (PR #5, still open). Older, long
 session notes are in the git history of this file (`git log -p docs/HANDOVER.md`). Read this, then `docs/PLAN.md`,
 `docs/SPEC.md` and `DESIGN.md`.
 
@@ -87,9 +84,9 @@ Features that exist now (user-facing list in `README.md` and `docs/user-guide.md
   history and folders of text files; export and daily backups.
 - Seven languages (en, es, de, fr, pt-BR, ja, zh-Hans); catalogues are checked by `scripts/i18n.py`.
 
-Not built yet (SPEC 5.4, library audit 29 and 30): the image editor (crop, rotate, resize, redact),
-decoding JPEG/WebP/GIF/BMP to a stored PNG, and Replace on an existing Image or File item. Reason: each is a large
-feature of its own (a virtualised text widget, an image pipeline, new crates) and was outside the time boxes of the
+Image editing (crop, rotate, resize, redact) was cut for good (owner, 2026-11-12). Not built yet (SPEC 5.4,
+library audit 29 and 30): decoding JPEG/WebP/GIF/BMP to a stored PNG, and Replace on an existing Image or File
+item. Reason: each needs an image pipeline with new crates, or its own flow, and was outside the time boxes of the
 audit fixes. Built since: find/replace, whole-text changes, the monospace switch and line numbers for text of 16 KB
 or less (the editor's Text tools row; `snipdeck_core::text_tools` holds the logic).
 
@@ -159,7 +156,7 @@ Every `SelectField` list (21 fields in 6 windows) opens in its own borderless to
 
 ### Known limits (upstream, Slint 1.18.1 / AccessKit 0.24)
 
-- Menus (the Panel's More, New and list switcher; the Main window's Sort, Filter and Tag) are still `PopupWindow`s and clip at the window edge. Only the `SelectField` lists are in their own window. A menu window is a larger second step (submenus, icons, shortcuts).
+- Menus (the Panel's More, New and list switcher; the Main window's Sort, Filter and Tag) are overlays inside their window: they flip, shift and scroll to fit, and cannot leave it. Only the `SelectField` lists are in their own window. Menus that may leave the window (owner request) are a larger second step (submenus, icons, shortcuts, keyboard), after the owner has checked the `SelectField` windows on Windows.
 - H5 (blind test 3): a screen reader lands on a list but not on its current row. `accessible-delegate-focus` indexes the instantiated accessible rows of a virtualised `ListView`, and the first instantiated row's model index cannot be read in `.slint`. A conditional-row workaround (only the current row is accessible) is plausible and unproven (`.claude/remaining/spike-dropdown.md`, Goal 2). The drop-down list's rows are not virtualised, so it delegates focus to the highlighted row, but Narrator on Windows is unverified.
 - A drop-down list's combobox and its list are two windows: Slint 1.18.1 has no `controls` relation, so a reader may not tie them together.
 

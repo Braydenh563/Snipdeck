@@ -27,7 +27,7 @@ checklist and can wait.
 
 **Numbers.** Steps 1 to 42 keep the numbers you already used, with two swaps (see the table at the end). The two lists
 that both used 43 to 48 are now one list: 43 to 45 are the Explorer steps, and 46 to 51 are capture, paste stack,
-backups, date format, crash report and portable update. New steps are 52 to 64. Steps 3 and 4 you already passed; they
+backups, date format, crash report and portable update. New steps are 52 and up. Steps 3 and 4 you already passed; they
 are marked **DONE** and you can skip them.
 
 ---
@@ -391,6 +391,100 @@ Use a test list with three items named P, D and X, in that order.
 ### Step 28 · Narrator (optional, never run)
 - Press Win+Ctrl+Enter to start Narrator. Tab through the Panel.
 - Expect: it reads each button and item as you move. Press the same keys to stop it.
+
+---
+
+## Added 2026-12-22 (never run)
+
+Each step names the pull request it checks. Skip one whose pull request is not merged yet.
+
+### Step 70 · Ordinary pastes still paste (#260)
+- Paste an item from the Panel into Notepad, a browser text box, Word and a **Save As** name box. Expect: the text is typed there, with no "Copied" message.
+- In Notepad, save the file under a new name, then paste again. Expect: the same.
+
+### Step 71 · Pasting from the Main window (#260)
+- Click into Notepad, open Main from the tray, paste an item. Expect: Notepad comes forward and gets the text.
+
+### Step 72 · The target is gone (#260)
+- Click into Notepad, open the Panel, close Notepad from the taskbar, click an item.
+- Expect: nothing is typed, or the text goes to the window the Panel now names. If it was copied instead: "Copied. The window you were using went away." and Ctrl+V gives the item.
+
+### Step 73 · Alt+Tab during a template (#260)
+- Make a template `Ann{key:enter}{key:enter}Lee`. Paste it into Notepad and press Alt+Tab at once. Do this 5 times.
+- Expect: no text or Enter lands in the other window. If it stopped part-way, a "Copied" message shows and Ctrl+V gives the rest.
+
+### Step 74 · Two pastes close together (#260)
+- Click two Panel items quickly over Notepad. Expect: both, in order.
+- Click two quickly, then Alt+Tab. Do this 5 times. Expect: the second is not typed into the other window. "Nothing was pasted: another window came to the front. Go back to the first one and try again." may show.
+
+### Step 75 · Paste stack over an awkward target (#260)
+- Make a stack of three and use **Paste next** over Notepad. Expect: each once, in order.
+- After "Copied. The window you were using went away." the next **Paste next** offers the same item.
+- Run Notepad as administrator and paste next. Expect: "Copied. Notepad runs as administrator, so Snipdeck can't paste into it." and the stack moves on.
+
+### Step 76 · A half-filled template form (#260)
+- Start a template with a field from **Paste next**, type half an answer, click Notepad over the form, press **Paste next** again. Expect: the form comes forward with your half answer kept.
+
+### Step 77 · Quick capture gives your clipboard back (#260)
+- Copy ORIGINAL, select other text in a browser, press the Quick capture shortcut, then Ctrl+V in Notepad. Expect: ORIGINAL.
+- Repeat with nothing selected, with an image copied first, and with Ditto running if you use it.
+- If "Couldn't put back what you had copied: another program kept the clipboard busy" shows, the copied text must be in the library as an item.
+
+### Step 78 · Pin during a large import (#260)
+- Start a large import and pin an item in Main meanwhile. Expect: "An import, a backup or an export is still running. Try again when it has finished."
+
+### Step 79 · Trigger hint and Tab (#260)
+- With trigger suggestions on, type the start of a trigger in Notepad and press Tab while the hint shows. Expect: the item is inserted.
+- Let the hint go away, then press Tab. Expect: an ordinary Tab.
+
+### Step 80 · Replace changes the match you found (#259)
+- Main > **New item**, kind Text, content `cat one cat two cat three`. Press Ctrl+F, type `cat`, press Enter. Expect: the first `cat` is highlighted.
+- Open Replace (the chevron) and type `fox` in "Replace with". Expect: the first `cat` stays highlighted.
+- Press **Replace this match**. Expect: `fox one cat two cat three` with the second `cat` highlighted. Press it again: `fox one fox two cat three`.
+- In a text of 30 or more lines, select a word near the top, scroll down, click the find box. Expect: the view does not jump back.
+
+### Step 81 · The picked day in a template (#257)
+- Use a template with `{pickdate:Due}`, type a date, open the month grid, pick another day. Expect: the box and the preview show the same day.
+
+### Step 82 · Clipboard history leaves out passwords (#255)
+- Copy `password: hunter2` and then a normal sentence. In Settings, import the clipboard history. Expect: the sentence is imported, and one entry is reported as looking like a password or key.
+
+### Step 83 · Explorer: several files with an empty one (#255)
+- In Explorer select a `.txt` file and an empty file and use **Save contents to Snipdeck**. Expect: a toast saying it was added as text only and some were skipped.
+
+### Step 84 · Importing from a running Ditto (#255)
+- With Ditto running and busy, import its database. Expect: the import works, or "in use by another program". Never "not a Ditto database".
+
+### Step 85 · A backup made with an older password (#262)
+- In a test library set a master password and make a backup. In a new data folder set a different password and restore that backup. Expect: it asks for the **backup's** password, and the sensitive items open after a restart.
+- Close that password window and restore again. Expect: the message says how many items were left out.
+
+### Step 86 · A backup from another Windows account (#262)
+- Copy a backup made under another Windows account. Preview, restore and **Rebuild from backup** it. Expect: each says the key belongs to another account or PC, with the number of items.
+
+### Step 87 · Lock during Rebuild from backup (#262)
+- On a large library start **Rebuild from backup** and at once press Win+L. Unlock Windows. Expect: Snipdeck is locked, and nothing is lost.
+- Repeat with **Lock now** instead of Win+L. Expect: Snipdeck stays locked.
+
+### Step 88 · Typed triggers after sleep or a busy PC
+- Put the PC to sleep, wake it, type a trigger in Notepad. Expect: it expands.
+- Try again after a spell of heavy load (a large build or a game). Expect: the same, with no restart of Snipdeck.
+
+### Step 89 · Held keys and Caps Lock with a trigger
+- Hold Shift while typing part of a trigger; then try releasing Ctrl or Alt late, just before the trigger ends. Expect: the right text, and no menu or shortcut fires in Notepad.
+- Turn Caps Lock on at the lock screen, sign in, type a trigger. Expect: it expands, or nothing happens; no garbled text.
+
+### Step 90 · Paste with Word or Excel content copied
+- Copy a formatted table in Excel (then in Word). Paste a Snipdeck item into Notepad. Press Ctrl+V back in Excel or Word. Expect: your table, with its formatting.
+
+### Step 91 · Screen changes with a docked Panel
+- Dock the Panel to an edge, then change the resolution or scale in Windows Settings > Display. Expect: the Panel or its tab stays on screen, on that edge, and opens.
+
+### Step 92 · The Picker with Narrator (optional)
+- Start Narrator (Win+Ctrl+Enter), open the Picker, type, arrow through the results. Expect: the search box and each result are read.
+
+### Step 93 · A shortcut Snipdeck already uses
+- In Settings > Shortcuts record, for one action, the shortcut another action has. Expect: "… is already used for “…”.", and both actions still work as before.
 
 ---
 
