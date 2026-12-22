@@ -518,7 +518,7 @@ msgstr ""
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr ""
 
-#: ui/components/learned-questions.slint:57 ui/editors.slint:1594
+#: ui/components/learned-questions.slint:59 ui/editors.slint:1594
 msgid "Another question already has this name. Choose a different one."
 msgstr ""
 
@@ -2378,7 +2378,7 @@ msgstr ""
 msgid "Give the list a name."
 msgstr ""
 
-#: ui/components/learned-questions.slint:56 ui/editors.slint:1593
+#: ui/components/learned-questions.slint:58 ui/editors.slint:1593
 msgid "Give the question a name."
 msgstr ""
 
@@ -2712,7 +2712,7 @@ msgstr[1] ""
 msgid "Import…"
 msgstr ""
 
-#: ui/components/learned-questions.slint:69
+#: ui/components/learned-questions.slint:74
 msgid "In your items: {}"
 msgstr ""
 
@@ -3496,7 +3496,7 @@ msgstr ""
 msgid "Name for the new tag"
 msgstr ""
 
-#: ui/components/learned-questions.slint:53
+#: ui/components/learned-questions.slint:55
 msgid "Name of question {}"
 msgstr ""
 
@@ -4740,7 +4740,7 @@ msgstr ""
 msgid "Puts the Panel at one edge of the screen, on the monitor it is on. Dragging it to an edge and holding it there does the same. Floating lets it sit anywhere."
 msgstr ""
 
-#: ui/components/learned-questions.slint:30
+#: ui/components/learned-questions.slint:32
 msgid "Questions"
 msgstr ""
 
@@ -5730,7 +5730,7 @@ msgstr ""
 msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
 msgstr ""
 
-#: ui/components/learned-questions.slint:38
+#: ui/components/learned-questions.slint:40
 msgid "Snipdeck asks these each time you use the template. Give each one a name you will recognise."
 msgstr ""
 

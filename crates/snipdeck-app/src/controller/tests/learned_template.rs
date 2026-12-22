@@ -293,10 +293,6 @@ fn the_examples_of_sensitive_items_are_dropped_when_the_library_locks() {
     assert_eq!(w.ctl.item_editor_view().expect("editor").questions.len(), 2);
     w.ctl.park_sensitive_item_editor().expect("parked");
     assert!(w.ctl.item_editor_view().is_none(), "the window goes");
-    assert!(
-        w.ctl
-            .parked_editor
-            .as_ref()
-            .is_none_or(|slot| slot.questions.is_empty())
-    );
+    let parked = w.ctl.parked_editor.as_ref().expect("kept for the unlock");
+    assert!(parked.slot.questions.is_empty());
 }

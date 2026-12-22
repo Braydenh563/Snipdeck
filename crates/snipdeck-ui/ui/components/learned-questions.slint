@@ -24,6 +24,8 @@ export component LearnedQuestions inherits VerticalLayout {
     callback renamed(index: int, name: string);
     // A box took the focus: the host may scroll it into view.
     callback control-focused(y: length, h: length);
+    // Given, not stretched: the height of wrapped words is only right for a width the layout knows from the start.
+    property <length> column: (root.width - Space.s3) / 2;
     spacing: Space.s2;
 
     Text {
@@ -39,6 +41,7 @@ export component LearnedQuestions inherits VerticalLayout {
         color: Theme.text-secondary;
         font-family: Fonts.sans;
         font-size: Type.sm;
+        width: root.width;
         wrap: word-wrap;
     }
     for q[i] in root.questions: VerticalLayout {
@@ -46,10 +49,9 @@ export component LearnedQuestions inherits VerticalLayout {
             spacing: Space.s3;
             VerticalLayout {
                 alignment: start;
-                horizontal-stretch: 1;
-                preferred-width: 0px;
-                min-width: 0px;
+                width: root.column;
                 TextField {
+                    width: root.column;
                     label: @tr("Name of question {}", i + 1);
                     description: example.text;
                     text: q.typed;
@@ -62,17 +64,20 @@ export component LearnedQuestions inherits VerticalLayout {
                     }
                 }
             }
-            example := Text {
-                horizontal-stretch: 1;
-                preferred-width: 0px;
-                min-width: 0px;
-                text: @tr("In your items: {}", q.examples);
-                color: Theme.text-secondary;
-                font-family: Fonts.sans;
-                font-size: Type.sm;
-                wrap: word-wrap;
-                vertical-alignment: center;
-                accessible-role: none;
+            // On the line of the name, also when the box has a reason under it.
+            VerticalLayout {
+                alignment: start;
+                width: root.column;
+                padding-top: Type.line-sm / 5;
+                example := Text {
+                    width: root.column;
+                    text: @tr("In your items: {}", q.examples);
+                    color: Theme.text-secondary;
+                    font-family: Fonts.sans;
+                    font-size: Type.sm;
+                    wrap: word-wrap;
+                    accessible-role: none;
+                }
             }
         }
     }

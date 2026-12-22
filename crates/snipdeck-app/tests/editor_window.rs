@@ -475,7 +475,7 @@ fn a_template_made_from_items_opens_on_the_name_of_its_first_question() {
     with_learned(|r, ed| {
         assert_eq!(
             name_box(ed, 1).accessible_description().as_deref(),
-            Some("In your items: Ana, Ben")
+            Some("In your items: Ben, Ana")
         );
         // The keyboard is in the first name, with the name selected: typing replaces it everywhere.
         type_text(ed.window(), "Customer");
@@ -531,7 +531,7 @@ fn problems(ed: &ItemEditor) -> Vec<i32> {
 #[test]
 fn a_question_deleted_from_the_text_leaves_the_list() {
     with_learned(|_, ed| {
-        let content = find(ed, "Content", AccessibleRole::TextInput);
+        let content = find(ed, "Template text", AccessibleRole::TextInput);
         click(ed.window(), &content);
         chord(ed.window(), &[Key::Control], "a");
         type_text(ed.window(), "Hi {field:Name}.");
